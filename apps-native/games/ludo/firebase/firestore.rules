@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Ludo Vortex (task 29). Firestore is a read-only fast mirror of match state:
+// the API server writes games/ludo/{environment}/matches/{matchId} with the
+// Admin SDK (which bypasses these rules) after every committed command, and
+// the Postgres store plus GET .../matches/{matchId}/state stay the source of
+// truth. Clients therefore never write, and they only read their match view.
+//
+// Known limit: the view embeds each seat's Firebase UID (players[].subject),
+// and rules cannot search an array of maps, so any signed-in user who knows an
+// unguessable match id can read that match. Tightening this needs the server
+// to publish a flat `playerSubjects` array so a rule can check membership.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /games/ludo/{environment}/matches/{matchId} {
+      allow read: if request.auth != null
+        && environment in ['debug', 'staging', 'production'];
+      allow write: if false;
+    }
+
+    // Everything else, including other games sharing this project, is denied
+    // until it gets its own explicit rule.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
