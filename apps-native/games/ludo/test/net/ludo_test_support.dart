@@ -58,7 +58,9 @@ final class QueueLudoTransport implements LudoHttpTransport {
 }
 
 String ludoRequestKey(String method, Uri uri) {
-  const gamePrefix = '/games/ludo/debug/';
+  // Game routes must sit behind the web app's /api prefix, like the deployed
+  // server. A request without it gets a key no fixture matches and fails.
+  const gamePrefix = '/api/games/ludo/debug/';
   var path = uri.path;
   if (path.startsWith(gamePrefix)) path = path.substring(gamePrefix.length);
   if (path.startsWith('/')) path = path.substring(1);

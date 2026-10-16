@@ -64,6 +64,8 @@ Automated runs behind this ledger (task 28, 2026-10-16, working tree on `main`):
 
 ## Findings that change the plan for task 29
 
+> **Update 2026-10-16.** Findings 1, 2 and 3 are fixed on branch `feat/ludo-firebase-setup` (Gradle plugin applied when `google-services.json` exists; one host-only `LUDO_API_BASE_URL`; `games:build`/`games:run` forward the build-time settings). See the release checklist, section 0.
+
 These came out of writing the ledger. Details and the exact fix location are in the plan's "Known gaps" section.
 
 1. **Firebase will not initialize on Android yet.** The `com.google.gms.google-services` Gradle plugin is not applied in `apps-native/games/ludo/android`, so placing `google-services.json` alone does nothing. A small follow-up code task is needed before the first online device run.

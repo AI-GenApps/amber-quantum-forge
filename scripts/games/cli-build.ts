@@ -4,6 +4,32 @@ import { type GameRegistration, isWebGame, webEngineMessage } from "./registry";
 import { appDirectory, flag, run } from "./toolchain";
 import { generateXcodeProject } from "./xcodegen";
 
+/**
+ * Build-time settings a game reads with `String.fromEnvironment`, forwarded
+ * from the shell as `--dart-define` pairs only when they are set. Without
+ * them a Ludo build has online play and the store switched off (no API base
+ * URL, no RevenueCat key) and uses no real ad units. Empty values are skipped.
+ */
+const GAME_ENV_DART_DEFINES: Readonly<Record<string, readonly string[]>> = {
+  ludo: [
+    "LUDO_API_BASE_URL",
+    "REVENUECAT_API_KEY",
+    "LUDO_ADMOB_COIN_AD_UNIT_ID",
+    "LUDO_ADMOB_DIAMOND_AD_UNIT_ID",
+  ],
+};
+
+export function gameDartDefines(
+  game: GameRegistration,
+  env: NodeJS.ProcessEnv = process.env,
+): string[] {
+  const names = GAME_ENV_DART_DEFINES[game.id] ?? [];
+  return names.flatMap((name) => {
+    const value = env[name];
+    return value ? ["--dart-define", `${name}=${value}`] : [];
+  });
+}
+
 function notRun(reason: string): void {
   console.log(`NOT RUN: ${reason}`);
   process.exitCode = 2;
@@ -50,6 +76,7 @@ export function runAndroidBuild(
   mode: string,
   environment: string,
   execute: (command: string, args: string[], cwd?: string) => void = run,
+  env: NodeJS.ProcessEnv = process.env,
 ): void {
   if (mode === "aab") {
     const missing = requireAndroidReleaseCredentials();
@@ -69,6 +96,7 @@ export function runAndroidBuild(
         `GAME_ENVIRONMENT=${environment}`,
         "--dart-define",
         `APP_VERSION=${game.release.version}`,
+        ...gameDartDefines(game, env),
       ],
       appDirectory(game),
     );
@@ -99,6 +127,7 @@ export function runAndroidBuild(
       `GAME_ENVIRONMENT=${environment}`,
       "--dart-define",
       `APP_VERSION=${game.release.version}`,
+      ...gameDartDefines(game, env),
     ],
     appDirectory(game),
   );

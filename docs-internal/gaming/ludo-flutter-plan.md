@@ -544,6 +544,15 @@ lives once in `packages/api/src/games/ludo/economy-config.ts`
 
 ## Known gaps and decisions deferred to task 29
 
+> **Update 2026-10-16.** Items 1 to 4 below are fixed on branch
+> `feat/ludo-firebase-setup`: the `google-services` plugin is applied when
+> `google-services.json` exists (1); game routes resolve under `api/games/ludo/...`
+> so one host-only base URL serves sign-in and Ludo (2); `games:build` and
+> `games:run` forward `LUDO_API_BASE_URL`, `REVENUECAT_API_KEY` and the AdMob unit
+> defines when set (3); `google_sign_in` reads `default_web_client_id`, which the
+> plugin generates from the web OAuth client in `google-services.json` (4). Item 5
+> remains open. The text below is kept as the record of what was found.
+
 These are facts found while writing this document; none was changed by task 28
 (documentation only).
 

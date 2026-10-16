@@ -1,3 +1,4 @@
+import { gameDartDefines } from "./cli-build";
 import { selectedApps } from "./cli-commands";
 import { parseEnvironment, writeGameConfigs } from "./config";
 import { type GameRegistration, isWebGame, webEngineMessage } from "./registry";
@@ -116,6 +117,7 @@ export function runGame(args: string[]): void {
       `GAME_ENVIRONMENT=${environment}`,
       "--dart-define",
       `APP_VERSION=${game.release.version}`,
+      ...gameDartDefines(game),
     ],
     appDirectory(game),
   );
