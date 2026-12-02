@@ -12,11 +12,12 @@ void main() {
     RegExp(r'revealAchievement', caseSensitive: false),
   ];
 
-  List<File> sources(String root, String extension) => Directory(root)
-      .listSync(recursive: true)
-      .whereType<File>()
-      .where((file) => file.path.endsWith(extension))
-      .toList();
+  List<File> sources(String root, String extension) =>
+      Directory(root)
+          .listSync(recursive: true)
+          .whereType<File>()
+          .where((file) => file.path.endsWith(extension))
+          .toList();
 
   void expectClean(File file) {
     final text = file.readAsStringSync();
