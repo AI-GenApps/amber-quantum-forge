@@ -30,8 +30,10 @@ never only in `/tmp`.
    `android/settings.gradle.kts` declares the `com.google.gms.google-services` plugin
    and `android/app/build.gradle.kts` applies it only when the gitignored
    `android/app/google-services.json` exists, so a build without Firebase config
-   still works and plays every local mode. The Crashlytics Gradle plugin is still
-   not applied. The Firebase project is `w3dev-games`, with Android apps
+   still works and plays every local mode. CI builds the Ludo debug APK both without
+   the file and with a throwaway dummy file (plugin 4.4.4 with AGP 9.1.0), so the
+   plugin wiring is proven by CI but not on a device. The Crashlytics Gradle plugin
+   is still not applied. The Firebase project is `w3dev-games`, with Android apps
    `app.w3dev.ludo`, `app.w3dev.ludo.debug` and `app.w3dev.ludo.staging`; one
    `google-services.json` covers all three. Staging and debug builds are signed with
    the debug key, so register that SHA-1 on those apps (done); a release build needs
@@ -100,10 +102,17 @@ spend time on consoles.
 - [ ] Firestore: create a database in Native mode in the region you want. Without
   Firestore the game still works through polling, so do this to test the realtime
   path, not to unblock play.
-- [ ] Firestore rules: the repository has none. Set rules so clients can read
-  `games/ludo/{environment}/matches/{matchId}` only for matches they sit in, or deny
-  client reads entirely and rely on polling. The server writes with Admin
-  credentials, which ignore rules. Record the rules you chose.
+- [ ] Firestore rules: **NOT deployed.** The repository has
+  `apps-native/games/ludo/firebase/firestore.rules` (plus `firebase.json`), tested
+  against the Firestore emulator in CI. Deploying is a human step, for example
+  `firebase deploy --only firestore:rules --project <project id>` from
+  `apps-native/games/ludo/firebase/`. The project `w3dev-games` also hosts other
+  games, and `firestore.rules` is the whole ruleset for the database, so merge any
+  other game's rules into it first or you will overwrite them. The rules let a
+  client `get` one match document at
+  `games/ludo/environments/{environment}/matches/{matchId}` only if its UID is in
+  `playerSubjects`; they deny listing and every write. The server writes with Admin
+  credentials, which ignore rules. Record the date you deployed them: `________`.
 - [ ] Register the Android app **twice**: `app.w3dev.ludo` (release) and
   `app.w3dev.ludo.debug` (debug). A staging build uses `app.w3dev.ludo.staging`
   (`applicationIdSuffix` in `android/app/build.gradle.kts`); register it too if you
@@ -121,8 +130,9 @@ spend time on consoles.
   you create a custom one, grant **Firebase Authentication Admin** and **Cloud
   Datastore User**. Keep the JSON out of the repo.
 - [ ] Crashlytics: enable it in the console (needed for crash reports to appear).
-- [ ] Complete the Gradle plugin task from section 0 item 1, then confirm
-  `flutter build apk` succeeds with the file present.
+- [ ] The Gradle plugin is already wired (section 0 item 1); confirm a real
+  `flutter build apk` succeeds with your real `google-services.json` present (CI
+  only proves it with a dummy file).
 
 ## 4. Environment variables
 
@@ -267,7 +277,10 @@ two.
   return; the reconnecting banner appears and clears and the board matches the other
   device.
 - [ ] Firestore path: with Firebase configured, confirm a document appears at
-  `games/ludo/<environment>/matches/<matchId>` in the console. Then unset
+  `games/ludo/environments/<environment>/matches/<matchId>` in the console, with a
+  `playerSubjects` array holding both players' Firebase UIDs. With the rules
+  deployed, confirm the second device receives updates through Firestore, not only
+  polling. Then unset
   `FIREBASE_PRIVATE_KEY` on a **staging** deployment and confirm the match still
   works through polling.
 - [ ] Sweeper: leave a staged match alone and confirm the Cron run (not a request)

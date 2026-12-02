@@ -1,6 +1,6 @@
 /// Real `MatchViewPublisher` adapter (task 22): mirrors a `LudoMatchView`
-/// into Firestore at `games/{appId}/{environment}/matches/{matchId}` — one
-/// document per match, overwritten on every publish (the document is a
+/// into Firestore at `games/{appId}/environments/{environment}/matches/{matchId}`
+/// — one document per match, overwritten on every publish (the document is a
 /// fast-mirror read model; `GET /:environment/matches/:matchId/state` and
 /// `LudoStore` remain the ground truth, so no history/versioning is kept
 /// here). Reuses `packages/api/src/firebase/admin.ts`'s existing lazy Admin
@@ -32,12 +32,38 @@ export interface FirestoreLikeDocument {
 
 /**
  * The exact collection path documents are written to:
- * `games/{appId}/{environment}/matches`, with the match id as the document
- * id. Exported so tests (and any future debugging tool) assert against the
- * same literal path this adapter writes to.
+ * `games/{appId}/environments/{environment}/matches`, with the match id as
+ * the document id. A Firestore collection path must have an ODD number of
+ * segments (collection/doc/collection/...), so this has 5 and the document
+ * path has 6. The literal for `ludo` is pinned in
+ * `apps-native/games/ludo/firebase/match-view-path.json`, which this
+ * adapter's test, the Flutter client's test and the rules tests all read, so
+ * the server, client and rules cannot drift apart.
  */
 export function ludoMatchViewCollectionPath(appId: string, environment: LudoEnvironment): string {
-  return `games/${appId}/${environment}/matches`;
+  return `games/${appId}/environments/${environment}/matches`;
+}
+
+/**
+ * The Firebase UIDs allowed to read a match document through the Firestore
+ * rules (`request.auth.uid in resource.data.playerSubjects`): a flat,
+ * deduplicated list of the human seats' `subject`s.
+ *
+ * A seat `subject` is the API access token's `sub`, which
+ * `routes/auth-tokens.ts` sets to the verified Firebase ID token's `uid`
+ * (on both `/auth/exchange` and `/auth/refresh`), and the Ludo session route
+ * copies that `sub` into the game token unchanged. So it equals the client's
+ * Firebase `request.auth.uid`. Bot-filled seats use a synthetic
+ * `bot:<uuid>` subject (`matchmaking-service.ts`) and are excluded, as are
+ * the empty subjects of unfilled seats.
+ */
+export function ludoMatchPlayerSubjects(view: LudoMatchView): string[] {
+  const subjects = new Set<string>();
+  for (const player of view.matchState.players) {
+    if (player.subject.length === 0 || player.subject.startsWith("bot:")) continue;
+    subjects.add(player.subject);
+  }
+  return [...subjects];
 }
 
 export class FirestoreMatchViewPublisher implements MatchViewPublisher {
@@ -68,6 +94,6 @@ export class FirestoreMatchViewPublisher implements MatchViewPublisher {
     await this.client()
       .collection(ludoMatchViewCollectionPath(appId, environment))
       .doc(matchId)
-      .set(matchViewToWire(view));
+      .set({ ...matchViewToWire(view), playerSubjects: ludoMatchPlayerSubjects(view) });
   }
 }

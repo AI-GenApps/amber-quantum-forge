@@ -43,6 +43,9 @@ permissions:
 env:
   BUN_VERSION: "1.4.3"
   FLUTTER_VERSION: "3.47.3"
+  NODE_VERSION: "24"
+  # Pinned: the Firestore emulator and its Java requirement move with this.
+  FIREBASE_TOOLS_VERSION: "15.34.0"
 
 jobs:
   affected:
@@ -260,6 +263,29 @@ jobs:
       platform: ios
       environment: debug
       mode: unsigned
+
+  ludo_firestore_rules:
+    name: Ludo Firestore rules (emulator)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      # firebase-tools 15 needs JDK 21+ for the Firestore emulator.
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Test firestore.rules against the Firestore emulator
+        # `demo-` project id: the emulator never contacts Firebase, so no
+        # credentials or login are involved. The test uses the emulator's
+        # REST API, so there are no npm dependencies to install.
+        working-directory: apps-native/games/ludo/firebase
+        run: >-
+          npx --yes firebase-tools@${{ env.FIREBASE_TOOLS_VERSION }}
+          emulators:exec --only firestore --project demo-ludo-rules
+          "node --test firestore.rules.test.mjs"
 
   generator:
     name: Generic sixth-app generator

@@ -1,0 +1,7 @@
+{
+  "collectionPath": "games/ludo/environments/debug/matches",
+  "documentPath": "games/ludo/environments/debug/matches/match-1",
+  "collectionPathTemplate": "games/{appId}/environments/{environment}/matches",
+  "playerSubjectsField": "playerSubjects",
+  "environments": ["debug", "staging", "production"]
+}

@@ -11,7 +11,7 @@ import {
   validateGameConfigs,
 } from "./config";
 import { validateContent } from "./content";
-import { flutterGames, validateGameRegistry } from "./registry";
+import { flutterGames, GAME_REGISTRY, validateGameRegistry } from "./registry";
 import { appDirectory } from "./toolchain";
 
 test("registry keeps seven independent app identities", () => {

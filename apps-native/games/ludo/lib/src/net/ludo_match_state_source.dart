@@ -140,10 +140,22 @@ abstract interface class LudoMatchDocumentWatcher {
   Stream<Map<String, Object?>> watch();
 }
 
-/// Production [LudoMatchDocumentWatcher], reading the exact document path
-/// `packages/api/src/games/ludo/firestore-match-view-publisher.ts`
-/// (`ludoMatchViewCollectionPath`) publishes to:
-/// `games/{appId}/{environment}/matches/{matchId}`.
+/// The Firestore collection holding match-view documents:
+/// `games/{appId}/environments/{environment}/matches`. A collection path
+/// needs an odd number of segments (this has 5; a match document has 6).
+/// Must equal `ludoMatchViewCollectionPath` in
+/// `packages/api/src/games/ludo/firestore-match-view-publisher.ts` and the
+/// rule in `firebase/firestore.rules`; all three are pinned to the literal in
+/// `firebase/match-view-path.json` by their tests.
+String ludoMatchViewCollectionPath(String appId, String environment) =>
+    'games/$appId/environments/$environment/matches';
+
+/// Production [LudoMatchDocumentWatcher]: listens to exactly one match
+/// document (`<collection>/{matchId}`), never to a query or a collection, as
+/// the Firestore rules only allow `get` on a document whose `playerSubjects`
+/// contains the signed-in user's UID. A denied read, a missing document or
+/// any other error surfaces as a stream error, which
+/// [FirestoreMatchStateSource] turns into a switch to HTTP polling.
 final class FirestoreLudoMatchDocumentWatcher
     implements LudoMatchDocumentWatcher {
   FirestoreLudoMatchDocumentWatcher({
@@ -159,7 +171,7 @@ final class FirestoreLudoMatchDocumentWatcher
   @override
   Stream<Map<String, Object?>> watch() {
     final doc = ludoFirestore()
-        .collection('games/$appId/$environment/matches')
+        .collection(ludoMatchViewCollectionPath(appId, environment))
         .doc(matchId);
     return doc.snapshots().map((snapshot) {
       final data = snapshot.data();
@@ -214,7 +226,16 @@ final class FirestoreMatchStateSource implements LudoMatchStateSource {
   Stream<bool> get connected => _connectedController.stream;
 
   void _listen() {
-    _subscription = watcher.watch().listen(
+    final Stream<Map<String, Object?>> stream;
+    try {
+      stream = watcher.watch();
+    } on Object {
+      // `watch()` can throw synchronously (Firebase gone, an invalid
+      // path): never let that escape the constructor, just poll.
+      _useFallback();
+      return;
+    }
+    _subscription = stream.listen(
       (data) {
         if (_disposed || _onFallback) return;
         try {

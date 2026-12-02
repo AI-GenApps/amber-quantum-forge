@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
 import {
@@ -5,11 +6,29 @@ import {
   type FirestoreLikeCollection,
   type FirestoreLikeDocument,
   FirestoreMatchViewPublisher,
+  ludoMatchPlayerSubjects,
   ludoMatchViewCollectionPath,
 } from "./firestore-match-view-publisher";
 import { matchViewToWire } from "./wire";
 
 const ENVIRONMENT: LudoEnvironment = "debug";
+
+/**
+ * The path literal shared with the Flutter client test and the rules tests
+ * (they all read this same file), so the three sides cannot drift.
+ */
+const PINNED = JSON.parse(
+  readFileSync(
+    new URL("../../../../../apps-native/games/ludo/firebase/match-view-path.json", import.meta.url),
+    "utf8",
+  ),
+) as {
+  collectionPath: string;
+  documentPath: string;
+  collectionPathTemplate: string;
+  playerSubjectsField: string;
+  environments: string[];
+};
 
 /** Records every `collection(...).doc(...).set(...)` call, without any real Firestore credentials. */
 class FakeFirestoreClient implements FirestoreLikeClient {
@@ -70,7 +89,7 @@ function fixtureView(matchId: string): LudoMatchView {
 }
 
 describe("FirestoreMatchViewPublisher", () => {
-  it("writes to games/{appId}/{environment}/matches/{matchId}", async () => {
+  it("writes to games/{appId}/environments/{environment}/matches/{matchId}", async () => {
     const client = new FakeFirestoreClient();
     const publisher = new FirestoreMatchViewPublisher(client);
     const view = fixtureView("match-1");
@@ -78,7 +97,7 @@ describe("FirestoreMatchViewPublisher", () => {
     await publisher.publish("ludo", ENVIRONMENT, "match-1", view);
 
     expect(client.collectionPaths).toEqual([ludoMatchViewCollectionPath("ludo", ENVIRONMENT)]);
-    expect(client.collectionPaths[0]).toBe("games/ludo/debug/matches");
+    expect(client.collectionPaths[0]).toBe("games/ludo/environments/debug/matches");
     expect(client.sets).toHaveLength(1);
     expect(client.sets[0].docId).toBe("match-1");
   });
@@ -90,7 +109,10 @@ describe("FirestoreMatchViewPublisher", () => {
 
     await publisher.publish("ludo", ENVIRONMENT, "match-2", view);
 
-    expect(client.sets[0].data).toEqual(matchViewToWire(view));
+    expect(client.sets[0].data).toEqual({
+      ...matchViewToWire(view),
+      playerSubjects: ["subject-0"],
+    });
   });
 
   it("overwrites the same document on a second publish for the same match", async () => {
@@ -114,6 +136,86 @@ describe("FirestoreMatchViewPublisher", () => {
 
     await publisher.publish("ludo", "staging", "match-4", fixtureView("match-4"));
 
-    expect(client.collectionPaths[0]).toBe("games/ludo/staging/matches");
+    expect(client.collectionPaths[0]).toBe("games/ludo/environments/staging/matches");
+  });
+});
+
+describe("ludoMatchViewCollectionPath", () => {
+  it("has an odd segment count, so it is a valid Firestore collection path", () => {
+    for (const environment of ["debug", "staging", "production"] as const) {
+      const path = ludoMatchViewCollectionPath("ludo", environment);
+      expect(path.split("/").length % 2).toBe(1);
+      // The document under it has an even count, as Firestore requires.
+      expect(`${path}/match-1`.split("/").length % 2).toBe(0);
+    }
+  });
+
+  it("matches the literal pinned for the client and the rules", () => {
+    expect(ludoMatchViewCollectionPath("ludo", "debug")).toBe(PINNED.collectionPath);
+    expect(`${PINNED.collectionPath}/match-1`).toBe(PINNED.documentPath);
+    expect(PINNED.collectionPath.split("/")).toHaveLength(5);
+    expect(PINNED.collectionPathTemplate.split("/")).toHaveLength(5);
+    expect(PINNED.environments).toEqual(["debug", "staging", "production"]);
+  });
+});
+
+describe("playerSubjects", () => {
+  function viewWithSubjects(subjects: string[]): LudoMatchView {
+    const base = fixtureView("match-5");
+    return {
+      ...base,
+      matchState: {
+        ...base.matchState,
+        players: subjects.map((subject, seat) => ({
+          seat,
+          subject,
+          color: (["red", "green", "yellow", "blue"] as const)[seat],
+          tokens: [],
+          captureCount: 0,
+        })),
+      },
+    };
+  }
+
+  it("is a flat, deduplicated list of the human seats' subjects", () => {
+    expect(ludoMatchPlayerSubjects(viewWithSubjects(["uid-a", "uid-b", "uid-a"]))).toEqual([
+      "uid-a",
+      "uid-b",
+    ]);
+  });
+
+  it("excludes bot seats and unfilled seats", () => {
+    expect(
+      ludoMatchPlayerSubjects(viewWithSubjects(["uid-a", "bot:1b9d6bcd", "", "uid-b"])),
+    ).toEqual(["uid-a", "uid-b"]);
+  });
+
+  it("publishes the field named in the pinned contract", async () => {
+    const client = new FakeFirestoreClient();
+    await new FirestoreMatchViewPublisher(client).publish(
+      "ludo",
+      ENVIRONMENT,
+      "match-5",
+      viewWithSubjects(["uid-a", "bot:x"]),
+    );
+    expect(client.sets[0].data[PINNED.playerSubjectsField]).toEqual(["uid-a"]);
+  });
+
+  it("publishes only the wire view plus playerSubjects, nothing hidden", async () => {
+    const client = new FakeFirestoreClient();
+    await new FirestoreMatchViewPublisher(client).publish(
+      "ludo",
+      ENVIRONMENT,
+      "match-5",
+      viewWithSubjects(["uid-a"]),
+    );
+    expect(Object.keys(client.sets[0].data).sort()).toEqual([
+      "environment",
+      "match_id",
+      "match_state",
+      "playerSubjects",
+      "published_at",
+      "recent_events",
+    ]);
   });
 });

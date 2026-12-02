@@ -42,7 +42,7 @@ apps/web (Next.js) hosts the Hono API at /api/*  --> packages/api/src/games/ludo
   |  pure TS authority engine (a port of ludo_rules, proven equal by parity tests)
   v
 Postgres via Drizzle (packages/db)          Firestore (optional read mirror)
-  ludo_* tables                               games/ludo/<environment>/matches/<matchId>
+  ludo_* tables                               games/ludo/environments/<environment>/matches/<matchId>
 ```
 
 Design rules that hold across the whole system:
@@ -431,7 +431,7 @@ move. The published `LudoMatchView` is the current state plus the last N events
 
 | Publisher | Selected when | Behavior |
 |---|---|---|
-| `FirestoreMatchViewPublisher` | `hasFirebaseAdminConfig()` is true (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` all set) | Writes one document per match at `games/ludo/<environment>/matches/<matchId>` (`ludoMatchViewCollectionPath`) |
+| `FirestoreMatchViewPublisher` | `hasFirebaseAdminConfig()` is true (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` all set) | Writes one document per match at `games/ludo/environments/<environment>/matches/<matchId>` (`ludoMatchViewCollectionPath`), plus a flat `playerSubjects` array of the human seats' Firebase UIDs |
 | `NullMatchViewPublisher` | Firebase Admin config absent | `publish()` is a no-op; clients rely on polling |
 | `InMemoryMatchViewPublisher` | tests only | Records views for assertions |
 
@@ -451,11 +451,26 @@ separate `connected` stream drives `LudoReconnectingBanner`, and `refresh()`
 re-fetches from the ground-truth route on resume from background. Online match
 state is never written to `ludo_local_save.dart`; it resumes from the server.
 
-Firestore **security rules** are not in this repository. The server writes with
-Admin credentials (which bypass rules); clients only read. A real project must
-set rules so a client can read `games/ludo/<environment>/matches/<matchId>` only
-for matches it sits in, or lock reads and rely on polling. This is a task 29
-console step and is listed in the [release checklist](ludo-release-checklist).
+The collection path has an odd number of segments on purpose (a Firestore
+collection path must): an earlier draft used `games/ludo/<environment>/matches`,
+which has four and is not a valid collection, so the realtime path could never
+have worked. The literal for `ludo` is pinned in
+`apps-native/games/ludo/firebase/match-view-path.json`, which the API test, the
+Flutter test and the rules tests all read.
+
+Firestore **security rules** are in `apps-native/games/ludo/firebase/firestore.rules`
+and are tested against the Firestore emulator in CI (`ludo_firestore_rules` job).
+They are **not deployed**: a human deploys them (see the
+[release checklist](ludo-release-checklist)). The server writes with Admin
+credentials (which bypass rules); clients never write. A client may `get` one match
+document only if its Firebase UID is in the document's `playerSubjects`; listing,
+all writes, unknown environments and every other path are denied. `playerSubjects`
+holds each human seat's `subject`, which is the API token `sub`, which the auth
+exchange copies from the verified Firebase ID token's `uid` (so it equals
+`request.auth.uid`); bot seats are excluded. The document carries the same view the
+polling route returns, with no extra hidden state. Residual: the view lists every
+seat's UID (`players[].subject`), so players in a match can see each other's UIDs.
+A denied read or a missing document makes the client fall back to polling.
 
 ## Client architecture (tasks 03 to 13, 12a to 12h)
 
@@ -544,14 +559,18 @@ lives once in `packages/api/src/games/ludo/economy-config.ts`
 
 ## Known gaps and decisions deferred to task 29
 
-> **Update 2026-10-16.** Items 1 to 4 below are fixed on branch
-> `feat/ludo-firebase-setup`: the `google-services` plugin is applied when
+> **Update 2026-12-02.** Items 1 to 4 below are implemented in the Ludo
+> online/Firestore fix (branch `fix/ludo-online-firestore`, cherry-picked from the
+> earlier local branch `feat/ludo-firebase-setup`; not on `main` until that PR
+> merges). They are covered by unit tests and CI builds, not yet by a device or a
+> live server run. The `google-services` plugin is applied when
 > `google-services.json` exists (1); game routes resolve under `api/games/ludo/...`
 > so one host-only base URL serves sign-in and Ludo (2); `games:build` and
 > `games:run` forward `LUDO_API_BASE_URL`, `REVENUECAT_API_KEY` and the AdMob unit
 > defines when set (3); `google_sign_in` reads `default_web_client_id`, which the
 > plugin generates from the web OAuth client in `google-services.json` (4). Item 5
-> remains open. The text below is kept as the record of what was found.
+> remains open, and item 8 is half done: rules exist and are emulator-tested but
+> are not deployed. The text below is kept as the record of what was found.
 
 These are facts found while writing this document; none was changed by task 28
 (documentation only).
@@ -591,6 +610,6 @@ These are facts found while writing this document; none was changed by task 28
    Play Data Safety requires a deletion request URL.
 7. **Equipped themes are not applied in matches**, and `ludo_starter_pack` is
    purchase-once only by store configuration.
-8. **Firestore security rules** are not in the repo (see above).
+8. **Firestore security rules** exist in the repo but are not deployed (see above).
 9. **Quick-chat and emoji** are out of scope; Rush, 1 Kill Win and Mask modes are
    out of scope (open questions 8 and 9).
