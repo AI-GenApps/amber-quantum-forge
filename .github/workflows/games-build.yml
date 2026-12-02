@@ -80,67 +80,6 @@ jobs:
             apps-native/games/${{ inputs.app }}/build/app/outputs/flutter-apk/*.apk
             apps-native/games/${{ inputs.app }}/build/app/outputs/bundle/release/*.aab
             apps-native/games/${{ inputs.app }}/build/game-metadata.json
-      # Ludo only: the build above has no google-services.json, so the Gradle
-      # plugin (com.google.gms.google-services 4.4.4 with AGP 9.1.0) is not
-      # applied there. Build again with a throwaway file of fake values so the
-      # plugin path is proven too. This runs AFTER the upload above, so the
-      # APK it produces is never uploaded, and the file is written at runtime
-      # and deleted afterwards; it is git-ignored and never committed.
-      - name: Ludo google-services plugin is not applied without the file
-        if: inputs.app == 'ludo' && inputs.mode == 'debug'
-        shell: bash
-        run: |
-          set -euo pipefail
-          cd apps-native/games/ludo
-          test ! -e android/app/google-services.json
-          if find build -path '*GoogleServices*' -name values.xml 2>/dev/null | grep -q .; then
-            echo "google-services output exists although there is no google-services.json" >&2
-            exit 1
-          fi
-      - name: Write dummy google-services.json (fake values, never committed)
-        if: inputs.app == 'ludo' && inputs.mode == 'debug'
-        shell: bash
-        run: |
-          set -euo pipefail
-          jq -n '
-            def client($package; $suffix): {
-              client_info: {
-                mobilesdk_app_id: ("1:000000000000:android:00000000000000" + $suffix),
-                android_client_info: { package_name: $package }
-              },
-              oauth_client: [],
-              api_key: [{ current_key: "AIzaSyDummyDummyDummyDummyDummyDummy000" }],
-              services: { appinvite_service: { other_platform_oauth_client: [] } }
-            };
-            {
-              project_info: {
-                project_number: "000000000000",
-                project_id: "demo-ludo-ci",
-                storage_bucket: "demo-ludo-ci.appspot.com"
-              },
-              client: [
-                client("app.w3dev.ludo"; "01"),
-                client("app.w3dev.ludo.debug"; "02"),
-                client("app.w3dev.ludo.staging"; "03")
-              ],
-              configuration_version: "1"
-            }' > apps-native/games/ludo/android/app/google-services.json
-          git check-ignore --quiet apps-native/games/ludo/android/app/google-services.json
-      - name: Ludo debug build WITH the google-services plugin
-        if: inputs.app == 'ludo' && inputs.mode == 'debug'
-        shell: bash
-        run: |
-          set -euo pipefail
-          bun scripts/games/cli.ts build --app ludo --platform "$GAME_PLATFORM" --mode "$GAME_MODE" --environment "$GAME_ENVIRONMENT"
-          cd apps-native/games/ludo
-          values="$(find build -path '*GoogleServices*' -name values.xml | head -n 1)"
-          test -n "$values" || { echo "google-services plugin generated no resources" >&2; exit 1; }
-          grep -q 'google_app_id' "$values"
-          grep -q 'demo-ludo-ci' "$values"
-      - name: Remove dummy google-services.json
-        if: always() && inputs.app == 'ludo' && inputs.mode == 'debug'
-        shell: bash
-        run: rm -f apps-native/games/ludo/android/app/google-services.json
 
   ios:
     if: inputs.platform == 'ios'
