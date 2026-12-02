@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/src/net/ludo_gateway.dart';
 import 'package:ludo/src/net/ludo_http.dart';
@@ -44,11 +45,47 @@ final class _FakeMatchDocumentWatcher implements LudoMatchDocumentWatcher {
   Stream<Map<String, Object?>> watch() => controller.stream;
 }
 
+/// A watcher whose `watch()` throws before returning a stream.
+final class _ThrowingMatchDocumentWatcher implements LudoMatchDocumentWatcher {
+  @override
+  Stream<Map<String, Object?>> watch() => throw StateError('no firestore');
+}
+
 void main() {
   setUpAll(() {
     final raw = File('test/fixtures/ludo_route_fixture.json')
         .readAsStringSync();
     _fixture = jsonDecode(raw) as Map<String, Object?>;
+  });
+
+  group('Firestore match document path', () {
+    // The same file the API publisher test and the rules tests read, so the
+    // server, this client and the rules cannot drift apart.
+    late final Map<String, Object?> pinned;
+    setUpAll(() {
+      pinned = jsonDecode(
+        File('firebase/match-view-path.json').readAsStringSync(),
+      ) as Map<String, Object?>;
+    });
+
+    test('is the pinned literal', () {
+      expect(
+        ludoMatchViewCollectionPath('ludo', 'debug'),
+        pinned['collectionPath'],
+      );
+      expect(
+        '${ludoMatchViewCollectionPath('ludo', 'debug')}/match-1',
+        pinned['documentPath'],
+      );
+    });
+
+    test('has an odd segment count, so it is a valid collection path', () {
+      for (final environment in const ['debug', 'staging', 'production']) {
+        final path = ludoMatchViewCollectionPath('ludo', environment);
+        expect(path.split('/').length.isOdd, isTrue, reason: path);
+        expect('$path/match-1'.split('/').length.isEven, isTrue);
+      }
+    });
   });
 
   group('PollingMatchStateSource', () {
@@ -311,6 +348,77 @@ void main() {
 
       expect(errors, isEmpty);
       expect(source.isOnFallbackForTest, isTrue);
+    });
+
+    test('a permission-denied snapshot error (or a missing document) falls '
+        'back to polling, which keeps delivering states', () async {
+      final transport = QueueLudoTransport({
+        'GET matches/match-1/state': List.generate(
+          8,
+          (_) =>
+              jsonResponse({'match_view': _matchViewWire(matchId: 'match-1')}),
+        ),
+      });
+      final gateway = LudoGateway(config: _config(), transport: transport);
+      final fallback = PollingMatchStateSource(
+        gateway: gateway,
+        matchId: 'match-1',
+        gameToken: 'game-token',
+        pollInterval: const Duration(milliseconds: 20),
+      );
+      final watcherController = StreamController<Map<String, Object?>>();
+      addTearDown(() {
+        unawaited(watcherController.close());
+      });
+      final source = FirestoreMatchStateSource(
+        watcher: _FakeMatchDocumentWatcher(watcherController),
+        fallback: fallback,
+      );
+      addTearDown(source.dispose);
+
+      final views = <LudoMatchView>[];
+      final errors = <Object>[];
+      final subscription = source.states.listen(views.add, onError: errors.add);
+      addTearDown(subscription.cancel);
+
+      watcherController.addError(
+        FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+
+      expect(errors, isEmpty);
+      expect(source.isOnFallbackForTest, isTrue);
+      expect(views, isNotEmpty);
+    });
+
+    test('a watcher that throws synchronously falls back instead of '
+        'crashing the constructor', () async {
+      final transport = QueueLudoTransport({
+        'GET matches/match-1/state': List.generate(
+          8,
+          (_) =>
+              jsonResponse({'match_view': _matchViewWire(matchId: 'match-1')}),
+        ),
+      });
+      final gateway = LudoGateway(config: _config(), transport: transport);
+      final fallback = PollingMatchStateSource(
+        gateway: gateway,
+        matchId: 'match-1',
+        gameToken: 'game-token',
+        pollInterval: const Duration(milliseconds: 20),
+      );
+      final source = FirestoreMatchStateSource(
+        watcher: _ThrowingMatchDocumentWatcher(),
+        fallback: fallback,
+      );
+      addTearDown(source.dispose);
+
+      expect(source.isOnFallbackForTest, isTrue);
+      final views = <LudoMatchView>[];
+      final subscription = source.states.listen(views.add);
+      addTearDown(subscription.cancel);
+      await Future<void>.delayed(const Duration(milliseconds: 80));
+      expect(views, isNotEmpty);
     });
 
     test('refresh() always uses the ground-truth polling fetch', () async {

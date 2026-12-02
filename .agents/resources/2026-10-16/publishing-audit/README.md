@@ -26,7 +26,7 @@ Read-only audit of branch `main` (4 commits ahead of, 28 behind `origin/main`). 
 
 - No game has a published identity: `publisher: null`, `domains: []`, no support email or domain anywhere in the repo.
 - Glow Rescue's manifest has `com.google.android.gms.games.APP_ID` and an https intent filter driven by placeholders that are empty unless `MERGE_RELAY_PUBLIC_ORIGIN`/PGS ids are set. A production AAB has not been built since the rename and redesign, so this is unproven.
-- Ludo's three known gaps (no `google-services` plugin, API base URL mismatch, `games:build` dropping dart-defines) are fixed only on unmerged branch `feat/ludo-firebase-setup` (commits `e444c67`, `41948e6`).
+- Ludo's three known gaps (no `google-services` plugin, API base URL mismatch, `games:build` dropping dart-defines) were fixed only on unmerged branch `feat/ludo-firebase-setup` (commits `e444c67`, `41948e6`) when this audit was written. Update 2026-12-02: those two commits were cherry-picked onto branch `fix/ludo-online-firestore` (not yet merged to `main`), together with a Firestore path fix; see `.agents/games/ludo-vortex/open-questions.md`.
 - `docs-internal/gaming/app-source-registry.md` still calls Glow Rescue "Merge Relay". The Ludo docs say no Firebase project exists, yet a `w3dev-games` config file is on disk; confirm.
 
 ## (a) Google Play checklist (cross-game)

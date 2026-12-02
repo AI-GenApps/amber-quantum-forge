@@ -1,0 +1,40 @@
+rules_version = '2';
+
+// Ludo Vortex (task 29). Firestore is a read-only fast mirror of match state:
+// the API server writes
+//   games/ludo/environments/{environment}/matches/{matchId}
+// with the Admin SDK (which bypasses these rules) after every committed
+// command, and the Postgres store plus GET .../matches/{matchId}/state stay
+// the source of truth. Clients therefore never write.
+//
+// Collection paths need an odd number of segments, so the environment sits
+// under an `environments` collection (the match collection has 5 segments,
+// each document 6). The literal is pinned in match-view-path.json, which the
+// API test, the Flutter test and firestore.rules.test.mjs all read.
+//
+// Privacy: the server publishes `playerSubjects`, a flat deduplicated array of
+// the human seats' Firebase UIDs (the API token `sub`, which the auth exchange
+// copies from the verified Firebase ID token's uid). Only those users may read
+// a single match document. Listing is denied, so a client cannot enumerate
+// matches. A document without the field, or a missing document, is denied.
+//
+// NOT DEPLOYED. Deploying is a human step (see
+// docs-internal/gaming/ludo-release-checklist.md).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /games/ludo/environments/{environment}/matches/{matchId} {
+      allow get: if request.auth != null
+        && environment in ['debug', 'staging', 'production']
+        && resource.data.playerSubjects is list
+        && request.auth.uid in resource.data.playerSubjects;
+      allow list: if false;
+      allow write: if false;
+    }
+
+    // Everything else, including other games sharing this project, is denied
+    // until it gets its own explicit rule.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

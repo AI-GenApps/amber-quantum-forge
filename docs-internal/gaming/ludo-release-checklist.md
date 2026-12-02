@@ -26,29 +26,31 @@ never only in `/tmp`.
 
 ## 0. Read these five things first
 
-1. **Firebase will not initialize on Android until a build change is made.**
-   `apps-native/games/ludo/android` does not apply the `com.google.gms.google-services`
-   Gradle plugin (or the Crashlytics plugin), and
-   `ensureLudoFirebaseInitialized()` calls `Firebase.initializeApp()` with no
-   options. Dropping in `google-services.json` alone leaves online play disabled
-   and crash reporting on the null reporter. This is a code change, which task 29
-   forbids, so it needs its own small task **before** section 8. Until it lands,
-   section 8 cannot pass.
-2. **The client's API base URL cannot reach both the sign-in and the Ludo routes
-   as written (found by reading the code; not tried against a live server).** In
-   `apps-native/games/ludo/lib/src/net/ludo_gateway.dart` sign-in resolves
-   `api/auth/exchange` and `api/auth/refresh`, but Ludo routes resolve
-   `games/ludo/<environment>/...`, both against the one `LUDO_API_BASE_URL`
-   (`ludo_http.dart`). The deployed API serves everything under `/api/`
-   (`apps/web/app/api/[...route]/route.ts`, no rewrites). With base `https://HOST/`
-   sign-in works and Ludo routes hit `https://HOST/games/ludo/...` (404); with base
-   `https://HOST/api/` the Ludo routes work and sign-in hits `/api/api/auth/exchange`
-   (404). The gateway tests (`test/net/ludo_gateway_test.dart`) use a fixture
-   transport keyed by relative path, so they cannot see this. Fix it with a small
-   code task before section 8, then use the base URL that task documents.
-3. **`bun run games:build` is not enough for online or store testing.** It passes
-   only `GAME_ENVIRONMENT` and `APP_VERSION` (`scripts/games/cli-build.ts`). Use the
-   direct build in section 6 for those passes.
+1. **Firebase initializes on Android only when `google-services.json` is present.**
+   `android/settings.gradle.kts` declares the `com.google.gms.google-services` plugin
+   and `android/app/build.gradle.kts` applies it only when the gitignored
+   `android/app/google-services.json` exists, so a build without Firebase config
+   still works and plays every local mode. CI builds the Ludo debug APK both without
+   the file and with a throwaway dummy file (plugin 4.4.4 with AGP 9.1.0), so the
+   plugin wiring is proven by CI but not on a device. The Crashlytics Gradle plugin
+   is still not applied. The Firebase project is `w3dev-games`, with Android apps
+   `app.w3dev.ludo`, `app.w3dev.ludo.debug` and `app.w3dev.ludo.staging`; one
+   `google-services.json` covers all three. Staging and debug builds are signed with
+   the debug key, so register that SHA-1 on those apps (done); a release build needs
+   its own SHA-1 once a release keystore exists.
+2. **`LUDO_API_BASE_URL` is the host only, for example `https://HOST/`.** Both sign-in
+   (`api/auth/exchange`, `api/auth/refresh`) and the Ludo routes
+   (`api/games/ludo/<environment>/...`) resolve against it, because the web app serves
+   the whole API under `/api/` and strips that prefix before the Hono routes
+   (`apps/web/app/api/[...route]/route.ts`). The test transport now requires the
+   `/api/games/ludo/<environment>/` prefix, so a wrong path fails a test. Not tried
+   against a live server yet.
+3. **`bun run games:build` and `games:run` now forward Ludo's build-time settings.**
+   Export `LUDO_API_BASE_URL`, `REVENUECAT_API_KEY`, `LUDO_ADMOB_COIN_AD_UNIT_ID` or
+   `LUDO_ADMOB_DIAMOND_AD_UNIT_ID` in the shell and they are passed as
+   `--dart-define`; unset or empty ones are skipped
+   (`scripts/games/cli-build.ts`, `gameDartDefines`). The direct `flutter build apk`
+   in section 6 still works.
 4. **Six migrations**, `0005` to `0010`, must be applied, not one (section 4).
 5. **Debug builds are sandboxed on purpose.** Debug uses Google's AdMob sample
    units only and the `debug` API environment. Test production behavior with the
@@ -100,10 +102,17 @@ spend time on consoles.
 - [ ] Firestore: create a database in Native mode in the region you want. Without
   Firestore the game still works through polling, so do this to test the realtime
   path, not to unblock play.
-- [ ] Firestore rules: the repository has none. Set rules so clients can read
-  `games/ludo/{environment}/matches/{matchId}` only for matches they sit in, or deny
-  client reads entirely and rely on polling. The server writes with Admin
-  credentials, which ignore rules. Record the rules you chose.
+- [ ] Firestore rules: **NOT deployed.** The repository has
+  `apps-native/games/ludo/firebase/firestore.rules` (plus `firebase.json`), tested
+  against the Firestore emulator in CI. Deploying is a human step, for example
+  `firebase deploy --only firestore:rules --project <project id>` from
+  `apps-native/games/ludo/firebase/`. The project `w3dev-games` also hosts other
+  games, and `firestore.rules` is the whole ruleset for the database, so merge any
+  other game's rules into it first or you will overwrite them. The rules let a
+  client `get` one match document at
+  `games/ludo/environments/{environment}/matches/{matchId}` only if its UID is in
+  `playerSubjects`; they deny listing and every write. The server writes with Admin
+  credentials, which ignore rules. Record the date you deployed them: `________`.
 - [ ] Register the Android app **twice**: `app.w3dev.ludo` (release) and
   `app.w3dev.ludo.debug` (debug). A staging build uses `app.w3dev.ludo.staging`
   (`applicationIdSuffix` in `android/app/build.gradle.kts`); register it too if you
@@ -121,8 +130,9 @@ spend time on consoles.
   you create a custom one, grant **Firebase Authentication Admin** and **Cloud
   Datastore User**. Keep the JSON out of the repo.
 - [ ] Crashlytics: enable it in the console (needed for crash reports to appear).
-- [ ] Complete the Gradle plugin task from section 0 item 1, then confirm
-  `flutter build apk` succeeds with the file present.
+- [ ] The Gradle plugin is already wired (section 0 item 1); confirm a real
+  `flutter build apk` succeeds with your real `google-services.json` present (CI
+  only proves it with a dummy file).
 
 ## 4. Environment variables
 
@@ -202,14 +212,14 @@ Checklist:
     --android-project-arg gameEnvironment=debug \
     --dart-define=GAME_ENVIRONMENT=debug \
     --dart-define=APP_VERSION=<version from registry> \
-    --dart-define=LUDO_API_BASE_URL=<base url, see section 0 item 2>
+    --dart-define=LUDO_API_BASE_URL=<host, for example https://HOST/>
   ```
 
-  Which base URL is correct depends on the section 0 item 2 fix (`https://HOST/` or
-  `https://HOST/api/`). Before installing, prove it with `curl`: the base plus
-  `games/ludo/debug/session` and the base plus the sign-in path must both answer
-  something other than 404 (401 is the expected answer without a token). Record the
-  exact value you used.
+  The base is the host only (section 0 item 2). Before installing, prove it with
+  `curl`: `<base>api/games/ludo/debug/session` and `<base>api/auth/exchange` must both
+  answer something other than 404 (401 is the expected answer without a token). Record
+  the exact value you used. For a staging pass use `gameEnvironment=staging` and
+  `GAME_ENVIRONMENT=staging` (application id `app.w3dev.ludo.staging`).
 - [ ] Also run the documented command and record its result:
   `bun run games:build -- --app ludo --platform android --mode release
   --environment debug`. It builds, but the result has no API URL, so use it for the
@@ -267,7 +277,10 @@ two.
   return; the reconnecting banner appears and clears and the board matches the other
   device.
 - [ ] Firestore path: with Firebase configured, confirm a document appears at
-  `games/ludo/<environment>/matches/<matchId>` in the console. Then unset
+  `games/ludo/environments/<environment>/matches/<matchId>` in the console, with a
+  `playerSubjects` array holding both players' Firebase UIDs. With the rules
+  deployed, confirm the second device receives updates through Firestore, not only
+  polling. Then unset
   `FIREBASE_PRIVATE_KEY` on a **staging** deployment and confirm the match still
   works through polling.
 - [ ] Sweeper: leave a staged match alone and confirm the Cron run (not a request)

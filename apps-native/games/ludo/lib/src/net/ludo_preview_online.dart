@@ -379,7 +379,7 @@ final class PreviewLudoTransport implements LudoHttpTransport {
   }
 
   String _strippedPath(Uri uri) {
-    const gamePrefix = '/games/ludo/debug/';
+    const gamePrefix = '/api/games/ludo/debug/';
     var p = uri.path;
     if (p.startsWith(gamePrefix)) p = p.substring(gamePrefix.length);
     if (p.startsWith('/')) p = p.substring(1);

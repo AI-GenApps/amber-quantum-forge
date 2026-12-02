@@ -157,13 +157,16 @@ final class LudoNetworkConfig {
   final bool allowInsecureLocalDebug;
 
   /// Resolves a path relative to the API base, e.g. `endpoint('api/auth/exchange')`
-  /// or, via [gameEndpoint], `games/ludo/<environment>/<suffix>`.
+  /// or, via [gameEndpoint], `api/games/ludo/<environment>/<suffix>`. The base
+  /// is the deployed host (`https://host/`): the web app serves the whole API
+  /// under `/api/` and strips that prefix before the Hono routes see it.
   Uri endpoint(String path) => apiBaseUri.resolve(path);
 
-  /// Resolves `games/ludo/<environment>/<suffix>`, matching
-  /// `packages/api/src/games/ludo/routes.ts`'s mount path.
+  /// Resolves `api/games/ludo/<environment>/<suffix>`: the public URL of
+  /// `packages/api/src/games/ludo/routes.ts`'s mount path (`/games/ludo`)
+  /// behind the web app's `/api` prefix, the same one sign-in uses.
   Uri gameEndpoint(String suffix) =>
-      apiBaseUri.resolve('games/ludo/$environment/$suffix');
+      apiBaseUri.resolve('api/games/ludo/$environment/$suffix');
 }
 
 Uri _normalizeBaseUri(Uri value) {
