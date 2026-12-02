@@ -4,7 +4,7 @@ title: Glow Rescue Privacy Policy
 
 # Glow Rescue Privacy Policy
 
-**Last updated: 2026-10-16**
+**Last updated: 2026-12-02**
 
 Glow Rescue (package name `app.w3dev.mergerelay`) is a single-player tile-merge
 puzzle game. This page explains what the app does — and does not — do with
@@ -99,6 +99,12 @@ off:
   Play Games application id configured in this version (this holds for builds
   made without a `MERGE_RELAY_PGS_<ENV>_APPLICATION_ID` environment variable,
   which is how the released build is made).
+
+Google's own developer documentation for this library says that, when it is
+in use, it collects Play Games account information (such as your gamer
+identity) and analytics and diagnostics data to run and improve the service.
+This version of Glow Rescue never starts the library, so it does not use it in
+this way.
 
 If a later version turns PGS on, the app would use your Google Play Games
 player profile (a Play Games player id) to sign you in, and leaderboard and
