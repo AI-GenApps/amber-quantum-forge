@@ -63,7 +63,7 @@ export function ludoMatchPlayerSubjects(view: LudoMatchView): string[] {
     if (player.subject.length === 0 || player.subject.startsWith("bot:")) continue;
     subjects.add(player.subject);
   }
-  return [...subjects];
+  return Array.from(subjects);
 }
 
 export class FirestoreMatchViewPublisher implements MatchViewPublisher {
