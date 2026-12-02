@@ -4,7 +4,7 @@ import { useEffect, useRef } from "preact/hooks";
 import { useMotion } from "../motion/useMotion";
 import { t } from "../strings";
 
-export function HarmonyParts({ harmony }: { harmony: HarmonyResult }) {
+function HarmonyParts({ harmony }: { harmony: HarmonyResult }) {
   return (
     <ul class="dr-parts" data-testid="harmony-parts">
       {harmony.parts.map((part) => (

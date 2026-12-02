@@ -47,7 +47,7 @@ export function clueById(def: CaseDef, clueId: string): Clue | undefined {
   return def.clues.find((clue) => clue.id === clueId);
 }
 
-export function isLinked(state: CaseState, clueId: string): boolean {
+function isLinked(state: CaseState, clueId: string): boolean {
   return state.links.some((link) => link.clueId === clueId);
 }
 

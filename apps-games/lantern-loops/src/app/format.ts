@@ -21,7 +21,7 @@ export function medallionFor(streak: number): Medallion | null {
   return { days, name: medallionName(days) };
 }
 
-export function medallionName(days: number): string {
+function medallionName(days: number): string {
   switch (days) {
     case 3:
       return t("medallion.3");

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { FrameScheduler } from "../app/game-loop";
 
-export const COUNT_UP_MS = 900;
+const COUNT_UP_MS = 900;
 
 /** Eases from 0 to `target` over `durationMs` of frame time; returns `target` at once when reduced. */
 export function useCountUp(

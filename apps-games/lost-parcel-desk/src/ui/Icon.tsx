@@ -1,4 +1,4 @@
-export const ICON_PATHS = {
+const ICON_PATHS = {
   back: "M15 5 L8 12 L15 19",
   next: "M9 5 L16 12 L9 19",
   tick: "M5 12.5 L10 17.5 L19 7",
@@ -16,7 +16,7 @@ export const ICON_PATHS = {
   question: "M9 9 A3 3 0 1 1 13 12 C12 12.8 12 13.5 12 15 M12 18 V19",
 } as const;
 
-export type IconName = keyof typeof ICON_PATHS;
+type IconName = keyof typeof ICON_PATHS;
 
 export interface IconProps {
   name: IconName;

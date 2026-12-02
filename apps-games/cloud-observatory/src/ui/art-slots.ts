@@ -13,7 +13,7 @@ export const EMBLEM_IDS = [
   "owl",
 ] as const;
 
-export const INSTRUMENT_SLOT_IDS = [
+const INSTRUMENT_SLOT_IDS = [
   "telescope",
   "lens",
   "prism",
@@ -24,10 +24,10 @@ export const INSTRUMENT_SLOT_IDS = [
   "aurora-coil",
 ] as const;
 
-export const LORE_SLOT_NUMBERS = [1, 2, 3, 4, 5, 6] as const;
+const LORE_SLOT_NUMBERS = [1, 2, 3, 4, 5, 6] as const;
 
-export type EmblemId = (typeof EMBLEM_IDS)[number];
-export type InstrumentSlotId = (typeof INSTRUMENT_SLOT_IDS)[number];
+type EmblemId = (typeof EMBLEM_IDS)[number];
+type InstrumentSlotId = (typeof INSTRUMENT_SLOT_IDS)[number];
 
 export type ArtSlot =
   | "icon"

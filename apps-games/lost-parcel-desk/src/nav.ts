@@ -2,7 +2,7 @@ import { createRouter, type Router } from "@web-games/kit";
 
 export type CaseTarget = { caseId: string } | { daily: true };
 export type ViewerTarget = CaseTarget & { objectId: string };
-export type AlmanacTab = "clues" | "townsfolk";
+type AlmanacTab = "clues" | "townsfolk";
 export interface AlmanacTarget {
   tab: AlmanacTab;
   entry?: string;

@@ -7,10 +7,10 @@ import {
 } from "@web-games/dress-rehearsal-core";
 
 export const TUTORIAL_FLAG = "tutorial" as const;
-export const TUTORIAL_LAST = TUTORIAL_STEPS.length;
-export const TUTORIAL_TAB: Category = "top";
+const TUTORIAL_LAST = TUTORIAL_STEPS.length;
+const TUTORIAL_TAB: Category = "top";
 
-export type TutorialStatus = "active" | "done" | "skipped";
+type TutorialStatus = "active" | "done" | "skipped";
 
 export interface TutorialState {
   readonly status: TutorialStatus;

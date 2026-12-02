@@ -17,7 +17,7 @@ import type {
   Tray,
 } from "../types";
 
-export function emptyTray(): Tray {
+function emptyTray(): Tray {
   return { drink: null, pastry: null, book: null };
 }
 
@@ -54,7 +54,7 @@ export function effectivePatience(def: ShiftDef): number {
     : def.basePatienceTicks;
 }
 
-export function stripPastry(order: Order): Order {
+function stripPastry(order: Order): Order {
   return { drink: order.drink, pastry: null, mood: order.mood };
 }
 

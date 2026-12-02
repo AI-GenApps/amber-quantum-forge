@@ -12,7 +12,7 @@ import {
 
 export type Scene = "menu" | "shift" | "story" | "off";
 
-export const SCENE_MUSIC: Readonly<Record<Exclude<Scene, "off">, MusicId>> = {
+const SCENE_MUSIC: Readonly<Record<Exclude<Scene, "off">, MusicId>> = {
   menu: "music-menu",
   shift: "music-shift",
   story: "music-story",

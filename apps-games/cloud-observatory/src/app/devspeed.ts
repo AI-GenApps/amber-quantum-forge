@@ -1,5 +1,5 @@
-export const DEV_SPEED_MIN = 1;
-export const DEV_SPEED_MAX = 600;
+const DEV_SPEED_MIN = 1;
+const DEV_SPEED_MAX = 600;
 
 /**
  * Reads `?devspeed=N` (1 to 600) for the owner's QA. Production builds ignore it: pass

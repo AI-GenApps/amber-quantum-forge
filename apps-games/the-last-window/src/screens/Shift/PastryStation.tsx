@@ -20,7 +20,7 @@ export interface PastryStationProps {
   onDiscard: (plate: number) => void;
 }
 
-export function pastryTokens(state: ShiftState): PastryToken[] {
+function pastryTokens(state: ShiftState): PastryToken[] {
   const used = new Set<PastryToken>();
   for (const entry of state.stock) {
     for (const token of pastryRule(entry.pastry).steps) used.add(token);

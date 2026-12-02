@@ -52,7 +52,7 @@ function firstTab(session: Session): Category {
   return TRAY_TAB_ORDER.find((category) => open.includes(category)) ?? "top";
 }
 
-export function lookKey(look: Look): string {
+function lookKey(look: Look): string {
   return Object.entries(look)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([slot, id]) => `${slot}=${id}`)

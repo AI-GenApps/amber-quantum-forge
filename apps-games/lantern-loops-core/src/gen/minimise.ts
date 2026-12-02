@@ -7,7 +7,7 @@ import type { Rng } from "./rng";
 
 export type ClueKind = "lantern" | "stone" | "mirror" | "gate";
 
-export function withCell(puzzle: Puzzle, i: number, cell: Cell): Puzzle {
+function withCell(puzzle: Puzzle, i: number, cell: Cell): Puzzle {
   const cells = puzzle.cells.slice();
   cells[i] = cell;
   return { ...puzzle, cells };

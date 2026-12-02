@@ -6,8 +6,8 @@ export interface TimedEvent {
   readonly event: FeedbackEvent;
 }
 
-export const RULE_CUE_DELAY_MS = 90 as const;
-export const COMPLETE_CUE_DELAY_MS = 200 as const;
+const RULE_CUE_DELAY_MS = 90 as const;
+const COMPLETE_CUE_DELAY_MS = 200 as const;
 
 export function ruleTransitions(
   before: readonly RuleResult[],

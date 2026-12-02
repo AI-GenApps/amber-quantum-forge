@@ -301,5 +301,3 @@ export const strings = defineStrings({
 });
 
 export const { t } = strings;
-
-export type StringKey = ReturnType<typeof strings.keys>[number];

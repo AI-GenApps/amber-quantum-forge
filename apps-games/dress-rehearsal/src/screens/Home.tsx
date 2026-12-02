@@ -13,7 +13,7 @@ import { useApp, useGameState, useProfile } from "../state/app";
 import { t } from "../strings";
 import { CoinBadge } from "../ui/Header";
 
-export function nextUnlockText(profile: Profile): string | null {
+function nextUnlockText(profile: Profile): string | null {
   const next = starsToNextUnlock(profile);
   if (!next) return null;
   const name = CHAPTERS[next.chapterIndex]?.title ?? "";

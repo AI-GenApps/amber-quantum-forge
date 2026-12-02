@@ -1,13 +1,4 @@
-import {
-  type Brush,
-  cellAt,
-  type Puzzle,
-  type Tiles,
-  TUTORIALS,
-} from "@web-games/lantern-loops-core";
-
-export const WELCOME = "welcome";
-export const TUTORIAL_IDS = TUTORIALS.map((record) => record.id);
+import { type Brush, cellAt, type Puzzle, type Tiles } from "@web-games/lantern-loops-core";
 
 export type OnboardingStep = "welcome" | "tutorial-1" | "tutorial-2" | "done";
 export type OnboardingAction = "start" | "solved" | "skip" | "replay";

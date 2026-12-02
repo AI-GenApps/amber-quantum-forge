@@ -1,7 +1,7 @@
 import type { GlyphKind } from "../content";
 import type { FacetId } from "../types";
 
-export interface TemplateSide {
+interface TemplateSide {
   object: string;
   tag: string;
 }

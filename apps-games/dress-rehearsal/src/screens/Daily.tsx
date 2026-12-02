@@ -14,7 +14,7 @@ import { dailyChallenge } from "../state/session";
 import { t } from "../strings";
 import { Header } from "../ui/Header";
 
-export function lastDays(todayKey: string, count: number): string[] {
+function lastDays(todayKey: string, count: number): string[] {
   return Array.from({ length: count }, (_, i) => addDaysToKey(todayKey, -i));
 }
 

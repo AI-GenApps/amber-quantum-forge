@@ -4,7 +4,7 @@ import { useApp } from "./app";
 import type { ActiveCase } from "./game";
 import { useGame } from "./useGame";
 
-export function matchesTarget(active: ActiveCase | null, target: CaseTarget): active is ActiveCase {
+function matchesTarget(active: ActiveCase | null, target: CaseTarget): active is ActiveCase {
   if (active === null) return false;
   return isDailyTarget(target)
     ? active.kind === "daily"

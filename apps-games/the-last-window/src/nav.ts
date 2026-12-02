@@ -3,7 +3,7 @@ import type { ResultSummary } from "./screens/resultSummary";
 
 export type ShiftTarget = { kind: "day"; day: number } | { kind: "late" };
 
-export type SceneAfter = "home" | "finale" | "pop";
+type SceneAfter = "home" | "finale" | "pop";
 
 export interface SceneParams {
   ids: readonly string[];
@@ -59,8 +59,4 @@ export type AppRouter = Router<Routes>;
 
 export function createAppRouter(): AppRouter {
   return createRouter<Routes>("title");
-}
-
-export function targetKey(target: ShiftTarget): string {
-  return target.kind === "late" ? "late" : `day-${target.day}`;
 }

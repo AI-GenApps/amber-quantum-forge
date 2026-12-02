@@ -1,9 +1,9 @@
-import { GLYPH_KINDS, type GlyphKind } from "@web-games/lost-parcel-desk-core";
+import type { GlyphKind } from "@web-games/lost-parcel-desk-core";
 import type { VNode } from "preact";
 import { GLYPH_DRAWINGS, type Shape } from "../art/shapes";
 import { PALETTE } from "../theme/tokens";
 
-export const GRAIN_ID = "lp-grain" as const;
+const GRAIN_ID = "lp-grain" as const;
 
 function paint(
   shape: Shape,
@@ -135,5 +135,3 @@ export function Glyph({ kind, size = 64, label, class: className }: GlyphProps) 
     </svg>
   );
 }
-
-export { GLYPH_KINDS };

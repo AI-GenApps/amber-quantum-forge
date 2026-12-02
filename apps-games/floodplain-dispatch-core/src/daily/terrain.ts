@@ -290,7 +290,7 @@ function carveBay(rng: Prng, terrain: Terrain): void {
   }
 }
 
-export function scatterScenery(rng: Prng, terrain: Terrain, near: ReadonlySet<number>): void {
+function scatterScenery(rng: Prng, terrain: Terrain, near: ReadonlySet<number>): void {
   const { width, height, kinds } = terrain;
   for (let cell = 0; cell < width * height; cell++) {
     if (kinds[cell] !== "land") continue;

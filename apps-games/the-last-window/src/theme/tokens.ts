@@ -72,7 +72,7 @@ export interface Derived {
   starOffPaper: string;
 }
 
-export function palette(highContrast = false): Palette {
+function palette(highContrast = false): Palette {
   return highContrast ? HIGH_PALETTE : PALETTE;
 }
 
@@ -98,12 +98,12 @@ export const FONT_BODY = '"Nunito Sans", sans-serif' as const;
 export const FONT_DISPLAY = '"Young Serif", serif' as const;
 
 export const HIT_MIN_PX = 44 as const;
-export const HIT_MIN_VAR = "--wg-hit-min" as const;
-export const TEXT_SCALE_VAR = "--tlw-text-scale" as const;
+const HIT_MIN_VAR = "--wg-hit-min" as const;
+const TEXT_SCALE_VAR = "--tlw-text-scale" as const;
 export const TEXT_SCALES = { normal: 1, large: 1.25 } as const;
 
-export const SPACING = { unit: "8px", gap: "12px", pad: "16px" } as const;
-export const RADII = { sm: "6px", md: "12px", lg: "18px" } as const;
+const SPACING = { unit: "8px", gap: "12px", pad: "16px" } as const;
+const RADII = { sm: "6px", md: "12px", lg: "18px" } as const;
 
 export function gameTokens(highContrast = false): Partial<ThemeTokens> {
   const p = palette(highContrast);

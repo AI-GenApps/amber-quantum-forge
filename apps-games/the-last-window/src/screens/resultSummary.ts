@@ -10,7 +10,7 @@ import {
   sceneIdOf,
 } from "@web-games/the-last-window-core";
 
-export interface HeartRow {
+interface HeartRow {
   regularId: number;
   level: number;
 }

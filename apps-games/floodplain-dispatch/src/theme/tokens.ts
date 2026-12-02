@@ -50,19 +50,19 @@ export const PALETTE_VARS: Readonly<Record<PaletteToken, string>> = {
   sea: "--fd-sea",
 };
 
-export const NIGHT_RAISED = "#26382d" as const;
-export const NIGHT_SURFACE = "#1e2b24" as const;
-export const BORDER_ON_NIGHT = "#a29c8d" as const;
-export const MUTED_ON_PAPER = "#3b5430" as const;
+const NIGHT_RAISED = "#26382d" as const;
+const NIGHT_SURFACE = "#1e2b24" as const;
+const BORDER_ON_NIGHT = "#a29c8d" as const;
+const MUTED_ON_PAPER = "#3b5430" as const;
 
 export const FONT_BODY = '"Atkinson Hyperlegible", sans-serif' as const;
 export const FONT_DISPLAY = '"Bricolage Grotesque", sans-serif' as const;
 
 export const HIT_MIN_PX = 44 as const;
-export const HIT_MIN_VAR = "--wg-hit-min" as const;
+const HIT_MIN_VAR = "--wg-hit-min" as const;
 
-export const SPACING = { unit: "8px", gap: "12px", pad: "16px" } as const;
-export const RADII = { sm: "6px", md: "12px", lg: "18px" } as const;
+const SPACING = { unit: "8px", gap: "12px", pad: "16px" } as const;
+const RADII = { sm: "6px", md: "12px", lg: "18px" } as const;
 
 export function gameTokens(
   options: { highContrast?: boolean; background?: string } = {},

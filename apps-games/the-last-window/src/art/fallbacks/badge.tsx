@@ -1,7 +1,7 @@
 import { C } from "./colors";
 
 /** Arched window with a lit lamp: icon, key art and feature graphic fallbacks. */
-export function LampWindow({ x, y, scale }: { x: number; y: number; scale: number }) {
+function LampWindow({ x, y, scale }: { x: number; y: number; scale: number }) {
   return (
     <g transform={`translate(${x} ${y}) scale(${scale})`}>
       <path d="M-70 120 V-10 A70 70 0 0 1 70 -10 V120Z" fill={C.paperDark} />

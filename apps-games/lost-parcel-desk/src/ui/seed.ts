@@ -1,5 +1,5 @@
 /** Small stable hash so tilt and layout offsets depend on ids and never on randomness. */
-export function hashString(value: string): number {
+function hashString(value: string): number {
   let hash = 2166136261;
   for (let i = 0; i < value.length; i += 1) {
     hash ^= value.charCodeAt(i);

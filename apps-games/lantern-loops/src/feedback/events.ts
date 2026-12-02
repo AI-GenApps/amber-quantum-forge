@@ -9,7 +9,7 @@ export interface FeedbackEvent {
   loops?: readonly (readonly number[])[];
 }
 
-export type FeedbackListener = (event: FeedbackEvent) => void;
+type FeedbackListener = (event: FeedbackEvent) => void;
 
 export interface FeedbackBus {
   emit(event: FeedbackEvent | SoundId): void;

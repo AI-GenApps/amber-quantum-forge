@@ -16,7 +16,7 @@ export interface FileShareData {
   title?: string;
 }
 
-export interface FileShareNavigator {
+interface FileShareNavigator {
   share?: (data: FileShareData) => Promise<void>;
   canShare?: (data: FileShareData) => boolean;
 }

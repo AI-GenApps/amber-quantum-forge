@@ -275,7 +275,7 @@ const other = {
   "welcome.continue": "Continue",
 } as const;
 
-export const strings = defineStrings({
+const strings = defineStrings({
   ...common,
   ...title,
   ...shell,

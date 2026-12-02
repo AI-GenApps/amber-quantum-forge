@@ -11,9 +11,9 @@ import { t } from "../strings";
 import { Glyph } from "../ui/Glyph";
 import { Header } from "../ui/Header";
 
-export const REGION_STARS_MAX = 30 as const;
+const REGION_STARS_MAX = 30 as const;
 
-export function regionStars(profile: Profile, region: RegionDef): number {
+function regionStars(profile: Profile, region: RegionDef): number {
   return region.mapIds.reduce((sum, id) => sum + (profile.stars[id] ?? 0), 0);
 }
 

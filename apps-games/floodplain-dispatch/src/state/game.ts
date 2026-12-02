@@ -28,15 +28,13 @@ export interface GameDeps {
   localDateKey: (date: Date) => string;
 }
 
-export interface DailyOutcome {
+interface DailyOutcome {
   counted: boolean;
   dateKey: string;
   events: EconomyEvent[];
 }
 
-export type SpendOutcome =
-  | { ok: true; events: EconomyEvent[] }
-  | { ok: false; reason: PurchaseFailure };
+type SpendOutcome = { ok: true; events: EconomyEvent[] } | { ok: false; reason: PurchaseFailure };
 
 export interface GameStore {
   getState(): GameState;

@@ -3,7 +3,7 @@ import { t } from "../strings";
 export type UiCue = "tap" | "back" | "toggle";
 
 /** Controls that make their own sound (or none) sit inside an element with this attribute. */
-export const OWN_SOUND_ATTR = "data-sfx" as const;
+const OWN_SOUND_ATTR = "data-sfx" as const;
 
 /** Which interface sound a click on `target` makes, or null when the control has its own cue. */
 export function uiCueFor(target: EventTarget | null): UiCue | null {

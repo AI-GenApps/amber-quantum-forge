@@ -14,7 +14,7 @@ import type { PlaybackState } from "./playback";
 import type { SheetState } from "./types";
 
 /** Most one place or remove cue per this many milliseconds while dragging across cells. */
-export const STROKE_GAP_MS = 60 as const;
+const STROKE_GAP_MS = 60 as const;
 
 export function usePlanCues() {
   const feedback = useFeedback();

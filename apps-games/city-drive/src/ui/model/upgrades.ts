@@ -9,7 +9,7 @@ import {
   upgradeCost,
 } from "@city-drive/core";
 
-export const TRACK_LABELS: Readonly<Record<UpgradeTrack, string>> = {
+const TRACK_LABELS: Readonly<Record<UpgradeTrack, string>> = {
   power: "Power",
   grip: "Grip",
   brakes: "Brakes",

@@ -34,13 +34,13 @@ export interface ResultProps {
   onEdit: () => void;
 }
 
-export function coinsFrom(events: readonly ProgressEvent[] | null): number {
+function coinsFrom(events: readonly ProgressEvent[] | null): number {
   let total = 0;
   for (const event of events ?? []) if (event.type === "coins-gained") total += event.amount;
   return total;
 }
 
-export function progressLines(events: readonly ProgressEvent[] | null): string[] {
+function progressLines(events: readonly ProgressEvent[] | null): string[] {
   const lines: string[] = [];
   for (const event of events ?? []) {
     if (event.type === "chapter-unlocked") {

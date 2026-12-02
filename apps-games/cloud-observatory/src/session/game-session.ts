@@ -66,11 +66,11 @@ export interface GameSessionOptions {
   readonly onSaveError?: (error: unknown) => void;
 }
 
-export type StartChartResult =
+type StartChartResult =
   | { readonly ok: true; readonly session: ChartSession }
   | { readonly ok: false; readonly reason: RejectReason };
 
-export interface ChartResult extends ActionResult {
+interface ChartResult extends ActionResult {
   readonly flawless: boolean;
   readonly mistakes: number;
 }

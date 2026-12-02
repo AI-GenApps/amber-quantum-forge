@@ -27,7 +27,7 @@ export interface PuzzleSource {
   dateKey: string | null;
 }
 
-export const DAILY_PREFIX = "daily-";
+const DAILY_PREFIX = "daily-";
 
 export function dailyKeyOf(dateKey: string): string {
   return `${DAILY_PREFIX}${dateKey}`;

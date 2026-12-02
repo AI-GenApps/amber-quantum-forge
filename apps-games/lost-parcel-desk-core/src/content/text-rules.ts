@@ -37,7 +37,7 @@ const SENTENCE_END = /[.!?]["')]*$/;
 
 const regexCache = new Map<string, RegExp>();
 
-export function normalise(text: string): string {
+function normalise(text: string): string {
   return text.toLowerCase().replace(/[-–—]/g, " ");
 }
 

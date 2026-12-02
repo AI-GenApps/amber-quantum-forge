@@ -1,4 +1,3 @@
-import { plural } from "@web-games/kit";
 import {
   type BookId,
   bookRule,
@@ -68,10 +67,6 @@ export function bookTitle(id: BookId): string {
 
 export function coinsText(coins: number): string {
   return coins === 1 ? t("coinsOne") : t("coins", { coins });
-}
-
-export function pluralScenes(count: number): string {
-  return `${count} ${plural(count, "scene", "scenes")}`;
 }
 
 export function formatClock(ticks: number): string {

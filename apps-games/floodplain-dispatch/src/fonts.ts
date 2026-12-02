@@ -1,7 +1,7 @@
 import type { FontFaceSpec } from "@web-games/kit";
 
-export const DISPLAY_FAMILY = "Bricolage Grotesque" as const;
-export const BODY_FAMILY = "Atkinson Hyperlegible" as const;
+const DISPLAY_FAMILY = "Bricolage Grotesque" as const;
+const BODY_FAMILY = "Atkinson Hyperlegible" as const;
 
 export const FONT_FAMILIES: readonly string[] = [DISPLAY_FAMILY, BODY_FAMILY];
 

@@ -8,14 +8,14 @@ const EDGE: Readonly<Record<Dir, readonly [number, number]>> = {
   8: [0, UNIT / 2],
 };
 
-export const RIBBON_WIDTH = 24;
+const RIBBON_WIDTH = 24;
 
 export function edgePoint(dir: Dir): readonly [number, number] {
   return EDGE[dir];
 }
 
 /** Centre-line path of a tile: from one opening through the cell centre to the other. */
-export function tilePath(mask: number): string {
+function tilePath(mask: number): string {
   const [a, b] = openings(mask);
   if (a === undefined || b === undefined) return "";
   const from = EDGE[a];

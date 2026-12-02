@@ -2,11 +2,7 @@ import {
   ART_SLOT_IDS,
   ART_SLOTS,
   type ArtKind,
-  type BookId,
-  type DecorId,
-  type DrinkId,
   type Face,
-  type PastryId,
   type Weather,
 } from "@web-games/the-last-window-core";
 
@@ -14,7 +10,7 @@ export { ART_SLOT_IDS, ART_SLOTS };
 
 export type SlotId = string;
 
-export const ART_DIR = "/art" as const;
+const ART_DIR = "/art" as const;
 
 export const WALKIN_IDS = [
   "walkin-umbrella",
@@ -56,5 +52,3 @@ export function walkinId(look: number): WalkinId {
     ((look % WALKIN_IDS.length) + WALKIN_IDS.length) % WALKIN_IDS.length
   ] as WalkinId;
 }
-
-export type ItemSlot = DrinkId | PastryId | BookId | DecorId;

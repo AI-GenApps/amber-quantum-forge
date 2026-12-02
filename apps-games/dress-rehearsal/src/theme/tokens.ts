@@ -68,8 +68,8 @@ export const HIT_MIN_PX = 44 as const;
 export const HIT_MIN_VAR = "--wg-hit-min" as const;
 export const SLOT_MIN_PX = 88 as const;
 
-export const SPACING = { unit: "8px", gap: "12px", pad: "16px" } as const;
-export const RADII = { sm: "6px", md: "10px", lg: "16px" } as const;
+const SPACING = { unit: "8px", gap: "12px", pad: "16px" } as const;
+const RADII = { sm: "6px", md: "10px", lg: "16px" } as const;
 
 export interface ThemeOptions {
   readonly highContrast?: boolean;

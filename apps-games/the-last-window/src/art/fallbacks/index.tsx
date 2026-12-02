@@ -9,11 +9,10 @@ import { Book, Drink, Pastry } from "./items";
 import { isWalkinId, WalkinBust } from "./walkins";
 
 export { FALLBACK_COLORS } from "./colors";
-export { Interior } from "./interior";
 
 const BUST = /^customer-(\d)-(neutral|happy|sad)$/;
 
-export function viewBoxFor(slot: string): string {
+function viewBoxFor(slot: string): string {
   const kind = slotKind(slot);
   if (isWalkinId(slot)) return "0 0 300 400";
   switch (kind) {

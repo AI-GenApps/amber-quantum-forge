@@ -1,7 +1,7 @@
 import type { FontFaceSpec } from "@web-games/kit";
 
-export const DISPLAY_FAMILY = "Young Serif" as const;
-export const BODY_FAMILY = "Nunito Sans" as const;
+const DISPLAY_FAMILY = "Young Serif" as const;
+const BODY_FAMILY = "Nunito Sans" as const;
 
 export const FONT_FAMILIES: readonly string[] = [DISPLAY_FAMILY, BODY_FAMILY];
 

@@ -155,7 +155,7 @@ export const CHAPTER_TITLE_ROWS: Readonly<Record<ChapterId, readonly TitleRow[]>
   sky: SKY_TITLES,
 };
 
-export const CHAPTER_MECHANICS: Readonly<Record<ChapterId, Mechanics>> = {
+const CHAPTER_MECHANICS: Readonly<Record<ChapterId, Mechanics>> = {
   harbor: { stones: false, mirrors: false, gates: false },
   garden: { stones: true, mirrors: false, gates: false },
   bridge: { stones: true, mirrors: true, gates: false },
@@ -163,14 +163,14 @@ export const CHAPTER_MECHANICS: Readonly<Record<ChapterId, Mechanics>> = {
 };
 
 /** Accepted rating range per band of six puzzles; each band ends where the next begins. */
-export const RATING_LADDER: Readonly<Record<ChapterId, readonly Range[]>> = {
+const RATING_LADDER: Readonly<Record<ChapterId, readonly Range[]>> = {
   harbor: [[1, 1], [1, 2], [2, 3], [3, 4], [4, 5]],
   garden: [[1, 1], [1, 2], [2, 3], [3, 4], [4, 5]],
   bridge: [[1, 1], [1, 2], [2, 3], [3, 4], [4, 5]],
   sky: [[2, 3], [3, 3], [3, 4], [4, 5], [5, 5]],
 };
 
-export const ANCHOR_SHARE_GOAL: Readonly<Record<ChapterId, number>> = {
+const ANCHOR_SHARE_GOAL: Readonly<Record<ChapterId, number>> = {
   harbor: 34,
   garden: 35,
   bridge: 35,
@@ -200,7 +200,7 @@ export function skyColours(index: number): readonly Colour[] {
   return Array.from({ length: count }, (_, k) => COLOURS[(start + k) % COLOURS.length] as Colour);
 }
 
-export function ratingRange(chapter: ChapterId, index: number): Range {
+function ratingRange(chapter: ChapterId, index: number): Range {
   const ladder = RATING_LADDER[chapter];
   return ladder[Math.floor((index - 1) / 6)] as Range;
 }

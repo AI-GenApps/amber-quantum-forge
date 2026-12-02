@@ -36,8 +36,8 @@ export const FRAMES = {
   ],
 } as const satisfies Record<string, Keyframe[]>;
 
-export const LOOP_GLOW_STEP_MS = 28;
-export const STAR_POP_STEP_MS = 140;
+const LOOP_GLOW_STEP_MS = 28;
+const STAR_POP_STEP_MS = 140;
 export const FLICKER_PERIOD_MS = 3200;
 
 const frames = (key: keyof typeof FRAMES): Keyframe[] => FRAMES[key].map((frame) => ({ ...frame }));

@@ -1,7 +1,7 @@
 import { useMemo, useRef } from "preact/hooks";
 import { cellAtPoint, connectCells } from "./layout";
 
-export const LONG_PRESS_MS = 500;
+const LONG_PRESS_MS = 500;
 
 export interface BoardInputOptions {
   size: number;

@@ -44,7 +44,7 @@ export interface LateToday {
   count: number;
 }
 
-export interface LateOutcome extends LateApplied {
+interface LateOutcome extends LateApplied {
   dateKey: string;
 }
 

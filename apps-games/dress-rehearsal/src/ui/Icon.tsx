@@ -26,7 +26,7 @@ export type IconName =
   | "frame";
 
 /** 24 x 24 outline icons; stroke only, so they follow `currentColor`. */
-export const ICON_PATHS: Readonly<Record<IconName, string>> = {
+const ICON_PATHS: Readonly<Record<IconName, string>> = {
   check: "M 5 12.5 L 10 17.5 L 19 7",
   cross: "M 6 6 L 18 18 M 18 6 L 6 18",
   lock: "M 7 11 L 17 11 L 17 20 L 7 20 Z M 9 11 L 9 8 Q 9 4.5 12 4.5 Q 15 4.5 15 8 L 15 11",

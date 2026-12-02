@@ -1,4 +1,4 @@
-export type SlotKind = "sprite" | "portrait" | "icon" | "landscape";
+type SlotKind = "sprite" | "portrait" | "icon" | "landscape";
 
 export interface SlotDef {
   id: string;
@@ -41,14 +41,14 @@ export interface PixelSize {
 }
 
 /** Runtime size (2x display size); store-only slots have none. */
-export const RUNTIME_SIZES: Readonly<Record<SlotKind, PixelSize | null>> = {
+const RUNTIME_SIZES: Readonly<Record<SlotKind, PixelSize | null>> = {
   sprite: { width: 192, height: 192 },
   portrait: { width: 800, height: 1200 },
   icon: null,
   landscape: null,
 };
 
-export const ART_DIR = "/art" as const;
+const ART_DIR = "/art" as const;
 
 export function slotUrl(slot: SlotId): string {
   return `${ART_DIR}/${slot}.webp`;

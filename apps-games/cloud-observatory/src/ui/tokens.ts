@@ -25,9 +25,9 @@ export const FONT_STACKS = {
   body: '"Manrope", sans-serif',
 } as const;
 
-export const SPACING = { unit: "8px", hit: "44px" } as const;
-export const RADII = { sm: "6px", md: "12px", lg: "20px" } as const;
-export const DURATIONS = { fast: "120ms", base: "240ms" } as const;
+const SPACING = { unit: "8px", hit: "44px" } as const;
+const RADII = { sm: "6px", md: "12px", lg: "20px" } as const;
+const DURATIONS = { fast: "120ms", base: "240ms" } as const;
 
 export const themeTokens: ThemeTokens = {
   colorBackground: PALETTE.ink900,
@@ -56,7 +56,7 @@ export const themeTokens: ThemeTokens = {
 };
 
 /** Parchment on solid navy, no washes behind text, brighter borders. */
-export const highContrastTokens: ThemeTokens = {
+const highContrastTokens: ThemeTokens = {
   ...themeTokens,
   colorBackground: PALETTE.ink950,
   colorSurface: PALETTE.ink950,

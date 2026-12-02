@@ -22,7 +22,7 @@ export interface DrawOptions {
 
 export const BACKDROP_MARGIN_ALPHA = 0.6 as const;
 
-export const LABEL_FONT = '"Atkinson Hyperlegible", sans-serif' as const;
+const LABEL_FONT = '"Atkinson Hyperlegible", sans-serif' as const;
 
 const CANAL_TYPES: ReadonlySet<PieceKind> = new Set(["canal", "gate", "reservoir"]);
 
@@ -30,7 +30,7 @@ export function lineScale(options: DrawOptions): number {
   return options.highContrast ? 1.8 : 1;
 }
 
-export function isWaterCell(view: BoardView, index: number): boolean {
+function isWaterCell(view: BoardView, index: number): boolean {
   const kind = view.board.kinds[index];
   return kind === "sea" || kind === "inlet" || (view.depths[index] ?? 0) > 0;
 }

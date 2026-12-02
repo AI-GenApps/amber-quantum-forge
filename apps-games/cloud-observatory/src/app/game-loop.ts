@@ -27,7 +27,7 @@ export interface GameLoop {
   stop(): void;
 }
 
-export const MAX_TICKS_PER_SECOND = 10;
+const MAX_TICKS_PER_SECOND = 10;
 const MAX_REAL_STEP_SECONDS = MAX_TICK_SECONDS;
 
 /**

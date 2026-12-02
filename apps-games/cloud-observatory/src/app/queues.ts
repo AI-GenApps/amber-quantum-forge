@@ -2,15 +2,15 @@ import { useCallback, useRef, useState } from "preact/hooks";
 import type { Toast } from "../session/types";
 import { t } from "../strings";
 
-export type ToastTone = "info" | "success" | "danger";
+type ToastTone = "info" | "success" | "danger";
 
-export interface ToastItem {
+interface ToastItem {
   readonly id: number;
   readonly message: string;
   readonly tone: ToastTone;
 }
 
-export interface ChapterItem {
+interface ChapterItem {
   readonly chapter: number;
   readonly title: string;
 }

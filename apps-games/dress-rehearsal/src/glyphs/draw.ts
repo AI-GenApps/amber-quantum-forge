@@ -45,7 +45,7 @@ function tracePath(draw: Draw2D, d: string): void {
   }
 }
 
-export function drawShape(
+function drawShape(
   draw: Draw2D,
   shape: GlyphShape,
   paint: GarmentPaint,

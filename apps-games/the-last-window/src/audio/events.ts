@@ -5,12 +5,12 @@ export type HapticCue =
   | { kind: "impact"; style: "light" | "medium" }
   | { kind: "notify"; type: "success" | "warning" | "error" };
 
-export interface TimedSound {
+interface TimedSound {
   id: SoundId;
   delayMs: number;
 }
 
-export interface TimedHaptic {
+interface TimedHaptic {
   cue: HapticCue;
   delayMs: number;
 }

@@ -1,8 +1,8 @@
-export const ZOOM_STEPS = [1, 1.5, 2] as const;
+const ZOOM_STEPS = [1, 1.5, 2] as const;
 export type ZoomStep = 0 | 1 | 2;
 
-export const BOARD_PAD = 6 as const;
-export const MIN_CELL = 8 as const;
+const BOARD_PAD = 6 as const;
+const MIN_CELL = 8 as const;
 export const FALLBACK_VIEWPORT: Viewport = { width: 320, height: 420 };
 
 export interface Viewport {

@@ -9,7 +9,7 @@ export function count(value: unknown, max: number): number | null {
   return Math.max(0, Math.min(max, Math.floor(value)));
 }
 
-export function flag(value: unknown): boolean | null {
+function flag(value: unknown): boolean | null {
   return typeof value === "boolean" ? value : null;
 }
 

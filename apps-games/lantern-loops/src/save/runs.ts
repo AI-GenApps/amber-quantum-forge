@@ -2,7 +2,7 @@ import { createSaveStore, type SaveStore, type StorageAdapter } from "@web-games
 import { CAMPAIGN } from "@web-games/lantern-loops-core";
 
 export const RUNS_KEY = "lantern-loops.runs";
-export const RUNS_VERSION = 1;
+const RUNS_VERSION = 1;
 export const MAX_RUNS = 160;
 
 /** An in-progress board. `tiles` is the core tile code (one hex digit per cell). */

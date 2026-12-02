@@ -31,13 +31,13 @@ export interface ResultProps {
   onClose: () => void;
 }
 
-export function coinsFrom(events: readonly EconomyEvent[] | null): number {
+function coinsFrom(events: readonly EconomyEvent[] | null): number {
   let total = 0;
   for (const event of events ?? []) if (event.type === "coins-gained") total += event.amount;
   return total;
 }
 
-export function unlockLines(events: readonly EconomyEvent[] | null): string[] {
+function unlockLines(events: readonly EconomyEvent[] | null): string[] {
   const lines: string[] = [];
   for (const event of events ?? []) {
     if (event.type === "region-unlocked") {

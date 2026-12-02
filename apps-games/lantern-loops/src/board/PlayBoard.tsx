@@ -9,7 +9,7 @@ import { interpretKey } from "./keys";
 import { computeMarks } from "./marks";
 import { useBoardInput } from "./useBoardInput";
 
-export type BoardCommand = "hint" | "pause";
+type BoardCommand = "hint" | "pause";
 
 export interface PlayBoardProps {
   session: Session;

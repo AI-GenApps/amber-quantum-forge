@@ -1,9 +1,9 @@
 import type { ProgressEvent } from "@web-games/dress-rehearsal-core";
 import type { SoundId } from "./slots";
 
-export type UiKind = "tap" | "back" | "toggle" | "sheet";
+type UiKind = "tap" | "back" | "toggle" | "sheet";
 
-export type UnlockKind = "chapter" | "frame" | "affinity";
+type UnlockKind = "chapter" | "frame" | "affinity";
 
 export type FeedbackEvent =
   | { type: "ui"; ui: UiKind }

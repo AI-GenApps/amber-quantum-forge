@@ -6,7 +6,7 @@ type PieceNumber = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 type ClientNumber = 1 | 2 | 3 | 4 | 5 | 6;
 type BackdropTheme = "studio" | "riviera" | "rainy-city" | "gala" | "mountain" | "vintage";
 
-export type ItemSlotId = `item-${ThemeId}-${PieceNumber}`;
+type ItemSlotId = `item-${ThemeId}-${PieceNumber}`;
 export type ClientSlotId = `client-${ClientNumber}`;
 export type BackdropSlotId = `backdrop-${BackdropTheme}`;
 export type SlotId =
@@ -56,7 +56,7 @@ export interface PixelSize {
 }
 
 /** Runtime size (2x display size); store-only slots have none. */
-export const RUNTIME_SIZES: Readonly<Record<SlotKind, PixelSize | null>> = {
+const RUNTIME_SIZES: Readonly<Record<SlotKind, PixelSize | null>> = {
   item: { width: 256, height: 256 },
   client: { width: 360, height: 480 },
   backdrop: { width: 800, height: 1200 },

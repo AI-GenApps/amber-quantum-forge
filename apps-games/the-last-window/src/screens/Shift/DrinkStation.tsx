@@ -16,7 +16,7 @@ export interface DrinkStationProps {
   onStep: (token: DrinkToken) => void;
 }
 
-export function drinkTokens(state: ShiftState): DrinkToken[] {
+function drinkTokens(state: ShiftState): DrinkToken[] {
   const used = new Set<DrinkToken>();
   for (const id of state.def.unlocked.drinks) {
     for (const token of drinkRule(id).steps) used.add(token);

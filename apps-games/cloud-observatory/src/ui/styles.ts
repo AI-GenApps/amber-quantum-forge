@@ -3,7 +3,7 @@ import { polishCss } from "./styles-polish";
 import { screensCss } from "./styles-screens";
 import { skyCss } from "./styles-sky";
 
-export const APP_STYLE_ID = "co-app-styles";
+const APP_STYLE_ID = "co-app-styles";
 
 export const appCss = `${baseCss}${skyCss}${screensCss}${polishCss}`;
 

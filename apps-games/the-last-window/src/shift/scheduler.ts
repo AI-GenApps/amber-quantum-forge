@@ -1,4 +1,4 @@
-export type FrameCallback = (now: number) => void;
+type FrameCallback = (now: number) => void;
 
 /** Opaque handle returned by `request`; browsers give a number, timers may give an object. */
 export type FrameHandle = unknown;

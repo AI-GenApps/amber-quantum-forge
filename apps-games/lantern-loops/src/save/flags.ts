@@ -1,7 +1,7 @@
 import { createSaveStore, type SaveStore, type StorageAdapter } from "@web-games/kit";
 
 export const FLAGS_KEY = "lantern-loops.ui";
-export const FLAGS_VERSION = 1;
+const FLAGS_VERSION = 1;
 
 /** One-time UI hints that are not part of the progression profile. */
 export interface UiFlags {

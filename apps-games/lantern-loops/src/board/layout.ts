@@ -1,7 +1,7 @@
 export const CELL_FLOOR = 36;
 export const CELL_CAP = 72;
-export const BOARD_PAD = 16;
-export const HUD_HEIGHT = 300;
+const BOARD_PAD = 16;
+const HUD_HEIGHT = 300;
 /** Side length of one cell in the SVG coordinate system. */
 export const UNIT = 100;
 

@@ -1,4 +1,4 @@
-export type SlotKind = "sfx" | "music";
+type SlotKind = "sfx" | "music";
 
 export interface AudioSlot {
   id: string;
@@ -61,7 +61,7 @@ export type SoundId = (typeof AUDIO_SLOTS)[number]["id"];
 
 export const SOUND_IDS: readonly SoundId[] = AUDIO_SLOTS.map((slot) => slot.id);
 
-export const AUDIO_DIR = "/audio" as const;
+const AUDIO_DIR = "/audio" as const;
 
 export function audioUrl(file: string): string {
   return `${AUDIO_DIR}/${file}`;

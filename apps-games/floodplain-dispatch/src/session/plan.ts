@@ -11,7 +11,7 @@ import {
   setGateWeeks,
 } from "@web-games/floodplain-dispatch-core";
 
-export type StrokeState = "none" | "open" | "pushed";
+type StrokeState = "none" | "open" | "pushed";
 
 export interface PlanState {
   placements: Placement[];
@@ -20,7 +20,7 @@ export interface PlanState {
   stroke: StrokeState;
 }
 
-export type PlanChange = "placed" | "removed" | "rotated" | "gate" | "cleared" | "none";
+type PlanChange = "placed" | "removed" | "rotated" | "gate" | "cleared" | "none";
 
 export interface PlanResult {
   state: PlanState;
@@ -28,8 +28,8 @@ export interface PlanResult {
   error: PlacementError | null;
 }
 
-export const DEFAULT_PUMP_DIRECTION = "E" as const;
-export const UNDO_LIMIT = 500 as const;
+const DEFAULT_PUMP_DIRECTION = "E" as const;
+const UNDO_LIMIT = 500 as const;
 
 export function emptyPlan(placements: readonly Placement[] = []): PlanState {
   return { placements: placements.map((p) => ({ ...p })), past: [], future: [], stroke: "none" };

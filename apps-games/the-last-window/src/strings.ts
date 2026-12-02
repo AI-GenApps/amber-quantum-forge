@@ -1,6 +1,6 @@
 import { defineStrings } from "@web-games/kit";
 
-export const strings = defineStrings({
+const strings = defineStrings({
   back: "Back",
   cancel: "Cancel",
   continue: "Continue",
