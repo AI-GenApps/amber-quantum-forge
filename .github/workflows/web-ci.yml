@@ -27,3 +27,4 @@ jobs:
         env:
           SKIP_ENV_VALIDATION: "1"
           DATABASE_URL: "postgresql://localhost/ci"
+          API_JWT_SECRET: ci-build-only-placeholder

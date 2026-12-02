@@ -19,7 +19,8 @@
     "build": {
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
       "outputs": ["dist/**", ".next/**", "!.next/cache/**"],
-      "dependsOn": ["^build"]
+      "dependsOn": ["^build"],
+      "passThroughEnv": ["API_JWT_SECRET"]
     },
     "typecheck": {
       "dependsOn": ["^build"],
