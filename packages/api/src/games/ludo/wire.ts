@@ -264,6 +264,7 @@ export function matchmakingTicketToWire(value: LudoMatchmakingTicket) {
   };
 }
 
+/** @public */
 export function matchmakingTicketFromWire(
   value: ReturnType<typeof matchmakingTicketToWire>,
 ): LudoMatchmakingTicket {
@@ -297,6 +298,7 @@ export function roomToWire(value: LudoRoom) {
   };
 }
 
+/** @public */
 export function roomFromWire(value: ReturnType<typeof roomToWire>): LudoRoom {
   return {
     roomCode: value.room_code,
@@ -323,6 +325,7 @@ export function matchViewToWire(value: LudoMatchView) {
   };
 }
 
+/** @public */
 export function matchViewFromWire(value: ReturnType<typeof matchViewToWire>): LudoMatchView {
   const recentEvents = value.recent_events
     .map((event) => eventFromWire(event as Record<string, unknown>))

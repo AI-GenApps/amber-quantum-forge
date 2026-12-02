@@ -1,7 +1,7 @@
 import { createPublicKey, verify } from "node:crypto";
 
 /** Google's published rewarded-ad SSV verifier keys. */
-export const ADMOB_VERIFIER_KEYS_URL = "https://www.gstatic.com/admob/reward/verifier-keys.json";
+const ADMOB_VERIFIER_KEYS_URL = "https://www.gstatic.com/admob/reward/verifier-keys.json";
 
 const KEY_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
 const UNKNOWN_KEY_REFETCH_MIN_INTERVAL_MS = 60 * 1000;

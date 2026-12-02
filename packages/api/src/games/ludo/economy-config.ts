@@ -16,7 +16,7 @@
 
 export type LudoCurrency = "coins" | "diamonds";
 
-export type LudoThemeCategory = "dice" | "token" | "board";
+type LudoThemeCategory = "dice" | "token" | "board";
 
 export type LudoCoinTableTier = "low" | "mid" | "high";
 
@@ -37,7 +37,7 @@ export type LudoWalletReason =
   | "admin_adjustment"
   | "refund";
 
-export interface LudoStartingBalance {
+interface LudoStartingBalance {
   coins: number;
   diamonds: number;
 }
@@ -66,7 +66,7 @@ export function cumulativeXpForLevel(level: number): number {
   return total;
 }
 
-export interface LudoXpConfig {
+interface LudoXpConfig {
   /** vs-computer win/loss, pass-and-play win/loss, online win/loss — XP is
    * earned in every mode. */
   matchWinXp: number;
@@ -86,13 +86,13 @@ export interface LudoXpConfig {
   levelUpFreeThemeEveryNLevels: number;
 }
 
-export interface LudoDailyRewardDay {
+interface LudoDailyRewardDay {
   day: number;
   coins: number;
   diamonds: number;
 }
 
-export interface LudoRewardedAdConfig {
+interface LudoRewardedAdConfig {
   coinsPerAd: number;
   coinAdDailyCap: number;
   diamondsPerAd: number;
@@ -107,7 +107,7 @@ export interface LudoRewardedAdConfig {
  * (where `secondPlacePercentOfGrossPot` is 0 for 2-player matches) sums to
  * exactly 100.
  */
-export interface LudoCoinTableTierConfig {
+interface LudoCoinTableTierConfig {
   tier: LudoCoinTableTier;
   entryFee: number;
   rakePercentOfGrossPot: number;
@@ -129,7 +129,7 @@ export interface LudoThemeItem {
   priceDiamonds: number | null;
 }
 
-export interface LudoIapProduct {
+interface LudoIapProduct {
   productId: string;
   displayName: string;
   kind: "consumable" | "non_consumable" | "subscription";
@@ -139,7 +139,7 @@ export interface LudoIapProduct {
   priceUsdMinor: number;
 }
 
-export interface LudoVortexPassConfig {
+interface LudoVortexPassConfig {
   productId: string;
   dailyRewardBonusPercent: number;
   freeThemesPerMonth: number;
@@ -412,6 +412,7 @@ export function getEconomyConfig(version?: number): LudoEconomyConfig {
   return found;
 }
 
+/** @public */
 export function latestEconomyConfigVersion(): number {
   return LUDO_ECONOMY_CONFIG_V1.version;
 }

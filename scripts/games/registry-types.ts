@@ -28,7 +28,7 @@ export type GameCapability =
   | "moderation"
   | "web_voting";
 
-export type GameEngine = "flutter" | "web";
+type GameEngine = "flutter" | "web";
 
 type GamePlatform = "ios" | "android";
 export type GameEnvironment = "debug" | "staging" | "production";

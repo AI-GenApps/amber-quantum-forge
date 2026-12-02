@@ -5,7 +5,7 @@ import { InMemoryMergeRelayStore } from "./memory-store";
 import { createMergeRelayRoutes } from "./routes";
 import { emptyMergeRelayState } from "./store";
 
-export const matrixTokenConfig: GameTokenConfig = {
+const matrixTokenConfig: GameTokenConfig = {
   appId: "merge_relay",
   environment: "debug",
   secret: "merge-relay-role-matrix-secret-with-at-least-32-characters",
@@ -30,8 +30,6 @@ export const PRINCIPALS = [
 ] as const;
 
 export type Principal = (typeof PRINCIPALS)[number];
-
-export const ROLE_PRINCIPALS = ["player", "guest", "moderator", "game_admin", "service"] as const;
 
 const claims = (overrides: Record<string, unknown>) => ({
   app_id: matrixTokenConfig.appId,

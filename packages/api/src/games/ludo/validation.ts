@@ -1,4 +1,3 @@
-import { isGameAppId, isGameEnvironment } from "../validation";
 import type {
   LudoCommand,
   LudoCreateMatchmakingTicketRequest,
@@ -55,12 +54,6 @@ function isTicketId(value: unknown): value is string {
 /** Matches `room-service.ts`'s generated code alphabet: 6 uppercase alphanumeric characters. */
 function isRoomCode(value: unknown): value is string {
   return typeof value === "string" && /^[A-Z0-9]{6}$/.test(value);
-}
-
-export { isGameAppId, isGameEnvironment };
-
-export function isLudoEnvironment(value: string): boolean {
-  return isGameEnvironment(value);
 }
 
 export function parseLudoCommand(value: unknown): LudoValidationResult<LudoCommand> {
@@ -193,11 +186,4 @@ export function parsePurchaseRequest(value: unknown): LudoValidationResult<LudoP
   if (currency !== "coins" && currency !== "diamonds") return fail("ludo_currency_invalid");
   if (!isIdempotencyKey(idempotencyKey)) return fail("ludo_idempotency_key_invalid");
   return ok({ itemId, currency, idempotencyKey });
-}
-
-export function parseEnvironmentParam(
-  value: string,
-): LudoValidationResult<"debug" | "staging" | "production"> {
-  if (!isGameEnvironment(value)) return fail("ludo_invalid_environment");
-  return ok(value);
 }

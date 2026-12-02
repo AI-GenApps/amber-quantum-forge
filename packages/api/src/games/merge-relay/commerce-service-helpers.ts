@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 import { parseConfigArtifact } from "./artifact-parsers";
-import type { MergeRelayArtifactTransaction } from "./artifact-store";
 import {
   MERGE_RELAY_THEME_ENTITLEMENT_ID,
   type MergeCommercePurchase,
@@ -129,5 +128,3 @@ export function digest(value: string): string {
 export function entitlementRecordId(subject: string): string {
   return `entitlement_${digest(`${subject}\u0000${MERGE_RELAY_THEME_ENTITLEMENT_ID}`)}`;
 }
-
-export type CommerceTransaction = MergeRelayArtifactTransaction;

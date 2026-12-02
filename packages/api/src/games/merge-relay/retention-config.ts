@@ -9,7 +9,7 @@ export interface MergeRetentionPolicy {
   scanLimit: number;
 }
 
-export const DEFAULT_MERGE_RETENTION_POLICY: MergeRetentionPolicy = {
+const DEFAULT_MERGE_RETENTION_POLICY: MergeRetentionPolicy = {
   eventDays: 90,
   inactiveAttemptDays: 30,
   adSsvDays: 90,

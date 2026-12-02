@@ -262,7 +262,7 @@ export function isTerminal(state: LudoMatchState): boolean {
  * best first: more tokens finished, then more captures, then more total
  * progress, then lower seat. See `ludo_engine.dart`'s `rankRemainingPlayers`.
  */
-export function rankRemainingPlayers(state: LudoMatchState): readonly number[] {
+function rankRemainingPlayers(state: LudoMatchState): readonly number[] {
   const excluded = new Set(state.winnerOrder);
   const candidates = state.players.filter((p) => !excluded.has(p.seat));
   const sorted = [...candidates].sort((a, b) => {

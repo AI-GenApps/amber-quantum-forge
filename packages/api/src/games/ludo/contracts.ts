@@ -3,13 +3,15 @@ import type { LudoCoinTableTier } from "./economy-config";
 
 export const LUDO_APP_ID = "ludo" as const;
 export const LUDO_CONTRACT_VERSION = "ludo.v1" as const;
+/** @public */
 export const LUDO_SCHEMA_VERSION = 1 as const;
 
 export type LudoMode = "classic" | "quick";
-export type LudoMatchStatus = "waiting" | "active" | "finished" | "abandoned";
+type LudoMatchStatus = "waiting" | "active" | "finished" | "abandoned";
+/** @public */
 export type LudoTokenPlayState = "yard" | "active" | "finished";
-export type LudoMatchPhase = "awaiting_roll" | "awaiting_move" | "finished";
-export type LudoColor = "red" | "green" | "yellow" | "blue";
+type LudoMatchPhase = "awaiting_roll" | "awaiting_move" | "finished";
+type LudoColor = "red" | "green" | "yellow" | "blue";
 export type LudoEnvironment = GameEnvironment;
 export type LudoSession = GameSession & { appId: typeof LUDO_APP_ID };
 
@@ -56,7 +58,7 @@ interface LudoCommandBase {
   idempotencyKey: string;
 }
 
-export interface LudoCreateMatchCommand extends LudoCommandBase {
+interface LudoCreateMatchCommand extends LudoCommandBase {
   type: "create_match";
   mode: LudoMode;
   seats: number;
@@ -64,12 +66,12 @@ export interface LudoCreateMatchCommand extends LudoCommandBase {
   coinTier?: LudoCoinTableTier;
 }
 
-export interface LudoJoinMatchCommand extends LudoCommandBase {
+interface LudoJoinMatchCommand extends LudoCommandBase {
   type: "join_match";
   matchId: string;
 }
 
-export interface LudoRollDiceCommand extends LudoCommandBase {
+interface LudoRollDiceCommand extends LudoCommandBase {
   type: "roll_dice";
   matchId: string;
 }
@@ -80,17 +82,17 @@ export interface LudoMoveTokenCommand extends LudoCommandBase {
   tokenId: number;
 }
 
-export interface LudoClaimTimeoutCommand extends LudoCommandBase {
+interface LudoClaimTimeoutCommand extends LudoCommandBase {
   type: "claim_timeout";
   matchId: string;
 }
 
-export interface LudoSurrenderCommand extends LudoCommandBase {
+interface LudoSurrenderCommand extends LudoCommandBase {
   type: "surrender";
   matchId: string;
 }
 
-export interface LudoRematchCommand extends LudoCommandBase {
+interface LudoRematchCommand extends LudoCommandBase {
   type: "rematch";
   matchId: string;
 }
@@ -104,6 +106,7 @@ export type LudoCommand =
   | LudoSurrenderCommand
   | LudoRematchCommand;
 
+/** @public */
 export type LudoCommandType = LudoCommand["type"];
 
 interface LudoEventBase {
@@ -113,13 +116,13 @@ interface LudoEventBase {
   createdAt: string;
 }
 
-export interface LudoDiceRolledEvent extends LudoEventBase {
+interface LudoDiceRolledEvent extends LudoEventBase {
   type: "dice_rolled";
   seat: number;
   roll: number;
 }
 
-export interface LudoTokenMovedEvent extends LudoEventBase {
+interface LudoTokenMovedEvent extends LudoEventBase {
   type: "token_moved";
   seat: number;
   tokenId: number;
@@ -127,7 +130,7 @@ export interface LudoTokenMovedEvent extends LudoEventBase {
   toPathPosition: number;
 }
 
-export interface LudoTokenCapturedEvent extends LudoEventBase {
+interface LudoTokenCapturedEvent extends LudoEventBase {
   type: "token_captured";
   seat: number;
   tokenId: number;
@@ -135,50 +138,50 @@ export interface LudoTokenCapturedEvent extends LudoEventBase {
   capturedTokenId: number;
 }
 
-export interface LudoTokenFinishedEvent extends LudoEventBase {
+interface LudoTokenFinishedEvent extends LudoEventBase {
   type: "token_finished";
   seat: number;
   tokenId: number;
 }
 
-export interface LudoTurnForfeitedEvent extends LudoEventBase {
+interface LudoTurnForfeitedEvent extends LudoEventBase {
   type: "turn_forfeited";
   seat: number;
   reason: string;
 }
 
-export interface LudoMatchFinishedEvent extends LudoEventBase {
+interface LudoMatchFinishedEvent extends LudoEventBase {
   type: "match_finished";
   winnerOrder: number[];
 }
 
-export interface LudoPlayerJoinedEvent extends LudoEventBase {
+interface LudoPlayerJoinedEvent extends LudoEventBase {
   type: "player_joined";
   seat: number;
   subject: string;
 }
 
-export interface LudoPlayerLeftEvent extends LudoEventBase {
+interface LudoPlayerLeftEvent extends LudoEventBase {
   type: "player_left";
   seat: number;
 }
 
-export interface LudoBotFilledEvent extends LudoEventBase {
+interface LudoBotFilledEvent extends LudoEventBase {
   type: "bot_filled";
   seat: number;
 }
 
-export interface LudoTurnTimedOutEvent extends LudoEventBase {
+interface LudoTurnTimedOutEvent extends LudoEventBase {
   type: "turn_timed_out";
   seat: number;
 }
 
-export interface LudoSeatForfeitedEvent extends LudoEventBase {
+interface LudoSeatForfeitedEvent extends LudoEventBase {
   type: "seat_forfeited";
   seat: number;
 }
 
-export interface LudoMatchAbandonedEvent extends LudoEventBase {
+interface LudoMatchAbandonedEvent extends LudoEventBase {
   type: "match_abandoned";
 }
 
@@ -196,9 +199,10 @@ export type LudoEvent =
   | LudoSeatForfeitedEvent
   | LudoMatchAbandonedEvent;
 
+/** @public */
 export type LudoEventType = LudoEvent["type"];
 
-export type LudoMatchmakingTicketStatus = "searching" | "matched" | "cancelled" | "expired";
+type LudoMatchmakingTicketStatus = "searching" | "matched" | "cancelled" | "expired";
 
 /** Wire-facing shape of a `ludo_matchmaking_tickets` row (task 20). */
 export interface LudoMatchmakingTicket {
@@ -265,7 +269,7 @@ export interface LudoJoinRoomRequest {
  * since `packages/api` does not depend on `scripts/games` (its `tsconfig.json`
  * scopes `rootDir`/`include` to `src`).
  */
-export const LUDO_DEEP_LINK_SCHEME = "w3dev-ludo" as const;
+const LUDO_DEEP_LINK_SCHEME = "w3dev-ludo" as const;
 
 /** Shareable deep-link invite string for a room's `room_code` (client-side handling is task 26). */
 export function ludoRoomInviteLink(roomCode: string): string {

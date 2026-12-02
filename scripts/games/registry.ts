@@ -7,7 +7,7 @@ import { GAME_IDS, type GameRegistration } from "./registry-types";
 const REGISTRY_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
 export { GAME_REGISTRY } from "./registry-games";
-export type { GameEngine, GameId, GameRegistration } from "./registry-types";
+export type { GameId, GameRegistration } from "./registry-types";
 
 export function gameById(id: string): GameRegistration | undefined {
   return GAME_REGISTRY.find((game) => game.id === id);

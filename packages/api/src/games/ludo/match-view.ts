@@ -30,7 +30,7 @@ import type { LudoServiceDependencies } from "./service-types";
 import type { LudoEventRow, LudoMatchRow, LudoPlayerRow, LudoState, LudoStore } from "./store";
 
 /** Maps an engine replay event's `type` to the `ludo_events.event_type` column value. */
-export const WIRE_EVENT_TYPE: Record<LudoReplayEvent["type"], string> = {
+const WIRE_EVENT_TYPE: Record<LudoReplayEvent["type"], string> = {
   diceRolled: "dice_rolled",
   tokenMoved: "token_moved",
   tokenCaptured: "token_captured",
@@ -60,7 +60,7 @@ export const ENGINE_PHASE_TO_WIRE: Record<EngineMatchState["phase"], WireMatchSt
  * seat (`byseat`) — so `tokenId` here mirrors `capturedTokenId` rather than
  * the capturing token's own id, until a future engine change records it.
  */
-export function contractEventFromRow(row: LudoEventRow): LudoEvent {
+function contractEventFromRow(row: LudoEventRow): LudoEvent {
   const base = {
     eventId: `${row.matchId}:${row.sequence}`,
     matchId: row.matchId,

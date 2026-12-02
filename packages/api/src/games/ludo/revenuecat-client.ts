@@ -6,14 +6,14 @@
  * real network call — no RevenueCat credentials exist in this environment.
  */
 
-export interface RevenueCatEntitlementInfo {
+interface RevenueCatEntitlementInfo {
   entitlementId: string;
   productId: string;
   /** `null` for a non-expiring entitlement; otherwise an ISO timestamp. */
   expiresAt: string | null;
 }
 
-export interface RevenueCatNonSubscriptionPurchase {
+interface RevenueCatNonSubscriptionPurchase {
   /** RevenueCat's own id for this specific purchase — stable across
    * fetches, used as the sync path's idempotency key so a purchase already
    * granted by the webhook is never double-granted by `sync`. */

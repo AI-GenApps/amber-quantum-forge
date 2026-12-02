@@ -3,7 +3,6 @@ import type { MergeDirection } from "./contracts";
 export const MERGE_MAX_TILE = 1_073_741_824;
 export const MERGE_MAX_SCORE = 1_000_000_000_000;
 export const MERGE_MAX_MOVE_COUNT = 100_000;
-export const MERGE_MAX_UINT32 = 0xffffffff;
 
 export class Rng {
   private value: number;

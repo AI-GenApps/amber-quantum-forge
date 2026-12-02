@@ -36,7 +36,7 @@ import { createMatch, joinMatch, type LudoServiceDependencies } from "./service"
 import type { LudoRoomRow, LudoStore } from "./store";
 
 /** Default room fill window, overridable via `LUDO_ROOM_EXPIRY_HOURS`. */
-export const LUDO_ROOM_EXPIRY_DEFAULT_HOURS = 24;
+const LUDO_ROOM_EXPIRY_DEFAULT_HOURS = 24;
 
 /** Bounds how many expired, still-unfilled rooms a single sweep invocation removes. */
 export const LUDO_ROOM_SWEEP_LIMIT = 200;

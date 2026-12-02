@@ -24,7 +24,7 @@ import {
   type LudoStore,
 } from "./store";
 
-export type LudoDrizzleTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
+type LudoDrizzleTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /**
  * Targeted per-row Drizzle implementation of `LudoStore`.

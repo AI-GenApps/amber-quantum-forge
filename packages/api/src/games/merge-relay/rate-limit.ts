@@ -93,7 +93,7 @@ export function windowFor(nowMs: number, rule: RateLimitRule): { startMs: number
   return { startMs, endMs: startMs + windowMs };
 }
 
-export function decide(count: number, rule: RateLimitRule, endMs: number, nowMs: number) {
+function decide(count: number, rule: RateLimitRule, endMs: number, nowMs: number) {
   return {
     allowed: count <= rule.limit,
     remaining: Math.max(0, rule.limit - count),
