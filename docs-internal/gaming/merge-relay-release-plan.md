@@ -461,7 +461,7 @@ network use) before the v1.1 release that enables PGS.
 | Data safety form answers, cited against shipped code | **done** — same file, "Data safety form" section |
 | Ads / IAP declarations (both "none") | **done** |
 | Permissions rationale (`INTERNET` kept, documented) | **done** |
-| Manifest hardening: no empty `APP_ID`, no empty-host https filter, `allowBackup=false` | **done** (task 27; no `APP_ID` entry holds only when no `MERGE_RELAY_PGS_<ENV>_APPLICATION_ID` variable is set) — verified on a rebuilt production AAB and release APK, `.agents/resources/2026-10-16/glow-rescue-release-build/README.md` ("After task 27") |
+| Manifest hardening: no empty `APP_ID`, no empty-host https filter, `allowBackup=false` | **done** (task 27; no `APP_ID` entry holds only when no `MERGE_RELAY_PGS_<ENV>_APPLICATION_ID` variable is set) — verified on a rebuilt production AAB and release APK, `.agents/resources/2026-10-16/glow-rescue-release-build/README.md` ("After task 27"); re-verified on a fresh production AAB 2026-12-02, `.agents/resources/2026-12-02/release-readiness/glow-rescue-aab.md` |
 | Play Games SDK disclosure (policy, Data safety evidence) | **done for what the repo can prove** (task 27); **human**: verify SDK-collected data answers in Play Console help before submission |
 | Real Play Games application id and PGS project | **human**, v1.1 only (see the section above) |
 | Privacy policy page content | **done** — `docs-public/legal/glow-rescue-privacy-policy.md` |
@@ -470,7 +470,7 @@ network use) before the v1.1 release that enables PGS.
 | Crash-reporting vendor selection (Crashlytics/Sentry) and SDK integration | **human** (open decision, `open-questions.md` #2) — deliberately not done in v1, since it needs credentials this task must not fabricate |
 | Store screenshots (6, 1080×2400) | **done** — `.agents/resources/2026-09-25/merge-relay-store/screenshots/` |
 | Feature graphic (1024×500) | **done** — `.agents/resources/2026-09-25/merge-relay-store/feature-graphic.png` |
-| App icon, 512×512 Play Console export | **human** — needs a one-off export from the final icon master (`assets/art/logoStacked.png`), not produced by this task |
+| App icon, 512×512 Play Console export | **done 2026-12-02** — `.agents/resources/2026-12-02/release-readiness/glow-rescue-play-icon-512.png`, downscaled from the 1024 icon master `.agents/resources/2026-09-25/merge-relay-art/logo/final/icon.png` (`logoStacked.png` includes the wordmark and is not the right source); human: preview it in Play Console |
 | Signing guide | **done** — this section |
 | Upload keystore generation + secure storage | **credentials** — human-only, per the guide above; never done by an agent |
 | Play developer account + app creation | **human/credentials** |
