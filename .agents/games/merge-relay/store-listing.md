@@ -182,6 +182,10 @@ started, so this stays the human's call. Two defensible readings:
    This avoids a mismatch if Google's static SDK analysis flags it, at the cost
    of a less clean "no data" label.
 
+**Decision (owner, 2026-12-02): reading 1, keep "No" everywhere**, conditional on a
+device network capture before submission confirming the Play Games SDK sends nothing.
+If the capture shows SDK traffic, use reading 2 instead.
+
 No runtime evidence exists either way: nobody has run the AAB and watched its
 traffic. If a human wants certainty, run the arm64 build on a device with
 network capture before submission.
