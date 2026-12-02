@@ -122,11 +122,13 @@ jobs:
           case "$GAME_PLATFORM" in android|ios) ;; *) echo "Invalid game platform: $GAME_PLATFORM" >&2; exit 1 ;; esac
           case "$GAME_ENVIRONMENT" in debug|staging|production) ;; *) echo "Invalid game environment: $GAME_ENVIRONMENT" >&2; exit 1 ;; esac
           case "$GAME_PLATFORM:$GAME_MODE" in android:debug|android:release|android:aab|ios:unsigned|ios:profile|ios:archive|ios:ipa) ;; *) echo "Invalid game build mode: $GAME_PLATFORM:$GAME_MODE" >&2; exit 1 ;; esac
+      # pub get generates ios/Runner/GeneratedPluginRegistrant.*, which xcodegen needs.
+      - run: flutter pub get --enforce-lockfile
+        working-directory: apps-native/games/${{ inputs.app }}
       - run: bun scripts/games/cli.ts xcodegen --app "$GAME_APP"
       - run: |
           set -euo pipefail
           cd "apps-native/games/$GAME_APP"
-          flutter pub get --enforce-lockfile
           flutter analyze
           flutter test
       - name: Verify bundle identity
