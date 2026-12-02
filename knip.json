@@ -212,8 +212,11 @@
     "shadcn"
   ],
   "ignoreIssues": {
+    ".agents/resources/**": ["files"],
     ".agents/skills/expo-cicd-workflows/scripts/fetch.js": ["files"],
     ".agents/skills/expo-cicd-workflows/scripts/validate.js": ["files"],
+    ".claude/skills/**/references/assets/*.js": ["files"],
+    ".claude/workflows/*.{js,mjs}": ["files"],
     "apps/native/components/Button.tsx": ["files"],
     "apps/native/config-plugins/withFirebaseAppDelegate.js": ["files"],
     "apps/native/services/deviceRegistration.ts": ["files"],
