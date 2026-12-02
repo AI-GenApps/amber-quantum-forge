@@ -59,7 +59,7 @@ dependency is the other place to look.
 
 | Asset | Spec | Source |
 |---|---|---|
-| App icon | 512×512 PNG, 32-bit | **Not exported yet (human/console step)** — the final icon art is integrated as the Android launcher `mipmap-*/ic_launcher.png` set (task 22; xxxhdpi is 192×192, confirmed by inspection) and as `assets/art/logoStacked.png` (610×606); a dedicated 512×512 export for the Play Console listing (distinct from the launcher mipmaps) still needs to be produced from that same master art at submission time |
+| App icon | 512×512 PNG, 32-bit | `.agents/resources/2026-12-02/release-readiness/glow-rescue-play-icon-512.png` (2026-12-02, Lanczos downscale of the final 1024×1024 icon master `.agents/resources/2026-09-25/merge-relay-art/logo/final/icon.png`, RGBA, full-bleed square so Play's own corner mask applies). `assets/art/logoStacked.png` (610×606) is the icon plus the wordmark on transparency and is NOT a sensible source for a 512 icon (the icon alone would be about 340 px and would have to be upscaled). Human: look at it once in the Play Console preview before uploading |
 | Feature graphic | 1024×500, no alpha | `.agents/resources/2026-09-25/merge-relay-store/feature-graphic.png` (this task) |
 | Phone screenshots | 6, 1080×2400 | `.agents/resources/2026-09-25/merge-relay-store/screenshots/` (this task) |
 | iOS screenshots (later) | 6.9" set | **TBD (human, at the iOS submission task)** |
@@ -137,6 +137,54 @@ be updated first), and the Play Games Services configuration in Play Console
 (numeric application id, achievement and leaderboard ids, server client id)
 before that release. Task 27 records the build steps
 (`tasks/epics/16-games-portfolio-wave2/27-mr-release-manifest-hardening.md`).
+
+### Reconciled against the 2026-12-02 production AAB
+
+Source: `.agents/resources/2026-12-02/release-readiness/glow-rescue-aab.md`
+(merged manifest decoded from the built AAB `base/manifest`, plus the AAB's
+`dependencies.pb`). Facts for `app.w3dev.mergerelay` 0.1.0 (1), min SDK 24,
+target SDK 36, not debuggable:
+
+- Permissions: `INTERNET` and the signature-level
+  `app.w3dev.mergerelay.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Nothing else
+  (no `AD_ID`, no location, camera, storage). Unchanged from the rows above.
+- Release dependencies: `play-services-games-v2` 22.1.0 and what it pulls in
+  (`play-services-base` 18.5.0, `-basement` 18.9.0, `-tasks` 18.2.0) plus AndroidX,
+  Kotlin, coroutines, relinker and the Flutter engine. No Firebase, Crashlytics,
+  ads, billing or analytics artifact. The Flutter plugins are `audioplayers`
+  (local asset playback only), `path_provider` and `jni`.
+- The app's own manifest also sets `com.google.android.gms.games.SUPPRESS_GAME_PROFILE_CREATION=true`
+  (a Play Games meta-data flag, not previously listed here), keeps
+  `PlayGamesInitProvider` removed, and has no `APP_ID` entry and no https
+  intent filter.
+- Not in the AAB's Dart code: the relay HTTP client (no `MergeRelayGateway`
+  strings in `libapp.so`), so the game's own code has no network path in this build.
+
+What Google says about the SDK (read 2026-12-02): the Play Games Services page
+"Prepare for Google Play's data disclosure requirements"
+(https://developer.android.com/games/pgs/data-collection) lists, under data
+collected **automatically** by the SDK: gamer identity (when a games account is
+created or updated), analytics, and diagnostics; and, **depending on usage**:
+game service data, achievements and scores, metagame data and saved games. It
+says the app developer alone decides the Data safety answers. Google's Data
+safety help (https://support.google.com/googleplay/android-developer/answer/10787469)
+says data collected through third-party SDKs must be reflected in the form, and
+that you "do not need to declare collection or sharing unless data is actually
+collected". Neither page says what to do for a bundled SDK that is never
+started, so this stays the human's call. Two defensible readings:
+
+1. Keep "No" everywhere: the SDK is never initialised (the init provider is
+   removed, no `APP_ID`, every Dart call is behind a false constant), so no data
+   is collected from the user. This is what the table above records.
+2. Be conservative and also declare "App info and performance: Diagnostics"
+   (and possibly "Device or other IDs"), collected by Google's SDK, not shared,
+   not used for ads, encrypted in transit.
+   This avoids a mismatch if Google's static SDK analysis flags it, at the cost
+   of a less clean "no data" label.
+
+No runtime evidence exists either way: nobody has run the AAB and watched its
+traffic. If a human wants certainty, run the arm64 build on a device with
+network capture before submission.
 
 **"App activity" detail (why it's "No" despite in-app telemetry existing):**
 `MergeRelayGame` creates one `MemoryTelemetrySink` per session
@@ -223,6 +271,11 @@ Games SDK also adds `<queries>` entries for the packages
 - Play's review does not flag `INTERNET` as sensitive; the Data safety form
   above is what accurately discloses "no data collected or transmitted,"
   which is the substantive claim reviewers and players care about.
+
+The merged manifest also has two `<uses-library required="false">` entries for
+`androidx.window.extensions`/`.sidecar`, a non-exported `androidx.startup`
+`InitializationProvider`, and the app-set `SUPPRESS_GAME_PROFILE_CREATION`
+meta-data. Nothing is a permission.
 
 No other permission is requested (no camera, location, contacts,
 microphone, storage, or advertising-ID access; the merged manifest has no
