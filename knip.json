@@ -197,6 +197,7 @@
       "project": ["src/**", "test/**"]
     }
   },
+  "ignore": ["apps-native/games/ludo/firebase/firestore.rules.test.mjs"],
   "ignoreBinaries": [
     "dart",
     "eas",

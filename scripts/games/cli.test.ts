@@ -4,18 +4,47 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { affectedForFiles, detectAffected } from "./affected";
 import { classifyPhysicalDevice } from "./cli";
-import { productionIdentityErrors, runAndroidBuild } from "./cli-build";
+import { gameDartDefines, productionIdentityErrors, runAndroidBuild } from "./cli-build";
 import {
   activeIdForEnvironment,
   validateAndroidManifestFeatures,
   validateGameConfigs,
 } from "./config";
 import { validateContent } from "./content";
-import { flutterGames, validateGameRegistry } from "./registry";
+import { flutterGames, GAME_REGISTRY, validateGameRegistry } from "./registry";
 import { appDirectory } from "./toolchain";
 
 test("registry keeps seven independent app identities", () => {
   expect(validateGameRegistry()).toEqual([]);
+});
+
+test("ludo builds forward only the build-time settings that are set", () => {
+  const ludo = GAME_REGISTRY.find((game) => game.id === "ludo");
+  const other = GAME_REGISTRY.find((game) => game.id !== "ludo");
+  expect(ludo).toBeDefined();
+  expect(other).toBeDefined();
+  if (!ludo || !other) return;
+  expect(gameDartDefines(ludo, {})).toEqual([]);
+  expect(
+    gameDartDefines(ludo, {
+      LUDO_API_BASE_URL: "https://api.example.test",
+      REVENUECAT_API_KEY: "",
+      UNRELATED_SECRET: "never-forwarded",
+    }),
+  ).toEqual(["--dart-define", "LUDO_API_BASE_URL=https://api.example.test"]);
+  expect(gameDartDefines(other, { LUDO_API_BASE_URL: "https://api.example.test" })).toEqual([]);
+  const calls: string[][] = [];
+  runAndroidBuild(
+    ludo,
+    "debug",
+    "staging",
+    (_command, args) => {
+      calls.push(args);
+    },
+    { LUDO_API_BASE_URL: "https://api.example.test" },
+  );
+  expect(calls[0]).toContain("LUDO_API_BASE_URL=https://api.example.test");
+  expect(calls[0]).toContain("GAME_ENVIRONMENT=staging");
 });
 
 test("generated app configs and native identities match the registry", () => {

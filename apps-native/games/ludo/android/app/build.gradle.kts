@@ -4,6 +4,15 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Task 29: Firebase is optional. google-services.json is git-ignored and holds
+// the Firebase project config (app.w3dev.ludo and app.w3dev.ludo.debug). The
+// plugin fails the build when the file is missing, so apply it only when the
+// file is present; without it the app still builds and plays every local mode,
+// and ensureLudoFirebaseInitialized() leaves online play disabled.
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 val gameEnvironment = project.findProperty("gameEnvironment")?.toString() ?: "debug"
 if (gameEnvironment !in setOf("debug", "staging", "production")) throw GradleException("Unsupported gameEnvironment: $gameEnvironment")
 // Task 26h: AdMob app id for the manifest. Google's sample app id is the
