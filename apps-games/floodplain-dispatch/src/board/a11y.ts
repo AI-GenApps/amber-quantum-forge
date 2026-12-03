@@ -3,7 +3,7 @@ import { dirName, kindName, pieceName } from "../labels";
 import { t } from "../strings";
 import type { BoardView } from "./model";
 
-export function describeCell(view: BoardView, x: number, y: number): string {
+function describeCell(view: BoardView, x: number, y: number): string {
   const index = y * view.board.width + x;
   const kind = view.board.kinds[index] ?? "land";
   const height = view.board.heights[index] ?? 0;

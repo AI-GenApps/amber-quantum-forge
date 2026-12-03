@@ -7,7 +7,7 @@ import { dailyInfo } from "../state/dailyInfo";
 import { t } from "../strings";
 import { Header } from "../ui/Header";
 
-export function lastDays(now: Date, count: number): string[] {
+function lastDays(now: Date, count: number): string[] {
   const out: string[] = [];
   for (let i = 0; i < count; i++) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i, 12);

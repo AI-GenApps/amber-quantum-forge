@@ -22,7 +22,7 @@ import type { Profile } from "../save/profile";
 
 const ARCHIVE_REWARD_WINDOW_DAYS = 40;
 
-export interface Reward {
+interface Reward {
   /** Tokens that reached the balance. */
   tokensGranted: number;
   /** True when the token jar was full and part of the reward was dropped. */

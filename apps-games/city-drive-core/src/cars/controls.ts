@@ -14,13 +14,6 @@ export const NEUTRAL_INPUT: CarInput = { throttle: 0, steer: 0, handbrake: false
 /** Forward speed (m/s) below which a reverse request becomes reverse gear rather than braking. */
 const STANDSTILL_SPEED = 0.6;
 
-export interface WheelCommand {
-  engine: number;
-  brake: number;
-  steer: number;
-  frictionSlip: number;
-}
-
 export function sanitizeInput(input: CarInput): CarInput {
   if (!Number.isFinite(input.throttle) || !Number.isFinite(input.steer)) {
     throw new Error(`CarInput must be finite, got throttle=${input.throttle} steer=${input.steer}`);

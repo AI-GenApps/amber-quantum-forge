@@ -37,7 +37,7 @@ function grainSeed(input: ExportInput): number {
   return hash;
 }
 
-export function drawSurface(draw: Draw2D, rect: Rect, input: ExportInput): void {
+function drawSurface(draw: Draw2D, rect: Rect, input: ExportInput): void {
   draw.fillStyle = PALETTE.linen;
   draw.fillRect(rect.x, rect.y, rect.w, rect.h);
   const backdrop = input.images?.[input.backdropSlot];
@@ -106,13 +106,7 @@ function drawSlots(draw: Draw2D, rect: Rect, input: ExportInput): void {
   }
 }
 
-export function drawStar(
-  draw: Draw2D,
-  cx: number,
-  cy: number,
-  radius: number,
-  filled: boolean,
-): void {
+function drawStar(draw: Draw2D, cx: number, cy: number, radius: number, filled: boolean): void {
   draw.beginPath();
   for (let i = 0; i < 10; i += 1) {
     const angle = -Math.PI / 2 + (i * Math.PI) / 5;

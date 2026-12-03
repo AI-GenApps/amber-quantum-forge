@@ -1,11 +1,11 @@
 import type { Motion } from "@web-games/kit";
 
-export const WIN_STEP_MS = 32;
-export const WIN_LOOP_GAP_MS = 220;
-export const WIN_PULSE_MS = 320;
+const WIN_STEP_MS = 32;
+const WIN_LOOP_GAP_MS = 220;
+const WIN_PULSE_MS = 320;
 export const WIN_MAX_MS = 2200;
 
-export interface WinStep {
+interface WinStep {
   cell: number;
   delayMs: number;
   durationMs: number;

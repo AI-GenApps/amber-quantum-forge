@@ -42,7 +42,7 @@ export interface BoardProps {
   onKeyDown: (event: KeyboardEvent) => void;
 }
 
-export const LONG_PRESS_MS = 500 as const;
+const LONG_PRESS_MS = 500 as const;
 
 function defaultContext(canvas: HTMLCanvasElement): Draw2D | null {
   const ctx = canvas.getContext("2d");

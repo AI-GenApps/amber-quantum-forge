@@ -6,7 +6,7 @@ export function createBody(key: string, extra: Record<string, unknown> = {}) {
   return { idempotency_key: key, creator_alias: "Ada", checkpoint, ...extra };
 }
 
-export function dataOf(reply: FixtureReply): Record<string, unknown> {
+function dataOf(reply: FixtureReply): Record<string, unknown> {
   return reply.body.data as Record<string, unknown>;
 }
 

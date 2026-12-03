@@ -1,7 +1,7 @@
 import type { EconomyEvent, PieceKind } from "@web-games/floodplain-dispatch-core";
 import type { SoundId } from "./slots";
 
-export type BadgeEvent = "house-supplied" | "field-irrigated" | "house-flooded";
+type BadgeEvent = "house-supplied" | "field-irrigated" | "house-flooded";
 
 export type FeedbackEvent =
   | { type: "ui"; ui: "tap" | "back" | "toggle" | "sheet" }

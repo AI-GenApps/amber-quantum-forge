@@ -17,7 +17,7 @@ import type { Session } from "../state/session";
 import { ACCENTS } from "../theme/tokens";
 import type { ExportInput } from "./types";
 
-export const DAILY_TITLE = "Daily Fitting" as const;
+const DAILY_TITLE = "Daily Fitting" as const;
 
 export interface ResultFacts {
   readonly look: Look;

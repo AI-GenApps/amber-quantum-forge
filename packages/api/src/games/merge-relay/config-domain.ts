@@ -9,7 +9,7 @@ import {
 } from "./engine";
 import { parseCheckpoint } from "./validation";
 
-export type MergeDomainOutcome = "in_progress" | "completed" | "early_finish" | "terminal";
+type MergeDomainOutcome = "in_progress" | "completed" | "early_finish" | "terminal";
 export type MergeOriginKind = "practice" | "daily" | "endless" | "rescue" | "relay_from_daily";
 
 export interface MergeDomainConfig {
@@ -89,7 +89,7 @@ export function originFor(kind: MergeOriginKind): MergeOrigin {
   return ORIGINS[kind];
 }
 
-export function requireBoundConfig(
+function requireBoundConfig(
   checkpoint: MergeCheckpoint,
   config: MergeDomainConfig,
   contentId?: string,

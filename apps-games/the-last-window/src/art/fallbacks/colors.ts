@@ -41,10 +41,4 @@ export const C = {
   terracotta: mix(P.brick, P.lamp, 0.35),
 } as const;
 
-export type ColorName = keyof typeof C;
-
 export const FALLBACK_COLORS: ReadonlySet<string> = new Set(Object.values(C));
-
-export function tint(name: ColorName, other: ColorName, amount: number): string {
-  return mix(C[name], C[other], amount);
-}

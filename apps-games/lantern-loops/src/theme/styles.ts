@@ -1,4 +1,4 @@
-export const GAME_STYLE_ID = "ll-game-styles";
+const GAME_STYLE_ID = "ll-game-styles";
 
 /** Game stylesheet. Colours and fonts come from the `--wg-*` and `--ll-*` custom properties. */
 export const gameCss = `

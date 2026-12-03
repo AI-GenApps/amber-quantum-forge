@@ -276,4 +276,4 @@ const strings = defineStrings({
   creditsPrivacy: "No accounts, no ads, no network access. Progress stays on this device.",
 });
 
-export const { t, has, keys } = strings;
+export const { t } = strings;

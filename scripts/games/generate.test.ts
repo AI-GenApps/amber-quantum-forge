@@ -46,7 +46,7 @@ test("generic generator keeps debug and production native identities separate", 
   } finally {
     rmSync(parent, { recursive: true, force: true });
   }
-});
+}, 60_000); // Spawns Flutter, which can exceed the 5s default on a busy machine.
 
 test("generic generator rejects normalized identity collisions", () => {
   const parent = mkdtempSync(join(tmpdir(), "gaming-generator-collision-"));

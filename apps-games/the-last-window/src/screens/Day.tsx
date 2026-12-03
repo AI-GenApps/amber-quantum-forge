@@ -17,7 +17,7 @@ import { useApp, useProfile } from "../state/app";
 import { t } from "../strings";
 import { Header } from "../ui/Header";
 
-export function unlockNames(day: number): string[] {
+function unlockNames(day: number): string[] {
   const list = unlocksForDay(day);
   return [
     ...list.drinks.map((id) => drinkRule(id).name),

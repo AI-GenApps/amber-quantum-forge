@@ -58,7 +58,7 @@ export interface ControllerDeps {
   daily?: DailySource | undefined;
 }
 
-export interface DailySource {
+interface DailySource {
   missions: readonly MissionDef[];
   /** Today's UTC date as `YYYY-MM-DD`. The device clock is the only clock. */
   today(): string;

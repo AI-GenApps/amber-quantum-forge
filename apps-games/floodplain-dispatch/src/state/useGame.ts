@@ -4,7 +4,7 @@ import type { GameState, GameStore } from "./game";
 
 export const GameContext = createContext<GameStore | null>(null);
 
-export function useGameStore(): GameStore {
+function useGameStore(): GameStore {
   const store = useContext(GameContext);
   if (!store) throw new Error("useGame needs a GameContext provider");
   return store;

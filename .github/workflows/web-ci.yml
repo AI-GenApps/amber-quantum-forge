@@ -20,8 +20,11 @@ jobs:
           bun-version: latest
       - run: bun install
       - run: bun run check
+      # apps/web imports workspace packages that export built output (@repo/ui -> dist).
+      - run: bunx turbo run build --filter='web^...'
       - run: bun run build
         working-directory: apps/web
         env:
           SKIP_ENV_VALIDATION: "1"
           DATABASE_URL: "postgresql://localhost/ci"
+          API_JWT_SECRET: ci-build-only-placeholder

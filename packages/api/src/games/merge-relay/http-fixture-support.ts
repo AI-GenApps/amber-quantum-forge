@@ -54,7 +54,7 @@ export function createFixtureApp(mutate?: (state: MergeRelayState) => void): Fix
   };
 }
 
-export type FixtureRole = "player" | "game_admin";
+type FixtureRole = "player" | "game_admin";
 
 export interface FixtureCall {
   as?: string | null;

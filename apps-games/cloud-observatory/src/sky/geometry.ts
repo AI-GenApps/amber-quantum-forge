@@ -2,7 +2,7 @@ import type { Point } from "@web-games/cloud-observatory-core";
 
 export const MAP_WIDTH = 1000;
 export const MAP_HEIGHT = 1400;
-export const MIN_HIT_CSS_PX = 24;
+const MIN_HIT_CSS_PX = 24;
 const FALLBACK_WIDTH_PX = 360;
 
 /** Hit radius in map units so that it is at least `minCssPx` CSS pixels at the rendered width. */

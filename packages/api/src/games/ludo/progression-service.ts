@@ -18,7 +18,7 @@ import type {
  * loop rather than a closed form, mirroring `cumulativeXpForLevel`'s own
  * style — `xpRequiredForLevel` is not algebraically invertible because of
  * the round-to-nearest-10 step. */
-export function levelForXp(xp: number): number {
+function levelForXp(xp: number): number {
   if (!Number.isFinite(xp) || xp < 0) {
     throw new RangeError(`levelForXp: xp must be a non-negative finite number, got ${xp}`);
   }
@@ -36,7 +36,7 @@ export function levelForXp(xp: number): number {
  * idempotency, not a bug, and is an accepted limitation of a small theme
  * catalog rather than new client-visible behavior worth tracking here.
  */
-export function pickLevelUpTheme(config: LudoEconomyConfig, level: number): LudoThemeItem {
+function pickLevelUpTheme(config: LudoEconomyConfig, level: number): LudoThemeItem {
   const pool = config.themes.filter(
     (item) => item.priceCoins !== null || item.priceDiamonds !== null,
   );

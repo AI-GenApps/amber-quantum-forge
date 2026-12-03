@@ -54,7 +54,7 @@ export function useAutosave(env: AppEnv, source: PuzzleSource, session: Session 
   }, [env, source, session]);
 }
 
-export const TICK_MS = 250;
+const TICK_MS = 250;
 
 /** Counts play time in the session while `running` and the app is in the foreground. */
 export function useRunTimer(env: AppEnv, session: Session | null, running: boolean): number {

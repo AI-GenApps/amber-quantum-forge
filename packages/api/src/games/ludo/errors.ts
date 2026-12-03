@@ -77,7 +77,7 @@ export function asLudoError(error: unknown): LudoError {
 // ---------------------------------------------------------------------------
 
 /** Base class for every `processCommand`/`createMatch`/`joinMatch` rejection. */
-export class LudoCommandError extends LudoError {}
+class LudoCommandError extends LudoError {}
 
 export class LudoMatchNotFoundError extends LudoCommandError {
   constructor(matchId: string) {

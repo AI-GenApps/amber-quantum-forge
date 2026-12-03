@@ -25,7 +25,7 @@ export function colourName(colour: Colour): string {
   }
 }
 
-export function tileName(mask: number): string {
+function tileName(mask: number): string {
   const key = TILE_KEYS[mask as keyof typeof TILE_KEYS];
   return key === undefined ? t("cell.empty") : t(key);
 }

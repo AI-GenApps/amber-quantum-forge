@@ -28,7 +28,3 @@ export function shortDate(dateKey: string): string {
   const name = MONTHS[Number(month) - 1];
   return name === undefined ? dateKey : `${Number(day)} ${name}`;
 }
-
-export function pad2(value: number): string {
-  return String(value).padStart(2, "0");
-}

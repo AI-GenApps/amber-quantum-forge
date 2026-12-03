@@ -67,6 +67,14 @@ jobs:
           cd "apps-native/games/$GAME_APP"
           flutter analyze
           flutter test
+      # Goldens are compared on Linux only (test/support/linux_goldens.dart).
+      - name: Upload mismatched goldens
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: golden-failures-${{ inputs.app }}
+          if-no-files-found: ignore
+          path: apps-native/games/${{ inputs.app }}/test/**/failures/*.png
       - run: |
           set -euo pipefail
           bun scripts/games/cli.ts build --app "$GAME_APP" --platform "$GAME_PLATFORM" --mode "$GAME_MODE" --environment "$GAME_ENVIRONMENT"
@@ -122,11 +130,13 @@ jobs:
           case "$GAME_PLATFORM" in android|ios) ;; *) echo "Invalid game platform: $GAME_PLATFORM" >&2; exit 1 ;; esac
           case "$GAME_ENVIRONMENT" in debug|staging|production) ;; *) echo "Invalid game environment: $GAME_ENVIRONMENT" >&2; exit 1 ;; esac
           case "$GAME_PLATFORM:$GAME_MODE" in android:debug|android:release|android:aab|ios:unsigned|ios:profile|ios:archive|ios:ipa) ;; *) echo "Invalid game build mode: $GAME_PLATFORM:$GAME_MODE" >&2; exit 1 ;; esac
+      # pub get generates ios/Runner/GeneratedPluginRegistrant.*, which xcodegen needs.
+      - run: flutter pub get --enforce-lockfile
+        working-directory: apps-native/games/${{ inputs.app }}
       - run: bun scripts/games/cli.ts xcodegen --app "$GAME_APP"
       - run: |
           set -euo pipefail
           cd "apps-native/games/$GAME_APP"
-          flutter pub get --enforce-lockfile
           flutter analyze
           flutter test
       - name: Verify bundle identity

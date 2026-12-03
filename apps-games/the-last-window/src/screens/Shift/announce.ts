@@ -17,7 +17,7 @@ function nameOf(state: ShiftState, id: string): string {
 }
 
 /** The screen reader text for one engine event, or null when it needs no announcement. */
-export function describeEvent(event: ShiftEvent, state: ShiftState): string | null {
+function describeEvent(event: ShiftEvent, state: ShiftState): string | null {
   switch (event.type) {
     case "customer-seated":
       return t("shiftSeated", {

@@ -60,11 +60,11 @@ export interface GameDeps {
   tick?: TickSource;
 }
 
-export type StartOutcome =
+type StartOutcome =
   | { ok: true; resumed: boolean; active: ActiveCase }
   | { ok: false; reason: "UNKNOWN_CASE" | "LOCKED" };
 
-export type BoardOutcome =
+type BoardOutcome =
   | { ok: true; state: CaseState }
   | { ok: false; reason: ActionRejection | "NO_ACTIVE_CASE" };
 
@@ -82,15 +82,13 @@ export type AccuseOutcome =
     }
   | { ok: false; reason: AccuseRejection | "NO_ACTIVE_CASE"; needed: number };
 
-export type HintOutcome =
+type HintOutcome =
   | { ok: true; hint: Extract<HintResult, { ok: true }>; events: EconomyEvent[] }
   | { ok: false; reason: HintFailure | "NO_ACTIVE_CASE" };
 
-export type SpendOutcome =
-  | { ok: true; events: EconomyEvent[] }
-  | { ok: false; reason: PurchaseFailure };
+type SpendOutcome = { ok: true; events: EconomyEvent[] } | { ok: false; reason: PurchaseFailure };
 
-export interface StartOptions {
+interface StartOptions {
   restart?: boolean;
 }
 

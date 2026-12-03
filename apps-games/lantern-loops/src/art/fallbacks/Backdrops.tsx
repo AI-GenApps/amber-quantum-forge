@@ -40,7 +40,7 @@ function Frame({
   );
 }
 
-export function HarborScene({ class: className }: SceneProps) {
+function HarborScene({ class: className }: SceneProps) {
   return (
     <Frame id="backdrop-harbor" from="#12132E" to="#0E5A5F" className={className}>
       <circle cx="310" cy="120" r="46" fill="#F6EAD3" fill-opacity="0.85" />
@@ -63,7 +63,7 @@ export function HarborScene({ class: className }: SceneProps) {
   );
 }
 
-export function GardenScene({ class: className }: SceneProps) {
+function GardenScene({ class: className }: SceneProps) {
   return (
     <Frame id="backdrop-garden" from="#161A3D" to="#0E4A44" className={className}>
       <circle cx="90" cy="110" r="38" fill="#F6EAD3" fill-opacity="0.8" />
@@ -89,7 +89,7 @@ export function GardenScene({ class: className }: SceneProps) {
   );
 }
 
-export function BridgeScene({ class: className }: SceneProps) {
+function BridgeScene({ class: className }: SceneProps) {
   return (
     <Frame id="backdrop-bridge" from="#12132E" to="#1E2050" className={className}>
       <circle cx="200" cy="130" r="52" fill="#F6EAD3" fill-opacity="0.75" />
@@ -117,7 +117,7 @@ export function BridgeScene({ class: className }: SceneProps) {
   );
 }
 
-export function SkyScene({ class: className }: SceneProps) {
+function SkyScene({ class: className }: SceneProps) {
   return (
     <Frame id="backdrop-sky" from="#1E2050" to="#5B3F8C" className={className}>
       <g fill="#F6EAD3" fill-opacity="0.2">

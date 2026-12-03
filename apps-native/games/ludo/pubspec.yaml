@@ -35,6 +35,9 @@ dev_dependencies:
     sdk: flutter
 
 flutter:
+  config:
+    # Flutter's SPM migration can't parse XcodeGen schemes; plugins use CocoaPods.
+    enable-swift-package-manager: false
   uses-material-design: true
   assets:
     - assets/

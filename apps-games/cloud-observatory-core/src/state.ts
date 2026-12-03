@@ -34,7 +34,7 @@ export function readCount(value: unknown): number | null {
   return amount === null || !Number.isInteger(amount) ? null : amount;
 }
 
-export function readIds(value: unknown, known: ((id: string) => boolean) | null): string[] | null {
+function readIds(value: unknown, known: ((id: string) => boolean) | null): string[] | null {
   if (!Array.isArray(value)) return null;
   const ids: string[] = [];
   for (const item of value) {

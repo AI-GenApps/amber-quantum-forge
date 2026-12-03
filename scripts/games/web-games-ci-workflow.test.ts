@@ -61,7 +61,12 @@ test("install, typecheck, test and build run in that order through the root scri
     "bun run web-games:build",
   ]);
   for (const name of ["typecheck", "test", "build"]) {
-    expect(rootScripts[`web-games:${name}`]).toBe(`bun run --filter '@web-games/*' ${name}`);
+    // Tests run one package at a time: in parallel they compete for CPU and trip
+    // timeouts and performance budgets. A failing package still fails the run.
+    const flags = name === "test" ? "--sequential --no-exit-on-error " : "";
+    expect(rootScripts[`web-games:${name}`]).toBe(
+      `bun run ${flags}--filter '@web-games/*' ${name}`,
+    );
   }
 });
 

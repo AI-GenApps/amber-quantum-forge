@@ -10,7 +10,7 @@ export type MergeCommercePurchaseState =
   | "cancelled"
   | "refunded"
   | "revoked";
-export type MergeCommerceEntitlementStatus = "active" | "revoked";
+type MergeCommerceEntitlementStatus = "active" | "revoked";
 
 export interface MergeCommercePurchaseInput {
   productId: typeof MERGE_RELAY_THEME_PRODUCT_ID;
@@ -46,7 +46,7 @@ export interface MergeCommerceEntitlement {
   updatedAt: string;
 }
 
-export interface MergeCommerceCatalogProduct {
+interface MergeCommerceCatalogProduct {
   productId: typeof MERGE_RELAY_THEME_PRODUCT_ID;
   entitlementId: typeof MERGE_RELAY_THEME_ENTITLEMENT_ID;
   kind: "non_consumable";

@@ -48,10 +48,6 @@ export function dailyChallenge(dateKey: string, closet: readonly Piece[]): Daily
   return made;
 }
 
-export function clearDailyCache(): void {
-  dailyCache.clear();
-}
-
 export function resolveSession(
   target: StylingTarget,
   profile: Profile,

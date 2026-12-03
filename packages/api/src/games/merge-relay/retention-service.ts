@@ -22,7 +22,7 @@ export const RETENTION_CATEGORIES = [
   "configs",
 ] as const;
 
-export type RetentionCategory = (typeof RETENTION_CATEGORIES)[number];
+type RetentionCategory = (typeof RETENTION_CATEGORIES)[number];
 
 export interface RetentionRequest {
   dryRun: boolean;

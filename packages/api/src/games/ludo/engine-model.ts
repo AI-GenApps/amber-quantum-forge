@@ -12,7 +12,7 @@
 // ---------------------------------------------------------------------------
 
 /** Number of squares on the shared track every match plays on. */
-export const LUDO_TRACK_LENGTH = 52;
+const LUDO_TRACK_LENGTH = 52;
 
 export type LudoColor = "red" | "green" | "yellow" | "blue";
 
@@ -28,7 +28,7 @@ const START_INDEX_BY_COLOR: Record<LudoColor, number> = {
 
 const STAR_OFFSET_FROM_START = 8;
 
-export function startIndexOf(color: LudoColor): number {
+function startIndexOf(color: LudoColor): number {
   return START_INDEX_BY_COLOR[color];
 }
 
@@ -53,7 +53,10 @@ export function isOnSharedTrack(ruleset: LudoRuleset, pathPosition: number): boo
   return pathPosition >= 0 && pathPosition < ruleset.stepsToHomeEntry;
 }
 
-/** All safe absolute cells, sorted, for tests/inspection. */
+/**
+ * All safe absolute cells, sorted, for tests/inspection.
+ * @public
+ */
 export const LUDO_SAFE_CELLS: readonly number[] = (() => {
   const cells = new Set<number>();
   for (const start of Object.values(START_INDEX_BY_COLOR)) {
@@ -68,12 +71,12 @@ export const LUDO_SAFE_CELLS: readonly number[] = (() => {
 // Classic and Quick mode.
 // ---------------------------------------------------------------------------
 
-export const LUDO_CONFIG_SCHEMA_VERSION = 1;
+const LUDO_CONFIG_SCHEMA_VERSION = 1;
 
 /** Version tag for the rules implemented here; must track `ludoRulesVersion`. */
-export const LUDO_RULES_VERSION = "LUDO-2";
+const LUDO_RULES_VERSION = "LUDO-2";
 
-export type LudoWinCondition = "allTokensHome" | "oneHomeAndOneCapture";
+type LudoWinCondition = "allTokensHome" | "oneHomeAndOneCapture";
 
 export interface LudoRuleset {
   readonly id: "classic" | "quick";
@@ -130,7 +133,7 @@ export const LUDO_RULESETS_BY_ID: Readonly<Record<string, LudoRuleset>> = {
  * `LudoRuleset.toJson` in `ludo_config.dart` byte-for-byte (see that
  * function's doc comment for why).
  */
-export function rulesetToJson(ruleset: LudoRuleset): Record<string, unknown> {
+function rulesetToJson(ruleset: LudoRuleset): Record<string, unknown> {
   const json: Record<string, unknown> = {
     id: ruleset.id,
     tokens_per_player: ruleset.tokensPerPlayer,
@@ -186,11 +189,11 @@ export function tokenState(token: LudoToken, ruleset: LudoRuleset): LudoTokenSta
   return "active";
 }
 
-export function tokenToJson(token: LudoToken): Record<string, unknown> {
+function tokenToJson(token: LudoToken): Record<string, unknown> {
   return { id: token.id, path_position: token.pathPosition };
 }
 
-export function tokenFromJson(json: Record<string, unknown>): LudoToken {
+function tokenFromJson(json: Record<string, unknown>): LudoToken {
   const id = json.id;
   const pathPosition = json.path_position;
   if (typeof id !== "number" || typeof pathPosition !== "number") {
@@ -247,7 +250,7 @@ export function playerToJson(
   return json;
 }
 
-export function playerFromJson(json: Record<string, unknown>): LudoPlayerState {
+function playerFromJson(json: Record<string, unknown>): LudoPlayerState {
   const {
     seat,
     subject,
@@ -299,7 +302,7 @@ export function currentPlayer(state: LudoMatchState): LudoPlayerState {
   return state.players[state.currentPlayerIndex];
 }
 
-export function assertValidMatchState(state: LudoMatchState): void {
+function assertValidMatchState(state: LudoMatchState): void {
   if (state.players.length < 2 || state.players.length > 4) {
     throw new RangeError(`players.length must be 2..4, got ${state.players.length}`);
   }
@@ -355,6 +358,7 @@ export function matchStateToJson(state: LudoMatchState): Record<string, unknown>
   };
 }
 
+/** @public */
 export function matchStateFromJson(json: Record<string, unknown>): LudoMatchState {
   const rulesetJson = json.ruleset;
   const playersJson = json.players;

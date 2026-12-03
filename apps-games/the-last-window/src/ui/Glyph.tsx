@@ -1,6 +1,6 @@
 import type { MoodId } from "@web-games/the-last-window-core";
 
-export type GlyphName =
+type GlyphName =
   | "back"
   | "pause"
   | "heart"

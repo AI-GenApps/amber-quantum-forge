@@ -24,7 +24,7 @@ export interface ExportSheetProps {
   onClose: () => void;
 }
 
-export function framePrice(frame: FrameId): number {
+function framePrice(frame: FrameId): number {
   return frame === "plain" ? 0 : FRAME_PRICE[frame];
 }
 

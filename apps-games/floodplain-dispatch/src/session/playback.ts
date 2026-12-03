@@ -3,8 +3,8 @@ import { STEPS_PER_WEEK } from "@web-games/floodplain-dispatch-core";
 export const SPEEDS = [1, 2, 4] as const;
 export type Speed = (typeof SPEEDS)[number];
 
-export const STEP_TICK_MS = 160 as const;
-export const WEEK_TICK_MS = 700 as const;
+const STEP_TICK_MS = 160 as const;
+const WEEK_TICK_MS = 700 as const;
 
 export interface PlaybackState {
   pos: number;

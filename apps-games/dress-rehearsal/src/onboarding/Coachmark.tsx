@@ -8,7 +8,7 @@ import { t } from "../strings";
 
 const HINTS = ["coachHint1", "coachHint2", "coachHint3", "coachHint4", "coachHint5"] as const;
 
-export function coachHint(step: number): string {
+function coachHint(step: number): string {
   const key = HINTS[Math.min(HINTS.length, Math.max(1, step)) - 1] ?? "coachHint1";
   return t(key, { bar: THREE_STAR_HARMONY });
 }

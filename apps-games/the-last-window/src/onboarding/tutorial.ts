@@ -4,9 +4,9 @@ import {
   type TutorialStep,
 } from "@web-games/the-last-window-core";
 
-export type TutorialStatus = "active" | "done" | "skipped";
+type TutorialStatus = "active" | "done" | "skipped";
 
-export interface TutorialFacts {
+interface TutorialFacts {
   seated: readonly string[];
   served: readonly string[];
   seatSelected: boolean;
@@ -38,9 +38,9 @@ interface StepRule {
   done(facts: TutorialFacts): boolean;
 }
 
-export const TOBIAS = "regular-2" as const;
-export const PRIYA = "regular-3" as const;
-export const ODILE = "regular-1" as const;
+const TOBIAS = "regular-2" as const;
+const PRIYA = "regular-3" as const;
+const ODILE = "regular-1" as const;
 
 const always = (): boolean => true;
 const acked =

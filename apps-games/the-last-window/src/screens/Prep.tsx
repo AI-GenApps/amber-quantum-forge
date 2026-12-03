@@ -35,11 +35,11 @@ import { t } from "../strings";
 import { Header } from "../ui/Header";
 import { MoodChip } from "../ui/MoodChip";
 
-export function dayOf(target: ShiftTarget): number {
+function dayOf(target: ShiftTarget): number {
   return target.kind === "day" ? target.day : LATE_DAY;
 }
 
-export function useDueToday(target: ShiftTarget): RegularDue[] {
+function useDueToday(target: ShiftTarget): RegularDue[] {
   const store = useGameStore();
   return useMemo(() => {
     if (target.kind === "day") return dueForDay(target.day);

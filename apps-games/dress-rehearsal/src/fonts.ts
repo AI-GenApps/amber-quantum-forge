@@ -1,7 +1,7 @@
 import type { FontFaceSpec } from "@web-games/kit";
 
-export const DISPLAY_FAMILY = "Playfair Display" as const;
-export const BODY_FAMILY = "DM Sans" as const;
+const DISPLAY_FAMILY = "Playfair Display" as const;
+const BODY_FAMILY = "DM Sans" as const;
 
 export const FONT_FAMILIES: readonly string[] = [DISPLAY_FAMILY, BODY_FAMILY];
 

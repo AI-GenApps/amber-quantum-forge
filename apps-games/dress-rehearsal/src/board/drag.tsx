@@ -7,9 +7,9 @@ export interface DragSource {
   readonly slot?: Slot;
 }
 
-export const DRAG_THRESHOLD_PX = 6;
+const DRAG_THRESHOLD_PX = 6;
 
-export interface DragPoint {
+interface DragPoint {
   readonly x: number;
   readonly y: number;
 }
@@ -20,7 +20,7 @@ export interface DragState {
   readonly over: Slot | null;
 }
 
-export type SlotHit = (x: number, y: number) => Slot | null;
+type SlotHit = (x: number, y: number) => Slot | null;
 
 const SLOT_NAMES: readonly string[] = [
   "top",
@@ -34,7 +34,7 @@ const SLOT_NAMES: readonly string[] = [
 ];
 
 /** The board slot under a point, found through the document hit test. */
-export const documentSlotHit: SlotHit = (x, y) => {
+const documentSlotHit: SlotHit = (x, y) => {
   if (typeof document.elementFromPoint !== "function") return null;
   const element = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-board-slot]");
   const name = element?.dataset.boardSlot;

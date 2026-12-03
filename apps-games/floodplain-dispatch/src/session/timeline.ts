@@ -49,10 +49,6 @@ export function buildTimeline(def: MapDef, placements: readonly Placement[]): Ti
   return { weeks, steps, frames, result, evaluation: evaluate(def, result, placements) };
 }
 
-export function weekOfStep(pos: number): number {
-  return Math.floor(pos / STEPS_PER_WEEK);
-}
-
 export function frameAt(timeline: Timeline, pos: number): Snapshot {
   const index = Math.max(0, Math.min(timeline.steps, Math.floor(pos)));
   return timeline.frames[index] as Snapshot;

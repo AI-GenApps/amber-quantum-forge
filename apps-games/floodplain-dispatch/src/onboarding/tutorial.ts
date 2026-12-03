@@ -7,9 +7,9 @@ import {
 
 export const TUTORIAL_MAP = "v01" as const;
 export const TUTORIAL_FLAG = "tutorial" as const;
-export const TUTORIAL_LAST = TUTORIAL_STEPS.length;
+const TUTORIAL_LAST = TUTORIAL_STEPS.length;
 
-export type TutorialStatus = "active" | "done" | "skipped";
+type TutorialStatus = "active" | "done" | "skipped";
 
 export interface TutorialState {
   status: TutorialStatus;

@@ -155,8 +155,8 @@ goldens and were not rebuilt.
 
 ## Known caveats
 
-- The 8 regenerated goldens were made on macOS and must be regenerated on the
-  Linux server before trusting Linux CI (see the goldens section above).
+- Resolved 2026-12-03: the 8 macOS goldens were replaced with Linux CI renders,
+  and goldens are now compared on Linux only (`test/support/linux_goldens.dart`).
 - The store screenshots under `.agents/resources/2026-09-25/merge-relay-store/`
   were not rebuilt.
 - The version line shows "Glow Rescue 0.1.0" with no build number.

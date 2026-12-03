@@ -27,7 +27,7 @@ export interface Reaction {
   coins?: number;
 }
 
-export function portraitSlot(customer: Customer): string {
+function portraitSlot(customer: Customer): string {
   return customer.kind === "regular" && customer.regularId !== null
     ? regularPrefix(getRegular(customer.regularId).id)
     : walkinId(customer.look);

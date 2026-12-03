@@ -5,7 +5,7 @@ import { DrizzleMergeRelayStore } from "./drizzle-store";
 import { InMemoryMergeRelayStore } from "./memory-store";
 import type { MergeRelayStore } from "./store";
 
-export const testDatabaseUrl = process.env.MERGE_RELAY_TEST_DATABASE_URL;
+const testDatabaseUrl = process.env.MERGE_RELAY_TEST_DATABASE_URL;
 
 export const testStores: Array<[string, (() => MergeRelayStore) | null]> = [
   ["in-memory store", () => new InMemoryMergeRelayStore()],

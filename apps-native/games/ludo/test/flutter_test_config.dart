@@ -15,6 +15,8 @@ import 'dart:async';
 import 'package:flutter/services.dart' show ByteData, FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/linux_goldens.dart';
+
 /// Font family name -> asset path, matching `pubspec.yaml`'s `fonts:`
 /// registrations exactly.
 const Map<String, List<String>> _bundledFonts = {
@@ -24,6 +26,7 @@ const Map<String, List<String>> _bundledFonts = {
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
+  useLinuxOnlyGoldens();
   await _loadAppFonts();
   await testMain();
 }

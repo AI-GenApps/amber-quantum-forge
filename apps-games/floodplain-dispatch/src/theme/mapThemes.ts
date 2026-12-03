@@ -146,7 +146,7 @@ export function mapThemeFor(id: string): MapTheme {
   return MAP_THEMES.find((theme) => theme.id === id) ?? DEFAULT_MAP_THEME;
 }
 
-export const MAX_TERRAIN_LEVEL = 7 as const;
+const MAX_TERRAIN_LEVEL = 7 as const;
 
 export function landColor(theme: MapTheme, height: number): string {
   const level = Math.max(0, Math.min(MAX_TERRAIN_LEVEL, height));

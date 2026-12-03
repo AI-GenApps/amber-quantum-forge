@@ -2,7 +2,7 @@ import type { Category } from "@web-games/dress-rehearsal-core";
 
 export type PaintRole = "main" | "shade" | "light" | "ink" | "paper" | "none";
 
-export interface PathShape {
+interface PathShape {
   readonly kind: "path";
   readonly d: string;
   readonly fill: PaintRole;
@@ -10,7 +10,7 @@ export interface PathShape {
   readonly sw?: number;
 }
 
-export interface CircleShape {
+interface CircleShape {
   readonly kind: "circle";
   readonly cx: number;
   readonly cy: number;

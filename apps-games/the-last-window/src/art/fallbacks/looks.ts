@@ -26,7 +26,7 @@ export interface Look {
 }
 
 /** Customer 1 to 8, matching the look lines in `content-plan.md`. */
-export const REGULAR_LOOKS: readonly Look[] = [
+const REGULAR_LOOKS: readonly Look[] = [
   {
     skin: C.skinFair,
     hair: C.silver,

@@ -14,7 +14,7 @@ struct StarterApp: App {
     var body: some Scene {
         WindowGroup {
             if viewModel.isComplete {
-                ContentView()
+                HomeView()
             } else {
                 OnboardingView()
             }

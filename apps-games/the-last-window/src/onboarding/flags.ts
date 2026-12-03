@@ -13,8 +13,6 @@ export const CARD_FLAGS = {
 
 export type CardId = keyof typeof CARD_FLAGS;
 
-export const CARD_IDS: readonly CardId[] = ["stock", "rain", "scene", "choice", "decor", "late"];
-
 export function hasFlag(profile: Pick<Profile, "flags">, name: string): boolean {
   return profile.flags[name] === true;
 }

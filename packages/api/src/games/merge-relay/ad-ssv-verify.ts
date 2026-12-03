@@ -16,7 +16,7 @@ export async function verifyAdSsvQuery(
   const tail = new URLSearchParams(rawQuery.slice(split + 1));
   const signature = tail.get("signature");
   const keyId = tail.get("key_id");
-  if (!signature || !keyId || [...tail.keys()].length !== 2) return null;
+  if (!signature || !keyId || Array.from(tail.keys()).length !== 2) return null;
   const pem = await runtime.keySource.getKey(keyId);
   if (!pem || !signatureValid(message, signature, pem)) return null;
   const params = new URLSearchParams(message);

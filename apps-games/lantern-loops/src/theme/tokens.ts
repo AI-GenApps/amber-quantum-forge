@@ -3,8 +3,8 @@ import type { Colour } from "@web-games/lantern-loops-core";
 import { LANTERN_HEX, PALETTE, UNLIT_HEX } from "./palette";
 
 export const HIT_PX = 44;
-export const FONT_DISPLAY = '"Fraunces", serif';
-export const FONT_BODY = '"Nunito", sans-serif';
+const FONT_DISPLAY = '"Fraunces", serif';
+const FONT_BODY = '"Nunito", sans-serif';
 
 /** Dark UI tokens in the art-bible palette. */
 export const darkTheme: Readonly<ThemeTokens> = {

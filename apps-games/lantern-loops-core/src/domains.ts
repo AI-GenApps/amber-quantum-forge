@@ -4,7 +4,7 @@ import { E, isTileMask, MIRROR_CORNERS, N, S, W } from "./tile";
 
 /** Cell states in domain bit order: bit k of a domain means STATE_MASKS[k] is still possible. */
 export const STATE_MASKS: readonly number[] = [0, 10, 5, 3, 6, 12, 9];
-export const ALL_STATES = 0b1111111;
+const ALL_STATES = 0b1111111;
 export const EMPTY_STATE = 1;
 
 const BIT_OF_MASK = new Uint8Array(16);
@@ -12,7 +12,7 @@ STATE_MASKS.forEach((mask, k) => {
   BIT_OF_MASK[mask] = 1 << k;
 });
 
-export function stateBit(mask: number): number {
+function stateBit(mask: number): number {
   return BIT_OF_MASK[mask] ?? 0;
 }
 
@@ -25,7 +25,7 @@ function statesWith(dir: number): number {
 }
 
 /** HAS[dir] and LACK[dir] are the state sets that do and do not open towards dir. */
-export const HAS: Readonly<Record<number, number>> = {
+const HAS: Readonly<Record<number, number>> = {
   [N]: statesWith(N),
   [E]: statesWith(E),
   [S]: statesWith(S),
@@ -37,7 +37,7 @@ export const LACK: Readonly<Record<number, number>> = {
   [S]: ALL_STATES & ~statesWith(S),
   [W]: ALL_STATES & ~statesWith(W),
 };
-export const NOT_EMPTY = ALL_STATES & ~EMPTY_STATE;
+const NOT_EMPTY = ALL_STATES & ~EMPTY_STATE;
 
 /** Initial domains from clues, fixed tiles, the board edge and the partial board. */
 export function buildDomains(puzzle: Puzzle, partial?: Tiles): Uint8Array | null {

@@ -18,5 +18,3 @@ export type Routes = {
   howto: { page: HowToPage };
   about: undefined;
 };
-
-export type RouteName = keyof Routes & string;

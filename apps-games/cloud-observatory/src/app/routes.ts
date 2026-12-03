@@ -4,7 +4,7 @@ export type TabId = "observe" | "build" | "atlas" | "eclipse" | "journal";
 
 export const TAB_IDS: readonly TabId[] = ["observe", "build", "atlas", "eclipse", "journal"];
 
-export type Routes = {
+type Routes = {
   title: undefined;
   shell: undefined;
   chart: { readonly id: string };

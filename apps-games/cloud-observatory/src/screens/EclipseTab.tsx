@@ -15,7 +15,7 @@ function instrumentName(id: string): string {
   return CATALOG.instruments.find((item) => item.id === id)?.name ?? id;
 }
 
-export function boonText(effect: BoonEffect): string {
+function boonText(effect: BoonEffect): string {
   switch (effect.kind) {
     case "start-starlight":
       return t("boon.startStarlight", { amount: formatNumber(effect.amount) });

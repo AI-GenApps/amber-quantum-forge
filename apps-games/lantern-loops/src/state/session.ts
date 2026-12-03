@@ -21,7 +21,7 @@ import {
 import type { RunState } from "../save/runs";
 
 /** What produced the latest change; feedback (sound, haptics, motion) reads it. */
-export type EditCause =
+type EditCause =
   | "start"
   | "tap"
   | "drag"
@@ -57,7 +57,7 @@ export interface SessionInit {
   saved?: RunState | null;
 }
 
-export type SessionListener = (state: SessionState) => void;
+type SessionListener = (state: SessionState) => void;
 
 export interface Session {
   readonly puzzle: Puzzle;

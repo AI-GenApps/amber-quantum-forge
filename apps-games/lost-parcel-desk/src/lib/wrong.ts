@@ -17,7 +17,7 @@ const LOOK_PHRASES: Readonly<Record<string, string>> = {
 };
 
 /** One plain sentence about a townsperson's fact, in the voice of the wrong-accusation note. */
-export function factSentence(first: string, facet: FacetId, value: string): string {
+function factSentence(first: string, facet: FacetId, value: string): string {
   switch (facet) {
     case "street":
       return `${first} lives on ${value}`;

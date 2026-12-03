@@ -16,7 +16,7 @@ import type { AccuseOutcome, GameStore } from "./game";
 import { useGame } from "./useGame";
 
 /** What the last accusation paid, kept for the reveal screen (the store keeps the closed case itself). */
-export interface OutcomeBox {
+interface OutcomeBox {
   last: Extract<AccuseOutcome, { ok: true }> | null;
 }
 

@@ -3,7 +3,7 @@ import { useApp } from "../app/AppContext";
 import { CoachCard, type CoachKind } from "../overlays/CoachCard";
 
 /** The puzzles that introduce a mechanic with a one-time card. */
-export const COACH_PUZZLES: Readonly<Record<string, CoachKind>> = {
+const COACH_PUZZLES: Readonly<Record<string, CoachKind>> = {
   "bridge-01": "bridge",
   "sky-01": "sky",
 };

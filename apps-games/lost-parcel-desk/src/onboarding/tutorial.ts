@@ -16,7 +16,7 @@ export interface TutorialSnapshot {
   state: CaseState | null;
 }
 
-export type TutorialStatus = "active" | "done" | "skipped";
+type TutorialStatus = "active" | "done" | "skipped";
 
 export interface TutorialState {
   status: TutorialStatus;

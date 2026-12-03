@@ -31,7 +31,7 @@ export const FONT_FACES: readonly FontFaceSpec[] = [
   { family: BODY, src: "/fonts/manrope/Manrope-Variable.woff2", weight: "400 700" },
 ];
 
-export const FONT_TIMEOUT_MS = 1500;
+const FONT_TIMEOUT_MS = 1500;
 
 /**
  * Registers the bundled fonts and waits for them, but never longer than `timeoutMs`, so a slow

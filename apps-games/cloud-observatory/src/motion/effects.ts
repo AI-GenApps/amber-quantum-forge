@@ -1,8 +1,8 @@
 import { type Animatable, easings, type Motion } from "@web-games/kit";
 
-export const PULSE_MS = 220;
-export const WASH_MS = 900;
-export const FADE_MS = 360;
+const PULSE_MS = 220;
+const WASH_MS = 900;
+const FADE_MS = 360;
 export const ECLIPSE_PHASES = {
   dimMs: 700,
   ringMs: 1100,

@@ -22,7 +22,7 @@ import { Hearts } from "../ui/Hearts";
 import { Finale } from "./Finale";
 import type { ResultSummary } from "./resultSummary";
 
-export function unlockLines(events: readonly ProgressEvent[]): string[] {
+function unlockLines(events: readonly ProgressEvent[]): string[] {
   const names: string[] = [];
   for (const event of events) {
     if (event.type === "unlock") {

@@ -71,7 +71,6 @@ export type {
   LudoProcessRevenueCatEventResult,
   LudoProgressionRow,
   LudoRecordXpClaimWithCapResult,
-  LudoRevenueCatEventRow,
   LudoSubscriptionRow,
   LudoSubscriptionStatus,
   LudoWalletTransactionRow,

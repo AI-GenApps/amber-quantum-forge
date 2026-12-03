@@ -1,13 +1,6 @@
 import { CASES, PEOPLE } from "@web-games/lost-parcel-desk-core";
 
-export type SlotKind =
-  | "icon"
-  | "key-art"
-  | "backdrop"
-  | "evidence"
-  | "portrait"
-  | "parcel"
-  | "store";
+type SlotKind = "icon" | "key-art" | "backdrop" | "evidence" | "portrait" | "parcel" | "store";
 
 export interface SlotDef {
   id: string;
@@ -39,7 +32,7 @@ export type SlotId = string;
 
 export const SLOT_IDS: readonly SlotId[] = SLOTS.map((slot) => slot.id);
 
-export const ART_DIR = "/art" as const;
+const ART_DIR = "/art" as const;
 
 export function slotUrl(slot: SlotId): string {
   return `${ART_DIR}/${slot}.webp`;

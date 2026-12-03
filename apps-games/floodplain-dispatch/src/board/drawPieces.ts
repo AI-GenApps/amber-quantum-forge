@@ -139,7 +139,7 @@ export function gateIsOpen(piece: Placement, weeks: number, week: number | null)
   return week >= (piece.opensWeek ?? 0) && week < (piece.closesWeek ?? weeks);
 }
 
-export function drawGateState(
+function drawGateState(
   ctx: Draw2D,
   px: number,
   py: number,

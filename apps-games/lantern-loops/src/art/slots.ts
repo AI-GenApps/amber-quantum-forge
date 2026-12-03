@@ -85,7 +85,7 @@ export type SlotSource =
   | { kind: "file"; url: string; slot: ArtSlot }
   | { kind: "fallback"; slot: ArtSlot };
 
-export function getSlot(id: SlotId): ArtSlot {
+function getSlot(id: SlotId): ArtSlot {
   return ART_SLOTS.find((entry) => entry.id === id) as ArtSlot;
 }
 

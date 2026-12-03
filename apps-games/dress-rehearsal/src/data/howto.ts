@@ -31,7 +31,7 @@ const WEIGHT_TOTAL = Object.values(HARMONY_WEIGHTS).reduce((sum, value) => sum +
 const FRAME_PRICES = Object.values(FRAME_PRICE).join(", ");
 
 /** Page bodies; every number comes from the core constants so the text cannot drift. */
-export const HOW_TO_PARAGRAPHS: Readonly<Record<string, readonly string[]>> = {
+const HOW_TO_PARAGRAPHS: Readonly<Record<string, readonly string[]>> = {
   brief: [
     "Each client gives you a brief: a few short rules, a mood and a budget in dollars.",
     "Read the rule chips on the card. A chip turns green with a tick when the look meets it, and red with a cross when it does not. Colour is never the only sign.",

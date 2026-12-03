@@ -38,5 +38,3 @@ export const poly = (
   fill?: Role,
   extra: Partial<Paint> & { open?: boolean } = {},
 ): Shape => ({ k: "poly", pts, ...(fill ? { fill } : {}), ...extra });
-
-export const INK_LINE = 2.5 as const;

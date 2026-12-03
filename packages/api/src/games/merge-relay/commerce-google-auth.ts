@@ -1,11 +1,11 @@
 import { importPKCS8, SignJWT } from "jose";
 import { readProviderResponse } from "./pgs-provider-body";
 
-export const GOOGLE_PLAY_PUBLISHER_SCOPE = "https://www.googleapis.com/auth/androidpublisher";
+const GOOGLE_PLAY_PUBLISHER_SCOPE = "https://www.googleapis.com/auth/androidpublisher";
 const defaultTokenUri = "https://oauth2.googleapis.com/token";
 const tokenTimeoutMs = 10_000;
 
-export class GooglePlayAuthError extends Error {
+class GooglePlayAuthError extends Error {
   constructor(
     readonly code: string,
     readonly retryable: boolean,

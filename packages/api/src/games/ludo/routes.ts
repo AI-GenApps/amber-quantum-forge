@@ -24,7 +24,7 @@ import { registerLudoRewardedAdsRoutes } from "./rewarded-ads-routes";
 import { createRoom, getRoom, joinRoom } from "./room-service";
 import type { LudoRouteDependencies } from "./routes-types";
 import { createMatch, getMatchState, getMatchView, processCommand } from "./service";
-import { LudoStorageError, type LudoStore, UnavailableLudoStore } from "./store";
+import { type LudoStore, UnavailableLudoStore } from "./store";
 import {
   parseCreateMatchmakingTicketRequest,
   parseCreateRoomRequest,
@@ -629,7 +629,3 @@ export function configuredLudoEconomyStore(): LudoEconomyStore {
   if (process.env.DATABASE_URL) return new DrizzleLudoEconomyStore();
   return new InMemoryLudoEconomyStore();
 }
-
-// Re-exported so callers that only need the storage error type (e.g. a
-// future health check) do not need to import from `./store` directly.
-export { LudoStorageError };

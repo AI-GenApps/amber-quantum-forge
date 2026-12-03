@@ -13,7 +13,7 @@ import { useApp, useProfile } from "../state/app";
 import { useGame } from "../state/useGame";
 import { t } from "../strings";
 
-export function nextUnlockText(profile: ReturnType<typeof useProfile>): string | null {
+function nextUnlockText(profile: ReturnType<typeof useProfile>): string | null {
   const next = starsToNextUnlock(profile);
   if (!next) return null;
   const name =

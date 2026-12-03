@@ -8,7 +8,7 @@
 import type { LudoCurrency, LudoEconomyConfig } from "./economy-config";
 import { getEconomyConfig } from "./economy-config";
 
-export interface LudoIapCurrencyCredit {
+interface LudoIapCurrencyCredit {
   currency: LudoCurrency;
   amount: number;
 }
@@ -23,7 +23,7 @@ export type LudoIapGrant =
  * config versions), so callers use the latest config unless a specific
  * historical version is needed for a test.
  */
-export function buildLudoIapCatalog(
+function buildLudoIapCatalog(
   config: LudoEconomyConfig = getEconomyConfig(),
 ): Map<string, LudoIapGrant> {
   const catalog = new Map<string, LudoIapGrant>();

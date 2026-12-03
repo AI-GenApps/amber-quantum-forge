@@ -156,6 +156,8 @@ jobs:
       GAME_TOKEN_ISSUER: https://ci.invalid/merge-relay
       GAME_TOKEN_AUDIENCE: merge-relay-ci
       GAME_TOKEN_SECRET_MERGE_RELAY_DEBUG: ci-only-merge-relay-debug-secret-0123456789
+      # @repo/api throws at import without it; CI-only value.
+      API_JWT_SECRET: ci-build-only-placeholder
       MERGE_RELAY_LOCAL_STORE: memory
       MERGE_RELAY_PUBLIC_ORIGIN: http://127.0.0.1:4173
       NEXT_TELEMETRY_DISABLED: "1"
@@ -185,6 +187,9 @@ jobs:
           src/games/merge-relay/drizzle-postgres-lifecycle.test.ts
       - name: Typecheck API
         run: bun run --filter @repo/api typecheck
+      # apps/web imports workspace packages that export built output (@repo/ui -> dist).
+      - name: Build web workspace dependencies
+        run: bunx turbo run build --filter='web^...'
       - name: Build Next entry
         working-directory: apps/web
         run: bun run build

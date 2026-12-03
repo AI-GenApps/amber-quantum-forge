@@ -57,11 +57,11 @@ const TREES: Readonly<Record<SceneryRegion, readonly SceneryKind[]>> = {
 
 const WINDMILL_REGIONS: ReadonlySet<SceneryRegion> = new Set(["delta", "estuary"]);
 
-export function cellHash(x: number, y: number): number {
+function cellHash(x: number, y: number): number {
   return (Math.imul(x + 1, 73856093) ^ Math.imul(y + 1, 19349663)) >>> 0;
 }
 
-export function assignScenery(board: Board, region: SceneryRegion): Map<number, SceneryKind> {
+function assignScenery(board: Board, region: SceneryRegion): Map<number, SceneryKind> {
   const out = new Map<number, SceneryKind>();
   const trees = TREES[region];
   let windmill = -1;
@@ -103,10 +103,6 @@ export function buildView(input: ViewInput): BoardView {
     cursor: input.cursor ?? null,
     selected: input.selected ?? null,
   };
-}
-
-export function cellIndexOf(view: BoardView, x: number, y: number): number {
-  return y * view.board.width + x;
 }
 
 export function houseCellList(board: Board): { x: number; y: number }[] {

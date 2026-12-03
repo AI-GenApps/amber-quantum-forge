@@ -20,7 +20,7 @@ export const PROFILE_KEY = "lantern-loops.profile";
 export const PROFILE_VERSION = 1;
 export const LEGACY_BACKUP_SUFFIX = ".v0";
 
-export const BRUSHES: readonly Brush[] = ["straight", "corner", "erase"];
+const BRUSHES: readonly Brush[] = ["straight", "corner", "erase"];
 
 export interface Profile {
   /** Best stars per puzzle id: campaign ids, 1 to 3. Unsolved ids are absent. */
@@ -186,7 +186,7 @@ export function migrateV0ToV1(data: unknown): unknown {
 }
 
 /** Migrations by source version. The kit only accepts versions >= 1, so version 0 lives here. */
-export const MIGRATIONS: Readonly<Record<number, Migration>> = { 0: migrateV0ToV1 };
+const MIGRATIONS: Readonly<Record<number, Migration>> = { 0: migrateV0ToV1 };
 
 function upgradeLegacy(raw: string): string | null {
   let parsed: unknown;
@@ -212,7 +212,7 @@ function upgradeLegacy(raw: string): string | null {
  * Presents a version-0 profile (an envelope with `v: 0` or a bare preview object) to the kit as
  * a version-1 envelope, keeping the original under `<key>.v0`. Everything else passes through.
  */
-export function withLegacyProfile(adapter: StorageAdapter, key = PROFILE_KEY): StorageAdapter {
+function withLegacyProfile(adapter: StorageAdapter, key = PROFILE_KEY): StorageAdapter {
   return {
     name: adapter.name,
     set: (k, value) => adapter.set(k, value),
@@ -233,7 +233,7 @@ export function withLegacyProfile(adapter: StorageAdapter, key = PROFILE_KEY): S
   };
 }
 
-export const profileSchema: SaveSchema<Profile> = {
+const profileSchema: SaveSchema<Profile> = {
   key: PROFILE_KEY,
   version: PROFILE_VERSION,
   defaults,

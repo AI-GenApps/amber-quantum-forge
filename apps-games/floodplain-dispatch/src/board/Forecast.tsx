@@ -17,7 +17,7 @@ export interface ForecastProps {
 const COLUMN = 12;
 const HEIGHT = 30;
 
-export function describeEvent(event: SeasonEvent): string {
+function describeEvent(event: SeasonEvent): string {
   const from = event.week + 1;
   const to = event.week + event.weeks;
   const params = { delta: event.delta, from, to };
@@ -26,7 +26,7 @@ export function describeEvent(event: SeasonEvent): string {
   return t("forecastStorm", params);
 }
 
-export function forecastLines(def: MapDef): string[] {
+function forecastLines(def: MapDef): string[] {
   const lines = def.events.map(describeEvent);
   if (def.tide) lines.push(t("forecastTide", { period: def.tide.period, amp: def.tide.amp }));
   if (lines.length === 0) lines.push(t("forecastNone"));

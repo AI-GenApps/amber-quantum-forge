@@ -42,7 +42,7 @@ export function buyQuote(profile: Profile, def: InstrumentDef, mode: BuyMode): B
   return { count, cost, affordable: wanted >= 1 && cost <= game.starlight };
 }
 
-export type UpgradeState = "bought" | "available" | "short" | "locked";
+type UpgradeState = "bought" | "available" | "short" | "locked";
 
 export interface UpgradeView {
   readonly def: UpgradeDef;
@@ -91,7 +91,7 @@ export function instrumentViews(profile: Profile): InstrumentView[] {
   }));
 }
 
-export type AtlasState = "locked" | "ready" | "charted";
+type AtlasState = "locked" | "ready" | "charted";
 
 export interface AtlasCard {
   readonly def: ConstellationDef;
@@ -136,7 +136,7 @@ export function atlasBonusPercent(profile: Profile): number {
   return Math.round(percent * 10) / 10;
 }
 
-export type BoonState = "owned" | "affordable" | "short";
+type BoonState = "owned" | "affordable" | "short";
 
 export interface BoonView {
   readonly def: BoonDef;
@@ -209,7 +209,7 @@ export function achievementViews(profile: Profile): AchievementView[] {
   });
 }
 
-export type GoalKind = "chart" | "eclipse" | "upgrade" | "instrument" | "gather";
+type GoalKind = "chart" | "eclipse" | "upgrade" | "instrument" | "gather";
 
 export interface NextGoal {
   readonly kind: GoalKind;

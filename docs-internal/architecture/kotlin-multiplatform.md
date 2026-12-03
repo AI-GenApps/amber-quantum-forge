@@ -13,7 +13,7 @@ The first example is a small unauthenticated service-status feature. The shared 
 
 The surrounding repository is a Turborepo managed with Bun. Root workspace globs include `apps/*`, `packages/*`, and `plugins/expo/*`; native Gradle, Flutter, and Swift package projects remain outside the Bun workspace. The web backend is an `apps/web` Next.js app that mounts the Hono API from `packages/api`, backed by Drizzle ORM in `packages/db`.
 
-The existing SwiftUI target in `apps-native/ios-app` is separate from this sample. Its current scaffold still references a missing `ContentView`, and its Home and Profile views contain TODO content; this sample does not repair or claim to replace that pre-existing work.
+The existing SwiftUI target in `apps-native/ios-app` is separate from this sample. Its Home and Profile views contain TODO content; this sample does not repair or claim to replace that pre-existing work.
 
 ## Repository layout
 

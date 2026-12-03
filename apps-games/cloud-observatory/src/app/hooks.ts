@@ -32,8 +32,8 @@ export interface RepeatHandlers {
   onPointerCancel: () => void;
 }
 
-export const REPEAT_DELAY_MS = 450;
-export const REPEAT_INTERVAL_MS = 250;
+const REPEAT_DELAY_MS = 450;
+const REPEAT_INTERVAL_MS = 250;
 
 /**
  * Tap fires once; holding for 450 ms repeats at 4 per second until release. The click that ends

@@ -29,7 +29,7 @@ export interface WinSummary {
   shareText: string | null;
 }
 
-export function secondsOf(elapsedMs: number): number {
+function secondsOf(elapsedMs: number): number {
   return Math.max(1, Math.round(elapsedMs / 1000));
 }
 

@@ -107,3 +107,6 @@ jobs:
             ${{ runner.os }}-bun-
       - run: bun install --ignore-scripts
       - run: bun run build
+        env:
+          # @repo/api throws at import without it; page-data collection never signs anything.
+          API_JWT_SECRET: ci-build-only-placeholder

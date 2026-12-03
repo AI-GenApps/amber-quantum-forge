@@ -28,7 +28,7 @@ export const FLOW_ORDER: readonly Slot[] = [
   "bottom",
 ];
 
-export function rowSpanOf(slot: Slot): number {
+function rowSpanOf(slot: Slot): number {
   return slot === "dress" ? 2 : 1;
 }
 

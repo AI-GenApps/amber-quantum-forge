@@ -56,7 +56,3 @@ export function glyphPath(kind: GlyphKind, cx: number, cy: number, r: number): s
     }
   }
 }
-
-export function colourHex(colour: Colour): string {
-  return LANTERN_HEX[colour];
-}

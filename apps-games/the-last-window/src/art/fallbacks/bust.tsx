@@ -13,13 +13,13 @@ const FACE_GEAR = new Set([
   "freckles",
 ]);
 
-export interface BustProps {
+interface BustProps {
   look: Look;
   face: Face;
 }
 
 /** Shoulders-up bust on a 300 x 400 canvas: head about 41 percent of the height, eyes at 38 percent. */
-export function Bust({ look, face }: BustProps) {
+function Bust({ look, face }: BustProps) {
   const neck = C.ink;
   return (
     <g>

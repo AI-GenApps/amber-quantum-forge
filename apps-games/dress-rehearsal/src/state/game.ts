@@ -38,16 +38,16 @@ export interface GameState {
   readonly saveFailed: boolean;
 }
 
-export type GameListener = (state: GameState) => void;
+type GameListener = (state: GameState) => void;
 
 export interface GameDeps {
   readonly adapter: StorageAdapter;
   readonly clock?: () => Date;
 }
 
-export type SaveBoardInput = Omit<GalleryDraft, "savedKey">;
+type SaveBoardInput = Omit<GalleryDraft, "savedKey">;
 
-export interface DailyResultReport {
+interface DailyResultReport {
   readonly stars: Stars;
   readonly harmony: number;
   readonly dateKey?: string;

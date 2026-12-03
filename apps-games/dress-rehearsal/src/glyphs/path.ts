@@ -1,4 +1,4 @@
-export type PathOp = "M" | "L" | "Q" | "C" | "Z";
+type PathOp = "M" | "L" | "Q" | "C" | "Z";
 
 export interface PathCommand {
   readonly op: PathOp;

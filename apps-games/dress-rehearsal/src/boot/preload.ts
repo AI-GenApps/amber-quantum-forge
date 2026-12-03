@@ -12,13 +12,13 @@ export interface PreloadOptions {
   images?: Record<string, unknown>;
 }
 
-export function slotOfUrl(url: string): string {
+function slotOfUrl(url: string): string {
   const name = url.split("/").pop() ?? url;
   return name.replace(/\.webp$/, "");
 }
 
 /** Loads an image in the browser and keeps the element for canvas drawing. */
-export function createImageStore(target: Record<string, unknown>) {
+function createImageStore(target: Record<string, unknown>) {
   return (url: string): Promise<void> =>
     new Promise((resolve, reject) => {
       if (typeof Image === "undefined") {

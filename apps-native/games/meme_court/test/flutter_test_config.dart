@@ -20,6 +20,8 @@ import 'dart:io';
 import 'package:flutter/services.dart' show ByteData, FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'support/linux_goldens.dart';
+
 /// Font family name -> asset path(s), matching `pubspec.yaml`'s `fonts:`
 /// registrations exactly.
 const Map<String, List<String>> _bundledFonts = {
@@ -37,6 +39,7 @@ const String _fallbackFlutterRoot = '/data/tools/flutter';
 
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
+  useLinuxOnlyGoldens();
   await _loadAppFonts();
   await _loadMaterialIconsFont();
   await testMain();

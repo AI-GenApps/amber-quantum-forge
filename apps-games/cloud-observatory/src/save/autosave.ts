@@ -36,8 +36,8 @@ export interface Autosave {
   readonly lastReason: AutosaveReason | null;
 }
 
-export const AUTOSAVE_INTERVAL_SECONDS = 10;
-export const AUTOSAVE_DEBOUNCE_MS = 400;
+const AUTOSAVE_INTERVAL_SECONDS = 10;
+const AUTOSAVE_DEBOUNCE_MS = 400;
 
 export function createAutosave(options: AutosaveOptions): Autosave {
   const interval = options.intervalSeconds ?? AUTOSAVE_INTERVAL_SECONDS;
