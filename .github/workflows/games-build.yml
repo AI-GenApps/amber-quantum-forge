@@ -67,6 +67,14 @@ jobs:
           cd "apps-native/games/$GAME_APP"
           flutter analyze
           flutter test
+      # Goldens are compared on Linux only (test/support/linux_goldens.dart).
+      - name: Upload mismatched goldens
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: golden-failures-${{ inputs.app }}
+          if-no-files-found: ignore
+          path: apps-native/games/${{ inputs.app }}/test/**/failures/*.png
       - run: |
           set -euo pipefail
           bun scripts/games/cli.ts build --app "$GAME_APP" --platform "$GAME_PLATFORM" --mode "$GAME_MODE" --environment "$GAME_ENVIRONMENT"
