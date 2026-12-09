@@ -8,7 +8,14 @@ import 'merge_relay_relay_share.dart';
 import 'telemetry/merge_relay_event_outbox.dart';
 import 'telemetry/merge_relay_outbox_store.dart';
 
-const mergeRelayApiBaseUrl = String.fromEnvironment('MERGE_RELAY_API_BASE_URL');
+const _legacyMergeRelayApiBaseUrl = String.fromEnvironment(
+  'MERGE_RELAY_API_BASE_URL',
+);
+const mergeRelayApiBaseUrl = gamesApiBaseUrlDefine != ''
+    ? gamesApiBaseUrlDefine
+    : _legacyMergeRelayApiBaseUrl != ''
+    ? _legacyMergeRelayApiBaseUrl
+    : defaultGamesApiBaseUrl;
 const mergeRelayPublicOrigin = String.fromEnvironment(
   'MERGE_RELAY_PUBLIC_ORIGIN',
 );

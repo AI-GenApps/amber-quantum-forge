@@ -10,6 +10,8 @@ import { generateXcodeProject } from "./xcodegen";
  * them a Ludo build has online play and the store switched off (no API base
  * URL, no RevenueCat key) and uses no real ad units. Empty values are skipped.
  */
+const SHARED_GAME_ENV_DART_DEFINES: readonly string[] = ["GAMES_API_BASE_URL"];
+
 const GAME_ENV_DART_DEFINES: Readonly<Record<string, readonly string[]>> = {
   ludo: [
     "LUDO_API_BASE_URL",
@@ -23,7 +25,7 @@ export function gameDartDefines(
   game: GameRegistration,
   env: NodeJS.ProcessEnv = process.env,
 ): string[] {
-  const names = GAME_ENV_DART_DEFINES[game.id] ?? [];
+  const names = [...SHARED_GAME_ENV_DART_DEFINES, ...(GAME_ENV_DART_DEFINES[game.id] ?? [])];
   return names.flatMap((name) => {
     const value = env[name];
     return value ? ["--dart-define", `${name}=${value}`] : [];

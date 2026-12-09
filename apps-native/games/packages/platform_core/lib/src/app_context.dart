@@ -10,6 +10,8 @@ const appVersionDefine = String.fromEnvironment(
   'APP_VERSION',
   defaultValue: '0.1.0',
 );
+const defaultGamesApiBaseUrl = 'https://mobile-games-backend.vercel.app';
+const gamesApiBaseUrlDefine = String.fromEnvironment('GAMES_API_BASE_URL');
 
 AppEnvironment parseAppEnvironment(String value) {
   return switch (value) {

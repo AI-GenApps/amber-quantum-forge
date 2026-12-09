@@ -18,7 +18,7 @@ test("registry keeps seven independent app identities", () => {
   expect(validateGameRegistry()).toEqual([]);
 });
 
-test("ludo builds forward only the build-time settings that are set", () => {
+test("game builds forward shared and game-specific build-time settings when set", () => {
   const ludo = GAME_REGISTRY.find((game) => game.id === "ludo");
   const other = GAME_REGISTRY.find((game) => game.id !== "ludo");
   expect(ludo).toBeDefined();
@@ -27,12 +27,23 @@ test("ludo builds forward only the build-time settings that are set", () => {
   expect(gameDartDefines(ludo, {})).toEqual([]);
   expect(
     gameDartDefines(ludo, {
+      GAMES_API_BASE_URL: "https://games.example.test",
       LUDO_API_BASE_URL: "https://api.example.test",
       REVENUECAT_API_KEY: "",
       UNRELATED_SECRET: "never-forwarded",
     }),
-  ).toEqual(["--dart-define", "LUDO_API_BASE_URL=https://api.example.test"]);
-  expect(gameDartDefines(other, { LUDO_API_BASE_URL: "https://api.example.test" })).toEqual([]);
+  ).toEqual([
+    "--dart-define",
+    "GAMES_API_BASE_URL=https://games.example.test",
+    "--dart-define",
+    "LUDO_API_BASE_URL=https://api.example.test",
+  ]);
+  expect(
+    gameDartDefines(other, {
+      GAMES_API_BASE_URL: "https://games.example.test",
+      LUDO_API_BASE_URL: "https://api.example.test",
+    }),
+  ).toEqual(["--dart-define", "GAMES_API_BASE_URL=https://games.example.test"]);
   const calls: string[][] = [];
   runAndroidBuild(
     ludo,
@@ -41,9 +52,9 @@ test("ludo builds forward only the build-time settings that are set", () => {
     (_command, args) => {
       calls.push(args);
     },
-    { LUDO_API_BASE_URL: "https://api.example.test" },
+    { GAMES_API_BASE_URL: "https://games.example.test" },
   );
-  expect(calls[0]).toContain("LUDO_API_BASE_URL=https://api.example.test");
+  expect(calls[0]).toContain("GAMES_API_BASE_URL=https://games.example.test");
   expect(calls[0]).toContain("GAME_ENVIRONMENT=staging");
 });
 

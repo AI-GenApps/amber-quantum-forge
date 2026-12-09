@@ -46,4 +46,24 @@ post_install do |installer|
       config.build_settings['CLANG_ALLOW_NON_MODULAR_INCLUDES_IN_FRAMEWORK_MODULES'] = 'YES'
     end
   end
+
+  paywall_color = File.join(__dir__, 'Pods/RevenueCat/Sources/Paywalls/PaywallColor.swift')
+  if File.exist?(paywall_color)
+    contents = File.read(paywall_color)
+    if contents.include?('private init(stringRepresentation: String, underlyingColor: (any Sendable)?)')
+      patched = contents
+        .sub(
+          "    // Only available from iOS 13\n    fileprivate var _underlyingColor: (any Sendable)?\n\n}",
+          "    fileprivate var _underlyingColor: (any Sendable)?\n\n    fileprivate init(stringRepresentation: String, underlyingColor: (any Sendable)?) {\n        self.stringRepresentation = stringRepresentation\n        self._underlyingColor = underlyingColor\n    }\n\n}"
+        )
+        .sub(
+          "    /// \"Designated\" initializer\n    private init(stringRepresentation: String, underlyingColor: (any Sendable)?) {\n        self.stringRepresentation = stringRepresentation\n        self._underlyingColor = underlyingColor\n    }\n",
+          ""
+        )
+      if patched != contents
+        File.chmod(0o644, paywall_color)
+        File.write(paywall_color, patched)
+      end
+    end
+  end
 end

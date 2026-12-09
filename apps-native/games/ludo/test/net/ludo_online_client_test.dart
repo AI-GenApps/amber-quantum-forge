@@ -17,6 +17,13 @@ AppContext _context() => AppContext(
 
 void main() {
   group('resolveLudoApiBaseUri', () {
+    test('defaults to the shared production games backend URL', () {
+      expect(
+        resolveLudoApiBaseUri(),
+        Uri.parse('https://mobile-games-backend.vercel.app'),
+      );
+    });
+
     test('accepts a well-formed https URL', () {
       expect(
         resolveLudoApiBaseUri(apiBaseUrl: 'https://api.example.test'),

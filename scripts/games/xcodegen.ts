@@ -49,6 +49,9 @@ targets:
         buildPhase: resources
       - path: Runner/Base.lproj/Main.storyboard
         buildPhase: resources
+      - path: Runner/GoogleService-Info.plist
+        buildPhase: resources
+        optional: true
     configFiles:
       Debug: Flutter/Debug.xcconfig
       Release: Flutter/Release.xcconfig

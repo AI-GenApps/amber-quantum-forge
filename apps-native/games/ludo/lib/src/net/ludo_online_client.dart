@@ -15,7 +15,12 @@
 library;
 
 import 'package:platform_core/platform_core.dart'
-    show AppContext, AppEnvironment, runtimeAppContext;
+    show
+        AppContext,
+        AppEnvironment,
+        defaultGamesApiBaseUrl,
+        gamesApiBaseUrlDefine,
+        runtimeAppContext;
 
 import '../app.dart' show ludoIdentity;
 import '../telemetry/ludo_telemetry.dart';
@@ -29,7 +34,12 @@ import 'ludo_online_controller.dart';
 /// example.com`. Empty (the default) when not supplied, which
 /// [createLudoOnlineClient] treats as "online not configured" rather than
 /// an error.
-const ludoApiBaseUrl = String.fromEnvironment('LUDO_API_BASE_URL');
+const _legacyLudoApiBaseUrl = String.fromEnvironment('LUDO_API_BASE_URL');
+const ludoApiBaseUrl = gamesApiBaseUrlDefine != ''
+    ? gamesApiBaseUrlDefine
+    : _legacyLudoApiBaseUrl != ''
+    ? _legacyLudoApiBaseUrl
+    : defaultGamesApiBaseUrl;
 
 /// Everything `home_lobby_screen.dart`'s online flows need.
 final class LudoOnlineClient {
