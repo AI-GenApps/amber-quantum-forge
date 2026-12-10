@@ -195,6 +195,34 @@
     "apps-games/lost-parcel-desk-core": {
       "entry": ["src/index.ts", "vitest.config.ts", "test/**"],
       "project": ["src/**", "test/**"]
+    },
+    "apps-games/chess": {
+      "entry": [
+        "src/main.tsx",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "capacitor.config.ts",
+        "test/**"
+      ],
+      "project": ["src/**", "test/**"],
+      "ignoreDependencies": [
+        "@capacitor/android",
+        "@capacitor/app",
+        "@capacitor/assets",
+        "@capacitor/cli",
+        "@capacitor/core",
+        "@capacitor/haptics",
+        "@capacitor/ios",
+        "@capacitor/preferences",
+        "@capacitor/screen-orientation",
+        "@capacitor/share",
+        "@capacitor/status-bar",
+        "sharp"
+      ]
+    },
+    "apps-games/chess-core": {
+      "entry": ["src/index.ts", "vitest.config.ts", "test/**"],
+      "project": ["src/**", "test/**"]
     }
   },
   "ignore": ["apps-native/games/ludo/firebase/firestore.rules.test.mjs"],

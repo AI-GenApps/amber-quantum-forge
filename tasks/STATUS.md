@@ -29,6 +29,7 @@ Last updated: manually — update when each epic is fully completed.
 - [ ] 22 — The Last Window (web game, full v1)
 - [ ] 23 — Dress Rehearsal (web game, full v1)
 - [ ] 24 — Lost Parcel Desk (web game, full v1)
+- [ ] 25 — Chess (web game, full v1)
 
 ## How to read this file
 

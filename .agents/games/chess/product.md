@@ -1,0 +1,158 @@
+# Chess — product
+
+Public name "Chess" in v1. Portrait, offline, single device, no accounts, no network.
+
+## Pitch and tone
+
+Classic chess in a warm walnut-and-ivory tournament studio. Play a calibrated local opponent, hand the
+phone to a friend, learn tactics with 60 curated puzzles, and keep a one-minute daily puzzle streak.
+There are no clocks, no ads and no pressure: a game waits as long as the player wants. The only
+pressure is the optional daily streak, softened by a weekly freeze.
+
+## Rules (exact, FIDE, implemented in `chess-core`)
+
+- Board: 8 x 8, squares `a1` to `h8`, White moves first. Standard start position, or any legal FEN.
+- Pieces move as in FIDE chess: pawn (one step, two from the start rank, diagonal captures, en passant,
+  promotion to Q, R, B or N on the last rank), knight, bishop, rook, queen, king.
+- A move is legal only if it does not leave the mover's king attacked.
+- Castling: both sides, short and long, only when king and rook have never moved, the squares between
+  are empty, and the king is not in check, does not pass through an attacked square and does not land
+  on one. The UI move for castling is the king moving two squares (or tapping the rook).
+- En passant: available for exactly one move after a double pawn push.
+- Check, checkmate (no legal move while in check) and stalemate (no legal move, not in check, draw).
+- Automatic draws (no claim step, because there are no clocks): threefold repetition (same placement,
+  side to move, castling rights and en passant file three times), 50-move rule (100 half-moves
+  without a pawn move or capture), insufficient material (K vs K, K+B vs K, K+N vs K, K+B vs K+B with
+  bishops on same-colour squares).
+- Notation: SAN with disambiguation, `+` and `#`, `O-O` and `O-O-O`, `=Q` promotions. FEN import and
+  export (6 fields, validated: one king each, no pawns on ranks 1 and 8, side not to move not in check).
+  PGN export (seven tag roster plus `FEN`/`SetUp` when needed, move text, result) and PGN import of a
+  single game with optional comments and variations ignored.
+- Undo: unlimited takeback inside a game; the engine keeps a full history of positions.
+
+## Modes
+
+| Mode | Behaviour |
+|---|---|
+| Play vs AI | Choose side (White, Black, Random) and one of 5 opponents. Moves are made by tap-tap or drag. The AI answers after a short cosmetic delay (300 to 900 ms by tier, injected so tests use zero). Autosave after every move |
+| Pass-and-Play | Two humans on one device. Setting "Flip board each turn" (default off) rotates the board to face the mover; otherwise the board stays and a turn banner names the side. Never rated |
+| Puzzles | 60 curated puzzles in 4 chapters (`content-plan.md`). The player moves the side to play; the opponent's replies are played automatically |
+| Daily Puzzle | One puzzle per local date, selected on device from the date seed, with a streak and a 30-day archive |
+
+### Play vs AI details
+
+- **Opponents**: Pip Marlowe (Novice), Odette Vance (Club), Ravi Okafor (Tactician), Ingrid Solheim
+  (Candidate), Dame Cordelia Hart (Master). Parameters and books are in `content-plan.md`.
+- **Hints**: three per game, each shows the AI's best move as an arrow. Using a hint makes the game
+  casual (unrated, still counted in win/draw/loss).
+- **Takebacks**: unlimited undo of the player's last move and the reply together. Any takeback makes the
+  game casual.
+- **Resign**: ends the game as a loss (two-step confirm). **Offer draw**: the AI accepts when its search
+  score (from its side) is at most 40 centipawns at move 30 or later, else declines with a short line.
+- **Game end**: result sheet with result reason, rating change (rated games), move count, Rematch /
+  New game / Share PGN / Home. The finished game is stored in History (last 30 games).
+- **Rated** means: against the AI, no hint used, no takeback used. Only rated games change the rating.
+
+### Puzzles
+
+- **Objective types** (the checker is objective-based, so any move that keeps the forced objective is
+  accepted, not only the authored line): `mate-in-n`, `win-material-in-n` (net gain of at least the
+  stated centipawn value after the forced line), `promote-in-n`, `stalemate-in-n`, `hold-draw-in-n`.
+- **Wrong move**: the piece slides back, a soft message names nothing, the move is counted in
+  statistics but costs no stars. Attempts are unlimited.
+- **Hint**: first hint highlights the piece to move, second hint draws the arrow. Each hint counted.
+- **Stars**: 0 hints = 3, 1 hint = 2, 2 or more hints = 1. Best result per puzzle counts. Replaying is
+  allowed and never lowers stars. Solutions reveal ("Show solution") counts as 2 or more hints.
+- **Chapters** unlock by total stars (see `economy.md`). Inside an unlocked chapter every puzzle is open.
+
+### Daily and archive
+
+The daily puzzle is deterministic for a date and the same for everyone on that date (generator version
+`ch-daily-1`, rules in `content-plan.md`). The 30 previous dates are playable from the Archive; archive
+solves count in statistics and the puzzle's own stars but never change the streak. Daily and archive
+solves never add to the total stars used for unlocks (they replay the 60 puzzles), only to the daily
+statistics and medallions. The in-progress daily position is saved.
+
+### Sharing
+
+"Share result" after a daily or archive solve and "Share PGN" after a game use the kit share helper
+(Capacitor Share, then `navigator.share`, then clipboard). Daily text format (sample):
+
+```
+Chess Daily 2026-12-10
+3 stars  0:42
+Mate in two
+Streak 7
+```
+
+No URL, no spoilers (the solution is never in the text). PGN share sends the PGN text.
+
+## Screens (16)
+
+1. **Boot**: fonts and images preload with progress, save load, then Home or Onboarding. Never blocks on missing art.
+2. **Home**: title, Play (vs AI), Pass-and-Play, Puzzles, Daily card (streak flame, solved tick), Statistics, History, Settings, How to play.
+3. **Play setup**: opponent carousel (5 portraits with strength label and bio), side, start.
+4. **Game**: board, captured-piece trays, move list (SAN), turn and check banner, Undo, Hint, Flip, Resign, Draw, menu.
+5. **Result sheet** (overlay on the game screen): result, reason, rating change, actions.
+6. **Chapters**: four cards with stars, solved count, lock state.
+7. **Puzzle list**: 15 puzzles of a chapter as numbered buttons with stars.
+8. **Puzzle**: board, goal line ("White to play, mate in 2"), Hint, Restart, Show solution, Next.
+9. **Daily**: today's puzzle summary, streak, freeze status, medallion, Play or Continue.
+10. **Archive**: 30-day list with tabs "To play" and "Completed".
+11. **Statistics**: rating, win/draw/loss per difficulty, puzzles solved and stars per chapter, dailies solved, streaks, best times.
+12. **History**: last 30 finished games; open one to replay it move by move, export PGN.
+13. **Settings**: sound, music, haptics, reduced motion, high contrast (kit settings) plus board theme, piece set, show legal moves, show coordinates, flip board each turn, confirm moves (off by default), auto-queen (off by default), reset progress (two-step confirm).
+14. **How to play**: pages The board and pieces, Special moves, Check and ending, Notation, Puzzles and stars, Daily and streak.
+15. **Onboarding**: welcome card plus two guided boards (see below).
+16. **About and licences**: version, fonts (OFL), audio (CC0, with sources), "no data collected".
+
+Overlays: pause sheet, promotion picker, resign and restart confirms, chapter-unlocked celebration,
+theme-unlocked toast, streak-freeze-used toast.
+
+## Board and pieces
+
+The board and the Staunton pieces are drawn in SVG by code (no raster board), in the art-bible palette,
+crisp at every size. Square size is as large as the viewport allows (a 8 x 8 board fits a 320 px wide
+viewport at 40 px per square minimum). Four board themes and four piece sets (`economy.md`). Last move
+is highlighted on both squares, check puts a soft ring around the king, legal destinations show dots
+(rings for captures). Pieces animate along the move (120 to 220 ms), skipped under reduced motion.
+Coordinates a to h and 1 to 8 can be shown on the board edge.
+
+## Controls and navigation
+
+Touch first (pointer events, `touch-action: none` on the board, no scrolling during a drag). Tap a
+piece, then a destination; or drag a piece to a destination; a drop on an illegal square returns it.
+Keyboard for desktop browsers: arrow keys move the focus ring over squares, Enter or Space selects and
+moves, `U` undo, `H` hint, `F` flip, `Escape` pause or deselect. Android back: closes the topmost sheet,
+else pops the screen, else asks before exiting from Home.
+
+## Onboarding
+
+First launch only (flag in the save): a welcome card, then two guided boards outside the campaign:
+"Move a piece" (a rook to a highlighted square) and "Give checkmate" (a back-rank mate in one). Each
+step has a highlighted target and one short sentence; a Skip button is always visible. How to play
+stays reachable from Home and the pause sheet. Replaying onboarding is a Settings row.
+
+## Progress and save
+
+Versioned save (`chess.save`, schema version 1, namespace `games.chess`): settings, rating and
+per-difficulty statistics, puzzle stars and best times, daily and archive results, streak and freeze
+state, unlocked cosmetics and selected themes, the game in progress (initial FEN, move list, options,
+hints and takebacks used, AI seed), the last 30 finished games as PGN, onboarding flag. Written through
+the kit save helper (Capacitor Preferences on device, `localStorage` on web) with migrations and a
+safe fallback on corrupt data. Nothing leaves the device.
+
+## Accessibility
+
+- **Contrast**: text at least 4.5:1, board squares versus pieces at least 3:1, asserted by a token
+  contrast test for every board theme and piece set.
+- **Hit areas**: every button, toggle and tab at least 44 x 44 css px; board squares at least 38 css px
+  on a 320 px wide viewport (tap-tap input avoids small drag targets).
+- **Colour is never the only cue**: last move, check and legal-move marks use shape (dots, rings,
+  corner brackets) and the high-contrast setting thickens them; pieces differ by silhouette and fill.
+- **Reduced motion**: the kit setting (or the system preference) removes piece tweens, the win flourish
+  and parallax; state changes still show instantly.
+- **Screen readers**: the board is a grid with per-square labels ("e4, white pawn"), a polite live
+  region announces moves ("Knight to f3"), check, the result and puzzle feedback, and every control has
+  an accessible name. Focus is trapped in open sheets and restored on close.
+- **Text size**: layouts survive 130% font scaling without clipping.

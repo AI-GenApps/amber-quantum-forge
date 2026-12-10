@@ -177,6 +177,7 @@ test("full matrix lists Flutter games in apps and web games in web_apps", () => 
     "the_last_window",
     "dress_rehearsal",
     "lost_parcel_desk",
+    "chess",
   ]);
 });
 

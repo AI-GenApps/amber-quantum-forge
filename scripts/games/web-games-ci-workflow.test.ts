@@ -17,6 +17,7 @@ const SLUGS = [
   "the-last-window",
   "dress-rehearsal",
   "lost-parcel-desk",
+  "chess",
 ];
 
 const raw = readFileSync(join(ROOT, ".github/workflows/web-games-ci.yml"), "utf8");
