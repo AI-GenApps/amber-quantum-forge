@@ -4,7 +4,7 @@
 
 Server-authoritative online chess for the web game (`apps-games/chess`). The backend lives in `packages/api/src/games/chess` and is mounted by `apps/web` at `/api/games/chess`. Postgres (Drizzle, `chess_*` tables) is the source of truth; the legality of every move, SAN, and every game end (checkmate, stalemate, threefold, fifty-move, insufficient material) comes from `@web-games/chess-core`, the same package the client uses. The route list is in `openapi/api.yaml` (tag `chess`).
 
-Milestone scope: M3 (data model, routes, server clocks, ratings). Realtime fan-out (WebSockets + Redis) is M4 and plugs into the publisher hook described below.
+Milestone scope: M3 (data model, routes, server clocks, ratings) and M4 (realtime WebSocket transport with Redis fan-out, described in [Realtime](#realtime-m4)).
 
 ## Authentication and identity
 
@@ -41,9 +41,9 @@ Every state change appends exactly one `chess_match_events` row inside the same 
 
 A move that ends the game appends `move` then `ended`. Chat bumps `seq` too, so a client that sends a move with a stale `expectedSeq` gets `409 chess_stale_seq` together with the current match and should re-validate and resend.
 
-### Publish hook (for M4)
+### Publish hook
 
-`ChessEventPublisher.publish(matchId, events)` (`publisher.ts`) is called by `ChessService` after the transaction committed, once per match, with that request's new events in `seq` order. The default is `NullChessEventPublisher` (no-op). A throwing or rejecting publisher is logged and swallowed: Postgres stays the source of truth and reconnecting clients replay with `GET /matches/:id/events?afterSeq=n`. M4 installs its implementation with `setChessEventPublisher(publisher)` (exported from `@repo/api`'s chess module; the configured service delegates to whatever is installed at publish time), or by constructing `ChessService` itself. The room/ticket changes that create a match publish the new match's `started` event; ticket status itself is polled.
+`ChessEventPublisher.publish(matchId, events)` (`publisher.ts`) is called by `ChessService` after the transaction committed, once per match, with that request's new events in `seq` order. The service's own default is `NullChessEventPublisher` (no-op), but the configured service (`routes.ts`) defaults to the realtime publisher. A throwing or rejecting publisher is logged and swallowed: Postgres stays the source of truth and reconnecting clients replay with `GET /matches/:id/events?afterSeq=n`. The realtime layer (M4) implements it as `ChessRealtimePublisher` (`publish.ts`); `routes.ts` defaults to the lazy `chessRealtimePublisher`, and `getChessRealtime()` also installs its publisher with `setChessEventPublisher(publisher)` (the configured service delegates to whatever is installed at publish time). The room/ticket changes that create a match publish the new match's `started` event; ticket status itself is polled.
 
 ## Routes
 
@@ -100,9 +100,80 @@ Rating settlement is race-safe: a player may have several active matches, so `en
 ## Operations
 
 - Cron: `CRON_SECRET` bearer (fails closed). Counters returned: `timedOut`, `paired`, `expiredTickets`, `expiredRooms`.
-- Env: `DATABASE_URL`, `API_JWT_SECRET`, `CRON_SECRET` (existing); `CHESS_INVITE_BASE_URL` (optional). No Redis is used by M3.
+- Env: `DATABASE_URL`, `API_JWT_SECRET`, `CRON_SECRET` (existing); `CHESS_INVITE_BASE_URL` (optional); `REDIS_URL` for realtime fan-out across instances (optional, see Realtime). `docs-internal/setup/02-env-vars.md` is the reference.
 - chess-core is consumed from source (`exports.default`) with generated declarations for types (`exports.types` -> `dist`, built by `bun run build` in `apps-games/chess-core`; turbo builds it before `web`). The Next.js type-check uses the declarations because `apps/web` targets ES5 and could not compile the engine source.
 - Known limits: untimed matches never expire after the first-move window; there is no per-user cap on open rooms; nicknames are not moderated; one match per player is not enforced.
+
+## Realtime (M4)
+
+Moves, clocks, presence and chat reach the opponent over a WebSocket on a Vercel Function. HTTP stays fully supported and is the recovery path.
+
+### Transport
+
+`GET /api/chess/ws` (`apps/web/app/api/chess/ws/route.ts`, `maxDuration = 800`) authenticates, then returns `upgradeWebSocket()` from `@vercel/functions` (>= 3.10, with the `ws` package) and hands the socket to `ChessRealtime.accept` in `packages/api/src/games/chess/realtime` (import `@repo/api/chess-realtime`). The Hono catch-all keeps serving every HTTP route. Outside the Vercel runtime (`next dev`, `next start`) `upgradeWebSocket` is unavailable and the route answers `501 chess_realtime_unavailable`; a plain HTTP request gets `426`.
+
+Authentication happens before the upgrade, with the same API JWT as the HTTP routes. Browsers cannot set headers on a WebSocket, so the token is either the `token` query parameter or, preferred because it stays out of access logs, the sub-protocols `chess.v1, bearer.<jwt>` (offer `chess.v1` first; the server selects it and never echoes the token). `Authorization: Bearer` also works for non-browser clients. Failure answers `401` and no socket exists. An optional `?matchId=` additionally refuses non-participants with `403` (or `404`) before the upgrade; `join` checks membership again either way and closes a stranger with `4403`.
+
+A Vercel Function ends a socket at its max duration. The server recycles each socket itself after 770 s (`close 4000 recycle`); the client reconnects at once on 4000 and with backoff 1 s doubling to 30 s on anything else, and re-sends `join` with the last `seq` it saw.
+
+### Protocol (version 1)
+
+JSON text frames, one object each, every frame has `v: 1` and `t`. Clients may add `ref` (string, at most 64 chars) to any frame; the server echoes it on the `ack` or `error` that answers it. Client frames over 4 KB, malformed JSON, or an unsupported `v` get an `error` (`chess_bad_frame`) and close `4400`; more than 30 frames in a second closes `4429`.
+
+Client to server:
+
+| `t` | Fields | Effect (same service method as the HTTP route) |
+| --- | --- | --- |
+| `join` | `matchId`, `lastSeq?` | Attach to a match. Omit `lastSeq` on a fresh join (snapshot only); send the last seen `seq` on a reconnect to replay what was missed. One match per socket; a second `join` switches. |
+| `move` | `clientMoveId`, `uci`, `expectedSeq`, `thinkMs?` | `ChessService.submitMove` (`POST /matches/:id/move`), validated by the same `parseMoveInput` and chess-core. |
+| `resign`, `abort` | none | `resign`, `abort` |
+| `draw_offer`, `draw_accept`, `draw_decline` | none | `offerDraw`, `respondDraw(true/false)` |
+| `rematch_offer`, `rematch_accept` | none | `offerRematch`, `acceptRematch`; the `ack` carries the new `matchId` when a rematch started. |
+| `chat` | `phraseId` (one of the ten presets) | `sendChat` |
+| `ping` | `nonce?` | `pong` |
+
+Server to client:
+
+| `t` | Fields | Notes |
+| --- | --- | --- |
+| `snapshot` | `matchId`, `seq`, `match` (the `ChessMatchWire` for the viewer), `fanout` (`redis` or `local`), `pollMs` | First frame after `join`. With `fanout: local`, or when no socket can be opened, clients also poll `GET /matches/:id/events?afterSeq=` every `pollMs`. |
+| `event` | `matchId`, `seq`, `type`, `actorUid`, `clientId`, `payload`, `createdAt`, `replay?` | One `chess_match_events` row. `replay: true` marks events at or below the snapshot's `seq` that a reconnecting client had missed. |
+| `clock` | `whiteMs`, `blackMs`, `turn`, `running`, `turnStartedAt`, `deadlineAt`, `serverNow` | Epoch ms. Sent after the snapshot and after every batch of events, never on a timer. `whiteMs`/`blackMs` are the remaining time as of `turnStartedAt`; the client shows `remaining = ms - (clientNow + (serverNow - receivedAt) - turnStartedAt)` for the side to move while `running`. |
+| `presence` | `white`, `black` | Whether each player has a live socket on any instance. |
+| `ack` | `ref?`, `duplicate?`, `matchId?` | A frame was applied (a repeated `clientMoveId` is acknowledged with `duplicate: true`). |
+| `error` | `ref?`, `code`, `message`, `status`, `diagnosticId?`, `match?` | The same codes as the HTTP routes plus `chess_bad_frame`, `chess_join_required`, `chess_rate_limited`; `match` carries the current state on `chess_stale_seq` and `chess_match_not_active`. |
+| `pong` | `nonce?`, `serverNow` | |
+
+Close codes: `4000` recycle (reconnect now), `4400` bad frame, `4403` not a player, `4404` no such match, `4408` no `join` within 15 s, `4429` rate limited. The server pings every 20 s and drops a socket that misses a pong.
+
+### Ordering, replay and exactly-once delivery
+
+A session joins in this order: attach to the match channel (which subscribes to the bus and seeds its read cursor), read the snapshot and the events after `lastSeq` from Postgres, then go live. Events that arrive while it syncs are buffered. Live events are sent only when they are exactly `lastSent + 1`; older ones are dropped as duplicates and a gap triggers another catch-up from `chess_match_events`. Events can therefore arrive through three paths at once (the local publish, Redis, the Postgres tail) and the client still sees each `seq` once, in order, with no gap. The clock frame after each batch is computed from the event payloads (`ClockTracker`), not from a Postgres read.
+
+At a deadline nobody has to act: the instance that holds the match's sockets asks the service to apply the timeout at `deadlineAt` (plus 100 ms), and the resulting `ended` event is published like any other. Several instances may race; the match row lock lets exactly one write it.
+
+### Fan-out and presence (Redis)
+
+With `REDIS_URL` set (Vercel Marketplace Redis, node-redis client):
+
+- Publish: after the commit, `ChessRealtimePublisher` delivers to this instance's sockets first, then `XADD chess:match:<matchId> MAXLEN ~ 200 * origin <instanceId> kind events data <json>` (one retry; a 1.5 s command timeout so a Redis outage never stalls a request) and a 6 h `EXPIRE`.
+- Subscribe: each instance runs one blocking `XREAD BLOCK 5000` over every match it has a socket for, on a connection duplicated from the command client. The cursor of a match is seeded with `XREVRANGE ... COUNT 1` before the session reads Postgres, so nothing published afterwards is missed. Entries with the instance's own `origin` are skipped (already delivered locally). A per-instance wake stream (`chess:wake:<instanceId>`, `MAXLEN 1`) interrupts the blocked read when the set of watched matches changes. After an outage the read loop backs off (250 ms doubling to 5 s) and, once it recovers, every channel tails Postgres.
+- Presence: sorted set `presence:chess:<matchId>`, member `<instanceId>:<uid>`, score = last heartbeat ms. A uid is ref-counted per instance (several tabs, one member); the member is added on the first socket and removed with `ZREM` when the last one closes, followed by a `kind presence` stream entry so every instance recomputes. Each instance heartbeats every 5 s; a member older than 30 s is stale and ignored (a crashed instance's players go offline within 30 s).
+- Safety net: every channel also tails Postgres (`getEvents`) every 15 s, delivering through the same dedup gate, so even a flushed Redis cannot leave a socket stuck.
+
+Without `REDIS_URL` the bus is in-process: events published by this instance reach its sockets, presence lives in memory, and the Postgres tail runs every 3 s so events written by other instances (for example the HTTP routes running in another function) still arrive. `snapshot.fanout` is `local` and `pollMs` is 3000.
+
+Where the realtime layer is installed: `routes.ts` defaults its publisher hook to `chessRealtimePublisher` (`publish.ts`), which resolves the process-wide realtime lazily with a dynamic import (no import cycle). So every bundle that can publish an event creates the hub and its Redis connections on its first publish, with no setup: the WebSocket route (it also creates the realtime eagerly with `getChessRealtime()` to accept sockets) and the Hono catch-all, which is a separate Vercel function that never serves a socket but originates events (room joins, matchmaking pairings, cron timeouts, HTTP-fallback moves, resigns, draws). Those reach sockets on every instance through the Redis stream; `src/games/chess/realtime/default-publisher.test.ts` asserts the default and the integration test's lazy process proves it end to end. `setChessEventPublisher` stays as the override for tests.
+
+### Tests
+
+```bash
+cd packages/api && bunx vitest run src/games/chess/realtime     # unit: protocol, clock, fake-Redis bus, sessions on 1-2 instances
+cd packages/api && bun run test                                  # ONE vitest run (src + test/chess-realtime); file filters after `--` apply to all, the integration suite logs "SKIPPED" without REDIS_INTEGRATION=1
+cd packages/api && bun run test:realtime                         # REDIS_INTEGRATION=1: real Redis + Postgres, two server processes
+```
+
+`bun run test:realtime` needs `redis-server`, a PostgreSQL server install (`postgres` and `initdb`; `brew install redis postgresql@16`) and `bun`. It starts a Redis and a PostgreSQL cluster on random loopback ports (the migration `0013` is applied; no `.env` or remote database is touched), launches two `server.ts` processes that share them, connects one WebSocket client to each, plays a game and asserts that every move reaches the opponent on the other process in under 300 ms (about 3 ms locally), that a killed client reconnects to the other process and receives exactly the missed events (marked `replay`, no gap, no duplicate), that presence follows disconnects, that strangers are rejected, that a process which never opened a socket (it models the Next.js catch-all bundle: the realtime module is untouched at startup and nothing installs a publisher, so it relies on the default `routes.ts` installs, the lazy `chessRealtimePublisher`) creates its Redis connections on its first published event, so an HTTP room join, move and resign made there reach a socket on another process in under 300 ms, and that a third process without `REDIS_URL` still works through the Postgres tail. Evidence is written to `.agents/resources/2026-12-11/chess-release/M4/`. The test server (`packages/api/test/chess-realtime/server.ts`) uses `ws` directly because `upgradeWebSocket` needs the Vercel runtime; it calls the same `authenticate` and `accept` as the route.
 
 ## Tests and local database
 

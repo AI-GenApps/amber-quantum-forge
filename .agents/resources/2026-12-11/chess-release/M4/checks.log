@@ -1,0 +1,26 @@
+## packages/api: bun run test
+ Test Files  101 passed | 8 skipped (109)
+      Tests  1270 passed | 63 skipped (1333)
+[chess-realtime] SKIPPED: set REDIS_INTEGRATION=1 (needs redis-server, initdb/pg_ctl and bun on PATH; `bun run test:realtime` does this).
+ Test Files  2 passed | 1 skipped (3)
+      Tests  5 passed | 3 skipped (8)
+## packages/api: bun run test:realtime
+ ✓ test/chess-realtime/chess-realtime.integration.test.ts (3 tests) 4709ms
+   ✓ chess realtime across two server processes with Redis > serves state without Redis (single-instance fallback) from the same code 3177ms
+ ✓ test/chess-realtime/route-upgrade.test.ts (2 tests) 425ms
+ ✓ test/chess-realtime/route.test.ts (3 tests) 15ms
+ Test Files  3 passed (3)
+      Tests  8 passed (8)
+## bun run typecheck
+ Tasks:    34 successful, 34 total
+## biome check (read-only, whole repo)
+  × Some errors were emitted while running checks.
+  
+
+(the biome errors above are in apps-games/chess files edited by another agent in parallel; none are in M4 files)
+
+## re-verification 2026-12-11 (final)
+- bun run check (whole repo): exit 0 (1 info, unrelated ci test file)
+- packages/api: tsc --noEmit ok; bun run test -> 104 files passed, 9 skipped (integration skips itself and logs why without REDIS_INTEGRATION=1)
+- packages/api: bun run test:realtime -> 3 files, 9 tests passed (2 server processes + real redis 8.12.2 + postgres 16)
+- apps/web: API_JWT_SECRET=<dummy> bun run build -> ok, route "/api/chess/ws" present (build needs API_JWT_SECRET exactly like /api/[...route], pre-existing packages/api/src/lib/jwt.ts)

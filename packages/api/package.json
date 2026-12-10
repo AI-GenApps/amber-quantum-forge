@@ -5,13 +5,15 @@
   "exports": {
     ".": "./src/index.ts",
     "./types/config": "./src/types/config.ts",
-    "./firebase": "./src/firebase/admin.ts"
+    "./firebase": "./src/firebase/admin.ts",
+    "./chess-realtime": "./src/games/chess/realtime/index.ts"
   },
   "scripts": {
     "grant-admin": "bun run scripts/grant-admin.ts",
     "revoke-admin": "bun run scripts/revoke-admin.ts",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --config test/chess-realtime/vitest.all.config.ts",
+    "test:realtime": "REDIS_INTEGRATION=1 vitest run --config test/chess-realtime/vitest.config.ts"
   },
   "dependencies": {
     "@repo/ai": "*",
@@ -20,11 +22,14 @@
     "@web-games/chess-core": "workspace:*",
     "firebase-admin": "^13.0.0",
     "hono": "^4.11.0",
-    "jose": "^6.2.3"
+    "jose": "^6.2.3",
+    "redis": "^6.4.0",
+    "ws": "^8.23.2"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",
     "@types/node": "^20.11.17",
+    "@types/ws": "^8.18.2",
     "typescript": "^5.8.3",
     "vitest": "^2.1.8"
   }
