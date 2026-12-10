@@ -1,0 +1,5 @@
+R4B queue start 19:49:37
+$ bun run scripts/games/ludo-admin/cli.ts queue --as "R4B" --seats "2" --mode classic --coin-tier "500" --timeout "120"
+queued: ticket af1b3562-85d3-4ef5-81cc-ef9fae36674f (searching)
+matched: match acb26e47-d0f0-4806-ac5a-f9cf44aab1a5
+R4B queue end 19:49:46 exit=0

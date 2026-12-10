@@ -1,0 +1,10 @@
+235108:                    <UIOpenURLAction: 0xa7f90dd40; info: <BSSettings: 0xa896c8b00> {
+235414:Dec 11 00:22:15.360935 SpringBoard(FrontBoard)[1591] <Notice>: [(FBSceneManager):sceneID:app.w3dev.ludo.debug-default] Sending action(s) in update: UIOpenURLAction
+235424:Dec 11 00:22:15.361790 Runner(FrontBoardServices)[8965] <Notice>: [(FBSceneManager):sceneID:app.w3dev.ludo.debug-default] Received action(s) in scene-update: UIOpenURLAction
+235429:Dec 11 00:22:15.362156 Runner[8965] <Notice>: scene openURLContexts w3dev-ludo://room/K8RLJE
+235470:Dec 11 00:22:15.364143 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink received stream K8RLJE
+235472:Dec 11 00:22:15.364290 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink delivered K8RLJE
+235474:Dec 11 00:22:15.364422 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink handled K8RLJE (opening Join sheet)
+235476:Dec 11 00:22:15.364583 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink received stream K8RLJE
+235481:Dec 11 00:22:15.364967 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink dropped duplicate K8RLJE
+236629:                            Action: <UIOpenURLAction: 0xa7f90dd40; w3dev-ludo://room/K8RLJE>

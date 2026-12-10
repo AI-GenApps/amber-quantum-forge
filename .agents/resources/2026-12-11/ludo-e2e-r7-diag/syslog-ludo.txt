@@ -1,0 +1,167 @@
+Dec 11 00:21:41.314329 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink wire start
+Dec 11 00:21:41.323812 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink received stream 7H2PYS
+Dec 11 00:21:41.323966 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink held 7H2PYS (lobby not registered yet)
+Dec 11 00:21:41.324311 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink initialLink=w3dev-ludo://room/7H2PYS
+Dec 11 00:21:41.830020 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink delivered 7H2PYS (held until lobby registered)
+Dec 11 00:21:41.830062 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink waiting for online client 7H2PYS
+Dec 11 00:21:41.839869 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink poll (lobby built)
+Dec 11 00:21:41.840240 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink handled 7H2PYS (opening Join sheet)
+Dec 11 00:21:42.346772 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: POST api/auth/exchange 200 504ms
+Dec 11 00:21:43.313868 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: POST session 200 964ms srv=2ms
+Dec 11 00:21:43.315804 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: auth mint 1472ms firebase-user=0ms id-token=1ms exchange=504ms session=965ms
+Dec 11 00:21:43.560297 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET wallet 200 247ms srv=6ms
+Dec 11 00:21:43.685662 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET daily-reward 200 372ms srv=6ms
+Dec 11 00:21:43.710599 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET wallet 200 397ms srv=40ms
+Dec 11 00:21:43.732339 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/active 200 419ms srv=42ms
+Dec 11 00:21:43.732418 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: state active-matches n=0
+Dec 11 00:21:43.810041 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET profile 200 249ms srv=5ms
+Dec 11 00:21:43.982094 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET profile 200 271ms srv=4ms
+Dec 11 00:22:15.364143 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink received stream K8RLJE
+Dec 11 00:22:15.364290 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink delivered K8RLJE
+Dec 11 00:22:15.364422 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink handled K8RLJE (opening Join sheet)
+Dec 11 00:22:15.364583 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink received stream K8RLJE
+Dec 11 00:22:15.364967 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink dropped duplicate K8RLJE
+Dec 11 00:22:16.617015 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET wallet 200 1252ms srv=33ms
+Dec 11 00:22:26.621174 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/profile open@0ms total=10003ms failed-in=headers
+Dec 11 00:22:26.621319 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET profile ERR 10004ms LudoTransportException
+Dec 11 00:27:11.473650 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: POST session 200 1324ms srv=1ms
+Dec 11 00:27:11.473994 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: auth mint 1325ms firebase-user=0ms session=1324ms
+Dec 11 00:27:12.136429 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: POST rooms/K8RLJE/join 200 662ms srv=408ms
+Dec 11 00:27:12.136677 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: state matched match=3417ec76-fc7a-42cc-81b0-5ae9ed0f0050 room=K8RLJE status=active
+Dec 11 00:27:12.137109 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: state board match=3417ec76-fc7a-42cc-81b0-5ae9ed0f0050 seat=1 status=active
+Dec 11 00:27:12.428283 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 290ms srv=28ms
+Dec 11 00:27:16.742144 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@3101ms body@3101ms total=3101ms conn=reused
+Dec 11 00:27:16.742297 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 3102ms srv=25ms
+Dec 11 00:27:18.943932 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 804ms srv=48ms
+Dec 11 00:27:23.469389 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@3828ms body@3829ms total=3829ms conn=reused
+Dec 11 00:27:23.469564 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 3829ms srv=27ms
+Dec 11 00:27:29.127198 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@4986ms body@4987ms total=4987ms conn=reused
+Dec 11 00:27:29.127428 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 4987ms srv=34ms
+Dec 11 00:27:39.330963 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@9190ms body@9190ms total=9190ms conn=reused
+Dec 11 00:27:39.331020 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 9190ms srv=41ms
+Dec 11 00:27:42.569187 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 1928ms srv=22ms
+Dec 11 00:27:49.340087 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@5698ms body@5699ms total=5699ms conn=reused
+Dec 11 00:27:49.340172 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 5699ms srv=43ms
+Dec 11 00:27:53.340070 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@3700ms body@3701ms total=3701ms conn=reused
+Dec 11 00:27:53.340244 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 3701ms srv=17ms
+Dec 11 00:27:56.083831 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 1943ms srv=41ms
+Dec 11 00:28:04.358992 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@7217ms body@7218ms total=7219ms conn=reused
+Dec 11 00:28:04.359064 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 7219ms srv=1567ms
+Dec 11 00:28:14.457712 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@9815ms body@9816ms total=9816ms conn=reused
+Dec 11 00:28:14.457813 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 9816ms srv=18ms
+Dec 11 00:28:15.446522 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 306ms srv=44ms
+Dec 11 00:28:24.472287 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@7831ms body@7831ms total=7831ms conn=reused
+Dec 11 00:28:24.473058 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 7831ms srv=19ms
+Dec 11 00:28:34.377155 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@6728ms body@6728ms total=6728ms conn=reused
+Dec 11 00:28:34.377290 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 6729ms srv=417ms
+Dec 11 00:28:44.523856 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@9883ms body@9883ms total=9883ms conn=reused
+Dec 11 00:28:44.523975 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 9884ms srv=20ms
+Dec 11 00:28:45.985626 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 845ms srv=42ms
+Dec 11 00:28:54.619761 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state open@0ms headers@7979ms body@7979ms total=7979ms conn=reused
+Dec 11 00:28:54.619808 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 7979ms srv=43ms
+Dec 11 00:28:56.291009 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/3417ec76-fc7a-42cc-81b0-5ae9ed0f0050/state 200 651ms srv=40ms
+Dec 11 00:28:56.584069 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: POST xp/claim 200 278ms srv=21ms
+Dec 11 00:28:56.681974 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET wallet 200 405ms srv=7ms
+Dec 11 00:28:56.721841 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET daily-reward 200 444ms srv=44ms
+Dec 11 00:28:56.741104 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/active 200 464ms srv=47ms
+Dec 11 00:28:56.741184 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: state active-matches n=0
+Dec 11 00:28:56.870376 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET wallet 200 285ms srv=40ms
+Dec 11 00:28:56.972122 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET profile 200 289ms srv=5ms
+Dec 11 00:28:57.135871 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET profile 200 265ms srv=4ms
+Dec 11 00:31:10.605947 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink received stream G4VQ9W
+Dec 11 00:31:10.606002 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink delivered G4VQ9W
+Dec 11 00:31:10.606230 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink handled G4VQ9W (opening Join sheet)
+Dec 11 00:31:10.606530 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink received stream G4VQ9W
+Dec 11 00:31:10.606758 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink dropped duplicate G4VQ9W
+Dec 11 00:31:15.739234 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/wallet open@100ms headers@5133ms body@5133ms total=5133ms conn=new
+Dec 11 00:31:15.739354 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET wallet 200 5134ms srv=31ms
+Dec 11 00:31:25.741898 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/profile open@0ms total=10002ms failed-in=headers
+Dec 11 00:31:25.742106 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET profile ERR 10002ms LudoTransportException
+Dec 11 00:31:45.930464 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http POST /api/games/ludo/debug/rooms/G4VQ9W/join open@100ms headers@6789ms body@6790ms total=6790ms conn=new
+Dec 11 00:31:45.930501 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: POST rooms/G4VQ9W/join 200 6790ms srv=1851ms
+Dec 11 00:31:45.930621 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: state matched match=b27b137c-dc4d-427c-b6c6-2c60965e34fe room=G4VQ9W status=active
+Dec 11 00:31:45.930913 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: state board match=b27b137c-dc4d-427c-b6c6-2c60965e34fe seat=1 status=active
+Dec 11 00:31:46.390829 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: POST session 200 459ms srv=1ms
+Dec 11 00:31:46.390921 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: auth mint 460ms firebase-user=0ms session=459ms
+Dec 11 00:31:46.677788 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 286ms srv=48ms
+Dec 11 00:31:49.072268 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 1639ms srv=44ms
+Dec 11 00:31:56.274946 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state open@0ms headers@5840ms body@5841ms total=5841ms conn=reused
+Dec 11 00:31:56.275095 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 5841ms srv=47ms
+Dec 11 00:32:06.344710 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state open@0ms headers@9910ms body@9911ms total=9911ms conn=reused
+Dec 11 00:32:06.344854 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 9911ms srv=43ms
+Dec 11 00:32:09.696265 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state open@0ms headers@2761ms body@2763ms total=2763ms conn=reused
+Dec 11 00:32:09.696422 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 2763ms srv=46ms
+Dec 11 00:32:16.381995 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state open@0ms headers@6447ms body@6448ms total=6448ms conn=reused
+Dec 11 00:32:16.382071 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 6449ms srv=44ms
+Dec 11 00:32:19.824597 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state open@0ms headers@2390ms body@2391ms total=2391ms conn=reused
+Dec 11 00:32:19.824725 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 2391ms srv=42ms
+Dec 11 00:32:26.382481 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state open@0ms headers@5947ms body@5948ms total=5948ms conn=reused
+Dec 11 00:32:26.382716 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 5948ms srv=28ms
+Dec 11 00:32:26.632007 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET wallet 200 248ms srv=6ms
+Dec 11 00:32:26.709631 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/active 200 325ms srv=8ms
+Dec 11 00:32:26.709657 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: state active-matches n=0
+Dec 11 00:32:26.773227 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET daily-reward 200 389ms srv=41ms
+Dec 11 00:32:26.778010 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: POST xp/claim 200 379ms srv=41ms
+Dec 11 00:32:26.906089 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET profile 200 273ms srv=42ms
+Dec 11 00:32:26.911010 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 478ms srv=153ms
+Dec 11 00:32:27.027407 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET wallet 200 247ms srv=7ms
+Dec 11 00:32:27.413185 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET profile 200 385ms srv=6ms
+Dec 11 00:55:13.655566 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: deeplink wire start
+Dec 11 00:55:13.673303 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: deeplink initialLink=none
+Dec 11 00:55:14.212961 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: deeplink poll (lobby built)
+Dec 11 00:55:14.214505 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: deeplink poll found no link
+Dec 11 00:55:15.544752 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: POST api/auth/exchange 200 1321ms
+Dec 11 00:55:17.500195 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: POST session 200 1954ms srv=1ms
+Dec 11 00:55:17.500284 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: auth mint 3286ms firebase-user=0ms id-token=9ms exchange=1322ms session=1955ms
+Dec 11 00:55:17.798854 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET wallet 200 298ms srv=34ms
+Dec 11 00:55:17.858446 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET daily-reward 200 357ms srv=7ms
+Dec 11 00:55:17.890464 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/active 200 389ms srv=8ms
+Dec 11 00:55:17.890623 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: state active-matches n=0
+Dec 11 00:55:18.051336 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET profile 200 252ms srv=6ms
+Dec 11 00:55:33.562595 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: deeplink received stream TU2IPC
+Dec 11 00:55:33.562823 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: deeplink delivered TU2IPC
+Dec 11 00:55:33.563060 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: deeplink handled TU2IPC (opening Join sheet)
+Dec 11 00:55:33.563546 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: deeplink received stream TU2IPC
+Dec 11 00:55:33.563891 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: deeplink dropped duplicate TU2IPC
+Dec 11 00:55:37.556663 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/wallet open@112ms headers@3993ms body@3993ms total=3994ms conn=new
+Dec 11 00:55:37.556853 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET wallet 200 3994ms srv=10ms
+Dec 11 00:55:44.945801 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/profile open@0ms headers@7387ms body@7388ms total=7388ms conn=reused
+Dec 11 00:55:44.945975 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET profile 200 7388ms srv=3ms
+Dec 11 00:56:20.968368 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http heartbeat late gap=1211ms
+Dec 11 00:56:23.216363 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http POST /api/games/ludo/debug/rooms/TU2IPC/join open@97ms headers@8161ms body@8161ms total=8161ms conn=new
+Dec 11 00:56:23.216496 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: POST rooms/TU2IPC/join 200 8162ms srv=1834ms
+Dec 11 00:56:23.216660 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: state matched match=3d2c4969-869a-45e1-9923-0bdb396d7d65 room=TU2IPC status=active
+Dec 11 00:56:23.217099 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: state board match=3d2c4969-869a-45e1-9923-0bdb396d7d65 seat=1 status=active
+Dec 11 00:56:23.522448 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 305ms srv=25ms
+Dec 11 00:56:33.339850 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@8619ms body@8620ms total=8620ms conn=reused
+Dec 11 00:56:33.339982 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 8620ms srv=19ms
+Dec 11 00:56:35.385939 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 1666ms srv=17ms
+Dec 11 00:56:43.367608 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@6647ms body@6648ms total=6648ms conn=reused
+Dec 11 00:56:43.367773 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 6648ms srv=20ms
+Dec 11 00:56:45.665084 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http heartbeat late gap=1041ms
+Dec 11 00:56:50.928517 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http heartbeat late gap=1106ms
+Dec 11 00:56:53.429729 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@9209ms body@9209ms total=9209ms conn=reused
+Dec 11 00:56:53.429842 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 9209ms srv=17ms
+Dec 11 00:57:01.249135 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http heartbeat late gap=1428ms
+Dec 11 00:57:03.584979 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@8465ms body@8466ms total=8466ms conn=reused
+Dec 11 00:57:03.585060 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 8467ms srv=15ms
+Dec 11 00:57:13.680947 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@9960ms body@9961ms total=9961ms conn=reused
+Dec 11 00:57:13.681129 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 9962ms srv=19ms
+Dec 11 00:57:16.674947 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@2454ms body@2455ms total=2455ms conn=reused
+Dec 11 00:57:16.675221 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 2455ms srv=20ms
+Dec 11 00:57:21.594327 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http heartbeat late gap=1773ms
+Dec 11 00:57:23.773176 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@6551ms body@6553ms total=6553ms conn=reused
+Dec 11 00:57:23.773359 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 6554ms srv=18ms
+Dec 11 00:57:33.808590 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@9087ms body@9088ms total=9088ms conn=reused
+Dec 11 00:57:33.808738 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 9088ms srv=19ms
+Dec 11 00:57:39.304427 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@3702ms body@3703ms total=3703ms conn=reused
+Dec 11 00:57:39.304519 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 3703ms srv=19ms
+Dec 11 00:57:44.333821 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@4614ms body@4615ms total=4615ms conn=reused
+Dec 11 00:57:44.333965 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 4615ms srv=18ms
+Dec 11 00:57:46.002714 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 283ms srv=20ms
+Dec 11 00:57:53.790972 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@6548ms body@6548ms total=6549ms conn=reused
+Dec 11 00:57:53.791065 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 6549ms srv=17ms
+Dec 11 00:58:04.448229 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@9727ms body@9728ms total=9728ms conn=reused
+Dec 11 00:58:04.448347 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 9729ms srv=380ms
+Dec 11 00:58:07.282644 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state open@0ms headers@2062ms body@2062ms total=2063ms conn=reused
+Dec 11 00:58:07.282938 Runner(Flutter)[9015] <Notice>: flutter: ludo-net: GET matches/3d2c4969-869a-45e1-9923-0bdb396d7d65/state 200 2063ms srv=19ms

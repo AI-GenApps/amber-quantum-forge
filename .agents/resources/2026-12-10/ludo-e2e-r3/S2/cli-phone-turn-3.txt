@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "be717d7b-eee3-465a-bf49-ec33eb6e0a88" --observer "R3A" --session "R3a" --settle-ms "20000"
+phone: rolled (no legal move or turn passed; see match state)

@@ -1,0 +1,1 @@
+screenshot unavailable: devicectl has no screenshot subcommand; idevicescreenshot -> 'Invalid service' on iOS 26.6.1 (DDI mounted, devmode true)

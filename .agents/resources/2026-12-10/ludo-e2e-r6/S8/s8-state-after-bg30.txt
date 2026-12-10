@@ -1,0 +1,4 @@
+match c67219e1-be07-46e3-9460-bec7c59895a0  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T18:03:46.375Z
+seat 0 red subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+    token 0: yard

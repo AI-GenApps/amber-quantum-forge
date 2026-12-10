@@ -1,0 +1,436 @@
+D window start 2026-12-10T18:55:48Z
+== snap 1 18:55:48
+Warning: ios snapshots are slow in this run: p95 3762ms over 1 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 13 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Scrim"
+        @e5 [other] "Play with Friends"
+          @e6 [scroll-area] [scrollable]
+          @e7 [text] "Play with Friends"
+          @e8 [button] "Create Room"
+          @e9 [button] "Join Room" [selected]
+          @e10 [text] "Room code"
+          @e11 [text-field] "K8RLJE" [editable]
+          @e12 [button] "Join room"
+        @e13 [text] "Scrim"
+== snap 2 18:55:56
+Warning: ios snapshots are slow in this run: p95 3762ms over 2 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 13 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Scrim"
+        @e5 [other] "Play with Friends"
+          @e6 [scroll-area] [scrollable]
+          @e7 [text] "Play with Friends"
+          @e8 [button] "Create Room"
+          @e9 [button] "Join Room" [selected]
+          @e10 [text] "Room code"
+          @e11 [text-field] "K8RLJE" [editable]
+          @e12 [button] "Join room"
+        @e13 [text] "Scrim"
+== snap 3 18:56:02
+Warning: ios snapshots are slow in this run: p95 3762ms over 3 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 13 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Scrim"
+        @e5 [other] "Play with Friends"
+          @e6 [scroll-area] [scrollable]
+          @e7 [text] "Play with Friends"
+          @e8 [button] "Create Room"
+          @e9 [button] "Join Room" [selected]
+          @e10 [text] "Room code"
+          @e11 [text-field] "K8RLJE" [editable]
+          @e12 [button] "Join room"
+        @e13 [text] "Scrim"
+== snap 4 18:56:07
+Warning: ios snapshots are slow in this run: p95 3762ms over 4 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 13 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Scrim"
+        @e5 [other] "Play with Friends"
+          @e6 [scroll-area] [scrollable]
+          @e7 [text] "Play with Friends"
+          @e8 [button] "Create Room"
+          @e9 [button] "Join Room" [selected]
+          @e10 [text] "Room code"
+          @e11 [text-field] "K8RLJE" [editable]
+          @e12 [button] "Join room"
+        @e13 [text] "Scrim"
+== snap 5 18:56:13
+Warning: ios snapshots are slow in this run: p95 3762ms over 5 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 13 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Scrim"
+        @e5 [other] "Play with Friends"
+          @e6 [scroll-area] [scrollable]
+          @e7 [text] "Play with Friends"
+          @e8 [button] "Create Room"
+          @e9 [button] "Join Room" [selected]
+          @e10 [text] "Room code"
+          @e11 [text-field] "K8RLJE" [editable]
+          @e12 [button] "Join room"
+        @e13 [text] "Scrim"
+== snap 6 18:56:18
+Warning: ios snapshots are slow in this run: p95 3762ms over 6 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 13 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Scrim"
+        @e5 [other] "Play with Friends"
+          @e6 [scroll-area] [scrollable]
+          @e7 [text] "Play with Friends"
+          @e8 [button] "Create Room"
+          @e9 [button] "Join Room" [selected]
+          @e10 [text] "Room code"
+          @e11 [text-field] "K8RLJE" [editable]
+          @e12 [button] "Join room"
+        @e13 [text] "Scrim"
+== snap 7 18:56:23
+Warning: ios snapshots are slow in this run: p95 7753ms over 7 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 13 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Scrim"
+        @e5 [other] "Play with Friends"
+          @e6 [scroll-area] [scrollable]
+          @e7 [text] "Play with Friends"
+          @e8 [button] "Create Room"
+          @e9 [button] "Join Room" [selected]
+          @e10 [text] "Room code"
+          @e11 [text-field] "K8RLJE" [editable]
+          @e12 [button] "Join room"
+        @e13 [text] "Scrim"
+== snap 8 18:56:36
+Warning: ios snapshots are slow in this run: p95 7753ms over 8 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 13 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Scrim"
+        @e5 [other] "Play with Friends"
+          @e6 [scroll-area] [scrollable]
+          @e7 [text] "Play with Friends"
+          @e8 [button] "Create Room"
+          @e9 [button] "Join Room" [selected]
+          @e10 [text] "Room code"
+          @e11 [text-field] "K8RLJE" [editable]
+          @e12 [button] "Join room"
+        @e13 [text] "Scrim"
+== snap 9 18:56:42
+Warning: ios snapshots are slow in this run: p95 7753ms over 9 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 13 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Scrim"
+        @e5 [other] "Play with Friends"
+          @e6 [scroll-area] [scrollable]
+          @e7 [text] "Play with Friends"
+          @e8 [button] "Create Room"
+          @e9 [button] "Join Room" [selected]
+          @e10 [text] "Room code"
+          @e11 [text-field] "K8RLJE" [editable]
+          @e12 [button] "Join room"
+        @e13 [text] "Scrim"
+== snap 10 18:56:47
+Warning: ios snapshots are slow in this run: p95 7753ms over 10 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 13 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Scrim"
+        @e5 [other] "Play with Friends"
+          @e6 [scroll-area] [scrollable]
+          @e7 [text] "Play with Friends"
+          @e8 [button] "Create Room"
+          @e9 [button] "Join Room" [selected]
+          @e10 [text] "Room code"
+          @e11 [text-field] "K8RLJE" [editable]
+          @e12 [button] "Join room"
+        @e13 [text] "Scrim"
+D window end 2026-12-10T18:56:52Z snaps=10
+D2 window start 2026-12-10T18:57:24Z match=3417ec76-fc7a-42cc-81b0-5ae9ed0f0050
+== snap 1 18:57:24
+Warning: ios snapshots are slow in this run: p95 7753ms over 11 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 20 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Pause"
+        @e5 [button] "Pause"
+        @e6 [other] "Player 1, your move
+Player 1"
+          @e7 [other] "Player 1, your move
+Player 1"
+          @e8 [other] "Roll dice, not your turn" [disabled]
+        @e9 [text] "You
+You"
+        @e10 [text] "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050"
+        @e11 [other]
+        @e12 [text] "green"
+        @e13 [button] "Token red 0" [disabled]
+        @e14 [button] "Token red 1" [disabled]
+        @e15 [button] "Token green 0" [disabled]
+        @e16 [button] "Token green 1" [disabled]
+        @e17 [button] "Token red 2" [disabled]
+        @e18 [button] "Token red 3" [disabled]
+        @e19 [button] "Token green 2" [disabled]
+        @e20 [button] "Token green 3" [disabled]
+== snap 2 18:57:29
+Warning: ios snapshots are slow in this run: p95 7753ms over 12 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 20 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Pause"
+        @e5 [button] "Pause"
+        @e6 [other] "Player 1, your move
+Player 1"
+          @e7 [other] "Player 1, your move
+Player 1"
+          @e8 [other] "Roll dice, not your turn" [disabled]
+        @e9 [text] "You
+You"
+        @e10 [text] "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050"
+        @e11 [other]
+        @e12 [text] "green"
+        @e13 [button] "Token red 0" [disabled]
+        @e14 [button] "Token red 1" [disabled]
+        @e15 [button] "Token green 0" [disabled]
+        @e16 [button] "Token green 1" [disabled]
+        @e17 [button] "Token red 2" [disabled]
+        @e18 [button] "Token red 3" [disabled]
+        @e19 [button] "Token green 2" [disabled]
+        @e20 [button] "Token green 3" [disabled]
+== snap 3 18:57:35
+Warning: ios snapshots are slow in this run: p95 7753ms over 13 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 20 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Pause"
+        @e5 [button] "Pause"
+        @e6 [other] "Player 1, your move
+Player 1"
+          @e7 [other] "Player 1, your move
+Player 1"
+          @e8 [other] "Roll dice, not your turn" [disabled]
+        @e9 [text] "You
+You"
+        @e10 [text] "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050"
+        @e11 [other]
+        @e12 [text] "green"
+        @e13 [button] "Token red 0" [disabled]
+        @e14 [button] "Token red 1" [disabled]
+        @e15 [button] "Token green 0" [disabled]
+        @e16 [button] "Token green 1" [disabled]
+        @e17 [button] "Token red 2" [disabled]
+        @e18 [button] "Token red 3" [disabled]
+        @e19 [button] "Token green 2" [disabled]
+        @e20 [button] "Token green 3" [disabled]
+== snap 4 18:57:41
+Warning: ios snapshots are slow in this run: p95 11244ms over 14 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 20 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Pause"
+        @e5 [button] "Pause"
+        @e6 [other] "Player 1, your move
+Player 1"
+          @e7 [other] "Player 1, your move
+Player 1"
+          @e8 [other] "Roll dice, not your turn" [disabled]
+        @e9 [text] "You
+You"
+        @e10 [text] "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050"
+        @e11 [other]
+        @e12 [text] "green"
+        @e13 [button] "Token red 0" [disabled]
+        @e14 [button] "Token red 1" [disabled]
+        @e15 [button] "Token green 0" [disabled]
+        @e16 [button] "Token green 1" [disabled]
+        @e17 [button] "Token red 2" [disabled]
+        @e18 [button] "Token red 3" [disabled]
+        @e19 [button] "Token green 2" [disabled]
+        @e20 [button] "Token green 3" [disabled]
+== snap 5 18:57:57
+Warning: ios snapshots are slow in this run: p95 11244ms over 15 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 20 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Pause"
+        @e5 [button] "Pause"
+        @e6 [other] "Player 1, your move
+Player 1"
+          @e7 [other] "Player 1, your move
+Player 1"
+          @e8 [other] "Roll dice, not your turn" [disabled]
+        @e9 [text] "You
+You"
+        @e10 [text] "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050"
+        @e11 [other]
+        @e12 [text] "green"
+        @e13 [button] "Token red 0" [disabled]
+        @e14 [button] "Token red 1" [disabled]
+        @e15 [button] "Token green 0" [disabled]
+        @e16 [button] "Token green 1" [disabled]
+        @e17 [button] "Token red 2" [disabled]
+        @e18 [button] "Token red 3" [disabled]
+        @e19 [button] "Token green 2" [disabled]
+        @e20 [button] "Token green 3" [disabled]
+== snap 6 18:58:02
+Warning: ios snapshots are slow in this run: p95 11244ms over 16 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 20 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Pause"
+        @e5 [button] "Pause"
+        @e6 [other] "Player 1, your move
+Player 1"
+          @e7 [other] "Player 1, your move
+Player 1"
+          @e8 [other] "Roll dice, not your turn" [disabled]
+        @e9 [text] "You
+You"
+        @e10 [text] "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050"
+        @e11 [other]
+        @e12 [text] "green"
+        @e13 [button] "Token red 0" [disabled]
+        @e14 [button] "Token red 1" [disabled]
+        @e15 [button] "Token green 0" [disabled]
+        @e16 [button] "Token green 1" [disabled]
+        @e17 [button] "Token red 2" [disabled]
+        @e18 [button] "Token red 3" [disabled]
+        @e19 [button] "Token green 2" [disabled]
+        @e20 [button] "Token green 3" [disabled]
+== snap 7 18:58:08
+Warning: ios snapshots are slow in this run: p95 11244ms over 17 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 20 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Pause"
+        @e5 [button] "Pause"
+        @e6 [text] "Player 1
+Player 1"
+        @e7 [other] "You, your move
+You"
+          @e8 [other] "You, your move
+You"
+          @e9 [button] "Roll dice"
+        @e10 [text] "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050"
+        @e11 [other]
+        @e12 [text] "green"
+        @e13 [button] "Token red 0" [disabled]
+        @e14 [button] "Token red 1" [disabled]
+        @e15 [button] "Token green 0" [disabled]
+        @e16 [button] "Token green 1" [disabled]
+        @e17 [button] "Token red 2" [disabled]
+        @e18 [button] "Token red 3" [disabled]
+        @e19 [button] "Token green 2" [disabled]
+        @e20 [button] "Token green 3" [disabled]
+== snap 8 18:58:13
+Warning: ios snapshots are slow in this run: p95 11244ms over 18 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 20 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Pause"
+        @e5 [button] "Pause"
+        @e6 [text] "Player 1
+Player 1"
+        @e7 [other] "You, your move
+You"
+          @e8 [other] "You, your move
+You"
+          @e9 [button] "Roll dice"
+        @e10 [text] "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050"
+        @e11 [other]
+        @e12 [text] "green"
+        @e13 [button] "Token red 0" [disabled]
+        @e14 [button] "Token red 1" [disabled]
+        @e15 [button] "Token green 0" [disabled]
+        @e16 [button] "Token green 1" [disabled]
+        @e17 [button] "Token red 2" [disabled]
+        @e18 [button] "Token red 3" [disabled]
+        @e19 [button] "Token green 2" [disabled]
+        @e20 [button] "Token green 3" [disabled]
+== snap 9 18:58:18
+Warning: ios snapshots are slow in this run: p95 11244ms over 19 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 20 nodes
+@e1 [application] "Ludo Vortex"
+  @e2 [window]
+    @e3 [other]
+      @e4 [other] "Pause"
+        @e5 [button] "Pause"
+        @e6 [text] "Player 1
+Player 1"
+        @e7 [other] "You, your move
+You"
+          @e8 [other] "You, your move
+You"
+          @e9 [button] "Roll dice"
+        @e10 [text] "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050"
+        @e11 [other]
+        @e12 [text] "green"
+        @e13 [button] "Token red 0" [disabled]
+        @e14 [button] "Token red 1" [disabled]
+        @e15 [button] "Token green 0" [disabled]
+        @e16 [button] "Token green 1" [disabled]
+        @e17 [button] "Token red 2" [disabled]
+        @e18 [button] "Token red 3" [disabled]
+        @e19 [button] "Token green 2" [disabled]
+        @e20 [button] "Token green 3" [disabled]
+D2 window end 2026-12-10T18:58:33Z snaps=9

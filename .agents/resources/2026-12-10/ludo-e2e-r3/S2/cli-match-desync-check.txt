@@ -1,0 +1,7 @@
+$ bun run scripts/games/ludo-admin/cli.ts match show "be717d7b-eee3-465a-bf49-ec33eb6e0a88" --admin
+match be717d7b-eee3-465a-bf49-ec33eb6e0a88  env=debug  mode=classic  status=active
+seat 0 red subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+    token 0: track cell 8 (safe) [pos 8]
+    token 1: yard
+    token 2: yard
+    token 3: yard

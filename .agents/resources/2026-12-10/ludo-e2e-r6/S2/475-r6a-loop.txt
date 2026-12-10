@@ -1,0 +1,1 @@
+current seat: 0 (red)

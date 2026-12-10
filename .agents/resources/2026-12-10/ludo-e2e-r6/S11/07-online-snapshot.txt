@@ -1,0 +1,21 @@
+Warning: ios snapshots are slow in this run: p95 4530ms over 219 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 17 nodes
+@e1 [application] "Ludo Vortex"
+@e2 [window]
+@e3 [other] "Scrim"
+@e4 [other] "Online"
+@e5 [text] "Ruleset"
+@e6 [button] "Classic" [selected]
+@e7 [button] "Quick"
+@e8 [text] "Players"
+@e9 [button] "2"
+@e10 [button] "4" [selected]
+@e11 [text] "Table"
+@e12 [button] "Free table, no entry fee" [selected]
+@e13 [button] "Low table, 500 coin entry fee"
+@e14 [button] "Mid table, 2000 coin entry fee"
+@e15 [button] "High table, 10000 coin entry fee"
+@e16 [text] "Free play: no coins at stake. You have 15500 coins."
+@e17 [button] "Find match"

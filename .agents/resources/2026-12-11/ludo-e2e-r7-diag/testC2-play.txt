@@ -1,0 +1,426 @@
+C2 (no agent) start 2026-12-10T18:58:46Z match=3417ec76-fc7a-42cc-81b0-5ae9ed0f0050
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+seat 0 (red) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050"
+expired turn on match 3417ec76-fc7a-42cc-81b0-5ae9ed0f0050: status=active phase=awaiting_roll current_player_index=0
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+seat 0 (red) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050"
+expired turn on match 3417ec76-fc7a-42cc-81b0-5ae9ed0f0050: status=finished phase=finished current_player_index=1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+$ bun run scripts/games/ludo-admin/cli.ts play "3417ec76-fc7a-42cc-81b0-5ae9ed0f0050" --as "D7B" --strategy first --until "turns:1"
+stopped: finished after 0 actions (0 rolls), status=finished
+winner order (seats): 0 > 1
+C2 end 2026-12-10T19:00:46Z iterations=140

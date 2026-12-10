@@ -1,0 +1,2 @@
+match 9fdc4bac-544c-4700-a656-54a4744ea635  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T18:48:08.691Z

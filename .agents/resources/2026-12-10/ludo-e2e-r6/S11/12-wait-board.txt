@@ -1,0 +1,1 @@
+phone_board_wait_done_ms_after_press=9665

@@ -1,0 +1,72 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone play "dfe00a8d-9fd3-43df-ad8b-6292c468f43f" --observer "R5A" --until end --session "R5"
+phone turn 1: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 2: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 3: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 4: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 5: rolled (no legal move or turn passed; see match state)
+phone turn 6: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 7: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 8: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 9: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 10: rolled (no legal move or turn passed; see match state)
+phone turn 11: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 12: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 13: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 14: rolled (no legal move or turn passed; see match state)
+phone turn 15: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 16: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 17: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 18: rolled (no legal move or turn passed; see match state)
+phone turn 19: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone action unconfirmed (2/5): rolled 6, move token 0 unconfirmed after 20000ms; continuing
+phone turn 20: moved token 0 (legal: 0,1,2,3)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone action unconfirmed (2/5): rolled 6, move token 0 unconfirmed after 20000ms; continuing
+phone turn 21: moved token 0 (legal: 0,1,2,3)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 22: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone action unconfirmed (2/5): rolled 5, move token 0 unconfirmed after 20000ms; continuing
+phone turn 23: moved token 0 (legal: 0)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 24: rolled 5, moved token 0 (legal: 0)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone action unconfirmed (2/5): rolled 5, move token 0 unconfirmed after 20000ms; continuing
+phone turn 25: moved token 0 (legal: 0)
+phone action unconfirmed (1/5): rolled 3, move token 0 unconfirmed after 20000ms; continuing
+phone turn 26: moved token 0 (legal: 0)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 27: rolled 6, moved token 0 (legal: 0,1,2,3)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone action unconfirmed (2/5): rolled 1, move token 0 unconfirmed after 20000ms; continuing
+phone turn 28: moved token 0 (legal: 0)
+phone action unconfirmed (1/5): rolled 1, move token 0 unconfirmed after 20000ms; continuing
+phone turn 29: moved token 0 (legal: 0)
+phone action unconfirmed (1/5): rolled 5, move token 0 unconfirmed after 20000ms; continuing
+phone turn 30: moved token 0 (legal: 0)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 31: rolled (no legal move or turn passed; see match state)
+phone action unconfirmed (1/5): roll unconfirmed after 20000ms; continuing
+phone turn 32: rolled (no legal move or turn passed; see match state)
+phone turn 33: rolled (no legal move or turn passed; see match state)
+error: agent-device press failed (exit 1): Error (COMMAND_FAILED): Selector did not match: id="ludo-roll-dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxhrxi5y-10c05fc7
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/R5/requests/08605f8bd5f65b96.ndjson
+error: script "ludo:admin" exited with code 1
+EXIT=1

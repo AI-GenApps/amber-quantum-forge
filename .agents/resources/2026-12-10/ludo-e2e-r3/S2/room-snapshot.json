@@ -1,0 +1,191 @@
+{
+  "success": true,
+  "data": {
+    "nodes": [
+      {
+        "depth": 0,
+        "label": "Ludo Vortex",
+        "rect": {
+          "x": 0,
+          "width": 390,
+          "y": 0,
+          "height": 844
+        },
+        "enabled": true,
+        "index": 0,
+        "hittable": true,
+        "type": "Application",
+        "ref": "e1"
+      },
+      {
+        "type": "Window",
+        "rect": {
+          "x": 0,
+          "width": 390,
+          "y": 0,
+          "height": 844
+        },
+        "parentIndex": 0,
+        "enabled": true,
+        "index": 1,
+        "hittable": true,
+        "depth": 1,
+        "ref": "e2"
+      },
+      {
+        "depth": 2,
+        "label": "Room code",
+        "rect": {
+          "x": 0,
+          "width": 390,
+          "y": 0,
+          "height": 844
+        },
+        "parentIndex": 1,
+        "enabled": true,
+        "index": 2,
+        "hittable": true,
+        "type": "Other",
+        "ref": "e3"
+      },
+      {
+        "depth": 3,
+        "label": "WYXORN",
+        "rect": {
+          "x": 84.96500651041667,
+          "width": 116.06998697916667,
+          "y": 322.5,
+          "height": 26
+        },
+        "identifier": "ludo-room-code",
+        "enabled": true,
+        "parentIndex": 2,
+        "index": 3,
+        "hittable": false,
+        "type": "StaticText",
+        "ref": "e4"
+      },
+      {
+        "depth": 4,
+        "label": "Copy room code",
+        "rect": {
+          "x": 209.03499348958334,
+          "width": 48.00000000000003,
+          "y": 311.5,
+          "height": 48
+        },
+        "parentIndex": 2,
+        "enabled": true,
+        "index": 4,
+        "hittable": false,
+        "type": "Button",
+        "ref": "e5"
+      },
+      {
+        "type": "Button",
+        "rect": {
+          "x": 209.03499348958334,
+          "width": 48.00000000000003,
+          "y": 311.5,
+          "height": 48
+        },
+        "parentIndex": 2,
+        "enabled": true,
+        "index": 5,
+        "hittable": false,
+        "depth": 4,
+        "ref": "e6"
+      },
+      {
+        "depth": 4,
+        "label": "Share room code",
+        "rect": {
+          "x": 257.0349934895833,
+          "width": 48,
+          "y": 311.5,
+          "height": 48
+        },
+        "parentIndex": 2,
+        "enabled": true,
+        "index": 6,
+        "hittable": false,
+        "type": "Button",
+        "ref": "e7"
+      },
+      {
+        "type": "Button",
+        "rect": {
+          "x": 257.0349934895833,
+          "width": 48,
+          "y": 311.5,
+          "height": 48
+        },
+        "parentIndex": 2,
+        "enabled": true,
+        "index": 7,
+        "hittable": true,
+        "depth": 4,
+        "ref": "e8"
+      },
+      {
+        "depth": 3,
+        "label": "Waiting for a friend...",
+        "rect": {
+          "x": 101.08499145507812,
+          "width": 187.82999674479163,
+          "y": 479.5,
+          "height": 24
+        },
+        "parentIndex": 2,
+        "enabled": true,
+        "index": 8,
+        "hittable": true,
+        "type": "StaticText",
+        "ref": "e9"
+      },
+      {
+        "depth": 3,
+        "label": "Cancel",
+        "rect": {
+          "x": 48,
+          "width": 294,
+          "y": 527.5,
+          "height": 56
+        },
+        "parentIndex": 2,
+        "enabled": true,
+        "index": 9,
+        "hittable": true,
+        "type": "Button",
+        "ref": "e10"
+      }
+    ],
+    "truncated": false,
+    "appName": "app.w3dev.ludo.debug",
+    "appBundleId": "app.w3dev.ludo.debug",
+    "visibility": {
+      "partial": false,
+      "visibleNodeCount": 10,
+      "totalNodeCount": 10,
+      "reasons": []
+    },
+    "snapshotQuality": {
+      "state": "healthy",
+      "backend": "tree"
+    },
+    "snapshotDiagnostics": {
+      "stats": {
+        "count": 36,
+        "p50Ms": 142,
+        "p95Ms": 4347,
+        "maxMs": 33978,
+        "slowThresholdMs": 1500,
+        "platform": "ios",
+        "backends": {
+          "xctest": 36
+        }
+      },
+      "warning": "Warning: ios snapshots are slow in this run: p95 4347ms over 36 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+@e8 [button] "Store"
+@e9 [text] "Phone"
+@e10 [text] "15450"
+@e11 [text] "0"
+@e13 [text] "4"
+@e16 [button] "Online"

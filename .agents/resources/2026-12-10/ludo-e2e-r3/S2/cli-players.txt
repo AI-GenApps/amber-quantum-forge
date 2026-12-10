@@ -1,0 +1,82 @@
+18:18:24
+$ bun run scripts/games/ludo-admin/cli.ts player new --name "R3A"
+created player 'R3A' subject=jFgX3jwHJlc6ajBAAiAhi6FAduF2 env=debug
+EXIT=0
+$ bun run scripts/games/ludo-admin/cli.ts player new --name "R3B"
+created player 'R3B' subject=tvprPmRiKTUuSHJ9FCfCETK7jVA2 env=debug
+EXIT=0
+$ bun run scripts/games/ludo-admin/cli.ts player list
+smoke-a-h5vr	subject=dXO1kk4PNBU3JY2BgT0I684TvHC2	admin=false	created=2026-12-09T19:39:21.773Z
+smoke-b-h5vr	subject=YZkU6g4ounYDvpJzxwQBH9GuaQe2	admin=false	created=2026-12-09T19:39:23.340Z
+smoke-a-bjaa	subject=fXzybPCaZMUt4y4iWk2ubnXtiHo1	admin=false	created=2026-12-09T19:45:44.371Z
+smoke-b-bjaa	subject=6YxYPcKInphsKAEmb0DeHAK9Pax2	admin=false	created=2026-12-09T19:45:46.418Z
+smoke-a-npu	subject=gyFAnZUfRsZ8K4WyMNnbURlYK9i1	admin=false	created=2026-12-09T19:49:46.975Z
+smoke-b-npu	subject=Y8Rc3dcfZagQEK0MbSJtnwCzTO32	admin=false	created=2026-12-09T19:49:48.367Z
+t1	subject=MlLSYVPU6dNDan2RLskA08ZTTgl2	admin=false	created=2026-12-09T19:51:36.873Z
+t2	subject=VDlSx0KoOwfaZKvjnk2Gh8Bh3B52	admin=false	created=2026-12-09T19:51:38.561Z
+smoke-a-3za5	subject=q30JJkkYJFP2JU6pWkHFTCIV7Wz1	admin=false	created=2026-12-09T19:54:49.479Z
+smoke-b-3za5	subject=WgmwAzIICPN8hHWsBtS2MOVKRAv2	admin=false	created=2026-12-09T19:54:50.828Z
+smoke-a-u8ca	subject=18G2pZVCXJdoGEVlKh48X2pS4l22	admin=false	created=2026-12-09T19:58:54.820Z
+smoke-b-u8ca	subject=oOE8wG7rsKVy4OhYOD17AVRXpyF2	admin=false	created=2026-12-09T19:58:56.194Z
+smoke-a-lv9z	subject=qlEYw2vmF6hGQ4pB5tQ9htJKt282	admin=false	created=2026-12-09T20:41:41.551Z
+smoke-b-lv9z	subject=ULzIUpfNsSf9qvu2LMszsJof7Bv2	admin=false	created=2026-12-09T20:41:43.555Z
+smoke-a-eri6	subject=Z7VsfA1LhWR9OxDLnrgTW5Gs55q2	admin=false	created=2026-12-09T20:47:28.258Z
+smoke-b-eri6	subject=A9Z83irmu6SoWZ63En5ND7kLnvJ2	admin=false	created=2026-12-09T20:47:31.043Z
+smoke-a-7ogu	subject=XMynsIyxhfTusTbA6K1Qgo6oEPv1	admin=false	created=2026-12-09T20:56:20.624Z
+smoke-b-7ogu	subject=2gAIkS6cK7ejVJxMBNtaaP0BCo82	admin=false	created=2026-12-09T20:56:22.096Z
+smoke-a-dbhg	subject=2S3DfNOX83db1qXpQ4pHIMZC2BD2	admin=false	created=2026-12-09T21:09:21.172Z
+smoke-b-dbhg	subject=YsZ0DBThcldsj2WLnqxAU5iYEGr1	admin=false	created=2026-12-09T21:09:22.801Z
+smoke-a-f8wc	subject=nDLoskWDVmZ3AWEFkhQEFpwYreI3	admin=false	created=2026-12-10T04:19:38.600Z
+smoke-b-f8wc	subject=yeZswS8lGkffIyDhtpoDhoZtWKy1	admin=false	created=2026-12-10T04:19:40.776Z
+liveA6719	subject=ZSHH1rlAoFgyc8vjnYbU35WzPGg1	admin=false	created=2026-12-10T04:25:19.911Z
+liveB6719	subject=tNWZZ24vr0ZZuj1KV2oPh97ldES2	admin=false	created=2026-12-10T04:25:21.402Z
+smoke-a-p5rj	subject=qfurtcXQvCbXaOE9sas9FuBrX863	admin=false	created=2026-12-10T04:33:21.857Z
+smoke-b-p5rj	subject=sebh7SAmhcfVONF4AzcWdWjpKW92	admin=false	created=2026-12-10T04:33:23.201Z
+S3A	subject=dyIEeV4mRwMRbO2C7d4amri9RFK2	admin=false	created=2026-12-10T04:41:01.809Z
+S3B	subject=f9vPuBS0WTbVXTirx8ncbPm6HKB3	admin=false	created=2026-12-10T04:41:03.261Z
+cli-admin	subject=mCK1hK8geOPJhrggghkmeqAatI32	admin=true	created=2026-12-10T05:05:01.966Z
+G1A	subject=DhqybJfUaeeecZQvTHfxJ5PXg8j1	admin=false	created=2026-12-10T05:11:40.428Z
+G1B	subject=pPa06Ni7vNOGrvEnF16HxoJIrD92	admin=false	created=2026-12-10T05:11:42.683Z
+G2A	subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1	admin=false	created=2026-12-10T05:17:46.017Z
+G4S5A	subject=9vD2rrzzPWSodwpLaHjZO8LSht02	admin=false	created=2026-12-10T05:45:33.914Z
+G4S5B	subject=A1SPzkI7mmg6sJqCm2654LtTKYL2	admin=false	created=2026-12-10T05:45:35.334Z
+G4S6A	subject=1g1JBD740HMyK0Ly3nTa4lX2wzi1	admin=false	created=2026-12-10T05:46:30.353Z
+S7A	subject=W248nlEAymcGBGkNDsKaappQAh03	admin=false	created=2026-12-10T05:49:36.874Z
+S4A	subject=OQe7Td5UFYcm7IxtOW6u0Arcokw2	admin=false	created=2026-12-10T06:48:40.901Z
+S4B	subject=9IgN3dtzkpWljy0bIrqIzyCTEVk1	admin=false	created=2026-12-10T06:48:42.433Z
+G1RoomA	subject=YowUTWgBJTXTl1h6AnuQs8Bm3a33	admin=false	created=2026-12-10T07:13:52.623Z
+G1RoomB	subject=TaGIo9MwF0N2SIaaY67pUw9E9N83	admin=false	created=2026-12-10T07:13:54.295Z
+G1RoomC	subject=AGPEZNLUJRWFl3TZna4kPdIoI8l1	admin=false	created=2026-12-10T07:16:15.854Z
+S2A	subject=t21e01I9WRMlE4ciQx4uCTWMxw82	admin=false	created=2026-12-10T07:19:25.887Z
+S5A	subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1	admin=false	created=2026-12-10T07:49:14.717Z
+S5B	subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2	admin=false	created=2026-12-10T07:49:16.995Z
+S5C	subject=y4n21NB7KLUTTU2VsjIP9Ddzr262	admin=false	created=2026-12-10T07:49:18.566Z
+G6A	subject=YCuVL5mlOZXpeD6Gd3PWjjUrffn1	admin=false	created=2026-12-10T08:36:08.598Z
+G6B	subject=V80GTTW5vuVJt3qVLLC8A17S3zd2	admin=false	created=2026-12-10T08:38:44.278Z
+G6C	subject=nmM5B3omeBQARs6wOah2dwx1vTl2	admin=false	created=2026-12-10T08:42:09.303Z
+G7A	subject=3nptG06f0IUEvODzgvj7FBpgmSY2	admin=false	created=2026-12-10T08:45:59.062Z
+G7B	subject=1fBlHf5BsFSwlbAGObmM5E44jMz1	admin=false	created=2026-12-10T08:51:13.277Z
+G1FullA	subject=pLQobj26xLa2WEuIk361mOc4vgt2	admin=false	created=2026-12-10T09:24:45.308Z
+G1FullB	subject=0jVGbXJQ4sZccdfbokJqKKbYyCo2	admin=false	created=2026-12-10T09:24:46.969Z
+G2A-r1	subject=Ak8XIzMkDbSL4OTksT1O7mxeOL52	admin=false	created=2026-12-10T09:28:16.188Z
+s7-cli-a	subject=eXQauhAMyabInLibx9tmE1vn4vV2	admin=false	created=2026-12-10T10:06:03.927Z
+s7-cli-idle	subject=UW6xAs4ltVadHWbTdzsSafpGhNn1	admin=false	created=2026-12-10T10:07:49.715Z
+S11A	subject=DRdhMWepTZTAQQTstj8ruGqsG0r2	admin=false	created=2026-12-10T10:23:01.944Z
+S11B	subject=ratIHyC341W3l3PD5hiAwzMIIaD3	admin=false	created=2026-12-10T10:30:57.971Z
+G3A	subject=J6mj3pjQ3meHKQV3nQI8lkUNMFq1	admin=false	created=2026-12-10T11:40:15.021Z
+G3B	subject=OK5B3AzxZMQ96iwmSIopQUKOWJV2	admin=false	created=2026-12-10T11:40:16.944Z
+G3C	subject=u5VEZ1bpuCYNndAnaZmzTnnmyXl1	admin=false	created=2026-12-10T11:40:18.932Z
+G3D	subject=s4JnS7oHh4hcizEhMaqTlRwslwr1	admin=false	created=2026-12-10T11:40:20.920Z
+R3A	subject=jFgX3jwHJlc6ajBAAiAhi6FAduF2	admin=false	created=2026-12-10T12:48:25.169Z
+R3B	subject=tvprPmRiKTUuSHJ9FCfCETK7jVA2	admin=false	created=2026-12-10T12:48:26.689Z
+EXIT=0
+$ bun run scripts/games/ludo-admin/cli.ts player wallet "R3A" --full
+R3A: coins=0 diamonds=0 level=1 xp=0/100
+daily-reward: {"claimedToday":false,"streakDay":0,"nextDay":1,"calendar":[{"day":1,"coins":200,"diamonds":0},{"day":2,"coins":250,"diamonds":0},{"day":3,"coins":300,"diamonds":0},{"day":4,"coins":350,"diamonds":0},{"day":5,"coins":400,"diamonds":0},{"day":6,"coins":500,"diamonds":0},{"day":7,"coins":750,"diamonds":5}],"passActive":false,"passBonusPercent":50}
+inventory: {"inventory":[],"catalog":[{"item_id":"dice_default","display_name":"Default","item_type":"dice","price_coins":null,"price_diamonds":null},{"item_id":"dice_classic_wood","display_name":"Classic Wood","item_type":"dice","price_coins":1500,"price_diamonds":30},{"item_id":"dice_neon_vortex","display_name":"Neon Vortex","item_type":"dice","price_coins":1500,"price_diamonds":30},{"item_id":"dice_marble","display_name":"Marble","item_type":"dice","price_coins":1500,"price_diamonds":30},{"item_id":"dice_galaxy","display_name":"Galaxy","item_type":"dice","price_coins":1500,"price_diamonds":30},{"item_id":"dice_gold","display_name":"Gold","item_type":"dice","price_coins":1500,"price_diamonds":30},{"item_id":"token_default","display_name":"Default","item_type":"token","price_coins":null,"price_diamonds":null},{"item_id":"token_gem","display_name":"Gem Tokens","item_type":"token","price_coins":2500,"price_diamonds":50},{"item_id":"token_robot","display_name":"Robot Tokens","item_type":"token","price_coins":2500,"price_diamonds":50},{"item_id":"token_animal","display_name":"Animal Tokens","item_type":"token","price_coins":2500,"price_diamonds":50},{"item_id":"board_default","display_name":"Default","item_type":"board","price_coins":null,"price_diamonds":null},{"item_id":"board_cosmic","display_name":"Cosmic Board","item_type":"board","price_coins":null,"price_diamonds":80},{"item_id":"board_royal","display_name":"Royal Board","item_type":"board","price_coins":null,"price_diamonds":80}],"iap_products":[{"product_id":"ludo_starter_pack","display_name":"Starter Pack","kind":"consumable","grants_coins":3000,"grants_diamonds":30},{"product_id":"ludo_coins_small","display_name":"Coins — Small","kind":"consumable","grants_coins":5500,"grants_diamonds":null},{"product_id":"ludo_coins_medium","display_name":"Coins — Medium","kind":"consumable","grants_coins":30000,"grants_diamonds":null},{"product_id":"ludo_coins_large","display_name":"Coins — Large","kind":"consumable","grants_coins":110000,"grants_diamonds":null},{"product_id":"ludo_diamonds_small","display_name":"Diamonds — Small","kind":"consumable","grants_coins":null,"grants_diamonds":100},{"product_id":"ludo_diamonds_medium","display_name":"Diamonds — Medium","kind":"consumable","grants_coins":null,"grants_diamonds":600},{"product_id":"ludo_diamonds_large","display_name":"Diamonds — Large","kind":"consumable","grants_coins":null,"grants_diamonds":1600},{"product_id":"ludo_vortex_pass_monthly","display_name":"Vortex Pass (monthly)","kind":"subscription","grants_coins":null,"grants_diamonds":null}]}
+EXIT=0
+$ bun run scripts/games/ludo-admin/cli.ts player wallet "R3B" --full
+R3B: coins=0 diamonds=0 level=1 xp=0/100
+daily-reward: {"claimedToday":false,"streakDay":0,"nextDay":1,"calendar":[{"day":1,"coins":200,"diamonds":0},{"day":2,"coins":250,"diamonds":0},{"day":3,"coins":300,"diamonds":0},{"day":4,"coins":350,"diamonds":0},{"day":5,"coins":400,"diamonds":0},{"day":6,"coins":500,"diamonds":0},{"day":7,"coins":750,"diamonds":5}],"passActive":false,"passBonusPercent":50}
+inventory: {"inventory":[],"catalog":[{"item_id":"dice_default","display_name":"Default","item_type":"dice","price_coins":null,"price_diamonds":null},{"item_id":"dice_classic_wood","display_name":"Classic Wood","item_type":"dice","price_coins":1500,"price_diamonds":30},{"item_id":"dice_neon_vortex","display_name":"Neon Vortex","item_type":"dice","price_coins":1500,"price_diamonds":30},{"item_id":"dice_marble","display_name":"Marble","item_type":"dice","price_coins":1500,"price_diamonds":30},{"item_id":"dice_galaxy","display_name":"Galaxy","item_type":"dice","price_coins":1500,"price_diamonds":30},{"item_id":"dice_gold","display_name":"Gold","item_type":"dice","price_coins":1500,"price_diamonds":30},{"item_id":"token_default","display_name":"Default","item_type":"token","price_coins":null,"price_diamonds":null},{"item_id":"token_gem","display_name":"Gem Tokens","item_type":"token","price_coins":2500,"price_diamonds":50},{"item_id":"token_robot","display_name":"Robot Tokens","item_type":"token","price_coins":2500,"price_diamonds":50},{"item_id":"token_animal","display_name":"Animal Tokens","item_type":"token","price_coins":2500,"price_diamonds":50},{"item_id":"board_default","display_name":"Default","item_type":"board","price_coins":null,"price_diamonds":null},{"item_id":"board_cosmic","display_name":"Cosmic Board","item_type":"board","price_coins":null,"price_diamonds":80},{"item_id":"board_royal","display_name":"Royal Board","item_type":"board","price_coins":null,"price_diamonds":80}],"iap_products":[{"product_id":"ludo_starter_pack","display_name":"Starter Pack","kind":"consumable","grants_coins":3000,"grants_diamonds":30},{"product_id":"ludo_coins_small","display_name":"Coins — Small","kind":"consumable","grants_coins":5500,"grants_diamonds":null},{"product_id":"ludo_coins_medium","display_name":"Coins — Medium","kind":"consumable","grants_coins":30000,"grants_diamonds":null},{"product_id":"ludo_coins_large","display_name":"Coins — Large","kind":"consumable","grants_coins":110000,"grants_diamonds":null},{"product_id":"ludo_diamonds_small","display_name":"Diamonds — Small","kind":"consumable","grants_coins":null,"grants_diamonds":100},{"product_id":"ludo_diamonds_medium","display_name":"Diamonds — Medium","kind":"consumable","grants_coins":null,"grants_diamonds":600},{"product_id":"ludo_diamonds_large","display_name":"Diamonds — Large","kind":"consumable","grants_coins":null,"grants_diamonds":1600},{"product_id":"ludo_vortex_pass_monthly","display_name":"Vortex Pass (monthly)","kind":"subscription","grants_coins":null,"grants_diamonds":null}]}
+EXIT=0

@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "c67219e1-be07-46e3-9460-bec7c59895a0" --observer "R6D" --session "R6b"
+phone: rolled (no legal move or turn passed; see match state)

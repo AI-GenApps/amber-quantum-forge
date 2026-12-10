@@ -1,0 +1,5 @@
+match a652fea8-05c5-468c-9781-72215f8d5e74  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T13:04:50.969Z
+current seat: 0 (red)
+seat 0 red subject=tvprPmRiKTUuSHJ9FCfCETK7jVA2 captures=0  <- TURN
+seat 1 green subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0

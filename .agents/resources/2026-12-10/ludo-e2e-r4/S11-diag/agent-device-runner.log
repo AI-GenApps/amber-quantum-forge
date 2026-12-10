@@ -1,0 +1,243 @@
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -only-testing AgentDeviceRunnerUITests/RunnerTests/testCommand -parallel-testing-enabled NO -test-timeouts-enabled NO -collect-test-diagnostics never -maximum-concurrent-test-device-destinations 1 -destination-timeout 20 -xctestrun /Users/ashutosh/.agent-device/ios-runner/derived/ios-device/cache-d7dccb6b34f897be/Build/Products/AgentDeviceRunner.env.session-00008101-001829683400801E-owner-27115-bd527f56-52207.xctestrun -derivedDataPath /Users/ashutosh/.agent-device/ios-runner/derived/ios-device/cache-d7dccb6b34f897be -destination platform=iOS,id=00008101-001829683400801E
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS, arch:arm64e, id:00008101-001829683400801E, name:W3Dev’s iPhone 12 }
+{ platform:iOS, arch:arm64, id:00008101-001829683400801E, name:W3Dev’s iPhone 12 }
+2026-12-10 20:46:40.790459+0530 AgentDeviceRunnerUITests-Runner[8551:1975250] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-10 20:46:41.177.
+Test Suite 'AgentDeviceRunnerUITests.xctest' started at 2026-12-10 20:46:41.177.
+Test Suite 'RunnerTests' started at 2026-12-10 20:46:41.177.
+Test Case '-[AgentDeviceRunnerUITests.RunnerTests testCommand]' started.
+    t =     0.00s Start Test at 2026-12-10 20:46:41.179
+    t =     0.00s Set Up
+2026-12-10 20:46:41.180616+0530 AgentDeviceRunnerUITests-Runner[8551:1975250] AGENT_DEVICE_RUNNER_HEADLESS_STARTUP=1
+2026-12-10 20:46:41.180693+0530 AgentDeviceRunnerUITests-Runner[8551:1975250] AGENT_DEVICE_RUNNER_DESIRED_PORT=52207
+2026-12-10 20:46:41.181328+0530 AgentDeviceRunnerUITests-Runner[8551:1975250] AGENT_DEVICE_RUNNER_WAITING
+2026-12-10 20:46:41.182225+0530 AgentDeviceRunnerUITests-Runner[8551:1975265] AGENT_DEVICE_RUNNER_LISTENER_READY
+2026-12-10 20:46:41.182240+0530 AgentDeviceRunnerUITests-Runner[8551:1975265] AGENT_DEVICE_RUNNER_PORT=52207
+2026-12-10 20:46:46.186547+0530 AgentDeviceRunnerUITests-Runner[8551:1975264] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:46:51.184019+0530 AgentDeviceRunnerUITests-Runner[8551:1975263] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:46:56.183162+0530 AgentDeviceRunnerUITests-Runner[8551:1975266] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:47:01.186349+0530 AgentDeviceRunnerUITests-Runner[8551:1975263] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:47:02.434128+0530 AgentDeviceRunnerUITests-Runner[8551:1975266] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-2bed3226-3e21-48c9-9231-14ea880cdab2
+2026-12-10 20:47:02.451338+0530 AgentDeviceRunnerUITests-Runner[8551:1975250] AGENT_DEVICE_RUNNER_ACTIVATE bundle=app.w3dev.ludo.debug state=4 reason=bundle_changed
+    t =    21.27s Open app.w3dev.ludo.debug
+    t =    21.28s     Activate app.w3dev.ludo.debug
+    t =    21.33s         Wait for app.w3dev.ludo.debug to idle
+2026-12-10 20:47:02.526733+0530 AgentDeviceRunnerUITests-Runner[8551:1975250] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =    21.36s Get all elements bound by index for: Descendants matching type Alert
+    t =    21.39s Get all elements bound by index for: Descendants matching type Sheet
+    t =    21.41s Find the Application 'app.w3dev.ludo.debug'
+    t =    21.44s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:02.656846+0530 AgentDeviceRunnerUITests-Runner[8551:1975263] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-2bed3226-3e21-48c9-9231-14ea880cdab2 ok=1
+2026-12-10 20:47:06.186253+0530 AgentDeviceRunnerUITests-Runner[8551:1975263] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:47:11.186271+0530 AgentDeviceRunnerUITests-Runner[8551:1975262] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:47:16.186210+0530 AgentDeviceRunnerUITests-Runner[8551:1975262] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+** BUILD INTERRUPTED **
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -only-testing AgentDeviceRunnerUITests/RunnerTests/testCommand -parallel-testing-enabled NO -test-timeouts-enabled NO -collect-test-diagnostics never -maximum-concurrent-test-device-destinations 1 -destination-timeout 20 -xctestrun /Users/ashutosh/.agent-device/ios-runner/derived/ios-device/cache-d7dccb6b34f897be/Build/Products/AgentDeviceRunner.env.session-00008101-001829683400801E-owner-27115-bd527f56-52378.xctestrun -derivedDataPath /Users/ashutosh/.agent-device/ios-runner/derived/ios-device/cache-d7dccb6b34f897be -destination platform=iOS,id=00008101-001829683400801E
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS, arch:arm64e, id:00008101-001829683400801E, name:W3Dev’s iPhone 12 }
+{ platform:iOS, arch:arm64, id:00008101-001829683400801E, name:W3Dev’s iPhone 12 }
+2026-12-10 20:47:21.195989+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-10 20:47:21.573.
+Test Suite 'AgentDeviceRunnerUITests.xctest' started at 2026-12-10 20:47:21.574.
+Test Suite 'RunnerTests' started at 2026-12-10 20:47:21.574.
+Test Case '-[AgentDeviceRunnerUITests.RunnerTests testCommand]' started.
+    t =     0.00s Start Test at 2026-12-10 20:47:21.576
+    t =     0.00s Set Up
+2026-12-10 20:47:21.579306+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_HEADLESS_STARTUP=1
+2026-12-10 20:47:21.579421+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_DESIRED_PORT=52378
+2026-12-10 20:47:21.580387+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_WAITING
+2026-12-10 20:47:21.582117+0530 AgentDeviceRunnerUITests-Runner[8552:1976640] AGENT_DEVICE_RUNNER_LISTENER_READY
+2026-12-10 20:47:21.582141+0530 AgentDeviceRunnerUITests-Runner[8552:1976640] AGENT_DEVICE_RUNNER_PORT=52378
+2026-12-10 20:47:21.709985+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-1cfd53eb-7b9d-407e-b754-fb99b36eb327
+2026-12-10 20:47:21.721605+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_ACTIVATE bundle=app.w3dev.ludo.debug state=4 reason=bundle_changed
+    t =     0.15s Open app.w3dev.ludo.debug
+    t =     0.15s     Activate app.w3dev.ludo.debug
+    t =     0.19s         Wait for app.w3dev.ludo.debug to idle
+2026-12-10 20:47:21.773979+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =     0.21s Get all elements bound by index for: Descendants matching type Alert
+    t =     0.24s Get all elements bound by index for: Descendants matching type Sheet
+    t =     0.27s Find the Application 'app.w3dev.ludo.debug'
+    t =     0.30s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:21.922598+0530 AgentDeviceRunnerUITests-Runner[8552:1976639] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-1cfd53eb-7b9d-407e-b754-fb99b36eb327 ok=1
+2026-12-10 20:47:21.938729+0530 AgentDeviceRunnerUITests-Runner[8552:1976647] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=tap commandId=runner-8ed50b00-a42d-4a27-b0c0-38c999e4c0d5
+    t =     0.37s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:22.234609+0530 AgentDeviceRunnerUITests-Runner[8552:1976647] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=tap commandId=runner-8ed50b00-a42d-4a27-b0c0-38c999e4c0d5 ok=1
+2026-12-10 20:47:24.417280+0530 AgentDeviceRunnerUITests-Runner[8552:1976642] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-60e1e893-087b-45e5-af69-d8fd5e5c2761
+2026-12-10 20:47:24.417828+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =     2.84s Get all elements bound by index for: Descendants matching type Alert
+    t =     2.91s Get all elements bound by index for: Descendants matching type Sheet
+    t =     2.94s Find the Application 'app.w3dev.ludo.debug'
+    t =     3.08s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:24.721150+0530 AgentDeviceRunnerUITests-Runner[8552:1976642] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-60e1e893-087b-45e5-af69-d8fd5e5c2761 ok=1
+2026-12-10 20:47:26.585516+0530 AgentDeviceRunnerUITests-Runner[8552:1976642] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:47:26.999033+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-39bda286-be92-4b58-a9df-45646f8debad
+2026-12-10 20:47:26.999408+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =     5.43s Get all elements bound by index for: Descendants matching type Alert
+    t =     5.48s Get all elements bound by index for: Descendants matching type Sheet
+    t =     5.52s Find the Application 'app.w3dev.ludo.debug'
+    t =     5.55s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:27.184761+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-39bda286-be92-4b58-a9df-45646f8debad ok=1
+2026-12-10 20:47:27.197941+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=tap commandId=runner-5b8a8882-9e5e-4fc3-9473-8250d68957a3
+    t =     5.63s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:27.522086+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=tap commandId=runner-5b8a8882-9e5e-4fc3-9473-8250d68957a3 ok=1
+2026-12-10 20:47:29.700053+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-bb65c5b8-5179-4f0c-97d9-8c76379283a7
+2026-12-10 20:47:29.700400+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =     8.13s Get all elements bound by index for: Descendants matching type Alert
+    t =     8.19s Get all elements bound by index for: Descendants matching type Sheet
+    t =     8.22s Find the Application 'app.w3dev.ludo.debug'
+    t =     8.37s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:30.012838+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-bb65c5b8-5179-4f0c-97d9-8c76379283a7 ok=1
+2026-12-10 20:47:31.582688+0530 AgentDeviceRunnerUITests-Runner[8552:1976639] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:47:32.847229+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-24d25bf1-27d3-4959-b9dc-e336e68ad8b7
+2026-12-10 20:47:32.847741+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =    11.27s Get all elements bound by index for: Descendants matching type Alert
+    t =    11.34s Get all elements bound by index for: Descendants matching type Sheet
+    t =    11.37s Find the Application 'app.w3dev.ludo.debug'
+    t =    11.41s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:33.055142+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-24d25bf1-27d3-4959-b9dc-e336e68ad8b7 ok=1
+2026-12-10 20:47:33.075002+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=tap commandId=runner-a6c3e13f-e815-40ee-9f44-b1de4cd80936
+    t =    11.50s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:33.396456+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=tap commandId=runner-a6c3e13f-e815-40ee-9f44-b1de4cd80936 ok=1
+2026-12-10 20:47:34.585902+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-d03065a9-f677-4f4e-af7e-f3f0f99dcf64
+2026-12-10 20:47:34.586381+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =    13.01s Get all elements bound by index for: Descendants matching type Alert
+    t =    13.07s Get all elements bound by index for: Descendants matching type Sheet
+    t =    13.10s Find the Application 'app.w3dev.ludo.debug'
+    t =    13.14s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:34.787860+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-d03065a9-f677-4f4e-af7e-f3f0f99dcf64 ok=1
+2026-12-10 20:47:34.985598+0530 AgentDeviceRunnerUITests-Runner[8552:1976640] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-02271e82-e1d0-41d8-b94d-3efd1d6d1202
+2026-12-10 20:47:34.986108+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =    13.41s Get all elements bound by index for: Descendants matching type Alert
+    t =    13.47s Get all elements bound by index for: Descendants matching type Sheet
+    t =    13.51s Find the Application 'app.w3dev.ludo.debug'
+    t =    13.54s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:35.192855+0530 AgentDeviceRunnerUITests-Runner[8552:1976640] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-02271e82-e1d0-41d8-b94d-3efd1d6d1202 ok=1
+2026-12-10 20:47:36.584865+0530 AgentDeviceRunnerUITests-Runner[8552:1976644] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:47:38.172966+0530 AgentDeviceRunnerUITests-Runner[8552:1976640] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-2843e464-d16e-444d-801f-59016c7d9f95
+2026-12-10 20:47:38.173426+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =    16.60s Get all elements bound by index for: Descendants matching type Alert
+    t =    16.66s Get all elements bound by index for: Descendants matching type Sheet
+    t =    16.69s Find the Application 'app.w3dev.ludo.debug'
+    t =    16.73s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:38.381245+0530 AgentDeviceRunnerUITests-Runner[8552:1976640] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-2843e464-d16e-444d-801f-59016c7d9f95 ok=1
+2026-12-10 20:47:38.390832+0530 AgentDeviceRunnerUITests-Runner[8552:1976647] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=tap commandId=runner-804bcc56-5758-48a1-8d55-f79914a1b216
+    t =    16.82s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:38.709430+0530 AgentDeviceRunnerUITests-Runner[8552:1976647] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=tap commandId=runner-804bcc56-5758-48a1-8d55-f79914a1b216 ok=1
+2026-12-10 20:47:39.867366+0530 AgentDeviceRunnerUITests-Runner[8552:1976645] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-9afd9059-3b3d-4c9a-b049-7a2f491056c1
+2026-12-10 20:47:39.867811+0530 AgentDeviceRunnerUITests-Runner[8552:1976625] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =    18.29s Get all elements bound by index for: Descendants matching type Alert
+    t =    18.35s Get all elements bound by index for: Descendants matching type Sheet
+    t =    18.38s Find the Application 'app.w3dev.ludo.debug'
+    t =    18.41s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:47:40.014331+0530 AgentDeviceRunnerUITests-Runner[8552:1976645] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-9afd9059-3b3d-4c9a-b049-7a2f491056c1 ok=1
+2026-12-10 20:47:41.582939+0530 AgentDeviceRunnerUITests-Runner[8552:1976645] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:47:46.585392+0530 AgentDeviceRunnerUITests-Runner[8552:1976647] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:47:51.582357+0530 AgentDeviceRunnerUITests-Runner[8552:1976645] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:47:56.584356+0530 AgentDeviceRunnerUITests-Runner[8552:1976647] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+** BUILD INTERRUPTED **
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -only-testing AgentDeviceRunnerUITests/RunnerTests/testCommand -parallel-testing-enabled NO -test-timeouts-enabled NO -collect-test-diagnostics never -maximum-concurrent-test-device-destinations 1 -destination-timeout 20 -xctestrun /Users/ashutosh/.agent-device/ios-runner/derived/ios-device/cache-d7dccb6b34f897be/Build/Products/AgentDeviceRunner.env.session-00008101-001829683400801E-owner-27115-bd527f56-52697.xctestrun -derivedDataPath /Users/ashutosh/.agent-device/ios-runner/derived/ios-device/cache-d7dccb6b34f897be -destination platform=iOS,id=00008101-001829683400801E
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS, arch:arm64e, id:00008101-001829683400801E, name:W3Dev’s iPhone 12 }
+{ platform:iOS, arch:arm64, id:00008101-001829683400801E, name:W3Dev’s iPhone 12 }
+2026-12-10 20:48:00.312937+0530 AgentDeviceRunnerUITests-Runner[8553:1977168] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-10 20:48:00.691.
+Test Suite 'AgentDeviceRunnerUITests.xctest' started at 2026-12-10 20:48:00.691.
+Test Suite 'RunnerTests' started at 2026-12-10 20:48:00.692.
+Test Case '-[AgentDeviceRunnerUITests.RunnerTests testCommand]' started.
+    t =     0.00s Start Test at 2026-12-10 20:48:00.693
+    t =     0.00s Set Up
+2026-12-10 20:48:00.695879+0530 AgentDeviceRunnerUITests-Runner[8553:1977168] AGENT_DEVICE_RUNNER_HEADLESS_STARTUP=1
+2026-12-10 20:48:00.695986+0530 AgentDeviceRunnerUITests-Runner[8553:1977168] AGENT_DEVICE_RUNNER_DESIRED_PORT=52697
+2026-12-10 20:48:00.697086+0530 AgentDeviceRunnerUITests-Runner[8553:1977168] AGENT_DEVICE_RUNNER_WAITING
+2026-12-10 20:48:00.698841+0530 AgentDeviceRunnerUITests-Runner[8553:1977189] AGENT_DEVICE_RUNNER_LISTENER_READY
+2026-12-10 20:48:00.698874+0530 AgentDeviceRunnerUITests-Runner[8553:1977189] AGENT_DEVICE_RUNNER_PORT=52697
+2026-12-10 20:48:00.823044+0530 AgentDeviceRunnerUITests-Runner[8553:1977192] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-d7f93178-ada8-40b0-b11a-cc69a4be8667
+2026-12-10 20:48:00.834692+0530 AgentDeviceRunnerUITests-Runner[8553:1977168] AGENT_DEVICE_RUNNER_ACTIVATE bundle=app.w3dev.ludo.debug state=4 reason=bundle_changed
+    t =     0.14s Open app.w3dev.ludo.debug
+    t =     0.14s     Activate app.w3dev.ludo.debug
+    t =     0.18s         Wait for app.w3dev.ludo.debug to idle
+2026-12-10 20:48:00.890353+0530 AgentDeviceRunnerUITests-Runner[8553:1977168] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =     0.21s Get all elements bound by index for: Descendants matching type Alert
+    t =     0.24s Get all elements bound by index for: Descendants matching type Sheet
+    t =     0.27s Find the Application 'app.w3dev.ludo.debug'
+    t =     0.30s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:48:01.033025+0530 AgentDeviceRunnerUITests-Runner[8553:1977192] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-d7f93178-ada8-40b0-b11a-cc69a4be8667 ok=1
+2026-12-10 20:48:05.235875+0530 AgentDeviceRunnerUITests-Runner[8553:1977191] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-562dff81-8578-4f5a-a114-a3a5567358b5
+2026-12-10 20:48:05.236624+0530 AgentDeviceRunnerUITests-Runner[8553:1977168] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =     4.55s Get all elements bound by index for: Descendants matching type Alert
+    t =     4.61s Get all elements bound by index for: Descendants matching type Sheet
+    t =     4.65s Find the Application 'app.w3dev.ludo.debug'
+    t =     4.67s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:48:05.393379+0530 AgentDeviceRunnerUITests-Runner[8553:1977191] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-562dff81-8578-4f5a-a114-a3a5567358b5 ok=1
+2026-12-10 20:48:05.699537+0530 AgentDeviceRunnerUITests-Runner[8553:1977191] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:48:09.584118+0530 AgentDeviceRunnerUITests-Runner[8553:1977193] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-9a9c45f7-4a34-462d-b761-789be8a72f47
+2026-12-10 20:48:09.584486+0530 AgentDeviceRunnerUITests-Runner[8553:1977168] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =     8.89s Get all elements bound by index for: Descendants matching type Alert
+    t =     8.95s Get all elements bound by index for: Descendants matching type Sheet
+    t =     8.98s Find the Application 'app.w3dev.ludo.debug'
+    t =     9.00s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:48:09.739671+0530 AgentDeviceRunnerUITests-Runner[8553:1977193] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-9a9c45f7-4a34-462d-b761-789be8a72f47 ok=1
+2026-12-10 20:48:10.701491+0530 AgentDeviceRunnerUITests-Runner[8553:1977192] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:48:13.954196+0530 AgentDeviceRunnerUITests-Runner[8553:1977193] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-4b1136f3-535d-4bde-aab2-8e4f20093c14
+2026-12-10 20:48:13.954630+0530 AgentDeviceRunnerUITests-Runner[8553:1977168] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =    13.26s Get all elements bound by index for: Descendants matching type Alert
+    t =    13.32s Get all elements bound by index for: Descendants matching type Sheet
+    t =    13.35s Find the Application 'app.w3dev.ludo.debug'
+    t =    13.38s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:48:14.109963+0530 AgentDeviceRunnerUITests-Runner[8553:1977193] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-4b1136f3-535d-4bde-aab2-8e4f20093c14 ok=1
+2026-12-10 20:48:15.698626+0530 AgentDeviceRunnerUITests-Runner[8553:1977194] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:48:18.290147+0530 AgentDeviceRunnerUITests-Runner[8553:1977193] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-f78c586e-aeb6-4ca1-8116-37ad4b330fc4
+2026-12-10 20:48:18.290483+0530 AgentDeviceRunnerUITests-Runner[8553:1977168] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =    17.60s Get all elements bound by index for: Descendants matching type Alert
+    t =    17.65s Get all elements bound by index for: Descendants matching type Sheet
+    t =    17.68s Find the Application 'app.w3dev.ludo.debug'
+    t =    17.71s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:48:18.439659+0530 AgentDeviceRunnerUITests-Runner[8553:1977194] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-f78c586e-aeb6-4ca1-8116-37ad4b330fc4 ok=1
+2026-12-10 20:48:20.700646+0530 AgentDeviceRunnerUITests-Runner[8553:1977194] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:48:25.698265+0530 AgentDeviceRunnerUITests-Runner[8553:1977193] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:48:30.697562+0530 AgentDeviceRunnerUITests-Runner[8553:1977189] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:48:35.697146+0530 AgentDeviceRunnerUITests-Runner[8553:1977189] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:48:40.701896+0530 AgentDeviceRunnerUITests-Runner[8553:1977189] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:48:45.697803+0530 AgentDeviceRunnerUITests-Runner[8553:1977193] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+2026-12-10 20:48:50.697303+0530 AgentDeviceRunnerUITests-Runner[8553:1977189] AGENT_DEVICE_RUNNER_IDLE_KEEPALIVE
+** BUILD INTERRUPTED **
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -only-testing AgentDeviceRunnerUITests/RunnerTests/testCommand -parallel-testing-enabled NO -test-timeouts-enabled NO -collect-test-diagnostics never -maximum-concurrent-test-device-destinations 1 -destination-timeout 20 -xctestrun /Users/ashutosh/.agent-device/ios-runner/derived/ios-device/cache-d7dccb6b34f897be/Build/Products/AgentDeviceRunner.env.session-00008101-001829683400801E-owner-27115-bd527f56-52909.xctestrun -derivedDataPath /Users/ashutosh/.agent-device/ios-runner/derived/ios-device/cache-d7dccb6b34f897be -destination platform=iOS,id=00008101-001829683400801E
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS, arch:arm64e, id:00008101-001829683400801E, name:W3Dev’s iPhone 12 }
+{ platform:iOS, arch:arm64, id:00008101-001829683400801E, name:W3Dev’s iPhone 12 }
+2026-12-10 20:48:57.784404+0530 AgentDeviceRunnerUITests-Runner[8555:1977779] [Default] Running tests...
+    t =      nans Interface orientation changed to Portrait
+Test Suite 'Selected tests' started at 2026-12-10 20:48:58.162.
+Test Suite 'AgentDeviceRunnerUITests.xctest' started at 2026-12-10 20:48:58.163.
+Test Suite 'RunnerTests' started at 2026-12-10 20:48:58.164.
+Test Case '-[AgentDeviceRunnerUITests.RunnerTests testCommand]' started.
+    t =     0.00s Start Test at 2026-12-10 20:48:58.167
+    t =     0.00s Set Up
+2026-12-10 20:48:58.169739+0530 AgentDeviceRunnerUITests-Runner[8555:1977779] AGENT_DEVICE_RUNNER_HEADLESS_STARTUP=1
+2026-12-10 20:48:58.169862+0530 AgentDeviceRunnerUITests-Runner[8555:1977779] AGENT_DEVICE_RUNNER_DESIRED_PORT=52909
+2026-12-10 20:48:58.170787+0530 AgentDeviceRunnerUITests-Runner[8555:1977779] AGENT_DEVICE_RUNNER_WAITING
+2026-12-10 20:48:58.172182+0530 AgentDeviceRunnerUITests-Runner[8555:1977805] AGENT_DEVICE_RUNNER_LISTENER_READY
+2026-12-10 20:48:58.172202+0530 AgentDeviceRunnerUITests-Runner[8555:1977805] AGENT_DEVICE_RUNNER_PORT=52909
+2026-12-10 20:48:59.988253+0530 AgentDeviceRunnerUITests-Runner[8555:1977809] AGENT_DEVICE_RUNNER_COMMAND_ACCEPTED command=snapshot commandId=runner-a1855822-f7f3-4fb3-9b78-107bcf8f6456
+2026-12-10 20:49:00.001310+0530 AgentDeviceRunnerUITests-Runner[8555:1977779] AGENT_DEVICE_RUNNER_ACTIVATE bundle=app.w3dev.ludo.debug state=4 reason=bundle_changed
+    t =     1.84s Open app.w3dev.ludo.debug
+    t =     1.84s     Activate app.w3dev.ludo.debug
+    t =     1.88s         Wait for app.w3dev.ludo.debug to idle
+2026-12-10 20:49:00.056276+0530 AgentDeviceRunnerUITests-Runner[8555:1977779] AGENT_DEVICE_RUNNER_FAST_APP_GUARD command=snapshot bundle=app.w3dev.ludo.debug state=4
+    t =     1.90s Get all elements bound by index for: Descendants matching type Alert
+    t =     1.93s Get all elements bound by index for: Descendants matching type Sheet
+    t =     1.96s Find the Application 'app.w3dev.ludo.debug'
+    t =     1.98s Find the Application 'app.w3dev.ludo.debug'
+2026-12-10 20:49:00.191857+0530 AgentDeviceRunnerUITests-Runner[8555:1977809] AGENT_DEVICE_RUNNER_COMMAND_COMPLETED command=snapshot commandId=runner-a1855822-f7f3-4fb3-9b78-107bcf8f6456 ok=1

@@ -1,0 +1,10 @@
+KILL_UTC=2026-12-10T20:06:25.3NZ
+terminate exit=0
+stopped: turn-limit after 1 actions (1 rolls), status=active
+R9A_DONE_UTC=2026-12-10T20:06:26.3NZ
+LAUNCH_UTC=2026-12-10T20:06:35.3NZ
+launch exit=0
+LAUNCHED_UTC=2026-12-10T20:06:36.3NZ
+match c812aac2-6b7a-40d7-be10-59e6e02e8b59  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T20:06:56.410Z
+current seat: 1 (green)

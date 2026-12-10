@@ -1,0 +1,15 @@
+== phone turn 2
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "c67219e1-be07-46e3-9460-bec7c59895a0" --observer "R6D" --session "R6b"
+phone: rolled (no legal move or turn passed; see match state)
+phone exit=0
+== R6D turn 2
+seat 1 (green) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+== phone turn 3
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "c67219e1-be07-46e3-9460-bec7c59895a0" --observer "R6D" --session "R6b"
+phone action unconfirmed: roll unconfirmed after 20000ms; match is active, phase=awaiting_roll, seat on turn=0
+error: script "ludo:admin" exited with code 4
+phone exit=0
+== R6D turn 3
+seat 1 (green) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active

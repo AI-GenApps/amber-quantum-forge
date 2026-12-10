@@ -1,0 +1,8 @@
+[connected:00008101-001829683400801E]
+Dec 10 22:50:14.804795 Runner(Network)[8617] <Debug>: endpoint <private> has nothing to cleanup, no protocol instance registrars
+Dec 10 22:50:14.805038 Runner(Network)[8617] <Debug>: endpoint <private> has associations
+Dec 10 22:50:43.799408 Runner(Network)[8617] <Debug>: endpoint <private> has nothing to cleanup, no protocol instance registrars
+Dec 10 22:50:43.799617 Runner(Network)[8617] <Debug>: endpoint <private> has associations
+Dec 10 22:51:13.803486 Runner(Network)[8617] <Debug>: endpoint <private> has nothing to cleanup, no protocol instance registrars
+Dec 10 22:51:13.804102 Runner(Network)[8617] <Debug>: endpoint <private> has associations
+[disconnected:00008101-001829683400801E]

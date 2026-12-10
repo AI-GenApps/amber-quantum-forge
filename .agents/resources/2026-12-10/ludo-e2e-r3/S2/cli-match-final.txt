@@ -1,0 +1,12 @@
+legend: . track  * safe  r/g/y/b start+home lane  o yard slot  # center  R0 token  R+ stack
+
+seat 0 red subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+    token 0: track cell 9 [pos 9]
+    token 1: yard
+    token 2: yard
+    token 3: yard
+seat 1 green subject=jFgX3jwHJlc6ajBAAiAhi6FAduF2 captures=0
+    token 0: finished
+    token 1: yard
+    token 2: yard
+    token 3: yard

@@ -1,0 +1,28 @@
+C window start 2026-12-10T18:53:01Z
+$ bun run scripts/games/ludo-admin/cli.ts play "6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f" --as "D7A" --strategy first --until "turns:1"
+seat 0 (red) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts play "6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f" --as "D7B" --strategy first --until "turns:1"
+seat 1 (green) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f"
+expired turn on match 6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f: status=active phase=awaiting_roll current_player_index=1
+$ bun run scripts/games/ludo-admin/cli.ts play "6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f" --as "D7A" --strategy first --until "turns:1"
+seat 0 (red) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts play "6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f" --as "D7B" --strategy first --until "turns:1"
+seat 1 (green) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f"
+expired turn on match 6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f: status=active phase=awaiting_roll current_player_index=1
+$ bun run scripts/games/ludo-admin/cli.ts play "6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f" --as "D7A" --strategy first --until "turns:1"
+seat 0 (red) rolled 6
+seat 0 (red) moved token 0 with 6 [legal: 0,1,2,3]
+stopped: turn-limit after 2 actions (1 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts play "6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f" --as "D7B" --strategy first --until "turns:1"
+seat 1 (green) rolled 6
+seat 1 (green) moved token 0 with 6 [legal: 0,1,2,3]
+stopped: turn-limit after 2 actions (1 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f"
+expired turn on match 6b47dbc5-5fc1-4596-ad08-3ee11a4bf26f: status=active phase=awaiting_roll current_player_index=0
+C window end 2026-12-10T18:55:11Z iterations=3

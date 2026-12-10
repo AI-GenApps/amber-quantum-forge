@@ -1,0 +1,47 @@
+18:29:55 status=active current seat: 1
+seat 1 (green) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+18:29:58 status=active current seat: 0
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "be717d7b-eee3-465a-bf49-ec33eb6e0a88" --observer "R3A" --session "R3a" --settle-ms "20000"
+phone: rolled 1, moved token 0 (legal: 0)
+18:30:09 status=active current seat: 1
+seat 1 (green) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+18:30:11 status=active current seat: 0
+phone action unconfirmed: roll unconfirmed after 20000ms; match is active, phase=awaiting_roll, seat on turn=0
+error: script "ludo:admin" exited with code 4
+18:30:34 status=active current seat: 0
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "be717d7b-eee3-465a-bf49-ec33eb6e0a88" --observer "R3A" --session "R3a" --settle-ms "20000"
+phone: rolled (no legal move or turn passed; see match state)
+18:30:42 status=active current seat: 1
+seat 1 (green) moved token 0 with 1 [legal: 0]
+stopped: turn-limit after 2 actions (1 rolls), status=active
+18:30:46 status=active current seat: 1
+seat 1 (green) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+18:30:49 status=active current seat: 0
+phone action unconfirmed: rolled 6, move token 0 unconfirmed after 20000ms; match is active, phase=awaiting_move, seat on turn=0
+error: script "ludo:admin" exited with code 4
+18:31:15 status=active current seat: 0
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "be717d7b-eee3-465a-bf49-ec33eb6e0a88" --observer "R3A" --session "R3a" --settle-ms "20000"
+phone: moved token 0 (legal: 0,1,2,3)
+18:31:24 status=active current seat: 1
+seat 1 (green) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+18:31:26 status=active current seat: 0
+phone action unconfirmed: roll unconfirmed after 20000ms; match is active, phase=awaiting_roll, seat on turn=0
+error: script "ludo:admin" exited with code 4
+18:31:50 status=active current seat: 0
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "be717d7b-eee3-465a-bf49-ec33eb6e0a88" --observer "R3A" --session "R3a" --settle-ms "20000"
+phone: rolled (no legal move or turn passed; see match state)
+18:31:57 status=active current seat: 1
+seat 1 (green) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+18:32:00 status=active current seat: 0
+phone action unconfirmed: roll unconfirmed after 20000ms; match is active, phase=awaiting_roll, seat on turn=0
+error: script "ludo:admin" exited with code 4
+18:32:24 status=active current seat: 0
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "be717d7b-eee3-465a-bf49-ec33eb6e0a88" --observer "R3A" --session "R3a" --settle-ms "20000"
+phone: rolled (no legal move or turn passed; see match state)
+18:32:31 status=finished 
+FINISHED

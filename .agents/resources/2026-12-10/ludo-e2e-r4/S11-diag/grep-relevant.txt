@@ -1,0 +1,37 @@
+6:Dec 10 20:47:14.512442 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 497 for app.w3dev.ludo.debug" ID:(null) target:8394>
+18:Dec 10 20:47:14.519869 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 498 for app.w3dev.ludo.debug" ID:(null) target:8394>
+30:Dec 10 20:47:14.524412 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 499 for app.w3dev.ludo.debug" ID:(null) target:8394>
+32:Dec 10 20:47:14.525003 Runner(UIKitCore)[8394] <Notice>: Incrementing reference count for background assertion <private>
+163:Dec 10 20:47:21.761252 Runner(UIKitCore)[8394] <Notice>: sceneOfRecord: sceneID: sceneID:app.w3dev.ludo.debug-default  persistentID: 9E17428B-4EFD-485D-8EED-5E198A97354C
+164:Dec 10 20:47:21.761455 Runner(BacklightServices)[8394] <Debug>: 0x11c62a280 environment updated:sceneID:app.w3dev.ludo.debug-default
+478:Dec 10 20:47:21.975800 Runner(UIKitCore)[8394] <Notice>: TX focusApplication (peekAppEvent) stealKB:Y scene:app.w3dev.ludo.debug-default
+1137:Dec 10 20:47:27.264489 Runner(UIKitCore)[8394] <Notice>: TX focusApplication (peekAppEvent) stealKB:Y scene:app.w3dev.ludo.debug-default
+1199:Dec 10 20:47:27.338075 Runner(UIKitCore)[8394] <Error>: FlutterSemanticsScrollView implements focusItemsInRect: - caching for linear focus movement is limited as long as this view is on screen.
+1207:Dec 10 20:47:27.340131 Runner(libsystem_info.dylib)[8394] <Debug>: nat64_v4_requires_synthesis(216.198.79.131) == false
+1208:Dec 10 20:47:27.340148 Runner(libsystem_info.dylib)[8394] <Debug>: <private>@0 = <private>@0
+1768:Dec 10 20:47:33.140685 Runner(UIKitCore)[8394] <Notice>: TX focusApplication (peekAppEvent) stealKB:Y scene:app.w3dev.ludo.debug-default
+2417:Dec 10 20:47:38.451846 Runner(UIKitCore)[8394] <Notice>: TX focusApplication (peekAppEvent) stealKB:Y scene:app.w3dev.ludo.debug-default
+2422:Dec 10 20:47:38.466500 Runner(UIKitCore)[8394] <Notice>: Evaluating dispatch of UIEvent: 0x11cc0c100; type: 0; subtype: 0; backing type: 11; shouldSend: 0; ignoreInteractionEvents: 0, systemGestureStateChange: 0
+2435:Dec 10 20:47:38.521401 Runner(Network)[8394] <Notice>: nw_path_libinfo_path_check [BFB3EF42-286E-42A9-AA4A-D320E885E5B4 Hostname#27ec520a:0 tcp, legacy-socket, attribution: developer]
+2482:Dec 10 20:47:38.542941 Runner(Network)[8394] <Debug>: Saved agent: <private>
+2483:Dec 10 20:47:38.542974 Runner(Network)[8394] <Debug>: Saved agent: <private>
+2740:Dec 10 20:47:43.640117 Runner(UIKitCore)[8394] <Notice>: Will add backgroundTask with taskName: <private>, expirationHandler: <__NSMallocBlock__: 0x11cde5f80>
+2741:Dec 10 20:47:43.640360 Runner(UIKitCore)[8394] <Notice>: Creating new assertion because there is no existing background assertion.
+2744:Dec 10 20:47:43.641072 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 500 for app.w3dev.ludo.debug" ID:(null) target:8394>
+2770:Dec 10 20:47:43.651663 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 501 for app.w3dev.ludo.debug" ID:(null) target:8394>
+2871:Dec 10 20:48:00.354036 Runner(libAccessibility.dylib)[8394] <Debug>: CF Read: domain = com.apple.Accessibility, preference = AutomationEnabled, appID = (null) result = 1 (-1 - empty, 0 - false, 1 - true)
+2895:Dec 10 20:48:00.875179 Runner(UIKitCore)[8394] <Notice>: sceneOfRecord: sceneID: sceneID:app.w3dev.ludo.debug-default  persistentID: 9E17428B-4EFD-485D-8EED-5E198A97354C
+2896:Dec 10 20:48:00.875295 Runner(BacklightServices)[8394] <Debug>: 0x11c62a280 environment updated:sceneID:app.w3dev.ludo.debug-default
+3337:Dec 10 20:48:06.189401 Runner(Network)[8394] <Debug>: nw_endpoint_handler_path_change [C8 IPv4#3be4fd49:443 in_progress socket-flow (satisfied (Path is satisfied), viable, interface: en0[802.11], ipv4, dns, uses wifi, LQM: good)]
+3604:Dec 10 20:48:14.027252 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 502 for app.w3dev.ludo.debug" ID:(null) target:8394>
+3616:Dec 10 20:48:14.032094 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 503 for app.w3dev.ludo.debug" ID:(null) target:8394>
+3624:Dec 10 20:48:14.034016 Runner(UIKitCore)[8394] <Notice>: Will add backgroundTask with taskName: <private>, expirationHandler: <__NSMallocBlock__: 0x11ce01c00>
+3628:Dec 10 20:48:14.034336 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 504 for app.w3dev.ludo.debug" ID:(null) target:8394>
+3640:Dec 10 20:48:14.036140 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 505 for app.w3dev.ludo.debug" ID:(null) target:8394>
+3926:Dec 10 20:48:18.401542 Runner(libxpc.dylib)[8394] <Debug>: [0x11d3c1b80] 'fetchMatchesForQuery:reply:': Transaction created
+4014:Dec 10 20:48:44.028204 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 506 for app.w3dev.ludo.debug" ID:(null) target:8394>
+4026:Dec 10 20:48:44.033094 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 507 for app.w3dev.ludo.debug" ID:(null) target:8394>
+4038:Dec 10 20:48:44.036425 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 508 for app.w3dev.ludo.debug" ID:(null) target:8394>
+4050:Dec 10 20:48:44.039079 Runner(RunningBoardServices)[8394] <Info>: Acquiring assertion: <RBSAssertionDescriptor| "Shared Background Assertion 509 for app.w3dev.ludo.debug" ID:(null) target:8394>
+4177:Dec 10 20:49:00.039498 Runner(UIKitCore)[8394] <Notice>: sceneOfRecord: sceneID: sceneID:app.w3dev.ludo.debug-default  persistentID: 9E17428B-4EFD-485D-8EED-5E198A97354C
+4178:Dec 10 20:49:00.039614 Runner(BacklightServices)[8394] <Debug>: 0x11c62a280 environment updated:sceneID:app.w3dev.ludo.debug-default

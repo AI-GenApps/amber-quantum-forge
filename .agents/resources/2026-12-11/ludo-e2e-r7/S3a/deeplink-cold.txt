@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone deeplink AAENFX --session "R7"
+opened w3dev-ludo://room/AAENFX on the phone

@@ -1,0 +1,1 @@
+CORRECTION: red roll press at ~23:23:15 reached the server; red at 6/6 needs exact 1, so a 2-6 roll passed the turn at once (new green deadline 17:53:50). Not a timeout. Verify in syslog ludo-net commands line.

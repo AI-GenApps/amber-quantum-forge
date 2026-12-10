@@ -1,0 +1,14 @@
+117762:                    <UIOpenURLAction: 0xa81584e70; info: <BSSettings: 0xa8ad7a000> {
+119632:Dec 11 00:21:40.976616 SpringBoard(FrontBoard)[1591] <Notice>: [(FBSceneManager):sceneID:app.w3dev.ludo.debug-default] Sending action(s) in update: UIOpenURLAction
+121992:Dec 11 00:21:41.087336 Runner(FrontBoardServices)[8965] <Notice>: [(FBSceneManager):sceneID:app.w3dev.ludo.debug-default] Received action(s) in scene-create: UIOpenURLAction
+124644:Dec 11 00:21:41.224283 Runner[8965] <Notice>: scene willConnect urlContexts=1 userActivities=0
+124650:Dec 11 00:21:41.224534 Runner[8965] <Notice>: scene willConnect urlContext w3dev-ludo://room/7H2PYS
+127070:Dec 11 00:21:41.314329 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink wire start
+127311:Dec 11 00:21:41.323812 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink received stream 7H2PYS
+127314:Dec 11 00:21:41.323966 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink held 7H2PYS (lobby not registered yet)
+127327:Dec 11 00:21:41.324311 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink initialLink=w3dev-ludo://room/7H2PYS
+130453:                            Action: <UIOpenURLAction: 0xa81584e70; w3dev-ludo://room/7H2PYS>
+131930:Dec 11 00:21:41.830020 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink delivered 7H2PYS (held until lobby registered)
+131931:Dec 11 00:21:41.830062 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink waiting for online client 7H2PYS
+131936:Dec 11 00:21:41.839869 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink poll (lobby built)
+131937:Dec 11 00:21:41.840240 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: deeplink handled 7H2PYS (opening Join sheet)
