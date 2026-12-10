@@ -58,7 +58,7 @@ const LudoBoardSkin orbitArenaSkin = LudoBoardSkin(
     arrowOutline: Color(0x66101D35),
   ),
   yard: LudoYardStyle(
-    cornerRadiusFraction: 0.05,
+    cornerRadiusFraction: 0.135,
     panelColor: Color(0xFF101D35),
     panelSeatMix: 0.12,
     panelRadiusFraction: 0.06,

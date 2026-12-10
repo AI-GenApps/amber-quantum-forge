@@ -17,25 +17,25 @@ const LudoBoardSkin vortexTabletopSkin = LudoBoardSkin(
   seats: {
     LudoColor.red: LudoSeatStyle(
       base: Color(0xFFE11D48),
-      light: Color(0xFFFF8FA3),
+      light: Color(0xFFFB5C7C),
       dark: Color(0xFF881337),
       accent: Color(0xFFFDE047),
     ),
     LudoColor.green: LudoSeatStyle(
       base: Color(0xFF16A34A),
-      light: Color(0xFF86EFAC),
+      light: Color(0xFF4ADE80),
       dark: Color(0xFF064E3B),
       accent: Color(0xFFFDE047),
     ),
     LudoColor.yellow: LudoSeatStyle(
       base: Color(0xFFCA8A04),
-      light: Color(0xFFFEF08A),
+      light: Color(0xFFFACC15),
       dark: Color(0xFF78350F),
       accent: Color(0xFFFDE047),
     ),
     LudoColor.blue: LudoSeatStyle(
       base: Color(0xFF2563EB),
-      light: Color(0xFF93C5FD),
+      light: Color(0xFF60A5FA),
       dark: Color(0xFF1E3A8A),
       accent: Color(0xFFFDE047),
     ),
@@ -69,6 +69,9 @@ const LudoBoardSkin vortexTabletopSkin = LudoBoardSkin(
     slotRimSeatMix: 0.35,
     slotRimFraction: 0.1,
     border: Color(0x99FEF08A),
+    // An empty seat sinks into low-contrast midnight glass.
+    dimmedColor: Color(0xFF0B1636),
+    dimmedMix: 0.88,
   ),
   frame: LudoFrameStyle(
     color: Color(0xFFEAB308),

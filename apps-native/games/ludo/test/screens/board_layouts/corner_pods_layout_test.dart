@@ -211,7 +211,9 @@ void main() {
     // Same live game, still one board, still four pods.
     expect(identical(_game(tester), game), isTrue);
     expect(find.byType(GameWidget<LudoGame>), findsOneWidget);
-    expect(find.byType(SeatPod), findsNWidgets(4));
+    for (final corner in LudoScreenCorner.values) {
+      expect(find.byKey(ValueKey('seat-pod-${corner.name}')), findsOneWidget);
+    }
     expect(tester.takeException(), isNull);
 
     layout.value = LudoBoardLayout.astralDiamond;
