@@ -9,36 +9,46 @@ import 'package:flutter/material.dart';
 import 'package:ludo_rules/ludo_rules.dart';
 
 import 'ludo_board_geometry.dart';
+import 'ludo_board_skin.dart';
 
 const _board = LudoBoard();
 
 /// Renders a highlight ring over every board cell that holds a token the
 /// current player may legally move.
 class LudoLegalMoveHighlightComponent extends PositionComponent {
-  LudoLegalMoveHighlightComponent({required Vector2 boardSize})
-    : super(size: boardSize, anchor: Anchor.topLeft);
+  LudoLegalMoveHighlightComponent({
+    required Vector2 boardSize,
+    this.skin = LudoBoardSkin.classic,
+    this.view = const LudoBoardView(),
+  }) : super(size: boardSize, anchor: Anchor.topLeft);
 
-  List<Offset> _highlightCenters = const [];
+  /// The skin whose legal-move ring colors are used.
+  LudoBoardSkin skin;
+
+  /// The orientation each highlighted cell is mapped through. The rings
+  /// stay upright; only their centers follow the view.
+  LudoBoardView view;
+
+  List<(int, int)> _highlightCells = const [];
 
   /// How many token cells are currently highlighted. Exposed for tests.
-  int get highlightedCellCount => _highlightCenters.length;
+  int get highlightedCellCount => _highlightCells.length;
 
   /// Recomputes which cells to highlight from [state]. Pass `null` to
   /// clear all highlights (e.g. outside the local player's move phase).
   void updateFromState(LudoMatchState? state) {
     if (state == null || state.phase != LudoMatchPhase.awaitingMove) {
-      _highlightCenters = const [];
+      _highlightCells = const [];
       return;
     }
-    final boardRect = Rect.fromLTWH(0, 0, size.x, size.y);
     final player = state.currentPlayer;
-    final centers = <Offset>[];
+    final cells = <(int, int)>[];
     for (final tokenId in legalMoves(state)) {
       final token = player.tokens.firstWhere((t) => t.id == tokenId);
       final grid = _gridForToken(player.color, token, state.ruleset);
-      if (grid != null) centers.add(ludoCellCenterAt(grid, boardRect));
+      if (grid != null) cells.add(grid);
     }
-    _highlightCenters = centers;
+    _highlightCells = cells;
   }
 
   (int, int)? _gridForToken(
@@ -63,24 +73,26 @@ class LudoLegalMoveHighlightComponent extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    final cellSize = size.x / ludoGridSize;
-    for (final center in _highlightCenters) {
+    final boardRect = Rect.fromLTWH(0, 0, size.x, size.y);
+    final cellSize = view.cellSize(boardRect);
+    for (final cell in _highlightCells) {
+      final center = view.cellCenter(cell, boardRect);
       // Soft outer glow, then a crisp fully-opaque ring on top — a blurred
       // stroke alone dilutes its own opacity too much to read clearly.
       canvas.drawCircle(
         center,
-        cellSize * 0.48,
+        cellSize * (skin.legalMoveRadiusFraction + 0.02),
         Paint()
-          ..color = const Color(0x5500E5FF)
+          ..color = skin.legalMoveGlow
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
       );
       canvas.drawCircle(
         center,
-        cellSize * 0.46,
+        cellSize * skin.legalMoveRadiusFraction,
         Paint()
           ..style = PaintingStyle.stroke
           ..strokeWidth = cellSize * 0.1
-          ..color = const Color(0xFF00E5FF),
+          ..color = skin.legalMoveColor,
       );
     }
   }

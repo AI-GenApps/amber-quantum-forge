@@ -16,6 +16,7 @@ import 'package:ludo_rules/ludo_rules.dart';
 import '../state/reduced_motion_setting.dart';
 import 'ludo_board_component.dart';
 import 'ludo_board_geometry.dart';
+import 'ludo_board_skin.dart';
 import 'ludo_capture_particles.dart';
 import 'ludo_confetti.dart';
 import 'ludo_dice_component.dart';
@@ -45,6 +46,25 @@ final class LudoTokenPlacement {
   /// Fraction-of-one-cell offset on each axis (`-0.5..0.5`) a stacked token
   /// is fanned out by; zero for a token alone on its cell.
   final Vector2 stackOffset;
+
+  /// This token's on-canvas center when the board fills [boardRect] (a
+  /// square anchored at `boardRect`'s top-left, e.g.
+  /// `Rect.fromLTWH(0, 0, side, side)`) and is oriented by [view]: the
+  /// view-mapped cell center plus the stacked-token fan-out (scaled by the
+  /// view's cell size, and kept screen-axis-aligned because tokens stay
+  /// upright). With the default view this equals
+  /// `ludoCellCenterAt(cell, boardRect) + stackOffset * cellSize`.
+  Offset centerIn(
+    Rect boardRect, {
+    LudoBoardView view = const LudoBoardView(),
+  }) {
+    final center = view.cellCenter(cell, boardRect);
+    final cellSize = view.cellSize(boardRect);
+    return Offset(
+      center.dx + stackOffset.x * cellSize,
+      center.dy + stackOffset.y * cellSize,
+    );
+  }
 }
 
 /// Composes [LudoBoardComponent], one [LudoTokenComponent] per token,
@@ -54,9 +74,17 @@ final class LudoTokenPlacement {
 /// [LudoConfettiComponent] effects as [applyEvents] observes the
 /// corresponding `ludo_rules` events.
 class LudoGame extends FlameGame {
-  LudoGame({LudoMatchState? initialState, ReducedMotionSetting? reducedMotion})
-    : reducedMotion = reducedMotion ?? ReducedMotionSetting(),
-      _pendingState = initialState;
+  LudoGame({
+    LudoMatchState? initialState,
+    ReducedMotionSetting? reducedMotion,
+    LudoBoardSkin skin = LudoBoardSkin.classic,
+    LudoBoardView view = const LudoBoardView(),
+    Set<LudoColor> dimmedColors = const {},
+  }) : reducedMotion = reducedMotion ?? ReducedMotionSetting(),
+       _pendingState = initialState,
+       _skin = skin,
+       _view = view,
+       _dimmedColors = Set.unmodifiable(dimmedColors);
 
   /// Consulted by every token/dice this game creates: see
   /// [LudoTokenComponent.hopTo] and [LudoDiceComponent.rollTo].
@@ -70,6 +98,60 @@ class LudoGame extends FlameGame {
   LudoMatchState? _pendingState;
   LudoMatchState? _state;
   bool _layersReady = false;
+  LudoBoardSkin _skin;
+  LudoBoardView _view;
+  Set<LudoColor> _dimmedColors;
+
+  /// The skin everything on the board is drawn with. Assigning a new one
+  /// re-skins the board, tokens and dice immediately (mid-match safe).
+  LudoBoardSkin get skin => _skin;
+  set skin(LudoBoardSkin value) {
+    _skin = value;
+    if (!_layersReady) return;
+    board.skin = value;
+    legalMoveHighlight.skin = value;
+    turnHighlight.skin = value;
+    dice.skin = value;
+    for (final token in _tokensByKey.values) {
+      token.skin = value;
+    }
+  }
+
+  /// The board's orientation. Assigning a new one turns the board and
+  /// re-positions every token and highlight immediately (mid-match safe);
+  /// tokens and highlights stay upright.
+  LudoBoardView get view => _view;
+  set view(LudoBoardView value) {
+    _view = value;
+    if (!_layersReady) return;
+    board.view = value;
+    legalMoveHighlight.view = value;
+    applyBoardViewTransform(turnHighlight, value);
+    for (final token in _tokensByKey.values) {
+      token.view = value;
+    }
+  }
+
+  /// The colors whose yards render dimmed (the empty seats of a match with
+  /// fewer than four players). Assigning a new set updates immediately.
+  Set<LudoColor> get dimmedColors => _dimmedColors;
+  set dimmedColors(Set<LudoColor> value) {
+    _dimmedColors = Set.unmodifiable(value);
+    if (!_layersReady) return;
+    board.dimmedColors = _dimmedColors;
+  }
+
+  /// The square the board fills on the canvas: anchored at the canvas'
+  /// top-left, as wide as the shorter canvas side. Overlay widgets position
+  /// themselves with `view.cellCenter(cell, boardRect)` (or
+  /// [LudoTokenPlacement.centerIn]) against this rect.
+  Rect get boardRect => Rect.fromLTWH(0, 0, _boardSize.x, _boardSize.y);
+
+  /// The on-canvas center of [placement]'s token under this game's [view]
+  /// (including any stacked-token fan-out), in the same coordinate space
+  /// the Flame token components use.
+  Offset tokenCenterOf(LudoTokenPlacement placement) =>
+      placement.centerIn(boardRect, view: _view);
 
   late final LudoBoardComponent board;
   late final LudoLegalMoveHighlightComponent legalMoveHighlight;
@@ -109,16 +191,33 @@ class LudoGame extends FlameGame {
   /// should always cover the canvas via `GameBoardScreen`'s `AspectRatio`
   /// wrapper, but this is a cheap second line of defense.
   @override
-  Color backgroundColor() => const Color(0xFF2E7D32);
+  Color backgroundColor() => _skin.canvasBackground;
 
   @override
   Future<void> onLoad() async {
     final boardSize = _boardSize;
-    board = LudoBoardComponent(boardSize: boardSize);
-    legalMoveHighlight = LudoLegalMoveHighlightComponent(boardSize: boardSize);
-    turnHighlight = LudoTurnHighlightComponent(boardSize: boardSize);
+    board = LudoBoardComponent(
+      boardSize: boardSize,
+      skin: _skin,
+      view: _view,
+      dimmedColors: _dimmedColors,
+    );
+    legalMoveHighlight = LudoLegalMoveHighlightComponent(
+      boardSize: boardSize,
+      skin: _skin,
+      view: _view,
+    );
+    turnHighlight = LudoTurnHighlightComponent(
+      boardSize: boardSize,
+      skin: _skin,
+    );
+    applyBoardViewTransform(turnHighlight, _view);
     dice =
-        LudoDiceComponent(reducedMotion: reducedMotion, paintsOnCanvas: false)
+        LudoDiceComponent(
+            reducedMotion: reducedMotion,
+            paintsOnCanvas: false,
+            skin: _skin,
+          )
           ..size = Vector2.all(boardSize.x * _diceSizeFraction)
           ..position = _dicePosition(boardSize);
     await addAll([board, turnHighlight, legalMoveHighlight, dice]);
@@ -137,6 +236,7 @@ class LudoGame extends FlameGame {
     board.relayout(boardSize);
     legalMoveHighlight.size = boardSize;
     turnHighlight.size = boardSize;
+    applyBoardViewTransform(turnHighlight, _view);
     dice.size = Vector2.all(boardSize.x * _diceSizeFraction);
     dice.position = _dicePosition(boardSize);
     for (final token in _tokensByKey.values) {
@@ -146,7 +246,7 @@ class LudoGame extends FlameGame {
 
   Vector2 _pixelCenterOf((int, int) cell) {
     final rect = Rect.fromLTWH(0, 0, board.size.x, board.size.y);
-    final offset = ludoCellCenterAt(cell, rect);
+    final offset = _view.cellCenter(cell, rect);
     return Vector2(offset.dx, offset.dy);
   }
 
@@ -344,6 +444,8 @@ class LudoGame extends FlameGame {
                   boardSize: boardSize,
                   initialCell: grid,
                   reducedMotion: reducedMotion,
+                  skin: _skin,
+                  view: _view,
                 )
                 ..onTap = (color, tokenId) {
                   onTokenTap?.call(color, tokenId);

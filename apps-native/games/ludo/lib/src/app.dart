@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:platform_core/platform_core.dart';
 
 import 'screens/splash_screen.dart';
+import 'state/ludo_board_layout_scope.dart';
+import 'state/ludo_board_layout_setting.dart';
 import 'state/ludo_profile_settings.dart';
+import 'state/ludo_settings_store.dart';
 import 'state/reduced_motion_setting.dart';
 import 'telemetry/ludo_telemetry.dart';
 import 'theme/ludo_theme.dart';
@@ -24,7 +27,7 @@ final ludoIdentity = appIdentityFor(
 /// first run, or past it once `onboardingComplete` is persisted, and from
 /// there to [HomeLobbyScreen] (task 08). Real board rendering and game
 /// state arrive in later Ludo tasks.
-final class LudoApp extends StatelessWidget {
+final class LudoApp extends StatefulWidget {
   const LudoApp({
     super.key,
     this.profileSettings,
@@ -32,6 +35,8 @@ final class LudoApp extends StatelessWidget {
     this.reducedMotion,
     this.telemetry,
     this.diceSeed,
+    this.boardLayout,
+    this.settingsStore,
   });
 
   /// Test seam: the profile settings [SplashScreen] loads onto. Defaults to
@@ -60,9 +65,36 @@ final class LudoApp extends StatelessWidget {
   /// the current time.
   final int? diceSeed;
 
+  /// The shared board-layout setting every match screen and the pause
+  /// dialog edit, already loaded from [settingsStore] by `main`. Defaults
+  /// to a fresh Corner Pods setting (tests).
+  final LudoBoardLayoutSetting? boardLayout;
+
+  /// The store [boardLayout] persists through. `null` (the default, and
+  /// always in widget tests) disables persistence.
+  final LudoSettingsStore? settingsStore;
+
+  @override
+  State<LudoApp> createState() => _LudoAppState();
+}
+
+class _LudoAppState extends State<LudoApp> {
+  late final LudoBoardLayoutSetting _boardLayout =
+      widget.boardLayout ?? LudoBoardLayoutSetting();
+
   @override
   Widget build(BuildContext context) {
+    final profileSettings = widget.profileSettings;
+    final profileStore = widget.profileStore;
+    final reducedMotion = widget.reducedMotion;
+    final telemetry = widget.telemetry;
+    final diceSeed = widget.diceSeed;
     return MaterialApp(
+      builder: (context, child) => LudoBoardLayoutScope(
+        boardLayout: _boardLayout,
+        store: widget.settingsStore,
+        child: child ?? const SizedBox.shrink(),
+      ),
       title: ludoIdentity.publicTitle,
       debugShowCheckedModeBanner: false,
       theme: buildLudoTheme(),

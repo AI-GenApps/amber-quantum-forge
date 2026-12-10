@@ -14,6 +14,7 @@ import 'package:ludo_rules/ludo_rules.dart';
 import '../game/ludo_board_geometry.dart' show ludoColorPalette;
 import '../net/ludo_auth_controller.dart' show LudoAuthController;
 import '../net/ludo_gateway.dart' show LudoGateway, LudoXpClaimResult;
+import '../state/ludo_board_layout_scope.dart';
 import '../state/ludo_sound_settings.dart';
 import '../state/ludo_wallet_state.dart' show LudoWalletState;
 import '../state/reduced_motion_setting.dart';
@@ -124,6 +125,7 @@ class ResultsScreen extends StatelessWidget {
   final LudoAuthController? authController;
 
   void _defaultRematch(BuildContext context) {
+    final layoutScope = LudoBoardLayoutScope.read(context);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => GameBoardScreen(
@@ -131,6 +133,8 @@ class ResultsScreen extends StatelessWidget {
           seatIdentities: seatIdentities,
           soundSettings: soundSettings,
           reducedMotion: reducedMotion,
+          boardLayout: layoutScope?.boardLayout,
+          settingsStore: layoutScope?.store,
           diceSeed: rematchDiceSeed,
           onQuit: onQuit,
           walletState: walletState,

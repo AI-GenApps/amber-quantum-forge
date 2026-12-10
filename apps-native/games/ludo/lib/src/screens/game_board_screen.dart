@@ -46,6 +46,7 @@ import '../net/ludo_match_models.dart' as ludo_wire;
 import '../net/ludo_match_state_source.dart';
 import '../net/ludo_session_models.dart' show LudoMatchView;
 import '../net/ludo_wire_json.dart' show LudoApiException;
+import '../state/ludo_board_layout_setting.dart';
 import '../state/ludo_local_save.dart';
 import '../state/ludo_offline_xp_queue.dart';
 import '../state/ludo_settings_store.dart';
@@ -96,6 +97,7 @@ class GameBoardScreen extends StatefulWidget {
     this.onQuit,
     this.reducedMotion,
     this.settingsStore,
+    this.boardLayout,
     this.initialState,
     this.localSave,
     this.telemetry,
@@ -158,6 +160,12 @@ class GameBoardScreen extends StatefulWidget {
   /// settings screen reached through the pause dialog. `null` (the
   /// default) disables persistence.
   final LudoSettingsStore? settingsStore;
+
+  /// The shared, persisted board-layout setting (Corner Pods by default).
+  /// Offered in the pause dialog's picker and listened to by the board so a
+  /// change re-lays the screen out live. `null` (the default) means no
+  /// picker and the default Corner Pods layout.
+  final LudoBoardLayoutSetting? boardLayout;
 
   /// Test seam: the telemetry sink `ludo_match_finished`/
   /// `ludo_turn_timed_out` record through. `null` (the default) resolves a
@@ -1115,6 +1123,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
       soundSettings: widget.soundSettings,
       reducedMotion: _reducedMotion,
       settingsStore: widget.settingsStore,
+      boardLayout: widget.boardLayout,
       telemetry: _telemetry,
       wallet: widget.walletState,
       onQuit: widget.onQuit ?? _defaultOnQuit,

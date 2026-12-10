@@ -18,7 +18,7 @@ import 'package:flutter/material.dart';
 
 import '../assets/ludo_art_manifest.dart';
 import '../state/reduced_motion_setting.dart';
-import '../theme/ludo_theme_tokens.dart';
+import 'ludo_board_skin.dart';
 
 /// Minimum time [LudoDiceComponent.rollTo]'s tumble phase runs before it is
 /// allowed to settle (task 05 spec: at least 600ms).
@@ -67,7 +67,12 @@ abstract final class LudoDicePainter {
     ],
   };
 
-  static void paintFace(Canvas canvas, Rect rect, int face) {
+  static void paintFace(
+    Canvas canvas,
+    Rect rect,
+    int face, {
+    LudoDiceStyle style = const LudoDiceStyle(),
+  }) {
     assert(face >= 1 && face <= 6, 'die face must be 1..6, got $face');
     final radius = Radius.circular(rect.shortestSide * 0.18);
     final rrect = RRect.fromRectAndRadius(rect, radius);
@@ -75,7 +80,7 @@ abstract final class LudoDicePainter {
     canvas.drawRRect(
       rrect.shift(Offset(rect.width * 0.05, rect.height * 0.08)),
       Paint()
-        ..color = const Color(0x552B1B0E)
+        ..color = style.shadow
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
     );
 
@@ -84,10 +89,10 @@ abstract final class LudoDicePainter {
     canvas.drawRRect(
       rrect,
       Paint()
-        ..shader = const LinearGradient(
+        ..shader = LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Colors.white, Color(0xFFEDEDED)],
+          colors: [style.bodyTop, style.bodyBottom],
         ).createShader(rect),
     );
     // Gold bevel border, matching the design system's gold-accent
@@ -97,29 +102,25 @@ abstract final class LudoDicePainter {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = rect.shortestSide * 0.045
-        ..color = LudoThemeTokens.goldDeep,
+        ..color = style.border,
     );
     canvas.drawRRect(
       rrect.deflate(rect.shortestSide * 0.045),
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = rect.shortestSide * 0.02
-        ..color = LudoThemeTokens.gold,
+        ..color = style.innerBorder,
     );
 
     final pipRadius = rect.shortestSide * 0.09;
     final pipArea = rect.deflate(rect.shortestSide * 0.24);
     for (final alignment in _pipLayouts[face]!) {
       final pipCenter = alignment.withinRect(pipArea);
-      canvas.drawCircle(
-        pipCenter,
-        pipRadius,
-        Paint()..color = LudoThemeTokens.textOutline,
-      );
+      canvas.drawCircle(pipCenter, pipRadius, Paint()..color = style.pip);
       canvas.drawCircle(
         pipCenter.translate(-pipRadius * 0.25, -pipRadius * 0.25),
         pipRadius * 0.3,
-        Paint()..color = const Color(0x66FFFFFF),
+        Paint()..color = style.pipShine,
       );
     }
   }
@@ -134,6 +135,7 @@ class LudoDiceComponent extends PositionComponent {
     ReducedMotionSetting? reducedMotion,
     int initialFace = 1,
     this.paintsOnCanvas = true,
+    this.skin = LudoBoardSkin.classic,
   }) : assert(initialFace >= 1 && initialFace <= 6),
        reducedMotion = reducedMotion ?? ReducedMotionSetting(),
        _displayFace = initialFace,
@@ -152,6 +154,10 @@ class LudoDiceComponent extends PositionComponent {
   /// corner-card dice slot (`DiceZone`), never floating on the board
   /// itself, per the user feedback this task addresses.
   final bool paintsOnCanvas;
+
+  /// The skin the die face is drawn with. Assigning a new one takes effect
+  /// on the next frame.
+  LudoBoardSkin skin;
 
   int _displayFace;
   int? _target;
@@ -306,7 +312,7 @@ class LudoDiceComponent extends PositionComponent {
     canvas.translate(center.dx, center.dy);
     canvas.scale(_scale);
     canvas.translate(-center.dx, -center.dy);
-    LudoDicePainter.paintFace(canvas, rect, _displayFace);
+    LudoDicePainter.paintFace(canvas, rect, _displayFace, style: skin.dice);
     canvas.restore();
   }
 }

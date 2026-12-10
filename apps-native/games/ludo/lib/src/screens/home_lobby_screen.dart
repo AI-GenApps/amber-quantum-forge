@@ -40,6 +40,7 @@ import '../net/ludo_online_controller.dart';
 import '../net/ludo_online_preview_mode.dart' show LudoOnlinePreviewMode;
 import '../net/ludo_preview_online.dart' show createLudoPreviewOnlineClient;
 import '../net/ludo_wire_json.dart' show LudoApiException;
+import '../state/ludo_board_layout_scope.dart';
 import '../state/ludo_daily_reward_state.dart';
 import '../state/ludo_local_save.dart';
 import '../state/ludo_profile_settings.dart';
@@ -111,12 +112,15 @@ Future<void> startLudoLocalMatch(
     ruleset: config.ruleset.id,
     seatCount: config.playerCount,
   );
+  final layoutScope = LudoBoardLayoutScope.read(context);
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => GameBoardScreen(
         config: config,
         seatIdentities: _defaultSeatIdentities(config),
         soundSettings: LudoSoundSettings(),
+        boardLayout: layoutScope?.boardLayout,
+        settingsStore: layoutScope?.store,
         telemetry: telemetry,
         diceSeed: diceSeed,
         // Task 26e: wires this local match's XP claim into the same
@@ -235,12 +239,15 @@ Future<void> _launchOnlineMatch(
     'state board match=${ready.matchId} seat=${ready.localSeat} '
     'status=${ready.wireMatchState.status.name}',
   );
+  final layoutScope = LudoBoardLayoutScope.read(context);
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => GameBoardScreen(
         config: config,
         seatIdentities: identities,
         soundSettings: LudoSoundSettings(),
+        boardLayout: layoutScope?.boardLayout,
+        settingsStore: layoutScope?.store,
         initialState: ludoEngineStateFromWire(ready.wireMatchState),
         telemetry: effectiveTelemetry,
         onlineMatch: onlineMatch,
@@ -1073,12 +1080,15 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     final loaded = _loadedMatch;
     final save = _resolvedSave;
     if (loaded == null || save == null) return;
+    final layoutScope = LudoBoardLayoutScope.read(context);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => GameBoardScreen(
           config: loaded.config,
           seatIdentities: loaded.seatIdentities,
           soundSettings: LudoSoundSettings(),
+          boardLayout: layoutScope?.boardLayout,
+          settingsStore: layoutScope?.store,
           initialState: loaded.state,
           localSave: save,
           telemetry: widget.telemetry,

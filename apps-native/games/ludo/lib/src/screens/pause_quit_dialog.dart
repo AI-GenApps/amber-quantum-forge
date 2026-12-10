@@ -17,12 +17,14 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../state/ludo_board_layout_setting.dart';
 import '../state/ludo_settings_store.dart';
 import '../state/ludo_sound_settings.dart';
 import '../state/ludo_wallet_state.dart';
 import '../state/reduced_motion_setting.dart';
 import '../telemetry/ludo_telemetry.dart';
 import '../theme/ludo_theme_tokens.dart';
+import '../widgets/ludo_board_layout_picker.dart';
 import '../widgets/ludo_dialog_frame.dart';
 import 'settings_screen.dart';
 
@@ -38,6 +40,7 @@ Future<void> showPauseQuitDialog(
   LudoSettingsStore? settingsStore,
   LudoTelemetry? telemetry,
   LudoWalletState? wallet,
+  LudoBoardLayoutSetting? boardLayout,
 }) {
   return showDialog<void>(
     context: context,
@@ -47,6 +50,7 @@ Future<void> showPauseQuitDialog(
       settingsStore: settingsStore,
       telemetry: telemetry,
       wallet: wallet,
+      boardLayout: boardLayout,
       onQuit: onQuit,
     ),
   );
@@ -62,6 +66,7 @@ class PauseQuitDialog extends StatelessWidget {
     this.settingsStore,
     this.telemetry,
     this.wallet,
+    this.boardLayout,
   });
 
   final LudoSoundSettings soundSettings;
@@ -78,6 +83,12 @@ class PauseQuitDialog extends StatelessWidget {
   /// (the default) hides that panel, matching [SettingsScreen.wallet]'s
   /// own precedent.
   final LudoWalletState? wallet;
+
+  /// The shared board-layout setting. When non-null this dialog shows a
+  /// compact "Board layout" picker (and forwards it to [SettingsScreen]);
+  /// a change updates the setting at once — the board listens and re-lays
+  /// itself out live — and persists through [settingsStore] if supplied.
+  final LudoBoardLayoutSetting? boardLayout;
 
   /// Test seam: the telemetry sink `ludo_settings_changed` records
   /// through, both for this dialog's own toggles and (forwarded) for
@@ -150,6 +161,16 @@ class PauseQuitDialog extends StatelessWidget {
               },
             ),
             const SizedBox(height: LudoThemeTokens.spaceMd),
+            if (boardLayout != null) ...[
+              LudoBoardLayoutCompactPicker(
+                setting: boardLayout!,
+                onChanged: (_) {
+                  settingsStore?.saveBoardLayout(boardLayout!);
+                  telemetryRecorder.settingsChanged(toggle: 'board_layout');
+                },
+              ),
+              const SizedBox(height: LudoThemeTokens.spaceMd),
+            ],
             if (reducedMotion != null) ...[
               Semantics(
                 button: true,
@@ -167,6 +188,7 @@ class PauseQuitDialog extends StatelessWidget {
                           store: settingsStore,
                           telemetry: telemetry,
                           wallet: wallet,
+                          boardLayout: boardLayout,
                         ),
                       ),
                     ),

@@ -6,10 +6,12 @@ import 'src/app.dart';
 import 'src/net/ludo_ads.dart' show prepareLudoAdsConsent;
 import 'src/net/ludo_deep_link_bootstrap.dart' show wireLudoDeepLinks;
 import 'src/net/ludo_firebase_gateway.dart' show ensureLudoFirebaseInitialized;
+import 'src/state/ludo_board_layout_setting.dart';
+import 'src/state/ludo_settings_store.dart';
 import 'src/telemetry/ludo_crash_reporter.dart'
     show LudoCrashReporting, createLudoCrashReporter;
 
-void main() {
+Future<void> main() async {
   // Guarded, optional bootstrap: nothing here depends on Firebase or any
   // network/config service. The app must boot straight to local/offline
   // modes even when no Firebase config (e.g. google-services.json) is
@@ -39,7 +41,18 @@ void main() {
   // request). Same "never throws, never gates startup" contract: with ads
   // unconfigured or on an unsupported platform this is a no-op.
   unawaited(prepareLudoAdsConsent());
-  runApp(const LudoApp());
+  // Load the persisted board layout before the first frame so a returning
+  // player never sees a flash of the default layout. Never throws and never
+  // blocks startup on failure: a missing/corrupt save leaves Corner Pods.
+  final boardLayout = LudoBoardLayoutSetting();
+  LudoSettingsStore? settingsStore;
+  try {
+    settingsStore = await LudoSettingsStore.production();
+    await settingsStore.loadBoardLayout(boardLayout);
+  } on Object {
+    // Keep the default layout; persistence stays best-effort.
+  }
+  runApp(LudoApp(boardLayout: boardLayout, settingsStore: settingsStore));
 }
 
 /// Initializes Firebase, then (only if that succeeded) swaps the real

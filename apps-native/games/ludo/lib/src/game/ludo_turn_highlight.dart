@@ -9,11 +9,19 @@ import 'package:flutter/material.dart';
 import 'package:ludo_rules/ludo_rules.dart' show LudoColor;
 
 import 'ludo_board_geometry.dart';
+import 'ludo_board_skin.dart';
 
 /// Renders a glowing border around the active seat's yard region.
 class LudoTurnHighlightComponent extends PositionComponent {
-  LudoTurnHighlightComponent({required Vector2 boardSize})
-    : super(size: boardSize, anchor: Anchor.topLeft);
+  LudoTurnHighlightComponent({
+    required Vector2 boardSize,
+    this.skin = LudoBoardSkin.classic,
+  }) : super(size: boardSize, anchor: Anchor.topLeft);
+
+  /// The skin whose seat colors the ring is drawn in. The ring is drawn in
+  /// the board's own coordinates, so the owner turns this component with
+  /// `applyBoardViewTransform` to follow the board's view.
+  LudoBoardSkin skin;
 
   LudoColor? _activeColor;
 
@@ -54,7 +62,7 @@ class LudoTurnHighlightComponent extends PositionComponent {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = cellSize * 0.5
-        ..color = ludoColorPalette[color]!.withValues(alpha: 0.55)
+        ..color = skin.baseOf(color).withValues(alpha: 0.55)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10),
     );
     canvas.drawRRect(
@@ -62,7 +70,7 @@ class LudoTurnHighlightComponent extends PositionComponent {
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = cellSize * 0.22
-        ..color = ludoColorPalette[color]!,
+        ..color = skin.baseOf(color),
     );
     canvas.drawRRect(
       glowRect,

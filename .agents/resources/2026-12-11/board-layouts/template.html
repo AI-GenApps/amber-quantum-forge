@@ -1,0 +1,215 @@
+<title>Ludo Board Redesigns</title>
+<meta name="claude:search" content="A gallery of redesign proposals for the Ludo Vortex in-match board screen. It shows the current iPhone screen with its problems, then several new directions, each as a 4-player phone mockup beside the same layout in a 2-player game, with their reasoning. Dark cosmic-blue game styling with gold accents; a design review board or concept gallery for a mobile board game.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a game studio's design review wall
+   IDEA the review board: each direction pinned as a pair of real phones (4 players, 2 players) next to its pitch
+   PICTURE the phone mockups themselves, live HTML/SVG
+   COLOUR deep vortex navy ground, gold accent, the four Ludo colours as working colours
+   TYPE Fredoka display + Nunito text
+   LAYOUT laptop: title and pitch across, the phone pair left, notes right; phone: stacked, phones side by side small */
+:root{color-scheme:dark;--bg:#0a1238;--ink:#eef2ff;--mute:#aab4dd;--gold:#ffc83d;--line:#24306a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 700px at 80% -10%,#1b2a7a 0,transparent 60%),var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,.dir>h3{font-family:Fredoka,Nunito,sans-serif;letter-spacing:-.01em;line-height:1.08;margin:0}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+.lede{color:var(--mute);max-width:66ch;margin:10px 0 0;font-size:17px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.toc a{color:var(--ink);text-decoration:none;border:1px solid var(--line);background:#121d55;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px}
+.toc a:hover{border-color:var(--gold)}
+.toc a span{color:var(--gold);margin-right:6px}
+.now{display:grid;grid-template-columns:repeat(2,minmax(0,250px)) minmax(0,1fr);gap:24px;align-items:start}
+.now figure{margin:0}
+.now img{width:100%;border-radius:26px;border:3px solid #050a24;box-shadow:0 0 0 1px var(--line)}
+.now figcaption{color:var(--mute);font-size:14px;margin-top:6px}
+.issues{margin:0;padding:0;list-style:none;display:grid;gap:10px}
+.issues li{background:#111b4e;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.issues b{color:var(--gold)}
+.dirs{display:grid;gap:clamp(28px,4vw,48px)}
+.dir{display:grid;grid-template-columns:minmax(0,660px) minmax(0,1fr);grid-template-areas:"h h" "w w" "p n";column-gap:clamp(20px,3vw,40px);row-gap:14px;background:linear-gradient(180deg,#111c52,#0d1645);border:1px solid var(--line);border-radius:28px;padding:clamp(16px,3vw,32px)}
+.dir>h3{grid-area:h;font-size:clamp(26px,3.2vw,38px)}
+.dir>h3::before{content:attr(data-by);display:block;font:800 14px Nunito,sans-serif;color:var(--gold);margin-bottom:6px}
+.dir>.why{grid-area:w;margin:0;font-size:17px;max-width:72ch}
+.dir>.notes{grid-area:n;margin:0;padding-left:20px;color:var(--mute);display:grid;gap:8px;align-content:start}
+.stages{grid-area:p;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,2vw,20px);align-items:start}
+.stage-l{font:700 14px Nunito,sans-serif;color:var(--mute);margin:0 0 8px}
+.stage-l b{color:var(--ink)}
+.stage{position:relative;width:100%;max-width:390px;overflow:hidden;border-radius:clamp(18px,4vw,34px);box-shadow:0 0 0 3px #050a24,0 0 0 4px var(--line)}
+.stage>*{transform-origin:0 0;position:absolute!important;left:0;top:0;margin:0!important}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:14px}
+.next div{background:#111b4e;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.next b{display:block;font-family:Fredoka,sans-serif;font-size:19px;margin-bottom:4px}
+.small{color:var(--mute);font-size:14px}
+@media(max-width:900px){.dir{grid-template-columns:minmax(0,1fr);grid-template-areas:"h" "w" "p" "n"}}
+@media(max-width:820px){.now{grid-template-columns:repeat(2,minmax(0,1fr))}.now .issues{grid-column:1/-1}}
+/* ---- Claude direction (vx-) ---- */
+.vx-phone{width:390px;height:844px;background:radial-gradient(420px 400px at 50% 40%,#1d3aa8 0,#0d1a5c 48%,#070d33 100%);font-family:Fredoka,Nunito,sans-serif;color:#fff;position:relative;overflow:hidden}
+.vx-swirl{position:absolute;inset:0;opacity:.35}
+.vx-status{position:absolute;top:14px;left:28px;right:24px;display:flex;justify-content:space-between;font:600 15px Nunito,sans-serif}
+.vx-bar{position:absolute;top:48px;left:14px;right:14px;height:36px;display:flex;align-items:center;gap:8px}
+.vx-icon{width:36px;height:36px;border-radius:11px;background:#ffffff14;border:1px solid #ffffff26;display:grid;place-items:center;flex:none}
+.vx-meta{flex:1;text-align:center;font:800 12.5px Nunito,sans-serif;color:#c6cff5}
+.vx-meta b{color:#ffc83d}
+.vx-pod{position:absolute;width:176px;height:50px;border-radius:15px;background:#0b1648e6;border:1.5px solid #2c3d8f;display:flex;align-items:center;gap:8px;padding:0 9px}
+.vx-pod.vx-on{border-color:#ffc83d;box-shadow:0 0 0 3px #ffc83d33}
+.vx-pod.vx-off{background:#0b164866;border-style:dashed;border-color:#34458f}
+.vx-pod::after{content:"";position:absolute;width:12px;height:12px;background:var(--c);border-radius:3px}
+.vx-tl::after{left:-1px;bottom:-7px;transform:rotate(45deg);opacity:.9}
+.vx-tr::after{right:-1px;bottom:-7px;transform:rotate(45deg);opacity:.9}
+.vx-bl::after{left:-1px;top:-7px;transform:rotate(45deg)}
+.vx-br::after{right:-1px;top:-7px;transform:rotate(45deg)}
+.vx-off::after{opacity:.25!important}
+.vx-avw{position:relative;width:34px;height:34px;flex:none}
+.vx-av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:15px;color:#fff}
+.vx-ring{position:absolute;inset:-4px;width:42px;height:42px}
+.vx-nm{font-weight:600;font-size:14.5px;line-height:1.05;white-space:nowrap}
+.vx-sub{font:800 11px Nunito,sans-serif;color:#aab4dd;white-space:nowrap}
+.vx-home{display:flex;gap:2px;margin-top:3px}
+.vx-home i{width:7px;height:7px;border-radius:50%;background:#ffffff26}
+.vx-home i.f{background:var(--c)}
+.vx-last{margin-left:auto;width:24px;height:24px;border-radius:7px;background:#e9eefc;color:#1a2560;font:700 13px Fredoka,sans-serif;display:grid;place-items:center;flex:none}
+.vx-board{position:absolute;left:10px;top:150px;width:370px;height:370px;border-radius:22px;box-shadow:0 18px 40px #0008,0 0 0 4px #ffc83d40}
+.vx-feed{position:absolute;left:16px;right:16px;top:596px;display:flex;justify-content:center}
+.vx-feed span{background:#ffffff12;border:1px solid #ffffff22;border-radius:999px;padding:5px 13px;font:700 12.5px Nunito,sans-serif;color:#dfe5ff;white-space:nowrap}
+.vx-feed b{color:#ffc83d}
+.vx-pad{position:absolute;left:50%;bottom:58px;transform:translateX(-50%);width:138px;height:138px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffe27a,#ffb020 60%,#c77800);box-shadow:0 0 0 8px #ffc83d33,0 0 0 17px #ffc83d14,0 14px 30px #0009;display:grid;place-items:center}
+.vx-die{width:72px;height:72px;border-radius:19px;background:linear-gradient(160deg,#fff,#dfe4f5);box-shadow:inset 0 -6px 0 #b9c1dc,0 6px 12px #0005;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(3,1fr);padding:11px 15px;gap:3px}
+.vx-die i{width:12px;height:12px;border-radius:50%;background:#e8413a;justify-self:center;align-self:center}
+.vx-die.vx-idle{opacity:.5;filter:grayscale(.6)}
+.vx-hint{position:absolute;left:0;right:0;bottom:24px;text-align:center;font:700 14px Nunito,sans-serif;color:#ffe9a8}
+.vx-side{position:absolute;bottom:96px;width:52px;height:52px;border-radius:17px;background:#ffffff14;border:1px solid #ffffff2a;display:grid;place-items:center}
+</style>
+
+<section class="band">
+  <div class="wrap">
+    <h1>Ludo Vortex board redesigns</h1>
+    <p class="lede">Proposals for the in-match board screen, designed for 4 players first. Each direction shows the same moment in a 4-player match (red is you, against green, yellow and blue; your turn, a 6 just rolled, two tokens able to move), and beside it the same layout in a 2-player game.</p>
+    <nav class="toc" id="toc"></nav>
+  </div>
+</section>
+
+<section class="band" id="current" style="padding-top:0">
+  <div class="wrap">
+    <h2>The screen today</h2>
+    <div class="now">
+      <figure><img src="cur-board.jpg" alt="Current board screen: two player cards at top, board in the middle, large empty areas above and below"><figcaption>Your turn after rolling a 6 (device capture)</figcaption></figure>
+      <figure><img src="cur-results.jpg" alt="Current results screen reading You wins! with a strip of board visible at the left edge"><figcaption>Results screen</figcaption></figure>
+      <ul class="issues">
+        <li><b>Dead space.</b> About 40% of the screen above and below the board is empty pattern.</li>
+        <li><b>Dice out of reach.</b> The roll control is a 48px tile in the top-left card, at the opposite end from your thumb.</li>
+        <li><b>Seats don't scale to 4.</b> The player cards sit in one row at the top. With 4 players they can't show who owns which yard, whose turn it is, or how close each player is to finishing.</li>
+        <li><b>Weak turn state.</b> Only a thin ring on your avatar shows a turn. Other cards have no dice, no timer and no last roll.</li>
+        <li><b>Collisions.</b> The pause button overlaps your card, and the results screen shows a strip of board at its left edge.</li>
+        <li><b>Copy and tokens.</b> "You wins!" is a grammar slip, and the map-pin tokens look generic.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>Directions</h2>
+    <div class="dirs" id="dirs">
+<!--CODEX-->
+<!--AGY-->
+    </div>
+  </div>
+</section>
+
+<section class="band" style="padding-top:0">
+  <div class="wrap">
+    <h2>What every direction fixes</h2>
+    <div class="next">
+      <div><b>Four seats, one glance</b>Each player has a pod tied to their yard's colour and corner, with a timer, last roll and tokens home.</div>
+      <div><b>Same layout for 2 or 4</b>A 2-player game uses the same screen. The two unused seats go quiet and their yards dim, so players learn one layout.</div>
+      <div><b>Thumb-first roll</b>The dice lives in the bottom third, at least 120px across, and shows whose turn it is.</div>
+      <div><b>Move preview</b>Movable tokens pulse, and the landing square is previewed before you commit.</div>
+    </div>
+    <p class="small">These are design proposals, not shipped UI. The board geometry is correct (15×15, 6×6 yards, 3-wide arms, 5-cell home columns) and the token positions are sample play. Codex and Antigravity mockups were written by those agents from the same brief and screenshots.</p>
+  </div>
+</section>
+
+<script>
+{
+const C={r:'#e8413a',g:'#1fa463',y:'#f5c23a',b:'#2f6fe4'},DIM='#c9cfe6';
+function board(n,o){
+  const s=n/15,cells=[],dim=k=>o.dim.includes(k),col=k=>dim(k)?DIM:C[k];
+  const yard=(r,c,k)=>{const d=dim(k);return `<rect x="${c*s}" y="${r*s}" width="${6*s}" height="${6*s}" rx="${s*.9}" fill="${d?'#16225c':C[k]}"/><rect x="${(c+1)*s}" y="${(r+1)*s}" width="${4*s}" height="${4*s}" rx="${s*.7}" fill="${d?'#0e1846':'#fff'}"/>`+(d?`<text transform="rotate(${-o.rot} ${(c+3)*s} ${(r+3)*s})" x="${(c+3)*s}" y="${(r+3.2)*s}" text-anchor="middle" font-size="${s*.62}" fill="#3b4a93" font-family="Nunito" font-weight="800">empty seat</text>`:[[1.9,1.9],[4.1,1.9],[1.9,4.1],[4.1,4.1]].map(([a,b])=>`<circle cx="${(c+a)*s}" cy="${(r+b)*s}" r="${s*.62}" fill="none" stroke="${C[k]}" stroke-width="${s*.14}" opacity=".45"/>`).join(''))};
+  for(let r=0;r<15;r++)for(let c=0;c<15;c++){
+    const inV=c>=6&&c<=8&&(r<6||r>8),inH=r>=6&&r<=8&&(c<6||c>8);
+    if(!inV&&!inH)continue;
+    let f='#f4f6ff';
+    if(r===7&&c>=1&&c<=5||r===6&&c===1)f=col('r');
+    if(c===7&&r>=1&&r<=5||r===1&&c===8)f=col('g');
+    if(r===7&&c>=9&&c<=13||r===8&&c===13)f=col('y');
+    if(c===7&&r>=9&&r<=13||r===13&&c===6)f=col('b');
+    cells.push(`<rect x="${c*s+.6}" y="${r*s+.6}" width="${s-1.2}" height="${s-1.2}" rx="${s*.18}" fill="${f}"/>`);
+  }
+  const star=(r,c)=>{const cx=(c+.5)*s,cy=(r+.5)*s,R=s*.32,p=[];for(let i=0;i<10;i++){const a=Math.PI/5*i-Math.PI/2,rr=i%2?R*.45:R;p.push((cx+rr*Math.cos(a)).toFixed(1)+','+(cy+rr*Math.sin(a)).toFixed(1))}return `<polygon points="${p.join(' ')}" fill="#9aa6d6"/>`};
+  const stars=[[8,2],[2,6],[6,12],[12,8]].map(([r,c])=>star(r,c)).join('');
+  const m=7.5*s,t=6*s,e=9*s;
+  const centre=`<polygon points="${t},${t} ${m},${m} ${t},${e}" fill="${col('r')}"/><polygon points="${t},${t} ${e},${t} ${m},${m}" fill="${col('g')}"/><polygon points="${e},${t} ${e},${e} ${m},${m}" fill="${col('y')}"/><polygon points="${t},${e} ${m},${m} ${e},${e}" fill="${col('b')}"/>`;
+  const pawn=(r,c,k,glow)=>{const x=(c+.5)*s,y=(r+.5)*s,R=s*.4;return (glow?`<circle cx="${x}" cy="${y}" r="${R*1.6}" fill="none" stroke="#ffc83d" stroke-width="${s*.12}"><animate attributeName="r" values="${R*1.35};${R*1.75};${R*1.35}" dur="1.4s" repeatCount="indefinite"/></circle>`:'')+`<ellipse cx="${x}" cy="${y+R*.75}" rx="${R*.95}" ry="${R*.38}" fill="#0004"/><circle cx="${x}" cy="${y}" r="${R}" fill="${C[k]}" stroke="#fff" stroke-width="${s*.09}"/><path d="M${x-R*.55} ${y-R*.1} a${R*.55} ${R*.55} 0 0 1 ${R*1.1} 0" fill="none" stroke="#fff8" stroke-width="${s*.09}"/><circle cx="${x}" cy="${y}" r="${R*.22}" fill="#fff"/>`};
+  const trail=o.trail.map(([r,c],i)=>`<circle cx="${(c+.5)*s}" cy="${(r+.5)*s}" r="${s*.11}" fill="#ffc83d" opacity="${.45+i*.08}"/>`).join('');
+  const [gr,gc]=o.ghost,ghost=`<circle cx="${(gc+.5)*s}" cy="${(gr+.5)*s}" r="${s*.42}" fill="none" stroke="#e8413a" stroke-width="${s*.1}" stroke-dasharray="${s*.18} ${s*.12}"/><text transform="rotate(${-o.rot} ${(gc+.5)*s} ${(gr+.5)*s})" x="${(gc+.5)*s}" y="${(gr+.5)*s+s*.2}" text-anchor="middle" font-size="${s*.5}" font-weight="800" fill="#e8413a" font-family="Nunito">+6</text>`;
+  return `<svg viewBox="0 0 ${n} ${n}" width="${n}" height="${n}"><rect width="${n}" height="${n}" rx="22" fill="#dfe4f7"/><g transform="rotate(${o.rot} ${n/2} ${n/2})">${yard(0,0,'r')}${yard(0,9,'g')}${yard(9,9,'y')}${yard(9,0,'b')}${cells.join('')}${stars}${centre}${trail}${ghost}${o.pawns.map(p=>pawn(...p)).join('')}</g></svg>`;
+}
+const ring=(pct,c)=>`<svg class="vx-ring" viewBox="0 0 42 42"><circle cx="21" cy="21" r="19" fill="none" stroke="#ffffff1f" stroke-width="3"/><circle cx="21" cy="21" r="19" fill="none" stroke="${c}" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="${(pct*119.4).toFixed(1)} 120" transform="rotate(-90 21 21)"/></svg>`;
+const swirl=()=>{let s=7,p='';for(let i=0;i<46;i++){s=s*16807%2147483647;const a=i*.42,r=12+i*5.2,x=195+r*Math.cos(a),y=335+r*Math.sin(a)*.86;p+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1+s%3*.6).toFixed(1)}" fill="#9fb4ff" opacity="${(.25+s%5*.1).toFixed(2)}"/>`}return `<svg class="vx-swirl" viewBox="0 0 390 844">${p}</svg>`};
+// pods: corner positions match the rotated board (red bottom-left, green top-left, yellow top-right, blue bottom-right)
+const POS={tl:'left:10px;top:92px',tr:'right:10px;top:92px',bl:'left:10px;top:532px',br:'right:10px;top:532px'};
+const pod=(p)=>p.off?`<div class="vx-pod vx-off vx-${p.at}" style="${POS[p.at]};--c:${C[p.k]}"><div class="vx-avw"><div class="vx-av" style="border:1.5px dashed #46579f;color:#5b6bb0">+</div></div><div><div class="vx-nm" style="color:#7d8bc9">Empty seat</div><div class="vx-sub" style="color:#56669f">2-player game</div></div></div>`
+ :`<div class="vx-pod ${p.on?'vx-on':''} vx-${p.at}" style="${POS[p.at]};--c:${C[p.k]}"><div class="vx-avw">${p.on?ring(.72,'#ffc83d'):''}<div class="vx-av" style="background:${C[p.k]}">${p.name[0]}</div></div><div><div class="vx-nm">${p.name}</div><div class="vx-sub" style="${p.on?'color:#ffe9a8':''}">${p.sub}</div><div class="vx-home">${[0,1,2,3].map(i=>`<i class="${i<p.home?'f':''}"></i>`).join('')}</div></div>${p.last?`<div class="vx-last">${p.last}</div>`:''}</div>`;
+const die=()=>`<div class="vx-die">${'<i></i>'.repeat(6)}</div>`;
+function phone(four){
+  const dimmed=four?[]:['g','b'];
+  const pawns=[[1.4,1.4,'r',1],[3.6,3.6,'r',0],[6,4,'r',1],[7,3,'r',0]];
+  if(four)pawns.push([8,5,'g',0],[3,7,'g',0],[1.4,10.4,'g',0],[3.6,12.6,'g',0],[6,11,'y',0],[7,12,'y',0],[10.4,10.4,'y',0],[12.6,12.6,'y',0],[11,8,'b',0],[10.4,1.4,'b',0],[12.6,1.4,'b',0],[12.6,3.6,'b',0]);
+  else pawns.push([6,11,'y',0],[7,12,'y',0],[10.4,10.4,'y',0],[12.6,12.6,'y',0]);
+  const b=board(370,{rot:-90,dim:dimmed,pawns,trail:[[6,5],[5,6],[4,6],[3,6],[2,6]],ghost:[1,6]});
+  const pods=[
+    four?{at:'tl',k:'g',name:'Maya',sub:'Lvl 12 · next',home:1,last:4}:{at:'tl',k:'g',off:1},
+    {at:'tr',k:'y',name:'Theo',sub:four?'Lvl 8':'Lvl 8 · next',home:1,last:2},
+    {at:'bl',k:'r',name:'You',sub:'11 s · your turn',home:0,on:1},
+    four?{at:'br',k:'b',name:'Ana',sub:'Lvl 21',home:0,last:5}:{at:'br',k:'b',off:1}
+  ].map(pod).join('');
+  return `<div class="vx-phone">${swirl()}
+<div class="vx-status"><span>9:41</span><span>●●● ◔</span></div>
+<div class="vx-bar"><div class="vx-icon"><svg width="14" height="14"><rect x="2" y="1" width="3.6" height="12" rx="1.4" fill="#fff"/><rect x="8.4" y="1" width="3.6" height="12" rx="1.4" fill="#fff"/></svg></div><div class="vx-meta">Classic · ${four?'4':'2'} players · pot <b>${four?'4,000':'2,000'}</b></div><div class="vx-icon"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M2 6h3l4-3v10l-4-3H2z" fill="#fff"/><path d="M11.5 5.5q2 2.5 0 5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg></div></div>
+${pods}
+<div class="vx-board">${b}</div>
+<div class="vx-feed"><span>${four?'Maya moved 4 · <b>your token is 3 ahead of her</b>':'Theo moved 2 · <b>bring a token out with your 6</b>'}</span></div>
+<div class="vx-side" style="left:28px"><svg width="24" height="24" viewBox="0 0 26 26"><path d="M4 5h18v12H11l-6 5v-5H4z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/></svg></div>
+<div class="vx-pad">${die()}</div>
+<div class="vx-side" style="right:28px"><svg width="24" height="24" viewBox="0 0 26 26"><circle cx="13" cy="13" r="10" fill="none" stroke="#fff" stroke-width="2.2"/><circle cx="9.5" cy="11" r="1.6" fill="#fff"/><circle cx="16.5" cy="11" r="1.6" fill="#fff"/><path d="M8.5 15.5q4.5 4 9 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>
+<div class="vx-hint">Rolled a 6: move a token or bring one out</div>
+</div>`;
+}
+const vx=`<section class="dir" data-source="Claude">
+<h3 data-by="Claude">Corner Pods</h3>
+<p class="why">Every seat gets a pod at its own corner of the board, so the colour, the yard and the player line up without reading a name. The board is turned so your yard is always bottom-left near your thumb, and all controls sit in one dock under the board. A 2-player game keeps the identical layout, with the two unused seats shown as empty pods and dimmed yards.</p>
+${phone(true)}${phone(false)}
+<ul class="notes"><li><b>Seats:</b> four pods hug the board's corners, each with a colour notch pointing at its yard. A pod shows the avatar, name, last roll, tokens home (four dots) and, on its turn, a gold countdown ring.</li><li><b>Orientation:</b> your colour is always rotated to bottom-left, so "my yard" never moves between matches.</li><li><b>Board:</b> 370px wide (95% of the screen), sandwiched between the pod rows, with no dead bands.</li><li><b>Dock:</b> a 138px gold dice pad 58px above the home indicator, with chat on the left and emotes on the right. A one-line feed above it explains the last move.</li><li><b>2 players:</b> standard opposite corners (you vs yellow). The green and blue pods turn to dashed "Empty seat" outlines and their yards go dark, so nothing shifts when the player count changes.</li></ul>
+</section>`;
+const dirs=document.getElementById('dirs');
+dirs.insertAdjacentHTML('afterbegin',vx);
+dirs.querySelectorAll('.dir').forEach((d,i)=>{
+  const phones=[...d.querySelectorAll(':scope > .vx-phone,:scope > .cx-phone,:scope > .ag-phone')];
+  if(phones.length){
+    const box=document.createElement('div');box.className='stages';d.insertBefore(box,phones[0]);
+    phones.forEach((ph,j)=>{const cell=document.createElement('div');const l=document.createElement('p');l.className='stage-l';l.innerHTML=phones.length>1?(j===0?'<b>4 players</b>':'<b>2 players</b>, same layout'):'';const st=document.createElement('div');st.className='stage';st.appendChild(ph);cell.append(l,st);box.appendChild(cell)});
+  }
+  const h=d.querySelector('h3');if(h&&!h.dataset.by)h.dataset.by=d.dataset.source||'';
+  if(!d.id)d.id='d'+i;
+});
+const fit=()=>dirs.querySelectorAll('.stage').forEach(st=>{const ph=st.firstElementChild;if(!ph)return;const w=ph.offsetWidth||390,h=ph.offsetHeight||844,k=Math.min(1,st.clientWidth/w);ph.style.transform=`scale(${k})`;st.style.height=h*k+'px'});
+const ro=new ResizeObserver(fit);ro.observe(dirs);fit();
+const esc=t=>t.replace(/[<>&"]/g,'');
+document.getElementById('toc').innerHTML=`<a href="#current">Today</a>`+[...dirs.querySelectorAll('.dir')].map(d=>`<a href="#${d.id}"><span>${esc(d.dataset.source||'')}</span>${esc(d.querySelector('h3')?.textContent||'')}</a>`).join('');
+}
+</script>
