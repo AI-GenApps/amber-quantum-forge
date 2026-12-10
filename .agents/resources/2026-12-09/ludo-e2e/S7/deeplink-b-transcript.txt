@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone deeplink "O6HOEB" --session "G5"
+opened w3dev-ludo://room/O6HOEB on the phone

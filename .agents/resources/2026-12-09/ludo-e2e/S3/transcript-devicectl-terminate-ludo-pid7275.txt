@@ -1,4 +1,0 @@
-# fallback: agent-device close app failed 3x with 'Failed to terminate iOS app'; terminate via devicectl
-Sent signal to terminate process sent to pid 7275
-exit=0
-ludo still running: []

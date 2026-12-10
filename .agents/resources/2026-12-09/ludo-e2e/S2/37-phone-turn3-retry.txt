@@ -1,0 +1,6 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "0bf034d0-9645-4356-9211-f7095b4c5192" --observer "S2A" --strategy first --session "G2"
+error: agent-device press failed (exit 1): Error (COMMAND_FAILED): iOS runner session restarted during recording
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh8b63w-612daaa4
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G2/requests/b905e2a7e636cae9.ndjson
+error: script "ludo:admin" exited with code 1

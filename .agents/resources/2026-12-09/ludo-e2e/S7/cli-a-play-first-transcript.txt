@@ -1,0 +1,9 @@
+$ bun run scripts/games/ludo-admin/cli.ts play "5e9a4f0a-3fb5-4d20-ad2c-6ccb34f3d526" --as "smoke-a-3za5" --strategy first --until end --max-seconds "1500"
+seat 0 (red) rolled (no legal move, turn passed)
+seat 0 (red) rolled (no legal move, turn passed)
+seat 0 (red) rolled 6
+seat 0 (red) moved token 0 with 6 [legal: 0,1,2,3]
+seat 0 (red) rolled 2
+seat 0 (red) moved token 0 with 2 [legal: 0]
+stopped: finished after 6 actions (4 rolls), status=finished
+winner order (seats): 0 > 1

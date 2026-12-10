@@ -1,0 +1,4 @@
+$ bun run scripts/games/ludo-admin/cli.ts play "0bf034d0-9645-4356-9211-f7095b4c5192" --as "S2A" --strategy first --until "turns:1" --max-seconds "20"
+seat 1 (green) rolled 6
+seat 1 (green) moved token 0 with 6 [legal: 0,1,2,3]
+stopped: turn-limit after 2 actions (1 rolls), status=active

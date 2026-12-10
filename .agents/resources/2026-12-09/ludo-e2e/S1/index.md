@@ -1,16 +1,12 @@
-# S1 onboarding (group G1)
+# S1 onboarding and lobby (G1 round 1)
 
-Device: W3Dev's iPhone 12, app.w3dev.ludo.debug, agent-device session G1. Videos stay local (gitignored).
+Device: W3Dev's iPhone 12, app.w3dev.ludo.debug, backend debug.
 
-## Screenshots
-- 00-launch.png: welcome screen on first launch.
-- 01-onboarding-2.png: "Set up your profile" with the default name field.
-- 02-profile-name.png: name field reads "Phone TV" after keyboard dismiss (see notes in the report).
-- 03-name-typed.png: name field reads "Phone" (5/24) with keyboard open.
-- 04-after-continue.png: "How to play" tutorial after Continue.
-- 05-after-tutorial-skip.png: lobby reached after tutorial Skip.
-- 06-lobby.png: lobby with Online and Play with Friends tiles enabled (guest sign-in, name Phone).
+Result: BLOCKED for the onboarding flow. The app was already past onboarding (profile name "Phone"), and a fresh onboarding needs an app data reset, which means an uninstall that was not authorized. The lobby check was done: Online and Play with Friends are enabled (see below).
 
-## Videos (local only, both corrupt)
-- recording.mp4: first segment (onboarding). Stop reported "iOS runner session restarted during recording"; file has no moov atom and does not play.
-- recording-2.mp4: second segment (lobby to Play with Friends, S4). Same runner restart; no moov atom, does not play.
+## Screenshots and video
+
+- `01-launch.png`: lobby on launch, showing Computer, Pass N Play, Play with Friends and Online, with Online and Play with Friends enabled.
+- `lobby-snapshot.json`: accessibility snapshot of the lobby; Online and Play with Friends report enabled=true, hittable=true.
+- `recording.mp4` (local only, gitignored): launch through the S4 join-error steps, stopped early at 12:42 when the iOS runner restarted during recording.
+- `recording-2.mp4` (local only, gitignored): re-run of the Play with Friends join steps at 12:48, stopped when the runner restarted again.

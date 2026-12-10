@@ -1,3 +1,4 @@
+Warning: ios snapshots are slow in this run: p95 4523ms over 1 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
 Page: app.w3dev.ludo.debug
 App: app.w3dev.ludo.debug
 Snapshot: 15 nodes
@@ -9,10 +10,10 @@ Snapshot: 15 nodes
 @e6 [button] "Daily rewards, reward ready to claim"
 @e7 [button] "Store"
 @e8 [text] "Phone"
-@e9 [text] "0"
+@e9 [text] "300"
 @e10 [text] "0"
 @e11 [button] "Computer"
-@e12 [text] "1"
+@e12 [text] "2"
 @e13 [button] "Pass N Play"
 @e14 [button] "Play with Friends"
 @e15 [button] "Online"

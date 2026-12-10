@@ -1,0 +1,33 @@
+match f07a7d8e-601f-49ce-8a40-79839aae65cc  env=debug  mode=classic  status=finished
+phase=finished  roll=-  sixes=0  deadline=-
+current seat: - (finished)
+winner order (seats): 1
+
+     0  1  2  3  4  5  6  7  8  9  0  1  2  3  4 
+ 0                     .  . R2
+ 1                     .  g  g
+ 2         o  o        *  g  .        o  o
+ 3         o R3        .  g  .        o  o
+ 4                     .  g  .
+ 5                     .  g  .
+ 6   .  r  .  .  .  .     g     .  .  .  *  .  .
+ 7   .  r  r  r  r  r  r  #  y  y  y  y  y  y  .
+ 8   .  .  *  .  .  .     b     .  .  .  .  y  .
+ 9                     .  b  .
+10                     .  b  .
+11         o  o        .  b  .        o  o
+12         o  o        .  b  *        o  o
+13                     b  b  .
+14                     .  .  .
+legend: . track  * safe  r/g/y/b start+home lane  o yard slot  # center  R0 token  R+ stack
+
+seat 0 red subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+    token 0: finished
+    token 1: finished
+    token 2: track cell 12 [pos 12]
+    token 3: yard
+seat 1 green subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=3
+    token 0: finished
+    token 1: finished
+    token 2: finished
+    token 3: finished

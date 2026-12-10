@@ -1,0 +1,35 @@
+$ bun run scripts/games/ludo-admin/cli.ts room create --as "G1RoomA" --seats "2" --mode classic --coin-tier low
+room JR35LI created (classic, 2 seats, status=waiting)
+invite: w3dev-ludo://room/JR35LI
+$ bun run scripts/games/ludo-admin/cli.ts room join "JR35LI" --as "G1RoomB"
+error: POST /rooms/:code/join failed: The subject's coin balance is insufficient for this table's entry fee [422 ludo_insufficient_balance]
+error: script "ludo:admin" exited with code 1
+$ bun run scripts/games/ludo-admin/cli.ts room join "JR35LI" --as "G1RoomB"
+error: POST /rooms/:code/join failed: The subject's coin balance is insufficient for this table's entry fee [422 ludo_insufficient_balance]
+error: script "ludo:admin" exited with code 1
+$ bun run scripts/games/ludo-admin/cli.ts room join "JR35LI" --as "G1RoomB"
+error: POST /rooms/:code/join failed: The subject's coin balance is insufficient for this table's entry fee [422 ludo_insufficient_balance]
+error: script "ludo:admin" exited with code 1
+$ bun run scripts/games/ludo-admin/cli.ts room create --as "G1RoomA" --seats "2" --mode classic --coin-tier "500"
+room JR35LI created (classic, 2 seats, status=waiting)
+invite: w3dev-ludo://room/JR35LI
+$ bun run scripts/games/ludo-admin/cli.ts room create --as "G1RoomB" --seats "2" --mode classic --coin-tier "500"
+room 28HFZ6 created (classic, 2 seats, status=waiting)
+invite: w3dev-ludo://room/28HFZ6
+$ bun run scripts/games/ludo-admin/cli.ts room join "28HFZ6" --as "G1RoomA"
+error: POST /rooms/:code/join failed: Ludo service is unavailable [503 ludo_unavailable]
+error: script "ludo:admin" exited with code 1
+$ bun run scripts/games/ludo-admin/cli.ts room join "28HFZ6" --as "G1RoomA"
+error: POST /rooms/:code/join failed: Ludo service is unavailable [503 ludo_unavailable]
+error: script "ludo:admin" exited with code 1
+$ bun run scripts/games/ludo-admin/cli.ts room join "JR35LI" --as "G1RoomB"
+error: POST /rooms/:code/join failed: Ludo service is unavailable [503 ludo_unavailable]
+error: script "ludo:admin" exited with code 1
+$ bun run scripts/games/ludo-admin/cli.ts room join "JR35LI" --as "G1RoomB"
+error: POST /rooms/:code/join failed: Ludo service is unavailable [503 ludo_unavailable]
+error: script "ludo:admin" exited with code 1
+$ bun run scripts/games/ludo-admin/cli.ts room create --as "G1RoomC" --seats "2" --mode quick
+room UOIE6B created (quick, 2 seats, status=waiting)
+invite: w3dev-ludo://room/UOIE6B
+$ bun run scripts/games/ludo-admin/cli.ts room join "UOIE6B" --as "G1RoomB"
+joined room UOIE6B: match 546181ab-a867-449c-ba65-7c87a0dabde1 status=active players=2

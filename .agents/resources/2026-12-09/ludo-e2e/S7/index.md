@@ -1,20 +1,31 @@
-# S7 timeouts (round 0, group G5): BLOCKED
+# S7 timeouts (G5 round 1)
 
-Recording: `recording.mp4` (local only, gitignored). It was cut short when the iOS runner restarted during recording; `record stop` then reported no active recording.
+Device: W3Dev's iPhone 12, app.w3dev.ludo.debug, backend debug. Session G5.
+
+Recordings (local only, *.mp4 is gitignored):
+- recording.mp4: first attempt, 13.6 MB, moov atom missing, not playable.
+- recording-2.mp4: second attempt (--hide-touches), 12.6 MB, moov atom missing, not playable. The runner restarted during recording and record stop reported "no active recording".
 
 ## Screenshots
-- 01-app-home.png: app on launch shows a stale match board with the Paused overlay (match 30eeaa8b-5732-4e84-a680-963b05320c1c, "Player 1, your move").
-- 02-after-resume.png: after Resume, the board stays; roll button disabled ("Roll dice, not your turn").
-- 03-pre-existing-match-pause.png: pause overlay before pressing Quit.
-- 04-after-quit-stale-match.png: after Quit, the same board is still shown.
-- 05-after-quit.png: second Quit attempt, board still shown.
-- 06-room-deeplink.png: after `w3dev-ludo://room/VU9F2R` (room created for S7), the app still shows the stale board.
-- 07-pause-overlay-retry.png: pause overlay after the deeplink; no lobby or room screen reached.
+- 00-start-screen.png: stale 4-seat bot match found on the phone at start.
+- 01-pause-menu.png: pause menu opened on the stale match.
+- 02-after-quit.png: Quit tapped; the stale match was still shown.
+- 04-room-code-waiting.png: deep link w3dev-ludo://room/C3194W did not navigate from the lobby.
+- 05-join-code-entered.png: fill entered only the first character ("C").
+- 05-join-code-entered-2.png, 05-join-code-entered-3.png, 05-join-code-check.png, 05-join-field-clear.png: join-field editing (caret position) while fixing the code.
+- 06-room-code-waiting.png: match A (room C3194W) started; phone seat green, CLI A red moves first.
+- 07-phone-seat-turn.png: match A while CLI A was playing first strategy.
+- 08-after-expire-1.png: after the first manual expire-turn on the phone seat.
+- 09-phone-after-forfeit.png: match A result on the phone ("Player 1 wins!", phone 2nd).
+- 10-room-b-waiting-or-match.png: match B (room O6HOEB) started, CLI A idle, phone seat green.
+- 11-phone-b-rolled.png: phone seat after its first roll in match B.
+- 12-phone-b-result.png: match B result on the phone ("You wins!", phone 1st, +100 XP, Level 3).
 
-## Transcripts
-- open-transcript.txt, close-transcript*.txt: session open and close.
-- record-start-transcript.txt, record-stop-transcript.txt: recording start and stop.
-- phone-actions-transcript.txt: all taps and snapshots on the phone.
-- deeplink-transcript.txt: the admin CLI deeplink failed (DEVICE_IN_USE on the default session), so the deeplink was opened through session G5.
-- cli-setup-transcript.txt: player S7A created, room VU9F2R created (classic, 2 seats).
-- pretest-cleanup-expire-turn.txt: `admin expire-turn` on the stale match returned 409 ludo_wrong_phase ("The match is not active").
+## Transcripts and logs
+- room-create-transcript.txt, deeplink-transcript.txt: match A room setup.
+- cli-a-play-first-transcript.txt: CLI A (first strategy) in match A.
+- expire-turn-1-transcript.txt, match-show-start.txt, match-show-finished-admin.txt: match A.
+- room-create-b-transcript.txt, deeplink-b-transcript.txt, match-b-start-admin.txt: match B setup.
+- cli-a-play-idle-transcript.txt: CLI A (idle) in match B.
+- expire-turn-b1/b2/b3-transcript.txt, match-b-after-expire3-admin.txt: match B timeouts.
+- record-start-transcript.txt, record-stop-transcript.txt, close-transcript.txt: session and recording.

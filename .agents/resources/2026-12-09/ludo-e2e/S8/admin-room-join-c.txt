@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts room join "DQUMN5" --as "G6C"
+joined room DQUMN5: match bb897dc3-7c0f-40e8-b9c1-b4b0d1cf4129 status=active players=2

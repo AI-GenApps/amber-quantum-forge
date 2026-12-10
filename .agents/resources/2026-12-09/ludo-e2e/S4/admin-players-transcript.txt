@@ -1,4 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts player new --name "G1A"
-created player 'G1A' subject=DhqybJfUaeeecZQvTHfxJ5PXg8j1 env=debug
-$ bun run scripts/games/ludo-admin/cli.ts player new --name "G1B"
-created player 'G1B' subject=pPa06Ni7vNOGrvEnF16HxoJIrD92 env=debug

@@ -1,4 +1,0 @@
-@e5 [other] "You, your move
-@e6 [other] "Roll dice, not your turn" [disabled]
-@e9 [button] "Token red 0" [disabled]
-@e11 [button] "Token green 0" [disabled]

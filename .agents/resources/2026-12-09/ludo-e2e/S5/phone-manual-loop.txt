@@ -1,0 +1,435 @@
+[1] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[2] status=active phase=awaiting_move current seat: 0
+Tapped (243, 472)
+[3] status=active phase=awaiting_move current seat: 0
+Tapped (243, 472)
+[4] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9hx4w-eb484281
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/d4ec0acc4536eac5.ndjson
+[5] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[6] status=active phase=awaiting_move current seat: 1
+[7] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9i5ln-3edf6691
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/b1daafa65c0b9dff.ndjson
+[8] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[9] status=active phase=awaiting_move current seat: 0
+Tapped (364, 496)
+[10] status=active phase=awaiting_move current seat: 0
+Tapped (364, 496)
+[11] status=active phase=awaiting_move current seat: 1
+[12] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[13] status=active phase=awaiting_move current seat: 0
+Tapped (292, 520)
+[14] status=active phase=awaiting_move current seat: 0
+Tapped (292, 520)
+[15] status=active phase=awaiting_move current seat: 1
+[16] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9ixhi-152f8c04
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/e643b0cfb113874d.ndjson
+[17] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[18] status=active phase=awaiting_move current seat: 0
+Tapped (243, 520)
+[19] status=active phase=awaiting_move current seat: 0
+Tapped (243, 520)
+[20] status=active phase=awaiting_move current seat: 1
+[21] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[22] status=active phase=awaiting_move current seat: 0
+Tapped (219, 641)
+[23] status=active phase=awaiting_move current seat: 0
+Tapped (219, 641)
+[24] status=active phase=awaiting_move current seat: 1
+[25] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[26] status=active phase=awaiting_move current seat: 0
+Tapped (171, 665)
+[27] status=active phase=awaiting_move current seat: 0
+Tapped (171, 665)
+[28] status=active phase=awaiting_move current seat: 1
+[29] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[30] status=active phase=awaiting_move current seat: 0
+Tapped (171, 540)
+[31] status=active phase=awaiting_move current seat: 0
+Tapped (171, 544)
+[32] status=active phase=awaiting_move current seat: 0
+Tapped (171, 544)
+[33] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9kcal-e5445205
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/a0f00db31929fef5.ndjson
+[34] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[35] status=active phase=awaiting_move current seat: 0
+Tapped (26, 520)
+[36] status=active phase=awaiting_move current seat: 0
+Tapped (26, 520)
+[37] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9kpfs-6606eed0
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/d2a4d3f2a8c79cd4.ndjson
+[38] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[39] status=active phase=awaiting_move current seat: 0
+Tapped (50, 472)
+[40] status=active phase=awaiting_move current seat: 0
+Tapped (50, 472)
+[r2-1] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-2] status=active phase=awaiting_move current seat: 0
+Tapped (98, 496)
+[r2-3] status=active phase=awaiting_move current seat: 0
+Tapped (98, 496)
+[r2-4] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9llx3-af032cd3
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/ddd661e474d985a6.ndjson
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9lm9x-236935cc
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/c7ee66a8ca9641bf.ndjson
+[r2-5] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-6] status=active phase=awaiting_move current seat: 0
+Tapped (171, 424)
+[r2-7] status=active phase=awaiting_move current seat: 0
+Tapped (171, 424)
+[r2-8] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9lwaa-09e2b7cb
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/76482f1e8b3590c5.ndjson
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9lwqq-5b357c34
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/5649029f0b860d02.ndjson
+[r2-9] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-10] status=active phase=awaiting_move current seat: 0
+Tapped (171, 351)
+[r2-11] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9m7sg-7aa7a277
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/131491f3d5c21cca.ndjson
+Tapped (88, 142)
+[r2-12] status=active phase=awaiting_move current seat: 0
+Tapped (219, 346)
+[r2-13] status=active phase=awaiting_roll current seat: 1
+[r2-14] status=active phase=awaiting_move current seat: 1
+[r2-15] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-16] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9mna7-e7ecd274
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/1c0aa1a7cdc60058.ndjson
+Tapped (88, 142)
+[r2-17] status=active phase=awaiting_move current seat: 0
+Tapped (147, 496)
+[r2-18] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-19] status=active phase=awaiting_move current seat: 1
+[r2-20] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-21] status=active phase=awaiting_move current seat: 1
+[r2-22] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9nb11-4c313b6a
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/961785a5e65bbe79.ndjson
+Tapped (88, 142)
+[r2-23] status=active phase=awaiting_move current seat: 1
+[r2-24] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-25] status=active phase=awaiting_move current seat: 0
+Tapped (123, 351)
+[r2-26] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-27] status=active phase=awaiting_move current seat: 0
+Tapped (50, 472)
+[r2-28] status=active phase=awaiting_move current seat: 0
+Tapped (50, 472)
+[r2-29] status=active phase=awaiting_move current seat: 1
+[r2-30] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-31] status=active phase=awaiting_move current seat: 0
+Tapped (147, 472)
+[r2-32] status=active phase=awaiting_move current seat: 0
+Tapped (147, 472)
+[r2-33] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9o9jf-7c1e90f5
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/90449ecac595256c.ndjson
+Tapped (88, 142)
+[r2-34] status=active phase=awaiting_move current seat: 0
+Tapped (171, 371)
+[r2-35] status=active phase=awaiting_move current seat: 0
+Tapped (171, 375)
+[r2-36] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9okl8-e7dbdc07
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/4f5b1cadc5564d3f.ndjson
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9okyj-9b6fd768
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/beeeaaacd3716294.ndjson
+[r2-37] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-38] status=active phase=awaiting_move current seat: 0
+Tapped (195, 327)
+[r2-39] status=active phase=awaiting_move current seat: 0
+Tapped (195, 327)
+[r2-40] status=active phase=awaiting_move current seat: 1
+[r2-41] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-42] status=active phase=awaiting_move current seat: 0
+Tapped (219, 399)
+[r2-43] status=active phase=awaiting_roll current seat: 1
+[r2-44] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-45] status=active phase=awaiting_move current seat: 1
+[r2-46] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-47] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9pkzj-4e992caf
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/895cc346cb6b0c29.ndjson
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9plf9-4109c5a0
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/80aebb9a19a1bd0a.ndjson
+[r2-48] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-49] status=active phase=awaiting_move current seat: 1
+[r2-50] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-51] status=active phase=awaiting_move current seat: 1
+[r2-52] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-53] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9q60h-31d7f370
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/c0a2aacb7cb9fef5.ndjson
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9q6dq-5aa6569d
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/dc1c66abac2b7657.ndjson
+[r2-54] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-55] status=active phase=awaiting_move current seat: 1
+[r2-56] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-57] status=active phase=awaiting_move current seat: 0
+Tapped (123, 351)
+[r2-58] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r2-59] status=active phase=awaiting_move current seat: 0
+Tapped (50, 472)
+[r2-60] status=active phase=awaiting_move current seat: 0
+Tapped (50, 472)
+[r3-1] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-2] status=active phase=awaiting_move current seat: 0
+Tapped (74, 472)
+[r3-3] status=active phase=awaiting_move current seat: 0
+Tapped (74, 472)
+[r3-4] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-5] status=active phase=awaiting_move current seat: 0
+Tapped (171, 395)
+[r3-6] status=active phase=awaiting_move current seat: 0
+Tapped (171, 399)
+[r3-7] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-8] status=active phase=awaiting_roll current seat: 1
+[r3-9] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9ruis-3a88272d
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/7297166522b4e357.ndjson
+[r3-10] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-11] status=active phase=awaiting_move current seat: 0
+Tapped (219, 351)
+[r3-12] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-13] status=active phase=awaiting_move current seat: 0
+Tapped (268, 468)
+[r3-14] status=active phase=awaiting_move current seat: 0
+Tapped (268, 472)
+[r3-15] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-16] status=active phase=awaiting_roll current seat: 1
+[r3-17] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9sjyk-06bed0d4
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/e44d02e4034d22b2.ndjson
+[r3-18] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-19] status=active phase=awaiting_move current seat: 0
+Tapped (364, 520)
+[r3-20] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-21] status=active phase=awaiting_move current seat: 0
+Tapped (219, 540)
+[r3-22] status=active phase=awaiting_move current seat: 0
+Tapped (219, 544)
+[r3-23] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9t37f-aa9a4f34
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/ff0cf358e19509de.ndjson
+[r3-24] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-25] status=active phase=awaiting_move current seat: 1
+[r3-26] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-27] status=active phase=awaiting_move current seat: 0
+Tapped (195, 661)
+[r3-28] status=active phase=awaiting_move current seat: 0
+Tapped (195, 665)
+[r3-29] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-30] status=active phase=awaiting_move current seat: 0
+Tapped (171, 544)
+[r3-31] status=active phase=awaiting_move current seat: 0
+Tapped (171, 544)
+[r3-32] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9tudt-5cc96c39
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/d7c12519edb8f0e7.ndjson
+[r3-33] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-34] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9tzlm-d97568f4
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/017b3cbaf380e8d8.ndjson
+[r3-35] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-36] status=active phase=awaiting_move current seat: 0
+Tapped (26, 520)
+[r3-37] status=active phase=awaiting_move current seat: 1
+[r3-38] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-39] status=active phase=awaiting_move current seat: 0
+Tapped (74, 496)
+[r3-40] status=active phase=awaiting_move current seat: 0
+Tapped (74, 496)
+[r3-41] status=active phase=awaiting_move current seat: 1
+[r3-42] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9ur2j-f257477e
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/bc1da034f1484a8b.ndjson
+[r3-43] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-44] status=active phase=awaiting_move current seat: 0
+Tapped (123, 496)
+[r3-45] status=active phase=awaiting_move current seat: 1
+[r3-46] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-47] status=active phase=awaiting_move current seat: 0
+Tapped (176, 496)
+[r3-48] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-49] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9vgmg-a9f15a19
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/f6489a8605439e57.ndjson
+[r3-50] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-51] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9vlye-25723de1
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/3fafd0a75d25c2b0.ndjson
+[r3-52] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-53] status=active phase=awaiting_move current seat: 0
+Tapped (50, 424)
+[r3-54] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-55] status=active phase=awaiting_move current seat: 0
+Tapped (50, 472)
+[r3-56] status=active phase=awaiting_move current seat: 1
+[r3-57] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-58] status=active phase=awaiting_move current seat: 0
+Tapped (98, 472)
+[r3-59] status=active phase=awaiting_move current seat: 0
+Tapped (98, 472)
+[r3-60] status=active phase=awaiting_move current seat: 1
+[r3-61] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-62] status=active phase=awaiting_move current seat: 0
+Tapped (123, 472)
+[r3-63] status=active phase=awaiting_move current seat: 1
+[r3-64] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-65] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9wukn-0e6358ca
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/12ea9f5e6edf814f.ndjson
+[r3-66] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-67] status=active phase=awaiting_move current seat: 0
+Tapped (50, 424)
+[r3-68] status=active phase=awaiting_move current seat: 0
+Tapped (50, 424)
+[r3-69] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r3-70] status=active phase=awaiting_move current seat: 0
+Tapped (50, 472)
+[r4-1] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r4-2] status=active phase=awaiting_move current seat: 0
+Tapped (98, 472)
+[r4-3] status=active phase=awaiting_move current seat: 0
+Tapped (98, 472)
+[r4-4] status=active phase=awaiting_move current seat: 1
+[r4-5] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r4-6] status=active phase=awaiting_move current seat: 0
+Tapped (147, 472)
+[r4-7] status=active phase=awaiting_move current seat: 0
+Tapped (147, 472)
+[r4-8] status=active phase=awaiting_move current seat: 1
+[r4-9] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r4-10] status=active phase=awaiting_move current seat: 0
+Tapped (171, 448)
+[r4-11] status=active phase=awaiting_roll current seat: 0
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh9yg9x-60aa56fa
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/9319342c5079ea06.ndjson
+[r4-12] status=active phase=awaiting_roll current seat: 0
+Tapped (88, 142)
+[r4-13] status=active phase=awaiting_move current seat: 0
+Tapped (171, 327)
+[r4-14] status=finished phase=finished 
+done status=finished

@@ -1,8 +1,9 @@
 Error (COMMAND_FAILED): iOS runner session restarted during recording
 Hint: Retry with --debug and inspect diagnostics log for details.
-Diagnostic ID: mxh4znt3-29b7a56f
-Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/154064372cceee18.ndjson
+Diagnostic ID: mxhae1kp-fb7280d2
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/370b5916b6b987a0.ndjson
 Error (INVALID_ARGS): no active recording
 Hint: Check command arguments and run --help for usage examples.
-Diagnostic ID: mxh52137-9920a751
-Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/7672ca33205e8692.ndjson
+Diagnostic ID: mxhae9d3-e4677453
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G5/requests/d3925ae6a5502b91.ndjson
+/Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge/.agents/resources/2026-12-09/ludo-e2e/S7/recording-2.mp4

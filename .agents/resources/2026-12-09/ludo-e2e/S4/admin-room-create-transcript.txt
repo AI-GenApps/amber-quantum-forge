@@ -1,5 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts room create --as "G1A" --seats "2" --mode classic
-room ZQZM9F created (classic, 2 seats, status=waiting)
-invite: w3dev-ludo://room/ZQZM9F
-$ bun run scripts/games/ludo-admin/cli.ts room join "ZQZM9F" --as "G1B"
-joined room ZQZM9F: match 68628fb4-769e-4912-8363-49a33dd37ec9 status=active players=2

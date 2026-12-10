@@ -1,2 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts room join "GF03PI" --as "G2A"
-joined room GF03PI: match 9d179955-5e69-430c-a506-b4e6d7b719e3 status=active players=2

@@ -1,0 +1,1 @@
+started=true/Users/ashutosh/.agent-device/sessions/G6/app.log

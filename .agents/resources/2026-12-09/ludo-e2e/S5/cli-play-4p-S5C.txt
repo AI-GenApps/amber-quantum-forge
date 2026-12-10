@@ -1,0 +1,4 @@
+$ bun run scripts/games/ludo-admin/cli.ts play "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25" --as "S5C" --strategy aggressive --until "turns:2"
+seat 2 (yellow) rolled (no legal move, turn passed)
+seat 2 (yellow) rolled (no legal move, turn passed)
+stopped: turn-limit after 2 actions (2 rolls), status=active

@@ -1,0 +1,362 @@
+{
+  "success": true,
+  "data": {
+    "nodes": [
+      {
+        "hittable": true,
+        "index": 0,
+        "enabled": true,
+        "depth": 0,
+        "label": "Ludo Vortex",
+        "type": "Application",
+        "rect": {
+          "width": 390,
+          "x": 0,
+          "y": 0,
+          "height": 844
+        },
+        "ref": "e1"
+      },
+      {
+        "hittable": true,
+        "parentIndex": 0,
+        "index": 1,
+        "enabled": true,
+        "depth": 1,
+        "type": "Window",
+        "rect": {
+          "width": 390,
+          "x": 0,
+          "y": 0,
+          "height": 844
+        },
+        "ref": "e2"
+      },
+      {
+        "hittable": true,
+        "parentIndex": 1,
+        "index": 2,
+        "enabled": true,
+        "depth": 2,
+        "type": "Other",
+        "rect": {
+          "width": 390,
+          "x": 0,
+          "y": 0,
+          "height": 844
+        },
+        "ref": "e3"
+      },
+      {
+        "depth": 1,
+        "enabled": true,
+        "index": 3,
+        "parentIndex": 0,
+        "rect": {
+          "width": 390,
+          "x": 0,
+          "y": 0,
+          "height": 844
+        },
+        "hittable": false,
+        "type": "Other",
+        "label": "Pause",
+        "ref": "e4"
+      },
+      {
+        "depth": 2,
+        "enabled": true,
+        "index": 4,
+        "parentIndex": 3,
+        "rect": {
+          "width": 36,
+          "x": 4,
+          "y": 51,
+          "height": 40
+        },
+        "hittable": false,
+        "type": "Button",
+        "label": "Pause",
+        "ref": "e5"
+      },
+      {
+        "depth": 2,
+        "enabled": true,
+        "index": 5,
+        "parentIndex": 3,
+        "rect": {
+          "width": 390,
+          "x": 0,
+          "y": 0,
+          "height": 844
+        },
+        "hittable": false,
+        "type": "Other",
+        "label": "You, your move\nYou",
+        "ref": "e6"
+      },
+      {
+        "depth": 3,
+        "enabled": true,
+        "index": 6,
+        "parentIndex": 5,
+        "value": "63",
+        "rect": {
+          "width": 183,
+          "x": 8,
+          "y": 87,
+          "height": 87
+        },
+        "hittable": false,
+        "type": "Other",
+        "label": "You, your move\nYou",
+        "ref": "e7"
+      },
+      {
+        "depth": 3,
+        "enabled": true,
+        "identifier": "ludo-roll-dice",
+        "index": 7,
+        "parentIndex": 5,
+        "rect": {
+          "width": 48,
+          "x": 64,
+          "y": 118,
+          "height": 48
+        },
+        "hittable": false,
+        "type": "Button",
+        "label": "Roll dice",
+        "ref": "e8"
+      },
+      {
+        "depth": 2,
+        "enabled": true,
+        "index": 8,
+        "parentIndex": 3,
+        "rect": {
+          "width": 183,
+          "x": 199,
+          "y": 87,
+          "height": 56
+        },
+        "hittable": false,
+        "type": "StaticText",
+        "label": "Player 2\nPlayer 2",
+        "ref": "e9"
+      },
+      {
+        "depth": 2,
+        "enabled": true,
+        "identifier": "ludo-match-id",
+        "index": 9,
+        "parentIndex": 3,
+        "rect": {
+          "width": 1,
+          "x": 13.75,
+          "y": 310.75,
+          "height": 1
+        },
+        "hittable": false,
+        "type": "StaticText",
+        "label": "0bf034d0-9645-4356-9211-f7095b4c5192",
+        "ref": "e10"
+      },
+      {
+        "depth": 2,
+        "enabled": true,
+        "index": 10,
+        "parentIndex": 3,
+        "rect": {
+          "width": 362.5,
+          "x": 13.75,
+          "y": 310.75,
+          "height": 362.5
+        },
+        "hittable": false,
+        "type": "Other",
+        "ref": "e11"
+      },
+      {
+        "depth": 2,
+        "enabled": true,
+        "identifier": "ludo-local-seat",
+        "index": 11,
+        "parentIndex": 3,
+        "rect": {
+          "width": 1,
+          "x": 15.75,
+          "y": 310.75,
+          "height": 1
+        },
+        "hittable": false,
+        "type": "StaticText",
+        "label": "red",
+        "ref": "e12"
+      },
+      {
+        "depth": 2,
+        "enabled": false,
+        "identifier": "ludo-token-red-0",
+        "index": 12,
+        "parentIndex": 3,
+        "rect": {
+          "width": 22.958333333333336,
+          "x": 38.520833333333336,
+          "y": 331.2916666666667,
+          "height": 31.416666666666686
+        },
+        "hittable": false,
+        "type": "Button",
+        "label": "Token red 0",
+        "ref": "e13"
+      },
+      {
+        "depth": 2,
+        "enabled": false,
+        "identifier": "ludo-token-red-1",
+        "index": 13,
+        "parentIndex": 3,
+        "rect": {
+          "width": 22.95833333333333,
+          "x": 111.02083333333333,
+          "y": 331.2916666666667,
+          "height": 31.416666666666686
+        },
+        "hittable": false,
+        "type": "Button",
+        "label": "Token red 1",
+        "ref": "e14"
+      },
+      {
+        "depth": 2,
+        "enabled": false,
+        "identifier": "ludo-token-green-0",
+        "index": 14,
+        "parentIndex": 3,
+        "rect": {
+          "width": 22.958333333333314,
+          "x": 256.0208333333333,
+          "y": 331.2916666666667,
+          "height": 31.416666666666686
+        },
+        "hittable": false,
+        "type": "Button",
+        "label": "Token green 0",
+        "ref": "e15"
+      },
+      {
+        "depth": 2,
+        "enabled": false,
+        "identifier": "ludo-token-green-1",
+        "index": 15,
+        "parentIndex": 3,
+        "rect": {
+          "width": 22.958333333333314,
+          "x": 328.5208333333333,
+          "y": 331.2916666666667,
+          "height": 31.416666666666686
+        },
+        "hittable": false,
+        "type": "Button",
+        "label": "Token green 1",
+        "ref": "e16"
+      },
+      {
+        "depth": 2,
+        "enabled": false,
+        "identifier": "ludo-token-red-2",
+        "index": 16,
+        "parentIndex": 3,
+        "rect": {
+          "width": 22.958333333333336,
+          "x": 38.520833333333336,
+          "y": 403.7916666666667,
+          "height": 31.416666666666686
+        },
+        "hittable": false,
+        "type": "Button",
+        "label": "Token red 2",
+        "ref": "e17"
+      },
+      {
+        "depth": 2,
+        "enabled": false,
+        "identifier": "ludo-token-red-3",
+        "index": 17,
+        "parentIndex": 3,
+        "rect": {
+          "width": 22.95833333333333,
+          "x": 111.02083333333333,
+          "y": 403.7916666666667,
+          "height": 31.416666666666686
+        },
+        "hittable": false,
+        "type": "Button",
+        "label": "Token red 3",
+        "ref": "e18"
+      },
+      {
+        "depth": 2,
+        "enabled": false,
+        "identifier": "ludo-token-green-2",
+        "index": 18,
+        "parentIndex": 3,
+        "rect": {
+          "width": 22.958333333333314,
+          "x": 256.0208333333333,
+          "y": 403.7916666666667,
+          "height": 31.416666666666686
+        },
+        "hittable": false,
+        "type": "Button",
+        "label": "Token green 2",
+        "ref": "e19"
+      },
+      {
+        "depth": 2,
+        "enabled": false,
+        "identifier": "ludo-token-green-3",
+        "index": 19,
+        "parentIndex": 3,
+        "rect": {
+          "width": 22.958333333333314,
+          "x": 328.5208333333333,
+          "y": 403.7916666666667,
+          "height": 31.416666666666686
+        },
+        "hittable": false,
+        "type": "Button",
+        "label": "Token green 3",
+        "ref": "e20"
+      }
+    ],
+    "truncated": false,
+    "appName": "app.w3dev.ludo.debug",
+    "appBundleId": "app.w3dev.ludo.debug",
+    "visibility": {
+      "partial": false,
+      "visibleNodeCount": 20,
+      "totalNodeCount": 20,
+      "reasons": []
+    },
+    "snapshotQuality": {
+      "state": "healthy",
+      "backend": "tree"
+    },
+    "snapshotDiagnostics": {
+      "stats": {
+        "count": 9,
+        "p50Ms": 198,
+        "p95Ms": 4373,
+        "maxMs": 4373,
+        "slowThresholdMs": 1500,
+        "platform": "ios",
+        "backends": {
+          "xctest": 9
+        }
+      },
+      "warning": "Warning: ios snapshots are slow in this run: p95 4373ms over 9 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon."
+    }
+  }
+}

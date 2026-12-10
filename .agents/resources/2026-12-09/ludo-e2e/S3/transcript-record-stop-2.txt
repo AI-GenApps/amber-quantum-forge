@@ -1,0 +1,4 @@
+Error (COMMAND_FAILED): iOS runner session exited during recording
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh8xvfo-755fac1e
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G3/requests/a6474f8ad0c9224b.ndjson

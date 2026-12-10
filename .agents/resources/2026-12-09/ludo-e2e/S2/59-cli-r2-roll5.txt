@@ -1,0 +1,3 @@
+$ bun run scripts/games/ludo-admin/cli.ts play "0bf034d0-9645-4356-9211-f7095b4c5192" --as "S2A" --strategy first --until "turns:1" --max-seconds "15"
+stopped: timeout after 0 actions (0 rolls), status=active
+error: script "ludo:admin" exited with code 1

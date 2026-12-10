@@ -1,0 +1,7 @@
+$ bun run scripts/games/ludo-admin/cli.ts player new --name "G7B"
+created player 'G7B' subject=1fBlHf5BsFSwlbAGObmM5E44jMz1 env=debug
+$ bun run scripts/games/ludo-admin/cli.ts admin grant --subject "1fBlHf5BsFSwlbAGObmM5E44jMz1	admin=false	crea" --coins "5000"
+error: POST admin/wallet failed: subject must be a non-empty identifier string (max 128 chars) [400 ludo_invalid_command]
+error: script "ludo:admin" exited with code 1
+$ bun run scripts/games/ludo-admin/cli.ts admin grant --subject "1fBlHf5BsFSwlbAGObmM5E44jMz1" --coins "5000"
+granted to 1fBlHf5BsFSwlbAGObmM5E44jMz1: coins=5000 diamonds=0 granted={"coins":5000,"diamonds":0}

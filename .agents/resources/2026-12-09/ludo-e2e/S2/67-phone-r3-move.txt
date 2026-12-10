@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "0bf034d0-9645-4356-9211-f7095b4c5192" --observer "S2A" --strategy first --session "G2"
+phone: moved token 0 (legal: 0)

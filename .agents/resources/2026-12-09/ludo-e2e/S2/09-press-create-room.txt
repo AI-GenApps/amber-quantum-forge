@@ -1,2 +1,0 @@
-Tapped @e13 (195, 746)
-/Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge/.agents/resources/2026-12-09/ludo-e2e/S2/08-room-code-waiting.png

@@ -1,0 +1,253 @@
+{
+  "success": true,
+  "data": {
+    "nodes": [
+      {
+        "depth": 0,
+        "type": "Application",
+        "rect": {
+          "x": 0,
+          "width": 390,
+          "height": 844,
+          "y": 0
+        },
+        "hittable": true,
+        "index": 0,
+        "label": "Ludo Vortex",
+        "enabled": true,
+        "ref": "e1"
+      },
+      {
+        "depth": 1,
+        "type": "Window",
+        "rect": {
+          "x": 0,
+          "width": 390,
+          "height": 844,
+          "y": 0
+        },
+        "parentIndex": 0,
+        "hittable": true,
+        "index": 1,
+        "enabled": true,
+        "ref": "e2"
+      },
+      {
+        "depth": 2,
+        "type": "Other",
+        "rect": {
+          "x": 0,
+          "width": 390,
+          "height": 844,
+          "y": 0
+        },
+        "parentIndex": 1,
+        "hittable": true,
+        "index": 2,
+        "enabled": true,
+        "ref": "e3"
+      },
+      {
+        "depth": 1,
+        "type": "Other",
+        "rect": {
+          "x": 0,
+          "width": 390,
+          "height": 844,
+          "y": 0
+        },
+        "parentIndex": 0,
+        "hittable": false,
+        "index": 3,
+        "label": "Room code",
+        "enabled": true,
+        "ref": "e4"
+      },
+      {
+        "depth": 2,
+        "type": "StaticText",
+        "rect": {
+          "x": 153.55227661132812,
+          "width": 82.89543660481769,
+          "height": 22,
+          "y": 273.5
+        },
+        "parentIndex": 3,
+        "hittable": false,
+        "index": 4,
+        "label": "Room code",
+        "enabled": true,
+        "ref": "e5"
+      },
+      {
+        "depth": 2,
+        "type": "StaticText",
+        "rect": {
+          "x": 91.81801350911458,
+          "width": 102.36399332682292,
+          "height": 26,
+          "y": 322.5
+        },
+        "identifier": "ludo-room-code",
+        "parentIndex": 3,
+        "hittable": false,
+        "index": 5,
+        "label": "UC87KX",
+        "enabled": true,
+        "ref": "e6"
+      },
+      {
+        "depth": 2,
+        "type": "Other",
+        "rect": {
+          "x": 0,
+          "width": 390,
+          "height": 844,
+          "y": 0
+        },
+        "parentIndex": 3,
+        "hittable": false,
+        "index": 6,
+        "label": "Copy room code",
+        "enabled": true,
+        "ref": "e7"
+      },
+      {
+        "depth": 3,
+        "rect": {
+          "x": 202.1819864908854,
+          "width": 48,
+          "height": 48,
+          "y": 311.5
+        },
+        "type": "Button",
+        "parentIndex": 6,
+        "hittable": false,
+        "index": 7,
+        "label": "Copy room code",
+        "enabled": true,
+        "ref": "e8"
+      },
+      {
+        "depth": 3,
+        "rect": {
+          "x": 202.1819864908854,
+          "width": 48,
+          "height": 48,
+          "y": 311.5
+        },
+        "type": "Button",
+        "parentIndex": 6,
+        "hittable": false,
+        "index": 8,
+        "enabled": true,
+        "ref": "e9"
+      },
+      {
+        "depth": 2,
+        "rect": {
+          "x": 0,
+          "width": 390,
+          "height": 844,
+          "y": 0
+        },
+        "type": "Other",
+        "parentIndex": 3,
+        "hittable": false,
+        "index": 9,
+        "label": "Share room code",
+        "enabled": true,
+        "ref": "e10"
+      },
+      {
+        "depth": 3,
+        "rect": {
+          "x": 250.1819864908854,
+          "width": 47.99999999999997,
+          "height": 48,
+          "y": 311.5
+        },
+        "type": "Button",
+        "parentIndex": 9,
+        "hittable": false,
+        "index": 10,
+        "label": "Share room code",
+        "enabled": true,
+        "ref": "e11"
+      },
+      {
+        "depth": 3,
+        "rect": {
+          "x": 250.1819864908854,
+          "width": 47.99999999999997,
+          "height": 48,
+          "y": 311.5
+        },
+        "type": "Button",
+        "parentIndex": 9,
+        "hittable": false,
+        "index": 11,
+        "enabled": true,
+        "ref": "e12"
+      },
+      {
+        "depth": 2,
+        "rect": {
+          "x": 101.08499145507812,
+          "width": 187.82999674479163,
+          "height": 24,
+          "y": 479.5
+        },
+        "type": "StaticText",
+        "parentIndex": 3,
+        "hittable": false,
+        "index": 12,
+        "label": "Waiting for a friend...",
+        "enabled": true,
+        "ref": "e13"
+      },
+      {
+        "depth": 2,
+        "rect": {
+          "x": 48,
+          "width": 294,
+          "height": 56,
+          "y": 527.5
+        },
+        "type": "Button",
+        "parentIndex": 3,
+        "hittable": false,
+        "index": 13,
+        "label": "Cancel",
+        "enabled": true,
+        "ref": "e14"
+      }
+    ],
+    "truncated": false,
+    "appName": "app.w3dev.ludo.debug",
+    "appBundleId": "app.w3dev.ludo.debug",
+    "visibility": {
+      "partial": false,
+      "visibleNodeCount": 14,
+      "totalNodeCount": 14,
+      "reasons": []
+    },
+    "snapshotQuality": {
+      "state": "healthy",
+      "backend": "tree"
+    },
+    "snapshotDiagnostics": {
+      "stats": {
+        "count": 8,
+        "p50Ms": 148,
+        "p95Ms": 226,
+        "maxMs": 226,
+        "slowThresholdMs": 1500,
+        "platform": "ios",
+        "backends": {
+          "xctest": 8
+        }
+      }
+    }
+  }
+}

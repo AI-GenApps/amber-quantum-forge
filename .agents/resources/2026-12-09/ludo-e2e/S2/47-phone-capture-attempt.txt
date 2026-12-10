@@ -1,2 +1,0 @@
-error: Timed out after 6000ms waiting for the phone's action to land
-error: script "ludo:admin" exited with code 1

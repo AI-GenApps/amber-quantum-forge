@@ -1,0 +1,126 @@
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=1
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:25.309Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0  <- TURN
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=2
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:27.675Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0  <- TURN
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=3
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:29.835Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0  <- TURN
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=0
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:32.023Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0  <- TURN
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=1
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:34.032Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0  <- TURN
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=2
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:36.042Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0  <- TURN
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=3
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:38.190Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0  <- TURN
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=0
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:40.220Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0  <- TURN
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=2
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:44.183Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0  <- TURN
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=0
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:46.102Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0  <- TURN
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=2
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:48.206Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0  <- TURN
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=0
+match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T08:15:50.877Z
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0  <- TURN
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+---
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=3
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=0
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=1
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=2
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=3
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=0
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=1
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=2
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25"
+expired turn on match 2e48e9a6-aa38-4fb5-8901-f2fc79a20f25: status=active phase=awaiting_roll current_player_index=3

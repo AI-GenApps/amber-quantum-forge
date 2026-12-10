@@ -1,6 +1,20 @@
 Page: app.w3dev.ludo.debug
 App: app.w3dev.ludo.debug
-Snapshot: 3 nodes
+Snapshot: 17 nodes
 @e1 [application] "Ludo Vortex"
   @e2 [window]
     @e3 [other]
+      @e4 [other] "Ludo Vortex"
+        @e5 [image]
+        @e6 [image] "Ludo Vortex"
+        @e7 [button] "Avatar: red face"
+        @e8 [button] "Daily rewards, reward ready to claim"
+        @e9 [button] "Store"
+        @e10 [text] "Phone"
+        @e11 [text] "0"
+        @e12 [text] "0"
+        @e13 [button] "Computer"
+        @e14 [text] "1"
+        @e15 [button] "Pass N Play"
+        @e16 [button] "Play with Friends"
+        @e17 [button] "Online"

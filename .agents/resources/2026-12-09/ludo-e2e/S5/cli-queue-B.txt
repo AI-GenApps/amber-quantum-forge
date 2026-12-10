@@ -1,3 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts queue --as "G4S5B" --seats "2" --timeout "60"
-queued: ticket bf2a14bc-984f-4f18-abd5-8da6534093ba (searching)
-matched: match c695cebc-8806-45d0-b425-5e2e79d5058c

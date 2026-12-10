@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts room join "JI0ZWA" --as "G6B"
+joined room JI0ZWA: match 7468b1cc-ab28-4d82-adc2-bc9aa8e53d43 status=active players=2

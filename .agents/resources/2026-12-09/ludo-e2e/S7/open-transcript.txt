@@ -1,4 +1,0 @@
-Opened: app.w3dev.ludo.debug
-Session state: /Users/ashutosh/.agent-device/sessions/G5
-Opened: app.w3dev.ludo.debug
-Session state: /Users/ashutosh/.agent-device/sessions/G5

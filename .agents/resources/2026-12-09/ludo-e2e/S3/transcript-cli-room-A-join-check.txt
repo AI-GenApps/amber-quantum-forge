@@ -1,3 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts room join "CMI5SA" --as "S3A"
-error: POST /rooms/:code/join failed: Match is not accepting new players [409 ludo_match_not_joinable]
-error: script "ludo:admin" exited with code 1

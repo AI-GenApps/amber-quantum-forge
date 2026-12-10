@@ -1,0 +1,33 @@
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 26 nodes
+@e1 [application] "Ludo Vortex"
+@e2 [window]
+@e3 [button] "Pause"
+@e4 [other] "You, your move
+You"
+@e5 [button] "Roll dice"
+@e6 [text] "Bot 2
+Bot 2"
+@e7 [text] "0dbeb93d-1eea-426c-bb9e-7f2a513e67f1"
+@e8 [text] "red"
+@e9 [button] "Token red 0" [disabled]
+@e10 [button] "Token red 1" [disabled]
+@e11 [button] "Token green 0" [disabled]
+@e12 [button] "Token green 1" [disabled]
+@e13 [button] "Token red 2" [disabled]
+@e14 [button] "Token red 3" [disabled]
+@e15 [button] "Token green 2" [disabled]
+@e16 [button] "Token blue 0" [disabled]
+@e17 [button] "Token blue 1" [disabled]
+@e18 [button] "Token yellow 0" [disabled]
+@e19 [button] "Token blue 2" [disabled]
+@e20 [button] "Token green 3" [disabled]
+@e21 [button] "Token blue 3" [disabled]
+@e22 [button] "Token yellow 1" [disabled]
+@e23 [button] "Token yellow 2" [disabled]
+@e24 [button] "Token yellow 3" [disabled]
+@e25 [text] "Bot 4
+Bot 4"
+@e26 [text] "Bot 3
+Bot 3"

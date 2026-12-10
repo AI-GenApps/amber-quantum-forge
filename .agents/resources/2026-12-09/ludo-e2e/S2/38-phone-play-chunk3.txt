@@ -1,3 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts phone play "9d179955-5e69-430c-a506-b4e6d7b719e3" --observer "G2A" --strategy aggressive --until "turns:1" --max-seconds "150"
-phone turn 1: rolled (no legal move or turn passed; see match state)
-stopped after 1 phone turns
