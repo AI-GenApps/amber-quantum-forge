@@ -1,0 +1,3 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone turn "8969b3de-2f9a-461e-b085-2913854347be" --observer "R6A" --session "R6" --strategy aggressive --settle-ms "8000"
+phone action unconfirmed: rolled 6, move token 0 unconfirmed after 8000ms; match is active, phase=awaiting_move, seat on turn=0
+error: script "ludo:admin" exited with code 4

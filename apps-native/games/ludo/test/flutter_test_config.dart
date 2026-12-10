@@ -15,6 +15,8 @@ import 'dart:async';
 import 'package:flutter/services.dart' show ByteData, FontLoader, rootBundle;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ludo/src/net/ludo_net_log.dart' show ludoNetLogSinkForTest;
+
 import 'support/linux_goldens.dart';
 
 /// Font family name -> asset path, matching `pubspec.yaml`'s `fonts:`
@@ -27,6 +29,8 @@ const Map<String, List<String>> _bundledFonts = {
 Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   useLinuxOnlyGoldens();
+  // Keeps the device-log diagnostics (`ludo-net: ...`) out of test output.
+  ludoNetLogSinkForTest = (_) {};
   await _loadAppFonts();
   await testMain();
 }

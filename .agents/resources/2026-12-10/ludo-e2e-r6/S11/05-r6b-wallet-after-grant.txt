@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts player wallet "R6B"
+R6B: coins=2000 diamonds=0 level=1 xp=0/100

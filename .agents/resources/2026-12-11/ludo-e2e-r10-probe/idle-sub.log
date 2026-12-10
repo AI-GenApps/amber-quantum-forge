@@ -1,0 +1,17 @@
+Dec 11 01:46:29.430752 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: deeplink received stream 4VFO9W
+Dec 11 01:46:29.431307 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: deeplink delivered 4VFO9W
+Dec 11 01:46:29.431676 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: deeplink handled 4VFO9W (opening Join sheet)
+Dec 11 01:46:29.434974 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: deeplink received stream 4VFO9W
+Dec 11 01:46:29.435244 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: deeplink dropped duplicate 4VFO9W
+Dec 11 01:46:29.448751 Runner[9110] <Notice>: ludo-probe native #17 status=401 total=6077ms
+Dec 11 01:46:31.015733 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET wallet 200 1583ms srv=6ms
+Dec 11 01:46:31.801210 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET profile 200 784ms srv=4ms
+Dec 11 01:46:31.802156 Runner[9110] <Notice>: ludo-probe native #18 status=401 total=795ms
+Dec 11 01:46:41.928914 Runner[9110] <Notice>: ludo-probe native #19 status=401 total=8577ms
+Dec 11 01:46:46.624798 Runner[9110] <Notice>: ludo-probe native #20 status=401 total=3141ms
+Dec 11 01:46:51.332270 Runner[9110] <Notice>: ludo-probe native #21 status=401 total=3126ms
+Dec 11 01:47:03.064002 Runner[9110] <Notice>: ludo-probe native #22 status=401 total=10150ms
+Dec 11 01:47:13.078665 Runner[9110] <Notice>: ludo-probe native #23 status=401 total=8441ms
+Dec 11 01:47:20.274424 Runner[9110] <Notice>: ludo-probe native #24 status=401 total=5634ms
+Dec 11 01:47:23.177121 Runner[9110] <Notice>: ludo-probe native #25 status=401 total=1310ms
+Dec 11 01:47:25.677592 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http POST /api/games/ludo/debug/rooms/4VFO9W/join headers@5424ms body@5425ms total=5425ms proto=h2 reused

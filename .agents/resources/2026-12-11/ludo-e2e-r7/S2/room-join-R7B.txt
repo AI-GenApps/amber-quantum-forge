@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts room join "3HJEND" --as "R7B"
+joined room 3HJEND: match 9fdc4bac-544c-4700-a656-54a4744ea635 status=active players=2

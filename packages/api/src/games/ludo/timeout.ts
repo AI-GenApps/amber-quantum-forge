@@ -25,6 +25,21 @@ export function computeTurnDeadline(nowIso: string): string {
   return new Date(Date.parse(nowIso) + LUDO_TURN_TIMEOUT_MS).toISOString();
 }
 
+/**
+ * Extra time on a match's very first turn. The match turns active on the
+ * last join, but the players still have to notice (a ticket/room poll, a
+ * match read, the board opening) before seat 0 can roll. In ludo-e2e r4 S2
+ * that took 9-46 s and the host's first 30 s turn expired every time.
+ */
+export const LUDO_FIRST_TURN_GRACE_MS = 15_000;
+
+/** The deadline of a match's first turn: a normal turn plus `LUDO_FIRST_TURN_GRACE_MS`. */
+export function computeFirstTurnDeadline(nowIso: string): string {
+  return new Date(
+    Date.parse(nowIso) + LUDO_TURN_TIMEOUT_MS + LUDO_FIRST_TURN_GRACE_MS,
+  ).toISOString();
+}
+
 export interface LudoTimeoutContext {
   /** The reconstructed engine state, as of right now (before any timeout is applied). */
   readonly matchState: LudoMatchState;
@@ -46,6 +61,14 @@ export interface LudoTimeoutContext {
    * existing forfeit-on-three-misses behavior unchanged.
    */
   readonly botFillEligibleSeats?: ReadonlySet<number>;
+  /**
+   * Seats forfeited by their *first* missed deadline instead of the
+   * `LUDO_FORFEIT_MISS_THRESHOLD`th: on a coin table, a human seat that has
+   * never rolled (it never connected; see `coin-forfeit.ts`). Its miss
+   * count jumps straight to the threshold, so every later check treats it
+   * exactly like a seat forfeited by three misses.
+   */
+  readonly forfeitOnFirstMissSeats?: ReadonlySet<number>;
 }
 
 export interface LudoTimeoutOutcome {
@@ -92,6 +115,9 @@ export function applyTimeoutIfExpired(ctx: LudoTimeoutContext): LudoTimeoutOutco
   const events: LudoReplayEvent[] = [{ type: "turnTimedOut", seat: timedOutSeat }];
   const missCounts = [...ctx.missCounts];
   missCounts[timedOutSeat] = (missCounts[timedOutSeat] ?? 0) + 1;
+  if (ctx.forfeitOnFirstMissSeats?.has(timedOutSeat)) {
+    missCounts[timedOutSeat] = Math.max(missCounts[timedOutSeat], LUDO_FORFEIT_MISS_THRESHOLD);
+  }
 
   const forfeitedSeats: number[] = [];
   const botFilledSeats: number[] = [];

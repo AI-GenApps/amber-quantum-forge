@@ -3,6 +3,7 @@ import type { LudoEnvironment } from "./contracts";
 import { getEconomyConfig } from "./economy-config";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import {
+  LudoIdempotencyConflictError,
   LudoTicketForbiddenError,
   LudoTicketNotCancellableError,
   LudoTicketNotFoundError,
@@ -18,6 +19,7 @@ import {
   resetPollSweepThrottleForTest,
   sweepMatchmaking,
   ticketDueForBotFill,
+  ticketIdForIdempotencyKey,
 } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
 import type { LudoLockResult, LudoState, LudoStore } from "./store";
@@ -75,6 +77,96 @@ describe("createTicket", () => {
     expect(second.ticket.ticketId).toBe(first.ticket.ticketId);
     const all = store.snapshot(ENVIRONMENT).matchmakingTickets;
     expect(all).toHaveLength(1);
+  });
+});
+
+describe("createTicket idempotency-key replay (ludo-e2e r4 S11)", () => {
+  it("a retried create returns the original ticket even after it was matched", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    for (const subject of ["cli", "phone"]) {
+      await economyStore.appendLedgerEntry(ENVIRONMENT, {
+        subject,
+        currency: "coins",
+        delta: 5000,
+        reason: "starter_grant",
+        idempotencyKey: `grant:${subject}`,
+        now: new Date().toISOString(),
+      });
+    }
+    const input = (subject: string, idempotencyKey: string) => ({
+      subject,
+      mode: "classic" as const,
+      seatTarget: 2,
+      idempotencyKey,
+      coinTier: "low" as const,
+    });
+    await createTicket(store, ENVIRONMENT, input("cli", "cli-key"));
+    // The phone's create pairs inline and runs past the client timeout...
+    const first = await createTicket(store, ENVIRONMENT, input("phone", "phone-key"));
+    await sweepMatchmaking(store, ENVIRONMENT, undefined, { economyStore });
+    // ...so the client retries the same create with the same key.
+    const retry = await createTicket(store, ENVIRONMENT, input("phone", "phone-key"));
+
+    expect(retry.idempotent).toBe(true);
+    expect(retry.ticket.ticketId).toBe(first.ticket.ticketId);
+    expect(retry.ticket.status).toBe("matched");
+    expect(retry.ticket.matchedMatchId).toBeTruthy();
+    const phoneTickets = store
+      .snapshot(ENVIRONMENT)
+      .matchmakingTickets.filter((t) => t.subject === "phone");
+    expect(phoneTickets).toHaveLength(1);
+  });
+
+  it("derives a stable, subject-bound, UUID-shaped ticket id from the key", () => {
+    const id = ticketIdForIdempotencyKey("alice", "k1");
+    expect(id).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-5[0-9a-f]{3}-a[0-9a-f]{3}-[0-9a-f]{12}$/);
+    expect(ticketIdForIdempotencyKey("alice", "k1")).toBe(id);
+    expect(ticketIdForIdempotencyKey("bob", "k1")).not.toBe(id);
+    expect(ticketIdForIdempotencyKey("alice", "k2")).not.toBe(id);
+  });
+
+  it.each([
+    ["mode", { mode: "quick" as const }],
+    ["seat target", { seatTarget: 4 }],
+    ["coin tier", { coinTier: "mid" as const }],
+    ["free play vs coin tier", { coinTier: undefined }],
+  ])("a replay of the same key with a different %s is a 409 conflict", async (_label, change) => {
+    const store = new InMemoryLudoStore();
+    const input = {
+      subject: "alice",
+      mode: "classic" as const,
+      seatTarget: 2,
+      idempotencyKey: "k1",
+      coinTier: "low" as const,
+    };
+    await createTicket(store, ENVIRONMENT, input);
+    const replay = createTicket(store, ENVIRONMENT, { ...input, ...change });
+    await expect(replay).rejects.toBeInstanceOf(LudoIdempotencyConflictError);
+    await expect(replay).rejects.toMatchObject({ status: 409 });
+    const tickets = store.snapshot(ENVIRONMENT).matchmakingTickets;
+    expect(tickets).toHaveLength(1);
+    expect(tickets[0]).toMatchObject({ mode: "classic", seatTarget: 2, coinTier: "low" });
+  });
+
+  it("a new key after a finished search queues a fresh ticket", async () => {
+    const store = new InMemoryLudoStore();
+    const first = await createTicket(store, ENVIRONMENT, {
+      subject: "alice",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "search-1",
+    });
+    await cancelTicket(store, ENVIRONMENT, "alice", first.ticket.ticketId);
+    const second = await createTicket(store, ENVIRONMENT, {
+      subject: "alice",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "search-2",
+    });
+    expect(second.idempotent).toBe(false);
+    expect(second.ticket.ticketId).not.toBe(first.ticket.ticketId);
+    expect(second.ticket.status).toBe("searching");
   });
 });
 

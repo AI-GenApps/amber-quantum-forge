@@ -1,0 +1,12 @@
+$ bun run scripts/games/ludo-admin/cli.ts admin grant --subject "0XOgMgPc9Gh7uauvMOZZRRE5f1A2" --coins "5000"
+granted to 0XOgMgPc9Gh7uauvMOZZRRE5f1A2: coins=15100 diamonds=0 granted={"coins":5000,"diamonds":0}
+EXIT=0
+$ bun run scripts/games/ludo-admin/cli.ts admin grant --subject "R3B" --coins "5000"
+granted to tvprPmRiKTUuSHJ9FCfCETK7jVA2: coins=5000 diamonds=0 granted={"coins":5000,"diamonds":0}
+EXIT=0
+$ bun run scripts/games/ludo-admin/cli.ts player wallet "R3B"
+R3B: coins=5000 diamonds=0 level=1 xp=0/100
+$ bun run scripts/games/ludo-admin/cli.ts player wallet "0XOgMgPc9Gh7uauvMOZZRRE5f1A2"
+error: Unknown player '0XOgMgPc9Gh7uauvMOZZRRE5f1A2'. Create it with: player new --name 0XOgMgPc9Gh7uauvMOZZRRE5f1A2
+error: script "ludo:admin" exited with code 1
+EXIT=0

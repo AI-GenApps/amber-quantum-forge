@@ -1,0 +1,2 @@
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T18:08:02.672Z
+seat 1 green subject=ooNjD8TbnXZZo90uVMooY1rD1P42 captures=0  <- TURN

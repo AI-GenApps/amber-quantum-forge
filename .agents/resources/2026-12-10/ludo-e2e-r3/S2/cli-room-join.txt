@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts room join WYXORN --as "R3A"
+joined room WYXORN: match be717d7b-eee3-465a-bf49-ec33eb6e0a88 status=active players=2

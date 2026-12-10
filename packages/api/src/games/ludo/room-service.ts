@@ -37,7 +37,7 @@ import {
   LudoRoomNotFoundError,
 } from "./errors";
 import { createMatch, joinMatch, type LudoServiceDependencies } from "./service";
-import type { LudoRoomRow, LudoStore } from "./store";
+import { LUDO_NO_MATCH_SCOPE, type LudoRoomRow, type LudoStore, ludoRoomScope } from "./store";
 
 /** Default room fill window, overridable via `LUDO_ROOM_EXPIRY_HOURS`. */
 const LUDO_ROOM_EXPIRY_DEFAULT_HOURS = 24;
@@ -124,61 +124,79 @@ export async function createRoom(
 ): Promise<CreateRoomResult> {
   const generateCode = dependencies.roomCodeGenerator ?? generateRoomCode;
 
-  return store.transact(environment, async (state) => {
-    const nowIso = new Date().toISOString();
-    const nowMs = Date.parse(nowIso);
+  // One transaction per code candidate, each loading only the owner's rooms
+  // (for the dedup below) and the room holding the candidate code (for the
+  // collision check), never every room/match/roster of the environment. A
+  // collision (36^6 codes) is so rare that retrying in a new transaction
+  // costs nothing in practice.
+  for (let attempt = 0; attempt < ROOM_CODE_MAX_ATTEMPTS; attempt++) {
+    const candidate = generateCode();
+    const created = await createRoomWithCode(store, environment, input, candidate);
+    if (created) return created;
+  }
+  throw new LudoRoomCodeExhaustedError();
+}
 
-    const existing = state.rooms.find(
-      (r) =>
-        r.ownerSubject === input.subject &&
-        r.mode === input.mode &&
-        r.seatTarget === input.seatTarget &&
-        (r.coinTier ?? undefined) === input.coinTier &&
-        r.matchId === null &&
-        Date.parse(r.expiresAt) > nowMs,
-    );
-    if (existing) {
-      return {
-        room: toContractRoom(existing, nowMs),
-        inviteLink: ludoRoomInviteLink(existing.roomCode),
-        idempotent: true,
-      };
-    }
+/** `createRoom`'s transaction for one code candidate: the owner's open room
+ * (idempotent replay), a new room, or `null` when `candidate` is taken. */
+async function createRoomWithCode(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  input: CreateRoomInput,
+  candidate: string,
+): Promise<CreateRoomResult | null> {
+  return store.transact(
+    environment,
+    async (state) => {
+      const nowIso = new Date().toISOString();
+      const nowMs = Date.parse(nowIso);
 
-    let roomCode: string | null = null;
-    for (let attempt = 0; attempt < ROOM_CODE_MAX_ATTEMPTS; attempt++) {
-      const candidate = generateCode();
+      const existing = state.rooms.find(
+        (r) =>
+          r.ownerSubject === input.subject &&
+          r.mode === input.mode &&
+          r.seatTarget === input.seatTarget &&
+          (r.coinTier ?? undefined) === input.coinTier &&
+          r.matchId === null &&
+          Date.parse(r.expiresAt) > nowMs,
+      );
+      if (existing) {
+        return {
+          room: toContractRoom(existing, nowMs),
+          inviteLink: ludoRoomInviteLink(existing.roomCode),
+          idempotent: true,
+        };
+      }
+
       // Collision-checked against unexpired rooms only: an expired code is
-      // free to reissue.
+      // free to reissue (its row is overwritten).
       const collides = state.rooms.some(
         (r) => r.roomCode === candidate && Date.parse(r.expiresAt) > nowMs,
       );
-      if (!collides) {
-        roomCode = candidate;
-        break;
-      }
-    }
-    if (roomCode === null) throw new LudoRoomCodeExhaustedError();
+      if (collides) return null;
+      const roomCode = candidate;
 
-    const row: LudoRoomRow = {
-      roomCode,
-      environment,
-      ownerSubject: input.subject,
-      mode: input.mode,
-      seatTarget: input.seatTarget,
-      matchId: null,
-      coinTier: input.coinTier ?? null,
-      createdAt: nowIso,
-      expiresAt: new Date(nowMs + resolveRoomExpiryMs()).toISOString(),
-    };
-    state.rooms.push(row);
+      const row: LudoRoomRow = {
+        roomCode,
+        environment,
+        ownerSubject: input.subject,
+        mode: input.mode,
+        seatTarget: input.seatTarget,
+        matchId: null,
+        coinTier: input.coinTier ?? null,
+        createdAt: nowIso,
+        expiresAt: new Date(nowMs + resolveRoomExpiryMs()).toISOString(),
+      };
+      state.rooms.push(row);
 
-    return {
-      room: toContractRoom(row, nowMs),
-      inviteLink: ludoRoomInviteLink(roomCode),
-      idempotent: false,
-    };
-  });
+      return {
+        room: toContractRoom(row, nowMs),
+        inviteLink: ludoRoomInviteLink(roomCode),
+        idempotent: false,
+      };
+    },
+    ludoRoomScope([candidate], [input.subject]),
+  );
 }
 
 /**
@@ -194,12 +212,16 @@ export async function getRoom(
   subject: string,
   roomCode: string,
 ): Promise<{ room: LudoRoom }> {
-  return store.read(environment, async (state) => {
-    const row = state.rooms.find((r) => r.roomCode === roomCode);
-    if (!row) throw new LudoRoomNotFoundError(roomCode);
-    if (row.ownerSubject !== subject) throw new LudoRoomForbiddenError();
-    return { room: toContractRoom(row, Date.now()) };
-  });
+  return store.read(
+    environment,
+    async (state) => {
+      const row = state.rooms.find((r) => r.roomCode === roomCode);
+      if (!row) throw new LudoRoomNotFoundError(roomCode);
+      if (row.ownerSubject !== subject) throw new LudoRoomForbiddenError();
+      return { room: toContractRoom(row, Date.now()) };
+    },
+    ludoRoomScope([roomCode]),
+  );
 }
 
 export interface JoinRoomInput {
@@ -226,9 +248,13 @@ export async function joinRoom(
   input: JoinRoomInput,
   dependencies: LudoServiceDependencies = {},
 ): Promise<JoinRoomResult> {
+  // Only this room's row: every load below is keyed by the room code or by
+  // its one match, never the environment's whole room/match/roster tables.
+  const roomScope = ludoRoomScope([input.roomCode]);
   const roomSnapshot = await store.read(
     environment,
     async (state) => state.rooms.find((r) => r.roomCode === input.roomCode) ?? null,
+    roomScope,
   );
   if (!roomSnapshot) throw new LudoRoomNotFoundError(input.roomCode);
 
@@ -246,6 +272,10 @@ export async function joinRoom(
   }
 
   let matchId = roomSnapshot.matchId;
+  // A room's row never changes once bound to its match (`sweepExpiredRooms`
+  // only removes unbound rooms), so the snapshot or the row bound below is
+  // the room as it stands after the join: no re-read needed.
+  let room: LudoRoomRow | null = roomSnapshot;
   if (!matchId && roomSnapshot.coinTier) {
     // First join of a coin-tier room debits the *owner's* stake (via
     // `createMatch`) before the joiner's own debit. Check the joiner can
@@ -280,14 +310,20 @@ export async function joinRoom(
       },
       "room",
       dependencies,
+      // The join below publishes the match once it holds both seats.
+      { publish: false },
     );
     matchId = created.matchState.matchId;
 
-    await store.transact(environment, async (state) => {
-      const row = state.rooms.find((r) => r.roomCode === roomSnapshot.roomCode);
-      if (row && !row.matchId) row.matchId = matchId as string;
-      return undefined;
-    });
+    room = await store.transact(
+      environment,
+      async (state) => {
+        const row = state.rooms.find((r) => r.roomCode === roomSnapshot.roomCode);
+        if (row && !row.matchId) row.matchId = matchId as string;
+        return row ? { ...row } : null;
+      },
+      roomScope,
+    );
   }
 
   const joinResult = await joinMatch(
@@ -301,13 +337,12 @@ export async function joinRoom(
     dependencies,
   );
 
-  const room = await store.read(environment, async (state) => {
-    const row = state.rooms.find((r) => r.roomCode === input.roomCode);
-    if (!row) throw new LudoRoomNotFoundError(input.roomCode);
-    return toContractRoom(row);
-  });
-
-  return { room, matchState: joinResult.matchState, idempotent: joinResult.idempotent };
+  if (!room) throw new LudoRoomNotFoundError(input.roomCode);
+  return {
+    room: toContractRoom(room),
+    matchState: joinResult.matchState,
+    idempotent: joinResult.idempotent,
+  };
 }
 
 export interface SweepRoomsResult {
@@ -330,13 +365,17 @@ export async function sweepExpiredRooms(
   limit: number = LUDO_ROOM_SWEEP_LIMIT,
 ): Promise<SweepRoomsResult> {
   const nowMs = now.getTime();
-  return store.transact(environment, async (state) => {
-    const candidates = state.rooms
-      .filter((r) => r.matchId === null && Date.parse(r.expiresAt) <= nowMs)
-      .slice(0, limit);
-    if (candidates.length === 0) return { expired: 0 };
-    const removedCodes = new Set(candidates.map((r) => r.roomCode));
-    state.rooms = state.rooms.filter((r) => !removedCodes.has(r.roomCode));
-    return { expired: candidates.length };
-  });
+  return store.transact(
+    environment,
+    async (state) => {
+      const candidates = state.rooms
+        .filter((r) => r.matchId === null && Date.parse(r.expiresAt) <= nowMs)
+        .slice(0, limit);
+      if (candidates.length === 0) return { expired: 0 };
+      const removedCodes = new Set(candidates.map((r) => r.roomCode));
+      state.rooms = state.rooms.filter((r) => !removedCodes.has(r.roomCode));
+      return { expired: candidates.length };
+    },
+    LUDO_NO_MATCH_SCOPE,
+  );
 }

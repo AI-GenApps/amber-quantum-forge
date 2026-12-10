@@ -106,11 +106,180 @@ export interface LudoState {
  * holder had the lock and `operation` never ran. */
 export type LudoLockResult<T> = { acquired: true; value: T } | { acquired: false };
 
+/**
+ * Narrows what a `read`/`transact` loads. `ludo_events` and `ludo_commands`
+ * grow without bound (every roll and move of every match ever played), so a
+ * whole-environment load costs megabytes per request (ludo-e2e r4: ~5 MB
+ * and 18k events in debug). With a scope, `events`, `commands` and
+ * `debugDice` hold only the rows of `matchIds` (an empty list loads none),
+ * plus any command whose idempotency key is in `commandKeys` (whatever its
+ * match). `matches`, `players`, `matchmakingTickets` and `rooms` are loaded
+ * in full unless `matchRowsOnly` is set: then `matches` and `players` hold
+ * only the scoped matches' rows, `matchmakingTickets` only tickets matched
+ * into them and `rooms` only rooms bound to them (`ludo_matches` and
+ * `ludo_players` also grow with every match ever played).
+ *
+ * Contract for the operation: it may read and append events/commands only
+ * for the scoped matches (or for a match it creates itself). It must never
+ * search `events`/`commands` across matches, since out-of-scope rows are
+ * simply absent. Omit the scope for any such operation. With
+ * `matchRowsOnly` it must also never look at another match's row, roster,
+ * ticket or room.
+ */
+export interface LudoStateScope {
+  readonly matchIds: readonly string[];
+  /** Commands to load by idempotency key, from any match. */
+  readonly commandKeys?: readonly string[];
+  /** Load only the scoped matches' match/player/ticket/room rows. */
+  readonly matchRowsOnly?: boolean;
+  /**
+   * Load no `matchmakingTickets` or `debugDice` rows at all, and `rooms` only
+   * by `roomCodes`/`roomOwners` below (never by match). For operations that
+   * only touch matches, rosters, events and commands (`joinMatch`,
+   * `createMatch`) or rooms looked up by code/owner: each skipped table is a
+   * query (two of them unindexed scans) per transaction. The operation must
+   * not read or write the skipped rows.
+   */
+  readonly matchTablesOnly?: boolean;
+  /** Rooms to load by code, in addition to whatever the rest of the scope loads. */
+  readonly roomCodes?: readonly string[];
+  /** Rooms to load by owner, in addition to whatever the rest of the scope loads. */
+  readonly roomOwners?: readonly string[];
+  /**
+   * With `matchRowsOnly`: also load the match and player rows (only those,
+   * never their events, commands, tickets or rooms) of every match whose
+   * status is in `statuses` and in which `subject` holds a seat. Resolved by
+   * the store through the `ludo_players` subject index, so "my live matches"
+   * never loads the environment. Read-only use (`GET .../matches/active`).
+   */
+  readonly seatedIn?: { readonly subject: string; readonly statuses: readonly string[] };
+  /**
+   * Match ids `seatedIn` resolved to, set by the store itself (never by a
+   * caller): their match and player rows are in scope, nothing else of them.
+   */
+  readonly seatedMatchIds?: readonly string[];
+}
+
+/** Scope for operations that touch no match's events or commands (tickets, rooms, rosters). */
+export const LUDO_NO_MATCH_SCOPE: LudoStateScope = { matchIds: [] };
+
+/** Scope for operations confined to one match: its own rows only. */
+export function ludoMatchScope(matchId: string): LudoStateScope {
+  return { matchIds: [matchId], matchRowsOnly: true };
+}
+
+/** Scope for room operations: only the named rooms (by code and/or owner), no other row. */
+export function ludoRoomScope(
+  roomCodes: readonly string[],
+  roomOwners: readonly string[] = [],
+): LudoStateScope {
+  return { matchIds: [], matchRowsOnly: true, matchTablesOnly: true, roomCodes, roomOwners };
+}
+
+/** Scope for roster changes of one match (`joinMatch`): its match, players, events and commands. */
+export function ludoMatchRosterScope(matchId: string): LudoStateScope {
+  return { matchIds: [matchId], matchRowsOnly: true, matchTablesOnly: true };
+}
+
+/** Scope for "the caller's live matches": the match and player rows of every
+ * match in one of `statuses` where `subject` holds a seat, and nothing else. */
+export function ludoSeatedMatchesScope(
+  subject: string,
+  statuses: readonly string[],
+): LudoStateScope {
+  return {
+    matchIds: [],
+    matchRowsOnly: true,
+    matchTablesOnly: true,
+    seatedIn: { subject, statuses },
+  };
+}
+
+/** Match ids a `seatedIn` scope covers in `state` (the in-memory resolution of
+ * what `DrizzleLudoStore` asks the `ludo_players` subject index for). */
+export function seatedMatchIdsIn(
+  state: Pick<LudoState, "matches" | "players">,
+  seatedIn: NonNullable<LudoStateScope["seatedIn"]>,
+): string[] {
+  const statuses = new Set(seatedIn.statuses);
+  const live = new Set(state.matches.filter((m) => statuses.has(m.status)).map((m) => m.matchId));
+  const ids = state.players
+    .filter((p) => p.subject === seatedIn.subject && live.has(p.matchId))
+    .map((p) => p.matchId);
+  return Array.from(new Set(ids));
+}
+
+/** Whether a match or player row of `matchId` is visible under `scope`
+ * (the scoped matches plus any `seatedMatchIds`). */
+export function isMatchRowInScope(
+  scope: LudoStateScope | undefined,
+  matchId: string | null,
+): boolean {
+  if (!scope?.matchRowsOnly) return true;
+  if (matchId === null) return false;
+  return scope.matchIds.includes(matchId) || (scope.seatedMatchIds ?? []).includes(matchId);
+}
+
+/** Like `isMatchRowInScope`, but for rows hanging off a match (tickets,
+ * rooms): `seatedMatchIds` never brings those in. */
+function isMatchChildRowInScope(
+  scope: LudoStateScope | undefined,
+  matchId: string | null,
+): boolean {
+  if (!scope?.matchRowsOnly) return true;
+  return matchId !== null && scope.matchIds.includes(matchId);
+}
+
+/** Whether a matchmaking ticket is visible under `scope`. */
+export function isTicketInScope(
+  scope: LudoStateScope | undefined,
+  ticket: { matchedMatchId: string | null },
+): boolean {
+  return !scope?.matchTablesOnly && isMatchChildRowInScope(scope, ticket.matchedMatchId);
+}
+
+/** Whether a room is visible under `scope`. */
+export function isRoomInScope(
+  scope: LudoStateScope | undefined,
+  room: { roomCode: string; ownerSubject: string; matchId: string | null },
+): boolean {
+  if (!scope) return true;
+  if ((scope.roomCodes ?? []).includes(room.roomCode)) return true;
+  if ((scope.roomOwners ?? []).includes(room.ownerSubject)) return true;
+  return !scope.matchTablesOnly && isMatchChildRowInScope(scope, room.matchId);
+}
+
+/** Whether a debug-dice row is visible under `scope`. */
+export function isDebugDiceInScope(
+  scope: LudoStateScope | undefined,
+  row: { matchId: string },
+): boolean {
+  if (!scope) return true;
+  return !scope.matchTablesOnly && scope.matchIds.includes(row.matchId);
+}
+
+/** Whether a command row is visible under `scope`. */
+export function isCommandInScope(
+  scope: LudoStateScope | undefined,
+  command: { matchId: string; idempotencyKey: string },
+): boolean {
+  if (!scope) return true;
+  return (
+    scope.matchIds.includes(command.matchId) ||
+    (scope.commandKeys ?? []).includes(command.idempotencyKey)
+  );
+}
+
 export interface LudoStore {
-  read<T>(environment: LudoEnvironment, operation: (state: LudoState) => Promise<T>): Promise<T>;
+  read<T>(
+    environment: LudoEnvironment,
+    operation: (state: LudoState) => Promise<T>,
+    scope?: LudoStateScope,
+  ): Promise<T>;
   transact<T>(
     environment: LudoEnvironment,
     operation: (state: LudoState) => Promise<T>,
+    scope?: LudoStateScope,
   ): Promise<T>;
   /**
    * Runs `operation` only if no other caller (in any server instance)
@@ -163,5 +332,27 @@ export class UnavailableLudoStore implements LudoStore {
 
   async tryWithLock<T>(): Promise<LudoLockResult<T>> {
     throw new LudoStorageError("No Ludo database is configured");
+  }
+}
+
+/**
+ * Re-runs `operation` (a whole `transact`) when it loses a match-row
+ * revision race (`ludo_match_conflict`). The loser rolled back without
+ * writing anything, so re-running it against the winner's committed state
+ * is safe: a duplicate command then sees its own idempotency key or the new
+ * turn/phase, instead of surfacing an opaque 503. Bounded, since a match
+ * only ever has a handful of concurrent writers.
+ */
+export async function retryOnMatchConflict<T>(
+  operation: () => Promise<T>,
+  maxAttempts = 3,
+): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await operation();
+    } catch (cause) {
+      const conflict = cause instanceof LudoStorageError && cause.code === "ludo_match_conflict";
+      if (!conflict || attempt >= maxAttempts) throw cause;
+    }
   }
 }

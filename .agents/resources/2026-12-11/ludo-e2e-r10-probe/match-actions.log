@@ -1,0 +1,28 @@
+20:17:45 status=active seat=0
+$ bun run scripts/games/ludo-admin/cli.ts play "34f08dd4-8c6f-4e9b-88db-860b8b903a5b" --as "P1A" --until "turns:1"
+seat 0 (red) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+20:17:48 played P1A exit=0
+20:17:50 status=active seat=1
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "34f08dd4-8c6f-4e9b-88db-860b8b903a5b"
+expired turn on match 34f08dd4-8c6f-4e9b-88db-860b8b903a5b: status=active phase=awaiting_roll current_player_index=0
+20:18:16 expired phone turn exit=0
+20:18:19 status=active seat=0
+$ bun run scripts/games/ludo-admin/cli.ts play "34f08dd4-8c6f-4e9b-88db-860b8b903a5b" --as "P1A" --until "turns:1"
+seat 0 (red) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+20:18:20 played P1A exit=0
+20:18:23 status=active seat=1
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "34f08dd4-8c6f-4e9b-88db-860b8b903a5b"
+expired turn on match 34f08dd4-8c6f-4e9b-88db-860b8b903a5b: status=active phase=awaiting_roll current_player_index=0
+20:18:49 expired phone turn exit=0
+20:18:52 status=active seat=0
+$ bun run scripts/games/ludo-admin/cli.ts play "34f08dd4-8c6f-4e9b-88db-860b8b903a5b" --as "P1A" --until "turns:1"
+seat 0 (red) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+20:18:54 played P1A exit=0
+20:18:57 status=active seat=1
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "34f08dd4-8c6f-4e9b-88db-860b8b903a5b"
+expired turn on match 34f08dd4-8c6f-4e9b-88db-860b8b903a5b: status=finished phase=finished current_player_index=1
+20:19:23 expired phone turn exit=0
+20:19:25 status=finished seat=

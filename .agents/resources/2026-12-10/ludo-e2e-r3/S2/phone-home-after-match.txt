@@ -1,0 +1,2 @@
+Warning: ios snapshots are slow in this run: p95 4574ms over 83 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+@e10 [text] "10100"

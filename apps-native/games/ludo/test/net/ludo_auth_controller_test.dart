@@ -7,6 +7,7 @@ import 'package:ludo/src/net/ludo_auth_controller.dart';
 import 'package:ludo/src/net/ludo_firebase_gateway.dart';
 import 'package:ludo/src/net/ludo_gateway.dart';
 import 'package:ludo/src/net/ludo_http.dart';
+import 'package:ludo/src/net/ludo_net_log.dart';
 import 'package:platform_core/platform_core.dart' show Clock, FixedClock;
 
 import 'ludo_test_support.dart';
@@ -22,10 +23,12 @@ final class _FakeUser implements LudoFirebaseUser {
 
   String idToken;
   int getIdTokenCalls = 0;
+  final forceRefreshArgs = <bool>[];
 
   @override
   Future<String> getIdToken({bool forceRefresh = false}) async {
     getIdTokenCalls++;
+    forceRefreshArgs.add(forceRefresh);
     return idToken;
   }
 
@@ -298,6 +301,106 @@ void main() {
       expect(first, 'game-token-1');
       expect(second, 'game-token-2');
       expect(firebaseAuth.user!.getIdTokenCalls, 2); // once per full exchange
+    });
+  });
+
+  group('LudoAuthController resume re-auth (ludo-e2e r6 S8)', () {
+    tearDown(() => ludoNetLogSinkForTest = null);
+
+    test('skips the session call that would only 401 once the API access '
+        'token is known to be expired', () async {
+      final responses = QueueLudoTransport({
+        'POST api/auth/exchange': [
+          jsonResponse({..._exchangeResponse(), 'expiresIn': 600}),
+        ],
+        'POST session': [
+          jsonResponse(_sessionResponse(token: 'game-token-1')),
+          jsonResponse(_sessionResponse(token: 'game-token-2')),
+        ],
+        'POST api/auth/refresh': [
+          jsonResponse({
+            'accessToken': 'access-2',
+            'refreshToken': 'refresh-2',
+            'expiresIn': 600,
+            'tokenType': 'Bearer',
+          }),
+        ],
+      });
+      var now = DateTime.utc(2026, 1, 1);
+      final controller = LudoAuthController(
+        gateway: LudoGateway(config: _config(), transport: responses),
+        firebaseAuth: _FakeFirebaseAuth(),
+        googleSignIn: _FakeGoogleSignIn(),
+        clock: _MutableClock(() => now),
+      );
+
+      await controller.ensureGameToken();
+      now = now.add(const Duration(seconds: 700)); // API token expired too
+      final token = await controller.ensureGameToken();
+
+      expect(token, 'game-token-2');
+      expect(responses.requests.map((r) => r.$1), [
+        'POST api/auth/exchange',
+        'POST session',
+        'POST api/auth/refresh',
+        'POST session',
+      ]);
+      // The second session call carries the refreshed access token.
+      expect(responses.requests.last.$3, 'Bearer access-2');
+    });
+
+    test('a re-exchange uses the cached Firebase ID token; only linking '
+        'forces a refresh', () async {
+      final firebaseAuth = _FakeFirebaseAuth();
+      final transport = FixtureLudoTransport({
+        'POST api/auth/exchange': jsonResponse(_exchangeResponse()),
+        'POST session': jsonResponse(_sessionResponse()),
+      });
+      final controller = LudoAuthController(
+        gateway: LudoGateway(config: _config(), transport: transport),
+        firebaseAuth: firebaseAuth,
+        googleSignIn: _FakeGoogleSignIn(
+          result: const LudoGoogleSignInResult(
+            idToken: 'google-id-token',
+            accessToken: 'google-access-token',
+            email: 'player@example.com',
+          ),
+        ),
+      );
+
+      await controller.ensureGameToken();
+      await controller.linkGoogleAccount();
+
+      expect(firebaseAuth.user!.forceRefreshArgs, [false, true]);
+    });
+
+    test('logs every mint step with its own time', () async {
+      final logs = <String>[];
+      ludoNetLogSinkForTest = logs.add;
+      final controller = LudoAuthController(
+        gateway: LudoGateway(
+          config: _config(),
+          transport: FixtureLudoTransport({
+            'POST api/auth/exchange': jsonResponse(_exchangeResponse()),
+            'POST session': jsonResponse(_sessionResponse()),
+          }),
+        ),
+        firebaseAuth: _FakeFirebaseAuth(),
+        googleSignIn: _FakeGoogleSignIn(),
+      );
+
+      await controller.ensureGameToken();
+
+      final mint = logs.singleWhere((l) => l.contains('auth mint'));
+      expect(
+        mint,
+        matches(
+          RegExp(
+            r'auth mint \d+ms firebase-user=\d+ms id-token=\d+ms '
+            r'exchange=\d+ms session=\d+ms$',
+          ),
+        ),
+      );
     });
   });
 

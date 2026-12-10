@@ -1,0 +1,3 @@
+$ bun run scripts/games/ludo-admin/cli.ts match show "8969b3de-2f9a-461e-b085-2913854347be" --admin
+match 8969b3de-2f9a-461e-b085-2913854347be  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T17:47:00.551Z

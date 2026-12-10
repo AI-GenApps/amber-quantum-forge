@@ -1,0 +1,4 @@
+R4A join start 20:09:17
+$ bun run scripts/games/ludo-admin/cli.ts room join ZOXQND --as "R4A"
+joined room ZOXQND: match fe506cc5-0a86-4b8e-b439-137e757d0950 status=active players=2
+join end 20:09:21 exit=0

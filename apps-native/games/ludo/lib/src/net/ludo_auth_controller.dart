@@ -21,6 +21,7 @@ import 'package:platform_core/platform_core.dart' show Clock, SystemClock;
 
 import 'ludo_firebase_gateway.dart';
 import 'ludo_gateway.dart';
+import 'ludo_net_log.dart';
 import 'ludo_wire_json.dart';
 
 /// Why [LudoAuthController.ensureGameToken] could not produce a token —
@@ -79,6 +80,7 @@ final class LudoAuthController {
   static const _refreshMargin = Duration(seconds: 30);
 
   String? _apiAccessToken;
+  DateTime? _apiAccessTokenExpiresAt;
   String? _apiRefreshToken;
   String? _gameToken;
   DateTime? _gameTokenExpiresAt;
@@ -112,32 +114,61 @@ final class LudoAuthController {
 
   Future<String>? _gameTokenRefresh;
 
+  /// Mints a game token with as few sequential round trips as possible
+  /// (ludo-e2e r6 S8: re-auth on resume is on the critical path to the
+  /// first state sync). The common case after a resume is one request,
+  /// `POST session`; an API access token known to be expired skips the
+  /// session call that would only answer 401 and goes straight to
+  /// `/auth/refresh`. Every step is logged with its own time.
   Future<String> _mintGameToken() async {
-    final firebaseUser = await _ensureFirebaseUser();
-    if (_apiAccessToken == null) {
-      await _exchangeAndSession(firebaseUser);
-      return _gameToken!;
-    }
-    try {
-      await _refreshSessionOnly();
-      return _gameToken!;
-    } on LudoApiException catch (error) {
-      if (!error.isUnauthorized) {
-        throw LudoAuthFailure(LudoAuthFailureReason.server, error);
-      }
-    }
-    // The API access token itself expired; roll it forward and retry once.
-    if (_apiRefreshToken != null) {
+    final total = Stopwatch()..start();
+    final steps = <String>[];
+    Future<T> step<T>(String name, Future<T> Function() run) async {
+      final watch = Stopwatch()..start();
       try {
-        await _refreshApiAccessToken();
-        await _refreshSessionOnly();
-        return _gameToken!;
-      } on LudoApiException {
-        // Fall through to a full re-exchange below.
+        return await run();
+      } finally {
+        steps.add('$name=${watch.elapsedMilliseconds}ms');
       }
     }
-    await _exchangeAndSession(firebaseUser);
-    return _gameToken!;
+
+    try {
+      final firebaseUser = await step('firebase-user', _ensureFirebaseUser);
+      if (_apiAccessToken == null) {
+        await _exchangeAndSession(firebaseUser, step: step);
+        return _gameToken!;
+      }
+      if (!_apiAccessTokenExpired) {
+        try {
+          await step('session', _refreshSessionOnly);
+          return _gameToken!;
+        } on LudoApiException catch (error) {
+          if (!error.isUnauthorized) {
+            throw LudoAuthFailure(LudoAuthFailureReason.server, error);
+          }
+        }
+      }
+      // The API access token itself expired; roll it forward and retry once.
+      if (_apiRefreshToken != null) {
+        try {
+          await step('api-refresh', _refreshApiAccessToken);
+          await step('session', _refreshSessionOnly);
+          return _gameToken!;
+        } on LudoApiException {
+          // Fall through to a full re-exchange below.
+        }
+      }
+      await _exchangeAndSession(firebaseUser, step: step);
+      return _gameToken!;
+    } finally {
+      ludoNetLog('auth mint ${total.elapsedMilliseconds}ms ${steps.join(' ')}');
+    }
+  }
+
+  bool get _apiAccessTokenExpired {
+    final expiresAt = _apiAccessTokenExpiresAt;
+    return expiresAt != null &&
+        !clock.now().isBefore(expiresAt.subtract(_refreshMargin));
   }
 
   /// Links a Google account onto the current (anonymous) Firebase user and
@@ -162,10 +193,11 @@ final class LudoAuthController {
     _state = LudoAuthState(uid: linked.uid, isLinked: true);
     // Force a fresh ID token so `/exchange` observes the linked provider.
     _apiAccessToken = null;
+    _apiAccessTokenExpiresAt = null;
     _apiRefreshToken = null;
     _gameToken = null;
     _gameTokenExpiresAt = null;
-    await _exchangeAndSession(linked);
+    await _exchangeAndSession(linked, forceIdTokenRefresh: true);
   }
 
   Future<LudoFirebaseUser> _ensureFirebaseUser() async {
@@ -180,20 +212,41 @@ final class LudoAuthController {
     }
   }
 
-  Future<void> _exchangeAndSession(LudoFirebaseUser firebaseUser) async {
-    final idToken = await _guardedFirebaseCall(
-      () => firebaseUser.getIdToken(forceRefresh: true),
+  /// `/auth/exchange` then `POST session`. The Firebase ID token is only
+  /// force-refreshed after linking (so `/exchange` sees the new provider);
+  /// otherwise the SDK's cached token is used, which it renews by itself
+  /// when expired, saving a Google round trip on every re-exchange.
+  Future<void> _exchangeAndSession(
+    LudoFirebaseUser firebaseUser, {
+    bool forceIdTokenRefresh = false,
+    Future<T> Function<T>(String name, Future<T> Function() run)? step,
+  }) async {
+    Future<T> run<T>(String name, Future<T> Function() body) =>
+        step == null ? body() : step<T>(name, body);
+    final idToken = await run(
+      'id-token',
+      () => _guardedFirebaseCall(
+        () => firebaseUser.getIdToken(forceRefresh: forceIdTokenRefresh),
+      ),
     );
-    final tokens = await _guardedApiCall(
-      () => gateway.exchangeFirebaseIdToken(idToken),
+    final tokens = await run(
+      'exchange',
+      () => _guardedApiCall(() => gateway.exchangeFirebaseIdToken(idToken)),
     );
-    _apiAccessToken = tokens.accessToken;
-    _apiRefreshToken = tokens.refreshToken;
+    _setApiTokens(tokens);
     _state = LudoAuthState(
       uid: firebaseUser.uid,
       isLinked: !firebaseUser.isAnonymous,
     );
-    await _refreshSessionOnly();
+    await run('session', _refreshSessionOnly);
+  }
+
+  void _setApiTokens(LudoApiAuthTokens tokens) {
+    _apiAccessToken = tokens.accessToken;
+    _apiRefreshToken = tokens.refreshToken;
+    _apiAccessTokenExpiresAt = tokens.expiresIn > 0
+        ? clock.now().add(Duration(seconds: tokens.expiresIn))
+        : null;
   }
 
   Future<void> _refreshSessionOnly() async {
@@ -208,8 +261,7 @@ final class LudoAuthController {
     final tokens = await _guardedApiCall(
       () => gateway.refreshApiAccessToken(_apiRefreshToken!),
     );
-    _apiAccessToken = tokens.accessToken;
-    _apiRefreshToken = tokens.refreshToken;
+    _setApiTokens(tokens);
   }
 
   Future<T> _guardedFirebaseCall<T>(Future<T> Function() call) async {

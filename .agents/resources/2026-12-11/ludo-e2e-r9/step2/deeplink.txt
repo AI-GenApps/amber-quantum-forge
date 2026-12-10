@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone deeplink LEEZIX
+opened w3dev-ludo://room/LEEZIX on the phone

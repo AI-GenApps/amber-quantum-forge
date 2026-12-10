@@ -1,0 +1,9 @@
+@e9 [button] "Token red 0"
+@e10 [button] "Token red 1"
+@e11 [button] "Token green 0" [disabled]
+@e12 [button] "Token green 1" [disabled]
+@e13 [button] "Token red 2"
+@e14 [button] "Token red 3"
+@e15 [button] "Token green 2" [disabled]
+@e16 [button] "Token green 3" [disabled]
+Tapped (123, 351)

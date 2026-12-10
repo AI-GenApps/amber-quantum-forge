@@ -1,0 +1,18 @@
+C3 (no agent) start 2026-12-10T19:01:54Z match=b27b137c-dc4d-427c-b6c6-2c60965e34fe
+$ bun run scripts/games/ludo-admin/cli.ts play "b27b137c-dc4d-427c-b6c6-2c60965e34fe" --as "D7A" --strategy first --until "turns:1"
+seat 0 (red) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "b27b137c-dc4d-427c-b6c6-2c60965e34fe"
+expired turn on match b27b137c-dc4d-427c-b6c6-2c60965e34fe: status=active phase=awaiting_roll current_player_index=0
+$ bun run scripts/games/ludo-admin/cli.ts play "b27b137c-dc4d-427c-b6c6-2c60965e34fe" --as "D7A" --strategy first --until "turns:1"
+seat 0 (red) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "b27b137c-dc4d-427c-b6c6-2c60965e34fe"
+expired turn on match b27b137c-dc4d-427c-b6c6-2c60965e34fe: status=active phase=awaiting_roll current_player_index=0
+$ bun run scripts/games/ludo-admin/cli.ts play "b27b137c-dc4d-427c-b6c6-2c60965e34fe" --as "D7A" --strategy first --until "turns:1"
+seat 0 (red) rolled (no legal move, turn passed)
+stopped: turn-limit after 1 actions (1 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "b27b137c-dc4d-427c-b6c6-2c60965e34fe"
+expired turn on match b27b137c-dc4d-427c-b6c6-2c60965e34fe: status=finished phase=finished current_player_index=1
+finished at 19:02:28
+C3 end 2026-12-10T19:02:28Z iterations=7

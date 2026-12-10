@@ -112,7 +112,10 @@ No body. Sets the current turn's deadline to now and applies the standard
 timeout transition (the same one used by the lazy check, `claim_timeout` and the
 Cron sweep): the seat's miss count goes up, a `turn_timed_out` event is
 recorded, and the turn passes on. After three consecutive misses a
-direct/room-origin seat is forfeited; matchmaking-origin seats are bot-filled.
+direct/room-origin seat is forfeited; free matchmaking-origin seats are
+bot-filled. On a coin table (any origin) the seat is forfeited instead, and a
+seat that never rolled is forfeited on its first miss (see "Coin-table
+forfeits" in `ludo-economy.md`).
 The match must be `active` (otherwise `409`).
 
 Response `200`: `{ "match_state": { ... } }`, the same wire shape as
@@ -178,7 +181,7 @@ FIFO by `roll_dice`; production is 404 and never writes a row; `expire-turn` and
 ## Server-side bot turns
 
 Bot-filled online matches (a seat whose player row has `is_bot = true`, set by
-matchmaking bot-fill or by a human seat that missed three turns in a
+matchmaking bot-fill or by a human seat that missed three turns in a free
 matchmaking match) used to sit on a bot's turn until the 30 second timeout. The
 server now plays bot seats itself, in every environment including production.
 

@@ -2,6 +2,7 @@ import {
   and,
   db,
   eq,
+  inArray,
   ludoCommands,
   ludoDebugDice,
   ludoEvents,
@@ -9,9 +10,12 @@ import {
   ludoMatchmakingTickets,
   ludoPlayers,
   ludoRooms,
+  or,
+  type SQL,
   sql,
 } from "@repo/db";
 import type { LudoEnvironment } from "./contracts";
+import { selectSeatedMatchIds } from "./drizzle-seated-matches";
 import {
   LUDO_STATE_SCHEMA_VERSION,
   LUDO_STORE_APP_ID,
@@ -24,6 +28,7 @@ import {
   type LudoPlayerRow,
   type LudoRoomRow,
   type LudoState,
+  type LudoStateScope,
   LudoStorageError,
   type LudoStore,
 } from "./store";
@@ -47,19 +52,27 @@ export class DrizzleLudoStore implements LudoStore {
   async read<T>(
     environment: LudoEnvironment,
     operation: (state: LudoState) => Promise<T>,
+    scope?: LudoStateScope,
   ): Promise<T> {
     return this.database.transaction(async (transaction) => {
-      const state = await selectState(transaction, environment);
+      const state = await selectState(transaction, environment, scope);
       return operation(state);
     });
   }
 
+  /**
+   * With a `scope`, `before` holds only the scoped matches' events,
+   * commands and debug-dice rows, so the diff below only ever inserts new
+   * rows (events/commands are append-only) or upserts/deletes scoped
+   * debug-dice rows: out-of-scope rows are never seen, hence never touched.
+   */
   async transact<T>(
     environment: LudoEnvironment,
     operation: (state: LudoState) => Promise<T>,
+    scope?: LudoStateScope,
   ): Promise<T> {
     return this.database.transaction(async (transaction) => {
-      const before = await selectState(transaction, environment);
+      const before = await selectState(transaction, environment, scope);
       const working = cloneState(before);
       const result = await operation(working);
       await syncMatches(transaction, environment, before.matches, working.matches);
@@ -115,49 +128,107 @@ function cloneState(state: LudoState): LudoState {
 async function selectState(
   transaction: LudoDrizzleTransaction,
   environment: LudoEnvironment,
+  scope?: LudoStateScope,
 ): Promise<LudoState> {
+  const matchIds = scope ? Array.from(new Set(scope.matchIds)) : null;
+  const commandKeys = scope ? Array.from(new Set(scope.commandKeys ?? [])) : [];
+  const noMatchRows = matchIds !== null && matchIds.length === 0;
+  // `matchRowsOnly` with no match ids: no match-keyed row is visible at all.
+  const rowsOnly = scope?.matchRowsOnly === true;
+  // `seatedIn` adds the match/player rows of the caller's own live matches,
+  // found through the `ludo_players` subject index before anything else loads.
+  const seatedIds =
+    rowsOnly && scope?.seatedIn
+      ? await selectSeatedMatchIds(transaction, environment, scope.seatedIn)
+      : [];
+  const noRosterRows = rowsOnly && noMatchRows && seatedIds.length === 0;
+  const eventsWhere = and(
+    eq(ludoEvents.appId, LUDO_STORE_APP_ID),
+    eq(ludoEvents.environment, environment),
+    matchIds ? inArray(ludoEvents.matchId, matchIds) : undefined,
+  );
+  const commandScope =
+    matchIds === null
+      ? undefined
+      : commandKeys.length === 0
+        ? inArray(ludoCommands.matchId, matchIds)
+        : matchIds.length === 0
+          ? inArray(ludoCommands.idempotencyKey, commandKeys)
+          : or(
+              inArray(ludoCommands.matchId, matchIds),
+              inArray(ludoCommands.idempotencyKey, commandKeys),
+            );
+  const commandsWhere = and(
+    eq(ludoCommands.appId, LUDO_STORE_APP_ID),
+    eq(ludoCommands.environment, environment),
+    commandScope,
+  );
+  const noCommandRows = noMatchRows && commandKeys.length === 0;
+  const rowScope = rowsOnly && matchIds ? matchIds : null;
+  const rosterScope = rowScope ? Array.from(new Set([...rowScope, ...seatedIds])) : null;
+  const tablesOnly = scope?.matchTablesOnly === true;
+  const roomsWhere = scopedRoomsWhere(scope, rowScope);
   const [matches, players, events, commands, matchmakingTickets, rooms] = await Promise.all([
-    transaction
-      .select()
-      .from(ludoMatches)
-      .where(
-        and(eq(ludoMatches.appId, LUDO_STORE_APP_ID), eq(ludoMatches.environment, environment)),
-      ),
-    transaction
-      .select()
-      .from(ludoPlayers)
-      .where(
-        and(eq(ludoPlayers.appId, LUDO_STORE_APP_ID), eq(ludoPlayers.environment, environment)),
-      ),
-    transaction
-      .select()
-      .from(ludoEvents)
-      .where(and(eq(ludoEvents.appId, LUDO_STORE_APP_ID), eq(ludoEvents.environment, environment))),
-    transaction
-      .select()
-      .from(ludoCommands)
-      .where(
-        and(eq(ludoCommands.appId, LUDO_STORE_APP_ID), eq(ludoCommands.environment, environment)),
-      ),
-    transaction
-      .select()
-      .from(ludoMatchmakingTickets)
-      .where(
-        and(
-          eq(ludoMatchmakingTickets.appId, LUDO_STORE_APP_ID),
-          eq(ludoMatchmakingTickets.environment, environment),
-        ),
-      ),
-    transaction
-      .select()
-      .from(ludoRooms)
-      .where(and(eq(ludoRooms.appId, LUDO_STORE_APP_ID), eq(ludoRooms.environment, environment))),
+    noRosterRows
+      ? Promise.resolve([])
+      : transaction
+          .select()
+          .from(ludoMatches)
+          .where(
+            and(
+              eq(ludoMatches.appId, LUDO_STORE_APP_ID),
+              eq(ludoMatches.environment, environment),
+              rosterScope ? inArray(ludoMatches.matchId, rosterScope) : undefined,
+            ),
+          ),
+    noRosterRows
+      ? Promise.resolve([])
+      : transaction
+          .select()
+          .from(ludoPlayers)
+          .where(
+            and(
+              eq(ludoPlayers.appId, LUDO_STORE_APP_ID),
+              eq(ludoPlayers.environment, environment),
+              rosterScope ? inArray(ludoPlayers.matchId, rosterScope) : undefined,
+            ),
+          ),
+    noMatchRows ? Promise.resolve([]) : transaction.select().from(ludoEvents).where(eventsWhere),
+    noCommandRows
+      ? Promise.resolve([])
+      : transaction.select().from(ludoCommands).where(commandsWhere),
+    noRosterRows || tablesOnly
+      ? Promise.resolve([])
+      : transaction
+          .select()
+          .from(ludoMatchmakingTickets)
+          .where(
+            and(
+              eq(ludoMatchmakingTickets.appId, LUDO_STORE_APP_ID),
+              eq(ludoMatchmakingTickets.environment, environment),
+              rowScope ? inArray(ludoMatchmakingTickets.matchedMatchId, rowScope) : undefined,
+            ),
+          ),
+    roomsWhere === null
+      ? Promise.resolve([])
+      : transaction
+          .select()
+          .from(ludoRooms)
+          .where(
+            and(
+              eq(ludoRooms.appId, LUDO_STORE_APP_ID),
+              eq(ludoRooms.environment, environment),
+              roomsWhere,
+            ),
+          ),
   ]);
   // The scripted-dice table is DEBUG/STAGING-ONLY: production never reads (or
   // writes) it, so a production deploy cannot even be affected by a missing
   // `ludo_debug_dice` migration.
   const debugDice =
-    environment === "production" ? [] : await selectDebugDice(transaction, environment);
+    environment === "production" || noMatchRows || tablesOnly
+      ? []
+      : await selectDebugDice(transaction, environment, matchIds);
   return {
     schemaVersion: LUDO_STATE_SCHEMA_VERSION,
     matches: matches.map(rowToMatch),
@@ -168,6 +239,34 @@ async function selectState(
     rooms: rooms.map(rowToRoom),
     debugDice,
   };
+}
+
+/**
+ * The extra `ludo_rooms` filter for `scope` (`undefined`: every room of the
+ * environment), or `null` when the scope loads no room at all. Mirrors
+ * `isRoomInScope`: rooms named by code or owner, plus (unless
+ * `matchTablesOnly`) the rooms bound to the scoped matches.
+ */
+function scopedRoomsWhere(
+  scope: LudoStateScope | undefined,
+  rowScope: readonly string[] | null,
+): SQL | undefined | null {
+  if (!scope) return undefined;
+  const codes = Array.from(new Set(scope.roomCodes ?? []));
+  const owners = Array.from(new Set(scope.roomOwners ?? []));
+  const named = [
+    codes.length > 0 ? inArray(ludoRooms.roomCode, codes) : undefined,
+    owners.length > 0 ? inArray(ludoRooms.ownerSubject, owners) : undefined,
+  ];
+  if (scope.matchTablesOnly) {
+    const conditions = named.filter((condition) => condition !== undefined);
+    return conditions.length === 0 ? null : (or(...conditions) ?? null);
+  }
+  if (!scope.matchRowsOnly) return undefined;
+  const byMatch =
+    rowScope && rowScope.length > 0 ? inArray(ludoRooms.matchId, [...rowScope]) : undefined;
+  const conditions = [byMatch, ...named].filter((condition) => condition !== undefined);
+  return conditions.length === 0 ? null : (or(...conditions) ?? null);
 }
 
 /** PostgreSQL `undefined_table` (SQLSTATE 42P01), possibly wrapped in a cause. */
@@ -191,6 +290,7 @@ function isUndefinedTableError(error: unknown): boolean {
 async function selectDebugDice(
   transaction: LudoDrizzleTransaction,
   environment: LudoEnvironment,
+  matchIds: readonly string[] | null,
 ): Promise<LudoDebugDiceRow[]> {
   try {
     return await transaction.transaction(async (savepoint) =>
@@ -202,6 +302,7 @@ async function selectDebugDice(
             and(
               eq(ludoDebugDice.appId, LUDO_STORE_APP_ID),
               eq(ludoDebugDice.environment, environment),
+              matchIds ? inArray(ludoDebugDice.matchId, [...matchIds]) : undefined,
             ),
           )
       ).map(rowToDebugDice),
@@ -447,13 +548,35 @@ async function syncPlayers(
       connectedAt: toDateOrNull(row.connectedAt),
       missCount: row.missCount,
     };
-    await transaction
+    const target = [
+      ludoPlayers.appId,
+      ludoPlayers.environment,
+      ludoPlayers.matchId,
+      ludoPlayers.seat,
+    ];
+    if (existing) {
+      await transaction
+        .insert(ludoPlayers)
+        .values(values)
+        .onConflictDoUpdate({ target, set: values });
+      continue;
+    }
+    // A seat this transaction filled. Two concurrent joins of a non-final
+    // seat both read the same roster and pick the same seat without touching
+    // the match row, so the revision guard never fires for them: an upsert
+    // would let the later commit silently overwrite the earlier player.
+    // Insert-only instead, and surface a taken seat as a conflict so the
+    // caller (`retryOnMatchConflict`) re-reads the roster and picks again.
+    const inserted = await transaction
       .insert(ludoPlayers)
       .values(values)
-      .onConflictDoUpdate({
-        target: [ludoPlayers.appId, ludoPlayers.environment, ludoPlayers.matchId, ludoPlayers.seat],
-        set: values,
-      });
+      .onConflictDoNothing({ target })
+      .returning({ seat: ludoPlayers.seat });
+    if (inserted.length === 0)
+      throw new LudoStorageError(
+        `Ludo match ${row.matchId} seat ${row.seat} was taken by another writer`,
+        "ludo_match_conflict",
+      );
   }
 }
 
@@ -555,6 +678,21 @@ async function syncTickets(
       createdAt: toDate(row.createdAt),
       expiresAt: toDate(row.expiresAt),
     };
+    const target = [
+      ludoMatchmakingTickets.appId,
+      ludoMatchmakingTickets.environment,
+      ludoMatchmakingTickets.ticketId,
+    ];
+    if (!existing) {
+      // A row this transaction created. Ticket ids are derived from
+      // `(subject, idempotencyKey)`, so a concurrent retry of the same
+      // create may have inserted it first and its inline pairing may
+      // already have marked it `matched`: insert-only, never reset it.
+      await transaction.insert(ludoMatchmakingTickets).values(values).onConflictDoNothing({
+        target,
+      });
+      continue;
+    }
     await transaction
       .insert(ludoMatchmakingTickets)
       .values(values)

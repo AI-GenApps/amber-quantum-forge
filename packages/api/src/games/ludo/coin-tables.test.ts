@@ -433,16 +433,20 @@ describe("Coin-stake tables: join rollback (ludo-e2e r3 review B2)", () => {
     return created.matchState.matchId;
   }
 
-  /** A store whose next `transact` first lets `onRace` run against the real
-   * store (a concurrent join winning), then fails with the revision-guard
-   * conflict the losing writer sees in Postgres. */
-  function racingStore(inner: InMemoryLudoStore, onRace: () => Promise<unknown>): LudoStore {
-    let armed = true;
+  /** A store whose next `conflicts` `transact`s first let `onRace` run
+   * against the real store (a concurrent join winning), then fail with the
+   * revision-guard conflict the losing writer sees in Postgres. */
+  function racingStore(
+    inner: InMemoryLudoStore,
+    onRace: () => Promise<unknown>,
+    conflicts = 1,
+  ): LudoStore {
+    let remaining = conflicts;
     return {
       read: <T>(env: LudoEnvironment, op: (state: LudoState) => Promise<T>) => inner.read(env, op),
       transact: async <T>(env: LudoEnvironment, op: (state: LudoState) => Promise<T>) => {
-        if (!armed) return inner.transact(env, op);
-        armed = false;
+        if (remaining <= 0) return inner.transact(env, op);
+        remaining -= 1;
         await onRace();
         throw new LudoStorageError("conflict", "ludo_match_conflict");
       },
@@ -468,9 +472,9 @@ describe("Coin-stake tables: join rollback (ludo-e2e r3 review B2)", () => {
     const input = { subject: "guest", matchId, idempotencyKey: "guest-join" };
     const racing = racingStore(store, () => joinMatch(store, ENVIRONMENT, input, { economyStore }));
 
-    await expect(joinMatch(racing, ENVIRONMENT, input, { economyStore })).rejects.toBeInstanceOf(
-      LudoStorageError,
-    );
+    // The conflict is retried, and the retry replays the winner's join.
+    const replay = await joinMatch(racing, ENVIRONMENT, input, { economyStore });
+    expect(replay.idempotent).toBe(true);
 
     const seated = store
       .snapshot(ENVIRONMENT)
@@ -484,11 +488,43 @@ describe("Coin-stake tables: join rollback (ludo-e2e r3 review B2)", () => {
     expect(refunds).toHaveLength(0);
   });
 
+  it("pays out a finished match joined after a refunded join from exactly one net entry each", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    const matchId = await waitingCoinMatch(store, economyStore);
+    const input = { subject: "guest", matchId, idempotencyKey: "guest-join" };
+    await expect(
+      joinMatch(
+        racingStore(store, async () => undefined, 3),
+        ENVIRONMENT,
+        input,
+        {
+          economyStore,
+        },
+      ),
+    ).rejects.toBeInstanceOf(LudoStorageError);
+    expect(await balanceOf(economyStore, "guest")).toBe(LOW_TIER.entryFee);
+    await joinMatch(store, ENVIRONMENT, input, { economyStore });
+    expect(await balanceOf(economyStore, "guest")).toBe(0);
+
+    const subjects = ["host", "guest"];
+    const final = await playToFinished(store, economyStore, matchId, subjects, 10);
+    expect(final.status).toBe("finished");
+    const pot = LOW_TIER.entryFee * 2;
+    const winnerShare = pot - Math.round((pot * LOW_TIER.rakePercentOfGrossPot) / 100);
+    const winner = subjects[final.winnerOrder[0]];
+    const loser = subjects.find((s) => s !== winner) as string;
+    expect(await balanceOf(economyStore, winner)).toBe(winnerShare);
+    expect(await balanceOf(economyStore, loser)).toBe(0);
+    expect((await economyStore.getEscrow(ENVIRONMENT, matchId))?.status).toBe("paid_out");
+  });
+
   it("still refunds the entry fee when the failed join left the player unseated", async () => {
     const store = new InMemoryLudoStore();
     const economyStore = new InMemoryLudoEconomyStore();
     const matchId = await waitingCoinMatch(store, economyStore);
-    const racing = racingStore(store, async () => undefined);
+    // Every attempt conflicts, so the retries give up and the join fails.
+    const racing = racingStore(store, async () => undefined, 3);
 
     await expect(
       joinMatch(

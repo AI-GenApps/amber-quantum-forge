@@ -126,8 +126,10 @@ to Run 2. To end a seat in a room (direct-origin) match, run
 currently holds the turn, and a seat that misses three turns in a row is
 forfeited (in a 2-seat match the other seat then wins). The other seats' misses
 count too, so let them act between calls (for example with `play --until
-turns:1`) if a specific seat must be the one that forfeits. Matchmaking-origin
-seats are bot-filled instead of forfeited. Check progress with
+turns:1`) if a specific seat must be the one that forfeits. Free
+matchmaking-origin seats are bot-filled instead of forfeited. Coin-table seats
+of any origin forfeit, and a coin seat that never rolled forfeits on its first
+miss (and is refunded). Check progress with
 `match show <matchId> --admin`.
 
 ### Phone (iPhone 12, physical device)
@@ -149,7 +151,7 @@ The device name, UDID and signing team are constants in
   `54GU9HH6YU`), installs the `Runner.app` with `xcrun devicectl`, and launches
   `app.w3dev.ludo.debug`. Flutter must be on `PATH`
   (`export PATH="/Users/ashutosh/flutter/bin:$PATH"`); the command prepends it.
-- `phone deeplink` runs `agent-device open "w3dev-ludo://room/<code>" --platform ios --device "<iPhone>"`.
+- `phone deeplink` runs `xcrun devicectl device process launch --device <udid> --payload-url "w3dev-ludo://room/<code>" app.w3dev.ludo.debug`. `agent-device open <url>` launches the app on a physical iPhone without delivering the URL, so it is not used. `--session` is accepted and ignored.
 - `phone turn` reads the match as the observer (a CLI player seated in the match),
   checks it is the phone seat's turn (exit code 3 otherwise), presses
   `ludo-roll-dice`, polls until the roll lands, then, if a move is legal, presses

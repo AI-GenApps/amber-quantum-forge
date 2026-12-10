@@ -1,0 +1,126 @@
+Dec 11 01:44:16.024600 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/wallet headers@2029ms body@2051ms total=2051ms proto=h2 reused
+Dec 11 01:44:16.024743 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET wallet 200 2051ms srv=36ms
+Dec 11 01:44:16.027882 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/daily-reward headers@2028ms body@2053ms total=2053ms proto=h2 reused
+Dec 11 01:44:16.028228 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET daily-reward 200 2053ms srv=45ms
+Dec 11 01:44:16.028618 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/active headers@2027ms body@2053ms total=2053ms proto=h2 reused
+Dec 11 01:44:16.028899 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/active 200 2053ms srv=54ms
+Dec 11 01:44:16.029220 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: state active-matches n=0
+Dec 11 01:44:17.105391 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET profile 200 1080ms srv=7ms
+Dec 11 01:44:17.467221 Runner[9110] <Notice>: ludo-probe native #1 status=401 total=416ms
+Dec 11 01:44:19.307900 Runner[9110] <Notice>: ludo-probe native #2 status=401 total=253ms
+Dec 11 01:44:21.293768 Runner[9110] <Notice>: ludo-probe native #3 status=401 total=392ms
+Dec 11 01:44:29.598021 Runner[9110] <Notice>: ludo-probe native #4 status=401 total=6722ms
+Dec 11 01:44:39.714628 Runner[9110] <Notice>: ludo-probe native #5 status=401 total=8552ms
+Dec 11 01:44:49.756024 Runner[9110] <Notice>: ludo-probe native #6 status=401 total=8459ms
+Dec 11 01:44:59.764106 Runner[9110] <Notice>: ludo-probe native #7 status=401 total=8485ms
+Dec 11 01:45:11.394068 Runner[9110] <Notice>: ludo-probe native #8 status=401 total=10047ms
+Dec 11 01:45:16.628949 Runner[9110] <Notice>: ludo-probe native #9 status=401 total=3672ms
+Dec 11 01:45:21.426676 Runner[9110] <Notice>: ludo-probe native #10 status=401 total=3223ms
+Dec 11 01:45:31.466833 Runner[9110] <Notice>: ludo-probe native #11 status=401 total=8461ms
+Dec 11 01:45:41.509133 Runner[9110] <Notice>: ludo-probe native #12 status=401 total=8472ms
+Dec 11 01:45:51.562635 Runner[9110] <Notice>: ludo-probe native #13 status=401 total=8488ms
+Dec 11 01:46:01.601500 Runner[9110] <Notice>: ludo-probe native #14 status=401 total=8444ms
+Dec 11 01:46:11.752722 Runner[9110] <Notice>: ludo-probe native #15 status=401 total=8595ms
+Dec 11 01:46:21.777677 Runner[9110] <Notice>: ludo-probe native #16 status=401 total=8448ms
+Dec 11 01:46:29.430752 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: deeplink received stream 4VFO9W
+Dec 11 01:46:29.431307 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: deeplink delivered 4VFO9W
+Dec 11 01:46:29.431676 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: deeplink handled 4VFO9W (opening Join sheet)
+Dec 11 01:46:29.434974 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: deeplink received stream 4VFO9W
+Dec 11 01:46:29.435244 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: deeplink dropped duplicate 4VFO9W
+Dec 11 01:46:29.448751 Runner[9110] <Notice>: ludo-probe native #17 status=401 total=6077ms
+Dec 11 01:46:31.015733 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET wallet 200 1583ms srv=6ms
+Dec 11 01:46:31.801210 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET profile 200 784ms srv=4ms
+Dec 11 01:46:31.802156 Runner[9110] <Notice>: ludo-probe native #18 status=401 total=795ms
+Dec 11 01:46:41.928914 Runner[9110] <Notice>: ludo-probe native #19 status=401 total=8577ms
+Dec 11 01:46:46.624798 Runner[9110] <Notice>: ludo-probe native #20 status=401 total=3141ms
+Dec 11 01:46:51.332270 Runner[9110] <Notice>: ludo-probe native #21 status=401 total=3126ms
+Dec 11 01:47:03.064002 Runner[9110] <Notice>: ludo-probe native #22 status=401 total=10150ms
+Dec 11 01:47:13.078665 Runner[9110] <Notice>: ludo-probe native #23 status=401 total=8441ms
+Dec 11 01:47:20.274424 Runner[9110] <Notice>: ludo-probe native #24 status=401 total=5634ms
+Dec 11 01:47:23.177121 Runner[9110] <Notice>: ludo-probe native #25 status=401 total=1310ms
+Dec 11 01:47:25.677592 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http POST /api/games/ludo/debug/rooms/4VFO9W/join headers@5424ms body@5425ms total=5425ms proto=h2 reused
+Dec 11 01:47:25.677739 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: POST rooms/4VFO9W/join 200 5426ms srv=1798ms
+Dec 11 01:47:25.677900 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: state matched match=34f08dd4-8c6f-4e9b-88db-860b8b903a5b room=4VFO9W status=active
+Dec 11 01:47:25.678432 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: state board match=34f08dd4-8c6f-4e9b-88db-860b8b903a5b seat=1 status=active
+Dec 11 01:47:25.691194 Runner[9110] <Notice>: ludo-probe native #26 status=401 total=921ms
+Dec 11 01:47:26.295593 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 614ms srv=20ms
+Dec 11 01:47:27.551724 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 354ms srv=19ms
+Dec 11 01:47:27.553750 Runner[9110] <Notice>: ludo-probe native #27 status=401 total=354ms
+Dec 11 01:47:29.261173 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 573ms srv=42ms
+Dec 11 01:47:30.413937 Runner[9110] <Notice>: ludo-probe native #28 status=401 total=1290ms
+Dec 11 01:47:32.201919 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1795ms srv=19ms
+Dec 11 01:47:33.191208 Runner[9110] <Notice>: ludo-probe native #29 status=401 total=1186ms
+Dec 11 01:47:34.779622 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1599ms srv=18ms
+Dec 11 01:47:36.224367 Runner[9110] <Notice>: ludo-probe native #30 status=401 total=1455ms
+Dec 11 01:47:37.792644 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1586ms srv=20ms
+Dec 11 01:47:39.411197 Runner[9110] <Notice>: ludo-probe native #31 status=401 total=1635ms
+Dec 11 01:47:42.431191 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state headers@3032ms body@3032ms total=3032ms proto=h2 reused
+Dec 11 01:47:42.431695 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 3033ms srv=24ms
+Dec 11 01:47:43.260571 Runner[9110] <Notice>: ludo-probe native #32 status=401 total=2254ms
+Dec 11 01:47:44.872239 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 731ms srv=19ms
+Dec 11 01:47:45.255249 Runner[9110] <Notice>: ludo-probe native #33 status=401 total=396ms
+Dec 11 01:47:46.875827 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1644ms srv=20ms
+Dec 11 01:47:48.192355 Runner[9110] <Notice>: ludo-probe native #34 status=401 total=1341ms
+Dec 11 01:47:49.801973 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1622ms srv=20ms
+Dec 11 01:47:51.192943 Runner[9110] <Notice>: ludo-probe native #35 status=401 total=1402ms
+Dec 11 01:47:53.120988 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1940ms srv=20ms
+Dec 11 01:47:53.295065 Runner[9110] <Notice>: ludo-probe native #36 status=401 total=504ms
+Dec 11 01:47:54.901362 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 720ms srv=19ms
+Dec 11 01:47:58.282996 Runner[9110] <Notice>: ludo-probe native #37 status=401 total=3393ms
+Dec 11 01:47:59.877696 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1617ms srv=27ms
+Dec 11 01:48:00.324769 Runner[9110] <Notice>: ludo-probe native #38 status=401 total=461ms
+Dec 11 01:48:03.256959 Runner[9110] <Notice>: ludo-probe native #39 status=401 total=1406ms
+Dec 11 01:48:04.654627 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state headers@4356ms body@4356ms total=4356ms proto=h2 reused
+Dec 11 01:48:04.654770 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 4357ms srv=21ms
+Dec 11 01:48:14.477480 Runner[9110] <Notice>: ludo-probe native #40 status=401 total=9620ms
+Dec 11 01:48:15.368260 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state headers@10687ms total=10688ms failed-in=body
+Dec 11 01:48:15.368891 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state ERR 10688ms LudoTransportException
+Dec 11 01:48:16.618403 Runner[9110] <Notice>: ludo-probe native #41 status=401 total=545ms
+Dec 11 01:48:18.233101 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 793ms srv=21ms
+Dec 11 01:48:19.693052 Runner[9110] <Notice>: ludo-probe native #42 status=401 total=1483ms
+Dec 11 01:48:23.516857 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state headers@3828ms body@3828ms total=3828ms proto=h2 reused
+Dec 11 01:48:23.517730 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 3829ms srv=19ms
+Dec 11 01:48:24.587562 Runner[9110] <Notice>: ludo-probe native #43 status=401 total=3330ms
+Dec 11 01:48:26.196152 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1418ms srv=21ms
+Dec 11 01:48:28.185257 Runner[9110] <Notice>: ludo-probe native #44 status=401 total=1998ms
+Dec 11 01:48:34.633910 Runner[9110] <Notice>: ludo-probe native #45 status=401 total=4855ms
+Dec 11 01:48:44.669012 Runner[9110] <Notice>: ludo-probe native #46 status=401 total=8446ms
+Dec 11 01:48:49.297408 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state ERR 21128ms LudoTransportException
+Dec 11 01:48:49.298799 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state total=21128ms failed-in=headers
+Dec 11 01:48:49.710711 Runner[9110] <Notice>: ludo-probe native #47 status=401 total=3503ms
+Dec 11 01:48:51.315508 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: POST session 200 1635ms srv=1ms
+Dec 11 01:48:51.315547 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: auth mint 1635ms firebase-user=0ms session=1635ms
+Dec 11 01:48:56.654213 Runner[9110] <Notice>: ludo-probe native #48 status=401 total=5350ms
+Dec 11 01:48:56.655353 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state headers@5338ms body@5339ms total=5339ms proto=h2 reused
+Dec 11 01:48:56.655394 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 5339ms srv=28ms
+Dec 11 01:48:58.741956 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1541ms srv=26ms
+Dec 11 01:49:01.296687 Runner[9110] <Notice>: ludo-probe native #49 status=401 total=3092ms
+Dec 11 01:49:02.905225 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1631ms srv=27ms
+Dec 11 01:49:03.216754 Runner[9110] <Notice>: ludo-probe native #50 status=401 total=330ms
+Dec 11 01:49:06.666119 Runner[9110] <Notice>: ludo-probe native #51 status=401 total=1863ms
+Dec 11 01:49:07.408871 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state headers@4184ms body@4185ms total=4185ms proto=h2 reused
+Dec 11 01:49:07.409063 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 4185ms srv=25ms
+Dec 11 01:49:09.292150 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1596ms srv=27ms
+Dec 11 01:49:11.511154 Runner[9110] <Notice>: ludo-probe native #52 status=401 total=3267ms
+Dec 11 01:49:13.453748 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1955ms srv=27ms
+Dec 11 01:49:13.692725 Runner[9110] <Notice>: ludo-probe native #53 status=401 total=607ms
+Dec 11 01:49:16.359735 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: http GET /api/games/ludo/debug/matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state headers@2668ms body@2669ms total=2669ms proto=h2 reused
+Dec 11 01:49:16.359990 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 2669ms srv=28ms
+Dec 11 01:49:16.691483 Runner[9110] <Notice>: ludo-probe native #54 status=401 total=1402ms
+Dec 11 01:49:18.298233 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1617ms srv=28ms
+Dec 11 01:49:19.812382 Runner[9110] <Notice>: ludo-probe native #55 status=401 total=1522ms
+Dec 11 01:49:21.337268 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1537ms srv=25ms
+Dec 11 01:49:22.694253 Runner[9110] <Notice>: ludo-probe native #56 status=401 total=1359ms
+Dec 11 01:49:24.309230 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/34f08dd4-8c6f-4e9b-88db-860b8b903a5b/state 200 1628ms srv=45ms
+Dec 11 01:49:24.503995 Runner[9110] <Notice>: ludo-probe native #57 status=401 total=270ms
+Dec 11 01:49:24.581735 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET matches/active 200 287ms srv=24ms
+Dec 11 01:49:24.581933 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: state active-matches n=0
+Dec 11 01:49:24.608104 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET daily-reward 200 315ms srv=44ms
+Dec 11 01:49:24.608899 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET wallet 200 318ms srv=41ms
+Dec 11 01:49:24.638797 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: POST xp/claim 200 317ms srv=87ms
+Dec 11 01:49:24.886196 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET profile 200 275ms srv=7ms
+Dec 11 01:49:24.931025 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET wallet 200 289ms srv=34ms
+Dec 11 01:49:26.091041 Runner(Flutter)[9110] <Notice>: flutter: ludo-net: GET profile 200 1159ms srv=7ms
+Dec 11 01:49:27.079873 Runner[9110] <Notice>: ludo-probe native #58 status=401 total=1007ms
+Dec 11 01:49:37.212264 Runner[9110] <Notice>: ludo-probe native #59 status=401 total=8632ms
+Dec 11 01:49:46.613935 Runner[9110] <Notice>: ludo-probe native #60 status=401 total=7858ms

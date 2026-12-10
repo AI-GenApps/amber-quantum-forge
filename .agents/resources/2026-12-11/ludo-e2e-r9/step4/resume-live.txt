@@ -1,0 +1,10 @@
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T20:08:18.474Z
+current seat: 1 (green)
+current seat: 1 (green)
+20:07:53
+phone action unconfirmed: roll unconfirmed after 10000ms; match is active, phase=awaiting_roll, seat on turn=1
+error: script "ludo:admin" exited with code 4
+phone exit= 20:08:05
+match c812aac2-6b7a-40d7-be10-59e6e02e8b59  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T20:08:18.474Z
+current seat: 1 (green)

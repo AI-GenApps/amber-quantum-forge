@@ -11,18 +11,19 @@
 /// group's oldest remaining ticket has been searching longer than
 /// `LUDO_MATCHMAKING_BOT_FILL_SECONDS` — fills the remaining seats with
 /// bot players and starts the match immediately.
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { LUDO_BOT_SUBJECT_PREFIX } from "./bot-mover";
 import type { LudoEnvironment, LudoMatchmakingTicket, LudoMode } from "./contracts";
 import type { LudoCoinTableTier } from "./economy-config";
 import {
+  LudoIdempotencyConflictError,
   LudoInsufficientBalanceError,
   LudoTicketForbiddenError,
   LudoTicketNotCancellableError,
   LudoTicketNotFoundError,
 } from "./errors";
 import { createMatch, joinMatch, type LudoServiceDependencies } from "./service";
-import type { LudoMatchmakingTicketRow, LudoStore } from "./store";
+import { LUDO_NO_MATCH_SCOPE, type LudoMatchmakingTicketRow, type LudoStore } from "./store";
 
 /** Default bot-fill wait, overridable via `LUDO_MATCHMAKING_BOT_FILL_SECONDS`. */
 export const LUDO_MATCHMAKING_BOT_FILL_DEFAULT_SECONDS = 20;
@@ -81,46 +82,85 @@ function resolveBotFillWindowMs(): number {
 }
 
 /**
- * Submits a ticket into the matchmaking pool. Idempotency is enforced by
- * subject rather than a stored key (the `ludo_matchmaking_tickets` schema
- * from task 16 has no idempotency-key column, and no migration is added by
- * this task): a subject that already has a `searching` ticket for the same
- * `(mode, seatTarget)` gets that existing ticket back unchanged, so a
- * client retry after a dropped response can never create a duplicate
- * ticket for the same search.
+ * The ticket id a `(subject, idempotencyKey)` pair always maps to, shaped
+ * like a UUID. `ludo_matchmaking_tickets` has no idempotency-key column, so
+ * the key is folded into the primary key instead: a retried create finds
+ * its own ticket by id whatever that ticket's status is now.
+ */
+export function ticketIdForIdempotencyKey(subject: string, idempotencyKey: string): string {
+  const hex = createHash("sha256")
+    .update(`ludo-ticket\u0000${subject}\u0000${idempotencyKey}`)
+    .digest("hex");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-5${hex.slice(13, 16)}-a${hex.slice(17, 20)}-${hex.slice(20, 32)}`;
+}
+
+/**
+ * Submits a ticket into the matchmaking pool. Idempotent two ways:
+ *
+ * - By idempotency key: the ticket id is derived from `(subject,
+ *   idempotencyKey)`, so a retry returns the original ticket in whatever
+ *   status it has reached. This matters because the create request itself
+ *   can pair the ticket (`sweepMatchmakingNow`) and run past the client's
+ *   timeout; before this, the retry found no `searching` ticket and queued
+ *   a second one, and the client then polled that orphan forever while the
+ *   first ticket's match started without it (ludo-e2e r4 S11: matches
+ *   57165ab3 and 2265c35c, orphans ff10033f and b7c0902c).
+ * - By subject: a subject that already has a `searching` ticket for the
+ *   same `(mode, seatTarget, coinTier)` gets that ticket back unchanged, so
+ *   one subject is never queued twice for the same search.
  */
 export async function createTicket(
   store: LudoStore,
   environment: LudoEnvironment,
   input: CreateTicketInput,
 ): Promise<CreateTicketResult> {
-  return store.transact(environment, async (state) => {
-    const existing = state.matchmakingTickets.find(
-      (t) =>
-        t.subject === input.subject &&
-        t.status === "searching" &&
-        t.mode === input.mode &&
-        t.seatTarget === input.seatTarget &&
-        (t.coinTier ?? undefined) === input.coinTier,
-    );
-    if (existing) return { ticket: toContractTicket(existing), idempotent: true };
+  const ticketId = ticketIdForIdempotencyKey(input.subject, input.idempotencyKey);
+  return store.transact(
+    environment,
+    async (state) => {
+      const replay = state.matchmakingTickets.find(
+        (t) => t.ticketId === ticketId && t.subject === input.subject,
+      );
+      if (replay) {
+        // Same key, different search: the key belongs to another request.
+        if (
+          replay.mode !== input.mode ||
+          replay.seatTarget !== input.seatTarget ||
+          (replay.coinTier ?? undefined) !== input.coinTier
+        ) {
+          throw new LudoIdempotencyConflictError();
+        }
+        return { ticket: toContractTicket(replay), idempotent: true };
+      }
 
-    const now = new Date().toISOString();
-    const row: LudoMatchmakingTicketRow = {
-      ticketId: randomUUID(),
-      environment,
-      subject: input.subject,
-      mode: input.mode,
-      seatTarget: input.seatTarget,
-      status: "searching",
-      matchedMatchId: null,
-      coinTier: input.coinTier ?? null,
-      createdAt: now,
-      expiresAt: computeTicketExpiry(now),
-    };
-    state.matchmakingTickets.push(row);
-    return { ticket: toContractTicket(row), idempotent: false };
-  });
+      const existing = state.matchmakingTickets.find(
+        (t) =>
+          t.subject === input.subject &&
+          t.status === "searching" &&
+          t.mode === input.mode &&
+          t.seatTarget === input.seatTarget &&
+          (t.coinTier ?? undefined) === input.coinTier,
+      );
+      if (existing) return { ticket: toContractTicket(existing), idempotent: true };
+
+      const now = new Date().toISOString();
+      const row: LudoMatchmakingTicketRow = {
+        ticketId,
+        environment,
+        subject: input.subject,
+        mode: input.mode,
+        seatTarget: input.seatTarget,
+        status: "searching",
+        matchedMatchId: null,
+        coinTier: input.coinTier ?? null,
+        createdAt: now,
+        expiresAt: computeTicketExpiry(now),
+      };
+      state.matchmakingTickets.push(row);
+      return { ticket: toContractTicket(row), idempotent: false };
+    },
+    LUDO_NO_MATCH_SCOPE,
+  );
 }
 
 /**
@@ -136,12 +176,46 @@ export async function getTicket(
   subject: string,
   ticketId: string,
 ): Promise<{ ticket: LudoMatchmakingTicket }> {
-  return store.read(environment, async (state) => {
-    const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
-    if (!row) throw new LudoTicketNotFoundError(ticketId);
-    if (row.subject !== subject) throw new LudoTicketForbiddenError();
-    return { ticket: toContractTicket(row) };
-  });
+  return store.read(
+    environment,
+    async (state) => {
+      const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
+      if (!row) throw new LudoTicketNotFoundError(ticketId);
+      if (row.subject !== subject) throw new LudoTicketForbiddenError();
+      return { ticket: toContractTicket(row) };
+    },
+    LUDO_NO_MATCH_SCOPE,
+  );
+}
+
+/**
+ * Finds the ticket a `POST .../matchmaking/tickets` with `idempotencyKey`
+ * created for `subject`, whatever its status, without creating one. The
+ * client uses it when a create's response was lost (a timeout) and the user
+ * then cancels: it learns the ticket id so it can cancel that ticket, or
+ * adopt its match if the server already paired it. The id derivation stays
+ * server-side and the subject comes from the caller's game token, so the
+ * lookup can only ever reach the caller's own ticket. A key whose create
+ * never landed is `ludo_ticket_not_found` (404).
+ */
+export async function getTicketByIdempotencyKey(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  subject: string,
+  idempotencyKey: string,
+): Promise<{ ticket: LudoMatchmakingTicket }> {
+  const ticketId = ticketIdForIdempotencyKey(subject, idempotencyKey);
+  return store.read(
+    environment,
+    async (state) => {
+      const row = state.matchmakingTickets.find(
+        (t) => t.ticketId === ticketId && t.subject === subject,
+      );
+      if (!row) throw new LudoTicketNotFoundError(ticketId);
+      return { ticket: toContractTicket(row) };
+    },
+    LUDO_NO_MATCH_SCOPE,
+  );
 }
 
 /** Cancels a `searching` ticket owned by `subject`. */
@@ -151,14 +225,18 @@ export async function cancelTicket(
   subject: string,
   ticketId: string,
 ): Promise<{ ticket: LudoMatchmakingTicket }> {
-  return store.transact(environment, async (state) => {
-    const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
-    if (!row) throw new LudoTicketNotFoundError(ticketId);
-    if (row.subject !== subject) throw new LudoTicketForbiddenError();
-    if (row.status !== "searching") throw new LudoTicketNotCancellableError();
-    row.status = "cancelled";
-    return { ticket: toContractTicket(row) };
-  });
+  return store.transact(
+    environment,
+    async (state) => {
+      const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
+      if (!row) throw new LudoTicketNotFoundError(ticketId);
+      if (row.subject !== subject) throw new LudoTicketForbiddenError();
+      if (row.status !== "searching") throw new LudoTicketNotCancellableError();
+      row.status = "cancelled";
+      return { ticket: toContractTicket(row) };
+    },
+    LUDO_NO_MATCH_SCOPE,
+  );
 }
 
 export interface SweepMatchmakingResult {
@@ -276,18 +354,22 @@ async function formMatch(
     );
   }
 
-  await store.transact(environment, async (state) => {
-    const matchedIds = new Set(humanTickets.map((t) => t.ticketId));
-    for (const row of state.matchmakingTickets) {
-      // Never overwrite a ticket another writer already resolved (matched
-      // into a different match, cancelled, expired): only a still-searching
-      // ticket is attached to this match.
-      if (matchedIds.has(row.ticketId) && row.status === "searching") {
-        row.status = "matched";
-        row.matchedMatchId = matchId;
+  await store.transact(
+    environment,
+    async (state) => {
+      const matchedIds = new Set(humanTickets.map((t) => t.ticketId));
+      for (const row of state.matchmakingTickets) {
+        // Never overwrite a ticket another writer already resolved (matched
+        // into a different match, cancelled, expired): only a still-searching
+        // ticket is attached to this match.
+        if (matchedIds.has(row.ticketId) && row.status === "searching") {
+          row.status = "matched";
+          row.matchedMatchId = matchId;
+        }
       }
-    }
-  });
+    },
+    LUDO_NO_MATCH_SCOPE,
+  );
 
   return matchId;
 }
@@ -322,13 +404,16 @@ async function sweepMatchmakingLocked(
   const botFillWindowMs = resolveBotFillWindowMs();
   const onlyGroup = group ? groupKeyOf(group) : null;
 
-  const candidates = await store.read(environment, async (state) =>
-    state.matchmakingTickets
-      .filter(
-        (t) => t.status === "searching" && (onlyGroup === null || groupKeyOf(t) === onlyGroup),
-      )
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-      .slice(0, limit),
+  const candidates = await store.read(
+    environment,
+    async (state) =>
+      state.matchmakingTickets
+        .filter(
+          (t) => t.status === "searching" && (onlyGroup === null || groupKeyOf(t) === onlyGroup),
+        )
+        .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+        .slice(0, limit),
+    LUDO_NO_MATCH_SCOPE,
   );
 
   // Grouped by (mode, seatTarget, coinTier) so a coin-stake ticket is never
@@ -415,10 +500,14 @@ async function retireTicket(
   ticketId: string,
 ): Promise<void> {
   try {
-    await store.transact(environment, async (state) => {
-      const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
-      if (row && row.status === "searching") row.status = "expired";
-    });
+    await store.transact(
+      environment,
+      async (state) => {
+        const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
+        if (row && row.status === "searching") row.status = "expired";
+      },
+      LUDO_NO_MATCH_SCOPE,
+    );
   } catch (error) {
     console.error(
       JSON.stringify({

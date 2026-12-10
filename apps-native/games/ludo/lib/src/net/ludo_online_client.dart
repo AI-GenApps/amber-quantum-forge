@@ -28,6 +28,8 @@ import 'ludo_auth_controller.dart';
 import 'ludo_firebase_gateway.dart';
 import 'ludo_gateway.dart';
 import 'ludo_http.dart';
+import 'ludo_http_cupertino.dart';
+import 'ludo_net_lifecycle.dart';
 import 'ludo_online_controller.dart';
 
 /// Build-time API base URL, e.g. `--dart-define=LUDO_API_BASE_URL=https://
@@ -89,8 +91,9 @@ Future<LudoOnlineClient?> createLudoOnlineClient(AppContext context) async {
     );
     final gateway = LudoGateway(
       config: config,
-      transport: DartIoLudoHttpTransport(),
+      transport: createDefaultLudoHttpTransport(),
     );
+    LudoNetLifecycle.bind(gateway);
     final authController = LudoAuthController(
       gateway: gateway,
       firebaseAuth: FirebaseLudoAuthGateway(),

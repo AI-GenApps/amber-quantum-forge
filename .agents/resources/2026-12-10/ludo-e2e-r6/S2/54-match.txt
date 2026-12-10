@@ -1,0 +1,20 @@
+$ bun run scripts/games/ludo-admin/cli.ts match show "8969b3de-2f9a-461e-b085-2913854347be" --admin
+match 8969b3de-2f9a-461e-b085-2913854347be  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T17:26:50.798Z
+12         o  o        .  b  *        o  o
+13                     b  b  .
+14                     . G0  .
+legend: . track  * safe  r/g/y/b start+home lane  o yard slot  # center  R0 token  R+ stack
+
+seat 0 red subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0  <- TURN
+    token 0: track cell 14 [pos 14]
+    token 1: yard
+    token 2: yard
+    token 3: yard
+    action: roll_dice (no roll pending)
+seat 1 green subject=QW5ZEjCkIofwSXJ4egc324BnoWG2 captures=0
+    token 0: track cell 37 [pos 24]
+    token 1: track cell 13 (safe) [pos 0]
+    token 2: track cell 13 (safe) [pos 0]
+    token 3: track cell 13 (safe) [pos 0]
+    legal moves: none (no roll pending)

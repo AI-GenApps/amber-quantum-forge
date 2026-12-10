@@ -1,0 +1,1 @@
+@e16 [text] "Free play: no coins at stake. You have 15000 coins."

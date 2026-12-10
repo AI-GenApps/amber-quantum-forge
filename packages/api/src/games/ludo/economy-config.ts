@@ -107,7 +107,7 @@ interface LudoRewardedAdConfig {
  * (where `secondPlacePercentOfGrossPot` is 0 for 2-player matches) sums to
  * exactly 100.
  */
-interface LudoCoinTableTierConfig {
+export interface LudoCoinTableTierConfig {
   tier: LudoCoinTableTier;
   entryFee: number;
   rakePercentOfGrossPot: number;

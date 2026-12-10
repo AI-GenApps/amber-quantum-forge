@@ -1,0 +1,9 @@
+seat 0 red subject=tvprPmRiKTUuSHJ9FCfCETK7jVA2 captures=0
+    token 0: finished
+    token 1: finished
+    token 2: finished
+seat 1 green subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0
+    token 0: finished
+    token 1: finished
+    token 2: finished
+    token 3: finished

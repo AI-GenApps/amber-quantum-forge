@@ -7,6 +7,7 @@
 /// engine). Split out of `service.ts` (task 22) purely to keep that file
 /// under the repo's per-file line limit — these functions have no
 /// transaction or fan-out concerns of their own.
+import { timeSpan } from "@repo/db";
 import type {
   LudoEnvironment,
   LudoEvent,
@@ -27,7 +28,14 @@ import {
 } from "./engine";
 import { LudoMatchNotJoinableError } from "./errors";
 import type { LudoServiceDependencies } from "./service-types";
-import type { LudoEventRow, LudoMatchRow, LudoPlayerRow, LudoState, LudoStore } from "./store";
+import {
+  type LudoEventRow,
+  type LudoMatchRow,
+  type LudoPlayerRow,
+  type LudoState,
+  type LudoStore,
+  ludoMatchScope,
+} from "./store";
 
 /** Maps an engine replay event's `type` to the `ludo_events.event_type` column value. */
 const WIRE_EVENT_TYPE: Record<LudoReplayEvent["type"], string> = {
@@ -115,22 +123,33 @@ function contractEventFromRow(row: LudoEventRow): LudoEvent {
 }
 
 /**
- * Loads the most recent `LUDO_MATCH_VIEW_EVENT_LIMIT` `ludo_events` rows for
- * `matchId`, oldest first, converted to the contract-level `LudoEvent`
- * shape. Shared by `publishMatchView` and `getMatchView` so the Firestore
- * mirror and the polling fallback always carry the identical event window.
+ * The most recent `LUDO_MATCH_VIEW_EVENT_LIMIT` `ludo_events` rows for
+ * `matchId` in `state`, oldest first, converted to the contract-level
+ * `LudoEvent` shape. Shared by `publishMatchView` and `getMatchView` so the
+ * Firestore mirror and the polling fallback always carry the identical
+ * event window.
  */
+export function recentEventsFrom(
+  state: { events: readonly LudoEventRow[] },
+  matchId: string,
+): LudoEvent[] {
+  return state.events
+    .filter((e) => e.matchId === matchId)
+    .sort((a, b) => a.sequence - b.sequence)
+    .slice(-LUDO_MATCH_VIEW_EVENT_LIMIT)
+    .map(contractEventFromRow);
+}
+
+/** `recentEventsFrom` over a fresh match-scoped read of `matchId`. */
 export async function loadRecentEvents(
   store: LudoStore,
   environment: LudoEnvironment,
   matchId: string,
 ): Promise<LudoEvent[]> {
-  return store.read(environment, async (state) =>
-    state.events
-      .filter((e) => e.matchId === matchId)
-      .sort((a, b) => a.sequence - b.sequence)
-      .slice(-LUDO_MATCH_VIEW_EVENT_LIMIT)
-      .map(contractEventFromRow),
+  return store.read(
+    environment,
+    async (state) => recentEventsFrom(state, matchId),
+    ludoMatchScope(matchId),
   );
 }
 
@@ -263,11 +282,15 @@ export async function publishMatchView(
   environment: LudoEnvironment,
   matchState: WireMatchState,
   dependencies: LudoServiceDependencies,
+  knownRecentEvents?: LudoEvent[],
 ): Promise<void> {
   const publisher = dependencies.matchViewPublisher;
   if (!publisher) return;
   try {
-    const recentEvents = await loadRecentEvents(store, environment, matchState.matchId);
+    // Callers that already hold the post-commit event window pass it in,
+    // saving a second database round trip per published change.
+    const recentEvents =
+      knownRecentEvents ?? (await loadRecentEvents(store, environment, matchState.matchId));
     const view: LudoMatchView = {
       matchId: matchState.matchId,
       environment,
@@ -275,7 +298,9 @@ export async function publishMatchView(
       recentEvents,
       publishedAt: new Date().toISOString(),
     };
-    await publisher.publish(LUDO_APP_ID, environment, matchState.matchId, view);
+    await timeSpan("publish", () =>
+      publisher.publish(LUDO_APP_ID, environment, matchState.matchId, view),
+    );
   } catch {
     // Best-effort fan-out only — see this function's doc comment.
   }

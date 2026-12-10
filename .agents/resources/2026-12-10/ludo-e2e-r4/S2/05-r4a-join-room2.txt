@@ -1,0 +1,4 @@
+R4A join start 20:19:08
+$ bun run scripts/games/ludo-admin/cli.ts room join "0U9GHF" --as "R4A"
+joined room 0U9GHF: match 5a88dbb1-4321-46cb-a266-3a697a9efe5e status=active players=2
+join end 20:19:14

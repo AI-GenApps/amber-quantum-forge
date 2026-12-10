@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "ae45980c-a3de-414c-8447-84c24bf0f162"
+expired turn on match ae45980c-a3de-414c-8447-84c24bf0f162: status=active phase=awaiting_roll current_player_index=0

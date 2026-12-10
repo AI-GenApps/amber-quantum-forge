@@ -1,0 +1,9 @@
+1 status=active 18:12:45
+expired turn on match eb8b56f8-7018-49d1-a2bc-aff5b9488216: status=active phase=awaiting_roll current_player_index=1
+2 status=active 18:12:46
+expired turn on match eb8b56f8-7018-49d1-a2bc-aff5b9488216: status=active phase=awaiting_roll current_player_index=0
+3 status=active 18:12:47
+expired turn on match eb8b56f8-7018-49d1-a2bc-aff5b9488216: status=active phase=awaiting_roll current_player_index=1
+4 status=active 18:12:48
+expired turn on match eb8b56f8-7018-49d1-a2bc-aff5b9488216: status=finished phase=finished current_player_index=1
+5 status=finished 18:12:50

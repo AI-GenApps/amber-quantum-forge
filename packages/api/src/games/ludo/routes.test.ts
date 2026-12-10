@@ -768,6 +768,99 @@ describe("Ludo matchmaking-ticket routes", () => {
     }
   });
 
+  describe("lookup by idempotency key (lost create response)", () => {
+    const byKey = (key: string) => `/games/ludo/debug/matchmaking/tickets/by-key/${key}`;
+
+    it("requires a Ludo game token", async () => {
+      const saved = saveEnv();
+      try {
+        const { app } = await testHarness();
+        const response = await app.request(byKey("k1"), { method: "GET" });
+        expect(response.status).toBe(401);
+      } finally {
+        restoreEnv(saved);
+      }
+    });
+
+    it("returns the ticket a create with that key made, in its current status", async () => {
+      const saved = saveEnv();
+      try {
+        const { app, gameToken, store } = await testHarness("alice");
+        const { createTicket, cancelTicket } = await import("./matchmaking-service");
+        const created = await createTicket(store, "debug", {
+          subject: "alice",
+          mode: "classic",
+          seatTarget: 2,
+          idempotencyKey: "ticket-create-1",
+        });
+        await cancelTicket(store, "debug", "alice", created.ticket.ticketId);
+        const response = await app.request(byKey("ticket-create-1"), {
+          method: "GET",
+          headers: { Authorization: `Bearer ${gameToken}` },
+        });
+        expect(response.status).toBe(200);
+        const body = await response.json();
+        expect(body.ticket.ticket_id).toBe(created.ticket.ticketId);
+        expect(body.ticket.status).toBe("cancelled");
+        // Read-only: no ticket was created by the lookup.
+        expect(store.snapshot("debug").matchmakingTickets).toHaveLength(1);
+      } finally {
+        restoreEnv(saved);
+      }
+    });
+
+    it("is 404 for a key whose create never landed, and creates nothing", async () => {
+      const saved = saveEnv();
+      try {
+        const { app, gameToken, store } = await testHarness("alice");
+        const response = await app.request(byKey("never-sent"), {
+          method: "GET",
+          headers: { Authorization: `Bearer ${gameToken}` },
+        });
+        expect(response.status).toBe(404);
+        expect((await response.json()).error.code).toBe("ludo_ticket_not_found");
+        expect(store.snapshot("debug").matchmakingTickets).toHaveLength(0);
+      } finally {
+        restoreEnv(saved);
+      }
+    });
+
+    it("never finds another subject's ticket, even with the same key", async () => {
+      const saved = saveEnv();
+      try {
+        const { app, gameToken, store } = await testHarness("alice");
+        const { createTicket } = await import("./matchmaking-service");
+        await createTicket(store, "debug", {
+          subject: "someone-else",
+          mode: "classic",
+          seatTarget: 2,
+          idempotencyKey: "shared-key",
+        });
+        const response = await app.request(byKey("shared-key"), {
+          method: "GET",
+          headers: { Authorization: `Bearer ${gameToken}` },
+        });
+        expect(response.status).toBe(404);
+      } finally {
+        restoreEnv(saved);
+      }
+    });
+
+    it("rejects a malformed key", async () => {
+      const saved = saveEnv();
+      try {
+        const { app, gameToken } = await testHarness("alice");
+        const response = await app.request(byKey("bad%20key"), {
+          method: "GET",
+          headers: { Authorization: `Bearer ${gameToken}` },
+        });
+        expect(response.status).toBe(422);
+      } finally {
+        restoreEnv(saved);
+      }
+    });
+  });
+
   it("rejects a cancel-ticket request without a valid Ludo game token", async () => {
     const saved = saveEnv();
     try {

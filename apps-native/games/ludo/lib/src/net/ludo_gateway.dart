@@ -11,9 +11,12 @@
 /// surfacing as a silent runtime bug in a screen.
 library;
 
+import 'ludo_active_match_models.dart';
 import 'ludo_command_models.dart';
 import 'ludo_http.dart';
+import 'ludo_http_cupertino.dart';
 import 'ludo_match_models.dart';
+import 'ludo_net_log.dart';
 import 'ludo_rewards_models.dart';
 import 'ludo_session_models.dart';
 import 'ludo_store_models.dart';
@@ -410,11 +413,43 @@ final class LudoDailyRewardClaimResult {
 }
 
 final class LudoGateway {
-  LudoGateway({required this.config, LudoHttpTransport? transport})
-    : transport = transport ?? DartIoLudoHttpTransport();
+  LudoGateway({
+    required this.config,
+    LudoHttpTransport? transport,
+    this.transportDeadlineGrace = const Duration(seconds: 2),
+  }) : transport = transport ?? createDefaultLudoHttpTransport();
 
   final LudoNetworkConfig config;
   final LudoHttpTransport transport;
+
+  /// Slack the gateway's own deadline gives the transport's before giving
+  /// up on a request itself.
+  final Duration transportDeadlineGrace;
+
+  /// The app went to the background: see [LudoConnectionLifecycle].
+  void onAppBackgrounded() {
+    final Object lifecycle = transport;
+    if (lifecycle is LudoConnectionLifecycle) lifecycle.onAppBackgrounded();
+  }
+
+  /// The app is back in the foreground: see [LudoConnectionLifecycle].
+  void onAppForegrounded() {
+    final Object lifecycle = transport;
+    if (lifecycle is LudoConnectionLifecycle) lifecycle.onAppForegrounded();
+  }
+
+  /// `GET /games/ludo/:environment/matches/active`: the caller's own
+  /// waiting/active matches with a live seat (resume after a kill).
+  Future<List<LudoActiveMatchSummary>> getActiveMatches({
+    required String gameToken,
+  }) async {
+    final data = await _request(
+      method: 'GET',
+      uri: config.gameEndpoint('matches/active'),
+      bearerToken: gameToken,
+    );
+    return LudoActiveMatchSummary.listFromWire(data);
+  }
 
   Future<LudoJson> _request({
     required String method,
@@ -427,15 +462,44 @@ final class LudoGateway {
       if (body != null) 'Content-Type': 'application/json',
       if (bearerToken != null) 'Authorization': 'Bearer $bearerToken',
     };
-    final response = await transport.send(
-      method: method,
-      uri: uri,
-      headers: headers,
-      body: body,
-      timeout: config.timeout,
-      maxRequestBytes: config.maxRequestBytes,
-      maxResponseBytes: config.maxResponseBytes,
-    );
+    final stopwatch = ludoNetLogEnabled ? (Stopwatch()..start()) : null;
+    final LudoHttpResponse response;
+    try {
+      // The gateway's own hard deadline, on top of the transport's: no
+      // transport (or a bug in one) may hold a caller, and so a poll loop
+      // that awaits each request, past `timeout` plus a small grace.
+      response = await transport
+          .send(
+            method: method,
+            uri: uri,
+            headers: headers,
+            body: body,
+            timeout: config.timeout,
+            maxRequestBytes: config.maxRequestBytes,
+            maxResponseBytes: config.maxResponseBytes,
+          )
+          .timeout(
+            config.timeout + transportDeadlineGrace,
+            onTimeout: () => throw LudoTransportException(
+              'Request exceeded its ${config.timeout.inMilliseconds}ms deadline',
+            ),
+          );
+    } on Object catch (error) {
+      if (stopwatch != null) {
+        ludoNetLog(
+          '$method ${_endpointLabel(uri)} ERR ${stopwatch.elapsedMilliseconds}ms '
+          '${error.runtimeType}',
+        );
+      }
+      rethrow;
+    }
+    if (stopwatch != null) {
+      ludoNetLog(
+        '$method ${_endpointLabel(uri)} ${response.statusCode} '
+        '${stopwatch.elapsedMilliseconds}ms'
+        '${ludoServerTimingSuffix(response.headers)}',
+      );
+    }
     if (response.statusCode >= 200 && response.statusCode < 300) {
       try {
         return decodeJsonObject(
@@ -449,6 +513,16 @@ final class LudoGateway {
       }
     }
     throw decodeApiError(response.statusCode, response.body);
+  }
+
+  /// `matchmaking/tickets/<id>` for a game route, `api/auth/exchange` for
+  /// the rest: short enough for one device-log line per request.
+  String _endpointLabel(Uri uri) {
+    final gamePrefix = config.gameEndpoint('').path;
+    final path = uri.path;
+    if (path.startsWith(gamePrefix)) return path.substring(gamePrefix.length);
+    final basePath = config.apiBaseUri.path;
+    return path.startsWith(basePath) ? path.substring(basePath.length) : path;
   }
 
   /// `POST /api/auth/exchange`: verifies a Firebase ID token and returns an
@@ -623,6 +697,29 @@ final class LudoGateway {
     final data = await _request(
       method: 'GET',
       uri: config.gameEndpoint('matchmaking/tickets/$ticketId'),
+      bearerToken: gameToken,
+    );
+    requireFields(data, {'ticket'}, 'ticket response');
+    return LudoMatchmakingTicket.fromWire(
+      asJsonObject(data['ticket'], 'ticket'),
+    );
+  }
+
+  /// `GET /games/ludo/:environment/matchmaking/tickets/by-key/:idempotencyKey`:
+  /// the ticket a [createMatchmakingTicket] with [idempotencyKey] made for
+  /// the caller, in whatever status it is now, without creating one. Used
+  /// when a create's response was lost and the user then cancels. Throws a
+  /// 404 [LudoApiException] (`ludo_ticket_not_found`) if that create never
+  /// landed on the server.
+  Future<LudoMatchmakingTicket> getMatchmakingTicketByKey({
+    required String idempotencyKey,
+    required String gameToken,
+  }) async {
+    final data = await _request(
+      method: 'GET',
+      uri: config.gameEndpoint(
+        'matchmaking/tickets/by-key/${Uri.encodeComponent(idempotencyKey)}',
+      ),
       bearerToken: gameToken,
     );
     requireFields(data, {'ticket'}, 'ticket response');

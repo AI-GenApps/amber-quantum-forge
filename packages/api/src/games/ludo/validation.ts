@@ -106,6 +106,12 @@ export function parseCreateMatchmakingTicketRequest(
   return ok({ mode, seatTarget, idempotencyKey, coinTier: coinTier.value });
 }
 
+/** `:idempotencyKey` path param of the ticket lookup-by-key route. */
+export function parseIdempotencyKeyParam(value: string): LudoValidationResult<string> {
+  if (!isIdempotencyKey(value)) return fail("ludo_idempotency_key_invalid");
+  return ok(value);
+}
+
 export function parseTicketIdParam(value: string): LudoValidationResult<string> {
   if (!isTicketId(value)) return fail("ludo_ticket_id_invalid");
   return ok(value);

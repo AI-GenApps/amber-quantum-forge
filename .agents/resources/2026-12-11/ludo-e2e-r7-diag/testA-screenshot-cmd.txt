@@ -1,0 +1,4 @@
+Could not start screenshotr service: Invalid service
+Remember that you have to mount the Developer disk image on your device if you want to use the screenshotr service.
+Could not start screenshotr service: Invalid service
+Remember that you have to mount the Developer disk image on your device if you want to use the screenshotr service.

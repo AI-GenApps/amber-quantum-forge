@@ -1,0 +1,4 @@
+$ bun run scripts/games/ludo-admin/cli.ts queue --as "R3B" --seats "2" --mode classic --coin-tier "500" --timeout "120"
+queued: ticket 7c09726a-fc58-49c5-a9a5-9824820e42ac (searching)
+matched: match a652fea8-05c5-468c-9781-72215f8d5e74
+QUEUE_EXIT=0

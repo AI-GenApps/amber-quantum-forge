@@ -1,0 +1,7 @@
+Dec 11 00:31:56.275095 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 5841ms srv=47ms
+Dec 11 00:32:06.344854 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 9911ms srv=43ms
+Dec 11 00:32:09.696422 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 2763ms srv=46ms
+Dec 11 00:32:16.382071 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 6449ms srv=44ms
+Dec 11 00:32:19.824725 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 2391ms srv=42ms
+Dec 11 00:32:26.382716 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 5948ms srv=28ms
+Dec 11 00:32:26.911010 Runner(Flutter)[8965] <Notice>: flutter: ludo-net: GET matches/b27b137c-dc4d-427c-b6c6-2c60965e34fe/state 200 478ms srv=153ms

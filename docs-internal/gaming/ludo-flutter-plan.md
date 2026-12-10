@@ -259,6 +259,7 @@ and the data partition. Wire shapes are in `contracts.ts` (types) and `wire.ts`
 | `POST` | `/games/ludo/:environment/matches/:matchId/commands` | game token, seat checked | Roll or move, idempotent by key |
 | `POST` | `/games/ludo/:environment/matchmaking/tickets` | game token | Join the random matchmaking queue |
 | `GET`, `DELETE` | `/games/ludo/:environment/matchmaking/tickets/:ticketId` | game token, owner only | Poll or cancel a ticket |
+| `GET` | `/games/ludo/:environment/matchmaking/tickets/by-key/:idempotencyKey` | game token, own tickets only | Find the ticket a create with that key made (404 if it never landed); used to cancel or adopt after a lost create response |
 | `POST` | `/games/ludo/:environment/rooms` | game token | Create a private room and invite code |
 | `GET` | `/games/ludo/:environment/rooms/:roomCode` | game token | Look up a room |
 | `POST` | `/games/ludo/:environment/rooms/:roomCode/join` | game token | Join by code |

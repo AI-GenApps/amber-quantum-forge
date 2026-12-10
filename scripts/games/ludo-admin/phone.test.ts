@@ -25,30 +25,24 @@ describe("phone helpers", () => {
     expect(resolvePhoneSeat(four, "uid-0", 2)).toBe(2);
   });
 
-  test("deeplink opens the room URL on the iPhone with the runner env", async () => {
-    const env = createTestEnv(() => undefined);
-    await phoneDeeplink(env.ctx, "abc123");
-    expect(env.execCalls).toHaveLength(1);
-    const call = env.execCalls[0];
-    expect(call.command).toBe("agent-device");
-    expect(call.args).toEqual([
-      "open",
-      "app.w3dev.ludo.debug",
-      "w3dev-ludo://room/ABC123",
-      "--platform",
-      "ios",
-      "--device",
-      "W3Dev’s iPhone 12",
-    ]);
-    expect(call.env?.AGENT_DEVICE_IOS_TEAM_ID).toBe("54GU9HH6YU");
-    expect(call.env?.AGENT_DEVICE_IOS_BUNDLE_ID).toBe("app.w3dev.agentdevice.runner");
-    await expect(phoneDeeplink(env.ctx, "nope")).rejects.toThrow("6-character");
-  });
-
-  test("deeplink appends --session when given", async () => {
+  test("deeplink hands the room URL to iOS via devicectl", async () => {
     const env = createTestEnv(() => undefined);
     await phoneDeeplink(env.ctx, "abc123", "G3");
-    expect(env.execCalls[0].args.slice(-2)).toEqual(["--session", "G3"]);
+    expect(env.execCalls).toHaveLength(1);
+    const call = env.execCalls[0];
+    expect(call.command).toBe("xcrun");
+    expect(call.args).toEqual([
+      "devicectl",
+      "device",
+      "process",
+      "launch",
+      "--device",
+      "00008101-001829683400801E",
+      "--payload-url",
+      "w3dev-ludo://room/ABC123",
+      "app.w3dev.ludo.debug",
+    ]);
+    await expect(phoneDeeplink(env.ctx, "nope")).rejects.toThrow("6-character");
   });
 
   test("phone turn --session reaches every agent-device press", async () => {
@@ -78,12 +72,11 @@ describe("phone helpers", () => {
     for (const call of env.execCalls) expect(call.args.slice(-2)).toEqual(["--session", "G9"]);
   });
 
-  test("without --session no --session argument is added", async () => {
+  test("deeplink never forwards --session (devicectl has no sessions)", async () => {
     const env = createTestEnv(() => undefined);
     await run(["phone", "deeplink", "abc123"], env.ctx);
-    expect(env.execCalls[0].args).not.toContain("--session");
     await run(["phone", "deeplink", "abc123", "--session", "S1"], env.ctx);
-    expect(env.execCalls[1].args.slice(-2)).toEqual(["--session", "S1"]);
+    for (const call of env.execCalls) expect(call.args).not.toContain("--session");
   });
 });
 

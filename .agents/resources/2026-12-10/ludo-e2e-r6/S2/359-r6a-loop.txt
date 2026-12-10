@@ -1,0 +1,7 @@
+current seat: 1 (green)
+seat 1 (green) moved token 0 with 5 [legal: 0,1,2,3]
+stopped: turn-limit after 2 actions (1 rolls), status=active
+current seat: 1 (green)
+seat 1 (green) moved token 1 with 5 [legal: 1,2,3]
+stopped: turn-limit after 2 actions (1 rolls), status=active
+current seat: 0 (red)
