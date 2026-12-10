@@ -1,7 +1,7 @@
 ---
 epic: 25-web-chess
 task: 06-art-integration
-status: todo
+status: in-progress
 commit_scope: chess
 depends_on: [04, 05]
 estimate: M
@@ -33,12 +33,14 @@ epic art notes, and the `lantern-loops` `src/art/` and its task 06 file as refer
 
 ## Implementation Checklist
 
-- [ ] Read the inbox manifest; copy each accepted PNG to a scratch folder, convert and resize to WebP (portraits 3:4 at most 960 px wide, backdrops 2:3 at most 1080 px wide, medallion at most 512 px) and place them in `apps-games/chess/src/art/files/<slot-id>.webp`; masters for `icon` and `feature-graphic` go to `apps-games/chess/resources/`.
-- [ ] Update `src/art/slots.ts` so each slot lists `file` when present and keeps its fallback otherwise; verify transparency on portraits and medallion with a header check in the test.
-- [ ] Wire backdrops per screen as in `content-plan.md` section 7, and the five portraits into the play-setup carousel, the game header and the result sheet; the medallion into the Daily screen and its tier overlays.
-- [ ] Write `.agents/resources/2026-12-10/web-games/chess/06/README.md`: per slot accepted or fallback, review round, file size, SHA-256, generator provider and model, conversion command.
-- [ ] Update `.agents/games/chess/assets-index.md` art table (status per slot) and `README.md` quick facts art line to the real numbers.
-- [ ] Delete scratch files.
+- [x] Read the inbox manifest; copy each accepted PNG to a scratch folder, convert and resize to WebP (portraits 3:4 at most 960 px wide, backdrops 2:3 at most 1080 px wide, medallion at most 512 px) and place them in `apps-games/chess/src/art/files/<slot-id>.webp`; masters for `icon` and `feature-graphic` go to `apps-games/chess/resources/`.
+- [x] Update `src/art/slots.ts` so each slot lists `file` when present and keeps its fallback otherwise; verify transparency on portraits and medallion with a header check in the test.
+- [x] Wire backdrops per screen as in `content-plan.md` section 7, and the five portraits into the play-setup carousel, the game header and the result sheet; the medallion into the Daily screen and its tier overlays.
+- [x] Write `.agents/resources/2026-12-10/web-games/chess/06/README.md`: per slot accepted or fallback, review round, file size, SHA-256, generator provider and model, conversion command.
+- [x] Update `.agents/games/chess/assets-index.md` art table (status per slot) and `README.md` quick facts art line to the real numbers.
+- [x] Delete scratch files.
+
+Note: the art track delivered no accepted file (manifest is `[]`), so the first item was a no-op for conversion; masters and WebP files are absent and every slot keeps its fallback. Recorded in the evidence README.
 
 ## Files Touched
 
@@ -50,12 +52,12 @@ epic art notes, and the `lantern-loops` `src/art/` and its task 06 file as refer
 
 ## Acceptance Criteria
 
-- [ ] Every slot has either an accepted file or a code-drawn fallback and renders in both cases (test mounts each screen with and without files).
-- [ ] Each shipped file exists, is valid WebP (magic bytes), matches the slot's aspect ratio within 2%, has an alpha channel where required, and its hash is recorded; total art size in the web bundle is at most 8 MB.
-- [ ] The five portraits share the same dimensions; the portrait carousel and result sheet use the right persona.
-- [ ] No generated image is committed under a path outside `src/art/files/`, `resources/` or the evidence folder; no file is larger than 2 MB.
-- [ ] The evidence README names every slot, its status and the review verdict; `assets-index.md` matches it.
-- [ ] All verification commands below pass.
+- [x] Every slot has either an accepted file or a code-drawn fallback and renders in both cases (test mounts each screen with and without files).
+- [x] Each shipped file exists, is valid WebP (magic bytes), matches the slot's aspect ratio within 2%, has an alpha channel where required, and its hash is recorded; total art size in the web bundle is at most 8 MB.
+- [x] The five portraits share the same dimensions; the portrait carousel and result sheet use the right persona.
+- [x] No generated image is committed under a path outside `src/art/files/`, `resources/` or the evidence folder; no file is larger than 2 MB.
+- [x] The evidence README names every slot, its status and the review verdict; `assets-index.md` matches it.
+- [x] All verification commands below pass.
 
 ## Verification Commands
 

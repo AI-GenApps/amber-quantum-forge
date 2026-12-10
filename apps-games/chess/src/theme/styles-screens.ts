@@ -31,6 +31,11 @@ export const screenCss = `
 .ch-portrait { border-radius: var(--wg-radius-md); overflow: hidden; }
 .ch-portrait-fallback { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; border-radius: var(--wg-radius-md); }
 .ch-portrait-initial { font-size: 3rem; font-weight: 800; color: var(--ch-parchment); }
+.ch-avatar { flex: none; width: 36px; height: 48px; overflow: hidden; border-radius: var(--wg-radius-md); }
+.ch-avatar img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.ch-avatar .ch-portrait-initial { font-size: 1.25rem; }
+.ch-avatar-large { width: 72px; height: 96px; margin: 0 auto; }
+.ch-avatar-large .ch-portrait-initial { font-size: 2rem; }
 .ch-sides, .ch-picker { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--wg-space); }
 .ch-picker { grid-template-columns: repeat(2, 1fr); }
 .ch-side, .ch-choice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; border-radius: var(--wg-radius-md); border: 2px solid var(--wg-color-border); background: var(--wg-color-surface); color: var(--wg-color-text); font: inherit; cursor: pointer; }

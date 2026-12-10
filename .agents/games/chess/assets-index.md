@@ -42,22 +42,22 @@ figurine glyphs are not font text: the pieces are SVG paths. The credits screen 
 
 | Slot | Shape | Used by | Status |
 |---|---|---|---|
-| `icon` | square, opaque | Capacitor icon source, store | planned (kept as master, not in the web bundle) |
-| `key-art` | 2:3 | Home | planned, code-drawn fallback |
-| `backdrop-studio` | 2:3 | Home, Settings, Statistics | planned, code-drawn fallback |
-| `backdrop-parlor` | 2:3 | Play setup, Game | planned, code-drawn fallback |
-| `backdrop-library` | 2:3 | Chapters 1 and 2, Puzzles | planned, code-drawn fallback |
-| `backdrop-tournament` | 2:3 | Chapters 3 and 4, Daily | planned, code-drawn fallback |
-| `portrait-novice` | 3:4 transparent | Pip Marlowe | planned, code-drawn fallback |
-| `portrait-club` | 3:4 transparent | Odette Vance | planned, code-drawn fallback |
-| `portrait-tactician` | 3:4 transparent | Ravi Okafor | planned, code-drawn fallback |
-| `portrait-candidate` | 3:4 transparent | Ingrid Solheim | planned, code-drawn fallback |
-| `portrait-master` | 3:4 transparent | Dame Cordelia Hart | planned, code-drawn fallback |
-| `daily-medallion` | square transparent | Daily screen | planned, code-drawn fallback |
-| `feature-graphic` | 3:2 | store (master only) | planned |
+| `icon` | square, opaque | Capacitor icon source, store | rejected in review (file missing), no master; not in the web bundle |
+| `key-art` | 2:3 | Home | rejected in review (file missing), code-drawn fallback |
+| `backdrop-studio` | 2:3 | Settings, Statistics, History, About | rejected in review (round 2 art fail, later rounds missing), code-drawn fallback |
+| `backdrop-parlor` | 2:3 | Play setup, Game | not generated, code-drawn fallback |
+| `backdrop-library` | 2:3 | Chapters 1 and 2, Puzzles | not generated, code-drawn fallback |
+| `backdrop-tournament` | 2:3 | Chapters 3 and 4, Daily | not generated, code-drawn fallback |
+| `portrait-novice` | 3:4 transparent | Pip Marlowe | rejected in review (file missing), code-drawn fallback |
+| `portrait-club` | 3:4 transparent | Odette Vance | not generated, code-drawn fallback |
+| `portrait-tactician` | 3:4 transparent | Ravi Okafor | not generated, code-drawn fallback |
+| `portrait-candidate` | 3:4 transparent | Ingrid Solheim | not generated, code-drawn fallback |
+| `portrait-master` | 3:4 transparent | Dame Cordelia Hart | not generated, code-drawn fallback |
+| `daily-medallion` | square transparent | Daily screen | not generated, code-drawn fallback |
+| `feature-graphic` | 3:2 | store (master only) | not generated |
 
 Slots and fallbacks live in `apps-games/chess/src/art/slots.ts`; accepted files drop into
-`src/art/files/<slot-id>.webp`. The art inbox is read in task 06; briefs come from `content-plan.md` section 7.
+`src/art/files/<slot-id>.webp`. Task 06 result: 0 of 13 slots accepted (art track `style_anchor_failed`; the generator hit quota errors and four review rounds saw no usable file), so every slot ships its code-drawn fallback, `src/art/files/` is empty and art in the bundle is 0 bytes. Home now uses the `key-art` slot; portraits also show in the Game banner and the result sheet. Details and hashes: `.agents/resources/2026-12-10/web-games/chess/06/README.md`. Briefs come from `content-plan.md` section 7.
 The board and Staunton pieces are code, not art slots (`src/board/`).
 
 ## Audio (CC0 only, task 05)

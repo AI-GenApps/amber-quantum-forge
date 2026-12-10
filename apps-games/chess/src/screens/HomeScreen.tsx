@@ -24,7 +24,7 @@ export function HomeScreen() {
   const daily = selectDaily(save, services.today());
   return (
     <Screen name="home" class="ch-screen ch-home">
-      <Backdrop slot="backdrop-studio" />
+      <Backdrop slot="key-art" />
       <div class="ch-home-top">
         <h1 class="ch-brand">{GAME_TITLE}</h1>
         <p class="ch-tagline">{GAME_TAGLINE}</p>

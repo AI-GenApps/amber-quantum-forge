@@ -38,7 +38,7 @@ every decision or number change is updated here in the same commit as the code. 
 | Rating | Local Elo, start 800, K 32 for the first 20 rated games then 20, floor 100; rated only vs AI with no hints and no takebacks |
 | Cosmetics | 4 board themes and 4 piece sets unlocked with total puzzle stars (thresholds in `economy.md`) |
 | Fonts | Fraunces (display) + Inter (body), OFL, bundled woff2 |
-| Art | 13 slots (icon, key art, 4 backdrops, 5 portraits, daily medallion, feature graphic); board and Staunton pieces are drawn in SVG by code; code-drawn fallbacks for every slot |
+| Art | 13 slots (icon, key art, 4 backdrops, 5 portraits, daily medallion, feature graphic); board and Staunton pieces are drawn in SVG by code; code-drawn fallbacks for every slot; v1 status after task 06: 0 of 13 generated slots accepted, so all 13 use the fallback and art in the bundle is 0 bytes |
 | Audio | CC0 only (Kenney or sources that state CC0); source URL, licence and SHA-256 recorded per file in `assets-index.md` |
 | Budgets | JS bundle <= 300 KB gzip (art, fonts, audio excluded), art <= 8 MB, audio <= 1.5 MB, each woff2 <= 120 KB |
 | Monetization | None in v1: no ads, no IAP, no accounts, no network calls |

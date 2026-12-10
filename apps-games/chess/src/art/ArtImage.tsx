@@ -5,14 +5,23 @@ export interface ArtImageProps {
   readonly alt?: string;
   readonly class?: string;
   readonly size?: number;
+  readonly fill?: boolean;
   readonly files?: ReadonlyMap<string, string> | undefined;
 }
 
-export function ArtImage({ slot, alt = "", class: className, size, files }: ArtImageProps) {
+export function ArtImage({
+  slot,
+  alt = "",
+  class: className,
+  size,
+  fill = false,
+  files,
+}: ArtImageProps) {
   const source = resolveSlot(slot, files);
   const width = size ?? source.slot.width;
   const height = size === undefined ? source.slot.height : size;
-  const sizing = width > 0 ? { width, height } : {};
+  const sizing = width > 0 && !fill ? { width, height } : {};
+  const stretch = width <= 0 || fill;
   if (source.kind === "file") {
     return (
       <img
@@ -32,9 +41,9 @@ export function ArtImage({ slot, alt = "", class: className, size, files }: ArtI
       data-art={slot}
       {...(alt ? { role: "img", "aria-label": alt } : { "aria-hidden": "true" })}
       style={
-        width > 0
-          ? { display: "inline-block", width: `${width}px`, height: `${height}px` }
-          : { display: "block", width: "100%", height: "100%" }
+        stretch
+          ? { display: "block", width: "100%", height: "100%" }
+          : { display: "inline-block", width: `${width}px`, height: `${height}px` }
       }
     >
       <Fallback class="ch-art-svg" />

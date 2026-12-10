@@ -13,6 +13,8 @@ import { colorNoun } from "../a11y/labels";
 import { useApp } from "../app/AppContext";
 import { useSave, useSettingsView } from "../app/hooks";
 import type { GameRoute } from "../app/routes";
+import { ArtImage } from "../art/ArtImage";
+import { PORTRAIT_SLOTS } from "../art/slots";
 import { PlayBoard } from "../board/PlayBoard";
 import { resolveBoardStyle } from "../board/themes";
 import { Backdrop } from "../components/Backdrop";
@@ -100,6 +102,11 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
         }
       />
       <div class="ch-banner" data-banner={view.status.kind}>
+        {vsAi && persona ? (
+          <span class="ch-avatar" data-game-portrait={persona.id}>
+            <ArtImage slot={PORTRAIT_SLOTS[persona.id]} fill />
+          </span>
+        ) : null}
         <span class="ch-banner-text">{bannerText(view, vsAi, name, humanWhite)}</span>
         {vsAi ? (
           <span class="ch-chip" data-rated={view.rated ? "true" : "false"}>
@@ -246,6 +253,7 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
         finished={view.finished}
         vsAi={vsAi}
         humanWhite={humanWhite}
+        opponent={persona?.id ?? null}
         onRematch={rematch}
         onNew={newGame}
         onShare={share}

@@ -8,7 +8,7 @@ export const boardCss = `
 .ch-drag { pointer-events: none; }
 .ch-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--wg-space); min-height: var(--ch-hit); padding: 4px 12px; border-radius: var(--wg-radius-md); background: var(--wg-color-surface); border: 2px solid var(--wg-color-border); }
 .ch-banner[data-banner="check"] { border-color: var(--wg-color-danger); }
-.ch-banner-text { font-family: var(--wg-font-display); font-weight: 600; }
+.ch-banner-text { flex: 1; font-family: var(--wg-font-display); font-weight: 600; }
 .ch-captured { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; min-height: 26px; padding: 0 4px; }
 .ch-lead { margin-left: 6px; font-size: 0.85rem; color: var(--wg-color-text-muted); }
 .ch-moves { list-style: none; margin: 0; padding: 4px 8px; max-height: 5.4rem; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; border-radius: var(--wg-radius-md); background: var(--wg-color-surface); border: 2px solid var(--wg-color-border); }

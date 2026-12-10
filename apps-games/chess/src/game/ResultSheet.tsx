@@ -1,4 +1,7 @@
+import type { PersonaId } from "@web-games/chess-core";
 import { Button } from "@web-games/kit";
+import { ArtImage } from "../art/ArtImage";
+import { PORTRAIT_SLOTS } from "../art/slots";
 import { useFlourish } from "../motion/hooks";
 import { t } from "../strings";
 import { AppSheet } from "../ui/AppSheet";
@@ -9,6 +12,7 @@ export interface ResultSheetProps {
   readonly finished: FinishedView | null;
   readonly vsAi: boolean;
   readonly humanWhite: boolean;
+  readonly opponent?: PersonaId | null;
   readonly onRematch: () => void;
   readonly onNew: () => void;
   readonly onShare: () => void;
@@ -44,6 +48,11 @@ export function ResultSheet(props: ResultSheetProps) {
       dismissOnBackdrop={false}
       class="ch-result"
     >
+      {props.vsAi && props.opponent ? (
+        <div class="ch-avatar ch-avatar-large" data-result-portrait={props.opponent}>
+          <ArtImage slot={PORTRAIT_SLOTS[props.opponent]} fill />
+        </div>
+      ) : null}
       <div class="ch-flourish" data-flourish={won ? "win" : "none"} ref={flourish}>
         <p class="ch-body" data-result-reason={finished.reason}>
           {t(`reason.${finished.reason}`)}
