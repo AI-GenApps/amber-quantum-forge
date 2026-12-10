@@ -348,11 +348,36 @@ final class LudoOnlineController {
     LudoCoinTier? coinTier,
   }) {
     late final LudoOnlineWait wait;
+    // One key for every create attempt: a retried create after a dropped
+    // response replays the same ticket server-side instead of queueing a
+    // second one, and a cancel can look the ticket up by it.
+    final idempotencyKey = _newIdempotencyKey('ticket-create');
     String? ticketId;
+    // The latest create request, if one was ever sent. It pairs inline on
+    // the server, so a coin-table player can be seated and charged by a
+    // create that returns after Cancel was tapped: cancel waits for it and
+    // then cancels (or adopts) that ticket like any other.
+    Future<String?>? createInFlight;
     wait = LudoOnlineWait._(() async {
-      final id = ticketId;
-      if (id == null) return null;
+      var id = ticketId;
+      final pending = createInFlight;
+      if (id == null && pending != null) id = await pending;
+      if (id == null && pending == null) return null; // nothing ever sent
       final token = await _gameToken();
+      if (id == null) {
+        // A create was sent but its response was lost (a timeout): it may
+        // still have landed, and paired. Ask the server by key.
+        try {
+          final ticket = await gateway.getMatchmakingTicketByKey(
+            idempotencyKey: idempotencyKey,
+            gameToken: token,
+          );
+          id = ticket.ticketId;
+        } on LudoApiException catch (error) {
+          if (error.statusCode != 404) rethrow;
+          return null; // the create never landed: nothing to cancel
+        }
+      }
       try {
         await gateway.cancelMatchmakingTicket(ticketId: id, gameToken: token);
         return null;
@@ -379,7 +404,9 @@ final class LudoOnlineController {
         seatTarget: seatTarget,
         coinTier: coinTier,
         wait: wait,
+        idempotencyKey: idempotencyKey,
         onTicketCreated: (id) => ticketId = id,
+        onCreateStarted: (created) => createInFlight = created,
       ),
     );
     return wait;
@@ -390,13 +417,11 @@ final class LudoOnlineController {
     required int seatTarget,
     required LudoCoinTier? coinTier,
     required LudoOnlineWait wait,
+    required String idempotencyKey,
     required void Function(String ticketId) onTicketCreated,
+    required void Function(Future<String?> created) onCreateStarted,
   }) async {
     final startedAt = clock.now();
-    // One key for every create attempt: a retried create after a dropped
-    // response replays the same ticket server-side instead of queueing a
-    // second one.
-    final idempotencyKey = _newIdempotencyKey('ticket-create');
     String? ticketId;
     var consecutiveFailures = 0;
     while (!wait._cancelled) {
@@ -404,16 +429,31 @@ final class LudoOnlineController {
         // Re-minted every iteration (cached; refreshed near expiry): a
         // search can outlive the 300s game token.
         final token = await _gameToken();
+        // A cancel tapped while the token was being minted saw no ticket and
+        // no pending create, so it already ended the wait: never send a
+        // create after that (it could seat and charge the player).
+        if (wait._cancelled) return;
         if (ticketId == null) {
-          final created = await gateway.createMatchmakingTicket(
-            mode: mode,
-            seatTarget: seatTarget,
-            idempotencyKey: idempotencyKey,
-            gameToken: token,
-            coinTier: coinTier,
-          );
+          // Resolves to the ticket id, or `null` if this attempt failed. A
+          // cancel tapped meanwhile awaits it (see `startMatchmaking`).
+          final createdId = Completer<String?>();
+          onCreateStarted(createdId.future);
+          final LudoTicketResult created;
+          try {
+            created = await gateway.createMatchmakingTicket(
+              mode: mode,
+              seatTarget: seatTarget,
+              idempotencyKey: idempotencyKey,
+              gameToken: token,
+              coinTier: coinTier,
+            );
+          } on Object {
+            createdId.complete(null);
+            rethrow;
+          }
           ticketId = created.ticket.ticketId;
           onTicketCreated(ticketId);
+          createdId.complete(ticketId);
           ludoNetLog(
             'state searching ticket=$ticketId '
             'status=${created.ticket.status.name} '

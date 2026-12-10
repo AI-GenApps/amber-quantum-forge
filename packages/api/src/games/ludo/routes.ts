@@ -21,6 +21,7 @@ import {
   cancelTicket,
   createTicket,
   getTicket,
+  getTicketByIdempotencyKey,
   sweepMatchmakingNow,
   ticketDueForBotFill,
 } from "./matchmaking-service";
@@ -35,6 +36,7 @@ import { type LudoStore, UnavailableLudoStore } from "./store";
 import {
   parseCreateMatchmakingTicketRequest,
   parseCreateRoomRequest,
+  parseIdempotencyKeyParam,
   parseJoinRoomRequest,
   parseLudoCommand,
   parseRoomCodeParam,
@@ -350,6 +352,46 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         { ticket: matchmakingTicketToWire(ticket), idempotent: result.idempotent },
         201,
       );
+    } catch (cause) {
+      const error = asLudoError(cause);
+      return c.json(error.response(), error.status);
+    }
+  });
+
+  // Lookup by the create's idempotency key (no side effects): lets a client
+  // whose create response was lost learn its ticket id, so a cancel can
+  // cancel that ticket or adopt its match (see `getTicketByIdempotencyKey`).
+  routes.get("/:environment/matchmaking/tickets/by-key/:idempotencyKey", async (c) => {
+    const environment = c.req.param("environment");
+    if (!isGameEnvironment(environment)) {
+      const error = new LudoError(
+        400,
+        "ludo_invalid_environment",
+        "Environment must be debug, staging or production",
+      );
+      return c.json(error.response(), error.status);
+    }
+    const auth = await authenticateGameToken(c, dependencies, environment);
+    if (!auth.ok) return auth.response;
+
+    const parsedKey = parseIdempotencyKeyParam(c.req.param("idempotencyKey"));
+    if (!parsedKey.ok) {
+      const error = new LudoError(
+        422,
+        "ludo_invalid_command",
+        "A valid idempotency key is required",
+      );
+      return c.json(error.response(), error.status);
+    }
+
+    try {
+      const result = await getTicketByIdempotencyKey(
+        dependencies.store,
+        environment,
+        auth.session.subject,
+        parsedKey.value,
+      );
+      return c.json({ ticket: matchmakingTicketToWire(result.ticket) }, 200);
     } catch (cause) {
       const error = asLudoError(cause);
       return c.json(error.response(), error.status);

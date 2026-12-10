@@ -566,4 +566,73 @@ describe("Drizzle Ludo persistence", () => {
       expect(fake.debugDice.rows.map((r) => r.matchId)).toEqual(["match_2"]);
     });
   });
+
+  describe("matchmaking ticket rows (create-retry race)", () => {
+    const ticket = (overrides: Partial<LudoState["matchmakingTickets"][number]> = {}) => ({
+      ticketId: "ticket_1",
+      environment: "debug" as const,
+      subject: "uid-1",
+      mode: "classic" as const,
+      seatTarget: 2,
+      status: "searching" as const,
+      matchedMatchId: null,
+      coinTier: "low" as const,
+      createdAt: "2026-01-01T00:00:00.000Z",
+      expiresAt: "2026-01-01T00:05:00.000Z",
+      ...overrides,
+    });
+
+    it("never resets a ticket a concurrent create already inserted and matched", async () => {
+      const fake = new FakeTransaction();
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      await store.transact(
+        "debug",
+        async (state) => {
+          // This transaction saw no ticket and creates one...
+          state.matchmakingTickets.push(ticket());
+          // ...while a retry with the same derived id committed first and its
+          // inline pairing already matched it.
+          fake.tickets.rows.push({
+            appId: "ludo",
+            ...ticket({ status: "matched", matchedMatchId: "match_9" }),
+          });
+          return undefined;
+        },
+        LUDO_NO_MATCH_SCOPE,
+      );
+      expect(fake.tickets.rows).toHaveLength(1);
+      expect(fake.tickets.rows[0]).toMatchObject({ status: "matched", matchedMatchId: "match_9" });
+    });
+
+    it("still writes a ticket row this transaction really changed", async () => {
+      const fake = new FakeTransaction();
+      fake.tickets.rows.push({ appId: "ludo", ...ticket() });
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      await store.transact(
+        "debug",
+        async (state) => {
+          const row = state.matchmakingTickets.find((t) => t.ticketId === "ticket_1");
+          if (row) row.status = "cancelled";
+          return undefined;
+        },
+        LUDO_NO_MATCH_SCOPE,
+      );
+      expect(fake.tickets.rows[0]).toMatchObject({ status: "cancelled" });
+    });
+
+    it("inserts a brand-new ticket row", async () => {
+      const fake = new FakeTransaction();
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      await store.transact(
+        "debug",
+        async (state) => {
+          state.matchmakingTickets.push(ticket());
+          return undefined;
+        },
+        LUDO_NO_MATCH_SCOPE,
+      );
+      expect(fake.tickets.rows).toHaveLength(1);
+      expect(fake.tickets.rows[0]).toMatchObject({ status: "searching", coinTier: "low" });
+    });
+  });
 });

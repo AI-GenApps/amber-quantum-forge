@@ -61,6 +61,14 @@ export interface LudoTimeoutContext {
    * existing forfeit-on-three-misses behavior unchanged.
    */
   readonly botFillEligibleSeats?: ReadonlySet<number>;
+  /**
+   * Seats forfeited by their *first* missed deadline instead of the
+   * `LUDO_FORFEIT_MISS_THRESHOLD`th: on a coin table, a human seat that has
+   * never rolled (it never connected; see `coin-forfeit.ts`). Its miss
+   * count jumps straight to the threshold, so every later check treats it
+   * exactly like a seat forfeited by three misses.
+   */
+  readonly forfeitOnFirstMissSeats?: ReadonlySet<number>;
 }
 
 export interface LudoTimeoutOutcome {
@@ -107,6 +115,9 @@ export function applyTimeoutIfExpired(ctx: LudoTimeoutContext): LudoTimeoutOutco
   const events: LudoReplayEvent[] = [{ type: "turnTimedOut", seat: timedOutSeat }];
   const missCounts = [...ctx.missCounts];
   missCounts[timedOutSeat] = (missCounts[timedOutSeat] ?? 0) + 1;
+  if (ctx.forfeitOnFirstMissSeats?.has(timedOutSeat)) {
+    missCounts[timedOutSeat] = Math.max(missCounts[timedOutSeat], LUDO_FORFEIT_MISS_THRESHOLD);
+  }
 
   const forfeitedSeats: number[] = [];
   const botFilledSeats: number[] = [];

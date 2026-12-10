@@ -238,6 +238,52 @@ refunded in full if the match aborts before completion (task 26c). No
 coins ever move directly between players' balances outside this
 escrow-then-settle flow.
 
+### Coin-table forfeits
+
+Owner decision (2026-12-10): an absent human seat is never auto-played to a
+paid win. Code: `packages/api/src/games/ludo/coin-forfeit.ts`.
+
+- A coin seat (matchmaking, room or direct) that misses
+  `LUDO_FORFEIT_MISS_THRESHOLD` (3) turns in a row is **forfeited**, never
+  bot-filled. It cannot act again, its turns are skipped at once, and its
+  entry fee stays in the pot. The others play on; when one non-forfeited
+  seat is left, it wins.
+- A seat whose first turn expires before it ever rolled (it never
+  connected) is forfeited on that first miss and its entry fee is
+  **refunded** when the match settles. In a 2-seat match this **voids** the
+  match: the player who showed up is refunded in full too, so both seats
+  get `E` back and no rake is taken (the escrow resolves `refunded`).
+- Settlement never pays a forfeited seat: places in `winner_order` held by
+  forfeited seats are skipped.
+- Server bots (`bot:` subjects) never time out, so they are never forfeited
+  or refunded. Free-play matches are unchanged: matchmaking seats are
+  bot-filled, room/direct seats forfeit after three misses.
+
+Payout for a `finished` coin match, with entry fee `E`, gross pot `N × E`
+and `R` refunded (never-connected) seats: effective pot `P = (N − R) × E`.
+
+- 2 seats: the winner gets `P − round(P × 5%)`, with `R = 0` (if `R > 0`
+  the match is void, see above).
+- 3-4 seats: the first two non-forfeited seats in `winner_order` get
+  `round(P × 70%)` and `round(P × 25%)`. If only one non-forfeited seat
+  placed, it gets `P − round(P × 5%)`.
+- The rake is whatever `P` leaves uncredited. With `R = 0` and no forfeits
+  this is exactly the table above.
+
+Examples (Low tier, `E = 500`):
+
+| Case | Refunds | Paid | Rake |
+|---|---|---|---|
+| 2p, opponent AFK after playing (3 misses) | none | winner 950 | 50 |
+| 2p, opponent never connected (void) | 500 to each seat | nothing | 0 |
+| 4p, one seat never connected, others finish | 500 | 1st 1,050 / 2nd 375 | 75 |
+| 4p, two never connected, one AFK after playing | 500 + 500 | last seat 950 | 50 |
+
+An `abandoned` coin match (no seat left at all) still refunds every seat in
+full. Refunds and payouts use the same per-`(match, subject, reason)` ledger
+idempotency keys as before, and the escrow moves `held` to `paid_out` (or
+`refunded`) once, so repeated settlement never pays twice.
+
 ## Store — cosmetics
 
 | Type | Items | Price (non-Default) |

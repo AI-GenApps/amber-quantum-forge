@@ -660,6 +660,29 @@ final class LudoGateway {
     );
   }
 
+  /// `GET /games/ludo/:environment/matchmaking/tickets/by-key/:idempotencyKey`:
+  /// the ticket a [createMatchmakingTicket] with [idempotencyKey] made for
+  /// the caller, in whatever status it is now, without creating one. Used
+  /// when a create's response was lost and the user then cancels. Throws a
+  /// 404 [LudoApiException] (`ludo_ticket_not_found`) if that create never
+  /// landed on the server.
+  Future<LudoMatchmakingTicket> getMatchmakingTicketByKey({
+    required String idempotencyKey,
+    required String gameToken,
+  }) async {
+    final data = await _request(
+      method: 'GET',
+      uri: config.gameEndpoint(
+        'matchmaking/tickets/by-key/${Uri.encodeComponent(idempotencyKey)}',
+      ),
+      bearerToken: gameToken,
+    );
+    requireFields(data, {'ticket'}, 'ticket response');
+    return LudoMatchmakingTicket.fromWire(
+      asJsonObject(data['ticket'], 'ticket'),
+    );
+  }
+
   /// `DELETE /games/ludo/:environment/matchmaking/tickets/:ticketId` (task 20).
   Future<LudoMatchmakingTicket> cancelMatchmakingTicket({
     required String ticketId,

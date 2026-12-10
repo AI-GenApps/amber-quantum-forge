@@ -6,6 +6,7 @@
 /// `service.ts` under this repo's max-file-lines limit; these are still
 /// called synchronously from `service.ts`.
 import { isServerBotSubject } from "./bot-mover";
+import { loadCoinSeatStatus, planCoinSettlement } from "./coin-forfeit";
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
 import { getEconomyConfig, type LudoCoinTableTier, type LudoEconomyConfig } from "./economy-config";
 import type { LudoEconomyStore } from "./economy-store";
@@ -263,23 +264,30 @@ export async function settleCoinStakeMatch(
     return;
   }
 
-  // "finished" with a winner: pay out per the 2p/4p rules (task 26c's
-  // Context/Decisions). The rake is never credited to any subject — it is
-  // simply whatever the gross pot leaves uncredited, which is exactly what
-  // this task's acceptance criteria verifies directly.
+  // "finished": pay out per the 2p/4p rules (task 26c), minus whatever a
+  // coin-table forfeit changes (`coin-forfeit.ts`): never-connected seats
+  // are refunded, forfeited seats are never paid, and the percentages apply
+  // to the pot those refunds leave. The rake is never credited to any
+  // subject; it is whatever the pot leaves uncredited.
   const economyConfig = dependencies.economyConfig ?? getEconomyConfig();
-  const tierConfig = economyConfig.coinTables[escrow.tier];
-  const [firstSeat, secondSeat] = matchState.winnerOrder;
-  if (matchState.players.length === 2) {
-    const rake = Math.round((escrow.pot * tierConfig.rakePercentOfGrossPot) / 100);
-    await credit(subjectAtSeat(firstSeat), escrow.pot - rake, "coin_table_payout");
-  } else {
-    const first = Math.round((escrow.pot * tierConfig.fourPlayerFirstPlacePercentOfGrossPot) / 100);
-    const second = Math.round(
-      (escrow.pot * tierConfig.fourPlayerSecondPlacePercentOfGrossPot) / 100,
-    );
-    await credit(subjectAtSeat(firstSeat), first, "coin_table_payout");
-    await credit(subjectAtSeat(secondSeat), second, "coin_table_payout");
+  const plan = planCoinSettlement({
+    pot: escrow.pot,
+    seatCount: matchState.players.length,
+    tierConfig: economyConfig.coinTables[escrow.tier],
+    winnerOrder: matchState.winnerOrder,
+    status: await loadCoinSeatStatus(store, environment, matchState.matchId),
+  });
+  for (const seat of plan.refundSeats) {
+    await credit(subjectAtSeat(seat), plan.entryFee, "coin_table_refund");
+  }
+  if (plan.voided) {
+    // A void match (2p opponent never connected, or no non-forfeited seat
+    // placed): every seat was refunded in full above and no rake is taken.
+    await economyStore.resolveEscrow(environment, matchState.matchId, "refunded", now);
+    return;
+  }
+  for (const payout of plan.payouts) {
+    await credit(subjectAtSeat(payout.seat), payout.amount, "coin_table_payout");
   }
   await economyStore.resolveEscrow(environment, matchState.matchId, "paid_out", now);
 }

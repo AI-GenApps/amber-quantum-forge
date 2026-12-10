@@ -576,6 +576,21 @@ async function syncTickets(
       createdAt: toDate(row.createdAt),
       expiresAt: toDate(row.expiresAt),
     };
+    const target = [
+      ludoMatchmakingTickets.appId,
+      ludoMatchmakingTickets.environment,
+      ludoMatchmakingTickets.ticketId,
+    ];
+    if (!existing) {
+      // A row this transaction created. Ticket ids are derived from
+      // `(subject, idempotencyKey)`, so a concurrent retry of the same
+      // create may have inserted it first and its inline pairing may
+      // already have marked it `matched`: insert-only, never reset it.
+      await transaction.insert(ludoMatchmakingTickets).values(values).onConflictDoNothing({
+        target,
+      });
+      continue;
+    }
     await transaction
       .insert(ludoMatchmakingTickets)
       .values(values)

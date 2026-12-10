@@ -3,6 +3,7 @@ import type { LudoEnvironment } from "./contracts";
 import { getEconomyConfig } from "./economy-config";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import {
+  LudoIdempotencyConflictError,
   LudoTicketForbiddenError,
   LudoTicketNotCancellableError,
   LudoTicketNotFoundError,
@@ -123,6 +124,29 @@ describe("createTicket idempotency-key replay (ludo-e2e r4 S11)", () => {
     expect(ticketIdForIdempotencyKey("alice", "k1")).toBe(id);
     expect(ticketIdForIdempotencyKey("bob", "k1")).not.toBe(id);
     expect(ticketIdForIdempotencyKey("alice", "k2")).not.toBe(id);
+  });
+
+  it.each([
+    ["mode", { mode: "quick" as const }],
+    ["seat target", { seatTarget: 4 }],
+    ["coin tier", { coinTier: "mid" as const }],
+    ["free play vs coin tier", { coinTier: undefined }],
+  ])("a replay of the same key with a different %s is a 409 conflict", async (_label, change) => {
+    const store = new InMemoryLudoStore();
+    const input = {
+      subject: "alice",
+      mode: "classic" as const,
+      seatTarget: 2,
+      idempotencyKey: "k1",
+      coinTier: "low" as const,
+    };
+    await createTicket(store, ENVIRONMENT, input);
+    const replay = createTicket(store, ENVIRONMENT, { ...input, ...change });
+    await expect(replay).rejects.toBeInstanceOf(LudoIdempotencyConflictError);
+    await expect(replay).rejects.toMatchObject({ status: 409 });
+    const tickets = store.snapshot(ENVIRONMENT).matchmakingTickets;
+    expect(tickets).toHaveLength(1);
+    expect(tickets[0]).toMatchObject({ mode: "classic", seatTarget: 2, coinTier: "low" });
   });
 
   it("a new key after a finished search queues a fresh ticket", async () => {

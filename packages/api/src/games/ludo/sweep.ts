@@ -4,6 +4,7 @@
 /// backstop sweeper (task 19) that drives it for matches nobody is polling.
 
 import { advanceBotTurns, isBotSeat, LUDO_BOT_THINK_MS } from "./bot-mover";
+import { coinTierOfMatch, seatsThatNeverActed } from "./coin-forfeit";
 import { settleCoinStakeMatch } from "./coin-stake";
 import type { LudoEnvironment } from "./contracts";
 import { CsprngDiceSource, type LudoDiceSource } from "./dice";
@@ -24,7 +25,7 @@ import {
   type LudoStore,
   ludoMatchScope,
 } from "./store";
-import { applyTimeoutIfExpired, computeTurnDeadline } from "./timeout";
+import { applyTimeoutIfExpired, computeTurnDeadline, LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
 
 /**
  * Cap on how many expired matches a single cron invocation
@@ -39,7 +40,8 @@ export const LUDO_SWEEP_BATCH_LIMIT = 25;
 /**
  * Shared lazy-check body for the GET route, every gameplay command, and
  * `claim_timeout`: no-ops for a match that is not `"active"` or whose
- * deadline has not elapsed, otherwise applies `applyTimeoutIfExpired` and
+ * deadline has not elapsed (on a coin table a forfeited seat's turn counts
+ * as elapsed at once), otherwise applies `applyTimeoutIfExpired` and
  * persists its result (events, cached scalar row fields, per-seat miss
  * counts, a fresh deadline for whichever seat now has the turn). Returns
  * whether a timeout was actually applied, which `claimTimeout` uses to
@@ -57,19 +59,33 @@ export function applyLazyTimeout(
   const missCounts: number[] = [];
   for (const p of sortedPlayerRows) missCounts[p.seat] = p.missCount;
 
-  // Matchmaking-origin matches (task 20) bot-fill a stalled seat instead
-  // of forfeiting it, for every seat — explicit branch on `matchOrigin`;
-  // room/direct-origin matches pass no eligible seats and keep task 19's
-  // existing forfeit-on-three-misses behavior unchanged.
+  // Coin tables never auto-play an absent human to a paid win: their seats
+  // forfeit (a never-connected seat on its first miss) instead of being
+  // bot-filled, and a forfeited seat's turn is skipped at once rather than
+  // after another full deadline (`coin-forfeit.ts`).
+  const coinTable = coinTierOfMatch(state, row.matchId) !== null;
+  // Free matchmaking-origin matches (task 20) bot-fill a stalled seat
+  // instead of forfeiting it, for every seat; room/direct-origin matches
+  // pass no eligible seats and keep task 19's forfeit-on-three-misses.
   const botFillEligibleSeats =
-    row.matchOrigin === "matchmaking" ? new Set(sortedPlayerRows.map((p) => p.seat)) : undefined;
+    !coinTable && row.matchOrigin === "matchmaking"
+      ? new Set(sortedPlayerRows.map((p) => p.seat))
+      : undefined;
+  const turnSeat = matchState.players[matchState.currentPlayerIndex]?.seat;
+  const currentSeatForfeited =
+    coinTable &&
+    turnSeat !== undefined &&
+    (missCounts[turnSeat] ?? 0) >= LUDO_FORFEIT_MISS_THRESHOLD;
 
   const outcome = applyTimeoutIfExpired({
     matchState,
     missCounts,
-    deadlineAt: row.turnDeadlineAt,
+    deadlineAt: currentSeatForfeited ? nowIso : row.turnDeadlineAt,
     now: new Date(nowIso),
     botFillEligibleSeats,
+    forfeitOnFirstMissSeats: coinTable
+      ? seatsThatNeverActed(state, row.matchId, sortedPlayerRows)
+      : undefined,
   });
   if (!outcome.timedOut) return false;
 

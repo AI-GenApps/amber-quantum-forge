@@ -16,6 +16,7 @@ import { LUDO_BOT_SUBJECT_PREFIX } from "./bot-mover";
 import type { LudoEnvironment, LudoMatchmakingTicket, LudoMode } from "./contracts";
 import type { LudoCoinTableTier } from "./economy-config";
 import {
+  LudoIdempotencyConflictError,
   LudoInsufficientBalanceError,
   LudoTicketForbiddenError,
   LudoTicketNotCancellableError,
@@ -120,7 +121,17 @@ export async function createTicket(
       const replay = state.matchmakingTickets.find(
         (t) => t.ticketId === ticketId && t.subject === input.subject,
       );
-      if (replay) return { ticket: toContractTicket(replay), idempotent: true };
+      if (replay) {
+        // Same key, different search: the key belongs to another request.
+        if (
+          replay.mode !== input.mode ||
+          replay.seatTarget !== input.seatTarget ||
+          (replay.coinTier ?? undefined) !== input.coinTier
+        ) {
+          throw new LudoIdempotencyConflictError();
+        }
+        return { ticket: toContractTicket(replay), idempotent: true };
+      }
 
       const existing = state.matchmakingTickets.find(
         (t) =>
@@ -171,6 +182,36 @@ export async function getTicket(
       const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
       if (!row) throw new LudoTicketNotFoundError(ticketId);
       if (row.subject !== subject) throw new LudoTicketForbiddenError();
+      return { ticket: toContractTicket(row) };
+    },
+    LUDO_NO_MATCH_SCOPE,
+  );
+}
+
+/**
+ * Finds the ticket a `POST .../matchmaking/tickets` with `idempotencyKey`
+ * created for `subject`, whatever its status, without creating one. The
+ * client uses it when a create's response was lost (a timeout) and the user
+ * then cancels: it learns the ticket id so it can cancel that ticket, or
+ * adopt its match if the server already paired it. The id derivation stays
+ * server-side and the subject comes from the caller's game token, so the
+ * lookup can only ever reach the caller's own ticket. A key whose create
+ * never landed is `ludo_ticket_not_found` (404).
+ */
+export async function getTicketByIdempotencyKey(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  subject: string,
+  idempotencyKey: string,
+): Promise<{ ticket: LudoMatchmakingTicket }> {
+  const ticketId = ticketIdForIdempotencyKey(subject, idempotencyKey);
+  return store.read(
+    environment,
+    async (state) => {
+      const row = state.matchmakingTickets.find(
+        (t) => t.ticketId === ticketId && t.subject === subject,
+      );
+      if (!row) throw new LudoTicketNotFoundError(ticketId);
       return { ticket: toContractTicket(row) };
     },
     LUDO_NO_MATCH_SCOPE,

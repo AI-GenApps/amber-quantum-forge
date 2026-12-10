@@ -14,6 +14,7 @@
 /// unmodified and the store commits nothing (see `LudoStore.transact`'s
 /// contract in `store.ts` and its in-memory/Drizzle implementations).
 import { randomUUID } from "node:crypto";
+import { coinTierOfMatch } from "./coin-forfeit";
 import {
   type CoinStakeTerms,
   debitCoinStakeEntry,
@@ -64,7 +65,11 @@ import {
   ludoMatchScope,
 } from "./store";
 import { applyLazyUpdates } from "./sweep";
-import { computeFirstTurnDeadline, computeTurnDeadline } from "./timeout";
+import {
+  computeFirstTurnDeadline,
+  computeTurnDeadline,
+  LUDO_FORFEIT_MISS_THRESHOLD,
+} from "./timeout";
 
 export { getMatchState, getMatchView } from "./match-reads";
 export type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
@@ -232,7 +237,9 @@ export async function createMatch(
         environment,
         idempotencyKey: input.idempotencyKey,
         commandType: "create_match",
-        resultSummary: { matchId },
+        // The tier lets the timeout path tell a coin table apart inside
+        // the match's own transaction (`coin-forfeit.ts`'s `coinTierOfMatch`).
+        resultSummary: coinStake ? { matchId, coinTier: coinStake.tier } : { matchId },
         createdAt: now,
       });
 
@@ -606,6 +613,15 @@ async function applyGameplayCommand(
       if (seat === undefined) throw new LudoForbiddenSeatError();
       if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
       if (row.currentTurnSeat !== seat) throw new LudoWrongTurnError();
+      // A forfeited coin-table seat is out for good (its turns are skipped
+      // by the lazy update above; this only guards that invariant).
+      if (
+        seatRow &&
+        seatRow.missCount >= LUDO_FORFEIT_MISS_THRESHOLD &&
+        coinTierOfMatch(state, matchId) !== null
+      ) {
+        throw new LudoWrongTurnError();
+      }
 
       const matchState = reconstructEngineState(row, allPlayerRows, state.events);
       const { next, events, resultSummary } = apply(matchState, state);
