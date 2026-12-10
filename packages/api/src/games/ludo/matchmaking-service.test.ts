@@ -386,3 +386,64 @@ describe("sweepMatchmaking", () => {
     expect(LUDO_MATCHMAKING_SWEEP_LIMIT).toBeGreaterThan(0);
   });
 });
+
+describe("sweepMatchmaking: failure isolation and ticket expiry", () => {
+  it("expires a searching ticket past its expiresAt so it cannot poison later sweeps", async () => {
+    const store = new InMemoryLudoStore();
+    const stale = await createTicket(store, ENVIRONMENT, {
+      subject: "stale",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "k-stale",
+    });
+    await store.transact(ENVIRONMENT, async (state) => {
+      const row = state.matchmakingTickets.find((t) => t.ticketId === stale.ticket.ticketId);
+      if (row) row.expiresAt = new Date(Date.now() - 1_000).toISOString();
+      return undefined;
+    });
+    const result = await sweepMatchmaking(store, ENVIRONMENT);
+    expect(result).toMatchObject({ matched: 0, botFilled: 0, failed: 0 });
+    const row = store
+      .snapshot(ENVIRONMENT)
+      .matchmakingTickets.find((t) => t.ticketId === stale.ticket.ticketId);
+    expect(row?.status).toBe("expired");
+  });
+
+  it("a failing coin group is isolated: the failure is counted and a free-play group is still matched", async () => {
+    const store = new InMemoryLudoStore();
+    // No economy store: the coin group fails with 503 ludo_unavailable.
+    await createTicket(store, ENVIRONMENT, {
+      subject: "c1",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "c1",
+      coinTier: "low",
+    });
+    await createTicket(store, ENVIRONMENT, {
+      subject: "c2",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "c2",
+      coinTier: "low",
+    });
+    const f1 = await createTicket(store, ENVIRONMENT, {
+      subject: "f1",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "f1",
+    });
+    await createTicket(store, ENVIRONMENT, {
+      subject: "f2",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "f2",
+    });
+    const result = await sweepMatchmaking(store, ENVIRONMENT);
+    expect(result.matched).toBe(1);
+    expect(result.failed).toBe(1);
+    expect(
+      store.snapshot(ENVIRONMENT).matchmakingTickets.find((t) => t.ticketId === f1.ticket.ticketId)
+        ?.status,
+    ).toBe("matched");
+  });
+});

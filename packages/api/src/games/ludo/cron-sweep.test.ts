@@ -1,8 +1,13 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
+import type { LudoEnvironment } from "./contracts";
 import { createLudoCronRoutes } from "./cron-routes";
+import { getEconomyConfig } from "./economy-config";
+import { InMemoryLudoEconomyStore } from "./economy-store";
+import { createTicket } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, joinMatch } from "./service";
+import type { LudoState } from "./store";
 
 const ENVIRONMENT = "debug" as const;
 const CRON_SECRET = "test-cron-secret";
@@ -151,5 +156,125 @@ describe("Ludo cron sweeper route", () => {
     });
     const body = (await response.json()) as { swept: Record<string, number> };
     expect(body.swept[ENVIRONMENT]).toBe(LUDO_SWEEP_BATCH_LIMIT);
+  });
+});
+
+describe("Ludo cron sweeper: coin-table matchmaking and step isolation", () => {
+  const LOW_FEE = getEconomyConfig().coinTables.low.entryFee;
+
+  async function fund(economyStore: InMemoryLudoEconomyStore, subject: string, amount: number) {
+    await economyStore.appendLedgerEntry(ENVIRONMENT, {
+      subject,
+      currency: "coins",
+      delta: amount,
+      reason: "starter_grant",
+      idempotencyKey: `fund:${subject}`,
+      now: new Date().toISOString(),
+    });
+  }
+
+  const ticket = (store: InMemoryLudoStore, subject: string, coinTier?: "low" | "mid" | "high") =>
+    createTicket(store, ENVIRONMENT, {
+      subject,
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: subject,
+      coinTier,
+    });
+
+  const sweep = (app: ReturnType<typeof harness>) =>
+    app.request("/games/ludo/cron/sweep-timeouts", {
+      headers: { Authorization: `Bearer ${CRON_SECRET}` },
+    });
+
+  it("pairs coin-tier tickets (the cron passes its economy store into the matchmaking sweep)", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    await fund(economyStore, "cron-a", LOW_FEE);
+    await fund(economyStore, "cron-b", LOW_FEE);
+    const a = await ticket(store, "cron-a", "low");
+    await ticket(store, "cron-b", "low");
+
+    const app = new Hono();
+    app.route(
+      "/games/ludo/cron",
+      createLudoCronRoutes({ store, cronSecret: CRON_SECRET, economyStore }),
+    );
+    const response = await sweep(app);
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      matchmaking: Record<string, { matched: number; failed: number }>;
+      errors?: unknown;
+    };
+    expect(body.matchmaking[ENVIRONMENT]).toMatchObject({ matched: 1, failed: 0 });
+    expect(body.errors).toBeUndefined();
+    const matchId = store
+      .snapshot(ENVIRONMENT)
+      .matchmakingTickets.find((t) => t.ticketId === a.ticket.ticketId)?.matchedMatchId;
+    expect(matchId).toBeTruthy();
+    expect((await economyStore.getEscrow(ENVIRONMENT, matchId as string))?.status).toBe("held");
+    expect(await economyStore.getBalance(ENVIRONMENT, "cron-a", "coins")).toBe(0);
+  });
+
+  it("an unaffordable coin ticket does not abort the sweep: free-play and rooms still run", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    await fund(economyStore, "cron-rich", LOW_FEE);
+    const poor = await ticket(store, "cron-poor", "low");
+    await ticket(store, "cron-rich", "low");
+    const free1 = await ticket(store, "cron-f1");
+    const free2 = await ticket(store, "cron-f2");
+
+    const app = new Hono();
+    app.route(
+      "/games/ludo/cron",
+      createLudoCronRoutes({ store, cronSecret: CRON_SECRET, economyStore }),
+    );
+    const response = await sweep(app);
+    expect(response.status).toBe(200);
+    const tickets = store.snapshot(ENVIRONMENT).matchmakingTickets;
+    expect(tickets.find((t) => t.ticketId === free1.ticket.ticketId)?.status).toBe("matched");
+    expect(tickets.find((t) => t.ticketId === free2.ticket.ticketId)?.status).toBe("matched");
+    expect(tickets.find((t) => t.ticketId === poor.ticket.ticketId)?.status).toBe("cancelled");
+    // A second sweep is clean (the offender no longer poisons it).
+    const second = (await (await sweep(app)).json()) as {
+      matchmaking: Record<string, { failed: number }>;
+    };
+    expect(second.matchmaking[ENVIRONMENT].failed).toBe(0);
+  });
+
+  it("a failing step in one environment does not stop the other environments or steps", async () => {
+    class FlakyStore extends InMemoryLudoStore {
+      override async read<T>(
+        environment: LudoEnvironment,
+        operation: (state: LudoState) => Promise<T>,
+      ): Promise<T> {
+        if (environment === "staging") throw new Error("staging storage outage");
+        return super.read(environment, operation);
+      }
+      override async transact<T>(
+        environment: LudoEnvironment,
+        operation: (state: LudoState) => Promise<T>,
+      ): Promise<T> {
+        if (environment === "staging") throw new Error("staging storage outage");
+        return super.transact(environment, operation);
+      }
+    }
+    const store = new FlakyStore();
+    const matchId = await createActiveTwoSeatMatch(store);
+    await expireDeadline(store, matchId);
+
+    const app = harness(store);
+    const response = await sweep(app);
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      swept: Record<string, number>;
+      errors?: Record<string, string[]>;
+    };
+    expect(body.swept[ENVIRONMENT]).toBe(1);
+    expect(body.errors?.staging).toEqual(
+      expect.arrayContaining(["timeouts", "matchmaking", "rooms"]),
+    );
+    expect(body.errors?.[ENVIRONMENT]).toBeUndefined();
   });
 });

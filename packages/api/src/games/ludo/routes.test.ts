@@ -1045,3 +1045,97 @@ describe("Ludo private-room routes (task 21)", () => {
     }
   });
 });
+
+describe("Ludo active-match resume route", () => {
+  async function tokenFor(subject: string) {
+    return signGameToken(
+      {
+        appId: "ludo",
+        environment: "debug",
+        secret: TEST_GAME_TOKEN_SECRET,
+        issuer: TEST_GAME_TOKEN_ISSUER,
+        audience: TEST_GAME_TOKEN_AUDIENCE,
+      },
+      { subject, role: "player" },
+      300,
+    );
+  }
+
+  it("rejects a request without a valid Ludo game token", async () => {
+    const saved = saveEnv();
+    try {
+      const { app } = await testHarness();
+      const response = await app.request("/games/ludo/debug/active-match");
+      expect(response.status).toBe(401);
+    } finally {
+      restoreEnv(saved);
+    }
+  });
+
+  it("returns match_state null when the caller has no active match", async () => {
+    const saved = saveEnv();
+    try {
+      const { app, gameToken } = await testHarness("owner-subject");
+      const response = await app.request("/games/ludo/debug/active-match", {
+        headers: { Authorization: `Bearer ${gameToken}` },
+      });
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ match_state: null });
+    } finally {
+      restoreEnv(saved);
+    }
+  });
+
+  it("returns the caller's active match, and nothing for a different subject", async () => {
+    const saved = saveEnv();
+    try {
+      const { app, gameToken: ownerToken } = await testHarness("owner-subject");
+      const createResponse = await app.request("/games/ludo/debug/matches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${ownerToken}` },
+        body: JSON.stringify({
+          type: "create_match",
+          mode: "classic",
+          seats: 2,
+          idempotency_key: "resume-create",
+        }),
+      });
+      const matchId = (await createResponse.json()).match_state.match_id;
+
+      // Still waiting: not resumable.
+      const waiting = await app.request("/games/ludo/debug/active-match", {
+        headers: { Authorization: `Bearer ${ownerToken}` },
+      });
+      expect((await waiting.json()).match_state).toBeNull();
+
+      const joinerToken = await tokenFor("joiner-subject");
+      await app.request(`/games/ludo/debug/matches/${matchId}/commands`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${joinerToken}` },
+        body: JSON.stringify({
+          type: "join_match",
+          match_id: matchId,
+          idempotency_key: "resume-join",
+        }),
+      });
+
+      const active = await app.request("/games/ludo/debug/active-match", {
+        headers: { Authorization: `Bearer ${ownerToken}` },
+      });
+      expect(active.status).toBe(200);
+      const body = await active.json();
+      expect(body.match_state.match_id).toBe(matchId);
+      expect(body.match_state.status).toBe("active");
+      expect(body.match_state.players).toHaveLength(2);
+
+      const outsiderToken = await tokenFor("outsider-subject");
+      const outsider = await app.request("/games/ludo/debug/active-match", {
+        headers: { Authorization: `Bearer ${outsiderToken}` },
+      });
+      expect(outsider.status).toBe(200);
+      expect((await outsider.json()).match_state).toBeNull();
+    } finally {
+      restoreEnv(saved);
+    }
+  });
+});

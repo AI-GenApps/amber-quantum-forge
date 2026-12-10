@@ -6,6 +6,7 @@ import { LudoForbiddenSeatError, LudoTimeoutNotElapsedError } from "./errors";
 import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, getMatchState, joinMatch, processCommand } from "./service";
 import {
+  applySurrender,
   applyTimeoutIfExpired,
   computeTurnDeadline,
   LUDO_FORFEIT_MISS_THRESHOLD,
@@ -432,5 +433,166 @@ describe("Turn timeout after a completed move (replay regression)", () => {
       { diceSource: new ScriptedDiceSource([2]) },
     );
     expect(rolled.matchState.status).toBe("active");
+  });
+});
+
+describe("applySurrender (pure)", () => {
+  it("2 seats: the surrendering seat loses and the opponent wins", () => {
+    const outcome = applySurrender(classicState(2), 0);
+    expect(outcome.finished).toBe(true);
+    expect(outcome.events).toEqual([
+      { type: "seatForfeited", seat: 0 },
+      { type: "matchFinished", winnerOrder: [1, 0] },
+    ]);
+    expect(outcome.matchState.phase).toBe("finished");
+    expect(outcome.matchState.winnerOrder).toEqual([1, 0]);
+  });
+
+  it("4 seats: three humans remain, the match continues and the turn skips the forfeited seat", () => {
+    const outcome = applySurrender(classicState(4), 0);
+    expect(outcome.finished).toBe(false);
+    expect(outcome.events).toEqual([{ type: "seatForfeited", seat: 0 }]);
+    expect(outcome.matchState.phase).toBe("awaitingRoll");
+    expect(outcome.matchState.currentPlayerIndex).toBe(1);
+  });
+
+  it("4 seats: a non-current seat surrendering does not move the turn", () => {
+    const outcome = applySurrender(classicState(4), 3);
+    expect(outcome.finished).toBe(false);
+    expect(outcome.matchState.currentPlayerIndex).toBe(0);
+  });
+
+  it("4 seats: the match ends when earlier forfeits leave only one seat standing", () => {
+    const outcome = applySurrender(classicState(4), 2, new Set([1, 3]));
+    expect(outcome.finished).toBe(true);
+    expect(outcome.matchState.winnerOrder).toEqual([0, 1, 2, 3]);
+  });
+
+  it("rotation skips earlier-forfeited seats too", () => {
+    const outcome = applySurrender(classicState(4), 0, new Set([1]));
+    expect(outcome.matchState.currentPlayerIndex).toBe(2);
+  });
+
+  it("rejects a finished match, an unknown seat and a seat that already left", () => {
+    expect(() => applySurrender({ ...classicState(2), phase: "finished" as const }, 0)).toThrow();
+    expect(() => applySurrender(classicState(2), 5)).toThrow();
+    expect(() => applySurrender(classicState(4), 1, new Set([1]))).toThrow();
+  });
+});
+
+describe("surrender command (service)", () => {
+  async function activeMatch(
+    store: InMemoryLudoStore,
+    seats: number,
+    origin: "direct" | "matchmaking" = "direct",
+  ) {
+    const subjects = Array.from({ length: seats }, (_, i) => `sur-${i}`);
+    const created = await createMatch(
+      store,
+      ENVIRONMENT,
+      { subject: subjects[0], mode: "classic", seats, idempotencyKey: "create" },
+      origin,
+    );
+    const matchId = created.matchState.matchId;
+    for (let i = 1; i < seats; i++) {
+      await joinMatch(store, ENVIRONMENT, {
+        subject: subjects[i],
+        matchId,
+        idempotencyKey: `join-${i}`,
+      });
+    }
+    return { matchId, subjects };
+  }
+  const surrender = (store: InMemoryLudoStore, subject: string, matchId: string, key: string) =>
+    processCommand(store, ENVIRONMENT, subject, {
+      type: "surrender",
+      matchId,
+      idempotencyKey: key,
+    });
+
+  it("2 seats: the opponent wins, even when the surrenderer is not on turn", async () => {
+    const store = new InMemoryLudoStore();
+    const { matchId, subjects } = await activeMatch(store, 2);
+    const result = await surrender(store, subjects[1], matchId, "s1");
+    expect(result.idempotent).toBe(false);
+    expect(result.matchState.status).toBe("finished");
+    expect(result.matchState.winnerOrder).toEqual([0, 1]);
+    const row = store.snapshot(ENVIRONMENT).matches.find((m) => m.matchId === matchId);
+    expect(row?.status).toBe("finished");
+    expect(row?.turnDeadlineAt).toBeNull();
+    // A fresh read replays the log to the same finished state.
+    const read = await getMatchState(store, ENVIRONMENT, subjects[0], matchId);
+    expect(read.matchState.status).toBe("finished");
+    expect(read.matchState.winnerOrder).toEqual([0, 1]);
+  });
+
+  it("4 seats: the match continues with 3 humans and the forfeited seat is skipped", async () => {
+    const store = new InMemoryLudoStore();
+    const { matchId, subjects } = await activeMatch(store, 4);
+    const result = await surrender(store, subjects[0], matchId, "s1");
+    expect(result.matchState.status).toBe("active");
+    expect(result.matchState.currentPlayerIndex).toBe(1);
+    expect(result.matchState.phase).toBe("awaiting_roll");
+    const row = store.snapshot(ENVIRONMENT).matches.find((m) => m.matchId === matchId);
+    expect(row?.currentTurnSeat).toBe(1);
+    // Replay agrees with the cached turn seat, and seat 1 can act.
+    const read = await getMatchState(store, ENVIRONMENT, subjects[1], matchId);
+    expect(read.matchState.currentPlayerIndex).toBe(1);
+    const rolled = await processCommand(
+      store,
+      ENVIRONMENT,
+      subjects[1],
+      { type: "roll_dice", matchId, idempotencyKey: "r1" },
+      { diceSource: new ScriptedDiceSource([2]) },
+    );
+    expect(rolled.matchState.status).toBe("active");
+    // Seat 2 then seat 1 surrendering leaves seat 3 as the winner.
+    const mid = await surrender(store, subjects[2], matchId, "s2");
+    expect(mid.matchState.status).toBe("active");
+    const done = await surrender(store, subjects[1], matchId, "s3");
+    expect(done.matchState.status).toBe("finished");
+    expect(done.matchState.winnerOrder).toEqual([3, 0, 1, 2]);
+  });
+
+  it("is idempotent for a repeated key and rejects a key reused by another command type", async () => {
+    const store = new InMemoryLudoStore();
+    const { matchId, subjects } = await activeMatch(store, 2);
+    const first = await surrender(store, subjects[0], matchId, "dup");
+    const second = await surrender(store, subjects[0], matchId, "dup");
+    expect(second.idempotent).toBe(true);
+    expect(second.matchState).toEqual(first.matchState);
+    const events = store.snapshot(ENVIRONMENT).events.filter((e) => e.matchId === matchId);
+    expect(events.map((e) => e.eventType)).toEqual(["seat_forfeited", "match_finished"]);
+  });
+
+  it("rejects a non-participant (403) and a finished match (409)", async () => {
+    const store = new InMemoryLudoStore();
+    const { matchId, subjects } = await activeMatch(store, 2);
+    await expect(surrender(store, "outsider", matchId, "x")).rejects.toMatchObject({ status: 403 });
+    await surrender(store, subjects[0], matchId, "s1");
+    await expect(surrender(store, subjects[1], matchId, "s2")).rejects.toMatchObject({
+      status: 409,
+      code: "ludo_wrong_phase",
+    });
+  });
+
+  it("rejects a seat that already surrendered in a 4-seat match", async () => {
+    const store = new InMemoryLudoStore();
+    const { matchId, subjects } = await activeMatch(store, 4);
+    await surrender(store, subjects[2], matchId, "s1");
+    await expect(surrender(store, subjects[2], matchId, "s2")).rejects.toMatchObject({
+      status: 409,
+      code: "ludo_wrong_phase",
+    });
+  });
+
+  it("ends a matchmaking-origin match (forfeits instead of bot-filling like expire-turn)", async () => {
+    const store = new InMemoryLudoStore();
+    const { matchId, subjects } = await activeMatch(store, 2, "matchmaking");
+    const result = await surrender(store, subjects[0], matchId, "s1");
+    expect(result.matchState.status).toBe("finished");
+    expect(result.matchState.winnerOrder).toEqual([1, 0]);
+    const players = store.snapshot(ENVIRONMENT).players.filter((p) => p.matchId === matchId);
+    expect(players.every((p) => !p.isBot)).toBe(true);
   });
 });

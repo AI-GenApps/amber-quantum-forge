@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { signAccessToken } from "../../lib/jwt";
-import { EnvironmentGameTokenVerifier } from "../tokens";
+import { EnvironmentGameTokenVerifier, signGameToken } from "../tokens";
 import {
   FirebaseClaimAdminAuthorizer,
   LUDO_ADMIN_CLAIM_CACHE_TTL_MS,
@@ -105,6 +105,7 @@ const ADMIN_ROUTES = (matchId: string) => [
   { path: `/debug/admin/matches/${matchId}/dice`, body: { values: [6] } },
   { path: "/debug/admin/wallet/grant", body: { subject: "p", coins: 1 } },
   { path: `/debug/admin/matches/${matchId}/expire-turn`, body: {} },
+  { path: `/debug/admin/matches/${matchId}/surrender`, body: { seat: 0 } },
 ];
 
 let savedFlag: string | undefined;
@@ -434,6 +435,137 @@ describe("Ludo debug admin: expire-turn", () => {
       token: await token(ADMIN_UID),
     });
     expect(response.status).toBe(404);
+  });
+});
+
+describe("Ludo debug admin: surrender", () => {
+  it("forfeits the seat, finishes a 2-seat match with the opponent winning and publishes it", async () => {
+    const { app, store, matchViewPublisher } = harness();
+    const matchId = await activeMatch(store);
+    const response = await post(app, `/debug/admin/matches/${matchId}/surrender`, {
+      token: await token(ADMIN_UID),
+      body: { seat: 0 },
+    });
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      match_state: { status: string; winner_order: number[] };
+    };
+    expect(body.match_state.status).toBe("finished");
+    expect(body.match_state.winner_order).toEqual([1, 0]);
+    expect(
+      store
+        .snapshot("debug")
+        .events.filter((e) => e.matchId === matchId)
+        .map((e) => e.eventType),
+    ).toEqual(["seat_forfeited", "match_finished"]);
+    expect(matchViewPublisher.latestFor(matchId)?.matchState.status).toBe("finished");
+  });
+
+  it("ends a matchmaking-origin match that expire-turn can only bot-fill", async () => {
+    const { app, store } = harness();
+    const created = await createMatch(
+      store,
+      "debug",
+      { subject: "mm-a", mode: "classic", seats: 2, idempotencyKey: "mm-c" },
+      "matchmaking",
+    );
+    const matchId = created.matchState.matchId;
+    await joinMatch(store, "debug", { subject: "mm-b", matchId, idempotencyKey: "mm-j" });
+    const adminToken = await token(ADMIN_UID);
+    for (let i = 0; i < 8; i++) {
+      await post(app, `/debug/admin/matches/${matchId}/expire-turn`, { token: adminToken });
+    }
+    expect(store.snapshot("debug").matches.find((m) => m.matchId === matchId)?.status).toBe(
+      "active",
+    );
+    const response = await post(app, `/debug/admin/matches/${matchId}/surrender`, {
+      token: adminToken,
+      body: { seat: 1 },
+    });
+    expect(response.status).toBe(200);
+    expect(store.snapshot("debug").matches.find((m) => m.matchId === matchId)?.status).toBe(
+      "finished",
+    );
+  });
+
+  it("returns 409 for a finished match, 404 for an unknown match and 400 for bad bodies/seats", async () => {
+    const { app, store } = harness();
+    const matchId = await activeMatch(store);
+    const adminToken = await token(ADMIN_UID);
+    const url = `/debug/admin/matches/${matchId}/surrender`;
+    for (const body of [{}, { seat: "0" }, { seat: 1.5 }, { seat: -1 }, { seat: 9 }]) {
+      expect((await post(app, url, { token: adminToken, body })).status).toBe(400);
+    }
+    expect((await post(app, url, { token: adminToken, body: { seat: 0, extra: 1 } })).status).toBe(
+      400,
+    );
+    expect((await post(app, url, { token: adminToken, rawBody: "nope" })).status).toBe(400);
+    // Seat 3 is a valid number but not in this 2-seat match.
+    expect((await post(app, url, { token: adminToken, body: { seat: 3 } })).status).toBe(400);
+    expect(
+      (
+        await post(app, "/debug/admin/matches/nope/surrender", {
+          token: adminToken,
+          body: { seat: 0 },
+        })
+      ).status,
+    ).toBe(404);
+    expect((await post(app, url, { token: adminToken, body: { seat: 0 } })).status).toBe(200);
+    const again = await post(app, url, { token: adminToken, body: { seat: 1 } });
+    expect(again.status).toBe(409);
+  });
+
+  it("player command POST /matches/:id/commands {type:'surrender'} returns 200 { match_state, idempotent }", async () => {
+    const keys = [
+      "GAME_TOKEN_SECRET_LUDO_DEBUG",
+      "GAME_TOKEN_ISSUER",
+      "GAME_TOKEN_AUDIENCE",
+    ] as const;
+    const saved = keys.map((k) => process.env[k]);
+    const secret = "ludo-surrender-test-secret-with-at-least-32-chars";
+    process.env.GAME_TOKEN_SECRET_LUDO_DEBUG = secret;
+    process.env.GAME_TOKEN_ISSUER = "https://issuer.test/games";
+    process.env.GAME_TOKEN_AUDIENCE = "ludo-api-test";
+    try {
+      const { app, store } = harness();
+      const matchId = await activeMatch(store);
+      const bobToken = await signGameToken(
+        {
+          appId: "ludo",
+          environment: "debug",
+          secret,
+          issuer: "https://issuer.test/games",
+          audience: "ludo-api-test",
+        },
+        { subject: "bob", role: "player" },
+        300,
+      );
+      const send = () =>
+        app.request(`/games/ludo/debug/matches/${matchId}/commands`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${bobToken}` },
+          body: JSON.stringify({
+            type: "surrender",
+            match_id: matchId,
+            idempotency_key: "bob-surrender",
+          }),
+        });
+      const first = await send();
+      expect(first.status).toBe(200);
+      const body = (await first.json()) as {
+        idempotent: boolean;
+        match_state: { status: string; winner_order: number[] };
+      };
+      expect(body.idempotent).toBe(false);
+      expect(body.match_state.status).toBe("finished");
+      expect(body.match_state.winner_order).toEqual([0, 1]);
+      expect(((await (await send()).json()) as { idempotent: boolean }).idempotent).toBe(true);
+    } finally {
+      keys.forEach((k, i) => {
+        if (saved[i] === undefined) delete process.env[k];
+        else process.env[k] = saved[i];
+      });
+    }
   });
 });
 

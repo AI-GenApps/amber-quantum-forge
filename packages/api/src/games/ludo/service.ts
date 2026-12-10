@@ -63,7 +63,7 @@ import {
 import type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
 import { type LudoMatchRow, type LudoState, LudoStorageError, type LudoStore } from "./store";
 import { applyLazyUpdates } from "./sweep";
-import { computeTurnDeadline } from "./timeout";
+import { applySurrenderInState, computeTurnDeadline } from "./timeout";
 
 export type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
 export { LUDO_SWEEP_BATCH_LIMIT, sweepTimeouts } from "./sweep";
@@ -146,7 +146,9 @@ export async function createMatch(
     // Rejects on insufficient balance before anything else touches the
     // ludo store, per this task's Context/Decisions ("a player with
     // insufficient balance must be rejected before the match is created,
-    // not mid-match").
+    // not mid-match"). The escrow row is created *after* the match row
+    // below: `ludo_coin_table_escrow` has a foreign key to `ludo_matches`,
+    // so inserting it first fails on PostgreSQL (in-memory stores have no FK).
     await debitCoinStakeEntry(
       dependencies,
       environment,
@@ -154,15 +156,9 @@ export async function createMatch(
       input.subject,
       coinStake.entryFee,
     );
-    await requireEconomyStore(dependencies).createEscrow(environment, {
-      matchId,
-      tier: coinStake.tier,
-      pot: coinStake.pot,
-      rake: coinStake.rake,
-      createdAt: new Date().toISOString(),
-    });
   }
 
+  let matchRowWritten = false;
   try {
     const result = await store.transact(environment, async (state) => {
       // Re-check idempotency inside the transaction, covering the (narrow,
@@ -219,6 +215,26 @@ export async function createMatch(
 
       return { matchState: publicStateFor(state, row), idempotent: false };
     });
+    if (coinStake && result.idempotent) {
+      // Lost the idempotency race: the winner's match already holds its own
+      // escrow and entry debit, so refund the one just charged for `matchId`.
+      await rollbackCoinStakeEntry(
+        dependencies,
+        environment,
+        matchId,
+        input.subject,
+        coinStake.entryFee,
+      );
+    } else if (coinStake) {
+      matchRowWritten = true;
+      await requireEconomyStore(dependencies).createEscrow(environment, {
+        matchId,
+        tier: coinStake.tier,
+        pot: coinStake.pot,
+        rake: coinStake.rake,
+        createdAt: new Date().toISOString(),
+      });
+    }
     await publishMatchView(store, environment, result.matchState, dependencies);
     return result;
   } catch (cause) {
@@ -230,8 +246,30 @@ export async function createMatch(
         input.subject,
         coinStake.entryFee,
       );
+      // The entry fee is refunded, so a match row that was written but never
+      // got its escrow must not stay joinable: abandon it (best effort).
+      if (matchRowWritten) await abandonUnescrowedMatch(store, environment, matchId);
     }
     throw cause;
+  }
+}
+
+async function abandonUnescrowedMatch(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  matchId: string,
+): Promise<void> {
+  try {
+    await store.transact(environment, async (state) => {
+      const row = state.matches.find((m) => m.matchId === matchId);
+      if (row && row.status === "waiting") {
+        row.status = "abandoned";
+        row.revision += 1;
+        row.updatedAt = new Date().toISOString();
+      }
+    });
+  } catch {
+    // Best effort: the original failure is what the caller reports.
   }
 }
 
@@ -363,10 +401,10 @@ export async function joinMatch(
 /**
  * Applies a gameplay/roster command to an existing match: `roll_dice` and
  * `move_token` run the engine transition; `join_match` delegates to
- * `joinMatch`; `claim_timeout` delegates to `claimTimeout` (task 19).
- * `create_match`/`surrender`/`rematch` are out of this task's scope
- * (created matches go through `createMatch` directly; surrender/rematch are
- * not yet specified) and are rejected with `ludo_invalid_command`.
+ * `joinMatch`; `claim_timeout` delegates to `claimTimeout` (task 19);
+ * `surrender` delegates to `surrenderMatch`. `create_match`/`rematch` are
+ * out of scope (created matches go through `createMatch` directly) and are
+ * rejected with `ludo_invalid_command`.
  */
 export async function processCommand(
   store: LudoStore,
@@ -449,6 +487,15 @@ export async function processCommand(
       );
     case "claim_timeout":
       return claimTimeout(
+        store,
+        environment,
+        subject,
+        command.matchId,
+        command.idempotencyKey,
+        dependencies,
+      );
+    case "surrender":
+      return surrenderMatch(
         store,
         environment,
         subject,
@@ -600,6 +647,59 @@ async function claimTimeout(
       idempotencyKey,
       commandType: "claim_timeout",
       resultSummary: { timedOutSeat: row.currentTurnSeat },
+      createdAt: now,
+    });
+
+    return { matchState: publicStateFor(state, row), idempotent: false };
+  });
+  await settleCoinStakeMatch(store, environment, result.matchState, dependencies);
+  await publishMatchView(store, environment, result.matchState, dependencies);
+  return result;
+}
+
+/**
+ * The `surrender` command: the caller's own seat forfeits immediately. Any
+ * seated player may surrender at any time (not only on their turn); a
+ * 2-seat match ends with the opponent winning, a 3-4 seat match continues
+ * without the forfeited seat until one seat remains.
+ */
+async function surrenderMatch(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  subject: string,
+  matchId: string,
+  idempotencyKey: string,
+  dependencies: LudoServiceDependencies = {},
+): Promise<LudoCommandResult> {
+  const result = await store.transact(environment, async (state) => {
+    const row = state.matches.find((m) => m.matchId === matchId);
+    if (!row) throw new LudoMatchNotFoundError(matchId);
+
+    const existingCommand = state.commands.find(
+      (c) => c.matchId === matchId && c.idempotencyKey === idempotencyKey,
+    );
+    if (existingCommand) {
+      if (existingCommand.commandType !== "surrender") throw new LudoIdempotencyConflictError();
+      return { matchState: publicStateFor(state, row), idempotent: true };
+    }
+
+    const playerRows = state.players.filter((p) => p.matchId === matchId);
+    const seat = playerRows.find((p) => p.subject === subject)?.seat;
+    if (seat === undefined) throw new LudoForbiddenSeatError();
+    if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
+
+    const now = new Date().toISOString();
+    // Resolve an already-lapsed timeout / due bot turn first so the surrender
+    // applies to the up-to-date turn order (the match may already be over).
+    applyLazyUpdates(state, row, playerRows, now, dependencies.diceSource);
+    applySurrenderInState(state, row, playerRows, seat, now);
+
+    state.commands.push({
+      matchId,
+      environment,
+      idempotencyKey,
+      commandType: "surrender",
+      resultSummary: { seat },
       createdAt: now,
     });
 

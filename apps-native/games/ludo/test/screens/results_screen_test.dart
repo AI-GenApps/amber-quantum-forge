@@ -41,6 +41,45 @@ Widget _wrap(Widget child) =>
     MaterialApp(theme: ThemeData(useMaterial3: true), home: child);
 
 void main() {
+  testWidgets('says "You win!" (not "You wins!") when the local seat wins', (
+    tester,
+  ) async {
+    final state = LudoMatchState.initial(
+      ruleset: LudoRuleset.quick,
+      subjects: const ['local-0', 'bot-1'],
+    ).copyWith(phase: LudoMatchPhase.finished, winnerOrder: const [0]);
+    await tester.pumpWidget(
+      _wrap(
+        ResultsScreen(
+          state: state,
+          config: _twoPlayerConfig(),
+          seatIdentities: _identities,
+          soundSettings: LudoSoundSettings(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('You win!'), findsOneWidget);
+    expect(find.text('You wins!'), findsNothing);
+  });
+
+  testWidgets('says "<name> wins!" when another seat wins', (tester) async {
+    await tester.pumpWidget(
+      _wrap(
+        ResultsScreen(
+          state: _finishedState(),
+          config: _twoPlayerConfig(),
+          seatIdentities: _identities,
+          soundSettings: LudoSoundSettings(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bot wins!'), findsOneWidget);
+  });
+
   testWidgets('renders the final finish order, winner first', (tester) async {
     await tester.pumpWidget(
       _wrap(

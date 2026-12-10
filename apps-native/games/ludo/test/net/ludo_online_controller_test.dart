@@ -6,7 +6,7 @@
 // `ludo_auth_controller_test.dart` uses).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:platform_core/platform_core.dart'
-    show FixedClock, MemoryTelemetrySink;
+    show Clock, FixedClock, MemoryTelemetrySink;
 
 import 'package:ludo/src/net/ludo_auth_controller.dart';
 import 'package:ludo/src/net/ludo_firebase_gateway.dart';
@@ -14,6 +14,7 @@ import 'package:ludo/src/net/ludo_gateway.dart';
 import 'package:ludo/src/net/ludo_http.dart';
 import 'package:ludo/src/net/ludo_match_models.dart';
 import 'package:ludo/src/net/ludo_online_controller.dart';
+import 'package:ludo/src/net/ludo_wire_json.dart';
 import 'package:ludo/src/telemetry/ludo_telemetry.dart';
 
 import 'ludo_test_support.dart';
@@ -72,9 +73,9 @@ Map<String, Object?> _exchangeResponse() => {
   },
 };
 
-Map<String, Object?> _sessionResponse() => {
+Map<String, Object?> _sessionResponse({String token = 'game-token-1'}) => {
   'contract_version': 'ludo.v1',
-  'game_token': 'game-token-1',
+  'game_token': token,
   'app_id': 'ludo',
   'environment': 'debug',
   'subject': 'uid-1',
@@ -146,14 +147,17 @@ Map<String, Object?> _ticketWire({
 /// Builds a controller wired to [transport], authenticating (guest,
 /// `uid-1`) lazily on its first gateway call, exactly as production does.
 LudoOnlineController _controller(
-  QueueLudoTransport transport, {
+  LudoHttpTransport transport, {
   MemoryTelemetrySink? sink,
+  Clock? authClock,
+  int maxTransientFailures = 5,
 }) {
   final gateway = LudoGateway(config: _config(), transport: transport);
   final authController = LudoAuthController(
     gateway: gateway,
     firebaseAuth: _FakeFirebaseAuth(),
     googleSignIn: _FakeGoogleSignIn(),
+    clock: authClock,
   );
   return LudoOnlineController(
     gateway: gateway,
@@ -163,8 +167,72 @@ LudoOnlineController _controller(
       sink: sink ?? MemoryTelemetrySink(),
     ),
     pollInterval: const Duration(milliseconds: 5),
+    maxTransientFailures: maxTransientFailures,
   );
 }
+
+/// A clock a test moves by hand, driving the auth controller's token-expiry
+/// logic without sleeping.
+final class _MutableClock implements Clock {
+  _MutableClock(this._now);
+
+  DateTime _now;
+
+  void advance(Duration by) => _now = _now.add(by);
+
+  @override
+  DateTime now() => _now;
+}
+
+/// Wraps a [QueueLudoTransport] to (a) throw [LudoTransportException] for
+/// the first [transportFailures] attempts of a key, and (b) run [onRequest]
+/// for every attempt (used to advance a fake clock mid-wait).
+final class _ScriptedTransport implements LudoHttpTransport {
+  _ScriptedTransport(
+    this.inner, {
+    Map<String, int>? transportFailures,
+    this.onRequest,
+  }) : transportFailures = {...?transportFailures};
+
+  final QueueLudoTransport inner;
+  final Map<String, int> transportFailures;
+  final void Function(String key)? onRequest;
+  final attempts = <String, int>{};
+
+  @override
+  Future<LudoHttpResponse> send({
+    required String method,
+    required Uri uri,
+    required Map<String, String> headers,
+    required Object? body,
+    required Duration timeout,
+    required int maxRequestBytes,
+    required int maxResponseBytes,
+  }) {
+    final key = ludoRequestKey(method, uri);
+    attempts[key] = (attempts[key] ?? 0) + 1;
+    onRequest?.call(key);
+    final remaining = transportFailures[key] ?? 0;
+    if (remaining > 0) {
+      transportFailures[key] = remaining - 1;
+      throw const LudoTransportException('connection reset');
+    }
+    return inner.send(
+      method: method,
+      uri: uri,
+      headers: headers,
+      body: body,
+      timeout: timeout,
+      maxRequestBytes: maxRequestBytes,
+      maxResponseBytes: maxResponseBytes,
+    );
+  }
+}
+
+LudoHttpResponse _serverError() => jsonResponse(
+  ludoFixtureError('ludo_internal', statusCode: 503),
+  statusCode: 503,
+);
 
 void main() {
   test('createRoom decodes the room and records ludo_room_created', () async {
@@ -360,6 +428,283 @@ void main() {
         (r) => r.$1 == 'DELETE matchmaking/tickets/ticket-1',
       ),
       isTrue,
+    );
+  });
+
+  group('wait robustness', () {
+    test('a room wait that outlives the game token still completes, minting a fresh token', () async {
+      final clock = _MutableClock(DateTime.utc(2026, 1, 1, 12));
+      final inner = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [
+          jsonResponse(_sessionResponse(token: 'game-token-1')),
+          jsonResponse(_sessionResponse(token: 'game-token-2')),
+        ],
+        'GET rooms/ABC123': [
+          jsonResponse({'room': _roomWire(status: 'waiting')}),
+          jsonResponse({'room': _roomWire(status: 'waiting')}),
+          jsonResponse({
+            'room': _roomWire(status: 'matched', matchId: 'match-1'),
+          }),
+        ],
+        'GET matches/match-1': [
+          jsonResponse({'match_state': _matchStateWire()}),
+        ],
+      });
+      // Each room poll "takes" 200 simulated seconds: the third poll lands
+      // 400s in, past the 300s game-token TTL.
+      final transport = _ScriptedTransport(
+        inner,
+        onRequest: (key) {
+          if (key == 'GET rooms/ABC123') {
+            clock.advance(const Duration(seconds: 200));
+          }
+        },
+      );
+      final controller = _controller(transport, authClock: clock);
+
+      final ready = await controller.awaitRoomFilled(roomCode: 'ABC123').result;
+
+      expect(ready.gameToken, 'game-token-2');
+      final roomPolls = inner.requests.where((r) => r.$1 == 'GET rooms/ABC123');
+      expect(roomPolls.map((r) => r.$3), [
+        'Bearer game-token-1',
+        'Bearer game-token-1',
+        'Bearer game-token-2',
+      ]);
+      final matchFetch = inner.requests.singleWhere(
+        (r) => r.$1 == 'GET matches/match-1',
+      );
+      expect(matchFetch.$3, 'Bearer game-token-2');
+    });
+
+    test(
+      'a matchmaking search that outlives the game token still completes',
+      () async {
+        final clock = _MutableClock(DateTime.utc(2026, 1, 1, 12));
+        final inner = QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [
+            jsonResponse(_sessionResponse(token: 'game-token-1')),
+            jsonResponse(_sessionResponse(token: 'game-token-2')),
+          ],
+          'POST matchmaking/tickets': [
+            jsonResponse({
+              'ticket': _ticketWire(status: 'searching'),
+              'idempotent': false,
+            }),
+          ],
+          'GET matchmaking/tickets/ticket-1': [
+            jsonResponse({'ticket': _ticketWire(status: 'searching')}),
+            jsonResponse({
+              'ticket': _ticketWire(
+                status: 'matched',
+                matchedMatchId: 'match-1',
+              ),
+            }),
+          ],
+          'GET matches/match-1': [
+            jsonResponse({'match_state': _matchStateWire()}),
+          ],
+        });
+        final transport = _ScriptedTransport(
+          inner,
+          onRequest: (key) {
+            if (key == 'GET matchmaking/tickets/ticket-1') {
+              clock.advance(const Duration(seconds: 400));
+            }
+          },
+        );
+        final controller = _controller(transport, authClock: clock);
+
+        final ready = await controller
+            .startMatchmaking(mode: LudoMode.classic, seatTarget: 2)
+            .result;
+
+        expect(ready.gameToken, 'game-token-2');
+      },
+    );
+
+    test('a single transient failure (transport error, then a 503) does not fail the wait', () async {
+      final inner = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'GET rooms/ABC123': [
+          _serverError(),
+          jsonResponse({
+            'room': _roomWire(status: 'matched', matchId: 'match-1'),
+          }),
+        ],
+        'GET matches/match-1': [
+          jsonResponse({'match_state': _matchStateWire()}),
+        ],
+      });
+      final transport = _ScriptedTransport(
+        inner,
+        transportFailures: {'GET rooms/ABC123': 1},
+      );
+      final controller = _controller(transport);
+
+      final ready = await controller.awaitRoomFilled(roomCode: 'ABC123').result;
+
+      expect(ready.matchId, 'match-1');
+      // 1 transport error + 1 503 + 1 success.
+      expect(transport.attempts['GET rooms/ABC123'], 3);
+    });
+
+    test('N consecutive transient failures fail the wait', () async {
+      final inner = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+      });
+      final transport = _ScriptedTransport(
+        inner,
+        transportFailures: {'GET rooms/ABC123': 100},
+      );
+      final controller = _controller(transport, maxTransientFailures: 3);
+
+      final wait = controller.awaitRoomFilled(roomCode: 'ABC123');
+
+      await expectLater(wait.result, throwsA(isA<LudoTransportException>()));
+      expect(transport.attempts['GET rooms/ABC123'], 3);
+    });
+
+    test(
+      'a definitive 404 fails the wait immediately without retrying',
+      () async {
+        final inner = QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+          'GET rooms/ABC123': [
+            jsonResponse(
+              ludoFixtureError('ludo_room_not_found', statusCode: 404),
+              statusCode: 404,
+            ),
+          ],
+        });
+        final transport = _ScriptedTransport(inner);
+        final controller = _controller(transport);
+
+        final wait = controller.awaitRoomFilled(roomCode: 'ABC123');
+
+        await expectLater(
+          wait.result,
+          throwsA(
+            isA<LudoApiException>().having((e) => e.statusCode, 'status', 404),
+          ),
+        );
+        expect(transport.attempts['GET rooms/ABC123'], 1);
+      },
+    );
+
+    test(
+      'a matchmaking poll survives one transient failure on the ticket read',
+      () async {
+        final inner = QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+          'POST matchmaking/tickets': [
+            jsonResponse({
+              'ticket': _ticketWire(status: 'searching'),
+              'idempotent': false,
+            }),
+          ],
+          'GET matchmaking/tickets/ticket-1': [
+            _serverError(),
+            jsonResponse({
+              'ticket': _ticketWire(
+                status: 'matched',
+                matchedMatchId: 'match-1',
+              ),
+            }),
+          ],
+          'GET matches/match-1': [
+            jsonResponse({'match_state': _matchStateWire()}),
+          ],
+        });
+        final transport = _ScriptedTransport(inner);
+        final controller = _controller(transport);
+
+        final ready = await controller
+            .startMatchmaking(mode: LudoMode.classic, seatTarget: 2)
+            .result;
+
+        expect(ready.matchId, 'match-1');
+        // Still exactly one ticket was opened.
+        expect(transport.attempts['POST matchmaking/tickets'], 1);
+      },
+    );
+
+    test('a failure after the room matched resumes into the match via active-match', () async {
+      final inner = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'GET rooms/ABC123': [
+          for (var i = 0; i < 2; i++)
+            jsonResponse({
+              'room': _roomWire(status: 'matched', matchId: 'match-1'),
+            }),
+        ],
+        'GET matches/match-1': [_serverError(), _serverError()],
+        'GET active-match': [
+          jsonResponse({'match_state': _matchStateWire()}),
+        ],
+      });
+      final transport = _ScriptedTransport(inner);
+      final controller = _controller(transport, maxTransientFailures: 2);
+
+      final wait = controller.awaitRoomFilled(roomCode: 'ABC123');
+      final ready = await wait.result;
+
+      expect(ready.matchId, 'match-1');
+      expect(ready.localSeat, 0);
+      expect(wait.matchedMatchId, 'match-1');
+    });
+
+    test('a failed wait can be retried and then completes', () async {
+      final inner = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'GET rooms/ABC123': [
+          _serverError(),
+          jsonResponse({
+            'room': _roomWire(status: 'matched', matchId: 'match-1'),
+          }),
+        ],
+        'GET matches/match-1': [
+          jsonResponse({'match_state': _matchStateWire()}),
+        ],
+      });
+      final transport = _ScriptedTransport(inner);
+      final controller = _controller(transport, maxTransientFailures: 1);
+
+      final wait = controller.awaitRoomFilled(roomCode: 'ABC123');
+      await expectLater(wait.result, throwsA(isA<LudoApiException>()));
+
+      wait.retry();
+      final ready = await wait.result;
+      expect(ready.matchId, 'match-1');
+    });
+
+    test(
+      'fetchActiveMatch returns the seated match, or null when there is none',
+      () async {
+        final inner = QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+          'GET active-match': [
+            jsonResponse({'match_state': _matchStateWire()}),
+            jsonResponse({'match_state': null}),
+          ],
+        });
+        final controller = _controller(_ScriptedTransport(inner));
+
+        final active = await controller.fetchActiveMatch();
+        expect(active?.matchId, 'match-1');
+        expect(active?.localSeat, 0);
+        expect(active?.gameToken, 'game-token-1');
+        expect(await controller.fetchActiveMatch(), isNull);
+      },
     );
   });
 }

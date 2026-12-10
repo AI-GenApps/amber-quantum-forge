@@ -19,6 +19,7 @@ import {
   type LudoToken,
   legalMoves,
   pathLength,
+  replay,
   rollDice,
   tokenInYard,
   tokenState,
@@ -343,5 +344,59 @@ describe("applyJoin", () => {
     expect(subjects).toEqual(["a", "b"]);
     expect(() => applyJoin(subjects, "c", 2)).toThrow(/full/);
     expect(() => applyJoin(["a"], "a", 2)).toThrow(/already joined/);
+  });
+});
+
+describe("replay: standalone seatForfeited (voluntary surrender)", () => {
+  const initial = (seats: number) =>
+    createMatchState({
+      ruleset: LUDO_RULESET_CLASSIC,
+      subjects: Array.from({ length: seats }, (_, i) => `s${i}`),
+    });
+  const run = (seats: number, events: Parameters<typeof replay>[0]) => {
+    const start = initial(seats);
+    return replay(events, { ruleset: start.ruleset, initialPlayers: start.players });
+  };
+
+  it("2 seats: a surrender followed by matchFinished finishes with the recorded winner order", () => {
+    const result = run(2, [
+      { type: "seatForfeited", seat: 1 },
+      { type: "matchFinished", winnerOrder: [0, 1] },
+    ]);
+    expect(result.phase).toBe("finished");
+    expect(result.winnerOrder).toEqual([0, 1]);
+  });
+
+  it("4 seats: the current seat surrendering rotates to the next seat and the match continues", () => {
+    const result = run(4, [{ type: "seatForfeited", seat: 0 }]);
+    expect(result.phase).toBe("awaitingRoll");
+    expect(result.currentPlayerIndex).toBe(1);
+  });
+
+  it("4 seats: a non-current seat surrendering leaves the turn untouched", () => {
+    const result = run(4, [{ type: "seatForfeited", seat: 2 }]);
+    expect(result.currentPlayerIndex).toBe(0);
+    expect(result.phase).toBe("awaitingRoll");
+  });
+
+  it("4 seats: a forfeited seat is skipped when the timeout path later rotates past it", () => {
+    const result = run(4, [
+      { type: "seatForfeited", seat: 1 },
+      { type: "turnTimedOut", seat: 0 },
+    ]);
+    // seat 0 timed out; seat 1 is forfeited, so the turn goes to seat 2.
+    expect(result.currentPlayerIndex).toBe(2);
+  });
+
+  it("is not swallowed when it directly follows a completed move", () => {
+    // seat 0 rolls a 6, brings a token out; the bonus roll stays with seat 0.
+    // seat 0 then surrenders mid-turn: the turn must pass to seat 1.
+    const result = run(3, [
+      { type: "diceRolled", seat: 0, roll: 6 },
+      { type: "tokenMoved", seat: 0, tokenId: 0, from: -1, to: 0 },
+      { type: "seatForfeited", seat: 0 },
+    ]);
+    expect(result.currentPlayerIndex).toBe(1);
+    expect(result.phase).toBe("awaitingRoll");
   });
 });

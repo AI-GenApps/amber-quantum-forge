@@ -61,16 +61,114 @@ async function pressIdentifier(ctx: Ctx, identifier: string, session?: string): 
   await agentDevice(ctx, ["press", `id="${identifier}"`], session);
 }
 
+/** Runs `xcrun devicectl <args>` against the phone and returns stdout; throws with a trimmed stderr on failure. */
+async function devicectl(ctx: Ctx, args: string[], label: string): Promise<string> {
+  const result = await ctx.exec("xcrun", ["devicectl", ...args, "--device", DEVICE.udid]);
+  if (result.code !== 0) {
+    throw new Error(
+      `devicectl ${label} failed (exit ${result.code}): ${(result.stderr || result.stdout).trim().slice(0, 300)}`,
+    );
+  }
+  return result.stdout;
+}
+
 /**
- * Opens the invite deep link. The app bundle id is passed before the URL because
- * a bare `open <url>` fails with INVALID_ARGS on a cold iOS start (S3).
+ * Opens the invite deep link with `devicectl device process launch --payload-url`.
+ * `agent-device open <bundle> <url>` printed success but left the phone on the
+ * lobby (cold and warm, S3), while the devicectl payload launch opens Join Room
+ * prefilled. `--terminate-existing` restarts the app so the link is always
+ * delivered as a cold start. `session` is accepted for backwards compatibility
+ * and unused (devicectl does not use agent-device sessions).
  */
-export async function phoneDeeplink(ctx: Ctx, roomCode: string, session?: string): Promise<void> {
+export async function phoneDeeplink(ctx: Ctx, roomCode: string, _session?: string): Promise<void> {
   const code = roomCode.toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(code))
     throw new UsageError(`'${roomCode}' is not a 6-character room code`);
-  await agentDevice(ctx, ["open", DEBUG_APP_BUNDLE_ID, `w3dev-ludo://room/${code}`], session);
-  ctx.out(`opened w3dev-ludo://room/${code} on the phone`);
+  const url = `w3dev-ludo://room/${code}`;
+  await devicectl(
+    ctx,
+    [
+      "device",
+      "process",
+      "launch",
+      "--terminate-existing",
+      "--payload-url",
+      url,
+      DEBUG_APP_BUNDLE_ID,
+    ],
+    "launch --payload-url",
+  );
+  ctx.out(`launched ${DEBUG_APP_BUNDLE_ID} with ${url} on the phone (app was restarted)`);
+}
+
+/** Relaunches the Ludo debug app; `terminateExisting` kills a running instance first. */
+export async function phoneLaunch(ctx: Ctx, terminateExisting: boolean): Promise<void> {
+  await devicectl(
+    ctx,
+    [
+      "device",
+      "process",
+      "launch",
+      ...(terminateExisting ? ["--terminate-existing"] : []),
+      DEBUG_APP_BUNDLE_ID,
+    ],
+    "launch",
+  );
+  ctx.out(
+    `launched ${DEBUG_APP_BUNDLE_ID}${terminateExisting ? " (terminated any running instance)" : ""}`,
+  );
+}
+
+/** Pids of running processes whose executable lives inside `bundleUrl` (a `file://.../Runner.app/` URL). */
+export function findAppPids(processesJson: string, bundleUrl: string): number[] {
+  const parsed = JSON.parse(processesJson) as {
+    result?: { runningProcesses?: { executable?: string; processIdentifier?: number }[] };
+  };
+  const prefix = bundleUrl.endsWith("/") ? bundleUrl : `${bundleUrl}/`;
+  return (parsed.result?.runningProcesses ?? [])
+    .filter((proc) => typeof proc.executable === "string" && proc.executable.startsWith(prefix))
+    .map((proc) => proc.processIdentifier)
+    .filter((pid): pid is number => typeof pid === "number");
+}
+
+/**
+ * Terminates the Ludo debug app with devicectl (`agent-device close` fails with
+ * 'Failed to terminate iOS app', S3/S10): resolve the installed Runner.app path,
+ * find the running pid inside it, then `process terminate --pid`.
+ */
+export async function phoneTerminate(ctx: Ctx): Promise<void> {
+  const appsJson = await devicectl(
+    ctx,
+    ["device", "info", "apps", "--bundle-id", DEBUG_APP_BUNDLE_ID, "--json-output", "-"],
+    "info apps",
+  );
+  let bundleUrl: string | undefined;
+  try {
+    bundleUrl = (JSON.parse(appsJson) as { result?: { apps?: { url?: string }[] } }).result
+      ?.apps?.[0]?.url;
+  } catch {
+    throw new Error("devicectl info apps did not return JSON");
+  }
+  if (!bundleUrl) throw new Error(`${DEBUG_APP_BUNDLE_ID} is not installed on the phone`);
+  const processesJson = await devicectl(
+    ctx,
+    ["device", "info", "processes", "--json-output", "-"],
+    "info processes",
+  );
+  let pids: number[];
+  try {
+    pids = findAppPids(processesJson, bundleUrl);
+  } catch {
+    throw new Error("devicectl info processes did not return JSON");
+  }
+  if (pids.length === 0) {
+    ctx.out(`${DEBUG_APP_BUNDLE_ID} is not running`);
+    return;
+  }
+  for (const pid of pids) {
+    await devicectl(ctx, ["device", "process", "terminate", "--pid", String(pid)], "terminate");
+    ctx.out(`terminated ${DEBUG_APP_BUNDLE_ID} (pid ${pid})`);
+  }
 }
 
 export function readPubspecVersion(pubspec: string): string {
@@ -262,12 +360,15 @@ export async function phoneTurn(ctx: Ctx, options: PhoneTurnOptions): Promise<Ph
 function phoneOptions(ctx: Ctx, parsed: ParsedArgs): PhoneTurnOptions {
   const strategy = parseStrategy(flagString(parsed, "strategy") ?? "first");
   if (strategy === "idle") throw new UsageError("the idle strategy cannot drive the phone");
+  const settleMs = flagInt(parsed, "settle-ms");
+  if (settleMs !== undefined && settleMs <= 0) throw new UsageError("--settle-ms must be > 0");
   return {
     observer: apiFor(ctx, requireFlag(parsed, "observer")),
     matchId: requirePositional(parsed, 2, "matchId"),
     token: flagInt(parsed, "token"),
     strategy,
     seat: flagInt(parsed, "seat"),
+    settleMs,
     session: flagString(parsed, "session"),
   };
 }

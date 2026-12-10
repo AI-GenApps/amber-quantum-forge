@@ -1,4 +1,4 @@
-import { adminReadMatch } from "./admin";
+import { ADMIN_PLAYER_NAME, adminReadMatch } from "./admin";
 import { type CoinTier, LudoApi, type LudoMode, parseCoinTier } from "./api";
 import {
   flagInt,
@@ -11,6 +11,7 @@ import {
 import { PlayerAuth, signUpPlayer } from "./auth";
 import { renderMatch } from "./board";
 import type { Ctx, LudoEnv } from "./context";
+import { LudoApiError } from "./http";
 import { drive, parseUntil } from "./play";
 import { parseStrategy } from "./strategy";
 
@@ -141,33 +142,44 @@ export async function queueCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> 
 }
 
 export async function matchCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> {
-  const action = requirePositional(parsed, 1, "show|claim-timeout");
+  const action = requirePositional(parsed, 1, "show|claim-timeout|surrender");
   if (action === "show") {
     const matchId = requirePositional(parsed, 2, "matchId");
-    if (parsed.flags.admin) {
-      // Read-only admin route: needs no seat in the match.
+    const as = flagString(parsed, "as");
+    // The player route GET /matches/:id needs a seat in the match (403 otherwise),
+    // so the no-flag, --admin and --as cli-admin cases read through the admin route.
+    if (parsed.flags.admin || as === undefined || as === ADMIN_PLAYER_NAME) {
       const state = await adminReadMatch(ctx, matchId);
       ctx.out(renderMatch(state, { controlledSubjects: new Set<string>() }));
       return;
     }
-    const api = apiFor(ctx, requireFlag(parsed, "as"));
-    const state = await api.getMatch(matchId);
+    const api = apiFor(ctx, as);
+    let state: Awaited<ReturnType<LudoApi["getMatch"]>>;
+    try {
+      state = await api.getMatch(matchId);
+    } catch (cause) {
+      if (cause instanceof LudoApiError && cause.status === 403) {
+        throw new Error(
+          `${cause.message}. '${as}' has no seat in match ${matchId}; read it without a seat with: match show ${matchId} --admin`,
+        );
+      }
+      throw cause;
+    }
     ctx.out(renderMatch(state, { controlledSubjects: new Set([api.subject]) }));
     return;
   }
-  // There is deliberately no `match surrender`: server-side surrender is
-  // deferred to Run 2. To end a seat, repeat `admin expire-turn` (see
-  // docs-internal/gaming/ludo-admin-cli.md).
-  if (action === "claim-timeout") {
+  if (action === "claim-timeout" || action === "surrender") {
     const matchId = requirePositional(parsed, 2, "matchId");
     const api = apiFor(ctx, requireFlag(parsed, "as"));
-    const state = await api.command(matchId, { type: "claim_timeout" });
+    const state = await api.command(matchId, {
+      type: action === "surrender" ? "surrender" : "claim_timeout",
+    });
     ctx.out(
       `${action} sent for ${api.subject} on match ${matchId}: status=${state.status} phase=${state.phase} winner order (seats): ${state.winner_order.join(" > ") || "-"}`,
     );
     return;
   }
-  throw new UsageError(`Unknown match command '${action}' (show|claim-timeout)`);
+  throw new UsageError(`Unknown match command '${action}' (show|claim-timeout|surrender)`);
 }
 
 export async function playCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> {

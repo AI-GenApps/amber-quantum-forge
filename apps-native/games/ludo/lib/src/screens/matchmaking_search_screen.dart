@@ -108,6 +108,14 @@ class _MatchmakingSearchScreenState extends State<MatchmakingSearchScreen> {
     }
   }
 
+  /// Re-runs the failed wait (same ticket/room) and goes back to the
+  /// searching card; a second failure lands on the failed card again.
+  void _retry() {
+    setState(() => _failed = false);
+    widget.wait.retry();
+    unawaited(_awaitResult());
+  }
+
   Future<void> _copyCode(String code) async {
     await Clipboard.setData(ClipboardData(text: code));
     if (!mounted) return;
@@ -215,6 +223,19 @@ class _MatchmakingSearchScreenState extends State<MatchmakingSearchScreen> {
       textAlign: TextAlign.center,
     ),
     const SizedBox(height: 24),
+    ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _minTapTarget),
+      child: SizedBox(
+        width: double.infinity,
+        child: Ludo3dButton(
+          key: const Key('matchmaking-retry-button'),
+          semanticLabel: 'Try again',
+          onPressed: _retry,
+          child: const Text('Try again'),
+        ),
+      ),
+    ),
+    const SizedBox(height: 12),
     ConstrainedBox(
       constraints: const BoxConstraints(minHeight: _minTapTarget),
       child: SizedBox(

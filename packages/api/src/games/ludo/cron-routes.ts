@@ -56,27 +56,66 @@ export function createLudoCronRoutes(dependencies: LudoCronRouteDependencies): H
       return c.json({ error: "unauthorized" }, 401);
     }
     const swept: Record<string, number> = {};
-    const matchmaking: Record<string, { matched: number; botFilled: number }> = {};
+    const matchmaking: Record<string, { matched: number; botFilled: number; failed: number }> = {};
     const rooms: Record<string, { expired: number }> = {};
+    const errors: Record<string, string[]> = {};
+    // Every step of every environment is independent: one failing (a
+    // storage outage in one environment, a poisoned ticket, ...) must not
+    // skip the remaining steps or environments. Failures are logged and
+    // reported under `errors`; the response stays 200 so Vercel Cron does
+    // not treat a partial sweep as a failed invocation.
+    const step = async <T>(
+      environment: string,
+      name: string,
+      fn: () => Promise<T>,
+      fallback: T,
+    ) => {
+      try {
+        return await fn();
+      } catch (cause) {
+        console.error(
+          JSON.stringify({
+            event: "ludo_cron_step_failed",
+            environment,
+            step: name,
+            name: cause instanceof Error ? cause.name : typeof cause,
+            message: (cause instanceof Error ? cause.message : String(cause)).slice(0, 300),
+          }),
+        );
+        errors[environment] = [...(errors[environment] ?? []), name];
+        return fallback;
+      }
+    };
+    // Coin-stake tickets are matched here, so the matchmaking sweep needs the
+    // same economy store as the timeout sweep (entry-fee debit + escrow).
+    const sweepDeps = { matchViewPublisher, economyStore };
     for (const environment of GAME_ENVIRONMENTS) {
-      swept[environment] = await sweepTimeouts(dependencies.store, environment, undefined, {
-        matchViewPublisher,
-        economyStore,
-      });
+      swept[environment] = await step(
+        environment,
+        "timeouts",
+        () => sweepTimeouts(dependencies.store, environment, undefined, sweepDeps),
+        0,
+      );
       // Task 20: the same Cron cadence also scans matchmaking tickets,
       // bounded the same way as the timeout sweep above.
-      matchmaking[environment] = await sweepMatchmaking(
-        dependencies.store,
+      matchmaking[environment] = await step(
         environment,
-        undefined,
-        {
-          matchViewPublisher,
-        },
+        "matchmaking",
+        () => sweepMatchmaking(dependencies.store, environment, undefined, sweepDeps),
+        { matched: 0, botFilled: 0, failed: 0 },
       );
       // Task 21: and expired, never-filled private rooms, also bounded per
       // invocation the same way (no fanout: a swept room's underlying match,
       // if any, is untouched — only never-filled rooms are removed).
-      rooms[environment] = await sweepExpiredRooms(dependencies.store, environment);
+      rooms[environment] = await step(
+        environment,
+        "rooms",
+        () => sweepExpiredRooms(dependencies.store, environment),
+        { expired: 0 },
+      );
+    }
+    if (Object.keys(errors).length > 0) {
+      return c.json({ swept, matchmaking, rooms, errors }, 200);
     }
     return c.json({ swept, matchmaking, rooms }, 200);
   };

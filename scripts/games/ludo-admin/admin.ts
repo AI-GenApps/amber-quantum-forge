@@ -127,7 +127,7 @@ function resolveSubject(ctx: Ctx, subject: string): string {
 }
 
 export async function adminCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> {
-  const action = requirePositional(parsed, 1, "bootstrap|dice|grant|expire-turn");
+  const action = requirePositional(parsed, 1, "bootstrap|dice|grant|expire-turn|surrender");
   if (action === "bootstrap") return adminBootstrap(ctx);
   const api = adminApi(ctx);
   if (action === "dice") {
@@ -174,6 +174,23 @@ export async function adminCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> 
     const state = result.match_state;
     ctx.out(
       `expired turn on match ${matchId}: status=${state.status} phase=${state.phase} current_player_index=${state.current_player_index}`,
+    );
+    return;
+  }
+  if (action === "surrender") {
+    const matchId = requirePositional(parsed, 2, "matchId");
+    const seat = flagInt(parsed, "seat");
+    if (seat === undefined || seat < 0 || seat > 3) {
+      throw new UsageError("surrender needs --seat <0-3>");
+    }
+    const result = (await api.admin(`/matches/${matchId}/surrender`, { seat })) as {
+      match_state?: { phase: string; status: string; winner_order?: number[] };
+    };
+    const state = result.match_state;
+    ctx.out(
+      state
+        ? `surrendered seat ${seat} on match ${matchId}: status=${state.status} phase=${state.phase} winner order (seats): ${(state.winner_order ?? []).join(" > ") || "-"}`
+        : `surrendered seat ${seat} on match ${matchId}`,
     );
     return;
   }

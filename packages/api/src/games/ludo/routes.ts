@@ -7,6 +7,7 @@ import {
   signGameToken,
 } from "../tokens";
 import { isGameEnvironment } from "../validation";
+import { findActiveMatchForSubject } from "./active-match";
 import { registerLudoAdminRoutes } from "./admin-routes";
 import type { LudoEnvironment, LudoSession } from "./contracts";
 import { LUDO_APP_ID, LUDO_CONTRACT_VERSION } from "./contracts";
@@ -181,6 +182,36 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         { match_state: toWireMatchState(result.matchState), idempotent: result.idempotent },
         201,
       );
+    } catch (cause) {
+      const error = asLudoError(cause);
+      return c.json(error.response(), error.status);
+    }
+  });
+
+  // Resume lookup. Registered as `/active-match` (NOT `/matches/active`,
+  // which would collide with `/matches/:matchId`). Applies the same lazy
+  // timeout path as `getMatchState`, so a timed-out match is resolved first.
+  routes.get("/:environment/active-match", async (c) => {
+    const environment = c.req.param("environment");
+    if (!isGameEnvironment(environment)) {
+      const error = new LudoError(
+        400,
+        "ludo_invalid_environment",
+        "Environment must be debug, staging or production",
+      );
+      return c.json(error.response(), error.status);
+    }
+    const auth = await authenticateGameToken(c, dependencies, environment);
+    if (!auth.ok) return auth.response;
+
+    try {
+      const matchState = await findActiveMatchForSubject(
+        dependencies.store,
+        environment,
+        auth.session.subject,
+        { matchViewPublisher, economyStore },
+      );
+      return c.json({ match_state: matchState ? toWireMatchState(matchState) : null }, 200);
     } catch (cause) {
       const error = asLudoError(cause);
       return c.json(error.response(), error.status);

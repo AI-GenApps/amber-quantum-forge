@@ -1,6 +1,6 @@
 ---
 title: Ludo debug admin API and server bots
-description: DEBUG/STAGING-ONLY admin endpoints for end-to-end testing Ludo (scripted dice, wallet grants, forced turn expiry) and how the server plays bot seats.
+description: DEBUG/STAGING-ONLY admin endpoints for end-to-end testing Ludo (scripted dice, wallet grants, forced turn expiry, forced surrender) and how the server plays bot seats.
 ---
 
 Two backend additions for end-to-end (E2E) testing the Ludo online flow. Code:
@@ -17,6 +17,7 @@ Served at `/api/games/ludo/:environment/admin/*`. They exist only for
 | `POST /admin/matches/:matchId/dice` | Queue scripted dice for a match |
 | `POST /admin/wallet/grant` | Credit coins and/or diamonds through the wallet ledger |
 | `POST /admin/matches/:matchId/expire-turn` | Force the current turn to time out |
+| `POST /admin/matches/:matchId/surrender` | Forfeit a seat without its player token (ends the match when one seat remains) |
 | `GET /admin/matches/:matchId` | Read a match's public state without holding a seat (read-only) |
 
 ### Security model
@@ -118,6 +119,51 @@ The match must be `active` (otherwise `409`).
 Response `200`: `{ "match_state": { ... } }`, the same wire shape as
 `GET /matches/:matchId`.
 
+`expire-turn` cannot finish a matchmaking-origin match. Those matches bot-fill a
+stalled seat instead of forfeiting it (the seat is flagged `is_bot` and the
+server plays it), so repeated `expire-turn` calls never reach a forfeit and the
+match stays `active` (this is what happened with 21 calls against a 4-seat
+matchmaking match). Use `surrender` below to end such a match.
+
+### `POST /admin/matches/:matchId/surrender`
+
+```json
+{ "seat": 1 }
+```
+
+`seat`: integer, the seat number to forfeit (0 to 3). Unknown fields are
+rejected. Applies the same transition as the player command
+`POST /matches/:id/commands` with `{ "type": "surrender", "idempotency_key": "...",
+"match_id": "..." }`, but addressed by seat so no player token is needed. It never
+bot-fills, so it works for matchmaking-origin matches too.
+
+- A `seat_forfeited` event is recorded for the seat. In a 2-seat match the opponent
+  wins (`match_finished`, `winner_order` = `[winner, forfeited seat]`). In a 3 or
+  4 seat match the match continues without that seat until a single seat remains;
+  if the forfeited seat held the turn it passes to the next remaining seat.
+- Coin-stake escrow is settled and the match view published like any other
+  match end.
+- Errors: `404` unknown match, `409 ludo_wrong_phase` if the match is not `active`
+  or the seat already left the match, `400` for a seat that is not in the match or
+  a malformed body.
+
+Response `200`: `{ "match_state": { ... } }` (wire shape). Logs one `surrender`
+action line.
+
+Player command contract: `POST /matches/:id/commands` with
+`{ "type": "surrender", "idempotency_key", "match_id" }` returns `200
+{ "match_state", "idempotent" }`; the caller must hold a seat (`403` otherwise),
+the match must be `active` (`409 ludo_wrong_phase`), and a repeated idempotency
+key returns the original result with `idempotent: true`. Any seat may surrender,
+not only the seat whose turn it is.
+
+Known limitation: the engine's turn rotation skips only seats that already
+finished all tokens, so in a 3 or 4 seat match a forfeited seat can be handed the
+turn again after another seat moves; it is skipped when its 30 second deadline
+passes (its miss count is pinned at the forfeit threshold, so one miss is
+enough). In a matchmaking-origin match that miss bot-fills the seat instead of
+skipping it.
+
 ### `GET /admin/matches/:matchId`
 
 Read-only. Returns the same wire shape as `GET /matches/:matchId`, but needs no
@@ -136,7 +182,7 @@ for a malformed id. Logs one `match_read` action line.
 | --- | --- |
 | `match show <matchId> --admin` | Reads via `GET /admin/matches/:matchId` as `cli-admin` (needs `admin bootstrap`). `--as <n>` still reads as a seated player. |
 | `match claim-timeout <matchId> --as <n>` | Sends a `claim_timeout` command as that player. |
-| `admin expire-turn <matchId>` | On `409 ludo_wrong_phase` prints that the match is not active (finished or not started). |
+| `admin expire-turn <matchId>` | Forces one timeout (bot-fills matchmaking-origin seats; cannot finish them). On `409 ludo_wrong_phase` prints that the match is not active (finished or not started). |
 | `phone deeplink <code> [--session <s>]` | Opens `w3dev-ludo://room/<code>` with the app bundle id (a bare URL fails on a cold iOS start). |
 | `phone turn` / `phone play ... [--session <s>]` | `--session` is passed through to `agent-device`; omit it to use agent-device's default or the `AGENT_DEVICE_SESSION` env var. |
 

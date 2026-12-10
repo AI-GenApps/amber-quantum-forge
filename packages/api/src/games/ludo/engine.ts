@@ -420,6 +420,32 @@ export function replay(
       }
       continue;
     }
+    if (event.type === "seatForfeited") {
+      // A standalone forfeit (voluntary surrender): not preceded by a
+      // `turnTimedOut`, so the turn only rotates when the forfeiting seat
+      // held it and the match did not end.
+      const forfeitedNow = currentPlayer(state).seat === event.seat;
+      forfeitedSeats.add(event.seat);
+      index++;
+      while (index < events.length && events[index].type === "seatForfeited") {
+        forfeitedSeats.add(
+          (events[index] as Extract<LudoReplayEvent, { type: "seatForfeited" }>).seat,
+        );
+        index++;
+      }
+      const next = index < events.length ? events[index] : undefined;
+      if (next?.type === "matchFinished") {
+        state = { ...state, phase: "finished", currentRoll: null, winnerOrder: next.winnerOrder };
+        index++;
+      } else if (next?.type === "matchAbandoned") {
+        state = { ...state, phase: "finished", currentRoll: null };
+        index++;
+      } else if (forfeitedNow) {
+        const inactive = new Set<number>([...state.winnerOrder, ...Array.from(forfeitedSeats)]);
+        state = advanceToNextUnskippedSeat(state, inactive);
+      }
+      continue;
+    }
     if (event.type !== "diceRolled") {
       index++;
       continue;
@@ -448,7 +474,8 @@ export function replay(
       while (
         index < events.length &&
         events[index].type !== "diceRolled" &&
-        events[index].type !== "turnTimedOut"
+        events[index].type !== "turnTimedOut" &&
+        events[index].type !== "seatForfeited"
       ) {
         index++;
       }

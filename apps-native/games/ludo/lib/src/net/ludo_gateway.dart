@@ -506,6 +506,23 @@ final class LudoGateway {
     );
   }
 
+  /// `GET /games/ludo/:environment/active-match`: the caller's most recent
+  /// still-`active` match (after the server applies any pending timeout),
+  /// or `null` when there is none — the lobby's "Resume online match"
+  /// lookup. Deliberately not `matches/active`, which would collide with
+  /// `matches/:matchId`.
+  Future<LudoMatchState?> getActiveMatch({required String gameToken}) async {
+    final data = await _request(
+      method: 'GET',
+      uri: config.gameEndpoint('active-match'),
+      bearerToken: gameToken,
+    );
+    requireFields(data, {'match_state'}, 'active match response');
+    final matchState = data['match_state'];
+    if (matchState == null) return null;
+    return LudoMatchState.fromWire(asJsonObject(matchState, 'match_state'));
+  }
+
   /// `GET /games/ludo/:environment/matches/:matchId/state` (task 22): the
   /// HTTP polling fallback for clients without Firestore connectivity
   /// (task 25 consumes this directly).

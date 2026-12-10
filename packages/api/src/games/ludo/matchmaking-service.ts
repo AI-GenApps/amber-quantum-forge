@@ -12,9 +12,11 @@
 /// `LUDO_MATCHMAKING_BOT_FILL_SECONDS` — fills the remaining seats with
 /// bot players and starts the match immediately.
 import { randomUUID } from "node:crypto";
+import { rollbackCoinStakeEntry } from "./coin-stake";
 import type { LudoEnvironment, LudoMatchmakingTicket, LudoMode } from "./contracts";
 import type { LudoCoinTableTier } from "./economy-config";
 import {
+  LudoError,
   LudoTicketForbiddenError,
   LudoTicketNotCancellableError,
   LudoTicketNotFoundError,
@@ -164,6 +166,66 @@ export interface SweepMatchmakingResult {
   matched: number;
   /** Number of matches started by filling a stalled group's remaining seats with bots. */
   botFilled: number;
+  /** Number of match formations that failed (e.g. an unaffordable coin-table entry) and were isolated. */
+  failed: number;
+}
+
+/**
+ * A `formMatch` failure, tagged with the ticket being seated when it
+ * happened so `sweepMatchmaking` can drop exactly that ticket.
+ */
+class LudoFormMatchError extends Error {
+  constructor(
+    readonly ticket: LudoMatchmakingTicketRow,
+    readonly failure: unknown,
+  ) {
+    super(failure instanceof Error ? failure.message : String(failure));
+  }
+}
+
+/**
+ * Undoes a partially formed match after a seating failure: abandons the
+ * `waiting` match row and, for a coin-stake table, refunds the entry fee of
+ * every human already seated and resolves the escrow. Best effort - each
+ * step swallows its own errors so the original failure is what surfaces.
+ */
+async function abandonPartialMatch(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  matchId: string,
+  seatedHumans: readonly string[],
+  dependencies: LudoServiceDependencies,
+): Promise<void> {
+  try {
+    await store.transact(environment, async (state) => {
+      const row = state.matches.find((m) => m.matchId === matchId);
+      if (row && row.status === "waiting") {
+        row.status = "abandoned";
+        row.revision += 1;
+        row.updatedAt = new Date().toISOString();
+      }
+    });
+  } catch {
+    return;
+  }
+  const economyStore = dependencies.economyStore;
+  if (!economyStore) return;
+  try {
+    const escrow = await economyStore.getEscrow(environment, matchId);
+    if (escrow?.status !== "held") return;
+    const seatCount = await store.read(
+      environment,
+      async (state) => state.matches.find((m) => m.matchId === matchId)?.seatCount ?? 0,
+    );
+    if (seatCount <= 0) return;
+    const entryFee = Math.floor(escrow.pot / seatCount);
+    for (const subject of seatedHumans) {
+      await rollbackCoinStakeEntry(dependencies, environment, matchId, subject, entryFee);
+    }
+    await economyStore.resolveEscrow(environment, matchId, "refunded", new Date().toISOString());
+  } catch {
+    // Best effort.
+  }
 }
 
 /**
@@ -184,45 +246,71 @@ async function formMatch(
 ): Promise<string> {
   const [first, ...rest] = humanTickets;
   const seats = first.seatTarget;
-  const created = await createMatch(
-    store,
-    environment,
-    {
-      subject: first.subject,
-      mode: first.mode,
-      seats,
-      idempotencyKey: `matchmaking:${first.ticketId}`,
-      coinTier: first.coinTier ?? undefined,
-    },
-    "matchmaking",
-    dependencies,
-  );
-  const matchId = created.matchState.matchId;
+  let seating = first;
+  let matchId: string | null = null;
+  const seatedHumans: string[] = [];
+  try {
+    // A previous formation for this ticket that was abandoned after a seating
+    // failure must not be replayed by `createMatch`'s idempotency lookup, so
+    // each abandoned attempt bumps the key's suffix.
+    const baseKey = `matchmaking:${first.ticketId}`;
+    const abandonedAttempts = await store.read(environment, async (state) => {
+      let count = 0;
+      for (const c of state.commands) {
+        if (c.commandType !== "create_match") continue;
+        if (c.idempotencyKey !== baseKey && !c.idempotencyKey.startsWith(`${baseKey}:`)) continue;
+        if (state.matches.find((m) => m.matchId === c.matchId)?.status === "abandoned") count += 1;
+      }
+      return count;
+    });
+    const created = await createMatch(
+      store,
+      environment,
+      {
+        subject: first.subject,
+        mode: first.mode,
+        seats,
+        idempotencyKey: abandonedAttempts === 0 ? baseKey : `${baseKey}:${abandonedAttempts}`,
+        coinTier: first.coinTier ?? undefined,
+      },
+      "matchmaking",
+      dependencies,
+    );
+    matchId = created.matchState.matchId;
+    seatedHumans.push(first.subject);
 
-  for (const ticket of rest) {
-    await joinMatch(
-      store,
-      environment,
-      {
-        subject: ticket.subject,
-        matchId,
-        idempotencyKey: `matchmaking:${ticket.ticketId}`,
-      },
-      dependencies,
-    );
-  }
-  for (let i = 0; i < botsNeeded; i++) {
-    await joinMatch(
-      store,
-      environment,
-      {
-        subject: `bot:${randomUUID()}`,
-        matchId,
-        idempotencyKey: `matchmaking-bot-fill:${matchId}:${i}`,
-        bot: { difficulty: DEFAULT_BOT_DIFFICULTY },
-      },
-      dependencies,
-    );
+    for (const ticket of rest) {
+      seating = ticket;
+      await joinMatch(
+        store,
+        environment,
+        {
+          subject: ticket.subject,
+          matchId,
+          idempotencyKey: `matchmaking:${ticket.ticketId}`,
+        },
+        dependencies,
+      );
+      seatedHumans.push(ticket.subject);
+    }
+    for (let i = 0; i < botsNeeded; i++) {
+      await joinMatch(
+        store,
+        environment,
+        {
+          subject: `bot:${randomUUID()}`,
+          matchId,
+          idempotencyKey: `matchmaking-bot-fill:${matchId}:${i}`,
+          bot: { difficulty: DEFAULT_BOT_DIFFICULTY },
+        },
+        dependencies,
+      );
+    }
+  } catch (cause) {
+    if (matchId !== null) {
+      await abandonPartialMatch(store, environment, matchId, seatedHumans, dependencies);
+    }
+    throw new LudoFormMatchError(seating, cause);
   }
 
   await store.transact(environment, async (state) => {
@@ -272,17 +360,77 @@ export async function sweepMatchmaking(
 
   let matched = 0;
   let botFilled = 0;
+  let failed = 0;
+
+  // Bounded TTL expiry: a ticket that has outlived its window can never be
+  // matched, so it must not keep a poisoned group alive forever.
+  await expireStaleTickets(store, environment, new Date(nowMs).toISOString());
+
+  /**
+   * Runs one formation, isolating its failure from every other group. A
+   * client-attributable failure (4xx `LudoError`, e.g. an unaffordable
+   * coin-table entry) cancels exactly the ticket being seated so it cannot
+   * poison later sweeps; anything else (storage/economy outage) leaves the
+   * tickets searching to be retried next sweep. Returns the cancelled ticket
+   * (if any) so the caller can requeue the rest of its batch.
+   */
+  const attempt = async (
+    batch: readonly LudoMatchmakingTicketRow[],
+    botsNeeded: number,
+  ): Promise<{ ok: true } | { ok: false; cancelled: LudoMatchmakingTicketRow | null }> => {
+    try {
+      await formMatch(store, environment, batch, botsNeeded, dependencies);
+      return { ok: true };
+    } catch (cause) {
+      failed += 1;
+      const offender = cause instanceof LudoFormMatchError ? cause.ticket : batch[0];
+      const failure = cause instanceof LudoFormMatchError ? cause.failure : cause;
+      const clientError = failure instanceof LudoError && failure.status < 500;
+      console.error(
+        JSON.stringify({
+          event: "ludo_matchmaking_group_failed",
+          environment,
+          ticketId: offender.ticketId,
+          code: failure instanceof LudoError ? failure.code : undefined,
+          message: (failure instanceof Error ? failure.message : String(failure)).slice(0, 300),
+          action: clientError ? "ticket_cancelled" : "retry_next_sweep",
+        }),
+      );
+      if (!clientError) return { ok: false, cancelled: null };
+      try {
+        await store.transact(environment, async (state) => {
+          const row = state.matchmakingTickets.find((t) => t.ticketId === offender.ticketId);
+          if (row && row.status === "searching") row.status = "cancelled";
+        });
+        return { ok: false, cancelled: offender };
+      } catch {
+        return { ok: false, cancelled: null };
+      }
+    }
+  };
 
   for (const ticketsInGroup of Array.from(groups.values())) {
     const seatTarget = ticketsInGroup[0].seatTarget;
     let remaining = [...ticketsInGroup].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
 
+    let groupStalled = false;
     while (remaining.length >= seatTarget) {
       const batch = remaining.slice(0, seatTarget);
-      remaining = remaining.slice(seatTarget);
-      await formMatch(store, environment, batch, 0, dependencies);
-      matched += 1;
+      const outcome = await attempt(batch, 0);
+      if (outcome.ok) {
+        remaining = remaining.slice(seatTarget);
+        matched += 1;
+      } else if (outcome.cancelled) {
+        // Drop only the offending ticket; the rest of the batch gets
+        // another chance with whoever is next in line.
+        const dropped = outcome.cancelled.ticketId;
+        remaining = remaining.filter((t) => t.ticketId !== dropped);
+      } else {
+        groupStalled = true;
+        break;
+      }
     }
+    if (groupStalled) continue;
 
     // A coin-stake group is never bot-filled: a bot has no wallet to debit
     // an entry fee from, so a stalled coin-stake ticket just keeps
@@ -292,11 +440,27 @@ export async function sweepMatchmaking(
       const ageMs = nowMs - Date.parse(oldest.createdAt);
       if (ageMs >= botFillWindowMs) {
         const botsNeeded = seatTarget - remaining.length;
-        await formMatch(store, environment, remaining, botsNeeded, dependencies);
-        botFilled += 1;
+        const outcome = await attempt(remaining, botsNeeded);
+        if (outcome.ok) botFilled += 1;
       }
     }
   }
 
-  return { matched, botFilled };
+  return { matched, botFilled, failed };
+}
+
+async function expireStaleTickets(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  nowIso: string,
+): Promise<void> {
+  try {
+    await store.transact(environment, async (state) => {
+      for (const row of state.matchmakingTickets) {
+        if (row.status === "searching" && row.expiresAt < nowIso) row.status = "expired";
+      }
+    });
+  } catch {
+    // A transient storage error must not stop the sweep; retried next time.
+  }
 }

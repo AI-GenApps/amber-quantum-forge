@@ -157,7 +157,11 @@ class ResultsScreen extends StatelessWidget {
               const SizedBox(height: LudoThemeTokens.spaceMd),
               const _TrophyGraphic(),
               const SizedBox(height: LudoThemeTokens.spaceSm),
-              RibbonBanner(label: '${winnerIdentity.name} wins!'),
+              RibbonBanner(
+                label: winnerIdentity.name == 'You'
+                    ? 'You win!'
+                    : '${winnerIdentity.name} wins!',
+              ),
               if (config.ruleset.winCondition ==
                   LudoWinCondition.oneHomeAndOneCapture) ...[
                 const SizedBox(height: LudoThemeTokens.spaceXs),

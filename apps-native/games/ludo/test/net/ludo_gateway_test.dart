@@ -137,6 +137,27 @@ void main() {
       expect(state.deadlineAt, '2026-01-01T00:00:30.000Z');
     });
 
+    test('getActiveMatch decodes the active match_state', () async {
+      final transport = FixtureLudoTransport({
+        'GET active-match': jsonResponse({
+          'match_state': _envelope('match_state'),
+        }),
+      });
+      final gateway = LudoGateway(config: _config(), transport: transport);
+      final state = await gateway.getActiveMatch(gameToken: 'game-token');
+      expect(state, isNotNull);
+      expect(state!.status, LudoMatchStatus.active);
+      expect(transport.requests.single.$1, 'GET active-match');
+    });
+
+    test('getActiveMatch returns null when match_state is null', () async {
+      final transport = FixtureLudoTransport({
+        'GET active-match': jsonResponse({'match_state': null}),
+      });
+      final gateway = LudoGateway(config: _config(), transport: transport);
+      expect(await gateway.getActiveMatch(gameToken: 'game-token'), isNull);
+    });
+
     test('getMatchView decodes match_state plus recent_events', () async {
       final transport = FixtureLudoTransport({
         'GET matches/match-1/state': jsonResponse({

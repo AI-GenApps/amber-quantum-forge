@@ -190,6 +190,10 @@ Future<void> _launchOnlineMatch(
   /// `GameBoardScreen._submitMatchXp`'s doc comment on why all three of
   /// walletState/gateway/authController must be non-null together.
   LudoWalletState? walletState,
+
+  /// `false` when re-entering an already-started match (the lobby's
+  /// "Resume online match"), which is not a new `ludo_match_started`.
+  bool recordMatchStarted = true,
 }) async {
   if (!context.mounted) return;
   final (config, identities) = _onlineConfigAndIdentities(
@@ -198,11 +202,13 @@ Future<void> _launchOnlineMatch(
   );
   final effectiveTelemetry =
       telemetry ?? onlineClient.onlineController.telemetry;
-  effectiveTelemetry.matchStarted(
-    variant: variant,
-    ruleset: config.ruleset.id,
-    seatCount: config.playerCount,
-  );
+  if (recordMatchStarted) {
+    effectiveTelemetry.matchStarted(
+      variant: variant,
+      ruleset: config.ruleset.id,
+      seatCount: config.playerCount,
+    );
+  }
   final stateSource = createLudoMatchStateSource(
     gateway: onlineClient.gateway,
     appId: ludoIdentity.stableId,
@@ -448,6 +454,10 @@ enum LudoResumableMatchMode {
 
   /// A local pass-and-play match (multiple humans sharing one device).
   passAndPlay,
+
+  /// An online match still `active` on the server (the player left the board
+  /// or the app was killed); resuming reopens it from the server's state.
+  online,
 }
 
 /// A summary of an in-progress local match to resume, shown by the home
@@ -605,6 +615,11 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
   LudoProfileSettings? _loadedProfile;
   LudoOnlineClient? _loadedOnlineClient;
 
+  /// The caller's still-active online match, if the server reports one
+  /// (`GET active-match`) — drives the "Resume online match" card. `null`
+  /// while unknown, when there is none, and after any lookup error.
+  LudoOnlineMatchReadyResult? _activeOnlineMatch;
+
   /// An invite code routed before the online client resolved (the cold-launch
   /// race: the router delivers it in `initState`, while `_loadOnlineClient`
   /// is still awaiting). Replayed once the client resolves; dropped if the
@@ -635,6 +650,8 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
     }
     if (widget.onlineClient == null) {
       _loadOnlineClient();
+    } else {
+      unawaited(_loadActiveOnlineMatch());
     }
     // Task 26e: refresh the cached wallet/level snapshot on lobby entry
     // (this screen's own foreground-equivalent — the lobby is what a
@@ -692,6 +709,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
       final client = createLudoPreviewOnlineClient();
       setState(() => _loadedOnlineClient = client);
       _deriveWalletFrom(client);
+      unawaited(_loadActiveOnlineMatch());
       _replayPendingInvite();
       return;
     }
@@ -700,7 +718,58 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
     if (!mounted) return;
     setState(() => _loadedOnlineClient = client);
     _deriveWalletFrom(client);
+    unawaited(_loadActiveOnlineMatch());
     _replayPendingInvite();
+  }
+
+  /// Asks the server whether the caller still holds a seat in an active
+  /// online match (killed app, dropped connection, backed out of the
+  /// board) and shows the resume card if so. Never auto-opens the board,
+  /// and any error or `null` simply hides the card: this lookup must not
+  /// ever get in the way of the lobby.
+  Future<void> _loadActiveOnlineMatch() async {
+    final client = _onlineClient;
+    if (client == null) return;
+    LudoOnlineMatchReadyResult? active;
+    try {
+      active = await client.onlineController.fetchActiveMatch();
+    } on Object {
+      active = null;
+    }
+    if (!mounted) return;
+    setState(() => _activeOnlineMatch = active);
+  }
+
+  /// Reopens the active online match from fresh server state (falling back
+  /// to the state fetched at lobby load if the refresh fails), then
+  /// re-checks on return since the match may still be going.
+  Future<void> _handleResumeOnline() async {
+    final client = _onlineClient;
+    final cached = _activeOnlineMatch;
+    if (client == null || cached == null) return;
+    var ready = cached;
+    try {
+      final fresh = await client.onlineController.fetchActiveMatch();
+      if (fresh == null) {
+        if (mounted) setState(() => _activeOnlineMatch = null);
+        return;
+      }
+      ready = fresh;
+    } on Object {
+      // Keep the lobby-load snapshot; the board's own state source
+      // catches up on its first poll.
+    }
+    if (!mounted) return;
+    await _launchOnlineMatch(
+      context,
+      onlineClient: client,
+      ready: ready,
+      variant: LudoMatchVariant.online,
+      telemetry: widget.telemetry,
+      walletState: _wallet,
+      recordMatchStarted: false,
+    );
+    unawaited(_loadActiveOnlineMatch());
   }
 
   /// Delivers an invite code held by [_handleInviteRoomCode] while the
@@ -944,6 +1013,21 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
                       ),
                 ),
                 const SizedBox(height: LudoThemeTokens.spaceMd),
+                if (_activeOnlineMatch case final active?) ...[
+                  KeyedSubtree(
+                    key: const Key('resume-online-match-card'),
+                    child: _ResumeCard(
+                      summary: LudoResumableMatchSummary(
+                        mode: LudoResumableMatchMode.online,
+                        description:
+                            '${active.wireMatchState.mode.toWire()} - '
+                            '${active.wireMatchState.players.length} players',
+                      ),
+                      onTap: () => unawaited(_handleResumeOnline()),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 if (summary != null) ...[
                   _ResumeCard(summary: summary, onTap: _handleResume),
                   const SizedBox(height: 16),
@@ -1020,13 +1104,17 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
                                 enabled: _onlineAvailable,
                                 onTap: _onlineAvailable
                                     ? (widget.onPlayFriends ??
-                                          () => startLudoOnlineFriendsFlow(
-                                            context,
-                                            onlineClient: _onlineClient!,
-                                            telemetry: widget.telemetry,
-                                            walletState: _wallet,
-                                            shareInviteLink:
-                                                widget.shareInviteLink,
+                                          () => unawaited(
+                                            startLudoOnlineFriendsFlow(
+                                              context,
+                                              onlineClient: _onlineClient!,
+                                              telemetry: widget.telemetry,
+                                              walletState: _wallet,
+                                              shareInviteLink:
+                                                  widget.shareInviteLink,
+                                            ).whenComplete(
+                                              _loadActiveOnlineMatch,
+                                            ),
                                           ))
                                     : null,
                               ),
@@ -1042,11 +1130,15 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
                                 enabled: _onlineAvailable,
                                 onTap: _onlineAvailable
                                     ? (widget.onPlayOnline ??
-                                          () => startLudoOnlineMatchmakingFlow(
-                                            context,
-                                            onlineClient: _onlineClient!,
-                                            telemetry: widget.telemetry,
-                                            walletState: _wallet,
+                                          () => unawaited(
+                                            startLudoOnlineMatchmakingFlow(
+                                              context,
+                                              onlineClient: _onlineClient!,
+                                              telemetry: widget.telemetry,
+                                              walletState: _wallet,
+                                            ).whenComplete(
+                                              _loadActiveOnlineMatch,
+                                            ),
                                           ))
                                     : null,
                               ),
@@ -1273,6 +1365,7 @@ class _ResumeCard extends StatelessWidget {
     final modeLabel = switch (summary.mode) {
       LudoResumableMatchMode.computer => 'Computer match',
       LudoResumableMatchMode.passAndPlay => 'Pass N Play match',
+      LudoResumableMatchMode.online => 'online match',
     };
     return Semantics(
       button: true,

@@ -6,6 +6,7 @@
 ///   POST /admin/matches/:matchId/dice         queue scripted dice (debug-dice.ts)
 ///   POST /admin/wallet/grant                  credit coins/diamonds via the ledger
 ///   POST /admin/matches/:matchId/expire-turn  force the current turn to time out
+///   POST /admin/matches/:matchId/surrender    forfeit a seat without its player token
 ///   GET  /admin/matches/:matchId              read-only match state (no seat needed)
 ///
 /// This is a privileged surface on a live backend, so every request runs the
@@ -39,6 +40,7 @@ import {
   peekScriptedDice,
 } from "./debug-dice";
 import type { LudoEconomyStore } from "./economy-store";
+import { LUDO_MAX_SEATS } from "./engine";
 import {
   asLudoError,
   LudoError,
@@ -50,6 +52,7 @@ import { publicStateFor, publishMatchView } from "./match-view";
 import type { MatchViewPublisher } from "./match-view-publisher";
 import type { LudoRouteDependencies } from "./routes-types";
 import { applyLazyTimeout } from "./sweep";
+import { applySurrenderInState } from "./timeout";
 import { toWireMatchState } from "./wire";
 
 export const LUDO_DEBUG_GRANT_MAX_COINS = 1_000_000;
@@ -118,6 +121,16 @@ export function parseDiceRequest(body: Record<string, unknown>): Validated<numbe
     }
   }
   return { ok: true, value: values as number[] };
+}
+
+export function parseSurrenderRequest(body: Record<string, unknown>): Validated<{ seat: number }> {
+  const unknownKeys = rejectUnknownKeys(body, ["seat"]);
+  if (unknownKeys) return { ok: false, message: unknownKeys };
+  const seat = body.seat;
+  if (typeof seat !== "number" || !Number.isInteger(seat) || seat < 0 || seat >= LUDO_MAX_SEATS) {
+    return { ok: false, message: `seat must be an integer 0..${LUDO_MAX_SEATS - 1}` };
+  }
+  return { ok: true, value: { seat } };
 }
 
 export interface LudoGrantRequest {
@@ -318,6 +331,40 @@ export function registerLudoAdminRoutes(
         timedOutSeat: result.timedOutSeat,
       });
       return c.json({ match_state: toWireMatchState(result.matchState) }, 200);
+    } catch (cause) {
+      return errorResponse(c, asLudoError(cause));
+    }
+  });
+
+  routes.post("/:environment/admin/matches/:matchId/surrender", async (c) => {
+    const auth = await guard(c);
+    if (!auth.ok) return auth.response;
+    try {
+      const matchId = matchIdParam(c);
+      const body = await readStrictJsonObject(c);
+      if (!body.ok) throw invalid(body.message);
+      const parsed = parseSurrenderRequest(body.value);
+      if (!parsed.ok) throw invalid(parsed.message);
+
+      // Same transition as the player `surrender` command, but addressed by
+      // seat so a harness can end any match (including matchmaking-origin
+      // ones, which `expire-turn` can only bot-fill) without a player token.
+      const matchState = await dependencies.store.transact(auth.environment, async (state) => {
+        const row = state.matches.find((m) => m.matchId === matchId);
+        if (!row) throw new LudoMatchNotFoundError(matchId);
+        const playerRows = state.players.filter((p) => p.matchId === matchId);
+        applySurrenderInState(state, row, playerRows, parsed.value.seat, new Date().toISOString());
+        return publicStateFor(state, row);
+      });
+      const deps = { matchViewPublisher, economyStore };
+      await settleCoinStakeMatch(dependencies.store, auth.environment, matchState, deps);
+      await publishMatchView(dependencies.store, auth.environment, matchState, deps);
+      logAdminAction("surrender", auth.uid, {
+        environment: auth.environment,
+        matchId,
+        seat: parsed.value.seat,
+      });
+      return c.json({ match_state: toWireMatchState(matchState) }, 200);
     } catch (cause) {
       return errorResponse(c, asLudoError(cause));
     }

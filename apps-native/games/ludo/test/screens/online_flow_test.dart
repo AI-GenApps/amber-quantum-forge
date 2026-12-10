@@ -28,6 +28,7 @@ import 'package:ludo/src/net/ludo_online_client.dart';
 import 'package:ludo/src/net/ludo_online_controller.dart';
 import 'package:ludo/src/screens/game_board_screen.dart';
 import 'package:ludo/src/screens/home_lobby_screen.dart';
+import 'package:ludo/src/screens/matchmaking_search_screen.dart';
 import 'package:ludo/src/state/ludo_profile_settings.dart';
 import 'package:ludo/src/telemetry/ludo_telemetry.dart';
 
@@ -213,7 +214,10 @@ Map<String, Object?> _ticketWire({
 
 /// Builds a test [LudoOnlineClient] on a fast poll interval, wired to
 /// [transport] — never a real Firebase channel or the network.
-LudoOnlineClient _onlineClient(LudoHttpTransport transport) {
+LudoOnlineClient _onlineClient(
+  LudoHttpTransport transport, {
+  int maxTransientFailures = 5,
+}) {
   final gateway = LudoGateway(config: _config(), transport: transport);
   final authController = LudoAuthController(
     gateway: gateway,
@@ -228,6 +232,7 @@ LudoOnlineClient _onlineClient(LudoHttpTransport transport) {
       authController: authController,
       telemetry: LudoTelemetry(),
       pollInterval: const Duration(milliseconds: 5),
+      maxTransientFailures: maxTransientFailures,
     ),
   );
 }
@@ -531,6 +536,153 @@ void main() {
         ),
         isTrue,
       );
+    },
+  );
+
+  group('resume an active online match', () {
+    testWidgets(
+      'the lobby offers "Resume online match" and opens the board only on tap',
+      (tester) async {
+        final transport = QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+          'GET active-match': [
+            jsonResponse({'match_state': _matchStateWire()}),
+            jsonResponse({'match_state': _matchStateWire()}),
+          ],
+        });
+        await tester.pumpWidget(
+          _wrap(
+            HomeLobbyScreen(
+              profile: _testProfile(),
+              onlineClient: _onlineClient(transport),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        // Offered, but the board is never pushed automatically.
+        expect(
+          find.byKey(const Key('resume-online-match-card')),
+          findsOneWidget,
+        );
+        expect(find.text('Resume online match'), findsOneWidget);
+        expect(find.byType(GameBoardScreen), findsNothing);
+
+        await tester.tap(find.byKey(const Key('resume-online-match-card')));
+        await _pumpTicks(tester);
+
+        expect(find.byType(GameBoardScreen), findsOneWidget);
+        expect(
+          transport.requests.where((r) => r.$1 == 'GET active-match'),
+          hasLength(2),
+        );
+      },
+    );
+
+    testWidgets('no resume card when the server reports no active match', (
+      tester,
+    ) async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'GET active-match': [
+          jsonResponse({'match_state': null}),
+        ],
+      });
+      await tester.pumpWidget(
+        _wrap(
+          HomeLobbyScreen(
+            profile: _testProfile(),
+            onlineClient: _onlineClient(transport),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('resume-online-match-card')), findsNothing);
+      expect(find.text('Computer'), findsOneWidget);
+    });
+
+    testWidgets(
+      'the lookup failing hides the card and never breaks the lobby',
+      (tester) async {
+        final transport = QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+          'GET active-match': [
+            jsonResponse(
+              ludoFixtureError('ludo_internal', statusCode: 500),
+              statusCode: 500,
+            ),
+          ],
+        });
+        await tester.pumpWidget(
+          _wrap(
+            HomeLobbyScreen(
+              profile: _testProfile(),
+              onlineClient: _onlineClient(transport),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.byKey(const Key('resume-online-match-card')), findsNothing);
+        expect(find.text('Create or join a room'), findsOneWidget);
+      },
+    );
+  });
+
+  testWidgets(
+    'a failed wait offers Try again, which re-runs it and reaches the match',
+    (tester) async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'GET rooms/ABC123': [
+          jsonResponse(
+            ludoFixtureError('ludo_internal', statusCode: 503),
+            statusCode: 503,
+          ),
+          jsonResponse({
+            'room': _roomWire(status: 'matched', matchId: 'match-1'),
+          }),
+        ],
+        'GET matches/match-1': [
+          jsonResponse({'match_state': _matchStateWire()}),
+        ],
+      });
+      final client = _onlineClient(transport, maxTransientFailures: 1);
+      final wait = client.onlineController.awaitRoomFilled(roomCode: 'ABC123');
+
+      LudoOnlineMatchReadyResult? shown;
+      var popped = false;
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                shown = await MatchmakingSearchScreen.show(context, wait);
+                popped = true;
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await _pumpTicks(tester);
+
+      expect(find.text("Couldn't reach the server"), findsOneWidget);
+      expect(find.byKey(const Key('matchmaking-retry-button')), findsOneWidget);
+      expect(find.byKey(const Key('matchmaking-back-button')), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('matchmaking-retry-button')));
+      await _pumpTicks(tester);
+
+      expect(popped, isTrue);
+      expect(shown?.matchId, 'match-1');
     },
   );
 }

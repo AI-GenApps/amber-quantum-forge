@@ -11,7 +11,14 @@ import {
 } from "./commands";
 import { type Ctx, createContext } from "./context";
 import { LudoApiError } from "./http";
-import { phoneDeeplink, phoneInstall, phonePlayCommand, phoneTurnCommand } from "./phone";
+import {
+  phoneDeeplink,
+  phoneInstall,
+  phoneLaunch,
+  phonePlayCommand,
+  phoneTerminate,
+  phoneTurnCommand,
+} from "./phone";
 import { runSmoke } from "./smoke";
 
 const HELP = `Ludo admin CLI: plays extra seats against the live backend through the public API.
@@ -22,12 +29,16 @@ Usage: bun run ludo:admin -- <command> [options]
   room create --as <n> [--seats 2|4] [--mode classic|quick] [--coin-tier low|mid|high|500] [--wait]
   room join <code> --as <n>
   queue --as <n> [--seats 2|4] [--mode classic|quick] [--coin-tier 500] [--timeout 120]
-  match show <matchId> (--as <n> | --admin)   (--admin reads any match as cli-admin, no seat needed)
+  match show <matchId> [--as <n> | --admin]   (no flag, --admin or --as cli-admin reads any match as cli-admin, no seat needed; a player read needs a seat in the match)
   match claim-timeout <matchId> --as <n>
+  match surrender <matchId> --as <n>          (that player's seat surrenders)
   play <matchId> --as <n> [--strategy first|random|aggressive|idle] [--until end|turns:<k>]
-  admin bootstrap | admin dice <matchId> <v1,v2,...> | admin grant --subject <s> --coins <n> [--diamonds <n>] | admin expire-turn <matchId>
-  phone deeplink <roomCode> [--session <s>] | phone install | phone turn <matchId> --observer <n> [--token <id>|--strategy first] [--seat <n>] [--session <s>] | phone play <matchId> --observer <n> [--until end] [--session <s>]
-    (--session <s> = the open agent-device session; defaults to agent-device's own default / AGENT_DEVICE_SESSION)
+  admin bootstrap | admin dice <matchId> <v1,v2,...> | admin grant --subject <s> --coins <n> [--diamonds <n>] | admin expire-turn <matchId> | admin surrender <matchId> --seat <n>
+  phone deeplink <roomCode> | phone install | phone terminate | phone launch [--terminate-existing]
+  phone turn <matchId> --observer <n> [--token <id>|--strategy first] [--seat <n>] [--settle-ms <n>] [--session <s>] | phone play <matchId> --observer <n> [--until end] [--settle-ms <n>] [--session <s>]
+    (--session <s> = the open agent-device session for turn/play; defaults to agent-device's own default / AGENT_DEVICE_SESSION)
+    (phone deeplink uses devicectl --payload-url with --terminate-existing, so it RESTARTS the app; phone terminate/launch also use devicectl because agent-device close fails)
+    (--settle-ms = max wait for each phone action to land, default 6000)
   smoke [--mode classic|quick] [--strategy aggressive] [--verbose]
 
 Global: --env debug|staging (default debug)  --base-url <url>`;
@@ -67,6 +78,9 @@ export async function run(argv: readonly string[], ctx: Ctx = createContext()): 
         return phoneDeeplink(ctx, code, flagString(parsed, "session"));
       }
       if (action === "install") return phoneInstall(ctx);
+      if (action === "terminate") return phoneTerminate(ctx);
+      if (action === "launch")
+        return phoneLaunch(ctx, parsed.flags["terminate-existing"] !== undefined);
       if (action === "turn") return phoneTurnCommand(ctx, parsed);
       if (action === "play") return phonePlayCommand(ctx, parsed);
       throw new UsageError(`Unknown phone command '${action ?? ""}'`);

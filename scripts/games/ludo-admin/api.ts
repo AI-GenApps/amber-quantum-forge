@@ -28,7 +28,8 @@ export type CoinTier = "low" | "mid" | "high";
 export type MatchCommand =
   | { type: "roll_dice" }
   | { type: "move_token"; tokenId: number }
-  | { type: "claim_timeout" };
+  | { type: "claim_timeout" }
+  | { type: "surrender" };
 
 /** Maps a stake like `500` (or `low|mid|high`) onto the server's tier names. */
 export function parseCoinTier(value: string): CoinTier {

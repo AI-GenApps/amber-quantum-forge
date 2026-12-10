@@ -193,6 +193,41 @@ describe("admin commands", () => {
     );
   });
 
+  test("admin surrender posts the seat to the admin surrender route", async () => {
+    const env = createTestEnv((call) =>
+      call.url.endsWith("/admin/matches/m1/surrender")
+        ? {
+            json: {
+              match_state: { status: "finished", phase: "finished", winner_order: [1, 0] },
+            },
+          }
+        : undefined,
+    );
+    env.ctx.store.save({
+      name: ADMIN_PLAYER_NAME,
+      subject: "uid-admin",
+      firebaseRefreshToken: "r",
+      apiAccessToken: {
+        token: "admin-access",
+        expiresAt: env.clock.now + 3_600_000,
+        baseUrl: BASE,
+      },
+      isAdmin: true,
+      createdAt: "2026-12-10T00:00:00.000Z",
+    });
+    await run(["admin", "surrender", "m1", "--seat", "0"], env.ctx);
+    expect(env.calls[0].url).toBe(`${BASE}/api/games/ludo/debug/admin/matches/m1/surrender`);
+    expect(env.calls[0].method).toBe("POST");
+    expect(env.calls[0].headers.authorization).toBe("Bearer admin-access");
+    expect(env.calls[0].body).toEqual({ seat: 0 });
+    expect(env.lines.join("\n")).toContain("surrendered seat 0 on match m1: status=finished");
+    await expect(run(["admin", "surrender", "m1"], env.ctx)).rejects.toThrow("--seat");
+    await expect(run(["admin", "surrender", "m1", "--seat", "9"], env.ctx)).rejects.toThrow(
+      "--seat",
+    );
+    expect(env.calls).toHaveLength(1);
+  });
+
   test("admin commands refuse to run before bootstrap", async () => {
     const env = createTestEnv(() => undefined);
     await expect(run(["admin", "dice", "m1", "6"], env.ctx)).rejects.toThrow("admin bootstrap");

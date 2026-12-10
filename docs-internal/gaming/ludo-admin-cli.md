@@ -61,9 +61,16 @@ match id.
 ### Inspecting and playing a match
 
 ```bash
-bun run ludo:admin -- match show <matchId> --as alice
+bun run ludo:admin -- match show <matchId> [--as alice | --admin]
+bun run ludo:admin -- match claim-timeout <matchId> --as alice
+bun run ludo:admin -- match surrender <matchId> --as alice
 bun run ludo:admin -- play <matchId> --as alice [--strategy first|random|aggressive|idle] [--until end|turns:<k>]
 ```
+
+`match show` reads through the admin route (no seat needed) when called with no
+flag, `--admin` or `--as cli-admin`; `--as <player>` uses the player route, which
+needs a seat in the match (a 403 prints a hint to use `--admin`). `match surrender`
+sends `POST /matches/:id/commands {type:"surrender"}` as that player.
 
 `match show` prints an ASCII board, the current seat, phase, pending roll, a
 per-token position list, and the **legal moves for every seat**, including seats
@@ -91,6 +98,7 @@ bun run ludo:admin -- admin bootstrap
 bun run ludo:admin -- admin dice <matchId> 6,6,3
 bun run ludo:admin -- admin grant --subject <uid|playerName> --coins 1000 [--diamonds 50]
 bun run ludo:admin -- admin expire-turn <matchId>
+bun run ludo:admin -- admin surrender <matchId> --seat <n>
 ```
 
 `admin bootstrap` creates (or loads) the dedicated player `cli-admin`, sets the
@@ -103,7 +111,7 @@ claim and does not grant `PUT /api/config/:key` or web `/admin`. Never grant
 (default `w3dev-games`), `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` from
 the environment; a private key containing literal `\n` is normalized.
 
-The other three call the debug admin endpoints under
+The others call the debug admin endpoints under
 `/api/games/ludo/<env>/admin/...` with the admin player's **API access token**
 (not a game token). They return 404 in production, 401 without a valid token,
 and 403 unless the user has `ludo_debug_admin: true` (or is a platform admin).
@@ -113,24 +121,31 @@ and 403 unless the user has `ludo_debug_admin: true` (or is a platform admin).
 | `admin dice <matchId> <v1,v2,...>` | `POST /admin/matches/:matchId/dice {values}` |
 | `admin grant --subject ...` | `POST /admin/wallet/grant {subject, coins?, diamonds?}` |
 | `admin expire-turn <matchId>` | `POST /admin/matches/:matchId/expire-turn {}` |
+| `admin surrender <matchId> --seat <n>` | `POST /admin/matches/:matchId/surrender {seat}` |
 
-There is no `match surrender` command: a server-side surrender/leave is deferred
-to Run 2. To end a seat in a room (direct-origin) match, run
-`admin expire-turn <matchId>` repeatedly. Each call times out whichever seat
-currently holds the turn, and a seat that misses three turns in a row is
-forfeited (in a 2-seat match the other seat then wins). The other seats' misses
-count too, so let them act between calls (for example with `play --until
-turns:1`) if a specific seat must be the one that forfeits. Matchmaking-origin
-seats are bot-filled instead of forfeited. Check progress with
-`match show <matchId> --admin`.
+To end a match, use `match surrender <matchId> --as <player>` for a seat a CLI
+player holds, or `admin surrender <matchId> --seat <n>` when the phone holds the
+seat or the player token is gone. Both depend on the server-side surrender
+support (the `surrender` command and the admin surrender route); until that is
+deployed they return the server's error. `admin expire-turn <matchId>` also
+works for room (direct-origin) matches: each call times out whichever seat holds
+the turn, and a seat that misses three turns in a row is forfeited (in a 2-seat
+match the other seat then wins). The other seats' misses count too, so let them
+act between calls (for example with `play --until turns:1`) if a specific seat
+must be the one that forfeits. **`expire-turn` cannot finish matchmaking-origin
+matches:** those seats are bot-filled instead of forfeited, so the match stays
+active (21 calls did not end a 4-seat queue match in the E2E run); use a
+surrender command instead. Check progress with `match show <matchId>`.
 
 ### Phone (iPhone 12, physical device)
 
 ```bash
 bun run ludo:admin -- phone install
 bun run ludo:admin -- phone deeplink <roomCode>
-bun run ludo:admin -- phone turn <matchId> --observer alice [--token <id>|--strategy first] [--seat <n>]
-bun run ludo:admin -- phone play <matchId> --observer alice [--strategy first] [--until end]
+bun run ludo:admin -- phone terminate
+bun run ludo:admin -- phone launch [--terminate-existing]
+bun run ludo:admin -- phone turn <matchId> --observer alice [--token <id>|--strategy first] [--seat <n>] [--settle-ms <n>] [--session <s>]
+bun run ludo:admin -- phone play <matchId> --observer alice [--strategy first] [--until end] [--settle-ms <n>] [--session <s>]
 ```
 
 These need the physical iPhone connected and the `agent-device` CLI installed.
@@ -143,13 +158,25 @@ The device name, UDID and signing team are constants in
   `54GU9HH6YU`), installs the `Runner.app` with `xcrun devicectl`, and launches
   `app.w3dev.ludo.debug`. Flutter must be on `PATH`
   (`export PATH="/Users/ashutosh/flutter/bin:$PATH"`); the command prepends it.
-- `phone deeplink` runs `agent-device open "w3dev-ludo://room/<code>" --platform ios --device "<iPhone>"`.
+- `phone deeplink` runs `xcrun devicectl device process launch --terminate-existing
+  --payload-url w3dev-ludo://room/<code> app.w3dev.ludo.debug`. This **restarts the
+  app** (it is always a cold start) and fails with the devicectl error on a non-zero
+  exit. `agent-device open <bundle> <url>` was dropped because it reported success
+  but left the phone on the lobby (E2E S3). `--session` is still accepted and ignored.
+- `phone terminate` finds the running `Runner.app` process of `app.w3dev.ludo.debug`
+  (`devicectl device info apps` then `info processes`) and runs
+  `devicectl device process terminate --pid <pid>`; it reports "not running" if there
+  is none. It replaces `agent-device close`, which fails with "Failed to terminate iOS app".
+- `phone launch [--terminate-existing]` runs `devicectl device process launch` for the app.
 - `phone turn` reads the match as the observer (a CLI player seated in the match),
   checks it is the phone seat's turn (exit code 3 otherwise), presses
   `ludo-roll-dice`, polls until the roll lands, then, if a move is legal, presses
   `ludo-token-<color>-<id>` and polls until the move lands. The phone seat is the
   only seat the observer does not control; pass `--seat` when there are several.
 - `phone play` loops `phone turn` until the match ends or `--until turns:<k>`.
+- `--settle-ms <n>` (turn and play, default 6000) is how long to wait for each
+  pressed control to show up in the match state; raise it if the phone path times out
+  under high latency. `--session <s>` selects the agent-device session for the presses.
 
 Buttons are pressed with `agent-device press 'id="<identifier>"'`, using the
 accessibility identifiers of the automation contract below.
