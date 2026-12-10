@@ -258,6 +258,15 @@ final class FirestoreMatchStateSource
                 if (!_disposed) _permanentFailureController.add(error);
               });
     }
+    // The polling fallback's views are the ground truth, so they are always
+    // forwarded, also while the Firestore listener is primary: a listener
+    // that stalls silently (no error, no snapshots) would otherwise leave
+    // the board on a stale state forever. The board dedupes and orders
+    // views by content and `updated_at`, so a view delivered by both
+    // sources applies once.
+    _fallbackSubscription = fallback.states.listen((view) {
+      if (!_disposed) _controller.add(view);
+    });
     if (firestoreAvailable) {
       _listen();
     } else {
@@ -327,9 +336,6 @@ final class FirestoreMatchStateSource
     if (_onFallback || _disposed) return;
     _onFallback = true;
     unawaited(_subscription?.cancel());
-    _fallbackSubscription = fallback.states.listen((view) {
-      if (!_disposed) _controller.add(view);
-    });
     _fallbackConnectedSubscription = fallback.connected.listen((value) {
       if (!_disposed) _connectedController.add(value);
     });

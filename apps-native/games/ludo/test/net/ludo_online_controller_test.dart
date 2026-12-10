@@ -14,6 +14,7 @@ import 'package:ludo/src/net/ludo_gateway.dart';
 import 'package:ludo/src/net/ludo_http.dart';
 import 'package:ludo/src/net/ludo_match_models.dart';
 import 'package:ludo/src/net/ludo_online_controller.dart';
+import 'package:ludo/src/net/ludo_wire_json.dart';
 import 'package:ludo/src/telemetry/ludo_telemetry.dart';
 
 import 'ludo_test_support.dart';
@@ -72,14 +73,35 @@ Map<String, Object?> _exchangeResponse() => {
   },
 };
 
-Map<String, Object?> _sessionResponse() => {
+Map<String, Object?> _sessionResponse({
+  String gameToken = 'game-token-1',
+  int expiresIn = 300,
+}) => {
   'contract_version': 'ludo.v1',
-  'game_token': 'game-token-1',
+  'game_token': gameToken,
   'app_id': 'ludo',
   'environment': 'debug',
   'subject': 'uid-1',
-  'expires_in': 300,
+  'expires_in': expiresIn,
 };
+
+/// Session responses whose token is already inside the auth controller's
+/// 30s refresh margin, so every `ensureGameToken` call mints a fresh one —
+/// standing in for a wait that outlives the 300s game-token lifetime.
+List<LudoHttpResponse> _shortLivedSessions(int count) => [
+  for (var i = 1; i <= count; i++)
+    jsonResponse(_sessionResponse(gameToken: 'game-token-$i', expiresIn: 30)),
+];
+
+LudoHttpResponse _apiError(String code, int status) => jsonResponse(
+  ludoFixtureError(code, statusCode: status),
+  statusCode: status,
+);
+
+List<String?> _bearersFor(QueueLudoTransport transport, String key) => [
+  for (final request in transport.requests)
+    if (request.$1 == key) request.$3,
+];
 
 Map<String, Object?> _player({
   required int seat,
@@ -148,6 +170,7 @@ Map<String, Object?> _ticketWire({
 LudoOnlineController _controller(
   QueueLudoTransport transport, {
   MemoryTelemetrySink? sink,
+  int transientFailureBudget = 5,
 }) {
   final gateway = LudoGateway(config: _config(), transport: transport);
   final authController = LudoAuthController(
@@ -163,6 +186,7 @@ LudoOnlineController _controller(
       sink: sink ?? MemoryTelemetrySink(),
     ),
     pollInterval: const Duration(milliseconds: 5),
+    transientFailureBudget: transientFailureBudget,
   );
 }
 
@@ -361,5 +385,322 @@ void main() {
       ),
       isTrue,
     );
+  });
+
+  group('resilient waits (ludo-e2e S2/S11)', () {
+    test('awaitRoomFilled re-mints the game token on every poll', () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': _shortLivedSessions(3),
+        'GET rooms/ABC123': [
+          jsonResponse({'room': _roomWire(status: 'waiting')}),
+          jsonResponse({
+            'room': _roomWire(status: 'matched', matchId: 'match-1'),
+          }),
+        ],
+        'GET matches/match-1': [
+          jsonResponse({'match_state': _matchStateWire()}),
+        ],
+      });
+      final controller = _controller(transport);
+
+      final ready = await controller.awaitRoomFilled(roomCode: 'ABC123').result;
+
+      expect(_bearersFor(transport, 'GET rooms/ABC123'), [
+        'Bearer game-token-1',
+        'Bearer game-token-2',
+      ]);
+      expect(ready.gameToken, 'game-token-2');
+      expect(_bearersFor(transport, 'GET matches/match-1'), [
+        'Bearer game-token-2',
+      ]);
+    });
+
+    test(
+      'awaitRoomFilled rides out 503/401/429 blips and still matches',
+      () async {
+        final transport = QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+          'GET rooms/ABC123': [
+            _apiError('ludo_unavailable', 503),
+            _apiError('unauthorized', 401),
+            _apiError('rate_limited', 429),
+            jsonResponse({'room': _roomWire(status: 'waiting')}),
+            jsonResponse({
+              'room': _roomWire(status: 'matched', matchId: 'match-1'),
+            }),
+            // The match fetch after `matched` is retried too: the room is
+            // re-read (still matched) before the second fetch.
+            jsonResponse({
+              'room': _roomWire(status: 'matched', matchId: 'match-1'),
+            }),
+          ],
+          'GET matches/match-1': [
+            _apiError('ludo_unavailable', 503),
+            jsonResponse({'match_state': _matchStateWire()}),
+          ],
+        });
+        final controller = _controller(transport);
+
+        final ready = await controller
+            .awaitRoomFilled(roomCode: 'ABC123')
+            .result;
+        expect(ready.matchId, 'match-1');
+        expect(ready.localSeat, 0);
+      },
+    );
+
+    test(
+      'awaitRoomFilled gives up after the consecutive-failure budget',
+      () async {
+        final transport = QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+          'GET rooms/ABC123': [
+            for (var i = 0; i < 3; i++) _apiError('ludo_unavailable', 503),
+          ],
+        });
+        final controller = _controller(transport, transientFailureBudget: 3);
+
+        await expectLater(
+          controller.awaitRoomFilled(roomCode: 'ABC123').result,
+          throwsA(
+            isA<LudoApiException>().having((e) => e.statusCode, 'status', 503),
+          ),
+        );
+        expect(_bearersFor(transport, 'GET rooms/ABC123'), hasLength(3));
+      },
+    );
+
+    test('a successful poll resets the failure budget', () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'GET rooms/ABC123': [
+          _apiError('ludo_unavailable', 503),
+          _apiError('ludo_unavailable', 503),
+          jsonResponse({'room': _roomWire(status: 'waiting')}),
+          _apiError('ludo_unavailable', 503),
+          _apiError('ludo_unavailable', 503),
+          jsonResponse({
+            'room': _roomWire(status: 'matched', matchId: 'match-1'),
+          }),
+        ],
+        'GET matches/match-1': [
+          jsonResponse({'match_state': _matchStateWire()}),
+        ],
+      });
+      final controller = _controller(transport, transientFailureBudget: 3);
+
+      final ready = await controller.awaitRoomFilled(roomCode: 'ABC123').result;
+      expect(ready.matchId, 'match-1');
+    });
+
+    test('a definitive 404 fails the room wait at once', () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'GET rooms/ABC123': [
+          _apiError('ludo_room_not_found', 404),
+          jsonResponse({'room': _roomWire(status: 'waiting')}),
+        ],
+      });
+      final controller = _controller(transport);
+
+      await expectLater(
+        controller.awaitRoomFilled(roomCode: 'ABC123').result,
+        throwsA(
+          isA<LudoApiException>().having(
+            (e) => e.code,
+            'code',
+            'ludo_room_not_found',
+          ),
+        ),
+      );
+      expect(_bearersFor(transport, 'GET rooms/ABC123'), hasLength(1));
+    });
+
+    test('startMatchmaking re-mints the token per poll and tolerates a 500 '
+        'and a failed match fetch', () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': _shortLivedSessions(6),
+        'POST matchmaking/tickets': [
+          jsonResponse({
+            'ticket': _ticketWire(status: 'searching'),
+            'idempotent': false,
+          }),
+        ],
+        'GET matchmaking/tickets/ticket-1': [
+          _apiError('internal_error', 500),
+          jsonResponse({
+            'ticket': _ticketWire(status: 'matched', matchedMatchId: 'match-1'),
+          }),
+          jsonResponse({
+            'ticket': _ticketWire(status: 'matched', matchedMatchId: 'match-1'),
+          }),
+        ],
+        'GET matches/match-1': [
+          _apiError('ludo_unavailable', 503),
+          jsonResponse({'match_state': _matchStateWire()}),
+        ],
+      });
+      final controller = _controller(transport);
+
+      final ready = await controller
+          .startMatchmaking(mode: LudoMode.classic, seatTarget: 2)
+          .result;
+
+      expect(ready.matchId, 'match-1');
+      // Exactly one ticket: the create is never repeated once it landed.
+      expect(_bearersFor(transport, 'POST matchmaking/tickets'), hasLength(1));
+      final pollBearers = _bearersFor(
+        transport,
+        'GET matchmaking/tickets/ticket-1',
+      );
+      expect(pollBearers, hasLength(3));
+      expect(pollBearers.toSet(), hasLength(3));
+      expect(ready.gameToken, isNot('game-token-1'));
+    });
+
+    test('a timed-out ticket create is retried with the same idempotency '
+        'key', () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'POST matchmaking/tickets': [
+          _apiError('ludo_unavailable', 503),
+          jsonResponse({
+            'ticket': _ticketWire(status: 'searching'),
+            'idempotent': true,
+          }),
+        ],
+        'GET matchmaking/tickets/ticket-1': [
+          jsonResponse({
+            'ticket': _ticketWire(status: 'matched', matchedMatchId: 'match-1'),
+          }),
+        ],
+        'GET matches/match-1': [
+          jsonResponse({'match_state': _matchStateWire()}),
+        ],
+      });
+      final controller = _controller(transport);
+
+      await controller
+          .startMatchmaking(mode: LudoMode.classic, seatTarget: 2)
+          .result;
+
+      final keys = [
+        for (final request in transport.requests)
+          if (request.$1 == 'POST matchmaking/tickets')
+            (request.$2 as Map)['idempotency_key'],
+      ];
+      expect(keys, hasLength(2));
+      expect(keys.toSet(), hasLength(1));
+    });
+
+    test('ludoIsTransientWaitError classifies retryable vs definitive', () {
+      LudoApiException api(int status) => LudoApiException(
+        statusCode: status,
+        code: 'x',
+        message: 'x',
+        diagnosticId: 'x',
+      );
+      expect(
+        ludoIsTransientWaitError(const LudoTransportException('t')),
+        isTrue,
+      );
+      for (final status in [401, 408, 429, 500, 502, 503]) {
+        expect(
+          ludoIsTransientWaitError(api(status)),
+          isTrue,
+          reason: '$status',
+        );
+      }
+      for (final status in [400, 403, 404, 409, 422]) {
+        expect(
+          ludoIsTransientWaitError(api(status)),
+          isFalse,
+          reason: '$status',
+        );
+      }
+      expect(
+        ludoIsTransientWaitError(
+          const LudoAuthFailure(LudoAuthFailureReason.network, 'down'),
+        ),
+        isTrue,
+      );
+      expect(
+        ludoIsTransientWaitError(
+          const LudoAuthFailure(LudoAuthFailureReason.firebaseUnavailable, 'x'),
+        ),
+        isFalse,
+      );
+      expect(ludoIsTransientWaitError(StateError('not seated')), isFalse);
+      expect(
+        ludoIsTransientWaitError(const LudoProtocolException('bad')),
+        isFalse,
+      );
+    });
+  });
+
+  test('createRoom and startMatchmaking forward the coin tier; free play '
+      'omits it', () async {
+    final transport = QueueLudoTransport({
+      'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+      'POST session': [jsonResponse(_sessionResponse())],
+      'POST rooms': [
+        for (var i = 0; i < 2; i++)
+          jsonResponse({
+            'room': _roomWire(status: 'waiting'),
+            'invite_link': 'w3dev-ludo://room/ABC123',
+            'idempotent': false,
+          }),
+      ],
+      'POST matchmaking/tickets': [
+        jsonResponse({
+          'ticket': _ticketWire(status: 'searching'),
+          'idempotent': false,
+        }),
+      ],
+      'GET matchmaking/tickets/ticket-1': [
+        jsonResponse({
+          'ticket': _ticketWire(status: 'matched', matchedMatchId: 'match-1'),
+        }),
+      ],
+      'GET matches/match-1': [
+        jsonResponse({'match_state': _matchStateWire()}),
+      ],
+    });
+    final controller = _controller(transport);
+
+    final staked = await controller.createRoom(
+      mode: LudoMode.classic,
+      seatTarget: 2,
+      coinTier: LudoCoinTier.low,
+    );
+    expect(staked.coinTier, LudoCoinTier.low);
+    await controller.createRoom(mode: LudoMode.classic, seatTarget: 2);
+    await controller
+        .startMatchmaking(
+          mode: LudoMode.classic,
+          seatTarget: 2,
+          coinTier: LudoCoinTier.mid,
+        )
+        .result;
+
+    final roomBodies = [
+      for (final request in transport.requests)
+        if (request.$1 == 'POST rooms') request.$2 as Map,
+    ];
+    expect(roomBodies[0]['coin_tier'], 'low');
+    expect(roomBodies[1].containsKey('coin_tier'), isFalse);
+    final ticketBody =
+        transport.requests
+                .firstWhere((r) => r.$1 == 'POST matchmaking/tickets')
+                .$2
+            as Map;
+    expect(ticketBody['coin_tier'], 'mid');
   });
 }

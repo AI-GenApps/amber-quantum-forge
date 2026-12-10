@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import { createLudoCronRoutes } from "./cron-routes";
+import { InMemoryLudoEconomyStore } from "./economy-store";
+import { createTicket } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, joinMatch } from "./service";
 
@@ -151,5 +153,79 @@ describe("Ludo cron sweeper route", () => {
     });
     const body = (await response.json()) as { swept: Record<string, number> };
     expect(body.swept[ENVIRONMENT]).toBe(LUDO_SWEEP_BATCH_LIMIT);
+  });
+
+  it("forms coin-tier matchmaking matches using the injected economy store (LOG2)", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    for (const subject of ["alice", "bob"]) {
+      await economyStore.appendLedgerEntry(ENVIRONMENT, {
+        subject,
+        currency: "coins",
+        delta: 5000,
+        reason: "starter_grant",
+        idempotencyKey: `grant:${subject}`,
+        now: new Date().toISOString(),
+      });
+      await createTicket(store, ENVIRONMENT, {
+        subject,
+        mode: "quick",
+        seatTarget: 2,
+        idempotencyKey: `k-${subject}`,
+        coinTier: "low",
+      });
+    }
+
+    const app = new Hono();
+    app.route(
+      "/games/ludo/cron",
+      createLudoCronRoutes({ store, cronSecret: CRON_SECRET, economyStore }),
+    );
+    const response = await app.request("/games/ludo/cron/sweep-timeouts", {
+      headers: { Authorization: `Bearer ${CRON_SECRET}` },
+    });
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      matchmaking: Record<string, { matched: number; failed: number }>;
+      failures: unknown[];
+    };
+    expect(body.matchmaking[ENVIRONMENT]).toMatchObject({ matched: 1, failed: 0 });
+    expect(body.failures).toEqual([]);
+    const tickets = store.snapshot(ENVIRONMENT).matchmakingTickets;
+    expect(tickets.every((t) => t.status === "matched")).toBe(true);
+    const escrow = await economyStore.getEscrow(ENVIRONMENT, tickets[0].matchedMatchId as string);
+    expect(escrow?.status).toBe("held");
+  });
+
+  it("isolates a failing stage so later stages and environments still run", async () => {
+    const store = new InMemoryLudoStore();
+    const failingStore = new Proxy(store, {
+      get(target, property, receiver) {
+        if (property === "read") {
+          return async (environment: string, operation: (state: never) => Promise<unknown>) => {
+            if (environment === ENVIRONMENT) throw new Error("simulated read outage");
+            return target.read(environment as never, operation as never);
+          };
+        }
+        return Reflect.get(target, property, receiver);
+      },
+    });
+    const app = new Hono();
+    app.route(
+      "/games/ludo/cron",
+      createLudoCronRoutes({ store: failingStore, cronSecret: CRON_SECRET }),
+    );
+    const response = await app.request("/games/ludo/cron/sweep-timeouts", {
+      headers: { Authorization: `Bearer ${CRON_SECRET}` },
+    });
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      rooms: Record<string, { expired: number }>;
+      failures: Array<{ environment: string; stage: string }>;
+    };
+    // The rooms sweep only uses `transact`, so it still ran for every environment.
+    expect(Object.keys(body.rooms).sort()).toEqual(["debug", "production", "staging"]);
+    expect(body.failures.some((f) => f.environment === ENVIRONMENT)).toBe(true);
+    expect(body.failures.every((f) => f.environment === ENVIRONMENT)).toBe(true);
   });
 });

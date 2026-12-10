@@ -1,0 +1,4 @@
+Apps installed:
+Name          Bundle Identifier      Version   Bundle Version
+-----------   --------------------   -------   --------------
+Ludo Vortex   app.w3dev.ludo.debug   0.1.0     1             

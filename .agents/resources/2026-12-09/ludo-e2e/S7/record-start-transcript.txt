@@ -1,4 +1,2 @@
 /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge/.agents/resources/2026-12-09/ludo-e2e/S7/recording.mp4
-Session state: /Users/ashutosh/.agent-device/sessions/G5
-/Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge/.agents/resources/2026-12-09/ludo-e2e/S7/recording-2.mp4
-Session state: /Users/ashutosh/.agent-device/sessions/G5
+Session state: /Users/ashutosh/.agent-device/sessions/G7

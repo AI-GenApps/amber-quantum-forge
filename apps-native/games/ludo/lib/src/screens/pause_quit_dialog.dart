@@ -5,11 +5,13 @@
 /// toggle changed from either place is reflected in the other within the
 /// same session.
 ///
-/// Quitting a local match ends it immediately with no penalty; quitting an
-/// online match sends a surrender/claim-timeout command instead (task 25,
-/// `GameBoardScreen._defaultOnQuit` via `LudoOnlineMatchSession.quit` in
-/// `../net/ludo_match_state_source.dart`). This dialog exposes a single
-/// [onQuit] callback the caller supplies — it never hardcodes forfeit
+/// Quitting a local match ends it immediately with no penalty. Quitting an
+/// online match always leaves the board locally: `GameBoardScreen.
+/// _defaultOnQuit` pops at once and only notifies the server on a
+/// best-effort, fire-and-forget basis (`LudoOnlineMatchSession.quit` in
+/// `../net/ludo_match_state_source.dart`), so an unreachable or rejecting
+/// server can never trap the player on the board. This dialog exposes a
+/// single [onQuit] callback the caller supplies — it never hardcodes forfeit
 /// logic itself, local or online.
 library;
 

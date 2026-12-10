@@ -19,6 +19,27 @@ import 'ludo_session_models.dart';
 import 'ludo_store_models.dart';
 import 'ludo_wire_json.dart';
 
+/// A coin-table tier (`packages/api/src/games/ludo/economy-config.ts`'s
+/// `LudoCoinTableTier`, sent as the optional `coin_tier` request field).
+/// Free play is the *absence* of a tier (`null`), never a fourth value, so
+/// a request without a tier is byte-identical to one sent before coin
+/// tables existed.
+enum LudoCoinTier {
+  low('low', 500),
+  mid('mid', 2000),
+  high('high', 10000);
+
+  const LudoCoinTier(this.wire, this.entryFee);
+
+  /// The `coin_tier` wire value.
+  final String wire;
+
+  /// Coins staked to sit at this table, mirroring the server's
+  /// `coinTables[tier].entryFee`. Display-only: the server is authoritative and
+  /// answers `ludo_insufficient_balance` if the balance is short.
+  final int entryFee;
+}
+
 /// The API access token pair minted by `POST /api/auth/exchange`.
 final class LudoApiAuthTokens {
   const LudoApiAuthTokens({
@@ -558,11 +579,17 @@ final class LudoGateway {
   }
 
   /// `POST /games/ludo/:environment/matchmaking/tickets` (task 20).
+  ///
+  /// [coinTier] `null` (the default) is free play and omits `coin_tier`
+  /// from the body entirely, exactly as before coin tables existed; a
+  /// non-null tier queues for that coin table only (the server never pairs
+  /// tickets across tiers, so a free ticket never meets a 500-coin one).
   Future<LudoTicketResult> createMatchmakingTicket({
     required LudoMode mode,
     required int seatTarget,
     required String idempotencyKey,
     required String gameToken,
+    LudoCoinTier? coinTier,
   }) async {
     final data = await _request(
       method: 'POST',
@@ -571,6 +598,7 @@ final class LudoGateway {
         'mode': mode.toWire(),
         'seat_target': seatTarget,
         'idempotency_key': idempotencyKey,
+        if (coinTier != null) 'coin_tier': coinTier.wire,
       },
       bearerToken: gameToken,
     );
@@ -619,12 +647,14 @@ final class LudoGateway {
     );
   }
 
-  /// `POST /games/ludo/:environment/rooms` (task 21).
+  /// `POST /games/ludo/:environment/rooms` (task 21). [coinTier] as for
+  /// [createMatchmakingTicket]: `null` is a free room.
   Future<LudoCreateRoomResult> createRoom({
     required LudoMode mode,
     required int seatTarget,
     required String idempotencyKey,
     required String gameToken,
+    LudoCoinTier? coinTier,
   }) async {
     final data = await _request(
       method: 'POST',
@@ -633,6 +663,7 @@ final class LudoGateway {
         'mode': mode.toWire(),
         'seat_target': seatTarget,
         'idempotency_key': idempotencyKey,
+        if (coinTier != null) 'coin_tier': coinTier.wire,
       },
       bearerToken: gameToken,
     );

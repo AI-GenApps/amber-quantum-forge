@@ -1,4 +1,4 @@
 Error (INVALID_ARGS): no active recording
 Hint: Check command arguments and run --help for usage examples.
-Diagnostic ID: mxhb9eyn-ec013031
-Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G6/requests/8cac69329e27eff5.ndjson
+Diagnostic ID: mxhepzki-6edfa7cf
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G6/requests/9363bafa4f28e89e.ndjson

@@ -54,4 +54,52 @@ void main() {
       expect(receivedAgain, ['AFTER01']);
     },
   );
+
+  group('duplicate delivery (cold start replays the same link)', () {
+    test('drops the same code routed again inside the window', () {
+      var now = DateTime(2026, 12, 10, 12);
+      LudoDeepLinkRouter.instance.clock = () => now;
+      final received = <String>[];
+      LudoDeepLinkRouter.instance.register(received.add);
+
+      LudoDeepLinkRouter.instance.routeRoomCode('DUP001');
+      now = now.add(const Duration(milliseconds: 500));
+      LudoDeepLinkRouter.instance.routeRoomCode('DUP001');
+
+      expect(received, ['DUP001']);
+    });
+
+    test('drops a duplicate while the first is still pending', () {
+      LudoDeepLinkRouter.instance.routeRoomCode('DUP002');
+      LudoDeepLinkRouter.instance.routeRoomCode('DUP002');
+
+      final received = <String>[];
+      LudoDeepLinkRouter.instance.register(received.add);
+
+      expect(received, ['DUP002']);
+    });
+
+    test('delivers the same code again once the window has passed', () {
+      var now = DateTime(2026, 12, 10, 12);
+      LudoDeepLinkRouter.instance.clock = () => now;
+      final received = <String>[];
+      LudoDeepLinkRouter.instance.register(received.add);
+
+      LudoDeepLinkRouter.instance.routeRoomCode('DUP003');
+      now = now.add(LudoDeepLinkRouter.duplicateWindow);
+      LudoDeepLinkRouter.instance.routeRoomCode('DUP003');
+
+      expect(received, ['DUP003', 'DUP003']);
+    });
+
+    test('a different code inside the window is not a duplicate', () {
+      final received = <String>[];
+      LudoDeepLinkRouter.instance.register(received.add);
+
+      LudoDeepLinkRouter.instance.routeRoomCode('AAAAAA');
+      LudoDeepLinkRouter.instance.routeRoomCode('BBBBBB');
+
+      expect(received, ['AAAAAA', 'BBBBBB']);
+    });
+  });
 }

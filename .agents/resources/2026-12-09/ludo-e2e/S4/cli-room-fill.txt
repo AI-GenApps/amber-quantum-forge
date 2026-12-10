@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts room join "5XXWPA" --as "G1FullB"
+joined room 5XXWPA: match 877e4a90-2108-469b-a4ed-2601ecc254da status=active players=2

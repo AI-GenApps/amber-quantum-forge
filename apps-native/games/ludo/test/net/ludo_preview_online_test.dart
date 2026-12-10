@@ -4,6 +4,7 @@
 // Context/Decisions) — these tests just use millisecond-scale delays
 // instead of the real device-walkthrough pacing so each case stays fast.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/src/net/ludo_gateway.dart' show LudoCoinTier;
 import 'package:ludo/src/net/ludo_match_models.dart' show LudoMode;
 import 'package:ludo/src/net/ludo_match_state_source.dart';
 import 'package:ludo/src/net/ludo_ads_config.dart';
@@ -40,6 +41,32 @@ void main() {
     final ready = await wait.result;
     expect(ready.wireMatchState.players, hasLength(2));
     expect(ready.localSeat, 0);
+  });
+
+  test('preview mode accepts a coin-tier room and search (the debug '
+      'preview stays usable with the new tier selector)', () async {
+    final client = createLudoPreviewOnlineClient(
+      roomFillDelay: _fastDelay,
+      matchmakingDelay: _fastDelay,
+    );
+    final created = await client.onlineController.createRoom(
+      mode: LudoMode.fromWire('classic'),
+      seatTarget: 2,
+      coinTier: LudoCoinTier.low,
+    );
+    final room = await client.onlineController
+        .awaitRoomFilled(roomCode: created.roomCode)
+        .result;
+    expect(room.wireMatchState.players, hasLength(2));
+
+    final searched = await client.onlineController
+        .startMatchmaking(
+          mode: LudoMode.fromWire('classic'),
+          seatTarget: 2,
+          coinTier: LudoCoinTier.mid,
+        )
+        .result;
+    expect(searched.wireMatchState.players, hasLength(2));
   });
 
   test('joining an unknown room code surfaces the not-found error', () async {

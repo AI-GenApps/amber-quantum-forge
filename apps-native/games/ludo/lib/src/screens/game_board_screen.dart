@@ -330,6 +330,10 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   /// — see that method's doc comment.
   bool _matchFinishedRecorded = false;
 
+  /// Guards [_leaveEndedMatch] against popping twice when more than one
+  /// terminal-status view arrives (stream plus poll).
+  bool _endedMatchHandled = false;
+
   @override
   void initState() {
     super.initState();
@@ -568,7 +572,15 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     // a local match's own finishing move does — `_maybeNavigateToResults`
     // is idempotent (`_matchFinishedRecorded`), so a later state-source
     // emission after this screen already navigated away is a safe no-op.
-    _maybeNavigateToResults();
+    if (_maybeNavigateToResults()) return;
+    // A match the server ended without the engine reaching `finished` (an
+    // abandoned match, a status-only finish) has no results to show: leave
+    // instead of keeping an inert board.
+    final status = view.matchState.status;
+    if (status == ludo_wire.LudoMatchStatus.finished ||
+        status == ludo_wire.LudoMatchStatus.abandoned) {
+      _leaveEndedMatch();
+    }
   }
 
   /// Converts the server's wire `LudoMatchState` (`ludo_match_models.dart`,
@@ -1110,80 +1122,65 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   }
 
   /// The Quit action's default effect when the caller supplies no
-  /// [GameBoardScreen.onQuit] override. A local match pops immediately. An
-  /// online match sends surrender/claim-timeout through
-  /// [LudoOnlineMatchSession.quit] and then pops — see [_quitOnlineMatch]
-  /// for how a failed send is told apart.
+  /// [GameBoardScreen.onQuit] override. Quit always leaves the board
+  /// locally: a local match pops immediately, and an online match pops
+  /// without waiting on the server — see [_quitOnlineMatch].
   void _defaultOnQuit() {
     if (widget.onlineMatch == null) {
       Navigator.of(context).maybePop();
       return;
     }
-    unawaited(_quitOnlineMatch());
+    _quitOnlineMatch();
   }
 
-  /// Quit for an online match. The outcome of sending the surrender decides
-  /// whether the player can leave:
+  /// Quit for an online match: never blocks and never traps the player.
   ///
-  /// - accepted: pop.
-  /// - the server *answered* with a rejection (a [LudoApiException] other
-  ///   than 401/429 — match gone/not active/already finished/surrender not
-  ///   supported: 403/404/409/422): there is nothing left to surrender, and
-  ///   keeping the player on a stale board would trap them (the server
-  ///   rejects every command on a non-active match). Fetch the ground
-  ///   truth once: a finished match routes to [ResultsScreen] through
-  ///   [_applyOnlineView]; anything else pops.
-  /// - the server could not be reached (transport/auth failure, 401, 429,
-  ///   5xx): the quit was never heard, so stay and say so; the player can
-  ///   retry from the pause dialog.
-  Future<void> _quitOnlineMatch() async {
+  /// The surrender/claim-timeout command is sent fire-and-forget through
+  /// [LudoOnlineMatchSession.quit]; its outcome (accepted, rejected because
+  /// the match already ended, 5xx, transport failure) is ignored, because
+  /// the server rejects every command on a non-active match and keeping the
+  /// player on a stale board would leave Quit doing nothing. The board is
+  /// then popped immediately, unless [_maybeNavigateToResults] already
+  /// replaced this screen with [ResultsScreen].
+  void _quitOnlineMatch() {
     final online = widget.onlineMatch!;
+    final navigator = Navigator.of(context);
+    final currentPlayerIndex = _state.currentPlayerIndex;
+    final turnDeadline = _turnDeadline;
     try {
-      await online.quit(
-        currentPlayerIndex: _state.currentPlayerIndex,
-        turnDeadline: _turnDeadline,
+      unawaited(
+        online
+            .quit(
+              currentPlayerIndex: currentPlayerIndex,
+              turnDeadline: turnDeadline,
+            )
+            .catchError((Object _) {
+              // Best-effort notification only (see above).
+            }),
       );
-    } on LudoApiException catch (error) {
-      if (_isRetryableApiError(error)) {
-        if (mounted) _showOnlineNotice(_quitUnreachableMessage);
-        return;
-      }
-      await _leaveAfterServerRejectedQuit();
-      return;
     } on Object {
-      if (mounted) _showOnlineNotice(_quitUnreachableMessage);
-      return;
+      // A synchronous throw must not stop the player from leaving either.
     }
-    if (mounted) unawaited(Navigator.of(context).maybePop());
+    if (_matchFinishedRecorded) return;
+    unawaited(navigator.maybePop());
   }
 
-  static const _quitUnreachableMessage =
-      "Couldn't reach the server, try again.";
-
-  /// A [LudoApiException] that says nothing definitive about the match
-  /// (expired token, rate limit, server fault) rather than a rejection of
-  /// the command for the match's current state.
-  static bool _isRetryableApiError(LudoApiException error) =>
-      error.statusCode == 401 ||
-      error.statusCode == 429 ||
-      error.statusCode >= 500;
-
-  /// Leaves a match whose server rejected the quit command (see
-  /// [_quitOnlineMatch]), after one best-effort refresh so a match that did
-  /// finish shows its results instead of silently vanishing.
-  Future<void> _leaveAfterServerRejectedQuit() async {
-    final online = widget.onlineMatch!;
-    try {
-      final view = await online.stateSource.refresh();
-      if (!mounted) return;
-      _applyOnlineView(view);
-      await _drainOnlineViews();
-    } on Object {
-      // The match may be gone entirely (404): nothing to show, just leave.
-    }
-    // A finished match has been (or is being) replaced by ResultsScreen;
-    // popping now would pop that instead.
-    if (!mounted || _matchFinishedRecorded) return;
+  /// Leaves a board whose server match is terminal ([ludo_wire.
+  /// LudoMatchStatus.finished] or [ludo_wire.LudoMatchStatus.abandoned])
+  /// although the engine phase never reached finished (so no results screen
+  /// applies): an inert board would otherwise sit there forever. The notice
+  /// is shown through the app-level [ScaffoldMessenger] so it outlives this
+  /// route.
+  void _leaveEndedMatch() {
+    if (_endedMatchHandled || !mounted) return;
+    _endedMatchHandled = true;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      const SnackBar(
+        key: Key('match-ended-notice'),
+        content: Text('This match has ended'),
+        duration: Duration(seconds: 3),
+      ),
+    );
     unawaited(Navigator.of(context).maybePop());
   }
 

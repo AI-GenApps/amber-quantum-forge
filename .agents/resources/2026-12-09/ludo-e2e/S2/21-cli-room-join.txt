@@ -1,2 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts room join "UC87KX" --as "S2A"
-joined room UC87KX: match 0bf034d0-9645-4356-9211-f7095b4c5192 status=active players=2

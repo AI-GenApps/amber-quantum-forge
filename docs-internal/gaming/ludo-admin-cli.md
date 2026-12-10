@@ -62,6 +62,7 @@ match id.
 
 ```bash
 bun run ludo:admin -- match show <matchId> --as alice
+bun run ludo:admin -- match show <matchId> --admin     # read any match, no seat needed
 bun run ludo:admin -- play <matchId> --as alice [--strategy first|random|aggressive|idle] [--until end|turns:<k>]
 ```
 
@@ -71,6 +72,11 @@ the CLI does not control. Legal moves come from a read-only import of the server
 rules engine (`packages/api/src/games/ludo/engine.ts`), so they match what the
 server accepts. For a seat that is not on turn, the list is hypothetical ("legal
 moves if on turn (roll N)"); with no roll pending it says so.
+
+`match show <id> --as <name>` needs `<name>` to be seated in the match. For an
+unseated subject (including `cli-admin`) the server answers `403`, and the CLI
+rethrows it with a hint to use `match show <id> --admin` instead, which reads the
+match through the admin route.
 
 `play` acts for that seat whenever it is its turn:
 
@@ -129,8 +135,8 @@ seats are bot-filled instead of forfeited. Check progress with
 ```bash
 bun run ludo:admin -- phone install
 bun run ludo:admin -- phone deeplink <roomCode>
-bun run ludo:admin -- phone turn <matchId> --observer alice [--token <id>|--strategy first] [--seat <n>]
-bun run ludo:admin -- phone play <matchId> --observer alice [--strategy first] [--until end]
+bun run ludo:admin -- phone turn <matchId> --observer alice [--token <id>|--strategy first] [--seat <n>] [--settle-ms 20000] [--session <s>]
+bun run ludo:admin -- phone play <matchId> --observer alice [--strategy first] [--until end] [--settle-ms 20000] [--session <s>]
 ```
 
 These need the physical iPhone connected and the `agent-device` CLI installed.
@@ -150,6 +156,32 @@ The device name, UDID and signing team are constants in
   `ludo-token-<color>-<id>` and polls until the move lands. The phone seat is the
   only seat the observer does not control; pass `--seat` when there are several.
 - `phone play` loops `phone turn` until the match ends or `--until turns:<k>`.
+- Settle behaviour: after each press the CLI polls the match for up to
+  `--settle-ms` (default **20000**; it was 6000, which timed out because the phone
+  snapshot p95 is 4.5-6.5 s). A failed press is retried once after 500 ms. If no
+  state change is seen in the window the action is **unconfirmed**, not fatal: the
+  CLI re-reads the match once, then `phone turn` prints `phone action unconfirmed`
+  and exits 4, while `phone play` logs `phone action unconfirmed (n/5)`, waits 2 s
+  and re-reads, because the phone may have acted late. After 5 consecutive
+  unconfirmed actions `phone play` gives up with exit 1. The server's 30 s turn
+  deadline still applies: a phone turn that stalls longer than that is timed out
+  and passes to the next seat.
+- `--session <s>` selects the open agent-device session (default: agent-device's
+  own default or `AGENT_DEVICE_SESSION`).
+- Tooling note: `agent-device close` can fail with `COMMAND_FAILED Failed to
+  terminate iOS app` on the physical iPhone. That is an agent-device/iOS tooling
+  issue, not an app bug; it makes a true cold start hard to produce through
+  agent-device. Do not run `agent-device close --session <s>` for a session
+  another agent holds.
+- Deep link debugging: non-release builds print `[ludo-deeplink]` breadcrumbs from
+  the iOS scene delegate (`scene willConnect` / `scene openURLContexts` /
+  `scene continue`) and from Dart (`bootstrap: ... parsedCode=...`,
+  `router: delivered|held|dropped duplicate <code>`). The same room code routed
+  twice within 3 s (a cold start can deliver it both as the initial link and on
+  the link stream) is delivered once. The link only opens the Join tab prefilled;
+  the user still presses Join Room. The iOS build must be reinstalled
+  (`phone install`) for the SceneDelegate and `FlutterDeepLinkingEnabled` changes
+  to take effect.
 
 Buttons are pressed with `agent-device press 'id="<identifier>"'`, using the
 accessibility identifiers of the automation contract below.

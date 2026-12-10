@@ -1,0 +1,4 @@
+Error (COMMAND_FAILED): Selector did not match: id="ludo-room-code"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxhcu2d2-61c73d34
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G2/requests/c946cda488bcd391.ndjson

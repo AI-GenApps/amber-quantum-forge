@@ -1,0 +1,2 @@
+.agents/resources/2026-12-09/ludo-e2e/S0-install/recording.mp4
+Session state: /Users/ashutosh/.agent-device/sessions/G0-install

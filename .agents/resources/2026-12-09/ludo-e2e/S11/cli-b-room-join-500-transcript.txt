@@ -1,0 +1,12 @@
+$ bun run scripts/games/ludo-admin/cli.ts room join "HFJMY4" --as "S11B"
+error: POST /rooms/:code/join failed: Ludo service is unavailable [503 ludo_unavailable]
+error: script "ludo:admin" exited with code 1
+$ bun run scripts/games/ludo-admin/cli.ts room join "HFJMY4" --as "S11B"
+error: POST /rooms/:code/join failed: Ludo service is unavailable [503 ludo_unavailable]
+error: script "ludo:admin" exited with code 1
+$ bun run scripts/games/ludo-admin/cli.ts room join "HFJMY4" --as "S11B"
+error: POST /rooms/:code/join failed: Ludo service is unavailable [503 ludo_unavailable]
+error: script "ludo:admin" exited with code 1
+$ bun run scripts/games/ludo-admin/cli.ts room join "HFJMY4" --as "S11B"
+error: POST /rooms/:code/join failed: Ludo service is unavailable [503 ludo_unavailable]
+error: script "ludo:admin" exited with code 1

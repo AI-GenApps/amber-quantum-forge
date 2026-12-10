@@ -32,6 +32,7 @@ import 'package:ludo/src/state/ludo_profile_settings.dart';
 import 'package:ludo/src/telemetry/ludo_telemetry.dart';
 
 import '../net/ludo_test_support.dart';
+import '../state/ludo_store_test_support.dart';
 
 Widget _wrap(Widget child) =>
     MaterialApp(theme: ThemeData(useMaterial3: true), home: child);
@@ -71,6 +72,38 @@ final class _GatedJoinTransport implements LudoHttpTransport {
     required int maxResponseBytes,
   }) {
     if (ludoRequestKey(method, uri).endsWith('/join')) return gate.future;
+    return inner.send(
+      method: method,
+      uri: uri,
+      headers: headers,
+      body: body,
+      timeout: timeout,
+      maxRequestBytes: maxRequestBytes,
+      maxResponseBytes: maxResponseBytes,
+    );
+  }
+}
+
+/// Holds the response for every request whose key equals [gatedKey] until
+/// [gate] completes, to observe an in-flight progress indicator.
+final class _GatedKeyTransport implements LudoHttpTransport {
+  _GatedKeyTransport(this.inner, this.gatedKey, this.gate);
+
+  final QueueLudoTransport inner;
+  final String gatedKey;
+  final Completer<LudoHttpResponse> gate;
+
+  @override
+  Future<LudoHttpResponse> send({
+    required String method,
+    required Uri uri,
+    required Map<String, String> headers,
+    required Object? body,
+    required Duration timeout,
+    required int maxRequestBytes,
+    required int maxResponseBytes,
+  }) {
+    if (ludoRequestKey(method, uri) == gatedKey) return gate.future;
     return inner.send(
       method: method,
       uri: uri,
@@ -533,4 +566,258 @@ void main() {
       );
     },
   );
+
+  group('create room feedback (ludo-e2e S2)', () {
+    Future<void> openCreate(
+      WidgetTester tester,
+      LudoHttpTransport transport,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          HomeLobbyScreen(
+            profile: _testProfile(),
+            onlineClient: _onlineClient(transport),
+            shareInviteLink: (_) async {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Play with Friends'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a create request in flight shows a Creating room dialog, '
+        'and a failure shows a themed error instead of the bare lobby', (
+      tester,
+    ) async {
+      final gate = Completer<LudoHttpResponse>();
+      final transport = _GatedKeyTransport(
+        QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+        }),
+        'POST rooms',
+        gate,
+      );
+      await openCreate(tester, transport);
+      await tester.tap(find.byKey(const Key('friends-setup-create-button')));
+      await _pumpTicks(tester);
+
+      expect(find.byKey(const Key('room-creating-dialog')), findsOneWidget);
+      expect(find.text('Creating room...'), findsWidgets);
+
+      gate.complete(
+        jsonResponse(
+          ludoFixtureError('ludo_unavailable', statusCode: 503),
+          statusCode: 503,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('room-creating-dialog')), findsNothing);
+      expect(find.text('Create failed'), findsWidgets);
+      expect(find.textContaining("Couldn't create the room"), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('room-create-error-ok-button')));
+      await tester.pumpAndSettle();
+      expect(find.text('Create failed'), findsNothing);
+      expect(find.byType(HomeLobbyScreen), findsOneWidget);
+    });
+
+    testWidgets('an unaffordable coin room says so', (tester) async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'POST rooms': [
+          jsonResponse(
+            ludoFixtureError('ludo_insufficient_balance', statusCode: 422),
+            statusCode: 422,
+          ),
+        ],
+      });
+      await openCreate(tester, transport);
+      await tester.tap(find.byKey(const Key('friends-setup-coin-tier-high')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('friends-setup-create-button')));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining("don't have enough coins"), findsOneWidget);
+      final body =
+          transport.requests.firstWhere((r) => r.$1 == 'POST rooms').$2 as Map;
+      expect(body['coin_tier'], 'high');
+    });
+
+    testWidgets('a coin room carries coin_tier and still reaches the board', (
+      tester,
+    ) async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'POST rooms': [
+          jsonResponse({
+            'room': _roomWire(status: 'waiting'),
+            'invite_link': 'w3dev-ludo://room/ABC123',
+            'idempotent': false,
+          }),
+        ],
+        'GET rooms/ABC123': [
+          jsonResponse({
+            'room': _roomWire(status: 'matched', matchId: 'match-1'),
+          }),
+        ],
+        'GET matches/match-1': [
+          jsonResponse({'match_state': _matchStateWire()}),
+        ],
+      });
+      await openCreate(tester, transport);
+      await tester.tap(find.byKey(const Key('friends-setup-coin-tier-low')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('friends-setup-create-button')));
+      await _pumpTicks(tester);
+
+      expect(find.byType(GameBoardScreen), findsOneWidget);
+      final body =
+          transport.requests.firstWhere((r) => r.$1 == 'POST rooms').$2 as Map;
+      expect(body['coin_tier'], 'low');
+    });
+  });
+
+  testWidgets('joining a coin room without enough coins explains why', (
+    tester,
+  ) async {
+    final transport = QueueLudoTransport({
+      'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+      'POST session': [jsonResponse(_sessionResponse())],
+      'POST rooms/ABC123/join': [
+        jsonResponse(
+          ludoFixtureError('ludo_insufficient_balance', statusCode: 422),
+          statusCode: 422,
+        ),
+      ],
+    });
+    await joinWithError(tester, transport);
+
+    expect(find.text('Join failed'), findsWidgets);
+    expect(find.textContaining("don't have enough coins"), findsOneWidget);
+    expect(find.textContaining("Couldn't join that room"), findsNothing);
+  });
+
+  testWidgets('Online with a coin tier queues at that table', (tester) async {
+    final transport = QueueLudoTransport({
+      'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+      'POST session': [jsonResponse(_sessionResponse())],
+      'POST matchmaking/tickets': [
+        jsonResponse({
+          'ticket': _ticketWire(status: 'searching'),
+          'idempotent': false,
+        }),
+      ],
+      'GET matchmaking/tickets/ticket-1': [
+        jsonResponse({
+          'ticket': _ticketWire(status: 'matched', matchedMatchId: 'match-1'),
+        }),
+      ],
+      'GET matches/match-1': [
+        jsonResponse({'match_state': _matchStateWire()}),
+      ],
+    });
+    await tester.pumpWidget(
+      _wrap(
+        HomeLobbyScreen(
+          profile: _testProfile(),
+          onlineClient: _onlineClient(transport),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Online'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('online-setup-coin-tier-mid')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('online-setup-find-match-button')));
+    await _pumpTicks(tester);
+
+    expect(find.byType(GameBoardScreen), findsOneWidget);
+    final body =
+        transport.requests
+                .firstWhere((r) => r.$1 == 'POST matchmaking/tickets')
+                .$2
+            as Map;
+    expect(body['coin_tier'], 'mid');
+  });
+
+  testWidgets('a matched search survives a server blip and reaches the board '
+      '(no "Couldn\'t reach the server" card)', (tester) async {
+    final transport = QueueLudoTransport({
+      'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+      'POST session': [jsonResponse(_sessionResponse())],
+      'POST matchmaking/tickets': [
+        jsonResponse({
+          'ticket': _ticketWire(status: 'searching'),
+          'idempotent': false,
+        }),
+      ],
+      'GET matchmaking/tickets/ticket-1': [
+        jsonResponse(
+          ludoFixtureError('ludo_unavailable', statusCode: 503),
+          statusCode: 503,
+        ),
+        for (var i = 0; i < 2; i++)
+          jsonResponse({
+            'ticket': _ticketWire(status: 'matched', matchedMatchId: 'match-1'),
+          }),
+      ],
+      'GET matches/match-1': [
+        jsonResponse(
+          ludoFixtureError('ludo_unavailable', statusCode: 500),
+          statusCode: 500,
+        ),
+        jsonResponse({'match_state': _matchStateWire()}),
+      ],
+    });
+    await tester.pumpWidget(
+      _wrap(
+        HomeLobbyScreen(
+          profile: _testProfile(),
+          onlineClient: _onlineClient(transport),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Online'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('online-setup-find-match-button')));
+    await _pumpTicks(tester, times: 20);
+
+    expect(find.text("Couldn't reach the server"), findsNothing);
+    expect(find.byType(GameBoardScreen), findsOneWidget);
+  });
+
+  testWidgets('returning from an online flow refreshes the wallet', (
+    tester,
+  ) async {
+    final store = StoreHarness.create();
+    await tester.pumpWidget(
+      _wrap(
+        HomeLobbyScreen(
+          profile: _testProfile(),
+          onlineClient: _onlineClient(QueueLudoTransport({})),
+          wallet: store.wallet,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final before = store.transport.requestsFor('GET wallet').length;
+
+    await tester.tap(find.text('Online'));
+    await tester.pumpAndSettle();
+    // Dismiss the sheet without choosing: the flow ends, the lobby is back.
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    // One refresh as the sheet opens (fresh balance for the tier picker),
+    // one once the player is back on the lobby.
+    expect(store.transport.requestsFor('GET wallet').length, before + 2);
+  });
 }

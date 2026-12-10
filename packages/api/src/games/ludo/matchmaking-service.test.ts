@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import type { LudoEnvironment } from "./contracts";
+import { getEconomyConfig } from "./economy-config";
+import { InMemoryLudoEconomyStore } from "./economy-store";
 import {
   LudoTicketForbiddenError,
   LudoTicketNotCancellableError,
@@ -384,5 +386,119 @@ describe("sweepMatchmaking", () => {
 
   it("bounds the number of tickets examined per invocation to the sweep limit", () => {
     expect(LUDO_MATCHMAKING_SWEEP_LIMIT).toBeGreaterThan(0);
+  });
+});
+
+describe("sweepMatchmaking coin-tier groups (ludo-e2e LOG2)", () => {
+  const LOW_FEE = getEconomyConfig().coinTables.low.entryFee;
+
+  async function fund(economyStore: InMemoryLudoEconomyStore, subject: string, amount: number) {
+    await economyStore.appendLedgerEntry(ENVIRONMENT, {
+      subject,
+      currency: "coins",
+      delta: amount,
+      reason: "starter_grant",
+      idempotencyKey: `grant:${subject}`,
+      now: new Date().toISOString(),
+    });
+  }
+
+  it("matches two funded coin-tier tickets when the economy store is injected", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    for (const subject of ["alice", "bob"]) {
+      await fund(economyStore, subject, 5000);
+      await createTicket(store, ENVIRONMENT, {
+        subject,
+        mode: "quick",
+        seatTarget: 2,
+        idempotencyKey: `k-${subject}`,
+        coinTier: "low",
+      });
+    }
+
+    const result = await sweepMatchmaking(store, ENVIRONMENT, undefined, { economyStore });
+    expect(result).toEqual({ matched: 1, botFilled: 0, failed: 0 });
+
+    const tickets = store.snapshot(ENVIRONMENT).matchmakingTickets;
+    expect(tickets.every((t) => t.status === "matched")).toBe(true);
+    const escrow = await economyStore.getEscrow(ENVIRONMENT, tickets[0].matchedMatchId as string);
+    expect(escrow?.pot).toBe(LOW_FEE * 2);
+    expect(await economyStore.getBalance(ENVIRONMENT, "alice", "coins")).toBe(5000 - LOW_FEE);
+    expect(await economyStore.getBalance(ENVIRONMENT, "bob", "coins")).toBe(5000 - LOW_FEE);
+  });
+
+  it("does not let a failing coin group block a free-play group, and retires the unfunded ticket", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    // Coin group first (older tickets), so it is processed before the free one.
+    await fund(economyStore, "rich", 5000);
+    await createTicket(store, ENVIRONMENT, {
+      subject: "broke",
+      mode: "quick",
+      seatTarget: 2,
+      idempotencyKey: "k-broke",
+      coinTier: "low",
+    });
+    await createTicket(store, ENVIRONMENT, {
+      subject: "rich",
+      mode: "quick",
+      seatTarget: 2,
+      idempotencyKey: "k-rich",
+      coinTier: "low",
+    });
+    for (const subject of ["free-a", "free-b"]) {
+      await createTicket(store, ENVIRONMENT, {
+        subject,
+        mode: "classic",
+        seatTarget: 2,
+        idempotencyKey: `k-${subject}`,
+      });
+    }
+    const tickets = store.snapshot(ENVIRONMENT).matchmakingTickets;
+    await ageTicket(store, tickets[0].ticketId, 10);
+    await ageTicket(store, tickets[1].ticketId, 9);
+
+    const result = await sweepMatchmaking(store, ENVIRONMENT, undefined, { economyStore });
+    expect(result).toEqual({ matched: 1, botFilled: 0, failed: 1 });
+
+    const after = store.snapshot(ENVIRONMENT).matchmakingTickets;
+    const bySubject = new Map(after.map((t) => [t.subject, t]));
+    expect(bySubject.get("free-a")?.status).toBe("matched");
+    expect(bySubject.get("free-b")?.status).toBe("matched");
+    expect(bySubject.get("broke")?.status).toBe("expired");
+    expect(bySubject.get("rich")?.status).toBe("searching");
+    expect(await economyStore.getBalance(ENVIRONMENT, "rich", "coins")).toBe(5000);
+  });
+
+  it("keeps sweeping other groups when the economy store is missing for a coin group", async () => {
+    const store = new InMemoryLudoStore();
+    for (const subject of ["c1", "c2"]) {
+      await createTicket(store, ENVIRONMENT, {
+        subject,
+        mode: "quick",
+        seatTarget: 2,
+        idempotencyKey: `k-${subject}`,
+        coinTier: "low",
+      });
+    }
+    for (const subject of ["f1", "f2"]) {
+      await createTicket(store, ENVIRONMENT, {
+        subject,
+        mode: "classic",
+        seatTarget: 2,
+        idempotencyKey: `k-${subject}`,
+      });
+    }
+    const result = await sweepMatchmaking(store, ENVIRONMENT);
+    expect(result).toEqual({ matched: 1, botFilled: 0, failed: 1 });
+    const after = store.snapshot(ENVIRONMENT).matchmakingTickets;
+    // Not a balance problem, so the coin tickets stay searching for the next sweep.
+    expect(after.filter((t) => t.coinTier === "low").every((t) => t.status === "searching")).toBe(
+      true,
+    );
+    expect(after.filter((t) => t.coinTier === null).every((t) => t.status === "matched")).toBe(
+      true,
+    );
   });
 });

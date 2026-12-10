@@ -1,2 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts room join "5EDAI2" --as "S2A"
-joined room 5EDAI2: match c61bdb1d-94c5-48eb-8581-ff6d8b6b1828 status=active players=2

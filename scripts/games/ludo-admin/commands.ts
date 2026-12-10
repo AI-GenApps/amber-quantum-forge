@@ -11,6 +11,7 @@ import {
 import { PlayerAuth, signUpPlayer } from "./auth";
 import { renderMatch } from "./board";
 import type { Ctx, LudoEnv } from "./context";
+import { LudoApiError } from "./http";
 import { drive, parseUntil } from "./play";
 import { parseStrategy } from "./strategy";
 
@@ -151,7 +152,17 @@ export async function matchCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> 
       return;
     }
     const api = apiFor(ctx, requireFlag(parsed, "as"));
-    const state = await api.getMatch(matchId);
+    let state: Awaited<ReturnType<typeof api.getMatch>>;
+    try {
+      state = await api.getMatch(matchId);
+    } catch (cause) {
+      if (cause instanceof LudoApiError && cause.status === 403) {
+        throw new Error(
+          `${cause.message}; this player is not seated in match ${matchId} (cli-admin and other unseated subjects get 403). Use: match show ${matchId} --admin`,
+        );
+      }
+      throw cause;
+    }
     ctx.out(renderMatch(state, { controlledSubjects: new Set([api.subject]) }));
     return;
   }

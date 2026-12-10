@@ -365,6 +365,50 @@ void main() {
       expect(source.isOnFallbackForTest, isFalse);
     });
 
+    test('forwards the polling views while Firestore is still primary, so a '
+        'silently stalled listener cannot leave a stale board', () async {
+      final transport = QueueLudoTransport({
+        'GET matches/match-1/state': List.generate(
+          6,
+          (_) =>
+              jsonResponse({'match_view': _matchViewWire(matchId: 'match-1')}),
+        ),
+      });
+      final gateway = LudoGateway(config: _config(), transport: transport);
+      final fallback = PollingMatchStateSource(
+        gateway: gateway,
+        matchId: 'match-1',
+        gameToken: 'game-token',
+        pollInterval: const Duration(milliseconds: 20),
+      );
+      // A Firestore listener that never emits and never errors.
+      final watcherController = StreamController<Map<String, Object?>>();
+      addTearDown(() {
+        unawaited(watcherController.close());
+      });
+      final source = FirestoreMatchStateSource(
+        watcher: _FakeMatchDocumentWatcher(watcherController),
+        fallback: fallback,
+      );
+      addTearDown(source.dispose);
+
+      final views = <LudoMatchView>[];
+      final subscription = source.states.listen(views.add);
+      addTearDown(subscription.cancel);
+
+      await Future<void>.delayed(const Duration(milliseconds: 90));
+
+      expect(source.isOnFallbackForTest, isFalse);
+      expect(
+        views,
+        isNotEmpty,
+        reason:
+            'ground-truth poll views must reach the board while Firestore '
+            'is primary',
+      );
+      expect(views.first.matchId, 'match-1');
+    });
+
     test('falls back to polling once the Firestore stream errors, without '
         'the caller needing to know the switch happened', () async {
       // Queued generously: the fallback starts polling immediately on

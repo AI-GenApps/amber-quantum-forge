@@ -37,4 +37,16 @@ void main() {
   test('returns null for an empty string', () {
     expect(parseLudoRoomInviteCode(''), isNull);
   });
+
+  test('tolerates a single trailing slash and a query string', () {
+    expect(parseLudoRoomInviteCode('w3dev-ludo://room/abc123/'), 'ABC123');
+    expect(
+      parseLudoRoomInviteCode('w3dev-ludo://room/abc123?src=share'),
+      'ABC123',
+    );
+  });
+
+  test('returns null for a double trailing slash', () {
+    expect(parseLudoRoomInviteCode('w3dev-ludo://room/ABC123//'), isNull);
+  });
 }

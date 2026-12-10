@@ -1,3 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts match show "93cf79b6-8e6b-4648-b106-b79fef9e10b9" --as "S3A"
-match 93cf79b6-8e6b-4648-b106-b79fef9e10b9  env=debug  mode=classic  status=active
-phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T07:43:40.665Z

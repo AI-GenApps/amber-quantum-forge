@@ -1,5 +1,0 @@
-1 expired turn on match a0781149-c0bc-4f44-bc55-09df919c3819: status=active phase=awaiting_roll current_player_index=1
-2 expired turn on match a0781149-c0bc-4f44-bc55-09df919c3819: status=active phase=awaiting_roll current_player_index=0
-3 expired turn on match a0781149-c0bc-4f44-bc55-09df919c3819: status=active phase=awaiting_roll current_player_index=1
-4 expired turn on match a0781149-c0bc-4f44-bc55-09df919c3819: status=active phase=awaiting_roll current_player_index=0
-5 expired turn on match a0781149-c0bc-4f44-bc55-09df919c3819: status=finished phase=finished current_player_index=0

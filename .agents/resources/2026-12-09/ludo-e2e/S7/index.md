@@ -1,31 +1,34 @@
-# S7 timeouts (G5 round 1)
+# S7 timeouts (group G7, round 1)
 
-Device: W3Dev's iPhone 12, app.w3dev.ludo.debug, backend debug. Session G5.
+Device: W3Dev's iPhone 12, app.w3dev.ludo.debug, backend mobile-games-backend.vercel.app (debug). Session G7, closed at end.
 
-Recordings (local only, *.mp4 is gitignored):
-- recording.mp4: first attempt, 13.6 MB, moov atom missing, not playable.
-- recording-2.mp4: second attempt (--hide-touches), 12.6 MB, moov atom missing, not playable. The runner restarted during recording and record stop reported "no active recording".
+## Screen recording
+
+No usable recording. `record start` ran at 15:35 and the iOS runner restarted during recording ("iOS runner session restarted during recording"). The file that was written has no moov atom and does not play, so it was deleted. `record stop` then reported "no active recording". The recording did not cover S7 and was not restarted. Gesture telemetry is kept in `recording.gesture-telemetry.json`.
 
 ## Screenshots
-- 00-start-screen.png: stale 4-seat bot match found on the phone at start.
-- 01-pause-menu.png: pause menu opened on the stale match.
-- 02-after-quit.png: Quit tapped; the stale match was still shown.
-- 04-room-code-waiting.png: deep link w3dev-ludo://room/C3194W did not navigate from the lobby.
-- 05-join-code-entered.png: fill entered only the first character ("C").
-- 05-join-code-entered-2.png, 05-join-code-entered-3.png, 05-join-code-check.png, 05-join-field-clear.png: join-field editing (caret position) while fixing the code.
-- 06-room-code-waiting.png: match A (room C3194W) started; phone seat green, CLI A red moves first.
-- 07-phone-seat-turn.png: match A while CLI A was playing first strategy.
-- 08-after-expire-1.png: after the first manual expire-turn on the phone seat.
-- 09-phone-after-forfeit.png: match A result on the phone ("Player 1 wins!", phone 2nd).
-- 10-room-b-waiting-or-match.png: match B (room O6HOEB) started, CLI A idle, phone seat green.
-- 11-phone-b-rolled.png: phone seat after its first roll in match B.
-- 12-phone-b-result.png: match B result on the phone ("You wins!", phone 1st, +100 XP, Level 3).
 
-## Transcripts and logs
-- room-create-transcript.txt, deeplink-transcript.txt: match A room setup.
-- cli-a-play-first-transcript.txt: CLI A (first strategy) in match A.
-- expire-turn-1-transcript.txt, match-show-start.txt, match-show-finished-admin.txt: match A.
-- room-create-b-transcript.txt, deeplink-b-transcript.txt, match-b-start-admin.txt: match B setup.
-- cli-a-play-idle-transcript.txt: CLI A (idle) in match B.
-- expire-turn-b1/b2/b3-transcript.txt, match-b-after-expire3-admin.txt: match B timeouts.
-- record-start-transcript.txt, record-stop-transcript.txt, close-transcript.txt: session and recording.
+- `01-lobby.png`: first screen on open, a leftover bot match (Pause menu visible), before quitting it.
+- `02-after-quit.png`: captured right after Quit; the snapshot was still the match board.
+- `02-lobby.png`: lobby after quitting the leftover match.
+- `03-mode-setup.png`: Play with Friends, Create Room, Classic, Players 4 preselected.
+- `04-mode-setup-2-seats.png`: Players set to 2, ready to create the room.
+- `05-room-code-waiting.png`: room U897DR, "Waiting for a friend...".
+- `06-match-board-start.png`: match 2687f94e (vs CLI A, seat 1) started, phone seat 0 red on turn.
+- `07-after-expire-1.png`: after expire-turn #1 (turn passed to CLI A, A rolled with no move, back to phone).
+- `08-after-expire-2.png`: after expire-turn #2 (same cycle, phone still in the match).
+- `09-after-expire-3.png`: after expire-turn #3 on the phone seat: "Player 2 wins!", 1st Player 2, 2nd You, "Adding +40 XP..."
+- `10-mode-setup-2-seats-b.png`: second room, Players 2 selected.
+- `11-room-code-waiting-b.png`: room 0D3U03 waiting for CLI idle player.
+- `12-match-board-b-start.png`: match 929b9000 started, phone seat on turn.
+- `13-phone-b-rolled.png`: phone rolled, no legal move, turn passed to CLI idle seat.
+- `14-after-expire-b1.png`: after expire-turn on CLI idle seat #1, turn back to phone.
+- `15-after-expire-b2.png`: after expire-turn on CLI idle seat #2, turn back to phone.
+- `16-phone-b-rolled-6.png`: phone rolled a 6 and moved red token 0 out of yard.
+- `17-after-expire-b3.png`: after expire-turn on CLI idle seat #3: "You wins!", "+100 XP", 1st You, 2nd Player 2.
+
+## Transcripts and admin state
+
+- Scenario (a): `room-create` via phone UI (U897DR), `player-new-transcript.txt`, `room-join-transcript.txt`, `match-show-start.txt`, `cli-a-play-first-transcript.txt`, `expire-turn-1/2/3-transcript.txt`, `match-after-expire3-admin.txt`.
+- Scenario (b): `player-new-idle-transcript.txt`, `room-join-b-transcript.txt`, `match-b-start-admin.txt`, `cli-a-play-idle-transcript.txt`, `expire-turn-b1/b2/b3-transcript.txt`, `match-b-after-expire3-admin.txt`.
+- Other: `open-transcript.txt`, `record-start-transcript.txt`, `record-stop-transcript*.txt`, `close-transcript.txt`.

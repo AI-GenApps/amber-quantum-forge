@@ -1,3 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts room create --as "smoke-a-3za5" --seats "2" --mode classic
-room O6HOEB created (classic, 2 seats, status=waiting)
-invite: w3dev-ludo://room/O6HOEB

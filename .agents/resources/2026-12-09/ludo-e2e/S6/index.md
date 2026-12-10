@@ -1,15 +1,17 @@
-# S6 bot-fill, device W3Dev's iPhone 12, app.w3dev.ludo.debug
+# S6 bot-fill (4p, phone alone) - evidence index
 
-Session G5. Phone queued alone for a 4-seat Online match (Players = 4). No CLI players were queued.
-Recording: none for this S-id. The screen recording for the group is in ../S5/ and is corrupt (see ../S5/index.md).
+Session G5, iPhone 12, app.w3dev.ludo.debug, backend debug.
+
+Result: S6 PASS. Phone queued alone for 4 players; the match started with three bot seats (subject bot:...).
 
 ## Screenshots
-
-- 01-online-mode-setup-4p.png: Online mode setup with Players = 4 selected.
-- 02-matchmaking-search-alone.png: "Finding players..." about 5 seconds after Find match.
-- 03-match-board-after-bot-fill.png: match 0dbeb93d board after bots filled seats 1-3 ("Bot 2" label visible).
+- 01-online-mode-setup-4p.png - Online setup with Players=4 selected.
+- 02-matchmaking-search-alone.png - "Finding players..." search screen after Find match (phone alone).
+- 03-match-board-after-bot-fill.png - match board after bot fill (red = phone seat, Bot 2/3/4 labels visible; match 072cab9b-4e2a-454d-bd18-d756dec4ed6b).
 
 ## Text evidence
+- board-snapshot.txt - accessibility snapshot of the board with Bot 2, Bot 3, Bot 4 labels.
+- match-show-bot-fill.txt - admin match view: seat 0 red = phone account (TURN), seats 1-3 green/yellow/blue = subject bot:<uuid>.
 
-- board-snapshot.txt: agent-device snapshot of the board, containing the match id.
-- match-show-bot-fill.txt: `match show --admin` output, seats 1-3 have subjects `bot:<uuid>`.
+## Recording
+- recording-2.mp4 (in ../S5/, local only) - not finalized (no moov atom); stop failed with "iOS runner session restarted during recording" during the bot-fill wait. No usable video.

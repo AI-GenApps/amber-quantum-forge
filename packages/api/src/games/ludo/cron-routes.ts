@@ -21,7 +21,7 @@ import type { LudoEconomyStore } from "./economy-store";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import type { MatchViewPublisher } from "./match-view-publisher";
 import { NullMatchViewPublisher } from "./match-view-publisher";
-import { sweepMatchmaking } from "./matchmaking-service";
+import { type SweepMatchmakingResult, sweepMatchmaking } from "./matchmaking-service";
 import { sweepExpiredRooms } from "./room-service";
 import { configuredLudoEconomyStore, configuredLudoStore } from "./routes";
 import { sweepTimeouts } from "./service";
@@ -56,29 +56,60 @@ export function createLudoCronRoutes(dependencies: LudoCronRouteDependencies): H
       return c.json({ error: "unauthorized" }, 401);
     }
     const swept: Record<string, number> = {};
-    const matchmaking: Record<string, { matched: number; botFilled: number }> = {};
+    const matchmaking: Record<string, SweepMatchmakingResult> = {};
     const rooms: Record<string, { expired: number }> = {};
+    const failures: Array<{ environment: string; stage: string }> = [];
+    // Each (environment, stage) runs in isolation (ludo-e2e LOG2): one
+    // stage's exception is logged and reported, never allowed to skip the
+    // remaining stages or environments of this invocation.
+    const runStage = async <T>(
+      environment: string,
+      stage: string,
+      operation: () => Promise<T>,
+    ): Promise<T | null> => {
+      try {
+        return await operation();
+      } catch (error) {
+        failures.push({ environment, stage });
+        console.error(
+          JSON.stringify({
+            event: "ludo_cron_stage_failed",
+            environment,
+            stage,
+            name: error instanceof Error ? error.name : typeof error,
+            message: (error instanceof Error ? error.message : String(error)).slice(0, 500),
+          }),
+        );
+        return null;
+      }
+    };
     for (const environment of GAME_ENVIRONMENTS) {
-      swept[environment] = await sweepTimeouts(dependencies.store, environment, undefined, {
-        matchViewPublisher,
-        economyStore,
-      });
+      swept[environment] =
+        (await runStage(environment, "sweep_timeouts", () =>
+          sweepTimeouts(dependencies.store, environment, undefined, {
+            matchViewPublisher,
+            economyStore,
+          }),
+        )) ?? 0;
       // Task 20: the same Cron cadence also scans matchmaking tickets,
-      // bounded the same way as the timeout sweep above.
-      matchmaking[environment] = await sweepMatchmaking(
-        dependencies.store,
-        environment,
-        undefined,
-        {
+      // bounded the same way as the timeout sweep above. `economyStore` is
+      // required here too (ludo-e2e LOG2): a coin-tier ticket group forms
+      // its match through `createMatch`, which debits the entry fee and
+      // creates the escrow row.
+      matchmaking[environment] = (await runStage(environment, "sweep_matchmaking", () =>
+        sweepMatchmaking(dependencies.store, environment, undefined, {
           matchViewPublisher,
-        },
-      );
+          economyStore,
+        }),
+      )) ?? { matched: 0, botFilled: 0, failed: 0 };
       // Task 21: and expired, never-filled private rooms, also bounded per
       // invocation the same way (no fanout: a swept room's underlying match,
       // if any, is untouched — only never-filled rooms are removed).
-      rooms[environment] = await sweepExpiredRooms(dependencies.store, environment);
+      rooms[environment] = (await runStage(environment, "sweep_expired_rooms", () =>
+        sweepExpiredRooms(dependencies.store, environment),
+      )) ?? { expired: 0 };
     }
-    return c.json({ swept, matchmaking, rooms }, 200);
+    return c.json({ swept, matchmaking, rooms, failures }, 200);
   };
 
   routes.get("/sweep-timeouts", sweep);

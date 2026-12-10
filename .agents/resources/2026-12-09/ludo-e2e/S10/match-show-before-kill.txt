@@ -1,0 +1,3 @@
+match a903cc13-b7a8-4a2f-8f51-fb5c00bc2882  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T10:18:51.650Z
+10:18:22

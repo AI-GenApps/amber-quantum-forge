@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { DrizzleLudoStore } from "./drizzle-store";
+import { getEconomyConfig } from "./economy-config";
+import { DrizzleLudoEconomyStore } from "./economy-drizzle-store";
+import { createRoom, joinRoom } from "./room-service";
+import { createMatch as createServiceMatch } from "./service";
 import { LudoStorageError } from "./store";
 
 /**
@@ -76,6 +80,70 @@ suite("Ludo isolated PostgreSQL adapter", () => {
     );
     expect(debug).toBeDefined();
     expect(staging).toBeUndefined();
+  });
+});
+
+suite("Ludo coin-stake escrow against PostgreSQL (ludo-e2e LOG1)", () => {
+  const LOW_FEE = getEconomyConfig().coinTables.low.entryFee;
+  const unique = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;
+
+  async function grant(economyStore: DrizzleLudoEconomyStore, subject: string) {
+    await economyStore.appendLedgerEntry("debug", {
+      subject,
+      currency: "coins",
+      delta: 5000,
+      reason: "starter_grant",
+      idempotencyKey: `grant:${subject}`,
+      now: new Date().toISOString(),
+    });
+  }
+
+  it("creates a coin-tier match whose escrow satisfies ludo_coin_table_escrow_match_fk", async () => {
+    if (!databaseUrl) return;
+    const store = new DrizzleLudoStore();
+    const economyStore = new DrizzleLudoEconomyStore();
+    const alice = `pg-coin-alice-${unique()}`;
+    await grant(economyStore, alice);
+
+    const created = await createServiceMatch(
+      store,
+      "debug",
+      { subject: alice, mode: "quick", seats: 2, idempotencyKey: `c-${alice}`, coinTier: "low" },
+      "direct",
+      { economyStore },
+    );
+    const escrow = await economyStore.getEscrow("debug", created.matchState.matchId);
+    expect(escrow?.status).toBe("held");
+    expect(await economyStore.getBalance("debug", alice, "coins")).toBe(5000 - LOW_FEE);
+  });
+
+  it("lets a second player join a coin-tier room, debiting each seat once", async () => {
+    if (!databaseUrl) return;
+    const store = new DrizzleLudoStore();
+    const economyStore = new DrizzleLudoEconomyStore();
+    const owner = `pg-coin-owner-${unique()}`;
+    const joiner = `pg-coin-joiner-${unique()}`;
+    await grant(economyStore, owner);
+    await grant(economyStore, joiner);
+
+    const { room } = await createRoom(store, "debug", {
+      subject: owner,
+      mode: "quick",
+      seatTarget: 2,
+      idempotencyKey: `room-${owner}`,
+      coinTier: "low",
+    });
+    const joined = await joinRoom(
+      store,
+      "debug",
+      { subject: joiner, roomCode: room.roomCode, idempotencyKey: `join-${joiner}` },
+      { economyStore },
+    );
+    expect(joined.matchState.status).toBe("active");
+    expect(await economyStore.getBalance("debug", owner, "coins")).toBe(5000 - LOW_FEE);
+    expect(await economyStore.getBalance("debug", joiner, "coins")).toBe(5000 - LOW_FEE);
+    const escrow = await economyStore.getEscrow("debug", joined.matchState.matchId);
+    expect(escrow?.pot).toBe(LOW_FEE * 2);
   });
 });
 

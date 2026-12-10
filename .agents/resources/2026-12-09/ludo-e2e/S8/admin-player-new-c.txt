@@ -1,2 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts player new --name "G6C"
-created player 'G6C' subject=nmM5B3omeBQARs6wOah2dwx1vTl2 env=debug

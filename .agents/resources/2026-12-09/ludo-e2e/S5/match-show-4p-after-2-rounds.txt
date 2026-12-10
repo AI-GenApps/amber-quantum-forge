@@ -1,0 +1,47 @@
+$ bun run scripts/games/ludo-admin/cli.ts match show "32366618-c992-4e11-97ea-1478166489fe" --admin
+match 32366618-c992-4e11-97ea-1478166489fe  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T09:57:34.334Z
+current seat: 3 (blue)
+
+     0  1  2  3  4  5  6  7  8  9  0  1  2  3  4 
+ 0                     .  .  .
+ 1                     .  g  g
+ 2         o R1        *  g  .        o G1
+ 3        R2 R3        .  g  .       G2 G3
+ 4                     .  g  .
+ 5                     .  g G0
+ 6   . R+  .  .  .  .     g     .  .  .  *  .  .
+ 7   .  r  r  r  r  r  r  #  y  y  y  y  y  y  .
+ 8   .  .  *  .  .  .     b     . Y0  .  .  y  .
+ 9                     .  b  .
+10                     .  b  .
+11         o B1        .  b  .        o Y1
+12        B2 B3        .  b  *       Y2 Y3
+13                     b  b  .
+14                     .  .  .
+legend: . track  * safe  r/g/y/b start+home lane  o yard slot  # center  R0 token  R+ stack
+
+seat 0 red subject=j5ZHoPvQC8gVQ0vCUly1a0mNj9w1 captures=0
+    token 0: track cell 0 (safe) [pos 0]
+    token 1: yard
+    token 2: yard
+    token 3: yard
+    legal moves: none (no roll pending)
+seat 1 green subject=cSQBVPe1tlXZ8h1oaTTv7apvQaT2 captures=0
+    token 0: track cell 17 [pos 4]
+    token 1: yard
+    token 2: yard
+    token 3: yard
+    legal moves: none (no roll pending)
+seat 2 yellow subject=y4n21NB7KLUTTU2VsjIP9Ddzr262 captures=0
+    token 0: track cell 29 [pos 3]
+    token 1: yard
+    token 2: yard
+    token 3: yard
+    legal moves: none (no roll pending)
+seat 3 blue subject=0XOgMgPc9Gh7uauvMOZZRRE5f1A2 captures=0  <- TURN
+    token 0: track cell 0 (safe) [pos 13]
+    token 1: yard
+    token 2: yard
+    token 3: yard
+    action: roll_dice (no roll pending)

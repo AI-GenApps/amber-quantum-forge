@@ -1,0 +1,11 @@
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 8 nodes
+@e1 [application] "Ludo Vortex"
+@e2 [window]
+@e3 [other] "Player 2 wins!"
+@e4 [text] "+40 XP"
+@e5 [other] "1st place: Player 2"
+@e6 [text] "2nd place: You"
+@e7 [button] "Home"
+@e8 [button] "Rematch"

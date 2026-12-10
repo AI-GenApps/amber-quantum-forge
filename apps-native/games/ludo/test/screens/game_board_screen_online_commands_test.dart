@@ -53,11 +53,12 @@ Map<String, Object?> _stateWire({
   List<int> yellow = const [-1, -1, -1, -1],
   String? deadline,
   List<int> winnerOrder = const [],
+  String? status,
 }) => {
   'match_id': 'match-1',
   'environment': 'debug',
   'mode': 'classic',
-  'status': phase == 'finished' ? 'finished' : 'active',
+  'status': status ?? (phase == 'finished' ? 'finished' : 'active'),
   'players': [
     {
       'seat': 0,
@@ -1023,11 +1024,13 @@ void main() {
   });
 
   group('Quit from an online match', () {
+    /// Quit must always leave the board, whatever the server answers: the
+    /// surrender send is fire-and-forget (the server has no surrender yet,
+    /// and rejects every command on a non-active match).
     Future<void> expectQuitLeaves(
       WidgetTester tester, {
-      required LudoHttpResponse commandResponse,
-      required LudoMatchView? refreshView,
-      Object? refreshError,
+      required Future<LudoHttpResponse> Function(Map<String, Object?> body)
+      handler,
     }) async {
       final board = await _pumpPushedBoard(
         tester,
@@ -1035,18 +1038,16 @@ void main() {
       );
       var didPop = false;
       unawaited(board.popped.then((_) => didPop = true));
-      board.harness.transport.handler = (_) async => commandResponse;
-      board.harness.source.refreshView = refreshView;
-      board.harness.source.refreshError = refreshError;
+      board.harness.transport.handler = handler;
 
       await _tapQuit(tester);
 
       expect(board.harness.transport.commandCount, 1);
       expect(board.harness.transport.requests.single.body['type'], 'surrender');
-      expect(board.harness.source.refreshCount, 1);
       expect(didPop, isTrue, reason: 'the board must not trap the player');
       expect(find.byType(GameBoardScreen), findsNothing);
       expect(find.text('lobby'), findsOneWidget);
+      expect(find.text("Couldn't reach the server, try again."), findsNothing);
     }
 
     testWidgets('409 ludo_wrong_phase (match not active) pops the board', (
@@ -1054,10 +1055,7 @@ void main() {
     ) async {
       await expectQuitLeaves(
         tester,
-        commandResponse: _apiError('ludo_wrong_phase', 409),
-        refreshView: _view(
-          _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
-        ),
+        handler: (_) async => _apiError('ludo_wrong_phase', 409),
       );
     });
 
@@ -1066,106 +1064,42 @@ void main() {
       (tester) async {
         await expectQuitLeaves(
           tester,
-          commandResponse: _apiError('ludo_invalid_command', 422),
-          refreshView: _view(
-            _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
-          ),
+          handler: (_) async => _apiError('ludo_invalid_command', 422),
         );
       },
     );
 
-    testWidgets('404 (match gone) pops the board even when the refresh also '
-        'fails', (tester) async {
+    testWidgets('404 (match gone) pops the board', (tester) async {
       await expectQuitLeaves(
         tester,
-        commandResponse: _apiError('ludo_match_not_found', 404),
-        refreshView: null,
-        refreshError: const LudoApiException(
-          statusCode: 404,
-          code: 'ludo_match_not_found',
-          message: 'gone',
-          diagnosticId: 'x',
-        ),
+        handler: (_) async => _apiError('ludo_match_not_found', 404),
       );
     });
 
-    testWidgets('a rejected quit on a match the server finished shows the '
-        'results instead of popping', (tester) async {
-      final board = await _pumpPushedBoard(
+    testWidgets('a 503 pops the board', (tester) async {
+      await expectQuitLeaves(
         tester,
-        initial: _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
+        handler: (_) async => _apiError('ludo_internal', 503),
       );
-      var didPop = false;
-      unawaited(board.popped.then((_) => didPop = true));
-      board.harness.transport.handler = (_) async =>
-          _apiError('ludo_wrong_phase', 409);
-      board.harness.source.refreshView = _view(
-        _stateWire(
-          current: 1,
-          phase: 'finished',
-          second: 5,
-          winnerOrder: const [1],
-        ),
-      );
-
-      await _tapQuit(tester);
-      await _pump(tester, ms: 800);
-
-      expect(find.byType(ResultsScreen), findsOneWidget);
-      expect(find.byType(GameBoardScreen), findsNothing);
-      // The board route was replaced, not popped over the results.
-      expect(didPop, isTrue);
-      expect(find.text('lobby'), findsNothing);
     });
 
-    testWidgets('a transport failure keeps the board open and says so', (
+    testWidgets('a transport failure pops the board', (tester) async {
+      await expectQuitLeaves(
+        tester,
+        handler: (_) async =>
+            throw const LudoTransportException('connection refused'),
+      );
+    });
+
+    testWidgets('a hanging command still pops the board immediately', (
       tester,
     ) async {
-      final board = await _pumpPushedBoard(
-        tester,
-        initial: _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
-      );
-      var didPop = false;
-      unawaited(board.popped.then((_) => didPop = true));
-      board.harness.transport.handler = (_) async =>
-          throw const LudoTransportException('connection refused');
-
-      await _tapQuit(tester);
-
-      expect(board.harness.transport.commandCount, 1);
-      expect(didPop, isFalse);
-      expect(find.byType(GameBoardScreen), findsOneWidget);
-      expect(find.byKey(const Key('online-command-notice')), findsOneWidget);
-      expect(
-        find.text("Couldn't reach the server, try again."),
-        findsOneWidget,
-      );
-      // Never touched the ground-truth refresh for a transport failure.
-      expect(board.harness.source.refreshCount, 0);
-      await _pump(tester, ms: 2500);
-    });
-
-    testWidgets('a 5xx keeps the board open (the quit was never heard)', (
-      tester,
-    ) async {
-      final board = await _pumpPushedBoard(
-        tester,
-        initial: _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
-      );
-      var didPop = false;
-      unawaited(board.popped.then((_) => didPop = true));
-      board.harness.transport.handler = (_) async =>
-          _apiError('ludo_internal', 503);
-
-      await _tapQuit(tester);
-
-      expect(didPop, isFalse);
-      expect(find.byType(GameBoardScreen), findsOneWidget);
-      expect(
-        find.text("Couldn't reach the server, try again."),
-        findsOneWidget,
-      );
-      await _pump(tester, ms: 2500);
+      final hang = Completer<LudoHttpResponse>();
+      await expectQuitLeaves(tester, handler: (_) => hang.future);
+      // Completing the abandoned send later must not throw or navigate.
+      hang.complete(_apiError('ludo_internal', 503));
+      await _pump(tester);
+      expect(find.text('lobby'), findsOneWidget);
     });
 
     testWidgets('an accepted surrender pops the board', (tester) async {
@@ -1189,6 +1123,40 @@ void main() {
       expect(didPop, isTrue);
       expect(find.text('lobby'), findsOneWidget);
     });
+  });
+
+  group('a match the server ended without the engine finishing', () {
+    for (final status in ['abandoned', 'finished']) {
+      testWidgets('status $status leaves the board with a notice', (
+        tester,
+      ) async {
+        final board = await _pumpPushedBoard(
+          tester,
+          initial: _stateWire(current: 1, phase: 'awaiting_roll', second: 1),
+        );
+        var didPop = false;
+        unawaited(board.popped.then((_) => didPop = true));
+
+        board.harness.source.emit(
+          _view(
+            _stateWire(
+              current: 1,
+              phase: 'awaiting_roll',
+              second: 2,
+              status: status,
+            ),
+          ),
+        );
+        await _pump(tester, ms: 800);
+
+        expect(didPop, isTrue);
+        expect(find.byType(GameBoardScreen), findsNothing);
+        expect(find.byType(ResultsScreen), findsNothing);
+        expect(find.text('lobby'), findsOneWidget);
+        expect(find.text('This match has ended'), findsOneWidget);
+        await _pump(tester, ms: 3500);
+      });
+    }
   });
 
   group('a match the server keeps answering 403/404 for', () {

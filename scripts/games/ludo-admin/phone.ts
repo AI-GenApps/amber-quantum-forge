@@ -56,9 +56,17 @@ async function agentDevice(ctx: Ctx, args: string[], session?: string): Promise<
   return result.stdout;
 }
 
-/** Presses a control by its accessibilityIdentifier (selector form from `agent-device help workflow`). */
+/**
+ * Presses a control by its accessibilityIdentifier (selector form from `agent-device help workflow`).
+ * A failed press (runner restart, slow snapshot) is retried once after a short pause.
+ */
 async function pressIdentifier(ctx: Ctx, identifier: string, session?: string): Promise<void> {
-  await agentDevice(ctx, ["press", `id="${identifier}"`], session);
+  try {
+    await agentDevice(ctx, ["press", `id="${identifier}"`], session);
+  } catch {
+    await ctx.sleep(500);
+    await agentDevice(ctx, ["press", `id="${identifier}"`], session);
+  }
 }
 
 /**
@@ -150,7 +158,10 @@ export interface PhoneTurnOptions {
   strategy: Strategy;
   /** Explicit phone seat; defaults to the only seat the observer does not control. */
   seat?: number;
-  /** Max wait for each state change after pressing a control. */
+  /**
+   * Max wait for each state change after pressing a control (default 20000: the
+   * phone's snapshot p95 is 4.5-6.5 s, so 6000 timed out spuriously).
+   */
   settleMs?: number;
   /** agent-device session name (`--session`); omitted = agent-device default / AGENT_DEVICE_SESSION. */
   session?: string;
@@ -159,6 +170,8 @@ export interface PhoneTurnOptions {
 export type PhoneTurnResult =
   | { kind: "not-phone-turn"; currentSeat: number; phoneSeat: number }
   | { kind: "acted"; summary: string; state: WireMatchState }
+  /** The press ran but no state change was seen within settleMs; `state` is a fresh re-read. */
+  | { kind: "unconfirmed"; summary: string; state: WireMatchState }
   | { kind: "over"; state: WireMatchState };
 
 export function resolvePhoneSeat(
@@ -192,6 +205,12 @@ function signature(state: WireMatchState): string {
   ].join("|");
 }
 
+class SettleTimeoutError extends Error {
+  constructor(timeoutMs: number) {
+    super(`Timed out after ${timeoutMs}ms waiting for the phone's action to land`);
+  }
+}
+
 async function waitForChange(
   ctx: Ctx,
   observer: LudoApi,
@@ -204,7 +223,7 @@ async function waitForChange(
     const state = await observer.getMatch(matchId);
     if (signature(state) !== before) return state;
     if (ctx.now() >= deadline) {
-      throw new Error(`Timed out after ${timeoutMs}ms waiting for the phone's action to land`);
+      throw new SettleTimeoutError(timeoutMs);
     }
     await ctx.sleep(400);
   }
@@ -212,7 +231,7 @@ async function waitForChange(
 
 /** One phone action cycle: roll (if due) then move (if a move is legal), verified through the API. */
 export async function phoneTurn(ctx: Ctx, options: PhoneTurnOptions): Promise<PhoneTurnResult> {
-  const settleMs = options.settleMs ?? 6000;
+  const settleMs = options.settleMs ?? 20000;
   let state = await options.observer.getMatch(options.matchId);
   if (isMatchOver(state)) return { kind: "over", state };
   if (state.status !== "active") throw new Error(`Match is ${state.status}, not active`);
@@ -224,9 +243,42 @@ export async function phoneTurn(ctx: Ctx, options: PhoneTurnOptions): Promise<Ph
   const color = current.color;
   const parts: string[] = [];
 
+  /**
+   * Waits for the press to land. On a settle timeout the phone may simply have acted
+   * late, so re-read once and report "unconfirmed" instead of failing the whole run.
+   */
+  const settle = async (
+    before: WireMatchState,
+    label: string,
+  ): Promise<{ state: WireMatchState } | { unconfirmed: PhoneTurnResult }> => {
+    try {
+      return {
+        state: await waitForChange(
+          ctx,
+          options.observer,
+          options.matchId,
+          signature(before),
+          settleMs,
+        ),
+      };
+    } catch (cause) {
+      if (!(cause instanceof SettleTimeoutError)) throw cause;
+      const fresh = await options.observer.getMatch(options.matchId);
+      return {
+        unconfirmed: {
+          kind: "unconfirmed",
+          summary: [...parts, `${label} unconfirmed after ${settleMs}ms`].join(", "),
+          state: fresh,
+        },
+      };
+    }
+  };
+
   if (state.phase === "awaiting_roll") {
     await pressIdentifier(ctx, "ludo-roll-dice", options.session);
-    state = await waitForChange(ctx, options.observer, options.matchId, signature(state), settleMs);
+    const rolledResult = await settle(state, "roll");
+    if ("unconfirmed" in rolledResult) return rolledResult.unconfirmed;
+    state = rolledResult.state;
     const moveNext =
       state.phase === "awaiting_move" &&
       state.players[state.current_player_index].seat === phoneSeat;
@@ -253,7 +305,9 @@ export async function phoneTurn(ctx: Ctx, options: PhoneTurnOptions): Promise<Ph
       tokenId = chooseToken(options.strategy, engine, legal, ctx.rng);
     }
     await pressIdentifier(ctx, `ludo-token-${color}-${tokenId}`, options.session);
-    state = await waitForChange(ctx, options.observer, options.matchId, signature(state), settleMs);
+    const movedResult = await settle(state, `move token ${tokenId}`);
+    if ("unconfirmed" in movedResult) return movedResult.unconfirmed;
+    state = movedResult.state;
     parts.push(`moved token ${tokenId} (legal: ${legal.join(",")})`);
   }
   return { kind: "acted", summary: parts.join(", "), state };
@@ -268,6 +322,7 @@ function phoneOptions(ctx: Ctx, parsed: ParsedArgs): PhoneTurnOptions {
     token: flagInt(parsed, "token"),
     strategy,
     seat: flagInt(parsed, "seat"),
+    settleMs: flagInt(parsed, "settle-ms"),
     session: flagString(parsed, "session"),
   };
 }
@@ -285,14 +340,25 @@ export async function phoneTurnCommand(ctx: Ctx, parsed: ParsedArgs): Promise<vo
     );
     return;
   }
+  if (result.kind === "unconfirmed") {
+    process.exitCode = 4;
+    ctx.out(
+      `phone action unconfirmed: ${result.summary}; match is ${result.state.status}, phase=${result.state.phase}, seat on turn=${result.state.players[result.state.current_player_index]?.seat}`,
+    );
+    return;
+  }
   ctx.out(`phone: ${result.summary}`);
 }
+
+/** Consecutive unconfirmed actions after which `phone play` gives up (phone likely unresponsive). */
+const MAX_CONSECUTIVE_UNCONFIRMED = 5;
 
 export async function phonePlayCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> {
   const options = phoneOptions(ctx, parsed);
   const until = parseUntil(flagString(parsed, "until"));
   const deadline = ctx.now() + (flagInt(parsed, "max-seconds") ?? 1800) * 1000;
   let turns = 0;
+  let unconfirmed = 0;
   while (ctx.now() < deadline) {
     if (until.kind === "turns" && turns >= until.turns) {
       ctx.out(`stopped after ${turns} phone turns`);
@@ -309,6 +375,21 @@ export async function phonePlayCommand(ctx: Ctx, parsed: ParsedArgs): Promise<vo
       await ctx.sleep(1000);
       continue;
     }
+    if (result.kind === "unconfirmed") {
+      // The phone may have acted late: the loop re-reads the match next iteration.
+      unconfirmed++;
+      ctx.out(
+        `phone action unconfirmed (${unconfirmed}/${MAX_CONSECUTIVE_UNCONFIRMED}): ${result.summary}; continuing`,
+      );
+      if (unconfirmed >= MAX_CONSECUTIVE_UNCONFIRMED) {
+        process.exitCode = 1;
+        ctx.out("giving up: too many consecutive unconfirmed phone actions");
+        return;
+      }
+      await ctx.sleep(2000);
+      continue;
+    }
+    unconfirmed = 0;
     turns++;
     ctx.out(`phone turn ${turns}: ${result.summary}`);
   }

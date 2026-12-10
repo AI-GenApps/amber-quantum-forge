@@ -1,2 +1,2 @@
-$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "4b96a53e-c8c7-4bbd-9909-bfea70335b49"
-expired turn on match 4b96a53e-c8c7-4bbd-9909-bfea70335b49: status=finished phase=finished current_player_index=0
+$ bun run scripts/games/ludo-admin/cli.ts admin expire-turn "929b9000-97d1-403c-b508-1402ef4a4679"
+expired turn on match 929b9000-97d1-403c-b508-1402ef4a4679: status=finished phase=finished current_player_index=1

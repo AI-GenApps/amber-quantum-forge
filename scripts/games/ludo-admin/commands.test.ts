@@ -171,6 +171,33 @@ describe("command building", () => {
     expect(env.lines.join("\n")).toContain("seat 0 red subject=uid-a");
   });
 
+  test("match show --as hints at --admin when the subject is not seated (403)", async () => {
+    const env = createTestEnv((call) =>
+      call.url === `${BASE}/api/games/ludo/debug/matches/m1`
+        ? { status: 403, json: { error: { code: "ludo_forbidden", message: "not a player" } } }
+        : undefined,
+    );
+    seedPlayer(env, "cli-admin", "uid-admin");
+    await expect(run(["match", "show", "m1", "--as", "cli-admin"], env.ctx)).rejects.toThrow(
+      "match show m1 --admin",
+    );
+  });
+
+  test("match show --as passes other errors through unchanged", async () => {
+    const env = createTestEnv((call) =>
+      call.url === `${BASE}/api/games/ludo/debug/matches/m1`
+        ? { status: 404, json: { error: { code: "ludo_not_found", message: "no match" } } }
+        : undefined,
+    );
+    seedPlayer(env, "alice", "uid-a");
+    const error = await run(["match", "show", "m1", "--as", "alice"], env.ctx).catch(
+      (cause: unknown) => cause as Error,
+    );
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toContain("404");
+    expect((error as Error).message).not.toContain("--admin");
+  });
+
   test("match show --admin needs bootstrap first; without --admin --as is still required", async () => {
     const env = createTestEnv(() => undefined);
     await expect(run(["match", "show", "m1", "--admin"], env.ctx)).rejects.toThrow(

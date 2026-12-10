@@ -1,6 +1,9 @@
 import Flutter
 import UIKit
 import app_links
+import os
+
+private let deepLinkLog = Logger(subsystem: "app.w3dev.ludo", category: "deeplink")
 
 /// Forwards `w3dev-ludo://room/<code>` custom-scheme links (and universal
 /// links) to the `app_links` plugin.
@@ -20,10 +23,14 @@ class SceneDelegate: FlutterSceneDelegate {
     options connectionOptions: UIScene.ConnectionOptions
   ) {
     if let url = connectionOptions.urlContexts.first?.url {
+      deepLinkLog.notice("scene willConnect urlContext \(url.absoluteString, privacy: .public)")
+      print("[ludo-deeplink] scene willConnect url=\(url.absoluteString)")
       AppLinks.shared.handleLink(url: url)
     } else if let url = connectionOptions.userActivities.first(where: {
       $0.webpageURL != nil
     })?.webpageURL {
+      deepLinkLog.notice("scene willConnect userActivity \(url.absoluteString, privacy: .public)")
+      print("[ludo-deeplink] scene willConnect activity url=\(url.absoluteString)")
       AppLinks.shared.handleLink(url: url)
     }
     super.scene(scene, willConnectTo: session, options: connectionOptions)
@@ -35,6 +42,8 @@ class SceneDelegate: FlutterSceneDelegate {
     openURLContexts URLContexts: Set<UIOpenURLContext>
   ) {
     for context in URLContexts {
+      deepLinkLog.notice("scene openURLContexts \(context.url.absoluteString, privacy: .public)")
+      print("[ludo-deeplink] scene openURLContexts url=\(context.url.absoluteString)")
       AppLinks.shared.handleLink(url: context.url)
     }
     super.scene(scene, openURLContexts: URLContexts)
@@ -43,6 +52,8 @@ class SceneDelegate: FlutterSceneDelegate {
   // Warm start: universal links.
   override func scene(_ scene: UIScene, continue userActivity: NSUserActivity) {
     if let url = userActivity.webpageURL {
+      deepLinkLog.notice("scene continue userActivity \(url.absoluteString, privacy: .public)")
+      print("[ludo-deeplink] scene continue url=\(url.absoluteString)")
       AppLinks.shared.handleLink(url: url)
     }
     super.scene(scene, continue: userActivity)

@@ -1,0 +1,13 @@
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 10 nodes
+@e1 [application] "Ludo Vortex"
+@e2 [window]
+@e3 [other] "Room code"
+@e4 [text] "7XCZBI"
+@e5 [button] "Copy room code"
+@e6 [button]
+@e7 [button] "Share room code"
+@e8 [button]
+@e9 [text] "Waiting for a friend..."
+@e10 [button] "Cancel"

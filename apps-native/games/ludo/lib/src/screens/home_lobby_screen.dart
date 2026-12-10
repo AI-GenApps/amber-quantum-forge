@@ -265,17 +265,54 @@ Future<void> startLudoOnlineFriendsFlow(
   /// `null` (the default) opens on the Create tab as before.
   String? initialJoinCode,
 }) async {
+  // Refresh first (not awaited) so the coin-tier selector, which listens
+  // to the wallet, reflects the server balance rather than a stale cache.
+  unawaited(walletState?.refresh());
   final choice = await FriendsSetupSheet.show(
     context,
     initialJoinCode: initialJoinCode,
+    wallet: walletState,
   );
   if (choice == null || !context.mounted) return;
   switch (choice) {
-    case LudoFriendsCreateChoice(:final mode, :final seatTarget):
-      final created = await onlineClient.onlineController.createRoom(
-        mode: mode,
-        seatTarget: seatTarget,
+    case LudoFriendsCreateChoice(
+      :final mode,
+      :final seatTarget,
+      :final coinTier,
+    ):
+      final LudoCreatedRoom created;
+      // The sheet has already closed, so without this the player sits on
+      // the bare lobby for as long as the create request takes (seen on
+      // device: the lobby came back and the room only showed up later).
+      final rootNavigator = Navigator.of(context, rootNavigator: true);
+      unawaited(
+        _showProgressDialog(
+          context,
+          key: const Key('room-creating-dialog'),
+          title: 'Creating room...',
+          message: 'Setting up your room',
+        ),
       );
+      try {
+        created = await onlineClient.onlineController.createRoom(
+          mode: mode,
+          seatTarget: seatTarget,
+          coinTier: coinTier,
+        );
+      } on Object catch (error) {
+        if (rootNavigator.mounted) rootNavigator.pop();
+        if (!context.mounted) return;
+        // Safe to retry: the server's createRoom replays the caller's
+        // existing waiting room for the same mode/seats/tier.
+        await _showOnlineErrorDialog(
+          context,
+          title: 'Create failed',
+          message: _roomCreateErrorMessage(error),
+          okKey: const Key('room-create-error-ok-button'),
+        );
+        return;
+      }
+      if (rootNavigator.mounted) rootNavigator.pop();
       if (!context.mounted) return;
       final wait = onlineClient.onlineController.awaitRoomFilled(
         roomCode: created.roomCode,
@@ -307,7 +344,14 @@ Future<void> startLudoOnlineFriendsFlow(
       // "Joining..." overlay while the request is in flight (it can take a
       // few seconds) instead of leaving the user on a silent lobby.
       final rootNavigator = Navigator.of(context, rootNavigator: true);
-      unawaited(_showJoiningDialog(context));
+      unawaited(
+        _showProgressDialog(
+          context,
+          key: const Key('room-joining-dialog'),
+          title: 'Joining...',
+          message: 'Joining the room',
+        ),
+      );
       try {
         ready = await onlineClient.onlineController.joinRoom(
           roomCode: roomCode,
@@ -331,20 +375,25 @@ Future<void> startLudoOnlineFriendsFlow(
   }
 }
 
-/// A non-dismissible "Joining..." progress dialog shown while a join-by-code
-/// request is in flight. The caller dismisses it by popping the root
-/// navigator once the request settles.
-Future<void> _showJoiningDialog(BuildContext context) {
+/// A non-dismissible progress dialog ("Joining...", "Creating room...")
+/// shown while a room request is in flight. The caller dismisses it by
+/// popping the root navigator once the request settles.
+Future<void> _showProgressDialog(
+  BuildContext context, {
+  required Key key,
+  required String title,
+  required String message,
+}) {
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
     builder: (dialogContext) => PopScope(
       canPop: false,
       child: Dialog(
-        key: const Key('room-joining-dialog'),
+        key: key,
         backgroundColor: Colors.transparent,
         child: LudoDialogFrame(
-          title: 'Joining...',
+          title: title,
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -354,9 +403,7 @@ Future<void> _showJoiningDialog(BuildContext context) {
                 child: CircularProgressIndicator(strokeWidth: 3),
               ),
               const SizedBox(width: LudoThemeTokens.spaceLg),
-              Flexible(
-                child: Text('Joining the room', style: LudoTextStyles.body),
-              ),
+              Flexible(child: Text(message, style: LudoTextStyles.body)),
             ],
           ),
         ),
@@ -364,6 +411,16 @@ Future<void> _showJoiningDialog(BuildContext context) {
     ),
   );
 }
+
+const _insufficientBalanceMessage =
+    "You don't have enough coins for that table's entry fee. Pick a lower "
+    'table or play free.';
+
+String _roomCreateErrorMessage(Object error) => switch (error) {
+  LudoApiException(code: 'ludo_insufficient_balance') =>
+    _insufficientBalanceMessage,
+  _ => "Couldn't create the room. Check your connection and try again.",
+};
 
 /// Surfaces a failed room join (invalid code, expired room, or a
 /// network/server error) as a themed [LudoDialogFrame] dialog instead of
@@ -379,14 +436,30 @@ Future<void> _showRoomJoinError(BuildContext context, Object error) async {
     LudoApiException(code: 'ludo_match_not_joinable') =>
       'That room is already full or its match has started. Ask your friend '
           'for a new code.',
+    LudoApiException(code: 'ludo_insufficient_balance') =>
+      _insufficientBalanceMessage,
     _ => "Couldn't join that room. Check your connection and try again.",
   };
+  await _showOnlineErrorDialog(
+    context,
+    title: 'Join failed',
+    message: message,
+    okKey: const Key('room-join-error-ok-button'),
+  );
+}
+
+Future<void> _showOnlineErrorDialog(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required Key okKey,
+}) async {
   await showDialog<void>(
     context: context,
     builder: (dialogContext) => Dialog(
       backgroundColor: Colors.transparent,
       child: LudoDialogFrame(
-        title: 'Join failed',
+        title: title,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -399,7 +472,7 @@ Future<void> _showRoomJoinError(BuildContext context, Object error) async {
             SizedBox(
               width: double.infinity,
               child: Ludo3dButton(
-                key: const Key('room-join-error-ok-button'),
+                key: okKey,
                 semanticLabel: 'OK',
                 onPressed: () => Navigator.of(dialogContext).pop(),
                 child: const Text('OK'),
@@ -423,11 +496,14 @@ Future<void> startLudoOnlineMatchmakingFlow(
   /// `walletState` doc comment.
   LudoWalletState? walletState,
 }) async {
-  final choice = await OnlineModeSetupSheet.show(context);
+  // See startLudoOnlineFriendsFlow: the tier selector reads the balance.
+  unawaited(walletState?.refresh());
+  final choice = await OnlineModeSetupSheet.show(context, wallet: walletState);
   if (choice == null || !context.mounted) return;
   final wait = onlineClient.onlineController.startMatchmaking(
     mode: choice.mode,
     seatTarget: choice.seatTarget,
+    coinTier: choice.coinTier,
   );
   final ready = await MatchmakingSearchScreen.show(context, wait);
   if (ready == null || !context.mounted) return;
@@ -599,7 +675,8 @@ class HomeLobbyScreen extends StatefulWidget {
   State<HomeLobbyScreen> createState() => _HomeLobbyScreenState();
 }
 
-class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
+class _HomeLobbyScreenState extends State<HomeLobbyScreen>
+    with WidgetsBindingObserver {
   LudoLocalSave? _resolvedSave;
   LudoLocalMatchSave? _loadedMatch;
   LudoProfileSettings? _loadedProfile;
@@ -627,6 +704,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (widget.resumableMatch == null) {
       _loadSavedMatch();
     }
@@ -654,8 +732,37 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     LudoDeepLinkRouter.instance.register(null);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Coins can change while the app is backgrounded (an admin grant, a
+    // purchase completed elsewhere, a settled coin match), and a refresh
+    // that failed earlier (offline) only flips `isOffline` — so re-sync on
+    // every return to the foreground.
+    if (state == AppLifecycleState.resumed) _refreshEconomy();
+  }
+
+  /// Non-blocking re-sync of the HUD wallet and the rewards badge. Both
+  /// absorb their own failures (each flips `isOffline`), so this never
+  /// throws.
+  void _refreshEconomy() {
+    unawaited(_wallet?.refresh());
+    unawaited(_dailyReward?.load());
+  }
+
+  /// Runs an online/match flow that pushes routes over the lobby, then
+  /// re-syncs coins once the player is back (a stake, a payout, or a
+  /// refund may have settled while they were away).
+  Future<void> _runOnlineFlow(Future<void> Function() flow) async {
+    try {
+      await flow();
+    } finally {
+      if (mounted) _refreshEconomy();
+    }
   }
 
   void _handleInviteRoomCode(String roomCode) {
@@ -670,12 +777,14 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
     }
     if (!mounted) return;
     unawaited(
-      startLudoOnlineFriendsFlow(
-        context,
-        onlineClient: client,
-        telemetry: widget.telemetry,
-        walletState: _wallet,
-        initialJoinCode: roomCode,
+      _runOnlineFlow(
+        () => startLudoOnlineFriendsFlow(
+          context,
+          onlineClient: client,
+          telemetry: widget.telemetry,
+          walletState: _wallet,
+          initialJoinCode: roomCode,
+        ),
       ),
     );
   }
@@ -1020,13 +1129,15 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
                                 enabled: _onlineAvailable,
                                 onTap: _onlineAvailable
                                     ? (widget.onPlayFriends ??
-                                          () => startLudoOnlineFriendsFlow(
-                                            context,
-                                            onlineClient: _onlineClient!,
-                                            telemetry: widget.telemetry,
-                                            walletState: _wallet,
-                                            shareInviteLink:
-                                                widget.shareInviteLink,
+                                          () => _runOnlineFlow(
+                                            () => startLudoOnlineFriendsFlow(
+                                              context,
+                                              onlineClient: _onlineClient!,
+                                              telemetry: widget.telemetry,
+                                              walletState: _wallet,
+                                              shareInviteLink:
+                                                  widget.shareInviteLink,
+                                            ),
                                           ))
                                     : null,
                               ),
@@ -1042,11 +1153,14 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
                                 enabled: _onlineAvailable,
                                 onTap: _onlineAvailable
                                     ? (widget.onPlayOnline ??
-                                          () => startLudoOnlineMatchmakingFlow(
-                                            context,
-                                            onlineClient: _onlineClient!,
-                                            telemetry: widget.telemetry,
-                                            walletState: _wallet,
+                                          () => _runOnlineFlow(
+                                            () =>
+                                                startLudoOnlineMatchmakingFlow(
+                                                  context,
+                                                  onlineClient: _onlineClient!,
+                                                  telemetry: widget.telemetry,
+                                                  walletState: _wallet,
+                                                ),
                                           ))
                                     : null,
                               ),

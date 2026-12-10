@@ -259,6 +259,84 @@ void main() {
       expect(result.inviteLink, 'w3dev-ludo://room/ABC123');
     });
 
+    test(
+      'createRoom omits coin_tier for a free room (unchanged body)',
+      () async {
+        final transport = FixtureLudoTransport({
+          'POST rooms': jsonResponse({
+            'room': _envelope('room'),
+            'invite_link': 'w3dev-ludo://room/ABC123',
+            'idempotent': false,
+          }),
+        });
+        final gateway = LudoGateway(config: _config(), transport: transport);
+        await gateway.createRoom(
+          mode: LudoMode.classic,
+          seatTarget: 2,
+          idempotencyKey: 'idem-free',
+          gameToken: 'game-token',
+        );
+        expect(transport.requests.single.$2, {
+          'mode': 'classic',
+          'seat_target': 2,
+          'idempotency_key': 'idem-free',
+        });
+      },
+    );
+
+    test('createRoom sends coin_tier when a coin table is chosen', () async {
+      final transport = FixtureLudoTransport({
+        'POST rooms': jsonResponse({
+          'room': _envelope('room'),
+          'invite_link': 'w3dev-ludo://room/ABC123',
+          'idempotent': false,
+        }),
+      });
+      final gateway = LudoGateway(config: _config(), transport: transport);
+      await gateway.createRoom(
+        mode: LudoMode.quick,
+        seatTarget: 2,
+        idempotencyKey: 'idem-low',
+        gameToken: 'game-token',
+        coinTier: LudoCoinTier.low,
+      );
+      expect(transport.requests.single.$2, {
+        'mode': 'quick',
+        'seat_target': 2,
+        'idempotency_key': 'idem-low',
+        'coin_tier': 'low',
+      });
+    });
+
+    test('createMatchmakingTicket sends coin_tier for every tier', () async {
+      for (final tier in LudoCoinTier.values) {
+        final transport = FixtureLudoTransport({
+          'POST matchmaking/tickets': jsonResponse({
+            'ticket': _envelope('matchmaking_ticket'),
+            'idempotent': false,
+          }),
+        });
+        final gateway = LudoGateway(config: _config(), transport: transport);
+        await gateway.createMatchmakingTicket(
+          mode: LudoMode.classic,
+          seatTarget: 2,
+          idempotencyKey: 'idem-${tier.wire}',
+          gameToken: 'game-token',
+          coinTier: tier,
+        );
+        final sentBody = transport.requests.single.$2 as Map;
+        expect(sentBody['coin_tier'], tier.wire);
+      }
+    });
+
+    test('LudoCoinTier mirrors the server wire values and entry fees', () {
+      // packages/api/src/games/ludo/economy-config.ts coinTables.
+      expect(
+        {for (final tier in LudoCoinTier.values) tier.wire: tier.entryFee},
+        {'low': 500, 'mid': 2000, 'high': 10000},
+      );
+    });
+
     test('getRoom sends GET and decodes the room', () async {
       final transport = FixtureLudoTransport({
         'GET rooms/ABC123': jsonResponse({'room': _envelope('room')}),

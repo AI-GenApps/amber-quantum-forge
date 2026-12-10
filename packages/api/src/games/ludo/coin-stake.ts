@@ -1,9 +1,10 @@
 /// Coin-stake table helpers extracted from `service.ts` (task 26c): entry-fee
 /// debit/rollback around match create/join, and escrow settlement (payout on
 /// finish, refund on abandon) shared by every place `service.ts` can produce
-/// a `finished`/`abandoned` match. Split out purely to keep `service.ts`
-/// under this repo's max-file-lines limit — behavior is unchanged, these are
-/// still called synchronously from `service.ts`.
+/// a `finished`/`abandoned` match, plus the escrow self-heal and
+/// compensating cleanup `createMatch` uses (ludo-e2e LOG1). Split out to keep
+/// `service.ts` under this repo's max-file-lines limit; these are still
+/// called synchronously from `service.ts`.
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
 import { getEconomyConfig, type LudoCoinTableTier, type LudoEconomyConfig } from "./economy-config";
 import type { LudoEconomyStore } from "./economy-store";
@@ -98,6 +99,66 @@ export async function rollbackCoinStakeEntry(
     });
   } catch {
     // Best-effort only — the original failure is what the caller reports.
+  }
+}
+
+/** Creates the escrow row for an already-committed coin-stake match if it
+ * is missing (idempotent in both economy stores: an existing row is
+ * returned unchanged). Only a still-`waiting` match is healed — a match
+ * that already started or ended without an escrow row is left alone rather
+ * than given a `held` escrow nothing would ever settle. */
+export async function ensureCoinStakeEscrow(
+  dependencies: LudoServiceDependencies,
+  environment: LudoEnvironment,
+  matchState: LudoMatchView["matchState"],
+  coinStake: CoinStakeTerms,
+): Promise<void> {
+  if (matchState.status !== "waiting") return;
+  const economyStore = requireEconomyStore(dependencies);
+  const existing = await economyStore.getEscrow(environment, matchState.matchId);
+  if (existing) return;
+  await economyStore.createEscrow(environment, {
+    matchId: matchState.matchId,
+    tier: coinStake.tier,
+    pot: coinStake.pot,
+    rake: coinStake.rake,
+    createdAt: new Date().toISOString(),
+  });
+}
+
+/** Compensating write for `createMatch`: removes a just-committed coin-stake
+ * match (and its seat-0 player / create_match command rows) whose escrow row
+ * could not be created, so a retry with the same idempotency key starts
+ * over cleanly instead of replaying an unescrowed match. Only ever removes
+ * a match still in `waiting` with nobody but the creator seated. Swallows
+ * its own errors: the caller still refunds the debit and rethrows the
+ * original failure. */
+export async function discardUnescrowedMatch(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  matchId: string,
+): Promise<void> {
+  try {
+    await store.transact(environment, async (state) => {
+      const row = state.matches.find((m) => m.matchId === matchId);
+      if (row?.status !== "waiting") return;
+      if (state.players.filter((p) => p.matchId === matchId).length > 1) return;
+      state.matches = state.matches.filter((m) => m.matchId !== matchId);
+      state.players = state.players.filter((p) => p.matchId !== matchId);
+      state.commands = state.commands.filter((c) => c.matchId !== matchId);
+      state.events = state.events.filter((e) => e.matchId !== matchId);
+    });
+  } catch (cleanupError) {
+    console.error(
+      JSON.stringify({
+        event: "ludo_coin_match_cleanup_failed",
+        match_id: matchId,
+        message: (cleanupError instanceof Error
+          ? cleanupError.message
+          : String(cleanupError)
+        ).slice(0, 500),
+      }),
+    );
   }
 }
 

@@ -1,6 +1,0 @@
-Capture-of-phone plan (search over the dice queue; green is CLI strategy first, phone picks tokens explicitly).
-Queue after the already-queued head 1,6,5,1,5,1,5,1,5,1,5,1,4 (13 values, FIFO), appended 1,1,1,1,1,1,6,2,6,1,6,6,5.
-Roll order: L1 G1 pass, L2 R6 token1 exit, L3 R5 token1, L4 G1 pass, L5 R5 t1, L6 G1 pass, L7 R5 t1, L8 G1 pass,
-L9 R5 t1, L10 G1 pass, L11 R5 t1, L12 G1 pass, L13 R4 t1 (red t1 at 29), L14 G1 pass, L15 R1 t1 (30), L16 G1 pass,
-L17 R1 t1 (31), L18 G1 pass, L19 R1 t1 (32), L20 G6 exit, L21 G2, L22 R6 exit token2 (phone --token 2), L23 R1 token2,
-L24 G6, L25 G6, L26 G5 green lands on cell 32 = red token1 (non-safe) -> capture of phone.

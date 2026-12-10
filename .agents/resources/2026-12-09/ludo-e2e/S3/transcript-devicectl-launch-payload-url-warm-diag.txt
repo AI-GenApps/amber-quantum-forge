@@ -1,1 +1,0 @@
-Launched application with app.w3dev.ludo.debug bundle identifier.

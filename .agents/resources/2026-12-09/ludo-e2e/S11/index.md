@@ -1,26 +1,40 @@
-# S11 coin table and daily reward (G7 round 1)
+# S11 coin table (group G7, round 1)
 
-Device: W3Dev's iPhone 12, app.w3dev.ludo.debug, backend debug. Result: FAIL (S2). The 500 coin table could not be reached from the phone; the daily reward claim PASSED.
+Result: FAIL (S1). The coin-table match was never played. Room join at the 500 table failed on the phone and returned 503 from the CLI, and the CLI wallet of S11A dropped by 2500 coins without a seated match. Daily reward was already claimed for today, so the claim could not be exercised. Video files stay local (gitignored).
+
+Accounts: phone subject `0XOgMgPc9Gh7uauvMOZZRRE5f1A2` (seat 0 red in the free match, see `match-show-free-2p-admin.txt`). CLI A `S11A` subject `DRdhMWepTZTAQQTstj8ruGqsG0r2`. CLI B `S11B` subject `ratIHyC341W3l3PD5hiAwzMIIaD3`. Room `HFJMY4` (classic, 2 seats, coin tier 500, created by S11A).
+
+## Recordings (local only, *.mp4 gitignored)
+- recording.mp4: first recording attempt, roughly 15:53 to 15:54. The runner restarted during recording and `record stop` failed.
+- recording-2.mp4: second attempt, 16:00 window. Also cut short by a runner restart and never stopped cleanly. `record stop` returned "no active recording".
 
 ## Screenshots
-- 01-launch.png: Home screen, wallet 750 coins, daily reward red dot.
-- 02-profile.png: Tap on avatar, no profile screen opened (no player id shown anywhere in the UI).
-- 03-online-lobby.png: Online sheet, Ruleset and Players only; no coin table selector.
-- 04-online-2-players.png: Online sheet with Players set to 2.
-- 05-matchmaking-search.png: "Finding players..." after Find Match.
-- 06-matchmaking-timeout.png: Match board vs "Bot 2" after the search (CLI player G7A was queued at tier 500 and never paired with the phone).
-- 07-pause-menu.png: Pause menu during the bot match (Resume, Settings, Quit).
-- 08-after-quit.png: Match still shown after the first Quit tap; a second Quit tap returned to the lobby.
-- 09-daily-reward-before-claim.png: Daily Rewards screen, Day 1 ready, 200 coins (state was captured before the claim, the file is identical to 10).
-- 10-daily-reward-after-claim.png: Same screen before the claim took effect (the first coordinate tap did not claim; file name kept from the first capture).
-- 11-daily-reward-claimed.png: "Day 1 reward claimed: +200 coins.", wallet 950.
+- 01-home.png: launch, Online sheet (Classic, 4 players selected by default, Find Match). Header shows Phone with coins 0 and diamonds 0.
+- 02-online-setup-pre-queue.png: Online sheet before queuing. No coin-tier selector is shown.
+- 03-matchmaking-search.png: "Finding players..." after tapping Find match (queued without coin tier).
+- 04-couldnt-reach-server.png: "Couldn't reach the server" card after the CLI 500-tier queue timed out.
+- 05-after-back.png: home after dismissing that card.
+- 06-room-code-join.png: home after `phone deeplink HFJMY4`. The app opened on home, not on the room.
+- 07-play-with-friends.png: Play with Friends sheet (Create Room / Join Room).
+- 08-join-room-tab.png: Join Room tab with the empty ENTER CODE field.
+- 09-room-code-entered.png: room code field after `fill` (only "H" landed, see TEXT_ENTRY_MISMATCH).
+- 09b-room-code-typed.png: room code field after appending the rest with `type`, now HFJMY4.
+- 10-room-waiting.png: room code entered, keyboard up, Join Room not yet effective.
+- 11-room-after-join.png: "Join failed / Couldn't join that room" alert after pressing Join Room.
+- 12-join-failed-alert.png: same alert, shown after a stale snapshot. Dismissed by coordinate tap.
+- 13-daily-reward-before-claim.png: Daily Rewards screen. Day 1 is already claimed for today, so the claim button is disabled.
+- 14-online-sheet-2p.png: Online sheet with 2 players selected (free table, no coin tier).
+- 15-matchmaking-free-2p.png: searching for a free 2-player match.
+- 16-match-board-free-2p.png: matched free-play match 3126ed9d shows "Couldn't reach the server" instead of the board (same card as 04).
 
-## Video
-- recording.mp4: 14:15 to 14:16 only (launch and Online lobby). The recording stopped when the agent-device runner reported "iOS runner session restarted during recording"; screens after 14:16 have screenshots only.
-
-## Transcripts and logs
-- open-transcript.txt, record-transcript.txt, snapshot-transcript.txt, close-transcript.txt: agent-device output.
-- cli-admin-transcript.txt: player G7A creation, 5000 coin grant, wallet checks.
-- cli-a-queue-transcript.txt, cli-a-queue-500-transcript.txt, cli-a-queue-low-transcript.txt: CLI player A queue attempts (timed out).
-- cli-b-transcript.txt, cli-b-queue-transcript.txt, cli-b-queue-low-transcript.txt: CLI player B grant and queue attempts (timed out).
-- cli-room-transcript.txt, cli-room-join-transcript.txt: room 9A0B6V created by A, join by B returned 503 ludo_unavailable.
+## Transcripts and data
+- cli-a-queue-500-transcript.txt: CLI A queue with --coin-tier 500. Ticket timed out after 150s with no match.
+- cli-a-queue-free-2p-transcript.txt: CLI A free queue, matched with the phone's free-play ticket.
+- match-show-free-2p-admin.txt: admin view of the free match, which identifies the phone subject.
+- cli-room-500-create-transcript.txt: room HFJMY4 created with coin tier 500.
+- cli-b-room-join-500-transcript.txt: S11B join attempts to HFJMY4, each 503 ludo_unavailable.
+- cli-a-rejoin-own-room-transcript.txt: S11A rejoin of its own room. Wallet debited 500 and the call failed.
+- 00 to 07 transcripts (player new, grants, wallet snapshots): grant of 5000 to the phone subject and to S11A, and 5000 to S11B.
+- 07-wallet-cliA-full-after-b-join.txt: S11A balance sequence 2500, then 2000.
+- press-*, fill-*, type-*, snapshot-*, screenshot-* transcripts: device commands. `fill` on the room code field failed; `type` succeeded.
+- network-dump-transcript.txt: no HTTP entries captured from iOS logs, so no request evidence was obtained.

@@ -1,26 +1,10 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T07:21:58.723Z",
+  "generatedAt": "2026-12-10T09:28:47.758Z",
   "events": [
     {
       "kind": "tap",
-      "tMs": 11867.34228515625,
-      "x": 195,
-      "y": 429,
-      "referenceWidth": 390,
-      "referenceHeight": 844
-    },
-    {
-      "kind": "tap",
-      "tMs": 23127.773193359375,
-      "x": 195,
-      "y": 482,
-      "referenceWidth": 390,
-      "referenceHeight": 844
-    },
-    {
-      "kind": "tap",
-      "tMs": 28281.315673828125,
+      "tMs": 14859.33056640625,
       "x": 103,
       "y": 668,
       "referenceWidth": 390,
@@ -28,7 +12,7 @@
     },
     {
       "kind": "tap",
-      "tMs": 33648.120361328125,
+      "tMs": 19944.362548828125,
       "x": 68,
       "y": 674,
       "referenceWidth": 390,
@@ -36,9 +20,9 @@
     },
     {
       "kind": "tap",
-      "tMs": 39016.87109375,
-      "x": 195,
-      "y": 746,
+      "tMs": 20687.059814453125,
+      "x": 111,
+      "y": 486,
       "referenceWidth": 390,
       "referenceHeight": 844
     }

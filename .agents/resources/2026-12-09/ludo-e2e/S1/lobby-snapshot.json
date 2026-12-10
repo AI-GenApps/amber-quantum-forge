@@ -3,271 +3,271 @@
   "data": {
     "nodes": [
       {
-        "label": "Ludo Vortex",
-        "hittable": true,
-        "depth": 0,
+        "enabled": true,
         "type": "Application",
         "rect": {
-          "width": 390,
-          "x": 0,
+          "y": 0,
           "height": 844,
-          "y": 0
+          "width": 390,
+          "x": 0
         },
         "index": 0,
-        "enabled": true,
+        "depth": 0,
+        "hittable": true,
+        "label": "Ludo Vortex",
         "ref": "e1"
       },
       {
+        "enabled": true,
+        "type": "Window",
+        "rect": {
+          "y": 0,
+          "height": 844,
+          "width": 390,
+          "x": 0
+        },
+        "parentIndex": 0,
+        "index": 1,
         "depth": 1,
         "hittable": true,
-        "type": "Window",
-        "parentIndex": 0,
-        "rect": {
-          "width": 390,
-          "x": 0,
-          "height": 844,
-          "y": 0
-        },
-        "index": 1,
-        "enabled": true,
         "ref": "e2"
       },
       {
+        "enabled": true,
+        "type": "Other",
+        "rect": {
+          "y": 0,
+          "height": 844,
+          "width": 390,
+          "x": 0
+        },
+        "parentIndex": 1,
+        "index": 2,
         "depth": 2,
         "hittable": true,
-        "type": "Other",
-        "parentIndex": 1,
-        "rect": {
-          "width": 390,
-          "x": 0,
-          "height": 844,
-          "y": 0
-        },
-        "index": 2,
-        "enabled": true,
         "ref": "e3"
       },
       {
-        "label": "Ludo Vortex",
-        "hittable": true,
-        "depth": 3,
-        "type": "Other",
-        "parentIndex": 2,
-        "rect": {
-          "width": 390,
-          "x": 0,
-          "height": 844,
-          "y": 0
-        },
-        "index": 3,
         "enabled": true,
+        "type": "Other",
+        "rect": {
+          "y": 0,
+          "height": 844,
+          "width": 390,
+          "x": 0
+        },
+        "parentIndex": 2,
+        "index": 3,
+        "depth": 3,
+        "hittable": true,
+        "label": "Ludo Vortex",
         "ref": "e4"
       },
       {
+        "enabled": true,
+        "type": "Image",
+        "rect": {
+          "y": 0,
+          "height": 844,
+          "width": 390,
+          "x": 0
+        },
+        "parentIndex": 3,
+        "index": 4,
         "depth": 4,
         "hittable": true,
-        "type": "Image",
-        "parentIndex": 3,
-        "rect": {
-          "width": 390,
-          "x": 0,
-          "height": 844,
-          "y": 0
-        },
-        "index": 4,
-        "enabled": true,
         "ref": "e5"
       },
       {
-        "label": "Ludo Vortex",
-        "hittable": true,
-        "depth": 4,
-        "type": "Image",
-        "parentIndex": 3,
-        "rect": {
-          "width": 286.3999837239583,
-          "x": 51.79999796549479,
-          "height": 77.3280029296875,
-          "y": 63
-        },
-        "index": 5,
         "enabled": true,
+        "type": "Image",
+        "rect": {
+          "y": 63,
+          "height": 77.3280029296875,
+          "width": 286.3999837239583,
+          "x": 51.79999796549479
+        },
+        "parentIndex": 3,
+        "index": 5,
+        "depth": 4,
+        "hittable": true,
+        "label": "Ludo Vortex",
         "ref": "e6"
       },
       {
-        "label": "Avatar: red face",
-        "hittable": true,
-        "depth": 4,
-        "type": "Button",
-        "parentIndex": 3,
-        "rect": {
-          "width": 48,
-          "x": 32,
-          "height": 48,
-          "y": 156.3280029296875
-        },
-        "index": 6,
         "enabled": true,
+        "type": "Button",
+        "rect": {
+          "y": 156.3280029296875,
+          "height": 48,
+          "width": 48,
+          "x": 32
+        },
+        "parentIndex": 3,
+        "index": 6,
+        "depth": 4,
+        "hittable": true,
+        "label": "Avatar: red face",
         "ref": "e7"
       },
       {
-        "label": "Daily rewards, reward ready to claim",
-        "hittable": true,
-        "depth": 4,
-        "type": "Button",
-        "parentIndex": 3,
-        "rect": {
-          "width": 48,
-          "x": 254,
-          "height": 48,
-          "y": 156.3280029296875
-        },
-        "index": 7,
         "enabled": true,
+        "type": "Button",
+        "rect": {
+          "y": 156.3280029296875,
+          "height": 48,
+          "width": 48,
+          "x": 254
+        },
+        "parentIndex": 3,
+        "index": 7,
+        "depth": 4,
+        "hittable": true,
+        "label": "Daily rewards",
         "ref": "e8"
       },
       {
-        "label": "Store",
-        "hittable": true,
-        "depth": 4,
-        "type": "Button",
-        "parentIndex": 3,
-        "rect": {
-          "width": 48,
-          "x": 310,
-          "height": 48,
-          "y": 156.3280029296875
-        },
-        "index": 8,
         "enabled": true,
+        "type": "Button",
+        "rect": {
+          "y": 156.3280029296875,
+          "height": 48,
+          "width": 48,
+          "x": 310
+        },
+        "parentIndex": 3,
+        "index": 8,
+        "depth": 4,
+        "hittable": true,
+        "label": "Store",
         "ref": "e9"
       },
       {
-        "label": "Phone",
-        "hittable": true,
-        "depth": 4,
-        "type": "StaticText",
-        "parentIndex": 3,
-        "rect": {
-          "width": 150,
-          "x": 96,
-          "height": 24,
-          "y": 168.3280029296875
-        },
-        "index": 9,
         "enabled": true,
+        "type": "StaticText",
+        "rect": {
+          "y": 168.3280029296875,
+          "height": 24,
+          "width": 150,
+          "x": 96
+        },
+        "parentIndex": 3,
+        "index": 9,
+        "depth": 4,
+        "hittable": true,
+        "label": "Phone",
         "ref": "e10"
       },
       {
-        "label": "50",
-        "hittable": true,
-        "depth": 4,
-        "type": "StaticText",
-        "parentIndex": 3,
-        "rect": {
-          "width": 17.29998779296875,
-          "x": 214.05000813802084,
-          "height": 19,
-          "y": 222.8280029296875
-        },
-        "index": 10,
         "enabled": true,
+        "type": "StaticText",
+        "rect": {
+          "y": 222.8280029296875,
+          "height": 19,
+          "width": 25.949991861979157,
+          "x": 205.4000244140625
+        },
+        "parentIndex": 3,
+        "index": 10,
+        "depth": 4,
+        "hittable": true,
+        "label": "950",
         "ref": "e11"
       },
       {
-        "label": "0",
-        "hittable": true,
-        "depth": 4,
-        "type": "StaticText",
-        "parentIndex": 3,
-        "rect": {
-          "width": 8.649983723958314,
-          "x": 277.3500162760417,
-          "height": 19,
-          "y": 222.8280029296875
-        },
-        "index": 11,
         "enabled": true,
+        "type": "StaticText",
+        "rect": {
+          "y": 222.8280029296875,
+          "height": 19,
+          "width": 8.649983723958314,
+          "x": 277.3500162760417
+        },
+        "parentIndex": 3,
+        "index": 11,
+        "depth": 4,
+        "hittable": true,
+        "label": "0",
         "ref": "e12"
       },
       {
-        "label": "Computer",
-        "hittable": true,
-        "depth": 4,
-        "type": "Button",
-        "parentIndex": 3,
-        "rect": {
-          "height": 252.83597819010413,
-          "y": 276.3280029296875,
-          "x": 16,
-          "width": 173
-        },
-        "index": 12,
         "enabled": true,
+        "type": "Button",
+        "rect": {
+          "y": 276.3280029296875,
+          "height": 252.83597819010413,
+          "width": 173,
+          "x": 16
+        },
+        "parentIndex": 3,
+        "index": 12,
+        "depth": 4,
+        "hittable": true,
+        "label": "Computer",
         "ref": "e13"
       },
       {
-        "label": "1",
-        "hittable": true,
-        "depth": 4,
-        "type": "StaticText",
-        "parentIndex": 3,
-        "rect": {
-          "height": 20,
-          "y": 218.3280029296875,
-          "x": 325.375,
-          "width": 9.25
-        },
-        "index": 13,
         "enabled": true,
+        "type": "StaticText",
+        "rect": {
+          "y": 218.3280029296875,
+          "height": 20,
+          "width": 9.25,
+          "x": 325.375
+        },
+        "parentIndex": 3,
+        "index": 13,
+        "depth": 4,
+        "hittable": true,
+        "label": "3",
         "ref": "e14"
       },
       {
-        "label": "Pass N Play",
-        "hittable": true,
-        "depth": 4,
-        "type": "Button",
-        "parentIndex": 3,
-        "rect": {
-          "height": 252.83597819010413,
-          "y": 276.3280029296875,
-          "x": 201,
-          "width": 173
-        },
-        "index": 14,
         "enabled": true,
+        "type": "Button",
+        "rect": {
+          "y": 276.3280029296875,
+          "height": 252.83597819010413,
+          "width": 173,
+          "x": 201
+        },
+        "parentIndex": 3,
+        "index": 14,
+        "depth": 4,
+        "hittable": true,
+        "label": "Pass N Play",
         "ref": "e15"
       },
       {
-        "label": "Play with Friends",
-        "hittable": true,
-        "depth": 4,
-        "type": "Button",
-        "parentIndex": 3,
-        "rect": {
-          "height": 252.83601888020837,
-          "y": 541.1639811197916,
-          "x": 16,
-          "width": 173
-        },
-        "index": 15,
         "enabled": true,
+        "type": "Button",
+        "rect": {
+          "y": 541.1639811197916,
+          "height": 252.83601888020837,
+          "width": 173,
+          "x": 16
+        },
+        "parentIndex": 3,
+        "index": 15,
+        "depth": 4,
+        "hittable": true,
+        "label": "Play with Friends",
         "ref": "e16"
       },
       {
-        "label": "Online",
-        "hittable": true,
-        "depth": 4,
-        "type": "Button",
-        "parentIndex": 3,
-        "rect": {
-          "height": 252.83601888020837,
-          "y": 541.1639811197916,
-          "x": 201,
-          "width": 173
-        },
-        "index": 16,
         "enabled": true,
+        "type": "Button",
+        "rect": {
+          "y": 541.1639811197916,
+          "height": 252.83601888020837,
+          "width": 173,
+          "x": 201
+        },
+        "parentIndex": 3,
+        "index": 16,
+        "depth": 4,
+        "hittable": true,
+        "label": "Online",
         "ref": "e17"
       }
     ],
@@ -286,14 +286,14 @@
     },
     "snapshotDiagnostics": {
       "stats": {
-        "count": 4,
-        "p50Ms": 155,
-        "p95Ms": 206,
-        "maxMs": 206,
+        "count": 2,
+        "p50Ms": 166,
+        "p95Ms": 178,
+        "maxMs": 178,
         "slowThresholdMs": 1500,
         "platform": "ios",
         "backends": {
-          "xctest": 4
+          "xctest": 2
         }
       }
     }

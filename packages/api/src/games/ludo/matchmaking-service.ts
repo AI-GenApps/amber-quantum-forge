@@ -15,6 +15,7 @@ import { randomUUID } from "node:crypto";
 import type { LudoEnvironment, LudoMatchmakingTicket, LudoMode } from "./contracts";
 import type { LudoCoinTableTier } from "./economy-config";
 import {
+  LudoInsufficientBalanceError,
   LudoTicketForbiddenError,
   LudoTicketNotCancellableError,
   LudoTicketNotFoundError,
@@ -164,6 +165,30 @@ export interface SweepMatchmakingResult {
   matched: number;
   /** Number of matches started by filling a stalled group's remaining seats with bots. */
   botFilled: number;
+  /** Number of match-forming attempts that threw (ludo-e2e LOG2). Each is
+   * logged and skipped so it never blocks the rest of the sweep. */
+  failed: number;
+}
+
+/** Thrown by `formMatch` to say which ticket's create/join step failed, so
+ * `sweepMatchmaking` can retire that ticket when the cause is a balance it
+ * can never cover. Internal only — never escapes `sweepMatchmaking`. */
+class FormMatchStepError extends Error {
+  constructor(
+    readonly ticketId: string,
+    override readonly cause: unknown,
+  ) {
+    super(cause instanceof Error ? cause.message : String(cause));
+    this.name = "FormMatchStepError";
+  }
+}
+
+async function forTicket<T>(ticketId: string, operation: () => Promise<T>): Promise<T> {
+  try {
+    return await operation();
+  } catch (cause) {
+    throw new FormMatchStepError(ticketId, cause);
+  }
 }
 
 /**
@@ -184,31 +209,35 @@ async function formMatch(
 ): Promise<string> {
   const [first, ...rest] = humanTickets;
   const seats = first.seatTarget;
-  const created = await createMatch(
-    store,
-    environment,
-    {
-      subject: first.subject,
-      mode: first.mode,
-      seats,
-      idempotencyKey: `matchmaking:${first.ticketId}`,
-      coinTier: first.coinTier ?? undefined,
-    },
-    "matchmaking",
-    dependencies,
+  const created = await forTicket(first.ticketId, () =>
+    createMatch(
+      store,
+      environment,
+      {
+        subject: first.subject,
+        mode: first.mode,
+        seats,
+        idempotencyKey: `matchmaking:${first.ticketId}`,
+        coinTier: first.coinTier ?? undefined,
+      },
+      "matchmaking",
+      dependencies,
+    ),
   );
   const matchId = created.matchState.matchId;
 
   for (const ticket of rest) {
-    await joinMatch(
-      store,
-      environment,
-      {
-        subject: ticket.subject,
-        matchId,
-        idempotencyKey: `matchmaking:${ticket.ticketId}`,
-      },
-      dependencies,
+    await forTicket(ticket.ticketId, () =>
+      joinMatch(
+        store,
+        environment,
+        {
+          subject: ticket.subject,
+          matchId,
+          idempotencyKey: `matchmaking:${ticket.ticketId}`,
+        },
+        dependencies,
+      ),
     );
   }
   for (let i = 0; i < botsNeeded; i++) {
@@ -272,6 +301,42 @@ export async function sweepMatchmaking(
 
   let matched = 0;
   let botFilled = 0;
+  let failed = 0;
+
+  // One failing group (an underfunded coin-tier ticket, an economy-store
+  // outage, ...) must never abort the whole sweep (ludo-e2e LOG2): log it,
+  // retire a ticket whose subject cannot cover the entry fee so it cannot
+  // poison the queue every minute, and move on to the next group.
+  const tryFormMatch = async (
+    tickets: readonly LudoMatchmakingTicketRow[],
+    botsNeeded: number,
+  ): Promise<boolean> => {
+    try {
+      await formMatch(store, environment, tickets, botsNeeded, dependencies);
+      return true;
+    } catch (error) {
+      failed += 1;
+      const stepError = error instanceof FormMatchStepError ? error : null;
+      const cause = stepError ? stepError.cause : error;
+      const insufficient = cause instanceof LudoInsufficientBalanceError;
+      console.error(
+        JSON.stringify({
+          event: "ludo_matchmaking_form_failed",
+          environment,
+          ticket_ids: tickets.map((t) => t.ticketId),
+          failed_ticket_id: stepError?.ticketId ?? null,
+          coin_tier: tickets[0]?.coinTier ?? null,
+          name: cause instanceof Error ? cause.name : typeof cause,
+          message: (cause instanceof Error ? cause.message : String(cause)).slice(0, 500),
+          ticket_retired: insufficient && stepError !== null,
+        }),
+      );
+      if (insufficient && stepError) {
+        await retireTicket(store, environment, stepError.ticketId);
+      }
+      return false;
+    }
+  };
 
   for (const ticketsInGroup of Array.from(groups.values())) {
     const seatTarget = ticketsInGroup[0].seatTarget;
@@ -280,8 +345,7 @@ export async function sweepMatchmaking(
     while (remaining.length >= seatTarget) {
       const batch = remaining.slice(0, seatTarget);
       remaining = remaining.slice(seatTarget);
-      await formMatch(store, environment, batch, 0, dependencies);
-      matched += 1;
+      if (await tryFormMatch(batch, 0)) matched += 1;
     }
 
     // A coin-stake group is never bot-filled: a bot has no wallet to debit
@@ -292,11 +356,35 @@ export async function sweepMatchmaking(
       const ageMs = nowMs - Date.parse(oldest.createdAt);
       if (ageMs >= botFillWindowMs) {
         const botsNeeded = seatTarget - remaining.length;
-        await formMatch(store, environment, remaining, botsNeeded, dependencies);
-        botFilled += 1;
+        if (await tryFormMatch(remaining, botsNeeded)) botFilled += 1;
       }
     }
   }
 
-  return { matched, botFilled };
+  return { matched, botFilled, failed };
+}
+
+/** Marks a still-`searching` ticket `expired` (used when its subject can no
+ * longer cover a coin-tier entry fee). Best-effort: a failure here is
+ * logged and the ticket is simply retried on the next sweep. */
+async function retireTicket(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  ticketId: string,
+): Promise<void> {
+  try {
+    await store.transact(environment, async (state) => {
+      const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
+      if (row && row.status === "searching") row.status = "expired";
+    });
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "ludo_matchmaking_ticket_retire_failed",
+        environment,
+        ticket_id: ticketId,
+        message: (error instanceof Error ? error.message : String(error)).slice(0, 500),
+      }),
+    );
+  }
 }

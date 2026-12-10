@@ -352,4 +352,97 @@ void main() {
       expect(find.byKey(const Key('lobby-daily-rewards-badge')), findsNothing);
     });
   });
+
+  group('wallet freshness (ludo-e2e S11 finding 4)', () {
+    testWidgets('returning to the foreground re-syncs wallet and rewards', (
+      tester,
+    ) async {
+      final harness = RewardsHarness.create();
+      await tester.pumpWidget(
+        _wrap(
+          HomeLobbyScreen(
+            profile: _testProfile(),
+            wallet: harness.base.wallet,
+            dailyReward: harness.daily,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final wallets = harness.transport.requestsFor('GET wallet').length;
+      final rewards = harness.transport.requestsFor('GET daily-reward').length;
+      expect(wallets, 1, reason: 'lobby entry refresh');
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pumpAndSettle();
+      expect(harness.transport.requestsFor('GET wallet'), hasLength(wallets));
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(
+        harness.transport.requestsFor('GET wallet'),
+        hasLength(wallets + 1),
+      );
+      expect(
+        harness.transport.requestsFor('GET daily-reward'),
+        hasLength(rewards + 1),
+      );
+    });
+
+    testWidgets('a server-side grant shows up in the header after resume', (
+      tester,
+    ) async {
+      final harness = RewardsHarness.create(
+        script: {
+          'GET wallet': [
+            jsonOk({'coins': 0, 'diamonds': 0}),
+            jsonOk({'coins': 6000, 'diamonds': 0}),
+          ],
+        },
+      );
+      await tester.pumpWidget(
+        _wrap(
+          HomeLobbyScreen(
+            profile: _testProfile(),
+            wallet: harness.base.wallet,
+            dailyReward: harness.daily,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(harness.base.wallet.coins, 0);
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(harness.base.wallet.coins, 6000);
+    });
+
+    testWidgets('no refresh after the lobby is disposed', (tester) async {
+      final harness = RewardsHarness.create();
+      await tester.pumpWidget(
+        _wrap(
+          HomeLobbyScreen(
+            profile: _testProfile(),
+            wallet: harness.base.wallet,
+            dailyReward: harness.daily,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(const SizedBox.shrink());
+      final wallets = harness.transport.requestsFor('GET wallet').length;
+
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+
+      expect(harness.transport.requestsFor('GET wallet'), hasLength(wallets));
+    });
+  });
 }

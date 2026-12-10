@@ -1,4 +1,7 @@
-$ bun run scripts/games/ludo-admin/cli.ts play "2e48e9a6-aa38-4fb5-8901-f2fc79a20f25" --as "S5C" --strategy aggressive --until "turns:2"
-seat 2 (yellow) rolled (no legal move, turn passed)
-seat 2 (yellow) rolled (no legal move, turn passed)
-stopped: turn-limit after 2 actions (2 rolls), status=active
+$ bun run scripts/games/ludo-admin/cli.ts play "32366618-c992-4e11-97ea-1478166489fe" --as "S5C" --until "turns:2" --strategy aggressive
+seat 2 (yellow) rolled 6
+seat 2 (yellow) moved token 0 with 6 [legal: 0,1,2,3]
+seat 2 (yellow) rolled 3
+seat 2 (yellow) moved token 0 with 3 [legal: 0]
+stopped: turn-limit after 4 actions (2 rolls), status=active
+exit=0

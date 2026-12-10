@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts room join "QEQXG3" --as "G6A"
+joined room QEQXG3: match a903cc13-b7a8-4a2f-8f51-fb5c00bc2882 status=active players=2

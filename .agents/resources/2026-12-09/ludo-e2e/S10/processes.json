@@ -874,10 +874,6 @@
         "processIdentifier" : 5657
       },
       {
-        "executable" : "file:///usr/libexec/networkserviceproxy",
-        "processIdentifier" : 5728
-      },
-      {
         "executable" : "file:///Applications/HealthPrivacyService.app/HealthPrivacyService",
         "processIdentifier" : 5795
       },
@@ -1418,14 +1414,6 @@
         "processIdentifier" : 7630
       },
       {
-        "executable" : "file:///private/var/containers/Bundle/Application/08C91B93-38A7-4EA9-AC87-CD85A0B37A9A/Runner.app/Runner",
-        "processIdentifier" : 7646
-      },
-      {
-        "executable" : "file:///System/Library/PrivateFrameworks/CoreParsec.framework/parsec-fbf",
-        "processIdentifier" : 7710
-      },
-      {
         "executable" : "file:///System/Developer/usr/libexec/dtappserviced",
         "processIdentifier" : 7722
       },
@@ -1442,12 +1430,140 @@
         "processIdentifier" : 7755
       },
       {
+        "executable" : "file:///usr/libexec/momentsd",
+        "processIdentifier" : 7786
+      },
+      {
+        "executable" : "file:///Applications/MomentsUIService.app/MomentsUIService",
+        "processIdentifier" : 7788
+      },
+      {
+        "executable" : "file:///usr/libexec/ciphermld",
+        "processIdentifier" : 7792
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/ServicesIntelligence.framework/servicesintelligenced",
+        "processIdentifier" : 7793
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/FileProviderDaemon.framework/XPCServices/FPCKService.xpc/FPCKService",
+        "processIdentifier" : 7794
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/DifferentialPrivacy.framework/XPCServices/DPSubmissionService.xpc/DPSubmissionService",
+        "processIdentifier" : 7803
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/FitnessIntelligenceDaemonCore.framework/fitnessintelligenced",
+        "processIdentifier" : 7828
+      },
+      {
+        "executable" : "file:///System/Library/Frameworks/ExtensionFoundation.framework/XPCServices/extensionkitservice.xpc/extensionkitservice",
+        "processIdentifier" : 7829
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/FitnessIntelligenceDaemonCore.framework/XPCServices/FitnessIntelligenceInferenceService.xpc/FitnessIntelligenceInferenceService",
+        "processIdentifier" : 7830
+      },
+      {
+        "executable" : "file:///System/Library/Frameworks/FileProvider.framework/PlugIns/LocalStorageFileProvider.appex/LocalStorageFileProvider",
+        "processIdentifier" : 7831
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/FitnessIntelligenceDaemonCore.framework/XPCServices/FitnessIntelligenceSnapshotService.xpc/FitnessIntelligenceSnapshotService",
+        "processIdentifier" : 7832
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/PrivateCloudCompute.framework/privatecloudcomputed.app/privatecloudcomputed",
+        "processIdentifier" : 7834
+      },
+      {
+        "executable" : "file:///usr/libexec/backgroundassets.user",
+        "processIdentifier" : 7836
+      },
+      {
+        "executable" : "file:///usr/libexec/networkserviceproxy",
+        "processIdentifier" : 7841
+      },
+      {
+        "executable" : "file:///private/var/containers/Bundle/Application/BDE81FBF-93AB-4DB8-8848-1BE3313FC859/Runner.app/Runner",
+        "processIdentifier" : 7845
+      },
+      {
+        "executable" : "file:///usr/sbin/BTLEServer",
+        "processIdentifier" : 7849
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/NewDeviceOutreach.framework/ndoagent",
+        "processIdentifier" : 7850
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/HRTFEnrollment.framework/XPCServices/HRTFEnrollmentService.xpc/HRTFEnrollmentService",
+        "processIdentifier" : 7851
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/CoreAccessoriesFeatures.framework/XPCServices/ACCFeatureAudioProductService.xpc/ACCFeatureAudioProductService",
+        "processIdentifier" : 7852
+      },
+      {
+        "executable" : "file:///System/Library/CoreServices/BluetoothUIService.app/BluetoothUIService",
+        "processIdentifier" : 7854
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/MobileAccessoryUpdater.framework/Support/accessoryupdaterd",
+        "processIdentifier" : 7856
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/IMTransferServices.framework/IMTransferAgent.app/IMTransferAgent",
+        "processIdentifier" : 7857
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/FindMyDevice.framework/XPCServices/FindMyDeviceBTDiscoveryXPCService.xpc/FindMyDeviceBTDiscoveryXPCService",
+        "processIdentifier" : 7858
+      },
+      {
+        "executable" : "file:///usr/libexec/bluetoothuserd",
+        "processIdentifier" : 7859
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/FindMyDevice.framework/XPCServices/FindMyDeviceSharedConfigurationXPCService.xpc/FindMyDeviceSharedConfigurationXPCService",
+        "processIdentifier" : 7861
+      },
+      {
+        "executable" : "file:///usr/libexec/pipelined",
+        "processIdentifier" : 7908
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/CoreParsec.framework/parsec-fbf",
+        "processIdentifier" : 7943
+      },
+      {
+        "executable" : "file:///System/Library/PrivateFrameworks/CloudTelemetry.framework/XPCServices/CloudTelemetryService.xpc/CloudTelemetryService",
+        "processIdentifier" : 7957
+      },
+      {
+        "executable" : "file:///usr/libexec/mediasetupd",
+        "processIdentifier" : 7964
+      },
+      {
+        "executable" : "file:///usr/libexec/betaenrollmentd",
+        "processIdentifier" : 7965
+      },
+      {
+        "executable" : "file:///usr/libexec/keychainsharingmessagingd",
+        "processIdentifier" : 7966
+      },
+      {
         "executable" : "file:///System/Library/PrivateFrameworks/AutomationMode.framework/AutomationModeUI.app/AutomationModeUI",
-        "processIdentifier" : 7760
+        "processIdentifier" : 7971
+      },
+      {
+        "executable" : "file:///private/var/containers/Bundle/Application/5CE4FC76-5575-4B4A-A6D3-2636B84B1F4F/AgentDeviceRunnerUITests-Runner.app/AgentDeviceRunnerUITests-Runner",
+        "processIdentifier" : 7974
       },
       {
         "executable" : "file:///usr/libexec/corecaptured",
-        "processIdentifier" : 7770
+        "processIdentifier" : 7975
       }
     ]
   }

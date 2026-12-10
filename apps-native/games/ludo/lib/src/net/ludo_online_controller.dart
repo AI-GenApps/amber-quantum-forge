@@ -22,11 +22,35 @@ import '../telemetry/ludo_telemetry.dart';
 import 'ludo_auth_controller.dart';
 import 'ludo_engine_state_codec.dart' show ludoSubjectIsBot;
 import 'ludo_gateway.dart';
+import 'ludo_http.dart' show LudoTransportException;
 import 'ludo_match_models.dart' as ludo_wire;
 import 'ludo_session_models.dart'
     show LudoMatchmakingTicketStatus, LudoRoomStatus;
+import 'ludo_wire_json.dart' show LudoApiException;
 
 int _idempotencyCounter = 0;
+
+/// Whether [error] is worth retrying inside a room-fill/matchmaking wait
+/// rather than ending it: a dropped connection or timeout, a 5xx, a 401
+/// (the game token expired mid-wait; the next iteration re-mints it), a
+/// 408/429, or an auth refresh that itself failed on the network. A
+/// definitive answer (403/404/409/422, a protocol error, a seat-lookup
+/// [StateError]) is never transient — retrying would only repeat it.
+bool ludoIsTransientWaitError(Object error) => switch (error) {
+  LudoTransportException() => true,
+  TimeoutException() => true,
+  LudoApiException(:final statusCode) => _isTransientStatus(statusCode),
+  LudoAuthFailure(reason: LudoAuthFailureReason.network) => true,
+  LudoAuthFailure(reason: LudoAuthFailureReason.server, :final cause) =>
+    cause is LudoApiException && _isTransientStatus(cause.statusCode),
+  _ => false,
+};
+
+bool _isTransientStatus(int statusCode) =>
+    statusCode >= 500 ||
+    statusCode == 401 ||
+    statusCode == 408 ||
+    statusCode == 429;
 
 String _newIdempotencyKey(String prefix) {
   _idempotencyCounter += 1;
@@ -41,12 +65,16 @@ final class LudoCreatedRoom {
     required this.inviteLink,
     required this.mode,
     required this.seatTarget,
+    this.coinTier,
   });
 
   final String roomCode;
   final String inviteLink;
   final ludo_wire.LudoMode mode;
   final int seatTarget;
+
+  /// The coin table this room stakes, or `null` for a free room.
+  final LudoCoinTier? coinTier;
 }
 
 /// Everything needed to build an online match launch: the caller's own
@@ -111,6 +139,7 @@ final class LudoOnlineController {
     required this.authController,
     required this.telemetry,
     this.pollInterval = const Duration(seconds: 2),
+    this.transientFailureBudget = 5,
     Clock? clock,
   }) : clock = clock ?? const SystemClock();
 
@@ -119,6 +148,12 @@ final class LudoOnlineController {
   final LudoTelemetry telemetry;
   final Duration pollInterval;
   final Clock clock;
+
+  /// How many *consecutive* transient failures ([ludoIsTransientWaitError])
+  /// a room-fill or matchmaking wait absorbs before giving up and showing
+  /// the "Couldn't reach the server" card. Any successful poll resets the
+  /// count, so a long wait over a flaky network survives scattered blips.
+  final int transientFailureBudget;
 
   Future<String> _gameToken() => authController.ensureGameToken();
 
@@ -136,9 +171,13 @@ final class LudoOnlineController {
   /// Creates a private room and records `ludo_room_created`. The returned
   /// [LudoCreatedRoom] is `waiting`; pass its `roomCode` to
   /// [awaitRoomFilled] to learn once another player joins.
+  ///
+  /// [coinTier] `null` (the default) creates a free room; a tier stakes
+  /// that table's entry fee server-side.
   Future<LudoCreatedRoom> createRoom({
     required ludo_wire.LudoMode mode,
     required int seatTarget,
+    LudoCoinTier? coinTier,
   }) async {
     final token = await _gameToken();
     final result = await gateway.createRoom(
@@ -146,6 +185,7 @@ final class LudoOnlineController {
       seatTarget: seatTarget,
       idempotencyKey: _newIdempotencyKey('room-create'),
       gameToken: token,
+      coinTier: coinTier,
     );
     telemetry.roomCreated(mode: mode.toWire(), seatTarget: seatTarget);
     return LudoCreatedRoom(
@@ -153,6 +193,7 @@ final class LudoOnlineController {
       inviteLink: result.inviteLink,
       mode: mode,
       seatTarget: seatTarget,
+      coinTier: coinTier,
     );
   }
 
@@ -196,9 +237,13 @@ final class LudoOnlineController {
     required String roomCode,
     required LudoOnlineWait wait,
   }) async {
-    try {
-      final token = await _gameToken();
-      while (!wait._cancelled) {
+    var consecutiveFailures = 0;
+    while (!wait._cancelled) {
+      try {
+        // Re-read every iteration: `ensureGameToken` is cached and only
+        // re-mints near expiry, and a game token lives 300s — a wait that
+        // reused the first token would start failing with 401 mid-wait.
+        final token = await _gameToken();
         final room = await gateway.getRoom(
           roomCode: roomCode,
           gameToken: token,
@@ -222,10 +267,17 @@ final class LudoOnlineController {
           wait._fail(StateError('Room $roomCode expired before it filled'));
           return;
         }
-        await Future<void>.delayed(pollInterval);
+        consecutiveFailures = 0;
+      } on Object catch (error) {
+        if (wait._cancelled) return;
+        consecutiveFailures += 1;
+        if (!ludoIsTransientWaitError(error) ||
+            consecutiveFailures >= transientFailureBudget) {
+          wait._fail(error);
+          return;
+        }
       }
-    } on Object catch (error) {
-      if (!wait._cancelled) wait._fail(error);
+      await Future<void>.delayed(pollInterval);
     }
   }
 
@@ -233,9 +285,13 @@ final class LudoOnlineController {
   /// returns a wait handle: [LudoOnlineWait.cancel] sends the
   /// ticket-cancel gateway call, so no ticket is left `searching` on the
   /// server (this task's "no orphaned ticket state" acceptance criterion).
+  ///
+  /// [coinTier] `null` (the default) queues for free play; a tier queues
+  /// only against other tickets at that coin table.
   LudoOnlineWait startMatchmaking({
     required ludo_wire.LudoMode mode,
     required int seatTarget,
+    LudoCoinTier? coinTier,
   }) {
     late final LudoOnlineWait wait;
     String? ticketId;
@@ -249,6 +305,7 @@ final class LudoOnlineController {
       _runMatchmaking(
         mode: mode,
         seatTarget: seatTarget,
+        coinTier: coinTier,
         wait: wait,
         onTicketCreated: (id) => ticketId = id,
       ),
@@ -259,25 +316,40 @@ final class LudoOnlineController {
   Future<void> _runMatchmaking({
     required ludo_wire.LudoMode mode,
     required int seatTarget,
+    required LudoCoinTier? coinTier,
     required LudoOnlineWait wait,
     required void Function(String ticketId) onTicketCreated,
   }) async {
     final startedAt = clock.now();
-    try {
-      final token = await _gameToken();
-      final created = await gateway.createMatchmakingTicket(
-        mode: mode,
-        seatTarget: seatTarget,
-        idempotencyKey: _newIdempotencyKey('ticket-create'),
-        gameToken: token,
-      );
-      onTicketCreated(created.ticket.ticketId);
-      if (wait._cancelled) return;
-      telemetry.matchmakingStarted(mode: mode.toWire(), seatTarget: seatTarget);
-
-      while (!wait._cancelled) {
+    // One key for every create attempt: a retried create after a dropped
+    // response replays the same ticket server-side instead of queueing a
+    // second one.
+    final idempotencyKey = _newIdempotencyKey('ticket-create');
+    String? ticketId;
+    var consecutiveFailures = 0;
+    while (!wait._cancelled) {
+      try {
+        // Re-minted every iteration (cached; refreshed near expiry): a
+        // search can outlive the 300s game token.
+        final token = await _gameToken();
+        if (ticketId == null) {
+          final created = await gateway.createMatchmakingTicket(
+            mode: mode,
+            seatTarget: seatTarget,
+            idempotencyKey: idempotencyKey,
+            gameToken: token,
+            coinTier: coinTier,
+          );
+          ticketId = created.ticket.ticketId;
+          onTicketCreated(ticketId);
+          if (wait._cancelled) return;
+          telemetry.matchmakingStarted(
+            mode: mode.toWire(),
+            seatTarget: seatTarget,
+          );
+        }
         final ticket = await gateway.getMatchmakingTicket(
-          ticketId: created.ticket.ticketId,
+          ticketId: ticketId,
           gameToken: token,
         );
         if (ticket.status == LudoMatchmakingTicketStatus.matched &&
@@ -286,6 +358,7 @@ final class LudoOnlineController {
             matchId: ticket.matchedMatchId!,
             gameToken: token,
           );
+          final localSeat = _seatForSubject(matchState);
           final botCount = matchState.players
               .where((player) => ludoSubjectIsBot(player.subject))
               .length;
@@ -302,7 +375,7 @@ final class LudoOnlineController {
               matchId: ticket.matchedMatchId!,
               gameToken: token,
               wireMatchState: matchState,
-              localSeat: _seatForSubject(matchState),
+              localSeat: localSeat,
             ),
           );
           return;
@@ -312,10 +385,17 @@ final class LudoOnlineController {
           wait._fail(StateError('Matchmaking ticket ${ticket.status.name}'));
           return;
         }
-        await Future<void>.delayed(pollInterval);
+        consecutiveFailures = 0;
+      } on Object catch (error) {
+        if (wait._cancelled) return;
+        consecutiveFailures += 1;
+        if (!ludoIsTransientWaitError(error) ||
+            consecutiveFailures >= transientFailureBudget) {
+          wait._fail(error);
+          return;
+        }
       }
-    } on Object catch (error) {
-      if (!wait._cancelled) wait._fail(error);
+      await Future<void>.delayed(pollInterval);
     }
   }
 

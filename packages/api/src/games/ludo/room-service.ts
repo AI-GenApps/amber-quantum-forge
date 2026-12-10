@@ -17,6 +17,7 @@
 /// match is simply created earlier and filled progressively, using the
 /// same idempotent, atomic `joinMatch` machinery either way.
 import { randomInt } from "node:crypto";
+import { requireEconomyStore, resolveCoinStakeTerms } from "./coin-stake";
 import type {
   LudoEnvironment,
   LudoMatchState,
@@ -26,7 +27,10 @@ import type {
 } from "./contracts";
 import { ludoRoomInviteLink } from "./contracts";
 import type { LudoCoinTableTier } from "./economy-config";
+import { getEconomyConfig } from "./economy-config";
 import {
+  LudoInsufficientBalanceError,
+  LudoMatchNotJoinableError,
   LudoRoomCodeExhaustedError,
   LudoRoomExpiredError,
   LudoRoomForbiddenError,
@@ -233,7 +237,33 @@ export async function joinRoom(
     throw new LudoRoomExpiredError(input.roomCode);
   }
 
+  // The owner is seated at seat 0 by the match this join creates, so the
+  // owner "joining" their own room can only fail after that create — which,
+  // for a coin-tier room, would debit the owner's stake for a join that
+  // then errors (ludo-e2e S11). Reject it up front instead.
+  if (input.subject === roomSnapshot.ownerSubject) {
+    throw new LudoMatchNotJoinableError("The room owner is already seated in this room");
+  }
+
   let matchId = roomSnapshot.matchId;
+  if (!matchId && roomSnapshot.coinTier) {
+    // First join of a coin-tier room debits the *owner's* stake (via
+    // `createMatch`) before the joiner's own debit. Check the joiner can
+    // cover the entry fee first, so an underfunded joiner never leaves the
+    // owner's stake locked in a match nobody else can join. Best-effort
+    // (not transactional): `joinMatch` still enforces the balance itself.
+    const terms = resolveCoinStakeTerms(
+      dependencies.economyConfig ?? getEconomyConfig(),
+      roomSnapshot.coinTier,
+      roomSnapshot.seatTarget,
+    );
+    const balance = await requireEconomyStore(dependencies).getBalance(
+      environment,
+      input.subject,
+      "coins",
+    );
+    if (balance < terms.entryFee) throw new LudoInsufficientBalanceError();
+  }
   if (!matchId) {
     const created = await createMatch(
       store,

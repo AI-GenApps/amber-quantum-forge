@@ -78,4 +78,38 @@ void main() {
     expect(received, ['WARMXYZ']);
     await controller.close();
   });
+
+  test(
+    'a cold-launch link replayed on the live stream routes only once',
+    () async {
+      final received = <String>[];
+      LudoDeepLinkRouter.instance.register(received.add);
+      final controller = StreamController<Uri>();
+      final link = Uri.parse('w3dev-ludo://room/dupcold');
+
+      await wireLudoDeepLinks(
+        gateway: _FakeDeepLinkGateway(initial: link, live: controller.stream),
+      );
+      controller.add(link);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(received, ['DUPCOLD']);
+      await controller.close();
+    },
+  );
+
+  test('ignores a malformed link on the live stream', () async {
+    final received = <String>[];
+    LudoDeepLinkRouter.instance.register(received.add);
+    final controller = StreamController<Uri>();
+
+    await wireLudoDeepLinks(
+      gateway: _FakeDeepLinkGateway(live: controller.stream),
+    );
+    controller.add(Uri.parse('w3dev-ludo://match/ABC123'));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(received, isEmpty);
+    await controller.close();
+  });
 }

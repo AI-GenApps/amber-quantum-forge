@@ -1,2 +1,0 @@
-/Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge/.agents/resources/2026-12-09/ludo-e2e/S3/recording-6.mp4
-Overlay warning: failed to overlay recording touches: Failed to add touch overlays to the iOS recording

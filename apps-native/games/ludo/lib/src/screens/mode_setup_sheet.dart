@@ -11,7 +11,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ludo_rules/ludo_rules.dart';
 
+import '../automation/ludo_automation.dart' show ludoAutomationIdentifier;
+import '../net/ludo_gateway.dart' show LudoCoinTier;
 import '../net/ludo_match_models.dart' show LudoMode;
+import '../state/ludo_wallet_state.dart';
 import '../theme/ludo_text_styles.dart';
 import '../theme/ludo_theme_tokens.dart';
 import '../widgets/ludo_3d_button.dart';
@@ -358,10 +361,17 @@ class _SeatRow extends StatelessWidget {
 /// Ruleset/player-count chosen for a random-matchmaking search (task 26's
 /// "Online" tile), returned by [OnlineModeSetupSheet.show].
 final class LudoOnlineSetupChoice {
-  const LudoOnlineSetupChoice({required this.mode, required this.seatTarget});
+  const LudoOnlineSetupChoice({
+    required this.mode,
+    required this.seatTarget,
+    this.coinTier,
+  });
 
   final LudoMode mode;
   final int seatTarget;
+
+  /// The coin table to queue at, or `null` (the default) for free play.
+  final LudoCoinTier? coinTier;
 }
 
 /// The ruleset/player-count picker for the "Online" (random-matchmaking)
@@ -369,14 +379,23 @@ final class LudoOnlineSetupChoice {
 /// bot-difficulty picker (matchmaking never lets the local player choose a
 /// bot's difficulty; the server assigns a fixed difficulty on bot-fill).
 class OnlineModeSetupSheet extends StatefulWidget {
-  const OnlineModeSetupSheet({super.key});
+  const OnlineModeSetupSheet({super.key, this.wallet});
 
-  static Future<LudoOnlineSetupChoice?> show(BuildContext context) {
+  /// The cached wallet the coin-tier selector reads the balance from, to
+  /// disable tables the player can't afford. `null` (or a wallet that has
+  /// never synced) leaves every tier enabled — the server still rejects an
+  /// unaffordable table with `ludo_insufficient_balance`.
+  final LudoWalletState? wallet;
+
+  static Future<LudoOnlineSetupChoice?> show(
+    BuildContext context, {
+    LudoWalletState? wallet,
+  }) {
     return showModalBottomSheet<LudoOnlineSetupChoice>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => const OnlineModeSetupSheet(),
+      builder: (_) => OnlineModeSetupSheet(wallet: wallet),
     );
   }
 
@@ -387,6 +406,17 @@ class OnlineModeSetupSheet extends StatefulWidget {
 class _OnlineModeSetupSheetState extends State<OnlineModeSetupSheet> {
   LudoRuleset _ruleset = LudoRuleset.classic;
   int _playerCount = 4;
+  LudoCoinTier? _coinTier;
+
+  void _findMatch() {
+    Navigator.of(context).pop(
+      LudoOnlineSetupChoice(
+        mode: LudoMode.fromWire(_ruleset.id),
+        seatTarget: _playerCount,
+        coinTier: _affordableTier(_coinTier, widget.wallet),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -402,58 +432,195 @@ class _OnlineModeSetupSheetState extends State<OnlineModeSetupSheet> {
             top: Radius.circular(LudoThemeTokens.radiusLg),
           ),
           padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              LudoOutlinedTitle('Online', style: LudoTextStyles.displaySmall),
-              const SizedBox(height: 16),
-              Text('Ruleset', style: LudoTextStyles.bodyStrong),
-              const SizedBox(height: 8),
-              SegmentedButton<LudoRuleset>(
-                segments: const [
-                  ButtonSegment(
-                    value: LudoRuleset.classic,
-                    label: Text('Classic'),
-                  ),
-                  ButtonSegment(value: LudoRuleset.quick, label: Text('Quick')),
-                ],
-                selected: {_ruleset},
-                onSelectionChanged: (selection) =>
-                    setState(() => _ruleset = selection.first),
-              ),
-              const SizedBox(height: 16),
-              Text('Players', style: LudoTextStyles.bodyStrong),
-              const SizedBox(height: 8),
-              SegmentedButton<int>(
-                segments: const [
-                  ButtonSegment(value: 2, label: Text('2')),
-                  ButtonSegment(value: 4, label: Text('4')),
-                ],
-                selected: {_playerCount},
-                onSelectionChanged: (selection) =>
-                    setState(() => _playerCount = selection.first),
-              ),
-              const SizedBox(height: 20),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: _minTapTarget),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: Ludo3dButton(
-                    key: const Key('online-setup-find-match-button'),
-                    semanticLabel: 'Find match',
-                    onPressed: () => Navigator.of(context).pop(
-                      LudoOnlineSetupChoice(
-                        mode: LudoMode.fromWire(_ruleset.id),
-                        seatTarget: _playerCount,
-                      ),
+          // Scrollable: the coin-table selector makes this sheet taller
+          // than a short landscape viewport.
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                LudoOutlinedTitle('Online', style: LudoTextStyles.displaySmall),
+                const SizedBox(height: 16),
+                Text('Ruleset', style: LudoTextStyles.bodyStrong),
+                const SizedBox(height: 8),
+                SegmentedButton<LudoRuleset>(
+                  segments: const [
+                    ButtonSegment(
+                      value: LudoRuleset.classic,
+                      label: Text('Classic'),
                     ),
-                    child: const Text('Find Match'),
+                    ButtonSegment(
+                      value: LudoRuleset.quick,
+                      label: Text('Quick'),
+                    ),
+                  ],
+                  selected: {_ruleset},
+                  onSelectionChanged: (selection) =>
+                      setState(() => _ruleset = selection.first),
+                ),
+                const SizedBox(height: 16),
+                Text('Players', style: LudoTextStyles.bodyStrong),
+                const SizedBox(height: 8),
+                SegmentedButton<int>(
+                  segments: const [
+                    ButtonSegment(value: 2, label: Text('2')),
+                    ButtonSegment(value: 4, label: Text('4')),
+                  ],
+                  selected: {_playerCount},
+                  onSelectionChanged: (selection) =>
+                      setState(() => _playerCount = selection.first),
+                ),
+                const SizedBox(height: 16),
+                LudoCoinTierSelector(
+                  keyPrefix: 'online-setup',
+                  playerCount: _playerCount,
+                  wallet: widget.wallet,
+                  selected: _coinTier,
+                  onChanged: (tier) => setState(() => _coinTier = tier),
+                ),
+                const SizedBox(height: 20),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: _minTapTarget),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: Ludo3dButton(
+                      key: const Key('online-setup-find-match-button'),
+                      semanticLabel: 'Find match',
+                      onPressed: _findMatch,
+                      child: const Text('Find Match'),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// [selected], unless the cached [wallet] has synced and is known to be
+/// short of its entry fee (a wallet refresh landed after the player picked
+/// it) — then free play, rather than a request the server will reject.
+LudoCoinTier? _affordableTier(LudoCoinTier? selected, LudoWalletState? wallet) {
+  if (selected == null) return null;
+  return _canAfford(selected, wallet) ? selected : null;
+}
+
+bool _canAfford(LudoCoinTier tier, LudoWalletState? wallet) {
+  // Unknown balance (no wallet, or never synced): leave the tier open and
+  // let the server decide, rather than block on a placeholder 0.
+  if (wallet == null || !wallet.hasSynced) return true;
+  return wallet.coins >= tier.entryFee;
+}
+
+String _tierName(LudoCoinTier? tier) => switch (tier) {
+  null => 'Free',
+  LudoCoinTier.low => 'Low',
+  LudoCoinTier.mid => 'Mid',
+  LudoCoinTier.high => 'High',
+};
+
+/// The stable id suffix for a tier's widget [Key] and automation
+/// identifier: `free`, `low`, `mid`, `high`.
+String _tierId(LudoCoinTier? tier) => tier?.wire ?? 'free';
+
+/// The coin-table picker shared by the Online sheet and the Create tab of
+/// the Play with Friends sheet: Free (the default), Low 500, Mid 2000,
+/// High 10000. A tier whose entry fee is above the cached wallet balance
+/// is disabled and says so. Every option carries a stable [Key]
+/// (`<keyPrefix>-coin-tier-<id>`) and, in debug/profile builds, an
+/// automation identifier (`ludo-coin-tier-<id>`) the device CLI taps by.
+class LudoCoinTierSelector extends StatelessWidget {
+  const LudoCoinTierSelector({
+    super.key,
+    required this.keyPrefix,
+    required this.playerCount,
+    required this.selected,
+    required this.onChanged,
+    this.wallet,
+  });
+
+  final String keyPrefix;
+
+  /// Seats at the table (2 or 4); the payout split differs by seat count.
+  final int playerCount;
+  final LudoCoinTier? selected;
+  final ValueChanged<LudoCoinTier?> onChanged;
+  final LudoWalletState? wallet;
+
+  @override
+  Widget build(BuildContext context) {
+    final wallet = this.wallet;
+    if (wallet == null) return _build(context);
+    return ListenableBuilder(
+      listenable: wallet,
+      builder: (context, _) => _build(context),
+    );
+  }
+
+  Widget _build(BuildContext context) {
+    final wallet = this.wallet;
+    final effective = _affordableTier(selected, wallet);
+    final knownCoins = wallet != null && wallet.hasSynced ? wallet.coins : null;
+    final caption = effective == null
+        ? 'Free play: no coins at stake.'
+        : 'Entry fee ${effective.entryFee} coins. ${playerCount == 2 ? 'Winner takes 95% of the pot.' : '1st takes 70% and 2nd 25% of the pot.'}';
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text('Table', style: LudoTextStyles.bodyStrong),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final tier in const <LudoCoinTier?>[
+              null,
+              ...LudoCoinTier.values,
+            ])
+              _tierChip(tier, effective),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Text(
+          knownCoins == null ? caption : '$caption You have $knownCoins coins.',
+          key: Key('$keyPrefix-coin-tier-caption'),
+          style: LudoTextStyles.body.copyWith(fontSize: 13),
+        ),
+      ],
+    );
+  }
+
+  Widget _tierChip(LudoCoinTier? tier, LudoCoinTier? effective) {
+    final affordable = tier == null || _canAfford(tier, wallet);
+    final isSelected = tier == effective;
+    final name = _tierName(tier);
+    final text = tier == null ? name : '$name · ${tier.entryFee}';
+    final a11yLabel = tier == null
+        ? 'Free table, no entry fee'
+        : affordable
+        ? '$name table, ${tier.entryFee} coin entry fee'
+        : '$name table, ${tier.entryFee} coin entry fee, not enough coins';
+    return Semantics(
+      container: true,
+      identifier: ludoAutomationIdentifier('ludo-coin-tier-${_tierId(tier)}'),
+      button: true,
+      selected: isSelected,
+      enabled: affordable,
+      label: a11yLabel,
+      onTap: affordable ? () => onChanged(tier) : null,
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _minTapTarget),
+        child: ChoiceChip(
+          key: Key('$keyPrefix-coin-tier-${_tierId(tier)}'),
+          label: Text(affordable ? text : '$text (need more coins)'),
+          selected: isSelected,
+          onSelected: affordable ? (_) => onChanged(tier) : null,
+          materialTapTargetSize: MaterialTapTargetSize.padded,
         ),
       ),
     );
@@ -467,10 +634,17 @@ sealed class LudoFriendsChoice {
 }
 
 final class LudoFriendsCreateChoice extends LudoFriendsChoice {
-  const LudoFriendsCreateChoice({required this.mode, required this.seatTarget});
+  const LudoFriendsCreateChoice({
+    required this.mode,
+    required this.seatTarget,
+    this.coinTier,
+  });
 
   final LudoMode mode;
   final int seatTarget;
+
+  /// The coin table the room stakes, or `null` (the default) for free play.
+  final LudoCoinTier? coinTier;
 }
 
 final class LudoFriendsJoinChoice extends LudoFriendsChoice {
@@ -485,7 +659,11 @@ enum _FriendsTab { create, join }
 /// minimal form (ruleset/player-count for create, a room-code field for
 /// join).
 class FriendsSetupSheet extends StatefulWidget {
-  const FriendsSetupSheet({super.key, this.initialJoinCode});
+  const FriendsSetupSheet({super.key, this.initialJoinCode, this.wallet});
+
+  /// As [OnlineModeSetupSheet.wallet]: the balance the Create tab's
+  /// coin-tier selector checks entry fees against.
+  final LudoWalletState? wallet;
 
   /// A room code to pre-fill and land on the Join tab with — set by a
   /// routed warm-start/cold-launch invite link (task 26x's
@@ -496,12 +674,14 @@ class FriendsSetupSheet extends StatefulWidget {
   static Future<LudoFriendsChoice?> show(
     BuildContext context, {
     String? initialJoinCode,
+    LudoWalletState? wallet,
   }) {
     return showModalBottomSheet<LudoFriendsChoice>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) => FriendsSetupSheet(initialJoinCode: initialJoinCode),
+      builder: (_) =>
+          FriendsSetupSheet(initialJoinCode: initialJoinCode, wallet: wallet),
     );
   }
 
@@ -515,6 +695,7 @@ class _FriendsSetupSheetState extends State<FriendsSetupSheet> {
       : _FriendsTab.join;
   LudoRuleset _ruleset = LudoRuleset.classic;
   int _playerCount = 4;
+  LudoCoinTier? _coinTier;
   late final _codeController = TextEditingController(
     text: widget.initialJoinCode ?? '',
   );
@@ -530,6 +711,7 @@ class _FriendsSetupSheetState extends State<FriendsSetupSheet> {
       LudoFriendsCreateChoice(
         mode: LudoMode.fromWire(_ruleset.id),
         seatTarget: _playerCount,
+        coinTier: _affordableTier(_coinTier, widget.wallet),
       ),
     );
   }
@@ -613,6 +795,14 @@ class _FriendsSetupSheetState extends State<FriendsSetupSheet> {
       selected: {_playerCount},
       onSelectionChanged: (selection) =>
           setState(() => _playerCount = selection.first),
+    ),
+    const SizedBox(height: 16),
+    LudoCoinTierSelector(
+      keyPrefix: 'friends-setup',
+      playerCount: _playerCount,
+      wallet: widget.wallet,
+      selected: _coinTier,
+      onChanged: (tier) => setState(() => _coinTier = tier),
     ),
     const SizedBox(height: 20),
     ConstrainedBox(

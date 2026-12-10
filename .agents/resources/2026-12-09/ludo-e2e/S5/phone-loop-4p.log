@@ -1,0 +1,213 @@
+09:51:14 iter=1 phase=awaiting_roll seat=1
+09:51:18 iter=2 phase=awaiting_move seat=1
+09:51:21 iter=3 phase=awaiting_roll seat=2
+09:51:25 iter=4 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:51:29 iter=5 phase=awaiting_move seat=3
+09:51:30 enabled: 
+09:51:33 iter=6 phase=awaiting_move seat=3
+09:51:38 enabled: 
+09:51:41 iter=7 phase=awaiting_move seat=3
+09:51:42 enabled: 
+09:51:46 iter=8 phase=awaiting_move seat=3
+09:51:46 enabled: 
+09:51:50 iter=9 phase=awaiting_move seat=3
+09:51:50 enabled: 
+09:51:54 iter=10 phase=awaiting_move seat=3
+09:51:54 enabled: 
+09:51:58 iter=11 phase=awaiting_roll seat=1
+09:52:01 iter=12 phase=awaiting_roll seat=1
+09:52:05 iter=13 phase=awaiting_roll seat=1
+09:52:09 iter=14 phase=awaiting_roll seat=1
+09:52:12 iter=15 phase=awaiting_roll seat=1
+09:52:16 iter=16 phase=awaiting_roll seat=1
+09:52:20 iter=17 phase=awaiting_roll seat=1
+09:52:23 iter=18 phase=awaiting_roll seat=1
+09:52:27 iter=19 phase=awaiting_roll seat=1
+09:52:30 iter=20 phase=awaiting_roll seat=2
+09:52:34 iter=21 phase=awaiting_roll seat=2
+09:52:38 iter=22 phase=awaiting_roll seat=2
+09:52:42 iter=23 phase=awaiting_roll seat=2
+09:52:45 iter=24 phase=awaiting_roll seat=2
+09:52:49 iter=25 phase=awaiting_roll seat=2
+09:52:53 iter=26 phase=awaiting_roll seat=2
+09:52:57 iter=27 phase=awaiting_roll seat=2
+09:53:01 iter=28 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:53:10 iter=29 phase=awaiting_move seat=3
+09:53:10 enabled: 
+09:53:14 iter=30 phase=awaiting_move seat=3
+09:53:14 enabled: 
+09:53:18 iter=31 phase=awaiting_move seat=3
+09:53:18 enabled: 
+09:53:20 iter=1 phase=awaiting_move seat=3
+09:53:20 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (50, 498)
+09:53:24 iter=2 phase=awaiting_roll seat=3
+09:53:24 roll not enabled yet
+09:53:28 iter=3 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:53:33 iter=4 phase=awaiting_move seat=3
+09:53:33 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (171, 570)
+09:53:37 iter=5 phase=awaiting_roll seat=0
+09:53:41 iter=6 phase=awaiting_roll seat=0
+09:53:45 iter=7 phase=awaiting_roll seat=0
+09:53:49 iter=8 phase=awaiting_roll seat=0
+09:53:52 iter=9 phase=awaiting_roll seat=0
+09:53:56 iter=10 phase=awaiting_roll seat=0
+09:54:00 iter=11 phase=awaiting_roll seat=0
+09:54:04 iter=12 phase=awaiting_roll seat=0
+09:54:07 iter=13 phase=awaiting_roll seat=1
+09:54:11 iter=14 phase=awaiting_roll seat=1
+09:54:15 iter=15 phase=awaiting_roll seat=1
+09:54:19 iter=16 phase=awaiting_roll seat=1
+09:54:22 iter=17 phase=awaiting_roll seat=1
+09:54:26 iter=18 phase=awaiting_roll seat=1
+09:54:30 iter=19 phase=awaiting_roll seat=1
+09:54:33 iter=20 phase=awaiting_roll seat=1
+09:54:37 iter=21 phase=awaiting_roll seat=1
+09:54:40 iter=22 phase=awaiting_roll seat=2
+09:54:44 iter=23 phase=awaiting_roll seat=2
+09:54:48 iter=24 phase=awaiting_roll seat=2
+09:54:51 iter=25 phase=awaiting_roll seat=2
+09:54:55 iter=26 phase=awaiting_roll seat=2
+09:54:59 iter=27 phase=awaiting_roll seat=2
+09:55:03 iter=28 phase=awaiting_roll seat=2
+09:55:06 iter=29 phase=awaiting_roll seat=2
+09:55:10 iter=30 phase=awaiting_roll seat=2
+09:55:14 iter=31 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:55:23 iter=32 phase=awaiting_move seat=3
+09:55:23 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (171, 522)
+09:55:27 iter=33 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:55:32 iter=34 phase=awaiting_move seat=3
+09:55:32 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (74, 449)
+09:55:37 iter=35 phase=awaiting_roll seat=0
+09:55:40 iter=36 phase=awaiting_roll seat=0
+09:55:44 iter=37 phase=awaiting_roll seat=0
+09:55:48 iter=38 phase=awaiting_roll seat=0
+09:55:51 iter=39 phase=awaiting_roll seat=0
+09:55:55 iter=40 phase=awaiting_roll seat=0
+09:55:59 iter=41 phase=awaiting_roll seat=0
+09:56:02 iter=42 phase=awaiting_roll seat=0
+09:56:06 iter=43 phase=awaiting_roll seat=1
+09:56:10 iter=44 phase=awaiting_roll seat=1
+09:56:13 iter=45 phase=awaiting_roll seat=1
+09:56:17 iter=46 phase=awaiting_roll seat=1
+09:56:21 iter=47 phase=awaiting_roll seat=1
+09:56:24 iter=48 phase=awaiting_roll seat=1
+09:56:28 iter=49 phase=awaiting_roll seat=1
+09:56:32 iter=50 phase=awaiting_roll seat=1
+09:56:36 iter=51 phase=awaiting_roll seat=2
+09:56:39 iter=52 phase=awaiting_roll seat=2
+09:56:43 iter=53 phase=awaiting_roll seat=2
+09:56:46 iter=54 phase=awaiting_roll seat=2
+09:56:50 iter=55 phase=awaiting_roll seat=2
+09:56:54 iter=56 phase=awaiting_roll seat=2
+09:56:57 iter=57 phase=awaiting_roll seat=2
+09:57:01 iter=58 phase=awaiting_roll seat=2
+09:57:05 iter=59 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:57:14 iter=60 phase=awaiting_roll seat=0
+09:57:18 iter=61 phase=awaiting_roll seat=0
+09:57:22 iter=62 phase=awaiting_roll seat=1
+09:57:25 iter=63 phase=awaiting_roll seat=3
+09:57:26 roll not enabled yet
+09:57:29 iter=64 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:57:34 iter=65 phase=awaiting_move seat=3
+09:57:34 enabled: 
+09:57:38 iter=66 phase=awaiting_move seat=3
+09:57:42 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (55, 401)
+09:57:47 iter=67 phase=awaiting_roll seat=1
+09:57:51 iter=68 phase=awaiting_roll seat=2
+09:57:54 iter=69 phase=awaiting_roll seat=3
+09:57:55 roll not enabled yet
+09:57:58 iter=70 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:58:03 iter=71 phase=awaiting_move seat=3
+09:58:03 enabled: 
+09:58:07 iter=72 phase=awaiting_move seat=3
+09:58:07 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (74, 401)
+09:58:11 iter=73 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:58:20 iter=74 phase=awaiting_move seat=3
+09:58:20 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (171, 328)
+09:58:24 iter=75 phase=awaiting_roll seat=1
+09:58:28 iter=76 phase=awaiting_roll seat=2
+09:58:32 iter=77 phase=awaiting_roll seat=3
+09:58:32 roll not enabled yet
+09:58:36 iter=78 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:58:41 iter=79 phase=awaiting_move seat=3
+09:58:41 enabled: 
+09:58:44 iter=80 phase=awaiting_move seat=3
+09:58:49 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (195, 256)
+09:58:53 iter=81 phase=awaiting_roll seat=3
+09:58:53 roll not enabled yet
+09:58:57 iter=82 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:59:02 iter=83 phase=awaiting_move seat=3
+09:59:02 enabled: 
+09:59:06 iter=84 phase=awaiting_move seat=3
+09:59:06 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (219, 377)
+09:59:10 iter=85 phase=awaiting_roll seat=3
+09:59:11 roll not enabled yet
+09:59:14 iter=86 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:59:19 iter=87 phase=awaiting_move seat=3
+09:59:23 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (364, 401)
+09:59:27 iter=88 phase=awaiting_roll seat=1
+09:59:31 iter=89 phase=awaiting_roll seat=2
+09:59:35 iter=90 phase=awaiting_roll seat=3
+09:59:35 roll not enabled yet
+09:59:39 iter=91 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+09:59:43 iter=92 phase=awaiting_move seat=3
+09:59:43 enabled: 
+09:59:47 iter=93 phase=awaiting_move seat=3
+09:59:48 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (345, 454)
+09:59:52 iter=94 phase=awaiting_roll seat=1
+09:59:56 iter=95 phase=awaiting_roll seat=3
+10:00:00 roll not enabled yet
+10:00:04 iter=96 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+10:00:08 iter=97 phase=awaiting_move seat=3
+10:00:09 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (219, 473)
+10:00:13 iter=98 phase=awaiting_roll seat=0
+10:00:17 iter=99 phase=awaiting_roll seat=0
+10:00:21 iter=100 phase=awaiting_roll seat=2
+10:00:24 iter=101 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+10:00:29 iter=102 phase=awaiting_move seat=3
+10:00:29 enabled: 
+10:00:34 iter=103 phase=awaiting_move seat=3
+10:00:38 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (219, 522)
+10:00:42 iter=104 phase=awaiting_roll seat=1
+10:00:47 iter=105 phase=awaiting_roll seat=2
+10:00:50 iter=106 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+10:00:55 iter=107 phase=awaiting_move seat=3
+10:00:55 enabled: @e15 [button] "Token blue 0"
+Tapped @e15 (195, 594)
+10:00:59 iter=108 phase=awaiting_roll seat=1
+10:01:03 iter=109 phase=awaiting_roll seat=0
+10:01:07 iter=110 phase=awaiting_roll seat=2
+10:01:10 iter=111 phase=awaiting_roll seat=3
+Tapped @e25 (88, 770)
+10:01:20 iter=112 phase=awaiting_roll seat=2
+10:01:23 iter=113 phase=awaiting_roll seat=3
+10:01:23 roll not enabled yet

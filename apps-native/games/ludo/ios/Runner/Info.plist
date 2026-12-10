@@ -32,6 +32,11 @@
 			</array>
 		</dict>
 	</array>
+	<!-- app_links owns deep-link handling (SceneDelegate -> AppLinks.handleLink
+	     -> LudoDeepLinkRouter). Without this key Flutter's default engine
+	     deep-link routing can also consume the URL as a navigation route. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>

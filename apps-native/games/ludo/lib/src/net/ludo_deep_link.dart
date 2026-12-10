@@ -62,8 +62,12 @@ String? parseLudoRoomInviteCode(String link) {
   }
   if (uri.scheme != ludoDeepLinkScheme) return null;
   if (uri.host != 'room') return null;
-  if (uri.pathSegments.length != 1) return null;
-  final code = uri.pathSegments.single.trim();
+  // Tolerate one trailing slash (`w3dev-ludo://room/ABC123/`).
+  final segments = uri.pathSegments.isNotEmpty && uri.pathSegments.last.isEmpty
+      ? uri.pathSegments.sublist(0, uri.pathSegments.length - 1)
+      : uri.pathSegments;
+  if (segments.length != 1) return null;
+  final code = segments.single.trim();
   if (code.isEmpty) return null;
   return code.toUpperCase();
 }

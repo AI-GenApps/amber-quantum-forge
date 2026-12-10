@@ -1,4 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts queue --as "G7B" --seats "2" --mode classic --coin-tier "500" --timeout "90"
-queued: ticket ba308213-9a3b-41a5-8f48-bd54e4eb4963 (searching)
-error: Timed out waiting for a match; ticket cancelled
-error: script "ludo:admin" exited with code 1

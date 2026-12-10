@@ -1,6 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts phone turn "820e276a-5445-48e9-9d0e-d66a2d71f729" --observer "S2A" --strategy first --session "G2"
-error: agent-device press failed (exit 1): Error (COMMAND_FAILED): Selector did not match: id="ludo-roll-dice"
-Hint: Retry with --debug and inspect diagnostics log for details.
-Diagnostic ID: mxh8u86b-d47f20f9
-Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G2/requests/5c26b9c320391ca0.ndjson
-error: script "ludo:admin" exited with code 1

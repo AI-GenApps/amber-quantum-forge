@@ -22,11 +22,11 @@ Usage: bun run ludo:admin -- <command> [options]
   room create --as <n> [--seats 2|4] [--mode classic|quick] [--coin-tier low|mid|high|500] [--wait]
   room join <code> --as <n>
   queue --as <n> [--seats 2|4] [--mode classic|quick] [--coin-tier 500] [--timeout 120]
-  match show <matchId> (--as <n> | --admin)   (--admin reads any match as cli-admin, no seat needed)
+  match show <matchId> (--as <n> | --admin)   (--admin reads any match as cli-admin, no seat needed; --as gets 403 if unseated)
   match claim-timeout <matchId> --as <n>
   play <matchId> --as <n> [--strategy first|random|aggressive|idle] [--until end|turns:<k>]
   admin bootstrap | admin dice <matchId> <v1,v2,...> | admin grant --subject <s> --coins <n> [--diamonds <n>] | admin expire-turn <matchId>
-  phone deeplink <roomCode> [--session <s>] | phone install | phone turn <matchId> --observer <n> [--token <id>|--strategy first] [--seat <n>] [--session <s>] | phone play <matchId> --observer <n> [--until end] [--session <s>]
+  phone deeplink <roomCode> [--session <s>] | phone install | phone turn <matchId> --observer <n> [--token <id>|--strategy first] [--seat <n>] [--settle-ms 20000] [--session <s>] | phone play <matchId> --observer <n> [--until end] [--settle-ms 20000] [--session <s>]
     (--session <s> = the open agent-device session; defaults to agent-device's own default / AGENT_DEVICE_SESSION)
   smoke [--mode classic|quick] [--strategy aggressive] [--verbose]
 

@@ -1,2 +1,0 @@
-match a0781149-c0bc-4f44-bc55-09df919c3819  env=debug  mode=classic  status=active
-current seat: 0 (red)

@@ -1,5 +1,0 @@
-Match 2 plan (both captures, found by a search over the dice rules; green = CLI 'first' strategy, phone = lowest legal token):
-Queue (FIFO) 6,1,6,1,6,6,1,1,6,2 then red 1,1,1,1 for the forfeit tail.
-R6 exit token0 (bonus) | R1 -> pos1 | G6 exit (bonus) | G1 -> pos1 (cell 14) | R6 -> pos7 (bonus) | R6 -> pos13 (bonus)
-R1 -> pos14 = cell 14, captures green (RCAP, bonus) | R1 -> pos15 | G6 exit (bonus) | G2 -> pos2 = cell 15, captures red (GCAP).
-Tail: green's turn is then timed out with admin expire-turn three times (green misses in a row, forfeit); phone rolls 1 with no legal move each time.

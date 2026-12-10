@@ -1,33 +1,24 @@
 # S8 background and resync (group G6, round 1)
 
-Device: "W3Dev's iPhone 12", app `app.w3dev.ludo.debug`, backend debug. Match under test: `7468b1cc-ab28-4d82-adc2-bc9aa8e53d43` (phone seat 0 red vs CLI player G6B seat 1 green, room JI0ZWA).
+Device: "W3Dev's iPhone 12", app `app.w3dev.ludo.debug`, backend debug. Session G6.
+Match 1 (resync test): `edee8b32-2e2d-4763-8764-4b88dfaabdf0`, room A7JCI0, phone seat 0 red vs CLI player G6A seat 1 green.
 
-Recording (local only, mp4 gitignored). The runner restarted during recording several times ("iOS runner session restarted during recording"), which stopped the recording each time, so the coverage has gaps:
+Recording: `recording-3.mp4` (local only, gitignored) is a valid 12 s clip of the idle app after the S10 forfeit. Earlier recordings (`recording.mp4`, `recording-2.mp4`) were unplayable (no moov atom, runner restarts) and were deleted. Full S8 background action is not on video.
 
-- `recording.mp4`: 14:04 to 14:05 (start to first runner restart)
-- `recording-2.mp4`: 14:05 to 14:06
-- `recording-3.mp4`: 14:09 to 14:11 (covers the S8 background and reopen)
-- Gap 14:06 to 14:09 and 14:11 to end of group: not recorded.
+## Screenshots
+- 01-start-state.png: results screen left from an earlier match, before this run.
+- 02-mode-setup.png: Play with Friends setup, Classic, 2 players.
+- 03-room-code-waiting.png: room A7JCI0 waiting screen.
+- 04-match-board-start.png: match 1 board at start, phone's turn.
+- 05-board-before-background.png: match 1 board before the 30 s background.
+- 06-after-reopen-resync.png: match 1 board after 30 s in background and reopen. Green token now on track, "Player 2, your move". Matches server state (seat 1 green turn).
+- 07-board-phone-turn-after-cli.png: match 1 board after CLI turn, phone's turn.
+- 08-room-code-waiting-2.png: room QEQXG3 waiting screen (match 2, used in S10).
 
-Screenshots:
-
-- `01-start-state.png`: app on the results screen from an earlier match (before this run).
-- `02-friends-menu.png`: Play with Friends modal.
-- `03-mode-setup.png`: Classic, 2 players selected.
-- `04-room-code-waiting.png`: room TQXU5E waiting screen (match A, see S8 notes).
-- `05-match-board-start.png`: match A, "Couldn't reach the server" card instead of the board.
-- `06-after-error-back.png`: home after Back on the error card.
-- `07-online-menu.png`: Online menu (no resume entry).
-- `08-deeplink-after-match-active.png`: after `phone deeplink TQXU5E`, no visible change.
-- `09-room-code-waiting-2.png`: room JI0ZWA waiting screen (match B).
-- `10-match-board-start-2.png`: waiting screen still shown right after the CLI join.
-- `11-after-join-wait.png`: match B board with red "You" and green "Player 2" (CLI) before backgrounding.
-- `12-after-reopen-resync.png`: match B board after 30 s in background and reopen; red turn, Roll dice enabled.
-- `13-after-timeout-finished.png`: match B results screen "Player 2 wins!" after the phone seat's turns timed out.
-- `14-after-create-attempt.png`: room DQUMN5 waiting screen (match C).
-- `15-match-b-board-poll.png`: match C "Couldn't reach the server" card after the CLI joined.
-- `16-after-back-from-error-c.png`: home after Back on the match C error card.
-
-Transcripts: `cli-open.txt`, `record-start*.txt`, `record-stop-*.txt`, `admin-*.txt`, `match-show-*.txt`, `home-background.txt`, `cli-a-play-while-background.txt`, `reopen-after-background.txt`, `snapshot-after-reopen.txt`, `close-session.txt`.
-
-Result for S8 is in the round report (PASS, with the caveat that the match ended by timeouts during the test).
+## Text evidence
+- home-background.txt: `agent-device home` at 10:12:44, reopen window 10:12:45 to 10:13:15.
+- cli-a-play-while-background.txt: CLI G6A rolled 6 and moved token 0 while the app was backgrounded.
+- match-show-while-background.txt, match-show-start.txt, match-show-b-start.txt: admin server state.
+- reopen-after-background.txt, snapshot-after-reopen.txt: plain `open` and snapshot after reopen.
+- cli-a-play-after-reopen.txt: CLI turn after reopen.
+- record-start*.txt, record-stop*.txt: recording start and stop attempts (stop failed with "iOS runner session restarted during recording").

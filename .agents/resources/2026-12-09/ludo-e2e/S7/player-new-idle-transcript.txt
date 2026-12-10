@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts player new --name "s7-cli-idle"
+created player 's7-cli-idle' subject=UW6xAs4ltVadHWbTdzsSafpGhNn1 env=debug

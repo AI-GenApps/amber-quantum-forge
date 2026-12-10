@@ -9,7 +9,15 @@
 /// handler (the common cold-launch race: the link resolves before
 /// `HomeLobbyScreen.initState` runs) — the code is held as [_pending] and
 /// delivered to the next [register] call instead of being dropped.
+///
+/// [routeRoomCode] also de-duplicates: on a cold start the same link can be
+/// delivered twice (the `app_links` iOS plugin replays the initial link to the
+/// first stream listener *and* `getInitialLink()` returns it), which would
+/// stack two Join sheets. The same code routed again within
+/// [duplicateWindow] is dropped.
 library;
+
+import 'package:flutter/foundation.dart';
 
 /// Process-wide singleton; a plain `final class` (not a `Provider`/
 /// `InheritedWidget`) since exactly one thing routes into it
@@ -20,8 +28,17 @@ final class LudoDeepLinkRouter {
 
   static final LudoDeepLinkRouter instance = LudoDeepLinkRouter._();
 
+  /// How long a repeat of the same room code is treated as a duplicate
+  /// delivery of one link rather than a deliberate second open.
+  static const duplicateWindow = Duration(seconds: 3);
+
   void Function(String roomCode)? _handler;
   String? _pending;
+  String? _lastCode;
+  DateTime? _lastRoutedAt;
+
+  /// Clock used for the duplicate window; tests replace it.
+  DateTime Function() clock = DateTime.now;
 
   /// Registers the handler a mounted `HomeLobbyScreen` invokes a routed
   /// room code with. Pass `null` on dispose to stop receiving codes (a
@@ -42,10 +59,28 @@ final class LudoDeepLinkRouter {
   /// Delivered immediately if a handler is registered, held as [_pending]
   /// (replacing any earlier still-undelivered code) otherwise.
   void routeRoomCode(String roomCode) {
+    final now = clock();
+    final lastAt = _lastRoutedAt;
+    if (roomCode == _lastCode &&
+        lastAt != null &&
+        now.difference(lastAt) < duplicateWindow) {
+      if (!kReleaseMode) {
+        debugPrint('[ludo-deeplink] router: dropped duplicate $roomCode');
+      }
+      return;
+    }
+    _lastCode = roomCode;
+    _lastRoutedAt = now;
     final handler = _handler;
     if (handler != null) {
+      if (!kReleaseMode) {
+        debugPrint('[ludo-deeplink] router: delivered $roomCode');
+      }
       handler(roomCode);
     } else {
+      if (!kReleaseMode) {
+        debugPrint('[ludo-deeplink] router: held $roomCode (no handler yet)');
+      }
       _pending = roomCode;
     }
   }
@@ -54,5 +89,8 @@ final class LudoDeepLinkRouter {
   void resetForTesting() {
     _handler = null;
     _pending = null;
+    _lastCode = null;
+    _lastRoutedAt = null;
+    clock = DateTime.now;
   }
 }

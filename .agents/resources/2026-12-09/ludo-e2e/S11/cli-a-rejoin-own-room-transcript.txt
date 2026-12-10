@@ -1,0 +1,1 @@
+error: script "ludo:admin" exited with code 1

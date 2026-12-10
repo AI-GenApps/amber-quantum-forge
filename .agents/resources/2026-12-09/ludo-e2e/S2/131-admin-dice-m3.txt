@@ -1,2 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts admin dice "820e276a-5445-48e9-9d0e-d66a2d71f729" "6,1,6,1,6,6,1,1,6,2,1,1,1,1"
-queued 14 dice value(s) for match 820e276a-5445-48e9-9d0e-d66a2d71f729

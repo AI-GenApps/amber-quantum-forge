@@ -1,0 +1,4 @@
+active=false state=inactive backend=ios-device include=summary scannedLines=0 matchedLines=0
+Capture uses the session app log file. For fresh traffic, run logs clear --restart before reproducing requests.
+No HTTP(s) entries were found in recent iOS device app logs. iOS network dump only sees what the app emits into Unified Logging for this process./Users/ashutosh/.agent-device/sessions/G7/app.log
+No recent HTTP(s) entries found.

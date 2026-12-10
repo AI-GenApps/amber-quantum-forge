@@ -17,6 +17,8 @@ import { randomUUID } from "node:crypto";
 import {
   type CoinStakeTerms,
   debitCoinStakeEntry,
+  discardUnescrowedMatch,
+  ensureCoinStakeEscrow,
   requireEconomyStore,
   resolveCoinStakeTerms,
   rollbackCoinStakeEntry,
@@ -74,8 +76,9 @@ export interface CreateMatchInput {
   seats: number;
   idempotencyKey: string;
   /** Set for a coin-stake table (task 26c): the seat-0 subject's entry fee
-   * is debited and a `ludo_coin_table_escrow` row is created for the full
-   * `seats * tier.entryFee` pot before the match row itself is written.
+   * is debited, the match row is written, and then a `ludo_coin_table_escrow`
+   * row is created for the full `seats * tier.entryFee` pot (the escrow row
+   * has a foreign key to the match row, so it must come second).
    * Omitted (the default) for free-play matches, which never touch the
    * economy store. */
   coinTier?: LudoCoinTableTier;
@@ -117,6 +120,14 @@ export async function createMatch(
     throw new LudoMatchNotJoinableError(`seats must be ${LUDO_MIN_SEATS}..${LUDO_MAX_SEATS}`);
   }
 
+  const coinStake: CoinStakeTerms | null = input.coinTier
+    ? resolveCoinStakeTerms(
+        dependencies.economyConfig ?? getEconomyConfig(),
+        input.coinTier,
+        input.seats,
+      )
+    : null;
+
   // Idempotent-replay short-circuit, checked *before* any coin-stake side
   // effect: a retried create_match (same idempotencyKey) must return the
   // original match without ever re-debiting an entry fee it already
@@ -134,19 +145,22 @@ export async function createMatch(
       if (!row) throw new LudoMatchNotFoundError(existingCommand.matchId);
       return { matchState: publicStateFor(state, row), idempotent: true };
     });
+    // Self-heal (ludo-e2e LOG1): a crash between the match-row commit and
+    // the escrow insert below would otherwise leave a coin-stake match with
+    // no escrow row, which `joinMatch` would then treat as free-play.
+    if (coinStake)
+      await ensureCoinStakeEscrow(dependencies, environment, replay.matchState, coinStake);
     await publishMatchView(store, environment, replay.matchState, dependencies);
     return replay;
   }
 
   const matchId = randomUUID();
-  let coinStake: CoinStakeTerms | null = null;
-  if (input.coinTier) {
-    const economyConfig = dependencies.economyConfig ?? getEconomyConfig();
-    coinStake = resolveCoinStakeTerms(economyConfig, input.coinTier, input.seats);
+  if (coinStake) {
     // Rejects on insufficient balance before anything else touches the
-    // ludo store, per this task's Context/Decisions ("a player with
+    // ludo store, per task 26c's Context/Decisions ("a player with
     // insufficient balance must be rejected before the match is created,
-    // not mid-match").
+    // not mid-match"). Deliberately outside the `try` below: when this
+    // throws, nothing was debited, so there is nothing to roll back.
     await debitCoinStakeEntry(
       dependencies,
       environment,
@@ -154,22 +168,23 @@ export async function createMatch(
       input.subject,
       coinStake.entryFee,
     );
-    await requireEconomyStore(dependencies).createEscrow(environment, {
-      matchId,
-      tier: coinStake.tier,
-      pot: coinStake.pot,
-      rake: coinStake.rake,
-      createdAt: new Date().toISOString(),
-    });
   }
 
+  // Order matters (ludo-e2e LOG1): debit -> match row -> escrow row.
+  // `ludo_coin_table_escrow` has a foreign key to `ludo_matches`
+  // (`ludo_coin_table_escrow_match_fk`), so the escrow row can only be
+  // inserted once the match row is committed. Every failure after the
+  // debit refunds it, and a failure after the match commit also removes
+  // the just-created (still empty, `waiting`) match so no unescrowed coin
+  // match is ever left behind for later joiners to join for free.
+  let matchCommitted = false;
+  let result: LudoCommandResult;
   try {
-    const result = await store.transact(environment, async (state) => {
-      // Re-check idempotency inside the transaction, covering the (narrow,
-      // pre-existing) race window between the read above and this write —
-      // see `debitCoinStakeEntry`'s idempotency key, which is safe to leave
-      // already-applied here: a raced duplicate returns the winner's match
-      // and never re-debits.
+    result = await store.transact(environment, async (state) => {
+      // Re-check idempotency inside the transaction, covering the (narrow)
+      // race window between the read above and this write. A raced
+      // duplicate returns the winner's match; this call's own debit (keyed
+      // by this call's unused `matchId`) is refunded below.
       const raced = state.commands.find(
         (c) => c.commandType === "create_match" && c.idempotencyKey === input.idempotencyKey,
       );
@@ -219,10 +234,33 @@ export async function createMatch(
 
       return { matchState: publicStateFor(state, row), idempotent: false };
     });
-    await publishMatchView(store, environment, result.matchState, dependencies);
-    return result;
+    matchCommitted = !result.idempotent;
+
+    if (coinStake) {
+      if (result.idempotent) {
+        // Lost the race: this call's debit paid for a match that was never
+        // written. Refund it, and make sure the winner's match is escrowed.
+        await rollbackCoinStakeEntry(
+          dependencies,
+          environment,
+          matchId,
+          input.subject,
+          coinStake.entryFee,
+        );
+        await ensureCoinStakeEscrow(dependencies, environment, result.matchState, coinStake);
+      } else {
+        await requireEconomyStore(dependencies).createEscrow(environment, {
+          matchId,
+          tier: coinStake.tier,
+          pot: coinStake.pot,
+          rake: coinStake.rake,
+          createdAt: new Date().toISOString(),
+        });
+      }
+    }
   } catch (cause) {
     if (coinStake) {
+      if (matchCommitted) await discardUnescrowedMatch(store, environment, matchId);
       await rollbackCoinStakeEntry(
         dependencies,
         environment,
@@ -233,6 +271,9 @@ export async function createMatch(
     }
     throw cause;
   }
+
+  await publishMatchView(store, environment, result.matchState, dependencies);
+  return result;
 }
 
 /**

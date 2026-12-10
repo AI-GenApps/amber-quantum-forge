@@ -1,4 +1,0 @@
-1 expired turn on match 93cf79b6-8e6b-4648-b106-b79fef9e10b9: status=active phase=awaiting_roll current_player_index=0
-2 expired turn on match 93cf79b6-8e6b-4648-b106-b79fef9e10b9: status=active phase=awaiting_roll current_player_index=1
-3 expired turn on match 93cf79b6-8e6b-4648-b106-b79fef9e10b9: status=active phase=awaiting_roll current_player_index=0
-4 expired turn on match 93cf79b6-8e6b-4648-b106-b79fef9e10b9: status=finished phase=finished current_player_index=0
