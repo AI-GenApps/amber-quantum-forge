@@ -64,6 +64,7 @@ final class PollingMatchStateSource implements LudoMatchStateSource {
     required LudoGateway gateway,
     required String matchId,
     required String gameToken,
+    this.gameTokenProvider,
     this.pollInterval = const Duration(seconds: 3),
   }) : _gateway = gateway,
        _matchId = matchId,
@@ -75,6 +76,12 @@ final class PollingMatchStateSource implements LudoMatchStateSource {
   final LudoGateway _gateway;
   final String _matchId;
   final String _gameToken;
+
+  /// Mints a currently-valid game token for every poll. Game tokens expire
+  /// after 300s server-side, so a match that outlasts that must re-mint
+  /// (`LudoAuthController.ensureGameToken` does so before expiry). `null`
+  /// polls with the fixed `gameToken` for the source's whole life.
+  final Future<String> Function()? gameTokenProvider;
   final Duration pollInterval;
 
   final _controller = StreamController<LudoMatchView>.broadcast();
@@ -110,9 +117,10 @@ final class PollingMatchStateSource implements LudoMatchStateSource {
 
   @override
   Future<LudoMatchView> refresh() async {
+    final provider = gameTokenProvider;
     final view = await _gateway.getMatchView(
       matchId: _matchId,
-      gameToken: _gameToken,
+      gameToken: provider == null ? _gameToken : await provider(),
     );
     if (!_disposed) _controller.add(view);
     return view;
@@ -296,12 +304,14 @@ LudoMatchStateSource createLudoMatchStateSource({
   required String environment,
   required String matchId,
   required String gameToken,
+  Future<String> Function()? gameTokenProvider,
   Duration pollInterval = const Duration(seconds: 3),
 }) {
   final polling = PollingMatchStateSource(
     gateway: gateway,
     matchId: matchId,
     gameToken: gameToken,
+    gameTokenProvider: gameTokenProvider,
     pollInterval: pollInterval,
   );
   final available = ludoFirestoreAvailable();
@@ -317,9 +327,10 @@ LudoMatchStateSource createLudoMatchStateSource({
 }
 
 /// Everything `game_board_screen.dart` needs to drive an online match
-/// beyond the state stream itself: enough gateway/identity plumbing to
-/// send the surrender/claim-timeout command task 09 deferred to this
-/// task's `PauseQuitDialog.onQuit` wiring.
+/// beyond the state stream itself: enough gateway/identity plumbing to send
+/// the local seat's `roll_dice`/`move_token` commands (M1) and the
+/// surrender/claim-timeout command task 09 deferred to this task's
+/// `PauseQuitDialog.onQuit` wiring.
 final class LudoOnlineMatchSession {
   LudoOnlineMatchSession({
     required this.gateway,
@@ -327,10 +338,15 @@ final class LudoOnlineMatchSession {
     required this.gameToken,
     required this.localSeat,
     required this.stateSource,
+    this.gameTokenProvider,
   });
 
   final LudoGateway gateway;
   final String matchId;
+
+  /// The game token the match was launched with. Expires 300s after it was
+  /// minted, so a long match must use [gameTokenProvider] (via
+  /// [currentGameToken]) for every command instead.
   final String gameToken;
 
   /// This device's own seat index (`players[seat]` on either the wire or
@@ -338,6 +354,52 @@ final class LudoOnlineMatchSession {
   final int localSeat;
 
   final LudoMatchStateSource stateSource;
+
+  /// Re-mints a valid game token before each command (production:
+  /// `LudoAuthController.ensureGameToken`, which caches and refreshes
+  /// ahead of expiry). `null` (tests, or a launch that supplied none) falls
+  /// back to the fixed [gameToken].
+  final Future<String> Function()? gameTokenProvider;
+
+  /// A currently-valid game token: [gameTokenProvider]'s, else [gameToken].
+  Future<String> currentGameToken() {
+    final provider = gameTokenProvider;
+    return provider == null ? Future.value(gameToken) : provider();
+  }
+
+  /// Sends `roll_dice` for the local seat. Safe to retry with the same
+  /// [idempotencyKey] after an unknown-outcome failure (the server replays
+  /// instead of rolling twice). Returns the post-command match state; it
+  /// carries no events, so callers `stateSource.refresh()` for those.
+  Future<LudoMatchStateResult> rollDice({
+    required String idempotencyKey,
+  }) async {
+    final token = await currentGameToken();
+    return gateway.sendCommand(
+      command: LudoRollDiceCommand(
+        idempotencyKey: idempotencyKey,
+        matchId: matchId,
+      ),
+      gameToken: token,
+    );
+  }
+
+  /// Sends `move_token` (`tokenId` 0-3) for the local seat. See [rollDice]
+  /// on retry/idempotency and the returned state.
+  Future<LudoMatchStateResult> moveToken({
+    required int tokenId,
+    required String idempotencyKey,
+  }) async {
+    final token = await currentGameToken();
+    return gateway.sendCommand(
+      command: LudoMoveTokenCommand(
+        idempotencyKey: idempotencyKey,
+        matchId: matchId,
+        tokenId: tokenId,
+      ),
+      gameToken: token,
+    );
+  }
 
   /// Called from the pause/quit dialog's Quit action for an online match.
   /// Claims the opponent's timeout if it is *not* the local seat's turn
@@ -357,14 +419,17 @@ final class LudoOnlineMatchSession {
         DateTime.now().isAfter(turnDeadline);
     final command = opponentTurnExpired
         ? LudoClaimTimeoutCommand(
-            idempotencyKey: _newIdempotencyKey(),
+            idempotencyKey: ludoNewIdempotencyKey('ludo-quit'),
             matchId: matchId,
           )
         : LudoSurrenderCommand(
-            idempotencyKey: _newIdempotencyKey(),
+            idempotencyKey: ludoNewIdempotencyKey('ludo-quit'),
             matchId: matchId,
           );
-    await gateway.sendCommand(command: command, gameToken: gameToken);
+    await gateway.sendCommand(
+      command: command,
+      gameToken: await currentGameToken(),
+    );
   }
 
   void dispose() => stateSource.dispose();
@@ -372,7 +437,8 @@ final class LudoOnlineMatchSession {
 
 int _idempotencyCounter = 0;
 
-String _newIdempotencyKey() {
+/// A fresh, unique idempotency key: `<prefix>-<microseconds>-<counter>`.
+String ludoNewIdempotencyKey(String prefix) {
   _idempotencyCounter += 1;
-  return 'ludo-quit-${DateTime.now().microsecondsSinceEpoch}-$_idempotencyCounter';
+  return '$prefix-${DateTime.now().microsecondsSinceEpoch}-$_idempotencyCounter';
 }

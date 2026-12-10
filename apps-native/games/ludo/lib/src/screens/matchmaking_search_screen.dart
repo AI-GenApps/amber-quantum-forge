@@ -11,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:share_plus/share_plus.dart' show Share;
 
+import '../automation/ludo_automation.dart';
 import '../net/ludo_online_controller.dart';
 import '../theme/ludo_background_painter.dart';
 import '../theme/ludo_text_styles.dart';
@@ -271,11 +272,19 @@ class _RoomCodeChip extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  code,
-                  style: LudoTextStyles.displaySmall.copyWith(
-                    fontSize: 22,
-                    letterSpacing: 4,
+                // Automation marker (non-release builds only): the label is
+                // exactly the room code so an agent can read it back.
+                Semantics(
+                  container: ludoAutomationEnabled,
+                  identifier: ludoAutomationIdentifier(ludoRoomCodeId),
+                  label: ludoAutomationEnabled ? code : null,
+                  excludeSemantics: ludoAutomationEnabled,
+                  child: Text(
+                    code,
+                    style: LudoTextStyles.displaySmall.copyWith(
+                      fontSize: 22,
+                      letterSpacing: 4,
+                    ),
                   ),
                 ),
                 const SizedBox(width: LudoThemeTokens.spaceSm),

@@ -26,6 +26,27 @@ import 'ludo_turn_highlight.dart';
 
 const _board = LudoBoard();
 
+/// One token's resting place for a match state: see
+/// [LudoGame.placementsFor].
+final class LudoTokenPlacement {
+  const LudoTokenPlacement({
+    required this.color,
+    required this.tokenId,
+    required this.cell,
+    required this.stackOffset,
+  });
+
+  final LudoColor color;
+  final int tokenId;
+
+  /// The `(row, col)` grid cell (`0..14`).
+  final (int, int) cell;
+
+  /// Fraction-of-one-cell offset on each axis (`-0.5..0.5`) a stacked token
+  /// is fanned out by; zero for a token alone on its cell.
+  final Vector2 stackOffset;
+}
+
 /// Composes [LudoBoardComponent], one [LudoTokenComponent] per token,
 /// [LudoLegalMoveHighlightComponent], [LudoTurnHighlightComponent] and
 /// [LudoDiceComponent] into a single `FlameGame`, and spawns the
@@ -217,6 +238,38 @@ class LudoGame extends FlameGame {
   static String _keyFor(LudoColor color, int tokenId) =>
       '${color.name}-$tokenId';
 
+  /// Where every token of [state] rests on the board — its grid cell plus
+  /// the stacked-token fan-out offset — computed with the exact same
+  /// geometry [setMatchState] lays the Flame tokens out with (this is that
+  /// code, shared). Lets overlay widgets (the online board's automation
+  /// hit targets) position themselves over each token from state alone,
+  /// without waiting on, or reading back from, the asynchronously-updated
+  /// Flame components.
+  static List<LudoTokenPlacement> placementsFor(LudoMatchState state) {
+    final gridByKey = <String, (int, int)>{};
+    for (final player in state.players) {
+      for (final token in player.tokens) {
+        gridByKey[_keyFor(player.color, token.id)] = _gridForPosition(
+          player.color,
+          state.ruleset,
+          token.pathPosition,
+          tokenId: token.id,
+        );
+      }
+    }
+    final offsets = _stackOffsetsFor(gridByKey);
+    return [
+      for (final player in state.players)
+        for (final token in player.tokens)
+          LudoTokenPlacement(
+            color: player.color,
+            tokenId: token.id,
+            cell: gridByKey[_keyFor(player.color, token.id)]!,
+            stackOffset: offsets[_keyFor(player.color, token.id)]!,
+          ),
+    ];
+  }
+
   /// Applies [state], creating any token components that don't exist yet
   /// and animating (or, with [animate] `false` / reduced motion enabled,
   /// snapping) every token whose cell changed since the last applied
@@ -345,7 +398,7 @@ class LudoGame extends FlameGame {
   /// [finalGridByKey]'s iteration order (itself `state.players`' then
   /// each player's `tokens`' fixed seat/id order), so the same match
   /// state always assigns the same offsets — no frame-to-frame jitter.
-  Map<String, Vector2> _stackOffsetsFor(
+  static Map<String, Vector2> _stackOffsetsFor(
     Map<String, (int, int)> finalGridByKey,
   ) {
     final byCell = <(int, int), List<String>>{};
@@ -405,7 +458,7 @@ class LudoGame extends FlameGame {
     return null;
   }
 
-  (int, int) _gridForPosition(
+  static (int, int) _gridForPosition(
     LudoColor color,
     LudoRuleset ruleset,
     int pathPosition, {

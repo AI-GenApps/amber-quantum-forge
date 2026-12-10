@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ludo/src/automation/ludo_automation.dart';
 import 'package:ludo/src/net/ludo_match_models.dart' show LudoMode;
 import 'package:ludo/src/net/ludo_preview_online.dart'
     show createLudoPreviewOnlineClient;
@@ -119,5 +120,70 @@ void main() {
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(minutes: 11));
+  });
+
+  group('automation contract (ludo-room-code)', () {
+    tearDown(() => ludoAutomationEnabledOverride = null);
+
+    Future<void> pumpRoomScreen(WidgetTester tester, {String? roomCode}) async {
+      final controller = createLudoPreviewOnlineClient(
+        matchmakingDelay: const Duration(minutes: 10),
+      ).onlineController;
+      final wait = controller.startMatchmaking(
+        mode: LudoMode.classic,
+        seatTarget: 4,
+      );
+      await tester.pumpWidget(
+        _wrap(
+          MatchmakingSearchScreen(
+            wait: wait,
+            roomCode: roomCode,
+            inviteLink: roomCode == null ? null : 'w3dev-ludo://room/$roomCode',
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+
+    // Mirrors the cleanup of the tests above: dispose the screen and let the
+    // preview client's pending matchmaking timers elapse.
+    Future<void> finish(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(minutes: 11));
+    }
+
+    testWidgets('the room code carries the identifier and is the label', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpRoomScreen(tester, roomCode: 'ROOM001');
+      final node = tester.getSemantics(
+        find.bySemanticsIdentifier('ludo-room-code'),
+      );
+      expect(node.getSemanticsData().label, 'ROOM001');
+      semantics.dispose();
+      await finish(tester);
+    });
+
+    testWidgets('a matchmade search (no room code) has no marker', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await pumpRoomScreen(tester);
+      expect(find.bySemanticsIdentifier('ludo-room-code'), findsNothing);
+      semantics.dispose();
+      await finish(tester);
+    });
+
+    testWidgets('release behavior: no marker even with a room code', (
+      tester,
+    ) async {
+      ludoAutomationEnabledOverride = false;
+      final semantics = tester.ensureSemantics();
+      await pumpRoomScreen(tester, roomCode: 'ROOM001');
+      expect(find.bySemanticsIdentifier('ludo-room-code'), findsNothing);
+      semantics.dispose();
+      await finish(tester);
+    });
   });
 }

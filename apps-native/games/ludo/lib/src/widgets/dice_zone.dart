@@ -19,6 +19,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import '../automation/ludo_automation.dart';
 import '../game/ludo_dice_component.dart' show LudoDicePainter;
 import '../theme/ludo_theme_tokens.dart';
 
@@ -57,6 +58,11 @@ class DiceZone extends StatelessWidget {
     final die = _GlossyDie(face: lastRoll ?? 1, size: dieSize);
 
     return Semantics(
+      // Automation marker (non-release builds only; see
+      // `ludo_automation.dart`): its own node, so a corner card's merged
+      // label never swallows the identifier.
+      container: ludoAutomationEnabled,
+      identifier: ludoAutomationIdentifier(ludoRollDiceId),
       button: enabled,
       enabled: enabled,
       label: enabled ? 'Roll dice' : 'Roll dice, not your turn',

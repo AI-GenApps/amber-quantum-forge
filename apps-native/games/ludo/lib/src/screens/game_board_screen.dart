@@ -12,9 +12,19 @@
 /// rooms/matchmaking UI wiring that constructs it is task 26. Bot move
 /// automation is task 12 — this screen only renders the bot-difficulty
 /// choice made in [ModeSetupSheet], it never plays a bot's turn itself.
+///
+/// Online play (milestone M1): the *local seat* (the seat whose subject is
+/// the signed-in user, [LudoOnlineMatchSession.localSeat]) rolls and moves
+/// by sending `roll_dice`/`move_token` through the session; the server is
+/// authoritative, so this screen never runs the local rules engine to
+/// decide an online outcome. Every server state transition — the local
+/// seat's own and every remote seat's — is rendered through the same
+/// `LudoGame.applyEvents` animations a local turn uses (see
+/// `_applyOnlineViewNow`).
 library;
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flame/game.dart';
@@ -22,14 +32,20 @@ import 'package:flutter/material.dart';
 import 'package:ludo_rules/ludo_rules.dart';
 import 'package:platform_core/platform_core.dart' show DeterministicRng;
 
+import '../automation/ludo_automation.dart';
+import '../game/ludo_board_geometry.dart' show ludoCellCenterAt, ludoGridSize;
 import '../game/ludo_bot_turn_runner.dart';
 import '../game/ludo_game.dart';
+import '../game/ludo_token_component.dart'
+    show ludoTokenCellHeightFraction, ludoTokenCellWidthFraction;
 import '../net/ludo_auth_controller.dart';
 import '../net/ludo_engine_state_codec.dart';
+import '../net/ludo_event_mapper.dart';
 import '../net/ludo_gateway.dart';
 import '../net/ludo_match_models.dart' as ludo_wire;
 import '../net/ludo_match_state_source.dart';
 import '../net/ludo_session_models.dart' show LudoMatchView;
+import '../net/ludo_wire_json.dart' show LudoApiException;
 import '../state/ludo_local_save.dart';
 import '../state/ludo_offline_xp_queue.dart';
 import '../state/ludo_settings_store.dart';
@@ -41,6 +57,7 @@ import '../theme/ludo_background_painter.dart';
 import '../theme/ludo_theme_tokens.dart';
 import '../widgets/ludo_3d_button.dart';
 import '../widgets/ludo_level_up_celebration.dart';
+import '../widgets/ludo_notice_pill.dart';
 import '../widgets/ludo_reconnecting_banner.dart';
 import '../widgets/player_corner_card.dart';
 import 'mode_setup_sheet.dart';
@@ -63,10 +80,12 @@ final class LudoSeatIdentity {
   final String avatarId;
 }
 
-/// The game board screen. Always seat 0 is the local human player; every
-/// other seat is either another local human (Pass N Play) or a bot
-/// (Computer) per [config]'s [LudoSeatConfig.isBot] — this task renders
-/// that distinction but does not automate a bot's turn (task 12).
+/// The game board screen. For a local match, seat 0 is the local human
+/// player; every other seat is either another local human (Pass N Play) or
+/// a bot (Computer) per [config]'s [LudoSeatConfig.isBot] — this task
+/// renders that distinction but does not automate a bot's turn (task 12).
+/// For an online match the local seat is
+/// [LudoOnlineMatchSession.localSeat] (any seat index).
 class GameBoardScreen extends StatefulWidget {
   const GameBoardScreen({
     super.key,
@@ -87,6 +106,7 @@ class GameBoardScreen extends StatefulWidget {
     this.offlineXpQueue,
     this.gateway,
     this.authController,
+    this.nowForTest,
   }) : assert(
          onlineMatch == null || onlineVariant != null,
          'onlineVariant is required whenever onlineMatch is supplied',
@@ -188,6 +208,10 @@ class GameBoardScreen extends StatefulWidget {
   /// with.
   final LudoAuthController? authController;
 
+  /// Test seam: the clock the turn ring measures its remaining time
+  /// against. `null` (the default) uses [DateTime.now].
+  final DateTime Function()? nowForTest;
+
   @override
   State<GameBoardScreen> createState() => _GameBoardScreenState();
 }
@@ -206,6 +230,57 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   Timer? _turnTimeoutTimer;
   StreamSubscription<LudoMatchView>? _onlineStatesSubscription;
   StreamSubscription<bool>? _onlineConnectedSubscription;
+
+  /// Re-renders the turn ring once a second while an online match has a
+  /// server deadline: the ring's remaining fraction is only recomputed on
+  /// build, and a server-driven match produces no local frames of its own
+  /// between state updates. `null` for a local match.
+  Timer? _ringTicker;
+
+  /// `true` from the moment the local seat's roll/move is accepted for
+  /// sending until its response (and the follow-up resync) settles. Set
+  /// *synchronously* in the command entry point — before its first `await`
+  /// — so a second tap (the overlay and the Flame token can both fire for
+  /// one physical tap) can never send a second POST.
+  bool _commandInFlight = false;
+
+  /// `true` after a command failed in a way that leaves its outcome
+  /// unknown (network/5xx) until a resync or state update reaches the
+  /// server again; shows [LudoReconnectingBanner] even when the state
+  /// source itself still reports connected.
+  bool _commandOffline = false;
+
+  /// The unsettled command attempt, kept after a transient failure so the
+  /// retry reuses its idempotency key (the server replays rather than
+  /// acting twice). Cleared on success and on any API rejection.
+  _OnlineAttempt? _attempt;
+
+  /// Dedupe/ordering/animation bookkeeping for [_applyOnlineViewNow]:
+  /// [_lastViewKey] identifies the last applied view exactly (state +
+  /// newest event sequence), [_lastViewUpdatedAt] orders views so a laggy
+  /// stream can't roll the board backwards, and [_eventWatermark] is the
+  /// newest event sequence already rendered (`null` until the first view
+  /// establishes the baseline).
+  String? _lastViewKey;
+  DateTime? _lastViewUpdatedAt;
+  int? _eventWatermark;
+
+  /// The newest not-yet-applied view and whether a drain loop is already
+  /// running; views that arrive during an animation collapse to the
+  /// latest one (its `recent_events` window covers what was skipped, or a
+  /// detected gap snaps).
+  LudoMatchView? _queuedView;
+  bool _applyingViews = false;
+
+  /// The transient notice shown by [LudoNoticePill], and the timer that
+  /// clears it.
+  String? _notice;
+  Timer? _noticeTimer;
+
+  /// While non-null and equal to [_lastViewKey], a command the server
+  /// accepted has not yet been reflected by any newer applied view, so the
+  /// board must not accept another command against the stale state.
+  String? _awaitingBaseline;
 
   /// `true` unless the active [LudoOnlineMatchSession.stateSource] most
   /// recently reported a connectivity drop ([LudoMatchStateSource.connected]
@@ -287,8 +362,19 @@ class _GameBoardScreenState extends State<GameBoardScreen>
       );
       _onlineConnectedSubscription = widget.onlineMatch!.stateSource.connected
           .listen((value) {
-            if (mounted) setState(() => _connected = value);
+            if (!mounted) return;
+            setState(() {
+              _connected = value;
+              if (value) _commandOffline = false;
+            });
           });
+      _ringTicker = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (mounted &&
+            _turnDeadline != null &&
+            _state.phase != LudoMatchPhase.finished) {
+          setState(() {});
+        }
+      });
       return;
     }
     _armDeadlineForCurrentTurn();
@@ -306,6 +392,9 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   @override
   void dispose() {
     _turnTimeoutTimer?.cancel();
+    _ringTicker?.cancel();
+    _noticeTimer?.cancel();
+    _queuedView = null;
     if (widget.onlineMatch != null) {
       WidgetsBinding.instance.removeObserver(this);
     }
@@ -345,21 +434,119 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   DateTime? _parseDeadline(String? deadlineAt) =>
       deadlineAt == null ? null : DateTime.tryParse(deadlineAt);
 
-  /// Applies a server-published [LudoMatchView] to this screen's state:
-  /// updates `_state`/`_turnDeadline` and snaps [_game]'s board straight to
-  /// the new token layout (`animate: false` — [LudoGame.setMatchState],
-  /// not [LudoGame.applyEvents]). Animating an *online* roll/move/capture
-  /// the way a local turn does is out of this task's scope (task 25 only
-  /// wires the state source itself), as is match-finish handling
-  /// (results navigation, telemetry — task 26).
+  /// Entry point for every server-published [LudoMatchView] (the state
+  /// source's stream, a resume refetch, a post-command refresh): queues it
+  /// and drains the queue serially so two views never animate at once.
   void _applyOnlineView(LudoMatchView view) {
     if (!mounted) return;
+    final queued = _queuedView;
+    if (queued != null) {
+      final incomingAt = DateTime.tryParse(view.matchState.updatedAt);
+      final queuedAt = DateTime.tryParse(queued.matchState.updatedAt);
+      // An older view must not replace a newer one waiting its turn.
+      if (incomingAt != null &&
+          queuedAt != null &&
+          incomingAt.isBefore(queuedAt)) {
+        return;
+      }
+    }
+    _queuedView = view;
+    unawaited(_drainOnlineViews());
+  }
+
+  Future<void> _drainOnlineViews() async {
+    if (_applyingViews) return;
+    _applyingViews = true;
+    try {
+      while (mounted) {
+        final view = _queuedView;
+        if (view == null) break;
+        _queuedView = null;
+        await _applyOnlineViewNow(view);
+      }
+    } finally {
+      _applyingViews = false;
+    }
+  }
+
+  static int? _newestSequence(LudoMatchView view) => view.recentEvents.isEmpty
+      ? null
+      : view.recentEvents.map((event) => event.sequence).reduce(math.max);
+
+  /// Exactly identifies a view's content (state plus newest event), so the
+  /// same view delivered twice — the Firestore stream and `refresh()` both
+  /// carry it, a command response and a poll both carry it — applies once.
+  static String _viewKey(LudoMatchView view) =>
+      '${jsonEncode(view.matchState.toWire())}#${_newestSequence(view)}';
+
+  /// Applies a server-published [LudoMatchView]: updates `_state` and
+  /// `_turnDeadline`, then renders the transition on [_game].
+  ///
+  /// Server state is authoritative — nothing here runs the rules engine. The
+  /// transition is animated with the existing `LudoGame.applyEvents`
+  /// (dice tumble, token hops, capture flight-back, home-arrival burst)
+  /// driven by the server's `recent_events` newer than the last rendered
+  /// sequence. It *snaps* to the final state instead (no replay) when
+  ///
+  /// - this is the first view (the baseline: never replay history),
+  /// - the view carries no new events to explain a state change, or
+  /// - `recent_events` is a 20-event window, so a gap (the lowest new
+  ///   sequence is above watermark + 1) means events were missed and a
+  ///   partial replay would show a wrong sequence of moves.
+  Future<void> _applyOnlineViewNow(LudoMatchView view) async {
+    if (!mounted) return;
+    final key = _viewKey(view);
+    if (key == _lastViewKey) return;
+    final updatedAt = DateTime.tryParse(view.matchState.updatedAt);
+    final lastUpdatedAt = _lastViewUpdatedAt;
+    if (updatedAt != null &&
+        lastUpdatedAt != null &&
+        updatedAt.isBefore(lastUpdatedAt)) {
+      return;
+    }
+    _lastViewKey = key;
+    if (updatedAt != null) _lastViewUpdatedAt = updatedAt;
+
     final engineState = _toEngineState(view.matchState);
+    final watermark = _eventWatermark;
+    final newestSequence = _newestSequence(view);
+    final fresh = watermark == null
+        ? const <int>[]
+        : [
+            for (final event in view.recentEvents)
+              if (event.sequence > watermark) event.sequence,
+          ];
+    final lowestFresh = fresh.isEmpty ? null : fresh.reduce(math.min);
+    final snap =
+        watermark == null || lowestFresh == null || lowestFresh > watermark + 1;
+    // A baseline with no events yet is -1 (sequences start at 0), so the
+    // very first event of the match still replays.
+    if (newestSequence != null && newestSequence > (watermark ?? -2)) {
+      _eventWatermark = newestSequence;
+    } else {
+      _eventWatermark ??= -1;
+    }
+    final replayEvents = snap
+        ? const <LudoReplayEvent>[]
+        : ludoReplayEventsFromWire(
+            view.recentEvents.where((event) => event.sequence > watermark),
+          );
+
     setState(() {
       _state = engineState;
       _turnDeadline = _parseDeadline(view.matchState.deadlineAt);
+      _commandOffline = false;
+      _boardBusy = true;
     });
-    unawaited(_game.setMatchState(engineState, animate: false));
+    try {
+      if (snap) {
+        await _game.setMatchState(engineState, animate: false);
+      } else {
+        await _game.applyEvents(replayEvents, engineState);
+      }
+    } finally {
+      if (mounted) setState(() => _boardBusy = false);
+    }
     // Task 26: a server-driven finish (the opponent's winning move, a
     // claimed timeout, a surrender) must navigate to results the same way
     // a local match's own finishing move does — `_maybeNavigateToResults`
@@ -415,31 +602,64 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     }
   }
 
+  bool get _isOnline => widget.onlineMatch != null;
+
+  /// An online match's input is blocked while a board animation is still
+  /// resolving, while a command is in flight, and from a server-accepted
+  /// command until a newer state has actually been applied (so the stale
+  /// pre-command state can never accept a second command).
+  bool get _onlineInputBlocked =>
+      _boardBusy ||
+      _commandInFlight ||
+      (_awaitingBaseline != null && _awaitingBaseline == (_lastViewKey ?? ''));
+
+  /// Whether, in the server state this screen last applied, it is the
+  /// *local seat's* turn (online only).
+  bool get _isLocalSeatsTurn =>
+      _state.phase != LudoMatchPhase.finished &&
+      _state.currentPlayerIndex == widget.onlineMatch!.localSeat;
+
   /// Whether it's a local human seat's turn to roll right now. Any seat
   /// that isn't a bot may act when it's their turn — seat 0 in a
   /// vs-Computer match, or whichever seat is active in a Pass N Play
   /// match sharing this device.
   ///
-  /// Always `false` for an online match: sending the roll/move command to
-  /// the server is out of this task's scope (task 25 only wires the state
-  /// source, timer deadline, reconnect and quit), so an online match's
-  /// board renders whatever state the server publishes without accepting
-  /// local dice/token input.
-  bool get _canRoll =>
-      widget.onlineMatch == null &&
-      !_boardBusy &&
-      _state.phase == LudoMatchPhase.awaitingRoll &&
-      !widget.config.seats[_state.currentPlayerIndex].isBot;
+  /// Online (milestone M1) only the local seat ([LudoOnlineMatchSession.
+  /// localSeat]) may act, and only when the server state says it is that
+  /// seat's turn to roll and no command/animation/sync is outstanding.
+  bool get _canRoll => _isOnline
+      ? _isLocalSeatsTurn &&
+            _state.phase == LudoMatchPhase.awaitingRoll &&
+            !_onlineInputBlocked
+      : !_boardBusy &&
+            _state.phase == LudoMatchPhase.awaitingRoll &&
+            !widget.config.seats[_state.currentPlayerIndex].isBot;
 
   /// Whether it's a local human seat's turn to move a legal token. See
-  /// [_canRoll]'s doc comment for why this is always `false` online.
-  bool get _canMove =>
-      widget.onlineMatch == null &&
-      !_boardBusy &&
-      _state.phase == LudoMatchPhase.awaitingMove &&
-      !widget.config.seats[_state.currentPlayerIndex].isBot;
+  /// [_canRoll]'s doc comment for the online rule.
+  bool get _canMove => _isOnline
+      ? _isLocalSeatsTurn &&
+            _state.phase == LudoMatchPhase.awaitingMove &&
+            !_onlineInputBlocked
+      : !_boardBusy &&
+            _state.phase == LudoMatchPhase.awaitingMove &&
+            !widget.config.seats[_state.currentPlayerIndex].isBot;
+
+  /// Online only: whether tapping [color]'s token [tokenId] would send a
+  /// `move_token` right now — the local seat's turn to move, its own color,
+  /// and a token the roll lets it move. `legalMoves` is used purely as a UI
+  /// predicate (it is what the board's legal-move highlight already uses);
+  /// the server still validates and decides the outcome.
+  bool _isTokenTappableOnline(LudoColor color, int tokenId) {
+    if (!_canMove) return false;
+    final localColor = _state.players[widget.onlineMatch!.localSeat].color;
+    return color == localColor && legalMoves(_state).contains(tokenId);
+  }
 
   Future<void> _rollDice() async {
+    // Online branch first: it must return before any of the local
+    // `_armDeadlineForCurrentTurn`/rules-engine code below ever runs.
+    if (_isOnline) return _rollDiceOnline();
     if (!_canRoll) return;
     final previousSeat = _state.currentPlayerIndex;
     final result = rollDice(
@@ -462,6 +682,8 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   }
 
   Future<void> _handleTokenTap(LudoColor color, int tokenId) async {
+    // See `_rollDice`: the online branch returns before any local code.
+    if (_isOnline) return _moveTokenOnline(color, tokenId);
     if (!_canMove) return;
     final previousSeat = _state.currentPlayerIndex;
     final localColor = _state.players[_state.currentPlayerIndex].color;
@@ -481,6 +703,136 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     await _persistLocalSave();
     if (_maybeNavigateToResults()) return;
     await _handleTurnAdvanced(previousSeat);
+  }
+
+  Future<void> _rollDiceOnline() async {
+    if (!_canRoll) return;
+    final online = widget.onlineMatch!;
+    await _sendOnlineCommand(
+      kind: 'roll_dice',
+      tokenId: null,
+      send: (key) => online.rollDice(idempotencyKey: key),
+    );
+  }
+
+  Future<void> _moveTokenOnline(LudoColor color, int tokenId) async {
+    if (!_isTokenTappableOnline(color, tokenId)) return;
+    final online = widget.onlineMatch!;
+    await _sendOnlineCommand(
+      kind: 'move_token',
+      tokenId: tokenId,
+      send: (key) => online.moveToken(tokenId: tokenId, idempotencyKey: key),
+    );
+  }
+
+  /// The idempotency key for a (re)attempt of [kind]/[tokenId] against the
+  /// state this screen currently shows: a retry of an attempt whose outcome
+  /// is unknown reuses its key (the server replays instead of acting
+  /// twice), while a new action — or the same action once the board has
+  /// moved on — gets a fresh one.
+  _OnlineAttempt _attemptFor(String kind, int? tokenId) {
+    final stamp = _lastViewKey ?? '';
+    final existing = _attempt;
+    if (existing != null &&
+        existing.kind == kind &&
+        existing.tokenId == tokenId &&
+        existing.stamp == stamp) {
+      return existing;
+    }
+    return _attempt = _OnlineAttempt(
+      kind: kind,
+      tokenId: tokenId,
+      stamp: stamp,
+      key: ludoNewIdempotencyKey('ludo-$kind'),
+    );
+  }
+
+  /// Sends one local-seat command and reconciles with the server. The
+  /// in-flight flag is raised synchronously (before the first `await`) so
+  /// input is disabled immediately and a duplicate tap sends nothing.
+  Future<void> _sendOnlineCommand({
+    required String kind,
+    required int? tokenId,
+    required Future<LudoMatchStateResult> Function(String key) send,
+  }) async {
+    _commandInFlight = true;
+    final baseline = _lastViewKey ?? '';
+    final attempt = _attemptFor(kind, tokenId);
+    setState(() {});
+    try {
+      await send(attempt.key);
+      _attempt = null;
+      if (!mounted) return;
+      // `sendCommand` returns only the new match state, not events, so
+      // fetch the full view (state + events) to animate from. Until some
+      // newer view is applied the stale pre-command state stays locked.
+      if ((_lastViewKey ?? '') == baseline) _awaitingBaseline = baseline;
+      await _resyncOnline();
+    } on Object catch (error) {
+      await _handleOnlineCommandError(error);
+    } finally {
+      _commandInFlight = false;
+      if (mounted) setState(() {});
+    }
+  }
+
+  /// Fetches the ground-truth view and applies it directly:
+  /// `FirestoreMatchStateSource.refresh()` does not emit on its `states`
+  /// stream, so relying on the stream alone would never show the result of
+  /// our own command. A view that also arrives via the stream is applied
+  /// once (see [_viewKey]). Returns `false` (and raises the reconnect
+  /// banner) when the server can't be reached.
+  Future<bool> _resyncOnline() async {
+    try {
+      final view = await widget.onlineMatch!.stateSource.refresh();
+      if (!mounted) return false;
+      _applyOnlineView(view);
+      return true;
+    } on Object {
+      if (mounted) setState(() => _commandOffline = true);
+      return false;
+    }
+  }
+
+  /// Classifies a failed command (`LudoApiException` status codes come from
+  /// `packages/api/src/games/ludo/errors.ts`):
+  ///
+  /// - 403/404/409/422 (not your turn, wrong phase, illegal move, not
+  ///   seated, match gone) and other 4xx: the server rejected it for the
+  ///   state it saw — resync, show a short non-blocking notice, and drop
+  ///   the attempt so the next tap uses a fresh idempotency key.
+  /// - Anything else (transport failure, timeout, 5xx, token-mint failure):
+  ///   the outcome is unknown — keep the attempt (a retry reuses its key),
+  ///   show the reconnect banner, and resync.
+  Future<void> _handleOnlineCommandError(Object error) async {
+    if (!mounted) return;
+    final rejected =
+        error is LudoApiException &&
+        error.statusCode >= 400 &&
+        error.statusCode < 500 &&
+        error.statusCode != 429;
+    if (rejected) {
+      _attempt = null;
+      final stale = const {403, 404, 409, 422}.contains(error.statusCode);
+      _showOnlineNotice(
+        stale
+            ? 'Board updated - that move was out of date.'
+            : "Couldn't send that move. Try again.",
+      );
+    } else {
+      setState(() => _commandOffline = true);
+    }
+    await _resyncOnline();
+  }
+
+  /// Shows [message] in a short-lived [LudoNoticePill] (non-blocking: it
+  /// ignores pointers and clears itself).
+  void _showOnlineNotice(String message) {
+    _noticeTimer?.cancel();
+    setState(() => _notice = message);
+    _noticeTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) setState(() => _notice = null);
+    });
   }
 
   /// After a roll/move resolves, drives whatever the *new* active seat
@@ -627,12 +979,14 @@ class _GameBoardScreenState extends State<GameBoardScreen>
       return;
     }
     final offlineXpQueue = await _offlineXpQueueFuture;
-    // Seat 0 is always the local human's seat, matching
-    // `_defaultSeatIdentities`'s "seat 0 is always 'You'" convention for
-    // every local mode; an online match's local seat is assigned the same
-    // way by `ludo_online_controller.dart`'s match-create/join flow.
+    // Seat 0 is the local human's seat in every local mode (matching
+    // `_defaultSeatIdentities`'s "seat 0 is always 'You'" convention); an
+    // online match's local seat is whichever seat the server assigned this
+    // device's subject (`LudoOnlineMatchSession.localSeat`), not
+    // necessarily 0.
+    final localSeat = widget.onlineMatch?.localSeat ?? 0;
     final localSeatWon =
-        _state.winnerOrder.isNotEmpty && _state.winnerOrder.first == 0;
+        _state.winnerOrder.isNotEmpty && _state.winnerOrder.first == localSeat;
     final xpDelta = localSeatWon ? ludoMatchWinXp : ludoMatchLossXp;
     final elapsedMs = DateTime.now().difference(_matchStartedAt).inMilliseconds;
     // Snapshot the cached wallet balance before the claim: the `xp/claim`
@@ -732,6 +1086,118 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     );
   }
 
+  /// The online board: the Flame canvas plus, in non-release builds only
+  /// (`ludoAutomationEnabled`), the automation layer — a transparent hit
+  /// target over each token and the invisible match-id / local-seat nodes.
+  /// Release builds render only the [GameWidget]; local boards never come
+  /// through here at all.
+  Widget _buildOnlineBoard() {
+    final game = GameWidget(game: _game);
+    if (!ludoAutomationEnabled) {
+      return Stack(fit: StackFit.expand, children: [game]);
+    }
+    final online = widget.onlineMatch!;
+    final localColor = _state.players[online.localSeat].color;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        game,
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final side = math.min(constraints.maxWidth, constraints.maxHeight);
+            final boardRect = Rect.fromLTWH(0, 0, side, side);
+            final cell = side / ludoGridSize;
+            return Stack(
+              clipBehavior: Clip.none,
+              children: [
+                for (final placement in LudoGame.placementsFor(_state))
+                  _tokenHitTarget(placement, boardRect, cell),
+                _automationMarker(ludoMatchIdId, online.matchId, left: 0),
+                _automationMarker(ludoLocalSeatId, localColor.name, left: 2),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  /// A 1x1 invisible, non-interactive semantics node whose label carries
+  /// [label] under the automation [identifier].
+  Widget _automationMarker(
+    String identifier,
+    String label, {
+    required double left,
+  }) {
+    return Positioned(
+      left: left,
+      top: 0,
+      width: 1,
+      height: 1,
+      child: IgnorePointer(
+        child: Semantics(
+          container: true,
+          identifier: ludoAutomationIdentifier(identifier),
+          label: label,
+          excludeSemantics: true,
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
+  }
+
+  /// The transparent hit target laid over one token. Enabled only while
+  /// that token is a legal move for the local seat; tapping it runs the
+  /// very handler the Flame token's own tap does ([_handleTokenTap]), whose
+  /// in-flight guard guarantees one tap sends exactly one command even if
+  /// both the overlay and the canvas token fire.
+  Widget _tokenHitTarget(
+    LudoTokenPlacement placement,
+    Rect boardRect,
+    double cell,
+  ) {
+    final color = placement.color;
+    final tokenId = placement.tokenId;
+    final enabled = _isTokenTappableOnline(color, tokenId);
+    final center = ludoCellCenterAt(placement.cell, boardRect);
+    final stacked =
+        placement.stackOffset.x != 0 || placement.stackOffset.y != 0;
+    // Stacked tokens are fanned 0.22 cell apart, so a full pin-sized target
+    // would cover its neighbors; keep stacked targets narrower than that.
+    final width = stacked ? cell * 0.4 : cell * ludoTokenCellWidthFraction;
+    final height = stacked ? cell * 0.4 : cell * ludoTokenCellHeightFraction;
+    final cx = center.dx + placement.stackOffset.x * cell;
+    final cy = center.dy + placement.stackOffset.y * cell;
+    return Positioned(
+      key: ValueKey('token-hit-${color.name}-$tokenId'),
+      left: cx - width / 2,
+      top: cy - height / 2,
+      width: width,
+      height: height,
+      child: Semantics(
+        container: true,
+        identifier: ludoAutomationIdentifier(ludoTokenId(color.name, tokenId)),
+        label: 'Token ${color.name} $tokenId',
+        button: true,
+        enabled: enabled,
+        onTap: enabled
+            ? () => unawaited(_handleTokenTap(color, tokenId))
+            : null,
+        excludeSemantics: true,
+        child: enabled
+            ? GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: () => unawaited(_handleTokenTap(color, tokenId)),
+                child: const SizedBox.expand(),
+              )
+            // A disabled target must not swallow taps meant for the
+            // canvas underneath.
+            : const IgnorePointer(child: SizedBox.expand()),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final sideMargin = MediaQuery.sizeOf(context).width * 0.025;
@@ -761,6 +1227,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
                       identities: widget.seatIdentities,
                       state: _state,
                       turnDeadline: _turnDeadline,
+                      now: widget.nowForTest?.call(),
                       canRoll: _canRoll,
                       onRoll: _rollDice,
                     ),
@@ -785,7 +1252,9 @@ class _GameBoardScreenState extends State<GameBoardScreen>
                           padding: EdgeInsets.symmetric(horizontal: sideMargin),
                           child: AspectRatio(
                             aspectRatio: 1,
-                            child: GameWidget(game: _game),
+                            child: _isOnline
+                                ? _buildOnlineBoard()
+                                : GameWidget(game: _game),
                           ),
                         ),
                       ),
@@ -796,6 +1265,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
                       identities: widget.seatIdentities,
                       state: _state,
                       turnDeadline: _turnDeadline,
+                      now: widget.nowForTest?.call(),
                       canRoll: _canRoll,
                       onRoll: _rollDice,
                     ),
@@ -818,14 +1288,37 @@ class _GameBoardScreenState extends State<GameBoardScreen>
                   ),
                 ),
               ),
-              if (widget.onlineMatch != null && !_connected)
+              if (widget.onlineMatch != null &&
+                  (!_connected || _commandOffline))
                 const LudoReconnectingBanner(),
+              if (_notice != null)
+                LudoNoticePill(
+                  key: const Key('online-command-notice'),
+                  message: _notice!,
+                ),
             ],
           ),
         ),
       ),
     );
   }
+}
+
+/// One local-seat command attempt: its idempotency [key], and the [stamp]
+/// (the key of the server view it was issued against) that scopes reuse of
+/// that key — see `_GameBoardScreenState._attemptFor`.
+final class _OnlineAttempt {
+  const _OnlineAttempt({
+    required this.kind,
+    required this.tokenId,
+    required this.stamp,
+    required this.key,
+  });
+
+  final String kind;
+  final int? tokenId;
+  final String stamp;
+  final String key;
 }
 
 /// The four board quadrants a corner card can occupy, matching this
@@ -864,6 +1357,7 @@ class _PlayerCornerRow extends StatelessWidget {
     required this.turnDeadline,
     required this.canRoll,
     required this.onRoll,
+    this.now,
   });
 
   final List<_Corner> corners;
@@ -871,6 +1365,7 @@ class _PlayerCornerRow extends StatelessWidget {
   final List<LudoSeatIdentity> identities;
   final LudoMatchState state;
   final DateTime? turnDeadline;
+  final DateTime? now;
   final bool canRoll;
   final VoidCallback onRoll;
 
@@ -917,6 +1412,7 @@ class _PlayerCornerRow extends StatelessWidget {
       color: config.seats[seat].color,
       isActive: isActive,
       deadline: isActive ? turnDeadline : null,
+      now: now,
       turnDuration: ludoTurnDuration,
       showDice: isActive,
       diceEnabled: canRoll,

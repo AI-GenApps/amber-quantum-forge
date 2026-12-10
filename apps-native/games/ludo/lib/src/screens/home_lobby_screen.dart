@@ -209,6 +209,10 @@ Future<void> _launchOnlineMatch(
     environment: ready.wireMatchState.environment,
     matchId: ready.matchId,
     gameToken: ready.gameToken,
+    // Game tokens expire after 300s, but a match can run longer: both the
+    // polling source and the command session re-mint (cached, refreshed
+    // ahead of expiry) instead of reusing the launch-time token forever.
+    gameTokenProvider: onlineClient.authController.ensureGameToken,
   );
   final onlineMatch = LudoOnlineMatchSession(
     gateway: onlineClient.gateway,
@@ -216,6 +220,7 @@ Future<void> _launchOnlineMatch(
     gameToken: ready.gameToken,
     localSeat: ready.localSeat,
     stateSource: stateSource,
+    gameTokenProvider: onlineClient.authController.ensureGameToken,
   );
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
