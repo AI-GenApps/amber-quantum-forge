@@ -7,6 +7,7 @@ import {
   signGameToken,
 } from "../tokens";
 import { isGameEnvironment } from "../validation";
+import { registerLudoActiveMatchRoutes } from "./active-matches";
 import { registerLudoAdminRoutes } from "./admin-routes";
 import type { LudoEnvironment, LudoSession } from "./contracts";
 import { LUDO_APP_ID, LUDO_CONTRACT_VERSION } from "./contracts";
@@ -196,6 +197,9 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
       return c.json(error.response(), error.status);
     }
   });
+
+  // Before `/matches/:matchId`, which would otherwise read `active` as an id.
+  registerLudoActiveMatchRoutes(routes, dependencies, economyStore, authenticateGameToken);
 
   routes.get("/:environment/matches/:matchId", async (c) => {
     const environment = c.req.param("environment");

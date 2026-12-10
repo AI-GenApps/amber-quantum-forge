@@ -11,6 +11,7 @@
 /// surfacing as a silent runtime bug in a screen.
 library;
 
+import 'ludo_active_match_models.dart';
 import 'ludo_command_models.dart';
 import 'ludo_http.dart';
 import 'ludo_match_models.dart';
@@ -411,11 +412,43 @@ final class LudoDailyRewardClaimResult {
 }
 
 final class LudoGateway {
-  LudoGateway({required this.config, LudoHttpTransport? transport})
-    : transport = transport ?? DartIoLudoHttpTransport();
+  LudoGateway({
+    required this.config,
+    LudoHttpTransport? transport,
+    this.transportDeadlineGrace = const Duration(seconds: 2),
+  }) : transport = transport ?? DartIoLudoHttpTransport();
 
   final LudoNetworkConfig config;
   final LudoHttpTransport transport;
+
+  /// Slack the gateway's own deadline gives the transport's before giving
+  /// up on a request itself.
+  final Duration transportDeadlineGrace;
+
+  /// The app went to the background: see [LudoConnectionLifecycle].
+  void onAppBackgrounded() {
+    final Object lifecycle = transport;
+    if (lifecycle is LudoConnectionLifecycle) lifecycle.onAppBackgrounded();
+  }
+
+  /// The app is back in the foreground: see [LudoConnectionLifecycle].
+  void onAppForegrounded() {
+    final Object lifecycle = transport;
+    if (lifecycle is LudoConnectionLifecycle) lifecycle.onAppForegrounded();
+  }
+
+  /// `GET /games/ludo/:environment/matches/active`: the caller's own
+  /// waiting/active matches with a live seat (resume after a kill).
+  Future<List<LudoActiveMatchSummary>> getActiveMatches({
+    required String gameToken,
+  }) async {
+    final data = await _request(
+      method: 'GET',
+      uri: config.gameEndpoint('matches/active'),
+      bearerToken: gameToken,
+    );
+    return LudoActiveMatchSummary.listFromWire(data);
+  }
 
   Future<LudoJson> _request({
     required String method,
@@ -431,15 +464,25 @@ final class LudoGateway {
     final stopwatch = ludoNetLogEnabled ? (Stopwatch()..start()) : null;
     final LudoHttpResponse response;
     try {
-      response = await transport.send(
-        method: method,
-        uri: uri,
-        headers: headers,
-        body: body,
-        timeout: config.timeout,
-        maxRequestBytes: config.maxRequestBytes,
-        maxResponseBytes: config.maxResponseBytes,
-      );
+      // The gateway's own hard deadline, on top of the transport's: no
+      // transport (or a bug in one) may hold a caller, and so a poll loop
+      // that awaits each request, past `timeout` plus a small grace.
+      response = await transport
+          .send(
+            method: method,
+            uri: uri,
+            headers: headers,
+            body: body,
+            timeout: config.timeout,
+            maxRequestBytes: config.maxRequestBytes,
+            maxResponseBytes: config.maxResponseBytes,
+          )
+          .timeout(
+            config.timeout + transportDeadlineGrace,
+            onTimeout: () => throw LudoTransportException(
+              'Request exceeded its ${config.timeout.inMilliseconds}ms deadline',
+            ),
+          );
     } on Object catch (error) {
       if (stopwatch != null) {
         ludoNetLog(

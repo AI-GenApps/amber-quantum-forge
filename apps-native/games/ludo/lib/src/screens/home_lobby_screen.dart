@@ -24,9 +24,11 @@ import 'package:ludo_rules/ludo_rules.dart' show LudoColor, LudoRuleset;
 
 import '../app.dart' show ludoIdentity;
 import '../assets/ludo_art_manifest.dart' show LudoArtManifest, LudoArtSlot;
+import '../automation/ludo_automation.dart' show ludoAutomationIdentifier;
+import '../net/ludo_active_match_models.dart' show LudoActiveMatchSummary;
 import '../net/ludo_auth_controller.dart' show LudoAuthController;
 import '../net/ludo_deep_link_router.dart' show LudoDeepLinkRouter;
-import '../net/ludo_gateway.dart' show LudoGateway;
+import '../net/ludo_gateway.dart' show LudoCoinTier, LudoGateway;
 import '../net/ludo_engine_state_codec.dart'
     show ludoEngineStateFromWire, ludoSubjectIsBot;
 import '../net/ludo_match_models.dart' as ludo_wire;
@@ -191,6 +193,10 @@ Future<void> _launchOnlineMatch(
   /// `GameBoardScreen._submitMatchXp`'s doc comment on why all three of
   /// walletState/gateway/authController must be non-null together.
   LudoWalletState? walletState,
+
+  /// `false` when re-entering a match already under way (the lobby's
+  /// "Resume match" banner), so `ludo_match_started` is not counted twice.
+  bool recordStart = true,
 }) async {
   if (!context.mounted) return;
   final (config, identities) = _onlineConfigAndIdentities(
@@ -199,11 +205,13 @@ Future<void> _launchOnlineMatch(
   );
   final effectiveTelemetry =
       telemetry ?? onlineClient.onlineController.telemetry;
-  effectiveTelemetry.matchStarted(
-    variant: variant,
-    ruleset: config.ruleset.id,
-    seatCount: config.playerCount,
-  );
+  if (recordStart) {
+    effectiveTelemetry.matchStarted(
+      variant: variant,
+      ruleset: config.ruleset.id,
+      seatCount: config.playerCount,
+    );
+  }
   final stateSource = createLudoMatchStateSource(
     gateway: onlineClient.gateway,
     appId: ludoIdentity.stableId,
@@ -242,6 +250,38 @@ Future<void> _launchOnlineMatch(
         authController: onlineClient.authController,
       ),
     ),
+  );
+}
+
+/// Automation identifier of the lobby's "Resume match" banner for an online
+/// match still under way (non-release builds only).
+const ludoResumeMatchId = 'ludo-resume-match';
+
+/// Re-opens the board for [match] (an entry of `GET .../matches/active`)
+/// through the same launch path a finished room/matchmaking wait uses:
+/// the full match state is read first, then [_launchOnlineMatch] pushes
+/// the board with a fresh state source and command session.
+Future<void> resumeLudoOnlineMatch(
+  BuildContext context, {
+  required LudoOnlineClient onlineClient,
+  required LudoActiveMatchSummary match,
+  LudoTelemetry? telemetry,
+  LudoWalletState? walletState,
+}) async {
+  final ready = await onlineClient.onlineController.resumeMatch(
+    matchId: match.matchId,
+  );
+  if (!context.mounted) return;
+  await _launchOnlineMatch(
+    context,
+    onlineClient: onlineClient,
+    ready: ready,
+    variant: match.origin == 'matchmaking'
+        ? LudoMatchVariant.online
+        : LudoMatchVariant.room,
+    telemetry: telemetry,
+    walletState: walletState,
+    recordStart: false,
   );
 }
 
@@ -687,6 +727,14 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
   LudoProfileSettings? _loadedProfile;
   LudoOnlineClient? _loadedOnlineClient;
 
+  /// The caller's online match still under way on the server (ludo-e2e r6
+  /// S10: after a kill and relaunch the lobby must offer a way back in, or
+  /// the seat times out and, on a coin table, forfeits its stake). `null`
+  /// when there is none or it could not be checked.
+  LudoActiveMatchSummary? _activeOnlineMatch;
+  bool _resumingOnlineMatch = false;
+  int _activeMatchCheck = 0;
+
   /// An invite code routed before the online client resolved (the cold-launch
   /// race: the router delivers it in `initState`, while `_loadOnlineClient`
   /// is still awaiting). Replayed once the client resolves; dropped if the
@@ -738,6 +786,9 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     // side recording the launch URL (a no-op if nothing new was recorded).
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(LudoDeepLinkRouter.instance.requestPoll('lobby built'));
+      // A client supplied up front is ready now; a loaded one checks once
+      // it resolves (`_loadOnlineClient`).
+      if (widget.onlineClient != null) unawaited(_refreshActiveOnlineMatch());
     });
   }
 
@@ -756,6 +807,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     // every return to the foreground.
     if (state == AppLifecycleState.resumed) {
       _refreshEconomy();
+      unawaited(_refreshActiveOnlineMatch());
       // A link opened while backgrounded whose stream event was missed.
       unawaited(LudoDeepLinkRouter.instance.requestPoll('resumed'));
     }
@@ -776,7 +828,60 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     try {
       await flow();
     } finally {
-      if (mounted) _refreshEconomy();
+      if (mounted) {
+        _refreshEconomy();
+        unawaited(_refreshActiveOnlineMatch());
+      }
+    }
+  }
+
+  /// Asks the server for an online match this player can get back into and
+  /// shows (or hides) the "Resume match" banner. Failures keep whatever was
+  /// shown: the check runs again on the next resume or return to the lobby.
+  Future<void> _refreshActiveOnlineMatch() async {
+    final client = _onlineClient;
+    if (client == null || !mounted) return;
+    final check = ++_activeMatchCheck;
+    try {
+      final matches = await client.onlineController.activeMatches();
+      if (!mounted || check != _activeMatchCheck) return;
+      LudoActiveMatchSummary? resumable;
+      for (final match in matches) {
+        if (match.isResumable) {
+          resumable = match;
+          break;
+        }
+      }
+      setState(() => _activeOnlineMatch = resumable);
+    } on Object catch (error) {
+      ludoNetLog('state active-matches failed ${error.runtimeType}');
+    }
+  }
+
+  Future<void> _resumeOnlineMatch() async {
+    final client = _onlineClient;
+    final match = _activeOnlineMatch;
+    if (client == null || match == null || _resumingOnlineMatch) return;
+    setState(() => _resumingOnlineMatch = true);
+    try {
+      await _runOnlineFlow(
+        () => resumeLudoOnlineMatch(
+          context,
+          onlineClient: client,
+          match: match,
+          telemetry: widget.telemetry,
+          walletState: _wallet,
+        ),
+      );
+    } on Object catch (error) {
+      ludoNetLog('state resume-failed ${error.runtimeType}');
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Couldn't reopen the match. Try again.")),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _resumingOnlineMatch = false);
     }
   }
 
@@ -827,6 +932,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     setState(() => _loadedOnlineClient = client);
     _deriveWalletFrom(client);
     _replayPendingInvite();
+    unawaited(_refreshActiveOnlineMatch());
   }
 
   /// Delivers an invite code held by [_handleInviteRoomCode] while the
@@ -1073,6 +1179,14 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
                       ),
                 ),
                 const SizedBox(height: LudoThemeTokens.spaceMd),
+                if (_activeOnlineMatch case final active?) ...[
+                  _OnlineResumeCard(
+                    match: active,
+                    busy: _resumingOnlineMatch,
+                    onTap: _resumeOnlineMatch,
+                  ),
+                  const SizedBox(height: 16),
+                ],
                 if (summary != null) ...[
                   _ResumeCard(summary: summary, onTap: _handleResume),
                   const SizedBox(height: 16),
@@ -1441,6 +1555,81 @@ class _ResumeCard extends StatelessWidget {
                             summary.description,
                             style: LudoTextStyles.caption,
                           ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Resume match" banner for an online match still under way on the server
+/// (see `_HomeLobbyScreenState._activeOnlineMatch`).
+class _OnlineResumeCard extends StatelessWidget {
+  const _OnlineResumeCard({
+    required this.match,
+    required this.busy,
+    required this.onTap,
+  });
+
+  final LudoActiveMatchSummary match;
+  final bool busy;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final mode = match.mode.name == 'quick' ? 'Quick' : 'Classic';
+    final table = switch (match.coinTier) {
+      null => 'Free table',
+      final LudoCoinTier tier => '${tier.entryFee} coin table',
+    };
+    final turn = match.yourTurn ? 'Your turn!' : 'Match in progress';
+    final description = '$mode - ${match.seatCount} players - $table - $turn';
+    return Semantics(
+      identifier: ludoAutomationIdentifier(ludoResumeMatchId),
+      button: true,
+      enabled: !busy,
+      label: 'Resume online match: $description',
+      excludeSemantics: true,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _minTapTarget),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(LudoThemeTokens.radiusMd),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              key: const Key('lobby-online-resume'),
+              onTap: busy ? null : onTap,
+              child: LudoPanel(
+                child: Row(
+                  children: [
+                    busy
+                        ? const SizedBox(
+                            width: 32,
+                            height: 32,
+                            child: CircularProgressIndicator(strokeWidth: 3),
+                          )
+                        : const Icon(
+                            Icons.wifi_tethering,
+                            size: 32,
+                            color: LudoThemeTokens.gold,
+                          ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Resume match',
+                            style: LudoTextStyles.bodyStrong,
+                          ),
+                          Text(description, style: LudoTextStyles.caption),
                         ],
                       ),
                     ),

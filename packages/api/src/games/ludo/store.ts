@@ -145,6 +145,19 @@ export interface LudoStateScope {
   readonly roomCodes?: readonly string[];
   /** Rooms to load by owner, in addition to whatever the rest of the scope loads. */
   readonly roomOwners?: readonly string[];
+  /**
+   * With `matchRowsOnly`: also load the match and player rows (only those,
+   * never their events, commands, tickets or rooms) of every match whose
+   * status is in `statuses` and in which `subject` holds a seat. Resolved by
+   * the store through the `ludo_players` subject index, so "my live matches"
+   * never loads the environment. Read-only use (`GET .../matches/active`).
+   */
+  readonly seatedIn?: { readonly subject: string; readonly statuses: readonly string[] };
+  /**
+   * Match ids `seatedIn` resolved to, set by the store itself (never by a
+   * caller): their match and player rows are in scope, nothing else of them.
+   */
+  readonly seatedMatchIds?: readonly string[];
 }
 
 /** Scope for operations that touch no match's events or commands (tickets, rooms, rosters). */
@@ -168,8 +181,48 @@ export function ludoMatchRosterScope(matchId: string): LudoStateScope {
   return { matchIds: [matchId], matchRowsOnly: true, matchTablesOnly: true };
 }
 
-/** Whether a row belonging to `matchId` (or to no match) is visible under `scope`. */
+/** Scope for "the caller's live matches": the match and player rows of every
+ * match in one of `statuses` where `subject` holds a seat, and nothing else. */
+export function ludoSeatedMatchesScope(
+  subject: string,
+  statuses: readonly string[],
+): LudoStateScope {
+  return {
+    matchIds: [],
+    matchRowsOnly: true,
+    matchTablesOnly: true,
+    seatedIn: { subject, statuses },
+  };
+}
+
+/** Match ids a `seatedIn` scope covers in `state` (the in-memory resolution of
+ * what `DrizzleLudoStore` asks the `ludo_players` subject index for). */
+export function seatedMatchIdsIn(
+  state: Pick<LudoState, "matches" | "players">,
+  seatedIn: NonNullable<LudoStateScope["seatedIn"]>,
+): string[] {
+  const statuses = new Set(seatedIn.statuses);
+  const live = new Set(state.matches.filter((m) => statuses.has(m.status)).map((m) => m.matchId));
+  const ids = state.players
+    .filter((p) => p.subject === seatedIn.subject && live.has(p.matchId))
+    .map((p) => p.matchId);
+  return Array.from(new Set(ids));
+}
+
+/** Whether a match or player row of `matchId` is visible under `scope`
+ * (the scoped matches plus any `seatedMatchIds`). */
 export function isMatchRowInScope(
+  scope: LudoStateScope | undefined,
+  matchId: string | null,
+): boolean {
+  if (!scope?.matchRowsOnly) return true;
+  if (matchId === null) return false;
+  return scope.matchIds.includes(matchId) || (scope.seatedMatchIds ?? []).includes(matchId);
+}
+
+/** Like `isMatchRowInScope`, but for rows hanging off a match (tickets,
+ * rooms): `seatedMatchIds` never brings those in. */
+function isMatchChildRowInScope(
   scope: LudoStateScope | undefined,
   matchId: string | null,
 ): boolean {
@@ -182,7 +235,7 @@ export function isTicketInScope(
   scope: LudoStateScope | undefined,
   ticket: { matchedMatchId: string | null },
 ): boolean {
-  return !scope?.matchTablesOnly && isMatchRowInScope(scope, ticket.matchedMatchId);
+  return !scope?.matchTablesOnly && isMatchChildRowInScope(scope, ticket.matchedMatchId);
 }
 
 /** Whether a room is visible under `scope`. */
@@ -193,7 +246,7 @@ export function isRoomInScope(
   if (!scope) return true;
   if ((scope.roomCodes ?? []).includes(room.roomCode)) return true;
   if ((scope.roomOwners ?? []).includes(room.ownerSubject)) return true;
-  return !scope.matchTablesOnly && isMatchRowInScope(scope, room.matchId);
+  return !scope.matchTablesOnly && isMatchChildRowInScope(scope, room.matchId);
 }
 
 /** Whether a debug-dice row is visible under `scope`. */

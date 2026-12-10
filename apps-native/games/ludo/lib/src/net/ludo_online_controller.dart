@@ -19,6 +19,7 @@ import 'dart:async';
 import 'package:platform_core/platform_core.dart' show Clock, SystemClock;
 
 import '../telemetry/ludo_telemetry.dart';
+import 'ludo_active_match_models.dart';
 import 'ludo_auth_controller.dart';
 import 'ludo_engine_state_codec.dart' show ludoSubjectIsBot;
 import 'ludo_gateway.dart';
@@ -516,6 +517,39 @@ final class LudoOnlineController {
       }
       await Future<void>.delayed(pollInterval);
     }
+  }
+
+  /// The caller's own waiting/active matches with a live seat
+  /// (`GET .../matches/active`), for the lobby's "Resume match" banner after
+  /// the app was killed mid-match.
+  Future<List<LudoActiveMatchSummary>> activeMatches() async {
+    final token = await _gameToken();
+    final matches = await gateway.getActiveMatches(gameToken: token);
+    ludoNetLog(
+      'state active-matches n=${matches.length}'
+      '${matches.isEmpty ? '' : ' first=${matches.first.matchId} '
+                'status=${matches.first.status.name}'}',
+    );
+    return matches;
+  }
+
+  /// Re-enters [matchId] (an [activeMatches] entry): reads its full state and
+  /// builds the same launch result a finished room/matchmaking wait hands
+  /// the board, so a resumed board is opened exactly like a fresh one.
+  /// Throws [StateError] while the match is still `waiting` (no board yet).
+  Future<LudoOnlineMatchReadyResult> resumeMatch({
+    required String matchId,
+  }) async {
+    final token = await _gameToken();
+    final ready = await _readyMatch(matchId: matchId, token: token);
+    if (ready == null) {
+      throw StateError('Match $matchId is still waiting for players');
+    }
+    ludoNetLog(
+      'state resumed match=$matchId seat=${ready.localSeat} '
+      'status=${ready.wireMatchState.status.name}',
+    );
+    return ready;
   }
 
   int _seatForSubject(ludo_wire.LudoMatchState wireMatchState) {

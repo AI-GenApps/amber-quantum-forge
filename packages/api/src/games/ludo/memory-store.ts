@@ -11,7 +11,18 @@ import {
   type LudoState,
   type LudoStateScope,
   type LudoStore,
+  seatedMatchIdsIn,
 } from "./store";
+
+/** `scope` with its `seatedIn` request resolved against `state` (the
+ * in-memory twin of `DrizzleLudoStore`'s subject-index lookup). */
+function resolveScope(
+  state: LudoState,
+  scope: LudoStateScope | undefined,
+): LudoStateScope | undefined {
+  if (!scope?.seatedIn) return scope;
+  return { ...scope, seatedMatchIds: seatedMatchIdsIn(state, scope.seatedIn) };
+}
 
 /** The view of `state` a scoped operation sees, exactly like
  * `DrizzleLudoStore`: only the scoped matches' events, commands (plus
@@ -120,7 +131,7 @@ export class InMemoryLudoStore implements LudoStore {
     scope?: LudoStateScope,
   ): Promise<T> {
     const state = this.states.get(environment) ?? emptyLudoState();
-    return operation(scopedView(state, scope));
+    return operation(scopedView(state, resolveScope(state, scope)));
   }
 
   async transact<T>(
@@ -137,9 +148,10 @@ export class InMemoryLudoStore implements LudoStore {
       )
       .then(async () => {
         const original = this.states.get(environment) ?? emptyLudoState();
-        const working = scopedView(original, scope);
+        const resolved = resolveScope(original, scope);
+        const working = scopedView(original, resolved);
         result = await operation(working);
-        this.states.set(environment, scope ? mergeScoped(original, working, scope) : working);
+        this.states.set(environment, resolved ? mergeScoped(original, working, resolved) : working);
       });
     const tail: Promise<void> = current.then(() => undefined).catch(() => Promise.resolve());
     this.tails.set(environment, tail);

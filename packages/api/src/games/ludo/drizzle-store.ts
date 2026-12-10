@@ -15,6 +15,7 @@ import {
   sql,
 } from "@repo/db";
 import type { LudoEnvironment } from "./contracts";
+import { selectSeatedMatchIds } from "./drizzle-seated-matches";
 import {
   LUDO_STATE_SCHEMA_VERSION,
   LUDO_STORE_APP_ID,
@@ -134,7 +135,13 @@ async function selectState(
   const noMatchRows = matchIds !== null && matchIds.length === 0;
   // `matchRowsOnly` with no match ids: no match-keyed row is visible at all.
   const rowsOnly = scope?.matchRowsOnly === true;
-  const noRosterRows = rowsOnly && noMatchRows;
+  // `seatedIn` adds the match/player rows of the caller's own live matches,
+  // found through the `ludo_players` subject index before anything else loads.
+  const seatedIds =
+    rowsOnly && scope?.seatedIn
+      ? await selectSeatedMatchIds(transaction, environment, scope.seatedIn)
+      : [];
+  const noRosterRows = rowsOnly && noMatchRows && seatedIds.length === 0;
   const eventsWhere = and(
     eq(ludoEvents.appId, LUDO_STORE_APP_ID),
     eq(ludoEvents.environment, environment),
@@ -158,6 +165,7 @@ async function selectState(
   );
   const noCommandRows = noMatchRows && commandKeys.length === 0;
   const rowScope = rowsOnly && matchIds ? matchIds : null;
+  const rosterScope = rowScope ? Array.from(new Set([...rowScope, ...seatedIds])) : null;
   const tablesOnly = scope?.matchTablesOnly === true;
   const roomsWhere = scopedRoomsWhere(scope, rowScope);
   const [matches, players, events, commands, matchmakingTickets, rooms] = await Promise.all([
@@ -170,7 +178,7 @@ async function selectState(
             and(
               eq(ludoMatches.appId, LUDO_STORE_APP_ID),
               eq(ludoMatches.environment, environment),
-              rowScope ? inArray(ludoMatches.matchId, rowScope) : undefined,
+              rosterScope ? inArray(ludoMatches.matchId, rosterScope) : undefined,
             ),
           ),
     noRosterRows
@@ -182,7 +190,7 @@ async function selectState(
             and(
               eq(ludoPlayers.appId, LUDO_STORE_APP_ID),
               eq(ludoPlayers.environment, environment),
-              rowScope ? inArray(ludoPlayers.matchId, rowScope) : undefined,
+              rosterScope ? inArray(ludoPlayers.matchId, rosterScope) : undefined,
             ),
           ),
     noMatchRows ? Promise.resolve([]) : transaction.select().from(ludoEvents).where(eventsWhere),
