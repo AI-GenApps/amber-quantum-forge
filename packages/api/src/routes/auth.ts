@@ -1,5 +1,10 @@
-import { and, auth, db, deviceRegistrations, eq, users } from "@repo/db";
+import { and, db, deviceRegistrations, eq } from "@repo/db";
 import { Hono } from "hono";
+import {
+  findUserForFirebaseUid,
+  publicEmail,
+  upsertUserForFirebaseIdentity,
+} from "../lib/identity";
 import { type AuthUser, authMiddleware } from "../middleware/auth";
 
 const authRoutes = new Hono();
@@ -14,42 +19,12 @@ authRoutes.post("/register-device", authMiddleware, async (c) => {
       return c.json({ error: "FCM token is required" }, 400);
     }
 
-    const userResults = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, user.email || ""))
-      .limit(1);
-    let userRecord = userResults[0] || null;
-
-    if (!userRecord) {
-      const [newUser] = await db
-        .insert(users)
-        .values({
-          name: user.email?.split("@")[0] || "User",
-          email: user.email || "",
-        })
-        .returning();
-      userRecord = newUser;
-    }
-
-    const authResults = await db.select().from(auth).where(eq(auth.firebaseUid, user.uid)).limit(1);
-    const authRecord = authResults[0] || null;
-
-    if (!authRecord) {
-      await db.insert(auth).values({
-        userId: userRecord.id,
-        firebaseUid: user.uid,
-        provider: user.provider,
-      });
-    } else {
-      await db
-        .update(auth)
-        .set({
-          provider: user.provider,
-          updatedAt: new Date(),
-        })
-        .where(eq(auth.id, authRecord.id));
-    }
+    const { user: userRecord } = await upsertUserForFirebaseIdentity({
+      uid: user.uid,
+      email: user.email,
+      emailVerified: user.emailVerified === true,
+      provider: user.provider,
+    });
 
     const deviceResults = await db
       .select()
@@ -89,7 +64,7 @@ authRoutes.post("/register-device", authMiddleware, async (c) => {
       success: true,
       user: {
         id: userRecord.id,
-        email: userRecord.email,
+        email: publicEmail(userRecord.email),
         name: userRecord.name,
         profilePictureUrl: userRecord.profilePictureUrl,
       },
@@ -110,12 +85,11 @@ authRoutes.get("/me", authMiddleware, async (c) => {
   try {
     const user = c.get("user") as AuthUser;
 
-    const userResults = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, user.email || ""))
-      .limit(1);
-    const userRecord = userResults[0] || null;
+    const userRecord = await findUserForFirebaseUid(
+      user.uid,
+      user.email,
+      user.emailVerified === true,
+    );
 
     if (!userRecord) {
       return c.json({ error: "User not found" }, 404);
@@ -123,7 +97,7 @@ authRoutes.get("/me", authMiddleware, async (c) => {
 
     return c.json({
       id: userRecord.id,
-      email: userRecord.email,
+      email: publicEmail(userRecord.email),
       name: userRecord.name,
       profilePictureUrl: userRecord.profilePictureUrl,
       createdAt: userRecord.createdAt,
@@ -150,12 +124,11 @@ authRoutes.delete("/device/:fcmToken", authMiddleware, async (c) => {
       return c.json({ error: "FCM token is required" }, 400);
     }
 
-    const userResults = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, user.email || ""))
-      .limit(1);
-    const userRecord = userResults[0] || null;
+    const userRecord = await findUserForFirebaseUid(
+      user.uid,
+      user.email,
+      user.emailVerified === true,
+    );
 
     if (!userRecord) {
       return c.json({ error: "User not found" }, 404);

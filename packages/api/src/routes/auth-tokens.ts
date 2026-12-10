@@ -1,14 +1,58 @@
 import { and, auth, authRefreshTokens, db, eq, gt, isNull, users } from "@repo/db";
 import { Hono } from "hono";
 import { verifyIdToken } from "../firebase/admin";
+import { isPlaceholderEmail, publicEmail, upsertUserForFirebaseIdentity } from "../lib/identity";
 import {
   generateRefreshToken,
   hashRefreshToken,
   signAccessToken,
   verifyAccessToken,
 } from "../lib/jwt";
+import { isPlatformAdminUid } from "../lib/platform-admin";
 
 const authTokenRoutes = new Hono();
+
+const REFRESH_TOKEN_TTL_MS = 60 * 24 * 60 * 60 * 1000;
+const BOUND_REFRESH_TOKEN_PREFIX = "rt1";
+
+/**
+ * Refresh tokens are bound to the exact `auth` row (i.e. Firebase uid) they
+ * were issued for: `rt1.<authId>.<random hex>`. Only the sha256 of the whole
+ * string is stored, so the embedded id cannot be altered without the hash
+ * lookup failing.
+ */
+function boundRefreshToken(authId: number): string {
+  return `${BOUND_REFRESH_TOKEN_PREFIX}.${authId}.${generateRefreshToken()}`;
+}
+
+function boundAuthId(rawToken: string): number | null {
+  const parts = rawToken.split(".");
+  if (parts.length !== 3 || parts[0] !== BOUND_REFRESH_TOKEN_PREFIX) return null;
+  const id = Number(parts[1]);
+  return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
+/**
+ * The `auth` row a (hash-verified) refresh token may mint an access token
+ * for. Bound tokens resolve only to their own row, and only while it still
+ * belongs to the token's user. Legacy unbound tokens resolve only when the
+ * user is a real-email row with exactly one linked uid; a legacy token on
+ * the old shared email-less row (or any ambiguous user) resolves to nothing.
+ */
+async function resolveRefreshAuthRecord(
+  rawToken: string,
+  userRecord: typeof users.$inferSelect,
+): Promise<typeof auth.$inferSelect | null> {
+  const authId = boundAuthId(rawToken);
+  if (authId !== null) {
+    const rows = await db.select().from(auth).where(eq(auth.id, authId)).limit(1);
+    const row = rows[0] ?? null;
+    return row && row.userId === userRecord.id ? row : null;
+  }
+  if (isPlaceholderEmail(userRecord.email)) return null;
+  const rows = await db.select().from(auth).where(eq(auth.userId, userRecord.id)).limit(2);
+  return rows.length === 1 ? rows[0] : null;
+}
 
 authTokenRoutes.post("/exchange", async (c) => {
   let body: { idToken?: unknown };
@@ -28,53 +72,23 @@ authTokenRoutes.post("/exchange", async (c) => {
     return c.json({ error: "Invalid or expired Firebase ID token" }, 401);
   }
   const uid = decoded.uid;
-  const email = decoded.email || null;
-  const emailVerified = decoded.email_verified || false;
   const provider = decoded.firebase?.sign_in_provider || "unknown";
+  // Platform admin comes ONLY from the verified Firebase `admin` claim.
   const admin = (decoded as { admin?: unknown }).admin === true;
-  const userResults = await db
-    .select()
-    .from(users)
-    .where(eq(users.email, email || ""))
-    .limit(1);
-  let userRecord = userResults[0] ?? null;
-  if (!userRecord) {
-    const [newUser] = await db
-      .insert(users)
-      .values({
-        name: decoded.name || email?.split("@")[0] || "User",
-        email: email || "",
-        profilePictureUrl: decoded.picture || null,
-        isAdmin: admin,
-      })
-      .returning();
-    userRecord = newUser;
-  } else {
-    const [updated] = await db
-      .update(users)
-      .set({
-        name: decoded.name || userRecord.name,
-        profilePictureUrl: decoded.picture || userRecord.profilePictureUrl,
-        isAdmin: admin,
-        updatedAt: new Date(),
-      })
-      .where(eq(users.id, userRecord.id))
-      .returning();
-    userRecord = updated;
-  }
-  const authResults = await db.select().from(auth).where(eq(auth.firebaseUid, uid)).limit(1);
-  const authRecord = authResults[0] ?? null;
-  if (!authRecord) {
-    await db.insert(auth).values({ userId: userRecord.id, firebaseUid: uid, provider });
-  } else {
-    await db
-      .update(auth)
-      .set({ provider, updatedAt: new Date() })
-      .where(eq(auth.id, authRecord.id));
-  }
-  const rawToken = generateRefreshToken();
+  const { user: userRecord, authRecord } = await upsertUserForFirebaseIdentity({
+    uid,
+    email: decoded.email || null,
+    emailVerified: decoded.email_verified === true,
+    provider,
+    name: decoded.name || null,
+    picture: decoded.picture || null,
+    admin,
+  });
+  const email = publicEmail(decoded.email);
+  const emailVerified = email !== null && (decoded.email_verified || false);
+  const rawToken = boundRefreshToken(authRecord.id);
   const tokenHash = hashRefreshToken(rawToken);
-  const expiresAt = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000);
+  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
   await db.insert(authRefreshTokens).values({ userId: userRecord.id, tokenHash, expiresAt });
   const accessToken = await signAccessToken({
     sub: uid,
@@ -125,10 +139,24 @@ authTokenRoutes.post("/refresh", async (c) => {
   if (!tokenRow) {
     return c.json({ error: "Invalid or expired refresh token" }, 401);
   }
-  const newRawToken = generateRefreshToken();
+  const userResults = await db.select().from(users).where(eq(users.id, tokenRow.userId)).limit(1);
+  const userRecord = userResults[0] ?? null;
+  const authRecord = userRecord ? await resolveRefreshAuthRecord(refreshToken, userRecord) : null;
+  if (!userRecord || !authRecord) {
+    // Unbindable (legacy token on the shared email-less row, or the identity
+    // moved): revoke it so the client falls back to a fresh /exchange.
+    await db
+      .update(authRefreshTokens)
+      .set({ revokedAt: new Date(), updatedAt: new Date() })
+      .where(eq(authRefreshTokens.id, tokenRow.id));
+    return c.json({ error: "Invalid or expired refresh token" }, 401);
+  }
+  const newRawToken = boundRefreshToken(authRecord.id);
   const newHash = hashRefreshToken(newRawToken);
-  const newExpiresAt = new Date(Date.now() + 60 * 24 * 60 * 60 * 1000);
-  await db
+  const newExpiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
+  // Conditional on the presented hash so two concurrent refreshes of the same
+  // token cannot both rotate it: the loser sees 0 rows and gets 401.
+  const rotated = await db
     .update(authRefreshTokens)
     .set({
       tokenHash: newHash,
@@ -136,25 +164,21 @@ authTokenRoutes.post("/refresh", async (c) => {
       expiresAt: newExpiresAt,
       updatedAt: new Date(),
     })
-    .where(eq(authRefreshTokens.id, tokenRow.id));
-  const userResults = await db.select().from(users).where(eq(users.id, tokenRow.userId)).limit(1);
-  const userRecord = userResults[0] ?? null;
-  if (!userRecord) {
-    return c.json({ error: "User not found" }, 401);
+    .where(and(eq(authRefreshTokens.id, tokenRow.id), eq(authRefreshTokens.tokenHash, hash)))
+    .returning({ id: authRefreshTokens.id });
+  if (rotated.length === 0) {
+    return c.json({ error: "Invalid or expired refresh token" }, 401);
   }
-  const authResults = await db.select().from(auth).where(eq(auth.userId, userRecord.id)).limit(1);
-  const authRecord = authResults[0] ?? null;
-  if (!authRecord) {
-    return c.json({ error: "No linked Firebase auth record for this user" }, 401);
-  }
-  const provider = authRecord.provider || "unknown";
+  const email = publicEmail(userRecord.email);
   const accessToken = await signAccessToken({
     sub: authRecord.firebaseUid,
     uid: authRecord.firebaseUid,
-    email: userRecord.email,
-    emailVerified: true,
-    provider,
-    admin: userRecord.isAdmin,
+    email,
+    emailVerified: email !== null,
+    provider: authRecord.provider || "unknown",
+    // Re-derived per uid from live Firebase claims: `users.is_admin` may be
+    // shared by several uids on one real-email row.
+    admin: await isPlatformAdminUid(authRecord.firebaseUid),
   });
   return c.json({ accessToken, refreshToken: newRawToken, expiresIn: 21600, tokenType: "Bearer" });
 });

@@ -26,6 +26,7 @@ vi.mock("@repo/db", () => {
     db: mockDb,
     eq: vi.fn(),
     users: {},
+    auth: {},
     chatMessages: {},
   };
 });

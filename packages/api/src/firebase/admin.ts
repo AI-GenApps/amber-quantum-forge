@@ -54,6 +54,11 @@ export function getFirestore(): admin.firestore.Firestore {
   return getFirebaseAdmin().firestore();
 }
 
+/** Lazy Firebase Auth accessor (throws if the Admin SDK is unconfigured). */
+export function getFirebaseAuth(): admin.auth.Auth {
+  return getFirebaseAdmin().auth();
+}
+
 export const verifyIdToken = async (idToken: string): Promise<admin.auth.DecodedIdToken> => {
   try {
     const decodedToken = await getFirebaseAdmin().auth().verifyIdToken(idToken);

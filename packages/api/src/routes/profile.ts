@@ -1,6 +1,7 @@
 import { db, eq, users } from "@repo/db";
 import { del, put } from "@vercel/blob";
 import { Hono } from "hono";
+import { findUserForFirebaseUid } from "../lib/identity";
 import { type AuthUser, authMiddleware } from "../middleware/auth";
 
 const profileRoutes = new Hono();
@@ -24,12 +25,11 @@ profileRoutes.post("/upload-picture", authMiddleware, async (c) => {
       return c.json({ error: "File size must be less than 5MB" }, 400);
     }
 
-    const userResults = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, user.email || ""))
-      .limit(1);
-    const userRecord = userResults[0];
+    const userRecord = await findUserForFirebaseUid(
+      user.uid,
+      user.email,
+      user.emailVerified === true,
+    );
 
     if (!userRecord) {
       return c.json({ error: "User not found" }, 404);
@@ -81,12 +81,11 @@ profileRoutes.delete("/picture", authMiddleware, async (c) => {
   try {
     const user = c.get("user") as AuthUser;
 
-    const userResults = await db
-      .select()
-      .from(users)
-      .where(eq(users.email, user.email || ""))
-      .limit(1);
-    const userRecord = userResults[0];
+    const userRecord = await findUserForFirebaseUid(
+      user.uid,
+      user.email,
+      user.emailVerified === true,
+    );
 
     if (!userRecord) {
       return c.json({ error: "User not found" }, 404);
