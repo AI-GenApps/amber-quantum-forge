@@ -1,13 +1,24 @@
 # Chess — product
 
-Public name "Chess" in v1. Portrait, offline, single device, no accounts, no network.
+Public name "Chess". Portrait-first and desktop-ready. Offline modes (vs AI, pass-and-play, puzzles,
+daily) need no account and make no network call. Online play (epic 26) uses a guest account and the
+network, and only in the online screens.
+
+> Epic 26 (2026-12-11) supersedes the epic 25 "offline only, no accounts, no network, no clocks"
+> scope: Chess gains the "Shatranj Royale" look, clocks with time controls, board-turning
+> pass-and-play and server-authoritative online multiplayer. See `decisions-log.md` (E26-1 to E26-15)
+> and `tasks/epics/26-chess-release/`. Sections below marked "epic 26" describe the target behaviour
+> built by milestones M1 to M6; unmarked text describes the shipped v1 until those land.
 
 ## Pitch and tone
 
-Classic chess in a warm walnut-and-ivory tournament studio. Play a calibrated local opponent, hand the
-phone to a friend, learn tactics with 60 curated puzzles, and keep a one-minute daily puzzle streak.
-There are no clocks, no ads and no pressure: a game waits as long as the player wants. The only
-pressure is the optional daily streak, softened by a weekly freeze.
+Classic chess in the "Shatranj Royale" look (epic 26): deep indigo ground, saffron accents, an ivory
+and jade board in a gold lattice frame, Cinzel display type, Inter body text and JetBrains Mono clocks
+(the v1 walnut-and-ivory studio look is replaced in M1). Play a calibrated local opponent, hand the
+phone to a friend, play a stranger or a friend online, learn tactics with 60 curated puzzles, and keep
+a one-minute daily puzzle streak. Clocks are always optional: untimed is a first-class choice and a
+game without a clock waits as long as the player wants. There are no ads. The only other pressure is
+the optional daily streak, softened by a weekly freeze.
 
 ## Rules (exact, FIDE, implemented in `chess-core`)
 
@@ -20,7 +31,7 @@ pressure is the optional daily streak, softened by a weekly freeze.
   on one. The UI move for castling is the king moving two squares (or tapping the rook).
 - En passant: available for exactly one move after a double pawn push.
 - Check, checkmate (no legal move while in check) and stalemate (no legal move, not in check, draw).
-- Automatic draws (no claim step, because there are no clocks): threefold repetition (same placement,
+- Automatic draws (no claim step): threefold repetition (same placement,
   side to move, castling rights and en passant file three times), 50-move rule (100 half-moves
   without a pawn move or capture), insufficient material (K vs K, K+B vs K, K+N vs K, K+B vs K+B with
   bishops on same-colour squares).
@@ -32,24 +43,58 @@ pressure is the optional daily streak, softened by a weekly freeze.
 
 ## Modes
 
-| Mode | Behaviour |
-|---|---|
-| Play vs AI | Choose side (White, Black, Random) and one of 5 opponents. Moves are made by tap-tap or drag. The AI answers after a short cosmetic delay (300 to 900 ms by tier, injected so tests use zero). Autosave after every move |
-| Pass-and-Play | Two humans on one device. Setting "Flip board each turn" (default off) rotates the board to face the mover; otherwise the board stays and a turn banner names the side. Never rated |
-| Puzzles | 60 curated puzzles in 4 chapters (`content-plan.md`). The player moves the side to play; the opponent's replies are played automatically |
-| Daily Puzzle | One puzzle per local date, selected on device from the date seed, with a streak and a 30-day archive |
+| Mode | Clock | Network | Behaviour |
+|---|---|---|---|
+| Play vs AI | Optional (default none) | No | Choose side (White, Black, Random), one of 5 opponents and a time control. Moves are made by tap-tap or drag. The AI answers after a short cosmetic delay (300 to 900 ms by tier, injected so tests use zero). Autosave after every move |
+| Pass-and-Play | Optional (default 10+0) | No | Two humans on one device. The board turns to face the player to move (setting "Turn board to face player", default ON, toggle on the setup screen); a face-to-face option keeps the board fixed and rotates the top player's panel 180 degrees. Clocks per the chosen time control, a pause button (stops clocks, hides the board), no hint button, capitalised turn banner ("White to move"). Never rated |
+| Online (epic 26) | Server clocks, any time control | Yes (guest account) | Quick match per time control inside a rating window, private room with a 6-character code and an invite link, rematch. Server-authoritative moves validated with `chess-core` and server-authoritative clocks. Elo rated and casual games. Preset-phrase chat only. Realtime over WebSocket with HTTP polling fallback |
+| Puzzles | None | No | 60 curated puzzles in 4 chapters (`content-plan.md`). The player moves the side to play; the opponent's replies are played automatically |
+| Daily Puzzle | None | No | One puzzle per local date, selected on device from the date seed, with a streak and a 30-day archive |
+
+### Time controls (epic 26)
+
+Presets (base minutes + increment seconds): bullet 1+0 and 2+1; blitz 3+2 and 5+0; rapid 10+0 and
+15+10. Custom: minutes 1 to 180, increment 0 to 60. Untimed ("No clock"). The same set is offered in
+vs-AI, pass-and-play and online quick match. The increment is added after each move. A player whose
+time reaches zero loses on time, unless the opponent has insufficient mating material, which is a
+draw (FIDE). Clock state is saved with the game and survives a reload (save schema 2). Offline clocks
+use local time; online clocks are decided only by the server and the client interpolates between
+server `clock` frames. PGN carries a `[TimeControl]` tag.
+
+### Online play (epic 26)
+
+- **Identity**: Firebase anonymous sign-in plus a nickname (3 to 20 characters, validated on the
+  server). No Google sign-in yet. The Firebase ID token is exchanged at `POST /api/auth/exchange` for
+  an API JWT used as a Bearer token.
+- **Matchmaking**: a ticket per time control; the rating window widens over time; only the same time
+  control is paired. Private room: 6-character code, invite link (`?room=CODE`), join by code.
+- **Authority**: the server validates every move with `chess-core`, owns the clocks and the result,
+  ignores a duplicate `clientMoveId`, rejects a stale `expectedSeq` and credits at most 300 ms of
+  client-reported think time per move. Abort is allowed before both sides have moved. A timed-out
+  opponent can be claimed; a sweep also applies timeouts.
+- **Ratings**: Elo, K 32 while provisional (under 30 games) then 20; rated games only; aborted games
+  are unrated; casual games never change the rating. This online rating is separate from the local
+  vs-AI rating.
+- **Chat**: preset phrases only (enum ids), no free text.
+- **Realtime**: WebSocket on a Vercel Function (`upgradeWebSocket()` from `@vercel/functions`), Postgres
+  as the source of truth, Redis Streams for cross-instance fan-out and a presence sorted set (heartbeat
+  5 s, stale 30 s). The connection closes at the function max duration; the client reconnects with
+  backoff 1 s doubling to 30 s and rejoins with its last event seq so the server replays missed events.
+  Without `REDIS_URL` the server broadcasts in-process and clients poll over HTTP.
+- **Privacy**: online play sends an anonymous id, the nickname, moves and the rating. Offline modes send
+  nothing. Network code lives only in `src/online/**`.
 
 ### Play vs AI details
 
 - **Opponents**: Pip Marlowe (Novice), Odette Vance (Club), Ravi Okafor (Tactician), Ingrid Solheim
   (Candidate), Dame Cordelia Hart (Master). Parameters and books are in `content-plan.md`.
-- **Hints**: three per game, each shows the AI's best move as an arrow. Using a hint makes the game
+- **Hints**: (vs AI only; pass-and-play and online have no hint button) three per game, each shows the AI's best move as an arrow. Using a hint makes the game
   casual (unrated, still counted in win/draw/loss).
 - **Takebacks**: unlimited undo of the player's last move and the reply together. Any takeback makes the
   game casual.
 - **Resign**: ends the game as a loss (two-step confirm). **Offer draw**: the AI accepts when its search
   score (from its side) is at most 40 centipawns at move 30 or later, else declines with a short line.
-- **Game end**: result sheet with result reason, rating change (rated games), move count, Rematch /
+- **Game end** (flag results in epic 26: "Time" reason, and a draw by timeout against insufficient material): result sheet with result reason, rating change (rated games), move count, Rematch /
   New game / Share PGN / Home. The finished game is stored in History (last 30 games).
 - **Rated** means: against the AI, no hint used, no takeback used. Only rated games change the rating.
 
@@ -89,8 +134,10 @@ One star reads `1 star`. The streak line appears only when the streak is above 0
 
 ## Screens (16)
 
+Epic 26 adds an **Online lobby** (quick match, create room, join by code), an **Online game** (server clocks, connection banner, draw, abort, rematch, preset chat), a nickname setup step, and a time-control picker on the vs-AI and pass-and-play setup screens. Screens are restyled in Shatranj Royale with a two-column desktop layout (board left; players, clocks, move list and actions right) from 900 px wide.
+
 1. **Boot**: fonts and images preload with progress, save load, then Home or Onboarding. Never blocks on missing art.
-2. **Home**: title, Play (vs AI), Pass-and-Play, Puzzles, Daily card (streak flame, solved tick), Statistics, History, Settings, How to play.
+2. **Home**: title, Play (vs AI), Play online (epic 26), Pass-and-Play, Puzzles, Daily card (streak flame, solved tick), Statistics, History, Settings, How to play.
 3. **Play setup**: opponent carousel (5 portraits with strength label and bio), side, start.
 4. **Game**: board, captured-piece trays, move list (SAN), turn and check banner, Undo, Hint, Flip, Resign, Draw, menu.
 5. **Result sheet** (overlay on the game screen): result, reason, rating change, actions.
@@ -101,10 +148,10 @@ One star reads `1 star`. The streak line appears only when the streak is above 0
 10. **Archive**: 30-day list with tabs "To play" and "Completed".
 11. **Statistics**: rating, win/draw/loss per difficulty, puzzles solved and stars per chapter, dailies solved, streaks, best times.
 12. **History**: last 30 finished games; open one to replay it move by move, export PGN.
-13. **Settings**: sound, music, haptics, reduced motion, high contrast (kit settings) plus board theme, piece set, show legal moves, show coordinates, flip board each turn, confirm moves (off by default), auto-queen (off by default), reset progress (two-step confirm).
+13. **Settings**: sound, music, haptics, reduced motion, high contrast (kit settings) plus board theme, piece set, show legal moves, show coordinates, turn board to face player in pass-and-play (default ON; also on the pass setup screen), confirm moves (off by default), auto-queen (off by default), reset progress (two-step confirm).
 14. **How to play**: pages The board and pieces, Special moves, Check and ending, Notation, Puzzles and stars, Daily and streak.
 15. **Onboarding**: welcome card plus two guided boards (see below).
-16. **About and licences**: version, fonts (OFL), audio (CC0, with sources), "no data collected".
+16. **About and licences**: version, fonts (OFL), audio (CC0, with sources), and the data statement: offline modes collect nothing; online play sends an anonymous id, nickname, moves and rating (epic 26).
 
 Overlays: pause sheet, promotion picker, resign and restart confirms, chapter-unlocked celebration,
 theme-unlocked toast, streak-freeze-used toast.
@@ -136,12 +183,12 @@ The guided board accepts only the target move; the piece and an arrow to the tar
 
 ## Progress and save
 
-Versioned save (`chess.save`, schema version 1, namespace `games.chess`): settings, rating and
+Versioned save (`chess.save`, schema version 1, 2 from epic 26 M2 for clocks and pass-and-play settings, namespace `games.chess`): settings, rating and
 per-difficulty statistics, puzzle stars and best times, daily and archive results, streak and freeze
 state, unlocked cosmetics and selected themes, the game in progress (initial FEN, move list, options,
 hints and takebacks used, AI seed), the last 30 finished games as PGN, onboarding flag. Written through
 the kit save helper (Capacitor Preferences on device, `localStorage` on web) with migrations and a
-safe fallback on corrupt data. Nothing leaves the device.
+safe fallback on corrupt data. The offline save never leaves the device; online matches live on the server (Postgres) and only the guest sign-in session is kept locally.
 
 ## Accessibility
 

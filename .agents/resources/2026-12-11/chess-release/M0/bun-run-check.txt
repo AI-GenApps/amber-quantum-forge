@@ -1,0 +1,28 @@
+$ biome check --write .
+scripts/games/merge-relay-deploy-workflow.test.ts:14:18 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    13 │ test("deployment secrets are referenced only inside the deploy job", () => {
+  > 14 │   const jobsAt = lines.findIndex((line) => line === "jobs:");
+       │                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    15 │   const secretLines = lines
+    16 │     .map((line, index) => ({ line, index }))
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+    12 12 │   
+    13 13 │   test("deployment secrets are referenced only inside the deploy job", () => {
+    14    │ - ··const·jobsAt·=·lines.findIndex((line)·=>·line·===·"jobs:");
+       14 │ + ··const·jobsAt·=·lines.indexOf("jobs:");
+    15 15 │     const secretLines = lines
+    16 16 │       .map((line, index) => ({ line, index }))
+  
+
+Skipped 1 suggested fixes.
+If you wish to apply the suggested (unsafe) fixes, use the command biome check --write --unsafe
+
+Checked 2429 files in 2s. No fixes applied.
+Found 1 info.

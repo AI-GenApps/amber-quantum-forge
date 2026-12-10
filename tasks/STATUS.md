@@ -30,6 +30,7 @@ Last updated: manually — update when each epic is fully completed.
 - [ ] 23 — Dress Rehearsal (web game, full v1)
 - [ ] 24 — Lost Parcel Desk (web game, full v1)
 - [ ] 25 — Chess (web game, full v1)
+- [ ] 26 — Chess release (Shatranj Royale redesign, clocks, online multiplayer)
 
 ## How to read this file
 
