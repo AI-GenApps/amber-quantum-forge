@@ -77,8 +77,26 @@ export async function phoneDeeplink(ctx: Ctx, roomCode: string, session?: string
   const code = roomCode.toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(code))
     throw new UsageError(`'${roomCode}' is not a 6-character room code`);
-  await agentDevice(ctx, ["open", DEBUG_APP_BUNDLE_ID, `w3dev-ludo://room/${code}`], session);
-  ctx.out(`opened w3dev-ludo://room/${code} on the phone`);
+  // `agent-device open <app> <url>` launches the app on a physical iPhone
+  // but never delivers the URL (ludo-e2e r7 S3), so hand the link to iOS
+  // with devicectl's payload URL: cold start gets it in the scene
+  // connection options, a running app gets `openURLContexts`.
+  void session;
+  const url = `w3dev-ludo://room/${code}`;
+  const launch = await ctx.exec("xcrun", [
+    "devicectl",
+    "device",
+    "process",
+    "launch",
+    "--device",
+    DEVICE.udid,
+    "--payload-url",
+    url,
+    DEBUG_APP_BUNDLE_ID,
+  ]);
+  if (launch.code !== 0)
+    throw new Error(`devicectl deeplink failed: ${launch.stderr.trim().slice(0, 300)}`);
+  ctx.out(`opened ${url} on the phone`);
 }
 
 export function readPubspecVersion(pubspec: string): string {

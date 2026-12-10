@@ -40,8 +40,7 @@ final class _LocalServer {
     return local;
   }
 
-  Uri uri(String path) =>
-      Uri.parse('http://127.0.0.1:${_server.port}$path');
+  Uri uri(String path) => Uri.parse('http://127.0.0.1:${_server.port}$path');
 
   Future<void> close() => _server.close(force: true);
 }
@@ -169,10 +168,7 @@ void main() {
       });
       final watch = Stopwatch()..start();
       await expectLater(
-        _get(
-          transport,
-          Uri.parse('http://127.0.0.1:${raw.port}/stalled-body'),
-        ),
+        _get(transport, Uri.parse('http://127.0.0.1:${raw.port}/stalled-body')),
         throwsA(
           isA<LudoTransportException>().having(
             (e) => e.message,
@@ -188,7 +184,8 @@ void main() {
       expect(transport.inFlightCountForTest, 0);
       expect(
         logs.any(
-          (l) => l.contains('http GET /stalled-body') &&
+          (l) =>
+              l.contains('http GET /stalled-body') &&
               l.contains('failed-in=body'),
         ),
         isTrue,
@@ -210,12 +207,15 @@ void main() {
       );
     });
 
-    test('a normal request succeeds and reuses its pooled connection', () async {
-      final first = await _get(transport, server.uri('/ok'));
-      final second = await _get(transport, server.uri('/ok'));
-      expect(first.statusCode, 200);
-      expect(jsonDecode(second.body), {'ok': true});
-    });
+    test(
+      'a normal request succeeds and reuses its pooled connection',
+      () async {
+        final first = await _get(transport, server.uri('/ok'));
+        final second = await _get(transport, server.uri('/ok'));
+        expect(first.statusCode, 200);
+        expect(jsonDecode(second.body), {'ok': true});
+      },
+    );
 
     test('foregrounding aborts requests started before backgrounding at once, '
         'and new requests use a fresh pool', () async {
@@ -243,25 +243,31 @@ void main() {
       expect(watch.elapsedMilliseconds, lessThan(1000));
       final fresh = await _get(transport, server.uri('/ok'));
       expect(fresh.statusCode, 200);
-      expect(logs.any((l) => l.contains('http foregrounded aborted=1')), isTrue);
+      expect(
+        logs.any((l) => l.contains('http foregrounded aborted=1')),
+        isTrue,
+      );
     });
 
-    test('a request started after backgrounding survives foregrounding', () async {
-      server.handlers['/slow'] = (request) async {
-        await Future<void>.delayed(const Duration(milliseconds: 150));
-        request.response.write('{"slow":true}');
-        await request.response.close();
-      };
-      transport.onAppBackgrounded();
-      final pending = _get(
-        transport,
-        server.uri('/slow'),
-        timeout: const Duration(seconds: 5),
-      );
-      await Future<void>.delayed(const Duration(milliseconds: 20));
-      transport.onAppForegrounded();
-      expect((await pending).statusCode, 200);
-    });
+    test(
+      'a request started after backgrounding survives foregrounding',
+      () async {
+        server.handlers['/slow'] = (request) async {
+          await Future<void>.delayed(const Duration(milliseconds: 150));
+          request.response.write('{"slow":true}');
+          await request.response.close();
+        };
+        transport.onAppBackgrounded();
+        final pending = _get(
+          transport,
+          server.uri('/slow'),
+          timeout: const Duration(seconds: 5),
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        transport.onAppForegrounded();
+        expect((await pending).statusCode, 200);
+      },
+    );
   });
 
   group('LudoGateway hard deadline', () {
@@ -275,47 +281,50 @@ void main() {
       transportDeadlineGrace: const Duration(milliseconds: 50),
     );
 
-    test('a transport that never completes is cut off by the gateway', () async {
-      final never = _NeverTransport();
-      final watch = Stopwatch()..start();
-      await expectLater(
-        gatewayOn(never).getWallet(gameToken: 'token'),
-        throwsA(isA<LudoTransportException>()),
-      );
-      expect(watch.elapsedMilliseconds, lessThan(1000));
-      expect(
-        logs.any((l) => l.startsWith('ludo-net: GET wallet ERR')),
-        isTrue,
-      );
-    });
+    test(
+      'a transport that never completes is cut off by the gateway',
+      () async {
+        final never = _NeverTransport();
+        final watch = Stopwatch()..start();
+        await expectLater(
+          gatewayOn(never).getWallet(gameToken: 'token'),
+          throwsA(isA<LudoTransportException>()),
+        );
+        expect(watch.elapsedMilliseconds, lessThan(1000));
+        expect(
+          logs.any((l) => l.startsWith('ludo-net: GET wallet ERR')),
+          isTrue,
+        );
+      },
+    );
 
-    test('a poll loop keeps its cadence after a request that never completes',
-        () async {
-      final fixture =
-          jsonDecode(
-                File('test/fixtures/ludo_route_fixture.json').readAsStringSync(),
-              )
-              as Map<String, Object?>;
-      final hanging = _FirstHangsTransport({
-        'match_view': _matchViewWire(fixture),
-      });
-      final source = PollingMatchStateSource(
-        gateway: gatewayOn(hanging),
-        matchId: 'match-1',
-        gameToken: 'token',
-        pollInterval: const Duration(milliseconds: 30),
-      );
-      addTearDown(source.dispose);
-      final connected = <bool>[];
-      final views = <LudoMatchView>[];
-      source.connected.listen(connected.add);
-      source.states.listen(views.add);
+    test(
+      'a poll loop keeps its cadence after a request that never completes',
+      () async {
+        final fixture = jsonDecode(
+          File('test/fixtures/ludo_route_fixture.json').readAsStringSync(),
+        ) as Map<String, Object?>;
+        final hanging = _FirstHangsTransport({
+          'match_view': _matchViewWire(fixture),
+        });
+        final source = PollingMatchStateSource(
+          gateway: gatewayOn(hanging),
+          matchId: 'match-1',
+          gameToken: 'token',
+          pollInterval: const Duration(milliseconds: 30),
+        );
+        addTearDown(source.dispose);
+        final connected = <bool>[];
+        final views = <LudoMatchView>[];
+        source.connected.listen(connected.add);
+        source.states.listen(views.add);
 
-      // The hung first poll is dropped at ~150 ms; later ticks then land.
-      await Future<void>.delayed(const Duration(milliseconds: 600));
-      expect(hanging.calls, greaterThan(3));
-      expect(views, isNotEmpty);
-      expect(connected, [false, true]);
-    });
+        // The hung first poll is dropped at ~150 ms; later ticks then land.
+        await Future<void>.delayed(const Duration(milliseconds: 600));
+        expect(hanging.calls, greaterThan(3));
+        expect(views, isNotEmpty);
+        expect(connected, [false, true]);
+      },
+    );
   });
 }

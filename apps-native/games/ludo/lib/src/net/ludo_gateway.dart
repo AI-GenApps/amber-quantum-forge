@@ -14,6 +14,7 @@ library;
 import 'ludo_active_match_models.dart';
 import 'ludo_command_models.dart';
 import 'ludo_http.dart';
+import 'ludo_http_cupertino.dart';
 import 'ludo_match_models.dart';
 import 'ludo_net_log.dart';
 import 'ludo_rewards_models.dart';
@@ -416,7 +417,7 @@ final class LudoGateway {
     required this.config,
     LudoHttpTransport? transport,
     this.transportDeadlineGrace = const Duration(seconds: 2),
-  }) : transport = transport ?? DartIoLudoHttpTransport();
+  }) : transport = transport ?? createDefaultLudoHttpTransport();
 
   final LudoNetworkConfig config;
   final LudoHttpTransport transport;

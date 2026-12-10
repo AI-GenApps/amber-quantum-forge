@@ -151,7 +151,7 @@ The device name, UDID and signing team are constants in
   `54GU9HH6YU`), installs the `Runner.app` with `xcrun devicectl`, and launches
   `app.w3dev.ludo.debug`. Flutter must be on `PATH`
   (`export PATH="/Users/ashutosh/flutter/bin:$PATH"`); the command prepends it.
-- `phone deeplink` runs `agent-device open "w3dev-ludo://room/<code>" --platform ios --device "<iPhone>"`.
+- `phone deeplink` runs `xcrun devicectl device process launch --device <udid> --payload-url "w3dev-ludo://room/<code>" app.w3dev.ludo.debug`. `agent-device open <url>` launches the app on a physical iPhone without delivering the URL, so it is not used. `--session` is accepted and ignored.
 - `phone turn` reads the match as the observer (a CLI player seated in the match),
   checks it is the phone seat's turn (exit code 3 otherwise), presses
   `ludo-roll-dice`, polls until the roll lands, then, if a move is legal, presses

@@ -540,8 +540,27 @@ final class LudoOnlineController {
   Future<LudoOnlineMatchReadyResult> resumeMatch({
     required String matchId,
   }) async {
-    final token = await _gameToken();
-    final ready = await _readyMatch(matchId: matchId, token: token);
+    // One retry on a transport failure: right after a relaunch the first
+    // read often lands on a cold or flaky connection (ludo-e2e r9 S10, the
+    // first Resume tap failed and the second worked).
+    LudoOnlineMatchReadyResult? ready;
+    for (var attempt = 1; ; attempt++) {
+      try {
+        final token = await _gameToken();
+        ready = await _readyMatch(matchId: matchId, token: token);
+        break;
+      } on Object catch (error) {
+        // Minting the game token reports a transport error as a network
+        // LudoAuthFailure; the match read reports it as-is. Both are
+        // read-only, so retrying cannot seat or charge anyone.
+        final transient =
+            error is LudoTransportException ||
+            (error is LudoAuthFailure &&
+                error.reason == LudoAuthFailureReason.network);
+        if (!transient || attempt >= 2) rethrow;
+        ludoNetLog('state resume-retry after ${error.runtimeType}');
+      }
+    }
     if (ready == null) {
       throw StateError('Match $matchId is still waiting for players');
     }

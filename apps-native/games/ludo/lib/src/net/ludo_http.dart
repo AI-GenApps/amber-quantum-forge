@@ -123,7 +123,9 @@ final class DartIoLudoHttpTransport
     final retired = _retiredClients.toSet();
     var aborted = 0;
     for (final call in _inFlight.toList()) {
-      if (!retired.contains(call.client)) continue;
+      // Pre-background requests, and any request whose deadline passed
+      // while iOS had the process suspended (its timer was frozen too).
+      if (!retired.contains(call.client) && !call.overdue) continue;
       aborted += 1;
       call.fail(
         const LudoTransportException('Request aborted: app was backgrounded'),
@@ -133,7 +135,9 @@ final class DartIoLudoHttpTransport
       client.close(force: true);
     }
     _retiredClients.clear();
-    ludoNetLog('http foregrounded aborted=$aborted pools-closed=${retired.length}');
+    ludoNetLog(
+      'http foregrounded aborted=$aborted pools-closed=${retired.length}',
+    );
   }
 
   @override
@@ -152,7 +156,7 @@ final class DartIoLudoHttpTransport
         const LudoTransportException('Request body is too large'),
       );
     }
-    final call = _LudoHttpCall(_client, '$method ${uri.path}');
+    final call = _LudoHttpCall(_client, '$method ${uri.path}', timeout);
     _inFlight.add(call);
     final deadline = Timer(timeout, () {
       call.fail(
@@ -261,10 +265,11 @@ final class DartIoLudoHttpTransport
 /// deadline) and, on failure, aborts the underlying [HttpClientRequest] so
 /// its socket is destroyed instead of left reading a stalled body.
 final class _LudoHttpCall {
-  _LudoHttpCall(this.client, this.label);
+  _LudoHttpCall(this.client, this.label, this.timeout);
 
   final HttpClient client;
   final String label;
+  final Duration timeout;
   final _completer = Completer<LudoHttpResponse>();
   final _watch = Stopwatch()..start();
   final _marks = <String, int>{};
@@ -279,6 +284,10 @@ final class _LudoHttpCall {
   Future<LudoHttpResponse> get future => _completer.future;
   bool get isDone => _completer.isCompleted;
   Duration get elapsed => _watch.elapsed;
+
+  /// Elapsed time has reached the timeout (e.g. the deadline timer was
+  /// frozen while iOS suspended the app).
+  bool get overdue => _watch.elapsed >= timeout;
 
   void mark(String name) => _marks[name] = _watch.elapsedMilliseconds;
 

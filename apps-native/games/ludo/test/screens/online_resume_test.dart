@@ -204,15 +204,46 @@ void main() {
       expect(call.$3, 'Bearer game-token-1');
     });
 
-    test('resumeMatch builds the same launch result a finished wait does', () async {
-      final transport = _transport([]);
-      final ready = await _client(
-        transport,
-      ).onlineController.resumeMatch(matchId: 'match-1');
+    test(
+      'resumeMatch builds the same launch result a finished wait does',
+      () async {
+        final transport = _transport([]);
+        final ready = await _client(transport).onlineController
+            .resumeMatch(matchId: 'match-1');
+        expect(ready.matchId, 'match-1');
+        expect(ready.localSeat, 0);
+        expect(ready.gameToken, 'game-token-1');
+        expect(ready.wireMatchState.players, hasLength(2));
+      },
+    );
+    test('resumeMatch retries once after a transport failure', () async {
+      final transport = _FlakyOnce(_transport([]), 'GET matches/match-1');
+      final ready = await _client(transport).onlineController
+          .resumeMatch(matchId: 'match-1');
       expect(ready.matchId, 'match-1');
-      expect(ready.localSeat, 0);
-      expect(ready.gameToken, 'game-token-1');
-      expect(ready.wireMatchState.players, hasLength(2));
+      expect(transport.failures, 1);
+    });
+
+    test('resumeMatch retries once when minting the game token fails on '
+        'the network', () async {
+      final transport = _FlakyOnce(_transport([]), 'POST session');
+      final ready = await _client(transport).onlineController
+          .resumeMatch(matchId: 'match-1');
+      expect(ready.matchId, 'match-1');
+      expect(transport.failures, 1);
+    });
+
+    test('resumeMatch gives up after a second transport failure', () async {
+      final transport = _FlakyOnce(
+        _transport([]),
+        'GET matches/match-1',
+        times: 2,
+      );
+      await expectLater(
+        _client(transport).onlineController.resumeMatch(matchId: 'match-1'),
+        throwsA(isA<LudoTransportException>()),
+      );
+      expect(transport.failures, 2);
     });
   });
 
@@ -316,4 +347,40 @@ void main() {
       semantics.dispose();
     });
   });
+}
+
+/// Fails the first [times] requests for [key] with a transport error, then
+/// delegates.
+final class _FlakyOnce implements LudoHttpTransport {
+  _FlakyOnce(this.inner, this.key, {this.times = 1});
+
+  final LudoHttpTransport inner;
+  final String key;
+  final int times;
+  int failures = 0;
+
+  @override
+  Future<LudoHttpResponse> send({
+    required String method,
+    required Uri uri,
+    required Map<String, String> headers,
+    required Object? body,
+    required Duration timeout,
+    required int maxRequestBytes,
+    required int maxResponseBytes,
+  }) {
+    if (ludoRequestKey(method, uri) == key && failures < times) {
+      failures += 1;
+      return Future.error(const LudoTransportException('flaky'));
+    }
+    return inner.send(
+      method: method,
+      uri: uri,
+      headers: headers,
+      body: body,
+      timeout: timeout,
+      maxRequestBytes: maxRequestBytes,
+      maxResponseBytes: maxResponseBytes,
+    );
+  }
 }

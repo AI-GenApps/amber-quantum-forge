@@ -161,9 +161,7 @@ final class LudoAuthController {
       await _exchangeAndSession(firebaseUser, step: step);
       return _gameToken!;
     } finally {
-      ludoNetLog(
-        'auth mint ${total.elapsedMilliseconds}ms ${steps.join(' ')}',
-      );
+      ludoNetLog('auth mint ${total.elapsedMilliseconds}ms ${steps.join(' ')}');
     }
   }
 

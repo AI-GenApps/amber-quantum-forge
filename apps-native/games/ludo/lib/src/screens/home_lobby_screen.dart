@@ -877,7 +877,9 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
       ludoNetLog('state resume-failed ${error.runtimeType}');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Couldn't reopen the match. Try again.")),
+          const SnackBar(
+            content: Text("Couldn't reopen the match. Try again."),
+          ),
         );
       }
     } finally {
