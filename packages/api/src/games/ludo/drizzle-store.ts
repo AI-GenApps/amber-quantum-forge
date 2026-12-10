@@ -3,6 +3,7 @@ import {
   db,
   eq,
   ludoCommands,
+  ludoDebugDice,
   ludoEvents,
   ludoMatches,
   ludoMatchmakingTickets,
@@ -14,6 +15,7 @@ import {
   LUDO_STATE_SCHEMA_VERSION,
   LUDO_STORE_APP_ID,
   type LudoCommandRow,
+  type LudoDebugDiceRow,
   type LudoEventRow,
   type LudoMatchmakingTicketRow,
   type LudoMatchRow,
@@ -69,6 +71,14 @@ export class DrizzleLudoStore implements LudoStore {
         working.matchmakingTickets,
       );
       await syncRooms(transaction, environment, before.rooms, working.rooms);
+      if (environment !== "production") {
+        await syncDebugDice(
+          transaction,
+          environment,
+          before.debugDice ?? [],
+          working.debugDice ?? [],
+        );
+      }
       return result;
     });
   }
@@ -119,6 +129,11 @@ async function selectState(
       .from(ludoRooms)
       .where(and(eq(ludoRooms.appId, LUDO_STORE_APP_ID), eq(ludoRooms.environment, environment))),
   ]);
+  // The scripted-dice table is DEBUG/STAGING-ONLY: production never reads (or
+  // writes) it, so a production deploy cannot even be affected by a missing
+  // `ludo_debug_dice` migration.
+  const debugDice =
+    environment === "production" ? [] : await selectDebugDice(transaction, environment);
   return {
     schemaVersion: LUDO_STATE_SCHEMA_VERSION,
     matches: matches.map(rowToMatch),
@@ -127,7 +142,51 @@ async function selectState(
     commands: commands.map(rowToCommand),
     matchmakingTickets: matchmakingTickets.map(rowToTicket),
     rooms: rooms.map(rowToRoom),
+    debugDice,
   };
+}
+
+/** PostgreSQL `undefined_table` (SQLSTATE 42P01), possibly wrapped in a cause. */
+function isUndefinedTableError(error: unknown): boolean {
+  for (let current = error, depth = 0; current && depth < 4; depth += 1) {
+    if ((current as { code?: unknown }).code === "42P01") return true;
+    current = (current as { cause?: unknown }).cause;
+  }
+  return false;
+}
+
+/**
+ * Reads the debug/staging scripted-dice queues inside a savepoint. When
+ * migration 0012 (`ludo_debug_dice`) has not been applied yet, deploying this
+ * code first must not take every debug/staging request down with it (the
+ * failed SELECT would otherwise abort the whole transaction and surface as a
+ * 503 `ludo_unavailable`): the queue is then simply empty. The savepoint keeps
+ * the surrounding transaction usable after the failed statement. Writing a
+ * queue (admin dice endpoint) still fails until the migration is applied.
+ */
+async function selectDebugDice(
+  transaction: LudoDrizzleTransaction,
+  environment: LudoEnvironment,
+): Promise<LudoDebugDiceRow[]> {
+  try {
+    return await transaction.transaction(async (savepoint) =>
+      (
+        await savepoint
+          .select()
+          .from(ludoDebugDice)
+          .where(
+            and(
+              eq(ludoDebugDice.appId, LUDO_STORE_APP_ID),
+              eq(ludoDebugDice.environment, environment),
+            ),
+          )
+      ).map(rowToDebugDice),
+    );
+  } catch (cause) {
+    if (!isUndefinedTableError(cause)) throw cause;
+    console.warn(JSON.stringify({ event: "ludo_debug_dice_table_missing", environment }));
+    return [];
+  }
 }
 
 function iso(value: unknown): string {
@@ -233,6 +292,20 @@ function rowToRoom(row: Record<string, unknown>): LudoRoomRow {
   };
 }
 
+function rowToDebugDice(row: Record<string, unknown>): LudoDebugDiceRow {
+  const values = Array.isArray(row.values)
+    ? (row.values as unknown[]).filter(
+        (v): v is number => typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 6,
+      )
+    : [];
+  return {
+    matchId: row.matchId as string,
+    environment: row.environment as LudoEnvironment,
+    values,
+    updatedAt: iso(row.updatedAt),
+  };
+}
+
 function byKey<T>(rows: T[], key: (row: T) => string): Map<string, T> {
   return new Map(rows.map((row) => [key(row), row]));
 }
@@ -243,6 +316,7 @@ const eventKey = (row: LudoEventRow) => `${row.matchId}\u0000${row.sequence}`;
 const commandKey = (row: LudoCommandRow) => `${row.matchId}\u0000${row.idempotencyKey}`;
 const ticketKey = (row: LudoMatchmakingTicketRow) => row.ticketId;
 const roomKey = (row: LudoRoomRow) => row.roomCode;
+const debugDiceKey = (row: LudoDebugDiceRow) => row.matchId;
 
 async function syncMatches(
   transaction: LudoDrizzleTransaction,
@@ -511,6 +585,46 @@ async function syncRooms(
       .values(values)
       .onConflictDoUpdate({
         target: [ludoRooms.appId, ludoRooms.environment, ludoRooms.roomCode],
+        set: values,
+      });
+  }
+}
+
+async function syncDebugDice(
+  transaction: LudoDrizzleTransaction,
+  environment: LudoEnvironment,
+  before: LudoDebugDiceRow[],
+  after: LudoDebugDiceRow[],
+): Promise<void> {
+  const beforeByKey = byKey(before, debugDiceKey);
+  const afterByKey = byKey(after, debugDiceKey);
+  for (const row of before) {
+    if (!afterByKey.has(debugDiceKey(row)))
+      await transaction
+        .delete(ludoDebugDice)
+        .where(
+          and(
+            eq(ludoDebugDice.appId, LUDO_STORE_APP_ID),
+            eq(ludoDebugDice.environment, environment),
+            eq(ludoDebugDice.matchId, row.matchId),
+          ),
+        );
+  }
+  for (const row of after) {
+    const existing = beforeByKey.get(debugDiceKey(row));
+    if (existing && JSON.stringify(existing) === JSON.stringify(row)) continue;
+    const values = {
+      appId: LUDO_STORE_APP_ID,
+      environment,
+      matchId: row.matchId,
+      values: row.values,
+      updatedAt: toDate(row.updatedAt),
+    };
+    await transaction
+      .insert(ludoDebugDice)
+      .values(values)
+      .onConflictDoUpdate({
+        target: [ludoDebugDice.appId, ludoDebugDice.environment, ludoDebugDice.matchId],
         set: values,
       });
   }

@@ -373,3 +373,64 @@ describe("Turn timeout enforcement (service integration)", () => {
     expect(state.matchState.winnerOrder[0]).toBe(1);
   });
 });
+
+describe("Turn timeout after a completed move (replay regression)", () => {
+  // Live smoke on 2026-12-09: a turn timeout recorded directly after a
+  // `token_moved` event was swallowed by `replay()` (its post-move "skip the
+  // regenerated events" loop ate the `turn_timed_out` too), so a read reported
+  // the timed-out seat as still on turn while the cached `current_turn_seat`
+  // had already advanced -> every command from that seat was `ludo_wrong_turn`.
+  async function playToBobsTurnAfterAMove(store: InMemoryLudoStore) {
+    const created = await createMatch(
+      store,
+      ENVIRONMENT,
+      { subject: "alice", mode: "classic", seats: 2, idempotencyKey: "create" },
+      "direct",
+    );
+    const matchId = created.matchState.matchId;
+    await joinMatch(store, ENVIRONMENT, { subject: "bob", matchId, idempotencyKey: "join" });
+    const diceSource = new ScriptedDiceSource([6, 3]);
+    const step = (subject: string, command: Record<string, unknown>, key: string) =>
+      processCommand(
+        store,
+        ENVIRONMENT,
+        subject,
+        { ...command, matchId, idempotencyKey: key } as never,
+        { diceSource },
+      );
+    await step("alice", { type: "roll_dice" }, "a-roll-1"); // 6: yard exit available
+    await step("alice", { type: "move_token", tokenId: 0 }, "a-move-1"); // bonus roll
+    await step("alice", { type: "roll_dice" }, "a-roll-2"); // 3
+    const moved = await step("alice", { type: "move_token", tokenId: 0 }, "a-move-2");
+    expect(moved.matchState.currentPlayerIndex).toBe(1); // bob's turn, last event is token_moved
+    return { matchId };
+  }
+
+  it("a read after the mover times out reports the next seat, matching the cached turn seat", async () => {
+    const store = new InMemoryLudoStore();
+    const { matchId } = await playToBobsTurnAfterAMove(store);
+    await store.transact(ENVIRONMENT, async (state) => {
+      const row = state.matches.find((m) => m.matchId === matchId);
+      if (row) row.turnDeadlineAt = PAST_DEADLINE;
+      return undefined;
+    });
+
+    const result = await getMatchState(store, ENVIRONMENT, "alice", matchId);
+    const row = store.snapshot(ENVIRONMENT).matches.find((m) => m.matchId === matchId);
+    expect(row?.currentTurnSeat).toBe(0);
+    expect(result.matchState.currentPlayerIndex).toBe(0);
+
+    // Re-reading (a fresh replay of the whole log) must agree, and the seat the
+    // read reports must be able to act (no ludo_wrong_turn).
+    const again = await getMatchState(store, ENVIRONMENT, "alice", matchId);
+    expect(again.matchState.currentPlayerIndex).toBe(0);
+    const rolled = await processCommand(
+      store,
+      ENVIRONMENT,
+      "alice",
+      { type: "roll_dice", matchId, idempotencyKey: "a-roll-3" },
+      { diceSource: new ScriptedDiceSource([2]) },
+    );
+    expect(rolled.matchState.status).toBe("active");
+  });
+});

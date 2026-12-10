@@ -1,4 +1,5 @@
 import type { GameTokenVerifier } from "../tokens";
+import type { LudoAdminAuthorizer } from "./admin-auth";
 import type { AdMobVerifierKeyProvider } from "./admob-ssv";
 import type { LudoEconomyStore } from "./economy-store";
 import type { MatchViewPublisher } from "./match-view-publisher";
@@ -40,4 +41,8 @@ export interface LudoRouteDependencies {
    * callbacks grant coins or diamonds. When set, the signed `ad_unit` decides
    * the reward type; when unset, `custom_data` does (never in production). */
   admobAdUnitIds?: { coins?: string; diamonds?: string };
+  /** DEBUG/STAGING-ONLY admin routes (`admin-routes.ts`): decides whether an
+   * API-token uid is an admin. Optional; defaults to the Firebase-claim /
+   * `ADMIN_UIDS` authorizer. Tests inject a fake. */
+  adminAuthorizer?: LudoAdminAuthorizer;
 }

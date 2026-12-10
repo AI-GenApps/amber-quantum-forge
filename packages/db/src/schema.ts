@@ -344,6 +344,30 @@ export const ludoCommands = pgTable(
   ],
 );
 
+// DEBUG/STAGING-ONLY scripted dice queue (Ludo M2b E2E tooling). One row per
+// match holding the FIFO list of die values the next `roll_dice` commands
+// consume. The check constraint makes it impossible to even store a row for
+// production, on top of the service-level production gate.
+export const ludoDebugDice = pgTable(
+  "ludo_debug_dice",
+  {
+    appId: text("app_id").notNull(),
+    environment: text("environment").notNull(),
+    matchId: text("match_id").notNull(),
+    values: jsonb("values").$type<number[]>().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.appId, table.environment, table.matchId] }),
+    foreignKey({
+      columns: [table.appId, table.environment, table.matchId],
+      foreignColumns: [ludoMatches.appId, ludoMatches.environment, ludoMatches.matchId],
+      name: "ludo_debug_dice_match_fk",
+    }).onDelete("cascade"),
+    check("ludo_debug_dice_environment_check", sql`"environment" IN ('debug', 'staging')`),
+  ],
+);
+
 export const ludoMatchmakingTickets = pgTable(
   "ludo_matchmaking_tickets",
   {

@@ -440,8 +440,16 @@ export function replay(
       state = moveResult.state;
       index++;
       // Skip the capture/finished/matchFinished events this move itself
-      // regenerated; they are not separately replayed.
-      while (index < events.length && events[index].type !== "diceRolled") {
+      // regenerated; they are not separately replayed. Stop at a
+      // `turnTimedOut` too: it is a separate transition recorded by the
+      // timeout path, and skipping it would leave the timed-out seat on turn
+      // here while the cached `current_turn_seat` had already advanced
+      // (every command from that seat then failed `ludo_wrong_turn`).
+      while (
+        index < events.length &&
+        events[index].type !== "diceRolled" &&
+        events[index].type !== "turnTimedOut"
+      ) {
         index++;
       }
     } else {

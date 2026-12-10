@@ -7,6 +7,7 @@ import {
   signGameToken,
 } from "../tokens";
 import { isGameEnvironment } from "../validation";
+import { registerLudoAdminRoutes } from "./admin-routes";
 import type { LudoEnvironment, LudoSession } from "./contracts";
 import { LUDO_APP_ID, LUDO_CONTRACT_VERSION } from "./contracts";
 import { resolveMatchViewPublisher } from "./dependencies";
@@ -209,7 +210,7 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         environment,
         auth.session.subject,
         matchId,
-        { economyStore },
+        { matchViewPublisher, economyStore },
       );
       return c.json({ match_state: toWireMatchState(result.matchState) }, 200);
     } catch (cause) {
@@ -245,7 +246,7 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         environment,
         auth.session.subject,
         matchId,
-        { economyStore },
+        { matchViewPublisher, economyStore },
       );
       return c.json({ match_view: matchViewToWire(result.matchView) }, 200);
     } catch (cause) {
@@ -543,6 +544,8 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
   // Task 26h: AdMob SSV callback (`POST|GET /:environment/ads/rewarded/callback`)
   // and the rewarded-ad status read model.
   registerLudoRewardedAdsRoutes(routes, dependencies, economyStore, authenticateGameToken);
+  // DEBUG/STAGING-ONLY admin routes for E2E testing (always 404 in production).
+  registerLudoAdminRoutes(routes, dependencies, economyStore, matchViewPublisher);
 
   return routes;
 }

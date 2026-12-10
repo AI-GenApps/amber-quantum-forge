@@ -63,7 +63,22 @@ export class LudoError extends Error {
 
 export function asLudoError(error: unknown): LudoError {
   if (error instanceof LudoError) return error;
-  return new LudoError(503, "ludo_unavailable", "Ludo service is unavailable");
+  const wrapped = new LudoError(503, "ludo_unavailable", "Ludo service is unavailable");
+  // The client only ever sees the opaque 503 + `diagnostic_id`; without this
+  // line the real exception was lost (Vercel runtime logs were empty for a
+  // 503 that took a day to root-cause). Log the cause server-side, keyed by
+  // the same `diagnostic_id`. Only name/message/stack are logged - never the
+  // request, headers or tokens.
+  console.error(
+    JSON.stringify({
+      event: "ludo_unexpected_error",
+      diagnostic_id: wrapped.diagnosticId,
+      name: error instanceof Error ? error.name : typeof error,
+      message: (error instanceof Error ? error.message : String(error)).slice(0, 500),
+      stack: error instanceof Error ? error.stack?.split("\n").slice(0, 8).join("\n") : undefined,
+    }),
+  );
+  return wrapped;
 }
 
 // ---------------------------------------------------------------------------

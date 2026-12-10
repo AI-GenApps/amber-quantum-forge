@@ -19,6 +19,7 @@ import {
   type LudoLedgerAppendInput,
   type LudoLedgerAppendResult,
 } from "./economy-store";
+import { pgLockKey } from "./economy-store-keys";
 
 type LudoEconomyDrizzleTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -45,7 +46,7 @@ export async function lockSubjectWallet(
   environment: LudoEnvironment,
   subject: string,
 ): Promise<void> {
-  const lockKey = `${LUDO_ECONOMY_STORE_APP_ID}\u0000${environment}\u0000${subject}\u0000wallet`;
+  const lockKey = pgLockKey(LUDO_ECONOMY_STORE_APP_ID, environment, subject, "wallet");
   await transaction.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${lockKey})::bigint)`);
 }
 

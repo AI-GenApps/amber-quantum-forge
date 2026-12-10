@@ -77,6 +77,18 @@ export interface LudoRoomRow {
   expiresAt: string;
 }
 
+/**
+ * DEBUG/STAGING-ONLY scripted dice queue for one match (see
+ * `debug-dice.ts`). Never loaded or written for `"production"`.
+ */
+export interface LudoDebugDiceRow {
+  matchId: string;
+  environment: LudoEnvironment;
+  /** FIFO die values (each `1..6`) the next `roll_dice` commands consume. */
+  values: number[];
+  updatedAt: string;
+}
+
 export interface LudoState {
   schemaVersion: typeof LUDO_STATE_SCHEMA_VERSION;
   matches: LudoMatchRow[];
@@ -85,6 +97,9 @@ export interface LudoState {
   commands: LudoCommandRow[];
   matchmakingTickets: LudoMatchmakingTicketRow[];
   rooms: LudoRoomRow[];
+  /** Optional so states built before the debug tooling existed stay valid;
+   * readers use `state.debugDice ?? []`. Always absent/empty in production. */
+  debugDice?: LudoDebugDiceRow[];
 }
 
 export interface LudoStore {

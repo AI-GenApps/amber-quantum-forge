@@ -29,6 +29,7 @@ import type {
   LudoMode,
   LudoMatchState as WireMatchState,
 } from "./contracts";
+import { ScriptedFirstDiceSource } from "./debug-dice";
 import { CsprngDiceSource } from "./dice";
 import { getEconomyConfig, type LudoCoinTableTier } from "./economy-config";
 import {
@@ -60,8 +61,8 @@ import {
   reconstructEngineState,
 } from "./match-view";
 import type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
-import type { LudoMatchRow, LudoStore } from "./store";
-import { applyLazyTimeout } from "./sweep";
+import { type LudoMatchRow, type LudoState, LudoStorageError, type LudoStore } from "./store";
+import { applyLazyUpdates } from "./sweep";
 import { computeTurnDeadline } from "./timeout";
 
 export type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
@@ -395,11 +396,23 @@ export async function processCommand(
         command.matchId,
         command.idempotencyKey,
         "roll_dice",
-        (matchState) => {
+        (matchState, state) => {
           if (matchState.phase !== "awaitingRoll") {
             throw new LudoWrongPhaseError("The match is not awaiting a roll");
           }
-          const result = rollDice(matchState, diceSource);
+          // DEBUG/STAGING-ONLY: an admin-queued scripted die (see
+          // `debug-dice.ts`) wins over the normal source; it is popped
+          // inside this very transaction and never consumed in production.
+          const result = rollDice(
+            matchState,
+            new ScriptedFirstDiceSource(
+              state,
+              environment,
+              command.matchId,
+              new Date().toISOString(),
+              diceSource,
+            ),
+          );
           return {
             next: result.state,
             events: result.events,
@@ -472,7 +485,7 @@ async function applyGameplayCommand(
   matchId: string,
   idempotencyKey: string,
   commandType: "roll_dice" | "move_token",
-  apply: (matchState: EngineMatchState) => EngineTransition,
+  apply: (matchState: EngineMatchState, state: LudoState) => EngineTransition,
   dependencies: LudoServiceDependencies = {},
 ): Promise<LudoCommandResult> {
   const result = await store.transact(environment, async (state) => {
@@ -481,10 +494,11 @@ async function applyGameplayCommand(
 
     // Lazy enforcement (task 19): before anything else, resolve any turn
     // that has already timed out — including, potentially, the very turn
-    // this command is trying to act on.
+    // this command is trying to act on — and play any bot turns that are
+    // due (bot-mover.ts), so this command sees the up-to-date turn order.
     const now = new Date().toISOString();
     const allPlayerRows = state.players.filter((p) => p.matchId === matchId);
-    applyLazyTimeout(state, row, allPlayerRows, now);
+    applyLazyUpdates(state, row, allPlayerRows, now, dependencies.diceSource);
 
     const existingCommand = state.commands.find(
       (c) => c.matchId === matchId && c.idempotencyKey === idempotencyKey,
@@ -501,7 +515,7 @@ async function applyGameplayCommand(
     if (row.currentTurnSeat !== seat) throw new LudoWrongTurnError();
 
     const matchState = reconstructEngineState(row, allPlayerRows, state.events);
-    const { next, events, resultSummary } = apply(matchState);
+    const { next, events, resultSummary } = apply(matchState, state);
 
     appendEvents(state, row, events, now);
     row.phase = ENGINE_PHASE_TO_WIRE[next.phase];
@@ -571,7 +585,13 @@ async function claimTimeout(
     if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
 
     const now = new Date().toISOString();
-    const applied = applyLazyTimeout(state, row, playerRows, now);
+    const { timedOut: applied } = applyLazyUpdates(
+      state,
+      row,
+      playerRows,
+      now,
+      dependencies.diceSource,
+    );
     if (!applied) throw new LudoTimeoutNotElapsedError();
 
     state.commands.push({
@@ -603,24 +623,41 @@ export async function getMatchState(
   matchId: string,
   dependencies: LudoServiceDependencies = {},
 ): Promise<{ matchState: WireMatchState }> {
-  const result = await store.transact(environment, async (state) => {
-    const row = state.matches.find((m) => m.matchId === matchId);
-    if (!row) throw new LudoMatchNotFoundError(matchId);
-    const playerRows = state.players.filter((p) => p.matchId === matchId);
-    const seat = playerRows.find((p) => p.subject === subject)?.seat;
-    if (seat === undefined) throw new LudoForbiddenSeatError();
+  // Two concurrent reads can both try to apply the same bot turn/timeout;
+  // the loser hits the store's revision guard. Re-reading then observes the
+  // winner's result, so retry a bounded number of times instead of failing a
+  // plain GET.
+  let result: { matchState: WireMatchState; botTurns: number } | undefined;
+  for (let attempt = 0; result === undefined; attempt += 1) {
+    try {
+      result = await store.transact(environment, async (state) => {
+        const row = state.matches.find((m) => m.matchId === matchId);
+        if (!row) throw new LudoMatchNotFoundError(matchId);
+        const playerRows = state.players.filter((p) => p.matchId === matchId);
+        const seat = playerRows.find((p) => p.subject === subject)?.seat;
+        if (seat === undefined) throw new LudoForbiddenSeatError();
 
-    const now = new Date().toISOString();
-    applyLazyTimeout(state, row, playerRows, now);
+        const now = new Date().toISOString();
+        const lazy = applyLazyUpdates(state, row, playerRows, now, dependencies.diceSource);
 
-    return { matchState: publicStateFor(state, row) };
-  });
+        return { matchState: publicStateFor(state, row), botTurns: lazy.botTurns };
+      });
+    } catch (cause) {
+      const conflict = cause instanceof LudoStorageError && cause.code === "ludo_match_conflict";
+      if (!conflict || attempt >= 2) throw cause;
+    }
+  }
+  // Bot turns applied by a read are real state changes nobody else has
+  // published yet, so fan them out like a command's result.
+  if (result.botTurns > 0) {
+    await publishMatchView(store, environment, result.matchState, dependencies);
+  }
   // A poll can be the first thing to observe a lazily-applied timeout, so
   // it must also be able to trigger a coin-stake match's refund/payout —
   // see `settleCoinStakeMatch`'s escrow-status idempotency guard, which
   // makes this safe to call from every observer of a status change.
   await settleCoinStakeMatch(store, environment, result.matchState, dependencies);
-  return result;
+  return { matchState: result.matchState };
 }
 
 /**

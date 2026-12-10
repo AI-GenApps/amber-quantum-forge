@@ -2,6 +2,7 @@ import { and, type db, eq, ludoXpClaims, sql } from "@repo/db";
 import type { LudoEnvironment } from "./contracts";
 import { toXpClaimRow } from "./economy-drizzle-store";
 import { LUDO_ECONOMY_STORE_APP_ID, type LudoRecordXpClaimWithCapResult } from "./economy-store";
+import { pgLockKey } from "./economy-store-keys";
 
 function toDate(value: string): Date {
   return new Date(value);
@@ -41,7 +42,12 @@ export async function recordXpClaimWithCapImpl(
     // over-serialize (briefly block unrelated subjects sharing a hash
     // bucket), they never under-serialize. The lock is released
     // automatically at commit/rollback.
-    const lockKey = `${LUDO_ECONOMY_STORE_APP_ID}\u0000${environment}\u0000${input.subject}\u0000${input.claimDate}`;
+    const lockKey = pgLockKey(
+      LUDO_ECONOMY_STORE_APP_ID,
+      environment,
+      input.subject,
+      input.claimDate,
+    );
     await transaction.execute(sql`SELECT pg_advisory_xact_lock(hashtext(${lockKey})::bigint)`);
 
     const [existing] = await transaction

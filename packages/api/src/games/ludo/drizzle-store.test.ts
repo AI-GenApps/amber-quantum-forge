@@ -3,6 +3,7 @@ import {
   Column,
   is,
   ludoCommands,
+  ludoDebugDice,
   ludoEvents,
   ludoMatches,
   ludoMatchmakingTickets,
@@ -12,7 +13,7 @@ import {
   SQL,
   StringChunk,
 } from "@repo/db";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DrizzleLudoStore } from "./drizzle-store";
 import { type LudoState, LudoStorageError } from "./store";
 
@@ -76,6 +77,9 @@ class FakeTransaction {
   readonly commands = new FakeTable(["appId", "environment", "matchId", "idempotencyKey"]);
   readonly tickets = new FakeTable(["appId", "environment", "ticketId"]);
   readonly rooms = new FakeTable(["appId", "environment", "roomCode"]);
+  readonly debugDice = new FakeTable(["appId", "environment", "matchId"]);
+  /** When set, selecting from the debug-dice table throws it. */
+  debugDiceError: unknown = null;
 
   private tableFor(table: unknown): FakeTable {
     if (table === ludoMatches) return this.matches;
@@ -84,14 +88,22 @@ class FakeTransaction {
     if (table === ludoCommands) return this.commands;
     if (table === ludoMatchmakingTickets) return this.tickets;
     if (table === ludoRooms) return this.rooms;
+    if (table === ludoDebugDice) return this.debugDice;
     throw new Error("unknown ludo table in fake transaction");
+  }
+
+  /** Mirrors Drizzle's nested transaction (a savepoint): runs inline. */
+  transaction<T>(callback: (transaction: FakeTransaction) => Promise<T>): Promise<T> {
+    return callback(this);
   }
 
   select() {
     return {
       from: (table: unknown) => ({
-        where: async (condition: unknown) =>
-          this.tableFor(table).rows.filter((row) => matchesRow(row, condition)),
+        where: async (condition: unknown) => {
+          if (table === ludoDebugDice && this.debugDiceError) throw this.debugDiceError;
+          return this.tableFor(table).rows.filter((row) => matchesRow(row, condition));
+        },
       }),
     };
   }
@@ -375,5 +387,77 @@ describe("Drizzle Ludo persistence", () => {
     }
     expect(caught).toBeInstanceOf(LudoStorageError);
     expect((caught as LudoStorageError).code).toBe("ludo_match_conflict");
+  });
+
+  it("persists the debug scripted-dice queue for debug/staging and deletes it when drained", async () => {
+    const fake = new FakeTransaction();
+    const store = new DrizzleLudoStore(fakeDatabase(fake));
+    await store.transact("debug", async (state) => {
+      state.matches.push(baseMatch());
+      state.debugDice = [
+        {
+          matchId: "match_1",
+          environment: "debug",
+          values: [6, 3],
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+      ];
+      return undefined;
+    });
+    expect(fake.debugDice.rows).toHaveLength(1);
+    expect(fake.debugDice.rows[0]?.values).toEqual([6, 3]);
+    await store.transact("debug", async (state) => {
+      expect(state.debugDice?.[0]?.values).toEqual([6, 3]);
+      state.debugDice = [];
+      return undefined;
+    });
+    expect(fake.debugDice.rows).toHaveLength(0);
+  });
+
+  it("never reads or writes the debug-dice table for production", async () => {
+    const fake = new FakeTransaction();
+    // A row that somehow exists for production must be invisible to the store.
+    fake.debugDice.rows.push({
+      appId: "ludo",
+      environment: "production",
+      matchId: "match_1",
+      values: [6, 6],
+      updatedAt: "2026-01-01T00:00:00.000Z",
+    });
+    const store = new DrizzleLudoStore(fakeDatabase(fake));
+    const state = await store.read("production", async (current) => current);
+    expect(state.debugDice).toEqual([]);
+    await store.transact("production", async (current) => {
+      current.debugDice = [
+        {
+          matchId: "match_2",
+          environment: "production",
+          values: [1],
+          updatedAt: "2026-01-01T00:00:00.000Z",
+        },
+      ];
+      return undefined;
+    });
+    expect(fake.debugDice.rows).toHaveLength(1);
+    expect(fake.debugDice.rows[0]?.matchId).toBe("match_1");
+  });
+
+  it("treats a missing ludo_debug_dice table (migration 0012 not applied yet) as an empty queue", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const fake = new FakeTransaction();
+    fake.debugDiceError = Object.assign(new Error('relation "ludo_debug_dice" does not exist'), {
+      code: "42P01",
+    });
+    const store = new DrizzleLudoStore(fakeDatabase(fake));
+    const state = await store.read("debug", async (current) => current);
+    expect(state.debugDice).toEqual([]);
+    expect(warn).toHaveBeenCalledTimes(1);
+
+    // Any other failure is still a failure.
+    fake.debugDiceError = new Error("connection reset");
+    await expect(store.read("staging", async (current) => current)).rejects.toThrow(
+      "connection reset",
+    );
+    warn.mockRestore();
   });
 });

@@ -32,6 +32,7 @@
     "games:test:tooling": "bun test --max-concurrency=1 scripts/games/*.test.ts",
     "games:parity": "bun scripts/games/parity.ts",
     "games:ludo:parity": "bun scripts/games/ludo-parity.ts",
+    "ludo:admin": "bun run scripts/games/ludo-admin/cli.ts",
     "games:qa": "bun scripts/games/qa.ts",
     "games:validate": "bun scripts/games/cli.ts validate",
     "games:validate:strict": "bun scripts/games/cli.ts validate --strict",

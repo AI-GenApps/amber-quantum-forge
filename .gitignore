@@ -96,3 +96,7 @@ apps-games/city-drive/android/app/google-services.json
 # Local agent worktrees (separate checkouts) and Flutter golden failure diffs
 .claude/worktrees/
 apps-native/games/*/test/goldens/**/failures/
+
+# Ludo admin CLI: local player tokens and device screen recordings (never commit)
+.agents/local/
+.agents/resources/**/*.mp4

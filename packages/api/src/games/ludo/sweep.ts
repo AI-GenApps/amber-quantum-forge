@@ -3,8 +3,10 @@
 /// timeout-application body used by every read/command path, and the Cron
 /// backstop sweeper (task 19) that drives it for matches nobody is polling.
 
+import { advanceBotTurns, isBotSeat, LUDO_BOT_THINK_MS } from "./bot-mover";
 import { settleCoinStakeMatch } from "./coin-stake";
 import type { LudoEnvironment } from "./contracts";
+import { CsprngDiceSource, type LudoDiceSource } from "./dice";
 import {
   appendEvents,
   ENGINE_PHASE_TO_WIRE,
@@ -13,7 +15,13 @@ import {
   reconstructEngineState,
 } from "./match-view";
 import type { LudoServiceDependencies } from "./service-types";
-import type { LudoMatchRow, LudoPlayerRow, LudoState, LudoStore } from "./store";
+import {
+  type LudoMatchRow,
+  type LudoPlayerRow,
+  type LudoState,
+  LudoStorageError,
+  type LudoStore,
+} from "./store";
 import { applyTimeoutIfExpired, computeTurnDeadline } from "./timeout";
 
 /**
@@ -89,6 +97,34 @@ export function applyLazyTimeout(
   return true;
 }
 
+export interface LazyUpdateOutcome {
+  /** Roll+move steps the server applied on behalf of bot seats. */
+  botTurns: number;
+  /** Whether a turn timeout was applied (never for a bot's turn). */
+  timedOut: boolean;
+}
+
+/**
+ * The full lazy-maintenance body every read/command/sweep path runs: first
+ * plays any bot turns that are due (`advanceBotTurns`), then applies a turn
+ * timeout — but only when the turn belongs to a human seat. A bot's pending
+ * turn never times out: the bot mover plays it as soon as its think delay
+ * has elapsed, so charging a bot seat a missed deadline would be wrong.
+ */
+export function applyLazyUpdates(
+  state: LudoState,
+  row: LudoMatchRow,
+  playerRows: readonly LudoPlayerRow[],
+  nowIso: string,
+  diceSource: LudoDiceSource = new CsprngDiceSource(),
+): LazyUpdateOutcome {
+  const botTurns = advanceBotTurns(state, row, playerRows, nowIso, diceSource);
+  if (row.status === "active" && isBotSeat(playerRows, row.currentTurnSeat)) {
+    return { botTurns, timedOut: false };
+  }
+  return { botTurns, timedOut: applyLazyTimeout(state, row, playerRows, nowIso) };
+}
+
 /**
  * Cron sweeper backstop (`GET/POST /games/ludo/cron/sweep-timeouts`,
  * task 19): scans one environment's matches for ones whose deadline has
@@ -105,25 +141,53 @@ export async function sweepTimeouts(
   dependencies: LudoServiceDependencies = {},
 ): Promise<number> {
   const nowIso = new Date().toISOString();
-  const candidateMatchIds = await store.read(environment, async (state) =>
-    state.matches
+  const botDueIso = new Date(Date.parse(nowIso) - LUDO_BOT_THINK_MS).toISOString();
+  const candidateMatchIds = await store.read(environment, async (state) => {
+    // Due for a timeout (deadline elapsed) or due for a bot move (the
+    // current seat is a bot whose think delay has elapsed).
+    const botDue = (m: LudoMatchRow): boolean =>
+      m.updatedAt <= botDueIso &&
+      isBotSeat(
+        state.players.filter((p) => p.matchId === m.matchId),
+        m.currentTurnSeat,
+      );
+    return state.matches
       .filter(
-        (m) => m.status === "active" && m.turnDeadlineAt !== null && m.turnDeadlineAt < nowIso,
+        (m) =>
+          m.status === "active" &&
+          ((m.turnDeadlineAt !== null && m.turnDeadlineAt < nowIso) || botDue(m)),
       )
-      .sort((a, b) => (a.turnDeadlineAt as string).localeCompare(b.turnDeadlineAt as string))
+      .sort((a, b) =>
+        (a.turnDeadlineAt ?? a.updatedAt).localeCompare(b.turnDeadlineAt ?? b.updatedAt),
+      )
       .slice(0, limit)
-      .map((m) => m.matchId),
-  );
+      .map((m) => m.matchId);
+  });
 
   let swept = 0;
   for (const matchId of candidateMatchIds) {
-    const outcome = await store.transact(environment, async (state) => {
-      const row = state.matches.find((m) => m.matchId === matchId);
-      if (!row) return { applied: false, matchState: null };
-      const playerRows = state.players.filter((p) => p.matchId === matchId);
-      const applied = applyLazyTimeout(state, row, playerRows, new Date().toISOString());
-      return { applied, matchState: applied ? publicStateFor(state, row) : null };
-    });
+    let outcome: { applied: boolean; matchState: ReturnType<typeof publicStateFor> | null };
+    try {
+      outcome = await store.transact(environment, async (state) => {
+        const row = state.matches.find((m) => m.matchId === matchId);
+        if (!row) return { applied: false, matchState: null };
+        const playerRows = state.players.filter((p) => p.matchId === matchId);
+        const lazy = applyLazyUpdates(
+          state,
+          row,
+          playerRows,
+          new Date().toISOString(),
+          dependencies.diceSource,
+        );
+        const applied = lazy.timedOut || lazy.botTurns > 0;
+        return { applied, matchState: applied ? publicStateFor(state, row) : null };
+      });
+    } catch (cause) {
+      // Another writer (a live request) advanced this match first: it has
+      // already done the work, so skip it rather than abort the whole sweep.
+      if (cause instanceof LudoStorageError && cause.code === "ludo_match_conflict") continue;
+      throw cause;
+    }
     if (outcome.applied) {
       swept += 1;
       if (outcome.matchState) {
