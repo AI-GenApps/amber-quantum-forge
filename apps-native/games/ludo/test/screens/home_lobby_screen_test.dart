@@ -4,6 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ludo/src/screens/home_lobby_screen.dart';
+import 'package:ludo/src/screens/settings_screen.dart';
+import 'package:ludo/src/state/ludo_board_layout_scope.dart';
+import 'package:ludo/src/state/ludo_board_layout_setting.dart';
+import 'package:ludo/src/widgets/ludo_board_layout_picker.dart';
 import 'package:ludo/src/state/ludo_profile_settings.dart';
 import 'package:ludo/src/widgets/ludo_panel.dart';
 
@@ -19,6 +23,28 @@ LudoProfileSettings _testProfile() =>
     LudoProfileSettings(name: 'Rae', avatarId: 'red-face');
 
 void main() {
+  testWidgets('the header settings button opens Settings with the shared '
+      'board layout panel', (tester) async {
+    final setting = LudoBoardLayoutSetting();
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(useMaterial3: true),
+        builder: (context, child) => LudoBoardLayoutScope(
+          boardLayout: setting,
+          child: child ?? const SizedBox.shrink(),
+        ),
+        home: HomeLobbyScreen(profile: _testProfile()),
+      ),
+    );
+
+    await tester.tap(find.byKey(const Key('lobby-settings-button')));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SettingsScreen), findsOneWidget);
+    expect(find.byType(LudoBoardLayoutPanel), findsOneWidget);
+    expect(find.text('Board layout'), findsOneWidget);
+  });
+
   testWidgets('renders all four entry cards', (tester) async {
     await tester.pumpWidget(_wrap(HomeLobbyScreen(profile: _testProfile())));
 

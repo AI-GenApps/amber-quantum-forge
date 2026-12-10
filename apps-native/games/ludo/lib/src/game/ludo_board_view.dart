@@ -17,6 +17,9 @@ import 'package:ludo_rules/ludo_rules.dart' show LudoColor;
 
 import 'ludo_board_geometry.dart';
 
+/// A corner of the phone screen, after any board rotation.
+enum LudoScreenCorner { topLeft, topRight, bottomLeft, bottomRight }
+
 /// A board orientation. The default (`LudoBoardView()`) is the classic
 /// unrotated board: red top-left, green top-right, yellow bottom-right,
 /// blue bottom-left.
@@ -78,6 +81,31 @@ class LudoBoardView {
         quarterTurns: quarterTurnsFor(color, diamond: diamond),
         diamond: diamond,
       );
+
+  /// The screen corner [color]'s yard lands in under this view.
+  ///
+  /// Un-turned, red is top-left, green top-right, yellow bottom-right and
+  /// blue bottom-left; each clockwise quarter turn moves a yard one corner
+  /// along top-left -> top-right -> bottom-right -> bottom-left. A diamond
+  /// board has yards at its four apexes instead of corners: top, right,
+  /// bottom and left stand in for top-right, bottom-right, bottom-left and
+  /// top-left, so the local player (bottom apex) is bottom-left exactly as
+  /// on a square board.
+  LudoScreenCorner screenCornerOf(LudoColor color) {
+    const clockwise = [
+      LudoScreenCorner.topLeft,
+      LudoScreenCorner.topRight,
+      LudoScreenCorner.bottomRight,
+      LudoScreenCorner.bottomLeft,
+    ];
+    final base = switch (color) {
+      LudoColor.red => 0,
+      LudoColor.green => 1,
+      LudoColor.yellow => 2,
+      LudoColor.blue => 3,
+    };
+    return clockwise[(base + quarterTurns + (diamond ? 1 : 0)) % 4];
+  }
 
   /// The side of one grid cell, in canvas pixels, for a board that fills
   /// [canvasRect]'s width. Smaller than `width / 15` for a diamond.

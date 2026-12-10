@@ -45,6 +45,7 @@ import '../state/ludo_daily_reward_state.dart';
 import '../state/ludo_local_save.dart';
 import '../state/ludo_profile_settings.dart';
 import '../state/ludo_sound_settings.dart';
+import '../state/reduced_motion_setting.dart';
 import '../state/ludo_wallet_state.dart';
 import '../telemetry/ludo_telemetry.dart';
 import '../theme/ludo_text_styles.dart';
@@ -58,6 +59,7 @@ import '../widgets/ludo_wallet_hud.dart';
 import 'daily_reward_launcher.dart';
 import 'game_board_screen.dart';
 import 'matchmaking_search_screen.dart';
+import 'settings_screen.dart';
 import 'mode_setup_sheet.dart';
 import 'store_launcher.dart';
 
@@ -729,6 +731,13 @@ class HomeLobbyScreen extends StatefulWidget {
 
 class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     with WidgetsBindingObserver {
+  /// The toggle state the lobby's Settings screen edits. Hydrated from the
+  /// settings store before the screen opens so saving never overwrites the
+  /// persisted values with defaults.
+  final LudoSoundSettings _settingsSound = LudoSoundSettings();
+  final ReducedMotionSetting _settingsReducedMotion = ReducedMotionSetting();
+  bool _settingsHydrated = false;
+
   LudoLocalSave? _resolvedSave;
   LudoLocalMatchSave? _loadedMatch;
   LudoProfileSettings? _loadedProfile;
@@ -1072,6 +1081,32 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     );
   }
 
+  /// Opens [SettingsScreen] from the header's gear, with the shared board
+  /// layout and settings store from [LudoBoardLayoutScope] (as the pause
+  /// dialog does from a match).
+  Future<void> _openSettings() async {
+    final scope = LudoBoardLayoutScope.read(context);
+    final store = scope?.store;
+    if (store != null && !_settingsHydrated) {
+      _settingsHydrated = true;
+      await store.load(_settingsSound, _settingsReducedMotion);
+      if (!mounted) return;
+    }
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => SettingsScreen(
+          soundSettings: _settingsSound,
+          reducedMotion: _settingsReducedMotion,
+          store: store,
+          telemetry: widget.telemetry,
+          authController: _onlineClient?.authController,
+          wallet: _wallet,
+          boardLayout: scope?.boardLayout,
+        ),
+      ),
+    );
+  }
+
   void _handleResume() {
     if (widget.onResume != null) {
       widget.onResume!();
@@ -1177,6 +1212,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
                   dailyReward: _dailyReward,
                   onOpenDailyRewards:
                       widget.onOpenDailyRewards ?? _openDailyRewards,
+                  onOpenSettings: () => unawaited(_openSettings()),
                   onOpenStore:
                       widget.onOpenStore ??
                       () => unawaited(
@@ -1371,6 +1407,7 @@ class _ProfileHeader extends StatelessWidget {
     required this.profile,
     this.wallet,
     required this.onOpenStore,
+    required this.onOpenSettings,
     this.dailyReward,
     this.onOpenDailyRewards,
   });
@@ -1384,6 +1421,9 @@ class _ProfileHeader extends StatelessWidget {
 
   /// Task 26g: opens the store.
   final VoidCallback onOpenStore;
+
+  /// Opens the Settings screen.
+  final VoidCallback onOpenSettings;
 
   /// Task 26e: coin/diamond/level HUD chips shown alongside the profile
   /// name/avatar. `null` hides the chip row entirely.
@@ -1427,6 +1467,24 @@ class _ProfileHeader extends StatelessWidget {
                 ),
                 const SizedBox(width: LudoThemeTokens.spaceSm),
               ],
+              ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minWidth: _minTapTarget,
+                  minHeight: _minTapTarget,
+                ),
+                child: Ludo3dButton(
+                  key: const Key('lobby-settings-button'),
+                  semanticLabel: 'Settings',
+                  onPressed: onOpenSettings,
+                  padding: const EdgeInsets.all(LudoThemeTokens.spaceSm),
+                  child: const Icon(
+                    Icons.settings,
+                    size: 28,
+                    color: LudoThemeTokens.textOutline,
+                  ),
+                ),
+              ),
+              const SizedBox(width: LudoThemeTokens.spaceSm),
               ConstrainedBox(
                 constraints: const BoxConstraints(
                   minWidth: _minTapTarget,

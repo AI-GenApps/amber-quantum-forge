@@ -1,10 +1,10 @@
 /// The game board screen (task 09, restyled by task 12d, board/layout
-/// fidelity by task 12d2): composes task 05's `ludo_game.dart` Flame
-/// widget with surrounding chrome — one [PlayerCornerCard] per occupied
-/// board corner (the active seat's card also hosts its `DiceZone` roll
-/// control), the [LudoBackground] painter as the screen's base layer, and
-/// a small corner pause/menu icon button opening [PauseQuitDialog] (no
-/// full-width title bar). Driven by local `ludo_rules` state for
+/// fidelity by task 12d2, selectable layouts by `ludo-layouts`): composes
+/// task 05's `ludo_game.dart` Flame widget with surrounding chrome produced
+/// by the selected board layout (`board_layouts/`: seat pods per screen
+/// corner, the `DiceZone` roll control, the pause button opening
+/// [PauseQuitDialog]). This screen owns all game logic and hands the layout
+/// a [LudoBoardChromeData]; layouts are presentation only. Driven by local `ludo_rules` state for
 /// Computer/Pass N Play matches; an online match instead supplies
 /// [GameBoardScreen.onlineMatch] (task 25), whose
 /// `LudoMatchStateSource` stream drives `_state`/the timer ring and whose
@@ -33,7 +33,7 @@ import 'package:ludo_rules/ludo_rules.dart';
 import 'package:platform_core/platform_core.dart' show DeterministicRng;
 
 import '../automation/ludo_automation.dart';
-import '../game/ludo_board_geometry.dart' show ludoCellCenterAt, ludoGridSize;
+import '../game/ludo_board_view.dart';
 import '../game/ludo_bot_turn_runner.dart';
 import '../game/ludo_game.dart';
 import '../game/ludo_token_component.dart'
@@ -54,17 +54,21 @@ import '../state/ludo_sound_settings.dart';
 import '../state/ludo_wallet_state.dart';
 import '../state/reduced_motion_setting.dart';
 import '../telemetry/ludo_telemetry.dart';
-import '../theme/ludo_background_painter.dart';
 import '../theme/ludo_theme_tokens.dart';
-import '../widgets/ludo_3d_button.dart';
 import '../widgets/ludo_level_up_celebration.dart';
 import '../widgets/ludo_notice_pill.dart';
 import '../widgets/ludo_reconnecting_banner.dart';
-import '../widgets/player_corner_card.dart';
+import '../state/ludo_board_layout_scope.dart';
+import 'board_layouts/board_layout_chrome.dart';
+import 'board_layouts/board_layout_registry.dart';
 import 'mode_setup_sheet.dart';
 import 'pass_and_play_interstitial.dart';
 import 'pause_quit_dialog.dart';
 import 'results_screen.dart';
+
+part 'game_board_screen_chrome.dart';
+part 'game_board_screen_online.dart';
+part 'game_board_screen_results.dart';
 
 /// The turn-phase duration the timer ring counts down. Purely
 /// presentational in this task; task 25 swaps in a server-provided
@@ -234,6 +238,20 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   late Future<LudoOfflineXpQueue> _offlineXpQueueFuture;
   late LudoTelemetry _telemetry;
   late final DateTime _matchStartedAt;
+
+  /// The layout setting this screen listens to (the widget's, else the
+  /// app-level scope's, else none) and the layout currently shown.
+  LudoBoardLayoutSetting? _layoutSetting;
+  LudoBoardLayout _layout = LudoBoardLayout.cornerPods;
+
+  /// Keeps the Flame widget (and its game's attachment) alive when a layout
+  /// change swaps the whole chrome around it.
+  final GlobalKey _boardKey = GlobalKey(debugLabel: 'ludo-board');
+
+  /// Each seat's most recent roll and the one-line description of the last
+  /// move, both fed from the events applied to the board.
+  final Map<int, int> _lastRollBySeat = {};
+  String? _lastEventMessage;
   DateTime? _turnDeadline;
   Timer? _turnTimeoutTimer;
   StreamSubscription<LudoMatchView>? _onlineStatesSubscription;
@@ -367,8 +385,13 @@ class _GameBoardScreenState extends State<GameBoardScreen>
               widget.config.seats[i].isBot ? 'bot-$i' : 'local-$i',
           ],
         );
-    _game = LudoGame(initialState: _state, reducedMotion: _reducedMotion)
-      ..onTokenTap = _handleTokenTap;
+    _game = LudoGame(
+      initialState: _state,
+      reducedMotion: _reducedMotion,
+      skin: skinFor(_layout),
+      view: _viewFor(_layout),
+      dimmedColors: _emptySeatColors(),
+    )..onTokenTap = _handleTokenTap;
     if (widget.onlineMatch != null) {
       WidgetsBinding.instance.addObserver(this);
       // No deadline is known yet until the state source delivers its
@@ -417,7 +440,32 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final setting =
+        widget.boardLayout ??
+        LudoBoardLayoutScope.maybeOf(context)?.boardLayout;
+    if (identical(setting, _layoutSetting)) return;
+    _layoutSetting?.removeListener(_onLayoutSettingChanged);
+    _layoutSetting = setting;
+    setting?.addListener(_onLayoutSettingChanged);
+    _adoptLayout(setting?.value ?? LudoBoardLayout.cornerPods);
+  }
+
+  @override
+  void didUpdateWidget(GameBoardScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.boardLayout != widget.boardLayout) didChangeDependencies();
+  }
+
+  void _onLayoutSettingChanged() {
+    if (!mounted) return;
+    setState(() => _adoptLayout(_layoutSetting!.value));
+  }
+
+  @override
   void dispose() {
+    _layoutSetting?.removeListener(_onLayoutSettingChanged);
     _turnTimeoutTimer?.cancel();
     _ringTicker?.cancel();
     _noticeTimer?.cancel();
@@ -447,159 +495,6 @@ class _GameBoardScreenState extends State<GameBoardScreen>
       unawaited(_refetchOnlineStateOnResume());
     }
   }
-
-  Future<void> _refetchOnlineStateOnResume() async {
-    try {
-      final view = await widget.onlineMatch!.stateSource.refresh();
-      if (mounted) _applyOnlineView(view);
-    } on Object {
-      // Swallow: a briefly-unavailable network on resume must never crash
-      // the board screen. The state source's own stream (Firestore or
-      // polling) will pick the next update up on its own.
-    }
-  }
-
-  DateTime? _parseDeadline(String? deadlineAt) =>
-      deadlineAt == null ? null : DateTime.tryParse(deadlineAt);
-
-  /// Entry point for every server-published [LudoMatchView] (the state
-  /// source's stream, a resume refetch, a post-command refresh): queues it
-  /// and drains the queue serially so two views never animate at once.
-  void _applyOnlineView(LudoMatchView view) {
-    if (!mounted) return;
-    final queued = _queuedView;
-    if (queued != null) {
-      final incomingAt = DateTime.tryParse(view.matchState.updatedAt);
-      final queuedAt = DateTime.tryParse(queued.matchState.updatedAt);
-      // An older view must not replace a newer one waiting its turn.
-      if (incomingAt != null &&
-          queuedAt != null &&
-          incomingAt.isBefore(queuedAt)) {
-        return;
-      }
-    }
-    _queuedView = view;
-    unawaited(_drainOnlineViews());
-  }
-
-  Future<void> _drainOnlineViews() async {
-    if (_applyingViews) return;
-    _applyingViews = true;
-    try {
-      while (mounted) {
-        final view = _queuedView;
-        if (view == null) break;
-        _queuedView = null;
-        await _applyOnlineViewNow(view);
-      }
-    } finally {
-      _applyingViews = false;
-    }
-  }
-
-  static int? _newestSequence(LudoMatchView view) => view.recentEvents.isEmpty
-      ? null
-      : view.recentEvents.map((event) => event.sequence).reduce(math.max);
-
-  /// Exactly identifies a view's content (state plus newest event), so the
-  /// same view delivered twice — the Firestore stream and `refresh()` both
-  /// carry it, a command response and a poll both carry it — applies once.
-  static String _viewKey(LudoMatchView view) =>
-      '${jsonEncode(view.matchState.toWire())}#${_newestSequence(view)}';
-
-  /// Applies a server-published [LudoMatchView]: updates `_state` and
-  /// `_turnDeadline`, then renders the transition on [_game].
-  ///
-  /// Server state is authoritative — nothing here runs the rules engine. The
-  /// transition is animated with the existing `LudoGame.applyEvents`
-  /// (dice tumble, token hops, capture flight-back, home-arrival burst)
-  /// driven by the server's `recent_events` newer than the last rendered
-  /// sequence. It *snaps* to the final state instead (no replay) when
-  ///
-  /// - this is the first view (the baseline: never replay history),
-  /// - the view carries no new events to explain a state change, or
-  /// - `recent_events` is a 20-event window, so a gap (the lowest new
-  ///   sequence is above watermark + 1) means events were missed and a
-  ///   partial replay would show a wrong sequence of moves.
-  Future<void> _applyOnlineViewNow(LudoMatchView view) async {
-    if (!mounted) return;
-    final key = _viewKey(view);
-    if (key == _lastViewKey) return;
-    final updatedAt = DateTime.tryParse(view.matchState.updatedAt);
-    final lastUpdatedAt = _lastViewUpdatedAt;
-    if (updatedAt != null &&
-        lastUpdatedAt != null &&
-        updatedAt.isBefore(lastUpdatedAt)) {
-      return;
-    }
-    _lastViewKey = key;
-    if (updatedAt != null) _lastViewUpdatedAt = updatedAt;
-
-    final engineState = _toEngineState(view.matchState);
-    final watermark = _eventWatermark;
-    final newestSequence = _newestSequence(view);
-    final fresh = watermark == null
-        ? const <int>[]
-        : [
-            for (final event in view.recentEvents)
-              if (event.sequence > watermark) event.sequence,
-          ];
-    final lowestFresh = fresh.isEmpty ? null : fresh.reduce(math.min);
-    final snap =
-        watermark == null || lowestFresh == null || lowestFresh > watermark + 1;
-    // A baseline with no events yet is -1 (sequences start at 0), so the
-    // very first event of the match still replays.
-    if (newestSequence != null && newestSequence > (watermark ?? -2)) {
-      _eventWatermark = newestSequence;
-    } else {
-      _eventWatermark ??= -1;
-    }
-    final replayEvents = snap
-        ? const <LudoReplayEvent>[]
-        : ludoReplayEventsFromWire(
-            view.recentEvents.where((event) => event.sequence > watermark),
-          );
-
-    setState(() {
-      _state = engineState;
-      _turnDeadline = _parseDeadline(view.matchState.deadlineAt);
-      _commandOffline = false;
-      _boardBusy = true;
-    });
-    try {
-      if (snap) {
-        await _game.setMatchState(engineState, animate: false);
-      } else {
-        await _game.applyEvents(replayEvents, engineState);
-      }
-    } finally {
-      if (mounted) setState(() => _boardBusy = false);
-    }
-    // Task 26: a server-driven finish (the opponent's winning move, a
-    // claimed timeout, a surrender) must navigate to results the same way
-    // a local match's own finishing move does — `_maybeNavigateToResults`
-    // is idempotent (`_matchFinishedRecorded`), so a later state-source
-    // emission after this screen already navigated away is a safe no-op.
-    if (_maybeNavigateToResults()) return;
-    // A match the server ended without the engine reaching `finished` (an
-    // abandoned match, a status-only finish) has no results to show: leave
-    // instead of keeping an inert board.
-    final status = view.matchState.status;
-    if (status == ludo_wire.LudoMatchStatus.finished ||
-        status == ludo_wire.LudoMatchStatus.abandoned) {
-      _leaveEndedMatch();
-    }
-  }
-
-  /// Converts the server's wire `LudoMatchState` (`ludo_match_models.dart`,
-  /// mirroring `packages/api/src/games/ludo/contracts.ts`) into the
-  /// `ludo_rules` engine state this screen (and [LudoGame]) render — the
-  /// two types share every enum's Dart-side member names (`LudoColor`,
-  /// `LudoMatchPhase`) by construction, so no server-side field rename can
-  /// silently desync them without also failing `ludo_match_models.dart`'s
-  /// own decode.
-  LudoMatchState _toEngineState(ludo_wire.LudoMatchState wire) =>
-      ludoEngineStateFromWire(wire);
 
   /// Persists [_state] to [_localSaveFuture]'s save after every applied
   /// move (task 11), or clears it once the match reaches
@@ -640,21 +535,6 @@ class _GameBoardScreenState extends State<GameBoardScreen>
 
   bool get _isOnline => widget.onlineMatch != null;
 
-  /// An online match's input is blocked while a board animation is still
-  /// resolving, while a command is in flight, and from a server-accepted
-  /// command until a newer state has actually been applied (so the stale
-  /// pre-command state can never accept a second command).
-  bool get _onlineInputBlocked =>
-      _boardBusy ||
-      _commandInFlight ||
-      (_awaitingBaseline != null && _awaitingBaseline == (_lastViewKey ?? ''));
-
-  /// Whether, in the server state this screen last applied, it is the
-  /// *local seat's* turn (online only).
-  bool get _isLocalSeatsTurn =>
-      _state.phase != LudoMatchPhase.finished &&
-      _state.currentPlayerIndex == widget.onlineMatch!.localSeat;
-
   /// Whether it's a local human seat's turn to roll right now. Any seat
   /// that isn't a bot may act when it's their turn — seat 0 in a
   /// vs-Computer match, or whichever seat is active in a Pass N Play
@@ -681,17 +561,6 @@ class _GameBoardScreenState extends State<GameBoardScreen>
             _state.phase == LudoMatchPhase.awaitingMove &&
             !widget.config.seats[_state.currentPlayerIndex].isBot;
 
-  /// Online only: whether tapping [color]'s token [tokenId] would send a
-  /// `move_token` right now — the local seat's turn to move, its own color,
-  /// and a token the roll lets it move. `legalMoves` is used purely as a UI
-  /// predicate (it is what the board's legal-move highlight already uses);
-  /// the server still validates and decides the outcome.
-  bool _isTokenTappableOnline(LudoColor color, int tokenId) {
-    if (!_canMove) return false;
-    final localColor = _state.players[widget.onlineMatch!.localSeat].color;
-    return color == localColor && legalMoves(_state).contains(tokenId);
-  }
-
   Future<void> _rollDice() async {
     // Online branch first: it must return before any of the local
     // `_armDeadlineForCurrentTurn`/rules-engine code below ever runs.
@@ -702,6 +571,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
       _state,
       FunctionDiceSource(() => _rng.nextInt(6) + 1),
     );
+    _noteEvents(result.events);
     setState(() {
       _state = result.state;
       _boardBusy = true;
@@ -726,6 +596,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     if (color != localColor) return;
     if (!legalMoves(_state).contains(tokenId)) return;
     final result = applyMove(_state, tokenId);
+    _noteEvents(result.events);
     setState(() {
       _state = result.state;
       _boardBusy = true;
@@ -739,136 +610,6 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     await _persistLocalSave();
     if (_maybeNavigateToResults()) return;
     await _handleTurnAdvanced(previousSeat);
-  }
-
-  Future<void> _rollDiceOnline() async {
-    if (!_canRoll) return;
-    final online = widget.onlineMatch!;
-    await _sendOnlineCommand(
-      kind: 'roll_dice',
-      tokenId: null,
-      send: (key) => online.rollDice(idempotencyKey: key),
-    );
-  }
-
-  Future<void> _moveTokenOnline(LudoColor color, int tokenId) async {
-    if (!_isTokenTappableOnline(color, tokenId)) return;
-    final online = widget.onlineMatch!;
-    await _sendOnlineCommand(
-      kind: 'move_token',
-      tokenId: tokenId,
-      send: (key) => online.moveToken(tokenId: tokenId, idempotencyKey: key),
-    );
-  }
-
-  /// The idempotency key for a (re)attempt of [kind]/[tokenId] against the
-  /// state this screen currently shows: a retry of an attempt whose outcome
-  /// is unknown reuses its key (the server replays instead of acting
-  /// twice), while a new action — or the same action once the board has
-  /// moved on — gets a fresh one.
-  _OnlineAttempt _attemptFor(String kind, int? tokenId) {
-    final stamp = _lastViewKey ?? '';
-    final existing = _attempt;
-    if (existing != null &&
-        existing.kind == kind &&
-        existing.tokenId == tokenId &&
-        existing.stamp == stamp) {
-      return existing;
-    }
-    return _attempt = _OnlineAttempt(
-      kind: kind,
-      tokenId: tokenId,
-      stamp: stamp,
-      key: ludoNewIdempotencyKey('ludo-$kind'),
-    );
-  }
-
-  /// Sends one local-seat command and reconciles with the server. The
-  /// in-flight flag is raised synchronously (before the first `await`) so
-  /// input is disabled immediately and a duplicate tap sends nothing.
-  Future<void> _sendOnlineCommand({
-    required String kind,
-    required int? tokenId,
-    required Future<LudoMatchStateResult> Function(String key) send,
-  }) async {
-    _commandInFlight = true;
-    final baseline = _lastViewKey ?? '';
-    final attempt = _attemptFor(kind, tokenId);
-    setState(() {});
-    try {
-      await send(attempt.key);
-      _attempt = null;
-      if (!mounted) return;
-      // `sendCommand` returns only the new match state, not events, so
-      // fetch the full view (state + events) to animate from. Until some
-      // newer view is applied the stale pre-command state stays locked.
-      if ((_lastViewKey ?? '') == baseline) _awaitingBaseline = baseline;
-      await _resyncOnline();
-    } on Object catch (error) {
-      await _handleOnlineCommandError(error);
-    } finally {
-      _commandInFlight = false;
-      if (mounted) setState(() {});
-    }
-  }
-
-  /// Fetches the ground-truth view and applies it directly:
-  /// `FirestoreMatchStateSource.refresh()` does not emit on its `states`
-  /// stream, so relying on the stream alone would never show the result of
-  /// our own command. A view that also arrives via the stream is applied
-  /// once (see [_viewKey]). Returns `false` (and raises the reconnect
-  /// banner) when the server can't be reached.
-  Future<bool> _resyncOnline() async {
-    try {
-      final view = await widget.onlineMatch!.stateSource.refresh();
-      if (!mounted) return false;
-      _applyOnlineView(view);
-      return true;
-    } on Object {
-      if (mounted) setState(() => _commandOffline = true);
-      return false;
-    }
-  }
-
-  /// Classifies a failed command (`LudoApiException` status codes come from
-  /// `packages/api/src/games/ludo/errors.ts`):
-  ///
-  /// - 403/404/409/422 (not your turn, wrong phase, illegal move, not
-  ///   seated, match gone) and other 4xx: the server rejected it for the
-  ///   state it saw — resync, show a short non-blocking notice, and drop
-  ///   the attempt so the next tap uses a fresh idempotency key.
-  /// - Anything else (transport failure, timeout, 5xx, token-mint failure):
-  ///   the outcome is unknown — keep the attempt (a retry reuses its key),
-  ///   show the reconnect banner, and resync.
-  Future<void> _handleOnlineCommandError(Object error) async {
-    if (!mounted) return;
-    final rejected =
-        error is LudoApiException &&
-        error.statusCode >= 400 &&
-        error.statusCode < 500 &&
-        error.statusCode != 429;
-    if (rejected) {
-      _attempt = null;
-      final stale = const {403, 404, 409, 422}.contains(error.statusCode);
-      _showOnlineNotice(
-        stale
-            ? 'Board updated - that move was out of date.'
-            : "Couldn't send that move. Try again.",
-      );
-    } else {
-      setState(() => _commandOffline = true);
-    }
-    await _resyncOnline();
-  }
-
-  /// Shows [message] in a short-lived [LudoNoticePill] (non-blocking: it
-  /// ignores pointers and clears itself).
-  void _showOnlineNotice(String message) {
-    _noticeTimer?.cancel();
-    setState(() => _notice = message);
-    _noticeTimer = Timer(const Duration(seconds: 2), () {
-      if (mounted) setState(() => _notice = null);
-    });
   }
 
   /// After a roll/move resolves, drives whatever the *new* active seat
@@ -912,6 +653,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
       _rng,
       onStep: (step) async {
         if (!mounted) return;
+        _noteEvents(step.events);
         setState(() {
           _state = step.state;
           _boardBusy = true;
@@ -948,175 +690,6 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     }
   }
 
-  /// Pushes [ResultsScreen], replacing this screen, once [_state] reaches
-  /// [LudoMatchPhase.finished] — recording `ludo_match_finished` first.
-  /// Returns whether it navigated, so callers can skip any further
-  /// turn-advance handling (bot runner / interstitial) once the match is
-  /// over. A no-op (returns `false`) otherwise.
-  bool _maybeNavigateToResults() {
-    if (_state.phase != LudoMatchPhase.finished) return false;
-    // Guards against double-recording/double-navigating: an online match
-    // can observe more than one `finished` state-source emission (e.g. a
-    // reconnect `refresh()` re-delivering the same final state after this
-    // screen already handled the first one).
-    if (_matchFinishedRecorded) return true;
-    _matchFinishedRecorded = true;
-    _telemetry.matchFinished(
-      variant: widget.onlineMatch != null
-          ? widget.onlineVariant!
-          : (widget.config.isComputerMatch
-                ? LudoMatchVariant.vsComputer
-                : LudoMatchVariant.passAndPlay),
-      ruleset: widget.config.ruleset.id,
-      winnerSeat: _state.winnerOrder.isNotEmpty
-          ? _state.winnerOrder.first
-          : _state.currentPlayerIndex,
-      duration: DateTime.now().difference(_matchStartedAt),
-    );
-    // Task 26e: fired for every mode (vs Computer, Pass N Play, online),
-    // per task 26a's "XP everywhere" decision. Never awaited: XP
-    // submission must never delay the results navigation below, and a
-    // failed/offline claim is silently queued by `_submitMatchXp` itself
-    // rather than surfaced as an error here.
-    final xpEnabled =
-        widget.walletState != null &&
-        widget.gateway != null &&
-        widget.authController != null;
-    final xpClaim = xpEnabled ? _submitMatchXp() : null;
-    if (!mounted) return true;
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute<void>(
-        builder: (_) => ResultsScreen(
-          state: _state,
-          config: widget.config,
-          seatIdentities: widget.seatIdentities,
-          soundSettings: widget.soundSettings,
-          reducedMotion: _reducedMotion,
-          onQuit: widget.onQuit,
-          walletState: widget.walletState,
-          gateway: widget.gateway,
-          authController: widget.authController,
-          xpDelta: xpEnabled ? _matchXpDelta() : null,
-          xpClaim: xpClaim,
-        ),
-      ),
-    );
-    return true;
-  }
-
-  /// The XP this finished match is worth to the local seat (win/loss, per
-  /// `.agents/games/ludo-vortex/economy.md`'s 100/40 table). Seat 0 is the
-  /// local human's seat in every local mode; an online match's local seat
-  /// is whichever seat the server assigned this device's subject.
-  int _matchXpDelta() {
-    final localSeat = widget.onlineMatch?.localSeat ?? 0;
-    final localSeatWon =
-        _state.winnerOrder.isNotEmpty && _state.winnerOrder.first == localSeat;
-    return localSeatWon ? ludoMatchWinXp : ludoMatchLossXp;
-  }
-
-  /// Task 26e: submits this finished match's XP delta (win/loss, per
-  /// `.agents/games/ludo-vortex/economy.md`'s 100/40 table) through the
-  /// offline queue — which persists it locally first, then attempts the
-  /// `xp/claim` call, so a call that can't reach the server (no network)
-  /// leaves the delta safely queued for the next successful gateway call
-  /// rather than losing it. Applies the claim result onto [widget.
-  /// walletState] and shows the level-up celebration on a level crossing.
-  /// A no-op (resolves `null`) whenever any of the three required
-  /// dependencies is `null` (see each field's doc comment).
-  ///
-  /// Resolves with the server's claim result, or `null` if nothing was
-  /// claimed (queued offline, or the claim failed). Never throws: it is
-  /// started unawaited from [_maybeNavigateToResults].
-  ///
-  /// This screen is replaced by [ResultsScreen] right after the claim
-  /// starts, and is disposed once that route transition ends — usually
-  /// *before* the network call returns. So everything that only needs
-  /// [widget.walletState] (applying the result, re-syncing the wallet) runs
-  /// regardless of [mounted]; only the level-up celebration, which needs a
-  /// live [BuildContext], is guarded by it. [ResultsScreen] shows the same
-  /// claim's outcome as its XP line.
-  Future<LudoXpClaimResult?> _submitMatchXp() async {
-    final walletState = widget.walletState;
-    final gateway = widget.gateway;
-    final authController = widget.authController;
-    if (walletState == null || gateway == null || authController == null) {
-      return null;
-    }
-    try {
-      final offlineXpQueue = await _offlineXpQueueFuture;
-      final xpDelta = _matchXpDelta();
-      final elapsedMs = DateTime.now()
-          .difference(_matchStartedAt)
-          .inMilliseconds;
-      // Snapshot the cached wallet balance before the claim: the `xp/claim`
-      // route (`wallet-routes.ts`) only ever reports `levelsGained`, never
-      // the coin/diamond amounts a level-up granted — adding those fields
-      // there is explicitly out of scope for this task. Diffing
-      // [walletState]'s balance before vs. after a fresh [LudoWalletState.
-      // refresh] below reports the celebration's true, server-credited
-      // reward without fabricating or hand-rolling the reward formula
-      // client-side.
-      final coinsBeforeClaim = walletState.coins;
-      final diamondsBeforeClaim = walletState.diamonds;
-      await offlineXpQueue.enqueue(
-        xpDelta: xpDelta,
-        elapsedMs: elapsedMs,
-        matchesCompleted: 1,
-      );
-      final result = await offlineXpQueue.flush<LudoXpClaimResult>(
-        claim: (pending) async {
-          final gameToken = await authController.ensureGameToken();
-          return gateway.claimXp(
-            xpDelta: pending.xpDelta,
-            claimId: pending.claimId,
-            elapsedMs: pending.elapsedMs,
-            matchesCompleted: pending.matchesCompleted,
-            gameToken: gameToken,
-          );
-        },
-      );
-      if (result == null) return null;
-      // Deliberately not guarded by `mounted`: [walletState] belongs to the
-      // lobby, which outlives this screen, and is what the lobby's XP bar
-      // and coin chip read.
-      walletState.applyXpClaimResult(result);
-      // A level-up's coin/diamond bonus (and any server-side grant for this
-      // match) is credited alongside the XP claim, so re-sync the wallet;
-      // a failed refresh (offline) leaves the balance unchanged.
-      await walletState.refresh();
-      if (result.levelsGained > 0 && mounted) {
-        final coinsGranted = math.max(0, walletState.coins - coinsBeforeClaim);
-        final diamondsGranted = math.max(
-          0,
-          walletState.diamonds - diamondsBeforeClaim,
-        );
-        // Not awaited: the claim's result must reach [ResultsScreen]'s XP
-        // line without waiting for the player to dismiss the dialog.
-        unawaited(
-          showLudoLevelUpCelebration(
-            context,
-            newLevel: result.level,
-            reward: LudoLevelUpReward(
-              coins: coinsGranted,
-              diamonds: diamondsGranted,
-            ),
-            reducedMotion: _reducedMotion,
-          ),
-        );
-      }
-      return result;
-    } on Object catch (error, stackTrace) {
-      // Must never surface: the match is already over and the delta is
-      // persisted in the offline queue by now (when `enqueue` succeeded).
-      assert(() {
-        debugPrint('Ludo: XP claim failed: $error\n$stackTrace');
-        return true;
-      }());
-      return null;
-    }
-  }
-
   void _openPauseDialog() {
     showPauseQuitDialog(
       context,
@@ -1142,335 +715,33 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     _quitOnlineMatch();
   }
 
-  /// Quit for an online match: never blocks and never traps the player.
-  ///
-  /// The surrender/claim-timeout command is sent fire-and-forget through
-  /// [LudoOnlineMatchSession.quit]; its outcome (accepted, rejected because
-  /// the match already ended, 5xx, transport failure) is ignored, because
-  /// the server rejects every command on a non-active match and keeping the
-  /// player on a stale board would leave Quit doing nothing. The board is
-  /// then popped immediately, unless [_maybeNavigateToResults] already
-  /// replaced this screen with [ResultsScreen].
-  void _quitOnlineMatch() {
-    final online = widget.onlineMatch!;
-    final navigator = Navigator.of(context);
-    final currentPlayerIndex = _state.currentPlayerIndex;
-    final turnDeadline = _turnDeadline;
-    try {
-      unawaited(
-        online
-            .quit(
-              currentPlayerIndex: currentPlayerIndex,
-              turnDeadline: turnDeadline,
-            )
-            .catchError((Object _) {
-              // Best-effort notification only (see above).
-            }),
-      );
-    } on Object {
-      // A synchronous throw must not stop the player from leaving either.
-    }
-    if (_matchFinishedRecorded) return;
-    unawaited(navigator.maybePop());
-  }
-
-  /// Leaves a board whose server match is terminal ([ludo_wire.
-  /// LudoMatchStatus.finished] or [ludo_wire.LudoMatchStatus.abandoned])
-  /// although the engine phase never reached finished (so no results screen
-  /// applies): an inert board would otherwise sit there forever. The notice
-  /// is shown through the app-level [ScaffoldMessenger] so it outlives this
-  /// route.
-  void _leaveEndedMatch() {
-    if (_endedMatchHandled || !mounted) return;
-    _endedMatchHandled = true;
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      const SnackBar(
-        key: Key('match-ended-notice'),
-        content: Text('This match has ended'),
-        duration: Duration(seconds: 3),
-      ),
-    );
-    unawaited(Navigator.of(context).maybePop());
-  }
-
-  /// The online board: the Flame canvas plus, in non-release builds only
-  /// (`ludoAutomationEnabled`), the automation layer — a transparent hit
-  /// target over each token and the invisible match-id / local-seat nodes.
-  /// Release builds render only the [GameWidget]; local boards never come
-  /// through here at all.
-  Widget _buildOnlineBoard() {
-    final game = GameWidget(game: _game);
-    if (!ludoAutomationEnabled) {
-      return Stack(fit: StackFit.expand, children: [game]);
-    }
-    final online = widget.onlineMatch!;
-    final localColor = _state.players[online.localSeat].color;
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        game,
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final side = math.min(constraints.maxWidth, constraints.maxHeight);
-            final boardRect = Rect.fromLTWH(0, 0, side, side);
-            final cell = side / ludoGridSize;
-            return Stack(
-              clipBehavior: Clip.none,
-              children: [
-                for (final placement in LudoGame.placementsFor(_state))
-                  _tokenHitTarget(placement, boardRect, cell),
-                _automationMarker(ludoMatchIdId, online.matchId, left: 0),
-                _automationMarker(ludoLocalSeatId, localColor.name, left: 2),
-              ],
-            );
-          },
-        ),
-      ],
-    );
-  }
-
-  /// A 1x1 invisible, non-interactive semantics node whose label carries
-  /// [label] under the automation [identifier].
-  Widget _automationMarker(
-    String identifier,
-    String label, {
-    required double left,
-  }) {
-    return Positioned(
-      left: left,
-      top: 0,
-      width: 1,
-      height: 1,
-      child: IgnorePointer(
-        child: Semantics(
-          container: true,
-          identifier: ludoAutomationIdentifier(identifier),
-          label: label,
-          excludeSemantics: true,
-          child: const SizedBox.expand(),
-        ),
-      ),
-    );
-  }
-
-  /// The transparent hit target laid over one token. Enabled only while
-  /// that token is a legal move for the local seat; tapping it runs the
-  /// very handler the Flame token's own tap does ([_handleTokenTap]), whose
-  /// in-flight guard guarantees one tap sends exactly one command even if
-  /// both the overlay and the canvas token fire.
-  Widget _tokenHitTarget(
-    LudoTokenPlacement placement,
-    Rect boardRect,
-    double cell,
-  ) {
-    final color = placement.color;
-    final tokenId = placement.tokenId;
-    final enabled = _isTokenTappableOnline(color, tokenId);
-    final center = ludoCellCenterAt(placement.cell, boardRect);
-    final stacked =
-        placement.stackOffset.x != 0 || placement.stackOffset.y != 0;
-    // Stacked tokens are fanned 0.22 cell apart, so a full pin-sized target
-    // would cover its neighbors; keep stacked targets narrower than that.
-    final width = stacked ? cell * 0.4 : cell * ludoTokenCellWidthFraction;
-    final height = stacked ? cell * 0.4 : cell * ludoTokenCellHeightFraction;
-    final cx = center.dx + placement.stackOffset.x * cell;
-    final cy = center.dy + placement.stackOffset.y * cell;
-    return Positioned(
-      key: ValueKey('token-hit-${color.name}-$tokenId'),
-      left: cx - width / 2,
-      top: cy - height / 2,
-      width: width,
-      height: height,
-      child: Semantics(
-        container: true,
-        identifier: ludoAutomationIdentifier(ludoTokenId(color.name, tokenId)),
-        label: 'Token ${color.name} $tokenId',
-        button: true,
-        enabled: enabled,
-        onTap: enabled
-            ? () => unawaited(_handleTokenTap(color, tokenId))
-            : null,
-        excludeSemantics: true,
-        child: enabled
-            ? GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                excludeFromSemantics: true,
-                onTap: () => unawaited(_handleTokenTap(color, tokenId)),
-                child: const SizedBox.expand(),
-              )
-            // A disabled target must not swallow taps meant for the
-            // canvas underneath.
-            : const IgnorePointer(child: SizedBox.expand()),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final sideMargin = MediaQuery.sizeOf(context).width * 0.025;
     return Scaffold(
       backgroundColor: LudoThemeTokens.backgroundDeepBlue,
-      body: LudoBackground(
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: LudoThemeTokens.spaceXs,
-                  vertical: LudoThemeTokens.spaceXs,
-                ),
-                child: Column(
-                  children: [
-                    // A small top-left pause/menu icon button occupies
-                    // this space instead (see the `Positioned` button
-                    // below), so the top corner cards sit right under
-                    // the safe-area edge with no full-width title bar
-                    // pushing them down (task 12d2 removes the "Ludo"
-                    // title bar the user feedback called out).
-                    const SizedBox(height: LudoThemeTokens.spaceXl),
-                    _PlayerCornerRow(
-                      corners: const [_Corner.topLeft, _Corner.topRight],
-                      config: widget.config,
-                      identities: widget.seatIdentities,
-                      state: _state,
-                      turnDeadline: _turnDeadline,
-                      now: widget.nowForTest?.call(),
-                      canRoll: _canRoll,
-                      onRoll: _rollDice,
-                    ),
-                    Expanded(
-                      // The Flame `GameWidget` fills whatever box it's
-                      // given, and `LudoGame` sizes its board to the
-                      // *smaller* of that box's two dimensions (see
-                      // `LudoGame._boardSize`) — so without this
-                      // `AspectRatio`, the `Expanded` region here is
-                      // taller (or wider) than it is square, and the
-                      // leftover strip the board doesn't paint into
-                      // renders as a solid black rectangle (Flame's
-                      // default canvas background). Constraining the
-                      // widget itself to a 1:1 box before Flame ever
-                      // sees it means the canvas *is* the board, with
-                      // no unpainted area left over. Only a small
-                      // (~2-3% of screen width) side margin separates
-                      // the board from the screen edge, per task
-                      // 12d2's "board fills the screen width" spec.
-                      child: Center(
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(horizontal: sideMargin),
-                          child: AspectRatio(
-                            aspectRatio: 1,
-                            child: _isOnline
-                                ? _buildOnlineBoard()
-                                : GameWidget(game: _game),
-                          ),
-                        ),
-                      ),
-                    ),
-                    _PlayerCornerRow(
-                      corners: const [_Corner.bottomLeft, _Corner.bottomRight],
-                      config: widget.config,
-                      identities: widget.seatIdentities,
-                      state: _state,
-                      turnDeadline: _turnDeadline,
-                      now: widget.nowForTest?.call(),
-                      canRoll: _canRoll,
-                      onRoll: _rollDice,
-                    ),
-                  ],
-                ),
-              ),
-              Positioned(
-                top: LudoThemeTokens.spaceXs,
-                left: LudoThemeTokens.spaceXs,
-                child: Ludo3dButton(
-                  key: const Key('game-board-menu-button'),
-                  semanticLabel: 'Pause',
-                  onPressed: _openPauseDialog,
-                  padding: const EdgeInsets.all(LudoThemeTokens.spaceSm),
-                  borderRadius: LudoThemeTokens.radiusSm,
-                  child: const Icon(
-                    Icons.pause,
-                    color: LudoThemeTokens.textOutline,
-                    size: 20,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          buildBoardLayout(_layout, _chromeData()),
+          SafeArea(
+            child: Stack(
+              children: [
+                if (widget.onlineMatch != null && _matchUnavailable)
+                  _MatchUnavailablePill(
+                    onLeave: () => Navigator.of(context).maybePop(),
+                  )
+                else if (widget.onlineMatch != null &&
+                    (!_connected || _commandOffline))
+                  const LudoReconnectingBanner(),
+                if (_notice != null)
+                  LudoNoticePill(
+                    key: const Key('online-command-notice'),
+                    message: _notice!,
                   ),
-                ),
-              ),
-              if (widget.onlineMatch != null && _matchUnavailable)
-                _MatchUnavailablePill(
-                  onLeave: () => Navigator.of(context).maybePop(),
-                )
-              else if (widget.onlineMatch != null &&
-                  (!_connected || _commandOffline))
-                const LudoReconnectingBanner(),
-              if (_notice != null)
-                LudoNoticePill(
-                  key: const Key('online-command-notice'),
-                  message: _notice!,
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Top-anchored pill shown when the server keeps answering 403/404 for this
-/// match: it explains the board is frozen and offers the exit.
-class _MatchUnavailablePill extends StatelessWidget {
-  const _MatchUnavailablePill({required this.onLeave});
-
-  final VoidCallback onLeave;
-
-  @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topCenter,
-      child: SafeArea(
-        child: Container(
-          key: const Key('match-unavailable-pill'),
-          margin: const EdgeInsets.only(top: LudoThemeTokens.spaceSm),
-          padding: const EdgeInsets.symmetric(
-            horizontal: LudoThemeTokens.spaceLg,
-            vertical: LudoThemeTokens.spaceXs,
-          ),
-          decoration: BoxDecoration(
-            color: LudoThemeTokens.backgroundDeepBlue,
-            borderRadius: BorderRadius.circular(LudoThemeTokens.radiusPill),
-            border: Border.all(color: LudoThemeTokens.gold, width: 2),
-            boxShadow: LudoThemeTokens.shadowPanel,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'This match has ended.',
-                style: TextStyle(
-                  fontFamily: LudoThemeTokens.fontDisplay,
-                  color: LudoThemeTokens.textOnDark,
-                  fontSize: 14,
-                ),
-              ),
-              const SizedBox(width: LudoThemeTokens.spaceSm),
-              Semantics(
-                container: true,
-                identifier: ludoAutomationIdentifier('ludo-leave-match'),
-                label: 'Leave match',
-                button: true,
-                onTap: onLeave,
-                excludeSemantics: true,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 48),
-                  child: TextButton(
-                    key: const Key('match-unavailable-leave-button'),
-                    onPressed: onLeave,
-                    child: const Text('Leave match'),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+        ],
       ),
     );
   }
@@ -1491,109 +762,4 @@ final class _OnlineAttempt {
   final int? tokenId;
   final String stamp;
   final String key;
-}
-
-/// The four board quadrants a corner card can occupy, matching this
-/// screen's on-board layout (two above the board, two below).
-enum _Corner { topLeft, topRight, bottomLeft, bottomRight }
-
-/// Which corner each [LudoColor] seat renders its card in — the same
-/// quadrant that color's tokens/home/base occupy on the board itself (see
-/// `ludo_board_geometry.dart`'s `ludoHomeOrigin`: red top-left, green
-/// top-right, yellow bottom-right, blue bottom-left). Deriving the corner
-/// from the seat's own color, rather than hardcoding per-player-count
-/// layouts, means a 2-player match naturally reads as top/bottom or
-/// diagonal depending on which two colors were chosen (e.g. the
-/// Quick-mode red+green default lands top-left/top-right, while a
-/// red+yellow pairing lands diagonally) — always visually adjacent to
-/// that seat's own quadrant, which is what makes the four-corner layout
-/// legible at a glance (task 12d's Context/Decisions).
-const _cornerForColor = {
-  LudoColor.red: _Corner.topLeft,
-  LudoColor.green: _Corner.topRight,
-  LudoColor.yellow: _Corner.bottomRight,
-  LudoColor.blue: _Corner.bottomLeft,
-};
-
-/// One row of up to two [PlayerCornerCard]s (the top pair or the bottom
-/// pair). A corner with no seat assigned renders as an empty flexible
-/// spacer so its sibling stays aligned to its own side; a row with
-/// neither corner occupied (e.g. the bottom row in a 2-player match where
-/// both seats' colors map to the top row) collapses to nothing.
-class _PlayerCornerRow extends StatelessWidget {
-  const _PlayerCornerRow({
-    required this.corners,
-    required this.config,
-    required this.identities,
-    required this.state,
-    required this.turnDeadline,
-    required this.canRoll,
-    required this.onRoll,
-    this.now,
-  });
-
-  final List<_Corner> corners;
-  final LudoLocalMatchConfig config;
-  final List<LudoSeatIdentity> identities;
-  final LudoMatchState state;
-  final DateTime? turnDeadline;
-  final DateTime? now;
-  final bool canRoll;
-  final VoidCallback onRoll;
-
-  Map<_Corner, int> get _seatByCorner {
-    final map = <_Corner, int>{};
-    for (var seat = 0; seat < config.seats.length; seat++) {
-      map[_cornerForColor[config.seats[seat].color]!] = seat;
-    }
-    return map;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final seatByCorner = _seatByCorner;
-    if (!corners.any(seatByCorner.containsKey)) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: LudoThemeTokens.spaceXs),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (final corner in corners)
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: LudoThemeTokens.spaceXs,
-                ),
-                child: _cornerCard(seatByCorner[corner]),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  Widget _cornerCard(int? seat) {
-    if (seat == null) return const SizedBox.shrink();
-    final isActive =
-        state.phase != LudoMatchPhase.finished &&
-        state.currentPlayerIndex == seat;
-    return PlayerCornerCard(
-      key: ValueKey('player-corner-card-$seat'),
-      name: identities[seat].name,
-      avatarId: identities[seat].avatarId,
-      color: config.seats[seat].color,
-      isActive: isActive,
-      deadline: isActive ? turnDeadline : null,
-      now: now,
-      turnDuration: ludoTurnDuration,
-      showDice: isActive,
-      diceEnabled: canRoll,
-      lastRoll: state.currentRoll,
-      onRoll: onRoll,
-      showCaptureIndicator:
-          config.ruleset.winCondition ==
-              LudoWinCondition.oneHomeAndOneCapture &&
-          state.players[seat].hasCaptured,
-    );
-  }
 }

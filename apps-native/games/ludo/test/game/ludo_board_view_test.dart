@@ -202,5 +202,72 @@ void main() {
         expect(a.dy, closeTo(_canvas.center.dy, 1e-9));
       });
     });
+
+    group('screenCornerOf', () {
+      LudoScreenCorner geometric(LudoColor color, LudoBoardView view) {
+        final yard = _yardCenter(color, view, _canvas);
+        final dx = yard.dx - _canvas.center.dx;
+        final dy = yard.dy - _canvas.center.dy;
+        if (view.diamond) {
+          // A diamond's yards sit at its apexes.
+          if (dx.abs() < 1e-6) {
+            return dy > 0
+                ? LudoScreenCorner.bottomLeft
+                : LudoScreenCorner.topRight;
+          }
+          return dx < 0
+              ? LudoScreenCorner.topLeft
+              : LudoScreenCorner.bottomRight;
+        }
+        return dx < 0
+            ? (dy < 0 ? LudoScreenCorner.topLeft : LudoScreenCorner.bottomLeft)
+            : (dy < 0
+                  ? LudoScreenCorner.topRight
+                  : LudoScreenCorner.bottomRight);
+      }
+
+      test('matches where the yard is actually drawn, for every view', () {
+        for (final diamond in [false, true]) {
+          for (var turns = 0; turns < 4; turns++) {
+            final view = LudoBoardView(quarterTurns: turns, diamond: diamond);
+            for (final color in LudoColor.values) {
+              expect(
+                view.screenCornerOf(color),
+                geometric(color, view),
+                reason: '$color under $view',
+              );
+            }
+          }
+        }
+      });
+
+      test('the local color is bottom-left under forLocalColor', () {
+        for (final diamond in [false, true]) {
+          for (final color in LudoColor.values) {
+            expect(
+              LudoBoardView.forLocalColor(
+                color,
+                diamond: diamond,
+              ).screenCornerOf(color),
+              LudoScreenCorner.bottomLeft,
+            );
+          }
+        }
+      });
+
+      test('the default view keeps the classic corners', () {
+        const view = LudoBoardView();
+        expect(view.screenCornerOf(LudoColor.red), LudoScreenCorner.topLeft);
+        expect(view.screenCornerOf(LudoColor.green), LudoScreenCorner.topRight);
+        expect(
+          view.screenCornerOf(LudoColor.yellow),
+          LudoScreenCorner.bottomRight,
+        );
+        expect(
+          view.screenCornerOf(LudoColor.blue),
+          LudoScreenCorner.bottomLeft,
+        );
+      });
+    });
   });
 }

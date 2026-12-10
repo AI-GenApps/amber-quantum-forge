@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo_rules/ludo_rules.dart';
 
+import 'package:ludo/src/game/ludo_board_view.dart' show LudoScreenCorner;
 import 'package:ludo/src/game/ludo_game.dart';
 import 'package:ludo/src/net/ludo_gateway.dart';
 import 'package:ludo/src/net/ludo_http.dart';
@@ -19,7 +20,8 @@ import 'package:ludo/src/state/reduced_motion_setting.dart';
 import 'package:ludo/src/telemetry/ludo_telemetry.dart' show LudoMatchVariant;
 import 'package:ludo/src/widgets/dice_zone.dart';
 import 'package:ludo/src/widgets/ludo_reconnecting_banner.dart';
-import 'package:ludo/src/widgets/player_corner_card.dart';
+import 'package:ludo/src/screens/board_layouts/board_layout_chrome.dart';
+import 'package:ludo/src/screens/board_layouts/corner_pods_pod.dart';
 
 /// A [LudoMatchStateSource] test double: [emit] pushes a view directly
 /// onto [states] (standing in for either a Firestore snapshot or a
@@ -255,14 +257,17 @@ void main() {
         _wrap(
           Scaffold(
             body: Center(
-              child: PlayerCornerCard(
-                name: 'You',
-                avatarId: 'red-face',
-                color: LudoColor.red,
-                isActive: true,
-                deadline: now.add(const Duration(seconds: 15)),
-                turnDuration: turnDuration,
-                now: now,
+              child: SeatPod(
+                data: LudoSeatPodData(
+                  corner: LudoScreenCorner.bottomLeft,
+                  color: LudoColor.red,
+                  name: 'You',
+                  avatarId: 'red-face',
+                  isActive: true,
+                  deadline: now.add(const Duration(seconds: 15)),
+                  turnDuration: turnDuration,
+                  now: now,
+                ),
               ),
             ),
           ),
@@ -417,7 +422,7 @@ void main() {
       );
       // Comfortably more than half the turn remains (20 of 30s): a stale
       // or absent deadline would instead render `1.0` (see
-      // `PlayerCornerCard._remainingFraction`'s "nothing to track"
+      // `LudoSeatPodData.remainingFraction`'s "nothing to track"
       // fallback) or, if this screen wrongly still ran a fresh *local*
       // 30s timer instead of using the server's deadline, would also read
       // very close to `1.0` rather than this test's ~0.67.

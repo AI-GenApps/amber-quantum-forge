@@ -5,16 +5,11 @@
 /// roll is legal.
 ///
 /// Task 09 placed this in a shared bottom zone below the board; task 12d
-/// relocates it into whichever seat's [PlayerCornerCard][pcc] is
-/// currently active, using [compact] so it fits that card's tight
-/// footprint instead of the original full-width row. Task 12d2 replaces
-/// the placeholder dice icon with the same glossy 3D die art
-/// [LudoDicePainter] draws on the board's animated die (task 05), inside
-/// a gold-framed box — matching the target's "single active dice in a
-/// gold-framed box beside the corner card" look and confirming the die
-/// never floats on the board itself.
-///
-/// [pcc]: player_corner_card.dart
+/// moved it into the active seat's corner card (using [DiceZone.compact]);
+/// the board layouts now render it once, as the big gold roll pad
+/// ([DiceZone.padSize]) in the layout's dock. The die art is the same glossy
+/// 3D die [LudoDicePainter] draws on the board's animated die (task 05), so
+/// the die never floats on the board itself.
 library;
 
 import 'package:flutter/material.dart';
@@ -32,6 +27,7 @@ class DiceZone extends StatelessWidget {
     required this.onRoll,
     this.lastRoll,
     this.compact = false,
+    this.padSize,
   });
 
   /// Whether tapping should roll the dice: `true` only when it is the
@@ -47,12 +43,18 @@ class DiceZone extends StatelessWidget {
   final int? lastRoll;
 
   /// When `true`, renders as a small square icon-only control sized to
-  /// fit inside a [PlayerCornerCard]'s dice slot, still meeting the 48dp
+  /// fit a small dice slot, still meeting the 48dp
   /// minimum tap target, instead of the original full-width labeled row.
   final bool compact;
 
+  /// When non-null, renders the big round gold roll pad of the board
+  /// layouts' dock, [padSize] dp across, instead of the compact/row form.
+  final double? padSize;
+
   @override
   Widget build(BuildContext context) {
+    final padSize = this.padSize;
+    if (padSize != null) return _buildPad(padSize);
     final label = lastRoll == null ? 'Tap to roll' : 'Rolled $lastRoll';
     final dieSize = compact ? 32.0 : 44.0;
     final die = _GlossyDie(face: lastRoll ?? 1, size: dieSize);
@@ -123,14 +125,86 @@ class DiceZone extends StatelessWidget {
   }
 }
 
+/// The dock roll pad: a gold disc with a halo and the die (the last roll,
+/// or a blank face before any roll) centered on it.
+extension on DiceZone {
+  Widget _buildPad(double size) {
+    final die = _GlossyDie(
+      face: lastRoll ?? 1,
+      size: size * 0.52,
+      framed: false,
+    );
+    return Semantics(
+      container: ludoAutomationEnabled,
+      identifier: ludoAutomationIdentifier(ludoRollDiceId),
+      button: enabled,
+      enabled: enabled,
+      label: enabled ? 'Roll dice' : 'Roll dice, not your turn',
+      excludeSemantics: true,
+      child: Opacity(
+        opacity: enabled ? 1.0 : 0.55,
+        child: Material(
+          type: MaterialType.transparency,
+          child: InkWell(
+            key: const Key('dice-roll-pad'),
+            // No tap handler at all while disabled, as in the other forms.
+            onTap: enabled ? onRoll : null,
+            customBorder: const CircleBorder(),
+            child: Container(
+              width: size,
+              height: size,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const RadialGradient(
+                  center: Alignment(0, -0.2),
+                  colors: [
+                    Color(0xFFFFE27A),
+                    LudoThemeTokens.gold,
+                    Color(0xFFC77800),
+                  ],
+                  stops: [0, 0.6, 1],
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: LudoThemeTokens.gold.withValues(alpha: 0.2),
+                    spreadRadius: size * 0.06,
+                  ),
+                  BoxShadow(
+                    color: LudoThemeTokens.gold.withValues(alpha: 0.08),
+                    spreadRadius: size * 0.12,
+                  ),
+                  const BoxShadow(
+                    color: Color(0x99000000),
+                    blurRadius: 18,
+                    offset: Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: die,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// The same glossy 3D die art the board's animated die (task 05) paints,
 /// shown statically at [face] inside a gold-framed box — the HUD's single
 /// visible die, never floating on the board itself.
 class _GlossyDie extends StatelessWidget {
-  const _GlossyDie({required this.face, required this.size});
+  const _GlossyDie({
+    required this.face,
+    required this.size,
+    this.framed = true,
+  });
 
   final int face;
   final double size;
+
+  /// Whether to draw the gold bezel around the die.
+  final bool framed;
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +213,9 @@ class _GlossyDie extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(size * 0.22),
-        border: Border.all(color: LudoThemeTokens.gold, width: size * 0.09),
+        border: framed
+            ? Border.all(color: LudoThemeTokens.gold, width: size * 0.09)
+            : null,
       ),
       child: CustomPaint(painter: _DieFacePainter(face)),
     );
