@@ -10,7 +10,9 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build": "tsc -p tsconfig.build.json"
+    "build": "tsc -p tsconfig.build.json",
+    "prove": "bun scripts/prove-content.ts",
+    "verify": "bun scripts/prove-content.ts --verify"
   },
   "devDependencies": {
     "@types/node": "20.19.43",

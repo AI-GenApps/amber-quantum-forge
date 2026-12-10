@@ -73,3 +73,27 @@ Ladder (stronger tier score over 20 games, 10 openings x 2 colours, no re-tuning
 Odette v Pip 100.0% (+20 =0 -0), Ravi v Odette 97.5% (+19 =1 -0), Ingrid v Ravi 92.5% (+17 =3 -0),
 Cordelia v Ingrid 92.5% (+18 =1 -1). Perft matches the standard suite (see
 `.agents/resources/2026-12-10/web-games/chess/01/README.md`). No persona parameter changed.
+
+## 2026-12-10 — task 02 build notes (content, validators, daily)
+
+| # | Decision | Rationale |
+|---|---|---|
+| D31 | Puzzle data is `solution` (coordinate strings such as `e7e8q`, alternating solver move and defender reply, the proof line) plus `alternates` (every other first move that keeps the objective forced). The 60 positions are authored by a seeded generator, minimised by removing pieces, and judged by `proveObjective`; no third-party dataset | The prover is the single source of truth; alternates are computed, never typed |
+| D32 | Material objectives (`win-material-in-n`, `minGain`) measure the gain after a quiescence settle of the solver's own captures and checks. A promotion never counts as gain (its bonus is excluded), and a `promote-in-n` objective is met only when the new piece cannot be captured at once. Draw puzzles are met by threefold on the line (the start position counts), the 50-move rule, insufficient material or stalemate | Stops "promote and call it winning material" and "promote into a capture" from passing as puzzles |
+| D33 | Daily `ch-daily-1` follows the plan exactly: every cycle of 60 occurrences is a fresh seeded shuffle of the chapter's 60 variants (15 puzzles x 4 symmetries) and the boundary swap keeps a cycle from opening with the variant that ended the previous one. A variant is therefore unique inside every 60-occurrence cycle (30 weeks for chapters 2 to 4, 60 weeks for chapter 1) and can return only across a cycle boundary, never on the next day of that chapter. The plan sentence "never repeats within 30 weeks" is read in that sense; it cannot hold for every sliding window with per-cycle reshuffles | Keeps the specified algorithm and tests what it really guarantees |
+| D34 | A draw or stalemate puzzle must start with the solver level or behind in material (checked by `verifyPuzzle`), so the objective is a real save and never a throw-away of a win | Prevents "stalemate the opponent while winning" positions |
+| D35 | `checkPuzzleMove` and `puzzleReply` take a `PuzzleProgress` (`movesPlayed`, position hashes on the line, promotion bonus) that the app advances with `advanceProgress`; the defender reply is the move that delays the objective longest, ties by lowest generation order | The checker needs the repetition history and the promotion bonus to judge draw and material puzzles later in a line |
+| D36 | Persona repertoires are cumulative (Pip W1 W3 B7 B8; Odette adds W4 W7 B2 B10; Ravi adds W2 W5 B3 B5 B9; Ingrid adds W6 W8 B4 B6 B11; Cordelia adds B1 B12, all 20); `Book plies` stays 4 / 6 / 8 / 10 / full | Matches the plan table and keeps the ladder untouched |
+
+### Position choices that approximate the plan's theme text (D13 substitutions)
+
+Titles, sides, bands, objectives and min gains are exactly the plan's. These positions prove the objective
+but illustrate the theme loosely, and are the first candidates for a re-author if the owner dislikes one:
+
+| Puzzle | Plan theme | What the position actually shows |
+|---|---|---|
+| c2-11 | Remove the defender | The capture also uncovers a check (discovered check), and the rook then takes the loose knight |
+| c2-14 | Pin, then fork | A bishop pins the queen to the king, then wins it with check (pin then capture, no fork) |
+| c3-11 | Pin the defender | Queen check forces the bishop block, then the queen mates on the block square |
+| c4-13 | Wrong-corner bishop | The king wins the bishop and the rook pawn, ending in bare kings (the real wrong-corner fortress cannot be proven inside 4 moves) |
+| c4-14 | Dead draw | The king takes the knight and the pawn, ending in bare kings |

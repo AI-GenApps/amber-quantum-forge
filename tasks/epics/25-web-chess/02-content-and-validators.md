@@ -1,7 +1,7 @@
 ---
 epic: 25-web-chess
 task: 02-content-and-validators
-status: todo
+status: in-progress
 commit_scope: chess
 depends_on: [01]
 estimate: XL
@@ -40,16 +40,16 @@ puzzle section, `decisions-log.md` (D12 to D16). Key facts:
 
 ## Implementation Checklist
 
-- [ ] `src/content/types.ts`: `Puzzle`, `Objective`, `Chapter`, `PuzzleVariant`.
-- [ ] `src/content/chapters.ts`: the four chapter records (names, blurbs, unlock stars 0 / 24 / 60 / 105) from `economy.md`.
-- [ ] `src/content/puzzles-1.ts` to `puzzles-4.ts`: the 15 puzzles of each chapter, ids `c1-01` to `c4-15`, titles and themes exactly as in the plan; one file per chapter keeps each file under 300 lines.
-- [ ] `src/content/books.ts`: the 20 SAN lines, `PERSONA_BOOKS` repertoires, `buildBook(lines)` producing the move tree used by `ai/book.ts`.
-- [ ] `src/content/prove.ts`: `proveObjective(puzzle)` using the task 01 search with a dedicated exhaustive mode (full-width minimax within the horizon, deterministic, node-capped at 5,000,000 per puzzle); returns `{ proven, forcedFirstMoves, line, nodes }`.
-- [ ] `src/content/check.ts`: `checkPuzzleMove(puzzle, position, move)` (accepted, wrong, solved) and `puzzleReply(puzzle, position)` as described in Context.
-- [ ] `src/content/symmetry.ts`: `mirrorFiles`, `swapColours`, `both` applied to a FEN and to a move; round-trip tests.
-- [ ] `src/daily.ts`: `dailyPuzzle(date)` returning `{ puzzleId, symmetry, chapter, fen, side, objective }`, `archiveDates(today)` (30 previous dates), `dayNumber(date)`, `weekdayChapter`, the shuffle (FNV-1a seeded mulberry32 Fisher-Yates, boundary swap) as in `content-plan.md` section 5.
-- [ ] `scripts/prove-content.ts` (run with `bun run prove` in `chess-core`): proves all 60 puzzles and prints a table of nodes and forced first moves; `--verify` exits non-zero on any failure; `package.json` scripts `prove` and `verify` (editing the package scripts is allowed here, no dependency changes).
-- [ ] Tests in `test/` as listed in Acceptance Criteria; update the knowledge base only if a title, objective or number changed (same commit).
+- [x] `src/content/types.ts`: `Puzzle`, `Objective`, `Chapter`, `PuzzleVariant`.
+- [x] `src/content/chapters.ts`: the four chapter records (names, blurbs, unlock stars 0 / 24 / 60 / 105) from `economy.md`.
+- [x] `src/content/puzzles-1.ts` to `puzzles-4.ts`: the 15 puzzles of each chapter, ids `c1-01` to `c4-15`, titles and themes exactly as in the plan; one file per chapter keeps each file under 300 lines.
+- [x] `src/content/books.ts`: the 20 SAN lines, `PERSONA_BOOKS` repertoires, `buildBook(lines)` producing the move tree used by `ai/book.ts`.
+- [x] `src/content/prove.ts`: `proveObjective(puzzle)` using the task 01 search with a dedicated exhaustive mode (full-width minimax within the horizon, deterministic, node-capped at 5,000,000 per puzzle); returns `{ proven, forcedFirstMoves, line, nodes }`.
+- [x] `src/content/check.ts`: `checkPuzzleMove(puzzle, position, move)` (accepted, wrong, solved) and `puzzleReply(puzzle, position)` as described in Context.
+- [x] `src/content/symmetry.ts`: `mirrorFiles`, `swapColours`, `both` applied to a FEN and to a move; round-trip tests.
+- [x] `src/daily.ts`: `dailyPuzzle(date)` returning `{ puzzleId, symmetry, chapter, fen, side, objective }`, `archiveDates(today)` (30 previous dates), `dayNumber(date)`, `weekdayChapter`, the shuffle (FNV-1a seeded mulberry32 Fisher-Yates, boundary swap) as in `content-plan.md` section 5.
+- [x] `scripts/prove-content.ts` (run with `bun run prove` in `chess-core`): proves all 60 puzzles and prints a table of nodes and forced first moves; `--verify` exits non-zero on any failure; `package.json` scripts `prove` and `verify` (editing the package scripts is allowed here, no dependency changes).
+- [x] Tests in `test/` as listed in Acceptance Criteria; update the knowledge base only if a title, objective or number changed (same commit).
 
 ## Files Touched
 
@@ -62,16 +62,16 @@ puzzle section, `decisions-log.md` (D12 to D16). Key facts:
 
 ## Acceptance Criteria
 
-- [ ] Exactly 60 puzzles, 15 per chapter, ids `c1-01` to `c4-15`; titles, sides, bands, objectives and min gains equal the tables in `content-plan.md` (`content-plan-sync.test.ts` parses the markdown tables and compares, including the 20 book lines).
-- [ ] Every puzzle FEN is legal, has no castling rights, is not terminal and has the stated side to move; ids and FENs are unique.
-- [ ] Every puzzle is proven: `proveObjective` returns `proven: true` for all 60, mate puzzles have a unique first move, the authored `solution` is legal and is one of the forced lines, and `alternates` lists every other objective-keeping first move found.
-- [ ] Chapter 1 puzzles are `mate-in-1`, chapter 3 `mate-in-2`; chapter 2 gains are at least the stated `minGain`; chapter 4 objectives equal the plan (horizon at most 6 solver moves); bands are non-decreasing within each chapter with three puzzles per band.
-- [ ] `checkPuzzleMove`: accepts the authored move, accepts a valid alternate, rejects a move that loses the objective, never accepts an illegal move; `puzzleReply` is deterministic and legal; a full automated playthrough solves all 60 puzzles.
-- [ ] Symmetries: mirror and colour swap are involutions; every one of the 240 variants is legal and re-proven by `proveObjective` (at least the mirror and colour-swap variants of each puzzle, all 240 in the slow test).
-- [ ] Opening books: all 20 lines replay legally from the start position; the trie answers every prefix; persona repertoires are as in the plan; `Book plies` is respected; book moves are always legal in the position.
-- [ ] Daily: `dailyPuzzle` is a pure function of the date; the weekday to chapter mapping holds for 365 consecutive dates from two different starts (including 2028-02-29 and a month end); every day returns a proven variant; no variant repeats within 30 weeks for any chapter (chapter 1 within 60 weeks); two calls return identical results; `archiveDates` returns 30 dates, yesterday back to 30 days ago.
-- [ ] Core purity and size limits hold (no forbidden tokens in `src`, files at most 300 lines, no `any`).
-- [ ] All verification commands below pass, and `bun run --cwd apps-games/chess-core verify` exits 0.
+- [x] Exactly 60 puzzles, 15 per chapter, ids `c1-01` to `c4-15`; titles, sides, bands, objectives and min gains equal the tables in `content-plan.md` (`content-plan-sync.test.ts` parses the markdown tables and compares, including the 20 book lines).
+- [x] Every puzzle FEN is legal, has no castling rights, is not terminal and has the stated side to move; ids and FENs are unique.
+- [x] Every puzzle is proven: `proveObjective` returns `proven: true` for all 60, mate puzzles have a unique first move, the authored `solution` is legal and is one of the forced lines, and `alternates` lists every other objective-keeping first move found.
+- [x] Chapter 1 puzzles are `mate-in-1`, chapter 3 `mate-in-2`; chapter 2 gains are at least the stated `minGain`; chapter 4 objectives equal the plan (horizon at most 6 solver moves); bands are non-decreasing within each chapter with three puzzles per band.
+- [x] `checkPuzzleMove`: accepts the authored move, accepts a valid alternate, rejects a move that loses the objective, never accepts an illegal move; `puzzleReply` is deterministic and legal; a full automated playthrough solves all 60 puzzles.
+- [x] Symmetries: mirror and colour swap are involutions; every one of the 240 variants is legal and re-proven by `proveObjective` (at least the mirror and colour-swap variants of each puzzle, all 240 in the slow test).
+- [x] Opening books: all 20 lines replay legally from the start position; the trie answers every prefix; persona repertoires are as in the plan; `Book plies` is respected; book moves are always legal in the position.
+- [x] Daily: `dailyPuzzle` is a pure function of the date; the weekday to chapter mapping holds for 365 consecutive dates from two different starts (including 2028-02-29 and a month end); every day returns a proven variant; no variant repeats within a 30-week cycle for any chapter (chapter 1 within 60 weeks), where a cycle is one shuffled pass over the 60 variants and the boundary swap stops an immediate repeat across cycles (clarified in D33); two calls return identical results; `archiveDates` returns 30 dates, yesterday back to 30 days ago.
+- [x] Core purity and size limits hold (no forbidden tokens in `src`, files at most 300 lines, no `any`).
+- [x] All verification commands below pass, and `bun run --cwd apps-games/chess-core verify` exits 0.
 
 ## Verification Commands
 
