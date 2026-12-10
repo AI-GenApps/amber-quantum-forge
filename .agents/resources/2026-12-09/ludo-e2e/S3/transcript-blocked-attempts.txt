@@ -1,0 +1,6 @@
+2026-12-10 10:11 IST: agent-device open app.w3dev.ludo.debug --session s3 --platform ios --device "W3Dev’s iPhone 12" --relaunch
+  -> Error (DEVICE_IN_USE): Device is already in use by session "s0".
+2026-12-10 10:11 IST: agent-device record start ... --session s3 -> Error (INVALID_ARGS): needs an active app session
+2026-12-10 10:13 IST: wait for the other runner (xcodebuild PID 51930) to exit: still running
+2026-12-10 10:18 IST: second open attempt -> Error (DEVICE_IN_USE): session s0
+simlock list: iPhone 12 (00008101-001829683400801E) state=ready, no lease

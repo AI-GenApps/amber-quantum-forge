@@ -1,0 +1,4 @@
+Error (SESSION_NOT_FOUND): iOS snapshot requires an active app session on the target device. Run open first (for example: open --session sim --platform ios --device "<name>" <app>).
+Hint: Run open first or pass an explicit device selector.
+Diagnostic ID: mxh2jrkc-44a5c5ef
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/s2/requests/aee896afc8b6252b.ndjson

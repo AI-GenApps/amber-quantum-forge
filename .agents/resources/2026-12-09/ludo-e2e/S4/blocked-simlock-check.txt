@@ -1,0 +1,2 @@
+Scenario S4 BLOCKED: simlock CLI not installed (command not found for "simlock whoami" and "simlock instructions").
+Per the simlock skill, no device was touched (no agent-device commands, no recording started).

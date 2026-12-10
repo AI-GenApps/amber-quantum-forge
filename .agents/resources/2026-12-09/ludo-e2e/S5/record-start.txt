@@ -1,0 +1,4 @@
+Error (INVALID_ARGS): record on physical iOS devices requires an active app session; run open <app> first
+Hint: Check command arguments and run --help for usage examples.
+Diagnostic ID: mxh2uzyd-96db1eef
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/ludo-s5/requests/9f04b2b82cb6f8e5.ndjson

@@ -1,0 +1,4 @@
+Error (INVALID_ARGS): record on physical iOS devices requires an active app session; run open <app> first
+Hint: Check command arguments and run --help for usage examples.
+Diagnostic ID: mxh2kp0c-59b18fa6
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/s3/requests/188285ee1eac1d60.ndjson

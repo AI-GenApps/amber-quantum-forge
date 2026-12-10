@@ -1,0 +1,272 @@
+$ bun run scripts/games/ludo-admin/cli.ts smoke --verbose
+[smoke] base=https://mobile-games-backend.vercel.app env=debug mode=classic strategy=aggressive
+[smoke] player smoke-a-p5rj created (subject qfurtc..., session ok)
+[smoke] player smoke-b-p5rj created (subject sebh7S..., session ok)
+[smoke] wallets readable: 0c/0d, 0c/0d
+[smoke] room WGZIUP created by smoke-a-p5rj (status=waiting)
+[smoke] smoke-b-p5rj joined; match b8c318c9-4095-4627-a201-4fca4825bb27 active with 2 seats
+[smoke] room reports matched with the same match id
+[smoke] #1 seat 0 (red) rolled (no legal move, turn passed)
+[smoke] #2 seat 1 (green) rolled (no legal move, turn passed)
+[smoke] #3 seat 0 (red) rolled (no legal move, turn passed)
+[smoke] #4 seat 1 (green) rolled 6
+[smoke] #5 seat 1 (green) moved token 0 with 6 [legal: 0,1,2,3]
+[smoke] #6 seat 1 (green) rolled 5
+[smoke] #7 seat 1 (green) moved token 0 with 5 [legal: 0]
+[smoke] #8 seat 0 (red) rolled (no legal move, turn passed)
+[smoke] #9 seat 1 (green) rolled 4
+[smoke] #10 seat 1 (green) moved token 0 with 4 [legal: 0]
+[smoke] #11 seat 0 (red) rolled (no legal move, turn passed)
+[smoke] #12 seat 1 (green) rolled 5
+[smoke] #13 seat 1 (green) moved token 0 with 5 [legal: 0]
+[smoke] #14 seat 0 (red) rolled (no legal move, turn passed)
+[smoke] #15 seat 1 (green) rolled 1
+[smoke] #16 seat 1 (green) moved token 0 with 1 [legal: 0]
+[smoke] #17 seat 0 (red) rolled 6
+[smoke] #18 seat 0 (red) moved token 0 with 6 [legal: 0,1,2,3]
+[smoke] #19 seat 0 (red) rolled 5
+[smoke] #20 seat 0 (red) moved token 0 with 5 [legal: 0]
+[smoke] #21 seat 1 (green) rolled 4
+[smoke] #22 seat 1 (green) moved token 0 with 4 [legal: 0]
+[smoke] #23 seat 0 (red) rolled 3
+[smoke] #24 seat 0 (red) moved token 0 with 3 [legal: 0]
+[smoke] #25 seat 1 (green) rolled 5
+[smoke] #26 seat 1 (green) moved token 0 with 5 [legal: 0]
+[smoke] #27 seat 0 (red) rolled 3
+[smoke] #28 seat 0 (red) moved token 0 with 3 [legal: 0]
+[smoke] #29 seat 1 (green) rolled 2
+[smoke] #30 seat 1 (green) moved token 0 with 2 [legal: 0]
+[smoke] #31 seat 0 (red) rolled 4
+[smoke] #32 seat 0 (red) moved token 0 with 4 [legal: 0]
+[smoke] #33 seat 1 (green) rolled 5
+[smoke] #34 seat 1 (green) moved token 0 with 5 [legal: 0]
+[smoke] #35 seat 0 (red) rolled 4
+[smoke] #36 seat 0 (red) moved token 0 with 4 [legal: 0]
+[smoke] #37 seat 1 (green) rolled 6
+[smoke] #38 seat 1 (green) moved token 1 with 6 [legal: 0,1,2,3]
+[smoke] #39 seat 1 (green) rolled 3
+[smoke] #40 seat 1 (green) moved token 0 with 3 [legal: 0,1]
+[smoke] #41 seat 0 (red) rolled 6
+[smoke] #42 seat 0 (red) moved token 1 with 6 [legal: 0,1,2,3]
+[smoke] #43 seat 0 (red) rolled 3
+[smoke] #44 seat 0 (red) moved token 0 with 3 [legal: 0,1]
+[smoke] #45 seat 1 (green) rolled 3
+[smoke] #46 seat 1 (green) moved token 0 with 3 [legal: 0,1]
+[smoke] #47 seat 0 (red) rolled 2
+[smoke] #48 seat 0 (red) moved token 0 with 2 [legal: 0,1]
+[smoke] #49 seat 1 (green) rolled 2
+[smoke] #50 seat 1 (green) moved token 0 with 2 [legal: 0,1]
+[smoke] #51 seat 0 (red) rolled 1
+[smoke] #52 seat 0 (red) moved token 0 with 1 [legal: 0,1]
+[smoke] #53 seat 1 (green) rolled 6
+[smoke] #54 seat 1 (green) moved token 2 with 6 [legal: 0,1,2,3]
+[smoke] #55 seat 1 (green) rolled 3
+[smoke] #56 seat 1 (green) moved token 0 with 3 [legal: 0,1,2]
+[smoke] #57 seat 0 (red) rolled 1
+[smoke] #58 seat 0 (red) moved token 0 with 1 [legal: 0,1]
+[smoke] #59 seat 1 (green) rolled 6
+[smoke] #60 seat 1 (green) moved token 3 with 6 [legal: 0,1,2,3]
+[smoke] #61 seat 1 (green) rolled 5
+[smoke] #62 seat 1 (green) moved token 0 with 5 [legal: 0,1,2,3]
+[smoke] #63 seat 0 (red) rolled 5
+[smoke] #64 seat 0 (red) moved token 0 with 5 [legal: 0,1]
+[smoke] #65 seat 1 (green) rolled 4
+[smoke] #66 seat 1 (green) moved token 0 with 4 [legal: 0,1,2,3]
+[smoke] #67 seat 0 (red) rolled 6
+[smoke] #68 seat 0 (red) moved token 2 with 6 [legal: 0,1,2,3]
+[smoke] #69 seat 0 (red) rolled 1
+[smoke] #70 seat 0 (red) moved token 0 with 1 [legal: 0,1,2]
+[smoke] #71 seat 1 (green) rolled 5
+[smoke] #72 seat 1 (green) moved token 0 with 5 [legal: 0,1,2,3]
+[smoke] #73 seat 0 (red) rolled 5
+[smoke] #74 seat 0 (red) moved token 0 with 5 [legal: 0,1,2]
+[smoke] #75 seat 1 (green) rolled 3
+[smoke] #76 seat 1 (green) moved token 1 with 3 [legal: 1,2,3]
+[smoke] #77 seat 0 (red) rolled 5
+[smoke] #78 seat 0 (red) moved token 0 with 5 [legal: 0,1,2]
+[smoke] #79 seat 1 (green) rolled 5
+[smoke] #80 seat 1 (green) moved token 1 with 5 [legal: 1,2,3]
+[smoke] #81 seat 0 (red) rolled 2
+[smoke] #82 seat 0 (red) moved token 0 with 2 [legal: 0,1,2]
+[smoke] #83 seat 1 (green) rolled 2
+[smoke] #84 seat 1 (green) moved token 1 with 2 [legal: 1,2,3]
+[smoke] #85 seat 0 (red) rolled 6
+[smoke] #86 seat 0 (red) moved token 3 with 6 [legal: 0,1,2,3]
+[smoke] #87 seat 0 (red) rolled 5
+[smoke] #88 seat 0 (red) moved token 0 with 5 [legal: 0,1,2,3]
+[smoke] #89 seat 1 (green) rolled 4
+[smoke] #90 seat 1 (green) moved token 1 with 4 [legal: 1,2,3]
+[smoke] #91 seat 0 (red) rolled 4
+[smoke] #92 seat 0 (red) moved token 0 with 4 [legal: 0,1,2,3]
+[smoke] #93 seat 1 (green) rolled 4
+[smoke] #94 seat 1 (green) moved token 1 with 4 [legal: 1,2,3]
+[smoke] #95 seat 0 (red) rolled 2
+[smoke] #96 seat 0 (red) moved token 0 with 2 [legal: 0,1,2,3]
+[smoke] #97 seat 1 (green) rolled 3
+[smoke] #98 seat 1 (green) moved token 1 with 3 [legal: 1,2,3]
+[smoke] #99 seat 0 (red) rolled 5
+[smoke] #100 seat 0 (red) moved token 1 with 5 [legal: 1,2,3]
+[smoke] #101 seat 1 (green) rolled 4
+[smoke] #102 seat 1 (green) moved token 1 with 4 [legal: 1,2,3]
+[smoke] #103 seat 0 (red) rolled 6
+[smoke] #104 seat 0 (red) moved token 1 with 6 [legal: 1,2,3]
+[smoke] #105 seat 0 (red) rolled 3
+[smoke] #106 seat 0 (red) moved token 1 with 3 [legal: 1,2,3]
+[smoke] #107 seat 1 (green) rolled 5
+[smoke] #108 seat 1 (green) moved token 1 with 5 [legal: 1,2,3]
+[smoke] #109 seat 0 (red) rolled 1
+[smoke] #110 seat 0 (red) moved token 0 with 1 [legal: 0,1,2,3]
+[smoke] #111 seat 1 (green) rolled 1
+[smoke] #112 seat 1 (green) moved token 2 with 1 [legal: 0,1,2,3]
+[smoke] #113 seat 1 (green) rolled 5
+[smoke] #114 seat 1 (green) moved token 1 with 5 [legal: 1,2,3]
+[smoke] #115 seat 0 (red) rolled 3
+[smoke] #116 seat 0 (red) moved token 2 with 3 [legal: 2,3]
+[smoke] #117 seat 1 (green) rolled 1
+[smoke] #118 seat 1 (green) moved token 0 with 1 [legal: 0,1,2,3]
+[smoke] #119 seat 1 (green) rolled 6
+[smoke] #120 seat 1 (green) moved token 1 with 6 [legal: 1,2,3]
+[smoke] #121 seat 1 (green) rolled 1
+[smoke] #122 seat 1 (green) moved token 1 with 1 [legal: 1,2,3]
+[smoke] #123 seat 1 (green) rolled 5
+[smoke] #124 seat 1 (green) moved token 1 with 5 [legal: 1,2,3]
+[smoke] #125 seat 0 (red) rolled 5
+[smoke] #126 seat 0 (red) moved token 3 with 5 [legal: 3]
+[smoke] #127 seat 1 (green) rolled 2
+[smoke] #128 seat 1 (green) moved token 1 with 2 [legal: 1,2,3]
+[smoke] #129 seat 0 (red) rolled 4
+[smoke] #130 seat 0 (red) moved token 3 with 4 [legal: 3]
+[smoke] #131 seat 1 (green) rolled 4
+[smoke] #132 seat 1 (green) moved token 1 with 4 [legal: 1,2,3]
+[smoke] #133 seat 0 (red) rolled 4
+[smoke] #134 seat 0 (red) moved token 3 with 4 [legal: 3]
+[smoke] #135 seat 1 (green) rolled 1
+[smoke] #136 seat 1 (green) moved token 1 with 1 [legal: 1,2,3]
+[smoke] #137 seat 0 (red) rolled 5
+[smoke] #138 seat 0 (red) moved token 3 with 5 [legal: 3]
+[smoke] #139 seat 1 (green) rolled 3
+[smoke] #140 seat 1 (green) moved token 1 with 3 [legal: 1,2,3]
+[smoke] #141 seat 1 (green) rolled 1
+[smoke] #142 seat 1 (green) moved token 2 with 1 [legal: 2,3]
+[smoke] #143 seat 0 (red) rolled 6
+[smoke] #144 seat 0 (red) moved token 1 with 6 [legal: 1,2,3]
+[smoke] #145 seat 0 (red) rolled 1
+[smoke] #146 seat 0 (red) moved token 0 with 1 [legal: 0,1,3]
+[smoke] #147 seat 0 (red) rolled 2
+[smoke] #148 seat 0 (red) moved token 3 with 2 [legal: 1,3]
+[smoke] #149 seat 1 (green) rolled 4
+[smoke] #150 seat 1 (green) moved token 2 with 4 [legal: 2,3]
+[smoke] #151 seat 0 (red) rolled 2
+[smoke] #152 seat 0 (red) moved token 3 with 2 [legal: 1,3]
+[smoke] #153 seat 1 (green) rolled 1
+[smoke] #154 seat 1 (green) moved token 2 with 1 [legal: 2,3]
+[smoke] #155 seat 0 (red) rolled 6
+[smoke] #156 seat 0 (red) moved token 2 with 6 [legal: 1,2,3]
+[smoke] #157 seat 0 (red) rolled 5
+[smoke] #158 seat 0 (red) moved token 3 with 5 [legal: 1,2,3]
+[smoke] #159 seat 1 (green) rolled 6
+[smoke] #160 seat 1 (green) moved token 2 with 6 [legal: 2,3]
+[smoke] #161 seat 1 (green) rolled 2
+[smoke] #162 seat 1 (green) moved token 2 with 2 [legal: 2,3]
+[smoke] #163 seat 0 (red) rolled 4
+[smoke] #164 seat 0 (red) moved token 3 with 4 [legal: 1,2,3]
+[smoke] #165 seat 1 (green) rolled 5
+[smoke] #166 seat 1 (green) moved token 2 with 5 [legal: 2,3]
+[smoke] #167 seat 0 (red) rolled 3
+[smoke] #168 seat 0 (red) moved token 3 with 3 [legal: 1,2,3]
+[smoke] #169 seat 1 (green) rolled 4
+[smoke] #170 seat 1 (green) moved token 2 with 4 [legal: 2,3]
+[smoke] #171 seat 0 (red) rolled 5
+[smoke] #172 seat 0 (red) moved token 3 with 5 [legal: 1,2,3]
+[smoke] #173 seat 1 (green) rolled 5
+[smoke] #174 seat 1 (green) moved token 2 with 5 [legal: 2,3]
+[smoke] #175 seat 0 (red) rolled 5
+[smoke] #176 seat 0 (red) moved token 3 with 5 [legal: 1,2,3]
+[smoke] #177 seat 1 (green) rolled 2
+[smoke] #178 seat 1 (green) moved token 2 with 2 [legal: 2,3]
+[smoke] #179 seat 1 (green) rolled 6
+[smoke] #180 seat 1 (green) moved token 2 with 6 [legal: 2,3]
+[smoke] #181 seat 1 (green) rolled 3
+[smoke] #182 seat 1 (green) moved token 2 with 3 [legal: 2,3]
+[smoke] #183 seat 0 (red) rolled 6
+[smoke] #184 seat 0 (red) moved token 3 with 6 [legal: 1,2,3]
+[smoke] #185 seat 0 (red) rolled 5
+[smoke] #186 seat 0 (red) moved token 1 with 5 [legal: 1,2,3]
+[smoke] #187 seat 1 (green) rolled 2
+[smoke] #188 seat 1 (green) moved token 2 with 2 [legal: 2,3]
+[smoke] #189 seat 0 (red) rolled 6
+[smoke] #190 seat 0 (red) moved token 1 with 6 [legal: 1,2,3]
+[smoke] #191 seat 0 (red) rolled 2
+[smoke] #192 seat 0 (red) moved token 1 with 2 [legal: 1,2,3]
+[smoke] #193 seat 1 (green) rolled 6
+[smoke] #194 seat 1 (green) moved token 2 with 6 [legal: 2,3]
+[smoke] #195 seat 1 (green) rolled 2
+[smoke] #196 seat 1 (green) moved token 2 with 2 [legal: 2,3]
+[smoke] #197 seat 0 (red) rolled 5
+[smoke] #198 seat 0 (red) moved token 1 with 5 [legal: 1,2,3]
+[smoke] #199 seat 1 (green) rolled 5
+[smoke] #200 seat 1 (green) moved token 3 with 5 [legal: 2,3]
+[smoke] #201 seat 1 (green) rolled 5
+[smoke] #202 seat 1 (green) moved token 2 with 5 [legal: 2,3]
+[smoke] #203 seat 0 (red) rolled 1
+[smoke] #204 seat 0 (red) moved token 2 with 1 [legal: 2,3]
+[smoke] #205 seat 1 (green) rolled 1
+[smoke] #206 seat 1 (green) moved token 2 with 1 [legal: 2,3]
+[smoke] #207 seat 0 (red) rolled 2
+[smoke] #208 seat 0 (red) moved token 2 with 2 [legal: 2,3]
+[smoke] #209 seat 1 (green) rolled 6
+[smoke] #210 seat 1 (green) moved token 3 with 6 [legal: 3]
+[smoke] #211 seat 1 (green) rolled 5
+[smoke] #212 seat 1 (green) moved token 3 with 5 [legal: 3]
+[smoke] #213 seat 0 (red) rolled 1
+[smoke] #214 seat 0 (red) moved token 2 with 1 [legal: 2,3]
+[smoke] #215 seat 1 (green) rolled 3
+[smoke] #216 seat 1 (green) moved token 3 with 3 [legal: 3]
+[smoke] #217 seat 0 (red) rolled 5
+[smoke] #218 seat 0 (red) moved token 2 with 5 [legal: 2,3]
+[smoke] #219 seat 1 (green) rolled 6
+[smoke] #220 seat 1 (green) moved token 3 with 6 [legal: 3]
+[smoke] #221 seat 1 (green) rolled 1
+[smoke] #222 seat 1 (green) moved token 2 with 1 [legal: 2,3]
+[smoke] #223 seat 1 (green) rolled 5
+[smoke] #224 seat 1 (green) moved token 3 with 5 [legal: 3]
+[smoke] #225 seat 0 (red) rolled 3
+[smoke] #226 seat 0 (red) moved token 2 with 3 [legal: 2,3]
+[smoke] #227 seat 1 (green) rolled 3
+[smoke] #228 seat 1 (green) moved token 3 with 3 [legal: 3]
+[smoke] #229 seat 0 (red) rolled 5
+[smoke] #230 seat 0 (red) moved token 2 with 5 [legal: 2,3]
+[smoke] #231 seat 1 (green) rolled 4
+[smoke] #232 seat 1 (green) moved token 3 with 4 [legal: 3]
+[smoke] #233 seat 0 (red) rolled 1
+[smoke] #234 seat 0 (red) moved token 2 with 1 [legal: 2,3]
+[smoke] #235 seat 1 (green) rolled 6
+[smoke] #236 seat 1 (green) moved token 3 with 6 [legal: 3]
+[smoke] #237 seat 1 (green) rolled 3
+[smoke] #238 seat 1 (green) moved token 3 with 3 [legal: 3]
+[smoke] #239 seat 0 (red) rolled 3
+[smoke] #240 seat 0 (red) moved token 2 with 3 [legal: 2,3]
+[smoke] #241 seat 1 (green) rolled 4
+[smoke] #242 seat 1 (green) moved token 3 with 4 [legal: 3]
+[smoke] #243 seat 0 (red) rolled 3
+[smoke] #244 seat 0 (red) moved token 2 with 3 [legal: 2,3]
+[smoke] #245 seat 1 (green) rolled 4
+[smoke] #246 seat 1 (green) moved token 3 with 4 [legal: 3]
+[smoke] #247 seat 0 (red) rolled 6
+[smoke] #248 seat 0 (red) moved token 1 with 6 [legal: 1,2,3]
+[smoke] #249 seat 0 (red) rolled 5
+[smoke] #250 seat 0 (red) moved token 2 with 5 [legal: 1,2,3]
+[smoke] #251 seat 1 (green) rolled (no legal move, turn passed)
+[smoke] #252 seat 0 (red) rolled 6
+[smoke] #253 seat 0 (red) moved token 2 with 6 [legal: 1,2,3]
+[smoke] #254 seat 0 (red) rolled 4
+[smoke] #255 seat 0 (red) moved token 2 with 4 [legal: 1,2,3]
+[smoke] #256 seat 1 (green) rolled (no legal move, turn passed)
+[smoke] #257 seat 0 (red) rolled 5
+[smoke] #258 seat 0 (red) moved token 2 with 5 [legal: 1,2,3]
+[smoke] #259 seat 1 (green) rolled 3
+[smoke] #260 seat 1 (green) moved token 3 with 3 [legal: 3]
+[smoke] match b8c318c9-4095-4627-a201-4fca4825bb27 finished: winner seat 1 (green) = smoke-b-p5rj; winner order 1; 260 actions, 134 rolls
+[smoke] re-read by the second player confirms status=finished
+[smoke] PASS
+exit=0

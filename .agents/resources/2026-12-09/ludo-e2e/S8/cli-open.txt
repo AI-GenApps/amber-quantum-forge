@@ -1,0 +1,4 @@
+Error (DEVICE_IN_USE): Device is already in use by session "s0".
+Hint: Run agent-device session list to inspect active sessions. To reuse this device, rerun the command with --session s0. To open a new session on this device, first run agent-device close --session s0.
+Diagnostic ID: mxh2w8nm-83fd2cde
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/g6/requests/f9cfd1d3302ae35d.ndjson
