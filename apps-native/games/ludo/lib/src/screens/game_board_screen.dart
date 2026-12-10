@@ -230,6 +230,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   Timer? _turnTimeoutTimer;
   StreamSubscription<LudoMatchView>? _onlineStatesSubscription;
   StreamSubscription<bool>? _onlineConnectedSubscription;
+  StreamSubscription<LudoApiException>? _onlineUnavailableSubscription;
 
   /// Re-renders the turn ring once a second while an online match has a
   /// server deadline: the ring's remaining fraction is only recomputed on
@@ -287,6 +288,12 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   /// emitting `false`) — drives [LudoReconnectingBanner]. Always `true` for
   /// a local (non-online) match, which never subscribes to this stream.
   bool _connected = true;
+
+  /// `true` once the state source reported that the match can no longer be
+  /// fetched by this player ([LudoMatchPermanentFailureSource]: repeated
+  /// 403/404). Replaces the reconnect banner with a "Leave match" pill so
+  /// the player is never stuck on a board that will never update.
+  bool _matchUnavailable = false;
 
   /// Set once "don't show again" is checked on a Pass N Play interstitial;
   /// suppresses every further interstitial for the rest of this running
@@ -368,6 +375,14 @@ class _GameBoardScreenState extends State<GameBoardScreen>
               if (value) _commandOffline = false;
             });
           });
+      final source = widget.onlineMatch!.stateSource;
+      if (source is LudoMatchPermanentFailureSource) {
+        _onlineUnavailableSubscription =
+            (source as LudoMatchPermanentFailureSource).permanentFailures
+                .listen((_) {
+                  if (mounted) setState(() => _matchUnavailable = true);
+                });
+      }
       _ringTicker = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted &&
             _turnDeadline != null &&
@@ -400,6 +415,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     }
     unawaited(_onlineStatesSubscription?.cancel());
     unawaited(_onlineConnectedSubscription?.cancel());
+    unawaited(_onlineUnavailableSubscription?.cancel());
     // Disposes the state source too (cancels its polling timer/Firestore
     // subscription) — without this, an online match's background polling
     // would keep running forever after this screen is popped/replaced.
@@ -942,7 +958,11 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     // submission must never delay the results navigation below, and a
     // failed/offline claim is silently queued by `_submitMatchXp` itself
     // rather than surfaced as an error here.
-    unawaited(_submitMatchXp());
+    final xpEnabled =
+        widget.walletState != null &&
+        widget.gateway != null &&
+        widget.authController != null;
+    final xpClaim = xpEnabled ? _submitMatchXp() : null;
     if (!mounted) return true;
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
@@ -956,10 +976,23 @@ class _GameBoardScreenState extends State<GameBoardScreen>
           walletState: widget.walletState,
           gateway: widget.gateway,
           authController: widget.authController,
+          xpDelta: xpEnabled ? _matchXpDelta() : null,
+          xpClaim: xpClaim,
         ),
       ),
     );
     return true;
+  }
+
+  /// The XP this finished match is worth to the local seat (win/loss, per
+  /// `.agents/games/ludo-vortex/economy.md`'s 100/40 table). Seat 0 is the
+  /// local human's seat in every local mode; an online match's local seat
+  /// is whichever seat the server assigned this device's subject.
+  int _matchXpDelta() {
+    final localSeat = widget.onlineMatch?.localSeat ?? 0;
+    final localSeatWon =
+        _state.winnerOrder.isNotEmpty && _state.winnerOrder.first == localSeat;
+    return localSeatWon ? ludoMatchWinXp : ludoMatchLossXp;
   }
 
   /// Task 26e: submits this finished match's XP delta (win/loss, per
@@ -969,77 +1002,98 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   /// leaves the delta safely queued for the next successful gateway call
   /// rather than losing it. Applies the claim result onto [widget.
   /// walletState] and shows the level-up celebration on a level crossing.
-  /// A no-op whenever any of the four required dependencies is `null`
-  /// (see each field's doc comment).
-  Future<void> _submitMatchXp() async {
+  /// A no-op (resolves `null`) whenever any of the three required
+  /// dependencies is `null` (see each field's doc comment).
+  ///
+  /// Resolves with the server's claim result, or `null` if nothing was
+  /// claimed (queued offline, or the claim failed). Never throws: it is
+  /// started unawaited from [_maybeNavigateToResults].
+  ///
+  /// This screen is replaced by [ResultsScreen] right after the claim
+  /// starts, and is disposed once that route transition ends — usually
+  /// *before* the network call returns. So everything that only needs
+  /// [widget.walletState] (applying the result, re-syncing the wallet) runs
+  /// regardless of [mounted]; only the level-up celebration, which needs a
+  /// live [BuildContext], is guarded by it. [ResultsScreen] shows the same
+  /// claim's outcome as its XP line.
+  Future<LudoXpClaimResult?> _submitMatchXp() async {
     final walletState = widget.walletState;
     final gateway = widget.gateway;
     final authController = widget.authController;
     if (walletState == null || gateway == null || authController == null) {
-      return;
+      return null;
     }
-    final offlineXpQueue = await _offlineXpQueueFuture;
-    // Seat 0 is the local human's seat in every local mode (matching
-    // `_defaultSeatIdentities`'s "seat 0 is always 'You'" convention); an
-    // online match's local seat is whichever seat the server assigned this
-    // device's subject (`LudoOnlineMatchSession.localSeat`), not
-    // necessarily 0.
-    final localSeat = widget.onlineMatch?.localSeat ?? 0;
-    final localSeatWon =
-        _state.winnerOrder.isNotEmpty && _state.winnerOrder.first == localSeat;
-    final xpDelta = localSeatWon ? ludoMatchWinXp : ludoMatchLossXp;
-    final elapsedMs = DateTime.now().difference(_matchStartedAt).inMilliseconds;
-    // Snapshot the cached wallet balance before the claim: the `xp/claim`
-    // route (`wallet-routes.ts`) only ever reports `levelsGained`, never
-    // the coin/diamond amounts a level-up granted — adding those fields
-    // there is explicitly out of scope for this task. Diffing
-    // [walletState]'s balance before vs. after a fresh [LudoWalletState.
-    // refresh] below reports the celebration's true, server-credited
-    // reward without fabricating or hand-rolling the reward formula
-    // client-side.
-    final coinsBeforeClaim = walletState.coins;
-    final diamondsBeforeClaim = walletState.diamonds;
-    await offlineXpQueue.enqueue(
-      xpDelta: xpDelta,
-      elapsedMs: elapsedMs,
-      matchesCompleted: 1,
-    );
-    final result = await offlineXpQueue.flush<LudoXpClaimResult>(
-      claim: (pending) async {
-        final gameToken = await authController.ensureGameToken();
-        return gateway.claimXp(
-          xpDelta: pending.xpDelta,
-          claimId: pending.claimId,
-          elapsedMs: pending.elapsedMs,
-          matchesCompleted: pending.matchesCompleted,
-          gameToken: gameToken,
-        );
-      },
-    );
-    if (result == null || !mounted) return;
-    walletState.applyXpClaimResult(result);
-    if (result.levelsGained > 0) {
-      // A level-up's coin/diamond bonus is credited to the wallet
-      // alongside the XP claim server-side, so re-syncing the wallet here
-      // picks it up; a failed refresh (offline) leaves the balance
-      // unchanged and the diff below correctly reports a zero reward
-      // rather than throwing.
+    try {
+      final offlineXpQueue = await _offlineXpQueueFuture;
+      final xpDelta = _matchXpDelta();
+      final elapsedMs = DateTime.now()
+          .difference(_matchStartedAt)
+          .inMilliseconds;
+      // Snapshot the cached wallet balance before the claim: the `xp/claim`
+      // route (`wallet-routes.ts`) only ever reports `levelsGained`, never
+      // the coin/diamond amounts a level-up granted — adding those fields
+      // there is explicitly out of scope for this task. Diffing
+      // [walletState]'s balance before vs. after a fresh [LudoWalletState.
+      // refresh] below reports the celebration's true, server-credited
+      // reward without fabricating or hand-rolling the reward formula
+      // client-side.
+      final coinsBeforeClaim = walletState.coins;
+      final diamondsBeforeClaim = walletState.diamonds;
+      await offlineXpQueue.enqueue(
+        xpDelta: xpDelta,
+        elapsedMs: elapsedMs,
+        matchesCompleted: 1,
+      );
+      final result = await offlineXpQueue.flush<LudoXpClaimResult>(
+        claim: (pending) async {
+          final gameToken = await authController.ensureGameToken();
+          return gateway.claimXp(
+            xpDelta: pending.xpDelta,
+            claimId: pending.claimId,
+            elapsedMs: pending.elapsedMs,
+            matchesCompleted: pending.matchesCompleted,
+            gameToken: gameToken,
+          );
+        },
+      );
+      if (result == null) return null;
+      // Deliberately not guarded by `mounted`: [walletState] belongs to the
+      // lobby, which outlives this screen, and is what the lobby's XP bar
+      // and coin chip read.
+      walletState.applyXpClaimResult(result);
+      // A level-up's coin/diamond bonus (and any server-side grant for this
+      // match) is credited alongside the XP claim, so re-sync the wallet;
+      // a failed refresh (offline) leaves the balance unchanged.
       await walletState.refresh();
-      if (!mounted) return;
-      final coinsGranted = math.max(0, walletState.coins - coinsBeforeClaim);
-      final diamondsGranted = math.max(
-        0,
-        walletState.diamonds - diamondsBeforeClaim,
-      );
-      await showLudoLevelUpCelebration(
-        context,
-        newLevel: result.level,
-        reward: LudoLevelUpReward(
-          coins: coinsGranted,
-          diamonds: diamondsGranted,
-        ),
-        reducedMotion: _reducedMotion,
-      );
+      if (result.levelsGained > 0 && mounted) {
+        final coinsGranted = math.max(0, walletState.coins - coinsBeforeClaim);
+        final diamondsGranted = math.max(
+          0,
+          walletState.diamonds - diamondsBeforeClaim,
+        );
+        // Not awaited: the claim's result must reach [ResultsScreen]'s XP
+        // line without waiting for the player to dismiss the dialog.
+        unawaited(
+          showLudoLevelUpCelebration(
+            context,
+            newLevel: result.level,
+            reward: LudoLevelUpReward(
+              coins: coinsGranted,
+              diamonds: diamondsGranted,
+            ),
+            reducedMotion: _reducedMotion,
+          ),
+        );
+      }
+      return result;
+    } on Object catch (error, stackTrace) {
+      // Must never surface: the match is already over and the delta is
+      // persisted in the offline queue by now (when `enqueue` succeeded).
+      assert(() {
+        debugPrint('Ludo: XP claim failed: $error\n$stackTrace');
+        return true;
+      }());
+      return null;
     }
   }
 
@@ -1056,34 +1110,81 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   }
 
   /// The Quit action's default effect when the caller supplies no
-  /// [GameBoardScreen.onQuit] override: for an online match, sends
-  /// surrender/claim-timeout through [LudoOnlineMatchSession.quit] and
-  /// waits for it before popping (so a network failure there surfaces as
-  /// this screen simply staying open rather than the match silently
-  /// closing without the server ever hearing about it); for a local match,
-  /// pops immediately as before.
+  /// [GameBoardScreen.onQuit] override. A local match pops immediately. An
+  /// online match sends surrender/claim-timeout through
+  /// [LudoOnlineMatchSession.quit] and then pops — see [_quitOnlineMatch]
+  /// for how a failed send is told apart.
   void _defaultOnQuit() {
-    final onlineMatch = widget.onlineMatch;
-    if (onlineMatch == null) {
+    if (widget.onlineMatch == null) {
       Navigator.of(context).maybePop();
       return;
     }
-    unawaited(
-      onlineMatch
-          .quit(
-            currentPlayerIndex: _state.currentPlayerIndex,
-            turnDeadline: _turnDeadline,
-          )
-          .then((_) {
-            if (mounted) Navigator.of(context).maybePop();
-          })
-          .catchError((Object _) {
-            // A network failure sending surrender/claim-timeout leaves this
-            // screen open rather than silently closing a match the server
-            // never heard the quit for — the player can retry from the
-            // pause dialog.
-          }),
-    );
+    unawaited(_quitOnlineMatch());
+  }
+
+  /// Quit for an online match. The outcome of sending the surrender decides
+  /// whether the player can leave:
+  ///
+  /// - accepted: pop.
+  /// - the server *answered* with a rejection (a [LudoApiException] other
+  ///   than 401/429 — match gone/not active/already finished/surrender not
+  ///   supported: 403/404/409/422): there is nothing left to surrender, and
+  ///   keeping the player on a stale board would trap them (the server
+  ///   rejects every command on a non-active match). Fetch the ground
+  ///   truth once: a finished match routes to [ResultsScreen] through
+  ///   [_applyOnlineView]; anything else pops.
+  /// - the server could not be reached (transport/auth failure, 401, 429,
+  ///   5xx): the quit was never heard, so stay and say so; the player can
+  ///   retry from the pause dialog.
+  Future<void> _quitOnlineMatch() async {
+    final online = widget.onlineMatch!;
+    try {
+      await online.quit(
+        currentPlayerIndex: _state.currentPlayerIndex,
+        turnDeadline: _turnDeadline,
+      );
+    } on LudoApiException catch (error) {
+      if (_isRetryableApiError(error)) {
+        if (mounted) _showOnlineNotice(_quitUnreachableMessage);
+        return;
+      }
+      await _leaveAfterServerRejectedQuit();
+      return;
+    } on Object {
+      if (mounted) _showOnlineNotice(_quitUnreachableMessage);
+      return;
+    }
+    if (mounted) unawaited(Navigator.of(context).maybePop());
+  }
+
+  static const _quitUnreachableMessage =
+      "Couldn't reach the server, try again.";
+
+  /// A [LudoApiException] that says nothing definitive about the match
+  /// (expired token, rate limit, server fault) rather than a rejection of
+  /// the command for the match's current state.
+  static bool _isRetryableApiError(LudoApiException error) =>
+      error.statusCode == 401 ||
+      error.statusCode == 429 ||
+      error.statusCode >= 500;
+
+  /// Leaves a match whose server rejected the quit command (see
+  /// [_quitOnlineMatch]), after one best-effort refresh so a match that did
+  /// finish shows its results instead of silently vanishing.
+  Future<void> _leaveAfterServerRejectedQuit() async {
+    final online = widget.onlineMatch!;
+    try {
+      final view = await online.stateSource.refresh();
+      if (!mounted) return;
+      _applyOnlineView(view);
+      await _drainOnlineViews();
+    } on Object {
+      // The match may be gone entirely (404): nothing to show, just leave.
+    }
+    // A finished match has been (or is being) replaced by ResultsScreen;
+    // popping now would pop that instead.
+    if (!mounted || _matchFinishedRecorded) return;
+    unawaited(Navigator.of(context).maybePop());
   }
 
   /// The online board: the Flame canvas plus, in non-release builds only
@@ -1288,7 +1389,11 @@ class _GameBoardScreenState extends State<GameBoardScreen>
                   ),
                 ),
               ),
-              if (widget.onlineMatch != null &&
+              if (widget.onlineMatch != null && _matchUnavailable)
+                _MatchUnavailablePill(
+                  onLeave: () => Navigator.of(context).maybePop(),
+                )
+              else if (widget.onlineMatch != null &&
                   (!_connected || _commandOffline))
                 const LudoReconnectingBanner(),
               if (_notice != null)
@@ -1296,6 +1401,67 @@ class _GameBoardScreenState extends State<GameBoardScreen>
                   key: const Key('online-command-notice'),
                   message: _notice!,
                 ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Top-anchored pill shown when the server keeps answering 403/404 for this
+/// match: it explains the board is frozen and offers the exit.
+class _MatchUnavailablePill extends StatelessWidget {
+  const _MatchUnavailablePill({required this.onLeave});
+
+  final VoidCallback onLeave;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.topCenter,
+      child: SafeArea(
+        child: Container(
+          key: const Key('match-unavailable-pill'),
+          margin: const EdgeInsets.only(top: LudoThemeTokens.spaceSm),
+          padding: const EdgeInsets.symmetric(
+            horizontal: LudoThemeTokens.spaceLg,
+            vertical: LudoThemeTokens.spaceXs,
+          ),
+          decoration: BoxDecoration(
+            color: LudoThemeTokens.backgroundDeepBlue,
+            borderRadius: BorderRadius.circular(LudoThemeTokens.radiusPill),
+            border: Border.all(color: LudoThemeTokens.gold, width: 2),
+            boxShadow: LudoThemeTokens.shadowPanel,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'This match has ended.',
+                style: TextStyle(
+                  fontFamily: LudoThemeTokens.fontDisplay,
+                  color: LudoThemeTokens.textOnDark,
+                  fontSize: 14,
+                ),
+              ),
+              const SizedBox(width: LudoThemeTokens.spaceSm),
+              Semantics(
+                container: true,
+                identifier: ludoAutomationIdentifier('ludo-leave-match'),
+                label: 'Leave match',
+                button: true,
+                onTap: onLeave,
+                excludeSemantics: true,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  child: TextButton(
+                    key: const Key('match-unavailable-leave-button'),
+                    onPressed: onLeave,
+                    child: const Text('Leave match'),
+                  ),
+                ),
+              ),
             ],
           ),
         ),

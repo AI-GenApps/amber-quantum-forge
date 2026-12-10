@@ -1,0 +1,48 @@
+phone turn 1: rolled 2, moved token 0 (legal: 0)
+stopped after 1 phone turns
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T05:22:47.412Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled  <- TURN
+error: Timed out after 6000ms waiting for the phone's action to land
+error: script "ludo:admin" exited with code 1
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T05:22:50.140Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0  <- TURN
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled
+error: Timed out after 6000ms waiting for the phone's action to land
+error: script "ludo:admin" exited with code 1
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_move  roll=3  sixes=0  deadline=2026-12-10T05:23:00.559Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0  <- TURN
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled
+phone turn 1: moved token 0 (legal: 0)
+stopped after 1 phone turns
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T05:23:09.500Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled  <- TURN
+error: Timed out after 6000ms waiting for the phone's action to land
+error: script "ludo:admin" exited with code 1
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T05:23:11.533Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0  <- TURN
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled
+error: Timed out after 6000ms waiting for the phone's action to land
+error: script "ludo:admin" exited with code 1
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_move  roll=5  sixes=0  deadline=2026-12-10T05:23:25.518Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0  <- TURN
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled
+phone turn 1: moved token 0 (legal: 0)
+stopped after 1 phone turns
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T05:23:34.543Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled  <- TURN
+error: Timed out after 6000ms waiting for the phone's action to land
+error: script "ludo:admin" exited with code 1
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T05:23:37.207Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0  <- TURN
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled

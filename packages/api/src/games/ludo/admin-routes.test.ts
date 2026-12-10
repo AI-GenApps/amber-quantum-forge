@@ -65,6 +65,12 @@ async function post(
   });
 }
 
+async function get(app: Hono, path: string, bearer?: string): Promise<Response> {
+  const headers: Record<string, string> = {};
+  if (bearer) headers.Authorization = `Bearer ${bearer}`;
+  return app.request(`/games/ludo${path}`, { method: "GET", headers });
+}
+
 let counter = 0;
 
 async function activeMatch(
@@ -428,6 +434,72 @@ describe("Ludo debug admin: expire-turn", () => {
       token: await token(ADMIN_UID),
     });
     expect(response.status).toBe(404);
+  });
+});
+
+describe("Ludo debug admin: match read", () => {
+  it("returns the wire match state to an admin who holds no seat, without mutating anything", async () => {
+    const { app, store } = harness();
+    const matchId = await activeMatch(store);
+    const before = JSON.stringify(store.snapshot("debug"));
+    const response = await get(app, `/debug/admin/matches/${matchId}`, await token(ADMIN_UID));
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as {
+      match_state: { match_id: string; status: string; players: { subject: string }[] };
+    };
+    expect(body.match_state.match_id).toBe(matchId);
+    expect(body.match_state.status).toBe("active");
+    expect(body.match_state.players.map((p) => p.subject).sort()).toEqual(["alice", "bob"]);
+    expect(JSON.stringify(store.snapshot("debug"))).toBe(before);
+  });
+
+  it("is repeatable and records no events", async () => {
+    const { app, store } = harness();
+    const matchId = await activeMatch(store);
+    const adminToken = await token(ADMIN_UID);
+    const first = await get(app, `/debug/admin/matches/${matchId}`, adminToken);
+    const second = await get(app, `/debug/admin/matches/${matchId}`, adminToken);
+    expect(await second.json()).toEqual(await first.json());
+    expect(store.snapshot("debug").events.filter((e) => e.matchId === matchId)).toHaveLength(0);
+  });
+
+  it("is 401 without a token and 403 for a non-admin", async () => {
+    const { app, store } = harness();
+    const matchId = await activeMatch(store);
+    expect((await get(app, `/debug/admin/matches/${matchId}`)).status).toBe(401);
+    const forbidden = await get(app, `/debug/admin/matches/${matchId}`, await token(PLAYER_UID));
+    expect(forbidden.status).toBe(403);
+    expect(((await forbidden.json()) as { error: { code: string } }).error.code).toBe(
+      "ludo_forbidden_role",
+    );
+  });
+
+  it("is the plain 404 in production, 404 for an unknown match and 400 for a bad id", async () => {
+    const { app, store } = harness();
+    const prodMatchId = await activeMatch(store, "production");
+    const adminToken = await token(ADMIN_UID);
+    expect((await get(app, `/production/admin/matches/${prodMatchId}`, adminToken)).status).toBe(
+      404,
+    );
+    expect((await get(app, "/debug/admin/matches/nope", adminToken)).status).toBe(404);
+    expect((await get(app, "/debug/admin/matches/bad%20id", adminToken)).status).toBe(400);
+  });
+
+  it("logs a match_read line without secrets", async () => {
+    const { app, store } = harness();
+    const matchId = await activeMatch(store);
+    const info = vi.spyOn(console, "info").mockImplementation(() => undefined);
+    const adminToken = await token(ADMIN_UID);
+    await get(app, `/debug/admin/matches/${matchId}`, adminToken);
+    const line = info.mock.calls.map((c) => String(c[0])).find((l) => l.includes("match_read"));
+    expect(line).toBeDefined();
+    expect(line).not.toContain(adminToken);
+    expect(JSON.parse(line as string)).toMatchObject({
+      event: "ludo_debug_admin_action",
+      action: "match_read",
+      uid: ADMIN_UID,
+      matchId,
+    });
   });
 });
 

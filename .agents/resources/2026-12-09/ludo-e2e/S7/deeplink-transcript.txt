@@ -1,0 +1,7 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone deeplink "VU9F2R"
+error: agent-device open failed (exit 1): Error (DEVICE_IN_USE): Device is already in use by session "G5".
+Hint: Run agent-device session list to inspect active sessions. To reuse this device, rerun the command with --session G5. To open a new session on this device, first run agent-device close --session G5.
+Diagnostic ID: mxh50nvi-aa68974
+error: script "ludo:admin" exited with code 1
+Opened: w3dev-ludo://room/VU9F2R
+Session state: /Users/ashutosh/.agent-device/sessions/G5

@@ -303,15 +303,22 @@ Future<void> startLudoOnlineFriendsFlow(
       );
     case LudoFriendsJoinChoice(:final roomCode):
       final LudoOnlineMatchReadyResult ready;
+      // The join sheet has already closed by now, so show a lightweight
+      // "Joining..." overlay while the request is in flight (it can take a
+      // few seconds) instead of leaving the user on a silent lobby.
+      final rootNavigator = Navigator.of(context, rootNavigator: true);
+      unawaited(_showJoiningDialog(context));
       try {
         ready = await onlineClient.onlineController.joinRoom(
           roomCode: roomCode,
         );
       } on Object catch (error) {
+        if (rootNavigator.mounted) rootNavigator.pop();
         if (!context.mounted) return;
         await _showRoomJoinError(context, error);
         return;
       }
+      if (rootNavigator.mounted) rootNavigator.pop();
       if (!context.mounted) return;
       await _launchOnlineMatch(
         context,
@@ -322,6 +329,40 @@ Future<void> startLudoOnlineFriendsFlow(
         walletState: walletState,
       );
   }
+}
+
+/// A non-dismissible "Joining..." progress dialog shown while a join-by-code
+/// request is in flight. The caller dismisses it by popping the root
+/// navigator once the request settles.
+Future<void> _showJoiningDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) => PopScope(
+      canPop: false,
+      child: Dialog(
+        key: const Key('room-joining-dialog'),
+        backgroundColor: Colors.transparent,
+        child: LudoDialogFrame(
+          title: 'Joining...',
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(strokeWidth: 3),
+              ),
+              const SizedBox(width: LudoThemeTokens.spaceLg),
+              Flexible(
+                child: Text('Joining the room', style: LudoTextStyles.body),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Surfaces a failed room join (invalid code, expired room, or a
@@ -335,6 +376,9 @@ Future<void> _showRoomJoinError(BuildContext context, Object error) async {
       "That room code doesn't exist. Double-check it and try again.",
     LudoApiException(code: 'ludo_room_expired') =>
       'This invite has expired. Ask your friend for a new one.',
+    LudoApiException(code: 'ludo_match_not_joinable') =>
+      'That room is already full or its match has started. Ask your friend '
+          'for a new code.',
     _ => "Couldn't join that room. Check your connection and try again.",
   };
   await showDialog<void>(
@@ -561,6 +605,12 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
   LudoProfileSettings? _loadedProfile;
   LudoOnlineClient? _loadedOnlineClient;
 
+  /// An invite code routed before the online client resolved (the cold-launch
+  /// race: the router delivers it in `initState`, while `_loadOnlineClient`
+  /// is still awaiting). Replayed once the client resolves; dropped if the
+  /// client resolves to `null` (no online play in this build).
+  String? _pendingInviteCode;
+
   /// Task 26e: a wallet state derived from whichever online client
   /// resolves (production or, on a device with no real backend deployed
   /// yet, the debug preview client), used only when [widget.wallet] was
@@ -610,11 +660,15 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
 
   void _handleInviteRoomCode(String roomCode) {
     final client = _onlineClient;
-    // No online client yet (still resolving, or never available in this
-    // build): silently drop the invite rather than crash — same "coming
-    // soon" degradation the disabled tiles already show for a
-    // config-absent build.
-    if (client == null || !mounted) return;
+    // No online client yet: hold the code and replay it once
+    // `_loadOnlineClient` resolves one (see `_replayPendingInvite`). If it
+    // never resolves (a config-absent build) the invite is dropped, the
+    // same "coming soon" degradation the disabled tiles already show.
+    if (client == null) {
+      _pendingInviteCode = roomCode;
+      return;
+    }
+    if (!mounted) return;
     unawaited(
       startLudoOnlineFriendsFlow(
         context,
@@ -638,6 +692,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
       final client = createLudoPreviewOnlineClient();
       setState(() => _loadedOnlineClient = client);
       _deriveWalletFrom(client);
+      _replayPendingInvite();
       return;
     }
     final loader = widget.loadOnlineClient ?? createLudoOnlineClientForApp;
@@ -645,6 +700,18 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen> {
     if (!mounted) return;
     setState(() => _loadedOnlineClient = client);
     _deriveWalletFrom(client);
+    _replayPendingInvite();
+  }
+
+  /// Delivers an invite code held by [_handleInviteRoomCode] while the
+  /// online client was still resolving. Clears it either way, so a client
+  /// that resolves to `null` drops the invite instead of replaying later.
+  void _replayPendingInvite() {
+    final pending = _pendingInviteCode;
+    if (pending == null) return;
+    _pendingInviteCode = null;
+    if (_onlineClient == null) return;
+    _handleInviteRoomCode(pending);
   }
 
   /// Task 26e: builds [_derivedWallet] from [client]'s gateway/auth

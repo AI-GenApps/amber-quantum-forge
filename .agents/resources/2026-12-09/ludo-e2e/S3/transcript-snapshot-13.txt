@@ -1,0 +1,4 @@
+Snapshot: 16 nodes
+@e1 [application] "Ludo Vortex"
+@e2 [window]
+@e3 [button] "Pause"

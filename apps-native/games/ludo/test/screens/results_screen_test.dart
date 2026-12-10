@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo_rules/ludo_rules.dart';
 
+import 'package:ludo/src/net/ludo_gateway.dart' show LudoXpClaimResult;
 import 'package:ludo/src/screens/game_board_screen.dart';
 import 'package:ludo/src/screens/mode_setup_sheet.dart';
 import 'package:ludo/src/screens/results_screen.dart';
@@ -158,4 +161,81 @@ void main() {
       handle.dispose();
     },
   );
+
+  group('XP line', () {
+    Future<void> pumpWith(
+      WidgetTester tester, {
+      int? xpDelta,
+      Future<LudoXpClaimResult?>? xpClaim,
+    }) async {
+      await tester.pumpWidget(
+        _wrap(
+          ResultsScreen(
+            state: _finishedState(),
+            config: _twoPlayerConfig(),
+            seatIdentities: _identities,
+            soundSettings: LudoSoundSettings(),
+            xpDelta: xpDelta,
+            xpClaim: xpClaim,
+          ),
+        ),
+      );
+      await tester.pump();
+    }
+
+    const applied = LudoXpClaimResult(
+      idempotent: false,
+      xp: 40,
+      level: 1,
+      xpRequiredForNextLevel: 100,
+      levelsGained: 0,
+    );
+
+    testWidgets('is hidden when no claim is wired', (tester) async {
+      await pumpWith(tester);
+      expect(find.byKey(const Key('results-xp-line')), findsNothing);
+    });
+
+    testWidgets('shows progress while pending, then the applied XP', (
+      tester,
+    ) async {
+      final claim = Completer<LudoXpClaimResult?>();
+      await pumpWith(tester, xpDelta: 40, xpClaim: claim.future);
+      expect(find.text('Adding +40 XP…'), findsOneWidget);
+
+      claim.complete(applied);
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('+40 XP'), findsOneWidget);
+    });
+
+    testWidgets('names the level reached on a level-up', (tester) async {
+      await pumpWith(
+        tester,
+        xpDelta: 100,
+        xpClaim: Future.value(
+          const LudoXpClaimResult(
+            idempotent: false,
+            xp: 0,
+            level: 2,
+            xpRequiredForNextLevel: 300,
+            levelsGained: 1,
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('+100 XP - Level 2!'), findsOneWidget);
+    });
+
+    testWidgets('says the XP is saved when the claim could not be sent', (
+      tester,
+    ) async {
+      await pumpWith(tester, xpDelta: 40, xpClaim: Future.value(null));
+      await tester.pump();
+      expect(
+        find.text('+40 XP saved, it will be added when you are online'),
+        findsOneWidget,
+      );
+    });
+  });
 }

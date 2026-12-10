@@ -6,6 +6,8 @@
 /// `ludo_deep_link.dart`'s own doc comment.
 library;
 
+import 'dart:async' show Completer;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -123,6 +125,54 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Play with Friends'), findsOneWidget);
       expect(find.byType(HomeLobbyScreen), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'cold launch: a code routed before the async online client resolves '
+    'is replayed once it resolves, opening the pre-filled Join sheet',
+    (tester) async {
+      // Cold-launch race: `register` delivers the pending code from
+      // `initState`, while the client loader is still awaiting.
+      LudoDeepLinkRouter.instance.routeRoomCode('COLD001');
+      final completer = Completer<LudoOnlineClient?>();
+      await tester.pumpWidget(
+        _wrap(
+          HomeLobbyScreen(
+            profile: _testProfile(),
+            loadOnlineClient: () => completer.future,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('friends-setup-code-field')), findsNothing);
+
+      completer.complete(_onlineClient(QueueLudoTransport({})));
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('friends-setup-code-field')),
+      );
+      expect(field.controller?.text, 'COLD001');
+    },
+  );
+
+  testWidgets(
+    'cold launch: a held code is dropped when the client resolves to null',
+    (tester) async {
+      LudoDeepLinkRouter.instance.routeRoomCode('COLD002');
+      await tester.pumpWidget(
+        _wrap(
+          HomeLobbyScreen(
+            profile: _testProfile(),
+            loadOnlineClient: () async => null,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(const Key('friends-setup-code-field')), findsNothing);
     },
   );
 }

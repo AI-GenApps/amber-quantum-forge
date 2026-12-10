@@ -1,0 +1,4 @@
+Error (COMMAND_FAILED): Selector did not match: label="Join Room"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh4n5qg-6581ff2c
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G3/requests/1bc48786d8013e7b.ndjson

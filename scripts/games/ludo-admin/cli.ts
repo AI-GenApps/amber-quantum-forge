@@ -1,6 +1,6 @@
 #!/usr/bin/env bun
 import { adminCommand } from "./admin";
-import { parseArgs, UsageError } from "./args";
+import { flagString, parseArgs, UsageError } from "./args";
 import {
   matchCommand,
   parseEnv,
@@ -22,10 +22,12 @@ Usage: bun run ludo:admin -- <command> [options]
   room create --as <n> [--seats 2|4] [--mode classic|quick] [--coin-tier low|mid|high|500] [--wait]
   room join <code> --as <n>
   queue --as <n> [--seats 2|4] [--mode classic|quick] [--coin-tier 500] [--timeout 120]
-  match show <matchId> --as <n>
+  match show <matchId> (--as <n> | --admin)   (--admin reads any match as cli-admin, no seat needed)
+  match claim-timeout <matchId> --as <n>
   play <matchId> --as <n> [--strategy first|random|aggressive|idle] [--until end|turns:<k>]
   admin bootstrap | admin dice <matchId> <v1,v2,...> | admin grant --subject <s> --coins <n> [--diamonds <n>] | admin expire-turn <matchId>
-  phone deeplink <roomCode> | phone install | phone turn <matchId> --observer <n> [--token <id>|--strategy first] [--seat <n>] | phone play <matchId> --observer <n> [--until end]
+  phone deeplink <roomCode> [--session <s>] | phone install | phone turn <matchId> --observer <n> [--token <id>|--strategy first] [--seat <n>] [--session <s>] | phone play <matchId> --observer <n> [--until end] [--session <s>]
+    (--session <s> = the open agent-device session; defaults to agent-device's own default / AGENT_DEVICE_SESSION)
   smoke [--mode classic|quick] [--strategy aggressive] [--verbose]
 
 Global: --env debug|staging (default debug)  --base-url <url>`;
@@ -62,7 +64,7 @@ export async function run(argv: readonly string[], ctx: Ctx = createContext()): 
       if (action === "deeplink") {
         const code = parsed.positionals[2];
         if (!code) throw new UsageError("<roomCode> is required");
-        return phoneDeeplink(ctx, code);
+        return phoneDeeplink(ctx, code, flagString(parsed, "session"));
       }
       if (action === "install") return phoneInstall(ctx);
       if (action === "turn") return phoneTurnCommand(ctx, parsed);

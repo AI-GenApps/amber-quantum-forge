@@ -116,6 +116,69 @@ describe("command building", () => {
     );
   });
 
+  test("match claim-timeout sends claim_timeout as the player; there is no match surrender", async () => {
+    const env = createTestEnv((call) =>
+      call.url.endsWith("/commands")
+        ? {
+            json: {
+              match_state: matchState({ status: "finished", winner_order: [0] }),
+              idempotent: false,
+            },
+          }
+        : undefined,
+    );
+    seedPlayer(env, "alice", "uid-a");
+    await run(["match", "claim-timeout", "m1", "--as", "alice"], env.ctx);
+    expect(env.calls[0].url).toBe(`${BASE}/api/games/ludo/debug/matches/m1/commands`);
+    expect(env.calls[0].headers.authorization).toBe("Bearer game-token-alice");
+    expect(env.calls[0].body).toMatchObject({ type: "claim_timeout", match_id: "m1" });
+    expect((env.calls[0].body as { idempotency_key: string }).idempotency_key).toMatch(
+      /^[A-Za-z0-9._:-]{1,128}$/,
+    );
+    expect(env.lines.join("\n")).toContain(
+      "claim-timeout sent for uid-a on match m1: status=finished",
+    );
+    await expect(run(["match", "claim-timeout", "m1"], env.ctx)).rejects.toThrow("--as");
+    await expect(run(["match", "surrender", "m1", "--as", "alice"], env.ctx)).rejects.toThrow(
+      "Unknown match command",
+    );
+    expect(env.calls).toHaveLength(1);
+    await expect(run(["match", "bogus", "m1"], env.ctx)).rejects.toThrow("Unknown match command");
+  });
+
+  test("match show --admin reads through the admin route with the admin access token", async () => {
+    const env = createTestEnv((call) =>
+      call.url === `${BASE}/api/games/ludo/debug/admin/matches/m1`
+        ? { json: { match_state: matchState() } }
+        : undefined,
+    );
+    env.ctx.store.save({
+      name: "cli-admin",
+      subject: "uid-admin",
+      firebaseRefreshToken: "r",
+      apiAccessToken: {
+        token: "admin-access",
+        expiresAt: env.clock.now + 3_600_000,
+        baseUrl: BASE,
+      },
+      isAdmin: true,
+      createdAt: "2026-12-10T00:00:00.000Z",
+    });
+    await run(["match", "show", "m1", "--admin"], env.ctx);
+    expect(env.calls).toHaveLength(1);
+    expect(env.calls[0].method).toBe("GET");
+    expect(env.calls[0].headers.authorization).toBe("Bearer admin-access");
+    expect(env.lines.join("\n")).toContain("seat 0 red subject=uid-a");
+  });
+
+  test("match show --admin needs bootstrap first; without --admin --as is still required", async () => {
+    const env = createTestEnv(() => undefined);
+    await expect(run(["match", "show", "m1", "--admin"], env.ctx)).rejects.toThrow(
+      "admin bootstrap",
+    );
+    await expect(run(["match", "show", "m1"], env.ctx)).rejects.toThrow("--as");
+  });
+
   test("production is rejected and unknown commands are usage errors", async () => {
     const env = createTestEnv(() => undefined);
     await expect(run(["player", "list", "--env", "production"], env.ctx)).rejects.toThrow(

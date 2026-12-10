@@ -1,0 +1,36 @@
+phone turn 1: rolled (no legal move or turn passed; see match state)
+stopped after 1 phone turns
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T05:21:55.825Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled  <- TURN
+error: Timed out after 6000ms waiting for the phone's action to land
+error: script "ludo:admin" exited with code 1
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T05:21:58.579Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0  <- TURN
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled
+phone turn 1: rolled (no legal move or turn passed; see match state)
+stopped after 1 phone turns
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T05:22:13.415Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0  <- TURN
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled
+error: Timed out after 6000ms waiting for the phone's action to land
+error: script "ludo:admin" exited with code 1
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T05:22:14.293Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0  <- TURN
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled
+error: Timed out after 6000ms waiting for the phone's action to land
+error: script "ludo:admin" exited with code 1
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_move  roll=6  sixes=1  deadline=2026-12-10T05:22:25.608Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0  <- TURN
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled
+phone turn 1: moved token 0 (legal: 0,1,2,3)
+stopped after 1 phone turns
+match 9d179955-5e69-430c-a506-b4e6d7b719e3  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=1  deadline=2026-12-10T05:22:34.631Z
+seat 0 red subject=Rat2Z5EZ0gaT7eDpJOetMRhH68I3 captures=0  <- TURN
+seat 1 green subject=IJ59jM8cqOg1OVLdfHx2X6Oxzex1 captures=0  <- CLI-controlled

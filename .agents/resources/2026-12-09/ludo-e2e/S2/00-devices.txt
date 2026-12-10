@@ -1,5 +1,0 @@
-iPhone 17e (ios simulator target=mobile) booted=true
-iPad Air 13-inch (M4) (ios simulator target=mobile) booted=false
-iPad Air 11-inch (M4) (ios simulator target=mobile) booted=false
-Ashutosh’s iPhone (2) (ios device target=mobile) booted=true
-W3Dev’s iPhone 12 (ios device target=mobile) booted=true

@@ -22,6 +22,7 @@ import 'package:ludo/src/net/ludo_http.dart';
 import 'package:ludo/src/net/ludo_match_state_source.dart';
 import 'package:ludo/src/net/ludo_session_models.dart' show LudoMatchView;
 import 'package:ludo/src/screens/game_board_screen.dart';
+import 'package:ludo/src/screens/results_screen.dart' show ResultsScreen;
 import 'package:ludo/src/screens/mode_setup_sheet.dart';
 import 'package:ludo/src/state/ludo_offline_xp_queue.dart';
 import 'package:ludo/src/state/ludo_sound_settings.dart';
@@ -91,6 +92,40 @@ final class _FakeMatchStateSource implements LudoMatchStateSource {
   void dispose() {
     unawaited(_controller.close());
     unawaited(_connectedController.close());
+  }
+}
+
+/// Wraps a [QueueLudoTransport], holding every `xp/claim` request until
+/// [releaseClaim] completes, so a test can finish the claim only after the
+/// board screen that started it has been replaced and disposed.
+final class _GatedClaimTransport implements LudoHttpTransport {
+  _GatedClaimTransport(this.inner);
+
+  final QueueLudoTransport inner;
+  final _gate = Completer<void>();
+
+  void releaseClaim() => _gate.complete();
+
+  @override
+  Future<LudoHttpResponse> send({
+    required String method,
+    required Uri uri,
+    required Map<String, String> headers,
+    required Object? body,
+    required Duration timeout,
+    required int maxRequestBytes,
+    required int maxResponseBytes,
+  }) async {
+    if (ludoRequestKey(method, uri) == 'POST xp/claim') await _gate.future;
+    return inner.send(
+      method: method,
+      uri: uri,
+      headers: headers,
+      body: body,
+      timeout: timeout,
+      maxRequestBytes: maxRequestBytes,
+      maxResponseBytes: maxResponseBytes,
+    );
   }
 }
 
@@ -284,6 +319,99 @@ void main() {
       expect(find.text('+250 coins'), findsOneWidget);
       expect(walletState.level, 2);
       expect(walletState.coins, 250);
+    },
+  );
+
+  testWidgets(
+    'an XP claim that completes after the board was replaced by the results '
+    'screen still reaches the shared wallet and the results XP line',
+    (tester) async {
+      final transport = _GatedClaimTransport(
+        QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+          'POST xp/claim': [
+            jsonResponse({
+              'idempotent': false,
+              'xp': 100,
+              'level': 1,
+              'xpRequiredForNextLevel': 300,
+              'levelsGained': 0,
+            }),
+          ],
+          'GET wallet': [
+            jsonResponse({'coins': 0, 'diamonds': 0}),
+          ],
+          'GET profile': [
+            jsonResponse({
+              'level': 1,
+              'xp': 100,
+              'xpRequiredForNextLevel': 300,
+            }),
+          ],
+        }),
+      );
+      final gateway = LudoGateway(config: _config(), transport: transport);
+      final authController = LudoAuthController(
+        gateway: gateway,
+        firebaseAuth: _FakeFirebaseAuth(),
+        googleSignIn: _FakeGoogleSignIn(),
+      );
+      final walletState = LudoWalletState(
+        gateway: gateway,
+        authController: authController,
+      );
+      final offlineXpQueue = LudoOfflineXpQueue(
+        saveStore: MemorySaveStore(),
+        appContext: runtimeAppContext(identity: ludoOfflineXpQueueIdentity),
+      );
+      final fakeSource = _FakeMatchStateSource();
+      final onlineMatch = LudoOnlineMatchSession(
+        gateway: gateway,
+        matchId: 'match-1',
+        gameToken: 'game-token-1',
+        localSeat: 0,
+        stateSource: fakeSource,
+      );
+
+      await tester.pumpWidget(
+        _wrap(
+          GameBoardScreen(
+            config: _twoPlayerConfig(),
+            seatIdentities: _identities,
+            soundSettings: LudoSoundSettings(),
+            initialState: LudoMatchState.initial(
+              ruleset: _twoPlayerConfig().ruleset,
+              subjects: const ['local-0', 'local-1'],
+            ),
+            onlineMatch: onlineMatch,
+            onlineVariant: LudoMatchVariant.online,
+            walletState: walletState,
+            gateway: gateway,
+            authController: authController,
+            offlineXpQueue: offlineXpQueue,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      fakeSource.emit(LudoMatchView.fromWire(_finishedMatchViewWire()));
+      // Long enough for the route transition to finish, which disposes the
+      // board screen; the claim is still held by the gate.
+      await _pumpUntilSettled(tester);
+
+      expect(find.byType(ResultsScreen), findsOneWidget);
+      expect(find.byType(GameBoardScreen), findsNothing);
+      expect(find.text('Adding +100 XP…'), findsOneWidget);
+      expect(walletState.xp, 0);
+
+      transport.releaseClaim();
+      await _pumpUntilSettled(tester);
+
+      expect(walletState.xp, 100);
+      expect(walletState.xpRequiredForNextLevel, 300);
+      expect(find.byKey(const Key('results-xp-line')), findsOneWidget);
+      expect(find.text('+100 XP'), findsOneWidget);
     },
   );
 }

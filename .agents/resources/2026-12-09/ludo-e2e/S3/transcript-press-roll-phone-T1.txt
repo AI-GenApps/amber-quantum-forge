@@ -1,0 +1,8 @@
+Tapped @e6 (279, 142)
+Tapped (279, 142)
+Tapped (279, 142)
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxh4px09-344cb0ac
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G3/requests/2ed49014e4367860.ndjson
+Tapped @e6 (279, 142)

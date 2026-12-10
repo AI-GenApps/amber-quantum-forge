@@ -1,6 +1,0 @@
-$ simlock whoami
-(eval):1: command not found: simlock
-exit=127
-
-$ command -v agent-device (no device touched)
-/Users/ashutosh/.nvm/versions/node/v22.12.0/bin/agent-device

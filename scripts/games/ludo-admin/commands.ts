@@ -1,3 +1,4 @@
+import { adminReadMatch } from "./admin";
 import { type CoinTier, LudoApi, type LudoMode, parseCoinTier } from "./api";
 import {
   flagInt,
@@ -140,13 +141,33 @@ export async function queueCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> 
 }
 
 export async function matchCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> {
-  const action = requirePositional(parsed, 1, "show");
-  if (action !== "show") throw new UsageError(`Unknown match command '${action}'`);
-  const matchId = requirePositional(parsed, 2, "matchId");
-  const name = requireFlag(parsed, "as");
-  const api = apiFor(ctx, name);
-  const state = await api.getMatch(matchId);
-  ctx.out(renderMatch(state, { controlledSubjects: new Set([api.subject]) }));
+  const action = requirePositional(parsed, 1, "show|claim-timeout");
+  if (action === "show") {
+    const matchId = requirePositional(parsed, 2, "matchId");
+    if (parsed.flags.admin) {
+      // Read-only admin route: needs no seat in the match.
+      const state = await adminReadMatch(ctx, matchId);
+      ctx.out(renderMatch(state, { controlledSubjects: new Set<string>() }));
+      return;
+    }
+    const api = apiFor(ctx, requireFlag(parsed, "as"));
+    const state = await api.getMatch(matchId);
+    ctx.out(renderMatch(state, { controlledSubjects: new Set([api.subject]) }));
+    return;
+  }
+  // There is deliberately no `match surrender`: server-side surrender is
+  // deferred to Run 2. To end a seat, repeat `admin expire-turn` (see
+  // docs-internal/gaming/ludo-admin-cli.md).
+  if (action === "claim-timeout") {
+    const matchId = requirePositional(parsed, 2, "matchId");
+    const api = apiFor(ctx, requireFlag(parsed, "as"));
+    const state = await api.command(matchId, { type: "claim_timeout" });
+    ctx.out(
+      `${action} sent for ${api.subject} on match ${matchId}: status=${state.status} phase=${state.phase} winner order (seats): ${state.winner_order.join(" > ") || "-"}`,
+    );
+    return;
+  }
+  throw new UsageError(`Unknown match command '${action}' (show|claim-timeout)`);
 }
 
 export async function playCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> {

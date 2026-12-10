@@ -1,9 +1,10 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
-import { LudoApi } from "./api";
+import { LudoApi, type WireMatchState } from "./api";
 import { flagInt, type ParsedArgs, requireFlag, requirePositional, UsageError } from "./args";
 import { PlayerAuth, signUpPlayer } from "./auth";
 import { type Ctx, REPO_ROOT } from "./context";
+import { LudoApiError } from "./http";
 
 export const ADMIN_PLAYER_NAME = "cli-admin";
 const DEFAULT_FIREBASE_PROJECT_ID = "w3dev-games";
@@ -104,6 +105,14 @@ function adminApi(ctx: Ctx): LudoApi {
   return new LudoApi(ctx, new PlayerAuth(ctx, ADMIN_PLAYER_NAME));
 }
 
+/** `GET /admin/matches/:id` as cli-admin: the match's public state without needing a seat. */
+export async function adminReadMatch(ctx: Ctx, matchId: string): Promise<WireMatchState> {
+  const result = (await adminApi(ctx).adminGet(`/matches/${matchId}`)) as {
+    match_state: WireMatchState;
+  };
+  return result.match_state;
+}
+
 export function parseDiceValues(value: string): number[] {
   const values = value.split(",").map((part) => part.trim());
   if (values.some((part) => !/^[1-6]$/.test(part))) {
@@ -147,9 +156,21 @@ export async function adminCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> 
   }
   if (action === "expire-turn") {
     const matchId = requirePositional(parsed, 2, "matchId");
-    const result = (await api.admin(`/matches/${matchId}/expire-turn`, {})) as {
-      match_state: { phase: string; current_player_index: number; status: string };
-    };
+    let result: { match_state: { phase: string; current_player_index: number; status: string } };
+    try {
+      result = (await api.admin(`/matches/${matchId}/expire-turn`, {})) as typeof result;
+    } catch (cause) {
+      if (
+        cause instanceof LudoApiError &&
+        cause.status === 409 &&
+        cause.code === "ludo_wrong_phase"
+      ) {
+        throw new Error(
+          `match ${matchId} is not active (already finished or not started), so there is no turn to expire. Check it with: match show ${matchId} --admin`,
+        );
+      }
+      throw cause;
+    }
     const state = result.match_state;
     ctx.out(
       `expired turn on match ${matchId}: status=${state.status} phase=${state.phase} current_player_index=${state.current_player_index}`,

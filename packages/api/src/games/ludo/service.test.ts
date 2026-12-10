@@ -8,6 +8,7 @@ import {
   LudoIllegalMoveError,
   LudoWrongTurnError,
 } from "./errors";
+import type { MatchViewPublisher } from "./match-view-publisher";
 import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, getMatchState, joinMatch, processCommand } from "./service";
 import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
@@ -335,5 +336,55 @@ describe("Matchmaking-origin bot-fill vs direct-origin forfeit (task 20)", () =>
       .snapshot(ENVIRONMENT)
       .players.find((p) => p.matchId === matchId && p.seat === 0);
     expect(seat0Row?.isBot).toBe(false);
+  });
+});
+
+describe("getMatchState publishes lazily-applied timeouts", () => {
+  function recordingPublisher(): { publisher: MatchViewPublisher; statuses: string[] } {
+    const statuses: string[] = [];
+    return {
+      statuses,
+      publisher: {
+        async publish(_appId, _environment, _matchId, view) {
+          statuses.push(view.matchState.status);
+        },
+      },
+    };
+  }
+
+  async function expireThirdMiss(store: InMemoryLudoStore, matchId: string): Promise<void> {
+    await store.transact(ENVIRONMENT, async (state) => {
+      const row = state.matches.find((m) => m.matchId === matchId);
+      if (row) row.turnDeadlineAt = new Date(Date.now() - 1_000).toISOString();
+      const seat0 = state.players.find((p) => p.matchId === matchId && p.seat === 0);
+      if (seat0) seat0.missCount = LUDO_FORFEIT_MISS_THRESHOLD - 1;
+      return undefined;
+    });
+  }
+
+  it("publishes the finished view when a GET applies a forfeit", async () => {
+    const store = new InMemoryLudoStore();
+    const { matchId, subjects } = await createActiveMatch(store, "classic", 2);
+    await expireThirdMiss(store, matchId);
+    const { publisher, statuses } = recordingPublisher();
+
+    const result = await getMatchState(store, ENVIRONMENT, subjects[1], matchId, {
+      matchViewPublisher: publisher,
+    });
+
+    expect(result.matchState.status).toBe("finished");
+    expect(statuses).toEqual(["finished"]);
+  });
+
+  it("does not publish when a GET observes nothing new", async () => {
+    const store = new InMemoryLudoStore();
+    const { matchId, subjects } = await createActiveMatch(store, "classic", 2);
+    const { publisher, statuses } = recordingPublisher();
+
+    await getMatchState(store, ENVIRONMENT, subjects[1], matchId, {
+      matchViewPublisher: publisher,
+    });
+
+    expect(statuses).toEqual([]);
   });
 });

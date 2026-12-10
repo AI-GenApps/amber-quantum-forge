@@ -1,0 +1,2 @@
+surrender error: POST /matches/:id/commands (surrender) failed: Command type is not supported by processCommand: surrender [422 ludo_invalid_command]
+match 30eeaa8b-5732-4e84-a680-963b05320c1c  env=debug  mode=classic  status=active

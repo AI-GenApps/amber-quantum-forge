@@ -13,6 +13,7 @@ import 'package:ludo/src/net/ludo_gateway.dart';
 import 'package:ludo/src/net/ludo_http.dart';
 import 'package:ludo/src/net/ludo_match_state_source.dart';
 import 'package:ludo/src/net/ludo_session_models.dart';
+import 'package:ludo/src/net/ludo_wire_json.dart' show LudoApiException;
 
 import 'ludo_test_support.dart';
 
@@ -139,6 +140,104 @@ void main() {
       // The first tick's 500 never reached the stream as an error; the
       // second tick's success did reach it as a value.
       expect(views, isNotEmpty);
+    });
+
+    test('two consecutive 404s report a permanent failure once; a 500 '
+        'does not, and a success re-arms the counter', () async {
+      final transport = QueueLudoTransport({
+        'GET matches/match-1/state': [
+          jsonResponse(
+            ludoFixtureError('ludo_match_not_found'),
+            statusCode: 404,
+          ),
+          jsonResponse(
+            ludoFixtureError('ludo_match_not_found'),
+            statusCode: 404,
+          ),
+          jsonResponse(
+            ludoFixtureError('ludo_match_not_found'),
+            statusCode: 404,
+          ),
+          jsonResponse(
+            ludoFixtureError('ludo_match_not_found'),
+            statusCode: 404,
+          ),
+          jsonResponse({'match_view': _matchViewWire()}),
+        ],
+      });
+      final source = PollingMatchStateSource(
+        gateway: LudoGateway(config: _config(), transport: transport),
+        matchId: 'match-1',
+        gameToken: 'game-token',
+        pollInterval: const Duration(milliseconds: 20),
+      );
+      addTearDown(source.dispose);
+      final failures = <LudoApiException>[];
+      final subscription = source.permanentFailures.listen(failures.add);
+      addTearDown(subscription.cancel);
+
+      await Future<void>.delayed(const Duration(milliseconds: 90));
+
+      // Four 404s in a row emit once (at the threshold), not on each tick.
+      expect(failures, hasLength(1));
+      expect(failures.single.statusCode, 404);
+    });
+
+    test('transient 500s never report a permanent failure', () async {
+      final transport = QueueLudoTransport({
+        'GET matches/match-1/state': [
+          for (var i = 0; i < 4; i++)
+            jsonResponse(ludoFixtureError('internal_error'), statusCode: 500),
+          jsonResponse({'match_view': _matchViewWire()}),
+        ],
+      });
+      final source = PollingMatchStateSource(
+        gateway: LudoGateway(config: _config(), transport: transport),
+        matchId: 'match-1',
+        gameToken: 'game-token',
+        pollInterval: const Duration(milliseconds: 20),
+      );
+      addTearDown(source.dispose);
+      final failures = <LudoApiException>[];
+      final subscription = source.permanentFailures.listen(failures.add);
+      addTearDown(subscription.cancel);
+
+      await Future<void>.delayed(const Duration(milliseconds: 90));
+
+      expect(failures, isEmpty);
+    });
+
+    test('FirestoreMatchStateSource forwards its polling fallback\'s '
+        'permanent failure', () async {
+      final transport = QueueLudoTransport({
+        'GET matches/match-1/state': [
+          for (var i = 0; i < 6; i++)
+            jsonResponse(ludoFixtureError('forbidden'), statusCode: 403),
+        ],
+      });
+      final polling = PollingMatchStateSource(
+        gateway: LudoGateway(config: _config(), transport: transport),
+        matchId: 'match-1',
+        gameToken: 'game-token',
+        pollInterval: const Duration(milliseconds: 20),
+      );
+      final controller = StreamController<Map<String, Object?>>();
+      final source = FirestoreMatchStateSource(
+        watcher: _FakeMatchDocumentWatcher(controller),
+        fallback: polling,
+      );
+      addTearDown(() async {
+        source.dispose();
+        await controller.close();
+      });
+      final failures = <LudoApiException>[];
+      final subscription = source.permanentFailures.listen(failures.add);
+      addTearDown(subscription.cancel);
+
+      await Future<void>.delayed(const Duration(milliseconds: 90));
+
+      expect(failures, hasLength(1));
+      expect(failures.single.statusCode, 403);
     });
 
     test('connected flips false on a failed tick and true again once a '

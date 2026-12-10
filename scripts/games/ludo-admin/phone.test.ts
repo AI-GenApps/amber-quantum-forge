@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { LudoApi } from "./api";
 import { PlayerAuth } from "./auth";
+import { run } from "./cli";
 import { phoneDeeplink, phoneTurn, readPubspecVersion, resolvePhoneSeat } from "./phone";
 import { BASE, createTestEnv, matchState, seedPlayer, token } from "./test-helpers";
 
@@ -32,6 +33,7 @@ describe("phone helpers", () => {
     expect(call.command).toBe("agent-device");
     expect(call.args).toEqual([
       "open",
+      "app.w3dev.ludo.debug",
       "w3dev-ludo://room/ABC123",
       "--platform",
       "ios",
@@ -41,6 +43,47 @@ describe("phone helpers", () => {
     expect(call.env?.AGENT_DEVICE_IOS_TEAM_ID).toBe("54GU9HH6YU");
     expect(call.env?.AGENT_DEVICE_IOS_BUNDLE_ID).toBe("app.w3dev.agentdevice.runner");
     await expect(phoneDeeplink(env.ctx, "nope")).rejects.toThrow("6-character");
+  });
+
+  test("deeplink appends --session when given", async () => {
+    const env = createTestEnv(() => undefined);
+    await phoneDeeplink(env.ctx, "abc123", "G3");
+    expect(env.execCalls[0].args.slice(-2)).toEqual(["--session", "G3"]);
+  });
+
+  test("phone turn --session reaches every agent-device press", async () => {
+    const rolled = matchState({
+      current_player_index: 1,
+      phase: "awaiting_move",
+      current_roll: 6,
+      updated_at: "2026-12-10T00:00:01.000Z",
+    });
+    const moved = matchState({ current_player_index: 0, updated_at: "2026-12-10T00:00:02.000Z" });
+    const states = [matchState({ current_player_index: 1 }), rolled, moved];
+    let index = 0;
+    const env = createTestEnv((call) =>
+      call.url === `${BASE}/api/games/ludo/debug/matches/m1`
+        ? { json: { match_state: states[Math.min(index, states.length - 1)] } }
+        : undefined,
+    );
+    seedPlayer(env, "alice", "uid-a");
+    const original = env.ctx.exec;
+    env.ctx.exec = async (command, args, options) => {
+      const result = await original(command, args, options);
+      index++;
+      return result;
+    };
+    await run(["phone", "turn", "m1", "--observer", "alice", "--session", "G9"], env.ctx);
+    expect(env.execCalls).toHaveLength(2);
+    for (const call of env.execCalls) expect(call.args.slice(-2)).toEqual(["--session", "G9"]);
+  });
+
+  test("without --session no --session argument is added", async () => {
+    const env = createTestEnv(() => undefined);
+    await run(["phone", "deeplink", "abc123"], env.ctx);
+    expect(env.execCalls[0].args).not.toContain("--session");
+    await run(["phone", "deeplink", "abc123", "--session", "S1"], env.ctx);
+    expect(env.execCalls[1].args.slice(-2)).toEqual(["--session", "S1"]);
   });
 });
 

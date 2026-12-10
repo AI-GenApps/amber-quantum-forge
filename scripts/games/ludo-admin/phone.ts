@@ -24,11 +24,23 @@ const DEVICE = {
 
 const DEBUG_APP_BUNDLE_ID = "app.w3dev.ludo.debug";
 
-async function agentDevice(ctx: Ctx, args: string[]): Promise<string> {
+/**
+ * Runs agent-device against the phone. `session` (the `--session <name>` flag)
+ * is appended when set; without it agent-device uses its own default, which also
+ * honours the AGENT_DEVICE_SESSION env var (inherited by the child process).
+ */
+async function agentDevice(ctx: Ctx, args: string[], session?: string): Promise<string> {
   const device = DEVICE;
   const result = await ctx.exec(
     "agent-device",
-    [...args, "--platform", "ios", "--device", device.name],
+    [
+      ...args,
+      "--platform",
+      "ios",
+      "--device",
+      device.name,
+      ...(session === undefined ? [] : ["--session", session]),
+    ],
     {
       env: {
         AGENT_DEVICE_IOS_TEAM_ID: device.team,
@@ -45,15 +57,19 @@ async function agentDevice(ctx: Ctx, args: string[]): Promise<string> {
 }
 
 /** Presses a control by its accessibilityIdentifier (selector form from `agent-device help workflow`). */
-async function pressIdentifier(ctx: Ctx, identifier: string): Promise<void> {
-  await agentDevice(ctx, ["press", `id="${identifier}"`]);
+async function pressIdentifier(ctx: Ctx, identifier: string, session?: string): Promise<void> {
+  await agentDevice(ctx, ["press", `id="${identifier}"`], session);
 }
 
-export async function phoneDeeplink(ctx: Ctx, roomCode: string): Promise<void> {
+/**
+ * Opens the invite deep link. The app bundle id is passed before the URL because
+ * a bare `open <url>` fails with INVALID_ARGS on a cold iOS start (S3).
+ */
+export async function phoneDeeplink(ctx: Ctx, roomCode: string, session?: string): Promise<void> {
   const code = roomCode.toUpperCase();
   if (!/^[A-Z0-9]{6}$/.test(code))
     throw new UsageError(`'${roomCode}' is not a 6-character room code`);
-  await agentDevice(ctx, ["open", `w3dev-ludo://room/${code}`]);
+  await agentDevice(ctx, ["open", DEBUG_APP_BUNDLE_ID, `w3dev-ludo://room/${code}`], session);
   ctx.out(`opened w3dev-ludo://room/${code} on the phone`);
 }
 
@@ -136,6 +152,8 @@ export interface PhoneTurnOptions {
   seat?: number;
   /** Max wait for each state change after pressing a control. */
   settleMs?: number;
+  /** agent-device session name (`--session`); omitted = agent-device default / AGENT_DEVICE_SESSION. */
+  session?: string;
 }
 
 export type PhoneTurnResult =
@@ -207,7 +225,7 @@ export async function phoneTurn(ctx: Ctx, options: PhoneTurnOptions): Promise<Ph
   const parts: string[] = [];
 
   if (state.phase === "awaiting_roll") {
-    await pressIdentifier(ctx, "ludo-roll-dice");
+    await pressIdentifier(ctx, "ludo-roll-dice", options.session);
     state = await waitForChange(ctx, options.observer, options.matchId, signature(state), settleMs);
     const moveNext =
       state.phase === "awaiting_move" &&
@@ -234,7 +252,7 @@ export async function phoneTurn(ctx: Ctx, options: PhoneTurnOptions): Promise<Ph
     } else {
       tokenId = chooseToken(options.strategy, engine, legal, ctx.rng);
     }
-    await pressIdentifier(ctx, `ludo-token-${color}-${tokenId}`);
+    await pressIdentifier(ctx, `ludo-token-${color}-${tokenId}`, options.session);
     state = await waitForChange(ctx, options.observer, options.matchId, signature(state), settleMs);
     parts.push(`moved token ${tokenId} (legal: ${legal.join(",")})`);
   }
@@ -250,6 +268,7 @@ function phoneOptions(ctx: Ctx, parsed: ParsedArgs): PhoneTurnOptions {
     token: flagInt(parsed, "token"),
     strategy,
     seat: flagInt(parsed, "seat"),
+    session: flagString(parsed, "session"),
   };
 }
 

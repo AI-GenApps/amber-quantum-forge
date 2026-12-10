@@ -23,6 +23,8 @@ import 'package:ludo/src/net/ludo_http.dart';
 import 'package:ludo/src/net/ludo_match_models.dart' as wire;
 import 'package:ludo/src/net/ludo_match_state_source.dart';
 import 'package:ludo/src/net/ludo_session_models.dart' show LudoMatchView;
+import 'package:ludo/src/net/ludo_wire_json.dart' show LudoApiException;
+import 'package:ludo/src/screens/results_screen.dart' show ResultsScreen;
 import 'package:ludo/src/screens/game_board_screen.dart';
 import 'package:ludo/src/screens/mode_setup_sheet.dart';
 import 'package:ludo/src/state/ludo_sound_settings.dart';
@@ -155,9 +157,23 @@ LudoHttpResponse _apiError(String code, int status) => jsonResponse(
 
 /// A [LudoMatchStateSource] that, like `FirestoreMatchStateSource`, does
 /// NOT emit on [states] when [refresh] is called (unless [emitOnRefresh]).
-final class _FakeSource implements LudoMatchStateSource {
+final class _FakeSource
+    implements LudoMatchStateSource, LudoMatchPermanentFailureSource {
   final _states = StreamController<LudoMatchView>.broadcast();
   final _connected = StreamController<bool>.broadcast();
+  final _permanent = StreamController<LudoApiException>.broadcast();
+
+  @override
+  Stream<LudoApiException> get permanentFailures => _permanent.stream;
+
+  void reportPermanentFailure() => _permanent.add(
+    const LudoApiException(
+      statusCode: 404,
+      code: 'ludo_match_not_found',
+      message: 'gone',
+      diagnosticId: 'x',
+    ),
+  );
   LudoMatchView? refreshView;
   Object? refreshError;
   bool emitOnRefresh = false;
@@ -186,6 +202,7 @@ final class _FakeSource implements LudoMatchStateSource {
   void dispose() {
     unawaited(_states.close());
     unawaited(_connected.close());
+    unawaited(_permanent.close());
   }
 }
 
@@ -256,6 +273,63 @@ Future<_Harness> _pumpBoard(
   source.emit(_view(initial));
   await _pump(tester);
   return _Harness(transport, source);
+}
+
+/// Like [_pumpBoard], but the board is a pushed route over a "lobby" page,
+/// so a Quit that pops it is observable. [popped] completes when the board
+/// route is popped.
+Future<({_Harness harness, Future<void> popped})> _pumpPushedBoard(
+  WidgetTester tester, {
+  required Map<String, Object?> initial,
+}) async {
+  final transport = _ScriptedTransport();
+  final source = _FakeSource();
+  final session = LudoOnlineMatchSession(
+    gateway: LudoGateway(
+      config: LudoNetworkConfig(
+        apiBaseUri: Uri.parse('https://api.example.test/'),
+        environment: 'debug',
+      ),
+      transport: transport,
+    ),
+    matchId: 'match-1',
+    gameToken: 'token',
+    localSeat: 0,
+    stateSource: source,
+  );
+  final navigatorKey = GlobalKey<NavigatorState>();
+  await tester.pumpWidget(
+    MaterialApp(
+      navigatorKey: navigatorKey,
+      home: const Scaffold(body: Text('lobby')),
+    ),
+  );
+  final popped = navigatorKey.currentState!.push<void>(
+    MaterialPageRoute<void>(
+      builder: (_) => GameBoardScreen(
+        config: _config(),
+        seatIdentities: _identities,
+        soundSettings: LudoSoundSettings(),
+        reducedMotion: ReducedMotionSetting(enabled: true),
+        initialState: ludoEngineStateFromWire(
+          wire.LudoMatchState.fromWire(initial),
+        ),
+        onlineMatch: session,
+        onlineVariant: LudoMatchVariant.online,
+      ),
+    ),
+  );
+  await _pump(tester, ms: 600);
+  source.emit(_view(initial));
+  await _pump(tester);
+  return (harness: _Harness(transport, source), popped: popped);
+}
+
+Future<void> _tapQuit(WidgetTester tester) async {
+  await tester.tap(find.byKey(const Key('game-board-menu-button')));
+  await _pump(tester, ms: 600);
+  await tester.tap(find.text('Quit'));
+  await _pump(tester, ms: 800);
 }
 
 /// Fixed-step pumps: a live `FlameGame` and the ring's 1s ticker both keep
@@ -945,6 +1019,199 @@ void main() {
       }
       expect(find.byKey(const ValueKey('token-hit-red-0')), findsNothing);
       semantics.dispose();
+    });
+  });
+
+  group('Quit from an online match', () {
+    Future<void> expectQuitLeaves(
+      WidgetTester tester, {
+      required LudoHttpResponse commandResponse,
+      required LudoMatchView? refreshView,
+      Object? refreshError,
+    }) async {
+      final board = await _pumpPushedBoard(
+        tester,
+        initial: _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
+      );
+      var didPop = false;
+      unawaited(board.popped.then((_) => didPop = true));
+      board.harness.transport.handler = (_) async => commandResponse;
+      board.harness.source.refreshView = refreshView;
+      board.harness.source.refreshError = refreshError;
+
+      await _tapQuit(tester);
+
+      expect(board.harness.transport.commandCount, 1);
+      expect(board.harness.transport.requests.single.body['type'], 'surrender');
+      expect(board.harness.source.refreshCount, 1);
+      expect(didPop, isTrue, reason: 'the board must not trap the player');
+      expect(find.byType(GameBoardScreen), findsNothing);
+      expect(find.text('lobby'), findsOneWidget);
+    }
+
+    testWidgets('409 ludo_wrong_phase (match not active) pops the board', (
+      tester,
+    ) async {
+      await expectQuitLeaves(
+        tester,
+        commandResponse: _apiError('ludo_wrong_phase', 409),
+        refreshView: _view(
+          _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
+        ),
+      );
+    });
+
+    testWidgets(
+      '422 ludo_invalid_command (surrender rejected) pops the board',
+      (tester) async {
+        await expectQuitLeaves(
+          tester,
+          commandResponse: _apiError('ludo_invalid_command', 422),
+          refreshView: _view(
+            _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
+          ),
+        );
+      },
+    );
+
+    testWidgets('404 (match gone) pops the board even when the refresh also '
+        'fails', (tester) async {
+      await expectQuitLeaves(
+        tester,
+        commandResponse: _apiError('ludo_match_not_found', 404),
+        refreshView: null,
+        refreshError: const LudoApiException(
+          statusCode: 404,
+          code: 'ludo_match_not_found',
+          message: 'gone',
+          diagnosticId: 'x',
+        ),
+      );
+    });
+
+    testWidgets('a rejected quit on a match the server finished shows the '
+        'results instead of popping', (tester) async {
+      final board = await _pumpPushedBoard(
+        tester,
+        initial: _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
+      );
+      var didPop = false;
+      unawaited(board.popped.then((_) => didPop = true));
+      board.harness.transport.handler = (_) async =>
+          _apiError('ludo_wrong_phase', 409);
+      board.harness.source.refreshView = _view(
+        _stateWire(
+          current: 1,
+          phase: 'finished',
+          second: 5,
+          winnerOrder: const [1],
+        ),
+      );
+
+      await _tapQuit(tester);
+      await _pump(tester, ms: 800);
+
+      expect(find.byType(ResultsScreen), findsOneWidget);
+      expect(find.byType(GameBoardScreen), findsNothing);
+      // The board route was replaced, not popped over the results.
+      expect(didPop, isTrue);
+      expect(find.text('lobby'), findsNothing);
+    });
+
+    testWidgets('a transport failure keeps the board open and says so', (
+      tester,
+    ) async {
+      final board = await _pumpPushedBoard(
+        tester,
+        initial: _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
+      );
+      var didPop = false;
+      unawaited(board.popped.then((_) => didPop = true));
+      board.harness.transport.handler = (_) async =>
+          throw const LudoTransportException('connection refused');
+
+      await _tapQuit(tester);
+
+      expect(board.harness.transport.commandCount, 1);
+      expect(didPop, isFalse);
+      expect(find.byType(GameBoardScreen), findsOneWidget);
+      expect(find.byKey(const Key('online-command-notice')), findsOneWidget);
+      expect(
+        find.text("Couldn't reach the server, try again."),
+        findsOneWidget,
+      );
+      // Never touched the ground-truth refresh for a transport failure.
+      expect(board.harness.source.refreshCount, 0);
+      await _pump(tester, ms: 2500);
+    });
+
+    testWidgets('a 5xx keeps the board open (the quit was never heard)', (
+      tester,
+    ) async {
+      final board = await _pumpPushedBoard(
+        tester,
+        initial: _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
+      );
+      var didPop = false;
+      unawaited(board.popped.then((_) => didPop = true));
+      board.harness.transport.handler = (_) async =>
+          _apiError('ludo_internal', 503);
+
+      await _tapQuit(tester);
+
+      expect(didPop, isFalse);
+      expect(find.byType(GameBoardScreen), findsOneWidget);
+      expect(
+        find.text("Couldn't reach the server, try again."),
+        findsOneWidget,
+      );
+      await _pump(tester, ms: 2500);
+    });
+
+    testWidgets('an accepted surrender pops the board', (tester) async {
+      final board = await _pumpPushedBoard(
+        tester,
+        initial: _stateWire(current: 0, phase: 'awaiting_roll', second: 1),
+      );
+      var didPop = false;
+      unawaited(board.popped.then((_) => didPop = true));
+      board.harness.transport.handler = (_) async => _commandOk(
+        _stateWire(
+          current: 1,
+          phase: 'finished',
+          second: 3,
+          winnerOrder: const [1],
+        ),
+      );
+
+      await _tapQuit(tester);
+
+      expect(didPop, isTrue);
+      expect(find.text('lobby'), findsOneWidget);
+    });
+  });
+
+  group('a match the server keeps answering 403/404 for', () {
+    testWidgets('shows a Leave match pill that exits the board', (
+      tester,
+    ) async {
+      final board = await _pumpPushedBoard(
+        tester,
+        initial: _stateWire(current: 1, phase: 'awaiting_roll', second: 1),
+      );
+      var didPop = false;
+      unawaited(board.popped.then((_) => didPop = true));
+      expect(find.byKey(const Key('match-unavailable-pill')), findsNothing);
+
+      board.harness.source.reportPermanentFailure();
+      await _pump(tester);
+
+      expect(find.byKey(const Key('match-unavailable-pill')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('match-unavailable-leave-button')));
+      await _pump(tester, ms: 800);
+
+      expect(didPop, isTrue);
+      expect(find.text('lobby'), findsOneWidget);
     });
   });
 }

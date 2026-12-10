@@ -627,7 +627,7 @@ export async function getMatchState(
   // the loser hits the store's revision guard. Re-reading then observes the
   // winner's result, so retry a bounded number of times instead of failing a
   // plain GET.
-  let result: { matchState: WireMatchState; botTurns: number } | undefined;
+  let result: { matchState: WireMatchState; botTurns: number; timedOut: boolean } | undefined;
   for (let attempt = 0; result === undefined; attempt += 1) {
     try {
       result = await store.transact(environment, async (state) => {
@@ -640,16 +640,22 @@ export async function getMatchState(
         const now = new Date().toISOString();
         const lazy = applyLazyUpdates(state, row, playerRows, now, dependencies.diceSource);
 
-        return { matchState: publicStateFor(state, row), botTurns: lazy.botTurns };
+        return {
+          matchState: publicStateFor(state, row),
+          botTurns: lazy.botTurns,
+          timedOut: lazy.timedOut,
+        };
       });
     } catch (cause) {
       const conflict = cause instanceof LudoStorageError && cause.code === "ludo_match_conflict";
       if (!conflict || attempt >= 2) throw cause;
     }
   }
-  // Bot turns applied by a read are real state changes nobody else has
-  // published yet, so fan them out like a command's result.
-  if (result.botTurns > 0) {
+  // Bot turns and timeouts/forfeits applied by a read are real state changes
+  // nobody else has published yet, so fan them out like a command's result;
+  // otherwise a Firestore-listening client keeps rendering a board whose
+  // match the server already finished.
+  if (result.botTurns > 0 || result.timedOut) {
     await publishMatchView(store, environment, result.matchState, dependencies);
   }
   // A poll can be the first thing to observe a lazily-applied timeout, so

@@ -15,7 +15,7 @@
 /// app never depending on its result to boot) that guard relies on.
 library;
 
-import 'dart:async' show unawaited;
+import 'dart:async' show Completer, unawaited;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -49,6 +49,37 @@ Future<void> _pumpTicks(
 }) async {
   for (var i = 0; i < times; i++) {
     await tester.pump(step);
+  }
+}
+
+/// Wraps a [QueueLudoTransport], holding any `.../join` response until
+/// [gate] completes, to observe the in-flight "Joining..." indicator.
+final class _GatedJoinTransport implements LudoHttpTransport {
+  _GatedJoinTransport(this.inner, this.gate);
+
+  final QueueLudoTransport inner;
+  final Completer<LudoHttpResponse> gate;
+
+  @override
+  Future<LudoHttpResponse> send({
+    required String method,
+    required Uri uri,
+    required Map<String, String> headers,
+    required Object? body,
+    required Duration timeout,
+    required int maxRequestBytes,
+    required int maxResponseBytes,
+  }) {
+    if (ludoRequestKey(method, uri).endsWith('/join')) return gate.future;
+    return inner.send(
+      method: method,
+      uri: uri,
+      headers: headers,
+      body: body,
+      timeout: timeout,
+      maxRequestBytes: maxRequestBytes,
+      maxResponseBytes: maxResponseBytes,
+    );
   }
 }
 
@@ -182,7 +213,7 @@ Map<String, Object?> _ticketWire({
 
 /// Builds a test [LudoOnlineClient] on a fast poll interval, wired to
 /// [transport] — never a real Firebase channel or the network.
-LudoOnlineClient _onlineClient(QueueLudoTransport transport) {
+LudoOnlineClient _onlineClient(LudoHttpTransport transport) {
   final gateway = LudoGateway(config: _config(), transport: transport);
   final authController = LudoAuthController(
     gateway: gateway,
@@ -303,6 +334,98 @@ void main() {
       transport.requests.any((r) => r.$1 == 'POST rooms/ABC123/join'),
       isTrue,
     );
+  });
+
+  Future<void> joinWithError(
+    WidgetTester tester,
+    QueueLudoTransport transport,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        HomeLobbyScreen(
+          profile: _testProfile(),
+          onlineClient: _onlineClient(transport),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Play with Friends'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Join Room'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('friends-setup-code-field')),
+      'abc123',
+    );
+    await tester.tap(find.byKey(const Key('friends-setup-join-button')));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('joining a full room shows a clear "full or started" message and '
+      'dismisses the joining indicator', (tester) async {
+    final transport = QueueLudoTransport({
+      'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+      'POST session': [jsonResponse(_sessionResponse())],
+      'POST rooms/ABC123/join': [
+        jsonResponse(
+          ludoFixtureError('ludo_match_not_joinable', statusCode: 409),
+          statusCode: 409,
+        ),
+      ],
+    });
+    await joinWithError(tester, transport);
+
+    expect(find.text('Join failed'), findsWidgets);
+    expect(
+      find.textContaining('already full or its match has started'),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('room-joining-dialog')), findsNothing);
+  });
+
+  testWidgets('a join request in flight shows a Joining indicator', (
+    tester,
+  ) async {
+    final gate = Completer<LudoHttpResponse>();
+    final transport = _GatedJoinTransport(
+      QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+      }),
+      gate,
+    );
+    await tester.pumpWidget(
+      _wrap(
+        HomeLobbyScreen(
+          profile: _testProfile(),
+          onlineClient: _onlineClient(transport),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Play with Friends'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Join Room'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const Key('friends-setup-code-field')),
+      'abc123',
+    );
+    await tester.tap(find.byKey(const Key('friends-setup-join-button')));
+    await _pumpTicks(tester);
+
+    expect(find.byKey(const Key('room-joining-dialog')), findsOneWidget);
+
+    gate.complete(
+      jsonResponse(
+        ludoFixtureError('ludo_room_not_found', statusCode: 404),
+        statusCode: 404,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('room-joining-dialog')), findsNothing);
+    expect(find.textContaining("doesn't exist"), findsOneWidget);
   });
 
   testWidgets('creating a room and waiting reaches the board once it fills', (

@@ -167,6 +167,32 @@ describe("admin commands", () => {
     expect(output).not.toContain("undefined");
   });
 
+  test("expire-turn on a finished match explains the 409 instead of echoing the raw error", async () => {
+    const env = createTestEnv((call) =>
+      call.url.endsWith("/admin/matches/m1/expire-turn")
+        ? {
+            status: 409,
+            json: { error: { code: "ludo_wrong_phase", message: "The match is not active" } },
+          }
+        : undefined,
+    );
+    env.ctx.store.save({
+      name: ADMIN_PLAYER_NAME,
+      subject: "uid-admin",
+      firebaseRefreshToken: "r",
+      apiAccessToken: {
+        token: "admin-access",
+        expiresAt: env.clock.now + 3_600_000,
+        baseUrl: BASE,
+      },
+      isAdmin: true,
+      createdAt: "2026-12-10T00:00:00.000Z",
+    });
+    await expect(run(["admin", "expire-turn", "m1"], env.ctx)).rejects.toThrow(
+      "is not active (already finished or not started)",
+    );
+  });
+
   test("admin commands refuse to run before bootstrap", async () => {
     const env = createTestEnv(() => undefined);
     await expect(run(["admin", "dice", "m1", "6"], env.ctx)).rejects.toThrow("admin bootstrap");

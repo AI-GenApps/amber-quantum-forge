@@ -13,7 +13,7 @@ import 'package:ludo_rules/ludo_rules.dart';
 
 import '../game/ludo_board_geometry.dart' show ludoColorPalette;
 import '../net/ludo_auth_controller.dart' show LudoAuthController;
-import '../net/ludo_gateway.dart' show LudoGateway;
+import '../net/ludo_gateway.dart' show LudoGateway, LudoXpClaimResult;
 import '../state/ludo_sound_settings.dart';
 import '../state/ludo_wallet_state.dart' show LudoWalletState;
 import '../state/reduced_motion_setting.dart';
@@ -68,7 +68,19 @@ class ResultsScreen extends StatelessWidget {
     this.walletState,
     this.gateway,
     this.authController,
+    this.xpDelta,
+    this.xpClaim,
   });
+
+  /// XP this match is worth to the local player (win/loss table). With
+  /// [xpClaim], drives the XP line; `null` hides the line (no wallet wired).
+  final int? xpDelta;
+
+  /// The in-flight (or already settled) `xp/claim` for this match, started
+  /// by `GameBoardScreen`. Resolves with the server's result, or `null`
+  /// when the claim was only queued offline or failed. The wallet itself is
+  /// updated by the board's claim code, not by this screen.
+  final Future<LudoXpClaimResult?>? xpClaim;
 
   /// The terminal match state to render the finish order from.
   final LudoMatchState state;
@@ -157,6 +169,8 @@ class ResultsScreen extends StatelessWidget {
                   ),
                 ),
               ],
+              if (xpDelta != null && xpClaim != null)
+                _XpRewardLine(delta: xpDelta!, claim: xpClaim!),
               Expanded(
                 child: ListView.builder(
                   key: const Key('results-rank-list'),
@@ -222,6 +236,49 @@ class ResultsScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The "+N XP" line under the winner banner: shows the claim's progress and
+/// outcome (pending, applied — with the level reached when it levelled up —
+/// or saved for later when the server could not be reached).
+class _XpRewardLine extends StatelessWidget {
+  const _XpRewardLine({required this.delta, required this.claim});
+
+  final int delta;
+  final Future<LudoXpClaimResult?> claim;
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<LudoXpClaimResult?>(
+      future: claim,
+      builder: (context, snapshot) {
+        final String text;
+        if (snapshot.connectionState != ConnectionState.done) {
+          text = 'Adding +$delta XP…';
+        } else {
+          final result = snapshot.data;
+          if (result == null) {
+            text = '+$delta XP saved, it will be added when you are online';
+          } else if (result.levelsGained > 0) {
+            text = '+$delta XP - Level ${result.level}!';
+          } else {
+            text = '+$delta XP';
+          }
+        }
+        return Padding(
+          padding: const EdgeInsets.only(top: LudoThemeTokens.spaceXs),
+          child: Text(
+            text,
+            key: const Key('results-xp-line'),
+            textAlign: TextAlign.center,
+            style: LudoTextStyles.bodyStrong.copyWith(
+              color: LudoThemeTokens.gold,
+            ),
+          ),
+        );
+      },
     );
   }
 }

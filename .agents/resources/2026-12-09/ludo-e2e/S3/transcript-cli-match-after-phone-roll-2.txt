@@ -1,0 +1,3 @@
+match 30eeaa8b-5732-4e84-a680-963b05320c1c  env=debug  mode=classic  status=active
+phase=awaiting_roll  roll=-  sixes=0  deadline=2026-12-10T05:41:42.057Z
+current seat: 0 (red)

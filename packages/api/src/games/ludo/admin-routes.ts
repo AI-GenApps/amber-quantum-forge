@@ -6,6 +6,7 @@
 ///   POST /admin/matches/:matchId/dice         queue scripted dice (debug-dice.ts)
 ///   POST /admin/wallet/grant                  credit coins/diamonds via the ledger
 ///   POST /admin/matches/:matchId/expire-turn  force the current turn to time out
+///   GET  /admin/matches/:matchId              read-only match state (no seat needed)
 ///
 /// This is a privileged surface on a live backend, so every request runs the
 /// same guard, in this order:
@@ -22,7 +23,8 @@
 ///   4. Strict body/param validation -> 400.
 ///
 /// Every successful action writes one structured `console.info` line
-/// (`ludo_debug_admin_action`) with the admin uid, action and target.
+/// (`ludo_debug_admin_action`) with the admin uid, action and target. The match
+/// read is strictly read-only: no lazy timeout, bot step or any other mutation.
 import { randomUUID } from "node:crypto";
 import type { Context, Hono } from "hono";
 import { verifyApiToken } from "../../routes/auth-tokens";
@@ -316,6 +318,25 @@ export function registerLudoAdminRoutes(
         timedOutSeat: result.timedOutSeat,
       });
       return c.json({ match_state: toWireMatchState(result.matchState) }, 200);
+    } catch (cause) {
+      return errorResponse(c, asLudoError(cause));
+    }
+  });
+
+  routes.get("/:environment/admin/matches/:matchId", async (c) => {
+    const auth = await guard(c);
+    if (!auth.ok) return auth.response;
+    try {
+      const matchId = matchIdParam(c);
+      // Plain read: unlike `GET /matches/:id` this applies no lazy timeout or
+      // bot turns and needs no seat, so an admin can inspect any match.
+      const matchState = await dependencies.store.read(auth.environment, async (state) => {
+        const row = state.matches.find((m) => m.matchId === matchId);
+        if (!row) throw new LudoMatchNotFoundError(matchId);
+        return publicStateFor(state, row);
+      });
+      logAdminAction("match_read", auth.uid, { environment: auth.environment, matchId });
+      return c.json({ match_state: toWireMatchState(matchState) }, 200);
     } catch (cause) {
       return errorResponse(c, asLudoError(cause));
     }

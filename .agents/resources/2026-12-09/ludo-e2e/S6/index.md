@@ -1,13 +1,10 @@
-# S6 matchmaking group (M3 device G4, round 0): BLOCKED
+# S6 bot-fill (G4 group, 2026-12-10)
 
-Status: BLOCKED before any scenario step ran.
+Result: BLOCKED for the phone part. The phone was stuck on a leftover match (see `S5/index.md`, FAIL S2) and could not queue for 4 players alone. The phone-side "bot seats appear after about 20s" check was not run.
 
-- `simlock` is not installed on this machine (`simlock whoami` / `simlock instructions` return "command not found"). The simlock skill says to stop and not touch any device without it, so the phone was not driven.
-- Device "W3Dev's iPhone 12" reports `DEVICE_IN_USE` held by agent-device session "s0" (no session listing visible from this shell). I did not close that session, since it may belong to another agent.
-- No screenshots or recording exist for this group. The `record start` attempt failed (needs an active app session), so no recording.mp4 was produced.
+Server-side proxy (CLI only, not the phone): `G4S6A` queued alone with `--seats 4` and was matched to `ab133268-2acc-42e8-b2ca-ac067b7dc4cf` (mode classic, status active). `match show` lists seat 0 red as CLI-controlled and seats 1 green and 2 yellow and 3 blue as `subject=bot:...`. Seat 3 blue is also a bot, so all three extra seats are bots. Full output: `match-show-bot-fill.txt`.
 
-Transcripts:
-- open.txt: open app.w3dev.ludo.debug attempt (DEVICE_IN_USE)
-- record-start.txt: record start attempt (INVALID_ARGS, no app session)
-
-Captions: none (no screens captured).
+## Files
+- `cli-queue-solo-4seat.txt`: queue output (ticket `6075fc25-d90a-4abb-a3c6-edd4dcc1d140`, matched).
+- `match-show-bot-fill.txt`: `match show` output showing `bot:` subjects.
+- Phone recording: `../S5/recording.mp4` (local only). It shows the stuck match, not bot fill.

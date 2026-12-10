@@ -17,6 +17,7 @@ Served at `/api/games/ludo/:environment/admin/*`. They exist only for
 | `POST /admin/matches/:matchId/dice` | Queue scripted dice for a match |
 | `POST /admin/wallet/grant` | Credit coins and/or diamonds through the wallet ledger |
 | `POST /admin/matches/:matchId/expire-turn` | Force the current turn to time out |
+| `GET /admin/matches/:matchId` | Read a match's public state without holding a seat (read-only) |
 
 ### Security model
 
@@ -116,6 +117,28 @@ The match must be `active` (otherwise `409`).
 
 Response `200`: `{ "match_state": { ... } }`, the same wire shape as
 `GET /matches/:matchId`.
+
+### `GET /admin/matches/:matchId`
+
+Read-only. Returns the same wire shape as `GET /matches/:matchId`, but needs no
+seat in the match (the player route answers `403 ludo_forbidden_role` to a
+non-participant, which is why `match show --as cli-admin` fails). Unlike the
+player route it never mutates: no lazy timeout, no bot turns, no events. A stale
+match therefore shows exactly what is stored. Response `200`:
+`{ "match_state": { ... } }`. `404` for an unknown match or in production, `400`
+for a malformed id. Logs one `match_read` action line.
+
+### Admin CLI commands
+
+`bun run ludo:admin -- ...` (see `scripts/games/ludo-admin/cli.ts`):
+
+| Command | Notes |
+| --- | --- |
+| `match show <matchId> --admin` | Reads via `GET /admin/matches/:matchId` as `cli-admin` (needs `admin bootstrap`). `--as <n>` still reads as a seated player. |
+| `match claim-timeout <matchId> --as <n>` | Sends a `claim_timeout` command as that player. |
+| `admin expire-turn <matchId>` | On `409 ludo_wrong_phase` prints that the match is not active (finished or not started). |
+| `phone deeplink <code> [--session <s>]` | Opens `w3dev-ludo://room/<code>` with the app bundle id (a bare URL fails on a cold iOS start). |
+| `phone turn` / `phone play ... [--session <s>]` | `--session` is passed through to `agent-device`; omit it to use agent-device's default or the `AGENT_DEVICE_SESSION` env var. |
 
 ### Example
 

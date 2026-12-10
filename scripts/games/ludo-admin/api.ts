@@ -25,7 +25,10 @@ export interface WireTicket {
 export type LudoMode = "classic" | "quick";
 export type CoinTier = "low" | "mid" | "high";
 
-export type MatchCommand = { type: "roll_dice" } | { type: "move_token"; tokenId: number };
+export type MatchCommand =
+  | { type: "roll_dice" }
+  | { type: "move_token"; tokenId: number }
+  | { type: "claim_timeout" };
 
 /** Maps a stake like `500` (or `low|mid|high`) onto the server's tier names. */
 export function parseCoinTier(value: string): CoinTier {
@@ -225,6 +228,16 @@ export class LudoApi {
       method: "POST",
       body,
       headers: { authorization: `Bearer ${token}` },
+    });
+  }
+
+  /** Read-only GET on the debug admin surface (same auth as `admin()`). */
+  async adminGet(path: string): Promise<unknown> {
+    const token = await this.auth.apiAccessToken();
+    return requestJson(this.ctx, this.url(`/admin${path}`), `GET admin/${path.split("/")[1]}`, {
+      method: "GET",
+      headers: { authorization: `Bearer ${token}` },
+      retries: 2,
     });
   }
 }

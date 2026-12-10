@@ -1,0 +1,6 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone deeplink "CMI5SA"
+error: agent-device open failed (exit 1): Error (INVALID_ARGS): Deep link open on iOS devices requires an active app bundle ID. Open the app first, then open the URL.
+Hint: Check command arguments and run --help for usage examples.
+Diagnostic ID: mxh4j6qu-72ddf29f
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/cwd_b09ab686c734348e_
+error: script "ludo:admin" exited with code 1

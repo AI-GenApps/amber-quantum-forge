@@ -21,6 +21,7 @@ import 'ludo_command_models.dart';
 import 'ludo_firebase_gateway.dart' show ludoFirestoreAvailable, ludoFirestore;
 import 'ludo_gateway.dart';
 import 'ludo_session_models.dart' show LudoMatchView;
+import 'ludo_wire_json.dart' show LudoApiException;
 
 /// A match's live online state, sourced either from Firestore or HTTP
 /// polling. Never emits a stream error on [states] — every failure is
@@ -54,12 +55,32 @@ abstract interface class LudoMatchStateSource {
   void dispose();
 }
 
+/// Optional capability of a [LudoMatchStateSource]: reports that the match
+/// can never be fetched again by this player (the server answered 403/404
+/// repeatedly: the player is not seated in it, or it no longer exists), so
+/// the board can offer an exit instead of showing a frozen last-known state
+/// forever. Kept separate from [LudoMatchStateSource] so existing
+/// implementations (and test fakes) need not change; the board checks
+/// `source is LudoMatchPermanentFailureSource`.
+abstract interface class LudoMatchPermanentFailureSource {
+  /// Broadcast stream that emits once the source has seen
+  /// [permanentFailureThreshold] consecutive 403/404 [LudoApiException]s.
+  /// Emits again only after a successful fetch re-arms it.
+  Stream<LudoApiException> get permanentFailures;
+}
+
+/// How many consecutive 403/404 answers make a match "permanently
+/// unavailable" (a single one could be a transient deploy/replication
+/// blip).
+const permanentFailureThreshold = 2;
+
 /// Polls `GET /games/ludo/:environment/matches/:matchId/state` on a fixed
 /// interval. A failed fetch is swallowed (logged nowhere — this class has
 /// no logger dependency — but never thrown from the timer callback) so a
 /// single dropped network call doesn't tear down the poll loop; the next
 /// tick simply tries again.
-final class PollingMatchStateSource implements LudoMatchStateSource {
+final class PollingMatchStateSource
+    implements LudoMatchStateSource, LudoMatchPermanentFailureSource {
   PollingMatchStateSource({
     required LudoGateway gateway,
     required String matchId,
@@ -86,15 +107,22 @@ final class PollingMatchStateSource implements LudoMatchStateSource {
 
   final _controller = StreamController<LudoMatchView>.broadcast();
   final _connectedController = StreamController<bool>.broadcast();
+  final _permanentFailureController =
+      StreamController<LudoApiException>.broadcast();
   Timer? _timer;
   bool _disposed = false;
   bool _lastConnected = true;
+  int _consecutiveGone = 0;
 
   @override
   Stream<LudoMatchView> get states => _controller.stream;
 
   @override
   Stream<bool> get connected => _connectedController.stream;
+
+  @override
+  Stream<LudoApiException> get permanentFailures =>
+      _permanentFailureController.stream;
 
   void _setConnected(bool value) {
     if (_disposed || value == _lastConnected) return;
@@ -105,8 +133,22 @@ final class PollingMatchStateSource implements LudoMatchStateSource {
   Future<void> _tick() async {
     try {
       await refresh();
+      _consecutiveGone = 0;
       _setConnected(true);
-    } on Object {
+    } on Object catch (error) {
+      // A 403/404 is a definitive answer, not a dropped connection: after
+      // [permanentFailureThreshold] in a row, tell the board the match is
+      // gone so it can offer an exit (this tick otherwise looks exactly
+      // like a network drop and the player would be stuck forever).
+      if (error is LudoApiException &&
+          (error.statusCode == 403 || error.statusCode == 404)) {
+        _consecutiveGone += 1;
+        if (_consecutiveGone == permanentFailureThreshold && !_disposed) {
+          _permanentFailureController.add(error);
+        }
+      } else {
+        _consecutiveGone = 0;
+      }
       // Transient network failure: this tick produces no update, and the
       // next timer tick tries again. The board screen keeps showing its
       // last-known state rather than crashing, but does surface the drop
@@ -133,6 +175,7 @@ final class PollingMatchStateSource implements LudoMatchStateSource {
     _timer?.cancel();
     unawaited(_controller.close());
     unawaited(_connectedController.close());
+    unawaited(_permanentFailureController.close());
   }
 }
 
@@ -197,12 +240,24 @@ final class FirestoreLudoMatchDocumentWatcher
 /// falling back to HTTP polling ([fallback]) whenever Firestore is
 /// unavailable at construction time or its stream errors. See this
 /// library's doc comment.
-final class FirestoreMatchStateSource implements LudoMatchStateSource {
+final class FirestoreMatchStateSource
+    implements LudoMatchStateSource, LudoMatchPermanentFailureSource {
   FirestoreMatchStateSource({
     required this.watcher,
     required this.fallback,
     bool firestoreAvailable = true,
   }) {
+    // The polling fallback ticks from construction whichever stream is
+    // primary, and it is the ground truth, so its permanent failures are
+    // forwarded regardless of whether Firestore is in use.
+    final fallbackSource = fallback;
+    if (fallbackSource is LudoMatchPermanentFailureSource) {
+      _permanentFailureSubscription =
+          (fallbackSource as LudoMatchPermanentFailureSource).permanentFailures
+              .listen((error) {
+                if (!_disposed) _permanentFailureController.add(error);
+              });
+    }
     if (firestoreAvailable) {
       _listen();
     } else {
@@ -215,6 +270,9 @@ final class FirestoreMatchStateSource implements LudoMatchStateSource {
 
   final _controller = StreamController<LudoMatchView>.broadcast();
   final _connectedController = StreamController<bool>.broadcast();
+  final _permanentFailureController =
+      StreamController<LudoApiException>.broadcast();
+  StreamSubscription<LudoApiException>? _permanentFailureSubscription;
   StreamSubscription<Map<String, Object?>>? _subscription;
   StreamSubscription<LudoMatchView>? _fallbackSubscription;
   StreamSubscription<bool>? _fallbackConnectedSubscription;
@@ -232,6 +290,10 @@ final class FirestoreMatchStateSource implements LudoMatchStateSource {
   /// no `false` is ever emitted before that switch.
   @override
   Stream<bool> get connected => _connectedController.stream;
+
+  @override
+  Stream<LudoApiException> get permanentFailures =>
+      _permanentFailureController.stream;
 
   void _listen() {
     final Stream<Map<String, Object?>> stream;
@@ -287,9 +349,11 @@ final class FirestoreMatchStateSource implements LudoMatchStateSource {
     unawaited(_subscription?.cancel());
     unawaited(_fallbackSubscription?.cancel());
     unawaited(_fallbackConnectedSubscription?.cancel());
+    unawaited(_permanentFailureSubscription?.cancel());
     fallback.dispose();
     unawaited(_controller.close());
     unawaited(_connectedController.close());
+    unawaited(_permanentFailureController.close());
   }
 }
 
