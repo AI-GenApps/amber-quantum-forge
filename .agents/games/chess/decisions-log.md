@@ -56,3 +56,20 @@ in the other files is a new entry here, in the same commit as the code.
 - The 20 opening lines in `content-plan.md` were replayed with an independent move generator while
   writing this plan (all legal, 10 plies each, the Scotch 12), so the book data in task 02 starts from
   verified lines.
+
+## 2026-12-10 — task 01 build notes (core rules engine and AI)
+
+| # | Decision | Rationale |
+|---|---|---|
+| D24 | Positions are mutable (`makeMove` returns an `Undo`, `unmakeMove` restores exactly); the 64-entry mailbox, castling bits, en passant square, clocks and a 32-bit Zobrist hash (keys from `mulberry32(0x5eed1234)`) are maintained incrementally | Fast make/unmake for perft and search with no allocation of positions |
+| D25 | The game history repetition key is placement, side, castling rights and an en passant square only when an en passant capture is actually legal (FIDE); the search treats a repeat of any earlier position on its path or in the injected game history as a draw (score 0) | Matches the product rule and stops a winning AI from drifting into an automatic threefold draw |
+| D26 | `chooseMove(position, persona, seed, book?, history?)`: the optional `history` is the list of earlier position hashes (`game.hashes()`); a forced mate in the root scores bypasses noise and the pick margin | Mate in 2 must not be swapped for a slower mate by noise |
+| D27 | The root search keeps every move scoring within the persona margin of the best (window floor `best - margin - 1`); the move is then the highest `score + uniform(-noise, +noise)` among them, ties broken by the seeded PRNG. Personas without iterative deepening search only their max depth and fall back to the root moves completed when the node budget ends | Pick-within-margin is guaranteed by construction; deterministic for a seed |
+| D28 | Quiescence depth per persona: off (Pip), 2 plies (Odette), 12 plies (others). Evaluation uses a king endgame table once both sides have 1300 or less in non-pawn material; Master extras are mobility, bishop pair, passed pawns and a pawn shield | Matches the persona table |
+| D29 | Insufficient material also treats K+B+B with all bishops on one colour as dead (a superset of K+B v K+B same colour); K+N+N v K is not an automatic draw | The position cannot be mated; the spec cases are unchanged |
+| D30 | Slow tests (Kiwipete depth 4, Master time guard, four ladder files) run by default and are skipped with `CHESS_FAST=1`; the ladder is split into `ladder-1..4.test.ts` so Vitest runs the pairs in parallel workers | A full run is about 7 minutes of wall time, bounded by the Cordelia v Ingrid pair |
+
+Ladder (stronger tier score over 20 games, 10 openings x 2 colours, no re-tuning needed):
+Odette v Pip 100.0% (+20 =0 -0), Ravi v Odette 97.5% (+19 =1 -0), Ingrid v Ravi 92.5% (+17 =3 -0),
+Cordelia v Ingrid 92.5% (+18 =1 -1). Perft matches the standard suite (see
+`.agents/resources/2026-12-10/web-games/chess/01/README.md`). No persona parameter changed.

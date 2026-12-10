@@ -1,6 +1,6 @@
 # Epic 25 — Chess (full v1 web game)
 
-Status: in progress (task 00 built; tasks 01 to 08 planned; owner browser QA remains)
+Status: in progress (task 00 built; task 01 in progress; tasks 02 to 08 planned; owner browser QA remains)
 
 ## Purpose
 
@@ -101,7 +101,7 @@ placeholders for every other slot. The owner does browser QA after task 08.
 | ID | Task | Owner | Status |
 |---|---|---|---|
 | 00 | Scaffold packages, registry, CI, knowledge base and epic task files | agent | [x] |
-| 01 | Core FIDE chess rules engine and local AI (headless, in `chess-core`) | agent | [ ] |
+| 01 | Core FIDE chess rules engine and local AI (headless, in `chess-core`) | agent | [x] |
 | 02 | 60 puzzles, opening books, daily generator and validators | agent | [ ] |
 | 03 | Progression, local ELO, daily mode, PGN history and versioned save | agent | [ ] |
 | 04 | All screens, SVG board and Staunton pieces, design tokens, fonts and accessibility | agent | [ ] |
