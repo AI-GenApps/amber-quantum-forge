@@ -37,13 +37,21 @@ export function projectSpec(
     : "";
   const uiTestsBuildTarget = uiTests ? "\n        RunnerUITests: [test]" : "";
   const uiTestsTestTarget = uiTests ? "\n        - RunnerUITests" : "";
+  // Firebase Auth needs the keychain, which an unsigned simulator binary cannot
+  // use (`firebase_auth/keychain-error`). Games with Patrol tests are built and
+  // run on a simulator, so sign those ad hoc ("Sign to Run Locally") there.
+  const simulatorAdHocSigning = options.uiTests
+    ? `
+          "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": YES
+          "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"`
+    : "";
   const localDevelopmentTeam = process.env.IOS_DEVELOPMENT_TEAM?.trim();
   const distributionTeam = process.env.IOS_DISTRIBUTION_TEAM?.trim();
   const localSigningSettings = localDevelopmentTeam
     ? `          CODE_SIGN_STYLE: Automatic
           CODE_SIGN_IDENTITY: "Apple Development"
           DEVELOPMENT_TEAM: ${localDevelopmentTeam}`
-    : "          CODE_SIGNING_ALLOWED: NO";
+    : `          CODE_SIGNING_ALLOWED: NO${simulatorAdHocSigning}`;
   const distributionSigningSettings = distributionTeam
     ? `          CODE_SIGN_STYLE: Manual
           CODE_SIGN_IDENTITY: "Apple Distribution"

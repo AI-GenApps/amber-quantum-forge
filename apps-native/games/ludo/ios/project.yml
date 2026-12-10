@@ -52,12 +52,16 @@ targets:
         Debug:
           PRODUCT_BUNDLE_IDENTIFIER: app.w3dev.ludo.debug
           CODE_SIGNING_ALLOWED: NO
+          "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": YES
+          "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
         Release:
           PRODUCT_BUNDLE_IDENTIFIER: app.w3dev.ludo
           CODE_SIGNING_ALLOWED: NO
         Profile:
           PRODUCT_BUNDLE_IDENTIFIER: app.w3dev.ludo.debug
           CODE_SIGNING_ALLOWED: NO
+          "CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]": YES
+          "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
     preBuildScripts:
       - name: Run Flutter Build
         script: /bin/sh "$FLUTTER_ROOT/packages/flutter_tools/bin/xcode_backend.sh" build
