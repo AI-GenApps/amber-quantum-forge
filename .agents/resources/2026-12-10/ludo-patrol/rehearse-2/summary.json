@@ -1,0 +1,43 @@
+{
+  "command": "room-match",
+  "passed": true,
+  "exitCode": 0,
+  "privateSimulator": false,
+  "rehearsal": true,
+  "maxTurns": null,
+  "mode": "classic",
+  "timingsMs": {
+    "total": 274844,
+    "patrolProcess": 205986,
+    "buildInstallLaunch": 2609,
+    "testRun": 203377,
+    "testRunInAppClock": 203376,
+    "phases": [
+      {
+        "name": "cli players",
+        "ms": 3291
+      },
+      {
+        "name": "app seat played by CLI (rehearsal)",
+        "ms": 205984
+      },
+      {
+        "name": "cli match show",
+        "ms": 64817
+      }
+    ]
+  },
+  "steps": [
+    {
+      "ms": 2609,
+      "label": "joined (rehearsal)"
+    },
+    {
+      "ms": 205985,
+      "label": "rehearsal play finished"
+    }
+  ],
+  "failure": null,
+  "roomCode": "I0R3IB",
+  "matchId": "4386e3c6-96b3-43ae-8a0a-e9d5c1545a5f"
+}

@@ -1,0 +1,11 @@
+[+0.0s] ludo:patrol room-match -> /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/rehearse-2
+[+0.0s] phase start: cli players
+[+3.3s] phase end: cli players (3.3s)
+[+3.3s] players patrol-a-13f1 (creator, plays seat 0) and patrol-b-13f1 (plays the app seat in --rehearse)
+[+4.0s] room code I0R3IB
+[+4.0s] phase start: app seat played by CLI (rehearsal)
+[+6.8s] phone joined, match 4386e3c6-96b3-43ae-8a0a-e9d5c1545a5f
+[+7.4s] cli play started (0.5s after join)
+[+210.0s] phase end: app seat played by CLI (rehearsal) (206.0s)
+[+210.0s] phase start: cli match show
+[+274.8s] phase end: cli match show (64.8s)

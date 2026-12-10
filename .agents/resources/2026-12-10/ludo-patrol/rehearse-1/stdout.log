@@ -1,0 +1,22 @@
+$ bun run scripts/games/ludo-patrol/run.ts room-match --rehearse --run-name "rehearse-1"
+[+0.0s] ludo:patrol room-match -> /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/rehearse-1
+[+0.0s] phase start: cli players
+[+2.8s] phase end: cli players (2.8s)
+[+2.8s] players patrol-a-987d (creator, plays seat 0) and patrol-b-987d (plays the app seat in --rehearse)
+[+3.6s] room code Q8KMHA
+[+3.6s] phase start: patrol test (build + install + run)
+[+6.4s] phone joined, match 2e72f02a-b878-4614-a47b-7cf553bf3842
+[+8.0s] cli play started (1.7s after join)
+[+197.4s] phase end: patrol test (build + install + run) (193.8s)
+[+197.4s] phase start: cli match show
+[+198.0s] phase end: cli match show (0.6s)
+[+198.0s] result: PASS (exit 0)
+
+  cli players                          2.8s
+  patrol test (build + install + run)  193.8s
+  cli match show                       0.6s
+    of which build+install+launch      2.1s
+    of which test run                  191.7s
+  total                                198.0s
+  logs: /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/rehearse-1
+done

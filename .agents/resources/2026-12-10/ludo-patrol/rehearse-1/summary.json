@@ -1,0 +1,44 @@
+{
+  "command": "room-match",
+  "passed": true,
+  "exitCode": 0,
+  "privateSimulator": false,
+  "rehearsal": true,
+  "maxTurns": null,
+  "mode": "classic",
+  "timingsMs": {
+    "total": 197982,
+    "patrolProcess": 193810,
+    "buildInstallLaunch": 2123,
+    "testRun": 191687,
+    "testRunInAppClock": 191687,
+    "phases": [
+      {
+        "name": "cli players",
+        "ms": 2820
+      },
+      {
+        "name": "patrol test (build + install + run)",
+        "ms": 193806
+      },
+      {
+        "name": "cli match show",
+        "ms": 590
+      }
+    ]
+  },
+  "steps": [
+    {
+      "ms": 2123,
+      "label": "joined (rehearsal)"
+    },
+    {
+      "ms": 193810,
+      "label": "rehearsal play finished"
+    }
+  ],
+  "failure": null,
+  "roomCode": "Q8KMHA",
+  "matchId": "2e72f02a-b878-4614-a47b-7cf553bf3842",
+  "matchStatusLine": "match 2e72f02a-b878-4614-a47b-7cf553bf3842  env=debug  mode=classic  status=finished"
+}

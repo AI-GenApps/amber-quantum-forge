@@ -1,0 +1,4 @@
+$ bun run ludo:admin -- match show 4386e3c6-96b3-43ae-8a0a-e9d5c1545a5f --admin
+[+210.1s] $ bun run scripts/games/ludo-admin/cli.ts match show "4386e3c6-96b3-43ae-8a0a-e9d5c1545a5f" --admin
+[+274.8s] error: GET admin/matches failed: network error
+[+274.8s] error: script "ludo:admin" exited with code 1

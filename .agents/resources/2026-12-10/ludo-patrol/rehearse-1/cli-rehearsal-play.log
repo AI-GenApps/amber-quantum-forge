@@ -1,0 +1,91 @@
+$ bun run ludo:admin -- play 2e72f02a-b878-4614-a47b-7cf553bf3842 --as patrol-b-987d --strategy first --max-seconds 1800
+[+6.4s] $ bun run scripts/games/ludo-admin/cli.ts play "2e72f02a-b878-4614-a47b-7cf553bf3842" --as "patrol-b-987d" --strategy first --max-seconds "1800"
+[+18.1s] seat 1 (green) rolled 6
+[+19.2s] seat 1 (green) moved token 0 with 6 [legal: 0,1,2,3]
+[+20.0s] seat 1 (green) rolled 6
+[+21.0s] seat 1 (green) moved token 0 with 6 [legal: 0,1,2,3]
+[+21.8s] seat 1 (green) rolled 5
+[+22.6s] seat 1 (green) moved token 0 with 5 [legal: 0]
+[+29.1s] seat 1 (green) rolled 6
+[+30.1s] seat 1 (green) moved token 0 with 6 [legal: 0,1,2,3]
+[+30.9s] seat 1 (green) rolled 6
+[+31.9s] seat 1 (green) moved token 0 with 6 [legal: 0,1,2,3]
+[+32.9s] seat 1 (green) rolled 5
+[+33.9s] seat 1 (green) moved token 0 with 5 [legal: 0]
+[+41.0s] seat 1 (green) rolled 6
+[+41.9s] seat 1 (green) moved token 0 with 6 [legal: 0,1,2,3]
+[+42.8s] seat 1 (green) rolled 6
+[+43.6s] seat 1 (green) moved token 0 with 6 [legal: 0,1,2,3]
+[+44.6s] seat 1 (green) rolled 5
+[+45.4s] seat 1 (green) moved token 0 with 5 [legal: 0]
+[+50.6s] seat 1 (green) rolled 6
+[+51.4s] seat 1 (green) moved token 0 with 6 [legal: 0,1,2,3]
+[+52.4s] seat 1 (green) rolled 6
+[+53.3s] seat 1 (green) moved token 0 with 6 [legal: 0,1,2,3]
+[+54.3s] seat 1 (green) rolled (no legal move, turn passed)
+[+61.3s] seat 1 (green) rolled 6
+[+62.1s] seat 1 (green) moved token 1 with 6 [legal: 1,2,3]
+[+63.0s] seat 1 (green) rolled 6
+[+63.8s] seat 1 (green) moved token 1 with 6 [legal: 1,2,3]
+[+64.7s] seat 1 (green) rolled 5
+[+65.7s] seat 1 (green) moved token 1 with 5 [legal: 1]
+[+73.7s] seat 1 (green) rolled 6
+[+74.5s] seat 1 (green) moved token 1 with 6 [legal: 1,2,3]
+[+75.5s] seat 1 (green) rolled 6
+[+76.3s] seat 1 (green) moved token 1 with 6 [legal: 1,2,3]
+[+77.1s] seat 1 (green) rolled 5
+[+78.1s] seat 1 (green) moved token 1 with 5 [legal: 1]
+[+86.4s] seat 1 (green) rolled 6
+[+87.3s] seat 1 (green) moved token 1 with 6 [legal: 1,2,3]
+[+89.3s] seat 1 (green) rolled 6
+[+90.3s] seat 1 (green) moved token 1 with 6 [legal: 1,2,3]
+[+91.2s] seat 1 (green) rolled 5
+[+92.0s] seat 1 (green) moved token 1 with 5 [legal: 1]
+[+97.8s] seat 1 (green) rolled 6
+[+98.6s] seat 1 (green) moved token 1 with 6 [legal: 1,2,3]
+[+99.5s] seat 1 (green) rolled 6
+[+100.4s] seat 1 (green) moved token 1 with 6 [legal: 1,2,3]
+[+101.2s] seat 1 (green) rolled (no legal move, turn passed)
+[+107.8s] seat 1 (green) rolled 6
+[+108.8s] seat 1 (green) moved token 2 with 6 [legal: 2,3]
+[+109.6s] seat 1 (green) rolled 6
+[+110.5s] seat 1 (green) moved token 2 with 6 [legal: 2,3]
+[+111.6s] seat 1 (green) rolled 5
+[+112.6s] seat 1 (green) moved token 2 with 5 [legal: 2]
+[+121.2s] seat 1 (green) rolled 6
+[+122.1s] seat 1 (green) moved token 2 with 6 [legal: 2,3]
+[+123.3s] seat 1 (green) rolled 6
+[+124.4s] seat 1 (green) moved token 2 with 6 [legal: 2,3]
+[+125.4s] seat 1 (green) rolled 5
+[+126.5s] seat 1 (green) moved token 2 with 5 [legal: 2]
+[+134.7s] seat 1 (green) rolled 6
+[+135.6s] seat 1 (green) moved token 2 with 6 [legal: 2,3]
+[+136.4s] seat 1 (green) rolled 6
+[+137.4s] seat 1 (green) moved token 2 with 6 [legal: 2,3]
+[+138.6s] seat 1 (green) rolled 5
+[+139.6s] seat 1 (green) moved token 2 with 5 [legal: 2]
+[+146.2s] seat 1 (green) rolled 6
+[+147.1s] seat 1 (green) moved token 2 with 6 [legal: 2,3]
+[+148.3s] seat 1 (green) rolled 6
+[+149.1s] seat 1 (green) moved token 2 with 6 [legal: 2,3]
+[+150.3s] seat 1 (green) rolled (no legal move, turn passed)
+[+158.6s] seat 1 (green) rolled 6
+[+159.4s] seat 1 (green) moved token 3 with 6 [legal: 3]
+[+160.6s] seat 1 (green) rolled 6
+[+161.7s] seat 1 (green) moved token 3 with 6 [legal: 3]
+[+162.8s] seat 1 (green) rolled 5
+[+164.1s] seat 1 (green) moved token 3 with 5 [legal: 3]
+[+173.7s] seat 1 (green) rolled 6
+[+174.7s] seat 1 (green) moved token 3 with 6 [legal: 3]
+[+175.6s] seat 1 (green) rolled 6
+[+176.5s] seat 1 (green) moved token 3 with 6 [legal: 3]
+[+177.5s] seat 1 (green) rolled 5
+[+178.7s] seat 1 (green) moved token 3 with 5 [legal: 3]
+[+187.4s] seat 1 (green) rolled 6
+[+188.5s] seat 1 (green) moved token 3 with 6 [legal: 3]
+[+189.5s] seat 1 (green) rolled 6
+[+190.8s] seat 1 (green) moved token 3 with 6 [legal: 3]
+[+191.8s] seat 1 (green) rolled 5
+[+192.9s] seat 1 (green) moved token 3 with 5 [legal: 3]
+[+197.4s] stopped: finished after 87 actions (45 rolls), status=finished
+[+197.4s] winner order (seats): 0

@@ -1,0 +1,3 @@
+$ bun run ludo:admin -- room join I0R3IB --as patrol-b-13f1
+[+4.0s] $ bun run scripts/games/ludo-admin/cli.ts room join "I0R3IB" --as "patrol-b-13f1"
+[+6.6s] joined room I0R3IB: match 4386e3c6-96b3-43ae-8a0a-e9d5c1545a5f status=active players=2
