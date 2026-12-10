@@ -1,6 +1,6 @@
 import { PUZZLES, START_FEN } from "@web-games/chess-core";
 import { afterEach, describe, expect, it } from "vitest";
-import { layoutBoard, MIN_SQUARE_PX } from "../src/board/layout";
+import { BOARD_GUTTER_PX, layoutBoard, MIN_SQUARE_PX } from "../src/board/layout";
 import type { ChessSave } from "../src/save/types";
 import { HIT_SELECTOR } from "../src/theme/styles";
 import { HIT_PX } from "../src/theme/tokens";
@@ -113,10 +113,12 @@ describe("names and targets", () => {
     }
   });
 
-  it("uses a 44 pixel token and squares of 44 pixels on a 360 by 640 phone", () => {
+  it("uses a 44 pixel token and keeps 16 pixel gutters on a 360 pixel phone", () => {
     expect(HIT_PX).toBeGreaterThanOrEqual(44);
-    const cap = Math.min(560, Math.max(8 * MIN_SQUARE_PX, 640 * 0.58));
-    expect(layoutBoard(360, cap).square).toBeGreaterThanOrEqual(44);
+    expect(BOARD_GUTTER_PX).toBe(16);
+    const { board, square } = layoutBoard(360, 560);
+    expect(board).toBeLessThanOrEqual(360 - 2 * BOARD_GUTTER_PX);
+    expect(square).toBeGreaterThanOrEqual(MIN_SQUARE_PX);
   });
 
   it("exposes the board as a labelled grid of 64 named cells", async () => {

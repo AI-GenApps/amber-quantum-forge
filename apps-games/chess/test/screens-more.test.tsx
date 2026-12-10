@@ -160,7 +160,7 @@ describe("how to play, about and chapters", () => {
   it("shows the version, privacy line and font credits", async () => {
     const { root } = await open({ name: "about" });
     expect(root.querySelector("[data-version]")?.getAttribute("data-version")).toBe(pkg.version);
-    expect(root.querySelector('[data-font="Fraunces"]')).not.toBeNull();
+    expect(root.querySelector('[data-font="Cinzel"]')).not.toBeNull();
     expect(root.querySelector('[data-font="Inter"]')).not.toBeNull();
     expect(root.textContent).toMatch(/no network requests/);
   });

@@ -1,10 +1,13 @@
 // biome-ignore-all lint/a11y/useSemanticElements: buttons styled as radio choices
 // biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: aria-checked belongs to the radio role
-import { BOARD_THEMES, type Cosmetic, PIECE_SETS } from "@web-games/chess-core";
+import { type Cosmetic, KING, makePiece, WHITE } from "@web-games/chess-core";
 import { Button, Screen, Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { useSave } from "../app/hooks";
+import { BOARD_THEMES, PIECE_SETS } from "../board/cosmetics";
+import { PieceGlyph } from "../board/pieces/PieceGlyph";
+import { BOARD_PALETTES, PIECE_PAINTS } from "../board/themes";
 import { Backdrop } from "../components/Backdrop";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { ConfirmSheet } from "../game/GameSheets";
@@ -52,6 +55,38 @@ const GAME_ROWS: ReadonlyArray<
   ["autoQueen", "settings.autoQueen"],
 ];
 
+function Swatch({ kind, id }: { readonly kind: "board" | "pieces"; readonly id: string }) {
+  if (kind === "board") {
+    const palette = BOARD_PALETTES.find((entry) => entry.id === id);
+    if (palette === undefined) return null;
+    return (
+      <span class="ch-swatch" data-swatch={id} aria-hidden="true">
+        <svg viewBox="0 0 4 2" preserveAspectRatio="none" aria-hidden="true">
+          {[0, 1, 2, 3, 4, 5, 6, 7].map((cell) => (
+            <rect
+              key={cell}
+              x={cell % 4}
+              y={Math.floor(cell / 4)}
+              width={1}
+              height={1}
+              fill={(cell + Math.floor(cell / 4)) % 2 === 0 ? palette.light : palette.dark}
+            />
+          ))}
+        </svg>
+      </span>
+    );
+  }
+  const paint = PIECE_PAINTS.find((entry) => entry.id === id);
+  if (paint === undefined) return null;
+  return (
+    <span class="ch-swatch" data-swatch={id} aria-hidden="true">
+      <svg viewBox="0 0 100 100" style={{ background: "#8E8AB8" }} aria-hidden="true">
+        <PieceGlyph piece={makePiece(WHITE, KING)} paint={paint} x={0} y={0} thick={false} />
+      </svg>
+    </span>
+  );
+}
+
 interface PickerProps {
   readonly label: string;
   readonly items: readonly Cosmetic[];
@@ -82,6 +117,7 @@ function Picker({ label, items, unlocked, selected, kind, onPick }: PickerProps)
             }
             onClick={() => onPick(item.id)}
           >
+            <Swatch kind={kind} id={item.id} />
             <span>{item.name}</span>
             {open ? null : (
               <span class="ch-muted">{t("settings.starsNeeded", { count: item.stars })}</span>

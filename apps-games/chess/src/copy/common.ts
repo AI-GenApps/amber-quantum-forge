@@ -13,6 +13,8 @@ export const commonCopy = {
   "piece.pawn": "pawn",
   "color.white": "white",
   "color.black": "black",
+  "color.whiteTitle": "White",
+  "color.blackTitle": "Black",
   "board.label": "Chess board",
   "board.squareLabel": "{square}, {color} {piece}",
   "board.squareEmpty": "{square}, empty",

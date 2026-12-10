@@ -6,9 +6,11 @@ import {
   HIGH_CONTRAST_BOARD,
   HIGH_CONTRAST_PIECES,
   MARK_PAINT,
+  marksOf,
   PIECE_PAINTS,
 } from "../../src/board/themes";
 import { blend, contrastRatio } from "../../src/theme/contrast";
+import { PALETTE } from "../../src/theme/palette";
 import { gameCss } from "../../src/theme/styles";
 import { darkTheme, highContrastTheme, themeFor } from "../../src/theme/tokens";
 import { tapMove } from "../helpers/board";
@@ -28,9 +30,9 @@ describe("contrast in every theme", () => {
   const boards = [...BOARD_PALETTES, HIGH_CONTRAST_BOARD];
   const sets = [...PIECE_PAINTS, HIGH_CONTRAST_PIECES];
 
-  it("keeps all four board themes and all four piece sets readable together", () => {
-    expect(BOARD_PALETTES).toHaveLength(4);
-    expect(PIECE_PAINTS).toHaveLength(4);
+  it("keeps all five board themes and all five piece sets readable together", () => {
+    expect(BOARD_PALETTES).toHaveLength(5);
+    expect(PIECE_PAINTS).toHaveLength(5);
     const failures: string[] = [];
     for (const board of boards) {
       for (const set of sets) {
@@ -52,7 +54,7 @@ describe("contrast in every theme", () => {
       if (contrastRatio(board.coordOnLight, board.light) < 4.5) failures.push(`${board.id} coord`);
       if (contrastRatio(board.coordOnDark, board.dark) < 4.5) failures.push(`${board.id} coord`);
       for (const square of [board.light, board.dark]) {
-        for (const mark of [MARK_PAINT, CHECK_PAINT]) {
+        for (const mark of [MARK_PAINT, CHECK_PAINT, marksOf(board)]) {
           const best = Math.max(contrastRatio(mark.core, square), contrastRatio(mark.halo, square));
           if (best < 3) failures.push(`${board.id} mark`);
         }
@@ -74,11 +76,18 @@ describe("contrast in every theme", () => {
             4.5,
           );
         }
-        for (const key of ["colorAccent", "colorBorder", "colorFocus", "colorStarOn"] as const) {
+        // The Shatranj border (#3A357A) is a decorative hairline; control edges use PALETTE.edge.
+        const graphics = ["colorAccent", "colorFocus", "colorStarOn"] as const;
+        for (const key of graphics) {
           expect(contrastRatio(theme[key], ground), `${key} on ${ground}`).toBeGreaterThanOrEqual(
             3,
           );
         }
+        if (theme.colorBorder !== darkTheme.colorBorder) {
+          expect(contrastRatio(theme.colorBorder, ground)).toBeGreaterThanOrEqual(3);
+        }
+        const edge = theme.colorBorder === darkTheme.colorBorder ? PALETTE.edge : theme.colorBorder;
+        expect(contrastRatio(edge, ground), `edge on ${ground}`).toBeGreaterThanOrEqual(3);
       }
       expect(contrastRatio(theme.colorAccentText, theme.colorAccent)).toBeGreaterThanOrEqual(4.5);
     }

@@ -1,12 +1,17 @@
 import {
   addDays,
+  createGame,
   formatDate,
   MAX_STARS,
   medallionsFor,
+  mulberry32,
+  nextInt,
+  PERSONAS,
   PUZZLES,
   type PuzzleResult,
   parseFen,
   RATING_FLOOR,
+  START_FEN,
   totalStars,
   WHITE,
 } from "@web-games/chess-core";
@@ -18,6 +23,7 @@ export const QA_MARKER = "ch-dev-qa-helper-v1";
 
 export const QA_MAX_RATING = 3000;
 export const QA_MAX_STREAK = 999;
+export const QA_MAX_PLIES = 240;
 
 export interface QaOverrides {
   reset: boolean;
@@ -26,6 +32,8 @@ export interface QaOverrides {
   streak?: number;
   onboarded?: boolean;
   fen?: string;
+  /** Resume a vs-AI game that already has this many plies (rounded down to an even number). */
+  plies?: number;
 }
 
 const whole = (raw: string): number | null => (/^\d{1,4}$/.test(raw) ? Number(raw) : null);
@@ -38,7 +46,10 @@ export const parseQaParams = (search: string): QaOverrides => {
     const [key = "", value = ""] = part.split(":");
     if (key === "reset") out.reset = value === "1";
     else if (key === "onboarded") out.onboarded = value !== "0";
-    else if (key === "fen") {
+    else if (key === "plies") {
+      const number = whole(value);
+      if (number !== null) out.plies = Math.min(number, QA_MAX_PLIES) & ~1;
+    } else if (key === "fen") {
       const text = value.replaceAll("_", " ");
       if (parseFen(text).ok) out.fen = text;
     } else if (key === "stars" || key === "rating" || key === "streak") {
@@ -62,6 +73,27 @@ export const starResults = (total: number): Record<string, PuzzleResult> => {
     left -= stars;
   }
   return results;
+};
+
+/** A deterministic, legal game of exactly `plies` plies (retries seeds that end early). */
+export const longGameSans = (plies: number, fen: string = START_FEN): string[] => {
+  for (let seed = 7; seed < 400; seed += 1) {
+    const rng = mulberry32(seed);
+    const game = createGame(fen);
+    const sans: string[] = [];
+    while (sans.length < plies) {
+      const legal = game.legalMoves();
+      if (legal.length === 0) break;
+      const move = legal[nextInt(rng, legal.length)];
+      if (move === undefined) break;
+      const result = game.play(move);
+      if (!result.ok) break;
+      sans.push(result.entry.san);
+      if (game.status().kind !== "playing" && game.status().kind !== "check") break;
+    }
+    if (sans.length === plies) return sans;
+  }
+  return [];
 };
 
 export const applyOverrides = (
@@ -113,6 +145,23 @@ export const applyOverrides = (
       },
     };
   }
+  if (qa.plies !== undefined && qa.plies > 0) {
+    const initialFen = qa.fen ?? START_FEN;
+    next = {
+      ...next,
+      game: {
+        mode: "ai",
+        opponent: PERSONAS[0]?.id ?? null,
+        playerColor: WHITE,
+        initialFen,
+        moves: longGameSans(qa.plies, initialFen),
+        hintsUsed: 0,
+        takebacks: 0,
+        seed: 1,
+        startedOn: formatDate(today),
+      },
+    };
+  }
   return next;
 };
 
@@ -123,7 +172,8 @@ export const applyQaParams = async (services: Services, search: string): Promise
     qa.rating !== undefined ||
     qa.streak !== undefined ||
     qa.onboarded !== undefined ||
-    qa.fen !== undefined;
+    qa.fen !== undefined ||
+    qa.plies !== undefined;
   if (!qa.reset && !touched) return false;
   if (qa.reset) await services.reset();
   if (touched) {

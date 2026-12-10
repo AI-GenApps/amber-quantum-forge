@@ -3,6 +3,8 @@ import { circlePath, closedOutline, type HalfOutline } from "./outline";
 
 export interface PieceShape {
   readonly body: readonly string[];
+  /** Filled with the accent colour of the side (gold on the royale set). */
+  readonly accent?: readonly string[];
   readonly detail: readonly string[];
   readonly dots: ReadonlyArray<readonly [number, number, number]>;
 }

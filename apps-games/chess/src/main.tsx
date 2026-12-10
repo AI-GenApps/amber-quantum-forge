@@ -27,7 +27,7 @@ injectGameStyles();
 applyGameTheme(false, false);
 
 const lifecycle = createLifecycle();
-void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: "#2A1B12" });
+void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: "#17153A" });
 
 const services = createServices();
 const audio = createAudioManager({ volumes: { music: MUSIC_BUS_VOLUME } });

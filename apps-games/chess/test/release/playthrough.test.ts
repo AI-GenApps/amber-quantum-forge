@@ -113,8 +113,8 @@ describe("campaign playthrough (real puzzle sessions and services, zero hints)",
     const { services } = await campaign;
     const save = services.state.save.get();
     expect(save.unlocked.chapters).toEqual([1, 2, 3, 4]);
-    expect(save.unlocked.boards).toHaveLength(4);
-    expect(save.unlocked.pieces).toHaveLength(4);
+    expect(save.unlocked.boards).toHaveLength(5);
+    expect(save.unlocked.pieces).toHaveLength(5);
     expect(selectChapters(save).every((view) => view.unlocked && view.solved === 15)).toBe(true);
     expect(selectCosmetics(save).pieces.every((view) => view.unlocked)).toBe(true);
     services.state.patchSettings({ pieceSet: "glass", boardTheme: "midnight-study" });

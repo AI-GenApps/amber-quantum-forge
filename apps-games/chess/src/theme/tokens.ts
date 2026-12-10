@@ -1,61 +1,64 @@
 import { applyTheme, type ThemeTokens } from "@web-games/kit";
-import { FONT_BODY, FONT_DISPLAY } from "./fonts";
+import { FONT_BODY, FONT_DISPLAY, FONT_MONO } from "./fonts";
 import { PALETTE } from "./palette";
 
 export const HIT_PX = 44;
 
 export const darkTheme: Readonly<ThemeTokens> = {
-  colorBackground: PALETTE.walnut,
-  colorSurface: "#3A281B",
-  colorSurfaceRaised: PALETTE.walnutLight,
+  colorBackground: PALETTE.indigo,
+  colorSurface: PALETTE.panel,
+  colorSurfaceRaised: PALETTE.panelRaised,
   colorText: PALETTE.ivory,
-  colorTextMuted: "#D2C5AB",
-  colorAccent: PALETTE.brass,
-  colorAccentText: PALETTE.ink,
-  colorDanger: "#EC8866",
-  colorSuccess: "#7CC3A2",
-  colorOverlay: "rgba(20, 12, 8, 0.78)",
-  colorBorder: "#B9996A",
-  colorFocus: "#F2C66B",
-  colorStarOn: "#E3B24F",
-  colorStarOff: "#9A866F",
+  colorTextMuted: PALETTE.muted,
+  colorAccent: PALETTE.saffron,
+  colorAccentText: PALETTE.indigo,
+  colorDanger: PALETTE.danger,
+  colorSuccess: PALETTE.success,
+  colorOverlay: "rgba(12, 10, 36, 0.8)",
+  colorBorder: PALETTE.border,
+  colorFocus: PALETTE.saffronHigh,
+  colorStarOn: PALETTE.saffron,
+  colorStarOff: "#8A84C4",
   fontBody: FONT_BODY,
   fontDisplay: FONT_DISPLAY,
-  radiusSm: "6px",
-  radiusMd: "10px",
-  radiusLg: "18px",
+  radiusSm: "8px",
+  radiusMd: "14px",
+  radiusLg: "20px",
   space: "8px",
-  shadowRaised: "0 6px 16px rgba(10, 6, 3, 0.5)",
+  shadowRaised: "0 12px 30px rgba(6, 5, 24, 0.5)",
   durationFast: "120ms",
   durationBase: "240ms",
 };
 
 export const highContrastTheme: Readonly<ThemeTokens> = {
   ...darkTheme,
-  colorBackground: "#150E09",
-  colorSurface: "#21150D",
-  colorSurfaceRaised: "#2E1E13",
+  colorBackground: "#0C0A24",
+  colorSurface: "#15123A",
+  colorSurfaceRaised: "#1D1A4D",
   colorText: "#FFFFFF",
-  colorTextMuted: "#EADFCB",
-  colorAccent: "#F0B54A",
+  colorTextMuted: "#E3E0F7",
+  colorAccent: "#FFC15A",
   colorAccentText: "#000000",
-  colorDanger: "#FF9F80",
-  colorSuccess: "#97E6C0",
+  colorDanger: "#FFB0A0",
+  colorSuccess: "#A4F0CE",
   colorBorder: "#F4EBDD",
   colorFocus: "#FFFFFF",
   colorStarOn: "#FFC85C",
-  colorStarOff: "#BFAD94",
+  colorStarOff: "#C7C2EC",
 };
 
 export interface GameTokens {
   readonly hit: string;
   readonly durationMove: string;
   readonly durationSheet: string;
-  readonly brass: string;
-  readonly felt: string;
-  readonly ember: string;
-  readonly parchment: string;
-  readonly ink: string;
+  readonly saffron: string;
+  readonly jade: string;
+  readonly gold: string;
+  readonly goldLight: string;
+  readonly ivory: string;
+  readonly indigo: string;
+  readonly edge: string;
+  readonly fontMono: string;
   readonly outline: string;
 }
 
@@ -63,11 +66,14 @@ export const gameTokensFor = (highContrast: boolean, reducedMotion: boolean): Ga
   hit: `${HIT_PX}px`,
   durationMove: reducedMotion ? "0ms" : "180ms",
   durationSheet: reducedMotion ? "0ms" : "220ms",
-  brass: PALETTE.brass,
-  felt: PALETTE.felt,
-  ember: PALETTE.ember,
-  parchment: PALETTE.parchment,
-  ink: PALETTE.ink,
+  saffron: PALETTE.saffron,
+  jade: PALETTE.jade,
+  gold: PALETTE.gold,
+  goldLight: PALETTE.goldLight,
+  ivory: PALETTE.ivory,
+  indigo: PALETTE.indigo,
+  edge: highContrast ? "#FFFFFF" : PALETTE.edge,
+  fontMono: FONT_MONO,
   outline: highContrast ? "4px" : "2px",
 });
 
@@ -85,11 +91,14 @@ const GAME_VARS: Record<keyof GameTokens, string> = {
   hit: "--ch-hit",
   durationMove: "--ch-duration-move",
   durationSheet: "--ch-duration-sheet",
-  brass: "--ch-brass",
-  felt: "--ch-felt",
-  ember: "--ch-ember",
-  parchment: "--ch-parchment",
-  ink: "--ch-ink",
+  saffron: "--ch-saffron",
+  jade: "--ch-jade",
+  gold: "--ch-gold",
+  goldLight: "--ch-gold-light",
+  ivory: "--ch-ivory",
+  indigo: "--ch-indigo",
+  edge: "--ch-edge",
+  fontMono: "--ch-font-mono",
   outline: "--ch-outline",
 };
 

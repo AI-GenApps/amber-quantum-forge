@@ -7,7 +7,7 @@ import { resolveBoardStyle } from "../board/themes";
 import type { DiagramSpec } from "./diagrams";
 
 const DIAGRAM_MAX_PX = 320;
-const DIAGRAM_GUTTER_PX = 48;
+const DIAGRAM_GUTTER_PX = 16;
 
 const diagramPixels = (): number => {
   const width = typeof window === "undefined" ? 360 : window.innerWidth;

@@ -80,7 +80,7 @@ describe("live region", () => {
     expect(heard.at(-1)).toMatch(/check/);
   });
 
-  it("announces a takeback and a hint", async () => {
+  it("announces a takeback", async () => {
     const game = gameFrom(START_FEN);
     const test = await createTestEnv({ save: withGame(game), route: resumeRoute(game) });
     mounted = await mountApp(test.env);
@@ -88,6 +88,13 @@ describe("live region", () => {
     await tapMove(mounted.container, "e2", "e4");
     await clickTool(mounted.container, "undo");
     expect(heard.at(-1)).toBe("Move taken back");
+  });
+
+  it("announces a hint against the computer", async () => {
+    const game = gameFrom(START_FEN, { mode: "ai", opponent: "pip" });
+    const test = await createTestEnv({ save: withGame(game), route: resumeRoute(game) });
+    mounted = await mountApp(test.env);
+    const heard = record(test);
     await clickTool(mounted.container, "hint");
     expect(heard.at(-1)).toMatch(/^Hint: /);
   });

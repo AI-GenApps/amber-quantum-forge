@@ -1,6 +1,7 @@
 import { Button, Card, Screen } from "@web-games/kit";
 import { useApp } from "../app/AppContext";
 import { useSave } from "../app/hooks";
+import { Emblem } from "../art/fallbacks";
 import { GAME_TAGLINE, GAME_TITLE } from "../brand";
 import { Backdrop } from "../components/Backdrop";
 import { Icon, type IconName } from "../components/icons";
@@ -25,7 +26,8 @@ export function HomeScreen() {
   return (
     <Screen name="home" class="ch-screen ch-home">
       <Backdrop slot="key-art" />
-      <div class="ch-home-top">
+      <div class="ch-home-hero">
+        <Emblem class="ch-emblem" />
         <h1 class="ch-brand">{GAME_TITLE}</h1>
         <p class="ch-tagline">{GAME_TAGLINE}</p>
       </div>
@@ -55,19 +57,26 @@ export function HomeScreen() {
         >
           {t("home.play")}
         </Button>
-        <Button
-          variant="secondary"
-          size="large"
-          fullWidth
-          onClick={() =>
-            router.push("game", { mode: "pass", opponent: null, side: "white", resume: false })
-          }
-        >
-          <Icon name="people" /> {t("home.pass")}
-        </Button>
-        <Button variant="secondary" size="large" fullWidth onClick={() => router.push("chapters")}>
-          <Icon name="puzzle" /> {t("home.puzzles")}
-        </Button>
+        <div class="ch-home-pair">
+          <Button
+            variant="secondary"
+            size="large"
+            fullWidth
+            onClick={() =>
+              router.push("game", { mode: "pass", opponent: null, side: "white", resume: false })
+            }
+          >
+            <Icon name="people" /> {t("home.pass")}
+          </Button>
+          <Button
+            variant="secondary"
+            size="large"
+            fullWidth
+            onClick={() => router.push("chapters")}
+          >
+            <Icon name="puzzle" /> {t("home.puzzles")}
+          </Button>
+        </div>
         <button
           type="button"
           class="ch-daily-btn"

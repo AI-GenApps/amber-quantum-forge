@@ -1,12 +1,13 @@
 import { baseCss, HIT_SELECTOR } from "./styles-base";
 import { boardCss } from "./styles-board";
+import { gameCss as gameLayoutCss } from "./styles-game";
 import { screenCss } from "./styles-screens";
 
 export const GAME_STYLE_ID = "ch-game-styles";
 
 export { HIT_SELECTOR };
 
-export const gameCss = `${baseCss}${boardCss}${screenCss}`;
+export const gameCss = `${baseCss}${boardCss}${screenCss}${gameLayoutCss}`;
 
 export interface StyleHost {
   readonly head: Pick<HTMLElement, "appendChild">;

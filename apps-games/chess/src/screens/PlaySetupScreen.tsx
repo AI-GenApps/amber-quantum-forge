@@ -18,9 +18,10 @@ export function PlaySetupScreen() {
   const [opponent, setOpponent] = useState<PersonaId>("pip");
   const [side, setSide] = useState<SideChoice>("white");
   return (
-    <Screen name="setup" class="ch-screen">
+    <Screen name="setup" class="ch-screen ch-setup">
       <Backdrop slot="backdrop-parlor" />
       <ScreenHeader title={t("setup.title")} />
+      <h2 class="ch-eyebrow">{t("setup.opponent")}</h2>
       <div class="ch-carousel" role="radiogroup" aria-label={t("setup.opponent")}>
         {PERSONAS.map((persona) => {
           const selected = persona.id === opponent;
@@ -49,6 +50,7 @@ export function PlaySetupScreen() {
           );
         })}
       </div>
+      <h2 class="ch-eyebrow">{t("setup.side")}</h2>
       <div class="ch-sides" role="radiogroup" aria-label={t("setup.side")}>
         {SIDES.map((choice) => (
           <button

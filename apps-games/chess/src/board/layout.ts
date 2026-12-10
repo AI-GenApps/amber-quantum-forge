@@ -2,7 +2,7 @@ import { fileOf, rankOf, type Square, toSquare } from "@web-games/chess-core";
 
 export const SQUARE_UNITS = 100;
 export const BOARD_UNITS = SQUARE_UNITS * 8;
-export const BOARD_GUTTER_PX = 4;
+export const BOARD_GUTTER_PX = 16;
 export const BOARD_MAX_PX = 560;
 export const MIN_SQUARE_PX = 38;
 

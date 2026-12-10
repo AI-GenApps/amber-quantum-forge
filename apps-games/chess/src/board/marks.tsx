@@ -11,6 +11,14 @@ const unit = (thick: boolean): number => (thick ? 1.6 : 1);
 
 export function LegalDot({ paint, thick }: MarkProps) {
   const k = unit(thick);
+  if (paint.ring) {
+    return (
+      <g class="ch-mark ch-mark--dot ch-mark--ring" data-legal-dot="move">
+        <circle cx={50} cy={50} r={16 * k} fill="none" stroke={paint.halo} stroke-width={10 * k} />
+        <circle cx={50} cy={50} r={16 * k} fill="none" stroke={paint.core} stroke-width={5.5 * k} />
+      </g>
+    );
+  }
   return (
     <circle
       class="ch-mark ch-mark--dot"
@@ -47,8 +55,13 @@ export function CheckRing({ paint, thick }: MarkProps) {
 
 const CORNERS = ["M4 24V4H24", "M76 4H96V24", "M96 76V96H76", "M24 96H4V76"] as const;
 
-export function LastMoveMark({ paint, thick }: MarkProps) {
+export function LastMoveMark({
+  paint,
+  thick,
+  plain = false,
+}: MarkProps & { readonly plain?: boolean }) {
   const k = unit(thick);
+  if (plain) return <g class="ch-mark ch-mark--last" data-last-move="true" />;
   return (
     <g class="ch-mark ch-mark--last" data-last-move="true">
       <rect width={SQUARE_UNITS} height={SQUARE_UNITS} fill={paint.halo} opacity={0.28} />

@@ -1,33 +1,61 @@
-import { DEFAULT_BOARD_THEME, DEFAULT_PIECE_SET } from "@web-games/chess-core";
+import { PALETTE } from "../theme/palette";
+import { DEFAULT_BOARD_THEME, DEFAULT_PIECE_SET } from "./cosmetics";
+
+export interface MarkPaint {
+  readonly core: string;
+  readonly halo: string;
+  /** Draw legal-move marks as rings instead of dots. */
+  readonly ring?: boolean;
+}
 
 export interface BoardPalette {
   readonly id: string;
   readonly light: string;
   readonly dark: string;
+  /** Outer frame colours: one for a plain frame, two for a striped lattice frame. */
   readonly frame: string;
+  readonly frameAlt?: string;
   readonly hairline: string;
   readonly coordOnLight: string;
   readonly coordOnDark: string;
+  /** Square colours for the last move; boards without them use the corner marks instead. */
+  readonly lastLight?: string;
+  readonly lastDark?: string;
+  /** Square colour of the selected piece. */
+  readonly selection?: string;
+  readonly marks?: MarkPaint;
 }
 
 export interface SidePaint {
   readonly fill: string;
   readonly stroke: string;
   readonly opacity: number;
+  /** Colour of the gilded parts on the royale pieces. */
+  readonly accent?: string;
 }
 
 export interface PieceSetPaint {
   readonly id: string;
+  readonly shapes?: "classic" | "royale";
   readonly white: SidePaint;
   readonly black: SidePaint;
 }
 
-export interface MarkPaint {
-  readonly core: string;
-  readonly halo: string;
-}
-
 export const BOARD_PALETTES: readonly BoardPalette[] = [
+  {
+    id: "shatranj",
+    light: PALETTE.boardIvory,
+    dark: PALETTE.jade,
+    frame: PALETTE.gold,
+    frameAlt: PALETTE.goldLight,
+    hairline: PALETTE.indigo,
+    coordOnLight: "#1F4A3C",
+    coordOnDark: "#FFFFFF",
+    lastLight: PALETTE.lastLight,
+    lastDark: PALETTE.lastDark,
+    selection: PALETTE.selection,
+    marks: { core: PALETTE.saffron, halo: PALETTE.indigo, ring: true },
+  },
   {
     id: "walnut-ivory",
     light: "#E8D6B0",
@@ -78,6 +106,12 @@ export const HIGH_CONTRAST_BOARD: BoardPalette = {
 
 export const PIECE_PAINTS: readonly PieceSetPaint[] = [
   {
+    id: "royale",
+    shapes: "royale",
+    white: { fill: "#F7EFD9", stroke: "#1C1946", opacity: 1, accent: "#C98A2B" },
+    black: { fill: "#2A2672", stroke: "#F0D49A", opacity: 1, accent: "#E0B25C" },
+  },
+  {
     id: "ivory-ebony",
     white: { fill: "#F7F0E1", stroke: "#2A1B12", opacity: 1 },
     black: { fill: "#2A1B12", stroke: "#F0D49A", opacity: 1 },
@@ -113,6 +147,8 @@ export interface BoardStyle {
   readonly pieces: PieceSetPaint;
   readonly highContrast: boolean;
 }
+
+export const marksOf = (palette: BoardPalette): MarkPaint => palette.marks ?? MARK_PAINT;
 
 export const resolveBoardStyle = (
   boardTheme: string,

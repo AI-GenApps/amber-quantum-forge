@@ -156,7 +156,8 @@ describe("README quick facts match the code constants", () => {
   });
 
   it("fonts and audio", () => {
-    expect(fact("Fonts")).toContain("Fraunces");
+    expect(fact("Fonts")).toContain("Cinzel");
+    expect(fact("Fonts")).toContain("JetBrains Mono");
     expect(fact("Fonts")).toContain("Inter");
     expect(fact("Audio")).toContain("CC0");
   });

@@ -42,6 +42,9 @@ export const pieceNoun = (type: number): string => {
 export const colorNoun = (color: Color): string =>
   color === WHITE ? t("color.white") : t("color.black");
 
+export const colorTitle = (color: Color): string =>
+  color === WHITE ? t("color.whiteTitle") : t("color.blackTitle");
+
 export const pieceCode = (piece: Piece): string =>
   `${pieceColor(piece) === WHITE ? "w" : "b"}${"_pnbrqk"[pieceType(piece)] ?? "_"}`;
 

@@ -19,7 +19,7 @@ import { BOARD_UNITS, cellSquare, isLightSquare, squareCentre, squareOrigin } fr
 import { CaptureRing, CheckRing, FocusRing, HintArrow, LegalDot, SelectMark } from "./marks";
 import { PieceGlyph } from "./pieces/PieceGlyph";
 import { BoardSquare } from "./Square";
-import { type BoardStyle, CHECK_PAINT, MARK_PAINT } from "./themes";
+import { type BoardStyle, CHECK_PAINT, marksOf } from "./themes";
 import { useBoardInput } from "./useBoardInput";
 
 export interface SquarePair {
@@ -65,6 +65,7 @@ const isEnPassant = (legal: readonly Move[], from: Square | null, to: Square): b
 export function Board(props: BoardProps) {
   const { position, flipped, style } = props;
   const thick = style.highContrast;
+  const marks = marksOf(style.palette);
   const { svg, input, drag, keyboard, handlers, onFocusSquare } = useBoardInput({
     board: position.board,
     legal: props.legal,
@@ -174,7 +175,7 @@ export function Board(props: BoardProps) {
           <g
             transform={`translate(${squareOrigin(input.selected, flipped).x} ${squareOrigin(input.selected, flipped).y})`}
           >
-            <SelectMark paint={MARK_PAINT} thick={thick} />
+            <SelectMark paint={marks} thick={thick} />
           </g>
         )}
         {destinations.map((square) => {
@@ -189,9 +190,9 @@ export function Board(props: BoardProps) {
               transform={`translate(${origin.x} ${origin.y})`}
             >
               {capture ? (
-                <CaptureRing paint={MARK_PAINT} thick={thick} />
+                <CaptureRing paint={marks} thick={thick} />
               ) : (
-                <LegalDot paint={MARK_PAINT} thick={thick} />
+                <LegalDot paint={marks} thick={thick} />
               )}
             </g>
           );
@@ -209,7 +210,7 @@ export function Board(props: BoardProps) {
           <HintArrow
             from={squareCentre(props.hintArrow.from, flipped)}
             to={squareCentre(props.hintArrow.to, flipped)}
-            paint={MARK_PAINT}
+            paint={marks}
             thick={thick}
           />
         )}

@@ -1,12 +1,6 @@
 import type { ComponentType } from "preact";
-import {
-  AppIcon,
-  BACKDROP_SCENES,
-  DailyMedallion,
-  KeyArt,
-  makePortrait,
-  type SceneProps,
-} from "./fallbacks";
+import { AppIcon, BACKDROP_SCENES, DailyMedallion, KeyArt, type SceneProps } from "./fallbacks";
+import { makePortrait } from "./portraits";
 
 export const SLOT_IDS = [
   "icon",

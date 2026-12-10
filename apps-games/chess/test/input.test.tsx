@@ -210,7 +210,7 @@ describe("keyboard play", () => {
     expect(document.body.textContent).toMatch(/Black wins/);
   });
 
-  it("supports the U, H, F and Escape shortcuts", async () => {
+  it("supports the U, F and Escape shortcuts and has no hint in pass and play", async () => {
     const { root } = await openStart();
     await tapMove(root, "e2", "e4");
     await pressKey(document, "u");
@@ -219,7 +219,8 @@ describe("keyboard play", () => {
     await pressKey(document, "f");
     expect(root.querySelector('[data-board][data-flipped="true"]')).not.toBeNull();
     await pressKey(document, "h");
-    expect(root.querySelector("[data-hint-arrow], [data-hint-square]")).not.toBeNull();
+    expect(root.querySelector("[data-hint-arrow], [data-hint-square]")).toBeNull();
+    expect(root.querySelector('[data-tool="hint"]')).toBeNull();
     await pressKey(document, "Escape");
     expect(document.querySelector(".wg-sheet")).not.toBeNull();
   });

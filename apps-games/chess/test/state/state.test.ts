@@ -99,7 +99,13 @@ describe("chapter and star selectors", () => {
       ...save,
       settings: { ...save.settings, boardTheme: "felt-parchment" },
     });
-    expect(cosmetics.boards.map((theme) => theme.unlocked)).toEqual([true, true, false, false]);
+    expect(cosmetics.boards.map((theme) => theme.unlocked)).toEqual([
+      false,
+      true,
+      true,
+      false,
+      false,
+    ]);
     expect(cosmetics.boards.find((theme) => theme.selected)?.id).toBe("felt-parchment");
     expect(cosmetics.pieces.filter((set) => set.unlocked)).toHaveLength(1);
   });

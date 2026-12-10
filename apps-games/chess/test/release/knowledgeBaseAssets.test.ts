@@ -36,7 +36,7 @@ describe("assets index", () => {
   it("records the provenance of every font: path, SHA-256 and licence file", () => {
     const index = kb("assets-index.md");
     const fonts = walk(join(APP_DIR, "public", "fonts")).filter((path) => path.endsWith(".woff2"));
-    expect(fonts).toHaveLength(2);
+    expect(fonts).toHaveLength(3);
     for (const font of fonts) {
       const directory = basename(join(font, ".."));
       const line = index

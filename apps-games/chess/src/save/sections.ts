@@ -1,5 +1,4 @@
 import {
-  BOARD_THEMES,
   CHAPTERS,
   type DailyKind,
   type DailyResult,
@@ -13,7 +12,6 @@ import {
   MEDALLIONS,
   type OpponentRecords,
   PERSONA_IDS,
-  PIECE_SETS,
   type PuzzleResult,
   type PuzzleResults,
   parseDate,
@@ -23,6 +21,7 @@ import {
   type StreakState,
   unlocksReached,
 } from "@web-games/chess-core";
+import { BOARD_THEMES, FREE_BOARD_THEMES, FREE_PIECE_SETS, PIECE_SETS } from "../board/cosmetics";
 import {
   asObject,
   readInt,
@@ -144,7 +143,7 @@ export const readUnlocked = (value: unknown, stars: number): Unlocked => {
         input.boards,
         BOARD_THEMES.map((t) => t.id),
       ),
-      idsOf("board"),
+      [...FREE_BOARD_THEMES, ...idsOf("board")],
       BOARD_THEMES.map((t) => t.id),
     ),
     pieces: unionIds(
@@ -152,7 +151,7 @@ export const readUnlocked = (value: unknown, stars: number): Unlocked => {
         input.pieces,
         PIECE_SETS.map((s) => s.id),
       ),
-      idsOf("pieces"),
+      [...FREE_PIECE_SETS, ...idsOf("pieces")],
       PIECE_SETS.map((s) => s.id),
     ),
   };

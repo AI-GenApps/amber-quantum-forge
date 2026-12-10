@@ -67,8 +67,8 @@ describe("defaults", () => {
     expect(save.rating).toEqual({ rating: 800, ratedGames: 0, peak: 800 });
     expect(save.settings).toMatchObject({
       sound: true,
-      boardTheme: "walnut-ivory",
-      pieceSet: "ivory-ebony",
+      boardTheme: "shatranj",
+      pieceSet: "royale",
       showLegalMoves: true,
       confirmMoves: false,
       autoQueen: false,
@@ -76,8 +76,8 @@ describe("defaults", () => {
     });
     expect(save.unlocked).toEqual({
       chapters: [1],
-      boards: ["walnut-ivory"],
-      pieces: ["ivory-ebony"],
+      boards: ["shatranj", "walnut-ivory"],
+      pieces: ["royale", "ivory-ebony"],
     });
     expect(save.game).toBeNull();
     expect(save.history).toEqual([]);
@@ -237,17 +237,17 @@ describe("unlocks and themes", () => {
 
   it("derives unlocks from the stars and never drops stored ones", () => {
     const low = validateSave({ puzzles: stars(0), unlocked: { boards: ["slate-brass"] } });
-    expect(low.unlocked.boards).toEqual(["walnut-ivory", "slate-brass"]);
+    expect(low.unlocked.boards).toEqual(["shatranj", "walnut-ivory", "slate-brass"]);
     const high = validateSave({ puzzles: stars(30) });
     expect(high.unlocked.chapters).toEqual([1, 2]);
-    expect(high.unlocked.boards).toEqual(["walnut-ivory", "felt-parchment"]);
-    expect(high.unlocked.pieces).toEqual(["ivory-ebony", "boxwood-rosewood"]);
+    expect(high.unlocked.boards).toEqual(["shatranj", "walnut-ivory", "felt-parchment"]);
+    expect(high.unlocked.pieces).toEqual(["royale", "ivory-ebony", "boxwood-rosewood"]);
   });
 
   it("falls back to the default theme when the selected one is locked", () => {
     const locked = validateSave({ settings: { boardTheme: "midnight-study", pieceSet: "glass" } });
-    expect(locked.settings.boardTheme).toBe("walnut-ivory");
-    expect(locked.settings.pieceSet).toBe("ivory-ebony");
+    expect(locked.settings.boardTheme).toBe("shatranj");
+    expect(locked.settings.pieceSet).toBe("royale");
     const open = validateSave({
       puzzles: stars(40),
       settings: { boardTheme: "slate-brass", pieceSet: "boxwood-rosewood" },

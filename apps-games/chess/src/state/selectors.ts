@@ -1,7 +1,6 @@
 import {
   archiveDates,
   archiveSolved,
-  BOARD_THEMES,
   CHAPTERS,
   type Chapter,
   type ChapterId,
@@ -22,7 +21,6 @@ import {
   MEDALLIONS,
   nextMedallion,
   nextUnlock,
-  PIECE_SETS,
   PUZZLES_PER_CHAPTER,
   type Puzzle,
   type PuzzleResult,
@@ -30,6 +28,7 @@ import {
   STARS_PER_PUZZLE,
   totalStars,
 } from "@web-games/chess-core";
+import { BOARD_THEMES, PIECE_SETS } from "../board/cosmetics";
 import type { ChessSave } from "../save/types";
 
 export const selectTotalStars = (save: ChessSave): number => totalStars(save.puzzles);

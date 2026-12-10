@@ -1,9 +1,10 @@
-import { MAX_STARS, totalStars } from "@web-games/chess-core";
+import { createGame, MAX_STARS, totalStars } from "@web-games/chess-core";
 import { createMemoryAdapter } from "@web-games/kit";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   applyOverrides,
   applyQaParams,
+  longGameSans,
   parseQaParams,
   QA_MARKER,
   starResults,
@@ -13,6 +14,30 @@ import { createServices } from "../../src/services";
 import { buildChunks } from "./paths";
 
 const NOW = new Date(2026, 11, 10, 12, 0, 0);
+
+describe("plies", () => {
+  it("parses an even, clamped ply count", () => {
+    expect(parseQaParams("?qa=plies:121").plies).toBe(120);
+    expect(parseQaParams("?qa=plies:9999").plies).toBe(240);
+  });
+
+  it("builds a legal game of exactly that many plies for the layout audit", () => {
+    const sans = longGameSans(120);
+    expect(sans).toHaveLength(120);
+    const game = createGame();
+    for (const san of sans) expect(game.play(san).ok).toBe(true);
+  });
+
+  it("resumes as a vs-AI game with the long history", () => {
+    const save = applyOverrides(defaultSave(), parseQaParams("?qa=plies:60"), {
+      year: 2026,
+      month: 12,
+      day: 11,
+    });
+    expect(save.game?.mode).toBe("ai");
+    expect(save.game?.moves).toHaveLength(60);
+  });
+});
 
 describe("parseQaParams", () => {
   it("reads stars, rating, streak, onboarded and reset", () => {
@@ -54,8 +79,18 @@ describe("applyOverrides", () => {
     const next = applyOverrides(defaultSave(), { reset: false, stars: 60 }, today);
     expect(totalStars(next.puzzles)).toBe(60);
     expect(next.unlocked.chapters).toEqual([1, 2, 3]);
-    expect(next.unlocked.boards).toEqual(["walnut-ivory", "felt-parchment", "slate-brass"]);
-    expect(next.unlocked.pieces).toEqual(["ivory-ebony", "boxwood-rosewood", "brass-ink"]);
+    expect(next.unlocked.boards).toEqual([
+      "shatranj",
+      "walnut-ivory",
+      "felt-parchment",
+      "slate-brass",
+    ]);
+    expect(next.unlocked.pieces).toEqual([
+      "royale",
+      "ivory-ebony",
+      "boxwood-rosewood",
+      "brass-ink",
+    ]);
     const all = applyOverrides(defaultSave(), { reset: false, stars: 180 }, today);
     expect(all.unlocked.chapters).toEqual([1, 2, 3, 4]);
     expect(all.unlocked.pieces).toContain("glass");

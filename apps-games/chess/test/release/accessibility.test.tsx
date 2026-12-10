@@ -92,7 +92,7 @@ describe("accessibility sweep (every screen, three profiles)", () => {
     expect([...new Set(problems)]).toEqual([]);
   }, 120000);
 
-  it("renders no text outside Fraunces and Inter, also in high contrast", async () => {
+  it("renders no text outside Cinzel, Inter and JetBrains Mono, also in high contrast", async () => {
     for (const profile of ["default", "high-contrast"] as const) {
       await sweep(profile, (root, label) => {
         expect(

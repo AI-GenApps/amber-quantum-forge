@@ -9,7 +9,7 @@ import {
 } from "@web-games/chess-core";
 import { Button, IconButton, Screen } from "@web-games/kit";
 import { useEffect, useState } from "preact/hooks";
-import { colorNoun } from "../a11y/labels";
+import { colorTitle } from "../a11y/labels";
 import { useApp } from "../app/AppContext";
 import { useSave, useSettingsView } from "../app/hooks";
 import type { GameRoute } from "../app/routes";
@@ -19,11 +19,11 @@ import { PlayBoard } from "../board/PlayBoard";
 import { resolveBoardStyle } from "../board/themes";
 import { Backdrop } from "../components/Backdrop";
 import { Icon } from "../components/icons";
-import { ScreenHeader } from "../components/ScreenHeader";
 import { t } from "../strings";
-import { CapturedTray } from "./CapturedTray";
 import { ConfirmSheet, PauseSheet } from "./GameSheets";
+import { GameTools } from "./GameTools";
 import { MoveList } from "./MoveList";
+import { PlayerPanel } from "./PlayerPanel";
 import { ResultSheet, resultTitle } from "./ResultSheet";
 import { useGameController } from "./useGameController";
 import { useShortcuts } from "./useShortcuts";
@@ -34,8 +34,8 @@ type Pending = "pause" | "resign" | "restart" | "draw" | null;
 const bannerText = (view: GameView, vsAi: boolean, name: string, humanWhite: boolean): string => {
   if (view.finished !== null) return resultTitle(view.finished, vsAi, humanWhite);
   if (view.thinking) return t("game.thinking", { name });
-  if (view.status.kind === "check") return t("game.check", { side: colorNoun(view.turn) });
-  if (!vsAi) return t("game.turn", { side: colorNoun(view.turn) });
+  if (view.status.kind === "check") return t("game.check", { side: colorTitle(view.turn) });
+  if (!vsAi) return t("game.turn", { side: colorTitle(view.turn) });
   return view.interactive ? t("game.yourMove") : t("game.waiting", { name });
 };
 
@@ -77,7 +77,12 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
   const undo = (): void => {
     controller.undo();
   };
-  useShortcuts({ u: undo, h: hint, f: flip, escape: () => setPending("pause") });
+  useShortcuts({
+    u: undo,
+    h: vsAi ? hint : () => undefined,
+    f: flip,
+    escape: () => setPending("pause"),
+  });
 
   const rematch = (): void => router.replace("game", { ...route, resume: false });
   const newGame = (): void =>
@@ -90,117 +95,117 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
   const close = (): void => setPending(null);
   const arrow = confirm ? { from: confirm.from, to: confirm.to } : view.hint;
 
+  const top: Color = opposite(bottom);
+  const panelSub = (color: Color): string => {
+    const side = colorTitle(color);
+    if (finishedNow) return t("panel.over", { side });
+    if (view.turn !== color) return t("panel.waiting", { side });
+    return view.thinking ? t("panel.thinking", { side }) : t("panel.toMove", { side });
+  };
+  const panelFor = (position: "top" | "bottom", color: Color) => {
+    const isOpponent = vsAi && persona !== null && color !== setup.playerColor;
+    const label = isOpponent
+      ? (persona?.name ?? name)
+      : vsAi
+        ? t("panel.you")
+        : t(color === WHITE ? "panel.player1" : "panel.player2");
+    return (
+      <PlayerPanel
+        position={position}
+        color={color}
+        name={label}
+        sub={panelSub(color)}
+        active={!finishedNow && view.turn === color}
+        captured={{ position: view.position, style }}
+        avatar={
+          isOpponent && persona ? (
+            <span data-game-portrait={persona.id}>
+              <ArtImage slot={PORTRAIT_SLOTS[persona.id]} fill />
+            </span>
+          ) : undefined
+        }
+      />
+    );
+  };
+
   return (
     <Screen name="game" class="ch-screen ch-game">
       <Backdrop slot="backdrop-parlor" />
-      <ScreenHeader
-        title={name}
-        right={
+      <div class="ch-game-grid">
+        <header class="ch-game-bar">
+          <IconButton label={t("common.back")} onClick={() => router.pop()}>
+            <Icon name="back" />
+          </IconButton>
+          <h1 class="ch-game-title">{vsAi ? t("game.titleAi", { name }) : name}</h1>
           <IconButton label={t("game.menu")} onClick={() => setPending("pause")}>
             <Icon name="menu" />
           </IconButton>
-        }
-      />
-      <div class="ch-banner" data-banner={view.status.kind}>
-        {vsAi && persona ? (
-          <span class="ch-avatar" data-game-portrait={persona.id}>
-            <ArtImage slot={PORTRAIT_SLOTS[persona.id]} fill />
-          </span>
-        ) : null}
-        <span class="ch-banner-text">{bannerText(view, vsAi, name, humanWhite)}</span>
-        {vsAi ? (
-          <span class="ch-chip" data-rated={view.rated ? "true" : "false"}>
-            {view.rated ? t("game.rated") : t("game.casual")}
-          </span>
-        ) : null}
-        {finishedNow && !resultOpen ? (
-          <Button size="small" variant="secondary" onClick={() => setResultOpen(true)}>
-            {t("game.showResult")}
-          </Button>
-        ) : null}
-      </div>
-      {view.note !== null ? (
-        <p class="ch-note" data-note="true">
-          {view.note}
-        </p>
-      ) : null}
-      <CapturedTray position={view.position} by={opposite(bottom)} style={style} />
-      <PlayBoard
-        position={view.position}
-        legal={confirm ? [] : view.legal}
-        selectableColor={view.interactive && !confirm ? view.turn : null}
-        flipped={flipped}
-        lastMove={view.lastMove}
-        checkSquare={view.checkSquare}
-        hintFrom={arrow ? arrow.from : null}
-        hintArrow={arrow}
-        slide={view.slide}
-        resetKey={`${view.sans.length}:${view.resetKey}`}
-        onMove={onMove}
-      />
-      <CapturedTray position={view.position} by={bottom} style={style} />
-      {confirm ? (
-        <div class="ch-confirm-bar" data-confirm-bar="true">
-          <Button variant="secondary" onClick={() => setConfirm(null)}>
-            {t("common.cancel")}
-          </Button>
-          <Button
-            variant="primary"
-            onClick={() => {
-              controller.play(confirm);
-              setConfirm(null);
-            }}
-          >
-            {t("game.confirmMove")}
-          </Button>
+        </header>
+        {panelFor("top", top)}
+        <PlayBoard
+          position={view.position}
+          legal={confirm ? [] : view.legal}
+          selectableColor={view.interactive && !confirm ? view.turn : null}
+          flipped={flipped}
+          lastMove={view.lastMove}
+          checkSquare={view.checkSquare}
+          hintFrom={arrow ? arrow.from : null}
+          hintArrow={arrow}
+          slide={view.slide}
+          resetKey={`${view.sans.length}:${view.resetKey}`}
+          onMove={onMove}
+        />
+        {panelFor("bottom", bottom)}
+        <div class="ch-game-status">
+          <div class="ch-banner ch-game-banner" data-banner={view.status.kind}>
+            <span class="ch-banner-text">{bannerText(view, vsAi, name, humanWhite)}</span>
+            {vsAi ? (
+              <span class="ch-chip" data-rated={view.rated ? "true" : "false"}>
+                {view.rated ? t("game.rated") : t("game.casual")}
+              </span>
+            ) : null}
+            {finishedNow && !resultOpen ? (
+              <Button size="small" variant="secondary" onClick={() => setResultOpen(true)}>
+                {t("game.showResult")}
+              </Button>
+            ) : null}
+          </div>
+          {view.note !== null ? (
+            <p class="ch-note" data-note="true">
+              {view.note}
+            </p>
+          ) : null}
+          {confirm ? (
+            <div class="ch-confirm-bar" data-confirm-bar="true">
+              <Button variant="secondary" onClick={() => setConfirm(null)}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                variant="primary"
+                onClick={() => {
+                  controller.play(confirm);
+                  setConfirm(null);
+                }}
+              >
+                {t("game.confirmMove")}
+              </Button>
+            </div>
+          ) : null}
         </div>
-      ) : null}
-      <MoveList sans={view.sans} />
-      <div class="ch-tools" role="toolbar" aria-label={t("game.tools")}>
-        <button
-          type="button"
-          class="ch-tool"
-          disabled={!view.canUndo}
-          onClick={undo}
-          data-tool="undo"
-        >
-          <Icon name="undo" />
-          <span>{t("game.undo")}</span>
-        </button>
-        <button
-          type="button"
-          class="ch-tool"
-          disabled={view.hintsLeft <= 0 || !view.interactive}
-          onClick={hint}
-          data-tool="hint"
-        >
-          <Icon name="hint" />
-          <span>{t("game.hint", { count: view.hintsLeft })}</span>
-        </button>
-        <button type="button" class="ch-tool" onClick={flip} data-tool="flip">
-          <Icon name="flip" />
-          <span>{t("game.flip")}</span>
-        </button>
-        <button
-          type="button"
-          class="ch-tool"
-          disabled={finishedNow || view.thinking}
-          onClick={() => (setup.mode === "pass" ? setPending("draw") : controller.offerDraw())}
-          data-tool="draw"
-        >
-          <Icon name="draw" />
-          <span>{t("game.draw")}</span>
-        </button>
-        <button
-          type="button"
-          class="ch-tool"
-          disabled={finishedNow}
-          onClick={() => setPending("resign")}
-          data-tool="resign"
-        >
-          <Icon name="flag" />
-          <span>{t("game.resign")}</span>
-        </button>
+        <MoveList sans={view.sans} />
+        <GameTools
+          vsAi={vsAi}
+          canUndo={view.canUndo}
+          hintsLeft={view.hintsLeft}
+          canHint={view.interactive}
+          finished={finishedNow}
+          thinking={view.thinking}
+          onUndo={undo}
+          onHint={hint}
+          onFlip={flip}
+          onDraw={() => (setup.mode === "pass" ? setPending("draw") : controller.offerDraw())}
+          onResign={() => setPending("resign")}
+        />
       </div>
       <PauseSheet
         open={pending === "pause"}

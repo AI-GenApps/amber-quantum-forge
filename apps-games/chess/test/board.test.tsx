@@ -1,5 +1,6 @@
-import { BOARD_THEMES, PIECE_SETS, START_FEN } from "@web-games/chess-core";
+import { START_FEN } from "@web-games/chess-core";
 import { afterEach, describe, expect, it } from "vitest";
+import { BOARD_THEMES, PIECE_SETS } from "../src/board/cosmetics";
 import { pieceAt, pieceCount, tapMove } from "./helpers/board";
 import { createTestEnv, flush, type Mounted, mountApp, removeAnimate } from "./helpers/env";
 import { gameFrom, resumeRoute, withGame } from "./helpers/games";

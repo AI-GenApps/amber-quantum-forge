@@ -43,7 +43,7 @@ describe("migrateV0ToV1", () => {
     expect(save.game).toBeNull();
     expect(save.stats).toEqual(defaultSave().stats);
     expect(save.daily.results).toEqual({});
-    expect(save.settings.boardTheme).toBe("walnut-ivory");
+    expect(save.settings.boardTheme).toBe("shatranj");
   });
 
   it("migrates an empty v0 object to a valid save", () => {

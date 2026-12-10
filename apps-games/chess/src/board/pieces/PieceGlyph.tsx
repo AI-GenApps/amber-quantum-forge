@@ -1,6 +1,7 @@
 import { type Piece, pieceColor, pieceType, WHITE } from "@web-games/chess-core";
 import { pieceCode } from "../../a11y/labels";
 import type { PieceSetPaint } from "../themes";
+import { ROYALE_SHAPES } from "./royale";
 import { PIECE_SHAPES } from "./shapes";
 
 export interface PieceGlyphProps {
@@ -22,7 +23,7 @@ export function PieceGlyph({
   ghost = false,
   thick,
 }: PieceGlyphProps) {
-  const shape = PIECE_SHAPES[pieceType(piece)];
+  const shape = (paint.shapes === "royale" ? ROYALE_SHAPES : PIECE_SHAPES)[pieceType(piece)];
   if (shape === undefined) return null;
   const side = pieceColor(piece) === WHITE ? paint.white : paint.black;
   const width = thick ? 4.4 : 3;
@@ -44,6 +45,16 @@ export function PieceGlyph({
           fill-opacity={side.opacity}
           stroke={side.stroke}
           stroke-width={width}
+          stroke-linejoin="round"
+        />
+      ))}
+      {(shape.accent ?? []).map((d) => (
+        <path
+          key={d}
+          d={d}
+          fill={side.accent ?? side.stroke}
+          stroke={side.stroke}
+          stroke-width={width * 0.4}
           stroke-linejoin="round"
         />
       ))}

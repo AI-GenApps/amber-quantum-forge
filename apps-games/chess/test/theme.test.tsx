@@ -9,7 +9,8 @@ import {
   resolveBoardStyle,
 } from "../src/board/themes";
 import { blend, contrastRatio } from "../src/theme/contrast";
-import { FONT_BODY, FONT_DISPLAY, FONT_FACES, FONT_FAMILIES } from "../src/theme/fonts";
+import { FONT_BODY, FONT_DISPLAY, FONT_FACES, FONT_FAMILIES, FONT_MONO } from "../src/theme/fonts";
+import { PALETTE } from "../src/theme/palette";
 import { gameCss, HIT_SELECTOR } from "../src/theme/styles";
 import {
   applyGameTheme,
@@ -63,8 +64,8 @@ describe("piece and board contrast", () => {
 
   it("falls back to the default style for unknown ids", () => {
     const style = resolveBoardStyle("nope", "nope", false);
-    expect(style.palette.id).toBe("walnut-ivory");
-    expect(style.pieces.id).toBe("ivory-ebony");
+    expect(style.palette.id).toBe("shatranj");
+    expect(style.pieces.id).toBe("royale");
     expect(resolveBoardStyle("walnut-ivory", "glass", true).highContrast).toBe(true);
   });
 });
@@ -82,13 +83,7 @@ describe("interface token contrast", () => {
             4.5,
           );
         }
-        for (const key of [
-          "colorAccent",
-          "colorBorder",
-          "colorFocus",
-          "colorStarOn",
-          "colorStarOff",
-        ] as const) {
+        for (const key of ["colorAccent", "colorFocus", "colorStarOn", "colorStarOff"] as const) {
           expect(contrastRatio(theme[key], ground), `${key} on ${ground}`).toBeGreaterThanOrEqual(
             3,
           );
@@ -97,6 +92,72 @@ describe("interface token contrast", () => {
       expect(contrastRatio(theme.colorAccentText, theme.colorAccent)).toBeGreaterThanOrEqual(4.5);
     });
   }
+
+  it("keeps control edges and the high contrast border at 3:1 on every ground", () => {
+    for (const ground of [
+      darkTheme.colorBackground,
+      darkTheme.colorSurface,
+      darkTheme.colorSurfaceRaised,
+    ]) {
+      expect(contrastRatio(PALETTE.edge, ground)).toBeGreaterThanOrEqual(3);
+    }
+    for (const ground of [
+      highContrastTheme.colorBackground,
+      highContrastTheme.colorSurface,
+      highContrastTheme.colorSurfaceRaised,
+    ]) {
+      expect(contrastRatio(highContrastTheme.colorBorder, ground)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("reads text on its own backgrounds at 4.5:1 or better in the default theme", () => {
+    const pairs: Array<[string, string]> = [
+      [darkTheme.colorText, darkTheme.colorBackground],
+      [darkTheme.colorText, darkTheme.colorSurface],
+      [darkTheme.colorTextMuted, darkTheme.colorSurface],
+      [darkTheme.colorAccentText, darkTheme.colorAccent],
+      [PALETTE.indigo, PALETTE.saffron],
+      [PALETTE.ivory, PALETTE.panelRaised],
+      [PALETTE.saffron, PALETTE.indigo],
+    ];
+    for (const [text, ground] of pairs) {
+      expect(contrastRatio(text, ground), `${text} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("matches the Shatranj Royale tokens chosen by the owner", () => {
+    expect({
+      ground: darkTheme.colorBackground,
+      panel: darkTheme.colorSurface,
+      border: darkTheme.colorBorder,
+      accent: darkTheme.colorAccent,
+      text: darkTheme.colorText,
+      muted: darkTheme.colorTextMuted,
+      boardLight: PALETTE.boardIvory,
+      boardDark: PALETTE.jade,
+      lastLight: PALETTE.lastLight,
+      lastDark: PALETTE.lastDark,
+      selection: PALETTE.selection,
+    }).toEqual({
+      ground: "#17153A",
+      panel: "#221F52",
+      border: "#3A357A",
+      accent: "#F2A93B",
+      text: "#F4EBDD",
+      muted: "#B6B0D9",
+      boardLight: "#EFE6D2",
+      boardDark: "#3F7A68",
+      lastLight: "#F3D58E",
+      lastDark: "#B58F3A",
+      selection: "#8E7BD6",
+    });
+  });
+
+  it("snapshots the full default theme and game tokens", () => {
+    expect(darkTheme).toMatchSnapshot();
+    expect(gameTokensFor(false, false)).toMatchSnapshot();
+    expect(highContrastTheme).toMatchSnapshot();
+  });
 
   it("makes the high contrast theme at least as contrasty as the default", () => {
     expect(
@@ -142,11 +203,12 @@ describe("motion and hit area tokens", () => {
 
 describe("font stacks", () => {
   it("lists only bundled families with generic fallbacks", () => {
-    expect(FONT_DISPLAY).toBe('"Fraunces", serif');
+    expect(FONT_DISPLAY).toBe('"Cinzel", serif');
     expect(FONT_BODY).toBe('"Inter", sans-serif');
+    expect(FONT_MONO).toBe('"JetBrains Mono", monospace');
     expect(darkTheme.fontDisplay).toBe(FONT_DISPLAY);
     expect(darkTheme.fontBody).toBe(FONT_BODY);
-    expect(FONT_FAMILIES).toEqual(["Fraunces", "Inter"]);
+    expect(FONT_FAMILIES).toEqual(["Cinzel", "Inter", "JetBrains Mono"]);
     expect(FONT_FACES.map((face) => face.family)).toEqual(FONT_FAMILIES);
   });
 

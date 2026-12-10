@@ -4,10 +4,21 @@ import { fileURLToPath } from "node:url";
 import { KNIGHT } from "@web-games/chess-core";
 import sharp from "sharp";
 import { PIECE_SHAPES } from "../src/board/pieces/shapes";
-import { PALETTE } from "../src/theme/palette";
 
 const APP = resolve(import.meta.dirname, "..");
 const RESOURCES = join(APP, "resources");
+
+/**
+ * Colours of the code-drawn fallback icon. The icon and splash keep the original walnut look until
+ * generated art replaces them (milestone M6), so they no longer follow the app palette.
+ */
+const PALETTE = {
+  walnut: "#2A1B12",
+  ivory: "#F4EBDD",
+  ink: "#1B1410",
+  felt: "#2F5D4A",
+  brass: "#B8893A",
+} as const;
 
 export const WALNUT_RGB = { r: 0x2a, g: 0x1b, b: 0x12 } as const;
 export const ICON_SIZE = 1024;

@@ -75,14 +75,20 @@ export function CapturedTray({ position, by, style }: CapturedTrayProps) {
           list: captured.map((entry) => `${entry.count} ${pieceNoun(entry.type)}`).join(", "),
         });
   return (
-    <div class="ch-captured" role="img" aria-label={label} data-captured-by={by}>
+    <div
+      class="ch-captured"
+      role="img"
+      aria-label={label}
+      data-captured-by={by}
+      data-count={captured.length}
+    >
       {captured.flatMap((entry) =>
         Array.from({ length: entry.count }, (_, index) => (
           <svg
             key={`${entry.type}-${index}`}
             viewBox="0 0 100 100"
-            width={22}
-            height={22}
+            width={20}
+            height={20}
             aria-hidden="true"
           >
             <PieceGlyph

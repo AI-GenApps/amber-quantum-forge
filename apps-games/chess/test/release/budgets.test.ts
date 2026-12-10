@@ -65,7 +65,7 @@ describe("size budgets", () => {
     expect(jsGzip).toBeLessThanOrEqual(BUDGETS.jsGzipBytes);
     expect(report.art.bytes).toBeLessThanOrEqual(BUDGETS.artBytes);
     expect(report.audio.bytes).toBeLessThanOrEqual(BUDGETS.audioBytes);
-    expect(fonts).toHaveLength(2);
+    expect(fonts).toHaveLength(3);
     for (const font of fonts) {
       expect(sizeOf(font), rel(font)).toBeLessThanOrEqual(BUDGETS.fontBytes);
     }
@@ -77,6 +77,6 @@ describe("size budgets", () => {
     ).toHaveLength(17);
     expect(
       walk(join(APP_DIR, "public", "fonts")).filter((path) => path.endsWith(".woff2")),
-    ).toHaveLength(2);
+    ).toHaveLength(3);
   });
 });

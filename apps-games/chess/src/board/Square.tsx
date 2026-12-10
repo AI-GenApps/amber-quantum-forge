@@ -4,7 +4,7 @@
 import { type Piece, type Square as SquareId, squareName } from "@web-games/chess-core";
 import { squareLabel } from "../a11y/labels";
 import { Coordinates, HintSquare, LastMoveMark } from "./marks";
-import { type BoardStyle, MARK_PAINT } from "./themes";
+import { type BoardStyle, marksOf } from "./themes";
 
 export interface SquareProps {
   readonly square: SquareId;
@@ -24,7 +24,12 @@ export interface SquareProps {
 
 export function BoardSquare(props: SquareProps) {
   const { style, square } = props;
-  const fill = props.light ? style.palette.light : style.palette.dark;
+  const { palette } = style;
+  const marks = marksOf(palette);
+  const tinted = palette.lastLight !== undefined && palette.lastDark !== undefined;
+  let fill = props.light ? palette.light : palette.dark;
+  if (props.lastMove && tinted) fill = props.light ? palette.lastLight : palette.lastDark;
+  if (props.selected && palette.selection !== undefined) fill = palette.selection;
   return (
     <g
       role="gridcell"
@@ -37,7 +42,9 @@ export function BoardSquare(props: SquareProps) {
       onFocus={() => props.onFocus(square)}
     >
       <rect class="ch-square" width={100} height={100} fill={fill} />
-      {props.lastMove ? <LastMoveMark paint={MARK_PAINT} thick={style.highContrast} /> : null}
+      {props.lastMove ? (
+        <LastMoveMark paint={marks} thick={style.highContrast} plain={tinted} />
+      ) : null}
       {props.file !== null || props.rank !== null ? (
         <Coordinates
           palette={style.palette}
@@ -46,7 +53,7 @@ export function BoardSquare(props: SquareProps) {
           rank={props.rank}
         />
       ) : null}
-      {props.hint ? <HintSquare paint={MARK_PAINT} thick={style.highContrast} /> : null}
+      {props.hint ? <HintSquare paint={marks} thick={style.highContrast} /> : null}
     </g>
   );
 }
