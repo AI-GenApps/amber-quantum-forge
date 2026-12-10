@@ -1,10 +1,42 @@
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { flutterGames, type GAME_REGISTRY, isWebGame, webEngineMessage } from "./registry";
 import { appDirectory } from "./toolchain";
 
-export function projectSpec(bundleId: string, deploymentTarget = "15.0"): string {
+export interface ProjectSpecOptions {
+  /**
+   * Add a `RunnerUITests` UI-testing bundle (Patrol's iOS runner, see
+   * docs-internal/gaming/ludo-patrol.md). Only games that ship an
+   * `ios/RunnerUITests` source directory opt in; see [writeProjectSpec].
+   */
+  uiTests?: boolean;
+}
+
+export function projectSpec(
+  bundleId: string,
+  deploymentTarget = "15.0",
+  options: ProjectSpecOptions = {},
+): string {
+  const uiTests = options.uiTests === true;
+  const uiTestsTarget = uiTests
+    ? `  RunnerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "${deploymentTarget}"
+    sources:
+      - path: RunnerUITests
+    dependencies:
+      - target: Runner
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: ${bundleId}.uitests
+        TEST_TARGET_NAME: Runner
+`
+    : "";
+  const uiTestsBuildTarget = uiTests ? "\n        RunnerUITests: [test]" : "";
+  const uiTestsTestTarget = uiTests ? "\n        - RunnerUITests" : "";
   const localDevelopmentTeam = process.env.IOS_DEVELOPMENT_TEAM?.trim();
   const distributionTeam = process.env.IOS_DISTRIBUTION_TEAM?.trim();
   const localSigningSettings = localDevelopmentTeam
@@ -99,12 +131,12 @@ ${localSigningSettings}
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: ${bundleId}.tests
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner"
-schemes:
+${uiTestsTarget}schemes:
   Runner:
     build:
       targets:
         Runner: all
-        RunnerTests: [test]
+        RunnerTests: [test]${uiTestsBuildTarget}
     run:
       config: Debug
       customLLDBInitFile: "$(SRCROOT)/Flutter/ephemeral/flutter_lldbinit"
@@ -112,7 +144,7 @@ schemes:
       config: Debug
       customLLDBInitFile: "$(SRCROOT)/Flutter/ephemeral/flutter_lldbinit"
       targets:
-        - RunnerTests
+        - RunnerTests${uiTestsTestTarget}
     profile:
       config: Profile
     analyze:
@@ -123,7 +155,11 @@ schemes:
 }
 
 export function writeProjectSpec(root: string, bundleId: string, deploymentTarget = "15.0"): void {
-  writeFileSync(join(root, "ios/project.yml"), projectSpec(bundleId, deploymentTarget));
+  const uiTests = existsSync(join(root, "ios/RunnerUITests"));
+  writeFileSync(
+    join(root, "ios/project.yml"),
+    projectSpec(bundleId, deploymentTarget, { uiTests }),
+  );
 }
 
 export function generateXcodeProject(

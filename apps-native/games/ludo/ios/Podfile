@@ -29,10 +29,16 @@ flutter_ios_podfile_setup
 
 target 'Runner' do
   use_frameworks!
+  # Patrol (patrol_test/) requires modular headers on the app target.
+  use_modular_headers!
 
   flutter_install_all_ios_pods File.dirname(File.realpath(__FILE__))
   target 'RunnerTests' do
     inherit! :search_paths
+  end
+  # Patrol's UI-test runner links the `patrol` pod (see ios/RunnerUITests).
+  target 'RunnerUITests' do
+    inherit! :complete
   end
 end
 

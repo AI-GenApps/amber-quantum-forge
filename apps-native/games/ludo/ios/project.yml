@@ -79,12 +79,26 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         PRODUCT_BUNDLE_IDENTIFIER: app.w3dev.ludo.tests
         TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Runner.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Runner"
+  RunnerUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: RunnerUITests
+    dependencies:
+      - target: Runner
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: app.w3dev.ludo.uitests
+        TEST_TARGET_NAME: Runner
 schemes:
   Runner:
     build:
       targets:
         Runner: all
         RunnerTests: [test]
+        RunnerUITests: [test]
     run:
       config: Debug
       customLLDBInitFile: "$(SRCROOT)/Flutter/ephemeral/flutter_lldbinit"
@@ -93,6 +107,7 @@ schemes:
       customLLDBInitFile: "$(SRCROOT)/Flutter/ephemeral/flutter_lldbinit"
       targets:
         - RunnerTests
+        - RunnerUITests
     profile:
       config: Profile
     analyze:
