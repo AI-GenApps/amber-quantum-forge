@@ -27,7 +27,14 @@ import {
 } from "./engine";
 import { LudoMatchNotJoinableError } from "./errors";
 import type { LudoServiceDependencies } from "./service-types";
-import type { LudoEventRow, LudoMatchRow, LudoPlayerRow, LudoState, LudoStore } from "./store";
+import {
+  type LudoEventRow,
+  type LudoMatchRow,
+  type LudoPlayerRow,
+  type LudoState,
+  type LudoStore,
+  ludoMatchScope,
+} from "./store";
 
 /** Maps an engine replay event's `type` to the `ludo_events.event_type` column value. */
 const WIRE_EVENT_TYPE: Record<LudoReplayEvent["type"], string> = {
@@ -125,12 +132,15 @@ export async function loadRecentEvents(
   environment: LudoEnvironment,
   matchId: string,
 ): Promise<LudoEvent[]> {
-  return store.read(environment, async (state) =>
-    state.events
-      .filter((e) => e.matchId === matchId)
-      .sort((a, b) => a.sequence - b.sequence)
-      .slice(-LUDO_MATCH_VIEW_EVENT_LIMIT)
-      .map(contractEventFromRow),
+  return store.read(
+    environment,
+    async (state) =>
+      state.events
+        .filter((e) => e.matchId === matchId)
+        .sort((a, b) => a.sequence - b.sequence)
+        .slice(-LUDO_MATCH_VIEW_EVENT_LIMIT)
+        .map(contractEventFromRow),
+    ludoMatchScope(matchId),
   );
 }
 

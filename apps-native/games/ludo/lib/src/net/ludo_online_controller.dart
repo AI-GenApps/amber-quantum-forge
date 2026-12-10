@@ -24,6 +24,7 @@ import 'ludo_engine_state_codec.dart' show ludoSubjectIsBot;
 import 'ludo_gateway.dart';
 import 'ludo_http.dart' show LudoTransportException;
 import 'ludo_match_models.dart' as ludo_wire;
+import 'ludo_net_log.dart';
 import 'ludo_session_models.dart'
     show LudoMatchmakingTicketStatus, LudoRoomStatus;
 import 'ludo_wire_json.dart' show LudoApiException;
@@ -103,7 +104,11 @@ final class LudoOnlineMatchReadyResult {
 final class LudoOnlineWait {
   LudoOnlineWait._(this._onCancel);
 
-  final Future<void> Function() _onCancel;
+  /// Server-side half of [cancel]. Returns a ready match instead of `null`
+  /// when the server had already matched this wait (a ticket cannot be
+  /// cancelled once matched): the player is seated, and for a coin table
+  /// already staked, so the wait resolves with that match.
+  final Future<LudoOnlineMatchReadyResult?> Function() _onCancel;
   final _completer = Completer<LudoOnlineMatchReadyResult>();
   bool _cancelled = false;
 
@@ -118,7 +123,21 @@ final class LudoOnlineWait {
   Future<void> cancel() async {
     if (_cancelled || _completer.isCompleted) return;
     _cancelled = true;
-    await _onCancel();
+    LudoOnlineMatchReadyResult? matchedInstead;
+    try {
+      matchedInstead = await _onCancel();
+    } on Object catch (error) {
+      // The server-side cancel failed (network, expired token, ...). The
+      // wait must still end here: before, the error escaped, [result] never
+      // completed and the screen sat on a disabled "Cancelling..." button.
+      ludoNetLog('state cancel-failed ${error.runtimeType}');
+    }
+    if (matchedInstead != null) {
+      ludoNetLog('state matched-on-cancel match=${matchedInstead.matchId}');
+      _complete(matchedInstead);
+      return;
+    }
+    ludoNetLog('state cancelled');
     if (!_completer.isCompleted) {
       _completer.completeError(StateError('cancelled'));
     }
@@ -219,6 +238,10 @@ final class LudoOnlineController {
       mode: result.room.mode.toWire(),
       seatTarget: result.room.seatTarget,
     );
+    ludoNetLog(
+      'state matched match=${result.matchState.matchId} room=$roomCode '
+      'status=${result.matchState.status.name}',
+    );
     return LudoOnlineMatchReadyResult(
       matchId: result.matchState.matchId,
       gameToken: token,
@@ -233,15 +256,47 @@ final class LudoOnlineController {
   /// only stops this device's own poll loop; an unfilled room simply
   /// expires server-side per task 21's sweep.
   LudoOnlineWait awaitRoomFilled({required String roomCode}) {
-    final wait = LudoOnlineWait._(() async {});
+    final wait = LudoOnlineWait._(() async => null);
+    ludoNetLog('state waiting room=$roomCode');
     unawaited(_pollRoom(roomCode: roomCode, wait: wait));
     return wait;
+  }
+
+  /// Reads [matchId]'s state and builds the launch result, or returns
+  /// `null` while the match is still `waiting` for seats. A room reports
+  /// `matched` as soon as its match row exists, which is *before* the
+  /// joiner's seat is committed; launching then would open a board with a
+  /// one-player roster, so the caller keeps polling instead.
+  Future<LudoOnlineMatchReadyResult?> _readyMatch({
+    required String matchId,
+    required String token,
+  }) async {
+    final matchState = await gateway.getMatchState(
+      matchId: matchId,
+      gameToken: token,
+    );
+    if (matchState.status == ludo_wire.LudoMatchStatus.waiting) return null;
+    return LudoOnlineMatchReadyResult(
+      matchId: matchId,
+      gameToken: token,
+      wireMatchState: matchState,
+      localSeat: _seatForSubject(matchState),
+    );
+  }
+
+  void _logMatched(LudoOnlineMatchReadyResult ready, DateTime startedAt) {
+    ludoNetLog(
+      'state matched match=${ready.matchId} seat=${ready.localSeat} '
+      'status=${ready.wireMatchState.status.name} '
+      'after=${clock.now().difference(startedAt).inMilliseconds}ms',
+    );
   }
 
   Future<void> _pollRoom({
     required String roomCode,
     required LudoOnlineWait wait,
   }) async {
+    final startedAt = clock.now();
     var consecutiveFailures = 0;
     while (!wait._cancelled) {
       try {
@@ -254,19 +309,13 @@ final class LudoOnlineController {
           gameToken: token,
         );
         if (room.status == LudoRoomStatus.matched && room.matchId != null) {
-          final matchState = await gateway.getMatchState(
-            matchId: room.matchId!,
-            gameToken: token,
-          );
-          wait._complete(
-            LudoOnlineMatchReadyResult(
-              matchId: room.matchId!,
-              gameToken: token,
-              wireMatchState: matchState,
-              localSeat: _seatForSubject(matchState),
-            ),
-          );
-          return;
+          final ready = await _readyMatch(matchId: room.matchId!, token: token);
+          if (ready != null) {
+            if (wait._cancelled) return;
+            _logMatched(ready, startedAt);
+            wait._complete(ready);
+            return;
+          }
         }
         if (room.status == LudoRoomStatus.expired) {
           wait._fail(StateError('Room $roomCode expired before it filled'));
@@ -302,9 +351,27 @@ final class LudoOnlineController {
     String? ticketId;
     wait = LudoOnlineWait._(() async {
       final id = ticketId;
-      if (id == null) return;
+      if (id == null) return null;
       final token = await _gameToken();
-      await gateway.cancelMatchmakingTicket(ticketId: id, gameToken: token);
+      try {
+        await gateway.cancelMatchmakingTicket(ticketId: id, gameToken: token);
+        return null;
+      } on LudoApiException catch (error) {
+        // 409 `ludo_ticket_not_cancellable`: the ticket left `searching`
+        // between the last poll and this cancel. If it was matched, the
+        // player is already seated (and staked), so take the match.
+        if (error.statusCode != 409) rethrow;
+        final ticket = await gateway.getMatchmakingTicket(
+          ticketId: id,
+          gameToken: token,
+        );
+        final matchId = ticket.matchedMatchId;
+        if (ticket.status != LudoMatchmakingTicketStatus.matched ||
+            matchId == null) {
+          return null;
+        }
+        return _readyMatch(matchId: matchId, token: token);
+      }
     });
     unawaited(
       _runMatchmaking(
@@ -347,6 +414,11 @@ final class LudoOnlineController {
           );
           ticketId = created.ticket.ticketId;
           onTicketCreated(ticketId);
+          ludoNetLog(
+            'state searching ticket=$ticketId '
+            'status=${created.ticket.status.name} '
+            'tier=${coinTier?.wire ?? 'free'}',
+          );
           if (wait._cancelled) return;
           telemetry.matchmakingStarted(
             mode: mode.toWire(),
@@ -359,11 +431,19 @@ final class LudoOnlineController {
         );
         if (ticket.status == LudoMatchmakingTicketStatus.matched &&
             ticket.matchedMatchId != null) {
-          final matchState = await gateway.getMatchState(
+          final ready = await _readyMatch(
             matchId: ticket.matchedMatchId!,
-            gameToken: token,
+            token: token,
           );
-          final localSeat = _seatForSubject(matchState);
+          // A matched ticket's match is normally already active (tickets
+          // are marked after the last seat joins); keep polling otherwise.
+          if (ready == null) {
+            consecutiveFailures = 0;
+            await Future<void>.delayed(pollInterval);
+            continue;
+          }
+          if (wait._cancelled) return;
+          final matchState = ready.wireMatchState;
           final botCount = matchState.players
               .where((player) => ludoSubjectIsBot(player.subject))
               .length;
@@ -375,14 +455,8 @@ final class LudoOnlineController {
           if (botCount > 0) {
             telemetry.botFillTriggered(mode: mode.toWire(), botCount: botCount);
           }
-          wait._complete(
-            LudoOnlineMatchReadyResult(
-              matchId: ticket.matchedMatchId!,
-              gameToken: token,
-              wireMatchState: matchState,
-              localSeat: localSeat,
-            ),
-          );
+          _logMatched(ready, startedAt);
+          wait._complete(ready);
           return;
         }
         if (ticket.status == LudoMatchmakingTicketStatus.cancelled ||

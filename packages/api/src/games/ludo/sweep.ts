@@ -16,11 +16,13 @@ import {
 } from "./match-view";
 import type { LudoServiceDependencies } from "./service-types";
 import {
+  LUDO_NO_MATCH_SCOPE,
   type LudoMatchRow,
   type LudoPlayerRow,
   type LudoState,
   LudoStorageError,
   type LudoStore,
+  ludoMatchScope,
 } from "./store";
 import { applyTimeoutIfExpired, computeTurnDeadline } from "./timeout";
 
@@ -142,46 +144,54 @@ export async function sweepTimeouts(
 ): Promise<number> {
   const nowIso = new Date().toISOString();
   const botDueIso = new Date(Date.parse(nowIso) - LUDO_BOT_THINK_MS).toISOString();
-  const candidateMatchIds = await store.read(environment, async (state) => {
-    // Due for a timeout (deadline elapsed) or due for a bot move (the
-    // current seat is a bot whose think delay has elapsed).
-    const botDue = (m: LudoMatchRow): boolean =>
-      m.updatedAt <= botDueIso &&
-      isBotSeat(
-        state.players.filter((p) => p.matchId === m.matchId),
-        m.currentTurnSeat,
-      );
-    return state.matches
-      .filter(
-        (m) =>
-          m.status === "active" &&
-          ((m.turnDeadlineAt !== null && m.turnDeadlineAt < nowIso) || botDue(m)),
-      )
-      .sort((a, b) =>
-        (a.turnDeadlineAt ?? a.updatedAt).localeCompare(b.turnDeadlineAt ?? b.updatedAt),
-      )
-      .slice(0, limit)
-      .map((m) => m.matchId);
-  });
+  const candidateMatchIds = await store.read(
+    environment,
+    async (state) => {
+      // Due for a timeout (deadline elapsed) or due for a bot move (the
+      // current seat is a bot whose think delay has elapsed).
+      const botDue = (m: LudoMatchRow): boolean =>
+        m.updatedAt <= botDueIso &&
+        isBotSeat(
+          state.players.filter((p) => p.matchId === m.matchId),
+          m.currentTurnSeat,
+        );
+      return state.matches
+        .filter(
+          (m) =>
+            m.status === "active" &&
+            ((m.turnDeadlineAt !== null && m.turnDeadlineAt < nowIso) || botDue(m)),
+        )
+        .sort((a, b) =>
+          (a.turnDeadlineAt ?? a.updatedAt).localeCompare(b.turnDeadlineAt ?? b.updatedAt),
+        )
+        .slice(0, limit)
+        .map((m) => m.matchId);
+    },
+    LUDO_NO_MATCH_SCOPE,
+  );
 
   let swept = 0;
   for (const matchId of candidateMatchIds) {
     let outcome: { applied: boolean; matchState: ReturnType<typeof publicStateFor> | null };
     try {
-      outcome = await store.transact(environment, async (state) => {
-        const row = state.matches.find((m) => m.matchId === matchId);
-        if (!row) return { applied: false, matchState: null };
-        const playerRows = state.players.filter((p) => p.matchId === matchId);
-        const lazy = applyLazyUpdates(
-          state,
-          row,
-          playerRows,
-          new Date().toISOString(),
-          dependencies.diceSource,
-        );
-        const applied = lazy.timedOut || lazy.botTurns > 0;
-        return { applied, matchState: applied ? publicStateFor(state, row) : null };
-      });
+      outcome = await store.transact(
+        environment,
+        async (state) => {
+          const row = state.matches.find((m) => m.matchId === matchId);
+          if (!row) return { applied: false, matchState: null };
+          const playerRows = state.players.filter((p) => p.matchId === matchId);
+          const lazy = applyLazyUpdates(
+            state,
+            row,
+            playerRows,
+            new Date().toISOString(),
+            dependencies.diceSource,
+          );
+          const applied = lazy.timedOut || lazy.botTurns > 0;
+          return { applied, matchState: applied ? publicStateFor(state, row) : null };
+        },
+        ludoMatchScope(matchId),
+      );
     } catch (cause) {
       // Another writer (a live request) advanced this match first: it has
       // already done the work, so skip it rather than abort the whole sweep.

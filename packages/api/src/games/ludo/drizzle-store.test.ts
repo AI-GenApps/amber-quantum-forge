@@ -15,7 +15,7 @@ import {
 } from "@repo/db";
 import { describe, expect, it, vi } from "vitest";
 import { DrizzleLudoStore } from "./drizzle-store";
-import { type LudoState, LudoStorageError } from "./store";
+import { LUDO_NO_MATCH_SCOPE, type LudoState, LudoStorageError, ludoMatchScope } from "./store";
 
 /**
  * Flattens a drizzle `and(eq(col, value), ...)` condition tree into
@@ -25,7 +25,9 @@ import { type LudoState, LudoStorageError } from "./store";
  * instead of ignoring it, so the optimistic-revision-conflict assertions
  * exercise the real predicate the production code builds.
  */
-function extractEqualities(condition: unknown): Array<{ column: string; value: unknown }> {
+function extractEqualities(
+  condition: unknown,
+): Array<{ column: string; value: unknown; anyOf?: unknown[] }> {
   const flat: unknown[] = [];
   const flatten = (chunk: unknown): void => {
     if (is(chunk, SQL)) {
@@ -39,7 +41,7 @@ function extractEqualities(condition: unknown): Array<{ column: string; value: u
     flat.push(chunk);
   };
   flatten(condition);
-  const pairs: Array<{ column: string; value: unknown }> = [];
+  const pairs: Array<{ column: string; value: unknown; anyOf?: unknown[] }> = [];
   for (let i = 0; i < flat.length; i += 1) {
     const column = flat[i];
     if (!is(column, Column)) continue;
@@ -47,12 +49,21 @@ function extractEqualities(condition: unknown): Array<{ column: string; value: u
     const value = flat[i + 2];
     if (typeof operator === "string" && operator.trim() === "=" && is(value, Param))
       pairs.push({ column: column.name, value: value.value });
+    // `inArray(column, [...])` renders as `column in <array of Params>`.
+    if (typeof operator === "string" && operator.trim() === "in" && Array.isArray(value))
+      pairs.push({
+        column: column.name,
+        value: undefined,
+        anyOf: value.map((item) => (is(item, Param) ? item.value : item)),
+      });
   }
   return pairs;
 }
 
 function matchesRow(row: Record<string, unknown>, condition: unknown): boolean {
-  return extractEqualities(condition).every(({ column, value }) => row[toCamel(column)] === value);
+  return extractEqualities(condition).every(({ column, value, anyOf }) =>
+    anyOf ? anyOf.includes(row[toCamel(column)]) : row[toCamel(column)] === value,
+  );
 }
 
 function toCamel(snake: string): string {
@@ -97,10 +108,14 @@ class FakeTransaction {
     return callback(this);
   }
 
+  /** Every table a `select` touched, in order (lets a test prove a scoped read skipped one). */
+  readonly selectedTables: FakeTable[] = [];
+
   select() {
     return {
       from: (table: unknown) => ({
         where: async (condition: unknown) => {
+          this.selectedTables.push(this.tableFor(table));
           if (table === ludoDebugDice && this.debugDiceError) throw this.debugDiceError;
           return this.tableFor(table).rows.filter((row) => matchesRow(row, condition));
         },
@@ -459,5 +474,96 @@ describe("Drizzle Ludo persistence", () => {
       "connection reset",
     );
     warn.mockRestore();
+  });
+
+  describe("scoped reads (ludo-e2e r4: whole-environment loads)", () => {
+    function seedTwoMatches(fake: FakeTransaction): void {
+      for (const matchId of ["match_1", "match_2"]) {
+        fake.matches.rows.push(seedMatchRow({ matchId }));
+        for (const sequence of [0, 1]) {
+          fake.events.rows.push({
+            appId: "ludo",
+            environment: "debug",
+            matchId,
+            sequence,
+            eventType: "dice_rolled",
+            payload: { seat: 0, roll: 3 },
+            createdAt: new Date("2026-01-01T00:00:00.000Z"),
+          });
+        }
+        fake.commands.rows.push({
+          appId: "ludo",
+          environment: "debug",
+          matchId,
+          idempotencyKey: `k-${matchId}`,
+          commandType: "roll_dice",
+          resultSummary: {},
+          createdAt: new Date("2026-01-01T00:00:00.000Z"),
+        });
+        fake.debugDice.rows.push({
+          appId: "ludo",
+          environment: "debug",
+          matchId,
+          values: [6],
+          updatedAt: new Date("2026-01-01T00:00:00.000Z"),
+        });
+      }
+    }
+
+    it("a match scope loads only that match's events, commands and dice, but every match row", async () => {
+      const fake = new FakeTransaction();
+      seedTwoMatches(fake);
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      const state = await store.read(
+        "debug",
+        async (current) => current,
+        ludoMatchScope("match_2"),
+      );
+      expect(state.matches.map((m) => m.matchId).sort()).toEqual(["match_1", "match_2"]);
+      expect(new Set(state.events.map((e) => e.matchId))).toEqual(new Set(["match_2"]));
+      expect(state.events).toHaveLength(2);
+      expect(state.commands.map((c) => c.matchId)).toEqual(["match_2"]);
+      expect(state.debugDice?.map((d) => d.matchId)).toEqual(["match_2"]);
+    });
+
+    it("the empty scope never queries events, commands or dice at all", async () => {
+      const fake = new FakeTransaction();
+      seedTwoMatches(fake);
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      const state = await store.read("debug", async (current) => current, LUDO_NO_MATCH_SCOPE);
+      expect(state.events).toEqual([]);
+      expect(state.commands).toEqual([]);
+      expect(state.debugDice).toEqual([]);
+      expect(fake.selectedTables).not.toContain(fake.events);
+      expect(fake.selectedTables).not.toContain(fake.commands);
+      expect(fake.selectedTables).not.toContain(fake.debugDice);
+    });
+
+    it("a scoped transact appends to its match and never touches out-of-scope rows", async () => {
+      const fake = new FakeTransaction();
+      seedTwoMatches(fake);
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      await store.transact(
+        "debug",
+        async (state) => {
+          state.events.push({
+            matchId: "match_1",
+            environment: "debug",
+            sequence: 2,
+            eventType: "token_moved",
+            payload: { seat: 0 },
+            createdAt: "2026-01-01T00:00:02.000Z",
+          });
+          // Draining the scoped dice queue deletes only that match's row.
+          state.debugDice = [];
+          return undefined;
+        },
+        ludoMatchScope("match_1"),
+      );
+      expect(fake.events.rows.filter((r) => r.matchId === "match_1")).toHaveLength(3);
+      expect(fake.events.rows.filter((r) => r.matchId === "match_2")).toHaveLength(2);
+      expect(fake.commands.rows).toHaveLength(2);
+      expect(fake.debugDice.rows.map((r) => r.matchId)).toEqual(["match_2"]);
+    });
   });
 });

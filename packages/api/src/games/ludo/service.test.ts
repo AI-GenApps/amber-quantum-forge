@@ -11,7 +11,11 @@ import {
 import type { MatchViewPublisher } from "./match-view-publisher";
 import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, getMatchState, joinMatch, processCommand } from "./service";
-import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
+import {
+  LUDO_FIRST_TURN_GRACE_MS,
+  LUDO_FORFEIT_MISS_THRESHOLD,
+  LUDO_TURN_TIMEOUT_MS,
+} from "./timeout";
 
 const ENVIRONMENT: LudoEnvironment = "debug";
 
@@ -386,5 +390,79 @@ describe("getMatchState publishes lazily-applied timeouts", () => {
     });
 
     expect(statuses).toEqual([]);
+  });
+});
+
+describe("first turn and scoped match transactions (ludo-e2e r4)", () => {
+  it("gives the first turn LUDO_FIRST_TURN_GRACE_MS on top of a normal turn", async () => {
+    const store = new InMemoryLudoStore();
+    const before = Date.now();
+    const { matchId } = await createActiveMatch(store, "classic", 2);
+    const after = Date.now();
+    const deadline = Date.parse(
+      store.snapshot(ENVIRONMENT).matches.find((m) => m.matchId === matchId)
+        ?.turnDeadlineAt as string,
+    );
+    const total = LUDO_TURN_TIMEOUT_MS + LUDO_FIRST_TURN_GRACE_MS;
+    expect(deadline).toBeGreaterThanOrEqual(before + total);
+    expect(deadline).toBeLessThanOrEqual(after + total);
+  });
+
+  it("later turns get the normal timeout", async () => {
+    const store = new InMemoryLudoStore();
+    const { matchId, subjects } = await createActiveMatch(store, "classic", 2);
+    const before = Date.now();
+    await processCommand(
+      store,
+      ENVIRONMENT,
+      subjects[0],
+      { type: "roll_dice", matchId, idempotencyKey: "r1" },
+      { diceSource: new ScriptedDiceSource([3]) },
+    );
+    const deadline = Date.parse(
+      store.snapshot(ENVIRONMENT).matches.find((m) => m.matchId === matchId)
+        ?.turnDeadlineAt as string,
+    );
+    expect(deadline).toBeLessThan(before + LUDO_TURN_TIMEOUT_MS + 1_000);
+  });
+
+  it("commands on one match never disturb another match's events", async () => {
+    const store = new InMemoryLudoStore();
+    const a = await createActiveMatch(store, "classic", 2);
+    const created = await createMatch(
+      store,
+      ENVIRONMENT,
+      { subject: "x0", mode: "quick", seats: 2, idempotencyKey: "create-b" },
+      "direct",
+    );
+    await joinMatch(store, ENVIRONMENT, {
+      subject: "x1",
+      matchId: created.matchState.matchId,
+      idempotencyKey: "join-b",
+    });
+    const diceSource = new ScriptedDiceSource([3, 3]);
+    await processCommand(
+      store,
+      ENVIRONMENT,
+      a.subjects[0],
+      { type: "roll_dice", matchId: a.matchId, idempotencyKey: "ra" },
+      { diceSource },
+    );
+    const eventsOfA = store.snapshot(ENVIRONMENT).events.filter((e) => e.matchId === a.matchId);
+    await processCommand(
+      store,
+      ENVIRONMENT,
+      "x0",
+      { type: "roll_dice", matchId: created.matchState.matchId, idempotencyKey: "rb" },
+      { diceSource },
+    );
+    const snapshot = store.snapshot(ENVIRONMENT);
+    expect(snapshot.events.filter((e) => e.matchId === a.matchId)).toEqual(eventsOfA);
+    expect(
+      snapshot.events.filter((e) => e.matchId === created.matchState.matchId).length,
+    ).toBeGreaterThan(0);
+    expect(snapshot.commands.map((c) => c.idempotencyKey)).toEqual(
+      expect.arrayContaining(["create-classic-2", "join-1", "create-b", "join-b", "ra", "rb"]),
+    );
   });
 });

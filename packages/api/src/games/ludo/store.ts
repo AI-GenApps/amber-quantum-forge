@@ -106,11 +106,42 @@ export interface LudoState {
  * holder had the lock and `operation` never ran. */
 export type LudoLockResult<T> = { acquired: true; value: T } | { acquired: false };
 
+/**
+ * Narrows what a `read`/`transact` loads. `ludo_events` and `ludo_commands`
+ * grow without bound (every roll and move of every match ever played), so a
+ * whole-environment load costs megabytes per request (ludo-e2e r4: ~5 MB
+ * and 18k events in debug). With a scope, `events`, `commands` and
+ * `debugDice` hold only the rows of `matchIds` (an empty list loads none);
+ * `matches`, `players`, `matchmakingTickets` and `rooms` are always loaded
+ * in full.
+ *
+ * Contract for the operation: it may read and append events/commands only
+ * for the scoped matches (or for a match it creates itself). It must never
+ * search `events`/`commands` across matches, since out-of-scope rows are
+ * simply absent. Omit the scope for any such operation.
+ */
+export interface LudoStateScope {
+  readonly matchIds: readonly string[];
+}
+
+/** Scope for operations that touch no match's events or commands (tickets, rooms, rosters). */
+export const LUDO_NO_MATCH_SCOPE: LudoStateScope = { matchIds: [] };
+
+/** Scope for operations confined to one match. */
+export function ludoMatchScope(matchId: string): LudoStateScope {
+  return { matchIds: [matchId] };
+}
+
 export interface LudoStore {
-  read<T>(environment: LudoEnvironment, operation: (state: LudoState) => Promise<T>): Promise<T>;
+  read<T>(
+    environment: LudoEnvironment,
+    operation: (state: LudoState) => Promise<T>,
+    scope?: LudoStateScope,
+  ): Promise<T>;
   transact<T>(
     environment: LudoEnvironment,
     operation: (state: LudoState) => Promise<T>,
+    scope?: LudoStateScope,
   ): Promise<T>;
   /**
    * Runs `operation` only if no other caller (in any server instance)

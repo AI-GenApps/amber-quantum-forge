@@ -30,6 +30,7 @@ import '../net/ludo_gateway.dart' show LudoGateway;
 import '../net/ludo_engine_state_codec.dart'
     show ludoEngineStateFromWire, ludoSubjectIsBot;
 import '../net/ludo_match_models.dart' as ludo_wire;
+import '../net/ludo_net_log.dart' show ludoNetLog;
 import '../net/ludo_match_state_source.dart'
     show LudoOnlineMatchSession, createLudoMatchStateSource;
 import '../net/ludo_online_client.dart';
@@ -221,6 +222,10 @@ Future<void> _launchOnlineMatch(
     localSeat: ready.localSeat,
     stateSource: stateSource,
     gameTokenProvider: onlineClient.authController.ensureGameToken,
+  );
+  ludoNetLog(
+    'state board match=${ready.matchId} seat=${ready.localSeat} '
+    'status=${ready.wireMatchState.status.name}',
   );
   await Navigator.of(context).push(
     MaterialPageRoute<void>(

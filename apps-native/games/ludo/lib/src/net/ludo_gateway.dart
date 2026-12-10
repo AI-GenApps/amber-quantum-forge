@@ -14,6 +14,7 @@ library;
 import 'ludo_command_models.dart';
 import 'ludo_http.dart';
 import 'ludo_match_models.dart';
+import 'ludo_net_log.dart';
 import 'ludo_rewards_models.dart';
 import 'ludo_session_models.dart';
 import 'ludo_store_models.dart';
@@ -427,15 +428,33 @@ final class LudoGateway {
       if (body != null) 'Content-Type': 'application/json',
       if (bearerToken != null) 'Authorization': 'Bearer $bearerToken',
     };
-    final response = await transport.send(
-      method: method,
-      uri: uri,
-      headers: headers,
-      body: body,
-      timeout: config.timeout,
-      maxRequestBytes: config.maxRequestBytes,
-      maxResponseBytes: config.maxResponseBytes,
-    );
+    final stopwatch = ludoNetLogEnabled ? (Stopwatch()..start()) : null;
+    final LudoHttpResponse response;
+    try {
+      response = await transport.send(
+        method: method,
+        uri: uri,
+        headers: headers,
+        body: body,
+        timeout: config.timeout,
+        maxRequestBytes: config.maxRequestBytes,
+        maxResponseBytes: config.maxResponseBytes,
+      );
+    } on Object catch (error) {
+      if (stopwatch != null) {
+        ludoNetLog(
+          '$method ${_endpointLabel(uri)} ERR ${stopwatch.elapsedMilliseconds}ms '
+          '${error.runtimeType}',
+        );
+      }
+      rethrow;
+    }
+    if (stopwatch != null) {
+      ludoNetLog(
+        '$method ${_endpointLabel(uri)} ${response.statusCode} '
+        '${stopwatch.elapsedMilliseconds}ms',
+      );
+    }
     if (response.statusCode >= 200 && response.statusCode < 300) {
       try {
         return decodeJsonObject(
@@ -449,6 +468,16 @@ final class LudoGateway {
       }
     }
     throw decodeApiError(response.statusCode, response.body);
+  }
+
+  /// `matchmaking/tickets/<id>` for a game route, `api/auth/exchange` for
+  /// the rest: short enough for one device-log line per request.
+  String _endpointLabel(Uri uri) {
+    final gamePrefix = config.gameEndpoint('').path;
+    final path = uri.path;
+    if (path.startsWith(gamePrefix)) return path.substring(gamePrefix.length);
+    final basePath = config.apiBaseUri.path;
+    return path.startsWith(basePath) ? path.substring(basePath.length) : path;
   }
 
   /// `POST /api/auth/exchange`: verifies a Firebase ID token and returns an

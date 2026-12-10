@@ -2,6 +2,7 @@ import {
   and,
   db,
   eq,
+  inArray,
   ludoCommands,
   ludoDebugDice,
   ludoEvents,
@@ -24,6 +25,7 @@ import {
   type LudoPlayerRow,
   type LudoRoomRow,
   type LudoState,
+  type LudoStateScope,
   LudoStorageError,
   type LudoStore,
 } from "./store";
@@ -47,19 +49,27 @@ export class DrizzleLudoStore implements LudoStore {
   async read<T>(
     environment: LudoEnvironment,
     operation: (state: LudoState) => Promise<T>,
+    scope?: LudoStateScope,
   ): Promise<T> {
     return this.database.transaction(async (transaction) => {
-      const state = await selectState(transaction, environment);
+      const state = await selectState(transaction, environment, scope);
       return operation(state);
     });
   }
 
+  /**
+   * With a `scope`, `before` holds only the scoped matches' events,
+   * commands and debug-dice rows, so the diff below only ever inserts new
+   * rows (events/commands are append-only) or upserts/deletes scoped
+   * debug-dice rows: out-of-scope rows are never seen, hence never touched.
+   */
   async transact<T>(
     environment: LudoEnvironment,
     operation: (state: LudoState) => Promise<T>,
+    scope?: LudoStateScope,
   ): Promise<T> {
     return this.database.transaction(async (transaction) => {
-      const before = await selectState(transaction, environment);
+      const before = await selectState(transaction, environment, scope);
       const working = cloneState(before);
       const result = await operation(working);
       await syncMatches(transaction, environment, before.matches, working.matches);
@@ -115,7 +125,20 @@ function cloneState(state: LudoState): LudoState {
 async function selectState(
   transaction: LudoDrizzleTransaction,
   environment: LudoEnvironment,
+  scope?: LudoStateScope,
 ): Promise<LudoState> {
+  const matchIds = scope ? Array.from(new Set(scope.matchIds)) : null;
+  const noMatchRows = matchIds !== null && matchIds.length === 0;
+  const eventsWhere = and(
+    eq(ludoEvents.appId, LUDO_STORE_APP_ID),
+    eq(ludoEvents.environment, environment),
+    matchIds ? inArray(ludoEvents.matchId, matchIds) : undefined,
+  );
+  const commandsWhere = and(
+    eq(ludoCommands.appId, LUDO_STORE_APP_ID),
+    eq(ludoCommands.environment, environment),
+    matchIds ? inArray(ludoCommands.matchId, matchIds) : undefined,
+  );
   const [matches, players, events, commands, matchmakingTickets, rooms] = await Promise.all([
     transaction
       .select()
@@ -129,16 +152,10 @@ async function selectState(
       .where(
         and(eq(ludoPlayers.appId, LUDO_STORE_APP_ID), eq(ludoPlayers.environment, environment)),
       ),
-    transaction
-      .select()
-      .from(ludoEvents)
-      .where(and(eq(ludoEvents.appId, LUDO_STORE_APP_ID), eq(ludoEvents.environment, environment))),
-    transaction
-      .select()
-      .from(ludoCommands)
-      .where(
-        and(eq(ludoCommands.appId, LUDO_STORE_APP_ID), eq(ludoCommands.environment, environment)),
-      ),
+    noMatchRows ? Promise.resolve([]) : transaction.select().from(ludoEvents).where(eventsWhere),
+    noMatchRows
+      ? Promise.resolve([])
+      : transaction.select().from(ludoCommands).where(commandsWhere),
     transaction
       .select()
       .from(ludoMatchmakingTickets)
@@ -157,7 +174,9 @@ async function selectState(
   // writes) it, so a production deploy cannot even be affected by a missing
   // `ludo_debug_dice` migration.
   const debugDice =
-    environment === "production" ? [] : await selectDebugDice(transaction, environment);
+    environment === "production" || noMatchRows
+      ? []
+      : await selectDebugDice(transaction, environment, matchIds);
   return {
     schemaVersion: LUDO_STATE_SCHEMA_VERSION,
     matches: matches.map(rowToMatch),
@@ -191,6 +210,7 @@ function isUndefinedTableError(error: unknown): boolean {
 async function selectDebugDice(
   transaction: LudoDrizzleTransaction,
   environment: LudoEnvironment,
+  matchIds: readonly string[] | null,
 ): Promise<LudoDebugDiceRow[]> {
   try {
     return await transaction.transaction(async (savepoint) =>
@@ -202,6 +222,7 @@ async function selectDebugDice(
             and(
               eq(ludoDebugDice.appId, LUDO_STORE_APP_ID),
               eq(ludoDebugDice.environment, environment),
+              matchIds ? inArray(ludoDebugDice.matchId, [...matchIds]) : undefined,
             ),
           )
       ).map(rowToDebugDice),

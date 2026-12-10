@@ -49,6 +49,7 @@ import {
 import { publicStateFor, publishMatchView } from "./match-view";
 import type { MatchViewPublisher } from "./match-view-publisher";
 import type { LudoRouteDependencies } from "./routes-types";
+import { ludoMatchScope } from "./store";
 import { applyLazyTimeout } from "./sweep";
 import { toWireMatchState } from "./wire";
 
@@ -330,11 +331,15 @@ export function registerLudoAdminRoutes(
       const matchId = matchIdParam(c);
       // Plain read: unlike `GET /matches/:id` this applies no lazy timeout or
       // bot turns and needs no seat, so an admin can inspect any match.
-      const matchState = await dependencies.store.read(auth.environment, async (state) => {
-        const row = state.matches.find((m) => m.matchId === matchId);
-        if (!row) throw new LudoMatchNotFoundError(matchId);
-        return publicStateFor(state, row);
-      });
+      const matchState = await dependencies.store.read(
+        auth.environment,
+        async (state) => {
+          const row = state.matches.find((m) => m.matchId === matchId);
+          if (!row) throw new LudoMatchNotFoundError(matchId);
+          return publicStateFor(state, row);
+        },
+        ludoMatchScope(matchId),
+      );
       logAdminAction("match_read", auth.uid, { environment: auth.environment, matchId });
       return c.json({ match_state: toWireMatchState(matchState) }, 200);
     } catch (cause) {

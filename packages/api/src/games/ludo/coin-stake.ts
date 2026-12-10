@@ -12,7 +12,7 @@ import type { LudoEconomyStore } from "./economy-store";
 import { LudoCoinTierInvalidError, LudoError, LudoInsufficientBalanceError } from "./errors";
 import { grantFreePlayWinReward } from "./free-play-reward";
 import type { LudoServiceDependencies } from "./service-types";
-import type { LudoStore } from "./store";
+import { LUDO_NO_MATCH_SCOPE, type LudoStore } from "./store";
 
 /** Computed once from the active `LudoEconomyConfig` and the match's seat
  * count: the full pot and rake a coin-stake match's escrow row holds. */
@@ -201,15 +201,19 @@ export async function settleCoinStakeMatch(
   // it still belongs to the human who paid the entry fee, so it must be paid
   // (ludo-e2e r3 S11: three won coin matches paid nobody).
   const botSubjectsOfMatch = async (): Promise<Set<string>> => {
-    const botSeats = await store.read(environment, async (state) => {
-      const seats = new Set<number>();
-      for (const p of state.players) {
-        if (p.matchId === matchState.matchId && p.isBot && isServerBotSubject(p.subject)) {
-          seats.add(p.seat);
+    const botSeats = await store.read(
+      environment,
+      async (state) => {
+        const seats = new Set<number>();
+        for (const p of state.players) {
+          if (p.matchId === matchState.matchId && p.isBot && isServerBotSubject(p.subject)) {
+            seats.add(p.seat);
+          }
         }
-      }
-      return seats;
-    });
+        return seats;
+      },
+      LUDO_NO_MATCH_SCOPE,
+    );
     return new Set(matchState.players.filter((p) => botSeats.has(p.seat)).map((p) => p.subject));
   };
   if (!escrow) {

@@ -13,6 +13,7 @@ import 'package:ludo/src/net/ludo_firebase_gateway.dart';
 import 'package:ludo/src/net/ludo_gateway.dart';
 import 'package:ludo/src/net/ludo_http.dart';
 import 'package:ludo/src/net/ludo_match_models.dart';
+import 'package:ludo/src/net/ludo_net_log.dart';
 import 'package:ludo/src/net/ludo_online_controller.dart';
 import 'package:ludo/src/net/ludo_wire_json.dart';
 import 'package:ludo/src/telemetry/ludo_telemetry.dart';
@@ -118,11 +119,12 @@ Map<String, Object?> _player({
 Map<String, Object?> _matchStateWire({
   String matchId = 'match-1',
   List<Map<String, Object?>>? players,
+  String status = 'active',
 }) => {
   'match_id': matchId,
   'environment': 'debug',
   'mode': 'classic',
-  'status': 'active',
+  'status': status,
   'players':
       players ??
       [
@@ -702,5 +704,180 @@ void main() {
                 .$2
             as Map;
     expect(ticketBody['coin_tier'], 'mid');
+  });
+
+  group('board latency (ludo-e2e r4)', () {
+    test('a room reported matched waits for its match to leave waiting '
+        'before launching', () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'GET rooms/ABC123': [
+          for (var i = 0; i < 2; i++)
+            jsonResponse({
+              'room': _roomWire(status: 'matched', matchId: 'match-1'),
+            }),
+        ],
+        'GET matches/match-1': [
+          // The room row has its match id before the joiner's seat lands.
+          jsonResponse({
+            'match_state': _matchStateWire(
+              status: 'waiting',
+              players: [_player(seat: 0, subject: 'uid-1')],
+            ),
+          }),
+          jsonResponse({'match_state': _matchStateWire()}),
+        ],
+      });
+      final controller = _controller(transport);
+
+      final ready = await controller.awaitRoomFilled(roomCode: 'ABC123').result;
+
+      expect(ready.wireMatchState.status, LudoMatchStatus.active);
+      expect(ready.wireMatchState.players, hasLength(2));
+      expect(
+        transport.requests.where((r) => r.$1 == 'GET matches/match-1'),
+        hasLength(2),
+      );
+    });
+
+    test(
+      'cancel still ends the wait when the cancel call itself fails',
+      () async {
+        final transport = QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+          'POST matchmaking/tickets': [
+            jsonResponse({
+              'ticket': _ticketWire(status: 'searching'),
+              'idempotent': false,
+            }),
+          ],
+          'GET matchmaking/tickets/ticket-1': [
+            for (var i = 0; i < 50; i++)
+              jsonResponse({'ticket': _ticketWire(status: 'searching')}),
+          ],
+          'DELETE matchmaking/tickets/ticket-1': [
+            _apiError('ludo_unavailable', 503),
+          ],
+        });
+        final controller = _controller(transport);
+        final wait = controller.startMatchmaking(
+          mode: LudoMode.classic,
+          seatTarget: 2,
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        await wait.cancel();
+
+        await expectLater(
+          wait.result,
+          throwsA(
+            isA<StateError>().having((e) => e.message, 'message', 'cancelled'),
+          ),
+        );
+      },
+    );
+
+    test(
+      'cancelling a ticket the server already matched joins that match',
+      () async {
+        final transport = QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+          'POST matchmaking/tickets': [
+            jsonResponse({
+              'ticket': _ticketWire(status: 'searching'),
+              'idempotent': false,
+            }),
+          ],
+          'GET matchmaking/tickets/ticket-1': [
+            jsonResponse({'ticket': _ticketWire(status: 'searching')}),
+            // The cancel's follow-up read sees the match.
+            jsonResponse({
+              'ticket': _ticketWire(
+                status: 'matched',
+                matchedMatchId: 'match-1',
+              ),
+            }),
+            for (var i = 0; i < 50; i++)
+              jsonResponse({'ticket': _ticketWire(status: 'searching')}),
+          ],
+          'DELETE matchmaking/tickets/ticket-1': [
+            _apiError('ludo_ticket_not_cancellable', 409),
+          ],
+          'GET matches/match-1': [
+            jsonResponse({'match_state': _matchStateWire()}),
+          ],
+        });
+        final controller = _controller(transport);
+        final wait = controller.startMatchmaking(
+          mode: LudoMode.classic,
+          seatTarget: 2,
+        );
+        // Let the create and the first poll land, then cancel.
+        while (!transport.requests.any(
+          (r) => r.$1 == 'GET matchmaking/tickets/ticket-1',
+        )) {
+          await Future<void>.delayed(const Duration(milliseconds: 1));
+        }
+
+        await wait.cancel();
+
+        final ready = await wait.result;
+        expect(ready.matchId, 'match-1');
+        expect(ready.localSeat, 0);
+      },
+    );
+
+    test(
+      'every gateway request and wait transition logs a ludo-net line',
+      () async {
+        final lines = <String>[];
+        final previousSink = ludoNetLogSinkForTest;
+        ludoNetLogSinkForTest = lines.add;
+        addTearDown(() => ludoNetLogSinkForTest = previousSink);
+        final transport = QueueLudoTransport({
+          'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+          'POST session': [jsonResponse(_sessionResponse())],
+          'POST matchmaking/tickets': [
+            jsonResponse({
+              'ticket': _ticketWire(status: 'searching'),
+              'idempotent': false,
+            }),
+          ],
+          'GET matchmaking/tickets/ticket-1': [
+            jsonResponse({
+              'ticket': _ticketWire(
+                status: 'matched',
+                matchedMatchId: 'match-1',
+              ),
+            }),
+          ],
+          'GET matches/match-1': [
+            jsonResponse({'match_state': _matchStateWire()}),
+          ],
+        });
+        final controller = _controller(transport);
+
+        await controller
+            .startMatchmaking(mode: LudoMode.classic, seatTarget: 2)
+            .result;
+
+        expect(
+          lines,
+          containsAllInOrder([
+            matches(RegExp(r'^ludo-net: POST api/auth/exchange 200 \d+ms$')),
+            matches(RegExp(r'^ludo-net: POST matchmaking/tickets 200 \d+ms$')),
+            startsWith('ludo-net: state searching ticket=ticket-1'),
+            matches(
+              RegExp(r'^ludo-net: GET matchmaking/tickets/ticket-1 200 \d+ms$'),
+            ),
+            matches(RegExp(r'^ludo-net: GET matches/match-1 200 \d+ms$')),
+            startsWith('ludo-net: state matched match=match-1 seat=0'),
+          ]),
+        );
+      },
+    );
   });
 }

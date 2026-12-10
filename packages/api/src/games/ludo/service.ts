@@ -24,13 +24,7 @@ import {
   rollbackCoinStakeEntry,
   settleCoinStakeMatch,
 } from "./coin-stake";
-import type {
-  LudoCommand,
-  LudoEnvironment,
-  LudoMatchView,
-  LudoMode,
-  LudoMatchState as WireMatchState,
-} from "./contracts";
+import type { LudoCommand, LudoEnvironment, LudoMode } from "./contracts";
 import { ScriptedFirstDiceSource } from "./debug-dice";
 import { CsprngDiceSource } from "./dice";
 import { getEconomyConfig, type LudoCoinTableTier } from "./economy-config";
@@ -57,16 +51,22 @@ import {
 import {
   appendEvents,
   ENGINE_PHASE_TO_WIRE,
-  loadRecentEvents,
   publicStateFor,
   publishMatchView,
   reconstructEngineState,
 } from "./match-view";
 import type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
-import { type LudoMatchRow, type LudoState, LudoStorageError, type LudoStore } from "./store";
+import {
+  LUDO_NO_MATCH_SCOPE,
+  type LudoMatchRow,
+  type LudoState,
+  type LudoStore,
+  ludoMatchScope,
+} from "./store";
 import { applyLazyUpdates } from "./sweep";
-import { computeTurnDeadline } from "./timeout";
+import { computeFirstTurnDeadline, computeTurnDeadline } from "./timeout";
 
+export { getMatchState, getMatchView } from "./match-reads";
 export type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
 export { LUDO_SWEEP_BATCH_LIMIT, sweepTimeouts } from "./sweep";
 
@@ -140,11 +140,15 @@ export async function createMatch(
       ) ?? null,
   );
   if (existingCommand) {
-    const replay = await store.transact(environment, async (state) => {
-      const row = state.matches.find((m) => m.matchId === existingCommand.matchId);
-      if (!row) throw new LudoMatchNotFoundError(existingCommand.matchId);
-      return { matchState: publicStateFor(state, row), idempotent: true };
-    });
+    const replay = await store.transact(
+      environment,
+      async (state) => {
+        const row = state.matches.find((m) => m.matchId === existingCommand.matchId);
+        if (!row) throw new LudoMatchNotFoundError(existingCommand.matchId);
+        return { matchState: publicStateFor(state, row), idempotent: true };
+      },
+      ludoMatchScope(existingCommand.matchId),
+    );
     // Self-heal (ludo-e2e LOG1): a crash between the match-row commit and
     // the escrow insert below would otherwise leave a coin-stake match with
     // no escrow row, which `joinMatch` would then treat as free-play.
@@ -304,16 +308,21 @@ export async function joinMatch(
         state.commands.find(
           (c) => c.matchId === input.matchId && c.idempotencyKey === input.idempotencyKey,
         ) ?? null,
+      ludoMatchScope(input.matchId),
     );
     if (!alreadyJoined) {
       const economyStore = dependencies.economyStore;
       const escrow = economyStore ? await economyStore.getEscrow(environment, input.matchId) : null;
       if (escrow && escrow.status === "held") {
-        const seatCount = await store.read(environment, async (state) => {
-          const row = state.matches.find((m) => m.matchId === input.matchId);
-          if (!row) throw new LudoMatchNotFoundError(input.matchId);
-          return row.seatCount;
-        });
+        const seatCount = await store.read(
+          environment,
+          async (state) => {
+            const row = state.matches.find((m) => m.matchId === input.matchId);
+            if (!row) throw new LudoMatchNotFoundError(input.matchId);
+            return row.seatCount;
+          },
+          LUDO_NO_MATCH_SCOPE,
+        );
         const entryFee = Math.floor(escrow.pot / seatCount);
         const applied = await debitCoinStakeEntry(
           dependencies,
@@ -330,63 +339,70 @@ export async function joinMatch(
   }
 
   try {
-    const result = await store.transact(environment, async (state) => {
-      const row = state.matches.find((m) => m.matchId === input.matchId);
-      if (!row) throw new LudoMatchNotFoundError(input.matchId);
+    const result = await store.transact(
+      environment,
+      async (state) => {
+        const row = state.matches.find((m) => m.matchId === input.matchId);
+        if (!row) throw new LudoMatchNotFoundError(input.matchId);
 
-      const existingCommand = state.commands.find(
-        (c) => c.matchId === input.matchId && c.idempotencyKey === input.idempotencyKey,
-      );
-      if (existingCommand) {
-        if (existingCommand.commandType !== "join_match") throw new LudoIdempotencyConflictError();
-        return { matchState: publicStateFor(state, row), idempotent: true };
-      }
+        const existingCommand = state.commands.find(
+          (c) => c.matchId === input.matchId && c.idempotencyKey === input.idempotencyKey,
+        );
+        if (existingCommand) {
+          if (existingCommand.commandType !== "join_match")
+            throw new LudoIdempotencyConflictError();
+          return { matchState: publicStateFor(state, row), idempotent: true };
+        }
 
-      if (row.status !== "waiting") {
-        throw new LudoMatchNotJoinableError("Match is not accepting new players");
-      }
-      const playersBefore = state.players.filter((p) => p.matchId === row.matchId);
-      if (playersBefore.some((p) => p.subject === input.subject)) {
-        throw new LudoMatchNotJoinableError(`Subject already joined: ${input.subject}`);
-      }
-      if (playersBefore.length >= row.seatCount) {
-        throw new LudoMatchNotJoinableError("Match is already full");
-      }
+        if (row.status !== "waiting") {
+          throw new LudoMatchNotJoinableError("Match is not accepting new players");
+        }
+        const playersBefore = state.players.filter((p) => p.matchId === row.matchId);
+        if (playersBefore.some((p) => p.subject === input.subject)) {
+          throw new LudoMatchNotJoinableError(`Subject already joined: ${input.subject}`);
+        }
+        if (playersBefore.length >= row.seatCount) {
+          throw new LudoMatchNotJoinableError("Match is already full");
+        }
 
-      const now = new Date().toISOString();
-      const seat = playersBefore.length;
-      state.players.push({
-        matchId: row.matchId,
-        environment,
-        seat,
-        subject: input.subject,
-        isBot: input.bot !== undefined,
-        botDifficulty: input.bot?.difficulty ?? null,
-        displayNameCache: null,
-        connectedAt: now,
-        missCount: 0,
-      });
+        const now = new Date().toISOString();
+        const seat = playersBefore.length;
+        state.players.push({
+          matchId: row.matchId,
+          environment,
+          seat,
+          subject: input.subject,
+          isBot: input.bot !== undefined,
+          botDifficulty: input.bot?.difficulty ?? null,
+          displayNameCache: null,
+          connectedAt: now,
+          missCount: 0,
+        });
 
-      if (seat + 1 === row.seatCount) {
-        row.status = "active";
-        row.phase = "awaiting_roll";
-        row.currentTurnSeat = 0;
-        row.turnDeadlineAt = computeTurnDeadline(now);
-        row.revision += 1;
-        row.updatedAt = now;
-      }
+        if (seat + 1 === row.seatCount) {
+          row.status = "active";
+          row.phase = "awaiting_roll";
+          row.currentTurnSeat = 0;
+          // Seat 0 learns the match started only on its next poll, so its
+          // first turn gets extra time (see `computeFirstTurnDeadline`).
+          row.turnDeadlineAt = computeFirstTurnDeadline(now);
+          row.revision += 1;
+          row.updatedAt = now;
+        }
 
-      state.commands.push({
-        matchId: row.matchId,
-        environment,
-        idempotencyKey: input.idempotencyKey,
-        commandType: "join_match",
-        resultSummary: { seat },
-        createdAt: now,
-      });
+        state.commands.push({
+          matchId: row.matchId,
+          environment,
+          idempotencyKey: input.idempotencyKey,
+          commandType: "join_match",
+          resultSummary: { seat },
+          createdAt: now,
+        });
 
-      return { matchState: publicStateFor(state, row), idempotent: false };
-    });
+        return { matchState: publicStateFor(state, row), idempotent: false };
+      },
+      ludoMatchScope(input.matchId),
+    );
     await publishMatchView(store, environment, result.matchState, dependencies);
     return result;
   } catch (cause) {
@@ -416,8 +432,11 @@ async function isSubjectSeated(
   input: JoinMatchInput,
 ): Promise<boolean> {
   try {
-    return await store.read(environment, async (state) =>
-      state.players.some((p) => p.matchId === input.matchId && p.subject === input.subject),
+    return await store.read(
+      environment,
+      async (state) =>
+        state.players.some((p) => p.matchId === input.matchId && p.subject === input.subject),
+      LUDO_NO_MATCH_SCOPE,
     );
   } catch (error) {
     console.error(
@@ -560,62 +579,66 @@ async function applyGameplayCommand(
   apply: (matchState: EngineMatchState, state: LudoState) => EngineTransition,
   dependencies: LudoServiceDependencies = {},
 ): Promise<LudoCommandResult> {
-  const result = await store.transact(environment, async (state) => {
-    const row = state.matches.find((m) => m.matchId === matchId);
-    if (!row) throw new LudoMatchNotFoundError(matchId);
+  const result = await store.transact(
+    environment,
+    async (state) => {
+      const row = state.matches.find((m) => m.matchId === matchId);
+      if (!row) throw new LudoMatchNotFoundError(matchId);
 
-    // Lazy enforcement (task 19): before anything else, resolve any turn
-    // that has already timed out — including, potentially, the very turn
-    // this command is trying to act on — and play any bot turns that are
-    // due (bot-mover.ts), so this command sees the up-to-date turn order.
-    const now = new Date().toISOString();
-    const allPlayerRows = state.players.filter((p) => p.matchId === matchId);
-    applyLazyUpdates(state, row, allPlayerRows, now, dependencies.diceSource);
+      // Lazy enforcement (task 19): before anything else, resolve any turn
+      // that has already timed out — including, potentially, the very turn
+      // this command is trying to act on — and play any bot turns that are
+      // due (bot-mover.ts), so this command sees the up-to-date turn order.
+      const now = new Date().toISOString();
+      const allPlayerRows = state.players.filter((p) => p.matchId === matchId);
+      applyLazyUpdates(state, row, allPlayerRows, now, dependencies.diceSource);
 
-    const existingCommand = state.commands.find(
-      (c) => c.matchId === matchId && c.idempotencyKey === idempotencyKey,
-    );
-    if (existingCommand) {
-      if (existingCommand.commandType !== commandType) throw new LudoIdempotencyConflictError();
-      return { matchState: publicStateFor(state, row), idempotent: true };
-    }
+      const existingCommand = state.commands.find(
+        (c) => c.matchId === matchId && c.idempotencyKey === idempotencyKey,
+      );
+      if (existingCommand) {
+        if (existingCommand.commandType !== commandType) throw new LudoIdempotencyConflictError();
+        return { matchState: publicStateFor(state, row), idempotent: true };
+      }
 
-    const seatRow = allPlayerRows.find((p) => p.subject === subject);
-    const seat = seatRow?.seat;
-    if (seat === undefined) throw new LudoForbiddenSeatError();
-    if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
-    if (row.currentTurnSeat !== seat) throw new LudoWrongTurnError();
+      const seatRow = allPlayerRows.find((p) => p.subject === subject);
+      const seat = seatRow?.seat;
+      if (seat === undefined) throw new LudoForbiddenSeatError();
+      if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
+      if (row.currentTurnSeat !== seat) throw new LudoWrongTurnError();
 
-    const matchState = reconstructEngineState(row, allPlayerRows, state.events);
-    const { next, events, resultSummary } = apply(matchState, state);
+      const matchState = reconstructEngineState(row, allPlayerRows, state.events);
+      const { next, events, resultSummary } = apply(matchState, state);
 
-    appendEvents(state, row, events, now);
-    row.phase = ENGINE_PHASE_TO_WIRE[next.phase];
-    row.currentTurnSeat = next.players[next.currentPlayerIndex].seat;
-    row.sixStreak = next.consecutiveSixes;
-    if (next.phase === "finished") {
-      row.status = "finished";
-      row.turnDeadlineAt = null;
-    } else {
-      row.turnDeadlineAt = computeTurnDeadline(now);
-    }
-    row.revision += 1;
-    row.updatedAt = now;
-    // The acting seat just took a legal action within its deadline, so its
-    // consecutive-miss streak resets (see timeout.ts's forfeit threshold).
-    if (seatRow) seatRow.missCount = 0;
+      appendEvents(state, row, events, now);
+      row.phase = ENGINE_PHASE_TO_WIRE[next.phase];
+      row.currentTurnSeat = next.players[next.currentPlayerIndex].seat;
+      row.sixStreak = next.consecutiveSixes;
+      if (next.phase === "finished") {
+        row.status = "finished";
+        row.turnDeadlineAt = null;
+      } else {
+        row.turnDeadlineAt = computeTurnDeadline(now);
+      }
+      row.revision += 1;
+      row.updatedAt = now;
+      // The acting seat just took a legal action within its deadline, so its
+      // consecutive-miss streak resets (see timeout.ts's forfeit threshold).
+      if (seatRow) seatRow.missCount = 0;
 
-    state.commands.push({
-      matchId,
-      environment,
-      idempotencyKey,
-      commandType,
-      resultSummary,
-      createdAt: now,
-    });
+      state.commands.push({
+        matchId,
+        environment,
+        idempotencyKey,
+        commandType,
+        resultSummary,
+        createdAt: now,
+      });
 
-    return { matchState: publicStateFor(state, row), idempotent: false };
-  });
+      return { matchState: publicStateFor(state, row), idempotent: false };
+    },
+    ludoMatchScope(matchId),
+  );
   await settleCoinStakeMatch(store, environment, result.matchState, dependencies);
   await publishMatchView(store, environment, result.matchState, dependencies);
   return result;
@@ -639,130 +662,50 @@ async function claimTimeout(
   idempotencyKey: string,
   dependencies: LudoServiceDependencies = {},
 ): Promise<LudoCommandResult> {
-  const result = await store.transact(environment, async (state) => {
-    const row = state.matches.find((m) => m.matchId === matchId);
-    if (!row) throw new LudoMatchNotFoundError(matchId);
+  const result = await store.transact(
+    environment,
+    async (state) => {
+      const row = state.matches.find((m) => m.matchId === matchId);
+      if (!row) throw new LudoMatchNotFoundError(matchId);
 
-    const existingCommand = state.commands.find(
-      (c) => c.matchId === matchId && c.idempotencyKey === idempotencyKey,
-    );
-    if (existingCommand) {
-      if (existingCommand.commandType !== "claim_timeout") throw new LudoIdempotencyConflictError();
-      return { matchState: publicStateFor(state, row), idempotent: true };
-    }
+      const existingCommand = state.commands.find(
+        (c) => c.matchId === matchId && c.idempotencyKey === idempotencyKey,
+      );
+      if (existingCommand) {
+        if (existingCommand.commandType !== "claim_timeout")
+          throw new LudoIdempotencyConflictError();
+        return { matchState: publicStateFor(state, row), idempotent: true };
+      }
 
-    const playerRows = state.players.filter((p) => p.matchId === matchId);
-    const seat = playerRows.find((p) => p.subject === subject)?.seat;
-    if (seat === undefined) throw new LudoForbiddenSeatError();
-    if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
+      const playerRows = state.players.filter((p) => p.matchId === matchId);
+      const seat = playerRows.find((p) => p.subject === subject)?.seat;
+      if (seat === undefined) throw new LudoForbiddenSeatError();
+      if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
 
-    const now = new Date().toISOString();
-    const { timedOut: applied } = applyLazyUpdates(
-      state,
-      row,
-      playerRows,
-      now,
-      dependencies.diceSource,
-    );
-    if (!applied) throw new LudoTimeoutNotElapsedError();
+      const now = new Date().toISOString();
+      const { timedOut: applied } = applyLazyUpdates(
+        state,
+        row,
+        playerRows,
+        now,
+        dependencies.diceSource,
+      );
+      if (!applied) throw new LudoTimeoutNotElapsedError();
 
-    state.commands.push({
-      matchId,
-      environment,
-      idempotencyKey,
-      commandType: "claim_timeout",
-      resultSummary: { timedOutSeat: row.currentTurnSeat },
-      createdAt: now,
-    });
+      state.commands.push({
+        matchId,
+        environment,
+        idempotencyKey,
+        commandType: "claim_timeout",
+        resultSummary: { timedOutSeat: row.currentTurnSeat },
+        createdAt: now,
+      });
 
-    return { matchState: publicStateFor(state, row), idempotent: false };
-  });
+      return { matchState: publicStateFor(state, row), idempotent: false };
+    },
+    ludoMatchScope(matchId),
+  );
   await settleCoinStakeMatch(store, environment, result.matchState, dependencies);
   await publishMatchView(store, environment, result.matchState, dependencies);
   return result;
-}
-
-/**
- * Reads the current match state for a seated player (`GET
- * /:environment/matches/:matchId`), applying the lazy timeout check first
- * so a client polling a stalled opponent's match always observes the
- * post-timeout state, without needing to send `claim_timeout` itself.
- */
-export async function getMatchState(
-  store: LudoStore,
-  environment: LudoEnvironment,
-  subject: string,
-  matchId: string,
-  dependencies: LudoServiceDependencies = {},
-): Promise<{ matchState: WireMatchState }> {
-  // Two concurrent reads can both try to apply the same bot turn/timeout;
-  // the loser hits the store's revision guard. Re-reading then observes the
-  // winner's result, so retry a bounded number of times instead of failing a
-  // plain GET.
-  let result: { matchState: WireMatchState; botTurns: number; timedOut: boolean } | undefined;
-  for (let attempt = 0; result === undefined; attempt += 1) {
-    try {
-      result = await store.transact(environment, async (state) => {
-        const row = state.matches.find((m) => m.matchId === matchId);
-        if (!row) throw new LudoMatchNotFoundError(matchId);
-        const playerRows = state.players.filter((p) => p.matchId === matchId);
-        const seat = playerRows.find((p) => p.subject === subject)?.seat;
-        if (seat === undefined) throw new LudoForbiddenSeatError();
-
-        const now = new Date().toISOString();
-        const lazy = applyLazyUpdates(state, row, playerRows, now, dependencies.diceSource);
-
-        return {
-          matchState: publicStateFor(state, row),
-          botTurns: lazy.botTurns,
-          timedOut: lazy.timedOut,
-        };
-      });
-    } catch (cause) {
-      const conflict = cause instanceof LudoStorageError && cause.code === "ludo_match_conflict";
-      if (!conflict || attempt >= 2) throw cause;
-    }
-  }
-  // Bot turns and timeouts/forfeits applied by a read are real state changes
-  // nobody else has published yet, so fan them out like a command's result;
-  // otherwise a Firestore-listening client keeps rendering a board whose
-  // match the server already finished.
-  if (result.botTurns > 0 || result.timedOut) {
-    await publishMatchView(store, environment, result.matchState, dependencies);
-  }
-  // A poll can be the first thing to observe a lazily-applied timeout, so
-  // it must also be able to trigger a coin-stake match's refund/payout —
-  // see `settleCoinStakeMatch`'s escrow-status idempotency guard, which
-  // makes this safe to call from every observer of a status change.
-  await settleCoinStakeMatch(store, environment, result.matchState, dependencies);
-  return { matchState: result.matchState };
-}
-
-/**
- * `GET /:environment/matches/:matchId/state` (task 22): the HTTP polling
- * fallback for clients without Firestore connectivity. Builds the exact
- * same `LudoMatchView` shape a `MatchViewPublisher.publish()` call would
- * have carried, synchronously from `LudoStore` — this route (not the
- * Firestore mirror) is the ground truth. Enforces seat ownership by
- * delegating to `getMatchState`, which throws `LudoForbiddenSeatError` for
- * a caller not seated in the match.
- */
-export async function getMatchView(
-  store: LudoStore,
-  environment: LudoEnvironment,
-  subject: string,
-  matchId: string,
-  dependencies: LudoServiceDependencies = {},
-): Promise<{ matchView: LudoMatchView }> {
-  const { matchState } = await getMatchState(store, environment, subject, matchId, dependencies);
-  const recentEvents = await loadRecentEvents(store, environment, matchId);
-  return {
-    matchView: {
-      matchId,
-      environment,
-      matchState,
-      recentEvents,
-      publishedAt: new Date().toISOString(),
-    },
-  };
 }
