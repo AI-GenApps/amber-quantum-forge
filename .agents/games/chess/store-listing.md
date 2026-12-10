@@ -1,9 +1,9 @@
-# Chess — store listing answer bank (draft, finalised in task 08)
+# Chess — store listing answer bank (final copy, task 08)
 
-Answers for Google Play Console and App Store Connect. The copy is a draft until task 08 checks it
-against the shipped code. No store submission happens in v1 (owner decision 2026-12-10); this bank
+Answers for Google Play Console and App Store Connect. The copy was checked against the shipped code in
+task 08 (counts, names and claims are asserted by the tests). No store submission happens in v1 (owner decision 2026-12-10); this bank
 exists so a later submission is a copy-paste job. Length limits are enforced by
-`apps-games/chess/test/release/storeListing.test.ts` (task 08), which reads the fenced `text` blocks
+`apps-games/chess/test/release/storeListing.test.ts`, which reads the fenced `text` blocks
 below; each block is headed by its field name. Edit the copy here, never only in a console.
 
 v1 is offline-only: no accounts, no ads, no in-app purchases, no analytics, no network calls.
@@ -91,7 +91,7 @@ First release: full chess, five opponents, pass and play, 60 puzzles, a daily pu
 | Ads, in-app purchases | None |
 | Data collected or shared | None. Save data stays on the device |
 | Network access | None used by the app |
-| Permissions | None requested |
+| Permissions | None requested by the app. The Capacitor Android template manifest still declares `android.permission.INTERNET` although the app makes no network call (`open-questions.md` Q14); decide before submission whether to remove it |
 | Target audience | Everyone (suggested rating: Google IARC "Everyone", Apple 4+); not directed at children specifically |
 | Account creation | None, so no account deletion flow |
 

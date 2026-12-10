@@ -38,12 +38,12 @@ every decision or number change is updated here in the same commit as the code. 
 | Rating | Local Elo, start 800, K 32 for the first 20 rated games then 20, floor 100; rated only vs AI with no hints and no takebacks |
 | Cosmetics | 4 board themes and 4 piece sets unlocked with total puzzle stars (thresholds in `economy.md`) |
 | Fonts | Fraunces (display) + Inter (body), OFL, bundled woff2 |
-| Art | 13 slots (icon, key art, 4 backdrops, 5 portraits, daily medallion, feature graphic); board and Staunton pieces are drawn in SVG by code; code-drawn fallbacks for every slot; v1 status after task 06: 0 of 13 generated slots accepted, so all 13 use the fallback and art in the bundle is 0 bytes |
+| Art | 13 slots (icon, key art, 4 backdrops, 5 portraits, daily medallion, feature graphic); board and Staunton pieces are drawn in SVG by code; every slot has a code-drawn fallback; v1 status after task 08: 0 of 13 art slots shipped, 13 placeholder (the art track `style_anchor_failed`, nothing accepted), art in the bundle is 0 bytes |
 | Audio | CC0 only (Kenney or sources that state CC0); source URL, licence and SHA-256 recorded per file in `assets-index.md` |
 | Budgets | JS bundle <= 300 KB gzip (art, fonts, audio excluded), art <= 8 MB, audio <= 1.5 MB, each woff2 <= 120 KB |
 | Monetization | None in v1: no ads, no IAP, no accounts, no network calls |
 | Save | Versioned local save (Capacitor Preferences on device, `localStorage` on web) with migrations |
-| QA | Agents run headless checks only; the owner does browser QA from `.agents/resources/2026-12-10/web-games/chess/qa-checklist.md` (written in task 08) |
+| QA | Agents ran headless checks only (Vitest, tsc, vite build, Biome); the owner does browser QA from `.agents/resources/2026-12-10/web-games/chess/qa-checklist.md` (13 sections). In dev builds the URL helper `?qa=stars:105,rating:1400,streak:6,onboarded:1,reset:1` sets up a state; it is absent from production bundles (test) |
 | Epic | [`tasks/epics/25-web-chess`](../../../tasks/epics/25-web-chess/STATUS.md) |
 | Shared kit | [`.agents/games/web-games-kit/`](../web-games-kit/README.md) |
-| Status (2026-12-10) | Tasks 00 to 03 built (scaffold, rules and AI, puzzles and daily, progression: stars, Elo, streak, history, versioned save). Tasks 04 to 08 are planned |
+| Status (2026-12-11) | Tasks 00 to 08 built (scaffold, rules and AI, puzzles and daily, progression, screens and board, audio and onboarding, art integration with code-drawn fallbacks, Capacitor projects, release readiness with budgets, no-data audit, playthrough tests and the owner QA checklist). Remaining: owner browser QA, then the open questions |

@@ -1,0 +1,64 @@
+Chess no-data audit
+===================
+
+Scope: apps-games/chess/src, apps-games/chess/public and index.html
+(115 text files; binary fonts, audio and images are skipped).
+
+Network APIs searched for (case-sensitive substrings):
+  fetch(
+  XMLHttpRequest
+  WebSocket
+  EventSource
+  sendBeacon
+  navigator.geolocation
+  importScripts
+
+Network API uses: 0
+
+Non-allowlisted URLs: 0
+
+Allowlisted URLs: 78
+  attribution and licence URL printed as text (About screen, source records):
+    http://creativecommons.org/publicdomain/zero/1.0/ (x5)
+    https://creativecommons.org/publicdomain/zero/1.0/ (x1)
+    https://github.com/google/fonts/tree/main/ofl/fraunces (x1)
+    https://github.com/google/fonts/tree/main/ofl/inter (x1)
+    https://kenney.nl/assets/casino-audio (x1)
+    https://kenney.nl/assets/impact-sounds (x1)
+    https://kenney.nl/assets/interface-sounds (x1)
+    https://kenney.nl/assets/music-jingles (x1)
+    https://kenney.nl/assets/ui-audio (x1)
+    https://opengameart.org/content/calm-loop (x1)
+  licence text file (never executed):
+    http://creativecommons.org/publicdomain/zero/1.0/ (x21)
+    http://patreon.com/kenney/ (x2)
+    http://request.kenney.nl (x4)
+    http://scripts.sil.org/OFL (x1)
+    http://support.kenney.nl (x5)
+    http://twitter.com/KenneyNL (x2)
+    https://creativecommons.org/publicdomain/zero/1.0/ (x2)
+    https://github.com/rsms/inter (x1)
+    https://github.com/undercasetype/Fraunces (x1)
+    https://kenney.nl/assets/casino-audio (x2)
+    https://kenney.nl/assets/impact-sounds (x4)
+    https://kenney.nl/assets/interface-sounds (x7)
+    https://kenney.nl/assets/music-jingles (x6)
+    https://kenney.nl/assets/ui-audio (x2)
+    https://opengameart.org/content/calm-loop (x2)
+    https://opengameart.org/sites/default/files/Relaxing_0.mp3 (x1)
+    https://scripts.sil.org/OFL (x1)
+
+Notes:
+  Allowlisted URLs are printed as text on the About screen or sit in licence files; the app
+  never loads, opens or requests them.
+  The shared kit loads the bundled audio files with a same-origin fetch of relative paths
+  (apps-games/web-kit/src/audio/manager.ts); that is local file access, not network use, and the
+  kit is outside this scan.
+  Android manifest permissions: android.permission.INTERNET.
+  The Capacitor Android template declares android.permission.INTERNET; see
+  .agents/games/chess/open-questions.md (Q14).
+
+Scaffold dependencies: unchanged
+  dependencies and devDependencies of both packages equal the scaffold commit 859f19cb (only npm scripts were added)
+
+Result: PASS

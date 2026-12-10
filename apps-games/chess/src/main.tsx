@@ -32,6 +32,7 @@ void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: "#2A1B12" });
 const services = createServices();
 const audio = createAudioManager({ volumes: { music: MUSIC_BUS_VOLUME } });
 const haptics = createHaptics();
+const baseBoot = createBoot(services, { audio });
 const env: AppEnv = {
   services,
   router: createRouter<Routes>("boot"),
@@ -45,7 +46,13 @@ const env: AppEnv = {
   announcer: createAnnouncer(),
   timing: realTiming(),
   share: shareContent,
-  boot: createBoot(services, { audio }),
+  boot: import.meta.env.DEV
+    ? async (onProgress) => {
+        await baseBoot(onProgress);
+        const { applyQaParams } = await import("./qa/devParams");
+        await applyQaParams(services, window.location.search);
+      }
+    : baseBoot,
   exitApp: () => void CapacitorApp.exitApp(),
 };
 

@@ -1,7 +1,7 @@
 ---
 epic: 25-web-chess
 task: 08-release-readiness
-status: todo
+status: done
 commit_scope: chess
 depends_on: [01, 02, 03, 04, 05, 06, 07]
 estimate: L
@@ -41,17 +41,17 @@ browser; the checklist is for the owner.
 
 ## Implementation Checklist
 
-- [ ] Campaign playthrough test (`test/release/playthrough.test.ts`): from a fresh profile with an in-memory adapter, solve all 60 puzzles in order with zero hints through the real services; assert chapter unlocks exactly at 24, 60 and 105 stars, final stars 180, cosmetics unlocked at their thresholds, progress survives a save and load round trip, and the statistics numbers match.
-- [ ] Game playthrough: for each of the five personas, play a full scripted game to a result with the injected zero delay, check rating changes for a rated game and none after a hint or a takeback, history gets the PGN (cap 30), and PGN export re-imports.
-- [ ] Daily and archive playthrough: simulate 40 consecutive days with a fake clock (including a freeze save, a reset and medallions at 3, 7, 14, 30), assert streak, freeze counts, medallions and the share text; 365-day daily validity test still passes.
-- [ ] Bundle budget test and a printed size table (JS gzip, art, audio, fonts) written to `.agents/resources/2026-12-10/web-games/chess/08/budgets.json`.
-- [ ] No-data audit script `scripts/no-data-audit.ts` (run by a test; output committed as `08/no-data-audit.txt`).
-- [ ] Dev-only QA helper (`src/qa/devParams.ts`) and the production-absence test.
-- [ ] Knowledge-base consistency tests (`test/release/knowledgeBase.test.ts`): README quick facts match code constants (puzzle count 60, chapter unlocks 24 / 60 / 105, max stars 180, Elo start 800 and K, freeze, medallions, art slot count 13, budgets); all eight KB files exist and contain no `TODO`; `assets-index.md` has no slot left as `planned` (each is `shipped` or `placeholder`) and every font and audio file has provenance; `decisions-log.md` has a 2026-12-10 row for every area in the epic decision table.
-- [ ] Store listing test (`test/release/storeListing.test.ts`).
-- [ ] Final accessibility sweep tests (contrast for all themes, hit areas, labels, reduced motion) re-run across all screens; fix any gap found.
-- [ ] Write `qa-checklist.md` (below), `08/README.md` (what was verified, commands, numbers), update the README status line, `open-questions.md` (carry unresolved items) and the epic `STATUS.md` task table (mark 01 to 08 `[x]` only if their own acceptance criteria are met). Ticking the Epic 25 line in `tasks/STATUS.md` is left to the orchestrator (that file is outside the fence).
-- [ ] Run the full verification commands and, for any red result, the same commands in a throwaway `origin/main` worktree under `/Users/ashutosh/Dev/W3DevMobile/aqf-wt/scratch/` (removed afterwards) to prove it pre-existing.
+- [x] Campaign playthrough test (`test/release/playthrough.test.ts`): from a fresh profile with an in-memory adapter, solve all 60 puzzles in order with zero hints through the real services; assert chapter unlocks exactly at 24, 60 and 105 stars, final stars 180, cosmetics unlocked at their thresholds, progress survives a save and load round trip, and the statistics numbers match.
+- [x] Game playthrough: for each of the five personas, play a full scripted game to a result with the injected zero delay, check rating changes for a rated game and none after a hint or a takeback, history gets the PGN (cap 30), and PGN export re-imports.
+- [x] Daily and archive playthrough: simulate 40 consecutive days with a fake clock (including a freeze save, a reset and medallions at 3, 7, 14, 30), assert streak, freeze counts, medallions and the share text; 365-day daily validity test still passes.
+- [x] Bundle budget test and a printed size table (JS gzip, art, audio, fonts) written to `.agents/resources/2026-12-10/web-games/chess/08/budgets.json`.
+- [x] No-data audit script `scripts/no-data-audit.ts` (run by a test; output committed as `08/no-data-audit.txt`).
+- [x] Dev-only QA helper (`src/qa/devParams.ts`) and the production-absence test.
+- [x] Knowledge-base consistency tests (`test/release/knowledgeBase.test.ts`): README quick facts match code constants (puzzle count 60, chapter unlocks 24 / 60 / 105, max stars 180, Elo start 800 and K, freeze, medallions, art slot count 13, budgets); all eight KB files exist and contain no `TODO`; `assets-index.md` has no slot left as `planned` (each is `shipped` or `placeholder`) and every font and audio file has provenance; `decisions-log.md` has a 2026-12-10 row for every area in the epic decision table.
+- [x] Store listing test (`test/release/storeListing.test.ts`).
+- [x] Final accessibility sweep tests (contrast for all themes, hit areas, labels, reduced motion) re-run across all screens; fix any gap found.
+- [x] Write `qa-checklist.md` (below), `08/README.md` (what was verified, commands, numbers), update the README status line, `open-questions.md` (carry unresolved items) and the epic `STATUS.md` task table (mark 01 to 08 `[x]` only if their own acceptance criteria are met). Ticking the Epic 25 line in `tasks/STATUS.md` is left to the orchestrator (that file is outside the fence).
+- [x] Run the full verification commands and, for any red result, the same commands in a throwaway `origin/main` worktree under `/Users/ashutosh/Dev/W3DevMobile/aqf-wt/scratch/` (removed afterwards) to prove it pre-existing.
 
 ## Files Touched
 
@@ -62,16 +62,16 @@ browser; the checklist is for the owner.
 
 ## Acceptance Criteria
 
-- [ ] The puzzle playthrough passes: 60 puzzles solved, 180 stars, unlocks at exactly 24, 60 and 105.
-- [ ] All five persona games finish with correct results and rating behaviour; PGN round trips.
-- [ ] The 40-day daily simulation passes with the expected streak, freeze and medallion events.
-- [ ] JS bundle <= 300 KB gzip (printed), art <= 8 MB, audio <= 1.5 MB, fonts <= 120 KB each, all enforced by tests.
-- [ ] `no-data-audit.txt` is committed, shows zero network API uses and zero non-allowlisted URLs, and `package.json` dependencies equal the scaffold set.
-- [ ] The dev QA helper works in dev and is absent from the production bundle.
-- [ ] The knowledge base is complete and consistent (tests above); store listing limits hold.
-- [ ] `qa-checklist.md` exists with the 13 sections below, specific to this game.
-- [ ] Epic `STATUS.md` rows 01 to 08 are `[x]`; any red verification result is proven pre-existing.
-- [ ] All verification commands below pass.
+- [x] The puzzle playthrough passes: 60 puzzles solved, 180 stars, unlocks at exactly 24, 60 and 105.
+- [x] All five persona games finish with correct results and rating behaviour; PGN round trips.
+- [x] The 40-day daily simulation passes with the expected streak, freeze and medallion events.
+- [x] JS bundle <= 300 KB gzip (printed), art <= 8 MB, audio <= 1.5 MB, fonts <= 120 KB each, all enforced by tests.
+- [x] `no-data-audit.txt` is committed, shows zero network API uses and zero non-allowlisted URLs, and `package.json` dependencies equal the scaffold set.
+- [x] The dev QA helper works in dev and is absent from the production bundle.
+- [x] The knowledge base is complete and consistent (tests above); store listing limits hold.
+- [x] `qa-checklist.md` exists with the 13 sections below, specific to this game.
+- [x] Epic `STATUS.md` rows 01 to 08 are `[x]`; any red verification result is proven pre-existing.
+- [x] All verification commands below pass.
 
 ## Verification Commands
 
