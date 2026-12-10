@@ -1,3 +1,4 @@
+import { Hono } from "hono";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../../firebase/admin", () => ({
@@ -204,6 +205,7 @@ vi.mock("@repo/db", () => ({
 
 import { verifyIdToken } from "../../firebase/admin";
 import { hashRefreshToken } from "../../lib/jwt";
+import { authMiddleware, requireAdmin } from "../../middleware/auth";
 import { authTokenRoutes } from "../auth-tokens";
 
 describe("POST /exchange", () => {
@@ -411,5 +413,55 @@ describe("refresh identity regression (task 15-ludo-launch/14)", () => {
       body: JSON.stringify({ refreshToken: rawToken }),
     });
     expect(res.status).toBe(401);
+  });
+});
+
+describe("scoped ludo_debug_admin claim never grants platform admin", () => {
+  beforeEach(() => {
+    fake.reset();
+    vi.mocked(verifyIdToken).mockReset();
+  });
+
+  it("exchange and refresh mint admin:false, and requireAdmin rejects the token", async () => {
+    vi.mocked(verifyIdToken).mockResolvedValue({
+      uid: "ludo-debug-uid",
+      email: undefined,
+      email_verified: false,
+      firebase: { sign_in_provider: "anonymous" },
+      ludo_debug_admin: true,
+    } as never);
+
+    const exchangeRes = await authTokenRoutes.request("/exchange", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken: "debug-admin-token" }),
+    });
+    expect(exchangeRes.status).toBe(200);
+    const exchangeBody = (await exchangeRes.json()) as {
+      accessToken: string;
+      refreshToken: string;
+    };
+    const exchangePayload = decodeJwtPayload(exchangeBody.accessToken);
+    expect(exchangePayload.admin).toBe(false);
+    expect(exchangePayload).not.toHaveProperty("ludo_debug_admin");
+
+    const refreshRes = await authTokenRoutes.request("/refresh", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken: exchangeBody.refreshToken }),
+    });
+    expect(refreshRes.status).toBe(200);
+    const refreshPayload = decodeJwtPayload(
+      ((await refreshRes.json()) as { accessToken: string }).accessToken,
+    );
+    expect(refreshPayload.admin).toBe(false);
+
+    const guarded = new Hono();
+    guarded.put("/config/:key", authMiddleware, requireAdmin, (c) => c.json({ ok: true }));
+    const res = await guarded.request("/config/app-metadata", {
+      method: "PUT",
+      headers: { Authorization: `Bearer ${exchangeBody.accessToken}` },
+    });
+    expect(res.status).toBe(403);
   });
 });

@@ -1,5 +1,14 @@
 import { describe, expect, test } from "bun:test";
-import { ADMIN_PLAYER_NAME, adminBootstrap, parseDiceValues, readAdminCredentials } from "./admin";
+import {
+  ADMIN_PLAYER_NAME,
+  adminBootstrap,
+  applyLudoDebugAdminClaim,
+  type FirebaseAdminModule,
+  LUDO_DEBUG_ADMIN_CLAIM,
+  LUDO_DEBUG_ADMIN_CLAIMS,
+  parseDiceValues,
+  readAdminCredentials,
+} from "./admin";
 import { run } from "./cli";
 import { BASE, createTestEnv, type Handler } from "./test-helpers";
 
@@ -23,6 +32,35 @@ describe("admin credentials", () => {
     expect(parseDiceValues("6,6,3")).toEqual([6, 6, 3]);
     expect(() => parseDiceValues("6,7")).toThrow();
     expect(() => parseDiceValues("a")).toThrow();
+  });
+});
+
+describe("ludo debug admin claim", () => {
+  test("is the narrowly scoped ludo_debug_admin claim, never the platform admin claim", () => {
+    expect(LUDO_DEBUG_ADMIN_CLAIM).toBe("ludo_debug_admin");
+    expect(LUDO_DEBUG_ADMIN_CLAIMS).toEqual({ ludo_debug_admin: true });
+    expect(LUDO_DEBUG_ADMIN_CLAIMS).not.toHaveProperty("admin");
+  });
+
+  test("bootstrap's firebase-admin call writes exactly { ludo_debug_admin: true }", async () => {
+    const written: { uid: string; claims: Record<string, unknown> }[] = [];
+    const fakeFirebaseAdmin: FirebaseAdminModule = {
+      apps: [],
+      initializeApp: (_options, name) => ({ name }),
+      credential: { cert: () => ({}) },
+      auth: () => ({
+        setCustomUserClaims: async (uid, claims) => {
+          written.push({ uid, claims });
+        },
+      }),
+    };
+    await applyLudoDebugAdminClaim(
+      fakeFirebaseAdmin,
+      { projectId: "p", clientEmail: "svc@example.test", privateKey: "k" },
+      "uid-admin",
+    );
+    expect(written).toEqual([{ uid: "uid-admin", claims: { ludo_debug_admin: true } }]);
+    expect(written[0].claims).not.toHaveProperty("admin");
   });
 });
 
@@ -68,6 +106,7 @@ describe("admin commands", () => {
     // The API access token was minted from the *refreshed* ID token (the one carrying the claim).
     expect(stored.apiAccessToken?.token).toBe("access-id-admin-claims");
     expect(env.lines.join("\n")).not.toContain("access-");
+    expect(env.lines.join("\n")).toContain("custom claim ludo_debug_admin:true set");
   });
 
   test("dice, grant and expire-turn hit the M2b endpoints with the admin API access token", async () => {

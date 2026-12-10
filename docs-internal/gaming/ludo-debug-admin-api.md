@@ -29,13 +29,21 @@ Every request passes the same guard, in this order:
 2. **Authentication.** `Authorization: Bearer <API access token>` (the token from
    `POST /api/auth/exchange`), verified with `verifyApiToken`. Missing or invalid
    returns `401 ludo_authentication_required`.
-3. **Authorization.** The token's uid must be an admin, otherwise
-   `403 ludo_forbidden_role`. A uid is an admin when it is listed in the
-   `ADMIN_UIDS` env allowlist (comma-separated), or the Firebase user has the
-   custom claim `admin === true`. The claim is read live with firebase-admin
-   `getUser` (not from the token's own `admin` field, which can be hours stale)
-   and cached for at most 60 seconds per uid. Any lookup failure means "not an
-   admin" (fail closed).
+3. **Authorization.** The token's uid must be a Ludo debug admin, otherwise
+   `403 ludo_forbidden_role`. A uid qualifies when its Firebase user has the
+   narrowly scoped custom claim `ludo_debug_admin === true` (what
+   `bun run ludo:admin -- admin bootstrap` sets). Platform admins also qualify:
+   a uid in the `ADMIN_UIDS` env allowlist (comma-separated) or a Firebase user
+   with the platform claim `admin === true`. Claims are read live with
+   firebase-admin `getUser` (not from the API access token, which can be hours
+   stale) and cached for at most 60 seconds per uid. Any lookup failure means
+   "not an admin" (fail closed).
+
+   `ludo_debug_admin` grants nothing else. `POST /api/auth/exchange` only copies
+   the platform `admin` claim into the API access token, so a
+   `ludo_debug_admin` user gets `admin: false` and is rejected by
+   `requireAdmin`, `PUT /api/config/:key` and web `/admin`. Debug tooling must
+   never set the platform `admin` claim.
 4. **Validation.** Bodies are validated strictly (unknown fields are rejected).
    Failures return `400 ludo_invalid_command`.
 
@@ -124,8 +132,8 @@ curl -sS -X POST "$BASE/admin/wallet/grant" \
 | Variable | Meaning |
 | --- | --- |
 | `LUDO_DEBUG_ADMIN_ENABLED` | Set to `false` to turn the admin routes off (404) in `debug`/`staging`. Default enabled. |
-| `ADMIN_UIDS` | Comma-separated admin uid allowlist. |
-| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Needed for the custom-claim check. Without them only `ADMIN_UIDS` admins work. |
+| `ADMIN_UIDS` | Comma-separated platform admin uid allowlist (also allowed here). |
+| `FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` | Needed for the `ludo_debug_admin` / `admin` custom-claim check. Without them only `ADMIN_UIDS` admins work. |
 
 ### Migration
 

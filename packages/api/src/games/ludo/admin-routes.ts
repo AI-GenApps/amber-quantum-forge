@@ -16,7 +16,9 @@
 ///      indistinguishable from not existing.
 ///   2. `Authorization: Bearer <API access token>` verified with
 ///      `verifyApiToken` -> 401 otherwise.
-///   3. The token's uid must be an admin (`admin-auth.ts`) -> 403 otherwise.
+///   3. The token's uid must carry the scoped Firebase claim
+///      `ludo_debug_admin: true` or be a platform admin (`admin-auth.ts`)
+///      -> 403 otherwise.
 ///   4. Strict body/param validation -> 400.
 ///
 /// Every successful action writes one structured `console.info` line

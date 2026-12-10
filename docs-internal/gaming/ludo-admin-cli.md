@@ -94,14 +94,19 @@ bun run ludo:admin -- admin expire-turn <matchId>
 ```
 
 `admin bootstrap` creates (or loads) the dedicated player `cli-admin`, sets the
-Firebase custom claim `admin: true` on it with `firebase-admin`, refreshes its ID
-token so the claim is present, and re-exchanges. It reads `FIREBASE_PROJECT_ID`
+Firebase custom claims to exactly `{ ludo_debug_admin: true }` on it with
+`firebase-admin` (replacing any other custom claims on that user), refreshes its
+ID token so the claim is present, and re-exchanges. `ludo_debug_admin` only
+authorizes the Ludo debug admin endpoints below; it is not the platform `admin`
+claim and does not grant `PUT /api/config/:key` or web `/admin`. Never grant
+`admin: true` to a CLI or test user. It reads `FIREBASE_PROJECT_ID`
 (default `w3dev-games`), `FIREBASE_CLIENT_EMAIL` and `FIREBASE_PRIVATE_KEY` from
 the environment; a private key containing literal `\n` is normalized.
 
 The other three call the debug admin endpoints under
 `/api/games/ludo/<env>/admin/...` with the admin player's **API access token**
-(not a game token). They return 404 in production and 403 for non-admins.
+(not a game token). They return 404 in production, 401 without a valid token,
+and 403 unless the user has `ludo_debug_admin: true` (or is a platform admin).
 
 | Command | Endpoint |
 | --- | --- |

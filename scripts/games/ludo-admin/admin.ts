@@ -30,11 +30,25 @@ export function readAdminCredentials(env: NodeJS.ProcessEnv = process.env): Admi
   };
 }
 
-/** Sets the `admin: true` custom claim. */
+/**
+ * The narrowly scoped Firebase custom claim that authorizes ONLY the Ludo debug
+ * admin endpoints (must match `LUDO_DEBUG_ADMIN_CLAIM` in
+ * packages/api/src/games/ludo/admin-auth.ts). Never set the platform-wide
+ * `admin` claim from debug tooling: that grants production config writes and
+ * web /admin.
+ */
+export const LUDO_DEBUG_ADMIN_CLAIM = "ludo_debug_admin";
+
+/** The exact custom claims bootstrap writes (replaces any existing claims on the CLI user). */
+export const LUDO_DEBUG_ADMIN_CLAIMS: Readonly<Record<string, true>> = Object.freeze({
+  [LUDO_DEBUG_ADMIN_CLAIM]: true,
+});
+
+/** Sets the `ludo_debug_admin: true` custom claim. */
 export type ClaimSetter = (credentials: AdminCredentials, uid: string) => Promise<void>;
 
 /** The slice of firebase-admin used here (the package is not resolvable from scripts/ for types). */
-interface FirebaseAdminModule {
+export interface FirebaseAdminModule {
   apps: ({ name: string } | null)[];
   initializeApp(options: Record<string, unknown>, name: string): { name: string };
   credential: { cert(credentials: AdminCredentials): unknown };
@@ -43,22 +57,31 @@ interface FirebaseAdminModule {
   };
 }
 
-/** firebase-admin is a dependency of packages/api (not hoisted), so resolve it from there. */
-export const setAdminClaim: ClaimSetter = async (credentials, uid) => {
-  const requireFromApi = createRequire(join(REPO_ROOT, "packages/api/package.json"));
-  const firebaseAdmin = requireFromApi("firebase-admin") as FirebaseAdminModule;
+/** Writes exactly `LUDO_DEBUG_ADMIN_CLAIMS` (never `admin`) on `uid`. */
+export async function applyLudoDebugAdminClaim(
+  firebaseAdmin: FirebaseAdminModule,
+  credentials: AdminCredentials,
+  uid: string,
+): Promise<void> {
   const app =
     firebaseAdmin.apps.find((candidate) => candidate?.name === "ludo-admin-cli") ??
     firebaseAdmin.initializeApp(
       { credential: firebaseAdmin.credential.cert(credentials), projectId: credentials.projectId },
       "ludo-admin-cli",
     );
-  await firebaseAdmin.auth(app).setCustomUserClaims(uid, { admin: true });
+  await firebaseAdmin.auth(app).setCustomUserClaims(uid, { ...LUDO_DEBUG_ADMIN_CLAIMS });
+}
+
+/** firebase-admin is a dependency of packages/api (not hoisted), so resolve it from there. */
+export const setLudoDebugAdminClaim: ClaimSetter = async (credentials, uid) => {
+  const requireFromApi = createRequire(join(REPO_ROOT, "packages/api/package.json"));
+  const firebaseAdmin = requireFromApi("firebase-admin") as FirebaseAdminModule;
+  await applyLudoDebugAdminClaim(firebaseAdmin, credentials, uid);
 };
 
 export async function adminBootstrap(
   ctx: Ctx,
-  claimSetter: ClaimSetter = setAdminClaim,
+  claimSetter: ClaimSetter = setLudoDebugAdminClaim,
 ): Promise<void> {
   const credentials = readAdminCredentials();
   const player = ctx.store.get(ADMIN_PLAYER_NAME) ?? (await signUpPlayer(ctx, ADMIN_PLAYER_NAME));
@@ -71,7 +94,7 @@ export async function adminBootstrap(
     stored.isAdmin = true;
   });
   ctx.out(
-    `admin player '${ADMIN_PLAYER_NAME}' ready subject=${player.subject} (custom claim admin:true set)`,
+    `admin player '${ADMIN_PLAYER_NAME}' ready subject=${player.subject} (custom claim ${LUDO_DEBUG_ADMIN_CLAIM}:true set)`,
   );
 }
 

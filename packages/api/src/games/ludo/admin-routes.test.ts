@@ -5,6 +5,7 @@ import { EnvironmentGameTokenVerifier } from "../tokens";
 import {
   FirebaseClaimAdminAuthorizer,
   LUDO_ADMIN_CLAIM_CACHE_TTL_MS,
+  LUDO_DEBUG_ADMIN_CLAIM,
   type LudoAdminAuthorizer,
 } from "./admin-auth";
 import type { LudoEnvironment } from "./contracts";
@@ -522,7 +523,24 @@ describe("FirebaseClaimAdminAuthorizer", () => {
     expect(lookupClaims).toHaveBeenCalledTimes(1); // only for "nobody"
   });
 
-  it("requires admin === true on the Firebase custom claims", async () => {
+  it("accepts the scoped ludo_debug_admin === true claim", async () => {
+    expect(LUDO_DEBUG_ADMIN_CLAIM).toBe("ludo_debug_admin");
+    const claims: Record<string, Record<string, unknown>> = {
+      a: { ludo_debug_admin: true },
+      b: { ludo_debug_admin: "true" },
+      c: { ludo_debug_admin: false },
+      d: { ludoDebugAdmin: true },
+    };
+    const authorizerUnderTest = new FirebaseClaimAdminAuthorizer({
+      lookupClaims: async (uid) => claims[uid] ?? null,
+    });
+    expect(await authorizerUnderTest.isAdmin("a")).toBe(true);
+    expect(await authorizerUnderTest.isAdmin("b")).toBe(false);
+    expect(await authorizerUnderTest.isAdmin("c")).toBe(false);
+    expect(await authorizerUnderTest.isAdmin("d")).toBe(false);
+  });
+
+  it("also accepts platform admins (admin === true) and rejects everyone else", async () => {
     const claims: Record<string, Record<string, unknown>> = {
       a: { admin: true },
       b: { admin: "true" },
