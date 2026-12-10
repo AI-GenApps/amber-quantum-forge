@@ -10,3 +10,6 @@
 | Q6 | Kit follow-ups found while building: none yet. Record any bug or missing helper here and work around it inside this game | Agents | Any task | Open |
 | Q7 | Haptics on web: the kit helper degrades silently in browsers; confirm the owner is fine with no haptics on the web build | Owner | Owner QA | Open |
 | Q8 | Optional later features (not v1): clocks, opening explorer, analysis board, online play, accounts, cloud save | Owner | Post v1 | Parked |
+| Q9 | Master (Cordelia) reply time on a real phone: 241 ms average and 705 ms worst on a desktop CPU (D52). If a phone takes more than about 2 s, lower the node budget or add a worker | Owner, owner QA | Owner QA | Open |
+| Q10 | The puzzle in progress is not saved across an app restart (D54). Add a save field if play-testing shows it matters | Owner | Post v1 | Open |
+| Q11 | Piece silhouettes are drawn by code from hand-written outlines and were only checked as a rasterised glyph sheet (a drawing aid, not app QA). Judge the look of all four piece sets on the board in the browser | Owner | Owner QA | Open |

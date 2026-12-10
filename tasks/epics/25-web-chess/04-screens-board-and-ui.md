@@ -1,7 +1,7 @@
 ---
 epic: 25-web-chess
 task: 04-screens-board-and-ui
-status: todo
+status: in-progress
 commit_scope: chess
 depends_on: [01, 02, 03]
 estimate: XL
@@ -44,17 +44,17 @@ reference. Key facts:
 
 ## Implementation Checklist
 
-- [ ] `src/theme/tokens.ts`, `styles.ts`, `fonts.ts`: tokens, CSS injection, font-face declarations, high-contrast and reduced-motion variants.
-- [ ] Fonts: fetch the OFL sources into `/Users/ashutosh/Dev/W3DevMobile/aqf-wt/scratch/chess/`, subset to Latin and convert to woff2 (record the tooling), copy to `public/fonts/`, delete the scratch files afterwards.
-- [ ] `src/board/Board.tsx`, `Square.tsx`, `pieces/*.tsx`, `themes.ts`, `layout.ts`, `input.ts`: SVG board, 6 Staunton piece paths, 4 board themes, 4 piece sets, move input state machine (select, move, drag, promote, deselect), highlights, flip, coordinates, keyboard focus ring.
-- [ ] `src/game/GameScreen.tsx`, `MoveList.tsx`, `CapturedTray.tsx`, `ResultSheet.tsx`, `PromotionSheet.tsx`, `ai-runner.ts`: play vs AI and pass-and-play, hints (3), takebacks, resign with confirm, draw offer, autosave and resume, rated or casual marker.
-- [ ] `src/puzzles/ChaptersScreen.tsx`, `PuzzleListScreen.tsx`, `PuzzleScreen.tsx`: chapters with lock state, 15-puzzle grid with stars, the puzzle flow using `checkPuzzleMove` and `puzzleReply`, hints, show solution, next puzzle, star award.
-- [ ] `src/daily/DailyScreen.tsx`, `ArchiveScreen.tsx`: today's puzzle, streak and freeze, medallion, archive tabs, share.
-- [ ] `src/screens/{Boot,Home,PlaySetup,Statistics,History,Replay,Settings,HowTo,About}Screen.tsx` and `src/app/{App,routes,boot}.tsx`: navigation with the kit router, boot sequence, settings rows listed in `product.md`, history replay with step controls and PGN export.
-- [ ] `src/art/slots.ts` and code-drawn fallbacks for all 13 slots (portrait placeholders drawn as initial medallions, backdrops as gradients and board grain).
-- [ ] `src/strings.ts` for all user-visible copy; no hard-coded strings in components.
-- [ ] Accessibility: labels, live region, focus trap and restore for sheets, 44 px targets, keyboard shortcuts, reduced motion and high contrast respected.
-- [ ] Update `main.tsx` to the full app (injecting kit styles, game styles, services, router, lifecycle with portrait lock).
+- [x] `src/theme/tokens.ts`, `styles.ts`, `fonts.ts`: tokens, CSS injection, font-face declarations, high-contrast and reduced-motion variants.
+- [x] Fonts: fetch the OFL sources into `/Users/ashutosh/Dev/W3DevMobile/aqf-wt/scratch/chess/`, subset to Latin and convert to woff2 (record the tooling), copy to `public/fonts/`, delete the scratch files afterwards.
+- [x] `src/board/Board.tsx`, `Square.tsx`, `pieces/*.tsx`, `themes.ts`, `layout.ts`, `input.ts`: SVG board, 6 Staunton piece paths, 4 board themes, 4 piece sets, move input state machine (select, move, drag, promote, deselect), highlights, flip, coordinates, keyboard focus ring.
+- [x] `src/game/GameScreen.tsx`, `MoveList.tsx`, `CapturedTray.tsx`, `ResultSheet.tsx`, `PromotionSheet.tsx`, `ai-runner.ts`: play vs AI and pass-and-play, hints (3), takebacks, resign with confirm, draw offer, autosave and resume, rated or casual marker.
+- [x] `src/puzzles/ChaptersScreen.tsx`, `PuzzleListScreen.tsx`, `PuzzleScreen.tsx`: chapters with lock state, 15-puzzle grid with stars, the puzzle flow using `checkPuzzleMove` and `puzzleReply`, hints, show solution, next puzzle, star award.
+- [x] `src/daily/DailyScreen.tsx`, `ArchiveScreen.tsx`: today's puzzle, streak and freeze, medallion, archive tabs, share.
+- [x] `src/screens/{Boot,Home,PlaySetup,Statistics,History,Replay,Settings,HowTo,About}Screen.tsx` and `src/app/{App,routes,boot}.tsx`: navigation with the kit router, boot sequence, settings rows listed in `product.md`, history replay with step controls and PGN export.
+- [x] `src/art/slots.ts` and code-drawn fallbacks for all 13 slots (portrait placeholders drawn as initial medallions, backdrops as gradients and board grain).
+- [x] `src/strings.ts` for all user-visible copy; no hard-coded strings in components.
+- [x] Accessibility: labels, live region, focus trap and restore for sheets, 44 px targets, keyboard shortcuts, reduced motion and high contrast respected.
+- [x] Update `main.tsx` to the full app (injecting kit styles, game styles, services, router, lifecycle with portrait lock).
 
 ## Files Touched
 
@@ -65,16 +65,16 @@ reference. Key facts:
 
 ## Acceptance Criteria
 
-- [ ] Rendering: the start position renders 32 pieces on 64 squares for every board theme and piece set; flip reverses the squares; coordinates toggle.
-- [ ] Input: tap-tap and drag both play legal moves; an illegal drop returns the piece; promotion picker offers Q, R, B, N and applies the choice; castling by king-two-squares and by tapping the rook; en passant capture removes the right pawn; check ring shows; legal-move dots match `legalMoves`; keyboard play (arrows, Enter, Escape, U, H, F) completes a game.
-- [ ] Game flow: a full scripted game vs each persona plays to a result with the injected zero delay; takeback and hint mark the game casual; resign confirm; the draw offer rule from `product.md`; autosave and resume restores the exact position and options; pass-and-play with and without flip.
-- [ ] Puzzle flow: all 60 puzzles are solved by a scripted player in the test (using the authored solutions); a wrong move slides back with no star penalty; hints update stars; chapters lock and unlock at 24 / 60 / 105 stars; best-of star semantics.
-- [ ] Daily and archive: today's puzzle matches `dailyPuzzle(today)`; solving updates the streak; archive solves never change it; share text is produced.
-- [ ] Every screen in `product.md` mounts without errors and offers a way back; Android back closes the top sheet, then pops, then asks before exit from Home; unlocks celebrate once.
-- [ ] Accessibility: token contrast test passes for all themes and sets and high contrast; every interactive element has an accessible name and a target of at least 44 px (asserted from tokens and style rules); the live region announces moves, check, results and puzzle feedback; focus is trapped in sheets and restored; reduced motion disables tweens (animation duration tokens become 0).
-- [ ] Fonts: both woff2 files exist, are at most 120 KB, ship with `OFL.txt`, and `index.html` preloads them; no text rule falls back to a platform font (a test inspects the font stacks).
-- [ ] Every art slot renders its code-drawn fallback when no file is present; all copy comes from `strings.ts`.
-- [ ] `vite build` succeeds and the JS gzip size is reported (budget enforced in task 08); no file exceeds 300 lines; no `any`; all verification commands below pass.
+- [x] Rendering: the start position renders 32 pieces on 64 squares for every board theme and piece set; flip reverses the squares; coordinates toggle.
+- [x] Input: tap-tap and drag both play legal moves; an illegal drop returns the piece; promotion picker offers Q, R, B, N and applies the choice; castling by king-two-squares and by tapping the rook; en passant capture removes the right pawn; check ring shows; legal-move dots match `legalMoves`; keyboard play (arrows, Enter, Escape, U, H, F) completes a game.
+- [x] Game flow: a full scripted game vs each persona plays to a result with the injected zero delay; takeback and hint mark the game casual; resign confirm; the draw offer rule from `product.md`; autosave and resume restores the exact position and options; pass-and-play with and without flip.
+- [x] Puzzle flow: all 60 puzzles are solved by a scripted player in the test (using the authored solutions); a wrong move slides back with no star penalty; hints update stars; chapters lock and unlock at 24 / 60 / 105 stars; best-of star semantics.
+- [x] Daily and archive: today's puzzle matches `dailyPuzzle(today)`; solving updates the streak; archive solves never change it; share text is produced.
+- [x] Every screen in `product.md` mounts without errors and offers a way back; Android back closes the top sheet, then pops, then asks before exit from Home; unlocks celebrate once.
+- [x] Accessibility: token contrast test passes for all themes and sets and high contrast; every interactive element has an accessible name and a target of at least 44 px (asserted from tokens and style rules); the live region announces moves, check, results and puzzle feedback; focus is trapped in sheets and restored; reduced motion disables tweens (animation duration tokens become 0).
+- [x] Fonts: both woff2 files exist, are at most 120 KB, ship with `OFL.txt`, and `index.html` preloads them; no text rule falls back to a platform font (a test inspects the font stacks).
+- [x] Every art slot renders its code-drawn fallback when no file is present; all copy comes from `strings.ts`.
+- [x] `vite build` succeeds and the JS gzip size is reported (budget enforced in task 08); no file exceeds 300 lines; no `any`; all verification commands below pass.
 
 ## Verification Commands
 
