@@ -1,6 +1,6 @@
 # Epic 25 — Chess (full v1 web game)
 
-Status: in progress (tasks 00 to 04 built; task 05 built, awaiting review; task 06 built, awaiting review; tasks 07 to 08 planned; owner browser QA remains)
+Status: in progress (tasks 00 to 04 built; task 05 built, awaiting review; task 06 built, awaiting review; task 07 in progress (built, awaiting review); task 08 planned; owner browser QA remains)
 
 ## Purpose
 
@@ -107,7 +107,7 @@ placeholders for every other slot. The owner does browser QA after task 08.
 | 04 | All screens, SVG board and Staunton pieces, design tokens, fonts and accessibility | agent | [x] |
 | 05 | CC0 audio, haptics, motion polish, onboarding and how-to-play | agent | [x] |
 | 06 | Integrate reviewed art from the art inbox | agent | [x] |
-| 07 | Capacitor Android/iOS projects, icons and splash | agent | [ ] |
+| 07 | Capacitor Android/iOS projects, icons and splash | agent | [x] |
 | 08 | Release readiness, budgets, knowledge base and owner QA checklist | agent | [ ] |
 
 ## Verification gate (every code task)

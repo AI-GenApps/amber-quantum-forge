@@ -1,7 +1,7 @@
 ---
 epic: 25-web-chess
 task: 07-capacitor-packaging
-status: todo
+status: in-progress
 commit_scope: chess
 depends_on: [04, 05, 06]
 estimate: M
@@ -49,13 +49,13 @@ and prove the configuration.
 
 ## Implementation Checklist
 
-- [ ] `bun run --filter '@web-games/chess' build`, then from `apps-games/chess` run `bunx cap add android` and `bunx cap add ios`; keep the generated project files.
-- [ ] `scripts/render-brand-sources.ts` (re-runnable, listed in `tsconfig.json` include): writes `resources/*.png` from the accepted art master or the code-drawn fallback.
-- [ ] `bunx capacitor-assets generate --android --ios` (icons, adaptive icons, splash light and dark); keep `resources/` as the single source.
-- [ ] Set orientation in `AndroidManifest.xml` and `Info.plist`; set display name "Chess", ids `app.w3dev.chess`, version name `0.1.0` / code 1 (Android) and marketing version 0.1.0 / build 1 (iOS); status bar style and launch background to walnut `#2A1B12`.
-- [ ] `bunx cap sync`; save the command output under `.agents/resources/2026-12-10/web-games/chess/07/cap-sync.log` (strip absolute home paths).
-- [ ] Tests (below) and an evidence README listing commands, versions of `@capacitor/cli` and `@capacitor/assets`, which icon path was used, file counts, and the statement that no Gradle, Xcode, JDK, simulator or device command was run.
-- [ ] Update `assets-index.md` (icon and splash status) and `decisions-log.md` if anything deviates.
+- [x] `bun run --filter '@web-games/chess' build`, then from `apps-games/chess` run `bunx cap add android` and `bunx cap add ios`; keep the generated project files.
+- [x] `scripts/render-brand-sources.ts` (re-runnable, listed in `tsconfig.json` include): writes `resources/*.png` from the accepted art master or the code-drawn fallback.
+- [x] `bunx capacitor-assets generate --android --ios` (icons, adaptive icons, splash light and dark); keep `resources/` as the single source.
+- [x] Set orientation in `AndroidManifest.xml` and `Info.plist`; set display name "Chess", ids `app.w3dev.chess`, version name `0.1.0` / code 1 (Android) and marketing version 0.1.0 / build 1 (iOS); status bar style and launch background to walnut `#2A1B12`.
+- [x] `bunx cap sync`; save the command output under `.agents/resources/2026-12-10/web-games/chess/07/cap-sync.log` (strip absolute home paths).
+- [x] Tests (below) and an evidence README listing commands, versions of `@capacitor/cli` and `@capacitor/assets`, which icon path was used, file counts, and the statement that no Gradle, Xcode, JDK, simulator or device command was run.
+- [x] Update `assets-index.md` (icon and splash status) and `decisions-log.md` if anything deviates.
 
 ## Files Touched
 
@@ -66,13 +66,13 @@ and prove the configuration.
 
 ## Acceptance Criteria
 
-- [ ] `android/` and `ios/` exist with the Capacitor 8 structure; a test asserts the Android `applicationId` and `namespace` and the iOS bundle identifier equal `app.w3dev.chess`, the app name is "Chess" in `strings.xml` and `Info.plist`, versions are 0.1.0, and `capacitor.config.ts` still has no `server.url`.
-- [ ] Portrait only: the manifest has `android:screenOrientation="portrait"`; `Info.plist` lists only portrait orientations for iPhone and iPad.
-- [ ] Icons: the Android `mipmap-*` launcher icons (all five densities, round and adaptive foreground) and the iOS `AppIcon.appiconset` (1024 marketing icon present, no alpha) exist and are non-empty; splash assets exist for light and dark; `resources/` holds the five source PNGs at the stated sizes (the test reads PNG headers).
-- [ ] The synced web copy matches `dist` (the test compares the `index.html` hash after a build, skipped with a clear message only if `dist` is absent) and neither `capacitor.config.json` contains `server.url`.
-- [ ] No Gradle build, Xcode, JDK install, simulator or device command was run (stated in the evidence README).
-- [ ] Committed platform folders contain no build output, no `local.properties`, no keystores.
-- [ ] All verification commands below pass.
+- [x] `android/` and `ios/` exist with the Capacitor 8 structure; a test asserts the Android `applicationId` and `namespace` and the iOS bundle identifier equal `app.w3dev.chess`, the app name is "Chess" in `strings.xml` and `Info.plist`, versions are 0.1.0, and `capacitor.config.ts` still has no `server.url`.
+- [x] Portrait only: the manifest has `android:screenOrientation="portrait"`; `Info.plist` lists only portrait orientations for iPhone and iPad.
+- [x] Icons: the Android `mipmap-*` launcher icons (all five densities, round and adaptive foreground) and the iOS `AppIcon.appiconset` (1024 marketing icon present, no alpha) exist and are non-empty; splash assets exist for light and dark; `resources/` holds the five source PNGs at the stated sizes (the test reads PNG headers).
+- [x] The synced web copy matches `dist` (the test compares the `index.html` hash after a build, skipped with a clear message only if `dist` is absent) and neither `capacitor.config.json` contains `server.url`.
+- [x] No Gradle build, Xcode, JDK install, simulator or device command was run (stated in the evidence README).
+- [x] Committed platform folders contain no build output, no `local.properties`, no keystores.
+- [x] All verification commands below pass.
 
 ## Verification Commands
 
