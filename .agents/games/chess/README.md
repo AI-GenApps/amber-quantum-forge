@@ -46,4 +46,4 @@ every decision or number change is updated here in the same commit as the code. 
 | QA | Agents run headless checks only; the owner does browser QA from `.agents/resources/2026-12-10/web-games/chess/qa-checklist.md` (written in task 08) |
 | Epic | [`tasks/epics/25-web-chess`](../../../tasks/epics/25-web-chess/STATUS.md) |
 | Shared kit | [`.agents/games/web-games-kit/`](../web-games-kit/README.md) |
-| Status (2026-12-10) | Task 00 built: both packages scaffolded, registered and wired into CI, knowledge base and epic task files written. Tasks 01 to 08 are planned |
+| Status (2026-12-10) | Tasks 00 to 03 built (scaffold, rules and AI, puzzles and daily, progression: stars, Elo, streak, history, versioned save). Tasks 04 to 08 are planned |

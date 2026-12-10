@@ -1,7 +1,7 @@
 ---
 epic: 25-web-chess
 task: 03-progression-elo-and-save
-status: todo
+status: in-progress
 commit_scope: chess
 depends_on: [01, 02]
 estimate: L
@@ -41,16 +41,16 @@ Read first: `.agents/games/chess/economy.md` (every number), `product.md` (modes
 
 ## Implementation Checklist
 
-- [ ] `chess-core/src/progress/stars.ts`: `starsFor(hints)`, `totalStars(results)`, `chapterUnlocked`, `unlockedThemes`, `nextUnlock`.
-- [ ] `chess-core/src/progress/rating.ts`: `expectedScore`, `applyResult(rating, games, opponent, score)`, `isRated(options)`, K schedule, floor, peak tracking.
-- [ ] `chess-core/src/progress/stats.ts`: record a finished game (per difficulty win/draw/loss, longest game, fastest win) and a puzzle result (best time, stars, attempts).
-- [ ] `chess-core/src/progress/streak.ts` and `daily.ts` additions: `recordDaily(state, date)`, `recordArchive`, freeze accrual by ISO week, medallion award once per tier, backwards clock safety (never lowers a streak, never re-awards).
-- [ ] `chess-core/src/progress/history.ts`: `addFinishedGame(history, game)` capped at 30 (oldest dropped), PGN stored with result, date, opponent, move count.
-- [ ] `chess-core/src/progress/share.ts`: daily share text exactly as in `product.md` (no spoiler, no URL), PGN share text.
-- [ ] `apps-games/chess/src/save/schema.ts`: the typed save v1, defaults, `validateSave` that coerces or drops invalid fields; `migrations.ts` with a v0 to v1 migration fixture (an old shape without history or medallions) and a loop that rejects unknown future versions safely (keeps a backup key).
-- [ ] `apps-games/chess/src/save/store.ts`: load, debounced autosave, `reset` (two-step confirm is a UI concern), quota and parse error handling that falls back to defaults without throwing.
-- [ ] `apps-games/chess/src/state/` selectors that combine core progress and the save (`useProgress` equivalents as plain functions plus a small signal store), no screens.
-- [ ] Tests as in Acceptance Criteria; economy constants in code (`economy.ts`) are asserted against `economy.md` by `test/economy-sync.test.ts` (parses the tables).
+- [x] `chess-core/src/progress/stars.ts`: `starsFor(hints)`, `totalStars(results)`, `chapterUnlocked`, `unlockedThemes`, `nextUnlock`.
+- [x] `chess-core/src/progress/rating.ts`: `expectedScore`, `applyResult(rating, games, opponent, score)`, `isRated(options)`, K schedule, floor, peak tracking.
+- [x] `chess-core/src/progress/stats.ts`: record a finished game (per difficulty win/draw/loss, longest game, fastest win) and a puzzle result (best time, stars, attempts).
+- [x] `chess-core/src/progress/streak.ts` and `daily.ts` additions: `recordDaily(state, date)`, `recordArchive`, freeze accrual by ISO week, medallion award once per tier, backwards clock safety (never lowers a streak, never re-awards).
+- [x] `chess-core/src/progress/history.ts`: `addFinishedGame(history, game)` capped at 30 (oldest dropped), PGN stored with result, date, opponent, move count.
+- [x] `chess-core/src/progress/share.ts`: daily share text exactly as in `product.md` (no spoiler, no URL), PGN share text.
+- [x] `apps-games/chess/src/save/schema.ts`: the typed save v1, defaults, `validateSave` that coerces or drops invalid fields; `migrations.ts` with a v0 to v1 migration fixture (an old shape without history or medallions) and a loop that rejects unknown future versions safely (keeps a backup key).
+- [x] `apps-games/chess/src/save/store.ts`: load, debounced autosave, `reset` (two-step confirm is a UI concern), quota and parse error handling that falls back to defaults without throwing.
+- [x] `apps-games/chess/src/state/` selectors that combine core progress and the save (`useProgress` equivalents as plain functions plus a small signal store), no screens.
+- [x] Tests as in Acceptance Criteria; economy constants in code (`economy.ts`) are asserted against `economy.md` by `test/economy-sync.test.ts` (parses the tables).
 
 ## Files Touched
 
@@ -63,15 +63,15 @@ Read first: `.agents/games/chess/economy.md` (every number), `product.md` (modes
 
 ## Acceptance Criteria
 
-- [ ] Stars: all three star outcomes, best-of semantics, `Show solution` counts as 2 or more hints, total of 180 when every puzzle is 3 stars, thresholds 24 / 60 / 105 unlock exactly at the value and not one below, chapters stay unlocked once reached, cosmetics unlock at the table values.
-- [ ] Rating: table-driven tests for expected score and updates (equal ratings win +16 at K 32, draw 0, loss -16; a rated loss at the floor stays 100); K switches after exactly 20 rated games; casual games (hint, takeback, pass-and-play) never change the rating; resign is a loss; rounding half away from zero; peak tracked.
-- [ ] Stats: per-difficulty counters, longest game, fastest win, puzzle best time and attempts; 200 random game results never produce negative or inconsistent totals.
-- [ ] Streak: consecutive days, one missed day with a freeze keeps the streak and spends the freeze, one missed day without a freeze resets, two missed days reset, a new ISO week grants one freeze (cap 1), archive solves never change the streak, medallions awarded once at 3 / 7 / 14 / 30 / 60 / 100, a backwards clock never lowers or re-awards, a 400-day simulation with random misses keeps every invariant.
-- [ ] History: 31 finished games keep 30 and drop the oldest; stored PGN re-imports to the same move list.
-- [ ] Share: daily text matches the format in `product.md` for stars 1 to 3, contains no solution and no URL.
-- [ ] Save: defaults on first run, round trip, autosave debounce (fake timers), v0 fixture migrates to v1 without data loss, an unknown future version falls back safely and keeps a backup, corrupt JSON and wrong types fall back to defaults field by field, quota errors do not throw, reset restores defaults.
-- [ ] `economy-sync.test.ts` fails if `economy.md` and the constants disagree on any unlock, K, floor, start rating, medallion or cosmetic threshold.
-- [ ] Core purity and size limits hold; all verification commands below pass.
+- [x] Stars: all three star outcomes, best-of semantics, `Show solution` counts as 2 or more hints, total of 180 when every puzzle is 3 stars, thresholds 24 / 60 / 105 unlock exactly at the value and not one below, chapters stay unlocked once reached, cosmetics unlock at the table values.
+- [x] Rating: table-driven tests for expected score and updates (equal ratings win +16 at K 32, draw 0, loss -16; a rated loss at the floor stays 100); K switches after exactly 20 rated games; casual games (hint, takeback, pass-and-play) never change the rating; resign is a loss; rounding half away from zero; peak tracked.
+- [x] Stats: per-difficulty counters, longest game, fastest win, puzzle best time and attempts; 200 random game results never produce negative or inconsistent totals.
+- [x] Streak: consecutive days, one missed day with a freeze keeps the streak and spends the freeze, one missed day without a freeze resets, two missed days reset, a new ISO week grants one freeze (cap 1), archive solves never change the streak, medallions awarded once at 3 / 7 / 14 / 30 / 60 / 100, a backwards clock never lowers or re-awards, a 400-day simulation with random misses keeps every invariant.
+- [x] History: 31 finished games keep 30 and drop the oldest; stored PGN re-imports to the same move list.
+- [x] Share: daily text matches the format in `product.md` for stars 1 to 3, contains no solution and no URL.
+- [x] Save: defaults on first run, round trip, autosave debounce (fake timers), v0 fixture migrates to v1 without data loss, an unknown future version falls back safely and keeps a backup, corrupt JSON and wrong types fall back to defaults field by field, quota errors do not throw, reset restores defaults.
+- [x] `economy-sync.test.ts` fails if `economy.md` and the constants disagree on any unlock, K, floor, start rating, medallion or cosmetic threshold.
+- [x] Core purity and size limits hold; all verification commands below pass.
 
 ## Verification Commands
 

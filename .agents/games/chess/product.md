@@ -69,7 +69,7 @@ pressure is the optional daily streak, softened by a weekly freeze.
 
 The daily puzzle is deterministic for a date and the same for everyone on that date (generator version
 `ch-daily-1`, rules in `content-plan.md`). The 30 previous dates are playable from the Archive; archive
-solves count in statistics and the puzzle's own stars but never change the streak. Daily and archive
+solves count in the daily statistics and keep their own best stars and time, but never change the streak. Daily and archive
 solves never add to the total stars used for unlocks (they replay the 60 puzzles), only to the daily
 statistics and medallions. The in-progress daily position is saved.
 
@@ -85,7 +85,7 @@ Mate in two
 Streak 7
 ```
 
-No URL, no spoilers (the solution is never in the text). PGN share sends the PGN text.
+One star reads `1 star`. The streak line appears only when the streak is above 0. No URL, no spoilers (the solution is never in the text). PGN share sends the PGN text.
 
 ## Screens (16)
 

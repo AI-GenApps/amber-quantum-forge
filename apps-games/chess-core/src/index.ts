@@ -67,6 +67,24 @@ export {
   weekdayChapter,
   weekdayIndex,
 } from "./daily";
+export type { Cosmetic, Medallion } from "./economy";
+export {
+  BOARD_THEMES,
+  CHAPTER_UNLOCK_STARS,
+  DEFAULT_BOARD_THEME,
+  DEFAULT_PIECE_SET,
+  FREEZE_CAP,
+  HISTORY_LIMIT,
+  K_EARLY,
+  K_EARLY_GAMES,
+  K_LATER,
+  MAX_STARS,
+  MEDALLIONS,
+  OPPONENT_RATINGS,
+  PIECE_SETS,
+  RATING_FLOOR,
+  START_RATING,
+} from "./economy";
 export type { FenError, FenErrorCode, FenResult } from "./fen";
 export { createPosition, parseFen, START_FEN, toFen } from "./fen";
 export type {
@@ -83,6 +101,93 @@ export type { ExportOptions, PgnError, PgnErrorCode, PgnImport, PgnTags } from "
 export { exportPgn, importPgn } from "./pgn";
 export type { Undo } from "./position";
 export { makeMove, unmakeMove } from "./position";
+export type {
+  DailyKind,
+  DailyOutcome,
+  DailyProgress,
+  DailyResult,
+  DailyResults,
+  DailySolve,
+} from "./progress/daily";
+export {
+  archiveSolved,
+  classifyDate,
+  dailiesSolved,
+  solveDaily,
+} from "./progress/daily";
+export type { HistoryMeta, HistoryOpponent, HistoryRecord } from "./progress/history";
+export { addFinishedGame, buildHistoryRecord, historySans, pgnDate } from "./progress/history";
+export type { GameOptions, RatingState, RatingUpdate, Score } from "./progress/rating";
+export {
+  applyRated,
+  applyResult,
+  expectedScore,
+  initialRating,
+  isRated,
+  kFactor,
+  roundHalfAway,
+} from "./progress/rating";
+export type { DailyShareInput } from "./progress/share";
+export { dailyShareText, formatDuration, objectiveGoal, pgnShareText } from "./progress/share";
+export type {
+  NextUnlock,
+  StarCount,
+  StarResult,
+  StarResults,
+  Unlock,
+  UnlockedThemes,
+  UnlockKind,
+} from "./progress/stars";
+export {
+  ALL_UNLOCKS,
+  bestStars,
+  chapterSolved,
+  chapterStars,
+  chapterUnlocked,
+  nextUnlock,
+  puzzleStars,
+  SHOW_SOLUTION_HINTS,
+  starsFor,
+  totalStars,
+  unlockedChapters,
+  unlockedThemes,
+  unlocksReached,
+} from "./progress/stars";
+export type {
+  DifficultyRecord,
+  FinishedGameInfo,
+  GameStats,
+  OpponentRecords,
+  Outcome,
+  PuzzleAttempt,
+  PuzzleResult,
+  PuzzleResults,
+} from "./progress/stats";
+export {
+  emptyGameStats,
+  emptyPuzzleResult,
+  fullMoves,
+  gamesTotal,
+  gamesVsAi,
+  outcomeFor,
+  PERSONA_IDS,
+  playerMoves,
+  recordCount,
+  recordGame,
+  recordPuzzle,
+} from "./progress/stats";
+export type { StreakEvent, StreakEventKind, StreakState, StreakUpdate } from "./progress/streak";
+export {
+  displayStreak,
+  emptyStreak,
+  freezeAvailable,
+  medallionsFor,
+  nextMedallion,
+  recordArchive,
+  recordDaily,
+  refreshFreeze,
+  weekStart,
+} from "./progress/streak";
 export type { Rng } from "./rng";
 export { fnv1a, mulberry32, nextInt } from "./rng";
 export type { SanError, SanErrorCode, SanResult } from "./san";
