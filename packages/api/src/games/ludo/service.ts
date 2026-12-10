@@ -344,7 +344,7 @@ export async function joinMatch(
   // `matchmaking-service.ts`'s tier-aware grouping).
   // The escrow lookup (one primary-key read) comes first, so a free-play
   // join never pays for the replay/seat-count read below.
-  let coinEntryFee: number | null = null;
+  let coinEntry: { fee: number; attempt: number } | null = null;
   const economyStore = input.bot === undefined ? dependencies.economyStore : undefined;
   const escrow = economyStore ? await economyStore.getEscrow(environment, input.matchId) : null;
   if (escrow && escrow.status === "held") {
@@ -362,7 +362,7 @@ export async function joinMatch(
     );
     if (!alreadyJoined) {
       const entryFee = Math.floor(escrow.pot / seatCount);
-      const applied = await debitCoinStakeEntry(
+      const attempt = await debitCoinStakeEntry(
         dependencies,
         environment,
         input.matchId,
@@ -371,7 +371,7 @@ export async function joinMatch(
       );
       // Only a debit this call actually applied may be rolled back below:
       // a replay means a concurrent join with the same key owns the fee.
-      if (applied) coinEntryFee = entryFee;
+      if (attempt !== null) coinEntry = { fee: entryFee, attempt };
     }
   }
 
@@ -467,13 +467,14 @@ export async function joinMatch(
     // join (same idempotency key) can seat them while this call loses the
     // revision race, and refunding then would let them play for free while
     // the escrow pot still counts their fee (ludo-e2e r3 review B2).
-    if (coinEntryFee !== null && !(await isSubjectSeated(store, environment, input))) {
+    if (coinEntry !== null && !(await isSubjectSeated(store, environment, input))) {
       await rollbackCoinStakeEntry(
         dependencies,
         environment,
         input.matchId,
         input.subject,
-        coinEntryFee,
+        coinEntry.fee,
+        coinEntry.attempt,
       );
     }
     throw cause;

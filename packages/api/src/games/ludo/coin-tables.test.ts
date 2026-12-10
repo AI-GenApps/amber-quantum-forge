@@ -488,6 +488,37 @@ describe("Coin-stake tables: join rollback (ludo-e2e r3 review B2)", () => {
     expect(refunds).toHaveLength(0);
   });
 
+  it("pays out a finished match joined after a refunded join from exactly one net entry each", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    const matchId = await waitingCoinMatch(store, economyStore);
+    const input = { subject: "guest", matchId, idempotencyKey: "guest-join" };
+    await expect(
+      joinMatch(
+        racingStore(store, async () => undefined, 3),
+        ENVIRONMENT,
+        input,
+        {
+          economyStore,
+        },
+      ),
+    ).rejects.toBeInstanceOf(LudoStorageError);
+    expect(await balanceOf(economyStore, "guest")).toBe(LOW_TIER.entryFee);
+    await joinMatch(store, ENVIRONMENT, input, { economyStore });
+    expect(await balanceOf(economyStore, "guest")).toBe(0);
+
+    const subjects = ["host", "guest"];
+    const final = await playToFinished(store, economyStore, matchId, subjects, 10);
+    expect(final.status).toBe("finished");
+    const pot = LOW_TIER.entryFee * 2;
+    const winnerShare = pot - Math.round((pot * LOW_TIER.rakePercentOfGrossPot) / 100);
+    const winner = subjects[final.winnerOrder[0]];
+    const loser = subjects.find((s) => s !== winner) as string;
+    expect(await balanceOf(economyStore, winner)).toBe(winnerShare);
+    expect(await balanceOf(economyStore, loser)).toBe(0);
+    expect((await economyStore.getEscrow(ENVIRONMENT, matchId))?.status).toBe("paid_out");
+  });
+
   it("still refunds the entry fee when the failed join left the player unseated", async () => {
     const store = new InMemoryLudoStore();
     const economyStore = new InMemoryLudoEconomyStore();
