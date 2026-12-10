@@ -8,6 +8,7 @@ library;
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:ludo_rules/ludo_rules.dart';
 
 import '../net/ludo_match_models.dart' show LudoMode;
@@ -534,7 +535,7 @@ class _FriendsSetupSheetState extends State<FriendsSetupSheet> {
   }
 
   void _submitJoin() {
-    final code = _codeController.text.trim().toUpperCase();
+    final code = normalizeLudoRoomCode(_codeController.text);
     if (code.isEmpty) return;
     Navigator.of(context).pop(LudoFriendsJoinChoice(roomCode: code));
   }
@@ -643,6 +644,18 @@ class _FriendsSetupSheetState extends State<FriendsSetupSheet> {
           key: const Key('friends-setup-code-field'),
           controller: _codeController,
           textCapitalization: TextCapitalization.characters,
+          // Room codes are 6 chars of A-Z/0-9. iOS predictive text and
+          // autocorrect otherwise append words (seen on device: "ZZZZZZ TV").
+          autocorrect: false,
+          enableSuggestions: false,
+          smartDashesType: SmartDashesType.disabled,
+          smartQuotesType: SmartQuotesType.disabled,
+          keyboardType: TextInputType.visiblePassword,
+          inputFormatters: [
+            _UpperCaseFormatter(),
+            FilteringTextInputFormatter.allow(RegExp('[A-Z0-9]')),
+            LengthLimitingTextInputFormatter(ludoRoomCodeLength),
+          ],
           textAlign: TextAlign.center,
           style: LudoTextStyles.displaySmall.copyWith(
             fontSize: 22,
@@ -680,4 +693,24 @@ class _FriendsSetupSheetState extends State<FriendsSetupSheet> {
       ),
     ),
   ];
+}
+
+/// Length of a server-issued room code (packages/api room-service.ts).
+const int ludoRoomCodeLength = 6;
+
+/// Uppercases and strips anything that cannot be part of a room code
+/// (spaces, punctuation, words appended by predictive text).
+String normalizeLudoRoomCode(String raw) {
+  final cleaned = raw.toUpperCase().replaceAll(RegExp('[^A-Z0-9]'), '');
+  return cleaned.length > ludoRoomCodeLength
+      ? cleaned.substring(0, ludoRoomCodeLength)
+      : cleaned;
+}
+
+class _UpperCaseFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) => newValue.copyWith(text: newValue.text.toUpperCase());
 }

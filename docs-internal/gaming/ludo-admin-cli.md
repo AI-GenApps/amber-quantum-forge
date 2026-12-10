@@ -114,6 +114,16 @@ and 403 unless the user has `ludo_debug_admin: true` (or is a platform admin).
 | `admin grant --subject ...` | `POST /admin/wallet/grant {subject, coins?, diamonds?}` |
 | `admin expire-turn <matchId>` | `POST /admin/matches/:matchId/expire-turn {}` |
 
+There is no `match surrender` command: a server-side surrender/leave is deferred
+to Run 2. To end a seat in a room (direct-origin) match, run
+`admin expire-turn <matchId>` repeatedly. Each call times out whichever seat
+currently holds the turn, and a seat that misses three turns in a row is
+forfeited (in a 2-seat match the other seat then wins). The other seats' misses
+count too, so let them act between calls (for example with `play --until
+turns:1`) if a specific seat must be the one that forfeits. Matchmaking-origin
+seats are bot-filled instead of forfeited. Check progress with
+`match show <matchId> --admin`.
+
 ### Phone (iPhone 12, physical device)
 
 ```bash
