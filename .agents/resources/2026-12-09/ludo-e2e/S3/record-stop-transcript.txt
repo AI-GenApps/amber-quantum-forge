@@ -1,0 +1,12 @@
+Error (COMMAND_FAILED): iOS runner session exited during recording
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxhhjt4d-8d8c4672
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G3/requests/b7d97ea41b249613.ndjson
+Error (COMMAND_FAILED): iOS runner session exited during recording
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxhhkkcl-11914807
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G3/requests/2b1aab8d7fb1b9fa.ndjson
+Error (COMMAND_FAILED): iOS runner session restarted during recording
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxhhltwu-1b1a4623
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G3/requests/e1eaeb639aa2fafc.ndjson

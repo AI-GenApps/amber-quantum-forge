@@ -1,6 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts phone deeplink "H6HN6N" --session "G3"
-error: agent-device open failed (exit 1): Error (COMMAND_FAILED): iOS runner session exited during recording
-Hint: Retry with --debug and inspect diagnostics log for details.
-Diagnostic ID: mxhd5am0-a4cbdc7c
-Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G3/requests/c0173a976fe8343b.ndjson
-error: script "ludo:admin" exited with code 1

@@ -11,7 +11,7 @@ Snapshot: 17 nodes
         @e8 [button] "Daily rewards"
         @e9 [button] "Store"
         @e10 [text] "Phone"
-        @e11 [text] "950"
+        @e11 [text] "6000"
         @e12 [text] "0"
         @e13 [button] "Computer"
         @e14 [text] "3"

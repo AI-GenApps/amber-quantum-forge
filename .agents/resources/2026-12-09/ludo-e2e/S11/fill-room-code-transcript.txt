@@ -1,4 +1,0 @@
-Error (TEXT_ENTRY_MISMATCH): text entry verification failed: expected "HFJMY4", observed "H"
-Hint: Retry with --debug and inspect diagnostics log for details.
-Diagnostic ID: mxhey0w3-19cf0887
-Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G7/runner.log

@@ -1,9 +1,8 @@
-# S9 transport (group G6, round 1): BLOCKED
+# S9 transport (group G6, round 2)
 
-Status: BLOCKED. Could not determine on-device whether updates arrived via Firestore listener or HTTP polling, because app log capture never worked on this run.
+Result: BLOCKED. No live match was running on the phone (see S8), so there were no board updates to classify as Firestore listener or HTTP polling. Also, `agent-device logs` could not stream app logs on this Mac (see the transcript).
 
-- logs-clear-restart.txt: `agent-device logs clear --restart` returned cleared=true restarted=true.
-- logs-path.txt: `logs path` reported `state=failed backend=ios-device`. No app lines were captured, only the `logs mark` lines written by the agent (see the app.log in ~/.agent-device/sessions/G6, not copied here).
-- Marks used for the window: "S9 CLI turn 1 (green) start", "S9 CLI turn 1 done", "S9 phone roll 1", "S9 CLI turn 2", "S9 phone roll 2" (10:16:24 to 10:17:15, match QEQXG3 / a903cc13).
+## Evidence
 
-Code reading (not observed on device): apps-native/games/ludo/lib/src/net/ludo_match_state_source.dart uses a `cloud_firestore` snapshot listener as primary (FirestoreMatchStateSource) and falls back to HTTP polling every 3 s (PollingMatchStateSource) when Firestore is unavailable or the listener errors. Which path ran on the device is unknown.
+- `S9/logs-attempt.txt`: `logs clear --restart`, the join attempt, and `network dump` output. The stream reported `state=failed`, with `devicectl ... Unknown option '--device'`, so no app log lines were captured.
+- The screenshots and the recording for this group are in `S8/` (the group recording is `S8/recording-1.mp4` to `S8/recording-3.mp4`, all unfinalized).

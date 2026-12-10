@@ -1,0 +1,4 @@
+Error (INVALID_ARGS): no active recording
+Hint: Check command arguments and run --help for usage examples.
+Diagnostic ID: mxhih68x-f2e8ae73
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G7/requests/68bfd635f8716e9e.ndjson

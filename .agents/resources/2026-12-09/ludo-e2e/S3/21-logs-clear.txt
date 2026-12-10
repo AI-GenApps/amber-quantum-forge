@@ -1,4 +1,0 @@
-cleared=true restarted=true removedRotatedFiles=0/Users/ashutosh/.agent-device/sessions/G3/app.log
-marked=true/Users/ashutosh/.agent-device/sessions/G3/app.log
-active=true state=failed backend=ios-device sizeBytes=322
-Grep the file for token-efficient debugging, e.g. grep -n "Error\|Exception" <path>/Users/ashutosh/.agent-device/sessions/G3/app.log

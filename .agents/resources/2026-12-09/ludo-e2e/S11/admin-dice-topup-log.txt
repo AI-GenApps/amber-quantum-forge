@@ -1,0 +1,11 @@
+$ bun run scripts/games/ludo-admin/cli.ts admin dice "fe54a1bc-32c3-4d8c-a3af-0451943f8c10" "6,4,5,3,2,1,6,4,5,3,2,1,6,4,5,3,2,1,6,4"
+queued 20 dice value(s) for match fe54a1bc-32c3-4d8c-a3af-0451943f8c10
+$ bun run scripts/games/ludo-admin/cli.ts admin dice "fe54a1bc-32c3-4d8c-a3af-0451943f8c10" "6,4,5,3,2,1,6,4,5,3,2,1,6,4,5,3,2,1,6,4"
+queued 20 dice value(s) for match fe54a1bc-32c3-4d8c-a3af-0451943f8c10
+$ bun run scripts/games/ludo-admin/cli.ts admin dice "fe54a1bc-32c3-4d8c-a3af-0451943f8c10" "6,4,5,3,2,1,6,4,5,3,2,1,6,4,5,3,2,1,6,4"
+queued 20 dice value(s) for match fe54a1bc-32c3-4d8c-a3af-0451943f8c10
+$ bun run scripts/games/ludo-admin/cli.ts admin dice "fe54a1bc-32c3-4d8c-a3af-0451943f8c10" "6,4,5,3,2,1,6,4,5,3,2,1,6,4,5,3,2,1,6,4"
+queued 20 dice value(s) for match fe54a1bc-32c3-4d8c-a3af-0451943f8c10
+$ bun run scripts/games/ludo-admin/cli.ts admin dice "fe54a1bc-32c3-4d8c-a3af-0451943f8c10" "6,4,5,3,2,1,6,4,5,3,2,1,6,4,5,3,2,1,6,4"
+queued 20 dice value(s) for match fe54a1bc-32c3-4d8c-a3af-0451943f8c10
+match not active: match fe54a1bc-32c3-4d8c-a3af-0451943f8c10  env=debug  mode=classic  status=finished

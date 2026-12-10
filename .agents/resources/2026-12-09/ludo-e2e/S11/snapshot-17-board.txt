@@ -1,0 +1,22 @@
+Warning: ios snapshots are slow in this run: p95 4504ms over 24 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 16 nodes
+@e1 [application] "Ludo Vortex"
+@e2 [window]
+@e3 [button] "Pause"
+@e4 [text] "You
+You"
+@e5 [other] "Player 2, your move
+Player 2"
+@e6 [other] "Roll dice, not your turn" [disabled]
+@e7 [text] "fe54a1bc-32c3-4d8c-a3af-0451943f8c10"
+@e8 [text] "red"
+@e9 [button] "Token red 0" [disabled]
+@e10 [button] "Token red 1" [disabled]
+@e11 [button] "Token green 0" [disabled]
+@e12 [button] "Token green 1" [disabled]
+@e13 [button] "Token red 2" [disabled]
+@e14 [button] "Token red 3" [disabled]
+@e15 [button] "Token green 2" [disabled]
+@e16 [button] "Token green 3" [disabled]

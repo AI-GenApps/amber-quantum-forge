@@ -1,24 +1,34 @@
-# S8 background and resync (group G6, round 1)
+# S8 background/resume (group G6, round 2)
 
-Device: "W3Dev's iPhone 12", app `app.w3dev.ludo.debug`, backend debug. Session G6.
-Match 1 (resync test): `edee8b32-2e2d-4763-8764-4b88dfaabdf0`, room A7JCI0, phone seat 0 red vs CLI player G6A seat 1 green.
+Result: BLOCKED. No online match could be created or joined on the phone, so the background/resume resync was never exercised. Details and severity in the result table below.
 
-Recording: `recording-3.mp4` (local only, gitignored) is a valid 12 s clip of the idle app after the S10 forfeit. Earlier recordings (`recording.mp4`, `recording-2.mp4`) were unplayable (no moov atom, runner restarts) and were deleted. Full S8 background action is not on video.
+## Videos (local only, gitignored)
+
+- `S8/recording-1.mp4`: app launch, Play with Friends, first failed create. Corrupt: the file has no moov atom, because `record stop` failed (runner restarted).
+- `S8/recording-2.mp4`: second create attempt, "Create failed" again. Also corrupt (no moov atom).
+- `S8/recording-3.mp4`: deep link attempt, Join Room, "Join failed". Also corrupt (no moov atom).
 
 ## Screenshots
-- 01-start-state.png: results screen left from an earlier match, before this run.
-- 02-mode-setup.png: Play with Friends setup, Classic, 2 players.
-- 03-room-code-waiting.png: room A7JCI0 waiting screen.
-- 04-match-board-start.png: match 1 board at start, phone's turn.
-- 05-board-before-background.png: match 1 board before the 30 s background.
-- 06-after-reopen-resync.png: match 1 board after 30 s in background and reopen. Green token now on track, "Player 2, your move". Matches server state (seat 1 green turn).
-- 07-board-phone-turn-after-cli.png: match 1 board after CLI turn, phone's turn.
-- 08-room-code-waiting-2.png: room QEQXG3 waiting screen (match 2, used in S10).
+
+- `S8/01-start.png`: home lobby (Computer, Pass N Play, Play with Friends, Online), coins 6000.
+- `S8/02-mode-setup.png`: Play with Friends, Create Room, Classic, 4 players, Free table.
+- `S8/03-room-code-waiting.png`: "Creating room..." progress overlay, first create attempt.
+- `S8/03-create-failed.png`: "Create failed: Couldn't create the room. Check your connection and try again." (first attempt).
+- `S8/04-after-ok.png`: home lobby after dismissing the error.
+- `S8/06-room-code.png`: "Creating room..." progress overlay, second create attempt (the failure followed).
+- `S8/07-deeplink-room.png`: after `phone deeplink MYM00V`, the app stayed on the Create Room setup. The deep link did not route into the room.
+- `S8/08-join-room-result.png`: Join Room tab with code MYM00V typed; "Joining the room" spinner after tapping Join.
+- `S8/09-after-join.png`: "Join failed: Couldn't join that room. Check your connection and try again."
+- `S8/10-after-dismiss.png`: home lobby after dismissing the join error.
+- `S8/11-join-retry.png`: second join attempt with fresh CLI room Y0T1FY, "Joining the room" spinner.
+- `S8/12-join-retry-result.png`: same "Join failed" message on retry.
+- `S8/15-online-tile.png`: Online tile tapped, "Finding players..." with Cancel.
+- `S8/16-matchmaking-searching.png`: still "Finding players..." after about 15 s.
+- `S8/18-after-cancel.png`: after tapping Cancel.
 
 ## Text evidence
-- home-background.txt: `agent-device home` at 10:12:44, reopen window 10:12:45 to 10:13:15.
-- cli-a-play-while-background.txt: CLI G6A rolled 6 and moved token 0 while the app was backgrounded.
-- match-show-while-background.txt, match-show-start.txt, match-show-b-start.txt: admin server state.
-- reopen-after-background.txt, snapshot-after-reopen.txt: plain `open` and snapshot after reopen.
-- cli-a-play-after-reopen.txt: CLI turn after reopen.
-- record-start*.txt, record-stop*.txt: recording start and stop attempts (stop failed with "iOS runner session restarted during recording").
+
+- `S8/00-open.txt`: app open (session G6).
+- `S8/10-cli-room-create.txt`: admin CLI created room Y0T1FY as G6A (backend healthy).
+- `S8/13-network-dump.txt`, `S8/14-network-dump-join.txt`: `network dump` found no entries (the log stream was not active; see S9).
+- `S8/17-cli-queue-G6B.txt`: admin CLI queue as G6B (2 seats, classic) timed out after 60 s with no match, so the phone's search did not pair with a CLI player either.

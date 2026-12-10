@@ -1,0 +1,2 @@
+$ bun run scripts/games/ludo-admin/cli.ts match claim-timeout "ee13a61b-e708-4f7d-85ad-15e3348cc173" --as "G2A"
+claim-timeout sent for IJ59jM8cqOg1OVLdfHx2X6Oxzex1 on match ee13a61b-e708-4f7d-85ad-15e3348cc173: status=finished phase=finished winner order (seats): 1 > 0

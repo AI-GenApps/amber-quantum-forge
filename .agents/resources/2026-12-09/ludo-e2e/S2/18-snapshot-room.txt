@@ -1,18 +1,4 @@
-Page: app.w3dev.ludo.debug
-App: app.w3dev.ludo.debug
-Snapshot: 15 nodes
-@e1 [application] "Ludo Vortex"
-@e2 [window]
-@e3 [other] "Ludo Vortex"
-@e4 [image] "Ludo Vortex"
-@e5 [button] "Avatar: red face"
-@e6 [button] "Daily rewards"
-@e7 [button] "Store"
-@e8 [text] "Phone"
-@e9 [text] "950"
-@e10 [text] "0"
-@e11 [button] "Computer"
-@e12 [text] "3"
-@e13 [button] "Pass N Play"
-@e14 [button] "Play with Friends"
-@e15 [button] "Online"
+Error (COMMAND_FAILED): iOS runner session restarted during recording
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxhh82n5-e54363cf
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G2/requests/153d92928d02adc5.ndjson

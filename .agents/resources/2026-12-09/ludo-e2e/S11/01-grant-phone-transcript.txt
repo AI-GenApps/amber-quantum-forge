@@ -1,2 +1,2 @@
 $ bun run scripts/games/ludo-admin/cli.ts admin grant --subject "0XOgMgPc9Gh7uauvMOZZRRE5f1A2" --coins "5000"
-granted to 0XOgMgPc9Gh7uauvMOZZRRE5f1A2: coins=6000 diamonds=0 granted={"coins":5000,"diamonds":0}
+granted to 0XOgMgPc9Gh7uauvMOZZRRE5f1A2: coins=11050 diamonds=0 granted={"coins":5000,"diamonds":0}

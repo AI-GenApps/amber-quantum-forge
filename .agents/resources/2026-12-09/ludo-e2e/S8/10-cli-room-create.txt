@@ -1,0 +1,2 @@
+room Y0T1FY created (classic, 2 seats, status=waiting)
+invite: w3dev-ludo://room/Y0T1FY

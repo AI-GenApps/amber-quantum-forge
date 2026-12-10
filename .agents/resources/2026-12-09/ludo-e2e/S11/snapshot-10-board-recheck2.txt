@@ -1,0 +1,8 @@
+Warning: ios snapshots are slow in this run: p95 4504ms over 13 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 4 nodes
+@e1 [application] "Ludo Vortex"
+@e2 [window]
+@e3 [other] "Finding players..."
+@e4 [button] "Cancel"

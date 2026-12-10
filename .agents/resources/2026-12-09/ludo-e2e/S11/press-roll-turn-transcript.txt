@@ -1,0 +1,4 @@
+Error (COMMAND_FAILED): Selector did not match: label="Roll dice"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxhi8snk-c7d3ca89
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G7/requests/26b0990cab0e92c1.ndjson

@@ -1,0 +1,4 @@
+Error (COMMAND_FAILED): Selector did not match: label="OK"
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxhh8or9-4dcdbfa4
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G2/requests/b477973b87cc689a.ndjson

@@ -1,0 +1,8 @@
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 5 nodes
+@e1 [application] "Ludo Vortex"
+@e2 [window]
+@e3 [other] "Couldn't reach the server"
+@e4 [text] "Check your connection and try again."
+@e5 [button] "Back"

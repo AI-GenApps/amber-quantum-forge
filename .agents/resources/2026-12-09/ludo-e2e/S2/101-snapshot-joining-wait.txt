@@ -1,0 +1,15 @@
+Warning: ios snapshots are slow in this run: p95 6372ms over 48 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 5 nodes
+@e1 [application] "Ludo Vortex"
+@e2 [window]
+@e3 [other] "Dismiss"
+@e4 [other] "Join failed
+Join failed
+That room is already full or its match has started. Ask your friend for a new code.
+OK"
+@e5 [button] "Join failed
+Join failed
+That room is already full or its match has started. Ask your friend for a new code.
+OK"

@@ -1,0 +1,7 @@
+$ bun run scripts/games/ludo-admin/cli.ts phone play "fe54a1bc-32c3-4d8c-a3af-0451943f8c10" --observer "S11A" --until end --settle-ms "20000" --session "G7"
+phone turn 1: rolled (no legal move or turn passed; see match state)
+error: agent-device press failed (exit 1): Error (COMMAND_FAILED): iOS runner session restarted during recording
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxhi6om0-0934a181
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G7/requests/e4b332862599a549.ndjson
+error: script "ludo:admin" exited with code 1

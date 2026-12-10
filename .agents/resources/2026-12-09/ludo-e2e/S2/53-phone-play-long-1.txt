@@ -1,5 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts phone play "dfc1c508-d06b-4965-a67e-af0741dc7c94" --observer "G2A-r1" --session "G2" --strategy first --until end --max-seconds "480"
-phone turn 1: rolled 5, moved token 0 (legal: 0)
-phone turn 2: moved token 0 (legal: 0)
-error: Timed out after 6000ms waiting for the phone's action to land
-error: script "ludo:admin" exited with code 1

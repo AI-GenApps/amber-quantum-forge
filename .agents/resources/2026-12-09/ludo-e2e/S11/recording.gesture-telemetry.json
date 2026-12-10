@@ -1,5 +1,14 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-10T10:24:13.862Z",
-  "events": []
+  "generatedAt": "2026-12-10T11:53:05.658Z",
+  "events": [
+    {
+      "kind": "tap",
+      "tMs": 20481.138427734375,
+      "x": 195,
+      "y": 500,
+      "referenceWidth": 390,
+      "referenceHeight": 844
+    }
+  ]
 }

@@ -1,0 +1,4 @@
+$ bun run scripts/games/ludo-admin/cli.ts match show "ee13a61b-e708-4f7d-85ad-15e3348cc173" --admin
+match ee13a61b-e708-4f7d-85ad-15e3348cc173  env=debug  mode=classic  status=finished
+phase=finished  roll=-  sixes=0  deadline=-
+current seat: - (finished)

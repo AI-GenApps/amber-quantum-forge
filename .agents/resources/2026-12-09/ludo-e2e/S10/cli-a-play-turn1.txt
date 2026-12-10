@@ -1,3 +1,0 @@
-$ bun run scripts/games/ludo-admin/cli.ts play "a903cc13-b7a8-4a2f-8f51-fb5c00bc2882" --as "G6A" --strategy first --until "turns:1"
-seat 1 (green) rolled (no legal move, turn passed)
-stopped: turn-limit after 1 actions (1 rolls), status=active

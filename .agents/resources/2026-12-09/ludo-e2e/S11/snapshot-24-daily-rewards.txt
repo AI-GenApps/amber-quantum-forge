@@ -1,0 +1,30 @@
+Warning: ios snapshots are slow in this run: p95 4427ms over 38 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon.
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 16 nodes
+@e1 [application] "Ludo Vortex"
+@e2 [window]
+@e3 [button] "Back"
+@e4 [text] "Daily Rewards"
+@e5 [other] "10100
+0
+3"
+@e6 [button] "Daily reward
+Claimed for today. Come back tomorrow for day 2.
+Vortex Pass members get +50% on every daily reward.
+Daily reward already claimed today" [disabled]
+@e7 [text] "Day 1, 200 coins, claimed"
+@e8 [text] "Day 2, 250 coins, upcoming"
+@e9 [text] "Day 3, 300 coins, upcoming"
+@e10 [text] "Day 4, 350 coins, upcoming"
+@e11 [text] "Day 5, 400 coins, upcoming"
+@e12 [text] "Day 6, 500 coins, upcoming"
+@e13 [text] "Day 7, 750 coins and 5 diamonds, bonus day, upcoming"
+@e14 [other] "Free rewards
+Rewarded ads are not available in this build.
++100 coins
+5 of 5 left today
++5 diamonds
+2 of 2 left today"
+@e15 [button] "Watch ad for 100 coins" [disabled]
+@e16 [button] "Watch ad for 5 diamonds" [disabled]

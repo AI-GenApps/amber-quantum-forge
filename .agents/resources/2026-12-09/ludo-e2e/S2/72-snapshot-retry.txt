@@ -1,0 +1,4 @@
+Error (COMMAND_FAILED): iOS runner session restarted during recording
+Hint: Retry with --debug and inspect diagnostics log for details.
+Diagnostic ID: mxhhcv6i-d893e7f3
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G2/requests/b5471f573a48d3bb.ndjson

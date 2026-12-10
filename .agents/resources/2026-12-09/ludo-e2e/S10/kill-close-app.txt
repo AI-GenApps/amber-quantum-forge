@@ -1,4 +1,0 @@
-Error (COMMAND_FAILED): Failed to terminate iOS app
-Hint: Ensure the iOS device is unlocked, trusted, and available in Xcode > Devices, then retry.
-Diagnostic ID: mxhehke7-c0ce4b10
-Diagnostics Log: /Users/ashutosh/.agent-device/sessions/G6/requests/eb68394252c27394.ndjson

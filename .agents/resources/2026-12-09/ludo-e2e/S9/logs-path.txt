@@ -1,2 +1,0 @@
-active=true state=failed backend=ios-device sizeBytes=515
-Grep the file for token-efficient debugging, e.g. grep -n "Error\|Exception" <path>/Users/ashutosh/.agent-device/sessions/G6/app.log
