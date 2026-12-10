@@ -9,6 +9,7 @@ import {
   ludoMatchmakingTickets,
   ludoPlayers,
   ludoRooms,
+  sql,
 } from "@repo/db";
 import type { LudoEnvironment } from "./contracts";
 import {
@@ -17,6 +18,7 @@ import {
   type LudoCommandRow,
   type LudoDebugDiceRow,
   type LudoEventRow,
+  type LudoLockResult,
   type LudoMatchmakingTicketRow,
   type LudoMatchRow,
   type LudoPlayerRow,
@@ -80,6 +82,28 @@ export class DrizzleLudoStore implements LudoStore {
         );
       }
       return result;
+    });
+  }
+  /**
+   * `pg_try_advisory_xact_lock` on `hashtext(app:environment:name)`, held by
+   * an otherwise idle transaction for as long as `operation` runs (its own
+   * queries use other pool connections). Transaction-scoped, so the lock is
+   * released on commit/rollback even if this instance dies mid-operation,
+   * and it is safe behind a transaction-mode connection pooler. No table or
+   * DDL is involved.
+   */
+  async tryWithLock<T>(
+    environment: LudoEnvironment,
+    name: string,
+    operation: () => Promise<T>,
+  ): Promise<LudoLockResult<T>> {
+    const lockKey = `${LUDO_STORE_APP_ID}:${environment}:${name}`;
+    return this.database.transaction(async (transaction) => {
+      const rows = (await transaction.execute(
+        sql`SELECT pg_try_advisory_xact_lock(hashtext(${lockKey})::bigint) AS locked`,
+      )) as unknown as Array<{ locked: boolean }>;
+      if (rows[0]?.locked !== true) return { acquired: false } as const;
+      return { acquired: true, value: await operation() } as const;
     });
   }
 }

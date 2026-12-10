@@ -11,6 +11,7 @@ import { LUDO_RULESETS_BY_ID, pathLength } from "./engine";
 import { LudoInsufficientBalanceError } from "./errors";
 import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, getMatchState, joinMatch, processCommand, sweepTimeouts } from "./service";
+import { type LudoLockResult, type LudoState, LudoStorageError, type LudoStore } from "./store";
 import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
 
 const ENVIRONMENT: LudoEnvironment = "debug";
@@ -355,5 +356,150 @@ describe("Coin-stake tables: concurrent resolution (task 26c)", () => {
       await economyStore.listWalletTransactions(ENVIRONMENT, winnerSubject, "coins")
     ).filter((t) => t.reason === "coin_table_payout");
     expect(payoutTxns).toHaveLength(1);
+  });
+});
+
+/** Marks the given seats as timeout bot-filled exactly like `sweep.ts`'s
+ * `applyLazyTimeout` does (flip `isBot`, keep the human subject), and backdates
+ * the current turn so the server bot mover can play every turn at once. */
+async function botFillHumanSeats(
+  store: InMemoryLudoStore,
+  matchId: string,
+  seats: readonly number[],
+): Promise<void> {
+  await store.transact(ENVIRONMENT, async (state) => {
+    const row = state.matches.find((m) => m.matchId === matchId);
+    if (!row) throw new Error("match not found");
+    row.updatedAt = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+    for (const p of state.players) {
+      if (p.matchId === matchId && seats.includes(p.seat)) {
+        p.isBot = true;
+        p.botDifficulty = "medium";
+      }
+    }
+    return undefined;
+  });
+}
+
+describe("Coin-stake tables: bot-filled human seats (ludo-e2e r3 S11)", () => {
+  it("pays the winner whose seat the server auto-played after timeouts, keyed to the human subject", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    const { matchId, subjects } = await createFundedCoinMatch(store, economyStore, 2);
+    // Both humans timed out into bot-fill (match 24e657a3's shape): the server
+    // plays the whole match and must still settle it to the human winner.
+    await botFillHumanSeats(store, matchId, [0, 1]);
+
+    const diceSource = new FunctionDiceSource(seededRolls(10));
+    let final: LudoMatchState | undefined;
+    for (let i = 0; i < 500 && final?.status !== "finished"; i++) {
+      final = (
+        await getMatchState(store, ENVIRONMENT, subjects[0], matchId, {
+          economyStore,
+          diceSource,
+        })
+      ).matchState;
+    }
+    expect(final?.status).toBe("finished");
+
+    const pot = LOW_TIER.entryFee * 2;
+    const winnerShare = pot - Math.round((pot * LOW_TIER.rakePercentOfGrossPot) / 100);
+    const winnerSubject = subjects[final?.winnerOrder[0] ?? -1];
+    const loserSubject = subjects.find((s) => s !== winnerSubject) as string;
+    expect(await balanceOf(economyStore, winnerSubject)).toBe(winnerShare);
+    expect(await balanceOf(economyStore, loserSubject)).toBe(0);
+    const payouts = (
+      await economyStore.listWalletTransactions(ENVIRONMENT, winnerSubject, "coins")
+    ).filter((t) => t.reason === "coin_table_payout");
+    expect(payouts).toHaveLength(1);
+    expect((await economyStore.getEscrow(ENVIRONMENT, matchId))?.status).toBe("paid_out");
+  });
+});
+
+describe("Coin-stake tables: join rollback (ludo-e2e r3 review B2)", () => {
+  async function waitingCoinMatch(
+    store: InMemoryLudoStore,
+    economyStore: InMemoryLudoEconomyStore,
+  ): Promise<string> {
+    await grantCoins(economyStore, "host", LOW_TIER.entryFee);
+    await grantCoins(economyStore, "guest", LOW_TIER.entryFee);
+    const created = await createMatch(
+      store,
+      ENVIRONMENT,
+      { subject: "host", mode: "quick", seats: 2, idempotencyKey: "host-create", coinTier: "low" },
+      "direct",
+      { economyStore },
+    );
+    return created.matchState.matchId;
+  }
+
+  /** A store whose next `transact` first lets `onRace` run against the real
+   * store (a concurrent join winning), then fails with the revision-guard
+   * conflict the losing writer sees in Postgres. */
+  function racingStore(inner: InMemoryLudoStore, onRace: () => Promise<unknown>): LudoStore {
+    let armed = true;
+    return {
+      read: <T>(env: LudoEnvironment, op: (state: LudoState) => Promise<T>) => inner.read(env, op),
+      transact: async <T>(env: LudoEnvironment, op: (state: LudoState) => Promise<T>) => {
+        if (!armed) return inner.transact(env, op);
+        armed = false;
+        await onRace();
+        throw new LudoStorageError("conflict", "ludo_match_conflict");
+      },
+      tryWithLock: <T>(env: LudoEnvironment, name: string, op: () => Promise<T>) =>
+        inner.tryWithLock(env, name, op) as Promise<LudoLockResult<T>>,
+    };
+  }
+
+  it("does not refund a player whom a concurrent same-key join seated", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    const matchId = await waitingCoinMatch(store, economyStore);
+    // In a real race both joins pass the balance pre-check before either
+    // debits; an extra fee of headroom lets the sequential replay pass it.
+    await economyStore.appendLedgerEntry(ENVIRONMENT, {
+      subject: "guest",
+      currency: "coins",
+      delta: LOW_TIER.entryFee,
+      reason: "starter_grant",
+      idempotencyKey: "headroom:guest",
+      now: new Date().toISOString(),
+    });
+    const input = { subject: "guest", matchId, idempotencyKey: "guest-join" };
+    const racing = racingStore(store, () => joinMatch(store, ENVIRONMENT, input, { economyStore }));
+
+    await expect(joinMatch(racing, ENVIRONMENT, input, { economyStore })).rejects.toBeInstanceOf(
+      LudoStorageError,
+    );
+
+    const seated = store
+      .snapshot(ENVIRONMENT)
+      .players.some((p) => p.matchId === matchId && p.subject === "guest");
+    expect(seated).toBe(true);
+    // Charged exactly once (the replayed debit was a no-op) and not refunded.
+    expect(await balanceOf(economyStore, "guest")).toBe(LOW_TIER.entryFee);
+    const refunds = (
+      await economyStore.listWalletTransactions(ENVIRONMENT, "guest", "coins")
+    ).filter((t) => t.reason === "coin_table_refund");
+    expect(refunds).toHaveLength(0);
+  });
+
+  it("still refunds the entry fee when the failed join left the player unseated", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    const matchId = await waitingCoinMatch(store, economyStore);
+    const racing = racingStore(store, async () => undefined);
+
+    await expect(
+      joinMatch(
+        racing,
+        ENVIRONMENT,
+        { subject: "guest", matchId, idempotencyKey: "g" },
+        {
+          economyStore,
+        },
+      ),
+    ).rejects.toBeInstanceOf(LudoStorageError);
+    expect(await balanceOf(economyStore, "guest")).toBe(LOW_TIER.entryFee);
   });
 });

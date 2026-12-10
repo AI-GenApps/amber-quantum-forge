@@ -12,10 +12,15 @@ import {
   createTicket,
   getTicket,
   LUDO_MATCHMAKING_BOT_FILL_DEFAULT_SECONDS,
+  LUDO_MATCHMAKING_LOCK,
   LUDO_MATCHMAKING_SWEEP_LIMIT,
+  LUDO_POLL_SWEEP_MIN_INTERVAL_MS,
+  resetPollSweepThrottleForTest,
   sweepMatchmaking,
+  ticketDueForBotFill,
 } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
+import type { LudoLockResult, LudoState, LudoStore } from "./store";
 
 const ENVIRONMENT: LudoEnvironment = "debug";
 const ENV_VAR = "LUDO_MATCHMAKING_BOT_FILL_SECONDS";
@@ -500,5 +505,105 @@ describe("sweepMatchmaking coin-tier groups (ludo-e2e LOG2)", () => {
     expect(after.filter((t) => t.coinTier === null).every((t) => t.status === "matched")).toBe(
       true,
     );
+  });
+});
+
+describe("matchmaking concurrency (ludo-e2e r3 review B1)", () => {
+  async function twoSearching(store: InMemoryLudoStore): Promise<[string, string]> {
+    const a = await createTicket(store, ENVIRONMENT, {
+      subject: "alice",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "a",
+    });
+    const b = await createTicket(store, ENVIRONMENT, {
+      subject: "bob",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "b",
+    });
+    return [a.ticket.ticketId, b.ticket.ticketId];
+  }
+
+  it("tryWithLock turns a second caller away while the first holds the lock, then frees it", async () => {
+    const store = new InMemoryLudoStore();
+    let release!: () => void;
+    const held = store.tryWithLock(
+      ENVIRONMENT,
+      LUDO_MATCHMAKING_LOCK,
+      () => new Promise<string>((resolve) => (release = () => resolve("first"))),
+    );
+    const second = await store.tryWithLock(ENVIRONMENT, LUDO_MATCHMAKING_LOCK, async () => "x");
+    expect(second.acquired).toBe(false);
+    // A different environment is a different lock.
+    const otherEnv = await store.tryWithLock("staging", LUDO_MATCHMAKING_LOCK, async () => "y");
+    expect(otherEnv).toEqual({ acquired: true, value: "y" });
+    release();
+    expect(await held).toEqual({ acquired: true, value: "first" });
+    const after = await store.tryWithLock(ENVIRONMENT, LUDO_MATCHMAKING_LOCK, async () => "z");
+    expect(after).toEqual({ acquired: true, value: "z" });
+  });
+
+  it("two concurrent sweeps form exactly one match from the same two tickets", async () => {
+    const store = new InMemoryLudoStore();
+    await twoSearching(store);
+    const [first, second] = await Promise.all([
+      sweepMatchmaking(store, ENVIRONMENT),
+      sweepMatchmaking(store, ENVIRONMENT),
+    ]);
+    expect(first.matched + second.matched).toBe(1);
+    expect([first.skipped, second.skipped]).toContain(true);
+    const state = store.snapshot(ENVIRONMENT);
+    expect(state.matches).toHaveLength(1);
+    expect(state.matchmakingTickets.every((t) => t.status === "matched")).toBe(true);
+  });
+
+  it("only marks tickets that are still searching when the match is formed", async () => {
+    const inner = new InMemoryLudoStore();
+    const [, bobTicket] = await twoSearching(inner);
+    // Bob cancels right after the sweep read its candidates (a race the
+    // lock cannot prevent, since cancel is not a sweep).
+    let cancelled = false;
+    const racing: LudoStore = {
+      read: async <T>(env: LudoEnvironment, op: (state: LudoState) => Promise<T>) => {
+        const value = await inner.read(env, op);
+        if (!cancelled) {
+          cancelled = true;
+          await cancelTicket(inner, env, "bob", bobTicket);
+        }
+        return value;
+      },
+      transact: (env, op) => inner.transact(env, op),
+      tryWithLock: <T>(env: LudoEnvironment, name: string, op: () => Promise<T>) =>
+        inner.tryWithLock(env, name, op) as Promise<LudoLockResult<T>>,
+    };
+    await sweepMatchmaking(racing, ENVIRONMENT);
+    const bob = inner
+      .snapshot(ENVIRONMENT)
+      .matchmakingTickets.find((t) => t.ticketId === bobTicket);
+    expect(bob?.status).toBe("cancelled");
+    expect(bob?.matchedMatchId).toBeNull();
+  });
+
+  it("throttles poll-triggered bot-fill sweeps per environment", async () => {
+    resetPollSweepThrottleForTest();
+    const store = new InMemoryLudoStore();
+    const created = await createTicket(store, ENVIRONMENT, {
+      subject: "alice",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "a",
+    });
+    const old = {
+      ...created.ticket,
+      createdAt: new Date(Date.now() - 60_000).toISOString(),
+    };
+    const now = Date.now();
+    expect(ticketDueForBotFill(ENVIRONMENT, created.ticket, now)).toBe(false); // too young
+    expect(ticketDueForBotFill(ENVIRONMENT, old, now)).toBe(true);
+    expect(ticketDueForBotFill(ENVIRONMENT, old, now + 1)).toBe(false); // throttled
+    expect(ticketDueForBotFill("staging", old, now + 1)).toBe(true); // other env
+    expect(ticketDueForBotFill(ENVIRONMENT, old, now + LUDO_POLL_SWEEP_MIN_INTERVAL_MS)).toBe(true);
+    expect(ticketDueForBotFill(ENVIRONMENT, { ...old, coinTier: "low" }, now + 60_000)).toBe(false);
   });
 });

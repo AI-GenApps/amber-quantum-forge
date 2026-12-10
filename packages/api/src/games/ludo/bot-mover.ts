@@ -42,7 +42,23 @@ export const LUDO_BOT_THINK_MS = 1_200;
 /** Upper bound on bot roll+move steps applied by one `advanceBotTurns` call. */
 export const LUDO_BOT_MAX_STEPS_PER_PASS = 24;
 
-/** Whether `seat` is held by a bot player row (never true for a human seat). */
+/** Subject prefix of a server-created bot (matchmaking bot-fill). A human's
+ * subject is a Firebase uid and never carries it. */
+export const LUDO_BOT_SUBJECT_PREFIX = "bot:";
+
+/**
+ * Whether `subject` is a server-created bot, as opposed to a human seat the
+ * server is auto-playing after a timeout bot-fill (`sweep.ts` flips that
+ * seat's `isBot` but keeps the human's subject). Wallet code must use this,
+ * never `isBot`: a bot-filled human still owns the seat, paid its entry fee
+ * and is owed any payout or reward it wins.
+ */
+export function isServerBotSubject(subject: string | null | undefined): boolean {
+  return subject?.startsWith(LUDO_BOT_SUBJECT_PREFIX) === true;
+}
+
+/** Whether `seat` is currently played by the server (a real bot, or a human
+ * seat bot-filled after repeated timeouts). */
 export function isBotSeat(playerRows: readonly LudoPlayerRow[], seat: number): boolean {
   return playerRows.some((p) => p.seat === seat && p.isBot === true);
 }

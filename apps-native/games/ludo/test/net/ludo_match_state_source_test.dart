@@ -52,6 +52,36 @@ final class _ThrowingMatchDocumentWatcher implements LudoMatchDocumentWatcher {
   Stream<Map<String, Object?>> watch() => throw StateError('no firestore');
 }
 
+/// Answers every request with [body] after [delay], tracking how many
+/// requests were in flight at once.
+final class _SlowTransport implements LudoHttpTransport {
+  _SlowTransport(this.delay, this.body);
+
+  final Duration delay;
+  final Object body;
+  int calls = 0;
+  int _inFlight = 0;
+  int maxConcurrent = 0;
+
+  @override
+  Future<LudoHttpResponse> send({
+    required String method,
+    required Uri uri,
+    required Map<String, String> headers,
+    required Object? body,
+    required Duration timeout,
+    required int maxRequestBytes,
+    required int maxResponseBytes,
+  }) async {
+    calls += 1;
+    _inFlight += 1;
+    if (_inFlight > maxConcurrent) maxConcurrent = _inFlight;
+    await Future<void>.delayed(delay);
+    _inFlight -= 1;
+    return jsonResponse(this.body);
+  }
+}
+
 void main() {
   setUpAll(() {
     final raw = File('test/fixtures/ludo_route_fixture.json')
@@ -115,6 +145,28 @@ void main() {
       expect(views.first.matchId, 'match-1');
       expect(transport.requests.length, greaterThanOrEqualTo(2));
     });
+
+    test(
+      'never overlaps polls when a response is slower than the interval',
+      () async {
+        final transport = _SlowTransport(const Duration(milliseconds: 100), {
+          'match_view': _matchViewWire(),
+        });
+        final gateway = LudoGateway(config: _config(), transport: transport);
+        final source = PollingMatchStateSource(
+          gateway: gateway,
+          matchId: 'match-1',
+          gameToken: 'game-token',
+          pollInterval: const Duration(milliseconds: 10),
+        );
+        addTearDown(source.dispose);
+
+        await Future<void>.delayed(const Duration(milliseconds: 350));
+        expect(transport.maxConcurrent, 1);
+        // ~350ms / ~100ms per poll: a handful, not one per 10ms tick.
+        expect(transport.calls, inInclusiveRange(2, 5));
+      },
+    );
 
     test('a failed fetch is swallowed, not thrown from the timer', () async {
       final transport = QueueLudoTransport({

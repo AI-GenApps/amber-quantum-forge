@@ -74,6 +74,14 @@ abstract interface class LudoMatchPermanentFailureSource {
 /// blip).
 const permanentFailureThreshold = 2;
 
+/// Default match-state poll interval. The poll is the ground truth even
+/// while the Firestore listener is primary (see [FirestoreMatchStateSource]),
+/// so it bounds how stale the board can be: an opponent's move or the start
+/// of the local seat's turn shows within about one interval plus one round
+/// trip. 3 s left the board up to ~4 s behind the server, so a tap on a roll
+/// button the server already enabled was often ignored (ludo-e2e r3 S2).
+const ludoMatchStatePollInterval = Duration(milliseconds: 1500);
+
 /// Polls `GET /games/ludo/:environment/matches/:matchId/state` on a fixed
 /// interval. A failed fetch is swallowed (logged nowhere — this class has
 /// no logger dependency — but never thrown from the timer callback) so a
@@ -86,7 +94,7 @@ final class PollingMatchStateSource
     required String matchId,
     required String gameToken,
     this.gameTokenProvider,
-    this.pollInterval = const Duration(seconds: 3),
+    this.pollInterval = ludoMatchStatePollInterval,
   }) : _gateway = gateway,
        _matchId = matchId,
        _gameToken = gameToken {
@@ -113,6 +121,7 @@ final class PollingMatchStateSource
   bool _disposed = false;
   bool _lastConnected = true;
   int _consecutiveGone = 0;
+  bool _tickInFlight = false;
 
   @override
   Stream<LudoMatchView> get states => _controller.stream;
@@ -131,6 +140,10 @@ final class PollingMatchStateSource
   }
 
   Future<void> _tick() async {
+    // A slow response must not stack timer ticks into parallel requests
+    // (each one a server-side match transaction): skip until it returns.
+    if (_tickInFlight || _disposed) return;
+    _tickInFlight = true;
     try {
       await refresh();
       _consecutiveGone = 0;
@@ -154,6 +167,8 @@ final class PollingMatchStateSource
       // last-known state rather than crashing, but does surface the drop
       // via [connected] so `LudoReconnectingBanner` can show.
       _setConnected(false);
+    } finally {
+      _tickInFlight = false;
     }
   }
 
@@ -375,7 +390,7 @@ LudoMatchStateSource createLudoMatchStateSource({
   required String matchId,
   required String gameToken,
   Future<String> Function()? gameTokenProvider,
-  Duration pollInterval = const Duration(seconds: 3),
+  Duration pollInterval = ludoMatchStatePollInterval,
 }) {
   final polling = PollingMatchStateSource(
     gateway: gateway,

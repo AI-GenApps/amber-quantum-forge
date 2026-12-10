@@ -17,7 +17,13 @@ import type { LudoEconomyStore } from "./economy-store";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import { asLudoError, LudoError } from "./errors";
 import { NullMatchViewPublisher } from "./match-view-publisher";
-import { cancelTicket, createTicket, getTicket } from "./matchmaking-service";
+import {
+  cancelTicket,
+  createTicket,
+  getTicket,
+  sweepMatchmakingNow,
+  ticketDueForBotFill,
+} from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
 import { HttpRevenueCatClient } from "./revenuecat-client";
 import { registerLudoRevenueCatRoutes } from "./revenuecat-routes";
@@ -328,8 +334,20 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         idempotencyKey: parsed.value.idempotencyKey,
         coinTier: parsed.value.coinTier,
       });
+      // Pair now rather than on the next once-a-minute Cron sweep: this
+      // ticket may complete a waiting group (ludo-e2e r3 S11).
+      let ticket = result.ticket;
+      if (ticket.status === "searching") {
+        await sweepMatchmakingNow(dependencies.store, environment, ticket, {
+          matchViewPublisher,
+          economyStore,
+        });
+        ticket = (
+          await getTicket(dependencies.store, environment, auth.session.subject, ticket.ticketId)
+        ).ticket;
+      }
       return c.json(
-        { ticket: matchmakingTicketToWire(result.ticket), idempotent: result.idempotent },
+        { ticket: matchmakingTicketToWire(ticket), idempotent: result.idempotent },
         201,
       );
     } catch (cause) {
@@ -362,12 +380,26 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
     }
 
     try {
-      const result = await getTicket(
+      let result = await getTicket(
         dependencies.store,
         environment,
         auth.session.subject,
         parsedTicketId.value,
       );
+      // A free-play ticket past the bot-fill window is bot-filled on this
+      // poll instead of waiting for the Cron sweep.
+      if (ticketDueForBotFill(environment, result.ticket)) {
+        await sweepMatchmakingNow(dependencies.store, environment, result.ticket, {
+          matchViewPublisher,
+          economyStore,
+        });
+        result = await getTicket(
+          dependencies.store,
+          environment,
+          auth.session.subject,
+          parsedTicketId.value,
+        );
+      }
       return c.json({ ticket: matchmakingTicketToWire(result.ticket) }, 200);
     } catch (cause) {
       const error = asLudoError(cause);

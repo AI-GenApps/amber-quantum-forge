@@ -315,14 +315,16 @@ export async function joinMatch(
           return row.seatCount;
         });
         const entryFee = Math.floor(escrow.pot / seatCount);
-        await debitCoinStakeEntry(
+        const applied = await debitCoinStakeEntry(
           dependencies,
           environment,
           input.matchId,
           input.subject,
           entryFee,
         );
-        coinEntryFee = entryFee;
+        // Only a debit this call actually applied may be rolled back below:
+        // a replay means a concurrent join with the same key owns the fee.
+        if (applied) coinEntryFee = entryFee;
       }
     }
   }
@@ -388,7 +390,11 @@ export async function joinMatch(
     await publishMatchView(store, environment, result.matchState, dependencies);
     return result;
   } catch (cause) {
-    if (coinEntryFee !== null) {
+    // Refund only when the subject really ended up unseated: a concurrent
+    // join (same idempotency key) can seat them while this call loses the
+    // revision race, and refunding then would let them play for free while
+    // the escrow pot still counts their fee (ludo-e2e r3 review B2).
+    if (coinEntryFee !== null && !(await isSubjectSeated(store, environment, input))) {
       await rollbackCoinStakeEntry(
         dependencies,
         environment,
@@ -398,6 +404,31 @@ export async function joinMatch(
       );
     }
     throw cause;
+  }
+}
+
+/** Whether `input.subject` holds a seat in `input.matchId`. An unreadable
+ * store answers `true`, so a failed check never refunds a fee that may
+ * still be backing a seat (the ledger row stays for reconciliation). */
+async function isSubjectSeated(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  input: JoinMatchInput,
+): Promise<boolean> {
+  try {
+    return await store.read(environment, async (state) =>
+      state.players.some((p) => p.matchId === input.matchId && p.subject === input.subject),
+    );
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "ludo_coin_entry_rollback_unverified",
+        environment,
+        match_id: input.matchId,
+        message: (error instanceof Error ? error.message : String(error)).slice(0, 500),
+      }),
+    );
+    return true;
   }
 }
 

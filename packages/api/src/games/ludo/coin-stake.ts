@@ -5,6 +5,7 @@
 /// compensating cleanup `createMatch` uses (ludo-e2e LOG1). Split out to keep
 /// `service.ts` under this repo's max-file-lines limit; these are still
 /// called synchronously from `service.ts`.
+import { isServerBotSubject } from "./bot-mover";
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
 import { getEconomyConfig, type LudoCoinTableTier, type LudoEconomyConfig } from "./economy-config";
 import type { LudoEconomyStore } from "./economy-store";
@@ -46,7 +47,9 @@ export function requireEconomyStore(dependencies: LudoServiceDependencies): Ludo
 }
 
 /** Debits `subject`'s coin balance for a coin-stake entry, idempotent per
- * `(matchId, subject)` so a retried create/join never double-charges. Throws
+ * `(matchId, subject)` so a retried create/join never double-charges.
+ * Returns whether *this* call moved money (`false` for an idempotent replay
+ * of a debit an earlier or concurrent call already applied). Throws
  * `LudoInsufficientBalanceError` *before* touching the ledger when the
  * balance is too low — the caller (`createMatch`/`joinMatch`) always runs
  * this before writing the match/player row, never after. */
@@ -56,11 +59,11 @@ export async function debitCoinStakeEntry(
   matchId: string,
   subject: string,
   entryFee: number,
-): Promise<void> {
+): Promise<boolean> {
   const economyStore = requireEconomyStore(dependencies);
   const balance = await economyStore.getBalance(environment, subject, "coins");
   if (balance < entryFee) throw new LudoInsufficientBalanceError();
-  await economyStore.appendLedgerEntry(environment, {
+  const result = await economyStore.appendLedgerEntry(environment, {
     subject,
     currency: "coins",
     delta: -entryFee,
@@ -69,6 +72,7 @@ export async function debitCoinStakeEntry(
     idempotencyKey: `coin_table_entry:${matchId}:${subject}`,
     now: new Date().toISOString(),
   });
+  return result.applied;
 }
 
 /** Compensating refund for a coin-stake entry debited by
@@ -192,11 +196,17 @@ export async function settleCoinStakeMatch(
   if (matchState.status !== "finished" && matchState.status !== "abandoned") return;
 
   const escrow = await economyStore.getEscrow(environment, matchState.matchId);
+  // Only server-created bots (`bot:` subjects) are excluded from credits. A
+  // human seat bot-filled after repeated timeouts also has `isBot` set, but
+  // it still belongs to the human who paid the entry fee, so it must be paid
+  // (ludo-e2e r3 S11: three won coin matches paid nobody).
   const botSubjectsOfMatch = async (): Promise<Set<string>> => {
     const botSeats = await store.read(environment, async (state) => {
       const seats = new Set<number>();
       for (const p of state.players) {
-        if (p.matchId === matchState.matchId && p.isBot) seats.add(p.seat);
+        if (p.matchId === matchState.matchId && p.isBot && isServerBotSubject(p.subject)) {
+          seats.add(p.seat);
+        }
       }
       return seats;
     });

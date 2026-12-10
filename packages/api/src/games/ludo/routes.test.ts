@@ -714,6 +714,45 @@ describe("Ludo matchmaking-ticket routes", () => {
     }
   });
 
+  it("pairs two queued players on the second ticket's create, without waiting for the Cron sweep", async () => {
+    const saved = saveEnv();
+    try {
+      const { app, gameToken } = await testHarness("alice");
+      const bobToken = await signGameToken(
+        {
+          appId: "ludo",
+          environment: "debug",
+          secret: TEST_GAME_TOKEN_SECRET,
+          issuer: TEST_GAME_TOKEN_ISSUER,
+          audience: TEST_GAME_TOKEN_AUDIENCE,
+        },
+        { subject: "bob", role: "player" },
+        300,
+      );
+      const queue = (token: string, key: string) =>
+        app.request("/games/ludo/debug/matchmaking/tickets", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+          body: JSON.stringify({ mode: "classic", seat_target: 2, idempotency_key: key }),
+        });
+      const alice = (await (await queue(gameToken, "a1")).json()).ticket;
+      expect(alice.status).toBe("searching");
+      const bob = (await (await queue(bobToken, "b1")).json()).ticket;
+      expect(bob.status).toBe("matched");
+      expect(bob.matched_match_id).toBeTruthy();
+
+      const polled = await app.request(`/games/ludo/debug/matchmaking/tickets/${alice.ticket_id}`, {
+        method: "GET",
+        headers: { Authorization: `Bearer ${gameToken}` },
+      });
+      const aliceNow = (await polled.json()).ticket;
+      expect(aliceNow.status).toBe("matched");
+      expect(aliceNow.matched_match_id).toBe(bob.matched_match_id);
+    } finally {
+      restoreEnv(saved);
+    }
+  });
+
   it("rejects reading a ticket that does not exist", async () => {
     const saved = saveEnv();
     try {

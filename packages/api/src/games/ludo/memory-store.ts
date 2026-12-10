@@ -1,5 +1,11 @@
 import type { LudoEnvironment } from "./contracts";
-import { cloneLudoState, emptyLudoState, type LudoState, type LudoStore } from "./store";
+import {
+  cloneLudoState,
+  emptyLudoState,
+  type LudoLockResult,
+  type LudoState,
+  type LudoStore,
+} from "./store";
 
 /**
  * In-process store keyed by environment, matching
@@ -10,6 +16,7 @@ import { cloneLudoState, emptyLudoState, type LudoState, type LudoStore } from "
 export class InMemoryLudoStore implements LudoStore {
   private readonly states = new Map<LudoEnvironment, LudoState>();
   private readonly tails = new Map<LudoEnvironment, Promise<void>>();
+  private readonly heldLocks = new Set<string>();
 
   constructor(initial?: Partial<Record<LudoEnvironment, LudoState>>) {
     for (const environment of ["debug", "staging", "production"] as const) {
@@ -48,6 +55,24 @@ export class InMemoryLudoStore implements LudoStore {
     await current;
     if (this.tails.get(environment) === tail) this.tails.delete(environment);
     return result;
+  }
+
+  /** In-process equivalent of the Postgres try-advisory-lock: a held-key
+   * set, so tests observe the same "second caller is turned away"
+   * behavior as production. */
+  async tryWithLock<T>(
+    environment: LudoEnvironment,
+    name: string,
+    operation: () => Promise<T>,
+  ): Promise<LudoLockResult<T>> {
+    const key = `${environment}:${name}`;
+    if (this.heldLocks.has(key)) return { acquired: false };
+    this.heldLocks.add(key);
+    try {
+      return { acquired: true, value: await operation() };
+    } finally {
+      this.heldLocks.delete(key);
+    }
   }
 
   snapshot(environment: LudoEnvironment): LudoState {

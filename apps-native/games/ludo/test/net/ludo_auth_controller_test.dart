@@ -189,6 +189,39 @@ void main() {
       );
     });
 
+    test(
+      'concurrent callers share one in-flight mint (single-flight)',
+      () async {
+        final transport = FixtureLudoTransport({
+          'POST api/auth/exchange': jsonResponse(_exchangeResponse()),
+          'POST session': jsonResponse(_sessionResponse()),
+        });
+        final controller = LudoAuthController(
+          gateway: LudoGateway(config: _config(), transport: transport),
+          firebaseAuth: _FakeFirebaseAuth(),
+          googleSignIn: _FakeGoogleSignIn(),
+          clock: FixedClock(DateTime.utc(2026, 1, 1)),
+        );
+
+        // A match-state poll, a command and a wallet read all asking at once.
+        final tokens = await Future.wait([
+          controller.ensureGameToken(),
+          controller.ensureGameToken(),
+          controller.ensureGameToken(),
+        ]);
+
+        expect(tokens.toSet(), {'game-token-1'});
+        expect(
+          transport.requests.where((r) => r.$1 == 'POST api/auth/exchange'),
+          hasLength(1),
+        );
+        expect(
+          transport.requests.where((r) => r.$1 == 'POST session'),
+          hasLength(1),
+        );
+      },
+    );
+
     test('refreshes the game token once it is past its TTL margin', () async {
       final firebaseAuth = _FakeFirebaseAuth();
       final responses = QueueLudoTransport({

@@ -27,6 +27,30 @@ suite("Ludo isolated PostgreSQL adapter", () => {
     expect(matches.filter((match) => match.matchId.endsWith(suffix))).toHaveLength(2);
   });
 
+  it("tryWithLock: a concurrent holder is turned away, and the lock frees on settle", async () => {
+    if (!databaseUrl) return;
+    const store = new DrizzleLudoStore();
+    const name = `lock_test_${Date.now().toString(36)}`;
+    let release!: () => void;
+    let entered!: () => void;
+    const inside = new Promise<void>((resolve) => (entered = resolve));
+    const held = store.tryWithLock("staging", name, async () => {
+      entered();
+      await new Promise<void>((resolve) => (release = resolve));
+      return "first";
+    });
+    await inside;
+    expect(await store.tryWithLock("staging", name, async () => "second")).toEqual({
+      acquired: false,
+    });
+    release();
+    expect(await held).toEqual({ acquired: true, value: "first" });
+    expect(await store.tryWithLock("staging", name, async () => "third")).toEqual({
+      acquired: true,
+      value: "third",
+    });
+  });
+
   it("rolls back a failed operation before any row upsert", async () => {
     if (!databaseUrl) return;
     const store = new DrizzleLudoStore();

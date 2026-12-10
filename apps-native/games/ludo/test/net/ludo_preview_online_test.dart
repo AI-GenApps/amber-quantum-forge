@@ -182,9 +182,10 @@ void main() {
     addTearDown(statesSub.cancel);
 
     // pollCount 5 triggers the blip, 6 the second failure, 7 recovers;
-    // pollCount 3/6/9... advance the turn — comfortably reached well
-    // within this wait at a 15ms poll interval.
-    await Future<void>.delayed(const Duration(milliseconds: 400));
+    // pollCount 3/6/9... advance the turn. Polls never overlap (a tick is
+    // skipped while one is in flight) and each preview response takes
+    // ~120ms, so this wait covers ~10 polls.
+    await Future<void>.delayed(const Duration(milliseconds: 1500));
 
     expect(
       sawTurnAdvance,

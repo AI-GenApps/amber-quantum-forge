@@ -138,7 +138,7 @@ final class LudoOnlineController {
     required this.gateway,
     required this.authController,
     required this.telemetry,
-    this.pollInterval = const Duration(seconds: 2),
+    this.pollInterval = const Duration(seconds: 1),
     this.transientFailureBudget = 5,
     Clock? clock,
   }) : clock = clock ?? const SystemClock();
@@ -146,6 +146,11 @@ final class LudoOnlineController {
   final LudoGateway gateway;
   final LudoAuthController authController;
   final LudoTelemetry telemetry;
+
+  /// Delay between room/ticket status polls while waiting to be matched.
+  /// The ticket/room read is a cheap GET, and the wait screen is short
+  /// lived, so 1 s keeps "matched on the server" to "board on screen" close
+  /// to one round trip.
   final Duration pollInterval;
   final Clock clock;
 

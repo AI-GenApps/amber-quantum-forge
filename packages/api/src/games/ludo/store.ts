@@ -102,12 +102,29 @@ export interface LudoState {
   debugDice?: LudoDebugDiceRow[];
 }
 
+/** Outcome of `LudoStore.tryWithLock`: `acquired: false` means another
+ * holder had the lock and `operation` never ran. */
+export type LudoLockResult<T> = { acquired: true; value: T } | { acquired: false };
+
 export interface LudoStore {
   read<T>(environment: LudoEnvironment, operation: (state: LudoState) => Promise<T>): Promise<T>;
   transact<T>(
     environment: LudoEnvironment,
     operation: (state: LudoState) => Promise<T>,
   ): Promise<T>;
+  /**
+   * Runs `operation` only if no other caller (in any server instance)
+   * holds the named lock for `environment`; otherwise returns
+   * `{ acquired: false }` immediately without waiting. The lock is
+   * released when `operation` settles. Used to keep matchmaking sweeps
+   * (Cron and request-triggered) from running concurrently, since two
+   * overlapping sweeps can form two matches from the same tickets.
+   */
+  tryWithLock<T>(
+    environment: LudoEnvironment,
+    name: string,
+    operation: () => Promise<T>,
+  ): Promise<LudoLockResult<T>>;
 }
 
 export function emptyLudoState(): LudoState {
@@ -141,6 +158,10 @@ export class UnavailableLudoStore implements LudoStore {
   }
 
   async transact<T>(): Promise<T> {
+    throw new LudoStorageError("No Ludo database is configured");
+  }
+
+  async tryWithLock<T>(): Promise<LudoLockResult<T>> {
     throw new LudoStorageError("No Ludo database is configured");
   }
 }

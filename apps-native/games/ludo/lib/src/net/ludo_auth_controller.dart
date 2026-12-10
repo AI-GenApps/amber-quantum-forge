@@ -99,8 +99,20 @@ final class LudoAuthController {
   /// plugin/HTTP exception) on any failure, tagged with a
   /// [LudoAuthFailureReason] so the UI can render "connecting" vs.
   /// "unavailable" vs. "offline" distinctly.
-  Future<String> ensureGameToken() async {
-    if (_gameTokenFresh) return _gameToken!;
+  ///
+  /// Single-flight: while a refresh is running, every other caller (the
+  /// match-state poll, a command, a wallet read) awaits that same refresh
+  /// instead of minting its own session in parallel.
+  Future<String> ensureGameToken() {
+    if (_gameTokenFresh) return Future.value(_gameToken!);
+    return _gameTokenRefresh ??= _mintGameToken().whenComplete(() {
+      _gameTokenRefresh = null;
+    });
+  }
+
+  Future<String>? _gameTokenRefresh;
+
+  Future<String> _mintGameToken() async {
     final firebaseUser = await _ensureFirebaseUser();
     if (_apiAccessToken == null) {
       await _exchangeAndSession(firebaseUser);

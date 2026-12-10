@@ -12,6 +12,7 @@
 /// `LUDO_MATCHMAKING_BOT_FILL_SECONDS` — fills the remaining seats with
 /// bot players and starts the match immediately.
 import { randomUUID } from "node:crypto";
+import { LUDO_BOT_SUBJECT_PREFIX } from "./bot-mover";
 import type { LudoEnvironment, LudoMatchmakingTicket, LudoMode } from "./contracts";
 import type { LudoCoinTableTier } from "./economy-config";
 import {
@@ -168,6 +169,27 @@ export interface SweepMatchmakingResult {
   /** Number of match-forming attempts that threw (ludo-e2e LOG2). Each is
    * logged and skipped so it never blocks the rest of the sweep. */
   failed: number;
+  /** Set when another sweep of this environment held the matchmaking lock,
+   * so this call did nothing. */
+  skipped?: true;
+}
+
+/** Name of the per-environment lock every matchmaking sweep (Cron and
+ * request-triggered) runs under: two overlapping sweeps would otherwise
+ * both read the same `searching` tickets and form two matches from them,
+ * debiting coin-tier entry fees twice (each match gets a fresh match id,
+ * so the per-match debit idempotency key does not dedupe them). */
+export const LUDO_MATCHMAKING_LOCK = "ludo-mm";
+
+/** The `(mode, seatTarget, coinTier)` group a sweep can be scoped to. */
+export interface MatchmakingGroup {
+  mode: LudoMode;
+  seatTarget: number;
+  coinTier: LudoCoinTableTier | null;
+}
+
+function groupKeyOf(group: MatchmakingGroup): string {
+  return `${group.mode}\u0000${group.seatTarget}\u0000${group.coinTier ?? ""}`;
 }
 
 /** Thrown by `formMatch` to say which ticket's create/join step failed, so
@@ -245,7 +267,7 @@ async function formMatch(
       store,
       environment,
       {
-        subject: `bot:${randomUUID()}`,
+        subject: `${LUDO_BOT_SUBJECT_PREFIX}${randomUUID()}`,
         matchId,
         idempotencyKey: `matchmaking-bot-fill:${matchId}:${i}`,
         bot: { difficulty: DEFAULT_BOT_DIFFICULTY },
@@ -257,7 +279,10 @@ async function formMatch(
   await store.transact(environment, async (state) => {
     const matchedIds = new Set(humanTickets.map((t) => t.ticketId));
     for (const row of state.matchmakingTickets) {
-      if (matchedIds.has(row.ticketId)) {
+      // Never overwrite a ticket another writer already resolved (matched
+      // into a different match, cancelled, expired): only a still-searching
+      // ticket is attached to this match.
+      if (matchedIds.has(row.ticketId) && row.status === "searching") {
         row.status = "matched";
         row.matchedMatchId = matchId;
       }
@@ -278,13 +303,30 @@ export async function sweepMatchmaking(
   environment: LudoEnvironment,
   limit: number = LUDO_MATCHMAKING_SWEEP_LIMIT,
   dependencies: LudoServiceDependencies = {},
+  group?: MatchmakingGroup,
+): Promise<SweepMatchmakingResult> {
+  const locked = await store.tryWithLock(environment, LUDO_MATCHMAKING_LOCK, () =>
+    sweepMatchmakingLocked(store, environment, limit, dependencies, group),
+  );
+  return locked.acquired ? locked.value : { matched: 0, botFilled: 0, failed: 0, skipped: true };
+}
+
+async function sweepMatchmakingLocked(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  limit: number,
+  dependencies: LudoServiceDependencies,
+  group: MatchmakingGroup | undefined,
 ): Promise<SweepMatchmakingResult> {
   const nowMs = Date.now();
   const botFillWindowMs = resolveBotFillWindowMs();
+  const onlyGroup = group ? groupKeyOf(group) : null;
 
   const candidates = await store.read(environment, async (state) =>
     state.matchmakingTickets
-      .filter((t) => t.status === "searching")
+      .filter(
+        (t) => t.status === "searching" && (onlyGroup === null || groupKeyOf(t) === onlyGroup),
+      )
       .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
       .slice(0, limit),
   );
@@ -293,7 +335,7 @@ export async function sweepMatchmaking(
   // FIFO-matched against a free-play one, or against a different tier.
   const groups = new Map<string, LudoMatchmakingTicketRow[]>();
   for (const ticket of candidates) {
-    const key = `${ticket.mode}\u0000${ticket.seatTarget}\u0000${ticket.coinTier ?? ""}`;
+    const key = groupKeyOf(ticket);
     const list = groups.get(key);
     if (list) list.push(ticket);
     else groups.set(key, [ticket]);
@@ -387,4 +429,65 @@ async function retireTicket(
       }),
     );
   }
+}
+
+/**
+ * Request-path matchmaking (ludo-e2e r3 S11): runs `sweepMatchmaking` right
+ * away instead of leaving a ticket to the once-a-minute Cron sweep, which
+ * kept two queued players apart for up to a minute (33 s in S11). Called
+ * after a ticket is created (it may complete a group) and on a ticket poll
+ * once a free-play ticket is past the bot-fill window. Best effort: a
+ * failure is logged and the Cron sweep remains the backstop. Scoped to the
+ * caller's `(mode, seatTarget, coinTier)` group, and run under the same
+ * per-environment lock as the Cron sweep, so it returns at once (doing
+ * nothing) while any other sweep is running.
+ */
+export async function sweepMatchmakingNow(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  group: MatchmakingGroup,
+  dependencies: LudoServiceDependencies = {},
+): Promise<void> {
+  try {
+    await sweepMatchmaking(store, environment, undefined, dependencies, group);
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: "ludo_matchmaking_inline_sweep_failed",
+        environment,
+        message: (error instanceof Error ? error.message : String(error)).slice(0, 500),
+      }),
+    );
+  }
+}
+
+/** Minimum gap between poll-triggered bot-fill sweeps of one environment
+ * from one server instance, so a crowd of polling clients cannot turn
+ * every 1 s poll into a sweep. */
+export const LUDO_POLL_SWEEP_MIN_INTERVAL_MS = 3_000;
+
+const lastPollSweepAtMs = new Map<LudoEnvironment, number>();
+
+/** Test seam: forgets the poll-sweep throttle state. */
+export function resetPollSweepThrottleForTest(): void {
+  lastPollSweepAtMs.clear();
+}
+
+/** Whether a polled ticket should trigger `sweepMatchmakingNow`: a free-play
+ * ticket still searching past the bot-fill window (a coin-tier ticket is
+ * never bot-filled, so polling it must not sweep every time), and no other
+ * poll on this instance triggered one for this environment in the last
+ * `LUDO_POLL_SWEEP_MIN_INTERVAL_MS`. Claims the throttle slot when it
+ * returns `true`. */
+export function ticketDueForBotFill(
+  environment: LudoEnvironment,
+  ticket: LudoMatchmakingTicket,
+  nowMs: number = Date.now(),
+): boolean {
+  if (ticket.status !== "searching" || ticket.coinTier !== null) return false;
+  if (nowMs - Date.parse(ticket.createdAt) < resolveBotFillWindowMs()) return false;
+  const last = lastPollSweepAtMs.get(environment);
+  if (last !== undefined && nowMs - last < LUDO_POLL_SWEEP_MIN_INTERVAL_MS) return false;
+  lastPollSweepAtMs.set(environment, nowMs);
+  return true;
 }
