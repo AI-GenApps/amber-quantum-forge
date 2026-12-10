@@ -11,6 +11,7 @@ import {
   ludoPlayers,
   ludoRooms,
   or,
+  type SQL,
   sql,
 } from "@repo/db";
 import type { LudoEnvironment } from "./contracts";
@@ -157,6 +158,8 @@ async function selectState(
   );
   const noCommandRows = noMatchRows && commandKeys.length === 0;
   const rowScope = rowsOnly && matchIds ? matchIds : null;
+  const tablesOnly = scope?.matchTablesOnly === true;
+  const roomsWhere = scopedRoomsWhere(scope, rowScope);
   const [matches, players, events, commands, matchmakingTickets, rooms] = await Promise.all([
     noRosterRows
       ? Promise.resolve([])
@@ -186,7 +189,7 @@ async function selectState(
     noCommandRows
       ? Promise.resolve([])
       : transaction.select().from(ludoCommands).where(commandsWhere),
-    noRosterRows
+    noRosterRows || tablesOnly
       ? Promise.resolve([])
       : transaction
           .select()
@@ -198,7 +201,7 @@ async function selectState(
               rowScope ? inArray(ludoMatchmakingTickets.matchedMatchId, rowScope) : undefined,
             ),
           ),
-    noRosterRows
+    roomsWhere === null
       ? Promise.resolve([])
       : transaction
           .select()
@@ -207,7 +210,7 @@ async function selectState(
             and(
               eq(ludoRooms.appId, LUDO_STORE_APP_ID),
               eq(ludoRooms.environment, environment),
-              rowScope ? inArray(ludoRooms.matchId, rowScope) : undefined,
+              roomsWhere,
             ),
           ),
   ]);
@@ -215,7 +218,7 @@ async function selectState(
   // writes) it, so a production deploy cannot even be affected by a missing
   // `ludo_debug_dice` migration.
   const debugDice =
-    environment === "production" || noMatchRows
+    environment === "production" || noMatchRows || tablesOnly
       ? []
       : await selectDebugDice(transaction, environment, matchIds);
   return {
@@ -228,6 +231,34 @@ async function selectState(
     rooms: rooms.map(rowToRoom),
     debugDice,
   };
+}
+
+/**
+ * The extra `ludo_rooms` filter for `scope` (`undefined`: every room of the
+ * environment), or `null` when the scope loads no room at all. Mirrors
+ * `isRoomInScope`: rooms named by code or owner, plus (unless
+ * `matchTablesOnly`) the rooms bound to the scoped matches.
+ */
+function scopedRoomsWhere(
+  scope: LudoStateScope | undefined,
+  rowScope: readonly string[] | null,
+): SQL | undefined | null {
+  if (!scope) return undefined;
+  const codes = Array.from(new Set(scope.roomCodes ?? []));
+  const owners = Array.from(new Set(scope.roomOwners ?? []));
+  const named = [
+    codes.length > 0 ? inArray(ludoRooms.roomCode, codes) : undefined,
+    owners.length > 0 ? inArray(ludoRooms.ownerSubject, owners) : undefined,
+  ];
+  if (scope.matchTablesOnly) {
+    const conditions = named.filter((condition) => condition !== undefined);
+    return conditions.length === 0 ? null : (or(...conditions) ?? null);
+  }
+  if (!scope.matchRowsOnly) return undefined;
+  const byMatch =
+    rowScope && rowScope.length > 0 ? inArray(ludoRooms.matchId, [...rowScope]) : undefined;
+  const conditions = [byMatch, ...named].filter((condition) => condition !== undefined);
+  return conditions.length === 0 ? null : (or(...conditions) ?? null);
 }
 
 /** PostgreSQL `undefined_table` (SQLSTATE 42P01), possibly wrapped in a cause. */
@@ -509,13 +540,35 @@ async function syncPlayers(
       connectedAt: toDateOrNull(row.connectedAt),
       missCount: row.missCount,
     };
-    await transaction
+    const target = [
+      ludoPlayers.appId,
+      ludoPlayers.environment,
+      ludoPlayers.matchId,
+      ludoPlayers.seat,
+    ];
+    if (existing) {
+      await transaction
+        .insert(ludoPlayers)
+        .values(values)
+        .onConflictDoUpdate({ target, set: values });
+      continue;
+    }
+    // A seat this transaction filled. Two concurrent joins of a non-final
+    // seat both read the same roster and pick the same seat without touching
+    // the match row, so the revision guard never fires for them: an upsert
+    // would let the later commit silently overwrite the earlier player.
+    // Insert-only instead, and surface a taken seat as a conflict so the
+    // caller (`retryOnMatchConflict`) re-reads the roster and picks again.
+    const inserted = await transaction
       .insert(ludoPlayers)
       .values(values)
-      .onConflictDoUpdate({
-        target: [ludoPlayers.appId, ludoPlayers.environment, ludoPlayers.matchId, ludoPlayers.seat],
-        set: values,
-      });
+      .onConflictDoNothing({ target })
+      .returning({ seat: ludoPlayers.seat });
+    if (inserted.length === 0)
+      throw new LudoStorageError(
+        `Ludo match ${row.matchId} seat ${row.seat} was taken by another writer`,
+        "ludo_match_conflict",
+      );
   }
 }
 

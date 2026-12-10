@@ -15,7 +15,16 @@ import {
 } from "@repo/db";
 import { describe, expect, it, vi } from "vitest";
 import { DrizzleLudoStore } from "./drizzle-store";
-import { LUDO_NO_MATCH_SCOPE, type LudoState, LudoStorageError, ludoMatchScope } from "./store";
+import { joinMatch } from "./service";
+import {
+  LUDO_NO_MATCH_SCOPE,
+  type LudoState,
+  LudoStorageError,
+  type LudoStore,
+  ludoMatchRosterScope,
+  ludoMatchScope,
+  ludoRoomScope,
+} from "./store";
 
 /**
  * Flattens a drizzle `and(eq(col, value), ...)` condition tree into
@@ -127,9 +136,23 @@ class FakeTransaction {
     const fake = this.tableFor(table);
     return {
       values: (value: Row) => ({
-        onConflictDoNothing: async () => {
-          const key = fake.key(value);
-          if (!fake.rows.some((row) => fake.key(row) === key)) fake.rows.push({ ...value });
+        // Awaitable directly, or with `.returning()` (the inserted rows, so
+        // `[]` when the key already existed), like drizzle's builder.
+        onConflictDoNothing: () => {
+          const insert = (): Row[] => {
+            const key = fake.key(value);
+            if (fake.rows.some((row) => fake.key(row) === key)) return [];
+            fake.rows.push({ ...value });
+            return [{ ...value }];
+          };
+          return {
+            returning: async () => insert(),
+            // biome-ignore lint/suspicious/noThenProperty: mirrors drizzle's own thenable query builder for this fake.
+            then: (resolve: (value: undefined) => void) => {
+              insert();
+              resolve(undefined);
+            },
+          };
         },
         onConflictDoUpdate: async ({ set }: { set: Row }) => {
           const key = fake.key(value);
@@ -597,6 +620,108 @@ describe("Drizzle Ludo persistence", () => {
       expect(fake.debugDice.rows.map((r) => r.matchId)).toEqual(["match_2"]);
       // The other match's row was never loaded, so it can never be deleted.
       expect(fake.matches.rows.map((r) => r.matchId).sort()).toEqual(["match_1", "match_2"]);
+    });
+
+    function seedRoomAndTicket(fake: FakeTransaction): void {
+      const at = new Date("2026-01-01T00:00:00.000Z");
+      for (const [roomCode, matchId] of [
+        ["ROOM01", "match_1"],
+        ["ROOM02", null],
+      ] as const)
+        fake.rooms.rows.push({
+          ...{ appId: "ludo", environment: "debug", roomCode, ownerSubject: `owner-${roomCode}` },
+          ...{ mode: "classic", seatTarget: 2, matchId, coinTier: null },
+          ...{ createdAt: at, expiresAt: at },
+        });
+      fake.tickets.rows.push({
+        ...{ appId: "ludo", environment: "debug", ticketId: "t1", subject: "uid-1" },
+        ...{ mode: "classic", seatTarget: 2, status: "matched", matchedMatchId: "match_1" },
+        ...{ coinTier: null, createdAt: at, expiresAt: at },
+      });
+    }
+
+    it("a room scope queries only ludo_rooms, by code", async () => {
+      const fake = new FakeTransaction();
+      seedTwoMatches(fake);
+      seedRoomAndTicket(fake);
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      const state = await store.read("debug", async (s) => s, ludoRoomScope(["ROOM02"]));
+      expect(state.rooms.map((r) => r.roomCode)).toEqual(["ROOM02"]);
+      expect(fake.selectedTables).toEqual([fake.rooms]);
+    });
+
+    it("a roster scope skips tickets, rooms and debug dice", async () => {
+      const fake = new FakeTransaction();
+      seedTwoMatches(fake);
+      seedRoomAndTicket(fake);
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      const state = await store.read("debug", async (s) => s, ludoMatchRosterScope("match_1"));
+      expect(state.matches.map((m) => m.matchId)).toEqual(["match_1"]);
+      expect(state.commands.map((c) => c.matchId)).toEqual(["match_1"]);
+      expect(state.rooms).toEqual([]);
+      expect(state.matchmakingTickets).toEqual([]);
+      expect(state.debugDice).toEqual([]);
+      for (const table of [fake.rooms, fake.tickets, fake.debugDice])
+        expect(fake.selectedTables).not.toContain(table);
+    });
+  });
+
+  describe("concurrent joins of the same non-final seat", () => {
+    const player = (seat: number, subject: string) => ({
+      ...{ appId: "ludo", environment: "debug", matchId: "m3", seat, subject, isBot: false },
+      ...{ botDifficulty: null, displayNameCache: null, connectedAt: null, missCount: 0 },
+    });
+
+    it("never overwrites the seat another join committed; the loser retries the next seat", async () => {
+      const fake = new FakeTransaction();
+      fake.matches.rows.push(seedMatchRow({ matchId: "m3", status: "waiting", seatCount: 3 }));
+      fake.players.rows.push(player(0, "host"));
+      const inner = new DrizzleLudoStore(fakeDatabase(fake));
+      let raced = false;
+      // A rival join commits seat 1 after this join read the roster but
+      // before it wrote: exactly the window two concurrent joins share.
+      const racing: LudoStore = {
+        read: (environment, operation, scope) => inner.read(environment, operation, scope),
+        tryWithLock: (environment, name, operation) =>
+          inner.tryWithLock(environment, name, operation),
+        transact: (environment, operation, scope) =>
+          inner.transact(
+            environment,
+            async (state) => {
+              const result = await operation(state);
+              if (!raced) fake.players.rows.push(player(1, "rival"));
+              raced = true;
+              return result;
+            },
+            scope,
+          ),
+      };
+      const joined = await joinMatch(racing, "debug", {
+        subject: "guest",
+        matchId: "m3",
+        idempotencyKey: "guest-join",
+      });
+      const seats = fake.players.rows.map((r) => [r.seat, r.subject]);
+      expect(seats).toEqual([
+        [0, "host"],
+        [1, "rival"],
+        [2, "guest"],
+      ]);
+      expect(joined.matchState.status).toBe("active");
+      expect(fake.commands.rows.map((r) => r.resultSummary)).toEqual([{ seat: 2 }]);
+    });
+
+    it("raises a match conflict instead of upserting over a taken seat", async () => {
+      const fake = new FakeTransaction();
+      fake.matches.rows.push(seedMatchRow({ matchId: "m3", status: "waiting", seatCount: 3 }));
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      const attempt = store.transact("debug", async (state) => {
+        fake.players.rows.push(player(1, "rival"));
+        state.players.push({ ...player(1, "guest"), environment: "debug" });
+        return undefined;
+      });
+      await expect(attempt).rejects.toMatchObject({ code: "ludo_match_conflict" });
+      expect(fake.players.rows.map((r) => r.subject)).toEqual(["rival"]);
     });
   });
 

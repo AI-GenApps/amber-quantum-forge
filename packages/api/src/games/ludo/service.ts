@@ -62,6 +62,7 @@ import {
   type LudoMatchRow,
   type LudoState,
   type LudoStore,
+  ludoMatchRosterScope,
   ludoMatchScope,
   retryOnMatchConflict,
 } from "./store";
@@ -115,6 +116,9 @@ export async function createMatch(
   input: CreateMatchInput,
   matchOrigin: LudoMatchRow["matchOrigin"],
   dependencies: LudoServiceDependencies = {},
+  /** `publish: false` skips the match-view publish (`joinRoom` publishes
+   * the match once, after its own join, instead of twice). */
+  options: { publish?: boolean } = {},
 ): Promise<LudoCommandResult> {
   const ruleset = LUDO_RULESETS_BY_ID[input.mode];
   if (!ruleset) throw new LudoMatchNotJoinableError(`Unknown ludo mode: ${input.mode}`);
@@ -139,15 +143,19 @@ export async function createMatch(
   // original match without ever re-debiting an entry fee it already
   // charged on its first successful call.
   // Looked up by idempotency key alone (any match), never by loading every
-  // command of the environment.
-  const existingCommand = await store.read(
-    environment,
-    async (state) =>
-      state.commands.find(
-        (c) => c.commandType === "create_match" && c.idempotencyKey === input.idempotencyKey,
-      ) ?? null,
-    { matchIds: [], commandKeys: [input.idempotencyKey], matchRowsOnly: true },
-  );
+  // command of the environment. A free-play create needs no pre-read: the
+  // in-transaction re-check below returns the same replay.
+  const publish = options.publish !== false;
+  const existingCommand = !coinStake
+    ? null
+    : await store.read(
+        environment,
+        async (state) =>
+          state.commands.find(
+            (c) => c.commandType === "create_match" && c.idempotencyKey === input.idempotencyKey,
+          ) ?? null,
+        { matchIds: [], commandKeys: [input.idempotencyKey], matchRowsOnly: true },
+      );
   if (existingCommand) {
     const replay = await store.transact(
       environment,
@@ -163,7 +171,7 @@ export async function createMatch(
     // no escrow row, which `joinMatch` would then treat as free-play.
     if (coinStake)
       await ensureCoinStakeEscrow(dependencies, environment, replay.matchState, coinStake);
-    await publishMatchView(store, environment, replay.matchState, dependencies);
+    if (publish) await publishMatchView(store, environment, replay.matchState, dependencies);
     return replay;
   }
 
@@ -248,9 +256,15 @@ export async function createMatch(
 
         return { matchState: publicStateFor(state, row), idempotent: false };
       },
-      // The new match's own rows are inserted, never read back; the key
-      // brings in a raced duplicate's create_match command.
-      { matchIds: [], commandKeys: [input.idempotencyKey] },
+      // The new match's own rows are inserted, never read back, so no other
+      // match, roster, ticket or room row is loaded; the key brings in a
+      // raced duplicate's create_match command.
+      {
+        matchIds: [],
+        commandKeys: [input.idempotencyKey],
+        matchRowsOnly: true,
+        matchTablesOnly: true,
+      },
     );
     if ("racedMatchId" in created) {
       const racedMatchId = created.racedMatchId;
@@ -304,7 +318,7 @@ export async function createMatch(
     throw cause;
   }
 
-  await publishMatchView(store, environment, result.matchState, dependencies);
+  if (publish) await publishMatchView(store, environment, result.matchState, dependencies);
   return result;
 }
 
@@ -328,116 +342,117 @@ export async function joinMatch(
   // join (`input.bot` set): bots never hold a wallet, so matchmaking never
   // bot-fills a coin-stake table's remaining seats (see
   // `matchmaking-service.ts`'s tier-aware grouping).
+  // The escrow lookup (one primary-key read) comes first, so a free-play
+  // join never pays for the replay/seat-count read below.
   let coinEntryFee: number | null = null;
-  if (input.bot === undefined) {
-    const alreadyJoined = await store.read(
+  const economyStore = input.bot === undefined ? dependencies.economyStore : undefined;
+  const escrow = economyStore ? await economyStore.getEscrow(environment, input.matchId) : null;
+  if (escrow && escrow.status === "held") {
+    const { alreadyJoined, seatCount } = await store.read(
       environment,
-      async (state) =>
-        state.commands.find(
+      async (state) => {
+        const alreadyJoined = state.commands.some(
           (c) => c.matchId === input.matchId && c.idempotencyKey === input.idempotencyKey,
-        ) ?? null,
-      ludoMatchScope(input.matchId),
+        );
+        const row = state.matches.find((m) => m.matchId === input.matchId);
+        if (!alreadyJoined && !row) throw new LudoMatchNotFoundError(input.matchId);
+        return { alreadyJoined, seatCount: row?.seatCount ?? 0 };
+      },
+      ludoMatchRosterScope(input.matchId),
     );
     if (!alreadyJoined) {
-      const economyStore = dependencies.economyStore;
-      const escrow = economyStore ? await economyStore.getEscrow(environment, input.matchId) : null;
-      if (escrow && escrow.status === "held") {
-        const seatCount = await store.read(
-          environment,
-          async (state) => {
-            const row = state.matches.find((m) => m.matchId === input.matchId);
-            if (!row) throw new LudoMatchNotFoundError(input.matchId);
-            return row.seatCount;
-          },
-          { matchIds: [input.matchId], matchRowsOnly: true },
-        );
-        const entryFee = Math.floor(escrow.pot / seatCount);
-        const applied = await debitCoinStakeEntry(
-          dependencies,
-          environment,
-          input.matchId,
-          input.subject,
-          entryFee,
-        );
-        // Only a debit this call actually applied may be rolled back below:
-        // a replay means a concurrent join with the same key owns the fee.
-        if (applied) coinEntryFee = entryFee;
-      }
+      const entryFee = Math.floor(escrow.pot / seatCount);
+      const applied = await debitCoinStakeEntry(
+        dependencies,
+        environment,
+        input.matchId,
+        input.subject,
+        entryFee,
+      );
+      // Only a debit this call actually applied may be rolled back below:
+      // a replay means a concurrent join with the same key owns the fee.
+      if (applied) coinEntryFee = entryFee;
     }
   }
 
   try {
-    const result = await store.transact(
-      environment,
-      async (state) => {
-        const row = state.matches.find((m) => m.matchId === input.matchId);
-        if (!row) throw new LudoMatchNotFoundError(input.matchId);
+    // A concurrent join that took the same seat first (or the final seat's
+    // revision bump) loses with `ludo_match_conflict`: re-run against the
+    // winner's roster, which picks the next seat, reports the match full, or
+    // replays this call's own idempotency key.
+    const result = await retryOnMatchConflict(() =>
+      store.transact(
+        environment,
+        async (state) => {
+          const row = state.matches.find((m) => m.matchId === input.matchId);
+          if (!row) throw new LudoMatchNotFoundError(input.matchId);
 
-        const existingCommand = state.commands.find(
-          (c) => c.matchId === input.matchId && c.idempotencyKey === input.idempotencyKey,
-        );
-        if (existingCommand) {
-          if (existingCommand.commandType !== "join_match")
-            throw new LudoIdempotencyConflictError();
+          const existingCommand = state.commands.find(
+            (c) => c.matchId === input.matchId && c.idempotencyKey === input.idempotencyKey,
+          );
+          if (existingCommand) {
+            if (existingCommand.commandType !== "join_match")
+              throw new LudoIdempotencyConflictError();
+            return {
+              matchState: publicStateFor(state, row),
+              idempotent: true,
+              recentEvents: recentEventsFrom(state, row.matchId),
+            };
+          }
+
+          if (row.status !== "waiting") {
+            throw new LudoMatchNotJoinableError("Match is not accepting new players");
+          }
+          const playersBefore = state.players.filter((p) => p.matchId === row.matchId);
+          if (playersBefore.some((p) => p.subject === input.subject)) {
+            throw new LudoMatchNotJoinableError(`Subject already joined: ${input.subject}`);
+          }
+          if (playersBefore.length >= row.seatCount) {
+            throw new LudoMatchNotJoinableError("Match is already full");
+          }
+
+          const now = new Date().toISOString();
+          const seat = playersBefore.length;
+          state.players.push({
+            matchId: row.matchId,
+            environment,
+            seat,
+            subject: input.subject,
+            isBot: input.bot !== undefined,
+            botDifficulty: input.bot?.difficulty ?? null,
+            displayNameCache: null,
+            connectedAt: now,
+            missCount: 0,
+          });
+
+          if (seat + 1 === row.seatCount) {
+            row.status = "active";
+            row.phase = "awaiting_roll";
+            row.currentTurnSeat = 0;
+            // Seat 0 learns the match started only on its next poll, so its
+            // first turn gets extra time (see `computeFirstTurnDeadline`).
+            row.turnDeadlineAt = computeFirstTurnDeadline(now);
+            row.revision += 1;
+            row.updatedAt = now;
+          }
+
+          state.commands.push({
+            matchId: row.matchId,
+            environment,
+            idempotencyKey: input.idempotencyKey,
+            commandType: "join_match",
+            resultSummary: { seat },
+            createdAt: now,
+          });
+
           return {
             matchState: publicStateFor(state, row),
-            idempotent: true,
+            idempotent: false,
             recentEvents: recentEventsFrom(state, row.matchId),
           };
-        }
-
-        if (row.status !== "waiting") {
-          throw new LudoMatchNotJoinableError("Match is not accepting new players");
-        }
-        const playersBefore = state.players.filter((p) => p.matchId === row.matchId);
-        if (playersBefore.some((p) => p.subject === input.subject)) {
-          throw new LudoMatchNotJoinableError(`Subject already joined: ${input.subject}`);
-        }
-        if (playersBefore.length >= row.seatCount) {
-          throw new LudoMatchNotJoinableError("Match is already full");
-        }
-
-        const now = new Date().toISOString();
-        const seat = playersBefore.length;
-        state.players.push({
-          matchId: row.matchId,
-          environment,
-          seat,
-          subject: input.subject,
-          isBot: input.bot !== undefined,
-          botDifficulty: input.bot?.difficulty ?? null,
-          displayNameCache: null,
-          connectedAt: now,
-          missCount: 0,
-        });
-
-        if (seat + 1 === row.seatCount) {
-          row.status = "active";
-          row.phase = "awaiting_roll";
-          row.currentTurnSeat = 0;
-          // Seat 0 learns the match started only on its next poll, so its
-          // first turn gets extra time (see `computeFirstTurnDeadline`).
-          row.turnDeadlineAt = computeFirstTurnDeadline(now);
-          row.revision += 1;
-          row.updatedAt = now;
-        }
-
-        state.commands.push({
-          matchId: row.matchId,
-          environment,
-          idempotencyKey: input.idempotencyKey,
-          commandType: "join_match",
-          resultSummary: { seat },
-          createdAt: now,
-        });
-
-        return {
-          matchState: publicStateFor(state, row),
-          idempotent: false,
-          recentEvents: recentEventsFrom(state, row.matchId),
-        };
-      },
-      ludoMatchScope(input.matchId),
+        },
+        ludoMatchRosterScope(input.matchId),
+      ),
     );
     await publishMatchView(
       store,
@@ -478,7 +493,7 @@ async function isSubjectSeated(
       environment,
       async (state) =>
         state.players.some((p) => p.matchId === input.matchId && p.subject === input.subject),
-      { matchIds: [input.matchId], matchRowsOnly: true },
+      ludoMatchRosterScope(input.matchId),
     );
   } catch (error) {
     console.error(

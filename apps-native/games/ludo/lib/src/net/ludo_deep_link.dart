@@ -81,6 +81,12 @@ abstract interface class LudoDeepLinkGateway {
   /// unavailable. Never throws.
   Future<Uri?> initialLink();
 
+  /// The most recent link the platform handed the app (cold or warm), or
+  /// `null` if none or the platform channel is unavailable. Unlike
+  /// [onLink] this can be read at any time, so it is the safety net for a
+  /// link whose live-stream event was missed. Never throws.
+  Future<Uri?> latestLink();
+
   /// Every link received while the app is already running. Never emits a
   /// stream error — a platform-channel failure closes this as an empty
   /// stream instead (see [ProductionLudoDeepLinkGateway]).
@@ -98,6 +104,15 @@ final class ProductionLudoDeepLinkGateway implements LudoDeepLinkGateway {
   Future<Uri?> initialLink() async {
     try {
       return await _appLinks.getInitialLink();
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<Uri?> latestLink() async {
+    try {
+      return await _appLinks.getLatestLink();
     } on Object {
       return null;
     }
@@ -133,6 +148,9 @@ final class NoOpLudoDeepLinkGateway implements LudoDeepLinkGateway {
 
   @override
   Future<Uri?> initialLink() async => null;
+
+  @override
+  Future<Uri?> latestLink() async => null;
 
   @override
   Stream<Uri> get onLink => const Stream<Uri>.empty();

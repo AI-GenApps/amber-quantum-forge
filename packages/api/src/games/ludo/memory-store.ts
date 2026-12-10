@@ -3,7 +3,10 @@ import {
   cloneLudoState,
   emptyLudoState,
   isCommandInScope,
+  isDebugDiceInScope,
   isMatchRowInScope,
+  isRoomInScope,
+  isTicketInScope,
   type LudoLockResult,
   type LudoState,
   type LudoStateScope,
@@ -22,13 +25,11 @@ function scopedView(state: LudoState, scope: LudoStateScope | undefined): LudoSt
     ...clone,
     matches: clone.matches.filter((m) => isMatchRowInScope(scope, m.matchId)),
     players: clone.players.filter((p) => isMatchRowInScope(scope, p.matchId)),
-    matchmakingTickets: clone.matchmakingTickets.filter((t) =>
-      isMatchRowInScope(scope, t.matchedMatchId),
-    ),
-    rooms: clone.rooms.filter((r) => isMatchRowInScope(scope, r.matchId)),
+    matchmakingTickets: clone.matchmakingTickets.filter((t) => isTicketInScope(scope, t)),
+    rooms: clone.rooms.filter((r) => isRoomInScope(scope, r)),
     events: clone.events.filter((e) => inScope.has(e.matchId)),
     commands: clone.commands.filter((c) => isCommandInScope(scope, c)),
-    debugDice: (clone.debugDice ?? []).filter((d) => inScope.has(d.matchId)),
+    debugDice: (clone.debugDice ?? []).filter((d) => isDebugDiceInScope(scope, d)),
   };
 }
 
@@ -56,7 +57,7 @@ function mergeScoped(original: LudoState, working: LudoState, scope: LudoStateSc
   const keptEventKeys = new Set(keptEvents.map(eventKey));
   const keptCommands = original.commands.filter((c) => !isCommandInScope(scope, c));
   const keptCommandKeys = new Set(keptCommands.map(commandKey));
-  const keptDice = (original.debugDice ?? []).filter((d) => !inScope.has(d.matchId));
+  const keptDice = (original.debugDice ?? []).filter((d) => !isDebugDiceInScope(scope, d));
   const workingDice = working.debugDice ?? [];
   const workingDiceIds = new Set(workingDice.map((d) => d.matchId));
   return {
@@ -76,13 +77,13 @@ function mergeScoped(original: LudoState, working: LudoState, scope: LudoStateSc
     matchmakingTickets: keepUnseen(
       original.matchmakingTickets,
       working.matchmakingTickets,
-      (t) => isMatchRowInScope(scope, t.matchedMatchId),
+      (t) => isTicketInScope(scope, t),
       (t) => t.ticketId,
     ),
     rooms: keepUnseen(
       original.rooms,
       working.rooms,
-      (r) => isMatchRowInScope(scope, r.matchId),
+      (r) => isRoomInScope(scope, r),
       (r) => r.roomCode,
     ),
     // Append-only, as in Drizzle's `onConflictDoNothing`: an existing row wins.

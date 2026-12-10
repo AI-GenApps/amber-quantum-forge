@@ -12,10 +12,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ludo/src/net/ludo_auth_controller.dart';
+import 'package:ludo/src/net/ludo_deep_link.dart';
+import 'package:ludo/src/net/ludo_deep_link_bootstrap.dart';
 import 'package:ludo/src/net/ludo_deep_link_router.dart';
 import 'package:ludo/src/net/ludo_firebase_gateway.dart';
 import 'package:ludo/src/net/ludo_gateway.dart';
 import 'package:ludo/src/net/ludo_http.dart';
+import 'package:ludo/src/net/ludo_net_log.dart';
 import 'package:ludo/src/net/ludo_online_client.dart';
 import 'package:ludo/src/net/ludo_online_controller.dart';
 import 'package:ludo/src/screens/home_lobby_screen.dart';
@@ -81,9 +84,25 @@ LudoOnlineClient _onlineClient(QueueLudoTransport transport) {
   );
 }
 
+final class _LateLinkGateway implements LudoDeepLinkGateway {
+  Uri? latest;
+
+  @override
+  Future<Uri?> initialLink() async => null;
+
+  @override
+  Future<Uri?> latestLink() async => latest;
+
+  @override
+  Stream<Uri> get onLink => const Stream<Uri>.empty();
+}
+
 void main() {
   setUp(LudoDeepLinkRouter.instance.resetForTesting);
-  tearDown(LudoDeepLinkRouter.instance.resetForTesting);
+  tearDown(() {
+    LudoDeepLinkRouter.instance.resetForTesting();
+    ludoNetLogSinkForTest = null;
+  });
 
   testWidgets(
     'a routed room code opens the Join tab pre-filled once the online '
@@ -173,6 +192,73 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byKey(const Key('friends-setup-code-field')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'cold launch: a link the platform records only after the early read is '
+    'picked up when the lobby is built, and opens the pre-filled Join sheet',
+    (tester) async {
+      final lines = <String>[];
+      ludoNetLogSinkForTest = lines.add;
+      final gateway = _LateLinkGateway();
+      await wireLudoDeepLinks(gateway: gateway);
+      // Native side records the launch URL after Dart's early read.
+      gateway.latest = Uri.parse('w3dev-ludo://room/late001');
+
+      await tester.pumpWidget(
+        _wrap(
+          HomeLobbyScreen(
+            profile: _testProfile(),
+            onlineClient: _onlineClient(QueueLudoTransport({})),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('friends-setup-code-field')),
+      );
+      expect(field.controller?.text, 'LATE001');
+      expect(lines, contains('ludo-net: deeplink received latest LATE001'));
+      expect(
+        lines.any((l) => l.startsWith('ludo-net: deeplink handled LATE001')),
+        isTrue,
+      );
+    },
+  );
+
+  testWidgets(
+    'cold launch: a code held through splash is delivered on lobby mount '
+    'and logged as handled once the client resolves',
+    (tester) async {
+      final lines = <String>[];
+      ludoNetLogSinkForTest = lines.add;
+      LudoDeepLinkRouter.instance.routeRoomCode('HELD02');
+      final completer = Completer<LudoOnlineClient?>();
+
+      await tester.pumpWidget(
+        _wrap(
+          HomeLobbyScreen(
+            profile: _testProfile(),
+            loadOnlineClient: () => completer.future,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        lines.any((l) => l.contains('deeplink waiting for online client')),
+        isTrue,
+      );
+      expect(lines.any((l) => l.contains('deeplink handled')), isFalse);
+
+      completer.complete(_onlineClient(QueueLudoTransport({})));
+      await tester.pumpAndSettle();
+
+      expect(
+        lines.any((l) => l.startsWith('ludo-net: deeplink handled HELD02')),
+        isTrue,
+      );
     },
   );
 }

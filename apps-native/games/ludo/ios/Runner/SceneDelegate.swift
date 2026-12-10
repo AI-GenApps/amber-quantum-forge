@@ -22,6 +22,12 @@ class SceneDelegate: FlutterSceneDelegate {
     willConnectTo session: UISceneSession,
     options connectionOptions: UIScene.ConnectionOptions
   ) {
+    // Always log what the launch carried, so a device run can tell "iOS gave
+    // the scene no URL" apart from "the URL reached Dart and was dropped".
+    let urlCount = connectionOptions.urlContexts.count
+    let activityCount = connectionOptions.userActivities.count
+    deepLinkLog.notice("scene willConnect urlContexts=\(urlCount) userActivities=\(activityCount)")
+    print("[ludo-deeplink] scene willConnect urlContexts=\(urlCount) userActivities=\(activityCount)")
     if let url = connectionOptions.urlContexts.first?.url {
       deepLinkLog.notice("scene willConnect urlContext \(url.absoluteString, privacy: .public)")
       print("[ludo-deeplink] scene willConnect url=\(url.absoluteString)")

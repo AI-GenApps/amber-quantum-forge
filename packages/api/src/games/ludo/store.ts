@@ -132,6 +132,19 @@ export interface LudoStateScope {
   readonly commandKeys?: readonly string[];
   /** Load only the scoped matches' match/player/ticket/room rows. */
   readonly matchRowsOnly?: boolean;
+  /**
+   * Load no `matchmakingTickets` or `debugDice` rows at all, and `rooms` only
+   * by `roomCodes`/`roomOwners` below (never by match). For operations that
+   * only touch matches, rosters, events and commands (`joinMatch`,
+   * `createMatch`) or rooms looked up by code/owner: each skipped table is a
+   * query (two of them unindexed scans) per transaction. The operation must
+   * not read or write the skipped rows.
+   */
+  readonly matchTablesOnly?: boolean;
+  /** Rooms to load by code, in addition to whatever the rest of the scope loads. */
+  readonly roomCodes?: readonly string[];
+  /** Rooms to load by owner, in addition to whatever the rest of the scope loads. */
+  readonly roomOwners?: readonly string[];
 }
 
 /** Scope for operations that touch no match's events or commands (tickets, rooms, rosters). */
@@ -142,6 +155,19 @@ export function ludoMatchScope(matchId: string): LudoStateScope {
   return { matchIds: [matchId], matchRowsOnly: true };
 }
 
+/** Scope for room operations: only the named rooms (by code and/or owner), no other row. */
+export function ludoRoomScope(
+  roomCodes: readonly string[],
+  roomOwners: readonly string[] = [],
+): LudoStateScope {
+  return { matchIds: [], matchRowsOnly: true, matchTablesOnly: true, roomCodes, roomOwners };
+}
+
+/** Scope for roster changes of one match (`joinMatch`): its match, players, events and commands. */
+export function ludoMatchRosterScope(matchId: string): LudoStateScope {
+  return { matchIds: [matchId], matchRowsOnly: true, matchTablesOnly: true };
+}
+
 /** Whether a row belonging to `matchId` (or to no match) is visible under `scope`. */
 export function isMatchRowInScope(
   scope: LudoStateScope | undefined,
@@ -149,6 +175,34 @@ export function isMatchRowInScope(
 ): boolean {
   if (!scope?.matchRowsOnly) return true;
   return matchId !== null && scope.matchIds.includes(matchId);
+}
+
+/** Whether a matchmaking ticket is visible under `scope`. */
+export function isTicketInScope(
+  scope: LudoStateScope | undefined,
+  ticket: { matchedMatchId: string | null },
+): boolean {
+  return !scope?.matchTablesOnly && isMatchRowInScope(scope, ticket.matchedMatchId);
+}
+
+/** Whether a room is visible under `scope`. */
+export function isRoomInScope(
+  scope: LudoStateScope | undefined,
+  room: { roomCode: string; ownerSubject: string; matchId: string | null },
+): boolean {
+  if (!scope) return true;
+  if ((scope.roomCodes ?? []).includes(room.roomCode)) return true;
+  if ((scope.roomOwners ?? []).includes(room.ownerSubject)) return true;
+  return !scope.matchTablesOnly && isMatchRowInScope(scope, room.matchId);
+}
+
+/** Whether a debug-dice row is visible under `scope`. */
+export function isDebugDiceInScope(
+  scope: LudoStateScope | undefined,
+  row: { matchId: string },
+): boolean {
+  if (!scope) return true;
+  return !scope.matchTablesOnly && scope.matchIds.includes(row.matchId);
 }
 
 /** Whether a command row is visible under `scope`. */

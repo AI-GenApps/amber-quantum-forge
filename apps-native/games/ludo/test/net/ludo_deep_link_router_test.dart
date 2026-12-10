@@ -2,6 +2,7 @@
 // (`ludo_deep_link_router.dart`) — pure Dart, no platform channel involved.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/src/net/ludo_deep_link_router.dart';
+import 'package:ludo/src/net/ludo_net_log.dart';
 
 void main() {
   setUp(LudoDeepLinkRouter.instance.resetForTesting);
@@ -101,5 +102,69 @@ void main() {
 
       expect(received, ['AAAAAA', 'BBBBBB']);
     });
+  });
+
+  test('a code held with no handler survives until a handler registers', () {
+    LudoDeepLinkRouter.instance.routeRoomCode('KEEP01');
+
+    expect(LudoDeepLinkRouter.instance.pendingCode, 'KEEP01');
+    expect(LudoDeepLinkRouter.instance.hasHandler, isFalse);
+
+    final received = <String>[];
+    LudoDeepLinkRouter.instance.register(received.add);
+
+    expect(received, ['KEEP01']);
+    expect(LudoDeepLinkRouter.instance.pendingCode, isNull);
+  });
+
+  test('the same code routed again while still held is dropped', () {
+    final now = DateTime(2026, 12, 10, 12);
+    LudoDeepLinkRouter.instance.clock = () => now;
+    LudoDeepLinkRouter.instance.routeRoomCode('HOLD01');
+    // Long after the duplicate window, but still undelivered.
+    LudoDeepLinkRouter.instance.clock = () =>
+        now.add(const Duration(minutes: 5));
+    LudoDeepLinkRouter.instance.routeRoomCode('HOLD01');
+
+    final received = <String>[];
+    LudoDeepLinkRouter.instance.register(received.add);
+
+    expect(received, ['HOLD01']);
+  });
+
+  test(
+    'requestPoll is a no-op before the bootstrap installed a source',
+    () async {
+      await LudoDeepLinkRouter.instance.requestPoll('lobby built');
+    },
+  );
+
+  test('requestPoll swallows a failing poll source', () async {
+    final lines = <String>[];
+    ludoNetLogSinkForTest = lines.add;
+    addTearDown(() => ludoNetLogSinkForTest = null);
+    LudoDeepLinkRouter.instance.pollSource = () async => throw StateError('x');
+
+    await LudoDeepLinkRouter.instance.requestPoll('resumed');
+
+    expect(lines.any((l) => l.contains('deeplink poll failed')), isTrue);
+  });
+
+  test('routing logs held and delivered breadcrumbs', () {
+    final lines = <String>[];
+    ludoNetLogSinkForTest = lines.add;
+    addTearDown(() => ludoNetLogSinkForTest = null);
+
+    LudoDeepLinkRouter.instance.routeRoomCode('LOG001');
+    LudoDeepLinkRouter.instance.register((_) {});
+
+    expect(
+      lines.any((l) => l.startsWith('ludo-net: deeplink held LOG001')),
+      isTrue,
+    );
+    expect(
+      lines.any((l) => l.startsWith('ludo-net: deeplink delivered LOG001')),
+      isTrue,
+    );
   });
 }

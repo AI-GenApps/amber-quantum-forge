@@ -733,6 +733,12 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     // screen is the only registrant; a code routed before it mounts is
     // held and delivered on this call (see the router's own doc comment).
     LudoDeepLinkRouter.instance.register(_handleInviteRoomCode);
+    // Cold-start safety net: once the lobby is built, re-read the platform's
+    // recorded links in case the early read in `main()` raced the native
+    // side recording the launch URL (a no-op if nothing new was recorded).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(LudoDeepLinkRouter.instance.requestPoll('lobby built'));
+    });
   }
 
   @override
@@ -748,7 +754,11 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     // purchase completed elsewhere, a settled coin match), and a refresh
     // that failed earlier (offline) only flips `isOffline` — so re-sync on
     // every return to the foreground.
-    if (state == AppLifecycleState.resumed) _refreshEconomy();
+    if (state == AppLifecycleState.resumed) {
+      _refreshEconomy();
+      // A link opened while backgrounded whose stream event was missed.
+      unawaited(LudoDeepLinkRouter.instance.requestPoll('resumed'));
+    }
   }
 
   /// Non-blocking re-sync of the HUD wallet and the rewards badge. Both
@@ -777,10 +787,12 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     // never resolves (a config-absent build) the invite is dropped, the
     // same "coming soon" degradation the disabled tiles already show.
     if (client == null) {
+      ludoNetLog('deeplink waiting for online client $roomCode');
       _pendingInviteCode = roomCode;
       return;
     }
     if (!mounted) return;
+    ludoNetLog('deeplink handled $roomCode (opening Join sheet)');
     unawaited(
       _runOnlineFlow(
         () => startLudoOnlineFriendsFlow(
@@ -824,7 +836,10 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     final pending = _pendingInviteCode;
     if (pending == null) return;
     _pendingInviteCode = null;
-    if (_onlineClient == null) return;
+    if (_onlineClient == null) {
+      ludoNetLog('deeplink dropped $pending (online unavailable)');
+      return;
+    }
     _handleInviteRoomCode(pending);
   }
 
