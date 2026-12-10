@@ -510,20 +510,51 @@ describe("Drizzle Ludo persistence", () => {
       }
     }
 
-    it("a match scope loads only that match's events, commands and dice, but every match row", async () => {
+    it("a match scope loads only that match's rows, events, commands and dice", async () => {
       const fake = new FakeTransaction();
       seedTwoMatches(fake);
+      for (const matchId of ["match_1", "match_2"]) {
+        fake.players.rows.push({
+          appId: "ludo",
+          environment: "debug",
+          matchId,
+          seat: 0,
+          subject: `uid-${matchId}`,
+          isBot: false,
+          botDifficulty: null,
+          displayNameCache: null,
+          connectedAt: null,
+          missCount: 0,
+        });
+      }
       const store = new DrizzleLudoStore(fakeDatabase(fake));
       const state = await store.read(
         "debug",
         async (current) => current,
         ludoMatchScope("match_2"),
       );
-      expect(state.matches.map((m) => m.matchId).sort()).toEqual(["match_1", "match_2"]);
+      expect(state.matches.map((m) => m.matchId)).toEqual(["match_2"]);
+      expect(state.players.map((p) => p.matchId)).toEqual(["match_2"]);
       expect(new Set(state.events.map((e) => e.matchId))).toEqual(new Set(["match_2"]));
       expect(state.events).toHaveLength(2);
       expect(state.commands.map((c) => c.matchId)).toEqual(["match_2"]);
       expect(state.debugDice?.map((d) => d.matchId)).toEqual(["match_2"]);
+    });
+
+    it("a command-key scope loads only those commands and, rows-only, no match rows", async () => {
+      const fake = new FakeTransaction();
+      seedTwoMatches(fake);
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      const state = await store.read("debug", async (current) => current, {
+        matchIds: [],
+        commandKeys: ["k-match_1"],
+        matchRowsOnly: true,
+      });
+      expect(state.commands.map((c) => c.idempotencyKey)).toEqual(["k-match_1"]);
+      expect(state.matches).toEqual([]);
+      expect(state.events).toEqual([]);
+      expect(fake.selectedTables).not.toContain(fake.matches);
+      expect(fake.selectedTables).not.toContain(fake.events);
     });
 
     it("the empty scope never queries events, commands or dice at all", async () => {
@@ -564,6 +595,8 @@ describe("Drizzle Ludo persistence", () => {
       expect(fake.events.rows.filter((r) => r.matchId === "match_2")).toHaveLength(2);
       expect(fake.commands.rows).toHaveLength(2);
       expect(fake.debugDice.rows.map((r) => r.matchId)).toEqual(["match_2"]);
+      // The other match's row was never loaded, so it can never be deleted.
+      expect(fake.matches.rows.map((r) => r.matchId).sort()).toEqual(["match_1", "match_2"]);
     });
   });
 

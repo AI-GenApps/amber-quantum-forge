@@ -111,25 +111,56 @@ export type LudoLockResult<T> = { acquired: true; value: T } | { acquired: false
  * grow without bound (every roll and move of every match ever played), so a
  * whole-environment load costs megabytes per request (ludo-e2e r4: ~5 MB
  * and 18k events in debug). With a scope, `events`, `commands` and
- * `debugDice` hold only the rows of `matchIds` (an empty list loads none);
- * `matches`, `players`, `matchmakingTickets` and `rooms` are always loaded
- * in full.
+ * `debugDice` hold only the rows of `matchIds` (an empty list loads none),
+ * plus any command whose idempotency key is in `commandKeys` (whatever its
+ * match). `matches`, `players`, `matchmakingTickets` and `rooms` are loaded
+ * in full unless `matchRowsOnly` is set: then `matches` and `players` hold
+ * only the scoped matches' rows, `matchmakingTickets` only tickets matched
+ * into them and `rooms` only rooms bound to them (`ludo_matches` and
+ * `ludo_players` also grow with every match ever played).
  *
  * Contract for the operation: it may read and append events/commands only
  * for the scoped matches (or for a match it creates itself). It must never
  * search `events`/`commands` across matches, since out-of-scope rows are
- * simply absent. Omit the scope for any such operation.
+ * simply absent. Omit the scope for any such operation. With
+ * `matchRowsOnly` it must also never look at another match's row, roster,
+ * ticket or room.
  */
 export interface LudoStateScope {
   readonly matchIds: readonly string[];
+  /** Commands to load by idempotency key, from any match. */
+  readonly commandKeys?: readonly string[];
+  /** Load only the scoped matches' match/player/ticket/room rows. */
+  readonly matchRowsOnly?: boolean;
 }
 
 /** Scope for operations that touch no match's events or commands (tickets, rooms, rosters). */
 export const LUDO_NO_MATCH_SCOPE: LudoStateScope = { matchIds: [] };
 
-/** Scope for operations confined to one match. */
+/** Scope for operations confined to one match: its own rows only. */
 export function ludoMatchScope(matchId: string): LudoStateScope {
-  return { matchIds: [matchId] };
+  return { matchIds: [matchId], matchRowsOnly: true };
+}
+
+/** Whether a row belonging to `matchId` (or to no match) is visible under `scope`. */
+export function isMatchRowInScope(
+  scope: LudoStateScope | undefined,
+  matchId: string | null,
+): boolean {
+  if (!scope?.matchRowsOnly) return true;
+  return matchId !== null && scope.matchIds.includes(matchId);
+}
+
+/** Whether a command row is visible under `scope`. */
+export function isCommandInScope(
+  scope: LudoStateScope | undefined,
+  command: { matchId: string; idempotencyKey: string },
+): boolean {
+  if (!scope) return true;
+  return (
+    scope.matchIds.includes(command.matchId) ||
+    (scope.commandKeys ?? []).includes(command.idempotencyKey)
+  );
 }
 
 export interface LudoStore {
@@ -194,5 +225,27 @@ export class UnavailableLudoStore implements LudoStore {
 
   async tryWithLock<T>(): Promise<LudoLockResult<T>> {
     throw new LudoStorageError("No Ludo database is configured");
+  }
+}
+
+/**
+ * Re-runs `operation` (a whole `transact`) when it loses a match-row
+ * revision race (`ludo_match_conflict`). The loser rolled back without
+ * writing anything, so re-running it against the winner's committed state
+ * is safe: a duplicate command then sees its own idempotency key or the new
+ * turn/phase, instead of surfacing an opaque 503. Bounded, since a match
+ * only ever has a handful of concurrent writers.
+ */
+export async function retryOnMatchConflict<T>(
+  operation: () => Promise<T>,
+  maxAttempts = 3,
+): Promise<T> {
+  for (let attempt = 1; ; attempt += 1) {
+    try {
+      return await operation();
+    } catch (cause) {
+      const conflict = cause instanceof LudoStorageError && cause.code === "ludo_match_conflict";
+      if (!conflict || attempt >= maxAttempts) throw cause;
+    }
   }
 }

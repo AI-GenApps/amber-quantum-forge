@@ -34,3 +34,17 @@ void ludoNetLog(String message) {
   // ignore: avoid_print
   print(line);
 }
+
+final _serverTimingTotal = RegExp(r'(?:^|,)\s*total;dur=([0-9.]+)');
+
+/// ` srv=<n>ms` from a response's `Server-Timing: total;dur=<n>` (the Ludo
+/// API's own processing time), or empty when absent. Comparing it with the
+/// client-measured time separates server work from network and device
+/// delay in a device log.
+String ludoServerTimingSuffix(Map<String, String> headers) {
+  final header = headers['server-timing'];
+  if (header == null) return '';
+  final match = _serverTimingTotal.firstMatch(header);
+  final total = match == null ? null : double.tryParse(match.group(1)!);
+  return total == null ? '' : ' srv=${total.round()}ms';
+}

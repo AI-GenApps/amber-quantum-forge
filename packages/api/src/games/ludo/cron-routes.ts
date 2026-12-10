@@ -22,6 +22,7 @@ import { InMemoryLudoEconomyStore } from "./economy-store";
 import type { MatchViewPublisher } from "./match-view-publisher";
 import { NullMatchViewPublisher } from "./match-view-publisher";
 import { type SweepMatchmakingResult, sweepMatchmaking } from "./matchmaking-service";
+import { ludoRequestTiming } from "./request-timing";
 import { sweepExpiredRooms } from "./room-service";
 import { configuredLudoEconomyStore, configuredLudoStore } from "./routes";
 import { sweepTimeouts } from "./service";
@@ -48,6 +49,7 @@ function isAuthorized(c: Context, cronSecret: string | undefined): boolean {
 
 export function createLudoCronRoutes(dependencies: LudoCronRouteDependencies): Hono {
   const routes = new Hono();
+  routes.use("*", ludoRequestTiming());
   const matchViewPublisher = dependencies.matchViewPublisher ?? new NullMatchViewPublisher();
   const economyStore = dependencies.economyStore ?? new InMemoryLudoEconomyStore();
 

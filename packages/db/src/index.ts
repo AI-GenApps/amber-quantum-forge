@@ -23,5 +23,13 @@ export {
   StringChunk,
   sql,
 } from "drizzle-orm";
-export { db } from "./db";
+export { db, postgresPoolOptions } from "./db";
+export {
+  createDbTiming,
+  currentDbTiming,
+  type DbTiming,
+  instrumentPostgresClient,
+  runWithDbTiming,
+  timeSpan,
+} from "./query-timing";
 export * from "./schema";

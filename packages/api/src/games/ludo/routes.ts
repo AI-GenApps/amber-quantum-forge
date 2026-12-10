@@ -26,6 +26,7 @@ import {
   ticketDueForBotFill,
 } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
+import { ludoRequestTiming } from "./request-timing";
 import { HttpRevenueCatClient } from "./revenuecat-client";
 import { registerLudoRevenueCatRoutes } from "./revenuecat-routes";
 import { registerLudoRewardedAdsRoutes } from "./rewarded-ads-routes";
@@ -98,6 +99,7 @@ async function readJsonBody(c: Context): Promise<unknown> {
 
 export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
   const routes = new Hono();
+  routes.use("*", ludoRequestTiming());
   const matchViewPublisher = dependencies.matchViewPublisher ?? new NullMatchViewPublisher();
   const economyStore = dependencies.economyStore ?? new InMemoryLudoEconomyStore();
 

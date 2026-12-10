@@ -210,26 +210,30 @@ export function registerLudoAdminRoutes(
       const parsed = parseDiceRequest(body.value);
       if (!parsed.ok) throw invalid(parsed.message);
 
-      const queue = await dependencies.store.transact(auth.environment, async (state) => {
-        const row = state.matches.find((m) => m.matchId === matchId);
-        if (!row) throw new LudoMatchNotFoundError(matchId);
-        if (row.status !== "waiting" && row.status !== "active") {
-          throw new LudoWrongPhaseError("The match is already over");
-        }
-        const pending = peekScriptedDice(state, auth.environment, matchId).length;
-        if (pending + parsed.value.length > LUDO_DEBUG_DICE_MAX_QUEUE_LENGTH) {
-          throw invalid(
-            `The match's dice queue is limited to ${LUDO_DEBUG_DICE_MAX_QUEUE_LENGTH} values (${pending} already queued)`,
+      const queue = await dependencies.store.transact(
+        auth.environment,
+        async (state) => {
+          const row = state.matches.find((m) => m.matchId === matchId);
+          if (!row) throw new LudoMatchNotFoundError(matchId);
+          if (row.status !== "waiting" && row.status !== "active") {
+            throw new LudoWrongPhaseError("The match is already over");
+          }
+          const pending = peekScriptedDice(state, auth.environment, matchId).length;
+          if (pending + parsed.value.length > LUDO_DEBUG_DICE_MAX_QUEUE_LENGTH) {
+            throw invalid(
+              `The match's dice queue is limited to ${LUDO_DEBUG_DICE_MAX_QUEUE_LENGTH} values (${pending} already queued)`,
+            );
+          }
+          return enqueueScriptedDice(
+            state,
+            auth.environment,
+            matchId,
+            parsed.value,
+            new Date().toISOString(),
           );
-        }
-        return enqueueScriptedDice(
-          state,
-          auth.environment,
-          matchId,
-          parsed.value,
-          new Date().toISOString(),
-        );
-      });
+        },
+        ludoMatchScope(matchId),
+      );
       logAdminAction("dice_queue", auth.uid, {
         environment: auth.environment,
         matchId,
@@ -297,19 +301,24 @@ export function registerLudoAdminRoutes(
     if (!auth.ok) return auth.response;
     try {
       const matchId = matchIdParam(c);
-      const result = await dependencies.store.transact(auth.environment, async (state) => {
-        const row = state.matches.find((m) => m.matchId === matchId);
-        if (!row) throw new LudoMatchNotFoundError(matchId);
-        if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
-        const playerRows = state.players.filter((p) => p.matchId === matchId);
-        const now = new Date().toISOString();
-        const timedOutSeat = row.currentTurnSeat;
-        // Force the deadline to "now", then run the exact same timeout
-        // transition the lazy check / `claim_timeout` / Cron sweep use.
-        row.turnDeadlineAt = now;
-        if (!applyLazyTimeout(state, row, playerRows, now)) throw new LudoTimeoutNotElapsedError();
-        return { matchState: publicStateFor(state, row), timedOutSeat };
-      });
+      const result = await dependencies.store.transact(
+        auth.environment,
+        async (state) => {
+          const row = state.matches.find((m) => m.matchId === matchId);
+          if (!row) throw new LudoMatchNotFoundError(matchId);
+          if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
+          const playerRows = state.players.filter((p) => p.matchId === matchId);
+          const now = new Date().toISOString();
+          const timedOutSeat = row.currentTurnSeat;
+          // Force the deadline to "now", then run the exact same timeout
+          // transition the lazy check / `claim_timeout` / Cron sweep use.
+          row.turnDeadlineAt = now;
+          if (!applyLazyTimeout(state, row, playerRows, now))
+            throw new LudoTimeoutNotElapsedError();
+          return { matchState: publicStateFor(state, row), timedOutSeat };
+        },
+        ludoMatchScope(matchId),
+      );
       const deps = { matchViewPublisher, economyStore };
       await settleCoinStakeMatch(dependencies.store, auth.environment, result.matchState, deps);
       await publishMatchView(dependencies.store, auth.environment, result.matchState, deps);

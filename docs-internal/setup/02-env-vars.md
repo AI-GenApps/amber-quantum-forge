@@ -7,6 +7,11 @@ Copy `.env.example` to `.env` and fill in all required values. Never commit `.en
 | Variable | Required | Description | Where to get it |
 |---|---|---|---|
 | `DATABASE_URL` | yes | PostgreSQL connection string | [Neon](https://neon.tech) / [Supabase](https://supabase.com) / local Postgres |
+| `DATABASE_PREPARE` | no | `true` sends drizzle statements as named prepared statements (cached per connection, 1 round trip, pipelined). Default: unprepared (2 round trips each). Safe on Neon's pooler; opt-in because the DB client is shared by every game | Enable after a canary deploy looks clean |
+| `DATABASE_POOL_MAX` | no | postgres.js connections per function instance. Default `10` | — |
+| `DATABASE_IDLE_TIMEOUT_SECONDS` | no | Close a pooled connection idle this long. Default `20` | — |
+| `DATABASE_MAX_LIFETIME_SECONDS` | no | Recycle a pooled connection after this age. Default `300` | — |
+| `DATABASE_CONNECT_TIMEOUT_SECONDS` | no | Give up opening a connection after this long. Default `10` | — |
 | `FIREBASE_PROJECT_ID` | yes | Firebase project ID | Firebase Console → Project Settings |
 | `FIREBASE_CLIENT_EMAIL` | yes | Firebase service account email | Firebase Console → Service Accounts |
 | `FIREBASE_PRIVATE_KEY` | yes | Firebase service account private key | Firebase Console → Service Accounts |

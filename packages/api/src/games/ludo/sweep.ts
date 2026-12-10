@@ -13,6 +13,7 @@ import {
   ENGINE_PHASE_TO_WIRE,
   publicStateFor,
   publishMatchView,
+  recentEventsFrom,
   reconstructEngineState,
 } from "./match-view";
 import type { LudoServiceDependencies } from "./service-types";
@@ -144,6 +145,36 @@ export function applyLazyUpdates(
 }
 
 /**
+ * Whether `applyLazyUpdates` could change anything for `row` at `nowIso`:
+ * a due bot step (the bot's think delay has elapsed) or a human turn past
+ * its deadline (or, on a coin table, a forfeited seat's turn, which is
+ * skipped at once). Conservative: it may say `true` when nothing ends up
+ * applied, never `false` when something would be. Lets a poll read the
+ * match without a write transaction in the common case.
+ */
+export function lazyUpdateMayBeDue(
+  state: LudoState,
+  row: LudoMatchRow,
+  playerRows: readonly LudoPlayerRow[],
+  nowIso: string,
+): boolean {
+  if (row.status !== "active") return false;
+  const nowMs = Date.parse(nowIso);
+  if (isBotSeat(playerRows, row.currentTurnSeat)) {
+    const turnStartMs = Date.parse(row.updatedAt);
+    return !Number.isFinite(turnStartMs) || turnStartMs + LUDO_BOT_THINK_MS <= nowMs;
+  }
+  if (row.turnDeadlineAt !== null) {
+    const deadlineMs = Date.parse(row.turnDeadlineAt);
+    if (!Number.isFinite(deadlineMs) || deadlineMs <= nowMs) return true;
+  }
+  return (
+    playerRows.some((p) => p.missCount >= LUDO_FORFEIT_MISS_THRESHOLD) &&
+    coinTierOfMatch(state, row.matchId) !== null
+  );
+}
+
+/**
  * Cron sweeper backstop (`GET/POST /games/ludo/cron/sweep-timeouts`,
  * task 19): scans one environment's matches for ones whose deadline has
  * already elapsed, bounded to `limit` per invocation (oldest deadline
@@ -188,7 +219,11 @@ export async function sweepTimeouts(
 
   let swept = 0;
   for (const matchId of candidateMatchIds) {
-    let outcome: { applied: boolean; matchState: ReturnType<typeof publicStateFor> | null };
+    let outcome: {
+      applied: boolean;
+      matchState: ReturnType<typeof publicStateFor> | null;
+      recentEvents?: ReturnType<typeof recentEventsFrom>;
+    };
     try {
       outcome = await store.transact(
         environment,
@@ -204,7 +239,12 @@ export async function sweepTimeouts(
             dependencies.diceSource,
           );
           const applied = lazy.timedOut || lazy.botTurns > 0;
-          return { applied, matchState: applied ? publicStateFor(state, row) : null };
+          if (!applied) return { applied, matchState: null };
+          return {
+            applied,
+            matchState: publicStateFor(state, row),
+            recentEvents: recentEventsFrom(state, matchId),
+          };
         },
         ludoMatchScope(matchId),
       );
@@ -222,7 +262,13 @@ export async function sweepTimeouts(
         // coin-stake match nobody is polling still gets its escrow
         // refunded/paid-out here, never left stuck.
         await settleCoinStakeMatch(store, environment, outcome.matchState, dependencies);
-        await publishMatchView(store, environment, outcome.matchState, dependencies);
+        await publishMatchView(
+          store,
+          environment,
+          outcome.matchState,
+          dependencies,
+          outcome.recentEvents,
+        );
       }
     }
   }

@@ -10,6 +10,7 @@ import {
   ludoMatchmakingTickets,
   ludoPlayers,
   ludoRooms,
+  or,
   sql,
 } from "@repo/db";
 import type { LudoEnvironment } from "./contracts";
@@ -128,47 +129,87 @@ async function selectState(
   scope?: LudoStateScope,
 ): Promise<LudoState> {
   const matchIds = scope ? Array.from(new Set(scope.matchIds)) : null;
+  const commandKeys = scope ? Array.from(new Set(scope.commandKeys ?? [])) : [];
   const noMatchRows = matchIds !== null && matchIds.length === 0;
+  // `matchRowsOnly` with no match ids: no match-keyed row is visible at all.
+  const rowsOnly = scope?.matchRowsOnly === true;
+  const noRosterRows = rowsOnly && noMatchRows;
   const eventsWhere = and(
     eq(ludoEvents.appId, LUDO_STORE_APP_ID),
     eq(ludoEvents.environment, environment),
     matchIds ? inArray(ludoEvents.matchId, matchIds) : undefined,
   );
+  const commandScope =
+    matchIds === null
+      ? undefined
+      : commandKeys.length === 0
+        ? inArray(ludoCommands.matchId, matchIds)
+        : matchIds.length === 0
+          ? inArray(ludoCommands.idempotencyKey, commandKeys)
+          : or(
+              inArray(ludoCommands.matchId, matchIds),
+              inArray(ludoCommands.idempotencyKey, commandKeys),
+            );
   const commandsWhere = and(
     eq(ludoCommands.appId, LUDO_STORE_APP_ID),
     eq(ludoCommands.environment, environment),
-    matchIds ? inArray(ludoCommands.matchId, matchIds) : undefined,
+    commandScope,
   );
+  const noCommandRows = noMatchRows && commandKeys.length === 0;
+  const rowScope = rowsOnly && matchIds ? matchIds : null;
   const [matches, players, events, commands, matchmakingTickets, rooms] = await Promise.all([
-    transaction
-      .select()
-      .from(ludoMatches)
-      .where(
-        and(eq(ludoMatches.appId, LUDO_STORE_APP_ID), eq(ludoMatches.environment, environment)),
-      ),
-    transaction
-      .select()
-      .from(ludoPlayers)
-      .where(
-        and(eq(ludoPlayers.appId, LUDO_STORE_APP_ID), eq(ludoPlayers.environment, environment)),
-      ),
+    noRosterRows
+      ? Promise.resolve([])
+      : transaction
+          .select()
+          .from(ludoMatches)
+          .where(
+            and(
+              eq(ludoMatches.appId, LUDO_STORE_APP_ID),
+              eq(ludoMatches.environment, environment),
+              rowScope ? inArray(ludoMatches.matchId, rowScope) : undefined,
+            ),
+          ),
+    noRosterRows
+      ? Promise.resolve([])
+      : transaction
+          .select()
+          .from(ludoPlayers)
+          .where(
+            and(
+              eq(ludoPlayers.appId, LUDO_STORE_APP_ID),
+              eq(ludoPlayers.environment, environment),
+              rowScope ? inArray(ludoPlayers.matchId, rowScope) : undefined,
+            ),
+          ),
     noMatchRows ? Promise.resolve([]) : transaction.select().from(ludoEvents).where(eventsWhere),
-    noMatchRows
+    noCommandRows
       ? Promise.resolve([])
       : transaction.select().from(ludoCommands).where(commandsWhere),
-    transaction
-      .select()
-      .from(ludoMatchmakingTickets)
-      .where(
-        and(
-          eq(ludoMatchmakingTickets.appId, LUDO_STORE_APP_ID),
-          eq(ludoMatchmakingTickets.environment, environment),
-        ),
-      ),
-    transaction
-      .select()
-      .from(ludoRooms)
-      .where(and(eq(ludoRooms.appId, LUDO_STORE_APP_ID), eq(ludoRooms.environment, environment))),
+    noRosterRows
+      ? Promise.resolve([])
+      : transaction
+          .select()
+          .from(ludoMatchmakingTickets)
+          .where(
+            and(
+              eq(ludoMatchmakingTickets.appId, LUDO_STORE_APP_ID),
+              eq(ludoMatchmakingTickets.environment, environment),
+              rowScope ? inArray(ludoMatchmakingTickets.matchedMatchId, rowScope) : undefined,
+            ),
+          ),
+    noRosterRows
+      ? Promise.resolve([])
+      : transaction
+          .select()
+          .from(ludoRooms)
+          .where(
+            and(
+              eq(ludoRooms.appId, LUDO_STORE_APP_ID),
+              eq(ludoRooms.environment, environment),
+              rowScope ? inArray(ludoRooms.matchId, rowScope) : undefined,
+            ),
+          ),
   ]);
   // The scripted-dice table is DEBUG/STAGING-ONLY: production never reads (or
   // writes) it, so a production deploy cannot even be affected by a missing

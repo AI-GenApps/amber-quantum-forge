@@ -5,6 +5,7 @@
 /// compensating cleanup `createMatch` uses (ludo-e2e LOG1). Split out to keep
 /// `service.ts` under this repo's max-file-lines limit; these are still
 /// called synchronously from `service.ts`.
+import { timeSpan } from "@repo/db";
 import { isServerBotSubject } from "./bot-mover";
 import { loadCoinSeatStatus, planCoinSettlement } from "./coin-forfeit";
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
@@ -13,7 +14,7 @@ import type { LudoEconomyStore } from "./economy-store";
 import { LudoCoinTierInvalidError, LudoError, LudoInsufficientBalanceError } from "./errors";
 import { grantFreePlayWinReward } from "./free-play-reward";
 import type { LudoServiceDependencies } from "./service-types";
-import { LUDO_NO_MATCH_SCOPE, type LudoStore } from "./store";
+import { type LudoStore, ludoMatchScope } from "./store";
 
 /** Computed once from the active `LudoEconomyConfig` and the match's seat
  * count: the full pot and rake a coin-stake match's escrow row holds. */
@@ -144,15 +145,19 @@ export async function discardUnescrowedMatch(
   matchId: string,
 ): Promise<void> {
   try {
-    await store.transact(environment, async (state) => {
-      const row = state.matches.find((m) => m.matchId === matchId);
-      if (row?.status !== "waiting") return;
-      if (state.players.filter((p) => p.matchId === matchId).length > 1) return;
-      state.matches = state.matches.filter((m) => m.matchId !== matchId);
-      state.players = state.players.filter((p) => p.matchId !== matchId);
-      state.commands = state.commands.filter((c) => c.matchId !== matchId);
-      state.events = state.events.filter((e) => e.matchId !== matchId);
-    });
+    await store.transact(
+      environment,
+      async (state) => {
+        const row = state.matches.find((m) => m.matchId === matchId);
+        if (row?.status !== "waiting") return;
+        if (state.players.filter((p) => p.matchId === matchId).length > 1) return;
+        state.matches = state.matches.filter((m) => m.matchId !== matchId);
+        state.players = state.players.filter((p) => p.matchId !== matchId);
+        state.commands = state.commands.filter((c) => c.matchId !== matchId);
+        state.events = state.events.filter((e) => e.matchId !== matchId);
+      },
+      ludoMatchScope(matchId),
+    );
   } catch (cleanupError) {
     console.error(
       JSON.stringify({
@@ -192,9 +197,19 @@ export async function settleCoinStakeMatch(
   matchState: LudoMatchView["matchState"],
   dependencies: LudoServiceDependencies,
 ): Promise<void> {
+  if (!dependencies.economyStore) return;
+  if (matchState.status !== "finished" && matchState.status !== "abandoned") return;
+  await timeSpan("settle", () => settleEndedMatch(store, environment, matchState, dependencies));
+}
+
+async function settleEndedMatch(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  matchState: LudoMatchView["matchState"],
+  dependencies: LudoServiceDependencies,
+): Promise<void> {
   const economyStore = dependencies.economyStore;
   if (!economyStore) return;
-  if (matchState.status !== "finished" && matchState.status !== "abandoned") return;
 
   const escrow = await economyStore.getEscrow(environment, matchState.matchId);
   // Only server-created bots (`bot:` subjects) are excluded from credits. A
@@ -213,7 +228,7 @@ export async function settleCoinStakeMatch(
         }
         return seats;
       },
-      LUDO_NO_MATCH_SCOPE,
+      ludoMatchScope(matchState.matchId),
     );
     return new Set(matchState.players.filter((p) => botSeats.has(p.seat)).map((p) => p.subject));
   };
@@ -290,4 +305,37 @@ export async function settleCoinStakeMatch(
     await credit(subjectAtSeat(payout.seat), payout.amount, "coin_table_payout");
   }
   await economyStore.resolveEscrow(environment, matchState.matchId, "paid_out", now);
+}
+
+/** Per economy store (so separate stores, e.g. in tests, never share it):
+ * `environment:matchId` of matches this instance already settled. */
+const settledByEconomyStore = new WeakMap<LudoEconomyStore, Set<string>>();
+const SETTLED_CACHE_LIMIT = 2_000;
+
+/**
+ * `settleCoinStakeMatch` for the polling read path: a finished/abandoned
+ * match is polled every ~1.5 s by each seat until its clients leave the
+ * board, and every poll would otherwise re-run the (idempotent) escrow and
+ * free-play-reward checks. Once one call on this instance has completed for
+ * a match, later polls skip it; any other caller still settles directly.
+ */
+export async function settleCoinStakeMatchOnce(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  matchState: LudoMatchView["matchState"],
+  dependencies: LudoServiceDependencies,
+): Promise<void> {
+  const economyStore = dependencies.economyStore;
+  if (!economyStore) return;
+  if (matchState.status !== "finished" && matchState.status !== "abandoned") return;
+  let settled = settledByEconomyStore.get(economyStore);
+  if (!settled) {
+    settled = new Set();
+    settledByEconomyStore.set(economyStore, settled);
+  }
+  const key = `${environment}:${matchState.matchId}`;
+  if (settled.has(key)) return;
+  await settleCoinStakeMatch(store, environment, matchState, dependencies);
+  if (settled.size >= SETTLED_CACHE_LIMIT) settled.clear();
+  settled.add(key);
 }

@@ -452,7 +452,8 @@ final class LudoGateway {
     if (stopwatch != null) {
       ludoNetLog(
         '$method ${_endpointLabel(uri)} ${response.statusCode} '
-        '${stopwatch.elapsedMilliseconds}ms',
+        '${stopwatch.elapsedMilliseconds}ms'
+        '${ludoServerTimingSuffix(response.headers)}',
       );
     }
     if (response.statusCode >= 200 && response.statusCode < 300) {

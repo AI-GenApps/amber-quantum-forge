@@ -2,29 +2,51 @@ import type { LudoEnvironment } from "./contracts";
 import {
   cloneLudoState,
   emptyLudoState,
+  isCommandInScope,
+  isMatchRowInScope,
   type LudoLockResult,
   type LudoState,
   type LudoStateScope,
   type LudoStore,
 } from "./store";
 
-/** The view of `state` a scoped operation sees: only the scoped matches'
- * events, commands and debug-dice rows, exactly like `DrizzleLudoStore`. */
+/** The view of `state` a scoped operation sees, exactly like
+ * `DrizzleLudoStore`: only the scoped matches' events, commands (plus
+ * commands named by `commandKeys`) and debug-dice rows, and with
+ * `matchRowsOnly` only the scoped matches' match/player/ticket/room rows. */
 function scopedView(state: LudoState, scope: LudoStateScope | undefined): LudoState {
   const clone = cloneLudoState(state);
   if (!scope) return clone;
   const inScope = new Set(scope.matchIds);
   return {
     ...clone,
+    matches: clone.matches.filter((m) => isMatchRowInScope(scope, m.matchId)),
+    players: clone.players.filter((p) => isMatchRowInScope(scope, p.matchId)),
+    matchmakingTickets: clone.matchmakingTickets.filter((t) =>
+      isMatchRowInScope(scope, t.matchedMatchId),
+    ),
+    rooms: clone.rooms.filter((r) => isMatchRowInScope(scope, r.matchId)),
     events: clone.events.filter((e) => inScope.has(e.matchId)),
-    commands: clone.commands.filter((c) => inScope.has(c.matchId)),
+    commands: clone.commands.filter((c) => isCommandInScope(scope, c)),
     debugDice: (clone.debugDice ?? []).filter((d) => inScope.has(d.matchId)),
   };
 }
 
+/** Rows of `original` the scoped operation never saw, followed by every row
+ * of `working` (which wins on a key collision). */
+function keepUnseen<T>(
+  original: readonly T[],
+  working: readonly T[],
+  seen: (row: T) => boolean,
+  key: (row: T) => string,
+): T[] {
+  const workingKeys = new Set(working.map(key));
+  return [...original.filter((row) => !seen(row) && !workingKeys.has(key(row))), ...working];
+}
+
 /** Folds a scoped working state back into the full one: out-of-scope
- * events/commands/debug-dice rows are kept untouched, everything the
- * operation saw (or added) comes from `working`. */
+ * rows are kept untouched, everything the operation saw (or added) comes
+ * from `working`. */
 function mergeScoped(original: LudoState, working: LudoState, scope: LudoStateScope): LudoState {
   const inScope = new Set(scope.matchIds);
   const eventKey = (e: { matchId: string; sequence: number }) => `${e.matchId}\u0000${e.sequence}`;
@@ -32,13 +54,37 @@ function mergeScoped(original: LudoState, working: LudoState, scope: LudoStateSc
     `${c.matchId}\u0000${c.idempotencyKey}`;
   const keptEvents = original.events.filter((e) => !inScope.has(e.matchId));
   const keptEventKeys = new Set(keptEvents.map(eventKey));
-  const keptCommands = original.commands.filter((c) => !inScope.has(c.matchId));
+  const keptCommands = original.commands.filter((c) => !isCommandInScope(scope, c));
   const keptCommandKeys = new Set(keptCommands.map(commandKey));
   const keptDice = (original.debugDice ?? []).filter((d) => !inScope.has(d.matchId));
   const workingDice = working.debugDice ?? [];
   const workingDiceIds = new Set(workingDice.map((d) => d.matchId));
   return {
     ...working,
+    matches: keepUnseen(
+      original.matches,
+      working.matches,
+      (m) => isMatchRowInScope(scope, m.matchId),
+      (m) => m.matchId,
+    ),
+    players: keepUnseen(
+      original.players,
+      working.players,
+      (p) => isMatchRowInScope(scope, p.matchId),
+      (p) => `${p.matchId}\u0000${p.seat}`,
+    ),
+    matchmakingTickets: keepUnseen(
+      original.matchmakingTickets,
+      working.matchmakingTickets,
+      (t) => isMatchRowInScope(scope, t.matchedMatchId),
+      (t) => t.ticketId,
+    ),
+    rooms: keepUnseen(
+      original.rooms,
+      working.rooms,
+      (r) => isMatchRowInScope(scope, r.matchId),
+      (r) => r.roomCode,
+    ),
     // Append-only, as in Drizzle's `onConflictDoNothing`: an existing row wins.
     events: [...keptEvents, ...working.events.filter((e) => !keptEventKeys.has(eventKey(e)))],
     commands: [
