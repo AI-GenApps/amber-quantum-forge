@@ -10,21 +10,22 @@ deterministic Patrol tests replace Haiku agents driving the phone through
 `agent-device` snapshots and taps (slow and flaky, because iOS exposes very few
 accessibility nodes for Flutter screens)?
 
-## Status of this trial (read first)
+## Result in one paragraph
 
-The setup, both tests and the runner are written, compile-clean and committed. **No
-Patrol test has been executed on a simulator or device yet.** The run was stopped
-before the first `xcodebuild` because `simlock` is not installed on this Mac
-(`simlock whoami` returns `command not found`), and the `simlock` skill says an agent
-must not touch any simulator, `simctl` or `xcodebuild` for a simulator without it. The
-main-checkout E2E run hit the same blocker (`.agents/resources/2026-12-09/ludo-e2e/README.md`,
-blocker 1). One read-only `xcrun simctl list runtimes` call was made before that rule
-was applied; no simulator was created, booted or used.
+Both Patrol tests pass on an iOS simulator. Test A (onboarding to lobby) passed on a cold
+and a warm run, and Test B (join a CLI-created private room and play) passed capped at 6
+rolls once and played to the results screen twice. A full match takes the phone about
+4.8 minutes of test time (about 6 minutes door to door); the same match played by two CLI
+players takes about 3.3 minutes, so the phone adds roughly two seconds per action. The
+earlier agent-device attempt on the iPhone never completed a scripted run (see the
+timing table). The caveats: it is simulator-only so far (no physical iPhone run, by
+instruction), a cold build is about 6.6 minutes, and every run pays 55 to 75 seconds of
+build, install and launch even when nothing changed.
 
-So every Patrol timing and pass/fail in this page is **not measured**. What was
-measured is everything that needs no device: the CLI half of the room-match run (see
-the table). To finish the trial: install and configure `simlock`, then run the
-commands in "How to run" (about 30 minutes including the first cold build).
+An earlier revision of this page said nothing had been run. That was because `simlock`
+was not installed; the owner then said not to use simlock for this effort, and the runs
+below used a private simulator that no one else touches (created, used and deleted by the
+runner's commands, UDID not shared).
 
 ## Setup
 
@@ -50,11 +51,21 @@ commands in "How to run" (about 30 minutes including the first cold build).
 - `flutter test` does not pick up `patrol_test/` (it only runs `test/`), and
   `flutter analyze` does, so the tests must keep compiling. `flutter test` still passes:
   552 tests.
+- **Simulator signing (a real finding):** with `CODE_SIGNING_ALLOWED: NO` the simulator
+  binary is unsigned, and Firebase Auth fails there with
+  `[firebase_auth/keychain-error] An error occurred when accessing the keychain`. In the
+  app that surfaced as "Join failed: Couldn't join that room" and the match board never
+  appeared. The xcodegen template now adds, for Debug and Profile when `RunnerUITests`
+  exists and no team is set, `CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]: YES` and
+  `CODE_SIGN_IDENTITY[sdk=iphonesimulator*]: "-"` (ad hoc "Sign to Run Locally"). Device
+  builds keep their existing signing. After that, anonymous sign-up worked (confirmed with
+  a throwaway diagnostic test, since removed).
 - No `lib/**` changes and no new widget Keys: the tests use existing Keys, finders by
   type and text, and the existing `Semantics.identifier` automation markers.
 
-Not verified: that the committed `project.pbxproj` plus the Podfile changes build on a
-simulator, and that `use_modular_headers!` does not disturb the physical-phone
+Verified: the committed `project.yml`, Podfile (`use_modular_headers!`, nested
+`RunnerUITests`) and `pod install` build and run on an iOS 26.3 simulator. Not verified:
+that `use_modular_headers!` and the Patrol pod do not disturb the physical-phone
 `phone install` path (`flutter build ios --profile`). Run `bun run ludo:admin -- phone
 install` once from a branch with this change before merging.
 
@@ -100,7 +111,8 @@ bun install
 #   .agents/local/ludo-admin/players.json   (holds cli-admin with ludo_debug_admin)
 ```
 
-Follow the `simlock` rules before touching a simulator. Then:
+The runner creates the private simulator itself. (The owner waived `simlock` for this
+trial; if you use it on a shared Mac, follow its rules first.) Then:
 
 ```bash
 bun run ludo:patrol -- onboarding                 # Test A
@@ -133,85 +145,92 @@ The runner (`scripts/games/ludo-patrol/run.ts`):
    `patrol-transcript.log`, the `cli-*.log` transcripts, `summary.json` and the video
    (`.mp4` is gitignored). It prints wall-clock timings per phase and the total.
    `--shutdown` shuts the private simulator down at the end; without it the simulator
-   stays booted so warm runs skip boot.
+   stays booted so warm runs skip boot. Delete it with
+   `xcrun simctl shutdown <udid> && xcrun simctl delete <udid>` (the trial's simulator was
+   deleted at the end). Videos are about 100 to 500 MB for a match, so they are large
+   even though they are gitignored.
 
 Test steps print `PATROL_STEP <ms> <label>` lines (in-app clock); the runner uses the
 first to split build/install/launch from the test run.
 
 ## Timings
 
-Patrol rows are not measured (see "Status"). agent-device rows are rough, read from
-the main checkout's 2026-12-09 evidence in read-only mode; most of that run was
-blocked, so some rows are missing. Where a time comes from file modification times
-rather than a printed duration it says so.
+Patrol numbers are from the runner's own clock (`summary.json` in each run directory under
+`.agents/resources/2026-12-10/ludo-patrol/`), on one MacBook, iPhone 17 simulator, iOS 26.3,
+live debug backend. agent-device numbers are rough, read from the main checkout's
+2026-12-09 evidence in read-only mode; most of that run was blocked, so some are missing.
+Where a time comes from file modification times rather than a printed duration it says so.
 
-| Step | Patrol on simulator | agent-device on iPhone 12 |
+| Step | Patrol on simulator (measured) | agent-device on iPhone 12 |
 | --- | --- | --- |
-| Cold build and install (first run) | not measured | not sure (not recorded) |
-| Warm build and install | not measured | `Xcode build done. 48.3s` for the profile build (`S0-install/phone-install-transcript.txt:81`); whole `phone install` roughly 12:15:20 end of transcript, start not recorded |
-| Onboarding to lobby (S1/A) | not measured | not measured: S1 was BLOCKED, the app was already past onboarding (`S1/index.md`) |
-| Join a CLI room and reach the board | not measured | S2: app opened 12:49:24, room created 12:50:15, CLI joined 12:50:29 (file times); the phone's Join flow was never run |
-| One full match, phone seat plus CLI | not measured | S2 match 1: CLI joined 12:50:29, finished 13:03:25, about 13 minutes by file times, with deliberate turn timeouts and manual steps (`S2/index.md`). Matches 2 and 3 never loaded the board ("Couldn't reach the server"). |
-| One phone turn plus one CLI turn | not measured | S3: six phone turns between 13:12:37 and 13:14:47, about 20 to 35 s each by file times, with tool timeouts and runner restarts (`S3/index.md`) |
-| Match played entirely by two CLI players (this branch, `--rehearse`) | n/a | n/a |
+| Cold run, first ever (create and boot simulator, pod install, full build) | Test A: 459.0 s total = simulator 29.3 + prepare 26.3 + patrol 403.4 (build, install, launch 397.4; test 6.0) | not sure (not recorded) |
+| Warm build and install | 53.6 s (Test A warm), 66 to 75 s before the room test starts | Xcode build 48.3 s for the profile build (`S0-install/phone-install-transcript.txt:81`) |
+| Onboarding to lobby, online tiles asserted | Test A: 3.7 to 3.8 s in-app; warm run 60.6 s door to door, cold 459.0 s | not measured: S1 was BLOCKED, the app was already past onboarding (`S1/index.md`) |
+| Join a CLI room and reach the board | 3.7 s from tapping Join to the board (`room-capped-1`: 2.5 s to 6.2 s on the in-app clock) | S2 never ran the phone's Join flow; deep-link joins (S3) needed diagnostic `devicectl` launches |
+| Capped match, 6 rolls (`--max-turns 6`) | 130.8 s total, test run 50.5 s | not measured |
+| One full classic match to the results screen | 368.1 s and 363.9 s total; test run 295.1 s and 292.4 s (45 rolls, 42 moves each) | S2 match 1: about 13 min by file mtimes with deliberate timeouts and manual steps; matches 2 and 3 never loaded the board (`S2/index.md`) |
+| One phone roll plus move | about 2 s per action in-app (roll then move about 2 to 2.7 s, move to next roll about 2 s) | S3: about 20 to 35 s per phone turn by file mtimes, with tool timeouts and runner restarts (`S3/index.md`) |
+| Same match, two CLI players, no device (`--rehearse`) | 191.7 s and 203.4 s | n/a |
 
-CLI-only baseline measured on this branch, no device: `bun run ludo:patrol -- room-match
---rehearse` against the live debug backend (logs in
-`.agents/resources/2026-12-10/ludo-patrol/rehearse-1/` and `rehearse-2/`):
+Pass or fail for every Patrol run:
 
-| Run | Result | Rolls (A + B) | Players and room setup | Join to finished |
-| --- | --- | --- | --- | --- |
-| rehearse-1 | PASS | 47 + 45 = 92 | 3.6 s | 191.7 s (3 min 12 s) |
-| rehearse-2 | PASS | 47 + 45 = 92 | 3.3 s | 203.4 s (3 min 23 s) |
+| Run | Result | Reason |
+| --- | --- | --- |
+| `onboarding-cold` (Test A) | PASS | online tiles enabled |
+| `onboarding-warm` (Test A) | PASS | |
+| `room-capped-1` (Test B, 6 rolls) | PASS | 6 rolls and 6 moves; match still active |
+| `room-full-1` (Test B) | PASS | results screen reached; 45 rolls, 42 moves |
+| `room-full-2` (Test B) | PASS | results screen reached; 45 rolls, 42 moves |
+| `rehearse-1`, `rehearse-2` (CLI only) | PASS | 92 rolls each |
 
-The dice are scripted, so both runs used the same rolls. That is about 2.1 to 2.2 s per
-roll (about 1 s per action, two actions per roll, two CLI processes working in parallel) for a full classic 2-seat match with scripted dice. It is
-a floor for what any client can do against this backend, because every action is one HTTP
-round trip. It suggests, but does not prove, that Patrol on a simulator would finish a
-full match in a similar 3 to 5 minutes (each phone action adds a tap and a 700 ms pump).
+Failed attempts before those, in order (not kept as runs):
+
+1. `room-match`: `target file patrol_test/private_room_vs_cli_test.dart does not exist`. My
+   mistake: the file had not been created in the first commit (a failed `sed` in a
+   `&&` chain), so the earlier claim that both tests compiled was wrong for Test B. Fixed.
+2. `room-match`: `WaitUntilExistsTimeoutException` waiting for `GameBoardScreen`. The video
+   showed "Join failed" and a diagnostic test showed `firebase_auth/keychain-error`; fixed
+   by ad hoc simulator signing (see Setup).
+
+The dice are scripted (mostly 6s), so the rehearsal and Patrol matches have the same
+roll count (the app seat's 45 rolls plus the CLI seat's 47 make 92). The CLI baseline
+is about 2.1 s per roll for two CLI players; Patrol's full test run is 292 to 295 s, so the
+simulator client costs roughly 90 s more than a pure-CLI client over the same match.
 
 ## What worked and what was flaky
 
-Worked (verified):
+Worked (verified by runs):
 
-- `patrol_cli` 4.10.0 installs and `patrol doctor` passes for iOS.
-- `patrol` 4.12.0 resolves in the workspace; `flutter analyze` and `bun run
-  games:analyze -- --app ludo` are clean with `patrol_test/` in place; `flutter test`
-  (552 tests) still passes.
-- xcodegen with the `RunnerUITests` bundle and `pod install` (patrol 0.0.1 pod,
-  CocoaAsyncSocket) complete.
-- The CLI orchestration against the live backend: player creation, room create with
-  `--wait`, scripted dice (100 values in 5 requests), `play` for two seats, and
-  `match show --admin`, end to end twice (see above), with `ludo_debug_admin` working for
-  `admin dice`.
+- Patrol 4.12.0 with `patrol_cli` 4.10.0 on Flutter 3.47.3: setup as above, no version
+  problems. `patrol test` builds, installs, launches, runs, uninstalls and records video.
+- Finders by Key, type and text work on this Flame app with `SettlePolicy.noSettle` and
+  explicit pumps: onboarding, the Friends sheet (`friends-setup-code-field`, join button),
+  the board marker via `find.bySemanticsIdentifier('ludo-match-id')` (it returned the
+  real match id and the local seat colour), the enabled roll control via
+  `DiceZone.enabled`, and enabled token hit targets. No selector needed changing.
+- The CLI side: players, `room create --wait` (parsed room code and match id), scripted
+  dice in 5 requests, `play` for the other seat, `match show --admin`.
+- No native permission dialog appeared in these runs; the guarded
+  `isPermissionDialogVisible` probe is cheap (about 100 ms to 1 s), so it stays.
+- 5 of 5 Patrol runs after the signing fix passed, with no retries. That is a small
+  sample: not sure it is stable over dozens of runs.
 
-Flaky (seen): in rehearse-2 the final `match show --admin` failed after 64.8 s with
-`network error` (this Mac's intermittent DNS failures); it is non-fatal in the runner,
-so the run still passed.
+Flaky or costly (seen):
 
-Not verified (all of the on-device behaviour): that the project builds for the
-simulator, that Test A and Test B pass, and every selector assumption in them. The ones
-most likely to need a fix on first run:
-
-- `$('Skip')` on the tutorial and `$('Join Room')` (the segmented tab, before the form
-  shows) assume one visible match at that moment.
-- Reading enabled state: tiles via subtitle text, the roll control via
-  `DiceZone.enabled`, tokens via the `GestureDetector` that exists only while enabled.
-  These mirror the widget tree in `home_lobby_screen.dart` and `game_board_screen.dart`.
-- `find.bySemanticsIdentifier('ludo-match-id')` needs semantics enabled (the default in
-  `patrolTest`).
-- Text entry: `enterText` against the room-code field with its input formatters.
-- Whether `print` lines reach the runner (`--show-flutter-logs` is passed for that).
-
-Known limitations by design:
-
-- `patrol test` builds the app and the test bundle in one command, so a cold run pays a
-  full `xcodebuild` (several minutes for this app with Firebase, Flame and AdMob pods;
-  not measured here). A warm run still rebuilds when Dart changes.
-- The server turn timeout is 30 s (`packages/api/src/games/ludo/timeout.ts:18`), so a
-  slow or stalled phone seat gets timed out and forfeits after three misses.
-- The CLI opponent and the app seat share one dice queue, FIFO across both seats, so the
-  scripted dice are not per seat.
+- Cold build: 397 s. Every later run still rebuilds: 53.6 s (Test A) to 66 to 75 s (Test B)
+  of build, install and launch, because `patrol test` builds the test bundle each time.
+- Patrol uninstalls the app before and after each run by default, so every run is a
+  fresh install (good for onboarding, and the in-test profile reset is then belt and
+  braces).
+- In rehearse-2 the final `match show --admin` failed after 64.8 s with `network error`
+  (this Mac's intermittent DNS failures). It is non-fatal in the runner.
+- Transcripts are large (1.7 MB for a full match) because `--show-flutter-logs` prints every
+  frame-level line; videos are 100 to 500 MB per run (gitignored).
+- Not tested: physical iPhone, Android, a phone seat that is slow enough to hit the 30 s
+  server turn timeout (`packages/api/src/games/ludo/timeout.ts:18`), and the phone seat
+  winning (both full runs ended on the results screen; the CLI seat won by the final
+  state's winner order, so the winner-side results copy was not exercised).
+- The scripted dice queue is shared FIFO across both seats, so it is not per seat.
 
 ## Debug-only speed switches worth adding later (not implemented)
 
@@ -222,41 +241,40 @@ Server files are being changed on main right now, so none of these were built.
   short idle, so a room test does not need a second CLI player.
 - A skip-onboarding launch flag (a `--dart-define` or launch argument) that seeds the
   profile and marks onboarding complete, so room and match tests start at the lobby.
-  Test A would remain the only test that walks onboarding.
+  Test A would remain the only test that walks onboarding. Saves about 2 s per run, so
+  low value on its own.
 - An admin fast-forward: an endpoint that advances a match to a given state (for example
   all but one token home for a seat), so results, rewards and rematch flows are testable
-  without playing 90 rolls.
+  without playing 90 rolls (about 5 minutes today).
+- Not a server switch, but worth doing: a faster loop for selector work. Patrol has a
+  `patrol develop` command for hot-restart sessions; not tried here, so not sure it fits.
 
 ## Recommendation
 
-Adopt Patrol for the gameplay loop only after the first simulator run confirms the two
-tests pass; as of this page that is unproven, so treat this as a conditional yes, not a
-final result. The reasons for the yes are structural, not measured:
+Adopt Patrol for simulator gameplay testing, and keep the physical iPhone and
+agent-device for what only they can show. Evidence:
 
-- Patrol finds widgets by Key, type and text from inside the app, so it does not depend
-  on how many iOS accessibility nodes Flutter exposes, which is the stated cause of the
-  agent-device flakiness.
-- The CLI baseline shows a whole match is bounded at about 3 minutes by the backend, and
-  a deterministic test removes the per-step model latency and the observed runner
-  restarts.
-- The structure fits the existing tooling: the admin CLI already plays the other seat,
-  scripts dice and times out turns.
+- 5 of 5 runs passed on the first try after one real environment fix, including two full
+  matches to the results screen, with no per-step model latency and no accessibility-node
+  dependency. The agent-device run on the phone never completed a scripted match.
+- A full match takes about 5 minutes of test time and a capped smoke (6 rolls) about 2
+  minutes door to door, both deterministic enough to run per change.
+- The CLI already plays the other seat, scripts dice and ends matches; the runner wires
+  that together.
 
 How to fold it into M3:
 
-1. Install `simlock`, run `onboarding` and `room-match --max-turns 6` once each on the
-   private simulator, and record cold and warm timings in the table above. If either
-   fails for a reason that is not an app bug, fix the selector and re-run before deciding.
-2. If both pass, make `room-match` (full length) the simulator smoke for every Ludo
-   change, and keep the physical iPhone for what only it can show (real keyboard,
-   notifications, performance, Play Games). Run Patrol on the phone with
-   `--device <udid> --team <id>` only after the simulator is green; physical iOS devices
-   need signing and the Patrol docs have a separate setup page.
-3. Keep agent-device for exploratory checks and visual review, and stop using it for
-   scripted gameplay loops.
-4. Add the speed switches above before writing more scenarios (turn timeout, bot fill,
-   fast-forward), since they matter more than the choice of driver.
-
-If the first simulator run shows that a cold build is slow enough to dominate (the
-profile build on the phone took 48.3 s warm), or that Flame boards defeat the finders,
-fall back to agent-device plus the CLI and revisit.
+1. Make `bun run ludo:patrol -- onboarding` (about 1 minute warm) and
+   `room-match --max-turns 6` (about 2 minutes) the per-change simulator smoke, and the
+   full `room-match` (about 6 minutes) the pre-merge check for Ludo gameplay changes.
+2. Merge the project.yml and Podfile changes only after one `phone install` on the iPhone
+   confirms the physical-device build still works (not run in this trial). Then try Patrol
+   on the phone with `--device <udid> --team <id>`, which also needs the Patrol physical
+   iOS setup; that is a separate, untested step.
+3. Keep agent-device for exploratory and visual checks; stop using it for scripted
+   gameplay loops.
+4. Add the debug speed switches above, starting with the turn timeout and the admin
+   fast-forward, before writing more scenarios.
+5. Cost to watch: a cold build is about 6.6 minutes, and the 55 to 75 s warm overhead is
+   per `patrol test` command, so batch scenarios where possible (not tried whether the
+   CLI accepts several targets in one run; not sure).
