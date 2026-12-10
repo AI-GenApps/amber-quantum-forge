@@ -1,0 +1,22 @@
+Page: app.w3dev.ludo.debug
+App: app.w3dev.ludo.debug
+Snapshot: 19 nodes
+{"rect":{"y":0,"x":0,"width":390,"height":844},"type":"Application","hittable":true,"index":0,"depth":0,"label":"Ludo Vortex","enabled":true,"ref":"e1"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Window","parentIndex":0,"hittable":true,"index":1,"depth":1,"enabled":true,"ref":"e2"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Other","parentIndex":1,"hittable":true,"index":2,"depth":2,"enabled":true,"ref":"e3"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Other","parentIndex":2,"hittable":true,"index":3,"depth":3,"enabled":true,"ref":"e4"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Other","parentIndex":3,"hittable":true,"index":4,"depth":4,"enabled":true,"ref":"e5"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Other","parentIndex":4,"hittable":true,"index":5,"depth":5,"enabled":true,"label":"Skip","ref":"e6"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Other","parentIndex":5,"hittable":false,"index":6,"depth":6,"enabled":true,"ref":"e7"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Other","parentIndex":5,"hittable":true,"index":7,"depth":6,"enabled":true,"label":"Skip","ref":"e8"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Other","parentIndex":7,"hittable":false,"index":8,"depth":7,"enabled":true,"ref":"e9"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Other","parentIndex":7,"hittable":true,"index":9,"depth":7,"enabled":true,"label":"Skip","ref":"e10"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Other","parentIndex":9,"hittable":false,"index":10,"depth":8,"enabled":true,"ref":"e11"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Other","parentIndex":9,"hittable":true,"index":11,"depth":8,"enabled":true,"label":"Skip","ref":"e12"}
+{"rect":{"height":844,"x":0,"width":390,"y":0},"type":"Other","parentIndex":11,"hittable":false,"index":12,"depth":9,"enabled":true,"ref":"e13"}
+{"rect":{"height":48,"x":302,"width":64,"y":71},"type":"Button","parentIndex":11,"hittable":true,"index":13,"depth":9,"enabled":true,"label":"Skip","ref":"e14"}
+{"rect":{"height":180,"x":75,"width":240,"y":267},"type":"Image","parentIndex":11,"hittable":true,"index":14,"depth":9,"enabled":true,"ref":"e15"}
+{"rect":{"height":32,"x":47.41998291015625,"width":295.16001383463544,"y":463},"type":"StaticText","parentIndex":11,"hittable":false,"index":15,"depth":9,"enabled":true,"label":"Welcome to Ludo Vortex","ref":"e16"}
+{"rect":{"height":32,"x":47.41998291015625,"width":295.16001383463544,"y":463},"type":"StaticText","parentIndex":11,"hittable":true,"index":16,"depth":9,"enabled":true,"label":"Welcome to Ludo Vortex","ref":"e17"}
+{"rect":{"height":44,"x":24,"width":342,"y":511},"type":"StaticText","parentIndex":11,"hittable":true,"index":17,"depth":9,"enabled":true,"label":"Roll the dice, race your tokens home, and capture your opponents along the way.","ref":"e18"}
+{"rect":{"height":59,"x":24,"width":342,"y":703},"type":"Button","parentIndex":11,"hittable":true,"index":18,"depth":9,"enabled":true,"label":"Get Started","ref":"e19"}

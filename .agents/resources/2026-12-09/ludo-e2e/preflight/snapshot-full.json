@@ -1,0 +1,174 @@
+{
+  "success": true,
+  "data": {
+    "nodes": [
+      {
+        "depth": 0,
+        "label": "Ludo Vortex",
+        "type": "Application",
+        "enabled": true,
+        "index": 0,
+        "rect": {
+          "y": 0,
+          "height": 844,
+          "width": 390,
+          "x": 0
+        },
+        "hittable": true,
+        "ref": "e1"
+      },
+      {
+        "depth": 1,
+        "type": "Window",
+        "enabled": true,
+        "index": 1,
+        "rect": {
+          "y": 0,
+          "height": 844,
+          "width": 390,
+          "x": 0
+        },
+        "hittable": true,
+        "parentIndex": 0,
+        "ref": "e2"
+      },
+      {
+        "depth": 2,
+        "type": "Other",
+        "enabled": true,
+        "index": 2,
+        "rect": {
+          "y": 0,
+          "height": 844,
+          "width": 390,
+          "x": 0
+        },
+        "hittable": true,
+        "parentIndex": 1,
+        "ref": "e3"
+      },
+      {
+        "depth": 3,
+        "label": "Skip",
+        "type": "Other",
+        "enabled": true,
+        "index": 3,
+        "rect": {
+          "y": 0,
+          "height": 844,
+          "width": 390,
+          "x": 0
+        },
+        "hittable": true,
+        "parentIndex": 2,
+        "ref": "e4"
+      },
+      {
+        "depth": 4,
+        "label": "Skip",
+        "type": "Button",
+        "enabled": true,
+        "index": 4,
+        "rect": {
+          "y": 71,
+          "height": 48,
+          "width": 64,
+          "x": 302
+        },
+        "hittable": true,
+        "parentIndex": 3,
+        "ref": "e5"
+      },
+      {
+        "depth": 4,
+        "type": "Image",
+        "enabled": true,
+        "index": 5,
+        "rect": {
+          "y": 267,
+          "height": 180,
+          "width": 240,
+          "x": 75
+        },
+        "hittable": true,
+        "parentIndex": 3,
+        "ref": "e6"
+      },
+      {
+        "depth": 4,
+        "label": "Welcome to Ludo Vortex",
+        "type": "StaticText",
+        "enabled": true,
+        "index": 6,
+        "rect": {
+          "y": 463,
+          "height": 32,
+          "width": 295.16001383463544,
+          "x": 47.41998291015625
+        },
+        "hittable": false,
+        "parentIndex": 3,
+        "ref": "e7"
+      },
+      {
+        "depth": 4,
+        "label": "Roll the dice, race your tokens home, and capture your opponents along the way.",
+        "type": "StaticText",
+        "enabled": true,
+        "index": 7,
+        "rect": {
+          "y": 511,
+          "height": 44,
+          "width": 342,
+          "x": 24
+        },
+        "hittable": true,
+        "parentIndex": 3,
+        "ref": "e8"
+      },
+      {
+        "depth": 4,
+        "label": "Get Started",
+        "type": "Button",
+        "enabled": true,
+        "index": 8,
+        "rect": {
+          "y": 703,
+          "height": 59,
+          "width": 342,
+          "x": 24
+        },
+        "hittable": true,
+        "parentIndex": 3,
+        "ref": "e9"
+      }
+    ],
+    "truncated": false,
+    "appName": "app.w3dev.ludo.debug",
+    "appBundleId": "app.w3dev.ludo.debug",
+    "visibility": {
+      "partial": false,
+      "visibleNodeCount": 9,
+      "totalNodeCount": 9,
+      "reasons": []
+    },
+    "snapshotQuality": {
+      "state": "healthy",
+      "backend": "tree"
+    },
+    "snapshotDiagnostics": {
+      "stats": {
+        "count": 2,
+        "p50Ms": 191,
+        "p95Ms": 3013,
+        "maxMs": 3013,
+        "slowThresholdMs": 1500,
+        "platform": "ios",
+        "backends": {
+          "xctest": 2
+        }
+      },
+      "warning": "Warning: ios snapshots are slow in this run: p95 3013ms over 2 captures. Possible causes: device load, app or dev server stuck, helper fallback, or stale daemon."
+    }
+  }
+}

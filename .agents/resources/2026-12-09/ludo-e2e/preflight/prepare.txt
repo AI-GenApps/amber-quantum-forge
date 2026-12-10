@@ -1,0 +1,2 @@
+Replacing daemon (pid 76110, v0.17.10) in /Users/ashutosh/.agent-device: unreachable
+Prepared Apple runner: W3Dev’s iPhone 12
