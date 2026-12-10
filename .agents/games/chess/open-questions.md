@@ -13,3 +13,6 @@
 | Q9 | Master (Cordelia) reply time on a real phone: 241 ms average and 705 ms worst on a desktop CPU (D52). If a phone takes more than about 2 s, lower the node budget or add a worker | Owner, owner QA | Owner QA | Open |
 | Q10 | The puzzle in progress is not saved across an app restart (D54). Add a save field if play-testing shows it matters | Owner | Post v1 | Open |
 | Q11 | Piece silhouettes are drawn by code from hand-written outlines and were only checked as a rasterised glyph sheet (a drawing aid, not app QA). Judge the look of all four piece sets on the board in the browser | Owner | Owner QA | Open |
+| Q12 | Audio was chosen by file name and length and never listened to (D59). Listen to all 16 effects and the loop in the browser, in particular `lose`, `draw` and `check`, and name any file to swap | Owner | Owner QA | Open |
+| Q13 | No volume sliders in v1 (D63): sound, music and haptics are toggles. Add sliders with a save schema bump if wanted | Owner | Post v1 | Open |
+

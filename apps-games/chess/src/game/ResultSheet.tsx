@@ -1,4 +1,5 @@
 import { Button } from "@web-games/kit";
+import { useFlourish } from "../motion/hooks";
 import { t } from "../strings";
 import { AppSheet } from "../ui/AppSheet";
 import type { FinishedView } from "./view-types";
@@ -24,8 +25,15 @@ export const resultTitle = (finished: FinishedView, vsAi: boolean, humanWhite: b
 
 export const deltaText = (delta: number): string => (delta > 0 ? `+${delta}` : String(delta));
 
+export const isWin = (finished: FinishedView | null, vsAi: boolean, humanWhite: boolean): boolean =>
+  finished !== null &&
+  finished.token !== "1/2-1/2" &&
+  (!vsAi || finished.token === (humanWhite ? "1-0" : "0-1"));
+
 export function ResultSheet(props: ResultSheetProps) {
   const { finished } = props;
+  const won = isWin(finished, props.vsAi, props.humanWhite);
+  const flourish = useFlourish<HTMLDivElement>(props.open && won);
   if (finished === null) return null;
   const title = resultTitle(finished, props.vsAi, props.humanWhite);
   return (
@@ -36,26 +44,28 @@ export function ResultSheet(props: ResultSheetProps) {
       dismissOnBackdrop={false}
       class="ch-result"
     >
-      <p class="ch-body" data-result-reason={finished.reason}>
-        {t(`reason.${finished.reason}`)}
-      </p>
-      <p class="ch-muted" data-result-moves={finished.moves}>
-        {t("result.moves", { count: finished.moves })}
-      </p>
-      {props.vsAi ? (
-        finished.rated && finished.ratingDelta !== null && finished.rating !== null ? (
-          <p class="ch-rating-line" data-result-rating={finished.rating}>
-            {t("result.rating", {
-              rating: finished.rating,
-              delta: deltaText(finished.ratingDelta),
-            })}
-          </p>
-        ) : (
-          <p class="ch-muted" data-result-casual="true">
-            {t("result.casual")}
-          </p>
-        )
-      ) : null}
+      <div class="ch-flourish" data-flourish={won ? "win" : "none"} ref={flourish}>
+        <p class="ch-body" data-result-reason={finished.reason}>
+          {t(`reason.${finished.reason}`)}
+        </p>
+        <p class="ch-muted" data-result-moves={finished.moves}>
+          {t("result.moves", { count: finished.moves })}
+        </p>
+        {props.vsAi ? (
+          finished.rated && finished.ratingDelta !== null && finished.rating !== null ? (
+            <p class="ch-rating-line" data-result-rating={finished.rating}>
+              {t("result.rating", {
+                rating: finished.rating,
+                delta: deltaText(finished.ratingDelta),
+              })}
+            </p>
+          ) : (
+            <p class="ch-muted" data-result-casual="true">
+              {t("result.casual")}
+            </p>
+          )
+        ) : null}
+      </div>
       <div class="ch-stack">
         <Button variant="primary" onClick={props.onRematch}>
           {t("result.rematch")}

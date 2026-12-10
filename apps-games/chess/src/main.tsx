@@ -15,6 +15,7 @@ import { App } from "./app/App";
 import type { AppEnv } from "./app/AppContext";
 import { createBoot } from "./app/boot";
 import type { Routes } from "./app/routes";
+import { MUSIC_BUS_VOLUME } from "./audio/sounds";
 import { createFeedback } from "./feedback/feedback";
 import { createServices } from "./services";
 import { realTiming } from "./services/timing";
@@ -29,7 +30,7 @@ const lifecycle = createLifecycle();
 void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: "#2A1B12" });
 
 const services = createServices();
-const audio = createAudioManager();
+const audio = createAudioManager({ volumes: { music: MUSIC_BUS_VOLUME } });
 const haptics = createHaptics();
 const env: AppEnv = {
   services,
@@ -44,7 +45,7 @@ const env: AppEnv = {
   announcer: createAnnouncer(),
   timing: realTiming(),
   share: shareContent,
-  boot: createBoot(services),
+  boot: createBoot(services, { audio }),
   exitApp: () => void CapacitorApp.exitApp(),
 };
 

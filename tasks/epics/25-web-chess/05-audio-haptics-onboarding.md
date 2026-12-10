@@ -1,7 +1,7 @@
 ---
 epic: 25-web-chess
 task: 05-audio-haptics-onboarding
-status: todo
+status: in-progress
 commit_scope: chess
 depends_on: [04]
 estimate: L
@@ -39,15 +39,15 @@ Key facts:
 
 ## Implementation Checklist
 
-- [ ] Download the candidate CC0 packs into scratch, pick files, trim and convert to mono MP3 (record tooling), copy into `apps-games/chess/public/audio/`, delete scratch.
-- [ ] `src/audio/sounds.ts`: sound ids, file paths, buses, volumes, music bus level; `src/audio/preload.ts` hooks into boot progress.
-- [ ] `src/feedback/events.ts` and `haptics.ts`: the event bus and the haptic mapping; wire game, puzzle, daily and unlock events (move kinds from the core: capture, check, castle, promotion, mate).
-- [ ] `src/motion/`: piece slide tween (120 to 220 ms), capture fade, check ring pulse, win and puzzle-solved flourishes, star count-up, chapter unlock celebration; every tween reads the kit motion setting and collapses to instant when reduced.
-- [ ] `src/onboarding/OnboardingScreen.tsx` with the two guided boards, highlighted targets, one short sentence per step, Skip; sets the save flag; Settings row to replay.
-- [ ] `src/howto/HowToScreen.tsx` with the six pages from `content-plan.md` section 9, each with a small static board diagram drawn with the same SVG board component (no new art).
-- [ ] Settings: sound, music, haptics volumes and toggles are connected to the kit settings and persisted.
-- [ ] Record every audio file in `.agents/games/chess/assets-index.md` (source URL, licence, SHA-256, size) and add `public/audio/LICENCES.md` listing them.
-- [ ] Tests as in Acceptance Criteria.
+- [x] Download the candidate CC0 packs into scratch, pick files, trim and convert to mono MP3 (record tooling), copy into `apps-games/chess/public/audio/`, delete scratch.
+- [x] `src/audio/sounds.ts`: sound ids, file paths, buses, volumes, music bus level; `src/audio/preload.ts` hooks into boot progress.
+- [x] `src/feedback/events.ts` and `haptics.ts`: the event bus and the haptic mapping; wire game, puzzle, daily and unlock events (move kinds from the core: capture, check, castle, promotion, mate).
+- [x] `src/motion/`: piece slide tween (120 to 220 ms), capture fade, check ring pulse, win and puzzle-solved flourishes, star count-up, chapter unlock celebration; every tween reads the kit motion setting and collapses to instant when reduced.
+- [x] `src/onboarding/OnboardingScreen.tsx` with the two guided boards, highlighted targets, one short sentence per step, Skip; sets the save flag; Settings row to replay.
+- [x] `src/howto/HowToScreen.tsx` with the six pages from `content-plan.md` section 9, each with a small static board diagram drawn with the same SVG board component (no new art).
+- [x] Settings: sound, music, haptics volumes and toggles are connected to the kit settings and persisted.
+- [x] Record every audio file in `.agents/games/chess/assets-index.md` (source URL, licence, SHA-256, size) and add `public/audio/LICENCES.md` listing them.
+- [x] Tests as in Acceptance Criteria.
 
 ## Files Touched
 
@@ -59,13 +59,13 @@ Key facts:
 
 ## Acceptance Criteria
 
-- [ ] Audio: every sound id has a file on disk; each effect is at most 60 KB and the music at most 1 MB; total at most 1.5 MB; `LICENCES.md` and `assets-index.md` list a source URL, a CC0 licence and a SHA-256 for every file, and a test recomputes each hash from disk.
-- [ ] Feedback bus: each game event (move, capture, check, castle, promote, illegal, win, lose, draw, puzzle solved, puzzle wrong, star, unlock) triggers exactly the planned sound and haptic once; muted or disabled settings suppress them; no screen imports the audio or haptics modules directly (architecture test).
-- [ ] Motion: with reduced motion on (setting or system), every tween duration is 0 and no flourish runs; with it off the durations are within the stated ranges.
-- [ ] Onboarding: shows on first launch only, a scripted run through both boards completes and sets the flag, Skip works at every step, replay from Settings works, the guided board only accepts the target move.
-- [ ] How to play: six pages render, each reachable from Home and the pause sheet, each diagram renders a legal position; copy comes from `strings.ts`.
-- [ ] Settings changes for sound, music and haptics persist across a reload of the save.
-- [ ] No file exceeds 300 lines; no `any`; all verification commands below pass.
+- [x] Audio: every sound id has a file on disk; each effect is at most 60 KB and the music at most 1 MB; total at most 1.5 MB; `LICENCES.md` and `assets-index.md` list a source URL, a CC0 licence and a SHA-256 for every file, and a test recomputes each hash from disk.
+- [x] Feedback bus: each game event (move, capture, check, castle, promote, illegal, win, lose, draw, puzzle solved, puzzle wrong, star, unlock) triggers exactly the planned sound and haptic once; muted or disabled settings suppress them; no screen imports the audio or haptics modules directly (architecture test).
+- [x] Motion: with reduced motion on (setting or system), every tween duration is 0 and no flourish runs; with it off the durations are within the stated ranges.
+- [x] Onboarding: shows on first launch only, a scripted run through both boards completes and sets the flag, Skip works at every step, replay from Settings works, the guided board only accepts the target move.
+- [x] How to play: six pages render, each reachable from Home and the pause sheet, each diagram renders a legal position; copy comes from `strings.ts`.
+- [x] Settings changes for sound, music and haptics persist across a reload of the save.
+- [x] No file exceeds 300 lines; no `any`; all verification commands below pass.
 
 ## Verification Commands
 

@@ -62,9 +62,37 @@ The board and Staunton pieces are code, not art slots (`src/board/`).
 
 ## Audio (CC0 only, task 05)
 
-Effects and one music loop per `content-plan.md` section 8. Each file is recorded here with its source
-URL, licence (CC0) and SHA-256. Status: planned (task 05). Budget: audio <= 1.5 MB (effects <= 60 KB
-each, music <= 1 MB).
+Sixteen effects and one music loop, mapped one to one to the feedback events in `apps-games/chess/src/feedback/events.ts`
+(sound id equals event id). Every file is CC0 1.0. Kenney packs were downloaded from kenney.nl on 2026-12-11 and
+the calm loop from opengameart.org (page states `License(s): CC0`). Effects were not trimmed and were converted
+with `ffmpeg -ac 1 -ar 44100 -c:a libmp3lame -b:a 64k -map_metadata -1`; the music loop is shipped unmodified. Source
+file names, source hashes, licence texts and the same table live in `apps-games/chess/public/audio/LICENCES.md`,
+`apps-games/chess/public/audio/LICENSES/` and `apps-games/chess/src/credits/sources.ts`; `test/licences.test.ts`
+recomputes every SHA-256 below from disk. Files were chosen from filenames and durations; no listening test was done
+(owner browser QA covers it). Budget: audio <= 1.5 MB (total 408,314 bytes), each effect <= 60 KB (largest 16,134
+bytes), music <= 1 MB (314,222 bytes).
+
+| Id | File | Pack | Source URL | Licence | SHA-256 | Bytes |
+|---|---|---|---|---|---|---|
+| `move` | `public/audio/move.mp3` | Kenney Impact Sounds | https://kenney.nl/assets/impact-sounds | CC0 1.0 | `23291aa4d18d6f22362a718833e304ab892e7a978d470a6cdc4d92704866c5a0` | 2,759 |
+| `capture` | `public/audio/capture.mp3` | Kenney Impact Sounds | https://kenney.nl/assets/impact-sounds | CC0 1.0 | `f9bde11dfd6b6a2390baeb53966d68e0b47c08bc0daff0d20e7dd6a353645fad` | 3,177 |
+| `check` | `public/audio/check.mp3` | Kenney Impact Sounds | https://kenney.nl/assets/impact-sounds | CC0 1.0 | `1246b0903ade6165d687fc3f03443bb7f2a674d98da84b3868dd3cb899e1605b` | 2,759 |
+| `castle` | `public/audio/castle.mp3` | Kenney Casino Audio | https://kenney.nl/assets/casino-audio | CC0 1.0 | `0337ca8123009ad99e79b812b5e33e295fffd0076ccce5ca9af6f86d48da8956` | 2,341 |
+| `promote` | `public/audio/promote.mp3` | Kenney Interface Sounds | https://kenney.nl/assets/interface-sounds | CC0 1.0 | `d743b71781c9d3ce4251b743edc9e2c4ef9c8473d51fec4dd695dd38ff2b9cea` | 3,177 |
+| `select` | `public/audio/select.mp3` | Kenney Interface Sounds | https://kenney.nl/assets/interface-sounds | CC0 1.0 | `888947271ba33d714a3325bc3ef262b2393a88660f79756a9070461cf89ec1e9` | 16,134 |
+| `illegal` | `public/audio/illegal.mp3` | Kenney Interface Sounds | https://kenney.nl/assets/interface-sounds | CC0 1.0 | `6fb7bffb0946fe67330c78236fb35dd04ce3b29ca7f7a8ef89fe3dfb862d9b71` | 1,296 |
+| `button` | `public/audio/button.mp3` | Kenney UI Audio | https://kenney.nl/assets/ui-audio | CC0 1.0 | `4a51734cec88654698685982640f649d16765b6194398251b1c5e2f960eeb509` | 1,296 |
+| `sheet` | `public/audio/sheet.mp3` | Kenney Interface Sounds | https://kenney.nl/assets/interface-sounds | CC0 1.0 | `3949f05b0f4015fe3ebdff2917cecc3d760988ae751692cc38e17cd4725be448` | 1,714 |
+| `win` | `public/audio/win.mp3` | Kenney Music Jingles | https://kenney.nl/assets/music-jingles | CC0 1.0 | `b579cd9d8a778f010347137d52e530768fb00b2864650343b6dd2118cd4b4e31` | 7,775 |
+| `lose` | `public/audio/lose.mp3` | Kenney Music Jingles | https://kenney.nl/assets/music-jingles | CC0 1.0 | `3ef31a938bc07118d7178d75298dbd41cf1e13a5ae3950cf36d38f51a629c525` | 6,730 |
+| `draw` | `public/audio/draw.mp3` | Kenney Music Jingles | https://kenney.nl/assets/music-jingles | CC0 1.0 | `d648c8b117ceec2004c6de1f1543b9cdaf53e66ea79adc7b478e7f4020bee445` | 9,656 |
+| `puzzle-solved` | `public/audio/puzzle-solved.mp3` | Kenney Music Jingles | https://kenney.nl/assets/music-jingles | CC0 1.0 | `b2a0f0bc04260dea27f7510ace70c88bfd54e749d98b4a2f97da1dcbb5459ec8` | 12,999 |
+| `puzzle-wrong` | `public/audio/puzzle-wrong.mp3` | Kenney Interface Sounds | https://kenney.nl/assets/interface-sounds | CC0 1.0 | `86271e22116e54a18ed6d485f7a5a134708fa582f8ba9e2f5d256122d289ce35` | 4,640 |
+| `star` | `public/audio/star.mp3` | Kenney Interface Sounds | https://kenney.nl/assets/interface-sounds | CC0 1.0 | `ba552fb0173fd4dde747872eb8290960f8872464f363c8147d4e61d72b070dcd` | 6,103 |
+| `unlock` | `public/audio/unlock.mp3` | Kenney Music Jingles | https://kenney.nl/assets/music-jingles | CC0 1.0 | `ce1f5222baba848f803b858d58a4d5c69965855f5378e752279a8c145017e57d` | 11,536 |
+| `calm-loop` | `public/audio/calm-loop.mp3` | OpenGameArt: Calm Loop by wipics | https://opengameart.org/content/calm-loop | CC0 1.0 | `1d7e386c079d4add6b3b1592054846e4977035f26844466e409467c6dc7bdbde` | 314,222 |
+
+Status: done (task 05).
 
 ## Evidence
 

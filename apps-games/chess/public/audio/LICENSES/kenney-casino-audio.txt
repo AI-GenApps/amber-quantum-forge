@@ -1,0 +1,28 @@
+Casino Audio (Kenney)
+Source page: https://kenney.nl/assets/casino-audio
+Retrieved: 2026-12-11
+Files used from this pack: Audio/chips-collide-2.ogg
+
+Licence file shipped inside the pack (License.txt):
+
+	
+
+	Casino Audio (1.1)
+
+	by  Kenney Vleugels (Kenney.nl)
+
+			------------------------------
+
+	License (Creative Commons Zero, CC0)
+	http://creativecommons.org/publicdomain/zero/1.0/
+
+	You may use these assets in personal and commercial projects.
+	Credit (Kenney or www.kenney.nl) would be nice but is not mandatory.
+
+			------------------------------
+
+	Donate:   http://support.kenney.nl
+	Request:  http://request.kenney.nl
+
+	Follow on Twitter for updates:
+	@KenneyNL

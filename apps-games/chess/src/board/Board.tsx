@@ -12,8 +12,8 @@ import {
   type Square,
   squareName,
 } from "@web-games/chess-core";
-import type { Animatable, Motion } from "@web-games/kit";
-import { useEffect } from "preact/hooks";
+import type { Motion } from "@web-games/kit";
+import { useBoardMotion } from "../motion/useBoardMotion";
 import { destinationsOf } from "./input";
 import { BOARD_UNITS, cellSquare, isLightSquare, squareCentre, squareOrigin } from "./layout";
 import { CaptureRing, CheckRing, FocusRing, HintArrow, LegalDot, SelectMark } from "./marks";
@@ -78,24 +78,14 @@ export function Board(props: BoardProps) {
     ...(props.onSelect ? { onSelect: props.onSelect } : {}),
   });
 
-  const slide = props.slide;
-  const motion = props.motion;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: each new slide key plays one tween
-  useEffect(() => {
-    if (slide === null || motion === null) return;
-    const piece = svg.current?.querySelector(`[data-piece-square="${squareName(slide.to)}"]`);
-    if (!piece) return;
-    const from = squareOrigin(slide.from, flipped);
-    const to = squareOrigin(slide.to, flipped);
-    void motion.tween(
-      piece as unknown as Animatable,
-      [
-        { transform: `translate(${from.x - to.x}px, ${from.y - to.y}px)` },
-        { transform: "translate(0px, 0px)" },
-      ],
-      { duration: 180 },
-    );
-  }, [slide?.key]);
+  const ghost = useBoardMotion({
+    svg,
+    board: position.board,
+    slide: props.slide,
+    checkSquare: props.checkSquare,
+    flipped,
+    motion: props.motion,
+  });
 
   const destinations = props.showLegalMoves ? destinationsOf(props.legal, input.selected) : [];
   const ordered: Square[] = [];
@@ -167,6 +157,17 @@ export function Board(props: BoardProps) {
             </g>
           );
         })}
+        {ghost === null ? null : (
+          <g data-ghost-square={squareName(ghost.square)}>
+            <PieceGlyph
+              piece={ghost.piece}
+              paint={style.pieces}
+              x={squareOrigin(ghost.square, flipped).x}
+              y={squareOrigin(ghost.square, flipped).y}
+              thick={thick}
+            />
+          </g>
+        )}
       </g>
       <g class="ch-marks" aria-hidden="true">
         {input.selected === null ? null : (
@@ -197,6 +198,7 @@ export function Board(props: BoardProps) {
         })}
         {props.checkSquare === null ? null : (
           <g
+            data-check-ring="true"
             data-mark-square={squareName(props.checkSquare)}
             transform={`translate(${squareOrigin(props.checkSquare, flipped).x} ${squareOrigin(props.checkSquare, flipped).y})`}
           >

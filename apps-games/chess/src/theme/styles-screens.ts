@@ -36,5 +36,11 @@ export const screenCss = `
 .ch-side, .ch-choice { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px; border-radius: var(--wg-radius-md); border: 2px solid var(--wg-color-border); background: var(--wg-color-surface); color: var(--wg-color-text); font: inherit; cursor: pointer; }
 .ch-side[aria-checked="true"], .ch-choice[aria-checked="true"] { border-color: var(--wg-color-accent); background: var(--wg-color-surface-raised); }
 .ch-choice:disabled { cursor: not-allowed; opacity: 0.7; }
+.ch-howto-nav { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.ch-howto-tab { min-height: var(--ch-hit); border-radius: var(--wg-radius-md); border: 2px solid var(--wg-color-border); background: var(--wg-color-surface); color: var(--wg-color-text); font: inherit; font-weight: 700; cursor: pointer; }
+.ch-howto-tab[aria-current="page"] { border-color: var(--wg-color-accent); background: var(--wg-color-surface-raised); }
+.ch-diagram { margin: var(--wg-space) auto; touch-action: auto; }
+.ch-guided { display: flex; flex-direction: column; gap: var(--wg-space); }
+.ch-flourish, .ch-solved { transform-origin: center; }
 .ch-boot { align-items: center; justify-content: center; text-align: center; min-height: 100vh; }
 `;

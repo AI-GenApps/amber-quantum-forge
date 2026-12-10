@@ -131,7 +131,8 @@ else pops the screen, else asks before exiting from Home.
 First launch only (flag in the save): a welcome card, then two guided boards outside the campaign:
 "Move a piece" (a rook to a highlighted square) and "Give checkmate" (a back-rank mate in one). Each
 step has a highlighted target and one short sentence; a Skip button is always visible. How to play
-stays reachable from Home and the pause sheet. Replaying onboarding is a Settings row.
+stays reachable from Home and the pause sheet. Replaying onboarding is a Settings row (it returns to Settings).
+The guided board accepts only the target move; the piece and an arrow to the target are highlighted.
 
 ## Progress and save
 

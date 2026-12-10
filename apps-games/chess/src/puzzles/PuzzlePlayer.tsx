@@ -17,6 +17,7 @@ import { Backdrop } from "../components/Backdrop";
 import { Icon } from "../components/icons";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { useShortcuts } from "../game/useShortcuts";
+import { useCountUp, useFlourish } from "../motion/hooks";
 import { t } from "../strings";
 import { createPuzzleSession, type PuzzleSession } from "./puzzle-session";
 import { UnlockSheet } from "./UnlockSheet";
@@ -56,7 +57,10 @@ export function PuzzlePlayer(props: PuzzlePlayerProps) {
       onSolved: (attempt) => {
         const solved = onSolved.current(attempt);
         setInfo(solved);
-        if (solved.unlocks.length > 0) setUnlockOpen(true);
+        if (solved.unlocks.length > 0) {
+          env.feedback.emit("unlock");
+          setUnlockOpen(true);
+        }
       },
     });
   }
@@ -67,6 +71,8 @@ export function PuzzlePlayer(props: PuzzlePlayerProps) {
 
   const side = puzzle.side;
   const solved = view.status === "solved";
+  const shownStars = useCountUp(solved ? view.stars : 0);
+  const flourish = useFlourish<HTMLDivElement>(solved);
   const arrow =
     view.hintFrom !== null && view.hintTo !== null
       ? { from: view.hintFrom, to: view.hintTo }
@@ -110,8 +116,8 @@ export function PuzzlePlayer(props: PuzzlePlayerProps) {
         onMove={(move) => void session.play(move)}
       />
       {solved ? (
-        <div class="ch-solved" data-solved="true">
-          <StarRating value={view.stars} label={t("puzzle.starsNow", { count: view.stars })} />
+        <div class="ch-solved" data-solved="true" ref={flourish}>
+          <StarRating value={shownStars} label={t("puzzle.starsNow", { count: view.stars })} />
           {info?.lines.map((line) => (
             <p key={line} class="ch-body">
               {line}

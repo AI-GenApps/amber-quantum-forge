@@ -1,5 +1,6 @@
 import type { Unlock } from "@web-games/chess-core";
 import { Button } from "@web-games/kit";
+import { useCelebrate } from "../motion/hooks";
 import { t } from "../strings";
 import { AppSheet } from "../ui/AppSheet";
 
@@ -15,6 +16,7 @@ export function UnlockSheet(props: {
   readonly unlocks: readonly Unlock[];
   readonly onClose: () => void;
 }) {
+  const celebrate = useCelebrate<HTMLUListElement>(props.open);
   return (
     <AppSheet
       open={props.open}
@@ -23,9 +25,9 @@ export function UnlockSheet(props: {
       variant="modal"
       class="ch-unlock"
     >
-      <ul class="ch-list" data-unlock-list="true">
+      <ul class="ch-list" data-unlock-list="true" ref={celebrate}>
         {props.unlocks.map((unlock) => (
-          <li key={`${unlock.kind}:${unlock.id}`} class="ch-unlock-line">
+          <li key={`${unlock.kind}:${unlock.id}`} class="ch-unlock-line" data-celebrate="true">
             {unlockLine(unlock)}
           </li>
         ))}

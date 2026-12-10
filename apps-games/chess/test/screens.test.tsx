@@ -147,7 +147,7 @@ describe("boot and onboarding", () => {
 
   it("completes onboarding and opens home", async () => {
     const { test, root } = await open({ name: "onboarding" }, (base) => base);
-    await click(byText(root, "button", "Start playing"));
+    await click(byText(root, "button", "Skip"));
     expect(screenName(root)).toBe("home");
     expect(saveOf(test).onboardingDone).toBe(true);
   });

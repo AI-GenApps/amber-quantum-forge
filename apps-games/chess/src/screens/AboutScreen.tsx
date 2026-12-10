@@ -3,6 +3,7 @@ import pkg from "../../package.json";
 import { GAME_TITLE } from "../brand";
 import { Backdrop } from "../components/Backdrop";
 import { ScreenHeader } from "../components/ScreenHeader";
+import { audioCredits } from "../credits/audio";
 import { t } from "../strings";
 import { FONT_CREDITS } from "../theme/fonts";
 
@@ -31,6 +32,13 @@ export function AboutScreen() {
       </Card>
       <Card title={t("about.audio")}>
         <p class="ch-muted">{t("about.audioBody")}</p>
+        <ul class="ch-list">
+          {audioCredits().map((credit) => (
+            <li key={credit.pack.url} data-audio-pack={credit.pack.url}>
+              {t("about.audioLine", { pack: credit.pack.name, files: credit.files.join(", ") })}
+            </li>
+          ))}
+        </ul>
       </Card>
     </Screen>
   );

@@ -5,6 +5,8 @@ import { ArchiveScreen } from "../daily/ArchiveScreen";
 import { DailyPlayScreen } from "../daily/DailyPlayScreen";
 import { DailyScreen } from "../daily/DailyScreen";
 import { GameScreen } from "../game/GameScreen";
+import { HowToScreen } from "../howto/HowToScreen";
+import { OnboardingScreen } from "../onboarding/OnboardingScreen";
 import { ChaptersScreen } from "../puzzles/ChaptersScreen";
 import { PuzzleListScreen } from "../puzzles/PuzzleListScreen";
 import { PuzzleScreen } from "../puzzles/PuzzleScreen";
@@ -12,8 +14,6 @@ import { AboutScreen } from "../screens/AboutScreen";
 import { BootScreen } from "../screens/BootScreen";
 import { HistoryScreen } from "../screens/HistoryScreen";
 import { HomeScreen } from "../screens/HomeScreen";
-import { HowToScreen } from "../screens/HowToScreen";
-import { OnboardingScreen } from "../screens/OnboardingScreen";
 import { PlaySetupScreen } from "../screens/PlaySetupScreen";
 import { ReplayScreen } from "../screens/ReplayScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
@@ -115,9 +115,16 @@ function Shell() {
   );
 
   useEffect(() => {
-    const offPause = lifecycle.onPause(() => void services.store.flush());
-    return offPause;
-  }, [lifecycle, services]);
+    const offPause = lifecycle.onPause(() => {
+      void services.store.flush();
+      void audio.suspend();
+    });
+    const offResume = lifecycle.onResume(() => void audio.resume());
+    return () => {
+      offPause();
+      offResume();
+    };
+  }, [lifecycle, services, audio]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: every route change replays the transition
   useEffect(() => {
