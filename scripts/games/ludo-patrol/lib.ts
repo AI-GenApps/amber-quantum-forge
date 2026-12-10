@@ -13,6 +13,8 @@ export interface PatrolOptions {
   record: boolean;
   shutdown: boolean;
   skipPrepare: boolean;
+  /** room-match without a device: a second CLI player stands in for the app seat. */
+  rehearse: boolean;
   /** Apple development team for physical devices only. */
   team?: string;
 }
@@ -35,6 +37,8 @@ Options:
   --no-record            Skip the simulator screen recording
   --shutdown             Shut the private simulator down at the end
   --skip-prepare         Skip flutter pub get / xcodegen / pod install
+  --rehearse             room-match only, no device: a second CLI player plays the app seat
+                         (checks the CLI orchestration and gives a server-side time baseline)
   --team <id>            Apple development team id (physical devices)
 `;
 
@@ -56,6 +60,7 @@ export function parseArgs(argv: string[]): PatrolOptions {
     record: true,
     shutdown: false,
     skipPrepare: false,
+    rehearse: false,
   };
   for (let i = 1; i < argv.length; i++) {
     const flag = argv[i];
@@ -95,10 +100,15 @@ export function parseArgs(argv: string[]): PatrolOptions {
       case "--skip-prepare":
         options.skipPrepare = true;
         break;
+      case "--rehearse":
+        options.rehearse = true;
+        break;
       default:
         throw new Error(`unknown option '${flag}'`);
     }
   }
+  if (options.rehearse && options.command !== "room-match")
+    throw new Error("--rehearse only applies to room-match");
   return options;
 }
 

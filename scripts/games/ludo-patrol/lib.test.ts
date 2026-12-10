@@ -18,6 +18,7 @@ describe("ludo-patrol helpers", () => {
       record: false,
     });
     expect(parseArgs(["onboarding", "--device", "ABC"]).device).toBe("ABC");
+    expect(parseArgs(["room-match", "--rehearse"]).rehearse).toBe(true);
   });
 
   test("parseArgs rejects bad input", () => {
@@ -25,6 +26,7 @@ describe("ludo-patrol helpers", () => {
     expect(() => parseArgs(["onboarding", "--nope"])).toThrow("unknown option");
     expect(() => parseArgs(["room-match", "--max-turns", "0"])).toThrow("positive integer");
     expect(() => parseArgs(["room-match", "--mode"])).toThrow("needs a value");
+    expect(() => parseArgs(["onboarding", "--rehearse"])).toThrow("only applies to room-match");
   });
 
   test("parses CLI output lines", () => {

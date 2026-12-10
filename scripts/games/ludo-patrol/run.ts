@@ -276,6 +276,9 @@ function startPatrol(
 
 // ---- main ----
 
+const PATROL_PHASE = "patrol test (build + install + run)";
+const REHEARSAL_PHASE = "app seat played by CLI (rehearsal)";
+
 async function main(): Promise<number> {
   const argv = process.argv.slice(2);
   if (argv.length === 0 || argv.includes("--help") || argv.includes("-h")) {
@@ -283,6 +286,7 @@ async function main(): Promise<number> {
     return 0;
   }
   const options = parseArgs(argv);
+  const testPhaseName = options.rehearse ? REHEARSAL_PHASE : PATROL_PHASE;
   const date = new Date().toISOString().slice(0, 10);
   const stampName = new Date().toISOString().slice(11, 19).replaceAll(":", "");
   const runName = options.runName ?? `${options.command}-${stampName}`;
@@ -294,23 +298,25 @@ async function main(): Promise<number> {
   let device = options.device;
   let privateSim = false;
   let physical = false;
-  if (device) {
-    const known = (await listSimulators(runDir)).some((d) => d.udid === device);
-    physical = !known;
-    say(`device ${device} (${physical ? "physical" : "simulator"})`);
-  } else {
-    device = await phase("simulator boot", async () => {
-      privateSim = true;
-      return ensureSimulator(runDir, options.simName);
-    });
+  let recordDir: string | undefined;
+  if (!options.rehearse) {
+    if (device) {
+      const known = (await listSimulators(runDir)).some((d) => d.udid === device);
+      physical = !known;
+      say(`device ${device} (${physical ? "physical" : "simulator"})`);
+    } else {
+      device = await phase("simulator boot", async () => {
+        privateSim = true;
+        return ensureSimulator(runDir, options.simName);
+      });
+    }
+    if (!options.skipPrepare)
+      await phase("prepare (pub get, xcodegen, pods)", () =>
+        prepare(runDir, physical, options.team),
+      );
+    recordDir = options.record && !physical ? join(runDir, "video") : undefined;
+    if (recordDir) mkdirSync(recordDir, { recursive: true });
   }
-  if (!device) throw new Error("no device");
-
-  if (!options.skipPrepare)
-    await phase("prepare (pub get, xcodegen, pods)", () => prepare(runDir, physical, options.team));
-
-  const recordDir = options.record && !physical ? join(runDir, "video") : undefined;
-  if (recordDir) mkdirSync(recordDir, { recursive: true });
 
   let result: PatrolRun;
   let roomSummary: Record<string, unknown> = {};
@@ -318,12 +324,12 @@ async function main(): Promise<number> {
     if (options.command === "onboarding") {
       const patrol = startPatrol(
         runDir,
-        device,
+        device as string,
         "patrol_test/onboarding_to_lobby_test.dart",
         [],
         recordDir,
       );
-      result = await phase("patrol test (build + install + run)", () => patrol.done);
+      result = await phase(testPhaseName, () => patrol.done);
     } else {
       const admin = (args: string[], file: string, onLine?: RunOptions["onLine"]) =>
         spawnLogged(runDir, "bun", ["run", "ludo:admin", "--", ...args], { file, onLine });
@@ -337,7 +343,11 @@ async function main(): Promise<number> {
           if (created.code !== 0) throw new Error(`player new ${name} failed`);
         }
       });
-      say(`players ${nameA} (creator, plays seat 0) and ${nameB} (spare, unused in 2-seat rooms)`);
+      say(
+        `players ${nameA} (creator, plays seat 0) and ${nameB} (${
+          options.rehearse ? "plays the app seat in --rehearse" : "spare, unused in 2-seat rooms"
+        })`,
+      );
 
       let roomCode: string | undefined;
       let matchId: string | undefined;
@@ -384,13 +394,52 @@ async function main(): Promise<number> {
 
       const defines = [`LUDO_ROOM_CODE=${code}`];
       if (options.maxTurns) defines.push(`LUDO_MAX_TURNS=${options.maxTurns}`);
-      const patrol = startPatrol(
-        runDir,
-        device,
-        "patrol_test/private_room_vs_cli_test.dart",
-        defines,
-        recordDir,
-      );
+      const patrol = options.rehearse
+        ? rehearsal()
+        : startPatrol(
+            runDir,
+            device as string,
+            "patrol_test/private_room_vs_cli_test.dart",
+            defines,
+            recordDir,
+          );
+
+      /** No device: nameB joins the room and plays like the app seat would. */
+      function rehearsal(): { done: Promise<PatrolRun> } {
+        const startAt = Date.now() - startedAt;
+        const steps: PatrolRun["steps"] = [];
+        const mark = (label: string) => {
+          const at = Date.now() - startedAt;
+          steps.push({ at, ms: at - startAt, label });
+        };
+        const done = (async (): Promise<PatrolRun> => {
+          const joined = await admin(
+            ["room", "join", code, "--as", nameB],
+            "cli-rehearsal-join.log",
+          ).done;
+          if (joined.code !== 0) return finish(joined.code, joined.lines);
+          mark("joined (rehearsal)");
+          const id = await matchPromise;
+          const played = await admin(
+            ["play", id, "--as", nameB, "--strategy", "first", "--max-seconds", "1800"],
+            "cli-rehearsal-play.log",
+          ).done;
+          mark("rehearsal play finished");
+          return finish(played.code, played.lines);
+        })();
+        function finish(code: number, lines: string[]): PatrolRun {
+          return {
+            code,
+            lines,
+            steps,
+            startAt,
+            endAt: Date.now() - startedAt,
+            firstStepAt: steps[0]?.at,
+            lastStepAt: steps.at(-1)?.at,
+          };
+        }
+        return { done };
+      }
 
       // CLI side: once the phone has joined, queue dice and start playing seat 0.
       const cliSide = (async () => {
@@ -411,7 +460,7 @@ async function main(): Promise<number> {
         roomSummary = { roomCode: code, matchId: id };
       })();
 
-      result = await phase("patrol test (build + install + run)", () => patrol.done);
+      result = await phase(testPhaseName, () => patrol.done);
       await Promise.race([cliSide, new Promise((r) => setTimeout(r, 5000))]);
       roomSummary = { roomCode: code, matchId };
       if (matchId) {
@@ -444,6 +493,7 @@ async function main(): Promise<number> {
     exitCode: result.code,
     device,
     privateSimulator: privateSim,
+    rehearsal: options.rehearse,
     maxTurns: options.maxTurns ?? null,
     mode: options.mode,
     timingsMs: {
@@ -463,9 +513,10 @@ async function main(): Promise<number> {
   say(`result: ${passed ? "PASS" : "FAIL"} (exit ${result.code})`);
   if (!passed) say(`reason: ${summary.failure}`);
   const rows: PhaseTiming[] = [...phases];
-  if (buildInstallLaunchMs !== undefined)
+  if (buildInstallLaunchMs !== undefined && !options.rehearse)
     rows.push({ name: "  of which build+install+launch", ms: buildInstallLaunchMs });
-  if (testRunMs !== undefined) rows.push({ name: "  of which test run", ms: testRunMs });
+  if (testRunMs !== undefined && !options.rehearse)
+    rows.push({ name: "  of which test run", ms: testRunMs });
   rows.push({ name: "total", ms: totalMs });
   console.log(`\n${renderPhases(rows)}`);
   console.log(`  logs: ${runDir}`);
