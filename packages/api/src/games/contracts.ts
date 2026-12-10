@@ -5,6 +5,7 @@ export const GAME_APP_IDS = [
   "meme_court",
   "snapquest",
   "ludo",
+  "chess",
 ] as const;
 
 export type GameAppId = (typeof GAME_APP_IDS)[number];

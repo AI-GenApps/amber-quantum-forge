@@ -493,6 +493,1042 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+  /games/chess/profile:
+    get:
+      summary: "Get the caller's chess profile"
+      operationId: chessGetProfile
+      description: "Creates the profile on first use with a generated nickname (`Player0000`). Rating starts at 1200."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [profile]
+                properties:
+                  profile:
+                    $ref: "#/components/schemas/ChessProfile"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+    put:
+      summary: "Set the nickname"
+      operationId: chessSetNickname
+      description: "Nickname: 2-20 characters, no control characters or `<>&\"'`/\\`."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChessNicknameRequest"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [profile]
+                properties:
+                  profile:
+                    $ref: "#/components/schemas/ChessProfile"
+        "400":
+          description: "Invalid request (chess_invalid_request, chess_illegal_move)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/rooms:
+    post:
+      summary: "Create a private room"
+      operationId: chessCreateRoom
+      description: "Returns a 6-character code (alphabet without 0/O/1/I) and an invite payload. Rooms expire after 15 minutes. `baseSeconds` 0 is untimed; a timed base is 15 s to 3 h with at most 60 s increment."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChessRoomRequest"
+      responses:
+        "201":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [room]
+                properties:
+                  room:
+                    $ref: "#/components/schemas/ChessRoom"
+        "400":
+          description: "Invalid request (chess_invalid_request, chess_illegal_move)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/rooms/{code}:
+    get:
+      summary: "Look up a room"
+      operationId: chessGetRoom
+      description: "Open rooms past their TTL are marked expired on read."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "6-character room code (case-insensitive)"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [room]
+                properties:
+                  room:
+                    $ref: "#/components/schemas/ChessRoom"
+        "400":
+          description: "Invalid request (chess_invalid_request, chess_illegal_move)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/rooms/{code}/join:
+    post:
+      summary: "Join a room by code"
+      operationId: chessJoinRoom
+      description: "Creates the match (host colour per the room, `random` flips a coin). 409 `chess_own_room` for the host, 409 `chess_room_unavailable` when matched/cancelled/expired."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "6-character room code (case-insensitive)"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [room, match]
+                properties:
+                  room:
+                    $ref: "#/components/schemas/ChessRoom"
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+        "400":
+          description: "Invalid request (chess_invalid_request, chess_illegal_move)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "State conflict (see error.code)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/rooms/{code}/cancel:
+    post:
+      summary: "Cancel an open room (host only)"
+      operationId: chessCancelRoom
+      description: ""
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: code
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "6-character room code (case-insensitive)"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [room]
+                properties:
+                  room:
+                    $ref: "#/components/schemas/ChessRoom"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/quickmatch:
+    post:
+      summary: "Join the quick-match queue"
+      operationId: chessCreateTicket
+      description: "Replaces any earlier waiting ticket of the caller and pairs immediately when a compatible ticket exists: same time control and `rated` flag, ratings within a window that starts at 100 and grows by 50 every 5 s (cap 1000). Tickets expire after 120 s."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChessQuickmatchRequest"
+      responses:
+        "201":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ticket]
+                properties:
+                  ticket:
+                    $ref: "#/components/schemas/ChessTicket"
+        "400":
+          description: "Invalid request (chess_invalid_request, chess_illegal_move)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/quickmatch/{id}:
+    get:
+      summary: "Poll a ticket"
+      operationId: chessGetTicket
+      description: "Retries pairing on every poll; `matchId` is set once `status` is `matched`."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Quick-match ticket id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ticket]
+                properties:
+                  ticket:
+                    $ref: "#/components/schemas/ChessTicket"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+    delete:
+      summary: "Cancel a waiting ticket"
+      operationId: chessCancelTicket
+      description: "409 `chess_ticket_not_cancellable` (with `matchId`) when it already matched."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Quick-match ticket id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ticket]
+                properties:
+                  ticket:
+                    $ref: "#/components/schemas/ChessTicket"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "State conflict (see error.code)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/active:
+    get:
+      summary: "List the caller's active matches"
+      operationId: chessListActive
+      description: "Applies lazy timeouts first, so flagged matches are not listed."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [matches]
+                properties:
+                  matches:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ChessMatch"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}:
+    get:
+      summary: "Get match state"
+      operationId: chessGetMatch
+      description: "Players only. Applies the lazy timeout. `seq` is the sequence number of the latest event; `clock.whiteMs`/`blackMs` are the remaining times as of `clock.turnStartedAt`, and only the side to move is burning time while `clock.running`."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [match]
+                properties:
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}/events:
+    get:
+      summary: "Replay events after a sequence number"
+      operationId: chessGetEvents
+      description: "Append-only log used to resynchronise after a reconnect. Query `afterSeq` (default 0) and `limit` (default 200, max 500)."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+        - name: afterSeq
+          in: query
+          schema:
+            type: integer
+            minimum: 0
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 500
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [events]
+                properties:
+                  events:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/ChessMatchEvent"
+        "400":
+          description: "Invalid request (chess_invalid_request, chess_illegal_move)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}/move:
+    post:
+      summary: "Submit a move"
+      operationId: chessSubmitMove
+      description: "Idempotent on `clientMoveId`: a repeat returns the current state with `duplicate: true` and changes nothing. 409 `chess_stale_seq` (with the current `match`) when `expectedSeq` differs from the match `seq`; 400 `chess_illegal_move` when chess-core rejects the move; 409 `chess_match_not_active` (with `match`) when the match ended, including when this very move arrived after the mover flagged. `thinkMs` lets the server credit at most 300 ms of transport delay per move."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChessMoveRequest"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [match, duplicate]
+                properties:
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+                  duplicate:
+                    type: boolean
+        "400":
+          description: "Invalid request (chess_invalid_request, chess_illegal_move)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "State conflict (see error.code)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}/resign:
+    post:
+      summary: "Resign"
+      operationId: chessResign
+      description: "The opponent wins."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [match]
+                properties:
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "State conflict (see error.code)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}/abort:
+    post:
+      summary: "Abort the match"
+      operationId: chessAbort
+      description: "Allowed until both sides have moved; unrated. 409 `chess_abort_not_allowed` afterwards."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [match]
+                properties:
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "State conflict (see error.code)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}/claim-timeout:
+    post:
+      summary: "Claim a win on time"
+      operationId: chessClaimTimeout
+      description: "The lazy timeout already ends a flagged match; this reports it. 409 `chess_timeout_not_reached` while the opponent still has time."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [match]
+                properties:
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "State conflict (see error.code)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}/draw/offer:
+    post:
+      summary: "Offer a draw"
+      operationId: chessOfferDraw
+      description: "After both sides moved. A crossing offer is treated as acceptance."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [match]
+                properties:
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "State conflict (see error.code)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}/draw/accept:
+    post:
+      summary: "Accept the opponent's draw offer"
+      operationId: chessAcceptDraw
+      description: "Accept the opponent's draw offer."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [match]
+                properties:
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "State conflict (see error.code)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}/draw/decline:
+    post:
+      summary: "Decline the opponent's draw offer"
+      operationId: chessDeclineDraw
+      description: "Decline the opponent's draw offer."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [match]
+                properties:
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "State conflict (see error.code)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}/rematch/offer:
+    post:
+      summary: "Offer a rematch"
+      operationId: chessOfferRematch
+      description: "After the match ended. A crossing offer starts the rematch."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [match]
+                properties:
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "State conflict (see error.code)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}/rematch/accept:
+    post:
+      summary: "Accept a rematch offer"
+      operationId: chessAcceptRematch
+      description: "Responds with the NEW match (colours swapped, same control and rated flag)."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [match]
+                properties:
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "State conflict (see error.code)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/matches/{id}/chat:
+    post:
+      summary: "Send a preset chat phrase"
+      operationId: chessChat
+      description: "Only the enumerated phrase ids are accepted (no free text); at most 20 per player and match."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+          description: "Match id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChessChatRequest"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [match]
+                properties:
+                  match:
+                    $ref: "#/components/schemas/ChessMatch"
+        "400":
+          description: "Invalid request (chess_invalid_request, chess_illegal_move)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "403":
+          description: "Caller is not a player of the match (chess_not_a_player)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "404":
+          description: "Not found"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "429":
+          description: "Rate limited (chess_chat_limit)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/cron/sweep-timeouts:
+    get:
+      summary: "Cron sweep (Vercel Cron)"
+      operationId: chessSweepTimeouts
+      description: "Flags overdue matches, pairs and expires quick-match tickets, expires rooms. Requires `Authorization: Bearer $CRON_SECRET`; fails closed (401) when the secret is unset. Registered in `apps/web/vercel.json` every minute. `POST` behaves the same."
+      tags: [chess]
+      responses:
+        "200":
+          description: "Sweep counters"
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  timedOut: {type: integer}
+                  paired: {type: integer}
+                  expiredTickets: {type: integer}
+                  expiredRooms: {type: integer}
+        "401":
+          description: "Missing or wrong cron secret"
 components:
   securitySchemes:
     bearerAuth:
@@ -597,3 +1633,183 @@ components:
             photoURL:
               type: string
               nullable: true
+    ChessErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, diagnosticId]
+          properties:
+            code: {type: string, example: chess_stale_seq}
+            message: {type: string}
+            diagnosticId: {type: string}
+        match:
+          $ref: "#/components/schemas/ChessMatch"
+    ChessTimeControl:
+      type: object
+      required: [baseSeconds, incrementSeconds]
+      properties:
+        baseSeconds:
+          type: integer
+          minimum: 0
+          maximum: 10800
+          description: "Initial clock in seconds; 0 is untimed, otherwise at least 15."
+        incrementSeconds:
+          type: integer
+          minimum: 0
+          maximum: 60
+    ChessProfile:
+      type: object
+      required: [uid, nickname, rating, games, provisional]
+      properties:
+        uid: {type: string}
+        nickname: {type: string}
+        rating: {type: integer}
+        games: {type: integer, description: Rated games finished.}
+        provisional: {type: boolean, description: "True below 30 rated games (K=32)."}
+    ChessNicknameRequest:
+      type: object
+      required: [nickname]
+      properties:
+        nickname: {type: string, minLength: 2, maxLength: 20}
+    ChessRoomRequest:
+      allOf:
+        - $ref: "#/components/schemas/ChessTimeControl"
+        - type: object
+          properties:
+            rated: {type: boolean, default: false}
+            color: {type: string, enum: [white, black, random], default: random}
+    ChessQuickmatchRequest:
+      allOf:
+        - $ref: "#/components/schemas/ChessTimeControl"
+        - type: object
+          properties:
+            rated: {type: boolean, default: true}
+    ChessRoom:
+      type: object
+      required: [code, status, host, timeControl, rated, hostColor, matchId, expiresAt, invite]
+      properties:
+        code: {type: string}
+        status: {type: string, enum: [open, matched, cancelled, expired]}
+        host:
+          type: object
+          properties:
+            uid: {type: string}
+            nickname: {type: string}
+        timeControl:
+          $ref: "#/components/schemas/ChessTimeControl"
+        rated: {type: boolean}
+        hostColor: {type: string, enum: [white, black, random]}
+        matchId: {type: string, nullable: true}
+        expiresAt: {type: string, format: date-time}
+        invite:
+          type: object
+          description: "Payload for an invite link; `url` is set when CHESS_INVITE_BASE_URL is configured."
+          properties:
+            v: {type: integer}
+            game: {type: string}
+            code: {type: string}
+            path: {type: string}
+            url: {type: string, nullable: true}
+    ChessTicket:
+      type: object
+      required: [id, status, matchId, timeControl, rated, rating, window, expiresAt]
+      properties:
+        id: {type: string}
+        status: {type: string, enum: [waiting, matched, cancelled, expired]}
+        matchId: {type: string, nullable: true}
+        timeControl:
+          $ref: "#/components/schemas/ChessTimeControl"
+        rated: {type: boolean}
+        rating: {type: integer}
+        window: {type: integer, description: Current rating window in Elo points.}
+        expiresAt: {type: string, format: date-time}
+    ChessMoveRequest:
+      type: object
+      required: [clientMoveId, uci, expectedSeq]
+      properties:
+        clientMoveId:
+          type: string
+          pattern: "^[\\w-]{8,64}$"
+          description: "Client generated idempotency id, unique per move attempt."
+        uci: {type: string, example: e2e4, description: "Coordinate move; promotions carry the piece letter (e7e8q)."}
+        expectedSeq:
+          type: integer
+          description: "The `seq` of the state the client moved from."
+        thinkMs:
+          type: integer
+          minimum: 0
+          description: "Client-measured think time; the server credits up to 300 ms of the difference to its own measurement."
+    ChessChatRequest:
+      type: object
+      required: [phrase]
+      properties:
+        phrase:
+          type: string
+          enum: [good_luck, good_game, well_played, nice_move, thanks, oops, hurry_up, take_your_time, rematch_please, sorry_connection]
+    ChessMatch:
+      type: object
+      required: [id, seq, status, result, reason, rated, origin, timeControl, white, black, yourColor, turn, fen, moves, pgn, clock, drawOfferBy, rematch, ratingChange]
+      properties:
+        id: {type: string}
+        seq: {type: integer}
+        status: {type: string, enum: [active, finished, aborted]}
+        result: {type: string, enum: ["1-0", "0-1", "1/2-1/2"], nullable: true}
+        reason:
+          type: string
+          nullable: true
+          enum: [checkmate, stalemate, insufficient_material, fifty_move, threefold, resign, timeout, timeout_vs_insufficient, draw_agreement, aborted, first_move_timeout]
+        rated: {type: boolean}
+        origin: {type: string, enum: [quickmatch, room, rematch]}
+        timeControl:
+          $ref: "#/components/schemas/ChessTimeControl"
+        white:
+          $ref: "#/components/schemas/ChessSeat"
+        black:
+          $ref: "#/components/schemas/ChessSeat"
+        yourColor: {type: string, enum: [white, black], nullable: true}
+        turn: {type: string, enum: [white, black]}
+        fen: {type: string}
+        moves:
+          type: array
+          items: {type: string}
+        pgn: {type: string}
+        clock:
+          type: object
+          properties:
+            whiteMs: {type: integer}
+            blackMs: {type: integer}
+            running: {type: boolean}
+            turnStartedAt: {type: string, format: date-time}
+            deadlineAt: {type: string, format: date-time, nullable: true}
+            serverNow: {type: string, format: date-time}
+        drawOfferBy: {type: string, enum: [white, black], nullable: true}
+        rematch:
+          type: object
+          properties:
+            offeredBy: {type: string, enum: [white, black], nullable: true}
+            matchId: {type: string, nullable: true}
+        ratingChange:
+          type: object
+          nullable: true
+          properties:
+            white: {type: integer}
+            black: {type: integer}
+    ChessSeat:
+      type: object
+      properties:
+        uid: {type: string}
+        nickname: {type: string}
+        rating: {type: integer, description: Rating at match start.}
+    ChessMatchEvent:
+      type: object
+      required: [matchId, seq, type, actorUid, clientId, payload, createdAt]
+      properties:
+        matchId: {type: string}
+        seq: {type: integer}
+        type: {type: string, enum: [started, move, ended, draw_offered, draw_declined, rematch_offered, rematch_accepted, chat]}
+        actorUid: {type: string, nullable: true}
+        clientId: {type: string, nullable: true}
+        payload: {type: object, additionalProperties: true}
+        createdAt: {type: string, format: date-time}

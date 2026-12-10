@@ -4,6 +4,10 @@
     {
       "path": "/api/games/ludo/cron/sweep-timeouts",
       "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/games/chess/cron/sweep-timeouts",
+      "schedule": "* * * * *"
     }
   ]
 }

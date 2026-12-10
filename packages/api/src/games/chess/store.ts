@@ -1,0 +1,90 @@
+import type {
+  ChessEventType,
+  ChessMatchEvent,
+  ChessMatchRecord,
+  ChessPlayerRecord,
+  ChessRoomRecord,
+  ChessTicketRecord,
+} from "./contracts";
+
+export interface NewChessEvent {
+  type: ChessEventType;
+  actorUid: string | null;
+  clientId?: string | null;
+  payload: Record<string, unknown>;
+}
+
+export type ChessMatchPatch = Partial<Omit<ChessMatchRecord, "id" | "createdAt">>;
+export type ChessRoomPatch = Partial<Omit<ChessRoomRecord, "code" | "createdAt">>;
+export type ChessTicketPatch = Partial<Omit<ChessTicketRecord, "id" | "createdAt">>;
+
+/**
+ * Operations available inside one atomic unit of work. Every method that
+ * returns a row for modification (`getMatch`, `getRoom`, `getTicket`) takes a
+ * row lock in the Drizzle implementation, so two requests acting on the same
+ * match serialise on the match row.
+ */
+export interface ChessTx {
+  getPlayer(uid: string): Promise<ChessPlayerRecord | null>;
+  /**
+   * Reads a player row and holds a row lock until the transaction ends. Callers
+   * that read-modify-write rating/games must lock every player involved, in
+   * ascending uid order, so concurrent endings for one player serialise and
+   * cannot deadlock.
+   */
+  getPlayerForUpdate(uid: string): Promise<ChessPlayerRecord | null>;
+  /** Insert-if-missing (never overwrites an existing profile). */
+  insertPlayerIfMissing(player: ChessPlayerRecord): Promise<ChessPlayerRecord>;
+  updatePlayer(
+    uid: string,
+    patch: Partial<Pick<ChessPlayerRecord, "nickname" | "rating" | "games">>,
+    now: Date,
+  ): Promise<void>;
+
+  getMatch(id: string): Promise<ChessMatchRecord | null>;
+  insertMatch(match: ChessMatchRecord): Promise<void>;
+  updateMatch(id: string, patch: ChessMatchPatch, now: Date): Promise<void>;
+  /** Active matches of a player (either colour), newest first. */
+  listActiveMatchesFor(uid: string, limit: number): Promise<ChessMatchRecord[]>;
+  /** Active matches whose `deadlineAt` is at or before `now`, oldest deadline first. */
+  listDueMatches(now: Date, limit: number): Promise<ChessMatchRecord[]>;
+
+  /**
+   * Appends an event with `seq = lastSeq + 1`. Callers pass the match's
+   * current `seq`; the unique (matchId, seq) key makes a lost race fail loudly.
+   */
+  appendEvent(
+    matchId: string,
+    seq: number,
+    event: NewChessEvent,
+    now: Date,
+  ): Promise<ChessMatchEvent>;
+  listEvents(matchId: string, afterSeq: number, limit: number): Promise<ChessMatchEvent[]>;
+  findEventByClientId(matchId: string, clientId: string): Promise<ChessMatchEvent | null>;
+  countEvents(matchId: string, type: ChessEventType, actorUid: string): Promise<number>;
+
+  getRoom(code: string): Promise<ChessRoomRecord | null>;
+  insertRoom(room: ChessRoomRecord): Promise<void>;
+  updateRoom(code: string, patch: ChessRoomPatch): Promise<void>;
+  /** Open rooms with `expiresAt <= now`. */
+  listExpiredRooms(now: Date, limit: number): Promise<ChessRoomRecord[]>;
+
+  getTicket(id: string): Promise<ChessTicketRecord | null>;
+  insertTicket(ticket: ChessTicketRecord): Promise<void>;
+  updateTicket(id: string, patch: ChessTicketPatch, now: Date): Promise<void>;
+  /** Waiting tickets of a player. */
+  listWaitingTicketsFor(uid: string): Promise<ChessTicketRecord[]>;
+  /** Waiting tickets of exactly this control, oldest first, optionally excluding one uid. */
+  listWaitingTickets(
+    control: { baseSeconds: number; incrementSeconds: number; rated: boolean },
+    excludeUid: string | null,
+    limit: number,
+  ): Promise<ChessTicketRecord[]>;
+  /** Every waiting ticket, oldest first (cron sweep). */
+  listAllWaitingTickets(limit: number): Promise<ChessTicketRecord[]>;
+}
+
+export interface ChessStore {
+  /** Runs `fn` atomically; a thrown error rolls every write back. */
+  transact<T>(fn: (tx: ChessTx) => Promise<T>): Promise<T>;
+}

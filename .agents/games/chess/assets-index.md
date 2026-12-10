@@ -16,27 +16,22 @@
 | Budgets, no-data audit, release README | `.agents/resources/2026-12-10/web-games/chess/08/budgets.json`, `08/no-data-audit.txt`, `08/README.md` | 08 |
 | Release tests and dev helper | `apps-games/chess/test/release/`, `apps-games/chess/scripts/no-data-audit.ts`, `apps-games/chess/src/qa/devParams.ts` | 08 |
 
-## Fonts (OFL, bundled woff2 with `OFL.txt`, task 04)
+## Fonts (OFL, bundled woff2 with `OFL.txt`, task 04, replaced in epic 26 M1)
 
-Source: github.com/google/fonts at commit `1179807583d55291a13604e30b6affd988d08bb4` (main head, 2026-12-07T22:30:05Z).
+Epic 26 M1 replaced Fraunces with Cinzel (display) and added JetBrains Mono (clocks). Cinzel and
+JetBrains Mono are the Latin variable woff2 files of the `@fontsource-variable` 5.2.5 packages (npm, built from
+github.com/google/fonts, OFL 1.1), fetched once and committed unchanged; each `OFL.txt` carries the upstream copyright
+line and the full licence text. Inter keeps its task 04 subset (source below).
 
-| Role | Family | Source file (variable TTF) | Source size | Source SHA-256 |
-|---|---|---|---|---|
-| Display (title, headings, numerals) | Fraunces | `ofl/fraunces/Fraunces[SOFT,WONK,opsz,wght].ttf` | 360,440 bytes | `177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb` |
-| Body (UI, move list, labels) | Inter | `ofl/inter/Inter[opsz,wght].ttf` | 876,576 bytes | `29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031` |
+Inter source: github.com/google/fonts at commit `1179807583d55291a13604e30b6affd988d08bb4`, `ofl/inter/Inter[opsz,wght].ttf`, 876,576 bytes, SHA-256 `29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031`.
 
-| Family | Shipped file | woff2 size | woff2 SHA-256 | `OFL.txt` SHA-256 | Licence | Status |
-|---|---|---|---|---|---|---|
-| Fraunces | `apps-games/chess/public/fonts/fraunces/Fraunces-Variable.woff2` | 109,928 bytes | `3ee3ab215a85ff23ebc0fa3959655dbae430a5867e65466e9b5cfeb674a65109` | `bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b` | SIL OFL 1.1 | done (task 04) |
-| Inter | `apps-games/chess/public/fonts/inter/Inter-Variable.woff2` | 49,620 bytes | `ba5010a64a5a717473bc203916b9a55d2f8a16365b4f9a54c5dcd94d4828851a` | `5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57` | SIL OFL 1.1 | done (task 04) |
+| Family | Role | Shipped file | woff2 size | woff2 SHA-256 | `OFL.txt` SHA-256 | Licence | Status |
+|---|---|---|---|---|---|---|---|
+| Cinzel | Display (titles, headings, buttons) | `apps-games/chess/public/fonts/cinzel/Cinzel-Variable.woff2` | 25,068 bytes | `0d83a0dd25edb1418866b1e72c9b746cf46b96f4dcb5e30ff46f51c05b065f3d` | `f5a242cf68ad6ebd0603b3359a74c593ca080318a681035be5296ba2c6b04ae6` | SIL OFL 1.1 | done (epic 26 M1) |
+| Inter | Body (UI, labels) | `apps-games/chess/public/fonts/inter/Inter-Variable.woff2` | 49,620 bytes | `ba5010a64a5a717473bc203916b9a55d2f8a16365b4f9a54c5dcd94d4828851a` | `5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57` | SIL OFL 1.1 | done (task 04) |
+| JetBrains Mono | Clocks, move list, numerals | `apps-games/chess/public/fonts/jetbrains-mono/JetBrainsMono-Variable.woff2` | 40,404 bytes | `18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e` | `bb1c26eb6fe1839e3759548777c8a35b9495ce4878a4b833b1b63d43ff313a4b` | SIL OFL 1.1 | done (epic 26 M1) |
 
-Tooling: fonttools 4.61.1 with brotli. Command (same for both, Latin subset, variable axes kept):
-
-```
-pyftsubset <source>.ttf --unicodes="U+0020-007E,U+00A0-00FF,U+2013,U+2014,U+2018,U+2019,U+201C,U+201D,U+2022,U+2026,U+2212,U+00D7,U+2192,U+2190" --flavor=woff2 --layout-features='kern,liga,lnum,onum,tnum,pnum' --output-file=<name>.woff2
-```
-
-Each woff2 is at most 120 KB (checked by `test/assets.test.ts`) and both are preloaded in `index.html`. Chess
+Each woff2 is at most 120 KB (checked by `test/assets.test.ts`) and all three are preloaded in `index.html`. Chess
 figurine glyphs are not font text: the pieces are SVG paths. The credits screen reads
 `src/theme/fonts.ts`.
 

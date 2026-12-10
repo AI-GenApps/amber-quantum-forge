@@ -715,3 +715,5 @@ export const ludoCoinTableEscrow = pgTable(
     }).onDelete("cascade"),
   ],
 );
+
+export * from "./schema-chess";

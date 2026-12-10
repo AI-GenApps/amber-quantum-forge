@@ -1,0 +1,10 @@
+                 List of relations
+ Schema |           Name            | Type  | Owner 
+--------+---------------------------+-------+-------
+ public | chess_match_events        | table | chess
+ public | chess_matches             | table | chess
+ public | chess_matchmaking_tickets | table | chess
+ public | chess_players             | table | chess
+ public | chess_rooms               | table | chess
+(5 rows)
+

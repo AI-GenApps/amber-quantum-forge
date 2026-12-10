@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { handle } from "hono/vercel";
 import {
+  createConfiguredChessCronRoutes,
+  createConfiguredChessRoutes,
   createConfiguredGameRoutes,
   createConfiguredLudoCronRoutes,
   createConfiguredLudoRoutes,
@@ -42,6 +44,8 @@ app.route("/config", configRoutes);
 app.route("/games/merge_relay", createConfiguredMergeRelayRoutes());
 app.route("/games/ludo", createConfiguredLudoRoutes());
 app.route("/games/ludo/cron", createConfiguredLudoCronRoutes());
+app.route("/games/chess/cron", createConfiguredChessCronRoutes());
+app.route("/games/chess", createConfiguredChessRoutes());
 app.route("/games", createConfiguredGameRoutes());
 
 app.onError((err, c) => {

@@ -1,0 +1,314 @@
+import {
+  and,
+  asc,
+  chessMatchEvents,
+  chessMatches,
+  chessMatchmakingTickets,
+  chessPlayers,
+  chessRooms,
+  count,
+  db,
+  desc,
+  eq,
+  gt,
+  lte,
+  ne,
+  or,
+} from "@repo/db";
+import type {
+  ChessEventType,
+  ChessMatchEvent,
+  ChessMatchRecord,
+  ChessPlayerRecord,
+  ChessRoomRecord,
+  ChessTicketRecord,
+} from "./contracts";
+import type {
+  ChessMatchPatch,
+  ChessRoomPatch,
+  ChessStore,
+  ChessTicketPatch,
+  ChessTx,
+  NewChessEvent,
+} from "./store";
+
+type Database = typeof db;
+type Transaction = Parameters<Parameters<Database["transaction"]>[0]>[0];
+
+type MatchRow = typeof chessMatches.$inferSelect;
+type RoomRow = typeof chessRooms.$inferSelect;
+type TicketRow = typeof chessMatchmakingTickets.$inferSelect;
+type EventRow = typeof chessMatchEvents.$inferSelect;
+type PlayerRow = typeof chessPlayers.$inferSelect;
+
+const toMatch = (row: MatchRow): ChessMatchRecord => ({
+  ...row,
+  status: row.status as ChessMatchRecord["status"],
+  result: row.result as ChessMatchRecord["result"],
+  reason: row.reason as ChessMatchRecord["reason"],
+  origin: row.origin as ChessMatchRecord["origin"],
+});
+
+const toRoom = (row: RoomRow): ChessRoomRecord => ({
+  ...row,
+  hostColor: row.hostColor as ChessRoomRecord["hostColor"],
+  status: row.status as ChessRoomRecord["status"],
+});
+
+const toTicket = (row: TicketRow): ChessTicketRecord => ({
+  ...row,
+  status: row.status as ChessTicketRecord["status"],
+});
+
+const toEvent = (row: EventRow): ChessMatchEvent => ({
+  matchId: row.matchId,
+  seq: row.seq,
+  type: row.type as ChessEventType,
+  actorUid: row.actorUid,
+  clientId: row.clientId,
+  payload: row.payload as Record<string, unknown>,
+  createdAt: row.createdAt.toISOString(),
+});
+
+const toPlayer = (row: PlayerRow): ChessPlayerRecord => ({ ...row });
+
+/**
+ * Postgres implementation. `transact` is one database transaction; rows that
+ * a request mutates (match, room, ticket) are read `FOR UPDATE`, so concurrent
+ * requests on the same match serialise and `(match_id, seq)` stays gap-free.
+ */
+export class DrizzleChessStore implements ChessStore {
+  constructor(private readonly database: Database = db) {}
+
+  transact<T>(fn: (tx: ChessTx) => Promise<T>): Promise<T> {
+    return this.database.transaction((transaction) => fn(new DrizzleTx(transaction)));
+  }
+}
+
+class DrizzleTx implements ChessTx {
+  constructor(private readonly tx: Transaction) {}
+
+  async getPlayer(uid: string) {
+    const [row] = await this.tx
+      .select()
+      .from(chessPlayers)
+      .where(eq(chessPlayers.uid, uid))
+      .limit(1);
+    return row ? toPlayer(row) : null;
+  }
+
+  async getPlayerForUpdate(uid: string) {
+    const [row] = await this.tx
+      .select()
+      .from(chessPlayers)
+      .where(eq(chessPlayers.uid, uid))
+      .limit(1)
+      .for("update");
+    return row ? toPlayer(row) : null;
+  }
+
+  async insertPlayerIfMissing(player: ChessPlayerRecord) {
+    await this.tx.insert(chessPlayers).values(player).onConflictDoNothing();
+    const stored = await this.getPlayer(player.uid);
+    if (!stored) throw new Error("chess player vanished after insert");
+    return stored;
+  }
+
+  async updatePlayer(
+    uid: string,
+    patch: Partial<Pick<ChessPlayerRecord, "nickname" | "rating" | "games">>,
+    now: Date,
+  ) {
+    await this.tx
+      .update(chessPlayers)
+      .set({ ...patch, updatedAt: now })
+      .where(eq(chessPlayers.uid, uid));
+  }
+
+  async getMatch(id: string) {
+    const [row] = await this.tx
+      .select()
+      .from(chessMatches)
+      .where(eq(chessMatches.id, id))
+      .limit(1)
+      .for("update");
+    return row ? toMatch(row) : null;
+  }
+
+  async insertMatch(match: ChessMatchRecord) {
+    await this.tx.insert(chessMatches).values(match);
+  }
+
+  async updateMatch(id: string, patch: ChessMatchPatch, now: Date) {
+    await this.tx
+      .update(chessMatches)
+      .set({ ...patch, updatedAt: now })
+      .where(eq(chessMatches.id, id));
+  }
+
+  async listActiveMatchesFor(uid: string, limit: number) {
+    const rows = await this.tx
+      .select()
+      .from(chessMatches)
+      .where(
+        and(
+          eq(chessMatches.status, "active"),
+          or(eq(chessMatches.whiteUid, uid), eq(chessMatches.blackUid, uid)),
+        ),
+      )
+      .orderBy(desc(chessMatches.createdAt))
+      .limit(limit);
+    return rows.map(toMatch);
+  }
+
+  async listDueMatches(now: Date, limit: number) {
+    const rows = await this.tx
+      .select()
+      .from(chessMatches)
+      .where(and(eq(chessMatches.status, "active"), lte(chessMatches.deadlineAt, now)))
+      .orderBy(asc(chessMatches.deadlineAt))
+      .limit(limit);
+    return rows.map(toMatch);
+  }
+
+  async appendEvent(matchId: string, seq: number, event: NewChessEvent, now: Date) {
+    const [row] = await this.tx
+      .insert(chessMatchEvents)
+      .values({
+        matchId,
+        seq,
+        type: event.type,
+        actorUid: event.actorUid,
+        clientId: event.clientId ?? null,
+        payload: event.payload,
+        createdAt: now,
+      })
+      .returning();
+    if (!row) throw new Error("chess event insert returned no row");
+    return toEvent(row);
+  }
+
+  async listEvents(matchId: string, afterSeq: number, limit: number) {
+    const rows = await this.tx
+      .select()
+      .from(chessMatchEvents)
+      .where(and(eq(chessMatchEvents.matchId, matchId), gt(chessMatchEvents.seq, afterSeq)))
+      .orderBy(asc(chessMatchEvents.seq))
+      .limit(limit);
+    return rows.map(toEvent);
+  }
+
+  async findEventByClientId(matchId: string, clientId: string) {
+    const [row] = await this.tx
+      .select()
+      .from(chessMatchEvents)
+      .where(and(eq(chessMatchEvents.matchId, matchId), eq(chessMatchEvents.clientId, clientId)))
+      .limit(1);
+    return row ? toEvent(row) : null;
+  }
+
+  async countEvents(matchId: string, type: ChessEventType, actorUid: string) {
+    const [row] = await this.tx
+      .select({ value: count() })
+      .from(chessMatchEvents)
+      .where(
+        and(
+          eq(chessMatchEvents.matchId, matchId),
+          eq(chessMatchEvents.type, type),
+          eq(chessMatchEvents.actorUid, actorUid),
+        ),
+      );
+    return Number(row?.value ?? 0);
+  }
+
+  async getRoom(code: string) {
+    const [row] = await this.tx
+      .select()
+      .from(chessRooms)
+      .where(eq(chessRooms.code, code))
+      .limit(1)
+      .for("update");
+    return row ? toRoom(row) : null;
+  }
+
+  async insertRoom(room: ChessRoomRecord) {
+    await this.tx.insert(chessRooms).values(room);
+  }
+
+  async updateRoom(code: string, patch: ChessRoomPatch) {
+    await this.tx.update(chessRooms).set(patch).where(eq(chessRooms.code, code));
+  }
+
+  async listExpiredRooms(now: Date, limit: number) {
+    const rows = await this.tx
+      .select()
+      .from(chessRooms)
+      .where(and(eq(chessRooms.status, "open"), lte(chessRooms.expiresAt, now)))
+      .limit(limit);
+    return rows.map(toRoom);
+  }
+
+  async getTicket(id: string) {
+    const [row] = await this.tx
+      .select()
+      .from(chessMatchmakingTickets)
+      .where(eq(chessMatchmakingTickets.id, id))
+      .limit(1)
+      .for("update");
+    return row ? toTicket(row) : null;
+  }
+
+  async insertTicket(ticket: ChessTicketRecord) {
+    await this.tx.insert(chessMatchmakingTickets).values(ticket);
+  }
+
+  async updateTicket(id: string, patch: ChessTicketPatch, now: Date) {
+    await this.tx
+      .update(chessMatchmakingTickets)
+      .set({ ...patch, updatedAt: now })
+      .where(eq(chessMatchmakingTickets.id, id));
+  }
+
+  async listWaitingTicketsFor(uid: string) {
+    const rows = await this.tx
+      .select()
+      .from(chessMatchmakingTickets)
+      .where(
+        and(eq(chessMatchmakingTickets.uid, uid), eq(chessMatchmakingTickets.status, "waiting")),
+      )
+      .for("update");
+    return rows.map(toTicket);
+  }
+
+  async listWaitingTickets(
+    control: { baseSeconds: number; incrementSeconds: number; rated: boolean },
+    excludeUid: string | null,
+    limit: number,
+  ) {
+    const conditions = [
+      eq(chessMatchmakingTickets.status, "waiting"),
+      eq(chessMatchmakingTickets.baseSeconds, control.baseSeconds),
+      eq(chessMatchmakingTickets.incrementSeconds, control.incrementSeconds),
+      eq(chessMatchmakingTickets.rated, control.rated),
+    ];
+    if (excludeUid) conditions.push(ne(chessMatchmakingTickets.uid, excludeUid));
+    const rows = await this.tx
+      .select()
+      .from(chessMatchmakingTickets)
+      .where(and(...conditions))
+      .orderBy(asc(chessMatchmakingTickets.createdAt))
+      .limit(limit)
+      .for("update", { skipLocked: true });
+    return rows.map(toTicket);
+  }
+
+  async listAllWaitingTickets(limit: number) {
+    const rows = await this.tx
+      .select()
+      .from(chessMatchmakingTickets)
+      .where(eq(chessMatchmakingTickets.status, "waiting"))
+      .orderBy(asc(chessMatchmakingTickets.createdAt))
+      .limit(limit);
+    return rows.map(toTicket);
+  }
+}

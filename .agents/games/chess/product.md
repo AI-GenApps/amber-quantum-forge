@@ -158,8 +158,12 @@ theme-unlocked toast, streak-freeze-used toast.
 
 ## Board and pieces
 
-The board and the Staunton pieces are drawn in SVG by code (no raster board), in the art-bible palette,
-crisp at every size. Square size is as large as the viewport allows (a 8 x 8 board fits a 320 px wide
+The board and the pieces are drawn in SVG by code (no raster board), crisp at every size. The default
+is the "Shatranj" board (ivory and jade inside a gold lattice frame, saffron legal-move rings, violet
+selection, gold last-move squares) with the "Royale" pieces (Staunton silhouettes with Indo-Persian
+touches: ogee domes, lotus plinth, gilded accents). The original walnut-ivory, felt-parchment,
+slate-brass and midnight-study boards and the ivory-ebony, boxwood-rosewood, brass-ink and glass sets
+stay selectable. Square size is as large as the viewport allows (a 8 x 8 board fits a 320 px wide
 viewport at 40 px per square minimum). Four board themes and four piece sets (`economy.md`). Last move
 is highlighted on both squares, check puts a soft ring around the king, legal destinations show dots
 (rings for captures). Pieces animate along the move (120 to 220 ms), skipped under reduced motion.

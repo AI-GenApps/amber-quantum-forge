@@ -1,0 +1,29 @@
+# Run 1 (database already holds rooms from earlier runs)
+
+ RUN  v2.1.9 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-chess/packages/api
+
+ ✓ src/games/chess/drizzle-postgres.test.ts > Chess Drizzle store on PostgreSQL > plays a rated game to checkmate, persisting events, ratings and timestamps
+ ✓ src/games/chess/drizzle-postgres.test.ts > Chess Drizzle store on PostgreSQL > serialises concurrent identical and competing moves on the match row
+ ✓ src/games/chess/drizzle-postgres.test.ts > Chess Drizzle store on PostgreSQL > pairs quick-match tickets and the sweep flags overdue matches
+ ✓ src/games/chess/drizzle-postgres.test.ts > Chess Drizzle store on PostgreSQL > settles concurrent rated endings for one player without losing a rating update
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  04:32:42
+   Duration  697ms (transform 212ms, setup 8ms, collect 323ms, tests 127ms, environment 0ms, prepare 43ms)
+
+
+# Run 2 (re-run against the same persistent database)
+
+ RUN  v2.1.9 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-chess/packages/api
+
+ ✓ src/games/chess/drizzle-postgres.test.ts > Chess Drizzle store on PostgreSQL > plays a rated game to checkmate, persisting events, ratings and timestamps
+ ✓ src/games/chess/drizzle-postgres.test.ts > Chess Drizzle store on PostgreSQL > serialises concurrent identical and competing moves on the match row
+ ✓ src/games/chess/drizzle-postgres.test.ts > Chess Drizzle store on PostgreSQL > pairs quick-match tickets and the sweep flags overdue matches
+ ✓ src/games/chess/drizzle-postgres.test.ts > Chess Drizzle store on PostgreSQL > settles concurrent rated endings for one player without losing a rating update
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  04:32:43
+   Duration  578ms (transform 180ms, setup 7ms, collect 270ms, tests 106ms, environment 0ms, prepare 37ms)
+
