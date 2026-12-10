@@ -1,0 +1,113 @@
+{
+  "command": "room-match",
+  "passed": true,
+  "exitCode": 0,
+  "device": "AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F",
+  "privateSimulator": true,
+  "rehearsal": false,
+  "maxTurns": 6,
+  "mode": "classic",
+  "timingsMs": {
+    "total": 130787,
+    "patrolProcess": 125575,
+    "buildInstallLaunch": 75040,
+    "testRun": 50535,
+    "testRunInAppClock": 48204,
+    "phases": [
+      {
+        "name": "simulator boot",
+        "ms": 255
+      },
+      {
+        "name": "prepare (pub get, xcodegen, pods)",
+        "ms": 861
+      },
+      {
+        "name": "cli players",
+        "ms": 2939
+      },
+      {
+        "name": "patrol test (build + install + run)",
+        "ms": 125573
+      },
+      {
+        "name": "cli match show",
+        "ms": 557
+      }
+    ]
+  },
+  "steps": [
+    {
+      "ms": 0,
+      "label": "app pumped"
+    },
+    {
+      "ms": 1865,
+      "label": "onboarding skipped"
+    },
+    {
+      "ms": 2500,
+      "label": "join submitted (XVLSR3)"
+    },
+    {
+      "ms": 6244,
+      "label": "board visible match=126d1078-f7d9-474a-8638-7efceea13d96 seat=green"
+    },
+    {
+      "ms": 17234,
+      "label": "roll #1"
+    },
+    {
+      "ms": 19383,
+      "label": "move #1 (after roll #1)"
+    },
+    {
+      "ms": 21547,
+      "label": "roll #2"
+    },
+    {
+      "ms": 23631,
+      "label": "move #2 (after roll #2)"
+    },
+    {
+      "ms": 25519,
+      "label": "roll #3"
+    },
+    {
+      "ms": 28213,
+      "label": "move #3 (after roll #3)"
+    },
+    {
+      "ms": 37296,
+      "label": "roll #4"
+    },
+    {
+      "ms": 39180,
+      "label": "move #4 (after roll #4)"
+    },
+    {
+      "ms": 41364,
+      "label": "roll #5"
+    },
+    {
+      "ms": 43245,
+      "label": "move #5 (after roll #5)"
+    },
+    {
+      "ms": 45236,
+      "label": "roll #6"
+    },
+    {
+      "ms": 47396,
+      "label": "move #6 (after roll #6)"
+    },
+    {
+      "ms": 48204,
+      "label": "done finished=false rolls=6 moves=6 elapsed=41s"
+    }
+  ],
+  "failure": null,
+  "roomCode": "XVLSR3",
+  "matchId": "126d1078-f7d9-474a-8638-7efceea13d96",
+  "matchStatusLine": "match 126d1078-f7d9-474a-8638-7efceea13d96  env=debug  mode=classic  status=active"
+}

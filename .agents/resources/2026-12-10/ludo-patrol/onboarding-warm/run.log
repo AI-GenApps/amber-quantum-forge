@@ -1,0 +1,7 @@
+[+0.0s] ludo:patrol onboarding -> /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/onboarding-warm
+[+0.0s] phase start: simulator boot
+[+0.3s] phase end: simulator boot (0.3s)
+[+0.3s] phase start: prepare (pub get, xcodegen, pods)
+[+1.2s] phase end: prepare (pub get, xcodegen, pods) (0.9s)
+[+1.2s] phase start: patrol test (build + install + run)
+[+60.6s] phase end: patrol test (build + install + run) (59.4s)

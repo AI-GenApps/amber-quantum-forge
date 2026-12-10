@@ -1,0 +1,413 @@
+{
+  "command": "room-match",
+  "passed": true,
+  "exitCode": 0,
+  "device": "AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F",
+  "privateSimulator": true,
+  "rehearsal": false,
+  "maxTurns": null,
+  "mode": "classic",
+  "timingsMs": {
+    "total": 363941,
+    "patrolProcess": 358483,
+    "buildInstallLaunch": 66063,
+    "testRun": 292420,
+    "testRunInAppClock": 287968,
+    "phases": [
+      {
+        "name": "simulator boot",
+        "ms": 260
+      },
+      {
+        "name": "prepare (pub get, xcodegen, pods)",
+        "ms": 1066
+      },
+      {
+        "name": "cli players",
+        "ms": 2938
+      },
+      {
+        "name": "patrol test (build + install + run)",
+        "ms": 358481
+      },
+      {
+        "name": "cli match show",
+        "ms": 600
+      }
+    ]
+  },
+  "steps": [
+    {
+      "ms": 0,
+      "label": "app pumped"
+    },
+    {
+      "ms": 1785,
+      "label": "onboarding skipped"
+    },
+    {
+      "ms": 2373,
+      "label": "join submitted (07ZNSM)"
+    },
+    {
+      "ms": 6353,
+      "label": "board visible match=5b0d79af-4525-4296-bf5e-18948221d994 seat=green"
+    },
+    {
+      "ms": 15442,
+      "label": "roll #1"
+    },
+    {
+      "ms": 17337,
+      "label": "move #1 (after roll #1)"
+    },
+    {
+      "ms": 19772,
+      "label": "roll #2"
+    },
+    {
+      "ms": 21921,
+      "label": "move #2 (after roll #2)"
+    },
+    {
+      "ms": 24072,
+      "label": "roll #3"
+    },
+    {
+      "ms": 26221,
+      "label": "move #3 (after roll #3)"
+    },
+    {
+      "ms": 33989,
+      "label": "roll #4"
+    },
+    {
+      "ms": 35870,
+      "label": "move #4 (after roll #4)"
+    },
+    {
+      "ms": 37755,
+      "label": "roll #5"
+    },
+    {
+      "ms": 40436,
+      "label": "move #5 (after roll #5)"
+    },
+    {
+      "ms": 42856,
+      "label": "roll #6"
+    },
+    {
+      "ms": 45004,
+      "label": "move #6 (after roll #6)"
+    },
+    {
+      "ms": 54620,
+      "label": "roll #7"
+    },
+    {
+      "ms": 58103,
+      "label": "move #7 (after roll #7)"
+    },
+    {
+      "ms": 60519,
+      "label": "roll #8"
+    },
+    {
+      "ms": 64270,
+      "label": "move #8 (after roll #8)"
+    },
+    {
+      "ms": 66154,
+      "label": "roll #9"
+    },
+    {
+      "ms": 68303,
+      "label": "move #9 (after roll #9)"
+    },
+    {
+      "ms": 78737,
+      "label": "roll #10"
+    },
+    {
+      "ms": 80621,
+      "label": "move #10 (after roll #10)"
+    },
+    {
+      "ms": 82505,
+      "label": "roll #11"
+    },
+    {
+      "ms": 84403,
+      "label": "move #11 (after roll #11)"
+    },
+    {
+      "ms": 86291,
+      "label": "roll #12"
+    },
+    {
+      "ms": 95389,
+      "label": "roll #13"
+    },
+    {
+      "ms": 97008,
+      "label": "move #12 (after roll #13)"
+    },
+    {
+      "ms": 98642,
+      "label": "roll #14"
+    },
+    {
+      "ms": 100536,
+      "label": "move #13 (after roll #14)"
+    },
+    {
+      "ms": 102153,
+      "label": "roll #15"
+    },
+    {
+      "ms": 104036,
+      "label": "move #14 (after roll #15)"
+    },
+    {
+      "ms": 112320,
+      "label": "roll #16"
+    },
+    {
+      "ms": 114209,
+      "label": "move #15 (after roll #16)"
+    },
+    {
+      "ms": 115821,
+      "label": "roll #17"
+    },
+    {
+      "ms": 117704,
+      "label": "move #16 (after roll #17)"
+    },
+    {
+      "ms": 119641,
+      "label": "roll #18"
+    },
+    {
+      "ms": 121537,
+      "label": "move #17 (after roll #18)"
+    },
+    {
+      "ms": 129824,
+      "label": "roll #19"
+    },
+    {
+      "ms": 131437,
+      "label": "move #18 (after roll #19)"
+    },
+    {
+      "ms": 133320,
+      "label": "roll #20"
+    },
+    {
+      "ms": 135203,
+      "label": "move #19 (after roll #20)"
+    },
+    {
+      "ms": 137355,
+      "label": "roll #21"
+    },
+    {
+      "ms": 139236,
+      "label": "move #20 (after roll #21)"
+    },
+    {
+      "ms": 147291,
+      "label": "roll #22"
+    },
+    {
+      "ms": 149171,
+      "label": "move #21 (after roll #22)"
+    },
+    {
+      "ms": 151055,
+      "label": "roll #23"
+    },
+    {
+      "ms": 152937,
+      "label": "move #22 (after roll #23)"
+    },
+    {
+      "ms": 154820,
+      "label": "roll #24"
+    },
+    {
+      "ms": 163638,
+      "label": "roll #25"
+    },
+    {
+      "ms": 167387,
+      "label": "move #23 (after roll #25)"
+    },
+    {
+      "ms": 169271,
+      "label": "roll #26"
+    },
+    {
+      "ms": 171154,
+      "label": "move #24 (after roll #26)"
+    },
+    {
+      "ms": 173036,
+      "label": "roll #27"
+    },
+    {
+      "ms": 175187,
+      "label": "move #25 (after roll #27)"
+    },
+    {
+      "ms": 183488,
+      "label": "roll #28"
+    },
+    {
+      "ms": 185372,
+      "label": "move #26 (after roll #28)"
+    },
+    {
+      "ms": 187522,
+      "label": "roll #29"
+    },
+    {
+      "ms": 189403,
+      "label": "move #27 (after roll #29)"
+    },
+    {
+      "ms": 191289,
+      "label": "roll #30"
+    },
+    {
+      "ms": 193169,
+      "label": "move #28 (after roll #30)"
+    },
+    {
+      "ms": 200120,
+      "label": "roll #31"
+    },
+    {
+      "ms": 202002,
+      "label": "move #29 (after roll #31)"
+    },
+    {
+      "ms": 203888,
+      "label": "roll #32"
+    },
+    {
+      "ms": 205770,
+      "label": "move #30 (after roll #32)"
+    },
+    {
+      "ms": 207391,
+      "label": "roll #33"
+    },
+    {
+      "ms": 209537,
+      "label": "move #31 (after roll #33)"
+    },
+    {
+      "ms": 216222,
+      "label": "roll #34"
+    },
+    {
+      "ms": 218103,
+      "label": "move #32 (after roll #34)"
+    },
+    {
+      "ms": 220255,
+      "label": "roll #35"
+    },
+    {
+      "ms": 222136,
+      "label": "move #33 (after roll #35)"
+    },
+    {
+      "ms": 224290,
+      "label": "roll #36"
+    },
+    {
+      "ms": 233121,
+      "label": "roll #37"
+    },
+    {
+      "ms": 235003,
+      "label": "move #34 (after roll #37)"
+    },
+    {
+      "ms": 236707,
+      "label": "roll #38"
+    },
+    {
+      "ms": 238671,
+      "label": "move #35 (after roll #38)"
+    },
+    {
+      "ms": 240553,
+      "label": "roll #39"
+    },
+    {
+      "ms": 242448,
+      "label": "move #36 (after roll #39)"
+    },
+    {
+      "ms": 250220,
+      "label": "roll #40"
+    },
+    {
+      "ms": 252371,
+      "label": "move #37 (after roll #40)"
+    },
+    {
+      "ms": 255322,
+      "label": "roll #41"
+    },
+    {
+      "ms": 257737,
+      "label": "move #38 (after roll #41)"
+    },
+    {
+      "ms": 260154,
+      "label": "roll #42"
+    },
+    {
+      "ms": 262304,
+      "label": "move #39 (after roll #42)"
+    },
+    {
+      "ms": 270888,
+      "label": "roll #43"
+    },
+    {
+      "ms": 273037,
+      "label": "move #40 (after roll #43)"
+    },
+    {
+      "ms": 275186,
+      "label": "roll #44"
+    },
+    {
+      "ms": 277069,
+      "label": "move #41 (after roll #44)"
+    },
+    {
+      "ms": 278953,
+      "label": "roll #45"
+    },
+    {
+      "ms": 281104,
+      "label": "move #42 (after roll #45)"
+    },
+    {
+      "ms": 287968,
+      "label": "done finished=true rolls=45 moves=42 elapsed=281s"
+    }
+  ],
+  "failure": null,
+  "roomCode": "07ZNSM",
+  "matchId": "5b0d79af-4525-4296-bf5e-18948221d994",
+  "matchStatusLine": "match 5b0d79af-4525-4296-bf5e-18948221d994  env=debug  mode=classic  status=finished"
+}

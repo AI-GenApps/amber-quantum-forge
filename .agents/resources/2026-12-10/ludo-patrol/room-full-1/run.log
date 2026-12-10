@@ -1,0 +1,15 @@
+[+0.0s] ludo:patrol room-match -> /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/room-full-1
+[+0.0s] phase start: simulator boot
+[+0.3s] phase end: simulator boot (0.3s)
+[+0.3s] phase start: prepare (pub get, xcodegen, pods)
+[+1.2s] phase end: prepare (pub get, xcodegen, pods) (1.0s)
+[+1.2s] phase start: cli players
+[+4.3s] phase end: cli players (3.1s)
+[+4.3s] players patrol-a-d319 (creator, plays seat 0) and patrol-b-d319 (spare, unused in 2-seat rooms)
+[+4.9s] room code YBZ298
+[+4.9s] phase start: patrol test (build + install + run)
+[+77.4s] phone joined, match 305c1fb4-b4a1-458a-a728-c5d4a35634a0
+[+78.2s] cli play started (0.8s after join)
+[+366.8s] phase end: patrol test (build + install + run) (361.9s)
+[+366.8s] phase start: cli match show
+[+368.1s] phase end: cli match show (1.3s)

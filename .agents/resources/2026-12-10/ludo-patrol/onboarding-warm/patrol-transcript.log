@@ -1,0 +1,334 @@
+$ patrol test --device AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F --target patrol_test/onboarding_to_lobby_test.dart --verbose --show-flutter-logs --record-video --video-output-dir /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/onboarding-warm/video
+[+1.4s] Verbose mode enabled. More logs will be printed.
+[+1.7s] Received 1 test target(s)
+[+1.7s] Received test target: /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/patrol_test/onboarding_to_lobby_test.dart
+[+1.7s] $ flutter --no-version-check --suppress-analytics devices --machine
+[+8.3s] Received 1 device(s) to run on
+[+8.3s] Received device: Ludo Patrol iPhone 17 (AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F)
+[+8.3s] Generated entrypoint /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/patrol_test/test_bundle.dart with 1 bundled test(s)
+[+8.3s] $ flutter --suppress-analytics --no-version-check pub deps --style=list
+[+8.9s] Received 11 --dart-define(s) (0 custom, 11 internal)
+[+8.9s] Received internal --dart-define: PATROL_APP_BUNDLE_ID=app.w3dev.ludo.debug
+[+8.9s] Received internal --dart-define: PATROL_ANDROID_APP_NAME=Ludo Vortex
+[+8.9s] Received internal --dart-define: PATROL_IOS_APP_NAME=Ludo Vortex
+[+8.9s] Received internal --dart-define: PATROL_MACOS_APP_NAME=Ludo Vortex
+[+8.9s] Received internal --dart-define: INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE=false
+[+8.9s] Received internal --dart-define: PATROL_TEST_LABEL_ENABLED=true
+[+8.9s] Received internal --dart-define: PATROL_TEST_DIRECTORY=patrol_test
+[+8.9s] Received internal --dart-define: PATROL_SCREENSHOT_ON_FAILURE=false
+[+8.9s] Received internal --dart-define: PATROL_TEST_SERVER_PORT=8081
+[+8.9s] Received internal --dart-define: PATROL_APP_SERVER_PORT=8082
+[+8.9s] Received internal --dart-define: COVERAGE_ENABLED=false
+[+8.9s] • Building app with entrypoint test_bundle.dart for iOS simulator (debug)...
+[+8.9s] $ flutter build ios --no-version-check --suppress-analytics --config-only --no-codesign --debug --simulator --target /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/patrol_test/test_bundle.dart --dart-define PATROL_APP_BUNDLE_ID=app.w3dev.ludo.debug --dart-define PATROL_ANDROID_APP_NAME=Ludo Vortex --dart-define PATROL_IOS_APP_NAME=Ludo Vortex --dart-define PATROL_MACOS_APP_NAME=Ludo Vortex --dart-define INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE=false --dart-define PATROL_TEST_LABEL_ENABLED=true --dart-define PATROL_TEST_DIRECTORY=patrol_test --dart-define PATROL_SCREENSHOT_ON_FAILURE=false --dart-define PATROL_TEST_SERVER_PORT=8081 --dart-define PATROL_APP_SERVER_PORT=8082 --dart-define COVERAGE_ENABLED=false
+[+9.1s] 	Resolving dependencies in `/Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games`...
+[+9.2s] 	Downloading packages...
+[+9.3s] 	  _fe_analyzer_shared 103.0.0 (111.0.0 available)
+[+9.3s] 	  _flutterfire_internals 1.3.59 (1.4.0 available)
+[+9.3s] 	  analyzer 13.3.0 (14.7.0 available)
+[+9.3s] 	  app_links 6.4.1 (7.2.2 available)
+[+9.3s] 	  app_links_linux 1.0.3 (1.0.5 available)
+[+9.3s] 	  app_links_web 1.0.4 (1.0.5 available)
+[+9.3s] 	  camera 0.12.1 (0.12.2 available)
+[+9.3s] 	  camera_android_camerax 0.7.4+8 (0.7.6+4 available)
+[+9.3s] 	  camera_avfoundation 0.10.3 (0.11.1 available)
+[+9.3s] 	  camera_platform_interface 2.13.1 (2.15.1 available)
+[+9.3s] 	  camera_web 0.3.5+6 (0.3.6 available)
+[+9.3s] 	  cloud_firestore 5.6.12 (7.2.0 available)
+[+9.3s] 	  cloud_firestore_platform_interface 6.6.12 (8.2.0 available)
+[+9.3s] 	  cloud_firestore_web 4.4.12 (5.9.0 available)
+[+9.3s] 	  code_assets 2.1.0 (2.2.0 available)
+[+9.3s] 	  coverage 1.15.1 (1.16.2 available)
+[+9.3s] 	  cross_file 0.3.5+5 (0.4.0 available)
+[+9.3s] 	  crypto 3.0.7 (3.0.8 available)
+[+9.3s] 	  firebase_auth 5.7.0 (7.1.0 available)
+[+9.3s] 	  firebase_auth_platform_interface 7.7.3 (9.2.0 available)
+[+9.3s] 	  firebase_auth_web 5.15.3 (6.4.0 available)
+[+9.3s] 	  firebase_core 3.15.2 (5.2.0 available)
+[+9.3s] 	  firebase_core_platform_interface 6.0.3 (8.2.0 available)
+[+9.3s] 	  firebase_core_web 2.24.1 (4.2.0 available)
+[+9.3s] 	  firebase_crashlytics 4.3.10 (6.1.0 available)
+[+9.3s] 	  firebase_crashlytics_platform_interface 3.8.10 (3.10.0 available)
+[+9.3s] 	  freezed_annotation 2.4.4 (3.1.0 available)
+[+9.3s] 	  frontend_server_client 4.0.0 (4.2.0 available)
+[+9.3s] 	  google_mobile_ads 9.1.0 (9.2.0 available)
+[+9.3s] 	  google_sign_in 6.3.0 (7.2.0 available)
+[+9.3s] 	  google_sign_in_android 6.2.1 (7.2.20 available)
+[+9.3s] 	  google_sign_in_ios 5.9.0 (6.4.0 available)
+[+9.3s] 	  google_sign_in_platform_interface 2.5.0 (3.1.0 available)
+[+9.3s] 	  google_sign_in_web 0.12.4+4 (1.1.3 available)
+[+9.3s] 	  http_multi_server 3.2.2 (3.2.3 available)
+[+9.3s] 	  jni 1.0.3 (1.2.1 available)
+[+9.3s] 	  jni_flutter 1.0.3 (1.1.0 available)
+[+9.3s] 	  material_color_utilities 0.13.0 (0.13.1 available)
+[+9.3s] 	  objective_c 9.6.0 (9.6.4 available)
+[+9.3s] 	  package_config 2.2.0 (3.0.0 available)
+[+9.3s] 	  purchases_flutter 8.11.0 (12.1.0 available)
+[+9.3s] 	  share_plus 10.1.4 (13.3.1 available)
+[+9.3s] 	  share_plus_platform_interface 5.0.2 (7.2.0 available)
+[+9.3s] 	  shelf 1.4.2 (1.4.3 available)
+[+9.3s] 	  shelf_packages_handler 3.0.2 (3.0.3 available)
+[+9.3s] 	  shelf_static 1.1.3 (1.2.1 available)
+[+9.3s] 	  synchronized 3.4.2 (3.6.1+2 available)
+[+9.3s] 	  test 1.31.1 (1.34.0 available)
+[+9.3s] 	  test_api 0.7.12 (0.7.16 available)
+[+9.3s] 	  test_core 0.6.18 (0.6.22 available)
+[+9.3s] 	  url_launcher_windows 3.1.6 (3.1.7 available)
+[+9.3s] 	  uuid 4.6.0 (4.7.0 available)
+[+9.3s] 	  vector_math 2.4.2 (2.4.4 available)
+[+9.3s] 	  vm_service 15.3.0 (15.4.0 available)
+[+9.3s] 	  web 1.1.1 (1.1.2 available)
+[+9.3s] 	  webview_flutter_wkwebview 3.27.0 (3.27.2 available)
+[+9.3s] 	  win32 5.15.0 (6.4.0 available)
+[+9.3s] 	Got dependencies in `/Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games`!
+[+9.3s] 	57 packages have newer versions incompatible with dependency constraints.
+[+9.3s] 	Try `flutter pub outdated` for more information.
+[+11.7s] 	Building app.w3dev.ludo.debug for simulator (ios)...
+[+11.7s] 	The following plugins do not support Swift Package Manager for ios:
+[+11.7s] 	  - purchases_flutter
+[+11.7s] 	This will become an error in a future version of Flutter. Please contact the plugin maintainers to request Swift Package Manager adoption.
+[+18.2s] $ xcodebuild build-for-testing -workspace Runner.xcworkspace -scheme Runner -configuration Debug -sdk iphonesimulator -destination generic/platform=iOS Simulator -quiet -derivedDataPath ../build/ios_integ OTHER_SWIFT_FLAGS=$(inherited) -D PATROL_ENABLED OTHER_LDFLAGS=$(inherited) -weak_framework XCTest -F$(PLATFORM_DIR)/Developer/Library/Frameworks -L$(PLATFORM_DIR)/Developer/usr/lib OTHER_CFLAGS=$(inherited) -D FULL_ISOLATION=0 -D CLEAR_PERMISSIONS=0
+[+19.4s] 	2026-12-10 14:09:14.276 xcodebuild[5294:23929792] [MT] IDESchemeActionsInvocationRecord: Device <DVTiOSDeviceSimulatorPlaceholder: 0x790c0cde00 (Any iOS Simulator Device | undefined_arch)> is missing operatingSystemVersion, operatingSystemVersionWithBuildNumber.
+[+40.5s] 	warning: Run script build phase 'Create Symlinks to Header Folders' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'abseil' from project 'Pods')
+[+40.5s] 	warning: Run script build phase 'Create Symlinks to Header Folders' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'BoringSSL-GRPC' from project 'Pods')
+[+40.5s] 	warning: Run script build phase 'Create Symlinks to Header Folders' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'gRPC-Core' from project 'Pods')
+[+40.5s] 	warning: Run script build phase 'Create Symlinks to Header Folders' will be run during every build because it does not specify any outputs. To address this issue, either add output dependencies to the script phase, or configure it to run in every build by unchecking "Based on dependency analysis" in the script phase. (in target 'gRPC-C++' from project 'Pods')
+[+40.5s] 	note: Run script build phase 'Embed Flutter Frameworks' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+[+40.5s] 	note: Run script build phase 'Run Flutter Build' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'Runner' from project 'Runner')
+[+40.7s] ✓ Completed building app with entrypoint test_bundle.dart for iOS simulator (31.8s)
+[+40.7s] $ xcodebuild -showsdks -json
+[+41.2s] Assuming SDK version 27.2 for iphonesimulator
+[+41.2s] Looking for .xctestrun matching Runner_*iphonesimulator27.2*.xctestrun at /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_integ/Build/Products
+[+41.2s] Found 1 match(es), the first one will be used
+[+41.2s] Found /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_integ/Build/Products/Runner_iphonesimulator27.2-arm64-x86_64.xctestrun
+[+41.2s] $ /usr/libexec/PlistBuddy -c Print :RunnerUITests:UITargetAppEnvironmentVariables:DYLD_FRAMEWORK_PATH /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_integ/Build/Products/Runner_iphonesimulator27.2-arm64-x86_64.xctestrun
+[+41.3s] $ /usr/libexec/PlistBuddy -c Set :RunnerUITests:UITargetAppEnvironmentVariables:DYLD_FRAMEWORK_PATH __TESTROOT__/Debug-iphonesimulator:__PLATFORMS__/iPhoneSimulator.platform/Developer/Library/Frameworks /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_integ/Build/Products/Runner_iphonesimulator27.2-arm64-x86_64.xctestrun
+[+41.3s] Patched xctestrun: added platform frameworks to UITargetAppEnvironmentVariables.DYLD_FRAMEWORK_PATH
+[+41.3s] Will uninstall apps before running tests
+[+41.3s] $ xcrun simctl uninstall AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F app.w3dev.ludo.debug
+[+41.4s] $ xcrun simctl uninstall AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F app.w3dev.ludo.debug.RunnerUITests.xctrunner
+[+41.6s] iOS host server listening on port 64124
+[+41.6s] $ xcrun simctl spawn AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F log stream --type log --color none
+[+41.6s] • Running app with entrypoint test_bundle.dart for iOS simulator on simulator Ludo Patrol iPhone 17...
+[+41.6s] $ xcodebuild -showsdks -json
+[+42.1s] Assuming SDK version 27.2 for iphonesimulator
+[+42.1s] Looking for .xctestrun matching Runner_*iphonesimulator27.2*.xctestrun at /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_integ/Build/Products
+[+42.1s] Found 1 match(es), the first one will be used
+[+42.1s] Found /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_integ/Build/Products/Runner_iphonesimulator27.2-arm64-x86_64.xctestrun
+[+42.1s] $ xcodebuild test-without-building -xctestrun /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_integ/Build/Products/Runner_iphonesimulator27.2-arm64-x86_64.xctestrun -only-testing RunnerUITests/RunnerUITests -destination platform=iOS Simulator,id=AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F,OS=latest -destination-timeout 1 -resultBundlePath /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_results_1796891976398.xcresult
+[+42.7s] 	Command line invocation:
+[+42.7s] 	    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild test-without-building -xctestrun /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_integ/Build/Products/Runner_iphonesimulator27.2-arm64-x86_64.xctestrun -only-testing RunnerUITests/RunnerUITests -destination "platform=iOS Simulator,id=AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F,OS=latest" -destination-timeout 1 -resultBundlePath /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_results_1796891976398.xcresult
+[+42.7s] 	
+[+42.9s] 	Writing result bundle at path:
+[+42.9s] 		/Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_results_1796891976398.xcresult
+[+42.9s] 	
+[+44.2s] 	2026-12-10 14:09:39.043820+0530 RunnerUITests-Runner[7934:23940771] [Default] Running tests...
+[+45.0s] 	2026-12-10 14:09:39.797922+0530 RunnerUITests-Runner[7934:23940888] [General] Failed to send CA Event for app launch measurements for ca_event_type: 0 event_name: com.apple.app_launch_measurement.FirstFramePresentationMetric
+[+45.2s] 	2026-12-10 14:09:40.020798+0530 RunnerUITests-Runner[7934:23940888] [General] Failed to send CA Event for app launch measurements for ca_event_type: 1 event_name: com.apple.app_launch_measurement.ExtendedLaunchMetrics
+[+45.3s] 	    t =      nans Interface orientation changed to Portrait
+[+45.3s] 	2026-12-10 14:09:40.114861+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: PatrolServer constructor called
+[+45.3s] 	2026-12-10 14:09:40.114980+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: PATROL_ENABLED flag is defined
+[+45.3s] 	2026-12-10 14:09:40.123484+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Starting server...
+[+45.3s] 	2026-12-10 14:09:40.126283+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Discovering Patrol extensions from registry (0 class name(s))
+[+45.3s] 	2026-12-10 14:09:40.126370+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Patrol extension discovery complete, found 0 extension(s)
+[+45.3s] 	2026-12-10 14:09:40.127237+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Server started on http://0.0.0.0:8081
+[+45.3s] 	2026-12-10 14:09:40.127290+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: App service port: 8082
+[+45.3s] 	2026-12-10 14:09:40.127369+0530 RunnerUITests-Runner[7934:23940771] PatrolAppServiceClient: created, port: 8082
+[+45.3s] 	    t =      nans Checking existence of `"Allow" Button`
+[+45.3s] 	    t =      nans Open app.w3dev.ludo.debug
+[+45.4s] 	    t =      nans     Launch app.w3dev.ludo.debug
+[+45.4s] 	2026-12-10 14:09:40.259 xcodebuild[7801:23940256] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+[+45.4s] 	2026-12-10 14:09:40.259 xcodebuild[7801:23940256] [MT] IDELaunchParametersSnapshot: no debugger version
+[+45.8s] 	2026-12-10 14:09:40.636797+0530 RunnerUITests-Runner[7934:23940771] [TraitCollection] Class CKBrowserSwitcherViewController overrides the -traitCollection getter, which is not supported. If you're trying to override traits, you must use the appropriate API.
+[+46.2s] 	    t =      nans         Setting up automation session
+[+47.3s] 	    t =      nans         Wait for app.w3dev.ludo.debug to idle
+[+47.5s] flutter: The Dart VM service is listening on http://127.0.0.1:64149/NO0UjfiKnio=/
+[+48.3s] flutter: PatrolBinding: Register Patrol service extensions
+[+48.3s] flutter: 00:00 +0: patrol_test_explorer
+[+48.3s] flutter: patrol_test_explorer: obtained Dart-side test hierarchy:
+[+48.3s] flutter: -- group: ''
+[+48.3s] flutter:      -- test: 'fresh install: onboarding reaches the lobby with online tiles enabled'
+[+48.3s] flutter: 00:00 +1: onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled
+[+48.5s] flutter: PatrolAppService: registered "onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled"
+[+48.5s] flutter: PatrolAppService started, address: 127.0.0.1, host: 127.0.0.1, port: 8082
+[+48.5s] flutter: Patrol (native): MobileAutomatorClient created, port: 8081
+[+48.5s] flutter: Patrol (native): markPatrolAppServiceReady() started
+[+48.6s] 	2026-12-10 14:09:43.380725+0530 RunnerUITests-Runner[7934:23940900] PatrolServer: INFO: App reported that it is ready
+[+48.6s] flutter: Patrol (native): markPatrolAppServiceReady() succeeded
+[+49.5s] 	2026-12-10 14:09:44.329681+0530 RunnerUITests-Runner[7934:23940771] PatrolAppServiceClient.listDartTests()
+[+49.5s] flutter: PatrolAppService.listDartTests() called
+[+49.5s] flutter: 2026-12-10T14:09:44.357716  0:00:00.002106 POST    [200] /listDartTests
+[+49.5s] 	2026-12-10 14:09:44.370783+0530 RunnerUITests-Runner[7934:23940913] PatrolAppServiceClient.listDartTests(): succeeded
+[+50.5s] 	2026-12-10 14:09:45.341676+0530 RunnerUITests-Runner[7934:23940771] Got 1 Dart tests: (
+[+50.5s] 	        {
+[+50.5s] 	        name = "onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled";
+[+50.5s] 	        skip = 0;
+[+50.5s] 	    }
+[+50.5s] 	)
+[+50.5s] 	2026-12-10 14:09:45.341882+0530 RunnerUITests-Runner[7934:23940771] RunnerUITests.testInvocations(): selectorName = onboarding_to_lobby_test+fresh+install:+onboarding+reaches+the+lobby+with+online+tiles+enabled, dartTestName = onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled, signature: <NSMethodSignature: 0xb36d858b5ae4f637>
+[+50.5s] 	Test Suite 'Selected tests' started at 2026-12-10 14:09:45.368.
+[+50.5s] 	Test Suite 'RunnerUITests.xctest' started at 2026-12-10 14:09:45.368.
+[+50.5s] 	Test Suite 'RunnerUITests' started at 2026-12-10 14:09:45.368.
+[+50.5s] 	Test Case '-[RunnerUITests onboarding_to_lobby_test+fresh+install:+onboarding+reaches+the+lobby+with+online+tiles+enabled]' started.
+[+50.5s] 	    t =     0.00s Start Test at 2026-12-10 14:09:45.370
+[+50.6s] 	    t =     0.02s Set Up
+[+50.6s] 	2026-12-10 14:09:45.390103+0530 RunnerUITests-Runner[7934:23940771] RunnerUITests running Dart test: onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled
+[+50.6s] 	    t =     0.02s Open app.w3dev.ludo.debug
+[+50.6s] 	    t =     0.02s     Launch app.w3dev.ludo.debug
+[+50.6s] 	    t =     0.02s         Terminate app.w3dev.ludo.debug:8011
+[+51.6s] 	2026-12-10 14:09:46.407 xcodebuild[7801:23940256] [MT] IDELaunchParametersSnapshot: debugger version lookup failed for path '<nil>': noURL
+[+51.6s] 	2026-12-10 14:09:46.407 xcodebuild[7801:23940256] [MT] IDELaunchParametersSnapshot: no debugger version
+[+51.8s] 	    t =     1.25s         Setting up automation session
+[+52.8s] 	    t =     2.23s         Wait for app.w3dev.ludo.debug to idle
+[+52.8s] flutter: The Dart VM service is listening on http://127.0.0.1:64165/lk2wprMsmt8=/
+[+53.2s] flutter: PatrolBinding: Register Patrol service extensions
+[+53.3s] flutter: 00:00 +0: patrol_test_explorer
+[+53.3s] flutter: patrol_test_explorer: obtained Dart-side test hierarchy:
+[+53.3s] flutter: -- group: ''
+[+53.3s] flutter:      -- test: 'fresh install: onboarding reaches the lobby with online tiles enabled'
+[+53.3s] flutter: 00:00 +1: onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled
+[+53.4s] flutter: PatrolAppService: registered "onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled"
+[+53.4s] flutter: PatrolAppService started, address: 127.0.0.1, host: 127.0.0.1, port: 8082
+[+53.4s] flutter: Patrol (native): MobileAutomatorClient created, port: 8081
+[+53.4s] flutter: Patrol (native): markPatrolAppServiceReady() started
+[+53.5s] 	2026-12-10 14:09:48.282212+0530 RunnerUITests-Runner[7934:23940896] PatrolServer: INFO: App reported that it is ready
+[+53.5s] flutter: Patrol (native): markPatrolAppServiceReady() succeeded
+[+54.4s] 	2026-12-10 14:09:49.246694+0530 RunnerUITests-Runner[7934:23940771] PatrolAppServiceClient.runDartTest(onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled)
+[+54.4s] flutter: PatrolAppService.runDartTest(onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled) called
+[+54.4s] flutter: PatrolAppService: requested execution of test "onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled"
+[+54.4s] flutter: Patrol (native): configure() started
+[+54.4s] flutter: Patrol (native): MobileAutomatorClient created, port: 8081
+[+54.4s] flutter: Patrol (native): configure() succeeded
+[+54.6s] 🧪 onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled
+[+54.6s] No active iOS recording to stop
+[+54.6s] Starting iOS video recording for test: onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled
+[+54.6s] Video file: patrol_fresh_install__onboarding_reaches_the_lobby_with_online_tiles_enabled_AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F_1796891989424.mp4
+[+54.6s] Device ID: AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F
+[+54.6s] Device is real: false
+[+54.6s] Device name: Ludo Patrol iPhone 17
+[+54.6s] Starting simulator recording with xcrun simctl...
+[+54.6s] Video will be saved to: /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/onboarding-warm/video/patrol_fresh_install__onboarding_reaches_the_lobby_with_online_tiles_enabled_AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F_1796891989424.mp4
+[+54.6s] Executing command: xcrun simctl io AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F recordVideo --codec=h264 --force /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/onboarding-warm/video/patrol_fresh_install__onboarding_reaches_the_lobby_with_online_tiles_enabled_AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F_1796891989424.mp4
+[+54.6s] $ pkill -INT -f simctl io AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F recordVideo
+[+54.7s] $ xcrun simctl io AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F recordVideo --codec=h264 --force /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/onboarding-warm/video/patrol_fresh_install__onboarding_reaches_the_lobby_with_online_tiles_enabled_AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F_1796891989424.mp4
+[+54.7s] xcrun simctl process started successfully
+[+54.8s] flutter: PATROL_STEP 0 app pumped
+[+54.8s]         ⏳   1. [36mwaitUntilVisible[0m widgets with type "OnboardingWelcomeScreen".
+[+54.9s] xcrun simctl stderr: Note: No display specified. Defaulting to display: A4B8423F-A29F-453F-BBD3-563EE057FA60 (screenID: 1, name: LCD)
+[+54.9s] xcrun simctl stderr: Recording started
+[+55.4s] flutter: Patrol (native): isPermissionDialogVisible() started
+[+55.4s] [A[K        ✅   1. [36mwaitUntilVisible[0m widgets with type "OnboardingWelcomeScreen".
+[+55.4s]         ⏳   2. [94misPermissionDialogVisible[0m [90m(native)[0m
+[+55.4s] 	2026-12-10 14:09:50.233176+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: checking if permission dialog is visible...
+[+55.4s] 	2026-12-10 14:09:50.234060+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Device language: en
+[+55.4s] 	2026-12-10 14:09:50.235159+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: DEBUG: Loaded localized string for key 'ok' in language: en
+[+55.4s] 	2026-12-10 14:09:50.235227+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Device language: en
+[+55.4s] 	2026-12-10 14:09:50.235603+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: DEBUG: Loaded localized string for key 'allow' in language: en
+[+55.4s] 	2026-12-10 14:09:50.235669+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Device language: en
+[+55.4s] 	2026-12-10 14:09:50.235866+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: DEBUG: Loaded localized string for key 'allow_once' in language: en
+[+55.4s] 	2026-12-10 14:09:50.235921+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Device language: en
+[+55.4s] 	2026-12-10 14:09:50.236120+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: DEBUG: Loaded localized string for key 'allow_while_using_app' in language: en
+[+55.4s] 	2026-12-10 14:09:50.236172+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Device language: en
+[+55.4s] 	2026-12-10 14:09:50.236641+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: DEBUG: Loaded localized string for key 'dont_allow' in language: en
+[+55.4s] 	    t =     4.87s Checking existence of `"OK" Button`
+[+55.4s] 	    t =     4.89s Checking existence of `"Allow" Button`
+[+55.5s] 	    t =     4.91s Checking existence of `"Allow Once" Button`
+[+55.5s] 	    t =     4.93s Checking existence of `"Allow While Using App" Button`
+[+55.5s] 	    t =     4.95s Checking existence of `"Don’t Allow" Button`
+[+56.5s] 	2026-12-10 14:09:51.346558+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: done checking if permission dialog is visible
+[+56.5s] 	2026-12-10 14:09:51.348005+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: result: false
+[+56.5s] flutter: Patrol (native): isPermissionDialogVisible() succeeded
+[+56.5s] flutter: PATROL_STEP 1725 welcome visible
+[+56.5s] [A[K        ✅   2. [94misPermissionDialogVisible[0m [90m(native)[0m
+[+56.5s]         ⏳   3. [33mtap[0m widgets with text "Get Started".
+[+56.7s] iOS video recording started successfully
+[+56.7s] [A[K        ✅   3. [33mtap[0m widgets with text "Get Started".
+[+56.7s]         ⏳   4. [36mwaitUntilVisible[0m widgets with type "OnboardingProfileScreen".
+[+56.8s] [A[K        ✅   4. [36mwaitUntilVisible[0m widgets with type "OnboardingProfileScreen".
+[+56.8s]         ⏳   5. [35menterText[0m widgets with type "TextField".
+[+56.9s] [A[K        ✅   5. [35menterText[0m widgets with type "TextField".
+[+56.9s]         ⏳   6. [33mtap[0m widgets with text "Continue".
+[+57.0s] flutter: PATROL_STEP 2188 profile submitted
+[+57.0s] [A[K        ✅   6. [33mtap[0m widgets with text "Continue".
+[+57.0s]         ⏳   7. [36mwaitUntilVisible[0m widgets with type "OnboardingTutorialScreen".
+[+57.1s] [A[K        ✅   7. [36mwaitUntilVisible[0m widgets with type "OnboardingTutorialScreen".
+[+57.1s]         ⏳   8. [33mtap[0m widgets with text "Skip".
+[+57.2s] [A[K        ✅   8. [33mtap[0m widgets with text "Skip".
+[+57.2s]         ⏳   9. [36mwaitUntilVisible[0m widgets with type "HomeLobbyScreen".
+[+57.4s] flutter: PATROL_STEP 2550 lobby visible
+[+57.4s] flutter: Patrol (native): isPermissionDialogVisible() started
+[+57.4s] [A[K        ✅   9. [36mwaitUntilVisible[0m widgets with type "HomeLobbyScreen".
+[+57.4s]         ⏳  10. [94misPermissionDialogVisible[0m [90m(native)[0m
+[+57.4s] 	2026-12-10 14:09:52.181216+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: checking if permission dialog is visible...
+[+57.4s] 	2026-12-10 14:09:52.181463+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Device language: en
+[+57.4s] 	2026-12-10 14:09:52.182902+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: DEBUG: Loaded localized string for key 'ok' in language: en
+[+57.4s] 	2026-12-10 14:09:52.183548+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Device language: en
+[+57.4s] 	2026-12-10 14:09:52.184860+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: DEBUG: Loaded localized string for key 'allow' in language: en
+[+57.4s] 	2026-12-10 14:09:52.185137+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Device language: en
+[+57.4s] 	2026-12-10 14:09:52.185519+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: DEBUG: Loaded localized string for key 'allow_once' in language: en
+[+57.4s] 	2026-12-10 14:09:52.185642+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Device language: en
+[+57.4s] 	2026-12-10 14:09:52.186832+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: DEBUG: Loaded localized string for key 'allow_while_using_app' in language: en
+[+57.4s] 	2026-12-10 14:09:52.187256+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: Device language: en
+[+57.4s] 	2026-12-10 14:09:52.189088+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: DEBUG: Loaded localized string for key 'dont_allow' in language: en
+[+57.4s] 	    t =     6.82s Checking existence of `"OK" Button`
+[+57.4s] 	    t =     6.84s Checking existence of `"Allow" Button`
+[+57.4s] 	    t =     6.86s Checking existence of `"Allow Once" Button`
+[+57.4s] 	    t =     6.88s Checking existence of `"Allow While Using App" Button`
+[+57.4s] 	    t =     6.90s Checking existence of `"Don’t Allow" Button`
+[+58.5s] 	2026-12-10 14:09:53.302167+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: done checking if permission dialog is visible
+[+58.5s] 	2026-12-10 14:09:53.302365+0530 RunnerUITests-Runner[7934:23940771] PatrolServer: INFO: result: false
+[+58.5s] flutter: Patrol (native): isPermissionDialogVisible() succeeded
+[+58.5s] [A[K        ✅  10. [94misPermissionDialogVisible[0m [90m(native)[0m
+[+58.5s]         ⏳  11. [36mwaitUntilExists[0m widgets with text "Create or join a room".
+[+58.5s] [A[K        ✅  11. [36mwaitUntilExists[0m widgets with text "Create or join a room".
+[+58.5s]         ⏳  12. [36mwaitUntilExists[0m widgets with text "Random matchmaking".
+[+58.5s] flutter: PATROL_STEP 3682 online tiles enabled
+[+58.5s] [A[K        ✅  12. [36mwaitUntilExists[0m widgets with text "Random matchmaking".
+[+58.5s] flutter: PatrolBinding: tearDown(): count: 1, results: {fresh install: onboarding reaches the lobby with online tiles enabled: success}
+[+58.5s] flutter: PatrolBinding: finished test onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled. Will report its status back to the native side
+[+58.5s] flutter: PatrolBinding: tearDown(): test "fresh install: onboarding reaches the lobby with online tiles enabled" in group "onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled", passed: true
+[+58.5s] flutter: PatrolAppService.markDartTestAsCompleted(): onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled
+[+58.5s] flutter: 2026-12-10T14:09:49.262463  0:00:04.066408 POST    [200] /runDartTest
+[+58.5s] ✅ fresh install: onboarding reaches the lobby with online tiles enabled [90m(/onboarding_to_lobby_test.dart)[0m [90m(4s)[0m
+[+58.5s] Stopping iOS video recording for test: onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled
+[+58.5s] Sending SIGINT to xcrun simctl process for proper termination...
+[+58.5s] Waiting for xcrun simctl process to exit...
+[+58.5s] flutter: 00:05 +2: All tests passed!
+[+58.5s] 	2026-12-10 14:09:53.339270+0530 RunnerUITests-Runner[7934:23940915] runDartTest("onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled"): call finished, test result: PASSED
+[+58.6s] xcrun simctl process exited with code: 0
+[+58.6s] $ xcrun simctl io AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F enumerate
+[+58.8s] Verified simulator IO state after recording
+[+58.8s] Video file exists with size: 9431117 bytes
+[+58.8s] iOS video recording saved for test "onboarding_to_lobby_test fresh install: onboarding reaches the lobby with online tiles enabled": /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/onboarding-warm/video/patrol_fresh_install__onboarding_reaches_the_lobby_with_online_tiles_enabled_AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F_1796891989424.mp4
+[+59.5s] 	    t =     8.94s Tear Down
+[+59.8s] 	Test Case '-[RunnerUITests onboarding_to_lobby_test+fresh+install:+onboarding+reaches+the+lobby+with+online+tiles+enabled]' passed (9.264 seconds).
+[+59.8s] 	Test Suite 'RunnerUITests' passed at 2026-12-10 14:09:54.634.
+[+59.8s] 		 Executed 1 test, with 0 failures (0 unexpected) in 9.264 (9.266) seconds
+[+59.8s] 	Test Suite 'RunnerUITests.xctest' passed at 2026-12-10 14:09:54.634.
+[+59.8s] 		 Executed 1 test, with 0 failures (0 unexpected) in 9.264 (9.267) seconds
+[+59.8s] 	Test Suite 'Selected tests' passed at 2026-12-10 14:09:54.635.
+[+59.8s] 		 Executed 1 test, with 0 failures (0 unexpected) in 9.264 (9.267) seconds
+[+60.1s] 	2026-12-10 14:09:54.973 xcodebuild[7801:23940256] [MT] IDETestOperationsObserverDebug: 17.233 elapsed -- Testing started completed.
+[+60.1s] 	2026-12-10 14:09:54.973 xcodebuild[7801:23940256] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start
+[+60.1s] 	2026-12-10 14:09:54.973 xcodebuild[7801:23940256] [MT] IDETestOperationsObserverDebug: 17.233 sec, +17.233 sec -- end
+[+60.1s] 	
+[+60.1s] 	Test session results, code coverage, and logs:
+[+60.1s] 		/Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_results_1796891976398.xcresult
+[+60.1s] 	
+[+60.1s] 	** TEST EXECUTE SUCCEEDED **
+[+60.1s] 	
+[+60.2s] 	Testing started
+[+60.2s] No active iOS recording to stop
+[+60.2s] 
+[+60.2s] [1mTest summary:[0m
+[+60.2s] 📝 Total: 1
+[+60.2s] ✅ Successful: 1
+[+60.2s] ❌ Failed: 0
+[+60.2s] ⏩ Skipped: 0
+[+60.2s] 📊 Report: /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/build/ios_results_1796891976398.xcresult
+[+60.2s] ⏱️  Duration: 18s
+[+60.2s] 
+[+60.2s] Recorded 1 video to /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/onboarding-warm/video
+[+60.2s] ✓ Completed executing app with entrypoint test_bundle.dart for iOS simulator on simulator Ludo Patrol iPhone 17 (18.6s)
+[+60.2s] $ xcrun simctl uninstall AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F app.w3dev.ludo.debug
+[+60.4s] $ xcrun simctl uninstall AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F app.w3dev.ludo.debug.RunnerUITests.xctrunner

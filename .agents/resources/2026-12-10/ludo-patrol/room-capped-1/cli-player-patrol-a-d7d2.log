@@ -1,0 +1,3 @@
+$ bun run ludo:admin -- player new --name patrol-a-d7d2
+[+1.1s] $ bun run scripts/games/ludo-admin/cli.ts player new --name "patrol-a-d7d2"
+[+2.4s] created player 'patrol-a-d7d2' subject=aHeWYlv5DYgF5s3SPaNJvVOO9TA2 env=debug

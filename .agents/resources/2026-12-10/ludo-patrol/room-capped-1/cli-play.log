@@ -1,0 +1,15 @@
+$ bun run ludo:admin -- play 126d1078-f7d9-474a-8638-7efceea13d96 --as patrol-a-d7d2 --strategy first --max-seconds 1800
+[+88.2s] $ bun run scripts/games/ludo-admin/cli.ts play "126d1078-f7d9-474a-8638-7efceea13d96" --as "patrol-a-d7d2" --strategy first --max-seconds "1800"
+[+91.1s] seat 0 (red) rolled 6
+[+92.1s] seat 0 (red) moved token 0 with 6 [legal: 0,1,2,3]
+[+93.0s] seat 0 (red) rolled 6
+[+94.2s] seat 0 (red) moved token 0 with 6 [legal: 0,1,2,3]
+[+95.1s] seat 0 (red) rolled 5
+[+96.3s] seat 0 (red) moved token 0 with 5 [legal: 0]
+[+111.4s] seat 0 (red) rolled 6
+[+112.3s] seat 0 (red) moved token 0 with 6 [legal: 0,1,2,3]
+[+113.4s] seat 0 (red) rolled 6
+[+114.5s] seat 0 (red) moved token 0 with 6 [legal: 0,1,2,3]
+[+115.4s] seat 0 (red) rolled 5
+[+116.4s] seat 0 (red) moved token 0 with 5 [legal: 0]
+[+130.1s] seat 0 (red) rolled 6

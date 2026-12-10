@@ -1,0 +1,36 @@
+$ bun run ludo:admin -- match show 126d1078-f7d9-474a-8638-7efceea13d96 --admin
+[+130.2s] $ bun run scripts/games/ludo-admin/cli.ts match show "126d1078-f7d9-474a-8638-7efceea13d96" --admin
+[+130.8s] match 126d1078-f7d9-474a-8638-7efceea13d96  env=debug  mode=classic  status=active
+[+130.8s] phase=awaiting_roll  roll=-  sixes=1  deadline=2026-12-10T08:49:32.344Z
+[+130.8s] current seat: 0 (red)
+[+130.8s] 
+[+130.8s]      0  1  2  3  4  5  6  7  8  9  0  1  2  3  4 
+[+130.8s]  0                     .  .  .
+[+130.8s]  1                     .  g  g
+[+130.8s]  2         o R1        *  g  .        o G1
+[+130.8s]  3        R2 R3        .  g  .       G2 G3
+[+130.8s]  4                     .  g  .
+[+130.8s]  5                     .  g  .
+[+130.8s]  6   .  r  .  .  .  .     g     .  .  .  *  .  .
+[+130.8s]  7   .  r  r  r  r  r  r  #  y  y  y  y  y  y  .
+[+130.8s]  8   .  .  *  .  .  .     b     .  .  .  .  y  .
+[+130.8s]  9                     .  b  .
+[+130.8s] 10                     .  b  .
+[+130.8s] 11         o  o       G0  b  .        o  o
+[+130.8s] 12         o  o        .  b R0        o  o
+[+130.8s] 13                     b  b  .
+[+130.8s] 14                     .  .  .
+[+130.8s] legend: . track  * safe  r/g/y/b start+home lane  o yard slot  # center  R0 token  R+ stack
+[+130.8s] 
+[+130.8s] seat 0 red subject=aHeWYlv5DYgF5s3SPaNJvVOO9TA2 captures=0  <- TURN
+[+130.8s]     token 0: track cell 34 (safe) [pos 34]
+[+130.8s]     token 1: yard
+[+130.8s]     token 2: yard
+[+130.8s]     token 3: yard
+[+130.8s]     action: roll_dice (no roll pending)
+[+130.8s] seat 1 green subject=es0aFcQMjQdtwyAy7uaXOSXxfDo2 captures=0
+[+130.8s]     token 0: track cell 41 [pos 28]
+[+130.8s]     token 1: yard
+[+130.8s]     token 2: yard
+[+130.8s]     token 3: yard
+[+130.8s]     legal moves: none (no roll pending)

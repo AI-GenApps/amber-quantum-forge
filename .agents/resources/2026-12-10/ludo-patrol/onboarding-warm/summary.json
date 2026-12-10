@@ -1,0 +1,54 @@
+{
+  "command": "onboarding",
+  "passed": true,
+  "exitCode": 0,
+  "device": "AA3FFBE5-9D79-4670-BB67-67CB9EDCE99F",
+  "privateSimulator": true,
+  "rehearsal": false,
+  "maxTurns": null,
+  "mode": "classic",
+  "timingsMs": {
+    "total": 60562,
+    "patrolProcess": 59368,
+    "buildInstallLaunch": 53606,
+    "testRun": 5762,
+    "testRunInAppClock": 3682,
+    "phases": [
+      {
+        "name": "simulator boot",
+        "ms": 259
+      },
+      {
+        "name": "prepare (pub get, xcodegen, pods)",
+        "ms": 928
+      },
+      {
+        "name": "patrol test (build + install + run)",
+        "ms": 59368
+      }
+    ]
+  },
+  "steps": [
+    {
+      "ms": 0,
+      "label": "app pumped"
+    },
+    {
+      "ms": 1725,
+      "label": "welcome visible"
+    },
+    {
+      "ms": 2188,
+      "label": "profile submitted"
+    },
+    {
+      "ms": 2550,
+      "label": "lobby visible"
+    },
+    {
+      "ms": 3682,
+      "label": "online tiles enabled"
+    }
+  ],
+  "failure": null
+}

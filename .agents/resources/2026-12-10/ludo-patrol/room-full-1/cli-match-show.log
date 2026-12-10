@@ -1,0 +1,35 @@
+$ bun run ludo:admin -- match show 305c1fb4-b4a1-458a-a728-c5d4a35634a0 --admin
+[+366.8s] $ bun run scripts/games/ludo-admin/cli.ts match show "305c1fb4-b4a1-458a-a728-c5d4a35634a0" --admin
+[+368.1s] match 305c1fb4-b4a1-458a-a728-c5d4a35634a0  env=debug  mode=classic  status=finished
+[+368.1s] phase=finished  roll=-  sixes=2  deadline=-
+[+368.1s] current seat: - (finished)
+[+368.1s] winner order (seats): 0
+[+368.1s] 
+[+368.1s]      0  1  2  3  4  5  6  7  8  9  0  1  2  3  4 
+[+368.1s]  0                     .  .  .
+[+368.1s]  1                     .  g  g
+[+368.1s]  2         o  o        *  g  .        o  o
+[+368.1s]  3         o  o        .  g  .        o  o
+[+368.1s]  4                    G3  g  .
+[+368.1s]  5                     .  g  .
+[+368.1s]  6   .  r  .  .  .  .     g     .  .  .  *  .  .
+[+368.1s]  7   .  r  r  r  r  r  r  #  y  y  y  y  y  y  .
+[+368.1s]  8   .  .  *  .  .  .     b     .  .  .  .  y  .
+[+368.1s]  9                     .  b  .
+[+368.1s] 10                     .  b  .
+[+368.1s] 11         o  o        .  b  .        o  o
+[+368.1s] 12         o  o        .  b  *        o  o
+[+368.1s] 13                     b  b  .
+[+368.1s] 14                     .  .  .
+[+368.1s] legend: . track  * safe  r/g/y/b start+home lane  o yard slot  # center  R0 token  R+ stack
+[+368.1s] 
+[+368.1s] seat 0 red subject=5PumVbu17EXsI6VhTt5ERS7dXub2 captures=0
+[+368.1s]     token 0: finished
+[+368.1s]     token 1: finished
+[+368.1s]     token 2: finished
+[+368.1s]     token 3: finished
+[+368.1s] seat 1 green subject=es0aFcQMjQdtwyAy7uaXOSXxfDo2 captures=0
+[+368.1s]     token 0: finished
+[+368.1s]     token 1: finished
+[+368.1s]     token 2: finished
+[+368.1s]     token 3: track cell 6 [pos 45]

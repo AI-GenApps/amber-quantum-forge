@@ -1,0 +1,5 @@
+$ bun run ludo:admin -- room create --as patrol-a-d7d2 --seats 2 --mode classic --wait --timeout 3600
+[+4.1s] $ bun run scripts/games/ludo-admin/cli.ts room create --as "patrol-a-d7d2" --seats "2" --mode classic --wait --timeout "3600"
+[+4.7s] room XVLSR3 created (classic, 2 seats, status=waiting)
+[+4.7s] invite: w3dev-ludo://room/XVLSR3
+[+87.3s] room filled: match 126d1078-f7d9-474a-8638-7efceea13d96

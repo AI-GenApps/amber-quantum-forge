@@ -1,0 +1,15 @@
+[+0.0s] ludo:patrol room-match -> /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/room-capped-1
+[+0.0s] phase start: simulator boot
+[+0.3s] phase end: simulator boot (0.3s)
+[+0.3s] phase start: prepare (pub get, xcodegen, pods)
+[+1.1s] phase end: prepare (pub get, xcodegen, pods) (0.9s)
+[+1.1s] phase start: cli players
+[+4.1s] phase end: cli players (2.9s)
+[+4.1s] players patrol-a-d7d2 (creator, plays seat 0) and patrol-b-d7d2 (spare, unused in 2-seat rooms)
+[+4.7s] room code XVLSR3
+[+4.7s] phase start: patrol test (build + install + run)
+[+87.3s] phone joined, match 126d1078-f7d9-474a-8638-7efceea13d96
+[+88.2s] cli play started (0.9s after join)
+[+130.2s] phase end: patrol test (build + install + run) (125.6s)
+[+130.2s] phase start: cli match show
+[+130.8s] phase end: cli match show (0.6s)
