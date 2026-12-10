@@ -10,6 +10,9 @@ import 'package:ludo_rules/ludo_rules.dart';
 
 import 'ludo_board_geometry.dart';
 import 'ludo_board_skin.dart';
+import 'ludo_token_component.dart'
+    show ludoTokenCellHeightFraction, ludoTokenCellWidthFraction;
+import 'ludo_token_shapes.dart';
 
 const _board = LudoBoard();
 
@@ -76,7 +79,15 @@ class LudoLegalMoveHighlightComponent extends PositionComponent {
     final boardRect = Rect.fromLTWH(0, 0, size.x, size.y);
     final cellSize = view.cellSize(boardRect);
     for (final cell in _highlightCells) {
-      final center = view.cellCenter(cell, boardRect);
+      final center = view.cellCenter(
+        cell,
+        boardRect,
+        yardSlotSpread: skin.yard.slotSpread,
+      );
+      if (skin.token.shape == LudoTokenShape.bellPawn) {
+        _paintGroundRing(canvas, center, cellSize);
+        continue;
+      }
       // Soft outer glow, then a crisp fully-opaque ring on top — a blurred
       // stroke alone dilutes its own opacity too much to read clearly.
       canvas.drawCircle(
@@ -95,5 +106,36 @@ class LudoLegalMoveHighlightComponent extends PositionComponent {
           ..color = skin.legalMoveColor,
       );
     }
+  }
+
+  /// A bell pawn stands on the ground, so its highlight is a glowing
+  /// ellipse around the pedestal rather than a circle around the token.
+  void _paintGroundRing(Canvas canvas, Offset cellCenter, double cellSize) {
+    final tokenRect = Rect.fromCenter(
+      center: cellCenter,
+      width: cellSize * ludoTokenCellWidthFraction,
+      height: cellSize * ludoTokenCellHeightFraction,
+    );
+    final base = LudoTokenShapes.bellBaseCenter(tokenRect);
+    final radius = cellSize * skin.legalMoveRadiusFraction;
+    Rect ellipse(double grow) => Rect.fromCenter(
+      center: base,
+      width: (radius + grow) * 2.1,
+      height: (radius + grow) * 0.95,
+    );
+    canvas
+      ..drawOval(
+        ellipse(cellSize * 0.04),
+        Paint()
+          ..color = skin.legalMoveGlow
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+      )
+      ..drawOval(
+        ellipse(0),
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = cellSize * 0.09
+          ..color = skin.legalMoveColor,
+      );
   }
 }

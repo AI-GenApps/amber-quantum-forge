@@ -139,8 +139,17 @@ class LudoBoardView {
   /// The canvas-space center of grid [cell] (`(row, col)`, `0..14`) when the
   /// board fills [canvasRect]. At zero turns this is exactly
   /// `ludoCellCenterAt(cell, canvasRect)`.
-  Offset cellCenter((int, int) cell, Rect canvasRect) =>
-      mapPoint(ludoCellCenterAt(cell, canvasRect), canvasRect);
+  ///
+  /// [yardSlotSpread] tucks a yard token slot in toward its yard's center
+  /// (see [ludoCellCenterWithSlotSpread]); `1` keeps the cell center.
+  Offset cellCenter(
+    (int, int) cell,
+    Rect canvasRect, {
+    double yardSlotSpread = 1,
+  }) => mapPoint(
+    ludoCellCenterWithSlotSpread(cell, canvasRect, yardSlotSpread),
+    canvasRect,
+  );
 
   @override
   bool operator ==(Object other) =>

@@ -59,18 +59,20 @@ void main() {
     });
 
     test('every shipped skin defines all four seats and a unique name', () {
-      expect(LudoBoardSkin.all.length, 4);
-      expect({for (final skin in LudoBoardSkin.all) skin.name}.length, 4);
+      expect(LudoBoardSkin.all.length, 5);
+      expect({for (final skin in LudoBoardSkin.all) skin.name}.length, 5);
       for (final skin in LudoBoardSkin.all) {
         expect(skin.seats.keys.toSet(), LudoColor.values.toSet());
       }
     });
 
-    test('token shapes: classic pin, orbit disc, tabletop pin, astral gem', () {
+    test('token shapes: classic pin, pods coin, orbit jewel, tabletop bell, '
+        'astral orb', () {
       expect(LudoBoardSkin.classic.token.shape, LudoTokenShape.pin);
-      expect(LudoBoardSkin.orbitArena.token.shape, LudoTokenShape.disc);
-      expect(LudoBoardSkin.vortexTabletop.token.shape, LudoTokenShape.pin);
-      expect(LudoBoardSkin.astralDiamond.token.shape, LudoTokenShape.gem);
+      expect(LudoBoardSkin.cornerPods.token.shape, LudoTokenShape.ringDisc);
+      expect(LudoBoardSkin.orbitArena.token.shape, LudoTokenShape.jewel);
+      expect(LudoBoardSkin.vortexTabletop.token.shape, LudoTokenShape.bellPawn);
+      expect(LudoBoardSkin.astralDiamond.token.shape, LudoTokenShape.orb);
     });
   });
 
@@ -154,12 +156,33 @@ void main() {
             '${token.color.name}${token.tokenId}': token.position.clone(),
         };
         game.skin = LudoBoardSkin.orbitArena;
+        var yardTokens = 0;
         for (final token in game.tokens) {
+          final before = positions['${token.color.name}${token.tokenId}']!;
+          final inYard = ludoYardCorner.entries.any((corner) {
+            final slots = [
+              for (var i = 0; i < 4; i++) ludoYardSlotGrid(corner.key, i),
+            ];
+            return slots.contains(token.currentCell);
+          });
+          if (!inYard) {
+            expect(token.position, before);
+            continue;
+          }
+          // A waiting token is re-seated in its skin's (tucked-in) pocket:
+          // closer to its yard's center than the classic grid slot.
+          yardTokens++;
+          expect(token.position, isNot(before));
+          final yardCenter = Vector2(
+            (ludoYardCorner[token.color]!.$2 + 3) * _side / 15,
+            (ludoYardCorner[token.color]!.$1 + 3) * _side / 15,
+          );
           expect(
-            token.position,
-            positions['${token.color.name}${token.tokenId}'],
+            token.position.distanceTo(yardCenter),
+            lessThan(before.distanceTo(yardCenter)),
           );
         }
+        expect(yardTokens, greaterThan(0));
       },
     );
 

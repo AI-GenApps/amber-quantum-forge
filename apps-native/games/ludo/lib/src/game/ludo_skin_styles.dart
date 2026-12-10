@@ -24,6 +24,40 @@ enum LudoTokenShape {
 
   /// A faceted, gem-like stone.
   gem,
+
+  /// A flat coin: white (or [LudoTokenStyle.outlineColor]) ring, seat-colored
+  /// face with a lighter arc and a bright center dot. No gloss, no pin.
+  ringDisc,
+
+  /// A jewel disc: seat-colored face inside a dark outline with a light
+  /// bezel ring, a glossy highlight and an optional glyph at the center.
+  jewel,
+
+  /// A crystal "bell" pawn: a faceted cone with a pedestal base and a small
+  /// gem on top.
+  bellPawn,
+
+  /// A glossy sphere with a specular highlight and an optional tilted
+  /// orbit ring.
+  orb,
+}
+
+/// How the four waiting-token pockets of a yard are drawn.
+enum LudoYardPocket {
+  /// The classic filled circle with a rim (see [LudoYardStyle.slotColor]).
+  solid,
+
+  /// A hollow ring in the seat color.
+  ring,
+
+  /// A dashed ring (optionally over a tinted fill).
+  dashedRing,
+
+  /// A soft filled circle with a faint rim and no stroke weight.
+  soft,
+
+  /// No pocket art at all.
+  none,
 }
 
 /// One seat color's palette. [base] is the signature fill; [light], [dark]
@@ -75,9 +109,14 @@ class LudoTrackStyle {
     this.starColor = LudoThemeTokens.goldDeep,
     this.starFill,
     this.starStrokeFraction = 0.07,
+    this.cellRadiusFraction = 0,
+    this.startStarColor,
   });
 
   final Color fill;
+
+  /// Corner radius of a track cell as a fraction of its side (`0` = square).
+  final double cellRadiusFraction;
 
   /// When non-`null`, cells with an odd `row + col` use this instead of
   /// [fill], giving a subtle checkered track.
@@ -92,6 +131,11 @@ class LudoTrackStyle {
 
   /// Safe-star outline (and fill, when [starFill] is set) colors.
   final Color starColor;
+
+  /// When non-`null`, the color a star on a seat's own start square is
+  /// drawn with (both outline and fill), so it stays legible on the
+  /// seat-colored cell.
+  final Color? startStarColor;
   final Color? starFill;
 
   /// Star outline width as a fraction of the star cell's side.
@@ -109,9 +153,19 @@ class LudoLaneStyle {
     this.borderWidth = 1,
     this.arrowFill,
     this.arrowOutline,
+    this.cellRadiusFraction = 0,
+    this.paintFinalCell = true,
   });
 
   final double alpha;
+
+  /// Whether the lane's last cell (the one inside the center square, under
+  /// the finish triangle) is painted. A skin whose lanes end at the center
+  /// triangle turns it off.
+  final bool paintFinalCell;
+
+  /// Corner radius of a lane cell as a fraction of its side (`0` = square).
+  final double cellRadiusFraction;
   final Color? border;
   final double borderWidth;
   final Color? arrowFill;
@@ -147,6 +201,14 @@ class LudoYardStyle {
     this.borderFraction = 0.012,
     this.dimmedColor = const Color(0xFF9AA0A8),
     this.dimmedMix = 0.8,
+    this.pocket = LudoYardPocket.solid,
+    this.slotDiameterFraction = 1.1,
+    this.slotSpread = 1,
+    this.panelInsetFraction,
+    this.panelBorderFraction = 0.008,
+    this.panelBorderSeatMix = 0,
+    this.borderSeatMix = 0,
+    this.dashCount = 14,
   });
 
   /// Fill the yard with a diagonal light-to-dark seat gradient instead of
@@ -183,6 +245,39 @@ class LudoYardStyle {
   /// strongly.
   final Color dimmedColor;
   final double dimmedMix;
+
+  /// How the four token pockets are drawn. For every style but
+  /// [LudoYardPocket.solid] the pocket is derived from the seat color:
+  /// the ring / dash color is [slotRim] pulled toward the seat's base by
+  /// [slotRimSeatMix], and the optional fill is [slotColor] pulled toward
+  /// the seat base by [slotSeatMix] (a `null` [slotColor] draws no fill).
+  /// [slotRimFraction] is the stroke width as a fraction of the pocket
+  /// radius.
+  final LudoYardPocket pocket;
+
+  /// A pocket's diameter in board cells (`1.1`, the classic size, by
+  /// default; see `ludoYardSlotDiameterFraction`).
+  final double slotDiameterFraction;
+
+  /// How far the pockets (and the tokens waiting in them) sit from the
+  /// yard center, as a fraction of their grid position: `1` keeps the
+  /// cell centers, `0.74` pulls them in toward the middle of the panel.
+  final double slotSpread;
+
+  /// The inner panel's inset on every side as a fraction of the yard's
+  /// side; `null` keeps the classic one-cell (`1/6`) inset.
+  final double? panelInsetFraction;
+
+  /// Panel outline width as a fraction of the yard's side, and how far its
+  /// color is pulled toward the seat's light shade (alpha is kept).
+  final double panelBorderFraction;
+  final double panelBorderSeatMix;
+
+  /// How far [border] is pulled toward the seat's light shade (alpha kept).
+  final double borderSeatMix;
+
+  /// Dash count around a [LudoYardPocket.dashedRing].
+  final int dashCount;
 }
 
 /// The board frame (outer edge).
@@ -253,6 +348,9 @@ class LudoTokenStyle {
     this.eyeHole = true,
     this.baseRing = true,
     this.rimColor,
+    this.pedestalColor,
+    this.glyphColor,
+    this.orbitRing = false,
   });
 
   final LudoTokenShape shape;
@@ -282,6 +380,17 @@ class LudoTokenStyle {
 
   /// An extra bright rim stroked just inside the outline (gold, white...).
   final Color? rimColor;
+
+  /// [LudoTokenShape.bellPawn]: the pedestal's color (gold). `null` uses
+  /// the seat's light shade.
+  final Color? pedestalColor;
+
+  /// [LudoTokenShape.jewel]: the small pawn glyph at the center (`null`
+  /// draws none).
+  final Color? glyphColor;
+
+  /// [LudoTokenShape.orb]: a thin tilted ring around the sphere.
+  final bool orbitRing;
 }
 
 /// How dice faces are drawn.

@@ -23,7 +23,7 @@ Widget buildBoardLayout(LudoBoardLayout layout, LudoBoardChromeData data) =>
 
 /// The board skin [layout] draws the board, tokens and dice with.
 LudoBoardSkin skinFor(LudoBoardLayout layout) => switch (layout) {
-  LudoBoardLayout.cornerPods => LudoBoardSkin.classic,
+  LudoBoardLayout.cornerPods => LudoBoardSkin.cornerPods,
   LudoBoardLayout.orbitArena => LudoBoardSkin.orbitArena,
   LudoBoardLayout.vortexTabletop => LudoBoardSkin.vortexTabletop,
   LudoBoardLayout.astralDiamond => LudoBoardSkin.astralDiamond,

@@ -86,15 +86,12 @@ void main() {
         expect(gameOf(tester).view.quarterTurns, turns);
         final board = boardRect(tester);
         final placements = LudoGame.placementsFor(gameOf(tester).matchState!);
+        final spread = gameOf(tester).skin.yard.slotSpread;
         for (final placement in placements.where((p) => p.color == local)) {
+          final fraction = cellFraction(placement.cell, yardSlotSpread: spread);
           final spot = global(
             board,
-            turnPoint(
-              cellFraction(placement.cell).$1,
-              cellFraction(placement.cell).$2,
-              turns,
-              diamond,
-            ),
+            turnPoint(fraction.$1, fraction.$2, turns, diamond),
           );
           final target = find.byKey(
             ValueKey('token-hit-${local.name}-${placement.tokenId}'),

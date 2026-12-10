@@ -127,9 +127,10 @@ class LudoTokenComponent extends PositionComponent with TapCallbacks {
     required Vector2 boardSize,
     required (int, int) initialCell,
     required this.reducedMotion,
-    required this.skin,
+    required LudoBoardSkin skin,
     required LudoBoardView view,
-  }) : _boardSize = boardSize,
+  }) : _skin = skin,
+       _boardSize = boardSize,
        _cell = initialCell,
        _view = view,
        super(anchor: Anchor.center) {
@@ -149,8 +150,16 @@ class LudoTokenComponent extends PositionComponent with TapCallbacks {
   final ReducedMotionSetting reducedMotion;
 
   /// The skin this token is drawn with. Assigning a new one takes effect on
-  /// the next frame.
-  LudoBoardSkin skin;
+  /// the next frame (a yard token is also re-seated, as skins tuck the yard
+  /// pockets in by different amounts).
+  LudoBoardSkin get skin => _skin;
+  set skin(LudoBoardSkin value) {
+    if (identical(value, _skin)) return;
+    _skin = value;
+    if (!isAnimating) position = _centerOf(_cell);
+  }
+
+  LudoBoardSkin _skin;
 
   Vector2 _boardSize;
   LudoBoardView _view;
@@ -266,7 +275,11 @@ class LudoTokenComponent extends PositionComponent with TapCallbacks {
   Rect get _boardRect => Rect.fromLTWH(0, 0, _boardSize.x, _boardSize.y);
 
   Vector2 _centerOf((int, int) cell) {
-    final offset = _view.cellCenter(cell, _boardRect);
+    final offset = _view.cellCenter(
+      cell,
+      _boardRect,
+      yardSlotSpread: _skin.yard.slotSpread,
+    );
     return Vector2(
       offset.dx + _stackOffset.x * _cellSize,
       offset.dy + _stackOffset.y * _cellSize,

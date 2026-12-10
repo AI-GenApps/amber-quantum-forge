@@ -57,8 +57,13 @@ final class LudoTokenPlacement {
   Offset centerIn(
     Rect boardRect, {
     LudoBoardView view = const LudoBoardView(),
+    double yardSlotSpread = 1,
   }) {
-    final center = view.cellCenter(cell, boardRect);
+    final center = view.cellCenter(
+      cell,
+      boardRect,
+      yardSlotSpread: yardSlotSpread,
+    );
     final cellSize = view.cellSize(boardRect);
     return Offset(
       center.dx + stackOffset.x * cellSize,
@@ -246,7 +251,11 @@ class LudoGame extends FlameGame {
 
   Vector2 _pixelCenterOf((int, int) cell) {
     final rect = Rect.fromLTWH(0, 0, board.size.x, board.size.y);
-    final offset = _view.cellCenter(cell, rect);
+    final offset = _view.cellCenter(
+      cell,
+      rect,
+      yardSlotSpread: _skin.yard.slotSpread,
+    );
     return Vector2(offset.dx, offset.dy);
   }
 

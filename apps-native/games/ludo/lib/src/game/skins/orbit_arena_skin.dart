@@ -58,15 +58,23 @@ const LudoBoardSkin orbitArenaSkin = LudoBoardSkin(
     arrowOutline: Color(0x66101D35),
   ),
   yard: LudoYardStyle(
-    cornerRadiusFraction: 0.135,
+    // Flat seat-colored quadrants; the board's rounded frame clips the
+    // outer corners.
     panelColor: Color(0xFF101D35),
-    panelSeatMix: 0.12,
-    panelRadiusFraction: 0.06,
+    // The inner panel is the arena navy at 24% over the seat color: a
+    // slightly darker, muted version of the seat, never black.
+    panelSeatMix: 0.76,
+    panelRadiusFraction: 0.085,
+    panelInsetFraction: 0.082,
     panelBorder: Color(0x55FFFFFF),
-    slotColor: Color(0xFFFFFFFF),
-    slotSeatMix: 0.78,
-    slotRim: Color(0x55FFFFFF),
-    slotRimFraction: 0.1,
+    panelBorderFraction: 0.009,
+    // Soft, lighter translucent pockets with a faint rim.
+    pocket: LudoYardPocket.soft,
+    slotColor: Color(0x33FFFFFF),
+    slotRim: Color(0x4DFFFFFF),
+    slotRimFraction: 0.04,
+    slotDiameterFraction: 1.28,
+    slotSpread: 0.74,
   ),
   frame: LudoFrameStyle(
     color: Color(0xFF52647B),
@@ -78,13 +86,14 @@ const LudoBoardSkin orbitArenaSkin = LudoBoardSkin(
     triangleStrokeFraction: 0.003,
   ),
   token: LudoTokenStyle(
-    shape: LudoTokenShape.disc,
+    shape: LudoTokenShape.jewel,
     outlineColor: Color(0xFF17283D),
-    outlineFraction: 0.07,
+    outlineFraction: 0.08,
     shadowColor: Color(0x4D08162E),
     shadowBlur: 3,
-    shine: Color(0x66FFFFFF),
+    shine: Color(0x80FFFFFF),
     rimColor: Color(0xCCFFFFFF),
+    glyphColor: Color(0xFFFFF8E6),
   ),
   dice: LudoDiceStyle(
     bodyTop: Color(0xFFFFF8E7),
@@ -96,5 +105,5 @@ const LudoBoardSkin orbitArenaSkin = LudoBoardSkin(
   ),
   legalMoveColor: Color(0xFFFFE19A),
   legalMoveGlow: Color(0x66F7D078),
-  legalMoveRadiusFraction: 0.58,
+  legalMoveRadiusFraction: 0.6,
 );

@@ -16,6 +16,9 @@ import 'package:ludo_rules/ludo_rules.dart' show LudoColor, ludoTrackLength;
 
 import 'ludo_board_geometry.dart';
 import 'ludo_board_skin.dart';
+import 'ludo_yard_component.dart';
+
+export 'ludo_yard_component.dart';
 
 const _homeStretchCellsPerColor = 6;
 
@@ -27,11 +30,18 @@ const _homeStretchCellsPerColor = 6;
 /// not a filled gold disc, matching the reference's thin star outline
 /// rather than a solid marker.
 class LudoSafeCellStarComponent extends PositionComponent {
-  LudoSafeCellStarComponent({this.skin = LudoBoardSkin.classic})
-    : super(anchor: Anchor.center);
+  LudoSafeCellStarComponent({
+    this.skin = LudoBoardSkin.classic,
+    this.onStartSquare = false,
+  }) : super(anchor: Anchor.center);
 
   /// The skin the star is drawn with.
   LudoBoardSkin skin;
+
+  /// Whether the star sits on a seat's colored start square (a skin can
+  /// give those stars their own color, see
+  /// [LudoTrackStyle.startStarColor]).
+  final bool onStartSquare;
 
   /// Builds the 5-point star path centered in [rect], shared by [render]
   /// and tests that need to assert on the outline's geometry directly.
@@ -61,14 +71,15 @@ class LudoSafeCellStarComponent extends PositionComponent {
   void render(Canvas canvas) {
     final rect = Rect.fromLTWH(0, 0, size.x, size.y);
     final path = starPath(rect);
-    final fill = skin.track.starFill;
+    final startStar = onStartSquare ? skin.track.startStarColor : null;
+    final fill = startStar ?? skin.track.starFill;
     if (fill != null) canvas.drawPath(path, Paint()..color = fill);
     canvas.drawPath(
       path,
       Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = rect.shortestSide * skin.track.starStrokeFraction
-        ..color = skin.track.starColor,
+        ..color = startStar ?? skin.track.starColor,
     );
   }
 }
@@ -88,7 +99,10 @@ class LudoTrackCellComponent extends PositionComponent {
     this.skin = LudoBoardSkin.classic,
   }) : super(anchor: Anchor.center) {
     if (isSafe) {
-      star = LudoSafeCellStarComponent(skin: skin);
+      star = LudoSafeCellStarComponent(
+        skin: skin,
+        onStartSquare: startColor != null,
+      );
       add(star!);
     }
   }
@@ -126,20 +140,27 @@ class LudoTrackCellComponent extends PositionComponent {
     final plain = track.altFill != null && (row + col).isOdd
         ? track.altFill!
         : track.fill;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..color = startColor != null
-            ? skin.baseOf(startColor).withValues(alpha: track.startAlpha)
-            : (isSafe ? track.safeFill : plain),
-    );
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = track.borderWidth
-        ..color = track.border,
-    );
+    final fill = Paint()
+      ..color = startColor != null
+          ? skin.baseOf(startColor).withValues(alpha: track.startAlpha)
+          : (isSafe ? track.safeFill : plain);
+    final border = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = track.borderWidth
+      ..color = track.border;
+    if (track.cellRadiusFraction > 0) {
+      final rounded = RRect.fromRectAndRadius(
+        rect,
+        Radius.circular(rect.shortestSide * track.cellRadiusFraction),
+      );
+      canvas
+        ..drawRRect(rounded, fill)
+        ..drawRRect(rounded, border);
+      return;
+    }
+    canvas
+      ..drawRect(rect, fill)
+      ..drawRect(rect, border);
   }
 }
 
@@ -163,14 +184,27 @@ class LudoHomeStretchCellComponent extends PositionComponent {
     final rect = Rect.fromLTWH(0, 0, size.x, size.y);
     final base = skin.baseOf(color);
     final lane = skin.lane;
-    canvas.drawRect(rect, Paint()..color = base.withValues(alpha: lane.alpha));
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = lane.borderWidth
-        ..color = lane.borderColor,
-    );
+    if (!lane.paintFinalCell && stretchIndex == _homeStretchCellsPerColor - 1) {
+      return;
+    }
+    final fill = Paint()..color = base.withValues(alpha: lane.alpha);
+    final border = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = lane.borderWidth
+      ..color = lane.borderColor;
+    if (lane.cellRadiusFraction > 0) {
+      final rounded = RRect.fromRectAndRadius(
+        rect,
+        Radius.circular(rect.shortestSide * lane.cellRadiusFraction),
+      );
+      canvas
+        ..drawRRect(rounded, fill)
+        ..drawRRect(rounded, border);
+    } else {
+      canvas
+        ..drawRect(rect, fill)
+        ..drawRect(rect, border);
+    }
     // Only the lane's entry cell (nearest the shared track) carries the
     // directional arrow, pointing toward the center along the lane.
     if (stretchIndex == 0) _paintEntryArrow(canvas, rect);
@@ -206,146 +240,6 @@ class LudoHomeStretchCellComponent extends PositionComponent {
         ..strokeWidth = rect.shortestSide * 0.04
         ..color = lane.arrowOutlineColor,
     );
-  }
-}
-
-/// The fraction of a yard's side a single yard-slot circle spans in
-/// diameter (task 12d2: ~1.1 board cells, up from the previous ~0.68-cell
-/// diameter) — exposed so a geometry test can assert on the exact radius
-/// without duplicating the constant.
-const ludoYardSlotDiameterFraction = 1.1;
-
-/// The pixel radius of one yard-slot circle, given the board's per-cell
-/// pixel size (a yard's side is always 6 cells).
-double ludoYardSlotCircleRadius(double cellSize) =>
-    cellSize * ludoYardSlotDiameterFraction / 2;
-
-/// One color's yard region (a 6x6 corner holding that color's tokens
-/// before they enter play), drawn as a single component per task 04's
-/// acceptance criteria ("4 yards").
-///
-/// Task 12d2: a flush, solid-saturated 6x6 fill (square corners, no
-/// rounding, no drop shadow/glow around the yard itself) with a white
-/// ~4x4-cell inner square (one cell of inset per side) holding four
-/// enlarged token-slot circles, matching the reference's crisp corner
-/// quadrants rather than the previous rounded/blurred panel. Other skins
-/// restyle the fill, panel and slots through `LudoYardStyle`; a [dimmed]
-/// yard (an empty seat) is washed out and its slots drawn empty.
-class LudoYardComponent extends PositionComponent {
-  LudoYardComponent({
-    required this.color,
-    this.skin = LudoBoardSkin.classic,
-    this.dimmed = false,
-  }) : super(anchor: Anchor.topLeft);
-
-  final LudoColor color;
-
-  /// The skin the yard is drawn with.
-  final LudoBoardSkin skin;
-
-  /// Whether this is an empty seat's yard: drawn desaturated, with hollow
-  /// token slots.
-  bool dimmed;
-
-  @override
-  void render(Canvas canvas) {
-    final rect = Rect.fromLTWH(0, 0, size.x, size.y);
-    final style = skin.yard;
-    final seat = skin.seat(color);
-    final wash = dimmed ? style.dimmedMix : 0.0;
-    Color dim(Color value) =>
-        dimmed ? Color.lerp(value, style.dimmedColor, wash)! : value;
-    final base = dim(seat.base);
-
-    // Flush, solid-saturated quadrant fill (classic: square corners).
-    final yardPaint = Paint();
-    if (style.gradient) {
-      yardPaint.shader = LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [dim(seat.lightShade()), dim(seat.darkShade())],
-      ).createShader(rect);
-    } else {
-      yardPaint.color = base;
-    }
-    final cornerRadius = size.x * style.cornerRadiusFraction;
-    if (cornerRadius > 0) {
-      final rounded = RRect.fromRectAndRadius(
-        rect,
-        Radius.circular(cornerRadius),
-      );
-      canvas.drawRRect(rounded, yardPaint);
-      final border = style.border;
-      if (border != null) {
-        canvas.drawRRect(
-          rounded.deflate(size.x * style.borderFraction / 2),
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = size.x * style.borderFraction
-            ..color = dimmed ? border.withValues(alpha: 0.4) : border,
-        );
-      }
-    } else {
-      canvas.drawRect(rect, yardPaint);
-    }
-
-    // Inner yard panel: a ~4x4-cell square (one cell inset on every side of
-    // the 6x6 yard) holding the waiting-token slots.
-    final inset = size.x / 6;
-    final innerRect = rect.deflate(inset);
-    final innerRRect = RRect.fromRectAndRadius(
-      innerRect,
-      Radius.circular(size.x * style.panelRadiusFraction),
-    );
-    final panel = style.panelSeatMix == 0
-        ? style.panelColor
-        : Color.lerp(style.panelColor, base, style.panelSeatMix)!;
-    canvas.drawRRect(innerRRect, Paint()..color = panel);
-    final panelBorder = style.panelBorder;
-    if (panelBorder != null) {
-      canvas.drawRRect(
-        innerRRect,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = size.x * 0.008
-          ..color = panelBorder,
-      );
-    }
-
-    final cellSize = size.x / 6;
-    final slotRadius = ludoYardSlotCircleRadius(cellSize);
-    final slotColor = style.slotColor;
-    var slotFill = slotColor == null
-        ? base
-        : Color.lerp(slotColor, base, style.slotSeatMix)!;
-    var slotRim = style.slotRimSeatMix == 0
-        ? style.slotRim
-        : Color.lerp(
-            style.slotRim,
-            dim(seat.lightShade()),
-            style.slotRimSeatMix,
-          )!;
-    if (dimmed) {
-      slotFill = slotFill.withValues(alpha: 0.35);
-      slotRim = slotRim.withValues(alpha: 0.5);
-    }
-    for (var slot = 0; slot < 4; slot++) {
-      final (row, col) = ludoYardSlotGrid(color, slot);
-      final corner = ludoYardCorner[color]!;
-      final localCenter = Offset(
-        (col - corner.$2 + 0.5) * cellSize,
-        (row - corner.$1 + 0.5) * cellSize,
-      );
-      canvas.drawCircle(localCenter, slotRadius, Paint()..color = slotFill);
-      canvas.drawCircle(
-        localCenter,
-        slotRadius,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = slotRadius * style.slotRimFraction
-          ..color = slotRim,
-      );
-    }
   }
 }
 
@@ -520,6 +414,28 @@ class LudoBoardComponent extends PositionComponent {
     frame = LudoBoardFrameComponent(skin: _skin)..size = size.clone();
 
     addAll([...trackCells, ...homeStretchCells, ...yards, frame!]);
+  }
+
+  /// A rounded frame ([LudoFrameStyle.radiusFraction]) clips every cell and
+  /// yard to the rounded board, so a square yard corner never pokes out
+  /// past a rounded board corner.
+  @override
+  void renderChild(Canvas canvas, Component child) {
+    final radius = size.x * _skin.frame.radiusFraction;
+    if (radius <= 0) {
+      super.renderChild(canvas, child);
+      return;
+    }
+    canvas
+      ..save()
+      ..clipRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, 0, size.x, size.y),
+          Radius.circular(radius),
+        ),
+      );
+    super.renderChild(canvas, child);
+    canvas.restore();
   }
 
   @override

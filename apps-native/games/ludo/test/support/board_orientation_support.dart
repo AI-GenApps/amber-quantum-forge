@@ -12,6 +12,7 @@ import 'package:flame/game.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/src/game/ludo_board_geometry.dart';
 import 'package:ludo/src/game/ludo_board_skin.dart';
 import 'package:ludo/src/game/ludo_game.dart';
 import 'package:ludo/src/screens/board_layouts/corner_pods_pod.dart';
@@ -58,9 +59,17 @@ const unturnedYard = {
   return (0.5 + x, 0.5 + y);
 }
 
-/// The grid cell `(row, col)` center as board fractions.
-(double, double) cellFraction((int, int) cell) =>
-    ((cell.$2 + 0.5) / 15, (cell.$1 + 0.5) / 15);
+/// The grid cell `(row, col)` center as board fractions. A yard token slot is
+/// pulled toward its yard's center by [yardSlotSpread] (a skin's tucked-in
+/// pockets; `1` keeps the plain cell center).
+(double, double) cellFraction((int, int) cell, {double yardSlotSpread = 1}) {
+  final center = ludoCellCenterWithSlotSpread(
+    cell,
+    const Rect.fromLTWH(0, 0, 1, 1),
+    yardSlotSpread,
+  );
+  return (center.dx, center.dy);
+}
 
 /// The quarter turns that carry [color]'s yard to the bottom-left of a
 /// square board (the bottom apex of a diamond), found by search.

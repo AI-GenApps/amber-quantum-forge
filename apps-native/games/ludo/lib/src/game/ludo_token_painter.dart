@@ -12,12 +12,14 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import 'ludo_skin_styles.dart';
+import 'ludo_token_shapes.dart';
 
 /// Draws one Ludo token's art into [rect] on [canvas]. By default
 /// ([LudoTokenShape.pin]) a glossy 3D pin/map-marker silhouette — a rounded
 /// teardrop shape with a circular head — rather than a flat disc, per task
-/// 12c's Context/Decisions; a [LudoTokenStyle] can swap in a round disc or a
-/// faceted gem.
+/// 12c's Context/Decisions; a [LudoTokenStyle] can swap in a round disc, a
+/// faceted gem, or one of the `ludo_token_shapes.dart` silhouettes (flat
+/// coin, jewel disc, crystal bell pawn, glossy orb).
 ///
 /// Concrete requirements for the default pin (checked by golden test, not
 /// opinion — see task 04 and 12c's acceptance criteria): (1) a non-circular
@@ -72,6 +74,26 @@ abstract final class LudoTokenPainter {
           darkColor,
           outline,
         );
+      case LudoTokenShape.ringDisc ||
+          LudoTokenShape.jewel ||
+          LudoTokenShape.bellPawn ||
+          LudoTokenShape.orb:
+        final colors = LudoTokenColors(
+          base: baseColor,
+          light: lightColor,
+          dark: darkColor,
+          outline: outline,
+        );
+        switch (style.shape) {
+          case LudoTokenShape.ringDisc:
+            LudoTokenShapes.paintRingDisc(canvas, rect, style, colors);
+          case LudoTokenShape.jewel:
+            LudoTokenShapes.paintJewel(canvas, rect, style, colors);
+          case LudoTokenShape.bellPawn:
+            LudoTokenShapes.paintBellPawn(canvas, rect, style, colors);
+          default:
+            LudoTokenShapes.paintOrb(canvas, rect, style, colors);
+        }
     }
   }
 

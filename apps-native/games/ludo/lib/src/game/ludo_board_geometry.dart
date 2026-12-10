@@ -178,3 +178,28 @@ Rect ludoCellRectAt((int, int) gridCell, Rect boardRect) {
 /// [boardRect].
 Offset ludoCellCenterAt((int, int) gridCell, Rect boardRect) =>
     ludoCellRectAt(gridCell, boardRect).center;
+
+/// Like [ludoCellCenterAt], but a yard token slot is pulled toward the
+/// middle of its yard: the slot's offset from the yard center is multiplied
+/// by [yardSlotSpread] (`1` keeps the cell center). Any other cell is
+/// returned unchanged. Lets a skin tuck the waiting tokens in toward the
+/// middle of the yard panel without moving the rules-facing grid slots.
+Offset ludoCellCenterWithSlotSpread(
+  (int, int) gridCell,
+  Rect boardRect,
+  double yardSlotSpread,
+) {
+  final center = ludoCellCenterAt(gridCell, boardRect);
+  if (yardSlotSpread == 1) return center;
+  for (final color in LudoColor.values) {
+    if (!_yardSlotsByColor[color]!.contains(gridCell)) continue;
+    final corner = ludoYardCorner[color]!;
+    final cellSize = boardRect.width / ludoGridSize;
+    final yardCenter = Offset(
+      boardRect.left + (corner.$2 + 3) * cellSize,
+      boardRect.top + (corner.$1 + 3) * cellSize,
+    );
+    return yardCenter + (center - yardCenter) * yardSlotSpread;
+  }
+  return center;
+}

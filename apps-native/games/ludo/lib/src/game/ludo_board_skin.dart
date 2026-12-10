@@ -16,6 +16,7 @@ import 'package:ludo_rules/ludo_rules.dart' show LudoColor;
 import '../theme/ludo_theme_tokens.dart';
 import 'ludo_skin_styles.dart';
 import 'skins/astral_diamond_skin.dart';
+import 'skins/corner_pods_skin.dart';
 import 'skins/orbit_arena_skin.dart';
 import 'skins/vortex_tabletop_skin.dart';
 
@@ -79,6 +80,7 @@ class LudoBoardSkin {
   /// Every skin the game ships, in picker order.
   static const List<LudoBoardSkin> all = [
     classic,
+    cornerPods,
     orbitArena,
     vortexTabletop,
     astralDiamond,
@@ -96,6 +98,9 @@ class LudoBoardSkin {
       LudoColor.blue: LudoSeatStyle(base: LudoThemeTokens.seatBlue),
     },
   );
+
+  /// See `skins/corner_pods_skin.dart`.
+  static const LudoBoardSkin cornerPods = cornerPodsSkin;
 
   /// See `skins/orbit_arena_skin.dart`.
   static const LudoBoardSkin orbitArena = orbitArenaSkin;

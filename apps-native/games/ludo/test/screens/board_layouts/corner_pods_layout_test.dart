@@ -201,7 +201,7 @@ void main() {
     final layout = LudoBoardLayoutSetting();
     await _pumpScreen(tester, config: _fourPlayers, ids: _ids, layout: layout);
     final game = _game(tester);
-    expect(game.skin, LudoBoardSkin.classic);
+    expect(game.skin, LudoBoardSkin.cornerPods);
 
     layout.value = LudoBoardLayout.orbitArena;
     await _pumpGame(tester);

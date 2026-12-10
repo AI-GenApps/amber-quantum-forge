@@ -124,7 +124,11 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
     final enabled = _isTokenTappableOnline(color, tokenId);
     // The view-mapped cell center plus the stack fan-out (kept
     // screen-axis-aligned, as tokens stay upright).
-    final center = placement.centerIn(boardRect, view: view);
+    final center = placement.centerIn(
+      boardRect,
+      view: view,
+      yardSlotSpread: _game.skin.yard.slotSpread,
+    );
     final stacked =
         placement.stackOffset.x != 0 || placement.stackOffset.y != 0;
     // Stacked tokens are fanned 0.22 cell apart, so a full pin-sized target

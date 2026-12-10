@@ -8,7 +8,8 @@ import 'package:ludo_rules/ludo_rules.dart' show LudoColor;
 import '../ludo_board_skin.dart';
 
 /// Vortex Tabletop: a sculpted midnight-and-gold slab with a bevelled,
-/// raised 2.5D feel, deep-blue track and bright gold-rimmed pin tokens.
+/// raised 2.5D feel, deep-blue track, tinted yards with dashed pockets and crystal bell
+/// pawns on gold pedestals.
 /// Palette from the first direction of the board-layouts `agy.html`.
 const LudoBoardSkin vortexTabletopSkin = LudoBoardSkin(
   name: 'vortexTabletop',
@@ -58,17 +59,28 @@ const LudoBoardSkin vortexTabletopSkin = LudoBoardSkin(
   ),
   yard: LudoYardStyle(
     gradient: true,
-    cornerRadiusFraction: 0.05,
-    panelColor: Color(0xFF060E26),
-    panelSeatMix: 0.2,
-    panelRadiusFraction: 0.05,
-    panelBorder: Color(0x66FDE047),
-    slotColor: Color(0xFF0A173B),
-    slotSeatMix: 0.3,
-    slotRim: Color(0xFFFDE047),
-    slotRimSeatMix: 0.35,
-    slotRimFraction: 0.1,
-    border: Color(0x99FEF08A),
+    cornerRadiusFraction: 0.078,
+    // A bright seat-colored frame around a dark panel that is tinted with
+    // the seat's own color (never a fixed black).
+    panelColor: Color(0xFF030914),
+    panelSeatMix: 0.27,
+    panelRadiusFraction: 0.078,
+    panelInsetFraction: 0.09,
+    panelBorder: Color(0x8CFFFFFF),
+    panelBorderSeatMix: 1,
+    panelBorderFraction: 0.009,
+    // Dashed pockets in the seat color over a slightly lighter glass fill.
+    pocket: LudoYardPocket.dashedRing,
+    slotColor: Color(0xFF030914),
+    slotSeatMix: 0.36,
+    slotRim: Color(0xB3FFFFFF),
+    slotRimSeatMix: 1,
+    slotRimFraction: 0.09,
+    slotDiameterFraction: 1.46,
+    slotSpread: 0.74,
+    border: Color(0xE6FFFFFF),
+    borderSeatMix: 1,
+    borderFraction: 0.012,
     // An empty seat sinks into low-contrast midnight glass.
     dimmedColor: Color(0xFF0B1636),
     dimmedMix: 0.88,
@@ -89,15 +101,16 @@ const LudoBoardSkin vortexTabletopSkin = LudoBoardSkin(
     hubRadiusFraction: 0.62,
   ),
   token: LudoTokenStyle(
-    shape: LudoTokenShape.pin,
+    shape: LudoTokenShape.bellPawn,
     lighten: 0.35,
     darken: 0.2,
-    outlineColor: Color(0xFF0A173B),
-    outlineFraction: 0.06,
-    shadowColor: Color(0x99030712),
-    shadowBlur: 5,
+    outlineColor: Color(0xE6FFFFFF),
+    outlineFraction: 0.05,
+    shadowColor: Color(0x94030712),
+    shadowBlur: 3,
     shine: Color(0xB3FFFFFF),
-    rimColor: Color(0xFFFEF08A),
+    pedestalColor: Color(0xFFF59E0B),
+    glyphColor: Color(0xFFFEF08A),
   ),
   dice: LudoDiceStyle(
     bodyTop: Color(0xFFFFFDF5),
@@ -109,4 +122,5 @@ const LudoBoardSkin vortexTabletopSkin = LudoBoardSkin(
   ),
   legalMoveColor: Color(0xFFFDE047),
   legalMoveGlow: Color(0x66FDE047),
+  legalMoveRadiusFraction: 0.5,
 );

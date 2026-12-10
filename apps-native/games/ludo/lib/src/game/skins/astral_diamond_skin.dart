@@ -8,7 +8,7 @@ import 'package:ludo_rules/ludo_rules.dart' show LudoColor;
 import '../ludo_board_skin.dart';
 
 /// Astral Diamond: a starlight-porcelain board in a gold-trimmed navy
-/// bezel with gem-like faceted tokens. Palette from the second direction
+/// bezel with glossy orb tokens ringed like little planets. Palette from the second direction
 /// of the board-layouts `agy.html`.
 const LudoBoardSkin astralDiamondSkin = LudoBoardSkin(
   name: 'astralDiamond',
@@ -61,17 +61,24 @@ const LudoBoardSkin astralDiamondSkin = LudoBoardSkin(
   yard: LudoYardStyle(
     gradient: true,
     cornerRadiusFraction: 0.1,
-    panelColor: Color(0xFF050B24),
-    panelSeatMix: 0.18,
+    // A glossy seat-colored frame around deep glass tinted with the seat's
+    // own color (never a fixed black).
+    panelColor: Color(0xFF030710),
+    panelSeatMix: 0.27,
     panelRadiusFraction: 0.09,
-    panelBorder: Color(0x8CFFFFFF),
-    slotColor: Color(0xFF050B24),
-    slotSeatMix: 0.34,
-    slotRim: Color(0xFFFFFFFF),
-    slotRimSeatMix: 0.4,
-    slotRimFraction: 0.1,
-    border: Color(0xCCFFFFFF),
-    borderFraction: 0.014,
+    panelInsetFraction: 0.1,
+    // Soft dashed pockets in the seat color.
+    pocket: LudoYardPocket.dashedRing,
+    slotColor: Color(0xFF030710),
+    slotSeatMix: 0.36,
+    slotRim: Color(0x99FFFFFF),
+    slotRimSeatMix: 1,
+    slotRimFraction: 0.07,
+    slotDiameterFraction: 1.3,
+    slotSpread: 0.74,
+    border: Color(0xE6FFFFFF),
+    borderSeatMix: 0.85,
+    borderFraction: 0.016,
   ),
   frame: LudoFrameStyle(
     color: Color(0xFFFBBF24),
@@ -88,14 +95,15 @@ const LudoBoardSkin astralDiamondSkin = LudoBoardSkin(
     hubRadiusFraction: 0.6,
   ),
   token: LudoTokenStyle(
-    shape: LudoTokenShape.gem,
+    shape: LudoTokenShape.orb,
     lighten: 0.4,
     darken: 0.25,
-    outlineFraction: 0.05,
+    outlineFraction: 0.035,
     shadowColor: Color(0x73020617),
     shadowBlur: 3,
-    shine: Color(0xCCFFFFFF),
+    shine: Color(0xE6FFFFFF),
     rimColor: Color(0xCCFFFFFF),
+    orbitRing: true,
   ),
   dice: LudoDiceStyle(
     bodyTop: Color(0xFFFFFFFF),
@@ -107,5 +115,5 @@ const LudoBoardSkin astralDiamondSkin = LudoBoardSkin(
   ),
   legalMoveColor: Color(0xFFFBBF24),
   legalMoveGlow: Color(0x66FBBF24),
-  legalMoveRadiusFraction: 0.58,
+  legalMoveRadiusFraction: 0.54,
 );
