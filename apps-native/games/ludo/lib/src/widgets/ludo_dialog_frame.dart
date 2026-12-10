@@ -42,7 +42,10 @@ class LudoDialogFrame extends StatelessWidget {
                 ),
                 const SizedBox(height: LudoThemeTokens.spaceMd),
               ],
-              child,
+              // Flexible so a tall [child] (e.g. a `Column` with its own
+              // scrolling `Flexible` body) is bounded by the dialog's
+              // available height instead of overflowing it.
+              Flexible(child: child),
             ],
           ),
         ),

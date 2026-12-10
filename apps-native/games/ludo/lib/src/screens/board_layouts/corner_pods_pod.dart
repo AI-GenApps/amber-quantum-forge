@@ -141,35 +141,37 @@ class SeatPod extends StatelessWidget {
           _PodAvatar(data: data, accent: accent),
           const SizedBox(width: 8),
           Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  data.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: LudoTextStyles.bodyStrong.copyWith(
-                    fontSize: 14,
-                    height: 1.05,
+            child: LudoScaleDownToFit(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    data.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LudoTextStyles.bodyStrong.copyWith(
+                      fontSize: 14,
+                      height: 1.05,
+                    ),
                   ),
-                ),
-                Text(
-                  _statusLine,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: LudoTextStyles.caption.copyWith(
-                    fontSize: 11,
-                    height: 1.15,
-                    fontWeight: FontWeight.w800,
-                    color: data.isActive
-                        ? const Color(0xFFFFE9A8)
-                        : const Color(0xFFAAB4DD),
+                  Text(
+                    _statusLine,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LudoTextStyles.caption.copyWith(
+                      fontSize: 11,
+                      height: 1.15,
+                      fontWeight: FontWeight.w800,
+                      color: data.isActive
+                          ? const Color(0xFFFFE9A8)
+                          : const Color(0xFFAAB4DD),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 3),
-                _HomeDots(count: data.tokensHome, color: accent),
-              ],
+                  const SizedBox(height: 3),
+                  _HomeDots(count: data.tokensHome, color: accent),
+                ],
+              ),
             ),
           ),
           if (data.lastRoll != null) ...[
@@ -205,31 +207,33 @@ class SeatPod extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Empty seat',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: LudoTextStyles.bodyStrong.copyWith(
-                    fontSize: 14,
-                    height: 1.05,
-                    color: const Color(0xFF7D8BC9),
+            child: LudoScaleDownToFit(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Empty seat',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LudoTextStyles.bodyStrong.copyWith(
+                      fontSize: 14,
+                      height: 1.05,
+                      color: const Color(0xFF7D8BC9),
+                    ),
                   ),
-                ),
-                Text(
-                  '2-player game',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: LudoTextStyles.caption.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF56669F),
+                  Text(
+                    '2-player game',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LudoTextStyles.caption.copyWith(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF56669F),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],

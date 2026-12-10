@@ -228,23 +228,36 @@ class _MetaLine extends StatelessWidget {
       height: height,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 18),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(_table, key: const Key('orbit-meta-table'), style: style),
-            Container(
-              key: const Key('orbit-meta-mode'),
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(5),
-                border: Border.all(color: orbitLine),
+        child: LudoScaleDownToFit(
+          alignment: Alignment.center,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Flexible(
+                child: Text(
+                  _table,
+                  key: const Key('orbit-meta-table'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: style,
+                ),
               ),
-              child: Text(
-                _mode,
-                style: style.copyWith(fontSize: 8, letterSpacing: 1),
+              const SizedBox(width: 8),
+              Container(
+                key: const Key('orbit-meta-mode'),
+                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(5),
+                  border: Border.all(color: orbitLine),
+                ),
+                child: Text(
+                  _mode,
+                  maxLines: 1,
+                  style: style.copyWith(fontSize: 8, letterSpacing: 1),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -366,40 +379,42 @@ class _Dock extends StatelessWidget {
           ),
           const SizedBox(width: 14),
           Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  _headline,
-                  key: data.feedMessage == null
-                      ? null
-                      : const Key('board-feed'),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: LudoTextStyles.bodyStrong.copyWith(
-                    fontSize: 18,
-                    height: 1.1,
-                    fontWeight: FontWeight.w900,
-                    letterSpacing: -0.5,
-                    color: const Color(0xFF25354C),
+            child: LudoScaleDownToFit(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    _headline,
+                    key: data.feedMessage == null
+                        ? null
+                        : const Key('board-feed'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: LudoTextStyles.bodyStrong.copyWith(
+                      fontSize: 18,
+                      height: 1.1,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: -0.5,
+                      color: const Color(0xFF25354C),
+                    ),
                   ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  _status,
-                  key: const Key('orbit-dock-status'),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: LudoTextStyles.caption.copyWith(
-                    fontSize: 9,
-                    height: 1.2,
-                    letterSpacing: 0.6,
-                    fontWeight: FontWeight.w800,
-                    color: const Color(0xFF615333),
+                  const SizedBox(height: 3),
+                  Text(
+                    _status,
+                    key: const Key('orbit-dock-status'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: LudoTextStyles.caption.copyWith(
+                      fontSize: 9,
+                      height: 1.2,
+                      letterSpacing: 0.6,
+                      fontWeight: FontWeight.w800,
+                      color: const Color(0xFF615333),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],

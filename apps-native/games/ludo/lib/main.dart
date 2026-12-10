@@ -8,6 +8,8 @@ import 'src/net/ludo_deep_link_bootstrap.dart' show wireLudoDeepLinks;
 import 'src/net/ludo_firebase_gateway.dart' show ensureLudoFirebaseInitialized;
 import 'src/state/ludo_board_layout_setting.dart';
 import 'src/state/ludo_settings_store.dart';
+import 'src/state/ludo_sound_settings.dart';
+import 'src/state/reduced_motion_setting.dart';
 import 'src/telemetry/ludo_crash_reporter.dart'
     show LudoCrashReporting, createLudoCrashReporter;
 
@@ -41,18 +43,33 @@ Future<void> main() async {
   // request). Same "never throws, never gates startup" contract: with ads
   // unconfigured or on an unsupported platform this is a no-op.
   unawaited(prepareLudoAdsConsent());
-  // Load the persisted board layout before the first frame so a returning
-  // player never sees a flash of the default layout. Never throws and never
-  // blocks startup on failure: a missing/corrupt save leaves Corner Pods.
+  // Load the persisted settings (board layout, sound/music/vibration and
+  // reduced motion) before the first frame so a returning player never sees
+  // a flash of the defaults, and so every later Settings save starts from
+  // the stored values rather than overwriting them. Never throws and never
+  // blocks startup on failure: a missing/corrupt save leaves the defaults.
   final boardLayout = LudoBoardLayoutSetting();
+  final soundSettings = LudoSoundSettings();
+  final reducedMotion = ReducedMotionSetting();
   LudoSettingsStore? settingsStore;
   try {
     settingsStore = await LudoSettingsStore.production();
-    await settingsStore.loadBoardLayout(boardLayout);
+    await settingsStore.load(
+      soundSettings,
+      reducedMotion,
+      boardLayout: boardLayout,
+    );
   } on Object {
-    // Keep the default layout; persistence stays best-effort.
+    // Keep the defaults; persistence stays best-effort.
   }
-  runApp(LudoApp(boardLayout: boardLayout, settingsStore: settingsStore));
+  runApp(
+    LudoApp(
+      boardLayout: boardLayout,
+      soundSettings: soundSettings,
+      reducedMotion: reducedMotion,
+      settingsStore: settingsStore,
+    ),
+  );
 }
 
 /// Initializes Firebase, then (only if that succeeded) swaps the real

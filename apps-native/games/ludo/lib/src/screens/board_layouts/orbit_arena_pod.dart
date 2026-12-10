@@ -178,11 +178,16 @@ class OrbitSeatPod extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Text(
-                        '${data.tokensHome}/4 home',
-                        key: const Key('pod-home-count'),
-                        style: _footStyle(orbitMuted),
+                      Flexible(
+                        child: Text(
+                          '${data.tokensHome}/4 home',
+                          key: const Key('pod-home-count'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: _footStyle(orbitMuted),
+                        ),
                       ),
+                      const SizedBox(width: 4),
                       if (seconds != null)
                         Row(
                           key: const Key('orbit-pod-countdown'),
@@ -204,10 +209,14 @@ class OrbitSeatPod extends StatelessWidget {
                           ],
                         )
                       else if (data.lastRoll != null)
-                        Text(
-                          'LAST ROLL',
-                          style: _footStyle(orbitMuted)
-                              .copyWith(letterSpacing: 0.6),
+                        Flexible(
+                          child: Text(
+                            'LAST ROLL',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: _footStyle(orbitMuted)
+                                .copyWith(letterSpacing: 0.6),
+                          ),
                         ),
                     ],
                   ),

@@ -61,9 +61,22 @@ class _Pocket extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(title, style: astralText(8, titleColor, ls: 0.6)),
-              if (trailing != null)
-                Text(trailing!, style: astralText(8, const Color(0xFFFEF08A))),
+              Flexible(
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: astralText(8, titleColor, ls: 0.6),
+                ),
+              ),
+              if (trailing != null) ...[
+                const SizedBox(width: 4),
+                Text(
+                  trailing!,
+                  maxLines: 1,
+                  style: astralText(8, const Color(0xFFFEF08A)),
+                ),
+              ],
             ],
           ),
           const SizedBox(height: 4),

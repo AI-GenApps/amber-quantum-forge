@@ -40,7 +40,7 @@ import '../net/ludo_online_controller.dart';
 import '../net/ludo_online_preview_mode.dart' show LudoOnlinePreviewMode;
 import '../net/ludo_preview_online.dart' show createLudoPreviewOnlineClient;
 import '../net/ludo_wire_json.dart' show LudoApiException;
-import '../state/ludo_board_layout_scope.dart';
+import '../state/ludo_settings_scope.dart';
 import '../state/ludo_daily_reward_state.dart';
 import '../state/ludo_local_save.dart';
 import '../state/ludo_profile_settings.dart';
@@ -114,13 +114,14 @@ Future<void> startLudoLocalMatch(
     ruleset: config.ruleset.id,
     seatCount: config.playerCount,
   );
-  final layoutScope = LudoBoardLayoutScope.read(context);
+  final layoutScope = LudoSettingsScope.read(context);
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => GameBoardScreen(
         config: config,
         seatIdentities: _defaultSeatIdentities(config),
-        soundSettings: LudoSoundSettings(),
+        soundSettings: layoutScope?.soundSettings ?? LudoSoundSettings(),
+        reducedMotion: layoutScope?.reducedMotion,
         boardLayout: layoutScope?.boardLayout,
         settingsStore: layoutScope?.store,
         telemetry: telemetry,
@@ -241,13 +242,14 @@ Future<void> _launchOnlineMatch(
     'state board match=${ready.matchId} seat=${ready.localSeat} '
     'status=${ready.wireMatchState.status.name}',
   );
-  final layoutScope = LudoBoardLayoutScope.read(context);
+  final layoutScope = LudoSettingsScope.read(context);
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => GameBoardScreen(
         config: config,
         seatIdentities: identities,
-        soundSettings: LudoSoundSettings(),
+        soundSettings: layoutScope?.soundSettings ?? LudoSoundSettings(),
+        reducedMotion: layoutScope?.reducedMotion,
         boardLayout: layoutScope?.boardLayout,
         settingsStore: layoutScope?.store,
         initialState: ludoEngineStateFromWire(ready.wireMatchState),
@@ -731,12 +733,11 @@ class HomeLobbyScreen extends StatefulWidget {
 
 class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     with WidgetsBindingObserver {
-  /// The toggle state the lobby's Settings screen edits. Hydrated from the
-  /// settings store before the screen opens so saving never overwrites the
-  /// persisted values with defaults.
-  final LudoSoundSettings _settingsSound = LudoSoundSettings();
-  final ReducedMotionSetting _settingsReducedMotion = ReducedMotionSetting();
-  bool _settingsHydrated = false;
+  /// Fallback toggle state for the lobby's Settings screen when no
+  /// [LudoSettingsScope] is installed (widget tests that pump the lobby
+  /// directly). In the app the scope's single loaded instances are used.
+  final LudoSoundSettings _fallbackSound = LudoSoundSettings();
+  final ReducedMotionSetting _fallbackReducedMotion = ReducedMotionSetting();
 
   LudoLocalSave? _resolvedSave;
   LudoLocalMatchSave? _loadedMatch;
@@ -1081,23 +1082,17 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     );
   }
 
-  /// Opens [SettingsScreen] from the header's gear, with the shared board
-  /// layout and settings store from [LudoBoardLayoutScope] (as the pause
-  /// dialog does from a match).
+  /// Opens [SettingsScreen] from the header's gear, with the shared, already
+  /// loaded settings and store from [LudoSettingsScope] (as the pause dialog
+  /// does from a match), so a toggle never saves defaults over stored values.
   Future<void> _openSettings() async {
-    final scope = LudoBoardLayoutScope.read(context);
-    final store = scope?.store;
-    if (store != null && !_settingsHydrated) {
-      _settingsHydrated = true;
-      await store.load(_settingsSound, _settingsReducedMotion);
-      if (!mounted) return;
-    }
+    final scope = LudoSettingsScope.read(context);
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => SettingsScreen(
-          soundSettings: _settingsSound,
-          reducedMotion: _settingsReducedMotion,
-          store: store,
+          soundSettings: scope?.soundSettings ?? _fallbackSound,
+          reducedMotion: scope?.reducedMotion ?? _fallbackReducedMotion,
+          store: scope?.store,
           telemetry: widget.telemetry,
           authController: _onlineClient?.authController,
           wallet: _wallet,
@@ -1115,13 +1110,14 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     final loaded = _loadedMatch;
     final save = _resolvedSave;
     if (loaded == null || save == null) return;
-    final layoutScope = LudoBoardLayoutScope.read(context);
+    final layoutScope = LudoSettingsScope.read(context);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => GameBoardScreen(
           config: loaded.config,
           seatIdentities: loaded.seatIdentities,
-          soundSettings: LudoSoundSettings(),
+          soundSettings: layoutScope?.soundSettings ?? LudoSoundSettings(),
+          reducedMotion: layoutScope?.reducedMotion,
           boardLayout: layoutScope?.boardLayout,
           settingsStore: layoutScope?.store,
           initialState: loaded.state,

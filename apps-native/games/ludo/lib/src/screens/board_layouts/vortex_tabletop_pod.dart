@@ -437,50 +437,54 @@ class _HomePips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      key: const Key('pod-home-pips'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < 4; i++)
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: Transform.rotate(
-              angle: math.pi / 4,
-              child: Container(
-                width: 7,
-                height: 7,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  color: i < count ? color : const Color(0xFF0F204A),
-                  border: Border.all(
-                    color: i < count
-                        ? Colors.white.withValues(alpha: 0.85)
-                        : const Color(0xFF2A4684),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: Alignment.centerLeft,
+      child: Row(
+        key: const Key('pod-home-pips'),
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          for (var i = 0; i < 4; i++)
+            Padding(
+              padding: const EdgeInsets.only(right: 4),
+              child: Transform.rotate(
+                angle: math.pi / 4,
+                child: Container(
+                  width: 7,
+                  height: 7,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(2),
+                    color: i < count ? color : const Color(0xFF0F204A),
+                    border: Border.all(
+                      color: i < count
+                          ? Colors.white.withValues(alpha: 0.85)
+                          : const Color(0xFF2A4684),
+                    ),
+                    boxShadow: i < count
+                        ? [
+                            BoxShadow(
+                              color: color.withValues(alpha: 0.8),
+                              blurRadius: 5,
+                            ),
+                          ]
+                        : null,
                   ),
-                  boxShadow: i < count
-                      ? [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.8),
-                            blurRadius: 5,
-                          ),
-                        ]
-                      : null,
                 ),
               ),
             ),
+          Text(
+            '$count/4',
+            style: LudoTextStyles.caption.copyWith(
+              fontSize: 9.5,
+              height: 1,
+              fontWeight: FontWeight.w800,
+              color: count > 0
+                  ? const Color(0xFFFEF08A)
+                  : const Color(0xFF94A3B8),
+            ),
           ),
-        Text(
-          '$count/4',
-          style: LudoTextStyles.caption.copyWith(
-            fontSize: 9.5,
-            height: 1,
-            fontWeight: FontWeight.w800,
-            color: count > 0
-                ? const Color(0xFFFEF08A)
-                : const Color(0xFF94A3B8),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

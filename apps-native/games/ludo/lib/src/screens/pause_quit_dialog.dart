@@ -123,81 +123,107 @@ class PauseQuitDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            AnimatedBuilder(
-              animation: soundSettings,
-              builder: (context, _) {
-                return Column(
+            // The toggles, layout picker and Settings link scroll within the
+            // dialog's available height so Resume/Quit below stay visible
+            // and reachable on short screens (320x568, system bars, large
+            // text).
+            Flexible(
+              child: SingleChildScrollView(
+                key: const Key('pause-dialog-scroll'),
+                child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _PauseDialogSwitch(
-                      keyValue: 'pause-dialog-sound-switch',
-                      label: 'Sound',
-                      value: soundSettings.soundEnabled,
-                      onChanged: (value) {
-                        soundSettings.soundEnabled = value;
-                        telemetryRecorder.settingsChanged(toggle: 'sound');
+                    AnimatedBuilder(
+                      animation: soundSettings,
+                      builder: (context, _) {
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _PauseDialogSwitch(
+                              keyValue: 'pause-dialog-sound-switch',
+                              label: 'Sound',
+                              value: soundSettings.soundEnabled,
+                              onChanged: (value) {
+                                soundSettings.soundEnabled = value;
+                                telemetryRecorder.settingsChanged(
+                                  toggle: 'sound',
+                                );
+                              },
+                            ),
+                            _PauseDialogSwitch(
+                              keyValue: 'pause-dialog-music-switch',
+                              label: 'Music',
+                              value: soundSettings.musicEnabled,
+                              onChanged: (value) {
+                                soundSettings.musicEnabled = value;
+                                telemetryRecorder.settingsChanged(
+                                  toggle: 'music',
+                                );
+                              },
+                            ),
+                            _PauseDialogSwitch(
+                              keyValue: 'pause-dialog-vibration-switch',
+                              label: 'Vibration',
+                              value: soundSettings.vibrationEnabled,
+                              onChanged: (value) {
+                                soundSettings.vibrationEnabled = value;
+                                telemetryRecorder.settingsChanged(
+                                  toggle: 'vibration',
+                                );
+                              },
+                            ),
+                          ],
+                        );
                       },
                     ),
-                    _PauseDialogSwitch(
-                      keyValue: 'pause-dialog-music-switch',
-                      label: 'Music',
-                      value: soundSettings.musicEnabled,
-                      onChanged: (value) {
-                        soundSettings.musicEnabled = value;
-                        telemetryRecorder.settingsChanged(toggle: 'music');
-                      },
-                    ),
-                    _PauseDialogSwitch(
-                      keyValue: 'pause-dialog-vibration-switch',
-                      label: 'Vibration',
-                      value: soundSettings.vibrationEnabled,
-                      onChanged: (value) {
-                        soundSettings.vibrationEnabled = value;
-                        telemetryRecorder.settingsChanged(toggle: 'vibration');
-                      },
-                    ),
-                  ],
-                );
-              },
-            ),
-            const SizedBox(height: LudoThemeTokens.spaceMd),
-            if (boardLayout != null) ...[
-              LudoBoardLayoutCompactPicker(
-                setting: boardLayout!,
-                onChanged: (_) {
-                  settingsStore?.saveBoardLayout(boardLayout!);
-                  telemetryRecorder.settingsChanged(toggle: 'board_layout');
-                },
-              ),
-              const SizedBox(height: LudoThemeTokens.spaceMd),
-            ],
-            if (reducedMotion != null) ...[
-              Semantics(
-                button: true,
-                label: 'Settings',
-                excludeSemantics: true,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: _minTapTarget),
-                  child: TextButton(
-                    key: const Key('pause-dialog-settings-button'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => SettingsScreen(
-                          soundSettings: soundSettings,
-                          reducedMotion: reducedMotion!,
-                          store: settingsStore,
-                          telemetry: telemetry,
-                          wallet: wallet,
-                          boardLayout: boardLayout,
+                    const SizedBox(height: LudoThemeTokens.spaceMd),
+                    if (boardLayout != null) ...[
+                      LudoBoardLayoutCompactPicker(
+                        setting: boardLayout!,
+                        onChanged: (_) {
+                          settingsStore?.saveBoardLayout(boardLayout!);
+                          telemetryRecorder.settingsChanged(
+                            toggle: 'board_layout',
+                          );
+                        },
+                      ),
+                      const SizedBox(height: LudoThemeTokens.spaceMd),
+                    ],
+                    if (reducedMotion != null) ...[
+                      Semantics(
+                        button: true,
+                        label: 'Settings',
+                        excludeSemantics: true,
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: _minTapTarget,
+                          ),
+                          child: TextButton(
+                            key: const Key('pause-dialog-settings-button'),
+                            onPressed: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => SettingsScreen(
+                                  soundSettings: soundSettings,
+                                  reducedMotion: reducedMotion!,
+                                  store: settingsStore,
+                                  telemetry: telemetry,
+                                  wallet: wallet,
+                                  boardLayout: boardLayout,
+                                ),
+                              ),
+                            ),
+                            child: const Text('Settings'),
+                          ),
                         ),
                       ),
-                    ),
-                    child: const Text('Settings'),
-                  ),
+                      const SizedBox(height: LudoThemeTokens.spaceSm),
+                    ],
+                  ],
                 ),
               ),
-              const SizedBox(height: LudoThemeTokens.spaceSm),
-            ],
+            ),
+            const SizedBox(height: LudoThemeTokens.spaceSm),
             Semantics(
               button: true,
               label: 'Resume',

@@ -123,4 +123,60 @@ void main() {
     await store.loadBoardLayout(layout);
     expect(layout.value, LudoBoardLayout.vortexTabletop);
   });
+
+  group('corrupt saves', () {
+    // A file store throws a [FormatException] when the bytes on disk are not
+    // valid JSON; [MemorySaveStore] can only simulate that by throwing.
+    LudoSettingsStore corruptStore() => LudoSettingsStore(
+      saveStore: _CorruptReadSaveStore(),
+      appContext: runtimeAppContext(identity: ludoSettingsIdentity),
+    );
+
+    test('load treats an undecodable file as nothing saved', () async {
+      final sound = LudoSoundSettings();
+      final motion = ReducedMotionSetting();
+      final layout = LudoBoardLayoutSetting(layout: LudoBoardLayout.orbitArena);
+      await corruptStore().load(sound, motion, boardLayout: layout);
+      expect(sound.musicEnabled, isTrue);
+      expect(motion.value, isFalse);
+      expect(layout.value, LudoBoardLayout.orbitArena);
+      await corruptStore().loadBoardLayout(layout);
+      expect(layout.value, LudoBoardLayout.orbitArena);
+    });
+
+    test('save and saveBoardLayout recover over an undecodable file', () async {
+      final store = corruptStore();
+      await store.save(LudoSoundSettings(), ReducedMotionSetting());
+      await store.saveBoardLayout(LudoBoardLayoutSetting());
+      final saveStore = store.saveStore as _CorruptReadSaveStore;
+      expect(saveStore.writes, 2);
+    });
+  });
+
+  test('save carries over nothing when the saved board_layout is not a '
+      'string', () async {
+    final store = _store();
+    await _writeRaw(store, {'board_layout': 7});
+    await store.save(LudoSoundSettings(), ReducedMotionSetting());
+    final payload = (await store.saveStore.read(store.appContext))!.payload;
+    expect(payload.containsKey('board_layout'), isFalse);
+  });
+}
+
+/// A [SaveStore] whose reads throw a [FormatException], like a file store
+/// holding corrupt JSON; writes are only counted.
+class _CorruptReadSaveStore implements SaveStore {
+  int writes = 0;
+
+  @override
+  Future<SaveEnvelope?> read(AppContext context) async =>
+      throw const FormatException('corrupt settings file');
+
+  @override
+  Future<void> write(AppContext context, SaveEnvelope envelope) async {
+    writes++;
+  }
+
+  @override
+  Future<void> delete(AppContext context) async {}
 }

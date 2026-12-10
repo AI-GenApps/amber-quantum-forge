@@ -5,10 +5,12 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ludo/src/screens/home_lobby_screen.dart';
 import 'package:ludo/src/screens/settings_screen.dart';
-import 'package:ludo/src/state/ludo_board_layout_scope.dart';
+import 'package:ludo/src/state/ludo_settings_scope.dart';
 import 'package:ludo/src/state/ludo_board_layout_setting.dart';
 import 'package:ludo/src/widgets/ludo_board_layout_picker.dart';
 import 'package:ludo/src/state/ludo_profile_settings.dart';
+import 'package:ludo/src/state/ludo_sound_settings.dart';
+import 'package:ludo/src/state/reduced_motion_setting.dart';
 import 'package:ludo/src/widgets/ludo_panel.dart';
 
 import '../state/ludo_rewards_test_support.dart';
@@ -29,8 +31,10 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(useMaterial3: true),
-        builder: (context, child) => LudoBoardLayoutScope(
+        builder: (context, child) => LudoSettingsScope(
           boardLayout: setting,
+          soundSettings: LudoSoundSettings(),
+          reducedMotion: ReducedMotionSetting(),
           child: child ?? const SizedBox.shrink(),
         ),
         home: HomeLobbyScreen(profile: _testProfile()),

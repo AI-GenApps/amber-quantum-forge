@@ -349,12 +349,17 @@ class AstralLocalCard extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text(
-                          data.lastRoll == null
-                              ? 'NO ROLL YET'
-                              : 'LAST ROLL ${data.lastRoll}',
-                          style: astralText(9.5, style.lightShade(), ls: 0.5),
+                        Flexible(
+                          child: Text(
+                            data.lastRoll == null
+                                ? 'NO ROLL YET'
+                                : 'LAST ROLL ${data.lastRoll}',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: astralText(9.5, style.lightShade(), ls: 0.5),
+                          ),
                         ),
+                        const SizedBox(width: 4),
                         AstralDieSlot(
                           face: data.lastRoll,
                           size: 26,

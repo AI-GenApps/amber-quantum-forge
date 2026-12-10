@@ -2,10 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:platform_core/platform_core.dart';
 
 import 'screens/splash_screen.dart';
-import 'state/ludo_board_layout_scope.dart';
+import 'state/ludo_settings_scope.dart';
 import 'state/ludo_board_layout_setting.dart';
 import 'state/ludo_profile_settings.dart';
 import 'state/ludo_settings_store.dart';
+import 'state/ludo_sound_settings.dart';
 import 'state/reduced_motion_setting.dart';
 import 'telemetry/ludo_telemetry.dart';
 import 'theme/ludo_theme.dart';
@@ -33,6 +34,7 @@ final class LudoApp extends StatefulWidget {
     this.profileSettings,
     this.profileStore,
     this.reducedMotion,
+    this.soundSettings,
     this.telemetry,
     this.diceSeed,
     this.boardLayout,
@@ -48,11 +50,15 @@ final class LudoApp extends StatefulWidget {
   /// widget tests, which always pass one explicitly).
   final LudoProfileStore? profileStore;
 
-  /// Test seam threaded down to the onboarding tutorial screen's
-  /// `LudoGame`; see `screens/onboarding_tutorial_screen.dart`'s
-  /// `reducedMotion` doc. Defaults to a fresh (motion-enabled) setting in
-  /// production.
+  /// The one shared reduced-motion flag, already loaded from
+  /// [settingsStore] by `main`. Threaded to the onboarding screens and, via
+  /// [LudoSettingsScope], to every match and the Settings screen. Defaults
+  /// to a fresh (motion-enabled) setting.
   final ReducedMotionSetting? reducedMotion;
+
+  /// The one shared sound/music/vibration toggles, already loaded from
+  /// [settingsStore] by `main`. Defaults to a fresh all-enabled instance.
+  final LudoSoundSettings? soundSettings;
 
   /// Test seam: forwarded to [SplashScreen] and every screen beyond it.
   /// `null` (the default) resolves a fresh production [LudoTelemetry] at
@@ -81,17 +87,22 @@ final class LudoApp extends StatefulWidget {
 class _LudoAppState extends State<LudoApp> {
   late final LudoBoardLayoutSetting _boardLayout =
       widget.boardLayout ?? LudoBoardLayoutSetting();
+  late final LudoSoundSettings _soundSettings =
+      widget.soundSettings ?? LudoSoundSettings();
+  late final ReducedMotionSetting _reducedMotion =
+      widget.reducedMotion ?? ReducedMotionSetting();
 
   @override
   Widget build(BuildContext context) {
     final profileSettings = widget.profileSettings;
     final profileStore = widget.profileStore;
-    final reducedMotion = widget.reducedMotion;
     final telemetry = widget.telemetry;
     final diceSeed = widget.diceSeed;
     return MaterialApp(
-      builder: (context, child) => LudoBoardLayoutScope(
+      builder: (context, child) => LudoSettingsScope(
         boardLayout: _boardLayout,
+        soundSettings: _soundSettings,
+        reducedMotion: _reducedMotion,
         store: widget.settingsStore,
         child: child ?? const SizedBox.shrink(),
       ),
@@ -101,7 +112,7 @@ class _LudoAppState extends State<LudoApp> {
       home: SplashScreen(
         settings: profileSettings ?? LudoProfileSettings(),
         profileStore: profileStore,
-        reducedMotion: reducedMotion,
+        reducedMotion: _reducedMotion,
         telemetry: telemetry,
         diceSeed: diceSeed,
       ),

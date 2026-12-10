@@ -49,10 +49,15 @@ class LudoSettingsStore {
     );
   }
 
+  /// The saved payload, or `null` when nothing usable is saved: no file, a
+  /// failed envelope validation, or a corrupt file that cannot even be
+  /// decoded ([FormatException]) all count as "nothing saved".
   Future<Map<String, Object?>?> _readPayload() async {
     try {
       return (await saveStore.read(appContext))?.payload;
     } on SaveValidationException {
+      return null;
+    } on FormatException {
       return null;
     }
   }
@@ -104,9 +109,13 @@ class LudoSettingsStore {
     LudoBoardLayoutSetting? boardLayout,
     DateTime Function() now = DateTime.now,
   }) async {
-    final String? layoutName = boardLayout != null
-        ? boardLayout.value.name
-        : (await _readPayload())?['board_layout'] as String?;
+    final String? layoutName;
+    if (boardLayout != null) {
+      layoutName = boardLayout.value.name;
+    } else {
+      final carried = (await _readPayload())?['board_layout'];
+      layoutName = carried is String ? carried : null;
+    }
     final envelope = SaveEnvelope.create(
       context: appContext,
       schemaVersion: ludoSettingsSchemaVersion,

@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:ludo/src/screens/pause_quit_dialog.dart';
+import 'package:ludo/src/state/ludo_board_layout_setting.dart';
 import 'package:ludo/src/state/ludo_sound_settings.dart';
+import 'package:ludo/src/state/reduced_motion_setting.dart';
 
 Widget _wrap(Widget child) =>
     MaterialApp(theme: ThemeData(useMaterial3: true), home: child);
@@ -111,4 +113,66 @@ void main() {
     expect(quitCount, 1);
     expect(find.byType(PauseQuitDialog), findsNothing);
   });
+
+  // Regression: the compact board-layout picker pushed the dialog past the
+  // screen on short phones (63px at 360x640 with system bars, more at
+  // 320x568), cropping Resume/Quit. The body now scrolls above a fixed
+  // Resume/Quit footer.
+  for (final size in const [Size(320, 568), Size(360, 640)]) {
+    for (final scale in const [1.0, 1.3]) {
+      testWidgets(
+        'fits ${size.width.toInt()}x${size.height.toInt()} with system bars '
+        'at ${scale}x text; Resume/Quit stay reachable',
+        (tester) async {
+          tester.view.physicalSize = size;
+          tester.view.devicePixelRatio = 1;
+          tester.view.padding = const FakeViewPadding(top: 24, bottom: 48);
+          tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 48);
+          addTearDown(tester.view.reset);
+          var quit = 0;
+          await tester.pumpWidget(
+            MaterialApp(
+              theme: ThemeData(useMaterial3: true),
+              home: MediaQuery.withClampedTextScaling(
+                minScaleFactor: scale,
+                maxScaleFactor: scale,
+                child: Builder(
+                  builder: (context) => Scaffold(
+                    body: Center(
+                      child: TextButton(
+                        onPressed: () => showPauseQuitDialog(
+                          context,
+                          soundSettings: LudoSoundSettings(),
+                          reducedMotion: ReducedMotionSetting(),
+                          boardLayout: LudoBoardLayoutSetting(),
+                          onQuit: () => quit++,
+                        ),
+                        child: const Text('open'),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          );
+          await tester.tap(find.text('open'));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+
+          // Resume and Quit are fully on screen and tappable without any
+          // scrolling.
+          final screen = Offset.zero & size;
+          for (final label in const ['Resume', 'Quit']) {
+            final rect = tester.getRect(find.text(label));
+            expect(screen.contains(rect.center), isTrue, reason: label);
+          }
+          // The body can scroll to reach the Settings link.
+          expect(find.byKey(const Key('pause-dialog-scroll')), findsOneWidget);
+          await tester.tap(find.text('Quit'));
+          await tester.pumpAndSettle();
+          expect(quit, 1);
+        },
+      );
+    }
+  }
 }

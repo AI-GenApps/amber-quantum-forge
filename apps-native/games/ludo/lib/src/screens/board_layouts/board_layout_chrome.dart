@@ -222,3 +222,32 @@ class LudoPauseButton extends StatelessWidget {
     );
   }
 }
+
+/// Keeps fixed-height chrome (pods, docks) inside its box when the player's
+/// text scale makes the content taller than the box: the child is laid out at
+/// the available width (so its own ellipsis still applies) and only scaled
+/// down when it would otherwise be too tall.
+class LudoScaleDownToFit extends StatelessWidget {
+  const LudoScaleDownToFit({
+    super.key,
+    required this.child,
+    this.alignment = Alignment.centerLeft,
+  });
+
+  final Widget child;
+  final AlignmentGeometry alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (!constraints.hasBoundedWidth) return child;
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: alignment,
+          child: SizedBox(width: constraints.maxWidth, child: child),
+        );
+      },
+    );
+  }
+}
