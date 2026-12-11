@@ -15,8 +15,8 @@ library;
 import 'package:flutter/material.dart';
 
 import '../automation/ludo_automation.dart';
-import '../game/ludo_dice_component.dart' show LudoDicePainter;
 import '../theme/ludo_theme_tokens.dart';
+import 'ludo_rolling_die.dart';
 
 /// A tap-to-roll button showing the last-rolled value (if any) and an
 /// explicit enabled/disabled visual + semantic state.
@@ -26,6 +26,7 @@ class DiceZone extends StatelessWidget {
     required this.enabled,
     required this.onRoll,
     this.lastRoll,
+    this.rollSerial = 0,
     this.compact = false,
     this.padSize,
   });
@@ -42,6 +43,9 @@ class DiceZone extends StatelessWidget {
   /// The most recently rolled face, for display; `null` before any roll.
   final int? lastRoll;
 
+  /// Bumped for every roll; a change makes the die tumble onto [lastRoll].
+  final int rollSerial;
+
   /// When `true`, renders as a small square icon-only control sized to
   /// fit a small dice slot, still meeting the 48dp
   /// minimum tap target, instead of the original full-width labeled row.
@@ -57,7 +61,11 @@ class DiceZone extends StatelessWidget {
     if (padSize != null) return _buildPad(padSize);
     final label = lastRoll == null ? 'Tap to roll' : 'Rolled $lastRoll';
     final dieSize = compact ? 32.0 : 44.0;
-    final die = _GlossyDie(face: lastRoll ?? 1, size: dieSize);
+    final die = _GlossyDie(
+      face: lastRoll ?? 1,
+      rollSerial: rollSerial,
+      size: dieSize,
+    );
 
     return Semantics(
       // Automation marker (non-release builds only; see
@@ -131,6 +139,7 @@ extension on DiceZone {
   Widget _buildPad(double size) {
     final die = _GlossyDie(
       face: lastRoll ?? 1,
+      rollSerial: rollSerial,
       size: size * 0.52,
       framed: false,
     );
@@ -191,16 +200,18 @@ extension on DiceZone {
 }
 
 /// The same glossy 3D die art the board's animated die (task 05) paints,
-/// shown statically at [face] inside a gold-framed box — the HUD's single
-/// visible die, never floating on the board itself.
+/// tumbling onto [face] on each new roll, inside a gold-framed box — the
+/// HUD's single visible die, never floating on the board itself.
 class _GlossyDie extends StatelessWidget {
   const _GlossyDie({
     required this.face,
+    required this.rollSerial,
     required this.size,
     this.framed = true,
   });
 
   final int face;
+  final int rollSerial;
   final double size;
 
   /// Whether to draw the gold bezel around the die.
@@ -217,22 +228,7 @@ class _GlossyDie extends StatelessWidget {
             ? Border.all(color: LudoThemeTokens.gold, width: size * 0.09)
             : null,
       ),
-      child: CustomPaint(painter: _DieFacePainter(face)),
+      child: LudoRollingDie(face: face, rollSerial: rollSerial),
     );
   }
-}
-
-class _DieFacePainter extends CustomPainter {
-  const _DieFacePainter(this.face);
-
-  final int face;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    LudoDicePainter.paintFace(canvas, Offset.zero & size, face);
-  }
-
-  @override
-  bool shouldRepaint(covariant _DieFacePainter oldDelegate) =>
-      oldDelegate.face != face;
 }

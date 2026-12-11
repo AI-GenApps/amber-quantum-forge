@@ -134,7 +134,12 @@ class AstralSeatPod extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 6),
-          AstralDieSlot(face: data.lastRoll, size: 34, accent: style.base),
+          AstralDieSlot(
+            face: data.lastRoll,
+            rollSerial: data.rollSerial,
+            size: 34,
+            accent: style.base,
+          ),
         ],
       ),
     );
@@ -185,7 +190,12 @@ class AstralSeatPod extends StatelessWidget {
           color: style.light ?? style.base,
           dot: 6,
         ),
-        AstralDieSlot(face: data.lastRoll, size: 22, accent: style.base),
+        AstralDieSlot(
+          face: data.lastRoll,
+          rollSerial: data.rollSerial,
+          size: 22,
+          accent: style.base,
+        ),
       ],
     );
     return Padding(
@@ -362,6 +372,7 @@ class AstralLocalCard extends StatelessWidget {
                         const SizedBox(width: 4),
                         AstralDieSlot(
                           face: data.lastRoll,
+                          rollSerial: data.rollSerial,
                           size: 26,
                           accent: accent,
                         ),

@@ -174,6 +174,8 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
       switch (event) {
         case LudoDiceRolledEvent(:final seat, :final roll):
           _lastRollBySeat[seat] = roll;
+          _rollSerialBySeat[seat] = (_rollSerialBySeat[seat] ?? 0) + 1;
+          _rollSerial++;
           _lastEventMessage = '${_seatLabel(seat)} rolled a $roll';
         case LudoTokenMovedEvent(:final seat, :final from, :final to):
           final steps = _lastRollBySeat[seat] ?? (to - from);
@@ -259,6 +261,7 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
         turnDuration: ludoTurnDuration,
         now: now,
         lastRoll: _lastRollBySeat[seat],
+        rollSerial: _rollSerialBySeat[seat] ?? 0,
         tokensHome: player.finishedCount(_state.ruleset),
         hasCaptured:
             widget.config.ruleset.winCondition ==
@@ -283,6 +286,7 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
       onRoll: _rollDice,
       onPause: _openPauseDialog,
       rolling: _boardBusy,
+      rollSerial: _rollSerial,
       feedMessage: _feedMessage(),
       isOnline: _isOnline,
       activeColor: _state.phase == LudoMatchPhase.finished

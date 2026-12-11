@@ -442,6 +442,7 @@ class _RollReactor extends StatelessWidget {
                 padSize: pad,
                 enabled: data.canRoll,
                 lastRoll: roll,
+                rollSerial: data.rollSerial,
                 onRoll: data.onRoll,
               ),
             ),

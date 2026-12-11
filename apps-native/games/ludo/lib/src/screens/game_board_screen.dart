@@ -259,6 +259,11 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   /// Each seat's most recent roll and the one-line description of the last
   /// move, both fed from the events applied to the board.
   final Map<int, int> _lastRollBySeat = {};
+
+  /// Counts rolls (per seat and overall) so the HUD dice tumble on every
+  /// roll, including a repeat of the same value.
+  final Map<int, int> _rollSerialBySeat = {};
+  int _rollSerial = 0;
   String? _lastEventMessage;
   DateTime? _turnDeadline;
   Timer? _turnTimeoutTimer;

@@ -45,6 +45,7 @@ class LudoSeatPodData {
     this.turnDuration = const Duration(seconds: 30),
     this.now,
     this.lastRoll,
+    this.rollSerial = 0,
     this.tokensHome = 0,
     this.hasCaptured = false,
   });
@@ -62,6 +63,7 @@ class LudoSeatPodData {
       turnDuration = const Duration(seconds: 30),
       now = null,
       lastRoll = null,
+      rollSerial = 0,
       tokensHome = 0,
       hasCaptured = false;
 
@@ -103,6 +105,9 @@ class LudoSeatPodData {
   /// view of the match.
   final int? lastRoll;
 
+  /// How many times this seat has rolled; a change makes its die tumble.
+  final int rollSerial;
+
   /// Tokens this seat has brought home, `0..4`.
   final int tokensHome;
 
@@ -138,6 +143,7 @@ class LudoBoardChromeData {
     required this.onPause,
     this.currentRoll,
     this.rolling = false,
+    this.rollSerial = 0,
     this.feedMessage,
     this.isOnline = false,
     this.activeColor,
@@ -173,6 +179,10 @@ class LudoBoardChromeData {
 
   /// Whether a roll/move animation is still resolving.
   final bool rolling;
+
+  /// How many rolls the match has seen; a change makes the roll pad's die
+  /// tumble.
+  final int rollSerial;
 
   /// One short line describing the last move or the next action, e.g.
   /// "Rolled a 6: move a token or bring one out"; `null` for none.

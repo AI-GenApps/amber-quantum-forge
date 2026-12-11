@@ -403,6 +403,7 @@ class _RollHub extends StatelessWidget {
             padSize: pad,
             enabled: data.canRoll,
             lastRoll: data.currentRoll ?? data.activePod?.lastRoll,
+            rollSerial: data.rollSerial,
             onRoll: data.onRoll,
           ),
           if (tag != null)

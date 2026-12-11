@@ -374,6 +374,7 @@ class _Dock extends StatelessWidget {
               padSize: pad,
               enabled: data.canRoll,
               lastRoll: data.currentRoll ?? data.activePod?.lastRoll,
+              rollSerial: data.rollSerial,
               onRoll: data.onRoll,
             ),
           ),

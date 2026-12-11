@@ -6,10 +6,10 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../game/ludo_board_skin.dart';
-import '../../game/ludo_dice_component.dart' show LudoDicePainter;
 import '../../theme/ludo_text_styles.dart';
 import '../../theme/ludo_theme_tokens.dart';
 import '../../widgets/ludo_avatar_art.dart';
+import '../../widgets/ludo_rolling_die.dart';
 import 'board_layout_chrome.dart';
 
 const astralInk = Color(0xFF050E2A);
@@ -230,9 +230,13 @@ class AstralDieSlot extends StatelessWidget {
     required this.face,
     required this.size,
     required this.accent,
+    this.rollSerial = 0,
   });
 
   final int? face;
+
+  /// Bumped for every roll of this seat; a change makes the die tumble.
+  final int rollSerial;
   final double size;
   final Color accent;
 
@@ -261,22 +265,9 @@ class AstralDieSlot extends StatelessWidget {
                 style: astralText(size * 0.45, const Color(0xFF475569)),
               ),
             )
-          : CustomPaint(painter: _DiePainter(face)),
+          : LudoRollingDie(face: face, rollSerial: rollSerial),
     );
   }
-}
-
-class _DiePainter extends CustomPainter {
-  const _DiePainter(this.face);
-
-  final int face;
-
-  @override
-  void paint(Canvas canvas, Size size) =>
-      LudoDicePainter.paintFace(canvas, Offset.zero & size, face);
-
-  @override
-  bool shouldRepaint(covariant _DiePainter old) => old.face != face;
 }
 
 class _DashedPainter extends CustomPainter {

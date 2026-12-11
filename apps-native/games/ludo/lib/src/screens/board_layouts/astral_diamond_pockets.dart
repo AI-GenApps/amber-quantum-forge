@@ -185,6 +185,7 @@ class AstralRollsPocket extends StatelessWidget {
             const SizedBox(width: 5),
             AstralDieSlot(
               face: pod.isEmpty ? null : pod.lastRoll,
+              rollSerial: pod.rollSerial,
               size: 20,
               accent: color,
             ),

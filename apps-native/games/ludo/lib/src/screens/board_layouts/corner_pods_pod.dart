@@ -11,10 +11,10 @@ import 'package:flutter/material.dart';
 
 import '../../game/ludo_board_geometry.dart' show ludoColorPalette;
 import '../../game/ludo_board_view.dart' show LudoScreenCorner;
-import '../../game/ludo_dice_component.dart' show LudoDicePainter;
 import '../../theme/ludo_text_styles.dart';
 import '../../theme/ludo_theme_tokens.dart';
 import '../../widgets/ludo_avatar_art.dart';
+import '../../widgets/ludo_rolling_die.dart';
 import 'board_layout_chrome.dart';
 
 /// Pod height (dp).
@@ -176,7 +176,7 @@ class SeatPod extends StatelessWidget {
           ),
           if (data.lastRoll != null) ...[
             const SizedBox(width: 6),
-            _MiniDie(face: data.lastRoll!),
+            _MiniDie(face: data.lastRoll!, rollSerial: data.rollSerial),
           ],
         ],
       ),
@@ -346,9 +346,10 @@ class _HomeDots extends StatelessWidget {
 
 /// The seat's last roll as a small die face.
 class _MiniDie extends StatelessWidget {
-  const _MiniDie({required this.face});
+  const _MiniDie({required this.face, required this.rollSerial});
 
   final int face;
+  final int rollSerial;
 
   @override
   Widget build(BuildContext context) {
@@ -356,24 +357,9 @@ class _MiniDie extends StatelessWidget {
       key: const Key('pod-last-roll'),
       width: 24,
       height: 24,
-      child: CustomPaint(painter: _MiniDiePainter(face)),
+      child: LudoRollingDie(face: face, rollSerial: rollSerial, inset: 1),
     );
   }
-}
-
-class _MiniDiePainter extends CustomPainter {
-  const _MiniDiePainter(this.face);
-
-  final int face;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    LudoDicePainter.paintFace(canvas, (Offset.zero & size).deflate(1), face);
-  }
-
-  @override
-  bool shouldRepaint(covariant _MiniDiePainter oldDelegate) =>
-      oldDelegate.face != face;
 }
 
 class _DashedRRectPainter extends CustomPainter {

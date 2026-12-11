@@ -12,9 +12,9 @@ import 'package:flutter/material.dart';
 
 import '../../game/ludo_board_geometry.dart' show ludoColorPalette;
 import '../../game/ludo_board_view.dart' show LudoScreenCorner;
-import '../../game/ludo_dice_component.dart' show LudoDicePainter;
 import '../../theme/ludo_text_styles.dart';
 import '../../widgets/ludo_avatar_art.dart';
+import '../../widgets/ludo_rolling_die.dart';
 import 'board_layout_chrome.dart';
 
 /// Pod height (dp).
@@ -188,7 +188,12 @@ class VortexTabletopPod extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 4),
-          _LastRoll(face: data.lastRoll, seat: seat, hot: data.isActive),
+          _LastRoll(
+            face: data.lastRoll,
+            rollSerial: data.rollSerial,
+            seat: seat,
+            hot: data.isActive,
+          ),
         ],
       ),
     );
@@ -492,9 +497,15 @@ class _HomePips extends StatelessWidget {
 /// The seat's last roll in a recessed well, or a dashed placeholder before
 /// its first roll.
 class _LastRoll extends StatelessWidget {
-  const _LastRoll({required this.face, required this.seat, required this.hot});
+  const _LastRoll({
+    required this.face,
+    required this.rollSerial,
+    required this.seat,
+    required this.hot,
+  });
 
   final int? face;
+  final int rollSerial;
   final Color seat;
   final bool hot;
 
@@ -542,24 +553,9 @@ class _LastRoll extends StatelessWidget {
             ? [BoxShadow(color: _gold.withValues(alpha: 0.5), blurRadius: 8)]
             : null,
       ),
-      child: CustomPaint(painter: _MiniDiePainter(face)),
+      child: LudoRollingDie(face: face, rollSerial: rollSerial, inset: 0.5),
     );
   }
-}
-
-class _MiniDiePainter extends CustomPainter {
-  const _MiniDiePainter(this.face);
-
-  final int face;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    LudoDicePainter.paintFace(canvas, (Offset.zero & size).deflate(0.5), face);
-  }
-
-  @override
-  bool shouldRepaint(covariant _MiniDiePainter oldDelegate) =>
-      oldDelegate.face != face;
 }
 
 class _DashedRRectPainter extends CustomPainter {

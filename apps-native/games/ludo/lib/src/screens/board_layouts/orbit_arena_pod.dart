@@ -8,9 +8,9 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../game/ludo_board_skin.dart';
-import '../../game/ludo_dice_component.dart' show LudoDicePainter;
 import '../../theme/ludo_text_styles.dart';
 import '../../widgets/ludo_avatar_art.dart';
+import '../../widgets/ludo_rolling_die.dart';
 import 'board_layout_chrome.dart';
 
 /// Panel, line, ink, muted and gold colours of the Orbit Arena palette.
@@ -170,7 +170,11 @@ class OrbitSeatPod extends StatelessWidget {
                       ),
                       if (data.lastRoll != null) ...[
                         const SizedBox(width: 6),
-                        _MiniDie(face: data.lastRoll!, skin: skin),
+                        _MiniDie(
+                          face: data.lastRoll!,
+                          rollSerial: data.rollSerial,
+                          skin: skin,
+                        ),
                       ],
                     ],
                   ),
@@ -375,9 +379,14 @@ class _Avatar extends StatelessWidget {
 
 /// The seat's last roll as a small die face in a bordered chip.
 class _MiniDie extends StatelessWidget {
-  const _MiniDie({required this.face, required this.skin});
+  const _MiniDie({
+    required this.face,
+    required this.rollSerial,
+    required this.skin,
+  });
 
   final int face;
+  final int rollSerial;
   final LudoBoardSkin skin;
 
   @override
@@ -392,30 +401,14 @@ class _MiniDie extends StatelessWidget {
         borderRadius: BorderRadius.circular(7),
         border: Border.all(color: orbitLine),
       ),
-      child: CustomPaint(painter: _MiniDiePainter(face, skin.dice)),
+      child: LudoRollingDie(
+        face: face,
+        rollSerial: rollSerial,
+        style: skin.dice,
+        inset: 1,
+      ),
     );
   }
-}
-
-class _MiniDiePainter extends CustomPainter {
-  const _MiniDiePainter(this.face, this.style);
-
-  final int face;
-  final LudoDiceStyle style;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    LudoDicePainter.paintFace(
-      canvas,
-      (Offset.zero & size).deflate(1),
-      face,
-      style: style,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _MiniDiePainter oldDelegate) =>
-      oldDelegate.face != face || oldDelegate.style != style;
 }
 
 class _DashedRRectPainter extends CustomPainter {
