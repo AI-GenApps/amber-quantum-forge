@@ -27,17 +27,17 @@ import 'ludo_haptics.dart';
 /// One entry per [LudoFeedbackEvent] value, checked by
 /// `test/audio/ludo_audio_service_test.dart` to stay exhaustive.
 const Map<LudoFeedbackEvent, String> ludoSfxAssetPaths = {
-  LudoFeedbackEvent.diceRoll: 'audio/sfx_dice_roll.ogg',
-  LudoFeedbackEvent.tokenStep: 'audio/sfx_token_step.ogg',
-  LudoFeedbackEvent.capture: 'audio/sfx_capture.ogg',
-  LudoFeedbackEvent.homeArrival: 'audio/sfx_home_arrival.ogg',
-  LudoFeedbackEvent.win: 'audio/sfx_win.ogg',
-  LudoFeedbackEvent.buttonTap: 'audio/sfx_button_tap.ogg',
-  LudoFeedbackEvent.turnAlert: 'audio/sfx_turn_alert.ogg',
+  LudoFeedbackEvent.diceRoll: 'audio/sfx_dice_roll.m4a',
+  LudoFeedbackEvent.tokenStep: 'audio/sfx_token_step.m4a',
+  LudoFeedbackEvent.capture: 'audio/sfx_capture.m4a',
+  LudoFeedbackEvent.homeArrival: 'audio/sfx_home_arrival.m4a',
+  LudoFeedbackEvent.win: 'audio/sfx_win.m4a',
+  LudoFeedbackEvent.buttonTap: 'audio/sfx_button_tap.m4a',
+  LudoFeedbackEvent.turnAlert: 'audio/sfx_turn_alert.m4a',
 };
 
 /// Asset-relative path to the single looping background track.
-const String ludoMusicLoopAssetPath = 'audio/music_loop.ogg';
+const String ludoMusicLoopAssetPath = 'audio/music_loop.m4a';
 
 /// Maximum number of concurrent one-shot SFX players
 /// [LudoAudioService.playSfx] keeps alive at once. Once this cap is hit, the
@@ -55,6 +55,9 @@ abstract class LudoAudioPlayer {
 
   /// Stops playback without releasing the underlying player.
   Future<void> stop();
+
+  /// Sets the playback volume, `0..1`.
+  Future<void> setVolume(double volume);
 
   /// Releases the underlying player. Must be safe to call even if [play]
   /// was never called.
@@ -80,6 +83,9 @@ class _RealLudoAudioPlayer implements LudoAudioPlayer {
 
   @override
   Future<void> stop() => _player.stop();
+
+  @override
+  Future<void> setVolume(double volume) => _player.setVolume(volume);
 
   @override
   Future<void> dispose() => _player.dispose();
@@ -112,6 +118,17 @@ class LudoAudioService {
   LudoAudioPlayer? _musicPlayer;
   bool _musicLooping = false;
 
+  /// Whether the app wants music (set by [startMusicLoop], cleared by
+  /// [stopMusicLoop]); lets the loop come back when music is re-enabled in
+  /// Settings or the app returns from the background.
+  bool _musicWanted = false;
+  bool _inBackground = false;
+  bool _ducked = false;
+
+  /// Music volume in the menus, and during a match (quieter, under the SFX).
+  static const double menuMusicVolume = 0.5;
+  static const double matchMusicVolume = 0.2;
+
   /// The number of SFX players currently tracked as active (bounded by
   /// [ludoMaxConcurrentSfxPlayers]). Exposed for tests.
   int get activeSfxPlayerCount => _activeSfxPlayers.length;
@@ -124,7 +141,31 @@ class LudoAudioService {
       // Fire-and-forget: a ChangeNotifier listener callback is synchronous,
       // and the caller of `settings.musicEnabled = false` doesn't need to
       // await the loop actually stopping.
-      unawaited(stopMusicLoop());
+      unawaited(_haltMusic());
+    } else if (settings.musicEnabled && _musicWanted && !_musicLooping) {
+      unawaited(_playMusic());
+    }
+  }
+
+  double get _musicVolume => _ducked ? matchMusicVolume : menuMusicVolume;
+
+  /// Lowers the music during a match ([ducked] `true`) or restores the menu
+  /// volume.
+  Future<void> setMusicDucked(bool ducked) async {
+    if (_ducked == ducked) return;
+    _ducked = ducked;
+    await _musicPlayer?.setVolume(_musicVolume);
+  }
+
+  /// Pauses the music while the app is in the background and brings it back
+  /// on return, if it was wanted.
+  Future<void> setInBackground(bool inBackground) async {
+    if (_inBackground == inBackground) return;
+    _inBackground = inBackground;
+    if (inBackground) {
+      await _haltMusic();
+    } else if (_musicWanted) {
+      await _playMusic();
     }
   }
 
@@ -149,17 +190,28 @@ class LudoAudioService {
   /// Starts the looping background track, unless
   /// [LudoSoundSettings.musicEnabled] is `false` or it is already looping.
   Future<void> startMusicLoop() async {
-    if (!settings.musicEnabled || _musicLooping) return;
-    _musicPlayer ??= _playerFactory();
-    await _musicPlayer!.play(ludoMusicLoopAssetPath, loop: true);
-    _musicLooping = true;
+    _musicWanted = true;
+    await _playMusic();
   }
 
   /// Stops the looping background track, if playing.
   Future<void> stopMusicLoop() async {
+    _musicWanted = false;
+    await _haltMusic();
+  }
+
+  Future<void> _playMusic() async {
+    if (!settings.musicEnabled || _musicLooping || _inBackground) return;
+    _musicLooping = true;
+    final player = _musicPlayer ??= _playerFactory();
+    await player.setVolume(_musicVolume);
+    await player.play(ludoMusicLoopAssetPath, loop: true);
+  }
+
+  Future<void> _haltMusic() async {
     if (!_musicLooping) return;
-    await _musicPlayer?.stop();
     _musicLooping = false;
+    await _musicPlayer?.stop();
   }
 
   /// Releases every tracked player. Call when the audio service is no

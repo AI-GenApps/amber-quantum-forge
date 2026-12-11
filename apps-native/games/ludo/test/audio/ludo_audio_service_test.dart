@@ -18,6 +18,13 @@ class _FakeAudioPlayer implements LudoAudioPlayer {
     calls.add('stop()');
   }
 
+  double volume = 1;
+
+  @override
+  Future<void> setVolume(double volume) async {
+    this.volume = volume;
+  }
+
   @override
   Future<void> dispose() async {
     disposed = true;
@@ -26,6 +33,62 @@ class _FakeAudioPlayer implements LudoAudioPlayer {
 }
 
 void main() {
+  group('LudoAudioService music lifecycle', () {
+    late List<_FakeAudioPlayer> players;
+    late LudoSoundSettings settings;
+    late LudoAudioService service;
+
+    setUp(() {
+      players = [];
+      settings = LudoSoundSettings();
+      service = LudoAudioService(
+        settings: settings,
+        playerFactory: () {
+          final p = _FakeAudioPlayer();
+          players.add(p);
+          return p;
+        },
+      );
+    });
+
+    test(
+      'plays quieter during a match and back to menu volume after',
+      () async {
+        await service.startMusicLoop();
+        final music = players.single;
+        expect(music.volume, LudoAudioService.menuMusicVolume);
+        await service.setMusicDucked(true);
+        expect(music.volume, LudoAudioService.matchMusicVolume);
+        await service.setMusicDucked(false);
+        expect(music.volume, LudoAudioService.menuMusicVolume);
+      },
+    );
+
+    test('pauses in the background and resumes on return', () async {
+      await service.startMusicLoop();
+      await service.setInBackground(true);
+      expect(service.isMusicLooping, isFalse);
+      await service.setInBackground(false);
+      expect(service.isMusicLooping, isTrue);
+    });
+
+    test('turning music back on in Settings restarts the loop', () async {
+      await service.startMusicLoop();
+      settings.musicEnabled = false;
+      await Future<void>.delayed(Duration.zero);
+      expect(service.isMusicLooping, isFalse);
+      settings.musicEnabled = true;
+      await Future<void>.delayed(Duration.zero);
+      expect(service.isMusicLooping, isTrue);
+    });
+
+    test('does not start in the background', () async {
+      await service.setInBackground(true);
+      await service.startMusicLoop();
+      expect(service.isMusicLooping, isFalse);
+    });
+  });
+
   group('LudoAudioService.playSfx', () {
     test('every LudoFeedbackEvent has an asset path', () {
       for (final event in LudoFeedbackEvent.values) {

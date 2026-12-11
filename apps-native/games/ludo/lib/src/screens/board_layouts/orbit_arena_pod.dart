@@ -402,6 +402,8 @@ class _MiniDie extends StatelessWidget {
         border: Border.all(color: orbitLine),
       ),
       child: LudoRollingDie(
+        throwScale: 0.5,
+        castsShadow: false,
         face: face,
         rollSerial: rollSerial,
         style: skin.dice,

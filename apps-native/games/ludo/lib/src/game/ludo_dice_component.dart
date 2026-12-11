@@ -22,7 +22,7 @@ import 'ludo_board_skin.dart';
 
 /// Minimum time [LudoDiceComponent.rollTo]'s tumble phase runs before it is
 /// allowed to settle (task 05 spec: at least 600ms).
-const ludoDiceTumbleMinDuration = Duration(milliseconds: 650);
+const ludoDiceTumbleMinDuration = Duration(milliseconds: 820);
 
 /// Minimum number of *distinct* face values the tumble must flicker through
 /// before settling (task 05 spec: at least 3).
@@ -72,17 +72,20 @@ abstract final class LudoDicePainter {
     Rect rect,
     int face, {
     LudoDiceStyle style = const LudoDiceStyle(),
+    bool dropShadow = true,
   }) {
     assert(face >= 1 && face <= 6, 'die face must be 1..6, got $face');
     final radius = Radius.circular(rect.shortestSide * 0.18);
     final rrect = RRect.fromRectAndRadius(rect, radius);
 
-    canvas.drawRRect(
-      rrect.shift(Offset(rect.width * 0.05, rect.height * 0.08)),
-      Paint()
-        ..color = style.shadow
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-    );
+    if (dropShadow) {
+      canvas.drawRRect(
+        rrect.shift(Offset(rect.width * 0.05, rect.height * 0.08)),
+        Paint()
+          ..color = style.shadow
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+      );
+    }
 
     // Glossy white body with a subtle top-left highlight, per the target
     // look's "white die body ... subtle bevel/shadow".

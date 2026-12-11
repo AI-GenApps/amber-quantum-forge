@@ -3,6 +3,7 @@ import 'dart:async' show unawaited;
 import 'package:flutter/material.dart';
 
 import 'src/app.dart';
+import 'src/audio/ludo_audio_bootstrap.dart';
 import 'src/net/ludo_ads.dart' show prepareLudoAdsConsent;
 import 'src/net/ludo_deep_link_bootstrap.dart' show wireLudoDeepLinks;
 import 'src/net/ludo_firebase_gateway.dart' show ensureLudoFirebaseInitialized;
@@ -62,6 +63,8 @@ Future<void> main() async {
   } on Object {
     // Keep the defaults; persistence stays best-effort.
   }
+  // Sound, music and haptics: never blocks the first frame.
+  unawaited(startLudoAudio(soundSettings));
   runApp(
     LudoApp(
       boardLayout: boardLayout,

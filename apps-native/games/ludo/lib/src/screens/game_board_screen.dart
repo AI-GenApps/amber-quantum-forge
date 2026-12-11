@@ -32,6 +32,7 @@ import 'package:flutter/material.dart';
 import 'package:ludo_rules/ludo_rules.dart';
 import 'package:platform_core/platform_core.dart' show DeterministicRng;
 
+import '../assets/ludo_art_manifest.dart';
 import '../automation/ludo_automation.dart';
 import '../game/ludo_board_view.dart';
 import '../game/ludo_bot_turn_runner.dart';
@@ -264,6 +265,10 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   /// roll, including a repeat of the same value.
   final Map<int, int> _rollSerialBySeat = {};
   int _rollSerial = 0;
+
+  /// The seat the "your turn" chime last played for (`null` while a seat
+  /// nobody on this device plays is up).
+  int? _alertedSeat;
   String? _lastEventMessage;
   DateTime? _turnDeadline;
   Timer? _turnTimeoutTimer;
@@ -384,6 +389,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   void initState() {
     super.initState();
     assert(widget.seatIdentities.length == widget.config.seats.length);
+    unawaited(LudoArtManifest.setMusicDucked(true));
     _rng = DeterministicRng(
       widget.diceSeed ?? DateTime.now().millisecondsSinceEpoch,
     );
@@ -483,6 +489,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
 
   @override
   void dispose() {
+    unawaited(LudoArtManifest.setMusicDucked(false));
     _layoutSetting?.removeListener(_onLayoutSettingChanged);
     _turnTimeoutTimer?.cancel();
     _ringTicker?.cancel();

@@ -41,6 +41,24 @@ extension _TurnAdvance on _GameBoardScreenState {
     } finally {
       _turnAdvanceInFlight = false;
     }
+    _maybeTurnAlert();
+  }
+
+  /// Plays the "your turn" chime once each time the turn passes to a seat
+  /// a person on this device plays (not on a bonus roll by the same seat).
+  void _maybeTurnAlert() {
+    if (!mounted || _state.phase == LudoMatchPhase.finished) return;
+    final seat = _state.currentPlayerIndex;
+    final humanUp = _isOnline
+        ? _isLocalSeatsTurn
+        : !widget.config.seats[seat].isBot;
+    if (!humanUp) {
+      _alertedSeat = null;
+      return;
+    }
+    if (_alertedSeat == seat) return;
+    _alertedSeat = seat;
+    unawaited(LudoArtManifest.sfxTurnAlert());
   }
 
   /// Drives every consecutive bot seat's turn from the current state via

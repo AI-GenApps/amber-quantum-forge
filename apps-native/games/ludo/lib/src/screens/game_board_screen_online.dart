@@ -142,6 +142,7 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     // is idempotent (`_matchFinishedRecorded`), so a later state-source
     // emission after this screen already navigated away is a safe no-op.
     if (_maybeNavigateToResults()) return;
+    _maybeTurnAlert();
     // A match the server ended without the engine reaching `finished` (an
     // abandoned match, a status-only finish) has no results to show: leave
     // instead of keeping an inert board.

@@ -331,6 +331,12 @@ abstract final class LudoArtManifest {
     _feedback = feedback;
   }
 
+  /// Lowers the music for a match ([ducked] `true`) or restores the menu
+  /// volume. A no-op until a feedback service is attached.
+  static Future<void> setMusicDucked(bool ducked) async {
+    await _feedback?.audio.setMusicDucked(ducked);
+  }
+
   /// The bitmap asset path a given [slot] name resolves to, if a human art
   /// session ever fills it in: `assets/art/<slot>.png`. This task adds no
   /// files at this path — [hasBitmap] resolves `false` for every slot

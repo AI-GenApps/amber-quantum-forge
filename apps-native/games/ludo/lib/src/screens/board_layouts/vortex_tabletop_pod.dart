@@ -553,7 +553,13 @@ class _LastRoll extends StatelessWidget {
             ? [BoxShadow(color: _gold.withValues(alpha: 0.5), blurRadius: 8)]
             : null,
       ),
-      child: LudoRollingDie(face: face, rollSerial: rollSerial, inset: 0.5),
+      child: LudoRollingDie(
+        throwScale: 0.5,
+        castsShadow: false,
+        face: face,
+        rollSerial: rollSerial,
+        inset: 0.5,
+      ),
     );
   }
 }

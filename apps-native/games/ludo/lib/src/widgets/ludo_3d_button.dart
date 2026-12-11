@@ -3,7 +3,11 @@
 /// (task 12b).
 library;
 
+import 'dart:async' show unawaited;
+
 import 'package:flutter/material.dart';
+
+import '../assets/ludo_art_manifest.dart';
 
 import '../theme/ludo_theme_tokens.dart';
 
@@ -63,7 +67,12 @@ class _Ludo3dButtonState extends State<Ludo3dButton> {
         onTapDown: widget.onPressed == null ? null : (_) => _setPressed(true),
         onTapUp: widget.onPressed == null ? null : (_) => _setPressed(false),
         onTapCancel: widget.onPressed == null ? null : () => _setPressed(false),
-        onTap: widget.onPressed,
+        onTap: widget.onPressed == null
+            ? null
+            : () {
+                unawaited(LudoArtManifest.sfxButton());
+                widget.onPressed!();
+              },
         child: AnimatedScale(
           scale: _pressed ? 0.94 : 1.0,
           duration: const Duration(milliseconds: 90),

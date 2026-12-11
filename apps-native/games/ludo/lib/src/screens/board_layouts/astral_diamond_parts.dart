@@ -265,7 +265,12 @@ class AstralDieSlot extends StatelessWidget {
                 style: astralText(size * 0.45, const Color(0xFF475569)),
               ),
             )
-          : LudoRollingDie(face: face, rollSerial: rollSerial),
+          : LudoRollingDie(
+              throwScale: 0.5,
+              castsShadow: false,
+              face: face,
+              rollSerial: rollSerial,
+            ),
     );
   }
 }

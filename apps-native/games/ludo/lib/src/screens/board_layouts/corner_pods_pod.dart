@@ -357,7 +357,13 @@ class _MiniDie extends StatelessWidget {
       key: const Key('pod-last-roll'),
       width: 24,
       height: 24,
-      child: LudoRollingDie(face: face, rollSerial: rollSerial, inset: 1),
+      child: LudoRollingDie(
+        throwScale: 0.5,
+        castsShadow: false,
+        face: face,
+        rollSerial: rollSerial,
+        inset: 1,
+      ),
     );
   }
 }

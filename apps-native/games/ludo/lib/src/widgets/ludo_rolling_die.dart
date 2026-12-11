@@ -1,22 +1,21 @@
-/// The visible, animated HUD die: tumbles through several faces with a
-/// wobble, then lands on [LudoRollingDie.face] with a small bounce.
+/// The visible HUD die: a 3D cube thrown onto its slot on every roll. It
+/// lifts toward the player, bounces, rolls over on all three axes and
+/// lands flat on [LudoRollingDie.face].
 ///
 /// The board's own `LudoDiceComponent` is invisible (it only times the
-/// roll before tokens move), so without this the roll pad and the pods'
-/// last-roll chips just swapped to the new face with no motion. The tumble
-/// and settle use the same durations as that component, so the die lands
-/// just as the tokens start moving.
+/// roll before tokens move); this throw lasts exactly as long, so the die
+/// lands just as the tokens start moving.
 library;
 
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
 import '../game/ludo_dice_component.dart';
 import '../game/ludo_skin_styles.dart';
 
-/// Draws [face] with [LudoDicePainter] and tumbles to it each time
-/// [rollSerial] changes.
+/// Draws [face] as a 3D die and throws it each time [rollSerial] changes.
 class LudoRollingDie extends StatefulWidget {
   const LudoRollingDie({
     super.key,
@@ -24,21 +23,30 @@ class LudoRollingDie extends StatefulWidget {
     this.rollSerial = 0,
     this.style = const LudoDiceStyle(),
     this.inset = 0,
+    this.throwScale = 1,
+    this.castsShadow = true,
   });
 
-  /// The face to show (`1..6`) once any tumble has finished.
+  /// The face to show (`1..6`) once any throw has finished.
   final int face;
 
   /// Bumped by the screen for every new roll (also when the same value is
-  /// rolled twice in a row); a change starts a tumble.
+  /// rolled twice in a row); a change starts a throw.
   final int rollSerial;
 
   final LudoDiceStyle style;
 
-  /// Padding between the widget's bounds and the painted die.
+  /// Padding between the widget's bounds and the resting die.
   final double inset;
 
-  /// How long one tumble plus settle lasts.
+  /// How far the die hops and drifts (`1` for the roll pad, smaller for the
+  /// pods' small chips).
+  final double throwScale;
+
+  /// Whether a soft shadow is drawn under the die.
+  final bool castsShadow;
+
+  /// How long one throw lasts (the same as the board die's roll).
   static final Duration duration =
       ludoDiceTumbleMinDuration + ludoDiceSettleDuration;
 
@@ -51,22 +59,30 @@ class _LudoRollingDieState extends State<LudoRollingDie>
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: LudoRollingDie.duration,
-  );
+  )..value = 1;
 
-  /// Offsets the flicker sequence so consecutive rolls don't look identical.
-  int _seed = 0;
+  LudoDieThrow _throw = LudoDieThrow.resting(1);
+
+  @override
+  void initState() {
+    super.initState();
+    _throw = LudoDieThrow.resting(widget.face);
+  }
 
   @override
   void didUpdateWidget(covariant LudoRollingDie oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.rollSerial != oldWidget.rollSerial) {
-      _seed = oldWidget.face;
-      final animate = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-      if (animate) {
-        _controller.forward(from: 0);
-      } else {
-        _controller.value = 1;
-      }
+    final animate = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    if (widget.rollSerial != oldWidget.rollSerial && animate) {
+      _throw = LudoDieThrow.random(
+        widget.face,
+        math.Random(widget.rollSerial * 7919 + widget.face),
+      );
+      _controller.forward(from: 0);
+    } else if (widget.face != oldWidget.face ||
+        widget.rollSerial != oldWidget.rollSerial) {
+      _throw = LudoDieThrow.resting(widget.face);
+      _controller.value = 1;
     }
   }
 
@@ -81,74 +97,234 @@ class _LudoRollingDieState extends State<LudoRollingDie>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) => CustomPaint(
-        painter: _RollingDiePainter(
+        painter: _LudoDiePainter(
           face: widget.face,
-          progress: _controller.isAnimating ? _controller.value : 1,
-          seed: _seed,
+          pose: _throw.poseAt(_controller.value),
+          progress: _controller.value,
           style: widget.style,
           inset: widget.inset,
+          throwScale: widget.throwScale,
+          castsShadow: widget.castsShadow,
         ),
       ),
     );
   }
 }
 
-class _RollingDiePainter extends CustomPainter {
-  const _RollingDiePainter({
+/// The die's orientation (radians about x, y, z) and position at one
+/// moment of a throw: [lift] `0..1` toward the player, [drift] sideways in
+/// die edges.
+@immutable
+class LudoDiePose {
+  const LudoDiePose(this.rx, this.ry, this.rz, {this.lift = 0, this.drift = 0});
+
+  final double rx;
+  final double ry;
+  final double rz;
+  final double lift;
+  final double drift;
+
+  Matrix4 get rotation => Matrix4.rotationX(rx)
+    ..rotateY(ry)
+    ..rotateZ(rz);
+}
+
+/// One throw: where the die starts spinning from and the face it lands on.
+@immutable
+class LudoDieThrow {
+  const LudoDieThrow._(this.face, this.from, this.wobble, this.direction);
+
+  /// Lying still on [face].
+  factory LudoDieThrow.resting(int face) =>
+      LudoDieThrow._(face, ludoDieRestAngles(face), 0, 0);
+
+  /// A throw landing on [face]: two or three extra turns about x, one or
+  /// two about y, a z wobble and a sideways drift, all from [random].
+  factory LudoDieThrow.random(int face, math.Random random) {
+    final rest = ludoDieRestAngles(face);
+    final sx = random.nextBool() ? 1 : -1;
+    final sy = random.nextBool() ? 1 : -1;
+    const turn = 2 * math.pi;
+    return LudoDieThrow._(
+      face,
+      (
+        rest.$1 + sx * turn * (2 + random.nextInt(2)),
+        rest.$2 + sy * turn * (1 + random.nextInt(2)),
+      ),
+      sx * (0.45 + random.nextDouble() * 0.5),
+      (random.nextBool() ? 1 : -1) * (0.35 + random.nextDouble() * 0.2),
+    );
+  }
+
+  final int face;
+  final (double, double) from;
+  final double wobble;
+  final double direction;
+
+  static double _easeOut(double t) => 1 - math.pow(1 - t, 3).toDouble();
+
+  /// Three decaying hops over the throw, `0..1` high.
+  static double _hop(double t) {
+    const hops = [(0.0, 0.46, 1.0), (0.46, 0.76, 0.32), (0.76, 0.92, 0.1)];
+    for (final (start, end, height) in hops) {
+      if (t >= start && t < end) {
+        final u = (t - start) / (end - start);
+        return height * 4 * u * (1 - u);
+      }
+    }
+    return 0;
+  }
+
+  /// The pose at [t] (`0..1` through the throw); exactly at rest on
+  /// [face] at `1`.
+  LudoDiePose poseAt(double t) {
+    final rest = ludoDieRestAngles(face);
+    if (t >= 1) return LudoDiePose(rest.$1, rest.$2, 0);
+    final spin = _easeOut(math.min(1, t / 0.92));
+    return LudoDiePose(
+      from.$1 + (rest.$1 - from.$1) * spin,
+      from.$2 + (rest.$2 - from.$2) * spin,
+      wobble * (1 - t),
+      lift: _hop(t),
+      drift: direction * (1 - _easeOut(t)),
+    );
+  }
+}
+
+/// Each face's own turn away from the front (face 1 faces the player
+/// unturned). Opposite faces add up to 7, as on a real die.
+Matrix4 _faceTurn(int face) => switch (face) {
+  1 => Matrix4.identity(),
+  6 => Matrix4.rotationY(math.pi),
+  3 => Matrix4.rotationY(math.pi / 2),
+  4 => Matrix4.rotationY(-math.pi / 2),
+  2 => Matrix4.rotationX(math.pi / 2),
+  _ => Matrix4.rotationX(-math.pi / 2),
+};
+
+/// The (x, y) rotation that turns [face] to the player.
+(double, double) ludoDieRestAngles(int face) => switch (face) {
+  1 => (0, 0),
+  6 => (0, math.pi),
+  3 => (0, -math.pi / 2),
+  4 => (0, math.pi / 2),
+  2 => (-math.pi / 2, 0),
+  _ => (math.pi / 2, 0),
+};
+
+/// How much each face points at the player in [pose], `-1..1` (above 0 is
+/// visible).
+Map<int, double> ludoDieFacing(LudoDiePose pose) {
+  final rotation = pose.rotation;
+  return {
+    for (var face = 1; face <= 6; face++)
+      // The face's outward normal starts as -z (toward the player); its
+      // z after rotating is -(column 2's z), so facing = that entry.
+      face: (rotation.multiplied(_faceTurn(face))).entry(2, 2),
+  };
+}
+
+/// The face pointing most directly at the player in [pose].
+int ludoDieFrontFace(LudoDiePose pose) {
+  final facing = ludoDieFacing(pose);
+  return facing.entries.reduce((a, b) => a.value >= b.value ? a : b).key;
+}
+
+/// Perspective strength, per die edge.
+const double _perspective = 0.35;
+
+class _LudoDiePainter extends CustomPainter {
+  _LudoDiePainter({
     required this.face,
+    required this.pose,
     required this.progress,
-    required this.seed,
     required this.style,
     required this.inset,
+    required this.throwScale,
+    required this.castsShadow,
   });
 
   final int face;
+  final LudoDiePose pose;
   final double progress;
-  final int seed;
   final LudoDiceStyle style;
   final double inset;
-
-  static final double _tumbleShare =
-      ludoDiceTumbleMinDuration.inMicroseconds /
-      LudoRollingDie.duration.inMicroseconds;
+  final double throwScale;
+  final bool castsShadow;
 
   @override
   void paint(Canvas canvas, Size size) {
     final rect = (Offset.zero & size).deflate(inset);
+    if (rect.isEmpty) return;
+    // Edge length chosen so the front face at rest fills [rect] exactly.
+    final edge = rect.shortestSide * (1 - 0.5 * _perspective);
     final center = rect.center;
-    var shown = face;
-    var angle = 0.0;
-    var scale = 1.0;
-    if (progress < _tumbleShare) {
-      final t = progress / _tumbleShare;
-      final totalMs = ludoDiceTumbleMinDuration.inMilliseconds;
-      final step = (t * totalMs / ludoDiceFlickerInterval.inMilliseconds)
-          .floor();
-      // Walk the faces, skipping the final one so it only appears on landing.
-      shown = ((seed + step) % 6) + 1;
-      if (shown == face) shown = (shown % 6) + 1;
-      // A decaying wobble with a slight lift, like a die bouncing on felt.
-      angle = math.sin(t * math.pi * 5) * 0.45 * (1 - t);
-      scale = 0.88 + 0.1 * math.sin(t * math.pi * 6).abs();
-    } else if (progress < 1) {
-      final t = (progress - _tumbleShare) / (1 - _tumbleShare);
-      // Overshoot-and-correct, as LudoDiceComponent's settle bounce.
-      scale = 1.0 + 0.18 * (1 - t) * (t < 0.5 ? t * 2 : (1 - t) * 2);
+    final lift = pose.lift * throwScale;
+    final drift = pose.drift * throwScale;
+
+    if (castsShadow) {
+      final shadowCenter = center + Offset(drift * edge, edge * 0.5);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: shadowCenter,
+          width: edge * (1.05 + 0.35 * lift),
+          height: edge * 0.32,
+        ),
+        Paint()
+          ..color = style.shadow.withValues(
+            alpha: (style.shadow.a * (1 - 0.5 * lift)).clamp(0.0, 1.0),
+          )
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, edge * 0.08),
+      );
     }
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(angle);
-    canvas.scale(scale);
-    canvas.translate(-center.dx, -center.dy);
-    LudoDicePainter.paintFace(canvas, rect, shown, style: style);
-    canvas.restore();
+
+    final perspective = Matrix4.identity()..setEntry(3, 2, _perspective);
+    final place =
+        Matrix4.translationValues(center.dx, center.dy, 0) *
+        Matrix4.diagonal3Values(edge, edge, edge) *
+        perspective *
+        Matrix4.translationValues(drift, -0.3 * lift, -0.45 * lift) *
+        pose.rotation;
+    final facing = ludoDieFacing(pose);
+    final body = Paint()..color = style.bodyBottom;
+    const unit = Rect.fromLTWH(0, 0, 1, 1);
+    for (var f = 1; f <= 6; f++) {
+      final towardPlayer = facing[f]!;
+      if (towardPlayer <= 0.001) continue;
+      final m =
+          (place as Matrix4) *
+          _faceTurn(f) *
+          Matrix4.translationValues(-0.5, -0.5, -0.5);
+      canvas.save();
+      canvas.transform(Float64List.fromList((m as Matrix4).storage));
+      // Square underlay so no gap shows at the rounded corners between
+      // two visible faces.
+      canvas.drawRect(unit.deflate(0.02), body);
+      LudoDicePainter.paintFace(
+        canvas,
+        unit,
+        f,
+        style: style,
+        dropShadow: false,
+      );
+      // Side faces turned away from the player are darker.
+      final shade = (1 - towardPlayer) * 0.38;
+      if (shade > 0.01) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(unit, const Radius.circular(0.18)),
+          Paint()..color = Colors.black.withValues(alpha: shade),
+        );
+      }
+      canvas.restore();
+    }
   }
 
   @override
-  bool shouldRepaint(covariant _RollingDiePainter old) =>
-      old.face != face ||
+  bool shouldRepaint(covariant _LudoDiePainter old) =>
       old.progress != progress ||
-      old.seed != seed ||
+      old.face != face ||
       old.style != style ||
-      old.inset != inset;
+      old.inset != inset ||
+      old.throwScale != throwScale ||
+      old.castsShadow != castsShadow;
 }

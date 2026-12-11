@@ -6,21 +6,22 @@ though credit is appreciated). No paid or attribution-required asset is
 used anywhere in this game, per task
 `tasks/epics/15-ludo-launch/06-audio-haptics.md`.
 
-Kenney `.ogg` source files are used unmodified. `music_loop.ogg` was
-transcoded from the source pack's `.wav` to `.ogg` (Vorbis, `libvorbis`
-`-q:a 4`) to reduce bundle size; CC0 permits derivative works freely, so
-this is not a license concern.
+All files were transcoded to AAC `.m4a` (2026-12-12; SFX 96 kbps, music
+128 kbps) because iOS cannot play Ogg Vorbis: the Kenney SFX from their
+`.ogg` originals, `music_loop.m4a` from the source pack's `.wav` (via an
+earlier Ogg copy). CC0 permits derivative works freely, so this is not a
+license concern. The table below names each original source file.
 
 | File | Source pack / track | Author | Source URL | License |
 |---|---|---|---|---|
-| `sfx_dice_roll.ogg` | Casino Audio — `dice-throw-1.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/casino-audio | CC0 1.0 |
-| `sfx_token_step.ogg` | Interface Sounds — `select_001.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 |
-| `sfx_capture.ogg` | Interface Sounds — `glass_002.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 |
-| `sfx_home_arrival.ogg` | Interface Sounds — `confirmation_002.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 |
-| `sfx_win.ogg` | Music Jingles — `8-Bit jingles/jingles_NES00.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/music-jingles | CC0 1.0 |
-| `sfx_button_tap.ogg` | Interface Sounds — `click_001.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 |
-| `sfx_turn_alert.ogg` | Interface Sounds — `bong_001.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 |
-| `music_loop.ogg` | "Menu Music" (`awesomeness.wav`), transcoded to `.ogg` | mrpoly | https://opengameart.org/content/menu-music | CC0 1.0 |
+| `sfx_dice_roll.m4a` | Casino Audio — `dice-throw-1.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/casino-audio | CC0 1.0 |
+| `sfx_token_step.m4a` | Interface Sounds — `select_001.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 |
+| `sfx_capture.m4a` | Interface Sounds — `glass_002.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 |
+| `sfx_home_arrival.m4a` | Interface Sounds — `confirmation_002.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 |
+| `sfx_win.m4a` | Music Jingles — `8-Bit jingles/jingles_NES00.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/music-jingles | CC0 1.0 |
+| `sfx_button_tap.m4a` | Interface Sounds — `click_001.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 |
+| `sfx_turn_alert.m4a` | Interface Sounds — `bong_001.ogg` | Kenney (kenney.nl) | https://kenney.nl/assets/interface-sounds | CC0 1.0 |
+| `music_loop.m4a` | "Menu Music" (`awesomeness.wav`), transcoded to `.m4a` | mrpoly | https://opengameart.org/content/menu-music | CC0 1.0 |
 
 ## Pack-level license text (as distributed)
 
@@ -49,10 +50,10 @@ attribution requirement.
 - **Music Jingles**' `jingles_NES00.ogg` (an 8-bit ascending fanfare) is
   used as the one-shot win stinger rather than the album's `music_loop`
   slot — a short fanfare is what actually happens at a *win* — see
-  `sfx_win.ogg` in the table above.
+  `sfx_win.m4a` in the table above.
 - No Kenney pack ships a long, ambient, loop-friendly background music
   track (their music packs are short stingers/jingles, not beds), so the
-  single required music loop (`music_loop.ogg`) is sourced from
+  single required music loop (`music_loop.m4a`) is sourced from
   OpenGameArt.org's CC0-licensed "Menu Music" track instead — the same
   network-sourcing requirement and CC0-only rule from this task's
   Context/Decisions applies to it as much as to the Kenney files above.
