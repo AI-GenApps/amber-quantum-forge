@@ -131,14 +131,7 @@ class _StoreScreenState extends State<StoreScreen>
     if (inventory == null || price == null) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => Dialog(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        // Overrides `buildLudoTheme()`'s gold-bordered `DialogThemeData.shape`,
-        // which `Dialog` otherwise applies to its Material: stretched by
-        // `LudoDialogFrame`'s Center it draws a second, much larger gold
-        // outline behind the panel (same fix as `PauseQuitDialog`).
-        shape: const RoundedRectangleBorder(),
+      builder: (context) => LudoFramedDialog(
         child: LudoDialogFrame(
           title: 'Confirm purchase',
           child: Column(

@@ -53,3 +53,31 @@ class LudoDialogFrame extends StatelessWidget {
     );
   }
 }
+
+/// The `Dialog` every [LudoDialogFrame] popup should sit in: it supplies the
+/// `Material` ancestor that buttons and switches need, with no fill, no
+/// elevation and no border of its own.
+///
+/// A bare `Dialog` picks up `buildLudoTheme()`'s gold-bordered
+/// `DialogThemeData.shape`, and [LudoDialogFrame]'s `Center` stretches that
+/// Material to the whole dialog area, so it shows up as a second, much
+/// larger gold outline behind the panel (seen on device on "Create
+/// failed"). Use this instead of a raw `Dialog` around a frame.
+class LudoFramedDialog extends StatelessWidget {
+  const LudoFramedDialog({super.key, required this.child});
+
+  /// Usually a [LudoDialogFrame].
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      surfaceTintColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+      elevation: 0,
+      shape: const RoundedRectangleBorder(),
+      child: child,
+    );
+  }
+}

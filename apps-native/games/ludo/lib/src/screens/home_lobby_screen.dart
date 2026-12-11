@@ -445,9 +445,8 @@ Future<void> _showProgressDialog(
     barrierDismissible: false,
     builder: (dialogContext) => PopScope(
       canPop: false,
-      child: Dialog(
+      child: LudoFramedDialog(
         key: key,
-        backgroundColor: Colors.transparent,
         child: LudoDialogFrame(
           title: title,
           child: Row(
@@ -512,8 +511,7 @@ Future<void> _showOnlineErrorDialog(
 }) async {
   await showDialog<void>(
     context: context,
-    builder: (dialogContext) => Dialog(
-      backgroundColor: Colors.transparent,
+    builder: (dialogContext) => LudoFramedDialog(
       child: LudoDialogFrame(
         title: title,
         child: Column(

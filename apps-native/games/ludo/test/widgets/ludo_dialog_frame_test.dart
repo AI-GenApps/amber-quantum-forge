@@ -43,4 +43,46 @@ void main() {
       matchesGoldenFile('../goldens/design_system/ludo_dialog_frame.png'),
     );
   });
+
+  testWidgets(
+    'LudoFramedDialog draws no theme border behind the frame (the big '
+    'gold outline seen on "Create failed")',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildLudoTheme(),
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showDialog<void>(
+                context: context,
+                builder: (_) => const LudoFramedDialog(
+                  child: LudoDialogFrame(
+                    title: 'Create failed',
+                    child: Text('Try again.'),
+                  ),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+
+      final dialogMaterial = tester.widget<Material>(
+        find
+            .descendant(
+              of: find.byType(Dialog),
+              matching: find.byType(Material),
+            )
+            .first,
+      );
+      final shape = dialogMaterial.shape;
+      expect(shape, isA<OutlinedBorder>());
+      expect((shape! as OutlinedBorder).side, BorderSide.none);
+      expect(dialogMaterial.color, Colors.transparent);
+      expect(find.text('Try again.'), findsOneWidget);
+    },
+  );
 }

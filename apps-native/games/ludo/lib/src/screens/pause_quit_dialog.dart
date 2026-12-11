@@ -104,19 +104,10 @@ class PauseQuitDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final telemetryRecorder = telemetry ?? LudoTelemetry();
-    // `Dialog` (not `AlertDialog`) supplies the `Material` ancestor
-    // `SwitchListTile`/`TextButton`/`FilledButton` below need —
-    // `showDialog`'s route itself provides none — while leaving all visual
-    // styling to `LudoDialogFrame`'s own `LudoPanel`.
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      elevation: 0,
-      // Overrides `buildLudoTheme()`'s `DialogThemeData.shape` (a gold-bordered
-      // rect meant as a fallback for any *unstyled* `Dialog`/`AlertDialog`),
-      // which `Dialog` otherwise applies by default — doubling up with
-      // `LudoDialogFrame`'s own `LudoPanel` border as a second, larger gold
-      // outline behind it.
-      shape: const RoundedRectangleBorder(),
+    // `LudoFramedDialog` supplies the `Material` ancestor
+    // `SwitchListTile`/`TextButton`/`FilledButton` below need, without the
+    // theme's gold dialog border behind `LudoDialogFrame`'s own panel.
+    return LudoFramedDialog(
       child: LudoDialogFrame(
         title: 'Paused',
         child: Column(
