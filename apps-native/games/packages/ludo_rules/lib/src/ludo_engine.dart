@@ -303,6 +303,16 @@ LudoMoveResult applyMove(LudoMatchState state, int tokenId) {
         ).where((seat) => seat != acting.seat).toList();
         winnerOrder = [acting.seat, ...ranked];
         matchOver = true;
+      } else if (finished && acting.allFinished(state.ruleset)) {
+        // Bringing all four tokens home always wins, capture or not.
+        // Without this, a player who finished everything without a capture
+        // kept getting empty turns while an opponent who already had a
+        // capture could still win by bringing just one token home.
+        final ranked = rankRemainingPlayers(
+          state.copyWith(players: players),
+        ).where((seat) => seat != acting.seat).toList();
+        winnerOrder = [acting.seat, ...ranked];
+        matchOver = true;
       } else if (finished) {
         // Deadlock safety net: a capture can only ever happen when *two
         // different* players each still have at least one non-finished

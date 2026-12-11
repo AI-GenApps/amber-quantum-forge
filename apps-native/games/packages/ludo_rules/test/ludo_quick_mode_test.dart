@@ -264,14 +264,10 @@ void main() {
       expect(moved.state.winnerOrder.toSet(), {0, 1});
     });
 
-    test('a lone player left with movable tokens is not falsely deadlocked '
-        'when they already have a capture — they can still win later', () {
-      // Seat 0 (acting) finishes their last token this move, becoming
-      // fully finished with zero captures ever — normally a candidate
-      // for the deadlock safety net. But seat 1 still has a movable
-      // token *and* already has a capture from earlier in the match, so
-      // seat 1 can still legitimately win later by finishing; the match
-      // must NOT be force-ended here.
+    test('bringing all four tokens home wins even with no capture, while '
+        'the opponent already has a capture', () {
+      // Seat 0 finishes their last token with zero captures ever; seat 1
+      // already has a capture and tokens still out. Seat 0 wins.
       final ruleset = LudoRuleset.quick;
       final state = _quickState(
         tokensByPlayer: [
@@ -282,7 +278,7 @@ void main() {
             LudoToken(id: 3, pathPosition: ruleset.pathLength - 1),
           ],
           [
-            LudoToken(id: 0, pathPosition: ruleset.pathLength),
+            LudoToken(id: 0, pathPosition: 20),
             LudoToken(id: 1, pathPosition: 10),
             LudoToken.inYard(2),
             LudoToken.inYard(3),
@@ -293,12 +289,13 @@ void main() {
         currentRoll: 1,
       );
       final moved = applyMove(state, 3);
+      // Before this rule, seat 0 kept getting empty turns and seat 1 could
+      // still win by bringing one token home.
+      expect(moved.state.phase, LudoMatchPhase.finished);
+      expect(moved.state.winnerOrder.first, 0);
       expect(
-        moved.state.phase,
-        isNot(LudoMatchPhase.finished),
-        reason:
-            'seat 1 can still win later (already captured, still has a '
-            'movable token) — not a real deadlock',
+        moved.events.whereType<LudoMatchFinishedEvent>().single.winnerOrder,
+        [0, 1],
       );
     });
 

@@ -287,6 +287,31 @@ it("classic and quick share the same full-length track; only starting placement 
   expect(LUDO_RULESET_QUICK.winCondition).toBe("oneHomeAndOneCapture");
 });
 
+it("quick: bringing all four tokens home wins even with no capture while the opponent has one", () => {
+  const end = pathLength(LUDO_RULESET_QUICK);
+  const base = state({
+    ruleset: LUDO_RULESET_QUICK,
+    phase: "awaitingMove",
+    currentRoll: 1,
+    tokensByPlayer: [
+      [
+        { id: 0, pathPosition: end },
+        { id: 1, pathPosition: end },
+        { id: 2, pathPosition: end },
+        { id: 3, pathPosition: end - 1 },
+      ],
+      [{ id: 0, pathPosition: 20 }, { id: 1, pathPosition: 10 }, tokenInYard(2), tokenInYard(3)],
+    ],
+  });
+  const s: LudoMatchState = {
+    ...base,
+    players: [base.players[0], { ...base.players[1], captureCount: 1 }],
+  };
+  const moved = applyMove(s, 3);
+  expect(moved.state.phase).toBe("finished");
+  expect(moved.state.winnerOrder).toEqual([0, 1]);
+});
+
 describe("full match simulation", () => {
   function playToCompletion(
     ruleset: LudoRuleset,

@@ -220,6 +220,14 @@ export function applyMove(state: LudoMatchState, tokenId: number): LudoMoveResul
       );
       winnerOrder = [acting.seat, ...ranked];
       matchOver = true;
+    } else if (finished && allFinished(acting, state.ruleset)) {
+      // Bringing all four tokens home always wins, capture or not (mirrors
+      // `ludo_engine.dart`).
+      const ranked = rankRemainingPlayers(withPlayers(state, players)).filter(
+        (seat) => seat !== acting.seat,
+      );
+      winnerOrder = [acting.seat, ...ranked];
+      matchOver = true;
     } else if (finished) {
       const stillMovable = players.filter((p) => !allFinished(p, state.ruleset));
       const deadlocked =
