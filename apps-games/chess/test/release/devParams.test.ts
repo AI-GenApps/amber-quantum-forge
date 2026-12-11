@@ -81,12 +81,20 @@ describe("applyOverrides", () => {
     expect(next.unlocked.chapters).toEqual([1, 2, 3]);
     expect(next.unlocked.boards).toEqual([
       "shatranj",
+      "tournament-green",
+      "tournament-hall",
+      "midnight-arena",
+      "paper-edition",
       "walnut-ivory",
       "felt-parchment",
       "slate-brass",
     ]);
     expect(next.unlocked.pieces).toEqual([
       "royale",
+      "club",
+      "tournament-hall",
+      "midnight-arena",
+      "paper-edition",
       "ivory-ebony",
       "boxwood-rosewood",
       "brass-ink",

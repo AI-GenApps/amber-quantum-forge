@@ -22,6 +22,9 @@ import { ReplayScreen } from "../screens/ReplayScreen";
 import { SettingsScreen } from "../screens/SettingsScreen";
 import { StatisticsScreen } from "../screens/StatisticsScreen";
 import { t } from "../strings";
+import { effectiveAppTheme } from "../theme/appThemes";
+import { loadFaces } from "../theme/fontLoader";
+import { facesFor } from "../theme/fonts";
 import { injectGameStyles } from "../theme/styles";
 import { applyGameTheme } from "../theme/tokens";
 import { AppSheet } from "../ui/AppSheet";
@@ -109,7 +112,32 @@ function Shell() {
     injectGameStyles();
   }, []);
 
-  useEffect(() => applyGameTheme(settings.highContrast, reduced), [settings.highContrast, reduced]);
+  useEffect(
+    () => applyGameTheme(settings.appTheme, settings.highContrast, reduced),
+    [settings.appTheme, settings.highContrast, reduced],
+  );
+
+  // A theme's faces load when it becomes active. The first run is skipped: it still sees the
+  // default settings, and boot loads the saved theme's faces once the save is read.
+  const fontsSeen = useRef(false);
+  useEffect(() => {
+    if (!fontsSeen.current) {
+      fontsSeen.current = true;
+      return;
+    }
+    void loadFaces(facesFor(effectiveAppTheme(settings.appTheme, settings.highContrast).fonts));
+  }, [settings.appTheme, settings.highContrast]);
+
+  // The native status bar and the browser chrome follow the interface theme.
+  useEffect(() => {
+    const { statusBar } = effectiveAppTheme(settings.appTheme, settings.highContrast);
+    void lifecycle.setupDisplay({
+      lockPortrait: false,
+      statusBarColor: statusBar.color,
+      statusBarStyle: statusBar.style,
+    });
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", statusBar.color);
+  }, [lifecycle, settings.appTheme, settings.highContrast]);
 
   useEffect(() => {
     audio.syncSettings({ sound: settings.sound, music: settings.music });

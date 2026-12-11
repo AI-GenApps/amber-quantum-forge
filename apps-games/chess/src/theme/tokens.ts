@@ -1,34 +1,16 @@
 import { applyTheme, type ThemeTokens } from "@web-games/kit";
-import { FONT_BODY, FONT_DISPLAY, FONT_MONO } from "./fonts";
-import { PALETTE } from "./palette";
+import {
+  type AppThemeId,
+  appThemeOf,
+  effectiveAppTheme,
+  type ThemeGameColors,
+  type ThemeTypography,
+} from "./appThemes";
 
 export const HIT_PX = 44;
 
-export const darkTheme: Readonly<ThemeTokens> = {
-  colorBackground: PALETTE.indigo,
-  colorSurface: PALETTE.panel,
-  colorSurfaceRaised: PALETTE.panelRaised,
-  colorText: PALETTE.ivory,
-  colorTextMuted: PALETTE.muted,
-  colorAccent: PALETTE.saffron,
-  colorAccentText: PALETTE.indigo,
-  colorDanger: PALETTE.danger,
-  colorSuccess: PALETTE.success,
-  colorOverlay: "rgba(12, 10, 36, 0.8)",
-  colorBorder: PALETTE.border,
-  colorFocus: PALETTE.saffronHigh,
-  colorStarOn: PALETTE.saffron,
-  colorStarOff: "#8A84C4",
-  fontBody: FONT_BODY,
-  fontDisplay: FONT_DISPLAY,
-  radiusSm: "8px",
-  radiusMd: "14px",
-  radiusLg: "20px",
-  space: "8px",
-  shadowRaised: "0 12px 30px rgba(6, 5, 24, 0.5)",
-  durationFast: "120ms",
-  durationBase: "240ms",
-};
+/** The default (Shatranj Royale) interface tokens. */
+export const darkTheme: Readonly<ThemeTokens> = appThemeOf("shatranj").tokens;
 
 export const highContrastTheme: Readonly<ThemeTokens> = {
   ...darkTheme,
@@ -47,38 +29,38 @@ export const highContrastTheme: Readonly<ThemeTokens> = {
   colorStarOff: "#C7C2EC",
 };
 
-export interface GameTokens {
+export interface GameTokens extends ThemeGameColors, ThemeTypography {
   readonly hit: string;
   readonly durationMove: string;
   readonly durationSheet: string;
-  readonly saffron: string;
-  readonly jade: string;
-  readonly gold: string;
-  readonly goldLight: string;
-  readonly ivory: string;
-  readonly indigo: string;
-  readonly edge: string;
   readonly fontMono: string;
   readonly outline: string;
 }
 
-export const gameTokensFor = (highContrast: boolean, reducedMotion: boolean): GameTokens => ({
-  hit: `${HIT_PX}px`,
-  durationMove: reducedMotion ? "0ms" : "180ms",
-  durationSheet: reducedMotion ? "0ms" : "220ms",
-  saffron: PALETTE.saffron,
-  jade: PALETTE.jade,
-  gold: PALETTE.gold,
-  goldLight: PALETTE.goldLight,
-  ivory: PALETTE.ivory,
-  indigo: PALETTE.indigo,
-  edge: highContrast ? "#FFFFFF" : PALETTE.edge,
-  fontMono: FONT_MONO,
-  outline: highContrast ? "4px" : "2px",
-});
+export const gameTokensFor = (
+  appTheme: AppThemeId,
+  highContrast: boolean,
+  reducedMotion: boolean,
+): GameTokens => {
+  const { game, type, fonts } = effectiveAppTheme(appTheme, highContrast);
+  return {
+    ...game,
+    ...type,
+    hit: `${HIT_PX}px`,
+    durationMove: reducedMotion ? "0ms" : "180ms",
+    durationSheet: reducedMotion ? "0ms" : "220ms",
+    edge: highContrast ? "#FFFFFF" : game.edge,
+    fontMono: fonts.mono,
+    outline: highContrast ? "4px" : "2px",
+  };
+};
 
-export const themeFor = (highContrast: boolean, reducedMotion = false): ThemeTokens => {
-  const base = highContrast ? highContrastTheme : darkTheme;
+export const themeFor = (
+  appTheme: AppThemeId,
+  highContrast: boolean,
+  reducedMotion = false,
+): ThemeTokens => {
+  const base = highContrast ? highContrastTheme : appThemeOf(appTheme).tokens;
   return reducedMotion ? { ...base, durationFast: "0ms", durationBase: "0ms" } : { ...base };
 };
 
@@ -100,24 +82,65 @@ const GAME_VARS: Record<keyof GameTokens, string> = {
   edge: "--ch-edge",
   fontMono: "--ch-font-mono",
   outline: "--ch-outline",
+  groundRgb: "--ch-ground-rgb",
+  shadowRgb: "--ch-shadow-rgb",
+  accentRgb: "--ch-accent-rgb",
+  shadowBoard: "--ch-shadow-board",
+  shadowCard: "--ch-shadow-card",
+  discLight: "--ch-disc-light",
+  discDark: "--ch-disc-dark",
+  emblemField: "--ch-emblem-field",
+  whiteFill: "--ch-white-fill",
+  blackFill: "--ch-black-fill",
+  blackStroke: "--ch-black-stroke",
+  clockLow: "--ch-clock-low",
+  swatch: "--ch-swatch-bg",
+  track: "--ch-track",
+  headCase: "--ch-head-case",
+  headStyle: "--ch-head-style",
+  headWeight: "--ch-head-weight",
+  headScale: "--ch-head-scale",
+  btnCase: "--ch-btn-case",
+  btnStyle: "--ch-btn-style",
+  btnWeight: "--ch-btn-weight",
+  btnScale: "--ch-btn-scale",
 };
 
+const BACKDROP_VARS = {
+  top: "--ch-bd-top",
+  bottom: "--ch-bd-bottom",
+  accent: "--ch-bd-accent",
+} as const;
+
 export const applyGameTheme = (
+  appTheme: AppThemeId,
   highContrast: boolean,
   reducedMotion = false,
   root: ThemeRoot = document.documentElement,
 ): (() => void) => {
-  const undo = applyTheme(themeFor(highContrast, reducedMotion), root);
-  const tokens = gameTokensFor(highContrast, reducedMotion);
+  const theme = effectiveAppTheme(appTheme, highContrast);
+  const undo = applyTheme(themeFor(appTheme, highContrast, reducedMotion), root);
+  const tokens = gameTokensFor(appTheme, highContrast, reducedMotion);
   for (const key of Object.keys(GAME_VARS) as Array<keyof GameTokens>) {
     root.style.setProperty(GAME_VARS[key], tokens[key]);
   }
+  // Shatranj keeps its painted backdrops; the other themes tint the code-drawn scenes.
+  for (const key of Object.keys(BACKDROP_VARS) as Array<keyof typeof BACKDROP_VARS>) {
+    if (theme.backdrop === null) root.style.removeProperty(BACKDROP_VARS[key]);
+    else root.style.setProperty(BACKDROP_VARS[key], theme.backdrop[key]);
+  }
+  root.style.colorScheme = highContrast ? "dark" : theme.scheme;
   root.dataset.contrast = highContrast ? "high" : "normal";
   root.dataset.reducedMotion = reducedMotion ? "true" : "false";
+  root.dataset.appTheme = theme.id;
   return () => {
     undo();
-    for (const name of Object.values(GAME_VARS)) root.style.removeProperty(name);
+    for (const name of [...Object.values(GAME_VARS), ...Object.values(BACKDROP_VARS)]) {
+      root.style.removeProperty(name);
+    }
+    root.style.removeProperty("color-scheme");
     delete root.dataset.contrast;
     delete root.dataset.reducedMotion;
+    delete root.dataset.appTheme;
   };
 };

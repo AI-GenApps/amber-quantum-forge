@@ -1,7 +1,7 @@
 /** Clocks, the time control picker and the pass and play options. */
 export const clockCss = `
 .ch-clock[data-low="true"] { color: var(--wg-color-danger); }
-.ch-panel[data-active="true"] .ch-clock[data-low="true"] { color: #7a1208; text-shadow: none; }
+.ch-panel[data-active="true"] .ch-clock[data-low="true"] { color: var(--ch-clock-low, #7a1208); text-shadow: none; }
 .ch-panel[data-active="true"] .ch-clock { text-shadow: none; }
 .ch-panel[data-rotated="true"] { transform: rotate(180deg); }
 .ch-board-paused { display: block; }

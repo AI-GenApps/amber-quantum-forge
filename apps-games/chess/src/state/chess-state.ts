@@ -12,6 +12,7 @@ import {
   type PuzzleFinish,
   patchSettings,
   refreshOnOpen,
+  selectAppTheme,
   setGameInProgress,
 } from "./actions";
 import {
@@ -40,6 +41,8 @@ export interface ChessState {
   finishDaily(date: LocalDate, solve: DailySolve): DailyFinish;
   refreshOnOpen(): void;
   patchSettings(patch: Partial<SaveSettings>): void;
+  /** Switches the interface theme together with its matching board and pieces. */
+  setAppTheme(id: string): void;
   setGame(game: GameInProgress | null): void;
   completeOnboarding(): void;
 }
@@ -86,6 +89,7 @@ export const createChessState = (store: ChessStore, today: TodayFn): ChessState 
       }),
     refreshOnOpen: () => simple((current) => refreshOnOpen(current, today())),
     patchSettings: (patch) => simple((current) => patchSettings(current, patch)),
+    setAppTheme: (id) => simple((current) => selectAppTheme(current, id)),
     setGame: (game) => simple((current) => setGameInProgress(current, game)),
     completeOnboarding: () => simple(completeOnboarding),
   };

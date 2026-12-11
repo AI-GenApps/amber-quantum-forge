@@ -10,6 +10,8 @@ import type {
   StreakState,
 } from "@web-games/chess-core";
 
+import type { AppThemeId } from "../theme/appThemes";
+
 export const SAVE_KEY = "chess.save";
 export const SAVE_VERSION = 2;
 export const MAX_SAVED_PLIES = 1000;
@@ -20,6 +22,7 @@ export interface SaveSettings {
   haptics: boolean;
   reducedMotion: boolean;
   highContrast: boolean;
+  appTheme: AppThemeId;
   boardTheme: string;
   pieceSet: string;
   showLegalMoves: boolean;

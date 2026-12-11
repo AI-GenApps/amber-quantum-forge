@@ -5,6 +5,7 @@ import {
   createMemoryAdapter,
   createMotion,
   createRouter,
+  type DisplayConfig,
   type FakeContext,
   injectKitStyles,
   type MemoryAdapter,
@@ -37,11 +38,15 @@ export interface FakeLifecycle {
   pause(): void;
   resume(): void;
   pressBack(): void;
+  setupDisplay(config?: DisplayConfig): Promise<void>;
+  /** Every display set-up the app asked for (the native status bar follows the theme). */
+  readonly displays: DisplayConfig[];
 }
 
 export const fakeLifecycle = (): FakeLifecycle => {
   const pauses = new Set<() => void>();
   const resumes = new Set<() => void>();
+  const displays: DisplayConfig[] = [];
   let back: { handler: () => boolean; onExit?: (() => void) | undefined } | null = null;
   return {
     onPause: (fn) => {
@@ -64,6 +69,8 @@ export const fakeLifecycle = (): FakeLifecycle => {
     resume: () => {
       for (const fn of [...resumes]) fn();
     },
+    displays,
+    setupDisplay: async (config = {}) => void displays.push(config),
     pressBack: () => {
       if (back === null) return;
       if (!back.handler()) back.onExit?.();

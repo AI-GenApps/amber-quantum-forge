@@ -29,7 +29,7 @@ export interface AppEnv {
   online: OnlineServices;
   router: Router<Routes>;
   motion: Motion;
-  lifecycle: Pick<Lifecycle, "onPause" | "onResume" | "onBack">;
+  lifecycle: Pick<Lifecycle, "onPause" | "onResume" | "onBack" | "setupDisplay">;
   audio: AudioManager;
   haptics: Haptics;
   feedback: Feedback;

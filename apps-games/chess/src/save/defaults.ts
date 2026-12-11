@@ -5,6 +5,7 @@ import {
   FREE_BOARD_THEMES,
   FREE_PIECE_SETS,
 } from "../board/cosmetics";
+import { DEFAULT_APP_THEME } from "../theme/appThemes";
 import type { ChessSave, SaveSettings } from "./types";
 
 export const defaultSettings = (): SaveSettings => ({
@@ -13,6 +14,7 @@ export const defaultSettings = (): SaveSettings => ({
   haptics: true,
   reducedMotion: false,
   highContrast: false,
+  appTheme: DEFAULT_APP_THEME,
   boardTheme: DEFAULT_BOARD_THEME,
   pieceSet: DEFAULT_PIECE_SET,
   showLegalMoves: true,

@@ -18,6 +18,8 @@
 
 ## Fonts (OFL, bundled woff2 with `OFL.txt`, task 04, replaced in epic 26 M1)
 
+Per-theme fonts (T-7) added Fraunces (again), Space Grotesk, Newsreader (upright and italic) and IBM Plex Mono: the Latin woff2 files of the `@fontsource-variable` 5.2.5 packages (Fraunces, Space Grotesk, Newsreader) and `@fontsource/ibm-plex-mono` 5.3.2 (static 400 and 600), fetched once and committed unchanged. Their `OFL.txt` files are the upstream ones from github.com/google/fonts at commit `97b86ff6f36da243cc5de16185f9e82eebec2970` (`ofl/fraunces`, `ofl/spacegrotesk`, `ofl/newsreader`, `ofl/ibmplexmono`).
+
 Epic 26 M1 replaced Fraunces with Cinzel (display) and added JetBrains Mono (clocks). Cinzel and
 JetBrains Mono are the Latin variable woff2 files of the `@fontsource-variable` 5.2.5 packages (npm, built from
 github.com/google/fonts, OFL 1.1), fetched once and committed unchanged; each `OFL.txt` carries the upstream copyright
@@ -30,8 +32,14 @@ Inter source: github.com/google/fonts at commit `1179807583d55291a13604e30b6affd
 | Cinzel | Display (titles, headings, buttons) | `apps-games/chess/public/fonts/cinzel/Cinzel-Variable.woff2` | 25,068 bytes | `0d83a0dd25edb1418866b1e72c9b746cf46b96f4dcb5e30ff46f51c05b065f3d` | `f5a242cf68ad6ebd0603b3359a74c593ca080318a681035be5296ba2c6b04ae6` | SIL OFL 1.1 | done (epic 26 M1) |
 | Inter | Body (UI, labels) | `apps-games/chess/public/fonts/inter/Inter-Variable.woff2` | 49,620 bytes | `ba5010a64a5a717473bc203916b9a55d2f8a16365b4f9a54c5dcd94d4828851a` | `5b9321a4298cfeb6b34354164a1c3afc3db114569984c502b9b35d988fd58c57` | SIL OFL 1.1 | done (task 04) |
 | JetBrains Mono | Clocks, move list, numerals | `apps-games/chess/public/fonts/jetbrains-mono/JetBrainsMono-Variable.woff2` | 40,404 bytes | `18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e` | `bb1c26eb6fe1839e3759548777c8a35b9495ce4878a4b833b1b63d43ff313a4b` | SIL OFL 1.1 | done (epic 26 M1) |
+| Fraunces | Tournament Hall display | `apps-games/chess/public/fonts/fraunces/Fraunces-Variable.woff2` | 36,620 bytes | `7f9d191d999336d3b9790afa72e1358e50a13b06d4f289341e92a311967a80f9` | `bdf4c22802eaf804f998195871c6b8938aac2ac14b2d78a8bd66a6f1eced833b` | SIL OFL 1.1 | done (per-theme fonts, T-7) |
+| Space Grotesk | Midnight Arena display and body | `apps-games/chess/public/fonts/space-grotesk/SpaceGrotesk-Variable.woff2` | 22,284 bytes | `7d707172ce856c4ce5413ba9adb35483106a2f1ad9b4fdd285f3b1540cb4f7e4` | `564ce565c371c5e5bbf286006565a7c9aa55a9f56e7ca58d56e05d649dd61a72` | SIL OFL 1.1 | done (per-theme fonts, T-7) |
+| Newsreader | Paper Edition display (upright) | `apps-games/chess/public/fonts/newsreader/Newsreader-Variable.woff2` | 57,396 bytes | `1d90689c09f33ebf0b19f294047d9a21767bb3d505012eb75d88e303ac94c8ef` | `fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8` | SIL OFL 1.1 | done (per-theme fonts, T-7) |
+| Newsreader Italic | Paper Edition headings and buttons (italic) | `apps-games/chess/public/fonts/newsreader/Newsreader-Italic-Variable.woff2` | 63,804 bytes | `5d972c6c3a15ac6277836b16fdfe8210bf07ab4b3a88d3c1b50069ff82cc3f14` | `fdfad38143ec470553cae82a1e45320bdd1b9ec70415d37bd0171051d8a4ded8` | SIL OFL 1.1 | done (per-theme fonts, T-7) |
+| IBM Plex Mono 400 | Paper Edition clocks, move list | `apps-games/chess/public/fonts/ibm-plex-mono/IBMPlexMono-Regular.woff2` | 14,648 bytes | `7ced53420784c93cecccb7c27237594f0e41e5a7990581565f0aef8eda9e9d2f` | `7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da` | SIL OFL 1.1 | done (per-theme fonts, T-7) |
+| IBM Plex Mono 600 | Paper Edition clocks (bold) | `apps-games/chess/public/fonts/ibm-plex-mono/IBMPlexMono-SemiBold.woff2` | 15,588 bytes | `cecb8f0bc58b996a828bc0a23e2814e4acec33f0f531adf565c0248e242061e1` | `7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da` | SIL OFL 1.1 | done (per-theme fonts, T-7) |
 
-Each woff2 is at most 120 KB (checked by `test/assets.test.ts`) and all three are preloaded in `index.html`. Chess
+Each woff2 is at most 120 KB (checked by `test/assets.test.ts`). Each app theme has its own faces (Shatranj: Cinzel, Inter, JetBrains Mono; Tournament Hall: Fraunces, Inter, JetBrains Mono; Midnight Arena: Space Grotesk, JetBrains Mono; Paper Edition: Newsreader with its italic, Inter, IBM Plex Mono 400 and 600). Nothing is preloaded in `index.html`: boot loads the saved theme's faces and picking a theme loads that theme's faces (`src/theme/fontLoader.ts`). Chess
 figurine glyphs are not font text: the pieces are SVG paths. The credits screen reads
 `src/theme/fonts.ts`.
 

@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { FONT_CREDITS, FONT_FACES, FONT_PRELOADS } from "../src/theme/fonts";
+import { FONT_CREDITS, FONT_FACES, FONT_FAMILIES } from "../src/theme/fonts";
 
 const ROOT = join(import.meta.dirname, "..");
 const PUBLIC = join(ROOT, "public");
@@ -21,36 +21,29 @@ describe("bundled fonts", () => {
     });
   }
 
-  it("keeps the three fonts under a combined budget", () => {
+  it("ships nine woff2 files for seven families, each well under the per-file budget", () => {
+    expect(FONT_FACES).toHaveLength(9);
+    expect(FONT_FAMILIES).toHaveLength(7);
     const total = FONT_FACES.reduce((sum, face) => sum + statSync(join(PUBLIC, face.src)).size, 0);
-    expect(total).toBeLessThanOrEqual(2 * MAX_FONT_BYTES);
-    expect(FONT_FACES).toHaveLength(3);
+    expect(total).toBeLessThanOrEqual(4 * MAX_FONT_BYTES);
   });
 
-  it("credits all three families with a licence file that exists", () => {
-    expect(FONT_CREDITS.map((credit) => credit.family)).toEqual([
-      "Cinzel",
-      "Inter",
-      "JetBrains Mono",
-    ]);
+  it("credits every shipped family with an existing OFL file and a google/fonts source", () => {
+    expect(FONT_CREDITS.map((credit) => credit.family).sort()).toEqual([...FONT_FAMILIES].sort());
     for (const credit of FONT_CREDITS) {
       expect(existsSync(join(PUBLIC, credit.licenceFile)), credit.licenceFile).toBe(true);
-      expect(credit.url).toMatch(/^https:\/\/github\.com\/google\/fonts\//);
+      expect(readFileSync(join(PUBLIC, credit.licenceFile), "utf8")).toMatch(
+        /SIL OPEN FONT LICENSE Version 1\.1/,
+      );
+      expect(credit.licence).toContain("Open Font License 1.1");
+      expect(credit.url).toMatch(/^https:\/\/github\.com\/google\/fonts\/tree\/main\/ofl\//);
     }
   });
 
-  it("preloads every woff2 file from index.html", () => {
+  it("preloads no font from index.html: each theme's faces load on demand", () => {
     const html = readFileSync(join(ROOT, "index.html"), "utf8");
-    for (const src of FONT_PRELOADS) {
-      const link = new RegExp(
-        `<link[^>]*rel="preload"[^>]*href="${src.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"[^>]*>`,
-      );
-      const match = link.exec(html);
-      expect(match, src).not.toBeNull();
-      expect(match?.[0]).toContain('as="font"');
-      expect(match?.[0]).toContain('type="font/woff2"');
-      expect(match?.[0]).toContain("crossorigin");
-    }
+    expect(html).not.toMatch(/rel="preload"[^>]*as="font"/);
+    expect(html).not.toContain("/fonts/");
     expect(html).toMatch(/<html lang="en">/);
     expect(html).toContain("viewport-fit=cover");
   });

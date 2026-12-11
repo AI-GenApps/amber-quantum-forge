@@ -28,6 +28,7 @@ import {
 } from "@web-games/chess-core";
 import { readUnlocked } from "../save/sections";
 import type { ChessSave, GameInProgress, SaveSettings } from "../save/types";
+import { appThemeOf, isAppThemeId } from "../theme/appThemes";
 
 export interface FinishedGameInput {
   readonly game: Game;
@@ -142,16 +143,25 @@ export const refreshOnOpen = (save: ChessSave, today: LocalDate): ChessSave => {
 export const patchSettings = (save: ChessSave, patch: Partial<SaveSettings>): ChessSave => {
   const merged = { ...save.settings, ...patch };
   const unlocked = readUnlocked(save.unlocked, totalStars(save.puzzles));
+  const appOk = isAppThemeId(merged.appTheme);
   const boardOk = unlocked.boards.includes(merged.boardTheme);
   const piecesOk = unlocked.pieces.includes(merged.pieceSet);
   return {
     ...save,
     settings: {
       ...merged,
+      appTheme: appOk ? merged.appTheme : save.settings.appTheme,
       boardTheme: boardOk ? merged.boardTheme : save.settings.boardTheme,
       pieceSet: piecesOk ? merged.pieceSet : save.settings.pieceSet,
     },
   };
+};
+
+/** Picking an app theme also switches to its matching board and pieces (both are free). */
+export const selectAppTheme = (save: ChessSave, id: string): ChessSave => {
+  if (!isAppThemeId(id)) return save;
+  const theme = appThemeOf(id);
+  return patchSettings(save, { appTheme: id, boardTheme: theme.board, pieceSet: theme.pieces });
 };
 
 export const setGameInProgress = (save: ChessSave, game: GameInProgress | null): ChessSave => ({

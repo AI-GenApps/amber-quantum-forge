@@ -20,15 +20,17 @@ import { createFeedback } from "./feedback/feedback";
 import { createDefaultOnline } from "./online";
 import { createServices } from "./services";
 import { realTiming } from "./services/timing";
+import { DEFAULT_APP_THEME } from "./theme/appThemes";
+import { PALETTE } from "./theme/palette";
 import { injectGameStyles } from "./theme/styles";
 import { applyGameTheme } from "./theme/tokens";
 
 injectKitStyles();
 injectGameStyles();
-applyGameTheme(false, false);
+applyGameTheme(DEFAULT_APP_THEME, false, false);
 
 const lifecycle = createLifecycle();
-void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: "#17153A" });
+void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: PALETTE.indigo });
 
 const services = createServices();
 const audio = createAudioManager({ volumes: { music: MUSIC_BUS_VOLUME } });

@@ -7,6 +7,8 @@ export interface ArtImageProps {
   readonly size?: number;
   readonly fill?: boolean;
   readonly files?: ReadonlyMap<string, string> | undefined;
+  /** Draw the code-drawn scene even when a bundled file exists (themes other than Shatranj). */
+  readonly codeDrawn?: boolean;
 }
 
 export function ArtImage({
@@ -16,8 +18,9 @@ export function ArtImage({
   size,
   fill = false,
   files,
+  codeDrawn = false,
 }: ArtImageProps) {
-  const source = resolveSlot(slot, files);
+  const source = resolveSlot(slot, codeDrawn ? new Map() : files);
   const width = size ?? source.slot.width;
   const height = size === undefined ? source.slot.height : size;
   const sizing = width > 0 && !fill ? { width, height } : {};

@@ -1,5 +1,5 @@
 export const boardCss = `
-.ch-board-frame { --ch-frame-pad: 5px; position: relative; width: var(--ch-board-size, min(100%, 560px)); max-width: 100%; aspect-ratio: 1 / 1; margin: 0 auto; padding: var(--ch-frame-pad); border-radius: 14px; background: var(--ch-frame-a, var(--ch-gold)); box-shadow: 0 12px 30px rgba(6, 5, 24, 0.55); }
+.ch-board-frame { --ch-frame-pad: 5px; position: relative; width: var(--ch-board-size, min(100%, 560px)); max-width: 100%; aspect-ratio: 1 / 1; margin: 0 auto; padding: var(--ch-frame-pad); border-radius: 14px; background: var(--ch-frame-a, var(--ch-gold)); box-shadow: 0 12px 30px rgba(var(--ch-shadow-rgb, 6, 5, 24), var(--ch-shadow-board, 0.55)); }
 .ch-board-frame[data-lattice="true"] { background: repeating-linear-gradient(45deg, var(--ch-frame-a) 0 6px, var(--ch-frame-b) 6px 12px); }
 .ch-board-wrap { margin: 0 auto; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ch-board-frame > .ch-board-wrap { width: 100%; height: 100%; border: 2px solid var(--ch-frame-edge, var(--ch-indigo)); border-radius: 3px; overflow: hidden; }
@@ -11,10 +11,10 @@ export const boardCss = `
 .ch-drag { pointer-events: none; }
 .ch-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--wg-space); min-height: var(--ch-hit); padding: 4px 12px; border-radius: var(--wg-radius-md); background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); }
 .ch-banner[data-banner="check"] { border-color: var(--wg-color-danger); }
-.ch-banner-text { flex: 1; font-weight: 600; letter-spacing: 0.06em; font-size: 0.95rem; }
+.ch-banner-text { flex: 1; font-weight: 600; letter-spacing: calc(0.06em * var(--ch-track, 1)); font-size: 0.95rem; }
 .ch-captured { display: flex; align-items: center; flex-wrap: nowrap; gap: 0; min-height: 22px; padding: 0 4px; border-radius: 999px; }
 .ch-captured[data-count="0"] { visibility: hidden; }
-.ch-captured:not([data-count="0"]) { background: rgba(23, 21, 58, 0.72); padding: 0 8px 0 4px; }
+.ch-captured:not([data-count="0"]) { background: rgba(var(--ch-ground-rgb, 23, 21, 58), 0.72); padding: 0 8px 0 4px; }
 .ch-captured svg { margin-right: -5px; }
 .ch-lead { margin-left: 10px; font-size: 0.8rem; font-weight: 600; color: var(--wg-color-text); }
 .ch-moves { list-style: none; margin: 0; padding: 4px 10px; height: 3.6rem; overflow-y: auto; display: flex; flex-direction: column; gap: 1px; border-radius: var(--wg-radius-md); background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); }

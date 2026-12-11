@@ -1,5 +1,6 @@
 import { totalStars } from "@web-games/chess-core";
 import type { SaveSchema } from "@web-games/kit";
+import { APP_THEME_IDS } from "../theme/appThemes";
 import { defaultSave } from "./defaults";
 import { asObject, isObject, readBool, readOneOf, readString } from "./fields";
 import { readGame, readHistory } from "./game-sections";
@@ -26,6 +27,7 @@ const readSettings = (value: unknown, unlocked: ChessSave["unlocked"]): SaveSett
     haptics: readBool(input.haptics, base.haptics),
     reducedMotion: readBool(input.reducedMotion, base.reducedMotion),
     highContrast: readBool(input.highContrast, base.highContrast),
+    appTheme: readOneOf(input.appTheme, APP_THEME_IDS, base.appTheme),
     boardTheme: readOneOf(readString(input.boardTheme, ""), unlocked.boards, base.boardTheme),
     pieceSet: readOneOf(readString(input.pieceSet, ""), unlocked.pieces, base.pieceSet),
     showLegalMoves: readBool(input.showLegalMoves, base.showLegalMoves),

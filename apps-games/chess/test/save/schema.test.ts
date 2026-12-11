@@ -69,6 +69,7 @@ describe("defaults", () => {
     expect(save.rating).toEqual({ rating: 800, ratedGames: 0, peak: 800 });
     expect(save.settings).toMatchObject({
       sound: true,
+      appTheme: "shatranj",
       boardTheme: "shatranj",
       pieceSet: "royale",
       showLegalMoves: true,
@@ -78,8 +79,22 @@ describe("defaults", () => {
     });
     expect(save.unlocked).toEqual({
       chapters: [1],
-      boards: ["shatranj", "walnut-ivory"],
-      pieces: ["royale", "ivory-ebony"],
+      boards: [
+        "shatranj",
+        "tournament-green",
+        "tournament-hall",
+        "midnight-arena",
+        "paper-edition",
+        "walnut-ivory",
+      ],
+      pieces: [
+        "royale",
+        "club",
+        "tournament-hall",
+        "midnight-arena",
+        "paper-edition",
+        "ivory-ebony",
+      ],
     });
     expect(save.game).toBeNull();
     expect(save.history).toEqual([]);
@@ -239,11 +254,35 @@ describe("unlocks and themes", () => {
 
   it("derives unlocks from the stars and never drops stored ones", () => {
     const low = validateSave({ puzzles: stars(0), unlocked: { boards: ["slate-brass"] } });
-    expect(low.unlocked.boards).toEqual(["shatranj", "walnut-ivory", "slate-brass"]);
+    expect(low.unlocked.boards).toEqual([
+      "shatranj",
+      "tournament-green",
+      "tournament-hall",
+      "midnight-arena",
+      "paper-edition",
+      "walnut-ivory",
+      "slate-brass",
+    ]);
     const high = validateSave({ puzzles: stars(30) });
     expect(high.unlocked.chapters).toEqual([1, 2]);
-    expect(high.unlocked.boards).toEqual(["shatranj", "walnut-ivory", "felt-parchment"]);
-    expect(high.unlocked.pieces).toEqual(["royale", "ivory-ebony", "boxwood-rosewood"]);
+    expect(high.unlocked.boards).toEqual([
+      "shatranj",
+      "tournament-green",
+      "tournament-hall",
+      "midnight-arena",
+      "paper-edition",
+      "walnut-ivory",
+      "felt-parchment",
+    ]);
+    expect(high.unlocked.pieces).toEqual([
+      "royale",
+      "club",
+      "tournament-hall",
+      "midnight-arena",
+      "paper-edition",
+      "ivory-ebony",
+      "boxwood-rosewood",
+    ]);
   });
 
   it("falls back to the default theme when the selected one is locked", () => {

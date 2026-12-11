@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import pkg from "../package.json";
 import { HOWTO_PAGES } from "../src/app/routes";
 import type { ChessSave } from "../src/save/types";
+import { FONT_FAMILIES } from "../src/theme/fonts";
 import { pieceAt } from "./helpers/board";
 import {
   byText,
@@ -162,6 +163,12 @@ describe("how to play, about and chapters", () => {
     expect(root.querySelector("[data-version]")?.getAttribute("data-version")).toBe(pkg.version);
     expect(root.querySelector('[data-font="Cinzel"]')).not.toBeNull();
     expect(root.querySelector('[data-font="Inter"]')).not.toBeNull();
+    for (const family of FONT_FAMILIES) {
+      expect(root.querySelector(`[data-font="${family}"]`), family).not.toBeNull();
+    }
+    expect(root.querySelector('[data-font="Space Grotesk"]')?.textContent).toContain(
+      "SIL Open Font License 1.1",
+    );
     expect(root.querySelector('[data-privacy="offline"]')?.textContent).toMatch(
       /make no network requests/,
     );
