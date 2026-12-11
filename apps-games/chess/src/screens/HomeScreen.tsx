@@ -62,9 +62,7 @@ export function HomeScreen() {
             variant="secondary"
             size="large"
             fullWidth
-            onClick={() =>
-              router.push("game", { mode: "pass", opponent: null, side: "white", resume: false })
-            }
+            onClick={() => router.push("setup", { mode: "pass" })}
           >
             <Icon name="people" /> {t("home.pass")}
           </Button>

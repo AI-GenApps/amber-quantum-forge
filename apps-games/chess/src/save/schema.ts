@@ -3,6 +3,7 @@ import type { SaveSchema } from "@web-games/kit";
 import { defaultSave } from "./defaults";
 import { asObject, isObject, readBool, readOneOf, readString } from "./fields";
 import { readGame, readHistory } from "./game-sections";
+import { migrateV1ToV2 } from "./migrations";
 import {
   readDailyResults,
   readPuzzles,
@@ -61,4 +62,5 @@ export const saveSchema: SaveSchema<ChessSave> = {
   version: SAVE_VERSION,
   defaults: defaultSave,
   parse: parseSave,
+  migrations: { 1: migrateV1ToV2 },
 };

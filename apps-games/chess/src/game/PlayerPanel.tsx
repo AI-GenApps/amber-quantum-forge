@@ -13,8 +13,11 @@ export interface PlayerPanelProps {
   readonly captured: { readonly position: Position; readonly style: BoardStyle };
   /** The portrait of an opponent; humans get a medallion of their colour. */
   readonly avatar?: ComponentChildren;
-  /** Filled by the clocks (milestone M2). Panels leave room for it when absent. */
+  /** The formatted time left; panels leave the slot empty when the game has no clock. */
   readonly clock?: string | null;
+  readonly clockLabel?: string | undefined;
+  readonly low?: boolean;
+  readonly rotated?: boolean;
 }
 
 export function PlayerPanel(props: PlayerPanelProps) {
@@ -25,6 +28,7 @@ export function PlayerPanel(props: PlayerPanelProps) {
       data-panel={props.position}
       data-side={color === WHITE ? "white" : "black"}
       data-active={active ? "true" : "false"}
+      data-rotated={props.rotated ? "true" : "false"}
     >
       <span class="ch-avatar" data-panel-avatar={props.position}>
         {props.avatar ?? <SideMedallion color={color} />}
@@ -40,9 +44,19 @@ export function PlayerPanel(props: PlayerPanelProps) {
           />
         </span>
       </div>
-      <span class="ch-clock" data-clock-slot={props.position} aria-hidden="true">
-        {props.clock ?? ""}
-      </span>
+      {props.clock ? (
+        <span
+          class="ch-clock"
+          data-clock-slot={props.position}
+          data-low={props.low ? "true" : "false"}
+          role="timer"
+          aria-label={props.clockLabel}
+        >
+          {props.clock}
+        </span>
+      ) : (
+        <span class="ch-clock" data-clock-slot={props.position} aria-hidden="true" />
+      )}
     </div>
   );
 }

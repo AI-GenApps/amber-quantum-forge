@@ -20,6 +20,8 @@ export const buildController = (env: AppEnv, route: GameRoute): GameController =
           playerColor: resume.playerColor,
           seed,
           startedOn: resume.startedOn,
+          time: resume.clock?.control ?? null,
+          faceToFace: resume.faceToFace,
         }
       : {
           mode: route.mode,
@@ -27,6 +29,8 @@ export const buildController = (env: AppEnv, route: GameRoute): GameController =
           playerColor: route.mode === "pass" ? WHITE : startingColor(route.side, seed),
           seed,
           startedOn: formatDate(env.services.today()),
+          time: route.time ?? null,
+          faceToFace: route.mode === "pass" && route.faceToFace === true,
         };
   return createGameController(
     {
@@ -34,6 +38,8 @@ export const buildController = (env: AppEnv, route: GameRoute): GameController =
       runner: createAiRunner(env.timing),
       announce: (text) => env.announcer.say(text),
       emit: (event) => env.feedback.emit(event),
+      now: env.timing.nowMs,
+      every: env.timing.every,
     },
     setup,
     resume,
@@ -49,7 +55,13 @@ export const useGameController = (
   const controller = ref.current;
   useEffect(() => {
     void controller.start();
+    const offPause = env.lifecycle.onPause(() => {
+      controller.pause();
+      controller.checkpoint();
+    });
     return () => {
+      offPause();
+      controller.checkpoint();
       controller.dispose();
       void env.services.store.flush();
     };

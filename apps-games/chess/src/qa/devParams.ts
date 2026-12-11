@@ -142,6 +142,8 @@ export const applyOverrides = (
         takebacks: 0,
         seed: 1,
         startedOn: formatDate(today),
+        clock: null,
+        faceToFace: false,
       },
     };
   }
@@ -159,6 +161,8 @@ export const applyOverrides = (
         takebacks: 0,
         seed: 1,
         startedOn: formatDate(today),
+        clock: null,
+        faceToFace: false,
       },
     };
   }

@@ -132,6 +132,7 @@ describe("screens render with and without delivered art", () => {
       rated: false,
       rating: null,
       ratingDelta: null,
+      timeControl: null,
     };
     const show = async (): Promise<ParentNode> => {
       const test = await createTestEnv({});

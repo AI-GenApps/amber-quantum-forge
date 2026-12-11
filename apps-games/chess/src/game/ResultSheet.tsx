@@ -1,4 +1,4 @@
-import type { PersonaId } from "@web-games/chess-core";
+import { type PersonaId, timeControlKey } from "@web-games/chess-core";
 import { Button } from "@web-games/kit";
 import { ArtImage } from "../art/ArtImage";
 import { PORTRAIT_SLOTS } from "../art/slots";
@@ -60,6 +60,11 @@ export function ResultSheet(props: ResultSheetProps) {
         <p class="ch-muted" data-result-moves={finished.moves}>
           {t("result.moves", { count: finished.moves })}
         </p>
+        {finished.timeControl === null ? null : (
+          <p class="ch-muted" data-result-time={timeControlKey(finished.timeControl)}>
+            {t("result.time", { control: timeControlKey(finished.timeControl) })}
+          </p>
+        )}
         {props.vsAi ? (
           finished.rated && finished.ratingDelta !== null && finished.rating !== null ? (
             <p class="ch-rating-line" data-result-rating={finished.rating}>

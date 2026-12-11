@@ -23,6 +23,7 @@ export const ICON_PATHS = {
   puzzle: "M5 5h6a2 2 0 114 0h4v6a2 2 0 100 4v4h-6a2 2 0 10-4 0H5z",
   next: "M5 5l8 7-8 7M15 5v14",
   restart: "M5 12a7 7 0 112 5M5 12V6M5 12h6",
+  pause: "M8 5v14M16 5v14",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

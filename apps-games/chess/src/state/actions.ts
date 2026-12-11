@@ -20,9 +20,11 @@ import {
   recordPuzzle,
   refreshFreeze,
   solveDaily,
+  type TimeControl,
   totalStars,
   type Unlock,
   unlocksReached,
+  withTimeControlTag,
 } from "@web-games/chess-core";
 import { readUnlocked } from "../save/sections";
 import type { ChessSave, GameInProgress, SaveSettings } from "../save/types";
@@ -34,6 +36,8 @@ export interface FinishedGameInput {
   readonly playerColor: Color;
   readonly hintsUsed: number;
   readonly takebacks: number;
+  readonly timeControl?: TimeControl | null;
+  readonly termination?: string | null;
   readonly today: LocalDate;
 }
 
@@ -67,7 +71,7 @@ export const finishGame = (save: ChessSave, input: FinishedGameInput): GameFinis
     result: input.result,
     plies,
   });
-  const record = buildHistoryRecord(input.game, {
+  const built = buildHistoryRecord(input.game, {
     id: `${formatDate(input.today)}-${gamesTotal(stats)}`,
     date: input.today,
     opponent: input.opponent ?? "pass",
@@ -76,6 +80,10 @@ export const finishGame = (save: ChessSave, input: FinishedGameInput): GameFinis
     rated,
     ratingChange: ratingDelta,
   });
+  const record: HistoryRecord = {
+    ...built,
+    pgn: withTimeControlTag(built.pgn, input.timeControl ?? null, input.termination ?? undefined),
+  };
   const next: ChessSave = {
     ...save,
     rating,

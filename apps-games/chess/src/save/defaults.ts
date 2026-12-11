@@ -17,7 +17,7 @@ export const defaultSettings = (): SaveSettings => ({
   pieceSet: DEFAULT_PIECE_SET,
   showLegalMoves: true,
   showCoordinates: true,
-  flipBoard: false,
+  flipBoard: true,
   confirmMoves: false,
   autoQueen: false,
 });

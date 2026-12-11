@@ -38,7 +38,7 @@ describe("first run and round trip", () => {
       rating: { ...save.rating, rating: 950, peak: 950 },
     }));
     await first.flush();
-    expect(stored(adapter)?.v).toBe(1);
+    expect(stored(adapter)?.v).toBe(2);
     const second = createChessStore(adapter);
     const result = await second.load();
     expect(result.status).toBe("loaded");

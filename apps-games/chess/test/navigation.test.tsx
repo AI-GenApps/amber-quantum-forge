@@ -42,6 +42,11 @@ const screen = (root: ParentNode): string | null =>
 
 const sheetOpen = (): boolean => document.querySelector(".wg-sheet") !== null;
 
+const startPass = async (root: HTMLElement): Promise<void> => {
+  await click(byText(root, "button", "Pass and play"));
+  await click(byText(root, "button", "Start game"));
+};
+
 describe("android back", () => {
   it("pops screens one at a time down to home", async () => {
     const { test, root } = await home();
@@ -67,7 +72,7 @@ describe("android back", () => {
 
   it("closes the top sheet first, then pops the screen", async () => {
     const { test, root } = await home();
-    await click(byText(root, "button", "Pass and play"));
+    await startPass(root);
     expect(screen(root)).toBe("game");
     await click(root.querySelector('button[aria-label="Menu"]'));
     expect(sheetOpen()).toBe(true);
@@ -80,13 +85,15 @@ describe("android back", () => {
     expect(sheetOpen()).toBe(false);
     expect(screen(root)).toBe("game");
     await back(test);
+    expect(screen(root)).toBe("setup");
+    await back(test);
     expect(screen(root)).toBe("home");
     expect(sheetOpen()).toBe(false);
   });
 
   it("stacks sheets so back closes only the newest", async () => {
     const { test, root } = await home();
-    await click(byText(root, "button", "Pass and play"));
+    await startPass(root);
     await click(root.querySelector('button[aria-label="Menu"]'));
     await click(byText(document, ".wg-sheet button", "Restart game"));
     expect(document.querySelector(".wg-sheet")?.textContent).toMatch(/Restart this game/);
@@ -125,7 +132,7 @@ describe("android back", () => {
 
   it("saves the game when the app is paused", async () => {
     const { test, root } = await home();
-    await click(byText(root, "button", "Pass and play"));
+    await startPass(root);
     test.lifecycle.pause();
     await flush();
     expect(test.env.services.state.save.get().game).not.toBeNull();

@@ -1,4 +1,4 @@
-import type { ChapterId, PersonaId } from "@web-games/chess-core";
+import type { ChapterId, PersonaId, TimeControl } from "@web-games/chess-core";
 
 export const HOWTO_PAGES = ["board", "special", "ending", "notation", "puzzles", "daily"] as const;
 export type HowToPage = (typeof HOWTO_PAGES)[number];
@@ -10,6 +10,8 @@ export interface GameRoute {
   readonly opponent: PersonaId | null;
   readonly side: SideChoice;
   readonly resume: boolean;
+  readonly time?: TimeControl | null | undefined;
+  readonly faceToFace?: boolean | undefined;
 }
 
 export type Routes = {

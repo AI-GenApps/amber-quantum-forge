@@ -9,35 +9,26 @@ import {
 } from "@web-games/chess-core";
 import { Button, IconButton, Screen } from "@web-games/kit";
 import { useEffect, useState } from "preact/hooks";
-import { colorTitle } from "../a11y/labels";
 import { useApp } from "../app/AppContext";
 import { useSave, useSettingsView } from "../app/hooks";
 import type { GameRoute } from "../app/routes";
-import { ArtImage } from "../art/ArtImage";
-import { PORTRAIT_SLOTS } from "../art/slots";
 import { PlayBoard } from "../board/PlayBoard";
 import { resolveBoardStyle } from "../board/themes";
 import { Backdrop } from "../components/Backdrop";
 import { Icon } from "../components/icons";
 import { t } from "../strings";
+import { bannerText } from "./banner";
+import { GamePanel } from "./GamePanel";
 import { ConfirmSheet, PauseSheet } from "./GameSheets";
 import { GameTools } from "./GameTools";
 import { MoveList } from "./MoveList";
-import { PlayerPanel } from "./PlayerPanel";
-import { ResultSheet, resultTitle } from "./ResultSheet";
+import { PausedBoard } from "./PausedBoard";
+import { ResultSheet } from "./ResultSheet";
 import { useGameController } from "./useGameController";
+import { useNow } from "./useNow";
 import { useShortcuts } from "./useShortcuts";
-import type { GameView } from "./view-types";
 
 type Pending = "pause" | "resign" | "restart" | "draw" | null;
-
-const bannerText = (view: GameView, vsAi: boolean, name: string, humanWhite: boolean): string => {
-  if (view.finished !== null) return resultTitle(view.finished, vsAi, humanWhite);
-  if (view.thinking) return t("game.thinking", { name });
-  if (view.status.kind === "check") return t("game.check", { side: colorTitle(view.turn) });
-  if (!vsAi) return t("game.turn", { side: colorTitle(view.turn) });
-  return view.interactive ? t("game.yourMove") : t("game.waiting", { name });
-};
 
 export function GameScreen({ route }: { readonly route: GameRoute }) {
   const env = useApp();
@@ -50,16 +41,19 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
   const [manualFlip, setManualFlip] = useState(false);
   const [confirm, setConfirm] = useState<Move | null>(null);
   const { setup } = controller;
+  const ticking = view.clock !== null && view.clock.since !== null && view.finished === null;
+  const now = useNow(ticking);
   const vsAi = setup.mode === "ai" && setup.opponent !== null;
   const persona = setup.opponent === null ? null : getPersona(setup.opponent);
   const name = persona?.name ?? t("game.passTitle");
   const humanWhite = setup.playerColor === WHITE;
   const style = resolveBoardStyle(settings.boardTheme, settings.pieceSet, settings.highContrast);
-  const base: Color =
-    setup.mode === "pass" && settings.flipBoard ? view.turn : vsAi ? setup.playerColor : WHITE;
+  const turning = setup.mode === "pass" && settings.flipBoard && !setup.faceToFace;
+  const base: Color = turning ? view.turn : vsAi ? setup.playerColor : WHITE;
   const bottom: Color = (base === BLACK) !== manualFlip ? BLACK : WHITE;
   const flipped = bottom === BLACK;
   const finishedNow = view.finished !== null;
+  const boardHidden = view.paused && pending === null && !finishedNow;
 
   useEffect(() => {
     if (finishedNow) setResultOpen(true);
@@ -70,6 +64,10 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
     else controller.play(move);
   };
 
+  const openMenu = (): void => {
+    if (view.clock !== null) controller.pause();
+    setPending("pause");
+  };
   const hint = (): void => {
     controller.requestHint();
   };
@@ -81,10 +79,19 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
     u: undo,
     h: vsAi ? hint : () => undefined,
     f: flip,
-    escape: () => setPending("pause"),
+    escape: () => openMenu(),
   });
 
-  const rematch = (): void => router.replace("game", { ...route, resume: false });
+  // Built from the controller setup, not the route: a game opened with Continue
+  // carries no time control or face-to-face flag in its route.
+  const rematch = (): void =>
+    router.replace("game", {
+      ...route,
+      side: route.resume ? (humanWhite ? "white" : "black") : route.side,
+      resume: false,
+      time: setup.time,
+      faceToFace: setup.faceToFace,
+    });
   const newGame = (): void =>
     setup.mode === "ai" ? router.replace("setup", { mode: "ai" }) : rematch();
   const share = (): void => {
@@ -92,41 +99,24 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
     if (record === undefined) return;
     void env.share({ title: t("share.pgnTitle"), text: pgnShareText(record.pgn) });
   };
-  const close = (): void => setPending(null);
+  const close = (): void => {
+    setPending(null);
+    controller.resume();
+  };
   const arrow = confirm ? { from: confirm.from, to: confirm.to } : view.hint;
 
   const top: Color = opposite(bottom);
-  const panelSub = (color: Color): string => {
-    const side = colorTitle(color);
-    if (finishedNow) return t("panel.over", { side });
-    if (view.turn !== color) return t("panel.waiting", { side });
-    return view.thinking ? t("panel.thinking", { side }) : t("panel.toMove", { side });
-  };
-  const panelFor = (position: "top" | "bottom", color: Color) => {
-    const isOpponent = vsAi && persona !== null && color !== setup.playerColor;
-    const label = isOpponent
-      ? (persona?.name ?? name)
-      : vsAi
-        ? t("panel.you")
-        : t(color === WHITE ? "panel.player1" : "panel.player2");
-    return (
-      <PlayerPanel
-        position={position}
-        color={color}
-        name={label}
-        sub={panelSub(color)}
-        active={!finishedNow && view.turn === color}
-        captured={{ position: view.position, style }}
-        avatar={
-          isOpponent && persona ? (
-            <span data-game-portrait={persona.id}>
-              <ArtImage slot={PORTRAIT_SLOTS[persona.id]} fill />
-            </span>
-          ) : undefined
-        }
-      />
-    );
-  };
+  const panel = (position: "top" | "bottom", color: Color) => (
+    <GamePanel
+      view={view}
+      setup={setup}
+      persona={persona}
+      position={position}
+      color={color}
+      style={style}
+      now={now}
+    />
+  );
 
   return (
     <Screen name="game" class="ch-screen ch-game">
@@ -137,25 +127,29 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
             <Icon name="back" />
           </IconButton>
           <h1 class="ch-game-title">{vsAi ? t("game.titleAi", { name }) : name}</h1>
-          <IconButton label={t("game.menu")} onClick={() => setPending("pause")}>
+          <IconButton label={t("game.menu")} onClick={openMenu}>
             <Icon name="menu" />
           </IconButton>
         </header>
-        {panelFor("top", top)}
-        <PlayBoard
-          position={view.position}
-          legal={confirm ? [] : view.legal}
-          selectableColor={view.interactive && !confirm ? view.turn : null}
-          flipped={flipped}
-          lastMove={view.lastMove}
-          checkSquare={view.checkSquare}
-          hintFrom={arrow ? arrow.from : null}
-          hintArrow={arrow}
-          slide={view.slide}
-          resetKey={`${view.sans.length}:${view.resetKey}`}
-          onMove={onMove}
-        />
-        {panelFor("bottom", bottom)}
+        {panel("top", top)}
+        {boardHidden ? (
+          <PausedBoard onResume={() => controller.resume()} />
+        ) : (
+          <PlayBoard
+            position={view.position}
+            legal={confirm ? [] : view.legal}
+            selectableColor={view.interactive && !confirm ? view.turn : null}
+            flipped={flipped}
+            lastMove={view.lastMove}
+            checkSquare={view.checkSquare}
+            hintFrom={arrow ? arrow.from : null}
+            hintArrow={arrow}
+            slide={view.slide}
+            resetKey={`${view.sans.length}:${view.resetKey}`}
+            onMove={onMove}
+          />
+        )}
+        {panel("bottom", bottom)}
         <div class="ch-game-status">
           <div class="ch-banner ch-game-banner" data-banner={view.status.kind}>
             <span class="ch-banner-text">{bannerText(view, vsAi, name, humanWhite)}</span>
@@ -200,6 +194,8 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
           canHint={view.interactive}
           finished={finishedNow}
           thinking={view.thinking}
+          canPause={setup.mode === "pass"}
+          onPause={() => controller.pause()}
           onUndo={undo}
           onHint={hint}
           onFlip={flip}

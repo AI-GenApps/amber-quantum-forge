@@ -163,7 +163,7 @@ describe("home navigation", () => {
   it("opens each main entry", async () => {
     await goes("Play the computer", "setup");
     mounted?.unmount();
-    await goes("Pass and play", "game");
+    await goes("Pass and play", "setup");
     mounted?.unmount();
     await goes("Puzzles", "chapters");
     mounted?.unmount();
@@ -198,6 +198,8 @@ describe("home navigation", () => {
         takebacks: 0,
         seed: 3,
         startedOn: "2026-12-10",
+        clock: null,
+        faceToFace: false,
       },
     }));
     await click(byText(root, "button", "Continue game"));

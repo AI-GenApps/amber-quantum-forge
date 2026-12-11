@@ -38,8 +38,10 @@ export const controllerFor = (
       runner: createAiRunner({ aiDelayMs: () => 0, wait: async () => undefined }),
       announce: () => undefined,
       emit: () => undefined,
+      now: () => 0,
+      every: () => () => undefined,
     },
-    { mode, opponent, playerColor, seed, startedOn: "2026-12-10" },
+    { mode, opponent, playerColor, seed, startedOn: "2026-12-10", time: null, faceToFace: false },
     resume,
   );
 

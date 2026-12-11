@@ -79,6 +79,7 @@ export interface TestEnvOptions {
   readonly now?: Date | undefined;
   readonly adapter?: MemoryAdapter | undefined;
   readonly wait?: ((ms: number) => Promise<void>) | undefined;
+  readonly time?: TestTime | undefined;
 }
 
 export interface TestEnv {
@@ -92,6 +93,7 @@ export interface TestEnv {
   readonly events: FeedbackEvent[];
   readonly buzzes: string[];
   readonly waits: number[];
+  readonly time: TestTime;
   readonly animate: ReturnType<typeof vi.fn>;
 }
 
@@ -109,7 +111,32 @@ export const removeAnimate = (): void => {
   Reflect.deleteProperty(Element.prototype, "animate");
 };
 
-export const instantTiming = (waits: number[] = [], wait?: Timing["wait"]): Timing => ({
+export interface TestTime {
+  now: number;
+  readonly timers: Set<() => void>;
+  advance(ms: number): Promise<void>;
+}
+
+export const createTestTime = (start = 1234567): TestTime => {
+  const time: TestTime = {
+    now: start,
+    timers: new Set(),
+    async advance(ms) {
+      time.now += ms;
+      await act(() => {
+        for (const run of [...time.timers]) run();
+      });
+      await flush();
+    },
+  };
+  return time;
+};
+
+export const instantTiming = (
+  waits: number[] = [],
+  wait?: Timing["wait"],
+  time: TestTime = createTestTime(),
+): Timing => ({
   aiDelayMs: () => 0,
   replyDelayMs: 0,
   solutionStepMs: 0,
@@ -118,7 +145,11 @@ export const instantTiming = (waits: number[] = [], wait?: Timing["wait"]): Timi
     (async (ms) => {
       waits.push(ms);
     }),
-  nowMs: () => 1234567,
+  nowMs: () => time.now,
+  every: (run) => {
+    time.timers.add(run);
+    return () => void time.timers.delete(run);
+  },
 });
 
 export const createTestEnv = async (options: TestEnvOptions = {}): Promise<TestEnv> => {
@@ -158,6 +189,7 @@ export const createTestEnv = async (options: TestEnvOptions = {}): Promise<TestE
   const shares: ShareContent[] = [];
   const exits: number[] = [];
   const waits: number[] = [];
+  const time = options.time ?? createTestTime();
   const env: AppEnv = {
     services,
     router,
@@ -167,7 +199,7 @@ export const createTestEnv = async (options: TestEnvOptions = {}): Promise<TestE
     haptics,
     feedback,
     announcer: createAnnouncer(),
-    timing: instantTiming(waits, options.wait),
+    timing: instantTiming(waits, options.wait, time),
     share: async (content): Promise<ShareResult> => {
       shares.push(content);
       return { path: "clipboard", ok: true, cancelled: false };
@@ -188,6 +220,7 @@ export const createTestEnv = async (options: TestEnvOptions = {}): Promise<TestE
     events,
     buzzes,
     waits,
+    time,
     animate,
   };
 };

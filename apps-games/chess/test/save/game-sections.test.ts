@@ -50,6 +50,8 @@ const richSave = (): ChessSave => ({
     takebacks: 2,
     seed: 777,
     startedOn: "2026-12-10",
+    clock: null,
+    faceToFace: false,
   },
   onboardingDone: true,
 });

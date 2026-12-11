@@ -20,6 +20,7 @@ export interface Timing {
   solutionStepMs: number;
   wait(ms: number): Promise<void>;
   nowMs(): number;
+  every(run: () => void, ms: number): () => void;
 }
 
 export interface AppEnv {

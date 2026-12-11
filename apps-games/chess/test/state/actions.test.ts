@@ -148,6 +148,8 @@ describe("finishGame", () => {
         takebacks: 0,
         seed: 1,
         startedOn: "2026-12-10",
+        clock: null,
+        faceToFace: false,
       },
     };
     for (let index = 0; index < 32; index++) {

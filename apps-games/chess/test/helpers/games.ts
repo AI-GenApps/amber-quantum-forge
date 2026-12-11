@@ -11,6 +11,8 @@ export const gameFrom = (fen: string, overrides: Partial<GameInProgress> = {}): 
   takebacks: 0,
   seed: 7,
   startedOn: "2026-12-10",
+  clock: null,
+  faceToFace: false,
   ...overrides,
 });
 

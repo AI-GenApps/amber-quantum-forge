@@ -1,4 +1,5 @@
 import type {
+  ClockState,
   Color,
   GameResultToken,
   GameStatus,
@@ -6,6 +7,7 @@ import type {
   PersonaId,
   Position,
   Square,
+  TimeControl,
 } from "@web-games/chess-core";
 import type { FeedbackEvent } from "../feedback/feedback";
 import type { GameMode } from "../save/types";
@@ -20,7 +22,9 @@ export type FinishReason =
   | "fifty-move"
   | "insufficient-material"
   | "resign"
-  | "agreed";
+  | "agreed"
+  | "timeout"
+  | "timeout-draw";
 
 export interface FinishedView {
   readonly token: GameResultToken;
@@ -29,6 +33,7 @@ export interface FinishedView {
   readonly ratingDelta: number | null;
   readonly rating: number | null;
   readonly moves: number;
+  readonly timeControl: TimeControl | null;
 }
 
 export interface SquarePair {
@@ -54,6 +59,8 @@ export interface GameView {
   readonly slide: (SquarePair & { readonly key: number }) | null;
   readonly note: string | null;
   readonly resetKey: number;
+  readonly clock: ClockState | null;
+  readonly paused: boolean;
 }
 
 export interface GameSetup {
@@ -62,6 +69,8 @@ export interface GameSetup {
   readonly playerColor: Color;
   readonly seed: number;
   readonly startedOn: string;
+  readonly time: TimeControl | null;
+  readonly faceToFace: boolean;
 }
 
 export interface ControllerDeps {
@@ -69,6 +78,8 @@ export interface ControllerDeps {
   readonly runner: AiRunner;
   readonly announce: (text: string) => void;
   readonly emit: (event: FeedbackEvent) => void;
+  readonly now: () => number;
+  readonly every: (run: () => void, ms: number) => () => void;
 }
 
 export interface GameController {
@@ -78,6 +89,9 @@ export interface GameController {
   undo(): boolean;
   requestHint(): boolean;
   resign(): void;
+  pause(): void;
+  resume(): void;
+  checkpoint(): void;
   offerDraw(): "accepted" | "declined";
   start(): Promise<void>;
   dispose(): void;

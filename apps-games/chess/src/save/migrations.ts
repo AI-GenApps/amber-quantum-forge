@@ -44,7 +44,20 @@ export const migrateV0ToV1: Migration = (data) => {
   };
 };
 
-export const MIGRATIONS: Readonly<Record<number, Migration>> = { 0: migrateV0ToV1 };
+export const migrateV1ToV2: Migration = (data) => {
+  if (!isObject(data)) throw new TypeError("v1 save is not an object");
+  const game = data.game;
+  return {
+    ...data,
+    settings: { ...asObject(data.settings), flipBoard: true },
+    game: isObject(game) ? { ...game, clock: null, faceToFace: false } : null,
+  };
+};
+
+export const MIGRATIONS: Readonly<Record<number, Migration>> = {
+  0: migrateV0ToV1,
+  1: migrateV1ToV2,
+};
 
 export const migrateSaveData = (
   data: unknown,

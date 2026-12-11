@@ -215,7 +215,13 @@ describe("autosave and resume", () => {
 describe("pass and play", () => {
   it("keeps the board still when flip is off", async () => {
     const game = gameFrom(START_FEN);
-    const test = await createTestEnv({ save: withGame(game), route: resumeRoute(game) });
+    const test = await createTestEnv({
+      save: (base) => ({
+        ...withGame(game)(base),
+        settings: { ...base.settings, flipBoard: false },
+      }),
+      route: resumeRoute(game),
+    });
     mounted = await mountApp(test.env);
     await tapMove(mounted.container, "e2", "e4");
     expect(mounted.container.querySelector('[data-board][data-flipped="false"]')).not.toBeNull();

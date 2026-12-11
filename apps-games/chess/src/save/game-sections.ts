@@ -9,6 +9,7 @@ import {
   PERSONA_IDS,
   parseDate,
   parseFen,
+  readClock,
 } from "@web-games/chess-core";
 import { asObject, readBool, readInt, readOneOf } from "./fields";
 import { type GameInProgress, type GameMode, MAX_SAVED_PLIES } from "./types";
@@ -44,6 +45,7 @@ export const readGame = (value: unknown): GameInProgress | null => {
   if (!moves.every((move): move is string => typeof move === "string")) return null;
   if (mode === "ai" && input.opponent !== opponent) return null;
   if (!validDate(input.startedOn) || !replays(fen, moves)) return null;
+  const clock = readClock(input.clock);
   return {
     mode,
     opponent: mode === "ai" ? opponent : null,
@@ -54,6 +56,8 @@ export const readGame = (value: unknown): GameInProgress | null => {
     takebacks: readInt(input.takebacks, 0),
     seed: readInt(input.seed, 1, 0, 0xffffffff),
     startedOn: input.startedOn,
+    clock: clock !== null && clock.flagged === null ? clock : null,
+    faceToFace: mode === "pass" && readBool(input.faceToFace, false),
   };
 };
 

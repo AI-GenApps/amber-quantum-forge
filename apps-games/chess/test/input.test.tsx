@@ -34,7 +34,13 @@ afterEach(() => {
 
 const openFen = async (fen: string, moves: string[] = []) => {
   const game = gameFrom(fen, { moves });
-  const test = await createTestEnv({ save: withGame(game), route: resumeRoute(game) });
+  const test = await createTestEnv({
+    save: (base) => ({
+      ...withGame(game)(base),
+      settings: { ...base.settings, flipBoard: false },
+    }),
+    route: resumeRoute(game),
+  });
   mounted = await mountApp(test.env);
   await flush();
   return { test, root: mounted.container };

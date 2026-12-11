@@ -7,4 +7,8 @@ export const realTiming = (): Timing => ({
   solutionStepMs: 750,
   wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
   nowMs: () => Date.now(),
+  every: (run, ms) => {
+    const id = setInterval(run, ms);
+    return () => clearInterval(id);
+  },
 });

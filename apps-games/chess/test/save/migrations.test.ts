@@ -4,6 +4,7 @@ import {
   LEGACY_BACKUP_SUFFIX,
   migrateSaveData,
   migrateV0ToV1,
+  migrateV1ToV2,
   type SaveV0,
 } from "../../src/save/migrations";
 import { defaultSave, validateSave } from "../../src/save/schema";
@@ -58,8 +59,9 @@ describe("migrateV0ToV1", () => {
 
 describe("migrateSaveData loop", () => {
   it("runs every step from the source version up to the current one", () => {
-    expect(migrateSaveData(V0_FIXTURE, 0)).toEqual(migrateV0ToV1(V0_FIXTURE));
-    expect(migrateSaveData({ same: true }, 1)).toEqual({ same: true });
+    expect(migrateSaveData(V0_FIXTURE, 0)).toEqual(migrateV1ToV2(migrateV0ToV1(V0_FIXTURE)));
+    expect(migrateSaveData(V0_FIXTURE, 0, 1)).toEqual(migrateV0ToV1(V0_FIXTURE));
+    expect(migrateSaveData({ same: true }, 2)).toEqual({ same: true });
   });
 
   it("rejects a version it has no migration for", () => {
@@ -76,7 +78,7 @@ describe("loading an old save", () => {
     expect(result.status).toBe("loaded");
     expect(store.get().rating.rating).toBe(1234);
     expect(adapter.entries.get(`${SAVE_KEY}${LEGACY_BACKUP_SUFFIX}`)).toBe(raw);
-    expect(JSON.parse(adapter.entries.get(SAVE_KEY) ?? "").v).toBe(1);
+    expect(JSON.parse(adapter.entries.get(SAVE_KEY) ?? "").v).toBe(2);
   });
 
   it("upgrades a bare preview object that has no envelope", async () => {
@@ -97,8 +99,8 @@ describe("loading an old save", () => {
     expect(await store.readBackup()).toBe(raw);
   });
 
-  it("does not touch a current v1 save", async () => {
-    const raw = envelope(1, defaultSave());
+  it("does not touch a current save", async () => {
+    const raw = envelope(2, defaultSave());
     const adapter = createMemoryAdapter({ [SAVE_KEY]: raw });
     const result = await createChessStore(adapter).load();
     expect(result.status).toBe("loaded");
@@ -126,8 +128,9 @@ describe("corrupt data", () => {
   const cases: Array<[string, string, string]> = [
     ["broken JSON", "{oops", "unreadable"],
     ["a scalar", "42", "bad-envelope"],
-    ["a null payload", envelope(1, null), "invalid-data"],
-    ["an array payload", envelope(1, [1, 2]), "invalid-data"],
+    ["a null payload", envelope(2, null), "invalid-data"],
+    ["an array payload", envelope(2, [1, 2]), "invalid-data"],
+    ["a v1 null payload", envelope(1, null), "migration-failed"],
   ];
 
   it.each(cases)("recovers from %s and keeps a backup", async (_label, raw, reason) => {
@@ -146,7 +149,7 @@ describe("corrupt data", () => {
       onboardingDone: 1,
       puzzles: { "c1-01": { stars: 3 } },
     };
-    const store = createChessStore(createMemoryAdapter({ [SAVE_KEY]: envelope(1, data) }));
+    const store = createChessStore(createMemoryAdapter({ [SAVE_KEY]: envelope(2, data) }));
     const result = await store.load();
     expect(result.status).toBe("loaded");
     expect(store.get().rating.rating).toBe(800);

@@ -57,6 +57,8 @@ const richSave = (): ChessSave => ({
     takebacks: 2,
     seed: 777,
     startedOn: "2026-12-10",
+    clock: null,
+    faceToFace: false,
   },
   onboardingDone: true,
 });
@@ -72,7 +74,7 @@ describe("defaults", () => {
       showLegalMoves: true,
       confirmMoves: false,
       autoQueen: false,
-      flipBoard: false,
+      flipBoard: true,
     });
     expect(save.unlocked).toEqual({
       chapters: [1],
@@ -91,9 +93,9 @@ describe("defaults", () => {
 
   it("registers the namespace constants", () => {
     expect(SAVE_KEY).toBe("chess.save");
-    expect(SAVE_VERSION).toBe(1);
+    expect(SAVE_VERSION).toBe(2);
     expect(saveSchema.key).toBe("chess.save");
-    expect(saveSchema.version).toBe(1);
+    expect(saveSchema.version).toBe(2);
   });
 
   it("is a fixed point of validateSave", () => {

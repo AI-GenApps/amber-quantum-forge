@@ -1,4 +1,5 @@
 import type {
+  ClockState,
   Color,
   DailyResults,
   GameStats,
@@ -10,7 +11,7 @@ import type {
 } from "@web-games/chess-core";
 
 export const SAVE_KEY = "chess.save";
-export const SAVE_VERSION = 1;
+export const SAVE_VERSION = 2;
 export const SAVE_NAMESPACE = "games.chess";
 export const MAX_SAVED_PLIES = 1000;
 
@@ -41,6 +42,8 @@ export interface GameInProgress {
   takebacks: number;
   seed: number;
   startedOn: string;
+  clock: ClockState | null;
+  faceToFace: boolean;
 }
 
 export interface Unlocked {

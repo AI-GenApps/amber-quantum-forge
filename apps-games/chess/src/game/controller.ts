@@ -1,26 +1,33 @@
 import {
-  BLACK,
   type Color,
   createGame,
+  flagResult,
   type Game,
   type GameResultToken,
-  type GameStatus,
   getPersona,
   hintMove,
   isGameOver,
-  isRated,
   type Move,
-  MoveFlag,
   type Position,
-  type Square,
   START_FEN,
-  WHITE,
 } from "@web-games/chess-core";
 import { spokenMove } from "../a11y/labels";
 import type { GameInProgress } from "../save/types";
 import { createSignal } from "../state/signal";
 import { t } from "../strings";
-import { DRAW_MAX_CENTIPAWNS, DRAW_MIN_FULLMOVE } from "./ai-runner";
+import { createClockDriver, initialClock } from "./clock-driver";
+import { buildView, drawReply, savedGameOf } from "./controller-view";
+import {
+  finishEvent,
+  MAX_HINTS,
+  moveEvent,
+  resultForResign,
+  resultLine,
+  startingColor,
+  statusReason,
+  TICK_MS,
+  TICK_WARNING_MS,
+} from "./helpers";
 import type {
   ControllerDeps,
   FinishedView,
@@ -31,22 +38,7 @@ import type {
   SquarePair,
 } from "./view-types";
 
-export const MAX_HINTS = 3;
-
-const statusReason = (status: GameStatus): FinishReason | null => {
-  if (status.kind === "checkmate") return "checkmate";
-  if (status.kind === "stalemate") return "stalemate";
-  if (status.kind === "draw") return status.reason;
-  return null;
-};
-
-const checkedKing = (position: Position, status: GameStatus): Square | null =>
-  status.kind === "check" || status.kind === "checkmate"
-    ? (position.kings[position.turn] ?? null)
-    : null;
-
-export const resultForResign = (resigning: Color): GameResultToken =>
-  resigning === WHITE ? "0-1" : "1-0";
+export { MAX_HINTS, resultForResign, startingColor };
 
 export const createGameController = (
   deps: ControllerDeps,
@@ -68,38 +60,33 @@ export const createGameController = (
 
   for (const san of resume?.moves ?? []) game.play(san);
 
+  const clock = createClockDriver(
+    initialClock(setup.time, resume?.clock ?? null, game.position().turn),
+    deps.now,
+  );
+  let paused = resume !== null && clock.timed();
+  let stopTimer: () => void = () => undefined;
+  let lastWarning = -1;
+
   const humanTurn = (): boolean =>
     setup.mode === "pass" || game.position().turn === setup.playerColor;
 
-  const lastOf = (): SquarePair | null => {
-    const entry = game.history().at(-1);
-    return entry ? { from: entry.move.from, to: entry.move.to } : null;
-  };
-
-  const compute = (): GameView => {
-    const position = game.position();
-    const status = game.status();
-    const over = isGameOver(status) || finished !== null;
-    return {
-      position,
-      sans: game.history().map((entry) => entry.san),
-      turn: position.turn,
-      status,
-      lastMove: lastOf(),
-      checkSquare: checkedKing(position, status),
-      legal: over || thinking ? [] : game.legalMoves(),
-      thinking,
-      interactive: !over && !thinking && humanTurn(),
-      hintsLeft: MAX_HINTS - hintsUsed,
-      hint,
-      canUndo: canUndo(),
-      rated: isRated({ vsAi, hintsUsed, takebacks }),
+  const compute = (): GameView =>
+    buildView(game, {
       finished,
-      slide,
+      thinking,
+      paused,
+      humanTurn: humanTurn(),
+      canUndo: canUndo(),
+      hintsUsed,
+      takebacks,
+      hint,
       note,
+      slide,
       resetKey,
-    };
-  };
+      clock: clock.state(),
+      vsAi,
+    });
 
   const view = createSignal<GameView>(compute());
   const refresh = (): void => view.set(compute());
@@ -112,20 +99,12 @@ export const createGameController = (
   }
 
   const persist = (): void => {
-    deps.state.setGame({
-      mode: setup.mode,
-      opponent: setup.opponent,
-      playerColor: setup.playerColor,
-      initialFen: game.initialFen,
-      moves: game.history().map((entry) => entry.san),
-      hintsUsed,
-      takebacks,
-      seed: setup.seed,
-      startedOn: setup.startedOn,
-    });
+    deps.state.setGame(savedGameOf(setup, game, { hintsUsed, takebacks, clock: clock.snapshot() }));
   };
 
   const finish = (token: GameResultToken, reason: FinishReason): void => {
+    stopTimer();
+    clock.pause();
     const outcome = deps.state.finishGame({
       game,
       result: token,
@@ -133,6 +112,8 @@ export const createGameController = (
       playerColor: setup.playerColor,
       hintsUsed,
       takebacks,
+      timeControl: setup.time,
+      termination: reason === "timeout" || reason === "timeout-draw" ? "time forfeit" : null,
     });
     finished = {
       token,
@@ -141,19 +122,12 @@ export const createGameController = (
       ratingDelta: outcome.ratingDelta,
       rating: outcome.rated ? deps.state.save.get().rating.rating : null,
       moves: Math.ceil(game.history().length / 2),
+      timeControl: setup.time,
     };
     hint = null;
-    const humanWon = vsAi && token === (setup.playerColor === WHITE ? "1-0" : "0-1");
-    const humanLost = vsAi && token === (setup.playerColor === WHITE ? "0-1" : "1-0");
-    deps.emit(humanWon ? "win" : humanLost ? "lose" : token === "1/2-1/2" ? "draw" : "win");
-    deps.announce(t("say.result", { result: resultLine(token) }));
-  };
-
-  const resultLine = (token: GameResultToken): string => {
-    if (token === "1/2-1/2") return t("result.draw");
-    if (!vsAi) return token === "1-0" ? t("result.whiteWins") : t("result.blackWins");
-    const human = token === (setup.playerColor === WHITE ? "1-0" : "0-1");
-    return human ? t("result.youWon") : t("result.youLost");
+    deps.emit(finishEvent(token, vsAi, setup.playerColor));
+    const result = resultLine(token, vsAi, setup.playerColor);
+    deps.announce(t("say.result", { result }));
   };
 
   const afterPly = (move: Move, mover: Position): void => {
@@ -161,18 +135,7 @@ export const createGameController = (
     const suffix =
       status.kind === "check" ? "check" : status.kind === "checkmate" ? "checkmate" : null;
     deps.announce(spokenMove(mover, move, suffix));
-    const capture = (move.flags & (MoveFlag.Capture | MoveFlag.EnPassant)) !== 0;
-    deps.emit(
-      suffix === "check" || suffix === "checkmate"
-        ? "check"
-        : move.promotion !== 0
-          ? "promote"
-          : move.flags & MoveFlag.Castle
-            ? "castle"
-            : capture
-              ? "capture"
-              : "move",
-    );
+    deps.emit(moveEvent(move, suffix !== null));
     slideKey += 1;
     slide = { from: move.from, to: move.to, key: slideKey };
     hint = null;
@@ -182,10 +145,38 @@ export const createGameController = (
     else persist();
   };
 
+  const timeFlag = (color: Color): void => {
+    const token = flagResult(game.position(), color);
+    finish(token, token === "1/2-1/2" ? "timeout-draw" : "timeout");
+  };
+
+  const tick = (): void => {
+    if (finished !== null || disposed) return;
+    const expired = clock.expired();
+    if (expired !== null) {
+      timeFlag(expired);
+      refresh();
+      return;
+    }
+    if (!clock.running() || !humanTurn()) return;
+    const left = clock.remaining(game.position().turn);
+    const second = Math.ceil(left / 1000);
+    if (left < TICK_WARNING_MS && second !== lastWarning) {
+      lastWarning = second;
+      deps.emit("select");
+    }
+  };
+
   const playMove = (move: Move): boolean => {
+    const expired = clock.expired();
+    if (expired !== null) {
+      tick();
+      return false;
+    }
     const before = game.position();
     const result = game.play(move);
     if (!result.ok) return false;
+    clock.press();
     afterPly(move, before);
     refresh();
     return true;
@@ -194,6 +185,7 @@ export const createGameController = (
   const aiTurn = async (): Promise<void> => {
     const opponent = setup.opponent;
     if (!vsAi || opponent === null || finished !== null || humanTurn() || disposed) return;
+    if (paused || thinking) return;
     if (isGameOver(game.status())) return;
     thinking = true;
     refresh();
@@ -213,7 +205,7 @@ export const createGameController = (
     view,
     setup,
     play(move) {
-      if (finished !== null || thinking || !humanTurn()) return false;
+      if (finished !== null || thinking || paused || !humanTurn()) return false;
       const ok = playMove(move);
       if (ok) void aiTurn();
       return ok;
@@ -222,6 +214,7 @@ export const createGameController = (
       if (!canUndo()) return false;
       const count = setup.mode === "pass" ? 1 : 2;
       for (let i = 0; i < count; i += 1) game.undo();
+      clock.switchTo(game.position().turn);
       takebacks += 1;
       hint = null;
       slide = null;
@@ -232,7 +225,8 @@ export const createGameController = (
       return true;
     },
     requestHint() {
-      if (finished !== null || thinking || !humanTurn() || hintsUsed >= MAX_HINTS) return false;
+      if (finished !== null || thinking || paused || !humanTurn()) return false;
+      if (hintsUsed >= MAX_HINTS) return false;
       const found = hintMove(game.position(), setup.seed);
       if (found === null) return false;
       hintsUsed += 1;
@@ -255,40 +249,43 @@ export const createGameController = (
         refresh();
         return "accepted";
       }
-      const opponent = setup.opponent;
-      if (opponent === null || !humanTurn()) return "declined";
-      const position = game.position();
-      if (position.fullmove < DRAW_MIN_FULLMOVE) {
-        note = t("draw.tooEarly");
-        refresh();
-        return "declined";
-      }
-      const score = deps.runner.evaluateForAi({
-        position,
-        persona: getPersona(opponent),
-        seed: setup.seed,
-        history: game.hashes(),
-      });
-      if (score <= DRAW_MAX_CENTIPAWNS) {
-        finish("1/2-1/2", "agreed");
-        refresh();
-        return "accepted";
-      }
-      note = t("draw.declined", { name: getPersona(opponent).name });
+      if (setup.opponent === null || !humanTurn()) return "declined";
+      const reply = drawReply(deps.runner.evaluateForAi, setup, game.position(), game.hashes());
+      if (reply.accept) finish("1/2-1/2", "agreed");
+      else note = reply.note;
       refresh();
-      return "declined";
+      return reply.accept ? "accepted" : "declined";
+    },
+    pause() {
+      if (finished !== null || paused) return;
+      paused = true;
+      clock.pause();
+      persist();
+      refresh();
+    },
+    resume() {
+      if (finished !== null || !paused) return;
+      paused = false;
+      clock.resume();
+      refresh();
+      void aiTurn();
+    },
+    checkpoint() {
+      if (finished === null && !disposed) persist();
     },
     async start() {
       if (finished !== null) return;
-      if (resume === null) persist();
+      if (resume === null) {
+        clock.resume();
+        persist();
+      }
+      if (clock.timed()) stopTimer = deps.every(tick, TICK_MS);
       refresh();
       await aiTurn();
     },
     dispose() {
       disposed = true;
+      stopTimer();
     },
   };
 };
-
-export const startingColor = (side: "white" | "black" | "random", seed: number): Color =>
-  side === "white" ? WHITE : side === "black" ? BLACK : ((seed & 1) as Color);

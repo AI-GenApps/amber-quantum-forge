@@ -8,6 +8,8 @@ export interface GameToolsProps {
   readonly canHint: boolean;
   readonly finished: boolean;
   readonly thinking: boolean;
+  readonly canPause?: boolean;
+  readonly onPause?: () => void;
   readonly onUndo: () => void;
   readonly onHint: () => void;
   readonly onFlip: () => void;
@@ -39,6 +41,18 @@ export function GameTools(props: GameToolsProps) {
         >
           <Icon name="hint" />
           <span>{t("game.hint", { count: props.hintsLeft })}</span>
+        </button>
+      ) : null}
+      {props.canPause ? (
+        <button
+          type="button"
+          class="ch-tool"
+          disabled={props.finished}
+          onClick={props.onPause}
+          data-tool="pause"
+        >
+          <Icon name="pause" />
+          <span>{t("game.pause")}</span>
         </button>
       ) : null}
       <button type="button" class="ch-tool" onClick={props.onFlip} data-tool="flip">

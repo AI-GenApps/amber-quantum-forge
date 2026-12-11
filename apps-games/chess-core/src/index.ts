@@ -11,6 +11,38 @@ export { BOOK_FULL, chooseMove, getPersona, PERSONAS } from "./ai/personas";
 export type { RootScore, SearchConfig, SearchResult } from "./ai/search";
 export { search } from "./ai/search";
 export { isCheck, isSquareAttacked } from "./attacks";
+export type { ClockState, TimeControl } from "./clock";
+export {
+  CUSTOM_INCREMENT,
+  CUSTOM_MINUTES,
+  canDeliverMate,
+  createClock,
+  customTimeControl,
+  flaggedColor,
+  flagResult,
+  formatClock,
+  isPresetControl,
+  isRunning,
+  LOW_TIME_MS,
+  MINUTE_MS,
+  pauseClock,
+  pgnTimeControl,
+  pressClock,
+  readClock,
+  readTimeControl,
+  remainingMs,
+  resumeClock,
+  SECOND_MS,
+  sameTimeControl,
+  spokenClock,
+  startClock,
+  switchClock,
+  TIME_PRESETS,
+  timeControl,
+  timeControlKey,
+  withPgnTags,
+  withTimeControlTag,
+} from "./clock";
 export type { BookLine } from "./content/books";
 export {
   BOOK_LINES,
