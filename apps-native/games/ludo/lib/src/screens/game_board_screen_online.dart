@@ -53,6 +53,7 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     } finally {
       _applyingViews = false;
     }
+    _maybeAutoMove();
   }
 
   static int? _newestSequence(LudoMatchView view) => view.recentEvents.isEmpty
@@ -255,6 +256,7 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     } finally {
       _commandInFlight = false;
       if (mounted) setState(() {});
+      _maybeAutoMove();
     }
   }
 

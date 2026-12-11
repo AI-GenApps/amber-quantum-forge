@@ -234,6 +234,7 @@ Future<_Harness> _pumpBoard(
   bool reducedMotion = true,
   DateTime Function()? now,
   int localSeat = 0,
+  bool autoMove = false,
 }) async {
   final transport = _ScriptedTransport();
   final source = _FakeSource();
@@ -256,6 +257,7 @@ Future<_Harness> _pumpBoard(
   await tester.pumpWidget(
     MaterialApp(
       home: GameBoardScreen(
+        autoMove: autoMove,
         config: _config(),
         seatIdentities: _identities,
         soundSettings: LudoSoundSettings(),
@@ -308,6 +310,7 @@ Future<({_Harness harness, Future<void> popped})> _pumpPushedBoard(
   final popped = navigatorKey.currentState!.push<void>(
     MaterialPageRoute<void>(
       builder: (_) => GameBoardScreen(
+        autoMove: false,
         config: _config(),
         seatIdentities: _identities,
         soundSettings: LudoSoundSettings(),
@@ -810,6 +813,41 @@ void main() {
             ?.call(LudoColor.red, 0);
         await gesture.up();
       });
+    },
+  );
+
+  testWidgets(
+    'auto-move: a lone legal token is moved for the local seat with exactly '
+    'one move_token, and nothing more after the server answers',
+    (tester) async {
+      final awaitingMove = _stateWire(
+        current: 0,
+        phase: 'awaiting_move',
+        second: 1,
+        roll: 4,
+      );
+      final h = await _pumpBoard(tester, initial: awaitingMove, autoMove: true);
+      final gate = Completer<LudoHttpResponse>();
+      h.transport.handler = (_) => gate.future;
+      // No tap: the auto-move fires after its short delay.
+      await _pump(tester, ms: 800);
+      expect(h.transport.commandCount, 1);
+      final command = h.transport.requests.lastWhere(
+        (r) => r.key == _commandsKey,
+      );
+      expect(command.body['type'], 'move_token');
+      expect(command.body['token_id'], 0);
+      final done = _stateWire(
+        current: 1,
+        phase: 'awaiting_roll',
+        second: 2,
+        red: const [14, -1, -1, -1],
+      );
+      h.source.refreshView = _view(done, events: [_moved(0, 0, 0, 10, 14)]);
+      gate.complete(_commandOk(done));
+      await _pump(tester, ms: 1500);
+      expect(h.transport.commandCount, 1);
+      await tester.pumpWidget(const SizedBox());
     },
   );
 

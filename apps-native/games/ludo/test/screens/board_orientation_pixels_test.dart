@@ -281,6 +281,7 @@ void main() {
         key: shotKey,
         child: MaterialApp(
           home: GameBoardScreen(
+            autoMove: false,
             config: const LudoLocalMatchConfig(
               ruleset: LudoRuleset.classic,
               isComputerMatch: false,

@@ -84,7 +84,7 @@ class LudoYardComponent extends PositionComponent {
   final LudoColor color;
 
   /// The skin the yard is drawn with.
-  final LudoBoardSkin skin;
+  LudoBoardSkin skin;
 
   /// Whether this is an empty seat's yard: drawn desaturated, with faint
   /// token pockets.

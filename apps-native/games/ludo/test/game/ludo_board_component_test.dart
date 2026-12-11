@@ -5,6 +5,7 @@ import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/src/game/ludo_board_component.dart';
+import 'package:ludo/src/game/ludo_board_skin.dart';
 import 'package:ludo_rules/ludo_rules.dart';
 
 /// Renders [component] (sized to [size]) into an image and returns the
@@ -112,6 +113,55 @@ void main() {
       expect(board.trackCells.length, 52);
       expect(board.homeStretchCells.length, 24);
       expect(board.yards.length, 4);
+    });
+
+    // Flicker regression: re-skinning or resizing used to remove every
+    // child and add new ones, and Flame mounts added children a frame or
+    // two after it drops removed ones, so the board flashed bare.
+    testWithFlameGame('re-skin and resize update the same children in place '
+        '(no rebuild, nothing pending)', (game) async {
+      final board = LudoBoardComponent(boardSize: Vector2.all(300));
+      await game.ensureAdd(board);
+      final before = board.children.toList();
+      final star = board.trackCells.firstWhere((c) => c.isSafe).star!;
+
+      board
+        ..skin = LudoBoardSkin.orbitArena
+        ..relayout(Vector2.all(450));
+
+      // Same instances, all still mounted, no add/remove queued.
+      expect(board.children.toList(), before);
+      expect(
+        before.every((child) => child.isMounted && !child.isRemoving),
+        isTrue,
+      );
+      // And nothing is queued to replace them on the next tick.
+      await game.ready();
+      expect(board.children.toList(), before);
+      // Restyled and resized right away.
+      expect(
+        board.trackCells.every(
+          (c) => identical(c.skin, LudoBoardSkin.orbitArena),
+        ),
+        isTrue,
+      );
+      expect(
+        board.yards.every((y) => identical(y.skin, LudoBoardSkin.orbitArena)),
+        isTrue,
+      );
+      expect(identical(star.skin, LudoBoardSkin.orbitArena), isTrue);
+      expect(board.trackCells.first.size, Vector2.all(450 / 15));
+      expect(star.size, Vector2.all(450 / 15 * 0.9));
+    });
+
+    testWithFlameGame('a safe cell\'s star is sized with its cell from the '
+        'first frame', (game) async {
+      final board = LudoBoardComponent(boardSize: Vector2.all(300));
+      final star = board.trackCells.firstWhere((c) => c.isSafe).star!;
+      // Before the board is even mounted.
+      expect(star.size, Vector2.all(300 / 15 * 0.9));
+      await game.ensureAdd(board);
+      expect(star.size, Vector2.all(300 / 15 * 0.9));
     });
   });
 

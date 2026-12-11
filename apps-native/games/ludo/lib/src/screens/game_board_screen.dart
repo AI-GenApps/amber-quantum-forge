@@ -66,7 +66,9 @@ import 'pass_and_play_interstitial.dart';
 import 'pause_quit_dialog.dart';
 import 'results_screen.dart';
 
+part 'game_board_screen_auto_move.dart';
 part 'game_board_screen_chrome.dart';
+part 'game_board_screen_turns.dart';
 part 'game_board_screen_online.dart';
 part 'game_board_screen_results.dart';
 
@@ -106,6 +108,7 @@ class GameBoardScreen extends StatefulWidget {
     this.localSave,
     this.telemetry,
     this.botTurnDelay = const Duration(milliseconds: 700),
+    this.autoMove = true,
     this.onlineMatch,
     this.onlineVariant,
     this.walletState,
@@ -180,6 +183,11 @@ class GameBoardScreen extends StatefulWidget {
   /// roll/move so the board animation is perceptible. Tests pass
   /// [Duration.zero] so a full bot sequence resolves without a real wait.
   final Duration botTurnDelay;
+
+  /// Whether the local human's only real choice is played automatically
+  /// (see `game_board_screen_auto_move.dart`). Tests that exercise a
+  /// manual tap on a lone legal token turn it off.
+  final bool autoMove;
 
   /// Task 25: when non-null, this match is online — `_state`/`_turnDeadline`
   /// are driven entirely by [LudoOnlineMatchSession.stateSource] instead of
@@ -305,6 +313,10 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   String? _notice;
   Timer? _noticeTimer;
 
+  /// Pending auto-move and its board state (`game_board_screen_auto_move`).
+  Timer? _autoMoveTimer;
+  Object? _autoMoveFor;
+
   /// While non-null and equal to [_lastViewKey], a command the server
   /// accepted has not yet been reflected by any newer applied view, so the
   /// board must not accept another command against the stale state.
@@ -328,8 +340,10 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   bool _suppressPassAndPlayInterstitial = false;
 
   /// Guards against re-entrant bot-turn/interstitial handling while one is
-  /// already in flight (e.g. a stray extra tap during a bot sequence).
+  /// already in flight; a turn change arriving meanwhile sets
+  /// [_turnAdvanceQueued] and is handled once the current one finishes.
   bool _turnAdvanceInFlight = false;
+  bool _turnAdvanceQueued = false;
 
   /// `true` while a roll/move's board animation (`_game.applyEvents`,
   /// e.g. the dice tumble or a token hop) is still resolving.
@@ -433,6 +447,9 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     // will never act.
     if (widget.config.seats[_state.currentPlayerIndex].isBot) {
       scheduleMicrotask(_runBotTurns);
+    } else {
+      // A resumed match can open on the human's move with one real choice.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _maybeAutoMove());
     }
   }
 
@@ -465,6 +482,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     _turnTimeoutTimer?.cancel();
     _ringTicker?.cancel();
     _noticeTimer?.cancel();
+    _autoMoveTimer?.cancel();
     _queuedView = null;
     if (widget.onlineMatch != null) {
       WidgetsBinding.instance.removeObserver(this);
@@ -608,6 +626,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     await _persistLocalSave();
     if (_maybeNavigateToResults()) return;
     await _handleTurnAdvanced(previousSeat);
+    _maybeAutoMove();
   }
 
   Future<void> _handleTokenTap(LudoColor color, int tokenId) async {
@@ -633,64 +652,6 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     await _persistLocalSave();
     if (_maybeNavigateToResults()) return;
     await _handleTurnAdvanced(previousSeat);
-  }
-
-  /// After a roll/move resolves, drives whatever the *new* active seat
-  /// needs: nothing if it's still the same seat (a bonus roll), the
-  /// bot-turn runner if it's a bot seat, or the Pass N Play interstitial if
-  /// it's a different human seat in a Pass N Play match. Never both — a
-  /// vs-Computer match has at most one human seat, and a Pass N Play match
-  /// has no bot seats at all.
-  Future<void> _handleTurnAdvanced(int previousSeat) async {
-    if (_turnAdvanceInFlight) return;
-    if (_state.phase == LudoMatchPhase.finished) return;
-    final currentSeat = _state.currentPlayerIndex;
-    if (currentSeat == previousSeat) return;
-    _turnAdvanceInFlight = true;
-    try {
-      if (widget.config.seats[currentSeat].isBot) {
-        await _runBotTurns();
-      } else if (!widget.config.isComputerMatch &&
-          !_suppressPassAndPlayInterstitial) {
-        await _showPassAndPlayInterstitial(currentSeat);
-      }
-    } finally {
-      _turnAdvanceInFlight = false;
-    }
-  }
-
-  /// Drives every consecutive bot seat's turn from the current state via
-  /// [LudoBotTurnRunner], applying each step's animation/persistence one at
-  /// a time (never jumping straight to the end of the bot sequence), then
-  /// navigates to results if that sequence ended the match.
-  Future<void> _runBotTurns() async {
-    final runner = LudoBotTurnRunner(
-      seats: [
-        for (final seat in widget.config.seats)
-          LudoBotSeat(isBot: seat.isBot, difficulty: seat.botDifficulty),
-      ],
-      delayBetweenSteps: widget.botTurnDelay,
-    );
-    await runner.run(
-      _state,
-      _rng,
-      onStep: (step) async {
-        if (!mounted) return;
-        _noteEvents(step.events);
-        setState(() {
-          _state = step.state;
-          _boardBusy = true;
-          _armDeadlineForCurrentTurn();
-        });
-        try {
-          await _game.applyEvents(step.events, step.state);
-        } finally {
-          if (mounted) setState(() => _boardBusy = false);
-        }
-        await _persistLocalSave();
-      },
-    );
-    _maybeNavigateToResults();
   }
 
   /// Shows the Pass N Play "Pass to `<player>`" interstitial for

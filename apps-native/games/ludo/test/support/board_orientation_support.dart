@@ -270,6 +270,7 @@ Future<GlobalKey> pumpVsComputer(
   required List<LudoColor> colors,
   required bool diamond,
   required LudoMatchState state,
+  bool autoMove = false,
 }) async {
   useCrispPhone(tester);
   final shotKey = GlobalKey();
@@ -284,6 +285,7 @@ Future<GlobalKey> pumpVsComputer(
       child: MaterialApp(
         theme: ThemeData(useMaterial3: true),
         home: GameBoardScreen(
+          autoMove: autoMove,
           config: vsComputer(colors),
           seatIdentities: identities(colors),
           soundSettings: LudoSoundSettings(),

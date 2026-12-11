@@ -96,8 +96,9 @@ class LudoTrackCellComponent extends PositionComponent {
     required this.cellIndex,
     required this.isSafe,
     this.startColor,
-    this.skin = LudoBoardSkin.classic,
-  }) : super(anchor: Anchor.center) {
+    LudoBoardSkin skin = LudoBoardSkin.classic,
+  }) : _skin = skin,
+       super(anchor: Anchor.center) {
     if (isSafe) {
       star = LudoSafeCellStarComponent(
         skin: skin,
@@ -107,8 +108,14 @@ class LudoTrackCellComponent extends PositionComponent {
     }
   }
 
-  /// The skin the cell is drawn with.
-  final LudoBoardSkin skin;
+  /// The skin the cell is drawn with. Assigning one also restyles the star.
+  LudoBoardSkin get skin => _skin;
+  set skin(LudoBoardSkin value) {
+    _skin = value;
+    star?.skin = value;
+  }
+
+  LudoBoardSkin _skin;
 
   final int cellIndex;
   final bool isSafe;
@@ -120,12 +127,10 @@ class LudoTrackCellComponent extends PositionComponent {
   /// The star marker child for a safe cell, `null` for a plain track cell.
   LudoSafeCellStarComponent? star;
 
-  @override
-  Future<void> onLoad() async {
-    await super.onLoad();
-    // `size`/`position` are cascaded onto this component by the caller
-    // right after construction (see `LudoBoardComponent._layout`), so by
-    // the time this component loads, `size` reflects its final cell size.
+  /// Sizes and centers the star marker to this cell's current [size].
+  /// `LudoBoardComponent` calls it whenever it (re)sizes the cell, so the
+  /// star is drawn at its final size from the cell's first frame.
+  void fitStar() {
     star
       ?..size = size * 0.9
       ..position = size / 2;
@@ -177,7 +182,7 @@ class LudoHomeStretchCellComponent extends PositionComponent {
   final int stretchIndex;
 
   /// The skin the lane cell is drawn with.
-  final LudoBoardSkin skin;
+  LudoBoardSkin skin;
 
   @override
   void render(Canvas canvas) {
@@ -259,7 +264,7 @@ class LudoBoardFrameComponent extends PositionComponent {
     : super(anchor: Anchor.topLeft);
 
   /// The skin the frame is drawn with.
-  final LudoBoardSkin skin;
+  LudoBoardSkin skin;
 
   @override
   void render(Canvas canvas) {
@@ -361,58 +366,78 @@ class LudoBoardComponent extends PositionComponent {
     applyBoardViewTransform(this, _view);
   }
 
+  /// Creates the cell/yard/frame children once, then (on every later call)
+  /// re-sizes, re-positions and re-skins those same children in place.
+  ///
+  /// Rebuilding them instead flickered: Flame drops removed children at
+  /// once but mounts added ones a frame or two later, so a re-skin or
+  /// resize showed the bare board background in between.
   void _layout() {
-    removeAll(children.toList());
-    trackCells.clear();
-    homeStretchCells.clear();
-    yards.clear();
-    frame = null;
+    if (frame == null) _createChildren();
 
     final cellSize = size.x / ludoGridSize;
     final boardRect = Rect.fromLTWH(0, 0, size.x, size.y);
     Vector2 vectorOf(Offset offset) => Vector2(offset.dx, offset.dy);
 
+    for (final cell in trackCells) {
+      cell
+        ..skin = _skin
+        ..size = Vector2.all(cellSize)
+        ..position = vectorOf(
+          ludoCellCenterAt(ludoTrackCellGrid[cell.cellIndex], boardRect),
+        )
+        ..fitStar();
+    }
+    for (final cell in homeStretchCells) {
+      final grid = ludoHomeStretchCellGrid(cell.color, cell.stretchIndex);
+      cell
+        ..skin = _skin
+        ..size = Vector2.all(cellSize)
+        ..position = vectorOf(ludoCellCenterAt(grid, boardRect));
+    }
+    for (final yard in yards) {
+      final corner = ludoYardCorner[yard.color]!;
+      yard
+        ..skin = _skin
+        ..dimmed = _dimmedColors.contains(yard.color)
+        ..size = Vector2.all(cellSize * 6)
+        ..position = Vector2(corner.$2 * cellSize, corner.$1 * cellSize);
+    }
+    frame!
+      ..skin = _skin
+      ..size = size.clone();
+  }
+
+  void _createChildren() {
     for (var i = 0; i < ludoTrackLength; i++) {
-      final grid = ludoTrackCellGrid[i];
       trackCells.add(
         LudoTrackCellComponent(
-            cellIndex: i,
-            isSafe: ludoIsSafeCell(i),
-            startColor: ludoStartColorOfCell(i),
-            skin: _skin,
-          )
-          ..size = Vector2.all(cellSize)
-          ..position = vectorOf(ludoCellCenterAt(grid, boardRect)),
+          cellIndex: i,
+          isSafe: ludoIsSafeCell(i),
+          startColor: ludoStartColorOfCell(i),
+          skin: _skin,
+        ),
       );
     }
-
     for (final color in LudoColor.values) {
       for (var i = 0; i < _homeStretchCellsPerColor; i++) {
-        final grid = ludoHomeStretchCellGrid(color, i);
         homeStretchCells.add(
           LudoHomeStretchCellComponent(
-              color: color,
-              stretchIndex: i,
-              skin: _skin,
-            )
-            ..size = Vector2.all(cellSize)
-            ..position = vectorOf(ludoCellCenterAt(grid, boardRect)),
+            color: color,
+            stretchIndex: i,
+            skin: _skin,
+          ),
         );
       }
-      final corner = ludoYardCorner[color]!;
       yards.add(
         LudoYardComponent(
-            color: color,
-            skin: _skin,
-            dimmed: _dimmedColors.contains(color),
-          )
-          ..size = Vector2.all(cellSize * 6)
-          ..position = Vector2(corner.$2 * cellSize, corner.$1 * cellSize),
+          color: color,
+          skin: _skin,
+          dimmed: _dimmedColors.contains(color),
+        ),
       );
     }
-
-    frame = LudoBoardFrameComponent(skin: _skin)..size = size.clone();
-
+    frame = LudoBoardFrameComponent(skin: _skin);
     addAll([...trackCells, ...homeStretchCells, ...yards, frame!]);
   }
 
