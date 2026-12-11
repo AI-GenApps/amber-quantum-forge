@@ -1,0 +1,7 @@
+M3 re-verification on HEAD b0b47be8 (+ M4 uncommitted work present in tree), 2026-12-11
+- vitest run src/games/chess (packages/api): 15 files passed, 1 skipped (postgres-gated), 98 tests passed, 4 skipped
+- bun run check: exit 0 (1 pre-existing info, unrelated file)
+- bun run typecheck: 34/34 tasks successful
+- apps/web production build: passes (needs API_JWT_SECRET at page-data collection; a dummy value was set for the local build only)
+- migration packages/db/migrations/0013_sturdy_eternity.sql: 5 chess_* tables; nothing pushed to any database
+- vercel.json cron /api/games/chess/cron/sweep-timeouts registered; openapi has 21 /games/chess paths
