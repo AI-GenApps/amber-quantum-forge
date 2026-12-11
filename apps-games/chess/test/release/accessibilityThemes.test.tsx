@@ -30,9 +30,9 @@ describe("contrast in every theme", () => {
   const boards = [...BOARD_PALETTES, HIGH_CONTRAST_BOARD];
   const sets = [...PIECE_PAINTS, HIGH_CONTRAST_PIECES];
 
-  it("keeps all five board themes and all five piece sets readable together", () => {
-    expect(BOARD_PALETTES).toHaveLength(5);
-    expect(PIECE_PAINTS).toHaveLength(5);
+  it("keeps all six board themes and all six piece sets readable together", () => {
+    expect(BOARD_PALETTES).toHaveLength(6);
+    expect(PIECE_PAINTS).toHaveLength(6);
     const failures: string[] = [];
     for (const board of boards) {
       for (const set of sets) {

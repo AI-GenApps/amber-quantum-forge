@@ -57,6 +57,19 @@ export const BOARD_PALETTES: readonly BoardPalette[] = [
     marks: { core: PALETTE.saffron, halo: PALETTE.indigo, ring: true },
   },
   {
+    id: "tournament-green",
+    light: "#EDECD4",
+    dark: "#6E9A55",
+    frame: "#302E2B",
+    hairline: "#302E2B",
+    coordOnLight: "#3D6629",
+    coordOnDark: "#1E2A14",
+    lastLight: "#F4F28A",
+    lastDark: "#BDC94D",
+    selection: "#F4F28A",
+    marks: { core: "#2A3A1F", halo: "#EDECD4" },
+  },
+  {
     id: "walnut-ivory",
     light: "#E8D6B0",
     dark: "#8B5A3C",
@@ -110,6 +123,11 @@ export const PIECE_PAINTS: readonly PieceSetPaint[] = [
     shapes: "royale",
     white: { fill: "#F7EFD9", stroke: "#1C1946", opacity: 1, accent: "#C98A2B" },
     black: { fill: "#2A2672", stroke: "#F0D49A", opacity: 1, accent: "#E0B25C" },
+  },
+  {
+    id: "club",
+    white: { fill: "#FAFAF7", stroke: "#3A3936", opacity: 1 },
+    black: { fill: "#3B3936", stroke: "#D6D3CC", opacity: 1 },
   },
   {
     id: "ivory-ebony",
