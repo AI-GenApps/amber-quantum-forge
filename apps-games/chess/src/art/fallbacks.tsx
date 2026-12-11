@@ -2,6 +2,7 @@ import { KING, KNIGHT, PAWN } from "@web-games/chess-core";
 import type { ComponentType } from "preact";
 import { useId } from "preact/hooks";
 import { PALETTE } from "../theme/palette";
+import { ART, backdropVar } from "./artColors";
 import { Beads, Piece } from "./ornaments";
 
 export interface SceneProps {
@@ -38,18 +39,22 @@ const makeBackdrop = (tone: BackdropTone): ComponentType<SceneProps> => {
       >
         <defs>
           <linearGradient id={`${id}-sky`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color={palette.top} />
-            <stop offset="1" stop-color={palette.bottom} />
+            <stop offset="0" stop-color={backdropVar("top", palette.top)} />
+            <stop offset="1" stop-color={backdropVar("bottom", palette.bottom)} />
           </linearGradient>
           <radialGradient id={`${id}-glow`} cx="0.5" cy={palette.glowY} r="0.62">
-            <stop offset="0" stop-color={palette.accent} stop-opacity="0.2" />
-            <stop offset="1" stop-color={palette.accent} stop-opacity="0" />
+            <stop
+              offset="0"
+              stop-color={backdropVar("accent", palette.accent)}
+              stop-opacity="0.2"
+            />
+            <stop offset="1" stop-color={backdropVar("accent", palette.accent)} stop-opacity="0" />
           </radialGradient>
           <pattern id={`${id}-jali`} width="40" height="40" patternUnits="userSpaceOnUse">
             <path
               d="M20 2L38 20L20 38L2 20Z M20 12L28 20L20 28L12 20Z"
               fill="none"
-              stroke={palette.accent}
+              stroke={backdropVar("accent", palette.accent)}
               stroke-opacity="0.07"
               stroke-width="1"
             />
@@ -103,8 +108,8 @@ export function Emblem({ class: className }: SceneProps) {
     <svg class={className} viewBox="0 0 200 200" aria-hidden="true" data-art-shape="emblem">
       <defs>
         <radialGradient id={`${id}-field`} cx="0.5" cy="0.4" r="0.7">
-          <stop offset="0" stop-color="#34307F" />
-          <stop offset="1" stop-color={PALETTE.indigo} />
+          <stop offset="0" stop-color={ART.emblemField} />
+          <stop offset="1" stop-color={ART.ground} />
         </radialGradient>
       </defs>
       <circle
@@ -112,7 +117,7 @@ export function Emblem({ class: className }: SceneProps) {
         cy="100"
         r="94"
         fill={`url(#${id}-field)`}
-        stroke={PALETTE.saffron}
+        stroke={ART.accent}
         stroke-width="4"
       />
       <circle
@@ -120,20 +125,20 @@ export function Emblem({ class: className }: SceneProps) {
         cy="100"
         r="84"
         fill="none"
-        stroke={PALETTE.goldLight}
+        stroke={ART.goldLight}
         stroke-width="1.5"
         stroke-dasharray="2 5"
         stroke-linecap="round"
       />
-      <circle cx="100" cy="100" r="76" fill="none" stroke={PALETTE.gold} stroke-width="1.5" />
-      <Beads cx={100} cy={100} r={89} count={24} size={2} fill={PALETTE.saffron} />
-      <path d="M100 18L106 26L100 34L94 26Z" fill={PALETTE.saffron} />
-      <path d="M100 166L106 174L100 182L94 174Z" fill={PALETTE.saffron} />
+      <circle cx="100" cy="100" r="76" fill="none" stroke={ART.gold} stroke-width="1.5" />
+      <Beads cx={100} cy={100} r={89} count={24} size={2} fill={ART.accent} />
+      <path d="M100 18L106 26L100 34L94 26Z" fill={ART.accent} />
+      <path d="M100 166L106 174L100 182L94 174Z" fill={ART.accent} />
       <Piece
         type={KING}
-        fill={PALETTE.ivory}
-        stroke={PALETTE.indigo}
-        accent={PALETTE.gold}
+        fill={ART.ivory}
+        stroke={ART.ground}
+        accent={ART.gold}
         scale={1.4}
         x={30}
         y={24}
@@ -158,21 +163,14 @@ export function KeyArt({ class: className }: SceneProps) {
 export function DailyMedallion({ class: className }: SceneProps) {
   return (
     <svg class={className} viewBox="0 0 120 120" aria-hidden="true" data-art-shape="medallion">
-      <circle cx="60" cy="60" r="54" fill={PALETTE.gold} stroke={PALETTE.indigo} stroke-width="4" />
-      <circle
-        cx="60"
-        cy="60"
-        r="42"
-        fill={PALETTE.goldLight}
-        stroke={PALETTE.indigo}
-        stroke-width="2"
-      />
-      <Beads cx={60} cy={60} r={48} count={12} size={2.2} fill={PALETTE.indigo} />
+      <circle cx="60" cy="60" r="54" fill={ART.gold} stroke={ART.ground} stroke-width="4" />
+      <circle cx="60" cy="60" r="42" fill={ART.goldLight} stroke={ART.ground} stroke-width="2" />
+      <Beads cx={60} cy={60} r={48} count={12} size={2.2} fill={ART.ground} />
       <Piece
         type={PAWN}
-        fill={PALETTE.ivory}
-        stroke={PALETTE.indigo}
-        accent={PALETTE.gold}
+        fill={ART.ivory}
+        stroke={ART.ground}
+        accent={ART.gold}
         scale={0.62}
         x={29}
         y={20}

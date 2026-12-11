@@ -205,7 +205,15 @@ describe("finishPuzzle", () => {
     const ids = out.newUnlocks.map((unlock) => `${unlock.kind}:${unlock.id}`);
     expect(ids).toEqual(["chapter:2", "pieces:boxwood-rosewood"]);
     expect(out.save.unlocked.chapters).toEqual([1, 2]);
-    expect(out.save.unlocked.pieces).toEqual(["royale", "club", "ivory-ebony", "boxwood-rosewood"]);
+    expect(out.save.unlocked.pieces).toEqual([
+      "royale",
+      "club",
+      "tournament-hall",
+      "midnight-arena",
+      "paper-edition",
+      "ivory-ebony",
+      "boxwood-rosewood",
+    ]);
     expect(finishPuzzle(out.save, "c2-15", attempt(0)).newUnlocks).toEqual([]);
   });
 

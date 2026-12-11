@@ -44,7 +44,7 @@ button:focus-visible, [role="radio"]:focus-visible, [role="tab"]:focus-visible {
 .ch-icon { flex: none; }
 .ch-app .wg-btn { border-radius: var(--wg-radius-md); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.9rem; }
 .ch-app .wg-btn--large { min-height: 56px; font-size: 1rem; }
-.ch-app .wg-btn--primary { box-shadow: 0 10px 24px rgba(242, 169, 59, 0.22); }
+.ch-app .wg-btn--primary { box-shadow: 0 10px 24px rgba(var(--ch-accent-rgb, 242, 169, 59), 0.22); }
 .ch-app .wg-btn--secondary { background: var(--wg-color-surface); border-width: 1px; }
 .ch-app .wg-btn--icon { border-radius: 50%; background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); color: var(--wg-color-text); }
 .ch-app .wg-btn--danger { color: var(--wg-color-accent-text); }

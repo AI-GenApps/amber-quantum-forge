@@ -30,18 +30,31 @@ exports[`interface token contrast > snapshots the full default theme and game to
 
 exports[`interface token contrast > snapshots the full default theme and game tokens 2`] = `
 {
+  "accentRgb": "242, 169, 59",
+  "blackFill": "#2A2672",
+  "blackStroke": "#F0D49A",
+  "clockLow": "#7A1208",
+  "discDark": "#221F52",
+  "discLight": "#3A367F",
   "durationMove": "180ms",
   "durationSheet": "220ms",
   "edge": "#7A73C4",
+  "emblemField": "#34307F",
   "fontMono": ""JetBrains Mono", monospace",
   "gold": "#C98A2B",
   "goldLight": "#E0B25C",
+  "groundRgb": "23, 21, 58",
   "hit": "44px",
   "indigo": "#17153A",
   "ivory": "#F4EBDD",
   "jade": "#3F7A68",
   "outline": "2px",
   "saffron": "#F2A93B",
+  "shadowBoard": "0.55",
+  "shadowCard": "0.5",
+  "shadowRgb": "6, 5, 24",
+  "swatch": "#8E8AB8",
+  "whiteFill": "#F7EFD9",
 }
 `;
 

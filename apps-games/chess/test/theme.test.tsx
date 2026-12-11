@@ -155,7 +155,7 @@ describe("interface token contrast", () => {
 
   it("snapshots the full default theme and game tokens", () => {
     expect(darkTheme).toMatchSnapshot();
-    expect(gameTokensFor(false, false)).toMatchSnapshot();
+    expect(gameTokensFor("shatranj", false, false)).toMatchSnapshot();
     expect(highContrastTheme).toMatchSnapshot();
   });
 
@@ -168,17 +168,17 @@ describe("interface token contrast", () => {
 
 describe("motion and hit area tokens", () => {
   it("zeroes every duration token under reduced motion", () => {
-    const reduced = themeFor(false, true);
+    const reduced = themeFor("shatranj", false, true);
     expect(reduced.durationFast).toBe("0ms");
     expect(reduced.durationBase).toBe("0ms");
-    const tokens = gameTokensFor(false, true);
+    const tokens = gameTokensFor("shatranj", false, true);
     expect(tokens.durationMove).toBe("0ms");
     expect(tokens.durationSheet).toBe("0ms");
-    expect(gameTokensFor(false, false).durationMove).not.toBe("0ms");
+    expect(gameTokensFor("shatranj", false, false).durationMove).not.toBe("0ms");
   });
 
   it("applies and removes the tokens on the document root", () => {
-    const undo = applyGameTheme(true, true, document.documentElement);
+    const undo = applyGameTheme("shatranj", true, true, document.documentElement);
     const style = document.documentElement.style;
     expect(style.getPropertyValue("--ch-hit")).toBe(`${HIT_PX}px`);
     expect(style.getPropertyValue("--ch-duration-move")).toBe("0ms");
@@ -196,8 +196,8 @@ describe("motion and hit area tokens", () => {
   });
 
   it("uses thicker outlines in high contrast", () => {
-    expect(gameTokensFor(true, false).outline).toBe("4px");
-    expect(gameTokensFor(false, false).outline).toBe("2px");
+    expect(gameTokensFor("shatranj", true, false).outline).toBe("4px");
+    expect(gameTokensFor("shatranj", false, false).outline).toBe("2px");
   });
 });
 

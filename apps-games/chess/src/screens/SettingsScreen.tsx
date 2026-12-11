@@ -13,6 +13,7 @@ import { ScreenHeader } from "../components/ScreenHeader";
 import { ConfirmSheet } from "../game/GameSheets";
 import type { SaveSettings } from "../save/types";
 import { t } from "../strings";
+import { APP_THEMES, type AppTheme } from "../theme/appThemes";
 
 type KitKey = "sound" | "music" | "haptics" | "reducedMotion" | "highContrast";
 type GameKey = "showLegalMoves" | "showCoordinates" | "flipBoard" | "confirmMoves" | "autoQueen";
@@ -80,8 +81,62 @@ function Swatch({ kind, id }: { readonly kind: "board" | "pieces"; readonly id: 
   if (paint === undefined) return null;
   return (
     <span class="ch-swatch" data-swatch={id} aria-hidden="true">
-      <svg viewBox="0 0 100 100" style={{ background: "#8E8AB8" }} aria-hidden="true">
+      <svg
+        viewBox="0 0 100 100"
+        style={{ background: "var(--ch-swatch-bg, #8E8AB8)" }}
+        aria-hidden="true"
+      >
         <PieceGlyph piece={makePiece(WHITE, KING)} paint={paint} x={0} y={0} thick={false} />
+      </svg>
+    </span>
+  );
+}
+
+function ThemePicker({
+  selected,
+  onPick,
+}: {
+  readonly selected: string;
+  readonly onPick: (id: string) => void;
+}) {
+  return (
+    <div class="ch-picker" role="radiogroup" aria-label={t("settings.appTheme")} data-picker="app">
+      {APP_THEMES.map((theme) => (
+        <button
+          key={theme.id}
+          type="button"
+          role="radio"
+          class="ch-choice"
+          data-app-theme={theme.id}
+          aria-checked={selected === theme.id}
+          aria-label={theme.name}
+          onClick={() => onPick(theme.id)}
+        >
+          <ThemeSwatch theme={theme} />
+          <span>{theme.name}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function ThemeSwatch({ theme }: { readonly theme: AppTheme }) {
+  const { tokens } = theme;
+  return (
+    <span class="ch-swatch" data-theme-swatch={theme.id} aria-hidden="true">
+      <svg viewBox="0 0 52 30" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="52" height="30" fill={tokens.colorBackground} />
+        <rect x="4" y="5" width="30" height="8" rx="2" fill={tokens.colorSurface} />
+        <rect
+          x="4"
+          y="17"
+          width="20"
+          height="8"
+          rx="2"
+          fill={tokens.colorText}
+          fill-opacity="0.85"
+        />
+        <rect x="38" y="5" width="10" height="20" rx="2" fill={tokens.colorAccent} />
       </svg>
     </span>
   );
@@ -152,6 +207,8 @@ export function SettingsScreen() {
         ))}
       </section>
       <section class="ch-group" aria-label={t("settings.board")}>
+        <h2 class="ch-subtitle">{t("settings.appTheme")}</h2>
+        <ThemePicker selected={settings.appTheme} onPick={(id) => services.state.setAppTheme(id)} />
         <h2 class="ch-subtitle">{t("settings.boardTheme")}</h2>
         <Picker
           label={t("settings.boardTheme")}

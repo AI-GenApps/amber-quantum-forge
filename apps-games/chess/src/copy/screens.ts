@@ -46,6 +46,7 @@ export const screensCopy = {
   "settings.reducedMotion": "Reduce motion",
   "settings.highContrast": "High contrast",
   "settings.board": "Board",
+  "settings.appTheme": "App theme",
   "settings.boardTheme": "Board theme",
   "settings.pieceSet": "Piece set",
   "settings.legalMoves": "Show legal moves",

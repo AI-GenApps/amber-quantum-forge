@@ -82,6 +82,9 @@ describe("applyOverrides", () => {
     expect(next.unlocked.boards).toEqual([
       "shatranj",
       "tournament-green",
+      "tournament-hall",
+      "midnight-arena",
+      "paper-edition",
       "walnut-ivory",
       "felt-parchment",
       "slate-brass",
@@ -89,6 +92,9 @@ describe("applyOverrides", () => {
     expect(next.unlocked.pieces).toEqual([
       "royale",
       "club",
+      "tournament-hall",
+      "midnight-arena",
+      "paper-edition",
       "ivory-ebony",
       "boxwood-rosewood",
       "brass-ink",

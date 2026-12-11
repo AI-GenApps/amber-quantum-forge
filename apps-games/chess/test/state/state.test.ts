@@ -102,6 +102,9 @@ describe("chapter and star selectors", () => {
     expect(cosmetics.boards.map((theme) => theme.unlocked)).toEqual([
       false,
       false,
+      false,
+      false,
+      false,
       true,
       true,
       false,
