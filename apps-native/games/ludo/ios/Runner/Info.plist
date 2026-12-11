@@ -31,7 +31,23 @@
 				<string>w3dev-ludo</string>
 			</array>
 		</dict>
+		<!-- Google Sign-In ("Link Google account") callback: the GoogleSignIn SDK
+		     throws an uncaught exception unless the REVERSED_CLIENT_ID from
+		     GoogleService-Info.plist is a registered URL scheme. Both Firebase iOS
+		     apps (w3dev-games) are listed so the .debug and release builds each
+		     find theirs; these are public client ids, not secrets. -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.698799279720-h33rc0hheombtviutie09c0g209udsqf</string>
+				<string>com.googleusercontent.apps.698799279720-8sgprqj01k8mf7ee4nqmk3hh9gaa3g91</string>
+			</array>
+		</dict>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<!-- app_links owns deep-link handling (SceneDelegate -> AppLinks.handleLink
 	     -> LudoDeepLinkRouter). Without this key Flutter's default engine
 	     deep-link routing can also consume the URL as a navigation route. -->
