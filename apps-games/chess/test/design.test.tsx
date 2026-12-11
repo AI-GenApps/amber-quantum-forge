@@ -1,5 +1,20 @@
 import { BISHOP, KING, KNIGHT, PAWN, QUEEN, ROOK, START_FEN } from "@web-games/chess-core";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+// Art delivery is injected so these tests never depend on which webp files are bundled (or on a
+// persisted transform cache of the import.meta.glob result in src/art/slots.ts).
+const overrides = vi.hoisted(() => ({ files: new Map<string, string>() }));
+
+vi.mock("../src/art/slots", async (importOriginal) => {
+  const original = await importOriginal<typeof import("../src/art/slots")>();
+  return {
+    ...original,
+    resolveSlot: (id: Parameters<typeof original.resolveSlot>[0]) =>
+      original.resolveSlot(id, overrides.files),
+  };
+});
+
+import { SLOT_IDS } from "../src/art/slots";
 import {
   BOARD_THEMES,
   DEFAULT_BOARD_THEME,
@@ -19,7 +34,12 @@ afterEach(() => {
   mounted = null;
   removeAnimate();
   document.body.replaceChildren();
+  overrides.files = new Map();
 });
+
+const deliverAll = (): void => {
+  overrides.files = new Map(SLOT_IDS.map((id) => [`${id}.webp`, `/art/${id}.webp`]));
+};
 
 const open = async (route: Parameters<typeof createTestEnv>[0] = {}) => {
   const test = await createTestEnv(route);
@@ -85,29 +105,66 @@ describe("screens", () => {
     expect(gameCss).toMatch(/grid-template-areas: "bar bar" "board top"/);
   });
 
-  it("shows two player panels with a room for the clock and no letter tiles", async () => {
-    const root = await open({
-      route: {
-        name: "game",
-        params: { mode: "ai", opponent: "ravi", side: "white", resume: false },
-      },
-    });
-    const panels = root.querySelectorAll(".ch-panel");
-    expect(panels).toHaveLength(2);
+  const AI_GAME = {
+    name: "game",
+    params: { mode: "ai", opponent: "ravi", side: "white", resume: false },
+  } as const;
+
+  it("shows two player panels with a room for the clock", async () => {
+    const root = await open({ route: AI_GAME });
+    expect(root.querySelectorAll(".ch-panel")).toHaveLength(2);
     expect(root.querySelectorAll("[data-clock-slot]")).toHaveLength(2);
     expect(root.querySelector('[data-panel="top"]')?.textContent).toContain("Ravi");
     expect(root.querySelector('[data-panel="bottom"]')?.textContent).toContain("You");
     expect(root.querySelector('[data-panel="bottom"]')?.getAttribute("data-active")).toBe("true");
-    expect(root.querySelector(".ch-portrait-initial")).toBeNull();
-    expect(root.querySelector('[data-art-shape="portrait"]')?.getAttribute("data-monogram")).toBe(
-      "R",
-    );
     expect(root.querySelector(".ch-board-frame[data-lattice='true']")).not.toBeNull();
   });
 
-  it("keeps portraits and persona cards free of letter tiles on the setup screen", async () => {
+  it("uses the code-drawn monogram portrait and no letter tile when art is absent", async () => {
+    const root = await open({ route: AI_GAME });
+    expect(root.querySelector(".ch-portrait-initial, .ch-portrait-fallback")).toBeNull();
+    const portrait = root.querySelector('[data-game-portrait="ravi"] [data-art-shape="portrait"]');
+    expect(portrait?.getAttribute("data-monogram")).toBe("R");
+    expect(root.querySelector('[data-game-portrait="ravi"] img')).toBeNull();
+  });
+
+  it("uses the delivered portrait image and no letter tile when art is present", async () => {
+    deliverAll();
+    const root = await open({ route: AI_GAME });
+    expect(root.querySelector(".ch-portrait-initial, .ch-portrait-fallback")).toBeNull();
+    const image = root.querySelector('[data-game-portrait="ravi"] img');
+    expect(image?.getAttribute("src")).toBe("/art/portrait-tactician.webp");
+    expect(
+      root.querySelector('[data-game-portrait="ravi"] [data-art-shape="portrait"]'),
+    ).toBeNull();
+  });
+
+  it("draws five code-drawn monogram portraits on the setup screen when art is absent", async () => {
     const root = await open({ route: { name: "setup", params: { mode: "ai" } } });
-    expect(root.querySelectorAll('[data-art-shape="portrait"]')).toHaveLength(5);
+    const portraits = Array.from(root.querySelectorAll('[data-art-shape="portrait"]'));
+    expect(portraits).toHaveLength(5);
+    expect(portraits.map((node) => node.getAttribute("data-monogram"))).toEqual([
+      "P",
+      "O",
+      "R",
+      "I",
+      "C",
+    ]);
+    expect(root.querySelectorAll("[data-persona] img")).toHaveLength(0);
+    expect(root.querySelector(".ch-portrait-initial, .ch-portrait-fallback")).toBeNull();
+  });
+
+  it("shows five decorative portrait images on the setup screen when art is present", async () => {
+    deliverAll();
+    const root = await open({ route: { name: "setup", params: { mode: "ai" } } });
+    const images = Array.from(root.querySelectorAll("[data-persona] img"));
+    expect(images).toHaveLength(5);
+    // The persona button carries the accessible name, so the portrait itself is decorative.
+    for (const image of images) expect(image.getAttribute("alt")).toBe("");
+    for (const card of Array.from(root.querySelectorAll("[data-persona]"))) {
+      expect(card.getAttribute("aria-label")).toMatch(/\S/);
+    }
+    expect(root.querySelectorAll('[data-art-shape="portrait"]')).toHaveLength(0);
     expect(root.querySelector(".ch-portrait-initial, .ch-portrait-fallback")).toBeNull();
   });
 
