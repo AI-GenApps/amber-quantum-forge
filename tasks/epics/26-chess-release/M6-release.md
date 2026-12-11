@@ -1,7 +1,7 @@
 ---
 epic: 26-chess-release
 task: M6-release
-status: todo
+status: done
 commit_scope: chess
 depends_on: [M1, M2, M3, M4, M5]
 estimate: L
@@ -29,13 +29,13 @@ online play, wire CI, hold the bundle budget, and leave the whole epic green.
 
 ## Implementation Checklist
 
-- [ ] Integrate accepted art into the art slots; list non-accepted slots as `placeholder` in `assets-index.md`.
-- [ ] Regenerate icon and splash with `@capacitor/assets` from the accepted icon (if accepted), then `bun run cap:sync` in `apps-games/chess`.
-- [ ] Update `.agents/games/chess/store-listing.md` for online play, clocks and the Shatranj look; update privacy and data-safety text; keep the store-listing limits test green.
-- [ ] Public docs page for Chess online play under `docs-public` if the docs structure has a games section (else skip and note).
-- [ ] `.github/workflows/web-games-ci.yml` runs the chess client, chess-core and chess API tests; Redis integration skipped explicitly or run with a redis service container.
-- [ ] Bundle budget measurement saved to the M6 evidence folder.
-- [ ] Update this epic's `STATUS.md`, `.agents/games/chess/*` and the owner QA checklist for online play.
+- [x] Integrate accepted art into the art slots; list non-accepted slots as `placeholder` in `assets-index.md`.
+- [x] Regenerate icon and splash with `@capacitor/assets` from the accepted icon (if accepted), then `bun run cap:sync` in `apps-games/chess`.
+- [x] Update `.agents/games/chess/store-listing.md` for online play, clocks and the Shatranj look; update privacy and data-safety text; keep the store-listing limits test green.
+- [x] Public docs page for Chess online play under `docs-public` if the docs structure has a games section (else skip and note).
+- [x] `.github/workflows/web-games-ci.yml` runs the chess client, chess-core and chess API tests; Redis integration skipped explicitly or run with a redis service container.
+- [x] Bundle budget measurement saved to the M6 evidence folder.
+- [x] Update this epic's `STATUS.md`, `.agents/games/chess/*` and the owner QA checklist for online play.
 
 ## Files Touched
 
@@ -44,11 +44,11 @@ online play, wire CI, hold the bundle budget, and leave the whole epic green.
 
 ## Acceptance Criteria
 
-- [ ] Accepted art is integrated; non-accepted slots keep fallbacks and are listed as placeholders.
-- [ ] Capacitor sync is done; icons and splash are regenerated if an icon was accepted.
-- [ ] Store listing, privacy and data-safety text and the decisions log reflect online play.
-- [ ] The CI workflow runs the chess client, chess-core and chess API tests; JS gzip budget is at most 300 KB (or online code is lazy-loaded) with the measurement saved.
-- [ ] All suites pass: `bun run check`, typecheck, chess, chess-core, `packages/api`, `apps/web` build.
+- [x] Accepted art is integrated; non-accepted slots keep fallbacks and are listed as placeholders.
+- [x] Capacitor sync is done; icons and splash are regenerated if an icon was accepted.
+- [x] Store listing, privacy and data-safety text and the decisions log reflect online play.
+- [x] The CI workflow runs the chess client, chess-core and chess API tests; JS gzip budget is at most 300 KB (or online code is lazy-loaded) with the measurement saved.
+- [x] All suites pass: `bun run check`, typecheck, chess, chess-core, `packages/api`, `apps/web` build.
 
 ## Verification Commands
 

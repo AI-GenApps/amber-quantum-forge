@@ -6,7 +6,8 @@ export const screenCss = `
 .ch-home-main { display: flex; flex-direction: column; gap: 12px; margin-block: auto; }
 .ch-home-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .ch-home-pair .wg-btn { padding: 0 10px; gap: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 0.8rem; }
-.ch-home-foot { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--wg-color-border); }
+.ch-home-foot { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; margin-top: auto; padding: 6px 4px; border: 1px solid var(--wg-color-border); border-radius: var(--wg-radius-md); background: rgba(23, 21, 58, 0.92); box-shadow: 0 -10px 24px rgba(23, 21, 58, 0.6); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.ch-home .ch-backdrop::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(23, 21, 58, 0) 0%, rgba(23, 21, 58, 0) 38%, rgba(23, 21, 58, 0.72) 70%, rgba(23, 21, 58, 0.94) 100%); }
 .ch-foot-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 2px; background: transparent; border: 0; color: var(--wg-color-text-muted); font: inherit; font-size: 0.72rem; font-weight: 500; text-align: center; line-height: 1.15; cursor: pointer; }
 .ch-foot-btn:hover { color: var(--wg-color-text); }
 .ch-daily-btn { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: var(--wg-radius-md); }

@@ -1,0 +1,127 @@
+{
+  "budgets": {
+    "jsGzipBytes": 307200,
+    "artBytes": 8388608,
+    "audioBytes": 1572864,
+    "fontBytes": 122880
+  },
+  "js": {
+    "chunks": [
+      {
+        "file": "assets/index-Bha6lfJ7.js",
+        "raw": 312273,
+        "gzip": 103986
+      },
+      {
+        "file": "assets/index.esm-B8SewJZQ.js",
+        "raw": 659,
+        "gzip": 378
+      },
+      {
+        "file": "assets/index.esm-s-nteLYG.js",
+        "raw": 126175,
+        "gzip": 35690
+      },
+      {
+        "file": "assets/index.esm2017-CQ4FDiwO.js",
+        "raw": 34287,
+        "gzip": 11342
+      },
+      {
+        "file": "assets/web-BHUI6Udd.js",
+        "raw": 1192,
+        "gzip": 541
+      },
+      {
+        "file": "assets/web-Co2FSuv9.js",
+        "raw": 844,
+        "gzip": 401
+      },
+      {
+        "file": "assets/web-DmO4np9I.js",
+        "raw": 894,
+        "gzip": 457
+      },
+      {
+        "file": "assets/web-Fb998HEw.js",
+        "raw": 365,
+        "gzip": 248
+      },
+      {
+        "file": "assets/web-nubbXRoV.js",
+        "raw": 1058,
+        "gzip": 348
+      }
+    ],
+    "gzipBytes": 153391,
+    "rawBytes": 477747
+  },
+  "art": {
+    "files": [
+      {
+        "file": "apps-games/chess/src/art/files/backdrop-library.webp",
+        "bytes": 24526
+      },
+      {
+        "file": "apps-games/chess/src/art/files/backdrop-parlor.webp",
+        "bytes": 30200
+      },
+      {
+        "file": "apps-games/chess/src/art/files/backdrop-studio.webp",
+        "bytes": 20868
+      },
+      {
+        "file": "apps-games/chess/src/art/files/backdrop-tournament.webp",
+        "bytes": 19378
+      },
+      {
+        "file": "apps-games/chess/src/art/files/daily-medallion.webp",
+        "bytes": 14344
+      },
+      {
+        "file": "apps-games/chess/src/art/files/key-art.webp",
+        "bytes": 71090
+      },
+      {
+        "file": "apps-games/chess/src/art/files/portrait-candidate.webp",
+        "bytes": 60194
+      },
+      {
+        "file": "apps-games/chess/src/art/files/portrait-club.webp",
+        "bytes": 41606
+      },
+      {
+        "file": "apps-games/chess/src/art/files/portrait-master.webp",
+        "bytes": 50998
+      },
+      {
+        "file": "apps-games/chess/src/art/files/portrait-novice.webp",
+        "bytes": 51036
+      },
+      {
+        "file": "apps-games/chess/src/art/files/portrait-tactician.webp",
+        "bytes": 37870
+      }
+    ],
+    "bytes": 422110
+  },
+  "audio": {
+    "files": 17,
+    "largest": 314222,
+    "bytes": 408314
+  },
+  "fonts": [
+    {
+      "file": "apps-games/chess/public/fonts/cinzel/Cinzel-Variable.woff2",
+      "bytes": 25068
+    },
+    {
+      "file": "apps-games/chess/public/fonts/inter/Inter-Variable.woff2",
+      "bytes": 49620
+    },
+    {
+      "file": "apps-games/chess/public/fonts/jetbrains-mono/JetBrainsMono-Variable.woff2",
+      "bytes": 40404
+    }
+  ]
+}

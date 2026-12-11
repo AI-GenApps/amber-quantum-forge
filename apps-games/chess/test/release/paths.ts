@@ -21,6 +21,16 @@ export const EVIDENCE_DIR = join(
   "chess",
 );
 
+/** Epic 26 M6 evidence: the budget test also writes its measurement here. */
+export const M6_EVIDENCE_DIR = join(
+  REPO_ROOT,
+  ".agents",
+  "resources",
+  "2026-12-11",
+  "chess-release",
+  "M6",
+);
+
 export const walk = (dir: string): string[] => {
   let entries: Dirent[];
   try {

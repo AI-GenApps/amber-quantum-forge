@@ -32,6 +32,11 @@ export interface Measurements {
   readonly panels: Box[];
   readonly small: Array<{ name: string; width: number; height: number }>;
   readonly dailyOverlap: boolean;
+  /**
+   * Home footer navigation legibility: the panel's own background opacity and the worst-case
+   * contrast of every label against that panel composited over pure white art. Null off Home.
+   */
+  readonly navLegibility: { panelAlpha: number; worstContrast: number } | null;
   readonly fontsOk: boolean;
 }
 
@@ -84,6 +89,35 @@ const collect = (): Measurements => {
       }
     }
   }
+  const navLegibility = ((): { panelAlpha: number; worstContrast: number } | null => {
+    const nav = document.querySelector(".ch-home-foot");
+    if (nav === null) return null;
+    const parse = (value: string): [number, number, number, number] => {
+      const m = value.match(/rgba?\(([^)]+)\)/);
+      const p = (m?.[1] ?? "0,0,0,0")
+        .split(/[ ,/]+/)
+        .filter(Boolean)
+        .map(Number);
+      return [p[0] ?? 0, p[1] ?? 0, p[2] ?? 0, p[3] ?? 1];
+    };
+    const lum = (c: readonly number[]): number => {
+      const lin = (v: number): number => {
+        const x = v / 255;
+        return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * lin(c[0] ?? 0) + 0.7152 * lin(c[1] ?? 0) + 0.0722 * lin(c[2] ?? 0);
+    };
+    const [r, g, b, a] = parse(getComputedStyle(nav).backgroundColor);
+    const worstBg = [r, g, b].map((v) => v * a + 255 * (1 - a));
+    let worst = Number.POSITIVE_INFINITY;
+    for (const label of nav.querySelectorAll(".ch-foot-btn span")) {
+      const fg = parse(getComputedStyle(label).color);
+      const l1 = Math.max(lum(fg), lum(worstBg));
+      const l2 = Math.min(lum(fg), lum(worstBg));
+      worst = Math.min(worst, (l1 + 0.05) / (l2 + 0.05));
+    }
+    return { panelAlpha: a, worstContrast: worst };
+  })();
   const outletElement = document.querySelector(".ch-outlet");
   const regions = [
     ...document.querySelectorAll(
@@ -139,6 +173,7 @@ const collect = (): Measurements => {
     panels: [...document.querySelectorAll(".ch-panel")].map((e) => box(e) as Box),
     small,
     dailyOverlap: overlap,
+    navLegibility,
     fontsOk: ["Cinzel", "Inter", "JetBrains Mono"].every((family) =>
       [...document.fonts].some(
         (face) => face.family.replaceAll('"', "") === family && face.status !== "error",
@@ -183,6 +218,17 @@ export const check = (viewport: Viewport, screen: string, m: Measurements): Find
   }
   for (const entry of m.small) {
     fail("hit-target-44", `${entry.name} is ${entry.width.toFixed(1)}x${entry.height.toFixed(1)}`);
+  }
+  if (m.navLegibility !== null) {
+    if (m.navLegibility.panelAlpha < 0.85) {
+      fail("home-nav-opaque", `footer panel alpha ${m.navLegibility.panelAlpha.toFixed(2)} < 0.85`);
+    }
+    if (m.navLegibility.worstContrast < 4.5) {
+      fail(
+        "home-nav-contrast",
+        `worst label contrast ${m.navLegibility.worstContrast.toFixed(2)} < 4.5 over bright art`,
+      );
+    }
   }
   if (m.dailyOverlap) fail("daily-card-no-overlap", "daily card text overlaps");
   if (!m.fontsOk) fail("fonts-loaded", "Cinzel, Inter or JetBrains Mono missing");

@@ -1,6 +1,6 @@
 # Epic 26 — Chess release (Shatranj Royale redesign, clocks, online multiplayer)
 
-Status: in progress (M0 done; M1 to M6 planned)
+Status: M0 to M6 built (M6 awaiting the review gate and the orchestrator commit); owner QA, privacy page publication and store submission remain
 
 ## Purpose
 
@@ -58,12 +58,12 @@ M0, then two tracks in parallel: A = M1 then M2 (client; the art track starts af
 | ID | Task | Owner | Status |
 |---|---|---|---|
 | M0 | Sync with main and plan epic 26 ([M0-sync-and-plan.md](M0-sync-and-plan.md)) | agent | [x] |
-| M1 | Shatranj Royale redesign, mobile and desktop ([M1-redesign.md](M1-redesign.md)) | agent | [ ] |
-| M2 | Offline clocks and pass-and-play board turning ([M2-clocks.md](M2-clocks.md)) | agent | [ ] |
-| M3 | Online backend: data model, routes, server clocks, ratings ([M3-backend.md](M3-backend.md)) | agent | [ ] |
-| M4 | Realtime WebSocket transport with Redis fan-out ([M4-realtime.md](M4-realtime.md)) | agent | [ ] |
-| M5 | Online play in the Chess app ([M5-online-client.md](M5-online-client.md)) | agent | [ ] |
-| M6 | Art integration and release readiness ([M6-release.md](M6-release.md)) | agent | [ ] |
+| M1 | Shatranj Royale redesign, mobile and desktop ([M1-redesign.md](M1-redesign.md)) | agent | [x] |
+| M2 | Offline clocks and pass-and-play board turning ([M2-clocks.md](M2-clocks.md)) | agent | [x] |
+| M3 | Online backend: data model, routes, server clocks, ratings ([M3-backend.md](M3-backend.md)) | agent | [x] |
+| M4 | Realtime WebSocket transport with Redis fan-out ([M4-realtime.md](M4-realtime.md)) | agent | [x] |
+| M5 | Online play in the Chess app ([M5-online-client.md](M5-online-client.md)) | agent | [x] |
+| M6 | Art integration and release readiness ([M6-release.md](M6-release.md)) | agent | [x] |
 
 ## Verification gate (every milestone)
 
@@ -79,6 +79,27 @@ build. Known audit defects the epic fixes: backdrop stops halfway (`.ch-screen` 
 board touches the right edge at 390 px, stretched desktop layout with cut-off move list and toolbar,
 letter-tile portraits, Daily puzzle text overlap, hint button and lowercase banner in pass mode,
 `flipBoard` default false and buried in Settings.
+
+## M6 result (art integration and release readiness)
+
+- Art: all 13 slots accepted; 11 shipped as WebP in `apps-games/chess/src/art/files/` (422,110 bytes), `icon` and
+  `feature-graphic` kept as masters (`resources/icon.png`, `M6/store-art/`); no slot is a placeholder, every in-app slot keeps its
+  code-drawn fallback.
+- Icon and splash regenerated from the accepted icon (`bun run brand:sources`, `bun run brand:assets`), shell colours moved to
+  indigo `#17153A`, `bun run cap:sync` run.
+- Store listing and data-safety text rewritten for online play, clocks and the Shatranj look; privacy policy page added at
+  `docs-public/legal/chess-privacy-policy.md` (no games section exists in the public docs, so no online-play guide).
+- CI: `web-games-ci.yml` has a `chess_api` job (chess-core, `@repo/api` suite, Drizzle adapter on PostgreSQL 16); the two-process
+  Redis integration test is skipped explicitly (it spawns its own Redis and PostgreSQL), open question Q27.
+- Bundle: JS gzip 153,298 bytes against the 300 KB budget, Firebase lazy; measurement in `M6/budgets.json`.
+- Open items for the owner: browser and device QA (`M6/qa-checklist-online.md`), privacy page URL, support contact and data
+  deletion route (Q5, Q31), real Firebase sign-in (Q24), Redis integration run (Q27), store screenshots (Q29).
+
+- Fix round 1 (review blocker): on desktop the Home footer navigation sat directly on the key art's bright board and was
+  unreadable. The footer is now a near-opaque indigo panel (`rgba(23,21,58,0.92)`, blur, border, shadow) and Home gets a
+  bottom gradient scrim over the key art (`styles-screens.ts`). The layout audit gained `home-nav-opaque` (panel alpha >= 0.85)
+  and `home-nav-contrast` (worst label contrast >= 4.5 over pure white art) rules, plus `test/layout/homeNav.test.ts`.
+  Home screenshots at all eight widths regenerated under `M6/screens/`. Suite: 65 files, 839 tests pass.
 
 ## Evidence
 

@@ -2,7 +2,16 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { APP_DIR, BUDGETS, buildChunks, EVIDENCE_DIR, rel, sizeOf, walk } from "./paths";
+import {
+  APP_DIR,
+  BUDGETS,
+  buildChunks,
+  EVIDENCE_DIR,
+  M6_EVIDENCE_DIR,
+  rel,
+  sizeOf,
+  walk,
+} from "./paths";
 
 const ART_EXT = /\.(webp|png|jpe?g|avif|svg)$/i;
 const AUDIO_EXT = /\.(mp3|ogg|wav|m4a|opus)$/i;
@@ -48,6 +57,8 @@ describe("size budgets", () => {
     };
     mkdirSync(join(EVIDENCE_DIR, "08"), { recursive: true });
     writeFileSync(join(EVIDENCE_DIR, "08", "budgets.json"), `${JSON.stringify(report, null, 2)}\n`);
+    mkdirSync(M6_EVIDENCE_DIR, { recursive: true });
+    writeFileSync(join(M6_EVIDENCE_DIR, "budgets.json"), `${JSON.stringify(report, null, 2)}\n`);
 
     const kb = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`;
     const rows: string[][] = [

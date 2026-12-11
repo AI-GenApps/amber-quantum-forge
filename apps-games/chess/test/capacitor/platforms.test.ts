@@ -88,11 +88,11 @@ describe("android manifest", () => {
     expect(manifest).toContain('android:roundIcon="@mipmap/ic_launcher_round"');
   });
 
-  it("paints the launch theme, status bar and adaptive icon background walnut", () => {
+  it("paints the launch theme, status bar and adaptive icon background indigo", () => {
     const styles = read(ANDROID_RES, "values/styles.xml");
-    expect(styles).toContain('<item name="android:statusBarColor">#2A1B12</item>');
-    expect(styles).toContain('<item name="android:windowBackground">#2A1B12</item>');
-    expect(read(ANDROID_RES, "values/ic_launcher_background.xml")).toContain("#2A1B12");
+    expect(styles).toContain('<item name="android:statusBarColor">#17153A</item>');
+    expect(styles).toContain('<item name="android:windowBackground">#17153A</item>');
+    expect(read(ANDROID_RES, "values/ic_launcher_background.xml")).toContain("#17153A");
   });
 });
 
@@ -147,8 +147,8 @@ describe("capacitor config source", () => {
   it("has no server.url and the walnut background and status bar", () => {
     expect(source).not.toMatch(/\bserver\s*:/);
     expect(source).not.toMatch(/\burl\s*:/);
-    expect(source).toContain('backgroundColor: "#2A1B12"');
-    expect(source).toContain('StatusBar: { style: "DARK", backgroundColor: "#2A1B12"');
+    expect(source).toContain('backgroundColor: "#17153A"');
+    expect(source).toContain('StatusBar: { style: "DARK", backgroundColor: "#17153A"');
   });
 });
 

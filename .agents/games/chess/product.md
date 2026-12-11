@@ -201,6 +201,12 @@ is highlighted on both squares, check puts a soft ring around the king, legal de
 (rings for captures). Pieces animate along the move (120 to 220 ms), skipped under reduced motion.
 Coordinates a to h and 1 to 8 can be shown on the board edge.
 
+Raster art (epic 26 M6, all accepted): the Home key art, four room backdrops (studio for Settings, Statistics,
+History and About; parlor for Play setup and Game; library for chapters 1 and 2 and Puzzles; tournament for chapters
+3 and 4 and Daily), five opponent portraits (setup carousel, game banner, result sheet) and the daily medallion
+are WebP files in the bundle, each with a code-drawn fallback. The app icon, splash and the store feature graphic come
+from the accepted icon and feature-graphic masters (`assets-index.md`).
+
 ## Controls and navigation
 
 Touch first (pointer events, `touch-action: none` on the board, no scrolling during a drag). Tap a

@@ -35,6 +35,7 @@
         "tab": "Legal",
         "icon": "scale",
         "pages": [
+          "legal/chess-privacy-policy",
           "legal/glow-rescue-privacy-policy",
           "legal/street-royale-privacy-policy"
         ]

@@ -1,30 +1,29 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { KNIGHT } from "@web-games/chess-core";
 import sharp from "sharp";
-import { PIECE_SHAPES } from "../src/board/pieces/shapes";
 
 const APP = resolve(import.meta.dirname, "..");
 const RESOURCES = join(APP, "resources");
 
 /**
- * Colours of the code-drawn fallback icon. The icon and splash keep the original walnut look until
- * generated art replaces them (milestone M6), so they no longer follow the app palette.
+ * The accepted icon (art track round 2, `icon` slot) is `resources/icon.png`: an opaque 1024 px
+ * square, an ivory knight on a jade disc with a saffron ring over an indigo lattice. It is the
+ * store and launcher master and is never re-rendered here. This script derives the adaptive
+ * foreground (the disc alone on transparency), the adaptive background and the splash from it,
+ * so replacing `icon.png` and running `bun run brand:sources` refreshes every other source.
  */
-const PALETTE = {
-  walnut: "#2A1B12",
-  ivory: "#F4EBDD",
-  ink: "#1B1410",
-  felt: "#2F5D4A",
-  brass: "#B8893A",
-} as const;
-
-export const WALNUT_RGB = { r: 0x2a, g: 0x1b, b: 0x12 } as const;
+export const INDIGO = "#17153A";
+export const INDIGO_RGB = { r: 0x17, g: 0x15, b: 0x3a } as const;
 export const ICON_SIZE = 1024;
 export const SPLASH_SIZE = 2732;
 export const FOREGROUND_SAFE = Math.round(ICON_SIZE * 0.66);
 export const SPLASH_SAFE = 1200;
+/** The disc is drawn smaller than the safe square: splash PNGs ship at ten densities, so size counts. */
+export const SPLASH_DISC = 900;
+
+/** Centre and radius (in master pixels) of the saffron-ringed disc, measured on the accepted icon. */
+const DISC = { cx: 505, cy: 492, radius: 358 } as const;
 
 export const SOURCE_FILES = [
   "icon.png",
@@ -34,54 +33,51 @@ export const SOURCE_FILES = [
   "splash-dark.png",
 ] as const;
 
-const knightPaths = (): string =>
-  (PIECE_SHAPES[KNIGHT]?.body ?? [])
-    .map(
-      (d) =>
-        `<path d="${d}" fill="${PALETTE.ivory}" stroke="${PALETTE.ink}" stroke-width="3" stroke-linejoin="round"/>`,
-    )
-    .join("");
-
-const badge = (): string => `
-  <circle cx="50" cy="50" r="42" fill="${PALETTE.felt}" stroke="${PALETTE.brass}" stroke-width="4"/>
-  <g transform="translate(11 8) scale(0.78)">${knightPaths()}</g>`;
-
-const svg = (size: number, withBackground: boolean): Buffer =>
-  Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 100 100">${
-      withBackground ? `<rect width="100" height="100" fill="${PALETTE.walnut}"/>` : ""
-    }${badge()}</svg>`,
+const discOnly = async (master: Buffer, box: number): Promise<Buffer> => {
+  const { cx, cy, radius } = DISC;
+  const size = radius * 2;
+  const mask = Buffer.from(
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}"><circle cx="${radius}" cy="${radius}" r="${radius}" fill="#fff"/></svg>`,
   );
+  const cropped = await sharp(master)
+    .extract({ left: cx - radius, top: cy - radius, width: size, height: size })
+    .ensureAlpha()
+    .composite([{ input: mask, blend: "dest-in" }])
+    .png()
+    .toBuffer();
+  return sharp(cropped).resize(box, box, { kernel: "lanczos3" }).png().toBuffer();
+};
 
-async function fitCentred(
-  motif: Buffer,
-  box: number,
+const centred = async (
+  disc: Buffer,
   canvas: number,
   background: { r: number; g: number; b: number; alpha: number },
-): Promise<Buffer> {
-  const fitted = await sharp(motif)
-    .resize(box, box, { fit: "inside", kernel: "lanczos3" })
-    .toBuffer();
+): Promise<Buffer> => {
   const composed = sharp({
     create: { width: canvas, height: canvas, channels: 4, background },
-  }).composite([{ input: fitted, gravity: "centre" }]);
-  return (background.alpha === 1 ? composed.removeAlpha() : composed).png().toBuffer();
-}
+  }).composite([{ input: disc, gravity: "centre" }]);
+  const flat = background.alpha === 1 ? composed.removeAlpha() : composed;
+  // Opaque canvases are the splash: palette quantisation keeps the 2732 px images small.
+  return (
+    background.alpha === 1 ? flat.png({ palette: true, quality: 92 }) : flat.png()
+  ).toBuffer();
+};
 
-export async function renderBrandSources(): Promise<Record<string, Buffer>> {
-  const motif = await sharp(svg(1024, false)).png().toBuffer();
-  const opaque = { ...WALNUT_RGB, alpha: 1 };
-  const splash = await fitCentred(motif, SPLASH_SAFE, SPLASH_SIZE, opaque);
+export async function renderBrandSources(
+  master: Buffer = readFileSync(join(RESOURCES, "icon.png")),
+): Promise<Record<string, Buffer>> {
+  const opaque = { ...INDIGO_RGB, alpha: 1 };
+  const splash = await centred(await discOnly(master, SPLASH_DISC), SPLASH_SIZE, opaque);
   return {
-    "icon.png": await sharp(svg(ICON_SIZE, true)).removeAlpha().png().toBuffer(),
-    "icon-foreground.png": await fitCentred(motif, FOREGROUND_SAFE, ICON_SIZE, {
+    "icon.png": master,
+    "icon-foreground.png": await centred(await discOnly(master, FOREGROUND_SAFE), ICON_SIZE, {
       r: 0,
       g: 0,
       b: 0,
       alpha: 0,
     }),
     "icon-background.png": await sharp({
-      create: { width: ICON_SIZE, height: ICON_SIZE, channels: 3, background: WALNUT_RGB },
+      create: { width: ICON_SIZE, height: ICON_SIZE, channels: 3, background: INDIGO_RGB },
     })
       .png()
       .toBuffer(),
@@ -92,13 +88,12 @@ export async function renderBrandSources(): Promise<Record<string, Buffer>> {
 
 async function main(): Promise<void> {
   const files = await renderBrandSources();
-  mkdirSync(RESOURCES, { recursive: true });
   for (const [name, data] of Object.entries(files)) {
-    writeFileSync(join(RESOURCES, name), data);
+    if (name !== "icon.png") writeFileSync(join(RESOURCES, name), data);
     const meta = await sharp(data).metadata();
     console.log(`${name}: ${meta.width}x${meta.height} ${meta.channels}ch ${data.length} bytes`);
   }
-  console.log("path: code-drawn fallback (knight on walnut and emerald badge)");
+  console.log("path: accepted icon (knight on jade disc, saffron ring, indigo lattice)");
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main();

@@ -5,11 +5,11 @@ import { describe, expect, it } from "vitest";
 import {
   FOREGROUND_SAFE,
   ICON_SIZE,
+  INDIGO_RGB,
   renderBrandSources,
   SOURCE_FILES,
   SPLASH_SAFE,
   SPLASH_SIZE,
-  WALNUT_RGB,
 } from "../../scripts/render-brand-sources";
 import { ANDROID_RES, APP_DIR, hasAlpha, IOS_APP, pngInfo, read } from "./files";
 
@@ -55,7 +55,7 @@ describe("resources/ brand sources", () => {
     expect(hasAlpha(at("icon-foreground.png"))).toBe(true);
   });
 
-  it("renders the code-drawn fallback to the stated specs", async () => {
+  it("renders the sources from the accepted icon to the stated specs", async () => {
     const files = await renderBrandSources();
     expect(Object.keys(files).sort()).toEqual([...SOURCE_FILES].sort());
     for (const [name, data] of Object.entries(files)) {
@@ -65,10 +65,12 @@ describe("resources/ brand sources", () => {
     }
   });
 
-  it("paints walnut backgrounds with the badge in the middle", async () => {
-    const walnut = [WALNUT_RGB.r, WALNUT_RGB.g, WALNUT_RGB.b];
-    expect(await pixel(resource("icon.png"), 4, 4)).toEqual(walnut);
-    expect(await pixel(resource("icon-background.png"), 500, 500)).toEqual(walnut);
+  it("paints indigo backgrounds with the accepted icon artwork in the middle", async () => {
+    const indigo = [INDIGO_RGB.r, INDIGO_RGB.g, INDIGO_RGB.b];
+    const [cr, cg, cb] = await pixel(resource("icon.png"), 4, 4);
+    expect(Math.max(cr ?? 255, cg ?? 255)).toBeLessThan(60);
+    expect(cb).toBeGreaterThan(cr ?? 255);
+    expect(await pixel(resource("icon-background.png"), 500, 500)).toEqual(indigo);
     const last = SPLASH_SIZE - 1;
     for (const [x, y] of [
       [0, 0],
@@ -76,20 +78,23 @@ describe("resources/ brand sources", () => {
       [0, last],
       [last, last],
     ] as const) {
-      expect(await pixel(resource("splash.png"), x, y)).toEqual(walnut);
+      expect(await pixel(resource("splash.png"), x, y)).toEqual(indigo);
     }
-    const [r, g, b] = await pixel(resource("icon.png"), ICON_SIZE / 2, 130);
-    expect([r, g, b]).not.toEqual(walnut);
+    // The saffron ring of the disc sits at the left edge of the disc, on the icon's centre row.
+    const [r, g, b] = await pixel(resource("icon.png"), 160, 492);
+    expect(r).toBeGreaterThan(200);
+    expect(g).toBeGreaterThan(120);
+    expect(b).toBeLessThan(110);
   });
 
   it("keeps the splash motif inside the 1200 px safe square", async () => {
     const half = SPLASH_SAFE / 2;
     const centre = SPLASH_SIZE / 2;
     const outside = centre - half - 4;
-    const walnut = [WALNUT_RGB.r, WALNUT_RGB.g, WALNUT_RGB.b];
-    expect(await pixel(resource("splash.png"), centre, outside)).toEqual(walnut);
-    expect(await pixel(resource("splash.png"), outside, centre)).toEqual(walnut);
-    expect(await pixel(resource("splash.png"), centre, centre)).not.toEqual(walnut);
+    const indigo = [INDIGO_RGB.r, INDIGO_RGB.g, INDIGO_RGB.b];
+    expect(await pixel(resource("splash.png"), centre, outside)).toEqual(indigo);
+    expect(await pixel(resource("splash.png"), outside, centre)).toEqual(indigo);
+    expect(await pixel(resource("splash.png"), centre, centre)).not.toEqual(indigo);
   });
 
   it("keeps the adaptive foreground inside the 66 percent safe zone", async () => {

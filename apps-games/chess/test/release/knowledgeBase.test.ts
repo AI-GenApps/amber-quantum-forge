@@ -126,15 +126,25 @@ describe("README quick facts match the code constants", () => {
     expect(SLOT_IDS).toHaveLength(13);
     expect(ART_SLOTS).toHaveLength(13);
     const rows = slotRows();
-    const shipped = rows.filter((row) => row.status === "shipped").length;
+    const count = (status: string): number => rows.filter((row) => row.status === status).length;
     expect(fact("Art")).toContain(`${SLOT_IDS.length} slots`);
-    expect(fact("Art")).toContain(`${shipped} of ${SLOT_IDS.length} art slots shipped`);
-    expect(fact("Art")).toContain(`${SLOT_IDS.length - shipped} placeholder`);
+    expect(fact("Art")).toContain(`all ${SLOT_IDS.length} accepted`);
+    expect(fact("Art")).toContain(`${count("shipped")} shipped as WebP`);
+    expect(fact("Art")).toContain(
+      "`icon` and `feature-graphic` kept as store and launcher masters",
+    );
+    expect(count("placeholder")).toBe(0);
+    expect(count("master")).toBe(2);
+    expect(fact("Art")).toContain("none placeholder");
   });
 
   it("budgets", () => {
-    expect(fact("Budgets")).toBe(
-      `JS bundle <= ${BUDGETS.jsGzipBytes / 1024} KB gzip (art, fonts, audio excluded), art <= ${BUDGETS.artBytes / 1024 / 1024} MB, audio <= ${BUDGETS.audioBytes / 1024 / 1024} MB, each woff2 <= ${BUDGETS.fontBytes / 1024} KB`,
+    const budgets = fact("Budgets");
+    expect(budgets).toContain(
+      `JS bundle <= ${BUDGETS.jsGzipBytes / 1024} KB gzip including Firebase auth`,
+    );
+    expect(budgets).toContain(
+      `art <= ${BUDGETS.artBytes / 1024 / 1024} MB, audio <= ${BUDGETS.audioBytes / 1024 / 1024} MB, each woff2 <= ${BUDGETS.fontBytes / 1024} KB`,
     );
   });
 
@@ -162,8 +172,9 @@ describe("README quick facts match the code constants", () => {
     expect(fact("Audio")).toContain("CC0");
   });
 
-  it("the status line reports task 08", () => {
+  it("the status line reports epic 26 M0 to M6 and epic 25 tasks 00 to 08", () => {
     const status = [...quickFacts()].find(([label]) => label.startsWith("Status"));
-    expect(status?.[1]).toMatch(/Tasks 00 to 08/);
+    expect(status?.[1]).toMatch(/Epic 26 M0 to M6 built/);
+    expect(status?.[1]).toMatch(/tasks 00 to 08 built/);
   });
 });

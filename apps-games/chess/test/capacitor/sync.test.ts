@@ -57,12 +57,13 @@ describe("committed platform folders stay clean", () => {
       expect(files.filter((file) => forbidden.some((rule) => rule.test(file)))).toEqual([]);
     });
 
-    it(`${folder} stays below 5 MB without web assets`, () => {
+    it(`${folder} stays below 10 MB without web assets`, () => {
       const bytes = committedFiles(folder).reduce(
         (sum, file) => sum + statSync(join(APP_DIR, file)).size,
         0,
       );
-      expect(bytes).toBeLessThan(5 * 1024 * 1024);
+      // Epic 26 M6: the painterly icon and its splash PNGs (ten densities) replaced the flat code-drawn badge.
+      expect(bytes).toBeLessThan(10 * 1024 * 1024);
     });
   }
 });

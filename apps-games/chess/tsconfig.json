@@ -17,5 +17,14 @@
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["src", "test", "scripts", "vite.config.ts", "vitest.config.ts", "capacitor.config.ts"]
+  "include": [
+    "src",
+    "test",
+    "scripts",
+    "e2e",
+    "playwright.config.ts",
+    "vite.config.ts",
+    "vitest.config.ts",
+    "capacitor.config.ts"
+  ]
 }

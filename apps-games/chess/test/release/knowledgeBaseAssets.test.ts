@@ -3,13 +3,21 @@ import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { SLOT_IDS } from "../../src/art/slots";
 import { kb, sha256, slotRows } from "./kbHelpers";
-import { APP_DIR, EVIDENCE_DIR, REPO_ROOT, walk } from "./paths";
+import { APP_DIR, EVIDENCE_DIR, M6_EVIDENCE_DIR, REPO_ROOT, walk } from "./paths";
+
+/** Accepted slots that are store or launcher masters: outside the web bundle, so not in `src/art/files`. */
+const MASTER_FILES: Readonly<Record<string, string>> = {
+  icon: join(APP_DIR, "resources", "icon.png"),
+  "feature-graphic": join(M6_EVIDENCE_DIR, "store-art", "feature-graphic.webp"),
+};
 
 describe("assets index", () => {
   it("lists all 13 slots and leaves none planned", () => {
     const rows = slotRows();
     expect(rows.map((row) => row.id).sort()).toEqual([...SLOT_IDS].sort());
-    for (const row of rows) expect(["shipped", "placeholder"], row.id).toContain(row.status);
+    for (const row of rows) {
+      expect(["shipped", "master", "placeholder"], row.id).toContain(row.status);
+    }
     expect(kb("assets-index.md")).not.toMatch(/\bplanned\b/i);
   });
 
@@ -18,6 +26,11 @@ describe("assets index", () => {
     for (const row of slotRows()) {
       if (row.status === "placeholder") {
         expect(questions, row.id).toContain(`\`${row.id}\``);
+      } else if (row.status === "master") {
+        expect(existsSync(MASTER_FILES[row.id] ?? "/missing"), row.id).toBe(true);
+        expect(existsSync(join(APP_DIR, "src", "art", "files", `${row.id}.webp`)), row.id).toBe(
+          false,
+        );
       } else {
         expect(existsSync(join(APP_DIR, "src", "art", "files", `${row.id}.webp`)), row.id).toBe(
           true,
