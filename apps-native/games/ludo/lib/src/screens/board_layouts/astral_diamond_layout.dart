@@ -280,31 +280,30 @@ class _Callout extends StatelessWidget {
                   : "${active.name}'s turn"));
     final seconds = active == null ? null : astralSecondsLeft(active);
     final fraction = active?.remainingFraction ?? 1.0;
-    final accent = active == null
-        ? const Color(0xFFB45309)
-        : data.boardSkin.seat(active.color).darkShade();
+    // The callout takes the active seat's colours (border, glow, icon,
+    // timer and countdown bar); amber only once the match is over.
+    final seat = active == null ? null : data.boardSkin.seat(active.color);
+    final accent = seat?.darkShade() ?? const Color(0xFFB45309);
+    final bright = seat?.lightShade() ?? const Color(0xFFFDE047);
+    final deep = Color.lerp(accent, const Color(0xFF0B1020), 0.55)!;
     return Container(
       key: const Key('board-feed'),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         gradient: LinearGradient(
           colors: [
-            Color.lerp(
-              accent,
-              const Color(0xFF450A0A),
-              0.35,
-            )!.withValues(alpha: 0.95),
-            const Color(0xF2B45309),
+            deep.withValues(alpha: 0.95),
+            Color.lerp(accent, deep, 0.2)!.withValues(alpha: 0.95),
           ],
         ),
-        border: Border.all(color: const Color(0xFFFDE047), width: 1.5),
-        boxShadow: const [
-          BoxShadow(
+        border: Border.all(color: bright, width: 1.5),
+        boxShadow: [
+          const BoxShadow(
             color: Color(0x73000000),
             blurRadius: 14,
             offset: Offset(0, 5),
           ),
-          BoxShadow(color: Color(0x47FBBF24), blurRadius: 14),
+          BoxShadow(color: bright.withValues(alpha: 0.28), blurRadius: 14),
         ],
       ),
       child: ClipRRect(
@@ -316,7 +315,11 @@ class _Callout extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 child: Row(
                   children: [
-                    const Icon(Icons.bolt, size: 16, color: Color(0xFFFEF08A)),
+                    Icon(
+                      Icons.bolt,
+                      size: 16,
+                      color: Color.lerp(bright, Colors.white, 0.4),
+                    ),
                     const SizedBox(width: 6),
                     Expanded(
                       child: Text(
@@ -341,17 +344,17 @@ class _Callout extends StatelessWidget {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF1C1004),
+                          color: Color.lerp(deep, Colors.black, 0.4),
                           borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: const Color(0xFFFDE047)),
+                          border: Border.all(color: bright),
                         ),
                         child: Text(
                           '0:${seconds.toString().padLeft(2, '0')}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Nunito',
                             fontSize: 11,
                             fontWeight: FontWeight.w900,
-                            color: Color(0xFFFDE047),
+                            color: bright,
                           ),
                         ),
                       ),
@@ -368,16 +371,12 @@ class _Callout extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: FractionallySizedBox(
                   widthFactor: fraction.clamp(0.0, 1.0),
-                  child: const DecoratedBox(
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Color(0xFFFDE047), Colors.white],
-                      ),
-                      boxShadow: [
-                        BoxShadow(color: Color(0xFFFDE047), blurRadius: 8),
-                      ],
+                      gradient: LinearGradient(colors: [bright, Colors.white]),
+                      boxShadow: [BoxShadow(color: bright, blurRadius: 8)],
                     ),
-                    child: SizedBox.expand(),
+                    child: const SizedBox.expand(),
                   ),
                 ),
               ),

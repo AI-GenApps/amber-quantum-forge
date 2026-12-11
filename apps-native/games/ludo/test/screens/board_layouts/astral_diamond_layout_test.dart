@@ -17,12 +17,12 @@ LudoBoardChromeData _data({
   VoidCallback? onRoll,
   VoidCallback? onPause,
   bool canRoll = true,
+  LudoColor active = LudoColor.red,
 }) {
   final v = view ?? _view;
   LudoSeatPodData seat(
     LudoColor color,
     String name, {
-    bool active = false,
     bool local = false,
     int home = 0,
     int? roll,
@@ -31,9 +31,11 @@ LudoBoardChromeData _data({
     color: color,
     name: name,
     avatarId: '${color.name}-face',
-    isActive: active,
+    isActive: color == active,
     isLocal: local,
-    deadline: active && withDeadline ? DateTime(2030, 1, 1, 0, 0, 20) : null,
+    deadline: color == active && withDeadline
+        ? DateTime(2030, 1, 1, 0, 0, 20)
+        : null,
     now: DateTime(2030),
     tokensHome: home,
     lastRoll: roll,
@@ -41,7 +43,7 @@ LudoBoardChromeData _data({
   LudoSeatPodData empty(LudoColor color) =>
       LudoSeatPodData.empty(corner: v.screenCornerOf(color), color: color);
   final pods = [
-    seat(LudoColor.red, 'Ravi', active: true, local: true, home: 1, roll: 6),
+    seat(LudoColor.red, 'Ravi', local: true, home: 1, roll: 6),
     four ? seat(LudoColor.green, 'Vega', roll: 3) : empty(LudoColor.green),
     seat(LudoColor.yellow, 'Kira', home: 2),
     four ? seat(LudoColor.blue, 'Orion') : empty(LudoColor.blue),
@@ -56,7 +58,7 @@ LudoBoardChromeData _data({
     onRoll: onRoll ?? () {},
     onPause: onPause ?? () {},
     feedMessage: 'Rolled a 6: move a token or bring one out',
-    activeColor: LudoColor.red,
+    activeColor: active,
   );
 }
 
@@ -192,6 +194,26 @@ void main() {
       expect(find.text('20s'), findsOneWidget);
       expect(find.byKey(const Key('astral-callout-timer')), findsOneWidget);
       expect(find.text('YOUR TURN'), findsOneWidget);
+    });
+
+    testWidgets('the "Rolled a X" callout takes the active seat\'s colour, '
+        'not a fixed yellow', (tester) async {
+      Color calloutBorder() {
+        final box = tester.widget<Container>(
+          find.byKey(const Key('board-feed')),
+        );
+        final decoration = box.decoration! as BoxDecoration;
+        return (decoration.border! as Border).top.color;
+      }
+
+      final seen = <Color>{};
+      for (final color in LudoColor.values) {
+        await _pump(tester, _data(four: true, active: color));
+        final expected = LudoBoardSkin.astralDiamond.seat(color).lightShade();
+        expect(calloutBorder(), expected, reason: color.name);
+        seen.add(calloutBorder());
+      }
+      expect(seen.length, 4, reason: 'one shade per seat colour');
     });
 
     testWidgets('no ring when the turn has no deadline', (tester) async {
