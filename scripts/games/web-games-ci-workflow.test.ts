@@ -35,6 +35,12 @@ test("path filters cover the kit, every game app and core, the lockfile and the 
   const expected = [
     "apps-games/web-kit/**",
     ...SLUGS.flatMap((slug) => [`apps-games/${slug}/**`, `apps-games/${slug}-core/**`]),
+    "packages/api/src/games/chess/**",
+    "packages/api/test/**",
+    "packages/db/src/schema.ts",
+    "packages/db/src/schema-chess.ts",
+    "packages/db/migrations/**",
+    "apps/web/app/api/chess/**",
     "bun.lock",
     "package.json",
     ".github/workflows/web-games-ci.yml",
