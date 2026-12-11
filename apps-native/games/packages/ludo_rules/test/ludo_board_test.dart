@@ -49,4 +49,39 @@ void main() {
     expect(board.isOnSharedTrack(LudoRuleset.quick, 50), isTrue);
     expect(board.isOnSharedTrack(LudoRuleset.quick, 51), isFalse);
   });
+
+  group('ludoSeatColors', () {
+    test('2 players take opposite corners (red, yellow)', () {
+      expect(ludoSeatColors(2), [LudoColor.red, LudoColor.yellow]);
+      expect(
+        board.startIndexOf(LudoColor.yellow) -
+            board.startIndexOf(LudoColor.red),
+        ludoTrackLength ~/ 2,
+      );
+    });
+
+    test('3 players are red/green/yellow, 4 use every corner', () {
+      expect(ludoSeatColors(3), [
+        LudoColor.red,
+        LudoColor.green,
+        LudoColor.yellow,
+      ]);
+      expect(ludoSeatColors(4), LudoColor.values);
+    });
+
+    test('rejects counts outside 2..4', () {
+      expect(() => ludoSeatColors(1), throwsArgumentError);
+      expect(() => ludoSeatColors(5), throwsArgumentError);
+    });
+
+    test('LudoMatchState.initial deals ludoSeatColors', () {
+      for (final count in [2, 3, 4]) {
+        final state = LudoMatchState.initial(
+          ruleset: LudoRuleset.quick,
+          subjects: [for (var i = 0; i < count; i++) 's$i'],
+        );
+        expect(state.players.map((p) => p.color), ludoSeatColors(count));
+      }
+    });
+  });
 }

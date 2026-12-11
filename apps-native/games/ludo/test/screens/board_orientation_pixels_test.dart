@@ -233,6 +233,43 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a 2-player vs-computer match puts the opponent in the '
+      'opposite corner: red bottom-left, yellow top-right, green and blue '
+      'empty', (tester) async {
+    final colors = ludoSeatColors(2);
+    final state = LudoMatchState.initial(
+      ruleset: LudoRuleset.classic,
+      subjects: const ['local-0', 'bot-1'],
+    );
+    expect(state.players.map((p) => p.color), colors);
+    final shotKey = await pumpVsComputer(
+      tester,
+      colors: colors,
+      diamond: false,
+      state: state,
+    );
+    final board = boardRect(tester);
+    final shot = await capture(tester, shotKey);
+    final expected = {(0.2, 0.8): LudoColor.red, (0.8, 0.2): LudoColor.yellow};
+    for (final entry in expected.entries) {
+      final pixel = shot.at(
+        board.left + (entry.key.$1 + 2.5 / 15) * board.width,
+        board.top + entry.key.$2 * board.width,
+      );
+      expect(nearestSeatColor(pixel), entry.value);
+    }
+    expect(podAt(tester, 'bottomLeft').data.color, LudoColor.red);
+    expect(podAt(tester, 'bottomLeft').data.name, 'You');
+    expect(podAt(tester, 'topRight').data.color, LudoColor.yellow);
+    expect(podAt(tester, 'topRight').data.isEmpty, isFalse);
+    expect(podAt(tester, 'topLeft').data.color, LudoColor.green);
+    expect(podAt(tester, 'topLeft').data.isEmpty, isTrue);
+    expect(podAt(tester, 'bottomRight').data.color, LudoColor.blue);
+    expect(podAt(tester, 'bottomRight').data.isEmpty, isTrue);
+    expect(gameOf(tester).dimmedColors, {LudoColor.green, LudoColor.blue});
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('pass and play never rotates: red top-left, pods unchanged', (
     tester,
   ) async {

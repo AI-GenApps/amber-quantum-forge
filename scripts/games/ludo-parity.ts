@@ -22,9 +22,9 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
   eventFromJson,
-  LUDO_COLOR_ORDER,
   type LudoPlayerState,
   type LudoReplayEvent,
+  ludoSeatColors,
   matchStateToJson,
   replay,
   rulesetFromJson,
@@ -100,10 +100,11 @@ function tsEngineOutput(
   dartOutput: { events: unknown[]; final_state: Record<string, unknown> },
 ): Record<string, unknown> {
   const ruleset = rulesetFromJson({ id: fixture.ruleset });
+  const seatColors = ludoSeatColors(fixture.subjects.length);
   const initialPlayers: LudoPlayerState[] = fixture.subjects.map((subject, seat) => ({
     seat,
     subject,
-    color: LUDO_COLOR_ORDER[seat],
+    color: seatColors[seat],
     captureCount: 0,
     tokens: Array.from({ length: ruleset.tokensPerPlayer }, (_, id) => {
       if (!ruleset.requiresYardExitRoll) return tokenOnTrack(id);

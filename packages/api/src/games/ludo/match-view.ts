@@ -20,10 +20,11 @@ import {
   type LudoMatchState as EngineMatchState,
   eventFromJson,
   eventToJson,
-  LUDO_COLOR_ORDER,
   LUDO_MIN_SEATS,
   LUDO_RULESETS_BY_ID,
   type LudoReplayEvent,
+  ludoColorLayoutFor,
+  ludoSeatColors,
   replay,
 } from "./engine";
 import { LudoMatchNotJoinableError } from "./errors";
@@ -170,6 +171,7 @@ export function publicStateFor(
     .sort((a, b) => a.seat - b.seat);
 
   if (row.status === "waiting") {
+    const seatColors = ludoSeatColors(row.seatCount, ludoColorLayoutFor(row.createdAt));
     return {
       matchId: row.matchId,
       environment: row.environment,
@@ -178,7 +180,7 @@ export function publicStateFor(
       players: playerRows.map((p) => ({
         seat: p.seat,
         subject: p.subject ?? "",
-        color: LUDO_COLOR_ORDER[p.seat],
+        color: seatColors[p.seat],
         tokens: [],
         captureCount: 0,
       })),
@@ -218,7 +220,7 @@ export function publicStateFor(
 /**
  * Reconstructs the current engine `LudoMatchState` for an active/finished
  * match: the initial roster/ruleset (colors and pre-released tokens are a
- * pure function of the ruleset and seat order) replayed through every
+ * pure function of the ruleset, seat order and the match's creation time) replayed through every
  * `ludo_events` row recorded so far, in `sequence` order. This — not a
  * persisted state blob — is the source of truth for token positions,
  * mirroring `parity.test.ts`'s use of `replay()` against fixture event
@@ -234,7 +236,15 @@ export function reconstructEngineState(
   if (subjects.length < LUDO_MIN_SEATS || subjects.some((s) => s === null)) {
     throw new LudoMatchNotJoinableError("Match roster is incomplete");
   }
-  const initial = createMatchState({ ruleset, subjects: subjects as string[] });
+  // Colors are not persisted per player: they are re-derived from the roster
+  // on every read, so a match must be dealt the layout it was created under
+  // (a 2-player match created before the opposite-corner change stays
+  // red/green; its replayed captures depend on it).
+  const initial = createMatchState({
+    ruleset,
+    subjects: subjects as string[],
+    layout: ludoColorLayoutFor(row.createdAt),
+  });
   const events = eventRows
     .filter((e) => e.matchId === row.matchId)
     .sort((a, b) => a.sequence - b.sequence)

@@ -392,17 +392,47 @@
       "roll": 3
     },
     {
-      "type": "tokenCaptured",
-      "seat": 1,
-      "token_id": 0,
-      "by_seat": 0
-    },
-    {
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 1,
       "from": 15,
       "to": 18
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 6
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 0,
+      "from": 5,
+      "to": 11
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 6
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 1,
+      "from": 13,
+      "to": 19
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 4
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 1,
+      "from": 19,
+      "to": 23
     },
     {
       "type": "diceRolled",
@@ -419,38 +449,14 @@
     {
       "type": "diceRolled",
       "seat": 0,
-      "roll": 6
+      "roll": 1
     },
     {
       "type": "tokenMoved",
       "seat": 0,
-      "token_id": 1,
-      "from": 18,
-      "to": 24
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 4
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 1,
-      "from": 24,
-      "to": 28
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 6
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
       "token_id": 0,
-      "from": -1,
-      "to": 0
+      "from": 13,
+      "to": 14
     },
     {
       "type": "diceRolled",
@@ -467,32 +473,14 @@
     {
       "type": "diceRolled",
       "seat": 0,
-      "roll": 1
-    },
-    {
-      "type": "tokenCaptured",
-      "seat": 1,
-      "token_id": 2,
-      "by_seat": 0
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 0,
-      "from": 13,
-      "to": 14
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
       "roll": 5
     },
     {
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 1,
-      "from": 28,
-      "to": 33
+      "from": 18,
+      "to": 23
     },
     {
       "type": "diceRolled",
@@ -527,8 +515,8 @@
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 1,
-      "from": 33,
-      "to": 38
+      "from": 23,
+      "to": 28
     },
     {
       "type": "diceRolled",
@@ -538,9 +526,9 @@
     {
       "type": "tokenMoved",
       "seat": 1,
-      "token_id": 3,
-      "from": 8,
-      "to": 10
+      "token_id": 1,
+      "from": 23,
+      "to": 25
     },
     {
       "type": "diceRolled",
@@ -551,8 +539,8 @@
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 1,
-      "from": 38,
-      "to": 41
+      "from": 28,
+      "to": 31
     },
     {
       "type": "diceRolled",
@@ -562,9 +550,9 @@
     {
       "type": "tokenMoved",
       "seat": 1,
-      "token_id": 1,
-      "from": 13,
-      "to": 18
+      "token_id": 0,
+      "from": 11,
+      "to": 16
     },
     {
       "type": "diceRolled",
@@ -575,8 +563,8 @@
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 1,
-      "from": 41,
-      "to": 44
+      "from": 31,
+      "to": 34
     },
     {
       "type": "diceRolled",
@@ -587,8 +575,8 @@
       "type": "tokenMoved",
       "seat": 1,
       "token_id": 1,
-      "from": 18,
-      "to": 19
+      "from": 25,
+      "to": 26
     },
     {
       "type": "diceRolled",
@@ -599,8 +587,8 @@
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 1,
-      "from": 44,
-      "to": 46
+      "from": 34,
+      "to": 36
     },
     {
       "type": "diceRolled",
@@ -608,11 +596,41 @@
       "roll": 2
     },
     {
+      "type": "tokenCaptured",
+      "seat": 0,
+      "token_id": 1,
+      "by_seat": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 3,
+      "from": 8,
+      "to": 10
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 1
+    },
+    {
       "type": "tokenMoved",
       "seat": 1,
       "token_id": 0,
-      "from": 0,
-      "to": 2
+      "from": 16,
+      "to": 17
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 6
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": -1,
+      "to": 0
     },
     {
       "type": "diceRolled",
@@ -629,41 +647,53 @@
     {
       "type": "diceRolled",
       "seat": 1,
-      "roll": 6
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 1,
+      "from": 26,
+      "to": 31
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 0,
+      "to": 1
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 2
     },
     {
       "type": "tokenMoved",
       "seat": 1,
       "token_id": 3,
       "from": 10,
-      "to": 16
+      "to": 12
     },
     {
       "type": "diceRolled",
-      "seat": 1,
-      "roll": 1
+      "seat": 0,
+      "roll": 2
     },
     {
       "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 0,
-      "from": 2,
+      "seat": 0,
+      "token_id": 3,
+      "from": 1,
       "to": 3
     },
     {
       "type": "diceRolled",
-      "seat": 0,
-      "roll": 5
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 1,
-      "from": 46,
-      "to": 51
-    },
-    {
-      "type": "diceRolled",
       "seat": 1,
       "roll": 1
     },
@@ -671,104 +701,44 @@
       "type": "tokenMoved",
       "seat": 1,
       "token_id": 1,
-      "from": 19,
-      "to": 20
+      "from": 31,
+      "to": 32
     },
     {
       "type": "diceRolled",
       "seat": 0,
-      "roll": 2
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 1,
-      "from": 51,
-      "to": 53
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 2
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 3,
-      "from": 16,
-      "to": 18
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 1
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 1,
-      "from": 53,
-      "to": 54
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
       "roll": 6
     },
     {
       "type": "tokenMoved",
-      "seat": 1,
+      "seat": 0,
       "token_id": 2,
       "from": -1,
       "to": 0
     },
     {
       "type": "diceRolled",
-      "seat": 1,
+      "seat": 0,
       "roll": 5
     },
     {
       "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 3,
-      "from": 18,
-      "to": 23
+      "seat": 0,
+      "token_id": 2,
+      "from": 0,
+      "to": 5
     },
     {
       "type": "diceRolled",
-      "seat": 0,
+      "seat": 1,
       "roll": 4
     },
     {
       "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 0,
-      "from": 21,
-      "to": 25
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 3
-    },
-    {
-      "type": "tokenMoved",
       "seat": 1,
       "token_id": 1,
-      "from": 20,
-      "to": 23
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 6
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 2,
-      "from": -1,
-      "to": 0
+      "from": 32,
+      "to": 36
     },
     {
       "type": "diceRolled",
@@ -778,105 +748,33 @@
     {
       "type": "tokenMoved",
       "seat": 0,
-      "token_id": 0,
-      "from": 25,
-      "to": 28
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 6
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 2,
-      "from": 0,
+      "token_id": 3,
+      "from": 3,
       "to": 6
     },
     {
       "type": "diceRolled",
       "seat": 1,
-      "roll": 4
+      "roll": 6
     },
     {
       "type": "tokenMoved",
       "seat": 1,
-      "token_id": 1,
-      "from": 23,
-      "to": 27
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 4
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 2,
-      "from": 0,
-      "to": 4
+      "token_id": 0,
+      "from": 17,
+      "to": 23
     },
     {
       "type": "diceRolled",
       "seat": 1,
-      "roll": 2
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 1,
-      "from": 27,
-      "to": 29
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
       "roll": 3
     },
     {
       "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 2,
-      "from": 4,
-      "to": 7
-    },
-    {
-      "type": "diceRolled",
       "seat": 1,
-      "roll": 2
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 3,
-      "from": 23,
-      "to": 25
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 4
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 2,
-      "from": 7,
-      "to": 11
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 5
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 2,
-      "from": 6,
-      "to": 11
+      "token_id": 1,
+      "from": 36,
+      "to": 39
     },
     {
       "type": "diceRolled",
@@ -887,56 +785,80 @@
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 2,
-      "from": 11,
-      "to": 17
+      "from": 5,
+      "to": 11
     },
     {
       "type": "diceRolled",
       "seat": 0,
-      "roll": 5
+      "roll": 4
     },
     {
       "type": "tokenMoved",
       "seat": 0,
-      "token_id": 0,
-      "from": 28,
-      "to": 33
+      "token_id": 2,
+      "from": 11,
+      "to": 15
     },
     {
       "type": "diceRolled",
       "seat": 1,
-      "roll": 2
+      "roll": 4
     },
     {
       "type": "tokenMoved",
       "seat": 1,
       "token_id": 3,
-      "from": 25,
-      "to": 27
+      "from": 12,
+      "to": 16
     },
     {
       "type": "diceRolled",
       "seat": 0,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 2,
+      "from": 15,
+      "to": 17
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
       "roll": 3
     },
     {
       "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 1,
+      "from": 39,
+      "to": 42
+    },
+    {
+      "type": "diceRolled",
       "seat": 0,
-      "token_id": 0,
-      "from": 33,
-      "to": 36
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 6,
+      "to": 8
     },
     {
       "type": "diceRolled",
       "seat": 1,
-      "roll": 5
+      "roll": 4
     },
     {
       "type": "tokenMoved",
       "seat": 1,
-      "token_id": 2,
-      "from": 11,
-      "to": 16
+      "token_id": 1,
+      "from": 42,
+      "to": 46
     },
     {
       "type": "diceRolled",
@@ -953,14 +875,91 @@
     {
       "type": "diceRolled",
       "seat": 1,
+      "roll": 6
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 1,
+      "from": 46,
+      "to": 52
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
       "roll": 5
     },
     {
       "type": "tokenMoved",
       "seat": 1,
+      "token_id": 2,
+      "from": 1,
+      "to": 6
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 8,
+      "to": 10
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 3
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 2,
+      "from": 6,
+      "to": 9
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
       "token_id": 0,
-      "from": 3,
-      "to": 8
+      "from": 21,
+      "to": 26
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 1,
+      "from": 52,
+      "to": 57
+    },
+    {
+      "type": "tokenFinished",
+      "seat": 1,
+      "token_id": 1
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 2,
+      "from": 9,
+      "to": 14
     },
     {
       "type": "diceRolled",
@@ -971,8 +970,8 @@
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 0,
-      "from": 36,
-      "to": 39
+      "from": 26,
+      "to": 29
     },
     {
       "type": "diceRolled",
@@ -982,45 +981,21 @@
     {
       "type": "tokenMoved",
       "seat": 1,
-      "token_id": 3,
-      "from": 27,
-      "to": 32
+      "token_id": 2,
+      "from": 14,
+      "to": 19
     },
     {
       "type": "diceRolled",
       "seat": 0,
       "roll": 5
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 0,
-      "from": 39,
-      "to": 44
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 1
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 1,
-      "from": 29,
-      "to": 30
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 4
     },
     {
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 2,
       "from": 22,
-      "to": 26
+      "to": 27
     },
     {
       "type": "diceRolled",
@@ -1031,43 +1006,7 @@
       "type": "tokenMoved",
       "seat": 1,
       "token_id": 2,
-      "from": 16,
-      "to": 17
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 6
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 0,
-      "from": 44,
-      "to": 50
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 3
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 0,
-      "from": 50,
-      "to": 53
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 3
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 2,
-      "from": 17,
+      "from": 19,
       "to": 20
     },
     {
@@ -1079,8 +1018,68 @@
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 2,
-      "from": 26,
-      "to": 30
+      "from": 27,
+      "to": 31
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 2,
+      "from": 20,
+      "to": 21
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 6
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 1,
+      "from": -1,
+      "to": 0
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 3
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 10,
+      "to": 13
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 3
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 0,
+      "from": 23,
+      "to": 26
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 4
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 13,
+      "to": 17
     },
     {
       "type": "diceRolled",
@@ -1091,8 +1090,32 @@
       "type": "tokenMoved",
       "seat": 1,
       "token_id": 2,
-      "from": 20,
-      "to": 24
+      "from": 21,
+      "to": 25
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 17,
+      "to": 22
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 3
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 0,
+      "from": 26,
+      "to": 29
     },
     {
       "type": "diceRolled",
@@ -1103,8 +1126,44 @@
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 2,
-      "from": 30,
-      "to": 35
+      "from": 31,
+      "to": 36
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 3
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 3,
+      "from": 16,
+      "to": 19
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 3
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 22,
+      "to": 25
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 6
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 2,
+      "from": 25,
+      "to": 31
     },
     {
       "type": "diceRolled",
@@ -1115,44 +1174,188 @@
       "type": "tokenMoved",
       "seat": 1,
       "token_id": 2,
-      "from": 24,
-      "to": 27
+      "from": 31,
+      "to": 34
     },
     {
       "type": "diceRolled",
       "seat": 0,
-      "roll": 5
+      "roll": 3
     },
     {
-      "type": "tokenCaptured",
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 25,
+      "to": 28
+    },
+    {
+      "type": "diceRolled",
       "seat": 1,
-      "token_id": 2,
-      "by_seat": 0
+      "roll": 3
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 3,
+      "from": 19,
+      "to": 22
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 6
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 1,
+      "from": 0,
+      "to": 6
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 4
     },
     {
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 2,
-      "from": 35,
+      "from": 36,
       "to": 40
     },
     {
       "type": "diceRolled",
-      "seat": 0,
+      "seat": 1,
       "roll": 3
     },
     {
-      "type": "tokenCaptured",
+      "type": "tokenMoved",
       "seat": 1,
-      "token_id": 1,
-      "by_seat": 0
+      "token_id": 3,
+      "from": 22,
+      "to": 25
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 5
     },
     {
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 2,
       "from": 40,
-      "to": 43
+      "to": 45
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 0,
+      "from": 29,
+      "to": 31
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 2,
+      "from": 45,
+      "to": 46
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 2,
+      "from": 34,
+      "to": 36
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 4
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 28,
+      "to": 32
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 3,
+      "from": 25,
+      "to": 26
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 1,
+      "from": 6,
+      "to": 7
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 2,
+      "from": 36,
+      "to": 41
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 2,
+      "from": 46,
+      "to": 47
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 3
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 3,
+      "from": 26,
+      "to": 29
     },
     {
       "type": "diceRolled",
@@ -1162,9 +1365,171 @@
     {
       "type": "tokenMoved",
       "seat": 0,
+      "token_id": 3,
+      "from": 32,
+      "to": 35
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 3,
+      "from": 29,
+      "to": 31
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 3
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 1,
+      "from": 7,
+      "to": 10
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 5
+    },
+    {
+      "type": "tokenCaptured",
+      "seat": 0,
+      "token_id": 1,
+      "by_seat": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
       "token_id": 0,
-      "from": 53,
-      "to": 56
+      "from": 31,
+      "to": 36
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 0,
+      "from": 36,
+      "to": 38
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 2,
+      "from": 47,
+      "to": 48
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 4
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 0,
+      "from": 38,
+      "to": 42
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 35,
+      "to": 36
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 0,
+      "from": 42,
+      "to": 47
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 2,
+      "from": 48,
+      "to": 53
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 0,
+      "from": 47,
+      "to": 52
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 0,
+      "from": 29,
+      "to": 31
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 3,
+      "from": 31,
+      "to": 36
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 36,
+      "to": 37
     },
     {
       "type": "diceRolled",
@@ -1175,7 +1540,79 @@
       "type": "tokenMoved",
       "seat": 1,
       "token_id": 3,
-      "from": 32,
+      "from": 36,
+      "to": 42
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 3,
+      "from": 42,
+      "to": 44
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 6
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 37,
+      "to": 43
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 0,
+      "from": 31,
+      "to": 36
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 6
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 2,
+      "from": 41,
+      "to": 47
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 4
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 2,
+      "from": 47,
+      "to": 51
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 0,
+      "from": 36,
       "to": 38
     },
     {
@@ -1187,80 +1624,20 @@
       "type": "tokenMoved",
       "seat": 1,
       "token_id": 0,
-      "from": 8,
-      "to": 11
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 3
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 2,
-      "from": 43,
-      "to": 46
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 3
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 0,
-      "from": 11,
-      "to": 14
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 6
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": -1,
-      "to": 0
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 4
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 2,
-      "from": 46,
-      "to": 50
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 3
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 3,
-      "from": 38,
-      "to": 41
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 5
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 2,
-      "from": 50,
+      "from": 52,
       "to": 55
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 43,
+      "to": 44
     },
     {
       "type": "diceRolled",
@@ -1270,9 +1647,33 @@
     {
       "type": "tokenMoved",
       "seat": 1,
+      "token_id": 2,
+      "from": 51,
+      "to": 53
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
       "token_id": 0,
-      "from": 14,
-      "to": 16
+      "from": 38,
+      "to": 40
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 4
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 3,
+      "from": 44,
+      "to": 48
     },
     {
       "type": "diceRolled",
@@ -1283,8 +1684,8 @@
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 2,
-      "from": 55,
-      "to": 56
+      "from": 53,
+      "to": 54
     },
     {
       "type": "diceRolled",
@@ -1294,9 +1695,33 @@
     {
       "type": "tokenMoved",
       "seat": 1,
+      "token_id": 2,
+      "from": 53,
+      "to": 55
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
       "token_id": 3,
-      "from": 41,
-      "to": 43
+      "from": 44,
+      "to": 49
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 3
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 3,
+      "from": 48,
+      "to": 51
     },
     {
       "type": "diceRolled",
@@ -1304,17 +1729,209 @@
       "roll": 4
     },
     {
-      "type": "tokenCaptured",
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 3,
+      "from": 49,
+      "to": 53
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 4
+    },
+    {
+      "type": "tokenMoved",
       "seat": 1,
       "token_id": 3,
-      "by_seat": 0
+      "from": 51,
+      "to": 55
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 5
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 0,
+      "from": 40,
+      "to": 45
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 3
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 1,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 4
     },
     {
       "type": "tokenMoved",
       "seat": 0,
       "token_id": 3,
-      "from": 0,
-      "to": 4
+      "from": 53,
+      "to": 57
+    },
+    {
+      "type": "tokenFinished",
+      "seat": 0,
+      "token_id": 3
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 3
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 0,
+      "from": 45,
+      "to": 48
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 1
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 3,
+      "from": 55,
+      "to": 56
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 4
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 0,
+      "from": 48,
+      "to": 52
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 6
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 1,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 4
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 0,
+      "from": 52,
+      "to": 56
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 5
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 1,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 0,
+      "token_id": 2,
+      "from": 54,
+      "to": 56
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 6
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 1,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 5
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 0,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 2,
+      "from": 55,
+      "to": 57
+    },
+    {
+      "type": "tokenFinished",
+      "seat": 1,
+      "token_id": 2
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 4
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 1,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 4
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 0,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 6
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 1,
+      "reason": "no-legal-move"
     },
     {
       "type": "diceRolled",
@@ -1336,6 +1953,46 @@
     {
       "type": "diceRolled",
       "seat": 0,
+      "roll": 4
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 0,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 5
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 1,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 2
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 0,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 3
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 1,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
       "roll": 1
     },
     {
@@ -1353,115 +2010,22 @@
     {
       "type": "diceRolled",
       "seat": 0,
-      "roll": 5
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": 4,
-      "to": 9
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 1
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 0,
-      "from": 16,
-      "to": 17
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
       "roll": 3
     },
     {
-      "type": "tokenMoved",
+      "type": "turnForfeited",
       "seat": 0,
-      "token_id": 1,
-      "from": 54,
-      "to": 57
-    },
-    {
-      "type": "tokenFinished",
-      "seat": 0,
-      "token_id": 1
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 3
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": 9,
-      "to": 12
+      "reason": "no-legal-move"
     },
     {
       "type": "diceRolled",
       "seat": 1,
-      "roll": 2
+      "roll": 4
     },
     {
-      "type": "tokenMoved",
+      "type": "turnForfeited",
       "seat": 1,
-      "token_id": 0,
-      "from": 17,
-      "to": 19
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 3
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": 12,
-      "to": 15
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 5
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 0,
-      "from": 19,
-      "to": 24
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 2
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": 15,
-      "to": 17
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 1
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 0,
-      "from": 24,
-      "to": 25
+      "reason": "no-legal-move"
     },
     {
       "type": "diceRolled",
@@ -1469,11 +2033,9 @@
       "roll": 4
     },
     {
-      "type": "tokenMoved",
+      "type": "turnForfeited",
       "seat": 0,
-      "token_id": 3,
-      "from": 17,
-      "to": 21
+      "reason": "no-legal-move"
     },
     {
       "type": "diceRolled",
@@ -1483,187 +2045,56 @@
     {
       "type": "tokenMoved",
       "seat": 1,
-      "token_id": 0,
-      "from": 25,
-      "to": 26
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 5
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
       "token_id": 3,
-      "from": 21,
-      "to": 26
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 5
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 0,
-      "from": 26,
-      "to": 31
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 5
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": 26,
-      "to": 31
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 2
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 0,
-      "from": 31,
-      "to": 33
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 5
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": 31,
-      "to": 36
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 1
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 0,
-      "from": 33,
-      "to": 34
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 6
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": 36,
-      "to": 42
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 2
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": 42,
-      "to": 44
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 6
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 1,
-      "from": -1,
-      "to": 0
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 5
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 0,
-      "from": 34,
-      "to": 39
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 6
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": 44,
-      "to": 50
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 4
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": 50,
-      "to": 54
-    },
-    {
-      "type": "diceRolled",
-      "seat": 1,
-      "roll": 2
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 1,
-      "token_id": 1,
-      "from": 0,
-      "to": 2
-    },
-    {
-      "type": "diceRolled",
-      "seat": 0,
-      "roll": 3
-    },
-    {
-      "type": "tokenMoved",
-      "seat": 0,
-      "token_id": 3,
-      "from": 54,
+      "from": 56,
       "to": 57
     },
     {
       "type": "tokenFinished",
-      "seat": 0,
+      "seat": 1,
       "token_id": 3
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 6
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 1,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 0,
+      "roll": 4
+    },
+    {
+      "type": "turnForfeited",
+      "seat": 0,
+      "reason": "no-legal-move"
+    },
+    {
+      "type": "diceRolled",
+      "seat": 1,
+      "roll": 2
+    },
+    {
+      "type": "tokenMoved",
+      "seat": 1,
+      "token_id": 0,
+      "from": 55,
+      "to": 57
+    },
+    {
+      "type": "tokenFinished",
+      "seat": 1,
+      "token_id": 0
     },
     {
       "type": "matchFinished",
       "winner_order": [
-        0
+        1
       ]
     }
   ],
@@ -1689,7 +2120,7 @@
           },
           {
             "id": 1,
-            "path_position": 57
+            "path_position": -1
           },
           {
             "id": 2,
@@ -1704,33 +2135,33 @@
       {
         "seat": 1,
         "subject": "seat-1",
-        "color": "green",
+        "color": "yellow",
         "tokens": [
           {
             "id": 0,
-            "path_position": 39
+            "path_position": 57
           },
           {
             "id": 1,
-            "path_position": 2
+            "path_position": 57
           },
           {
             "id": 2,
-            "path_position": -1
+            "path_position": 57
           },
           {
             "id": 3,
-            "path_position": -1
+            "path_position": 57
           }
         ]
       }
     ],
-    "current_player_index": 0,
+    "current_player_index": 1,
     "phase": "finished",
     "current_roll": null,
     "consecutive_sixes": 0,
     "winner_order": [
-      0
+      1
     ]
   }
 }

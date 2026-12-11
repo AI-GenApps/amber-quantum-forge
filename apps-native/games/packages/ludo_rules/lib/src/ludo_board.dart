@@ -25,7 +25,23 @@ const ludoTrackLength = 52;
 
 /// A player's board color, which fixes their start square and the absolute
 /// track cells their path positions map to.
+///
+/// The enum order is the board's clockwise corner order from top-left (red,
+/// green, yellow, blue) and is what the track geometry is built on; it is NOT
+/// the seat -> color assignment, see [ludoSeatColors].
 enum LudoColor { red, green, yellow, blue }
+
+/// Seat -> color assignment for a fresh match of [playerCount] players
+/// (Ludo King corners): 2 players sit on opposite corners (red, yellow), 3
+/// are red/green/yellow and 4 use every corner. Mirrors `ludoSeatColors` in
+/// the TS engine (`packages/api/src/games/ludo/engine-model.ts`).
+List<LudoColor> ludoSeatColors(int playerCount) {
+  if (playerCount < 2 || playerCount > LudoColor.values.length) {
+    throw ArgumentError.value(playerCount, 'playerCount', '2..4');
+  }
+  if (playerCount == 2) return const [LudoColor.red, LudoColor.yellow];
+  return LudoColor.values.sublist(0, playerCount);
+}
 
 const _startIndexByColor = {
   LudoColor.red: 0,

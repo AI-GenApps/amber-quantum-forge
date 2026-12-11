@@ -45,7 +45,9 @@ const ludoTutorialRuleset = LudoRuleset(
 /// (an uncontested, non-safe cell) and triggers a real capture.
 const _opponentCaptureCell = 3;
 const _opponentStartPathPosition =
-    _opponentCaptureCell - 13 + 52; // green start index 13
+    _opponentCaptureCell -
+    26 +
+    52; // yellow (the 2-player opponent) starts at 26
 
 /// One step of the fixed tutorial script.
 enum _TutorialStep {

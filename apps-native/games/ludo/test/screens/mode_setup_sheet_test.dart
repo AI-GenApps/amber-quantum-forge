@@ -32,9 +32,10 @@ void main() {
     await tester.tap(find.text('2'));
     await tester.pumpAndSettle();
 
+    // 2 players sit on opposite corners (Ludo King): red and yellow.
     expect(find.text('Red · You'), findsOneWidget);
-    expect(find.text('Green · Bot'), findsOneWidget);
-    expect(find.text('Yellow · Bot'), findsNothing);
+    expect(find.text('Yellow · Bot'), findsOneWidget);
+    expect(find.text('Green · Bot'), findsNothing);
     expect(find.text('Blue · Bot'), findsNothing);
   });
 

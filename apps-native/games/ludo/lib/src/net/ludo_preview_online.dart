@@ -31,6 +31,8 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:ludo_rules/ludo_rules.dart' show ludoSeatColors;
+
 import 'ludo_firebase_gateway.dart'
     show
         LudoFirebaseAuthGateway,
@@ -650,7 +652,9 @@ final class PreviewLudoTransport implements LudoHttpTransport {
   }
 
   Map<String, Object?> _matchStateWire(_PreviewMatch match, {int? joinerSeat}) {
-    final seatColors = ['red', 'green', 'yellow', 'blue'];
+    final seatColors = [
+      for (final color in ludoSeatColors(match.seatTarget)) color.name,
+    ];
     final deadline = DateTime.now()
         .toUtc()
         .add(const Duration(seconds: 30))

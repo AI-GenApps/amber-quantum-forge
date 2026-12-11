@@ -12,9 +12,9 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   eventFromJson,
-  LUDO_COLOR_ORDER,
   type LudoPlayerState,
   type LudoReplayEvent,
+  ludoSeatColors,
   matchStateToJson,
   playerToJson,
   replay,
@@ -50,13 +50,14 @@ describe("ludo TS engine vs. Dart ludo_rules fixtures", () => {
 
       const ruleset = rulesetFromJson({ id: fixture.ruleset });
       const subjects = fixture.subjects;
+      const seatColors = ludoSeatColors(subjects.length);
 
       // Mirrors `LudoMatchState.initial`'s starting placement, since the
       // fixture's recorded event log assumes the match began that way.
       const initialPlayers: LudoPlayerState[] = subjects.map((subject, seat) => ({
         seat,
         subject,
-        color: LUDO_COLOR_ORDER[seat],
+        color: seatColors[seat],
         captureCount: 0,
         tokens: Array.from({ length: ruleset.tokensPerPlayer }, (_, id) => {
           if (!ruleset.requiresYardExitRoll) return tokenOnTrack(id);

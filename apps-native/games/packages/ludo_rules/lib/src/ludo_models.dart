@@ -223,8 +223,8 @@ final class LudoMatchState {
   /// starts fully in the yard) and `2` for Quick. When
   /// `ruleset.requiresYardExitRoll` is false there is no yard state at all
   /// and every token starts on the track regardless. Colors are assigned to
-  /// seats in [LudoColor] enum order (red, green, yellow, blue), truncated
-  /// to the number of players — a fixed, documented seat/color assignment.
+  /// seats by [ludoSeatColors]: 2 players take opposite corners (red,
+  /// yellow), 3 are red/green/yellow and 4 use every corner.
   factory LudoMatchState.initial({
     required LudoRuleset ruleset,
     required List<String> subjects,
@@ -232,6 +232,7 @@ final class LudoMatchState {
     if (subjects.length < 2 || subjects.length > 4) {
       throw ArgumentError.value(subjects.length, 'subjects.length', '2..4');
     }
+    final seatColors = ludoSeatColors(subjects.length);
     final players = <LudoPlayerState>[];
     for (var seat = 0; seat < subjects.length; seat++) {
       final tokens = List.generate(ruleset.tokensPerPlayer, (id) {
@@ -244,7 +245,7 @@ final class LudoMatchState {
         LudoPlayerState(
           seat: seat,
           subject: subjects[seat],
-          color: LudoColor.values[seat],
+          color: seatColors[seat],
           tokens: tokens,
         ),
       );

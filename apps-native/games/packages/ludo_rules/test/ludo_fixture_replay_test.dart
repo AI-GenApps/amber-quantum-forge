@@ -63,7 +63,7 @@ void main() {
             LudoPlayerState(
               seat: seat,
               subject: subjects[seat],
-              color: LudoColor.values[seat],
+              color: ludoSeatColors(subjects.length)[seat],
               tokens: List.generate(ruleset.tokensPerPlayer, (id) {
                 if (!ruleset.requiresYardExitRoll) return LudoToken.onTrack(id);
                 return id < ruleset.preReleasedTokensPerPlayer

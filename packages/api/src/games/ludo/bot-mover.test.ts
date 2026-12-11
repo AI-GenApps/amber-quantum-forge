@@ -315,11 +315,11 @@ describe("chooseBotMove", () => {
   const yard = (id: number) => ({ id, pathPosition: -1 });
 
   it("prefers a capture over everything else", () => {
-    // red (seat 0) token 0 at 6 + 4 -> cell 10; green token at path 49 sits on cell (13+49)%52 = 10.
+    // red (seat 0) token 0 at 6 + 4 -> cell 10; the 2p opponent is yellow (start 26), whose token at path 36 sits on cell (26+36)%52 = 10.
     const state = stateWith(
       [
         [{ id: 0, pathPosition: 6 }, { id: 1, pathPosition: 20 }, yard(2), yard(3)],
-        [{ id: 0, pathPosition: 49 }, yard(1), yard(2), yard(3)],
+        [{ id: 0, pathPosition: 36 }, yard(1), yard(2), yard(3)],
       ],
       4,
     );

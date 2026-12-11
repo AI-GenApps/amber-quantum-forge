@@ -16,8 +16,52 @@ const LUDO_TRACK_LENGTH = 52;
 
 export type LudoColor = "red" | "green" | "yellow" | "blue";
 
-/** Fixed seat -> color assignment, in enum order (mirrors `LudoColor.values`). */
+/**
+ * The four board corners in clockwise order from top-left (mirrors
+ * `LudoColor.values`): red, green, yellow, blue. This is the cyclic order the
+ * track geometry is built on; it is NOT the seat -> color assignment (see
+ * `ludoSeatColors`).
+ */
 export const LUDO_COLOR_ORDER: readonly LudoColor[] = ["red", "green", "yellow", "blue"];
+
+/**
+ * Seat -> color assignment for a fresh match of `playerCount` players
+ * (Ludo King corners): 2 players sit on opposite corners (red, yellow), 3 are
+ * red/green/yellow and 4 use every corner. Mirrors `ludoSeatColors` in the
+ * Dart `ludo_rules` package.
+ *
+ * `layout: "legacy"` reproduces the pre-2026-12-11 assignment (seats take
+ * `LUDO_COLOR_ORDER` truncated to the player count, so 2 players were
+ * red/green). It exists only for matches created before the change; colors
+ * are not persisted per player, they are derived from the roster on every
+ * read, so an in-flight match must keep deriving the layout it started with
+ * (see `ludoColorLayoutFor`).
+ */
+export function ludoSeatColors(
+  playerCount: number,
+  layout: LudoColorLayout = "current",
+): readonly LudoColor[] {
+  if (layout === "legacy" || playerCount !== 2) {
+    return LUDO_COLOR_ORDER.slice(0, playerCount);
+  }
+  return [LUDO_COLOR_ORDER[0], LUDO_COLOR_ORDER[2]];
+}
+
+export type LudoColorLayout = "current" | "legacy";
+
+/**
+ * Matches created before this instant keep the legacy adjacent red/green
+ * 2-player colors. Set it to (or after) the moment the opposite-corner
+ * change is deployed: a match that is already in flight at deploy time must
+ * have been created earlier, so it stays on the layout its replayed event
+ * log (captures depend on the colors) and its connected clients expect.
+ */
+export const LUDO_OPPOSITE_CORNERS_SINCE = "2026-12-11T06:30:00.000Z";
+
+/** The color layout a match created at `createdAt` was dealt. */
+export function ludoColorLayoutFor(createdAt: string): LudoColorLayout {
+  return Date.parse(createdAt) < Date.parse(LUDO_OPPOSITE_CORNERS_SINCE) ? "legacy" : "current";
+}
 
 const START_INDEX_BY_COLOR: Record<LudoColor, number> = {
   red: 0,
@@ -315,22 +359,26 @@ function assertValidMatchState(state: LudoMatchState): void {
  * Builds the starting state for a fresh match: every player's tokens begin in
  * the yard, except the first `ruleset.preReleasedTokensPerPlayer`, which
  * start already placed on the player's own start square. Colors are assigned
- * to seats in `LUDO_COLOR_ORDER`, truncated to the number of players.
+ * to seats by `ludoSeatColors` (2 players take opposite corners). `layout`
+ * defaults to the current assignment; `"legacy"` is only for re-deriving a
+ * match created before the opposite-corner change.
  */
 export function createMatchState(params: {
   ruleset: LudoRuleset;
   subjects: readonly string[];
+  layout?: LudoColorLayout;
 }): LudoMatchState {
-  const { ruleset, subjects } = params;
+  const { ruleset, subjects, layout } = params;
   if (subjects.length < 2 || subjects.length > 4) {
     throw new RangeError(`subjects.length must be 2..4, got ${subjects.length}`);
   }
+  const colors = ludoSeatColors(subjects.length, layout);
   const players: LudoPlayerState[] = subjects.map((subject, seat) => {
     const tokens = Array.from({ length: ruleset.tokensPerPlayer }, (_, id) => {
       if (!ruleset.requiresYardExitRoll) return tokenOnTrack(id);
       return id < ruleset.preReleasedTokensPerPlayer ? tokenOnTrack(id) : tokenInYard(id);
     });
-    return { seat, subject, color: LUDO_COLOR_ORDER[seat], tokens, captureCount: 0 };
+    return { seat, subject, color: colors[seat], tokens, captureCount: 0 };
   });
   const state: LudoMatchState = {
     ruleset,

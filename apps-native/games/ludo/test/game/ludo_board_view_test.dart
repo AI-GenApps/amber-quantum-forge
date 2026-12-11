@@ -8,7 +8,7 @@ import 'dart:ui';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/src/game/ludo_board_geometry.dart';
 import 'package:ludo/src/game/ludo_board_view.dart';
-import 'package:ludo_rules/ludo_rules.dart' show LudoColor;
+import 'package:ludo_rules/ludo_rules.dart' show LudoColor, ludoSeatColors;
 
 const _canvas = Rect.fromLTWH(0, 0, 300, 300);
 const _offsetCanvas = Rect.fromLTWH(13, 29, 320, 320);
@@ -251,6 +251,17 @@ void main() {
               ).screenCornerOf(color),
               LudoScreenCorner.bottomLeft,
             );
+          }
+        }
+      });
+
+      test('a 2-player opponent sits in the opposite corner (top-right)', () {
+        final [local, opponent] = ludoSeatColors(2);
+        for (final diamond in [false, true]) {
+          for (final (me, them) in [(local, opponent), (opponent, local)]) {
+            final view = LudoBoardView.forLocalColor(me, diamond: diamond);
+            expect(view.screenCornerOf(me), LudoScreenCorner.bottomLeft);
+            expect(view.screenCornerOf(them), LudoScreenCorner.topRight);
           }
         }
       });

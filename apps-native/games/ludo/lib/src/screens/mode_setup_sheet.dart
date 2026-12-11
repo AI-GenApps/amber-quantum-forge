@@ -79,10 +79,6 @@ final class LudoSeatConfig {
 
 const _unset = Object();
 
-/// The fixed seat colors, in seat-assignment order (matches
-/// `LudoMatchState.initial`'s `LudoColor.values` order).
-const _seatColors = LudoColor.values;
-
 /// Bot difficulty tiers offered per non-human seat, matching
 /// `ludoBotStrategyById`'s recognized ids.
 const ludoBotDifficulties = ['easy', 'medium', 'hard'];
@@ -120,10 +116,13 @@ class _ModeSetupSheetState extends State<ModeSetupSheet> {
   late List<LudoSeatConfig> _seats = _buildDefaultSeats();
 
   List<LudoSeatConfig> _buildDefaultSeats() {
+    // The same assignment `LudoMatchState.initial` deals (2 players sit on
+    // opposite corners).
+    final seatColors = ludoSeatColors(_playerCount);
     return [
       for (var i = 0; i < _playerCount; i++)
         LudoSeatConfig(
-          color: _seatColors[i],
+          color: seatColors[i],
           // Seat 0 is always the local human player; every other seat is a
           // bot when launched from Computer, human (Pass N Play) otherwise.
           isBot: widget.isComputerMatch && i != 0,
