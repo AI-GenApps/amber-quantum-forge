@@ -208,8 +208,16 @@ describe("font stacks", () => {
     expect(FONT_MONO).toBe('"JetBrains Mono", monospace');
     expect(darkTheme.fontDisplay).toBe(FONT_DISPLAY);
     expect(darkTheme.fontBody).toBe(FONT_BODY);
-    expect(FONT_FAMILIES).toEqual(["Cinzel", "Inter", "JetBrains Mono"]);
-    expect(FONT_FACES.map((face) => face.family)).toEqual(FONT_FAMILIES);
+    expect(FONT_FAMILIES).toEqual([
+      "Cinzel",
+      "Inter",
+      "JetBrains Mono",
+      "Fraunces",
+      "Space Grotesk",
+      "Newsreader",
+      "IBM Plex Mono",
+    ]);
+    expect([...new Set(FONT_FACES.map((face) => face.family))]).toEqual(FONT_FAMILIES);
   });
 
   it("has no platform font fallback in the style rules", () => {

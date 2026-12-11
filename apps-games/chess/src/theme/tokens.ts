@@ -1,6 +1,11 @@
 import { applyTheme, type ThemeTokens } from "@web-games/kit";
-import { type AppThemeId, appThemeOf, effectiveAppTheme, type ThemeGameColors } from "./appThemes";
-import { FONT_MONO } from "./fonts";
+import {
+  type AppThemeId,
+  appThemeOf,
+  effectiveAppTheme,
+  type ThemeGameColors,
+  type ThemeTypography,
+} from "./appThemes";
 
 export const HIT_PX = 44;
 
@@ -24,7 +29,7 @@ export const highContrastTheme: Readonly<ThemeTokens> = {
   colorStarOff: "#C7C2EC",
 };
 
-export interface GameTokens extends ThemeGameColors {
+export interface GameTokens extends ThemeGameColors, ThemeTypography {
   readonly hit: string;
   readonly durationMove: string;
   readonly durationSheet: string;
@@ -37,14 +42,15 @@ export const gameTokensFor = (
   highContrast: boolean,
   reducedMotion: boolean,
 ): GameTokens => {
-  const { game } = effectiveAppTheme(appTheme, highContrast);
+  const { game, type, fonts } = effectiveAppTheme(appTheme, highContrast);
   return {
     ...game,
+    ...type,
     hit: `${HIT_PX}px`,
     durationMove: reducedMotion ? "0ms" : "180ms",
     durationSheet: reducedMotion ? "0ms" : "220ms",
     edge: highContrast ? "#FFFFFF" : game.edge,
-    fontMono: FONT_MONO,
+    fontMono: fonts.mono,
     outline: highContrast ? "4px" : "2px",
   };
 };
@@ -89,6 +95,15 @@ const GAME_VARS: Record<keyof GameTokens, string> = {
   blackStroke: "--ch-black-stroke",
   clockLow: "--ch-clock-low",
   swatch: "--ch-swatch-bg",
+  track: "--ch-track",
+  headCase: "--ch-head-case",
+  headStyle: "--ch-head-style",
+  headWeight: "--ch-head-weight",
+  headScale: "--ch-head-scale",
+  btnCase: "--ch-btn-case",
+  btnStyle: "--ch-btn-style",
+  btnWeight: "--ch-btn-weight",
+  btnScale: "--ch-btn-scale",
 };
 
 const BACKDROP_VARS = {

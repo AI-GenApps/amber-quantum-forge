@@ -74,6 +74,7 @@ export const screensCopy = {
   "about.fonts": "Fonts",
   "about.fontLine": "{family}, {role}. {licence}.",
   "about.role.display": "titles and numerals",
+  "about.role.displayBody": "titles and text",
   "about.role.body": "text and labels",
   "about.role.clock": "clocks and numerals",
   "about.audio": "Sound",

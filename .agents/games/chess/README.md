@@ -39,7 +39,7 @@ every decision or number change is updated here in the same commit as the code. 
 | Streak | Freeze: 1 per ISO week (cap 1), spent automatically on exactly one missed day; medallions at 3 / 7 / 14 / 30 / 60 / 100 days |
 | Rating | Local Elo, start 800, K 32 for the first 20 rated games then 20, floor 100; rated only vs AI with no hints and no takebacks |
 | Cosmetics | 4 board themes and 4 piece sets unlocked with total puzzle stars (thresholds in `economy.md`) |
-| Fonts | Cinzel (display) + Inter (body) + JetBrains Mono (clocks), OFL, bundled woff2 |
+| Fonts | Per app theme, OFL, bundled woff2, loaded per theme: Shatranj Cinzel (display) + Inter (body) + JetBrains Mono (clocks); Tournament Hall Fraunces + Inter + JetBrains Mono; Midnight Arena Space Grotesk + JetBrains Mono; Paper Edition Newsreader + Inter + IBM Plex Mono |
 | Art | 13 slots (icon, key art, 4 backdrops, 5 portraits, daily medallion, feature graphic); board and pieces are drawn in SVG by code; epic 26 M6: all 13 accepted, 11 shipped as WebP in the bundle (422,110 bytes) and `icon` and `feature-graphic` kept as store and launcher masters, none placeholder; every in-app slot keeps its code-drawn fallback |
 | Audio | CC0 only (Kenney or sources that state CC0); source URL, licence and SHA-256 recorded per file in `assets-index.md` |
 | Budgets | JS bundle <= 300 KB gzip including Firebase auth (measured 153,298 bytes, epic 26 M6; Firebase is a lazy chunk), art <= 8 MB, audio <= 1.5 MB, each woff2 <= 120 KB |

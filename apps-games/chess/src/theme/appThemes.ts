@@ -1,75 +1,32 @@
-import type { ThemeTokens } from "@web-games/kit";
 import { DEFAULT_BOARD_THEME, DEFAULT_PIECE_SET } from "../board/cosmetics";
-import { FONT_BODY, FONT_DISPLAY } from "./fonts";
+import {
+  APP_THEME_IDS,
+  type AppTheme,
+  type AppThemeId,
+  type BackdropTint,
+  type ThemeGameColors,
+  type ThemeTypography,
+} from "./appThemeTypes";
 import { PALETTE } from "./palette";
+import { fontTokens, THEME_FONTS, THEME_TYPE } from "./typography";
+
+export {
+  APP_THEME_IDS,
+  type AppTheme,
+  type AppThemeId,
+  type BackdropTint,
+  type ThemeGameColors,
+  type ThemeTypography,
+};
 
 /**
  * The interface (app) themes. Shatranj Royale is the default and the original look; the other
  * three come from the design directions A (Tournament Hall), B (Midnight Arena) and C (Paper
  * Edition). High contrast is a separate accessibility override that wins over every theme.
  */
-export const APP_THEME_IDS = ["shatranj", "tournament-hall", "midnight", "paper"] as const;
-export type AppThemeId = (typeof APP_THEME_IDS)[number];
 export const DEFAULT_APP_THEME: AppThemeId = "shatranj";
 
-/** Colours the code-drawn art, shadows and washes use; each becomes a `--ch-*` variable. */
-export interface ThemeGameColors {
-  /** Accent as the art draws it (rings, beads, diamonds). */
-  readonly saffron: string;
-  /** Ground of the promotion buttons. */
-  readonly jade: string;
-  readonly gold: string;
-  readonly goldLight: string;
-  /** The pale colour of the art (a white king). */
-  readonly ivory: string;
-  /** The dark colour of the art and the portrait frames. */
-  readonly indigo: string;
-  /** Control edges: toggle tracks and other 3:1 outlines. */
-  readonly edge: string;
-  /** "r, g, b" of the page ground, for translucent washes. */
-  readonly groundRgb: string;
-  readonly shadowRgb: string;
-  readonly accentRgb: string;
-  /** Alpha of the board frame shadow and of the card shadows. */
-  readonly shadowBoard: string;
-  readonly shadowCard: string;
-  /** Medallion discs of the white and black side and the home emblem field. */
-  readonly discLight: string;
-  readonly discDark: string;
-  readonly emblemField: string;
-  readonly whiteFill: string;
-  readonly blackFill: string;
-  readonly blackStroke: string;
-  /** Low clock on the accent coloured active panel. */
-  readonly clockLow: string;
-  /** Backdrop of the piece swatches in settings. */
-  readonly swatch: string;
-}
-
-/** Gradient and glow of the code-drawn backdrop scenes. */
-export interface BackdropTint {
-  readonly top: string;
-  readonly bottom: string;
-  readonly accent: string;
-}
-
-export interface AppTheme {
-  readonly id: AppThemeId;
-  readonly name: string;
-  readonly scheme: "dark" | "light";
-  readonly tokens: Readonly<ThemeTokens>;
-  readonly game: ThemeGameColors;
-  /** `null` keeps the bundled painted backdrops (Shatranj only); the others use code scenes. */
-  readonly backdrop: BackdropTint | null;
-  /** The free board and piece set this theme switches on. */
-  readonly board: string;
-  readonly pieces: string;
-  readonly statusBar: { readonly color: string; readonly style: "light-text" | "dark-text" };
-}
-
 const BASE = {
-  fontBody: FONT_BODY,
-  fontDisplay: FONT_DISPLAY,
   radiusSm: "8px",
   radiusMd: "14px",
   radiusLg: "20px",
@@ -82,8 +39,11 @@ const SHATRANJ: AppTheme = {
   id: "shatranj",
   name: "Shatranj Royale",
   scheme: "dark",
+  fonts: THEME_FONTS.shatranj,
+  type: THEME_TYPE.shatranj,
   tokens: {
     ...BASE,
+    ...fontTokens("shatranj"),
     colorBackground: PALETTE.indigo,
     colorSurface: PALETTE.panel,
     colorSurfaceRaised: PALETTE.panelRaised,
@@ -132,8 +92,11 @@ const HALL: AppTheme = {
   id: "tournament-hall",
   name: "Tournament Hall",
   scheme: "dark",
+  fonts: THEME_FONTS["tournament-hall"],
+  type: THEME_TYPE["tournament-hall"],
   tokens: {
     ...BASE,
+    ...fontTokens("tournament-hall"),
     colorBackground: "#0F2A22",
     colorSurface: "#163A2F",
     colorSurfaceRaised: "#1E4A3C",
@@ -182,8 +145,11 @@ const MIDNIGHT: AppTheme = {
   id: "midnight",
   name: "Midnight Arena",
   scheme: "dark",
+  fonts: THEME_FONTS.midnight,
+  type: THEME_TYPE.midnight,
   tokens: {
     ...BASE,
+    ...fontTokens("midnight"),
     colorBackground: "#0B0D12",
     colorSurface: "#161A23",
     colorSurfaceRaised: "#2A3142",
@@ -232,8 +198,11 @@ const PAPER: AppTheme = {
   id: "paper",
   name: "Paper Edition",
   scheme: "light",
+  fonts: THEME_FONTS.paper,
+  type: THEME_TYPE.paper,
   tokens: {
     ...BASE,
+    ...fontTokens("paper"),
     colorBackground: "#F4EFE4",
     colorSurface: "#FBF8F1",
     colorSurfaceRaised: "#E9DFC9",

@@ -11,7 +11,7 @@ export const boardCss = `
 .ch-drag { pointer-events: none; }
 .ch-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--wg-space); min-height: var(--ch-hit); padding: 4px 12px; border-radius: var(--wg-radius-md); background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); }
 .ch-banner[data-banner="check"] { border-color: var(--wg-color-danger); }
-.ch-banner-text { flex: 1; font-weight: 600; letter-spacing: 0.06em; font-size: 0.95rem; }
+.ch-banner-text { flex: 1; font-weight: 600; letter-spacing: calc(0.06em * var(--ch-track, 1)); font-size: 0.95rem; }
 .ch-captured { display: flex; align-items: center; flex-wrap: nowrap; gap: 0; min-height: 22px; padding: 0 4px; border-radius: 999px; }
 .ch-captured[data-count="0"] { visibility: hidden; }
 .ch-captured:not([data-count="0"]) { background: rgba(var(--ch-ground-rgb, 23, 21, 58), 0.72); padding: 0 8px 0 4px; }
