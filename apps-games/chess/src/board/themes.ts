@@ -26,7 +26,7 @@ export interface BoardPalette {
   readonly marks?: MarkPaint;
 }
 
-export interface SidePaint {
+interface SidePaint {
   readonly fill: string;
   readonly stroke: string;
   readonly opacity: number;

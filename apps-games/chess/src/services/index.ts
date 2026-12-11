@@ -47,5 +47,5 @@ export const createServices = (options: ServiceOptions = {}): Services => {
   };
 };
 
-export { type Clock, systemClock, todayFrom } from "./clock";
-export { createGameSettings, kitPart, settingsView } from "./settings";
+export { todayFrom } from "./clock";
+export { kitPart, settingsView } from "./settings";

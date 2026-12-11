@@ -7,7 +7,7 @@ import { createAiRunner } from "./ai-runner";
 import { createGameController, startingColor } from "./controller";
 import type { GameController, GameSetup, GameView } from "./view-types";
 
-export const buildController = (env: AppEnv, route: GameRoute): GameController => {
+const buildController = (env: AppEnv, route: GameRoute): GameController => {
   const { state } = env.services;
   const saved = state.save.get().game;
   const resume = route.resume && saved !== null ? saved : null;

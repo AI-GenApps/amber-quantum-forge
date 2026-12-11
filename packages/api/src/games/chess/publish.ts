@@ -31,9 +31,3 @@ export const chessRealtimePublisher: ChessEventPublisher = {
     await getChessRealtime().publisher.publish(matchId, events);
   },
 };
-
-/** Installs the realtime publisher into the configured service (idempotent). */
-export async function installChessRealtimePublisher(): Promise<void> {
-  const { getChessRealtime } = await import("./realtime");
-  getChessRealtime();
-}

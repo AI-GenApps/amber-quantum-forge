@@ -10,7 +10,7 @@ export const POLL_MS = 3000;
 export const RETRY_MS = 4000;
 export const WATCH_MS = 500;
 /** How long past a displayed zero the client waits before asking the server what happened. */
-export const FLAG_GRACE_MS = 1200;
+const FLAG_GRACE_MS = 1200;
 export const RESYNC_MIN_MS = 2500;
 
 export interface Outcome {

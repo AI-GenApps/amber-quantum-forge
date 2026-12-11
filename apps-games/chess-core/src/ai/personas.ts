@@ -8,7 +8,7 @@ import { MATE_BOUND } from "./state";
 export type PersonaId = "pip" | "odette" | "ravi" | "ingrid" | "cordelia";
 
 export const BOOK_FULL = 1000;
-export const QUIESCENCE_FULL = 12;
+const QUIESCENCE_FULL = 12;
 
 export interface Persona extends SearchConfig {
   readonly id: PersonaId;

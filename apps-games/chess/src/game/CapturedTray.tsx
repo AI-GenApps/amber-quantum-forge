@@ -37,7 +37,7 @@ export interface Captured {
   readonly count: number;
 }
 
-export const capturedBy = (position: Position, by: Color): Captured[] => {
+const capturedBy = (position: Position, by: Color): Captured[] => {
   const lost = opposite(by);
   const present: Record<number, number> = {};
   for (const piece of position.board) {
@@ -51,7 +51,7 @@ export const capturedBy = (position: Position, by: Color): Captured[] => {
   })).filter((entry) => entry.count > 0);
 };
 
-export const materialOf = (position: Position, color: Color): number => {
+const materialOf = (position: Position, color: Color): number => {
   let total = 0;
   for (const piece of position.board) {
     if (piece !== 0 && pieceColor(piece) === color) total += VALUES[pieceType(piece)] ?? 0;

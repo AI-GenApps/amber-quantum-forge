@@ -3,7 +3,7 @@ import { SOUNDS } from "../audio/sounds";
 import { FEEDBACK_EVENTS, type FeedbackEvent, type FeedbackListener } from "./events";
 import { HAPTIC_PLAN, type Pulse, playHaptics, timerPulse } from "./haptics";
 
-export { FEEDBACK_EVENTS, type FeedbackEvent, type FeedbackListener };
+export { FEEDBACK_EVENTS, type FeedbackEvent };
 
 export interface Feedback {
   emit(event: FeedbackEvent): void;

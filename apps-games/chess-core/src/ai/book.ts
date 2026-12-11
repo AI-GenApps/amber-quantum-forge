@@ -26,8 +26,7 @@ export const BOOK_FIXTURE_LINES: readonly string[] = [
   "1.e4 c5 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6",
 ];
 
-export const bookKey = (position: Position): string =>
-  toFen(position).split(" ").slice(0, 4).join(" ");
+const bookKey = (position: Position): string => toFen(position).split(" ").slice(0, 4).join(" ");
 
 export const plyOf = (position: Position): number =>
   (position.fullmove - 1) * 2 + (position.turn === BLACK ? 1 : 0);

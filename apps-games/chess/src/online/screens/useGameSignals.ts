@@ -5,7 +5,7 @@ import { t } from "../../strings";
 import type { OnlineMatch } from "../match-state";
 import { nameOf, resultTitle } from "./status";
 
-export const moveEventOf = (san: string): FeedbackEvent => {
+const moveEventOf = (san: string): FeedbackEvent => {
   if (san.includes("#") || san.includes("+")) return "check";
   if (san.includes("=")) return "promote";
   if (san.startsWith("O-O")) return "castle";

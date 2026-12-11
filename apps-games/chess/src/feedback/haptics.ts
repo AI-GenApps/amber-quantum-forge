@@ -8,7 +8,7 @@ export type HapticStep =
 const impact = (style: ImpactStyle): HapticStep => ({ kind: "impact", style });
 const notify = (type: NotificationKind): HapticStep => ({ kind: "notify", type });
 
-export const DOUBLE_PULSE_MS = 110;
+const DOUBLE_PULSE_MS = 110;
 
 export const HAPTIC_PLAN: Readonly<Record<FeedbackEvent, readonly HapticStep[]>> = {
   select: [impact("light")],

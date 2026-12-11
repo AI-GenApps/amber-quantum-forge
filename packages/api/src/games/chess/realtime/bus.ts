@@ -44,7 +44,7 @@ export const presenceMember = (instanceId: string, uid: string): string => `${in
 export const uidOfMember = (member: string): string => member.slice(member.indexOf(":") + 1);
 
 /** Presence kept in this process (no Redis, and the fake-Redis tests' reference behaviour). */
-export class InMemoryPresenceBackend implements PresenceBackend {
+class InMemoryPresenceBackend implements PresenceBackend {
   private readonly rooms = new Map<string, Map<string, number>>();
 
   constructor(

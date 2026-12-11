@@ -11,7 +11,7 @@ import type { ChessColor, ChessEndReason, ChessMatchRecord, ChessResult } from "
 
 /// Glue between a stored match row and the chess-core rules engine.
 
-export const UCI_PATTERN = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
+const UCI_PATTERN = /^[a-h][1-8][a-h][1-8][qrbn]?$/;
 
 export const movesOf = (match: Pick<ChessMatchRecord, "movesUci">): string[] =>
   match.movesUci === "" ? [] : match.movesUci.split(" ");

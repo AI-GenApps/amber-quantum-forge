@@ -12,7 +12,7 @@ const makeKeys = (count: number): Int32Array => {
   return keys;
 };
 
-export const PIECE_KEYS = makeKeys(16 * 64);
+const PIECE_KEYS = makeKeys(16 * 64);
 export const CASTLING_KEYS = makeKeys(16);
 export const EP_KEYS = makeKeys(8);
 export const SIDE_KEY = nextKey();

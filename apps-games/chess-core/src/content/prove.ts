@@ -71,7 +71,7 @@ export const solves = (
   }
 };
 
-export const delayAfter = (context: SolverContext, position: Position, left: number): number => {
+const delayAfter = (context: SolverContext, position: Position, left: number): number => {
   for (let k = 1; k <= left; k++) if (solverTurn(context, position, k, 0)) return k;
   return left + 1;
 };
@@ -94,7 +94,7 @@ export const chooseReply = (
   return best;
 };
 
-export const chooseSolverMove = (
+const chooseSolverMove = (
   context: SolverContext,
   position: Position,
   left: number,

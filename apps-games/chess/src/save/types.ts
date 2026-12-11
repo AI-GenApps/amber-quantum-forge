@@ -12,7 +12,6 @@ import type {
 
 export const SAVE_KEY = "chess.save";
 export const SAVE_VERSION = 2;
-export const SAVE_NAMESPACE = "games.chess";
 export const MAX_SAVED_PLIES = 1000;
 
 export interface SaveSettings {
@@ -52,7 +51,7 @@ export interface Unlocked {
   pieces: string[];
 }
 
-export interface DailySave {
+interface DailySave {
   streak: StreakState;
   results: DailyResults;
 }

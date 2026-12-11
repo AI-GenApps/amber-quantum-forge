@@ -38,12 +38,3 @@ export const readOnlineConfig = (env: Env): OnlineConfig => {
 /** Online play needs a backend and a way to sign in. */
 export const isOnlineConfigured = (config: OnlineConfig): boolean =>
   config.apiBase !== "" && (config.firebase !== null || config.fakeAuth);
-
-/**
- * The only third-party hosts online play contacts: the Firebase SDK's anonymous sign-in. Every
- * other request goes to `apiBase`. The no-data audit allowlists exactly these.
- */
-export const FIREBASE_AUTH_ORIGINS: readonly string[] = [
-  "https://identitytoolkit.googleapis.com",
-  "https://securetoken.googleapis.com",
-];

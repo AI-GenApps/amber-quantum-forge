@@ -15,7 +15,7 @@ import { TimeControlPicker } from "./TimeControlPicker";
 
 const SIDES: readonly SideChoice[] = ["white", "black", "random"];
 
-export const DEFAULT_PASS_TIME: TimeControl = timeControl(10, 0);
+const DEFAULT_PASS_TIME: TimeControl = timeControl(10, 0);
 
 export function PlaySetupScreen({ mode = "ai" }: { readonly mode?: "ai" | "pass" }) {
   const { router, services } = useApp();

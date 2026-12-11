@@ -3,7 +3,7 @@ import { fileOf, rankOf, type Square, toSquare } from "@web-games/chess-core";
 export const SQUARE_UNITS = 100;
 export const BOARD_UNITS = SQUARE_UNITS * 8;
 export const BOARD_GUTTER_PX = 16;
-export const BOARD_MAX_PX = 560;
+const BOARD_MAX_PX = 560;
 export const MIN_SQUARE_PX = 38;
 
 export interface BoardLayout {
@@ -20,12 +20,12 @@ export const layoutBoard = (
   return { square, board: square * 8 };
 };
 
-export interface Cell {
+interface Cell {
   readonly col: number;
   readonly row: number;
 }
 
-export const squareCell = (square: Square, flipped: boolean): Cell => ({
+const squareCell = (square: Square, flipped: boolean): Cell => ({
   col: flipped ? 7 - fileOf(square) : fileOf(square),
   row: flipped ? rankOf(square) : 7 - rankOf(square),
 });

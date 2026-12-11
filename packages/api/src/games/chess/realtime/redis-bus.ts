@@ -9,7 +9,7 @@ import {
 } from "./bus";
 import type { RedisPort } from "./redis-port";
 
-export const STREAM_MAXLEN = 200;
+const STREAM_MAXLEN = 200;
 const STREAM_TTL_SECONDS = 6 * 60 * 60;
 const PRESENCE_TTL_SECONDS = 120;
 const COMMAND_TIMEOUT_MS = 1_500;
@@ -41,7 +41,7 @@ const withTimeout = <T>(promise: Promise<T>, label: string): Promise<T> =>
   });
 
 /** Presence in the sorted set `presence:chess:<matchId>`: member `instanceId:uid`, score = last heartbeat ms. */
-export class RedisPresenceBackend implements PresenceBackend {
+class RedisPresenceBackend implements PresenceBackend {
   constructor(
     private readonly redis: RedisPort,
     private readonly instanceId: string,

@@ -1,4 +1,4 @@
-export type Segment =
+type Segment =
   | readonly ["L", number, number]
   | readonly ["C", number, number, number, number, number, number];
 

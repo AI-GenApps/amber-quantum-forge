@@ -38,7 +38,7 @@ import type {
   SquarePair,
 } from "./view-types";
 
-export { MAX_HINTS, resultForResign, startingColor };
+export { startingColor };
 
 export const createGameController = (
   deps: ControllerDeps,

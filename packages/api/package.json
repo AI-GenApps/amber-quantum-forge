@@ -11,6 +11,7 @@
   "scripts": {
     "grant-admin": "bun run scripts/grant-admin.ts",
     "revoke-admin": "bun run scripts/revoke-admin.ts",
+    "chess:dev-server": "bun run scripts/chess-dev-server.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --config test/chess-realtime/vitest.all.config.ts",
     "test:realtime": "REDIS_INTEGRATION=1 vitest run --config test/chess-realtime/vitest.config.ts"

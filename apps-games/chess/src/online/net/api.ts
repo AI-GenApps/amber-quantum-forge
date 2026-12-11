@@ -11,7 +11,7 @@ import type { Http } from "./http";
 
 const BASE = "/api/games/chess";
 
-export interface MoveRequest {
+interface MoveRequest {
   readonly clientMoveId: string;
   readonly uci: string;
   readonly expectedSeq: number;

@@ -10,7 +10,7 @@ export const toWireControl = (control: TimeControl | null): WireTimeControl =>
         incrementSeconds: Math.round(control.incMs / 1000),
       };
 
-export const fromWireControl = (control: WireTimeControl): TimeControl | null =>
+const fromWireControl = (control: WireTimeControl): TimeControl | null =>
   control.baseSeconds === 0
     ? null
     : { baseMs: control.baseSeconds * 1000, incMs: control.incrementSeconds * 1000 };

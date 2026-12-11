@@ -5,7 +5,7 @@ import { gameCss as gameLayoutCss } from "./styles-game";
 import { onlineCss } from "./styles-online";
 import { screenCss } from "./styles-screens";
 
-export const GAME_STYLE_ID = "ch-game-styles";
+const GAME_STYLE_ID = "ch-game-styles";
 
 export { HIT_SELECTOR };
 

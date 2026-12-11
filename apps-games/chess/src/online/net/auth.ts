@@ -6,7 +6,7 @@ export interface GuestIdentity {
   idToken(): Promise<string>;
 }
 
-export interface AuthSession {
+interface AuthSession {
   readonly accessToken: string;
   readonly refreshToken: string;
   readonly expiresAtMs: number;

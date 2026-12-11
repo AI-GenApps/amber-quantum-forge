@@ -13,14 +13,14 @@ bunx playwright test            # or: bun run e2e
 
 | Server | Command | Port |
 | --- | --- | --- |
-| API stand-in | `bun ../../packages/api/src/games/chess/dev-server.ts` with `API_JWT_SECRET` (a throwaway value set in the config) | 4101 |
+| API stand-in | `bun ../../packages/api/scripts/chess-dev-server.ts` with `API_JWT_SECRET` (a throwaway value set in the config) | 4101 |
 | Web app | `bunx vite --port 4027` with `VITE_API_BASE_URL=http://127.0.0.1:4101` and `VITE_ONLINE_FAKE_AUTH=1` | 4027 |
 
-`dev-server.ts` mounts the real `createChessRoutes`, `ChessRealtime` (in-process bus) and the
+`chess-dev-server.ts` mounts the real `createChessRoutes`, `ChessRealtime` (in-process bus) and the
 `ws` server. It replaces `POST /api/auth/exchange` with a stand-in that accepts only `e2e.<uid>`
 id tokens (the client's fake guest in `VITE_ONLINE_FAKE_AUTH=1` mode, which is ignored in
 production builds), and adds `POST /dev/drop-sockets` to simulate a network failure. To run it by
-hand: `API_JWT_SECRET=anything bun packages/api/src/games/chess/dev-server.ts`.
+hand: `API_JWT_SECRET=anything bun packages/api/scripts/chess-dev-server.ts`.
 
 ## What it proves
 

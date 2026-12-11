@@ -110,7 +110,7 @@ export const selectRating = (save: ChessSave): RatingView => ({
   k: kFactor(save.rating.ratedGames),
 });
 
-export interface MedallionView {
+interface MedallionView {
   readonly days: number;
   readonly piece: string;
   readonly earned: boolean;
@@ -129,7 +129,7 @@ export interface DailyView {
   readonly nextMedallion: number | null;
 }
 
-export const selectMedallions = (save: ChessSave): MedallionView[] =>
+const selectMedallions = (save: ChessSave): MedallionView[] =>
   MEDALLIONS.map((medallion) => ({
     ...medallion,
     earned: save.daily.streak.medallions.includes(medallion.days),
@@ -165,7 +165,7 @@ export const selectArchive = (save: ChessSave, today: LocalDate): ArchiveEntry[]
     return { date, key, result: save.daily.results[key] ?? null };
   });
 
-export interface ChapterStat {
+interface ChapterStat {
   readonly id: ChapterId;
   readonly name: string;
   readonly solved: number;
@@ -216,5 +216,3 @@ export const selectStatistics = (save: ChessSave, today: LocalDate): StatisticsV
     bestTimes,
   };
 };
-
-export const selectHistory = (save: ChessSave) => save.history;

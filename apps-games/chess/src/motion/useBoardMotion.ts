@@ -12,7 +12,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { squareOrigin } from "../board/layout";
 import { fadeCaptured, pulseCheck, slidePiece } from "./presets";
 
-export interface SlideLike {
+interface SlideLike {
   readonly from: Square;
   readonly to: Square;
   readonly key: number;

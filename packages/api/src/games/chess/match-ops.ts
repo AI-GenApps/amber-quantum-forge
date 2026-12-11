@@ -50,7 +50,7 @@ export const persist = async (tx: ChessTx, ctx: OpCtx, match: ChessMatchRecord):
   await tx.updateMatch(match.id, patch, ctx.now);
 };
 
-export const defaultNickname = (uid: string): string => {
+const defaultNickname = (uid: string): string => {
   let hash = 0;
   for (const char of uid) hash = (hash * 31 + char.charCodeAt(0)) % 10000;
   return `Player${String(hash).padStart(4, "0")}`;

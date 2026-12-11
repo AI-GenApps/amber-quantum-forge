@@ -3,9 +3,9 @@ import type { ChessApi } from "./net/api";
 import { ApiError } from "./net/http";
 import type { WireRoom, WireTicket, WireTimeControl } from "./wire";
 
-export type SearchPhase = "idle" | "searching" | "matched" | "expired" | "error";
+type SearchPhase = "idle" | "searching" | "matched" | "expired" | "error";
 
-export interface SearchState {
+interface SearchState {
   readonly phase: SearchPhase;
   readonly ticket: WireTicket | null;
   readonly matchId: string | null;
@@ -107,7 +107,7 @@ export const createSearch = (api: ChessApi): Search => {
   };
 };
 
-export interface RoomState {
+interface RoomState {
   readonly room: WireRoom | null;
   readonly matchId: string | null;
   readonly closed: "cancelled" | "expired" | null;

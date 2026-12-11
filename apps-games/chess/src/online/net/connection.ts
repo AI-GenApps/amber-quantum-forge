@@ -29,8 +29,8 @@ export type SocketFactory = (url: string, protocols?: string[]) => SocketPort;
  */
 export type ConnectionStatus = "connecting" | "live" | "reconnecting" | "polling" | "closed";
 
-export const BACKOFF_FIRST_MS = 1000;
-export const BACKOFF_MAX_MS = 30_000;
+const BACKOFF_FIRST_MS = 1000;
+const BACKOFF_MAX_MS = 30_000;
 /** Failed attempts (never reached `open`) before polling takes over. */
 export const FAILS_BEFORE_POLLING = 3;
 export const PING_EVERY_MS = 15_000;

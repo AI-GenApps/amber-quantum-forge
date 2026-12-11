@@ -23,9 +23,9 @@ export interface RealtimeHubOptions {
 }
 
 /** Postgres tail interval: the only cross-instance path without Redis, a safety net with it. */
-export const DEFAULT_TAIL_MS = 3_000;
-export const REDIS_TAIL_MS = 15_000;
-export const DEFAULT_LIFETIME_MS = 770_000;
+const DEFAULT_TAIL_MS = 3_000;
+const REDIS_TAIL_MS = 15_000;
+const DEFAULT_LIFETIME_MS = 770_000;
 const MAX_TIMER_MS = 2 ** 31 - 1;
 
 /** One match on this instance: its sockets, bus subscription and server-side timers. */

@@ -3,9 +3,9 @@ import { legalCaptures, legalMoves } from "../movegen";
 import { makeMove, unmakeMove } from "../position";
 import { type Color, type Move, MoveFlag, type Position } from "../types";
 
-export const PIECE_VALUES: readonly number[] = [0, 100, 320, 330, 500, 900, 0];
+const PIECE_VALUES: readonly number[] = [0, 100, 320, 330, 500, 900, 0];
 
-export const MATE_SCORE = 100000;
+const MATE_SCORE = 100000;
 const QUIESCENCE_PLIES = 10;
 
 export const balance = (board: Uint8Array, solver: Color): number => {

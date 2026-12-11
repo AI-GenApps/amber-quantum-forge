@@ -29,9 +29,6 @@ export const profileToWire = (player: ChessPlayerRecord): ChessProfileWire => ({
   provisional: player.games < PROVISIONAL_GAMES,
 });
 
-const uidOfColor = (match: ChessMatchRecord, color: ChessColor | null): string | null =>
-  color === null ? null : color === "white" ? match.whiteUid : match.blackUid;
-
 const colorForUid = (match: ChessMatchRecord, uid: string | null): ChessColor | null =>
   uid === null ? null : colorOf(match, uid);
 
@@ -84,8 +81,6 @@ export const matchToWire = async (
     createdAt: match.createdAt.toISOString(),
   };
 };
-
-export { uidOfColor };
 
 export const roomToWire = async (
   tx: ChessTx,

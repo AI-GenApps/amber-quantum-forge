@@ -21,9 +21,9 @@ import type { Services } from "../services";
 
 export const QA_MARKER = "ch-dev-qa-helper-v1";
 
-export const QA_MAX_RATING = 3000;
-export const QA_MAX_STREAK = 999;
-export const QA_MAX_PLIES = 240;
+const QA_MAX_RATING = 3000;
+const QA_MAX_STREAK = 999;
+const QA_MAX_PLIES = 240;
 
 export interface QaOverrides {
   reset: boolean;

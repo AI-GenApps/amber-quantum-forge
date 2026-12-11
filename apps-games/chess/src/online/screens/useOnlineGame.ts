@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import { useApp } from "../../app/AppContext";
 import { useSignalValue } from "../../app/hooks";
 import { useNow } from "../../game/useNow";
-import { boardFor, colorNumber, type OnlineBoard, squaresOf } from "../board-view";
+import { boardFor, type OnlineBoard, squaresOf } from "../board-view";
 import type { OnlineSession, SessionState } from "../session-types";
 
 export interface OnlineGame {
@@ -59,5 +59,3 @@ export const useOnlineGame = (matchId: string): OnlineGame => {
 
   return { session, state, board, slide, now };
 };
-
-export { colorNumber };

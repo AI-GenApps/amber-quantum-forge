@@ -1,4 +1,4 @@
-export const ICON_PATHS = {
+const ICON_PATHS = {
   back: "M15 5l-7 7 7 7",
   menu: "M4 7h16M4 12h16M4 17h16",
   undo: "M9 6L4 11l5 5M4 11h9a6 6 0 010 12h-2",

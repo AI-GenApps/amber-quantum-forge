@@ -104,7 +104,7 @@ export interface WireTicket {
   readonly expiresAt: string;
 }
 
-export type WireEventType =
+type WireEventType =
   | "started"
   | "move"
   | "ended"

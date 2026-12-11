@@ -6,7 +6,7 @@ import type { ChessSave } from "./types";
 
 export const AUTOSAVE_DELAY_MS = 400;
 
-export type SaveListener = (save: ChessSave) => void;
+type SaveListener = (save: ChessSave) => void;
 
 export interface ChessStore {
   get(): ChessSave;

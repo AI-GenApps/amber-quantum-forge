@@ -11,7 +11,7 @@ import {
   type Square,
 } from "@web-games/chess-core";
 
-export interface DragState {
+interface DragState {
   readonly from: Square;
   readonly active: boolean;
   readonly wasSelected: boolean;
@@ -63,7 +63,7 @@ const ownsSquare = (ctx: InputContext, square: Square): boolean => {
   return ctx.selectableColor !== null && piece !== 0 && pieceColor(piece) === ctx.selectableColor;
 };
 
-export const castleTargetViaRook = (
+const castleTargetViaRook = (
   ctx: InputContext,
   from: Square,
   rookSquare: Square,
@@ -84,7 +84,7 @@ export const destinationsOf = (legal: readonly Move[], from: Square | null): Squ
   return [...seen];
 };
 
-export const resolveMove = (ctx: InputContext, from: Square, to: Square): InputEffect => {
+const resolveMove = (ctx: InputContext, from: Square, to: Square): InputEffect => {
   let candidates = ctx.legal.filter((move) => move.from === from && move.to === to);
   if (candidates.length === 0) {
     const via = castleTargetViaRook(ctx, from, to);

@@ -9,7 +9,7 @@ import { INFINITY, MATE, MATE_BOUND, MAX_PLY, type SearchConfig, type SearchStat
 import { createTable, probe, store, TT_EXACT, TT_LOWER, TT_UPPER } from "./tt";
 
 export type { SearchConfig } from "./state";
-export { INFINITY, MATE } from "./state";
+export { MATE } from "./state";
 
 export interface RootScore {
   readonly move: Move;

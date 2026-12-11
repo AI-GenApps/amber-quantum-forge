@@ -1,4 +1,4 @@
-export type SignalListener<T> = (value: T) => void;
+type SignalListener<T> = (value: T) => void;
 
 export interface Signal<T> {
   get(): T;

@@ -21,9 +21,9 @@ import type { FeedbackEvent } from "../feedback/feedback";
 import { createSignal, type Signal } from "../state/signal";
 import { t } from "../strings";
 
-export type PuzzleStatus = "playing" | "solved" | "showing";
+type PuzzleStatus = "playing" | "solved" | "showing";
 
-export interface PuzzleView {
+interface PuzzleView {
   readonly position: Position;
   readonly legal: readonly Move[];
   readonly lastMove: { readonly from: Square; readonly to: Square } | null;

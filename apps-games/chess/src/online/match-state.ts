@@ -12,7 +12,7 @@ import type {
   WireTimeControl,
 } from "./wire";
 
-export interface ChatEntry {
+interface ChatEntry {
   readonly seq: number;
   readonly by: WireColor;
   readonly phrase: ChatPhrase;

@@ -29,7 +29,7 @@ export const MUSIC_FILE = "calm-loop.mp3";
 export const MUSIC_BUS_VOLUME = 0.35;
 export const MUSIC_FADE_MS = 1200;
 
-export const AUDIO_BASE = "/audio/";
+const AUDIO_BASE = "/audio/";
 
 export const audioUrl = (file: string): string => `${AUDIO_BASE}${file}`;
 

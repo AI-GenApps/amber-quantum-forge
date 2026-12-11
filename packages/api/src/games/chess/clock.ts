@@ -14,7 +14,7 @@ export interface ClockState {
   turnStartedAt: number;
 }
 
-export const isTimed = (baseSeconds: number): boolean => baseSeconds > 0;
+const isTimed = (baseSeconds: number): boolean => baseSeconds > 0;
 export const clockRunning = (baseSeconds: number, ply: number): boolean =>
   isTimed(baseSeconds) && ply >= 2;
 

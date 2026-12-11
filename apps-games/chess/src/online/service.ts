@@ -11,7 +11,7 @@ import { createOnlineSession } from "./session";
 import type { OnlineSession } from "./session-types";
 import type { WireProfile } from "./wire";
 
-export interface ProfileState {
+interface ProfileState {
   readonly status: "idle" | "loading" | "ready" | "error";
   readonly profile: WireProfile | null;
   /** The server still holds its generated `PlayerNNNN` name. */
@@ -48,7 +48,7 @@ export interface OnlineDeps {
   readonly inviteOrigin?: string | null;
 }
 
-export const NICKNAME_MIN = 3;
+const NICKNAME_MIN = 3;
 export const NICKNAME_MAX = 20;
 const GENERATED_NAME = /^Player\d{4}$/;
 

@@ -2,7 +2,7 @@
 /// (WebSocket) stack on an in-memory store, with a stand-in for `POST /api/auth/exchange`.
 /// Used by the Playwright E2E of `apps-games/chess` (`e2e/`); no database, Redis or Firebase.
 ///
-///   API_JWT_SECRET=dev-secret bun packages/api/src/games/chess/dev-server.ts
+///   API_JWT_SECRET=dev-secret bun packages/api/scripts/chess-dev-server.ts
 ///
 /// Environment: `CHESS_DEV_PORT` (default 4101), `CHESS_DEV_HOST` (127.0.0.1),
 /// `CHESS_DEV_EXPIRES_IN` (seconds the exchange tells clients their token lives, default 21600).
@@ -13,11 +13,11 @@ import { randomBytes } from "node:crypto";
 import { createServer, type IncomingMessage } from "node:http";
 import { Hono } from "hono";
 import { WebSocketServer } from "ws";
-import { signAccessToken } from "../../lib/jwt";
-import { InMemoryChessStore } from "./memory-store";
-import { ChessRealtime, InProcessBus, WS_SUBPROTOCOL } from "./realtime";
-import { createChessRoutes } from "./routes";
-import { ChessService } from "./service";
+import { InMemoryChessStore } from "../src/games/chess/memory-store";
+import { ChessRealtime, InProcessBus, WS_SUBPROTOCOL } from "../src/games/chess/realtime";
+import { createChessRoutes } from "../src/games/chess/routes";
+import { ChessService } from "../src/games/chess/service";
+import { signAccessToken } from "../src/lib/jwt";
 
 const host = process.env.CHESS_DEV_HOST ?? "127.0.0.1";
 const port = Number(process.env.CHESS_DEV_PORT ?? "4101");

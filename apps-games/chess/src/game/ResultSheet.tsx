@@ -29,7 +29,7 @@ export const resultTitle = (finished: FinishedView, vsAi: boolean, humanWhite: b
 
 export const deltaText = (delta: number): string => (delta > 0 ? `+${delta}` : String(delta));
 
-export const isWin = (finished: FinishedView | null, vsAi: boolean, humanWhite: boolean): boolean =>
+const isWin = (finished: FinishedView | null, vsAi: boolean, humanWhite: boolean): boolean =>
   finished !== null &&
   finished.token !== "1/2-1/2" &&
   (!vsAi || finished.token === (humanWhite ? "1-0" : "0-1"));

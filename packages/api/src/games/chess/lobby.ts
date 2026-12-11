@@ -23,7 +23,7 @@ export interface LobbyEnv {
 const pick = (random: () => number, size: number): number =>
   Math.min(size - 1, Math.floor(random() * size));
 
-export const newRoomCode = (random: () => number): string => {
+const newRoomCode = (random: () => number): string => {
   let code = "";
   for (let i = 0; i < ROOM_CODE_LENGTH; i++) {
     code += ROOM_CODE_ALPHABET.charAt(pick(random, ROOM_CODE_ALPHABET.length));

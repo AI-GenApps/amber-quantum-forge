@@ -27,7 +27,7 @@ export interface AiRunner {
   evaluateForAi(input: ThinkInput): number;
 }
 
-export const moveSeed = (seed: number, ply: number): number =>
+const moveSeed = (seed: number, ply: number): number =>
   (Math.imul(ply + 1, 0x9e3779b1) ^ seed) >>> 0;
 
 export const createAiRunner = (

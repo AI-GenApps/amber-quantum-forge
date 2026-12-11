@@ -38,9 +38,6 @@ export const advance = (step: OnboardingStep, action: OnboardingAction): Onboard
   return step;
 };
 
-export const isGuided = (step: OnboardingStep): step is "move" | "mate" =>
-  step === "move" || step === "mate";
-
 export const guidedIdOf = (step: OnboardingStep): GuidedId | null =>
   step === "move" || step === "moved"
     ? "move"

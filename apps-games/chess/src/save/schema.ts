@@ -14,7 +14,7 @@ import {
 } from "./sections";
 import { type ChessSave, SAVE_KEY, SAVE_VERSION, type SaveSettings } from "./types";
 
-export { defaultSave, defaultSettings } from "./defaults";
+export { defaultSave } from "./defaults";
 export * from "./types";
 
 const readSettings = (value: unknown, unlocked: ChessSave["unlocked"]): SaveSettings => {

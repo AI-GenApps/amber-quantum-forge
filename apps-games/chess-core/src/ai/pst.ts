@@ -74,6 +74,3 @@ export const KING_END: readonly Int16Array[] = [
   build(KING_END_TABLE, WHITE),
   build(KING_END_TABLE, BLACK),
 ];
-
-export const pstValue = (color: number, type: number, square: number): number =>
-  PST[color]?.[type]?.[square] ?? 0;

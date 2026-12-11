@@ -1,11 +1,9 @@
 /// Wire and domain types for the online chess backend. See
 /// `docs-internal/architecture/chess-online.md`.
 
-export const CHESS_APP_ID = "chess" as const;
-
 export type ChessColor = "white" | "black";
 export type ChessResult = "1-0" | "0-1" | "1/2-1/2";
-export type ChessMatchStatus = "active" | "finished" | "aborted";
+type ChessMatchStatus = "active" | "finished" | "aborted";
 export type ChessMatchOrigin = "quickmatch" | "room" | "rematch";
 
 export type ChessEndReason =
@@ -30,15 +28,6 @@ export interface ChessTimeControl {
 /** Limits for custom controls (the presets all sit inside them). */
 export const MAX_BASE_SECONDS = 3 * 60 * 60;
 export const MAX_INCREMENT_SECONDS = 60;
-
-export const TIME_CONTROL_PRESETS: readonly ChessTimeControl[] = [
-  { baseSeconds: 60, incrementSeconds: 0 },
-  { baseSeconds: 120, incrementSeconds: 1 },
-  { baseSeconds: 180, incrementSeconds: 2 },
-  { baseSeconds: 300, incrementSeconds: 0 },
-  { baseSeconds: 600, incrementSeconds: 0 },
-  { baseSeconds: 900, incrementSeconds: 10 },
-];
 
 /** Initial Elo rating of an online player and its floor. */
 export const START_RATING = 1200;
@@ -132,7 +121,7 @@ export interface ChessMatchRecord extends ChessTimeControl {
   updatedAt: Date;
 }
 
-export type ChessRoomStatus = "open" | "matched" | "cancelled" | "expired";
+type ChessRoomStatus = "open" | "matched" | "cancelled" | "expired";
 export type ChessHostColor = ChessColor | "random";
 
 export interface ChessRoomRecord extends ChessTimeControl {
@@ -147,7 +136,7 @@ export interface ChessRoomRecord extends ChessTimeControl {
   createdAt: Date;
 }
 
-export type ChessTicketStatus = "waiting" | "matched" | "cancelled" | "expired";
+type ChessTicketStatus = "waiting" | "matched" | "cancelled" | "expired";
 
 export interface ChessTicketRecord extends ChessTimeControl {
   id: string;

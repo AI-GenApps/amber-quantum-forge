@@ -3,8 +3,7 @@ import { readOnlineConfig } from "./config";
 import type { SocketPort } from "./net/connection";
 import { createOnline, type OnlineServices } from "./service";
 
-export { type OnlineConfig, readOnlineConfig } from "./config";
-export { createOnline, type OnlineDeps, type OnlineServices } from "./service";
+export type { OnlineServices } from "./service";
 
 const randomId = (): string => {
   const bytes = new Uint8Array(12);

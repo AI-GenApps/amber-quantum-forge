@@ -3,7 +3,7 @@ const channel = (hex: string, offset: number): number => {
   return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
 };
 
-export const luminance = (hex: string): number =>
+const luminance = (hex: string): number =>
   0.2126 * channel(hex, 1) + 0.7152 * channel(hex, 3) + 0.0722 * channel(hex, 5);
 
 export const contrastRatio = (a: string, b: string): number => {

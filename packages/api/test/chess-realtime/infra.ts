@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 /// Everything binds 127.0.0.1 on random ports and is removed afterwards.
 
 const here = dirname(fileURLToPath(import.meta.url));
-export const API_DIR = resolve(here, "../..");
+const API_DIR = resolve(here, "../..");
 export const REPO_ROOT = resolve(API_DIR, "../..");
 
 const BIN_DIRS = [
@@ -22,7 +22,7 @@ const BIN_DIRS = [
   "/usr/lib/postgresql/17/bin",
 ];
 
-export function findBinary(name: string): string {
+function findBinary(name: string): string {
   const dirs = [...(process.env.PATH ?? "").split(":"), ...BIN_DIRS];
   for (const dir of dirs) {
     const candidate = join(dir, name);
@@ -44,7 +44,7 @@ function postgresBinDir(): string {
   );
 }
 
-export async function freePort(): Promise<number> {
+async function freePort(): Promise<number> {
   return new Promise((resolvePort, reject) => {
     const probe = createServer();
     probe.once("error", reject);

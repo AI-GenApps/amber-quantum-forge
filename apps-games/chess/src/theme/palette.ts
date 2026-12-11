@@ -19,5 +19,3 @@ export const PALETTE = {
   danger: "#FF8F7A",
   success: "#7FD1AE",
 } as const;
-
-export type PaletteName = keyof typeof PALETTE;

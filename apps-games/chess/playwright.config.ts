@@ -24,7 +24,7 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
   webServer: [
     {
-      command: "bun ../../packages/api/src/games/chess/dev-server.ts",
+      command: "bun ../../packages/api/scripts/chess-dev-server.ts",
       url: `${API}/dev/health`,
       reuseExistingServer: false,
       timeout: 60_000,

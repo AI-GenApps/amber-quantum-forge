@@ -19,12 +19,12 @@ export type NoticeKind =
   | "chat-limit"
   | "error";
 
-export interface SessionNotice {
+interface SessionNotice {
   readonly id: number;
   readonly kind: NoticeKind;
 }
 
-export type SessionFatal = "not-a-player" | "not-found" | "unreachable";
+type SessionFatal = "not-a-player" | "not-found" | "unreachable";
 
 export interface SessionState {
   readonly match: OnlineMatch | null;

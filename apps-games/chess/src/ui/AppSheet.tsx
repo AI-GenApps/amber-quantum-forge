@@ -2,10 +2,10 @@ import { Sheet, type SheetProps } from "@web-games/kit";
 import { useEffect, useRef } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 
-export const FOCUSABLE =
+const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export const trapTab = (event: KeyboardEvent, dialog: HTMLElement | null): void => {
+const trapTab = (event: KeyboardEvent, dialog: HTMLElement | null): void => {
   if (event.key !== "Tab" || dialog === null) return;
   const items = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)];
   const first = items[0];

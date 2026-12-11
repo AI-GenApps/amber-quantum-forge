@@ -4,7 +4,7 @@ import { useCelebrate } from "../motion/hooks";
 import { t } from "../strings";
 import { AppSheet } from "../ui/AppSheet";
 
-export const unlockLine = (unlock: Unlock): string =>
+const unlockLine = (unlock: Unlock): string =>
   unlock.kind === "chapter"
     ? t("unlock.chapter", { name: unlock.name })
     : unlock.kind === "board"

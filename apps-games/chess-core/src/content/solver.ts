@@ -71,10 +71,10 @@ const secondary = (position: Position): number => {
 const memoKey = (position: Position): number =>
   (position.hash >>> 0) * 2097152 + (secondary(position) & 0x1fffff);
 
-export const isMated = (position: Position): boolean =>
+const isMated = (position: Position): boolean =>
   isCheck(position) && legalMoves(position).length === 0;
 
-export const isStalemated = (position: Position): boolean =>
+const isStalemated = (position: Position): boolean =>
   !isCheck(position) && legalMoves(position).length === 0;
 
 export const drawNow = (context: SolverContext, position: Position): boolean => {
@@ -119,7 +119,7 @@ export const achievedByMove = (
   }
 };
 
-export const orderMoves = (position: Position, moves: Move[]): Move[] => {
+const orderMoves = (position: Position, moves: Move[]): Move[] => {
   const score = (move: Move): number => {
     let value = 0;
     if (move.promotion) value += 50 + move.promotion;
@@ -196,7 +196,7 @@ export const solverTurn = (
   return result;
 };
 
-export const opponentTurn = (
+const opponentTurn = (
   context: SolverContext,
   position: Position,
   left: number,

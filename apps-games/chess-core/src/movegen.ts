@@ -153,7 +153,7 @@ export const generateMoves = (
   return out;
 };
 
-export const leavesKingSafe = (position: Position, move: Move): boolean => {
+const leavesKingSafe = (position: Position, move: Move): boolean => {
   const mover = position.turn;
   const undo = makeMove(position, move);
   const safe = !isSquareAttacked(
