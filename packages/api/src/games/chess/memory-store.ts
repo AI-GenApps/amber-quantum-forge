@@ -1,0 +1,221 @@
+import type {
+  ChessEventType,
+  ChessMatchEvent,
+  ChessMatchRecord,
+  ChessPlayerRecord,
+  ChessRoomRecord,
+  ChessTicketRecord,
+} from "./contracts";
+import type { ChessStore, ChessTx, NewChessEvent } from "./store";
+
+interface State {
+  players: Map<string, ChessPlayerRecord>;
+  matches: Map<string, ChessMatchRecord>;
+  events: Map<string, ChessMatchEvent[]>;
+  rooms: Map<string, ChessRoomRecord>;
+  tickets: Map<string, ChessTicketRecord>;
+}
+
+const emptyState = (): State => ({
+  players: new Map(),
+  matches: new Map(),
+  events: new Map(),
+  rooms: new Map(),
+  tickets: new Map(),
+});
+
+/** In-memory store: one transaction at a time, rolled back (via snapshot) when `fn` throws. */
+export class InMemoryChessStore implements ChessStore {
+  private state = emptyState();
+  private queue: Promise<unknown> = Promise.resolve();
+
+  transact<T>(fn: (tx: ChessTx) => Promise<T>): Promise<T> {
+    const run = async (): Promise<T> => {
+      const snapshot = structuredClone(this.state);
+      try {
+        return await fn(new MemoryTx(this.state));
+      } catch (error) {
+        this.state = snapshot;
+        throw error;
+      }
+    };
+    const result = this.queue.then(run, run);
+    this.queue = result.catch(() => undefined);
+    return result;
+  }
+
+  /** Test helper: direct read access without a transaction. */
+  snapshot(): State {
+    return structuredClone(this.state);
+  }
+}
+
+class MemoryTx implements ChessTx {
+  constructor(private readonly state: State) {}
+
+  async getPlayer(uid: string) {
+    const row = this.state.players.get(uid);
+    return row ? { ...row } : null;
+  }
+
+  /** The memory store serialises whole transactions, so no row lock is needed. */
+  getPlayerForUpdate(uid: string) {
+    return this.getPlayer(uid);
+  }
+
+  async insertPlayerIfMissing(player: ChessPlayerRecord) {
+    const existing = this.state.players.get(player.uid);
+    if (existing) return { ...existing };
+    this.state.players.set(player.uid, { ...player });
+    return { ...player };
+  }
+
+  async updatePlayer(
+    uid: string,
+    patch: Partial<Pick<ChessPlayerRecord, "nickname" | "rating" | "games">>,
+    now: Date,
+  ) {
+    const row = this.state.players.get(uid);
+    if (row) this.state.players.set(uid, { ...row, ...patch, updatedAt: now });
+  }
+
+  async getMatch(id: string) {
+    const row = this.state.matches.get(id);
+    return row ? { ...row } : null;
+  }
+
+  async insertMatch(match: ChessMatchRecord) {
+    if (this.state.matches.has(match.id)) throw new Error("duplicate chess match id");
+    this.state.matches.set(match.id, { ...match });
+    this.state.events.set(match.id, []);
+  }
+
+  async updateMatch(id: string, patch: Partial<ChessMatchRecord>, now: Date) {
+    const row = this.state.matches.get(id);
+    if (row) this.state.matches.set(id, { ...row, ...patch, updatedAt: now });
+  }
+
+  async listActiveMatchesFor(uid: string, limit: number) {
+    return Array.from(this.state.matches.values())
+      .filter((m) => m.status === "active" && (m.whiteUid === uid || m.blackUid === uid))
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, limit)
+      .map((m) => ({ ...m }));
+  }
+
+  async listDueMatches(now: Date, limit: number) {
+    return Array.from(this.state.matches.values())
+      .filter((m) => m.status === "active" && m.deadlineAt && m.deadlineAt <= now)
+      .sort((a, b) => (a.deadlineAt?.getTime() ?? 0) - (b.deadlineAt?.getTime() ?? 0))
+      .slice(0, limit)
+      .map((m) => ({ ...m }));
+  }
+
+  async appendEvent(matchId: string, seq: number, event: NewChessEvent, now: Date) {
+    const log = this.state.events.get(matchId);
+    if (!log) throw new Error("unknown chess match");
+    const last = log[log.length - 1]?.seq ?? 0;
+    if (seq !== last + 1) throw new Error(`chess event seq conflict: ${seq} after ${last}`);
+    if (event.clientId && log.some((e) => e.clientId === event.clientId)) {
+      throw new Error("duplicate chess client id");
+    }
+    const row: ChessMatchEvent = {
+      matchId,
+      seq,
+      type: event.type,
+      actorUid: event.actorUid,
+      clientId: event.clientId ?? null,
+      payload: event.payload,
+      createdAt: now.toISOString(),
+    };
+    log.push(row);
+    return { ...row };
+  }
+
+  async listEvents(matchId: string, afterSeq: number, limit: number) {
+    return (this.state.events.get(matchId) ?? [])
+      .filter((e) => e.seq > afterSeq)
+      .slice(0, limit)
+      .map((e) => ({ ...e }));
+  }
+
+  async findEventByClientId(matchId: string, clientId: string) {
+    const row = (this.state.events.get(matchId) ?? []).find((e) => e.clientId === clientId);
+    return row ? { ...row } : null;
+  }
+
+  async countEvents(matchId: string, type: ChessEventType, actorUid: string) {
+    return (this.state.events.get(matchId) ?? []).filter(
+      (e) => e.type === type && e.actorUid === actorUid,
+    ).length;
+  }
+
+  async getRoom(code: string) {
+    const row = this.state.rooms.get(code);
+    return row ? { ...row } : null;
+  }
+
+  async insertRoom(room: ChessRoomRecord) {
+    if (this.state.rooms.has(room.code)) throw new Error("duplicate chess room code");
+    this.state.rooms.set(room.code, { ...room });
+  }
+
+  async updateRoom(code: string, patch: Partial<ChessRoomRecord>) {
+    const row = this.state.rooms.get(code);
+    if (row) this.state.rooms.set(code, { ...row, ...patch });
+  }
+
+  async listExpiredRooms(now: Date, limit: number) {
+    return Array.from(this.state.rooms.values())
+      .filter((r) => r.status === "open" && r.expiresAt <= now)
+      .slice(0, limit)
+      .map((r) => ({ ...r }));
+  }
+
+  async getTicket(id: string) {
+    const row = this.state.tickets.get(id);
+    return row ? { ...row } : null;
+  }
+
+  async insertTicket(ticket: ChessTicketRecord) {
+    this.state.tickets.set(ticket.id, { ...ticket });
+  }
+
+  async updateTicket(id: string, patch: Partial<ChessTicketRecord>, now: Date) {
+    const row = this.state.tickets.get(id);
+    if (row) this.state.tickets.set(id, { ...row, ...patch, updatedAt: now });
+  }
+
+  async listWaitingTicketsFor(uid: string) {
+    return Array.from(this.state.tickets.values())
+      .filter((t) => t.uid === uid && t.status === "waiting")
+      .map((t) => ({ ...t }));
+  }
+
+  async listWaitingTickets(
+    control: { baseSeconds: number; incrementSeconds: number; rated: boolean },
+    excludeUid: string | null,
+    limit: number,
+  ) {
+    return Array.from(this.state.tickets.values())
+      .filter(
+        (t) =>
+          t.status === "waiting" &&
+          t.baseSeconds === control.baseSeconds &&
+          t.incrementSeconds === control.incrementSeconds &&
+          t.rated === control.rated &&
+          t.uid !== excludeUid,
+      )
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .slice(0, limit)
+      .map((t) => ({ ...t }));
+  }
+
+  async listAllWaitingTickets(limit: number) {
+    return Array.from(this.state.tickets.values())
+      .filter((t) => t.status === "waiting")
+      .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
+      .slice(0, limit)
+      .map((t) => ({ ...t }));
+  }
+}

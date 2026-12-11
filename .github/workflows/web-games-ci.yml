@@ -17,6 +17,14 @@ on:
       - "apps-games/dress-rehearsal-core/**"
       - "apps-games/lost-parcel-desk/**"
       - "apps-games/lost-parcel-desk-core/**"
+      - "apps-games/chess/**"
+      - "apps-games/chess-core/**"
+      - "packages/api/src/games/chess/**"
+      - "packages/api/test/**"
+      - "packages/db/src/schema.ts"
+      - "packages/db/src/schema-chess.ts"
+      - "packages/db/migrations/**"
+      - "apps/web/app/api/chess/**"
       - "bun.lock"
       - "package.json"
       - ".github/workflows/web-games-ci.yml"
@@ -36,6 +44,14 @@ on:
       - "apps-games/dress-rehearsal-core/**"
       - "apps-games/lost-parcel-desk/**"
       - "apps-games/lost-parcel-desk-core/**"
+      - "apps-games/chess/**"
+      - "apps-games/chess-core/**"
+      - "packages/api/src/games/chess/**"
+      - "packages/api/test/**"
+      - "packages/db/src/schema.ts"
+      - "packages/db/src/schema-chess.ts"
+      - "packages/db/migrations/**"
+      - "apps/web/app/api/chess/**"
       - "bun.lock"
       - "package.json"
       - ".github/workflows/web-games-ci.yml"
@@ -70,3 +86,56 @@ jobs:
       - run: bun run web-games:typecheck
       - run: bun run web-games:test
       - run: bun run web-games:build
+
+  # Chess online backend: the @repo/api suite (chess routes, service, clocks, ratings, realtime
+  # protocol and Redis bus on an in-process fake) plus the Drizzle adapter on a real PostgreSQL.
+  chess_api:
+    name: Chess API tests (PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16.15
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: chess_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d chess_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/chess_ci
+      CHESS_TEST_DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/chess_ci
+      # @repo/api throws at import without it; CI-only value.
+      API_JWT_SECRET: ci-build-only-placeholder
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Read the Bun version from package.json
+        id: bun
+        run: echo "version=$(node -p "require('./package.json').packageManager.replace(/^bun@/, '')")" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: ${{ steps.bun.outputs.version }}
+      - run: bun install --frozen-lockfile
+      # Applies the committed migrations (including the chess tables) to the throwaway CI database only.
+      - name: Apply migrations to the CI database
+        run: bun run --cwd packages/db db:migrate
+      - name: Typecheck API
+        run: bun run --filter @repo/api typecheck
+      - name: Chess core tests
+        run: bun run --filter @web-games/chess-core test
+      - name: API tests (chess routes, clocks, ratings, realtime, Drizzle on PostgreSQL)
+        run: bun run --filter @repo/api test
+      # The two-process Redis integration test starts its own redis-server and PostgreSQL cluster,
+      # so a service container cannot feed it. It is skipped on purpose here (the test logs
+      # "[chess-realtime] SKIPPED"); run `bun run --cwd packages/api test:realtime` locally with
+      # redis-server and PostgreSQL 16 binaries before an online launch.
+      - name: Note the skipped Redis integration test
+        run: echo "chess-realtime Redis integration test skipped in CI (REDIS_INTEGRATION unset); see open-questions Q27."

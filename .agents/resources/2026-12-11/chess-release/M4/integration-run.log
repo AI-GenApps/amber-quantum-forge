@@ -1,0 +1,13 @@
+$ REDIS_INTEGRATION=1 vitest run --config test/chess-realtime/vitest.config.ts
+
+ RUN  v2.1.9 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-chess/packages/api
+
+ ✓ test/chess-realtime/chess-realtime.integration.test.ts (3 tests) 4586ms
+   ✓ chess realtime across two server processes with Redis > serves state without Redis (single-instance fallback) from the same code 3185ms
+ ✓ test/chess-realtime/route.test.ts (3 tests) 14ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  05:00:16
+   Duration  5.34s (transform 214ms, setup 7ms, collect 473ms, tests 4.60s, environment 0ms, prepare 56ms)
+

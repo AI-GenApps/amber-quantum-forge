@@ -1,0 +1,10 @@
+Production Next.js build (turbo run build --filter=./apps/web) started with `next start -p 4011`,
+DATABASE_URL = throwaway local PostgreSQL 16 (127.0.0.1:54329) with migration 0013 applied. No remote database touched.
+
+GET  /api/games/chess/profile (no token)        -> 401 {"error":{"code":"chess_authentication_required",...}}
+PUT  /api/games/chess/profile {"nickname":...}  -> {"profile":{"uid":"smoke-a","nickname":"Smoke A","rating":1200,"games":0,"provisional":true}}
+POST /api/games/chess/rooms 180+2 white          -> 201 room PYTFPA (invite payload, expires +15 min)
+POST /api/games/chess/rooms/PYTFPA/join (guest)  -> match created
+POST /api/games/chess/matches/:id/move e2e4      -> match seq 2, moves [e2e4]
+GET  /api/games/chess/cron/sweep-timeouts (none) -> 401
+GET  .../cron/sweep-timeouts Bearer CRON_SECRET  -> {"timedOut":0,"paired":0,"expiredTickets":0,"expiredRooms":0}

@@ -1,0 +1,183 @@
+import { Button, systemPrefersReducedMotion, useCurrentScreen } from "@web-games/kit";
+import { useEffect, useRef, useState } from "preact/hooks";
+import { LiveRegion } from "../a11y/LiveRegion";
+import { ArchiveScreen } from "../daily/ArchiveScreen";
+import { DailyPlayScreen } from "../daily/DailyPlayScreen";
+import { DailyScreen } from "../daily/DailyScreen";
+import { GameScreen } from "../game/GameScreen";
+import { HowToScreen } from "../howto/HowToScreen";
+import { OnboardingScreen } from "../onboarding/OnboardingScreen";
+import { LobbyScreen } from "../online/screens/LobbyScreen";
+import { OnlineGameScreen } from "../online/screens/OnlineGameScreen";
+import { RoomScreen } from "../online/screens/RoomScreen";
+import { ChaptersScreen } from "../puzzles/ChaptersScreen";
+import { PuzzleListScreen } from "../puzzles/PuzzleListScreen";
+import { PuzzleScreen } from "../puzzles/PuzzleScreen";
+import { AboutScreen } from "../screens/AboutScreen";
+import { BootScreen } from "../screens/BootScreen";
+import { HistoryScreen } from "../screens/HistoryScreen";
+import { HomeScreen } from "../screens/HomeScreen";
+import { PlaySetupScreen } from "../screens/PlaySetupScreen";
+import { ReplayScreen } from "../screens/ReplayScreen";
+import { SettingsScreen } from "../screens/SettingsScreen";
+import { StatisticsScreen } from "../screens/StatisticsScreen";
+import { t } from "../strings";
+import { injectGameStyles } from "../theme/styles";
+import { applyGameTheme } from "../theme/tokens";
+import { AppSheet } from "../ui/AppSheet";
+import { AppContext, type AppEnv, useApp } from "./AppContext";
+import { useSettingsView } from "./hooks";
+
+function Outlet() {
+  const { router } = useApp();
+  const screen = useCurrentScreen(router);
+  switch (screen.name) {
+    case "boot":
+      return <BootScreen />;
+    case "onboarding":
+      return <OnboardingScreen />;
+    case "home":
+      return <HomeScreen />;
+    case "setup":
+      return <PlaySetupScreen mode={screen.params.mode} />;
+    case "game":
+      return <GameScreen route={screen.params} />;
+    case "chapters":
+      return <ChaptersScreen />;
+    case "puzzleList":
+      return <PuzzleListScreen chapter={screen.params.chapter} />;
+    case "puzzle":
+      return <PuzzleScreen id={screen.params.id} />;
+    case "daily":
+      return <DailyScreen />;
+    case "dailyPlay":
+      return <DailyPlayScreen date={screen.params.date} />;
+    case "archive":
+      return <ArchiveScreen />;
+    case "stats":
+      return <StatisticsScreen />;
+    case "history":
+      return <HistoryScreen />;
+    case "replay":
+      return <ReplayScreen id={screen.params.id} />;
+    case "settings":
+      return <SettingsScreen />;
+    case "howto":
+      return <HowToScreen page={screen.params.page} />;
+    case "online":
+      return <LobbyScreen joinCode={screen.params?.joinCode} />;
+    case "onlineRoom":
+      return <RoomScreen route={screen.params} />;
+    case "onlineGame":
+      return <OnlineGameScreen matchId={screen.params.matchId} />;
+    default:
+      return <AboutScreen />;
+  }
+}
+
+function ExitSheet({ open, onClose }: { readonly open: boolean; readonly onClose: () => void }) {
+  const { exitApp } = useApp();
+  return (
+    <AppSheet open={open} onClose={onClose} title={t("home.exitTitle")} variant="modal">
+      <p class="ch-body">{t("home.exitBody")}</p>
+      <div class="ch-actions">
+        <Button variant="secondary" onClick={onClose}>
+          {t("common.cancel")}
+        </Button>
+        <Button variant="danger" onClick={exitApp}>
+          {t("home.exitConfirm")}
+        </Button>
+      </div>
+    </AppSheet>
+  );
+}
+
+function Shell() {
+  const env = useApp();
+  const { router, lifecycle, motion, services, audio, haptics, feedback, announcer } = env;
+  const screen = useCurrentScreen(router);
+  const settings = useSettingsView();
+  const [exitOpen, setExitOpen] = useState(false);
+  const outlet = useRef<HTMLDivElement>(null);
+  const token = useRef({ entry: screen, key: 0 });
+  if (token.current.entry !== screen) token.current = { entry: screen, key: token.current.key + 1 };
+  const reduced =
+    services.settings.effectiveReducedMotion(systemPrefersReducedMotion()) ||
+    settings.reducedMotion;
+
+  useEffect(() => {
+    injectGameStyles();
+  }, []);
+
+  useEffect(() => applyGameTheme(settings.highContrast, reduced), [settings.highContrast, reduced]);
+
+  useEffect(() => {
+    audio.syncSettings({ sound: settings.sound, music: settings.music });
+    haptics.syncSettings({ haptics: settings.haptics });
+  }, [audio, haptics, settings.sound, settings.music, settings.haptics]);
+
+  useEffect(() => audio.installUnlock(), [audio]);
+
+  useEffect(
+    () => lifecycle.onBack(() => router.handleBack(), { onExit: () => setExitOpen(true) }),
+    [lifecycle, router],
+  );
+
+  useEffect(() => {
+    const offPause = lifecycle.onPause(() => {
+      void services.store.flush();
+      void audio.suspend();
+    });
+    const offResume = lifecycle.onResume(() => void audio.resume());
+    return () => {
+      offPause();
+      offResume();
+    };
+  }, [lifecycle, services, audio]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: every route change replays the transition
+  useEffect(() => {
+    const element = outlet.current;
+    if (element === null) return;
+    void motion.tween(
+      element,
+      [
+        { opacity: 0, transform: "translateY(8px)" },
+        { opacity: 1, transform: "translateY(0px)" },
+      ],
+      { duration: 200 },
+    );
+  }, [screen, motion]);
+
+  const onClick = (event: MouseEvent): void => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const button = target.closest("button");
+    if (button === null || button.disabled) return;
+    feedback.emit("button");
+  };
+
+  useEffect(() => () => announcer.clear(), [announcer]);
+
+  return (
+    // biome-ignore lint/a11y/useKeyWithClickEvents: delegated click sound for real buttons
+    // biome-ignore lint/a11y/noStaticElementInteractions: the buttons inside are the interactive elements
+    <div class="ch-app" onClick={onClick}>
+      <div class="ch-outlet" ref={outlet} data-route={screen.name}>
+        <div key={token.current.key} class="ch-route">
+          <Outlet />
+        </div>
+      </div>
+      <LiveRegion announcer={announcer} />
+      <ExitSheet open={exitOpen} onClose={() => setExitOpen(false)} />
+    </div>
+  );
+}
+
+export function App({ env }: { readonly env: AppEnv }) {
+  return (
+    <AppContext.Provider value={env}>
+      <Shell />
+    </AppContext.Provider>
+  );
+}

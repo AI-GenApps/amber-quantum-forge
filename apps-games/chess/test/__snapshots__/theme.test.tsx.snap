@@ -1,0 +1,74 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`interface token contrast > snapshots the full default theme and game tokens 1`] = `
+{
+  "colorAccent": "#F2A93B",
+  "colorAccentText": "#17153A",
+  "colorBackground": "#17153A",
+  "colorBorder": "#3A357A",
+  "colorDanger": "#FF8F7A",
+  "colorFocus": "#FFC86B",
+  "colorOverlay": "rgba(12, 10, 36, 0.8)",
+  "colorStarOff": "#8A84C4",
+  "colorStarOn": "#F2A93B",
+  "colorSuccess": "#7FD1AE",
+  "colorSurface": "#221F52",
+  "colorSurfaceRaised": "#2B2866",
+  "colorText": "#F4EBDD",
+  "colorTextMuted": "#B6B0D9",
+  "durationBase": "240ms",
+  "durationFast": "120ms",
+  "fontBody": ""Inter", sans-serif",
+  "fontDisplay": ""Cinzel", serif",
+  "radiusLg": "20px",
+  "radiusMd": "14px",
+  "radiusSm": "8px",
+  "shadowRaised": "0 12px 30px rgba(6, 5, 24, 0.5)",
+  "space": "8px",
+}
+`;
+
+exports[`interface token contrast > snapshots the full default theme and game tokens 2`] = `
+{
+  "durationMove": "180ms",
+  "durationSheet": "220ms",
+  "edge": "#7A73C4",
+  "fontMono": ""JetBrains Mono", monospace",
+  "gold": "#C98A2B",
+  "goldLight": "#E0B25C",
+  "hit": "44px",
+  "indigo": "#17153A",
+  "ivory": "#F4EBDD",
+  "jade": "#3F7A68",
+  "outline": "2px",
+  "saffron": "#F2A93B",
+}
+`;
+
+exports[`interface token contrast > snapshots the full default theme and game tokens 3`] = `
+{
+  "colorAccent": "#FFC15A",
+  "colorAccentText": "#000000",
+  "colorBackground": "#0C0A24",
+  "colorBorder": "#F4EBDD",
+  "colorDanger": "#FFB0A0",
+  "colorFocus": "#FFFFFF",
+  "colorOverlay": "rgba(12, 10, 36, 0.8)",
+  "colorStarOff": "#C7C2EC",
+  "colorStarOn": "#FFC85C",
+  "colorSuccess": "#A4F0CE",
+  "colorSurface": "#15123A",
+  "colorSurfaceRaised": "#1D1A4D",
+  "colorText": "#FFFFFF",
+  "colorTextMuted": "#E3E0F7",
+  "durationBase": "240ms",
+  "durationFast": "120ms",
+  "fontBody": ""Inter", sans-serif",
+  "fontDisplay": ""Cinzel", serif",
+  "radiusLg": "20px",
+  "radiusMd": "14px",
+  "radiusSm": "8px",
+  "shadowRaised": "0 12px 30px rgba(6, 5, 24, 0.5)",
+  "space": "8px",
+}
+`;

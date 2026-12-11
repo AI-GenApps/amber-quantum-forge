@@ -1,0 +1,212 @@
+/// Wire and domain types for the online chess backend. See
+/// `docs-internal/architecture/chess-online.md`.
+
+export type ChessColor = "white" | "black";
+export type ChessResult = "1-0" | "0-1" | "1/2-1/2";
+type ChessMatchStatus = "active" | "finished" | "aborted";
+export type ChessMatchOrigin = "quickmatch" | "room" | "rematch";
+
+export type ChessEndReason =
+  | "checkmate"
+  | "stalemate"
+  | "insufficient_material"
+  | "fifty_move"
+  | "threefold"
+  | "resign"
+  | "timeout"
+  | "timeout_vs_insufficient"
+  | "draw_agreement"
+  | "aborted"
+  | "first_move_timeout";
+
+export interface ChessTimeControl {
+  /** Initial clock in seconds; 0 means untimed. */
+  baseSeconds: number;
+  incrementSeconds: number;
+}
+
+/** Limits for custom controls (the presets all sit inside them). */
+export const MAX_BASE_SECONDS = 3 * 60 * 60;
+export const MAX_INCREMENT_SECONDS = 60;
+
+/** Initial Elo rating of an online player and its floor. */
+export const START_RATING = 1200;
+export const RATING_FLOOR = 100;
+/** K=32 below this many rated games (provisional), else K=20. */
+export const PROVISIONAL_GAMES = 30;
+export const K_PROVISIONAL = 32;
+export const K_ESTABLISHED = 20;
+
+/** At most this much of the measured transport delay is credited back per move. */
+export const LAG_CREDIT_CAP_MS = 300;
+/** While fewer than two plies are played the clock is stopped; the side to move has this long. */
+export const FIRST_MOVE_WINDOW_MS = 60_000;
+export const ROOM_TTL_MS = 15 * 60_000;
+export const TICKET_TTL_MS = 120_000;
+/** Rating window of a quick-match ticket: 100 at once, +50 every 5 s, never above 1000. */
+export const MATCH_WINDOW_BASE = 100;
+export const MATCH_WINDOW_STEP = 50;
+export const MATCH_WINDOW_STEP_MS = 5_000;
+export const MATCH_WINDOW_MAX = 1000;
+export const MAX_CHAT_PER_PLAYER = 20;
+
+export const CHAT_PHRASES = [
+  "good_luck",
+  "good_game",
+  "well_played",
+  "nice_move",
+  "thanks",
+  "oops",
+  "hurry_up",
+  "take_your_time",
+  "rematch_please",
+  "sorry_connection",
+] as const;
+export type ChessChatPhrase = (typeof CHAT_PHRASES)[number];
+
+export type ChessEventType =
+  | "started"
+  | "move"
+  | "ended"
+  | "draw_offered"
+  | "draw_declined"
+  | "rematch_offered"
+  | "rematch_accepted"
+  | "chat";
+
+export interface ChessMatchEvent {
+  matchId: string;
+  seq: number;
+  type: ChessEventType;
+  actorUid: string | null;
+  clientId: string | null;
+  payload: Record<string, unknown>;
+  createdAt: string;
+}
+
+export interface ChessPlayerRecord {
+  uid: string;
+  nickname: string;
+  rating: number;
+  games: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ChessMatchRecord extends ChessTimeControl {
+  id: string;
+  whiteUid: string;
+  blackUid: string;
+  status: ChessMatchStatus;
+  result: ChessResult | null;
+  reason: ChessEndReason | null;
+  fen: string;
+  movesUci: string;
+  pgn: string;
+  whiteMs: number;
+  blackMs: number;
+  turnStartedAt: Date;
+  deadlineAt: Date | null;
+  seq: number;
+  rated: boolean;
+  origin: ChessMatchOrigin;
+  drawOfferBy: string | null;
+  rematchOfferBy: string | null;
+  rematchMatchId: string | null;
+  whiteRatingBefore: number;
+  blackRatingBefore: number;
+  whiteRatingAfter: number | null;
+  blackRatingAfter: number | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+type ChessRoomStatus = "open" | "matched" | "cancelled" | "expired";
+export type ChessHostColor = ChessColor | "random";
+
+export interface ChessRoomRecord extends ChessTimeControl {
+  code: string;
+  hostUid: string;
+  guestUid: string | null;
+  rated: boolean;
+  hostColor: ChessHostColor;
+  status: ChessRoomStatus;
+  matchId: string | null;
+  expiresAt: Date;
+  createdAt: Date;
+}
+
+type ChessTicketStatus = "waiting" | "matched" | "cancelled" | "expired";
+
+export interface ChessTicketRecord extends ChessTimeControl {
+  id: string;
+  uid: string;
+  rated: boolean;
+  rating: number;
+  status: ChessTicketStatus;
+  matchId: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface ChessProfileWire {
+  uid: string;
+  nickname: string;
+  rating: number;
+  games: number;
+  provisional: boolean;
+}
+
+export interface ChessMatchWire {
+  id: string;
+  seq: number;
+  status: ChessMatchStatus;
+  result: ChessResult | null;
+  reason: ChessEndReason | null;
+  rated: boolean;
+  origin: ChessMatchOrigin;
+  timeControl: ChessTimeControl;
+  white: { uid: string; nickname: string; rating: number };
+  black: { uid: string; nickname: string; rating: number };
+  yourColor: ChessColor | null;
+  turn: ChessColor;
+  fen: string;
+  moves: string[];
+  pgn: string;
+  clock: {
+    whiteMs: number;
+    blackMs: number;
+    running: boolean;
+    turnStartedAt: string;
+    deadlineAt: string | null;
+    serverNow: string;
+  };
+  drawOfferBy: ChessColor | null;
+  rematch: { offeredBy: ChessColor | null; matchId: string | null };
+  ratingChange: { white: number; black: number } | null;
+  createdAt: string;
+}
+
+export interface ChessRoomWire {
+  code: string;
+  status: ChessRoomStatus;
+  host: { uid: string; nickname: string };
+  timeControl: ChessTimeControl;
+  rated: boolean;
+  hostColor: ChessHostColor;
+  matchId: string | null;
+  expiresAt: string;
+  invite: { v: 1; game: "chess"; code: string; path: string; url: string | null };
+}
+
+export interface ChessTicketWire {
+  id: string;
+  status: ChessTicketStatus;
+  matchId: string | null;
+  timeControl: ChessTimeControl;
+  rated: boolean;
+  rating: number;
+  /** Current rating window in Elo points. */
+  window: number;
+  expiresAt: string;
+}

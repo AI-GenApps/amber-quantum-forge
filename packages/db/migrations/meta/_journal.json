@@ -92,6 +92,13 @@
       "when": 1796844951494,
       "tag": "0012_ludo_debug_dice",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796942281422,
+      "tag": "0013_sturdy_eternity",
+      "breakpoints": true
     }
   ]
 }

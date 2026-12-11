@@ -1,0 +1,104 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import {
+  AUDIT_FILE,
+  NETWORK_APIS,
+  networkAllowed,
+  runAudit,
+  scaffoldDependencies,
+  writeAudit,
+} from "../../scripts/no-data-audit";
+import { APP_DIR } from "./paths";
+
+const read = (...parts: string[]) =>
+  JSON.parse(readFileSync(join(APP_DIR, ...parts), "utf8")) as {
+    dependencies: Record<string, string>;
+    devDependencies: Record<string, string>;
+  };
+
+describe("no-data audit", () => {
+  it("finds no network API and no non-allowlisted URL, and writes no-data-audit.txt", () => {
+    const { result, text } = writeAudit();
+    expect(result.files.length).toBeGreaterThan(100);
+    expect(result.apiUses).toEqual([]);
+    expect(result.badUrls).toEqual([]);
+    expect(text).toContain("Network API uses outside src/online/: 0");
+    expect(result.onlineApiUses.length).toBeGreaterThan(0);
+    expect(result.onlineApiUses.every((use) => use.file.startsWith("src/online/"))).toBe(true);
+    expect(text).toContain("Non-allowlisted URLs: 0");
+    expect(text).toContain("Result: PASS");
+    expect(readFileSync(AUDIT_FILE, "utf8")).toBe(text);
+  });
+
+  it("covers every API of the spec and the files that matter", () => {
+    expect(NETWORK_APIS).toEqual([
+      "fetch(",
+      "XMLHttpRequest",
+      "WebSocket",
+      "EventSource",
+      "sendBeacon",
+      "navigator.geolocation",
+      "importScripts",
+    ]);
+    const audited = runAudit().files;
+    expect(audited).toContain("src/main.tsx");
+    expect(audited).toContain("index.html");
+    expect(audited).toContain("src/qa/devParams.ts");
+    expect(audited.some((file) => file.startsWith("public/audio/LICENSES/"))).toBe(true);
+    expect(audited.some((file) => file.endsWith(".woff2"))).toBe(false);
+  });
+
+  it("lets only files under src/online use the network", () => {
+    expect(networkAllowed("src/online/net/http.ts")).toBe(true);
+    expect(networkAllowed("src/game/controller.ts")).toBe(false);
+    expect(networkAllowed("src/online-extras/x.ts")).toBe(false);
+    expect(networkAllowed("public/index.js")).toBe(false);
+  });
+
+  it("is not blind: a planted network call and URL would be reported", () => {
+    const lines = ['fetch("https://example.com/x")', "new WebSocket(url)"];
+    const hits = NETWORK_APIS.filter((api) => lines.some((line) => line.includes(api)));
+    expect(hits).toEqual(["fetch(", "WebSocket"]);
+  });
+
+  it("keeps the exact dependency set of the scaffold", () => {
+    const pkg = read("package.json");
+    expect(pkg.dependencies).toEqual({
+      "@capacitor/android": "8.5.3",
+      "@capacitor/app": "8.1.2",
+      "@capacitor/core": "8.5.3",
+      "@capacitor/haptics": "8.0.2",
+      "@capacitor/ios": "8.5.3",
+      "@capacitor/preferences": "8.0.1",
+      "@capacitor/screen-orientation": "8.0.2",
+      "@capacitor/share": "8.0.3",
+      "@capacitor/status-bar": "8.0.4",
+      "@web-games/chess-core": "workspace:*",
+      "@web-games/kit": "workspace:*",
+      firebase: "11.10.0",
+      preact: "11.0.1",
+    });
+    expect(pkg.devDependencies).toEqual({
+      "@capacitor/assets": "3.0.5",
+      "@capacitor/cli": "8.5.3",
+      "@playwright/test": "1.66.0",
+      "@types/node": "20.19.43",
+      "happy-dom": "21.0.1",
+      sharp: "0.35.3",
+      typescript: "5.9.3",
+      vite: "8.3.4",
+      vitest: "5.0.5",
+    });
+    const core = JSON.parse(
+      readFileSync(join(APP_DIR, "..", "chess-core", "package.json"), "utf8"),
+    ) as { dependencies?: Record<string, string>; devDependencies: Record<string, string> };
+    expect(core.dependencies).toBeUndefined();
+    expect(Object.keys(core.devDependencies).sort()).toEqual([
+      "@types/node",
+      "typescript",
+      "vitest",
+    ]);
+    expect(scaffoldDependencies().match).toBe(true);
+  });
+});

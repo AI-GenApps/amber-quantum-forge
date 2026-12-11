@@ -1,0 +1,77 @@
+ RUN  v2.1.9 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-chess/packages/api
+ ✓ src/games/chess/clock.test.ts > clock arithmetic > charges elapsed time and then adds the increment exactly
+ ✓ src/games/chess/clock.test.ts > clock arithmetic > flags at exactly zero remaining, not one millisecond earlier
+ ✓ src/games/chess/clock.test.ts > clock arithmetic > does not run before both sides moved (ply < 2) but still adds the increment
+ ✓ src/games/chess/clock.test.ts > clock arithmetic > an untimed game never flags
+ ✓ src/games/chess/clock.test.ts > clock arithmetic > lag credit is the reported excess, capped at 300 ms
+ ✓ src/games/chess/clock.test.ts > clock arithmetic > the credit can save a move that arrived late by at most 300 ms
+ ✓ src/games/chess/clock.test.ts > clock arithmetic > remainingNow ignores credit and deadlines match it
+ ✓ src/games/chess/elo.test.ts > elo > uses K=32 below 30 rated games and K=20 from 30
+ ✓ src/games/chess/elo.test.ts > elo > expected score is 0.5 for equal ratings and 0.76 at +200
+ ✓ src/games/chess/elo.test.ts > elo > equal provisional players: winner +16, loser -16
+ ✓ src/games/chess/elo.test.ts > elo > draw between equal ratings changes nothing; a draw against a stronger player gains
+ ✓ src/games/chess/elo.test.ts > elo > each side uses its own K and the pre-game opponent rating
+ ✓ src/games/chess/elo.test.ts > elo > never drops below the floor of 100
+ ✓ src/games/chess/elo.test.ts > elo > the matchmaking window widens 50 per 5 s and caps at 1000
+ ✓ src/games/chess/material.test.ts > flagging against insufficient mating material > a bare king cannot mate
+ ✓ src/games/chess/material.test.ts > flagging against insufficient mating material > any pawn, rook or queen can mate
+ ✓ src/games/chess/material.test.ts > flagging against insufficient mating material > a lone knight or bishop cannot mate a bare king
+ ✓ src/games/chess/material.test.ts > flagging against insufficient mating material > a lone knight can still help-mate when the flagger has material
+ ✓ src/games/chess/material.test.ts > flagging against insufficient mating material > two knights can mate by cooperation; same-colour bishops cannot, opposite ones can
+ ✓ src/games/chess/material.test.ts > flagging against insufficient mating material > bishop against bishop: same colour complex cannot mate, opposite can
+ ✓ src/games/chess/lobby.test.ts > rooms > creates a 6-character code with an invite payload and joins by code (case-insensitive)
+ ✓ src/games/chess/lobby.test.ts > rooms > rejects joining your own room, an unknown code, a used code, a cancelled and an expired room
+ ✓ src/games/chess/lobby.test.ts > rooms > the sweep expires open rooms that outlived their TTL
+ ✓ src/games/chess/lobby.test.ts > quick match > pairs two players with the same time control
+ ✓ src/games/chess/lobby.test.ts > quick match > never pairs different time controls or rated with casual
+ ✓ src/games/chess/lobby.test.ts > quick match > never pairs a player with themselves and replaces their older ticket
+ ✓ src/games/chess/lobby.test.ts > quick match > widens the rating window over time
+ ✓ src/games/chess/lobby.test.ts > quick match > only the owner can poll or cancel; matched tickets cannot be cancelled; stale ones expire
+ ✓ src/games/chess/lobby.test.ts > quick match > the sweep pairs tickets that were created concurrently
+ ✓ src/games/chess/lobby.test.ts > profile > auto-creates a profile with a default nickname and lets the player rename
+stderr | src/games/chess/service-lifecycle.test.ts > event log > a throwing publisher never fails the request
+{"event":"chess_publish_failed","matchId":"z75net-m1","message":"redis down"}
+ ✓ src/games/chess/service-lifecycle.test.ts > abort, resign, draw, rematch, chat > abort is allowed before both sides moved, unrated, by either player
+ ✓ src/games/chess/service-lifecycle.test.ts > abort, resign, draw, rematch, chat > abort is refused once both sides have moved
+ ✓ src/games/chess/service-lifecycle.test.ts > abort, resign, draw, rematch, chat > resign ends the game for the opponent and settles Elo for rated games
+ ✓ src/games/chess/service-lifecycle.test.ts > abort, resign, draw, rematch, chat > casual games leave ratings alone
+ ✓ src/games/chess/service-lifecycle.test.ts > abort, resign, draw, rematch, chat > draw offer, decline, re-offer and accept
+ ✓ src/games/chess/service-lifecycle.test.ts > abort, resign, draw, rematch, chat > a move withdraws a pending draw offer
+ ✓ src/games/chess/service-lifecycle.test.ts > abort, resign, draw, rematch, chat > rematch: offer, accept creates a colour-swapped match with the same control
+ ✓ src/games/chess/service-lifecycle.test.ts > abort, resign, draw, rematch, chat > chat accepts only preset phrase ids, bumps seq, and is capped per player
+ ✓ src/games/chess/service-lifecycle.test.ts > event log > every state change appends exactly one event with strictly increasing, gap-free seq
+ ✓ src/games/chess/service-lifecycle.test.ts > event log > a failed request writes nothing and publishes nothing (rolled back)
+ ✓ src/games/chess/service-lifecycle.test.ts > event log > a throwing publisher never fails the request
+ ✓ src/games/chess/routes.test.ts > authentication > rejects every game route without a valid API JWT
+ ✓ src/games/chess/service-moves.test.ts > moves > accepts a legal move, updates fen/seq and appends a move event
+ ✓ src/games/chess/service-moves.test.ts > moves > rejects an illegal move and leaves the match untouched
+ ✓ src/games/chess/service-moves.test.ts > moves > rejects moves for the wrong side, non-players and promotion without a piece
+ ✓ src/games/chess/service-moves.test.ts > moves > ignores a duplicate clientMoveId: no second move, no new event, same state
+ ✓ src/games/chess/service-moves.test.ts > moves > rejects a stale expectedSeq with the current state attached
+ ✓ src/games/chess/service-moves.test.ts > moves > ends the game on checkmate (fool's mate) with a result, reason and PGN
+ ✓ src/games/chess/service-moves.test.ts > moves > detects stalemate, threefold repetition and the fifty-move draw through chess-core
+ ✓ src/games/chess/service-moves.test.ts > moves > checks the match belongs to the caller on reads
+ ✓ src/games/chess/routes.test.ts > HTTP flow > sets a nickname, plays a room game with idempotent moves and stale-seq handling
+ ✓ src/games/chess/routes.test.ts > HTTP flow > quick match over HTTP: ticket, poll, cancel rules
+ ✓ src/games/chess/routes.test.ts > HTTP flow > supports every required preset, custom and untimed controls on rooms
+ ✓ src/games/chess/routes.test.ts > cron sweep > is protected by CRON_SECRET and fails closed
+ ✓ src/games/chess/routes.test.ts > cron sweep > flags an abandoned match when the cron runs
+ ✓ src/games/chess/service-clocks.test.ts > clocks > the clock is stopped until both sides moved
+ ✓ src/games/chess/service-clocks.test.ts > clocks > increment math is exact: remaining = before - elapsed + increment
+ ✓ src/games/chess/service-clocks.test.ts > clocks > flags at exactly zero: one millisecond earlier the move is still accepted
+ ✓ src/games/chess/service-clocks.test.ts > clocks > a read at exactly the deadline flags the mover (lazy timeout) and records a result
+ ✓ src/games/chess/service-clocks.test.ts > clocks > a move submitted at the deadline is refused and the timeout persists
+ ✓ src/games/chess/service-clocks.test.ts > clocks > lag compensation credits at most 300 ms per move
+ ✓ src/games/chess/service-clocks.test.ts > clocks > without enough credit the late move still flags
+ ✓ src/games/chess/service-clocks.test.ts > clocks > flagging against a side without mating material is a draw (FIDE 6.9)
+ ✓ src/games/chess/service-clocks.test.ts > clocks > an untimed game never times out once both sides moved
+ ✓ src/games/chess/service-clocks.test.ts > clocks > an unplayed match is aborted (unrated) after the 60 s first-move window
+ ✓ src/games/chess/service-clocks.test.ts > clocks > claim-timeout refuses while time remains and reports a flagged match
+ ✓ src/games/chess/service-clocks.test.ts > clocks > the cron sweep flags matches nobody reads and publishes the ended event
+ ✓ src/games/chess/mount.test.ts > chess is mounted under /games/chess in the API app > serves the game routes (401 without a token) ahead of the generic game routes
+ ✓ src/games/chess/mount.test.ts > chess is mounted under /games/chess in the API app > serves the cron sweep with CRON_SECRET and fails closed without it
+ ✓ src/games/chess/mount.test.ts > InMemoryChessStore > rolls every write back when the transaction throws
+ Test Files  9 passed | 1 skipped (10)
+      Tests  70 passed | 3 skipped (73)
+   Start at  04:24:12
+   Duration  1.22s (transform 902ms, setup 58ms, collect 3.00s, tests 338ms, environment 1ms, prepare 692ms)

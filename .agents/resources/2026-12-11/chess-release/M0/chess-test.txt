@@ -1,0 +1,11 @@
+@web-games/chess test: 
+@web-games/chess test:  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-chess/apps-games/chess
+@web-games/chess test: 
+@web-games/chess test: 
+@web-games/chess test:  Test Files  49 passed (49)
+@web-games/chess test:       Tests  652 passed (652)
+@web-games/chess test:    Start at  03:56:18
+@web-games/chess test:    Duration  47.26s (tests 79%, environment 13%, import 5%, transform 2%)
+@web-games/chess test: 
+@web-games/chess test: Exited with code 0
+chess-exit=0

@@ -1,0 +1,70 @@
+{
+  "budgetMs": 300,
+  "samples": [
+    {
+      "label": "ply 1 e2e4 (A to B)",
+      "ms": 5.5
+    },
+    {
+      "label": "ply 2 e7e5 (B to A)",
+      "ms": 4.7
+    },
+    {
+      "label": "ply 3 g1f3 (A to B)",
+      "ms": 3.5
+    },
+    {
+      "label": "ply 4 b8c6 (B to A)",
+      "ms": 3.7
+    },
+    {
+      "label": "ply 5 f1c4 (A to B)",
+      "ms": 3.1
+    },
+    {
+      "label": "ply 6 g8f6 (B to A)",
+      "ms": 3
+    },
+    {
+      "label": "ply 7 d2d3 (A to B)",
+      "ms": 3.1
+    },
+    {
+      "label": "ply 8 f8c5 (B to A)",
+      "ms": 2.9
+    },
+    {
+      "label": "ply 9 c2c3 (A to B)",
+      "ms": 3
+    },
+    {
+      "label": "ply 10 d7d6 (B to A)",
+      "ms": 3
+    },
+    {
+      "label": "HTTP move on B (request included) to WS client on A",
+      "ms": 4.3
+    },
+    {
+      "label": "after reconnect: Bob(A) to Alice(A)",
+      "ms": 2.7
+    },
+    {
+      "label": "HTTP move on socketless process C (lazy publisher) to WS client on A",
+      "ms": 5.8
+    },
+    {
+      "label": "no Redis: same process",
+      "ms": 4
+    }
+  ],
+  "p50Ms": 3.5,
+  "p95Ms": 5.8,
+  "maxMs": 5.8,
+  "environment": [
+    "redis: Redis server v=8.12.2 sha=00000000:1 malloc=libc bits=64 build=655009078d4f6ff5",
+    "postgres: PostgreSQL 16.15 (Homebrew)",
+    "server A pid 44236 port 57908 fanout redis",
+    "server B pid 44237 port 57907 fanout redis"
+  ]
+}

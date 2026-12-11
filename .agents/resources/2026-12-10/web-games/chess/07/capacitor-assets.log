@@ -1,0 +1,159 @@
+[log] xml(load) at <app>/android/app/src/main/AndroidManifest.xml
+[log] xml(load) Found root namespaces in XML file: http://schemas.android.com/apk/res/android
+(node:92597) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Generating assets for ios, android
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-ldpi/ic_launcher_foreground.png (5.58 KB)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png (6.79 KB)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png (12.48 KB)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png (16.82 KB)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png (24.98 KB)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png (35.81 KB)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-ldpi/ic_launcher_background.png (277 B)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-mdpi/ic_launcher_background.png (350 B)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-hdpi/ic_launcher_background.png (531 B)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-xhdpi/ic_launcher_background.png (697 B)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_background.png (1.02 KB)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png (1.69 KB)
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android adaptive-icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-ldpi/ic_launcher.png (1.13 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-mdpi/ic_launcher.png (1.96 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-hdpi/ic_launcher.png (4.04 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png (6.27 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png (11.78 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png (17.39 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-ldpi/ic_launcher_round.png (2.32 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png (3.32 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png (5.45 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png (7.52 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png (12.15 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png (16.72 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable/splash.png (6.44 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-ldpi/splash.png (5.5 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-mdpi/splash.png (9.95 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-hdpi/splash.png (18.78 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-xhdpi/splash.png (32.27 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-xxhdpi/splash.png (41.62 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-xxxhdpi/splash.png (54.05 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-ldpi/splash.png (4.47 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-mdpi/splash.png (6.44 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-hdpi/splash.png (12.14 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-xhdpi/splash.png (20.73 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-xxhdpi/splash.png (29.21 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-xxxhdpi/splash.png (40.01 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-night/splash.png (6.6 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-ldpi/splash.png (6.6 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-mdpi/splash.png (12.54 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-hdpi/splash.png (25.05 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-xhdpi/splash.png (45.66 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-xxhdpi/splash.png (63.94 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-xxxhdpi/splash.png (89.9 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-ldpi/splash.png (5.64 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-mdpi/splash.png (8.71 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-hdpi/splash.png (18.97 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-xhdpi/splash.png (36.98 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-xxhdpi/splash.png (52.19 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-xxxhdpi/splash.png (76.8 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-ldpi/ic_launcher_foreground.png (1.44 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png (2.02 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png (3.18 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png (4.35 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png (7.24 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png (9.9 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-ldpi/ic_launcher_background.png (145 B)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-mdpi/ic_launcher_background.png (175 B)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-hdpi/ic_launcher_background.png (272 B)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-xhdpi/ic_launcher_background.png (342 B)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_background.png (701 B)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_background.png (1.03 KB)
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+CREATE android icon <app>/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+CREATE android splash <app>/android/app/src/main/res/drawable/splash.png (19.61 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-ldpi/splash.png (12.91 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-mdpi/splash.png (19.81 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-hdpi/splash.png (36.6 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-xhdpi/splash.png (66.32 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-xxhdpi/splash.png (92.92 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-land-xxxhdpi/splash.png (124.01 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-ldpi/splash.png (12.84 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-mdpi/splash.png (19.61 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-hdpi/splash.png (35.03 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-xhdpi/splash.png (64.91 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-xxhdpi/splash.png (91.25 KB)
+CREATE android splash <app>/android/app/src/main/res/drawable-port-xxxhdpi/splash.png (119.55 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-night/splash.png (12.91 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-ldpi/splash.png (12.91 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-mdpi/splash.png (19.81 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-hdpi/splash.png (36.6 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-xhdpi/splash.png (66.32 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-xxhdpi/splash.png (92.92 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-land-night-xxxhdpi/splash.png (124.01 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-ldpi/splash.png (12.84 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-mdpi/splash.png (19.61 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-hdpi/splash.png (35.03 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-xhdpi/splash.png (64.91 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-xxhdpi/splash.png (91.25 KB)
+CREATE android splash-dark <app>/android/app/src/main/res/drawable-port-night-xxxhdpi/splash.png (119.55 KB)
+CREATE ios icon <app>/ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png (59.41 KB)
+CREATE ios splash <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany.png (57.67 KB)
+CREATE ios splash <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany.png (57.67 KB)
+CREATE ios splash <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany.png (57.67 KB)
+CREATE ios splash-dark <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany-dark.png (173.12 KB)
+CREATE ios splash-dark <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany-dark.png (173.12 KB)
+CREATE ios splash-dark <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany-dark.png (173.12 KB)
+CREATE ios splash <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany.png (218.56 KB)
+CREATE ios splash <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany.png (218.56 KB)
+CREATE ios splash <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany.png (218.56 KB)
+CREATE ios splash-dark <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@1x~universal~anyany-dark.png (218.56 KB)
+CREATE ios splash-dark <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@2x~universal~anyany-dark.png (218.56 KB)
+CREATE ios splash-dark <app>/ios/App/App/Assets.xcassets/Splash.imageset/Default@3x~universal~anyany-dark.png (218.56 KB)
+
+
+Totals:
+android: 136 generated, 2.33 MB total
+ios: 13 generated, 2.01 MB total

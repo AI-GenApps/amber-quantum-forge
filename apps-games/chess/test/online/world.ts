@@ -1,0 +1,91 @@
+import type { StorageAdapter } from "@web-games/kit";
+import { createOnline, type OnlineServices } from "../../src/online/service";
+import type { WireMatch, WireProfile, WireRoom, WireTicket } from "../../src/online/wire";
+import { type FakeSocket, socketFactory, wireMatch } from "./helpers";
+
+const jwt = (sub: string): string => `h.${btoa(JSON.stringify({ sub })).replace(/=+$/, "")}.s`;
+const json = (status: number, body: unknown): Response =>
+  new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
+
+export interface World {
+  readonly online: OnlineServices;
+  readonly requests: string[];
+  readonly sockets: FakeSocket[];
+  profile: WireProfile;
+  match: WireMatch;
+  active: WireMatch[];
+  ticket: WireTicket | null;
+  room: WireRoom | null;
+  joinError: { status: number; code: string } | null;
+  matchMissing: boolean;
+  last(): FakeSocket;
+}
+
+/** An online service wired to a scripted server and sockets the test drives. */
+export const createWorld = (storage: StorageAdapter, now: () => number): World => {
+  const sockets = socketFactory();
+  const world: World = {
+    online: null as unknown as OnlineServices,
+    requests: [],
+    sockets: sockets.sockets,
+    profile: { uid: "u-white", nickname: "Alice", rating: 1200, games: 3, provisional: true },
+    match: wireMatch(),
+    active: [],
+    ticket: null,
+    room: null,
+    joinError: null,
+    matchMissing: false,
+    last: sockets.last,
+  };
+  const fetchFn = async (url: string, init?: RequestInit): Promise<Response> => {
+    const path = url.replace("https://api.test", "");
+    const method = init?.method ?? "GET";
+    world.requests.push(`${method} ${path}`);
+    if (path === "/api/auth/exchange") {
+      return json(200, { accessToken: jwt("u-white"), refreshToken: "rt", expiresIn: 3600 });
+    }
+    if (path.endsWith("/profile")) return json(200, { profile: world.profile });
+    if (path.endsWith("/matches/active")) return json(200, { matches: world.active });
+    if (path.endsWith("/quickmatch") && method === "POST") {
+      return json(200, { ticket: world.ticket });
+    }
+    if (path.endsWith("/rooms") && method === "POST") return json(200, { room: world.room });
+    if (path.includes("/rooms/") && path.endsWith("/join")) {
+      if (world.joinError !== null) {
+        return json(world.joinError.status, {
+          error: { code: world.joinError.code, message: "x" },
+        });
+      }
+      return json(200, { match: world.match });
+    }
+    if (path.includes("/rooms/")) return json(200, { room: world.room });
+    if (path.includes("/matches/") && world.matchMissing) {
+      return json(404, { error: { code: "chess_match_not_found", message: "gone" } });
+    }
+    if (path.includes("/matches/")) return json(200, { match: world.match, events: [] });
+    return json(404, { error: { code: "not_found", message: path } });
+  };
+  Object.assign(world, {
+    online: createOnline({
+      config: { apiBase: "https://api.test", firebase: null, fakeAuth: true },
+      storage,
+      fetch: fetchFn,
+      socket: sockets.factory,
+      now,
+      newId: () => "move-id-1",
+    }),
+  });
+  return world;
+};
+
+export const ticketFor = (overrides: Partial<WireTicket> = {}): WireTicket => ({
+  id: "t1",
+  status: "waiting",
+  matchId: null,
+  timeControl: { baseSeconds: 60, incrementSeconds: 0 },
+  rated: true,
+  rating: 1200,
+  window: 100,
+  expiresAt: "2026-12-11T12:05:00.000Z",
+  ...overrides,
+});

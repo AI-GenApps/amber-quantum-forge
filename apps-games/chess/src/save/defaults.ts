@@ -1,0 +1,35 @@
+import { emptyGameStats, emptyStreak, initialRating } from "@web-games/chess-core";
+import {
+  DEFAULT_BOARD_THEME,
+  DEFAULT_PIECE_SET,
+  FREE_BOARD_THEMES,
+  FREE_PIECE_SETS,
+} from "../board/cosmetics";
+import type { ChessSave, SaveSettings } from "./types";
+
+export const defaultSettings = (): SaveSettings => ({
+  sound: true,
+  music: true,
+  haptics: true,
+  reducedMotion: false,
+  highContrast: false,
+  boardTheme: DEFAULT_BOARD_THEME,
+  pieceSet: DEFAULT_PIECE_SET,
+  showLegalMoves: true,
+  showCoordinates: true,
+  flipBoard: true,
+  confirmMoves: false,
+  autoQueen: false,
+});
+
+export const defaultSave = (): ChessSave => ({
+  settings: defaultSettings(),
+  rating: initialRating(),
+  stats: emptyGameStats(),
+  puzzles: {},
+  daily: { streak: emptyStreak(), results: {} },
+  unlocked: { chapters: [1], boards: [...FREE_BOARD_THEMES], pieces: [...FREE_PIECE_SETS] },
+  game: null,
+  history: [],
+  onboardingDone: false,
+});

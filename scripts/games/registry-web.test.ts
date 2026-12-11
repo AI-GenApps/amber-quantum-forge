@@ -74,11 +74,18 @@ const NEW_WEB_GAMES = [
     epic: "24-web-lost-parcel-desk",
     appId: "app.w3dev.lostparceldesk",
   },
+  {
+    id: "chess",
+    slug: "chess",
+    title: "Chess",
+    epic: "25-web-chess",
+    appId: "app.w3dev.chess",
+  },
 ] as const;
 
 const WEB_GAME_COUNT = NEW_WEB_GAMES.length + 1;
 
-test("city_drive and the six web-games-kit games are the only web-engine games", () => {
+test("city_drive and the seven web-games-kit games are the only web-engine games", () => {
   expect(webGames().map((game) => game.id)).toEqual([
     "city_drive",
     ...NEW_WEB_GAMES.map((game) => game.id),
@@ -264,7 +271,7 @@ test("device and native commands refuse the web game with a clear message", () =
   expect(metadata.out).toContain("city_drive uses the web engine");
 });
 
-test("games:list shows an engine column for all thirteen games", () => {
+test("games:list shows an engine column for all fourteen games", () => {
   const result = cli(["list"]);
   expect(result.code).toBe(0);
   const rows = result.out.trim().split("\n");

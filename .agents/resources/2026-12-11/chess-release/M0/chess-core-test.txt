@@ -1,0 +1,15 @@
+@web-games/chess-core test: 
+@web-games/chess-core test:  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-chess/apps-games/chess-core
+@web-games/chess-core test: 
+@web-games/chess-core test: ladder odette vs pip: +20 =0 -0 (100.0%)
+@web-games/chess-core test: ladder ravi vs odette: +19 =1 -0 (97.5%)
+@web-games/chess-core test: ladder ingrid vs ravi: +17 =3 -0 (92.5%)
+@web-games/chess-core test: ladder cordelia vs ingrid: +18 =1 -1 (92.5%)
+@web-games/chess-core test: 
+@web-games/chess-core test:  Test Files  34 passed (34)
+@web-games/chess-core test:       Tests  931 passed (931)
+@web-games/chess-core test:    Start at  03:49:24
+@web-games/chess-core test:    Duration  413.27s (tests 100%)
+@web-games/chess-core test: 
+@web-games/chess-core test: Exited with code 0
+core-exit=0

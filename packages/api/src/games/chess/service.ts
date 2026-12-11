@@ -1,0 +1,610 @@
+import { randomInt, randomUUID } from "node:crypto";
+import { applyMoveClock, deadlineFor } from "./clock";
+import {
+  CHAT_PHRASES,
+  type ChessChatPhrase,
+  type ChessColor,
+  type ChessMatchEvent,
+  type ChessMatchRecord,
+  type ChessMatchWire,
+  type ChessProfileWire,
+  type ChessRoomWire,
+  type ChessTicketWire,
+  type ChessTimeControl,
+  MAX_CHAT_PER_PLAYER,
+} from "./contracts";
+import { ChessError } from "./errors";
+import { colorOf, colorToMove, endOfGame, otherColor, parseUci, plyOf, replay } from "./game-ops";
+import {
+  createRoom,
+  createTicket,
+  expireRoomIfDue,
+  expireTicketIfDue,
+  joinRoom,
+  type LobbyEnv,
+  tryPair,
+} from "./lobby";
+import {
+  applyTimeout,
+  emit,
+  endMatch,
+  ensurePlayer,
+  newCtx,
+  type OpCtx,
+  persist,
+  startMatch,
+  winnerResult,
+} from "./match-ops";
+import { type ChessEventPublisher, NullChessEventPublisher } from "./publisher";
+import type { ChessStore, ChessTx } from "./store";
+import { type MoveInput, normalizeRoomCode, parseNickname } from "./validation";
+import { matchToWire, profileToWire, roomToWire, ticketToWire } from "./view";
+
+export interface ChessServiceOptions {
+  store: ChessStore;
+  /** Epoch ms; tests inject a fake clock. */
+  now?: () => number;
+  publisher?: ChessEventPublisher;
+  /** Uniform number in [0, 1); tests inject a deterministic one. */
+  random?: () => number;
+  newId?: () => string;
+  /** Absolute URL a room invite code is appended to as `?room=CODE`. */
+  inviteBaseUrl?: string | null;
+}
+
+export interface MoveOutcome {
+  match: ChessMatchWire;
+  /** True when `clientMoveId` was already applied; nothing changed. */
+  duplicate: boolean;
+}
+
+export interface SweepResult {
+  timedOut: number;
+  paired: number;
+  expiredTickets: number;
+  expiredRooms: number;
+}
+
+/** Returned by a transaction body that committed state and then wants `ctx.deferred` raised. */
+const DEFER = Symbol("defer");
+type Deferred = typeof DEFER;
+
+const MAX_DRAW_OFFERS = 5;
+
+/**
+ * Server-authoritative chess. Every public method is one transaction: it locks
+ * the rows it touches, applies lazy timeouts, validates with chess-core, writes
+ * the new state and its `match_events` rows, and only then (after commit)
+ * hands the new events to the publisher.
+ */
+export class ChessService {
+  private readonly store: ChessStore;
+  private readonly now: () => number;
+  private readonly publisher: ChessEventPublisher;
+  private readonly lobby: LobbyEnv;
+  private readonly inviteBaseUrl: string | null;
+
+  constructor(options: ChessServiceOptions) {
+    this.store = options.store;
+    this.now = options.now ?? Date.now;
+    this.publisher = options.publisher ?? new NullChessEventPublisher();
+    this.lobby = {
+      random: options.random ?? (() => randomInt(0, 2 ** 30) / 2 ** 30),
+      newId: options.newId ?? randomUUID,
+    };
+    this.inviteBaseUrl = options.inviteBaseUrl ?? null;
+  }
+
+  // ---- harness -----------------------------------------------------------
+
+  /**
+   * One transaction. Throwing inside `body` rolls everything back; returning
+   * `DEFER` commits and then raises `ctx.deferred` (used when a lazy timeout
+   * must persist even though the request itself fails).
+   */
+  private async run<T>(body: (tx: ChessTx, ctx: OpCtx) => Promise<T | Deferred>): Promise<T> {
+    const ctx = newCtx(this.now());
+    const value = await this.store.transact((tx) => body(tx, ctx));
+    await this.publish(ctx.events);
+    if (value === DEFER) {
+      throw ctx.deferred ?? new ChessError(503, "chess_unavailable", "Request could not complete");
+    }
+    return value;
+  }
+
+  private async publish(events: readonly ChessMatchEvent[]): Promise<void> {
+    const byMatch = new Map<string, ChessMatchEvent[]>();
+    for (const event of events) {
+      byMatch.set(event.matchId, [...(byMatch.get(event.matchId) ?? []), event]);
+    }
+    for (const [matchId, batch] of Array.from(byMatch.entries())) {
+      try {
+        await this.publisher.publish(matchId, batch);
+      } catch (error) {
+        // Postgres is the source of truth; clients replay missed events.
+        console.error(
+          JSON.stringify({
+            event: "chess_publish_failed",
+            matchId,
+            message: error instanceof Error ? error.message : String(error),
+          }),
+        );
+      }
+    }
+  }
+
+  private async loadMatch(tx: ChessTx, id: string): Promise<ChessMatchRecord> {
+    const match = await tx.getMatch(id);
+    if (!match) throw new ChessError(404, "chess_match_not_found", "Match not found");
+    return match;
+  }
+
+  private requireColor(match: ChessMatchRecord, uid: string): ChessColor {
+    const color = colorOf(match, uid);
+    if (!color)
+      throw new ChessError(403, "chess_not_a_player", "You are not a player of this match");
+    return color;
+  }
+
+  /** Marks the request as failed with 409 (after commit), carrying the current state. */
+  private async notActive(
+    tx: ChessTx,
+    ctx: OpCtx,
+    match: ChessMatchRecord,
+    uid: string,
+  ): Promise<Deferred> {
+    ctx.deferred = new ChessError(409, "chess_match_not_active", "The match is over", {
+      match: await matchToWire(tx, ctx, match, uid),
+    });
+    return DEFER;
+  }
+
+  /** Loads the match, requires membership and applies the lazy timeout. */
+  private async loadForAction(
+    tx: ChessTx,
+    ctx: OpCtx,
+    id: string,
+    uid: string,
+  ): Promise<{ match: ChessMatchRecord; color: ChessColor }> {
+    const match = await this.loadMatch(tx, id);
+    const color = this.requireColor(match, uid);
+    await applyTimeout(tx, ctx, match);
+    return { match, color };
+  }
+
+  // ---- profile -----------------------------------------------------------
+
+  getProfile(uid: string): Promise<ChessProfileWire> {
+    return this.run(async (tx, ctx) => profileToWire(await ensurePlayer(tx, ctx, uid)));
+  }
+
+  async setNickname(uid: string, body: Record<string, unknown>): Promise<ChessProfileWire> {
+    const nickname = parseNickname(body);
+    return this.run(async (tx, ctx) => {
+      await ensurePlayer(tx, ctx, uid);
+      await tx.updatePlayer(uid, { nickname }, ctx.now);
+      return profileToWire(await ensurePlayer(tx, ctx, uid));
+    });
+  }
+
+  // ---- rooms -------------------------------------------------------------
+
+  createRoom(
+    uid: string,
+    input: ChessTimeControl & { rated: boolean; hostColor: "white" | "black" | "random" },
+  ): Promise<ChessRoomWire> {
+    return this.run(async (tx, ctx) =>
+      roomToWire(tx, ctx, await createRoom(tx, ctx, this.lobby, uid, input), this.inviteBaseUrl),
+    );
+  }
+
+  async getRoom(code: string): Promise<ChessRoomWire> {
+    const normalized = normalizeRoomCode(code);
+    return this.run(async (tx, ctx) => {
+      const found = await tx.getRoom(normalized);
+      if (!found) throw new ChessError(404, "chess_room_not_found", "Room not found");
+      return roomToWire(tx, ctx, await expireRoomIfDue(tx, ctx, found), this.inviteBaseUrl);
+    });
+  }
+
+  async joinRoom(
+    uid: string,
+    code: string,
+  ): Promise<{ room: ChessRoomWire; match: ChessMatchWire }> {
+    const normalized = normalizeRoomCode(code);
+    return this.run(async (tx, ctx) => {
+      const found = await tx.getRoom(normalized);
+      if (!found) throw new ChessError(404, "chess_room_not_found", "Room not found");
+      const room = await expireRoomIfDue(tx, ctx, found);
+      if (room.status !== "open") {
+        ctx.deferred = new ChessError(409, "chess_room_unavailable", `Room is ${room.status}`);
+        return DEFER;
+      }
+      const joined = await joinRoom(tx, ctx, this.lobby, room, uid);
+      return {
+        room: await roomToWire(tx, ctx, joined.room, this.inviteBaseUrl),
+        match: await matchToWire(tx, ctx, joined.match, uid),
+      };
+    });
+  }
+
+  async cancelRoom(uid: string, code: string): Promise<ChessRoomWire> {
+    const normalized = normalizeRoomCode(code);
+    return this.run(async (tx, ctx) => {
+      const found = await tx.getRoom(normalized);
+      if (!found) throw new ChessError(404, "chess_room_not_found", "Room not found");
+      if (found.hostUid !== uid) {
+        throw new ChessError(403, "chess_not_a_player", "Only the host can cancel a room");
+      }
+      let room = await expireRoomIfDue(tx, ctx, found);
+      if (room.status === "open") {
+        await tx.updateRoom(room.code, { status: "cancelled" });
+        room = { ...room, status: "cancelled" };
+      }
+      return roomToWire(tx, ctx, room, this.inviteBaseUrl);
+    });
+  }
+
+  // ---- quick match -------------------------------------------------------
+
+  createTicket(
+    uid: string,
+    input: ChessTimeControl & { rated: boolean },
+  ): Promise<ChessTicketWire> {
+    return this.run(async (tx, ctx) => {
+      const created = await createTicket(tx, ctx, this.lobby, uid, input);
+      return ticketToWire(await tryPair(tx, ctx, this.lobby, created), ctx.now.getTime());
+    });
+  }
+
+  getTicket(uid: string, id: string): Promise<ChessTicketWire> {
+    return this.run(async (tx, ctx) => {
+      const found = await tx.getTicket(id);
+      if (!found || found.uid !== uid) {
+        throw new ChessError(404, "chess_ticket_not_found", "Ticket not found");
+      }
+      const ticket = await tryPair(tx, ctx, this.lobby, await expireTicketIfDue(tx, ctx, found));
+      return ticketToWire(ticket, ctx.now.getTime());
+    });
+  }
+
+  cancelTicket(uid: string, id: string): Promise<ChessTicketWire> {
+    return this.run(async (tx, ctx) => {
+      const found = await tx.getTicket(id);
+      if (!found || found.uid !== uid) {
+        throw new ChessError(404, "chess_ticket_not_found", "Ticket not found");
+      }
+      if (found.status === "matched") {
+        throw new ChessError(409, "chess_ticket_not_cancellable", "The ticket already matched", {
+          matchId: found.matchId,
+        });
+      }
+      if (found.status === "waiting") {
+        await tx.updateTicket(id, { status: "cancelled" }, ctx.now);
+        return ticketToWire({ ...found, status: "cancelled" }, ctx.now.getTime());
+      }
+      return ticketToWire(found, ctx.now.getTime());
+    });
+  }
+
+  // ---- reads -------------------------------------------------------------
+
+  getMatch(uid: string, id: string): Promise<ChessMatchWire> {
+    return this.run(async (tx, ctx) => {
+      const { match } = await this.loadForAction(tx, ctx, id, uid);
+      return matchToWire(tx, ctx, match, uid);
+    });
+  }
+
+  /** Events after `afterSeq` (replay for reconnecting clients), at most `limit`. */
+  getEvents(uid: string, id: string, afterSeq: number, limit = 200): Promise<ChessMatchEvent[]> {
+    return this.run(async (tx, ctx) => {
+      await this.loadForAction(tx, ctx, id, uid);
+      return tx.listEvents(id, afterSeq, Math.min(Math.max(limit, 1), 500));
+    });
+  }
+
+  listActive(uid: string): Promise<ChessMatchWire[]> {
+    return this.run(async (tx, ctx) => {
+      const out: ChessMatchWire[] = [];
+      for (const listed of await tx.listActiveMatchesFor(uid, 20)) {
+        // Re-read under the row lock before a possible timeout transition.
+        const match = (await tx.getMatch(listed.id)) ?? listed;
+        await applyTimeout(tx, ctx, match);
+        if (match.status === "active") out.push(await matchToWire(tx, ctx, match, uid));
+      }
+      return out;
+    });
+  }
+
+  // ---- moves -------------------------------------------------------------
+
+  submitMove(uid: string, matchId: string, input: MoveInput): Promise<MoveOutcome> {
+    return this.run(async (tx, ctx) => {
+      const match = await this.loadMatch(tx, matchId);
+      const color = this.requireColor(match, uid);
+      if (await tx.findEventByClientId(matchId, input.clientMoveId)) {
+        return { match: await matchToWire(tx, ctx, match, uid), duplicate: true };
+      }
+      const ply = plyOf(match);
+      // Before both sides moved the deadline is the first-move window: no lag credit applies.
+      if (ply < 2) await applyTimeout(tx, ctx, match);
+      if (match.status !== "active") return this.notActive(tx, ctx, match, uid);
+      if (input.expectedSeq !== match.seq) {
+        throw new ChessError(409, "chess_stale_seq", "The match changed; refresh and retry", {
+          match: await matchToWire(tx, ctx, match, uid),
+        });
+      }
+      if (colorToMove(match) !== color) {
+        throw new ChessError(409, "chess_not_your_turn", "It is not your turn");
+      }
+      const game = replay(match);
+      const move = parseUci(game, input.uci);
+      if (!move) throw new ChessError(400, "chess_illegal_move", `Illegal move ${input.uci}`);
+
+      const clock = applyMoveClock(
+        {
+          baseSeconds: match.baseSeconds,
+          incrementSeconds: match.incrementSeconds,
+          ply,
+          mover: color === "white" ? match.whiteMs : match.blackMs,
+          turnStartedAt: match.turnStartedAt.getTime(),
+        },
+        ctx.now.getTime(),
+        input.thinkMs,
+      );
+      if (clock.flagged) {
+        // The lag credit could not save the mover: flag them now.
+        match.deadlineAt = ctx.now;
+        await applyTimeout(tx, ctx, match);
+        return this.notActive(tx, ctx, match, uid);
+      }
+
+      const played = game.play(move);
+      if (!played.ok) throw new ChessError(400, "chess_illegal_move", `Illegal move ${input.uci}`);
+      match.movesUci = match.movesUci === "" ? input.uci : `${match.movesUci} ${input.uci}`;
+      match.fen = played.entry.fen;
+      if (color === "white") match.whiteMs = clock.remainingMs;
+      else match.blackMs = clock.remainingMs;
+      match.turnStartedAt = ctx.now;
+      match.drawOfferBy = null;
+      const nextMoverMs = color === "white" ? match.blackMs : match.whiteMs;
+      const deadline = deadlineFor(match.baseSeconds, ply + 1, nextMoverMs, ctx.now.getTime());
+      match.deadlineAt = deadline === null ? null : new Date(deadline);
+      await emit(tx, ctx, match, {
+        type: "move",
+        actorUid: uid,
+        clientId: input.clientMoveId,
+        payload: {
+          uci: input.uci,
+          san: played.entry.san,
+          color,
+          ply: ply + 1,
+          fen: played.entry.fen,
+          whiteMs: match.whiteMs,
+          blackMs: match.blackMs,
+        },
+      });
+      const end = endOfGame(game.status());
+      if (end) await endMatch(tx, ctx, match, { status: "finished", ...end });
+      else await persist(tx, ctx, match);
+      return { match: await matchToWire(tx, ctx, match, uid), duplicate: false };
+    });
+  }
+
+  // ---- resign / abort / timeout -----------------------------------------
+
+  resign(uid: string, id: string): Promise<ChessMatchWire> {
+    return this.run(async (tx, ctx) => {
+      const { match, color } = await this.loadForAction(tx, ctx, id, uid);
+      if (match.status !== "active") return this.notActive(tx, ctx, match, uid);
+      await endMatch(tx, ctx, match, {
+        status: "finished",
+        result: winnerResult(otherColor(color)),
+        reason: "resign",
+      });
+      return matchToWire(tx, ctx, match, uid);
+    });
+  }
+
+  abort(uid: string, id: string): Promise<ChessMatchWire> {
+    return this.run(async (tx, ctx) => {
+      const { match } = await this.loadForAction(tx, ctx, id, uid);
+      if (match.status !== "active") return this.notActive(tx, ctx, match, uid);
+      if (plyOf(match) >= 2) {
+        throw new ChessError(409, "chess_abort_not_allowed", "Both players moved; resign instead");
+      }
+      await endMatch(tx, ctx, match, { status: "aborted", result: null, reason: "aborted" });
+      return matchToWire(tx, ctx, match, uid);
+    });
+  }
+
+  /** The lazy check already ends a timed-out match; this reports it, or refuses while time remains. */
+  claimTimeout(uid: string, id: string): Promise<ChessMatchWire> {
+    return this.run(async (tx, ctx) => {
+      const { match } = await this.loadForAction(tx, ctx, id, uid);
+      if (match.status === "active") {
+        throw new ChessError(409, "chess_timeout_not_reached", "The opponent still has time", {
+          match: await matchToWire(tx, ctx, match, uid),
+        });
+      }
+      const byTime =
+        match.reason === "timeout" ||
+        match.reason === "timeout_vs_insufficient" ||
+        match.reason === "first_move_timeout";
+      return byTime ? matchToWire(tx, ctx, match, uid) : this.notActive(tx, ctx, match, uid);
+    });
+  }
+
+  // ---- draw offers -------------------------------------------------------
+
+  offerDraw(uid: string, id: string): Promise<ChessMatchWire> {
+    return this.run(async (tx, ctx) => {
+      const { match, color } = await this.loadForAction(tx, ctx, id, uid);
+      if (match.status !== "active") return this.notActive(tx, ctx, match, uid);
+      if (plyOf(match) < 2) {
+        throw new ChessError(
+          409,
+          "chess_draw_not_allowed",
+          "Abort the game instead of offering a draw",
+        );
+      }
+      if (match.drawOfferBy === uid) return matchToWire(tx, ctx, match, uid);
+      if (match.drawOfferBy) {
+        // Both sides want a draw: treat the crossing offer as an acceptance.
+        await endMatch(tx, ctx, match, {
+          status: "finished",
+          result: "1/2-1/2",
+          reason: "draw_agreement",
+        });
+        return matchToWire(tx, ctx, match, uid);
+      }
+      if ((await tx.countEvents(id, "draw_offered", uid)) >= MAX_DRAW_OFFERS) {
+        throw new ChessError(409, "chess_draw_not_allowed", "Too many draw offers");
+      }
+      match.drawOfferBy = uid;
+      await emit(tx, ctx, match, { type: "draw_offered", actorUid: uid, payload: { by: color } });
+      await persist(tx, ctx, match);
+      return matchToWire(tx, ctx, match, uid);
+    });
+  }
+
+  respondDraw(uid: string, id: string, accept: boolean): Promise<ChessMatchWire> {
+    return this.run(async (tx, ctx) => {
+      const { match, color } = await this.loadForAction(tx, ctx, id, uid);
+      if (match.status !== "active") return this.notActive(tx, ctx, match, uid);
+      if (!match.drawOfferBy || match.drawOfferBy === uid) {
+        throw new ChessError(409, "chess_no_draw_offer", "There is no draw offer to answer");
+      }
+      if (accept) {
+        await endMatch(tx, ctx, match, {
+          status: "finished",
+          result: "1/2-1/2",
+          reason: "draw_agreement",
+        });
+      } else {
+        match.drawOfferBy = null;
+        await emit(tx, ctx, match, {
+          type: "draw_declined",
+          actorUid: uid,
+          payload: { by: color },
+        });
+        await persist(tx, ctx, match);
+      }
+      return matchToWire(tx, ctx, match, uid);
+    });
+  }
+
+  // ---- rematch -----------------------------------------------------------
+
+  /** Offers a rematch; when the opponent already offered, it starts the new match instead. */
+  offerRematch(uid: string, id: string): Promise<ChessMatchWire> {
+    return this.run(async (tx, ctx) => {
+      const { match, color } = await this.loadForAction(tx, ctx, id, uid);
+      if (match.status === "active" || match.rematchMatchId) {
+        throw new ChessError(409, "chess_rematch_not_available", "No rematch is possible now");
+      }
+      if (match.rematchOfferBy === uid) return matchToWire(tx, ctx, match, uid);
+      if (match.rematchOfferBy) return this.startRematch(tx, ctx, match, uid);
+      match.rematchOfferBy = uid;
+      await emit(tx, ctx, match, {
+        type: "rematch_offered",
+        actorUid: uid,
+        payload: { by: color },
+      });
+      await persist(tx, ctx, match);
+      return matchToWire(tx, ctx, match, uid);
+    });
+  }
+
+  /** Accepts the opponent's offer and resolves with the NEW match (colours swapped). */
+  acceptRematch(uid: string, id: string): Promise<ChessMatchWire> {
+    return this.run(async (tx, ctx) => {
+      const { match } = await this.loadForAction(tx, ctx, id, uid);
+      if (match.status === "active" || match.rematchMatchId || !match.rematchOfferBy) {
+        throw new ChessError(409, "chess_rematch_not_available", "There is no rematch offer");
+      }
+      if (match.rematchOfferBy === uid) {
+        throw new ChessError(
+          409,
+          "chess_rematch_not_available",
+          "Wait for your opponent to accept",
+        );
+      }
+      return this.startRematch(tx, ctx, match, uid);
+    });
+  }
+
+  private async startRematch(
+    tx: ChessTx,
+    ctx: OpCtx,
+    old: ChessMatchRecord,
+    uid: string,
+  ): Promise<ChessMatchWire> {
+    const next = await startMatch(tx, ctx, {
+      id: this.lobby.newId(),
+      whiteUid: old.blackUid,
+      blackUid: old.whiteUid,
+      baseSeconds: old.baseSeconds,
+      incrementSeconds: old.incrementSeconds,
+      rated: old.rated,
+      origin: "rematch",
+    });
+    old.rematchMatchId = next.id;
+    await emit(tx, ctx, old, {
+      type: "rematch_accepted",
+      actorUid: uid,
+      payload: { matchId: next.id },
+    });
+    await persist(tx, ctx, old);
+    return matchToWire(tx, ctx, next, uid);
+  }
+
+  // ---- chat --------------------------------------------------------------
+
+  sendChat(uid: string, id: string, phrase: ChessChatPhrase): Promise<ChessMatchWire> {
+    return this.run(async (tx, ctx) => {
+      if (!(CHAT_PHRASES as readonly string[]).includes(phrase)) {
+        throw new ChessError(400, "chess_invalid_request", "Unknown phrase");
+      }
+      const { match, color } = await this.loadForAction(tx, ctx, id, uid);
+      if ((await tx.countEvents(id, "chat", uid)) >= MAX_CHAT_PER_PLAYER) {
+        throw new ChessError(429, "chess_chat_limit", "Chat limit reached for this match");
+      }
+      await emit(tx, ctx, match, { type: "chat", actorUid: uid, payload: { by: color, phrase } });
+      await persist(tx, ctx, match);
+      return matchToWire(tx, ctx, match, uid);
+    });
+  }
+
+  // ---- cron --------------------------------------------------------------
+
+  /** Backstop for matches nobody reads: timeouts, ticket pairing/expiry, room expiry. */
+  sweep(limit = 100): Promise<SweepResult> {
+    return this.run(async (tx, ctx) => {
+      let timedOut = 0;
+      for (const due of await tx.listDueMatches(ctx.now, limit)) {
+        const locked = await tx.getMatch(due.id);
+        if (locked && (await applyTimeout(tx, ctx, locked))) timedOut++;
+      }
+      let paired = 0;
+      let expiredTickets = 0;
+      for (const waiting of await tx.listAllWaitingTickets(limit)) {
+        const current = await tx.getTicket(waiting.id);
+        if (current?.status !== "waiting") continue;
+        const live = await expireTicketIfDue(tx, ctx, current);
+        if (live.status === "expired") {
+          expiredTickets++;
+        } else if ((await tryPair(tx, ctx, this.lobby, live)).status === "matched") {
+          paired++;
+        }
+      }
+      let expiredRooms = 0;
+      for (const room of await tx.listExpiredRooms(ctx.now, limit)) {
+        await tx.updateRoom(room.code, { status: "expired" });
+        expiredRooms++;
+      }
+      return { timedOut, paired, expiredTickets, expiredRooms };
+    });
+  }
+}

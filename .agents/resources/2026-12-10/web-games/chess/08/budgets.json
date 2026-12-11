@@ -1,0 +1,63 @@
+{
+  "budgets": {
+    "jsGzipBytes": 307200,
+    "artBytes": 8388608,
+    "audioBytes": 1572864,
+    "fontBytes": 122880
+  },
+  "js": {
+    "chunks": [
+      {
+        "file": "assets/index-SU3zbgSK.js",
+        "raw": 228041,
+        "gzip": 78181
+      },
+      {
+        "file": "assets/web-Cn3PaCJ7.js",
+        "raw": 844,
+        "gzip": 401
+      },
+      {
+        "file": "assets/web-Dyb7d86o.js",
+        "raw": 365,
+        "gzip": 249
+      },
+      {
+        "file": "assets/web-FkSoCuFj.js",
+        "raw": 1058,
+        "gzip": 348
+      },
+      {
+        "file": "assets/web-uL2k87Uv.js",
+        "raw": 1192,
+        "gzip": 541
+      },
+      {
+        "file": "assets/web-YVcOcUVX.js",
+        "raw": 894,
+        "gzip": 459
+      }
+    ],
+    "gzipBytes": 80179,
+    "rawBytes": 232394
+  },
+  "art": {
+    "files": [],
+    "bytes": 0
+  },
+  "audio": {
+    "files": 17,
+    "largest": 314222,
+    "bytes": 408314
+  },
+  "fonts": [
+    {
+      "file": "apps-games/chess/public/fonts/fraunces/Fraunces-Variable.woff2",
+      "bytes": 109928
+    },
+    {
+      "file": "apps-games/chess/public/fonts/inter/Inter-Variable.woff2",
+      "bytes": 49620
+    }
+  ]
+}

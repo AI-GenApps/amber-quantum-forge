@@ -24,11 +24,25 @@ Copy `.env.example` to `.env` and fill in all required values. Never commit `.en
 | `GAME_TOKEN_SECRET_MERGE_RELAY_<ENV>` | for Merge Relay routes | Per-environment HS256 secret, at least 32 characters | Secret manager; one value per environment |
 | `MERGE_RELAY_LOCAL_STORE` | local only | Set to `memory` with non-production `NODE_ENV` for ephemeral device HTTP checks | Local shell only; never production |
 | `CRON_SECRET` | for Ludo's cron sweeper | Bearer token Vercel Cron sends as `Authorization: Bearer <CRON_SECRET>` when invoking `GET/POST /api/games/ludo/cron/sweep-timeouts` (see `apps/web/vercel.json`); the route fails closed (401) when unset or mismatched | `openssl rand -hex 32`; set in the Vercel project so Vercel's own Cron invoker sends the same value |
+| `REDIS_URL` | for chess realtime across instances | Redis connection string (`redis://` or `rediss://`) used by the chess WebSocket transport for Redis Streams fan-out and presence. Unset: single-instance in-process fan-out plus a Postgres tail (see `architecture/chess-online.md`). Set for Production and Preview in `mobile-games-backend` | Vercel Marketplace Redis (owner provisions it); locally `redis-server` (`brew install redis`) and `REDIS_URL=redis://127.0.0.1:6379` |
+| `CHESS_INVITE_BASE_URL` | no | Absolute URL a chess room invite code is appended to as `?room=CODE`; when unset the room's `invite.url` is null and the client builds the link | The deployed chess web game URL |
+| `CHESS_INSTANCE_ID` | no | Overrides the random per-process id that tags Redis stream entries and presence members. Only the realtime integration test sets it | — |
 | `REVENUECAT_WEBHOOK_SECRET` | no | RevenueCat server-to-server notification secret | RevenueCat dashboard → Integrations |
 | `REVENUECAT_WEBHOOK_SECRET_LUDO` | no | Ludo-specific RevenueCat webhook secret for `POST /api/games/ludo/:environment/revenuecat/webhook`; falls back to `REVENUECAT_WEBHOOK_SECRET` when unset. The route rejects every call (401) when neither is configured | Ludo's RevenueCat project → Integrations → Webhooks |
 | `REVENUECAT_API_KEY_LUDO` | no | Ludo's RevenueCat secret API key, used server-side by `POST /api/games/ludo/:environment/revenuecat/sync` to call RevenueCat's REST API. The sync route degrades to a no-op (`synced: false`) when unset | Ludo's RevenueCat project → API keys → Secret key |
 | `LUDO_ADMOB_COIN_AD_UNIT_ID` | production only | Numeric (or `ca-app-pub-x/y`) id of Ludo's coin-rewarded AdMob ad unit. With it set, the signed `ad_unit` of an SSV callback decides the reward type; with neither unit id set, production refuses every rewarded-ad callback | AdMob console → Apps → Ludo Vortex → Ad units |
 | `LUDO_ADMOB_DIAMOND_AD_UNIT_ID` | production only | Same, for the diamond-rewarded ad unit | AdMob console → Apps → Ludo Vortex → Ad units |
+
+## Local Redis for chess realtime
+
+```bash
+brew install redis            # once
+redis-server --port 6379 --save "" --appendonly no
+# apps/web/.env.local
+REDIS_URL=redis://127.0.0.1:6379
+```
+
+`next dev` and `next start` cannot upgrade WebSockets (only the Vercel runtime provides `upgradeWebSocket`), so `GET /api/chess/ws` answers 501 locally and clients poll over HTTP. The two-process Redis check is `cd packages/api && bun run test:realtime`; it starts its own throwaway Redis and PostgreSQL on random ports and never reads `.env` files or `DATABASE_URL`.
 
 ## Generating `API_JWT_SECRET`
 

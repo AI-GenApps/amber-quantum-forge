@@ -1,0 +1,29 @@
+✔ Copying web assets from dist to android/app/src/main/assets/public in 11.43ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 319.50μs
+✔ copy android in 18.46ms
+✔ Updating Android plugins in 1.03ms
+[info] Found 6 Capacitor plugins for android:
+       @capacitor/app@8.1.2
+       @capacitor/haptics@8.0.2
+       @capacitor/preferences@8.0.1
+       @capacitor/screen-orientation@8.0.2
+       @capacitor/share@8.0.3
+       @capacitor/status-bar@8.0.4
+✔ update android in 24.78ms
+✔ Copying web assets from dist to ios/App/App/public in 8.30ms
+✔ Creating capacitor.config.json in ios/App/App in 176.38μs
+✔ copy ios in 22.95ms
+✔ Updating iOS plugins in 1.83ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 6 Capacitor plugins for ios:
+       @capacitor/app@8.1.2
+       @capacitor/haptics@8.0.2
+       @capacitor/preferences@8.0.1
+       @capacitor/screen-orientation@8.0.2
+       @capacitor/share@8.0.3
+       @capacitor/status-bar@8.0.4
+✔ update ios in 16.23ms
+✔ copy web in 2.42ms
+✔ update web in 4.78ms
+[info] Sync finished in 0.12s

@@ -1,0 +1,163 @@
+import {
+  addFinishedGame,
+  applyRated,
+  buildHistoryRecord,
+  type Color,
+  type DailyOutcome,
+  type DailySolve,
+  formatDate,
+  type Game,
+  type GameResultToken,
+  gamesTotal,
+  type HistoryRecord,
+  isRated,
+  type LocalDate,
+  OPPONENT_RATINGS,
+  outcomeFor,
+  type PersonaId,
+  type PuzzleAttempt,
+  recordGame,
+  recordPuzzle,
+  refreshFreeze,
+  solveDaily,
+  type TimeControl,
+  totalStars,
+  type Unlock,
+  unlocksReached,
+  withTimeControlTag,
+} from "@web-games/chess-core";
+import { readUnlocked } from "../save/sections";
+import type { ChessSave, GameInProgress, SaveSettings } from "../save/types";
+
+export interface FinishedGameInput {
+  readonly game: Game;
+  readonly result: GameResultToken;
+  readonly opponent: PersonaId | null;
+  readonly playerColor: Color;
+  readonly hintsUsed: number;
+  readonly takebacks: number;
+  readonly timeControl?: TimeControl | null;
+  readonly termination?: string | null;
+  readonly today: LocalDate;
+}
+
+export interface GameFinish {
+  readonly save: ChessSave;
+  readonly rated: boolean;
+  readonly ratingDelta: number | null;
+  readonly record: HistoryRecord | null;
+}
+
+export const finishGame = (save: ChessSave, input: FinishedGameInput): GameFinish => {
+  if (input.result === "*") return { save, rated: false, ratingDelta: null, record: null };
+  const plies = input.game.history().length;
+  const rated = isRated({
+    vsAi: input.opponent !== null,
+    hintsUsed: input.hintsUsed,
+    takebacks: input.takebacks,
+  });
+  const outcome = outcomeFor(input.result, input.playerColor);
+  let rating = save.rating;
+  let ratingDelta: number | null = null;
+  if (rated && input.opponent !== null && outcome !== null) {
+    const score = outcome === "win" ? 1 : outcome === "draw" ? 0.5 : 0;
+    const next = applyRated(save.rating, OPPONENT_RATINGS[input.opponent], score);
+    rating = { rating: next.rating, ratedGames: next.ratedGames, peak: next.peak };
+    ratingDelta = next.delta;
+  }
+  const stats = recordGame(save.stats, {
+    opponent: input.opponent,
+    playerColor: input.playerColor,
+    result: input.result,
+    plies,
+  });
+  const built = buildHistoryRecord(input.game, {
+    id: `${formatDate(input.today)}-${gamesTotal(stats)}`,
+    date: input.today,
+    opponent: input.opponent ?? "pass",
+    playerColor: input.playerColor,
+    result: input.result,
+    rated,
+    ratingChange: ratingDelta,
+  });
+  const record: HistoryRecord = {
+    ...built,
+    pgn: withTimeControlTag(built.pgn, input.timeControl ?? null, input.termination ?? undefined),
+  };
+  const next: ChessSave = {
+    ...save,
+    rating,
+    stats,
+    history: addFinishedGame(save.history, record),
+    game: null,
+  };
+  return { save: next, rated, ratingDelta, record };
+};
+
+export interface PuzzleFinish {
+  readonly save: ChessSave;
+  readonly stars: number;
+  readonly improved: boolean;
+  readonly newUnlocks: readonly Unlock[];
+}
+
+export const finishPuzzle = (save: ChessSave, id: string, attempt: PuzzleAttempt): PuzzleFinish => {
+  const before = save.puzzles[id]?.stars ?? 0;
+  const puzzles = recordPuzzle(save.puzzles, id, attempt);
+  const totalBefore = totalStars(save.puzzles);
+  const totalAfter = totalStars(puzzles);
+  const reachedBefore = new Set(unlocksReached(totalBefore).map((u) => `${u.kind}:${u.id}`));
+  const newUnlocks = unlocksReached(totalAfter).filter(
+    (unlock) => !reachedBefore.has(`${unlock.kind}:${unlock.id}`),
+  );
+  const next: ChessSave = {
+    ...save,
+    puzzles,
+    unlocked: readUnlocked(save.unlocked, totalAfter),
+  };
+  const stars = puzzles[id]?.stars ?? 0;
+  return { save: next, stars, improved: stars > before, newUnlocks };
+};
+
+export interface DailyFinish {
+  readonly save: ChessSave;
+  readonly outcome: DailyOutcome;
+}
+
+export const finishDaily = (
+  save: ChessSave,
+  today: LocalDate,
+  date: LocalDate,
+  solve: DailySolve,
+): DailyFinish => {
+  const outcome = solveDaily(save.daily, today, date, solve);
+  return { save: { ...save, daily: outcome.progress }, outcome };
+};
+
+export const refreshOnOpen = (save: ChessSave, today: LocalDate): ChessSave => {
+  const streak = refreshFreeze(save.daily.streak, today);
+  return streak === save.daily.streak ? save : { ...save, daily: { ...save.daily, streak } };
+};
+
+export const patchSettings = (save: ChessSave, patch: Partial<SaveSettings>): ChessSave => {
+  const merged = { ...save.settings, ...patch };
+  const unlocked = readUnlocked(save.unlocked, totalStars(save.puzzles));
+  const boardOk = unlocked.boards.includes(merged.boardTheme);
+  const piecesOk = unlocked.pieces.includes(merged.pieceSet);
+  return {
+    ...save,
+    settings: {
+      ...merged,
+      boardTheme: boardOk ? merged.boardTheme : save.settings.boardTheme,
+      pieceSet: piecesOk ? merged.pieceSet : save.settings.pieceSet,
+    },
+  };
+};
+
+export const setGameInProgress = (save: ChessSave, game: GameInProgress | null): ChessSave => ({
+  ...save,
+  game,
+});
+
+export const completeOnboarding = (save: ChessSave): ChessSave =>
+  save.onboardingDone ? save : { ...save, onboardingDone: true };
