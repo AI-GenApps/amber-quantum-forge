@@ -20,10 +20,12 @@ import { App } from "../../src/app/App";
 import { AppContext, type AppEnv, type Timing } from "../../src/app/AppContext";
 import type { Routes } from "../../src/app/routes";
 import { createFeedback, type FeedbackEvent } from "../../src/feedback/feedback";
+import type { OnlineServices } from "../../src/online/service";
 import { defaultSave } from "../../src/save/defaults";
 import type { ChessSave } from "../../src/save/types";
 import { createServices } from "../../src/services";
 import { injectGameStyles } from "../../src/theme/styles";
+import { unconfiguredOnline } from "./online";
 
 export const TODAY = new Date(2026, 11, 10, 12, 0, 0);
 export const TODAY_KEY = "2026-12-10";
@@ -80,6 +82,8 @@ export interface TestEnvOptions {
   readonly adapter?: MemoryAdapter | undefined;
   readonly wait?: ((ms: number) => Promise<void>) | undefined;
   readonly time?: TestTime | undefined;
+  /** Online services to use; the default is an unconfigured one that never touches the network. */
+  readonly online?: OnlineServices | undefined;
 }
 
 export interface TestEnv {
@@ -190,8 +194,10 @@ export const createTestEnv = async (options: TestEnvOptions = {}): Promise<TestE
   const exits: number[] = [];
   const waits: number[] = [];
   const time = options.time ?? createTestTime();
+  const online = options.online ?? unconfiguredOnline(adapter, () => time.now);
   const env: AppEnv = {
     services,
+    online,
     router,
     motion: createMotion(() => services.settings.effectiveReducedMotion(false)),
     lifecycle,

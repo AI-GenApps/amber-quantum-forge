@@ -7,6 +7,9 @@ import { DailyScreen } from "../daily/DailyScreen";
 import { GameScreen } from "../game/GameScreen";
 import { HowToScreen } from "../howto/HowToScreen";
 import { OnboardingScreen } from "../onboarding/OnboardingScreen";
+import { LobbyScreen } from "../online/screens/LobbyScreen";
+import { OnlineGameScreen } from "../online/screens/OnlineGameScreen";
+import { RoomScreen } from "../online/screens/RoomScreen";
 import { ChaptersScreen } from "../puzzles/ChaptersScreen";
 import { PuzzleListScreen } from "../puzzles/PuzzleListScreen";
 import { PuzzleScreen } from "../puzzles/PuzzleScreen";
@@ -61,6 +64,12 @@ function Outlet() {
       return <SettingsScreen />;
     case "howto":
       return <HowToScreen page={screen.params.page} />;
+    case "online":
+      return <LobbyScreen joinCode={screen.params?.joinCode} />;
+    case "onlineRoom":
+      return <RoomScreen route={screen.params} />;
+    case "onlineGame":
+      return <OnlineGameScreen matchId={screen.params.matchId} />;
     default:
       return <AboutScreen />;
   }

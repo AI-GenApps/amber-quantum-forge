@@ -57,6 +57,9 @@ export function HomeScreen() {
         >
           {t("home.play")}
         </Button>
+        <Button variant="secondary" size="large" fullWidth onClick={() => router.push("online")}>
+          <Icon name="globe" /> {t("home.online")}
+        </Button>
         <div class="ch-home-pair">
           <Button
             variant="secondary"

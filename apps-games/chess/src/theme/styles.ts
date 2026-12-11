@@ -2,13 +2,14 @@ import { baseCss, HIT_SELECTOR } from "./styles-base";
 import { boardCss } from "./styles-board";
 import { clockCss } from "./styles-clock";
 import { gameCss as gameLayoutCss } from "./styles-game";
+import { onlineCss } from "./styles-online";
 import { screenCss } from "./styles-screens";
 
 export const GAME_STYLE_ID = "ch-game-styles";
 
 export { HIT_SELECTOR };
 
-export const gameCss = `${baseCss}${boardCss}${screenCss}${gameLayoutCss}${clockCss}`;
+export const gameCss = `${baseCss}${boardCss}${screenCss}${gameLayoutCss}${clockCss}${onlineCss}`;
 
 export interface StyleHost {
   readonly head: Pick<HTMLElement, "appendChild">;

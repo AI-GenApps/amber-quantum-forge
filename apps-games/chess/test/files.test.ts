@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const ROOT = join(import.meta.dirname, "..");
@@ -38,10 +38,25 @@ describe("repository rules", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("never reaches for a browser engine or network in application code", () => {
-    const offenders = sourceFiles(join(ROOT, "src")).filter((file) =>
-      /\bfetch\(|XMLHttpRequest|WebSocket|navigator\.sendBeacon/.test(readFileSync(file, "utf8")),
+  it("keeps the network inside src/online and nowhere else", () => {
+    const online = join(ROOT, "src", "online");
+    const offenders = sourceFiles(join(ROOT, "src")).filter(
+      (file) =>
+        !file.startsWith(online + sep) &&
+        /\bfetch\(|XMLHttpRequest|WebSocket|navigator\.sendBeacon/.test(readFileSync(file, "utf8")),
     );
     expect(offenders).toEqual([]);
+  });
+
+  it("names no host in src/online except the Firebase auth hosts", () => {
+    const hosts = sourceFiles(join(ROOT, "src", "online")).flatMap((file) =>
+      (readFileSync(file, "utf8").match(/https?:\/\/[^\s"'`)<>\]]+/g) ?? []).map((url) => ({
+        file: file.slice(ROOT.length),
+        url,
+      })),
+    );
+    for (const { url } of hosts) {
+      expect(url).toMatch(/^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com$/);
+    }
   });
 });

@@ -15,7 +15,12 @@ export function AboutScreen() {
       <Card tone="raised">
         <p class="ch-subtitle">{GAME_TITLE}</p>
         <p data-version={pkg.version}>{t("about.version", { version: pkg.version })}</p>
-        <p class="ch-muted">{t("about.privacy")}</p>
+        <p class="ch-muted" data-privacy="offline">
+          {t("about.privacy")}
+        </p>
+        <p class="ch-muted" data-privacy="online">
+          {t("about.privacyOnline")}
+        </p>
       </Card>
       <Card title={t("about.fonts")}>
         <ul class="ch-list">

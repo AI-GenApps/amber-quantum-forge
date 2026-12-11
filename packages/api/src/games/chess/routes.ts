@@ -3,7 +3,8 @@ import { Hono } from "hono";
 import { verifyApiToken } from "../../routes/auth-tokens";
 import { DrizzleChessStore } from "./drizzle-store";
 import { ChessError } from "./errors";
-import { type ChessEventPublisher, NullChessEventPublisher } from "./publisher";
+import { chessRealtimePublisher } from "./publish";
+import type { ChessEventPublisher } from "./publisher";
 import { ChessService } from "./service";
 import {
   asObject,
@@ -171,10 +172,13 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
 }
 
 /**
- * The publisher the configured service delegates to. M4 installs the realtime
- * fan-out with `setChessEventPublisher`; until then events go nowhere.
+ * The publisher the configured service delegates to. It defaults to the realtime
+ * fan-out (`chessRealtimePublisher`, which creates the process-wide realtime lazily on the
+ * first publish), so HTTP-originated events (room joins, matchmaking pairings, cron
+ * timeouts, HTTP-fallback moves) reach sockets on every instance even in a bundle that never
+ * served a WebSocket. `setChessEventPublisher` overrides it (tests).
  */
-let installedPublisher: ChessEventPublisher = new NullChessEventPublisher();
+let installedPublisher: ChessEventPublisher = chessRealtimePublisher;
 
 export function setChessEventPublisher(publisher: ChessEventPublisher): void {
   installedPublisher = publisher;

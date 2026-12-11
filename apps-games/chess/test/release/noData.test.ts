@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import {
   AUDIT_FILE,
   NETWORK_APIS,
+  networkAllowed,
   runAudit,
   scaffoldDependencies,
   writeAudit,
@@ -22,7 +23,9 @@ describe("no-data audit", () => {
     expect(result.files.length).toBeGreaterThan(100);
     expect(result.apiUses).toEqual([]);
     expect(result.badUrls).toEqual([]);
-    expect(text).toContain("Network API uses: 0");
+    expect(text).toContain("Network API uses outside src/online/: 0");
+    expect(result.onlineApiUses.length).toBeGreaterThan(0);
+    expect(result.onlineApiUses.every((use) => use.file.startsWith("src/online/"))).toBe(true);
     expect(text).toContain("Non-allowlisted URLs: 0");
     expect(text).toContain("Result: PASS");
     expect(readFileSync(AUDIT_FILE, "utf8")).toBe(text);
@@ -46,6 +49,13 @@ describe("no-data audit", () => {
     expect(audited.some((file) => file.endsWith(".woff2"))).toBe(false);
   });
 
+  it("lets only files under src/online use the network", () => {
+    expect(networkAllowed("src/online/net/http.ts")).toBe(true);
+    expect(networkAllowed("src/game/controller.ts")).toBe(false);
+    expect(networkAllowed("src/online-extras/x.ts")).toBe(false);
+    expect(networkAllowed("public/index.js")).toBe(false);
+  });
+
   it("is not blind: a planted network call and URL would be reported", () => {
     const lines = ['fetch("https://example.com/x")', "new WebSocket(url)"];
     const hits = NETWORK_APIS.filter((api) => lines.some((line) => line.includes(api)));
@@ -66,11 +76,13 @@ describe("no-data audit", () => {
       "@capacitor/status-bar": "8.0.4",
       "@web-games/chess-core": "workspace:*",
       "@web-games/kit": "workspace:*",
+      firebase: "11.10.0",
       preact: "11.0.1",
     });
     expect(pkg.devDependencies).toEqual({
       "@capacitor/assets": "3.0.5",
       "@capacitor/cli": "8.5.3",
+      "@playwright/test": "1.66.0",
       "@types/node": "20.19.43",
       "happy-dom": "21.0.1",
       sharp: "0.35.3",

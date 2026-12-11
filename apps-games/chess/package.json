@@ -9,6 +9,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "e2e": "playwright test",
     "cap:sync": "vite build && cap sync",
     "brand:sources": "bun scripts/render-brand-sources.ts",
     "brand:assets": "capacitor-assets generate --android --ios"
@@ -25,11 +26,13 @@
     "@capacitor/status-bar": "8.0.4",
     "@web-games/chess-core": "workspace:*",
     "@web-games/kit": "workspace:*",
+    "firebase": "11.10.0",
     "preact": "11.0.1"
   },
   "devDependencies": {
     "@capacitor/assets": "3.0.5",
     "@capacitor/cli": "8.5.3",
+    "@playwright/test": "1.66.0",
     "@types/node": "20.19.43",
     "happy-dom": "21.0.1",
     "sharp": "0.35.3",

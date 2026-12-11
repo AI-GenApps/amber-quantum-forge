@@ -84,6 +84,38 @@ server `clock` frames. PGN carries a `[TimeControl]` tag.
 - **Privacy**: online play sends an anonymous id, the nickname, moves and the rating. Offline modes send
   nothing. Network code lives only in `src/online/**`.
 
+### Online client (M5, `apps-games/chess/src/online`)
+
+- **Sign-in**: the Firebase JS SDK is loaded lazily (`import("firebase/app")`) the first time the lobby
+  needs a token, so offline play never loads it. Config is `VITE_FIREBASE_*` (public web config) plus
+  `VITE_API_BASE_URL`; `.env.example` is committed, `.env.local` is gitignored. Without them the lobby
+  says online play is not set up in this build. The session (access token, refresh token) is kept in the
+  save adapter under `chess.online.session`, refreshed 5 minutes before expiry, and a failed refresh
+  falls back to a fresh anonymous sign-in. A 401 triggers one renew and one retry.
+- **Nickname**: asked once while the server still holds the generated `PlayerNNNN`; 3 to 20 characters,
+  checked on the client with the same rule as the server, changeable from the lobby.
+- **Lobby**: profile card (rating, provisional), games in progress (continue), a rated toggle, six
+  quick-match buttons (the time presets) with a searching sheet and cancel, "Create private room" (any
+  time control including custom and none, casual by default), join by code or pasted invite link, and the
+  `?room=CODE` deep link (opens the lobby with an invite card after boot; the parameter is removed from the
+  address).
+- **Room**: the host sees the code, Share invite (Capacitor Share, `navigator.share`, else clipboard)
+  and Copy code; leaving cancels the room. A guest sees why a join failed (not found, full or closed, own
+  room).
+- **Game screen**: the same board and panels as offline. Clocks are the server's numbers aged by local
+  elapsed time; the client never flags a player, it only asks the server when a clock reads zero. Moves
+  are shown at once and rolled back with a message if the server rejects them (illegal, stale, not your
+  turn, ended); a move waiting through an outage is re-sent with the same `clientMoveId`. A banner shows
+  connecting, reconnecting, polling, or "opponent disconnected" with their remaining time. Resign, offer
+  draw (accept or decline an offer), abort (until both have moved), preset chat (10 phrases), rematch
+  (offer or accept), share PGN. Leaving a running game asks first; it stays in "games in progress".
+- **Result sheet**: result and reason, rating after and change for rated games, "No rating change" for
+  casual and aborted ones, rematch, new opponent, share, home.
+- **Connection**: WebSocket with the token in the `bearer.<jwt>` sub-protocol (query token if the
+  handshake never completes), ping every 15 s, backoff 1 s doubling to 30 s, rejoin with the last seq,
+  server recycle (4000) reconnects at once, refusals (4400, 4401, 4403, 4404) stop for good, and after 3
+  failed attempts HTTP polling runs while retries continue.
+
 ### Play vs AI details
 
 - **Opponents**: Pip Marlowe (Novice), Odette Vance (Club), Ravi Okafor (Tactician), Ingrid Solheim

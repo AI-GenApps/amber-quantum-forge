@@ -218,6 +218,15 @@ describe("profile", () => {
     await expect(h.service.setNickname("firebase-uid-1", { nickname: "x" })).rejects.toMatchObject({
       code: "chess_invalid_request",
     });
+    // Three characters is the shortest allowed, two is not (the client enforces the same range).
+    await expect(h.service.setNickname("firebase-uid-1", { nickname: "ab" })).rejects.toMatchObject(
+      {
+        code: "chess_invalid_request",
+      },
+    );
+    expect((await h.service.setNickname("firebase-uid-1", { nickname: "abc" })).nickname).toBe(
+      "abc",
+    );
     await expect(
       h.service.setNickname("firebase-uid-1", { nickname: "<script>" }),
     ).rejects.toMatchObject({

@@ -69,8 +69,8 @@ export const parseNickname = (body: Record<string, unknown>): string => {
   if (typeof body.nickname !== "string") throw invalid("nickname is required");
   const nickname = body.nickname.trim().replace(/\s+/g, " ");
   const length = Array.from(nickname).length;
-  if (length < 2 || length > 20 || !isPlainText(nickname)) {
-    throw invalid("nickname must be 2-20 characters without control characters or <>&\"'/\\");
+  if (length < 3 || length > 20 || !isPlainText(nickname)) {
+    throw invalid("nickname must be 3-20 characters without control characters or <>&\"'/\\");
   }
   return nickname;
 };

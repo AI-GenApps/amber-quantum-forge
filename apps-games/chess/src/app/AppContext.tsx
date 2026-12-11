@@ -11,6 +11,7 @@ import { createContext } from "preact";
 import { useContext } from "preact/hooks";
 import type { Announcer } from "../a11y/announcer";
 import type { Feedback } from "../feedback/feedback";
+import type { OnlineServices } from "../online/service";
 import type { Services } from "../services";
 import type { Routes } from "./routes";
 
@@ -25,6 +26,7 @@ export interface Timing {
 
 export interface AppEnv {
   services: Services;
+  online: OnlineServices;
   router: Router<Routes>;
   motion: Motion;
   lifecycle: Pick<Lifecycle, "onPause" | "onResume" | "onBack">;

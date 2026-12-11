@@ -23,6 +23,18 @@ export const NETWORK_APIS: readonly string[] = [
   "importScripts",
 ];
 
+/**
+ * Online play (epic 26, M5) is the one place allowed to touch the network: only files under this
+ * directory may use the APIs below, and only the configured API base and the Firebase auth hosts
+ * may be named in them. Everything else (offline modes, puzzles, daily) stays network-free.
+ */
+export const ONLINE_DIR = "src/online/";
+/** Packages online play added to the scaffold's dependency lists (deliberately, with their reason). */
+export const ONLINE_DEPENDENCIES: readonly string[] = ["firebase", "@playwright/test"];
+
+/** Whether a file (path relative to the app) may use the network APIs. */
+export const networkAllowed = (file: string): boolean => file.startsWith(ONLINE_DIR);
+
 const BINARY = /\.(woff2?|mp3|ogg|wav|webp|png|jpe?g|avif|ico|gif)$/i;
 const URL_PATTERN = /https?:\/\/[^\s"'`)<>\]]+/g;
 
@@ -32,6 +44,12 @@ export interface UrlRule {
 }
 
 export const URL_ALLOWLIST: readonly UrlRule[] = [
+  {
+    name: "Firebase auth hosts named in the online config (the only third party online play contacts)",
+    allows: (file, url) =>
+      file === `${ONLINE_DIR}config.ts` &&
+      /^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com$/.test(url),
+  },
   { name: "XML namespace", allows: (_file, url) => url.startsWith("http://www.w3.org/") },
   {
     name: "licence text file (never executed)",
@@ -61,7 +79,10 @@ export interface AllowedUrl {
 
 export interface AuditResult {
   readonly files: string[];
+  /** Network API uses outside `src/online/`: must be empty. */
   readonly apiUses: Finding[];
+  /** Network API uses inside `src/online/`: allowed, listed for review. */
+  readonly onlineApiUses: Finding[];
   readonly badUrls: Finding[];
   readonly allowedUrls: AllowedUrl[];
 }
@@ -84,13 +105,19 @@ export const auditFiles = (): string[] => {
 export const runAudit = (): AuditResult => {
   const files = auditFiles();
   const apiUses: Finding[] = [];
+  const onlineApiUses: Finding[] = [];
   const badUrls: Finding[] = [];
   const allowedUrls: AllowedUrl[] = [];
   for (const file of files) {
     const lines = readFileSync(join(APP_DIR, file), "utf8").split("\n");
     lines.forEach((text, index) => {
       for (const api of NETWORK_APIS) {
-        if (text.includes(api)) apiUses.push({ file, line: index + 1, what: api });
+        if (!text.includes(api)) continue;
+        (networkAllowed(file) ? onlineApiUses : apiUses).push({
+          file,
+          line: index + 1,
+          what: api,
+        });
       }
       for (const url of text.match(URL_PATTERN) ?? []) {
         const rule = URL_ALLOWLIST.find((candidate) => candidate.allows(file, url));
@@ -99,7 +126,7 @@ export const runAudit = (): AuditResult => {
       }
     });
   }
-  return { files, apiUses, badUrls, allowedUrls };
+  return { files, apiUses, onlineApiUses, badUrls, allowedUrls };
 };
 
 export interface DependencyCheck {
@@ -107,9 +134,16 @@ export interface DependencyCheck {
   readonly detail: string;
 }
 
+const withoutOnline = (value: unknown): unknown =>
+  Object.fromEntries(
+    Object.entries((value ?? {}) as Record<string, unknown>).filter(
+      ([name]) => !ONLINE_DEPENDENCIES.includes(name),
+    ),
+  );
+
 const pickDependencies = (text: string): string => {
   const json = JSON.parse(text) as Record<string, unknown>;
-  return JSON.stringify([json.dependencies, json.devDependencies]);
+  return JSON.stringify([withoutOnline(json.dependencies), withoutOnline(json.devDependencies)]);
 };
 
 export const scaffoldDependencies = (): DependencyCheck => {
@@ -128,7 +162,7 @@ export const scaffoldDependencies = (): DependencyCheck => {
     return {
       match: same,
       detail: same
-        ? `dependencies and devDependencies of both packages equal the scaffold commit ${SCAFFOLD_COMMIT} (only npm scripts were added)`
+        ? `dependencies and devDependencies of both packages equal the scaffold commit ${SCAFFOLD_COMMIT} (only npm scripts and the online play packages ${ONLINE_DEPENDENCIES.join(", ")} were added)`
         : `dependencies differ from the scaffold commit ${SCAFFOLD_COMMIT}`,
     };
   } catch {
@@ -160,8 +194,13 @@ export const formatAudit = (
     "Network APIs searched for (case-sensitive substrings):",
     ...NETWORK_APIS.map((api) => `  ${api}`),
     "",
-    `Network API uses: ${result.apiUses.length}`,
+    `Network API uses outside ${ONLINE_DIR}: ${result.apiUses.length}`,
     ...result.apiUses.map((finding) => `  ${finding.file}:${finding.line} ${finding.what}`),
+    "",
+    `Network API uses inside ${ONLINE_DIR} (online play; API base and Firebase auth hosts only): ${result.onlineApiUses.length}`,
+    ...[
+      ...new Set(result.onlineApiUses.map((finding) => `  ${finding.file} ${finding.what}`)),
+    ].sort(),
     "",
     `Non-allowlisted URLs: ${result.badUrls.length}`,
     ...result.badUrls.map((finding) => `  ${finding.file}:${finding.line} ${finding.what}`),
@@ -185,13 +224,14 @@ export const formatAudit = (
     "",
     "Notes:",
     "  Allowlisted URLs are printed as text on the About screen or sit in licence files; the app",
-    "  never loads, opens or requests them.",
+    "  never loads, opens or requests them, except the two Firebase auth hosts that src/online/config.ts",
+    "  names (online play); every other URL is a plain-text credit.",
+    "  Offline modes (computer, pass and play, puzzles, daily) make zero requests: test/online/offline.test.tsx.",
     "  The shared kit loads the bundled audio files with a same-origin fetch of relative paths",
     "  (apps-games/web-kit/src/audio/manager.ts); that is local file access, not network use, and the",
     "  kit is outside this scan.",
     `  Android manifest permissions: ${permissions.join(", ") || "none"}.`,
-    "  The Capacitor Android template declares android.permission.INTERNET; see",
-    "  .agents/games/chess/open-questions.md (Q14).",
+    "  android.permission.INTERNET stays: online play needs it (.agents/games/chess/open-questions.md, Q14).",
     "",
     `Scaffold dependencies: ${deps.match ? "unchanged" : "CHANGED"}`,
     `  ${deps.detail}`,

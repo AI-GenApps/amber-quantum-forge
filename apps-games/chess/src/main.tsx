@@ -17,6 +17,7 @@ import { createBoot } from "./app/boot";
 import type { Routes } from "./app/routes";
 import { MUSIC_BUS_VOLUME } from "./audio/sounds";
 import { createFeedback } from "./feedback/feedback";
+import { createDefaultOnline } from "./online";
 import { createServices } from "./services";
 import { realTiming } from "./services/timing";
 import { injectGameStyles } from "./theme/styles";
@@ -32,9 +33,11 @@ void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: "#17153A" });
 const services = createServices();
 const audio = createAudioManager({ volumes: { music: MUSIC_BUS_VOLUME } });
 const haptics = createHaptics();
+const timing = realTiming();
 const baseBoot = createBoot(services, { audio });
 const env: AppEnv = {
   services,
+  online: createDefaultOnline(services.adapter, timing.nowMs),
   router: createRouter<Routes>("boot"),
   motion: createMotion(() =>
     services.settings.effectiveReducedMotion(systemPrefersReducedMotion()),
@@ -44,7 +47,7 @@ const env: AppEnv = {
   haptics,
   feedback: createFeedback({ audio, haptics }),
   announcer: createAnnouncer(),
-  timing: realTiming(),
+  timing,
   share: shareContent,
   boot: import.meta.env.DEV
     ? async (onProgress) => {

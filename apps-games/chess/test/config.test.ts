@@ -36,6 +36,7 @@ describe("chess capacitor config", () => {
       "@capacitor/status-bar",
       "@web-games/chess-core",
       "@web-games/kit",
+      "firebase",
       "preact",
     ]);
     for (const [name, range] of Object.entries(pkg.dependencies)) {

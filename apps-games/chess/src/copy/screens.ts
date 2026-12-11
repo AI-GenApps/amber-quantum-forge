@@ -66,7 +66,10 @@ export const screensCopy = {
   "reset.confirm": "Erase everything",
   "about.title": "About",
   "about.version": "Version {version}",
-  "about.privacy": "Chess collects no data and makes no network requests.",
+  "about.privacy":
+    "Playing the computer, pass and play, puzzles and the daily puzzle work offline and make no network requests.",
+  "about.privacyOnline":
+    "Online play sends an anonymous guest id, your nickname, your moves and your rating to our server so you can meet other players. Chat is a fixed set of phrases. Nothing else leaves your device.",
   "about.fonts": "Fonts",
   "about.fontLine": "{family}, {role}. {licence}.",
   "about.role.display": "titles and numerals",

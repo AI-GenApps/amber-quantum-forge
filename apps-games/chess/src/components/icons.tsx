@@ -24,6 +24,9 @@ export const ICON_PATHS = {
   next: "M5 5l8 7-8 7M15 5v14",
   restart: "M5 12a7 7 0 112 5M5 12V6M5 12h6",
   pause: "M8 5v14M16 5v14",
+  globe: "M3 12a9 9 0 1018 0 9 9 0 10-18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
+  chat: "M4 5h16v11H9l-5 4z",
+  copy: "M8 8h11v12H8zM5 16V4h11",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

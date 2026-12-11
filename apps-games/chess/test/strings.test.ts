@@ -133,6 +133,10 @@ describe("string table", () => {
       /^history\.(win|draw|loss)$/,
       /^howto\.[a-z]+\.(title|body|caption)$/,
       /^about\.role\./,
+      /^og\.notice\./,
+      /^og\.fatal\./,
+      /^oreason\./,
+      /^phrase\./,
     ];
     const unused = strings
       .keys()

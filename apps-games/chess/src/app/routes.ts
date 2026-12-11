@@ -14,6 +14,10 @@ export interface GameRoute {
   readonly faceToFace?: boolean | undefined;
 }
 
+export type OnlineRoomRoute =
+  | { readonly role: "host"; readonly control: TimeControl | null; readonly rated: boolean }
+  | { readonly role: "guest"; readonly code: string };
+
 export type Routes = {
   boot: undefined;
   onboarding: undefined;
@@ -32,4 +36,7 @@ export type Routes = {
   settings: undefined;
   howto: { page: HowToPage };
   about: undefined;
+  online: { joinCode?: string | undefined } | undefined;
+  onlineRoom: OnlineRoomRoute;
+  onlineGame: { matchId: string };
 };

@@ -162,7 +162,12 @@ describe("how to play, about and chapters", () => {
     expect(root.querySelector("[data-version]")?.getAttribute("data-version")).toBe(pkg.version);
     expect(root.querySelector('[data-font="Cinzel"]')).not.toBeNull();
     expect(root.querySelector('[data-font="Inter"]')).not.toBeNull();
-    expect(root.textContent).toMatch(/no network requests/);
+    expect(root.querySelector('[data-privacy="offline"]')?.textContent).toMatch(
+      /make no network requests/,
+    );
+    expect(root.querySelector('[data-privacy="online"]')?.textContent).toMatch(
+      /nickname, your moves and your rating/,
+    );
   });
 
   it("lists puzzles of a chapter and opens one", async () => {

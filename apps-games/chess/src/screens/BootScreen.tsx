@@ -2,6 +2,7 @@ import { ProgressBar, Screen } from "@web-games/kit";
 import { useEffect, useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { GAME_TITLE } from "../brand";
+import { clearRoomLink, readRoomLink } from "../online/deeplink";
 import { t } from "../strings";
 
 export function BootScreen() {
@@ -15,7 +16,11 @@ export function BootScreen() {
       .catch(() => undefined)
       .then(() => {
         if (!alive) return;
-        router.reset(services.state.save.get().onboardingDone ? "home" : "onboarding");
+        const done = services.state.save.get().onboardingDone;
+        const code = typeof window === "undefined" ? null : readRoomLink(window.location);
+        if (typeof window !== "undefined") clearRoomLink(window.location, window.history);
+        router.reset(done ? "home" : "onboarding");
+        if (done && code !== null) router.push("online", { joinCode: code });
       });
     return () => {
       alive = false;
