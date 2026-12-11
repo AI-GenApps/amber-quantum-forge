@@ -1,3 +1,12 @@
+export {
+  ChessService,
+  createChessCronRoutes,
+  createChessRoutes,
+  createConfiguredChessCronRoutes,
+  createConfiguredChessRoutes,
+  DrizzleChessStore,
+  InMemoryChessStore,
+} from "./chess";
 export * from "./contracts";
 export { FileGameStore } from "./file-store";
 export * from "./ludo/contracts";
