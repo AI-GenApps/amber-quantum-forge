@@ -1,11 +1,12 @@
 import type { StorageAdapter } from "@web-games/kit";
 import { createSignal, type Signal } from "../state/signal";
+import { type AccountLinker, type AccountService, createAccount, errorLabel } from "./account";
 import { type FirebaseWebConfig, isOnlineConfigured, type OnlineConfig } from "./config";
 import { createRoomHost, createSearch, type RoomHost, type Search } from "./lobby";
 import { type ChessApi, createChessApi } from "./net/api";
 import { type Auth, createAuth, type GuestIdentity } from "./net/auth";
 import { createMatchConnection, type MatchConnection, type SocketFactory } from "./net/connection";
-import { createFakeGuest, createFirebaseGuest } from "./net/firebase-guest";
+import { createFakeGuest, createFirebaseIdentity } from "./net/firebase-identity";
 import { ApiError, createHttp, type FetchLike } from "./net/http";
 import { createOnlineSession } from "./session";
 import type { OnlineSession } from "./session-types";
@@ -29,6 +30,8 @@ export interface OnlineServices {
   readonly api: ChessApi;
   openSession(matchId: string): OnlineSession;
   readonly auth: Auth;
+  /** Saving the profile with Apple or Google, switching to a saved one, signing out, deleting. */
+  readonly account: AccountService;
   /** Origin to build invite links from, or null when the app has no web address (native). */
   readonly inviteOrigin: string | null;
 }
@@ -45,18 +48,12 @@ export interface OnlineDeps {
   readonly now: () => number;
   readonly newId: () => string;
   readonly identity?: GuestIdentity | undefined;
+  /** Apple and Google sign-in; given with `identity` in tests, built from Firebase otherwise. */
+  readonly linker?: AccountLinker | undefined;
   readonly inviteOrigin?: string | null;
 }
 
 const NICKNAME_MIN = 3;
-/** A short, user-quotable reason, e.g. "guest_sign_in_failed (auth/network-request-failed)". */
-const errorLabel = (error: unknown): string => {
-  if (!(error instanceof ApiError)) return "network_error";
-  return error.code === "guest_sign_in_failed" && error.message.startsWith("auth/")
-    ? `${error.code} (${error.message})`
-    : error.code;
-};
-
 export const NICKNAME_MAX = 20;
 const GENERATED_NAME = /^Player\d{4}$/;
 
@@ -79,16 +76,24 @@ export const validNickname = (value: string): boolean => {
 export const socketUrl = (apiBase: string): string =>
   `${apiBase.replace(/^http/, "ws")}/api/chess/ws`;
 
-const guestFor = (config: OnlineConfig, given?: GuestIdentity): GuestIdentity | null => {
-  if (given) return given;
-  if (config.fakeAuth) return createFakeGuest();
+interface Identity {
+  readonly guest: GuestIdentity;
+  /** Null when only guests exist: the dev server's fake sign-in has no Apple or Google. */
+  readonly linker: AccountLinker | null;
+}
+
+const identityFor = (config: OnlineConfig, deps: OnlineDeps): Identity | null => {
+  if (deps.identity) return { guest: deps.identity, linker: deps.linker ?? null };
+  if (config.fakeAuth) return { guest: createFakeGuest(), linker: null };
   const firebase: FirebaseWebConfig | null = config.firebase;
-  return firebase === null ? null : createFirebaseGuest(firebase);
+  if (firebase === null) return null;
+  const { guest, account } = createFirebaseIdentity(firebase);
+  return { guest, linker: account };
 };
 
 export const createOnline = (deps: OnlineDeps): OnlineServices => {
   const { config } = deps;
-  const identity = guestFor(config, deps.identity);
+  const identity = identityFor(config, deps);
   const configured = isOnlineConfigured(config) && identity !== null;
   const unavailable: GuestIdentity = {
     idToken: () => Promise.reject(new ApiError(0, "online_unavailable", "Online play is off")),
@@ -96,7 +101,7 @@ export const createOnline = (deps: OnlineDeps): OnlineServices => {
   const auth = createAuth({
     base: config.apiBase,
     fetch: deps.fetch,
-    identity: identity ?? unavailable,
+    identity: identity?.guest ?? unavailable,
     storage: deps.storage,
     now: deps.now,
   });
@@ -113,7 +118,17 @@ export const createOnline = (deps: OnlineDeps): OnlineServices => {
     needsNickname: false,
     errorCode: null,
   });
+  const account = createAccount({
+    linker: identity?.linker ?? null,
+    auth,
+    api,
+    storage: deps.storage,
+    loadProfile: () => loadProfile(),
+    resetProfile: () =>
+      profile.set({ status: "idle", profile: null, needsNickname: false, errorCode: null }),
+  });
   const ready = (value: WireProfile): WireProfile => {
+    account.noteProfile(value);
     profile.set({
       status: "ready",
       profile: value,
@@ -122,26 +137,24 @@ export const createOnline = (deps: OnlineDeps): OnlineServices => {
     });
     return value;
   };
+  const loadProfile = async (): Promise<WireProfile | null> => {
+    if (!configured) return null;
+    profile.set({ ...profile.get(), status: "loading", errorCode: null });
+    try {
+      return ready(await api.profile());
+    } catch (error) {
+      profile.set({ ...profile.get(), status: "error", errorCode: errorLabel(error) });
+      return null;
+    }
+  };
   return {
     configured,
     profile,
     api,
     auth,
+    account,
     inviteOrigin: deps.inviteOrigin ?? null,
-    async loadProfile() {
-      if (!configured) return null;
-      profile.set({ ...profile.get(), status: "loading", errorCode: null });
-      try {
-        return ready(await api.profile());
-      } catch (error) {
-        profile.set({
-          ...profile.get(),
-          status: "error",
-          errorCode: errorLabel(error),
-        });
-        return null;
-      }
-    },
+    loadProfile,
     async setNickname(nickname) {
       return ready(await api.setNickname(nickname.trim().replace(/\s+/g, " ")));
     },

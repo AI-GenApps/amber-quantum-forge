@@ -9,6 +9,8 @@ const config: CapacitorConfig = {
   ios: { contentInset: "never" },
   plugins: {
     StatusBar: { style: "DARK", backgroundColor: "#17153A", overlaysWebView: false },
+    // Native Apple and Google sign-in only fetch the credential; the Firebase JS SDK links it.
+    FirebaseAuthentication: { skipNativeAuth: true, providers: ["apple.com", "google.com"] },
   },
 };
 

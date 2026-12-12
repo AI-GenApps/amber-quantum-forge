@@ -3,7 +3,8 @@ import { ApiError, type FetchLike } from "./http";
 
 /** Signs the guest in (Firebase anonymous) and returns a fresh Firebase ID token. */
 export interface GuestIdentity {
-  idToken(): Promise<string>;
+  /** `forceRefresh` fetches a new token, so its claims carry a provider that was just linked. */
+  idToken(forceRefresh?: boolean): Promise<string>;
 }
 
 interface AuthSession {
@@ -18,6 +19,11 @@ export interface Auth {
   token(): Promise<string>;
   /** Forces a refresh (after a 401). False when the guest could not be signed in again. */
   renew(): Promise<boolean>;
+  /**
+   * Replaces the stored API session by exchanging a freshly fetched Firebase ID token, e.g. after
+   * the guest was linked to Apple or Google. Throws `ApiError`; the old session stays on failure.
+   */
+  reexchange(): Promise<void>;
   uid(): string | null;
   signOut(): Promise<void>;
 }
@@ -104,10 +110,10 @@ export const createAuth = (deps: AuthDeps): Auth => {
     return session;
   };
 
-  const guestSignIn = async (): Promise<AuthSession> => {
+  const guestSignIn = async (forceRefresh = false): Promise<AuthSession> => {
     let idToken: string;
     try {
-      idToken = await deps.identity.idToken();
+      idToken = await deps.identity.idToken(forceRefresh);
     } catch (error) {
       if (error instanceof ApiError) throw error;
       const reason = (error as { code?: unknown } | null)?.code;
@@ -162,6 +168,14 @@ export const createAuth = (deps: AuthDeps): Auth => {
       } catch {
         return false;
       }
+    },
+    async reexchange() {
+      loaded = true;
+      await flight?.catch(() => undefined);
+      flight = guestSignIn(true).finally(() => {
+        flight = null;
+      });
+      await flight;
     },
     uid: () => session?.uid ?? null,
     async signOut() {

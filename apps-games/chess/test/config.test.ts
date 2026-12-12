@@ -25,6 +25,7 @@ describe("chess capacitor config", () => {
     };
     const names = Object.keys(pkg.dependencies).sort();
     expect(names).toEqual([
+      "@capacitor-firebase/authentication",
       "@capacitor/android",
       "@capacitor/app",
       "@capacitor/core",

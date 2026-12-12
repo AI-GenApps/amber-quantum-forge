@@ -1,4 +1,5 @@
 import type {
+  AccountKind,
   ChatPhrase,
   WireEvent,
   WireMatch,
@@ -35,6 +36,8 @@ export interface ChessApi {
   move(id: string, request: MoveRequest): Promise<{ match: WireMatch; duplicate: boolean }>;
   act(id: string, action: MatchAction): Promise<WireMatch>;
   chat(id: string, phrase: ChatPhrase): Promise<WireMatch>;
+  /** Deletes the player, their sessions and their Firebase user. Idempotent. */
+  deleteAccount(): Promise<void>;
 }
 
 export type MatchAction =
@@ -46,15 +49,23 @@ export type MatchAction =
   | "rematch/offer"
   | "rematch/accept";
 
+/** The profile answers carry `account` next to `profile`; the client reads them as one. */
+interface ProfileAnswer {
+  readonly profile: WireProfile;
+  readonly account?: { readonly kind: AccountKind };
+}
+
+const withAccount = ({ profile, account }: ProfileAnswer): WireProfile =>
+  account === undefined ? profile : { ...profile, account };
+
 export const createChessApi = (http: Http): ChessApi => {
   const enc = encodeURIComponent;
   return {
     async profile() {
-      return (await http.request<{ profile: WireProfile }>("GET", `${BASE}/profile`)).profile;
+      return withAccount(await http.request<ProfileAnswer>("GET", `${BASE}/profile`));
     },
     async setNickname(nickname) {
-      return (await http.request<{ profile: WireProfile }>("PUT", `${BASE}/profile`, { nickname }))
-        .profile;
+      return withAccount(await http.request<ProfileAnswer>("PUT", `${BASE}/profile`, { nickname }));
     },
     async createRoom(control, rated) {
       return (
@@ -116,6 +127,9 @@ export const createChessApi = (http: Http): ChessApi => {
           phrase,
         })
       ).match;
+    },
+    async deleteAccount() {
+      await http.request<{ deleted: boolean }>("DELETE", `${BASE}/account`);
     },
   };
 };

@@ -1,6 +1,13 @@
 import type { StorageAdapter } from "@web-games/kit";
+import type { AccountLinker } from "../../src/online/account";
 import { createOnline, type OnlineServices } from "../../src/online/service";
-import type { WireMatch, WireProfile, WireRoom, WireTicket } from "../../src/online/wire";
+import type {
+  AccountKind,
+  WireMatch,
+  WireProfile,
+  WireRoom,
+  WireTicket,
+} from "../../src/online/wire";
 import { type FakeSocket, socketFactory, wireMatch } from "./helpers";
 
 const jwt = (sub: string): string => `h.${btoa(JSON.stringify({ sub })).replace(/=+$/, "")}.s`;
@@ -17,12 +24,23 @@ export interface World {
   ticket: WireTicket | null;
   room: WireRoom | null;
   joinError: { status: number; code: string } | null;
+  /** The account the scripted server reports, and the uid its sessions carry. */
+  kind: AccountKind;
+  uid: string;
+  /** Status the account deletion answers with. */
+  deleteStatus: number;
+  /** The `forceRefresh` flag of every Firebase ID token the client asked for. */
+  forced: boolean[];
   matchMissing: boolean;
   last(): FakeSocket;
 }
 
 /** An online service wired to a scripted server and sockets the test drives. */
-export const createWorld = (storage: StorageAdapter, now: () => number): World => {
+export const createWorld = (
+  storage: StorageAdapter,
+  now: () => number,
+  linker?: AccountLinker,
+): World => {
   const sockets = socketFactory();
   const world: World = {
     online: null as unknown as OnlineServices,
@@ -34,6 +52,10 @@ export const createWorld = (storage: StorageAdapter, now: () => number): World =
     ticket: null,
     room: null,
     joinError: null,
+    kind: "guest",
+    uid: "u-white",
+    deleteStatus: 200,
+    forced: [],
     matchMissing: false,
     last: sockets.last,
   };
@@ -42,9 +64,21 @@ export const createWorld = (storage: StorageAdapter, now: () => number): World =
     const method = init?.method ?? "GET";
     world.requests.push(`${method} ${path}`);
     if (path === "/api/auth/exchange") {
-      return json(200, { accessToken: jwt("u-white"), refreshToken: "rt", expiresIn: 3600 });
+      return json(200, { accessToken: jwt(world.uid), refreshToken: "rt", expiresIn: 3600 });
     }
-    if (path.endsWith("/profile")) return json(200, { profile: world.profile });
+    if (path.endsWith("/account") && method === "DELETE") {
+      return world.deleteStatus === 200
+        ? json(200, { deleted: true })
+        : json(world.deleteStatus, {
+            error: { code: "chess_account_deletion_incomplete", message: "x" },
+          });
+    }
+    if (path.endsWith("/profile")) {
+      return json(200, {
+        profile: { ...world.profile, uid: world.uid },
+        account: { kind: world.kind },
+      });
+    }
     if (path.endsWith("/matches/active")) return json(200, { matches: world.active });
     if (path.endsWith("/quickmatch") && method === "POST") {
       return json(200, { ticket: world.ticket });
@@ -73,6 +107,18 @@ export const createWorld = (storage: StorageAdapter, now: () => number): World =
       socket: sockets.factory,
       now,
       newId: () => "move-id-1",
+      // The fake guest of `fakeAuth` has no Apple or Google; tests that need them pass a linker.
+      ...(linker === undefined
+        ? {}
+        : {
+            identity: {
+              idToken: async (force) => {
+                world.forced.push(force === true);
+                return `e2e.${world.uid}`;
+              },
+            },
+            linker,
+          }),
     }),
   });
   return world;

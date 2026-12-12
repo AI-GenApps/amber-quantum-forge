@@ -156,3 +156,27 @@ describe("http client", () => {
     expect((error as ApiError).isNetwork).toBe(true);
   });
 });
+
+describe("re-exchange after linking", () => {
+  it("asks for a fresh Firebase token and replaces the stored session", async () => {
+    let call = 0;
+    const t = setup({ "/api/auth/exchange": () => issued(`u${++call}`) });
+    await t.auth.token();
+    expect(t.idToken).toHaveBeenLastCalledWith(false);
+    await t.auth.reexchange();
+    expect(t.idToken).toHaveBeenLastCalledWith(true);
+    expect(t.auth.uid()).toBe("u2");
+    expect(await t.storage.get(SESSION_KEY)).toContain("rt-u2");
+  });
+
+  it("keeps the old session when the exchange fails", async () => {
+    let fail = false;
+    const t = setup({
+      "/api/auth/exchange": () => (fail ? json(500, {}) : issued("u1")),
+    });
+    await t.auth.token();
+    fail = true;
+    await expect(t.auth.reexchange()).rejects.toMatchObject({ code: "auth_500" });
+    expect(t.auth.uid()).toBe("u1");
+  });
+});

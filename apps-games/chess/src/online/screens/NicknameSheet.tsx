@@ -1,4 +1,5 @@
 import { Button } from "@web-games/kit";
+import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { t } from "../../strings";
 import { AppSheet } from "../../ui/AppSheet";
@@ -9,9 +10,11 @@ export interface NicknameSheetProps {
   readonly initial: string;
   readonly onSave: (nickname: string) => Promise<void>;
   readonly onClose: () => void;
+  /** Shown under the save button, e.g. the sign-in link of a fresh install. */
+  readonly extra?: ComponentChildren;
 }
 
-export function NicknameSheet({ open, initial, onSave, onClose }: NicknameSheetProps) {
+export function NicknameSheet({ open, initial, onSave, onClose, extra }: NicknameSheetProps) {
   const [value, setValue] = useState(initial);
   const [problem, setProblem] = useState<"invalid" | "failed" | null>(null);
   const [saving, setSaving] = useState(false);
@@ -61,6 +64,7 @@ export function NicknameSheet({ open, initial, onSave, onClose }: NicknameSheetP
           {t("online.nickname.save")}
         </Button>
       </div>
+      {extra}
     </AppSheet>
   );
 }

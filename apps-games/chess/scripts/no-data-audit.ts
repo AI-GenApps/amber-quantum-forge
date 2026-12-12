@@ -30,7 +30,11 @@ export const NETWORK_APIS: readonly string[] = [
  */
 export const ONLINE_DIR = "src/online/";
 /** Packages online play added to the scaffold's dependency lists (deliberately, with their reason). */
-export const ONLINE_DEPENDENCIES: readonly string[] = ["firebase", "@playwright/test"];
+export const ONLINE_DEPENDENCIES: readonly string[] = [
+  "firebase",
+  "@capacitor-firebase/authentication",
+  "@playwright/test",
+];
 
 /** Whether a file (path relative to the app) may use the network APIs. */
 export const networkAllowed = (file: string): boolean => file.startsWith(ONLINE_DIR);
