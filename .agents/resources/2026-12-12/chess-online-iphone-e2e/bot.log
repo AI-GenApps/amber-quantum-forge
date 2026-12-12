@@ -1,0 +1,11 @@
+$ bun run scripts/games/chess-admin/cli.ts join JRRJBY --as rookbot --play --strategy random --think "1500"
+joined room JRRJBY as rookbot: match 0157d7a0-0fb7-401a-a2c1-2ba798c9c819 we are black (white=PhoneTester, black=RookBot, 900+10)
+playing match 0157d7a0-0fb7-401a-a2c1-2ba798c9c819 as black (rookbot); strategy=random
+ply 1 white them e4 (e2e4)
+ply 2 black us   f6 (f7f6)
+ply 3 white them Nf3 (g1f3)
+ply 4 black us   f5 (f6f5)
+ply 5 white them Bc4 (f1c4)
+ply 6 black us   c6 (c7c6)
+event ended seq=8
+game over: finished result=0-1 reason=resign (we, black, won)
