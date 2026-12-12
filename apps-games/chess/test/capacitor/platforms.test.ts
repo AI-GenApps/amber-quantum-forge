@@ -112,7 +112,7 @@ describe("ios identity, version and orientation", () => {
     const build = [...project.matchAll(/CURRENT_PROJECT_VERSION = ([^;]+);/g)].map((m) => m[1]);
     expect(marketing.length).toBeGreaterThanOrEqual(2);
     expect(new Set(marketing)).toEqual(new Set(["1.0"]));
-    expect(new Set(build)).toEqual(new Set(["2"]));
+    expect(new Set(build)).toEqual(new Set(["3"]));
     expect(plist).toContain("<string>$(MARKETING_VERSION)</string>");
     expect(plist).toContain("<string>$(CURRENT_PROJECT_VERSION)</string>");
   });
