@@ -4,7 +4,12 @@
 /// Vortex Pass bonus all come from the server (`GET daily-reward` and
 /// `POST daily-reward/claim`); this screen only renders them. The "watch ad"
 /// rows show a rewarded ad and then wait for the server to credit it, so the
-/// client never grants currency itself.
+/// client never grants currency itself; where ads are not configured the
+/// whole offer is hidden.
+///
+/// When the server cannot be asked (offline, signed out, or no online client
+/// at all) the calendar still shows, with that state in place of the claim
+/// button.
 library;
 
 import 'dart:async';
@@ -37,12 +42,20 @@ class DailyRewardScreen extends StatefulWidget {
     this.ads,
     this.walletState,
     this.reducedMotion,
+    this.onSignIn,
     this.autoLoad = true,
   });
 
-  final LudoDailyRewardState dailyReward;
+  /// `null` when this build has no online client: the screen then shows the
+  /// offline state.
+  final LudoDailyRewardState? dailyReward;
 
-  /// `null` hides the free-rewards section.
+  /// Runs the app's sign-in flow from the "Sign in to claim" button; `null`
+  /// hides the button.
+  final Future<void> Function()? onSignIn;
+
+  /// `null`, or a service with no ads configured, hides the free-rewards
+  /// section.
   final LudoRewardedAdsState? ads;
 
   /// The wallet whose balances the HUD row shows; `null` hides the row.
@@ -59,6 +72,7 @@ class DailyRewardScreen extends StatefulWidget {
 class _DailyRewardScreenState extends State<DailyRewardScreen> {
   String? _message;
   bool _messageIsError = false;
+  bool _signingIn = false;
 
   @override
   void initState() {
@@ -71,9 +85,33 @@ class _DailyRewardScreenState extends State<DailyRewardScreen> {
       // the device), so the first load starts after the first frame.
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        unawaited(widget.dailyReward.load());
-        unawaited(widget.ads?.load());
+        _reload();
       });
+    }
+  }
+
+  void _reload() {
+    unawaited(widget.dailyReward?.load());
+    final ads = widget.ads;
+    if (ads != null && ads.isAvailable) unawaited(ads.load());
+  }
+
+  Future<void> _signIn() async {
+    final signIn = widget.onSignIn;
+    if (signIn == null || _signingIn) return;
+    setState(() {
+      _signingIn = true;
+      _message = null;
+    });
+    try {
+      await signIn();
+    } on Object {
+      _say('Could not sign in. Please try again.', error: true);
+    } finally {
+      if (mounted) {
+        setState(() => _signingIn = false);
+        _reload();
+      }
     }
   }
 
@@ -86,12 +124,14 @@ class _DailyRewardScreenState extends State<DailyRewardScreen> {
   }
 
   Future<void> _claim() async {
-    final ok = await widget.dailyReward.claim();
+    final dailyReward = widget.dailyReward;
+    if (dailyReward == null) return;
+    final ok = await dailyReward.claim();
     if (ok) {
-      final claim = widget.dailyReward.lastClaim;
+      final claim = dailyReward.lastClaim;
       if (claim != null) _say(_claimSummary(claim));
     } else {
-      final error = widget.dailyReward.errorMessage;
+      final error = dailyReward.errorMessage;
       if (error != null) _say(error, error: true);
     }
   }
@@ -181,16 +221,22 @@ class _DailyRewardScreenState extends State<DailyRewardScreen> {
               if (_message != null) _messageBanner(),
               const SizedBox(height: LudoThemeTokens.spaceSm),
               AnimatedBuilder(
-                animation: widget.dailyReward,
+                animation: Listenable.merge([?widget.dailyReward]),
                 builder: (context, _) => _calendarPanel(),
               ),
-              if (widget.ads != null) ...[
-                const SizedBox(height: LudoThemeTokens.spaceMd),
+              if (widget.ads case final ads? when ads.isAvailable)
                 AnimatedBuilder(
-                  animation: widget.ads!,
-                  builder: (context, _) => _adsPanel(widget.ads!),
+                  animation: Listenable.merge([ads, ?widget.dailyReward]),
+                  builder: (context, _) =>
+                      widget.dailyReward?.isSignedOut ?? false
+                      ? const SizedBox.shrink()
+                      : Padding(
+                          padding: const EdgeInsets.only(
+                            top: LudoThemeTokens.spaceMd,
+                          ),
+                          child: _adsPanel(ads),
+                        ),
                 ),
-              ],
             ],
           ),
         ),
@@ -200,29 +246,20 @@ class _DailyRewardScreenState extends State<DailyRewardScreen> {
 
   Widget _calendarPanel() {
     final state = widget.dailyReward;
-    final status = state.status;
-    if (status == null) {
-      return LudoPanel(
+    final signedOut = state?.isSignedOut ?? false;
+    final offline = state == null || state.isOffline;
+    final status = signedOut ? null : state?.status;
+    if (status == null && !signedOut && !offline) {
+      return const LudoPanel(
         child: Center(
-          child: state.isOffline
-              ? Column(
-                  children: [
-                    Text(
-                      'Rewards need an online connection.',
-                      textAlign: TextAlign.center,
-                      style: LudoTextStyles.body,
-                    ),
-                    const SizedBox(height: LudoThemeTokens.spaceSm),
-                    _retryButton(state.load),
-                  ],
-                )
-              : const Padding(
-                  padding: EdgeInsets.all(LudoThemeTokens.spaceMd),
-                  child: CircularProgressIndicator(),
-                ),
+          child: Padding(
+            padding: EdgeInsets.all(LudoThemeTokens.spaceMd),
+            child: CircularProgressIndicator(),
+          ),
         ),
       );
     }
+    final live = !signedOut && !offline;
     return LudoPanel(
       key: const Key('daily-reward-calendar'),
       child: Column(
@@ -233,47 +270,111 @@ class _DailyRewardScreenState extends State<DailyRewardScreen> {
             style: LudoTextStyles.displaySmall,
             textAlign: TextAlign.center,
           ),
-          const SizedBox(height: LudoThemeTokens.spaceXs),
-          Text(
-            status.claimedToday
-                ? 'Claimed for today. Come back tomorrow for day '
-                      '${status.nextDay}.'
-                : 'Day ${status.nextDay} is ready to claim.',
-            textAlign: TextAlign.center,
-            style: LudoTextStyles.body,
-          ),
+          if (live && status != null) ...[
+            const SizedBox(height: LudoThemeTokens.spaceXs),
+            Text(
+              status.claimedToday
+                  ? 'Claimed for today. Come back tomorrow for day '
+                        '${status.nextDay}.'
+                  : 'Day ${status.nextDay} is ready to claim.',
+              textAlign: TextAlign.center,
+              style: LudoTextStyles.body,
+            ),
+          ],
           const SizedBox(height: LudoThemeTokens.spaceMd),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              const gap = LudoThemeTokens.spaceSm;
-              final tileWidth = ((constraints.maxWidth - gap * 3) / 4)
-                  .floorToDouble();
-              return Wrap(
-                alignment: WrapAlignment.center,
-                spacing: gap,
-                runSpacing: gap,
-                children: [
-                  for (final day in status.calendar)
-                    LudoDailyRewardTile(
-                      day: day,
-                      width: tileWidth,
-                      state: _tileState(status, day.day),
-                      bonusPercent: status.passActive
-                          ? status.passBonusPercent
-                          : 0,
-                    ),
-                ],
-              );
-            },
-          ),
+          _calendarGrid(status),
+          if (status != null) ...[
+            const SizedBox(height: LudoThemeTokens.spaceMd),
+            _passNote(status),
+          ],
           const SizedBox(height: LudoThemeTokens.spaceMd),
-          _passNote(status),
-          const SizedBox(height: LudoThemeTokens.spaceMd),
-          _claimButton(state, status),
+          if (signedOut)
+            ..._signedOutNotice()
+          else if (offline)
+            ..._offlineNotice(state)
+          else if (status != null)
+            _claimButton(state, status),
         ],
       ),
     );
   }
+
+  /// The seven day tiles. Without a server [status] they show the bundled
+  /// preview amounts, all as upcoming: the streak is unknown.
+  Widget _calendarGrid(LudoDailyRewardStatus? status) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const gap = LudoThemeTokens.spaceSm;
+        final tileWidth = ((constraints.maxWidth - gap * 3) / 4)
+            .floorToDouble();
+        return Wrap(
+          alignment: WrapAlignment.center,
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final day
+                in status?.calendar ?? ludoDailyRewardPreviewCalendar)
+              LudoDailyRewardTile(
+                day: day,
+                width: tileWidth,
+                state: status == null
+                    ? LudoDayTileState.upcoming
+                    : _tileState(status, day.day),
+                bonusPercent: status != null && status.passActive
+                    ? status.passBonusPercent
+                    : 0,
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  List<Widget> _offlineNotice(LudoDailyRewardState? state) => [
+    Text(
+      'Rewards need an online connection.',
+      textAlign: TextAlign.center,
+      style: LudoTextStyles.body,
+    ),
+    // Without an online client there is nothing to retry.
+    if (state != null) ...[
+      const SizedBox(height: LudoThemeTokens.spaceSm),
+      Center(child: _retryButton(state.load)),
+    ],
+  ];
+
+  List<Widget> _signedOutNotice() => [
+    if (widget.onSignIn != null)
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _minTapTarget),
+        child: Ludo3dButton(
+          key: const Key('daily-reward-sign-in'),
+          semanticLabel: 'Sign in to claim',
+          color: LudoThemeTokens.gold,
+          onPressed: _signingIn ? null : () => unawaited(_signIn()),
+          child: Center(
+            child: _signingIn
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 3),
+                  )
+                : Text(
+                    'Sign in to claim',
+                    style: LudoTextStyles.bodyStrong.copyWith(
+                      color: LudoThemeTokens.textOutline,
+                    ),
+                  ),
+          ),
+        ),
+      )
+    else
+      Text(
+        'Sign in to claim',
+        textAlign: TextAlign.center,
+        style: LudoTextStyles.body,
+      ),
+  ];
 
   LudoDayTileState _tileState(LudoDailyRewardStatus status, int day) {
     if (status.claimedToday) {
@@ -355,7 +456,7 @@ class _DailyRewardScreenState extends State<DailyRewardScreen> {
   }
 
   Widget _adsPanel(LudoRewardedAdsState ads) {
-    final enabled = ads.isAvailable && ads.watching == null;
+    final enabled = ads.watching == null;
     return LudoPanel(
       key: const Key('free-rewards-panel'),
       child: Column(
@@ -368,9 +469,7 @@ class _DailyRewardScreenState extends State<DailyRewardScreen> {
           ),
           const SizedBox(height: LudoThemeTokens.spaceXs),
           Text(
-            ads.isAvailable
-                ? 'Watch a short video to earn currency.'
-                : 'Rewarded ads are not available in this build.',
+            'Watch a short video to earn currency.',
             textAlign: TextAlign.center,
             style: LudoTextStyles.caption,
           ),

@@ -1,8 +1,11 @@
+import 'dart:async' show Completer;
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:ludo/src/net/ludo_online_client.dart';
+import 'package:ludo/src/screens/daily_reward_screen.dart';
 import 'package:ludo/src/screens/home_lobby_screen.dart';
 import 'package:ludo/src/screens/settings_screen.dart';
 import 'package:ludo/src/state/ludo_settings_scope.dart';
@@ -315,11 +318,64 @@ void main() {
   });
 
   group('daily rewards button (task 26h)', () {
-    testWidgets('is hidden when there is no daily reward state', (
+    testWidgets('is hidden only when the build has no API to reach', (
       tester,
     ) async {
-      await tester.pumpWidget(_wrap(HomeLobbyScreen(profile: _testProfile())));
+      await tester.pumpWidget(
+        _wrap(HomeLobbyScreen(profile: _testProfile(), apiConfigured: false)),
+      );
       expect(find.byKey(const Key('lobby-daily-rewards-button')), findsNothing);
+    });
+
+    testWidgets('shows without an online client and opens the calendar in its '
+        'offline state', (tester) async {
+      tester.view.physicalSize = const Size(1080, 2400);
+      tester.view.devicePixelRatio = 2.75;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        _wrap(
+          HomeLobbyScreen(
+            profile: _testProfile(),
+            loadOnlineClient: () async => null,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('lobby-daily-rewards-badge')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('lobby-daily-rewards-button')));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('daily-reward-calendar')), findsOneWidget);
+      expect(find.text('Rewards need an online connection.'), findsOneWidget);
+      expect(find.byKey(const Key('daily-reward-day-7')), findsOneWidget);
+      expect(find.byKey(const Key('daily-reward-claim')), findsNothing);
+      // Nothing to retry against, and no ad to offer.
+      expect(find.byKey(const Key('daily-reward-retry')), findsNothing);
+      expect(find.byKey(const Key('free-rewards-panel')), findsNothing);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a tap before the online client resolves waits for it', (
+      tester,
+    ) async {
+      final client = Completer<LudoOnlineClient?>();
+      await tester.pumpWidget(
+        _wrap(
+          HomeLobbyScreen(
+            profile: _testProfile(),
+            loadOnlineClient: () => client.future,
+          ),
+        ),
+      );
+
+      await tester.tap(find.byKey(const Key('lobby-daily-rewards-button')));
+      await tester.pump();
+      expect(find.byType(DailyRewardScreen), findsNothing);
+
+      client.complete(null);
+      await tester.pumpAndSettle();
+      expect(find.byType(DailyRewardScreen), findsOneWidget);
     });
 
     testWidgets('shows a badge while a reward is claimable and opens the '

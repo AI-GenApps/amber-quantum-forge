@@ -460,6 +460,7 @@ void main() {
           inventory: harness.inventory,
           iap: harness.iap,
           onOpenRewards: () => opened += 1,
+          offersRewardedAds: true,
         ),
       ),
     );
@@ -472,5 +473,31 @@ void main() {
     await tester.tap(find.byKey(const Key('store-free-coins')));
     await tester.pump();
     expect(opened, 1);
+  });
+
+  testWidgets('with no rewarded ads configured the button offers only the '
+      'daily rewards', (tester) async {
+    final harness = StoreHarness.create();
+    await harness.wallet.refresh();
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildLudoTheme(),
+        home: StoreScreen(
+          walletState: harness.wallet,
+          inventory: harness.inventory,
+          iap: harness.iap,
+          onOpenRewards: () {},
+          offersRewardedAds: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Free coins'), findsNothing);
+    expect(find.byIcon(Icons.ondemand_video), findsNothing);
+    expect(find.text('Daily rewards'), findsOneWidget);
   });
 }

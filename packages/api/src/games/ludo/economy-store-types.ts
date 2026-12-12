@@ -253,13 +253,15 @@ export type LudoClaimFreePlayWinResult =
   | { outcome: "cap_exceeded"; claimedToday: number };
 
 /** One daily-calendar claim. The store derives the streak day from the
- * persisted state (`yesterday` continues a streak, anything else restarts at
- * day 1) so two simultaneous claims cannot both advance it. */
+ * persisted state (a last claim on `yesterday` or `dayBeforeYesterday`
+ * continues the streak, anything older restarts at day 1) so two simultaneous
+ * claims cannot both advance it. */
 export interface LudoClaimDailyRewardInput {
   subject: string;
-  /** UTC `YYYY-MM-DD` for "today" and the day before it. */
+  /** UTC `YYYY-MM-DD` for "today" and the two days before it. */
   today: string;
   yesterday: string;
+  dayBeforeYesterday: string;
   calendar: { day: number; coins: number; diamonds: number }[];
   /** Vortex Pass bonus applied on top of the calendar day (rounded down per
    * currency); `0` for a subject without an active pass. */

@@ -41,7 +41,7 @@ Starting balance (one-time, server-granted): **5,000 coins, 20 diamonds**, defau
 - Level-up reward: `100 × new level` coins; every 5th level +10 diamonds; every 10th level
   a free theme item from a rotating pool.
 
-## Daily rewards (7-day streak, resets when broken)
+## Daily rewards (7-day streak; one missed day is forgiven, two in a row reset it)
 
 Day 1: 200 coins · 2: 250 · 3: 300 · 4: 350 · 5: 400 · 6: 500 · 7: 750 coins + 5 diamonds.
 

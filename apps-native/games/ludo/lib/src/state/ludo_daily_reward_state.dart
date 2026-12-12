@@ -2,7 +2,7 @@
 /// plus the claim action. The server decides the streak day, the amounts and
 /// any Vortex Pass bonus; this class only loads and renders them, and applies
 /// the server-confirmed balances to the shared wallet. It never throws:
-/// failures surface as [isOffline] or [errorMessage].
+/// failures surface as [isSignedOut], [isOffline] or [errorMessage].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -29,6 +29,7 @@ class LudoDailyRewardState extends ChangeNotifier {
   bool _loading = false;
   bool _claiming = false;
   bool _isOffline = false;
+  bool _isSignedOut = false;
   String? _errorMessage;
 
   /// The latest server read model, `null` until a [load] succeeds.
@@ -41,12 +42,18 @@ class LudoDailyRewardState extends ChangeNotifier {
 
   /// `true` when the latest [load] or [claim] could not reach the server.
   bool get isOffline => _isOffline;
+
+  /// `true` when the server refused this player's identity on the latest
+  /// [load] or [claim], so signing in is the way forward, not retrying.
+  /// Guests get a game token automatically, so this is not the normal guest
+  /// state.
+  bool get isSignedOut => _isSignedOut;
   String? get errorMessage => _errorMessage;
 
   /// `true` when a claim is available right now (drives the lobby badge).
   bool get isClaimable {
     final status = _status;
-    return status != null && !status.claimedToday;
+    return !_isSignedOut && status != null && !status.claimedToday;
   }
 
   Future<void> load() async {
@@ -57,8 +64,9 @@ class LudoDailyRewardState extends ChangeNotifier {
       final token = await authController.ensureGameToken();
       _status = await gateway.getDailyRewardStatus(gameToken: token);
       _isOffline = false;
-    } on Object {
-      _isOffline = true;
+      _isSignedOut = false;
+    } on Object catch (error) {
+      _recordFailure(error);
     } finally {
       _loading = false;
       notifyListeners();
@@ -84,6 +92,11 @@ class LudoDailyRewardState extends ChangeNotifier {
       await load();
       return true;
     } on LudoApiException catch (error) {
+      if (_isIdentityRefusal(error)) {
+        _recordFailure(error);
+        _errorMessage = 'Sign in to claim your reward.';
+        return false;
+      }
       if (error.code == 'ludo_daily_reward_already_claimed') {
         _errorMessage = 'You already claimed today. Come back tomorrow.';
         _claiming = false;
@@ -92,13 +105,27 @@ class LudoDailyRewardState extends ChangeNotifier {
       }
       _errorMessage = 'Could not claim your reward. Please try again.';
       return false;
-    } on Object {
-      _isOffline = true;
-      _errorMessage = 'You are offline. Connect to claim your reward.';
+    } on Object catch (error) {
+      _recordFailure(error);
+      _errorMessage = _isSignedOut
+          ? 'Sign in to claim your reward.'
+          : 'You are offline. Connect to claim your reward.';
       return false;
     } finally {
       _claiming = false;
       notifyListeners();
     }
   }
+
+  void _recordFailure(Object error) {
+    _isSignedOut = _isIdentityRefusal(error);
+    _isOffline = !_isSignedOut;
+  }
+
+  static bool _isIdentityRefusal(Object error) => switch (error) {
+    LudoApiException(statusCode: 401 || 403) => true,
+    LudoAuthFailure(reason: LudoAuthFailureReason.server, :final cause) =>
+      _isIdentityRefusal(cause),
+    _ => false,
+  };
 }

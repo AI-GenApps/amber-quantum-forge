@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { getEconomyConfig } from "./economy-config";
+import { dailyRewardDates } from "./economy-daily-reward";
 import { DrizzleLudoEconomyStore } from "./economy-drizzle-store";
 
 /**
@@ -60,13 +62,11 @@ suite("Ludo Drizzle economy store: atomic capped claims", () => {
   it("credits one daily reward under simultaneous claims", async () => {
     const store = new DrizzleLudoEconomyStore();
     const subject = unique();
-    const yesterday = new Date(Date.now() - 86_400_000).toISOString().slice(0, 10);
     const results = await Promise.all(
       Array.from({ length: 10 }, () =>
         store.claimDailyReward("staging", {
           subject,
-          today: claimDate,
-          yesterday,
+          ...dailyRewardDates(new Date(now)),
           calendar: [{ day: 1, coins: 200, diamonds: 0 }],
           passBonusPercent: 0,
           now,
@@ -75,5 +75,37 @@ suite("Ludo Drizzle economy store: atomic capped claims", () => {
     );
     expect(results.filter((r) => r.outcome === "claimed")).toHaveLength(1);
     expect(await store.getBalance("staging", subject, "coins")).toBe(200);
+  });
+
+  // The same grace cases the in-memory store is held to.
+  it.each([
+    ["the next day", 3, "2026-10-13", 4],
+    ["after one missed day", 3, "2026-10-14", 4],
+    ["after two missed days", 3, "2026-10-15", 1],
+    ["after one missed day after day 7", 7, "2026-10-14", 1],
+  ])("continues or resets the streak for a claim %s", async (_, day, today, want) => {
+    const store = new DrizzleLudoEconomyStore();
+    const subject = unique();
+    await store.setDailyRewardState("staging", {
+      subject,
+      lastClaimDate: "2026-10-12",
+      streakDay: day,
+      updatedAt: now,
+    });
+    const input = {
+      subject,
+      ...dailyRewardDates(new Date(`${today}T12:00:00.000Z`)),
+      calendar: getEconomyConfig().dailyRewards,
+      passBonusPercent: 0,
+      now,
+    };
+    expect(await store.claimDailyReward("staging", input)).toMatchObject({
+      outcome: "claimed",
+      streakDay: want,
+    });
+    expect(await store.claimDailyReward("staging", input)).toEqual({
+      outcome: "already_claimed",
+      streakDay: want,
+    });
   });
 });

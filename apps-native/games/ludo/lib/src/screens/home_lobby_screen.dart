@@ -41,6 +41,7 @@ import '../net/ludo_online_preview_mode.dart' show LudoOnlinePreviewMode;
 import '../net/ludo_preview_online.dart' show createLudoPreviewOnlineClient;
 import '../net/ludo_wire_json.dart' show LudoApiException;
 import '../state/ludo_settings_scope.dart';
+import '../state/ludo_daily_reward_prompt_store.dart';
 import '../state/ludo_daily_reward_state.dart';
 import '../state/ludo_local_save.dart';
 import '../state/ludo_profile_settings.dart';
@@ -56,6 +57,7 @@ import '../widgets/ludo_avatar.dart'
 import '../widgets/ludo_dialog_frame.dart';
 import '../widgets/ludo_panel.dart';
 import '../widgets/ludo_wallet_hud.dart';
+import 'daily_reward_auto_open.dart';
 import 'daily_reward_launcher.dart';
 import 'game_board_screen.dart';
 import 'matchmaking_search_screen.dart';
@@ -625,6 +627,8 @@ class HomeLobbyScreen extends StatefulWidget {
     this.onOpenStore,
     this.dailyReward,
     this.onOpenDailyRewards,
+    this.dailyRewardPromptStore,
+    this.apiConfigured,
   });
 
   /// Test seam: a summary to show the resume affordance for, bypassing this
@@ -717,13 +721,21 @@ class HomeLobbyScreen extends StatefulWidget {
 
   /// Task 26h: the daily reward calendar state the header's rewards button
   /// and its "ready to claim" badge read from. `null` (the default) derives
-  /// one from whichever online client resolves, exactly like [wallet]; the
-  /// button is hidden while there is no online client.
+  /// one from whichever online client resolves, exactly like [wallet].
   final LudoDailyRewardState? dailyReward;
 
   /// Test seam (task 26h): overrides tapping the rewards button. `null` (the
   /// default) in production, where a tap opens [openLudoDailyRewards].
   final VoidCallback? onOpenDailyRewards;
+
+  /// Test seam: where the calendar's last auto-shown day is kept. `null` (the
+  /// default) resolves [LudoDailyRewardPromptStore.production] lazily.
+  final LudoDailyRewardPromptStore? dailyRewardPromptStore;
+
+  /// Test seam: whether this build has an API to reach, which is what shows
+  /// the rewards button even before (or without) an online client. `null`
+  /// (the default) reads the build's API base URL.
+  final bool? apiConfigured;
 
   @override
   State<HomeLobbyScreen> createState() => _HomeLobbyScreenState();
@@ -769,6 +781,19 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
   /// client; used only when [widget.dailyReward] was not supplied.
   LudoDailyRewardState? _derivedDailyReward;
 
+  /// Once-a-day bookkeeping for the calendar opening by itself.
+  late final _rewardPrompt = LudoDailyRewardAutoOpenController(
+    store: widget.dailyRewardPromptStore,
+  );
+
+  /// The in-flight [_loadOnlineClient], so an early tap on the rewards button
+  /// waits for it rather than showing the offline state.
+  Future<void>? _clientLoad;
+
+  /// Set once the first [_refreshActiveOnlineMatch] has settled: until then
+  /// the lobby may still have a match to resume.
+  bool _activeMatchChecked = false;
+
   @override
   void initState() {
     super.initState();
@@ -780,7 +805,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
       _loadProfile();
     }
     if (widget.onlineClient == null) {
-      _loadOnlineClient();
+      _clientLoad = _loadOnlineClient();
     }
     // Task 26e: refresh the cached wallet/level snapshot on lobby entry
     // (this screen's own foreground-equivalent — the lobby is what a
@@ -870,6 +895,10 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
       setState(() => _activeOnlineMatch = resumable);
     } on Object catch (error) {
       ludoNetLog('state active-matches failed ${error.runtimeType}');
+    } finally {
+      if (mounted && !_activeMatchChecked) {
+        setState(() => _activeMatchChecked = true);
+      }
     }
   }
 
@@ -903,6 +932,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
   }
 
   void _handleInviteRoomCode(String roomCode) {
+    _rewardPrompt.suppressForInvite();
     final client = _onlineClient;
     // No online client yet: hold the code and replay it once
     // `_loadOnlineClient` resolves one (see `_replayPendingInvite`). If it
@@ -938,7 +968,11 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     // (nothing ever arms it outside a debug build either).
     if (kDebugMode && LudoOnlinePreviewMode.isArmed) {
       final client = createLudoPreviewOnlineClient();
-      setState(() => _loadedOnlineClient = client);
+      setState(() {
+        _loadedOnlineClient = client;
+        // The preview has no server-side match to resume.
+        _activeMatchChecked = true;
+      });
       _deriveWalletFrom(client);
       _replayPendingInvite();
       return;
@@ -997,20 +1031,37 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
   LudoDailyRewardState? get _dailyReward =>
       widget.dailyReward ?? _derivedDailyReward;
 
-  void _openDailyRewards() {
-    final client = _onlineClient;
-    final wallet = _wallet;
-    final dailyReward = _dailyReward;
-    if (client == null || wallet == null || dailyReward == null) return;
-    unawaited(
-      openLudoDailyRewards(
-        context,
-        onlineClient: client,
-        walletState: wallet,
-        dailyReward: dailyReward,
-      ),
+  Future<void> _openDailyRewards() async {
+    unawaited(_rewardPrompt.markShown());
+    if (_onlineClient == null && _clientLoad != null) {
+      // The store opens this from above the lobby, so compare rather than
+      // require the lobby on top: only a change during the wait (a second
+      // tap, another route) drops the request.
+      final wasCurrent = ModalRoute.of(context)?.isCurrent;
+      await _clientLoad;
+      if (!mounted || ModalRoute.of(context)?.isCurrent != wasCurrent) return;
+    }
+    await openLudoDailyRewards(
+      context,
+      onlineClient: _onlineClient,
+      walletState: _wallet,
+      dailyReward: _dailyReward,
     );
   }
+
+  /// Shown whenever there is something to open: a calendar state, or an API
+  /// this build could reach (the screen then explains why it cannot yet).
+  bool get _showRewards =>
+      _dailyReward != null ||
+      (widget.apiConfigured ?? resolveLudoApiBaseUri() != null);
+
+  /// Nothing on the lobby is more pressing than the daily reward: onboarding
+  /// is done and there is no online match waiting to be resumed.
+  bool get _readyForRewardPrompt =>
+      (_profile?.onboardingComplete ?? false) &&
+      !_resumingOnlineMatch &&
+      _activeOnlineMatch == null &&
+      (_onlineClient == null || _activeMatchChecked);
 
   /// The wallet state the HUD chips read from: [widget.wallet] if
   /// explicitly supplied (a test seam), otherwise [_derivedWallet].
@@ -1133,7 +1184,8 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
   @override
   Widget build(BuildContext context) {
     final summary = _summary;
-    return Scaffold(
+    final openRewards = widget.onOpenDailyRewards ?? _openDailyRewards;
+    final lobby = Scaffold(
       body: _LobbyBackground(
         child: SafeArea(
           child: Padding(
@@ -1205,8 +1257,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
                   profile: _profile,
                   wallet: _wallet,
                   dailyReward: _dailyReward,
-                  onOpenDailyRewards:
-                      widget.onOpenDailyRewards ?? _openDailyRewards,
+                  onOpenDailyRewards: _showRewards ? openRewards : null,
                   onOpenSettings: () => unawaited(_openSettings()),
                   onOpenStore:
                       widget.onOpenStore ??
@@ -1215,9 +1266,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
                           context,
                           onlineClient: _onlineClient,
                           walletState: _wallet,
-                          onOpenRewards: _dailyReward == null
-                              ? null
-                              : _openDailyRewards,
+                          onOpenRewards: _showRewards ? openRewards : null,
                         ),
                       ),
                 ),
@@ -1354,6 +1403,13 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
         ),
       ),
     );
+    return LudoDailyRewardAutoOpen(
+      controller: _rewardPrompt,
+      dailyReward: _dailyReward,
+      lobbyReady: _readyForRewardPrompt,
+      onOpen: () => openRewards(),
+      child: lobby,
+    );
   }
 }
 
@@ -1409,9 +1465,10 @@ class _ProfileHeader extends StatelessWidget {
 
   final LudoProfileSettings? profile;
 
-  /// Task 26h: when non-null, the header shows a rewards button with a
-  /// badge while a daily reward is ready to claim.
+  /// Task 26h: drives the rewards button's "ready to claim" badge.
   final LudoDailyRewardState? dailyReward;
+
+  /// `null` hides the rewards button.
   final VoidCallback? onOpenDailyRewards;
 
   /// Task 26g: opens the store.
@@ -1455,9 +1512,9 @@ class _ProfileHeader extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: LudoThemeTokens.spaceSm),
-              if (dailyReward != null) ...[
+              if (onOpenDailyRewards != null) ...[
                 _DailyRewardsButton(
-                  dailyReward: dailyReward!,
+                  dailyReward: dailyReward,
                   onPressed: onOpenDailyRewards,
                 ),
                 const SizedBox(width: LudoThemeTokens.spaceSm),
@@ -1517,15 +1574,15 @@ class _ProfileHeader extends StatelessWidget {
 class _DailyRewardsButton extends StatelessWidget {
   const _DailyRewardsButton({required this.dailyReward, this.onPressed});
 
-  final LudoDailyRewardState dailyReward;
+  final LudoDailyRewardState? dailyReward;
   final VoidCallback? onPressed;
 
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: dailyReward,
+      animation: Listenable.merge([?dailyReward]),
       builder: (context, _) {
-        final ready = dailyReward.isClaimable;
+        final ready = dailyReward?.isClaimable ?? false;
         return Stack(
           clipBehavior: Clip.none,
           children: [

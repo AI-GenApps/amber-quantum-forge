@@ -305,12 +305,12 @@ describe("Ludo daily-reward/claim route", () => {
     expect(repeat.status).toBe(409);
     expect((await repeat.json()).error.code).toBe("ludo_daily_reward_already_claimed");
 
-    // Simulate a missed day by backdating stored state to two days ago:
-    // the streak resets to day 1 rather than advancing to day 2.
+    // Simulate two missed days by backdating stored state three days: the
+    // streak resets to day 1 rather than advancing to day 2.
     const state = await economyStore.getDailyRewardState("debug", "daily-subject");
     if (!state) throw new Error("expected daily reward state after first claim");
-    const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    await economyStore.setDailyRewardState("debug", { ...state, lastClaimDate: twoDaysAgo });
+    const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    await economyStore.setDailyRewardState("debug", { ...state, lastClaimDate: threeDaysAgo });
 
     const afterMiss = await app.request("/games/ludo/debug/daily-reward/claim", {
       method: "POST",
@@ -334,6 +334,44 @@ describe("Ludo daily-reward/claim route", () => {
     });
     expect(consecutive.status).toBe(200);
     expect((await consecutive.json()).streakDay).toBe(2);
+  });
+
+  it("forgives one missed day, in both the status and the claim", async () => {
+    const { app, economyStore, gameToken } = await testHarness("grace-subject");
+    const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    await economyStore.setDailyRewardState("debug", {
+      subject: "grace-subject",
+      lastClaimDate: twoDaysAgo,
+      streakDay: 3,
+      updatedAt: new Date().toISOString(),
+    });
+
+    const status = await app.request("/games/ludo/debug/daily-reward", {
+      headers: authHeaders(gameToken),
+    });
+    expect(await status.json()).toMatchObject({ claimedToday: false, streakDay: 3, nextDay: 4 });
+
+    const claim = await app.request("/games/ludo/debug/daily-reward/claim", {
+      method: "POST",
+      headers: authHeaders(gameToken),
+    });
+    expect((await claim.json()).streakDay).toBe(4);
+  });
+
+  it("reports a streak broken by two missed days as day 1", async () => {
+    const { app, economyStore, gameToken } = await testHarness("lapsed-subject");
+    const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+    await economyStore.setDailyRewardState("debug", {
+      subject: "lapsed-subject",
+      lastClaimDate: threeDaysAgo,
+      streakDay: 3,
+      updatedAt: new Date().toISOString(),
+    });
+
+    const status = await app.request("/games/ludo/debug/daily-reward", {
+      headers: authHeaders(gameToken),
+    });
+    expect(await status.json()).toMatchObject({ claimedToday: false, streakDay: 0, nextDay: 1 });
   });
 });
 

@@ -2,7 +2,11 @@ import type { Context, Hono } from "hono";
 import { isGameEnvironment } from "../validation";
 import type { LudoEnvironment, LudoSession } from "./contracts";
 import { getEconomyConfig, xpRequiredForLevel } from "./economy-config";
-import { planDailyRewardClaim } from "./economy-daily-reward";
+import {
+  continuesDailyStreak,
+  dailyRewardDates,
+  planDailyRewardClaim,
+} from "./economy-daily-reward";
 import type { LudoEconomyStore } from "./economy-store";
 import {
   asLudoError,
@@ -384,8 +388,9 @@ export function registerLudoWalletRoutes(
   });
 
   // Task 26h: the calendar screen's read model. `streakDay` is the last
-  // claimed calendar day while the streak is still alive (claimed today or
-  // yesterday), else 0; `nextDay` is the day the next claim grants.
+  // claimed calendar day while the streak is still alive (claimed today,
+  // yesterday or the day before), else 0; `nextDay` is the day the next
+  // claim grants.
   routes.get("/:environment/daily-reward", async (c) => {
     const environment = c.req.param("environment");
     if (!isGameEnvironment(environment)) {
@@ -401,16 +406,15 @@ export function registerLudoWalletRoutes(
     try {
       const config = getEconomyConfig();
       const now = new Date();
-      const today = now.toISOString().slice(0, 10);
-      const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+      const dates = dailyRewardDates(now);
       const [state, subscription] = await Promise.all([
         economyStore.getDailyRewardState(environment, auth.session.subject),
         economyStore.getSubscription(environment, auth.session.subject),
       ]);
-      const claimedToday = state?.lastClaimDate === today;
-      const streakAlive = claimedToday || state?.lastClaimDate === yesterday;
+      const claimedToday = state?.lastClaimDate === dates.today;
+      const streakAlive = claimedToday || continuesDailyStreak(state?.lastClaimDate, dates);
       const plan = planDailyRewardClaim(state, {
-        yesterday,
+        ...dates,
         calendar: config.dailyRewards,
         passBonusPercent: 0,
       });
@@ -452,8 +456,6 @@ export function registerLudoWalletRoutes(
       const config = getEconomyConfig();
       const now = new Date();
       const nowIso = now.toISOString();
-      const today = nowIso.slice(0, 10);
-      const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
       const subscription = await economyStore.getSubscription(environment, auth.session.subject);
       const passActive = isVortexPassActive(subscription, now.getTime());
 
@@ -461,8 +463,7 @@ export function registerLudoWalletRoutes(
       // simultaneous claims credit the day once and the loser is rejected.
       const claim = await economyStore.claimDailyReward(environment, {
         subject: auth.session.subject,
-        today,
-        yesterday,
+        ...dailyRewardDates(now),
         calendar: config.dailyRewards,
         passBonusPercent: passActive ? config.vortexPass.dailyRewardBonusPercent : 0,
         now: nowIso,
