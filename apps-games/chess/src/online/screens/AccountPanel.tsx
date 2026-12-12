@@ -6,6 +6,7 @@ import { ConfirmSheet } from "../../game/GameSheets";
 import { t } from "../../strings";
 import { AppSheet } from "../../ui/AppSheet";
 import type { SocialProvider } from "../account";
+import { UsernameSheet } from "./UsernameSheet";
 
 const GOOGLE_PATHS: ReadonlyArray<readonly [string, string]> = [
   [
@@ -146,6 +147,47 @@ function ConflictSheet() {
   );
 }
 
+/** Settings: the username with its edit sheet, and the email of the saved account if there is one. */
+function ProfileDetails() {
+  const { online } = useApp();
+  const state = useSignalValue(online.account.state);
+  const [editing, setEditing] = useState(false);
+  return (
+    <>
+      <div class="ch-lobby-profile" data-account-username={state.username ?? ""}>
+        <div>
+          <p class="ch-muted">{t("account.username")}</p>
+          {state.username === null ? null : <p class="ch-body ch-lobby-name">{state.username}</p>}
+        </div>
+        <Button
+          variant="ghost"
+          size="small"
+          disabled={state.phase === "working"}
+          onClick={() => setEditing(true)}
+        >
+          {t("account.usernameChange")}
+        </Button>
+      </div>
+      {state.email === null ? null : (
+        <div data-account-email={state.email}>
+          <p class="ch-muted">{t("account.email")}</p>
+          <p class="ch-body ch-lobby-name">{state.email}</p>
+        </div>
+      )}
+      <UsernameSheet
+        open={editing}
+        initial={state.username ?? ""}
+        kind={state.kind}
+        onSave={async (username) => {
+          await online.setNickname(username);
+          setEditing(false);
+        }}
+        onClose={() => setEditing(false)}
+      />
+    </>
+  );
+}
+
 /**
  * The profile card: guests are asked to save it with Apple or Google, saved profiles say where and
  * can sign out. Settings adds the deletion of the online profile.
@@ -203,6 +245,7 @@ export function AccountPanel({ variant }: { readonly variant: "lobby" | "setting
     <>
       <Card tone="raised">
         <div class="ch-stack" data-account-panel={variant}>
+          {settings && kind !== null ? <ProfileDetails /> : null}
           {body}
           <AccountMessage />
           {settings && kind !== null ? (

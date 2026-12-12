@@ -1,35 +1,10 @@
 import { createMemoryAdapter } from "@web-games/kit";
 import { describe, expect, it, vi } from "vitest";
-import { type AccountLinker, KIND_KEY } from "../../src/online/account";
+import { KIND_KEY } from "../../src/online/account";
 import { SESSION_KEY } from "../../src/online/net/auth";
+import { exchanges, setup } from "./account-setup";
 import { settle } from "./helpers";
-import { createWorld, type World } from "./world";
-
-/** A linker whose Firebase side effects change what the scripted server reports. */
-const setup = () => {
-  const storage = createMemoryAdapter();
-  let world: World | null = null;
-  const linker = {
-    link: vi.fn<AccountLinker["link"]>(async () => {
-      if (world) world.kind = "apple";
-      return { status: "linked" } as const;
-    }),
-    signIn: vi.fn<AccountLinker["signIn"]>(async () => {
-      if (world) {
-        world.uid = "u-saved";
-        world.kind = "google";
-      }
-      return { status: "signedIn" } as const;
-    }),
-    signOut: vi.fn<AccountLinker["signOut"]>(async () => undefined),
-    currentProvider: vi.fn<AccountLinker["currentProvider"]>(async () => null),
-  };
-  world = createWorld(storage, () => 0, linker);
-  return { storage, linker, world, online: world.online, account: world.online.account };
-};
-
-const exchanges = (world: World): number =>
-  world.requests.filter((request) => request === "POST /api/auth/exchange").length;
+import { createWorld } from "./world";
 
 describe("account: guest to linked", () => {
   it("links Apple to the guest, force-refreshes the token and re-exchanges", async () => {

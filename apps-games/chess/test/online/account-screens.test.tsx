@@ -1,59 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { type AccountLinker, KIND_KEY } from "../../src/online/account";
-import {
-  byText,
-  click,
-  createTestEnv,
-  flush,
-  type Mounted,
-  mountApp,
-  type RouteSpec,
-  removeAnimate,
-} from "../helpers/env";
+import { byText, click, createTestEnv, flush, mountApp, type RouteSpec } from "../helpers/env";
+import { adopt, open, unmountAccountApp } from "./account-app";
 import { createWorld, type World } from "./world";
 
-let mounted: Mounted | null = null;
-afterEach(() => {
-  mounted?.unmount();
-  mounted = null;
-  removeAnimate();
-  document.body.replaceChildren();
-});
-
-const open = async (
-  route: RouteSpec,
-  setup: (world: World) => void = () => undefined,
-  storedKind?: string,
-) => {
-  const test = await createTestEnv({
-    route,
-    save: (base) => ({
-      ...base,
-      onboardingDone: true,
-      settings: { ...base.settings, appDesign: "classic" },
-    }),
-  });
-  if (storedKind !== undefined) await test.adapter.set(KIND_KEY, storedKind);
-  const linker: AccountLinker = {
-    link: vi.fn(async () => {
-      world.kind = "apple";
-      return { status: "linked" } as const;
-    }),
-    signIn: vi.fn(async () => {
-      world.uid = "u-saved";
-      world.kind = "google";
-      world.profile = { ...world.profile, nickname: "Saved", games: 40 };
-      return { status: "signedIn" } as const;
-    }),
-    signOut: vi.fn(async () => undefined),
-    currentProvider: vi.fn(async () => null),
-  };
-  const world = createWorld(test.adapter, () => test.time.now, linker);
-  setup(world);
-  mounted = await mountApp({ ...test.env, online: world.online });
-  await flush(8);
-  return { root: mounted.container, world, linker };
-};
+afterEach(unmountAccountApp);
 
 const lobby: RouteSpec = { name: "online", params: undefined };
 const provider = (root: ParentNode, id: "apple" | "google") =>
@@ -144,10 +94,10 @@ describe("lobby: save your profile", () => {
       save: (base) => ({ ...base, onboardingDone: true }),
     });
     const world = createWorld(test.adapter, () => test.time.now);
-    mounted = await mountApp({ ...test.env, online: world.online });
+    const app = adopt(await mountApp({ ...test.env, online: world.online }));
     await flush(8);
-    expect(mounted.container.querySelector("[data-account-provider]")).toBeNull();
-    expect(mounted.container.querySelector("[data-account-panel]")?.textContent).toContain(
+    expect(app.container.querySelector("[data-account-provider]")).toBeNull();
+    expect(app.container.querySelector("[data-account-panel]")?.textContent).toContain(
       "Playing as a guest",
     );
   });
@@ -199,7 +149,7 @@ describe("settings: online profile", () => {
   it("deletes the profile after two confirmations that say what goes", async () => {
     const { root, world, linker } = await open(settings, undefined, "guest");
     await click(byText(root, "button", "Delete my online profile"));
-    expect(document.body.textContent).toContain("nickname, rating and online game history");
+    expect(document.body.textContent).toContain("username, rating and online game history");
     expect(document.body.textContent).toContain("Deleted player");
     await click(byText(document.body, "button", "Continue"));
     expect(document.body.textContent).toContain("This cannot be undone");

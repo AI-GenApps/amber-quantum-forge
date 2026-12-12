@@ -60,12 +60,12 @@ export const shot = async (player: Player, file: string): Promise<void> => {
   await player.page.screenshot({ path: join(SHOTS, `${file}.png`) });
 };
 
-/** Home to the lobby, choosing the nickname the first time. */
+/** Home to the lobby, choosing the username the first time (guests get a `guest_` prefix). */
 export const openLobby = async ({ page, name }: Player): Promise<void> => {
   await page.getByRole("button", { name: "Play online" }).click();
   await page.locator("[data-nickname-input]").fill(name);
   await page.getByRole("button", { name: "Save", exact: true }).click();
-  await expect(page.locator(`[data-online-profile="${name}"]`)).toBeVisible();
+  await expect(page.locator(`[data-online-profile="guest_${name}"]`)).toBeVisible();
 };
 
 /** Creates a private room with the given preset and returns its code. */

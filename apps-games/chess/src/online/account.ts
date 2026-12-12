@@ -24,6 +24,11 @@ export interface AccountLinker {
   signOut(): Promise<void>;
   /** The provider Firebase lists on the signed-in user; a fallback when the server still says guest. */
   currentProvider(): Promise<SocialProvider | null>;
+  /**
+   * The email of the signed-in Apple or Google account (Apple's relay address when the player
+   * hides theirs), or null when there is none. Read on the device only: it is never sent to us.
+   */
+  currentEmail(): Promise<string | null>;
 }
 
 type AccountAction = "link" | "signIn" | "switch" | "signOut" | "delete";
@@ -35,6 +40,10 @@ interface AccountState {
   readonly provider: SocialProvider | null;
   /** Known after a profile loaded, or from the last one stored on this device; null before. */
   readonly kind: AccountKind | null;
+  /** The username last loaded or stored on this device, so offline Settings can show it. */
+  readonly username: string | null;
+  /** Email of the signed-in Apple or Google account, kept on this device only; null if none. */
+  readonly email: string | null;
   readonly errorCode: string | null;
 }
 
@@ -71,6 +80,8 @@ export interface AccountDeps {
 }
 
 export const KIND_KEY = "chess.online.account-kind";
+export const EMAIL_KEY = "chess.online.account-email";
+export const USERNAME_KEY = "chess.online.username";
 const KINDS: readonly AccountKind[] = ["guest", "apple", "google", "other"];
 
 /** A short, user-quotable reason, e.g. "guest_sign_in_failed (auth/network-request-failed)". */
@@ -95,15 +106,43 @@ export const createAccount = (deps: AccountDeps): AccountService => {
     action: null,
     provider: null,
     kind: null,
+    username: null,
+    email: null,
     errorCode: null,
   });
   let pending: (() => Promise<void>) | null = null;
 
   const patch = (change: Partial<AccountState>): void => state.set({ ...state.get(), ...change });
+  /** Keeps a value on the device (or forgets it); storage trouble never reaches the player. */
+  const remember = (key: string, value: string | null): void => {
+    const stored = value === null ? deps.storage.remove(key) : deps.storage.set(key, value);
+    void stored.catch(() => undefined);
+  };
   const setKind = (kind: AccountKind | null): void => {
     patch({ kind });
-    const stored = kind === null ? deps.storage.remove(KIND_KEY) : deps.storage.set(KIND_KEY, kind);
-    void stored.catch(() => undefined);
+    remember(KIND_KEY, kind);
+  };
+  const setUsername = (username: string | null): void => {
+    patch({ username });
+    remember(USERNAME_KEY, username);
+  };
+  const setEmail = (email: string | null): void => {
+    patch({ email });
+    remember(EMAIL_KEY, email);
+  };
+  /** A guest has no email; a saved account asks Firebase (on the device), keeping the old value on failure. */
+  const syncEmail = async (kind: AccountKind): Promise<void> => {
+    if (kind === "guest") {
+      setEmail(null);
+      return;
+    }
+    if (deps.linker === null) return;
+    try {
+      const email = (await deps.linker.currentEmail())?.trim() ?? "";
+      if (state.get().kind === kind) setEmail(email === "" ? null : email);
+    } catch {
+      // Offline or Firebase not ready: what is stored stays.
+    }
   };
 
   /** One action at a time; a thrown error becomes the `failed` state with its code. */
@@ -132,7 +171,10 @@ export const createAccount = (deps: AccountDeps): AccountService => {
     // The server reads the provider from the token; trust Firebase if it still says guest.
     if (state.get().kind === "guest") {
       const provider = await deps.linker?.currentProvider().catch(() => null);
-      if (provider) setKind(provider);
+      if (provider) {
+        setKind(provider);
+        await syncEmail(provider);
+      }
     }
   };
 
@@ -141,6 +183,8 @@ export const createAccount = (deps: AccountDeps): AccountService => {
     await deps.auth.signOut();
     deps.resetProfile();
     setKind(null);
+    setUsername(null);
+    setEmail(null);
     await deps.linker?.signOut();
   };
 
@@ -154,12 +198,18 @@ export const createAccount = (deps: AccountDeps): AccountService => {
     canSignIn: deps.linker !== null,
     async hydrate() {
       if (state.get().kind !== null) return;
-      const stored = await deps.storage.get(KIND_KEY).catch(() => null);
+      const [stored, username, email] = await Promise.all(
+        [KIND_KEY, USERNAME_KEY, EMAIL_KEY].map((key) => deps.storage.get(key).catch(() => null)),
+      );
       const kind = KINDS.find((entry) => entry === stored);
-      if (kind !== undefined && state.get().kind === null) patch({ kind });
+      if (kind === undefined || state.get().kind !== null) return;
+      patch({ kind, username: username || null, email: kind === "guest" ? null : email || null });
     },
     noteProfile(profile) {
-      setKind(profile.account?.kind ?? "guest");
+      const kind = profile.account?.kind ?? "guest";
+      setKind(kind);
+      setUsername(profile.nickname);
+      void syncEmail(kind);
     },
     save: (provider) =>
       run("link", provider, async () => {

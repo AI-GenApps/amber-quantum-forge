@@ -32,12 +32,16 @@ export const soundSummary = (settings: SaveSettings): string =>
     ...(settings.highContrast ? [t("settings.highContrast")] : []),
   ].join(" · ");
 
-/** Reads only the stored account kind, so the Settings list never waits on the network. */
-export const profileSummary = (kind: AccountKind | null): string => {
-  if (kind === "apple" || kind === "google") {
-    return t("account.savedWith", {
-      provider: t(kind === "apple" ? "account.provider.apple" : "account.provider.google"),
-    });
-  }
-  return t(kind === "other" ? "account.savedOther" : "settings.sum.guest");
+/** Reads only what is stored on the device (kind and username), so the Settings list never waits on the network. */
+export const profileSummary = (
+  kind: AccountKind | null,
+  username: string | null = null,
+): string => {
+  const how =
+    kind === "apple" || kind === "google"
+      ? t("account.savedWith", {
+          provider: t(kind === "apple" ? "account.provider.apple" : "account.provider.google"),
+        })
+      : t(kind === "other" ? "account.savedOther" : "settings.sum.guest");
+  return kind !== null && username !== null ? `${username} · ${how}` : how;
 };

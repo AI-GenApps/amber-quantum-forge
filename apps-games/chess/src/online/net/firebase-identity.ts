@@ -219,6 +219,19 @@ export const createFirebaseIdentity = (config: FirebaseWebConfig): FirebaseIdent
       const ids = auth.currentUser?.providerData.map((info) => info.providerId) ?? [];
       return ids.includes("apple.com") ? "apple" : ids.includes("google.com") ? "google" : null;
     },
+    async currentEmail() {
+      const { auth } = await withTimeout(loaded(), SIGN_IN_TIMEOUT_MS);
+      await auth.authStateReady();
+      const user = auth.currentUser;
+      if (user === null) return null;
+      // The Apple or Google entry first: `user.email` can come from another linked provider.
+      const social = user.providerData.find(
+        (info) =>
+          (info.providerId === "apple.com" || info.providerId === "google.com") && info.email,
+      );
+      const email = (social?.email ?? user.email ?? "").trim();
+      return email === "" ? null : email;
+    },
     async signOut() {
       const { auth, native } = await withTimeout(loaded(), SIGN_IN_TIMEOUT_MS);
       await withTimeout(auth.signOut(), SIGN_IN_TIMEOUT_MS);

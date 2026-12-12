@@ -21,9 +21,9 @@ test("two guests meet through a room code and play Scholar's mate", async ({ bro
   try {
     await host.page.getByRole("button", { name: "Play online" }).click();
     await host.page.locator("[data-nickname-input]").fill("Alice");
-    await shot(host, "01-nickname-sheet");
+    await shot(host, "01-username-sheet");
     await host.page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(host.page.locator('[data-online-profile="Alice"]')).toBeVisible();
+    await expect(host.page.locator('[data-online-profile="guest_Alice"]')).toBeVisible();
     await shot(host, "02-lobby");
     await openLobby(guest);
 

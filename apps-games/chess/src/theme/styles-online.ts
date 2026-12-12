@@ -8,6 +8,9 @@ export const onlineCss = `
 .ch-quick:disabled { opacity: 0.5; }
 .ch-join-row { display: flex; gap: 8px; align-items: stretch; }
 .ch-join-row .ch-field-input { flex: 1; min-width: 0; }
+.ch-username-row { display: flex; align-items: center; gap: 4px; }
+.ch-username-row .ch-field-input { flex: 1; min-width: 0; }
+.ch-username-prefix { font-family: var(--ch-font-mono); font-size: 1rem; color: var(--wg-color-text-muted, inherit); opacity: 0.75; user-select: none; }
 .ch-text-input { font-family: var(--wg-font-body); font-size: 1rem; letter-spacing: 0.04em; }
 .ch-social-stack { gap: 8px; }
 .ch-social { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--wg-radius-md); border: 1px solid transparent; font-family: var(--wg-font-body); font-size: 1rem; font-weight: 600; cursor: pointer; }

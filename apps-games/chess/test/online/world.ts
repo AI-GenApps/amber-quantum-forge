@@ -32,6 +32,12 @@ export interface World {
   /** The `forceRefresh` flag of every Firebase ID token the client asked for. */
   forced: boolean[];
   matchMissing: boolean;
+  /** Holds every profile answer until `release` is called, to test the wait for sign-in. */
+  gate: { promise: Promise<void>; release: () => void } | null;
+  /** Error code the next username change answers with (400 or 409), or null to accept it. */
+  usernameError: "invalid_username" | "username_taken" | null;
+  /** The usernames the client asked for, in order. */
+  usernames: string[];
   last(): FakeSocket;
 }
 
@@ -57,6 +63,9 @@ export const createWorld = (
     deleteStatus: 200,
     forced: [],
     matchMissing: false,
+    gate: null,
+    usernameError: null,
+    usernames: [],
     last: sockets.last,
   };
   const fetchFn = async (url: string, init?: RequestInit): Promise<Response> => {
@@ -73,7 +82,18 @@ export const createWorld = (
             error: { code: "chess_account_deletion_incomplete", message: "x" },
           });
     }
+    if (path.endsWith("/profile") && method === "PUT") {
+      const { nickname } = JSON.parse(String(init?.body)) as { nickname: string };
+      world.usernames.push(nickname);
+      if (world.usernameError !== null) {
+        return json(world.usernameError === "username_taken" ? 409 : 400, {
+          error: { code: world.usernameError, message: "x" },
+        });
+      }
+      world.profile = { ...world.profile, nickname };
+    }
     if (path.endsWith("/profile")) {
+      await world.gate?.promise;
       return json(200, {
         profile: { ...world.profile, uid: world.uid },
         account: { kind: world.kind },
@@ -122,6 +142,15 @@ export const createWorld = (
     }),
   });
   return world;
+};
+
+/** A gate that holds profile answers until released. */
+export const holdProfile = (world: World): void => {
+  let release = () => {};
+  const promise = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  world.gate = { promise, release };
 };
 
 export const ticketFor = (overrides: Partial<WireTicket> = {}): WireTicket => ({
