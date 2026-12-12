@@ -39,7 +39,8 @@ export type LudoErrorCode =
   | "ludo_ad_signature_invalid"
   | "ludo_ad_callback_invalid"
   | "ludo_ad_daily_cap_reached"
-  | "ludo_ad_not_configured";
+  | "ludo_ad_not_configured"
+  | "ludo_account_deletion_incomplete";
 
 export class LudoError extends Error {
   readonly diagnosticId: string;

@@ -9,6 +9,7 @@ import { timeSpan } from "@repo/db";
 import { isServerBotSubject } from "./bot-mover";
 import { loadCoinSeatStatus, planCoinSettlement } from "./coin-forfeit";
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
+import { isDeletedLudoSubject } from "./deleted-subject";
 import { getEconomyConfig, type LudoCoinTableTier, type LudoEconomyConfig } from "./economy-config";
 import type { LudoEconomyStore } from "./economy-store";
 import { LudoCoinTierInvalidError, LudoError, LudoInsufficientBalanceError } from "./errors";
@@ -302,6 +303,7 @@ async function settleEndedMatch(
     reason: "coin_table_refund" | "coin_table_payout",
   ): Promise<void> => {
     if (!subject || amount <= 0 || isBotSubject.has(subject)) return;
+    if (isDeletedLudoSubject(subject)) return;
     await economyStore.appendLedgerEntry(environment, {
       subject,
       currency: "coins",

@@ -7,6 +7,9 @@ import {
   signGameToken,
 } from "../tokens";
 import { isGameEnvironment } from "../validation";
+import { DrizzleLudoAccountData } from "./account-data-drizzle";
+import { resolveMatchViewEraser } from "./account-match-views";
+import { registerLudoAccountRoutes } from "./account-routes";
 import { registerLudoActiveMatchRoutes } from "./active-matches";
 import { registerLudoAdminRoutes } from "./admin-routes";
 import type { LudoEnvironment, LudoSession } from "./contracts";
@@ -626,6 +629,7 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
   registerLudoRewardedAdsRoutes(routes, dependencies, economyStore, authenticateGameToken);
   // DEBUG/STAGING-ONLY admin routes for E2E testing (always 404 in production).
   registerLudoAdminRoutes(routes, dependencies, economyStore, matchViewPublisher);
+  registerLudoAccountRoutes(routes, dependencies, economyStore, matchViewPublisher);
 
   return routes;
 }
@@ -660,6 +664,8 @@ export function createConfiguredLudoRoutes(): Hono {
     revenueCatWebhookSecret: configuredRevenueCatWebhookSecret(),
     revenueCatClient: configuredRevenueCatClient(),
     admobAdUnitIds: configuredAdMobAdUnitIds(),
+    accountData: process.env.DATABASE_URL ? new DrizzleLudoAccountData() : undefined,
+    eraseMatchView: resolveMatchViewEraser(),
   });
 }
 
