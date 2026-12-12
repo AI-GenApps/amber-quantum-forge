@@ -260,6 +260,11 @@ paid win. Code: `packages/api/src/games/ludo/coin-forfeit.ts`.
   forfeits before the quitter does.
 - Settlement never pays a forfeited seat: places in `winner_order` held by
   forfeited seats are skipped.
+- Settlement never pays a seat whose account was deleted mid-match (its
+  subject became `deleted:<id>`). If that seat ends up winning, for example
+  because everyone else quits, its share stays in the pot and no one is
+  paid it. This is deliberate: the deleted player can no longer receive
+  coins.
 - Server bots (`bot:` subjects) never time out, so they are never forfeited
   or refunded. Free-play matches are unchanged: matchmaking seats are
   bot-filled, room/direct seats forfeit after three misses.
