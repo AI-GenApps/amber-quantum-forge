@@ -247,6 +247,48 @@ describe("surrender: 3 and 4 seats", () => {
     expect(snapshot(table).replayed.players[0].tokens[0].pathPosition).toBe(0);
   });
 
+  it("a quit right after the quitter's own turn timed out still skips them for good", async () => {
+    const table = await seatTable(3);
+    await table.store.transact(ENVIRONMENT, async (state) => {
+      const row = state.matches.find((m) => m.matchId === table.matchId);
+      if (row) row.turnDeadlineAt = new Date(Date.now() - 1_000).toISOString();
+      return undefined;
+    });
+
+    // Seat 0's deadline has passed when it quits: the timeout is logged first.
+    await surrender(table, 0);
+
+    const turns: number[] = [];
+    for (let i = 0; i < 6; i++) {
+      const { row, replayed } = snapshot(table);
+      expect(replayed.players[replayed.currentPlayerIndex].seat).toBe(row.currentTurnSeat);
+      turns.push(row.currentTurnSeat);
+      await send(table, row.currentTurnSeat, { type: "roll_dice" });
+    }
+    expect(turns).toEqual([1, 2, 1, 2, 1, 2]);
+    await expect(send(table, 0, { type: "roll_dice" })).rejects.toBeInstanceOf(LudoWrongTurnError);
+  });
+
+  it("a timeout swept just before another seat quits keeps the replay in step", async () => {
+    const table = await seatTable(4);
+    await expireTurn(table);
+
+    await surrender(table, 2);
+    const state = await surrender(table, 3);
+
+    const { row, replayed } = snapshot(table);
+    expect(replayed.players[replayed.currentPlayerIndex].seat).toBe(row.currentTurnSeat);
+    expect(state.status).toBe("active");
+    const turns: number[] = [];
+    for (let i = 0; i < 4; i++) {
+      const seat = snapshot(table).row.currentTurnSeat;
+      turns.push(seat);
+      await send(table, seat, { type: "roll_dice" });
+    }
+    expect(turns).not.toContain(2);
+    expect(turns).not.toContain(3);
+  });
+
   it("the quitter mid-turn: the pending roll is dropped", async () => {
     const table = await seatTable(3);
     await send(table, 0, { type: "roll_dice" }, SIXES);

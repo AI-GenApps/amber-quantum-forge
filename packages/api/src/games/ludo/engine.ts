@@ -463,8 +463,12 @@ export function replay(
     const event = events[index];
     if (event.type === "turnTimedOut") {
       index++;
-      while (index < events.length && events[index].type === "seatForfeited") {
-        const forfeited = events[index] as Extract<LudoReplayEvent, { type: "seatForfeited" }>;
+      // Only the timeout's own forfeits belong to this step. A surrender
+      // logged straight after it is a separate step, handled below, so the
+      // seat also lands in `surrendered`.
+      while (index < events.length) {
+        const forfeited = events[index];
+        if (forfeited.type !== "seatForfeited" || forfeited.reason === "surrender") break;
         forfeitedSeats.add(forfeited.seat);
         index++;
       }
