@@ -6,6 +6,7 @@ library;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/src/screens/mode_setup_sheet.dart';
+import 'package:ludo/src/screens/pass_and_play_interstitial.dart';
 import 'package:ludo/src/state/ludo_board_layout_setting.dart';
 import 'package:ludo/src/state/ludo_dice_position_setting.dart';
 import 'package:ludo/src/widgets/dice_zone.dart';
@@ -105,6 +106,38 @@ void main() {
         .fold<int>(0, (a, b) => a + b);
     // The player's roll and the computer's roll have both been thrown.
     expect(after - before, greaterThanOrEqualTo(3));
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 5));
+  });
+
+  testWidgets('pass and play: the next player cannot roll during the '
+      'settle pause, and the hand-over shows once', (tester) async {
+    const passAndPlay = LudoLocalMatchConfig(
+      ruleset: LudoRuleset.classic,
+      isComputerMatch: false,
+      seats: [
+        LudoSeatConfig(color: LudoColor.red, isBot: false),
+        LudoSeatConfig(color: LudoColor.yellow, isBot: false),
+      ],
+    );
+    await pumpMatch(
+      tester,
+      layout: LudoBoardLayout.cornerPods,
+      config: passAndPlay,
+      initialState: _allInYard(),
+      diceSeed: _seedWithoutSix(),
+    );
+    await tester.tap(find.byType(DiceZone));
+    await tester.pump();
+    // Past the throw, inside the settle pause: a second tap does nothing.
+    await _pumpFor(tester, 1300);
+    await tester.tap(find.byType(DiceZone), warnIfMissed: false);
+    await tester.pump();
+    expect(_throwSerial(tester), 1);
+
+    await _pumpFor(tester, 1200);
+    expect(find.byType(PassAndPlayInterstitial), findsOneWidget);
+    expect(_throwSerial(tester), 1);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 5));
   });

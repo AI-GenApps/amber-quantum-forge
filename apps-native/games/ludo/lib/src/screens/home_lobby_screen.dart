@@ -896,7 +896,9 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     } on Object catch (error) {
       ludoNetLog('state active-matches failed ${error.runtimeType}');
     } finally {
-      if (mounted && !_activeMatchChecked) {
+      // A superseded check must not mark the lobby ready while the newer
+      // one may still find a resumable match.
+      if (mounted && check == _activeMatchCheck && !_activeMatchChecked) {
         setState(() => _activeMatchChecked = true);
       }
     }
