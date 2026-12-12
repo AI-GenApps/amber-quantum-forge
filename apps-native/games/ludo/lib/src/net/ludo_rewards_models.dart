@@ -28,6 +28,20 @@ final class LudoDailyRewardDay {
   }
 }
 
+/// The calendar shown only when the server cannot be asked (offline or signed
+/// out), so the player still sees what the week is worth. It mirrors
+/// `dailyRewards` in `packages/api/src/games/ludo/economy-config.ts` (a test
+/// keeps the two equal) and is never used to claim or grant anything.
+const ludoDailyRewardPreviewCalendar = [
+  LudoDailyRewardDay(day: 1, coins: 200, diamonds: 0),
+  LudoDailyRewardDay(day: 2, coins: 250, diamonds: 0),
+  LudoDailyRewardDay(day: 3, coins: 300, diamonds: 0),
+  LudoDailyRewardDay(day: 4, coins: 350, diamonds: 0),
+  LudoDailyRewardDay(day: 5, coins: 400, diamonds: 0),
+  LudoDailyRewardDay(day: 6, coins: 500, diamonds: 0),
+  LudoDailyRewardDay(day: 7, coins: 750, diamonds: 5),
+];
+
 /// `GET /games/ludo/:environment/daily-reward`: everything the calendar
 /// screen renders. The client never derives streak or bonus values itself.
 final class LudoDailyRewardStatus {
@@ -43,7 +57,8 @@ final class LudoDailyRewardStatus {
   /// `true` once today's (UTC) reward has been claimed.
   final bool claimedToday;
 
-  /// The last claimed calendar day while the streak is alive, else `0`.
+  /// The last claimed calendar day while the streak is alive (one missed day
+  /// is forgiven), else `0`.
   final int streakDay;
 
   /// The calendar day the next claim grants.

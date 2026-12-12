@@ -259,6 +259,100 @@ void main() {
     expect(find.text('Day 3 is ready to claim.'), findsOneWidget);
   });
 
+  testWidgets('offline after a load replaces the claim button, keeping the '
+      'calendar', (tester) async {
+    final harness = RewardsHarness.create();
+    await _pump(tester, harness: harness);
+    harness.transport.failingKeys.add('POST daily-reward/claim');
+
+    await tester.tap(find.byKey(const Key('daily-reward-claim')));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('daily-reward-calendar')), findsOneWidget);
+    expect(find.text('Rewards need an online connection.'), findsOneWidget);
+    expect(find.byKey(const Key('daily-reward-claim')), findsNothing);
+    expect(find.byKey(const Key('daily-reward-retry')), findsOneWidget);
+  });
+
+  testWidgets('signed out shows the calendar with "Sign in to claim", which '
+      'runs sign-in and reloads', (tester) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final harness = RewardsHarness.create(
+      script: {
+        // Refused once (the screen's two first loads share that attempt),
+        // then accepted.
+        'POST api/auth/exchange': [
+          apiError('unauthorized', 401),
+          jsonOk({
+            'accessToken': 'access-1',
+            'refreshToken': 'refresh-1',
+            'expiresIn': 21600,
+            'tokenType': 'Bearer',
+            'user': {'uid': 'uid-1'},
+          }),
+        ],
+      },
+    );
+    var signIns = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildLudoTheme(),
+        home: DailyRewardScreen(
+          dailyReward: harness.daily,
+          ads: harness.ads,
+          onSignIn: () async => signIns++,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('daily-reward-calendar')), findsOneWidget);
+    expect(find.text('Sign in to claim'), findsOneWidget);
+    expect(find.byKey(const Key('daily-reward-claim')), findsNothing);
+    expect(find.byKey(const Key('free-rewards-panel')), findsNothing);
+    expect(_tile(3, 'upcoming'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('daily-reward-sign-in')));
+    await tester.pumpAndSettle();
+
+    expect(signIns, 1);
+    expect(find.text('Day 3 is ready to claim.'), findsOneWidget);
+    expect(find.byKey(const Key('daily-reward-sign-in')), findsNothing);
+    expect(find.byKey(const Key('free-rewards-panel')), findsOneWidget);
+  });
+
+  testWidgets('a sign-in that fails says so and stays signed out', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final harness = RewardsHarness.create(
+      script: {
+        'POST api/auth/exchange': [apiError('unauthorized', 401)],
+      },
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildLudoTheme(),
+        home: DailyRewardScreen(
+          dailyReward: harness.daily,
+          onSignIn: () async => throw StateError('no account picker'),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const Key('daily-reward-sign-in')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Could not sign in. Please try again.'), findsOneWidget);
+    expect(find.byKey(const Key('daily-reward-sign-in')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   group('free rewards (watch an ad)', () {
     testWidgets('shows the per-type allowance from the server', (tester) async {
       await _pump(tester);
@@ -452,18 +546,19 @@ void main() {
       expect(harness.sdk.calls, isEmpty);
     });
 
-    testWidgets('a build with ads disabled explains and never calls the SDK', (
+    testWidgets('a build with no ads configured hides the whole offer', (
       tester,
     ) async {
       final harness = RewardsHarness.create(config: LudoAdsConfig.disabled);
       await _pump(tester, harness: harness);
 
-      expect(
-        find.text('Rewarded ads are not available in this build.'),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const Key('watch-ad-coins')));
-      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('free-rewards-panel')), findsNothing);
+      expect(find.text('Free rewards'), findsNothing);
+      expect(find.byKey(const Key('watch-ad-coins')), findsNothing);
+      expect(find.byKey(const Key('watch-ad-diamonds')), findsNothing);
+      // The calendar is unaffected, and nothing asks about ads.
+      expect(find.text('Day 3 is ready to claim.'), findsOneWidget);
+      expect(harness.transport.requestsFor('GET ads/rewarded/status'), isEmpty);
       expect(harness.sdk.calls, isEmpty);
     });
   });

@@ -26,6 +26,7 @@ import '../widgets/ludo_panel.dart';
 import '../widgets/ludo_store_cards.dart';
 import '../widgets/ludo_theme_preview_sheet.dart';
 import '../widgets/ludo_wallet_hud.dart';
+import 'daily_reward_launcher.dart' show resolveRewardsAdsService;
 
 const _minTapTarget = 48.0;
 
@@ -46,6 +47,7 @@ class StoreScreen extends StatefulWidget {
     this.reducedMotion,
     this.autoLoad = true,
     this.onOpenRewards,
+    this.offersRewardedAds,
   });
 
   /// The wallet whose balances the HUD row shows; `null` hides the row.
@@ -66,6 +68,10 @@ class StoreScreen extends StatefulWidget {
   /// Task 26h: opens the daily rewards / watch-an-ad screen. `null` hides
   /// the "Free coins" button.
   final VoidCallback? onOpenRewards;
+
+  /// Whether rewarded ads are configured; without them the button offers
+  /// only the daily rewards. `null` (the default) asks the ads service.
+  final bool? offersRewardedAds;
 
   @override
   State<StoreScreen> createState() => _StoreScreenState();
@@ -338,6 +344,8 @@ class _StoreScreenState extends State<StoreScreen>
   }
 
   Widget _freeCoinsButton() {
+    final ads =
+        widget.offersRewardedAds ?? resolveRewardsAdsService().isAvailable;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         LudoThemeTokens.spaceMd,
@@ -349,7 +357,7 @@ class _StoreScreenState extends State<StoreScreen>
         constraints: const BoxConstraints(minHeight: _minTapTarget),
         child: Ludo3dButton(
           key: const Key('store-free-coins'),
-          semanticLabel: 'Free coins and daily rewards',
+          semanticLabel: ads ? 'Free coins and daily rewards' : 'Daily rewards',
           onPressed: widget.onOpenRewards,
           padding: const EdgeInsets.symmetric(
             horizontal: LudoThemeTokens.spaceMd,
@@ -358,14 +366,14 @@ class _StoreScreenState extends State<StoreScreen>
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(
-                Icons.ondemand_video,
+              Icon(
+                ads ? Icons.ondemand_video : Icons.card_giftcard,
                 size: 22,
                 color: LudoThemeTokens.textOutline,
               ),
               const SizedBox(width: LudoThemeTokens.spaceSm),
               Text(
-                'Free coins',
+                ads ? 'Free coins' : 'Daily rewards',
                 style: LudoTextStyles.bodyStrong.copyWith(
                   color: LudoThemeTokens.textOutline,
                 ),

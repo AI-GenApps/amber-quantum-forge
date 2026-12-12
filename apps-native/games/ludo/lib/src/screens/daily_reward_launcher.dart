@@ -31,30 +31,38 @@ LudoAdsService resolveRewardsAdsService() {
   return ads;
 }
 
+/// Opens the calendar. Without an online client (nothing to claim against)
+/// it opens in its offline state.
 Future<void> openLudoDailyRewards(
   BuildContext context, {
-  required LudoOnlineClient onlineClient,
-  required LudoWalletState walletState,
-  required LudoDailyRewardState dailyReward,
+  LudoOnlineClient? onlineClient,
+  LudoWalletState? walletState,
+  LudoDailyRewardState? dailyReward,
   ReducedMotionSetting? reducedMotion,
   LudoAdsService? adsService,
 }) async {
-  final ads = LudoRewardedAdsState(
-    gateway: onlineClient.gateway,
-    authController: onlineClient.authController,
-    walletState: walletState,
-    ads: adsService ?? resolveRewardsAdsService(),
-  );
+  final online =
+      onlineClient != null && walletState != null && dailyReward != null;
+  final ads = online
+      ? LudoRewardedAdsState(
+          gateway: onlineClient.gateway,
+          authController: onlineClient.authController,
+          walletState: walletState,
+          ads: adsService ?? resolveRewardsAdsService(),
+        )
+      : null;
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => DailyRewardScreen(
-        dailyReward: dailyReward,
+        dailyReward: online ? dailyReward : null,
         ads: ads,
         walletState: walletState,
         reducedMotion: reducedMotion,
+        // The same sign-in the Settings screen offers.
+        onSignIn: onlineClient?.authController.linkGoogleAccount,
       ),
     ),
   );
   // The calendar may have changed (claimed) while the screen was open.
-  await dailyReward.load();
+  await dailyReward?.load();
 }

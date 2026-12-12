@@ -37,6 +37,9 @@ void main() {
               description: 'Classic - 2 players - Turn 5',
             ),
             profile: LudoProfileSettings(name: 'Rae', avatarId: 'red-face'),
+            // The config-absent build the disabled tiles stand for: no API,
+            // so no rewards button either.
+            apiConfigured: false,
           ),
         ),
       );

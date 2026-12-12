@@ -13,12 +13,14 @@ import 'package:ludo/src/net/ludo_http.dart';
 import 'package:ludo/src/net/ludo_match_models.dart' show LudoMatchStatus;
 import 'package:ludo/src/net/ludo_online_client.dart';
 import 'package:ludo/src/net/ludo_online_controller.dart';
+import 'package:ludo/src/screens/daily_reward_screen.dart';
 import 'package:ludo/src/screens/game_board_screen.dart';
 import 'package:ludo/src/screens/home_lobby_screen.dart';
 import 'package:ludo/src/state/ludo_profile_settings.dart';
 import 'package:ludo/src/telemetry/ludo_telemetry.dart';
 
 import '../net/ludo_test_support.dart';
+import '../state/ludo_rewards_test_support.dart';
 
 Widget _wrap(Widget child) =>
     MaterialApp(theme: ThemeData(useMaterial3: true), home: child);
@@ -171,6 +173,33 @@ Future<void> _pumpLobby(WidgetTester tester, LudoOnlineClient client) async {
 
 void main() {
   tearDown(() => ludoAutomationEnabledOverride = null);
+
+  testWidgets('the daily reward does not open over a match waiting to be '
+      'resumed', (tester) async {
+    final rewards = RewardsHarness.create();
+    await tester.pumpWidget(
+      _wrap(
+        HomeLobbyScreen(
+          profile: LudoProfileSettings(
+            name: 'Rae',
+            avatarId: 'red-face',
+            onboardingComplete: true,
+          ),
+          onlineClient: _client(
+            _transport([
+              [_activeMatch()],
+            ]),
+          ),
+          dailyReward: rewards.daily,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(rewards.daily.isClaimable, isTrue);
+    expect(find.byKey(const Key('lobby-online-resume')), findsOneWidget);
+    expect(find.byType(DailyRewardScreen), findsNothing);
+  });
 
   group('LudoActiveMatchSummary', () {
     test('decodes the active-matches response', () {
