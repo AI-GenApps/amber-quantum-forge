@@ -79,6 +79,51 @@ class MemoryTx implements ChessTx {
     if (row) this.state.players.set(uid, { ...row, ...patch, updatedAt: now });
   }
 
+  async anonymisePlayer(uid: string, anonymousUid: string, nickname: string, now: Date) {
+    const player = this.state.players.get(uid);
+    if (player) {
+      this.state.players.delete(uid);
+      this.state.players.set(anonymousUid, {
+        ...player,
+        uid: anonymousUid,
+        nickname,
+        updatedAt: now,
+      });
+    }
+    for (const [id, match] of Array.from(this.state.matches.entries())) {
+      if (match.whiteUid !== uid && match.blackUid !== uid) continue;
+      const swap = (value: string | null) => (value === uid ? anonymousUid : value);
+      const next = {
+        ...match,
+        whiteUid: swap(match.whiteUid) as string,
+        blackUid: swap(match.blackUid) as string,
+        drawOfferBy: swap(match.drawOfferBy),
+        rematchOfferBy: swap(match.rematchOfferBy),
+        updatedAt: now,
+      };
+      const tag = match.whiteUid === uid ? "White" : "Black";
+      next.pgn = next.pgn.replace(new RegExp(`\\[${tag} "[^\\n]*"\\]`), `[${tag} "${nickname}"]`);
+      this.state.matches.set(id, next);
+      for (const event of this.state.events.get(id) ?? []) {
+        if (event.actorUid === uid) event.actorUid = anonymousUid;
+        if (event.type !== "started") continue;
+        for (const side of ["white", "black"] as const) {
+          const entry = event.payload[side] as { uid?: string; nickname?: string } | undefined;
+          if (entry?.uid === uid) event.payload[side] = { ...entry, uid: anonymousUid, nickname };
+        }
+      }
+    }
+    for (const [code, room] of Array.from(this.state.rooms.entries())) {
+      if (room.hostUid === uid) this.state.rooms.set(code, { ...room, hostUid: anonymousUid });
+      else if (room.guestUid === uid)
+        this.state.rooms.set(code, { ...room, guestUid: anonymousUid });
+    }
+    for (const [id, ticket] of Array.from(this.state.tickets.entries())) {
+      if (ticket.uid === uid)
+        this.state.tickets.set(id, { ...ticket, uid: anonymousUid, updatedAt: now });
+    }
+  }
+
   async getMatch(id: string) {
     const row = this.state.matches.get(id);
     return row ? { ...row } : null;
@@ -163,6 +208,12 @@ class MemoryTx implements ChessTx {
   async updateRoom(code: string, patch: Partial<ChessRoomRecord>) {
     const row = this.state.rooms.get(code);
     if (row) this.state.rooms.set(code, { ...row, ...patch });
+  }
+
+  async listOpenRoomsFor(hostUid: string) {
+    return Array.from(this.state.rooms.values())
+      .filter((r) => r.hostUid === hostUid && r.status === "open")
+      .map((r) => ({ ...r }));
   }
 
   async listExpiredRooms(now: Date, limit: number) {

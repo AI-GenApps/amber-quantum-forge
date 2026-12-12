@@ -11,6 +11,8 @@ import {
   type ChessRoomWire,
   type ChessTicketWire,
   type ChessTimeControl,
+  DELETED_PLAYER_NICKNAME,
+  DELETED_PLAYER_UID_PREFIX,
   MAX_CHAT_PER_PLAYER,
 } from "./contracts";
 import { ChessError } from "./errors";
@@ -184,6 +186,47 @@ export class ChessService {
       await ensurePlayer(tx, ctx, uid);
       await tx.updatePlayer(uid, { nickname }, ctx.now);
       return profileToWire(await ensurePlayer(tx, ctx, uid));
+    });
+  }
+
+  /**
+   * Chess half of account deletion, one transaction and idempotent. Resigns every active
+   * match (the opponent wins normally and is notified through the publisher), cancels open
+   * tickets and rooms, then re-keys the player to a throwaway uid named "Deleted player" so
+   * opponents' history still reads and nothing links back to the real uid. Never fails for
+   * an unknown player.
+   */
+  deleteAccount(uid: string): Promise<void> {
+    return this.run(async (tx, ctx) => {
+      // Each pass resigns what is active now; a match locked by a concurrent move is
+      // re-listed on the next pass. Bounded so a pathological backlog cannot loop forever.
+      for (let pass = 0; pass < 5; pass++) {
+        const active = await tx.listActiveMatchesFor(uid, 50);
+        if (active.length === 0) break;
+        for (const listed of active) {
+          const match = await tx.getMatch(listed.id);
+          if (match?.status !== "active") continue;
+          const color = colorOf(match, uid);
+          if (!color) continue;
+          await applyTimeout(tx, ctx, match);
+          if (match.status !== "active") continue;
+          await endMatch(tx, ctx, match, {
+            status: "finished",
+            result: winnerResult(otherColor(color)),
+            reason: "resign",
+          });
+        }
+      }
+      for (const ticket of await tx.listWaitingTicketsFor(uid)) {
+        await tx.updateTicket(ticket.id, { status: "cancelled" }, ctx.now);
+      }
+      for (const room of await tx.listOpenRoomsFor(uid)) {
+        await tx.updateRoom(room.code, { status: "cancelled" });
+      }
+      if (await tx.getPlayer(uid)) {
+        const anonymousUid = `${DELETED_PLAYER_UID_PREFIX}${this.lobby.newId()}`;
+        await tx.anonymisePlayer(uid, anonymousUid, DELETED_PLAYER_NICKNAME, ctx.now);
+      }
     });
   }
 

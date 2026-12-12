@@ -46,6 +46,11 @@ export class ChessClient {
     return (await this.call("GET", "/profile", "GET profile")).profile as ChessProfileWire;
   }
 
+  /** Deletes this test player's chess account (idempotent on the server). */
+  async deleteAccount(): Promise<boolean> {
+    return (await this.call("DELETE", "/account", "DELETE account")).deleted === true;
+  }
+
   async createRoom(
     control: TimeControl,
     options: { rated: boolean; color: "white" | "black" | "random" },

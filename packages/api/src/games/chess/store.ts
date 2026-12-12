@@ -41,6 +41,13 @@ export interface ChessTx {
     now: Date,
   ): Promise<void>;
 
+  /**
+   * Account deletion: re-keys every row that names `uid` (player, matches, events,
+   * rooms, tickets) to `anonymousUid`, renames the player to `nickname` and rewrites the
+   * nickname embedded in `started` events and PGN headers. `uid` must not play again.
+   */
+  anonymisePlayer(uid: string, anonymousUid: string, nickname: string, now: Date): Promise<void>;
+
   getMatch(id: string): Promise<ChessMatchRecord | null>;
   insertMatch(match: ChessMatchRecord): Promise<void>;
   updateMatch(id: string, patch: ChessMatchPatch, now: Date): Promise<void>;
@@ -66,6 +73,8 @@ export interface ChessTx {
   getRoom(code: string): Promise<ChessRoomRecord | null>;
   insertRoom(room: ChessRoomRecord): Promise<void>;
   updateRoom(code: string, patch: ChessRoomPatch): Promise<void>;
+  /** Open rooms hosted by a player. */
+  listOpenRoomsFor(hostUid: string): Promise<ChessRoomRecord[]>;
   /** Open rooms with `expiresAt <= now`. */
   listExpiredRooms(now: Date, limit: number): Promise<ChessRoomRecord[]>;
 

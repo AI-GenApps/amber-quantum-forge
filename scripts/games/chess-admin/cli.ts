@@ -3,6 +3,7 @@ import { flagString, parseArgs, UsageError } from "../ludo-admin/args";
 import {
   adminCommand,
   createRoomCommand,
+  deleteCommand,
   joinCommand,
   playCommand,
   playerCommand,
@@ -25,6 +26,9 @@ Usage: bun run chess-admin -- <command> [options]
        [--strategy random|ai] [--persona pip|odette|ravi|ingrid|cordelia]
        [--think <ms>] [--max-minutes <m>]        keep making legal moves over the realtime socket
                                                  until the game ends; prints each move and the result
+  delete --as <h>                               delete the test player's chess account (in-app deletion
+                                                 endpoint): active games are resigned, history shows
+                                                 "Deleted player"; its cached tokens are forgotten
   status [--as <h>]                              base URL, cached admin/players, active matches
   admin bootstrap                                one-off: create the admin user + claim (see below)
 
@@ -59,6 +63,8 @@ export async function run(argv: readonly string[], ctx: Ctx = createContext()): 
       return joinCommand(ctx, parsed);
     case "play":
       return playCommand(ctx, parsed);
+    case "delete":
+      return deleteCommand(ctx, parsed);
     case "status":
       return statusCommand(ctx, parsed);
     case "admin":

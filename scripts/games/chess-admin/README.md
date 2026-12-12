@@ -12,6 +12,7 @@ bun run chess-admin -- join ABC234 --as bot1 --play      # join the phone's room
 bun run chess-admin -- create-room --as bot1 --time 10+0 --play   # host; plays once the phone joins
 bun run chess-admin -- play <matchId> --as bot1 --strategy ai --persona ravi
 bun run chess-admin -- play --room ABC234 --as bot1      # wait for the room's match, then play
+bun run chess-admin -- delete --as bot1                  # delete the test player's account (as the in-app button does)
 bun run chess-admin -- status --as bot1                  # cache, token expiry, active matches
 ```
 

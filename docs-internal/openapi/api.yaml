@@ -508,10 +508,12 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [profile]
+                required: [profile, account]
                 properties:
                   profile:
                     $ref: "#/components/schemas/ChessProfile"
+                  account:
+                    $ref: "#/components/schemas/ChessAccount"
         "401":
           description: "Missing or invalid API JWT (chess_authentication_required)"
           content:
@@ -538,10 +540,12 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [profile]
+                required: [profile, account]
                 properties:
                   profile:
                     $ref: "#/components/schemas/ChessProfile"
+                  account:
+                    $ref: "#/components/schemas/ChessAccount"
         "400":
           description: "Invalid request (chess_invalid_request, chess_illegal_move)"
           content:
@@ -550,6 +554,36 @@ paths:
                 $ref: "#/components/schemas/ChessErrorResponse"
         "401":
           description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/account:
+    delete:
+      summary: "Delete the caller's chess account"
+      operationId: chessDeleteAccount
+      description: "In-app account deletion (App Store guideline 5.1.1(v)). Resigns every active match (the opponent wins and is notified over the realtime channel), cancels open quick-match tickets and rooms, anonymises the player (nickname `Deleted player`, re-keyed to a throwaway uid) so opponents' history stays readable, revokes the user's refresh tokens, removes the platform user and auth rows that only exist for this identity and deletes the Firebase user. Idempotent: repeating the call, or calling it without a chess profile, also answers 200. Test players (`chess-test:` uids) are deleted the same way without a Firebase call. 503 `chess_account_deletion_incomplete` means the chess data is gone but the sign-in account could not be removed yet; retry."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: "Deleted"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [deleted]
+                properties:
+                  deleted: {type: boolean, enum: [true]}
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "503":
+          description: "chess_account_deletion_incomplete or chess_unavailable"
           content:
             application/json:
               schema:
@@ -1668,6 +1702,14 @@ components:
         rating: {type: integer}
         games: {type: integer, description: Rated games finished.}
         provisional: {type: boolean, description: "True below 30 rated games (K=32)."}
+    ChessAccount:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [guest, apple, google, other]
+          description: "From the API token's provider claim: anonymous -> guest, apple.com -> apple, google.com -> google; admin test players and any other provider -> other. Never carries an email or a name."
     ChessNicknameRequest:
       type: object
       required: [nickname]
