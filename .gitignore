@@ -100,3 +100,6 @@ apps-native/games/*/test/goldens/**/failures/
 # Ludo admin CLI: local player tokens and device screen recordings (never commit)
 .agents/local/
 .agents/resources/**/*.mp4
+.vercel
+.env*
+!.env.example
