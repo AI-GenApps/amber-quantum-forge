@@ -29,6 +29,8 @@ dependencies:
     path: ../packages/platform_core
   cupertino_http: ^3.2.0
   http: ^1.6.0
+  sign_in_with_apple: ^8.2.0
+  crypto: ^3.0.8
 
 dev_dependencies:
   flame_test: ^2.3.1

@@ -24,6 +24,7 @@ import 'package:platform_core/platform_core.dart'
 
 import '../app.dart' show ludoIdentity;
 import '../telemetry/ludo_telemetry.dart';
+import '../state/ludo_player_data.dart';
 import 'ludo_auth_controller.dart';
 import 'ludo_firebase_gateway.dart';
 import 'ludo_gateway.dart';
@@ -98,6 +99,8 @@ Future<LudoOnlineClient?> createLudoOnlineClient(AppContext context) async {
       gateway: gateway,
       firebaseAuth: FirebaseLudoAuthGateway(),
       googleSignIn: GoogleSignInLudoGateway(),
+      appleSignIn: const SignInWithAppleLudoGateway(),
+      onAccountReplaced: clearLudoPlayerData,
     );
     final onlineController = LudoOnlineController(
       gateway: gateway,

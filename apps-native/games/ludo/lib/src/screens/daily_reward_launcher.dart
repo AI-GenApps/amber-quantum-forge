@@ -14,6 +14,7 @@ import '../state/ludo_daily_reward_state.dart';
 import '../state/ludo_rewarded_ads_state.dart';
 import '../state/ludo_wallet_state.dart';
 import '../state/reduced_motion_setting.dart';
+import '../widgets/ludo_account_actions.dart';
 import 'daily_reward_screen.dart';
 
 /// The ads service the rewards screen uses. In the armed debug online
@@ -53,13 +54,18 @@ Future<void> openLudoDailyRewards(
       : null;
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
-      builder: (_) => DailyRewardScreen(
+      builder: (routeContext) => DailyRewardScreen(
         dailyReward: online ? dailyReward : null,
         ads: ads,
         walletState: walletState,
         reducedMotion: reducedMotion,
         // The same sign-in the Settings screen offers.
-        onSignIn: onlineClient?.authController.linkGoogleAccount,
+        onSignIn: onlineClient == null
+            ? null
+            : () => showLudoSignInSheet(
+                routeContext,
+                onlineClient.authController,
+              ),
       ),
     ),
   );

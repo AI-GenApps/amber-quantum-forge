@@ -36,10 +36,12 @@ final class _FakeUser implements LudoFirebaseUser {
       'id-token-for-$uid';
 
   @override
-  Future<LudoFirebaseUser> linkWithGoogleCredential({
-    required String googleIdToken,
-    required String googleAccessToken,
-  }) async => this;
+  Set<String> get providerIds => const {};
+
+  @override
+  Future<LudoFirebaseUser> linkWithCredential(
+    LudoAuthCredential credential,
+  ) async => this;
 }
 
 final class _FakeFirebaseAuth implements LudoFirebaseAuthGateway {
@@ -51,11 +53,22 @@ final class _FakeFirebaseAuth implements LudoFirebaseAuthGateway {
   @override
   Future<LudoFirebaseUser> signInAnonymously() async =>
       _user ??= _FakeUser('uid-1');
+
+  @override
+  Future<LudoFirebaseUser> signInWithCredential(
+    LudoAuthCredential credential,
+  ) => signInAnonymously();
+
+  @override
+  Future<void> signOut() async {}
 }
 
 final class _FakeGoogleSignIn implements LudoGoogleSignInGateway {
   @override
   Future<LudoGoogleSignInResult?> signIn() async => null;
+
+  @override
+  Future<void> signOut() async {}
 }
 
 LudoNetworkConfig _config() => LudoNetworkConfig(

@@ -73,6 +73,18 @@ class LudoWalletState extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Forgets the snapshot, when another player takes over the device.
+  void reset() {
+    _coins = 0;
+    _diamonds = 0;
+    _level = 1;
+    _xp = 0;
+    _xpRequiredForNextLevel = 100;
+    _isOffline = false;
+    _hasSynced = false;
+    notifyListeners();
+  }
+
   /// Applies a wallet delta already confirmed by the server (e.g. a
   /// starter-grant or daily-reward-claim response) without a round trip.
   void applyWalletSnapshot({required int coins, required int diamonds}) {

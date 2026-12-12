@@ -33,11 +33,14 @@ final class _FakeUser implements LudoFirebaseUser {
   }
 
   @override
-  Future<LudoFirebaseUser> linkWithGoogleCredential({
-    required String googleIdToken,
-    required String googleAccessToken,
-  }) async {
+  final Set<String> providerIds = {};
+
+  @override
+  Future<LudoFirebaseUser> linkWithCredential(
+    LudoAuthCredential credential,
+  ) async {
     isAnonymous = false;
+    providerIds.add(credential.provider.providerId);
     idToken = 'linked-id-token-for-$uid';
     return this;
   }
@@ -59,6 +62,14 @@ final class _FakeFirebaseAuth implements LudoFirebaseAuthGateway {
     if (!available) throw const LudoFirebaseUnavailableException();
     return user ??= _FakeUser('uid-1');
   }
+
+  @override
+  Future<LudoFirebaseUser> signInWithCredential(
+    LudoAuthCredential credential,
+  ) => signInAnonymously();
+
+  @override
+  Future<void> signOut() async => user = null;
 }
 
 final class _FakeGoogleSignIn implements LudoGoogleSignInGateway {
@@ -69,6 +80,9 @@ final class _FakeGoogleSignIn implements LudoGoogleSignInGateway {
 
   @override
   Future<LudoGoogleSignInResult?> signIn() async => cancelled ? null : result;
+
+  @override
+  Future<void> signOut() async {}
 }
 
 LudoNetworkConfig _config() => LudoNetworkConfig(
@@ -369,7 +383,7 @@ void main() {
       );
 
       await controller.ensureGameToken();
-      await controller.linkGoogleAccount();
+      await controller.link(LudoSignInProvider.google);
 
       expect(firebaseAuth.user!.forceRefreshArgs, [false, true]);
     });
@@ -425,7 +439,7 @@ void main() {
       );
 
       await controller.ensureGameToken();
-      await controller.linkGoogleAccount();
+      await controller.link(LudoSignInProvider.google);
 
       expect(controller.state?.uid, 'uid-1');
       expect(controller.state?.isLinked, isTrue);
@@ -446,7 +460,7 @@ void main() {
         );
 
         await controller.ensureGameToken();
-        await controller.linkGoogleAccount(); // must not throw
+        await controller.link(LudoSignInProvider.google); // must not throw
 
         expect(controller.state?.isLinked, isFalse);
       },
