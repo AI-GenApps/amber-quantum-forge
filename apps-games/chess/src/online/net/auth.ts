@@ -110,7 +110,12 @@ export const createAuth = (deps: AuthDeps): Auth => {
       idToken = await deps.identity.idToken();
     } catch (error) {
       if (error instanceof ApiError) throw error;
-      throw new ApiError(0, "guest_sign_in_failed", "Guest sign-in is not available");
+      const reason = (error as { code?: unknown } | null)?.code;
+      throw new ApiError(
+        0,
+        "guest_sign_in_failed",
+        typeof reason === "string" ? reason : "Guest sign-in is not available",
+      );
     }
     return adopt(await post("/api/auth/exchange", { idToken }), null);
   };

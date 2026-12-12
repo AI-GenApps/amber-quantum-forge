@@ -49,6 +49,14 @@ export interface OnlineDeps {
 }
 
 const NICKNAME_MIN = 3;
+/** A short, user-quotable reason, e.g. "guest_sign_in_failed (auth/network-request-failed)". */
+const errorLabel = (error: unknown): string => {
+  if (!(error instanceof ApiError)) return "network_error";
+  return error.code === "guest_sign_in_failed" && error.message.startsWith("auth/")
+    ? `${error.code} (${error.message})`
+    : error.code;
+};
+
 export const NICKNAME_MAX = 20;
 const GENERATED_NAME = /^Player\d{4}$/;
 
@@ -129,7 +137,7 @@ export const createOnline = (deps: OnlineDeps): OnlineServices => {
         profile.set({
           ...profile.get(),
           status: "error",
-          errorCode: error instanceof ApiError ? error.code : "network_error",
+          errorCode: errorLabel(error),
         });
         return null;
       }

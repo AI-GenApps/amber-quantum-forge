@@ -59,6 +59,11 @@ export function LobbyScreen({ joinCode }: { readonly joinCode?: string | undefin
           <p class="ch-body" role="alert" data-online-error="true">
             {t("online.signInFailed")}
           </p>
+          {profile.errorCode !== null ? (
+            <p class="ch-muted" data-online-error-code={profile.errorCode}>
+              {profile.errorCode}
+            </p>
+          ) : null}
           <Button variant="primary" onClick={() => void online.loadProfile()}>
             {t("online.retry")}
           </Button>
