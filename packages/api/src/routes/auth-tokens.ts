@@ -1,7 +1,12 @@
 import { and, auth, authRefreshTokens, db, eq, gt, isNull, users } from "@repo/db";
 import { Hono } from "hono";
 import { verifyIdToken } from "../firebase/admin";
-import { isPlaceholderEmail, publicEmail, upsertUserForFirebaseIdentity } from "../lib/identity";
+import {
+  isPlaceholderEmail,
+  publicEmail,
+  TEST_PLAYER_UID_PREFIX,
+  upsertUserForFirebaseIdentity,
+} from "../lib/identity";
 import {
   generateRefreshToken,
   hashRefreshToken,
@@ -54,6 +59,42 @@ async function resolveRefreshAuthRecord(
   return rows.length === 1 ? rows[0] : null;
 }
 
+export interface ApiSessionInput {
+  userId: number;
+  authId: number;
+  uid: string;
+  email: string | null;
+  emailVerified: boolean;
+  provider: string;
+  admin: boolean;
+}
+
+/**
+ * Stores a fresh bound refresh token for `authId` and signs the matching API
+ * access token. Shared by `/exchange` (a verified Firebase ID token) and the
+ * admin-only chess test-player endpoint (no Firebase identity).
+ */
+export async function issueApiSession(input: ApiSessionInput): Promise<{
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  tokenType: "Bearer";
+}> {
+  const rawToken = boundRefreshToken(input.authId);
+  const tokenHash = hashRefreshToken(rawToken);
+  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
+  await db.insert(authRefreshTokens).values({ userId: input.userId, tokenHash, expiresAt });
+  const accessToken = await signAccessToken({
+    sub: input.uid,
+    uid: input.uid,
+    email: input.email,
+    emailVerified: input.emailVerified,
+    provider: input.provider,
+    admin: input.admin,
+  });
+  return { accessToken, refreshToken: rawToken, expiresIn: 21600, tokenType: "Bearer" };
+}
+
 authTokenRoutes.post("/exchange", async (c) => {
   let body: { idToken?: unknown };
   try {
@@ -72,6 +113,9 @@ authTokenRoutes.post("/exchange", async (c) => {
     return c.json({ error: "Invalid or expired Firebase ID token" }, 401);
   }
   const uid = decoded.uid;
+  if (uid.startsWith(TEST_PLAYER_UID_PREFIX)) {
+    return c.json({ error: "Invalid or expired Firebase ID token" }, 401);
+  }
   const provider = decoded.firebase?.sign_in_provider || "unknown";
   // Platform admin comes ONLY from the verified Firebase `admin` claim.
   const admin = (decoded as { admin?: unknown }).admin === true;
@@ -85,24 +129,17 @@ authTokenRoutes.post("/exchange", async (c) => {
     admin,
   });
   const email = publicEmail(decoded.email);
-  const emailVerified = email !== null && (decoded.email_verified || false);
-  const rawToken = boundRefreshToken(authRecord.id);
-  const tokenHash = hashRefreshToken(rawToken);
-  const expiresAt = new Date(Date.now() + REFRESH_TOKEN_TTL_MS);
-  await db.insert(authRefreshTokens).values({ userId: userRecord.id, tokenHash, expiresAt });
-  const accessToken = await signAccessToken({
-    sub: uid,
+  const session = await issueApiSession({
+    userId: userRecord.id,
+    authId: authRecord.id,
     uid,
     email,
-    emailVerified,
+    emailVerified: email !== null && (decoded.email_verified || false),
     provider,
     admin,
   });
   return c.json({
-    accessToken,
-    refreshToken: rawToken,
-    expiresIn: 21600,
-    tokenType: "Bearer",
+    ...session,
     user: {
       uid,
       email,

@@ -11,6 +11,14 @@ describe("chess is mounted under /games/chess in the API app", () => {
     );
   });
 
+  it("serves the admin test-player route, closed to callers without a token", async () => {
+    const res = await app.request("/games/chess/admin/players", { method: "POST" });
+    expect(res.status).toBe(401);
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe(
+      "chess_authentication_required",
+    );
+  });
+
   it("serves the cron sweep with CRON_SECRET and fails closed without it", async () => {
     const res = await app.request("/games/chess/cron/sweep-timeouts");
     expect(res.status).toBe(401);

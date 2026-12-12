@@ -1,4 +1,8 @@
-export { createConfiguredChessCronRoutes, createConfiguredChessRoutes } from "./chess";
+export {
+  createConfiguredChessAdminRoutes,
+  createConfiguredChessCronRoutes,
+  createConfiguredChessRoutes,
+} from "./chess";
 export * from "./contracts";
 export { FileGameStore } from "./file-store";
 export * from "./ludo/contracts";

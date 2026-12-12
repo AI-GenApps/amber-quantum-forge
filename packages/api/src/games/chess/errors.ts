@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 
 export type ChessErrorCode =
   | "chess_authentication_required"
+  | "chess_forbidden_role"
   | "chess_invalid_request"
   | "chess_illegal_move"
   | "chess_stale_seq"
