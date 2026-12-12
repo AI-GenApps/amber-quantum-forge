@@ -1,5 +1,5 @@
 /**
- * Game screen layout. Phones stack the player panels around the board; from 900 px wide the board
+ * Game screen layout. Phones stack the player panels around the board; from 900 px wide in landscape the board
  * takes the left column (sized to the viewport height) and the players, moves and tools the right.
  */
 export const gameCss = `
@@ -61,7 +61,7 @@ export const gameCss = `
 .ch-game-banner { min-height: 36px; padding: 2px 12px; }
 .ch-pass-note { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--wg-radius-md); background: var(--wg-color-surface); font-size: 0.8rem; color: var(--wg-color-text-muted); }
 @media (max-height: 700px) { .ch-game { --ch-panel-h: 52px; --ch-chrome: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 372px); } .ch-panel .ch-avatar { width: 34px; height: 34px; } }
-@media (min-width: 900px) {
+@media (min-width: 900px) and (min-aspect-ratio: 1/1) {
   .ch-game { --ch-screen-max: 1180px; --ch-board-size: clamp(360px, min(calc(100dvh - 120px), calc(100vw - 440px)), 780px); justify-content: center; padding-inline: 24px; }
   .ch-game-grid { width: auto; grid-template-columns: var(--ch-board-size) minmax(340px, 410px); grid-template-rows: auto auto auto minmax(0, 1fr) auto auto; grid-template-areas: "bar bar" "board top" "board status" "board moves" "board bottom" "board tools"; height: calc(var(--ch-board-size) + var(--ch-hit) + 12px); column-gap: 28px; row-gap: 12px; justify-content: center; margin-block: auto; }
   .ch-game .ch-board-frame { --ch-frame-pad: 10px; --ch-board-size: 100%; align-self: start; }
@@ -71,5 +71,5 @@ export const gameCss = `
   .ch-clock { font-size: 1.8rem; }
   .ch-tool { min-height: 60px; font-size: 0.78rem; }
 }
-@media (min-width: 600px) and (max-width: 899px) { .ch-game { --ch-panel-h: 68px; --ch-chrome: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 440px); } .ch-game .ch-board-frame { --ch-frame-pad: 8px; } }
+@media (min-width: 600px) and (max-width: 899px), (min-width: 900px) and (max-aspect-ratio: 1/1) { .ch-game { --ch-panel-h: 68px; --ch-chrome: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 440px); } .ch-game .ch-board-frame { --ch-frame-pad: 8px; } }
 `;

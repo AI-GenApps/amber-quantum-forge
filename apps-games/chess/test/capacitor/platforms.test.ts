@@ -107,12 +107,12 @@ describe("ios identity, version and orientation", () => {
     expect(plist).toContain("<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>");
   });
 
-  it("is marketing version 0.1.0, build 1", () => {
+  it("is marketing version 1.0, build 2 (App Store 1.0)", () => {
     const marketing = [...project.matchAll(/MARKETING_VERSION = ([^;]+);/g)].map((m) => m[1]);
     const build = [...project.matchAll(/CURRENT_PROJECT_VERSION = ([^;]+);/g)].map((m) => m[1]);
     expect(marketing.length).toBeGreaterThanOrEqual(2);
-    expect(new Set(marketing)).toEqual(new Set(["0.1.0"]));
-    expect(new Set(build)).toEqual(new Set(["1"]));
+    expect(new Set(marketing)).toEqual(new Set(["1.0"]));
+    expect(new Set(build)).toEqual(new Set(["2"]));
     expect(plist).toContain("<string>$(MARKETING_VERSION)</string>");
     expect(plist).toContain("<string>$(CURRENT_PROJECT_VERSION)</string>");
   });

@@ -1,0 +1,125 @@
+import { CHESS_APP_NAME, LegalPage, SupportEmail } from "../legal-page";
+
+export const metadata = {
+  title: `Privacy Policy · ${CHESS_APP_NAME}`,
+  description: `How ${CHESS_APP_NAME} handles your data.`,
+};
+
+export default function ChessPrivacyPage() {
+  return (
+    <LegalPage title="Privacy Policy" updated="2026-12-12">
+      <p>
+        {CHESS_APP_NAME} (bundle id <code>app.w3dev.chess</code>) is a chess game by W3 Dev Private
+        Limited for iPhone, iPad, Android and web browsers. You can play the computer, share one
+        device, solve puzzles and play the daily puzzle completely offline, and you can play other
+        people online. This page explains what the game does, and does not, do with your data.
+      </p>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>
+          <strong>Offline modes collect nothing.</strong> Playing the computer, pass and play,
+          puzzles and the daily puzzle make no network requests.
+        </li>
+        <li>
+          <strong>Online play uses an anonymous guest.</strong> The first time you open online play
+          the game signs you in as an anonymous guest. There is no email, password, phone number or
+          social login.
+        </li>
+        <li>
+          <strong>Online play sends three things:</strong> your anonymous guest id, the nickname you
+          choose, and your game activity (moves, results, time control and online rating).
+        </li>
+        <li>
+          <strong>Chat is a fixed list of phrases.</strong> You cannot type free text to other
+          players.
+        </li>
+        <li>
+          <strong>No ads. No in-app purchases. No analytics. No tracking.</strong>
+        </li>
+      </ul>
+
+      <h2>Information we collect</h2>
+      <p>Only when you use online play:</p>
+      <ul>
+        <li>
+          <strong>Anonymous guest id</strong> (a random id created by Firebase Authentication), so
+          the server knows which games and rating are yours.
+        </li>
+        <li>
+          <strong>Nickname</strong> (3 to 20 characters that you type), shown to your opponent and
+          in the lobby.
+        </li>
+        <li>
+          <strong>Game activity:</strong> moves, results, time control, clocks, online rating and
+          the preset chat phrases you send. This runs the game, checks moves and clocks on the
+          server, settles ratings and lets you rematch.
+        </li>
+        <li>
+          <strong>Standard server request data</strong> (IP address, time, route), kept in our
+          host&apos;s ordinary server logs to run and protect the service. We do not use it to
+          identify you.
+        </li>
+      </ul>
+      <p>
+        We do not collect your name, email address, location, contacts, photos, microphone or camera
+        data, advertising id or device identifiers other than the anonymous guest id above.
+      </p>
+
+      <h2>Services that process your data</h2>
+      <ul>
+        <li>
+          <strong>Google Firebase Authentication</strong> creates and checks the anonymous guest
+          user, as our service provider.
+        </li>
+        <li>
+          <strong>Our game server</strong> (Vercel hosting with a PostgreSQL database and Redis)
+          stores matches, ratings and nicknames and passes live moves between players.
+        </li>
+      </ul>
+      <p>We do not sell your data and we do not share it for advertising.</p>
+
+      <h2>Data stored on your device</h2>
+      <p>
+        Your offline progress (stars, streaks, rating against the computer, settings) and your guest
+        sign-in are saved on your device only. You can remove them by deleting the app or clearing
+        its data. A new guest id is created if you play online again after that. If your device
+        backup is turned on, your operating system may include the app&apos;s save in that backup.
+      </p>
+
+      <h2>Other players</h2>
+      <p>
+        Other players see your nickname, your online rating and your moves. Match data sent to your
+        opponent&apos;s app also contains your random guest id, which the game does not display.
+        Other players cannot send you free text. Choose a nickname you are comfortable showing to
+        strangers.
+      </p>
+
+      <h2>Keeping and deleting data</h2>
+      <p>
+        Match records and ratings stay on our server so that finished games, ratings and rematches
+        keep working. To have the data tied to your guest id deleted, email <SupportEmail /> with
+        your nickname. We delete your player profile, nickname and rating and remove your guest id
+        from past matches within 30 days. Deleting the app does not by itself delete server records.
+      </p>
+
+      <h2>Children&apos;s privacy</h2>
+      <p>
+        The game is not designed for children and does not knowingly collect personal information
+        from them. Online play asks for no name or contact details, only a nickname you choose; do
+        not use your real name.
+      </p>
+
+      <h2>Changes to this policy</h2>
+      <p>
+        If a future version changes what the game collects or shares, we will update this page and
+        the date above before that version is released.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        W3 Dev Private Limited · <SupportEmail />
+      </p>
+    </LegalPage>
+  );
+}

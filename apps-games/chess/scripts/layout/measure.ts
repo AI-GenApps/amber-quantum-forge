@@ -260,7 +260,8 @@ export const check = (viewport: Viewport, screen: string, m: Measurements): Find
         fail("toolbar-in-viewport", `${tools.top.toFixed(0)} to ${tools.bottom.toFixed(0)}`);
       }
     }
-    if (viewport.width >= DESKTOP_MIN_WIDTH) {
+    // Two columns only in landscape; portrait tablets (iPad) keep the stacked layout.
+    if (viewport.width >= DESKTOP_MIN_WIDTH && viewport.width >= viewport.height) {
       if (m.moves === null || m.moves.bottom > m.innerHeight || m.moves.top < 0) {
         fail("moves-in-viewport", "move list is cut off");
       }

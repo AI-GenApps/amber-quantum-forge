@@ -100,8 +100,10 @@ describe("screens", () => {
     expect(gameCss).toMatch(/\.ch-screen \{[^}]*flex: 1 0 auto;/);
   });
 
-  it("lays the game out in two columns from 900 pixels wide", () => {
-    expect(gameCss).toContain("@media (min-width: 900px)");
+  it("lays the game out in two columns from 900 pixels wide in landscape only", () => {
+    expect(gameCss).toContain("@media (min-width: 900px) and (min-aspect-ratio: 1/1)");
+    // Portrait tablets (iPad) keep the stacked layout so the board fills the width.
+    expect(gameCss).toContain("(min-width: 900px) and (max-aspect-ratio: 1/1)");
     expect(gameCss).toMatch(/grid-template-areas: "bar bar" "board top"/);
   });
 

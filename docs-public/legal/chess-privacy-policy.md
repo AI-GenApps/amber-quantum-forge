@@ -1,18 +1,17 @@
 ---
-title: Chess Privacy Policy
+title: Chess Studio Privacy Policy
 ---
 
-# Chess Privacy Policy
+# Chess Studio - Royale Shatranj Privacy Policy
 
-**Last updated: 2026-12-11**
+**Last updated: 2026-12-12**
 
-Chess (package name `app.w3dev.chess`) is a chess game for Android, iOS and web browsers. You can play the
+Chess Studio - Royale Shatranj (package name `app.w3dev.chess`), by W3 Dev Private Limited, is a chess game for Android, iOS and web browsers. You can play the
 computer, share one phone, solve puzzles and play the daily puzzle completely offline, and you can play other
 people online. This page explains what the game does, and does not, do with your data.
 
 <Note>
-This policy's hosting URL has not been assigned yet; publishing it (and filling in the support contact
-below) is a human step before store submission. See the game's release checklist for status.
+The published copy of this policy is https://mobile-games-backend.vercel.app/chess/privacy (the App Store privacy policy URL).
 </Note>
 
 ## Summary
@@ -73,7 +72,8 @@ contains your random guest id, which the game does not display. Other players ca
 ## Keeping and deleting data
 
 Match records and ratings stay on our server so that finished games, ratings and rematches keep working. To ask
-us to delete the data tied to your guest id, contact us at the support address below and tell us your nickname.
+us to delete the data tied to your guest id, email support@games.w3dev.app with your nickname. We delete your player profile, nickname and rating and remove your
+guest id from past matches within 30 days.
 Uninstalling the app does not by itself delete server records.
 
 ## Children's privacy
@@ -88,4 +88,4 @@ analytics), we will update this page and the "Last updated" date before that ver
 
 ## Contact
 
-Support contact: **TBD** (a human step; see the game's release checklist).
+W3 Dev Private Limited, support@games.w3dev.app
