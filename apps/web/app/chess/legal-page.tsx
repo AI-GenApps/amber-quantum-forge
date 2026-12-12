@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const CHESS_APP_NAME = "Chess Studio - Royale Shatranj";
-export const CHESS_SUPPORT_EMAIL = "support@games.w3dev.app";
+const CHESS_SUPPORT_EMAIL = "support@games.w3dev.app";
 
 export function LegalPage({
   title,
