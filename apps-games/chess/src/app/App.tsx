@@ -30,6 +30,7 @@ import { injectGameStyles } from "../theme/styles";
 import { applyGameTheme } from "../theme/tokens";
 import { AppSheet } from "../ui/AppSheet";
 import { AppContext, type AppEnv, useApp } from "./AppContext";
+import { AppNavigation, appNavigationIsVisible } from "./AppNavigation";
 import { useSettingsView } from "./hooks";
 
 function Outlet() {
@@ -102,6 +103,7 @@ function Shell() {
   const env = useApp();
   const { router, lifecycle, motion, services, audio, haptics, feedback, announcer } = env;
   const screen = useCurrentScreen(router);
+  const showNavigation = appNavigationIsVisible(screen.name);
   const settings = useSettingsView();
   const [exitOpen, setExitOpen] = useState(false);
   const outlet = useRef<HTMLDivElement>(null);
@@ -193,12 +195,25 @@ function Shell() {
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: delegated click sound for real buttons
     // biome-ignore lint/a11y/noStaticElementInteractions: the buttons inside are the interactive elements
-    <div class="ch-app" data-app-design={settings.appDesign ?? "classic"} onClick={onClick}>
+    <div
+      class="ch-app"
+      data-app-design={settings.appDesign ?? "classic"}
+      data-nav-visible={showNavigation ? "true" : "false"}
+      onClick={onClick}
+    >
       <div class="ch-outlet" ref={outlet} data-route={screen.name}>
         <div key={token.current.key} class="ch-route">
           <Outlet />
         </div>
       </div>
+      {showNavigation ? (
+        <AppNavigation
+          screen={screen}
+          onNavigate={() => {
+            if (outlet.current !== null) outlet.current.scrollTop = 0;
+          }}
+        />
+      ) : null}
       <LiveRegion announcer={announcer} />
       <ExitSheet open={exitOpen} onClose={() => setExitOpen(false)} />
     </div>

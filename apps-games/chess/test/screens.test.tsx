@@ -165,6 +165,21 @@ describe("home navigation", () => {
     expect(screenName(root)).toBe(expected);
   };
 
+  const goesTo = async (route: string, expected: string) => {
+    const { root } = await open({ name: "home" });
+    await click(root.querySelector(`.ch-app-nav [data-route="${route}"]`));
+    expect(screenName(root)).toBe(expected);
+  };
+
+  it("shows the five shared destinations on Home", async () => {
+    const { root } = await open({ name: "home" });
+    expect(
+      Array.from(root.querySelectorAll(".ch-app-nav [data-route]"), (item) =>
+        item.getAttribute("data-route"),
+      ),
+    ).toEqual(["home", "stats", "history", "howto", "settings"]);
+  });
+
   it("opens each main entry", async () => {
     await goes("Play the computer", "setup");
     mounted?.unmount();
@@ -172,15 +187,21 @@ describe("home navigation", () => {
     mounted?.unmount();
     await goes("Puzzles", "chapters");
     mounted?.unmount();
-    await goes("Statistics", "stats");
+    await goesTo("stats", "stats");
     mounted?.unmount();
-    await goes("History", "history");
+    await goesTo("history", "history");
     mounted?.unmount();
-    await goes("Settings", "settings");
+    await goesTo("settings", "settings");
     mounted?.unmount();
-    await goes("About", "about");
-    mounted?.unmount();
-    await goes("How to play", "howto");
+    await goesTo("howto", "howto");
+  });
+
+  it("opens About from Settings", async () => {
+    const { root } = await open({ name: "home" });
+    await click(root.querySelector('.ch-app-nav [data-route="settings"]'));
+    expect(screenName(root)).toBe("settings");
+    await click(byText(root, "button", "About"));
+    expect(screenName(root)).toBe("about");
   });
 
   it("opens the daily card and shows the streak", async () => {

@@ -1,4 +1,5 @@
 const ICON_PATHS = {
+  home: "M3 10.5L12 3l9 7.5M5 9v11h14V9M9 20v-6h6v6",
   back: "M15 5l-7 7 7 7",
   menu: "M4 7h16M4 12h16M4 17h16",
   undo: "M9 6L4 11l5 5M4 11h9a6 6 0 010 12h-2",

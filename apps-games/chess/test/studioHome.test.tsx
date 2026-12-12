@@ -24,7 +24,7 @@ const openStudio = async () => {
 };
 
 describe("Studio home", () => {
-  it("shows the knight illustration, all play modes, daily puzzle, and compact navigation", async () => {
+  it("shows the knight illustration, all play modes, and the shared navigation", async () => {
     const root = await openStudio();
 
     expect(root.querySelector(".ch-studio-home")).not.toBeNull();
@@ -35,7 +35,21 @@ describe("Studio home", () => {
     expect(root.querySelector("[data-daily-card]")?.getAttribute("aria-label")).toContain(
       "Daily puzzle",
     );
-    expect(root.querySelectorAll(".studio-nav-item")).toHaveLength(5);
+    expect(
+      Array.from(root.querySelectorAll(".ch-app-nav [data-route]"), (item) =>
+        item.getAttribute("data-route"),
+      ),
+    ).toEqual(["home", "stats", "history", "howto", "settings"]);
+  });
+
+  it("keeps the shared navigation active on Settings", async () => {
+    const root = await openStudio();
+    const settings = root.querySelector('.ch-app-nav [data-route="settings"]');
+
+    await click(settings);
+
+    expect(root.querySelector('[data-screen="settings"]')).not.toBeNull();
+    expect(settings?.getAttribute("aria-current")).toBe("page");
   });
 
   it("routes Studio mode cards and the daily puzzle to their existing destinations", async () => {

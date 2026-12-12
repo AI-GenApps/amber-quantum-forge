@@ -8,22 +8,11 @@ import { isLightSquare, squareOrigin } from "../board/layout";
 import { PieceGlyph } from "../board/pieces/PieceGlyph";
 import { type BoardStyle, resolveBoardStyle } from "../board/themes";
 import { GAME_TAGLINE, GAME_TITLE } from "../brand";
-import { Icon, type IconName } from "../components/icons";
+import { Icon } from "../components/icons";
 import { selectDaily } from "../state/selectors";
 import { t } from "../strings";
 import { effectiveAppTheme } from "../theme/appThemes";
 import { StudioHome } from "./StudioHome";
-
-const FOOTER: ReadonlyArray<{
-  readonly route: "stats" | "history" | "settings" | "about";
-  readonly icon: IconName;
-  readonly label: "home.stats" | "home.history" | "home.settings" | "home.about";
-}> = [
-  { route: "stats", icon: "stats", label: "home.stats" },
-  { route: "history", icon: "history", label: "home.history" },
-  { route: "settings", icon: "settings", label: "home.settings" },
-  { route: "about", icon: "info", label: "home.about" },
-];
 
 const HOME_POSITION = createGame(START_FEN).position();
 const HOME_SQUARES = Array.from({ length: 64 }, (_, index) =>
@@ -198,29 +187,6 @@ function ClassicHome() {
           </Card>
         </button>
       </div>
-      <nav class="ch-home-foot" aria-label={t("home.more")}>
-        {FOOTER.map((entry) => (
-          <button
-            key={entry.route}
-            type="button"
-            class="ch-foot-btn"
-            data-route={entry.route}
-            onClick={() => router.push(entry.route)}
-          >
-            <Icon name={entry.icon} />
-            <span>{t(entry.label)}</span>
-          </button>
-        ))}
-        <button
-          type="button"
-          class="ch-foot-btn"
-          data-route="howto"
-          onClick={() => router.push("howto", { page: "board" })}
-        >
-          <Icon name="book" />
-          <span>{t("home.howto")}</span>
-        </button>
-      </nav>
     </Screen>
   );
 }

@@ -7,18 +7,6 @@ import { StudioKnightArtwork } from "../design/StudioKnightArtwork";
 import { selectDaily } from "../state/selectors";
 import { t } from "../strings";
 
-const NAVIGATION: ReadonlyArray<{
-  readonly route: "stats" | "history" | "settings" | "about" | "howto";
-  readonly icon: IconName;
-  readonly label: "home.stats" | "home.history" | "home.settings" | "home.about" | "home.howto";
-}> = [
-  { route: "stats", icon: "stats", label: "home.stats" },
-  { route: "history", icon: "history", label: "home.history" },
-  { route: "settings", icon: "settings", label: "home.settings" },
-  { route: "about", icon: "info", label: "home.about" },
-  { route: "howto", icon: "book", label: "home.howto" },
-];
-
 function ModeLink({
   route,
   icon,
@@ -72,14 +60,6 @@ export function StudioHome() {
           </span>
           <span class="studio-wordmark-edition">{t("design.studio")}</span>
         </div>
-        <button
-          type="button"
-          class="studio-settings-button"
-          aria-label={t("home.settings")}
-          onClick={() => router.push("settings")}
-        >
-          <Icon name="settings" size={20} />
-        </button>
       </header>
 
       <section class="studio-hero" aria-labelledby="studio-title">
@@ -159,25 +139,6 @@ export function StudioHome() {
           </Card>
         </button>
       </main>
-
-      <nav class="studio-navigation" aria-label={t("home.more")}>
-        {NAVIGATION.map((entry) => (
-          <button
-            key={entry.route}
-            type="button"
-            class="studio-nav-item"
-            data-route={entry.route}
-            onClick={() =>
-              entry.route === "howto"
-                ? router.push("howto", { page: "board" })
-                : router.push(entry.route)
-            }
-          >
-            <Icon name={entry.icon} size={19} />
-            <span>{t(entry.label)}</span>
-          </button>
-        ))}
-      </nav>
     </Screen>
   );
 }

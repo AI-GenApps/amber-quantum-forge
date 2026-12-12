@@ -3,6 +3,7 @@ export const commonCopy = {
   "common.cancel": "Cancel",
   "common.continue": "Continue",
   "common.home": "Home",
+  "common.mainNavigation": "Main navigation",
   "boot.loading": "Setting up the board",
   "boot.progress": "Loading",
   "piece.king": "king",

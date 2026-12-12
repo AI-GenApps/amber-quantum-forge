@@ -19,6 +19,25 @@ export interface Player {
 export const MOBILE = { width: 390, height: 844 } as const;
 export const DESKTOP = { width: 1280, height: 800 } as const;
 
+export type MainRoute = "home" | "stats" | "history" | "howto" | "settings";
+
+export const appNav = (page: Page) => page.locator(".ch-app-nav");
+
+export const appNavItem = (page: Page, route: MainRoute) =>
+  appNav(page).locator(`[data-route="${route}"]`);
+
+export const openDesignHome = async (
+  browser: Browser,
+  design: "classic" | "studio",
+): Promise<Player> => {
+  const context = await browser.newContext({ viewport: MOBILE, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto(`/?qa=reset:1,onboarded:1,design:${design}`);
+  await expect(page.locator('[data-screen="home"]')).toBeVisible();
+  await expect(page.locator(".ch-app")).toHaveAttribute("data-app-design", design);
+  return { name: design, page, context };
+};
+
 /** A fresh browser profile (its own guest id), past the first-run tour. */
 export const newPlayer = async (
   browser: Browser,

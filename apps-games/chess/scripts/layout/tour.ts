@@ -6,7 +6,12 @@ import type { Finding, Page, Viewport } from "./types";
 const settle = (page: Page): Promise<void> => page.waitForTimeout(450);
 
 const press = async (page: Page, text: string, exact = false): Promise<void> => {
-  await page.getByText(text, { exact }).first().click();
+  await page.getByRole("button", { name: text, exact }).first().click();
+  await settle(page);
+};
+
+const navigate = async (page: Page, route: string): Promise<void> => {
+  await page.locator(`.ch-app-nav [data-route="${route}"]`).click();
   await settle(page);
 };
 
@@ -53,18 +58,17 @@ export const tour = async (
 
   await home();
   await press(page, "Pass and play");
+  await press(page, "Start game");
   await visit("pass", "pass");
-  for (const [route, text] of [
-    ["settings", "Settings"],
-    ["stats", "Statistics"],
-    ["history", "History"],
-    ["about", "About"],
-    ["howto", "How to play"],
-  ] as const) {
+  for (const route of ["settings", "stats", "history", "howto"] as const) {
     await home();
-    await press(page, text);
+    await navigate(page, route);
     await visit(route, route);
   }
+  await home();
+  await navigate(page, "settings");
+  await press(page, "About", true);
+  await visit("about", "about");
   await home();
   await press(page, "Puzzles", true);
   await visit("chapters", "chapters");

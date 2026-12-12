@@ -250,6 +250,9 @@ export function SettingsScreen() {
         <Button variant="secondary" fullWidth onClick={() => router.push("onboarding")}>
           {t("settings.replayIntro")}
         </Button>
+        <Button variant="secondary" fullWidth onClick={() => router.push("about")}>
+          {t("home.about")}
+        </Button>
         <Button variant="danger" fullWidth onClick={() => setConfirmStep(1)}>
           {t("settings.reset")}
         </Button>

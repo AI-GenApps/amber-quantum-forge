@@ -42,7 +42,7 @@ test("first-run design choice, Settings switching and reload persist on iPhone 1
     await expect(page.locator(".ch-studio-home")).toBeVisible();
     await expect(page.locator('html[data-app-theme="midnight"]')).toHaveCount(1);
 
-    await page.locator(".studio-settings-button").click();
+    await page.locator('.ch-app-nav [data-route="settings"]').click();
     await expect(page.locator('[data-screen="settings"]')).toBeVisible();
     await page.getByRole("radio", { name: "Classic" }).click();
     await expect(page.locator('[data-app-design="classic"]')).toHaveCount(1);

@@ -7,6 +7,7 @@ export interface Locator {
 
 export interface Page {
   goto(url: string): Promise<unknown>;
+  getByRole(role: "button", options: { name: string; exact?: boolean }): Locator;
   getByText(text: string, options?: { exact?: boolean }): Locator;
   locator(selector: string): Locator;
   waitForTimeout(ms: number): Promise<void>;

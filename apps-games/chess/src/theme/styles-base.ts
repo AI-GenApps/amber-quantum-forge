@@ -8,8 +8,9 @@ body { -webkit-tap-highlight-color: transparent; overscroll-behavior: none; font
 *, *::before, *::after { box-sizing: border-box; }
 button, input, select, table, th, td { font-family: inherit; }
 ${HIT_SELECTOR} { min-height: var(--ch-hit); min-width: var(--ch-hit); }
-.ch-app { position: relative; height: 100%; height: 100dvh; overflow: hidden; background: var(--wg-color-background); font-family: var(--wg-font-body); }
-.ch-outlet { height: 100%; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
+.ch-app { --ch-safe-area-bottom: env(safe-area-inset-bottom, 0px); --ch-screen-safe-bottom: var(--ch-safe-area-bottom); position: relative; display: flex; flex-direction: column; height: 100%; height: 100dvh; overflow: hidden; background: var(--wg-color-background); font-family: var(--wg-font-body); }
+.ch-app[data-nav-visible="true"] { --ch-screen-safe-bottom: 0px; }
+.ch-outlet { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 .ch-route { min-height: 100%; display: flex; flex-direction: column; }
 .ch-screen { position: relative; flex: 1 0 auto; width: 100%; max-width: var(--ch-screen-max, 640px); margin: 0 auto; background: transparent; font-size: 1rem; line-height: 1.4; }
 .ch-screen > :not(.ch-backdrop):not(.wg-overlay):not(.wg-toast) { position: relative; z-index: 1; }

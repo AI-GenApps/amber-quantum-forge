@@ -8,11 +8,12 @@ const rule = (selector: string): string => {
 };
 
 describe("home visual hierarchy", () => {
-  it("keeps footer labels legible on a near-opaque theme surface", () => {
-    const foot = rule(".ch-home-foot {");
-    const alpha = /background: rgba\(var\(--ch-ground-rgb, 23, 21, 58\), ([0-9.]+)\)/.exec(foot);
+  it("keeps shared navigation legible and above the device safe area", () => {
+    const nav = rule(".ch-app-nav {");
+    const alpha = /background: rgba\(var\(--ch-ground-rgb, 23, 21, 58\), ([0-9.]+)\)/.exec(nav);
     expect(alpha).not.toBeNull();
     expect(Number(alpha?.[1])).toBeGreaterThanOrEqual(0.85);
+    expect(nav).toContain("var(--ch-safe-area-bottom");
   });
 
   it("uses a restrained wash from the active theme instead of a second full-screen image", () => {

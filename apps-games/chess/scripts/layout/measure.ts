@@ -32,11 +32,9 @@ export interface Measurements {
   readonly panels: Box[];
   readonly small: Array<{ name: string; width: number; height: number }>;
   readonly dailyOverlap: boolean;
-  /**
-   * Home footer navigation legibility: the panel's own background opacity and the worst-case
-   * contrast of every label against that panel composited over pure white art. Null off Home.
-   */
+  /** Home navigation panel opacity and label contrast against bright key art. */
   readonly navLegibility: { panelAlpha: number; worstContrast: number } | null;
+  readonly appNav: Box | null;
   readonly fontsOk: boolean;
 }
 
@@ -90,8 +88,8 @@ const collect = (): Measurements => {
     }
   }
   const navLegibility = ((): { panelAlpha: number; worstContrast: number } | null => {
-    const nav = document.querySelector(".ch-home-foot");
-    if (nav === null) return null;
+    const nav = document.querySelector(".ch-app-nav");
+    if (nav === null || document.querySelector('[data-screen="home"]') === null) return null;
     const parse = (value: string): [number, number, number, number] => {
       const m = value.match(/rgba?\(([^)]+)\)/);
       const p = (m?.[1] ?? "0,0,0,0")
@@ -110,7 +108,7 @@ const collect = (): Measurements => {
     const [r, g, b, a] = parse(getComputedStyle(nav).backgroundColor);
     const worstBg = [r, g, b].map((v) => v * a + 255 * (1 - a));
     let worst = Number.POSITIVE_INFINITY;
-    for (const label of nav.querySelectorAll(".ch-foot-btn span")) {
+    for (const label of nav.querySelectorAll("button span")) {
       const fg = parse(getComputedStyle(label).color);
       const l1 = Math.max(lum(fg), lum(worstBg));
       const l2 = Math.min(lum(fg), lum(worstBg));
@@ -171,6 +169,12 @@ const collect = (): Measurements => {
         : { scrollHeight: list.scrollHeight, clientHeight: list.clientHeight };
     })(),
     panels: [...document.querySelectorAll(".ch-panel")].map((e) => box(e) as Box),
+    appNav: (() => {
+      const nav = document.querySelector(".ch-app-nav");
+      if (nav === null) return null;
+      const style = getComputedStyle(nav);
+      return style.display === "none" || style.visibility === "hidden" ? null : box(nav);
+    })(),
     small,
     dailyOverlap: overlap,
     navLegibility,
@@ -197,6 +201,14 @@ export const check = (viewport: Viewport, screen: string, m: Measurements): Find
     out.push({ viewport: label, screen, rule, detail });
   };
   const { game, board } = screenKeys(screen);
+  const hiddenNav = ["setup", "game", "game-long", "pass"].includes(screen);
+  if (hiddenNav && m.appNav !== null) {
+    fail("app-nav-hidden-in-game", "navigation remains visible");
+  }
+  if (!hiddenNav && m.appNav === null) fail("app-nav-present", "navigation is missing");
+  if (m.appNav !== null && m.appNav.bottom > m.innerHeight + 0.5) {
+    fail("app-nav-in-viewport", `${m.appNav.top.toFixed(0)} to ${m.appNav.bottom.toFixed(0)}`);
+  }
   if (m.scrollWidth > m.innerWidth) {
     fail("no-horizontal-scroll", `scrollWidth ${m.scrollWidth} > ${m.innerWidth}`);
   }
@@ -210,9 +222,10 @@ export const check = (viewport: Viewport, screen: string, m: Measurements): Find
     );
   }
   const backdrop = m.backdrop;
+  const availableHeight = m.innerHeight - (m.appNav?.height ?? 0);
   if (
     backdrop !== null &&
-    (backdrop.height < m.innerHeight - 1 || backdrop.width < m.innerWidth - 1)
+    (backdrop.height < availableHeight - 1 || backdrop.width < m.innerWidth - 1)
   ) {
     fail("backdrop-fills-viewport", `${backdrop.width}x${backdrop.height}`);
   }
@@ -221,11 +234,11 @@ export const check = (viewport: Viewport, screen: string, m: Measurements): Find
   }
   if (m.navLegibility !== null) {
     if (m.navLegibility.panelAlpha < 0.85) {
-      fail("home-nav-opaque", `footer panel alpha ${m.navLegibility.panelAlpha.toFixed(2)} < 0.85`);
+      fail("app-nav-opaque", `panel alpha ${m.navLegibility.panelAlpha.toFixed(2)} < 0.85`);
     }
     if (m.navLegibility.worstContrast < 4.5) {
       fail(
-        "home-nav-contrast",
+        "app-nav-contrast",
         `worst label contrast ${m.navLegibility.worstContrast.toFixed(2)} < 4.5 over bright art`,
       );
     }
