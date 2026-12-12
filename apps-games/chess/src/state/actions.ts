@@ -145,7 +145,7 @@ export const patchSettings = (save: ChessSave, patch: Partial<SaveSettings>): Ch
   const merged = { ...save.settings, ...patch };
   const unlocked = readUnlocked(save.unlocked, totalStars(save.puzzles));
   const appOk = isAppThemeId(merged.appTheme);
-  const { appDesign, ...rest } = merged;
+  const { appDesign, matchAppTheme, ...rest } = merged;
   const designOk = isAppDesign(appDesign);
   const boardOk = unlocked.boards.includes(merged.boardTheme);
   const piecesOk = unlocked.pieces.includes(merged.pieceSet);
@@ -158,6 +158,8 @@ export const patchSettings = (save: ChessSave, patch: Partial<SaveSettings>): Ch
         : save.settings.appDesign === undefined
           ? {}
           : { appDesign: save.settings.appDesign }),
+      matchAppTheme:
+        typeof matchAppTheme === "boolean" ? matchAppTheme : save.settings.matchAppTheme,
       appTheme: appOk ? merged.appTheme : save.settings.appTheme,
       boardTheme: boardOk ? merged.boardTheme : save.settings.boardTheme,
       pieceSet: piecesOk ? merged.pieceSet : save.settings.pieceSet,
@@ -176,6 +178,7 @@ export const selectAppDesign = (save: ChessSave, id: string): ChessSave => {
   return patchSettings(save, {
     appDesign: id,
     appTheme: "midnight",
+    matchAppTheme: false,
     boardTheme:
       save.settings.boardTheme === shatranj.board ? midnight.board : save.settings.boardTheme,
     pieceSet: save.settings.pieceSet === shatranj.pieces ? midnight.pieces : save.settings.pieceSet,
@@ -186,7 +189,12 @@ export const selectAppDesign = (save: ChessSave, id: string): ChessSave => {
 export const selectAppTheme = (save: ChessSave, id: string): ChessSave => {
   if (!isAppThemeId(id)) return save;
   const theme = appThemeOf(id);
-  return patchSettings(save, { appTheme: id, boardTheme: theme.board, pieceSet: theme.pieces });
+  return patchSettings(save, {
+    appTheme: id,
+    boardTheme: theme.board,
+    pieceSet: theme.pieces,
+    matchAppTheme: false,
+  });
 };
 
 export const setGameInProgress = (save: ChessSave, game: GameInProgress | null): ChessSave => ({

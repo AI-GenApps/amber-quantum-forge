@@ -12,7 +12,8 @@
     "e2e": "playwright test",
     "cap:sync": "vite build && cap sync",
     "brand:sources": "bun scripts/render-brand-sources.ts",
-    "brand:assets": "capacitor-assets generate --android --ios"
+    "brand:assets": "capacitor-assets generate --android --ios && bun scripts/generate-app-icons.ts",
+    "brand:ios-icons": "bun scripts/generate-app-icons.ts"
   },
   "dependencies": {
     "@capacitor/android": "8.5.3",

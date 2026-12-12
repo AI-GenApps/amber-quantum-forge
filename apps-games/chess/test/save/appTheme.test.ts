@@ -8,6 +8,8 @@ describe("the appTheme setting", () => {
   it("defaults to Shatranj Royale", () => {
     expect(defaultSettings().appTheme).toBe("shatranj");
     expect(defaultSave().settings.appTheme).toBe("shatranj");
+    expect(defaultSettings().matchAppTheme).toBe(false);
+    expect(defaultSave().settings.matchAppTheme).toBe(false);
   });
 
   it("keeps a valid stored theme and turns an unknown one into the default", () => {
@@ -16,6 +18,14 @@ describe("the appTheme setting", () => {
     }
     for (const bad of ["neon", "", 3, null, undefined, {}, ["paper"]]) {
       expect(validateSave({ settings: { appTheme: bad } }).settings.appTheme).toBe("shatranj");
+    }
+  });
+
+  it("defaults missing or invalid app icon matching to off", () => {
+    expect(validateSave({ settings: {} }).settings.matchAppTheme).toBe(false);
+    expect(validateSave({ settings: { matchAppTheme: true } }).settings.matchAppTheme).toBe(true);
+    for (const bad of ["true", 1, null, {}, []]) {
+      expect(validateSave({ settings: { matchAppTheme: bad } }).settings.matchAppTheme).toBe(false);
     }
   });
 
@@ -53,6 +63,11 @@ describe("the appTheme setting", () => {
       expect(save.settings).toMatchObject({ appTheme: id, boardTheme: board, pieceSet: pieces });
     }
     expect(selectAppTheme(save, "neon")).toBe(save);
+  });
+
+  it("clears icon matching in the state action so non-UI theme changes cannot leave a stale match", () => {
+    const matched = patchSettings(defaultSave(), { matchAppTheme: true });
+    expect(selectAppTheme(matched, "paper").settings.matchAppTheme).toBe(false);
   });
 
   it("lets the board and pieces be changed separately afterwards", () => {

@@ -21,6 +21,7 @@ import { App } from "../../src/app/App";
 import { AppContext, type AppEnv, type Timing } from "../../src/app/AppContext";
 import type { Routes } from "../../src/app/routes";
 import { createFeedback, type FeedbackEvent } from "../../src/feedback/feedback";
+import { type AppIconApi, appIconApi } from "../../src/native/appIcon";
 import type { OnlineServices } from "../../src/online/service";
 import { defaultSave } from "../../src/save/defaults";
 import type { ChessSave } from "../../src/save/types";
@@ -88,8 +89,8 @@ export interface TestEnvOptions {
   readonly adapter?: MemoryAdapter | undefined;
   readonly wait?: ((ms: number) => Promise<void>) | undefined;
   readonly time?: TestTime | undefined;
-  /** Online services to use; the default is an unconfigured one that never touches the network. */
   readonly online?: OnlineServices | undefined;
+  readonly appIcons?: AppIconApi | undefined;
 }
 
 export interface TestEnv {
@@ -210,6 +211,7 @@ export const createTestEnv = async (options: TestEnvOptions = {}): Promise<TestE
     audio,
     haptics,
     feedback,
+    appIcons: options.appIcons ?? appIconApi,
     announcer: createAnnouncer(),
     timing: instantTiming(waits, options.wait, time),
     share: async (content): Promise<ShareResult> => {

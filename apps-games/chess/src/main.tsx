@@ -17,6 +17,7 @@ import { createBoot } from "./app/boot";
 import type { Routes } from "./app/routes";
 import { MUSIC_BUS_VOLUME } from "./audio/sounds";
 import { createFeedback } from "./feedback/feedback";
+import { appIconApi } from "./native/appIcon";
 import { createDefaultOnline } from "./online";
 import { createServices } from "./services";
 import { realTiming } from "./services/timing";
@@ -48,6 +49,7 @@ const env: AppEnv = {
   audio,
   haptics,
   feedback: createFeedback({ audio, haptics }),
+  appIcons: appIconApi,
   announcer: createAnnouncer(),
   timing,
   share: shareContent,

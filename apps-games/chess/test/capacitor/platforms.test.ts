@@ -156,7 +156,10 @@ describe("package scripts and tsconfig", () => {
   it("has the brand scripts and type-checks the render script", () => {
     const pkg = JSON.parse(read(APP_DIR, "package.json")) as { scripts: Record<string, string> };
     expect(pkg.scripts["brand:sources"]).toBe("bun scripts/render-brand-sources.ts");
-    expect(pkg.scripts["brand:assets"]).toBe("capacitor-assets generate --android --ios");
+    expect(pkg.scripts["brand:assets"]).toBe(
+      "capacitor-assets generate --android --ios && bun scripts/generate-app-icons.ts",
+    );
+    expect(pkg.scripts["brand:ios-icons"]).toBe("bun scripts/generate-app-icons.ts");
     expect(read(APP_DIR, "tsconfig.json")).toContain('"scripts"');
   });
 });

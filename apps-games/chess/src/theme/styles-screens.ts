@@ -75,6 +75,14 @@ export const screenCss = `
 .ch-choice:disabled { cursor: not-allowed; opacity: 0.7; }
 .ch-swatch { display: block; width: 52px; height: 30px; border-radius: 6px; overflow: hidden; border: 1px solid var(--wg-color-border); background: var(--wg-color-surface-raised); }
 .ch-swatch svg { display: block; width: 100%; height: 100%; }
+.ch-app-icon-picker { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--wg-space); min-width: 0; margin: 0; padding: 0; border: 0; }
+.ch-app-icon-choice { position: relative; min-height: 116px; gap: 8px; font-size: 0.82rem; }
+.ch-app-icon-choice[data-selected="true"] { border-color: var(--wg-color-accent); background: var(--wg-color-surface-raised); box-shadow: 0 0 0 2px var(--wg-color-accent); }
+.ch-app-icon-choice:focus-within { outline: 2px solid var(--wg-color-focus); outline-offset: 2px; }
+.ch-app-icon-radio { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.ch-visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.ch-app-icon-preview { display: block; width: min(100%, 68px); aspect-ratio: 1; border-radius: 14px; object-fit: cover; }
+.ch-app-icon-error { margin: 0; color: var(--wg-color-danger); }
 .ch-howto-nav { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 .ch-howto-tab { min-height: var(--ch-hit); border-radius: var(--wg-radius-md); border: 1px solid var(--wg-color-border); background: var(--wg-color-surface); color: var(--wg-color-text); font: inherit; font-weight: 700; cursor: pointer; }
 .ch-howto-tab[aria-current="page"] { border-color: var(--wg-color-accent); background: var(--wg-color-surface-raised); color: var(--wg-color-accent); }
@@ -89,6 +97,7 @@ export const screenCss = `
   .ch-carousel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow: visible; }
   .ch-persona { width: auto; }
   .ch-picker { grid-template-columns: repeat(4, 1fr); }
+  .ch-app-icon-picker { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .ch-puzzle-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .ch-screen:not(.ch-game) { --ch-screen-max: 720px; }
   .ch-home { width: min(100%, 620px); padding-top: calc(env(safe-area-inset-top, 0px) + 20px); }

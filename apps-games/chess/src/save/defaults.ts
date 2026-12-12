@@ -14,6 +14,7 @@ export const defaultSettings = (): SaveSettings => ({
   haptics: true,
   reducedMotion: false,
   highContrast: false,
+  matchAppTheme: false,
   appTheme: DEFAULT_APP_THEME,
   boardTheme: DEFAULT_BOARD_THEME,
   pieceSet: DEFAULT_PIECE_SET,

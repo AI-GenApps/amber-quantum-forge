@@ -29,6 +29,7 @@ const readSettings = (value: unknown, unlocked: ChessSave["unlocked"]): SaveSett
     haptics: readBool(input.haptics, base.haptics),
     reducedMotion: readBool(input.reducedMotion, base.reducedMotion),
     highContrast: readBool(input.highContrast, base.highContrast),
+    matchAppTheme: readBool(input.matchAppTheme, base.matchAppTheme),
     ...(appDesign === undefined ? {} : { appDesign }),
     appTheme: readOneOf(input.appTheme, APP_THEME_IDS, base.appTheme),
     boardTheme: readOneOf(readString(input.boardTheme, ""), unlocked.boards, base.boardTheme),

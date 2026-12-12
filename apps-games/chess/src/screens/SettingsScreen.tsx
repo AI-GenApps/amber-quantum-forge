@@ -12,6 +12,8 @@ import { Backdrop } from "../components/Backdrop";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { DesignPicker } from "../design/DesignPicker";
 import { ConfirmSheet } from "../game/GameSheets";
+import { AppIconPicker } from "../native/AppIconPicker";
+import { useAppIconSettings } from "../native/useAppIconSettings";
 import type { SaveSettings } from "../save/types";
 import { t } from "../strings";
 import { APP_THEMES, type AppTheme } from "../theme/appThemes";
@@ -96,9 +98,11 @@ function Swatch({ kind, id }: { readonly kind: "board" | "pieces"; readonly id: 
 function ThemePicker({
   selected,
   onPick,
+  disabled = false,
 }: {
   readonly selected: string;
   readonly onPick: (id: string) => void;
+  readonly disabled?: boolean;
 }) {
   return (
     <div class="ch-picker" role="radiogroup" aria-label={t("settings.appTheme")} data-picker="app">
@@ -111,6 +115,7 @@ function ThemePicker({
           data-app-theme={theme.id}
           aria-checked={selected === theme.id}
           aria-label={theme.name}
+          disabled={disabled}
           onClick={() => onPick(theme.id)}
         >
           <ThemeSwatch theme={theme} />
@@ -188,6 +193,7 @@ function Picker({ label, items, unlocked, selected, kind, onPick }: PickerProps)
 export function SettingsScreen() {
   const { services, router } = useApp();
   const save = useSave();
+  const appIconSettings = useAppIconSettings();
   const { settings } = save;
   const [confirmStep, setConfirmStep] = useState<0 | 1 | 2>(0);
   const setKit = (key: KitKey, value: boolean): void =>
@@ -216,9 +222,14 @@ export function SettingsScreen() {
           onPick={(id) => services.state.setAppDesign(id)}
         />
       </section>
+      <AppIconPicker state={appIconSettings} matchAppTheme={settings.matchAppTheme} />
       <section class="ch-group" aria-label={t("settings.board")}>
         <h2 class="ch-subtitle">{t("settings.appTheme")}</h2>
-        <ThemePicker selected={settings.appTheme} onPick={(id) => services.state.setAppTheme(id)} />
+        <ThemePicker
+          selected={settings.appTheme}
+          onPick={appIconSettings.pickTheme}
+          disabled={appIconSettings.available && (appIconSettings.busy || appIconSettings.loading)}
+        />
         <h2 class="ch-subtitle">{t("settings.boardTheme")}</h2>
         <Picker
           label={t("settings.boardTheme")}

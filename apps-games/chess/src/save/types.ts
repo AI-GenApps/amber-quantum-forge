@@ -22,6 +22,7 @@ export interface SaveSettings {
   haptics: boolean;
   reducedMotion: boolean;
   highContrast: boolean;
+  matchAppTheme: boolean;
   appDesign?: AppDesign;
   appTheme: AppThemeId;
   boardTheme: string;
