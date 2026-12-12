@@ -9,6 +9,12 @@ export const onlineCss = `
 .ch-join-row { display: flex; gap: 8px; align-items: stretch; }
 .ch-join-row .ch-field-input { flex: 1; min-width: 0; }
 .ch-text-input { font-family: var(--wg-font-body); font-size: 1rem; letter-spacing: 0.04em; }
+.ch-social-stack { gap: 8px; }
+.ch-social { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 48px; padding: 0 16px; border-radius: var(--wg-radius-md); border: 1px solid transparent; font-family: var(--wg-font-body); font-size: 1rem; font-weight: 600; cursor: pointer; }
+.ch-social:disabled { opacity: 0.55; cursor: default; }
+.ch-social-apple { background: #000; color: #fff; border-color: #fff; }
+.ch-social-google { background: #fff; color: #1f1f1f; border-color: #747775; }
+.ch-restore { display: flex; flex-direction: column; gap: 8px; margin-top: var(--wg-space); }
 .ch-error { margin: 0; color: var(--wg-color-danger); font-size: 0.9rem; }
 .ch-room-code { margin: 12px 0; text-align: center; font-family: var(--ch-font-mono); font-weight: 700; font-size: 2.6rem; letter-spacing: 0.28em; color: var(--wg-color-accent); user-select: all; }
 .ch-conn { display: flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: var(--wg-radius-md); border: 1px solid var(--wg-color-border); background: var(--wg-color-surface-raised); font-size: 0.85rem; }

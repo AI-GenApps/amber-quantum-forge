@@ -64,7 +64,8 @@ server `clock` frames. PGN carries a `[TimeControl]` tag.
 ### Online play (epic 26)
 
 - **Identity**: Firebase anonymous sign-in plus a nickname (3 to 20 characters, validated on the
-  server). No Google sign-in yet. The Firebase ID token is exchanged at `POST /api/auth/exchange` for
+  server). Guest play is the default; optional "Save your profile" links Sign in with Apple or Google
+  to the same Firebase user (epic 27: same rating and history on any device, in-app deletion). The Firebase ID token is exchanged at `POST /api/auth/exchange` for
   an API JWT used as a Bearer token.
 - **Matchmaking**: a ticket per time control; the rating window widens over time; only the same time
   control is paired. Private room: 6-character code, invite link (`?room=CODE`), join by code.

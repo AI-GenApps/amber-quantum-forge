@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function ChessPrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="2026-12-12">
+    <LegalPage title="Privacy Policy" updated="2026-12-13">
       <p>
         {CHESS_APP_NAME} (bundle id <code>app.w3dev.chess</code>) is a chess game by W3 Dev Private
         Limited for iPhone, iPad, Android and web browsers. You can play the computer, share one
@@ -22,13 +22,19 @@ export default function ChessPrivacyPage() {
           puzzles and the daily puzzle make no network requests.
         </li>
         <li>
-          <strong>Online play uses an anonymous guest.</strong> The first time you open online play
-          the game signs you in as an anonymous guest. There is no email, password, phone number or
-          social login.
+          <strong>Online play starts as an anonymous guest.</strong> The first time you open online
+          play the game signs you in as an anonymous guest. You never have to sign in, and there is
+          no email or password.
         </li>
         <li>
-          <strong>Online play sends three things:</strong> your anonymous guest id, the nickname you
-          choose, and your game activity (moves, results, time control and online rating).
+          <strong>Signing in with Apple or Google is optional.</strong> It only saves your guest
+          profile so you can use it on another device. We keep your account id and which provider
+          you used, never your email address or your real name.
+        </li>
+        <li>
+          <strong>Online play sends three things:</strong> your account id (the anonymous guest id,
+          or the same id once you save your profile), the nickname you choose, and your game
+          activity (moves, results, time control and online rating).
         </li>
         <li>
           <strong>Chat is a fixed list of phrases.</strong> You cannot type free text to other
@@ -43,8 +49,13 @@ export default function ChessPrivacyPage() {
       <p>Only when you use online play:</p>
       <ul>
         <li>
-          <strong>Anonymous guest id</strong> (a random id created by Firebase Authentication), so
-          the server knows which games and rating are yours.
+          <strong>Account id</strong> (a random id created by Firebase Authentication), so the
+          server knows which games and rating are yours. It is anonymous until you choose to save
+          your profile.
+        </li>
+        <li>
+          <strong>Sign-in provider</strong> (guest, Apple or Google), only if you save your profile.
+          This lets the game show &quot;Saved with Apple&quot; or &quot;Saved with Google&quot;.
         </li>
         <li>
           <strong>Nickname</strong> (3 to 20 characters that you type), shown to your opponent and
@@ -63,14 +74,21 @@ export default function ChessPrivacyPage() {
       </ul>
       <p>
         We do not collect your name, email address, location, contacts, photos, microphone or camera
-        data, advertising id or device identifiers other than the anonymous guest id above.
+        data, advertising id or device identifiers other than the account id above.
+      </p>
+      <p>
+        When you sign in with Apple or Google, Apple or Google may tell Firebase your email address
+        or name. The game does not ask for them, does not store them in its own database and does
+        not show them to anyone. If you use Apple&apos;s Hide My Email, nothing about your real
+        address reaches the game.
       </p>
 
       <h2>Services that process your data</h2>
       <ul>
         <li>
           <strong>Google Firebase Authentication</strong> creates and checks the anonymous guest
-          user, as our service provider.
+          user and, if you choose, links Sign in with Apple or Sign in with Google to it, as our
+          service provider. Apple and Google process your sign-in under their own privacy policies.
         </li>
         <li>
           <strong>Our game server</strong> (Vercel hosting with a PostgreSQL database and Redis)
@@ -83,8 +101,10 @@ export default function ChessPrivacyPage() {
       <p>
         Your offline progress (stars, streaks, rating against the computer, settings) and your guest
         sign-in are saved on your device only. You can remove them by deleting the app or clearing
-        its data. A new guest id is created if you play online again after that. If your device
-        backup is turned on, your operating system may include the app&apos;s save in that backup.
+        its data. A new guest id is created if you play online again after that. If you saved your
+        profile with Apple or Google, you can sign in again on any device and get it back. If your
+        device backup is turned on, your operating system may include the app&apos;s save in that
+        backup.
       </p>
 
       <h2>Other players</h2>
@@ -97,10 +117,17 @@ export default function ChessPrivacyPage() {
 
       <h2>Keeping and deleting data</h2>
       <p>
-        Match records and ratings stay on our server so that finished games, ratings and rematches
-        keep working. To have the data tied to your guest id deleted, email <SupportEmail /> with
-        your nickname. We delete your player profile, nickname and rating and remove your guest id
-        from past matches within 30 days. Deleting the app does not by itself delete server records.
+        You can delete your online profile yourself, as a guest or with a saved profile: open
+        Settings, then <strong>Delete my online profile</strong>, and confirm twice. This deletes
+        your nickname, rating and online game history and removes your account from Firebase
+        Authentication, right away. Opponents who played you keep a record of that game that shows
+        &quot;Deleted player&quot; instead of your nickname. Your offline progress stays on your
+        device. Deleting the app does not by itself delete server records, so delete your online
+        profile first if you want it gone.
+      </p>
+      <p>
+        If you cannot open the app, email <SupportEmail /> with your nickname and we will delete the
+        profile for you within 30 days.
       </p>
 
       <h2>Children&apos;s privacy</h2>

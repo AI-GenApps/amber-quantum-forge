@@ -65,6 +65,7 @@ describe("no-data audit", () => {
   it("keeps the exact dependency set of the scaffold", () => {
     const pkg = read("package.json");
     expect(pkg.dependencies).toEqual({
+      "@capacitor-firebase/authentication": "8.7.0",
       "@capacitor/android": "8.5.3",
       "@capacitor/app": "8.1.2",
       "@capacitor/core": "8.5.3",
@@ -76,7 +77,7 @@ describe("no-data audit", () => {
       "@capacitor/status-bar": "8.0.4",
       "@web-games/chess-core": "workspace:*",
       "@web-games/kit": "workspace:*",
-      firebase: "11.10.0",
+      firebase: "12.12.0",
       preact: "11.0.1",
     });
     expect(pkg.devDependencies).toEqual({

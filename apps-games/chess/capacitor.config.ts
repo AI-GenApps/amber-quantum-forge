@@ -7,8 +7,19 @@ const config: CapacitorConfig = {
   backgroundColor: "#17153A",
   android: { webContentsDebuggingEnabled: false },
   ios: { contentInset: "never" },
+  // Sign in with Apple needs no SDK; the Google trait keeps GoogleSignIn and drops the Facebook SDK.
+  experimental: {
+    ios: {
+      spm: {
+        swiftToolsVersion: "6.1",
+        packageTraits: { "@capacitor-firebase/authentication": ["Google"] },
+      },
+    },
+  },
   plugins: {
     StatusBar: { style: "DARK", backgroundColor: "#17153A", overlaysWebView: false },
+    // Native Apple and Google sign-in only fetch the credential; the Firebase JS SDK links it.
+    FirebaseAuthentication: { skipNativeAuth: true, providers: ["apple.com", "google.com"] },
   },
 };
 

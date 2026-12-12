@@ -36,6 +36,8 @@ targets:
     sources:
       - path: App/AppDelegate.swift
       - path: App/SceneDelegate.swift
+      - path: App/App.entitlements
+        buildPhase: none
       - path: App/Assets.xcassets
         buildPhase: resources
       - path: App/Base.lproj/LaunchScreen.storyboard
@@ -58,6 +60,7 @@ targets:
       base:
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: "Royal Paper Original Tournament"
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
         CODE_SIGN_STYLE: Automatic
         DEVELOPMENT_TEAM: 54GU9HH6YU
         CURRENT_PROJECT_VERSION: "1"
@@ -77,6 +80,17 @@ targets:
           SWIFT_COMPILATION_MODE: wholemodule
           SWIFT_OPTIMIZATION_LEVEL: "-O"
           VALIDATE_PRODUCT: YES
+    postCompileScripts:
+      - name: Copy Firebase config
+        basedOnDependencyAnalysis: false
+        script: |
+          # GoogleService-Info.plist is not committed (see GoogleService-Info.plist.template).
+          src="${SRCROOT}/App/GoogleService-Info.plist"
+          if [ -f "$src" ]; then
+            cp "$src" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
+          else
+            echo "warning: App/GoogleService-Info.plist is missing; Sign in with Google and Apple will not work in this build"
+          fi
     dependencies:
       - package: CapApp-SPM
         product: CapApp-SPM

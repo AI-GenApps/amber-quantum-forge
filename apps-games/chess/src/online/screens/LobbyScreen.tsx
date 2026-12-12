@@ -10,6 +10,7 @@ import { t } from "../../strings";
 import { AppSheet } from "../../ui/AppSheet";
 import { controlLabel, modeLabel, toWireControl } from "../format";
 import { parseRoomCode } from "../lobby";
+import { AccountPanel, RestoreProfile } from "./AccountPanel";
 import { ActiveGames } from "./ActiveGames";
 import { CreateRoomSheet } from "./CreateRoomSheet";
 import { NicknameSheet } from "./NicknameSheet";
@@ -91,7 +92,8 @@ export function LobbyScreen({ joinCode }: { readonly joinCode?: string | undefin
               </Button>
             </div>
           </Card>
-          <ActiveGames enabled={ready} />
+          <ActiveGames key={profile.profile.uid} enabled={ready} />
+          <AccountPanel variant="lobby" />
           {invite === null ? null : (
             <Card tone="raised">
               <p class="ch-subtitle">{t("online.room.inviteTitle")}</p>
@@ -197,6 +199,7 @@ export function LobbyScreen({ joinCode }: { readonly joinCode?: string | undefin
               setNicknameOpen(false);
             }}
             onClose={() => (needsNickname ? router.pop() : setNicknameOpen(false))}
+            extra={needsNickname ? <RestoreProfile /> : undefined}
           />
         </>
       )}

@@ -39,12 +39,17 @@ export const CHAT_PHRASES = [
 ] as const;
 export type ChatPhrase = (typeof CHAT_PHRASES)[number];
 
+/** How the player signed in, as the server read it from the session's provider. */
+export type AccountKind = "guest" | "apple" | "google" | "other";
+
 export interface WireProfile {
   readonly uid: string;
   readonly nickname: string;
   readonly rating: number;
   readonly games: number;
   readonly provisional: boolean;
+  /** Absent from servers that predate accounts: such a profile is a guest. */
+  readonly account?: { readonly kind: AccountKind };
 }
 
 export interface WirePlayer {
