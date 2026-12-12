@@ -102,6 +102,8 @@ Future<void> pumpMatch(
   Key? screenKey,
   Key? boundaryKey,
   bool settle = true,
+  LudoMatchState? initialState,
+  int diceSeed = 3,
 }) async {
   tester.view.physicalSize = const Size(390, 844) * 3;
   tester.view.devicePixelRatio = 3;
@@ -122,12 +124,12 @@ Future<void> pumpMatch(
               ),
           ],
           soundSettings: LudoSoundSettings(),
-          diceSeed: 3,
+          diceSeed: diceSeed,
           autoMove: false,
           reducedMotion: ReducedMotionSetting(enabled: reducedMotion),
           boardLayout: layoutSetting ?? LudoBoardLayoutSetting(layout: layout),
           dicePosition: dicePosition,
-          initialState: stateWithSeatUp(config, seatUp),
+          initialState: initialState ?? stateWithSeatUp(config, seatUp),
           botTurnDelay: botTurnDelay,
           localSave: LudoLocalSave(
             saveStore: MemorySaveStore(),

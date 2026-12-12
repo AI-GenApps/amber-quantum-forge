@@ -46,6 +46,17 @@ extension _BoardDice on _GameBoardScreenState {
     );
   }
 
+  /// A roll with no legal move passes the turn at once, so the next seat
+  /// (a bot, or the Pass N Play hand-over screen) would take over just as
+  /// the centre die lands. Waits out the centre hold and settle first so
+  /// the roller sees their result. No wait in By-player mode, with Reduce
+  /// Motion on, or when tests turn bot delays off.
+  Future<void> _letCentreDieSettle() async {
+    if (!_diceInCentre || _reducedMotion.value) return;
+    if (widget.botTurnDelay <= Duration.zero) return;
+    await Future<void>.delayed(ludoCentreDieHold + ludoCentreDieSettle);
+  }
+
   Widget _buildCentreDice() => LudoCentreDiceOverlay(
     roll: _centreRoll,
     boardKey: _boardKey,

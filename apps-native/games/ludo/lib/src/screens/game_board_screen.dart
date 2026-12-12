@@ -658,6 +658,8 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     }
     await _persistLocalSave();
     if (_maybeNavigateToResults()) return;
+    if (_state.currentPlayerIndex != previousSeat) await _letCentreDieSettle();
+    if (!mounted) return;
     await _handleTurnAdvanced(previousSeat);
     _maybeAutoMove();
   }
