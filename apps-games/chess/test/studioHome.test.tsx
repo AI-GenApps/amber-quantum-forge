@@ -86,8 +86,6 @@ describe("Studio home", () => {
     expect(gameCss).toContain('.ch-app[data-app-design="studio"] .ch-backdrop { display: none; }');
     expect(gameCss).toContain('.ch-app[data-app-design="studio"] .ch-game .ch-board-frame');
     expect(gameCss).toContain('.ch-app[data-app-design="studio"] .ch-setup .ch-persona');
-    expect(gameCss).toContain(
-      '.ch-app[data-app-design="studio"] .ch-screen[data-screen="settings"]',
-    );
+    expect(gameCss).toContain('.ch-app[data-app-design="studio"] .ch-screen.ch-settings');
   });
 });

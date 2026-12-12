@@ -106,12 +106,10 @@ describe("settings", () => {
     return found;
   };
 
-  it("writes feel and board toggles through to the save", async () => {
-    const { test, root } = await open({ name: "settings" });
+  it("writes the sound and accessibility toggles through to the save", async () => {
+    const { test, root } = await open({ name: "settingsSection", params: { section: "sound" } });
     await click(toggle(root, "Sound effects"));
     expect(saveOf(test).settings.sound).toBe(false);
-    await click(toggle(root, "Show coordinates"));
-    expect(saveOf(test).settings.showCoordinates).toBe(false);
     await click(toggle(root, "High contrast"));
     expect(saveOf(test).settings.highContrast).toBe(true);
     expect(document.documentElement.dataset.contrast).toBe("high");
@@ -119,8 +117,16 @@ describe("settings", () => {
     expect(document.documentElement.dataset.reducedMotion).toBe("true");
   });
 
+  it("writes the board toggles through to the save", async () => {
+    const { test, root } = await open({ name: "settingsSection", params: { section: "board" } });
+    await click(toggle(root, "Show coordinates"));
+    expect(saveOf(test).settings.showCoordinates).toBe(false);
+    await click(toggle(root, "Confirm each move"));
+    expect(saveOf(test).settings.confirmMoves).toBe(true);
+  });
+
   it("only lets unlocked boards and piece sets be chosen", async () => {
-    const { test, root } = await open({ name: "settings" });
+    const { test, root } = await open({ name: "settingsSection", params: { section: "board" } });
     const board = (id: string): HTMLElement | null => root.querySelector(`[data-choice="${id}"]`);
     expect(board("midnight-study")?.getAttribute("data-locked")).toBe("true");
     expect(board("felt-parchment")?.getAttribute("data-locked")).toBe("false");
@@ -134,10 +140,10 @@ describe("settings", () => {
 
   it("resets progress only after two confirmations", async () => {
     const { test, root } = await open({ name: "settings" });
-    await click(byText(root, "button", "Reset progress"));
+    await click(byText(root, "button", "Reset all progress"));
     await click(byText(document, ".wg-sheet button", "Cancel"));
     expect(saveOf(test).history).toHaveLength(1);
-    await click(byText(root, "button", "Reset progress"));
+    await click(byText(root, "button", "Reset all progress"));
     await click(byText(document, ".wg-sheet button", "Continue"));
     expect(saveOf(test).history).toHaveLength(1);
     await click(byText(document, ".wg-sheet button", "Erase everything"));

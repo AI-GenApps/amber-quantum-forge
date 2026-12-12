@@ -28,6 +28,10 @@ const ICON_PATHS = {
   globe: "M3 12a9 9 0 1018 0 9 9 0 10-18 0M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18",
   chat: "M4 5h16v11H9l-5 4z",
   copy: "M8 8h11v12H8zM5 16V4h11",
+  palette:
+    "M12 3a9 9 0 100 18c1.4 0 2-1 1.5-2s-.4-2 1-2H17a4 4 0 004-4c0-5-4-10-9-10zM7.5 11h.01M10 7.5h.01M14.5 7.5h.01",
+  board: "M4 4h16v16H4zM4 12h16M12 4v16",
+  sound: "M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11",
 } as const;
 
 export type IconName = keyof typeof ICON_PATHS;

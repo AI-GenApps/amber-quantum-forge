@@ -12,7 +12,10 @@ afterEach(() => {
 });
 
 const open = async (save?: Parameters<typeof createTestEnv>[0]) => {
-  const test = await createTestEnv({ route: { name: "settings" }, ...save });
+  const test = await createTestEnv({
+    route: { name: "settingsSection", params: { section: "appearance" } },
+    ...save,
+  });
   mounted = await mountApp(test.env);
   await flush();
   return { test, root: mounted.container };
@@ -22,14 +25,12 @@ const radio = (root: ParentNode, id: string): HTMLElement | null =>
   root.querySelector(`[data-app-theme="${id}"]`);
 
 describe("the App theme picker in settings", () => {
-  it("lists the four themes as a radio group above the board theme", async () => {
+  it("lists the four themes as a radio group below the layout", async () => {
     const { root } = await open();
     const groups = [...root.querySelectorAll('[role="radiogroup"]')];
     expect(groups.map((group) => group.getAttribute("aria-label"))).toEqual([
       "Chess layout",
       "App theme",
-      "Board theme",
-      "Piece set",
     ]);
     const radios = [...(groups[1]?.querySelectorAll('[role="radio"]') ?? [])];
     expect(radios.map((entry) => entry.getAttribute("aria-label"))).toEqual(
@@ -56,7 +57,6 @@ describe("the App theme picker in settings", () => {
     expect(rootStyle.getPropertyValue("--wg-color-background")).toBe("#F4EFE4");
     expect(document.documentElement.dataset.appTheme).toBe("paper");
     expect(radio(root, "paper")?.getAttribute("aria-checked")).toBe("true");
-    expect(root.querySelector('[data-choice="paper-edition"][aria-checked="true"]')).not.toBeNull();
     for (const theme of APP_THEMES) {
       await click(radio(root, theme.id));
       expect(saveOf(test).settings).toMatchObject({
@@ -66,11 +66,22 @@ describe("the App theme picker in settings", () => {
       });
       expect(rootStyle.getPropertyValue("--wg-color-accent")).toBe(theme.tokens.colorAccent);
     }
+    await click(radio(root, "paper"));
+    test.env.router.reset("settingsSection", { section: "board" });
+    await flush();
+    expect(root.querySelector('[data-choice="paper-edition"][aria-checked="true"]')).not.toBeNull();
+    expect(
+      root.querySelector(
+        '[data-picker="pieces"] [data-choice="paper-edition"][aria-checked="true"]',
+      ),
+    ).not.toBeNull();
   });
 
   it("lets the board and pieces be changed separately afterwards", async () => {
     const { test, root } = await open();
     await click(radio(root, "midnight"));
+    test.env.router.reset("settingsSection", { section: "board" });
+    await flush();
     await click(root.querySelector('[data-choice="tournament-green"]'));
     await click(root.querySelector('[data-choice="club"]'));
     expect(saveOf(test).settings).toMatchObject({
@@ -81,8 +92,10 @@ describe("the App theme picker in settings", () => {
   });
 
   it("keeps high contrast above the chosen theme", async () => {
-    const { root } = await open();
+    const { test, root } = await open();
     await click(radio(root, "paper"));
+    test.env.router.reset("settingsSection", { section: "sound" });
+    await flush();
     const toggle = [...root.querySelectorAll<HTMLElement>('[role="switch"]')].find((entry) =>
       (entry.textContent ?? "").includes("High contrast"),
     );

@@ -20,8 +20,9 @@ import { HistoryScreen } from "../screens/HistoryScreen";
 import { HomeScreen } from "../screens/HomeScreen";
 import { PlaySetupScreen } from "../screens/PlaySetupScreen";
 import { ReplayScreen } from "../screens/ReplayScreen";
-import { SettingsScreen } from "../screens/SettingsScreen";
 import { StatisticsScreen } from "../screens/StatisticsScreen";
+import { SettingsScreen } from "../screens/settings/SettingsScreen";
+import { SettingsSectionScreen } from "../screens/settings/SettingsSectionScreen";
 import { t } from "../strings";
 import { effectiveAppTheme } from "../theme/appThemes";
 import { loadFaces } from "../theme/fontLoader";
@@ -69,6 +70,8 @@ function Outlet() {
       return <ReplayScreen id={screen.params.id} />;
     case "settings":
       return <SettingsScreen />;
+    case "settingsSection":
+      return <SettingsSectionScreen section={screen.params.section} />;
     case "howto":
       return <HowToScreen page={screen.params.page} />;
     case "online":

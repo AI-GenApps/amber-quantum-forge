@@ -173,7 +173,7 @@ describe("fresh install: already have a profile", () => {
 });
 
 describe("settings: online profile", () => {
-  const settings: RouteSpec = { name: "settings" };
+  const settings: RouteSpec = { name: "settingsSection", params: { section: "profile" } };
 
   it("makes no request on its own and says the player has not played online", async () => {
     const { root, world } = await open(settings);

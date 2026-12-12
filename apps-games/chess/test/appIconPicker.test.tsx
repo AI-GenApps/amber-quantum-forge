@@ -45,7 +45,11 @@ const open = async (
   appIcons: AppIconApi,
   save?: (base: ReturnType<typeof defaultSave>) => ReturnType<typeof defaultSave>,
 ) => {
-  const test = await createTestEnv({ appIcons, route: { name: "settings" }, save });
+  const test = await createTestEnv({
+    appIcons,
+    route: { name: "settingsSection", params: { section: "appearance" } },
+    save,
+  });
   mounted = await mountApp(test.env);
   await flush();
   return { test, root: mounted.container };
@@ -126,6 +130,8 @@ describe("iOS app icon settings", () => {
     expect(icons.setIcon).toHaveBeenNthCalledWith(2, { icon: "paper" });
     expect(saveOf(test).settings.appTheme).toBe("paper");
     expect(saveOf(test).settings.matchAppTheme).toBe(true);
+    test.env.router.reset("settingsSection", { section: "board" });
+    await flush();
     await click(root.querySelector('[data-choice="tournament-green"]'));
     expect(icons.setIcon).toHaveBeenCalledTimes(2);
   });
@@ -138,9 +144,13 @@ describe("iOS app icon settings", () => {
     }));
     expect(icons.getIcon).toHaveBeenCalledTimes(1);
     expect(icons.setIcon).not.toHaveBeenCalled();
+    test.env.router.reset("settingsSection", { section: "board" });
+    await flush();
     await click(root.querySelector('[data-choice="tournament-green"]'));
     expect(icons.setIcon).not.toHaveBeenCalled();
-    await click(byText(root, "button", "Reset progress"));
+    test.env.router.reset("settings");
+    await flush();
+    await click(byText(root, "button", "Reset all progress"));
     await click(byText(document, ".wg-btn", "Continue"));
     await click(byText(document, ".wg-btn", "Erase everything"));
     expect(saveOf(test).settings.matchAppTheme).toBe(false);
@@ -228,7 +238,7 @@ describe("iOS app icon settings", () => {
     const icons = fakeIcons({ current: "studio" });
     const test = await createTestEnv({
       appIcons: icons,
-      route: { name: "settings" },
+      route: { name: "settingsSection", params: { section: "appearance" } },
       save: (base) => ({ ...base, settings: { ...base.settings, matchAppTheme: true } }),
     });
     mounted = await mountApp(test.env);

@@ -35,8 +35,12 @@ const NAV_HIDDEN_SCREENS = new Set<RouteName>([
 export const appNavigationIsVisible = (screen: RouteName): boolean =>
   !NAV_HIDDEN_SCREENS.has(screen);
 
+/** Pages pushed on top of Settings; the Settings tab stays highlighted on them. */
+const isSettingsChild = (screen: RouteName): boolean =>
+  screen === "about" || screen === "settingsSection";
+
 const activeRoute = (screen: RouteName): NavigationRoute | null => {
-  if (screen === "about") return "settings";
+  if (isSettingsChild(screen)) return "settings";
   return TAB_ROOTS.has(screen) ? (screen as NavigationRoute) : null;
 };
 
@@ -94,7 +98,7 @@ function navigateToRoute(
     return;
   }
 
-  if (current.name === "about") {
+  if (isSettingsChild(current.name)) {
     if (route === "settings" && router.popTo("settings")) return;
     makeHomeBase(router);
     pushRoute(router, route);

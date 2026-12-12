@@ -82,6 +82,11 @@ const ROUTES: ReadonlyArray<readonly [RouteSpec, string, boolean]> = [
   [{ name: "history" }, "history", true],
   [{ name: "replay", params: { id: "g1" } }, "replay", true],
   [{ name: "settings" }, "settings", true],
+  [{ name: "settingsSection", params: { section: "appearance" } }, "settingsSection", true],
+  [{ name: "settingsSection", params: { section: "board" } }, "settingsSection", true],
+  [{ name: "settingsSection", params: { section: "sound" } }, "settingsSection", true],
+  [{ name: "settingsSection", params: { section: "profile" } }, "settingsSection", true],
+  [{ name: "settingsSection", params: { section: "help" } }, "settingsSection", true],
   [{ name: "howto", params: { page: "board" } }, "howto", true],
   [{ name: "about" }, "about", true],
 ];
@@ -200,6 +205,7 @@ describe("home navigation", () => {
     const { root } = await open({ name: "home" });
     await click(root.querySelector('.ch-app-nav [data-route="settings"]'));
     expect(screenName(root)).toBe("settings");
+    await click(root.querySelector('[data-settings-row="help"]'));
     await click(byText(root, "button", "About"));
     expect(screenName(root)).toBe("about");
   });

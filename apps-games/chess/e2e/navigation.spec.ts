@@ -50,7 +50,7 @@ for (const design of ["classic", "studio"] as const) {
       await page.locator(".ch-outlet").evaluate((outlet) => {
         outlet.scrollTop = outlet.scrollHeight;
       });
-      await expect(page.getByRole("button", { name: "Reset progress" })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Reset all progress" })).toBeVisible();
       await page.waitForTimeout(250);
       await page.screenshot({ path: join(SCREENSHOTS, `${design}-settings-bottom-390x844.png`) });
 
@@ -58,17 +58,22 @@ for (const design of ["classic", "studio"] as const) {
       if (afterScroll === null) throw new Error("Scrolled navigation has no layout box");
       expect(afterScroll.y).toBeCloseTo(beforeScroll.y, 0);
       expect(afterScroll.height).toBeCloseTo(beforeScroll.height, 0);
-      const reset = page.getByRole("button", { name: "Reset progress" });
+      const reset = page.getByRole("button", { name: "Reset all progress" });
       const resetBox = await reset.boundingBox();
-      if (resetBox === null) throw new Error("Reset progress has no layout box");
+      if (resetBox === null) throw new Error("Reset all progress has no layout box");
       expect(resetBox.y + resetBox.height).toBeLessThanOrEqual(afterScroll.y);
       await reset.click();
       await expect(page.getByRole("dialog")).toBeVisible();
       await page.getByRole("button", { name: "Cancel" }).click();
 
+      await page.locator('[data-settings-row="help"]').click();
+      await expect(page.locator('[data-settings-section="help"]')).toBeVisible();
+      await expect(settingsTab).toHaveAttribute("aria-current", "page");
       await page.getByRole("button", { name: "About", exact: true }).click();
       await expect(page.locator('[data-screen="about"]')).toBeVisible();
       await expect(settingsTab).toHaveAttribute("aria-current", "page");
+      await page.getByRole("button", { name: "Back" }).click();
+      await expect(page.locator('[data-settings-section="help"]')).toBeVisible();
       await page.getByRole("button", { name: "Back" }).click();
       await expect(page.locator('[data-screen="settings"]')).toBeVisible();
       await expect(settingsTab).toHaveAttribute("aria-current", "page");
