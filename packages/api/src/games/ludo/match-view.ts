@@ -252,6 +252,25 @@ export function reconstructEngineState(
   return replay(events, { ruleset, initialPlayers: initial.players });
 }
 
+/**
+ * Seats that have left `matchId`, from its `seat_forfeited` events:
+ * `forfeited` holds all of them, `surrendered` only those that quit.
+ */
+export function seatExits(
+  events: readonly LudoEventRow[],
+  matchId: string,
+): { forfeited: Set<number>; surrendered: Set<number> } {
+  const forfeited = new Set<number>();
+  const surrendered = new Set<number>();
+  for (const event of events) {
+    if (event.matchId !== matchId || event.eventType !== "seat_forfeited") continue;
+    const payload = event.payload as { seat: number; reason?: string };
+    forfeited.add(payload.seat);
+    if (payload.reason === "surrender") surrendered.add(payload.seat);
+  }
+  return { forfeited, surrendered };
+}
+
 /** Appends `events` to `ludo_events` starting at the next unused `sequence` for this match. */
 export function appendEvents(
   state: LudoState,

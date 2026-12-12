@@ -31,8 +31,14 @@ import {
   legalMoves,
   rollDice,
   tokenState,
+  withSurrenderRules,
 } from "./engine";
-import { appendEvents, ENGINE_PHASE_TO_WIRE, reconstructEngineState } from "./match-view";
+import {
+  appendEvents,
+  ENGINE_PHASE_TO_WIRE,
+  reconstructEngineState,
+  seatExits,
+} from "./match-view";
 import type { LudoMatchRow, LudoPlayerRow, LudoState } from "./store";
 import { computeTurnDeadline } from "./timeout";
 
@@ -180,7 +186,9 @@ export function advanceBotTurns(
     if (currentPlayer(engine).seat !== row.currentTurnSeat) break;
 
     const actIso = new Date(actAtMs).toISOString();
-    const { next, events } = playBotStep(engine, dice);
+    const step = playBotStep(engine, dice);
+    const { forfeited, surrendered } = seatExits(state.events, row.matchId);
+    const { next, events } = withSurrenderRules(step.next, step.events, surrendered, forfeited);
     persistStep(state, row, next, events, actIso);
     steps += 1;
 

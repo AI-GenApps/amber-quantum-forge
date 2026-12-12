@@ -345,6 +345,57 @@ export function advanceToNextUnskippedSeat(
   return state;
 }
 
+/**
+ * The two rules a surrender adds on top of the Dart-parity engine above
+ * (which has no concept of it): a surrendered seat never holds the turn, and
+ * the match ends once at most one seat is still playing, with every seat
+ * that left ranked last. A no-op while nobody has surrendered. The live
+ * command path and `replay()` both apply it after every transition, so a
+ * state rebuilt from the event log matches the one that was played.
+ */
+export function applySurrenderRules(
+  state: LudoMatchState,
+  surrendered: ReadonlySet<number>,
+  forfeited: ReadonlySet<number>,
+): LudoMatchState {
+  if (surrendered.size === 0) return state;
+  const left = new Set<number>([...Array.from(forfeited), ...Array.from(surrendered)]);
+  const placed = state.winnerOrder.filter((seat) => !left.has(seat));
+  const playing = state.players
+    .map((p) => p.seat)
+    .filter((seat) => !left.has(seat) && !placed.includes(seat));
+  if (state.phase === "finished" || playing.length <= 1) {
+    const losers = Array.from(left).sort((a, b) => a - b);
+    const winnerOrder = [...placed, ...playing, ...losers];
+    return { ...state, phase: "finished", currentRoll: null, winnerOrder };
+  }
+  if (!surrendered.has(currentPlayer(state).seat)) return state;
+  return advanceToNextUnskippedSeat(
+    state,
+    new Set<number>([...state.winnerOrder, ...Array.from(surrendered)]),
+  );
+}
+
+/** `applySurrenderRules` for a transition about to be recorded: when the
+ * rules end the match, the `matchFinished` event carries their ranking. */
+export function withSurrenderRules(
+  next: LudoMatchState,
+  events: readonly LudoReplayEvent[],
+  surrendered: ReadonlySet<number>,
+  forfeited: ReadonlySet<number>,
+): { next: LudoMatchState; events: readonly LudoReplayEvent[] } {
+  if (surrendered.size === 0) return { next, events };
+  const ruled = applySurrenderRules(next, surrendered, forfeited);
+  if (ruled.phase !== "finished") return { next: ruled, events };
+  return {
+    next: ruled,
+    events: [
+      ...events.filter((e) => e.type !== "matchFinished"),
+      { type: "matchFinished", winnerOrder: ruled.winnerOrder },
+    ],
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Match creation/joining — pure functions only. This task's engine surface
 // stops here: the transactional, store-backed createMatch/joinMatch/
@@ -402,10 +453,12 @@ export function replay(
     winnerOrder: [],
   };
   let index = 0;
-  // Seats forfeited by a `turnTimedOut`/`seatForfeited` pair (task 19) are
-  // permanent for the rest of the match, so this accumulates across the
-  // whole replay rather than being scoped to a single timeout.
+  // Forfeits are permanent for the rest of the match, so both sets accumulate
+  // across the whole replay: `forfeitedSeats` holds every seat that left
+  // (timed out or surrendered), `surrendered` only the voluntary ones.
   const forfeitedSeats = new Set<number>();
+  const surrendered = new Set<number>();
+  const ruled = (next: LudoMatchState) => applySurrenderRules(next, surrendered, forfeitedSeats);
   while (index < events.length) {
     const event = events[index];
     if (event.type === "turnTimedOut") {
@@ -428,45 +481,21 @@ export function replay(
       }
       continue;
     }
-    if (event.type !== "diceRolled") {
-      index++;
-      continue;
-    }
-    const rollResult = rollDice(state, { rollDie: () => event.roll });
-    state = rollResult.state;
     index++;
-
-    // A capturing move emits its `tokenCaptured` event(s) before the
-    // `tokenMoved` event that triggered them; skip past those first.
-    while (index < events.length && events[index].type === "tokenCaptured") {
-      index++;
-    }
-
-    const next = index < events.length ? events[index] : undefined;
-    if (next?.type === "tokenMoved") {
-      const moveResult = applyMove(state, next.tokenId);
-      state = moveResult.state;
-      index++;
-      // Skip the capture/finished/matchFinished events this move itself
-      // regenerated; they are not separately replayed. Stop at a
-      // `turnTimedOut` too: it is a separate transition recorded by the
-      // timeout path, and skipping it would leave the timed-out seat on turn
-      // here while the cached `current_turn_seat` had already advanced
-      // (every command from that seat then failed `ludo_wrong_turn`).
-      while (
-        index < events.length &&
-        events[index].type !== "diceRolled" &&
-        events[index].type !== "turnTimedOut"
-      ) {
-        index++;
-      }
-    } else {
-      while (
-        index < events.length &&
-        (events[index].type === "turnForfeited" || events[index].type === "matchFinished")
-      ) {
-        index++;
-      }
+    // Each of these is its own step rather than a pair: another seat's
+    // surrender may sit between a roll and the move that follows it. The
+    // capture/finished/matchFinished events are regenerated, not replayed.
+    if (event.type === "seatForfeited") {
+      if (event.reason !== "surrender") continue;
+      forfeitedSeats.add(event.seat);
+      surrendered.add(event.seat);
+      state = ruled(state);
+    } else if (event.type === "matchAbandoned") {
+      state = { ...state, phase: "finished", currentRoll: null };
+    } else if (event.type === "diceRolled") {
+      state = ruled(rollDice(state, { rollDie: () => event.roll }).state);
+    } else if (event.type === "tokenMoved" && state.phase === "awaitingMove") {
+      state = ruled(applyMove(state, event.tokenId).state);
     }
   }
   return state;

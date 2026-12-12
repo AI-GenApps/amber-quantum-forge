@@ -254,6 +254,10 @@ paid win. Code: `packages/api/src/games/ludo/coin-forfeit.ts`.
   **refunded** when the match settles. In a 2-seat match this **voids** the
   match: the player who showed up is refunded in full too, so both seats
   get `E` back and no rake is taken (the escrow resolves `refunded`).
+- A player who quits (`surrender`) is forfeited at once and **loses the entry
+  fee**, even before their first roll: no refund and no void. A due timeout is
+  applied first, so an opponent already past a forfeiting deadline still
+  forfeits before the quitter does.
 - Settlement never pays a forfeited seat: places in `winner_order` held by
   forfeited seats are skipped.
 - Server bots (`bot:` subjects) never time out, so they are never forfeited

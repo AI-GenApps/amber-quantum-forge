@@ -15,6 +15,7 @@ import {
   publishMatchView,
   recentEventsFrom,
   reconstructEngineState,
+  seatExits,
 } from "./match-view";
 import type { LudoServiceDependencies } from "./service-types";
 import {
@@ -66,11 +67,13 @@ export function applyLazyTimeout(
   // after another full deadline (`coin-forfeit.ts`).
   const coinTable = coinTierOfMatch(state, row.matchId) !== null;
   // Free matchmaking-origin matches (task 20) bot-fill a stalled seat
-  // instead of forfeiting it, for every seat; room/direct-origin matches
-  // pass no eligible seats and keep task 19's forfeit-on-three-misses.
+  // instead of forfeiting it, for every seat that has not surrendered (a
+  // quitter is never brought back); room/direct-origin matches pass no
+  // eligible seats and keep task 19's forfeit-on-three-misses.
+  const { surrendered } = seatExits(state.events, row.matchId);
   const botFillEligibleSeats =
     !coinTable && row.matchOrigin === "matchmaking"
-      ? new Set(sortedPlayerRows.map((p) => p.seat))
+      ? new Set(sortedPlayerRows.map((p) => p.seat).filter((seat) => !surrendered.has(seat)))
       : undefined;
   const turnSeat = matchState.players[matchState.currentPlayerIndex]?.seat;
   const currentSeatForfeited =
@@ -169,8 +172,9 @@ export function lazyUpdateMayBeDue(
     if (!Number.isFinite(deadlineMs) || deadlineMs <= nowMs) return true;
   }
   return (
-    playerRows.some((p) => p.missCount >= LUDO_FORFEIT_MISS_THRESHOLD) &&
-    coinTierOfMatch(state, row.matchId) !== null
+    playerRows.some(
+      (p) => p.seat === row.currentTurnSeat && p.missCount >= LUDO_FORFEIT_MISS_THRESHOLD,
+    ) && coinTierOfMatch(state, row.matchId) !== null
   );
 }
 

@@ -10,12 +10,14 @@
 ///   connected) is forfeited on that first miss, and settlement refunds its
 ///   entry fee.
 /// - Settlement never pays a forfeited seat (`planCoinSettlement`).
+/// - A surrender (`seat-commands.ts`) forfeits at once and is never refunded.
 ///
 /// Free-play matches (no coin tier) keep their behaviour: matchmaking seats
 /// are bot-filled and room/direct seats forfeit after three misses.
 import { isServerBotSubject } from "./bot-mover";
 import type { LudoEnvironment } from "./contracts";
 import type { LudoCoinTableTier, LudoCoinTableTierConfig } from "./economy-config";
+import { seatExits } from "./match-view";
 import type { LudoPlayerRow, LudoState, LudoStore } from "./store";
 import { ludoMatchScope } from "./store";
 
@@ -59,17 +61,6 @@ function seatsThatRolled(state: LudoState, matchId: string): Set<number> {
   return rolled;
 }
 
-/** Seats forfeited in `matchId` so far, from its `seat_forfeited` events. */
-function seatsForfeited(state: LudoState, matchId: string): Set<number> {
-  const forfeited = new Set<number>();
-  for (const event of state.events) {
-    if (event.matchId !== matchId || event.eventType !== "seat_forfeited") continue;
-    const seat = (event.payload as { seat?: unknown } | null)?.seat;
-    if (typeof seat === "number") forfeited.add(seat);
-  }
-  return forfeited;
-}
-
 /** Human seats of a coin-table match that have never rolled: their first
  * missed deadline forfeits them (see the file header). */
 export function seatsThatNeverActed(
@@ -86,7 +77,8 @@ export function seatsThatNeverActed(
 export interface CoinSeatStatus {
   /** Seats with a `seat_forfeited` event: never paid. */
   forfeited: Set<number>;
-  /** Forfeited human seats that never rolled: their entry fee is refunded. */
+  /** Human seats forfeited by timeout without ever rolling: their entry fee is
+   * refunded. A seat that surrendered is never refunded. */
   refunded: Set<number>;
 }
 
@@ -100,9 +92,11 @@ export async function loadCoinSeatStatus(
     environment,
     async (state) => {
       const players = state.players.filter((p) => p.matchId === matchId);
-      const forfeited = seatsForfeited(state, matchId);
+      const { forfeited, surrendered } = seatExits(state.events, matchId);
       const neverActed = seatsThatNeverActed(state, matchId, players);
-      const refunded = new Set(Array.from(forfeited).filter((seat) => neverActed.has(seat)));
+      const refunded = new Set(
+        Array.from(forfeited).filter((seat) => neverActed.has(seat) && !surrendered.has(seat)),
+      );
       return { forfeited, refunded };
     },
     ludoMatchScope(matchId),

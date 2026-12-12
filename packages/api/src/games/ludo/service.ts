@@ -37,6 +37,7 @@ import {
   LUDO_RULESETS_BY_ID,
   type LudoReplayEvent,
   rollDice,
+  withSurrenderRules,
 } from "./engine";
 import {
   LudoError,
@@ -45,7 +46,6 @@ import {
   LudoIllegalMoveError,
   LudoMatchNotFoundError,
   LudoMatchNotJoinableError,
-  LudoTimeoutNotElapsedError,
   LudoWrongPhaseError,
   LudoWrongTurnError,
 } from "./errors";
@@ -56,7 +56,9 @@ import {
   publishMatchView,
   recentEventsFrom,
   reconstructEngineState,
+  seatExits,
 } from "./match-view";
+import { claimTimeout, surrenderMatch } from "./seat-commands";
 import type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
 import {
   type LudoMatchRow,
@@ -512,10 +514,10 @@ async function isSubjectSeated(
 /**
  * Applies a gameplay/roster command to an existing match: `roll_dice` and
  * `move_token` run the engine transition; `join_match` delegates to
- * `joinMatch`; `claim_timeout` delegates to `claimTimeout` (task 19).
- * `create_match`/`surrender`/`rematch` are out of this task's scope
- * (created matches go through `createMatch` directly; surrender/rematch are
- * not yet specified) and are rejected with `ludo_invalid_command`.
+ * `joinMatch`; `claim_timeout` (task 19) and `surrender` live in
+ * `seat-commands.ts`. `create_match`/`rematch` are out of scope (created
+ * matches go through `createMatch` directly) and are rejected with
+ * `ludo_invalid_command`.
  */
 export async function processCommand(
   store: LudoStore,
@@ -597,7 +599,9 @@ export async function processCommand(
         dependencies,
       );
     case "claim_timeout":
-      return claimTimeout(
+    case "surrender": {
+      const run = command.type === "surrender" ? surrenderMatch : claimTimeout;
+      return run(
         store,
         environment,
         subject,
@@ -605,6 +609,7 @@ export async function processCommand(
         command.idempotencyKey,
         dependencies,
       );
+    }
     default:
       throw new LudoError(
         422,
@@ -680,7 +685,15 @@ async function applyGameplayCommand(
         }
 
         const matchState = reconstructEngineState(row, allPlayerRows, state.events);
-        const { next, events, resultSummary } = apply(matchState, state);
+        const transition = apply(matchState, state);
+        const { forfeited, surrendered } = seatExits(state.events, matchId);
+        const { next, events } = withSurrenderRules(
+          transition.next,
+          transition.events,
+          surrendered,
+          forfeited,
+        );
+        const { resultSummary } = transition;
 
         appendEvents(state, row, events, now);
         row.phase = ENGINE_PHASE_TO_WIRE[next.phase];
@@ -704,82 +717,6 @@ async function applyGameplayCommand(
           idempotencyKey,
           commandType,
           resultSummary,
-          createdAt: now,
-        });
-
-        return {
-          matchState: publicStateFor(state, row),
-          idempotent: false,
-          recentEvents: recentEventsFrom(state, row.matchId),
-        };
-      },
-      ludoMatchScope(matchId),
-    ),
-  );
-  await settleCoinStakeMatch(store, environment, result.matchState, dependencies);
-  await publishMatchView(store, environment, result.matchState, dependencies, result.recentEvents);
-  return { matchState: result.matchState, idempotent: result.idempotent };
-}
-
-/**
- * The explicit `claim_timeout` command (task 19): any seated player may
- * call this once they observe `now > turn_deadline_at` on their own clock.
- * It drives the exact same `applyTimeoutIfExpired` transition as the lazy
- * check above and is rejected with `ludo_timeout_not_elapsed` if the
- * deadline has not actually passed, so a second call with a *new*
- * idempotency key right after a successful one correctly fails rather than
- * silently re-applying a timeout that already happened; a second call with
- * the *same* idempotency key returns the identical cached result.
- */
-async function claimTimeout(
-  store: LudoStore,
-  environment: LudoEnvironment,
-  subject: string,
-  matchId: string,
-  idempotencyKey: string,
-  dependencies: LudoServiceDependencies = {},
-): Promise<LudoCommandResult> {
-  const result = await retryOnMatchConflict(() =>
-    store.transact(
-      environment,
-      async (state) => {
-        const row = state.matches.find((m) => m.matchId === matchId);
-        if (!row) throw new LudoMatchNotFoundError(matchId);
-
-        const existingCommand = state.commands.find(
-          (c) => c.matchId === matchId && c.idempotencyKey === idempotencyKey,
-        );
-        if (existingCommand) {
-          if (existingCommand.commandType !== "claim_timeout")
-            throw new LudoIdempotencyConflictError();
-          return {
-            matchState: publicStateFor(state, row),
-            idempotent: true,
-            recentEvents: recentEventsFrom(state, row.matchId),
-          };
-        }
-
-        const playerRows = state.players.filter((p) => p.matchId === matchId);
-        const seat = playerRows.find((p) => p.subject === subject)?.seat;
-        if (seat === undefined) throw new LudoForbiddenSeatError();
-        if (row.status !== "active") throw new LudoWrongPhaseError("The match is not active");
-
-        const now = new Date().toISOString();
-        const { timedOut: applied } = applyLazyUpdates(
-          state,
-          row,
-          playerRows,
-          now,
-          dependencies.diceSource,
-        );
-        if (!applied) throw new LudoTimeoutNotElapsedError();
-
-        state.commands.push({
-          matchId,
-          environment,
-          idempotencyKey,
-          commandType: "claim_timeout",
-          resultSummary: { timedOutSeat: row.currentTurnSeat },
           createdAt: now,
         });
 

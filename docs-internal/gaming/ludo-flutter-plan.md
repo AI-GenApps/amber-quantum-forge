@@ -298,6 +298,15 @@ after a dropped connection returns the original outcome instead of rolling twice
   seat. If one active seat remains it wins; if none remain the match is
   abandoned. Clients may also send the `claim_timeout` command, which drives the
   same idempotent function as the lazy check.
+- **Surrender (quitting).** The `surrender` command (`seat-commands.ts`) forfeits
+  the caller's seat at once, on any turn and in any phase. A 2-seat match ends
+  with the other seat winning; a 3-4 seat match plays on without the quitter,
+  whose turns are skipped, until one seat is left. Quitters rank last, are never
+  paid, refunded or bot-filled, and a free match left with only server bots is
+  abandoned. It succeeds unchanged on a match that already ended, so clients can
+  retry it. The app sends it from the pause dialog's Quit (system back opens
+  that dialog), waits up to 4 s, then leaves and retries in the background. A
+  killed app sends nothing: the timeout rules above apply.
 - **Lazy enforcement is primary.** Any read or command against a match first
   applies an elapsed deadline. The Vercel Cron job is only a backstop for matches
   nobody is polling.

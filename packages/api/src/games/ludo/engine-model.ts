@@ -455,7 +455,8 @@ export type LudoReplayEvent =
   // never by the pure gameplay functions above — see that file's header for
   // why they live outside the Dart-parity surface.
   | { type: "turnTimedOut"; seat: number }
-  | { type: "seatForfeited"; seat: number }
+  // `reason: "surrender"` marks a voluntary forfeit; a timeout forfeit has none.
+  | { type: "seatForfeited"; seat: number; reason?: "surrender" }
   | { type: "matchAbandoned" };
 
 /** Serializes an event to the exact snake_case shape used by the checked-in fixtures. */
@@ -487,7 +488,9 @@ export function eventToJson(event: LudoReplayEvent): Record<string, unknown> {
     case "turnTimedOut":
       return { type: "turnTimedOut", seat: event.seat };
     case "seatForfeited":
-      return { type: "seatForfeited", seat: event.seat };
+      return event.reason
+        ? { type: "seatForfeited", seat: event.seat, reason: event.reason }
+        : { type: "seatForfeited", seat: event.seat };
     case "matchAbandoned":
       return { type: "matchAbandoned" };
   }
@@ -526,7 +529,9 @@ export function eventFromJson(json: Record<string, unknown>): LudoReplayEvent {
     case "turnTimedOut":
       return { type, seat: json.seat as number };
     case "seatForfeited":
-      return { type, seat: json.seat as number };
+      return json.reason === "surrender"
+        ? { type, seat: json.seat as number, reason: "surrender" }
+        : { type, seat: json.seat as number };
     case "matchAbandoned":
       return { type };
     default:
