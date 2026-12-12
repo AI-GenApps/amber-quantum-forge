@@ -61,3 +61,4 @@
 | 2026-12-12 | A sign-in that already has a profile offers **Switch to it** or **Keep playing as guest**; no merge | The guest's progress is left behind and the dialog says so |
 | 2026-12-12 | In-app **Delete account**, two confirmations: Ludo data only; past matches stay, anonymised | App Review 5.1.1(v). No schema change; the player row and finished matches get a `deleted:` subject so other players' history stays intact |
 | 2026-12-12 | Deletion removes a guest's Firebase user; an Apple or Google login is kept, removable by email | The Firebase project and login are shared with Chess and other W3 Dev games (same rule as A27). Apple token revocation is therefore not done |
+| 2026-12-12 | Build 6 (0.1.0+6): quit forfeit, Apple/Google sign-in, account deletion; the iOS bundle name is now "Ludo Vortex" | Google's sign-in alert shows the bundle name, which read "ludo". A replay bug (a quit right after a turn timeout) found in review was fixed before release |

@@ -15,7 +15,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>ludo</string>
+	<string>Ludo Vortex</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<!-- Task 26: room-invite deep links (w3dev-ludo://room/<code>), task
