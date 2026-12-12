@@ -49,6 +49,8 @@ async function lookupFirebaseCustomClaims(uid: string): Promise<Record<string, u
 }
 
 export interface FirebaseClaimAuthorizerOptions {
+  /** Scoped custom claim that qualifies (besides platform admin). Defaults to the Ludo one. */
+  claim?: string;
   lookupClaims?: (uid: string) => Promise<Record<string, unknown> | null>;
   now?: () => number;
   ttlMs?: number;
@@ -59,10 +61,12 @@ export class FirebaseClaimAdminAuthorizer implements LudoAdminAuthorizer {
   private readonly lookupClaims: (uid: string) => Promise<Record<string, unknown> | null>;
   private readonly now: () => number;
   private readonly ttlMs: number;
+  private readonly claim: string;
 
   constructor(options: FirebaseClaimAuthorizerOptions = {}) {
     this.lookupClaims = options.lookupClaims ?? lookupFirebaseCustomClaims;
     this.now = options.now ?? Date.now;
+    this.claim = options.claim ?? LUDO_DEBUG_ADMIN_CLAIM;
     this.ttlMs = Math.min(
       options.ttlMs ?? LUDO_ADMIN_CLAIM_CACHE_TTL_MS,
       LUDO_ADMIN_CLAIM_CACHE_TTL_MS,
@@ -85,7 +89,7 @@ export class FirebaseClaimAdminAuthorizer implements LudoAdminAuthorizer {
     }
     if (!claims) return false;
 
-    const isAdmin = claims[LUDO_DEBUG_ADMIN_CLAIM] === true || claims.admin === true;
+    const isAdmin = claims[this.claim] === true || claims.admin === true;
     if (this.cache.size >= MAX_CACHE_ENTRIES) this.cache.clear();
     this.cache.set(uid, { admin: isAdmin, expiresAt: this.now() + this.ttlMs });
     return isAdmin;

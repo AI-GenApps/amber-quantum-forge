@@ -253,6 +253,16 @@ describe("POST /exchange", () => {
     });
     expect(res.status).toBe(401);
   });
+
+  it("refuses the reserved chess-test uid namespace even for a verified Firebase token", async () => {
+    vi.mocked(verifyIdToken).mockResolvedValueOnce({ uid: "chess-test:bot" } as never);
+    const res = await authTokenRoutes.request("/exchange", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ idToken: "forged" }),
+    });
+    expect(res.status).toBe(401);
+  });
 });
 
 describe("POST /refresh", () => {

@@ -20,6 +20,13 @@ import { auth, db, eq, users } from "@repo/db";
 export type UserRecord = typeof users.$inferSelect;
 export type AuthRecord = typeof auth.$inferSelect;
 
+/**
+ * Reserved uid namespace of admin-minted chess test players
+ * (`games/chess/admin-routes.ts`). `/api/auth/exchange` refuses Firebase uids
+ * in it, so a real Firebase identity can never collide with a test player.
+ */
+export const TEST_PLAYER_UID_PREFIX = "chess-test:";
+
 const SYNTHETIC_EMAIL_DOMAIN = "@firebase-uid.invalid";
 
 /** The placeholder email stored for an email-less Firebase uid. */
