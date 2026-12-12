@@ -6,6 +6,7 @@ import { describe, expect, test } from "vitest";
 import { settleCoinStakeMatch } from "./coin-stake";
 import type { LudoMatchView } from "./contracts";
 import { getEconomyConfig } from "./economy-config";
+import { dailyRewardDates } from "./economy-daily-reward";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import { grantFreePlayWinReward } from "./free-play-reward";
 import { InMemoryLudoStore } from "./memory-store";
@@ -128,10 +129,9 @@ describe("claimFreePlayWinWithCap", () => {
 });
 
 describe("claimDailyReward", () => {
-  const dailyClaim = (subject: string, today: string, yesterday: string, bonus = 0) => ({
+  const dailyClaim = (subject: string, today: string, bonus = 0) => ({
     subject,
-    today,
-    yesterday,
+    ...dailyRewardDates(new Date(`${today}T12:00:00.000Z`)),
     calendar: CONFIG.dailyRewards,
     passBonusPercent: bonus,
     now: NOW,
@@ -140,9 +140,7 @@ describe("claimDailyReward", () => {
   test("two simultaneous claims credit the day once", async () => {
     const store = new InMemoryLudoEconomyStore();
     const results = await Promise.all(
-      Array.from({ length: 10 }, () =>
-        store.claimDailyReward(ENV, dailyClaim("d", "2026-10-16", "2026-10-15")),
-      ),
+      Array.from({ length: 10 }, () => store.claimDailyReward(ENV, dailyClaim("d", "2026-10-16"))),
     );
     expect(results.filter((r) => r.outcome === "claimed")).toHaveLength(1);
     expect(results.filter((r) => r.outcome === "already_claimed")).toHaveLength(9);
@@ -153,14 +151,47 @@ describe("claimDailyReward", () => {
     const store = new InMemoryLudoEconomyStore();
     const days = Array.from({ length: 8 }, (_, i) => `2026-10-${String(10 + i).padStart(2, "0")}`);
     const streak: number[] = [];
-    for (let i = 0; i < days.length; i++) {
-      const prev = i === 0 ? "2026-10-09" : days[i - 1];
-      const result = await store.claimDailyReward(ENV, dailyClaim("s", days[i], prev));
+    for (const day of days) {
+      const result = await store.claimDailyReward(ENV, dailyClaim("s", day));
       if (result.outcome === "claimed") streak.push(result.streakDay);
     }
     expect(streak).toEqual([1, 2, 3, 4, 5, 6, 7, 1]);
-    const afterGap = await store.claimDailyReward(ENV, dailyClaim("s", "2026-10-25", "2026-10-24"));
+    const afterGap = await store.claimDailyReward(ENV, dailyClaim("s", "2026-10-25"));
     expect(afterGap).toMatchObject({ outcome: "claimed", streakDay: 1 });
+  });
+
+  // Grace rule: one missed day keeps the streak, two in a row reset it.
+  test.each([
+    ["the next day", 3, "2026-10-13", 4],
+    ["after one missed day", 3, "2026-10-14", 4],
+    ["after two missed days", 3, "2026-10-15", 1],
+    ["the next day after day 7", 7, "2026-10-13", 1],
+    ["after one missed day after day 7", 7, "2026-10-14", 1],
+  ])("a claim %s (day %i claimed on 10-12, claiming %s) is day %i", async (_, day, today, want) => {
+    const store = new InMemoryLudoEconomyStore();
+    await store.setDailyRewardState(ENV, {
+      subject: "g",
+      lastClaimDate: "2026-10-12",
+      streakDay: day,
+      updatedAt: NOW,
+    });
+    const result = await store.claimDailyReward(ENV, dailyClaim("g", today));
+    expect(result).toMatchObject({
+      outcome: "claimed",
+      streakDay: want,
+      coinsGranted: CONFIG.dailyRewards[want - 1].coins,
+    });
+    // The same day can never be claimed twice, grace or not.
+    const repeat = await store.claimDailyReward(ENV, dailyClaim("g", today));
+    expect(repeat).toEqual({ outcome: "already_claimed", streakDay: want });
+  });
+
+  test("the grace window is counted in calendar dates across a month boundary", () => {
+    expect(dailyRewardDates(new Date("2026-03-01T00:00:00.000Z"))).toEqual({
+      today: "2026-03-01",
+      yesterday: "2026-02-28",
+      dayBeforeYesterday: "2026-02-27",
+    });
   });
 
   test("day 7 grants its diamonds and a pass adds 50% of each currency as a separate perk entry", async () => {
@@ -171,10 +202,7 @@ describe("claimDailyReward", () => {
       streakDay: 6,
       updatedAt: NOW,
     });
-    const result = await store.claimDailyReward(
-      ENV,
-      dailyClaim("p", "2026-10-16", "2026-10-15", 50),
-    );
+    const result = await store.claimDailyReward(ENV, dailyClaim("p", "2026-10-16", 50));
     const day7 = CONFIG.dailyRewards[6];
     expect(result).toMatchObject({
       outcome: "claimed",

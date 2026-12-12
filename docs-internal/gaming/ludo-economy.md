@@ -132,8 +132,9 @@ Level-up rewards: `100 × new level` coins every level; +10 diamonds every
 
 ## Daily reward calendar
 
-7-day streak, resets to day 1 when broken (a claim gap of more than one
-UTC day resets `streakDay`).
+7-day streak with a one-day grace: a claim one or two UTC days after the last
+one continues the streak, so missing a single day is forgiven. Missing two or
+more days in a row resets `streakDay` to day 1.
 
 | Day | Coins | Diamonds |
 |---|---|---|
