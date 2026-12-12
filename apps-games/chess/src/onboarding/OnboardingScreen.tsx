@@ -3,6 +3,7 @@ import { useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { GAME_TITLE } from "../brand";
 import { Backdrop } from "../components/Backdrop";
+import { clearRoomLink } from "../online/deeplink";
 import { t } from "../strings";
 import { GuidedBoard } from "./GuidedBoard";
 import {
@@ -72,11 +73,17 @@ function Guided({ step, guided, onSolved, onNext, onFinish }: GuidedProps) {
   );
 }
 
-export function OnboardingScreen() {
+export function OnboardingScreen({ joinCode }: { readonly joinCode?: string | undefined }) {
   const { router, services } = useApp();
   const [step, setStep] = useState<OnboardingStep>("welcome");
   const finish = (): void => {
     services.state.completeOnboarding();
+    if (joinCode !== undefined) {
+      if (typeof window !== "undefined") clearRoomLink(window.location, window.history);
+      router.reset("home");
+      router.push("online", { joinCode });
+      return;
+    }
     if (router.canGoBack) router.pop();
     else router.reset("home");
   };

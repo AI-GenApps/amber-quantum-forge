@@ -1,4 +1,5 @@
 import type { DailySolve, LocalDate, PuzzleAttempt } from "@web-games/chess-core";
+import type { AppDesign } from "../design/types";
 import type { ChessStore } from "../save/store";
 import type { ChessSave, GameInProgress, SaveSettings } from "../save/types";
 import {
@@ -12,6 +13,7 @@ import {
   type PuzzleFinish,
   patchSettings,
   refreshOnOpen,
+  selectAppDesign,
   selectAppTheme,
   setGameInProgress,
 } from "./actions";
@@ -43,6 +45,7 @@ export interface ChessState {
   patchSettings(patch: Partial<SaveSettings>): void;
   /** Switches the interface theme together with its matching board and pieces. */
   setAppTheme(id: string): void;
+  setAppDesign(id: AppDesign): void;
   setGame(game: GameInProgress | null): void;
   completeOnboarding(): void;
 }
@@ -90,6 +93,7 @@ export const createChessState = (store: ChessStore, today: TodayFn): ChessState 
     refreshOnOpen: () => simple((current) => refreshOnOpen(current, today())),
     patchSettings: (patch) => simple((current) => patchSettings(current, patch)),
     setAppTheme: (id) => simple((current) => selectAppTheme(current, id)),
+    setAppDesign: (id) => simple((current) => selectAppDesign(current, id)),
     setGame: (game) => simple((current) => setGameInProgress(current, game)),
     completeOnboarding: () => simple(completeOnboarding),
   };

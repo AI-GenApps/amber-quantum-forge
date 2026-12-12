@@ -25,7 +25,11 @@ const open = async (route: RouteSpec, setup: (world: World) => void = () => unde
   let world: World | null = null;
   const test = await createTestEnv({
     route,
-    save: (base) => ({ ...base, onboardingDone: true }),
+    save: (base) => ({
+      ...base,
+      onboardingDone: true,
+      settings: { ...base.settings, appDesign: "classic" },
+    }),
   });
   world = createWorld(test.adapter, () => test.time.now);
   setup(world);

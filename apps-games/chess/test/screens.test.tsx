@@ -64,6 +64,7 @@ const screenName = (root: ParentNode): string | null =>
 const ROUTES: ReadonlyArray<readonly [RouteSpec, string, boolean]> = [
   [{ name: "boot" }, "boot", false],
   [{ name: "onboarding" }, "onboarding", false],
+  [{ name: "designPicker" }, "designPicker", false],
   [{ name: "home" }, "home", false],
   [{ name: "setup", params: { mode: "ai" } }, "setup", true],
   [
@@ -118,15 +119,19 @@ describe("every screen mounts", () => {
 });
 
 describe("boot and onboarding", () => {
-  it("goes to onboarding on first run and home afterwards", async () => {
+  it("goes to design selection on first run and home for configured saves", async () => {
     const fresh = await createTestEnv({ route: { name: "boot" } });
     mounted = await mountApp(fresh.env);
     await flush();
-    expect(screenName(mounted.container)).toBe("onboarding");
+    expect(screenName(mounted.container)).toBe("designPicker");
     mounted.unmount();
     const returning = await createTestEnv({
       route: { name: "boot" },
-      save: (base) => ({ ...base, onboardingDone: true }),
+      save: (base) => ({
+        ...base,
+        settings: { ...base.settings, appDesign: "classic" },
+        onboardingDone: true,
+      }),
     });
     mounted = await mountApp(returning.env);
     await flush();
@@ -142,7 +147,7 @@ describe("boot and onboarding", () => {
       },
     });
     await flush();
-    expect(screenName(mounted.container)).toBe("onboarding");
+    expect(screenName(mounted.container)).toBe("designPicker");
   });
 
   it("completes onboarding and opens home", async () => {

@@ -4,6 +4,7 @@ import { LiveRegion } from "../a11y/LiveRegion";
 import { ArchiveScreen } from "../daily/ArchiveScreen";
 import { DailyPlayScreen } from "../daily/DailyPlayScreen";
 import { DailyScreen } from "../daily/DailyScreen";
+import { DesignPickerScreen } from "../design/DesignPickerScreen";
 import { GameScreen } from "../game/GameScreen";
 import { HowToScreen } from "../howto/HowToScreen";
 import { OnboardingScreen } from "../onboarding/OnboardingScreen";
@@ -38,7 +39,9 @@ function Outlet() {
     case "boot":
       return <BootScreen />;
     case "onboarding":
-      return <OnboardingScreen />;
+      return <OnboardingScreen joinCode={screen.params?.joinCode} />;
+    case "designPicker":
+      return <DesignPickerScreen joinCode={screen.params?.joinCode} />;
     case "home":
       return <HomeScreen />;
     case "setup":
@@ -190,7 +193,7 @@ function Shell() {
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: delegated click sound for real buttons
     // biome-ignore lint/a11y/noStaticElementInteractions: the buttons inside are the interactive elements
-    <div class="ch-app" onClick={onClick}>
+    <div class="ch-app" data-app-design={settings.appDesign ?? "classic"} onClick={onClick}>
       <div class="ch-outlet" ref={outlet} data-route={screen.name}>
         <div key={token.current.key} class="ch-route">
           <Outlet />

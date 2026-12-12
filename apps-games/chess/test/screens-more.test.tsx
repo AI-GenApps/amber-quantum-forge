@@ -143,7 +143,8 @@ describe("settings", () => {
     await click(byText(document, ".wg-sheet button", "Erase everything"));
     await flush(8);
     expect(saveOf(test).history).toHaveLength(0);
-    expect(screenName(root)).toBe("onboarding");
+    expect(screenName(root)).toBe("designPicker");
+    expect(saveOf(test).settings.appDesign).toBeUndefined();
   });
 });
 

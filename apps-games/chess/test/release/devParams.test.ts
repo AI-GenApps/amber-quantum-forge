@@ -60,6 +60,8 @@ describe("parseQaParams", () => {
     expect(parseQaParams("?other=1")).toEqual({ reset: false });
     expect(parseQaParams("")).toEqual({ reset: false });
     expect(parseQaParams("?qa=onboarded:0").onboarded).toBe(false);
+    expect(parseQaParams("?qa=design:studio")).toMatchObject({ design: "studio" });
+    expect(parseQaParams("?qa=design:mobile").design).toBeUndefined();
   });
 });
 
@@ -121,6 +123,16 @@ describe("applyOverrides", () => {
     expect(
       applyOverrides(defaultSave(), { reset: false, onboarded: true }, today).onboardingDone,
     ).toBe(true);
+  });
+
+  it("sets the selected design through the real design action", () => {
+    const next = applyOverrides(defaultSave(), { reset: false, design: "studio" }, today);
+    expect(next.settings).toMatchObject({
+      appDesign: "studio",
+      appTheme: "midnight",
+      boardTheme: "midnight-arena",
+      pieceSet: "midnight-arena",
+    });
   });
 });
 

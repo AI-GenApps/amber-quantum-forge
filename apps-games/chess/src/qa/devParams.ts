@@ -15,9 +15,11 @@ import {
   totalStars,
   WHITE,
 } from "@web-games/chess-core";
+import { type AppDesign, isAppDesign } from "../design/types";
 import { readUnlocked } from "../save/sections";
 import type { ChessSave } from "../save/types";
 import type { Services } from "../services";
+import { selectAppDesign } from "../state/actions";
 
 export const QA_MARKER = "ch-dev-qa-helper-v1";
 
@@ -31,6 +33,7 @@ export interface QaOverrides {
   rating?: number;
   streak?: number;
   onboarded?: boolean;
+  design?: AppDesign;
   fen?: string;
   /** Resume a vs-AI game that already has this many plies (rounded down to an even number). */
   plies?: number;
@@ -46,6 +49,7 @@ export const parseQaParams = (search: string): QaOverrides => {
     const [key = "", value = ""] = part.split(":");
     if (key === "reset") out.reset = value === "1";
     else if (key === "onboarded") out.onboarded = value !== "0";
+    else if (key === "design" && isAppDesign(value)) out.design = value;
     else if (key === "plies") {
       const number = whole(value);
       if (number !== null) out.plies = Math.min(number, QA_MAX_PLIES) & ~1;
@@ -129,6 +133,7 @@ export const applyOverrides = (
     };
   }
   if (qa.onboarded !== undefined) next = { ...next, onboardingDone: qa.onboarded };
+  if (qa.design !== undefined) next = selectAppDesign(next, qa.design);
   if (qa.fen !== undefined) {
     next = {
       ...next,
@@ -176,6 +181,7 @@ export const applyQaParams = async (services: Services, search: string): Promise
     qa.rating !== undefined ||
     qa.streak !== undefined ||
     qa.onboarded !== undefined ||
+    qa.design !== undefined ||
     qa.fen !== undefined ||
     qa.plies !== undefined;
   if (!qa.reset && !touched) return false;

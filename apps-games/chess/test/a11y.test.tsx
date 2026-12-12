@@ -43,6 +43,7 @@ const seeded = (base: ChessSave): ChessSave => ({
 
 const ROUTES: readonly RouteSpec[] = [
   { name: "onboarding" },
+  { name: "designPicker" },
   { name: "home" },
   { name: "setup", params: { mode: "ai" } },
   { name: "game", params: { mode: "ai", opponent: "pip", side: "white", resume: false } },

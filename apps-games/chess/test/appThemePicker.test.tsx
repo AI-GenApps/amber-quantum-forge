@@ -26,11 +26,12 @@ describe("the App theme picker in settings", () => {
     const { root } = await open();
     const groups = [...root.querySelectorAll('[role="radiogroup"]')];
     expect(groups.map((group) => group.getAttribute("aria-label"))).toEqual([
+      "Chess layout",
       "App theme",
       "Board theme",
       "Piece set",
     ]);
-    const radios = [...(groups[0]?.querySelectorAll('[role="radio"]') ?? [])];
+    const radios = [...(groups[1]?.querySelectorAll('[role="radio"]') ?? [])];
     expect(radios.map((entry) => entry.getAttribute("aria-label"))).toEqual(
       APP_THEMES.map((theme) => theme.name),
     );

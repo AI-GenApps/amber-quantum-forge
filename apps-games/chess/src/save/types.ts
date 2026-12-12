@@ -9,7 +9,7 @@ import type {
   RatingState,
   StreakState,
 } from "@web-games/chess-core";
-
+import type { AppDesign } from "../design/types";
 import type { AppThemeId } from "../theme/appThemes";
 
 export const SAVE_KEY = "chess.save";
@@ -22,6 +22,7 @@ export interface SaveSettings {
   haptics: boolean;
   reducedMotion: boolean;
   highContrast: boolean;
+  appDesign?: AppDesign;
   appTheme: AppThemeId;
   boardTheme: string;
   pieceSet: string;

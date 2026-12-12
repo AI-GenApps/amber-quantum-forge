@@ -27,7 +27,12 @@ export const newPlayer = async (
 ): Promise<Player> => {
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
-  await page.goto("/?qa=onboarded:1");
+  await page.goto("/");
+  await expect(page.locator('[data-screen="designPicker"]')).toBeVisible();
+  await page.getByRole("radio", { name: "Classic" }).click();
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page.locator('[data-screen="onboarding"]')).toBeVisible();
+  await page.getByRole("button", { name: "Skip", exact: true }).click();
   await expect(page.locator('[data-screen="home"]')).toBeVisible();
   return { name, page, context };
 };

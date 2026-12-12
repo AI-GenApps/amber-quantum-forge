@@ -27,6 +27,9 @@ import type { ChessSave } from "../../src/save/types";
 import { createServices } from "../../src/services";
 import { injectGameStyles } from "../../src/theme/styles";
 import { unconfiguredOnline } from "./online";
+import type { RouteSpec } from "./route";
+
+export type { RouteSpec } from "./route";
 
 export const TODAY = new Date(2026, 11, 10, 12, 0, 0);
 export const TODAY_KEY = "2026-12-10";
@@ -77,10 +80,6 @@ export const fakeLifecycle = (): FakeLifecycle => {
     },
   };
 };
-
-export type RouteSpec = {
-  [K in keyof Routes]: Routes[K] extends undefined ? { name: K } : { name: K; params: Routes[K] };
-}[keyof Routes];
 
 export interface TestEnvOptions {
   readonly save?: ((base: ChessSave) => ChessSave) | undefined;

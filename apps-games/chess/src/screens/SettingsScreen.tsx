@@ -10,6 +10,7 @@ import { PieceGlyph } from "../board/pieces/PieceGlyph";
 import { BOARD_PALETTES, PIECE_PAINTS } from "../board/themes";
 import { Backdrop } from "../components/Backdrop";
 import { ScreenHeader } from "../components/ScreenHeader";
+import { DesignPicker } from "../design/DesignPicker";
 import { ConfirmSheet } from "../game/GameSheets";
 import type { SaveSettings } from "../save/types";
 import { t } from "../strings";
@@ -206,6 +207,15 @@ export function SettingsScreen() {
           />
         ))}
       </section>
+      <section class="ch-group" aria-label={t("design.group")}>
+        <h2 class="ch-subtitle">{t("design.group")}</h2>
+        <p class="ch-muted">{t("design.settingsCopy")}</p>
+        <DesignPicker
+          mode="settings"
+          selected={settings.appDesign ?? "classic"}
+          onPick={(id) => services.state.setAppDesign(id)}
+        />
+      </section>
       <section class="ch-group" aria-label={t("settings.board")}>
         <h2 class="ch-subtitle">{t("settings.appTheme")}</h2>
         <ThemePicker selected={settings.appTheme} onPick={(id) => services.state.setAppTheme(id)} />
@@ -261,7 +271,7 @@ export function SettingsScreen() {
         danger
         onConfirm={() => {
           setConfirmStep(0);
-          void services.reset().then(() => router.reset("onboarding"));
+          void services.reset().then(() => router.reset("designPicker"));
         }}
         onCancel={() => setConfirmStep(0)}
       />

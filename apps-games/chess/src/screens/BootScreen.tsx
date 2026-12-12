@@ -2,6 +2,7 @@ import { ProgressBar, Screen } from "@web-games/kit";
 import { useEffect, useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { GAME_TITLE } from "../brand";
+import { continueAfterDesignChoice } from "../design/continue";
 import { clearRoomLink, readRoomLink } from "../online/deeplink";
 import { t } from "../strings";
 
@@ -16,11 +17,16 @@ export function BootScreen() {
       .catch(() => undefined)
       .then(() => {
         if (!alive) return;
-        const done = services.state.save.get().onboardingDone;
+        const save = services.state.save.get();
         const code = typeof window === "undefined" ? null : readRoomLink(window.location);
-        if (typeof window !== "undefined") clearRoomLink(window.location, window.history);
-        router.reset(done ? "home" : "onboarding");
-        if (done && code !== null) router.push("online", { joinCode: code });
+        if (save.settings.appDesign === undefined) {
+          router.reset("designPicker", code === null ? undefined : { joinCode: code });
+          return;
+        }
+        if (save.onboardingDone && typeof window !== "undefined") {
+          clearRoomLink(window.location, window.history);
+        }
+        continueAfterDesignChoice(router, save.onboardingDone, code ?? undefined);
       });
     return () => {
       alive = false;

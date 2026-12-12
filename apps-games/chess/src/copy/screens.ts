@@ -1,4 +1,11 @@
 export const screensCopy = {
+  "studio.kicker": "YOUR NEXT MOVE",
+  "studio.titleFirst": "Chess,",
+  "studio.titleSecond": "in focus.",
+  "studio.tagline": "A little time at the board goes a long way.",
+  "studio.dailyKicker": "TODAY'S POSITION",
+  "studio.streak": "STREAK",
+  "studio.knightArt": "A knight on a geometric chessboard",
   "stats.title": "Statistics",
   "stats.rating": "Rating",
   "stats.peak": "Peak {peak}, {games} rated games",
@@ -46,6 +53,20 @@ export const screensCopy = {
   "settings.reducedMotion": "Reduce motion",
   "settings.highContrast": "High contrast",
   "settings.board": "Board",
+  "design.group": "Chess layout",
+  "design.eyebrow": "Chess, your way",
+  "design.title": "Choose your layout",
+  "design.intro": "Your saved games and progress stay with you.",
+  "design.settingsCopy":
+    "Choose a layout anytime. Set colors, boards, and pieces separately below.",
+  "design.classic": "Classic",
+  "design.classicDetail":
+    "Shatranj indigo and gold, illustrated key art, and an ornate board frame.",
+  "design.studio": "Studio",
+  "design.studioDetail": "A checkerboard knight, focused headlines, and compact play controls.",
+  "design.selected": "Selected",
+  "design.studioPairing":
+    "With default colors, Studio starts in Midnight Arena. Your custom boards, pieces, and saves stay. Change layout or colors anytime in Settings.",
   "settings.appTheme": "App theme",
   "settings.boardTheme": "Board theme",
   "settings.pieceSet": "Piece set",

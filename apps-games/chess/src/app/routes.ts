@@ -20,7 +20,8 @@ export type OnlineRoomRoute =
 
 export type Routes = {
   boot: undefined;
-  onboarding: undefined;
+  onboarding: { joinCode?: string | undefined } | undefined;
+  designPicker: { joinCode?: string | undefined } | undefined;
   home: undefined;
   setup: { mode: "ai" | "pass" };
   game: GameRoute;

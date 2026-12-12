@@ -12,6 +12,7 @@ import { Icon, type IconName } from "../components/icons";
 import { selectDaily } from "../state/selectors";
 import { t } from "../strings";
 import { effectiveAppTheme } from "../theme/appThemes";
+import { StudioHome } from "./StudioHome";
 
 const FOOTER: ReadonlyArray<{
   readonly route: "stats" | "history" | "settings" | "about";
@@ -69,7 +70,7 @@ function HomeBoard({ style }: { readonly style: BoardStyle }) {
   );
 }
 
-export function HomeScreen() {
+function ClassicHome() {
   const { router, services } = useApp();
   const save = useSave();
   const settings = useSettingsView();
@@ -222,4 +223,9 @@ export function HomeScreen() {
       </nav>
     </Screen>
   );
+}
+
+export function HomeScreen() {
+  const settings = useSettingsView();
+  return settings.appDesign === "studio" ? <StudioHome /> : <ClassicHome />;
 }

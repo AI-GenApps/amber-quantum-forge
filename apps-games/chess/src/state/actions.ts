@@ -26,6 +26,7 @@ import {
   unlocksReached,
   withTimeControlTag,
 } from "@web-games/chess-core";
+import { isAppDesign } from "../design/types";
 import { readUnlocked } from "../save/sections";
 import type { ChessSave, GameInProgress, SaveSettings } from "../save/types";
 import { appThemeOf, isAppThemeId } from "../theme/appThemes";
@@ -144,17 +145,41 @@ export const patchSettings = (save: ChessSave, patch: Partial<SaveSettings>): Ch
   const merged = { ...save.settings, ...patch };
   const unlocked = readUnlocked(save.unlocked, totalStars(save.puzzles));
   const appOk = isAppThemeId(merged.appTheme);
+  const { appDesign, ...rest } = merged;
+  const designOk = isAppDesign(appDesign);
   const boardOk = unlocked.boards.includes(merged.boardTheme);
   const piecesOk = unlocked.pieces.includes(merged.pieceSet);
   return {
     ...save,
     settings: {
-      ...merged,
+      ...rest,
+      ...(designOk
+        ? { appDesign }
+        : save.settings.appDesign === undefined
+          ? {}
+          : { appDesign: save.settings.appDesign }),
       appTheme: appOk ? merged.appTheme : save.settings.appTheme,
       boardTheme: boardOk ? merged.boardTheme : save.settings.boardTheme,
       pieceSet: piecesOk ? merged.pieceSet : save.settings.pieceSet,
     },
   };
+};
+
+export const selectAppDesign = (save: ChessSave, id: string): ChessSave => {
+  if (!isAppDesign(id)) return save;
+  const firstStudioChoice = save.settings.appDesign === undefined && id === "studio";
+  if (!firstStudioChoice || save.settings.appTheme !== "shatranj") {
+    return patchSettings(save, { appDesign: id });
+  }
+  const shatranj = appThemeOf("shatranj");
+  const midnight = appThemeOf("midnight");
+  return patchSettings(save, {
+    appDesign: id,
+    appTheme: "midnight",
+    boardTheme:
+      save.settings.boardTheme === shatranj.board ? midnight.board : save.settings.boardTheme,
+    pieceSet: save.settings.pieceSet === shatranj.pieces ? midnight.pieces : save.settings.pieceSet,
+  });
 };
 
 /** Picking an app theme also switches to its matching board and pieces (both are free). */

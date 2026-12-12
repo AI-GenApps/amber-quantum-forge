@@ -42,6 +42,7 @@ export const seeded =
 
 const ROUTES: readonly RouteSpec[] = [
   { name: "onboarding" },
+  { name: "designPicker" },
   { name: "home" },
   { name: "setup", params: { mode: "ai" } },
   { name: "setup", params: { mode: "pass" } },

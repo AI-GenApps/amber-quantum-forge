@@ -1,5 +1,6 @@
 import { createGame, parseFen } from "@web-games/chess-core";
 import { afterEach, describe, expect, it } from "vitest";
+import type { AppDesign } from "../src/design/types";
 import type { OnboardingStep } from "../src/onboarding/machine";
 import { advance, GUIDED_BOARDS, guidedIdOf, stepNumber } from "../src/onboarding/machine";
 import { pieceAt, tap, tapMove } from "./helpers/board";
@@ -21,6 +22,7 @@ afterEach(() => {
   mounted = null;
   removeAnimate();
   document.body.replaceChildren();
+  window.history.replaceState(null, "", "/");
 });
 
 const screenName = (root: ParentNode): string | null =>
@@ -29,10 +31,18 @@ const screenName = (root: ParentNode): string | null =>
 const stepOf = (root: ParentNode): string | null =>
   root.querySelector("[data-step]")?.getAttribute("data-step") ?? null;
 
-const launch = async (route: RouteSpec = { name: "onboarding" }, done = false) => {
+const launch = async (
+  route: RouteSpec = { name: "onboarding" },
+  done = false,
+  appDesign: AppDesign | null = "classic",
+) => {
   const test = await createTestEnv({
     route,
-    save: (base) => ({ ...base, onboardingDone: done }),
+    save: (base) => ({
+      ...base,
+      settings: appDesign === null ? base.settings : { ...base.settings, appDesign },
+      onboardingDone: done,
+    }),
   });
   mounted = await mountApp(test.env);
   await flush();
@@ -79,12 +89,70 @@ describe("onboarding machine", () => {
 });
 
 describe("onboarding screen", () => {
-  it("shows on first launch only", async () => {
-    const first = await launch({ name: "boot" });
+  it("asks for a design before first-run onboarding and skips the picker for configured saves", async () => {
+    const first = await launch({ name: "boot" }, false, null);
+    expect(screenName(first.root)).toBe("designPicker");
+    expect(byText(first.root, "button", "Continue")?.hasAttribute("disabled")).toBe(true);
+    await click(first.root.querySelector('[data-design-option="studio"]'));
+    await click(byText(first.root, "button", "Continue"));
     expect(screenName(first.root)).toBe("onboarding");
+    expect(saveOf(first.test).settings).toMatchObject({
+      appDesign: "studio",
+      appTheme: "midnight",
+      boardTheme: "midnight-arena",
+      pieceSet: "midnight-arena",
+    });
     mounted?.unmount();
-    const again = await launch({ name: "boot" }, true);
+    const again = await launch({ name: "boot" }, true, "classic");
     expect(screenName(again.root)).toBe("home");
+  });
+
+  it("shows the picker for an onboarded legacy save and retains its other preferences", async () => {
+    const test = await createTestEnv({
+      route: { name: "boot" },
+      save: (base) => ({
+        ...base,
+        settings: {
+          ...base.settings,
+          appTheme: "paper",
+          boardTheme: "tournament-green",
+          pieceSet: "club",
+        },
+        rating: { ...base.rating, rating: 1030, peak: 1030 },
+        onboardingDone: true,
+      }),
+    });
+    mounted = await mountApp(test.env);
+    await flush();
+    expect(screenName(mounted.container)).toBe("designPicker");
+    await click(mounted.container.querySelector('[data-design-option="studio"]'));
+    await click(byText(mounted.container, "button", "Continue"));
+    expect(screenName(mounted.container)).toBe("home");
+    expect(saveOf(test)).toMatchObject({
+      rating: { rating: 1030, peak: 1030 },
+      onboardingDone: true,
+      settings: {
+        appDesign: "studio",
+        appTheme: "paper",
+        boardTheme: "tournament-green",
+        pieceSet: "club",
+      },
+    });
+  });
+
+  it("keeps an invite through the first choice and existing tutorial", async () => {
+    window.history.replaceState(null, "", "/?room=ABC234");
+    const { test, root } = await launch({ name: "boot" }, false, null);
+    expect(screenName(root)).toBe("designPicker");
+    expect(window.location.search).toContain("room=ABC234");
+    await click(root.querySelector('[data-design-option="classic"]'));
+    await click(byText(root, "button", "Continue"));
+    expect(screenName(root)).toBe("onboarding");
+    expect(window.location.search).toContain("room=ABC234");
+    await click(byText(root, "button", "Skip"));
+    expect(screenName(root)).toBe("online");
+    expect(window.location.search).not.toContain("room=");
+    expect(saveOf(test).onboardingDone).toBe(true);
   });
 
   it("runs both guided boards and sets the flag", async () => {

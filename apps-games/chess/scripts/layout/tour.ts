@@ -32,7 +32,7 @@ export const tour = async (
     }
   };
   const home = async (): Promise<void> => {
-    await page.goto(`${options.baseUrl}/?qa=reset:1,onboarded:1`);
+    await page.goto(`${options.baseUrl}/?qa=reset:1,onboarded:1,design:classic`);
     await page.waitForTimeout(1400);
   };
 
@@ -44,7 +44,7 @@ export const tour = async (
   await page.waitForTimeout(500);
   await visit("game", "game");
   // A long game (the list must scroll inside its box, keeping the toolbar and players on screen).
-  await page.goto(`${options.baseUrl}/?qa=reset:1,onboarded:1,plies:120`);
+  await page.goto(`${options.baseUrl}/?qa=reset:1,onboarded:1,design:classic,plies:120`);
   await page.waitForTimeout(1400);
   await press(page, "Continue game");
   await page.waitForTimeout(500);
