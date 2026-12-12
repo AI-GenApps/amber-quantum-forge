@@ -56,6 +56,16 @@ class LudoDailyRewardState extends ChangeNotifier {
     return !_isSignedOut && status != null && !status.claimedToday;
   }
 
+  /// Forgets the calendar, when another player takes over the device.
+  void reset() {
+    _status = null;
+    _lastClaim = null;
+    _isOffline = false;
+    _isSignedOut = false;
+    _errorMessage = null;
+    notifyListeners();
+  }
+
   Future<void> load() async {
     if (_loading) return;
     _loading = true;

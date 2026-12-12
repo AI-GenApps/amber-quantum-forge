@@ -26,10 +26,12 @@ final class _FakeUser implements LudoFirebaseUser {
   Future<String> getIdToken({bool forceRefresh = false}) async => 'id-token';
 
   @override
-  Future<LudoFirebaseUser> linkWithGoogleCredential({
-    required String googleIdToken,
-    required String googleAccessToken,
-  }) async => this;
+  Set<String> get providerIds => const {};
+
+  @override
+  Future<LudoFirebaseUser> linkWithCredential(
+    LudoAuthCredential credential,
+  ) async => this;
 }
 
 final class _FakeFirebaseAuth implements LudoFirebaseAuthGateway {
@@ -40,11 +42,22 @@ final class _FakeFirebaseAuth implements LudoFirebaseAuthGateway {
 
   @override
   Future<LudoFirebaseUser> signInAnonymously() async => _user;
+
+  @override
+  Future<LudoFirebaseUser> signInWithCredential(
+    LudoAuthCredential credential,
+  ) => signInAnonymously();
+
+  @override
+  Future<void> signOut() async {}
 }
 
 final class _FakeGoogleSignIn implements LudoGoogleSignInGateway {
   @override
   Future<LudoGoogleSignInResult?> signIn() async => null;
+
+  @override
+  Future<void> signOut() async {}
 }
 
 /// A transport that replays a queue per route key; the last response for a

@@ -1,3 +1,4 @@
+import { LUDO_SUBSCRIPTION_SYNC_EVENT_TYPE } from "./account-data";
 import type { LudoEnvironment } from "./contracts";
 import type { LudoCurrency } from "./economy-config";
 import { dailyRewardLedgerEntries, planDailyRewardClaim } from "./economy-daily-reward";
@@ -651,6 +652,43 @@ export class InMemoryLudoEconomyStore implements LudoEconomyStore {
         state.subscriptions.set(input.subject, subscription);
       }
       return { applied: true, ledgerResults, subscription };
+    });
+  }
+
+  /** The in-memory half of account deletion (`account-data-memory.ts`):
+   * drops every row the player owns and anonymises their purchase events. */
+  async eraseSubject(
+    environment: LudoEnvironment,
+    subject: string,
+    tombstone: string,
+  ): Promise<void> {
+    return this.serialize(environment, () => {
+      const state = this.state(environment);
+      state.transactions = state.transactions.filter((row) => row.subject !== subject);
+      for (const rows of [
+        state.balances,
+        state.inventory,
+        state.progression,
+        state.dailyRewardState,
+        state.adClaims,
+        state.freePlayWinClaims,
+        state.xpClaims,
+        state.subscriptions,
+      ] as Map<string, { subject: string }>[]) {
+        for (const [key, row] of rows) if (row.subject === subject) rows.delete(key);
+      }
+      for (const [eventId, row] of state.revenueCatEvents) {
+        if (row.subject !== subject) continue;
+        if (row.eventType === LUDO_SUBSCRIPTION_SYNC_EVENT_TYPE) {
+          state.revenueCatEvents.delete(eventId);
+        } else {
+          state.revenueCatEvents.set(eventId, { ...row, subject: tombstone });
+        }
+      }
+      const applied = this.appliedIdempotencyKeys.get(environment);
+      for (const key of applied?.keys() ?? []) {
+        if (key.startsWith(idempotencyKeyLookup(subject, ""))) applied?.delete(key);
+      }
     });
   }
 

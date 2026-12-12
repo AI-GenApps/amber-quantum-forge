@@ -18,12 +18,23 @@ final class _UnusedFirebaseAuth implements LudoFirebaseAuthGateway {
   @override
   Future<LudoFirebaseUser> signInAnonymously() =>
       throw UnimplementedError('golden fixture never authenticates');
+
+  @override
+  Future<LudoFirebaseUser> signInWithCredential(
+    LudoAuthCredential credential,
+  ) => signInAnonymously();
+
+  @override
+  Future<void> signOut() async {}
 }
 
 final class _UnusedGoogleSignIn implements LudoGoogleSignInGateway {
   @override
   Future<LudoGoogleSignInResult?> signIn() =>
       throw UnimplementedError('golden fixture never authenticates');
+
+  @override
+  Future<void> signOut() async {}
 }
 
 /// A fixture wallet state, pre-populated without ever calling `refresh()`

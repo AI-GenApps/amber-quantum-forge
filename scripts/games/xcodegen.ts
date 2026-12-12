@@ -1,10 +1,20 @@
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { flutterGames, type GAME_REGISTRY, isWebGame, webEngineMessage } from "./registry";
 import { appDirectory } from "./toolchain";
 
-export function projectSpec(bundleId: string, deploymentTarget = "15.0"): string {
+/** A game opts into capabilities (e.g. Sign in with Apple) by committing this file under `ios/`. */
+const ENTITLEMENTS_FILE = "Runner/Runner.entitlements";
+
+export function projectSpec(
+  bundleId: string,
+  deploymentTarget = "15.0",
+  entitlementsFile?: string,
+): string {
+  const entitlementsSetting = entitlementsFile
+    ? `\n        CODE_SIGN_ENTITLEMENTS: ${entitlementsFile}`
+    : "";
   const localDevelopmentTeam = process.env.IOS_DEVELOPMENT_TEAM?.trim();
   const distributionTeam = process.env.IOS_DISTRIBUTION_TEAM?.trim();
   const localSigningSettings = localDevelopmentTeam
@@ -58,7 +68,7 @@ targets:
       Profile: Flutter/Release.xcconfig
     settings:
       base:
-        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon${entitlementsSetting}
         CURRENT_PROJECT_VERSION: "$(FLUTTER_BUILD_NUMBER)"
         INFOPLIST_FILE: Runner/Info.plist
         LD_RUNPATH_SEARCH_PATHS:
@@ -123,7 +133,13 @@ schemes:
 }
 
 export function writeProjectSpec(root: string, bundleId: string, deploymentTarget = "15.0"): void {
-  writeFileSync(join(root, "ios/project.yml"), projectSpec(bundleId, deploymentTarget));
+  const entitlements = existsSync(join(root, "ios", ENTITLEMENTS_FILE))
+    ? ENTITLEMENTS_FILE
+    : undefined;
+  writeFileSync(
+    join(root, "ios/project.yml"),
+    projectSpec(bundleId, deploymentTarget, entitlements),
+  );
 }
 
 export function generateXcodeProject(

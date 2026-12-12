@@ -1,4 +1,6 @@
 import type { GameTokenVerifier } from "../tokens";
+import type { LudoAccountData } from "./account-data";
+import type { LudoMatchViewEraser } from "./account-match-views";
 import type { LudoAdminAuthorizer } from "./admin-auth";
 import type { AdMobVerifierKeyProvider } from "./admob-ssv";
 import type { LudoEconomyStore } from "./economy-store";
@@ -45,4 +47,12 @@ export interface LudoRouteDependencies {
    * API-token uid is an admin. Optional; defaults to the Firebase-claim /
    * `ADMIN_UIDS` authorizer. Tests inject a fake. */
   adminAuthorizer?: LudoAdminAuthorizer;
+  /** `DELETE /account`: erases the player's Ludo data. Optional only with the
+   * in-memory economy store; otherwise the route answers 503 without it. */
+  accountData?: LudoAccountData;
+  /** `DELETE /account`: what happens to the sign-in itself. Optional; defaults
+   * to the platform remover shared with chess. Tests inject a fake. */
+  removeIdentity?: (uid: string) => Promise<void>;
+  /** `DELETE /account`: removes a finished match's realtime mirror. */
+  eraseMatchView?: LudoMatchViewEraser;
 }

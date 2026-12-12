@@ -551,6 +551,21 @@ final class LudoGateway {
     return LudoApiAuthTokens.fromRefreshWire(data);
   }
 
+  /// `DELETE /api/games/ludo/account`: deletes the caller's Ludo data in
+  /// every environment (and a guest's sign-in). Safe to repeat. Takes the
+  /// API access token, so a retry still works if the first call got as far
+  /// as removing the game data.
+  Future<void> deleteAccount({required String apiAccessToken}) async {
+    final data = await _request(
+      method: 'DELETE',
+      uri: config.endpoint('api/games/ludo/account'),
+      bearerToken: apiAccessToken,
+    );
+    if (data['deleted'] != true) {
+      throw const LudoProtocolException('Invalid account deletion response');
+    }
+  }
+
   /// `POST /games/ludo/:environment/session` (task 15): mints a
   /// short-lived Ludo game token from a valid API access token.
   Future<LudoSessionResponse> exchangeSession({

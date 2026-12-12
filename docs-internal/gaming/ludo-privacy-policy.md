@@ -28,9 +28,12 @@ app and our servers handle and why.
 ## Information we collect
 
 **Account and identifiers.** The app signs you in as a guest with Firebase
-Authentication, which creates an anonymous user ID. If you choose to link a
-Google account, we also receive your Google account email and ID from Google.
-We create a game player ID from this for our servers.
+Authentication, which creates an anonymous user ID. If you choose to save your
+progress with Apple (iPhone and iPad) or Google, we also receive your account ID
+and email address from that provider. With Apple you can hide your email, in
+which case we receive Apple's private relay address. We create a game player ID
+from this for our servers. An Apple or Google sign-in is shared with other W3 Dev
+games.
 
 **Profile.** The display name and avatar you pick. Other players in an online
 match can see them. Do not use your real name if you do not want it shown.
@@ -90,7 +93,8 @@ optional rewarded ads, and understand and improve how the app is used.
 
 ## Who we share it with
 
-We use service providers who process data for us: Google (Firebase
+We use service providers who process data for us: Apple (Sign in with Apple, if
+you use it), Google (Firebase
 Authentication, Firestore and Crashlytics, Google Play Billing), RevenueCat (purchase
 management), and our hosting provider `<provider>`. Google AdMob receives
 advertising data as described above. We do not sell your personal information.
@@ -103,11 +107,24 @@ We keep account, game and purchase records for as long as your account exists
 and as needed for tax, accounting and fraud prevention. Crash reports are kept
 by Firebase Crashlytics for 90 days, after which they are deleted
 automatically. Purchase and tax records may be kept for up to `<number>`
-years as the law of `<jurisdiction>` requires. To ask for your account
-and associated data to be deleted, email `<privacy contact email>` from the
-address you linked, or use `<deletion request URL, required by Google Play,
-to be provided in task 29>`. Some purchase records may be kept as the law
-requires.
+years as the law of `<jurisdiction>` requires.
+
+You can delete your Ludo account yourself, as a guest or with a saved profile:
+open Settings, choose **Delete account** and confirm twice. This deletes your
+coins and diamonds (including any you bought), their history, your level and XP,
+your themes, your daily reward streak and your player profile right away. A guest
+sign-in is also removed from Firebase Authentication. An Apple or Google sign-in
+is kept, because it is shared with other W3 Dev games; email
+support@games.w3dev.app if you also want that sign-in removed. Opponents who
+played you keep a record of that match without your name. Deleting your account
+does not cancel a Vortex Pass subscription: cancel it in the app store where you
+bought it. RevenueCat, Apple and Google keep their own purchase records as the
+law requires. Uninstalling the app does not by itself delete server records, so
+delete your account first if you want it gone.
+
+If you cannot open the app, email support@games.w3dev.app and we will delete the
+account for you within 30 days, or use `<deletion request URL, required by Google
+Play, to be provided in task 29>`.
 
 ## Children
 
@@ -140,7 +157,8 @@ We will post changes here and update the effective date.
 - Sources for each paragraph: wallet and ledger (tasks 26a/26b), RevenueCat
   webhook and sync (26d), AdMob SSV, UMP and daily caps (26h), identity
   (task 23/24).
-- Open before hosting: legal entity and contact, deletion mechanism and URL,
+- In-app deletion is `DELETE /api/games/ludo/account` (2026-12-12).
+- Open before hosting: legal entity and contact, the web deletion request URL,
   region age policy, the statutory retention numbers in the Retention
   section, and a Settings entry to reopen the UMP privacy options form (not
   built). Crash reporting wording and the Crashlytics 90 day retention are

@@ -1,4 +1,5 @@
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
+import { isDeletedLudoSubject } from "./deleted-subject";
 import type { LudoEconomyConfig } from "./economy-config";
 import type { LudoEconomyStore } from "./economy-store";
 
@@ -22,7 +23,7 @@ export async function grantFreePlayWinReward(
   const winnerSeat = matchState.winnerOrder[0];
   if (winnerSeat === undefined) return null;
   const winner = matchState.players.find((player) => player.seat === winnerSeat)?.subject;
-  if (!winner || botSubjects.has(winner)) return null;
+  if (!winner || botSubjects.has(winner) || isDeletedLudoSubject(winner)) return null;
   const nowIso = new Date().toISOString();
   const result = await economyStore.claimFreePlayWinWithCap(environment, {
     subject: winner,

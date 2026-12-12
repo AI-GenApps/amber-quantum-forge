@@ -66,13 +66,13 @@ confirm; not designed for children → Families policy does not apply. Declare "
 |---|---|---|---|
 | User IDs (Firebase anonymous UID, account link) | Yes | App functionality, account management | required for online/economy |
 | Name (player nickname) | Yes (user-provided display name) | App functionality | not real name |
-| Email (only if Google account linked) | Yes, optional | Account management | via Google Sign-In |
+| Email (only if Apple or Google account linked) | Yes, optional | Account management | via Sign in with Apple (may be a relay address) or Google Sign-In |
 | Purchase history | Yes | App functionality (grants, restore) | via RevenueCat / Play Billing |
 | App interactions / in-app actions | Yes | Analytics | telemetry events |
 | Crash logs / diagnostics / Firebase installation id | Yes | App functionality / analytics | Firebase Crashlytics (task 27); see `docs-internal/gaming/ludo-data-safety.md` |
 | Device or other IDs (advertising ID) | Yes | Advertising | AdMob rewarded ads |
 | Location, contacts, photos, messages | No | — | — |
-Security: data encrypted in transit (HTTPS). Deletion: provide in-app/URL request path — **TBD** (required).
+Security: data encrypted in transit (HTTPS). Deletion: in-app (Settings, Delete account); web request URL — **TBD** (Play requires one).
 Third parties: Google (Firebase, AdMob, Play Billing), RevenueCat.
 
 ## Ads declaration & consent

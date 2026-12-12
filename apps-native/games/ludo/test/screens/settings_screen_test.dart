@@ -25,6 +25,14 @@ final class _UnavailableFirebaseAuth implements LudoFirebaseAuthGateway {
   Future<LudoFirebaseUser> signInAnonymously() async {
     throw const LudoFirebaseUnavailableException();
   }
+
+  @override
+  Future<LudoFirebaseUser> signInWithCredential(
+    LudoAuthCredential credential,
+  ) => signInAnonymously();
+
+  @override
+  Future<void> signOut() async {}
 }
 
 final class _NoOpGoogleSignIn implements LudoGoogleSignInGateway {
@@ -32,6 +40,9 @@ final class _NoOpGoogleSignIn implements LudoGoogleSignInGateway {
 
   @override
   Future<LudoGoogleSignInResult?> signIn() async => null;
+
+  @override
+  Future<void> signOut() async {}
 }
 
 Widget _wrap(Widget child) =>
@@ -213,27 +224,23 @@ void main() {
     },
   );
 
-  testWidgets(
-    'hides the Google-link panel when no authController is supplied',
-    (tester) async {
-      await tester.pumpWidget(
-        _wrap(
-          SettingsScreen(
-            soundSettings: LudoSoundSettings(),
-            reducedMotion: ReducedMotionSetting(),
-          ),
+  testWidgets('hides the Account section when no authController is supplied', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _wrap(
+        SettingsScreen(
+          soundSettings: LudoSoundSettings(),
+          reducedMotion: ReducedMotionSetting(),
         ),
-      );
+      ),
+    );
 
-      expect(
-        find.byKey(const Key('settings-link-google-account')),
-        findsNothing,
-      );
-    },
-  );
+    expect(find.byKey(const Key('settings-account-status')), findsNothing);
+  });
 
   testWidgets(
-    'tapping "Link Google account" shows the unavailable error when Firebase has no config',
+    'signing in shows the unavailable error when Firebase has no config',
     (tester) async {
       final controller = LudoAuthController(
         gateway: LudoGateway(
@@ -256,17 +263,11 @@ void main() {
         ),
       );
 
-      expect(
-        find.byKey(const Key('settings-link-google-account')),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const Key('settings-link-google-account')));
+      await tester.ensureVisible(find.byKey(const Key('ludo-sign-in-google')));
+      await tester.tap(find.byKey(const Key('ludo-sign-in-google')));
       await tester.pumpAndSettle();
 
-      expect(
-        find.byKey(const Key('settings-link-google-error')),
-        findsOneWidget,
-      );
+      expect(find.byKey(const Key('settings-account-error')), findsOneWidget);
       expect(
         find.text('Online is not available on this build.'),
         findsOneWidget,

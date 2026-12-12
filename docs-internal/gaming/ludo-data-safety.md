@@ -18,7 +18,7 @@ policy text must match these answers) and
 
 | Flow | Source | Data |
 |---|---|---|
-| Guest and Google sign-in | Firebase Auth (`firebase_auth`) | anonymous Firebase UID; email and Google account id only if the player links Google |
+| Guest, Apple and Google sign-in | Firebase Auth (`firebase_auth`), `sign_in_with_apple` (iOS), `google_sign_in` | anonymous Firebase UID; email and provider account id only if the player links Apple or Google |
 | Game session | `POST /api/games/ludo/...` | a game token whose subject is the player id; display name and avatar choice; match commands and results |
 | Wallet and progression | server-authoritative store (task 26b) | coin/diamond balances, ledger entries, XP and level, inventory, daily reward streak |
 | Purchases | RevenueCat SDK (`purchases_flutter`) and Google Play Billing; RevenueCat webhook to the API | store receipts handled by Google and RevenueCat; purchase history (product id, time, order id, refund state) keyed to the player id |
@@ -38,7 +38,7 @@ the advertising ID for ads is.
 | Category / type | Collected | Shared | Optional | Purpose | Notes |
 |---|---|---|---|---|---|
 | Personal info: Name | Yes | No | No | App functionality | player-chosen nickname, not a legal name |
-| Personal info: Email address | Yes | No | Yes | Account management | only when the player links Google |
+| Personal info: Email address | Yes | No | Yes | Account management | only when the player links Apple or Google |
 | Personal info: User IDs | Yes | No | No | App functionality, account management | Firebase UID and game subject |
 | **Financial info: Purchase history** | **Yes** | No | Yes (only if the player buys) | App functionality | product ids, order ids, times, refund state via RevenueCat / Play Billing |
 | Financial info: Payment info | **No** | No | n/a | n/a | card and billing details are handled entirely by Google Play; the app and server never receive them |
@@ -90,9 +90,10 @@ Merged release manifest and resolved dependencies checked on 2026-10-16:
 ## Security practices
 
 - Data is encrypted in transit (HTTPS for API, Firebase and RevenueCat).
-- **Deletion**: a way to request deletion of the account and its data is
-  required by Play. **Not built yet**; the privacy policy names a contact
-  email and the form needs a URL. Tracked in task 29 and
+- **Deletion**: Settings, **Delete account** removes the player's Ludo data;
+  guest sign-ins are deleted, Apple and Google sign-ins are shared with other W3
+  Dev games and removed on request by email (support@games.w3dev.app). Play also
+  requires a web deletion request URL, **still missing**; tracked in task 29 and
   `.agents/games/ludo-vortex/open-questions.md`.
 - Independent security review: No.
 - Committed to the Play Families policy: No (13+, not child-directed).

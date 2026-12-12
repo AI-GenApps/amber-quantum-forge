@@ -35,6 +35,7 @@ import 'package:ludo_rules/ludo_rules.dart' show ludoSeatColors;
 
 import 'ludo_firebase_gateway.dart'
     show
+        LudoAuthCredential,
         LudoFirebaseAuthGateway,
         LudoFirebaseUser,
         LudoGoogleSignInGateway,
@@ -135,27 +136,38 @@ final class _PreviewFirebaseUser implements LudoFirebaseUser {
   bool isAnonymous = true;
 
   @override
+  final Set<String> providerIds = {};
+
+  @override
   Future<String> getIdToken({bool forceRefresh = false}) async =>
       'preview-id-token';
 
   @override
-  Future<LudoFirebaseUser> linkWithGoogleCredential({
-    required String googleIdToken,
-    required String googleAccessToken,
-  }) async {
+  Future<LudoFirebaseUser> linkWithCredential(
+    LudoAuthCredential credential,
+  ) async {
     isAnonymous = false;
+    providerIds.add(credential.provider.providerId);
     return this;
   }
 }
 
 final class _PreviewFirebaseAuthGateway implements LudoFirebaseAuthGateway {
-  final _user = _PreviewFirebaseUser();
+  _PreviewFirebaseUser _user = _PreviewFirebaseUser();
 
   @override
   LudoFirebaseUser? get currentUser => _user;
 
   @override
   Future<LudoFirebaseUser> signInAnonymously() async => _user;
+
+  @override
+  Future<LudoFirebaseUser> signInWithCredential(
+    LudoAuthCredential credential,
+  ) => _user.linkWithCredential(credential);
+
+  @override
+  Future<void> signOut() async => _user = _PreviewFirebaseUser();
 }
 
 final class _PreviewGoogleSignInGateway implements LudoGoogleSignInGateway {
@@ -166,6 +178,9 @@ final class _PreviewGoogleSignInGateway implements LudoGoogleSignInGateway {
         accessToken: 'preview-google-access-token',
         email: 'preview@example.com',
       );
+
+  @override
+  Future<void> signOut() async {}
 }
 
 // ---------------------------------------------------------------------
@@ -279,6 +294,9 @@ final class PreviewLudoTransport implements LudoHttpTransport {
         'tokenType': 'Bearer',
         'user': {'uid': 'preview-guest'},
       });
+    }
+    if (method == 'DELETE' && path == 'api/games/ludo/account') {
+      return _json({'deleted': true});
     }
     if (method == 'POST' && path == 'session') {
       return _json({

@@ -1,5 +1,6 @@
 import type { Context, Hono } from "hono";
 import { isGameEnvironment } from "../validation";
+import { LUDO_SUBSCRIPTION_SYNC_EVENT_TYPE } from "./account-data";
 import type { LudoEnvironment, LudoSession } from "./contracts";
 import { getEconomyConfig } from "./economy-config";
 import type {
@@ -255,7 +256,7 @@ export function registerLudoRevenueCatRoutes(
     if (passEntitlement) {
       const result = await economyStore.processRevenueCatEvent(environment, {
         eventId: `sync:${auth.session.subject}:${passEntitlement.expiresAt ?? "none"}`,
-        eventType: "SYNC_SUBSCRIPTION_ACTIVE",
+        eventType: LUDO_SUBSCRIPTION_SYNC_EVENT_TYPE,
         productId: passEntitlement.productId,
         subject: auth.session.subject,
         now,

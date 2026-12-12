@@ -777,6 +777,9 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
   /// affordance's "coming soon" degradation.
   LudoWalletState? _derivedWallet;
 
+  /// The controller whose player changes this screen follows.
+  LudoAuthController? _watchedAuth;
+
   /// Task 26h: derived alongside [_derivedWallet] from the same online
   /// client; used only when [widget.dailyReward] was not supplied.
   LudoDailyRewardState? _derivedDailyReward;
@@ -806,6 +809,8 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     }
     if (widget.onlineClient == null) {
       _clientLoad = _loadOnlineClient();
+    } else {
+      _watchPlayerChanges(widget.onlineClient!);
     }
     // Task 26e: refresh the cached wallet/level snapshot on lobby entry
     // (this screen's own foreground-equivalent — the lobby is what a
@@ -835,6 +840,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _watchedAuth?.playerChanges.removeListener(_handlePlayerChange);
     LudoDeepLinkRouter.instance.register(null);
     super.dispose();
   }
@@ -1002,12 +1008,31 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     _handleInviteRoomCode(pending);
   }
 
+  void _watchPlayerChanges(LudoOnlineClient client) {
+    final auth = client.authController;
+    if (identical(auth, _watchedAuth)) return;
+    _watchedAuth?.playerChanges.removeListener(_handlePlayerChange);
+    _watchedAuth = auth..playerChanges.addListener(_handlePlayerChange);
+  }
+
+  /// Another player took over (switch, sign out, account deletion): drop what
+  /// the lobby shows about the previous one and load theirs.
+  void _handlePlayerChange() {
+    if (!mounted) return;
+    _wallet?.reset();
+    _dailyReward?.reset();
+    setState(() => _activeOnlineMatch = null);
+    _refreshEconomy();
+    unawaited(_refreshActiveOnlineMatch());
+  }
+
   /// Task 26e: builds [_derivedWallet] from [client]'s gateway/auth
   /// controller and kicks off its first [LudoWalletState.refresh] — a
   /// no-op when [widget.wallet] was explicitly supplied, or when [client]
   /// itself is `null` (no online client resolved).
   void _deriveWalletFrom(LudoOnlineClient? client) {
     if (client == null) return;
+    _watchPlayerChanges(client);
     var wallet = widget.wallet;
     if (wallet == null) {
       wallet = LudoWalletState(
