@@ -24,7 +24,9 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
   /// source's stream, a resume refetch, a post-command refresh): queues it
   /// and drains the queue serially so two views never animate at once.
   void _applyOnlineView(LudoMatchView view) {
-    if (!mounted) return;
+    // Once quitting, the view that reports our own forfeit must not push the
+    // results screen over the board the player is leaving.
+    if (!mounted || _quitting) return;
     final queued = _queuedView;
     if (queued != null) {
       final incomingAt = DateTime.tryParse(view.matchState.updatedAt);
@@ -120,6 +122,7 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
           );
 
     _noteEvents(replayEvents);
+    _noteDepartures(view, watermark: watermark);
     setState(() {
       _state = engineState;
       _turnDeadline = _parseDeadline(view.matchState.deadlineAt);
@@ -141,7 +144,8 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     // a local match's own finishing move does — `_maybeNavigateToResults`
     // is idempotent (`_matchFinishedRecorded`), so a later state-source
     // emission after this screen already navigated away is a safe no-op.
-    if (_maybeNavigateToResults()) return;
+    // Quit may have been tapped while the animation above was running.
+    if (_quitting || _maybeNavigateToResults()) return;
     _maybeTurnAlert();
     // A match the server ended without the engine reaching `finished` (an
     // abandoned match, a status-only finish) has no results to show: leave
@@ -168,6 +172,7 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
   /// command until a newer state has actually been applied (so the stale
   /// pre-command state can never accept a second command).
   bool get _onlineInputBlocked =>
+      _quitting ||
       _boardBusy ||
       _commandInFlight ||
       (_awaitingBaseline != null && _awaitingBaseline == (_lastViewKey ?? ''));
@@ -320,36 +325,71 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     });
   }
 
-  /// Quit for an online match: never blocks and never traps the player.
-  ///
-  /// The surrender/claim-timeout command is sent fire-and-forget through
-  /// [LudoOnlineMatchSession.quit]; its outcome (accepted, rejected because
-  /// the match already ended, 5xx, transport failure) is ignored, because
-  /// the server rejects every command on a non-active match and keeping the
-  /// player on a stale board would leave Quit doing nothing. The board is
-  /// then popped immediately, unless [_maybeNavigateToResults] already
-  /// replaced this screen with [ResultsScreen].
-  void _quitOnlineMatch() {
-    final online = widget.onlineMatch!;
-    final navigator = Navigator.of(context);
-    final currentPlayerIndex = _state.currentPlayerIndex;
-    final turnDeadline = _turnDeadline;
-    try {
-      unawaited(
-        online
-            .quit(
-              currentPlayerIndex: currentPlayerIndex,
-              turnDeadline: turnDeadline,
-            )
-            .catchError((Object _) {
-              // Best-effort notification only (see above).
-            }),
+  /// Quit for an online match: forfeits server-side, then leaves. The board
+  /// stays up (input blocked, "Leaving match...") until the server answers
+  /// or [ludoSurrenderTimeout] passes, so the lobby behind it is re-read
+  /// after the forfeit; an unreachable server never traps the player, and
+  /// [LudoOnlineMatchSession.quit] keeps retrying after the board is gone.
+  Future<void> _quitOnlineMatch() async {
+    if (_quitting || _matchFinishedRecorded) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    _autoMoveTimer?.cancel();
+    setState(() => _quitting = true);
+    final delivered = await widget.onlineMatch!.quit();
+    if (!mounted) return;
+    if (!delivered) {
+      messenger?.showSnackBar(
+        const SnackBar(
+          key: Key('surrender-pending-notice'),
+          content: Text(
+            "Couldn't reach the server. We'll keep trying to forfeit your "
+            'match.',
+          ),
+          duration: Duration(seconds: 4),
+        ),
       );
-    } on Object {
-      // A synchronous throw must not stop the player from leaving either.
     }
-    if (_matchFinishedRecorded) return;
-    unawaited(navigator.maybePop());
+    _leaveBoard();
+  }
+
+  /// Pops this board and anything above it (the pause dialog, Settings).
+  /// Uses `pop`, which the board's [PopScope] does not block.
+  void _leaveBoard() {
+    if (!mounted) return;
+    final route = ModalRoute.of(context);
+    if (route == null || route.isFirst) return;
+    Navigator.of(context)
+      ..popUntil((other) => other == route)
+      ..pop();
+  }
+
+  /// Tells the player who just left (quit, or timed out for good): a pill
+  /// while the match plays on, a snack bar when that ended it, so it is
+  /// still readable over the results screen. Each seat is announced once
+  /// (the server can repeat a forfeited seat's event), and seats already
+  /// gone in the first view are not announced at all.
+  void _noteDepartures(LudoMatchView view, {required int? watermark}) {
+    final names = <String>[];
+    for (final event in view.recentEvents) {
+      if (event is! LudoSeatForfeitedEvent) continue;
+      if (!_departedSeats.add(event.seat)) continue;
+      if (watermark == null || event.sequence <= watermark) continue;
+      if (event.seat == widget.onlineMatch!.localSeat) continue;
+      names.add(widget.seatIdentities[event.seat].name);
+    }
+    if (names.isEmpty) return;
+    final message = '${names.join(' and ')} left the match';
+    if (view.matchState.status == ludo_wire.LudoMatchStatus.active) {
+      _showOnlineNotice(message);
+      return;
+    }
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(
+        key: const Key('seat-left-notice'),
+        content: Text(message),
+        duration: const Duration(seconds: 3),
+      ),
+    );
   }
 
   /// Leaves a board whose server match is terminal ([ludo_wire.
@@ -359,7 +399,7 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
   /// is shown through the app-level [ScaffoldMessenger] so it outlives this
   /// route.
   void _leaveEndedMatch() {
-    if (_endedMatchHandled || !mounted) return;
+    if (_endedMatchHandled || _quitting || !mounted) return;
     _endedMatchHandled = true;
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       const SnackBar(
@@ -368,6 +408,6 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
         duration: Duration(seconds: 3),
       ),
     );
-    unawaited(Navigator.of(context).maybePop());
+    _leaveBoard();
   }
 }

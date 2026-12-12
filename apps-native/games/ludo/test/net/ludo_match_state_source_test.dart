@@ -648,117 +648,97 @@ void main() {
   });
 
   group('LudoOnlineMatchSession.quit', () {
-    test('surrenders when it is the local seat\'s own turn', () async {
-      final transport = QueueLudoTransport({
-        'POST matches/match-1/commands': [
-          jsonResponse({
-            'match_state': _fixture['match_state'],
-            'idempotent': false,
-          }),
-        ],
-      });
+    const commands = 'POST matches/match-1/commands';
+
+    LudoHttpResponse ok() => jsonResponse({
+      'match_state': _fixture['match_state'],
+      'idempotent': false,
+    });
+    LudoHttpResponse refused(int status) => jsonResponse(
+      ludoFixtureError('ludo_wrong_phase', statusCode: status),
+      statusCode: status,
+    );
+
+    LudoOnlineMatchSession session(QueueLudoTransport transport) {
       final gateway = LudoGateway(config: _config(), transport: transport);
-      final fallback = PollingMatchStateSource(
-        gateway: gateway,
-        matchId: 'match-1',
-        gameToken: 'game-token',
-        pollInterval: const Duration(minutes: 5),
-      );
       final session = LudoOnlineMatchSession(
         gateway: gateway,
         matchId: 'match-1',
         gameToken: 'game-token',
         localSeat: 0,
-        stateSource: fallback,
+        stateSource: PollingMatchStateSource(
+          gateway: gateway,
+          matchId: 'match-1',
+          gameToken: 'game-token',
+          pollInterval: const Duration(minutes: 5),
+        ),
       );
       addTearDown(session.dispose);
+      return session;
+    }
 
-      await session.quit(
-        currentPlayerIndex: 0,
-        turnDeadline: DateTime.now().add(const Duration(seconds: 30)),
-      );
+    List<Map<String, Object?>> sent(QueueLudoTransport transport) => [
+      for (final request in transport.requests)
+        if (request.$1 == commands) request.$2 as Map<String, Object?>,
+    ];
 
-      final sent = transport.requests.singleWhere(
-        (r) => r.$1 == 'POST matches/match-1/commands',
-      );
-      final body = sent.$2 as Map<String, Object?>;
-      expect(body['type'], 'surrender');
+    test('sends surrender and reports it delivered', () async {
+      final transport = QueueLudoTransport({
+        commands: [ok()],
+      });
+
+      expect(await session(transport).quit(), isTrue);
+
+      expect(sent(transport).single['type'], 'surrender');
+      expect(sent(transport).single['match_id'], 'match-1');
     });
 
-    test('claims the opponent\'s timeout when it is not the local seat\'s '
-        'turn and their deadline already passed', () async {
-      final transport = QueueLudoTransport({
-        'POST matches/match-1/commands': [
-          jsonResponse({
-            'match_state': _fixture['match_state'],
-            'idempotent': false,
-          }),
-        ],
+    for (final status in [403, 404, 409, 422]) {
+      test('a $status refusal is final: nothing left to forfeit', () async {
+        final transport = QueueLudoTransport({
+          commands: [refused(status)],
+        });
+
+        final delivered = await session(transport)
+            .quit(retryDelays: const [Duration.zero]);
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+
+        expect(delivered, isTrue);
+        expect(sent(transport), hasLength(1));
       });
-      final gateway = LudoGateway(config: _config(), transport: transport);
-      final fallback = PollingMatchStateSource(
-        gateway: gateway,
-        matchId: 'match-1',
-        gameToken: 'game-token',
-        pollInterval: const Duration(minutes: 5),
-      );
-      final session = LudoOnlineMatchSession(
-        gateway: gateway,
-        matchId: 'match-1',
-        gameToken: 'game-token',
-        localSeat: 0,
-        stateSource: fallback,
-      );
-      addTearDown(session.dispose);
+    }
 
-      await session.quit(
-        currentPlayerIndex: 1,
-        turnDeadline: DateTime.now().subtract(const Duration(seconds: 5)),
-      );
+    for (final status in [401, 429, 503]) {
+      test('a $status is retried with the same idempotency key', () async {
+        final transport = QueueLudoTransport({
+          commands: [refused(status), refused(status), ok()],
+        });
 
-      final sent = transport.requests.singleWhere(
-        (r) => r.$1 == 'POST matches/match-1/commands',
-      );
-      final body = sent.$2 as Map<String, Object?>;
-      expect(body['type'], 'claim_timeout');
-    });
+        final delivered = await session(transport).quit(
+          retryDelays: const [Duration.zero, Duration.zero, Duration.zero],
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 50));
 
-    test('surrenders (not claim_timeout) when it is not the local seat\'s '
-        'turn but their deadline has not passed yet', () async {
-      final transport = QueueLudoTransport({
-        'POST matches/match-1/commands': [
-          jsonResponse({
-            'match_state': _fixture['match_state'],
-            'idempotent': false,
-          }),
-        ],
+        expect(delivered, isFalse);
+        expect(sent(transport), hasLength(3), reason: 'stops once delivered');
+        expect(
+          sent(transport).map((body) => body['idempotency_key']).toSet(),
+          hasLength(1),
+        );
       });
-      final gateway = LudoGateway(config: _config(), transport: transport);
-      final fallback = PollingMatchStateSource(
-        gateway: gateway,
-        matchId: 'match-1',
-        gameToken: 'game-token',
-        pollInterval: const Duration(minutes: 5),
-      );
-      final session = LudoOnlineMatchSession(
-        gateway: gateway,
-        matchId: 'match-1',
-        gameToken: 'game-token',
-        localSeat: 0,
-        stateSource: fallback,
-      );
-      addTearDown(session.dispose);
+    }
 
-      await session.quit(
-        currentPlayerIndex: 1,
-        turnDeadline: DateTime.now().add(const Duration(seconds: 30)),
-      );
+    test('retries still run after the session is disposed', () async {
+      final transport = QueueLudoTransport({
+        commands: [refused(503), ok()],
+      });
+      final quitting = session(transport);
 
-      final sent = transport.requests.singleWhere(
-        (r) => r.$1 == 'POST matches/match-1/commands',
-      );
-      final body = sent.$2 as Map<String, Object?>;
-      expect(body['type'], 'surrender');
+      await quitting.quit(retryDelays: const [Duration(milliseconds: 10)]);
+      quitting.dispose();
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+
+      expect(sent(transport), hasLength(2));
     });
   });
 }

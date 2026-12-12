@@ -42,6 +42,7 @@ import '../game/ludo_token_component.dart'
 import '../net/ludo_auth_controller.dart';
 import '../net/ludo_engine_state_codec.dart';
 import '../net/ludo_event_mapper.dart';
+import '../net/ludo_event_models.dart' show LudoSeatForfeitedEvent;
 import '../net/ludo_gateway.dart';
 import '../net/ludo_match_models.dart' as ludo_wire;
 import '../net/ludo_match_state_source.dart';
@@ -401,6 +402,12 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   /// terminal-status view arrives (stream plus poll).
   bool _endedMatchHandled = false;
 
+  /// `true` from a confirmed online Quit until the board is popped.
+  bool _quitting = false;
+
+  /// Online seats already known to have left (see [_noteDepartures]).
+  final Set<int> _departedSeats = {};
+
   @override
   void initState() {
     super.initState();
@@ -722,24 +729,44 @@ class _GameBoardScreenState extends State<GameBoardScreen>
       dicePosition: _dicePositionSetting,
       telemetry: _telemetry,
       wallet: widget.walletState,
+      forfeitsOnQuit: _isOnline,
       onQuit: widget.onQuit ?? _defaultOnQuit,
     );
   }
 
   /// The Quit action's default effect when the caller supplies no
-  /// [GameBoardScreen.onQuit] override. Quit always leaves the board
-  /// locally: a local match pops immediately, and an online match pops
-  /// without waiting on the server — see [_quitOnlineMatch].
+  /// [GameBoardScreen.onQuit] override. A local match pops immediately; an
+  /// online match is forfeited first — see [_quitOnlineMatch].
   void _defaultOnQuit() {
     if (widget.onlineMatch == null) {
       Navigator.of(context).maybePop();
       return;
     }
-    _quitOnlineMatch();
+    unawaited(_quitOnlineMatch());
+  }
+
+  /// Whether leaving the board would abandon a live online match, which only
+  /// Quit may do: system back and the swipe gesture open the pause dialog.
+  bool get _backNeedsQuit =>
+      _isOnline &&
+      !_matchUnavailable &&
+      !_endedMatchHandled &&
+      _state.phase != LudoMatchPhase.finished;
+
+  void _onBoardPop(bool didPop, Object? result) {
+    if (!didPop && !_quitting) _openPauseDialog();
   }
 
   @override
   Widget build(BuildContext context) {
+    return PopScope<Object?>(
+      canPop: !_backNeedsQuit,
+      onPopInvokedWithResult: _onBoardPop,
+      child: _buildScaffold(),
+    );
+  }
+
+  Widget _buildScaffold() {
     return Scaffold(
       backgroundColor: LudoThemeTokens.backgroundDeepBlue,
       body: Stack(
@@ -751,9 +778,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
             child: Stack(
               children: [
                 if (widget.onlineMatch != null && _matchUnavailable)
-                  _MatchUnavailablePill(
-                    onLeave: () => Navigator.of(context).maybePop(),
-                  )
+                  _MatchUnavailablePill(onLeave: _leaveBoard)
                 else if (widget.onlineMatch != null &&
                     (!_connected || _commandOffline))
                   const LudoReconnectingBanner(),
@@ -765,6 +790,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
               ],
             ),
           ),
+          if (_quitting) const _LeavingMatchOverlay(),
         ],
       ),
     );

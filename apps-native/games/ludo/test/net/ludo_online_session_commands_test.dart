@@ -151,7 +151,7 @@ void main() {
 
       await session.rollDice(idempotencyKey: 'a');
       await session.moveToken(tokenId: 0, idempotencyKey: 'b');
-      await session.quit(currentPlayerIndex: 0, turnDeadline: null);
+      await session.quit();
 
       expect(transport.requests.map((r) => r.$3), [
         'Bearer minted-1',

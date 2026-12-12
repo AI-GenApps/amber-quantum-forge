@@ -356,3 +356,20 @@ class _MatchUnavailablePill extends StatelessWidget {
     );
   }
 }
+
+/// Covers the board while an online Quit is being sent to the server.
+class _LeavingMatchOverlay extends StatelessWidget {
+  const _LeavingMatchOverlay();
+
+  @override
+  Widget build(BuildContext context) {
+    return const Stack(
+      key: Key('leaving-match-overlay'),
+      fit: StackFit.expand,
+      children: [
+        ModalBarrier(dismissible: false, color: Colors.black54),
+        LudoNoticePill(message: 'Leaving match...'),
+      ],
+    );
+  }
+}

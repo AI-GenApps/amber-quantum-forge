@@ -20,6 +20,7 @@ import 'dart:async';
 import 'ludo_command_models.dart';
 import 'ludo_firebase_gateway.dart' show ludoFirestoreAvailable, ludoFirestore;
 import 'ludo_gateway.dart';
+import 'ludo_net_log.dart';
 import 'ludo_session_models.dart' show LudoMatchView;
 import 'ludo_wire_json.dart' show LudoApiException;
 
@@ -411,11 +412,21 @@ LudoMatchStateSource createLudoMatchStateSource({
   );
 }
 
+/// How long Quit waits for the server before leaving the board anyway.
+const ludoSurrenderTimeout = Duration(seconds: 4);
+
+/// The background retries of a surrender the server could not be given.
+const ludoSurrenderRetryDelays = [
+  Duration(seconds: 2),
+  Duration(seconds: 5),
+  Duration(seconds: 15),
+  Duration(seconds: 30),
+];
+
 /// Everything `game_board_screen.dart` needs to drive an online match
 /// beyond the state stream itself: enough gateway/identity plumbing to send
 /// the local seat's `roll_dice`/`move_token` commands (M1) and the
-/// surrender/claim-timeout command task 09 deferred to this task's
-/// `PauseQuitDialog.onQuit` wiring.
+/// `surrender` that `PauseQuitDialog.onQuit` sends.
 final class LudoOnlineMatchSession {
   LudoOnlineMatchSession({
     required this.gateway,
@@ -486,35 +497,60 @@ final class LudoOnlineMatchSession {
     );
   }
 
-  /// Called from the pause/quit dialog's Quit action for an online match.
-  /// Claims the opponent's timeout if it is *not* the local seat's turn
-  /// and that turn's server deadline has already passed (ending the match
-  /// in the local player's favor rather than framing it as their own
-  /// surrender); sends an outright surrender otherwise. Takes only the
-  /// primitives it needs (rather than a whole match-state object) because
-  /// the caller's own state is shaped by whichever engine renders the
-  /// board (`ludo_rules`'s `LudoMatchState`, not this library's wire DTO).
-  Future<void> quit({
-    required int currentPlayerIndex,
-    required DateTime? turnDeadline,
+  /// Forfeits the local seat (`surrender`), for the pause dialog's Quit. Any
+  /// turn, any phase: the server applies what is already due first, so an
+  /// opponent's expired turn still counts before the forfeit does.
+  ///
+  /// Returns `true` once the server has answered: it accepted, or refused
+  /// because there is nothing left to forfeit. Returns `false` if it could
+  /// not be reached within [timeout]; the surrender is then retried in the
+  /// background with the same idempotency key, after each of [retryDelays],
+  /// while the app stays alive. Never throws, and survives [dispose]. If the
+  /// app is killed first, the server's turn timeouts take over.
+  Future<bool> quit({
+    Duration timeout = ludoSurrenderTimeout,
+    List<Duration> retryDelays = ludoSurrenderRetryDelays,
   }) async {
-    final opponentTurnExpired =
-        currentPlayerIndex != localSeat &&
-        turnDeadline != null &&
-        DateTime.now().isAfter(turnDeadline);
-    final command = opponentTurnExpired
-        ? LudoClaimTimeoutCommand(
-            idempotencyKey: ludoNewIdempotencyKey('ludo-quit'),
-            matchId: matchId,
-          )
-        : LudoSurrenderCommand(
-            idempotencyKey: ludoNewIdempotencyKey('ludo-quit'),
-            matchId: matchId,
-          );
-    await gateway.sendCommand(
-      command: command,
-      gameToken: await currentGameToken(),
-    );
+    final key = ludoNewIdempotencyKey('ludo-quit');
+    if (await _trySurrender(key, timeout)) return true;
+    unawaited(_retrySurrender(key, timeout, retryDelays));
+    return false;
+  }
+
+  Future<void> _retrySurrender(
+    String key,
+    Duration timeout,
+    List<Duration> delays,
+  ) async {
+    for (final delay in delays) {
+      await Future<void>.delayed(delay);
+      if (await _trySurrender(key, timeout)) return;
+    }
+    ludoNetLog('state surrender-undelivered match=$matchId');
+  }
+
+  /// One attempt; `true` when there is no point in sending it again.
+  Future<bool> _trySurrender(String key, Duration timeout) async {
+    Future<void> send() async {
+      await gateway.sendCommand(
+        command: LudoSurrenderCommand(idempotencyKey: key, matchId: matchId),
+        gameToken: await currentGameToken(),
+      );
+    }
+
+    try {
+      await send().timeout(timeout);
+      return true;
+    } on LudoApiException catch (error) {
+      final status = error.statusCode;
+      ludoNetLog('state surrender-refused match=$matchId status=$status');
+      return status >= 400 &&
+          status < 500 &&
+          !const {401, 408, 429}.contains(status);
+    } on Object catch (error) {
+      ludoNetLog('state surrender-failed ${error.runtimeType}');
+      return false;
+    }
   }
 
   void dispose() => stateSource.dispose();

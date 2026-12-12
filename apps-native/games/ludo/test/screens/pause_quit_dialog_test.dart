@@ -119,10 +119,15 @@ void main() {
   // 320x568), cropping Resume/Quit. The body now scrolls above a fixed
   // Resume/Quit footer.
   for (final size in const [Size(320, 568), Size(360, 640)]) {
-    for (final scale in const [1.0, 1.3]) {
+    for (final (scale, online) in const [
+      (1.0, false),
+      (1.3, false),
+      (1.0, true),
+      (1.3, true),
+    ]) {
       testWidgets(
         'fits ${size.width.toInt()}x${size.height.toInt()} with system bars '
-        'at ${scale}x text; Resume/Quit stay reachable',
+        'at ${scale}x text (online: $online); Resume/Quit stay reachable',
         (tester) async {
           tester.view.physicalSize = size;
           tester.view.devicePixelRatio = 1;
@@ -145,6 +150,7 @@ void main() {
                           soundSettings: LudoSoundSettings(),
                           reducedMotion: ReducedMotionSetting(),
                           boardLayout: LudoBoardLayoutSetting(),
+                          forfeitsOnQuit: online,
                           onQuit: () => quit++,
                         ),
                         child: const Text('open'),
@@ -159,6 +165,10 @@ void main() {
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
 
+          expect(
+            find.text(ludoQuitForfeitWarning),
+            online ? findsOneWidget : findsNothing,
+          );
           // Resume and Quit are fully on screen and tappable without any
           // scrolling.
           final screen = Offset.zero & size;

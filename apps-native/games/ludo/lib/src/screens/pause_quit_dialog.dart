@@ -6,13 +6,11 @@
 /// same session.
 ///
 /// Quitting a local match ends it immediately with no penalty. Quitting an
-/// online match always leaves the board locally: `GameBoardScreen.
-/// _defaultOnQuit` pops at once and only notifies the server on a
-/// best-effort, fire-and-forget basis (`LudoOnlineMatchSession.quit` in
-/// `../net/ludo_match_state_source.dart`), so an unreachable or rejecting
-/// server can never trap the player on the board. This dialog exposes a
-/// single [onQuit] callback the caller supplies — it never hardcodes forfeit
-/// logic itself, local or online.
+/// online match forfeits it (`LudoOnlineMatchSession.quit` in
+/// `../net/ludo_match_state_source.dart`), which this dialog says above Quit
+/// when [PauseQuitDialog.forfeitsOnQuit] is set. It exposes a single
+/// [onQuit] callback the caller supplies — it never hardcodes forfeit logic
+/// itself, local or online.
 library;
 
 import 'package:flutter/material.dart';
@@ -32,6 +30,10 @@ import 'settings_screen.dart';
 
 const _minTapTarget = 48.0;
 
+/// What Quit costs in an online match.
+const ludoQuitForfeitWarning =
+    'Quitting forfeits this online match. Any coins you staked on it are lost.';
+
 /// Shows the pause/quit dialog. Returns once the dialog is dismissed
 /// (Resume, Quit, or barrier tap).
 Future<void> showPauseQuitDialog(
@@ -44,6 +46,7 @@ Future<void> showPauseQuitDialog(
   LudoWalletState? wallet,
   LudoBoardLayoutSetting? boardLayout,
   LudoDicePositionSetting? dicePosition,
+  bool forfeitsOnQuit = false,
 }) {
   return showDialog<void>(
     context: context,
@@ -55,6 +58,7 @@ Future<void> showPauseQuitDialog(
       wallet: wallet,
       boardLayout: boardLayout,
       dicePosition: dicePosition,
+      forfeitsOnQuit: forfeitsOnQuit,
       onQuit: onQuit,
     ),
   );
@@ -72,6 +76,7 @@ class PauseQuitDialog extends StatelessWidget {
     this.wallet,
     this.boardLayout,
     this.dicePosition,
+    this.forfeitsOnQuit = false,
   });
 
   final LudoSoundSettings soundSettings;
@@ -104,6 +109,10 @@ class PauseQuitDialog extends StatelessWidget {
   /// [SettingsScreen]'s. `null` (the default) resolves a fresh production
   /// [LudoTelemetry].
   final LudoTelemetry? telemetry;
+
+  /// Whether quitting forfeits an online match, adding
+  /// [ludoQuitForfeitWarning] next to the Quit button.
+  final bool forfeitsOnQuit;
 
   /// Invoked exactly once when Quit is tapped, after the dialog closes
   /// itself. The caller decides what quitting actually does (end a local
@@ -250,6 +259,15 @@ class PauseQuitDialog extends StatelessWidget {
               ),
             ),
             const SizedBox(height: LudoThemeTokens.spaceSm),
+            if (forfeitsOnQuit) ...[
+              Text(
+                ludoQuitForfeitWarning,
+                key: const Key('pause-dialog-forfeit-warning'),
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: LudoThemeTokens.spaceSm),
+            ],
             Semantics(
               button: true,
               label: 'Quit',
