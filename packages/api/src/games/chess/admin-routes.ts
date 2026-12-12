@@ -25,7 +25,8 @@ import { FirebaseClaimAdminAuthorizer, type LudoAdminAuthorizer } from "../ludo/
 import { ChessError } from "./errors";
 import { configuredChessService } from "./routes";
 import type { ChessService } from "./service";
-import { asObject, parseNickname } from "./validation";
+import { parseUsername } from "./username";
+import { asObject } from "./validation";
 
 /** Firebase custom claim that authorizes ONLY the chess admin routes. */
 export const CHESS_DEBUG_ADMIN_CLAIM = "chess_debug_admin";
@@ -126,10 +127,13 @@ export function createChessAdminRoutes(dependencies: ChessAdminRouteDependencies
     }
     const body = asObject(raw);
     const handle = parseHandle(body);
-    const nickname = parseNickname({ nickname: body.nickname ?? `Test ${handle}`.slice(0, 20) });
+    const nickname = parseUsername(
+      { nickname: body.nickname ?? `Test_${handle.replace(/-/g, "_")}`.slice(0, 20) },
+      "other",
+    );
     const uid = `${TEST_PLAYER_UID_PREFIX}${handle}`;
     const session = await provisionSession(uid, nickname);
-    const profile = await service.setNickname(uid, { nickname });
+    const profile = await service.setNickname(uid, { nickname }, "other");
     console.info(JSON.stringify({ event: "chess_admin_test_player", admin, uid }));
     return c.json({ uid, handle, profile, ...session });
   });

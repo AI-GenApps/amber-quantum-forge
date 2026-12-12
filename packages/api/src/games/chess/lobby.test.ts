@@ -208,29 +208,22 @@ describe("quick match", () => {
 });
 
 describe("profile", () => {
-  it("auto-creates a profile with a default nickname and lets the player rename", async () => {
+  it("auto-creates a profile with a default username and lets the player rename", async () => {
     const h = harness();
     const profile = await h.service.getProfile("firebase-uid-1");
     expect(profile).toMatchObject({ rating: 1200, games: 0, provisional: true });
-    expect(profile.nickname).toMatch(/^Player\d{4}$/);
-    const renamed = await h.service.setNickname("firebase-uid-1", { nickname: "  Shah  Mat " });
-    expect(renamed.nickname).toBe("Shah Mat");
-    await expect(h.service.setNickname("firebase-uid-1", { nickname: "x" })).rejects.toMatchObject({
-      code: "chess_invalid_request",
-    });
+    expect(profile.nickname).toMatch(/^player\d{4}$/);
+    const renamed = await h.service.setNickname("firebase-uid-1", { nickname: "  Shah_Mat " });
+    expect(renamed.nickname).toBe("Shah_Mat");
     // Three characters is the shortest allowed, two is not (the client enforces the same range).
-    await expect(h.service.setNickname("firebase-uid-1", { nickname: "ab" })).rejects.toMatchObject(
-      {
-        code: "chess_invalid_request",
-      },
-    );
+    for (const nickname of ["x", "ab", "<script>", "Shah Mat", "_abc", "Zoë1"]) {
+      await expect(h.service.setNickname("firebase-uid-1", { nickname })).rejects.toMatchObject({
+        status: 400,
+        code: "invalid_username",
+      });
+    }
     expect((await h.service.setNickname("firebase-uid-1", { nickname: "abc" })).nickname).toBe(
       "abc",
     );
-    await expect(
-      h.service.setNickname("firebase-uid-1", { nickname: "<script>" }),
-    ).rejects.toMatchObject({
-      code: "chess_invalid_request",
-    });
   });
 });

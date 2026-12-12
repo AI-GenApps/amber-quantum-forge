@@ -122,7 +122,7 @@ describe("POST /games/chess/admin/players", () => {
     const { createPlayer, h } = build();
     const res = await createPlayer(await token(ADMIN), {
       handle: "Tester_1",
-      nickname: "Robo Rival",
+      nickname: "RookBot",
     });
     expect(res.status).toBe(200);
     expect(res.json.uid).toBe("chess-test:tester_1");
@@ -130,9 +130,9 @@ describe("POST /games/chess/admin/players", () => {
     expect(res.json.tokenType).toBe("Bearer");
     expect(res.json.expiresIn).toBe(21600);
     expect(typeof res.json.refreshToken).toBe("string");
-    expect(res.json.profile).toMatchObject({ uid: "chess-test:tester_1", nickname: "Robo Rival" });
-    expect(provisionSession).toHaveBeenCalledWith("chess-test:tester_1", "Robo Rival");
-    expect((await h.service.getProfile("chess-test:tester_1")).nickname).toBe("Robo Rival");
+    expect(res.json.profile).toMatchObject({ uid: "chess-test:tester_1", nickname: "RookBot" });
+    expect(provisionSession).toHaveBeenCalledWith("chess-test:tester_1", "RookBot");
+    expect((await h.service.getProfile("chess-test:tester_1")).nickname).toBe("RookBot");
   });
 
   it("defaults the nickname and reuses the player on a second call", async () => {
@@ -140,7 +140,7 @@ describe("POST /games/chess/admin/players", () => {
     const first = await createPlayer(await token(ADMIN), { handle: "bot" });
     const second = await createPlayer(await token(ADMIN), { handle: "bot" });
     expect(first.json.uid).toBe(second.json.uid);
-    expect(first.json.profile.nickname).toBe("Test bot");
+    expect(first.json.profile.nickname).toBe("Test_bot");
     expect(second.json.profile.rating).toBe(first.json.profile.rating);
   });
 
@@ -155,12 +155,15 @@ describe("POST /games/chess/admin/players", () => {
       { handle: "x".repeat(33) },
       { handle: "-lead" },
       { handle: 7 },
-      { handle: "ok", nickname: "x" },
-      { handle: "ok", nickname: "<b>bold</b>" },
     ]) {
       const res = await createPlayer(bearer, body);
       expect(res.status, JSON.stringify(body)).toBe(400);
       expect(res.json.error.code).toBe("chess_invalid_request");
+    }
+    for (const nickname of ["x", "<b>bold</b>", "Robo Rival", "guest_rook"]) {
+      const res = await createPlayer(bearer, { handle: "ok", nickname });
+      expect(res.status, nickname).toBe(400);
+      expect(res.json.error.code).toBe("invalid_username");
     }
     expect(provisionSession).not.toHaveBeenCalled();
   });

@@ -53,28 +53,6 @@ export const parseHostColor = (body: Record<string, unknown>): ChessHostColor =>
   throw invalid("color must be white, black or random");
 };
 
-const FORBIDDEN_NICKNAME_CHARS = "<>&\"'`/\\";
-
-/** Any script is welcome; control characters and markup/quote characters are not. */
-const isPlainText = (text: string): boolean => {
-  for (let i = 0; i < text.length; i++) {
-    const code = text.charCodeAt(i);
-    if (code < 32 || code === 127 || FORBIDDEN_NICKNAME_CHARS.includes(text.charAt(i)))
-      return false;
-  }
-  return true;
-};
-
-export const parseNickname = (body: Record<string, unknown>): string => {
-  if (typeof body.nickname !== "string") throw invalid("nickname is required");
-  const nickname = body.nickname.trim().replace(/\s+/g, " ");
-  const length = Array.from(nickname).length;
-  if (length < 3 || length > 20 || !isPlainText(nickname)) {
-    throw invalid("nickname must be 3-20 characters without control characters or <>&\"'/\\");
-  }
-  return nickname;
-};
-
 export interface MoveInput {
   clientMoveId: string;
   uci: string;

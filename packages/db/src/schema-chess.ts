@@ -34,6 +34,11 @@ export const chessPlayers = pgTable(
     check("chess_players_rating_check", sql`"rating" >= 100`),
     check("chess_players_games_check", sql`"games" >= 0`),
     index("chess_players_rating_idx").on(table.rating),
+    // Usernames are unique case-insensitively among live players; anonymised (deleted) ones all
+    // share "Deleted player" and are excluded.
+    uniqueIndex("chess_players_nickname_live_idx")
+      .on(sql`lower(${table.nickname})`)
+      .where(sql`${table.uid} NOT LIKE 'deleted:%'`),
   ],
 );
 

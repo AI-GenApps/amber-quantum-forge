@@ -5,13 +5,13 @@ import { createChessCronRoutes } from "./cron-routes";
 import { createChessRoutes } from "./routes";
 import { harness } from "./test-helpers";
 
-const token = (uid: string) =>
+const token = (uid: string, provider = "anonymous") =>
   signAccessToken({
     sub: uid,
     uid,
     email: null,
     emailVerified: false,
-    provider: "anonymous",
+    provider,
     admin: false,
   });
 
@@ -23,9 +23,15 @@ function build() {
     "/games/chess/cron",
     createChessCronRoutes({ service: h.service, cronSecret: "s3cret" }),
   );
-  const call = async (uid: string | null, method: string, path: string, body?: unknown) => {
+  const call = async (
+    uid: string | null,
+    method: string,
+    path: string,
+    body?: unknown,
+    provider?: string,
+  ) => {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (uid) headers.Authorization = `Bearer ${await token(uid)}`;
+    if (uid) headers.Authorization = `Bearer ${await token(uid, provider)}`;
     const res = await app.request(`/games/chess${path}`, {
       method,
       headers,
@@ -83,7 +89,8 @@ describe("HTTP flow", () => {
   it("sets a nickname, plays a room game with idempotent moves and stale-seq handling", async () => {
     const { call } = build();
     expect(
-      (await call("alice", "PUT", "/profile", { nickname: "Alice" })).json.profile.nickname,
+      (await call("alice", "PUT", "/profile", { nickname: "Alice" }, "google.com")).json.profile
+        .nickname,
     ).toBe("Alice");
     const created = await call("alice", "POST", "/rooms", {
       baseSeconds: 300,
