@@ -156,9 +156,9 @@ describe("sound, music and haptics settings", () => {
     return found;
   };
 
-  const ready = async () => {
+  const ready = async (section: "sound" | "help" = "sound") => {
     const test = await createTestEnv({
-      route: { name: "settings" },
+      route: { name: "settingsSection", params: { section } },
       save: (base) => ({ ...base, onboardingDone: true }),
     });
     for (const id of [...FEEDBACK_EVENTS, MUSIC_ID]) test.env.audio.addBuffer(id, {});
@@ -203,7 +203,7 @@ describe("sound, music and haptics settings", () => {
   });
 
   it("plays the button click for a real button press", async () => {
-    const { test, root } = await ready();
+    const { test, root } = await ready("help");
     await click(byText(root, "button", "Show the welcome screen again"));
     expect(test.events).toContain("button");
   });

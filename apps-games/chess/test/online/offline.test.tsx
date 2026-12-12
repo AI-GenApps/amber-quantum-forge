@@ -79,6 +79,11 @@ describe("offline modes make no network calls", () => {
     { name: "stats" },
     { name: "history" },
     { name: "settings" },
+    { name: "settingsSection", params: { section: "appearance" } },
+    { name: "settingsSection", params: { section: "board" } },
+    { name: "settingsSection", params: { section: "sound" } },
+    { name: "settingsSection", params: { section: "profile" } },
+    { name: "settingsSection", params: { section: "help" } },
     { name: "howto", params: { page: "board" } },
     { name: "about" },
   ];

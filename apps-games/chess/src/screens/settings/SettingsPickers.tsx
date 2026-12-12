@@ -1,10 +1,10 @@
 // biome-ignore-all lint/a11y/useSemanticElements: buttons styled as radio choices
 // biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: aria-checked belongs to the radio role
 import { type Cosmetic, KING, makePiece, WHITE } from "@web-games/chess-core";
-import { PieceGlyph } from "../board/pieces/PieceGlyph";
-import { BOARD_PALETTES, PIECE_PAINTS } from "../board/themes";
-import { t } from "../strings";
-import { APP_THEMES, type AppTheme } from "../theme/appThemes";
+import { PieceGlyph } from "../../board/pieces/PieceGlyph";
+import { BOARD_PALETTES, PIECE_PAINTS } from "../../board/themes";
+import { t } from "../../strings";
+import { APP_THEMES, type AppTheme } from "../../theme/appThemes";
 
 function Swatch({ kind, id }: { readonly kind: "board" | "pieces"; readonly id: string }) {
   if (kind === "board") {

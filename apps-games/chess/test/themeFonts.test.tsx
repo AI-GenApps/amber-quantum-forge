@@ -171,7 +171,9 @@ describe("picking a theme in settings", () => {
   });
 
   it("loads that theme's faces and no others", async () => {
-    const test = await createTestEnv({ route: { name: "settings" } });
+    const test = await createTestEnv({
+      route: { name: "settingsSection", params: { section: "appearance" } },
+    });
     mounted = await mountApp(test.env);
     await flush();
     const root = mounted.container;

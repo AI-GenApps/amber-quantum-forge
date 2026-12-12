@@ -50,6 +50,11 @@ const SCREENS: readonly {
   readonly slot: string;
 }[] = [
   { name: "settings", route: { name: "settings" }, slot: "backdrop-studio" },
+  {
+    name: "settingsSection",
+    route: { name: "settingsSection", params: { section: "appearance" } },
+    slot: "backdrop-studio",
+  },
   { name: "stats", route: { name: "stats" }, slot: "backdrop-studio" },
   { name: "setup", route: { name: "setup", params: { mode: "ai" } }, slot: "backdrop-parlor" },
   { name: "chapters", route: { name: "chapters" }, slot: "backdrop-library" },

@@ -37,7 +37,7 @@ describe("design picker", () => {
 
   it("switches layout live from Settings and leaves palette, cosmetics and progress untouched", async () => {
     const test = await createTestEnv({
-      route: { name: "settings" },
+      route: { name: "settingsSection", params: { section: "appearance" } },
       save: (base) => ({
         ...base,
         settings: {

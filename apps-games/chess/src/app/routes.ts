@@ -3,6 +3,9 @@ import type { ChapterId, PersonaId, TimeControl } from "@web-games/chess-core";
 export const HOWTO_PAGES = ["board", "special", "ending", "notation", "puzzles", "daily"] as const;
 export type HowToPage = (typeof HOWTO_PAGES)[number];
 
+export const SETTINGS_SECTIONS = ["appearance", "board", "sound", "profile", "help"] as const;
+export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
+
 export type SideChoice = "white" | "black" | "random";
 
 export interface GameRoute {
@@ -35,6 +38,7 @@ export type Routes = {
   history: undefined;
   replay: { id: string };
   settings: undefined;
+  settingsSection: { section: SettingsSection };
   howto: { page: HowToPage };
   about: undefined;
   online: { joinCode?: string | undefined } | undefined;

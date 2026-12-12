@@ -229,13 +229,16 @@ describe("onboarding screen", () => {
   }
 
   it("replays from Settings and returns there", async () => {
-    const { test, root } = await launch({ name: "settings" }, true);
+    const { test, root } = await launch(
+      { name: "settingsSection", params: { section: "help" } },
+      true,
+    );
     await click(byText(root, "button", "Show the welcome screen again"));
     expect(screenName(root)).toBe("onboarding");
     await start(root);
     await tapMove(root, "a1", "a5");
     await click(byText(root, "button", "Skip"));
-    expect(screenName(root)).toBe("settings");
+    expect(screenName(root)).toBe("settingsSection");
     expect(saveOf(test).onboardingDone).toBe(true);
   });
 });
