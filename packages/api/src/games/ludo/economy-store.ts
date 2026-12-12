@@ -675,9 +675,9 @@ export class InMemoryLudoEconomyStore implements LudoEconomyStore {
         state.xpClaims,
         state.subscriptions,
       ] as Map<string, { subject: string }>[]) {
-        for (const [key, row] of rows) if (row.subject === subject) rows.delete(key);
+        for (const [key, row] of Array.from(rows)) if (row.subject === subject) rows.delete(key);
       }
-      for (const [eventId, row] of state.revenueCatEvents) {
+      for (const [eventId, row] of Array.from(state.revenueCatEvents)) {
         if (row.subject !== subject) continue;
         if (row.eventType === LUDO_SUBSCRIPTION_SYNC_EVENT_TYPE) {
           state.revenueCatEvents.delete(eventId);
@@ -686,7 +686,7 @@ export class InMemoryLudoEconomyStore implements LudoEconomyStore {
         }
       }
       const applied = this.appliedIdempotencyKeys.get(environment);
-      for (const key of applied?.keys() ?? []) {
+      for (const key of Array.from(applied?.keys() ?? [])) {
         if (key.startsWith(idempotencyKeyLookup(subject, ""))) applied?.delete(key);
       }
     });
