@@ -1059,11 +1059,25 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
 
   /// Nothing on the lobby is more pressing than the daily reward: onboarding
   /// is done and there is no online match waiting to be resumed.
-  bool get _readyForRewardPrompt =>
-      (_profile?.onboardingComplete ?? false) &&
-      !_resumingOnlineMatch &&
-      _activeOnlineMatch == null &&
-      (_onlineClient == null || _activeMatchChecked);
+  bool get _readyForRewardPrompt {
+    final onboarded = _profile?.onboardingComplete ?? false;
+    final checked = _onlineClient == null || _activeMatchChecked;
+    final ready =
+        onboarded &&
+        !_resumingOnlineMatch &&
+        _activeOnlineMatch == null &&
+        checked;
+    final why =
+        'onboarded=$onboarded resuming=$_resumingOnlineMatch '
+        'onlineMatch=${_activeOnlineMatch != null} checked=$checked';
+    if (why != _lastRewardReadiness) {
+      _lastRewardReadiness = why;
+      ludoNetLog('daily-reward lobby $why');
+    }
+    return ready;
+  }
+
+  String? _lastRewardReadiness;
 
   /// The wallet state the HUD chips read from: [widget.wallet] if
   /// explicitly supplied (a test seam), otherwise [_derivedWallet].

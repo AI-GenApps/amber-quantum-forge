@@ -58,6 +58,7 @@ class LudoDailyRewardAutoOpenController {
       await LudoDeepLinkRouter.instance.requestPoll('daily reward');
       final lastShown = await (await _resolveStore()).lastShownDay();
       if (lastShown == _today) {
+        ludoNetLog('daily-reward prompt already shown today');
         _shownDay = lastShown;
         return;
       }
@@ -152,14 +153,28 @@ class _LudoDailyRewardAutoOpenState extends State<LudoDailyRewardAutoOpen> {
       ..ensureVisualUpdate();
   }
 
+  String? _lastWhyNot;
+
   bool _canOpen() {
-    if (!mounted || !widget.lobbyReady) return false;
-    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return false;
+    final whyNot = _whyNot();
+    if (whyNot != _lastWhyNot) {
+      _lastWhyNot = whyNot;
+      ludoNetLog('daily-reward prompt ${whyNot ?? 'can open'}');
+    }
+    return whyNot == null;
+  }
+
+  /// Why the calendar can't open by itself right now, or `null` if it can.
+  String? _whyNot() {
+    if (!mounted) return 'unmounted';
+    if (!widget.lobbyReady) return 'lobby not ready';
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return 'covered';
     final dailyReward = widget.dailyReward;
-    return dailyReward != null &&
-        dailyReward.isClaimable &&
-        !dailyReward.isLoading &&
-        !dailyReward.isOffline;
+    if (dailyReward == null) return 'no reward state';
+    if (dailyReward.isLoading) return 'loading';
+    if (dailyReward.isOffline) return 'offline';
+    if (!dailyReward.isClaimable) return 'nothing to claim';
+    return null;
   }
 
   @override
