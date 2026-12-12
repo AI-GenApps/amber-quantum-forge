@@ -69,16 +69,19 @@ export async function run(argv: readonly string[], ctx: Ctx = createContext()): 
 }
 
 if (import.meta.main) {
-  run(process.argv.slice(2)).catch((error: unknown) => {
-    if (error instanceof UsageError) {
-      console.error(`usage error: ${error.message}`);
-      process.exitCode = 2;
-    } else if (error instanceof ChessApiError || error instanceof Error) {
-      console.error(`error: ${error.message}`);
-      process.exitCode = 1;
-    } else {
-      console.error("error: unknown failure");
-      process.exitCode = 1;
-    }
-  });
+  run(process.argv.slice(2))
+    .catch((error: unknown) => {
+      if (error instanceof UsageError) {
+        console.error(`usage error: ${error.message}`);
+        process.exitCode = 2;
+      } else if (error instanceof ChessApiError || error instanceof Error) {
+        console.error(`error: ${error.message}`);
+        process.exitCode = 1;
+      } else {
+        console.error("error: unknown failure");
+        process.exitCode = 1;
+      }
+    })
+    // A finished game can leave socket timers behind; the command is done, so leave.
+    .finally(() => process.exit());
 }
