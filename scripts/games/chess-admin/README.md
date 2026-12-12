@@ -27,6 +27,9 @@ URL is `https://mobile-games-backend.vercel.app`; override with `--base <url>` o
 
 `POST /api/games/chess/admin/players` with `{ "handle": "bot1", "nickname"?: "..." }`
 returns `{ uid, handle, profile, accessToken, refreshToken, expiresIn, tokenType }`.
+The nickname is the player's username: 3-20 letters, digits or `_`, unique, and not starting with
+`guest_` (default `Test_<handle>`); a bad one answers 400 `invalid_username`, a taken one 409
+`username_taken`.
 The uid is `chess-test:<handle>`; the tokens work on every chess HTTP route and the
 WebSocket. `401` without a valid API token, `403` for non-admins, `404` when the
 server sets `CHESS_TEST_PLAYERS_ENABLED=false`. Test players are recognisable in the

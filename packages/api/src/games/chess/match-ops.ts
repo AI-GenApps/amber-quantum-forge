@@ -1,6 +1,8 @@
+import { randomInt } from "node:crypto";
 import { START_FEN } from "@web-games/chess-core";
 import { deadlineFor } from "./clock";
 import {
+  type ChessAccountKind,
   type ChessColor,
   type ChessEndReason,
   type ChessMatchEvent,
@@ -15,7 +17,8 @@ import { applyElo } from "./elo";
 import type { ChessError } from "./errors";
 import { buildPgn, colorToMove, otherColor, plyOf, replay, toCoreColor } from "./game-ops";
 import { cannotMate } from "./material";
-import type { ChessTx, NewChessEvent } from "./store";
+import { type ChessTx, type NewChessEvent, NicknameTakenError } from "./store";
+import { randomDefaultUsername } from "./username";
 
 /** Per-request bookkeeping shared by every operation inside one transaction. */
 export interface OpCtx {
@@ -50,27 +53,38 @@ export const persist = async (tx: ChessTx, ctx: OpCtx, match: ChessMatchRecord):
   await tx.updateMatch(match.id, patch, ctx.now);
 };
 
-const defaultNickname = (uid: string): string => {
-  let hash = 0;
-  for (const char of uid) hash = (hash * 31 + char.charCodeAt(0)) % 10000;
-  return `Player${String(hash).padStart(4, "0")}`;
-};
+const MAX_DEFAULT_NAME_TRIES = 200;
 
+/**
+ * Creates the player on first sight with a free generated username (`player####`, or
+ * `guest_player####` when the caller knows the account is a guest). Match operations do not know
+ * the account kind; the profile endpoints fix the name up later (`normaliseUsername`).
+ */
 export const ensurePlayer = async (
   tx: ChessTx,
   ctx: OpCtx,
   uid: string,
+  kind: ChessAccountKind | null = null,
 ): Promise<ChessPlayerRecord> => {
   const existing = await tx.getPlayer(uid);
   if (existing) return existing;
-  return tx.insertPlayerIfMissing({
-    uid,
-    nickname: defaultNickname(uid),
-    rating: START_RATING,
-    games: 0,
-    createdAt: ctx.now,
-    updatedAt: ctx.now,
-  });
+  for (let attempt = 0; attempt < MAX_DEFAULT_NAME_TRIES; attempt++) {
+    const nickname = randomDefaultUsername(kind, () => randomInt(0, 10_000));
+    if (await tx.isNicknameTaken(nickname, uid)) continue;
+    try {
+      return await tx.insertPlayerIfMissing({
+        uid,
+        nickname,
+        rating: START_RATING,
+        games: 0,
+        createdAt: ctx.now,
+        updatedAt: ctx.now,
+      });
+    } catch (error) {
+      if (!(error instanceof NicknameTakenError)) throw error;
+    }
+  }
+  throw new Error("no free default username");
 };
 
 export interface StartMatchInput extends ChessTimeControl {

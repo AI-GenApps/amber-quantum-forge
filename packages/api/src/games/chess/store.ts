@@ -14,6 +14,13 @@ export interface NewChessEvent {
   payload: Record<string, unknown>;
 }
 
+/** The unique username index rejected a write; thrown by `insertPlayerIfMissing` and `updatePlayer`. */
+export class NicknameTakenError extends Error {
+  constructor() {
+    super("nickname already taken");
+  }
+}
+
 export type ChessMatchPatch = Partial<Omit<ChessMatchRecord, "id" | "createdAt">>;
 export type ChessRoomPatch = Partial<Omit<ChessRoomRecord, "code" | "createdAt">>;
 export type ChessTicketPatch = Partial<Omit<ChessTicketRecord, "id" | "createdAt">>;
@@ -33,8 +40,17 @@ export interface ChessTx {
    * cannot deadlock.
    */
   getPlayerForUpdate(uid: string): Promise<ChessPlayerRecord | null>;
-  /** Insert-if-missing (never overwrites an existing profile). */
+  /**
+   * Whether a live player other than `exceptUid` has this nickname (case-insensitive). Players
+   * anonymised by account deletion (`deleted:` uids) never count.
+   */
+  isNicknameTaken(nickname: string, exceptUid: string): Promise<boolean>;
+  /**
+   * Insert-if-missing (never overwrites an existing profile). Throws `NicknameTakenError` when the
+   * nickname belongs to someone else.
+   */
   insertPlayerIfMissing(player: ChessPlayerRecord): Promise<ChessPlayerRecord>;
+  /** Throws `NicknameTakenError` when a new nickname belongs to someone else. */
   updatePlayer(
     uid: string,
     patch: Partial<Pick<ChessPlayerRecord, "nickname" | "rating" | "games">>,

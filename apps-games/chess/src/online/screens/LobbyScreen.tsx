@@ -13,11 +13,29 @@ import { parseRoomCode } from "../lobby";
 import { AccountPanel, RestoreProfile } from "./AccountPanel";
 import { ActiveGames } from "./ActiveGames";
 import { CreateRoomSheet } from "./CreateRoomSheet";
-import { NicknameSheet } from "./NicknameSheet";
+import { UsernameSheet } from "./UsernameSheet";
+
+/** How long a sign-in may take before the lobby says so; quicker ones show no message at all. */
+export const SIGNING_IN_DELAY_MS = 400;
+
+/** True once `active` has held for `ms`; a quick change never shows. */
+const useAfterDelay = (active: boolean, ms: number): boolean => {
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (!active) {
+      setLate(false);
+      return undefined;
+    }
+    const timer = setTimeout(() => setLate(true), ms);
+    return () => clearTimeout(timer);
+  }, [active, ms]);
+  return active && late;
+};
 
 export function LobbyScreen({ joinCode }: { readonly joinCode?: string | undefined }) {
   const { router, online } = useApp();
   const profile = useSignalValue(online.profile);
+  const account = useSignalValue(online.account.state);
   const search = useRef(online.search());
   const searching = useSignalValue(search.current.state);
   const [rated, setRated] = useState(true);
@@ -28,6 +46,8 @@ export function LobbyScreen({ joinCode }: { readonly joinCode?: string | undefin
   const invite = joinCode === undefined ? null : parseRoomCode(joinCode);
 
   useEffect(() => {
+    // Reads the stored account kind (no request), so the wait message knows who is signing in.
+    void online.account.hydrate();
     if (online.configured) void online.loadProfile();
   }, [online]);
   useEffect(() => () => search.current.dispose(), []);
@@ -37,8 +57,14 @@ export function LobbyScreen({ joinCode }: { readonly joinCode?: string | undefin
     }
   }, [searching.phase, searching.matchId, router]);
 
-  const ready = profile.status === "ready" && profile.profile !== null;
+  // A profile that is already known (earlier in this session) stays on screen while the session
+  // refreshes; only a missing one waits, and only after a moment.
+  const known = profile.profile !== null;
+  const ready = known && profile.status !== "error";
+  const waiting = !known && profile.status !== "error";
+  const showWaiting = useAfterDelay(waiting, SIGNING_IN_DELAY_MS);
   const needsNickname = ready && profile.needsNickname;
+  const kind = profile.profile?.account?.kind ?? account.kind;
   const join = (): void => {
     const parsed = parseRoomCode(code);
     setCodeProblem(parsed === null);
@@ -70,9 +96,11 @@ export function LobbyScreen({ joinCode }: { readonly joinCode?: string | undefin
           </Button>
         </Card>
       ) : !ready || profile.profile === null ? (
-        <p class="ch-muted" role="status" data-online-loading="true">
-          {t("online.signingIn")}
-        </p>
+        showWaiting ? (
+          <p class="ch-muted" role="status" data-online-loading="true">
+            {t(account.kind === "guest" ? "online.signingInGuest" : "online.signingIn")}
+          </p>
+        ) : null
       ) : (
         <>
           <Card tone="raised">
@@ -88,7 +116,7 @@ export function LobbyScreen({ joinCode }: { readonly joinCode?: string | undefin
                 </p>
               </div>
               <Button variant="ghost" size="small" onClick={() => setNicknameOpen(true)}>
-                {t("online.nickname.change")}
+                {t("online.username.change")}
               </Button>
             </div>
           </Card>
@@ -191,9 +219,10 @@ export function LobbyScreen({ joinCode }: { readonly joinCode?: string | undefin
               router.push("onlineRoom", { role: "host", control, rated: roomRated });
             }}
           />
-          <NicknameSheet
+          <UsernameSheet
             open={needsNickname || nicknameOpen}
             initial={needsNickname ? "" : profile.profile.nickname}
+            kind={kind}
             onSave={async (nickname) => {
               await online.setNickname(nickname);
               setNicknameOpen(false);

@@ -99,15 +99,15 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
     kind: accountKindFor(uidOf(c), c.get("provider" as never) as string | null),
   });
 
-  routes.get("/profile", async (c) =>
-    c.json({ profile: await service.getProfile(uidOf(c)), account: accountOf(c) }),
-  );
-  routes.put("/profile", async (c) =>
-    c.json({
-      profile: await service.setNickname(uidOf(c), await readBody(c)),
-      account: accountOf(c),
-    }),
-  );
+  routes.get("/profile", async (c) => {
+    const account = accountOf(c);
+    return c.json({ profile: await service.getProfile(uidOf(c), account.kind), account });
+  });
+  routes.put("/profile", async (c) => {
+    const account = accountOf(c);
+    const profile = await service.setNickname(uidOf(c), await readBody(c), account.kind);
+    return c.json({ profile, account });
+  });
 
   // Idempotent: the chess data is anonymised and the platform rows plus the Firebase user
   // are removed; repeating the call, or calling it for a player without chess data, is a no-op.

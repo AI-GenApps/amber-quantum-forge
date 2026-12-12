@@ -23,7 +23,7 @@ The published copy of this policy is https://mobile-games-backend.vercel.app/che
 - **Signing in with Apple or Google is optional.** It only saves your guest profile so you can use it on another
   device. We keep your account id and which provider you used, never your email address or your real name.
 - **Online play sends three things:** your account id (the anonymous guest id, or the same id once you save your
-  profile), the nickname you choose, and your game activity (moves, results, time control and online rating).
+  profile), the username you choose, and your game activity (moves, results, time control and online rating).
 - **Chat is a fixed list of phrases.** You cannot type free text to other players.
 - **No ads. No in-app purchases. No analytics. No tracking.**
 
@@ -35,7 +35,7 @@ Only when you use online play:
 |---|---|
 | Account id (a random id created by Firebase Authentication; anonymous until you choose to save your profile) | Tells the server which games and rating are yours |
 | Sign-in provider (guest, Apple or Google), only if you save your profile | Lets the game show "Saved with Apple" or "Saved with Google" |
-| Nickname (3 to 20 characters that you type) | Shown to your opponent and in the lobby |
+| Username (3 to 20 letters, digits or underscores that you type; guests get a `guest_` prefix) | Shown to your opponent and in the lobby |
 | Game activity: moves, results, time control, clocks, online rating, the preset chat phrases you send | Runs the game, checks the moves and clocks on the server, settles ratings and lets you rematch |
 | Standard server request data (IP address, time, route) | Kept in ordinary server logs of our host to run and protect the service. We do not use it to identify you |
 
@@ -43,8 +43,10 @@ We do not collect your name, email address, location, contacts, photos, micropho
 id or device identifiers other than the account id above.
 
 When you sign in with Apple or Google, Apple or Google may tell Firebase your email address or name. The game
-does not ask for them, does not store them in its own database and does not show them to anyone. If you use
-Apple's Hide My Email, nothing about your real address reaches the game.
+does not ask for them, does not store them in its own database and does not show them to other players. The
+Online profile page of Settings shows you the email of the account you signed in with; the app reads it from your
+sign-in on your own device, keeps it there and never sends it to us. If you use Apple's Hide My Email, nothing about
+your real address reaches the game, and the page shows the relay address Apple gave it.
 
 ## Services that process your data
 
@@ -52,7 +54,7 @@ Apple's Hide My Email, nothing about your real address reaches the game.
   with Apple or Sign in with Google to it. Google acts as our service provider for this. Apple and Google process
   your sign-in under their own privacy policies.
 - **Our game server** (Vercel hosting with a PostgreSQL database and Redis) stores matches, ratings and
-  nicknames and passes live moves between players.
+  usernames and passes live moves between players.
 
 We do not sell your data and we do not share it for advertising.
 
@@ -76,25 +78,25 @@ app and are not loaded from the internet.
 
 ## Other players
 
-Other players see your nickname, your online rating and your moves. Match data sent to your opponent's app also
-contains your random guest id, which the game does not display. Other players cannot send you free text. Choose a nickname you are comfortable showing to strangers.
+Other players see your username, your online rating and your moves. Match data sent to your opponent's app also
+contains your random guest id, which the game does not display. Other players cannot send you free text. Choose a username you are comfortable showing to strangers.
 
 ## Keeping and deleting data
 
 You can delete your online profile yourself, as a guest or with a saved profile: open Settings, choose **Delete my
-online profile** and confirm twice. This deletes your nickname, rating and online game history right away. A guest
+online profile** and confirm twice. This deletes your username, rating and online game history right away. A guest
 sign-in is also removed from Firebase Authentication. An Apple or Google sign-in is kept, because it is shared with
 other W3 Dev games; email support@games.w3dev.app if you also want that sign-in removed. Opponents who played you keep a record of that game that shows
-"Deleted player" instead of your nickname. Your offline progress stays on your device. Uninstalling the app does not
+"Deleted player" instead of your username. Your offline progress stays on your device. Uninstalling the app does not
 by itself delete server records, so delete your online profile first if you want it gone.
 
-If you cannot open the app, email support@games.w3dev.app with your nickname and we will delete the profile for you
+If you cannot open the app, email support@games.w3dev.app with your username and we will delete the profile for you
 within 30 days.
 
 ## Children's privacy
 
 Chess is not designed for children and does not knowingly collect personal information from them. Online play
-asks for no name or contact details, only a nickname you choose; do not use your real name.
+asks for no name or contact details, only a username you choose; do not use your real name.
 
 ## Changes to this policy
 

@@ -10,12 +10,13 @@ import { createFakeGuest, createFirebaseIdentity } from "./net/firebase-identity
 import { ApiError, createHttp, type FetchLike } from "./net/http";
 import { createOnlineSession } from "./session";
 import type { OnlineSession } from "./session-types";
+import { isGeneratedUsername } from "./username";
 import type { WireProfile } from "./wire";
 
 interface ProfileState {
   readonly status: "idle" | "loading" | "ready" | "error";
   readonly profile: WireProfile | null;
-  /** The server still holds its generated `PlayerNNNN` name. */
+  /** The server still holds its generated `playerNNNN` name. */
   readonly needsNickname: boolean;
   readonly errorCode: string | null;
 }
@@ -52,25 +53,6 @@ export interface OnlineDeps {
   readonly linker?: AccountLinker | undefined;
   readonly inviteOrigin?: string | null;
 }
-
-const NICKNAME_MIN = 3;
-export const NICKNAME_MAX = 20;
-const GENERATED_NAME = /^Player\d{4}$/;
-
-const FORBIDDEN = "<>&\"'`/\\";
-
-/** The server's rule: 3 to 20 characters, no control characters, none of `<>&"'\`/\\`. */
-export const validNickname = (value: string): boolean => {
-  const chars = Array.from(value.trim().replace(/\s+/g, " "));
-  return (
-    chars.length >= NICKNAME_MIN &&
-    chars.length <= NICKNAME_MAX &&
-    chars.every((char) => {
-      const code = char.codePointAt(0) ?? 0;
-      return code >= 32 && code !== 127 && !FORBIDDEN.includes(char);
-    })
-  );
-};
 
 /** `http(s)://host` to the realtime route `ws(s)://host/api/chess/ws`. */
 export const socketUrl = (apiBase: string): string =>
@@ -132,7 +114,7 @@ export const createOnline = (deps: OnlineDeps): OnlineServices => {
     profile.set({
       status: "ready",
       profile: value,
-      needsNickname: GENERATED_NAME.test(value.nickname),
+      needsNickname: isGeneratedUsername(value.nickname),
       errorCode: null,
     });
     return value;
@@ -156,7 +138,7 @@ export const createOnline = (deps: OnlineDeps): OnlineServices => {
     inviteOrigin: deps.inviteOrigin ?? null,
     loadProfile,
     async setNickname(nickname) {
-      return ready(await api.setNickname(nickname.trim().replace(/\s+/g, " ")));
+      return ready(await api.setNickname(nickname.trim()));
     },
     search: () => createSearch(api),
     roomHost: () => createRoomHost(api),

@@ -1,12 +1,13 @@
-import type {
-  ChessEventType,
-  ChessMatchEvent,
-  ChessMatchRecord,
-  ChessPlayerRecord,
-  ChessRoomRecord,
-  ChessTicketRecord,
+import {
+  type ChessEventType,
+  type ChessMatchEvent,
+  type ChessMatchRecord,
+  type ChessPlayerRecord,
+  type ChessRoomRecord,
+  type ChessTicketRecord,
+  DELETED_PLAYER_UID_PREFIX,
 } from "./contracts";
-import type { ChessStore, ChessTx, NewChessEvent } from "./store";
+import { type ChessStore, type ChessTx, type NewChessEvent, NicknameTakenError } from "./store";
 
 interface State {
   players: Map<string, ChessPlayerRecord>;
@@ -63,9 +64,19 @@ class MemoryTx implements ChessTx {
     return this.getPlayer(uid);
   }
 
+  async isNicknameTaken(nickname: string, exceptUid: string) {
+    const wanted = nickname.toLowerCase();
+    for (const player of Array.from(this.state.players.values())) {
+      if (player.uid === exceptUid || player.uid.startsWith(DELETED_PLAYER_UID_PREFIX)) continue;
+      if (player.nickname.toLowerCase() === wanted) return true;
+    }
+    return false;
+  }
+
   async insertPlayerIfMissing(player: ChessPlayerRecord) {
     const existing = this.state.players.get(player.uid);
     if (existing) return { ...existing };
+    if (await this.isNicknameTaken(player.nickname, player.uid)) throw new NicknameTakenError();
     this.state.players.set(player.uid, { ...player });
     return { ...player };
   }
@@ -76,7 +87,11 @@ class MemoryTx implements ChessTx {
     now: Date,
   ) {
     const row = this.state.players.get(uid);
-    if (row) this.state.players.set(uid, { ...row, ...patch, updatedAt: now });
+    if (!row) return;
+    if (patch.nickname !== undefined && (await this.isNicknameTaken(patch.nickname, uid))) {
+      throw new NicknameTakenError();
+    }
+    this.state.players.set(uid, { ...row, ...patch, updatedAt: now });
   }
 
   async anonymisePlayer(uid: string, anonymousUid: string, nickname: string, now: Date) {

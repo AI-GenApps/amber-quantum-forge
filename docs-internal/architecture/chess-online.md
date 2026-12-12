@@ -8,7 +8,13 @@ Milestone scope: M3 (data model, routes, server clocks, ratings) and M4 (realtim
 
 ## Authentication and identity
 
-Every route except the cron sweep requires `Authorization: Bearer <API JWT>` from `POST /api/auth/exchange` (Firebase anonymous users are accepted there). The uid is the JWT `sub`. A `chess_players` row is created lazily with a generated nickname (`Player0000`); the client sets the real one with `PUT /games/chess/profile`. A guest can optionally link Sign in with Apple or Google in the client (Firebase `linkWithCredential` keeps the same uid, so the same `chess_players` row, rating and history); the profile responses carry `account: { kind }` (`guest`, `apple`, `google` or `other`) derived from the token's `provider` claim. Chess never stores or returns an email or real name: a nickname is the only public identity. Nicknames are 2-20 characters, any script, no control or markup characters, and are not unique.
+Every route except the cron sweep requires `Authorization: Bearer <API JWT>` from `POST /api/auth/exchange` (Firebase anonymous users are accepted there). The uid is the JWT `sub`. A `chess_players` row is created lazily with a generated username (`guest_player1234` for a guest, `player1234` otherwise); the client sets the real one with `PUT /games/chess/profile`. A guest can optionally link Sign in with Apple or Google in the client (Firebase `linkWithCredential` keeps the same uid, so the same `chess_players` row, rating and history); the profile responses carry `account: { kind }` (`guest`, `apple`, `google` or `other`) derived from the token's `provider` claim. Chess never stores or returns an email or real name: a username is the only public identity (the email of a signed-in Apple or Google account is read from Firebase on the device and shown on the device only; it is never sent to the server). The wire and database field is still called `nickname`; see [Usernames](#usernames).
+
+## Usernames
+
+The `nickname` field is the player's username, enforced by the server. Rules (`packages/api/src/games/chess/username.ts`): 3-20 ASCII letters, digits and `_`, starting with a letter or digit; unique case-insensitively among live players (casing is kept), enforced by the partial unique index `chess_players_nickname_live_idx` on `lower(nickname) WHERE uid NOT LIKE 'deleted:%'` (anonymised players all share `Deleted player` and are excluded). A guest (account kind `guest`) is always `guest_<name>`: `PUT /profile` adds the prefix when missing and the part after it is 3-14 characters. Linked accounts (`apple`, `google`) and `other` (admin test players such as `RookBot`) may not start with `guest_` in any case. Errors: 400 `invalid_username`, 409 `username_taken` (checked in the transaction and again from the unique violation, which the stores map to `NicknameTakenError`; the Drizzle store runs the write in a savepoint so the transaction survives). Defaults for new players come from `ensurePlayer` (match operations, kind unknown, `player####`) or `GET /profile` (kind known: `guest_player####` or `player####`), retrying random digits until free.
+
+Lazy normalisation happens only in `ChessService.getProfile(uid, kind)` (kind from the token's provider, as for `account.kind`), never in match operations: a guest without the prefix gets it; a linked account with it drops it, so after "Save with Google" the `guest_` prefix disappears on the next profile load; legacy names with spaces or odd characters are cleaned (spaces become `_`); on a collision the smallest free number is appended, shortening the name to stay within 20 characters. Migration `0014_chess_username_unique.sql` did the same once for existing rows (without the prefix step, since account kinds are not stored) before creating the index.
 
 ## Account deletion
 
@@ -16,11 +22,11 @@ Every route except the cron sweep requires `Authorization: Bearer <API JWT>` fro
 
 ## Data model
 
-All tables are in `packages/db/src/schema.ts`; the migration is `packages/db/migrations/0013_sturdy_eternity.sql` (generated with `drizzle-kit generate`, never pushed).
+All tables are in `packages/db/src/schema.ts`; the migrations are `packages/db/migrations/0013_sturdy_eternity.sql` (generated with `drizzle-kit generate`, never pushed) and `0014_chess_username_unique.sql` (sanitises and de-duplicates existing usernames, then adds the unique index on `lower(nickname)` of live players).
 
 | Table | Purpose |
 | --- | --- |
-| `chess_players` | uid, nickname, `rating` (Elo, starts 1200, floor 100), `games` (rated games finished, drives K) |
+| `chess_players` | uid, nickname (the username, unique case-insensitively among live players), `rating` (Elo, starts 1200, floor 100), `games` (rated games finished, drives K) |
 | `chess_matches` | players, time control, status (`active`/`finished`/`aborted`), result, reason, `fen`, `moves_uci`, `pgn`, clocks, `turn_started_at`, `deadline_at`, `seq`, `rated`, draw/rematch state, rating before/after |
 | `chess_match_events` | append-only log `(match_id, seq)`; `type`, `actor_uid`, `client_id` (unique per match, move idempotency), `payload` |
 | `chess_rooms` | private rooms: 6-char `code`, host/guest, time control, `rated`, `host_color`, status, `match_id`, `expires_at` |
@@ -107,7 +113,7 @@ Rating settlement is race-safe: a player may have several active matches, so `en
 - Cron: `CRON_SECRET` bearer (fails closed). Counters returned: `timedOut`, `paired`, `expiredTickets`, `expiredRooms`.
 - Env: `DATABASE_URL`, `API_JWT_SECRET`, `CRON_SECRET` (existing); `CHESS_INVITE_BASE_URL` (optional); `REDIS_URL` for realtime fan-out across instances (optional, see Realtime). `docs-internal/setup/02-env-vars.md` is the reference.
 - chess-core is consumed from source (`exports.default`) with generated declarations for types (`exports.types` -> `dist`, built by `bun run build` in `apps-games/chess-core`; turbo builds it before `web`). The Next.js type-check uses the declarations because `apps/web` targets ES5 and could not compile the engine source.
-- Known limits: untimed matches never expire after the first-move window; there is no per-user cap on open rooms; nicknames are not moderated; one match per player is not enforced.
+- Known limits: untimed matches never expire after the first-move window; there is no per-user cap on open rooms; usernames are not moderated; one match per player is not enforced.
 
 ## Realtime (M4)
 

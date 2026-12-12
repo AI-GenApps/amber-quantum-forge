@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { DrizzleChessStore } from "./drizzle-store";
+import { NicknameTakenError } from "./store";
 import { harness, seededRandom } from "./test-helpers";
+import { usernameScenarios } from "./username-scenarios";
 
 /**
  * Runs the real Drizzle adapter against an isolated PostgreSQL database that
@@ -126,8 +128,8 @@ suite("Chess Drizzle store on PostgreSQL", () => {
     const h = harness({ store: new DrizzleChessStore(), random: runRandom() });
     const id = suffix();
     const [leaver, opponent] = [`del-${id}`, `opp-${id}`];
-    await h.service.setNickname(leaver, { nickname: "Leaver" });
-    await h.service.setNickname(opponent, { nickname: "Opponent" });
+    await h.service.setNickname(leaver, { nickname: `Lv${id}` });
+    await h.service.setNickname(opponent, { nickname: `Op${id}` });
     const active = await h.startMatch(leaver, opponent, undefined, true);
     const done = await h.startMatch(opponent, leaver);
     await h.service.resign(opponent, done.id);
@@ -151,7 +153,7 @@ suite("Chess Drizzle store on PostgreSQL", () => {
     expect(forfeited.white.nickname).toBe("Deleted player");
     expect(forfeited.white.uid).not.toBe(leaver);
     expect(forfeited.pgn).toContain('[White "Deleted player"]');
-    expect(forfeited.pgn).not.toContain("Leaver");
+    expect(forfeited.pgn).not.toContain(`Lv${id}`);
     const older = await h.service.getMatch(opponent, done.id);
     expect(older.black.nickname).toBe("Deleted player");
     expect(older.pgn).toContain('[Black "Deleted player"]');
@@ -161,5 +163,34 @@ suite("Chess Drizzle store on PostgreSQL", () => {
     expect((await h.service.getRoom(room.code)).status).toBe("cancelled");
     expect((await h.service.getTicket(leaver, ticket.id).catch((e) => e)).status).toBe(404);
     expect(await h.service.listActive(opponent)).toEqual([]);
+  });
+
+  describe("usernames", () => {
+    usernameScenarios(
+      () => harness({ store: new DrizzleChessStore(), random: runRandom() }),
+      () => Math.random().toString(36).slice(2, 7),
+    );
+
+    it("rejects a duplicate at the database even when the service check is skipped", async () => {
+      const store = new DrizzleChessStore();
+      const name = `Db${suffix()}`.slice(0, 20);
+      const now = new Date();
+      const row = (uid: string, nickname: string) => ({
+        uid,
+        nickname,
+        rating: 1200,
+        games: 0,
+        createdAt: now,
+        updatedAt: now,
+      });
+      await store.transact(async (tx) => {
+        await tx.insertPlayerIfMissing(row(`u1-${suffix()}`, name));
+      });
+      await expect(
+        store.transact(async (tx) => {
+          await tx.insertPlayerIfMissing(row(`u2-${suffix()}`, name.toUpperCase()));
+        }),
+      ).rejects.toBeInstanceOf(NicknameTakenError);
+    });
   });
 });

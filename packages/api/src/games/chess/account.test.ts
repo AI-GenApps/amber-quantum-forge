@@ -78,10 +78,51 @@ describe("account kind", () => {
       expect(Object.keys(got.json.profile).sort()).toEqual(
         ["games", "nickname", "provisional", "rating", "uid"].sort(),
       );
-      const put = await call(uid, "PUT", "/profile", { nickname: "Renamed" }, provider);
+      const put = await call(uid, "PUT", "/profile", { nickname: `Renamed_${kind}` }, provider);
       expect(put.json.account).toEqual({ kind });
-      expect(put.json.profile.nickname).toBe("Renamed");
+      expect(put.json.profile.nickname).toBe(
+        kind === "guest" ? `guest_Renamed_${kind}` : `Renamed_${kind}`,
+      );
     }
+  });
+});
+
+describe("usernames over HTTP", () => {
+  it("defaults by account kind, rejects bad names with 400 and taken names with 409", async () => {
+    const { call } = build();
+    const guest = await call("u-guest", "GET", "/profile", undefined, "anonymous");
+    expect(guest.json.profile.nickname).toMatch(/^guest_player\d{4}$/);
+    const linked = await call("u-linked", "GET", "/profile", undefined, "google.com");
+    expect(linked.json.profile.nickname).toMatch(/^player\d{4}$/);
+
+    const taken = await call("u-linked", "PUT", "/profile", { nickname: "Magnus_C" }, "google.com");
+    expect(taken.json.profile.nickname).toBe("Magnus_C");
+    const clash = await call("u-guest", "PUT", "/profile", { nickname: "magnus_c" }, "google.com");
+    expect(clash.status).toBe(409);
+    expect(clash.json.error.code).toBe("username_taken");
+    const upper = await call("u-other", "PUT", "/profile", { nickname: "MAGNUS_C" }, "apple.com");
+    expect(upper.status).toBe(409);
+
+    const bad = await call("u-other", "PUT", "/profile", { nickname: "no spaces" }, "apple.com");
+    expect(bad.status).toBe(400);
+    expect(bad.json.error.code).toBe("invalid_username");
+    const reserved = await call(
+      "u-other",
+      "PUT",
+      "/profile",
+      { nickname: "guest_pal" },
+      "apple.com",
+    );
+    expect(reserved.json.error.code).toBe("invalid_username");
+  });
+
+  it("drops the guest_ prefix after the guest saves the profile with Google", async () => {
+    const { call } = build();
+    const put = await call("u-save", "PUT", "/profile", { nickname: "Hikaru" }, "anonymous");
+    expect(put.json.profile.nickname).toBe("guest_Hikaru");
+    const after = await call("u-save", "GET", "/profile", undefined, "google.com");
+    expect(after.json.account).toEqual({ kind: "google" });
+    expect(after.json.profile.nickname).toBe("Hikaru");
   });
 });
 
@@ -96,7 +137,7 @@ describe("DELETE /account", () => {
 
   it("anonymises the player and removes the identity", async () => {
     const { call, removed, store } = build();
-    await call("alice", "PUT", "/profile", { nickname: "Alice" });
+    await call("alice", "PUT", "/profile", { nickname: "Alice" }, "google.com");
     const res = await call("alice", "DELETE", "/account");
     expect(res.status).toBe(200);
     expect(res.json).toEqual({ deleted: true });
@@ -110,7 +151,7 @@ describe("DELETE /account", () => {
 
   it("is idempotent and also fine for a player with no chess data", async () => {
     const { call, removed } = build();
-    await call("alice", "PUT", "/profile", { nickname: "Alice" });
+    await call("alice", "PUT", "/profile", { nickname: "Alice" }, "google.com");
     expect((await call("alice", "DELETE", "/account")).json).toEqual({ deleted: true });
     expect((await call("alice", "DELETE", "/account")).json).toEqual({ deleted: true });
     expect((await call("never-played", "DELETE", "/account")).json).toEqual({ deleted: true });
@@ -119,7 +160,7 @@ describe("DELETE /account", () => {
 
   it("deletes admin test players too", async () => {
     const { call, removed } = build();
-    await call("chess-test:bot", "PUT", "/profile", { nickname: "Test bot" }, "chess-test");
+    await call("chess-test:bot", "PUT", "/profile", { nickname: "Test_bot" }, "chess-test");
     const res = await call("chess-test:bot", "DELETE", "/account", undefined, "chess-test");
     expect(res.json).toEqual({ deleted: true });
     expect(removed).toEqual(["chess-test:bot"]);
@@ -127,7 +168,7 @@ describe("DELETE /account", () => {
 
   it("keeps the chess deletion and answers 503 when the identity cannot be removed, then succeeds on retry", async () => {
     const { call, failRemoval, removed, store } = build();
-    await call("alice", "PUT", "/profile", { nickname: "Alice" });
+    await call("alice", "PUT", "/profile", { nickname: "Alice" }, "google.com");
     failRemoval(true);
     const failed = await call("alice", "DELETE", "/account");
     expect(failed.status).toBe(503);
@@ -140,8 +181,8 @@ describe("DELETE /account", () => {
 
   it("resigns an active match: the opponent wins, is notified and sees Deleted player", async () => {
     const { call, h, store } = build();
-    await call("alice", "PUT", "/profile", { nickname: "Alice" });
-    await call("bob", "PUT", "/profile", { nickname: "Bob" });
+    await call("alice", "PUT", "/profile", { nickname: "Alice" }, "google.com");
+    await call("bob", "PUT", "/profile", { nickname: "Bob" }, "google.com");
     const match = await h.startMatch(
       "alice",
       "bob",
@@ -187,8 +228,8 @@ describe("DELETE /account", () => {
 
   it("anonymises the black side and finished games too", async () => {
     const { call, h } = build();
-    await call("alice", "PUT", "/profile", { nickname: "Alice" });
-    await call("bob", "PUT", "/profile", { nickname: "Bob" });
+    await call("alice", "PUT", "/profile", { nickname: "Alice" }, "google.com");
+    await call("bob", "PUT", "/profile", { nickname: "Bob" }, "google.com");
     const match = await h.startMatch("alice", "bob");
     const finished = await h.service.resign("alice", match.id);
     expect(finished.status).toBe("finished");

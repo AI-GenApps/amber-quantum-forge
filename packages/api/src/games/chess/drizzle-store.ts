@@ -16,21 +16,23 @@ import {
   or,
   sql,
 } from "@repo/db";
-import type {
-  ChessEventType,
-  ChessMatchEvent,
-  ChessMatchRecord,
-  ChessPlayerRecord,
-  ChessRoomRecord,
-  ChessTicketRecord,
+import {
+  type ChessEventType,
+  type ChessMatchEvent,
+  type ChessMatchRecord,
+  type ChessPlayerRecord,
+  type ChessRoomRecord,
+  type ChessTicketRecord,
+  DELETED_PLAYER_UID_PREFIX,
 } from "./contracts";
-import type {
-  ChessMatchPatch,
-  ChessRoomPatch,
-  ChessStore,
-  ChessTicketPatch,
-  ChessTx,
-  NewChessEvent,
+import {
+  type ChessMatchPatch,
+  type ChessRoomPatch,
+  type ChessStore,
+  type ChessTicketPatch,
+  type ChessTx,
+  type NewChessEvent,
+  NicknameTakenError,
 } from "./store";
 
 type Database = typeof db;
@@ -73,6 +75,18 @@ const toEvent = (row: EventRow): ChessMatchEvent => ({
 
 const toPlayer = (row: PlayerRow): ChessPlayerRecord => ({ ...row });
 
+/** Name of the unique index on `lower(nickname)` of live players (migration 0014). */
+const NICKNAME_INDEX = "chess_players_nickname_live_idx";
+
+const isNicknameViolation = (error: unknown): boolean => {
+  for (let e: unknown = error, depth = 0; e && depth < 4; depth++) {
+    const { code, constraint_name, constraint } = e as Record<string, unknown>;
+    if (code === "23505" && (constraint_name ?? constraint) === NICKNAME_INDEX) return true;
+    e = (e as { cause?: unknown }).cause;
+  }
+  return false;
+};
+
 /**
  * Postgres implementation. `transact` is one database transaction; rows that
  * a request mutates (match, room, ticket) are read `FOR UPDATE`, so concurrent
@@ -108,8 +122,38 @@ class DrizzleTx implements ChessTx {
     return row ? toPlayer(row) : null;
   }
 
+  async isNicknameTaken(nickname: string, exceptUid: string) {
+    const [row] = await this.tx
+      .select({ uid: chessPlayers.uid })
+      .from(chessPlayers)
+      .where(
+        and(
+          sql`lower(${chessPlayers.nickname}) = ${nickname.toLowerCase()}`,
+          ne(chessPlayers.uid, exceptUid),
+          sql`${chessPlayers.uid} NOT LIKE ${`${DELETED_PLAYER_UID_PREFIX}%`}`,
+        ),
+      )
+      .limit(1);
+    return row !== undefined;
+  }
+
+  /**
+   * Runs `write` in a savepoint, so a rejected nickname does not poison the surrounding
+   * transaction (the caller picks another one and goes on).
+   */
+  private async guarded(write: (tx: Transaction) => Promise<unknown>): Promise<void> {
+    try {
+      await this.tx.transaction(write);
+    } catch (error) {
+      if (isNicknameViolation(error)) throw new NicknameTakenError();
+      throw error;
+    }
+  }
+
   async insertPlayerIfMissing(player: ChessPlayerRecord) {
-    await this.tx.insert(chessPlayers).values(player).onConflictDoNothing();
+    await this.guarded((sp) =>
+      sp.insert(chessPlayers).values(player).onConflictDoNothing({ target: chessPlayers.uid }),
+    );
     const stored = await this.getPlayer(player.uid);
     if (!stored) throw new Error("chess player vanished after insert");
     return stored;
@@ -120,10 +164,12 @@ class DrizzleTx implements ChessTx {
     patch: Partial<Pick<ChessPlayerRecord, "nickname" | "rating" | "games">>,
     now: Date,
   ) {
-    await this.tx
-      .update(chessPlayers)
-      .set({ ...patch, updatedAt: now })
-      .where(eq(chessPlayers.uid, uid));
+    await this.guarded((sp) =>
+      sp
+        .update(chessPlayers)
+        .set({ ...patch, updatedAt: now })
+        .where(eq(chessPlayers.uid, uid)),
+    );
   }
 
   async anonymisePlayer(uid: string, anonymousUid: string, nickname: string, now: Date) {

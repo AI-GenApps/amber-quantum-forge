@@ -2,6 +2,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import { applyMoveClock, deadlineFor } from "./clock";
 import {
   CHAT_PHRASES,
+  type ChessAccountKind,
   type ChessChatPhrase,
   type ChessColor,
   type ChessMatchEvent,
@@ -38,8 +39,16 @@ import {
   winnerResult,
 } from "./match-ops";
 import { type ChessEventPublisher, NullChessEventPublisher } from "./publisher";
-import type { ChessStore, ChessTx } from "./store";
-import { type MoveInput, normalizeRoomCode, parseNickname } from "./validation";
+import { type ChessStore, type ChessTx, NicknameTakenError } from "./store";
+import {
+  isValidUsername,
+  parseUsername,
+  randomDefaultUsername,
+  sanitizeUsername,
+  usernameTaken,
+  withNumberSuffix,
+} from "./username";
+import { type MoveInput, normalizeRoomCode } from "./validation";
 import { matchToWire, profileToWire, roomToWire, ticketToWire } from "./view";
 
 export interface ChessServiceOptions {
@@ -176,15 +185,62 @@ export class ChessService {
 
   // ---- profile -----------------------------------------------------------
 
-  getProfile(uid: string): Promise<ChessProfileWire> {
-    return this.run(async (tx, ctx) => profileToWire(await ensurePlayer(tx, ctx, uid)));
+  /**
+   * The profile, created on first sight. With `kind` (the account the token belongs to) the
+   * username is first brought in line with it: a guest gets the `guest_` prefix, a linked account
+   * loses it (so saving with Google drops the prefix by itself), legacy names with spaces or odd
+   * characters are cleaned, and a name that is taken gets the smallest free number appended.
+   */
+  getProfile(uid: string, kind?: ChessAccountKind): Promise<ChessProfileWire> {
+    return this.run(async (tx, ctx) => {
+      const player = await ensurePlayer(tx, ctx, uid, kind ?? null);
+      if (kind === undefined || isValidUsername(player.nickname, kind)) {
+        return profileToWire(player);
+      }
+      const nickname = await this.fitUsername(tx, ctx, uid, player.nickname, kind);
+      return profileToWire({ ...player, nickname });
+    });
   }
 
-  async setNickname(uid: string, body: Record<string, unknown>): Promise<ChessProfileWire> {
-    const nickname = parseNickname(body);
+  /** Stores the closest valid, free username to `current` and returns it. */
+  private async fitUsername(
+    tx: ChessTx,
+    ctx: OpCtx,
+    uid: string,
+    current: string,
+    kind: ChessAccountKind,
+  ): Promise<string> {
+    const base =
+      sanitizeUsername(current, kind) ?? randomDefaultUsername(kind, () => randomInt(0, 10_000));
+    for (let number = 0; number < 10_000; number++) {
+      const candidate = number === 0 ? base : withNumberSuffix(base, number);
+      if (await tx.isNicknameTaken(candidate, uid)) continue;
+      try {
+        await tx.updatePlayer(uid, { nickname: candidate }, ctx.now);
+        return candidate;
+      } catch (error) {
+        if (!(error instanceof NicknameTakenError)) throw error;
+      }
+    }
+    throw new ChessError(503, "chess_unavailable", "No free username");
+  }
+
+  /** Sets the username (`nickname` in the body); `kind` decides the guest prefix rule. */
+  async setNickname(
+    uid: string,
+    body: Record<string, unknown>,
+    kind: ChessAccountKind = "other",
+  ): Promise<ChessProfileWire> {
+    const nickname = parseUsername(body, kind);
     return this.run(async (tx, ctx) => {
-      await ensurePlayer(tx, ctx, uid);
-      await tx.updatePlayer(uid, { nickname }, ctx.now);
+      await ensurePlayer(tx, ctx, uid, kind);
+      if (await tx.isNicknameTaken(nickname, uid)) throw usernameTaken();
+      try {
+        await tx.updatePlayer(uid, { nickname }, ctx.now);
+      } catch (error) {
+        if (error instanceof NicknameTakenError) throw usernameTaken();
+        throw error;
+      }
       return profileToWire(await ensurePlayer(tx, ctx, uid));
     });
   }

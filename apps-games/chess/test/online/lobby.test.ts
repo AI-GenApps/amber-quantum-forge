@@ -10,7 +10,7 @@ import {
   SEARCH_POLL_MS,
 } from "../../src/online/lobby";
 import { ApiError } from "../../src/online/net/http";
-import { createOnline, socketUrl, validNickname } from "../../src/online/service";
+import { createOnline, socketUrl } from "../../src/online/service";
 import type { WireRoom, WireTicket } from "../../src/online/wire";
 import { fakeApi, socketFactory } from "./helpers";
 
@@ -162,15 +162,6 @@ describe("private room host", () => {
 });
 
 describe("online services", () => {
-  it("applies the nickname rule of the server", () => {
-    expect(validNickname("Shah Mat")).toBe(true);
-    expect(validNickname("ab")).toBe(false);
-    expect(validNickname("a".repeat(21))).toBe(false);
-    expect(validNickname("  Bob  ")).toBe(true);
-    expect(validNickname("<b>bold</b>")).toBe(false);
-    expect(validNickname("bell\u0007ring")).toBe(false);
-  });
-
   it("derives the socket address from the API address", () => {
     expect(socketUrl("https://api.test")).toBe("wss://api.test/api/chess/ws");
     expect(socketUrl("http://127.0.0.1:4101")).toBe("ws://127.0.0.1:4101/api/chess/ws");
