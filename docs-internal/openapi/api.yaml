@@ -497,7 +497,7 @@ paths:
     get:
       summary: "Get the caller's chess profile"
       operationId: chessGetProfile
-      description: "Creates the profile on first use with a generated nickname (`Player0000`). Rating starts at 1200."
+      description: "Creates the profile on first use with a generated username (`guest_player1234` for a guest, `player1234` otherwise). Rating starts at 1200. The `nickname` field is the username. Lazy fix-up by account kind on every call: a guest without the `guest_` prefix gets it, a linked account (apple, google, other) with it loses it (so saving with Google drops it), legacy names with spaces or odd characters are cleaned, and a name that is already taken gets the smallest free number appended (kept within 20 characters)."
       tags: [chess]
       security:
         - bearerAuth: []
@@ -521,9 +521,9 @@ paths:
               schema:
                 $ref: "#/components/schemas/ChessErrorResponse"
     put:
-      summary: "Set the nickname"
+      summary: "Set the username"
       operationId: chessSetNickname
-      description: "Nickname: 2-20 characters, no control characters or `<>&\"'`/\\`."
+      description: "The `nickname` field is the username: 3-20 characters of ASCII letters, digits and `_`, starting with a letter or digit, unique case-insensitively among live players (the casing is kept). A guest's username is always `guest_<name>`: the server adds the prefix when missing and the part after it is 3-14 characters. Linked accounts (apple, google) and `other` may not start with `guest_` (any case). 400 `invalid_username` for a malformed or reserved name, 409 `username_taken` when another player has it."
       tags: [chess]
       security:
         - bearerAuth: []
@@ -547,13 +547,19 @@ paths:
                   account:
                     $ref: "#/components/schemas/ChessAccount"
         "400":
-          description: "Invalid request (chess_invalid_request, chess_illegal_move)"
+          description: "invalid_username (chess_invalid_request for a body that is not a JSON object)"
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChessErrorResponse"
         "401":
           description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "username_taken"
           content:
             application/json:
               schema:
@@ -1698,7 +1704,7 @@ components:
       required: [uid, nickname, rating, games, provisional]
       properties:
         uid: {type: string}
-        nickname: {type: string}
+        nickname: {type: string, description: "The username (3-20 characters, letters, digits and `_`, unique case-insensitively; guests carry the `guest_` prefix)."}
         rating: {type: integer}
         games: {type: integer, description: Rated games finished.}
         provisional: {type: boolean, description: "True below 30 rated games (K=32)."}
@@ -1709,12 +1715,17 @@ components:
         kind:
           type: string
           enum: [guest, apple, google, other]
-          description: "From the API token's provider claim: anonymous -> guest, apple.com -> apple, google.com -> google; admin test players and any other provider -> other. Never carries an email or a name."
+          description: "From the API token's provider claim: anonymous -> guest, apple.com -> apple, google.com -> google; admin test players and any other provider -> other. Never carries an email or a name; the app reads the email of a signed-in Apple or Google account from Firebase on the device and shows it there only."
     ChessNicknameRequest:
       type: object
       required: [nickname]
       properties:
-        nickname: {type: string, minLength: 2, maxLength: 20}
+        nickname:
+          type: string
+          minLength: 3
+          maxLength: 20
+          pattern: "^[A-Za-z0-9][A-Za-z0-9_]*$"
+          description: "The username. Guests may send only the part after `guest_` (3-14 characters); the server adds the prefix."
     ChessRoomRequest:
       allOf:
         - $ref: "#/components/schemas/ChessTimeControl"

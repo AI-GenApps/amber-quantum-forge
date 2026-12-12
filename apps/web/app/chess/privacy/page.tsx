@@ -33,7 +33,7 @@ export default function ChessPrivacyPage() {
         </li>
         <li>
           <strong>Online play sends three things:</strong> your account id (the anonymous guest id,
-          or the same id once you save your profile), the nickname you choose, and your game
+          or the same id once you save your profile), the username you choose, and your game
           activity (moves, results, time control and online rating).
         </li>
         <li>
@@ -58,8 +58,8 @@ export default function ChessPrivacyPage() {
           This lets the game show &quot;Saved with Apple&quot; or &quot;Saved with Google&quot;.
         </li>
         <li>
-          <strong>Nickname</strong> (3 to 20 characters that you type), shown to your opponent and
-          in the lobby.
+          <strong>Username</strong> (3 to 20 letters, digits or underscores that you type; guests
+          get a <code>guest_</code> prefix), shown to your opponent and in the lobby.
         </li>
         <li>
           <strong>Game activity:</strong> moves, results, time control, clocks, online rating and
@@ -79,8 +79,10 @@ export default function ChessPrivacyPage() {
       <p>
         When you sign in with Apple or Google, Apple or Google may tell Firebase your email address
         or name. The game does not ask for them, does not store them in its own database and does
-        not show them to anyone. If you use Apple&apos;s Hide My Email, nothing about your real
-        address reaches the game.
+        not show them to other players. The Online profile page of Settings shows you the email of
+        the account you signed in with; the app reads it from your sign-in on your own device, keeps
+        it there and never sends it to us. If you use Apple&apos;s Hide My Email, nothing about your
+        real address reaches the game, and the page shows the relay address Apple gave it.
       </p>
 
       <h2>Services that process your data</h2>
@@ -92,7 +94,7 @@ export default function ChessPrivacyPage() {
         </li>
         <li>
           <strong>Our game server</strong> (Vercel hosting with a PostgreSQL database and Redis)
-          stores matches, ratings and nicknames and passes live moves between players.
+          stores matches, ratings and usernames and passes live moves between players.
         </li>
       </ul>
       <p>We do not sell your data and we do not share it for advertising.</p>
@@ -109,9 +111,9 @@ export default function ChessPrivacyPage() {
 
       <h2>Other players</h2>
       <p>
-        Other players see your nickname, your online rating and your moves. Match data sent to your
+        Other players see your username, your online rating and your moves. Match data sent to your
         opponent&apos;s app also contains your random guest id, which the game does not display.
-        Other players cannot send you free text. Choose a nickname you are comfortable showing to
+        Other players cannot send you free text. Choose a username you are comfortable showing to
         strangers.
       </p>
 
@@ -119,22 +121,22 @@ export default function ChessPrivacyPage() {
       <p>
         You can delete your online profile yourself, as a guest or with a saved profile: open
         Settings, then <strong>Delete my online profile</strong>, and confirm twice. This deletes
-        your nickname, rating and online game history right away. A guest sign-in is also removed
+        your username, rating and online game history right away. A guest sign-in is also removed
         from Firebase Authentication. An Apple or Google sign-in is kept, because it is shared with
         other W3 Dev games; email us if you also want that sign-in removed. Opponents who played you
-        keep a record of that game that shows &quot;Deleted player&quot; instead of your nickname.
+        keep a record of that game that shows &quot;Deleted player&quot; instead of your username.
         Your offline progress stays on your device. Deleting the app does not by itself delete
         server records, so delete your online profile first if you want it gone.
       </p>
       <p>
-        If you cannot open the app, email <SupportEmail /> with your nickname and we will delete the
+        If you cannot open the app, email <SupportEmail /> with your username and we will delete the
         profile for you within 30 days.
       </p>
 
       <h2>Children&apos;s privacy</h2>
       <p>
         The game is not designed for children and does not knowingly collect personal information
-        from them. Online play asks for no name or contact details, only a nickname you choose; do
+        from them. Online play asks for no name or contact details, only a username you choose; do
         not use your real name.
       </p>
 
