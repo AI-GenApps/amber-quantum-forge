@@ -14,6 +14,7 @@ import {
   lte,
   ne,
   or,
+  sql,
 } from "@repo/db";
 import type {
   ChessEventType,
@@ -123,6 +124,56 @@ class DrizzleTx implements ChessTx {
       .update(chessPlayers)
       .set({ ...patch, updatedAt: now })
       .where(eq(chessPlayers.uid, uid));
+  }
+
+  async anonymisePlayer(uid: string, anonymousUid: string, nickname: string, now: Date) {
+    const t = this.tx;
+    await t
+      .update(chessPlayers)
+      .set({ uid: anonymousUid, nickname, updatedAt: now })
+      .where(eq(chessPlayers.uid, uid));
+    // Embedded names first: they key off the match columns that are re-keyed next.
+    for (const [side, column, tag] of [
+      ["white", chessMatches.whiteUid, "White"],
+      ["black", chessMatches.blackUid, "Black"],
+    ] as const) {
+      await t.execute(sql`
+        UPDATE chess_match_events SET payload = jsonb_set(
+          jsonb_set(payload, ARRAY[${side}, 'uid'], to_jsonb(${anonymousUid}::text)),
+          ARRAY[${side}, 'nickname'], to_jsonb(${nickname}::text))
+        WHERE type = 'started' AND payload -> ${side} ->> 'uid' = ${uid}
+          AND match_id IN (SELECT id FROM chess_matches WHERE ${column} = ${uid})`);
+      await t.execute(sql`
+        UPDATE chess_matches SET pgn = regexp_replace(
+          pgn, ${`\\[${tag} "[^\n]*"\\]`}, ${`[${tag} "${nickname}"]`}, 'n')
+        WHERE ${column} = ${uid}`);
+    }
+    await t
+      .update(chessMatches)
+      .set({ whiteUid: anonymousUid })
+      .where(eq(chessMatches.whiteUid, uid));
+    await t
+      .update(chessMatches)
+      .set({ blackUid: anonymousUid })
+      .where(eq(chessMatches.blackUid, uid));
+    await t
+      .update(chessMatches)
+      .set({ drawOfferBy: anonymousUid })
+      .where(eq(chessMatches.drawOfferBy, uid));
+    await t
+      .update(chessMatches)
+      .set({ rematchOfferBy: anonymousUid })
+      .where(eq(chessMatches.rematchOfferBy, uid));
+    await t
+      .update(chessMatchEvents)
+      .set({ actorUid: anonymousUid })
+      .where(eq(chessMatchEvents.actorUid, uid));
+    await t.update(chessRooms).set({ hostUid: anonymousUid }).where(eq(chessRooms.hostUid, uid));
+    await t.update(chessRooms).set({ guestUid: anonymousUid }).where(eq(chessRooms.guestUid, uid));
+    await t
+      .update(chessMatchmakingTickets)
+      .set({ uid: anonymousUid, updatedAt: now })
+      .where(eq(chessMatchmakingTickets.uid, uid));
   }
 
   async getMatch(id: string) {
@@ -237,6 +288,15 @@ class DrizzleTx implements ChessTx {
 
   async updateRoom(code: string, patch: ChessRoomPatch) {
     await this.tx.update(chessRooms).set(patch).where(eq(chessRooms.code, code));
+  }
+
+  async listOpenRoomsFor(hostUid: string) {
+    const rows = await this.tx
+      .select()
+      .from(chessRooms)
+      .where(and(eq(chessRooms.hostUid, hostUid), eq(chessRooms.status, "open")))
+      .for("update");
+    return rows.map(toRoom);
   }
 
   async listExpiredRooms(now: Date, limit: number) {

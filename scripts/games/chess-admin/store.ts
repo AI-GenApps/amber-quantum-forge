@@ -81,6 +81,12 @@ export class PlayerStore {
     );
   }
 
+  removePlayer(handle: string): void {
+    const file = this.read();
+    delete file.players[handle];
+    this.write(file);
+  }
+
   savePlayer(player: StoredPlayer): void {
     const file = this.read();
     file.players[player.handle] = player;

@@ -157,6 +157,19 @@ export interface ChessProfileWire {
   provisional: boolean;
 }
 
+/** How the signed-in identity was created, for "Saved with Apple" style copy. Never carries email or name. */
+export type ChessAccountKind = "guest" | "apple" | "google" | "other";
+
+export interface ChessAccountWire {
+  kind: ChessAccountKind;
+}
+
+/** Nickname every anonymised (deleted) player carries in opponents' history. */
+export const DELETED_PLAYER_NICKNAME = "Deleted player";
+
+/** Prefix of the throwaway uid a deleted player is re-keyed to; it is never a valid session uid. */
+export const DELETED_PLAYER_UID_PREFIX = "deleted:";
+
 export interface ChessMatchWire {
   id: string;
   seq: number;

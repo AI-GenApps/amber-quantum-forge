@@ -31,7 +31,7 @@ Slug `chess`, appId `app.w3dev.chess`, App Store Connect app 6846404738, Firebas
 | ID | Task | Owner | Status |
 |---|---|---|---|
 | T01 | Provider setup in Apple, Google and Firebase consoles ([T01-provider-setup.md](T01-provider-setup.md)) | human + agent | [x] |
-| T02 | Server: account status, deletion and test-player support ([T02-server.md](T02-server.md)) | agent | [ ] |
+| T02 | Server: account status, deletion and test-player support ([T02-server.md](T02-server.md)) | agent | [x] |
 | T03 | Client: save, restore and switch profile ([T03-client-linking.md](T03-client-linking.md)) | agent | [ ] |
 | T04 | Client: delete account, privacy copy and store answers ([T04-deletion-and-privacy.md](T04-deletion-and-privacy.md)) | agent | [ ] |
 | T05 | Device verification and TestFlight build ([T05-device-and-testflight.md](T05-device-and-testflight.md)) | agent | [ ] |

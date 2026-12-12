@@ -1,6 +1,8 @@
 import type { Context, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { verifyApiToken } from "../../routes/auth-tokens";
+import { accountKindFor, type ChessIdentityRemover, removeChessIdentity } from "./account";
+import type { ChessAccountWire } from "./contracts";
 import { DrizzleChessStore } from "./drizzle-store";
 import { ChessError } from "./errors";
 import { chessRealtimePublisher } from "./publish";
@@ -16,19 +18,29 @@ import {
   parseTimeControl,
 } from "./validation";
 
-export interface ChessRouteDependencies {
-  service: ChessService;
-  /** Resolves the Bearer API JWT to a uid, or null. Defaults to `verifyApiToken`. */
-  authenticate?: (authorization: string | undefined) => Promise<string | null>;
+/** The verified caller: the API token's uid and its Firebase sign-in provider claim. */
+interface ChessSession {
+  uid: string;
+  provider: string | null;
 }
 
-const defaultAuthenticate = async (authorization: string | undefined): Promise<string | null> => {
+export interface ChessRouteDependencies {
+  service: ChessService;
+  /** Resolves the Bearer API JWT to the caller, or null. Defaults to `verifyApiToken`. */
+  authenticate?: (authorization: string | undefined) => Promise<ChessSession | null>;
+  /** Removes the platform rows and Firebase user of a deleted account. Defaults to the real one. */
+  removeIdentity?: ChessIdentityRemover;
+}
+
+const defaultAuthenticate = async (
+  authorization: string | undefined,
+): Promise<ChessSession | null> => {
   const verification = await verifyApiToken(authorization);
   if (!verification.ok) return null;
   const subject = verification.payload.sub;
-  return typeof subject === "string" && subject.length > 0 && subject.length <= 128
-    ? subject
-    : null;
+  if (typeof subject !== "string" || subject.length === 0 || subject.length > 128) return null;
+  const provider = verification.payload.provider;
+  return { uid: subject, provider: typeof provider === "string" ? provider : null };
 };
 
 async function readBody(c: Context): Promise<Record<string, unknown>> {
@@ -44,6 +56,7 @@ async function readBody(c: Context): Promise<Record<string, unknown>> {
 export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
   const { service } = dependencies;
   const authenticate = dependencies.authenticate ?? defaultAuthenticate;
+  const removeIdentity = dependencies.removeIdentity ?? removeChessIdentity;
   const routes = new Hono();
 
   routes.onError((error, c) => {
@@ -56,19 +69,21 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
   // Auth is scoped to the game's own paths: the cron sweep is mounted under the
   // same prefix and authenticates with CRON_SECRET instead.
   const requireAuth: MiddlewareHandler = async (c, next) => {
-    const uid = await authenticate(c.req.header("Authorization"));
-    if (!uid) {
+    const session = await authenticate(c.req.header("Authorization"));
+    if (!session) {
       throw new ChessError(
         401,
         "chess_authentication_required",
         "A valid API access token is required",
       );
     }
-    c.set("uid" as never, uid as never);
+    c.set("uid" as never, session.uid as never);
+    c.set("provider" as never, session.provider as never);
     await next();
   };
   for (const path of [
     "/profile",
+    "/account",
     "/rooms",
     "/rooms/*",
     "/quickmatch",
@@ -80,10 +95,37 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
 
   const uidOf = (c: Context): string => c.get("uid" as never) as string;
 
-  routes.get("/profile", async (c) => c.json({ profile: await service.getProfile(uidOf(c)) }));
-  routes.put("/profile", async (c) =>
-    c.json({ profile: await service.setNickname(uidOf(c), await readBody(c)) }),
+  const accountOf = (c: Context): ChessAccountWire => ({
+    kind: accountKindFor(uidOf(c), c.get("provider" as never) as string | null),
+  });
+
+  routes.get("/profile", async (c) =>
+    c.json({ profile: await service.getProfile(uidOf(c)), account: accountOf(c) }),
   );
+  routes.put("/profile", async (c) =>
+    c.json({
+      profile: await service.setNickname(uidOf(c), await readBody(c)),
+      account: accountOf(c),
+    }),
+  );
+
+  // Idempotent: the chess data is anonymised and the platform rows plus the Firebase user
+  // are removed; repeating the call, or calling it for a player without chess data, is a no-op.
+  routes.delete("/account", async (c) => {
+    const uid = uidOf(c);
+    await service.deleteAccount(uid);
+    try {
+      await removeIdentity(uid);
+    } catch (error) {
+      console.error("chess account deletion: identity removal failed", error);
+      throw new ChessError(
+        503,
+        "chess_account_deletion_incomplete",
+        "Your chess data was deleted but the sign-in account could not be removed yet; try again",
+      );
+    }
+    return c.json({ deleted: true });
+  });
 
   routes.post("/rooms", async (c) => {
     const body = await readBody(c);

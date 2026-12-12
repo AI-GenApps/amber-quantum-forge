@@ -146,6 +146,16 @@ export async function playCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> {
   if (state.status === "aborted") process.exitCode = 3;
 }
 
+/** Exercises `DELETE /api/games/chess/account` end to end, then forgets the cached tokens. */
+export async function deleteCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> {
+  const client = new ChessClient(ctx, handleFlag(parsed));
+  if (!(await client.deleteAccount())) throw new Error("the server did not confirm the deletion");
+  ctx.store.removePlayer(client.handle);
+  ctx.out(
+    `deleted the chess account of test player '${client.handle}' and forgot its cached tokens`,
+  );
+}
+
 export async function statusCommand(ctx: Ctx, parsed: ParsedArgs): Promise<void> {
   ctx.out(`base=${ctx.baseUrl} cache=${ctx.store.location}`);
   const admin = ctx.store.admin();

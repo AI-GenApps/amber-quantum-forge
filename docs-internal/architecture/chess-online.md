@@ -8,7 +8,11 @@ Milestone scope: M3 (data model, routes, server clocks, ratings) and M4 (realtim
 
 ## Authentication and identity
 
-Every route except the cron sweep requires `Authorization: Bearer <API JWT>` from `POST /api/auth/exchange` (Firebase anonymous users are accepted there). The uid is the JWT `sub`. A `chess_players` row is created lazily with a generated nickname (`Player0000`); the client sets the real one with `PUT /games/chess/profile`. There is no Google sign-in yet, so a nickname is the only public identity. Nicknames are 2-20 characters, any script, no control or markup characters, and are not unique.
+Every route except the cron sweep requires `Authorization: Bearer <API JWT>` from `POST /api/auth/exchange` (Firebase anonymous users are accepted there). The uid is the JWT `sub`. A `chess_players` row is created lazily with a generated nickname (`Player0000`); the client sets the real one with `PUT /games/chess/profile`. A guest can optionally link Sign in with Apple or Google in the client (Firebase `linkWithCredential` keeps the same uid, so the same `chess_players` row, rating and history); the profile responses carry `account: { kind }` (`guest`, `apple`, `google` or `other`) derived from the token's `provider` claim. Chess never stores or returns an email or real name: a nickname is the only public identity. Nicknames are 2-20 characters, any script, no control or markup characters, and are not unique.
+
+## Account deletion
+
+`DELETE /api/games/chess/account` (App Store guideline 5.1.1(v)) answers `200 { "deleted": true }` and is idempotent. `ChessService.deleteAccount` runs in one transaction: it resigns every active match of the player (through `endMatch`, so the opponent wins with a normal `resign` ending, Elo settles for rated games and the `ended` event is published to the opponent's sockets after commit), cancels waiting quick-match tickets and open rooms, then anonymises the player without a schema change: the `chess_players` row is renamed `Deleted player` and re-keyed to a fresh throwaway uid `deleted:<uuid>` (`chess_players.uid` has no foreign keys), and every `white_uid`, `black_uid`, `draw_offer_by`, `rematch_offer_by`, event `actor_uid`, room and ticket uid is rewritten to it; the `started` event payload and the PGN `White`/`Black` tags are rewritten too, so no row or replayed event names the old uid or nickname. Each deletion gets its own throwaway uid, so two deleted opponents never collide, and nobody can authenticate as it. The route then runs `removeChessIdentity` (`account.ts`): revoke all refresh tokens of the user, delete the uid's `auth` row, delete the `users` row when no other `auth` row uses it (never the legacy shared `email = ''` row), then `firebase-admin` `deleteUser` (skipped for `chess-test:` uids, "user not found" tolerated). A failure there answers 503 `chess_account_deletion_incomplete`; the chess data is already gone and a retry finishes the rest. Access tokens already issued stay valid until they expire (6 hours): the client must drop them.
 
 ## Data model
 
@@ -49,7 +53,8 @@ A move that ends the game appends `move` then `ended`. Chat bumps `seq` too, so 
 
 All under `/api/games/chess`, JSON, errors as `{ "error": { "code", "message", "diagnosticId" }, ... }` (some carry the current `match`).
 
-- Profile: `GET /profile`, `PUT /profile`
+- Profile: `GET /profile`, `PUT /profile` (both answer `{ profile, account: { kind } }`)
+- Account: `DELETE /account` (see below)
 - Rooms: `POST /rooms`, `GET /rooms/:code`, `POST /rooms/:code/join`, `POST /rooms/:code/cancel`
 - Quick match: `POST /quickmatch`, `GET /quickmatch/:id`, `DELETE /quickmatch/:id`
 - Reads: `GET /matches/active`, `GET /matches/:id`, `GET /matches/:id/events?afterSeq=&limit=`

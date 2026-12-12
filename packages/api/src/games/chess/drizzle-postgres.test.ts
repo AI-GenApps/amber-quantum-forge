@@ -122,4 +122,44 @@ suite("Chess Drizzle store on PostgreSQL", () => {
     expect(profile.games).toBe(2);
     expect([1199, 1201]).toContain(profile.rating);
   });
+  it("deletes an account: forfeits, cancels open work and anonymises history in Postgres", async () => {
+    const h = harness({ store: new DrizzleChessStore(), random: runRandom() });
+    const id = suffix();
+    const [leaver, opponent] = [`del-${id}`, `opp-${id}`];
+    await h.service.setNickname(leaver, { nickname: "Leaver" });
+    await h.service.setNickname(opponent, { nickname: "Opponent" });
+    const active = await h.startMatch(leaver, opponent, undefined, true);
+    const done = await h.startMatch(opponent, leaver);
+    await h.service.resign(opponent, done.id);
+    const room = await h.service.createRoom(leaver, {
+      baseSeconds: 300,
+      incrementSeconds: 0,
+      rated: false,
+      hostColor: "white",
+    });
+    const ticket = await h.service.createTicket(leaver, {
+      baseSeconds: 23,
+      incrementSeconds: 0,
+      rated: false,
+    });
+
+    await h.service.deleteAccount(leaver);
+    await h.service.deleteAccount(leaver);
+
+    const forfeited = await h.service.getMatch(opponent, active.id);
+    expect(forfeited).toMatchObject({ status: "finished", result: "0-1", reason: "resign" });
+    expect(forfeited.white.nickname).toBe("Deleted player");
+    expect(forfeited.white.uid).not.toBe(leaver);
+    expect(forfeited.pgn).toContain('[White "Deleted player"]');
+    expect(forfeited.pgn).not.toContain("Leaver");
+    const older = await h.service.getMatch(opponent, done.id);
+    expect(older.black.nickname).toBe("Deleted player");
+    expect(older.pgn).toContain('[Black "Deleted player"]');
+    const events = await h.service.getEvents(opponent, active.id, 0);
+    expect(JSON.stringify(events)).not.toContain(leaver);
+    expect(events[0]?.payload).toMatchObject({ white: { nickname: "Deleted player" } });
+    expect((await h.service.getRoom(room.code)).status).toBe("cancelled");
+    expect((await h.service.getTicket(leaver, ticket.id).catch((e) => e)).status).toBe(404);
+    expect(await h.service.listActive(opponent)).toEqual([]);
+  });
 });
