@@ -4,7 +4,8 @@ import { createFirebaseIdentity } from "../../src/online/net/firebase-identity";
 const mocks = vi.hoisted(() => {
   const user = {
     getIdToken: vi.fn(async (_force?: boolean) => "id-token"),
-    providerData: [] as Array<{ providerId: string }>,
+    providerData: [] as Array<{ providerId: string; email?: string }>,
+    email: null as string | null,
   };
   const auth = {
     currentUser: user as typeof user | null,
@@ -70,6 +71,7 @@ beforeEach(() => {
   mocks.native.value = true;
   mocks.auth.currentUser = mocks.user;
   mocks.user.providerData = [];
+  mocks.user.email = null;
   mocks.linkWithCredential.mockResolvedValue({});
   mocks.signInWithCredential.mockResolvedValue({});
 });
@@ -192,11 +194,53 @@ describe("firebase identity: sign in, sign out, provider", () => {
     expect(mocks.plugin.signOut).toHaveBeenCalledTimes(1);
   });
 
-  it("reads the linked provider from the Firebase user", async () => {
+  it("reads the linked providers from the Firebase user, in the order they were linked", async () => {
     const { account } = createFirebaseIdentity(config);
-    expect(await account.currentProvider()).toBeNull();
+    expect(await account.currentProviders()).toEqual([]);
     mocks.user.providerData = [{ providerId: "apple.com" }];
-    expect(await account.currentProvider()).toBe("apple");
+    expect(await account.currentProviders()).toEqual(["apple"]);
+    mocks.user.providerData = [
+      { providerId: "password" },
+      { providerId: "google.com" },
+      { providerId: "apple.com" },
+    ];
+    expect(await account.currentProviders()).toEqual(["google", "apple"]);
+  });
+
+  it("reads one email per linked login, falling back to the user's email", async () => {
+    const { account } = createFirebaseIdentity(config);
+    expect(await account.currentEmails()).toEqual([]);
+    mocks.user.providerData = [
+      { providerId: "google.com", email: " ann@gmail.com " },
+      { providerId: "apple.com", email: "x1@privaterelay.appleid.com" },
+    ];
+    expect(await account.currentEmails()).toEqual([
+      { provider: "apple", email: "x1@privaterelay.appleid.com" },
+      { provider: "google", email: "ann@gmail.com" },
+    ]);
+    mocks.user.providerData = [{ providerId: "apple.com" }];
+    mocks.user.email = "fallback@example.com";
+    expect(await account.currentEmails()).toEqual([
+      { provider: "apple", email: "fallback@example.com" },
+    ]);
+  });
+});
+
+describe("firebase identity: adding the other login to a saved profile", () => {
+  it("links the native credential to the signed-in user, whoever it is", async () => {
+    mocks.user.providerData = [{ providerId: "google.com" }];
+    mocks.plugin.signInWithApple.mockResolvedValue({ credential: { idToken: "a", nonce: "n" } });
+    const { account } = createFirebaseIdentity(config);
+    expect(await account.link("apple")).toEqual({ status: "linked" });
+    expect(mocks.linkWithCredential).toHaveBeenCalledWith(mocks.user, expect.anything());
+  });
+
+  it("reports a login that belongs to another profile as a conflict", async () => {
+    mocks.user.providerData = [{ providerId: "google.com" }];
+    mocks.plugin.signInWithApple.mockResolvedValue({ credential: { idToken: "a" } });
+    mocks.linkWithCredential.mockRejectedValue({ code: "auth/credential-already-in-use" });
+    const { account } = createFirebaseIdentity(config);
+    expect((await account.link("apple")).status).toBe("conflict");
   });
 });
 

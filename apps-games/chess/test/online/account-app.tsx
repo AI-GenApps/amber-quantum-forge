@@ -55,8 +55,8 @@ export const open = async (
       return { status: "signedIn" } as const;
     }),
     signOut: vi.fn(async () => undefined),
-    currentProvider: vi.fn(async () => null),
-    currentEmail: vi.fn(async () => null),
+    currentProviders: vi.fn(async () => []),
+    currentEmails: vi.fn(async () => []),
   };
   const world = createWorld(test.adapter, () => test.time.now, linker);
   setup(world);

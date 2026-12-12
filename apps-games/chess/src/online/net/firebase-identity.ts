@@ -1,5 +1,12 @@
 import type { AuthCredential, Auth as FirebaseAuth, User } from "firebase/auth";
-import type { AccountLinker, LinkOutcome, SignInOutcome, SocialProvider } from "../account";
+import {
+  type AccountLinker,
+  CONFLICT_CODES,
+  type LinkOutcome,
+  type ProviderEmail,
+  type SignInOutcome,
+  type SocialProvider,
+} from "../account";
 import type { FirebaseWebConfig } from "../config";
 import type { GuestIdentity } from "./auth";
 
@@ -27,12 +34,6 @@ const errorCode = (error: unknown): string =>
     ? (error as { code: string }).code
     : "";
 
-const CONFLICT_CODES = new Set([
-  "auth/credential-already-in-use",
-  "auth/email-already-in-use",
-  "auth/account-exists-with-different-credential",
-]);
-
 /** The player closed the Apple or Google sheet or the popup: not an error worth showing. */
 const isCancelled = (error: unknown): boolean => {
   if (/popup-closed-by-user|cancelled-popup-request/.test(errorCode(error))) return true;
@@ -44,6 +45,18 @@ const isCancelled = (error: unknown): boolean => {
   // "AuthorizationError error 1001".
   return /cancel|error 1001|error -5/i.test(message);
 };
+
+const PROVIDER_IDS: ReadonlyArray<readonly [string, SocialProvider]> = [
+  ["apple.com", "apple"],
+  ["google.com", "google"],
+];
+
+/** The Apple and Google logins on a Firebase user, in the order they were linked. */
+const providersOf = (user: User | null): SocialProvider[] =>
+  (user?.providerData ?? []).flatMap((info) => {
+    const match = PROVIDER_IDS.find(([id]) => id === info.providerId);
+    return match ? [match[1]] : [];
+  });
 
 interface Loaded {
   readonly auth: FirebaseAuth;
@@ -214,23 +227,26 @@ export const createFirebaseIdentity = (config: FirebaseWebConfig): FirebaseIdent
         throw error;
       }
     },
-    async currentProvider() {
+    async currentProviders() {
       const { auth } = await withTimeout(loaded(), SIGN_IN_TIMEOUT_MS);
-      const ids = auth.currentUser?.providerData.map((info) => info.providerId) ?? [];
-      return ids.includes("apple.com") ? "apple" : ids.includes("google.com") ? "google" : null;
+      await auth.authStateReady();
+      return providersOf(auth.currentUser);
     },
-    async currentEmail() {
+    async currentEmails(): Promise<ProviderEmail[]> {
       const { auth } = await withTimeout(loaded(), SIGN_IN_TIMEOUT_MS);
       await auth.authStateReady();
       const user = auth.currentUser;
-      if (user === null) return null;
-      // The Apple or Google entry first: `user.email` can come from another linked provider.
-      const social = user.providerData.find(
-        (info) =>
-          (info.providerId === "apple.com" || info.providerId === "google.com") && info.email,
-      );
-      const email = (social?.email ?? user.email ?? "").trim();
-      return email === "" ? null : email;
+      if (user === null) return [];
+      const found = PROVIDER_IDS.flatMap(([id, provider]) => {
+        const email = user.providerData.find((info) => info.providerId === id)?.email?.trim();
+        return email ? [{ provider, email }] : [];
+      });
+      // No email on the provider entries: `user.email` belongs to the first linked login.
+      const [first] = providersOf(user);
+      const fallback = user.email?.trim();
+      return found.length === 0 && first !== undefined && fallback
+        ? [{ provider: first, email: fallback }]
+        : found;
     },
     async signOut() {
       const { auth, native } = await withTimeout(loaded(), SIGN_IN_TIMEOUT_MS);

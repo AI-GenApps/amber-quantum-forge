@@ -20,8 +20,14 @@ export const setup = () => {
       return { status: "signedIn" } as const;
     }),
     signOut: vi.fn<AccountLinker["signOut"]>(async () => undefined),
-    currentProvider: vi.fn<AccountLinker["currentProvider"]>(async () => null),
-    currentEmail: vi.fn<AccountLinker["currentEmail"]>(async () => "ann@example.com"),
+    currentProviders: vi.fn<AccountLinker["currentProviders"]>(async () =>
+      world?.kind === "apple" || world?.kind === "google" ? [world.kind] : [],
+    ),
+    currentEmails: vi.fn<AccountLinker["currentEmails"]>(async () =>
+      world?.kind === "apple" || world?.kind === "google"
+        ? [{ provider: world.kind, email: "ann@example.com" }]
+        : [],
+    ),
   };
   world = createWorld(storage, () => 0, linker);
   return { storage, linker, world, online: world.online, account: world.online.account };

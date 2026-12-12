@@ -21,7 +21,7 @@ The published copy of this policy is https://mobile-games-backend.vercel.app/che
 - **Online play starts as an anonymous guest.** The first time you open online play the game signs you in as an
   anonymous guest. You never have to sign in, and there is no email or password.
 - **Signing in with Apple or Google is optional.** It only saves your guest profile so you can use it on another
-  device. We keep your account id and which provider you used, never your email address or your real name.
+  device. You can add both Apple and Google to the same profile. We keep your account id and which provider you used, never your email address or your real name.
 - **Online play sends three things:** your account id (the anonymous guest id, or the same id once you save your
   profile), the username you choose, and your game activity (moves, results, time control and online rating).
 - **Chat is a fixed list of phrases.** You cannot type free text to other players.
@@ -34,7 +34,7 @@ Only when you use online play:
 | What | Why |
 |---|---|
 | Account id (a random id created by Firebase Authentication; anonymous until you choose to save your profile) | Tells the server which games and rating are yours |
-| Sign-in provider (guest, Apple or Google), only if you save your profile | Lets the game show "Saved with Apple" or "Saved with Google" |
+| Sign-in provider (guest, Apple or Google), only if you save your profile; the app lists both on your device if you added both | Lets the game show "Saved with Apple" or "Saved with Google" |
 | Username (3 to 20 letters, digits or underscores that you type; guests get a `guest_` prefix) | Shown to your opponent and in the lobby |
 | Game activity: moves, results, time control, clocks, online rating, the preset chat phrases you send | Runs the game, checks the moves and clocks on the server, settles ratings and lets you rematch |
 | Standard server request data (IP address, time, route) | Kept in ordinary server logs of our host to run and protect the service. We do not use it to identify you |

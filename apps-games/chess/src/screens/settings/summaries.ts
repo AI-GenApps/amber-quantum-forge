@@ -1,4 +1,6 @@
 import { BOARD_THEMES, PIECE_SETS } from "../../board/cosmetics";
+import type { SocialProvider } from "../../online/account";
+import { savedWithLabel } from "../../online/screens/savedWith";
 import type { AccountKind } from "../../online/wire";
 import type { SaveSettings } from "../../save/types";
 import { t } from "../../strings";
@@ -32,16 +34,12 @@ export const soundSummary = (settings: SaveSettings): string =>
     ...(settings.highContrast ? [t("settings.highContrast")] : []),
   ].join(" · ");
 
-/** Reads only what is stored on the device (kind and username), so the Settings list never waits on the network. */
+/** Reads only what is stored on the device (kind, logins and username), so the Settings list never waits on the network. */
 export const profileSummary = (
   kind: AccountKind | null,
   username: string | null = null,
+  providers: readonly SocialProvider[] = [],
 ): string => {
-  const how =
-    kind === "apple" || kind === "google"
-      ? t("account.savedWith", {
-          provider: t(kind === "apple" ? "account.provider.apple" : "account.provider.google"),
-        })
-      : t(kind === "other" ? "account.savedOther" : "settings.sum.guest");
+  const how = savedWithLabel(kind, providers) ?? t("settings.sum.guest");
   return kind !== null && username !== null ? `${username} · ${how}` : how;
 };

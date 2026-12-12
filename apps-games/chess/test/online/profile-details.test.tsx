@@ -1,6 +1,6 @@
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EMAIL_KEY, USERNAME_KEY } from "../../src/online/account";
+import { EMAILS_KEY, USERNAME_KEY } from "../../src/online/account";
 import { byText, click, flush, type RouteSpec } from "../helpers/env";
 import { open, resetApp, unmountAccountApp } from "./account-app";
 import { holdProfile, type World } from "./world";
@@ -27,7 +27,7 @@ describe("settings: username and email", () => {
   it("shows the stored username and the Google email without a request", async () => {
     const { root, world } = await open(settings, undefined, "google", {
       [USERNAME_KEY]: "Maya_9",
-      [EMAIL_KEY]: "maya@example.com",
+      [EMAILS_KEY]: JSON.stringify([{ provider: "google", email: "maya@example.com" }]),
     });
     expect(world.requests).toEqual([]);
     expect(root.querySelector('[data-account-username="Maya_9"]')?.textContent).toContain("Maya_9");
@@ -39,7 +39,7 @@ describe("settings: username and email", () => {
   it("shows Apple's relay address as it is, and nothing when there is no email", async () => {
     const relay = await open(settings, undefined, "apple", {
       [USERNAME_KEY]: "Maya_9",
-      [EMAIL_KEY]: "x1y2@privaterelay.appleid.com",
+      [EMAILS_KEY]: JSON.stringify([{ provider: "apple", email: "x1y2@privaterelay.appleid.com" }]),
     });
     expect(relay.root.querySelector("[data-account-email]")?.textContent).toContain(
       "x1y2@privaterelay.appleid.com",

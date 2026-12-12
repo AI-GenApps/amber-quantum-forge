@@ -8,7 +8,7 @@ Milestone scope: M3 (data model, routes, server clocks, ratings) and M4 (realtim
 
 ## Authentication and identity
 
-Every route except the cron sweep requires `Authorization: Bearer <API JWT>` from `POST /api/auth/exchange` (Firebase anonymous users are accepted there). The uid is the JWT `sub`. A `chess_players` row is created lazily with a generated username (`guest_player1234` for a guest, `player1234` otherwise); the client sets the real one with `PUT /games/chess/profile`. A guest can optionally link Sign in with Apple or Google in the client (Firebase `linkWithCredential` keeps the same uid, so the same `chess_players` row, rating and history); the profile responses carry `account: { kind }` (`guest`, `apple`, `google` or `other`) derived from the token's `provider` claim. Chess never stores or returns an email or real name: a username is the only public identity (the email of a signed-in Apple or Google account is read from Firebase on the device and shown on the device only; it is never sent to the server). The wire and database field is still called `nickname`; see [Usernames](#usernames).
+Every route except the cron sweep requires `Authorization: Bearer <API JWT>` from `POST /api/auth/exchange` (Firebase anonymous users are accepted there). The uid is the JWT `sub`. A `chess_players` row is created lazily with a generated username (`guest_player1234` for a guest, `player1234` otherwise); the client sets the real one with `PUT /games/chess/profile`. A guest can optionally link Sign in with Apple or Google in the client (Firebase `linkWithCredential` keeps the same uid, so the same `chess_players` row, rating and history); the profile responses carry `account: { kind }` (`guest`, `apple`, `google` or `other`) derived from the token's `provider` claim (the provider of the current sign-in; a profile can have both Apple and Google linked, see below). Chess never stores or returns an email or real name: a username is the only public identity (the email of a signed-in Apple or Google account is read from Firebase on the device and shown on the device only; it is never sent to the server). The wire and database field is still called `nickname`; see [Usernames](#usernames).
 
 ## Usernames
 
@@ -195,3 +195,7 @@ CHESS_TEST_DATABASE_URL=postgres://user@127.0.0.1:5432/chess_test bunx vitest ru
 ```
 
 The Drizzle suite is skipped without `CHESS_TEST_DATABASE_URL`; never point it at a shared or remote database.
+
+## Two logins on one profile
+
+Apple and Google are separate Firebase logins, so signing in with the other one used to open a new, empty profile. A saved profile can now add its other login: `AccountService.addLogin(provider)` links the Apple or Google credential to the current Firebase user (`linkWithCredential`, same uid), re-exchanges the API token and reloads the profile. If the credential already belongs to another Firebase user the app shows an "already has its own Chess profile" message and changes nothing (no switch, no merge). The linked providers and their emails come from Firebase `providerData` on the device and are stored locally with the account kind (`chess.online.account-providers`, `chess.online.account-emails`); the server only sees the provider of the current sign-in and needed no change. Decisions: A27-17 and A27-18 in `.agents/games/chess/decisions-log.md`.

@@ -53,7 +53,7 @@ describe("account: guest to linked", () => {
     const t = setup();
     await t.online.loadProfile();
     t.linker.link.mockImplementationOnce(async () => ({ status: "linked" }));
-    t.linker.currentProvider.mockResolvedValueOnce("google");
+    t.linker.currentProviders.mockResolvedValueOnce(["google"]);
     await t.account.save("google");
     expect(t.account.state.get().kind).toBe("google");
   });

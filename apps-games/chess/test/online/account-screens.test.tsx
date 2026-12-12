@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { EMAILS_KEY, PROVIDERS_KEY, USERNAME_KEY } from "../../src/online/account";
 import { byText, click, createTestEnv, flush, mountApp, type RouteSpec } from "../helpers/env";
-import { adopt, open, unmountAccountApp } from "./account-app";
+import { adopt, open, resetApp, unmountAccountApp } from "./account-app";
 import { createWorld, type World } from "./world";
 
 afterEach(unmountAccountApp);
@@ -186,5 +187,105 @@ describe("settings: online profile", () => {
     ).not.toBeNull();
     // Nothing was signed out: the player can retry the deletion.
     expect(world.online.auth.uid()).toBe("u-white");
+  });
+});
+
+describe("profile card: both logins", () => {
+  const settings: RouteSpec = { name: "settingsSection", params: { section: "profile" } };
+  const saved = (kind: "apple" | "google") => (world: World) => {
+    world.kind = kind;
+  };
+  const savedWith = (root: ParentNode) =>
+    root.querySelector("[data-account-saved-with]")?.textContent ?? "";
+
+  it("offers the other login on a saved profile, with the same branded button", async () => {
+    const { root, linker } = await open(lobby, saved("google"), "google");
+    expect(savedWith(root)).toBe("Saved with Google");
+    expect(provider(root, "google")).toBeNull();
+    expect(provider(root, "apple")?.textContent).toContain("Also sign in with Apple");
+    expect(provider(root, "apple")?.className).toContain("ch-social-apple");
+    vi.mocked(linker.currentProviders).mockResolvedValue(["google", "apple"]);
+    vi.mocked(linker.link).mockResolvedValueOnce({ status: "linked" });
+    await click(provider(root, "apple"));
+    await flush(8);
+    expect(linker.link).toHaveBeenCalledWith("apple");
+    expect(savedWith(root)).toBe("Saved with Google and Apple");
+    expect(root.querySelector("[data-account-add]")).toBeNull();
+  });
+
+  it("offers Google to an Apple profile", async () => {
+    const { root } = await open(lobby, saved("apple"), "apple");
+    expect(provider(root, "google")?.textContent).toContain("Also sign in with Google");
+    expect(provider(root, "apple")).toBeNull();
+  });
+
+  it("explains that a login with its own profile cannot be added, with only OK", async () => {
+    const { root, linker } = await open(lobby, saved("google"), "google");
+    vi.mocked(linker.link).mockResolvedValueOnce({
+      status: "conflict",
+      switchToSaved: async () => undefined,
+    });
+    await click(provider(root, "apple"));
+    await flush(8);
+    const body = document.body;
+    expect(body.querySelector('[data-account-taken="apple"]')?.textContent).toContain(
+      "already has its own Chess profile",
+    );
+    expect(byText(body, "button", "Switch to it")).toBeNull();
+    await click(byText(body, "button", "OK"));
+    expect(body.querySelector("[data-account-taken]")).toBeNull();
+    expect(savedWith(root)).toBe("Saved with Google");
+    expect(provider(root, "apple")).not.toBeNull();
+  });
+
+  it("shows no error for a cancelled sheet", async () => {
+    const { root, linker } = await open(lobby, saved("google"), "google");
+    vi.mocked(linker.link).mockResolvedValueOnce({ status: "cancelled" });
+    await click(provider(root, "apple"));
+    await flush(8);
+    expect(root.querySelector("[data-account-error]")).toBeNull();
+    expect(document.body.querySelector("[data-account-taken]")).toBeNull();
+  });
+
+  it("shows each email with its provider when they differ, once when they match", async () => {
+    const both = JSON.stringify(["google", "apple"]);
+    const different = await open(settings, undefined, "google", {
+      [PROVIDERS_KEY]: both,
+      [EMAILS_KEY]: JSON.stringify([
+        { provider: "google", email: "ann@gmail.com" },
+        { provider: "apple", email: "x1@privaterelay.appleid.com" },
+      ]),
+    });
+    const rows = [...different.root.querySelectorAll("[data-account-email]")];
+    expect(rows.map((row) => row.getAttribute("data-account-email"))).toEqual([
+      "ann@gmail.com",
+      "x1@privaterelay.appleid.com",
+    ]);
+    expect(rows[0]?.textContent).toContain("Google email");
+    expect(rows[1]?.textContent).toContain("Apple email");
+    expect(savedWith(different.root)).toBe("Saved with Google and Apple");
+    resetApp();
+    const same = await open(settings, undefined, "google", {
+      [PROVIDERS_KEY]: both,
+      [EMAILS_KEY]: JSON.stringify([
+        { provider: "google", email: "ann@gmail.com" },
+        { provider: "apple", email: "ANN@gmail.com" },
+      ]),
+    });
+    const once = [...same.root.querySelectorAll("[data-account-email]")];
+    expect(once).toHaveLength(1);
+    expect(once[0]?.textContent).toContain("Email");
+    expect(once[0]?.textContent).not.toContain("Google email");
+    expect(same.root.querySelector("[data-account-add]")).toBeNull();
+  });
+
+  it("lists both in the Settings row summary", async () => {
+    const { root } = await open({ name: "settings" }, undefined, "apple", {
+      [USERNAME_KEY]: "Maya_9",
+      [PROVIDERS_KEY]: JSON.stringify(["google", "apple"]),
+    });
+    expect(root.querySelector('[data-settings-row="profile"]')?.textContent).toContain(
+      "Maya_9 · Saved with Apple and Google",
+    );
   });
 });

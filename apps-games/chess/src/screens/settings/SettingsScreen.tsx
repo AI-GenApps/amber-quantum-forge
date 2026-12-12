@@ -14,12 +14,12 @@ import { useAccountKind } from "./useAccountKind";
 export function SettingsScreen() {
   const { router, online, appIcons } = useApp();
   const { settings } = useSave();
-  const { kind, username } = useAccountKind();
+  const { kind, username, providers } = useAccountKind();
   const summaries: Record<SettingsSection, string> = {
     appearance: appearanceSummary(settings, appIcons.isAvailable()),
     board: boardSummary(settings),
     sound: soundSummary(settings),
-    profile: profileSummary(kind, username),
+    profile: profileSummary(kind, username, providers),
     help: t("settings.sum.help"),
   };
   const sections: readonly SettingsSection[] = online.configured
