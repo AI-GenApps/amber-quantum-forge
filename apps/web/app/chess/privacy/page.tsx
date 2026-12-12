@@ -119,11 +119,12 @@ export default function ChessPrivacyPage() {
       <p>
         You can delete your online profile yourself, as a guest or with a saved profile: open
         Settings, then <strong>Delete my online profile</strong>, and confirm twice. This deletes
-        your nickname, rating and online game history and removes your account from Firebase
-        Authentication, right away. Opponents who played you keep a record of that game that shows
-        &quot;Deleted player&quot; instead of your nickname. Your offline progress stays on your
-        device. Deleting the app does not by itself delete server records, so delete your online
-        profile first if you want it gone.
+        your nickname, rating and online game history right away. A guest sign-in is also removed
+        from Firebase Authentication. An Apple or Google sign-in is kept, because it is shared with
+        other W3 Dev games; email us if you also want that sign-in removed. Opponents who played you
+        keep a record of that game that shows &quot;Deleted player&quot; instead of your nickname.
+        Your offline progress stays on your device. Deleting the app does not by itself delete
+        server records, so delete your online profile first if you want it gone.
       </p>
       <p>
         If you cannot open the app, email <SupportEmail /> with your nickname and we will delete the
