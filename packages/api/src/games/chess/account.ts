@@ -68,8 +68,33 @@ async function deleteFirebaseUser(uid: string): Promise<void> {
   }
 }
 
-/** Production remover: platform rows, then the Firebase user (never for test players). */
+/**
+ * True when the Firebase user has a real sign-in (Apple, Google, ...) linked. Such a login is
+ * shared by every W3 Dev game in the Firebase project (Ludo uses the same one), so deleting the
+ * chess profile must not delete it. Anonymous guests have no provider data and belong only to
+ * this install. Asks Firebase rather than trusting the token's provider claim, which can lag.
+ */
+async function hasSharedLogin(uid: string): Promise<boolean> {
+  try {
+    const user = await getFirebaseAuth().getUser(uid);
+    return user.providerData.length > 0;
+  } catch (error) {
+    if ((error as { code?: unknown }).code === "auth/user-not-found") return false;
+    throw error;
+  }
+}
+
+/**
+ * Production remover, run after the chess data is anonymised. Test players: platform rows only.
+ * Guests: platform rows and the anonymous Firebase user. Apple or Google logins: nothing here, so
+ * the shared login and its platform account keep working in the other games.
+ */
 export const removeChessIdentity: ChessIdentityRemover = async (uid) => {
+  if (uid.startsWith(TEST_PLAYER_UID_PREFIX)) {
+    await removePlatformRows(uid);
+    return;
+  }
+  if (await hasSharedLogin(uid)) return;
   await removePlatformRows(uid);
-  if (!uid.startsWith(TEST_PLAYER_UID_PREFIX)) await deleteFirebaseUser(uid);
+  await deleteFirebaseUser(uid);
 };

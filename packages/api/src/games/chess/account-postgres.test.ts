@@ -2,7 +2,8 @@ import { auth, authRefreshTokens, db, eq, users } from "@repo/db";
 import { describe, expect, it, vi } from "vitest";
 
 const deleteUser = vi.fn(async (_uid: string) => undefined);
-vi.mock("../../firebase/admin", () => ({ getFirebaseAuth: () => ({ deleteUser }) }));
+const getUser = vi.fn(async (_uid: string) => ({ providerData: [] as unknown[] }));
+vi.mock("../../firebase/admin", () => ({ getFirebaseAuth: () => ({ deleteUser, getUser }) }));
 
 /**
  * Platform half of account deletion against an isolated PostgreSQL database with the
@@ -78,6 +79,18 @@ suite("removeChessIdentity on PostgreSQL", () => {
     await removeChessIdentity(uid);
     expect(deleteUser).not.toHaveBeenCalled();
     expect(await db.select().from(auth).where(eq(auth.firebaseUid, uid))).toEqual([]);
+  });
+
+  it("keeps a shared Apple or Google login and its platform rows", async () => {
+    const { removeChessIdentity } = await import("./account");
+    deleteUser.mockClear();
+    const uid = `fb-linked-${suffix()}`;
+    const { user } = await seed(uid, `${uid}@example.com`, "apple.com");
+    getUser.mockResolvedValueOnce({ providerData: [{ providerId: "apple.com" }] });
+    await removeChessIdentity(uid);
+    expect(deleteUser).not.toHaveBeenCalled();
+    expect(await db.select().from(auth).where(eq(auth.firebaseUid, uid))).toHaveLength(1);
+    await db.delete(users).where(eq(users.id, user.id));
   });
 
   it("surfaces other Firebase failures", async () => {
