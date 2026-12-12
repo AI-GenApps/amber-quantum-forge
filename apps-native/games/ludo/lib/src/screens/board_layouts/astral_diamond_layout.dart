@@ -171,29 +171,38 @@ class AstralDiamondLayout extends StatelessWidget {
               ),
               _at(
                 northRect,
-                AstralSeatPod(
-                  key: const ValueKey('astral-pod-north'),
-                  data: north,
-                  style: styleOf(AstralPoint.north),
-                  point: AstralPoint.north,
+                KeyedSubtree(
+                  key: data.diceAnchors?.seat(north.color),
+                  child: AstralSeatPod(
+                    key: const ValueKey('astral-pod-north'),
+                    data: north,
+                    style: styleOf(AstralPoint.north),
+                    point: AstralPoint.north,
+                  ),
                 ),
               ),
               _at(
                 westRect,
-                AstralSeatPod(
-                  key: const ValueKey('astral-pod-west'),
-                  data: west,
-                  style: styleOf(AstralPoint.west),
-                  point: AstralPoint.west,
+                KeyedSubtree(
+                  key: data.diceAnchors?.seat(west.color),
+                  child: AstralSeatPod(
+                    key: const ValueKey('astral-pod-west'),
+                    data: west,
+                    style: styleOf(AstralPoint.west),
+                    point: AstralPoint.west,
+                  ),
                 ),
               ),
               _at(
                 eastRect,
-                AstralSeatPod(
-                  key: const ValueKey('astral-pod-east'),
-                  data: east,
-                  style: styleOf(AstralPoint.east),
-                  point: AstralPoint.east,
+                KeyedSubtree(
+                  key: data.diceAnchors?.seat(east.color),
+                  child: AstralSeatPod(
+                    key: const ValueKey('astral-pod-east'),
+                    data: east,
+                    style: styleOf(AstralPoint.east),
+                    point: AstralPoint.east,
+                  ),
                 ),
               ),
               _at(
@@ -226,11 +235,14 @@ class AstralDiamondLayout extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(
-                      child: AstralLocalCard(
-                        key: const ValueKey('astral-pod-south'),
-                        data: south,
-                        style: styleOf(AstralPoint.south),
-                        compact: deck < 128,
+                      child: KeyedSubtree(
+                        key: data.diceAnchors?.seat(south.color),
+                        child: AstralLocalCard(
+                          key: const ValueKey('astral-pod-south'),
+                          data: south,
+                          style: styleOf(AstralPoint.south),
+                          compact: deck < 128,
+                        ),
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -438,12 +450,15 @@ class _RollReactor extends StatelessWidget {
           // Scales down instead of overflowing when the reactor is short.
           Flexible(
             child: FittedBox(
-              child: DiceZone(
-                padSize: pad,
-                enabled: data.canRoll,
-                lastRoll: roll,
-                rollSerial: data.rollSerial,
-                onRoll: data.onRoll,
+              child: KeyedSubtree(
+                key: data.diceAnchors?.pad,
+                child: DiceZone(
+                  padSize: pad,
+                  enabled: data.canRoll,
+                  lastRoll: roll,
+                  rollSerial: data.rollSerial,
+                  onRoll: data.onRoll,
+                ),
               ),
             ),
           ),

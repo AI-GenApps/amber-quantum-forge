@@ -15,7 +15,10 @@
 /// - render exactly one `DiceZone` roll control (tests tap `DiceZone`, and
 ///   the automation identifier `ludo-roll-dice` lives inside it);
 /// - render the pause button via [LudoPauseButton] (key
-///   `game-board-menu-button`).
+///   `game-board-menu-button`);
+/// - wrap the `DiceZone` and each pod in a `KeyedSubtree` keyed from
+///   [LudoBoardChromeData.diceAnchors], so the centre die knows where a
+///   throw starts.
 ///
 /// The screen draws reconnect banners and notices on top of the layout.
 library;
@@ -25,6 +28,7 @@ import 'package:flutter/material.dart';
 import '../../game/ludo_board_skin.dart';
 import '../../theme/ludo_theme_tokens.dart';
 import '../../widgets/ludo_3d_button.dart';
+import '../../widgets/ludo_centre_dice_overlay.dart' show LudoDiceAnchors;
 
 import 'package:ludo_rules/ludo_rules.dart' show LudoColor;
 
@@ -147,6 +151,7 @@ class LudoBoardChromeData {
     this.feedMessage,
     this.isOnline = false,
     this.activeColor,
+    this.diceAnchors,
   });
 
   /// The Flame `GameWidget` plus (when enabled) the automation overlay. It
@@ -193,6 +198,9 @@ class LudoBoardChromeData {
 
   /// The colour of the seat whose turn it is; `null` when finished.
   final LudoColor? activeColor;
+
+  /// Keys for the roll pad and pods; `null` when nothing measures them.
+  final LudoDiceAnchors? diceAnchors;
 
   /// The pod at [corner].
   LudoSeatPodData podAt(LudoScreenCorner corner) => pods[corner]!;

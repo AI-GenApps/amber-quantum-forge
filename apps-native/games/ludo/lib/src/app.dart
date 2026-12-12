@@ -4,6 +4,7 @@ import 'package:platform_core/platform_core.dart';
 import 'screens/splash_screen.dart';
 import 'state/ludo_settings_scope.dart';
 import 'state/ludo_board_layout_setting.dart';
+import 'state/ludo_dice_position_setting.dart';
 import 'state/ludo_profile_settings.dart';
 import 'state/ludo_settings_store.dart';
 import 'state/ludo_sound_settings.dart';
@@ -38,6 +39,7 @@ final class LudoApp extends StatefulWidget {
     this.telemetry,
     this.diceSeed,
     this.boardLayout,
+    this.dicePosition,
     this.settingsStore,
   });
 
@@ -76,6 +78,10 @@ final class LudoApp extends StatefulWidget {
   /// to a fresh Corner Pods setting (tests).
   final LudoBoardLayoutSetting? boardLayout;
 
+  /// The shared dice-position setting, loaded like [boardLayout]. Defaults
+  /// to a fresh Centre setting (tests).
+  final LudoDicePositionSetting? dicePosition;
+
   /// The store [boardLayout] persists through. `null` (the default, and
   /// always in widget tests) disables persistence.
   final LudoSettingsStore? settingsStore;
@@ -87,6 +93,8 @@ final class LudoApp extends StatefulWidget {
 class _LudoAppState extends State<LudoApp> {
   late final LudoBoardLayoutSetting _boardLayout =
       widget.boardLayout ?? LudoBoardLayoutSetting();
+  late final LudoDicePositionSetting _dicePosition =
+      widget.dicePosition ?? LudoDicePositionSetting();
   late final LudoSoundSettings _soundSettings =
       widget.soundSettings ?? LudoSoundSettings();
   late final ReducedMotionSetting _reducedMotion =
@@ -101,6 +109,7 @@ class _LudoAppState extends State<LudoApp> {
     return MaterialApp(
       builder: (context, child) => LudoSettingsScope(
         boardLayout: _boardLayout,
+        dicePosition: _dicePosition,
         soundSettings: _soundSettings,
         reducedMotion: _reducedMotion,
         store: widget.settingsStore,

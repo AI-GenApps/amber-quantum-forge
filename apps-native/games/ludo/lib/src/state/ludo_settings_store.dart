@@ -1,5 +1,5 @@
-/// Local persistence for [LudoSoundSettings], [ReducedMotionSetting] and
-/// [LudoBoardLayoutSetting] (task 10).
+/// Local persistence for [LudoSoundSettings], [ReducedMotionSetting],
+/// [LudoBoardLayoutSetting] and [LudoDicePositionSetting] (task 10).
 ///
 /// Reuses the exact mechanism `ludo_profile_settings.dart` (task 07)
 /// established for this app — `platform_core`'s [SaveStore]/[SaveEnvelope]
@@ -14,6 +14,7 @@ library;
 import 'package:platform_core/platform_core.dart';
 
 import 'ludo_board_layout_setting.dart';
+import 'ludo_dice_position_setting.dart';
 import 'ludo_profile_settings.dart' show ludoDefaultSaveStore;
 import 'ludo_sound_settings.dart';
 import 'reduced_motion_setting.dart';
@@ -63,14 +64,16 @@ class LudoSettingsStore {
   }
 
   /// Loads any previously-saved toggles onto [sound]/[reducedMotion] (and
-  /// [boardLayout], when given). A no-op if nothing was saved yet, or if the
+  /// [boardLayout]/[dicePosition], when given). A no-op if nothing was saved yet, or if the
   /// saved envelope fails validation (corrupt/foreign save). A save without
   /// a `board_layout` key (written before the setting existed) leaves
-  /// [boardLayout] at [LudoBoardLayout.cornerPods].
+  /// [boardLayout] at [LudoBoardLayout.cornerPods], and one without
+  /// `dice_position` leaves [dicePosition] at [LudoDicePosition.centre].
   Future<void> load(
     LudoSoundSettings sound,
     ReducedMotionSetting reducedMotion, {
     LudoBoardLayoutSetting? boardLayout,
+    LudoDicePositionSetting? dicePosition,
   }) async {
     final payload = await _readPayload();
     if (payload == null) return;
@@ -87,6 +90,12 @@ class LudoSettingsStore {
     if (boardLayout != null) {
       boardLayout.value = _layoutFrom(payload['board_layout']);
     }
+    if (dicePosition != null) {
+      final raw = payload['dice_position'];
+      dicePosition.value = LudoDicePosition.fromName(
+        raw is String ? raw : null,
+      );
+    }
   }
 
   /// Loads only the saved board layout onto [boardLayout], leaving every
@@ -101,34 +110,33 @@ class LudoSettingsStore {
       LudoBoardLayout.fromName(raw is String ? raw : null);
 
   /// Persists [sound]/[reducedMotion]'s current values, plus [boardLayout]'s
-  /// when given. Without [boardLayout] any previously saved `board_layout`
-  /// is carried over unchanged rather than dropped.
+  /// and [dicePosition]'s when given. A value not given is carried over from
+  /// the previous save unchanged rather than dropped.
   Future<void> save(
     LudoSoundSettings sound,
     ReducedMotionSetting reducedMotion, {
     LudoBoardLayoutSetting? boardLayout,
+    LudoDicePositionSetting? dicePosition,
     DateTime Function() now = DateTime.now,
   }) async {
-    final String? layoutName;
-    if (boardLayout != null) {
-      layoutName = boardLayout.value.name;
-    } else {
-      final carried = (await _readPayload())?['board_layout'];
-      layoutName = carried is String ? carried : null;
+    final previous = boardLayout == null || dicePosition == null
+        ? await _readPayload()
+        : null;
+    String? carried(String key) {
+      final value = previous?[key];
+      return value is String ? value : null;
     }
-    final envelope = SaveEnvelope.create(
-      context: appContext,
-      schemaVersion: ludoSettingsSchemaVersion,
-      savedAt: now(),
-      payload: {
-        'sound_enabled': sound.soundEnabled,
-        'music_enabled': sound.musicEnabled,
-        'vibration_enabled': sound.vibrationEnabled,
-        'reduced_motion_enabled': reducedMotion.value,
-        'board_layout': ?layoutName,
-      },
-    );
-    await saveStore.write(appContext, envelope);
+
+    final layoutName = boardLayout?.value.name ?? carried('board_layout');
+    final positionName = dicePosition?.value.name ?? carried('dice_position');
+    await _write({
+      'sound_enabled': sound.soundEnabled,
+      'music_enabled': sound.musicEnabled,
+      'vibration_enabled': sound.vibrationEnabled,
+      'reduced_motion_enabled': reducedMotion.value,
+      'board_layout': ?layoutName,
+      'dice_position': ?positionName,
+    }, now);
   }
 
   /// Persists only [boardLayout], merging into whatever else is already
@@ -137,15 +145,28 @@ class LudoSettingsStore {
   Future<void> saveBoardLayout(
     LudoBoardLayoutSetting boardLayout, {
     DateTime Function() now = DateTime.now,
-  }) async {
-    final payload = <String, Object?>{...?await _readPayload()};
-    payload['board_layout'] = boardLayout.value.name;
-    final envelope = SaveEnvelope.create(
-      context: appContext,
-      schemaVersion: ludoSettingsSchemaVersion,
-      savedAt: now(),
-      payload: payload,
-    );
-    await saveStore.write(appContext, envelope);
-  }
+  }) async => _write({
+    ...?await _readPayload(),
+    'board_layout': boardLayout.value.name,
+  }, now);
+
+  /// Persists only [dicePosition], like [saveBoardLayout].
+  Future<void> saveDicePosition(
+    LudoDicePositionSetting dicePosition, {
+    DateTime Function() now = DateTime.now,
+  }) async => _write({
+    ...?await _readPayload(),
+    'dice_position': dicePosition.value.name,
+  }, now);
+
+  Future<void> _write(Map<String, Object?> payload, DateTime Function() now) =>
+      saveStore.write(
+        appContext,
+        SaveEnvelope.create(
+          context: appContext,
+          schemaVersion: ludoSettingsSchemaVersion,
+          savedAt: now(),
+          payload: payload,
+        ),
+      );
 }

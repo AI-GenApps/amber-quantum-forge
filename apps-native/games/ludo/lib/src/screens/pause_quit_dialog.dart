@@ -18,6 +18,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../state/ludo_board_layout_setting.dart';
+import '../state/ludo_dice_position_setting.dart';
 import '../state/ludo_settings_store.dart';
 import '../state/ludo_sound_settings.dart';
 import '../state/ludo_wallet_state.dart';
@@ -25,6 +26,7 @@ import '../state/reduced_motion_setting.dart';
 import '../telemetry/ludo_telemetry.dart';
 import '../theme/ludo_theme_tokens.dart';
 import '../widgets/ludo_board_layout_picker.dart';
+import '../widgets/ludo_dice_position_picker.dart';
 import '../widgets/ludo_dialog_frame.dart';
 import 'settings_screen.dart';
 
@@ -41,6 +43,7 @@ Future<void> showPauseQuitDialog(
   LudoTelemetry? telemetry,
   LudoWalletState? wallet,
   LudoBoardLayoutSetting? boardLayout,
+  LudoDicePositionSetting? dicePosition,
 }) {
   return showDialog<void>(
     context: context,
@@ -51,6 +54,7 @@ Future<void> showPauseQuitDialog(
       telemetry: telemetry,
       wallet: wallet,
       boardLayout: boardLayout,
+      dicePosition: dicePosition,
       onQuit: onQuit,
     ),
   );
@@ -67,6 +71,7 @@ class PauseQuitDialog extends StatelessWidget {
     this.telemetry,
     this.wallet,
     this.boardLayout,
+    this.dicePosition,
   });
 
   final LudoSoundSettings soundSettings;
@@ -89,6 +94,10 @@ class PauseQuitDialog extends StatelessWidget {
   /// a change updates the setting at once — the board listens and re-lays
   /// itself out live — and persists through [settingsStore] if supplied.
   final LudoBoardLayoutSetting? boardLayout;
+
+  /// The shared dice-position setting; shown, forwarded and persisted like
+  /// [boardLayout].
+  final LudoDicePositionSetting? dicePosition;
 
   /// Test seam: the telemetry sink `ludo_settings_changed` records
   /// through, both for this dialog's own toggles and (forwarded) for
@@ -201,12 +210,25 @@ class PauseQuitDialog extends StatelessWidget {
                                   telemetry: telemetry,
                                   wallet: wallet,
                                   boardLayout: boardLayout,
+                                  dicePosition: dicePosition,
                                 ),
                               ),
                             ),
                             child: const Text('Settings'),
                           ),
                         ),
+                      ),
+                      const SizedBox(height: LudoThemeTokens.spaceSm),
+                    ],
+                    if (dicePosition != null) ...[
+                      LudoDicePositionCompactPicker(
+                        setting: dicePosition!,
+                        onChanged: (_) {
+                          settingsStore?.saveDicePosition(dicePosition!);
+                          telemetryRecorder.settingsChanged(
+                            toggle: 'dice_position',
+                          );
+                        },
                       ),
                       const SizedBox(height: LudoThemeTokens.spaceSm),
                     ],

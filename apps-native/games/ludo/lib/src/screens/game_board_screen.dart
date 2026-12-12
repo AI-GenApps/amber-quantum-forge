@@ -48,6 +48,7 @@ import '../net/ludo_match_state_source.dart';
 import '../net/ludo_session_models.dart' show LudoMatchView;
 import '../net/ludo_wire_json.dart' show LudoApiException;
 import '../state/ludo_board_layout_setting.dart';
+import '../state/ludo_dice_position_setting.dart';
 import '../state/ludo_local_save.dart';
 import '../state/ludo_offline_xp_queue.dart';
 import '../state/ludo_settings_store.dart';
@@ -56,6 +57,7 @@ import '../state/ludo_wallet_state.dart';
 import '../state/reduced_motion_setting.dart';
 import '../telemetry/ludo_telemetry.dart';
 import '../theme/ludo_theme_tokens.dart';
+import '../widgets/ludo_centre_dice_overlay.dart';
 import '../widgets/ludo_level_up_celebration.dart';
 import '../widgets/ludo_notice_pill.dart';
 import '../widgets/ludo_reconnecting_banner.dart';
@@ -69,6 +71,7 @@ import 'results_screen.dart';
 
 part 'game_board_screen_auto_move.dart';
 part 'game_board_screen_chrome.dart';
+part 'game_board_screen_dice.dart';
 part 'game_board_screen_turns.dart';
 part 'game_board_screen_online.dart';
 part 'game_board_screen_results.dart';
@@ -105,6 +108,7 @@ class GameBoardScreen extends StatefulWidget {
     this.reducedMotion,
     this.settingsStore,
     this.boardLayout,
+    this.dicePosition,
     this.initialState,
     this.localSave,
     this.telemetry,
@@ -174,6 +178,11 @@ class GameBoardScreen extends StatefulWidget {
   /// change re-lays the screen out live. `null` (the default) means no
   /// picker and the default Corner Pods layout.
   final LudoBoardLayoutSetting? boardLayout;
+
+  /// The shared dice-position setting, offered in the pause dialog and
+  /// listened to like [boardLayout]. `null` (the default) falls back to the
+  /// app-level scope's, else Centre.
+  final LudoDicePositionSetting? dicePosition;
 
   /// Test seam: the telemetry sink `ludo_match_finished`/
   /// `ludo_turn_timed_out` record through. `null` (the default) resolves a
@@ -265,6 +274,13 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   /// roll, including a repeat of the same value.
   final Map<int, int> _rollSerialBySeat = {};
   int _rollSerial = 0;
+
+  /// The dice-position setting this screen listens to, the latest roll the
+  /// centre die shows, and where its throws start from.
+  LudoDicePositionSetting? _dicePositionSetting;
+  LudoCentreRoll? _centreRoll;
+  int _centreThrowSerial = 0;
+  final LudoDiceAnchors _diceAnchors = LudoDiceAnchors();
 
   /// The seat the "your turn" chime last played for (`null` while a seat
   /// nobody on this device plays is up).
@@ -467,6 +483,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _bindDicePosition();
     final setting =
         widget.boardLayout ?? LudoSettingsScope.maybeOf(context)?.boardLayout;
     if (identical(setting, _layoutSetting)) return;
@@ -479,7 +496,10 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   @override
   void didUpdateWidget(GameBoardScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.boardLayout != widget.boardLayout) didChangeDependencies();
+    if (oldWidget.boardLayout != widget.boardLayout ||
+        oldWidget.dicePosition != widget.dicePosition) {
+      didChangeDependencies();
+    }
   }
 
   void _onLayoutSettingChanged() {
@@ -491,6 +511,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   void dispose() {
     unawaited(LudoArtManifest.setMusicDucked(false));
     _layoutSetting?.removeListener(_onLayoutSettingChanged);
+    _dicePositionSetting?.removeListener(_onDicePositionChanged);
     _turnTimeoutTimer?.cancel();
     _ringTicker?.cancel();
     _noticeTimer?.cancel();
@@ -694,6 +715,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
       settingsStore:
           widget.settingsStore ?? LudoSettingsScope.read(context)?.store,
       boardLayout: _layoutSetting,
+      dicePosition: _dicePositionSetting,
       telemetry: _telemetry,
       wallet: widget.walletState,
       onQuit: widget.onQuit ?? _defaultOnQuit,
@@ -720,6 +742,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
         fit: StackFit.expand,
         children: [
           buildBoardLayout(_layout, _chromeData()),
+          if (_diceInCentre) _buildCentreDice(),
           SafeArea(
             child: Stack(
               children: [

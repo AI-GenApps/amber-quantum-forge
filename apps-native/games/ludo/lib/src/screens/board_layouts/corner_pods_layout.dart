@@ -17,6 +17,7 @@ import '../../theme/ludo_background_painter.dart';
 import '../../theme/ludo_text_styles.dart';
 import '../../theme/ludo_theme_tokens.dart';
 import '../../widgets/dice_zone.dart';
+import '../../widgets/ludo_centre_dice_overlay.dart' show LudoDiceAnchors;
 import 'board_layout_chrome.dart';
 import 'corner_pods_pod.dart';
 
@@ -79,6 +80,7 @@ class CornerPodsLayout extends StatelessWidget {
                         _PodRow(
                           left: data.podAt(LudoScreenCorner.topLeft),
                           right: data.podAt(LudoScreenCorner.topRight),
+                          anchors: data.diceAnchors,
                           notchBelow: true,
                         ),
                         SizedBox(
@@ -90,6 +92,7 @@ class CornerPodsLayout extends StatelessWidget {
                         _PodRow(
                           left: data.podAt(LudoScreenCorner.bottomLeft),
                           right: data.podAt(LudoScreenCorner.bottomRight),
+                          anchors: data.diceAnchors,
                           notchBelow: false,
                         ),
                         // The dock sits centred in whatever height the board
@@ -124,11 +127,13 @@ class _PodRow extends StatelessWidget {
     required this.left,
     required this.right,
     required this.notchBelow,
+    this.anchors,
   });
 
   final LudoSeatPodData left;
   final LudoSeatPodData right;
   final bool notchBelow;
+  final LudoDiceAnchors? anchors;
 
   @override
   Widget build(BuildContext context) {
@@ -140,16 +145,22 @@ class _PodRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: SeatPod(
-              key: ValueKey('seat-pod-${left.corner.name}'),
-              data: left,
+            child: KeyedSubtree(
+              key: anchors?.seat(left.color),
+              child: SeatPod(
+                key: ValueKey('seat-pod-${left.corner.name}'),
+                data: left,
+              ),
             ),
           ),
           const SizedBox(width: _podGap),
           Expanded(
-            child: SeatPod(
-              key: ValueKey('seat-pod-${right.corner.name}'),
-              data: right,
+            child: KeyedSubtree(
+              key: anchors?.seat(right.color),
+              child: SeatPod(
+                key: ValueKey('seat-pod-${right.corner.name}'),
+                data: right,
+              ),
             ),
           ),
         ],
@@ -202,12 +213,15 @@ class _Dock extends StatelessWidget {
                   ),
           ),
         ),
-        DiceZone(
-          padSize: padSize,
-          enabled: data.canRoll,
-          lastRoll: data.currentRoll ?? data.activePod?.lastRoll,
-          rollSerial: data.rollSerial,
-          onRoll: data.onRoll,
+        KeyedSubtree(
+          key: data.diceAnchors?.pad,
+          child: DiceZone(
+            padSize: padSize,
+            enabled: data.canRoll,
+            lastRoll: data.currentRoll ?? data.activePod?.lastRoll,
+            rollSerial: data.rollSerial,
+            onRoll: data.onRoll,
+          ),
         ),
       ],
     );

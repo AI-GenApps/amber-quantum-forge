@@ -399,12 +399,15 @@ class _RollHub extends StatelessWidget {
               child: CustomPaint(painter: _RingPainter(live: data.canRoll)),
             ),
           ),
-          DiceZone(
-            padSize: pad,
-            enabled: data.canRoll,
-            lastRoll: data.currentRoll ?? data.activePod?.lastRoll,
-            rollSerial: data.rollSerial,
-            onRoll: data.onRoll,
+          KeyedSubtree(
+            key: data.diceAnchors?.pad,
+            child: DiceZone(
+              padSize: pad,
+              enabled: data.canRoll,
+              lastRoll: data.currentRoll ?? data.activePod?.lastRoll,
+              rollSerial: data.rollSerial,
+              onRoll: data.onRoll,
+            ),
           ),
           if (tag != null)
             Positioned(

@@ -25,6 +25,7 @@ class LudoRollingDie extends StatefulWidget {
     this.inset = 0,
     this.throwScale = 1,
     this.castsShadow = true,
+    this.throwOnMount = false,
   });
 
   /// The face to show (`1..6`) once any throw has finished.
@@ -46,6 +47,10 @@ class LudoRollingDie extends StatefulWidget {
   /// Whether a soft shadow is drawn under the die.
   final bool castsShadow;
 
+  /// Whether a die that has only just appeared is thrown too, rather than
+  /// lying still until [rollSerial] next changes.
+  final bool throwOnMount;
+
   /// How long one throw lasts (the same as the board die's roll).
   static final Duration duration =
       ludoDiceTumbleMinDuration + ludoDiceSettleDuration;
@@ -62,6 +67,7 @@ class _LudoRollingDieState extends State<LudoRollingDie>
   )..value = 1;
 
   LudoDieThrow _throw = LudoDieThrow.resting(1);
+  bool _mounting = true;
 
   @override
   void initState() {
@@ -70,15 +76,27 @@ class _LudoRollingDieState extends State<LudoRollingDie>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_mounting && widget.throwOnMount && _animate) _startThrow();
+    _mounting = false;
+  }
+
+  bool get _animate => !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+
+  void _startThrow() {
+    _throw = LudoDieThrow.random(
+      widget.face,
+      math.Random(widget.rollSerial * 7919 + widget.face),
+    );
+    _controller.forward(from: 0);
+  }
+
+  @override
   void didUpdateWidget(covariant LudoRollingDie oldWidget) {
     super.didUpdateWidget(oldWidget);
-    final animate = !(MediaQuery.maybeDisableAnimationsOf(context) ?? false);
-    if (widget.rollSerial != oldWidget.rollSerial && animate) {
-      _throw = LudoDieThrow.random(
-        widget.face,
-        math.Random(widget.rollSerial * 7919 + widget.face),
-      );
-      _controller.forward(from: 0);
+    if (widget.rollSerial != oldWidget.rollSerial && _animate) {
+      _startThrow();
     } else if (widget.face != oldWidget.face ||
         widget.rollSerial != oldWidget.rollSerial) {
       _throw = LudoDieThrow.resting(widget.face);

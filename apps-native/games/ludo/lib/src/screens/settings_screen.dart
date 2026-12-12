@@ -16,6 +16,7 @@ import '../app.dart' show ludoIdentity;
 import '../net/ludo_auth_controller.dart';
 import '../net/ludo_online_preview_mode.dart' show LudoOnlinePreviewMode;
 import '../state/ludo_board_layout_setting.dart';
+import '../state/ludo_dice_position_setting.dart';
 import '../state/ludo_settings_store.dart';
 import '../state/ludo_sound_settings.dart';
 import '../state/ludo_wallet_state.dart';
@@ -25,6 +26,7 @@ import '../theme/ludo_background_painter.dart';
 import '../theme/ludo_text_styles.dart';
 import '../theme/ludo_theme_tokens.dart';
 import '../widgets/ludo_board_layout_picker.dart';
+import '../widgets/ludo_dice_position_picker.dart';
 import '../widgets/ludo_panel.dart';
 import '../widgets/ludo_wallet_hud.dart';
 import 'how_to_play_screen.dart';
@@ -42,6 +44,7 @@ class SettingsScreen extends StatefulWidget {
     this.authController,
     this.wallet,
     this.boardLayout,
+    this.dicePosition,
   });
 
   /// The shared sound/music/vibration toggle state — must be the same
@@ -83,6 +86,10 @@ class SettingsScreen extends StatefulWidget {
   /// hides that panel entirely, matching [authController]'s precedent.
   final LudoBoardLayoutSetting? boardLayout;
 
+  /// The shared setting the "Dice position" panel edits; `null` hides it,
+  /// like [boardLayout].
+  final LudoDicePositionSetting? dicePosition;
+
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
@@ -97,6 +104,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       widget.soundSettings,
       widget.reducedMotion,
       boardLayout: widget.boardLayout,
+      dicePosition: widget.dicePosition,
     );
     _telemetry.settingsChanged(toggle: toggle);
   }
@@ -244,6 +252,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
           LudoBoardLayoutPanel(
             setting: widget.boardLayout!,
             onChanged: (_) => _persist('board_layout'),
+          ),
+        ],
+        if (widget.dicePosition != null) ...[
+          const SizedBox(height: LudoThemeTokens.spaceMd),
+          LudoDicePositionPanel(
+            setting: widget.dicePosition!,
+            onChanged: (_) => _persist('dice_position'),
           ),
         ],
         const SizedBox(height: LudoThemeTokens.spaceMd),

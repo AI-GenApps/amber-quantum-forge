@@ -32,6 +32,7 @@ import 'package:ludo/src/state/reduced_motion_setting.dart';
 import 'package:ludo/src/telemetry/ludo_telemetry.dart' show LudoMatchVariant;
 import 'package:ludo/src/widgets/dice_zone.dart';
 import 'package:ludo/src/widgets/ludo_reconnecting_banner.dart';
+import 'package:ludo/src/widgets/ludo_rolling_die.dart';
 import 'package:ludo_rules/ludo_rules.dart';
 
 import '../net/ludo_test_support.dart';
@@ -373,6 +374,54 @@ bool _diceEnabled(WidgetTester tester) =>
 
 void main() {
   tearDown(() => ludoAutomationEnabledOverride = null);
+
+  testWidgets('centre die: my roll starts at the pad, the remote seat\'s at '
+      'its pod', (tester) async {
+    final h = await _pumpBoard(
+      tester,
+      initial: _stateWire(current: 1, phase: 'awaiting_roll', second: 1),
+      reducedMotion: false,
+    );
+    final die = find.byKey(const Key('centre-die'));
+    expect(die, findsNothing);
+
+    // The opponent rolls.
+    h.source.emit(
+      _view(
+        _stateWire(current: 0, phase: 'awaiting_roll', second: 2),
+        events: [_dice(0, 1, 3)],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(tester.widget<LudoRollingDie>(die).face, 3);
+    final pod = find.byKey(const ValueKey('seat-pod-topRight'));
+    expect(
+      (tester.getCenter(die) - tester.getCenter(pod)).distance,
+      lessThan(3),
+    );
+    await _pump(tester, ms: 2400);
+
+    // My own roll, from the pad I tapped.
+    final rolled = _stateWire(
+      current: 0,
+      phase: 'awaiting_move',
+      second: 3,
+      roll: 4,
+    );
+    h.transport.handler = (_) async => _commandOk(rolled);
+    h.source.refreshView = _view(rolled, events: [_dice(1, 0, 4)]);
+    final pad = tester.getCenter(find.byType(DiceZone));
+    await tester.tap(find.byType(DiceZone));
+    for (var i = 0; i < 5; i++) {
+      await tester.pump();
+      if (tester.widget<LudoRollingDie>(die).face == 4) break;
+    }
+    expect(tester.widget<LudoRollingDie>(die).face, 4);
+    expect((tester.getCenter(die) - pad).distance, lessThan(3));
+    await _pump(tester, ms: 2400);
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
 
   testWidgets('local roll -> move -> opponent turn: each server transition is '
       'rendered, the local seat acts only on its own turn', (tester) async {

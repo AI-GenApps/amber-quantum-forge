@@ -8,6 +8,7 @@ import 'src/net/ludo_ads.dart' show prepareLudoAdsConsent;
 import 'src/net/ludo_deep_link_bootstrap.dart' show wireLudoDeepLinks;
 import 'src/net/ludo_firebase_gateway.dart' show ensureLudoFirebaseInitialized;
 import 'src/state/ludo_board_layout_setting.dart';
+import 'src/state/ludo_dice_position_setting.dart';
 import 'src/state/ludo_settings_store.dart';
 import 'src/state/ludo_sound_settings.dart';
 import 'src/state/reduced_motion_setting.dart';
@@ -44,12 +45,13 @@ Future<void> main() async {
   // request). Same "never throws, never gates startup" contract: with ads
   // unconfigured or on an unsupported platform this is a no-op.
   unawaited(prepareLudoAdsConsent());
-  // Load the persisted settings (board layout, sound/music/vibration and
-  // reduced motion) before the first frame so a returning player never sees
+  // Load the persisted settings (board layout, dice position,
+  // sound/music/vibration and reduced motion) before the first frame so a returning player never sees
   // a flash of the defaults, and so every later Settings save starts from
   // the stored values rather than overwriting them. Never throws and never
   // blocks startup on failure: a missing/corrupt save leaves the defaults.
   final boardLayout = LudoBoardLayoutSetting();
+  final dicePosition = LudoDicePositionSetting();
   final soundSettings = LudoSoundSettings();
   final reducedMotion = ReducedMotionSetting();
   LudoSettingsStore? settingsStore;
@@ -59,6 +61,7 @@ Future<void> main() async {
       soundSettings,
       reducedMotion,
       boardLayout: boardLayout,
+      dicePosition: dicePosition,
     );
   } on Object {
     // Keep the defaults; persistence stays best-effort.
@@ -68,6 +71,7 @@ Future<void> main() async {
   runApp(
     LudoApp(
       boardLayout: boardLayout,
+      dicePosition: dicePosition,
       soundSettings: soundSettings,
       reducedMotion: reducedMotion,
       settingsStore: settingsStore,

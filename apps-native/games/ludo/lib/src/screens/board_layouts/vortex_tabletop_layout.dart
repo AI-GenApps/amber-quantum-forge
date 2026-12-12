@@ -19,6 +19,7 @@ import 'package:flutter/material.dart';
 
 import '../../game/ludo_board_view.dart' show LudoScreenCorner;
 import '../../theme/ludo_text_styles.dart';
+import '../../widgets/ludo_centre_dice_overlay.dart' show LudoDiceAnchors;
 import 'board_layout_chrome.dart';
 import 'vortex_tabletop_dock.dart';
 import 'vortex_tabletop_pod.dart';
@@ -74,12 +75,14 @@ class VortexTabletopLayout extends StatelessWidget {
                   _PodRow(
                     left: data.podAt(LudoScreenCorner.topLeft),
                     right: data.podAt(LudoScreenCorner.topRight),
+                    anchors: data.diceAnchors,
                     stemBelow: true,
                   ),
                   _Slab(side: slab, board: data.board),
                   _PodRow(
                     left: data.podAt(LudoScreenCorner.bottomLeft),
                     right: data.podAt(LudoScreenCorner.bottomRight),
+                    anchors: data.diceAnchors,
                     stemBelow: false,
                   ),
                   Expanded(
@@ -178,11 +181,13 @@ class _PodRow extends StatelessWidget {
     required this.left,
     required this.right,
     required this.stemBelow,
+    this.anchors,
   });
 
   final LudoSeatPodData left;
   final LudoSeatPodData right;
   final bool stemBelow;
+  final LudoDiceAnchors? anchors;
 
   @override
   Widget build(BuildContext context) {
@@ -196,16 +201,22 @@ class _PodRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: VortexTabletopPod(
-              key: ValueKey('seat-pod-${left.corner.name}'),
-              data: left,
+            child: KeyedSubtree(
+              key: anchors?.seat(left.color),
+              child: VortexTabletopPod(
+                key: ValueKey('seat-pod-${left.corner.name}'),
+                data: left,
+              ),
             ),
           ),
           const SizedBox(width: _podGap),
           Expanded(
-            child: VortexTabletopPod(
-              key: ValueKey('seat-pod-${right.corner.name}'),
-              data: right,
+            child: KeyedSubtree(
+              key: anchors?.seat(right.color),
+              child: VortexTabletopPod(
+                key: ValueKey('seat-pod-${right.corner.name}'),
+                data: right,
+              ),
             ),
           ),
         ],

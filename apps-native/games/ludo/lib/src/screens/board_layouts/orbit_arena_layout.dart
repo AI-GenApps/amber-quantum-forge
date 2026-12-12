@@ -286,20 +286,26 @@ class _PodRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: OrbitSeatPod(
-              key: ValueKey('seat-pod-${left.corner.name}'),
-              data: left,
-              skin: data.boardSkin,
-              compact: compact,
+            child: KeyedSubtree(
+              key: data.diceAnchors?.seat(left.color),
+              child: OrbitSeatPod(
+                key: ValueKey('seat-pod-${left.corner.name}'),
+                data: left,
+                skin: data.boardSkin,
+                compact: compact,
+              ),
             ),
           ),
           const SizedBox(width: _podGap),
           Expanded(
-            child: OrbitSeatPod(
-              key: ValueKey('seat-pod-${right.corner.name}'),
-              data: right,
-              skin: data.boardSkin,
-              compact: compact,
+            child: KeyedSubtree(
+              key: data.diceAnchors?.seat(right.color),
+              child: OrbitSeatPod(
+                key: ValueKey('seat-pod-${right.corner.name}'),
+                data: right,
+                skin: data.boardSkin,
+                compact: compact,
+              ),
             ),
           ),
         ],
@@ -370,12 +376,15 @@ class _Dock extends StatelessWidget {
                 BoxShadow(color: Color(0x33000000), offset: Offset(0, 3)),
               ],
             ),
-            child: DiceZone(
-              padSize: pad,
-              enabled: data.canRoll,
-              lastRoll: data.currentRoll ?? data.activePod?.lastRoll,
-              rollSerial: data.rollSerial,
-              onRoll: data.onRoll,
+            child: KeyedSubtree(
+              key: data.diceAnchors?.pad,
+              child: DiceZone(
+                padSize: pad,
+                enabled: data.canRoll,
+                lastRoll: data.currentRoll ?? data.activePod?.lastRoll,
+                rollSerial: data.rollSerial,
+                onRoll: data.onRoll,
+              ),
             ),
           ),
           const SizedBox(width: 14),

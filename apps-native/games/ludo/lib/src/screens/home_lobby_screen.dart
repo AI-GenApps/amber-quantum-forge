@@ -1095,6 +1095,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
           authController: _onlineClient?.authController,
           wallet: _wallet,
           boardLayout: scope?.boardLayout,
+          dicePosition: scope?.dicePosition,
         ),
       ),
     );

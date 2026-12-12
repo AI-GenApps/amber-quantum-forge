@@ -1,6 +1,6 @@
 /// App-level holder for the one shared set of loaded player settings: the
-/// [LudoBoardLayoutSetting], [LudoSoundSettings] and [ReducedMotionSetting],
-/// plus the [LudoSettingsStore] they persist through.
+/// [LudoBoardLayoutSetting], [LudoDicePositionSetting], [LudoSoundSettings]
+/// and [ReducedMotionSetting], plus the [LudoSettingsStore] they persist through.
 ///
 /// `LudoApp` installs one of these above the navigator so every route that
 /// starts a match (home lobby, results rematch) or opens Settings hands the
@@ -13,6 +13,7 @@ library;
 import 'package:flutter/widgets.dart';
 
 import 'ludo_board_layout_setting.dart';
+import 'ludo_dice_position_setting.dart';
 import 'ludo_settings_store.dart';
 import 'ludo_sound_settings.dart';
 import 'reduced_motion_setting.dart';
@@ -24,12 +25,17 @@ class LudoSettingsScope extends InheritedWidget {
     required this.boardLayout,
     required this.soundSettings,
     required this.reducedMotion,
+    this.dicePosition,
     this.store,
     required super.child,
   });
 
   /// The one shared board-layout setting for this app session.
   final LudoBoardLayoutSetting boardLayout;
+
+  /// The one shared dice-position setting; `null` means the default
+  /// ([LudoDicePosition.centre]) with no picker.
+  final LudoDicePositionSetting? dicePosition;
 
   /// The one shared sound/music/vibration toggle state.
   final LudoSoundSettings soundSettings;
@@ -54,6 +60,7 @@ class LudoSettingsScope extends InheritedWidget {
   @override
   bool updateShouldNotify(LudoSettingsScope oldWidget) =>
       boardLayout != oldWidget.boardLayout ||
+      dicePosition != oldWidget.dicePosition ||
       soundSettings != oldWidget.soundSettings ||
       reducedMotion != oldWidget.reducedMotion ||
       store != oldWidget.store;
