@@ -20,7 +20,7 @@ export interface GameToolsProps {
 /** The game toolbar. Pass and play has no hint button. */
 export function GameTools(props: GameToolsProps) {
   return (
-    <div class="ch-tools" role="toolbar" aria-label={t("game.tools")}>
+    <div class="ch-tools" role="toolbar" aria-label={t("game.tools")} aria-orientation="horizontal">
       <button
         type="button"
         class="ch-tool"

@@ -186,7 +186,7 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
             </div>
           ) : null}
         </div>
-        <MoveList sans={view.sans} />
+        <MoveList sans={view.sans} variant="offline" />
         <GameTools
           vsAi={vsAi}
           canUndo={view.canUndo}

@@ -14,6 +14,7 @@ import type { GameMode } from "../save/types";
 import type { ChessState } from "../state/chess-state";
 import type { Signal } from "../state/signal";
 import type { AiRunner } from "./ai-runner";
+import type { CapturedPiece } from "./capture-history";
 
 export type FinishReason =
   | "checkmate"
@@ -43,6 +44,7 @@ export interface SquarePair {
 
 export interface GameView {
   readonly position: Position;
+  readonly captures: readonly CapturedPiece[];
   readonly sans: readonly string[];
   readonly turn: Color;
   readonly status: GameStatus;

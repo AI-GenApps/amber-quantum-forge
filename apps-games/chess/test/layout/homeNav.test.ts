@@ -7,17 +7,18 @@ const rule = (selector: string): string => {
   return line;
 };
 
-describe("home footer navigation over the key art", () => {
-  it("sits on a near-opaque indigo panel so labels stay legible over bright board squares", () => {
+describe("home visual hierarchy", () => {
+  it("keeps footer labels legible on a near-opaque theme surface", () => {
     const foot = rule(".ch-home-foot {");
     const alpha = /background: rgba\(var\(--ch-ground-rgb, 23, 21, 58\), ([0-9.]+)\)/.exec(foot);
     expect(alpha).not.toBeNull();
     expect(Number(alpha?.[1])).toBeGreaterThanOrEqual(0.85);
   });
 
-  it("dims the lower part of the key art on Home", () => {
-    const scrim = rule(".ch-home .ch-backdrop::after");
-    expect(scrim).toContain("linear-gradient(to bottom");
-    expect(scrim).toContain("rgba(var(--ch-ground-rgb, 23, 21, 58), 0.94)");
+  it("uses a restrained wash from the active theme instead of a second full-screen image", () => {
+    const home = rule(".ch-home {");
+    expect(home).toContain("background-color: var(--wg-color-background)");
+    expect(home).toContain("background-image: radial-gradient");
+    expect(home).toContain("var(--ch-accent-rgb");
   });
 });

@@ -50,6 +50,8 @@ export function GamePanel({ view, setup, persona, position, color, style, now }:
       sub={subLine(view, color)}
       active={!finishedNow && view.turn === color}
       captured={{ position: view.position, style }}
+      captures={view.captures}
+      variant="offline"
       rotated={setup.faceToFace && position === "top"}
       clock={left === null ? null : formatClock(left)}
       clockLabel={

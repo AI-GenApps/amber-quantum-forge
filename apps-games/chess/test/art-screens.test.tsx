@@ -49,7 +49,6 @@ const SCREENS: readonly {
   readonly route: RouteSpec;
   readonly slot: string;
 }[] = [
-  { name: "home", route: { name: "home" }, slot: "key-art" },
   { name: "settings", route: { name: "settings" }, slot: "backdrop-studio" },
   { name: "stats", route: { name: "stats" }, slot: "backdrop-studio" },
   { name: "setup", route: { name: "setup", params: { mode: "ai" } }, slot: "backdrop-parlor" },
@@ -58,6 +57,47 @@ const SCREENS: readonly {
 ];
 
 describe("screens render with and without delivered art", () => {
+  it("shows Shatranj key art in the hero without a full-screen duplicate", async () => {
+    const root = await open({ name: "home" });
+    const hero = root.querySelector<HTMLElement>(".ch-home-art");
+    expect(root.querySelector(".ch-backdrop")).toBeNull();
+    expect(hero?.dataset.homeTheme).toBe("shatranj");
+    expect(hero?.dataset.artKind).toBe("painted");
+    expect(hero?.querySelector('[data-art="key-art"]')).not.toBeNull();
+    expect(root.querySelector(".ch-home-edition")?.textContent).toBe("Shatranj Royale");
+  });
+
+  it("uses delivered key art inside the hero", async () => {
+    deliverAll();
+    const root = await open({ name: "home" });
+    expect(root.querySelector(".ch-home-art img")?.getAttribute("src")).toBe("/art/key-art.webp");
+    expect(root.querySelector(".ch-backdrop")).toBeNull();
+  });
+
+  it("renders the selected Paper board and edition name in the hero", async () => {
+    const test = await createTestEnv({
+      route: { name: "home" },
+      save: (base) => ({
+        ...base,
+        settings: {
+          ...base.settings,
+          appTheme: "paper",
+          boardTheme: "paper-edition",
+          pieceSet: "paper-edition",
+        },
+      }),
+    });
+    mounted = await mountApp(test.env);
+    await flush(6);
+    const root = mounted.container;
+    const hero = root.querySelector<HTMLElement>(".ch-home-art");
+    expect(root.querySelector(".ch-backdrop")).toBeNull();
+    expect(hero?.dataset.homeTheme).toBe("paper");
+    expect(hero?.dataset.artKind).toBe("board");
+    expect(hero?.querySelector("[data-home-board]")).not.toBeNull();
+    expect(root.querySelector(".ch-home-edition")?.textContent).toBe("Paper Edition");
+  });
+
   for (const screen of SCREENS) {
     it(`${screen.name} falls back to code-drawn art when no file exists`, async () => {
       const root = await open(screen.route);

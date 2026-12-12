@@ -2,6 +2,7 @@ import {
   type ClockState,
   type Game,
   getPersona,
+  type HistoryEntry,
   isGameOver,
   isRated,
   type Position,
@@ -9,10 +10,13 @@ import {
 import type { GameInProgress } from "../save/types";
 import { t } from "../strings";
 import { DRAW_MAX_CENTIPAWNS, DRAW_MIN_FULLMOVE, type ThinkInput } from "./ai-runner";
+import type { CapturedPiece } from "./capture-history";
 import { checkedKing, MAX_HINTS } from "./helpers";
 import type { FinishedView, GameSetup, GameView, SquarePair } from "./view-types";
 
 export interface ViewState {
+  readonly history: readonly HistoryEntry[];
+  readonly captures: readonly CapturedPiece[];
   readonly finished: FinishedView | null;
   readonly thinking: boolean;
   readonly paused: boolean;
@@ -32,10 +36,11 @@ export const buildView = (game: Game, s: ViewState): GameView => {
   const position = game.position();
   const status = game.status();
   const over = isGameOver(status) || s.finished !== null;
-  const last = game.history().at(-1);
+  const last = s.history.at(-1);
   return {
     position,
-    sans: game.history().map((entry) => entry.san),
+    captures: s.captures,
+    sans: s.history.map((entry) => entry.san),
     turn: position.turn,
     status,
     lastMove: last ? { from: last.move.from, to: last.move.to } : null,

@@ -15,6 +15,7 @@ import { spokenMove } from "../a11y/labels";
 import type { GameInProgress } from "../save/types";
 import { createSignal } from "../state/signal";
 import { t } from "../strings";
+import { createCaptureHistoryCache } from "./capture-history";
 import { createClockDriver, initialClock } from "./clock-driver";
 import { buildView, drawReply, savedGameOf } from "./controller-view";
 import {
@@ -57,6 +58,7 @@ export const createGameController = (
   let note: string | null = null;
   let slide: GameView["slide"] = null;
   const vsAi = setup.mode === "ai" && setup.opponent !== null;
+  const captures = createCaptureHistoryCache(game.initialFen);
 
   for (const san of resume?.moves ?? []) game.play(san);
 
@@ -71,8 +73,11 @@ export const createGameController = (
   const humanTurn = (): boolean =>
     setup.mode === "pass" || game.position().turn === setup.playerColor;
 
-  const compute = (): GameView =>
-    buildView(game, {
+  const compute = (): GameView => {
+    const history = game.history();
+    return buildView(game, {
+      history,
+      captures: captures(history),
       finished,
       thinking,
       paused,
@@ -87,6 +92,7 @@ export const createGameController = (
       clock: clock.state(),
       vsAi,
     });
+  };
 
   const view = createSignal<GameView>(compute());
   const refresh = (): void => view.set(compute());
