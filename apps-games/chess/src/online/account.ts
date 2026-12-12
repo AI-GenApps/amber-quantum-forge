@@ -81,7 +81,12 @@ export const errorLabel = (error: unknown): string => {
       : error.code;
   }
   const code = (error as { code?: unknown } | null)?.code;
-  return typeof code === "string" && code !== "" ? code : "network_error";
+  if (typeof code === "string" && code !== "") return code;
+  // Native plugin rejections often carry only a message; show a short form so it can be reported.
+  const message = (error as { message?: unknown } | null)?.message;
+  return typeof message === "string" && message.trim() !== ""
+    ? `error: ${message.trim().slice(0, 80)}`
+    : "network_error";
 };
 
 export const createAccount = (deps: AccountDeps): AccountService => {
