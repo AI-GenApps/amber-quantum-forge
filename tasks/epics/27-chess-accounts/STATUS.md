@@ -1,6 +1,6 @@
 # Epic 27 — Chess accounts (save your profile with Apple or Google)
 
-Status: planned (2026-12-12), not started. Target: Chess Studio 1.1, after TestFlight feedback on 1.0.
+Status: in progress (2026-12-12): T01 done; T02 and T03/T04 being built. Target: Chess Studio 1.1, after TestFlight feedback on 1.0.
 
 ## Purpose
 
@@ -12,7 +12,7 @@ existing guest account, and restore it on another device, without ever blocking 
 Slug `chess`, appId `app.w3dev.chess`, App Store Connect app 6846404738, Firebase project
 `w3dev-games`, backend Vercel project `mobile-games-backend`. Knowledge base: `.agents/games/chess/`.
 
-## Decisions (proposed 2026-12-12, owner to confirm before T02 starts)
+## Decisions (owner confirmed 2026-12-12)
 
 | # | Decision |
 |---|---|
@@ -30,7 +30,7 @@ Slug `chess`, appId `app.w3dev.chess`, App Store Connect app 6846404738, Firebas
 
 | ID | Task | Owner | Status |
 |---|---|---|---|
-| T01 | Provider setup in Apple, Google and Firebase consoles ([T01-provider-setup.md](T01-provider-setup.md)) | human + agent | [ ] |
+| T01 | Provider setup in Apple, Google and Firebase consoles ([T01-provider-setup.md](T01-provider-setup.md)) | human + agent | [x] |
 | T02 | Server: account status, deletion and test-player support ([T02-server.md](T02-server.md)) | agent | [ ] |
 | T03 | Client: save, restore and switch profile ([T03-client-linking.md](T03-client-linking.md)) | agent | [ ] |
 | T04 | Client: delete account, privacy copy and store answers ([T04-deletion-and-privacy.md](T04-deletion-and-privacy.md)) | agent | [ ] |
