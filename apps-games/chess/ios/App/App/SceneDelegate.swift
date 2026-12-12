@@ -80,7 +80,8 @@ public final class ChessAppIconPlugin: CAPPlugin, CAPBridgedPlugin {
 
             application.setAlternateIconName(requestedNativeName) { error in
                 DispatchQueue.main.async {
-                    if let error {
+                    let currentNativeName = UIApplication.shared.alternateIconName
+                    if let error, currentNativeName != requestedNativeName {
                         call.reject(error.localizedDescription, "icon_change_failed")
                         return
                     }
