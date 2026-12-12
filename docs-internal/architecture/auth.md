@@ -147,6 +147,16 @@ Web admin sessions use a separate cookie flow (`apps/web/lib/admin-session.ts`) 
 - `ADMIN_UIDS` env var provides bootstrap admin access before custom claims are set
 - All token operations use parameterized queries via Drizzle ORM
 
+## Ludo accounts
+
+Ludo Vortex (`apps-native/games/ludo`) starts as a Firebase anonymous guest and exchanges the Firebase ID token for an API session.
+
+- **Save progress:** Apple (iOS only, `sign_in_with_apple` with a SHA-256 nonce) or Google is *linked* to the anonymous user, so the uid and everything keyed on it stay. The app then force-refreshes the ID token and runs `/exchange` again.
+- **Already used sign-in** (`credential-already-in-use`): the player chooses to switch to that profile or stay a guest. Data is never merged.
+- **Sign out** and **deletion** end in a fresh anonymous guest; screens drop the previous player's wallet, daily reward and queued XP.
+- **Delete account:** `DELETE /api/games/ludo/account` (API token). It deletes the player's Ludo rows in all three environments and anonymises what other players' matches reference, using a `deleted:` subject; coin escrow and free-play rewards never pay such a subject. Then `removeChessIdentity` applies the shared identity rule: a guest loses the platform rows and the Firebase user, an Apple or Google login keeps both because other games use it. Every step is idempotent; a failure returns `503 ludo_account_deletion_incomplete` and the client retries the same call.
+- **iOS:** `ios/Runner/Runner.entitlements` carries Sign in with Apple; `scripts/games/xcodegen.ts` adds it to the generated project. Both bundle ids need the capability on their App ID.
+
 ## See also
 
 - [Setup: Firebase](../setup/04-firebase.md)
