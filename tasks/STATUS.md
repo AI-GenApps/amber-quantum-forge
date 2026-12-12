@@ -31,6 +31,7 @@ Last updated: manually — update when each epic is fully completed.
 - [ ] 24 — Lost Parcel Desk (web game, full v1)
 - [ ] 25 — Chess (web game, full v1)
 - [ ] 26 — Chess release (Shatranj Royale redesign, clocks, online multiplayer)
+- [ ] 27 — Chess accounts (save profile with Apple or Google, in-app account deletion; Chess Studio 1.1)
 
 ## How to read this file
 
