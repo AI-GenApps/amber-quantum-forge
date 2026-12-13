@@ -1,0 +1,19 @@
+Shatranj Engine bench: depth 15, hash 16 MB, 13 positions (bun 1.4.3, node 26.3.0)
+start            depth 15  nodes    135894  nps   568820  time   0.24 s
+kiwipete         depth 15  nodes    933215  nps   670030  time   1.39 s
+ruy-lopez        depth 15  nodes    495300  nps   700109  time   0.71 s
+open-sicilian    depth 15  nodes    659130  nps   662912  time   0.99 s
+queens-gambit    depth 15  nodes    413112  nps   678071  time   0.61 s
+kings-indian     depth 15  nodes    396288  nps   649015  time   0.61 s
+open-middlegame  depth 15  nodes   1775335  nps   647326  time   2.74 s
+tactical         depth 15  nodes    313333  nps   723019  time   0.43 s
+rook-endgame     depth 15  nodes    419271  nps  1292974  time   0.32 s
+queen-endgame    depth 15  nodes   1426696  nps  1659006  time   0.86 s
+minor-endgame    depth 15  nodes     76628  nps  1546279  time   0.05 s
+pawn-endgame     depth 15  nodes     12483  nps  1857728  time   0.01 s
+rook-vs-pawns    depth 15  nodes    340901  nps  1367570  time   0.25 s
+
+start position: 0.24 s (target <= 5 s)
+slowest position: 2.74 s (target <= 30 s)
+median: 0.61 s (target <= 10 s)
+total: 7397586 nodes in 9.22 s = 802426 nps

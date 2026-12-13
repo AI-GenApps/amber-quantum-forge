@@ -1,0 +1,35 @@
+{
+  "name": "@web-games/chess-engine",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Shatranj Engine: an original UCI chess engine in TypeScript (CLI, Web Worker, library).",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    },
+    "./worker": {
+      "types": "./src/worker.ts",
+      "default": "./src/worker.ts"
+    }
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "vite build",
+    "uci": "bun src/cli.ts",
+    "bench": "bun scripts/bench.ts",
+    "match": "bun scripts/match.ts"
+  },
+  "dependencies": {
+    "@web-games/chess-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "typescript": "5.9.3",
+    "vite": "8.3.4",
+    "vitest": "5.0.5"
+  }
+}

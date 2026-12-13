@@ -1,6 +1,8 @@
 /// Local development server for online chess: the real HTTP routes and the real realtime
 /// (WebSocket) stack on an in-memory store, with a stand-in for `POST /api/auth/exchange`.
 /// Used by the Playwright E2E of `apps-games/chess` (`e2e/`); no database, Redis or Firebase.
+/// `createChessRoutes` carries every chess route, the Daily memory-challenge ones included
+/// (`POST /api/games/chess/training/daily`, `GET .../training/daily/:date/leaderboard`).
 ///
 ///   API_JWT_SECRET=dev-secret bun packages/api/scripts/chess-dev-server.ts
 ///

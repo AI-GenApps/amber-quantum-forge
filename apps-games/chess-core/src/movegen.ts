@@ -1,14 +1,15 @@
 import { isSquareAttacked, KING_TARGETS, KNIGHT_TARGETS, PAWN_ATTACKS, RAYS } from "./attacks";
+import { castleIndex } from "./castling";
 import { makeMove, unmakeMove } from "./position";
 import {
   BISHOP,
   BLACK,
-  CastlingRight,
   createMove,
   KING,
   KNIGHT,
   type Move,
   MoveFlag,
+  makePiece,
   PAWN,
   type Position,
   QUEEN,
@@ -90,32 +91,47 @@ const generateSliding = (
   }
 };
 
+const castlePathClear = (
+  board: Uint8Array,
+  kingFrom: number,
+  kingTo: number,
+  rookFrom: number,
+  rookTo: number,
+): boolean => {
+  const low = Math.min(kingFrom, kingTo, rookFrom, rookTo);
+  const high = Math.max(kingFrom, kingTo, rookFrom, rookTo);
+  for (let square = low; square <= high; square++) {
+    if (square !== kingFrom && square !== rookFrom && board[square] !== 0) return false;
+  }
+  return true;
+};
+
+const kingPathSafe = (board: Uint8Array, from: number, to: number, enemy: number): boolean => {
+  const step = to > from ? 1 : -1;
+  for (let square = from; square !== to; ) {
+    square += step;
+    if (isSquareAttacked(board, square, enemy as 0 | 1)) return false;
+  }
+  return true;
+};
+
 const generateCastling = (position: Position, out: Move[]) => {
-  const { board, turn, castling } = position;
+  const { board, turn, castling, rooks } = position;
   const enemy = turn === WHITE ? BLACK : WHITE;
   const base = turn === WHITE ? 0 : 56;
-  const short = turn === WHITE ? CastlingRight.WhiteKing : CastlingRight.BlackKing;
-  const long = turn === WHITE ? CastlingRight.WhiteQueen : CastlingRight.BlackQueen;
-  if (!(castling & (short | long))) return;
-  if (isSquareAttacked(board, base + 4, enemy)) return;
-  if (
-    castling & short &&
-    board[base + 5] === 0 &&
-    board[base + 6] === 0 &&
-    !isSquareAttacked(board, base + 5, enemy) &&
-    !isSquareAttacked(board, base + 6, enemy)
-  ) {
-    out.push(createMove(base + 4, base + 6, 0, MoveFlag.Castle));
-  }
-  if (
-    castling & long &&
-    board[base + 1] === 0 &&
-    board[base + 2] === 0 &&
-    board[base + 3] === 0 &&
-    !isSquareAttacked(board, base + 3, enemy) &&
-    !isSquareAttacked(board, base + 2, enemy)
-  ) {
-    out.push(createMove(base + 4, base + 2, 0, MoveFlag.Castle));
+  if (!(castling & (turn === WHITE ? 3 : 12))) return;
+  const kingFrom = position.kings[turn] ?? 0;
+  if (isSquareAttacked(board, kingFrom, enemy)) return;
+  for (const kingSide of [true, false]) {
+    const index = castleIndex(turn, kingSide);
+    if (!(castling & (1 << index))) continue;
+    const rookFrom = rooks[index] ?? -1;
+    if (rookFrom < 0 || board[rookFrom] !== makePiece(turn, ROOK)) continue;
+    const kingTo = base + (kingSide ? 6 : 2);
+    const rookTo = base + (kingSide ? 5 : 3);
+    if (!castlePathClear(board, kingFrom, kingTo, rookFrom, rookTo)) continue;
+    if (!kingPathSafe(board, kingFrom, kingTo, enemy)) continue;
+    out.push(createMove(kingFrom, position.chess960 ? rookFrom : kingTo, 0, MoveFlag.Castle));
   }
 };
 

@@ -1,0 +1,13 @@
+$ vitest run
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/apps-games/chess
+
+
+ Test Files  89 passed (89)
+      Tests  1259 passed | 4 skipped (1263)
+   Start at  15:04:42
+   Duration  82.58s (tests 78%, environment 13%, import 5%, transform 3%)
+
+    Isolate  89 workers spawned · ~684ms startup each (spawn + environment, per file)
+             at least ~4.85s faster with isolate: false — reuses workers across files instead of one per file
+

@@ -1,6 +1,7 @@
 import { medallionsFor } from "@web-games/chess-core";
 import type { Migration, StorageAdapter } from "@web-games/kit";
 import { asObject, isObject, readBool, readInt, readString } from "./fields";
+import { defaultTraining } from "./training-types";
 import { SAVE_KEY, SAVE_VERSION } from "./types";
 
 export const LEGACY_BACKUP_SUFFIX = ".v0";
@@ -54,9 +55,27 @@ export const migrateV1ToV2: Migration = (data) => {
   };
 };
 
+/** The old face-to-face flag becomes "do not flip after each turn" for Pass and Play. */
+const upgradeGameV3 = (game: Record<string, unknown>): Record<string, unknown> =>
+  game.mode === "pass" ? { ...game, flipAfterTurn: game.faceToFace !== true } : game;
+
+export const migrateV2ToV3: Migration = (data) => {
+  if (!isObject(data)) throw new TypeError("v2 save is not an object");
+  const game = data.game;
+  return {
+    ...data,
+    settings: { showEvalBar: false, ...asObject(data.settings) },
+    crowns: data.crowns ?? {},
+    lastGameConfig: data.lastGameConfig ?? null,
+    training: data.training ?? defaultTraining(),
+    game: isObject(game) ? upgradeGameV3(game) : null,
+  };
+};
+
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
   0: migrateV0ToV1,
   1: migrateV1ToV2,
+  2: migrateV2ToV3,
 };
 
 export const migrateSaveData = (

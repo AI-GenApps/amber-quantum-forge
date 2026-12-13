@@ -2,7 +2,7 @@
 
 ## Overview
 
-One generic backend for the five merge games (`tide-tiles`, `hex-hive`, `drop-fuse`, `merge-trails`, `element-forge`; bundle ids in `apps-games/arcade-contract/src/games.ts`). It lives in `packages/api/src/games/arcade`, is mounted at `/api/games/arcade` (`packages/api/src/index.ts`) and stores data in three Postgres tables (`packages/db/src/schema-arcade.ts`, migration `packages/db/migrations/0016_arcade_online.sql`). The wire types and limits are in `@web-games/arcade-contract` (`api.ts`), shared with the client package `@web-games/arcade-online`. The route list is in `openapi/api.yaml` (tag `arcade`).
+One generic backend for the five merge games (`tide-tiles`, `hex-hive`, `drop-fuse`, `merge-trails`, `element-forge`; bundle ids in `apps-games/arcade-contract/src/games.ts`). It lives in `packages/api/src/games/arcade`, is mounted at `/api/games/arcade` (`packages/api/src/index.ts`) and stores data in three Postgres tables (`packages/db/src/schema-arcade.ts`, migration `packages/db/migrations/0017_arcade_online.sql`). The wire types and limits are in `@web-games/arcade-contract` (`api.ts`), shared with the client package `@web-games/arcade-online`. The route list is in `openapi/api.yaml` (tag `arcade`).
 
 The server never knows the rules of a game. It calls the game's headless core (`@web-games/<slug>-core`, the `GameCore` contract of `arcade-contract`) through a registry, so a game becomes fully supported by filling in its core; nothing in the backend changes.
 
