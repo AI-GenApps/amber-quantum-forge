@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G1-core-and-rules
-status: not-started
+status: review
 commit_scope: tide-tiles
 depends_on: [B1]
 estimate: XL

@@ -27,7 +27,7 @@ decision or number change is updated here in the same commit as the code. Eviden
 | Core contract | Implements `GameCore` from `@web-games/arcade-contract`: seeded, pure, replayable; `GAME_ID = "tide-tiles"` |
 | Online | Firebase guest, Apple and Google linking, cloud save sync, daily leaderboard (server replays the move list), account deletion; hidden without env config |
 | Monetization | None: no ads, no IAP, no analytics |
-| Status | Milestone B1 scaffold: stub core and boot screen only; see [`tasks/epics/29-merge-games/tide-tiles/STATUS.md`](../../../tasks/epics/29-merge-games/tide-tiles/STATUS.md) |
+| Status | Milestone G1 done (real headless core, tests, server replay test; awaiting review); the app is still the B1 boot screen; see [`tasks/epics/29-merge-games/tide-tiles/STATUS.md`](../../../tasks/epics/29-merge-games/tide-tiles/STATUS.md) |
 | Epic | [`tasks/epics/29-merge-games`](../../../tasks/epics/29-merge-games/STATUS.md) |
 
 Sibling games in the epic:

@@ -1,21 +1,50 @@
-export const version = "0.1.0";
-export const GAME_ID = "tide-tiles";
+export const version = "0.2.0";
 
-export type { Move, Save, State } from "./stub";
+export { activeRows, isFrozenCell, tileValue } from "./board";
 export {
-  applyMove,
-  bestOf,
   core,
   dailyOptions,
   dailySeed,
   decodeMoves,
-  emptySave,
   encodeMoves,
+  GAME_ID,
+  replay,
+  resumeRun,
+  validateSave,
+} from "./core";
+export {
+  applyMove,
+  bestOf,
   isOver,
+  isWon,
   legalMoves,
   newGame,
-  replay,
-  SAVE_VERSION,
   scoreOf,
-  validateSave,
-} from "./stub";
+  swipesUntilRise,
+} from "./game";
+export { emptySave, MAX_DAILY_ENTRIES, MIGRATIONS, SAVE_VERSION } from "./save";
+export type {
+  GameOverEvent,
+  MergeEvent,
+  Move,
+  Options,
+  Save,
+  SavedRun,
+  SlideEvent,
+  SpawnEvent,
+  State,
+  TideEvent,
+  TideRecedeEvent,
+  TideRiseEvent,
+} from "./types";
+export {
+  CELLS,
+  MAX_TIDE,
+  MAX_TIER,
+  MOVES,
+  RECEDE_TIER,
+  SIZE,
+  SPAWN_HIGH_ONE_IN,
+  TIDE_PERIOD,
+  WIN_TIER,
+} from "./types";

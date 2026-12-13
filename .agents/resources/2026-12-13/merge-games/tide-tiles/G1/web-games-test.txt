@@ -1,0 +1,41 @@
+$ bun run --sequential --no-exit-on-error --filter '@web-games/*' test
+@web-games/arcade-contract:test          | 
+@web-games/arcade-contract:test          |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-tide-tiles/apps-games/arcade-contract
+@web-games/arcade-contract:test          | 
+@web-games/arcade-contract:test          | 
+@web-games/arcade-contract:test          |  Test Files  7 passed (7)
+@web-games/arcade-contract:test          |       Tests  30 passed (30)
+@web-games/arcade-contract:test          |    Start at  15:03:42
+@web-games/arcade-contract:test          |    Duration  240ms (transform 71%, import 19%, tests 5%, worker 5%)
+@web-games/arcade-contract:test          | 
+@web-games/arcade-contract:test          | Done in 577ms
+@web-games/arcade-online:test            | 
+@web-games/arcade-online:test            |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-tide-tiles/apps-games/arcade-online
+@web-games/arcade-online:test            | 
+@web-games/arcade-online:test            | 
+@web-games/arcade-online:test            |  Test Files  11 passed (11)
+@web-games/arcade-online:test            |       Tests  120 passed (120)
+@web-games/arcade-online:test            |    Start at  15:03:43
+@web-games/arcade-online:test            |    Duration  1.06s (environment 65%, transform 25%, import 7%, tests 2%, worker 1%)
+@web-games/arcade-online:test            | 
+@web-games/arcade-online:test            | Done in 1.51s
+@web-games/chess:test                    | 
+@web-games/chess:test                    |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-tide-tiles/apps-games/chess
+@web-games/chess:test                    | 
+@web-games/chess:test                    | 
+@web-games/chess:test                    |  Test Files  85 passed (85)
+@web-games/chess:test                    |       Tests  1169 passed | 4 skipped (1173)
+@web-games/chess:test                    |    Start at  15:03:44
+@web-games/chess:test                    |    Duration  58.36s (tests 76%, environment 12%, transform 6%, import 5%)
+@web-games/chess:test                    | 
+@web-games/chess:test                    |     Isolate  85 workers spawned · ~491ms startup each (spawn + environment, per file)
+@web-games/chess:test                    |              at least ~3.30s faster with isolate: false — reuses workers across files instead of one per file
+@web-games/chess:test                    | 
+@web-games/chess:test                    | Done in 58.63s
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-tide-tiles/apps-games/chess-core
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               | ladder odette vs pip: +20 =0 -0 (100.0%)
+@web-games/chess-core:test               | ladder ravi vs odette: +19 =1 -0 (97.5%)
+error: script "web-games:test" was terminated by signal SIGTERM (Polite quit request)
+web-games:test was started then stopped (chess/chess-core suites are slow and unrelated); arcade-contract 30/30, arcade-online 120/120, chess 1169 passed before stop. tide-tiles-core tests are in core-tests-coverage.txt.
