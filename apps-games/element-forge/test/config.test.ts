@@ -52,4 +52,29 @@ describe("element-forge capacitor config", () => {
       if (!name.startsWith("@web-games/")) expect(range).toMatch(/^\d+\.\d+\.\d+$/);
     }
   });
+
+  it("configures native Apple and Google sign-in like chess (the Firebase JS SDK links the credential)", () => {
+    expect(config.plugins?.FirebaseAuthentication).toEqual({
+      skipNativeAuth: true,
+      providers: ["apple.com", "google.com"],
+    });
+  });
+
+  it("documents every online variable in .env.example without any value", () => {
+    const text = readFileSync(join(APP_DIR, ".env.example"), "utf8");
+    const assignments = text
+      .split("\n")
+      .filter((line) => /^[A-Z_]+=/.test(line))
+      .map((line) => line.split("="));
+    expect(assignments.map(([name]) => name)).toEqual([
+      "VITE_API_BASE_URL",
+      "VITE_FIREBASE_API_KEY",
+      "VITE_FIREBASE_AUTH_DOMAIN",
+      "VITE_FIREBASE_PROJECT_ID",
+      "VITE_FIREBASE_APP_ID",
+      "VITE_ONLINE_FAKE_AUTH",
+    ]);
+    expect(assignments.every(([, value]) => value === "")).toBe(true);
+    expect(text).toContain("/api/games/arcade/element-forge");
+  });
 });

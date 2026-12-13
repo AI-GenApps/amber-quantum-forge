@@ -2,6 +2,7 @@ import { Card, Screen, Toggle } from "@web-games/kit";
 import { useApp } from "../app/AppContext";
 import { useViewSettings } from "../app/hooks";
 import { ScreenHeader } from "../components/ScreenHeader";
+import { AccountEntry } from "../online/AccountEntry";
 import type { ViewSettings } from "../state/settings";
 import { t } from "../strings";
 
@@ -16,7 +17,7 @@ const TOGGLES: readonly { readonly key: Key; readonly label: Parameters<typeof t
 ];
 
 export function SettingsScreen() {
-  const { settings, router, feedback, AccountEntry } = useApp();
+  const { settings, router, feedback, online } = useApp();
   const view = useViewSettings();
 
   const change = async (key: Key, value: boolean): Promise<void> => {
@@ -39,9 +40,9 @@ export function SettingsScreen() {
           ))}
           <p class="ef-note">{t("settings.colorBlindHint")}</p>
         </Card>
-        {AccountEntry ? (
+        {online?.configured ? (
           <Card title={t("settings.account")}>
-            <AccountEntry />
+            <AccountEntry online={online} />
           </Card>
         ) : null}
         <Card title={t("settings.help")}>

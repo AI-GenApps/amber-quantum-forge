@@ -128,3 +128,12 @@ Celebrations (merge pops, milestones, game over) are original effects drawn in c
 
 Optional sign-in (Firebase guest, then Apple or Google). Cloud save sync and the daily leaderboard need it; everything else works
 offline without it. Account deletion is available in the app and removes the profile, save and leaderboard rows. No ads, no analytics.
+
+## Online (milestone G4)
+
+- Settings has an "Account" card (only when `VITE_*` config is complete): an "Account and cloud save" button opens the shared account sheet (Continue with Apple or Google, sign out, delete account with two confirmations and an optional "erase on this device") and a sync badge shows the state of the cloud save.
+- Cloud save: the core profile (best score, best tier, games, collection book, catalysts) merges losslessly between devices (maximum of the counters, union of the book).
+- Daily forge: a finished or ended board is submitted as the core move encoding and replayed by the server; the daily screen shows the day's leaderboard. Offline results are queued and retried.
+- Without config or network the game is unchanged: no online UI, no requests, no waiting.
+- Env: see `apps-games/element-forge/.env.example`.
+

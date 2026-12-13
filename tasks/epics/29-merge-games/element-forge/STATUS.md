@@ -10,7 +10,7 @@ Knowledge base: [`.agents/games/element-forge/README.md`](../../../../.agents/ga
 | G1 | [Game design and headless core](G1-core-and-rules.md) | done, pending review |
 | G2 | [Screens, board and input](G2-screens-and-board.md) | done, pending review |
 | G3 | [Offline progression, save, daily board, settings, onboarding, audio and haptics](G3-offline-features.md) | not started |
-| G4 | [Sign-in, cloud save, daily leaderboard and account deletion UI](G4-online-integration.md) | not started |
+| G4 | [Sign-in, cloud save, daily leaderboard and account deletion UI](G4-online-integration.md) | done, pending review |
 | G5 | [Art generation, review and integration, brand](G5-art-and-brand.md) | not started |
 | G6 | [Capacitor projects, legal copy, store listing, release readiness](G6-packaging-and-release.md) | not started |
 

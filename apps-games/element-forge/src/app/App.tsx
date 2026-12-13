@@ -77,6 +77,11 @@ function Shell() {
   useEffect(() => feedback.syncSettings(settings), [feedback, settings]);
 
   useEffect(
+    () => lifecycle?.onResume(() => void env.online?.resume().catch(() => undefined)),
+    [lifecycle, env.online],
+  );
+
+  useEffect(
     () =>
       lifecycle?.onBack(() => router.handleBack(), {
         ...(env.exitApp ? { onExit: env.exitApp } : {}),

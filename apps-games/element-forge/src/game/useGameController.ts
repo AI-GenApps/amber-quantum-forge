@@ -12,6 +12,7 @@ import type { AppEnv } from "../app/AppContext";
 import { useApp } from "../app/AppContext";
 import type { Burst } from "../board/Board";
 import { advanceModel, type BoardModel, modelFromBoard } from "../board/tiles";
+import { reportGameEnd } from "../online/report";
 import {
   commitMove,
   commitUndo,
@@ -190,6 +191,7 @@ export function useGameController(mode: Mode): GameController {
         .join(" "),
     );
     if (outcome.events.some((event) => event.type === "over")) {
+      reportGameEnd(env.online, env.store.get(), mode);
       setResult(resultOf(outcome.session, "over", before.profile.best, before.profile.games));
       showResultLater();
     } else if (outcome.events.some((event) => event.type === "win")) {
@@ -233,6 +235,7 @@ export function useGameController(mode: Mode): GameController {
     const before = env.store.get();
     const ending = current.session;
     env.store.update((save) => giveUp(save, ending));
+    reportGameEnd(env.online, env.store.get(), mode);
     current.ended = true;
     setEnded(true);
     setResult(resultOf(ending, "ended", before.profile.best, before.profile.games));

@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G4-online-integration
-status: not-started
+status: done-pending-review
 commit_scope: element-forge
 depends_on: [B1, B2, B3]
 estimate: L

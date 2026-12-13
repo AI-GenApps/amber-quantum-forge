@@ -116,6 +116,9 @@ export const strings = defineStrings({
   "settings.colorBlindHint": "Distinct colours and a name label on every tile.",
   "settings.help": "Help",
   "settings.account": "Account",
+  "account.intro":
+    "Optional. Sign in to keep your collection book and best scores on every device and to join the daily leaderboard. The game never needs it.",
+  "account.open": "Account and cloud save",
   "howto.title": "How to play",
   "howto.swipeTitle": "Slide",
   "howto.swipeBody":
@@ -141,6 +144,8 @@ export const strings = defineStrings({
   "credits.sound": "Sounds are synthesised in the app. No samples are used.",
   "credits.fonts": "The app uses the fonts of your device.",
   "credits.privacy": "No ads, no tracking, no analytics. Your progress stays on this device.",
+  "credits.privacyOnline":
+    "No ads, no tracking, no analytics. Signing in is optional: it only stores your book, best scores and daily results so they follow you across devices.",
   "onboarding.title": "Welcome to the forge",
   "onboarding.step1Title": "Swipe to slide",
   "onboarding.step1Body": "Swipe anywhere on the board. All tiles slide the same way.",

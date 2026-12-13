@@ -1,5 +1,5 @@
+import type { ArcadeOnline } from "@web-games/arcade-online";
 import type { Haptics, Lifecycle, Router, shareContent } from "@web-games/kit";
-import type { ComponentType } from "preact";
 import { createContext } from "preact";
 import { useContext } from "preact/hooks";
 import type { Announcer } from "../a11y/announcer";
@@ -25,10 +25,10 @@ export interface AppEnv {
   readonly boot: () => Promise<void>;
   readonly exitApp?: () => void;
   /**
-   * Seam for the online milestone (G4): an "Account" entry shown in settings. Left undefined in G2,
-   * which hides the entry completely.
+   * Sign-in, cloud save, daily leaderboard and account deletion. Set only when the `VITE_*` config
+   * is complete; undefined hides every piece of online UI and never touches the network.
    */
-  readonly AccountEntry?: ComponentType;
+  readonly online?: ArcadeOnline;
 }
 
 export const AppContext = createContext<AppEnv | null>(null);

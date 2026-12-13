@@ -1,0 +1,15 @@
+dist/assets/web-CyST4BTQ.js                   0.36 kB │ gzip:  0.25 kB
+dist/assets/index.esm-VEg071BK.js             0.69 kB │ gzip:  0.38 kB
+dist/assets/web-CEjWxJQg.js                   0.84 kB │ gzip:  0.40 kB
+dist/assets/web-CaBfGbqJ.js                   0.89 kB │ gzip:  0.45 kB
+dist/assets/esm-BEY8bH87.js                   0.93 kB │ gzip:  0.54 kB
+dist/assets/web-CHYvPZxw.js                   1.05 kB │ gzip:  0.35 kB
+dist/assets/web-BVE5537y.js                   1.19 kB │ gzip:  0.54 kB
+dist/assets/web-Dtp0avPE.js                  14.53 kB │ gzip:  3.07 kB
+dist/assets/index.esm-DdmYeR2y.js            30.22 kB │ gzip:  9.77 kB
+dist/assets/index.esm-2ezi4l-T.js           125.23 kB │ gzip: 35.60 kB
+dist/assets/index-CpzZv27t.js               153.81 kB │ gzip: 50.97 kB
+
+[INEFFECTIVE_DYNAMIC_IMPORT] ../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by ../arcade-online/src/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+
+✓ built in 111ms

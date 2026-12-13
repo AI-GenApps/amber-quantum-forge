@@ -65,3 +65,17 @@ Store names: three original proposals are in [`open-questions.md`](open-question
 | D35 | The adaptive icon foreground is scaled to 91% of the generated frame and the adaptive background is a flat `#1E1B1A` written by the script (recorded as not generated) | Keeps the tile inside the 66% safe zone; a flat colour needs no generator |
 | D36 | Shipped scene art: key art 1600x1000, backdrop 1290x2796, medallion 512 (WebP q82, all under 75 KB); the feature graphic is a WebP outside the bundle plus a JPEG for store upload | Well under the 400 KB cap; the Play feature graphic accepts JPEG |
 
+## 2026-12-13 — milestone G4 (online)
+
+| # | Decision | Rationale |
+|---|---|---|
+| D37 | `AppEnv.online` (an `ArcadeOnline` for `gameId "element-forge"`) replaces the G2 `AccountEntry` seam. It is set only when `readOnlineConfig` finds a backend and a way to sign in; otherwise it is undefined and no online UI renders | One check (`env.online`) hides the account card, the sync badge, the leaderboard and the online credits line; with no config nothing touches the network or the storage |
+| D38 | The cloud save is the core `Save` (`profile`: best, bestTier, games, book, catalysts), not the whole app save. The local app save stays the source of truth: sync reads `store.get().profile` and replaces it only through `store.update` | The server validates uploads with the core's `validateSave`, so the payload must be the core save; the in-progress run, streak and settings are device state |
+| D39 | Merge (`src/online/merge.ts`) is the core's `mergeSaves` (max of every counter, union of the collection book) wrapped to return `local`, `server` or `merged`, never `ask` | A profile only ever grows, so two devices always have a lossless merge and the player is never asked. There is no in-progress game in the cloud save, so "newer in-progress game" does not apply: a run stays on the device that is playing it |
+| D40 | The daily result is sent when a daily board ends (game over or "End this game") as `core.encodeMoves(moves)` of the stored run; `daily.submit` queues it when offline and retries on start, resume and after a game. The server replays the moves and computes the score, the app never sends one | One attempt per day; a lost network must never lose a result. Duplicates are harmless: the server keeps the better result of the player and day |
+| D41 | `afterGame()` (cloud sync plus queue flush) runs after every ended game, classic or daily; start and app resume run `start()` and `resume()`. None of it is awaited by play | Offline-first: a slow or failing network is invisible during play |
+| D42 | Account sheet, sync badge and leaderboard are the shared `@web-games/arcade-online` components; the app only adds the settings card and the daily-screen placement | Same UI and the same sign-in, linking and deletion behaviour in all five games |
+| D43 | Account deletion keeps the local progress unless the player ticks "also erase on this device"; the wipe resets the app save but keeps the "onboarded" flag | Deleting an online account must not silently destroy offline progress |
+| D44 | The credits privacy line switches to a version that mentions optional sign-in when online is configured | "Your progress stays on this device" would be untrue once a cloud save exists |
+| D45 | Tests inject a fake `fetch`, a fake Firebase identity and a fake linker (`test/helpers/fakeApi.ts`) and default `onlineEnv` to `{}`; no real Firebase project is used and a developer's `.env.local` cannot change test results | Deterministic, offline, no secrets |
+

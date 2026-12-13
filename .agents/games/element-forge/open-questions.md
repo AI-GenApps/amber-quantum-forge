@@ -9,3 +9,6 @@
 | Q7 | Sounds are plain synthesised tones; does the owner want sampled sound or music (G3)? | Owner | G3 | Open |
 | Q3 | Privacy policy and support contact for the store listing | Owner | Store submission | Open |
 | Q4 | Firebase project, Apple Sign-In and Google client ids for this app (not created in build mode) | Owner | TestFlight mode | Open |
+| Q8 | The leaderboard shows "Player" for everyone: the app has no UI to set a display name yet (`online.setDisplayName` exists). Add a name field in the account sheet area? | Owner | Before release | Open |
+| Q9 | End to end check against the dev API (`packages/api/scripts/arcade-dev-server.ts`, `VITE_ONLINE_FAKE_AUTH=1`) was not run in build mode; only fakes are tested | Orchestrator or owner | Review | Open |
+

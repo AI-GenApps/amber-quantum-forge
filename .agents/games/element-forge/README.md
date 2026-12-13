@@ -28,7 +28,7 @@ decision or number change is updated here in the same commit as the code. Eviden
 | Core contract | Implements `GameCore` from `@web-games/arcade-contract`: seeded, pure, replayable; `GAME_ID = "element-forge"` |
 | Online | Firebase guest, Apple and Google linking, cloud save sync, daily leaderboard (server replays the move list), account deletion; hidden without env config |
 | Monetization | None: no ads, no IAP, no analytics |
-| Status | Milestone G2 done: full offline client (home, classic and daily game, collection book, statistics, settings, how to play, credits, onboarding, save and resume, undo, reduced motion, high contrast, colour-blind tiles); online UI is a hidden seam for G4; see [`tasks/epics/29-merge-games/element-forge/STATUS.md`](../../../tasks/epics/29-merge-games/element-forge/STATUS.md) |
+| Status | Milestone G4 done (online wiring, pending review); G2 done: full offline client (home, classic and daily game, collection book, statistics, settings, how to play, credits, onboarding, save and resume, undo, reduced motion, high contrast, colour-blind tiles); G4 added the online client (account sheet in settings, cloud save sync, daily submit and leaderboard, hidden without `VITE_*` config); see [`tasks/epics/29-merge-games/element-forge/STATUS.md`](../../../tasks/epics/29-merge-games/element-forge/STATUS.md) |
 | Epic | [`tasks/epics/29-merge-games`](../../../tasks/epics/29-merge-games/STATUS.md) |
 
 Sibling games in the epic:

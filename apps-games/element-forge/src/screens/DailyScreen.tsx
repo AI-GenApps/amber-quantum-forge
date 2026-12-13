@@ -1,3 +1,4 @@
+import { LeaderboardView } from "@web-games/arcade-online";
 import { ELEMENTS } from "@web-games/element-forge-core";
 import { Button, Screen } from "@web-games/kit";
 import { useApp } from "../app/AppContext";
@@ -63,6 +64,7 @@ export function DailyScreen() {
           <Row label={t("daily.played")} value={save.stats.dailiesPlayed} />
           <Row label={t("daily.best")} value={save.stats.dailyBest} />
         </dl>
+        {env.online?.configured ? <LeaderboardView online={env.online} date={today} /> : null}
       </div>
     </Screen>
   );

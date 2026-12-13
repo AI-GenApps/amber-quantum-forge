@@ -39,6 +39,7 @@ export const createTestEnv = (
     now: () => clock.now,
     randomSeed: () => 4242,
     sfxEnabled: false,
+    onlineEnv: {},
     systemReducedMotion: () => false,
     haptics: createHaptics({ driver }),
     share: async (content) => {

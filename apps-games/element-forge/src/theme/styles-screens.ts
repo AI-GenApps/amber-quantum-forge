@@ -12,6 +12,7 @@ export const screenCss = `
 .ef-game__tools { display: flex; gap: 12px; }
 .ef-game__tools > * { flex: 1; }
 .ef-note { margin: 0; text-align: center; font-size: 0.875rem; color: var(--wg-color-text-muted); }
+.ef-account { display: flex; flex-direction: column; align-items: stretch; gap: 12px; }
 .ef-menu { display: flex; flex-direction: column; gap: 12px; }
 .ef-entry { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 16px; text-align: left; font: inherit; color: var(--wg-color-text); background: var(--wg-color-surface-raised); border: 2px solid var(--wg-color-border); border-radius: var(--wg-radius-md); cursor: pointer; touch-action: manipulation; }
 .ef-entry:active { transform: scale(0.98); }

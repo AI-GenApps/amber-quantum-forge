@@ -131,23 +131,6 @@ describe("settings", () => {
     expect(test.env.settings.effectiveReducedMotion()).toBe(true);
     expect(root.querySelector(".ef-app")).not.toBeNull();
   });
-
-  it("hides the account entry until the online milestone provides one", async () => {
-    const { root } = await open();
-    await click(byText(root, "button", "Settings"));
-    expect(root.textContent).not.toContain("Account");
-    mounted?.unmount();
-    resetDom();
-    const withAccount = createTestEnv();
-    const env = { ...withAccount.env, AccountEntry: () => <p data-account="true">Sign in</p> };
-    mounted = await mountApp(env);
-    const skip = [...mounted.container.querySelectorAll("button")].find(
-      (b) => b.textContent === "Skip",
-    );
-    if (skip) await click(skip);
-    await click(byText(mounted.container, "button", "Settings"));
-    expect(mounted.container.querySelector('[data-account="true"]')).not.toBeNull();
-  });
 });
 
 describe("guide and credits", () => {
