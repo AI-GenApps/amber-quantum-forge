@@ -10,7 +10,7 @@ import {
 import { type Profile, profileSchema } from "../save/profile";
 import { createSignal, type Signal } from "../state/signal";
 
-export const GAME_KEY = "merge-trails";
+const GAME_KEY = "merge-trails";
 
 export interface Clock {
   now(): number;
@@ -18,7 +18,7 @@ export interface Clock {
   random(): number;
 }
 
-export const systemClock: Clock = { now: () => Date.now(), random: () => Math.random() };
+const systemClock: Clock = { now: () => Date.now(), random: () => Math.random() };
 
 export interface Services {
   readonly adapter: StorageAdapter;

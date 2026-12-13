@@ -122,7 +122,7 @@ export const synthWav = (id: SoundId): ArrayBuffer => {
   return buffer;
 };
 
-export const isSoundId = (value: string): value is SoundId =>
+const isSoundId = (value: string): value is SoundId =>
   (SOUND_IDS as readonly string[]).includes(value);
 
 const SCHEME = "synth:";

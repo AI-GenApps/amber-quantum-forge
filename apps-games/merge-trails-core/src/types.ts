@@ -1,5 +1,3 @@
-import type { GameEvent } from "@web-games/arcade-contract";
-
 /** Swipe direction: 0 up, 1 right, 2 down, 3 left. A move is exactly this integer. */
 export type Move = number;
 export const DIRECTIONS = [0, 1, 2, 3] as const;
@@ -85,8 +83,6 @@ export type TrailEvent =
   | { readonly type: "spawn"; readonly cell: number; readonly tier: number }
   | { readonly type: "won"; readonly stars: number }
   | { readonly type: "lost"; readonly reason: "stuck" | "outOfMoves" };
-
-export type { GameEvent };
 
 /** Points: a merge into tier t pays this, an ice cell and a lock pay a flat bonus. */
 export const mergePoints = (tier: number): number => 3 * 2 ** (tier - 1);

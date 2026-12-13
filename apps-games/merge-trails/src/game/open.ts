@@ -22,7 +22,7 @@ const resumed = (session: Session | null): Opened | null =>
   session && !isFinished(session) ? { session, fresh: false } : null;
 
 /** Options of a fresh game of the given kind. */
-export const optionsFor = (params: GameParams): Options | null => {
+const optionsFor = (params: GameParams): Options | null => {
   if (params.kind === "level") return { mode: "level", level: params.level };
   if (params.kind === "endless") return { mode: "endless", size: params.size };
   if (params.kind === "daily") return { mode: "daily" };

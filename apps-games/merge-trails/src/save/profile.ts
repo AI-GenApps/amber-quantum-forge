@@ -28,8 +28,8 @@ export interface Profile {
   readonly colourBlind: boolean;
 }
 
-export const PROFILE_VERSION = 1;
-export const PROFILE_KEY = "merge-trails.profile";
+const PROFILE_VERSION = 1;
+const PROFILE_KEY = "merge-trails.profile";
 
 export const defaultProfile = (): Profile => ({
   progress: emptySave(),
@@ -57,7 +57,7 @@ const parseOptions = (value: unknown): Options | null => {
   return null;
 };
 
-export const parseSnapshot = (value: unknown): Snapshot | null => {
+const parseSnapshot = (value: unknown): Snapshot | null => {
   if (!isObject(value)) return null;
   const options = parseOptions(value.options);
   const seed = whole(value.seed, 0xffffffff);

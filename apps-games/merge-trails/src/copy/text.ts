@@ -18,7 +18,7 @@ export const progressText = (goal: Goal, state: State): string => {
   return `Ice left ${iceLeft(state.cells)}`;
 };
 
-export const starsText = (stars: number): string => `${stars} ${plural(stars, "star", "stars")}`;
+const starsText = (stars: number): string => `${stars} ${plural(stars, "star", "stars")}`;
 
 export const modeTitle = (state: State, def: LevelDef | null): string => {
   if (state.mode === "level" && def) return `Level ${def.id} · ${def.name}`;

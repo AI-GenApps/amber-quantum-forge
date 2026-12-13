@@ -19,10 +19,10 @@ import { clearRun, saveSession } from "../save/persist";
 import { feedbackFor } from "./describe";
 import { freshSession } from "./open";
 
-export type Sheet = "none" | "menu" | "result" | "end";
+type Sheet = "none" | "menu" | "result" | "end";
 
 /** Delay before the result sheet opens, so the last slide is seen first. */
-export const RESULT_DELAY_MS = 520;
+const RESULT_DELAY_MS = 520;
 
 export interface Game {
   readonly session: Session;

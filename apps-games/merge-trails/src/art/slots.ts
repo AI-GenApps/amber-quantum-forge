@@ -5,7 +5,7 @@
  */
 import "./art.css";
 
-export const TILE_SLOTS = Array.from({ length: 12 }, (_, i) => `tile-${i + 1}`);
+const TILE_SLOTS = Array.from({ length: 12 }, (_, i) => `tile-${i + 1}`);
 export const SLOT_IDS = [
   "key-art",
   ...TILE_SLOTS,

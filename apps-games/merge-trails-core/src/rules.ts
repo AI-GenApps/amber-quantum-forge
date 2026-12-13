@@ -59,7 +59,7 @@ export const starsFor = (moves: number, stars: Rules["stars"]): number => {
   return moves <= stars[1] ? 2 : 1;
 };
 
-export const hasLegalMove = (cells: readonly number[], size: number): boolean =>
+const hasLegalMove = (cells: readonly number[], size: number): boolean =>
   DIRECTIONS.some((direction) => canSlide(cells, size, direction));
 
 /** The status of a state once its board, score and move count are final for this move. */
