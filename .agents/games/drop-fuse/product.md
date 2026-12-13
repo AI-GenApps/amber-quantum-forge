@@ -55,7 +55,7 @@ Classic (endless), Daily Drop (seeded queue, leaderboard).
 
 ## Controls
 
-Tap a column or number keys 1 to 5; hold to preview the landing cell.
+Tap a column or number keys 1 to 5; hold (or hover, or focus) a column to preview where the tile lands and whether it fuses. Left and right arrows move between columns, U or Z undo, Esc or P open the menu.
 
 ## Daily board and leaderboard
 
@@ -72,3 +72,31 @@ Celebrations (merge pops, milestones, game over) are original effects drawn in c
 
 Optional sign-in (Firebase guest, then Apple or Google). Cloud save sync and the daily leaderboard need it; everything else works
 offline without it. Account deletion is available in the app and removes the profile, save and leaderboard rows. No ads, no analytics.
+
+## Client (G2, offline)
+
+Implemented in `apps-games/drop-fuse/src` on `@web-games/kit` and `@web-games/drop-fuse-core`.
+
+### Tiers
+
+12 tiers, named from sparks to stars: 1 Spark, 2 Ember, 3 Flicker, 4 Flame, 5 Blaze, 6 Flare, 7 Comet, 8 Meteor, 9 Nova, 10 Star (the win tier), 11 Pulsar, 12 Supernova.
+Every tile shows its tier number plus a starburst glyph whose spike count grows with the tier (3 spikes at tier 1, 12 from tier 10; tiers 11 and 12 add an inner ring), so a tier never depends on colour alone.
+Names live in `src/board/tiers.ts`; colours in `src/theme/palettes.ts` (default, high contrast, colour-blind palettes; the label colour is picked per tile for 4.5:1).
+
+### Screens
+
+Onboarding (first launch, four rule steps, skippable), Home (continue, new game, daily, statistics, how to play, settings, credits), Game (score, best tier, moves, next tile plus the 2-tile preview,
+undo, menu), Menu sheet (resume, how to play, settings, new game or end run, home), Win sheet (tier 10: keep playing or finish), Result sheet (stats, share, play again), Daily Drop (today's board, streak,
+one attempt), Statistics (totals, streaks, tier ladder), Settings (sound, vibration, reduce motion, high contrast, colour-blind tiles, reset progress), How to play, Credits.
+There is no Account row yet: `src/online/seam.ts` (`ACCOUNT_ENTRY_ENABLED = false`) is the G4 seam.
+
+### Rules of the client
+
+- Undo: 3 per game, one step at a time (a second undo needs a new drop in between); stored with the game so a reload cannot refill it. Undo is a client concern: the move list simply loses its last drop.
+- Daily Drop: the board of the UTC date (`dailySeed(date)`); one attempt per UTC day. Opening it starts the attempt (persisted); leaving and returning resumes the same board; the attempt ends at game over or via Menu, End this run. After that the board is closed until the next UTC day. A run left from an earlier day is settled (finished with its current score) when the app opens.
+- Streak: finishing a daily on consecutive UTC days raises the streak; a gap resets it to 1 on the next finished daily (the displayed streak drops to 0 as soon as a whole day was missed). Best streak is kept.
+- A game with no drop played does not count as played. New game, End this run and Finish game count the game in the statistics.
+- Save: classic game in progress = core `Save.current` (`{ seed, moves }`, replayed on load); daily in progress, streak, onboarding and undo counts = `drop-fuse.app`; settings = `drop-fuse.settings` (the kit's switches plus `colorBlind`). A corrupt value falls back to defaults and is backed up by the kit save store.
+- Animation: the core resolves a move at once; `src/board/timeline.ts` turns its events into frames (drop, slide together, pop, gravity) and `src/board/player.ts` plays them on CSS transforms. Tapping during an animation finishes it first, so input never waits. Reduced motion (the setting or the system preference) shows the end state at once with the effects as plain text.
+- Feedback: sounds are synthesised in code (`src/audio`), haptics are a light tap per drop, a medium impact per fuse, a heavy one for chains; everything goes through the feedback bus.
+- Layout: board sized by container query units from the free space (5:7), single column on phones, two columns (info left, board right) from 900 px wide or in landscape from 700 px; safe areas are handled by the kit screen; 44 px minimum targets.

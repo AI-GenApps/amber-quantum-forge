@@ -31,6 +31,21 @@ Art motif for prompts: a glossy violet tile fusing with a smaller tile in a burs
 | `daily-medallion` | Daily medallion | 512x512 | transparent | planned (G5) |
 | `feature-graphic` | Store feature graphic | 1024x500 | opaque | planned (G5) |
 
+### Slot ids in the app (G2)
+
+The app loads optional art from `apps-games/drop-fuse/src/art/files/<slot>.webp` (Vite glob, `src/art/slots.ts`). A missing file means the code-drawn fallback renders, so art can land in any order.
+
+| App slot file | Store/art slot above | Used by | Fallback |
+|---|---|---|---|
+| `key-art.webp` | `key-art` | Home hero | a row of code-drawn tier tiles |
+| `backdrop.webp` | `board-backdrop` | Home backdrop | the violet gradient |
+| `tile-1.webp` to `tile-12.webp` | `tile-set` (one per tier) | Every tile and chip (replaces glyph and number, so a generated tile must carry its own tier cue; the number stays in the aria label) | starburst glyph plus number |
+| `icon.webp` | `app-icon` | reserved | none shown |
+
 ## Fonts and audio
 
-TBD in G2 and G3: OFL fonts bundled as woff2 with their `OFL.txt`; audio CC0 only, source URL, licence and SHA-256 recorded here.
+Fonts: none bundled; the UI uses the system rounded or sans stack (`src/theme/palettes.ts`). Audio: none bundled; every sound effect is synthesised in code (`src/audio/sounds.ts`, `src/audio/synth.ts`), so no source or licence entries are needed. Both stay open for G3 and G5.
+
+## Evidence (G2)
+
+`.agents/resources/2026-12-13/merge-games/drop-fuse/G2/`: screenshots of every screen at 360x640, 390x844, 844x390 (landscape), 768x1024 and 1280x800, high contrast and colour-blind palettes, plus the command logs (`*.log`).

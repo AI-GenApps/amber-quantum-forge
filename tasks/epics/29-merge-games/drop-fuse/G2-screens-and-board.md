@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G2-screens-and-board
-status: not-started
+status: built
 commit_scope: drop-fuse
 depends_on: [drop-fuse/G1]
 estimate: XL

@@ -1,6 +1,6 @@
 # Epic 29 — Drop & Fuse
 
-Status: G1 built, awaiting review (real headless core; app is still the B1 boot screen)
+Status: G2 built, awaiting review (headless core plus the offline client: screens, board, input, undo, save and resume, daily, stats, settings, a11y)
 
 Branch `feat/merge-games/drop-fuse`, PR stacked on the base. Registry id `drop_fuse`, bundle `app.w3dev.dropfuse`, dev port 4033.
 Knowledge base: [`.agents/games/drop-fuse/README.md`](../../../../.agents/games/drop-fuse/README.md).
@@ -8,7 +8,7 @@ Knowledge base: [`.agents/games/drop-fuse/README.md`](../../../../.agents/games/
 | Id | Milestone | Status |
 |---|---|---|
 | G1 | [Game design and headless core](G1-core-and-rules.md) | built, awaiting review |
-| G2 | [Screens, board and input](G2-screens-and-board.md) | not started |
+| G2 | [Screens, board and input](G2-screens-and-board.md) | built, awaiting review |
 | G3 | [Offline progression, save, daily board, settings, onboarding, audio and haptics](G3-offline-features.md) | not started |
 | G4 | [Sign-in, cloud save, daily leaderboard and account deletion UI](G4-online-integration.md) | not started |
 | G5 | [Art generation, review and integration, brand](G5-art-and-brand.md) | not started |
