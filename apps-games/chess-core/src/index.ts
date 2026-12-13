@@ -11,29 +11,49 @@ export { BOOK_FULL, chooseMove, getPersona, PERSONAS } from "./ai/personas";
 export type { RootScore, SearchConfig, SearchResult } from "./ai/search";
 export { search } from "./ai/search";
 export { isCheck, isSquareAttacked } from "./attacks";
-export type { ClockState, TimeControl } from "./clock";
+export type { CastleSquares } from "./castling";
+export { castleIndex, castleSquares, isKingSideCastle, STANDARD_ROOKS } from "./castling";
+export {
+  CHESS960_COUNT,
+  CHESS960_STANDARD_INDEX,
+  chess960Fen,
+  chess960IndexOf,
+  chess960Layout,
+  randomChess960Index,
+  seededChess960Index,
+} from "./chess960";
+export type { ClockState, SplitTimeControl, TimeControl, TimeSetting } from "./clock";
 export {
   CUSTOM_INCREMENT,
   CUSTOM_MINUTES,
   canDeliverMate,
+  clockSetting,
+  controlFor,
   createClock,
+  customSplitTimeControl,
   customTimeControl,
   flaggedColor,
   flagResult,
   formatClock,
   isPresetControl,
   isRunning,
+  isSplitControl,
   LOW_TIME_MS,
   MINUTE_MS,
   pauseClock,
   pgnTimeControl,
+  pgnTimeTags,
   pressClock,
   readClock,
   readTimeControl,
+  readTimeSetting,
   remainingMs,
   resumeClock,
   SECOND_MS,
   sameTimeControl,
+  sameTimeSetting,
+  settingFor,
+  splitTimeControl,
   spokenClock,
   startClock,
   switchClock,
@@ -128,9 +148,17 @@ export type {
   PlayResult,
 } from "./game";
 export { createGame, repetitionKey } from "./game";
+export type { HandicapPreset, HandicapSide } from "./handicap";
+export {
+  buildHandicapFen,
+  HANDICAP_PRESETS,
+  handicapPresetFen,
+  handicapPresetSquares,
+  isHandicapRemovable,
+} from "./handicap";
 export { generateMoves, legalCaptures, legalMoves } from "./movegen";
 export type { ExportOptions, PgnError, PgnErrorCode, PgnImport, PgnTags } from "./pgn";
-export { exportPgn, importPgn } from "./pgn";
+export { CHESS960_VARIANT, exportPgn, importPgn } from "./pgn";
 export type { Undo } from "./position";
 export { makeMove, unmakeMove } from "./position";
 export type {

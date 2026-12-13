@@ -1,7 +1,7 @@
 import { isSquareAttacked } from "./attacks";
+import { castleIndex } from "./castling";
 import {
   BLACK,
-  CastlingRight,
   KING,
   makePiece,
   PAWN,
@@ -75,37 +75,91 @@ const parsePlacement = (text: string, board: Uint8Array): FenError | null => {
   return null;
 };
 
-const CASTLING_BITS: Readonly<Record<string, number>> = {
-  K: CastlingRight.WhiteKing,
-  Q: CastlingRight.WhiteQueen,
-  k: CastlingRight.BlackKing,
-  q: CastlingRight.BlackQueen,
+interface CastleToken {
+  readonly color: 0 | 1;
+  readonly kingSide: boolean | null;
+  readonly file: number;
+}
+
+const CLASSICAL_TOKENS: Readonly<Record<string, CastleToken>> = {
+  K: { color: WHITE, kingSide: true, file: -1 },
+  Q: { color: WHITE, kingSide: false, file: -1 },
+  k: { color: BLACK, kingSide: true, file: -1 },
+  q: { color: BLACK, kingSide: false, file: -1 },
 };
 
-const parseCastling = (text: string): number | null => {
-  if (text === "-") return 0;
-  let rights = 0;
+const tokenFor = (char: string): CastleToken | null => {
+  const classical = CLASSICAL_TOKENS[char];
+  if (classical) return classical;
+  if (char >= "A" && char <= "H") {
+    return { color: WHITE, kingSide: null, file: char.charCodeAt(0) - 65 };
+  }
+  if (char >= "a" && char <= "h") {
+    return { color: BLACK, kingSide: null, file: char.charCodeAt(0) - 97 };
+  }
+  return null;
+};
+
+const parseCastling = (text: string): CastleToken[] | null => {
+  if (text === "-") return [];
+  const tokens: CastleToken[] = [];
+  const seen = new Set<string>();
   for (const char of text) {
-    const bit = CASTLING_BITS[char];
-    if (bit === undefined || rights & bit) return null;
-    rights |= bit;
+    const token = tokenFor(char);
+    if (token === null || seen.has(char)) return null;
+    seen.add(char);
+    tokens.push(token);
   }
-  return rights === 0 ? null : rights;
+  return tokens.length === 0 ? null : tokens;
 };
 
-const castlingConsistent = (board: Uint8Array, rights: number): boolean => {
-  const checks: readonly [number, number, number, 0 | 1][] = [
-    [CastlingRight.WhiteKing, 4, 7, WHITE],
-    [CastlingRight.WhiteQueen, 4, 0, WHITE],
-    [CastlingRight.BlackKing, 60, 63, BLACK],
-    [CastlingRight.BlackQueen, 60, 56, BLACK],
-  ];
-  for (const [bit, kingSquare, rookSquare, color] of checks) {
-    if (!(rights & bit)) continue;
-    if (board[kingSquare] !== makePiece(color, KING)) return false;
-    if (board[rookSquare] !== makePiece(color, ROOK)) return false;
+interface ResolvedCastling {
+  readonly castling: number;
+  readonly rooks: Int8Array;
+  readonly chess960: boolean;
+}
+
+const findRook = (
+  board: Uint8Array,
+  color: 0 | 1,
+  token: CastleToken,
+  kingFile: number,
+): number => {
+  const base = color === WHITE ? 0 : 56;
+  const rook = makePiece(color, ROOK);
+  if (token.kingSide === null) {
+    return board[base + token.file] === rook && token.file !== kingFile ? base + token.file : -1;
   }
-  return true;
+  if (token.kingSide) {
+    for (let file = 7; file > kingFile; file--) if (board[base + file] === rook) return base + file;
+  } else {
+    for (let file = 0; file < kingFile; file++) if (board[base + file] === rook) return base + file;
+  }
+  return -1;
+};
+
+const resolveCastling = (
+  board: Uint8Array,
+  kings: Int8Array,
+  tokens: readonly CastleToken[],
+): ResolvedCastling | null => {
+  const rooks = new Int8Array(4).fill(-1);
+  let castling = 0;
+  let chess960 = false;
+  for (const token of tokens) {
+    const king = kings[token.color] ?? -1;
+    if (king >> 3 !== (token.color === WHITE ? 0 : 7)) return null;
+    const rook = findRook(board, token.color, token, king & 7);
+    if (rook < 0) return null;
+    const kingSide = rook > king;
+    if (token.kingSide !== null && token.kingSide !== kingSide) return null;
+    const index = castleIndex(token.color, kingSide);
+    if (castling & (1 << index)) return null;
+    castling |= 1 << index;
+    rooks[index] = rook;
+    if ((king & 7) !== 4 || (rook & 7) !== (kingSide ? 7 : 0)) chess960 = true;
+  }
+  return { castling, rooks, chess960 };
 };
 
 const parseEnPassant = (text: string, turn: number, board: Uint8Array): number | null => {
@@ -138,8 +192,8 @@ export const parseFen = (fen: string): FenResult => {
   if (placementError) return { ok: false, error: placementError };
   if (side !== "w" && side !== "b") return fail("bad-turn", "side to move must be w or b");
   const turn = side === "w" ? WHITE : BLACK;
-  const castling = parseCastling(rights);
-  if (castling === null) return fail("bad-castling", "castling field is invalid");
+  const castleTokens = parseCastling(rights);
+  if (castleTokens === null) return fail("bad-castling", "castling field is invalid");
   const ep = parseEnPassant(enPassant, turn, board);
   if (ep === null) return fail("bad-en-passant", "en passant square is invalid");
   const halfmove = parseCounter(half, 0);
@@ -161,16 +215,44 @@ export const parseFen = (fen: string): FenResult => {
     }
   }
   if (kingCounts[0] !== 1 || kingCounts[1] !== 1) return fail("king-count", "need one king each");
-  if (!castlingConsistent(board, castling)) {
+  const resolved = resolveCastling(board, kings, castleTokens);
+  if (resolved === null) {
     return fail("castling-mismatch", "castling rights do not match king and rook placement");
   }
   const idle = turn === WHITE ? BLACK : WHITE;
   if (isSquareAttacked(board, kings[idle] ?? 0, turn)) {
     return fail("opponent-in-check", "the side not to move is in check");
   }
-  const position: Position = { board, turn, castling, ep, halfmove, fullmove, hash: 0, kings };
+  const { castling, rooks, chess960 } = resolved;
+  const position: Position = {
+    board,
+    turn,
+    castling,
+    ep,
+    halfmove,
+    fullmove,
+    hash: 0,
+    kings,
+    rooks,
+    chess960,
+  };
   position.hash = computeHash(position);
   return { ok: true, position };
+};
+
+const castlingField = (position: Position): string => {
+  const letters = position.chess960 ? "" : "KQkq";
+  let field = "";
+  for (let index = 0; index < 4; index++) {
+    if (!(position.castling & (1 << index))) continue;
+    if (!position.chess960) {
+      field += letters.charAt(index);
+      continue;
+    }
+    const letter = String.fromCharCode(97 + ((position.rooks[index] ?? 0) & 7));
+    field += index < 2 ? letter.toUpperCase() : letter;
+  }
+  return field;
 };
 
 export const toFen = (position: Position): string => {
@@ -191,11 +273,7 @@ export const toFen = (position: Position): string => {
     }
     rows.push(empty > 0 ? row + String(empty) : row);
   }
-  let rights = "";
-  if (position.castling & CastlingRight.WhiteKing) rights += "K";
-  if (position.castling & CastlingRight.WhiteQueen) rights += "Q";
-  if (position.castling & CastlingRight.BlackKing) rights += "k";
-  if (position.castling & CastlingRight.BlackQueen) rights += "q";
+  const rights = castlingField(position);
   const ep = position.ep >= 0 ? squareName(position.ep) : "-";
   const side = position.turn === WHITE ? "w" : "b";
   return `${rows.join("/")} ${side} ${rights || "-"} ${ep} ${position.halfmove} ${position.fullmove}`;

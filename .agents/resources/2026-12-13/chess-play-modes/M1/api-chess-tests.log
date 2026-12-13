@@ -1,0 +1,130 @@
+bun test v1.4.3 (c6da4a4d3)
+
+src/games/chess/service-lifecycle.test.ts:
+{"event":"chess_publish_failed","matchId":"mum8j2-m1","message":"redis down"}
+
+src/games/chess/mount.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+1 | import { createHash, randomBytes } from "node:crypto";
+2 | import { jwtVerify, SignJWT } from "jose";
+3 | 
+4 | const secret = process.env.API_JWT_SECRET;
+5 | if (!secret) throw new Error("API_JWT_SECRET env var is required");
+                           ^
+error: API_JWT_SECRET env var is required
+      at /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/packages/api/src/lib/jwt.ts:5:24
+-------------------------------
+
+
+src/games/chess/routes.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+1 | import { createHash, randomBytes } from "node:crypto";
+2 | import { jwtVerify, SignJWT } from "jose";
+3 | 
+4 | const secret = process.env.API_JWT_SECRET;
+5 | if (!secret) throw new Error("API_JWT_SECRET env var is required");
+                           ^
+error: API_JWT_SECRET env var is required
+      at /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/packages/api/src/lib/jwt.ts:5:24
+-------------------------------
+
+
+src/games/chess/admin-routes.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+1 | import { createHash, randomBytes } from "node:crypto";
+2 | import { jwtVerify, SignJWT } from "jose";
+3 | 
+4 | const secret = process.env.API_JWT_SECRET;
+5 | if (!secret) throw new Error("API_JWT_SECRET env var is required");
+                                 ^
+error: API_JWT_SECRET env var is required
+      at /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/packages/api/src/lib/jwt.ts:5:30
+-------------------------------
+
+
+src/games/chess/account.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+1 | import { createHash, randomBytes } from "node:crypto";
+2 | import { jwtVerify, SignJWT } from "jose";
+3 | 
+4 | const secret = process.env.API_JWT_SECRET;
+5 | if (!secret) throw new Error("API_JWT_SECRET env var is required");
+                                 ^
+error: API_JWT_SECRET env var is required
+      at /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/packages/api/src/lib/jwt.ts:5:30
+-------------------------------
+
+
+src/games/chess/realtime/default-publisher.test.ts:
+1 | import { createHash, randomBytes } from "node:crypto";
+2 | import { jwtVerify, SignJWT } from "jose";
+3 | 
+4 | const secret = process.env.API_JWT_SECRET;
+5 | if (!secret) throw new Error("API_JWT_SECRET env var is required");
+                                 ^
+error: API_JWT_SECRET env var is required
+      at /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/packages/api/src/lib/jwt.ts:5:30
+(fail) the configured service's default publisher > publishes through the realtime without anything having called getChessRealtime first [0.14ms]
+1 | import { createHash, randomBytes } from "node:crypto";
+2 | import { jwtVerify, SignJWT } from "jose";
+3 | 
+4 | const secret = process.env.API_JWT_SECRET;
+5 | if (!secret) throw new Error("API_JWT_SECRET env var is required");
+                                 ^
+error: API_JWT_SECRET env var is required
+      at /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/packages/api/src/lib/jwt.ts:5:30
+(fail) the configured service's default publisher > can still be overridden with setChessEventPublisher [0.08ms]
+
+src/games/chess/realtime/auth.test.ts:
+
+# Unhandled error between tests
+-------------------------------
+1 | import { createHash, randomBytes } from "node:crypto";
+2 | import { jwtVerify, SignJWT } from "jose";
+3 | 
+4 | const secret = process.env.API_JWT_SECRET;
+5 | if (!secret) throw new Error("API_JWT_SECRET env var is required");
+                                 ^
+error: API_JWT_SECRET env var is required
+      at /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/packages/api/src/lib/jwt.ts:5:30
+-------------------------------
+
+
+src/games/chess/realtime/session.test.ts:
+294 |     await internals.refreshPresence(internals.channels.get(matchId), true);
+295 |     expect(alice.socket.of("presence").at(-1)).toMatchObject({ white: true, black: true });
+296 | 
+297 |     // 31 s later this instance's heartbeat refreshed Alice only; Bob's entry is stale.
+298 |     vi.useFakeTimers({ toFake: ["Date"] });
+299 |     vi.setSystemTime(Date.now() + 31_000);
+             ^
+TypeError: vi.setSystemTime is not a function. (In 'vi.setSystemTime(Date.now() + 31000)', 'vi.setSystemTime' is undefined)
+      at <anonymous> (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/packages/api/src/games/chess/realtime/session.test.ts:299:8)
+(fail) two instances with Redis fan-out > marks a silent peer offline once its heartbeat goes stale [0.73ms]
+(fail) without Redis > tails Postgres so events written by another instance still arrive [5001.68ms]
+  ^ this test timed out after 5000ms.
+335 |       incrementSeconds: 0,
+336 |     });
+337 |     const alice = await join(instance, "alice", matchId);
+338 |     const bob = await join(instance, "bob", matchId);
+339 |     alice.socket.receive(moveFrame("e2e4", 1));
+340 |     await vi.advanceTimersByTimeAsync(1_000);
+                   ^
+TypeError: vi.advanceTimersByTimeAsync is not a function. (In 'vi.advanceTimersByTimeAsync(1000)', 'vi.advanceTimersByTimeAsync' is undefined)
+      at <anonymous> (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/packages/api/src/games/chess/realtime/session.test.ts:340:14)
+(fail) server-side clock deadline > applies the timeout at the deadline and publishes the ended event [1.26ms]
+
+ 97 pass
+ 19 skip
+ 10 fail
+ 5 errors
+ 427 expect() calls
+Ran 126 tests across 21 files. [6.57s]
