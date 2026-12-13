@@ -1,10 +1,17 @@
+import { readdirSync } from "node:fs";
+import { resolve } from "node:path";
 import { MAX_TIER } from "@web-games/tide-tiles-core";
 import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { ArtImage } from "../src/art/ArtImage";
 import { GLYPH_COUNT, Glyph } from "../src/art/glyphs";
-import { artUrl, bundledArt, SLOT_IDS, TILE_SLOT_IDS } from "../src/art/slots";
+import { artUrl, bundledArt, SLOT_IDS, type SlotId, TILE_SLOT_IDS } from "../src/art/slots";
+
+const ART_DIR = resolve(process.cwd(), "src/art/files");
+
+/** A slot id that has no file in `src/art/files`, whatever artwork ships. */
+const UNSHIPPED = "tile-99" as SlotId;
 
 afterEach(() => document.body.replaceChildren());
 
@@ -31,13 +38,21 @@ describe("art slots", () => {
     expect(artUrl("tile-3", bundled)).toBe("/assets/tile-3-abc.webp");
     expect(artUrl("key-art", bundled)).toBe("/assets/k.png");
     expect(artUrl("tile-4", bundled)).toBeNull();
-    // No artwork ships yet, so the real bundle is empty and every slot uses its code-drawn fallback.
-    expect(artUrl("tile-1")).toBeNull();
+    expect(artUrl(UNSHIPPED)).toBeNull();
+  });
+
+  it("ships a file for every slot, named so the bundler finds it by slot id", () => {
+    const shipped = new Map(
+      readdirSync(ART_DIR).map((file) => [file.replace(/\.[a-z]+$/, ""), `/assets/${file}`]),
+    );
+    for (const slot of SLOT_IDS) {
+      expect(artUrl(slot, shipped), slot).toMatch(new RegExp(`^/assets/${slot}\\.(webp|png|jpg)$`));
+    }
   });
 
   it("draws the fallback when a slot has no file", async () => {
     const host = await mountNode(
-      <ArtImage slot="tile-1" fallback={<span data-fallback>drawn</span>} />,
+      <ArtImage slot={UNSHIPPED} fallback={<span data-fallback>drawn</span>} />,
     );
     expect(host.querySelector("[data-fallback]")).toBeTruthy();
     expect(host.querySelector("img")).toBeNull();

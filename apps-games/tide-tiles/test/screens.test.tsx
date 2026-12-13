@@ -46,7 +46,7 @@ describe("statistics", () => {
         ...emptySave(),
         ...s,
         gamesPlayed: 5,
-        bestScore: 2048,
+        bestScore: 1536,
         bestTier: 7,
         totalSwipes: 321,
         daily: { "2026-12-12": 400, "2026-12-13": 500 },
@@ -56,7 +56,7 @@ describe("statistics", () => {
     const value = (id: string): string | null | undefined =>
       root.querySelector(`[data-stat='${id}'] .tt-stat-value`)?.textContent;
     expect(value("played")).toBe("5");
-    expect(value("best")).toBe("2,048");
+    expect(value("best")).toBe("1,536");
     expect(value("swipes")).toBe("321");
     expect(value("dailies")).toBe("2");
     expect(value("streak")).toBe("2");
