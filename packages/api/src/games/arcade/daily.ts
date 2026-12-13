@@ -12,7 +12,7 @@ import type { ArcadeStore } from "./store";
 const DAY_MS = 86_400_000;
 
 /** The UTC dates a daily result may be submitted for: today and `DAILY_SUBMIT_WINDOW_DAYS` back. */
-export const submittableDates = (nowMs: number): string[] =>
+const submittableDates = (nowMs: number): string[] =>
   Array.from({ length: DAILY_SUBMIT_WINDOW_DAYS + 1 }, (_, back) =>
     utcDateOf(nowMs - back * DAY_MS),
   );
