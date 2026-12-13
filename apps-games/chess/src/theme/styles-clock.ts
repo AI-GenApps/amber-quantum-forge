@@ -3,7 +3,6 @@ export const clockCss = `
 .ch-clock[data-low="true"] { color: var(--wg-color-danger); }
 .ch-panel[data-active="true"] .ch-clock[data-low="true"] { color: var(--ch-clock-low, #7a1208); text-shadow: none; }
 .ch-panel[data-active="true"] .ch-clock { text-shadow: none; }
-.ch-panel[data-rotated="true"] { transform: rotate(180deg); }
 .ch-board-paused { display: block; }
 .ch-board-paused-card { box-sizing: border-box; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 16px; border-radius: 4px; background: var(--wg-color-surface); border: 2px solid var(--ch-frame-edge, var(--wg-color-border)); text-align: center; }
 .ch-board-paused-card .ch-subtitle { margin: 0; }

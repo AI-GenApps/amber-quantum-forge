@@ -1,4 +1,4 @@
-import { Icon } from "../components/icons";
+import { Icon, type IconName } from "../components/icons";
 import { t } from "../strings";
 
 export interface GameToolsProps {
@@ -15,6 +15,30 @@ export interface GameToolsProps {
   readonly onFlip: () => void;
   readonly onDraw: () => void;
   readonly onResign: () => void;
+}
+
+export interface ToolButtonProps {
+  readonly tool: "undo" | "hint" | "pause" | "flip" | "draw" | "resign";
+  readonly icon: IconName;
+  readonly label: string;
+  readonly disabled?: boolean;
+  readonly onClick: (() => void) | undefined;
+}
+
+/** One toolbar button: an icon over its label. The label is the accessible name. */
+export function ToolButton(props: ToolButtonProps) {
+  return (
+    <button
+      type="button"
+      class="ch-tool"
+      disabled={props.disabled === true}
+      onClick={props.onClick}
+      data-tool={props.tool}
+    >
+      <Icon name={props.icon} />
+      <span>{props.label}</span>
+    </button>
+  );
 }
 
 /** The game toolbar. Pass and play has no hint button. */

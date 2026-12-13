@@ -36,6 +36,7 @@ describe("chess capacitor config", () => {
       "@capacitor/share",
       "@capacitor/status-bar",
       "@web-games/chess-core",
+      "@web-games/chess-engine",
       "@web-games/kit",
       "firebase",
       "preact",

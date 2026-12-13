@@ -5,6 +5,8 @@ import {
   type ChessPlayerRecord,
   type ChessRoomRecord,
   type ChessTicketRecord,
+  type ChessTrainingDailyRecord,
+  type ChessTrainingLeaderboardRow,
   DELETED_PLAYER_UID_PREFIX,
 } from "./contracts";
 import { type ChessStore, type ChessTx, type NewChessEvent, NicknameTakenError } from "./store";
@@ -15,6 +17,8 @@ interface State {
   events: Map<string, ChessMatchEvent[]>;
   rooms: Map<string, ChessRoomRecord>;
   tickets: Map<string, ChessTicketRecord>;
+  /** Keyed `${uid}|${date}`. */
+  training: Map<string, ChessTrainingDailyRecord>;
 }
 
 const emptyState = (): State => ({
@@ -23,6 +27,7 @@ const emptyState = (): State => ({
   events: new Map(),
   rooms: new Map(),
   tickets: new Map(),
+  training: new Map(),
 });
 
 /** In-memory store: one transaction at a time, rolled back (via snapshot) when `fn` throws. */
@@ -283,5 +288,56 @@ class MemoryTx implements ChessTx {
       .sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime())
       .slice(0, limit)
       .map((t) => ({ ...t }));
+  }
+
+  async getTrainingDaily(uid: string, date: string) {
+    const row = this.state.training.get(`${uid}|${date}`);
+    return row ? { ...row } : null;
+  }
+
+  async insertTrainingDaily(entry: ChessTrainingDailyRecord) {
+    const key = `${entry.uid}|${entry.date}`;
+    if (this.state.training.has(key)) return false;
+    this.state.training.set(key, { ...entry });
+    return true;
+  }
+
+  /** Live players' attempts of one day, best first. */
+  private rankedTraining(date: string): ChessTrainingLeaderboardRow[] {
+    const rows: ChessTrainingLeaderboardRow[] = [];
+    for (const entry of Array.from(this.state.training.values())) {
+      if (entry.date !== date || entry.uid.startsWith(DELETED_PLAYER_UID_PREFIX)) continue;
+      const player = this.state.players.get(entry.uid);
+      if (!player) continue;
+      rows.push({
+        uid: entry.uid,
+        nickname: player.nickname,
+        accuracy: entry.accuracy,
+        durationMs: entry.durationMs,
+        createdAt: entry.createdAt,
+      });
+    }
+    return rows.sort(
+      (a, b) =>
+        b.accuracy - a.accuracy ||
+        a.durationMs - b.durationMs ||
+        a.createdAt.getTime() - b.createdAt.getTime() ||
+        (a.uid < b.uid ? -1 : a.uid > b.uid ? 1 : 0),
+    );
+  }
+
+  async listTrainingLeaderboard(date: string, limit: number) {
+    return this.rankedTraining(date).slice(0, limit);
+  }
+
+  async trainingRankOf(entry: ChessTrainingDailyRecord) {
+    const index = this.rankedTraining(entry.date).findIndex((row) => row.uid === entry.uid);
+    return index + 1;
+  }
+
+  async deleteTrainingFor(uid: string) {
+    for (const [key, entry] of Array.from(this.state.training.entries())) {
+      if (entry.uid === uid) this.state.training.delete(key);
+    }
   }
 }

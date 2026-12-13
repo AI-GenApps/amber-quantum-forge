@@ -20,16 +20,19 @@ import {
   recordPuzzle,
   refreshFreeze,
   solveDaily,
-  type TimeControl,
+  type TimeSetting,
   totalStars,
   type Unlock,
   unlocksReached,
   withTimeControlTag,
 } from "@web-games/chess-core";
 import { isAppDesign } from "../design/types";
+import { type Crowns, compareTier, NO_CROWNS } from "../game/crowns";
+import type { LastGameConfig, PlayerNames } from "../save/config-types";
 import { readUnlocked } from "../save/sections";
 import type { ChessSave, GameInProgress, SaveSettings } from "../save/types";
 import { appThemeOf, isAppThemeId } from "../theme/appThemes";
+import { withPlayerNames } from "./pgn-names";
 
 export interface FinishedGameInput {
   readonly game: Game;
@@ -38,8 +41,15 @@ export interface FinishedGameInput {
   readonly playerColor: Color;
   readonly hintsUsed: number;
   readonly takebacks: number;
-  readonly timeControl?: TimeControl | null;
+  /** The clock the game ran with: none, one control for both or one per side. */
+  readonly timeControl?: TimeSetting;
+  /** Pass and Play: names of White and Black for the PGN. */
+  readonly names?: PlayerNames | null;
   readonly termination?: string | null;
+  /** vs the computer: the evaluation bar was on at some point. The game is casual. */
+  readonly assisted?: boolean;
+  /** Crowns earned in this game (vs the computer only); the best per bot is kept. */
+  readonly crowns?: Crowns | null;
   readonly today: LocalDate;
 }
 
@@ -48,13 +58,31 @@ export interface GameFinish {
   readonly rated: boolean;
   readonly ratingDelta: number | null;
   readonly record: HistoryRecord | null;
+  /** The crowns of this game beat the best stored for the bot. */
+  readonly newBest: boolean;
 }
 
+/** Keeps the better of the stored best crowns and the earned ones (never downgrades). */
+export const upgradeCrowns = (
+  save: ChessSave,
+  opponent: PersonaId | null,
+  earned: Crowns | null | undefined,
+): { readonly crowns: ChessSave["crowns"]; readonly newBest: boolean } => {
+  if (opponent === null || earned == null || earned.tier === "none") {
+    return { crowns: save.crowns, newBest: false };
+  }
+  const previous = save.crowns[opponent] ?? NO_CROWNS;
+  if (compareTier(earned, previous) <= 0) return { crowns: save.crowns, newBest: false };
+  return { crowns: { ...save.crowns, [opponent]: earned }, newBest: true };
+};
+
 export const finishGame = (save: ChessSave, input: FinishedGameInput): GameFinish => {
-  if (input.result === "*") return { save, rated: false, ratingDelta: null, record: null };
+  if (input.result === "*") {
+    return { save, rated: false, ratingDelta: null, record: null, newBest: false };
+  }
   const plies = input.game.history().length;
   const rated = isRated({
-    vsAi: input.opponent !== null,
+    vsAi: input.opponent !== null && input.assisted !== true,
     hintsUsed: input.hintsUsed,
     takebacks: input.takebacks,
   });
@@ -84,16 +112,21 @@ export const finishGame = (save: ChessSave, input: FinishedGameInput): GameFinis
   });
   const record: HistoryRecord = {
     ...built,
-    pgn: withTimeControlTag(built.pgn, input.timeControl ?? null, input.termination ?? undefined),
+    pgn: withPlayerNames(
+      withTimeControlTag(built.pgn, input.timeControl ?? null, input.termination ?? undefined),
+      input.names ?? null,
+    ),
   };
+  const best = upgradeCrowns(save, input.opponent, input.crowns);
   const next: ChessSave = {
     ...save,
     rating,
     stats,
     history: addFinishedGame(save.history, record),
+    crowns: best.crowns,
     game: null,
   };
-  return { save: next, rated, ratingDelta, record };
+  return { save: next, rated, ratingDelta, record, newBest: best.newBest };
 };
 
 export interface PuzzleFinish {
@@ -200,6 +233,12 @@ export const selectAppTheme = (save: ChessSave, id: string): ChessSave => {
 export const setGameInProgress = (save: ChessSave, game: GameInProgress | null): ChessSave => ({
   ...save,
   game,
+});
+
+/** What Quick start repeats: set when a game is started from the setup screen, never by online games. */
+export const setLastGameConfig = (save: ChessSave, config: LastGameConfig | null): ChessSave => ({
+  ...save,
+  lastGameConfig: config,
 });
 
 export const completeOnboarding = (save: ChessSave): ChessSave =>

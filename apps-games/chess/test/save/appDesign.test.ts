@@ -11,7 +11,7 @@ describe("saved app design", () => {
     expect(validateSave(JSON.parse(JSON.stringify(fresh))).settings).not.toHaveProperty(
       "appDesign",
     );
-    expect(SAVE_VERSION).toBe(2);
+    expect(SAVE_VERSION).toBe(3);
   });
 
   it("accepts only the two supported designs without changing the save version", () => {

@@ -1,5 +1,6 @@
 import type { DailySolve, LocalDate, PuzzleAttempt } from "@web-games/chess-core";
 import type { AppDesign } from "../design/types";
+import type { LastGameConfig } from "../save/config-types";
 import type { ChessStore } from "../save/store";
 import type { ChessSave, GameInProgress, SaveSettings } from "../save/types";
 import {
@@ -16,6 +17,7 @@ import {
   selectAppDesign,
   selectAppTheme,
   setGameInProgress,
+  setLastGameConfig,
 } from "./actions";
 import {
   type ArchiveEntry,
@@ -47,6 +49,8 @@ export interface ChessState {
   setAppTheme(id: string): void;
   setAppDesign(id: AppDesign): void;
   setGame(game: GameInProgress | null): void;
+  /** Remembers the setup a game was started with (vs the computer or Pass and Play). */
+  setLastGameConfig(config: LastGameConfig | null): void;
   completeOnboarding(): void;
 }
 
@@ -95,6 +99,7 @@ export const createChessState = (store: ChessStore, today: TodayFn): ChessState 
     setAppTheme: (id) => simple((current) => selectAppTheme(current, id)),
     setAppDesign: (id) => simple((current) => selectAppDesign(current, id)),
     setGame: (game) => simple((current) => setGameInProgress(current, game)),
+    setLastGameConfig: (config) => simple((current) => setLastGameConfig(current, config)),
     completeOnboarding: () => simple(completeOnboarding),
   };
 };

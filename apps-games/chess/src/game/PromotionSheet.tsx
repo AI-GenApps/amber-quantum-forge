@@ -22,6 +22,8 @@ export interface PromotionSheetProps {
   readonly color: Color;
   readonly moves: readonly Move[];
   readonly style: BoardStyle;
+  /** Black, face to face: the whole sheet is turned to face the player across the board. */
+  readonly rotated?: boolean;
   readonly onPick: (move: Move) => void;
   readonly onClose: () => void;
 }
@@ -31,11 +33,18 @@ export function PromotionSheet({
   color,
   moves,
   style,
+  rotated = false,
   onPick,
   onClose,
 }: PromotionSheetProps) {
   return (
-    <AppSheet open={open} onClose={onClose} title={t("promotion.title")} variant="modal">
+    <AppSheet
+      open={open}
+      onClose={onClose}
+      title={t("promotion.title")}
+      variant="modal"
+      {...(rotated ? { class: "ch-sheet-rotated" } : {})}
+    >
       <div class="ch-promo" role="group" aria-label={t("promotion.title")}>
         {CHOICES.map((type) => {
           const move = moves.find((candidate) => candidate.promotion === type);
