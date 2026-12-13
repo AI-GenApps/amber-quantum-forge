@@ -16,9 +16,15 @@ export interface ExportOptions {
   readonly tags?: Partial<PgnTags>;
   readonly result?: GameResultToken;
   readonly width?: number;
+  readonly chess960?: boolean;
 }
 
-export type PgnErrorCode = "bad-tag" | "bad-fen" | "unterminated" | "illegal-move";
+export type PgnErrorCode =
+  | "bad-tag"
+  | "bad-fen"
+  | "unterminated"
+  | "illegal-move"
+  | "unsupported-variant";
 
 export interface PgnError {
   readonly code: PgnErrorCode;
@@ -34,6 +40,18 @@ export type PgnImport =
       readonly result: GameResultToken;
     }
   | { readonly ok: false; readonly error: PgnError };
+
+export const CHESS960_VARIANT = "Chess960";
+
+const SUPPORTED_VARIANTS = new Set([
+  "standard",
+  "chess",
+  "from position",
+  "chess960",
+  "chess 960",
+  "fischerandom",
+  "fischer random",
+]);
 
 const escapeTag = (value: string): string => value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 
@@ -66,10 +84,12 @@ export const exportPgn = (game: Game, options: ExportOptions = {}): string => {
   };
   roster.Result = result;
   const lines = Object.entries(roster).map(([name, value]) => `[${name} "${escapeTag(value)}"]`);
-  if (game.initialFen !== START_FEN) {
+  const start = parseFen(game.initialFen);
+  const chess960 = options.chess960 === true || (start.ok && start.position.chess960);
+  if (chess960) lines.push(`[Variant "${CHESS960_VARIANT}"]`);
+  if (chess960 || game.initialFen !== START_FEN) {
     lines.push('[SetUp "1"]', `[FEN "${escapeTag(game.initialFen)}"]`);
   }
-  const start = parseFen(game.initialFen);
   let number = start.ok ? start.position.fullmove : 1;
   let blackToMove = start.ok && start.position.turn === BLACK;
   const words: string[] = [];
@@ -135,6 +155,13 @@ export const importPgn = (text: string): PgnImport => {
   const { tags } = read;
   const body = stripMovetext(read.rest);
   if (typeof body !== "string") return { ok: false, error: body };
+  const variant = tags.Variant;
+  if (variant !== undefined && !SUPPORTED_VARIANTS.has(variant.trim().toLowerCase())) {
+    return {
+      ok: false,
+      error: { code: "unsupported-variant", message: `variant "${variant}" is not supported` },
+    };
+  }
   const fen = tags.FEN;
   const parsed = fen === undefined ? null : parseFen(fen);
   if (parsed && !parsed.ok) {

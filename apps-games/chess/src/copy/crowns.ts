@@ -1,0 +1,16 @@
+export const crownsCopy = {
+  "crown.title": "Crowns",
+  "crown.gold": "{count} of 3 gold crowns",
+  "crown.platinum": "Platinum crown",
+  "crown.none": "No crowns earned",
+  "crown.newBest": "New best!",
+  "crown.best": "Best crown against {name}: {crowns}",
+  "crown.reason.platinum": "Timed win with no hints and no undos",
+  "crown.reason.untimed": "Untimed: play with a clock for Platinum",
+  "crown.reason.assisted": "Played with the evaluation bar",
+  "crown.reason.hint": "1 hint used",
+  "crown.reason.hints": "{count} hints used",
+  "crown.reason.undo": "1 undo used",
+  "crown.reason.undos": "{count} undos used",
+  "crown.reason.join": "{first}, {second}",
+} as const;

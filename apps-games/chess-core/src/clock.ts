@@ -1,31 +1,40 @@
-import type { GameResultToken } from "./game";
 import {
-  BISHOP,
-  type Color,
-  KING,
-  KNIGHT,
-  opposite,
-  type Position,
-  pieceColor,
-  pieceType,
-  WHITE,
-} from "./types";
+  MINUTE_MS,
+  pgnTimeTags,
+  SECOND_MS,
+  type SplitTimeControl,
+  sameTimeControl,
+  settingFor,
+  splitTimeControl,
+  type TimeControl,
+  type TimeSetting,
+} from "./clock-setting";
+import { BLACK, type Color, opposite, WHITE } from "./types";
 
-export interface TimeControl {
-  readonly baseMs: number;
-  readonly incMs: number;
-}
+export { canDeliverMate, flagResult } from "./clock-mate";
+export type { SplitTimeControl, TimeControl, TimeSetting } from "./clock-setting";
+export {
+  isSplitControl,
+  MINUTE_MS,
+  pgnTimeControl,
+  pgnTimeTags,
+  SECOND_MS,
+  sameTimeControl,
+  sameTimeSetting,
+  settingFor,
+  splitTimeControl,
+  timeControlKey,
+} from "./clock-setting";
 
 export interface ClockState {
   readonly control: TimeControl | null;
+  readonly blackControl?: TimeControl;
   readonly remaining: readonly [number, number];
   readonly turn: Color;
   readonly since: number | null;
   readonly flagged: Color | null;
 }
 
-export const MINUTE_MS = 60_000;
-export const SECOND_MS = 1000;
 export const CUSTOM_MINUTES = { min: 1, max: 180 } as const;
 export const CUSTOM_INCREMENT = { min: 0, max: 60 } as const;
 export const LOW_TIME_MS = 20_000;
@@ -54,17 +63,19 @@ export const customTimeControl = (minutes: number, incrementSeconds: number): Ti
     clamp(incrementSeconds, CUSTOM_INCREMENT.min, CUSTOM_INCREMENT.max),
   );
 
-export const sameTimeControl = (a: TimeControl | null, b: TimeControl | null): boolean =>
-  a === null || b === null ? a === b : a.baseMs === b.baseMs && a.incMs === b.incMs;
+export const customSplitTimeControl = (
+  whiteMinutes: number,
+  whiteIncrementSeconds: number,
+  blackMinutes: number,
+  blackIncrementSeconds: number,
+): TimeControl | SplitTimeControl =>
+  splitTimeControl(
+    customTimeControl(whiteMinutes, whiteIncrementSeconds),
+    customTimeControl(blackMinutes, blackIncrementSeconds),
+  );
 
 export const isPresetControl = (control: TimeControl | null): boolean =>
   control !== null && TIME_PRESETS.some((preset) => sameTimeControl(preset, control));
-
-export const timeControlKey = (control: TimeControl | null): string =>
-  control === null ? "none" : `${control.baseMs / MINUTE_MS}+${control.incMs / SECOND_MS}`;
-
-export const pgnTimeControl = (control: TimeControl | null): string =>
-  control === null ? "-" : `${control.baseMs / SECOND_MS}+${control.incMs / SECOND_MS}`;
 
 export const readTimeControl = (value: unknown): TimeControl | null => {
   if (typeof value !== "object" || value === null) return null;
@@ -78,13 +89,29 @@ export const readTimeControl = (value: unknown): TimeControl | null => {
   return { baseMs, incMs };
 };
 
-export const createClock = (control: TimeControl | null, turn: Color = WHITE): ClockState => ({
-  control,
-  remaining: control === null ? [0, 0] : [control.baseMs, control.baseMs],
-  turn,
-  since: null,
-  flagged: null,
-});
+export const createClock = (setting: TimeSetting, turn: Color = WHITE): ClockState => {
+  const white = settingFor(setting, WHITE);
+  const black = settingFor(setting, BLACK);
+  if (white === null || black === null) {
+    return { control: null, remaining: [0, 0], turn, since: null, flagged: null };
+  }
+  return {
+    control: white,
+    ...(sameTimeControl(white, black) ? {} : { blackControl: black }),
+    remaining: [white.baseMs, black.baseMs],
+    turn,
+    since: null,
+    flagged: null,
+  };
+};
+
+export const controlFor = (clock: ClockState, color: Color): TimeControl | null =>
+  color === BLACK && clock.blackControl !== undefined ? clock.blackControl : clock.control;
+
+export const clockSetting = (clock: ClockState): TimeSetting =>
+  clock.control === null || clock.blackControl === undefined
+    ? clock.control
+    : { white: clock.control, black: clock.blackControl };
 
 export const isRunning = (clock: ClockState): boolean => clock.since !== null;
 
@@ -124,8 +151,8 @@ export const resumeClock = (clock: ClockState, now: number): ClockState =>
     ? clock
     : { ...clock, since: now };
 
-export const startClock = (control: TimeControl | null, turn: Color = WHITE, now = 0): ClockState =>
-  resumeClock(createClock(control, turn), now);
+export const startClock = (setting: TimeSetting, turn: Color = WHITE, now = 0): ClockState =>
+  resumeClock(createClock(setting, turn), now);
 
 export const pauseClock = (clock: ClockState, now: number): ClockState => {
   if (clock.control === null) return clock;
@@ -137,7 +164,7 @@ export const pressClock = (clock: ClockState, now: number): ClockState => {
   if (clock.control === null) return { ...clock, turn: opposite(clock.turn) };
   const settled = settle(clock, now);
   if (settled.flagged !== null) return { ...settled, since: null };
-  const bonus = settled.remaining[settled.turn] + clock.control.incMs;
+  const bonus = settled.remaining[settled.turn] + (controlFor(clock, settled.turn)?.incMs ?? 0);
   return {
     ...settled,
     remaining: withRemaining(settled, settled.turn, bonus),
@@ -149,39 +176,6 @@ export const switchClock = (clock: ClockState, turn: Color, now: number): ClockS
   if (clock.control === null) return { ...clock, turn };
   const settled = settle(clock, now);
   return settled.flagged !== null ? { ...settled, since: null } : { ...settled, turn };
-};
-
-export const canDeliverMate = (position: Position, color: Color): boolean => {
-  let minors = 0;
-  let knights = 0;
-  let opponentMaterial = false;
-  const bishopColors = new Set<number>();
-  for (let square = 0; square < 64; square++) {
-    const piece = position.board[square] ?? 0;
-    const type = pieceType(piece);
-    if (piece === 0 || type === KING) continue;
-    if (pieceColor(piece) !== color) {
-      opponentMaterial = true;
-    } else if (type === KNIGHT) {
-      knights++;
-      minors++;
-    } else if (type === BISHOP) {
-      bishopColors.add(((square >> 3) + (square & 7)) & 1);
-      minors++;
-    } else {
-      return true;
-    }
-  }
-  if (minors === 0) return false;
-  if (opponentMaterial) return true;
-  if (minors === 1) return false;
-  return !(knights === 0 && bishopColors.size === 1);
-};
-
-export const flagResult = (position: Position, flagged: Color): GameResultToken => {
-  const winner = opposite(flagged);
-  if (!canDeliverMate(position, winner)) return "1/2-1/2";
-  return winner === WHITE ? "1-0" : "0-1";
 };
 
 export const formatClock = (ms: number): string => {
@@ -215,6 +209,9 @@ export const readClock = (value: unknown): ClockState | null => {
   if (typeof value !== "object" || value === null) return null;
   const input = value as Record<string, unknown>;
   const control = readTimeControl(input.control);
+  const blackControl =
+    input.blackControl === undefined ? undefined : readTimeControl(input.blackControl);
+  if (blackControl === null) return null;
   const remaining = input.remaining;
   if (control === null || !Array.isArray(remaining) || remaining.length !== 2) return null;
   const white = readMs(remaining[0]);
@@ -226,7 +223,25 @@ export const readClock = (value: unknown): ClockState | null => {
   const side = turn as Color;
   const out = flagged as Color | null;
   if (out === null && (side === WHITE ? white : black) <= 0) return null;
-  return { control, remaining: [white, black], turn: side, since: null, flagged: out };
+  return {
+    control,
+    ...(blackControl === undefined ? {} : { blackControl }),
+    remaining: [white, black],
+    turn: side,
+    since: null,
+    flagged: out,
+  };
+};
+
+export const readTimeSetting = (value: unknown): TimeSetting => {
+  if (typeof value !== "object" || value === null) return null;
+  const input = value as Record<string, unknown>;
+  if ("white" in input || "black" in input) {
+    const white = readTimeControl(input.white);
+    const black = readTimeControl(input.black);
+    return white === null || black === null ? null : splitTimeControl(white, black);
+  }
+  return readTimeControl(value);
 };
 
 export const withPgnTags = (pgn: string, tags: Readonly<Record<string, string>>): string => {
@@ -242,10 +257,10 @@ export const withPgnTags = (pgn: string, tags: Readonly<Record<string, string>>)
 
 export const withTimeControlTag = (
   pgn: string,
-  control: TimeControl | null,
+  setting: TimeSetting,
   termination?: string,
 ): string =>
   withPgnTags(pgn, {
-    TimeControl: pgnTimeControl(control),
+    ...pgnTimeTags(setting),
     ...(termination === undefined ? {} : { Termination: termination }),
   });

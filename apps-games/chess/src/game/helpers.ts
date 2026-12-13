@@ -1,6 +1,7 @@
 import {
   BLACK,
   type Color,
+  castleSquares,
   type GameResultToken,
   type GameStatus,
   type Move,
@@ -10,8 +11,10 @@ import {
   WHITE,
 } from "@web-games/chess-core";
 import type { FeedbackEvent } from "../feedback/feedback";
+import type { PlayerNames } from "../save/types";
 import { t } from "../strings";
-import type { FinishReason } from "./view-types";
+import { nameOfColor } from "./names";
+import type { FinishReason, GameView } from "./view-types";
 
 export const MAX_HINTS = 3;
 export const TICK_MS = 200;
@@ -35,6 +38,28 @@ export const resultForResign = (resigning: Color): GameResultToken =>
 export const startingColor = (side: "white" | "black" | "random", seed: number): Color =>
   side === "white" ? WHITE : side === "black" ? BLACK : ((seed & 1) as Color);
 
+/**
+ * What the board animates for a move. A castle moves two pieces and, in Chess960, is written "king takes
+ * own rook", so both slides come from where the king and the rook stand before and after.
+ */
+export interface Slides {
+  readonly slide: GameView["slide"];
+  readonly rookSlide: GameView["rookSlide"];
+}
+
+export const NO_SLIDES: Slides = { slide: null, rookSlide: null };
+
+export const slidesOf = (move: Move, before: Position, key: number): Slides => {
+  if ((move.flags & MoveFlag.Castle) === 0) {
+    return { slide: { from: move.from, to: move.to, key }, rookSlide: null };
+  }
+  const squares = castleSquares(before, move, before.turn);
+  return {
+    slide: { from: squares.kingFrom, to: squares.kingTo, key },
+    rookSlide: { from: squares.rookFrom, to: squares.rookTo, key },
+  };
+};
+
 export const moveEvent = (move: Move, giveCheck: boolean): FeedbackEvent => {
   if (giveCheck) return "check";
   if (move.promotion !== 0) return "promote";
@@ -50,8 +75,15 @@ export const finishEvent = (token: GameResultToken, vsAi: boolean, human: Color)
   return token === "1/2-1/2" ? "draw" : "win";
 };
 
-export const resultLine = (token: GameResultToken, vsAi: boolean, human: Color): string => {
+export const resultLine = (
+  token: GameResultToken,
+  vsAi: boolean,
+  human: Color,
+  names: PlayerNames | null = null,
+): string => {
   if (token === "1/2-1/2") return t("result.draw");
+  if (!vsAi && names !== null)
+    return t("result.nameWins", { name: nameOfColor(names, token === "1-0" ? WHITE : BLACK) });
   if (!vsAi) return token === "1-0" ? t("result.whiteWins") : t("result.blackWins");
   return humanWins(token, human) ? t("result.youWon") : t("result.youLost");
 };

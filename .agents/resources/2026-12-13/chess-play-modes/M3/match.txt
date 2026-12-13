@@ -1,0 +1,24 @@
+Shatranj Engine vs cordelia: 20 games, 1000 ms per move for the engine (opponent: its own search budget)
+wins 20, draws 0, losses 0
+score 20 / 20 = 100.0%
+
+game 1: opening e2e4 e7e5 g1f3 b8c6 f1b5 | engine white | win | checkmate | 55 plies
+game 2: opening e2e4 e7e5 g1f3 b8c6 f1b5 | engine black | win | checkmate | 106 plies
+game 3: opening e2e4 c7c5 g1f3 d7d6 d2d4 | engine white | win | checkmate | 53 plies
+game 4: opening e2e4 c7c5 g1f3 d7d6 d2d4 | engine black | win | checkmate | 88 plies
+game 5: opening d2d4 d7d5 c2c4 e7e6 b1c3 | engine white | win | checkmate | 105 plies
+game 6: opening d2d4 d7d5 c2c4 e7e6 b1c3 | engine black | win | checkmate | 68 plies
+game 7: opening d2d4 g8f6 c2c4 g7g6 b1c3 | engine white | win | checkmate | 107 plies
+game 8: opening d2d4 g8f6 c2c4 g7g6 b1c3 | engine black | win | checkmate | 58 plies
+game 9: opening c2c4 e7e5 b1c3 g8f6 g1f3 | engine white | win | checkmate | 93 plies
+game 10: opening c2c4 e7e5 b1c3 g8f6 g1f3 | engine black | win | checkmate | 76 plies
+game 11: opening e2e4 e7e6 d2d4 d7d5 b1c3 | engine white | win | checkmate | 69 plies
+game 12: opening e2e4 e7e6 d2d4 d7d5 b1c3 | engine black | win | checkmate | 72 plies
+game 13: opening e2e4 c7c6 d2d4 d7d5 b1c3 | engine white | win | checkmate | 61 plies
+game 14: opening e2e4 c7c6 d2d4 d7d5 b1c3 | engine black | win | checkmate | 114 plies
+game 15: opening g1f3 d7d5 g2g3 g8f6 f1g2 | engine white | win | checkmate | 105 plies
+game 16: opening g1f3 d7d5 g2g3 g8f6 f1g2 | engine black | win | checkmate | 122 plies
+game 17: opening e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 | engine white | win | checkmate | 81 plies
+game 18: opening e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 | engine black | win | checkmate | 116 plies
+game 19: opening d2d4 g8f6 g1f3 e7e6 c1g5 | engine white | win | checkmate | 73 plies
+game 20: opening d2d4 g8f6 g1f3 e7e6 c1g5 | engine black | win | checkmate | 60 plies

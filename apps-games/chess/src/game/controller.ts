@@ -1,5 +1,4 @@
 import {
-  type Color,
   createGame,
   flagResult,
   type Game,
@@ -17,18 +16,29 @@ import { createSignal } from "../state/signal";
 import { t } from "../strings";
 import { createCaptureHistoryCache } from "./capture-history";
 import { createClockDriver, initialClock } from "./clock-driver";
-import { buildView, drawReply, savedGameOf } from "./controller-view";
+import {
+  buildView,
+  drawReply,
+  finishedViewOf,
+  savedGameOf,
+  undoAllowed,
+  watchEvalBar,
+} from "./controller-view";
 import {
   finishEvent,
   MAX_HINTS,
   moveEvent,
+  NO_SLIDES,
   resultForResign,
   resultLine,
+  type Slides,
+  slidesOf,
   startingColor,
   statusReason,
   TICK_MS,
   TICK_WARNING_MS,
 } from "./helpers";
+import { customNames } from "./names";
 import type {
   ControllerDeps,
   FinishedView,
@@ -46,7 +56,7 @@ export const createGameController = (
   setup: GameSetup,
   resume: GameInProgress | null,
 ): GameController => {
-  const game: Game = createGame(resume?.initialFen ?? START_FEN);
+  const game: Game = createGame(resume?.initialFen ?? setup.startFen ?? START_FEN);
   let hintsUsed = resume?.hintsUsed ?? 0;
   let takebacks = resume?.takebacks ?? 0;
   let thinking = false;
@@ -56,9 +66,13 @@ export const createGameController = (
   let resetKey = 0;
   let hint: SquarePair | null = null;
   let note: string | null = null;
-  let slide: GameView["slide"] = null;
+  let slides: Slides = NO_SLIDES;
   const vsAi = setup.mode === "ai" && setup.opponent !== null;
   const captures = createCaptureHistoryCache(game.initialFen);
+  // Casual and crownless once the evaluation bar was on at any point.
+  let assisted =
+    vsAi && ((resume?.assisted ?? false) || deps.state.save.get().settings.showEvalBar);
+  let stopSettings: () => void = () => undefined;
 
   for (const san of resume?.moves ?? []) game.play(san);
 
@@ -87,10 +101,11 @@ export const createGameController = (
       takebacks,
       hint,
       note,
-      slide,
+      ...slides,
       resetKey,
       clock: clock.state(),
       vsAi,
+      assisted,
     });
   };
 
@@ -99,40 +114,29 @@ export const createGameController = (
 
   function canUndo(): boolean {
     if (finished !== null || thinking) return false;
-    const plies = game.history().length;
-    if (setup.mode === "pass") return plies > 0;
-    return humanTurn() && plies >= 2;
+    return undoAllowed(setup.mode, game.history().length, humanTurn());
   }
 
+  const used = () => ({ hintsUsed, takebacks, assisted });
+
   const persist = (): void => {
-    deps.state.setGame(savedGameOf(setup, game, { hintsUsed, takebacks, clock: clock.snapshot() }));
+    deps.state.setGame(savedGameOf(setup, game, { ...used(), clock: clock.snapshot() }));
+  };
+
+  const markAssisted = (): void => {
+    if (assisted || finished !== null || disposed) return;
+    assisted = true;
+    persist();
+    refresh();
   };
 
   const finish = (token: GameResultToken, reason: FinishReason): void => {
     stopTimer();
     clock.pause();
-    const outcome = deps.state.finishGame({
-      game,
-      result: token,
-      opponent: setup.opponent,
-      playerColor: setup.playerColor,
-      hintsUsed,
-      takebacks,
-      timeControl: setup.time,
-      termination: reason === "timeout" || reason === "timeout-draw" ? "time forfeit" : null,
-    });
-    finished = {
-      token,
-      reason,
-      rated: outcome.rated,
-      ratingDelta: outcome.ratingDelta,
-      rating: outcome.rated ? deps.state.save.get().rating.rating : null,
-      moves: Math.ceil(game.history().length / 2),
-      timeControl: setup.time,
-    };
+    finished = finishedViewOf(deps.state, { game, setup, token, reason, vsAi, ...used() });
     hint = null;
     deps.emit(finishEvent(token, vsAi, setup.playerColor));
-    const result = resultLine(token, vsAi, setup.playerColor);
+    const result = resultLine(token, vsAi, setup.playerColor, customNames(setup.names));
     deps.announce(t("say.result", { result }));
   };
 
@@ -143,7 +147,7 @@ export const createGameController = (
     deps.announce(spokenMove(mover, move, suffix));
     deps.emit(moveEvent(move, suffix !== null));
     slideKey += 1;
-    slide = { from: move.from, to: move.to, key: slideKey };
+    slides = slidesOf(move, mover, slideKey);
     hint = null;
     note = null;
     const reason = statusReason(status);
@@ -151,16 +155,12 @@ export const createGameController = (
     else persist();
   };
 
-  const timeFlag = (color: Color): void => {
-    const token = flagResult(game.position(), color);
-    finish(token, token === "1/2-1/2" ? "timeout-draw" : "timeout");
-  };
-
   const tick = (): void => {
     if (finished !== null || disposed) return;
     const expired = clock.expired();
     if (expired !== null) {
-      timeFlag(expired);
+      const token = flagResult(game.position(), expired);
+      finish(token, token === "1/2-1/2" ? "timeout-draw" : "timeout");
       refresh();
       return;
     }
@@ -223,7 +223,7 @@ export const createGameController = (
       clock.switchTo(game.position().turn);
       takebacks += 1;
       hint = null;
-      slide = null;
+      slides = NO_SLIDES;
       resetKey += 1;
       persist();
       deps.announce(t("say.undo"));
@@ -242,9 +242,9 @@ export const createGameController = (
       refresh();
       return true;
     },
-    resign() {
+    resign(side) {
       if (finished !== null) return;
-      const resigning = setup.mode === "pass" ? game.position().turn : setup.playerColor;
+      const resigning = setup.mode === "pass" ? (side ?? game.position().turn) : setup.playerColor;
       finish(resultForResign(resigning), "resign");
       refresh();
     },
@@ -286,12 +286,14 @@ export const createGameController = (
         persist();
       }
       if (clock.timed()) stopTimer = deps.every(tick, TICK_MS);
+      if (vsAi) stopSettings = watchEvalBar(deps.state, markAssisted);
       refresh();
       await aiTurn();
     },
     dispose() {
       disposed = true;
       stopTimer();
+      stopSettings();
     },
   };
 };

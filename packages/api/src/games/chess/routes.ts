@@ -8,6 +8,7 @@ import { ChessError } from "./errors";
 import { chessRealtimePublisher } from "./publish";
 import type { ChessEventPublisher } from "./publisher";
 import { ChessService } from "./service";
+import { parseDailySubmission, parseLeaderboardLimit, parseTrainingDate } from "./training";
 import {
   asObject,
   parseChatPhrase,
@@ -89,6 +90,7 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
     "/quickmatch",
     "/quickmatch/*",
     "/matches/*",
+    "/training/daily",
   ]) {
     routes.use(path, requireAuth);
   }
@@ -125,6 +127,31 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
       );
     }
     return c.json({ deleted: true });
+  });
+
+  // Memory training. The submission needs a sign-in; the leaderboard is public and adds the
+  // caller's own result when a valid token is sent (an invalid one is a 401 so clients refresh).
+  routes.post("/training/daily", async (c) => {
+    const result = await service.submitDailyTraining(
+      uidOf(c),
+      accountOf(c).kind,
+      parseDailySubmission(await readBody(c)),
+    );
+    return c.json({ result }, 201);
+  });
+  routes.get("/training/daily/:date/leaderboard", async (c) => {
+    const date = parseTrainingDate(c.req.param("date"));
+    const limit = parseLeaderboardLimit(c.req.query("limit"));
+    const header = c.req.header("Authorization");
+    const session = header ? await authenticate(header) : null;
+    if (header && !session) {
+      throw new ChessError(
+        401,
+        "chess_authentication_required",
+        "A valid API access token is required",
+      );
+    }
+    return c.json(await service.dailyTrainingLeaderboard(session?.uid ?? null, date, limit));
   });
 
   routes.post("/rooms", async (c) => {

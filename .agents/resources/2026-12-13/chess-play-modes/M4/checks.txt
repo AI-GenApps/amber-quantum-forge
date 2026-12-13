@@ -1,0 +1,5 @@
+M4 checks (2026-12-13)
+chess-core: bun run typecheck -> pass; vitest run (ladder-* excluded, they hang in the M0 baseline) -> 41 files, 1105 tests pass
+chess (app): bun run typecheck -> pass; bun run test -> 91 files, 1279 passed, 4 skipped
+packages/api: tsc --noEmit -> pass; bun test src/games/chess -> 97 pass, 19 skip, 10 fail, 5 errors (identical to the M0 baseline)
+biome check on owned paths -> clean

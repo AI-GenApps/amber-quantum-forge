@@ -24,6 +24,9 @@ The published copy of this policy is https://mobile-games-backend.vercel.app/che
   device. You can add both Apple and Google to the same profile. We keep your account id and which provider you used, never your email address or your real name.
 - **Online play sends three things:** your account id (the anonymous guest id, or the same id once you save your
   profile), the username you choose, and your game activity (moves, results, time control and online rating).
+- **The Daily memory challenge has a public leaderboard.** Memory training is offline too, but if you submit
+  your score for the day, your username, accuracy and time are shown to everyone on that day's leaderboard.
+  It is deleted with your online profile.
 - **Chat is a fixed list of phrases.** You cannot type free text to other players.
 - **No ads. No in-app purchases. No analytics. No tracking.**
 
@@ -37,6 +40,7 @@ Only when you use online play:
 | Sign-in provider (guest, Apple or Google), only if you save your profile; the app lists both on your device if you added both | Lets the game show "Saved with Apple" or "Saved with Google" |
 | Username (3 to 20 letters, digits or underscores that you type; guests get a `guest_` prefix) | Shown to your opponent and in the lobby |
 | Game activity: moves, results, time control, clocks, online rating, the preset chat phrases you send | Runs the game, checks the moves and clocks on the server, settles ratings and lets you rematch |
+| Daily memory challenge score, only if you submit it: the day, the pieces you placed, your accuracy and your time | Ranks you on that day's public leaderboard (one score per player per day, checked by the server) |
 | Standard server request data (IP address, time, route) | Kept in ordinary server logs of our host to run and protect the service. We do not use it to identify you |
 
 We do not collect your name, email address, location, contacts, photos, microphone or camera data, advertising
@@ -78,13 +82,15 @@ app and are not loaded from the internet.
 
 ## Other players
 
-Other players see your username, your online rating and your moves. Match data sent to your opponent's app also
+Other players see your username, your online rating and your moves. Anyone who opens the Daily memory challenge
+leaderboard sees the username, accuracy and time of every player who submitted a score that day, the same
+username you use in online games; your account id is not shown there. Match data sent to your opponent's app also
 contains your random guest id, which the game does not display. Other players cannot send you free text. Choose a username you are comfortable showing to strangers.
 
 ## Keeping and deleting data
 
 You can delete your online profile yourself, as a guest or with a saved profile: open Settings, choose **Delete my
-online profile** and confirm twice. This deletes your username, rating and online game history right away. A guest
+online profile** and confirm twice. This deletes your username, rating, online game history and your Daily memory challenge scores right away. A guest
 sign-in is also removed from Firebase Authentication. An Apple or Google sign-in is kept, because it is shared with
 other W3 Dev games; email support@games.w3dev.app if you also want that sign-in removed. Opponents who played you keep a record of that game that shows
 "Deleted player" instead of your username. Your offline progress stays on your device. Uninstalling the app does not

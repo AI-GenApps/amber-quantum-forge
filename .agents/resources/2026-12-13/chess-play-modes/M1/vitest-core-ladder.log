@@ -1,0 +1,14 @@
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/apps-games/chess-core
+
+ladder odette vs pip: +20 =0 -0 (100.0%)
+ladder ravi vs odette: +19 =1 -0 (97.5%)
+ladder ingrid vs ravi: +17 =3 -0 (92.5%)
+ladder cordelia vs ingrid: +18 =1 -1 (92.5%)
+
+ Test Files  4 passed (4)
+      Tests  4 passed (4)
+   Start at  15:04:19
+   Duration  429.84s (tests 100%)
+
+exit 0

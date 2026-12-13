@@ -39,6 +39,7 @@ const checkSuffix = (position: Position, move: Move): string => {
 const disambiguation = (position: Position, move: Move, type: number): string => {
   const rivals = legalMoves(position).filter(
     (other) =>
+      !(other.flags & MoveFlag.Castle) &&
       other.to === move.to &&
       other.from !== move.from &&
       ((position.board[other.from] ?? 0) & 7) === type,
@@ -100,6 +101,7 @@ export const parseSan = (position: Position, text: string): SanResult => {
   const type = letter ? (PIECE_TYPES[letter] ?? 0) : PAWN;
   const promotion = promoLetter ? (PROMOTION_TYPES[promoLetter.toUpperCase()] ?? 0) : 0;
   const candidates = legal.filter((move) => {
+    if (move.flags & MoveFlag.Castle) return false;
     if (move.to !== target || ((position.board[move.from] ?? 0) & 7) !== type) return false;
     if (fromFile && fileLetter(move.from) !== fromFile) return false;
     if (fromRank && String(rankOf(move.from) + 1) !== fromRank) return false;

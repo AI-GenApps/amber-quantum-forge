@@ -1,0 +1,11 @@
+                                               QUERY PLAN                                               
+--------------------------------------------------------------------------------------------------------
+ Limit  (cost=11.31..11.31 rows=3 width=116)
+   ->  Sort  (cost=11.31..11.31 rows=3 width=116)
+         Sort Key: accuracy DESC, duration_ms
+         ->  Bitmap Heap Scan on chess_training_daily  (cost=4.17..11.28 rows=3 width=116)
+               Recheck Cond: (date = '2100-01-01'::text)
+               ->  Bitmap Index Scan on chess_training_daily_rank_idx  (cost=0.00..4.17 rows=3 width=0)
+                     Index Cond: (date = '2100-01-01'::text)
+(7 rows)
+

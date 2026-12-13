@@ -27,6 +27,7 @@ const NAV_HIDDEN_SCREENS = new Set<RouteName>([
   "game",
   "puzzle",
   "dailyPlay",
+  "trainingRun",
   "replay",
   "onlineRoom",
   "onlineGame",

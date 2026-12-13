@@ -2,10 +2,11 @@ import { totalStars } from "@web-games/chess-core";
 import type { SaveSchema } from "@web-games/kit";
 import { isAppDesign } from "../design/types";
 import { APP_THEME_IDS } from "../theme/appThemes";
+import { readLastGameConfig } from "./config-sections";
 import { defaultSave } from "./defaults";
 import { asObject, isObject, readBool, readOneOf, readString } from "./fields";
 import { readGame, readHistory } from "./game-sections";
-import { migrateV1ToV2 } from "./migrations";
+import { migrateV1ToV2, migrateV2ToV3 } from "./migrations";
 import {
   readDailyResults,
   readPuzzles,
@@ -14,6 +15,7 @@ import {
   readStreak,
   readUnlocked,
 } from "./sections";
+import { readCrowns, readTraining } from "./training-sections";
 import { type ChessSave, SAVE_KEY, SAVE_VERSION, type SaveSettings } from "./types";
 
 export { defaultSave } from "./defaults";
@@ -39,6 +41,7 @@ const readSettings = (value: unknown, unlocked: ChessSave["unlocked"]): SaveSett
     flipBoard: readBool(input.flipBoard, base.flipBoard),
     confirmMoves: readBool(input.confirmMoves, base.confirmMoves),
     autoQueen: readBool(input.autoQueen, base.autoQueen),
+    showEvalBar: readBool(input.showEvalBar, base.showEvalBar),
   };
 };
 
@@ -57,6 +60,9 @@ export const validateSave = (data: unknown): ChessSave => {
     game: readGame(input.game),
     history: readHistory(input.history),
     onboardingDone: readBool(input.onboardingDone, false),
+    crowns: readCrowns(input.crowns),
+    lastGameConfig: readLastGameConfig(input.lastGameConfig),
+    training: readTraining(input.training),
   };
 };
 
@@ -68,5 +74,5 @@ export const saveSchema: SaveSchema<ChessSave> = {
   version: SAVE_VERSION,
   defaults: defaultSave,
   parse: parseSave,
-  migrations: { 1: migrateV1ToV2 },
+  migrations: { 1: migrateV1ToV2, 2: migrateV2ToV3 },
 };

@@ -6,11 +6,13 @@ import {
   chessMatchmakingTickets,
   chessPlayers,
   chessRooms,
+  chessTrainingDaily,
   count,
   db,
   desc,
   eq,
   gt,
+  lt,
   lte,
   ne,
   or,
@@ -23,6 +25,8 @@ import {
   type ChessPlayerRecord,
   type ChessRoomRecord,
   type ChessTicketRecord,
+  type ChessTrainingDailyRecord,
+  type ChessTrainingLeaderboardRow,
   DELETED_PLAYER_UID_PREFIX,
 } from "./contracts";
 import {
@@ -416,5 +420,86 @@ class DrizzleTx implements ChessTx {
       .orderBy(asc(chessMatchmakingTickets.createdAt))
       .limit(limit);
     return rows.map(toTicket);
+  }
+
+  async getTrainingDaily(uid: string, date: string) {
+    const [row] = await this.tx
+      .select()
+      .from(chessTrainingDaily)
+      .where(and(eq(chessTrainingDaily.uid, uid), eq(chessTrainingDaily.date, date)))
+      .limit(1);
+    return row ?? null;
+  }
+
+  async insertTrainingDaily(entry: ChessTrainingDailyRecord) {
+    const inserted = await this.tx
+      .insert(chessTrainingDaily)
+      .values(entry)
+      .onConflictDoNothing({ target: [chessTrainingDaily.uid, chessTrainingDaily.date] })
+      .returning({ uid: chessTrainingDaily.uid });
+    return inserted.length > 0;
+  }
+
+  async listTrainingLeaderboard(
+    date: string,
+    limit: number,
+  ): Promise<ChessTrainingLeaderboardRow[]> {
+    return this.tx
+      .select({
+        uid: chessTrainingDaily.uid,
+        nickname: chessPlayers.nickname,
+        accuracy: chessTrainingDaily.accuracy,
+        durationMs: chessTrainingDaily.durationMs,
+        createdAt: chessTrainingDaily.createdAt,
+      })
+      .from(chessTrainingDaily)
+      .innerJoin(chessPlayers, eq(chessPlayers.uid, chessTrainingDaily.uid))
+      .where(
+        and(
+          eq(chessTrainingDaily.date, date),
+          sql`${chessTrainingDaily.uid} NOT LIKE ${`${DELETED_PLAYER_UID_PREFIX}%`}`,
+        ),
+      )
+      .orderBy(
+        desc(chessTrainingDaily.accuracy),
+        asc(chessTrainingDaily.durationMs),
+        asc(chessTrainingDaily.createdAt),
+        asc(chessTrainingDaily.uid),
+      )
+      .limit(limit);
+  }
+
+  async trainingRankOf(entry: ChessTrainingDailyRecord) {
+    const t = chessTrainingDaily;
+    const [row] = await this.tx
+      .select({ better: count() })
+      .from(t)
+      .innerJoin(chessPlayers, eq(chessPlayers.uid, t.uid))
+      .where(
+        and(
+          eq(t.date, entry.date),
+          sql`${t.uid} NOT LIKE ${`${DELETED_PLAYER_UID_PREFIX}%`}`,
+          or(
+            gt(t.accuracy, entry.accuracy),
+            and(eq(t.accuracy, entry.accuracy), lt(t.durationMs, entry.durationMs)),
+            and(
+              eq(t.accuracy, entry.accuracy),
+              eq(t.durationMs, entry.durationMs),
+              lt(t.createdAt, entry.createdAt),
+            ),
+            and(
+              eq(t.accuracy, entry.accuracy),
+              eq(t.durationMs, entry.durationMs),
+              eq(t.createdAt, entry.createdAt),
+              lt(t.uid, entry.uid),
+            ),
+          ),
+        ),
+      );
+    return (row?.better ?? 0) + 1;
+  }
+
+  async deleteTrainingFor(uid: string) {
+    await this.tx.delete(chessTrainingDaily).where(eq(chessTrainingDaily.uid, uid));
   }
 }
