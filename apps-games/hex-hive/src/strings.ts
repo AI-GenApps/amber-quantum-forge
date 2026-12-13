@@ -62,7 +62,7 @@ export const strings = defineStrings({
     "You left today's board without finishing it. A new board opens at midnight UTC.",
   "daily.next": "Next board in {hours} h {minutes} min",
   "daily.streak": "Streak",
-  "daily.streakDays": "{count} days",
+  "daily.streakDays": "{count} {unit}",
   "daily.last": "Last result",
   "daily.none": "No daily result yet",
   "daily.date": "Board for {date} (UTC)",
@@ -125,7 +125,8 @@ export const strings = defineStrings({
   "credits.title": "Credits",
   "credits.made":
     "Hex Hive is an original game: the rules, the honeycomb look and the effects are made for it.",
-  "credits.art": "Art: drawn in code for now. Generated art arrives in a later update.",
+  "credits.art":
+    "Art: the honeycomb tiles, icon and backdrop are original artwork made with an AI image generator and prepared for this game.",
   "credits.sound": "Sound: synthesised in the app. No samples are used.",
   "credits.fonts": "Fonts: your device's own fonts.",
   "credits.software": "Built with Preact, Vite and Capacitor (open source).",

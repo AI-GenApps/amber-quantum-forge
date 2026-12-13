@@ -17,6 +17,7 @@ import {
 import { TileFace } from "../src/board/Tile";
 import { describeMove } from "../src/game/announce";
 import { emptyLabel, tileLabel } from "../src/game/labels";
+import { TILE_FILLS } from "../src/theme/palette";
 
 const hosts: HTMLElement[] = [];
 const mountNode = async (node: preact.ComponentChild): Promise<HTMLElement> => {
@@ -156,5 +157,15 @@ describe("art slots", () => {
     expect(tileHost.querySelector("text")?.textContent).toBe("4");
     const host = await mountNode(<ArtImage slot="key-art" alt="Hive" files={files} />);
     expect(host.querySelector("img")?.getAttribute("src")).toBe("/art/key-art.webp");
+  });
+
+  it("draws the tile from the safe luminance ramp, never the art, when the safe palette is on", async () => {
+    const files = new Map([["tile-4", "/art/tile-4.webp"]]);
+    const host = await mountNode(<TileFace tier={4} palette="safe" files={files} />);
+    expect(host.querySelector("image")).toBeNull();
+    expect(host.querySelector("polygon")?.getAttribute("fill")).toBe(TILE_FILLS.safe[3]);
+    expect(host.querySelector("text")?.textContent).toBe("4");
+    const honey = await mountNode(<TileFace tier={4} palette="honey" files={files} />);
+    expect(honey.querySelector("image")).not.toBeNull();
   });
 });

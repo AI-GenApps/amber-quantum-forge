@@ -1,5 +1,5 @@
 import { LeaderboardView, useSignalValue } from "@web-games/arcade-online";
-import { Button, Card } from "@web-games/kit";
+import { Button, Card, plural } from "@web-games/kit";
 import { useApp } from "../app/AppContext";
 import { ArtImage } from "../art/ArtImage";
 import { Page } from "../components/Page";
@@ -67,7 +67,12 @@ export function DailyScreen() {
         <dl class="hh-facts">
           <div>
             <dt>{t("daily.streak")}</dt>
-            <dd>{t("daily.streakDays", { count: data.save.streak.count })}</dd>
+            <dd>
+              {t("daily.streakDays", {
+                count: data.save.streak.count,
+                unit: plural(data.save.streak.count, "day", "days"),
+              })}
+            </dd>
           </div>
           <div>
             <dt>{t("daily.last")}</dt>

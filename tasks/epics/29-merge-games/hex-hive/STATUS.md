@@ -1,6 +1,6 @@
 # Epic 29 — Hex Hive
 
-Status: G1 in review; G2 offline client built (awaiting review); art generated and integrated (workflow milestone hex-hive:G3, task file G5 pending final brand and release steps); G4 online integration built (awaiting review); G3 file not started
+Status: G1 in review; G2 offline client built (awaiting review); art generated and integrated (workflow milestone hex-hive:G3, task file G5 pending final brand and release steps); G4 online integration built (awaiting review); Playwright web tests (workflow milestone G5) built: 30 tests at 390x844 and 1280x800, screenshots under `.agents/resources/2026-12-13/merge-games/hex-hive/G5/`; G3 file not started
 
 Branch `feat/merge-games/hex-hive`, PR stacked on the base. Registry id `hex_hive`, bundle `app.w3dev.hexhive`, dev port 4032.
 Knowledge base: [`.agents/games/hex-hive/README.md`](../../../../.agents/games/hex-hive/README.md).

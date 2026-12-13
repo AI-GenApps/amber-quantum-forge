@@ -13,7 +13,7 @@ const dailyLine = (status: string, score: number | undefined): string => {
     case "in-progress":
       return t("home.dailyInProgress");
     case "done":
-      return t("home.dailyDone", { score: score ?? 0 });
+      return t("home.dailyDone", { score: (score ?? 0).toLocaleString("en-US") });
     case "used":
       return t("home.dailyUsed");
     default:

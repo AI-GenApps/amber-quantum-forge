@@ -66,7 +66,7 @@ describe("daily screen", () => {
     await click(byText(test.host, "Daily hive"));
     expect(byText(test.host, "Play today's board")).toBeNull();
     expect(test.host.textContent).toContain("Today's result");
-    expect(test.host.textContent).toContain("1 days");
+    expect(test.host.textContent).toMatch(/Streak1 day(?!s)/);
     const score = test.env.profile.get().save.daily?.score ?? -1;
     expect(test.host.querySelector(".hh-bignum")?.textContent).toBe(score.toLocaleString("en-US"));
   });

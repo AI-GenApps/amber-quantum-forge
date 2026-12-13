@@ -1,6 +1,6 @@
 import { easings, type Motion } from "@web-games/kit";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import { resolveSlot } from "../art/slots";
+import { resolveSlot, type SlotSource } from "../art/slots";
 import { tileLabel } from "../game/labels";
 import type { GhostView, TileView } from "../game/tiles";
 import { PALETTE, type PaletteName, tileColors } from "../theme/palette";
@@ -19,10 +19,14 @@ interface FaceProps {
   readonly files?: ReadonlyMap<string, string> | undefined;
 }
 
-/** The hexagon of a tile: generated art when the slot has a file, else drawn here. */
+/**
+ * The hexagon of a tile: generated art when the slot has a file, else drawn here. The safe
+ * (colour-blind or high contrast) palette always draws the tile so its luminance ramp shows.
+ */
 export function TileFace({ tier, palette, files }: FaceProps) {
   const colors = tileColors(tier, palette);
-  const art = resolveSlot(`tile-${tier}`, files);
+  const resolved = resolveSlot(`tile-${tier}`, files);
+  const art: SlotSource = palette === "safe" ? { kind: "fallback" } : resolved;
   const digits = String(tier).length;
   return (
     <svg class="hh-tile-svg" viewBox="-1 -0.866 2 1.732" focusable="false" aria-hidden="true">

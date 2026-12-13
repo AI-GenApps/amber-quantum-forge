@@ -1,3 +1,4 @@
+import { injectOnlineStyles } from "@web-games/arcade-online";
 import { injectKitStyles } from "@web-games/kit";
 import { render } from "preact";
 import { App } from "./app/App";
@@ -10,6 +11,7 @@ import { applyAppearance } from "./theme/tokens";
 // Styles and theme go in before the first paint; the saved settings are applied once loaded.
 injectKitStyles();
 injectGameStyles();
+injectOnlineStyles();
 applyAppearance(defaultAppSettings(), false);
 
 const env = createEnv();
