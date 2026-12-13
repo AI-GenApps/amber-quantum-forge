@@ -1569,6 +1569,207 @@ paths:
                   expiredRooms: {type: integer}
         "401":
           description: "Missing or wrong cron secret"
+  /games/arcade/{gameId}/profile:
+    parameters:
+      - $ref: "#/components/parameters/ArcadeGameId"
+    get:
+      summary: "Get the caller's arcade profile for one game"
+      operationId: arcadeGetProfile
+      description: "Generic backend of the five merge games (docs-internal/architecture/arcade-online.md). Creates the profile row on first use. `linkedProviders` comes from the API token's `provider` claim (the current sign-in), so it lists at most one provider."
+      tags: [arcade]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [profile]
+                properties:
+                  profile: {$ref: "#/components/schemas/ArcadeProfile"}
+        "401": {$ref: "#/components/responses/ArcadeError"}
+        "404": {$ref: "#/components/responses/ArcadeError"}
+    put:
+      summary: "Set the leaderboard display name"
+      operationId: arcadeSetProfile
+      description: "`displayName`: up to 24 letters, digits, spaces or `_ . ' -` (trimmed, inner spaces collapsed); null or an empty string clears it. Not unique. Without a name the leaderboard shows `Player 1234`."
+      tags: [arcade]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [displayName]
+              properties:
+                displayName: {type: string, nullable: true, maxLength: 24}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [profile]
+                properties:
+                  profile: {$ref: "#/components/schemas/ArcadeProfile"}
+        "400": {$ref: "#/components/responses/ArcadeError"}
+        "401": {$ref: "#/components/responses/ArcadeError"}
+        "404": {$ref: "#/components/responses/ArcadeError"}
+  /games/arcade/{gameId}/save:
+    parameters:
+      - $ref: "#/components/parameters/ArcadeGameId"
+    get:
+      summary: "Get the cloud save"
+      operationId: arcadeGetSave
+      tags: [arcade]
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: "`save` is null until the first write"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [save]
+                properties:
+                  save:
+                    allOf:
+                      - $ref: "#/components/schemas/ArcadeSaveRecord"
+                    nullable: true
+        "401": {$ref: "#/components/responses/ArcadeError"}
+        "404": {$ref: "#/components/responses/ArcadeError"}
+    put:
+      summary: "Write the cloud save (optimistic concurrency)"
+      operationId: arcadePutSave
+      description: "The write succeeds only when `baseRevision` equals the stored revision (0 for no save yet); the new revision is `baseRevision + 1`. Otherwise 409 `{status: conflict, save}` carries the current cloud copy to merge (revision 0 with the core's empty save when the cloud copy was deleted). The payload is validated, and normalised, by the game core's `validateSave`; the stored copy is the validated one. Limits: payload 256 KiB (`payload_too_large`, 413)."
+      tags: [arcade]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [baseRevision, version, payload]
+              properties:
+                baseRevision: {type: integer, minimum: 0}
+                version: {type: integer, minimum: 1}
+                payload: {description: "Opaque JSON judged by the core's validateSave."}
+      responses:
+        "200":
+          description: Written
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, save]
+                properties:
+                  status: {type: string, enum: [ok]}
+                  save: {$ref: "#/components/schemas/ArcadeSaveRecord"}
+        "400": {$ref: "#/components/responses/ArcadeError"}
+        "401": {$ref: "#/components/responses/ArcadeError"}
+        "404": {$ref: "#/components/responses/ArcadeError"}
+        "409":
+          description: "Another device wrote first (revision_conflict); `save` is the server copy"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, save]
+                properties:
+                  status: {type: string, enum: [conflict]}
+                  save: {$ref: "#/components/schemas/ArcadeSaveRecord"}
+        "413": {$ref: "#/components/responses/ArcadeError"}
+  /games/arcade/{gameId}/daily:
+    parameters:
+      - $ref: "#/components/parameters/ArcadeGameId"
+    post:
+      summary: "Submit a finished daily game"
+      operationId: arcadeSubmitDaily
+      description: "The server derives the seed from the date (`core.dailySeed`), decodes `moves` with the core and replays them (`core.replay`); the stored score, best and move count come from that replay, never from the client. Only today or yesterday (UTC) is accepted (`date_out_of_window`, 422). An illegal, truncated, too long, or (when the game requires it) unfinished move list is `invalid_replay` (422). A player keeps the best result per game and day: a better one replaces it (`improved: true`); an equal or lower one answers 200 `accepted: false` with the stored values, which also makes retries safe. At most 12 submissions per player, game and minute (`rate_limited`, 429)."
+      tags: [arcade]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [date, moves]
+              properties:
+                date: {type: string, format: date, description: "UTC date YYYY-MM-DD"}
+                moves: {type: string, maxLength: 20000, description: "The core's encodeMoves output."}
+      responses:
+        "200":
+          description: Result of the replay
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ArcadeDailyResult"}
+        "400": {$ref: "#/components/responses/ArcadeError"}
+        "401": {$ref: "#/components/responses/ArcadeError"}
+        "404": {$ref: "#/components/responses/ArcadeError"}
+        "413": {$ref: "#/components/responses/ArcadeError"}
+        "422": {$ref: "#/components/responses/ArcadeError"}
+        "429": {$ref: "#/components/responses/ArcadeError"}
+  /games/arcade/{gameId}/daily/leaderboard:
+    parameters:
+      - $ref: "#/components/parameters/ArcadeGameId"
+    get:
+      summary: "Daily leaderboard"
+      operationId: arcadeLeaderboard
+      description: "Top 50 of the day plus the caller's own entry (`me`, even outside the top 50). Order: score descending, fewer moves, earlier submission, uid. Ranks are 1..n without ties. `date` defaults to today (UTC)."
+      tags: [arcade]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: date
+          in: query
+          required: false
+          schema: {type: string, format: date}
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: {$ref: "#/components/schemas/ArcadeLeaderboard"}
+        "400": {$ref: "#/components/responses/ArcadeError"}
+        "401": {$ref: "#/components/responses/ArcadeError"}
+        "404": {$ref: "#/components/responses/ArcadeError"}
+  /games/arcade/{gameId}/account:
+    parameters:
+      - $ref: "#/components/parameters/ArcadeGameId"
+    delete:
+      summary: "Delete the caller's data of one game"
+      operationId: arcadeDeleteGameAccount
+      description: "Deletes the caller's profile, cloud save and daily results of this game (App Store guideline 5.1.1(v)). When the caller then has no arcade data left in any game, the sign-in identity is removed like chess does (guest: platform rows and Firebase user; Apple or Google login: kept, it is shared with other W3 Dev games). Idempotent. 503 means the data is gone but the identity could not be removed yet; retry."
+      tags: [arcade]
+      security:
+        - bearerAuth: []
+      responses:
+        "200": {$ref: "#/components/responses/ArcadeDeleted"}
+        "401": {$ref: "#/components/responses/ArcadeError"}
+        "404": {$ref: "#/components/responses/ArcadeError"}
+        "503": {$ref: "#/components/responses/ArcadeError"}
+  /games/arcade/account:
+    delete:
+      summary: "Delete the caller's data of every arcade game"
+      operationId: arcadeDeleteAccount
+      description: "Deletes every arcade row of the caller (all games), then removes the sign-in identity as the per-game route does. Idempotent."
+      tags: [arcade]
+      security:
+        - bearerAuth: []
+      responses:
+        "200": {$ref: "#/components/responses/ArcadeDeleted"}
+        "401": {$ref: "#/components/responses/ArcadeError"}
+        "503": {$ref: "#/components/responses/ArcadeError"}
 components:
   securitySchemes:
     bearerAuth:
@@ -1576,6 +1777,28 @@ components:
       scheme: bearer
       bearerFormat: JWT
       description: "Use `Authorization: Bearer <token>`"
+  parameters:
+    ArcadeGameId:
+      name: gameId
+      in: path
+      required: true
+      description: "One of tide-tiles, hex-hive, drop-fuse, merge-trails, element-forge; anything else is 404 unknown_game."
+      schema: {type: string}
+  responses:
+    ArcadeError:
+      description: "Error body with a machine readable code (401 unauthorized, 400 bad_request, 404 unknown_game, 413 payload_too_large, 422 invalid_replay or date_out_of_window, 429 rate_limited, 503 server_error)"
+      content:
+        application/json:
+          schema: {$ref: "#/components/schemas/ArcadeError"}
+    ArcadeDeleted:
+      description: Deleted
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [deleted]
+            properties:
+              deleted: {type: boolean, enum: [true]}
   schemas:
     ChatMessage:
       type: object
@@ -1866,3 +2089,71 @@ components:
         clientId: {type: string, nullable: true}
         payload: {type: object, additionalProperties: true}
         createdAt: {type: string, format: date-time}
+    ArcadeError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [unauthorized, bad_request, unknown_game, payload_too_large, revision_conflict, invalid_replay, date_out_of_window, rate_limited, server_error]
+            message: {type: string}
+    ArcadeProfile:
+      type: object
+      required: [gameId, uid, displayName, linkedProviders, createdAt]
+      properties:
+        gameId: {type: string, enum: [tide-tiles, hex-hive, drop-fuse, merge-trails, element-forge]}
+        uid: {type: string}
+        displayName: {type: string, nullable: true}
+        linkedProviders:
+          type: array
+          items: {type: string, enum: [apple, google]}
+        createdAt: {type: string, format: date-time}
+    ArcadeSaveRecord:
+      type: object
+      required: [revision, version, payload, updatedAt]
+      properties:
+        revision: {type: integer, minimum: 0}
+        version: {type: integer, minimum: 1}
+        payload: {description: "Opaque JSON, the core's Save."}
+        updatedAt: {type: string, format: date-time}
+    ArcadeDailyResult:
+      type: object
+      required: [accepted, date, score, best, movesCount, finished, improved, rank]
+      properties:
+        accepted: {type: boolean, description: "False when an equal or better result of the day already exists; the other fields then describe the stored result."}
+        date: {type: string, format: date}
+        score: {type: integer}
+        best: {type: integer}
+        movesCount: {type: integer}
+        finished: {type: boolean}
+        improved: {type: boolean}
+        rank: {type: integer, nullable: true}
+    ArcadeLeaderboardEntry:
+      type: object
+      required: [rank, displayName, score, best, movesCount, isMe]
+      properties:
+        rank: {type: integer, minimum: 1}
+        displayName: {type: string}
+        score: {type: integer}
+        best: {type: integer}
+        movesCount: {type: integer}
+        isMe: {type: boolean}
+    ArcadeLeaderboard:
+      type: object
+      required: [gameId, date, entries, total, me]
+      properties:
+        gameId: {type: string}
+        date: {type: string, format: date}
+        entries:
+          type: array
+          maxItems: 50
+          items: {$ref: "#/components/schemas/ArcadeLeaderboardEntry"}
+        total: {type: integer}
+        me:
+          allOf:
+            - $ref: "#/components/schemas/ArcadeLeaderboardEntry"
+          nullable: true

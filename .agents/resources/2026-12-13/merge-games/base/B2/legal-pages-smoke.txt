@@ -1,0 +1,16 @@
+tide-tiles/privacy -> 200 <title>Privacy Policy · Tide Tiles</title>
+
+hex-hive/support -> 200 <title>Support · Hex Hive</title>
+
+element-forge/privacy -> 200 <title>Privacy Policy · Element Forge</title>
+
+drop-fuse/support -> 200 <title>Support · Drop &amp; Fuse</title>
+
+merge-trails/privacy -> 200 <title>Privacy Policy · Merge Trails</title>
+
+chess/privacy -> 404 <title>404: This page could not be found.</title>
+
+nope/privacy -> 404 <title>404: This page could not be found.</title>
+
+tide-tiles/other -> 404 <title>404: This page could not be found.</title>
+

@@ -106,6 +106,13 @@
       "when": 1797091437146,
       "tag": "0014_chess_username_unique",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797152879108,
+      "tag": "0015_arcade_online",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,21 @@
+# exchange
+{"accessToken":"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJwbGF5ZXItb25lIiwidWlkIjoicGxheWVyLW9uZSIsImVtYWlsIjpudWxsLCJlbWFpbFZlcmlmaWVkIjpmYWxzZSwicHJvdmlkZXIiOiJhbm9ueW1vdXMiLCJhZG1pbiI6ZmFsc2UsImlhdCI6MTc5NzE
+# bad exchange
+{"error":"Invalid or expired Firebase ID token"} [401]
+# no auth
+{"error":{"code":"unauthorized","message":"A valid API access token is required"}} [401]
+# profile
+{"profile":{"gameId":"tide-tiles","uid":"player-one","displayName":null,"linkedProviders":[],"createdAt":"2026-12-13T12:00:00.000Z"}} [200]
+# unknown game
+{"error":{"code":"unknown_game","message":"Unknown game"}} [404]
+# save
+{"status":"ok","save":{"revision":1,"version":1,"payload":{"version":1,"best":42},"updatedAt":"2026-12-13T12:00:00.000Z"}} [200]
+# save conflict
+{"status":"conflict","save":{"revision":1,"version":1,"payload":{"version":1,"best":42},"updatedAt":"2026-12-13T12:00:00.000Z"}} [409]
+# leaderboard
+{"gameId":"tide-tiles","date":"2026-12-13","entries":[],"total":0,"me":null} [200]
+# health
+{"ok":true,"exchanges":1,"refreshes":0,"resets":0}
+# reset
+{"ok":true}
+{"save":null}

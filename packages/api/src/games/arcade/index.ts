@@ -1,0 +1,1 @@
+export { createConfiguredArcadeRoutes } from "./routes";
