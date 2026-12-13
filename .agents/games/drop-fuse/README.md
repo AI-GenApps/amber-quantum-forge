@@ -11,6 +11,7 @@ decision or number change is updated here in the same commit as the code. Eviden
 | [`product.md`](product.md) | The pitch, the owner decisions, the exact rules, modes, controls, daily board |
 | [`store-listing.md`](store-listing.md) | Store answer-bank skeleton (names, descriptions, category, privacy) |
 | [`assets-index.md`](assets-index.md) | Art slots, generation commands, code and evidence locations |
+| [`art-bible.md`](art-bible.md) | Original art direction, palette and the strict review rubric for generated art |
 | [`decisions-log.md`](decisions-log.md) | Dated owner and design decisions with rationale |
 | [`open-questions.md`](open-questions.md) | Unresolved items and follow-ups |
 

@@ -1,0 +1,30 @@
+# convert-art
+┌────┬──────────────────────────────────────┬───────────┬─────────┬───────┬──────────┐
+│    │ path                                 │ size      │ bytes   │ alpha │ gen      │
+├────┼──────────────────────────────────────┼───────────┼─────────┼───────┼──────────┤
+│  0 │ resources/icon-foreground.png        │ 1024x1024 │ 729012  │ true  │ codex r2 │
+│  1 │ resources/icon.png                   │ 1024x1024 │ 1519818 │ false │ codex r1 │
+│  2 │ resources/splash-dark.png            │ 2732x2732 │ 2912451 │ false │ codex r1 │
+│  3 │ resources/splash.png                 │ 2732x2732 │ 3448078 │ false │ codex r1 │
+│  4 │ resources/store/feature-graphic.png  │ 1024x500  │ 755231  │ false │ codex r1 │
+│  5 │ resources/store/feature-graphic.webp │ 1024x500  │ 18358   │ false │ codex r1 │
+│  6 │ src/art/files/backdrop.webp          │ 1290x2796 │ 20036   │ false │ codex r1 │
+│  7 │ src/art/files/daily-medallion.webp   │ 512x512   │ 45680   │ true  │ codex r3 │
+│  8 │ src/art/files/icon.webp              │ 256x256   │ 4100    │ false │ codex r1 │
+│  9 │ src/art/files/key-art.webp           │ 1600x1000 │ 43296   │ false │ codex r2 │
+│ 10 │ src/art/files/tile-1.webp            │ 128x128   │ 1946    │ true  │ codex r1 │
+│ 11 │ src/art/files/tile-10.webp           │ 128x128   │ 2974    │ true  │ codex r1 │
+│ 12 │ src/art/files/tile-11.webp           │ 128x128   │ 3972    │ true  │ codex r1 │
+│ 13 │ src/art/files/tile-12.webp           │ 128x128   │ 3668    │ true  │ codex r1 │
+│ 14 │ src/art/files/tile-2.webp            │ 128x128   │ 2122    │ true  │ codex r1 │
+│ 15 │ src/art/files/tile-3.webp            │ 128x128   │ 2348    │ true  │ codex r1 │
+│ 16 │ src/art/files/tile-4.webp            │ 128x128   │ 2568    │ true  │ codex r1 │
+│ 17 │ src/art/files/tile-5.webp            │ 128x128   │ 2462    │ true  │ codex r1 │
+│ 18 │ src/art/files/tile-6.webp            │ 128x128   │ 2622    │ true  │ codex r1 │
+│ 19 │ src/art/files/tile-7.webp            │ 128x128   │ 2942    │ true  │ codex r1 │
+│ 20 │ src/art/files/tile-8.webp            │ 128x128   │ 3066    │ true  │ codex r1 │
+│ 21 │ src/art/files/tile-9.webp            │ 128x128   │ 3012    │ true  │ codex r1 │
+└────┴──────────────────────────────────────┴───────────┴─────────┴───────┴──────────┘
+bundled art bytes: 146814
+# tsc
+tsc-ok

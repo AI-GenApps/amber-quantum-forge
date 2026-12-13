@@ -47,3 +47,14 @@ See the table in [`product.md`](product.md) (O1 to O8).
 | D24 | Sounds are synthesised in code to WAV bytes and handed to the kit audio manager through a custom `fetchBuffer`, so there are no audio files and no network; music is omitted | Satisfies "no network calls" and the original-assets rule until G3 decides on recorded audio |
 | D25 | Art slots exist for key art, backdrop and one tile per tier (`src/art/files/<slot>.webp`, see `assets-index.md`); until a file exists the code-drawn fallback renders | G5 drops files in without touching components |
 | D26 | The G4 seam is `ACCOUNT_ENTRY_ENABLED` in `src/online/seam.ts` (settings row hidden) and `services.runs.subscribe` (called with every finished run, including its encoded moves for the leaderboard) | G4 plugs in without reshaping screens or state |
+
+## 2026-12-13 — milestone G3 (generated art)
+
+| # | Decision | Rationale |
+|---|---|---|
+| D27 | Art direction "ember glass" (`art-bible.md`): glossy lacquered-glass rounded-square tiles with a glowing starburst core, heat ramp violet to amber to ice to pearl, fuse seam ring and ember dots on a midnight-plum ground | Matches the sparks-to-stars tier language and the in-app palette; original per O5 |
+| D28 | All nine slots generated with Codex (rounds: icon 1, foreground 2, splash 1, key art 2, backdrop 1, tiles 1, medallion 3, feature graphic 1); OpenArt not used | Codex met the rubric; OpenArt was unreachable in this session anyway |
+| D29 | The 12 tier tiles come from one generated sheet (flat background, 4x3), sliced and rounded in `scripts/tiles.ts`, because generating 12 transparent files one by one is slow and drifts in style | One sheet guarantees one consistent style and ramp; the tier cue is the burst growth, not a number |
+| D30 | The medallion is generated on a flat plum background and cut to a disc in code (rounds 1 and 2 of a directly transparent request had fringe); the adaptive foreground is scaled to the 60% safe zone | Clean alpha edges; the image content itself is untouched generated art |
+| D31 | Shipped sizes follow the slot sizes (key art 1600x1000, backdrop 1290x2796, medallion 512) because the total stays about 147 KB; tiles are 128 px (2x their largest display size) | Within the 400 KB and 40 KB caps; no need to downscale further |
+| D32 | Tile art is held back from the bundle: `src/art/slots.ts` excludes `files/tile-*.webp` from the glob and exports `TILE_ART_SHIPPED = false`; the files stay on disk | Review found the art hides the tier number and ignores the high-contrast and colour-blind palettes. Shipping needs a `Tile.tsx` change (number overlay, skip art in those palettes) outside the art milestone's paths |
