@@ -1,0 +1,14 @@
+$ vitest run
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-hex-hive/apps-games/hex-hive
+
+
+ Test Files  20 passed (20)
+      Tests  166 passed (166)
+   Start at  17:43:11
+   Duration  1.61s (environment 57%, tests 24%, transform 11%, import 8%, worker 1%)
+
+Environment  happy-dom was created 20 times · 8.06s total, 57% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

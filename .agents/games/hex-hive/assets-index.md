@@ -73,3 +73,15 @@ System font stacks (no font files, nothing to license). Sounds are synthesised i
 
 `.agents/resources/2026-12-13/merge-games/hex-hive/G3/`: `contact-sheet.png` (all accepted art), `report.json` (bytes, sha256, size, corner alpha, generator and round per file), `verify-art.txt`, `masters/` (WebP q90 of each accepted source), `prompts/` (every prompt used),
 `rejected/` (the rejected key art and the replaced tile sheet), `app-*.png` (the real app at 430 wide with the art, from `capture.mjs`), `accepted-manifest.json`.
+
+## G6 native assets and evidence
+
+| What | Path |
+|---|---|
+| iOS project (XcodeGen) | `apps-games/hex-hive/ios/App/project.yml`, generated `App.xcodeproj`, `CapApp-SPM` |
+| iOS icon and splash (from `resources/`, `bun run brand:assets`) | `ios/App/App/Assets.xcassets/AppIcon.appiconset`, `Splash.imageset` |
+| Android project | `apps-games/hex-hive/android` (mipmaps and splash drawables generated from `resources/`) |
+| Firebase config template | `ios/App/App/GoogleService-Info.plist.template` (real file gitignored, TestFlight mode) |
+| Store art | `resources/icon.png`, `resources/feature-graphic.png` |
+| G6 evidence | `.agents/resources/2026-12-13/merge-games/hex-hive/G6/`: `xcodebuild-debug.log`, `xcodebuild-release-archive.log` (trimmed), `cap-sync.log`, `typecheck.log`, `vitest.log`, `build.log`, `check.log`, `README.md` |
+

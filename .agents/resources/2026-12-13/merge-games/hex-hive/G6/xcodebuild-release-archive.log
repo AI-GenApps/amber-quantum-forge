@@ -1,0 +1,41 @@
+# trimmed from xcodebuild-archive-full.log (    7843 lines); full log kept outside the repo in /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/logs
+# command: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData -archivePath /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/build/App.xcarchive CODE_SIGNING_ALLOWED=NO archive
+# errors: 0  warnings: 5
+## unique warnings (first 25)
+warning: 'fetchSignInMethods(forEmail:completion:)' is deprecated: `fetchSignInMethods` is deprecated and will be removed in a future release. This method returns an empty list when Email Enumeration Protection is enabled. [#DeprecatedDeclaration]
+warning: 'updateEmail(to:completion:)' is deprecated: `updateEmail` is deprecated and will be removed in a future release. Use sendEmailVerification(beforeUpdatingEmail:) instead. [#DeprecatedDeclaration]
+warning: Metadata extraction skipped, no AppIntents.framework dependency found
+## Resolve packages / tail
+Build settings from command line:
+Resolve Package Graph
+Resolved source packages:
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/Promises_FBLPromises.bundle (in target 'Promises_FBLPromises' from project 'Promises')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/GoogleUtilities_GoogleUtilities-UserDefaults.bundle (in target 'GoogleUtilities_GoogleUtilities-UserDefaults' from project 'GoogleUtilities')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/GoogleUtilities_GoogleUtilities-Reachability.bundle (in target 'GoogleUtilities_GoogleUtilities-Reachability' from project 'GoogleUtilities')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/GoogleUtilities_GoogleUtilities-Network.bundle (in target 'GoogleUtilities_GoogleUtilities-Network' from project 'GoogleUtilities')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/GoogleUtilities_GoogleUtilities-NSData.bundle (in target 'GoogleUtilities_GoogleUtilities-NSData' from project 'GoogleUtilities')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/GoogleUtilities_GoogleUtilities-Logger.bundle (in target 'GoogleUtilities_GoogleUtilities-Logger' from project 'GoogleUtilities')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/GoogleUtilities_GoogleUtilities-Environment.bundle (in target 'GoogleUtilities_GoogleUtilities-Environment' from project 'GoogleUtilities')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/GoogleUtilities_GoogleUtilities-AppDelegateSwizzler.bundle (in target 'GoogleUtilities_GoogleUtilities-AppDelegateSwizzler' from project 'GoogleUtilities')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/GoogleSignIn_GoogleSignIn.bundle (in target 'GoogleSignIn_GoogleSignIn' from project 'GoogleSignIn')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/GTMSessionFetcher_GTMSessionFetcherCore.bundle (in target 'GTMSessionFetcher_GTMSessionFetcherCore' from project 'GTMSessionFetcher')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/GTMAppAuth_GTMAppAuth.bundle (in target 'GTMAppAuth_GTMAppAuth' from project 'GTMAppAuth')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/Firebase_FirebaseCoreInternal.bundle (in target 'Firebase_FirebaseCoreInternal' from project 'Firebase')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/Firebase_FirebaseCoreExtension.bundle (in target 'Firebase_FirebaseCoreExtension' from project 'Firebase')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/Firebase_FirebaseCore.bundle (in target 'Firebase_FirebaseCore' from project 'Firebase')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/Firebase_FirebaseAuth.bundle (in target 'Firebase_FirebaseAuth' from project 'Firebase')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/AppAuth_AppAuthCore.bundle (in target 'AppAuth_AppAuthCore' from project 'AppAuth')
+Touch /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/UninstalledProducts/iphoneos/AppAuth_AppAuth.bundle (in target 'AppAuth_AppAuth' from project 'AppAuth')
+** ARCHIVE SUCCEEDED **
+    cd /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-hex-hive/apps-games/hex-hive/ios/App
+    /usr/bin/touch -c /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app
+
+PruneExplicitPrecompiledModules /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/SwiftExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/SDKExplicitPrecompiledModules
+
+PruneExplicitPrecompiledModules /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/hex-hive/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/IntermediateBuildFilesPath/ExplicitPrecompiledModules
+
+note: Run script build phase 'Copy Firebase config' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'App' from project 'App')
+** ARCHIVE SUCCEEDED **
+

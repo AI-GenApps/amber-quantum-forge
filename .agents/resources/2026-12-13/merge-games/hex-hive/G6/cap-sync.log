@@ -1,0 +1,17 @@
+✔ Copying web assets from dist to android/app/src/main/assets/public in 8.07ms
+✔ Creating capacitor.config.json in android/app/src/main/assets in 263.79μs
+✔ copy android in 16.61ms
+✔ Updating Android plugins in 1.67ms
+[info] Found 7 Capacitor plugins for android:
+✔ update android in 33.49ms
+✔ Copying web assets from dist to ios/App/App/public in 6.96ms
+✔ Creating capacitor.config.json in ios/App/App in 241.71μs
+✔ copy ios in 32.09ms
+✔ Updating iOS plugins in 1.30ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 7 Capacitor plugins for ios:
+✔ update ios in 11.38ms
+✔ copy web in 3.61ms
+✔ update web in 4.35ms
+[info] Sync finished in 0.134s

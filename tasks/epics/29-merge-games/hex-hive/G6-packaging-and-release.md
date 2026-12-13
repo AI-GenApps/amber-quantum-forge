@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G6-packaging-and-release
-status: not-started
+status: built-awaiting-owner-approval
 commit_scope: hex-hive
 depends_on: [hex-hive/G5]
 estimate: L
@@ -32,3 +32,7 @@ created only here. TestFlight upload happens only in mode `testflight` after the
 ## Evidence
 
 `.agents/resources/2026-12-13/merge-games/hex-hive/G6/`
+
+## Result (workflow milestone hex-hive:G6)
+
+Built in build mode: `apps-games/hex-hive/ios` (XcodeGen `project.yml`, bundle `app.w3dev.hexhive`, team `54GU9HH6YU`, 1.0.0 (1), Sign in with Apple entitlement, Google URL scheme placeholder, `GoogleService-Info.plist.template`) and `apps-games/hex-hive/android`, brand assets generated from `resources/`, `bun run cap:sync` passes, the simulator Debug build and the unsigned Release archive succeed, `store-listing.md` is final, and `test/capacitor` and `test/release` pass. Nothing was uploaded and no Apple or Firebase resource was created. Remaining owner steps are in `.agents/games/hex-hive/open-questions.md` (Q1, Q13 to Q17). Decisions D50 to D57 in `decisions-log.md`; evidence in `.agents/resources/2026-12-13/merge-games/hex-hive/G6/`.

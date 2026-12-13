@@ -1,0 +1,8 @@
+    16 16 │       .map((line, index) => ({ line, index }))
+  
+
+Skipped 1 suggested fixes.
+If you wish to apply the suggested (unsafe) fixes, use the command biome check --write --unsafe
+
+Checked 2980 files in 2s. No fixes applied.
+Found 1 info.
