@@ -7,6 +7,9 @@ import { ScreenHeader } from "../components/ScreenHeader";
 import { dailyStatus, liveStreak } from "../state/daily";
 import { t } from "../strings";
 
+const streakText = (n: number): string =>
+  t(n === 1 ? "daily.streakDay" : "daily.streakDays", { n });
+
 /** Today's seeded board: one attempt, a streak and, when online play is configured, the leaderboard. */
 export function DailyScreen() {
   const { services, router, feedback, online } = useApp();
@@ -44,11 +47,11 @@ export function DailyScreen() {
           <dl class="df-rows">
             <div class="df-row">
               <dt>{t("daily.streak")}</dt>
-              <dd>{t("daily.streakDays", { n: liveStreak(profile, today) })}</dd>
+              <dd>{streakText(liveStreak(profile, today))}</dd>
             </div>
             <div class="df-row">
               <dt>{t("daily.streakBest")}</dt>
-              <dd>{t("daily.streakDays", { n: app.streak.best })}</dd>
+              <dd>{streakText(app.streak.best)}</dd>
             </div>
             <div class="df-row">
               <dt>{t("daily.played")}</dt>

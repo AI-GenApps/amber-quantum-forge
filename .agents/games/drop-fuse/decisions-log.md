@@ -71,3 +71,14 @@ See the table in [`product.md`](product.md) (O1 to O8).
 | D38 | The result sheet of a daily shows one status line (sent with rank, waiting for the network, or refused); the Daily screen re-reads the leaderboard when the server accepted a result | The player sees the effect of the submission without waiting on it; nothing blocks the sheet |
 | D39 | `online.start()` runs in the background right after the local profile loaded (never awaited by boot), `online.resume()` runs on app resume, and every call is also wrapped in `.catch` | Network failure or a slow server can never delay or break play |
 | D40 | "Also erase on this device" in the account deletion flow calls `services.resetProgress()` (statistics and games in progress; settings stay); without the tick the offline progress is kept | Matches the shared client's contract and the offline-first rule |
+
+## 2026-12-13 — milestone G5 (Playwright web testing)
+
+| # | Decision | Rationale |
+|---|---|---|
+| D41 | The e2e suite runs the real app (Vite, port 4033) against the real arcade routes on the in-memory dev server (`packages/api/scripts/arcade-dev-server.ts`, port 4133) with `VITE_ONLINE_FAKE_AUTH=1`; every spec runs as two projects, `phone-390x844` (touch, taps) and `desktop-1280x800` (mouse and keyboard) | Same pattern as chess; proves the full offline and online flows without any real Firebase, database or Vercel resource |
+| D42 | The bot reads the board only through the column labels the app shows players ("Fuses into ...", "Overflow", "n of 7 filled") and plays with real taps or clicks; `Math.random` is seeded in the page so a classic game (whose seed comes from it) repeats; each test gets its own fake uid | Deterministic and honest: no hooks into the app, no test-only code paths in `src` |
+| D43 | "Second device" for the cloud round trip is a second browser context with the same fake uid (the dev server has no Apple or Google, so the fake guest is the sign-in) | The shared client syncs per account id; this is exactly what a second device does after signing in |
+| D44 | `shot()` doubles as a layout check: it fails when text sticks out of the viewport, the page scrolls sideways or a box clips its own text, then saves the screenshot under `G5/<390|1280>/` | Screenshots alone prove nothing about overflow; the check runs on every screen at both sizes |
+| D45 | Fixed while testing: the Daily screen read "1 days" for a one-day streak (now "1 day"); the Credits text claimed artwork "lands in a later release" although the icon and home art ship (now says the icon and home artwork are original AI-generated art, tiles, effects and sounds are code) | Found in the G5 screenshots; both are copy fixes in `src/copy/screens.ts` and `DailyScreen.tsx`, covered by `test/app.test.tsx` |
+

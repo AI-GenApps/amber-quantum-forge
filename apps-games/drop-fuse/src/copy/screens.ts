@@ -24,6 +24,7 @@ export const screensCopy = {
   "daily.streak": "Streak",
   "daily.streakBest": "Best streak",
   "daily.played": "Boards played",
+  "daily.streakDay": "{n} day",
   "daily.streakDays": "{n} days",
   "daily.rules": "Undo is allowed three times. Your score is the final score of the run.",
   "stats.title": "Statistics",
@@ -81,7 +82,7 @@ export const screensCopy = {
   "credits.title": "Credits",
   "credits.made": "Made by W3Dev.",
   "credits.art":
-    "All tiles, effects and sounds are drawn or generated in code. Artwork lands in a later release.",
+    "The app icon and the home artwork are original, made for this game with AI image generation. Tiles, effects and sounds are generated in code.",
   "credits.fonts": "Typography uses the fonts that ship with your device.",
   "credits.version": "Version {version}",
   "credits.privacy": "No ads, no tracking, no network needed to play.",

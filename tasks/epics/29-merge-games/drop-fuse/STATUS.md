@@ -14,4 +14,6 @@ Knowledge base: [`.agents/games/drop-fuse/README.md`](../../../../.agents/games/
 | G5 | [Art generation, review and integration, brand](G5-art-and-brand.md) | not started |
 | G6 | [Capacitor projects, legal copy, store listing, release readiness](G6-packaging-and-release.md) | not started |
 
+Playwright web testing (phone 390x844 and desktop 1280x800, 11 specs per viewport, screenshots of every screen) is recorded in `.agents/resources/2026-12-13/merge-games/drop-fuse/G5/` (the run is labelled G5 in the workflow; the table above keeps the original milestone names).
+
 Only edit this folder, `apps-games/drop-fuse`, `apps-games/drop-fuse-core` and `.agents/games/drop-fuse`.

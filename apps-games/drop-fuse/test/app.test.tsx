@@ -321,6 +321,7 @@ describe("daily screen", () => {
     const root = mounted.container;
     await click(byText(root, "button", "Daily Drop"));
     expect(text(root, '[data-testid="daily-date"]')).toBe("Board of 2026-12-13");
+    expect(root.textContent).toContain("0 days");
     await click(byText(root, "button", "Play today's board"));
     expect(screenName(root)).toBe("game");
     expect(text(root, ".df-title")).toBe("Daily Drop");
@@ -337,6 +338,9 @@ describe("daily screen", () => {
     await click(byText(root, "button", "Daily Drop"));
     expect(byText(root, "button", "Play today's board")).toBeNull();
     expect(root.querySelector('[data-testid="daily-done"]')?.textContent).toContain("You scored");
+    // A one-day streak reads "1 day", not "1 days".
+    expect(root.textContent).toContain("1 day");
+    expect(root.textContent).not.toContain("1 days");
     expect(screenName(root)).toBe("daily");
   });
 });

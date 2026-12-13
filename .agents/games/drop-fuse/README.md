@@ -28,7 +28,7 @@ decision or number change is updated here in the same commit as the code. Eviden
 | Core contract | Implements `GameCore` from `@web-games/arcade-contract`: seeded, pure, replayable; `GAME_ID = "drop-fuse"` |
 | Online | Firebase guest, Apple and Google linking, cloud save sync, daily leaderboard (server replays the move list), account deletion; hidden without env config |
 | Monetization | None: no ads, no IAP, no analytics |
-| Status | G1 built (headless core); G2 built (offline client: screens, board, input, undo, save and resume, daily, stats, settings, a11y); G3 built (art); G4 built (online: sign-in, cloud save merge, daily leaderboard, account deletion); see [`tasks/epics/29-merge-games/drop-fuse/STATUS.md`](../../../tasks/epics/29-merge-games/drop-fuse/STATUS.md) |
+| Status | G1 built (headless core); G2 built (offline client: screens, board, input, undo, save and resume, daily, stats, settings, a11y); G3 built (art); G4 built (online: sign-in, cloud save merge, daily leaderboard, account deletion); see [`tasks/epics/29-merge-games/drop-fuse/STATUS.md`](../../../tasks/epics/29-merge-games/drop-fuse/STATUS.md); Playwright web tests built (22 runs: 11 specs at 390x844 and 1280x800, screenshots of every screen in `.agents/resources/2026-12-13/merge-games/drop-fuse/G5/`) |
 | Epic | [`tasks/epics/29-merge-games`](../../../tasks/epics/29-merge-games/STATUS.md) |
 
 Sibling games in the epic:
