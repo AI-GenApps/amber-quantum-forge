@@ -5,7 +5,7 @@ import { AppIcon, BoardBackdrop, DailyMedallion, KeyArt, type SceneProps } from 
 /** One art slot per tier of the tile set, plus the scenes. File names are `<slot id>.webp` or `.png`. */
 export const TILE_SLOT_IDS = Array.from({ length: MAX_TIER }, (_, index) => `tile-${index + 1}`);
 
-export const SCENE_SLOT_IDS = ["app-icon", "key-art", "board-backdrop", "daily-medallion"] as const;
+const SCENE_SLOT_IDS = ["app-icon", "key-art", "board-backdrop", "daily-medallion"] as const;
 export type SceneSlotId = (typeof SCENE_SLOT_IDS)[number];
 
 export const SCENES: Readonly<Record<SceneSlotId, ComponentType<SceneProps>>> = {
@@ -22,7 +22,7 @@ const discovered = import.meta.glob<string>("./files/*.{webp,png}", {
 });
 
 /** Bundled art by slot id (file name without extension). Empty until the art milestone lands. */
-export const BUNDLED_ART: ReadonlyMap<string, string> = new Map(
+const BUNDLED_ART: ReadonlyMap<string, string> = new Map(
   Object.entries(discovered).map(([path, url]) => [
     path.slice(path.lastIndexOf("/") + 1).replace(/\.(webp|png)$/, ""),
     url,

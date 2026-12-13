@@ -18,7 +18,7 @@ export interface AppSettings extends Settings {
   directionPad: boolean;
 }
 
-export const SETTINGS_KEY = "hex-hive.settings";
+const SETTINGS_KEY = "hex-hive.settings";
 
 export const defaultAppSettings = (): AppSettings => ({
   ...kitDefaults,
@@ -39,7 +39,7 @@ export const parseAppSettings = (data: unknown): AppSettings | null => {
   };
 };
 
-export const settingsSchema: SaveSchema<AppSettings> = {
+const settingsSchema: SaveSchema<AppSettings> = {
   key: SETTINGS_KEY,
   version: 1,
   defaults: defaultAppSettings,
