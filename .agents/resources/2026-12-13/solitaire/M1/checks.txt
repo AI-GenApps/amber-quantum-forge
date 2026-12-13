@@ -1,0 +1,677 @@
+$ bun install --frozen-lockfile
+bun install v1.4.3 (c6da4a4d3)
+
+$ husky
+
+Checked 1930 installs across 2183 packages (no changes) [153.00ms]
+exit=0
+$ bun run check
+$ biome check --write .
+scripts/games/merge-relay-deploy-workflow.test.ts:14:18 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    13 │ test("deployment secrets are referenced only inside the deploy job", () => {
+  > 14 │   const jobsAt = lines.findIndex((line) => line === "jobs:");
+       │                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    15 │   const secretLines = lines
+    16 │     .map((line, index) => ({ line, index }))
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+    12 12 │   
+    13 13 │   test("deployment secrets are referenced only inside the deploy job", () => {
+    14    │ - ··const·jobsAt·=·lines.findIndex((line)·=>·line·===·"jobs:");
+       14 │ + ··const·jobsAt·=·lines.indexOf("jobs:");
+    15 15 │     const secretLines = lines
+    16 16 │       .map((line, index) => ({ line, index }))
+  
+
+Skipped 1 suggested fixes.
+If you wish to apply the suggested (unsafe) fixes, use the command biome check --write --unsafe
+
+Checked 2697 files in 1935ms. No fixes applied.
+Found 1 info.
+exit=0
+$ bun run typecheck
+$ turbo run typecheck
+• turbo 2.10.4
+
+   • Packages in scope: @city-drive/app, @city-drive/core, @plugin/expo-ai, @plugin/expo-auth, @plugin/expo-chat-module, @repo/ai, @repo/analytics, @repo/api, @repo/db, @repo/typescript-config, @repo/ui, @web-games/chess, @web-games/chess-core, @web-games/cloud-observatory, @web-games/cloud-observatory-core, @web-games/dress-rehearsal, @web-games/dress-rehearsal-core, @web-games/floodplain-dispatch, @web-games/floodplain-dispatch-core, @web-games/kit, @web-games/lantern-loops, @web-games/lantern-loops-core, @web-games/lost-parcel-desk, @web-games/lost-parcel-desk-core, @web-games/solitaire, @web-games/solitaire-core, @web-games/the-last-window, @web-games/the-last-window-core, native, web
+   • Running typecheck in 30 packages
+   • Remote caching disabled, using shared worktree cache
+
+@web-games/solitaire-core:build: cache miss, executing 0f611d9a41f68114
+@web-games/chess-core:typecheck: cache hit, replaying logs 970e0355f1f03b32
+@web-games/the-last-window-core:typecheck: cache hit, replaying logs cac3db11afa0894f
+@web-games/lantern-loops-core:typecheck: cache hit, replaying logs 8b36accd932d652f
+@web-games/floodplain-dispatch-core:typecheck: cache hit, replaying logs 5c5e29f9a1c1b2d7
+@web-games/the-last-window-core:typecheck: $ tsc --noEmit
+@web-games/lost-parcel-desk-core:typecheck: cache hit, replaying logs 36bdae8f1f209d39
+@web-games/floodplain-dispatch-core:typecheck: $ tsc --noEmit
+@web-games/chess-core:typecheck: $ tsc --noEmit
+@city-drive/core:build: cache hit, replaying logs 1bed47d77c67802e
+@web-games/lost-parcel-desk-core:typecheck: $ tsc --noEmit
+@web-games/lantern-loops-core:typecheck: $ tsc --noEmit
+@web-games/solitaire-core:typecheck: cache miss, executing c3253af8684f9fda
+@city-drive/core:build: $ tsc -p tsconfig.build.json
+@city-drive/core:typecheck: cache hit, replaying logs 2d845a2060a7ab9c
+@city-drive/core:typecheck: $ tsc --noEmit
+@web-games/cloud-observatory-core:typecheck: cache hit, replaying logs 9790dbb5310b4723
+@web-games/cloud-observatory-core:typecheck: $ tsc --noEmit
+@web-games/kit:typecheck: cache hit, replaying logs 6ca0da517ccec5c7
+@web-games/kit:typecheck: $ tsc --noEmit
+@web-games/solitaire-core:build: $ tsc -p tsconfig.build.json
+@web-games/solitaire-core:typecheck: $ tsc --noEmit
+@web-games/cloud-observatory-core:build: cache hit, replaying logs 82c44d7778e43af3
+@web-games/cloud-observatory-core:build: $ tsc -p tsconfig.build.json
+@web-games/dress-rehearsal-core:typecheck: cache hit, replaying logs 98b651c6fddcb4cd
+@web-games/dress-rehearsal-core:typecheck: $ tsc --noEmit
+@web-games/chess-core:build: cache hit, replaying logs 2ba9a62b8ff14818
+@repo/ai:typecheck: cache hit, replaying logs 6c127658074a54ef
+@web-games/chess-core:build: $ tsc -p tsconfig.build.json
+@repo/ai:typecheck: $ tsc --noEmit
+@repo/ui:build: cache hit, replaying logs d6ea3f807c9eba8c
+@repo/ui:build: $ tsup
+@repo/ui:build: CLI Building entry: {"index":"src/index.tsx"}
+@repo/ui:build: CLI Using tsconfig: tsconfig.json
+@repo/ui:build: CLI tsup v8.5.1
+@repo/ui:build: CLI Using tsup config: /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-chess/packages/ui/tsup.config.ts
+@repo/ui:build: CLI Target: esnext
+@repo/ui:build: CLI Cleaning output folder
+@repo/ui:build: CJS Build start
+@repo/ui:build: ESM Build start
+@repo/ui:build: CJS dist/index.js 1.57 KB
+@repo/ui:build: CJS ⚡️ Build success in 10ms
+@repo/ui:build: ESM dist/index.mjs 556.00 B
+@repo/ui:build: ESM ⚡️ Build success in 10ms
+@repo/ui:build: DTS Build start
+@repo/ui:build: DTS ⚡️ Build success in 1663ms
+@repo/ui:build: DTS dist/index.d.ts  327.00 B
+@repo/ui:build: DTS dist/index.d.mts 327.00 B
+@repo/analytics:typecheck: cache hit, replaying logs 7bae07a611c4e2c3
+@repo/analytics:typecheck: $ tsc --noEmit
+@repo/db:typecheck: cache hit, replaying logs 1da693b388b9b54f
+@repo/ui:typecheck: cache hit, replaying logs 20a9d27dd917c210
+@repo/db:typecheck: $ tsc --noEmit
+@repo/ui:typecheck: $ tsc --noEmit
+@repo/api:typecheck: cache hit, replaying logs 068a2accd72ab101
+@city-drive/app:typecheck: cache hit, replaying logs 3073ed38e8b67c2c
+@city-drive/app:typecheck: $ tsc --noEmit
+@repo/api:typecheck: $ tsc --noEmit
+native:typecheck: cache hit, replaying logs 786529ea1805066d
+web:typecheck: cache hit, replaying logs b3e678d9a7d70cae
+native:typecheck: $ tsc --noEmit
+web:typecheck: $ tsc --noEmit
+@web-games/lantern-loops-core:build: cache hit, replaying logs 60e974d4fa93b8fc
+@web-games/lantern-loops-core:build: $ tsc -p tsconfig.build.json
+@web-games/floodplain-dispatch-core:build: cache hit, replaying logs 123e29332ceb67e5
+@web-games/floodplain-dispatch-core:build: $ tsc -p tsconfig.build.json
+@web-games/dress-rehearsal-core:build: cache hit, replaying logs 101e76a6968a77ee
+@web-games/dress-rehearsal-core:build: $ tsc -p tsconfig.build.json
+@web-games/kit:build: cache hit, replaying logs b59e32608f2a2302
+@web-games/kit:build: $ tsc -p tsconfig.build.json
+@web-games/dress-rehearsal:typecheck: cache hit, replaying logs 70ff7edc7d433fcc
+@web-games/chess:typecheck: cache hit, replaying logs c7993bf8a9da9546
+@web-games/chess:typecheck: $ tsc --noEmit
+@web-games/dress-rehearsal:typecheck: $ tsc --noEmit
+@web-games/floodplain-dispatch:typecheck: cache hit, replaying logs a9ed9bc5a92c1d19
+@web-games/lantern-loops:typecheck: cache hit, replaying logs a7d3ab6060fd5609
+@web-games/floodplain-dispatch:typecheck: $ tsc --noEmit
+@web-games/lantern-loops:typecheck: $ tsc --noEmit
+@web-games/cloud-observatory:typecheck: cache hit, replaying logs f9499fe5c6eadffb
+@web-games/cloud-observatory:typecheck: $ tsc --noEmit
+@web-games/lost-parcel-desk-core:build: cache hit, replaying logs cddf1fef6c236bbe
+@web-games/lost-parcel-desk-core:build: $ tsc -p tsconfig.build.json
+@web-games/lost-parcel-desk:typecheck: cache hit, replaying logs 719833a7f7b456fa
+@web-games/lost-parcel-desk:typecheck: $ tsc --noEmit
+@web-games/the-last-window-core:build: cache hit, replaying logs e02a8727e1c33f96
+@web-games/the-last-window-core:build: $ tsc -p tsconfig.build.json
+@web-games/the-last-window:typecheck: cache hit, replaying logs 0781d234179fbade
+@web-games/the-last-window:typecheck: $ tsc --noEmit
+@web-games/solitaire:typecheck: cache miss, executing a6958642a1f16a81
+@web-games/solitaire:typecheck: $ tsc --noEmit
+
+ Tasks:    37 successful, 37 total
+Cached:    34 cached, 37 total
+  Time:    1.67s 
+
+exit=0
+$ bun run web-games:test
+$ bun run --sequential --no-exit-on-error --filter '@web-games/*' test
+@web-games/chess:test                    | 
+@web-games/chess:test                    |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/chess
+@web-games/chess:test                    | 
+@web-games/chess:test                    | 
+@web-games/chess:test                    |  Test Files  85 passed (85)
+@web-games/chess:test                    |       Tests  1169 passed | 4 skipped (1173)
+@web-games/chess:test                    |    Start at  13:21:23
+@web-games/chess:test                    |    Duration  51.67s (tests 80%, environment 11%, import 4%, transform 4%)
+@web-games/chess:test                    | 
+@web-games/chess:test                    |     Isolate  85 workers spawned · ~409ms startup each (spawn + environment, per file)
+@web-games/chess:test                    |              at least ~2.75s faster with isolate: false — reuses workers across files instead of one per file
+@web-games/chess:test                    | 
+@web-games/chess:test                    | Done in 51.96s
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/chess-core
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               | ladder odette vs pip: +20 =0 -0 (100.0%)
+@web-games/chess-core:test               | ladder ravi vs odette: +19 =1 -0 (97.5%)
+@web-games/chess-core:test               | ladder ingrid vs ravi: +17 =3 -0 (92.5%)
+@web-games/chess-core:test               | ladder cordelia vs ingrid: +18 =1 -1 (92.5%)
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               |  Test Files  35 passed (35)
+@web-games/chess-core:test               |       Tests  974 passed (974)
+@web-games/chess-core:test               |    Start at  13:22:15
+@web-games/chess-core:test               |    Duration  387.40s (tests 100%)
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               | Done in 387.64s
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/cloud-observatory
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        |  Test Files  46 passed (46)
+@web-games/cloud-observatory:test        |       Tests  562 passed (562)
+@web-games/cloud-observatory:test        |    Start at  13:28:42
+@web-games/cloud-observatory:test        |    Duration  3.92s (environment 43%, tests 34%, transform 14%, import 9%, worker 1%)
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        | Environment  happy-dom was created 46 times · 15.07s total, 43% of tracked time
+@web-games/cloud-observatory:test        |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/cloud-observatory:test        |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        | Done in 4.20s
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/cloud-observatory-core
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   |  Test Files  27 passed (27)
+@web-games/cloud-observatory-core:test   |       Tests  492 passed (492)
+@web-games/cloud-observatory-core:test   |    Start at  13:28:46
+@web-games/cloud-observatory-core:test   |    Duration  2.44s (tests 61%, transform 19%, import 17%, worker 2%)
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   | Done in 2.66s
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/dress-rehearsal
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          |  Test Files  25 passed (25)
+@web-games/dress-rehearsal:test          |       Tests  400 passed (400)
+@web-games/dress-rehearsal:test          |    Start at  13:28:49
+@web-games/dress-rehearsal:test          |    Duration  2.76s (environment 37%, tests 34%, transform 19%, import 9%, worker 1%)
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          | Environment  happy-dom was created 25 times · 9.09s total, 37% of tracked time
+@web-games/dress-rehearsal:test          |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/dress-rehearsal:test          |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          | Done in 3.00s
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/dress-rehearsal-core
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     |  Test Files  24 passed (24)
+@web-games/dress-rehearsal-core:test     |       Tests  457 passed (457)
+@web-games/dress-rehearsal-core:test     |    Start at  13:28:52
+@web-games/dress-rehearsal-core:test     |    Duration  3.33s (tests 67%, transform 26%, import 6%, worker 1%)
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     | Done in 3.56s
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/floodplain-dispatch
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      |  Test Files  27 passed (27)
+@web-games/floodplain-dispatch:test      |       Tests  461 passed (461)
+@web-games/floodplain-dispatch:test      |    Start at  13:28:56
+@web-games/floodplain-dispatch:test      |    Duration  3.18s (tests 38%, environment 37%, transform 15%, import 9%, worker 1%)
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      | Environment  happy-dom was created 27 times · 10.01s total, 37% of tracked time
+@web-games/floodplain-dispatch:test      |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/floodplain-dispatch:test      |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      | Done in 3.43s
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/floodplain-dispatch-core
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test |  Test Files  34 passed (34)
+@web-games/floodplain-dispatch-core:test |       Tests  671 passed (671)
+@web-games/floodplain-dispatch-core:test |    Start at  13:28:59
+@web-games/floodplain-dispatch-core:test |    Duration  60.57s (tests 68%, import 30%, transform 2%)
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test | Done in 60.80s
+@web-games/kit:test                      | 
+@web-games/kit:test                      |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/web-kit
+@web-games/kit:test                      | 
+@web-games/kit:test                      | 
+@web-games/kit:test                      |  Test Files  21 passed (21)
+@web-games/kit:test                      |       Tests  243 passed (243)
+@web-games/kit:test                      |    Start at  13:30:00
+@web-games/kit:test                      |    Duration  1.16s (environment 85%, transform 8%, import 3%, tests 3%, worker 1%)
+@web-games/kit:test                      | 
+@web-games/kit:test                      | Environment  happy-dom was created 21 times · 8.03s total, 85% of tracked time
+@web-games/kit:test                      |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/kit:test                      |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/kit:test                      | 
+@web-games/kit:test                      | Done in 1.43s
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/lantern-loops
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            |  Test Files  46 passed (46)
+@web-games/lantern-loops:test            |       Tests  472 passed | 4 skipped (476)
+@web-games/lantern-loops:test            |    Start at  13:30:01
+@web-games/lantern-loops:test            |    Duration  4.21s (environment 40%, tests 32%, transform 16%, import 11%, worker 1%)
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            | Environment  happy-dom was created 46 times · 15.42s total, 40% of tracked time
+@web-games/lantern-loops:test            |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/lantern-loops:test            |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            | Done in 4.46s
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/lantern-loops-core
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       |  Test Files  29 passed (29)
+@web-games/lantern-loops-core:test       |       Tests  397 passed (397)
+@web-games/lantern-loops-core:test       |    Start at  13:30:06
+@web-games/lantern-loops-core:test       |    Duration  2.77s (tests 75%, transform 19%, import 5%, worker 1%)
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       | Done in 2.99s
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/lost-parcel-desk
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         |  Test Files  33 passed (33)
+@web-games/lost-parcel-desk:test         |       Tests  433 passed (433)
+@web-games/lost-parcel-desk:test         |    Start at  13:30:09
+@web-games/lost-parcel-desk:test         |    Duration  3.75s (environment 38%, tests 35%, transform 16%, import 10%, worker 1%)
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         | Environment  happy-dom was created 33 times · 10.28s total, 38% of tracked time
+@web-games/lost-parcel-desk:test         |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/lost-parcel-desk:test         |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         | Done in 3.99s
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/lost-parcel-desk-core
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    |  Test Files  25 passed (25)
+@web-games/lost-parcel-desk-core:test    |       Tests  496 passed (496)
+@web-games/lost-parcel-desk-core:test    |    Start at  13:30:13
+@web-games/lost-parcel-desk-core:test    |    Duration  647ms (transform 53%, tests 28%, import 17%, worker 2%)
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    | Done in 896ms
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/solitaire
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                |  Test Files  2 passed (2)
+@web-games/solitaire:test                |       Tests  4 passed (4)
+@web-games/solitaire:test                |    Start at  13:30:14
+@web-games/solitaire:test                |    Duration  260ms (environment 91%, import 3%, transform 3%, tests 2%, worker 1%)
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                | Done in 483ms
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/solitaire-core
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           |  Test Files  2 passed (2)
+@web-games/solitaire-core:test           |       Tests  4 passed (4)
+@web-games/solitaire-core:test           |    Start at  13:30:14
+@web-games/solitaire-core:test           |    Duration  104ms (import 44%, transform 22%, worker 18%, tests 15%, environment 1%)
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           | Done in 328ms
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/the-last-window
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          |  Test Files  29 passed (29)
+@web-games/the-last-window:test          |       Tests  418 passed (418)
+@web-games/the-last-window:test          |    Start at  13:30:14
+@web-games/the-last-window:test          |    Duration  3.06s (tests 35%, environment 31%, transform 24%, import 10%, worker 1%)
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          | Environment  happy-dom was created 29 times · 7.96s total, 31% of tracked time
+@web-games/the-last-window:test          |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/the-last-window:test          |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          | Done in 3.29s
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/the-last-window-core
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | BALANCE
+@web-games/the-last-window-core:test     | casual  plain  net=1148 income=1308 stock=190 scenes=29/40 decorAffordable=7 owned=0 finalCoins=1148
+@web-games/the-last-window-core:test     | strong  plain  net=1980 income=2180 stock=230 scenes=40/40 decorAffordable=8 owned=0 finalCoins=1980
+@web-games/the-last-window-core:test     | casual  buying net=1330 income=1495 stock=195 scenes=31/40 decorAffordable=8 owned=8 finalCoins=130
+@web-games/the-last-window-core:test     | strong  buying net=2284 income=2484 stock=230 scenes=40/40 decorAffordable=8 owned=8 finalCoins=1084
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | casual (no decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15   120 
+@web-games/the-last-window-core:test     |   2       6      6     3    86     5     15   216 
+@web-games/the-last-window-core:test     |   3       8      8     3    70     5     20   301 
+@web-games/the-last-window-core:test     |   4       7      6     2    89    10     15   395 
+@web-games/the-last-window-core:test     |   5       8      8     3   134    15     15   529 
+@web-games/the-last-window-core:test     |   6       9      7     2    78    20     10   597 
+@web-games/the-last-window-core:test     |   7       9      6     2    58     5      5   655 
+@web-games/the-last-window-core:test     |   8       9      7     2    77    15     15   732 
+@web-games/the-last-window-core:test     |   9      11      7     2    83    15      5   805 
+@web-games/the-last-window-core:test     |  10      10      7     2    85    15     20   895 
+@web-games/the-last-window-core:test     |  11      11      8     2    87    20     20   982 
+@web-games/the-last-window-core:test     |  12      12      8     2   103    15     15  1085 
+@web-games/the-last-window-core:test     |  13      12      4     1    52    25      0  1112 
+@web-games/the-last-window-core:test     |  14      12      4     1    51    20      5  1148 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | strong (no decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15   120 
+@web-games/the-last-window-core:test     |   2       6      6     3    91    10     15   216 
+@web-games/the-last-window-core:test     |   3       8      8     3    89     5     20   320 
+@web-games/the-last-window-core:test     |   4       7      7     3   111    10     15   436 
+@web-games/the-last-window-core:test     |   5       8      8     3   139    20     15   570 
+@web-games/the-last-window-core:test     |   6       9      9     3   118    15     15   688 
+@web-games/the-last-window-core:test     |   7       9      9     3   109    20     15   792 
+@web-games/the-last-window-core:test     |   8       9      9     3   130    20     15   917 
+@web-games/the-last-window-core:test     |   9      11     11     3   157    15     15  1074 
+@web-games/the-last-window-core:test     |  10      10     10     3   135    20     25  1214 
+@web-games/the-last-window-core:test     |  11      11     11     3   182    20     25  1401 
+@web-games/the-last-window-core:test     |  12      12     12     3   161    20     45  1587 
+@web-games/the-last-window-core:test     |  13      12     12     3   200    25     45  1807 
+@web-games/the-last-window-core:test     |  14      12     12     3   198    25      0  1980 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | casual (buying decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15    40 decor-1
+@web-games/the-last-window-core:test     |   2       6      6     3    86     5     15   136 
+@web-games/the-last-window-core:test     |   3       8      8     3    70     5     20   111 decor-2
+@web-games/the-last-window-core:test     |   4       7      6     2    95    10     15   121 decor-3
+@web-games/the-last-window-core:test     |   5       8      8     3   161    15     15   102 decor-4
+@web-games/the-last-window-core:test     |   6       9      7     2    91    20     10    43 decor-6
+@web-games/the-last-window-core:test     |   7       9      6     2    69     5      5   112 
+@web-games/the-last-window-core:test     |   8       9      7     2    90    15     15    52 decor-7
+@web-games/the-last-window-core:test     |   9      11      7     2   110    15      5   152 
+@web-games/the-last-window-core:test     |  10      10      7     2    95    15      5    37 decor-5
+@web-games/the-last-window-core:test     |  11      11      8     2   105    20     20   142 
+@web-games/the-last-window-core:test     |  12      12      8     2   124    15     15   266 
+@web-games/the-last-window-core:test     |  13      12      5     1    81    25     20    92 decor-8
+@web-games/the-last-window-core:test     |  14      12      4     1    53    25     10   130 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | strong (buying decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15    40 decor-1
+@web-games/the-last-window-core:test     |   2       6      6     3    91    10     15   136 
+@web-games/the-last-window-core:test     |   3       8      8     3    89     5     20    40 decor-2,decor-3
+@web-games/the-last-window-core:test     |   4       7      7     3   127    10     15   172 
+@web-games/the-last-window-core:test     |   5       8      8     3   168    20     15   155 decor-4
+@web-games/the-last-window-core:test     |   6       9      9     3   137    15     15    92 decor-5
+@web-games/the-last-window-core:test     |   7       9      9     3   124    20     15    71 decor-6
+@web-games/the-last-window-core:test     |   8       9      9     3   151    20     15    67 decor-7
+@web-games/the-last-window-core:test     |   9      11     11     3   178    15     15   245 
+@web-games/the-last-window-core:test     |  10      10     10     3   155    20     25   155 decor-8
+@web-games/the-last-window-core:test     |  11      11     11     3   223    20     25   383 
+@web-games/the-last-window-core:test     |  12      12     12     3   195    20     45   603 
+@web-games/the-last-window-core:test     |  13      12     12     3   243    25     45   866 
+@web-games/the-last-window-core:test     |  14      12     12     3   243    25      0  1084 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     |  Test Files  37 passed (37)
+@web-games/the-last-window-core:test     |       Tests  604 passed (604)
+@web-games/the-last-window-core:test     |    Start at  13:30:18
+@web-games/the-last-window-core:test     |    Duration  3.42s (tests 56%, transform 27%, import 16%, worker 1%)
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     |     Isolate  37 workers spawned · ~113ms startup each (spawn + environment, per file)
+@web-games/the-last-window-core:test     |              at least ~266ms faster with isolate: false — reuses workers across files instead of one per file
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | Done in 3.64s
+exit=0
+$ bun run web-games:build
+$ bun run --filter '@web-games/*' build
+@web-games/solitaire-core build: Exited with code 0
+@web-games/cloud-observatory-core build: Exited with code 0
+@web-games/lost-parcel-desk-core build: Exited with code 0
+@web-games/chess-core build: Exited with code 0
+@web-games/lantern-loops-core build: Exited with code 0
+@web-games/floodplain-dispatch-core build: Exited with code 0
+@web-games/dress-rehearsal-core build: Exited with code 0
+@web-games/the-last-window-core build: Exited with code 0
+@web-games/kit build: Exited with code 0
+@web-games/chess build: vite v8.3.4 building client environment for production...
+@web-games/lantern-loops build: vite v8.3.4 building client environment for production...
+@web-games/cloud-observatory build: vite v8.3.4 building client environment for production...
+@web-games/the-last-window build: vite v8.3.4 building client environment for production...
+@web-games/chess build: transforming...
+@web-games/cloud-observatory build: transforming...
+@web-games/lantern-loops build: transforming...
+@web-games/the-last-window build: transforming...
+@web-games/dress-rehearsal build: vite v8.3.4 building client environment for production...
+@web-games/floodplain-dispatch build: vite v8.3.4 building client environment for production...
+@web-games/dress-rehearsal build: transforming...
+@web-games/cloud-observatory build: ✓ 168 modules transformed.
+@web-games/lost-parcel-desk build: vite v8.3.4 building client environment for production...
+@web-games/floodplain-dispatch build: transforming...
+@web-games/the-last-window build: ✓ 227 modules transformed.
+@web-games/solitaire build: vite v8.3.4 building client environment for production...
+@web-games/lantern-loops build: ✓ 200 modules transformed.
+@web-games/lost-parcel-desk build: transforming...
+@web-games/solitaire build: transforming...
+@web-games/chess build: ✓ 328 modules transformed.
+@web-games/lost-parcel-desk build: ✓ 218 modules transformed.
+@web-games/dress-rehearsal build: ✓ 195 modules transformed.
+@web-games/solitaire build: ✓ 72 modules transformed.
+@web-games/lantern-loops build: rendering chunks...
+@web-games/floodplain-dispatch build: ✓ 192 modules transformed.
+@web-games/solitaire build: rendering chunks...
+@web-games/cloud-observatory build: rendering chunks...
+@web-games/the-last-window build: rendering chunks...
+@web-games/solitaire build: computing gzip size...
+@web-games/solitaire build: dist/index.html                 0.68 kB │ gzip:  0.42 kB
+@web-games/solitaire build: dist/assets/web-FC3c1rcp.js     0.36 kB │ gzip:  0.24 kB
+@web-games/solitaire build: dist/assets/web-B_U2dPCC.js     0.84 kB │ gzip:  0.40 kB
+@web-games/solitaire build: dist/assets/web-Bd_i3Ey5.js     0.89 kB │ gzip:  0.45 kB
+@web-games/solitaire build: dist/assets/web-QXJ8u4SS.js     1.05 kB │ gzip:  0.35 kB
+@web-games/solitaire build: dist/assets/web-Bl9syXfR.js     1.19 kB │ gzip:  0.54 kB
+@web-games/solitaire build: dist/assets/index-O797SNtY.js  29.35 kB │ gzip: 10.91 kB
+@web-games/solitaire build: 
+@web-games/solitaire build: ✓ built in 130ms
+@web-games/solitaire build: Exited with code 0
+@web-games/cloud-observatory build: computing gzip size...
+@web-games/lantern-loops build: computing gzip size...
+@web-games/the-last-window build: computing gzip size...
+@web-games/cloud-observatory build: dist/index.html                  0.69 kB │ gzip:  0.42 kB
+@web-games/cloud-observatory build: dist/assets/web-yzulOBu7.js      0.36 kB │ gzip:  0.24 kB
+@web-games/cloud-observatory build: dist/assets/web-CxYir3Nn.js      0.84 kB │ gzip:  0.40 kB
+@web-games/cloud-observatory build: dist/assets/web-D7PSzNQv.js      0.89 kB │ gzip:  0.45 kB
+@web-games/cloud-observatory build: dist/assets/web-D56vL72W.js      1.05 kB │ gzip:  0.34 kB
+@web-games/cloud-observatory build: dist/assets/web-gQujh5Jt.js      1.19 kB │ gzip:  0.54 kB
+@web-games/cloud-observatory build: dist/assets/index-DZiQqnES.js  191.86 kB │ gzip: 62.35 kB
+@web-games/cloud-observatory build: 
+@web-games/cloud-observatory build: ✓ built in 216ms
+@web-games/the-last-window build: dist/index.html                   1.00 kB │ gzip:  0.53 kB
+@web-games/the-last-window build: dist/assets/index-BT-Mnrh6.css   15.25 kB │ gzip:  3.59 kB
+@web-games/the-last-window build: dist/assets/web-BocLN6al.js       0.36 kB │ gzip:  0.24 kB
+@web-games/the-last-window build: dist/assets/web-wbnEKiYV.js       0.84 kB │ gzip:  0.40 kB
+@web-games/the-last-window build: dist/assets/web-CBMN_nid.js       0.89 kB │ gzip:  0.45 kB
+@web-games/the-last-window build: dist/assets/web-CleHVJ0r.js       1.05 kB │ gzip:  0.34 kB
+@web-games/the-last-window build: dist/assets/web-C8CkbvAH.js       1.19 kB │ gzip:  0.54 kB
+@web-games/the-last-window build: dist/assets/index-t155cs5B.js   266.23 kB │ gzip: 87.40 kB
+@web-games/the-last-window build: 
+@web-games/lantern-loops build: dist/index.html                              0.91 kB │ gzip:  0.48 kB
+@web-games/lantern-loops build: dist/assets/daily-medallion-BMLTjVeS.webp   10.82 kB
+@web-games/lantern-loops build: dist/assets/backdrop-bridge-DuRdXgcD.webp   17.44 kB
+@web-games/lantern-loops build: dist/assets/backdrop-harbor-Cikq2mDl.webp   18.67 kB
+@web-games/lantern-loops build: dist/assets/backdrop-sky-dVq8uS1e.webp      25.47 kB
+@web-games/lantern-loops build: dist/assets/key-art-CSf__wny.webp           34.76 kB
+@web-games/lantern-loops build: dist/assets/backdrop-garden-6TYR58YU.webp   39.44 kB
+@web-games/lantern-loops build: dist/assets/web-BiSKhgf5.js                  0.36 kB │ gzip:  0.24 kB
+@web-games/lantern-loops build: dist/assets/web-CAFy2irj.js                  0.84 kB │ gzip:  0.40 kB
+@web-games/lantern-loops build: dist/assets/web-D4hKlgAZ.js                  0.89 kB │ gzip:  0.45 kB
+@web-games/lantern-loops build: dist/assets/web-BWJpRG2k.js                  1.05 kB │ gzip:  0.34 kB
+@web-games/lantern-loops build: dist/assets/web-D8AmcFcT.js                  1.19 kB │ gzip:  0.54 kB
+@web-games/lantern-loops build: dist/assets/index-B5dwrzRw.js              247.38 kB │ gzip: 86.56 kB
+@web-games/lantern-loops build: 
+@web-games/lantern-loops build: ✓ built in 218ms
+@web-games/the-last-window build: ✓ built in 215ms
+@web-games/chess build: rendering chunks...
+@web-games/cloud-observatory build: Exited with code 0
+@web-games/the-last-window build: Exited with code 0
+@web-games/lantern-loops build: Exited with code 0
+@web-games/floodplain-dispatch build: rendering chunks...
+@web-games/dress-rehearsal build: rendering chunks...
+@web-games/lost-parcel-desk build: rendering chunks...
+@web-games/dress-rehearsal build: computing gzip size...
+@web-games/chess build: computing gzip size...
+@web-games/floodplain-dispatch build: computing gzip size...
+@web-games/lost-parcel-desk build: computing gzip size...
+@web-games/dress-rehearsal build: dist/index.html                   1.00 kB │ gzip:  0.52 kB
+@web-games/dress-rehearsal build: dist/assets/index-BnMKbxze.css   16.49 kB │ gzip:  3.51 kB
+@web-games/dress-rehearsal build: dist/assets/web-PR4Ls1cx.js       0.36 kB │ gzip:  0.24 kB
+@web-games/dress-rehearsal build: dist/assets/web-lHU_LWto.js       0.84 kB │ gzip:  0.40 kB
+@web-games/dress-rehearsal build: dist/assets/web-CElYq0tZ.js       0.89 kB │ gzip:  0.45 kB
+@web-games/dress-rehearsal build: dist/assets/web-WLJLL_qe.js       1.05 kB │ gzip:  0.34 kB
+@web-games/dress-rehearsal build: dist/assets/web-Bl2AU7PL.js       1.19 kB │ gzip:  0.54 kB
+@web-games/dress-rehearsal build: dist/assets/index-BUypn6RG.js   220.95 kB │ gzip: 71.43 kB
+@web-games/dress-rehearsal build: 
+@web-games/dress-rehearsal build: ✓ built in 265ms
+@web-games/floodplain-dispatch build: dist/index.html                   1.11 kB │ gzip:  0.55 kB
+@web-games/floodplain-dispatch build: dist/assets/index-Bs43KD3-.css    9.48 kB │ gzip:  2.37 kB
+@web-games/floodplain-dispatch build: dist/assets/web-DLsqU-K2.js       0.36 kB │ gzip:  0.24 kB
+@web-games/floodplain-dispatch build: dist/assets/web-CiZgBLa1.js       0.84 kB │ gzip:  0.40 kB
+@web-games/floodplain-dispatch build: dist/assets/web-7XnY3QhM.js       0.89 kB │ gzip:  0.45 kB
+@web-games/floodplain-dispatch build: dist/assets/web-Y0s8TbB0.js       1.05 kB │ gzip:  0.34 kB
+@web-games/floodplain-dispatch build: dist/assets/web-CxfMG9Xt.js       1.19 kB │ gzip:  0.54 kB
+@web-games/floodplain-dispatch build: dist/assets/index-Dg2KNopy.js   239.78 kB │ gzip: 78.55 kB
+@web-games/floodplain-dispatch build: 
+@web-games/chess build: dist/index.html                                  0.74 kB │ gzip:   0.44 kB
+@web-games/chess build: dist/assets/daily-medallion-CWsWgAsw.webp       14.34 kB
+@web-games/chess build: dist/assets/backdrop-tournament-Cr79NlFH.webp   19.37 kB
+@web-games/chess build: dist/assets/backdrop-studio-CX-huQvA.webp       20.86 kB
+@web-games/chess build: dist/assets/backdrop-library-DnRqHvq_.webp      24.52 kB
+@web-games/chess build: dist/assets/backdrop-parlor-CS3uSiEw.webp       30.20 kB
+@web-games/chess build: dist/assets/portrait-tactician-CzhK-wwG.webp    37.87 kB
+@web-games/chess build: dist/assets/portrait-club-CLYdeVdP.webp         41.60 kB
+@web-games/chess build: dist/assets/portrait-master-GlkFIxg5.webp       50.99 kB
+@web-games/chess build: dist/assets/portrait-novice-BTGwGJll.webp       51.03 kB
+@web-games/chess build: dist/assets/portrait-candidate-BP6Wpflw.webp    60.19 kB
+@web-games/chess build: dist/assets/key-art-BFs5abN6.webp               71.09 kB
+@web-games/chess build: dist/assets/index-C6a7mUb6.css                   7.17 kB │ gzip:   1.96 kB
+@web-games/chess build: dist/assets/web-DUMJOJdr.js                      0.36 kB │ gzip:   0.24 kB
+@web-games/chess build: dist/assets/index.esm-VEg071BK.js                0.69 kB │ gzip:   0.38 kB
+@web-games/chess build: dist/assets/web-By6thW-o.js                      0.84 kB │ gzip:   0.40 kB
+@web-games/chess build: dist/assets/web-B1zVeaNR.js                      0.89 kB │ gzip:   0.45 kB
+@web-games/chess build: dist/assets/esm-CjnNA1vs.js                      0.96 kB │ gzip:   0.56 kB
+@web-games/chess build: dist/assets/web-DpT6bjGG.js                      1.05 kB │ gzip:   0.34 kB
+@web-games/chess build: dist/assets/web-DJRIkCR9.js                      1.19 kB │ gzip:   0.54 kB
+@web-games/chess build: dist/assets/web-mB0JMwWz.js                     14.53 kB │ gzip:   3.07 kB
+@web-games/chess build: dist/assets/index.esm-DdmYeR2y.js               30.22 kB │ gzip:   9.77 kB
+@web-games/chess build: dist/assets/index.esm-2ezi4l-T.js              125.23 kB │ gzip:  35.60 kB
+@web-games/chess build: dist/assets/index-XljnNOiO.js                  397.63 kB │ gzip: 126.13 kB
+@web-games/chess build: 
+@web-games/floodplain-dispatch build: ✓ built in 242ms
+@web-games/chess build: [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by src/online/net/firebase-identity.ts but also statically imported by src/native/appIcon.ts, ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ..., dynamic import will not move module into another chunk.
+@web-games/chess build: 
+@web-games/chess build: ✓ built in 288ms
+@web-games/lost-parcel-desk build: dist/index.html                   0.99 kB │ gzip:  0.53 kB
+@web-games/lost-parcel-desk build: dist/assets/index-CE4hH0k-.css   17.10 kB │ gzip:  4.15 kB
+@web-games/lost-parcel-desk build: dist/assets/web-P03zgTfR.js       0.36 kB │ gzip:  0.24 kB
+@web-games/lost-parcel-desk build: dist/assets/web-DyIKb5BS.js       0.84 kB │ gzip:  0.40 kB
+@web-games/lost-parcel-desk build: dist/assets/web-B0_HKtc0.js       0.89 kB │ gzip:  0.46 kB
+@web-games/lost-parcel-desk build: dist/assets/web-FqXA1z-S.js       1.05 kB │ gzip:  0.34 kB
+@web-games/lost-parcel-desk build: dist/assets/web-D2aMc6iP.js       1.19 kB │ gzip:  0.54 kB
+@web-games/lost-parcel-desk build: dist/assets/index-GnQ8QI9V.js   218.66 kB │ gzip: 74.75 kB
+@web-games/lost-parcel-desk build: 
+@web-games/lost-parcel-desk build: ✓ built in 223ms
+@web-games/dress-rehearsal build: Exited with code 0
+@web-games/floodplain-dispatch build: Exited with code 0
+@web-games/lost-parcel-desk build: Exited with code 0
+@web-games/chess build: Exited with code 0
+exit=0
+$ bun test --max-concurrency=1 scripts/games
+bun test v1.4.3 (c6da4a4d3)
+
+scripts/games/codegen.test.ts:
+Game registry unchanged (6 Flutter entries) at /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-native/games/packages/platform_core/lib/src/generated/game_app_registry.dart
+ 9 |   "../../apps-native/games/packages/platform_core/lib/src/generated/game_app_registry.dart",
+10 | );
+11 | 
+12 | test("generated Dart registry is formatter-stable", () => {
+13 |   generateRegistry();
+14 |   execFileSync("dart", ["format", "--output=none", "--set-exit-if-changed", registryPath]);
+       ^
+error: Executable not found in $PATH: "dart"
+      at execFileSync (node:child_process:303:14)
+      at <anonymous> (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/scripts/games/codegen.test.ts:14:3)
+(fail) generated Dart registry is formatter-stable [9.12ms]
+Game registry unchanged (6 Flutter entries) at /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-native/games/packages/platform_core/lib/src/generated/game_app_registry.dart
+
+scripts/games/generate.test.ts:
+18 | import { renderGeneratedIconSync } from "./icons";
+19 | import { generateXcodeProject, writeProjectSpec } from "./xcodegen";
+20 | 
+21 | export function generateGame(options: GenerateOptions): void {
+22 |   validateGenerateOptions(options);
+23 |   execFileSync(
+       ^
+error: Executable not found in $PATH: "flutter"
+      at execFileSync (node:child_process:303:14)
+      at generateGame (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/scripts/games/generate.ts:23:3)
+      at <anonymous> (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/scripts/games/generate.test.ts:13:5)
+(fail) generic generator keeps debug and production native identities separate [1.11ms]
+
+scripts/games/registry-web.test.ts:
+SKIP city_drive uses the web engine: use `bun run city-drive:build`, `bun run city-drive:cap:sync` or `bun run city-drive:android:debug` (Flutter games:* commands do not apply).
+SKIP lantern_loops uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/lantern-loops cap:sync` (Flutter games:* commands do not apply).
+SKIP floodplain_dispatch uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/floodplain-dispatch cap:sync` (Flutter games:* commands do not apply).
+SKIP cloud_observatory uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/cloud-observatory cap:sync` (Flutter games:* commands do not apply).
+SKIP the_last_window uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/the-last-window cap:sync` (Flutter games:* commands do not apply).
+SKIP dress_rehearsal uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/dress-rehearsal cap:sync` (Flutter games:* commands do not apply).
+SKIP lost_parcel_desk uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/lost-parcel-desk cap:sync` (Flutter games:* commands do not apply).
+SKIP chess uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/chess cap:sync` (Flutter games:* commands do not apply).
+SKIP solitaire uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/solitaire cap:sync` (Flutter games:* commands do not apply).
+city_drive uses the web engine: use `bun run city-drive:build`, `bun run city-drive:cap:sync` or `bun run city-drive:android:debug` (Flutter games:* commands do not apply).
+ 9 | const fixturePath = join(import.meta.dir, "parity_fixture.json");
+10 | 
+11 | function run(command: string, args: string[], cwd: string): string {
+12 |   const result = spawnSync(command, args, { cwd, encoding: "utf8" });
+13 |   if (result.status !== 0) {
+14 |     throw new Error(`${command} ${args.join(" ")} failed: ${result.stderr || result.stdout}`);
+                   ^
+error: dart run -DREPLAY_FIXTURE_B64=eyJzZWVkIjoxMjM0NSwibW92ZXMiOlsibGVmdCIsInVwIiwicmlnaHQiLCJkb3duIiwibGVmdCJdfQ== bin/replay_fixture.dart failed: undefined
+      at run (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/scripts/games/parity.ts:14:15)
+      at main (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/scripts/games/parity.ts:49:25)
+      at /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/scripts/games/parity.ts:89:1
+
+Bun v1.4.3 (macOS arm64)
+
+scripts/games/parity.test.ts:
+ 6 |   const script = resolve(import.meta.dir, "parity.ts");
+ 7 |   const result = spawnSync("bun", [script], {
+ 8 |     cwd: resolve(import.meta.dir, "../.."),
+ 9 |     stdio: "inherit",
+10 |   });
+11 |   expect(result.status).toBe(0);
+                             ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/scripts/games/parity.test.ts:11:25)
+(fail) checked-in Dart VM and compiled JS replay fixture stays in parity [19.37ms]
+
+scripts/games/cli.test.ts:
+NOT RUN: Android release APK signing is unavailable: missing ANDROID_KEYSTORE_PATH, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, ANDROID_STORE_PASSWORD.
+
+ 154 pass
+ 3 fail
+ 826 expect() calls
+Ran 157 tests across 26 files. [2.65s]
+exit=1
+
+NOTE: the 3 failures in scripts/games (dart/flutter not installed on this machine) are environmental and unrelated to solitaire; the baseline ran registry-web and web-games-ci-workflow only.
+city_drive uses the web engine: use `bun run city-drive:build`, `bun run city-drive:cap:sync` or `bun run city-drive:android:debug` (Flutter games:* commands do not apply).
+
+ 37 pass
+ 0 fail
+ 403 expect() calls
+Ran 37 tests across 3 files. [2.02s]
