@@ -3,7 +3,7 @@ import { render } from "preact";
 import { act } from "preact/test-utils";
 import { App } from "../src/app/App";
 import type { AppEnv } from "../src/app/AppContext";
-import { createEnv } from "../src/app/env";
+import { createEnv, type EnvOptions } from "../src/app/env";
 
 export const FIXED_NOW = Date.UTC(2026, 11, 13, 12, 0, 0);
 
@@ -24,6 +24,7 @@ export interface MountOptions {
   readonly random?: () => number;
   readonly onboardingDone?: boolean;
   readonly settings?: Record<string, unknown>;
+  readonly createOnline?: EnvOptions["createOnline"];
 }
 
 export const mount = async (options: MountOptions = {}): Promise<Mounted> => {
@@ -40,6 +41,7 @@ export const mount = async (options: MountOptions = {}): Promise<Mounted> => {
     now: () => options.now ?? FIXED_NOW,
     random: options.random ?? (() => 0.5),
     systemReducedMotion: () => true,
+    ...(options.createOnline ? { createOnline: options.createOnline } : {}),
   });
   const host = document.createElement("div");
   document.body.append(host);

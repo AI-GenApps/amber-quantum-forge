@@ -20,6 +20,8 @@ export type Routes = {
   settings: undefined;
   howto: { readonly variant: VariantId } | undefined;
   credits: undefined;
+  account: undefined;
+  leaderboard: { readonly variant: VariantId; readonly date: string } | undefined;
 };
 
 export type RouteName = keyof Routes;

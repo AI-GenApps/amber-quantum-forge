@@ -20,9 +20,16 @@ const start = async (): Promise<void> => {
     void env.profile.flush();
     void env.audio.suspend();
   });
-  lifecycle.onResume(() => void env.audio.resume());
+  lifecycle.onResume(() => {
+    void env.audio.resume();
+    env.online.resume();
+  });
+  // Back on the network: send queued daily results and sync. Does nothing while online is off.
+  window.addEventListener("online", () => env.online.resume());
   env.audio.installUnlock(document);
   if (root) render(<App env={env} />, root);
+  // After the first paint, so a slow or missing network never delays the table.
+  void env.online.start();
 };
 
 void start();

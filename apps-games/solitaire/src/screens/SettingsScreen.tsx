@@ -2,7 +2,6 @@ import { Button, Modal, Screen, Toggle } from "@web-games/kit";
 import { HINT_LEVELS, type HintLevel, type SaveSettings } from "@web-games/solitaire-core";
 import { useState } from "preact/hooks";
 import { useEnv } from "../app/AppContext";
-import { FEATURES } from "../app/features";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { Segmented } from "../components/Segmented";
 import { useProfile } from "../state/profile";
@@ -85,9 +84,16 @@ export function SettingsScreen() {
           {toggle("High contrast", "highContrast")}
           {toggle("Reduce motion", "reducedMotion")}
         </section>
-        {FEATURES.account ? (
-          <section class="panel" aria-label="Account">
-            <h2>Account</h2>
+        {env.online.configured ? (
+          <section class="panel" aria-label="Online">
+            <h2>Online</h2>
+            <p class="muted">
+              Optional: cloud save, daily leaderboards and an account. The game works fully without
+              it.
+            </p>
+            <Button variant="secondary" fullWidth onClick={() => env.router.push("account")}>
+              Online account and cloud save
+            </Button>
           </section>
         ) : null}
         <section class="panel" aria-label="About">
@@ -112,6 +118,7 @@ export function SettingsScreen() {
         <p>
           Statistics, stars, daily streaks, unlocked items and saved games on this device are
           removed.
+          {env.online.enabled() ? " Your cloud copy is replaced too the next time you sync." : ""}
         </p>
         <div class="menu-actions">
           <Button
@@ -119,7 +126,7 @@ export function SettingsScreen() {
             fullWidth
             onClick={() => {
               setReset(false);
-              void env.profile.reset();
+              void env.profile.reset().then(() => env.online.sync.sync("erase"));
             }}
           >
             Erase everything

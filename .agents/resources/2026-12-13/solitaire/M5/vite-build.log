@@ -1,0 +1,35 @@
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 217 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                 0.75 kB │ gzip:  0.45 kB
+dist/assets/back-moth-wing-D-QYSfgO.webp       28.62 kB
+dist/assets/icon-foreground-C7hOHjq_.webp      29.31 kB
+dist/assets/table-plum-velvet-odcHo_Wa.webp    30.27 kB
+dist/assets/daily-medallion-BW4wPCe2.webp      31.79 kB
+dist/assets/tile-freecell-DwIWGATO.webp        33.59 kB
+dist/assets/back-constellation-CHYIwPKg.webp   40.73 kB
+dist/assets/tile-klondike-DoiF23ZS.webp        44.98 kB
+dist/assets/back-brass-lattice-oWIphOSO.webp   47.11 kB
+dist/assets/tile-spider-ymqeHkTi.webp          48.66 kB
+dist/assets/table-slate-linen-DBhqr8H6.webp    52.65 kB
+dist/assets/back-tidepool-D2CYZP_K.webp        55.96 kB
+dist/assets/table-lamplit-teal-BFekUc_y.webp   59.00 kB
+dist/assets/key-art-C8RWdA3b.webp             132.60 kB
+dist/assets/index-BQiT_b_T.css                 18.54 kB │ gzip:  4.69 kB
+dist/assets/web-DWid5Hp7.js                     0.36 kB │ gzip:  0.25 kB
+dist/assets/index.esm-VEg071BK.js               0.69 kB │ gzip:  0.38 kB
+dist/assets/web-Dz9ezR7A.js                     0.84 kB │ gzip:  0.40 kB
+dist/assets/web-Bl8GWaW9.js                     0.89 kB │ gzip:  0.45 kB
+dist/assets/esm-DEoR___f.js                     0.96 kB │ gzip:  0.56 kB
+dist/assets/web-D2qotkn5.js                     1.05 kB │ gzip:  0.34 kB
+dist/assets/web-BrYBSDrv.js                     1.19 kB │ gzip:  0.54 kB
+dist/assets/web-BDH9JHJG.js                    14.53 kB │ gzip:  3.07 kB
+dist/assets/index.esm-DdmYeR2y.js              30.22 kB │ gzip:  9.77 kB
+dist/assets/index.esm-2ezi4l-T.js             125.23 kB │ gzip: 35.60 kB
+dist/assets/index-CqPLYXNB.js                 203.86 kB │ gzip: 71.66 kB
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by src/online/net/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+
+✓ built in 118ms

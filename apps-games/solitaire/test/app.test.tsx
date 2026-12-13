@@ -256,20 +256,29 @@ describe("offline guarantee", () => {
     expect(calls).toEqual([]);
   });
 
-  it("ships no network client in the source tree", async () => {
+  it("keeps every network client inside src/online and loads Firebase lazily", async () => {
     const { readdirSync, readFileSync, statSync } = await import("node:fs");
-    const { join } = await import("node:path");
+    const { join, relative } = await import("node:path");
     const walk = (dir: string): string[] =>
       readdirSync(dir).flatMap((name) => {
         const full = join(dir, name);
         return statSync(full).isDirectory() ? walk(full) : [full];
       });
-    const files = walk(join(__dirname, "..", "src")).filter((f) => /\.(ts|tsx)$/.test(f));
-    const offenders = files.filter((f) =>
-      /\bfetch\(|new WebSocket|XMLHttpRequest|firebase|from "@repo\/|navigator\.sendBeacon/.test(
-        readFileSync(f, "utf8"),
-      ),
+    const root = join(__dirname, "..", "src");
+    const files = walk(root).filter((f) => /\.(ts|tsx)$/.test(f));
+    const inOnline = (f: string): boolean => relative(root, f).startsWith("online/");
+    const offenders = files.filter(
+      (f) =>
+        !inOnline(f) &&
+        /\bfetch\(|new WebSocket|XMLHttpRequest|firebase|from "@repo\/|navigator\.sendBeacon/.test(
+          readFileSync(f, "utf8"),
+        ),
     );
     expect(offenders).toEqual([]);
+    // The Firebase SDKs are only ever imported dynamically (type imports are erased), so offline play never loads them.
+    const staticFirebase = files.filter((f) =>
+      /^import (?!type\b)[^;]*from "(firebase|@capacitor-firebase)/m.test(readFileSync(f, "utf8")),
+    );
+    expect(staticFirebase).toEqual([]);
   });
 });

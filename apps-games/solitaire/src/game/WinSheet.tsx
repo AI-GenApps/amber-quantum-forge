@@ -1,5 +1,6 @@
 import { Button, Sheet, StarRating } from "@web-games/kit";
 import { MEDALLIONS } from "@web-games/solitaire-core";
+import { DailyRank } from "../online/screens/DailyRank";
 import { formatTime, type WinSummary } from "./engine";
 
 export interface WinSheetProps {
@@ -67,6 +68,9 @@ export function WinSheet({
           Daily streak: {summary.streak} {summary.streak === 1 ? "day" : "days"}
           {medallionName ? `. ${medallionName} medallion earned.` : ""}
         </p>
+      ) : null}
+      {summary.daily?.kind === "daily" && summary.dailyDate ? (
+        <DailyRank date={summary.dailyDate} variant={summary.variant} />
       ) : null}
       {summary.daily?.kind === "archive" ? (
         <p class="win-daily">Archive deal solved. Archive wins do not extend the streak.</p>

@@ -76,6 +76,7 @@ export const abandonGame = (save: SolitaireSave, variant: VariantId): SolitaireS
 };
 
 export interface WinSummary {
+  readonly variant: VariantId;
   readonly moves: number;
   readonly seconds: number;
   readonly score: number;
@@ -137,6 +138,7 @@ export const applyWin = (
   return {
     save: next,
     summary: {
+      variant,
       moves: state.moves,
       seconds: input.seconds,
       score: state.score,

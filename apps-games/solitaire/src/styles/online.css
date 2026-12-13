@@ -1,0 +1,116 @@
+/* Optional online screens: account, cloud save, leaderboard. */
+.social-stack {
+  gap: 8px;
+}
+
+.social {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.social:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.social-apple {
+  background: #000;
+  color: #fff;
+  border-color: #fff;
+}
+
+.social-google {
+  background: #fff;
+  color: #1f1f1f;
+  border-color: #747775;
+}
+
+.error-text {
+  margin: 0;
+  color: var(--wg-color-danger);
+}
+
+.name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+
+.check-row input {
+  width: 22px;
+  height: 22px;
+}
+
+.board-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.board-list--you {
+  border-top: 2px dashed var(--wg-color-border);
+  padding-top: 8px;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: 2.4rem 1fr auto auto;
+  gap: 8px;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--table-base);
+}
+
+.board-row--you {
+  outline: 2px solid var(--sol-brass);
+}
+
+.board-rank {
+  font-weight: 700;
+}
+
+.board-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.board-time,
+.board-moves {
+  color: var(--wg-color-text-muted);
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 420px) {
+  .board-row {
+    grid-template-columns: 2rem 1fr auto;
+  }
+
+  .board-time {
+    display: none;
+  }
+}

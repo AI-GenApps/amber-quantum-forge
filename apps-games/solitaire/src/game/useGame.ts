@@ -5,6 +5,7 @@ import {
   canUndo,
   useHint as consumeHint,
   dateFromUtcMs,
+  encodeMoves,
   hint as findHint,
   type Hint,
   hiddenCount,
@@ -12,6 +13,7 @@ import {
   isWon,
   type Move,
   nextAutoMove,
+  optionsKey,
   playMove,
   redo,
   restart,
@@ -156,6 +158,20 @@ export const useGame = (params: GameParams): GameController => {
         today: dateFromUtcMs(env.now()),
       });
       env.profile.update(() => result.save);
+      // Optional online: queue a daily win for the leaderboard and sync the save. Fire and forget.
+      env.online.gameWon(
+        dailyDate === null
+          ? null
+          : {
+              date: dailyDate,
+              variant: done.state.options.variant,
+              moves: encodeMoves(done.log),
+              moveCount: done.log.length,
+              seconds: secondsRef.current,
+              seed: done.deal.seed,
+              optionsKey: optionsKey(done.deal.options),
+            },
+      );
       setWon(result.summary);
       setCelebrating(true);
       env.feedback.fire("win");

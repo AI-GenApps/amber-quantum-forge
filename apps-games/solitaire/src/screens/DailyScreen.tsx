@@ -18,6 +18,7 @@ import { ArtImage } from "../art/ArtImage";
 import { MedallionFallback } from "../art/fallbacks";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { optionsLabel, VARIANT_NAMES } from "../copy";
+import { DailyRank } from "../online/screens/DailyRank";
 import { useProfile } from "../state/profile";
 
 interface Pending {
@@ -117,6 +118,7 @@ export function DailyScreen() {
                     <p class="muted">
                       {daily ? optionsLabel(daily.deal.options) : "Not available"}
                     </p>
+                    <DailyRank date={formatDate(today)} variant={variant} />
                   </div>
                   {result ? <StarRating value={result.stars} /> : null}
                   <Button
@@ -131,6 +133,11 @@ export function DailyScreen() {
             })}
           </ul>
         </section>
+        {env.online.configured ? (
+          <Button variant="secondary" fullWidth onClick={() => env.router.push("leaderboard")}>
+            Daily leaderboards
+          </Button>
+        ) : null}
         <section aria-label="Archive">
           <button
             type="button"

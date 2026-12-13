@@ -4,6 +4,8 @@ import { LiveRegion } from "../a11y/LiveRegion";
 import { artUrl, tableSlot } from "../art/slots";
 import { GlyphSprite } from "../cards/glyphs";
 import { GameScreen } from "../game/GameScreen";
+import { AccountScreen } from "../online/screens/AccountScreen";
+import { LeaderboardScreen } from "../online/screens/LeaderboardScreen";
 import { CollectionScreen } from "../screens/CollectionScreen";
 import { CreditsScreen } from "../screens/CreditsScreen";
 import { DailyScreen } from "../screens/DailyScreen";
@@ -42,6 +44,10 @@ function Screens({ entry, serial }: { entry: Entry; serial: number }) {
       return <HowToScreen variant={entry.params?.variant} />;
     case "credits":
       return <CreditsScreen />;
+    case "account":
+      return <AccountScreen />;
+    case "leaderboard":
+      return <LeaderboardScreen variant={entry.params?.variant} date={entry.params?.date} />;
     default:
       return <HomeScreen />;
   }

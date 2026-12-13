@@ -36,4 +36,5 @@ every decision or number change is updated here in the same commit as the code. 
 | Art | Card faces, pips and court cards are drawn in SVG by code. Generated art only for icon, card backs, table backdrops, key art, variant tiles, daily medallion and feature graphic, each with a code-drawn fallback |
 | Epic | [`tasks/epics/28-web-solitaire`](../../../tasks/epics/28-web-solitaire/STATUS.md) |
 | Shared kit | [`.agents/games/web-games-kit/`](../web-games-kit/README.md) |
-| Status (2026-12-13) | M1 (scaffold, registry, CI, plan, knowledge base, brand and art direction) built |
+| Status (2026-12-13) | M1 (scaffold, registry, CI, plan, knowledge base, brand and art direction), M2 (core), M3 (offline app), M4 (backend) and M5 (online client: opt-in account, linking, cloud save, daily leaderboard, deletion) built |
+| Online env | `apps-games/solitaire/.env.example`: `VITE_API_BASE_URL`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, dev-only `VITE_ONLINE_FAKE_AUTH` |

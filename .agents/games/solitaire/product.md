@@ -93,14 +93,45 @@ information carried by colour alone (suit glyphs always shown), left-handed layo
 
 ## Online layer (optional, never blocks play)
 
-- Firebase anonymous guest on first online action; Apple or Google linking upgrades the guest in place
-  (pattern of `apps-games/chess/src/online/net/firebase-identity.ts`).
-- API JWT exchange as for chess (`POST /api/auth/exchange`).
-- Cloud save sync: last-writer-wins per record with a version stamp; local save remains the source on
-  conflict ties; sync is off until the player signs in or confirms.
-- Daily-deal leaderboard: score is a function of time and moves, server-validated by replaying the move
-  log with the core.
-- In-app account deletion for every player, guest or linked.
+Code: `apps-games/solitaire/src/online/`. Backend contract: `docs-internal/architecture/solitaire-online.md`.
+
+- **Off by default and invisible without config.** The online screens exist only when the build has a
+  backend and a way to sign in (`VITE_FIREBASE_*` all set, or the dev-only fake sign-in). Without them
+  Settings shows no online entry, the Daily screen no leaderboard button, and nothing touches the
+  network. Even when configured, no request is made and no Firebase code is loaded until the player taps
+  "Turn on online features" (or signs in) on the Online account screen, which first says what is sent.
+- **Identity** (copied and adapted from chess, `online/net/firebase-identity.ts`): Firebase anonymous
+  guest, then Sign in with Apple or Google by linking the credential to the same Firebase user (same uid),
+  native sheets through `@capacitor-firebase/authentication` with `skipNativeAuth`, popups on the web.
+  A credential that already belongs to another account offers "Switch account" or "Stay a guest"; adding a
+  second login that belongs to another account ends in "taken" and merges nothing. Then
+  `POST /api/auth/exchange` for the API JWT (refreshed before it ends; a still-valid token survives an
+  offline refresh).
+- **Account screen**: display name (2 to 20 characters, same rule as the server, checked before the
+  request), guest or "Saved with Apple/Google", add the other login, sign out (keeps the games on the
+  device), cloud save status with "Sync now", link to the leaderboards, delete account (two steps, with an
+  optional "also erase my progress on this device"; by default the offline progress stays).
+- **Cloud save** (offline-first): the local save is the source of truth. Sync runs after the player turns
+  online on, on app start, on resume or when the network returns, after every finished game and on
+  "Sync now"; one at a time; it never throws and never waits on play. It follows the M4 contract:
+  `PUT /save` with `baseRevision`, a `409` carries the server copy, the client merges and retries on the
+  server revision (up to 4 rounds). Progress that only grows (statistics by max or min, stars by union and
+  best, daily results, streak and medallions) is always merged automatically. Settings and the game in
+  progress of a variant follow a three-way rule against the copy seen at the last sync: only one side
+  changed means that side wins (so a game finished on one device is not resurrected by the other), the
+  same game with more moves wins, and two different unfinished games ask the player "Keep this device" or
+  "Keep the cloud copy" (progress is merged either way). A cloud save from a newer app version is never
+  overwritten ("app outdated"). "Erase all progress" is sent to the cloud on the next sync.
+- **Daily leaderboard**: a win of the certified daily deal of a UTC day is queued with its encoded move
+  list and the elapsed time (raised to the server's plausibility floor of 50 ms per move), sent at once
+  when online and kept in a persistent queue otherwise; retried on resume, when the network returns, on
+  "Send now" and on a timer (30 s doubling to 5 min). A `409` (already sent) counts as sent; a `400/422`
+  (too old, rejected) drops the entry; the first win of a deal is the one that counts. The server replays
+  the moves with the core, so the move count and score are exact. The leaderboard screen shows the top 20
+  per variant for today or yesterday, the caller's own row with its rank even outside the top, a total, an
+  offline state with "Try again" and the last list it loaded when the network drops.
+- In-app account deletion for guests and linked players (`DELETE /account`, then local online state,
+  Firebase user and queued results are cleared).
 - Migrations are additive only. No existing table or column is altered or dropped.
 
 ## Budgets (same as chess unless changed)

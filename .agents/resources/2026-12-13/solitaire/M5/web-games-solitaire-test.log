@@ -1,0 +1,13 @@
+@web-games/solitaire test: 
+@web-games/solitaire test:  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/solitaire
+@web-games/solitaire test: 
+@web-games/solitaire test: 
+@web-games/solitaire test:  Test Files  18 passed (18)
+@web-games/solitaire test:       Tests  219 passed (219)
+@web-games/solitaire test:    Start at  15:59:38
+@web-games/solitaire test:    Duration  6.14s (tests 41%, environment 39%, transform 12%, import 7%)
+@web-games/solitaire test: 
+@web-games/solitaire test:     Isolate  18 workers spawned · ~596ms startup each (spawn + environment, per file)
+@web-games/solitaire test:              at least ~379ms faster with isolate: false — reuses workers across files instead of one per file
+@web-games/solitaire test: 
+@web-games/solitaire test: Exited with code 0
