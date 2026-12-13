@@ -17,7 +17,7 @@ export interface SavedRun {
   readonly undosLeft: number;
 }
 
-export type DailyStatus = "playing" | "finished" | "gave-up";
+type DailyStatus = "playing" | "finished" | "gave-up";
 
 /** The one attempt at a day's board. `date` is a UTC `YYYY-MM-DD`. */
 export interface DailyRecord {
@@ -55,7 +55,7 @@ export interface AppSave {
   readonly onboarded: boolean;
 }
 
-export const emptyStats = (): Stats => ({
+const emptyStats = (): Stats => ({
   moves: 0,
   merges: 0,
   wins: 0,

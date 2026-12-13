@@ -2,7 +2,7 @@ import type { Haptics } from "@web-games/kit";
 import type { ViewSettings } from "../state/settings";
 import type { Sfx } from "./sfx";
 
-export type FeedbackEvent =
+type FeedbackEvent =
   | { readonly type: "slide" }
   | { readonly type: "merge"; readonly tier: number; readonly catalyst: boolean }
   | { readonly type: "discover" }

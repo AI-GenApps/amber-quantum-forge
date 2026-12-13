@@ -45,4 +45,4 @@ export const sceneArtUrl = (
 ): string | null => files.get(SCENE_SLOTS[id].file) ?? null;
 
 /** Every bundled art url, for preloading at boot. */
-export const bundledArtUrls = (): string[] => [...urlByFile.values()];
+const bundledArtUrls = (): string[] => [...urlByFile.values()];

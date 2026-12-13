@@ -19,7 +19,7 @@ import { createAppStore } from "../state/store";
 import type { AppEnv } from "./AppContext";
 import type { Routes } from "./routes";
 
-export const STORAGE_ID = "element-forge";
+const STORAGE_ID = "element-forge";
 
 export interface EnvOptions {
   readonly adapter?: StorageAdapter;

@@ -11,10 +11,10 @@ import {
 import { t } from "../strings";
 
 /** "row 2, column 3" for a cell index. */
-export const cellName = (cell: number): string =>
+const cellName = (cell: number): string =>
   t("a11y.cell", { row: Math.floor(cell / BOARD_SIZE) + 1, col: (cell % BOARD_SIZE) + 1 });
 
-export const elementName = (tier: number): string => ELEMENTS[tier]?.name ?? "";
+const elementName = (tier: number): string => ELEMENTS[tier]?.name ?? "";
 
 const DIRECTION_NAMES: Readonly<Record<number, string>> = {
   [UP]: t("dir.up"),
@@ -23,7 +23,7 @@ const DIRECTION_NAMES: Readonly<Record<number, string>> = {
   [LEFT]: t("dir.left"),
 };
 
-export const directionName = (direction: number): string => DIRECTION_NAMES[direction] ?? "";
+const directionName = (direction: number): string => DIRECTION_NAMES[direction] ?? "";
 
 /** The accessible name of a tile for its value (1..12 a material, 13 the catalyst) and cell. */
 export const tileLabel = (value: number, cell: number): string =>

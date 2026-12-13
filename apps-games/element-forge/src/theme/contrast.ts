@@ -13,8 +13,8 @@ export const contrastRatio = (a: string, b: string): number => {
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
 };
 
-export const DARK_INK = "#000000";
-export const LIGHT_INK = "#FFFFFF";
+const DARK_INK = "#000000";
+const LIGHT_INK = "#FFFFFF";
 
 /** The better of dark and light text on a fill: always at least 4.5:1 for any fill. */
 export const inkFor = (fill: string): string =>

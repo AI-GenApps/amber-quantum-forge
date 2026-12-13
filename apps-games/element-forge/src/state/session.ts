@@ -16,7 +16,7 @@ import type { SavedRun } from "./types";
 export type Mode = "classic" | "daily";
 
 /** Undos per game: the daily board has none, so a reload can never be used to retry a move. */
-export const undosFor = (mode: Mode): number => (mode === "daily" ? 0 : UNDO_LIMIT);
+const undosFor = (mode: Mode): number => (mode === "daily" ? 0 : UNDO_LIMIT);
 
 /** A game being played: the mode, the UTC date of a daily board, and the core's `Run`. */
 export interface Session {

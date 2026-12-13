@@ -2,17 +2,9 @@
  * Sounds synthesised with the Web Audio API: short tones, so the app ships no audio files and no
  * licences. Without an `AudioContext`, or with sound off, every call does nothing.
  */
-export type SfxName =
-  | "slide"
-  | "merge"
-  | "bigMerge"
-  | "catalyst"
-  | "discover"
-  | "win"
-  | "over"
-  | "tap";
+type SfxName = "slide" | "merge" | "bigMerge" | "catalyst" | "discover" | "win" | "over" | "tap";
 
-export interface OscillatorLike {
+interface OscillatorLike {
   type: string;
   readonly frequency: { value: number; setValueAtTime(value: number, time: number): unknown };
   connect(destination: unknown): unknown;
@@ -20,7 +12,7 @@ export interface OscillatorLike {
   stop(when?: number): void;
 }
 
-export interface GainLike {
+interface GainLike {
   readonly gain: {
     value: number;
     setValueAtTime(value: number, time: number): unknown;
@@ -55,7 +47,7 @@ const note = (
 ): Note => ({ at, hz, length, wave, volume });
 
 /** The notes of each sound; `merge` rises with the tier of what was forged. */
-export const notesFor = (name: SfxName, tier = 0): readonly Note[] => {
+const notesFor = (name: SfxName, tier = 0): readonly Note[] => {
   const base = 330 * 2 ** (Math.min(Math.max(tier, 0), 11) / 12);
   switch (name) {
     case "slide":

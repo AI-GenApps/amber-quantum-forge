@@ -2,7 +2,7 @@ import { defineStrings } from "@web-games/kit";
 import { GAME_TAGLINE, GAME_TITLE } from "./brand";
 
 /** Every user-facing sentence of the app. English only. */
-export const strings = defineStrings({
+const strings = defineStrings({
   "app.title": GAME_TITLE,
   "app.tagline": GAME_TAGLINE,
   "boot.loading": "Lighting the forge...",
