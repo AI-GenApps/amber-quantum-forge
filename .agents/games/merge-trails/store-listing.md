@@ -7,7 +7,7 @@ No store submission happens in build mode (owner decision 2026-12-13).
 
 | Field | Answer |
 |---|---|
-| App name | **Merge Trails** (working name; three original candidates are proposed in G1 and confirmed by the owner, see `open-questions.md`) |
+| App name | **Merge Trails** (working name; three original candidates proposed in G1: Cairnfall, Frostpath Puzzles, Mosswick Trails; the owner confirms, see `open-questions.md` Q1) |
 | Package / bundle id | `app.w3dev.mergetrails` |
 | Developer name / account | TBD (human, at submission) |
 | Default language | English (United States) |

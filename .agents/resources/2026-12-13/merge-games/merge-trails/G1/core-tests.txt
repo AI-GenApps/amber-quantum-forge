@@ -1,0 +1,9 @@
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-merge-trails/apps-games/merge-trails-core
+
+
+ Test Files  9 passed (9)
+      Tests  227 passed (227)
+   Start at  15:14:31
+   Duration  13.97s (tests 93%, transform 6%, import 1%)
+

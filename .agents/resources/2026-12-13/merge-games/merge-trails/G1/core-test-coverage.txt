@@ -1,0 +1,28 @@
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-merge-trails/apps-games/merge-trails-core
+      Coverage enabled with v8
+
+
+ Test Files  9 passed (9)
+      Tests  227 passed (227)
+   Start at  15:13:08
+   Duration  18.54s (tests 97%, transform 2%, import 1%)
+
+ % Coverage report from v8
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------|---------|----------|---------|---------|-------------------
+All files        |   99.57 |    98.79 |     100 |   99.73 |                   
+ src             |   99.75 |    99.11 |     100 |    99.7 |                   
+  daily-board.ts |   97.22 |       50 |     100 |   96.77 | 54                
+  game.ts        |     100 |    97.22 |     100 |     100 | 106               
+ src/levels      |   98.14 |    95.45 |     100 |     100 |                   
+  index.ts       |   94.44 |     87.5 |     100 |     100 | 31                
+-----------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 99.57% ( 466/468 )
+Branches     : 98.79% ( 246/249 )
+Functions    : 100% ( 86/86 )
+Lines        : 99.73% ( 380/381 )
+================================================================================
