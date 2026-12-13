@@ -13,6 +13,11 @@ export const GAME_IDS = [
   "dress_rehearsal",
   "lost_parcel_desk",
   "chess",
+  "tide_tiles",
+  "hex_hive",
+  "drop_fuse",
+  "merge_trails",
+  "element_forge",
 ] as const;
 
 export type GameId = (typeof GAME_IDS)[number];

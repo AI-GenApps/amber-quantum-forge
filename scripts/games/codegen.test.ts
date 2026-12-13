@@ -31,6 +31,11 @@ test("generated Dart registry excludes web games and is left untouched when unch
     "dress_rehearsal",
     "lost_parcel_desk",
     "chess",
+    "tide_tiles",
+    "hex_hive",
+    "drop_fuse",
+    "merge_trails",
+    "element_forge",
   ]) {
     expect(after).not.toContain(id);
   }
