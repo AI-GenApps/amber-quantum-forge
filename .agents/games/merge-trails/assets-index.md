@@ -34,3 +34,14 @@ Art motif for prompts: a glossy green tile on a forest trail with a thin ice cra
 ## Fonts and audio
 
 TBD in G2 and G3: OFL fonts bundled as woff2 with their `OFL.txt`; audio CC0 only, source URL, licence and SHA-256 recorded here.
+
+## G2 (offline client)
+
+| What | Path |
+|---|---|
+| Board, tile tracking, input | `apps-games/merge-trails/src/board/` |
+| Session, snapshot (resume) and daily rule | `apps-games/merge-trails/src/model/`, `src/save/`, `src/game/open.ts` |
+| Screens | `apps-games/merge-trails/src/screens/`, `src/game/`, `src/howto/`, `src/onboarding/` |
+| Art slots (code-drawn fallbacks; G5 files go in `src/art/files/`) | `apps-games/merge-trails/src/art/slots.ts` |
+| Synthesised sound | `apps-games/merge-trails/src/audio/synth.ts` |
+| Screenshots and layout audit (360, 430, landscape, tablet, desktop) | `.agents/resources/2026-12-13/merge-games/merge-trails/G2/` (`layout-audit.json`) |

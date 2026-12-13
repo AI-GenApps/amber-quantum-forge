@@ -1,0 +1,330 @@
+[
+  {
+    "label": "01-onboarding-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "02-home-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "03-levels-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "04-game-start-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "05-game-moving-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "06-game-after-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "07-menu-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "08-home-continue-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "09-resumed-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "phone errors",
+    "errors": [],
+    "externalRequests": []
+  },
+  {
+    "label": "10-daily-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "11-daily-game-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "12-daily-end-confirm-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "13-daily-result-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "14-daily-done-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "15-stats-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "16-settings-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "17-settings-contrast-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "18-howto-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "flow2 errors",
+    "errors": [],
+    "externalRequests": []
+  },
+  {
+    "label": "19-endless-colourblind-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "endless-hc errors",
+    "errors": [],
+    "externalRequests": []
+  },
+  {
+    "label": "20-home-landscape-740x360",
+    "docW": 740,
+    "winW": 740,
+    "appScrollW": 740,
+    "appClientW": 740,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "21-game-landscape-740x360",
+    "docW": 740,
+    "winW": 740,
+    "appScrollW": 740,
+    "appClientW": 740,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "landscape-740x360 errors",
+    "errors": [],
+    "externalRequests": []
+  },
+  {
+    "label": "20-home-tablet-820x1180",
+    "docW": 820,
+    "winW": 820,
+    "appScrollW": 820,
+    "appClientW": 820,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "21-game-tablet-820x1180",
+    "docW": 820,
+    "winW": 820,
+    "appScrollW": 820,
+    "appClientW": 820,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "tablet-820x1180 errors",
+    "errors": [],
+    "externalRequests": []
+  },
+  {
+    "label": "20-home-desktop-1280x800",
+    "docW": 1280,
+    "winW": 1280,
+    "appScrollW": 1280,
+    "appClientW": 1280,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "21-game-desktop-1280x800",
+    "docW": 1280,
+    "winW": 1280,
+    "appScrollW": 1280,
+    "appClientW": 1280,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "desktop-1280x800 errors",
+    "errors": [],
+    "externalRequests": []
+  },
+  {
+    "label": "20-home-phone-430x932",
+    "docW": 430,
+    "winW": 430,
+    "appScrollW": 430,
+    "appClientW": 430,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "21-game-phone-430x932",
+    "docW": 430,
+    "winW": 430,
+    "appScrollW": 430,
+    "appClientW": 430,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "phone-430x932 errors",
+    "errors": [],
+    "externalRequests": []
+  },
+  {
+    "label": "22-levels-unlocked-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "23-level-9-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "23-level-17-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "23-level-27-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "23-level-36-360",
+    "docW": 360,
+    "winW": 360,
+    "appScrollW": 360,
+    "appClientW": 360,
+    "small": [],
+    "overflow": false
+  },
+  {
+    "label": "level-ice errors",
+    "errors": [],
+    "externalRequests": []
+  }
+]
