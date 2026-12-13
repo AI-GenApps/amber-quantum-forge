@@ -1,8 +1,8 @@
 Chess no-data audit
 ===================
 
-Scope: apps-games/chess/src, apps-games/chess/public, index.html and apps-games/chess-engine/src
-(300 text files; binary fonts, audio and images are skipped).
+Scope: apps-games/chess/src, apps-games/chess/public and index.html
+(115 text files; binary fonts, audio and images are skipped).
 
 Network APIs searched for (case-sensitive substrings):
   fetch(
@@ -13,23 +13,16 @@ Network APIs searched for (case-sensitive substrings):
   navigator.geolocation
   importScripts
 
-Network API uses outside src/online/: 0
-
-Network API uses inside src/online/ (online play; API base and Firebase auth hosts only): 9
-  src/online/index.ts WebSocket
-  src/online/index.ts fetch(
-  src/online/net/auth.ts fetch(
-  src/online/net/connection.ts WebSocket
-  src/online/net/http.ts fetch(
-  src/online/net/training-api.ts fetch(
+Network API uses: 0
 
 Non-allowlisted URLs: 0
 
-Allowlisted URLs: 86
+Allowlisted URLs: 78
   attribution and licence URL printed as text (About screen, source records):
     http://creativecommons.org/publicdomain/zero/1.0/ (x5)
     https://creativecommons.org/publicdomain/zero/1.0/ (x1)
-    https://github.com/google/fonts/tree/main/ofl/${repoFolder} (x1)
+    https://github.com/google/fonts/tree/main/ofl/fraunces (x1)
+    https://github.com/google/fonts/tree/main/ofl/inter (x1)
     https://kenney.nl/assets/casino-audio (x1)
     https://kenney.nl/assets/impact-sounds (x1)
     https://kenney.nl/assets/interface-sounds (x1)
@@ -38,16 +31,12 @@ Allowlisted URLs: 86
     https://opengameart.org/content/calm-loop (x1)
   licence text file (never executed):
     http://creativecommons.org/publicdomain/zero/1.0/ (x21)
-    http://github.com/productiontype/Newsreader (x1)
     http://patreon.com/kenney/ (x2)
     http://request.kenney.nl (x4)
-    http://scripts.sil.org/OFL (x6)
+    http://scripts.sil.org/OFL (x1)
     http://support.kenney.nl (x5)
     http://twitter.com/KenneyNL (x2)
     https://creativecommons.org/publicdomain/zero/1.0/ (x2)
-    https://github.com/floriankarsten/space-grotesk (x1)
-    https://github.com/JetBrains/JetBrainsMono (x1)
-    https://github.com/NDISCOVER/Cinzel (x1)
     https://github.com/rsms/inter (x1)
     https://github.com/undercasetype/Fraunces (x1)
     https://kenney.nl/assets/casino-audio (x2)
@@ -61,16 +50,15 @@ Allowlisted URLs: 86
 
 Notes:
   Allowlisted URLs are printed as text on the About screen or sit in licence files; the app
-  never loads, opens or requests them, except the two Firebase auth hosts that src/online/config.ts
-  names (online play); every other URL is a plain-text credit.
-  Offline modes (computer, pass and play, puzzles, daily) make zero requests: test/online/offline.test.tsx.
+  never loads, opens or requests them.
   The shared kit loads the bundled audio files with a same-origin fetch of relative paths
   (apps-games/web-kit/src/audio/manager.ts); that is local file access, not network use, and the
   kit is outside this scan.
   Android manifest permissions: android.permission.INTERNET.
-  android.permission.INTERNET stays: online play needs it (.agents/games/chess/open-questions.md, Q14).
+  The Capacitor Android template declares android.permission.INTERNET; see
+  .agents/games/chess/open-questions.md (Q14).
 
 Scaffold dependencies: unchanged
-  dependencies and devDependencies of both packages equal the scaffold commit 859f19cb (only npm scripts, the online play packages firebase, @capacitor-firebase/authentication, @playwright/test and the first-party @web-games/chess-engine (depends only on chess-core; its source is scanned here) were added)
+  dependencies and devDependencies of both packages equal the scaffold commit 859f19cb (only npm scripts were added)
 
 Result: PASS
