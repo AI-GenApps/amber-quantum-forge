@@ -22,7 +22,7 @@ export interface OnlineOptions {
 }
 
 /** A daily board played to the end: the date and the core's encoded swipes. */
-export interface DailyResult {
+interface DailyResult {
   readonly date: string;
   readonly moves: string;
 }

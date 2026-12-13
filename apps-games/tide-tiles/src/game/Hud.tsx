@@ -19,14 +19,14 @@ export function StatBox({
   );
 }
 
-export const tideText = (view: GameView): string => {
+const tideText = (view: GameView): string => {
   const { state } = view;
   if (state.tide >= MAX_TIDE) return t("game.tideMax");
   const until = swipesUntilRise(state);
   return until === 1 ? t("game.tideInOne") : t("game.tideIn", { count: until });
 };
 
-export const depthText = (tide: number): string =>
+const depthText = (tide: number): string =>
   tide === 0
     ? t("game.tideDry")
     : tide === 1

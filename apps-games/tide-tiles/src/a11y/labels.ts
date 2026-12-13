@@ -13,7 +13,7 @@ import { t } from "../strings";
 export const tileName = (tier: number): string =>
   t(`tile.${Math.min(Math.max(tier, 1), MAX_TIER)}` as "tile.1");
 
-export const directionName = (move: Move): string =>
+const directionName = (move: Move): string =>
   t((["dir.up", "dir.right", "dir.down", "dir.left"] as const)[move]);
 
 export const cellLabel = (state: State, cell: number): string => {
@@ -32,7 +32,7 @@ export const cellLabel = (state: State, cell: number): string => {
   });
 };
 
-export const rowsLabel = (rows: number): string =>
+const rowsLabel = (rows: number): string =>
   rows === 1 ? t("say.rowsOne") : t("say.rowsMany", { rows });
 
 /** What a screen reader hears after one swipe. */
@@ -62,4 +62,4 @@ export const spokenSwipe = (
   return parts.join(" ");
 };
 
-export const isBigMerge = (tier: number): boolean => tier >= RECEDE_TIER;
+const isBigMerge = (tier: number): boolean => tier >= RECEDE_TIER;

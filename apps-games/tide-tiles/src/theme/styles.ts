@@ -5,8 +5,6 @@ import { screenCss } from "./styles-screens";
 
 const GAME_STYLE_ID = "tt-game-styles";
 
-export { HIT_SELECTOR };
-
 export const gameCss = `${baseCss}${boardCss}${screenCss}${gameLayoutCss}`;
 
 export interface StyleHost {
