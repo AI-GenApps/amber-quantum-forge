@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: "app.w3dev.elementforge",
   appName: "Element Forge",
   webDir: "dist",
-  backgroundColor: "#2A1410",
+  backgroundColor: "#1E1B1A",
   android: { webContentsDebuggingEnabled: false },
   ios: { contentInset: "never" },
   // Sign in with Apple needs no SDK; the Google trait keeps GoogleSignIn and drops the Facebook SDK.
@@ -17,7 +17,7 @@ const config: CapacitorConfig = {
     },
   },
   plugins: {
-    StatusBar: { style: "DARK", backgroundColor: "#2A1410", overlaysWebView: false },
+    StatusBar: { style: "DARK", backgroundColor: "#1E1B1A", overlaysWebView: false },
     // Native Apple and Google sign-in only fetch the credential; the Firebase JS SDK links it.
     FirebaseAuthentication: { skipNativeAuth: true, providers: ["apple.com", "google.com"] },
   },

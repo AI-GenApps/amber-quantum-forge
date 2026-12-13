@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G6-packaging-and-release
-status: not-started
+status: built-awaiting-owner-approval
 commit_scope: element-forge
 depends_on: [element-forge/G5]
 estimate: L

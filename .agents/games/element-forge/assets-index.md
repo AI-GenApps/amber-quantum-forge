@@ -70,3 +70,16 @@ If G3 or G5 bundles OFL fonts or CC0 audio: record the source URL, licence and S
 (283 checks: overflow, 44 px targets, text contrast, board fit, play, swipe, undo, reload resume, daily one attempt, reduced motion, no external requests) and `shots/`.
 
 `.agents/resources/2026-12-13/merge-games/element-forge/G3/`: art evidence (contact sheet, report, manifest, prompts and logs of every round, `art-shots.mjs`, `shots/`).
+
+`.agents/resources/2026-12-13/merge-games/element-forge/G6/`: Xcode Debug simulator build and unsigned Release archive logs (trimmed), `cap-sync.txt`, test, typecheck and build output, the native project listing, `owner-qa-checklist.md`.
+
+## Native projects (G6)
+
+| What | Path |
+|---|---|
+| iOS XcodeGen spec (all build settings) | `apps-games/element-forge/ios/App/project.yml` (regenerate with `xcodegen generate` in `ios/App`) |
+| iOS Info.plist, entitlements, privacy manifest, Firebase plist template | `apps-games/element-forge/ios/App/App/` |
+| iOS AppIcon (1024 px) and Splash (light, dark) | `apps-games/element-forge/ios/App/App/Assets.xcassets/` (from `resources/icon.png`, `splash.png`, `splash-dark.png`) |
+| Android project | `apps-games/element-forge/android/` (icons: `mipmap-*`, adaptive foreground and background, splash `drawable-*`) |
+| Asset generation | `bun run brand:assets` in `apps-games/element-forge` (`capacitor-assets` then `scripts/optimize-native-art.ts`) |
+| Release tests | `apps-games/element-forge/test/release/` |
