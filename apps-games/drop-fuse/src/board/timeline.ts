@@ -2,7 +2,7 @@ import { COLS, type DropFuseEvent, type FuseEvent, ROWS } from "@web-games/drop-
 import { t } from "../strings";
 
 /** What a tile is doing in a frame; it picks the CSS animation. */
-export type TileMode = "rest" | "enter" | "join" | "pop" | "overflow";
+type TileMode = "rest" | "enter" | "join" | "pop" | "overflow";
 
 export interface TileView {
   readonly id: number;
@@ -13,7 +13,7 @@ export interface TileView {
   readonly mode: TileMode;
 }
 
-export type FxKind = "points" | "chain" | "milestone" | "win" | "over" | "burst";
+type FxKind = "points" | "chain" | "milestone" | "win" | "over" | "burst";
 
 export interface Fx {
   readonly kind: FxKind;
@@ -26,7 +26,7 @@ export interface Fx {
   readonly link: number;
 }
 
-export interface Frame {
+interface Frame {
   readonly tiles: readonly TileView[];
   /** How long the frame stays before the next one starts. */
   readonly holdMs: number;
@@ -40,7 +40,7 @@ export interface Timeline {
   readonly nextId: number;
 }
 
-export const HOLD = { drop: 150, join: 110, pop: 150, fall: 130, overflow: 420 } as const;
+const HOLD = { drop: 150, join: 110, pop: 150, fall: 130, overflow: 420 } as const;
 
 export const restingTiles = (
   cols: readonly (readonly number[])[],
@@ -219,5 +219,5 @@ export const buildTimeline = (
   return { frames: b.frames, rest, nextId: b.nextId };
 };
 
-export const isBoardColumn = (column: number): boolean =>
+const isBoardColumn = (column: number): boolean =>
   Number.isInteger(column) && column >= 0 && column < COLS;

@@ -3,7 +3,7 @@ import type { SaveSchema } from "@web-games/kit";
 import type { DailyRun, Meta } from "./types";
 
 export const UNDO_LIMIT = 3;
-export const META_VERSION = 1;
+const META_VERSION = 1;
 
 export const defaultMeta = (): Meta => ({
   version: 1,

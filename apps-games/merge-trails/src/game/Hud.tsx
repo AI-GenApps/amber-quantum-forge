@@ -5,7 +5,7 @@ import type { Profile } from "../save/profile";
 import { levelOf } from "./describe";
 
 /** The best score for the mode being played, counting the game in progress. */
-export const bestScoreFor = (state: State, profile: Profile): number => {
+const bestScoreFor = (state: State, profile: Profile): number => {
   const { progress } = profile;
   const stored =
     state.mode === "level"

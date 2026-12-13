@@ -6,7 +6,7 @@ import {
 } from "@web-games/kit";
 import { createSignal, type Signal } from "../state/signal";
 
-export const AUTOSAVE_DELAY_MS = 250;
+const AUTOSAVE_DELAY_MS = 250;
 
 /** A save slot held in memory (as a signal) and written to storage a moment after the last change. */
 export interface Slot<T> {

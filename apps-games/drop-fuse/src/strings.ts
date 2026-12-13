@@ -4,6 +4,6 @@ import { gameCopy } from "./copy/game";
 import { onlineCopy } from "./copy/online";
 import { screensCopy } from "./copy/screens";
 
-export const strings = defineStrings({ ...commonCopy, ...gameCopy, ...onlineCopy, ...screensCopy });
+const strings = defineStrings({ ...commonCopy, ...gameCopy, ...onlineCopy, ...screensCopy });
 
 export const { t } = strings;

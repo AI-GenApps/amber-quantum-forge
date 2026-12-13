@@ -1,4 +1,4 @@
-export const HIT_SELECTOR =
+const HIT_SELECTOR =
   'button, [role="button"], [role="switch"], [role="tab"], a[href], input, select';
 
 export const baseCss = `

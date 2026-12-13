@@ -23,8 +23,8 @@ import { advanceTiles, type Tiles, tilesFromBoard, withoutGhosts } from "./tiles
 import type { Burst, GameView, Mode, RunResult, SessionDeps, Snapshot, TideFx } from "./types";
 
 /** How long a slide takes; ghost tiles are removed and merged tiles pop after it. */
-export const SLIDE_MS = 130;
-export const BURST_MS = 650;
+const SLIDE_MS = 130;
+const BURST_MS = 650;
 
 export interface Session {
   readonly view: Signal<GameView | null>;

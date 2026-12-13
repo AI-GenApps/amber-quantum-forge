@@ -68,7 +68,7 @@ export const renderNotes = (notes: readonly Note[], sampleRate = SAMPLE_RATE): F
 export type BufferFactory = (samples: Float32Array, sampleRate: number) => unknown;
 
 /** `AudioBuffer` where the browser has the constructor; null elsewhere (sound stays off). */
-export const defaultBufferFactory: BufferFactory = (samples, sampleRate) => {
+const defaultBufferFactory: BufferFactory = (samples, sampleRate) => {
   const Ctor = (globalThis as { AudioBuffer?: new (options: object) => unknown }).AudioBuffer;
   if (!Ctor) return null;
   try {

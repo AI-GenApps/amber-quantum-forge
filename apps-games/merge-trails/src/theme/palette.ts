@@ -105,7 +105,7 @@ const STEADY_BACKGROUNDS = [
   "#941A8F",
 ];
 
-export const KEY_BACKGROUND = "#F6D365";
+const KEY_BACKGROUND = "#F6D365";
 
 export type Palette = "normal" | "steady";
 

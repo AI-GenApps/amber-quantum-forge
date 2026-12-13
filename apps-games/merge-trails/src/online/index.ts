@@ -10,7 +10,6 @@ import { core, mergeSaves, progressOf, type Save, totalStars } from "@web-games/
 import type { Services } from "../services";
 import { mergeTrailsSave } from "./merge";
 
-export { mergeTrailsSave } from "./merge";
 export { reportFinished } from "./report";
 
 export interface OnlineOptions {

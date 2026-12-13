@@ -15,7 +15,7 @@ export interface Result {
 }
 
 /** What the result sheet says for a finished game; pure so tests can read it. */
-export const resultOf = (game: Game, streak: number): Result => {
+const resultOf = (game: Game, streak: number): Result => {
   const state = finalState(game.session);
   const def = levelOf(state);
   const facts = [`Score ${state.score}`, `${state.moves} moves`, `Best tile ${state.best}`];

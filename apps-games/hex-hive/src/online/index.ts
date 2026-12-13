@@ -11,7 +11,7 @@ import type { StorageAdapter } from "@web-games/kit";
 import type { Profile } from "../save/profile";
 import { mergeHexSaves, summarizeSave } from "./merge";
 
-export type OnlineEnv = Readonly<Record<string, string | boolean | undefined>>;
+type OnlineEnv = Readonly<Record<string, string | boolean | undefined>>;
 
 export interface GameOnlineOptions {
   readonly adapter: StorageAdapter;

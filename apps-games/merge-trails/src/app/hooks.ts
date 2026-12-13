@@ -5,7 +5,7 @@ import type { Signal } from "../state/signal";
 import { type Palette, paletteFor } from "../theme/palette";
 import { useApp } from "./AppContext";
 
-export const useSignalValue = <T>(signal: Signal<T>): T => {
+const useSignalValue = <T>(signal: Signal<T>): T => {
   const [value, setValue] = useState<T>(signal.get());
   useEffect(() => {
     setValue(signal.get());

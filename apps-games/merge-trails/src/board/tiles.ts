@@ -1,7 +1,7 @@
 import { isTier, KEY, type TrailEvent } from "@web-games/merge-trails-core";
 
 /** How a tile enters the board; drives its animation. */
-export type Phase = "idle" | "spawn" | "merge" | "ghost";
+type Phase = "idle" | "spawn" | "merge" | "ghost";
 
 export interface Tile {
   /** Stable while a tile slides, so the browser animates it from cell to cell. */

@@ -3,8 +3,8 @@ import { createSaveStore, type SaveStore, type StorageAdapter } from "@web-games
 import { type AppData, defaultApp, defaultProfile, type Profile, parseApp } from "./profile";
 import { createSignal, type Signal } from "./signal";
 
-export const SAVE_KEY = "drop-fuse.save";
-export const APP_KEY = "drop-fuse.app";
+const SAVE_KEY = "drop-fuse.save";
+const APP_KEY = "drop-fuse.app";
 
 /** The core save keeps its own `version`, so the envelope step only hands the data through. */
 const saveStore = (adapter: StorageAdapter): SaveStore<Save> =>

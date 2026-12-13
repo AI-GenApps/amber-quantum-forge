@@ -11,7 +11,7 @@ import { dailyStatus } from "../save/persist";
 import type { Profile } from "../save/profile";
 
 /** The stored run as a "Continue" line, or null when there is nothing to continue. */
-export const continueLabel = (profile: Profile): string | null => {
+const continueLabel = (profile: Profile): string | null => {
   if (!profile.run) return null;
   const session = restoreSession(profile.run);
   if (session?.history.present.status !== "playing") return null;

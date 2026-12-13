@@ -3,7 +3,7 @@ import { type Mode, type Run, restoreRun, startRun } from "../game/run";
 import { finishRun, keepRun, type RunSummary, summaryOf } from "./actions";
 import type { ProfileService } from "./store";
 
-export type RunListener = (summary: RunSummary) => void;
+type RunListener = (summary: RunSummary) => void;
 
 export interface RunService {
   /** The classic game in progress, or null. */
