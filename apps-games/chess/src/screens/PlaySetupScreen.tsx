@@ -4,12 +4,14 @@ import { PERSONAS, type PersonaId, type TimeControl, timeControl } from "@web-ga
 import { Button, Screen, Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
-import { useSettingsView } from "../app/hooks";
+import { useSave, useSettingsView } from "../app/hooks";
 import type { SideChoice } from "../app/routes";
 import { ArtImage } from "../art/ArtImage";
 import { PORTRAIT_SLOTS } from "../art/slots";
 import { Backdrop } from "../components/Backdrop";
 import { ScreenHeader } from "../components/ScreenHeader";
+import { CrownBadge } from "../game/CrownBadge";
+import { bestCrownLabel } from "../game/crowns-ui";
 import { t } from "../strings";
 import { TimeControlPicker } from "./TimeControlPicker";
 
@@ -20,6 +22,7 @@ const DEFAULT_PASS_TIME: TimeControl = timeControl(10, 0);
 export function PlaySetupScreen({ mode = "ai" }: { readonly mode?: "ai" | "pass" }) {
   const { router, services } = useApp();
   const { flipBoard } = useSettingsView();
+  const { crowns } = useSave();
   const pass = mode === "pass";
   const [opponent, setOpponent] = useState<PersonaId>("pip");
   const [side, setSide] = useState<SideChoice>("white");
@@ -47,6 +50,12 @@ export function PlaySetupScreen({ mode = "ai" }: { readonly mode?: "ai" | "pass"
           <div class="ch-carousel" role="radiogroup" aria-label={t("setup.opponent")}>
             {PERSONAS.map((persona) => {
               const selected = persona.id === opponent;
+              const best = crowns[persona.id];
+              const personaLabel = t("setup.personaLabel", {
+                name: persona.name,
+                tier: persona.tier,
+                strength: persona.strength,
+              });
               return (
                 <button
                   key={persona.id}
@@ -55,11 +64,10 @@ export function PlaySetupScreen({ mode = "ai" }: { readonly mode?: "ai" | "pass"
                   class="ch-persona"
                   data-persona={persona.id}
                   aria-checked={selected}
-                  aria-label={t("setup.personaLabel", {
-                    name: persona.name,
-                    tier: persona.tier,
-                    strength: persona.strength,
-                  })}
+                  aria-label={
+                    best ? `${personaLabel}. ${bestCrownLabel(persona.name, best)}` : personaLabel
+                  }
+                  data-best-crown={best ? best.tier : undefined}
                   onClick={() => setOpponent(persona.id)}
                 >
                   <ArtImage slot={PORTRAIT_SLOTS[persona.id]} class="ch-portrait" />
@@ -68,6 +76,15 @@ export function PlaySetupScreen({ mode = "ai" }: { readonly mode?: "ai" | "pass"
                     {t("setup.strength", { tier: persona.tier, strength: persona.strength })}
                   </span>
                   <span class="ch-persona-line">{t(`persona.${persona.id}`)}</span>
+                  {best ? (
+                    <span class="ch-persona-crown" data-persona-crown={persona.id}>
+                      <CrownBadge
+                        crowns={best}
+                        size="small"
+                        label={bestCrownLabel(persona.name, best)}
+                      />
+                    </span>
+                  ) : null}
                 </button>
               );
             })}

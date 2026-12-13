@@ -5,6 +5,8 @@ import { PORTRAIT_SLOTS } from "../art/slots";
 import { useFlourish } from "../motion/hooks";
 import { t } from "../strings";
 import { AppSheet } from "../ui/AppSheet";
+import { CrownBadge } from "./CrownBadge";
+import { crownLabel, crownReason } from "./crowns-ui";
 import type { FinishedView } from "./view-types";
 
 export interface ResultSheetProps {
@@ -33,6 +35,38 @@ const isWin = (finished: FinishedView | null, vsAi: boolean, humanWhite: boolean
   finished !== null &&
   finished.token !== "1/2-1/2" &&
   (!vsAi || finished.token === (humanWhite ? "1-0" : "0-1"));
+
+function CrownsBlock({ finished }: { readonly finished: FinishedView }) {
+  const { crowns } = finished;
+  if (crowns == null) return null;
+  const reason = crownReason({
+    crowns,
+    hintsUsed: finished.hintsUsed ?? 0,
+    undosUsed: finished.undosUsed ?? 0,
+    assisted: finished.assisted === true,
+  });
+  return (
+    <div
+      class="ch-crowns-block"
+      data-result-crowns={crowns.tier}
+      data-result-gold={crowns.gold}
+      data-new={finished.newBest === true ? "true" : "false"}
+    >
+      <CrownBadge crowns={crowns} />
+      <p class="ch-crowns-label" data-crowns-label="true">
+        {crownLabel(crowns)}
+      </p>
+      <p class="ch-crowns-reason" data-crowns-reason="true">
+        {reason}
+      </p>
+      {finished.newBest === true ? (
+        <span class="ch-crowns-new" data-new-best="true">
+          {t("crown.newBest")}
+        </span>
+      ) : null}
+    </div>
+  );
+}
 
 export function ResultSheet(props: ResultSheetProps) {
   const { finished } = props;
@@ -80,6 +114,7 @@ export function ResultSheet(props: ResultSheetProps) {
           )
         ) : null}
       </div>
+      {props.vsAi ? <CrownsBlock finished={finished} /> : null}
       <div class="ch-stack">
         <Button variant="primary" onClick={props.onRematch}>
           {t("result.rematch")}

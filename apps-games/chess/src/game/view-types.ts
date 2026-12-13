@@ -15,6 +15,7 @@ import type { ChessState } from "../state/chess-state";
 import type { Signal } from "../state/signal";
 import type { AiRunner } from "./ai-runner";
 import type { CapturedPiece } from "./capture-history";
+import type { Crowns } from "./crowns";
 
 export type FinishReason =
   | "checkmate"
@@ -35,6 +36,16 @@ export interface FinishedView {
   readonly rating: number | null;
   readonly moves: number;
   readonly timeControl: TimeControl | null;
+  /** Hints taken in the game (vs the computer). */
+  readonly hintsUsed?: number | undefined;
+  /** Takebacks in the game: one undo is one takeback. */
+  readonly undosUsed?: number | undefined;
+  /** vs the computer: the evaluation bar was on at some point (casual, no crown). */
+  readonly assisted?: boolean | undefined;
+  /** Crowns earned; set only for a win against the computer, otherwise null. */
+  readonly crowns?: Crowns | null | undefined;
+  /** The crowns beat the best stored for this bot. */
+  readonly newBest?: boolean | undefined;
 }
 
 export interface SquarePair {
