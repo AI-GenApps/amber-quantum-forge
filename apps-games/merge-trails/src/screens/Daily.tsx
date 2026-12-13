@@ -1,5 +1,5 @@
 import { LeaderboardView } from "@web-games/arcade-online";
-import { Button, Card, Screen } from "@web-games/kit";
+import { Button, Card, plural, Screen } from "@web-games/kit";
 import { useApp } from "../app/AppContext";
 import { useProfile } from "../app/hooks";
 import { ScreenHeader } from "../components/ScreenHeader";
@@ -45,15 +45,13 @@ export function DailyScreen() {
           </Button>
         )}
       </Card>
-      {online.configured ? (
-        <Card title="Today's leaderboard">
-          <LeaderboardView online={online} date={today} />
-        </Card>
-      ) : null}
+      {online.configured ? <LeaderboardView online={online} date={today} /> : null}
       <Card title="Your trail">
         <dl class="mt-facts">
           <dt>Streak</dt>
-          <dd>{daily.streak} days</dd>
+          <dd>
+            {daily.streak} {plural(daily.streak, "day", "days")}
+          </dd>
           <dt>Best score</dt>
           <dd>{daily.bestScore}</dd>
           <dt>Boards played</dt>

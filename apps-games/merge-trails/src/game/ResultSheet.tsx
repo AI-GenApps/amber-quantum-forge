@@ -107,7 +107,7 @@ export function ResultSheet({
             </Button>
           ) : null}
           {!won && canUndoNow(game.session) ? (
-            <Button fullWidth onClick={push(game.undo)}>
+            <Button fullWidth variant="secondary" onClick={push(game.undo)}>
               Undo last move
             </Button>
           ) : null}

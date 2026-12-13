@@ -1,0 +1,6 @@
+   Duration  4.16s (environment 56%, tests 22%, transform 15%, import 6%, worker 1%)
+
+Environment  happy-dom was created 14 times · 16.46s total, 56% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

@@ -9,6 +9,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--wg-col
 .mt-muted { color: var(--wg-color-text-muted); margin: 0; }
 .mt-big { font-family: var(--wg-font-display); font-size: 1.5rem; margin: 8px 0; }
 .mt-title { font-family: var(--wg-font-display); font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.1; margin: 0; color: var(--wg-color-accent); }
+.mt-screen.mt-home { max-width: 520px; justify-content: center; }
 .mt-hero { display: grid; gap: 8px; padding: 24px 0 8px; text-align: center; }
 .mt-menu { display: grid; gap: 12px; }
 .mt-row { display: flex; gap: 8px; }
@@ -42,5 +43,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: var(--wg-col
 .mt-onboarding { justify-content: center; }
 .mt-result__stars { display: flex; justify-content: center; font-size: 1.6rem; margin: 4px 0 8px; }
 .mt-result__facts { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; text-align: center; }
+.wg-sheet:focus-visible { outline: none; }
+@media (min-width: 700px) {
+  .wg-overlay--sheet { align-items: center; justify-content: center; padding: 16px; }
+  .wg-overlay--sheet .wg-sheet { max-width: 480px; border-radius: var(--wg-radius-lg); }
+  .mt-trail { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
 html[data-contrast="true"] .wg-btn--secondary, html[data-contrast="true"] .wg-card { border-color: #fff; }
 `;

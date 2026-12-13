@@ -20,7 +20,9 @@ function Stat({ label, value }: { label: string; value: string | number }) {
   return (
     <div class="mt-stat">
       <span class="mt-stat__label">{label}</span>
-      <span class="mt-stat__value">{value}</span>
+      <span class="mt-stat__value" data-testid={`stat-${label.toLowerCase()}`}>
+        {value}
+      </span>
     </div>
   );
 }
