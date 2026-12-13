@@ -110,8 +110,15 @@
     {
       "idx": 15,
       "version": "7",
-      "when": 1797161286502,
-      "tag": "0015_chess_training_daily",
+      "when": 1797153557771,
+      "tag": "0015_solitaire_online",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797178704387,
+      "tag": "0016_chess_training_daily",
       "breakpoints": true
     }
   ]

@@ -1,5 +1,5 @@
 {
-  "id": "036fa193-fd35-43d2-9207-7110bd6c64bb",
+  "id": "7989ec0a-c13a-433e-b03c-f71f90e226dc",
   "prevId": "ae23c62f-d2ef-4190-bc66-f8fc2507df5e",
   "version": "7",
   "dialect": "postgresql",
@@ -3385,8 +3385,8 @@
       },
       "isRLSEnabled": false
     },
-    "public.chess_training_daily": {
-      "name": "chess_training_daily",
+    "public.solitaire_daily_results": {
+      "name": "solitaire_daily_results",
       "schema": "",
       "columns": {
         "uid": {
@@ -3401,26 +3401,38 @@
           "primaryKey": false,
           "notNull": true
         },
-        "generator_version": {
-          "name": "generator_version",
+        "variant": {
+          "name": "variant",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "seed": {
+          "name": "seed",
+          "type": "bigint",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "moves": {
+          "name": "moves",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
-        "accuracy": {
-          "name": "accuracy",
+        "time_ms": {
+          "name": "time_ms",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
-        "duration_ms": {
-          "name": "duration_ms",
+        "score": {
+          "name": "score",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
         },
-        "placement": {
-          "name": "placement",
+        "move_list": {
+          "name": "move_list",
           "type": "text",
           "primaryKey": false,
           "notNull": true
@@ -3434,8 +3446,8 @@
         }
       },
       "indexes": {
-        "chess_training_daily_rank_idx": {
-          "name": "chess_training_daily_rank_idx",
+        "solitaire_daily_results_board_idx": {
+          "name": "solitaire_daily_results_board_idx",
           "columns": [
             {
               "expression": "date",
@@ -3444,13 +3456,25 @@
               "nulls": "last"
             },
             {
-              "expression": "\"accuracy\" DESC",
+              "expression": "variant",
+              "isExpression": false,
               "asc": true,
-              "isExpression": true,
               "nulls": "last"
             },
             {
-              "expression": "duration_ms",
+              "expression": "moves",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "time_ms",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "created_at",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -3464,17 +3488,114 @@
       },
       "foreignKeys": {},
       "compositePrimaryKeys": {
-        "chess_training_daily_uid_date_pk": {
-          "name": "chess_training_daily_uid_date_pk",
-          "columns": ["uid", "date"]
+        "solitaire_daily_results_pkey": {
+          "name": "solitaire_daily_results_pkey",
+          "columns": ["uid", "date", "variant"]
         }
       },
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {
-        "chess_training_daily_accuracy_check": {
-          "name": "chess_training_daily_accuracy_check",
-          "value": "\"accuracy\" BETWEEN 0 AND 100"
+        "solitaire_daily_results_moves_check": {
+          "name": "solitaire_daily_results_moves_check",
+          "value": "\"moves\" >= 1"
+        },
+        "solitaire_daily_results_time_check": {
+          "name": "solitaire_daily_results_time_check",
+          "value": "\"time_ms\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.solitaire_players": {
+      "name": "solitaire_players",
+      "schema": "",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "display_name": {
+          "name": "display_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.solitaire_saves": {
+      "name": "solitaire_saves",
+      "schema": "",
+      "columns": {
+        "uid": {
+          "name": "uid",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "schema_version": {
+          "name": "schema_version",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "payload": {
+          "name": "payload",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "revision": {
+          "name": "revision",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 1
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "solitaire_saves_revision_check": {
+          "name": "solitaire_saves_revision_check",
+          "value": "\"revision\" >= 1"
+        },
+        "solitaire_saves_schema_version_check": {
+          "name": "solitaire_saves_schema_version_check",
+          "value": "\"schema_version\" >= 1"
         }
       },
       "isRLSEnabled": false

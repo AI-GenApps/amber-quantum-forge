@@ -1,0 +1,21 @@
+import type { CertifiedEntry } from "../certified-types";
+import { CERTIFIED_SPIDER_S1_0 } from "./certified-spider-s1-0";
+import { CERTIFIED_SPIDER_S1_1 } from "./certified-spider-s1-1";
+import { CERTIFIED_SPIDER_S1_2 } from "./certified-spider-s1-2";
+import { CERTIFIED_SPIDER_S1_3 } from "./certified-spider-s1-3";
+import { CERTIFIED_SPIDER_S1_4 } from "./certified-spider-s1-4";
+import { CERTIFIED_SPIDER_S1_5 } from "./certified-spider-s1-5";
+import { CERTIFIED_SPIDER_S1_6 } from "./certified-spider-s1-6";
+import { CERTIFIED_SPIDER_S1_7 } from "./certified-spider-s1-7";
+import { CERTIFIED_SPIDER_S2_0 } from "./certified-spider-s2-0";
+import { CERTIFIED_SPIDER_S2_1 } from "./certified-spider-s2-1";
+import { CERTIFIED_SPIDER_S2_2 } from "./certified-spider-s2-2";
+import { CERTIFIED_SPIDER_S2_3 } from "./certified-spider-s2-3";
+import { CERTIFIED_SPIDER_S2_4 } from "./certified-spider-s2-4";
+import { CERTIFIED_SPIDER_S2_5 } from "./certified-spider-s2-5";
+import { CERTIFIED_SPIDER_S2_6 } from "./certified-spider-s2-6";
+import { CERTIFIED_SPIDER_S2_7 } from "./certified-spider-s2-7";
+
+export const CERTIFIED_SPIDER_S1: readonly CertifiedEntry[] = [...CERTIFIED_SPIDER_S1_0, ...CERTIFIED_SPIDER_S1_1, ...CERTIFIED_SPIDER_S1_2, ...CERTIFIED_SPIDER_S1_3, ...CERTIFIED_SPIDER_S1_4, ...CERTIFIED_SPIDER_S1_5, ...CERTIFIED_SPIDER_S1_6, ...CERTIFIED_SPIDER_S1_7];
+export const CERTIFIED_SPIDER_S2: readonly CertifiedEntry[] = [...CERTIFIED_SPIDER_S2_0, ...CERTIFIED_SPIDER_S2_1, ...CERTIFIED_SPIDER_S2_2, ...CERTIFIED_SPIDER_S2_3, ...CERTIFIED_SPIDER_S2_4, ...CERTIFIED_SPIDER_S2_5, ...CERTIFIED_SPIDER_S2_6, ...CERTIFIED_SPIDER_S2_7];
+export const CERTIFIED_SPIDER_S4: readonly CertifiedEntry[] = [];

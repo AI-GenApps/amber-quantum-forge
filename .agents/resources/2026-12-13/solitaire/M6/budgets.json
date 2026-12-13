@@ -1,0 +1,136 @@
+{
+  "budgets": {
+    "jsGzipBytes": 307200,
+    "artBytes": 8388608,
+    "fontBytes": 122880
+  },
+  "js": {
+    "chunks": [
+      {
+        "file": "assets/esm-rBC_R1LU.js",
+        "raw": 961,
+        "gzip": 559
+      },
+      {
+        "file": "assets/index-DJse_doW.js",
+        "raw": 244856,
+        "gzip": 76364
+      },
+      {
+        "file": "assets/index.esm-2ezi4l-T.js",
+        "raw": 125239,
+        "gzip": 35360
+      },
+      {
+        "file": "assets/index.esm-DdmYeR2y.js",
+        "raw": 30225,
+        "gzip": 9716
+      },
+      {
+        "file": "assets/index.esm-VEg071BK.js",
+        "raw": 691,
+        "gzip": 383
+      },
+      {
+        "file": "assets/web-50s_lfa3.js",
+        "raw": 844,
+        "gzip": 399
+      },
+      {
+        "file": "assets/web-CEswfpPE.js",
+        "raw": 1058,
+        "gzip": 346
+      },
+      {
+        "file": "assets/web-CXgsDJcr.js",
+        "raw": 14539,
+        "gzip": 3069
+      },
+      {
+        "file": "assets/web-DqOi9Pba.js",
+        "raw": 1192,
+        "gzip": 540
+      },
+      {
+        "file": "assets/web-j1HP2aA5.js",
+        "raw": 894,
+        "gzip": 455
+      },
+      {
+        "file": "assets/web-Jzw0sivA.js",
+        "raw": 365,
+        "gzip": 248
+      }
+    ],
+    "gzipBytes": 127439,
+    "rawBytes": 420864
+  },
+  "art": {
+    "files": [
+      {
+        "file": "apps-games/solitaire/src/art/files/back-brass-lattice.webp",
+        "bytes": 47118
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/back-constellation.webp",
+        "bytes": 40730
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/back-moth-wing.webp",
+        "bytes": 28622
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/back-tidepool.webp",
+        "bytes": 55962
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/daily-medallion.webp",
+        "bytes": 31794
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/icon-foreground.webp",
+        "bytes": 29318
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/key-art.webp",
+        "bytes": 132604
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/table-lamplit-teal.webp",
+        "bytes": 59000
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/table-plum-velvet.webp",
+        "bytes": 30270
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/table-slate-linen.webp",
+        "bytes": 52654
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/tile-freecell.webp",
+        "bytes": 33592
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/tile-klondike.webp",
+        "bytes": 44984
+      },
+      {
+        "file": "apps-games/solitaire/src/art/files/tile-spider.webp",
+        "bytes": 48660
+      }
+    ],
+    "bytes": 635308
+  },
+  "audioFiles": 0,
+  "fonts": [
+    {
+      "file": "apps-games/solitaire/public/fonts/figtree/Figtree-Variable.woff2",
+      "bytes": 20156
+    },
+    {
+      "file": "apps-games/solitaire/public/fonts/young-serif/YoungSerif-Regular.woff2",
+      "bytes": 26992
+    }
+  ]
+}

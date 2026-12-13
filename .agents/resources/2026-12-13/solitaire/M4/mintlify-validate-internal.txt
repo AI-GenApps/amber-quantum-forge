@@ -1,0 +1,53 @@
+exit code 0 (mintlify validate; warnings only, none for solitaire pages)
+architecture/kotlin-multiplatform.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/city-drive-native-build.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/city-drive-release.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/handoffs/ludo.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/ludo-flutter-plan.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/ludo-implementation-plan.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/ludo-mobile-ui-plan.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/ludo-release-checklist.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/merge-relay-api-contract.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/merge-relay-commerce.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/merge-relay-mr-reconciliation.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/merge-relay-rate-limits.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/merge-relay-release-audit.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/merge-relay-release-plan.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/merge-relay-retention.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+gaming/web-games-kit.md
+  ! 6:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+info `--fix` would fix 16 issues.
+success build passed
+success passed with 16 warnings
+Not published yet. Run `mint signup` or `mint login` to publish.

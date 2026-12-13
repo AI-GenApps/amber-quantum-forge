@@ -1,0 +1,1 @@
+export { createConfiguredSolitaireRoutes } from "./routes";

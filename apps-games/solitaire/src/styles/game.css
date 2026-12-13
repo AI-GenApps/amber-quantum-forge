@@ -1,0 +1,390 @@
+.app .game.wg-screen {
+  height: 100%;
+  overflow: hidden;
+  gap: 4px;
+  padding: 0;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-left: calc(env(safe-area-inset-left, 0px) + 4px);
+  padding-right: calc(env(safe-area-inset-right, 0px) + 4px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.hud {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 52px;
+}
+
+.hud-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.hud-title h1 {
+  font-size: 1rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hud-title p {
+  margin: 0;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--wg-color-text-muted);
+}
+
+.badge {
+  background: var(--sol-brass);
+  color: #1e2230;
+  border-radius: 8px;
+  padding: 0 6px;
+  font-weight: 700;
+}
+
+.hud-stats {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+}
+
+.hud-stats div {
+  text-align: center;
+  min-width: 34px;
+}
+
+.hud-stats dt {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--wg-color-text-muted);
+}
+
+.hud-stats dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+}
+
+.game-main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  gap: 12px;
+}
+
+.table-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.side-panel {
+  display: none;
+}
+
+.bottom-bar {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 4px;
+}
+
+.hint-text {
+  margin: 0;
+  min-height: 1.3em;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--wg-color-text);
+}
+
+.controls {
+  display: flex;
+  gap: 6px;
+  justify-content: space-between;
+}
+
+.control {
+  flex: 1;
+  min-height: 52px;
+  min-width: 52px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 12px;
+  border: 2px solid var(--wg-color-border);
+  background: var(--wg-color-surface);
+  color: var(--wg-color-text);
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.control:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.control:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.game--left .controls {
+  flex-direction: row-reverse;
+}
+
+.keys {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  color: var(--wg-color-text-muted);
+  font-size: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Win sheet */
+.win-sheet {
+  text-align: center;
+}
+
+.win-stars {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 8px;
+  font-size: 1.6rem;
+}
+
+.win-stars .wg-star {
+  width: 44px;
+  height: 44px;
+}
+
+.win-stats {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  margin: 0 0 8px;
+}
+
+.win-stats dt {
+  color: var(--wg-color-text-muted);
+  font-size: 0.8rem;
+}
+
+.win-stats dd {
+  margin: 0;
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.win-note,
+.win-unlock,
+.win-daily {
+  margin: 6px 0;
+}
+
+.win-unlock {
+  color: var(--wg-color-text);
+  font-weight: 700;
+}
+
+.win-actions,
+.menu-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* The Unfolding */
+.unfolding {
+  position: absolute;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(5, 14, 17, 0);
+  animation: unfold-dim 2.4s ease forwards;
+  pointer-events: none;
+}
+
+.unfold-fan {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+}
+
+.unfold-card {
+  position: absolute;
+  left: -16px;
+  top: -52px;
+  width: 32px;
+  height: 46px;
+  border-radius: 4px;
+  background: #fbf5e6;
+  border: 1px solid #c9bc9c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform-origin: 50% 100%;
+  opacity: 0;
+  animation: unfold-open 2.2s cubic-bezier(0.3, 0.7, 0.2, 1) forwards;
+  animation-delay: calc(var(--i) * 40ms + var(--fan) * 110ms);
+}
+
+.unfold-card svg {
+  width: 20px;
+  height: 20px;
+}
+
+.unfold-medallion {
+  position: relative;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #f0cb7a, #d9a441 55%, #8a6420);
+  box-shadow: 0 0 40px 8px rgba(240, 203, 122, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #1e2230;
+  font-size: 1.7rem;
+  opacity: 0;
+  transform: scale(0.4);
+  animation: unfold-medal 0.9s 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+}
+
+.unfolding--reduced {
+  animation: unfold-dim-reduced 0.2s ease forwards;
+}
+
+.unfolding--reduced .unfold-medallion {
+  transform: none;
+  animation: fade-in 0.2s ease forwards;
+}
+
+@keyframes unfold-dim {
+  to {
+    background: rgba(5, 14, 17, 0.7);
+  }
+}
+
+@keyframes unfold-dim-reduced {
+  to {
+    background: rgba(5, 14, 17, 0.7);
+  }
+}
+
+@keyframes unfold-open {
+  0% {
+    opacity: 0;
+    transform: rotate(0) translateY(0) scale(1);
+  }
+  15% {
+    opacity: 1;
+    transform: rotate(0) translateY(0) scale(1);
+  }
+  45% {
+    opacity: 1;
+    transform: rotate(calc((var(--i) - 6) * 9deg + (var(--fan) - 1.5) * 30deg)) translateY(-30px) scale(1);
+    background: #fbf5e6;
+  }
+  75% {
+    opacity: 0.9;
+    background: #d9a441;
+    border-color: #f0cb7a;
+    border-radius: 50%;
+    transform: rotate(calc((var(--i) - 6) * 9deg + (var(--fan) - 1.5) * 30deg)) translateY(-90px) scale(0.45);
+  }
+  100% {
+    opacity: 0;
+    background: #c8432f;
+    border-radius: 50%;
+    transform: translateY(-20px) scale(0.1);
+  }
+}
+
+@keyframes unfold-medal {
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Wide screens: the controls move into a side panel and the table keeps its natural proportions. */
+@media (min-width: 1024px) {
+  .app .game.wg-screen {
+    padding-left: 24px;
+    padding-right: 24px;
+    padding-top: 12px;
+    gap: 8px;
+  }
+
+  .hud-title h1 {
+    font-size: 1.4rem;
+  }
+
+  .side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 250px;
+    flex: none;
+    padding-top: 6px;
+  }
+
+  .side-panel .controls {
+    flex-direction: column;
+  }
+
+  .side-panel .control {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 10px;
+    padding: 0 14px;
+    font-size: 1rem;
+  }
+
+  .side-panel .hint-text {
+    text-align: left;
+    min-height: 3em;
+  }
+
+  .bottom-bar {
+    display: none;
+  }
+}
+
+@media (max-height: 520px) and (orientation: landscape) {
+  .hud {
+    min-height: 44px;
+  }
+
+  .hud-title p {
+    display: none;
+  }
+}

@@ -1,0 +1,11 @@
+dist/assets/esm-DEoR___f.js raw=     961 gzip=     578
+dist/assets/index-CqPLYXNB.js raw=  203867 gzip=   70690
+dist/assets/index.esm-2ezi4l-T.js raw=  125239 gzip=   35204
+dist/assets/index.esm-DdmYeR2y.js raw=   30225 gzip=    9710
+dist/assets/index.esm-VEg071BK.js raw=     691 gzip=     406
+dist/assets/web-BDH9JHJG.js raw=   14539 gzip=    3099
+dist/assets/web-Bl8GWaW9.js raw=     894 gzip=     469
+dist/assets/web-BrYBSDrv.js raw=    1192 gzip=     558
+dist/assets/web-D2qotkn5.js raw=    1058 gzip=     362
+dist/assets/web-DWid5Hp7.js raw=     365 gzip=     265
+dist/assets/web-Dz9ezR7A.js raw=     844 gzip=     417

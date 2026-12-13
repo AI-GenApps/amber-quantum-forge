@@ -1,0 +1,102 @@
+$ turbo run typecheck
+• turbo 2.10.4
+
+   • Packages in scope: @city-drive/app, @city-drive/core, @plugin/expo-ai, @plugin/expo-auth, @plugin/expo-chat-module, @repo/ai, @repo/analytics, @repo/api, @repo/db, @repo/typescript-config, @repo/ui, @web-games/chess, @web-games/chess-core, @web-games/cloud-observatory, @web-games/cloud-observatory-core, @web-games/dress-rehearsal, @web-games/dress-rehearsal-core, @web-games/floodplain-dispatch, @web-games/floodplain-dispatch-core, @web-games/kit, @web-games/lantern-loops, @web-games/lantern-loops-core, @web-games/lost-parcel-desk, @web-games/lost-parcel-desk-core, @web-games/solitaire, @web-games/solitaire-core, @web-games/the-last-window, @web-games/the-last-window-core, native, web
+   • Running typecheck in 30 packages
+   • Remote caching disabled, using shared worktree cache
+
+@web-games/solitaire-core:build: cache miss, executing 32e76be2d3b6a812
+@web-games/dress-rehearsal-core:typecheck: cache hit, replaying logs 98b651c6fddcb4cd
+@web-games/the-last-window-core:typecheck: cache hit, replaying logs cac3db11afa0894f
+@web-games/lost-parcel-desk-core:typecheck: cache hit, replaying logs 36bdae8f1f209d39
+@web-games/dress-rehearsal-core:typecheck: $ tsc --noEmit
+@web-games/chess-core:typecheck: cache hit, replaying logs 970e0355f1f03b32
+@web-games/chess-core:typecheck: $ tsc --noEmit
+@web-games/lost-parcel-desk-core:typecheck: $ tsc --noEmit
+@web-games/the-last-window-core:typecheck: $ tsc --noEmit
+@web-games/floodplain-dispatch-core:typecheck: cache hit, replaying logs 5c5e29f9a1c1b2d7
+@web-games/floodplain-dispatch-core:typecheck: $ tsc --noEmit
+@city-drive/core:typecheck: cache hit, replaying logs 2d845a2060a7ab9c
+@city-drive/core:typecheck: $ tsc --noEmit
+@web-games/lantern-loops-core:typecheck: cache hit, replaying logs 8b36accd932d652f
+@web-games/lantern-loops-core:typecheck: $ tsc --noEmit
+@web-games/solitaire-core:typecheck: cache miss, executing 2c8f149f71584c45
+@web-games/kit:typecheck: cache hit, replaying logs 6ca0da517ccec5c7
+@web-games/kit:typecheck: $ tsc --noEmit
+@web-games/solitaire-core:build: $ tsc -p tsconfig.build.json
+@web-games/cloud-observatory-core:typecheck: cache hit, replaying logs 9790dbb5310b4723
+@web-games/cloud-observatory-core:typecheck: $ tsc --noEmit
+@web-games/solitaire-core:typecheck: $ tsc --noEmit
+@web-games/cloud-observatory-core:build: cache hit, replaying logs 82c44d7778e43af3
+@web-games/cloud-observatory-core:build: $ tsc -p tsconfig.build.json
+@web-games/lantern-loops-core:build: cache hit, replaying logs 60e974d4fa93b8fc
+@web-games/lantern-loops-core:build: $ tsc -p tsconfig.build.json
+@web-games/floodplain-dispatch-core:build: cache hit, replaying logs 123e29332ceb67e5
+@web-games/floodplain-dispatch-core:build: $ tsc -p tsconfig.build.json
+@repo/analytics:typecheck: cache hit, replaying logs 7bae07a611c4e2c3
+@repo/analytics:typecheck: $ tsc --noEmit
+@repo/ai:typecheck: cache hit, replaying logs 6c127658074a54ef
+@repo/ai:typecheck: $ tsc --noEmit
+@repo/db:typecheck: cache miss, executing f0eff140f5f35bd6
+@web-games/kit:build: cache hit, replaying logs b59e32608f2a2302
+@web-games/kit:build: $ tsc -p tsconfig.build.json
+@repo/ui:build: cache hit, replaying logs d6ea3f807c9eba8c
+@repo/ui:build: $ tsup
+@repo/ui:build: CLI Building entry: {"index":"src/index.tsx"}
+@repo/ui:build: CLI Using tsconfig: tsconfig.json
+@repo/ui:build: CLI tsup v8.5.1
+@repo/ui:build: CLI Using tsup config: /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-chess/packages/ui/tsup.config.ts
+@repo/ui:build: CLI Target: esnext
+@repo/ui:build: CLI Cleaning output folder
+@repo/ui:build: CJS Build start
+@repo/ui:build: ESM Build start
+@repo/ui:build: CJS dist/index.js 1.57 KB
+@repo/ui:build: CJS ⚡️ Build success in 10ms
+@repo/ui:build: ESM dist/index.mjs 556.00 B
+@repo/ui:build: ESM ⚡️ Build success in 10ms
+@repo/ui:build: DTS Build start
+@repo/ui:build: DTS ⚡️ Build success in 1663ms
+@repo/ui:build: DTS dist/index.d.ts  327.00 B
+@repo/ui:build: DTS dist/index.d.mts 327.00 B
+@web-games/chess-core:build: cache hit, replaying logs 2ba9a62b8ff14818
+@web-games/chess-core:build: $ tsc -p tsconfig.build.json
+@repo/ui:typecheck: cache hit, replaying logs 20a9d27dd917c210
+@repo/ui:typecheck: $ tsc --noEmit
+@web-games/lost-parcel-desk-core:build: cache hit, replaying logs cddf1fef6c236bbe
+@web-games/lost-parcel-desk-core:build: $ tsc -p tsconfig.build.json
+@web-games/floodplain-dispatch:typecheck: cache hit, replaying logs a9ed9bc5a92c1d19
+@web-games/floodplain-dispatch:typecheck: $ tsc --noEmit
+@web-games/cloud-observatory:typecheck: cache hit, replaying logs f9499fe5c6eadffb
+@web-games/cloud-observatory:typecheck: $ tsc --noEmit
+@web-games/lantern-loops:typecheck: cache hit, replaying logs a7d3ab6060fd5609
+@web-games/lantern-loops:typecheck: $ tsc --noEmit
+@web-games/chess:typecheck: cache hit, replaying logs c7993bf8a9da9546
+@web-games/chess:typecheck: $ tsc --noEmit
+native:typecheck: cache hit, replaying logs 786529ea1805066d
+native:typecheck: $ tsc --noEmit
+@repo/db:typecheck: $ tsc --noEmit
+@web-games/lost-parcel-desk:typecheck: cache hit, replaying logs 719833a7f7b456fa
+@web-games/lost-parcel-desk:typecheck: $ tsc --noEmit
+@web-games/the-last-window-core:build: cache hit, replaying logs e02a8727e1c33f96
+@web-games/the-last-window-core:build: $ tsc -p tsconfig.build.json
+@web-games/dress-rehearsal-core:build: cache hit, replaying logs 101e76a6968a77ee
+@web-games/dress-rehearsal-core:build: $ tsc -p tsconfig.build.json
+@web-games/the-last-window:typecheck: cache hit, replaying logs 0781d234179fbade
+@web-games/the-last-window:typecheck: $ tsc --noEmit
+@web-games/dress-rehearsal:typecheck: cache hit, replaying logs 70ff7edc7d433fcc
+@web-games/dress-rehearsal:typecheck: $ tsc --noEmit
+@city-drive/core:build: cache hit, replaying logs 1bed47d77c67802e
+@city-drive/core:build: $ tsc -p tsconfig.build.json
+@city-drive/app:typecheck: cache hit, replaying logs 3073ed38e8b67c2c
+@city-drive/app:typecheck: $ tsc --noEmit
+@repo/api:typecheck: cache miss, executing 32012e99ddaa2f0e
+@web-games/solitaire:typecheck: cache miss, executing 8329df25ba861099
+web:typecheck: cache miss, executing d5354483fb2326d3
+@repo/api:typecheck: $ tsc --noEmit
+@web-games/solitaire:typecheck: $ tsc --noEmit
+web:typecheck: $ tsc --noEmit
+
+ Tasks:    37 successful, 37 total
+Cached:    31 cached, 37 total
+  Time:    8.276s 
+
