@@ -1,0 +1,7 @@
+    |              `- warning: 'fetchSignInMethods(forEmail:completion:)' is deprecated: `fetchSignInMethods` is deprecated and will be removed in a future release. This method returns an empty list when Email Enumeration Protection is enabled. [#DeprecatedDeclaration]
+    |              `- warning: 'updateEmail(to:completion:)' is deprecated: `updateEmail` is deprecated and will be removed in a future release. Use sendEmailVerification(beforeUpdatingEmail:) instead. [#DeprecatedDeclaration]
+** ARCHIVE SUCCEEDED **
+2026-12-13 17:21:24.869 appintentsmetadataprocessor[76748:42777423] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+node_modules/.bun/@capacitor-firebase+authentication@8.7.0+4391d0b65374a725/node_modules/@capacitor-firebase/authentication/ios/Plugin/FirebaseAuthentication.swift:409:14: warning: 'updateEmail(to:completion:)' is deprecated: `updateEmail` is deprecated and will be removed in a future release. Use s
+node_modules/.bun/@capacitor-firebase+authentication@8.7.0+4391d0b65374a725/node_modules/@capacitor-firebase/authentication/ios/Plugin/FirebaseAuthentication.swift:95:14: warning: 'fetchSignInMethods(forEmail:completion:)' is deprecated: `fetchSignInMethods` is deprecated and will be removed in a fu
+warning: App/GoogleService-Info.plist is missing; Sign in with Google and Apple will not work in this build

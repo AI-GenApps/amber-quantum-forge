@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G6-packaging-and-release
-status: not-started
+status: built-awaiting-approval
 commit_scope: drop-fuse
 depends_on: [drop-fuse/G5]
 estimate: L

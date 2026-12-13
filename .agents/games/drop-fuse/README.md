@@ -9,7 +9,7 @@ decision or number change is updated here in the same commit as the code. Eviden
 | File | Use it to answer |
 |---|---|
 | [`product.md`](product.md) | The pitch, the owner decisions, the exact rules, modes, controls, daily board |
-| [`store-listing.md`](store-listing.md) | Store answer-bank skeleton (names, descriptions, category, privacy) |
+| [`store-listing.md`](store-listing.md) | Store answer bank (three names, descriptions, keywords, category, rating, privacy labels) |
 | [`assets-index.md`](assets-index.md) | Art slots, generation commands, code and evidence locations |
 | [`art-bible.md`](art-bible.md) | Original art direction, palette and the strict review rubric for generated art |
 | [`decisions-log.md`](decisions-log.md) | Dated owner and design decisions with rationale |
@@ -28,7 +28,7 @@ decision or number change is updated here in the same commit as the code. Eviden
 | Core contract | Implements `GameCore` from `@web-games/arcade-contract`: seeded, pure, replayable; `GAME_ID = "drop-fuse"` |
 | Online | Firebase guest, Apple and Google linking, cloud save sync, daily leaderboard (server replays the move list), account deletion; hidden without env config |
 | Monetization | None: no ads, no IAP, no analytics |
-| Status | G1 built (headless core); G2 built (offline client: screens, board, input, undo, save and resume, daily, stats, settings, a11y); G3 built (art); G4 built (online: sign-in, cloud save merge, daily leaderboard, account deletion); see [`tasks/epics/29-merge-games/drop-fuse/STATUS.md`](../../../tasks/epics/29-merge-games/drop-fuse/STATUS.md); Playwright web tests built (22 runs: 11 specs at 390x844 and 1280x800, screenshots of every screen in `.agents/resources/2026-12-13/merge-games/drop-fuse/G5/`) |
+| Status | G1 built (headless core); G2 built (offline client: screens, board, input, undo, save and resume, daily, stats, settings, a11y); G3 built (art); G4 built (online: sign-in, cloud save merge, daily leaderboard, account deletion); see [`tasks/epics/29-merge-games/drop-fuse/STATUS.md`](../../../tasks/epics/29-merge-games/drop-fuse/STATUS.md); G6 built (Capacitor iOS and Android projects, brand assets, store listing, release tests; local Simulator Debug build and unsigned Release archive succeed, nothing uploaded; evidence in `.agents/resources/2026-12-13/merge-games/drop-fuse/G6/`); Playwright web tests built (22 runs: 11 specs at 390x844 and 1280x800, screenshots of every screen in `.agents/resources/2026-12-13/merge-games/drop-fuse/G5/`) |
 | Epic | [`tasks/epics/29-merge-games`](../../../tasks/epics/29-merge-games/STATUS.md) |
 
 Sibling games in the epic:
