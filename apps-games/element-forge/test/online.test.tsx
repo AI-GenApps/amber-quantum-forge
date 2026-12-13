@@ -246,7 +246,7 @@ describe("daily board online", () => {
     });
   });
 
-  it("builds no payload for a board that is still being played or has no moves", () => {
+  it("builds no payload for an unfinished board (playing or given up) or one with no moves", () => {
     const run = { seed: 1, moves: "", undosLeft: 0 };
     const record: DailyRecord = {
       date: DAY,
@@ -258,7 +258,14 @@ describe("daily board online", () => {
     };
     expect(dailyPayload(null)).toBeNull();
     expect(dailyPayload(record)).toBeNull();
-    expect(dailyPayload({ ...record, status: "gave-up" })).toBeNull();
+    const moved = { ...record, run: { ...run, moves: core.encodeMoves([0, 1]) } };
+    expect(dailyPayload({ ...moved, status: "playing" })).toBeNull();
+    expect(dailyPayload({ ...moved, status: "gave-up" })).toBeNull();
+    expect(dailyPayload({ ...moved, status: "finished" })).toEqual({
+      date: DAY,
+      moves: core.encodeMoves([0, 1]),
+    });
+    expect(dailyPayload({ ...record, status: "finished" })).toBeNull();
   });
 
   it("shows the leaderboard on the daily screen", async () => {

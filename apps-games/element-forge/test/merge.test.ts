@@ -59,6 +59,6 @@ describe("cloud save merge", () => {
   });
 
   it("summarises a profile in one line", () => {
-    expect(summarizeProfile(save({ games: 3, best: 2048 }))).toBe("3 games, best score 2048");
+    expect(summarizeProfile(save({ games: 3, best: 1500 }))).toBe("3 games, best score 1500");
   });
 });

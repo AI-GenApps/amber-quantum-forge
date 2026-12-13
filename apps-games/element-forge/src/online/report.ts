@@ -9,11 +9,12 @@ export interface DailyPayload {
 }
 
 /**
- * What to send for a daily board that was played to its end (or given up): the date and the
- * core's own encoding of the moves. Null while the board is still being played or nothing moved.
+ * What to send for a daily board that was played to its end: the date and the core's own
+ * encoding of the moves. Null while the board is unfinished (still playing, or given up: the
+ * server rejects unfinished dailies) or nothing moved.
  */
 export const dailyPayload = (record: DailyRecord | null): DailyPayload | null => {
-  if (!record || record.status === "playing") return null;
+  if (record?.status !== "finished") return null;
   const decoded = core.decodeMoves(record.run.moves);
   if (!decoded.ok || decoded.moves.length === 0) return null;
   return { date: record.date, moves: core.encodeMoves(decoded.moves) };

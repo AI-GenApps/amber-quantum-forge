@@ -124,7 +124,14 @@ describe("Android project", () => {
   });
 
   it("commits no build output", () => {
-    for (const path of ["app/build", "app/src/main/assets/public", "local.properties", ".gradle"]) {
+    // Ignore rules are directory patterns: probe a file inside, which also works on a fresh clone
+    // where the (untracked) directory does not exist yet.
+    for (const path of [
+      "app/build/x",
+      "app/src/main/assets/public/x",
+      "local.properties",
+      ".gradle/x",
+    ]) {
       const ignored = execFileSync(
         "git",
         ["check-ignore", `apps-games/element-forge/android/${path}`],
