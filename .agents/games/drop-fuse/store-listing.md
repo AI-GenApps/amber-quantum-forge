@@ -36,7 +36,7 @@ trademark databases yet (`open-questions.md` Q1). Changing the name means editin
 | 2 | **Spark Cascade** | 13 | Sparks (the first tier) cascading into chain reactions |
 | 3 | **Ember Drop** | 10 | Ember is tier 2; short and easy to say |
 
-Reserve candidate if one of the above collides: **Kindle Columns** (15).
+Reserve candidate if one of the above collides: **Ember Columns** (15).
 
 ## Category
 
