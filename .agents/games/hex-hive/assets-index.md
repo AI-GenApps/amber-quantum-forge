@@ -31,6 +31,22 @@ Art motif for prompts: a glossy amber hexagon tile with a tiny bee-wing sparkle.
 | `daily-medallion` | Daily medallion | 512x512 | transparent | planned (G5) |
 | `feature-graphic` | Store feature graphic | 1024x500 | opaque | planned (G5) |
 
+## Art slot mapping in the app (G2)
+
+Drop a generated file into `apps-games/hex-hive/src/art/files/` named `<slot>.webp` or `<slot>.png` and the app uses it; without a file the code-drawn SVG fallback in `src/art/fallbacks.tsx` and `src/board/Tile.tsx` is drawn.
+
+| App slot id | Plan slot | Used by |
+|---|---|---|
+| `tile-1` to `tile-14` | `tile-set` (one transparent image per tier) | Board tiles, how-to ladder. The tier number is always drawn on top |
+| `key-art` | `key-art` | Home screen |
+| `board-backdrop` | `board-backdrop` | Behind the game board |
+| `daily-medallion` | `daily-medallion` | Daily and onboarding screens |
+| `app-icon` | `app-icon` | Boot screen |
+
 ## Fonts and audio
 
-TBD in G2 and G3: OFL fonts bundled as woff2 with their `OFL.txt`; audio CC0 only, source URL, licence and SHA-256 recorded here.
+G2: system font stacks (no font files, nothing to license). Sounds are synthesised in code (`src/audio/synth.ts`), so no audio assets exist yet; G3 may add CC0 music with source URL, licence and SHA-256 recorded here.
+
+## G2 evidence
+
+`.agents/resources/2026-12-13/merge-games/hex-hive/G2/`: screenshots at 360, 430, landscape 844x390, tablet 820 and desktop 1280 widths, `report.json` (no horizontal overflow, no target under 44px, no console errors, no off-origin requests, swipe/mouse/resume/daily flows) and `capture.mjs` that produced them.

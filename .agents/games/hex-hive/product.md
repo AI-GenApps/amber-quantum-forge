@@ -76,3 +76,11 @@ Celebrations (merge pops, milestones, game over) are original effects drawn in c
 
 Optional sign-in (Firebase guest, then Apple or Google). Cloud save sync and the daily leaderboard need it; everything else works
 offline without it. Account deletion is available in the app and removes the profile, save and leaderboard rows. No ads, no analytics.
+
+## Screens and flow (G2, offline client)
+
+Boot, onboarding (first launch, three steps, skippable), home (Continue, New game, Daily hive, How to play, Stats, Settings, Credits), game (menu, undo with a count, score, best, moves, top tile, board, optional six direction buttons), result sheet (game over: share, play again, home), win sheet (once, at the Queen), daily (play, continue, today's result, used attempt, streak, countdown to the next UTC board), stats, settings, how to play (directions, merging, spawns, undo, daily, the 14-tier ladder), credits.
+
+Input: swipe (pointer events, six 60-degree sectors from `swipeDirection`, minimum 24px or 6 percent of the board width), keys Q W E A S D, Z or U to undo, the six on-screen buttons (setting). Undo: three per game, one move each.
+Daily: one attempt per UTC day (see decision D24). Offline only: no network call is made (tested).
+

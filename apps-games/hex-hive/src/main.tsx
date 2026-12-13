@@ -1,12 +1,19 @@
-import { createLifecycle, injectKitStyles } from "@web-games/kit";
+import { injectKitStyles } from "@web-games/kit";
 import { render } from "preact";
-import { App } from "./App";
+import { App } from "./app/App";
+import { createEnv } from "./app/env";
 import { GAME_BACKGROUND } from "./brand";
+import { defaultAppSettings } from "./settings/settings";
+import { injectGameStyles } from "./theme/styles";
+import { applyAppearance } from "./theme/tokens";
 
+// Styles and theme go in before the first paint; the saved settings are applied once loaded.
 injectKitStyles();
+injectGameStyles();
+applyAppearance(defaultAppSettings(), false);
 
-const lifecycle = createLifecycle();
-void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: GAME_BACKGROUND });
+const env = createEnv();
+void env.lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: GAME_BACKGROUND });
 
 const root = document.getElementById("app");
-if (root) render(<App />, root);
+if (root) render(<App env={env} />, root);
