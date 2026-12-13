@@ -1,6 +1,6 @@
 # Epic 29 — Merge Trails
 
-Status: G1 implemented (headless core, 40 solved levels); G2 implemented (offline client); G3 to G6 not started
+Status: G1 implemented (headless core, 40 solved levels); G2 implemented (offline client); art generation and integration done (workflow milestone G3, epic file G5); the rest not started
 
 Branch `feat/merge-games/merge-trails`, PR stacked on the base. Registry id `merge_trails`, bundle `app.w3dev.mergetrails`, dev port 4034.
 Knowledge base: [`.agents/games/merge-trails/README.md`](../../../../.agents/games/merge-trails/README.md).
@@ -11,7 +11,7 @@ Knowledge base: [`.agents/games/merge-trails/README.md`](../../../../.agents/gam
 | G2 | [Screens, board and input](G2-screens-and-board.md) | implemented, awaiting review |
 | G3 | [Offline progression, save, daily board, settings, onboarding, audio and haptics](G3-offline-features.md) | not started |
 | G4 | [Sign-in, cloud save, daily leaderboard and account deletion UI](G4-online-integration.md) | not started |
-| G5 | [Art generation, review and integration, brand](G5-art-and-brand.md) | not started |
+| G5 | [Art generation, review and integration, brand](G5-art-and-brand.md) | art generated and integrated (Codex, all slots accepted); brand confirmation awaits the owner |
 | G6 | [Capacitor projects, legal copy, store listing, release readiness](G6-packaging-and-release.md) | not started |
 
 Only edit this folder, `apps-games/merge-trails`, `apps-games/merge-trails-core` and `.agents/games/merge-trails`.

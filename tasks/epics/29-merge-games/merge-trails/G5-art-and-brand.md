@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G5-art-and-brand
-status: not-started
+status: art-done-brand-pending
 commit_scope: merge-trails
 depends_on: [merge-trails/G4]
 estimate: L
@@ -33,3 +33,9 @@ for rejected slots, and confirm the final working name in `src/brand.ts` after t
 ## Evidence
 
 `.agents/resources/2026-12-13/merge-games/merge-trails/G5/`
+
+## Result (workflow milestone G3, 2026-12-13)
+
+All eight slots are generated with Codex and integrated; no OpenArt fallback was needed. Direction and rubric: `.agents/games/merge-trails/art-bible.md`;
+per-slot generator, round, size and status: `.agents/games/merge-trails/assets-index.md`; review log and contact sheets: `.agents/resources/2026-12-13/merge-games/merge-trails/G3/`.
+The brand name is unchanged (`src/brand.ts`) until the owner approval gate.
