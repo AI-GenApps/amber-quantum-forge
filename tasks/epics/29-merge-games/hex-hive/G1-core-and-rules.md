@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G1-core-and-rules
-status: not-started
+status: in-review
 commit_scope: hex-hive
 depends_on: [B1]
 estimate: XL

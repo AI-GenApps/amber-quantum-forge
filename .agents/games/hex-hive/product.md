@@ -17,16 +17,41 @@ A swipe-merge game on a honeycomb: nineteen hexagonal cells, six slide direction
 | O7 | Brand: three original store names are proposed; the working name lives only in `apps-games/hex-hive/src/brand.ts`; the owner confirms the name at the approval gate |
 | O8 | TestFlight upload only in mode `testflight` after the owner approves; in build mode nothing is uploaded and no Apple or Firebase resources are created |
 
-## Rules (design of record, G1 may refine and must log any change in `decisions-log.md`)
+## Rules (final, implemented by `apps-games/hex-hive-core` in G1)
 
-1. Board: hexagonal, radius 2, 19 cells in axial coordinates (q, r). Six slide directions.
-2. Input: swipe angle is bucketed into 60-degree sectors; keyboard Q W E A S D map to the six directions.
-3. A slide moves every tile as far as possible along the line of cells; equal tiles merge once per move into the next tier.
-4. One seeded spawn per legal move on a random empty cell. A move that changes nothing is illegal.
-5. Game over when no legal move exists.
+1. **Board.** A hexagon of radius 2: 19 cells in axial coordinates (q, r), flat-topped, so every cell has up to six neighbours (N, NE, SE, S, SW, NW). Cells are numbered 0..18 row by row (r from -2 to 2, q left to right); a state keeps its tiles in that order. Five lines of 3, 4, 5, 4 and 3 cells run along each direction.
+2. **Directions.** Six slide directions, numbered clockwise from the upper right: `0 NE, 1 SE, 2 S, 3 SW, 4 NW, 5 N`. A move is exactly this number (one character in the encoded move list).
+3. **Input.** A swipe is bucketed into six 60-degree sectors centred on the six directions (NE at -30 degrees on screen, then clockwise); a swipe exactly on a sector border goes to the sector clockwise of it, so a pure rightward swipe is SE and a pure leftward swipe is NW. `swipeDirection(dx, dy, minDistance)` in the core is the single implementation the app uses. Keyboard: `E` NE, `D` SE, `S` S, `A` SW, `Q` NW, `W` N (`directionForKey`).
+4. **Slide.** Every tile moves as far as it can towards the edge the direction points at. Equal neighbouring tiles merge into one tile of the next tier, once per tile per move, starting at the front edge: three equal tiles in a line give the merged tile in front and the third behind it. Tiles of the highest tier (14) do not merge.
+5. **Spawn.** After every legal move exactly one tile spawns on a random empty cell: tier 1 nine times in ten, tier 2 once in ten, both drawn from the seeded generator. A fresh board has three such tiles. A slide always leaves a hole, so a spawn cell always exists.
+6. **Legal moves.** A swipe where nothing slides or merges is illegal (it costs nothing and is never recorded).
+7. **Score.** Each merge scores `2 ** newTier` (two tier 1 tiles make tier 2 and score 4). The best number of a game (`bestOf`, the second leaderboard figure) is the highest tier reached.
+8. **Win.** Making a tier 10 tile (the Queen) wins the hive once; play continues until the game is over. There is no other win.
+9. **Game over.** When no direction slides or merges anything. The board is then full with no two equal neighbours.
+10. **Undo.** Client-side only: 3 undos per game, each restores the exact earlier state including the random generator, so the same swipe spawns the same tile afterwards. Undone moves are not part of the replayed move list.
 
-Core contract: every move is serialisable (`direction 0..5 (clockwise from the upper right)`); `applyMove` is pure; the game is fully
-determined by `(seed, options, moves)`, which is what the server replays.
+Tiers (values are `2 ** tier`, which merges conserve: the units on the board always equal the units ever spawned):
+
+| Tier | Name | Tier | Name |
+|---|---|---|---|
+| 1 | Pollen | 8 | Drone |
+| 2 | Nectar | 9 | Royal jelly |
+| 3 | Wax | 10 | Queen (win) |
+| 4 | Honey | 11 | Swarm |
+| 5 | Comb | 12 | Hive |
+| 6 | Larva | 13 | Apiary |
+| 7 | Worker | 14 | Golden hive (highest) |
+
+Core contract: `applyMove` is pure; the game is fully determined by `(seed, moves)` (no options), which is what the server replays. The core exports:
+`core` (the full `GameCore`), geometry (`CELLS`, `LINES`, `neighbor`, `rotateCell`, `cellCenter`), `slideBoard` and `slideLine`, `swipeDirection` and `directionForKey`,
+tier names, `makeState`, a `History` helper for undo, and the save helpers `emptySave`, `validateSave`, `recordFinishedGame` and `mergeSaves`.
+`applyMove` returns events for the UI to animate: `move` (from, to, tier), `merge` (the two source cells, target, new tier, gain), `spawn`, `milestone` (new highest tier from 3 up), `win` and `gameOver`.
+
+## Save (version 2)
+
+`{ version: 2, bestScore, bestTier, gamesPlayed, daily: { date, score } | null, streak: { count, lastDate: date | null }, resume: { mode, seed, date, moves } | null }`.
+`resume` rebuilds an unfinished game from its seed and encoded moves (never a stored board); `validateSave` replays it and rejects it unless it is a legal game in progress.
+Version 1 (`{ version: 1, best }`, the B1 stub) migrates to version 2 with `bestScore = best`. A save from a newer version is rejected. `mergeSaves` merges this device with the cloud copy by keeping every record at its best.
 
 ## Modes
 

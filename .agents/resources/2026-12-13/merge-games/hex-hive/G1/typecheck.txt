@@ -1,0 +1,8 @@
+@repo/api:typecheck: $ tsc --noEmit
+web:typecheck: $ tsc --noEmit
+@web-games/hex-hive:typecheck: $ tsc --noEmit
+
+ Tasks:    53 successful, 53 total
+Cached:    47 cached, 53 total
+  Time:    11.784s 
+

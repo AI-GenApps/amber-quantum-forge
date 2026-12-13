@@ -1,0 +1,4 @@
+@web-games/hex-hive-core test:  Test Files  10 passed (10)
+@web-games/hex-hive-core test:       Tests  116 passed (116)
+@web-games/hex-hive test:  Test Files  2 passed (2)
+@web-games/hex-hive test:       Tests  5 passed (5)
