@@ -53,3 +53,15 @@ Store names: three original proposals are in [`open-questions.md`](open-question
 | D28 | The "Account" card in settings renders only when `AppEnv.AccountEntry` is set; G2 never sets it | A clean seam for G4; offline builds show nothing |
 | D29 | Tile art slots (`src/art/slots.ts`, `TILE_ART_FILES`) are empty; every tile is drawn in code | G5 drops files into `public/art/tiles/` and lists them; a broken image falls back to the drawing |
 | D30 | The result sheet shows "elements found this game" (popcount of `State.discovered`) instead of a list of new book entries | It is exact after a resume; the "new in your book" moment is the toast during play |
+
+## 2026-12-13 — milestone G3 (generated art)
+
+| # | Decision | Rationale |
+|---|---|---|
+| D31 | Art direction "ember workshop" ([`art-bible.md`](art-bible.md)): glossy ember-orange rounded tile with a faceted crystal gem as the brand mark, dark forge-charcoal surroundings, sculpted enamel objects with an ember-ink contour | Matches the existing palette (`#1E1B1A`, `#FF7A45`) and the game theme; original, no resemblance to a known tile-merge look |
+| D32 | Tile art is the material object only (transparent, 256 px WebP), drawn on the game's own coloured tile; `TileArt` keeps the code drawing as fallback | The three palettes (normal, high contrast, colour-blind) keep working because the fill stays in CSS; the ink contour and mid-value interiors read on pale and dark fills |
+| D33 | The 13 objects were generated as three transparent sprite rows and split by `scripts/split-sheet.ts` (largest shapes kept, specks removed by a morphological opening) | Three generations instead of 13 keep the set stylistically consistent and avoid the slow single-object transparent runs seen in the dry run |
+| D34 | The app icon and key art were re-briefed once (round 2); sheets B and C once (round 2); everything else was accepted in round 1; OpenArt was not used | Rubric rejections: icon facet looked like a peeling corner; key art round 1 was photoreal; sheet B and C round 1 had facet flecks and embers glued to the objects |
+| D35 | The adaptive icon foreground is scaled to 91% of the generated frame and the adaptive background is a flat `#1E1B1A` written by the script (recorded as not generated) | Keeps the tile inside the 66% safe zone; a flat colour needs no generator |
+| D36 | Shipped scene art: key art 1600x1000, backdrop 1290x2796, medallion 512 (WebP q82, all under 75 KB); the feature graphic is a WebP outside the bundle plus a JPEG for store upload | Well under the 400 KB cap; the Play feature graphic accepts JPEG |
+
