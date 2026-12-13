@@ -1,0 +1,525 @@
+{
+  "shippedQuality": 82,
+  "masterQuality": 90,
+  "files": [
+    {
+      "slot": "app-icon",
+      "generator": "codex",
+      "round": 1,
+      "path": "resources/icon.png",
+      "bytes": 1451534,
+      "sha256": "9ccf2ab45c15208b5bcfd5c84d34be7322ef9d850728dc1c499992e7430f427d",
+      "width": 1024,
+      "height": 1024,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "master": {
+        "path": "masters/app-icon.webp",
+        "bytes": 53646,
+        "sha256": "acddf6be8b120da867b77a5ae620b9b26786b07ec556ee0de6e9d7fe75b486d9"
+      }
+    },
+    {
+      "slot": "app-icon",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/app-icon.webp",
+      "bytes": 4196,
+      "sha256": "658c84e0a071280b3166ea268cdcec8551b1e81278649adcbec0cd4d7927ce28",
+      "width": 256,
+      "height": 256,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "master": {
+        "path": "masters/app-icon.webp",
+        "bytes": 53646,
+        "sha256": "acddf6be8b120da867b77a5ae620b9b26786b07ec556ee0de6e9d7fe75b486d9"
+      }
+    },
+    {
+      "slot": "icon-foreground",
+      "generator": "codex",
+      "round": 1,
+      "path": "resources/icon-foreground.png",
+      "bytes": 545176,
+      "sha256": "663b5fb908b4acf0f28f382ce86e7c6b3992e504b90b3992701283a357a45b9c",
+      "width": 1024,
+      "height": 1024,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/icon-foreground.webp",
+        "bytes": 61142,
+        "sha256": "b86b23579b66ffbd61191e9fa4ed77041d78f0c41ab98dc73e9f9b1c43b469f2"
+      }
+    },
+    {
+      "slot": "splash",
+      "generator": "codex",
+      "round": 1,
+      "path": "resources/splash.png",
+      "bytes": 3343332,
+      "sha256": "1830fefdae80292f34e3492f20f1f25d3d99b0bacc17f67ce649c13016b127e7",
+      "width": 2732,
+      "height": 2732,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "master": {
+        "path": "masters/splash.webp",
+        "bytes": 32836,
+        "sha256": "8c71629d67da6b3a571a338886a40dc8a0e3f18c2666aa2a8c4d972d9b7c20c9"
+      }
+    },
+    {
+      "slot": "splash-dark",
+      "generator": "codex",
+      "round": 1,
+      "path": "resources/splash-dark.png",
+      "bytes": 2626663,
+      "sha256": "ab0903558cfdbd741e4f8d95c09177d1f52a74de73ebc6a3bc4e575d6d2a2588",
+      "width": 2732,
+      "height": 2732,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "master": {
+        "path": "masters/splash-dark.webp",
+        "bytes": 28342,
+        "sha256": "3dce7b3da0e0c74006e0bd455921163a8685c6dd26db55e931dcb1ad6671d065"
+      }
+    },
+    {
+      "slot": "key-art",
+      "generator": "codex",
+      "round": 2,
+      "path": "src/art/files/key-art.webp",
+      "bytes": 60894,
+      "sha256": "5ea1cb783c1cdef1c84515b3b53b029e4a00106ac4677ea4c22e2c7d2d77aa1d",
+      "width": 1600,
+      "height": 1000,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "master": {
+        "path": "masters/key-art.webp",
+        "bytes": 96074,
+        "sha256": "9c7ca7e94cf1ce97a5b4ddc8d34248cfe0000cd6ddaa781927780be2bc7e019d"
+      }
+    },
+    {
+      "slot": "board-backdrop",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/board-backdrop.webp",
+      "bytes": 42226,
+      "sha256": "c45cb3bae7c13575a3169557b2a35f151d116618bebfb3a44eb1d1b5c1b9d694",
+      "width": 1290,
+      "height": 2796,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "master": {
+        "path": "masters/board-backdrop.webp",
+        "bytes": 43728,
+        "sha256": "834cd9cf455a8b139c22df3103e3cc80cb1ac0e8812d2828542e298c7d130961"
+      }
+    },
+    {
+      "slot": "daily-medallion",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/daily-medallion.webp",
+      "bytes": 38086,
+      "sha256": "ae621502a36fd31c4207b0a8df7c961fe2571470a93b00fec87f12fa83a02dc2",
+      "width": 512,
+      "height": 512,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/daily-medallion.webp",
+        "bytes": 143884,
+        "sha256": "5d3347c37951d5be2d7ca022f7c177a35efe2b2fcc1534c48efe40808185dfc1"
+      }
+    },
+    {
+      "slot": "feature-graphic",
+      "generator": "codex",
+      "round": 1,
+      "path": "resources/feature-graphic.png",
+      "bytes": 689371,
+      "sha256": "8b2c075c26df08962ab74afcfd5e048a69b7bcf36324a6ce11934698330aa0fa",
+      "width": 1024,
+      "height": 500,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "master": {
+        "path": "masters/feature-graphic.webp",
+        "bytes": 64108,
+        "sha256": "3e9702573f9658bc909d776187bc1725aa3cdc0ba4098200f617cb451d502e72"
+      }
+    },
+    {
+      "slot": "feature-graphic",
+      "generator": "codex",
+      "round": 1,
+      "path": "resources/feature-graphic.webp",
+      "bytes": 20312,
+      "sha256": "805600263c7f40027526ccc68729de2e2c275135e586cc76c74140780ac2c26f",
+      "width": 1024,
+      "height": 500,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ],
+      "master": {
+        "path": "masters/feature-graphic.webp",
+        "bytes": 64108,
+        "sha256": "3e9702573f9658bc909d776187bc1725aa3cdc0ba4098200f617cb451d502e72"
+      }
+    },
+    {
+      "slot": "icon-background",
+      "generator": "code (solid colour, not generated art)",
+      "path": "resources/icon-background.png",
+      "bytes": 4577,
+      "sha256": "4475b84cdaf951593568a4dc8ec4d29346ea31624122c246a828cc7dae270b8a",
+      "width": 1024,
+      "height": 1024,
+      "cornerAlpha": [
+        255,
+        255,
+        255,
+        255
+      ]
+    },
+    {
+      "slot": "tile-1",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-1.webp",
+      "bytes": 7888,
+      "sha256": "3fc1f58a87dd1c9c4a01244b9febc6809c767f1483b815d2072647486a65bc85",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-1.webp",
+        "bytes": 8224,
+        "sha256": "cc385f2319dee543e18411b1ebad5a214e72527a0f30aa556999f5cb9d4f1e97"
+      }
+    },
+    {
+      "slot": "tile-2",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-2.webp",
+      "bytes": 8198,
+      "sha256": "00da439f80c5754b576f4efac6f3effbc07a20dfcee504af671f6f964a52d580",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-2.webp",
+        "bytes": 8528,
+        "sha256": "a270372c1110c740aa10b7c450f47930350eae7bfe6358f7fe32c8fe10ca8aa6"
+      }
+    },
+    {
+      "slot": "tile-3",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-3.webp",
+      "bytes": 8260,
+      "sha256": "ced8d54912e6a6b90f7ddff541adc12d2c0d7887734f60efcbb16133de395c04",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-3.webp",
+        "bytes": 8612,
+        "sha256": "92882ad13675a8e3cc8d55022ce7727e7545498dce6614a82cebbcd361ff6114"
+      }
+    },
+    {
+      "slot": "tile-4",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-4.webp",
+      "bytes": 8416,
+      "sha256": "777733d774a17d410dbf1fd56a6db282492a8f378479c354cd622ec9ab207a28",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-4.webp",
+        "bytes": 8968,
+        "sha256": "82075f2bf78bfd1964702116ce702eb28be08161fd3d924e0049ff846f92516d"
+      }
+    },
+    {
+      "slot": "tile-5",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-5.webp",
+      "bytes": 8780,
+      "sha256": "e35563447f146328369453259217e20d0e41fec73496afcf8ee364cb06beea21",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-5.webp",
+        "bytes": 9234,
+        "sha256": "3dbcf20cacdd8a97c1dab8f43dce0fcf6dba0e25c2855d78c42d1f0b4fc01e16"
+      }
+    },
+    {
+      "slot": "tile-6",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-6.webp",
+      "bytes": 8612,
+      "sha256": "868518a067d1c194d9dcce0b423f802b96e31c0d63e54fc2f62a26e361591198",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-6.webp",
+        "bytes": 9262,
+        "sha256": "98ccb4e55309c9c89cae222274d1be671820bd8a908cebf7f3b512cf71d45d44"
+      }
+    },
+    {
+      "slot": "tile-7",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-7.webp",
+      "bytes": 8692,
+      "sha256": "6056d20f6a6f0b78ae9b9c4f97eeb82a80b9d6b2e67b355122cd38b3125df132",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-7.webp",
+        "bytes": 9348,
+        "sha256": "44570f2a11070336e8ddb0aead8fafa160c1ab09eafc93eaa3d7d3808c26ad9c"
+      }
+    },
+    {
+      "slot": "tile-8",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-8.webp",
+      "bytes": 8584,
+      "sha256": "e38c62cd4c31f5b9a903aa99d9ba3e713ea3222ca36c922eef014a96d411cb3f",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-8.webp",
+        "bytes": 9330,
+        "sha256": "ae257b368e760d2a4472c00f85b6ac693f690c7bb4f5d1c8bd92597d3ce81777"
+      }
+    },
+    {
+      "slot": "tile-9",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-9.webp",
+      "bytes": 8212,
+      "sha256": "02335e485065b4351ede1331efcf3a06aa84d149afb609a2e8f9f9e2049d3892",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-9.webp",
+        "bytes": 8734,
+        "sha256": "ca886f818fa2b208c7271bb91c4534bdabcb172fa997e14bb848d9ea8a9e53c8"
+      }
+    },
+    {
+      "slot": "tile-10",
+      "generator": "codex",
+      "round": 2,
+      "path": "src/art/files/tile-10.webp",
+      "bytes": 9020,
+      "sha256": "b98dcf655717f17dc025aab73b1e6394c840b37450b6f174485f6be1af3da3d5",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-10.webp",
+        "bytes": 10450,
+        "sha256": "1c755fe1e898de80e5cc7c0283a73dd3e050ea8b8326162eabe4144d4d4ca7fa"
+      }
+    },
+    {
+      "slot": "tile-11",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-11.webp",
+      "bytes": 8286,
+      "sha256": "080922549e111850d84b14be77922b47ab7ccfd8c50a80acd686bb99e981939d",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-11.webp",
+        "bytes": 8900,
+        "sha256": "522b6fe2d0ed293dff835a453bc3fca683a2e59c080ae28ac6454c9d80cb1ea6"
+      }
+    },
+    {
+      "slot": "tile-12",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-12.webp",
+      "bytes": 8280,
+      "sha256": "c9b54d53321cf7d597bf5d2955a8be0c738265538a3055c3b2ad053ce94b82a4",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-12.webp",
+        "bytes": 8880,
+        "sha256": "48c12bef3a0360dc08f6c565823d783f2c452ce27eecd37582ee4ef25a476e58"
+      }
+    },
+    {
+      "slot": "tile-13",
+      "generator": "codex",
+      "round": 1,
+      "path": "src/art/files/tile-13.webp",
+      "bytes": 8412,
+      "sha256": "8e1d7fe71fb48001268383f7dda4397383438d560f252c896aeefec0ac2c071a",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-13.webp",
+        "bytes": 8874,
+        "sha256": "6523eba8c0270bcbb8ef3e448db7843ebe4bac1ab625912d6657e6201ead6df9"
+      }
+    },
+    {
+      "slot": "tile-14",
+      "generator": "codex",
+      "round": 2,
+      "path": "src/art/files/tile-14.webp",
+      "bytes": 9714,
+      "sha256": "2644b89606af0dc099bbe9d313db4472afcd70dc6cf1260836d7ae8173f9ce9e",
+      "width": 240,
+      "height": 208,
+      "cornerAlpha": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "master": {
+        "path": "masters/tile-14.webp",
+        "bytes": 13254,
+        "sha256": "19577e4a1d99c0a0e303ff6c3b98f7ab1464608b259c207e53ce37976c1e986f"
+      }
+    }
+  ]
+}

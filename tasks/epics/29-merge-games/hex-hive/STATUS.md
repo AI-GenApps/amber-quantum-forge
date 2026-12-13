@@ -1,6 +1,6 @@
 # Epic 29 — Hex Hive
 
-Status: G1 in review; G2 offline client built (awaiting review); G3 onward not started
+Status: G1 in review; G2 offline client built (awaiting review); art generated and integrated (workflow milestone hex-hive:G3, task file G5 pending final brand and release steps); G3 onward not started
 
 Branch `feat/merge-games/hex-hive`, PR stacked on the base. Registry id `hex_hive`, bundle `app.w3dev.hexhive`, dev port 4032.
 Knowledge base: [`.agents/games/hex-hive/README.md`](../../../../.agents/games/hex-hive/README.md).

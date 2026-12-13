@@ -10,7 +10,8 @@ decision or number change is updated here in the same commit as the code. Eviden
 |---|---|
 | [`product.md`](product.md) | The pitch, the owner decisions, the exact rules, modes, controls, daily board |
 | [`store-listing.md`](store-listing.md) | Store answer-bank skeleton (names, descriptions, category, privacy) |
-| [`assets-index.md`](assets-index.md) | Art slots, generation commands, code and evidence locations |
+| [`assets-index.md`](assets-index.md) | Art slots with generator, round and status, conversion scripts, evidence locations |
+| [`art-bible.md`](art-bible.md) | Original art direction: palette, tile shape, lighting, strict review rubric |
 | [`decisions-log.md`](decisions-log.md) | Dated owner and design decisions with rationale |
 | [`open-questions.md`](open-questions.md) | Unresolved items and follow-ups |
 
@@ -28,6 +29,7 @@ decision or number change is updated here in the same commit as the code. Eviden
 | Online | Firebase guest, Apple and Google linking, cloud save sync, daily leaderboard (server replays the move list), account deletion; hidden without env config |
 | Monetization | None: no ads, no IAP, no analytics |
 | Status | G1 core done; G2 offline client built (all screens, animated board, save/resume, daily, settings, a11y); see [`tasks/epics/29-merge-games/hex-hive/STATUS.md`](../../../tasks/epics/29-merge-games/hex-hive/STATUS.md) |
+| Art | Generated with Codex (all eight plan slots accepted, original honey-glass hexagon direction, [`art-bible.md`](art-bible.md)); code-drawn fallbacks remain |
 | Epic | [`tasks/epics/29-merge-games`](../../../tasks/epics/29-merge-games/STATUS.md) |
 
 Sibling games in the epic:

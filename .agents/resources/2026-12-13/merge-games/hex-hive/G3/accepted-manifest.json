@@ -1,0 +1,12 @@
+[
+  { "slot": "app-icon", "file": "app-icon.png", "generator": "codex", "round": 1, "source": "r1/icon/codex.png" },
+  { "slot": "icon-foreground", "file": "icon-foreground.png", "generator": "codex", "round": 1, "source": "r1/icon-fg/codex.png" },
+  { "slot": "splash", "file": "splash.png", "generator": "codex", "round": 1, "source": "r1/splash-light/codex.png" },
+  { "slot": "splash-dark", "file": "splash-dark.png", "generator": "codex", "round": 1, "source": "r1/splash-dark/codex.png" },
+  { "slot": "key-art", "file": "key-art.png", "generator": "codex", "round": 2, "source": "r2/keyart/codex.png" },
+  { "slot": "board-backdrop", "file": "board-backdrop.png", "generator": "codex", "round": 1, "source": "r1/backdrop/codex.png" },
+  { "slot": "tile-sheet", "file": "tile-sheet.png", "generator": "codex", "round": 1, "source": "r1/tiles/codex-b.png" },
+  { "slot": "tile-sheet-special", "file": "tile-sheet-special.png", "generator": "codex", "round": 2, "source": "r2/tiles-special/codex.png" },
+  { "slot": "daily-medallion", "file": "daily-medallion.png", "generator": "codex", "round": 1, "source": "r1/medallion/codex.png" },
+  { "slot": "feature-graphic", "file": "feature-graphic.png", "generator": "codex", "round": 1, "source": "r1/feature/codex.png" }
+]
