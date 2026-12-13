@@ -1,0 +1,70 @@
+import { createMemoryAdapter } from "@web-games/kit";
+import { harness, tokenFor, TODAY } from "/Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-games-base/packages/api/src/games/arcade/__tests__/harness";
+import { fakeCore, FAKE_GAME_ID } from "/Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-games-base/packages/api/src/games/arcade/__tests__/fake-core";
+import { createArcadeOnline } from "/Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-games-base/apps-games/arcade-online/src/index";
+
+const h = harness();
+const BASE = "https://api.test";
+const log = (label: string, value: unknown) => console.log(label, JSON.stringify(value));
+let uid = "u-live";
+let racing = false;
+const fetchLike = async (url: string, init?: RequestInit) => {
+  const path = url.replace(BASE, "");
+  if (racing && init?.method === "PUT" && path.endsWith("/save")) {
+    racing = false;
+    const cur = (await h.call(uid, "GET", `/${FAKE_GAME_ID}/save`)).json.save;
+    await h.call(uid, "PUT", `/${FAKE_GAME_ID}/save`, { baseRevision: cur.revision, version: 2, payload: { version: 2, coins: 20 } });
+  }
+  if (path === "/api/auth/exchange") {
+    const body = JSON.parse(String(init?.body));
+    const access = await tokenFor(String(body.idToken).replace("firebase:", ""));
+    return new Response(JSON.stringify({ accessToken: access, refreshToken: "r", expiresIn: 3600 }));
+  }
+  const rel = path.replace("/api/games/arcade", "/games/arcade");
+  return h.app.request(rel, init as RequestInit);
+};
+
+let local = fakeCore.emptySave();
+const online = createArcadeOnline({
+  gameId: FAKE_GAME_ID,
+  config: { apiBase: BASE, firebase: { apiKey: "k", authDomain: "d", projectId: "p", appId: "a" }, fakeAuth: false },
+  storage: createMemoryAdapter(),
+  fetch: fetchLike,
+  now: () => h.clock.now,
+  identity: { idToken: async () => `firebase:${uid}` },
+  save: {
+    saveVersion: fakeCore.saveVersion,
+    load: async () => local,
+    store: async (s) => { local = s; },
+    validate: (i) => fakeCore.validateSave(i),
+    progressOf: (s: any) => s.coins,
+  },
+});
+await online.start();
+log("profile", online.profile.get());
+await online.setDisplayName("Ann");
+log("name", online.profile.get().profile?.displayName);
+local = { ...(local as any), coins: 7 };
+log("sync1", (await online.sync.run()).status);
+log("cloud", (await online.api.getSave())?.revision);
+// Another device wrote first.
+await h.call(uid, "PUT", `/${FAKE_GAME_ID}/save`, { baseRevision: 2, version: 2, payload: { version: 2, coins: 50 } });
+log("sync2 (server ahead)", (await online.sync.run()).status);
+log("local after", local);
+local = { ...(local as any), coins: 60 };
+racing = true;
+log("sync3 (409 race, local ahead)", (await online.sync.run()).status);
+log("cloud after race", (await h.call(uid, "GET", `/${FAKE_GAME_ID}/save`)).json.save);
+local = { ...(local as any), coins: 5 };
+racing = true;
+log("sync4 (409 race, cloud ahead)", (await online.sync.run()).status);
+log("local after race", local);
+// Daily
+let state = fakeCore.newGame(fakeCore.dailySeed(TODAY));
+const moves: number[] = [];
+while (!fakeCore.isOver(state)) { const m = fakeCore.legalMoves(state)[0]!; moves.push(m); state = fakeCore.applyMove(state, m).state; }
+log("daily", await online.daily.submit(TODAY, fakeCore.encodeMoves(moves)));
+log("bad daily", await online.daily.submit(TODAY, "AAAAAA"));
+log("board", await online.leaderboard.fetch(TODAY));
+log("delete", await (async () => { await online.account.deleteAccount(); return online.account.state.get(); })());
+log("after delete cloud", await h.call(uid, "GET", `/${FAKE_GAME_ID}/save`));
