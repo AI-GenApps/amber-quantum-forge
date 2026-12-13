@@ -2,7 +2,7 @@ import type { Haptics } from "@web-games/kit";
 import type { FeedbackEvent } from "./events";
 import type { Synth } from "./synth";
 
-export { FEEDBACK_EVENTS, type FeedbackEvent } from "./events";
+export type { FeedbackEvent } from "./events";
 
 export interface Feedback {
   emit(event: FeedbackEvent): void;

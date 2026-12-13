@@ -50,7 +50,7 @@ export const HIGH_CONTRAST_TOKENS: Readonly<ThemeTokens> = {
   colorStarOff: "#9CCBD8",
 };
 
-export const tokensFor = (highContrast: boolean): Readonly<ThemeTokens> =>
+const tokensFor = (highContrast: boolean): Readonly<ThemeTokens> =>
   highContrast ? HIGH_CONTRAST_TOKENS : SEA_TOKENS;
 
 export interface ThemeSettings {

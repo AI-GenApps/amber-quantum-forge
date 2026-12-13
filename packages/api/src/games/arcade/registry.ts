@@ -9,7 +9,7 @@ import { core as tideTiles } from "@web-games/tide-tiles-core";
  * A core as the server sees it: it only replays untrusted JSON, so state and move types are
  * erased. (`GameCore` declares its members as methods, so any concrete core is assignable.)
  */
-export type AnyGameCore = GameCore<any, any, any, GameOptions>;
+type AnyGameCore = GameCore<any, any, any, GameOptions>;
 
 export interface ArcadeGameEntry {
   readonly gameId: string;

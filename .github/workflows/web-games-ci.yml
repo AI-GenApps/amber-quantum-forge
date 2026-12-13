@@ -228,7 +228,15 @@ jobs:
       - name: Typecheck API
         run: bun run --filter @repo/api typecheck
       - name: Arcade contract and game core tests
-        run: bun run --filter '@web-games/arcade-contract' --filter '@web-games/*-core' test
+        run: >-
+          bun run
+          --filter '@web-games/arcade-contract'
+          --filter '@web-games/tide-tiles-core'
+          --filter '@web-games/hex-hive-core'
+          --filter '@web-games/drop-fuse-core'
+          --filter '@web-games/merge-trails-core'
+          --filter '@web-games/element-forge-core'
+          test
       - name: API tests (arcade routes, daily replay, leaderboard, Drizzle on PostgreSQL)
         run: bun run --filter @repo/api test
 

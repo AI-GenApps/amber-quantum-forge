@@ -9,7 +9,7 @@ import { dailyStatus, recentDays, streakOf } from "../daily/daily";
 import { t } from "../strings";
 
 /** Time to the next UTC midnight as "3 h 12 min". */
-export const untilNextBoard = (now: Date): string => {
+const untilNextBoard = (now: Date): string => {
   const next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1);
   const minutes = Math.max(0, Math.ceil((next - now.getTime()) / 60_000));
   return t("screen.daily.next", { hours: Math.floor(minutes / 60), minutes: minutes % 60 });
