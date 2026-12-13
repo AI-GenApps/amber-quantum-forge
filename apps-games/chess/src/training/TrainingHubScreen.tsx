@@ -6,13 +6,17 @@ import { Icon } from "../components/icons";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { t } from "../strings";
 import { DailyLeaderboardSlot } from "./DailyLeaderboardSlot";
-import { dailyDone, liveStreak } from "./progress";
+import { dailyDone, dateKey, liveStreak } from "./progress";
+import { useTrainingSyncStart } from "./syncRuntime";
 import { TIER_KEYS } from "./tiers";
+import { useUploadStatus } from "./UploadStatus";
 
 export function TrainingHubScreen() {
+  useTrainingSyncStart();
   const { router, services } = useApp();
   const { training } = useSave();
   const today = services.today();
+  const upload = useUploadStatus(dateKey(today));
   const done = dailyDone(training.daily, today);
   const streak = liveStreak(training.daily, today);
   const step = PROGRESSIVE_STEPS[training.progressive.step] ?? PROGRESSIVE_STEPS[0];
@@ -32,6 +36,11 @@ export function TrainingHubScreen() {
                   seconds: Math.round(done.durationMs / 1000),
                 })}
           </p>
+          {upload === null ? null : (
+            <p class="ch-muted" data-upload-status={upload.key} aria-live="polite">
+              {upload.text}
+            </p>
+          )}
           <p class="ch-train-line ch-train-streak" data-streak={streak}>
             <Icon name="flame" size={18} />{" "}
             {streak > 0

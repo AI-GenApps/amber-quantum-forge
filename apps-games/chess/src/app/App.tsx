@@ -31,6 +31,7 @@ import { injectGameStyles } from "../theme/styles";
 import { injectTrainingStyles } from "../theme/styles-training";
 import { applyGameTheme } from "../theme/tokens";
 import { TrainingHubScreen } from "../training/TrainingHubScreen";
+import { TrainingLeaderboardScreen } from "../training/TrainingLeaderboardScreen";
 import { TrainingRunScreen } from "../training/TrainingRunScreen";
 import { AppSheet } from "../ui/AppSheet";
 import { AppContext, type AppEnv, useApp } from "./AppContext";
@@ -63,6 +64,8 @@ function Outlet() {
       return <TrainingHubScreen />;
     case "trainingRun":
       return <TrainingRunScreen route={screen.params} />;
+    case "trainingLeaderboard":
+      return <TrainingLeaderboardScreen />;
     case "daily":
       return <DailyScreen />;
     case "dailyPlay":

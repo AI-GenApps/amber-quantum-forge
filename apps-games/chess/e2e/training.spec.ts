@@ -55,7 +55,7 @@ test("Home entry and hub work in both designs on a phone", async ({ browser }) =
     await expect(page.locator('[data-screen="training"]')).toBeVisible();
     await expect(page.locator("[data-tier]")).toHaveCount(5);
     await expect(page.locator(".ch-app-nav")).toBeVisible();
-    await expect(page.locator('[data-slot="daily-leaderboard"]')).toBeHidden();
+    await expect(page.locator('[data-slot="daily-leaderboard"]')).toBeVisible();
     await shot(page, `hub-${design}`);
     await page.locator(".ch-outlet").evaluate((el) => el.scrollTo(0, el.scrollHeight));
     await shot(page, `hub-${design}-tiers`);

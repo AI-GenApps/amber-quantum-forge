@@ -4,9 +4,11 @@ import { useSave } from "../app/hooks";
 import { Icon } from "../components/icons";
 import { t } from "../strings";
 import { dailyDone } from "./progress";
+import { useTrainingSyncStart } from "./syncRuntime";
 
 /** The Home entry below Puzzles; Classic and Studio Home each wrap it in their own look. */
 function useTrainingCard() {
+  useTrainingSyncStart();
   const { router, services } = useApp();
   const { training } = useSave();
   const done = dailyDone(training.daily, services.today()) !== null;

@@ -12,6 +12,7 @@ import { dailyDone, dateKey, progressiveState } from "./progress";
 import { ReconstructPhase } from "./ReconstructPhase";
 import { classicRound, dailyRound, progressiveRound, type Round, retryOf } from "./rounds";
 import { saveRound } from "./saveRound";
+import { trainingSyncFor } from "./syncRuntime";
 import { TIER_KEYS } from "./tiers";
 
 type Phase = "memorize" | "reconstruct" | "analyze";
@@ -35,7 +36,8 @@ const roundTitle = (round: Round): string => {
 };
 
 export function TrainingRunScreen({ route }: { readonly route: TrainingRunRoute }) {
-  const { router, services, timing, announcer } = useApp();
+  const env = useApp();
+  const { router, services, timing, announcer } = env;
   const counter = useRef(0);
   const reconstructStart = useRef(0);
   const [round, setRound] = useState<Round>(() => {
@@ -72,6 +74,8 @@ export function TrainingRunScreen({ route }: { readonly route: TrainingRunRoute 
       placement: squaresPlacement(board),
       durationMs: timing.nowMs() - reconstructStart.current,
     });
+    // A scored Daily goes to the leaderboard now; offline it stays queued and play goes on.
+    if (round.mode === "daily" && outcome.counted) void trainingSyncFor(env).flush();
     setFinished({ submitted: board, comparison, outcome });
     setPhase("analyze");
   };
@@ -111,6 +115,9 @@ export function TrainingRunScreen({ route }: { readonly route: TrainingRunRoute 
             onNext={round.mode === "daily" ? null : next}
             onRetry={() => begin(retryOf(round))}
             onHub={() => router.pop()}
+            onLeaderboard={
+              round.mode === "daily" ? () => router.replace("trainingLeaderboard") : undefined
+            }
           />
         ) : null}
       </div>

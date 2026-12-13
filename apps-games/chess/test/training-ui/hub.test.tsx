@@ -32,7 +32,7 @@ const open = async (
 };
 
 describe("training hub", () => {
-  it("lists the Classic tiers, Progressive, and the Daily with a hidden leaderboard slot", async () => {
+  it("lists the Classic tiers, Progressive, and the Daily with the leaderboard button", async () => {
     const { root } = await open({ name: "training" });
     expect(root.querySelectorAll("[data-tier]")).toHaveLength(5);
     expect(root.querySelector('[data-train-card="progressive"]')?.textContent).toContain(
@@ -43,7 +43,8 @@ describe("training hub", () => {
     );
     const slot = root.querySelector('[data-slot="daily-leaderboard"]') as HTMLElement | null;
     expect(slot).not.toBeNull();
-    expect(slot?.hidden).toBe(true);
+    expect(slot?.hidden).toBe(false);
+    expect(slot?.textContent).toContain("Leaderboard");
   });
 
   it("shows bests, the progressive step and today's daily result with the streak", async () => {

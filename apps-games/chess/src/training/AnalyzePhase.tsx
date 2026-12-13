@@ -6,6 +6,7 @@ import type { Squares } from "./board-edit";
 import type { Round } from "./rounds";
 import { SquareMark } from "./SquareMark";
 import { STATUS_KEYS, TrainingBoard } from "./TrainingBoard";
+import { UploadStatus } from "./UploadStatus";
 
 /** What saving the round changed, for the lines under the score. */
 export interface RoundOutcome {
@@ -26,6 +27,8 @@ interface AnalyzePhaseProps {
   readonly onNext: (() => void) | null;
   readonly onRetry: () => void;
   readonly onHub: () => void;
+  /** Opens the Daily leaderboard; only a scored Daily result offers it. */
+  readonly onLeaderboard?: (() => void) | undefined;
 }
 
 const LEGEND: readonly SquareStatus[] = ["correct", "wrong-piece", "missing", "extra"];
@@ -87,6 +90,7 @@ function OutcomeLines({
       {lines.map((line) => (
         <li key={line}>{line}</li>
       ))}
+      {round.mode === "daily" && outcome.counted ? <UploadStatus date={round.date} /> : null}
     </ul>
   );
 }
@@ -131,6 +135,11 @@ export function AnalyzePhase(props: AnalyzePhaseProps) {
         {props.onNext === null ? null : (
           <Button variant="primary" size="large" fullWidth onClick={props.onNext}>
             {t("training.next")}
+          </Button>
+        )}
+        {props.onLeaderboard === undefined ? null : (
+          <Button variant="secondary" fullWidth onClick={props.onLeaderboard}>
+            {t("leaderboard.open")}
           </Button>
         )}
         <div class="ch-train-actions-pair">
