@@ -13,7 +13,8 @@ button:focus-visible, [role="switch"]:focus-visible { outline: 3px solid var(--w
 .tt-outlet { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; }
 .tt-route { min-height: 100%; display: flex; flex-direction: column; }
 .tt-screen { position: relative; flex: 1 0 auto; width: 100%; max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; padding: calc(env(safe-area-inset-top, 0px) + 12px) calc(env(safe-area-inset-right, 0px) + 16px) calc(env(safe-area-inset-bottom, 0px) + 16px) calc(env(safe-area-inset-left, 0px) + 16px); }
-.tt-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+/* right: 0 keeps the wide screen-reader table from growing the scroll width to the right (programmatic focus scrolled the outlet sideways) */
+.tt-sr { position: absolute; right: 0; width: 1px; height: 1px; margin: -1px 0 -1px -1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 h1, h2, h3, p { overflow-wrap: anywhere; }
 h1:focus { outline: none; }
 .tt-brand, .tt-title, .tt-subtitle, .tt-big, .tt-game-title, .tt-stat-value, .tt-daily-title { font-family: var(--wg-font-display); }
@@ -32,6 +33,7 @@ h1:focus { outline: none; }
 .tt-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
 .tt-actions--split { justify-content: space-between; }
 .tt-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tt-article > .tt-muted { margin-top: 14px; }
 .tt-article { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: var(--wg-radius-md); padding: 16px; }
 .tt-link { align-self: center; background: transparent; border: 0; color: var(--wg-color-accent); font: inherit; text-decoration: underline; cursor: pointer; padding: 0 12px; }
 .tt-icon { flex: none; }

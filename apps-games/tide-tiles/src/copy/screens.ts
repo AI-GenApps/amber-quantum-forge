@@ -62,10 +62,11 @@ export const screensCopy = {
   "screen.credits.made":
     "Tide Tiles is an original game. Every rule, shape and sound in it was made for it.",
   "screen.credits.art":
-    "The sea finds, waves and effects are drawn in code, in a deep teal and coral palette.",
+    "The sea finds, backdrop and key art are original artwork made with an AI image tool and checked by hand. The waves and effects are drawn in code, in a deep teal and coral palette.",
   "screen.credits.sound": "Sound effects are tiny synthesized tones made on your device.",
   "screen.credits.built": "Built with",
-  "screen.credits.privacy": "The game works fully offline and keeps your progress on this device.",
+  "screen.credits.privacy":
+    "The game works fully offline. Your progress stays on this device unless you sign in to keep a cloud copy.",
   "onboarding.swipe.title": "Swipe to slide",
   "onboarding.swipe.body":
     "Swipe anywhere on the board and every find slides as far as it can. On a keyboard use the arrow keys or W A S D.",

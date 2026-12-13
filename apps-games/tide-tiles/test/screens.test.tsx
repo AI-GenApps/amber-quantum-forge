@@ -136,7 +136,7 @@ describe("how to play, credits and the daily screen", () => {
 
   it("credits the code-drawn art and makes no claim of third-party assets", async () => {
     const root = await open(createTestEnv(), "credits");
-    expect(root.textContent).toContain("drawn in code");
+    expect(root.textContent).toContain("original artwork");
     expect(root.querySelector("h1")?.textContent).toBe("Credits");
   });
 

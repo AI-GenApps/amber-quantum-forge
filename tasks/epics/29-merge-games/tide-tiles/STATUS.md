@@ -1,6 +1,6 @@
 # Epic 29 — Tide Tiles
 
-Status: G1 built (real core, awaiting review); G2 built (playable offline app, awaiting review); art for G5 built (awaiting review); G4 online wiring built (awaiting review)
+Status: G1 built (real core, awaiting review); G2 built (playable offline app, awaiting review); art for G5 built (awaiting review); G4 online wiring built (awaiting review); browser tests (workflow G5: Playwright on phone and desktop viewports, screenshots) built (awaiting review)
 
 Branch `feat/merge-games/tide-tiles`, PR stacked on the base. Registry id `tide_tiles`, bundle `app.w3dev.tidetiles`, dev port 4031.
 Knowledge base: [`.agents/games/tide-tiles/README.md`](../../../../.agents/games/tide-tiles/README.md).
