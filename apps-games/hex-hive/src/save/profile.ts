@@ -12,13 +12,13 @@ import { createSignal, type Signal } from "../state/signal";
 import { defaultMeta, type Meta } from "./meta";
 import type { Stores } from "./stores";
 
-export interface ProfileData {
+interface ProfileData {
   readonly save: Save;
   readonly meta: Meta;
 }
 
 /** `available` to play; `in-progress` to continue; `done` with a result; `used` when the attempt was abandoned. */
-export type DailyStatus = "available" | "in-progress" | "done" | "used";
+type DailyStatus = "available" | "in-progress" | "done" | "used";
 
 /** A finished game, passed to {@link Profile.onFinish} listeners (the G4 leaderboard queue). */
 export interface FinishedRecord {

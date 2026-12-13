@@ -69,7 +69,7 @@ export const DEFAULT_PALETTE: Palette = {
   ember: "#FF8A3D",
 };
 
-export const HIGH_CONTRAST_PALETTE: Palette = {
+const HIGH_CONTRAST_PALETTE: Palette = {
   id: "highContrast",
   tokens: {
     ...base,
@@ -109,7 +109,7 @@ export const HIGH_CONTRAST_PALETTE: Palette = {
 };
 
 /** Built on the Okabe-Ito set, which stays distinguishable for the common colour-vision types. */
-export const COLOR_BLIND_PALETTE: Palette = {
+const COLOR_BLIND_PALETTE: Palette = {
   id: "colorBlind",
   tokens: {
     ...DEFAULT_PALETTE.tokens,

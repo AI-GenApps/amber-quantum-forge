@@ -41,4 +41,4 @@ export const slotUrl = (
 
 export const tileSlot = (tier: number): SlotId => `tile-${tier}`;
 
-export const bundledArtUrls = (): string[] => [...byFile.values()];
+const bundledArtUrls = (): string[] => [...byFile.values()];

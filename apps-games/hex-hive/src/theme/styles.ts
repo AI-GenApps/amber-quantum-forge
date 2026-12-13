@@ -1,7 +1,7 @@
 import { baseCss } from "./styles-base";
 import { boardCss } from "./styles-board";
 
-export const GAME_STYLE_ID = "hh-game-styles";
+const GAME_STYLE_ID = "hh-game-styles";
 
 export const gameCss = `${baseCss}${boardCss}`;
 

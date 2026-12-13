@@ -18,7 +18,7 @@ export interface Session {
 }
 
 /** The daily board in progress: today's seed is derived from `date`, so only the moves are kept. */
-export interface DailyRun {
+interface DailyRun {
   readonly date: string;
   readonly moves: string;
 }

@@ -1,5 +1,4 @@
 import {
-  type GameEvent,
   IllegalMoveError,
   type ReplayResult,
   replayWith,
@@ -126,8 +125,6 @@ export const applyMove = (state: State, move: Move): StepResult<State, HexEvent>
   if (isOver(next)) events.push({ type: "gameOver" });
   return { state: next, events };
 };
-
-export type { GameEvent };
 
 export const replay = (
   seed: Seed,

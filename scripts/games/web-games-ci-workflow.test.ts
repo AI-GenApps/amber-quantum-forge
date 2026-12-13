@@ -128,6 +128,21 @@ test("an arcade API job mirrors the chess API job: Postgres, migrations, core an
   expect(arcadeCommands).toContain("bun run --filter @repo/api typecheck");
   expect(arcadeCommands).toContain("bun run --filter @repo/api test");
   expect(arcadeCommands.some((c) => c.includes("@web-games/arcade-contract"))).toBe(true);
+  // Explicit filters, never the `*-core` glob: that would also run chess-core's 365-day variant
+  // test (and the other games' cores), which other jobs own and which times out here.
+  const coreStep = arcadeCommands.find((c) => c.includes("@web-games/arcade-contract"));
+  expect(coreStep).not.toContain("*");
+  const filters = [...(coreStep ?? "").matchAll(/--filter\s+'([^']+)'/g)].map((m) => m[1]);
+  expect(filters.sort()).toEqual(
+    [
+      "@web-games/arcade-contract",
+      "@web-games/drop-fuse-core",
+      "@web-games/element-forge-core",
+      "@web-games/hex-hive-core",
+      "@web-games/merge-trails-core",
+      "@web-games/tide-tiles-core",
+    ].sort(),
+  );
   expect(job?.["timeout-minutes"]).toBeLessThanOrEqual(30);
   expect(raw).toContain("ARCADE_TEST_DATABASE_URL");
 });

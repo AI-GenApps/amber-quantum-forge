@@ -25,7 +25,7 @@ const text = (key: Key, part: "title" | "body"): string => {
   }
 };
 
-export const stepTitle = (key: Key): string => text(key, "title");
+const stepTitle = (key: Key): string => text(key, "title");
 
 /** One rule: diagram, heading and a short explanation. */
 export function HowToStep({ step }: { readonly step: Key }) {

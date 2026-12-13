@@ -14,11 +14,11 @@ export interface GameSettings extends Settings {
   colorBlind: boolean;
 }
 
-export const SETTINGS_KEY = "drop-fuse.settings";
+const SETTINGS_KEY = "drop-fuse.settings";
 
-export const defaultGameSettings = (): GameSettings => ({ ...kitDefaults, colorBlind: false });
+const defaultGameSettings = (): GameSettings => ({ ...kitDefaults, colorBlind: false });
 
-export const parseGameSettings = (data: unknown): GameSettings | null => {
+const parseGameSettings = (data: unknown): GameSettings | null => {
   const kit = sanitizeSettings(data);
   if (kit === null) return null;
   const colorBlind = (data as { colorBlind?: unknown }).colorBlind === true;

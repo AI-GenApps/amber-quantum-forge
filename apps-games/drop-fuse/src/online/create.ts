@@ -10,7 +10,7 @@ import { GAME_ID, SAVE_VERSION, type Save, validateSave } from "@web-games/drop-
 import type { Services } from "../state/services";
 import { mergeSaves, summarizeSave } from "./merge";
 
-export type EnvValues = Readonly<Record<string, string | boolean | undefined>>;
+type EnvValues = Readonly<Record<string, string | boolean | undefined>>;
 
 export interface GameOnlineOptions {
   readonly services: Services;

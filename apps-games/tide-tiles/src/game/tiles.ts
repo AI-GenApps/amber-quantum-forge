@@ -1,7 +1,7 @@
 import type { TideEvent } from "@web-games/tide-tiles-core";
 
 /** How a tile enters the board; drives its CSS animation. */
-export type TileFx = "none" | "spawn" | "merged";
+type TileFx = "none" | "spawn" | "merged";
 
 export interface TileModel {
   readonly id: number;

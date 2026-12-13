@@ -1,6 +1,6 @@
 import { defineStrings } from "@web-games/kit";
 
-export const strings = defineStrings({
+const strings = defineStrings({
   "boot.loading": "Warming the hive",
   "common.back": "Back",
   "common.cancel": "Cancel",

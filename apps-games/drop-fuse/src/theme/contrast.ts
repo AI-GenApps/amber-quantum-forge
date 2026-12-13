@@ -4,14 +4,14 @@ const channel = (value: number): number => {
 };
 
 /** Parses `#rrggbb` into 0..255 channels; anything else is treated as black. */
-export const parseHex = (hex: string): readonly [number, number, number] => {
+const parseHex = (hex: string): readonly [number, number, number] => {
   const match = /^#([0-9a-f]{6})$/i.exec(hex);
   if (!match) return [0, 0, 0];
   const n = Number.parseInt(match[1] as string, 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
-export const luminance = (hex: string): number => {
+const luminance = (hex: string): number => {
   const [r, g, b] = parseHex(hex);
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 };

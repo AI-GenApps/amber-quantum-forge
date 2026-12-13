@@ -15,7 +15,7 @@ export const tileValue = (tier: number): number => 2 ** tier;
  * the water take part: a submerged row is a wall (its tiles neither move nor merge and nothing
  * slides into or through it).
  */
-export const lines = (move: Move, rows: number): number[][] => {
+const lines = (move: Move, rows: number): number[][] => {
   const out: number[][] = [];
   for (let k = 0; k < SIZE; k += 1) {
     const line: number[] = [];

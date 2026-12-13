@@ -18,7 +18,7 @@ export const HAPTIC_PLAN: Readonly<Record<FeedbackEvent, Step>> = {
   button: null,
 };
 
-export interface FeedbackOptions {
+interface FeedbackOptions {
   /** Pitch of a fuse sound rises with its tier and the chain link. */
   readonly rate?: number;
 }

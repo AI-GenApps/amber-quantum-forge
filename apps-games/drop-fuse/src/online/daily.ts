@@ -8,7 +8,7 @@ import type { RunService } from "../state/runs";
  * null when there is nothing to send: a classic game, a board that was given up before it ended
  * (the server only ranks finished boards), or no drop at all.
  */
-export const dailySubmission = (
+const dailySubmission = (
   summary: RunSummary,
 ): { readonly date: string; readonly moves: string } | null => {
   if (summary.mode !== "daily" || summary.date === null || summary.moves.length === 0) return null;
@@ -17,7 +17,7 @@ export const dailySubmission = (
 };
 
 /** Sends a finished daily to the leaderboard (queued when offline), then syncs the save. Never throws. */
-export const submitFinished = async (
+const submitFinished = async (
   online: ArcadeOnline,
   summary: RunSummary,
 ): Promise<DailyOutcome | null> => {

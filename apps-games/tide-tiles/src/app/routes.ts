@@ -18,4 +18,4 @@ export type Routes = {
   credits: undefined;
 };
 
-export type RouteName = keyof Routes;
+type RouteName = keyof Routes;
