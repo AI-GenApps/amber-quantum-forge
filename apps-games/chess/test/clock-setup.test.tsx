@@ -130,26 +130,26 @@ describe("pass and play options", () => {
     expect(pieceAt(root, "e4")).toBe("wp");
   });
 
-  it("keeps the board fixed when the toggle is switched off", async () => {
+  it("keeps the board fixed, face to face, when the toggle is switched off", async () => {
     const { test, root } = await openSetup("pass");
     await click(root.querySelector('[data-pass-options] [role="switch"]'));
     expect(saveOf(test).settings.flipBoard).toBe(false);
-    await startedBoard(root, test);
-    expect(root.querySelector('[data-board][data-flipped="false"]')).not.toBeNull();
-  });
-
-  it("offers face to face, which keeps the board and rotates the top panel", async () => {
-    const { test, root } = await openSetup("pass");
-    const [, faceToFace] = Array.from(root.querySelectorAll('[data-pass-options] [role="switch"]'));
-    await click(faceToFace ?? null);
-    expect(
-      root.querySelector('[data-pass-options] [role="switch"]')?.hasAttribute("disabled"),
-    ).toBe(true);
     const saved = await startedBoard(root, test);
     expect(saved?.faceToFace).toBe(true);
+    expect(saved?.flipAfterTurn).toBe(false);
     expect(root.querySelector('[data-board][data-flipped="false"]')).not.toBeNull();
     expect(root.querySelector('[data-panel="top"]')?.getAttribute("data-rotated")).toBe("true");
     expect(root.querySelector('[data-panel="bottom"]')?.getAttribute("data-rotated")).toBe("false");
+  });
+
+  it("has one seating choice and no separate face to face toggle", async () => {
+    const { root } = await openSetup("pass");
+    const switches = root.querySelectorAll('[data-pass-options] [role="switch"]');
+    expect(switches).toHaveLength(1);
+    expect(root.querySelector("[data-pass-options]")?.textContent).toContain(
+      "Flip board after each turn",
+    );
+    expect(root.querySelector("[data-pass-options]")?.textContent).not.toContain("Face to face");
   });
 
   it("does not rotate any panel in the normal mode", async () => {

@@ -1,0 +1,9 @@
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/apps-games/chess-core
+
+
+ Test Files  37 passed (37)
+      Tests  1036 passed (1036)
+   Start at  15:03:23
+   Duration  51.62s (tests 98%, transform 1%, import 1%)
+

@@ -5,6 +5,8 @@ import type {
   ChessPlayerRecord,
   ChessRoomRecord,
   ChessTicketRecord,
+  ChessTrainingDailyRecord,
+  ChessTrainingLeaderboardRow,
 } from "./contracts";
 
 export interface NewChessEvent {
@@ -107,6 +109,21 @@ export interface ChessTx {
   ): Promise<ChessTicketRecord[]>;
   /** Every waiting ticket, oldest first (cron sweep). */
   listAllWaitingTickets(limit: number): Promise<ChessTicketRecord[]>;
+
+  // ---- memory training: Daily challenge --------------------------------
+
+  getTrainingDaily(uid: string, date: string): Promise<ChessTrainingDailyRecord | null>;
+  /** Inserts the attempt unless `(uid, date)` already has one; false when it already had one. */
+  insertTrainingDaily(entry: ChessTrainingDailyRecord): Promise<boolean>;
+  /**
+   * The day's best attempts of live players (never `deleted:` uids), ordered by accuracy
+   * desc, duration asc, then submission time asc (uid as the last, stable tie-break).
+   */
+  listTrainingLeaderboard(date: string, limit: number): Promise<ChessTrainingLeaderboardRow[]>;
+  /** 1-based rank of `entry` among that day's live players, in the leaderboard order. */
+  trainingRankOf(entry: ChessTrainingDailyRecord): Promise<number>;
+  /** Removes every training row of `uid` (account deletion). */
+  deleteTrainingFor(uid: string): Promise<void>;
 }
 
 export interface ChessStore {

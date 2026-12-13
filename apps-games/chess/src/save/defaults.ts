@@ -6,6 +6,7 @@ import {
   FREE_PIECE_SETS,
 } from "../board/cosmetics";
 import { DEFAULT_APP_THEME } from "../theme/appThemes";
+import { defaultTraining } from "./training-types";
 import type { ChessSave, SaveSettings } from "./types";
 
 export const defaultSettings = (): SaveSettings => ({
@@ -23,6 +24,7 @@ export const defaultSettings = (): SaveSettings => ({
   flipBoard: true,
   confirmMoves: false,
   autoQueen: false,
+  showEvalBar: false,
 });
 
 export const defaultSave = (): ChessSave => ({
@@ -35,4 +37,7 @@ export const defaultSave = (): ChessSave => ({
   game: null,
   history: [],
   onboardingDone: false,
+  crowns: {},
+  lastGameConfig: null,
+  training: defaultTraining(),
 });

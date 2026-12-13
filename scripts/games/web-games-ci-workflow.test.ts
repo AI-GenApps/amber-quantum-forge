@@ -38,10 +38,11 @@ test("the workflow triggers on push to main and pull requests with identical pat
   expect(workflow.on.pull_request?.paths).toEqual(workflow.on.push?.paths);
 });
 
-test("path filters cover the kit, every game app and core, the lockfile and the workflow", () => {
+test("path filters cover the kit, every game app and core, the chess engine, the lockfile and the workflow", () => {
   const expected = [
     "apps-games/web-kit/**",
     ...SLUGS.flatMap((slug) => [`apps-games/${slug}/**`, `apps-games/${slug}-core/**`]),
+    "apps-games/chess-engine/**",
     "packages/api/src/games/chess/**",
     "packages/api/src/games/solitaire/**",
     "packages/api/test/**",

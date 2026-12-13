@@ -1,5 +1,6 @@
 import { createGame, parseSquare, START_FEN, squareName } from "@web-games/chess-core";
 import { afterEach, describe, expect, it } from "vitest";
+import type { GameInProgress } from "../src/save/types";
 import {
   drag,
   focusedSquare,
@@ -32,13 +33,14 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-const openFen = async (fen: string, moves: string[] = []) => {
-  const game = gameFrom(fen, { moves });
+const openFen = async (
+  fen: string,
+  moves: string[] = [],
+  overrides: Partial<GameInProgress> = {},
+) => {
+  const game = gameFrom(fen, { moves, ...overrides });
   const test = await createTestEnv({
-    save: (base) => ({
-      ...withGame(game)(base),
-      settings: { ...base.settings, flipBoard: false },
-    }),
+    save: withGame(game),
     route: resumeRoute(game),
   });
   mounted = await mountApp(test.env);
@@ -206,7 +208,8 @@ describe("keyboard play", () => {
   });
 
   it("completes a whole game with the keyboard", async () => {
-    const { root } = await openStart();
+    // Face to face keeps the board still, so the same squares stay in the same place.
+    const { root } = await openFen(START_FEN, [], { faceToFace: true, flipAfterTurn: false });
     await keyMove(root, "f2", "f3");
     await keyMove(root, "e7", "e5");
     await keyMove(root, "g2", "g4");

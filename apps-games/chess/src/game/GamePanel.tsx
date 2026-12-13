@@ -39,7 +39,8 @@ export function GamePanel({ view, setup, persona, position, color, style, now }:
     ? (persona?.name ?? "")
     : vsAi
       ? t("panel.you")
-      : t(color === WHITE ? "panel.player1" : "panel.player2");
+      : (setup.names?.[color === WHITE ? 0 : 1] ??
+        t(color === WHITE ? "panel.player1" : "panel.player2"));
   const left = view.clock === null ? null : remainingMs(view.clock, color, now);
   const finishedNow = view.finished !== null;
   return (

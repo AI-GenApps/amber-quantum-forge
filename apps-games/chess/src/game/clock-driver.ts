@@ -8,7 +8,7 @@ import {
   remainingMs,
   resumeClock,
   switchClock,
-  type TimeControl,
+  type TimeSetting,
 } from "@web-games/chess-core";
 
 export interface ClockDriver {
@@ -25,12 +25,12 @@ export interface ClockDriver {
 }
 
 export const initialClock = (
-  control: TimeControl | null,
+  setting: TimeSetting,
   resume: ClockState | null,
   turn: Color,
 ): ClockState | null => {
   if (resume !== null) return resume.turn === turn ? resume : { ...resume, turn };
-  return control === null ? null : createClock(control, turn);
+  return setting === null ? null : createClock(setting, turn);
 };
 
 export const createClockDriver = (initial: ClockState | null, now: () => number): ClockDriver => {

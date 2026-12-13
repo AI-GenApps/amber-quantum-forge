@@ -594,6 +594,99 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ChessErrorResponse"
+  /games/chess/training/daily:
+    post:
+      summary: "Submit the Daily memory challenge"
+      operationId: chessSubmitDailyTraining
+      description: "Chess memory training. The player rebuilt the day's position from memory; the server recomputes the accuracy with chess-core `scoreDaily(date, placement)` (a client accuracy is never read) and keeps the FIRST submission per player and day. `date` must be yesterday, today or tomorrow by the server's UTC clock; `generatorVersion` must equal chess-core `GENERATOR_VERSION` (409 `generator_mismatch` otherwise, the body carries the server's `generatorVersion`); `placement` is only the piece placement field of a FEN (no side to move, castling or clocks); `durationMs` is clamped to 1000..1800000. A repeat answers 409 `already_submitted` with the stored `result`. The username shown on the leaderboard is the player's chess username (a profile is created when missing)."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChessTrainingDailyRequest"
+      responses:
+        "201":
+          description: "Scored and stored"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [result]
+                properties:
+                  result:
+                    $ref: "#/components/schemas/ChessTrainingResult"
+        "400":
+          description: "chess_invalid_request: malformed date, a date outside yesterday..tomorrow (UTC), a placement that is not a FEN piece placement field, or a bad durationMs"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "401":
+          description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "already_submitted (the response also carries `result`, the stored attempt) or generator_mismatch (also carries `generatorVersion`)"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: "#/components/schemas/ChessErrorResponse"
+                  - type: object
+                    properties:
+                      result:
+                        $ref: "#/components/schemas/ChessTrainingResult"
+                      generatorVersion: {type: integer}
+  /games/chess/training/daily/{date}/leaderboard:
+    get:
+      summary: "Daily memory challenge leaderboard"
+      operationId: chessDailyTrainingLeaderboard
+      description: "Public. The best attempts of one day, ordered by accuracy (high first), then duration (low first), then submission time (early first), each with the player's username and a 1-based rank; players deleted with their account are not listed. When a valid API JWT is sent, `you` carries the caller's own result and rank (also when it lies beyond `limit`) and the caller's row has `you: true`; an invalid token answers 401 so the client can refresh it. No uid is ever returned."
+      tags: [chess]
+      security:
+        - bearerAuth: []
+        - {}
+      parameters:
+        - name: date
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: "^\\d{4}-\\d{2}-\\d{2}$"
+          description: "Challenge day, `YYYY-MM-DD`"
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessTrainingLeaderboard"
+        "400":
+          description: "chess_invalid_request: malformed date or limit"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "401":
+          description: "A Bearer token was sent but is invalid (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
   /games/chess/rooms:
     post:
       summary: "Create a private room"
@@ -1967,6 +2060,46 @@ components:
           type: integer
           minimum: 0
           maximum: 60
+    ChessTrainingDailyRequest:
+      type: object
+      required: [date, placement, durationMs, generatorVersion]
+      properties:
+        date: {type: string, description: "`YYYY-MM-DD`; yesterday, today or tomorrow by the server's UTC clock."}
+        placement: {type: string, description: "Piece placement field of a FEN, for example `4n3/3k2p1/8/p1R5/P3B3/2b3P1/3P4/4K3` (eight ranks, no spaces).", maxLength: 71}
+        durationMs: {type: number, description: "Time taken; clamped to 1000..1800000."}
+        generatorVersion: {type: integer, description: "Must equal chess-core `GENERATOR_VERSION`."}
+    ChessTrainingResult:
+      type: object
+      required: [date, accuracy, durationMs, rank, createdAt]
+      properties:
+        date: {type: string}
+        accuracy: {type: integer, minimum: 0, maximum: 100, description: "Computed by the server."}
+        durationMs: {type: integer}
+        rank: {type: integer, minimum: 1, description: "Position on that day's leaderboard at the time of the request."}
+        createdAt: {type: string, format: date-time}
+    ChessTrainingEntry:
+      type: object
+      required: [rank, nickname, accuracy, durationMs, you]
+      properties:
+        rank: {type: integer, minimum: 1}
+        nickname: {type: string}
+        accuracy: {type: integer}
+        durationMs: {type: integer}
+        you: {type: boolean, description: "True for the caller's own row."}
+    ChessTrainingLeaderboard:
+      type: object
+      required: [date, generatorVersion, entries, you]
+      properties:
+        date: {type: string}
+        generatorVersion: {type: integer}
+        entries:
+          type: array
+          items:
+            $ref: "#/components/schemas/ChessTrainingEntry"
+        you:
+          nullable: true
+          allOf:
+            - $ref: "#/components/schemas/ChessTrainingResult"
     ChessProfile:
       type: object
       required: [uid, nickname, rating, games, provisional]

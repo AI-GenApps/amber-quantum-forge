@@ -38,6 +38,7 @@
         "@capacitor/share": "8.0.3",
         "@capacitor/status-bar": "8.0.4",
         "@web-games/chess-core": "workspace:*",
+        "@web-games/chess-engine": "workspace:*",
         "@web-games/kit": "workspace:*",
         "firebase": "12.12.0",
         "preact": "11.0.1",
@@ -60,6 +61,19 @@
       "devDependencies": {
         "@types/node": "20.19.43",
         "typescript": "5.9.3",
+        "vitest": "5.0.5",
+      },
+    },
+    "apps-games/chess-engine": {
+      "name": "@web-games/chess-engine",
+      "version": "0.0.0",
+      "dependencies": {
+        "@web-games/chess-core": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "20.19.43",
+        "typescript": "5.9.3",
+        "vite": "8.3.4",
         "vitest": "5.0.5",
       },
     },
@@ -2011,6 +2025,8 @@
     "@web-games/chess": ["@web-games/chess@workspace:apps-games/chess"],
 
     "@web-games/chess-core": ["@web-games/chess-core@workspace:apps-games/chess-core"],
+
+    "@web-games/chess-engine": ["@web-games/chess-engine@workspace:apps-games/chess-engine"],
 
     "@web-games/cloud-observatory": ["@web-games/cloud-observatory@workspace:apps-games/cloud-observatory"],
 

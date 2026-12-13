@@ -1,0 +1,4 @@
+NOTICE:  relation "chess_training_daily" already exists, skipping
+CREATE TABLE
+NOTICE:  relation "chess_training_daily_rank_idx" already exists, skipping
+CREATE INDEX
