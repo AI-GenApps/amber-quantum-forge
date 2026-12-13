@@ -1,0 +1,34 @@
+.card--turn {
+  animation: card-turn 140ms ease-out;
+}
+
+@keyframes card-turn {
+  from {
+    clip-path: inset(0 50% 0 50%);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* The player's override and the system setting both reduce motion to nearly nothing. */
+.app[data-motion="reduced"] .card,
+.app[data-motion="reduced"] .hint-ring,
+.app[data-motion="reduced"] .card--turn {
+  transition: none;
+  animation: none;
+}
+
+.app[data-motion="reduced"] .wg-btn,
+.app[data-motion="reduced"] .control {
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .hint-ring,
+  .card--turn {
+    transition: none;
+    animation: none;
+  }
+}
