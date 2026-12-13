@@ -1,0 +1,41 @@
+$ vite build
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 202 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              0.77 kB │ gzip:  0.46 kB
+dist/assets/app-icon-COeaXr-O.webp           4.19 kB
+dist/assets/tile-1-DGOeCTnl.webp             7.88 kB
+dist/assets/tile-2-QGbrkHsa.webp             8.19 kB
+dist/assets/tile-9-B8a3XVcq.webp             8.21 kB
+dist/assets/tile-3-BYn46-7K.webp             8.26 kB
+dist/assets/tile-12-DVrbegPC.webp            8.28 kB
+dist/assets/tile-11-DSAVxm5I.webp            8.28 kB
+dist/assets/tile-13-C0puQVcr.webp            8.41 kB
+dist/assets/tile-4-CiscvIUc.webp             8.41 kB
+dist/assets/tile-8-8fMHvNo4.webp             8.58 kB
+dist/assets/tile-6-BTNIMEpc.webp             8.61 kB
+dist/assets/tile-7-CqnU0wfE.webp             8.69 kB
+dist/assets/tile-5-DKeaUfTl.webp             8.78 kB
+dist/assets/tile-10-KJLEv9Va.webp            9.02 kB
+dist/assets/tile-14-CTEcNqWQ.webp            9.71 kB
+dist/assets/daily-medallion-CqjPzGjN.webp   38.08 kB
+dist/assets/board-backdrop-WNNCycq8.webp    42.22 kB
+dist/assets/key-art-CwKMMRbv.webp           60.89 kB
+dist/assets/web-DNYZ2OFG.js                  0.36 kB │ gzip:  0.25 kB
+dist/assets/index.esm-VEg071BK.js            0.69 kB │ gzip:  0.38 kB
+dist/assets/web-DhquohfT.js                  0.84 kB │ gzip:  0.40 kB
+dist/assets/web-DpLtkbvZ.js                  0.89 kB │ gzip:  0.45 kB
+dist/assets/esm-DTT1cxbn.js                  0.93 kB │ gzip:  0.54 kB
+dist/assets/web-Aa2OE6ye.js                  1.05 kB │ gzip:  0.34 kB
+dist/assets/web-D7eckDmX.js                  1.19 kB │ gzip:  0.54 kB
+dist/assets/web-Doml4GWN.js                 14.53 kB │ gzip:  3.07 kB
+dist/assets/index.esm-DdmYeR2y.js           30.22 kB │ gzip:  9.77 kB
+dist/assets/index.esm-2ezi4l-T.js          125.23 kB │ gzip: 35.60 kB
+dist/assets/index-7RkHilZC.js              150.76 kB │ gzip: 51.41 kB
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by ../arcade-online/src/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+
+✓ built in 86ms
+exit 0

@@ -1,3 +1,4 @@
+import type { ArcadeOnline } from "@web-games/arcade-online";
 import type {
   AudioManager,
   Haptics,
@@ -28,6 +29,8 @@ export interface AppEnv {
   readonly haptics: Pick<Haptics, "syncSettings">;
   readonly feedback: Feedback;
   readonly lifecycle: Lifecycle;
+  /** Sign-in, cloud save, daily results and leaderboard; `configured` is false without `VITE_*`. */
+  readonly online: ArcadeOnline;
   readonly announcer: Announcer;
   /** The message of the toast on screen, or null. */
   readonly toast: Signal<{ id: number; message: string } | null>;

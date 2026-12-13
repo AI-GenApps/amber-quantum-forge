@@ -1,6 +1,6 @@
 # Epic 29 — Hex Hive
 
-Status: G1 in review; G2 offline client built (awaiting review); art generated and integrated (workflow milestone hex-hive:G3, task file G5 pending final brand and release steps); G3 onward not started
+Status: G1 in review; G2 offline client built (awaiting review); art generated and integrated (workflow milestone hex-hive:G3, task file G5 pending final brand and release steps); G4 online integration built (awaiting review); G3 file not started
 
 Branch `feat/merge-games/hex-hive`, PR stacked on the base. Registry id `hex_hive`, bundle `app.w3dev.hexhive`, dev port 4032.
 Knowledge base: [`.agents/games/hex-hive/README.md`](../../../../.agents/games/hex-hive/README.md).
@@ -10,7 +10,7 @@ Knowledge base: [`.agents/games/hex-hive/README.md`](../../../../.agents/games/h
 | G1 | [Game design and headless core](G1-core-and-rules.md) | in review |
 | G2 | [Screens, board and input](G2-screens-and-board.md) | in review |
 | G3 | [Offline progression, save, daily board, settings, onboarding, audio and haptics](G3-offline-features.md) | not started |
-| G4 | [Sign-in, cloud save, daily leaderboard and account deletion UI](G4-online-integration.md) | not started |
+| G4 | [Sign-in, cloud save, daily leaderboard and account deletion UI](G4-online-integration.md) | in review |
 | G5 | [Art generation, review and integration, brand](G5-art-and-brand.md) | not started |
 | G6 | [Capacitor projects, legal copy, store listing, release readiness](G6-packaging-and-release.md) | not started |
 

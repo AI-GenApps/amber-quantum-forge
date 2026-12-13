@@ -19,6 +19,9 @@ button { -webkit-tap-highlight-color: transparent; }
 .hh-hint { margin: 0 12px 8px; color: var(--wg-color-text-muted); font-size: 14px; line-height: 1.4; }
 .hh-stack { display: flex; flex-direction: column; gap: 12px; }
 .hh-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hh-account { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.hh-account .ao-badge { align-self: center; }
+.hh-sync { display: flex; justify-content: center; }
 .hh-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
 .hh-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
 .hh-plain { gap: 10px; line-height: 1.45; }

@@ -5,6 +5,7 @@ import { byText, click, keyOf, makeEnv, mount, press, unmount } from "./helpers/
 import { playOut } from "./helpers/play";
 
 const SRC = join(import.meta.dirname, "../src");
+const ONLINE_INDEX = join("online", "index.ts");
 
 const sourceFiles = (dir: string): string[] =>
   readdirSync(dir).flatMap((name) => {
@@ -13,7 +14,7 @@ const sourceFiles = (dir: string): string[] =>
     return /\.(ts|tsx)$/.test(name) ? [path] : [];
   });
 
-describe("offline", () => {
+describe("offline (online features not configured)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("makes no network call across a whole session: onboarding, play, daily, settings, reset", async () => {
@@ -46,10 +47,10 @@ describe("offline", () => {
     expect(calls).toEqual([]);
   });
 
-  it("keeps network code out of the offline client", () => {
+  it("keeps network code out of the client, except the one place that hands fetch to arcade-online", () => {
     const banned =
-      /\b(fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon)|@web-games\/arcade-online|firebase|https?:\/\//;
-    for (const file of sourceFiles(SRC)) {
+      /\b(fetch\s*\(|XMLHttpRequest|WebSocket|EventSource|sendBeacon)|firebase|https?:\/\//;
+    for (const file of sourceFiles(SRC).filter((path) => !path.endsWith(ONLINE_INDEX))) {
       const text = readFileSync(file, "utf8")
         .replace(/\/\*[\s\S]*?\*\//g, "")
         .replace(/^\s*\/\/.*$/gm, "");
@@ -57,8 +58,8 @@ describe("offline", () => {
     }
   });
 
-  it("needs no environment variables", () => {
-    for (const file of sourceFiles(SRC)) {
+  it("reads environment variables in one place only", () => {
+    for (const file of sourceFiles(SRC).filter((path) => !path.endsWith(ONLINE_INDEX))) {
       expect(readFileSync(file, "utf8"), file).not.toContain("import.meta.env");
     }
   });

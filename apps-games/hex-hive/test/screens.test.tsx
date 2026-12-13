@@ -1,7 +1,6 @@
 import { kitCss } from "@web-games/kit";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
-import { ACCOUNT_ENTRY_ENABLED } from "../src/features";
 import { gameCss } from "../src/theme/styles";
 import {
   byText,
@@ -122,8 +121,7 @@ describe("settings", () => {
     });
   });
 
-  it("keeps the Account entry hidden for now", async () => {
-    expect(ACCOUNT_ENTRY_ENABLED).toBe(false);
+  it("keeps the Account entry hidden without online configuration", async () => {
     const test = await home();
     await click(byText(test.host, "Settings"));
     expect(byText(test.host, "Account")).toBeNull();

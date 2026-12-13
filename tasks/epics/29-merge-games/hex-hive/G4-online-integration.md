@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G4-online-integration
-status: not-started
+status: in-review
 commit_scope: hex-hive
 depends_on: [B1, B2, B3]
 estimate: L

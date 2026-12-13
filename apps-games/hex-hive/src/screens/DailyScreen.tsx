@@ -1,3 +1,4 @@
+import { LeaderboardView, useSignalValue } from "@web-games/arcade-online";
 import { Button, Card } from "@web-games/kit";
 import { useApp } from "../app/AppContext";
 import { ArtImage } from "../art/ArtImage";
@@ -19,8 +20,9 @@ export const untilNextBoard = (nowMs: number): { hours: number; minutes: number 
 };
 
 export function DailyScreen() {
-  const { router, session, profile, today, now, files } = useApp();
+  const { router, session, profile, today, now, files, online } = useApp();
   const data = useSignal(profile.signal);
+  const posted = useSignalValue(online.daily.state);
   const share = useShare();
   const date = today();
   const status = profile.dailyStatus(date);
@@ -77,6 +79,13 @@ export function DailyScreen() {
           </div>
         </dl>
       </Card>
+      {online.configured ? (
+        <LeaderboardView
+          key={`${posted.lastResult?.date ?? ""}:${posted.lastResult?.score ?? ""}`}
+          online={online}
+          date={date}
+        />
+      ) : null}
       <p class="hh-muted">{t("daily.next", { hours: left.hours, minutes: left.minutes })}</p>
     </Page>
   );

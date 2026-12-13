@@ -16,6 +16,8 @@ import { createAnnouncer } from "../a11y/announcer";
 import { installSounds } from "../audio/synth";
 import { createFeedback } from "../feedback/feedback";
 import { createSession } from "../game/session";
+import { createGameOnline, type GameOnlineOptions } from "../online";
+import { wireOnline } from "../online/wire";
 import { createProfile } from "../save/profile";
 import { createStores } from "../save/stores";
 import { createSettings } from "../settings/settings";
@@ -33,6 +35,8 @@ export interface EnvOptions {
   readonly audio?: AppEnv["audio"];
   readonly systemReducedMotion?: () => boolean;
   readonly files?: ReadonlyMap<string, string>;
+  /** Online wiring; the defaults read the Vite build environment and use the browser's `fetch`. */
+  readonly online?: Pick<GameOnlineOptions, "env" | "fetch" | "identity" | "linker">;
 }
 
 const randomSeed = (): number => {
@@ -61,6 +65,16 @@ export const createEnv = (options: EnvOptions = {}): AppEnv => {
     feedback,
     announce: announcer.say,
   });
+  const online = createGameOnline({
+    ...options.online,
+    adapter,
+    profile,
+    now,
+    onWipe: session.leave,
+  });
+  wireOnline(online, profile);
+  const lifecycle = options.lifecycle ?? createLifecycle();
+  lifecycle.onResume(() => void online.resume());
   return {
     adapter,
     profile,
@@ -71,7 +85,8 @@ export const createEnv = (options: EnvOptions = {}): AppEnv => {
     audio,
     haptics,
     feedback,
-    lifecycle: options.lifecycle ?? createLifecycle(),
+    lifecycle,
+    online,
     announcer,
     toast: createSignal<{ id: number; message: string } | null>(null),
     share: options.share ?? shareContent,
@@ -83,6 +98,8 @@ export const createEnv = (options: EnvOptions = {}): AppEnv => {
       await settings.load();
       await profile.load(today());
       installSounds(audio);
+      // Not awaited: the cloud never delays the first screen, and it needs the local save loaded.
+      void online.start().catch(() => undefined);
       return profile.get().meta.onboarded ? "home" : "onboarding";
     },
   };

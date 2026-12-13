@@ -1,3 +1,4 @@
+import { SyncBadge } from "@web-games/arcade-online";
 import { core, decodeMoves } from "@web-games/hex-hive-core";
 import { Button, Modal, Screen } from "@web-games/kit";
 import { useMemo, useState } from "preact/hooks";
@@ -21,7 +22,7 @@ const dailyLine = (status: string, score: number | undefined): string => {
 };
 
 export function HomeScreen() {
-  const { router, session, profile, today, files } = useApp();
+  const { router, session, profile, today, files, online } = useApp();
   const data = useSignal(profile.signal);
   const [confirm, setConfirm] = useState(false);
   const resume = data.save.resume;
@@ -95,6 +96,11 @@ export function HomeScreen() {
             </Button>
           </div>
         </nav>
+        {online.configured ? (
+          <div class="hh-sync">
+            <SyncBadge online={online} />
+          </div>
+        ) : null}
       </main>
       <Modal open={confirm} onClose={() => setConfirm(false)} title={t("home.replaceTitle")}>
         <p class="hh-body">
