@@ -5,7 +5,7 @@ import { harness, seededRandom } from "./test-helpers";
 import { trainingScenarios } from "./training-scenarios";
 
 /**
- * The Daily memory challenge against an isolated PostgreSQL database with migration 0015
+ * The Daily memory challenge against an isolated PostgreSQL database with migration 0016
  * applied. Skipped unless CHESS_TEST_DATABASE_URL is set (never point it at a shared or
  * remote database).
  */

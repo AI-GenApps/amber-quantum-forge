@@ -29,10 +29,10 @@ describe("migration 0015 (Solitaire online)", () => {
     ]);
   });
 
-  it("is the last journal entry, numbered after 0014, with a snapshot chained to 0014", () => {
-    const last = journal.entries.at(-1);
-    expect(last).toMatchObject({ idx: 15, tag });
-    expect(journal.entries.at(-2)?.tag).toBe("0014_chess_username_unique");
+  it("is journal entry 15, right after 0014, with a snapshot chained to 0014", () => {
+    const at = journal.entries.findIndex((entry) => entry.tag === tag);
+    expect(journal.entries[at]).toMatchObject({ idx: 15, tag });
+    expect(journal.entries[at - 1]?.tag).toBe("0014_chess_username_unique");
     const previous = JSON.parse(read("meta/0014_snapshot.json")) as { id: string };
     const snapshot = JSON.parse(read("meta/0015_snapshot.json")) as {
       prevId: string;
