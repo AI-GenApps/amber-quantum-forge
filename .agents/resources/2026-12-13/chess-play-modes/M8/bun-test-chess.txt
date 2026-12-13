@@ -1,0 +1,10 @@
+src/games/chess/training-routes.test.ts:
+(fail) the configured service's default publisher > publishes through the realtime without anything having called getChessRealtime first [3.27ms]
+(fail) the configured service's default publisher > can still be overridden with setChessEventPublisher [0.15ms]
+(fail) two instances with Redis fan-out > marks a silent peer offline once its heartbeat goes stale [0.77ms]
+(fail) without Redis > tails Postgres so events written by another instance still arrive [5001.35ms]
+(fail) server-side clock deadline > applies the timeout at the deadline and publishes the ended event [2.46ms]
+ 106 pass
+ 29 skip
+ 11 fail
+ 6 errors

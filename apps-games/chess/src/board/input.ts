@@ -3,6 +3,7 @@ import {
   fileOf,
   KING,
   type Move,
+  MoveFlag,
   pieceColor,
   pieceType,
   QUEEN,
@@ -77,6 +78,28 @@ const castleTargetViaRook = (
   return ctx.legal.some((move) => move.from === from && move.to === target) ? target : null;
 };
 
+const isCastle = (move: Move): boolean => (move.flags & MoveFlag.Castle) !== 0;
+
+/** Where the king ends up after a castle: the g or c file of its own rank. */
+const kingLanding = (move: Move): Square => (move.from & 56) + (move.to > move.from ? 6 : 2);
+
+/** Squares the castling moves of `from` are written to ("king takes own rook" in Chess960). */
+export const castleTargets = (legal: readonly Move[], from: Square | null): ReadonlySet<Square> =>
+  new Set(
+    from === null
+      ? []
+      : legal.filter((move) => move.from === from && isCastle(move)).map((move) => move.to),
+  );
+
+/** Where the king lands when that differs from the square the castle is written to. */
+export const castleKingTargets = (legal: readonly Move[], from: Square | null): Square[] =>
+  from === null
+    ? []
+    : legal
+        .filter((move) => move.from === from && isCastle(move))
+        .map(kingLanding)
+        .filter((landing) => landing !== from);
+
 export const destinationsOf = (legal: readonly Move[], from: Square | null): Square[] => {
   if (from === null) return [];
   const seen = new Set<Square>();
@@ -90,6 +113,12 @@ const resolveMove = (ctx: InputContext, from: Square, to: Square): InputEffect =
     const via = castleTargetViaRook(ctx, from, to);
     if (via !== null)
       candidates = ctx.legal.filter((move) => move.from === from && move.to === via);
+  }
+  if (candidates.length === 0) {
+    // Chess960: the king's landing square also names the castle when no plain king step goes there.
+    candidates = ctx.legal.filter(
+      (move) => move.from === from && isCastle(move) && kingLanding(move) === to,
+    );
   }
   const first = candidates[0];
   if (first === undefined) return { kind: "illegal", from, to };
@@ -106,7 +135,8 @@ export const pressSquare = (state: InputState, square: Square, ctx: InputContext
   if (
     selected !== null &&
     selected !== square &&
-    castleTargetViaRook(ctx, selected, square) !== null
+    (castleTargetViaRook(ctx, selected, square) !== null ||
+      castleTargets(ctx.legal, selected).has(square))
   ) {
     return { state: { ...state, drag: null, focus: square }, effect: NONE };
   }

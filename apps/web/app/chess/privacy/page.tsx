@@ -37,6 +37,12 @@ export default function ChessPrivacyPage() {
           activity (moves, results, time control and online rating).
         </li>
         <li>
+          <strong>The Daily memory challenge has a public leaderboard.</strong> Memory training is
+          offline too, but if you submit your score for the day, your username, accuracy and time
+          are shown to everyone on that day&apos;s leaderboard. It is deleted with your online
+          profile.
+        </li>
+        <li>
           <strong>Chat is a fixed list of phrases.</strong> You cannot type free text to other
           players.
         </li>
@@ -65,6 +71,11 @@ export default function ChessPrivacyPage() {
           <strong>Game activity:</strong> moves, results, time control, clocks, online rating and
           the preset chat phrases you send. This runs the game, checks moves and clocks on the
           server, settles ratings and lets you rematch.
+        </li>
+        <li>
+          <strong>Daily memory challenge score,</strong> only if you submit it: the day, the pieces
+          you placed, your accuracy and your time. This ranks you on that day&apos;s public
+          leaderboard (one score per player per day, checked by the server).
         </li>
         <li>
           <strong>Standard server request data</strong> (IP address, time, route), kept in our
@@ -113,20 +124,23 @@ export default function ChessPrivacyPage() {
       <p>
         Other players see your username, your online rating and your moves. Match data sent to your
         opponent&apos;s app also contains your random guest id, which the game does not display.
-        Other players cannot send you free text. Choose a username you are comfortable showing to
-        strangers.
+        Anyone who opens the Daily memory challenge leaderboard sees the username, accuracy and time
+        of every player who submitted a score that day, the same username you use in online games;
+        your account id is not shown there. Other players cannot send you free text. Choose a
+        username you are comfortable showing to strangers.
       </p>
 
       <h2>Keeping and deleting data</h2>
       <p>
         You can delete your online profile yourself, as a guest or with a saved profile: open
         Settings, then <strong>Delete my online profile</strong>, and confirm twice. This deletes
-        your username, rating and online game history right away. A guest sign-in is also removed
-        from Firebase Authentication. An Apple or Google sign-in is kept, because it is shared with
-        other W3 Dev games; email us if you also want that sign-in removed. Opponents who played you
-        keep a record of that game that shows &quot;Deleted player&quot; instead of your username.
-        Your offline progress stays on your device. Deleting the app does not by itself delete
-        server records, so delete your online profile first if you want it gone.
+        your username, rating, online game history and Daily memory challenge scores right away. A
+        guest sign-in is also removed from Firebase Authentication. An Apple or Google sign-in is
+        kept, because it is shared with other W3 Dev games; email us if you also want that sign-in
+        removed. Opponents who played you keep a record of that game that shows &quot;Deleted
+        player&quot; instead of your username. Your offline progress stays on your device. Deleting
+        the app does not by itself delete server records, so delete your online profile first if you
+        want it gone.
       </p>
       <p>
         If you cannot open the app, email <SupportEmail /> with your username and we will delete the

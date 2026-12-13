@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 
 const APP_DIR = join(import.meta.dirname, "..");
 const CORE_DIR = join(APP_DIR, "..", "chess-core");
+const ENGINE_DIR = join(APP_DIR, "..", "chess-engine");
 const REPO_ROOT = join(APP_DIR, "..", "..");
 const SCAFFOLD_COMMIT = "859f19cb";
 
@@ -35,6 +36,12 @@ export const ONLINE_DEPENDENCIES: readonly string[] = [
   "@capacitor-firebase/authentication",
   "@playwright/test",
 ];
+
+/**
+ * First-party workspace packages the app added after the scaffold (M5: the evaluation bar's own engine).
+ * Their source is scanned for network APIs and URLs like the app's own.
+ */
+export const FIRST_PARTY_DEPENDENCIES: readonly string[] = ["@web-games/chess-engine"];
 
 /** Whether a file (path relative to the app) may use the network APIs. */
 export const networkAllowed = (file: string): boolean => file.startsWith(ONLINE_DIR);
@@ -98,7 +105,7 @@ const list = (dir: string): string[] =>
   });
 
 export const auditFiles = (): string[] => {
-  const roots = [join(APP_DIR, "src"), join(APP_DIR, "public")];
+  const roots = [join(APP_DIR, "src"), join(APP_DIR, "public"), join(ENGINE_DIR, "src")];
   const files = [...roots.flatMap(list), join(APP_DIR, "index.html")];
   return files
     .filter((file) => !BINARY.test(file))
@@ -141,7 +148,7 @@ export interface DependencyCheck {
 const withoutOnline = (value: unknown): unknown =>
   Object.fromEntries(
     Object.entries((value ?? {}) as Record<string, unknown>).filter(
-      ([name]) => !ONLINE_DEPENDENCIES.includes(name),
+      ([name]) => !ONLINE_DEPENDENCIES.includes(name) && !FIRST_PARTY_DEPENDENCIES.includes(name),
     ),
   );
 
@@ -162,11 +169,17 @@ export const scaffoldDependencies = (): DependencyCheck => {
       const now = readFileSync(join(dir, "package.json"), "utf8");
       return pickDependencies(before) === pickDependencies(now);
     });
-    const same = packages.every(Boolean);
+    // The engine did not exist at the scaffold commit: its only runtime dependency must be chess-core.
+    const engine = JSON.parse(readFileSync(join(ENGINE_DIR, "package.json"), "utf8")) as {
+      dependencies?: Record<string, string>;
+    };
+    const engineOk =
+      JSON.stringify(Object.keys(engine.dependencies ?? {})) === '["@web-games/chess-core"]';
+    const same = packages.every(Boolean) && engineOk;
     return {
       match: same,
       detail: same
-        ? `dependencies and devDependencies of both packages equal the scaffold commit ${SCAFFOLD_COMMIT} (only npm scripts and the online play packages ${ONLINE_DEPENDENCIES.join(", ")} were added)`
+        ? `dependencies and devDependencies of both packages equal the scaffold commit ${SCAFFOLD_COMMIT} (only npm scripts, the online play packages ${ONLINE_DEPENDENCIES.join(", ")} and the first-party ${FIRST_PARTY_DEPENDENCIES.join(", ")} (depends only on chess-core; its source is scanned here) were added)`
         : `dependencies differ from the scaffold commit ${SCAFFOLD_COMMIT}`,
     };
   } catch {
@@ -192,7 +205,7 @@ export const formatAudit = (
     "Chess no-data audit",
     "===================",
     "",
-    "Scope: apps-games/chess/src, apps-games/chess/public and index.html",
+    "Scope: apps-games/chess/src, apps-games/chess/public, index.html and apps-games/chess-engine/src",
     `(${result.files.length} text files; binary fonts, audio and images are skipped).`,
     "",
     "Network APIs searched for (case-sensitive substrings):",

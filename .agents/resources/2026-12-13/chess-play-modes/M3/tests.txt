@@ -1,0 +1,11 @@
+$ vitest run
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/apps-games/chess-engine
+
+
+ Test Files  13 passed (13)
+      Tests  136 passed (136)
+   Start at  16:13:36
+   Duration  30.50s (tests 96%, transform 2%, import 1%)
+
+bun run test  59.16s user 1.25s system 196% cpu 30.802 total

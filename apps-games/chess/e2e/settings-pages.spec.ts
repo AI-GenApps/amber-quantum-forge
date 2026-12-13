@@ -5,7 +5,7 @@ import { appNavItem, DESKTOP, openDesignHome } from "./helpers";
 
 const SHOTS = join(
   import.meta.dirname,
-  "../../../.agents/resources/2026-12-12/chess-settings-pages",
+  "../../../.agents/resources/2026-12-13/chess-play-modes/M11/settings",
 );
 mkdirSync(SHOTS, { recursive: true });
 
@@ -35,6 +35,9 @@ for (const design of ["classic", "studio"] as const) {
       await page.screenshot({ path: join(SHOTS, `${design}-list-1280x800.png`) });
       await page.locator('[data-settings-row="board"]').click();
       await expect(page.locator('[data-settings-section="board"]')).toBeVisible();
+      // Turning the board lives in the Pass and Play setup, not in Settings.
+      await expect(page.getByText(/turn board to face player/i)).toHaveCount(0);
+      await expect(page.getByRole("switch", { name: /flip board/i })).toHaveCount(0);
       await page.waitForTimeout(300);
       await page.screenshot({ path: join(SHOTS, `${design}-board-1280x800.png`) });
     } finally {

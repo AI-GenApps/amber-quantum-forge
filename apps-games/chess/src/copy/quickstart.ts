@@ -1,0 +1,20 @@
+export const quickstartCopy = {
+  "quick.title": "Quick start",
+  "quick.play": "Quick play",
+  "quick.new": "+ New",
+  "quick.newLabel": "New game with your last setup",
+  "quick.setup": "Change setup",
+  "quick.vsBot": "vs {name} ({strength})",
+  "quick.vsComputer": "vs the computer",
+  "quick.pass": "Pass and Play",
+  "quick.noClock": "No clock",
+  "quick.minutes": "{minutes} min",
+  "quick.clock": "{minutes}+{increment}",
+  "quick.clockSplit": "{white} / {black}",
+  "quick.move": "move {number}",
+  "quick.names": "{white} vs {black}",
+  "quick.confirmTitle": "Start a new game?",
+  "quick.confirmBody":
+    "The game you are playing will be replaced by a new one with your last setup. It will not be saved.",
+  "quick.confirmYes": "Start new game",
+} as const;

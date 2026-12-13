@@ -1,0 +1,40 @@
+    at handler (file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/hono-base.js:118:39)
+    at dispatch (file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/compose.js:22:17)
+    at Object.requireAuth [as handler] (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/packages/api/src/games/chess/routes.ts:83:5)
+    at dispatch (file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/compose.js:22:17)
+    at handler (file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/hono-base.js:118:39)
+    at dispatch (file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/compose.js:22:17)
+    at file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/hono-base.js:306:25
+
+ ✓ src/games/chess/account.test.ts (12 tests) 249ms
+ ✓ src/games/chess/routes.test.ts (6 tests) 271ms
+ ✓ src/games/chess/realtime/session.test.ts (11 tests) 281ms
+ ✓ src/games/chess/admin-routes.test.ts (9 tests) 443ms
+   ✓ provisionTestPlayerSession > upserts an email-less account under provider chess-test and issues a non-admin session 333ms
+ ✓ src/games/chess/username.test.ts (8 tests) 6ms
+ ✓ src/games/chess/service-clocks.test.ts (12 tests) 775ms
+   ✓ clocks > flagging against a side without mating material is a draw (FIDE 6.9) 705ms
+ ✓ src/games/chess/clock.test.ts (7 tests) 2ms
+ ✓ src/games/chess/realtime/protocol.test.ts (4 tests) 4ms
+ ✓ src/games/chess/realtime/clock-tracker.test.ts (2 tests) 6ms
+ ✓ src/games/chess/elo.test.ts (7 tests) 4ms
+ ✓ src/games/chess/account-postgres.test.ts (5 tests) 146ms
+ ✓ src/games/chess/training-routes.test.ts (9 tests) 450ms
+ ✓ src/games/chess/realtime/redis-bus.test.ts (6 tests) 1050ms
+   ✓ RedisFanoutBus > relays presence notifications and recovers after an outage 903ms
+ ✓ src/games/chess/material.test.ts (6 tests) 5ms
+ ✓ src/games/chess/drizzle-postgres.test.ts (14 tests) 1358ms
+   ✓ Chess Drizzle store on PostgreSQL > pairs quick-match tickets and the sweep flags overdue matches 320ms
+ ✓ src/games/chess/username-service.test.ts (8 tests) 19ms
+ ✓ src/games/chess/realtime/auth.test.ts (3 tests) 62ms
+ ✓ src/games/chess/realtime/default-publisher.test.ts (2 tests) 674ms
+   ✓ the configured service's default publisher > publishes through the realtime without anything having called getChessRealtime first 673ms
+ ✓ src/games/chess/training-service.test.ts (9 tests) 499ms
+ ✓ src/games/chess/training-postgres.test.ts (10 tests) 700ms
+ ✓ src/games/chess/mount.test.ts (4 tests) 14ms
+
+ Test Files  24 passed (24)
+      Tests  183 passed (183)
+   Start at  17:03:45
+   Duration  4.74s (transform 3.32s, setup 121ms, collect 18.31s, tests 7.17s, environment 8ms, prepare 3.21s)
+
