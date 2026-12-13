@@ -2,6 +2,7 @@ import {
   BLACK,
   type Color,
   getPersona,
+  isSplitControl,
   type Move,
   opposite,
   pgnShareText,
@@ -24,7 +25,9 @@ import { GamePanel } from "./GamePanel";
 import { ConfirmSheet, PauseSheet } from "./GameSheets";
 import { GameTools } from "./GameTools";
 import { MoveList } from "./MoveList";
+import { customNames } from "./names";
 import { PausedBoard } from "./PausedBoard";
+import { passOptionsOf } from "./pass-options";
 import { ResultSheet } from "./ResultSheet";
 import { useGameController } from "./useGameController";
 import { useNow } from "./useNow";
@@ -55,6 +58,7 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
   const bottom: Color = (base === BLACK) !== manualFlip ? BLACK : WHITE;
   const flipped = bottom === BLACK;
   const finishedNow = view.finished !== null;
+  const announced = customNames(setup.names);
   const boardHidden = view.paused && pending === null && !finishedNow;
   // Only this offline screen shows the bar: online games render OnlineGameScreen and never get one.
   const evaluation = useEvaluation(view, settings.showEvalBar);
@@ -93,8 +97,9 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
       ...route,
       side: route.resume ? (humanWhite ? "white" : "black") : route.side,
       resume: false,
-      time: setup.time,
+      time: setup.time !== null && !isSplitControl(setup.time) ? setup.time : null,
       faceToFace: setup.faceToFace,
+      ...(setup.mode === "pass" ? { pass: passOptionsOf(setup) } : {}),
     });
   const newGame = (): void =>
     setup.mode === "ai" ? router.replace("setup", { mode: "ai" }) : rematch();
@@ -135,6 +140,7 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
       hintFrom={arrow ? arrow.from : null}
       hintArrow={arrow}
       slide={view.slide}
+      rookSlide={view.rookSlide ?? null}
       resetKey={`${view.sans.length}:${view.resetKey}`}
       onMove={onMove}
     />
@@ -165,7 +171,9 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
         {panel("bottom", bottom)}
         <div class="ch-game-status">
           <div class="ch-banner ch-game-banner" data-banner={view.status.kind}>
-            <span class="ch-banner-text">{bannerText(view, vsAi, name, humanWhite)}</span>
+            <span class="ch-banner-text">
+              {bannerText(view, vsAi, name, humanWhite, announced)}
+            </span>
             {vsAi ? (
               <span class="ch-chip" data-rated={view.rated ? "true" : "false"}>
                 {view.rated ? t("game.rated") : t("game.casual")}
@@ -268,6 +276,7 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
         vsAi={vsAi}
         humanWhite={humanWhite}
         opponent={persona?.id ?? null}
+        names={announced}
         onRematch={rematch}
         onNew={newGame}
         onShare={share}

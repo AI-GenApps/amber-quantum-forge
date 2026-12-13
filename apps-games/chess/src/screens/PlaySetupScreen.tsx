@@ -1,6 +1,6 @@
 // biome-ignore-all lint/a11y/useSemanticElements: buttons styled as radio choices
 // biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: aria-checked belongs to the radio role
-import { PERSONAS, type PersonaId, type TimeControl, timeControl } from "@web-games/chess-core";
+import { PERSONAS, type PersonaId, type TimeControl } from "@web-games/chess-core";
 import { Button, Screen, Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
@@ -13,32 +13,39 @@ import { ScreenHeader } from "../components/ScreenHeader";
 import { CrownBadge } from "../game/CrownBadge";
 import { bestCrownLabel } from "../game/crowns-ui";
 import { t } from "../strings";
+import { PlayerNames } from "./passplay/PlayerNames";
+import { StartPosition } from "./passplay/StartPosition";
+import { usePassSetup } from "./passplay/usePassSetup";
 import { TimeControlPicker } from "./TimeControlPicker";
 
 const SIDES: readonly SideChoice[] = ["white", "black", "random"];
 
-const DEFAULT_PASS_TIME: TimeControl = timeControl(10, 0);
-
 export function PlaySetupScreen({ mode = "ai" }: { readonly mode?: "ai" | "pass" }) {
-  const { router, services } = useApp();
+  const { router, services, timing } = useApp();
   const { flipBoard } = useSettingsView();
   const { crowns } = useSave();
   const pass = mode === "pass";
   const [opponent, setOpponent] = useState<PersonaId>("pip");
   const [side, setSide] = useState<SideChoice>("white");
-  const [time, setTime] = useState<TimeControl | null>(pass ? DEFAULT_PASS_TIME : null);
+  const [aiTime, setAiTime] = useState<TimeControl | null>(null);
   const [faceToFace, setFaceToFace] = useState(false);
-  const start = (): void =>
-    pass
-      ? router.push("game", {
-          mode: "pass",
-          opponent: null,
-          side: "white",
-          resume: false,
-          time,
-          faceToFace,
-        })
-      : router.push("game", { mode: "ai", opponent, side, resume: false, time });
+  const passSetup = usePassSetup(timing.nowMs);
+  const start = (): void => {
+    if (!pass) {
+      router.push("game", { mode: "ai", opponent, side, resume: false, time: aiTime });
+      return;
+    }
+    const { time, pass: options } = passSetup.routeOptions(faceToFace);
+    router.push("game", {
+      mode: "pass",
+      opponent: null,
+      side: "white",
+      resume: false,
+      time,
+      faceToFace,
+      pass: options,
+    });
+  };
   return (
     <Screen name="setup" class="ch-screen ch-setup">
       <Backdrop slot="backdrop-parlor" />
@@ -107,10 +114,38 @@ export function PlaySetupScreen({ mode = "ai" }: { readonly mode?: "ai" | "pass"
           </div>
         </>
       )}
+      {pass ? <PlayerNames setup={passSetup} /> : null}
       <h2 class="ch-eyebrow">{t("setup.time")}</h2>
-      <TimeControlPicker value={time} onChange={setTime} />
+      {pass ? (
+        <TimeControlPicker
+          value={passSetup.time}
+          onChange={passSetup.setTime}
+          clocks={{
+            separate: passSetup.separate,
+            onSeparate: passSetup.setSeparate,
+            black: passSetup.black,
+            onBlack: passSetup.setBlack,
+            names: passSetup.names,
+          }}
+        />
+      ) : (
+        <TimeControlPicker value={aiTime} onChange={setAiTime} />
+      )}
       {pass ? (
         <>
+          <StartPosition
+            names={passSetup.names}
+            mode={passSetup.mode}
+            onMode={passSetup.setMode}
+            removed={passSetup.removed}
+            onPreset={passSetup.applyPreset}
+            onSquare={passSetup.tapSquare}
+            onReset={passSetup.resetRemoved}
+            editing={passSetup.editing}
+            onEditing={passSetup.setEditing}
+            chess960Id={passSetup.chess960Id}
+            onShuffle={passSetup.shuffle}
+          />
           <h2 class="ch-eyebrow">{t("setup.board")}</h2>
           <div class="ch-group" data-pass-options="true">
             <Toggle

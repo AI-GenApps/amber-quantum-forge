@@ -7,10 +7,10 @@ import type {
   PersonaId,
   Position,
   Square,
-  TimeControl,
+  TimeSetting,
 } from "@web-games/chess-core";
 import type { FeedbackEvent } from "../feedback/feedback";
-import type { GameMode } from "../save/types";
+import type { GameMode, PlayerNames, StartMode } from "../save/types";
 import type { ChessState } from "../state/chess-state";
 import type { Signal } from "../state/signal";
 import type { AiRunner } from "./ai-runner";
@@ -35,7 +35,8 @@ export interface FinishedView {
   readonly ratingDelta: number | null;
   readonly rating: number | null;
   readonly moves: number;
-  readonly timeControl: TimeControl | null;
+  /** The clock setting the game ran with: none, one control or one per side. */
+  readonly timeControl: TimeSetting;
   /** Hints taken in the game (vs the computer). */
   readonly hintsUsed?: number | undefined;
   /** Takebacks in the game: one undo is one takeback. */
@@ -70,6 +71,8 @@ export interface GameView {
   readonly rated: boolean;
   readonly finished: FinishedView | null;
   readonly slide: (SquarePair & { readonly key: number }) | null;
+  /** Castling: where the rook went; `slide` then carries the king's own squares. */
+  readonly rookSlide?: (SquarePair & { readonly key: number }) | null | undefined;
   readonly note: string | null;
   readonly resetKey: number;
   readonly clock: ClockState | null;
@@ -82,8 +85,13 @@ export interface GameSetup {
   readonly playerColor: Color;
   readonly seed: number;
   readonly startedOn: string;
-  readonly time: TimeControl | null;
+  readonly time: TimeSetting;
   readonly faceToFace: boolean;
+  /** Pass and Play: White first. Absent for games against the computer. */
+  readonly names?: PlayerNames | null | undefined;
+  /** The position the game started from (standard, handicap or Chess960). */
+  readonly startFen?: string | undefined;
+  readonly startMode?: StartMode | undefined;
 }
 
 export interface ControllerDeps {

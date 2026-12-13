@@ -1,15 +1,19 @@
 import {
   type ClockState,
+  castleSquares,
   type Game,
   type GameResultToken,
   getPersona,
   type HistoryEntry,
   isGameOver,
   isRated,
+  type Move,
+  MoveFlag,
+  opposite,
   outcomeFor,
   type Position,
 } from "@web-games/chess-core";
-import type { GameInProgress, GameMode } from "../save/types";
+import { DEFAULT_NAMES, type GameInProgress, type GameMode } from "../save/types";
 import type { ChessState } from "../state/chess-state";
 import { t } from "../strings";
 import { DRAW_MAX_CENTIPAWNS, DRAW_MIN_FULLMOVE, type ThinkInput } from "./ai-runner";
@@ -31,12 +35,20 @@ export interface ViewState {
   readonly hint: SquarePair | null;
   readonly note: string | null;
   readonly slide: GameView["slide"];
+  readonly rookSlide: GameView["rookSlide"];
   readonly resetKey: number;
   readonly clock: ClockState | null;
   readonly vsAi: boolean;
   /** The evaluation bar was on at some point: the game is casual. */
   readonly assisted: boolean;
 }
+
+/** Highlights a castle by the squares the king travels, not by the rook it "takes" in Chess960. */
+const lastMoveOf = (position: Position, move: Move): SquarePair => {
+  if ((move.flags & MoveFlag.Castle) === 0) return { from: move.from, to: move.to };
+  const squares = castleSquares(position, move, opposite(position.turn));
+  return { from: squares.kingFrom, to: squares.kingTo };
+};
 
 export const buildView = (game: Game, s: ViewState): GameView => {
   const position = game.position();
@@ -49,7 +61,7 @@ export const buildView = (game: Game, s: ViewState): GameView => {
     sans: s.history.map((entry) => entry.san),
     turn: position.turn,
     status,
-    lastMove: last ? { from: last.move.from, to: last.move.to } : null,
+    lastMove: last ? lastMoveOf(position, last.move) : null,
     checkSquare: checkedKing(position, status),
     legal: over || s.thinking || s.paused ? [] : game.legalMoves(),
     thinking: s.thinking,
@@ -60,6 +72,7 @@ export const buildView = (game: Game, s: ViewState): GameView => {
     rated: isRated({ vsAi: s.vsAi && !s.assisted, hintsUsed: s.hintsUsed, takebacks: s.takebacks }),
     finished: s.finished,
     slide: s.slide,
+    rookSlide: s.rookSlide,
     note: s.note,
     resetKey: s.resetKey,
     clock: s.clock,
@@ -85,6 +98,14 @@ export const savedGameOf = (
   seed: setup.seed,
   startedOn: setup.startedOn,
   faceToFace: setup.faceToFace,
+  ...(setup.time === null ? {} : { timeSetting: setup.time }),
+  ...(setup.mode === "pass"
+    ? {
+        playerNames: setup.names ?? DEFAULT_NAMES,
+        startMode: setup.startMode ?? "standard",
+        flipAfterTurn: !setup.faceToFace,
+      }
+    : {}),
   ...extras,
   ...(assisted === true ? { assisted: true } : {}),
 });
@@ -139,6 +160,7 @@ export const finishedViewOf = (state: ChessState, facts: FinishFacts): FinishedV
     timeControl: setup.time,
     assisted,
     crowns,
+    names: setup.mode === "pass" ? (setup.names ?? null) : null,
     termination: reason === "timeout" || reason === "timeout-draw" ? "time forfeit" : null,
   });
   return {

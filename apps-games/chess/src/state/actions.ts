@@ -20,7 +20,7 @@ import {
   recordPuzzle,
   refreshFreeze,
   solveDaily,
-  type TimeControl,
+  type TimeSetting,
   totalStars,
   type Unlock,
   unlocksReached,
@@ -28,9 +28,11 @@ import {
 } from "@web-games/chess-core";
 import { isAppDesign } from "../design/types";
 import { type Crowns, compareTier, NO_CROWNS } from "../game/crowns";
+import type { PlayerNames } from "../save/config-types";
 import { readUnlocked } from "../save/sections";
 import type { ChessSave, GameInProgress, SaveSettings } from "../save/types";
 import { appThemeOf, isAppThemeId } from "../theme/appThemes";
+import { withPlayerNames } from "./pgn-names";
 
 export interface FinishedGameInput {
   readonly game: Game;
@@ -39,7 +41,10 @@ export interface FinishedGameInput {
   readonly playerColor: Color;
   readonly hintsUsed: number;
   readonly takebacks: number;
-  readonly timeControl?: TimeControl | null;
+  /** The clock the game ran with: none, one control for both or one per side. */
+  readonly timeControl?: TimeSetting;
+  /** Pass and Play: names of White and Black for the PGN. */
+  readonly names?: PlayerNames | null;
   readonly termination?: string | null;
   /** vs the computer: the evaluation bar was on at some point. The game is casual. */
   readonly assisted?: boolean;
@@ -107,7 +112,10 @@ export const finishGame = (save: ChessSave, input: FinishedGameInput): GameFinis
   });
   const record: HistoryRecord = {
     ...built,
-    pgn: withTimeControlTag(built.pgn, input.timeControl ?? null, input.termination ?? undefined),
+    pgn: withPlayerNames(
+      withTimeControlTag(built.pgn, input.timeControl ?? null, input.termination ?? undefined),
+      input.names ?? null,
+    ),
   };
   const best = upgradeCrowns(save, input.opponent, input.crowns);
   const next: ChessSave = {

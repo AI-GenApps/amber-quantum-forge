@@ -12,7 +12,9 @@ import {
   timeControl,
   timeControlKey,
 } from "@web-games/chess-core";
+import { Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
+import type { PlayerNames } from "../save/config-types";
 import { t } from "../strings";
 
 const GROUPS = [
@@ -21,9 +23,19 @@ const GROUPS = [
   { id: "rapid", name: "time.rapid", presets: TIME_PRESETS.slice(4, 6) },
 ] as const;
 
+/** Pass and Play only: a second control so Black gets other minutes and increment than White. */
+export interface SeparateClocks {
+  readonly separate: boolean;
+  readonly onSeparate: (value: boolean) => void;
+  readonly black: TimeControl;
+  readonly onBlack: (value: TimeControl) => void;
+  readonly names: PlayerNames;
+}
+
 export interface TimeControlPickerProps {
   readonly value: TimeControl | null;
   readonly onChange: (value: TimeControl | null) => void;
+  readonly clocks?: SeparateClocks;
 }
 
 const minutesOf = (control: TimeControl | null): number =>
@@ -66,11 +78,41 @@ function NumberField({ label, value, min, max, name, onChange }: NumberFieldProp
   );
 }
 
-export function TimeControlPicker({ value, onChange }: TimeControlPickerProps) {
+interface ControlFieldsProps {
+  readonly control: TimeControl;
+  readonly suffix: string;
+  readonly onChange: (value: TimeControl) => void;
+}
+
+function ControlFields({ control, suffix, onChange }: ControlFieldsProps) {
+  return (
+    <>
+      <NumberField
+        label={t("time.minutes")}
+        name={`minutes${suffix}`}
+        value={minutesOf(control)}
+        min={CUSTOM_MINUTES.min}
+        max={CUSTOM_MINUTES.max}
+        onChange={(minutes) => onChange(customTimeControl(minutes, incrementOf(control)))}
+      />
+      <NumberField
+        label={t("time.increment")}
+        name={`increment${suffix}`}
+        value={incrementOf(control)}
+        min={CUSTOM_INCREMENT.min}
+        max={CUSTOM_INCREMENT.max}
+        onChange={(seconds) => onChange(customTimeControl(minutesOf(control), seconds))}
+      />
+    </>
+  );
+}
+
+export function TimeControlPicker({ value, onChange, clocks }: TimeControlPickerProps) {
   const [customOpen, setCustomOpen] = useState(value !== null && !isPresetControl(value));
   const custom = customOpen && value !== null;
   const pick = (next: TimeControl | null): void => {
     setCustomOpen(false);
+    clocks?.onSeparate(false);
     onChange(next);
   };
   const choice = (
@@ -94,56 +136,75 @@ export function TimeControlPicker({ value, onChange }: TimeControlPickerProps) {
     </button>
   );
   return (
-    <div class="ch-time" role="radiogroup" aria-label={t("setup.time")}>
-      <div class="ch-time-groups">
-        {GROUPS.map((group) => (
-          <div key={group.id} class="ch-time-group">
-            <span class="ch-time-name">{t(group.name)}</span>
-            {group.presets.map((preset) =>
-              choice(
-                !custom && value !== null && timeControlKey(value) === timeControlKey(preset),
-                timeControlKey(preset),
-                t("time.presetLabel", {
-                  minutes: preset.baseMs / MINUTE_MS,
-                  increment: preset.incMs / SECOND_MS,
-                }),
-                timeControlKey(preset),
-                () => pick(preset),
-              ),
-            )}
-          </div>
-        ))}
-      </div>
-      <div class="ch-time-extra">
-        {choice(custom, "custom", t("time.customLabel"), t("time.custom"), () => {
-          setCustomOpen(true);
-          onChange(
-            value === null
-              ? timeControl(10, 0)
-              : customTimeControl(minutesOf(value), incrementOf(value)),
-          );
-        })}
-        {choice(value === null, "none", t("time.noneLabel"), t("time.none"), () => pick(null))}
-      </div>
-      {custom ? (
-        <div class="ch-time-custom" data-time-custom="true">
-          <NumberField
-            label={t("time.minutes")}
-            name="minutes"
-            value={minutesOf(value)}
-            min={CUSTOM_MINUTES.min}
-            max={CUSTOM_MINUTES.max}
-            onChange={(minutes) => onChange(customTimeControl(minutes, incrementOf(value)))}
-          />
-          <NumberField
-            label={t("time.increment")}
-            name="increment"
-            value={incrementOf(value)}
-            min={CUSTOM_INCREMENT.min}
-            max={CUSTOM_INCREMENT.max}
-            onChange={(seconds) => onChange(customTimeControl(minutesOf(value), seconds))}
-          />
+    <div class="ch-time">
+      <div class="ch-time-choices" role="radiogroup" aria-label={t("setup.time")}>
+        <div class="ch-time-groups">
+          {GROUPS.map((group) => (
+            <div key={group.id} class="ch-time-group">
+              <span class="ch-time-name">{t(group.name)}</span>
+              {group.presets.map((preset) =>
+                choice(
+                  !custom && value !== null && timeControlKey(value) === timeControlKey(preset),
+                  timeControlKey(preset),
+                  t("time.presetLabel", {
+                    minutes: preset.baseMs / MINUTE_MS,
+                    increment: preset.incMs / SECOND_MS,
+                  }),
+                  timeControlKey(preset),
+                  () => pick(preset),
+                ),
+              )}
+            </div>
+          ))}
         </div>
+        <div class="ch-time-extra">
+          {choice(custom, "custom", t("time.customLabel"), t("time.custom"), () => {
+            setCustomOpen(true);
+            onChange(
+              value === null
+                ? timeControl(10, 0)
+                : customTimeControl(minutesOf(value), incrementOf(value)),
+            );
+          })}
+          {choice(value === null, "none", t("time.noneLabel"), t("time.none"), () => pick(null))}
+        </div>
+      </div>
+      {custom && value !== null ? (
+        <>
+          {clocks?.separate === true ? (
+            <div class="ch-time-split" data-time-split="true">
+              <fieldset class="ch-time-player" data-time-player="white">
+                <legend class="ch-time-legend">
+                  {t("passplay.clock.playerWhite", { name: clocks.names[0] })}
+                </legend>
+                <ControlFields control={value} suffix="" onChange={onChange} />
+              </fieldset>
+              <fieldset class="ch-time-player" data-time-player="black">
+                <legend class="ch-time-legend">
+                  {t("passplay.clock.playerBlack", { name: clocks.names[1] })}
+                </legend>
+                <ControlFields control={clocks.black} suffix="-black" onChange={clocks.onBlack} />
+              </fieldset>
+            </div>
+          ) : (
+            <div class="ch-time-custom" data-time-custom="true">
+              <ControlFields control={value} suffix="" onChange={onChange} />
+            </div>
+          )}
+          {clocks === undefined ? null : (
+            <>
+              <Toggle
+                label={t("passplay.clock.separate")}
+                checked={clocks.separate}
+                onChange={(next) => {
+                  if (next) clocks.onBlack(value);
+                  clocks.onSeparate(next);
+                }}
+              />
+              <p class="ch-muted ch-help">{t("passplay.clock.separateHelp")}</p>
+            </>
+          )}
+        </>
       ) : null}
     </div>
   );

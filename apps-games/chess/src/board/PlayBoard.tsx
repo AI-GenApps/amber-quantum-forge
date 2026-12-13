@@ -17,6 +17,7 @@ export interface PlayBoardProps {
   readonly hintFrom: Square | null;
   readonly hintArrow: SquarePair | null;
   readonly slide: SlideRequest | null;
+  readonly rookSlide?: SlideRequest | null;
   readonly resetKey: string | number;
   readonly onMove: (move: Move) => void;
 }
@@ -56,6 +57,7 @@ export function PlayBoard(props: PlayBoardProps) {
           hintFrom={props.hintFrom}
           hintArrow={props.hintArrow}
           slide={props.slide}
+          rookSlide={props.rookSlide ?? null}
           motion={motion}
           label={t("board.label")}
           resetKey={props.resetKey}

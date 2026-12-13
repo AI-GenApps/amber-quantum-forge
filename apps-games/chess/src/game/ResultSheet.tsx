@@ -3,6 +3,7 @@ import { Button } from "@web-games/kit";
 import { ArtImage } from "../art/ArtImage";
 import { PORTRAIT_SLOTS } from "../art/slots";
 import { useFlourish } from "../motion/hooks";
+import type { PlayerNames } from "../save/types";
 import { t } from "../strings";
 import { AppSheet } from "../ui/AppSheet";
 import { CrownBadge } from "./CrownBadge";
@@ -15,6 +16,8 @@ export interface ResultSheetProps {
   readonly vsAi: boolean;
   readonly humanWhite: boolean;
   readonly opponent?: PersonaId | null;
+  /** Pass and Play names to announce the winner by; null keeps "White wins" / "Black wins". */
+  readonly names?: PlayerNames | null;
   readonly onRematch: () => void;
   readonly onNew: () => void;
   readonly onShare: () => void;
@@ -22,8 +25,16 @@ export interface ResultSheetProps {
   readonly onClose: () => void;
 }
 
-export const resultTitle = (finished: FinishedView, vsAi: boolean, humanWhite: boolean): string => {
+export const resultTitle = (
+  finished: FinishedView,
+  vsAi: boolean,
+  humanWhite: boolean,
+  names: PlayerNames | null = null,
+): string => {
   if (finished.token === "1/2-1/2") return t("result.draw");
+  if (!vsAi && names !== null) {
+    return t("result.nameWins", { name: finished.token === "1-0" ? names[0] : names[1] });
+  }
   if (!vsAi) return finished.token === "1-0" ? t("result.whiteWins") : t("result.blackWins");
   const won = finished.token === (humanWhite ? "1-0" : "0-1");
   return won ? t("result.youWon") : t("result.youLost");
@@ -73,7 +84,7 @@ export function ResultSheet(props: ResultSheetProps) {
   const won = isWin(finished, props.vsAi, props.humanWhite);
   const flourish = useFlourish<HTMLDivElement>(props.open && won);
   if (finished === null) return null;
-  const title = resultTitle(finished, props.vsAi, props.humanWhite);
+  const title = resultTitle(finished, props.vsAi, props.humanWhite, props.names ?? null);
   return (
     <AppSheet
       open={props.open}
