@@ -2,6 +2,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import sharp from "sharp";
 
 export const APP_DIR = join(import.meta.dirname, "../..");
 export const ANDROID_DIR = join(APP_DIR, "android");
@@ -59,4 +60,26 @@ export function committedFiles(folder: "android" | "ios"): string[] {
     { cwd: APP_DIR, encoding: "utf8" },
   );
   return out.split("\n").filter((line) => line !== "");
+}
+
+const MAX_MEAN_PIXEL_ERROR = 2;
+
+/**
+ * True when two PNG buffers show the same picture. Byte equality is the fast path; palette
+ * quantisation is not byte-stable across platforms, so otherwise decoded pixels may differ by a
+ * mean of at most 2 levels. Never compare image buffers with toEqual: a mismatch makes vitest diff
+ * hundreds of kilobytes synchronously, which stalls the worker for minutes and defeats testTimeout.
+ */
+export async function samePicture(actual: Buffer, expected: Buffer): Promise<boolean> {
+  if (actual.equals(expected)) return true;
+  const decode = (png: Buffer) => sharp(png).raw().toBuffer({ resolveWithObject: true });
+  const [a, b] = await Promise.all([decode(actual), decode(expected)]);
+  const sameShape =
+    a.info.width === b.info.width &&
+    a.info.height === b.info.height &&
+    a.info.channels === b.info.channels;
+  if (!sameShape) return false;
+  let total = 0;
+  for (let i = 0; i < a.data.length; i++) total += Math.abs((a.data[i] ?? 0) - (b.data[i] ?? 0));
+  return total / a.data.length <= MAX_MEAN_PIXEL_ERROR;
 }

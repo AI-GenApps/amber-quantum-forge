@@ -147,7 +147,7 @@ export function createSolitaireRoutes(dependencies: SolitaireRouteDependencies):
 let configured: SolitaireService | undefined;
 
 /** The production wiring: Drizzle store, system clock. */
-export function configuredSolitaireService(): SolitaireService {
+function configuredSolitaireService(): SolitaireService {
   configured ??= new SolitaireService({ store: new DrizzleSolitaireStore() });
   return configured;
 }

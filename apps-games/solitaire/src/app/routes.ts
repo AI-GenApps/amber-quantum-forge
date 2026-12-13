@@ -23,5 +23,3 @@ export type Routes = {
   account: undefined;
   leaderboard: { readonly variant: VariantId; readonly date: string } | undefined;
 };
-
-export type RouteName = keyof Routes;

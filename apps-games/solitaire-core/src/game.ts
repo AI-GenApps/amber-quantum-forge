@@ -1,10 +1,7 @@
-import { newGame } from "./deal";
 import { freecellApply, freecellMoves, freecellWon } from "./freecell";
 import { klondikeApply, klondikeMoves, klondikeWon } from "./klondike";
 import { spiderApply, spiderMoves, spiderWon } from "./spider";
-import type { DealSpec, GameState, Move } from "./types";
-
-export { newGame };
+import type { GameState, Move } from "./types";
 
 export const applyMove = (state: GameState, m: Move): GameState | null => {
   switch (state.options.variant) {
@@ -40,8 +37,6 @@ export const isWon = (state: GameState): boolean => {
       return freecellWon(state);
   }
 };
-
-export const startingState = (deal: DealSpec): GameState => newGame(deal);
 
 export const faceUpCount = (state: GameState): number =>
   state.tableau.reduce((sum, pile, i) => sum + pile.length - (state.down[i] as number), 0);

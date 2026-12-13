@@ -19,7 +19,7 @@ export const NOW = Date.UTC(2026, 11, 13, 12, 0, 0);
 export const TODAY = "2026-12-13";
 export const YESTERDAY = "2026-12-12";
 
-export const token = (uid: string, provider = "anonymous") =>
+const token = (uid: string, provider = "anonymous") =>
   signAccessToken({ sub: uid, uid, email: null, emailVerified: false, provider, admin: false });
 
 export interface Harness {

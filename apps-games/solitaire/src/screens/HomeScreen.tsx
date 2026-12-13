@@ -7,7 +7,6 @@ import {
   resultKey,
   totalStars,
   VARIANT_IDS,
-  type VariantId,
 } from "@web-games/solitaire-core";
 import { useEnv } from "../app/AppContext";
 import { ArtImage } from "../art/ArtImage";
@@ -120,5 +119,3 @@ export function HomeScreen() {
     </Screen>
   );
 }
-
-export type { VariantId };

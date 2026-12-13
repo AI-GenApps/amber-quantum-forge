@@ -93,12 +93,6 @@ button {
   flex: none;
 }
 
-.icon-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
 .stack {
   display: flex;
   flex-direction: column;

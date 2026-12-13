@@ -23,11 +23,6 @@ const EMBLEMS: Readonly<Record<string, string>> = {
   jack: "M20 4c6 3 8 9 5 14-1-3-3-5-5-5s-4 2-5 5c-3-5-1-11 5-14zM9 22h22v6c0 5-4 8-11 10-7-2-11-5-11-10z",
 };
 
-export const emblemPath = (rank: number): string => {
-  if (rank === 13) return EMBLEMS.king as string;
-  return rank === 12 ? (EMBLEMS.queen as string) : (EMBLEMS.jack as string);
-};
-
 export function GlyphSprite() {
   return (
     <svg

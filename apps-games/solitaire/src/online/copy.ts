@@ -53,7 +53,7 @@ export const ONLINE_COPY = {
   deleteConfirm: "Delete my account",
 } as const;
 
-export const providerName = (provider: SocialProvider): string =>
+const providerName = (provider: SocialProvider): string =>
   provider === "apple" ? "Apple" : "Google";
 
 /** "Google" or "Google and Apple": the saved logins, the one signed in with first. */

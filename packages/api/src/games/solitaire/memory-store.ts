@@ -10,10 +10,7 @@ const dailyKey = (uid: string, date: string, variant: string): string =>
   `${uid}|${date}|${variant}`;
 
 /** Leaderboard order: fewest moves, fastest, earliest submitted, then uid as a stable tiebreak. */
-export const compareResults = (
-  a: SolitaireDailyResultRecord,
-  b: SolitaireDailyResultRecord,
-): number =>
+const compareResults = (a: SolitaireDailyResultRecord, b: SolitaireDailyResultRecord): number =>
   a.moves - b.moves ||
   a.timeMs - b.timeMs ||
   a.createdAt.getTime() - b.createdAt.getTime() ||

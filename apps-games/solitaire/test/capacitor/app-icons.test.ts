@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { APP_ICON, renderAppIcon } from "../../scripts/generate-app-icons";
-import { hasAlpha, IOS_APP, pngInfo } from "./files";
+import { hasAlpha, IOS_APP, pngInfo, samePicture } from "./files";
 
 describe("iOS app icon", () => {
   const directory = join(IOS_APP, "Assets.xcassets", `${APP_ICON.assetSet}.appiconset`);
@@ -18,7 +18,9 @@ describe("iOS app icon", () => {
 
   it("is the accepted icon, rendered opaque (the App Store rejects alpha)", async () => {
     const asset = join(directory, APP_ICON.assetFilename);
-    expect(readFileSync(asset)).toEqual(await renderAppIcon(APP_ICON.sourcePath));
+    expect(await samePicture(readFileSync(asset), await renderAppIcon(APP_ICON.sourcePath))).toBe(
+      true,
+    );
     const info = pngInfo(asset);
     expect([info.width, info.height]).toEqual([1024, 1024]);
     expect(hasAlpha(info)).toBe(false);

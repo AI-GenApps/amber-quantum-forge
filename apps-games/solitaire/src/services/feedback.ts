@@ -2,7 +2,7 @@ import type { AudioManager, Haptics } from "@web-games/kit";
 import { playSound } from "./sound";
 import type { SoundId } from "./synth";
 
-export type FeedbackEvent =
+type FeedbackEvent =
   | "pick"
   | "place"
   | "flip"

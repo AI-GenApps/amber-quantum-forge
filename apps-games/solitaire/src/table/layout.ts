@@ -34,7 +34,7 @@ export interface Metrics {
   readonly width: number;
 }
 
-export const CARD_RATIO = 1.4;
+const CARD_RATIO = 1.4;
 export const MAX_CARD_WIDTH = 112;
 const COLS: Readonly<Record<VariantId, number>> = { klondike: 7, spider: 10, freecell: 8 };
 const PILES = COLS;
@@ -49,10 +49,8 @@ const REFERENCE_DEPTH: Readonly<Record<VariantId, { down: number; up: number }>>
 const clamp = (value: number, min: number, max: number): number =>
   Math.max(min, Math.min(max, value));
 
-export const colsFor = (variant: VariantId): number => COLS[variant];
-
 /** Top-row column for each slot, before mirroring for left-handed play. */
-export const topRowCols = (variant: VariantId): Readonly<Record<string, number>> => {
+const topRowCols = (variant: VariantId): Readonly<Record<string, number>> => {
   if (variant === "klondike") {
     return { stock: 0, waste: 1, f0: 3, f1: 4, f2: 5, f3: 6 };
   }
@@ -112,7 +110,7 @@ export const computeLayout = (input: LayoutInput): Metrics => {
   };
 };
 
-export interface Placement {
+interface Placement {
   readonly card: number;
   readonly pile: string;
   readonly index: number;

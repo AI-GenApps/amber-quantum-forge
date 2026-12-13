@@ -86,8 +86,8 @@ export const HIGH_CONTRAST_TABLE: TableTheme = {
   light: false,
 };
 
-export const FONT_BODY = '"Figtree", system-ui, sans-serif';
-export const FONT_DISPLAY = '"Young Serif", Georgia, serif';
+const FONT_BODY = '"Figtree", system-ui, sans-serif';
+const FONT_DISPLAY = '"Young Serif", Georgia, serif';
 
 export const kitTokens = (theme: TableTheme): ThemeTokens => ({
   colorBackground: theme.base,

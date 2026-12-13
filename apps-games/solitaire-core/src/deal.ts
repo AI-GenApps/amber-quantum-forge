@@ -10,12 +10,12 @@ import {
   type SpiderOptions,
 } from "./types";
 
-export const DEAL_GENERATOR = "sol-deal-1";
-export const KLONDIKE_PILES = 7;
-export const SPIDER_PILES = 10;
-export const FREECELL_PILES = 8;
-export const SPIDER_START_SCORE = 500;
-export const SPIDER_SUIT_ORDER: readonly number[] = [3, 2, 1, 0];
+const DEAL_GENERATOR = "sol-deal-1";
+const KLONDIKE_PILES = 7;
+const SPIDER_PILES = 10;
+const FREECELL_PILES = 8;
+const SPIDER_START_SCORE = 500;
+const SPIDER_SUIT_ORDER: readonly number[] = [3, 2, 1, 0];
 
 export const pileCount = (options: GameOptions): number => {
   if (options.variant === "klondike") return KLONDIKE_PILES;
@@ -29,7 +29,7 @@ const standardDeck = (): number[] => {
   return deck;
 };
 
-export const spiderSuitOfRun = (options: SpiderOptions, run: number): number =>
+const spiderSuitOfRun = (options: SpiderOptions, run: number): number =>
   SPIDER_SUIT_ORDER[run % options.suits] as number;
 
 const spiderDeck = (options: SpiderOptions): number[] => {

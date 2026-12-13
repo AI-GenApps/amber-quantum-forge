@@ -1,5 +1,5 @@
 // biome-ignore-all lint/a11y/useSemanticElements: a segmented control is a radio group made of buttons
-export interface SegmentedOption<T extends string | number> {
+interface SegmentedOption<T extends string | number> {
   readonly id: T;
   readonly label: string;
   readonly hint?: string;

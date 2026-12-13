@@ -1,5 +1,3 @@
-import type { ComponentChildren } from "preact";
-
 const PATHS = {
   undo: "M9 7H4v5M4.5 12A8 8 0 1 1 7 18.3",
   redo: "M15 7h5v5M19.5 12A8 8 0 1 0 17 18.3",
@@ -46,14 +44,5 @@ export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
     >
       <path d={PATHS[name]} />
     </svg>
-  );
-}
-
-export function IconLabel({ name, children }: { name: IconName; children: ComponentChildren }) {
-  return (
-    <span class="icon-label">
-      <Icon name={name} />
-      <span>{children}</span>
-    </span>
   );
 }

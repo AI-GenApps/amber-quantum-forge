@@ -1,9 +1,7 @@
 import type { StorageAdapter } from "@web-games/kit";
 import {
-  addDays,
   dateFromUtcMs,
   dayNumber,
-  formatDate,
   parseDate,
   VARIANT_IDS,
   type VariantId,
@@ -16,7 +14,7 @@ import type { WireSubmitted } from "./wire";
 export const OUTBOX_KEY = "solitaire.online.outbox";
 
 /** A won daily deal waiting to be sent: the server replays `moves` itself. */
-export interface QueuedResult {
+interface QueuedResult {
   readonly date: string;
   readonly variant: VariantId;
   readonly moves: string;
@@ -24,7 +22,7 @@ export interface QueuedResult {
 }
 
 /** What the server told us about a result we sent (or that it already had). */
-export interface SentResult {
+interface SentResult {
   readonly date: string;
   readonly variant: VariantId;
   readonly moves: number;
@@ -32,7 +30,7 @@ export interface SentResult {
   readonly rank: number | null;
 }
 
-export interface OutboxState {
+interface OutboxState {
   readonly queued: readonly QueuedResult[];
   readonly sent: Readonly<Record<string, SentResult>>;
   readonly phase: "idle" | "sending" | "offline" | "error";
@@ -224,10 +222,4 @@ export const createOutbox = (deps: OutboxDeps): Outbox => {
       await deps.storage.remove(OUTBOX_KEY).catch(() => undefined);
     },
   };
-};
-
-/** Yesterday's and today's date strings: the two days the leaderboard accepts results for. */
-export const openDays = (nowMs: number): readonly string[] => {
-  const today = dateFromUtcMs(nowMs);
-  return [formatDate(today), formatDate(addDays(today, -1))];
 };

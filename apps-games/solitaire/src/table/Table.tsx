@@ -28,7 +28,7 @@ import {
 import { Slots } from "./Slots";
 import { type Size, useElementSize } from "./useTableSize";
 
-export interface TableSettings {
+interface TableSettings {
   readonly leftHanded: boolean;
   readonly largeIndex: boolean;
   readonly cardBack: string;

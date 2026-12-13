@@ -1,6 +1,6 @@
 import { RANK_NAMES, rankOf, suitOf } from "@web-games/solitaire-core";
 import { memo } from "preact/compat";
-import { emblemPath, SUIT_SYMBOL_ID } from "./glyphs";
+import { SUIT_SYMBOL_ID } from "./glyphs";
 import { PIP_SIZE, pipLayout } from "./pips";
 
 export const CARD_W = 100;
@@ -109,5 +109,3 @@ export const CardFaceArt = memo(function CardFaceArt({ card, largeIndex }: FaceP
     </svg>
   );
 });
-
-export { emblemPath };

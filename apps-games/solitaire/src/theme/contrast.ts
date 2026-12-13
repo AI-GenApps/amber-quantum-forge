@@ -4,7 +4,7 @@ const channel = (value: number): number => {
   return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
 };
 
-export const parseHex = (hex: string): [number, number, number] => {
+const parseHex = (hex: string): [number, number, number] => {
   const clean = hex.replace("#", "");
   const full =
     clean.length === 3
@@ -17,7 +17,7 @@ export const parseHex = (hex: string): [number, number, number] => {
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
 
-export const luminance = (hex: string): number => {
+const luminance = (hex: string): number => {
   const [r, g, b] = parseHex(hex);
   return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
 };

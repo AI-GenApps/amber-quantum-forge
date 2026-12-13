@@ -25,7 +25,7 @@ export const supermoveCapacity = (state: GameState, destinationEmpty: boolean): 
   return (freeCellCount(state) + 1) * 2 ** Math.max(0, empties);
 };
 
-export const freecellScore = (foundation: readonly number[], moves: number): number => {
+const freecellScore = (foundation: readonly number[], moves: number): number => {
   const cards = foundation.reduce((sum, rank) => sum + rank, 0);
   const bonus = cards === 52 ? Math.max(0, WIN_BONUS_BASE - moves) : 0;
   return cards * FOUNDATION_POINTS + bonus;

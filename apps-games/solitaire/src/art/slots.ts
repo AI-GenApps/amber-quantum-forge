@@ -22,7 +22,6 @@ export const ART_SLOTS = [
   "tile-freecell",
   "daily-medallion",
 ] as const;
-export type ArtSlot = (typeof ART_SLOTS)[number];
 
 let overrides: Readonly<Record<string, string | null>> = {};
 
@@ -38,4 +37,3 @@ export const artUrl = (slot: string): string | undefined => {
 
 export const backSlot = (design: string): string => `back-${design}`;
 export const tableSlot = (theme: string): string => `table-${theme}`;
-export const hasArt = (slot: string): boolean => artUrl(slot) !== undefined;

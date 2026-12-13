@@ -6,7 +6,7 @@ import { VARIANT_NAMES } from "../copy";
 import { CONTROLS, HOWTO } from "../howto/content";
 import { MiniStack } from "../howto/MiniStack";
 
-export function HowToBody({ variant }: { variant: VariantId }) {
+function HowToBody({ variant }: { variant: VariantId }) {
   const content = HOWTO[variant];
   return (
     <div class="howto" data-testid={`howto-${variant}`}>

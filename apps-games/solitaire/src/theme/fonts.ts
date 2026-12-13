@@ -1,6 +1,6 @@
 import { type FontFaceSpec, registerFonts } from "@web-games/kit";
 
-export const FONT_FACES: readonly FontFaceSpec[] = [
+const FONT_FACES: readonly FontFaceSpec[] = [
   {
     family: "Young Serif",
     src: "/fonts/young-serif/YoungSerif-Regular.woff2",

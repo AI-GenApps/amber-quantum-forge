@@ -1,5 +1,5 @@
-export const MIN_NAME = 2;
-export const MAX_NAME = 20;
+const MIN_NAME = 2;
+const MAX_NAME = 20;
 const NAME = /^[A-Za-z0-9_-]+(?: [A-Za-z0-9_-]+)*$/;
 
 /** The same rule the server applies (`parseDisplayName`), so a bad name is caught before the request. */

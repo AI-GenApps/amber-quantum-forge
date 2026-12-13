@@ -92,7 +92,12 @@ jobs:
           bun-version: ${{ steps.bun.outputs.version }}
       - run: bun install --frozen-lockfile
       - run: bun run web-games:typecheck
+      # CHESS_FAST=1 skips the self-play ladder, deep-search and perft cases in chess-core (about
+      # eight minutes). The chess_api job below runs the full chess-core suite without it, so
+      # nothing goes unchecked; this job stays well inside its time limit.
       - run: bun run web-games:test
+        env:
+          CHESS_FAST: "1"
       - run: bun run web-games:build
 
   # Chess online backend: the @repo/api suite (chess routes, service, clocks, ratings, realtime

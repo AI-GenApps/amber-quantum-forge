@@ -25,8 +25,8 @@ export type {
 } from "./account-types";
 
 export const KIND_KEY = "solitaire.online.account-kind";
-export const EMAILS_KEY = "solitaire.online.account-emails";
-export const PROVIDERS_KEY = "solitaire.online.account-providers";
+const EMAILS_KEY = "solitaire.online.account-emails";
+const PROVIDERS_KEY = "solitaire.online.account-providers";
 export const NAME_KEY = "solitaire.online.display-name";
 /** A short, user-quotable reason, e.g. "guest_sign_in_failed (auth/network-request-failed)". */
 export const errorLabel = (error: unknown): string => {

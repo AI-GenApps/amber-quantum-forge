@@ -21,12 +21,7 @@ export const PALETTE = {
   mossGreen: "#236B4A",
 } as const;
 
-export type SuitColours = readonly [
-  clubs: string,
-  diamonds: string,
-  hearts: string,
-  spades: string,
-];
+type SuitColours = readonly [clubs: string, diamonds: string, hearts: string, spades: string];
 
 export interface FaceStyle {
   readonly id: string;

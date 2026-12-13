@@ -12,7 +12,7 @@ export type Direction = "left" | "right" | "up" | "down";
 const byX = (a: [string, Rect], b: [string, Rect]): number => a[1].x - b[1].x;
 
 /** Piles in keyboard order: the top row left to right, then the tableau. */
-export const pileOrder = (m: Metrics, state: GameState): { top: string[]; bottom: string[] } => {
+const pileOrder = (m: Metrics, state: GameState): { top: string[]; bottom: string[] } => {
   const top: string[] = [];
   const bottom: string[] = [];
   const entries = Object.entries(m.slots).sort(byX);

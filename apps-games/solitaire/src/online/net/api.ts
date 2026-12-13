@@ -11,18 +11,18 @@ import { ApiError, type Http } from "./http";
 
 const BASE = "/api/games/solitaire";
 
-export interface SaveBody {
+interface SaveBody {
   readonly baseRevision: number;
   readonly schemaVersion: number;
   readonly payload: unknown;
 }
 
-export type PutSaveOutcome =
+type PutSaveOutcome =
   | { readonly ok: true; readonly save: WireSave }
   /** 409: someone else wrote first; `server` is the current cloud copy (null when none). */
   | { readonly ok: false; readonly server: WireSave | null };
 
-export interface DailyBody {
+interface DailyBody {
   readonly date: string;
   readonly variant: VariantId;
   /** The compact encoded winning move list. */
@@ -30,7 +30,7 @@ export interface DailyBody {
   readonly timeMs: number;
 }
 
-export type SubmitOutcome =
+type SubmitOutcome =
   | { readonly status: "accepted"; readonly answer: WireSubmitted }
   /** 409: a result for this date and variant already exists. */
   | { readonly status: "duplicate"; readonly answer: WireSubmitted | null }

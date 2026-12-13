@@ -37,7 +37,7 @@ const profileWire = (player: SolitairePlayerRecord): SolitaireProfileWire => ({
   createdAt: player.createdAt.toISOString(),
 });
 
-export const saveWire = (record: SolitaireSaveRecord): SolitaireSaveWire => ({
+const saveWire = (record: SolitaireSaveRecord): SolitaireSaveWire => ({
   revision: record.revision,
   schemaVersion: record.schemaVersion,
   payload: record.payload,

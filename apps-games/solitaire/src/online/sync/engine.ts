@@ -17,10 +17,10 @@ export const SYNC_KEY = "solitaire.online.sync";
 /** Rounds of "the cloud copy changed under us, merge and retry" before giving up until next time. */
 const MAX_ROUNDS = 4;
 
-export type SyncPhase = "idle" | "syncing" | "offline" | "error" | "conflict";
-export type SyncReason = "start" | "resume" | "game" | "manual" | "account" | "erase";
+type SyncPhase = "idle" | "syncing" | "offline" | "error" | "conflict";
+type SyncReason = "start" | "resume" | "game" | "manual" | "account" | "erase";
 
-export interface SyncState {
+interface SyncState {
   readonly phase: SyncPhase;
   readonly lastSyncedAt: number | null;
   readonly errorCode: string | null;
@@ -28,7 +28,7 @@ export interface SyncState {
   readonly conflict: readonly VariantId[];
 }
 
-export type ConflictChoice = "device" | "cloud";
+type ConflictChoice = "device" | "cloud";
 
 export interface SyncEngine {
   readonly state: Signal<SyncState>;

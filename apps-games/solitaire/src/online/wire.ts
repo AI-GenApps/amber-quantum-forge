@@ -16,7 +16,7 @@ export interface WireSave {
   readonly updatedAt: string;
 }
 
-export interface WireDailyResult {
+interface WireDailyResult {
   readonly date: string;
   readonly variant: VariantId;
   readonly moves: number;

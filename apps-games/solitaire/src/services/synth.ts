@@ -55,7 +55,7 @@ const arpeggio =
     return sum / 2.4;
   };
 
-export const RECIPES: Readonly<Record<SoundId, Recipe>> = {
+const RECIPES: Readonly<Record<SoundId, Recipe>> = {
   pick: { duration: 0.07, sample: thump(520, 0.25) },
   place: { duration: 0.12, sample: thump(210, 0.55) },
   flip: { duration: 0.09, sample: (t) => noiseAt(Math.floor(t * 18000)) * 0.35 * decay(t, 45) },

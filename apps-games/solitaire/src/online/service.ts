@@ -12,7 +12,7 @@ import { createSignal, type Signal } from "./signal";
 import { createSyncEngine, type SyncEngine } from "./sync/engine";
 import type { WireLeaderboard, WireProfile } from "./wire";
 
-export interface ProfileState {
+interface ProfileState {
   readonly status: "idle" | "loading" | "ready" | "error";
   readonly displayName: string | null;
   readonly errorCode: string | null;
@@ -24,7 +24,7 @@ export interface BoardView {
   readonly stale: boolean;
 }
 
-export interface DailyWin {
+interface DailyWin {
   readonly date: string;
   readonly variant: VariantId;
   /** The encoded winning move list. */
