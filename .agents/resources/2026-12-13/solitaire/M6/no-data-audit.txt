@@ -1,0 +1,38 @@
+Solitaire no-data audit (offline mode)
+======================================
+
+Scope: apps-games/solitaire/src (tests excluded), public and index.html (91 text files; fonts and images are skipped).
+
+Network APIs searched for (case-sensitive substrings):
+  fetch(
+  XMLHttpRequest
+  WebSocket
+  EventSource
+  sendBeacon
+  navigator.geolocation
+  importScripts
+
+Network API uses outside src/online/: 0
+
+Network API uses inside src/online/ (optional sign-in, sync, leaderboard; API base only): 3
+  src/online/index.ts fetch(
+  src/online/net/auth.ts fetch(
+  src/online/net/http.ts fetch(
+
+Non-allowlisted URLs: 0
+
+Allowlisted URLs: 6
+  http://scripts.sil.org/OFL (public/fonts/figtree/OFL.txt): font licence text (never loaded or executed)
+  http://scripts.sil.org/OFL (public/fonts/young-serif/OFL.txt): font licence text (never loaded or executed)
+  https://github.com/erikdkennedy/figtree (public/fonts/figtree/OFL.txt): font licence text (never loaded or executed)
+  https://github.com/noirblancrouge/YoungSerif (public/fonts/young-serif/OFL.txt): font licence text (never loaded or executed)
+  https://mobile-games-backend.vercel.app (src/online/config.ts): live backend origin, the default API base of a production build (online layer only)
+
+Notes:
+  Offline play (three variants, daily deals, stats, settings) makes zero requests: e2e/offline.spec.ts
+  blocks every foreign origin with a default build and checks play, daily and settings.
+  The online layer is off unless VITE_API_BASE_URL and the Firebase web config (or the dev fake auth)
+  are set, so a default build holds no online entry point.
+  Android manifest permissions: android.permission.INTERNET (INTERNET is needed by the optional online layer).
+
+Result: PASS

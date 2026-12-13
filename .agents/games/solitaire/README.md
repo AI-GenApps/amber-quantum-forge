@@ -15,7 +15,7 @@ every decision or number change is updated here in the same commit as the code. 
 | [`economy.md`](economy.md) | Stars, unlocks, daily streak and medallion numbers (there is no currency, no ads, no IAP) |
 | [`art-direction.md`](art-direction.md) | Original visual direction: palette, typography, card style, table themes, mood |
 | [`assets-index.md`](assets-index.md) | Art slots, fonts, audio, code and evidence locations |
-| [`store-listing.md`](store-listing.md) | Store answer bank skeleton (filled in by M6) |
+| [`store-listing.md`](store-listing.md) | Final store copy (name, short and long description, keywords, rating and data safety answers, privacy URL), enforced by a release test |
 | [`decisions-log.md`](decisions-log.md) | Dated owner and design decisions with rationale, including the three brand candidates |
 | [`open-questions.md`](open-questions.md) | Unresolved items; Q1 is the brand-name confirmation |
 
@@ -26,7 +26,7 @@ every decision or number change is updated here in the same commit as the code. 
 | Brand (working) | **Hearthfold** (`apps-games/solitaire/src/brand.ts` is the only place the name and tagline live; owner confirmation is open question Q1) |
 | Registry title | "Solitaire pack" (working title in `scripts/games/registry-games.ts`, id `solitaire`) |
 | Package ids | app `@web-games/solitaire` (`apps-games/solitaire`), rules `@web-games/solitaire-core` (`apps-games/solitaire-core`), kit `@web-games/kit` |
-| Capacitor | appId `app.w3dev.solitaire`, appName from `brand.ts`, webDir `dist`, dev port 4018 |
+| Capacitor | appId `app.w3dev.solitaire`, appName from `brand.ts`, webDir `dist`, dev port 4018; `android/` and `ios/` projects committed (version 1.0, build 1), portrait on phones, landscape on tablets, `bun run --filter @web-games/solitaire cap:sync` |
 | Stack | TypeScript 5.9.3, Preact 11.0.1, Vite 8.3.4, Vitest 5.0.5 (happy-dom), Capacitor 8.5.3, Firebase 12.12.0 and `@capacitor-firebase/authentication` 8.7.0, DOM and SVG rendering; no game engine, no solitaire library |
 | Variants | Klondike (draw 1, draw 3), Spider (1, 2, 4 suits), FreeCell |
 | Modes | Free play per variant and difficulty, Daily deal (one per variant per day, with archive), Stats, Settings |
@@ -36,5 +36,5 @@ every decision or number change is updated here in the same commit as the code. 
 | Art | Card faces, pips and court cards are drawn in SVG by code. Generated art only for icon, card backs, table backdrops, key art, variant tiles, daily medallion and feature graphic, each with a code-drawn fallback |
 | Epic | [`tasks/epics/28-web-solitaire`](../../../tasks/epics/28-web-solitaire/STATUS.md) |
 | Shared kit | [`.agents/games/web-games-kit/`](../web-games-kit/README.md) |
-| Status (2026-12-13) | M1 (scaffold, registry, CI, plan, knowledge base, brand and art direction), M2 (core), M3 (offline app), M4 (backend) and M5 (online client: opt-in account, linking, cloud save, daily leaderboard, deletion) built |
+| Status (2026-12-13) | Epic 28 built, awaiting owner QA: M1 (scaffold), M2 (core), M3 (offline app), M4 (backend), M5 (online client), Art and M6 (Capacitor Android and iOS projects, brand assets, CI job, store copy, docs). Owner checklist: `tasks/epics/28-web-solitaire/M6-owner-qa.md`; developer guide: `docs-internal/gaming/solitaire.md` |
 | Online env | `apps-games/solitaire/.env.example`: `VITE_API_BASE_URL`, `VITE_FIREBASE_API_KEY`, `VITE_FIREBASE_AUTH_DOMAIN`, `VITE_FIREBASE_PROJECT_ID`, `VITE_FIREBASE_APP_ID`, dev-only `VITE_ONLINE_FAKE_AUTH` |

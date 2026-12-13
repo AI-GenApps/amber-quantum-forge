@@ -11,7 +11,7 @@
 | Brand name and tagline (single source) | `apps-games/solitaire/src/brand.ts` | M1 |
 | Registry entry | `scripts/games/registry-games.ts` (`solitaire`) | M1 |
 | CI | `.github/workflows/web-games-ci.yml` | M1 |
-| Backend (routes, service, tables) | `packages/api/src/games/solitaire`, `packages/db/src/schema-solitaire.ts`, `apps/web/app/api/solitaire` | M4 |
+| Backend (routes, service, tables) | `packages/api/src/games/solitaire`, `packages/db/src/schema-solitaire.ts` (mounted through the catch-all at `/api/games/solitaire`) | M4 |
 | Shared kit | `apps-games/web-kit` (`@web-games/kit`) | epic 18 |
 | Evidence root | `.agents/resources/2026-12-13/solitaire/<milestone>/` | all |
 
@@ -69,14 +69,25 @@ are not art slots.
 
 | Family | Role | Source | Status |
 |---|---|---|---|
-| Young Serif | Display | `@fontsource/young-serif` or google/fonts `ofl/youngserif`, committed unchanged | planned (M3) |
-| Figtree | Body, UI, card indices | `@fontsource-variable/figtree` or google/fonts `ofl/figtree` | planned (M3) |
+| Young Serif | Display | `public/fonts/young-serif/YoungSerif-Regular.woff2` (27 KB, SHA-256 `6ba68b9927ad2a640d32cbea050ffc2b5d0ae6cbaa785afe470da9d6bf0ef39f`), licence `OFL.txt` beside it | shipped (M3) |
+| Figtree | Body, UI, card indices | `public/fonts/figtree/Figtree-Variable.woff2` (20 KB, SHA-256 `4ba7d3d096695818fe0686be4f1e82c6b05134e18a22260336130335027462dd`), licence `OFL.txt` beside it | shipped (M3) |
 
-Source URL, commit or package version, file size and SHA-256 are recorded here when each file is added.
+Both are Latin woff2 files well under the 120 KB budget (`test/release/budgets.test.ts`).
 
 ## Audio (CC0 only)
 
-Source URL, licence and SHA-256 per file are recorded here by M3. No synthesized audio is labelled CC0.
+There are no audio files. Every sound (pick, place, flip, draw, foundation, illegal, undo, button, win, star) is synthesised in code at start-up by `apps-games/solitaire/src/services/synth.ts` (original, no recorded or downloaded audio, nothing to license). The budget test asserts that `public/` holds no audio file.
+
+## Native brand assets (M6)
+
+| What | Path | Notes |
+|---|---|---|
+| Store and launcher master | `apps-games/solitaire/resources/icon.png` | the accepted icon, never re-rendered |
+| Adaptive foreground | `resources/icon-foreground.png` | the accepted keyed mark (`src/art/files/icon-foreground.webp`) at 1024 px, inside the 66 percent safe zone |
+| Adaptive background | `resources/icon-background.png` | solid `#052F35`, the icon's own teal |
+| Splash light and dark | `resources/splash.png`, `splash-dark.png` | 2732 px, the mark (1000 px) on the table teal `#0F2E35`, same image for both because the app is dark |
+| Generated native assets | `android/app/src/main/res/mipmap-*`, `drawable-*`; `ios/App/App/Assets.xcassets/AppIcon.appiconset`, `Splash.imageset` | `bun run brand:assets` (capacitor-assets, then `scripts/generate-app-icons.ts` for the opaque iOS 1024 icon) |
+| Rebuild the sources | `bun run --filter @web-games/solitaire brand:sources` | `scripts/render-brand-sources.ts`; `test/capacitor/icons.test.ts` re-renders and compares sizes and colours |
 
 ## Evidence
 
@@ -84,3 +95,4 @@ Source URL, licence and SHA-256 per file are recorded here by M3. No synthesized
 |---|---|
 | M1 check logs (typecheck, tests, build, install) | `.agents/resources/2026-12-13/solitaire/M1/` |
 | Art contact sheet and feature graphic | `.agents/resources/2026-12-13/solitaire/Art/` |
+| M6: `cap:sync` log, size budgets, no-data audit, local PostgreSQL run of the solitaire API suite, Android debug build log, check logs | `.agents/resources/2026-12-13/solitaire/M6/` |

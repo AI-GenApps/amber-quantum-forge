@@ -1,6 +1,6 @@
 # Epic 28 — Solitaire pack (full-fledged web game)
 
-Status: in progress (M1 built, awaiting review)
+Status: built, awaiting owner QA (all milestones built; native builds, store accounts and live-backend checks are owner steps, see [`M6-owner-qa.md`](M6-owner-qa.md))
 
 ## Purpose
 
@@ -55,13 +55,32 @@ remote), or deploys. Never `--no-verify`, never force-push.
 
 | ID | Task | Owner | Status |
 |---|---|---|---|
-| M1 | Scaffold packages, registry, CI, epic plan, knowledge base, brand and art direction ([M1](M1-scaffold-and-plan.md)) | agent | [x] built, awaiting review |
-| M2 | Core rules, deals, solver, hints, scoring, daily generator ([M2](M2-core-rules-and-solver.md)) | agent | [ ] |
-| M3 | Offline game app ([M3](M3-offline-game-app.md)) | agent | [ ] |
-| M4 | Backend: routes, additive migration, sync, leaderboard, deletion ([M4](M4-backend.md)) | agent | [ ] |
-| M5 | Online client ([M5](M5-online-client.md)) | agent | [ ] |
-| M6 | Capacitor and release readiness ([M6](M6-capacitor-and-release.md)) | agent | [ ] |
-| Art | Generated art and integration ([Art](Art-generated-art.md)) | agent (Codex subagent) | [ ] |
+| M1 | Scaffold packages, registry, CI, epic plan, knowledge base, brand and art direction ([M1](M1-scaffold-and-plan.md)) | agent | [x] built |
+| M2 | Core rules, deals, solver, hints, scoring, daily generator ([M2](M2-core-rules-and-solver.md)) | agent | [x] built |
+| M3 | Offline game app ([M3](M3-offline-game-app.md)) | agent | [x] built |
+| M4 | Backend: routes, additive migration, sync, leaderboard, deletion ([M4](M4-backend.md)) | agent | [x] built |
+| M5 | Online client ([M5](M5-online-client.md)) | agent | [x] built |
+| M6 | Capacitor and release readiness ([M6](M6-capacitor-and-release.md)) | agent | [x] built, awaiting owner QA |
+| Art | Generated art and integration ([Art](Art-generated-art.md)) | agent (Codex subagent) | [x] built |
+
+## M6 outcome (native packaging, brand assets, CI, store copy, docs)
+
+- Capacitor `android` and `ios` projects committed (appId `app.w3dev.solitaire`, version 1.0 build 1),
+  `bun run --filter @web-games/solitaire cap:sync` succeeds; icons and splash come from the accepted icon art
+  (`resources/`, `brand:sources`, `brand:assets`); portrait on phones, landscape on tablets.
+- CI: `solitaire_api` job (PostgreSQL service) added to `.github/workflows/web-games-ci.yml`; both path
+  filters list `apps-games/solitaire/**`, `apps-games/solitaire-core/**`, `packages/api/src/games/solitaire/**`
+  and `packages/db/src/schema-solitaire.ts` (no `apps/web/app/api/solitaire/**`: the API is mounted through
+  the catch-all at `/api/games/solitaire`, so that folder never exists). The pinned list in
+  `scripts/games/web-games-ci-workflow.test.ts` (outside M6's files) needs the two backend entries added in the
+  same commit; until then that one test fails (Q13). With the two entries applied to a scratch copy of the test,
+  all six tests pass.
+- Store copy final in `.agents/games/solitaire/store-listing.md`, enforced by `test/release/storeListing.test.ts`;
+  no-data audit, size budgets and knowledge-base tests under `apps-games/solitaire/test/release`.
+- Docs: `docs-internal/gaming/solitaire.md`; owner checklist [`M6-owner-qa.md`](M6-owner-qa.md).
+- Open for the owner: brand name (Q1), apply migration 0015 on deploy (Q12), Firebase apps and native
+  credentials (Q6, Q14), store accounts and graphics (Q5, Q16), JDK 21 Android build and iOS build (Q18).
+  Evidence: `.agents/resources/2026-12-13/solitaire/M6/`.
 
 ## Verification gate (every code milestone)
 

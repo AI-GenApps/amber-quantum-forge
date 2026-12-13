@@ -45,7 +45,7 @@ export const ONLINE_COPY = {
   deleteButton: "Delete account",
   deleteTitle: "Delete your online account?",
   deleteBody:
-    "This removes your cloud save, display name, leaderboard results and sign-in from our servers. Your games on this device are kept unless you choose to erase them too.",
+    "This removes your cloud save, display name, leaderboard results and a guest sign-in from our servers. An Apple or Google login is kept for your other W3 Dev games. Your games on this device are kept unless you choose to erase them too.",
   deleteWipe: "Also erase my progress on this device",
   deleteNext: "Continue",
   deleteFinalTitle: "Delete for good?",

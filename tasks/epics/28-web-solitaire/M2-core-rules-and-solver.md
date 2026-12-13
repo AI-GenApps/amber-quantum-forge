@@ -1,7 +1,7 @@
 ---
 epic: 28-web-solitaire
 task: M2-core-rules-and-solver
-status: todo
+status: built
 commit_scope: solitaire
 depends_on: [M1-scaffold-and-plan]
 estimate: XL

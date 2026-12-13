@@ -1,7 +1,7 @@
 ---
 epic: 28-web-solitaire
 task: M5-online-client
-status: todo
+status: built
 commit_scope: solitaire
 depends_on: [M3-offline-game-app, M4-backend]
 estimate: L

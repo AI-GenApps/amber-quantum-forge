@@ -10,6 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
+    "e2e:online": "playwright test -c e2e/online.config.ts",
     "cap:sync": "vite build && cap sync",
     "brand:sources": "bun scripts/render-brand-sources.ts",
     "brand:assets": "capacitor-assets generate --android --ios && bun scripts/generate-app-icons.ts",

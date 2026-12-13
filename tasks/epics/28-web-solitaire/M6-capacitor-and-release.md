@@ -1,7 +1,7 @@
 ---
 epic: 28-web-solitaire
 task: M6-capacitor-and-release
-status: todo
+status: built
 commit_scope: solitaire
 depends_on: [M3-offline-game-app, M5-online-client, Art-generated-art]
 estimate: L
@@ -34,6 +34,14 @@ listing answer bank and the owner QA checklist. Modelled on chess task 07 and ep
 `apps-games/solitaire/resources/**`, `apps-games/solitaire/scripts/**`, `apps-games/solitaire/test/release/**`,
 `docs-public/legal/solitaire-*.md`, `docs-public/docs.json` (navigation entries only, if needed),
 `.agents/games/solitaire/**`, `.agents/resources/2026-12-13/solitaire/M6/**`.
+
+## Outcome (built)
+
+Done as listed, with these deviations: the privacy policy page (`docs-public/legal/solitaire-privacy-policy.md`,
+`apps/web/app/solitaire/privacy` and `support`) came with M4 and is reused; the owner QA checklist is
+[`M6-owner-qa.md`](M6-owner-qa.md) in this folder; the developer guide is `docs-internal/gaming/solitaire.md`.
+Details and open follow-ups: `.agents/games/solitaire/decisions-log.md` (M6-1 to M6-10) and `open-questions.md`
+(Q12 to Q18).
 
 ## Acceptance Criteria
 

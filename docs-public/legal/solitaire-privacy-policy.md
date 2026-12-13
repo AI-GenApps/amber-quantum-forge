@@ -86,8 +86,8 @@ never see your account id. Choose a display name you are comfortable showing to 
 
 ## Keeping and deleting data
 
-You can delete your online data yourself, as a guest or with a saved profile: open Settings, choose **Delete my
-online data** and confirm. This deletes your display name, your cloud save and every daily result (and so your
+You can delete your online data yourself, as a guest or with a saved profile: open Settings, then Online account and
+cloud save, choose **Delete account** and confirm. This deletes your display name, your cloud save and every daily result (and so your
 leaderboard entries) right away. A guest sign-in is also removed from Firebase Authentication. An Apple or Google
 sign-in is kept, because it is shared with other W3 Dev games; email support@games.w3dev.app if you also want that
 sign-in removed. Your progress stays on your device. Uninstalling the app does not by itself delete server

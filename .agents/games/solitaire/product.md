@@ -134,7 +134,19 @@ Code: `apps-games/solitaire/src/online/`. Backend contract: `docs-internal/archi
   Firebase user and queued results are cleared).
 - Migrations are additive only. No existing table or column is altered or dropped.
 
+## Native packaging (M6)
+
+Capacitor 8 projects `apps-games/solitaire/android` and `ios` (appId `app.w3dev.solitaire`, display name
+from `brand.ts`, version 1.0 build 1). Portrait-first: phones are portrait only (Android locks portrait in
+`MainActivity` below 600 dp smallest width and sets no manifest orientation; iPhone lists portrait only),
+tablets keep landscape (iPad lists all four orientations). Android keeps the `INTERNET` permission only for
+the optional online layer. iOS has the Sign in with Apple entitlement, a privacy manifest and a Google URL
+scheme placeholder; the Firebase files (`GoogleService-Info.plist`, `google-services.json`) are never
+committed. Details: `docs-internal/gaming/solitaire.md`.
+
 ## Budgets (same as chess unless changed)
 
 JS bundle at most 300 KB gzip excluding art, fonts, audio (Firebase stays a lazy chunk); art at most
-8 MB; audio at most 1.5 MB; each woff2 at most 120 KB.
+8 MB; audio at most 1.5 MB (the pack ships none: sounds are synthesised); each woff2 at most 120 KB.
+Measured in M6 (`.agents/resources/2026-12-13/solitaire/M6/budgets.json`): JS 124.4 KB gzip, art 620 KB, two
+fonts of 20 KB and 27 KB.

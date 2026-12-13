@@ -1,7 +1,7 @@
 ---
 epic: 28-web-solitaire
 task: M3-offline-game-app
-status: todo
+status: built
 commit_scope: solitaire
 depends_on: [M2-core-rules-and-solver]
 estimate: XL
