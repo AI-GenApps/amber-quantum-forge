@@ -84,7 +84,6 @@ export const screensCopy = {
   "settings.pieceSet": "Piece set",
   "settings.legalMoves": "Show legal moves",
   "settings.coordinates": "Show coordinates",
-  "settings.flip": "Turn board to face player (pass and play)",
   "settings.confirmMoves": "Confirm each move",
   "settings.autoQueen": "Promote to queen automatically",
   "settings.lockedChoice": "{name}, locked, needs {stars} stars",

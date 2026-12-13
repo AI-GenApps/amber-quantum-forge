@@ -4,23 +4,27 @@
 // biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: the svg board is an ARIA grid whose cells are focusable svg groups
 // biome-ignore-all lint/a11y/noSvgWithoutTitle: the svg board is an ARIA grid whose cells are focusable svg groups
 import {
+  BLACK,
   type Color,
   type Move,
   MoveFlag,
+  type Piece,
   type Position,
   pieceAt,
+  pieceColor,
   type Square,
   squareName,
 } from "@web-games/chess-core";
 import type { Motion } from "@web-games/kit";
 import { useBoardMotion } from "../motion/useBoardMotion";
-import { destinationsOf } from "./input";
+import { castleKingTargets, castleTargets, destinationsOf } from "./input";
 import { BOARD_UNITS, cellSquare, isLightSquare, squareCentre, squareOrigin } from "./layout";
 import { CaptureRing, CheckRing, FocusRing, HintArrow, LegalDot, SelectMark } from "./marks";
 import { PieceGlyph } from "./pieces/PieceGlyph";
 import { BoardSquare } from "./Square";
 import { type BoardStyle, CHECK_PAINT, marksOf } from "./themes";
 import { useBoardInput } from "./useBoardInput";
+import { useCastleMotion } from "./useCastleMotion";
 
 export interface SquarePair {
   readonly from: Square;
@@ -45,7 +49,11 @@ export interface BoardProps {
   readonly hintFrom: Square | null;
   readonly hintArrow: SquarePair | null;
   readonly slide: SlideRequest | null;
+  /** Set with `slide` for a castle: the rook's squares, `slide` then holds the king's. */
+  readonly rookSlide?: SlideRequest | null;
   readonly motion: Motion | null;
+  /** Face to face: Black's pieces stand upside down for the player across the board. */
+  readonly rotateBlack?: boolean;
   readonly label: string;
   readonly resetKey: string | number;
   readonly onMove: (move: Move) => void;
@@ -65,6 +73,8 @@ const isEnPassant = (legal: readonly Move[], from: Square | null, to: Square): b
 export function Board(props: BoardProps) {
   const { position, flipped, style } = props;
   const thick = style.highContrast;
+  const turnedAround = (piece: Piece): boolean =>
+    props.rotateBlack === true && pieceColor(piece) === BLACK;
   const marks = marksOf(style.palette);
   const { svg, input, drag, keyboard, handlers, onFocusSquare } = useBoardInput({
     board: position.board,
@@ -82,13 +92,29 @@ export function Board(props: BoardProps) {
   const ghost = useBoardMotion({
     svg,
     board: position.board,
-    slide: props.slide,
+    slide: props.rookSlide ? null : props.slide,
     checkSquare: props.checkSquare,
     flipped,
     motion: props.motion,
   });
 
-  const destinations = props.showLegalMoves ? destinationsOf(props.legal, input.selected) : [];
+  useCastleMotion({
+    svg,
+    king: props.rookSlide ? props.slide : null,
+    rook: props.rookSlide ?? null,
+    flipped,
+    motion: props.motion,
+  });
+
+  const castling = castleTargets(props.legal, input.selected);
+  const destinations = props.showLegalMoves
+    ? [
+        ...new Set([
+          ...destinationsOf(props.legal, input.selected),
+          ...castleKingTargets(props.legal, input.selected),
+        ]),
+      ]
+    : [];
   const ordered: Square[] = [];
   for (let row = 0; row < 8; row += 1) {
     for (let col = 0; col < 8; col += 1) ordered.push(cellSquare(col, row, flipped));
@@ -154,6 +180,7 @@ export function Board(props: BoardProps) {
                 y={origin.y}
                 dim={dragged === square}
                 thick={thick}
+                rotated={turnedAround(piece)}
               />
             </g>
           );
@@ -166,6 +193,7 @@ export function Board(props: BoardProps) {
               x={squareOrigin(ghost.square, flipped).x}
               y={squareOrigin(ghost.square, flipped).y}
               thick={thick}
+              rotated={turnedAround(ghost.piece)}
             />
           </g>
         )}
@@ -181,8 +209,9 @@ export function Board(props: BoardProps) {
         {destinations.map((square) => {
           const origin = squareOrigin(square, flipped);
           const capture =
-            pieceAt(position.board, square) !== 0 ||
-            isEnPassant(props.legal, input.selected, square);
+            !castling.has(square) &&
+            (pieceAt(position.board, square) !== 0 ||
+              isEnPassant(props.legal, input.selected, square));
           return (
             <g
               key={square}
@@ -231,6 +260,7 @@ export function Board(props: BoardProps) {
             y={drag.y - 62}
             ghost
             thick={thick}
+            rotated={turnedAround(draggedPiece)}
           />
         </g>
       ) : null}

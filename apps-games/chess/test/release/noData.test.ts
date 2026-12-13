@@ -76,6 +76,7 @@ describe("no-data audit", () => {
       "@capacitor/share": "8.0.3",
       "@capacitor/status-bar": "8.0.4",
       "@web-games/chess-core": "workspace:*",
+      "@web-games/chess-engine": "workspace:*",
       "@web-games/kit": "workspace:*",
       firebase: "12.12.0",
       preact: "11.0.1",

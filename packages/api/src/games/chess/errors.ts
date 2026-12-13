@@ -22,6 +22,8 @@ export type ChessErrorCode =
   | "chess_rematch_not_available"
   | "chess_chat_limit"
   | "chess_account_deletion_incomplete"
+  | "already_submitted"
+  | "generator_mismatch"
   | "invalid_username"
   | "username_taken"
   | "chess_unavailable";

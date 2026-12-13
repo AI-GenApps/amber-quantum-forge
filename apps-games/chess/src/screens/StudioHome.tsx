@@ -6,6 +6,8 @@ import { Icon, type IconName } from "../components/icons";
 import { StudioKnightArtwork } from "../design/StudioKnightArtwork";
 import { selectDaily } from "../state/selectors";
 import { t } from "../strings";
+import { StudioTrainingCard } from "../training/TrainingHomeCard";
+import { QuickStart } from "./quickstart/QuickStart";
 
 function ModeLink({
   route,
@@ -13,7 +15,7 @@ function ModeLink({
   label,
   onActivate,
 }: {
-  readonly route: "online" | "pass" | "puzzles";
+  readonly route: "computer" | "online" | "pass" | "puzzles";
   readonly icon: IconName;
   readonly label: string;
   readonly onActivate: () => void;
@@ -33,19 +35,8 @@ export function StudioHome() {
   const { router, services } = useApp();
   const save = useSave();
   const daily = selectDaily(save, services.today());
-  const continuing = save.game !== null;
-  const play = (): void => {
-    if (save.game !== null) {
-      router.push("game", {
-        mode: save.game.mode,
-        opponent: save.game.opponent,
-        side: "white",
-        resume: true,
-      });
-      return;
-    }
-    router.push("setup", { mode: "ai" });
-  };
+  const quickStart = save.game !== null || save.lastGameConfig !== null;
+  const play = (): void => router.push("setup", { mode: "ai" });
 
   return (
     <Screen name="home" class="ch-screen ch-home ch-studio-home">
@@ -80,15 +71,31 @@ export function StudioHome() {
       </section>
 
       <main class="studio-content">
-        <Button variant="primary" size="large" fullWidth onClick={play} class="studio-play-button">
-          <span class="studio-play-index" aria-hidden="true">
-            {continuing ? "↗" : "01"}
-          </span>
-          <span>{t(continuing ? "home.continue" : "home.play")}</span>
-          <Icon name="next" size={20} />
-        </Button>
+        <QuickStart design="studio" />
+        {quickStart ? null : (
+          <Button
+            variant="primary"
+            size="large"
+            fullWidth
+            onClick={play}
+            class="studio-play-button"
+          >
+            <span class="studio-play-index" aria-hidden="true">
+              01
+            </span>
+            <span>{t("home.play")}</span>
+            <Icon name="next" size={20} />
+          </Button>
+        )}
 
-        <section class="studio-mode-grid" aria-label={t("home.more")}>
+        <section
+          class="studio-mode-grid"
+          data-quick={quickStart ? "true" : undefined}
+          aria-label={t("home.more")}
+        >
+          {quickStart ? (
+            <ModeLink route="computer" icon="play" label={t("home.play")} onActivate={play} />
+          ) : null}
           <ModeLink
             route="online"
             icon="globe"
@@ -108,6 +115,8 @@ export function StudioHome() {
             onActivate={() => router.push("chapters")}
           />
         </section>
+
+        <StudioTrainingCard />
 
         <button
           type="button"

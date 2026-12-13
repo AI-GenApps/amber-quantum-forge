@@ -68,6 +68,7 @@ describe("authentication", () => {
       ["POST", "/matches/m1/rematch/offer"],
       ["POST", "/matches/m1/rematch/accept"],
       ["POST", "/matches/m1/chat"],
+      ["POST", "/training/daily"],
     ];
     for (const [method, path] of routes) {
       const res = await call(null, method, path, {});

@@ -10,7 +10,9 @@ import {
   parseDate,
   parseFen,
   readClock,
+  readTimeSetting,
 } from "@web-games/chess-core";
+import { readNames, readStartMode } from "./config-sections";
 import { asObject, readBool, readInt, readOneOf } from "./fields";
 import { type GameInProgress, type GameMode, MAX_SAVED_PLIES } from "./types";
 
@@ -46,6 +48,13 @@ export const readGame = (value: unknown): GameInProgress | null => {
   if (mode === "ai" && input.opponent !== opponent) return null;
   if (!validDate(input.startedOn) || !replays(fen, moves)) return null;
   const clock = readClock(input.clock);
+  const pass = mode === "pass";
+  // flipAfterTurn is the single source of truth. The legacy faceToFace flag only decides a save
+  // that has no flipAfterTurn at all (written before v3); a stale flag never overrides it.
+  const flipAfterTurn =
+    typeof input.flipAfterTurn === "boolean" ? input.flipAfterTurn : input.faceToFace !== true;
+  const faceToFace = pass && !flipAfterTurn;
+  const timeSetting = readTimeSetting(input.timeSetting);
   return {
     mode,
     opponent: mode === "ai" ? opponent : null,
@@ -57,7 +66,17 @@ export const readGame = (value: unknown): GameInProgress | null => {
     seed: readInt(input.seed, 1, 0, 0xffffffff),
     startedOn: input.startedOn,
     clock: clock !== null && clock.flagged === null ? clock : null,
-    faceToFace: mode === "pass" && readBool(input.faceToFace, false),
+    faceToFace,
+    ...(pass
+      ? {
+          playerNames: readNames(input.playerNames),
+          startMode: readStartMode(input.startMode),
+          flipAfterTurn: !faceToFace,
+        }
+      : readBool(input.assisted, false)
+        ? { assisted: true }
+        : {}),
+    ...(timeSetting === null ? {} : { timeSetting }),
   };
 };
 

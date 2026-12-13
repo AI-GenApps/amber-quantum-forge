@@ -213,29 +213,17 @@ describe("autosave and resume", () => {
 });
 
 describe("pass and play", () => {
-  it("keeps the board still when flip is off", async () => {
-    const game = gameFrom(START_FEN);
-    const test = await createTestEnv({
-      save: (base) => ({
-        ...withGame(game)(base),
-        settings: { ...base.settings, flipBoard: false },
-      }),
-      route: resumeRoute(game),
-    });
+  it("keeps the board still face to face (flip off)", async () => {
+    const game = gameFrom(START_FEN, { faceToFace: true, flipAfterTurn: false });
+    const test = await createTestEnv({ save: withGame(game), route: resumeRoute(game) });
     mounted = await mountApp(test.env);
     await tapMove(mounted.container, "e2", "e4");
     expect(mounted.container.querySelector('[data-board][data-flipped="false"]')).not.toBeNull();
   });
 
   it("flips to the side to move when flip is on", async () => {
-    const game = gameFrom(START_FEN);
-    const test = await createTestEnv({
-      save: (base) => ({
-        ...withGame(game)(base),
-        settings: { ...base.settings, flipBoard: true },
-      }),
-      route: resumeRoute(game),
-    });
+    const game = gameFrom(START_FEN, { flipAfterTurn: true });
+    const test = await createTestEnv({ save: withGame(game), route: resumeRoute(game) });
     mounted = await mountApp(test.env);
     const root = mounted.container;
     expect(root.querySelector('[data-board][data-flipped="false"]')).not.toBeNull();

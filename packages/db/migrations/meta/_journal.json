@@ -117,8 +117,15 @@
     {
       "idx": 16,
       "version": "7",
-      "when": 1797173168700,
-      "tag": "0016_arcade_online",
+      "when": 1797178704387,
+      "tag": "0016_chess_training_daily",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797182249201,
+      "tag": "0017_arcade_online",
       "breakpoints": true
     }
   ]
