@@ -17,16 +17,37 @@ A tap-to-drop merge game: drop tiles into five columns, let equal neighbours fus
 | O7 | Brand: three original store names are proposed; the working name lives only in `apps-games/drop-fuse/src/brand.ts`; the owner confirms the name at the approval gate |
 | O8 | TestFlight upload only in mode `testflight` after the owner approves; in build mode nothing is uploaded and no Apple or Firebase resources are created |
 
-## Rules (design of record, G1 may refine and must log any change in `decisions-log.md`)
+## Rules (final, implemented in `apps-games/drop-fuse-core`, milestone G1)
 
-1. Board: 5 columns x 7 rows. A queue shows the next tile plus a 2-tile preview, drawn from the seeded RNG.
-2. Move: tap a column; the next tile drops to the lowest free cell of that column.
-3. Fuse: equal tiles touching orthogonally fuse into one tile of the next tier at the landing cell; gravity settles; fusing repeats as a chain reaction.
-4. Combo multiplier grows with each link of a chain and resets after the chain ends.
-5. Game over when a drop would overflow a column (the column is full).
+Numbers live in `apps-games/drop-fuse-core/src/constants.ts`; the tests pin every rule below.
+
+1. Board: 5 columns x 7 rows. A column is a stack (gravity is implicit): tiles are listed bottom up and never float.
+2. Tiles: tiers 1 to 12 (`MAX_TIER`). The art language names them from sparks to stars (G2/G5). Reaching tier 10 (`WIN_TIER`) sets `won` once; play continues.
+3. Queue: the next tile plus a 2-tile preview (3 tiles), drawn from the seeded RNG. Each move drops `queue[0]`, shifts the queue and draws one new tile.
+   Spawn weights for tiers 1 to 5 are 34, 28, 20, 12, 6. The cap on spawned tiers grows with the highest tier reached: 3 below tier 6, 4 from tier 6, 5 from tier 9.
+4. Move: tap a column (move = column 0 to 4). The tile lands on the lowest free cell of that column. All five columns are always legal while the game runs.
+5. Fuse: a group is every set of 2 or more equal tiles touching orthogonally (edge to edge, bent shapes count, diagonals do not). A group fuses into ONE tile of tier
+   `min(12, tier + min(size - 1, 3))`: 2 tiles gain 1 tier, 3 tiles gain 2, 4 or more gain 3. A group has at most 4 tiles on the first round (the landing tile plus its
+   left, right and lower neighbour); larger groups appear in later rounds.
+6. Chain reaction, in rounds (each round is one link):
+   1. Find all groups. The first round only has the group of the landing tile, because the board was stable before the drop.
+   2. Each group fuses at its anchor: the landing cell in the first round, otherwise the group's first cell in scan order (lowest row first, then leftmost). The other cells are removed. The groups of one round are disjoint and fuse together.
+   3. Gravity settles every column (tiles above a removed cell fall).
+   4. Repeat until no group is left. Every round removes at least one tile, so a chain always ends (at most 40 links on a 5 x 8 working board).
+7. Score: placing a tile gives 1 point (`DROP_POINTS`; the fatal drop gives none). A fuse gives `2^newTier x link`, where `link` is the number of the round (1, 2, 3, ...), so the combo multiplier is 1 for the first fuse and grows by 1 per link. It resets with the next move. Groups of the same round share that round's multiplier.
+8. Game over: a drop that would overflow a column ends the game. The tile lands on virtual row 8 of its column and the chain resolves first: if it fuses (with the tile below it, which frees a cell) the game goes on, otherwise that tile is discarded and the game is over. A full column is therefore a danger, not an illegal move: dropping an equal tile on it is how you survive.
+9. Best: the game's second headline number is the highest tier reached (`bestOf`). The state also tracks the longest chain.
+
+State is plain JSON (`rng`, `cols`, `queue`, `score`, `moves`, `highest`, `bestChain`, `lastChain`, `won`, `over`). The move list is one character per drop (`encodeMoves`); undo is a client concern (keep older states), not part of the replay.
+
+Events of a move (for animation and sound): `drop`, per link `fuse` (cells, size, tier to tier, anchor, points) and `settle` (falls), then `chain` (2 or more links), `milestone` (a fuse raised the highest tier), `overflow`, `win`, `gameOver`.
 
 Core contract: every move is serialisable (`column 0..4`); `applyMove` is pure; the game is fully
-determined by `(seed, options, moves)`, which is what the server replays.
+determined by `(seed, options, moves)`, which is what the server replays. `dailyOptions` is `{}`.
+
+## Save (version 2)
+
+`bestScore`, `highestTier`, `longestChain`, `gamesPlayed`, `daily` (last daily result: UTC date, score, best tier or null) and `current` (the classic game in progress as `{ seed, moves }`, resumed by replay, or null). `validateSave` migrates version 1 (the B1 scaffold `{ version, best }`) through `SAVE_MIGRATIONS`, drops unknown fields, rejects bad data without throwing, and forgets a `current` game that is over or does not replay. Settings and onboarding flags are added by G3 with a version bump and a migration step.
 
 ## Modes
 
