@@ -1,0 +1,26 @@
+$ tsc --noEmit
+$ vitest run --coverage
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-tide-tiles/apps-games/tide-tiles-core
+      Coverage enabled with v8
+
+
+ Test Files  7 passed (7)
+      Tests  86 passed (86)
+   Start at  15:03:20
+   Duration  2.99s (tests 88%, transform 5%, import 4%, worker 3%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+----------|---------|----------|---------|---------|-------------------
+File      | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+----------|---------|----------|---------|---------|-------------------
+All files |     100 |     99.2 |     100 |     100 |                   
+ save.ts  |     100 |    98.11 |     100 |     100 | 56                
+----------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 221/221 )
+Branches     : 99.2% ( 125/126 )
+Functions    : 100% ( 40/40 )
+Lines        : 100% ( 177/177 )
+================================================================================

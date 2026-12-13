@@ -1,0 +1,1 @@
+FAIL rc=0 /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/merge-trails/r1/medallion/codex.png res=/Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/merge-trails/tools/work.LHIpZF/daily-medallion.png

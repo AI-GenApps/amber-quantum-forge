@@ -1,0 +1,41 @@
+level 1 First Steps: 9 moves, stars 11/15, limit 20
+level 2 Two by Two: 16 moves, stars 19/25, limit 33
+level 3 Stepping Stones: 18 moves, stars 21/28, limit 37
+level 4 Keep Left: 14 moves, stars 17/22, limit 29
+level 5 The Wall: 18 moves, stars 21/28, limit 37
+level 6 Quiet Meadow: 22 moves, stars 26/33, limit 44
+level 7 Cairns: 21 moves, stars 25/32, limit 42
+level 8 Last Camp: 22 moves, stars 26/33, limit 44
+level 9 Thin Ice: 4 moves, stars 5/7, limit 10
+level 10 Frozen Row: 6 moves, stars 7/10, limit 14
+level 11 Ice and Stone: 4 moves, stars 5/7, limit 10
+level 12 Cracks: 6 moves, stars 7/10, limit 14
+level 13 Glacier: 9 moves, stars 11/15, limit 20
+level 14 Cold Snap: 17 moves, stars 20/26, limit 35
+level 15 Frost Gate: 7 moves, stars 9/12, limit 16
+level 16 Meltwater: 8 moves, stars 10/13, limit 18
+level 17 First Key: 5 moves, stars 6/9, limit 12
+level 18 Gatekeeper: 20 moves, stars 23/30, limit 40
+level 19 Twin Keys: 5 moves, stars 6/9, limit 12
+level 20 Vault: 7 moves, stars 9/12, limit 16
+level 21 Key Rush: 37 moves, stars 43/55, limit 73
+level 22 Frozen Vault: 5 moves, stars 6/9, limit 12
+level 23 Double Lock: 4 moves, stars 5/7, limit 10
+level 24 Gate of Frost: 26 moves, stars 30/39, limit 52
+level 25 Open Field: 36 moves, stars 42/54, limit 71
+level 26 Hourglass: 26 moves, stars 30/39, limit 52
+level 27 Four Corners: 6 moves, stars 7/10, limit 14
+level 28 Long Way Round: 38 moves, stars 44/57, limit 75
+level 29 Frost Fence: 7 moves, stars 9/12, limit 16
+level 30 Stepping Maze: 30 moves, stars 35/45, limit 59
+level 31 Four Doors: 9 moves, stars 11/15, limit 20
+level 32 Ice Lattice: 15 moves, stars 18/23, limit 31
+level 33 Crossroads: 9 moves, stars 11/15, limit 20
+level 34 Ridge Walk: 38 moves, stars 44/57, limit 75
+level 35 Frost Garden: 8 moves, stars 10/13, limit 18
+level 36 Split Valley: 36 moves, stars 42/54, limit 71
+level 37 Keepers: 34 moves, stars 40/51, limit 67
+level 38 Ice Ring: 26 moves, stars 30/39, limit 52
+level 39 Cold Vault: 28 moves, stars 33/42, limit 56
+level 40 Summit: 48 moves, stars 56/71, limit 94
+solver exit 0

@@ -1,0 +1,38 @@
+$ vite build
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 192 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                               0.79 kB │ gzip:  0.47 kB
+dist/assets/tile-prism-k-irczeW.webp          9.74 kB
+dist/assets/tile-catalyst-D8gqxFzG.webp       9.80 kB
+dist/assets/tile-moonstone-BdZlqMkS.webp     10.17 kB
+dist/assets/tile-crystal-BenA9H2F.webp       10.56 kB
+dist/assets/tile-glass-BRTXL3Cg.webp         11.01 kB
+dist/assets/tile-sunstone-CgIczdOz.webp      11.36 kB
+dist/assets/tile-pebble-bh3YzNBD.webp        11.46 kB
+dist/assets/tile-lens-_Z6L_o5m.webp          11.85 kB
+dist/assets/tile-starglass-CtKvmXSe.webp     12.81 kB
+dist/assets/tile-sapphire-DAzSKsOC.webp      13.48 kB
+dist/assets/tile-sand-DZjdSFXA.webp          14.08 kB
+dist/assets/tile-forge-heart-1rkPZ5ys.webp   15.61 kB
+dist/assets/board-backdrop-ySBg0Bi0.webp     15.64 kB
+dist/assets/tile-geode-DroAYO7R.webp         17.63 kB
+dist/assets/daily-medallion-Vz8oMuho.webp    54.00 kB
+dist/assets/key-art-DmGzNbzF.webp            72.78 kB
+dist/assets/web-9yMB-JUK.js                   0.36 kB │ gzip:  0.24 kB
+dist/assets/index.esm-VEg071BK.js             0.69 kB │ gzip:  0.38 kB
+dist/assets/web-sN62Xsa6.js                   0.84 kB │ gzip:  0.40 kB
+dist/assets/web-Bb4XiKJN.js                   0.89 kB │ gzip:  0.45 kB
+dist/assets/esm-CCBNHCBC.js                   0.93 kB │ gzip:  0.54 kB
+dist/assets/web-DpRh4DUD.js                   1.05 kB │ gzip:  0.34 kB
+dist/assets/web-x4ubQxjr.js                   1.19 kB │ gzip:  0.54 kB
+dist/assets/web-BhyqpWYZ.js                  14.53 kB │ gzip:  3.07 kB
+dist/assets/index.esm-DdmYeR2y.js            30.22 kB │ gzip:  9.77 kB
+dist/assets/index.esm-2ezi4l-T.js           125.23 kB │ gzip: 35.60 kB
+dist/assets/index-m_pxhVz8.js               155.52 kB │ gzip: 51.52 kB
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by ../arcade-online/src/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+
+✓ built in 67ms

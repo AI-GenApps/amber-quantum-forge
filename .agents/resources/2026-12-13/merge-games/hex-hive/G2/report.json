@@ -1,0 +1,30 @@
+{
+  "overflow": [],
+  "smallTargets": [],
+  "errors": [],
+  "offsiteRequests": [],
+  "flows": {
+    "swipe": {
+      "seen": {
+        "NE": 1,
+        "SE": 1,
+        "S": 1,
+        "SW": 1,
+        "NW": 1,
+        "N": 1
+      },
+      "mouseMoves": 4
+    },
+    "resume": {
+      "movesBefore": 10,
+      "movesAfter": 10,
+      "sameTiles": true,
+      "continueText": "ContinueClassic hive, 10 moves, score 28"
+    },
+    "daily": {
+      "keyPresses": 461,
+      "replayButtonsAfterFinishing": 0,
+      "stats": "Games played1Best score6,648Highest tileRoyal jelly (9)Total moves455Queens made0Daily streak1Last daily6,648 (2026-12-13)"
+    }
+  }
+}

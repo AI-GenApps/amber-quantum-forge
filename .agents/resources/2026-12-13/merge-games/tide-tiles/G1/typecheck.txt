@@ -1,0 +1,134 @@
+$ turbo run typecheck
+• turbo 2.10.4
+
+   • Packages in scope: @city-drive/app, @city-drive/core, @plugin/expo-ai, @plugin/expo-auth, @plugin/expo-chat-module, @repo/ai, @repo/analytics, @repo/api, @repo/db, @repo/typescript-config, @repo/ui, @web-games/arcade-contract, @web-games/arcade-online, @web-games/chess, @web-games/chess-core, @web-games/cloud-observatory, @web-games/cloud-observatory-core, @web-games/dress-rehearsal, @web-games/dress-rehearsal-core, @web-games/drop-fuse, @web-games/drop-fuse-core, @web-games/element-forge, @web-games/element-forge-core, @web-games/floodplain-dispatch, @web-games/floodplain-dispatch-core, @web-games/hex-hive, @web-games/hex-hive-core, @web-games/kit, @web-games/lantern-loops, @web-games/lantern-loops-core, @web-games/lost-parcel-desk, @web-games/lost-parcel-desk-core, @web-games/merge-trails, @web-games/merge-trails-core, @web-games/the-last-window, @web-games/the-last-window-core, @web-games/tide-tiles, @web-games/tide-tiles-core, native, web
+   • Running typecheck in 40 packages
+   • Remote caching disabled, using shared worktree cache
+
+@web-games/floodplain-dispatch-core:typecheck: cache hit, replaying logs 5c5e29f9a1c1b2d7
+@web-games/floodplain-dispatch-core:typecheck: $ tsc --noEmit
+@web-games/chess-core:typecheck: cache hit, replaying logs 970e0355f1f03b32
+@web-games/chess-core:typecheck: $ tsc --noEmit
+@web-games/the-last-window-core:typecheck: cache hit, replaying logs cac3db11afa0894f
+@web-games/lost-parcel-desk-core:typecheck: cache hit, replaying logs 36bdae8f1f209d39
+@web-games/the-last-window-core:typecheck: $ tsc --noEmit
+@web-games/lost-parcel-desk-core:typecheck: $ tsc --noEmit
+@web-games/cloud-observatory-core:typecheck: cache hit, replaying logs 9790dbb5310b4723
+@web-games/lantern-loops-core:typecheck: cache hit, replaying logs 8b36accd932d652f
+@web-games/cloud-observatory-core:typecheck: $ tsc --noEmit
+@web-games/lantern-loops-core:typecheck: $ tsc --noEmit
+@web-games/kit:typecheck: cache hit, replaying logs 6ca0da517ccec5c7
+@web-games/kit:typecheck: $ tsc --noEmit
+@web-games/arcade-contract:build: cache hit, replaying logs a83686febe913e4e
+@web-games/arcade-contract:build: $ tsc -p tsconfig.build.json
+@web-games/dress-rehearsal-core:typecheck: cache hit, replaying logs 98b651c6fddcb4cd
+@web-games/dress-rehearsal-core:typecheck: $ tsc --noEmit
+@city-drive/core:typecheck: cache hit, replaying logs 2d845a2060a7ab9c
+@city-drive/core:typecheck: $ tsc --noEmit
+@web-games/arcade-contract:typecheck: cache hit, replaying logs 14db8c180f182e17
+@web-games/arcade-contract:typecheck: $ tsc --noEmit
+@repo/ui:build: cache hit, replaying logs d6ea3f807c9eba8c
+@repo/ui:build: $ tsup
+@repo/ui:build: CLI Building entry: {"index":"src/index.tsx"}
+@repo/ui:build: CLI Using tsconfig: tsconfig.json
+@repo/ui:build: CLI tsup v8.5.1
+@repo/ui:build: CLI Using tsup config: /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-chess/packages/ui/tsup.config.ts
+@repo/ui:build: CLI Target: esnext
+@repo/ui:build: CLI Cleaning output folder
+@repo/ui:build: CJS Build start
+@repo/ui:build: ESM Build start
+@repo/ui:build: CJS dist/index.js 1.57 KB
+@repo/ui:build: CJS ⚡️ Build success in 10ms
+@repo/ui:build: ESM dist/index.mjs 556.00 B
+@repo/ui:build: ESM ⚡️ Build success in 10ms
+@repo/ui:build: DTS Build start
+@repo/ui:build: DTS ⚡️ Build success in 1663ms
+@repo/ui:build: DTS dist/index.d.ts  327.00 B
+@repo/ui:build: DTS dist/index.d.mts 327.00 B
+@repo/ui:typecheck: cache hit, replaying logs 20a9d27dd917c210
+@repo/ui:typecheck: $ tsc --noEmit
+@repo/ai:typecheck: cache hit, replaying logs 6c127658074a54ef
+@repo/ai:typecheck: $ tsc --noEmit
+@repo/analytics:typecheck: cache hit, replaying logs 7bae07a611c4e2c3
+@repo/analytics:typecheck: $ tsc --noEmit
+@web-games/floodplain-dispatch-core:build: cache hit, replaying logs 123e29332ceb67e5
+@web-games/floodplain-dispatch-core:build: $ tsc -p tsconfig.build.json
+@repo/db:typecheck: cache miss, executing 4067fc63bc341136
+@web-games/cloud-observatory-core:build: cache hit, replaying logs 82c44d7778e43af3
+@web-games/cloud-observatory-core:build: $ tsc -p tsconfig.build.json
+@web-games/tide-tiles-core:build: cache miss, executing eb0cca6585c62fcd
+@web-games/lantern-loops-core:build: cache hit, replaying logs 60e974d4fa93b8fc
+@web-games/lantern-loops-core:build: $ tsc -p tsconfig.build.json
+@web-games/merge-trails-core:typecheck: cache hit, replaying logs 510f0c703a1f4cb4
+@web-games/merge-trails-core:typecheck: $ tsc --noEmit
+@web-games/kit:build: cache hit, replaying logs b59e32608f2a2302
+@web-games/kit:build: $ tsc -p tsconfig.build.json
+@web-games/drop-fuse-core:build: cache hit, replaying logs 5893db6b052bfb18
+@web-games/drop-fuse-core:build: $ tsc -p tsconfig.build.json
+@web-games/element-forge-core:typecheck: cache hit, replaying logs 36e22230180725e2
+@web-games/element-forge-core:typecheck: $ tsc --noEmit
+@web-games/element-forge-core:build: cache hit, replaying logs c8584fb1d7299db7
+@web-games/element-forge-core:build: $ tsc -p tsconfig.build.json
+@web-games/merge-trails-core:build: cache hit, replaying logs 8b01fdc6f87fe615
+@web-games/merge-trails-core:build: $ tsc -p tsconfig.build.json
+@web-games/tide-tiles-core:typecheck: cache miss, executing 16d3ca57b86a9516
+@web-games/hex-hive-core:typecheck: cache hit, replaying logs eabb4702e8d120b2
+@web-games/hex-hive-core:typecheck: $ tsc --noEmit
+@web-games/drop-fuse-core:typecheck: cache hit, replaying logs e4d0673111487ddb
+@web-games/drop-fuse-core:typecheck: $ tsc --noEmit
+@web-games/chess-core:build: cache hit, replaying logs 2ba9a62b8ff14818
+@web-games/chess-core:build: $ tsc -p tsconfig.build.json
+@web-games/hex-hive-core:build: cache hit, replaying logs 376c58a696083f7f
+@web-games/hex-hive-core:build: $ tsc -p tsconfig.build.json
+@web-games/arcade-online:typecheck: cache miss, executing 087171a5caea603c
+@web-games/dress-rehearsal-core:build: cache hit, replaying logs 101e76a6968a77ee
+@web-games/dress-rehearsal-core:build: $ tsc -p tsconfig.build.json
+@repo/db:typecheck: $ tsc --noEmit
+@web-games/arcade-online:build: cache miss, executing 341d56e8e4d3ca65
+native:typecheck: cache hit, replaying logs 786529ea1805066d
+native:typecheck: $ tsc --noEmit
+@web-games/lantern-loops:typecheck: cache hit, replaying logs a7d3ab6060fd5609
+@web-games/lantern-loops:typecheck: $ tsc --noEmit
+@web-games/floodplain-dispatch:typecheck: cache hit, replaying logs a9ed9bc5a92c1d19
+@web-games/floodplain-dispatch:typecheck: $ tsc --noEmit
+@web-games/tide-tiles-core:build: $ tsc -p tsconfig.build.json
+@web-games/lost-parcel-desk-core:build: cache hit, replaying logs cddf1fef6c236bbe
+@web-games/chess:typecheck: cache hit, replaying logs c7993bf8a9da9546
+@web-games/cloud-observatory:typecheck: cache hit, replaying logs f9499fe5c6eadffb
+@web-games/cloud-observatory:typecheck: $ tsc --noEmit
+@web-games/tide-tiles-core:typecheck: $ tsc --noEmit
+@web-games/the-last-window-core:build: cache hit, replaying logs e02a8727e1c33f96
+@web-games/the-last-window-core:build: $ tsc -p tsconfig.build.json
+@web-games/arcade-online:typecheck: $ tsc --noEmit
+@web-games/chess:typecheck: $ tsc --noEmit
+@web-games/dress-rehearsal:typecheck: cache hit, replaying logs 70ff7edc7d433fcc
+@web-games/dress-rehearsal:typecheck: $ tsc --noEmit
+@web-games/the-last-window:typecheck: cache hit, replaying logs 0781d234179fbade
+@web-games/the-last-window:typecheck: $ tsc --noEmit
+@web-games/lost-parcel-desk-core:build: $ tsc -p tsconfig.build.json
+@web-games/arcade-online:build: $ tsc -p tsconfig.build.json
+@web-games/lost-parcel-desk:typecheck: cache hit, replaying logs 719833a7f7b456fa
+@web-games/lost-parcel-desk:typecheck: $ tsc --noEmit
+@city-drive/core:build: cache hit, replaying logs 1bed47d77c67802e
+@city-drive/core:build: $ tsc -p tsconfig.build.json
+@city-drive/app:typecheck: cache hit, replaying logs 3073ed38e8b67c2c
+@city-drive/app:typecheck: $ tsc --noEmit
+@repo/api:typecheck: cache miss, executing 4fa401fe8fd31e1b
+web:typecheck: cache miss, executing 9cb2efbdb66893d3
+@repo/api:typecheck: $ tsc --noEmit
+web:typecheck: $ tsc --noEmit
+@web-games/element-forge:typecheck: cache miss, executing f320d50f559cff3b
+@web-games/tide-tiles:typecheck: cache miss, executing 03872a112aa2f318
+@web-games/merge-trails:typecheck: cache miss, executing f57effd6414b1044
+@web-games/hex-hive:typecheck: cache miss, executing 5d6715ec46500cc4
+@web-games/drop-fuse:typecheck: cache miss, executing cef6b5a1ad016fe6
+@web-games/element-forge:typecheck: $ tsc --noEmit
+@web-games/tide-tiles:typecheck: $ tsc --noEmit
+@web-games/merge-trails:typecheck: $ tsc --noEmit
+@web-games/hex-hive:typecheck: $ tsc --noEmit
+@web-games/drop-fuse:typecheck: $ tsc --noEmit
+
+ Tasks:    53 successful, 53 total
+Cached:    41 cached, 53 total
+  Time:    9.979s 
+

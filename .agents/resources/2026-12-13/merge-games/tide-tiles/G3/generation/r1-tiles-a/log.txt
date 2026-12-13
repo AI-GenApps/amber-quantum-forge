@@ -1,0 +1,1 @@
+FAIL rc=0 r1/tiles-a/codex.png res=tools/work.OfxL88/tiles-a.png

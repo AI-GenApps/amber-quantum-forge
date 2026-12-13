@@ -1,0 +1,37 @@
+Element Forge Playwright run
+Overall: passed. 34 tests, 34 passed, 0 not passed.
+
+passed  phone-390x844         7.5s  sign-in shows the guest account and the cloud save follows the player to a second device
+passed  phone-390x844         4.8s  deleting the account removes the cloud save and can erase this device
+passed  phone-390x844         2.7s  deleting the account without the erase option keeps this device's progress
+passed  phone-390x844        15.9s  the daily board plays once, submits and appears on the leaderboard
+passed  phone-390x844         0.7s  an unfinished daily board resumes after a reload
+passed  phone-390x844         3.4s  two players on the same board are ranked by score
+passed  phone-390x844         1.8s  giving up the daily board uses the attempt but is not ranked
+passed  phone-390x844         2.1s  first launch shows the three-step tour, once
+passed  phone-390x844         6.1s  how to play, credits and the book are reachable from home and the game menu
+passed  phone-390x844         2.5s  settings persist across a reload
+passed  phone-390x844        27.1s  plays a full seeded game to game over
+passed  phone-390x844         8.1s  the catalyst arrives on move 25, lifts a tile and the book records it
+passed  phone-390x844         0.8s  undo takes a move back, three times at most
+passed  phone-390x844         1.6s  a reload resumes the same board
+passed  phone-390x844         3.0s  ending a game early counts it and a new game asks first
+passed  phone-390x844         5.4s  with the network off the game stays fully playable and banks the daily for later
+passed  phone-390x844         4.5s  a connection lost mid-run does not interrupt play
+passed  desktop-1280x800      9.5s  sign-in shows the guest account and the cloud save follows the player to a second device
+passed  desktop-1280x800      3.3s  deleting the account removes the cloud save and can erase this device
+passed  desktop-1280x800      4.2s  deleting the account without the erase option keeps this device's progress
+passed  desktop-1280x800      5.0s  the daily board plays once, submits and appears on the leaderboard
+passed  desktop-1280x800      0.7s  an unfinished daily board resumes after a reload
+passed  desktop-1280x800      3.7s  two players on the same board are ranked by score
+passed  desktop-1280x800      1.8s  giving up the daily board uses the attempt but is not ranked
+passed  desktop-1280x800      1.9s  first launch shows the three-step tour, once
+passed  desktop-1280x800      5.8s  how to play, credits and the book are reachable from home and the game menu
+passed  desktop-1280x800      2.5s  settings persist across a reload
+passed  desktop-1280x800      5.6s  plays a full seeded game to game over
+passed  desktop-1280x800      6.7s  the catalyst arrives on move 25, lifts a tile and the book records it
+passed  desktop-1280x800      0.6s  undo takes a move back, three times at most
+passed  desktop-1280x800      1.3s  a reload resumes the same board
+passed  desktop-1280x800      2.8s  ending a game early counts it and a new game asks first
+passed  desktop-1280x800      3.6s  with the network off the game stays fully playable and banks the daily for later
+passed  desktop-1280x800      2.2s  a connection lost mid-run does not interrupt play

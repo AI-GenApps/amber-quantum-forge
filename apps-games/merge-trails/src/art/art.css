@@ -1,0 +1,9 @@
+/*
+ * Generated tile art is a positioned <img> inside the tile face. Without this the number and the
+ * key glyph (plain flow content) would paint underneath it, so lift them above the art.
+ */
+.mt-face > .mt-num,
+.mt-face > .mt-glyph {
+  position: relative;
+  z-index: 1;
+}

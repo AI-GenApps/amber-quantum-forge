@@ -1,0 +1,37 @@
+$ playwright test
+[WebServer] READY arcade dev server http://127.0.0.1:4132
+
+Running 30 tests using 1 worker
+
+  ✓   1 [phone] › e2e/account.spec.ts:43:1 › fake sign-in, cloud save and a second browser context that gets the same progress (6.7s)
+  ✓   2 [phone] › e2e/account.spec.ts:90:1 › deleting the account removes the cloud save and keeps local progress by default (4.4s)
+  ✓   3 [phone] › e2e/account.spec.ts:117:1 › deleting the account can also erase the progress on this device (4.2s)
+  ✓   4 [phone] › e2e/boot.spec.ts:3:1 › the boot screen shows the game name (223ms)
+  ✓   5 [phone] › e2e/daily.spec.ts:17:1 › the daily board is played once, submitted and ranked on the leaderboard (27.1s)
+  ✓   6 [phone] › e2e/daily.spec.ts:98:1 › starting a classic game ends the daily attempt with the score so far (1.7s)
+  ✓   7 [phone] › e2e/misc.spec.ts:16:1 › the game stays fully playable with the network off (2.9s)
+  ✓   8 [phone] › e2e/misc.spec.ts:50:1 › settings persist across a reload and change the game (4.9s)
+  ✓   9 [phone] › e2e/misc.spec.ts:115:1 › how to play, stats and credits are reachable from home, the game and settings (5.4s)
+  ✓  10 [phone] › e2e/misc.spec.ts:158:1 › a new game over one in progress asks first; reset progress erases everything (3.5s)
+  ✓  11 [phone] › e2e/play.spec.ts:22:1 › first launch: boot, the three onboarding steps, then home (3.7s)
+  ✓  12 [phone] › e2e/play.spec.ts:41:1 › a full seeded game is played to game over with real input (1.6m)
+  ✓  13 [phone] › e2e/play.spec.ts:84:1 › undo takes a move back and the same swipe brings the same tile (1.5s)
+  ✓  14 [phone] › e2e/play.spec.ts:117:1 › a game in progress resumes after a reload (1.8s)
+  ✓  15 [phone] › e2e/play.spec.ts:139:1 › a swipe in each of the six directions is read from the pointer (965ms)
+  ✓  16 [desktop] › e2e/account.spec.ts:43:1 › fake sign-in, cloud save and a second browser context that gets the same progress (11.3s)
+  ✓  17 [desktop] › e2e/account.spec.ts:90:1 › deleting the account removes the cloud save and keeps local progress by default (4.6s)
+  ✓  18 [desktop] › e2e/account.spec.ts:117:1 › deleting the account can also erase the progress on this device (2.9s)
+  ✓  19 [desktop] › e2e/boot.spec.ts:3:1 › the boot screen shows the game name (113ms)
+  ✓  20 [desktop] › e2e/daily.spec.ts:17:1 › the daily board is played once, submitted and ranked on the leaderboard (7.1s)
+  ✓  21 [desktop] › e2e/daily.spec.ts:98:1 › starting a classic game ends the daily attempt with the score so far (1.4s)
+  ✓  22 [desktop] › e2e/misc.spec.ts:16:1 › the game stays fully playable with the network off (2.3s)
+  ✓  23 [desktop] › e2e/misc.spec.ts:50:1 › settings persist across a reload and change the game (4.7s)
+  ✓  24 [desktop] › e2e/misc.spec.ts:115:1 › how to play, stats and credits are reachable from home, the game and settings (4.6s)
+  ✓  25 [desktop] › e2e/misc.spec.ts:158:1 › a new game over one in progress asks first; reset progress erases everything (2.8s)
+  ✓  26 [desktop] › e2e/play.spec.ts:22:1 › first launch: boot, the three onboarding steps, then home (3.2s)
+  ✓  27 [desktop] › e2e/play.spec.ts:41:1 › a full seeded game is played to game over with real input (8.7s)
+  ✓  28 [desktop] › e2e/play.spec.ts:84:1 › undo takes a move back and the same swipe brings the same tile (1.3s)
+  ✓  29 [desktop] › e2e/play.spec.ts:117:1 › a game in progress resumes after a reload (1.3s)
+  ✓  30 [desktop] › e2e/play.spec.ts:139:1 › a swipe in each of the six directions is read from the pointer (832ms)
+
+  30 passed (3.8m)

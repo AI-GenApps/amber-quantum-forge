@@ -1,0 +1,13 @@
+$ vitest run
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-element-forge/apps-games/element-forge
+
+
+ Test Files  15 passed (15)
+      Tests  107 passed (107)
+   Start at  16:55:51
+   Duration  3.01s (environment 51%, tests 35%, transform 8%, import 5%, worker 1%)
+
+    Isolate  15 workers spawned · ~818ms startup each (spawn + environment, per file)
+             at least ~297ms faster with isolate: false — reuses workers across files instead of one per file
+

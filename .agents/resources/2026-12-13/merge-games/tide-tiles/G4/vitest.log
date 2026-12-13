@@ -1,0 +1,12 @@
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-tide-tiles/apps-games/tide-tiles
+
+
+ Test Files  15 passed (15)
+      Tests  133 passed (133)
+   Start at  16:19:55
+   Duration  2.15s (environment 57%, tests 19%, transform 13%, import 8%, worker 3%)
+
+    Isolate  15 workers spawned · ~793ms startup each (spawn + environment, per file)
+             at least ~288ms faster with isolate: false — reuses workers across files instead of one per file
+

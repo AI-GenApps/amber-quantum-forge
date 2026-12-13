@@ -197,7 +197,15 @@
       "project": ["src/**", "test/**"]
     },
     "packages/api": {
-      "entry": ["test/chess-realtime/server.ts"]
+      "entry": ["test/chess-realtime/server.ts"],
+      "ignoreDependencies": [
+        "@web-games/arcade-contract",
+        "@web-games/drop-fuse-core",
+        "@web-games/element-forge-core",
+        "@web-games/hex-hive-core",
+        "@web-games/merge-trails-core",
+        "@web-games/tide-tiles-core"
+      ]
     },
     "apps-games/chess": {
       "entry": [
@@ -261,6 +269,208 @@
     "apps-games/solitaire-core": {
       "entry": ["src/index.ts", "vitest.config.ts", "test/**", "scripts/**"],
       "project": ["src/**", "test/**", "scripts/**"]
+    },
+    "apps-games/tide-tiles": {
+      "entry": [
+        "src/main.tsx",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "capacitor.config.ts",
+        "playwright.config.ts",
+        "e2e/**",
+        "scripts/**",
+        "test/**"
+      ],
+      "project": ["src/**", "e2e/**", "scripts/**", "test/**"],
+      "ignoreDependencies": [
+        "@capacitor-firebase/authentication",
+        "@capacitor/android",
+        "@capacitor/app",
+        "@capacitor/assets",
+        "@capacitor/cli",
+        "@capacitor/core",
+        "@capacitor/haptics",
+        "@capacitor/ios",
+        "@capacitor/preferences",
+        "@capacitor/screen-orientation",
+        "@capacitor/share",
+        "@capacitor/status-bar",
+        "@web-games/arcade-contract",
+        "@web-games/arcade-online",
+        "@web-games/tide-tiles-core",
+        "firebase",
+        "sharp"
+      ]
+    },
+    "apps-games/tide-tiles-core": {
+      "entry": ["src/index.ts", "vitest.config.ts", "test/**"],
+      "project": ["src/**", "test/**"],
+      "ignoreDependencies": ["@vitest/coverage-v8"]
+    },
+    "apps-games/hex-hive": {
+      "entry": [
+        "src/main.tsx",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "capacitor.config.ts",
+        "playwright.config.ts",
+        "e2e/**",
+        "scripts/**",
+        "test/**"
+      ],
+      "project": ["src/**", "e2e/**", "scripts/**", "test/**"],
+      "ignoreDependencies": [
+        "@capacitor-firebase/authentication",
+        "@capacitor/android",
+        "@capacitor/app",
+        "@capacitor/assets",
+        "@capacitor/cli",
+        "@capacitor/core",
+        "@capacitor/haptics",
+        "@capacitor/ios",
+        "@capacitor/preferences",
+        "@capacitor/screen-orientation",
+        "@capacitor/share",
+        "@capacitor/status-bar",
+        "@web-games/arcade-contract",
+        "@web-games/arcade-online",
+        "@web-games/hex-hive-core",
+        "firebase",
+        "sharp"
+      ]
+    },
+    "apps-games/hex-hive-core": {
+      "entry": ["src/index.ts", "vitest.config.ts", "test/**"],
+      "project": ["src/**", "test/**"],
+      "ignoreDependencies": ["@vitest/coverage-v8"]
+    },
+    "apps-games/drop-fuse": {
+      "entry": [
+        "src/main.tsx",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "capacitor.config.ts",
+        "playwright.config.ts",
+        "e2e/**",
+        "scripts/**",
+        "test/**"
+      ],
+      "project": ["src/**", "e2e/**", "scripts/**", "test/**"],
+      "ignoreDependencies": [
+        "@capacitor-firebase/authentication",
+        "@capacitor/android",
+        "@capacitor/app",
+        "@capacitor/assets",
+        "@capacitor/cli",
+        "@capacitor/core",
+        "@capacitor/haptics",
+        "@capacitor/ios",
+        "@capacitor/preferences",
+        "@capacitor/screen-orientation",
+        "@capacitor/share",
+        "@capacitor/status-bar",
+        "@web-games/arcade-contract",
+        "@web-games/arcade-online",
+        "@web-games/drop-fuse-core",
+        "firebase",
+        "sharp"
+      ]
+    },
+    "apps-games/drop-fuse-core": {
+      "entry": ["src/index.ts", "vitest.config.ts", "test/**"],
+      "project": ["src/**", "test/**"],
+      "ignoreDependencies": ["@vitest/coverage-v8"]
+    },
+    "apps-games/merge-trails": {
+      "entry": [
+        "src/main.tsx",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "capacitor.config.ts",
+        "playwright.config.ts",
+        "e2e/**",
+        "scripts/**",
+        "test/**"
+      ],
+      "project": ["src/**", "e2e/**", "scripts/**", "test/**"],
+      "ignoreDependencies": [
+        "@capacitor-firebase/authentication",
+        "@capacitor/android",
+        "@capacitor/app",
+        "@capacitor/assets",
+        "@capacitor/cli",
+        "@capacitor/core",
+        "@capacitor/haptics",
+        "@capacitor/ios",
+        "@capacitor/preferences",
+        "@capacitor/screen-orientation",
+        "@capacitor/share",
+        "@capacitor/status-bar",
+        "@web-games/arcade-contract",
+        "@web-games/arcade-online",
+        "@web-games/merge-trails-core",
+        "firebase",
+        "sharp"
+      ]
+    },
+    "apps-games/merge-trails-core": {
+      "entry": ["src/index.ts", "vitest.config.ts", "test/**"],
+      "project": ["src/**", "test/**"],
+      "ignoreDependencies": ["@vitest/coverage-v8"]
+    },
+    "apps-games/element-forge": {
+      "entry": [
+        "src/main.tsx",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "capacitor.config.ts",
+        "playwright.config.ts",
+        "e2e/**",
+        "scripts/**",
+        "test/**"
+      ],
+      "project": ["src/**", "e2e/**", "scripts/**", "test/**"],
+      "ignoreDependencies": [
+        "@capacitor-firebase/authentication",
+        "@capacitor/android",
+        "@capacitor/app",
+        "@capacitor/assets",
+        "@capacitor/cli",
+        "@capacitor/core",
+        "@capacitor/haptics",
+        "@capacitor/ios",
+        "@capacitor/preferences",
+        "@capacitor/screen-orientation",
+        "@capacitor/share",
+        "@capacitor/status-bar",
+        "@web-games/arcade-contract",
+        "@web-games/arcade-online",
+        "@web-games/element-forge-core",
+        "firebase",
+        "sharp"
+      ]
+    },
+    "apps-games/element-forge-core": {
+      "entry": ["src/index.ts", "vitest.config.ts", "test/**"],
+      "project": ["src/**", "test/**"],
+      "ignoreDependencies": ["@vitest/coverage-v8"]
+    },
+    "apps-games/arcade-contract": {
+      "entry": ["src/index.ts", "vitest.config.ts", "test/**"],
+      "project": ["src/**", "test/**"],
+      "ignoreDependencies": ["@vitest/coverage-v8"]
+    },
+    "apps-games/arcade-online": {
+      "entry": ["src/index.ts", "vitest.config.ts", "test/**"],
+      "project": ["src/**", "test/**"],
+      "ignoreDependencies": [
+        "@capacitor-firebase/authentication",
+        "@capacitor/core",
+        "@web-games/arcade-contract",
+        "@web-games/kit",
+        "firebase",
+        "preact"
+      ]
     }
   },
   "ignore": ["apps-native/games/ludo/firebase/firestore.rules.test.mjs"],

@@ -1,0 +1,15 @@
+profile {"status":"ready","profile":{"gameId":"fake-game","uid":"u-live","displayName":null,"linkedProviders":[],"createdAt":"2026-12-13T12:00:00.000Z"},"errorCode":null}
+name "Ann"
+sync1 "synced"
+cloud 2
+sync2 (server ahead) "synced"
+local after {"version":2,"coins":50}
+sync3 (409 race, local ahead) "synced"
+cloud after race {"revision":5,"version":2,"payload":{"version":2,"coins":60},"updatedAt":"2026-12-13T12:00:00.000Z"}
+sync4 (409 race, cloud ahead) "synced"
+local after race {"version":2,"coins":20}
+daily {"status":"submitted","response":{"accepted":true,"date":"2026-12-13","score":80,"best":20,"movesCount":6,"finished":true,"improved":false,"rank":1}}
+bad daily {"status":"rejected","code":"invalid_replay"}
+board {"status":"ok","board":{"gameId":"fake-game","date":"2026-12-13","entries":[{"rank":1,"displayName":"Ann","score":80,"best":20,"movesCount":6,"isMe":true}],"total":1,"me":{"rank":1,"displayName":"Ann","score":80,"best":20,"movesCount":6,"isMe":true}}}
+delete {"phase":"idle","action":null,"provider":null,"kind":null,"providers":[],"emails":[],"errorCode":null}
+after delete cloud {"status":200,"json":{"save":null}}

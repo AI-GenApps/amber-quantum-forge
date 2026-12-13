@@ -33,6 +33,7 @@ Last updated: manually — update when each epic is fully completed.
 - [ ] 26 — Chess release (Shatranj Royale redesign, clocks, online multiplayer)
 - [ ] 27 — Chess accounts (save profile with Apple or Google, in-app account deletion; Chess Studio 1.1)
 - [ ] 28 — Solitaire pack (web game: Klondike, Spider, FreeCell; offline-first with optional online) — built, awaiting owner QA
+- [ ] 29 — Merge games (five original swipe and drop merge web games, full v1 with sign-in, cloud save and daily leaderboard)
 
 ## How to read this file
 

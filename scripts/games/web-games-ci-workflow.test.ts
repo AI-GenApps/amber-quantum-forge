@@ -25,6 +25,11 @@ const SLUGS = [
   "lost-parcel-desk",
   "chess",
   "solitaire",
+  "tide-tiles",
+  "hex-hive",
+  "drop-fuse",
+  "merge-trails",
+  "element-forge",
 ];
 
 const raw = readFileSync(join(ROOT, ".github/workflows/web-games-ci.yml"), "utf8");
@@ -42,15 +47,20 @@ test("path filters cover the kit, every game app and core, the chess engine, the
   const expected = [
     "apps-games/web-kit/**",
     ...SLUGS.flatMap((slug) => [`apps-games/${slug}/**`, `apps-games/${slug}-core/**`]),
+    "apps-games/arcade-contract/**",
+    "apps-games/arcade-online/**",
     "apps-games/chess-engine/**",
     "packages/api/src/games/chess/**",
+    "packages/api/src/games/arcade/**",
     "packages/api/src/games/solitaire/**",
     "packages/api/test/**",
     "packages/db/src/schema.ts",
     "packages/db/src/schema-chess.ts",
+    "packages/db/src/schema-arcade.ts",
     "packages/db/src/schema-solitaire.ts",
     "packages/db/migrations/**",
     "apps/web/app/api/chess/**",
+    "apps/web/app/arcade/**",
     "bun.lock",
     "package.json",
     ".github/workflows/web-games-ci.yml",
@@ -107,4 +117,32 @@ test("least privilege, superseded runs are cancelled and the job has a timeout",
 
 test("no browser, device or deploy steps run in CI", () => {
   expect(raw).not.toMatch(/playwright|chromium|emulator|gradle|xcodebuild|vercel|secrets\./i);
+});
+
+test("an arcade API job mirrors the chess API job: Postgres, migrations, core and API tests", () => {
+  const job = workflow.jobs.arcade_api;
+  expect(job).toBeDefined();
+  const arcadeCommands = (job?.steps ?? []).flatMap((step) => (step.run ? [step.run] : []));
+  expect(arcadeCommands).toContain("bun install --frozen-lockfile");
+  expect(arcadeCommands).toContain("bun run --cwd packages/db db:migrate");
+  expect(arcadeCommands).toContain("bun run --filter @repo/api typecheck");
+  expect(arcadeCommands).toContain("bun run --filter @repo/api test");
+  expect(arcadeCommands.some((c) => c.includes("@web-games/arcade-contract"))).toBe(true);
+  // Explicit filters, never the `*-core` glob: that would also run chess-core's 365-day variant
+  // test (and the other games' cores), which other jobs own and which times out here.
+  const coreStep = arcadeCommands.find((c) => c.includes("@web-games/arcade-contract"));
+  expect(coreStep).not.toContain("*");
+  const filters = [...(coreStep ?? "").matchAll(/--filter\s+'([^']+)'/g)].map((m) => m[1]);
+  expect(filters.sort()).toEqual(
+    [
+      "@web-games/arcade-contract",
+      "@web-games/drop-fuse-core",
+      "@web-games/element-forge-core",
+      "@web-games/hex-hive-core",
+      "@web-games/merge-trails-core",
+      "@web-games/tide-tiles-core",
+    ].sort(),
+  );
+  expect(job?.["timeout-minutes"]).toBeLessThanOrEqual(30);
+  expect(raw).toContain("ARCADE_TEST_DATABASE_URL");
 });

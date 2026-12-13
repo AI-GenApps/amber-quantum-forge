@@ -1,0 +1,12 @@
+{
+  "viewports": [
+    "360x640",
+    "360x780",
+    "430x932",
+    "812x375-landscape",
+    "768x1024-tablet",
+    "1280x800-desktop"
+  ],
+  "findings": [],
+  "externalRequests": []
+}

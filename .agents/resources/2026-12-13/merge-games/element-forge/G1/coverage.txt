@@ -1,0 +1,26 @@
+$ vitest run --coverage
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-element-forge/apps-games/element-forge-core
+      Coverage enabled with v8
+
+
+ Test Files  9 passed (9)
+      Tests  97 passed (97)
+   Start at  15:16:18
+   Duration  17.98s (tests 97%, transform 1%, import 1%, worker 1%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------|---------|----------|---------|---------|-------------------
+File         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------|---------|----------|---------|---------|-------------------
+All files    |   99.55 |    95.65 |     100 |     100 |                   
+ board.ts    |   98.41 |    88.09 |     100 |     100 | 67,70-93          
+-------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 99.55% ( 225/226 )
+Branches     : 95.65% ( 110/115 )
+Functions    : 100% ( 47/47 )
+Lines        : 100% ( 183/183 )
+================================================================================
+exit 0

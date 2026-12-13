@@ -40,6 +40,7 @@
             "group": "Core Design",
             "pages": [
               "architecture/ai",
+              "architecture/arcade-online",
               "architecture/auth",
               "architecture/analytics",
               "architecture/config",

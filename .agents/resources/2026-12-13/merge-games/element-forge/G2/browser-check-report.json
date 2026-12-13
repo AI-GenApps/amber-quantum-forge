@@ -1,0 +1,2167 @@
+{
+  "viewports": [
+    {
+      "name": "phone-360x640",
+      "width": 360,
+      "height": 640,
+      "screens": {
+        "home": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 11,
+          "lowContrast": []
+        },
+        "daily": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 13,
+          "lowContrast": []
+        },
+        "book": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 29,
+          "lowContrast": []
+        },
+        "stats": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 17,
+          "lowContrast": []
+        },
+        "howto": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 25,
+          "lowContrast": []
+        },
+        "settings": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        },
+        "credits": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 6,
+          "lowContrast": []
+        },
+        "game": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        }
+      },
+      "board": {
+        "x": 30,
+        "y": 233.890625,
+        "width": 300,
+        "height": 300
+      }
+    },
+    {
+      "name": "phone-360x740",
+      "width": 360,
+      "height": 740,
+      "screens": {
+        "home": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 11,
+          "lowContrast": []
+        },
+        "daily": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 13,
+          "lowContrast": []
+        },
+        "book": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 29,
+          "lowContrast": []
+        },
+        "stats": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 17,
+          "lowContrast": []
+        },
+        "howto": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 25,
+          "lowContrast": []
+        },
+        "settings": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        },
+        "credits": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 6,
+          "lowContrast": []
+        },
+        "game": {
+          "docScrollWidth": 360,
+          "outletScrollWidth": 360,
+          "outletClientWidth": 360,
+          "vw": 360,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        }
+      },
+      "board": {
+        "x": 16,
+        "y": 233.890625,
+        "width": 328,
+        "height": 328
+      }
+    },
+    {
+      "name": "phone-390x844",
+      "width": 390,
+      "height": 844,
+      "screens": {
+        "home": {
+          "docScrollWidth": 390,
+          "outletScrollWidth": 390,
+          "outletClientWidth": 390,
+          "vw": 390,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 11,
+          "lowContrast": []
+        },
+        "daily": {
+          "docScrollWidth": 390,
+          "outletScrollWidth": 390,
+          "outletClientWidth": 390,
+          "vw": 390,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 13,
+          "lowContrast": []
+        },
+        "book": {
+          "docScrollWidth": 390,
+          "outletScrollWidth": 390,
+          "outletClientWidth": 390,
+          "vw": 390,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 29,
+          "lowContrast": []
+        },
+        "stats": {
+          "docScrollWidth": 390,
+          "outletScrollWidth": 390,
+          "outletClientWidth": 390,
+          "vw": 390,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 17,
+          "lowContrast": []
+        },
+        "howto": {
+          "docScrollWidth": 390,
+          "outletScrollWidth": 390,
+          "outletClientWidth": 390,
+          "vw": 390,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 25,
+          "lowContrast": []
+        },
+        "settings": {
+          "docScrollWidth": 390,
+          "outletScrollWidth": 390,
+          "outletClientWidth": 390,
+          "vw": 390,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        },
+        "credits": {
+          "docScrollWidth": 390,
+          "outletScrollWidth": 390,
+          "outletClientWidth": 390,
+          "vw": 390,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 6,
+          "lowContrast": []
+        },
+        "game": {
+          "docScrollWidth": 390,
+          "outletScrollWidth": 390,
+          "outletClientWidth": 390,
+          "vw": 390,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        }
+      },
+      "board": {
+        "x": 16,
+        "y": 233.890625,
+        "width": 358,
+        "height": 358
+      }
+    },
+    {
+      "name": "phone-430x932",
+      "width": 430,
+      "height": 932,
+      "screens": {
+        "home": {
+          "docScrollWidth": 430,
+          "outletScrollWidth": 430,
+          "outletClientWidth": 430,
+          "vw": 430,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 11,
+          "lowContrast": []
+        },
+        "daily": {
+          "docScrollWidth": 430,
+          "outletScrollWidth": 430,
+          "outletClientWidth": 430,
+          "vw": 430,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 13,
+          "lowContrast": []
+        },
+        "book": {
+          "docScrollWidth": 430,
+          "outletScrollWidth": 430,
+          "outletClientWidth": 430,
+          "vw": 430,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 29,
+          "lowContrast": []
+        },
+        "stats": {
+          "docScrollWidth": 430,
+          "outletScrollWidth": 430,
+          "outletClientWidth": 430,
+          "vw": 430,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 17,
+          "lowContrast": []
+        },
+        "howto": {
+          "docScrollWidth": 430,
+          "outletScrollWidth": 430,
+          "outletClientWidth": 430,
+          "vw": 430,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 25,
+          "lowContrast": []
+        },
+        "settings": {
+          "docScrollWidth": 430,
+          "outletScrollWidth": 430,
+          "outletClientWidth": 430,
+          "vw": 430,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        },
+        "credits": {
+          "docScrollWidth": 430,
+          "outletScrollWidth": 430,
+          "outletClientWidth": 430,
+          "vw": 430,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 6,
+          "lowContrast": []
+        },
+        "game": {
+          "docScrollWidth": 430,
+          "outletScrollWidth": 430,
+          "outletClientWidth": 430,
+          "vw": 430,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        }
+      },
+      "board": {
+        "x": 16,
+        "y": 233.890625,
+        "width": 398,
+        "height": 398
+      }
+    },
+    {
+      "name": "landscape-844x390",
+      "width": 844,
+      "height": 390,
+      "screens": {
+        "home": {
+          "docScrollWidth": 844,
+          "outletScrollWidth": 844,
+          "outletClientWidth": 844,
+          "vw": 844,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 11,
+          "lowContrast": []
+        },
+        "daily": {
+          "docScrollWidth": 844,
+          "outletScrollWidth": 844,
+          "outletClientWidth": 844,
+          "vw": 844,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 13,
+          "lowContrast": []
+        },
+        "book": {
+          "docScrollWidth": 844,
+          "outletScrollWidth": 844,
+          "outletClientWidth": 844,
+          "vw": 844,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 29,
+          "lowContrast": []
+        },
+        "stats": {
+          "docScrollWidth": 844,
+          "outletScrollWidth": 844,
+          "outletClientWidth": 844,
+          "vw": 844,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 17,
+          "lowContrast": []
+        },
+        "howto": {
+          "docScrollWidth": 844,
+          "outletScrollWidth": 844,
+          "outletClientWidth": 844,
+          "vw": 844,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 25,
+          "lowContrast": []
+        },
+        "settings": {
+          "docScrollWidth": 844,
+          "outletScrollWidth": 844,
+          "outletClientWidth": 844,
+          "vw": 844,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        },
+        "credits": {
+          "docScrollWidth": 844,
+          "outletScrollWidth": 844,
+          "outletClientWidth": 844,
+          "vw": 844,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 6,
+          "lowContrast": []
+        },
+        "game": {
+          "docScrollWidth": 844,
+          "outletScrollWidth": 844,
+          "outletClientWidth": 844,
+          "vw": 844,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        }
+      },
+      "board": {
+        "x": 113,
+        "y": 64,
+        "width": 302,
+        "height": 302
+      }
+    },
+    {
+      "name": "tablet-768x1024",
+      "width": 768,
+      "height": 1024,
+      "screens": {
+        "home": {
+          "docScrollWidth": 768,
+          "outletScrollWidth": 768,
+          "outletClientWidth": 768,
+          "vw": 768,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 11,
+          "lowContrast": []
+        },
+        "daily": {
+          "docScrollWidth": 768,
+          "outletScrollWidth": 768,
+          "outletClientWidth": 768,
+          "vw": 768,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 13,
+          "lowContrast": []
+        },
+        "book": {
+          "docScrollWidth": 768,
+          "outletScrollWidth": 768,
+          "outletClientWidth": 768,
+          "vw": 768,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 29,
+          "lowContrast": []
+        },
+        "stats": {
+          "docScrollWidth": 768,
+          "outletScrollWidth": 768,
+          "outletClientWidth": 768,
+          "vw": 768,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 17,
+          "lowContrast": []
+        },
+        "howto": {
+          "docScrollWidth": 768,
+          "outletScrollWidth": 768,
+          "outletClientWidth": 768,
+          "vw": 768,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 25,
+          "lowContrast": []
+        },
+        "settings": {
+          "docScrollWidth": 768,
+          "outletScrollWidth": 768,
+          "outletClientWidth": 768,
+          "vw": 768,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        },
+        "credits": {
+          "docScrollWidth": 768,
+          "outletScrollWidth": 768,
+          "outletClientWidth": 768,
+          "vw": 768,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 6,
+          "lowContrast": []
+        },
+        "game": {
+          "docScrollWidth": 768,
+          "outletScrollWidth": 768,
+          "outletClientWidth": 768,
+          "vw": 768,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        }
+      },
+      "board": {
+        "x": 104,
+        "y": 233.890625,
+        "width": 560,
+        "height": 560
+      }
+    },
+    {
+      "name": "desktop-1280x800",
+      "width": 1280,
+      "height": 800,
+      "screens": {
+        "home": {
+          "docScrollWidth": 1280,
+          "outletScrollWidth": 1280,
+          "outletClientWidth": 1280,
+          "vw": 1280,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 11,
+          "lowContrast": []
+        },
+        "daily": {
+          "docScrollWidth": 1280,
+          "outletScrollWidth": 1280,
+          "outletClientWidth": 1280,
+          "vw": 1280,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 13,
+          "lowContrast": []
+        },
+        "book": {
+          "docScrollWidth": 1280,
+          "outletScrollWidth": 1280,
+          "outletClientWidth": 1280,
+          "vw": 1280,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 29,
+          "lowContrast": []
+        },
+        "stats": {
+          "docScrollWidth": 1280,
+          "outletScrollWidth": 1280,
+          "outletClientWidth": 1280,
+          "vw": 1280,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 17,
+          "lowContrast": []
+        },
+        "howto": {
+          "docScrollWidth": 1280,
+          "outletScrollWidth": 1280,
+          "outletClientWidth": 1280,
+          "vw": 1280,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 25,
+          "lowContrast": []
+        },
+        "settings": {
+          "docScrollWidth": 1280,
+          "outletScrollWidth": 1280,
+          "outletClientWidth": 1280,
+          "vw": 1280,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        },
+        "credits": {
+          "docScrollWidth": 1280,
+          "outletScrollWidth": 1280,
+          "outletClientWidth": 1280,
+          "vw": 1280,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 6,
+          "lowContrast": []
+        },
+        "game": {
+          "docScrollWidth": 1280,
+          "outletScrollWidth": 1280,
+          "outletClientWidth": 1280,
+          "vw": 1280,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        }
+      },
+      "board": {
+        "x": 148,
+        "y": 80,
+        "width": 640,
+        "height": 640
+      }
+    },
+    {
+      "name": "desktop-1440x900",
+      "width": 1440,
+      "height": 900,
+      "screens": {
+        "home": {
+          "docScrollWidth": 1440,
+          "outletScrollWidth": 1440,
+          "outletClientWidth": 1440,
+          "vw": 1440,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 11,
+          "lowContrast": []
+        },
+        "daily": {
+          "docScrollWidth": 1440,
+          "outletScrollWidth": 1440,
+          "outletClientWidth": 1440,
+          "vw": 1440,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 13,
+          "lowContrast": []
+        },
+        "book": {
+          "docScrollWidth": 1440,
+          "outletScrollWidth": 1440,
+          "outletClientWidth": 1440,
+          "vw": 1440,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 29,
+          "lowContrast": []
+        },
+        "stats": {
+          "docScrollWidth": 1440,
+          "outletScrollWidth": 1440,
+          "outletClientWidth": 1440,
+          "vw": 1440,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 17,
+          "lowContrast": []
+        },
+        "howto": {
+          "docScrollWidth": 1440,
+          "outletScrollWidth": 1440,
+          "outletClientWidth": 1440,
+          "vw": 1440,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 25,
+          "lowContrast": []
+        },
+        "settings": {
+          "docScrollWidth": 1440,
+          "outletScrollWidth": 1440,
+          "outletClientWidth": 1440,
+          "vw": 1440,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        },
+        "credits": {
+          "docScrollWidth": 1440,
+          "outletScrollWidth": 1440,
+          "outletClientWidth": 1440,
+          "vw": 1440,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 6,
+          "lowContrast": []
+        },
+        "game": {
+          "docScrollWidth": 1440,
+          "outletScrollWidth": 1440,
+          "outletClientWidth": 1440,
+          "vw": 1440,
+          "small": [],
+          "wide": [],
+          "contrastChecked": 10,
+          "lowContrast": []
+        }
+      },
+      "board": {
+        "x": 228,
+        "y": 80,
+        "width": 640,
+        "height": 640
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "phone-360x640 home: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x640 home: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 home: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 home: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 daily: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x640 daily: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 daily: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 daily: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 book: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x640 book: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 book: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 book: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 stats: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x640 stats: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 stats: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 stats: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 howto: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x640 howto: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 howto: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 howto: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 settings: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x640 settings: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 settings: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 settings: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 credits: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x640 credits: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 credits: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 credits: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 game: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x640 game: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 game: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640 game: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x640: board is square and inside the viewport",
+      "ok": true,
+      "detail": "{\"x\":30,\"y\":233.890625,\"width\":300,\"height\":300}"
+    },
+    {
+      "name": "phone-360x640: board is fully visible without scrolling",
+      "ok": true,
+      "detail": "{\"x\":30,\"y\":233.890625,\"width\":300,\"height\":300}"
+    },
+    {
+      "name": "phone-360x740 home: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x740 home: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 home: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 home: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 daily: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x740 daily: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 daily: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 daily: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 book: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x740 book: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 book: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 book: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 stats: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x740 stats: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 stats: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 stats: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 howto: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x740 howto: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 howto: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 howto: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 settings: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x740 settings: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 settings: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 settings: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 credits: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x740 credits: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 credits: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 credits: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 game: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":360,\"outletScrollWidth\":360,\"outletClientWidth\":360,\"vw\":360,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-360x740 game: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 game: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740 game: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-360x740: board is square and inside the viewport",
+      "ok": true,
+      "detail": "{\"x\":16,\"y\":233.890625,\"width\":328,\"height\":328}"
+    },
+    {
+      "name": "phone-360x740: board is fully visible without scrolling",
+      "ok": true,
+      "detail": "{\"x\":16,\"y\":233.890625,\"width\":328,\"height\":328}"
+    },
+    {
+      "name": "phone-390x844 home: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":390,\"outletScrollWidth\":390,\"outletClientWidth\":390,\"vw\":390,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-390x844 home: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 home: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 home: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 daily: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":390,\"outletScrollWidth\":390,\"outletClientWidth\":390,\"vw\":390,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-390x844 daily: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 daily: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 daily: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 book: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":390,\"outletScrollWidth\":390,\"outletClientWidth\":390,\"vw\":390,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-390x844 book: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 book: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 book: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 stats: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":390,\"outletScrollWidth\":390,\"outletClientWidth\":390,\"vw\":390,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-390x844 stats: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 stats: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 stats: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 howto: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":390,\"outletScrollWidth\":390,\"outletClientWidth\":390,\"vw\":390,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-390x844 howto: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 howto: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 howto: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 settings: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":390,\"outletScrollWidth\":390,\"outletClientWidth\":390,\"vw\":390,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-390x844 settings: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 settings: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 settings: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 credits: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":390,\"outletScrollWidth\":390,\"outletClientWidth\":390,\"vw\":390,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-390x844 credits: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 credits: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 credits: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 game: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":390,\"outletScrollWidth\":390,\"outletClientWidth\":390,\"vw\":390,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-390x844 game: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 game: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844 game: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-390x844: board is square and inside the viewport",
+      "ok": true,
+      "detail": "{\"x\":16,\"y\":233.890625,\"width\":358,\"height\":358}"
+    },
+    {
+      "name": "phone-390x844: board is fully visible without scrolling",
+      "ok": true,
+      "detail": "{\"x\":16,\"y\":233.890625,\"width\":358,\"height\":358}"
+    },
+    {
+      "name": "phone-430x932 home: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":430,\"outletScrollWidth\":430,\"outletClientWidth\":430,\"vw\":430,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-430x932 home: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 home: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 home: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 daily: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":430,\"outletScrollWidth\":430,\"outletClientWidth\":430,\"vw\":430,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-430x932 daily: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 daily: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 daily: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 book: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":430,\"outletScrollWidth\":430,\"outletClientWidth\":430,\"vw\":430,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-430x932 book: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 book: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 book: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 stats: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":430,\"outletScrollWidth\":430,\"outletClientWidth\":430,\"vw\":430,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-430x932 stats: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 stats: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 stats: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 howto: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":430,\"outletScrollWidth\":430,\"outletClientWidth\":430,\"vw\":430,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-430x932 howto: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 howto: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 howto: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 settings: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":430,\"outletScrollWidth\":430,\"outletClientWidth\":430,\"vw\":430,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-430x932 settings: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 settings: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 settings: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 credits: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":430,\"outletScrollWidth\":430,\"outletClientWidth\":430,\"vw\":430,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-430x932 credits: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 credits: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 credits: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 game: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":430,\"outletScrollWidth\":430,\"outletClientWidth\":430,\"vw\":430,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "phone-430x932 game: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 game: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932 game: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "phone-430x932: board is square and inside the viewport",
+      "ok": true,
+      "detail": "{\"x\":16,\"y\":233.890625,\"width\":398,\"height\":398}"
+    },
+    {
+      "name": "phone-430x932: board is fully visible without scrolling",
+      "ok": true,
+      "detail": "{\"x\":16,\"y\":233.890625,\"width\":398,\"height\":398}"
+    },
+    {
+      "name": "landscape-844x390 home: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":844,\"outletScrollWidth\":844,\"outletClientWidth\":844,\"vw\":844,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "landscape-844x390 home: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 home: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 home: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 daily: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":844,\"outletScrollWidth\":844,\"outletClientWidth\":844,\"vw\":844,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "landscape-844x390 daily: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 daily: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 daily: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 book: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":844,\"outletScrollWidth\":844,\"outletClientWidth\":844,\"vw\":844,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "landscape-844x390 book: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 book: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 book: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 stats: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":844,\"outletScrollWidth\":844,\"outletClientWidth\":844,\"vw\":844,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "landscape-844x390 stats: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 stats: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 stats: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 howto: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":844,\"outletScrollWidth\":844,\"outletClientWidth\":844,\"vw\":844,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "landscape-844x390 howto: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 howto: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 howto: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 settings: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":844,\"outletScrollWidth\":844,\"outletClientWidth\":844,\"vw\":844,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "landscape-844x390 settings: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 settings: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 settings: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 credits: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":844,\"outletScrollWidth\":844,\"outletClientWidth\":844,\"vw\":844,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "landscape-844x390 credits: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 credits: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 credits: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 game: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":844,\"outletScrollWidth\":844,\"outletClientWidth\":844,\"vw\":844,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "landscape-844x390 game: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 game: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390 game: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "landscape-844x390: board is square and inside the viewport",
+      "ok": true,
+      "detail": "{\"x\":113,\"y\":64,\"width\":302,\"height\":302}"
+    },
+    {
+      "name": "landscape-844x390: board is fully visible without scrolling",
+      "ok": true,
+      "detail": "{\"x\":113,\"y\":64,\"width\":302,\"height\":302}"
+    },
+    {
+      "name": "tablet-768x1024 home: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":768,\"outletScrollWidth\":768,\"outletClientWidth\":768,\"vw\":768,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "tablet-768x1024 home: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 home: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 home: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 daily: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":768,\"outletScrollWidth\":768,\"outletClientWidth\":768,\"vw\":768,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "tablet-768x1024 daily: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 daily: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 daily: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 book: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":768,\"outletScrollWidth\":768,\"outletClientWidth\":768,\"vw\":768,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "tablet-768x1024 book: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 book: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 book: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 stats: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":768,\"outletScrollWidth\":768,\"outletClientWidth\":768,\"vw\":768,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "tablet-768x1024 stats: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 stats: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 stats: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 howto: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":768,\"outletScrollWidth\":768,\"outletClientWidth\":768,\"vw\":768,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "tablet-768x1024 howto: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 howto: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 howto: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 settings: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":768,\"outletScrollWidth\":768,\"outletClientWidth\":768,\"vw\":768,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "tablet-768x1024 settings: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 settings: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 settings: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 credits: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":768,\"outletScrollWidth\":768,\"outletClientWidth\":768,\"vw\":768,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "tablet-768x1024 credits: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 credits: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 credits: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 game: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":768,\"outletScrollWidth\":768,\"outletClientWidth\":768,\"vw\":768,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "tablet-768x1024 game: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 game: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024 game: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tablet-768x1024: board is square and inside the viewport",
+      "ok": true,
+      "detail": "{\"x\":104,\"y\":233.890625,\"width\":560,\"height\":560}"
+    },
+    {
+      "name": "tablet-768x1024: board is fully visible without scrolling",
+      "ok": true,
+      "detail": "{\"x\":104,\"y\":233.890625,\"width\":560,\"height\":560}"
+    },
+    {
+      "name": "desktop-1280x800 home: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1280,\"outletScrollWidth\":1280,\"outletClientWidth\":1280,\"vw\":1280,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1280x800 home: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 home: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 home: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 daily: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1280,\"outletScrollWidth\":1280,\"outletClientWidth\":1280,\"vw\":1280,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1280x800 daily: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 daily: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 daily: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 book: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1280,\"outletScrollWidth\":1280,\"outletClientWidth\":1280,\"vw\":1280,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1280x800 book: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 book: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 book: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 stats: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1280,\"outletScrollWidth\":1280,\"outletClientWidth\":1280,\"vw\":1280,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1280x800 stats: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 stats: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 stats: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 howto: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1280,\"outletScrollWidth\":1280,\"outletClientWidth\":1280,\"vw\":1280,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1280x800 howto: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 howto: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 howto: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 settings: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1280,\"outletScrollWidth\":1280,\"outletClientWidth\":1280,\"vw\":1280,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1280x800 settings: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 settings: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 settings: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 credits: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1280,\"outletScrollWidth\":1280,\"outletClientWidth\":1280,\"vw\":1280,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1280x800 credits: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 credits: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 credits: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 game: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1280,\"outletScrollWidth\":1280,\"outletClientWidth\":1280,\"vw\":1280,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1280x800 game: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 game: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800 game: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1280x800: board is square and inside the viewport",
+      "ok": true,
+      "detail": "{\"x\":148,\"y\":80,\"width\":640,\"height\":640}"
+    },
+    {
+      "name": "desktop-1280x800: board is fully visible without scrolling",
+      "ok": true,
+      "detail": "{\"x\":148,\"y\":80,\"width\":640,\"height\":640}"
+    },
+    {
+      "name": "desktop-1440x900 home: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1440,\"outletScrollWidth\":1440,\"outletClientWidth\":1440,\"vw\":1440,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1440x900 home: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 home: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 home: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 daily: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1440,\"outletScrollWidth\":1440,\"outletClientWidth\":1440,\"vw\":1440,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1440x900 daily: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 daily: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 daily: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 book: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1440,\"outletScrollWidth\":1440,\"outletClientWidth\":1440,\"vw\":1440,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1440x900 book: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 book: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 book: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 stats: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1440,\"outletScrollWidth\":1440,\"outletClientWidth\":1440,\"vw\":1440,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1440x900 stats: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 stats: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 stats: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 howto: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1440,\"outletScrollWidth\":1440,\"outletClientWidth\":1440,\"vw\":1440,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1440x900 howto: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 howto: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 howto: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 settings: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1440,\"outletScrollWidth\":1440,\"outletClientWidth\":1440,\"vw\":1440,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1440x900 settings: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 settings: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 settings: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 credits: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1440,\"outletScrollWidth\":1440,\"outletClientWidth\":1440,\"vw\":1440,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1440x900 credits: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 credits: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 credits: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 game: no horizontal overflow",
+      "ok": true,
+      "detail": "{\"docScrollWidth\":1440,\"outletScrollWidth\":1440,\"outletClientWidth\":1440,\"vw\":1440,\"small\":[],\"wide\":[]}"
+    },
+    {
+      "name": "desktop-1440x900 game: no element outside the viewport",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 game: 44px targets",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900 game: text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "desktop-1440x900: board is square and inside the viewport",
+      "ok": true,
+      "detail": "{\"x\":228,\"y\":80,\"width\":640,\"height\":640}"
+    },
+    {
+      "name": "desktop-1440x900: board is fully visible without scrolling",
+      "ok": true,
+      "detail": "{\"x\":228,\"y\":80,\"width\":640,\"height\":640}"
+    },
+    {
+      "name": "a pointer swipe moves the tiles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "spawn animation is active in normal motion",
+      "ok": true,
+      "detail": "ef-spawn"
+    },
+    {
+      "name": "Continue game is offered after a reload",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "resume restores moves, score and board",
+      "ok": true,
+      "detail": "10 100"
+    },
+    {
+      "name": "undo takes one move back",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "daily board cannot be started a second time",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion (system): no animation or transition on tiles",
+      "ok": true,
+      "detail": "{\"animation\":\"none\",\"transition\":\"0s\",\"reduced\":\"true\"}"
+    },
+    {
+      "name": "reduced motion (in-app switch): no animation",
+      "ok": true,
+      "detail": "none"
+    },
+    {
+      "name": "high contrast game screen text contrast >= 4.5",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no requests left localhost",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "external": [],
+  "errors": []
+}

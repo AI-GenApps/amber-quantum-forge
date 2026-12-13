@@ -1,0 +1,20 @@
+@web-games/drop-fuse-core test: 
+@web-games/drop-fuse-core test:  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-drop-fuse/apps-games/drop-fuse-core
+@web-games/drop-fuse-core test: 
+@web-games/drop-fuse-core test: 
+@web-games/drop-fuse-core test:  Test Files  9 passed (9)
+@web-games/drop-fuse-core test:       Tests  147 passed (147)
+@web-games/drop-fuse-core test:    Start at  15:38:23
+@web-games/drop-fuse-core test:    Duration  10.48s (tests 97%, transform 1%, import 1%)
+@web-games/drop-fuse-core test: 
+@web-games/drop-fuse-core test: Exited with code 0
+@web-games/drop-fuse test: 
+@web-games/drop-fuse test:  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-drop-fuse/apps-games/drop-fuse
+@web-games/drop-fuse test: 
+@web-games/drop-fuse test: 
+@web-games/drop-fuse test:  Test Files  10 passed (10)
+@web-games/drop-fuse test:       Tests  101 passed (101)
+@web-games/drop-fuse test:    Start at  15:38:34
+@web-games/drop-fuse test:    Duration  4.18s (environment 47%, tests 43%, transform 6%, import 4%)
+@web-games/drop-fuse test: 
+@web-games/drop-fuse test: Exited with code 0

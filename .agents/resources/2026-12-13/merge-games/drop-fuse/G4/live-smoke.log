@@ -1,0 +1,9 @@
+configured: true
+sync after start: synced
+finished: true moves: 49 score: 708
+daily state: {"pending":0,"lastResult":{"accepted":true,"date":"2026-12-13","score":708,"best":6,"movesCount":49,"finished":true,"improved":false,"rank":1},"lastRejected":null}
+leaderboard: {"status":"ok","board":{"gameId":"drop-fuse","date":"2026-12-13","entries":[{"rank":1,"displayName":"Player 2891","score":708,"best":6,"movesCount":49,"isMe":true}],"total":1,"me":{"rank":1,"displayName":"Player 2891","score":708,"best":6,"movesCount":49,"isMe":true}}}
+encoded length: 49 client score: 708
+sync: synced
+cloud save revision: 2 {"version":2,"bestScore":708,"highestTier":6,"longestChain":3,"gamesPlayed":1,"daily":{"date":"2026-12-13","score":708,"best":6},"current":null}
+deleted; local bestScore kept: 708

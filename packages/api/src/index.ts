@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import { handle } from "hono/vercel";
 import {
+  createConfiguredArcadeRoutes,
   createConfiguredChessAdminRoutes,
   createConfiguredChessCronRoutes,
   createConfiguredChessRoutes,
@@ -49,6 +50,7 @@ app.route("/games/ludo/cron", createConfiguredLudoCronRoutes());
 app.route("/games/chess/cron", createConfiguredChessCronRoutes());
 app.route("/games/chess/admin", createConfiguredChessAdminRoutes());
 app.route("/games/chess", createConfiguredChessRoutes());
+app.route("/games/arcade", createConfiguredArcadeRoutes());
 app.route("/games/solitaire", createConfiguredSolitaireRoutes());
 app.route("/games", createConfiguredGameRoutes());
 

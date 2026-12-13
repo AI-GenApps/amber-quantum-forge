@@ -1,0 +1,5 @@
+error: Executable not found in $PATH: "dart"
+(fail) generated Dart registry is formatter-stable [2.82ms]
+ 40 pass
+ 1 fail
+Ran 41 tests across 4 files. [4.34s]

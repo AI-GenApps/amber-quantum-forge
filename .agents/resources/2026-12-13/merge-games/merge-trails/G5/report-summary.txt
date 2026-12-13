@@ -1,0 +1,39 @@
+Merge Trails Playwright run
+Overall: passed. 36 tests, 36 passed, 0 not passed.
+
+passed  phone-390x844         0.6s  the boot screen shows the game name
+passed  phone-390x844         8.3s  the daily board plays once, resumes after a reload, submits and ranks
+passed  phone-390x844         5.2s  two players share one daily board and the leaderboard orders them by score
+passed  phone-390x844         5.6s  with the network switched off a level and the daily board still play
+passed  phone-390x844         1.9s  an unreachable backend from the first launch never blocks play
+passed  phone-390x844         7.5s  sign-in with fake auth, then a cloud save round trip on a second browser context
+passed  phone-390x844         5.1s  the account sheet shows the guest profile and deleting the account removes the cloud save
+passed  phone-390x844         2.8s  deleting the account without erasing the device keeps local progress
+passed  phone-390x844        10.3s  first launch tour, then a campaign level won by real swipes
+passed  phone-390x844        26.0s  ice and key-and-lock mechanics are visible and work
+passed  phone-390x844         3.4s  a lost level shows the loss sheet and can be retried
+passed  phone-390x844         3.9s  undo by button and by key, with the count of undos left
+passed  phone-390x844         6.1s  reloading resumes the same board, move count and undo budget
+passed  phone-390x844         8.0s  an endless 4x4 run plays to No moves left and is recorded
+passed  phone-390x844         3.9s  the menu, ending a 5x5 run on purpose, and leaving it
+passed  phone-390x844         3.7s  settings persist across a reload and change the look of the game
+passed  phone-390x844         1.2s  reset progress asks first and erases only when confirmed
+passed  phone-390x844         2.6s  how to play and credits are reachable from home, settings and the game menu
+passed  desktop-1280x800      0.4s  the boot screen shows the game name
+passed  desktop-1280x800      8.5s  the daily board plays once, resumes after a reload, submits and ranks
+passed  desktop-1280x800      6.8s  two players share one daily board and the leaderboard orders them by score
+passed  desktop-1280x800      6.1s  with the network switched off a level and the daily board still play
+passed  desktop-1280x800      1.9s  an unreachable backend from the first launch never blocks play
+passed  desktop-1280x800      7.6s  sign-in with fake auth, then a cloud save round trip on a second browser context
+passed  desktop-1280x800      5.4s  the account sheet shows the guest profile and deleting the account removes the cloud save
+passed  desktop-1280x800      2.7s  deleting the account without erasing the device keeps local progress
+passed  desktop-1280x800      9.4s  first launch tour, then a campaign level won by real swipes
+passed  desktop-1280x800     27.9s  ice and key-and-lock mechanics are visible and work
+passed  desktop-1280x800      3.6s  a lost level shows the loss sheet and can be retried
+passed  desktop-1280x800      4.7s  undo by button and by key, with the count of undos left
+passed  desktop-1280x800      5.8s  reloading resumes the same board, move count and undo budget
+passed  desktop-1280x800      7.4s  an endless 4x4 run plays to No moves left and is recorded
+passed  desktop-1280x800      4.1s  the menu, ending a 5x5 run on purpose, and leaving it
+passed  desktop-1280x800      3.7s  settings persist across a reload and change the look of the game
+passed  desktop-1280x800      1.2s  reset progress asks first and erases only when confirmed
+passed  desktop-1280x800      2.6s  how to play and credits are reachable from home, settings and the game menu

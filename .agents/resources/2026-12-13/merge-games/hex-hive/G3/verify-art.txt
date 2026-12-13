@@ -1,0 +1,27 @@
+resources/icon.png  1024x1024  1451534 bytes  corners 255,255,255,255
+src/art/files/app-icon.webp  256x256  4196 bytes  corners 255,255,255,255
+resources/icon-foreground.png  1024x1024  545176 bytes  corners 0,0,0,0
+resources/splash.png  2732x2732  3343332 bytes  corners 255,255,255,255
+resources/splash-dark.png  2732x2732  2626663 bytes  corners 255,255,255,255
+src/art/files/key-art.webp  1600x1000  60894 bytes  corners 255,255,255,255
+src/art/files/board-backdrop.webp  1290x2796  42226 bytes  corners 255,255,255,255
+src/art/files/daily-medallion.webp  512x512  38086 bytes  corners 0,0,0,0
+resources/feature-graphic.png  1024x500  689371 bytes  corners 255,255,255,255
+resources/feature-graphic.webp  1024x500  20312 bytes  corners 255,255,255,255
+resources/icon-background.png  1024x1024  4577 bytes  corners 255,255,255,255
+src/art/files/tile-1.webp  240x208  7888 bytes  corners 0,0,0,0
+src/art/files/tile-2.webp  240x208  8198 bytes  corners 0,0,0,0
+src/art/files/tile-3.webp  240x208  8260 bytes  corners 0,0,0,0
+src/art/files/tile-4.webp  240x208  8416 bytes  corners 0,0,0,0
+src/art/files/tile-5.webp  240x208  8780 bytes  corners 0,0,0,0
+src/art/files/tile-6.webp  240x208  8612 bytes  corners 0,0,0,0
+src/art/files/tile-7.webp  240x208  8692 bytes  corners 0,0,0,0
+src/art/files/tile-8.webp  240x208  8584 bytes  corners 0,0,0,0
+src/art/files/tile-9.webp  240x208  8212 bytes  corners 0,0,0,0
+src/art/files/tile-10.webp  240x208  9020 bytes  corners 0,0,0,0
+src/art/files/tile-11.webp  240x208  8286 bytes  corners 0,0,0,0
+src/art/files/tile-12.webp  240x208  8280 bytes  corners 0,0,0,0
+src/art/files/tile-13.webp  240x208  8412 bytes  corners 0,0,0,0
+src/art/files/tile-14.webp  240x208  9714 bytes  corners 0,0,0,0
+
+art verified

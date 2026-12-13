@@ -1,0 +1,79 @@
+[
+  {
+    "slot": "app-icon",
+    "file": "app-icon.png",
+    "generator": "codex",
+    "round": 2,
+    "source": "r2/icon/codex.png"
+  },
+  {
+    "slot": "icon-foreground",
+    "file": "icon-foreground.png",
+    "generator": "codex",
+    "round": 1,
+    "source": "r1/iconfg/codex.png"
+  },
+  {
+    "slot": "splash",
+    "file": "splash.png",
+    "generator": "codex",
+    "round": 1,
+    "source": "r1/splash-light/codex.png"
+  },
+  {
+    "slot": "splash-dark",
+    "file": "splash-dark.png",
+    "generator": "codex",
+    "round": 1,
+    "source": "r1/splash-dark/codex.png"
+  },
+  {
+    "slot": "key-art",
+    "file": "key-art.png",
+    "generator": "codex",
+    "round": 2,
+    "source": "r2/keyart/codex.png"
+  },
+  {
+    "slot": "board-backdrop",
+    "file": "board-backdrop.png",
+    "generator": "codex",
+    "round": 1,
+    "source": "r1/backdrop/codex.png"
+  },
+  {
+    "slot": "daily-medallion",
+    "file": "daily-medallion.png",
+    "generator": "codex",
+    "round": 1,
+    "source": "r1/medallion/codex.png"
+  },
+  {
+    "slot": "feature-graphic",
+    "file": "feature-graphic.png",
+    "generator": "codex",
+    "round": 1,
+    "source": "r1/feature/codex.png"
+  },
+  {
+    "slot": "tiles-a",
+    "file": "tiles-a.png",
+    "generator": "codex",
+    "round": 1,
+    "source": "r1/tiles-a/cand-1.png"
+  },
+  {
+    "slot": "tiles-b",
+    "file": "tiles-b.png",
+    "generator": "codex",
+    "round": 2,
+    "source": "r2/tiles-b/codex.png"
+  },
+  {
+    "slot": "tiles-c",
+    "file": "tiles-c.png",
+    "generator": "codex",
+    "round": 2,
+    "source": "r2/tiles-c/codex.png"
+  }
+]

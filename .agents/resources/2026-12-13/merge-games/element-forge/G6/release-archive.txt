@@ -1,0 +1,16 @@
+xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination "generic/platform=iOS" -derivedDataPath <inbox>/DerivedData CODE_SIGNING_ALLOWED=NO archive -archivePath <inbox>/build/App.xcarchive
+# release-archive (trimmed: command, warnings, errors, result; full log kept in the art inbox)
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/element-forge/DerivedData CODE_SIGNING_ALLOWED=NO archive -archivePath /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/element-forge/build/App.xcarchive
+Build settings from command line:
+    CODE_SIGNING_ALLOWED = NO
+    SDKROOT = iphoneos27.2
+    |              `- warning: 'fetchSignInMethods(forEmail:completion:)' is deprecated: `fetchSignInMethods` is deprecated and will be removed in a future release. This method returns an empty list when Email Enumeration Protection is enabled. [#DeprecatedDeclaration]
+    |              `- warning: 'updateEmail(to:completion:)' is deprecated: `updateEmail` is deprecated and will be removed in a future release. Use sendEmailVerification(beforeUpdatingEmail:) instead. [#DeprecatedDeclaration]
+** ARCHIVE SUCCEEDED **
+/Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-element-forge/node_modules/.bun/@capacitor-firebase+authentication@8.7.0+4391d0b65374a725/node_modules/@capacitor-firebase/authentication/ios/Plugin/FirebaseAuthentication.swift:409:14: warning: 'updateEmail(to:completion:)' is deprecated: `updateEmail` is deprecated and will be removed in a future release. Use sendEmailVerification(beforeUpdatingEmail:) instead. [#DeprecatedDeclaration]
+/Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-element-forge/node_modules/.bun/@capacitor-firebase+authentication@8.7.0+4391d0b65374a725/node_modules/@capacitor-firebase/authentication/ios/Plugin/FirebaseAuthentication.swift:95:14: warning: 'fetchSignInMethods(forEmail:completion:)' is deprecated: `fetchSignInMethods` is deprecated and will be removed in a future release. This method returns an empty list when Email Enumeration Protection is enabled. [#DeprecatedDeclaration]
+2026-12-13 18:16:18.192 appintentsmetadataprocessor[94643:43254058] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+Validate <inbox>/DerivedData/Build/Intermediates.noindex/ArchiveIntermediates/App/InstallationBuildProductsLocation/Applications/App.app (in target 'App' from project 'App')
+exit 0
+warning: App/GoogleService-Info.plist is missing; Sign in with Google and Apple will not work in this build

@@ -88,11 +88,46 @@ const NEW_WEB_GAMES = [
     epic: "28-web-solitaire",
     appId: "app.w3dev.solitaire",
   },
+  {
+    id: "tide_tiles",
+    slug: "tide-tiles",
+    title: "Tide Tiles",
+    epic: "29-merge-games",
+    appId: "app.w3dev.tidetiles",
+  },
+  {
+    id: "hex_hive",
+    slug: "hex-hive",
+    title: "Hex Hive",
+    epic: "29-merge-games",
+    appId: "app.w3dev.hexhive",
+  },
+  {
+    id: "drop_fuse",
+    slug: "drop-fuse",
+    title: "Drop & Fuse",
+    epic: "29-merge-games",
+    appId: "app.w3dev.dropfuse",
+  },
+  {
+    id: "merge_trails",
+    slug: "merge-trails",
+    title: "Merge Trails",
+    epic: "29-merge-games",
+    appId: "app.w3dev.mergetrails",
+  },
+  {
+    id: "element_forge",
+    slug: "element-forge",
+    title: "Element Forge",
+    epic: "29-merge-games",
+    appId: "app.w3dev.elementforge",
+  },
 ] as const;
 
 const WEB_GAME_COUNT = NEW_WEB_GAMES.length + 1;
 
-test("city_drive and the eight web-games-kit games are the only web-engine games", () => {
+test("city_drive and the thirteen web-games-kit games are the only web-engine games", () => {
   expect(webGames().map((game) => game.id)).toEqual([
     "city_drive",
     ...NEW_WEB_GAMES.map((game) => game.id),
@@ -278,7 +313,7 @@ test("device and native commands refuse the web game with a clear message", () =
   expect(metadata.out).toContain("city_drive uses the web engine");
 });
 
-test("games:list shows an engine column for all fifteen games", () => {
+test("games:list shows an engine column for all twenty games", () => {
   const result = cli(["list"]);
   expect(result.code).toBe(0);
   const rows = result.out.trim().split("\n");

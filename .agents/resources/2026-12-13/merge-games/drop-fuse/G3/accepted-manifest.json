@@ -1,0 +1,11 @@
+[
+  {"assetId":"icon","file":"icon.png","generator":"codex","round":1,"source":"r1/icon/codex.png"},
+  {"assetId":"icon-foreground","file":"icon-foreground.png","generator":"codex","round":2,"source":"r2/icon-fg/cand.png"},
+  {"assetId":"splash","file":"splash.png","generator":"codex","round":1,"source":"r1/splash-light/codex.png"},
+  {"assetId":"splash-dark","file":"splash-dark.png","generator":"codex","round":1,"source":"r1/splash-dark/codex.png"},
+  {"assetId":"key-art","file":"key-art.png","generator":"codex","round":2,"source":"r2/keyart/codex.png"},
+  {"assetId":"backdrop","file":"backdrop.png","generator":"codex","round":1,"source":"r1/backdrop/codex.png"},
+  {"assetId":"tile-sheet","file":"tile-sheet.png","generator":"codex","round":1,"source":"r1/tiles/codex.png"},
+  {"assetId":"daily-medallion","file":"daily-medallion.png","generator":"codex","round":3,"source":"r3/medallion/codex.png"},
+  {"assetId":"feature-graphic","file":"feature-graphic.png","generator":"codex","round":1,"source":"r1/feature/codex.png"}
+]

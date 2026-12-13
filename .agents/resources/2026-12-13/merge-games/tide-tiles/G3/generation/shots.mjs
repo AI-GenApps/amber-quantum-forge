@@ -1,0 +1,25 @@
+import { chromium } from "/Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-tide-tiles/apps-games/tide-tiles/node_modules/@playwright/test/index.mjs";
+const E = process.argv[2];
+const browser = await chromium.launch();
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const page = await ctx.newPage();
+const failed = [];
+page.on("response", (r) => { if (r.status() >= 400) failed.push(r.url()); });
+page.on("console", (m) => { if (m.type() === "error") console.log("console error", m.text()); });
+await page.goto("http://127.0.0.1:4131/");
+await page.waitForTimeout(800);
+await page.getByRole("button", { name: /skip/i }).click();
+await page.waitForTimeout(600);
+await page.screenshot({ path: `${E}/home.png` });
+const imgs = await page.$$eval("img", (els) => els.map((e) => [e.src.split("/").pop(), e.naturalWidth]));
+console.log("home imgs", JSON.stringify(imgs));
+await page.getByRole("button", { name: /new|play|start/i }).first().click();
+await page.waitForTimeout(600);
+const keys = ["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowDown", "ArrowLeft", "ArrowUp", "ArrowRight", "ArrowDown", "ArrowLeft", "ArrowDown", "ArrowRight", "ArrowDown"];
+for (const k of keys) { await page.keyboard.press(k); await page.waitForTimeout(260); }
+await page.waitForTimeout(500);
+await page.screenshot({ path: `${E}/board.png` });
+const tiles = await page.$$eval(".tt-tile img", (els) => els.map((e) => [e.src.split("/").pop(), e.naturalWidth]));
+console.log("tiles", JSON.stringify(tiles));
+console.log("failed", JSON.stringify(failed));
+await browser.close();

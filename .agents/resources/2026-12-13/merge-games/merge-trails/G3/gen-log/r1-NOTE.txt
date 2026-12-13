@@ -1,0 +1,1 @@
+r1 note: image-gen printed a work-dir path that did not exist for transparent runs; the files were recovered from ~/.codex/generated_images and attributed by viewing them (sheets of 2172x724; r1 tiles-a/c were rejected: stray studs and cracks on one tile).

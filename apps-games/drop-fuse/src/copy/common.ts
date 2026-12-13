@@ -1,0 +1,18 @@
+export const commonCopy = {
+  "app.loading": "Lighting the sparks",
+  "common.back": "Back",
+  "common.close": "Close",
+  "common.continue": "Continue",
+  "common.cancel": "Cancel",
+  "common.done": "Done",
+  "common.yes": "Yes",
+  "common.no": "No",
+  "common.on": "On",
+  "common.off": "Off",
+  "nav.back": "Go back",
+  "nav.home": "Home",
+  "tier.label": "{name}, tier {tier}",
+  "tier.next": "Next tile: {name}",
+  "units.points": "{n} points",
+  "units.moves": "{n} moves",
+} as const;

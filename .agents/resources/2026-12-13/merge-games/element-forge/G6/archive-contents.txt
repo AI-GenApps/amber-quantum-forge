@@ -1,0 +1,20 @@
+  "CFBundleDisplayName" => "Element Forge"
+  "CFBundleExecutable" => "App"
+--
+  "CFBundleIdentifier" => "app.w3dev.elementforge"
+  "CFBundleInfoDictionaryVersion" => "6.0"
+--
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleSupportedPlatforms" => [
+--
+      "CFBundleURLSchemes" => [
+        0 => "com.googleusercontent.apps.REPLACE_WITH_REVERSED_CLIENT_ID"
+--
+  "CFBundleVersion" => "1"
+  "DTCompiler" => "com.apple.compilers.llvm.clang.1_0"
+--
+  "MinimumOSVersion" => "15.0"
+  "UIApplicationSceneManifest" => {
+
+unsigned: /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/element-forge/build/App.xcarchive/Products/Applications/App.app: code object is not signed at all
+<inbox>/build/App.xcarchive/Products/Applications/App.app/PrivacyInfo.xcprivacy

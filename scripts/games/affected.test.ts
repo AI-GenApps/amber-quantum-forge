@@ -179,6 +179,11 @@ test("full matrix lists Flutter games in apps and web games in web_apps", () => 
     "lost_parcel_desk",
     "chess",
     "solitaire",
+    "tide_tiles",
+    "hex_hive",
+    "drop_fuse",
+    "merge_trails",
+    "element_forge",
   ]);
 });
 
@@ -190,6 +195,16 @@ test("new web game paths map to their own game and never enter the Flutter matri
   expect(result.fallback).toBe(false);
   expect(result.apps).toEqual([]);
   expect(result.web_apps).toEqual(["lantern_loops", "lost_parcel_desk"]);
+});
+
+test("merge game paths map to their own game", () => {
+  const result = affectedForFiles([
+    "apps-games/tide-tiles/src/main.tsx",
+    "apps-games/element-forge-core/src/index.ts",
+  ]);
+  expect(result.fallback).toBe(false);
+  expect(result.apps).toEqual([]);
+  expect(result.web_apps).toEqual(["tide_tiles", "element_forge"]);
 });
 
 test("the Pub graph ignores web games", () => {

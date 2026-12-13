@@ -1,0 +1,568 @@
+{
+  "files": [
+    {
+      "slot": "board-backdrop",
+      "generator": "codex",
+      "round": 1,
+      "output": "resources/board-backdrop.webp",
+      "width": 1290,
+      "height": 2796,
+      "bytes": 70164,
+      "alpha": false,
+      "sha256": "294239741c0ea1eb48af1bebb522a47ae82d2e0a9864e976b6adbb4be32c1c6a",
+      "opaque": true
+    },
+    {
+      "slot": "daily-medallion",
+      "generator": "codex",
+      "round": 1,
+      "output": "resources/daily-medallion.png",
+      "width": 512,
+      "height": 512,
+      "bytes": 111350,
+      "alpha": true,
+      "sha256": "c4f324ab4f2a05cdc2d3cbd131aca706fda1f0667b46dfc1f12feba0e4a2f77c",
+      "specksRemoved": 0,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.285
+    },
+    {
+      "slot": "feature-graphic",
+      "generator": "codex",
+      "round": 1,
+      "output": "resources/feature-graphic.png",
+      "width": 1024,
+      "height": 500,
+      "bytes": 309759,
+      "alpha": false,
+      "sha256": "7bf88fa015152fe6619548fe10e1d19cfdc9b7963948f7f54035e5293e7d7dff",
+      "opaque": true
+    },
+    {
+      "slot": "icon-foreground",
+      "generator": "codex",
+      "round": 2,
+      "output": "resources/icon-foreground.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 199124,
+      "alpha": true,
+      "sha256": "ea087ae15e90d359ae1b43b41e62019a1247cf936ee60098c8fa2f77fc40b1f9",
+      "specksRemoved": 0,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.632
+    },
+    {
+      "slot": "app-icon",
+      "generator": "codex",
+      "round": 1,
+      "output": "resources/icon.png",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 353971,
+      "alpha": false,
+      "sha256": "98291ea8d76827b045b12ef22396d004e6ce46cf644218a1d0503581123729c1",
+      "opaque": true
+    },
+    {
+      "slot": "key-art",
+      "generator": "codex",
+      "round": 1,
+      "output": "resources/key-art.webp",
+      "width": 1600,
+      "height": 1000,
+      "bytes": 328356,
+      "alpha": false,
+      "sha256": "308a70d1eda8f223019703b274182a36126f412d53547bf4518df2a0a410e4af",
+      "opaque": true
+    },
+    {
+      "slot": "splash-dark",
+      "generator": "codex",
+      "round": 1,
+      "output": "resources/splash-dark.png",
+      "width": 2732,
+      "height": 2732,
+      "bytes": 1763932,
+      "alpha": false,
+      "sha256": "3d777fe9a8b4565ba0a687fd3b7a2ca13d01eb89e5cb38983d1089bb011fedf8",
+      "opaque": true
+    },
+    {
+      "slot": "splash",
+      "generator": "codex",
+      "round": 1,
+      "output": "resources/splash.png",
+      "width": 2732,
+      "height": 2732,
+      "bytes": 2270162,
+      "alpha": false,
+      "sha256": "6b8161403e70f0e6152c146b76fddc9e858f8ea143e7476eb878a2c188cfb9e0",
+      "opaque": true
+    },
+    {
+      "slot": "board-backdrop",
+      "generator": "codex",
+      "round": 1,
+      "output": "src/art/files/board-backdrop.webp",
+      "width": 780,
+      "height": 1690,
+      "bytes": 24542,
+      "alpha": false,
+      "sha256": "9dacc00c73ef407cba0833e7e3249ad72aede66b0199faad99c5ce369056b833",
+      "opaque": true
+    },
+    {
+      "slot": "cell-ice",
+      "generator": "codex",
+      "round": 1,
+      "output": "src/art/files/cell-ice.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 13206,
+      "alpha": true,
+      "sha256": "98c792510f18a57ca6e9341c52a13dff57aebd2ef6bfb6b1d24e81fb7b193cd0",
+      "specksRemoved": 0,
+      "sourceBox": "458x456",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.039
+    },
+    {
+      "slot": "cell-lock",
+      "generator": "codex",
+      "round": 1,
+      "output": "src/art/files/cell-lock.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 10172,
+      "alpha": true,
+      "sha256": "3946b55c711c1cdb019bbe96cbcdd83d1b581c21895701cbbb2a77d15becda0d",
+      "specksRemoved": 0,
+      "sourceBox": "458x454",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.033
+    },
+    {
+      "slot": "cell-stone",
+      "generator": "codex",
+      "round": 1,
+      "output": "src/art/files/cell-stone.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 10954,
+      "alpha": true,
+      "sha256": "b788782be2b95515cdd6c7a95e1844539616ee25106d809f501c94255177baaa",
+      "specksRemoved": 0,
+      "sourceBox": "458x457",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.047
+    },
+    {
+      "slot": "daily-medallion",
+      "generator": "codex",
+      "round": 1,
+      "output": "src/art/files/daily-medallion.webp",
+      "width": 192,
+      "height": 192,
+      "bytes": 12390,
+      "alpha": true,
+      "sha256": "1572d3596194f12544a8c1eda0831a421e0bb15d23e4aa52b8e0a617845e5c4c",
+      "specksRemoved": 0,
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.267
+    },
+    {
+      "slot": "key-art",
+      "generator": "codex",
+      "round": 1,
+      "output": "src/art/files/key-art.webp",
+      "width": 360,
+      "height": 360,
+      "bytes": 26928,
+      "alpha": false,
+      "sha256": "6c2c1a40c14b2cf24c6092d4fcb33be550729c8f9dae26bf83ae479c32b9e9df",
+      "opaque": true
+    },
+    {
+      "slot": "tile-1",
+      "generator": "codex",
+      "round": 2,
+      "output": "src/art/files/tile-1.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 6134,
+      "alpha": true,
+      "sha256": "c56127f44df9af07ceed49ca68b42342305af877c552af24212df6dd81269a5d",
+      "specksRemoved": 0,
+      "sourceBox": "477x488",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.03,
+      "centre": {
+        "measured": "#c7e7c0",
+        "expected": "#D6EFCB",
+        "channelDelta": 15,
+        "spread": 1.6,
+        "numberContrast": 14.1
+      }
+    },
+    {
+      "slot": "tile-10",
+      "generator": "codex",
+      "round": 2,
+      "output": "src/art/files/tile-10.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 4908,
+      "alpha": true,
+      "sha256": "74b2e53e9f4293af742074399221ec93db50d644a1bb57e3a169380dfb64a5e9",
+      "specksRemoved": 0,
+      "sourceBox": "467x457",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.022,
+      "centre": {
+        "measured": "#e7b152",
+        "expected": "#F0B84A",
+        "channelDelta": 9,
+        "spread": 1.9,
+        "numberContrast": 9.76
+      }
+    },
+    {
+      "slot": "tile-11",
+      "generator": "codex",
+      "round": 2,
+      "output": "src/art/files/tile-11.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 4886,
+      "alpha": true,
+      "sha256": "b7b0aee9713fa0db0002b7aed5286a71a9ae9cdd8c10b45748b772ca78979609",
+      "specksRemoved": 0,
+      "sourceBox": "466x456",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.021,
+      "centre": {
+        "measured": "#de8a48",
+        "expected": "#E88B3C",
+        "channelDelta": 12,
+        "spread": 2.3,
+        "numberContrast": 7.07
+      }
+    },
+    {
+      "slot": "tile-12",
+      "generator": "codex",
+      "round": 2,
+      "output": "src/art/files/tile-12.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 4852,
+      "alpha": true,
+      "sha256": "027c2fb48634aeb6d9a8000ed952e028890a16a71a3e6934a8e47c30427b2804",
+      "specksRemoved": 0,
+      "sourceBox": "466x457",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.022,
+      "centre": {
+        "measured": "#bf5440",
+        "expected": "#C94B38",
+        "channelDelta": 10,
+        "spread": 2.8,
+        "numberContrast": 4.61
+      }
+    },
+    {
+      "slot": "tile-2",
+      "generator": "codex",
+      "round": 2,
+      "output": "src/art/files/tile-2.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 6280,
+      "alpha": true,
+      "sha256": "98ae086467dbe9d883915f195a371d1f42f1d491541f6608441466208ddca672",
+      "specksRemoved": 0,
+      "sourceBox": "477x488",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.03,
+      "centre": {
+        "measured": "#a1daa0",
+        "expected": "#A8DDA0",
+        "channelDelta": 7,
+        "spread": 2.8,
+        "numberContrast": 11.78
+      }
+    },
+    {
+      "slot": "tile-3",
+      "generator": "codex",
+      "round": 2,
+      "output": "src/art/files/tile-3.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 6454,
+      "alpha": true,
+      "sha256": "446974986b178106a7cb84711384821f6c15187a9e115773ff4f00bf3b512531",
+      "specksRemoved": 0,
+      "sourceBox": "477x488",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.03,
+      "centre": {
+        "measured": "#68c390",
+        "expected": "#6CC48A",
+        "channelDelta": 6,
+        "spread": 3,
+        "numberContrast": 8.85
+      }
+    },
+    {
+      "slot": "tile-4",
+      "generator": "codex",
+      "round": 2,
+      "output": "src/art/files/tile-4.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 5888,
+      "alpha": true,
+      "sha256": "b1f07488d958728bf0fa47aa19a85215b04922f3668ec77b93b44c5a40344513",
+      "specksRemoved": 0,
+      "sourceBox": "476x488",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.029,
+      "centre": {
+        "measured": "#40b198",
+        "expected": "#3FAE8C",
+        "channelDelta": 12,
+        "spread": 2.5,
+        "numberContrast": 7.19
+      }
+    },
+    {
+      "slot": "tile-5",
+      "generator": "codex",
+      "round": 1,
+      "output": "src/art/files/tile-5.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 4994,
+      "alpha": true,
+      "sha256": "f73346eea84789d5b0485118dcad20f89a65bcdfe6168fd711288be274e7d572",
+      "specksRemoved": 0,
+      "sourceBox": "454x463",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.021,
+      "centre": {
+        "measured": "#3699ac",
+        "expected": "#2E9BA6",
+        "channelDelta": 8,
+        "spread": 1.1,
+        "numberContrast": 5.7
+      }
+    },
+    {
+      "slot": "tile-6",
+      "generator": "codex",
+      "round": 1,
+      "output": "src/art/files/tile-6.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 4948,
+      "alpha": true,
+      "sha256": "fe3257e9aa70f4d25bbb559294a3ce41240f466005f184e8eeef26ec226f3faa",
+      "specksRemoved": 0,
+      "sourceBox": "454x463",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.021,
+      "centre": {
+        "measured": "#58aad5",
+        "expected": "#4FA8D8",
+        "channelDelta": 9,
+        "spread": 0.9,
+        "numberContrast": 7.34
+      }
+    },
+    {
+      "slot": "tile-7",
+      "generator": "codex",
+      "round": 1,
+      "output": "src/art/files/tile-7.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 4986,
+      "alpha": true,
+      "sha256": "b350e1c01b7c5a70eae4239798231fe21fedd325c6444c5844e0c47b035bc34d",
+      "specksRemoved": 0,
+      "sourceBox": "454x463",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.021,
+      "centre": {
+        "measured": "#8acbec",
+        "expected": "#9AD3F0",
+        "channelDelta": 16,
+        "spread": 0.9,
+        "numberContrast": 10.69
+      }
+    },
+    {
+      "slot": "tile-8",
+      "generator": "codex",
+      "round": 1,
+      "output": "src/art/files/tile-8.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 4770,
+      "alpha": true,
+      "sha256": "a6497ad714c94874c5a913665ba42da07bb35ba27c7e8dc8779534b087b1ebb7",
+      "specksRemoved": 0,
+      "sourceBox": "454x463",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.021,
+      "centre": {
+        "measured": "#d0e9f5",
+        "expected": "#E4F4FB",
+        "channelDelta": 20,
+        "spread": 0.7,
+        "numberContrast": 15.04
+      }
+    },
+    {
+      "slot": "tile-9",
+      "generator": "codex",
+      "round": 2,
+      "output": "src/art/files/tile-9.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 4850,
+      "alpha": true,
+      "sha256": "0ebfe1ffc8d3005bf26330145fe9ec5d0019b9e0ebaaaf843dcc483989a631e9",
+      "specksRemoved": 0,
+      "sourceBox": "467x457",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.022,
+      "centre": {
+        "measured": "#eccf83",
+        "expected": "#F2D98B",
+        "channelDelta": 10,
+        "spread": 1.9,
+        "numberContrast": 12.48
+      }
+    },
+    {
+      "slot": "tile-key",
+      "generator": "codex",
+      "round": 1,
+      "output": "src/art/files/tile-key.webp",
+      "width": 256,
+      "height": 256,
+      "bytes": 8006,
+      "alpha": true,
+      "sha256": "fd913008114e865437690afd6a6f2f427513ff751b4021252d9d0d028d967598",
+      "specksRemoved": 0,
+      "sourceBox": "453x455",
+      "corners": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "transparentShare": 0.042,
+      "centre": {
+        "measured": "#f6c649",
+        "expected": "#F6D365",
+        "channelDelta": 28,
+        "spread": 2.9,
+        "numberContrast": 11.82
+      }
+    }
+  ]
+}

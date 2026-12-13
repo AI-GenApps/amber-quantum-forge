@@ -1,0 +1,13 @@
+  "CFBundleDisplayName" => "Drop & Fuse"
+  "CFBundleIdentifier" => "app.w3dev.dropfuse"
+  "CFBundleShortVersionString" => "1.0.0"
+        0 => "com.googleusercontent.apps.REPLACE_WITH_REVERSED_CLIENT_ID"
+  "CFBundleVersion" => "1"
+  "UIRequiresFullScreen" => true
+    0 => "UIInterfaceOrientationPortrait"
+    0 => "UIInterfaceOrientationPortrait"
+privacy manifest in bundle:
+PrivacyInfo.xcprivacy
+GoogleService-Info.plist in bundle (expect 0):
+0
+uploaded: nothing; signing: CODE_SIGNING_ALLOWED=NO

@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-element-forge/apps-games/element-forge
+
+
+ Test Files  17 passed (17)
+      Tests  135 passed (135)
+   Start at  18:16:21
+   Duration  2.51s (tests 42%, environment 42%, transform 9%, import 6%)
+

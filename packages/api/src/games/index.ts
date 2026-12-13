@@ -1,3 +1,4 @@
+export { createConfiguredArcadeRoutes } from "./arcade";
 export {
   createConfiguredChessAdminRoutes,
   createConfiguredChessCronRoutes,

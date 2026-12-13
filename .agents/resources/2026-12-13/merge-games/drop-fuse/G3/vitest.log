@@ -1,0 +1,26 @@
+# vitest run (apps-games/drop-fuse), 2026-12-13
+ FAIL  test/misc.test.tsx > art slots > falls back to code-drawn tiles while no art file exists
+AssertionError: expected '/src/art/files/tile-3.webp' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"/src/art/files/tile-3.webp"
+
+ ❯ test/misc.test.tsx:146:34
+    144| describe("art slots", () => {
+    145|   it("falls back to code-drawn tiles while no art file exists", () => {
+    146|     expect(slotUrl(tileSlot(3))).toBeUndefined();
+       |                                  ^
+    147|     const files = new Map([["tile-3.webp", "/tile-3.png"]]);
+    148|     expect(slotUrl(tileSlot(3), files)).toBe("/tile-3.png");
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 10 passed (11)
+      Tests  1 failed | 104 passed (105)
+   Start at  16:09:31
+   Duration  4.65s (environment 51%, tests 33%, transform 9%, import 6%, worker 1%)
+

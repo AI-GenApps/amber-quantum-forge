@@ -1,0 +1,24 @@
+@web-games/hex-hive-core test: 
+@web-games/hex-hive-core test:  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-hex-hive/apps-games/hex-hive-core
+@web-games/hex-hive-core test: 
+@web-games/hex-hive-core test: 
+@web-games/hex-hive-core test:  Test Files  10 passed (10)
+@web-games/hex-hive-core test:       Tests  116 passed (116)
+@web-games/hex-hive-core test:    Start at  16:12:10
+@web-games/hex-hive-core test:    Duration  13.72s (tests 97%, import 2%, transform 1%)
+@web-games/hex-hive-core test: 
+@web-games/hex-hive-core test: Exited with code 0
+@web-games/hex-hive test: 
+@web-games/hex-hive test:  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-hex-hive/apps-games/hex-hive
+@web-games/hex-hive test: 
+@web-games/hex-hive test: 
+@web-games/hex-hive test:  Test Files  17 passed (17)
+@web-games/hex-hive test:       Tests  123 passed (123)
+@web-games/hex-hive test:    Start at  16:12:24
+@web-games/hex-hive test:    Duration  1.68s (environment 53%, tests 20%, transform 17%, import 9%, worker 1%)
+@web-games/hex-hive test: 
+@web-games/hex-hive test:     Isolate  17 workers spawned · ~581ms startup each (spawn + environment, per file)
+@web-games/hex-hive test:              at least ~317ms faster with isolate: false — reuses workers across files instead of one per file
+@web-games/hex-hive test: 
+@web-games/hex-hive test: Exited with code 0
+exit 0

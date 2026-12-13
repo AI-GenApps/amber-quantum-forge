@@ -1,0 +1,21 @@
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-drop-fuse/apps-games/drop-fuse-core
+      Coverage enabled with v8
+
+
+ Test Files  9 passed (9)
+      Tests  147 passed (147)
+   Start at  15:07:59
+   Duration  14.13s (tests 97%, transform 1%, import 1%, worker 1%)
+
+ % Coverage report from v8
+No files with missing coverage.
+8 files fully covered.
+1 empty file skipped.
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 245/245 )
+Branches     : 100% ( 118/118 )
+Functions    : 100% ( 39/39 )
+Lines        : 100% ( 190/190 )
+================================================================================

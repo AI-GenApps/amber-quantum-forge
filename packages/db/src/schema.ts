@@ -716,5 +716,6 @@ export const ludoCoinTableEscrow = pgTable(
   ],
 );
 
+export * from "./schema-arcade";
 export * from "./schema-chess";
 export * from "./schema-solitaire";

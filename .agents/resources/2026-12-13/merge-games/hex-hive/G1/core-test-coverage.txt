@@ -1,0 +1,28 @@
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-hex-hive/apps-games/hex-hive-core
+      Coverage enabled with v8
+
+
+ Test Files  10 passed (10)
+      Tests  116 passed (116)
+   Start at  15:04:42
+   Duration  39.54s (tests 98%, worker 1%, import 1%, transform 1%)
+
+ % Coverage report from v8
+------------|---------|----------|---------|---------|-------------------
+File        | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------|---------|----------|---------|---------|-------------------
+All files   |   99.35 |    96.65 |     100 |     100 |                   
+ game.ts    |    98.5 |    96.66 |     100 |     100 | 51                
+ input.ts   |     100 |    93.33 |     100 |     100 | 32                
+ save.ts    |   98.97 |    98.23 |     100 |     100 | 82,190            
+ slide.ts   |     100 |    88.23 |     100 |     100 | 72-73             
+ tiers.ts   |     100 |    85.71 |     100 |     100 | 36                
+------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 99.35% ( 308/310 )
+Branches     : 96.65% ( 202/209 )
+Functions    : 100% ( 54/54 )
+Lines        : 100% ( 247/247 )
+================================================================================

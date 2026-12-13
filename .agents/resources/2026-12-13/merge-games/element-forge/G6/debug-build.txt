@@ -1,0 +1,9 @@
+xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath <inbox>/DerivedData build
+# debug-build (trimmed: command, warnings, errors, result; full log kept in the art inbox)
+Command line invocation:
+    /Applications/Xcode.app/Contents/Developer/usr/bin/xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug -sdk iphonesimulator -destination "generic/platform=iOS Simulator" -derivedDataPath /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/element-forge/DerivedData build
+Build settings from command line:
+    SDKROOT = iphonesimulator27.2
+** BUILD SUCCEEDED **
+exit 0
+warning: App/GoogleService-Info.plist is missing; Sign in with Google and Apple will not work in this build
