@@ -11,6 +11,7 @@
   "scripts": {
     "grant-admin": "bun run scripts/grant-admin.ts",
     "revoke-admin": "bun run scripts/revoke-admin.ts",
+    "arcade:dev-server": "bun run scripts/arcade-dev-server.ts",
     "chess:dev-server": "bun run scripts/chess-dev-server.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --config test/chess-realtime/vitest.all.config.ts",
