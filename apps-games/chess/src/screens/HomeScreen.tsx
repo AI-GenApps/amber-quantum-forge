@@ -12,6 +12,7 @@ import { Icon } from "../components/icons";
 import { selectDaily } from "../state/selectors";
 import { t } from "../strings";
 import { effectiveAppTheme } from "../theme/appThemes";
+import { ClassicTrainingCard } from "../training/TrainingHomeCard";
 import { StudioHome } from "./StudioHome";
 
 const HOME_POSITION = createGame(START_FEN).position();
@@ -155,6 +156,7 @@ function ClassicHome() {
             <Icon name="puzzle" size={20} /> {t("home.puzzles")}
           </Button>
         </div>
+        <ClassicTrainingCard />
         <button
           type="button"
           class="ch-daily-btn"

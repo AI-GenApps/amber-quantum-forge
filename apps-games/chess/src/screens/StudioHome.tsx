@@ -6,6 +6,7 @@ import { Icon, type IconName } from "../components/icons";
 import { StudioKnightArtwork } from "../design/StudioKnightArtwork";
 import { selectDaily } from "../state/selectors";
 import { t } from "../strings";
+import { StudioTrainingCard } from "../training/TrainingHomeCard";
 
 function ModeLink({
   route,
@@ -108,6 +109,8 @@ export function StudioHome() {
             onActivate={() => router.push("chapters")}
           />
         </section>
+
+        <StudioTrainingCard />
 
         <button
           type="button"

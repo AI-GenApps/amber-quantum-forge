@@ -28,7 +28,10 @@ import { effectiveAppTheme } from "../theme/appThemes";
 import { loadFaces } from "../theme/fontLoader";
 import { facesFor } from "../theme/fonts";
 import { injectGameStyles } from "../theme/styles";
+import { injectTrainingStyles } from "../theme/styles-training";
 import { applyGameTheme } from "../theme/tokens";
+import { TrainingHubScreen } from "../training/TrainingHubScreen";
+import { TrainingRunScreen } from "../training/TrainingRunScreen";
 import { AppSheet } from "../ui/AppSheet";
 import { AppContext, type AppEnv, useApp } from "./AppContext";
 import { AppNavigation, appNavigationIsVisible } from "./AppNavigation";
@@ -56,6 +59,10 @@ function Outlet() {
       return <PuzzleListScreen chapter={screen.params.chapter} />;
     case "puzzle":
       return <PuzzleScreen id={screen.params.id} />;
+    case "training":
+      return <TrainingHubScreen />;
+    case "trainingRun":
+      return <TrainingRunScreen route={screen.params} />;
     case "daily":
       return <DailyScreen />;
     case "dailyPlay":
@@ -118,6 +125,7 @@ function Shell() {
 
   useEffect(() => {
     injectGameStyles();
+    injectTrainingStyles();
   }, []);
 
   useEffect(
