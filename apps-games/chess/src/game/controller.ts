@@ -242,9 +242,9 @@ export const createGameController = (
       refresh();
       return true;
     },
-    resign() {
+    resign(side) {
       if (finished !== null) return;
-      const resigning = setup.mode === "pass" ? game.position().turn : setup.playerColor;
+      const resigning = setup.mode === "pass" ? (side ?? game.position().turn) : setup.playerColor;
       finish(resultForResign(resigning), "resign");
       refresh();
     },

@@ -4,11 +4,14 @@
 // biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: the svg board is an ARIA grid whose cells are focusable svg groups
 // biome-ignore-all lint/a11y/noSvgWithoutTitle: the svg board is an ARIA grid whose cells are focusable svg groups
 import {
+  BLACK,
   type Color,
   type Move,
   MoveFlag,
+  type Piece,
   type Position,
   pieceAt,
+  pieceColor,
   type Square,
   squareName,
 } from "@web-games/chess-core";
@@ -49,6 +52,8 @@ export interface BoardProps {
   /** Set with `slide` for a castle: the rook's squares, `slide` then holds the king's. */
   readonly rookSlide?: SlideRequest | null;
   readonly motion: Motion | null;
+  /** Face to face: Black's pieces stand upside down for the player across the board. */
+  readonly rotateBlack?: boolean;
   readonly label: string;
   readonly resetKey: string | number;
   readonly onMove: (move: Move) => void;
@@ -68,6 +73,8 @@ const isEnPassant = (legal: readonly Move[], from: Square | null, to: Square): b
 export function Board(props: BoardProps) {
   const { position, flipped, style } = props;
   const thick = style.highContrast;
+  const turnedAround = (piece: Piece): boolean =>
+    props.rotateBlack === true && pieceColor(piece) === BLACK;
   const marks = marksOf(style.palette);
   const { svg, input, drag, keyboard, handlers, onFocusSquare } = useBoardInput({
     board: position.board,
@@ -173,6 +180,7 @@ export function Board(props: BoardProps) {
                 y={origin.y}
                 dim={dragged === square}
                 thick={thick}
+                rotated={turnedAround(piece)}
               />
             </g>
           );
@@ -185,6 +193,7 @@ export function Board(props: BoardProps) {
               x={squareOrigin(ghost.square, flipped).x}
               y={squareOrigin(ghost.square, flipped).y}
               thick={thick}
+              rotated={turnedAround(ghost.piece)}
             />
           </g>
         )}
@@ -251,6 +260,7 @@ export function Board(props: BoardProps) {
             y={drag.y - 62}
             ghost
             thick={thick}
+            rotated={turnedAround(draggedPiece)}
           />
         </g>
       ) : null}

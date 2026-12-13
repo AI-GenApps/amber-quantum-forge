@@ -28,21 +28,19 @@ export function PlaySetupScreen({ mode = "ai" }: { readonly mode?: "ai" | "pass"
   const [opponent, setOpponent] = useState<PersonaId>("pip");
   const [side, setSide] = useState<SideChoice>("white");
   const [aiTime, setAiTime] = useState<TimeControl | null>(null);
-  const [faceToFace, setFaceToFace] = useState(false);
   const passSetup = usePassSetup(timing.nowMs);
   const start = (): void => {
     if (!pass) {
       router.push("game", { mode: "ai", opponent, side, resume: false, time: aiTime });
       return;
     }
-    const { time, pass: options } = passSetup.routeOptions(faceToFace);
+    const { time, pass: options } = passSetup.routeOptions(flipBoard);
     router.push("game", {
       mode: "pass",
       opponent: null,
       side: "white",
       resume: false,
       time,
-      faceToFace,
       pass: options,
     });
   };
@@ -149,14 +147,11 @@ export function PlaySetupScreen({ mode = "ai" }: { readonly mode?: "ai" | "pass"
           <h2 class="ch-eyebrow">{t("setup.board")}</h2>
           <div class="ch-group" data-pass-options="true">
             <Toggle
-              label={t("setup.turnBoard")}
-              checked={flipBoard && !faceToFace}
-              disabled={faceToFace}
+              label={t("passplay.flipAfterTurn")}
+              checked={flipBoard}
               onChange={(value) => services.state.patchSettings({ flipBoard: value })}
             />
-            <p class="ch-muted ch-help">{t("setup.turnBoardHelp")}</p>
-            <Toggle label={t("setup.faceToFace")} checked={faceToFace} onChange={setFaceToFace} />
-            <p class="ch-muted ch-help">{t("setup.faceToFaceHelp")}</p>
+            <p class="ch-muted ch-help">{t("setup.flipHelp")}</p>
           </div>
         </>
       ) : null}

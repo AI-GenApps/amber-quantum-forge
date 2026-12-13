@@ -44,7 +44,7 @@ export interface PassSetup {
   readonly chess960Id: number;
   readonly shuffle: () => void;
   /** Everything the game route needs from the Pass and Play setup. */
-  readonly routeOptions: (faceToFace: boolean) => {
+  readonly routeOptions: (flipAfterTurn: boolean) => {
     readonly time: TimeControl | null;
     readonly pass: PassRouteOptions;
   };
@@ -87,7 +87,7 @@ export const usePassSetup = (seed: () => number): PassSetup => {
       setShuffles(shuffles + 1);
       setChess960Id(shuffledId(chess960Id, seed() + shuffles * 7919));
     },
-    routeOptions: (faceToFace) => {
+    routeOptions: (flipAfterTurn) => {
       const split: TimeControl | SplitTimeControl | null =
         separate && time !== null
           ? customSplitTimeControl(
@@ -104,7 +104,7 @@ export const usePassSetup = (seed: () => number): PassSetup => {
           names,
           startMode: mode,
           startFen: startFenOf(mode, removed, chess960Id),
-          flipAfterTurn: !faceToFace,
+          flipAfterTurn,
           ...(perSide === undefined ? {} : { perSideClock: perSide }),
           ...(mode === "chess960" ? { chess960Id } : {}),
         },

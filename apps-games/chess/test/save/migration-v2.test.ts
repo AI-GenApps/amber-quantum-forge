@@ -125,6 +125,7 @@ describe("a saved clock", () => {
         ...validateSave({ game: { ...V1_GAME, moves: ["e4"] } }).game,
         clock,
         faceToFace: true,
+        flipAfterTurn: false,
       } as never,
     }));
     await first.flush();

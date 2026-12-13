@@ -24,7 +24,6 @@ const PENDING_KEYS = new Set([
   "training.title",
   "leaderboard.title",
   "quick.title",
-  "passplay.flipAfterTurn",
 ]);
 const HAS_LETTERS = /[A-Za-z]{2,}/;
 

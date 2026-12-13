@@ -1,5 +1,6 @@
 import { evalBarCss } from "./styles-evalbar";
 import { passplayCss } from "./styles-passplay";
+import { seatingCss } from "./styles-seating";
 
 /**
  * Game screen layout. Phones stack the player panels around the board; from 900 px wide in landscape the board
@@ -10,7 +11,7 @@ export const gameCss = `
 .ch-game-grid { flex: 1 0 auto; display: grid; grid-template-rows: auto auto auto auto auto minmax(3.6rem, 1fr) auto; grid-template-columns: minmax(0, 1fr); grid-template-areas: "bar" "top" "board" "bottom" "status" "moves" "tools"; gap: 10px; align-content: start; margin: 0 auto; width: 100%; }
 .ch-game-bar { grid-area: bar; display: flex; align-items: center; justify-content: space-between; gap: var(--wg-space); min-height: var(--ch-hit); }
 .ch-game-title { margin: 0; flex: 1; min-width: 0; text-align: center; font-family: var(--wg-font-display); font-weight: 600; font-style: var(--ch-head-style, normal); font-size: calc(0.8rem * var(--ch-head-scale, 1)); letter-spacing: calc(0.16em * var(--ch-track, 1)); text-transform: var(--ch-head-case, uppercase); color: var(--wg-color-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ch-game .ch-board-frame { grid-area: board; --ch-board-size: min(100%, max(300px, calc(100dvh - var(--ch-chrome)))); }
+.ch-game .ch-board-frame { grid-area: board; --ch-board-size: min(100%, max(300px, calc(100dvh - var(--ch-chrome) - var(--ch-seat-extra, 0px)))); }
 .ch-panel-top { grid-area: top; }
 .ch-panel-bottom { grid-area: bottom; }
 .ch-game-status { grid-area: status; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -75,4 +76,4 @@ export const gameCss = `
   .ch-tool { min-height: 60px; font-size: 0.78rem; }
 }
 @media (min-width: 600px) and (max-width: 899px), (min-width: 900px) and (max-aspect-ratio: 1/1) { .ch-game { --ch-panel-h: 68px; --ch-chrome: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 440px); } .ch-game .ch-board-frame { --ch-frame-pad: 8px; } }
-${evalBarCss}${passplayCss}`;
+${evalBarCss}${passplayCss}${seatingCss}`;

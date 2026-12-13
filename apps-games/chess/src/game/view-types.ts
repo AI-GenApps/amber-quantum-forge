@@ -86,6 +86,7 @@ export interface GameSetup {
   readonly seed: number;
   readonly startedOn: string;
   readonly time: TimeSetting;
+  /** Pass and Play seating: the board stays put and each player has their own bar. Never set for the computer. */
   readonly faceToFace: boolean;
   /** Pass and Play: White first. Absent for games against the computer. */
   readonly names?: PlayerNames | null | undefined;
@@ -109,7 +110,8 @@ export interface GameController {
   play(move: Move): boolean;
   undo(): boolean;
   requestHint(): boolean;
-  resign(): void;
+  /** Pass and Play: `side` is who resigns (a face to face player's own bar); defaults to the side to move. */
+  resign(side?: Color): void;
   pause(): void;
   resume(): void;
   checkpoint(): void;

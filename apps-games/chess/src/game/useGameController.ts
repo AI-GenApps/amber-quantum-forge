@@ -3,13 +3,23 @@ import { useEffect, useRef } from "preact/hooks";
 import { type AppEnv, useApp } from "../app/AppContext";
 import { useSignalValue } from "../app/hooks";
 import type { GameRoute } from "../app/routes";
-import { DEFAULT_NAMES } from "../save/types";
+import { DEFAULT_NAMES, type GameInProgress } from "../save/types";
 import { createAiRunner } from "./ai-runner";
 import { createGameController, startingColor } from "./controller";
 import type { GameController, GameSetup, GameView } from "./view-types";
 
 const validStart = (fen: string | undefined): string =>
   fen !== undefined && parseFen(fen).ok ? fen : START_FEN;
+
+/** flipAfterTurn wins; the legacy route flag only matters when the route has no seating choice. */
+const faceToFaceOf = (route: GameRoute): boolean =>
+  route.pass?.flipAfterTurn === undefined
+    ? route.faceToFace === true
+    : route.pass.flipAfterTurn === false;
+
+/** A saved game's seating: flipAfterTurn when it has one, else the legacy flag. */
+const savedFaceToFace = (game: GameInProgress): boolean =>
+  game.flipAfterTurn === undefined ? game.faceToFace : !game.flipAfterTurn;
 
 const buildController = (env: AppEnv, route: GameRoute): GameController => {
   const { state } = env.services;
@@ -25,7 +35,7 @@ const buildController = (env: AppEnv, route: GameRoute): GameController => {
           seed,
           startedOn: resume.startedOn,
           time: resume.clock === null ? (resume.timeSetting ?? null) : clockSetting(resume.clock),
-          faceToFace: resume.faceToFace,
+          faceToFace: resume.mode === "pass" && savedFaceToFace(resume),
           names: resume.mode === "pass" ? (resume.playerNames ?? DEFAULT_NAMES) : null,
           startFen: resume.initialFen,
           startMode: resume.startMode ?? "standard",
@@ -37,9 +47,7 @@ const buildController = (env: AppEnv, route: GameRoute): GameController => {
           seed,
           startedOn: formatDate(env.services.today()),
           time: route.pass?.perSideClock ?? route.time ?? null,
-          faceToFace:
-            route.mode === "pass" &&
-            (route.pass?.flipAfterTurn === false || route.faceToFace === true),
+          faceToFace: route.mode === "pass" && faceToFaceOf(route),
           names: route.mode === "pass" ? (route.pass?.names ?? DEFAULT_NAMES) : null,
           startFen: route.mode === "pass" ? validStart(route.pass?.startFen) : START_FEN,
           startMode: route.mode === "pass" ? (route.pass?.startMode ?? "standard") : "standard",

@@ -49,9 +49,11 @@ export const readGame = (value: unknown): GameInProgress | null => {
   if (!validDate(input.startedOn) || !replays(fen, moves)) return null;
   const clock = readClock(input.clock);
   const pass = mode === "pass";
-  // Either signal means face to face: the legacy flag, or the new "do not flip" choice.
-  const faceToFace = pass && (input.faceToFace === true || input.flipAfterTurn === false);
-  const flipAfterTurn = !faceToFace;
+  // flipAfterTurn is the single source of truth. The legacy faceToFace flag only decides a save
+  // that has no flipAfterTurn at all (written before v3); a stale flag never overrides it.
+  const flipAfterTurn =
+    typeof input.flipAfterTurn === "boolean" ? input.flipAfterTurn : input.faceToFace !== true;
+  const faceToFace = pass && !flipAfterTurn;
   const timeSetting = readTimeSetting(input.timeSetting);
   return {
     mode,
@@ -69,7 +71,7 @@ export const readGame = (value: unknown): GameInProgress | null => {
       ? {
           playerNames: readNames(input.playerNames),
           startMode: readStartMode(input.startMode),
-          flipAfterTurn,
+          flipAfterTurn: !faceToFace,
         }
       : readBool(input.assisted, false)
         ? { assisted: true }

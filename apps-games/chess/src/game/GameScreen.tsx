@@ -19,21 +19,21 @@ import { resolveBoardStyle } from "../board/themes";
 import { useEvaluation } from "../board/useEvaluation";
 import { Backdrop } from "../components/Backdrop";
 import { Icon } from "../components/icons";
+import { DEFAULT_NAMES } from "../save/types";
 import { t } from "../strings";
 import { bannerText } from "./banner";
+import { GameDialogs, type Pending } from "./GameDialogs";
 import { GamePanel } from "./GamePanel";
-import { ConfirmSheet, PauseSheet } from "./GameSheets";
 import { GameTools } from "./GameTools";
 import { MoveList } from "./MoveList";
 import { customNames } from "./names";
 import { PausedBoard } from "./PausedBoard";
 import { passOptionsOf } from "./pass-options";
 import { ResultSheet } from "./ResultSheet";
+import { useFaceBars } from "./useFaceBars";
 import { useGameController } from "./useGameController";
 import { useNow } from "./useNow";
 import { useShortcuts } from "./useShortcuts";
-
-type Pending = "pause" | "resign" | "restart" | "draw" | null;
 
 export function GameScreen({ route }: { readonly route: GameRoute }) {
   const env = useApp();
@@ -45,6 +45,8 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
   const [resultOpen, setResultOpen] = useState(false);
   const [manualFlip, setManualFlip] = useState(false);
   const [confirm, setConfirm] = useState<Move | null>(null);
+  // Face to face: who tapped Resign: the confirm dialog turns to them.
+  const [actor, setActor] = useState<Color>(WHITE);
   const { setup } = controller;
   const ticking = view.clock !== null && view.clock.since !== null && view.finished === null;
   const now = useNow(ticking);
@@ -53,9 +55,12 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
   const name = persona?.name ?? t("game.passTitle");
   const humanWhite = setup.playerColor === WHITE;
   const style = resolveBoardStyle(settings.boardTheme, settings.pieceSet, settings.highContrast);
-  const turning = setup.mode === "pass" && settings.flipBoard && !setup.faceToFace;
+  // Pass and Play seating comes from the game, never from a global setting: side by side turns the
+  // board to the side to move, face to face keeps White at the bottom and gives each player a bar.
+  const face = setup.mode === "pass" && setup.faceToFace;
+  const turning = setup.mode === "pass" && !setup.faceToFace;
   const base: Color = turning ? view.turn : vsAi ? setup.playerColor : WHITE;
-  const bottom: Color = (base === BLACK) !== manualFlip ? BLACK : WHITE;
+  const bottom: Color = !face && (base === BLACK) !== manualFlip ? BLACK : WHITE;
   const flipped = bottom === BLACK;
   const finishedNow = view.finished !== null;
   const announced = customNames(setup.names);
@@ -79,7 +84,9 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
   const hint = (): void => {
     controller.requestHint();
   };
-  const flip = (): void => setManualFlip((value) => !value);
+  const flip = (): void => {
+    if (!face) setManualFlip((value) => !value);
+  };
   const undo = (): void => {
     controller.undo();
   };
@@ -112,6 +119,16 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
     setPending(null);
     controller.resume();
   };
+  const askResign = (color: Color): void => {
+    setActor(color);
+    setPending("resign");
+  };
+  const bar = useFaceBars({
+    controller,
+    view,
+    names: setup.names ?? DEFAULT_NAMES,
+    onResign: askResign,
+  });
   const arrow = confirm ? { from: confirm.from, to: confirm.to } : view.hint;
 
   const top: Color = opposite(bottom);
@@ -135,6 +152,7 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
       legal={confirm ? [] : view.legal}
       selectableColor={view.interactive && !confirm ? view.turn : null}
       flipped={flipped}
+      rotateBlack={face}
       lastMove={view.lastMove}
       checkSquare={view.checkSquare}
       hintFrom={arrow ? arrow.from : null}
@@ -149,7 +167,7 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
   return (
     <Screen name="game" class="ch-screen ch-game">
       <Backdrop slot="backdrop-parlor" />
-      <div class="ch-game-grid">
+      <div class="ch-game-grid" data-seating={face ? "face" : turning ? "side" : "single"}>
         <header class="ch-game-bar">
           <IconButton label={t("common.back")} onClick={() => router.pop()}>
             <Icon name="back" />
@@ -159,6 +177,7 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
             <Icon name="menu" />
           </IconButton>
         </header>
+        {face ? bar("top", top) : null}
         {panel("top", top)}
         {evaluation === null ? (
           board
@@ -169,6 +188,7 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
           </div>
         )}
         {panel("bottom", bottom)}
+        {face ? bar("bottom", bottom) : null}
         <div class="ch-game-status">
           <div class="ch-banner ch-game-banner" data-banner={view.status.kind}>
             <span class="ch-banner-text">
@@ -208,67 +228,32 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
           ) : null}
         </div>
         <MoveList sans={view.sans} variant="offline" />
-        <GameTools
-          vsAi={vsAi}
-          canUndo={view.canUndo}
-          hintsLeft={view.hintsLeft}
-          canHint={view.interactive}
-          finished={finishedNow}
-          thinking={view.thinking}
-          canPause={setup.mode === "pass"}
-          onPause={() => controller.pause()}
-          onUndo={undo}
-          onHint={hint}
-          onFlip={flip}
-          onDraw={() => (setup.mode === "pass" ? setPending("draw") : controller.offerDraw())}
-          onResign={() => setPending("resign")}
-        />
+        {face ? null : (
+          <GameTools
+            vsAi={vsAi}
+            canUndo={view.canUndo}
+            hintsLeft={view.hintsLeft}
+            canHint={view.interactive}
+            finished={finishedNow}
+            thinking={view.thinking}
+            canPause={setup.mode === "pass"}
+            onPause={() => controller.pause()}
+            onUndo={undo}
+            onHint={hint}
+            onFlip={flip}
+            onDraw={() => (setup.mode === "pass" ? setPending("draw") : controller.offerDraw())}
+            onResign={() => askResign(view.turn)}
+          />
+        )}
       </div>
-      <PauseSheet
-        open={pending === "pause"}
-        onResume={close}
-        onRestart={() => setPending("restart")}
-        onHowTo={() => {
-          close();
-          router.push("howto", { page: "board" });
-        }}
-        onSettings={() => {
-          close();
-          router.push("settings");
-        }}
-        onQuit={() => router.reset("home")}
-      />
-      <ConfirmSheet
-        open={pending === "resign"}
-        title={t("resign.title")}
-        body={t("resign.body")}
-        confirmLabel={t("game.resign")}
-        danger
-        onConfirm={() => {
-          close();
-          controller.resign();
-        }}
-        onCancel={close}
-      />
-      <ConfirmSheet
-        open={pending === "restart"}
-        title={t("restart.title")}
-        body={t("restart.body")}
-        confirmLabel={t("pause.restart")}
-        danger
-        onConfirm={rematch}
-        onCancel={close}
-      />
-      <ConfirmSheet
-        open={pending === "draw"}
-        title={t("draw.title")}
-        body={t("draw.body")}
-        confirmLabel={t("draw.agree")}
-        onConfirm={() => {
-          close();
-          controller.offerDraw();
-        }}
-        onCancel={close}
+      <GameDialogs
+        pending={pending}
+        controller={controller}
+        resigning={face ? actor : null}
+        turned={face && actor === BLACK}
+        onClose={close}
+        onRestartAsk={() => setPending("restart")}
+        onRematch={rematch}
       />
       <ResultSheet
         open={resultOpen && finishedNow}

@@ -6,13 +6,7 @@ import type { SaveSettings } from "../../save/types";
 import { t } from "../../strings";
 import { Picker } from "./SettingsPickers";
 
-type GameKey =
-  | "showLegalMoves"
-  | "showCoordinates"
-  | "flipBoard"
-  | "confirmMoves"
-  | "autoQueen"
-  | "showEvalBar";
+type GameKey = "showLegalMoves" | "showCoordinates" | "confirmMoves" | "autoQueen" | "showEvalBar";
 
 const GAME_ROWS: ReadonlyArray<
   readonly [
@@ -20,7 +14,6 @@ const GAME_ROWS: ReadonlyArray<
     (
       | "settings.legalMoves"
       | "settings.coordinates"
-      | "settings.flip"
       | "settings.confirmMoves"
       | "settings.autoQueen"
       | "engine.evalBar.setting"
@@ -29,7 +22,6 @@ const GAME_ROWS: ReadonlyArray<
 > = [
   ["showLegalMoves", "settings.legalMoves"],
   ["showCoordinates", "settings.coordinates"],
-  ["flipBoard", "settings.flip"],
   ["confirmMoves", "settings.confirmMoves"],
   ["autoQueen", "settings.autoQueen"],
   ["showEvalBar", "engine.evalBar.setting"],

@@ -56,7 +56,7 @@ export interface GameInProgress {
   seed: number;
   startedOn: string;
   clock: ClockState | null;
-  /** Kept in step with flipAfterTurn: a Pass and Play game with the board fixed. */
+  /** Derived from flipAfterTurn (never read on its own): a Pass and Play game with the board fixed. */
   faceToFace: boolean;
   /** Pass and Play: White first. */
   playerNames?: PlayerNames | undefined;
@@ -65,7 +65,7 @@ export interface GameInProgress {
   startMode?: StartMode | undefined;
   /** The clock setting the game was started with (one or per side); null for none. */
   timeSetting?: TimeSetting | undefined;
-  /** Pass and Play: true turns the board, false is face to face. */
+  /** Pass and Play, the source of truth for seating: true turns the board, false is face to face. */
   flipAfterTurn?: boolean | undefined;
 }
 
