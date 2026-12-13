@@ -55,7 +55,7 @@ Classic run (endless), Daily Tide (seeded board, leaderboard).
 
 ## Controls
 
-Swipe or arrow keys or WASD; undo is not offered in daily mode.
+Swipe (pointer drag, 28 px or 10% of the board, whichever is smaller, at least 16 px), arrow keys or W A S D. Four move buttons exist for keyboard and screen-reader users (hidden until focused). Undo (button, Ctrl or Cmd Z, or U) takes back one swipe and is limited to 3 per classic run; the daily board has no undo. Escape or P opens the menu.
 
 ## Daily board and leaderboard
 

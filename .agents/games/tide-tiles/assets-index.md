@@ -33,4 +33,21 @@ Art motif for prompts: a glossy rounded tile with a small foam crest (see the ar
 
 ## Fonts and audio
 
-TBD in G2 and G3: OFL fonts bundled as woff2 with their `OFL.txt`; audio CC0 only, source URL, licence and SHA-256 recorded here.
+Fonts: G2 uses the system font stack (rounded where the device has it), nothing is bundled or downloaded. If G5 bundles an OFL font, record it here with its `OFL.txt`.
+Audio: G2 synthesizes its 11 cues with WebAudio (`src/feedback/synth.ts`), no files. If G3 adds CC0 audio, record source URL, licence and SHA-256 here.
+
+## In-app art slots (G2)
+
+Drop a finished file at `apps-games/tide-tiles/src/art/files/<slot id>.webp` (also `.png` or `.jpg`) and rebuild; no code change is needed.
+Until then each slot draws its code fallback (`src/art/glyphs.tsx`, `src/art/Scenes.tsx`).
+
+| In-app slot id | Used by | Code-drawn fallback | Status |
+|---|---|---|---|
+| `tile-1` to `tile-15` | Each tile, the ladder in How to play, the result sheet | Two-tone glyph per tier | fallback only |
+| `key-art` | Home hero | Four glyph tiles | fallback only |
+| `backdrop` | Home background | Layered waves | fallback only |
+| `daily-medallion` | Daily screen | Tide pearl glyph | fallback only |
+
+## G2 evidence
+
+`.agents/resources/2026-12-13/merge-games/tide-tiles/G2/`: `screens/` (every screen at 360x640, 360x780, 430x932, 812x375 landscape, 768x1024, 1280x800), `play/` (merge animation, risen tide, resumed run, game over), `layout-audit.json`, `play-audit.json`.

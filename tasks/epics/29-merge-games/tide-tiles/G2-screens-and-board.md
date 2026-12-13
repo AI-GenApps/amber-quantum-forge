@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G2-screens-and-board
-status: not-started
+status: built-awaiting-review
 commit_scope: tide-tiles
 depends_on: [tide-tiles/G1]
 estimate: XL

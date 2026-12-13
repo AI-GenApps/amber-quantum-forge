@@ -1,0 +1,65 @@
+{
+  "checks": [
+    {
+      "name": "a merge leaves ghost tiles while sliding",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "merged tile and burst appear",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "ghosts and bursts clear after the animation",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tiles slide with a CSS transition",
+      "ok": true,
+      "detail": "0.13s"
+    },
+    {
+      "name": "the tide is out at the start and one row up after 8 swipes",
+      "ok": true,
+      "detail": "0 -> 1"
+    },
+    {
+      "name": "exactly the tiles in the bottom row are marked frozen",
+      "ok": true,
+      "detail": "0 frozen, 0 in the bottom row"
+    },
+    {
+      "name": "a pointer drag moves the tiles",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a reload resumes the same run",
+      "ok": true,
+      "detail": "40/12"
+    },
+    {
+      "name": "the run ends in a result sheet",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "reduced motion: no ghosts or bursts",
+      "ok": true,
+      "detail": "0/0"
+    },
+    {
+      "name": "reduced motion: the slide transition is off",
+      "ok": true,
+      "detail": "1e-06s"
+    },
+    {
+      "name": "no request leaves the app",
+      "ok": true,
+      "detail": ""
+    }
+  ],
+  "failed": 0
+}
