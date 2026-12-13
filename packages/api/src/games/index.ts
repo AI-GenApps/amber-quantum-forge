@@ -29,6 +29,7 @@ export {
   createGameRoutes,
   type GameRouteDependencies,
 } from "./routes";
+export { createConfiguredSolitaireRoutes } from "./solitaire";
 export {
   type GameStorage,
   GameStorageUnavailableError,

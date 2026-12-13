@@ -1,0 +1,115 @@
+
+ RUN  v2.1.9 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/packages/api
+
+ ✓ src/games/solitaire/migration.test.ts > migration 0015 (Solitaire online) > only creates tables and indexes, and only Solitaire ones
+ ✓ src/games/solitaire/migration.test.ts > migration 0015 (Solitaire online) > is the last journal entry, numbered after 0014, with a snapshot chained to 0014
+ ✓ src/games/solitaire/routes.test.ts > authentication > GET /profile requires a valid API token
+ ✓ src/games/solitaire/routes.test.ts > authentication > PUT /profile requires a valid API token
+ ✓ src/games/solitaire/routes.test.ts > authentication > GET /save requires a valid API token
+ ✓ src/games/solitaire/routes.test.ts > authentication > PUT /save requires a valid API token
+ ✓ src/games/solitaire/routes.test.ts > authentication > POST /daily/result requires a valid API token
+ ✓ src/games/solitaire/routes.test.ts > authentication > GET /daily/leaderboard?variant=klondike requires a valid API token
+ ✓ src/games/solitaire/routes.test.ts > authentication > DELETE /account requires a valid API token
+ ✓ src/games/solitaire/routes.test.ts > account kind > maps the provider claim like chess
+ ✓ src/games/solitaire/routes.test.ts > profile > creates a default profile on first read and returns the account kind
+ ✓ src/games/solitaire/routes.test.ts > profile > renames the player and trims the name
+ ✓ src/games/solitaire/routes.test.ts > profile > rejects a too short display name
+ ✓ src/games/solitaire/routes.test.ts > profile > rejects a too long display name
+ ✓ src/games/solitaire/routes.test.ts > profile > rejects a symbols display name
+ ✓ src/games/solitaire/routes.test.ts > profile > rejects a double space display name
+ ✓ src/games/solitaire/routes.test.ts > profile > rejects a emoji display name
+ ✓ src/games/solitaire/routes.test.ts > profile > rejects a blank display name
+ ✓ src/games/solitaire/routes.test.ts > profile > rejects a not a string display name
+ ✓ src/games/solitaire/routes.test.ts > profile > rejects a body that is not a JSON object
+ ✓ src/games/solitaire/routes.test.ts > save > is empty until the first write, then versions every accepted write
+ ✓ src/games/solitaire/routes.test.ts > save > answers a stale base revision with 409 and the server copy
+ ✓ src/games/solitaire/routes.test.ts > save > refuses a first write that claims an existing revision and a blind overwrite
+ ✓ src/games/solitaire/routes.test.ts > save > accepts exactly one of two concurrent writes from the same revision
+ ✓ src/games/solitaire/routes.test.ts > save > keeps every account's save separate
+ ✓ src/games/solitaire/routes.test.ts > save > stores the validated save, not the raw payload
+ ✓ src/games/solitaire/routes.test.ts > save > drops an in-progress game whose move log does not replay
+ ✓ src/games/solitaire/routes.test.ts > save > migrates an older schema version before storing it
+ ✓ src/games/solitaire/routes.test.ts > save > rejects a string payload without storing anything
+ ✓ src/games/solitaire/routes.test.ts > save > rejects an array payload without storing anything
+ ✓ src/games/solitaire/routes.test.ts > save > rejects a missing payload without storing anything
+ ✓ src/games/solitaire/routes.test.ts > save > rejects a newer schema version without storing anything
+ ✓ src/games/solitaire/routes.test.ts > save > rejects schema version zero without storing anything
+ ✓ src/games/solitaire/routes.test.ts > save > rejects a missing base revision without storing anything
+ ✓ src/games/solitaire/routes.test.ts > save > rejects a negative base revision without storing anything
+ ✓ src/games/solitaire/routes.test.ts > save > rejects a fractional base revision without storing anything
+ ✓ src/games/solitaire/routes.test.ts > save > enforces the payload size limit by declared length and by actual size
+ ✓ src/games/solitaire/drizzle-postgres.test.ts > Solitaire online on PostgreSQL > compare-and-set saves: one concurrent writer wins, the other gets 409 with the server copy
+ ✓ src/games/solitaire/drizzle-postgres.test.ts > Solitaire online on PostgreSQL > stores a validated daily result once and answers a repeat with 409
+ ✓ src/games/solitaire/drizzle-postgres.test.ts > Solitaire online on PostgreSQL > ranks by moves, time and submission order, with the caller's rank outside the top
+stderr | src/games/solitaire/account.test.ts > DELETE /account > deletes the data first and reports 503 when the sign-in account cannot be removed
+solitaire account deletion: identity removal failed Error: firebase down
+    at removeIdentity (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/packages/api/src/games/solitaire/test-helpers.ts:51:32)
+    at Object.handler (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/packages/api/src/games/solitaire/routes.ts:132:13)
+    at dispatch (file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/compose.js:22:17)
+    at handler (file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/hono-base.js:118:39)
+    at dispatch (file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/compose.js:22:17)
+    at Object.requireAuth [as handler] (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/packages/api/src/games/solitaire/routes.ts:91:5)
+    at dispatch (file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/compose.js:22:17)
+    at handler (file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/hono-base.js:118:39)
+    at dispatch (file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/compose.js:22:17)
+    at file:///Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/node_modules/.bun/hono@4.12.29/node_modules/hono/dist/hono-base.js:306:25
+
+ ✓ src/games/solitaire/account.test.ts > DELETE /account > removes every Solitaire row of the caller and nothing of anyone else
+ ✓ src/games/solitaire/account.test.ts > DELETE /account > is idempotent and a no-op for a player without data
+ ✓ src/games/solitaire/account.test.ts > DELETE /account > lets the same uid start over with a fresh profile and no save
+ ✓ src/games/solitaire/account.test.ts > DELETE /account > deletes the data first and reports 503 when the sign-in account cannot be removed
+ ✓ src/games/solitaire/drizzle-postgres.test.ts > Solitaire online on PostgreSQL > deletes every Solitaire row of the caller and keeps everyone else's
+ ✓ src/games/solitaire/drizzle-postgres.test.ts > Solitaire online on PostgreSQL > enforces the table constraints
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > accepts the certified winning line of today's klondike deal
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > accepts the certified winning line of today's spider deal
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > accepts the certified winning line of today's freecell deal
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > derives seed, score and move count on the server and ignores client claims
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > accepts yesterday's deal (grace for a game that crossed midnight UTC)
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > answers a second result for the same day and variant with 409 and keeps the first
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a prefix of the winning line (not won)
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a move after the win
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a line with one move changed
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects the winning line of another day's deal
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects the winning line of another variant's deal
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a legal but unwon opening sequence
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a list of illegal moves
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a length that is not a multiple of 3 with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects characters outside the alphabet with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects an empty list with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects too many moves with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a non-string move list with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects an unknown variant with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a missing variant with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a malformed date with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects an impossible date with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a fractional time with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a negative time with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects a string time with 400
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects dates that are in the future or older than the grace window
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > forged and invalid results are rejected > rejects implausible times
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > follows the UTC day: a result for tomorrow is accepted once the clock passes midnight
+ ✓ src/games/solitaire/daily.test.ts > POST /daily/result > uses a deal that exists for the date
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > orders by fewest moves, then fastest time, then earliest submission
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > returns the top N plus the caller's own rank when they are outside it
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > defaults to today and answers null for a caller without a result
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > separates variants and dates
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > rejects a missing variant with 400
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > rejects an unknown variant with 400
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > rejects a malformed date with 400
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > rejects a future date with 400
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > rejects limit 0 with 400
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > rejects limit 101 with 400
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > rejects a fractional limit with 400
+ ✓ src/games/solitaire/daily.test.ts > GET /daily/leaderboard > shows a submitted result under the player's chosen name
+ ✓ src/games/solitaire/mount.test.ts > solitaire is mounted under /games/solitaire in the API app > GET /games/solitaire/profile is served by the game routes and closed without a token
+ ✓ src/games/solitaire/mount.test.ts > solitaire is mounted under /games/solitaire in the API app > GET /games/solitaire/save is served by the game routes and closed without a token
+ ✓ src/games/solitaire/mount.test.ts > solitaire is mounted under /games/solitaire in the API app > PUT /games/solitaire/save is served by the game routes and closed without a token
+ ✓ src/games/solitaire/mount.test.ts > solitaire is mounted under /games/solitaire in the API app > POST /games/solitaire/daily/result is served by the game routes and closed without a token
+ ✓ src/games/solitaire/mount.test.ts > solitaire is mounted under /games/solitaire in the API app > GET /games/solitaire/daily/leaderboard?variant=klondike is served by the game routes and closed without a token
+ ✓ src/games/solitaire/mount.test.ts > solitaire is mounted under /games/solitaire in the API app > DELETE /games/solitaire/account is served by the game routes and closed without a token
+
+ Test Files  6 passed (6)
+      Tests  93 passed (93)
+   Start at  14:58:51
+   Duration  1.43s (transform 1.06s, setup 24ms, collect 3.13s, tests 321ms, environment 1ms, prepare 264ms)
+

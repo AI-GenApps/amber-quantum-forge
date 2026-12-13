@@ -512,6 +512,7 @@
         "@repo/db": "*",
         "@vercel/blob": "^2.0.0",
         "@web-games/chess-core": "workspace:*",
+        "@web-games/solitaire-core": "workspace:*",
         "firebase-admin": "^13.0.0",
         "hono": "^4.11.0",
         "jose": "^6.2.3",

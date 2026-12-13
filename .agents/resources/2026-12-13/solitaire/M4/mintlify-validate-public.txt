@@ -1,0 +1,29 @@
+exit code 0 (mintlify validate; warnings only, none for solitaire pages)
+getting-started/public-setup.md
+  ! 5:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+getting-started/quick-start.md
+  ! 5:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+legal/glow-rescue-privacy-policy.md
+  ! 5:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+legal/street-royale-privacy-policy.md
+  ! 5:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+support/faq.md
+  ! 5:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+support/known-issues.md
+  ! 5:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+troubleshooting/auth-issues.md
+  ! 5:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+troubleshooting/build-errors.md
+  ! 5:1 duplicate-h1 first heading duplicates the frontmatter title (fixable)
+
+info `--fix` would fix 8 issues.
+success build passed
+success passed with 8 warnings
+Not published yet. Run `mint signup` or `mint login` to publish.

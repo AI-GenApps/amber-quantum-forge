@@ -14,6 +14,13 @@
     }
   },
   "types": "./src/index.ts",
+  "typesVersions": {
+    "*": {
+      "certified": [
+        "./src/certified.ts"
+      ]
+    }
+  },
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
