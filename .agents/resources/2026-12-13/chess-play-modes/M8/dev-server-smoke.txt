@@ -1,0 +1,9 @@
+# dev server smoke (2026-12-13 UTC)
+--- POST (no token)
+HTTP/1.1 401 Unauthorized
+--- POST
+{"result":{"date":"2026-12-13","accuracy":100,"durationMs":8000,"rank":1,"createdAt":"2026-12-13T11:32:31.309Z"}}
+--- POST repeat
+{"error":{"code":"already_submitted","message":"Today's challenge was already scored; the first attempt counts","diagnosticId":"07746fd0-5944-4642-aa31-1e5c23dc34cf"},"result":{"date":"2026-12-13","accuracy":100,"durationMs":8000,"rank":1,"createdAt":"2026-12-13T11:32:31.309Z"}} [409]
+--- GET leaderboard (with token)
+{"date":"2026-12-13","generatorVersion":1,"entries":[{"rank":1,"nickname":"guest_player7976","accuracy":100,"durationMs":8000,"you":true}],"you":{"date":"2026-12-13","accuracy":100,"durationMs":8000,"rank":1,"createdAt":"2026-12-13T11:32:31.309Z"}}

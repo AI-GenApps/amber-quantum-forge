@@ -12,6 +12,8 @@ import {
   type ChessRoomWire,
   type ChessTicketWire,
   type ChessTimeControl,
+  type ChessTrainingLeaderboardWire,
+  type ChessTrainingResultWire,
   DELETED_PLAYER_NICKNAME,
   DELETED_PLAYER_UID_PREFIX,
   MAX_CHAT_PER_PLAYER,
@@ -40,6 +42,7 @@ import {
 } from "./match-ops";
 import { type ChessEventPublisher, NullChessEventPublisher } from "./publisher";
 import { type ChessStore, type ChessTx, NicknameTakenError } from "./store";
+import { type DailySubmission, dailyLeaderboard, submitDaily } from "./training";
 import {
   isValidUsername,
   parseUsername,
@@ -273,6 +276,7 @@ export class ChessService {
           });
         }
       }
+      await tx.deleteTrainingFor(uid);
       for (const ticket of await tx.listWaitingTicketsFor(uid)) {
         await tx.updateTicket(ticket.id, { status: "cancelled" }, ctx.now);
       }
@@ -284,6 +288,26 @@ export class ChessService {
         await tx.anonymisePlayer(uid, anonymousUid, DELETED_PLAYER_NICKNAME, ctx.now);
       }
     });
+  }
+
+  // ---- memory training: Daily challenge ----------------------------------
+
+  /** Scores the caller's Daily attempt on the server; the first one per day wins (409 after). */
+  submitDailyTraining(
+    uid: string,
+    kind: ChessAccountKind | null,
+    input: DailySubmission,
+  ): Promise<ChessTrainingResultWire> {
+    return this.run((tx, ctx) => submitDaily(tx, ctx, uid, kind, input));
+  }
+
+  /** The day's best attempts, plus the caller's own result when `uid` is given. */
+  dailyTrainingLeaderboard(
+    uid: string | null,
+    date: string,
+    limit: number,
+  ): Promise<ChessTrainingLeaderboardWire> {
+    return this.run((tx) => dailyLeaderboard(tx, uid, date, limit));
   }
 
   // ---- rooms -------------------------------------------------------------
