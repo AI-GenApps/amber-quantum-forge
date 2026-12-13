@@ -1,0 +1,55 @@
+klondike-d1: 52/400 certified, scanned through seed 60 (8s)
+klondike-d1: 100/400 certified, scanned through seed 120 (17s)
+klondike-d1: 148/400 certified, scanned through seed 180 (25s)
+klondike-d1: 197/400 certified, scanned through seed 240 (31s)
+klondike-d1: 246/400 certified, scanned through seed 300 (38s)
+klondike-d1: 292/400 certified, scanned through seed 360 (47s)
+klondike-d1: 344/400 certified, scanned through seed 420 (54s)
+klondike-d1: 394/400 certified, scanned through seed 480 (60s)
+klondike-d1: 400/400 certified, scanned through seed 488 (71s)
+klondike-d3: 48/400 certified, scanned through seed 60 (8s)
+klondike-d3: 91/400 certified, scanned through seed 120 (21s)
+klondike-d3: 131/400 certified, scanned through seed 180 (29s)
+klondike-d3: 173/400 certified, scanned through seed 240 (36s)
+klondike-d3: 214/400 certified, scanned through seed 300 (46s)
+klondike-d3: 252/400 certified, scanned through seed 360 (58s)
+klondike-d3: 293/400 certified, scanned through seed 420 (71s)
+klondike-d3: 336/400 certified, scanned through seed 480 (83s)
+klondike-d3: 375/400 certified, scanned through seed 540 (108s)
+klondike-d3: 400/400 certified, scanned through seed 572 (118s)
+spider-s1: 55/400 certified, scanned through seed 60 (22s)
+spider-s1: 110/400 certified, scanned through seed 120 (44s)
+spider-s1: 161/400 certified, scanned through seed 180 (71s)
+spider-s1: 217/400 certified, scanned through seed 240 (84s)
+spider-s1: 269/400 certified, scanned through seed 300 (108s)
+spider-s1: 322/400 certified, scanned through seed 360 (124s)
+spider-s1: 372/400 certified, scanned through seed 420 (147s)
+spider-s1: 400/400 certified, scanned through seed 450 (155s)
+spider-s2: 36/400 certified, scanned through seed 60 (51s)
+spider-s2: 78/400 certified, scanned through seed 120 (88s)
+spider-s2: 114/400 certified, scanned through seed 180 (135s)
+spider-s2: 153/400 certified, scanned through seed 240 (200s)
+spider-s2: 195/400 certified, scanned through seed 300 (234s)
+spider-s2: 239/400 certified, scanned through seed 360 (268s)
+spider-s2: 275/400 certified, scanned through seed 420 (319s)
+spider-s2: 313/400 certified, scanned through seed 480 (381s)
+spider-s2: 345/400 certified, scanned through seed 540 (478s)
+spider-s2: 380/400 certified, scanned through seed 600 (537s)
+spider-s2: 400/400 certified, scanned through seed 628 (574s)
+freecell: 60/400 certified, scanned through seed 60 (1s)
+freecell: 120/400 certified, scanned through seed 120 (3s)
+freecell: 180/400 certified, scanned through seed 180 (4s)
+freecell: 240/400 certified, scanned through seed 240 (4s)
+freecell: 300/400 certified, scanned through seed 300 (8s)
+freecell: 360/400 certified, scanned through seed 360 (8s)
+freecell: 400/400 certified, scanned through seed 400 (10s)
+klondike-d1  certified  400  mean moves 143
+klondike-d3  certified  400  mean moves 128
+spider-s1    certified  400  mean moves 111
+spider-s2    certified  400  mean moves 142
+freecell     certified  400  mean moves 99
+spider-s4    certified    0  mean moves 0
+daily klondike  365 distinct certified deals over 365 days
+daily spider    365 distinct certified deals over 365 days
+daily freecell  365 distinct certified deals over 365 days
+verify: ok

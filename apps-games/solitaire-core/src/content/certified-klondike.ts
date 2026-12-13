@@ -1,0 +1,20 @@
+import type { CertifiedEntry } from "../certified-types";
+import { CERTIFIED_KLONDIKE_D1_0 } from "./certified-klondike-d1-0";
+import { CERTIFIED_KLONDIKE_D1_1 } from "./certified-klondike-d1-1";
+import { CERTIFIED_KLONDIKE_D1_2 } from "./certified-klondike-d1-2";
+import { CERTIFIED_KLONDIKE_D1_3 } from "./certified-klondike-d1-3";
+import { CERTIFIED_KLONDIKE_D1_4 } from "./certified-klondike-d1-4";
+import { CERTIFIED_KLONDIKE_D1_5 } from "./certified-klondike-d1-5";
+import { CERTIFIED_KLONDIKE_D1_6 } from "./certified-klondike-d1-6";
+import { CERTIFIED_KLONDIKE_D1_7 } from "./certified-klondike-d1-7";
+import { CERTIFIED_KLONDIKE_D3_0 } from "./certified-klondike-d3-0";
+import { CERTIFIED_KLONDIKE_D3_1 } from "./certified-klondike-d3-1";
+import { CERTIFIED_KLONDIKE_D3_2 } from "./certified-klondike-d3-2";
+import { CERTIFIED_KLONDIKE_D3_3 } from "./certified-klondike-d3-3";
+import { CERTIFIED_KLONDIKE_D3_4 } from "./certified-klondike-d3-4";
+import { CERTIFIED_KLONDIKE_D3_5 } from "./certified-klondike-d3-5";
+import { CERTIFIED_KLONDIKE_D3_6 } from "./certified-klondike-d3-6";
+import { CERTIFIED_KLONDIKE_D3_7 } from "./certified-klondike-d3-7";
+
+export const CERTIFIED_KLONDIKE_D1: readonly CertifiedEntry[] = [...CERTIFIED_KLONDIKE_D1_0, ...CERTIFIED_KLONDIKE_D1_1, ...CERTIFIED_KLONDIKE_D1_2, ...CERTIFIED_KLONDIKE_D1_3, ...CERTIFIED_KLONDIKE_D1_4, ...CERTIFIED_KLONDIKE_D1_5, ...CERTIFIED_KLONDIKE_D1_6, ...CERTIFIED_KLONDIKE_D1_7];
+export const CERTIFIED_KLONDIKE_D3: readonly CertifiedEntry[] = [...CERTIFIED_KLONDIKE_D3_0, ...CERTIFIED_KLONDIKE_D3_1, ...CERTIFIED_KLONDIKE_D3_2, ...CERTIFIED_KLONDIKE_D3_3, ...CERTIFIED_KLONDIKE_D3_4, ...CERTIFIED_KLONDIKE_D3_5, ...CERTIFIED_KLONDIKE_D3_6, ...CERTIFIED_KLONDIKE_D3_7];

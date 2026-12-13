@@ -1,0 +1,11 @@
+@web-games/solitaire-core verify: klondike-d1  certified  400  mean moves 143
+@web-games/solitaire-core verify: klondike-d3  certified  400  mean moves 128
+@web-games/solitaire-core verify: spider-s1    certified  400  mean moves 111
+@web-games/solitaire-core verify: spider-s2    certified  400  mean moves 142
+@web-games/solitaire-core verify: freecell     certified  400  mean moves 99
+@web-games/solitaire-core verify: spider-s4    certified    0  mean moves 0
+@web-games/solitaire-core verify: daily klondike  365 distinct certified deals over 365 days
+@web-games/solitaire-core verify: daily spider    365 distinct certified deals over 365 days
+@web-games/solitaire-core verify: daily freecell  365 distinct certified deals over 365 days
+@web-games/solitaire-core verify: verify: ok
+@web-games/solitaire-core verify: Exited with code 0
