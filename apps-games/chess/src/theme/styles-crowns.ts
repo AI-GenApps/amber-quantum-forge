@@ -17,6 +17,7 @@ export const crownsCss = `
 .ch-crowns-block { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 4px 0 14px; text-align: center; }
 .ch-crowns-label { margin: 0; font-weight: 700; font-family: var(--wg-font-display); }
 .ch-crowns-reason { margin: 0; font-size: 0.85rem; color: var(--wg-color-text-muted); }
+.ch-crowns-best { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -6px 0 14px; font-size: 0.85rem; color: var(--wg-color-text-muted); }
 .ch-crowns-new { display: inline-block; padding: 2px 10px; border-radius: 999px; border: 1px solid var(--wg-color-accent); color: var(--wg-color-accent); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; }
 .ch-persona-crown { display: inline-flex; margin-top: 2px; }
 @media (prefers-reduced-motion: no-preference) {

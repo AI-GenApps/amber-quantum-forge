@@ -261,6 +261,7 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
         vsAi={vsAi}
         humanWhite={humanWhite}
         opponent={persona?.id ?? null}
+        best={persona ? (save.crowns[persona.id] ?? null) : null}
         names={announced}
         onRematch={rematch}
         onNew={newGame}
