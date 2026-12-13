@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G2-screens-and-board
-status: not-started
+status: done
 commit_scope: element-forge
 depends_on: [element-forge/G1]
 estimate: XL

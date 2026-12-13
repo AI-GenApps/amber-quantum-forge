@@ -69,16 +69,58 @@ Classic forge (endless), Daily Forge (seeded board, leaderboard), Collection boo
 
 ## Controls
 
-Swipe or arrow keys or WASD.
+Swipe or arrow keys or WASD. Undo with the button or Z or U (classic only).
 
 ## Daily board and leaderboard
 
 One shared board and catalyst schedule per UTC day; one score per player per day; the server replays the move list. The score is always computed by the server from the replay, never trusted from the client.
 A result is accepted for today's UTC date and the day before.
 
+## App (G2, offline client)
+
+Screens (kit router, `apps-games/element-forge/src`): home, game (classic and daily), daily, collection book, statistics, settings,
+how to play, credits; the first-launch introduction is a three-card sheet over home.
+
+| Screen | What it does |
+|---|---|
+| Home | Continue game (score and moves of the stored run), New game (asks first when a run exists, the old run counts as played), Daily forge (state: waiting, in progress, done with score), Collection book (found of 12), Statistics, How to play, Settings, Credits |
+| Game | Score, best (max of the profile best and the live score), moves, catalyst meter ("Catalyst in N moves", a bar, and a lit state while a catalyst is on the board), the 4x4 board, Undo (3 in classic, none in daily), menu (resume, how to play, settings, end this game, home) |
+| Result sheet | Best element reached, score, moves, elements found this game, new best, share, play again (classic) or home |
+| Win sheet | Shown once when the Forge Heart is forged; "Keep forging" continues |
+| Daily | UTC date, rules, play or resume button, or the result of the day's attempt (with "view the final board", read only), streak, best streak, boards played, best daily score |
+| Collection book | 12 materials plus the catalyst; unknown entries are silhouettes with "???" and no blurb |
+| Statistics | Best score, highest element, games, total moves, merges, catalysts used, Forge Hearts forged, elements found |
+| Settings | Sound effects, vibration, reduce motion, high contrast, colour-blind friendly tiles; Help links; an "Account" card is hidden until `AppEnv.AccountEntry` is provided (the G4 seam) |
+
+Input: swipe on the board (pointer events, a move fires as soon as the drag passes 24 px; the longer axis wins, an exact tie counts as vertical),
+arrow keys or W A S D, Z or U to undo. Keys are ignored while a dialog is open or an input has focus. A swipe that moves nothing is not a move.
+
+Daily rules in the app: the board is `core.dailySeed(<UTC date>)`, one attempt per UTC day, no undo, leaving mid-game keeps the attempt (resume),
+"End this game" uses the day up. Starting the daily twice returns the stored attempt. The streak counts days with a finished or ended daily;
+it lapses after a skipped day. The stored `run.moves` of a finished daily is the `core.encodeMoves` string G4 submits to the leaderboard.
+
+Save: the app save (`element-forge.app` in kit storage, version 1) holds `profile` (the core `Save`, what cloud sync merges), `stats`, the classic run,
+today's daily attempt, the streak and the onboarded flag. A run is stored as `{ seed, moves (encodeMoves), undosLeft }` and resumed by replaying the moves
+with the core, so a reload restores board, score, moves and the remaining undos (and the last three boards for undo). Damaged parts are dropped, a damaged profile
+starts fresh and keeps a `.corrupt` backup. Settings live in `element-forge.settings` (kit) and `element-forge.prefs` (colour-blind switch).
+
 ## Look and feel
 
 Palette and theme: Original molten orange, charcoal and glass-blue; materials drawn as small illustrated objects (no numbers copied from any existing game).
+
+Tiles: each material is a code-drawn SVG object on a tinted, glossy tile (pebble, sand dune, glass pane, lens, prism with a spectrum, crystal, geode, sapphire,
+starglass star, moonstone, sunstone, Forge Heart); the catalyst is a spark with a dashed blue ring and a pulsing halo. Art slots (`src/art/slots.ts`) take generated
+images from G5 and fall back to the drawings when a slot has no file.
+
+Motion (CSS only, off when reduced motion is on, by the in-app switch or the system setting): tiles slide in 120 ms, a merge pops the new tile with a bright flash,
+an ember spark burst and a ring (glass-blue sparks when a catalyst caused it), spawns pop in, the result sheet drifts embers upwards.
+
+Accessibility: live region announces each move, merge, spawn, discovery and the end; every tile has a label ("Glass, row 2, column 3"); colour-blind mode swaps the
+palette (Okabe-Ito based, no two neighbours alike in lightness) and prints the element name on every tile; high contrast swaps the interface to black, white and yellow;
+all text is at least 4.5:1 (asserted by `test/theme.test.ts`, measured in a browser by the G2 evidence script); targets are 48 px or larger.
+
+Layout: mobile-first column (max 560 px), the board is sized to the viewport (`--board-size`), a two-column game screen from 900 px wide and in short landscape,
+safe-area insets from the kit screen. The kit portrait lock stays on devices.
 
 Celebrations (merge pops, milestones, game over) are original effects drawn in code, not copies of any existing game.
 

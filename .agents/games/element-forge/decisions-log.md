@@ -35,3 +35,21 @@ See the table in [`product.md`](product.md) (O1 to O8).
 | D17 | Difficulty probe (corner-bot, 30 seeds): games last 115 to 447 moves and reach Geode to Starglass (tier 5 to 8) with about 10 catalysts per game; reaching the Forge Heart needs deliberate play and catalysts | Tuning stays open for G3 if play-testing says the win is out of reach; the lever is `CATALYST_EVERY` in `elements.ts` |
 
 Store names: three original proposals are in [`open-questions.md`](open-questions.md) (Q1).
+
+## 2026-12-13 — milestone G2 (offline client)
+
+| # | Decision | Rationale |
+|---|---|---|
+| D18 | The daily board is keyed by the **UTC** date (`utcToday`), not the device date | The core's `dailySeed(utcDate)` and the leaderboard window are UTC; one key everywhere means the board a player sees is the board the server will replay |
+| D19 | The daily board has no undo (classic keeps 3) and "End this game" uses the day up | "One attempt per day": undo plus a reload would let a player retry a move. Undo is not part of a replay, so the leaderboard is unaffected either way |
+| D20 | A run is stored as `{ seed, moves, undosLeft }` and resumed by replaying the moves with the core | The core is deterministic, one character per move keeps the save tiny, and a corrupt run is detected because it must replay validly |
+| D21 | The collection book (`profile.book`) is updated after every move, the rest of the profile (best, games, catalysts) when a game ends or is abandoned | A found element should never be lost to a closed tab; `recordGame` ORs the same mask later, so nothing counts twice |
+| D22 | "New game" while a run exists asks first and counts the old run as played; the home screen never holds two classic runs | Abandoned games stay visible in statistics, and one stored run keeps resume simple |
+| D23 | Colour-blind friendly tiles are a separate switch from high contrast (kit has only `highContrast`); it is stored in `element-forge.prefs` | The kit settings schema is fixed; the two switches combine (high-contrast interface with colour-blind tiles) |
+| D24 | Colour-blind mode prints the element name on each tile and uses an Okabe-Ito based palette; the normal palette relies on the drawn objects, never on colour alone | Tier must be readable without hue; no numbers are used (a number on a tile would make the chain read like a number game) |
+| D25 | Sounds are synthesised with Web Audio (`feedback/sfx.ts`), no audio files; haptics use the kit driver (light on a merge, medium for tier 5 and up, success on a discovery, error at the end) | No licences to track; G3 can add music or samples later through the same `Feedback` |
+| D26 | Fonts: system stacks only in G2 (`ui-rounded`, Avenir Next, Trebuchet, system-ui) | Bundled OFL fonts and their `OFL.txt` are a G5 (brand) decision; every text colour pair is already contrast-tested |
+| D27 | The first-launch introduction is a modal sheet over home, not a route | The home screen (and its single `h1`) is always there, back handling and focus come from the kit sheet |
+| D28 | The "Account" card in settings renders only when `AppEnv.AccountEntry` is set; G2 never sets it | A clean seam for G4; offline builds show nothing |
+| D29 | Tile art slots (`src/art/slots.ts`, `TILE_ART_FILES`) are empty; every tile is drawn in code | G5 drops files into `public/art/tiles/` and lists them; a broken image falls back to the drawing |
+| D30 | The result sheet shows "elements found this game" (popcount of `State.discovered`) instead of a list of new book entries | It is exact after a resume; the "new in your book" moment is the toast during play |

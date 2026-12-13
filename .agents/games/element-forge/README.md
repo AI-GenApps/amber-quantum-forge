@@ -23,11 +23,11 @@ decision or number change is updated here in the same commit as the code. Eviden
 | Capacitor | appId `app.w3dev.elementforge`, appName `Element Forge`, webDir `dist`, portrait, dev port 4035 |
 | Stack | TypeScript 5.9.3, Preact 11.0.1, Vite 8.3.4, Vitest 5.0.5, Capacitor 8.5.3; DOM, SVG and Canvas 2D; no game engine |
 | Modes | Classic forge (endless), Daily Forge (seeded board, leaderboard), Collection book. |
-| Controls | Swipe or arrow keys or WASD. |
+| Controls | Swipe or arrow keys or WASD; Z or U undoes (classic). |
 | Core contract | Implements `GameCore` from `@web-games/arcade-contract`: seeded, pure, replayable; `GAME_ID = "element-forge"` |
 | Online | Firebase guest, Apple and Google linking, cloud save sync, daily leaderboard (server replays the move list), account deletion; hidden without env config |
 | Monetization | None: no ads, no IAP, no analytics |
-| Status | Milestone G1 done: real headless core (rules, chain, catalyst, book, save v2, replay, undo); screens still the B1 boot screen; see [`tasks/epics/29-merge-games/element-forge/STATUS.md`](../../../tasks/epics/29-merge-games/element-forge/STATUS.md) |
+| Status | Milestone G2 done: full offline client (home, classic and daily game, collection book, statistics, settings, how to play, credits, onboarding, save and resume, undo, reduced motion, high contrast, colour-blind tiles); online UI is a hidden seam for G4; see [`tasks/epics/29-merge-games/element-forge/STATUS.md`](../../../tasks/epics/29-merge-games/element-forge/STATUS.md) |
 | Epic | [`tasks/epics/29-merge-games`](../../../tasks/epics/29-merge-games/STATUS.md) |
 
 Sibling games in the epic:

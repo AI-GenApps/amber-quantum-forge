@@ -31,6 +31,21 @@ Art motif for prompts: a glossy ember-orange tile with a small crystal facet.
 | `daily-medallion` | Daily medallion | 512x512 | transparent | planned (G5) |
 | `feature-graphic` | Store feature graphic | 1024x500 | opaque | planned (G5) |
 
+## Code-drawn art (G2)
+
+| What | Path |
+|---|---|
+| 12 tile drawings and the catalyst (SVG, 64 box) | `apps-games/element-forge/src/art/drawings.tsx` |
+| Slot registry (bundled files, empty until G5) | `apps-games/element-forge/src/art/slots.ts` |
+| Tile component with image-then-drawing fallback | `apps-games/element-forge/src/art/TileArt.tsx` |
+| Palettes (normal, high contrast, colour-blind) | `apps-games/element-forge/src/theme/palette.ts` |
+
 ## Fonts and audio
 
-TBD in G2 and G3: OFL fonts bundled as woff2 with their `OFL.txt`; audio CC0 only, source URL, licence and SHA-256 recorded here.
+Fonts: system stacks in G2 (decision D26). Audio: synthesised in code (`src/feedback/sfx.ts`), no files and no licences (D25).
+If G3 or G5 bundles OFL fonts or CC0 audio: record the source URL, licence and SHA-256 here.
+
+## Evidence
+
+`.agents/resources/2026-12-13/merge-games/element-forge/G2/`: `browser-check.mjs` (the real-browser script), `browser-check-report.json`
+(283 checks: overflow, 44 px targets, text contrast, board fit, play, swipe, undo, reload resume, daily one attempt, reduced motion, no external requests) and `shots/`.

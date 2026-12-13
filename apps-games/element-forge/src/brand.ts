@@ -2,4 +2,4 @@
 export const GAME_TITLE = "Element Forge";
 export const GAME_TAGLINE = "Forge twelve materials from pebble to prism";
 export const GAME_ACCENT = "#FF7A45";
-export const GAME_BACKGROUND = "#2A1410";
+export const GAME_BACKGROUND = "#1E1B1A";
