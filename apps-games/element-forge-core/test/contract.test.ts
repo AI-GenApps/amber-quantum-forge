@@ -1,39 +1,23 @@
 import { checkCoreContract } from "@web-games/arcade-contract";
 import { describe, expect, it } from "vitest";
-import { core, dailySeed, GAME_ID, SAVE_VERSION, version } from "../src/index";
+import { core, GAME_ID, SAVE_VERSION, version } from "../src/index";
 
-describe("element-forge core stub", () => {
+describe("element-forge core and the arcade contract", () => {
   it("has the game id and a semver version", () => {
     expect(GAME_ID).toBe("element-forge");
     expect(core.gameId).toBe(GAME_ID);
     expect(core.saveVersion).toBe(SAVE_VERSION);
+    expect(core.dailyOptions).toEqual({});
     expect(version).toMatch(/^\d+\.\d+\.\d+$/);
   });
 
-  it("satisfies the arcade contract", () => {
-    expect(checkCoreContract(core)).toEqual([]);
-    expect(checkCoreContract(core, { seed: 987654 })).toEqual([]);
-  });
-
-  it("replays a finished game and refuses a tampered one", () => {
-    let state = core.newGame(5);
-    const moves: number[] = [];
-    while (!core.isOver(state)) {
-      const move = core.legalMoves(state)[0] as number;
-      state = core.applyMove(state, move).state;
-      moves.push(move);
+  it("passes the shared conformance check on 40 seeds", () => {
+    for (let seed = 1; seed <= 40; seed += 1) {
+      expect(checkCoreContract(core, { seed, maxMoves: 2000 })).toEqual([]);
     }
-    expect(core.replay(5, moves)).toMatchObject({
-      valid: true,
-      finished: true,
-      score: core.scoreOf(state),
-    });
-    expect(core.replay(5, [...moves, 0]).valid).toBe(false);
-    expect(core.replay(5, [99]).valid).toBe(false);
-  });
-
-  it("derives one daily seed per date", () => {
-    expect(dailySeed("2026-12-13")).toBe(core.dailySeed("2026-12-13"));
-    expect(dailySeed("2026-12-13")).not.toBe(dailySeed("2026-12-14"));
+    expect(checkCoreContract(core, { seed: 987654 })).toEqual([]);
+    expect(checkCoreContract(core, { seed: core.dailySeed("2026-12-13"), maxMoves: 2000 })).toEqual(
+      [],
+    );
   });
 });

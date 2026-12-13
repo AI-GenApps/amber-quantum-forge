@@ -17,16 +17,51 @@ A sliding-merge game where tiles are materials, not numbers: pebbles become sand
 | O7 | Brand: three original store names are proposed; the working name lives only in `apps-games/element-forge/src/brand.ts`; the owner confirms the name at the approval gate |
 | O8 | TestFlight upload only in mode `testflight` after the owner approves; in build mode nothing is uploaded and no Apple or Firebase resources are created |
 
-## Rules (design of record, G1 may refine and must log any change in `decisions-log.md`)
+## Rules (final, implemented in `apps-games/element-forge-core`, G1)
 
-1. Board 4x4. Tiles are an original chain of 12 materials (e.g. pebble, sand, glass, lens, prism, crystal ...); G1 finalises the chain and names.
-2. Slide and merge like the classic: equal materials merge into the next material once per swipe; one seeded spawn per move.
-3. Collection book: every material discovered for the first time is recorded in the save.
-4. Catalyst: a seeded catalyst tile appears every 25 moves; merging any tile with the catalyst upgrades it one tier.
-5. Game over when no legal move exists.
+Every number below is data in `apps-games/element-forge-core/src/elements.ts` and asserted by tests. A change is a new entry in `decisions-log.md`.
 
-Core contract: every move is serialisable (`direction 0..3 (up, right, down, left)`); `applyMove` is pure; the game is fully
-determined by `(seed, options, moves)`, which is what the server replays.
+1. **Board** 4x4, row-major cells 0..15. Cell value: 0 empty, 1..12 a material (tier + 1), 13 a catalyst.
+2. **Moves** four swipes: `0` up, `1` right, `2` down, `3` left (arrow keys or WASD in the app). A swipe that moves or merges nothing is illegal (`IllegalMoveError`). A swipe changes the board if and only if it is legal.
+3. **The chain** (tier 0 to 11, names and order are data, no numbers on tiles):
+
+| Tier | Id | Name | Blurb | Points when forged |
+|---|---|---|---|---|
+| 0 | `pebble` | Pebble | A river-worn stone, the first spark of the forge. | 0 (only spawns) |
+| 1 | `sand` | Sand | Two pebbles ground to a warm, fine grain. | 10 |
+| 2 | `glass` | Glass | Sand melted clear in the first furnace. | 30 |
+| 3 | `lens` | Lens | Glass ground and polished to bend the light. | 60 |
+| 4 | `prism` | Prism | A lens cut to split daylight into colour. | 100 |
+| 5 | `crystal` | Crystal | A prism grown cold and perfect over a long night. | 150 |
+| 6 | `geode` | Geode | A plain stone cracked open on a glittering heart. | 210 |
+| 7 | `sapphire` | Sapphire | Deep blue, cut from the heart of a geode. | 280 |
+| 8 | `starglass` | Starglass | Glass that remembers every star it has caught. | 360 |
+| 9 | `moonstone` | Moonstone | Pale, cool and quietly glowing. | 450 |
+| 10 | `sunstone` | Sunstone | A stone that keeps the warmth of a whole summer. | 550 |
+| 11 | `forge-heart` | Forge Heart | The ember at the centre of every forge. | 660 |
+
+   Points for tier `t >= 1` are `5 * t * (t + 1)`.
+4. **Slide and merge** all tiles slide as far as they can toward the swiped edge. Two neighbouring equal materials (gaps ignored) merge into the next material. Each tile takes part in at most one merge per swipe; pairs form starting at the edge the tiles slide to (`[1,1,1,0]` swiped left gives `[2,1,0,0]`, swiped right `[0,0,1,2]`). Two Forge Hearts do not merge. Score of a swipe is the sum of the points of every forged material.
+5. **Spawn** after every legal swipe exactly one tile spawns on a seeded empty cell: a Pebble, or a Sand with probability 1 in 10 (`SAND_ONE_IN`). Draw order from the seeded generator (mulberry32 of `@web-games/arcade-contract`): cell first, then material. A new game starts with two spawns and move number 0.
+6. **Catalyst** instead of a material, the spawn after every 25th move (moves 25, 50, 75 ...) is a catalyst tile on a seeded empty cell (one draw, the cell). A catalyst is a movable tile with no tier:
+   - Swiping a catalyst against any material (either order, any distance) merges them: the material is upgraded one tier, the catalyst is consumed, the points of the new tier are awarded. It counts as that tile's merge for the swipe (no second merge).
+   - A catalyst against a Forge Heart is consumed, the Forge Heart stays, and `CATALYST_CAP_BONUS = 50` points are awarded.
+   - Two catalysts never merge; an unused catalyst stays (and blocks like any unequal tile) until a material touches it. Several can be on the board.
+   - Full board: a legal swipe always frees at least one cell (a slide keeps the tile count, a merge lowers it), so the spawn, catalyst included, always has a cell. A board that is full but has a merge available is not over.
+7. **Collection book** every material forged or spawned for the first time is a discovery. `State.discovered` is a 12-bit mask of the game; the profile `Save.book` is the OR over all games (`recordGame`). Discoveries are announced with a `discover` event the first time a tier appears in a game; the UI compares with `Save.book` (`newDiscoveries`) to celebrate book entries.
+8. **Win** forging a Forge Heart (tier 11) wins the run (`win` event once, `hasWon`); play continues.
+9. **Game over** no swipe changes the board (`legalMoves` empty, `over` event on the move that causes it). The move list of a finished game is what the daily leaderboard accepts.
+10. **Undo** is client side only (`startRun`, `playMove`, `undoMove`): 3 undos per game (`UNDO_LIMIT`), the undone move leaves the move list, so a replay never contains it.
+
+Headline numbers of the contract: `score` is the score above, `best` is the highest tier reached (0..11).
+
+Core contract: every move is `direction 0..3`; `applyMove` is pure and immutable; the game is fully determined by `(seed, moves)`
+(`dailyOptions` is `{}`), which is what the server replays. Encoded moves cost one character per swipe (`encodeMoves`).
+
+### Save (version 2)
+
+`{ version: 2, best, bestTier, games, book, catalysts }`: best score, highest tier ever, games played, collection-book mask, catalysts merged.
+`validateSave` migrates version 1 (the B1 stub `{ version: 1, best }`), rejects anything malformed and never throws. `mergeSaves(local, cloud)` keeps the maximum of every counter and ORs the books, so cloud sync never loses progress.
 
 ## Modes
 

@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G1-core-and-rules
-status: not-started
+status: done
 commit_scope: element-forge
 depends_on: [B1]
 estimate: XL

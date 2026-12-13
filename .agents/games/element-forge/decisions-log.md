@@ -14,3 +14,24 @@ See the table in [`product.md`](product.md) (O1 to O8).
 | D1 | Working name "Element Forge", slug `element-forge`, registry id `element_forge`, appId `app.w3dev.elementforge`, dev port 4035 | Fixed by the epic brief; the name is read only from `apps-games/element-forge/src/brand.ts` |
 | D2 | The core is a stub implementing the full `GameCore` contract so the server, app and tests can be wired in parallel | Later milestones replace the stub without changing the surface |
 | D3 | The `GAME_ID` is the slug `element-forge` (also the API path segment and the daily seed namespace) | One id everywhere |
+
+## 2026-12-13 — milestone G1 (headless core)
+
+| # | Decision | Rationale |
+|---|---|---|
+| D4 | The chain is Pebble, Sand, Glass, Lens, Prism, Crystal, Geode, Sapphire, Starglass, Moonstone, Sunstone, Forge Heart (12 tiers, slugs in `product.md`), stored as data in `src/elements.ts` | Continues the pitch's pebble to crystal run with a plain-stone-to-gem arc that is easy to draw as small illustrated objects; no number is shown on a tile and no name or order is borrowed from an existing game |
+| D5 | Cell encoding: 0 empty, 1..12 material (tier + 1), 13 catalyst; moves are directions 0 up, 1 right, 2 down, 3 left | Plain JSON states, one character per move in `encodeMoves`; the catalyst needs no extra state |
+| D6 | Pairs merge starting at the edge tiles slide to, once per tile per swipe; two Forge Hearts do not merge | Standard predictable merge order; a capped chain keeps tiers inside the 12 element bits of the book |
+| D7 | Points to forge tier `t` are `5 * t * (t + 1)` (10, 30, 60 ... 660); a pebble is worth 0 because it is never forged | Rises faster than the tier count so deep merges matter, but stays small enough for a leaderboard; a table in data, not a formula in code |
+| D8 | Spawn: one per legal move, a Sand 1 time in 10 (`SAND_ONE_IN`) else a Pebble; the cell is drawn first, then the material | Classic pace, seeded and fully replayable |
+| D9 | Catalyst cadence: the spawn after moves 25, 50, 75 ... is the catalyst and replaces that move's material spawn (still exactly one spawn per move) | Matches "appears every 25 moves" without a second spawn that could overfill the board |
+| D10 | Catalyst rule: it merges with any material (upgrade one tier, catalyst consumed, points of the new tier), counts as that tile's merge of the swipe, never merges with another catalyst; against a Forge Heart it is consumed for a flat 50 points and the tile stays | Upgrade capped at the last material as the epic brief says; consuming it keeps a stuck catalyst from clogging the endgame |
+| D11 | Full board and catalyst: a legal swipe always frees a cell, so the spawn always has room; no special case is needed. A full board with a merge available is not game over | Proved by the property tests (one spawn per move over 480+ games) |
+| D12 | Win = forging the Forge Heart (once, `win` event); play continues. `best` of the contract is the highest tier reached | The endless mode keeps scoring; tier is the second leaderboard number |
+| D13 | Collection book: `State.discovered` (per game) and `Save.book` (profile) are 12-bit masks; `recordGame` ORs them, `newDiscoveries` tells the UI which are new | Masks merge trivially for cloud sync and cost nothing in JSON |
+| D14 | `SAVE_VERSION` is 2: `{ best, bestTier, games, book, catalysts }`; v1 (B1 stub, `{ best }`) migrates through `SAVE_MIGRATIONS[1]`; `mergeSaves` takes the max of counters and ORs the book | Satisfies the contract's migration hook; conflict resolution never loses progress |
+| D15 | Undo is a client-side `Run` (`startRun`, `playMove`, `undoMove`), 3 per game, past states kept in memory; `Run.moves` only holds standing moves | The contract has no undo; replays must never contain undone moves. Undo cannot re-roll a spawn: the same state always yields the same spawn |
+| D16 | Daily board: `dailySeed(date)` = FNV of `element-forge:daily:<date>`, no options; the leaderboard ranks the replayed score, `dailyRequiresFinish` stays true (a game is finished when no swipe is left) | Fixed by the arcade API; a finished game is long enough that it cannot be faked by stopping early |
+| D17 | Difficulty probe (corner-bot, 30 seeds): games last 115 to 447 moves and reach Geode to Starglass (tier 5 to 8) with about 10 catalysts per game; reaching the Forge Heart needs deliberate play and catalysts | Tuning stays open for G3 if play-testing says the win is out of reach; the lever is `CATALYST_EVERY` in `elements.ts` |
+
+Store names: three original proposals are in [`open-questions.md`](open-questions.md) (Q1).
