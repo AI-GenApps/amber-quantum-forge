@@ -43,7 +43,9 @@ export function ResultSheet({
         </div>
         <Swatch tier={result.tier} />
         <p>{t("game.reached", { name: ELEMENTS[result.tier]?.name ?? "" })}</p>
-        <p class="ef-result__score">{t("game.finalScore", { score: result.score })}</p>
+        <p class="ef-result__score" data-result-score="true">
+          {t("game.finalScore", { score: result.score })}
+        </p>
         <p class="ef-muted">{t("game.finalMoves", { moves: result.moves })}</p>
         <p class="ef-muted">
           {t("game.foundCount", { count: result.found, total: ELEMENT_COUNT })}

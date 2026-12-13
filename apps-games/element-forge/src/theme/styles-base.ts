@@ -12,7 +12,7 @@ export const baseCss = `
 .ef-bar h1 { flex: 1; min-width: 0; margin: 0; font-family: var(--wg-font-display); font-size: 1.3rem; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
 .ef-bar__spacer { width: 48px; flex: none; }
 .ef-title { margin: 0; font-family: var(--wg-font-display); font-size: clamp(2rem, 9vw, 3rem); line-height: 1.05; letter-spacing: 0.01em; color: var(--wg-color-accent); text-align: center; }
-.ef-tagline { margin: 4px 0 0; text-align: center; color: var(--wg-color-text-muted); }
+.ef-tagline { margin: 4px 0 0; text-align: center; text-wrap: balance; color: var(--wg-color-text-muted); }
 .ef-h2 { margin: 0 0 4px; font-family: var(--wg-font-display); font-size: 1.1rem; }
 .ef-body { margin: 0; }
 .ef-muted { color: var(--wg-color-text-muted); }

@@ -1,6 +1,6 @@
 # Epic 29 — Element Forge
 
-Status: art (workflow milestone G3: generated art, see `.agents/games/element-forge/assets-index.md`) integrated, pending review; G1 core done; G2 offline client done (screens, board, input, save and resume, daily, settings, a11y), pending review
+Status: Playwright web tests (workflow milestone G5, `apps-games/element-forge/e2e`, phone and desktop, evidence in `.agents/resources/2026-12-13/merge-games/element-forge/G5/`) done, pending review; art (workflow milestone G3: generated art, see `.agents/games/element-forge/assets-index.md`) integrated, pending review; G1 core done; G2 offline client done (screens, board, input, save and resume, daily, settings, a11y), pending review
 
 Branch `feat/merge-games/element-forge`, PR stacked on the base. Registry id `element_forge`, bundle `app.w3dev.elementforge`, dev port 4035.
 Knowledge base: [`.agents/games/element-forge/README.md`](../../../../.agents/games/element-forge/README.md).

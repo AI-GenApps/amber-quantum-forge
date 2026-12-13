@@ -79,3 +79,15 @@ Store names: three original proposals are in [`open-questions.md`](open-question
 | D44 | The credits privacy line switches to a version that mentions optional sign-in when online is configured | "Your progress stays on this device" would be untrue once a cloud save exists |
 | D45 | Tests inject a fake `fetch`, a fake Firebase identity and a fake linker (`test/helpers/fakeApi.ts`) and default `onlineEnv` to `{}`; no real Firebase project is used and a developer's `.env.local` cannot change test results | Deterministic, offline, no secrets |
 
+## 2026-12-13 — milestone G5 (Playwright web tests)
+
+| # | Decision | Rationale |
+|---|---|---|
+| D46 | The browser suite (`apps-games/element-forge/e2e`, 33 tests in two projects: phone 390x844 and desktop 1280x800) runs against Vite on 4035 and the arcade dev server on 4135 with fake auth; nothing remote is touched | Same shape as chess and the other merge games; ports follow the `40xx`/`41xx` pairing |
+| D47 | The bot (`e2e/bot.ts`) rebuilds a core `State` from the DOM (`data-tile`, `data-cell`, `data-tier`) and picks moves with a two-move look-ahead over the real core; policies `lookahead`, `naive`, `weak`. Input is a real key press (desktop) or a mouse drag across the board (phone) | The page and the rules are checked against each other on every move; the same seed gives the same game |
+| D48 | Test hooks added to `src`: `data-tile`/`data-cell` on tiles, `data-stat` on the HUD and the statistics rows, `data-entry` on home entries, `data-daily-*` on the daily screen, `data-result-score` on the result sheet | Stable selectors that do not depend on copy |
+| D49 | The home screen shows the key art banner and the daily screen shows the medallion (`ArtImage`, with the plain surface as fallback); wide screens (600 px and up) centre bottom sheets at 480 px | The G3 art was generated but not placed on any screen (open question Q2); full-width sheets looked broken on desktop |
+| D50 | Tagline is now "Twelve materials, one Forge Heart" (was "Forge twelve materials from pebble to prism", but the chain ends at the Forge Heart, not at the prism); `text-wrap: balance` on the tagline | Copy bug found in the first screenshot review |
+| D51 | A daily board that is ended early ("End this game") uses the day's attempt but is not ranked: the server only accepts finished boards (`dailyRequiresFinish`) and the client drops the rejected result. The suite asserts this | Documents the behaviour; the "End this game" confirmation already says the board counts as played |
+| D52 | Keys pressed in the first frames after a screen opens can be ignored (Preact runs effects after the next paint), so the bot lets two frames and 120 ms pass before its first move | A harness timing detail, not reachable by a person |
+

@@ -11,9 +11,17 @@ import { t } from "../strings";
 import { EndSheet, MenuSheet, ResultSheet, WinSheet } from "./GameSheets";
 import { useGameController } from "./useGameController";
 
-function Stat({ label, value }: { readonly label: string; readonly value: number }) {
+function Stat({
+  id,
+  label,
+  value,
+}: {
+  readonly id: string;
+  readonly label: string;
+  readonly value: number;
+}) {
   return (
-    <div class="ef-stat">
+    <div class="ef-stat" data-stat={id}>
       <span class="ef-stat__label">{label}</span>
       <span class="ef-stat__value">{value}</span>
     </div>
@@ -62,9 +70,9 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
         />
         <div class="ef-game__body">
           <div class="ef-hud">
-            <Stat label={t("game.score")} value={state.score} />
-            <Stat label={t("game.best")} value={game.best} />
-            <Stat label={t("game.moves")} value={game.session.run.moves.length} />
+            <Stat id="score" label={t("game.score")} value={state.score} />
+            <Stat id="best" label={t("game.best")} value={game.best} />
+            <Stat id="moves" label={t("game.moves")} value={game.session.run.moves.length} />
           </div>
           <div class="ef-meter" data-live={game.catalystOnBoard ? "true" : "false"}>
             <p>{meter}</p>

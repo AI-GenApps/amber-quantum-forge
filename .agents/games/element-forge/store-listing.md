@@ -23,7 +23,7 @@ Play: Games > Puzzle. App Store: primary Games, subgenre Puzzle, secondary Board
 
 ```text
 short-description
-TBD in G6 (tagline: Forge twelve materials from pebble to prism).
+TBD in G6 (tagline: Twelve materials, one Forge Heart).
 ```
 
 ## Subtitle (App Store, 30 max)

@@ -47,8 +47,13 @@ export const screenCss = `
 .ef-embers { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .ef-embers i { position: absolute; bottom: 0; left: calc(var(--x) * 1%); width: 6px; height: 6px; border-radius: 50%; background: #ffb14a; box-shadow: 0 0 8px #ff7a45; opacity: 0; animation: ef-ember 1800ms calc(var(--x) * 18ms) ease-out infinite; }
 @keyframes ef-ember { 0% { opacity: 0; transform: translateY(0); } 20% { opacity: 1; } 100% { opacity: 0; transform: translateY(-120px); } }
+.ef-keyart { margin: 0; border-radius: var(--wg-radius-md); overflow: hidden; border: 2px solid var(--wg-color-border); box-shadow: var(--wg-shadow-raised); aspect-ratio: 16 / 7; }
+.ef-keyart:empty { display: none; }
+.ef-keyart img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 88%; }
+.ef-medallion { width: 96px; height: 96px; align-self: center; }
 .ef-hero { display: flex; justify-content: center; gap: 6px; padding: 8px 0; }
 .ef-hero .ef-swatch { width: 52px; height: 52px; }
+@media (min-width: 600px) { .ef-app .wg-overlay--sheet { justify-content: center; align-items: center; padding: 16px; } .ef-app .wg-overlay--sheet .wg-sheet { max-width: 480px; border-radius: var(--wg-radius-lg); } }
 @media (min-width: 768px) { .ef-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } .ef-col { max-width: 640px; } }
 @media (min-width: 900px) and (min-height: 560px) {
   .ef-game .ef-col { max-width: 1040px; }

@@ -37,6 +37,8 @@ function Tile({ tile, showNames }: { readonly tile: TileView; readonly showNames
   return (
     <div
       class="ef-tile"
+      data-tile="true"
+      data-cell={tile.cell}
       data-tier={catalyst ? "catalyst" : tier}
       data-entrance={tile.entrance}
       data-absorbed={tile.absorbed ? "true" : "false"}
