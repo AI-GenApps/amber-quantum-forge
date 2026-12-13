@@ -1,3 +1,5 @@
+import { evalBarCss } from "./styles-evalbar";
+
 /**
  * Game screen layout. Phones stack the player panels around the board; from 900 px wide in landscape the board
  * takes the left column (sized to the viewport height) and the players, moves and tools the right.
@@ -72,4 +74,4 @@ export const gameCss = `
   .ch-tool { min-height: 60px; font-size: 0.78rem; }
 }
 @media (min-width: 600px) and (max-width: 899px), (min-width: 900px) and (max-aspect-ratio: 1/1) { .ch-game { --ch-panel-h: 68px; --ch-chrome: calc(env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px) + 440px); } .ch-game .ch-board-frame { --ch-frame-pad: 8px; } }
-`;
+${evalBarCss}`;

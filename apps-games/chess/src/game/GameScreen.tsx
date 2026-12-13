@@ -12,8 +12,10 @@ import { useEffect, useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { useSave, useSettingsView } from "../app/hooks";
 import type { GameRoute } from "../app/routes";
+import { EvalBar } from "../board/EvalBar";
 import { PlayBoard } from "../board/PlayBoard";
 import { resolveBoardStyle } from "../board/themes";
+import { useEvaluation } from "../board/useEvaluation";
 import { Backdrop } from "../components/Backdrop";
 import { Icon } from "../components/icons";
 import { t } from "../strings";
@@ -54,6 +56,8 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
   const flipped = bottom === BLACK;
   const finishedNow = view.finished !== null;
   const boardHidden = view.paused && pending === null && !finishedNow;
+  // Only this offline screen shows the bar: online games render OnlineGameScreen and never get one.
+  const evaluation = useEvaluation(view, settings.showEvalBar);
 
   useEffect(() => {
     if (finishedNow) setResultOpen(true);
@@ -118,6 +122,24 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
     />
   );
 
+  const board = boardHidden ? (
+    <PausedBoard onResume={() => controller.resume()} />
+  ) : (
+    <PlayBoard
+      position={view.position}
+      legal={confirm ? [] : view.legal}
+      selectableColor={view.interactive && !confirm ? view.turn : null}
+      flipped={flipped}
+      lastMove={view.lastMove}
+      checkSquare={view.checkSquare}
+      hintFrom={arrow ? arrow.from : null}
+      hintArrow={arrow}
+      slide={view.slide}
+      resetKey={`${view.sans.length}:${view.resetKey}`}
+      onMove={onMove}
+    />
+  );
+
   return (
     <Screen name="game" class="ch-screen ch-game">
       <Backdrop slot="backdrop-parlor" />
@@ -132,22 +154,13 @@ export function GameScreen({ route }: { readonly route: GameRoute }) {
           </IconButton>
         </header>
         {panel("top", top)}
-        {boardHidden ? (
-          <PausedBoard onResume={() => controller.resume()} />
+        {evaluation === null ? (
+          board
         ) : (
-          <PlayBoard
-            position={view.position}
-            legal={confirm ? [] : view.legal}
-            selectableColor={view.interactive && !confirm ? view.turn : null}
-            flipped={flipped}
-            lastMove={view.lastMove}
-            checkSquare={view.checkSquare}
-            hintFrom={arrow ? arrow.from : null}
-            hintArrow={arrow}
-            slide={view.slide}
-            resetKey={`${view.sans.length}:${view.resetKey}`}
-            onMove={onMove}
-          />
+          <div class="ch-board-row" data-eval-row="true">
+            <EvalBar display={evaluation} flipped={flipped} />
+            {board}
+          </div>
         )}
         {panel("bottom", bottom)}
         <div class="ch-game-status">

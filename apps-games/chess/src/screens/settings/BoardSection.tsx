@@ -6,7 +6,13 @@ import type { SaveSettings } from "../../save/types";
 import { t } from "../../strings";
 import { Picker } from "./SettingsPickers";
 
-type GameKey = "showLegalMoves" | "showCoordinates" | "flipBoard" | "confirmMoves" | "autoQueen";
+type GameKey =
+  | "showLegalMoves"
+  | "showCoordinates"
+  | "flipBoard"
+  | "confirmMoves"
+  | "autoQueen"
+  | "showEvalBar";
 
 const GAME_ROWS: ReadonlyArray<
   readonly [
@@ -17,6 +23,7 @@ const GAME_ROWS: ReadonlyArray<
       | "settings.flip"
       | "settings.confirmMoves"
       | "settings.autoQueen"
+      | "engine.evalBar.setting"
     ),
   ]
 > = [
@@ -25,6 +32,7 @@ const GAME_ROWS: ReadonlyArray<
   ["flipBoard", "settings.flip"],
   ["confirmMoves", "settings.confirmMoves"],
   ["autoQueen", "settings.autoQueen"],
+  ["showEvalBar", "engine.evalBar.setting"],
 ];
 
 export function BoardSection() {
