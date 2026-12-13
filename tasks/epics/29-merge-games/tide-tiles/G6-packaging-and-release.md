@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G6-packaging-and-release
-status: not-started
+status: built-awaiting-approval
 commit_scope: tide-tiles
 depends_on: [tide-tiles/G5]
 estimate: L

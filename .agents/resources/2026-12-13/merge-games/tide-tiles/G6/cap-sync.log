@@ -1,0 +1,31 @@
+# bun run cap:sync (exit 0)
+✔ Creating capacitor.config.json in android/app/src/main/assets in 753.38μs
+✔ copy android in 26.12ms
+✔ Updating Android plugins in 1.93ms
+[info] Found 7 Capacitor plugins for android:
+       @capacitor-firebase/authentication@8.7.0
+       @capacitor/app@8.1.2
+       @capacitor/haptics@8.0.2
+       @capacitor/preferences@8.0.1
+       @capacitor/screen-orientation@8.0.2
+       @capacitor/share@8.0.3
+       @capacitor/status-bar@8.0.4
+✔ update android in 58.63ms
+✔ Copying web assets from dist to ios/App/App/public in 10.87ms
+✔ Creating capacitor.config.json in ios/App/App in 357.79μs
+✔ copy ios in 50.49ms
+✔ Updating iOS plugins in 2.06ms
+[info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+[info] Writing Package.swift
+[info] Found 7 Capacitor plugins for ios:
+       @capacitor-firebase/authentication@8.7.0
+       @capacitor/app@8.1.2
+       @capacitor/haptics@8.0.2
+       @capacitor/preferences@8.0.1
+       @capacitor/screen-orientation@8.0.2
+       @capacitor/share@8.0.3
+       @capacitor/status-bar@8.0.4
+✔ update ios in 19.73ms
+✔ copy web in 5.23ms
+✔ update web in 8.05ms
+[info] Sync finished in 0.216s

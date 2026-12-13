@@ -1,0 +1,100 @@
+name: App
+options:
+  bundleIdPrefix: app.w3dev
+  projectFormat: xcode15_3
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+configs:
+  Debug: debug
+  Release: release
+defaultConfig: Release
+configFiles:
+  Debug: ../debug.xcconfig
+settings:
+  base:
+    IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+  configs:
+    Debug:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+      SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+      ENABLE_TESTABILITY: YES
+      ONLY_ACTIVE_ARCH: YES
+    Release:
+      SWIFT_ACTIVE_COMPILATION_CONDITIONS: ""
+      SWIFT_COMPILATION_MODE: wholemodule
+      SWIFT_OPTIMIZATION_LEVEL: "-O"
+      VALIDATE_PRODUCT: YES
+fileGroups:
+  - App/Info.plist
+  - ../debug.xcconfig
+targets:
+  App:
+    type: application
+    platform: iOS
+    deploymentTarget: "15.0"
+    sources:
+      - path: App/AppDelegate.swift
+      - path: App/SceneDelegate.swift
+      - path: App/PrivacyInfo.xcprivacy
+        buildPhase: resources
+      - path: App/App.entitlements
+        buildPhase: none
+      - path: App/Assets.xcassets
+        buildPhase: resources
+      - path: App/Base.lproj/LaunchScreen.storyboard
+        buildPhase: resources
+      - path: App/Base.lproj/Main.storyboard
+        buildPhase: resources
+      - path: App/capacitor.config.json
+        optional: true
+        buildPhase: resources
+      - path: App/config.xml
+        optional: true
+        buildPhase: resources
+      - path: App/public
+        type: folder
+        optional: true
+        buildPhase: resources
+    configFiles:
+      Debug: ../debug.xcconfig
+    settings:
+      base:
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
+        CODE_SIGN_STYLE: Automatic
+        DEVELOPMENT_TEAM: 54GU9HH6YU
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: App/Info.plist
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) @executable_path/Frameworks"
+        MARKETING_VERSION: "1.0.0"
+        PRODUCT_BUNDLE_IDENTIFIER: app.w3dev.tidetiles
+        PRODUCT_NAME: "$(TARGET_NAME)"
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+      configs:
+        Debug:
+          OTHER_SWIFT_FLAGS: '$(inherited) "-D" "COCOAPODS" "-DDEBUG"'
+        Release:
+          SWIFT_COMPILATION_MODE: wholemodule
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+          VALIDATE_PRODUCT: YES
+    postCompileScripts:
+      - name: Copy Firebase config
+        basedOnDependencyAnalysis: false
+        script: |
+          # GoogleService-Info.plist is not committed (see GoogleService-Info.plist.template).
+          src="${SRCROOT}/App/GoogleService-Info.plist"
+          if [ -f "$src" ]; then
+            cp "$src" "${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/GoogleService-Info.plist"
+          else
+            echo "warning: App/GoogleService-Info.plist is missing; Sign in with Google and Apple will not work in this build"
+          fi
+    dependencies:
+      - package: CapApp-SPM
+        product: CapApp-SPM
+packages:
+  CapApp-SPM:
+    path: CapApp-SPM

@@ -1,0 +1,7 @@
+archive: /Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/tide-tiles/build/App.xcarchive (local only, not committed, not uploaded)
+  "CFBundleDisplayName" => "Tide Tiles"
+  "CFBundleIdentifier" => "app.w3dev.tidetiles"
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleVersion" => "1"
+  "MinimumOSVersion" => "15.0"
+ 32M	/Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/tide-tiles/build/App.xcarchive
