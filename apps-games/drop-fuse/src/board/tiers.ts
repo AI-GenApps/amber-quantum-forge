@@ -18,10 +18,9 @@ export const TIER_NAMES: readonly string[] = [
 
 export const tierName = (tier: number): string => TIER_NAMES[tier - 1] ?? `Tier ${tier}`;
 
-export const clampTier = (tier: number): number =>
-  Math.min(MAX_TIER, Math.max(1, Math.round(tier)));
+const clampTier = (tier: number): number => Math.min(MAX_TIER, Math.max(1, Math.round(tier)));
 
-export { MAX_TIER, WIN_TIER };
+export { WIN_TIER };
 
 const STAR_INNER = 0.4;
 const STAR_OUTER = 0.46;

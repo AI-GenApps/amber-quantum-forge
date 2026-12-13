@@ -1,6 +1,6 @@
 import type { DiagramPart } from "./Diagram";
 
-export interface HowToStep {
+interface HowToStep {
   readonly title: string;
   readonly body: string;
   readonly diagram: readonly DiagramPart[];
