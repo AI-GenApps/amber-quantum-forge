@@ -1,6 +1,6 @@
 # Epic 29 — Tide Tiles
 
-Status: G1 built (real core, awaiting review); G2 built (playable offline app, awaiting review)
+Status: G1 built (real core, awaiting review); G2 built (playable offline app, awaiting review); art for G5 built (awaiting review)
 
 Branch `feat/merge-games/tide-tiles`, PR stacked on the base. Registry id `tide_tiles`, bundle `app.w3dev.tidetiles`, dev port 4031.
 Knowledge base: [`.agents/games/tide-tiles/README.md`](../../../../.agents/games/tide-tiles/README.md).
@@ -11,7 +11,7 @@ Knowledge base: [`.agents/games/tide-tiles/README.md`](../../../../.agents/games
 | G2 | [Screens, board and input](G2-screens-and-board.md) | built, awaiting review |
 | G3 | [Offline progression, save, daily board, settings, onboarding, audio and haptics](G3-offline-features.md) | not started |
 | G4 | [Sign-in, cloud save, daily leaderboard and account deletion UI](G4-online-integration.md) | not started |
-| G5 | [Art generation, review and integration, brand](G5-art-and-brand.md) | not started |
+| G5 | [Art generation, review and integration, brand](G5-art-and-brand.md) | art built (Codex, 10 slots + 15 tiles accepted, awaiting review); brand confirmation waits for the owner gate |
 | G6 | [Capacitor projects, legal copy, store listing, release readiness](G6-packaging-and-release.md) | not started |
 
 Only edit this folder, `apps-games/tide-tiles`, `apps-games/tide-tiles-core` and `.agents/games/tide-tiles`.

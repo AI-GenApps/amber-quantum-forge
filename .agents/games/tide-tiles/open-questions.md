@@ -10,3 +10,6 @@
 | Q6 | Sound is synthesized tones for now (decision D33). Does the owner want sampled CC0 audio and music in G3? | Owner | G3 | Open |
 | Q7 | The daily result is kept on the device only until G4 submits it; G4 must read `meta.dailyRun.moves` (encoded swipes) and `save.daily[date]` | G4 agent | G4 | Open |
 | Q8 | Undo is 3 per classic run (D28). Owner may prefer another number or none | Owner | Approval gate | Open |
+| Q9 | Art review by the owner at the approval gate: the daily medallion's pearl came out pearl-gold (it reads a little like a low sun over waves) and the tier 1-5 tile rim is slightly thicker than the rim of tiers 6-15 (separate generation sheet). Both are inside the rubric; re-roll if the owner dislikes them | Owner | Approval gate | Open |
+| Q10 | The onboarding diagram, How to play ladder and result sheet still draw glyph tiles in places that do not go through `TileView`; swapping them to the art needs changes outside the art slots (G2 files) | Orchestrator | Before release | Open |
+

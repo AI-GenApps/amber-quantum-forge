@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G5-art-and-brand
-status: not-started
+status: art-built-awaiting-review
 commit_scope: tide-tiles
 depends_on: [tide-tiles/G4]
 estimate: L
@@ -33,3 +33,10 @@ for rejected slots, and confirm the final working name in `src/brand.ts` after t
 ## Evidence
 
 `.agents/resources/2026-12-13/merge-games/tide-tiles/G5/`
+
+## Progress notes (workflow milestone G3, 2026-12-13)
+
+Art is done for every slot: all accepted from Codex `image-gen` (OpenArt not needed); three slots took a second round. Per-slot generator, round, size and
+status are in `.agents/games/tide-tiles/assets-index.md`; direction and rubric in `.agents/resources/2026-12-13/merge-games/tide-tiles/G3/generation/art-bible.md`;
+`bun apps-games/tide-tiles/scripts/convert-art.ts` regenerates every shipped file from the accepted inbox. Still open in this task: confirming the final
+brand name in `src/brand.ts` (waits for the owner approval gate).

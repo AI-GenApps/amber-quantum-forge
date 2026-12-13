@@ -1,0 +1,8 @@
+Run in /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-tide-tiles on 2026-12-13 after the art was integrated:
+bun run check                                  exit 0 (one pre-existing biome info, not in tide-tiles files)
+bun run typecheck                              53 of 53 tasks successful
+apps-games/tide-tiles: vitest run              13 files, 104 tests passed
+apps-games/tide-tiles-core: vitest run         7 files, 86 tests passed
+bun run web-games:build                        tide-tiles build exit 0 (all 15 tile webp, backdrop, key-art, medallion bundled)
+bun run web-games:test                         ran to the end on a heavily loaded machine; tide-tiles-core 86 passed; output tail only captured
+Evidence screenshots: app/home.png, app/board.png (art on tiles, frozen rows), app/daily.png (medallion), *-art-blocked.png (files blocked, code-drawn fallbacks drawn)

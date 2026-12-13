@@ -16,20 +16,40 @@
 
 ## Art slots
 
-Generated with Codex `image-gen` first, OpenArt (executor-dezi MCP) as the fallback; commands in
-`.agents/resources/2026-12-13/merge-games-art-dry-run/README.md`. No text, logos or watermarks; no stock images.
-Art motif for prompts: a glossy rounded tile with a small foam crest (see the art dry run: teal and coral).
+Art direction and strict rubric: `.agents/resources/2026-12-13/merge-games/tide-tiles/G3/generation/art-bible.md` (working copy
+`/Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/tide-tiles/art-bible.md`: "tidepool lacquer", moonlit teal and coral, glossy rounded
+tiles with a small scalloped foam crest). Generated with Codex `image-gen` first (all slots were accepted from Codex; OpenArt was never needed);
+commands in `.agents/resources/2026-12-13/merge-games-art-dry-run/README.md`. No text, logos or watermarks; no stock images. Prompts, logs and
+previews of every round: `.agents/resources/2026-12-13/merge-games/tide-tiles/G3/generation/`; full-size round folders:
+`/Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/merge-games/tide-tiles/{r1,r2}/`, accepted copies in `.../accepted/` with `manifest.json`.
+Conversion: `bun apps-games/tide-tiles/scripts/convert-art.ts` (sharp; Codex output sizes are 1254 px at most, so splash and the board backdrop are
+upscaled; they are smooth, low-detail art), contact sheets: `bun apps-games/tide-tiles/scripts/contact-sheet.ts`.
 
-| Slot id | Slot | Size | Alpha | Status |
-|---|---|---|---|---|
-| `app-icon` | App icon | 1024x1024 | opaque | planned (G5) |
-| `icon-foreground` | Adaptive icon foreground | 1024x1024 | transparent | planned (G5) |
-| `splash` | Splash | 2732x2732 | opaque | planned (G5) |
-| `key-art` | Key art | 1600x1000 | opaque | planned (G5) |
-| `board-backdrop` | Board backdrop | 1290x2796 | opaque | planned (G5) |
-| `tile-set` | Tile or piece set (one transparent PNG per tier) | 1024x1024 each | transparent | planned (G5) |
-| `daily-medallion` | Daily medallion | 512x512 | transparent | planned (G5) |
-| `feature-graphic` | Store feature graphic | 1024x500 | opaque | planned (G5) |
+| Slot id | Slot | Generator | Round | Size | Alpha | Shipped file | Bytes | Status |
+|---|---|---|---|---|---|---|---|---|
+| `app-icon` | App icon | codex | 2 | 1024x1024 | opaque | `resources/icon.png` | 347 KB | accepted |
+| `icon-background` | Adaptive icon background | none (solid `#0F4256`, made by the convert script) | n/a | 1024x1024 | opaque | `resources/icon-background.png` | tiny | config colour, not generated art |
+| `icon-foreground` | Adaptive icon foreground | codex | 1 | 1024x1024 | transparent | `resources/icon-foreground.png` | 146 KB | accepted |
+| `splash` | Splash, light | codex | 1 | 2732x2732 | opaque | `resources/splash.png` | 1.3 MB | accepted |
+| `splash-dark` | Splash, dark | codex | 1 | 2732x2732 | opaque | `resources/splash-dark.png` | 1.5 MB | accepted |
+| `key-art` | Key art | codex | 1 | 1600x1000 | opaque | `resources/key-art.webp`, `src/art/files/key-art.webp` (640x400) | 162 KB, 30 KB | accepted |
+| `board-backdrop` | Board backdrop | codex | 1 | 1290x2796 | opaque | `resources/board-backdrop.webp`, `src/art/files/backdrop.webp` (860x1864) | 19 KB, 7 KB | accepted |
+| `tile-set` | One tile per tier (`tile-1` to `tile-15`) | codex | tiers 1-5 round 2, 6-15 round 1 | 192x192 each | transparent | `src/art/files/tile-<n>.webp` | 5 to 10 KB each (cap 40 KB) | accepted (15 of 15) |
+| `daily-medallion` | Daily medallion | codex | 2 | 512x512 | transparent | `resources/daily-medallion.png`, `src/art/files/daily-medallion.webp` (168x168) | 68 KB, 8 KB | accepted |
+| `feature-graphic` | Store feature graphic | codex | 1 | 1024x500 | opaque | `resources/feature-graphic.png` | 180 KB | accepted |
+
+Rejections (reason, then what changed):
+
+- `app-icon` round 1: tile was blobby and uneven, the wave read as a whipped-cream comma, a moon crowded the corner. Round 2 asked for a clean symmetric tile, no moon, a sculpted wave: accepted.
+- `daily-medallion` round 1: egg-shaped coin with a crest sticking out of the rim and stray red specks in the alpha. Round 2 asked for a true circle with nothing outside it: accepted. A parallel second round-2 request hung until the 420 s timeout and was discarded.
+- `tiles-a` (tiers 1-5) round 1: a foam wave line along the bottom of every tile (the other 10 tiles have none) and the clam looked like the scallop of tier 6. Round 2 candidate 1 repeated the wave lines (rejected); candidate 2 had clean faces and a smooth round clam: accepted.
+- `icon-foreground`, tile sheets b and c, splashes, key art, backdrop, feature graphic: accepted in round 1.
+- Codex notes: asking Codex to "save a PNG at ./name.png" fails in its read-only sandbox, but its built-in image tool still produced the transparent PNG in `~/.codex/generated_images/<session>/` (real alpha, verified); the wrapper then printed the missing path, so those images were recovered by session id. Transparent runs often keep looping after the image exists; the leftover processes were killed.
+- Post-processing (the only edits to generated pixels): resize and centre crop to the slot size; tile sheets are cut into 15 images by connected alpha shapes; stray alpha specks (components below 5 percent of the artwork, 1 to 2 pixels each, in tile sheet b) are cleared. Nothing is repainted.
+
+Tile subjects, tier by tier (the art matches the existing `tile.<n>` names): pebble, twin pebbles, pebble trio, spiral shell, clam, scallop, starfish,
+sand dollar, conch, nautilus, coral branch, pearl shell, anemone, wave crown, tide pearl. Each is a full rounded tile (rim, highlight, tier colour)
+that fills its image edge to edge with transparent corners, so it sits exactly inside the 12 px rounded tile body and reads in every palette.
 
 ## Fonts and audio
 
@@ -43,10 +63,10 @@ Until then each slot draws its code fallback (`src/art/glyphs.tsx`, `src/art/Sce
 
 | In-app slot id | Used by | Code-drawn fallback | Status |
 |---|---|---|---|
-| `tile-1` to `tile-15` | Each tile, the ladder in How to play, the result sheet | Two-tone glyph per tier | fallback only |
-| `key-art` | Home hero | Four glyph tiles | fallback only |
-| `backdrop` | Home background | Layered waves | fallback only |
-| `daily-medallion` | Daily screen | Tide pearl glyph | fallback only |
+| `tile-1` to `tile-15` | Each tile on the board (`TileView`); screens that draw `Glyph` directly keep the glyph | Two-tone glyph per tier | art bundled (accepted) |
+| `key-art` | Home hero | Four glyph tiles | art bundled (accepted) |
+| `backdrop` | Home background | Layered waves | art bundled (accepted) |
+| `daily-medallion` | Daily screen | Tide pearl glyph | art bundled (accepted) |
 
 ## G2 evidence
 

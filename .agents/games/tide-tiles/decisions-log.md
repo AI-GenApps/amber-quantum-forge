@@ -64,3 +64,16 @@ See the table in [`product.md`](product.md) (O1 to O8).
 - Evidence: `.agents/resources/2026-12-13/merge-games/tide-tiles/G2/` (`screens/` one screenshot per screen at six viewports, `play/` merge, tide, resume and game-over frames, `layout-audit.json`, `play-audit.json`).
 - Re-run the audits from `apps-games/tide-tiles` with Bun: `bun test/tools/layout-audit.mjs --shots <dir>` and `bun test/tools/play-audit.mjs --shots <dir>`.
 - Balance (Q5): the play-audit's fixed left-down-right-up pattern ends a run in about 35 swipes; the core's lookahead bot median stays about 70. No constant was changed.
+
+### Art (workflow milestone G3, 2026-12-13)
+
+| # | Decision | Why |
+|---|---|---|
+| D38 | Art direction "tidepool lacquer": moonlit abyss-teal sea, glossy lacquered rounded-square tiles with a thin foam-cream rim, one upper-left highlight, a small scalloped foam crest as the signature accent; palette in `.agents/resources/2026-12-13/merge-games/tide-tiles/G3/generation/art-bible.md`. No text, no pure black or white, no faces | Original, matches the teal and coral theme and the app palette, readable at small sizes |
+| D39 | Each of the 15 tile images is a full rounded tile (own rim, highlight and tier colour) filling its canvas edge to edge with transparent corners, holding one smooth sea find that matches `tile.<n>` in `copy/common.ts` | The art then works in every palette (sea, colour-blind, high contrast) and sits inside the 12 px rounded tile body without a visible sliver; the value badge stays readable at the bottom right |
+| D40 | Codex `image-gen` produced every accepted slot; OpenArt was not needed. Three slots needed a second Codex round (app icon, daily medallion, tiles 1-5), see `assets-index.md` | Brief rule: Codex first, OpenArt only after two rejected rounds or a Codex failure |
+| D41 | Tile sheets are generated five at a time (three sheets) and cut by connected alpha shapes; shipped at 192x192 WebP q82 (5 to 10 KB each, cap 40 KB). Key art ships at 640x400, the backdrop at 860x1864, the medallion at 168x168; larger masters live in `resources/` | 2x display size per slot; small bundle; consistent look across a sheet |
+| D42 | Splash (2732) and the board backdrop (1290x2796) are upscaled from Codex's 1254 px and 759x2072 outputs (backdrop also centre-cropped to the phone aspect). Both are smooth, low-detail art, so the upscale is not visible; recorded here so nobody expects native resolution | Codex output size is fixed at about 1254 px |
+| D43 | The adaptive icon background is a solid `#0F4256` made by `scripts/convert-art.ts`, not generated art | Android adaptive icons need a background layer; a flat colour matching the icon sea is the safest |
+| D44 | The code-drawn glyphs, hero and wave backdrop stay as fallbacks (`ArtImage` shows them when a file is missing or fails to load); verified by blocking the files in a browser | Offline-first; a missing asset never breaks a screen |
+

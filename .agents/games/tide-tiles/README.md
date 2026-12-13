@@ -27,7 +27,7 @@ decision or number change is updated here in the same commit as the code. Eviden
 | Core contract | Implements `GameCore` from `@web-games/arcade-contract`: seeded, pure, replayable; `GAME_ID = "tide-tiles"` |
 | Online | Firebase guest, Apple and Google linking, cloud save sync, daily leaderboard (server replays the move list), account deletion; hidden without env config |
 | Monetization | None: no ads, no IAP, no analytics |
-| Status | Milestone G1 done (headless core). Milestone G2 built (playable offline app: board, animations, screens, input, save and resume, daily board, stats, settings, a11y; awaiting review). Online UI (G4), art (G5) and release packaging (G6) are not started; see [`tasks/epics/29-merge-games/tide-tiles/STATUS.md`](../../../tasks/epics/29-merge-games/tide-tiles/STATUS.md) |
+| Status | Milestone G1 done (headless core). Milestone G2 built (playable offline app: board, animations, screens, input, save and resume, daily board, stats, settings, a11y; awaiting review). Art (workflow milestone G3, task G5) is generated and integrated: all slots accepted from Codex, see [`assets-index.md`](assets-index.md); awaiting review. Online UI (G4) and release packaging (G6) are not started; see [`tasks/epics/29-merge-games/tide-tiles/STATUS.md`](../../../tasks/epics/29-merge-games/tide-tiles/STATUS.md) |
 | Epic | [`tasks/epics/29-merge-games`](../../../tasks/epics/29-merge-games/STATUS.md) |
 
 Sibling games in the epic:
