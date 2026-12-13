@@ -153,14 +153,17 @@ test("giving up the daily board uses the attempt but is not ranked", async ({
   await page.getByRole("button", { name: "End this game" }).click();
   await expect(page.getByRole("dialog")).toContainText("counts as played");
   await shot(page, testInfo, "11f-daily-give-up-confirm");
-  // The server only ranks boards that were played to the end, so it turns this one down.
-  const answered = page.waitForResponse(
-    (response) =>
-      response.request().method() === "POST" && new URL(response.url()).pathname.endsWith("/daily"),
-  );
+  // Only boards played to the end are ranked, so a given-up board is never sent to the server.
+  const submissions: string[] = [];
+  page.on("request", (request) => {
+    if (request.method() === "POST" && /daily/.test(new URL(request.url()).pathname)) {
+      submissions.push(request.url());
+    }
+  });
   await page.getByRole("button", { name: "End game" }).click();
-  expect((await answered).ok()).toBe(false);
   await expect(page.locator('[data-result="ended"]')).toBeVisible();
+  await page.waitForTimeout(500);
+  expect(submissions).toEqual([]);
   await page.getByRole("button", { name: "Home", exact: true }).click();
 
   // The attempt is used up for today and the leaderboard stays empty.
