@@ -1,3 +1,4 @@
+import { dailySeed } from "@web-games/drop-fuse-core";
 import {
   createMemoryAdapter,
   createRouter,
@@ -13,8 +14,10 @@ import { App } from "../../src/app/App";
 import type { AppEnv } from "../../src/app/env";
 import type { Routes } from "../../src/app/routes";
 import { createFeedback, type FeedbackEvent } from "../../src/feedback/feedback";
+import { createGameOnline } from "../../src/online/create";
 import { createServices } from "../../src/state/services";
 import { injectGameStyles } from "../../src/theme/styles";
+import { CONFIGURED_ENV, FakeCloud } from "./cloud";
 
 /** 2026-12-13 12:00 UTC. */
 export const NOW = Date.UTC(2026, 11, 13, 12, 0, 0);
@@ -26,6 +29,8 @@ export interface TestEnvOptions {
   readonly now?: { value: number };
   readonly seed?: number;
   readonly reducedMotion?: boolean;
+  /** "off": no `VITE_*` values (the default). "cloud": configured, talking to a `FakeCloud`. */
+  readonly online?: "off" | "cloud";
 }
 
 export interface TestEnv {
@@ -36,6 +41,9 @@ export interface TestEnv {
   readonly impacts: string[];
   readonly shares: ShareContent[];
   readonly events: FeedbackEvent[];
+  readonly cloud: FakeCloud;
+  /** Every network request the game made (always empty when online is off). */
+  readonly requests: string[];
 }
 
 export const createTestEnv = (options: TestEnvOptions = {}): TestEnv => {
@@ -60,14 +68,29 @@ export const createTestEnv = (options: TestEnvOptions = {}): TestEnv => {
     notify: (kind: string) => void impacts.push(`notify:${kind}`),
     syncSettings: vi.fn(),
   };
+  const cloud = new FakeCloud();
+  cloud.seedOf = dailySeed;
+  const requests: string[] = [];
   const services = createServices({
     adapter,
     now: () => clock.value,
     randomSeed: () => options.seed ?? 12345,
   });
   const feedback = createFeedback({ audio, haptics: haptics as never });
+  const configured = options.online === "cloud";
+  const online = createGameOnline({
+    services,
+    env: configured ? CONFIGURED_ENV : {},
+    now: () => clock.value,
+    fetch: (url, init) => {
+      requests.push(`${init?.method ?? "GET"} ${url}`);
+      return cloud.fetch(url, init);
+    },
+    ...(configured ? { identity: cloud.identity, linker: cloud.linker } : {}),
+  });
   const env: AppEnv = {
     services,
+    online,
     router: createRouter<Routes>("boot"),
     lifecycle: {
       onPause: () => () => undefined,
@@ -91,7 +114,7 @@ export const createTestEnv = (options: TestEnvOptions = {}): TestEnv => {
     prepare: async () => undefined,
     version: "0.0.0-test",
   };
-  return { env, adapter, clock, plays, impacts, shares, events };
+  return { env, adapter, clock, plays, impacts, shares, events, cloud, requests };
 };
 
 export interface Mounted {

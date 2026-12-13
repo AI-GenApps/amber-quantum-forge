@@ -1,3 +1,4 @@
+import { LeaderboardView, useSignalValue as useOnlineSignal } from "@web-games/arcade-online";
 import { Button, Card, Screen } from "@web-games/kit";
 import { useApp } from "../app/env";
 import { useProfile } from "../app/hooks";
@@ -6,9 +7,10 @@ import { ScreenHeader } from "../components/ScreenHeader";
 import { dailyStatus, liveStreak } from "../state/daily";
 import { t } from "../strings";
 
-/** Today's seeded board: one attempt, a streak, and (G4) the leaderboard. */
+/** Today's seeded board: one attempt, a streak and, when online play is configured, the leaderboard. */
 export function DailyScreen() {
-  const { services, router, feedback } = useApp();
+  const { services, router, feedback, online } = useApp();
+  const submitted = useOnlineSignal(online.daily.state);
   const profile = useProfile();
   const today = services.today();
   const status = dailyStatus(profile, today);
@@ -54,6 +56,16 @@ export function DailyScreen() {
             </div>
           </dl>
         </Card>
+        {online.configured ? (
+          <div data-testid="daily-leaderboard">
+            {/* Re-read the board once a result of today was accepted by the server. */}
+            <LeaderboardView
+              key={`${submitted.lastResult?.date}:${submitted.lastResult?.score}`}
+              online={online}
+              date={today}
+            />
+          </div>
+        ) : null}
         <p class="df-muted">{t("daily.rules")}</p>
       </div>
     </Screen>

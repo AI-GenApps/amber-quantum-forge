@@ -3,6 +3,7 @@ import { useEffect, useState } from "preact/hooks";
 import { GameScreen } from "../game/GameScreen";
 import { HowToScreen } from "../howto/HowToScreen";
 import { OnboardingScreen } from "../howto/OnboardingScreen";
+import { watchFinishedRuns } from "../online/daily";
 import { CreditsScreen } from "../screens/CreditsScreen";
 import { DailyScreen } from "../screens/DailyScreen";
 import { HomeScreen } from "../screens/HomeScreen";
@@ -75,6 +76,8 @@ export function App({ env }: { readonly env: AppEnv }) {
     let cancelled = false;
     void (async () => {
       await env.services.start();
+      // Cloud sync and the leaderboard queue run in the background; play never waits for them.
+      void env.online.start().catch(() => undefined);
       await env.prepare();
       if (cancelled) return;
       const { onboarded } = env.services.profile.get().app;
@@ -87,10 +90,14 @@ export function App({ env }: { readonly env: AppEnv }) {
   }, [env]);
 
   useEffect(() => env.router.subscribe(() => setKey((value) => value + 1)), [env]);
+  useEffect(() => watchFinishedRuns(env.services.runs, env.online), [env]);
   useEffect(() => env.lifecycle.onBack(() => env.router.handleBack()), [env]);
   useEffect(() => {
     const offPause = env.lifecycle.onPause(() => void env.audio.suspend());
-    const offResume = env.lifecycle.onResume(() => void env.audio.resume());
+    const offResume = env.lifecycle.onResume(() => {
+      void env.audio.resume();
+      void env.online.resume().catch(() => undefined);
+    });
     const offUnlock = env.audio.installUnlock();
     return () => {
       offPause();

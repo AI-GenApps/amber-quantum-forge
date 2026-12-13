@@ -88,7 +88,7 @@ Names live in `src/board/tiers.ts`; colours in `src/theme/palettes.ts` (default,
 Onboarding (first launch, four rule steps, skippable), Home (continue, new game, daily, statistics, how to play, settings, credits), Game (score, best tier, moves, next tile plus the 2-tile preview,
 undo, menu), Menu sheet (resume, how to play, settings, new game or end run, home), Win sheet (tier 10: keep playing or finish), Result sheet (stats, share, play again), Daily Drop (today's board, streak,
 one attempt), Statistics (totals, streaks, tier ladder), Settings (sound, vibration, reduce motion, high contrast, colour-blind tiles, reset progress), How to play, Credits.
-There is no Account row yet: `src/online/seam.ts` (`ACCOUNT_ENTRY_ENABLED = false`) is the G4 seam.
+Settings has an Account card (account and cloud save sheet, sync badge) and Daily Drop shows the leaderboard, both only when online play is configured (`VITE_*`, see `.env.example`); otherwise neither exists.
 
 ### Rules of the client
 

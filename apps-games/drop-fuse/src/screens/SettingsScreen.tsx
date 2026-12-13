@@ -3,7 +3,7 @@ import { useState } from "preact/hooks";
 import { useApp } from "../app/env";
 import { useSettings } from "../app/hooks";
 import { ScreenHeader } from "../components/ScreenHeader";
-import { ACCOUNT_ENTRY_ENABLED } from "../online/seam";
+import { AccountCard } from "../online/AccountCard";
 import type { SettingKey } from "../state/settings";
 import { t } from "../strings";
 
@@ -36,13 +36,7 @@ export function SettingsScreen() {
           {toggle("highContrast", t("settings.highContrast"))}
           {toggle("colorBlind", t("settings.colorBlind"), t("settings.colorBlindHint"))}
         </Card>
-        {ACCOUNT_ENTRY_ENABLED ? (
-          <Card title={t("settings.account")}>
-            <p class="df-body" data-testid="account-entry">
-              {t("settings.accountMeta")}
-            </p>
-          </Card>
-        ) : null}
+        <AccountCard />
         <Card title={t("settings.data")}>
           <Button variant="danger" fullWidth onClick={() => setConfirm(true)}>
             {t("settings.reset")}

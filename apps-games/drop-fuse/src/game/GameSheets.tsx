@@ -4,6 +4,7 @@ import { useState } from "preact/hooks";
 import { useApp } from "../app/env";
 import { tierName, WIN_TIER } from "../board/tiers";
 import { GAME_TITLE } from "../brand";
+import { DailySubmitNote } from "../online/DailySubmitNote";
 import { t } from "../strings";
 import type { Mode } from "./run";
 import { shareText } from "./share";
@@ -140,6 +141,7 @@ export function GameSheets(props: SheetsProps) {
       >
         {result ? <ResultBody result={result} mode={mode} /> : null}
         {mode === "daily" ? <p class="df-body">{t("result.dailyDone")}</p> : null}
+        {mode === "daily" ? <DailySubmitNote date={result?.summary.date ?? null} /> : null}
         <p class="df-note" role="status">
           {note}
         </p>

@@ -9,8 +9,9 @@ const files = readdirSync(SRC, { recursive: true, encoding: "utf8" })
   .map((file) => ({ file, text: readFileSync(join(SRC, file), "utf8") }));
 
 describe("architecture", () => {
-  it("makes no network calls at all (offline-first, G4 adds the online client)", () => {
+  it("makes no network calls outside the online composition file", () => {
     const offenders = files
+      .filter(({ file }) => file !== join("online", "create.ts"))
       .filter(({ text }) =>
         /\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b\s*\(|new\s+(WebSocket|EventSource)/.test(
           text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, ""),
@@ -20,7 +21,7 @@ describe("architecture", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("imports no http(s) url and no firebase in the offline client", () => {
+  it("imports no http(s) url and no firebase (the shared online client owns them)", () => {
     for (const { file, text } of files) {
       expect(text, file).not.toMatch(/https?:\/\//);
       expect(text, file).not.toMatch(/from "firebase/);
@@ -50,8 +51,22 @@ describe("architecture", () => {
     expect(offenders.map(({ file }) => file)).toEqual([]);
   });
 
-  it("keeps the account entry behind the G4 seam flag", () => {
-    const seam = files.find(({ file }) => file.endsWith("online/seam.ts"));
-    expect(seam?.text).toContain("ACCOUNT_ENTRY_ENABLED = false");
+  it("builds the online client in one place, from the arcade package and the game core", () => {
+    const creators = files
+      .filter(({ text }) => /\bcreateArcadeOnline\b/.test(text))
+      .map(({ file }) => file);
+    expect(creators).toEqual([join("online", "create.ts")]);
+    const create = files.find(({ file }) => file === join("online", "create.ts"));
+    expect(create?.text).toContain("gameId: GAME_ID");
+    expect(create?.text).toContain("merge: mergeSaves");
+  });
+
+  it("shows every online widget only through the configured client", () => {
+    for (const file of ["online/AccountCard.tsx", "online/DailySubmitNote.tsx"]) {
+      const text = files.find((entry) => entry.file === join(...file.split("/")))?.text ?? "";
+      expect(text, file).toContain("online.configured");
+    }
+    const daily = files.find(({ file }) => file === join("screens", "DailyScreen.tsx"));
+    expect(daily?.text).toContain("online.configured ?");
   });
 });

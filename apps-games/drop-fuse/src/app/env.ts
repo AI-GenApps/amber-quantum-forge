@@ -1,3 +1,4 @@
+import type { ArcadeOnline } from "@web-games/arcade-online";
 import type {
   AudioManager,
   Haptics,
@@ -15,6 +16,8 @@ import type { Routes } from "./routes";
 
 export interface AppEnv {
   services: Services;
+  /** Sign-in, cloud save and leaderboard; `online.configured` is false without `VITE_*` values. */
+  online: ArcadeOnline;
   router: Router<Routes>;
   lifecycle: Pick<Lifecycle, "onPause" | "onResume" | "onBack">;
   audio: Pick<AudioManager, "syncSettings" | "installUnlock" | "suspend" | "resume">;

@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-drop-fuse/apps-games/drop-fuse
+
+
+ Test Files  13 passed (13)
+      Tests  130 passed (130)
+   Start at  16:29:17
+   Duration  4.66s (environment 52%, tests 32%, transform 9%, import 6%, worker 1%)
+

@@ -342,7 +342,7 @@ describe("daily screen", () => {
 });
 
 describe("settings screen", () => {
-  it("toggles persist, restyle the app and hide the account entry for now", async () => {
+  it("toggles persist, restyle the app and hide the account entry without online config", async () => {
     const test = createTestEnv();
     mounted = await mountHome(test);
     const root = mounted.container;

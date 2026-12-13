@@ -15,6 +15,7 @@ import type { AppEnv } from "./app/env";
 import type { Routes } from "./app/routes";
 import { fetchSynth, preloadSounds } from "./audio/sounds";
 import { createFeedback } from "./feedback/feedback";
+import { createGameOnline } from "./online/create";
 import { createServices } from "./state/services";
 import { applyPalette } from "./theme/apply";
 import { DEFAULT_PALETTE } from "./theme/palettes";
@@ -36,6 +37,7 @@ const haptics = createHaptics();
 
 const env: AppEnv = {
   services,
+  online: createGameOnline({ services, env: import.meta.env }),
   router: createRouter<Routes>("boot"),
   lifecycle,
   audio,
