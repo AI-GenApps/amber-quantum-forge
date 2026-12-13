@@ -108,9 +108,9 @@ describe("defaults", () => {
 
   it("registers the namespace constants", () => {
     expect(SAVE_KEY).toBe("chess.save");
-    expect(SAVE_VERSION).toBe(2);
+    expect(SAVE_VERSION).toBe(3);
     expect(saveSchema.key).toBe("chess.save");
-    expect(saveSchema.version).toBe(2);
+    expect(saveSchema.version).toBe(3);
   });
 
   it("is a fixed point of validateSave", () => {

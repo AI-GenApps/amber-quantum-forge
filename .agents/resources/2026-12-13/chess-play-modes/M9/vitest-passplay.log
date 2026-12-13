@@ -1,0 +1,9 @@
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/chess-play-modes/apps-games/chess
+
+
+ Test Files  7 passed (7)
+      Tests  49 passed (49)
+   Start at  18:00:26
+   Duration  1.35s (environment 35%, tests 28%, transform 24%, import 13%)
+

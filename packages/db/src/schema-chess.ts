@@ -172,3 +172,36 @@ export const chessMatchmakingTickets = pgTable(
     ),
   ],
 );
+
+// ---------------------------------------------------------------------------
+// Memory training: one scored attempt per player per day of the Daily challenge
+// (docs-internal/architecture/chess-online.md, "Daily memory challenge"). `accuracy` is always
+// computed by the server from `placement`; the rows are deleted with the account.
+// ---------------------------------------------------------------------------
+
+export const chessTrainingDaily = pgTable(
+  "chess_training_daily",
+  {
+    uid: text("uid").notNull(),
+    /** The challenge day, `YYYY-MM-DD`. */
+    date: text("date").notNull(),
+    /** chess-core `GENERATOR_VERSION` the position was generated with. */
+    generatorVersion: integer("generator_version").notNull(),
+    /** 0-100, from chess-core `scoreDaily(date, placement)`. */
+    accuracy: integer("accuracy").notNull(),
+    /** Time the player took, clamped to 1 s .. 30 min. */
+    durationMs: integer("duration_ms").notNull(),
+    /** The submitted piece-placement FEN field. */
+    placement: text("placement").notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.uid, table.date] }),
+    index("chess_training_daily_rank_idx").on(
+      table.date,
+      sql`${table.accuracy} DESC`,
+      table.durationMs,
+    ),
+    check("chess_training_daily_accuracy_check", sql`"accuracy" BETWEEN 0 AND 100`),
+  ],
+);

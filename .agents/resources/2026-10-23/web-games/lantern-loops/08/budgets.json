@@ -8,38 +8,38 @@
   "js": {
     "chunks": [
       {
-        "file": "assets/index-DVE8Pcnk.js",
-        "raw": 247327,
-        "gzip": 85812
+        "file": "assets/index-B5dwrzRw.js",
+        "raw": 247388,
+        "gzip": 85864
       },
       {
-        "file": "assets/web-2jzfFIU0.js",
-        "raw": 894,
-        "gzip": 459
+        "file": "assets/web-BiSKhgf5.js",
+        "raw": 365,
+        "gzip": 247
       },
       {
-        "file": "assets/web-BRyv3TaD.js",
-        "raw": 1192,
-        "gzip": 542
+        "file": "assets/web-BWJpRG2k.js",
+        "raw": 1058,
+        "gzip": 348
       },
       {
-        "file": "assets/web-DIYUiudx.js",
+        "file": "assets/web-CAFy2irj.js",
         "raw": 844,
         "gzip": 401
       },
       {
-        "file": "assets/web-pf7QsT4i.js",
-        "raw": 365,
-        "gzip": 249
+        "file": "assets/web-D4hKlgAZ.js",
+        "raw": 894,
+        "gzip": 459
       },
       {
-        "file": "assets/web-Z579GUIi.js",
-        "raw": 1058,
-        "gzip": 348
+        "file": "assets/web-D8AmcFcT.js",
+        "raw": 1192,
+        "gzip": 540
       }
     ],
-    "gzipBytes": 87811,
-    "rawBytes": 251680
+    "gzipBytes": 87859,
+    "rawBytes": 251741
   },
   "art": {
     "files": [

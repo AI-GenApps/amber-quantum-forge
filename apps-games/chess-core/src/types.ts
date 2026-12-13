@@ -43,6 +43,8 @@ export interface Position {
   fullmove: number;
   hash: number;
   kings: Int8Array;
+  rooks: Int8Array;
+  chess960: boolean;
 }
 
 export type DrawReason = "threefold" | "fifty-move" | "insufficient-material";
@@ -98,4 +100,6 @@ export const clonePosition = (position: Position): Position => ({
   fullmove: position.fullmove,
   hash: position.hash,
   kings: position.kings.slice(),
+  rooks: position.rooks.slice(),
+  chess960: position.chess960,
 });

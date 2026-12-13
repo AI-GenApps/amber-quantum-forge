@@ -12,6 +12,8 @@ import { Icon } from "../components/icons";
 import { selectDaily } from "../state/selectors";
 import { t } from "../strings";
 import { effectiveAppTheme } from "../theme/appThemes";
+import { ClassicTrainingCard } from "../training/TrainingHomeCard";
+import { QuickStart } from "./quickstart/QuickStart";
 import { StudioHome } from "./StudioHome";
 
 const HOME_POSITION = createGame(START_FEN).position();
@@ -64,6 +66,7 @@ function ClassicHome() {
   const save = useSave();
   const settings = useSettingsView();
   const daily = selectDaily(save, services.today());
+  const quickStart = save.game !== null || save.lastGameConfig !== null;
   const theme = effectiveAppTheme(settings.appTheme, settings.highContrast);
   const paintedArt = theme.backdrop === null;
   const boardStyle = resolveBoardStyle(
@@ -97,26 +100,9 @@ function ClassicHome() {
         <p class="ch-tagline">{GAME_TAGLINE}</p>
       </div>
       <div class="ch-home-main">
-        {save.game !== null ? (
-          <Button
-            variant="primary"
-            size="large"
-            fullWidth
-            onClick={() =>
-              router.push("game", {
-                mode: save.game?.mode ?? "ai",
-                opponent: save.game?.opponent ?? null,
-                side: "white",
-                resume: true,
-              })
-            }
-            class="ch-home-continue"
-          >
-            {t("home.continue")}
-          </Button>
-        ) : null}
+        <QuickStart design="classic" />
         <Button
-          variant={save.game === null ? "primary" : "secondary"}
+          variant={quickStart ? "secondary" : "primary"}
           size="large"
           fullWidth
           onClick={() => router.push("setup", { mode: "ai" })}
@@ -155,6 +141,7 @@ function ClassicHome() {
             <Icon name="puzzle" size={20} /> {t("home.puzzles")}
           </Button>
         </div>
+        <ClassicTrainingCard />
         <button
           type="button"
           class="ch-daily-btn"

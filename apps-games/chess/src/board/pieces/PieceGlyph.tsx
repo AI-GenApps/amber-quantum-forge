@@ -12,6 +12,8 @@ export interface PieceGlyphProps {
   readonly dim?: boolean;
   readonly ghost?: boolean;
   readonly thick: boolean;
+  /** Turn the piece half a turn about its square (Black's pieces, face to face). */
+  readonly rotated?: boolean;
 }
 
 export function PieceGlyph({
@@ -22,6 +24,7 @@ export function PieceGlyph({
   dim = false,
   ghost = false,
   thick,
+  rotated = false,
 }: PieceGlyphProps) {
   const shape = (paint.shapes === "royale" ? ROYALE_SHAPES : PIECE_SHAPES)[pieceType(piece)];
   if (shape === undefined) return null;
@@ -31,9 +34,10 @@ export function PieceGlyph({
   const identity = ghost ? { "data-ghost": code } : { "data-piece": code };
   return (
     <g
-      class={ghost ? "ch-piece ch-piece--ghost" : "ch-piece"}
+      class={`${ghost ? "ch-piece ch-piece--ghost" : "ch-piece"}${rotated ? " ch-piece--rotated" : ""}`}
       {...identity}
-      transform={`translate(${x} ${y})`}
+      data-rotated={rotated ? "true" : "false"}
+      transform={`translate(${x} ${y})${rotated ? " rotate(180 50 50)" : ""}`}
       opacity={dim ? 0.3 : 1}
       pointer-events="none"
     >

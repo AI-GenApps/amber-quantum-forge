@@ -1,0 +1,1 @@
+Start position, go depth 15, from the bar mounting to the d15 label (Chromium, production build, vite preview): 361 ms

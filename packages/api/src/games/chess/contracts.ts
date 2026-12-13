@@ -223,3 +223,57 @@ export interface ChessTicketWire {
   window: number;
   expiresAt: string;
 }
+
+// ---- memory training: Daily challenge leaderboard -------------------------
+
+/** Shortest and longest `durationMs` a Daily submission is credited with. */
+export const TRAINING_MIN_DURATION_MS = 1_000;
+export const TRAINING_MAX_DURATION_MS = 30 * 60_000;
+export const TRAINING_LEADERBOARD_DEFAULT_LIMIT = 50;
+export const TRAINING_LEADERBOARD_MAX_LIMIT = 100;
+
+export interface ChessTrainingDailyRecord {
+  uid: string;
+  /** `YYYY-MM-DD`. */
+  date: string;
+  generatorVersion: number;
+  accuracy: number;
+  durationMs: number;
+  placement: string;
+  createdAt: Date;
+}
+
+/** A stored attempt joined with the live player's username. */
+export interface ChessTrainingLeaderboardRow {
+  uid: string;
+  nickname: string;
+  accuracy: number;
+  durationMs: number;
+  createdAt: Date;
+}
+
+export interface ChessTrainingResultWire {
+  date: string;
+  accuracy: number;
+  durationMs: number;
+  /** 1-based position on that day's leaderboard. */
+  rank: number;
+  createdAt: string;
+}
+
+export interface ChessTrainingEntryWire {
+  rank: number;
+  nickname: string;
+  accuracy: number;
+  durationMs: number;
+  /** True for the caller's own row; never carries a uid. */
+  you: boolean;
+}
+
+export interface ChessTrainingLeaderboardWire {
+  date: string;
+  generatorVersion: number;
+  entries: ChessTrainingEntryWire[];
+  /** The caller's own result, or null (anonymous, or no submission that day). */
+  you: ChessTrainingResultWire | null;
+}

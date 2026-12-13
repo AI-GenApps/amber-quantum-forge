@@ -8,42 +8,132 @@
   "js": {
     "chunks": [
       {
-        "file": "assets/index-SU3zbgSK.js",
-        "raw": 228041,
-        "gzip": 78181
+        "file": "assets/esm-CLfbmUiA.js",
+        "raw": 966,
+        "gzip": 562
       },
       {
-        "file": "assets/web-Cn3PaCJ7.js",
-        "raw": 844,
-        "gzip": 401
+        "file": "assets/index-CrInLUxo.js",
+        "raw": 496815,
+        "gzip": 154645
       },
       {
-        "file": "assets/web-Dyb7d86o.js",
-        "raw": 365,
-        "gzip": 249
+        "file": "assets/index.esm-2ezi4l-T.js",
+        "raw": 125239,
+        "gzip": 35360
       },
       {
-        "file": "assets/web-FkSoCuFj.js",
+        "file": "assets/index.esm-DdmYeR2y.js",
+        "raw": 30225,
+        "gzip": 9716
+      },
+      {
+        "file": "assets/index.esm-VEg071BK.js",
+        "raw": 691,
+        "gzip": 383
+      },
+      {
+        "file": "assets/web-BItg6XoX.js",
         "raw": 1058,
-        "gzip": 348
+        "gzip": 346
       },
       {
-        "file": "assets/web-uL2k87Uv.js",
+        "file": "assets/web-BMSwodge.js",
+        "raw": 844,
+        "gzip": 398
+      },
+      {
+        "file": "assets/web-CBPB78dB.js",
+        "raw": 14539,
+        "gzip": 3068
+      },
+      {
+        "file": "assets/web-Dr5MFvyx.js",
         "raw": 1192,
-        "gzip": 541
+        "gzip": 540
       },
       {
-        "file": "assets/web-YVcOcUVX.js",
+        "file": "assets/web-OWCFrzKh.js",
+        "raw": 365,
+        "gzip": 248
+      },
+      {
+        "file": "assets/web-V0uoMaxc.js",
         "raw": 894,
-        "gzip": 459
+        "gzip": 454
       }
     ],
-    "gzipBytes": 80179,
-    "rawBytes": 232394
+    "gzipBytes": 205720,
+    "rawBytes": 672828
   },
   "art": {
-    "files": [],
-    "bytes": 0
+    "files": [
+      {
+        "file": "apps-games/chess/src/art/files/backdrop-library.webp",
+        "bytes": 24526
+      },
+      {
+        "file": "apps-games/chess/src/art/files/backdrop-parlor.webp",
+        "bytes": 30200
+      },
+      {
+        "file": "apps-games/chess/src/art/files/backdrop-studio.webp",
+        "bytes": 20868
+      },
+      {
+        "file": "apps-games/chess/src/art/files/backdrop-tournament.webp",
+        "bytes": 19378
+      },
+      {
+        "file": "apps-games/chess/src/art/files/daily-medallion.webp",
+        "bytes": 14344
+      },
+      {
+        "file": "apps-games/chess/src/art/files/key-art.webp",
+        "bytes": 71090
+      },
+      {
+        "file": "apps-games/chess/src/art/files/portrait-candidate.webp",
+        "bytes": 60194
+      },
+      {
+        "file": "apps-games/chess/src/art/files/portrait-club.webp",
+        "bytes": 41606
+      },
+      {
+        "file": "apps-games/chess/src/art/files/portrait-master.webp",
+        "bytes": 50998
+      },
+      {
+        "file": "apps-games/chess/src/art/files/portrait-novice.webp",
+        "bytes": 51036
+      },
+      {
+        "file": "apps-games/chess/src/art/files/portrait-tactician.webp",
+        "bytes": 37870
+      },
+      {
+        "file": "apps-games/chess/public/app-icons/original.png",
+        "bytes": 24675
+      },
+      {
+        "file": "apps-games/chess/public/app-icons/paper.png",
+        "bytes": 27496
+      },
+      {
+        "file": "apps-games/chess/public/app-icons/royal.png",
+        "bytes": 14818
+      },
+      {
+        "file": "apps-games/chess/public/app-icons/studio.png",
+        "bytes": 18194
+      },
+      {
+        "file": "apps-games/chess/public/app-icons/tournament.png",
+        "bytes": 28121
+      }
+    ],
+    "bytes": 535414
   },
   "audio": {
     "files": 17,
@@ -52,12 +142,40 @@
   },
   "fonts": [
     {
+      "file": "apps-games/chess/public/fonts/cinzel/Cinzel-Variable.woff2",
+      "bytes": 25068
+    },
+    {
       "file": "apps-games/chess/public/fonts/fraunces/Fraunces-Variable.woff2",
-      "bytes": 109928
+      "bytes": 36620
+    },
+    {
+      "file": "apps-games/chess/public/fonts/ibm-plex-mono/IBMPlexMono-Regular.woff2",
+      "bytes": 14648
+    },
+    {
+      "file": "apps-games/chess/public/fonts/ibm-plex-mono/IBMPlexMono-SemiBold.woff2",
+      "bytes": 15588
     },
     {
       "file": "apps-games/chess/public/fonts/inter/Inter-Variable.woff2",
       "bytes": 49620
+    },
+    {
+      "file": "apps-games/chess/public/fonts/jetbrains-mono/JetBrainsMono-Variable.woff2",
+      "bytes": 40404
+    },
+    {
+      "file": "apps-games/chess/public/fonts/newsreader/Newsreader-Italic-Variable.woff2",
+      "bytes": 63804
+    },
+    {
+      "file": "apps-games/chess/public/fonts/newsreader/Newsreader-Variable.woff2",
+      "bytes": 57396
+    },
+    {
+      "file": "apps-games/chess/public/fonts/space-grotesk/SpaceGrotesk-Variable.woff2",
+      "bytes": 22284
     }
   ]
 }

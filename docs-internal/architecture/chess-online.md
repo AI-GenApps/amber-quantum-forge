@@ -18,7 +18,7 @@ Lazy normalisation happens only in `ChessService.getProfile(uid, kind)` (kind fr
 
 ## Account deletion
 
-`DELETE /api/games/chess/account` (App Store guideline 5.1.1(v)) answers `200 { "deleted": true }` and is idempotent. `ChessService.deleteAccount` runs in one transaction: it resigns every active match of the player (through `endMatch`, so the opponent wins with a normal `resign` ending, Elo settles for rated games and the `ended` event is published to the opponent's sockets after commit), cancels waiting quick-match tickets and open rooms, then anonymises the player without a schema change: the `chess_players` row is renamed `Deleted player` and re-keyed to a fresh throwaway uid `deleted:<uuid>` (`chess_players.uid` has no foreign keys), and every `white_uid`, `black_uid`, `draw_offer_by`, `rematch_offer_by`, event `actor_uid`, room and ticket uid is rewritten to it; the `started` event payload and the PGN `White`/`Black` tags are rewritten too, so no row or replayed event names the old uid or nickname. Each deletion gets its own throwaway uid, so two deleted opponents never collide, and nobody can authenticate as it. The route then runs `removeChessIdentity` (`account.ts`): revoke all refresh tokens of the user, delete the uid's `auth` row, delete the `users` row when no other `auth` row uses it (never the legacy shared `email = ''` row), then `firebase-admin` `deleteUser` (skipped for `chess-test:` uids, "user not found" tolerated). A failure there answers 503 `chess_account_deletion_incomplete`; the chess data is already gone and a retry finishes the rest. Access tokens already issued stay valid until they expire (6 hours): the client must drop them.
+`DELETE /api/games/chess/account` (App Store guideline 5.1.1(v)) answers `200 { "deleted": true }` and is idempotent. `ChessService.deleteAccount` runs in one transaction: it resigns every active match of the player (through `endMatch`, so the opponent wins with a normal `resign` ending, Elo settles for rated games and the `ended` event is published to the opponent's sockets after commit), cancels waiting quick-match tickets and open rooms, deletes the player's `chess_training_daily` rows (`ChessTx.deleteTrainingFor`, run whether or not a profile exists), then anonymises the player without a schema change: the `chess_players` row is renamed `Deleted player` and re-keyed to a fresh throwaway uid `deleted:<uuid>` (`chess_players.uid` has no foreign keys), and every `white_uid`, `black_uid`, `draw_offer_by`, `rematch_offer_by`, event `actor_uid`, room and ticket uid is rewritten to it; the `started` event payload and the PGN `White`/`Black` tags are rewritten too, so no row or replayed event names the old uid or nickname. Each deletion gets its own throwaway uid, so two deleted opponents never collide, and nobody can authenticate as it. The route then runs `removeChessIdentity` (`account.ts`): revoke all refresh tokens of the user, delete the uid's `auth` row, delete the `users` row when no other `auth` row uses it (never the legacy shared `email = ''` row), then `firebase-admin` `deleteUser` (skipped for `chess-test:` uids, "user not found" tolerated). A failure there answers 503 `chess_account_deletion_incomplete`; the chess data is already gone and a retry finishes the rest. Access tokens already issued stay valid until they expire (6 hours): the client must drop them.
 
 ## Data model
 
@@ -31,6 +31,7 @@ All tables are in `packages/db/src/schema.ts`; the migrations are `packages/db/m
 | `chess_match_events` | append-only log `(match_id, seq)`; `type`, `actor_uid`, `client_id` (unique per match, move idempotency), `payload` |
 | `chess_rooms` | private rooms: 6-char `code`, host/guest, time control, `rated`, `host_color`, status, `match_id`, `expires_at` |
 | `chess_matchmaking_tickets` | quick-match queue: uid, time control, `rated`, rating snapshot, status, `match_id` |
+| `chess_training_daily` | Daily memory challenge: one scored attempt per `(uid, date)`; `generator_version`, `accuracy`, `duration_ms`, `placement`, `created_at` (migration `0016_chess_training_daily.sql`) |
 
 `moves_uci` is the replay source: every request rebuilds the position from the start with chess-core (so repetition counts are exact). A match is at most a few hundred plies, so this is cheap and avoids storing engine internals.
 
@@ -65,6 +66,7 @@ All under `/api/games/chess`, JSON, errors as `{ "error": { "code", "message", "
 - Quick match: `POST /quickmatch`, `GET /quickmatch/:id`, `DELETE /quickmatch/:id`
 - Reads: `GET /matches/active`, `GET /matches/:id`, `GET /matches/:id/events?afterSeq=&limit=`
 - Actions: `POST /matches/:id/{move,resign,abort,claim-timeout,draw/offer,draw/accept,draw/decline,rematch/offer,rematch/accept,chat}`
+- Memory training: `POST /training/daily`, `GET /training/daily/:date/leaderboard?limit=` (see "Daily memory challenge")
 - Cron: `GET|POST /cron/sweep-timeouts` (CRON_SECRET)
 
 Only players can read or act on a match (403 `chess_not_a_player`).
@@ -190,11 +192,21 @@ cd packages/api && bun run test:realtime                         # REDIS_INTEGRA
 
 ```bash
 cd packages/api && bunx vitest run src/games/chess      # memory store, fake clock
-# Drizzle adapter against a throwaway local Postgres with migration 0013 applied:
+# Drizzle adapter against a throwaway local Postgres with migrations through 0015 applied:
 CHESS_TEST_DATABASE_URL=postgres://user@127.0.0.1:5432/chess_test bunx vitest run src/games/chess/drizzle-postgres
 ```
 
 The Drizzle suite is skipped without `CHESS_TEST_DATABASE_URL`; never point it at a shared or remote database.
+
+## Daily memory challenge
+
+Memory training (apps-games/chess, chess-core `training/`) has a seeded Daily position: `dailyPosition(date)` is the same for everyone on a given `YYYY-MM-DD` and `GENERATOR_VERSION` (currently 1). The player studies it, rebuilds it from memory and submits. Offline play needs no server; the online leaderboard adds:
+
+- `POST /api/games/chess/training/daily` `{ date, placement, durationMs, generatorVersion }` (API JWT required, `201 { result }`). The server never trusts a client accuracy: it recomputes it with chess-core `scoreDaily(date, placement)`. `placement` must be only the piece placement field of a FEN (`/^[1-8pnbrqkPNBRQK/]+$/`, at most 71 characters; chess-core would also accept a full FEN, the route does not). `date` must be within `[today-1, today+1]` by the server's UTC clock (covers every timezone from UTC-12 to UTC+14), `generatorVersion` must equal `GENERATOR_VERSION` (409 `generator_mismatch`, the body names the server's version so the app can tell the player to update), `durationMs` is clamped to 1 s .. 30 min. The first submission per `(uid, date)` wins: a repeat, or a concurrent duplicate that loses `INSERT ... ON CONFLICT DO NOTHING`, answers 409 `already_submitted` with the stored `result`. The player's chess profile (username) is created when missing.
+- `GET /api/games/chess/training/daily/:date/leaderboard?limit=50` (max 100) is public. `entries` are ordered by `accuracy` desc, `duration_ms` asc, `created_at` asc, then uid, each with the live player's username and rank; deleted players (`uid LIKE 'deleted:%'`, or no `chess_players` row) never appear. A valid Bearer token adds `you` (own result and rank, also past `limit`) and marks the caller's row; an invalid one is 401 so the client refreshes its token. Entries carry no uid.
+- Table `chess_training_daily` (`packages/db/src/schema-chess.ts`): primary key `(uid, date)`, check `accuracy BETWEEN 0 AND 100`, index `(date, accuracy DESC, duration_ms)` for the leaderboard. Migration `0016_chess_training_daily.sql` is additive (`CREATE TABLE IF NOT EXISTS`, `CREATE INDEX IF NOT EXISTS`) and is applied by the normal migration step, never pushed from a workstation.
+- Account deletion removes the player's rows (see "Account deletion"); the privacy policy says the username and Daily scores are public on the leaderboard and deleted with the account.
+- Code: `training.ts` (validation and operations), `ChessService.submitDailyTraining` / `dailyTrainingLeaderboard`, `ChessTx` methods `getTrainingDaily`, `insertTrainingDaily`, `listTrainingLeaderboard`, `trainingRankOf`, `deleteTrainingFor` in the memory and Drizzle stores. `packages/api/scripts/chess-dev-server.ts` mounts the same `createChessRoutes`, so the e2e API stand-in serves both routes. Tests: `training-scenarios.ts` runs against the memory store (`training-service.test.ts`) and PostgreSQL (`training-postgres.test.ts`, needs `CHESS_TEST_DATABASE_URL` with migration 0015 applied); `training-routes.test.ts` covers auth, validation and the wire shapes.
 
 ## Two logins on one profile
 

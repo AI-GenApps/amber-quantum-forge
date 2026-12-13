@@ -7,14 +7,14 @@
   "js": {
     "chunks": [
       {
-        "file": "assets/esm-rBC_R1LU.js",
+        "file": "assets/esm-xzCsJZsJ.js",
         "raw": 961,
-        "gzip": 559
+        "gzip": 562
       },
       {
-        "file": "assets/index-DJse_doW.js",
-        "raw": 244856,
-        "gzip": 76364
+        "file": "assets/index-DiOkfotN.js",
+        "raw": 245016,
+        "gzip": 76395
       },
       {
         "file": "assets/index.esm-2ezi4l-T.js",
@@ -32,38 +32,38 @@
         "gzip": 383
       },
       {
-        "file": "assets/web-50s_lfa3.js",
-        "raw": 844,
-        "gzip": 399
+        "file": "assets/web-C4Ju6vyC.js",
+        "raw": 14539,
+        "gzip": 3070
       },
       {
-        "file": "assets/web-CEswfpPE.js",
+        "file": "assets/web-CMxo5vor.js",
+        "raw": 894,
+        "gzip": 454
+      },
+      {
+        "file": "assets/web-Cqp2jOYE.js",
+        "raw": 365,
+        "gzip": 248
+      },
+      {
+        "file": "assets/web-Crc7di3t.js",
+        "raw": 1192,
+        "gzip": 539
+      },
+      {
+        "file": "assets/web-DOhHEvW9.js",
         "raw": 1058,
         "gzip": 346
       },
       {
-        "file": "assets/web-CXgsDJcr.js",
-        "raw": 14539,
-        "gzip": 3069
-      },
-      {
-        "file": "assets/web-DqOi9Pba.js",
-        "raw": 1192,
-        "gzip": 540
-      },
-      {
-        "file": "assets/web-j1HP2aA5.js",
-        "raw": 894,
-        "gzip": 455
-      },
-      {
-        "file": "assets/web-Jzw0sivA.js",
-        "raw": 365,
-        "gzip": 248
+        "file": "assets/web-Ds5WMFyt.js",
+        "raw": 844,
+        "gzip": 399
       }
     ],
-    "gzipBytes": 127439,
-    "rawBytes": 420864
+    "gzipBytes": 127472,
+    "rawBytes": 421024
   },
   "art": {
     "files": [
