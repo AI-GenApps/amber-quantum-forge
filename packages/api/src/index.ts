@@ -9,6 +9,7 @@ import {
   createConfiguredLudoCronRoutes,
   createConfiguredLudoRoutes,
   createConfiguredMergeRelayRoutes,
+  createConfiguredSolitaireRoutes,
 } from "./games";
 import aiRoutes from "./routes/ai";
 import authRoutes from "./routes/auth";
@@ -50,6 +51,7 @@ app.route("/games/chess/cron", createConfiguredChessCronRoutes());
 app.route("/games/chess/admin", createConfiguredChessAdminRoutes());
 app.route("/games/chess", createConfiguredChessRoutes());
 app.route("/games/arcade", createConfiguredArcadeRoutes());
+app.route("/games/solitaire", createConfiguredSolitaireRoutes());
 app.route("/games", createConfiguredGameRoutes());
 
 app.onError((err, c) => {

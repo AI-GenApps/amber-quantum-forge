@@ -1,0 +1,67 @@
+@web-games/solitaire cap:sync: vite v8.3.4 building client environment for production...
+@web-games/solitaire cap:sync: transforming...
+@web-games/solitaire cap:sync: ✓ 217 modules transformed.
+@web-games/solitaire cap:sync: rendering chunks...
+@web-games/solitaire cap:sync: computing gzip size...
+@web-games/solitaire cap:sync: dist/index.html                                 0.75 kB │ gzip:  0.45 kB
+@web-games/solitaire cap:sync: dist/assets/back-moth-wing-D-QYSfgO.webp       28.62 kB
+@web-games/solitaire cap:sync: dist/assets/icon-foreground-C7hOHjq_.webp      29.31 kB
+@web-games/solitaire cap:sync: dist/assets/table-plum-velvet-odcHo_Wa.webp    30.27 kB
+@web-games/solitaire cap:sync: dist/assets/daily-medallion-BW4wPCe2.webp      31.79 kB
+@web-games/solitaire cap:sync: dist/assets/tile-freecell-DwIWGATO.webp        33.59 kB
+@web-games/solitaire cap:sync: dist/assets/back-constellation-CHYIwPKg.webp   40.73 kB
+@web-games/solitaire cap:sync: dist/assets/tile-klondike-DoiF23ZS.webp        44.98 kB
+@web-games/solitaire cap:sync: dist/assets/back-brass-lattice-oWIphOSO.webp   47.11 kB
+@web-games/solitaire cap:sync: dist/assets/tile-spider-ymqeHkTi.webp          48.66 kB
+@web-games/solitaire cap:sync: dist/assets/table-slate-linen-DBhqr8H6.webp    52.65 kB
+@web-games/solitaire cap:sync: dist/assets/back-tidepool-D2CYZP_K.webp        55.96 kB
+@web-games/solitaire cap:sync: dist/assets/table-lamplit-teal-BFekUc_y.webp   59.00 kB
+@web-games/solitaire cap:sync: dist/assets/key-art-C8RWdA3b.webp             132.60 kB
+@web-games/solitaire cap:sync: dist/assets/index-BQiT_b_T.css                 18.54 kB │ gzip:  4.69 kB
+@web-games/solitaire cap:sync: dist/assets/web-DWid5Hp7.js                     0.36 kB │ gzip:  0.25 kB
+@web-games/solitaire cap:sync: dist/assets/index.esm-VEg071BK.js               0.69 kB │ gzip:  0.38 kB
+@web-games/solitaire cap:sync: dist/assets/web-Dz9ezR7A.js                     0.84 kB │ gzip:  0.40 kB
+@web-games/solitaire cap:sync: dist/assets/web-Bl8GWaW9.js                     0.89 kB │ gzip:  0.45 kB
+@web-games/solitaire cap:sync: dist/assets/esm-DEoR___f.js                     0.96 kB │ gzip:  0.56 kB
+@web-games/solitaire cap:sync: dist/assets/web-D2qotkn5.js                     1.05 kB │ gzip:  0.34 kB
+@web-games/solitaire cap:sync: dist/assets/web-BrYBSDrv.js                     1.19 kB │ gzip:  0.54 kB
+@web-games/solitaire cap:sync: dist/assets/web-BDH9JHJG.js                    14.53 kB │ gzip:  3.07 kB
+@web-games/solitaire cap:sync: dist/assets/index.esm-DdmYeR2y.js              30.22 kB │ gzip:  9.77 kB
+@web-games/solitaire cap:sync: dist/assets/index.esm-2ezi4l-T.js             125.23 kB │ gzip: 35.60 kB
+@web-games/solitaire cap:sync: dist/assets/index-CqPLYXNB.js                 203.86 kB │ gzip: 71.66 kB
+@web-games/solitaire cap:sync: 
+@web-games/solitaire cap:sync: [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by src/online/net/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+@web-games/solitaire cap:sync: 
+@web-games/solitaire cap:sync: ✓ built in 83ms
+@web-games/solitaire cap:sync: ✔ Copying web assets from dist to android/app/src/main/assets/public in 7.85ms
+@web-games/solitaire cap:sync: ✔ Creating capacitor.config.json in android/app/src/main/assets in 264.92μs
+@web-games/solitaire cap:sync: ✔ copy android in 15.84ms
+@web-games/solitaire cap:sync: ✔ Updating Android plugins in 1.60ms
+@web-games/solitaire cap:sync: [info] Found 7 Capacitor plugins for android:
+@web-games/solitaire cap:sync:        @capacitor-firebase/authentication@8.7.0
+@web-games/solitaire cap:sync:        @capacitor/app@8.1.2
+@web-games/solitaire cap:sync:        @capacitor/haptics@8.0.2
+@web-games/solitaire cap:sync:        @capacitor/preferences@8.0.1
+@web-games/solitaire cap:sync:        @capacitor/screen-orientation@8.0.2
+@web-games/solitaire cap:sync:        @capacitor/share@8.0.3
+@web-games/solitaire cap:sync:        @capacitor/status-bar@8.0.4
+@web-games/solitaire cap:sync: ✔ update android in 37.86ms
+@web-games/solitaire cap:sync: ✔ Copying web assets from dist to ios/App/App/public in 6.68ms
+@web-games/solitaire cap:sync: ✔ Creating capacitor.config.json in ios/App/App in 129.92μs
+@web-games/solitaire cap:sync: ✔ copy ios in 30.16ms
+@web-games/solitaire cap:sync: ✔ Updating iOS plugins in 1.31ms
+@web-games/solitaire cap:sync: [info] All Capacitor plugins have a Package.swift file and will be included in Package.swift
+@web-games/solitaire cap:sync: [info] Writing Package.swift
+@web-games/solitaire cap:sync: [info] Found 7 Capacitor plugins for ios:
+@web-games/solitaire cap:sync:        @capacitor-firebase/authentication@8.7.0
+@web-games/solitaire cap:sync:        @capacitor/app@8.1.2
+@web-games/solitaire cap:sync:        @capacitor/haptics@8.0.2
+@web-games/solitaire cap:sync:        @capacitor/preferences@8.0.1
+@web-games/solitaire cap:sync:        @capacitor/screen-orientation@8.0.2
+@web-games/solitaire cap:sync:        @capacitor/share@8.0.3
+@web-games/solitaire cap:sync:        @capacitor/status-bar@8.0.4
+@web-games/solitaire cap:sync: ✔ update ios in 10.72ms
+@web-games/solitaire cap:sync: ✔ copy web in 7.94ms
+@web-games/solitaire cap:sync: ✔ update web in 4.56ms
+@web-games/solitaire cap:sync: [info] Sync finished in 0.133s
+@web-games/solitaire cap:sync: Exited with code 0

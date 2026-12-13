@@ -1,0 +1,13 @@
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/solitaire
+
+
+ Test Files  18 passed (18)
+      Tests  219 passed (219)
+   Start at  15:58:41
+   Duration  6.82s (environment 42%, tests 34%, transform 17%, import 7%)
+
+Environment  happy-dom was created 18 times · 11.16s total, 42% of tracked time
+             create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+             learn more: https://vitest.dev/guide/improving-performance#test-environments
+

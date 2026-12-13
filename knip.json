@@ -235,6 +235,41 @@
       "entry": ["src/index.ts", "vitest.config.ts", "test/**"],
       "project": ["src/**", "test/**"]
     },
+    "apps-games/solitaire": {
+      "entry": [
+        "src/main.tsx",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "capacitor.config.ts",
+        "playwright.config.ts",
+        "e2e/**",
+        "scripts/**",
+        "test/**"
+      ],
+      "project": ["src/**", "test/**", "e2e/**", "scripts/**"],
+      "ignoreDependencies": [
+        "@capacitor-firebase/authentication",
+        "@capacitor/android",
+        "@capacitor/app",
+        "@capacitor/assets",
+        "@capacitor/cli",
+        "@capacitor/core",
+        "@capacitor/haptics",
+        "@capacitor/ios",
+        "@capacitor/preferences",
+        "@capacitor/screen-orientation",
+        "@capacitor/share",
+        "@capacitor/status-bar",
+        "@playwright/test",
+        "@web-games/solitaire-core",
+        "firebase",
+        "sharp"
+      ]
+    },
+    "apps-games/solitaire-core": {
+      "entry": ["src/index.ts", "vitest.config.ts", "test/**", "scripts/**"],
+      "project": ["src/**", "test/**", "scripts/**"]
+    },
     "apps-games/tide-tiles": {
       "entry": [
         "src/main.tsx",

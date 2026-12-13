@@ -13,6 +13,7 @@ export const GAME_IDS = [
   "dress_rehearsal",
   "lost_parcel_desk",
   "chess",
+  "solitaire",
   "tide_tiles",
   "hex_hive",
   "drop_fuse",

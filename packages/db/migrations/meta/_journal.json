@@ -110,8 +110,15 @@
     {
       "idx": 15,
       "version": "7",
-      "when": 1797152879108,
-      "tag": "0015_arcade_online",
+      "when": 1797153557771,
+      "tag": "0015_solitaire_online",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1797173168700,
+      "tag": "0016_arcade_online",
       "breakpoints": true
     }
   ]

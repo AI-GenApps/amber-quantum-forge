@@ -7,7 +7,13 @@ interface Workflow {
   on: Record<string, { branches?: string[]; paths?: string[] }>;
   permissions: Record<string, string>;
   concurrency: { group: string; "cancel-in-progress": boolean };
-  jobs: Record<string, { "timeout-minutes"?: number; steps: { uses?: string; run?: string }[] }>;
+  jobs: Record<
+    string,
+    {
+      "timeout-minutes"?: number;
+      steps: { uses?: string; run?: string; env?: Record<string, string> }[];
+    }
+  >;
 }
 
 const SLUGS = [
@@ -18,6 +24,7 @@ const SLUGS = [
   "dress-rehearsal",
   "lost-parcel-desk",
   "chess",
+  "solitaire",
   "tide-tiles",
   "hex-hive",
   "drop-fuse",
@@ -44,10 +51,12 @@ test("path filters cover the kit, every game app and core, the lockfile and the 
     "apps-games/arcade-online/**",
     "packages/api/src/games/chess/**",
     "packages/api/src/games/arcade/**",
+    "packages/api/src/games/solitaire/**",
     "packages/api/test/**",
     "packages/db/src/schema.ts",
     "packages/db/src/schema-chess.ts",
     "packages/db/src/schema-arcade.ts",
+    "packages/db/src/schema-solitaire.ts",
     "packages/db/migrations/**",
     "apps/web/app/api/chess/**",
     "apps/web/app/arcade/**",
@@ -85,6 +94,15 @@ test("install, typecheck, test and build run in that order through the root scri
       `bun run ${flags}--filter '@web-games/*' ${name}`,
     );
   }
+});
+
+test("the quality job skips chess-core's slow self-play cases and chess_api still runs them", () => {
+  const testStep = steps.find((step) => step.run === "bun run web-games:test");
+  expect(testStep?.env?.CHESS_FAST).toBe("1");
+  const chessApi = workflow.jobs.chess_api?.steps ?? [];
+  const full = chessApi.find((step) => step.run === "bun run --filter @web-games/chess-core test");
+  expect(full).toBeDefined();
+  expect(full?.env?.CHESS_FAST).toBeUndefined();
 });
 
 test("least privilege, superseded runs are cancelled and the job has a timeout", () => {

@@ -27,6 +27,7 @@
     "@web-games/hex-hive-core": "workspace:*",
     "@web-games/merge-trails-core": "workspace:*",
     "@web-games/tide-tiles-core": "workspace:*",
+    "@web-games/solitaire-core": "workspace:*",
     "firebase-admin": "^13.0.0",
     "hono": "^4.11.0",
     "jose": "^6.2.3",
