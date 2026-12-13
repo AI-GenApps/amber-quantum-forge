@@ -2,7 +2,7 @@ import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { press } from "./helpers/dom";
-import { button, click, createTestEnv, type Mounted, mountApp } from "./helpers/env";
+import { button, click, createTestEnv, go, type Mounted, mountApp } from "./helpers/env";
 
 const SRC = join(import.meta.dirname, "..", "src");
 
@@ -13,9 +13,10 @@ const files = (dir: string): string[] =>
   });
 
 describe("offline-first", () => {
-  it("the app code has no network calls and no remote URLs", () => {
+  it("only src/online talks to the network, and no code has a remote URL", () => {
     const offenders: string[] = [];
     for (const file of files(SRC)) {
+      if (file.startsWith(join(SRC, "online"))) continue;
       const code = readFileSync(file, "utf8");
       if (/\bfetch\s*\(|XMLHttpRequest|WebSocket|sendBeacon|EventSource|https?:\/\//.test(code)) {
         offenders.push(file.replace(SRC, "src"));
@@ -24,9 +25,17 @@ describe("offline-first", () => {
     expect(offenders).toEqual([]);
   });
 
-  it("does not import the online client yet", () => {
+  it("online code holds no remote URL and never reads a secret", () => {
+    for (const file of files(join(SRC, "online"))) {
+      const code = readFileSync(file, "utf8");
+      expect(code, file).not.toMatch(/https?:\/\//);
+      expect(code, file).not.toMatch(/apiKey\s*[:=]\s*["'][^"']+["']/);
+    }
+  });
+
+  it("Firebase is only reached through the shared online client", () => {
     for (const file of files(SRC)) {
-      expect(readFileSync(file, "utf8"), file).not.toMatch(/@web-games\/arcade-online|firebase/);
+      expect(readFileSync(file, "utf8"), file).not.toMatch(/from "firebase|@capacitor-firebase/);
     }
   });
 
@@ -38,7 +47,7 @@ describe("offline-first", () => {
     vi.unstubAllGlobals();
   });
 
-  it("playing a whole run touches neither fetch nor XHR", async () => {
+  it("playing a whole run without online config touches neither fetch nor XHR", async () => {
     const fetchSpy = vi.fn();
     vi.stubGlobal("fetch", fetchSpy);
     const test = createTestEnv();
@@ -50,6 +59,27 @@ describe("offline-first", () => {
       for (const key of ["ArrowLeft", "ArrowDown", "ArrowRight", "ArrowUp"]) await press(key);
     }
     await click(button(mounted.container, "Share result"));
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+
+  it("without online config every online control is absent", async () => {
+    const fetchSpy = vi.fn();
+    vi.stubGlobal("fetch", fetchSpy);
+    const test = createTestEnv();
+    expect(test.online.configured).toBe(false);
+    test.services.meta.update((m) => ({ ...m, onboarded: true }));
+    await test.services.flush();
+    mounted = await mountApp(test.env);
+    for (const route of ["home", "daily", "settings", "stats"] as const) {
+      await go(test.router, route);
+      const root = mounted.container;
+      expect(root.querySelector("[data-account-entry]"), route).toBeNull();
+      expect(root.querySelector("[data-daily-leaderboard]"), route).toBeNull();
+      expect(root.querySelector("[data-sync-badge]"), route).toBeNull();
+      expect(root.querySelector('[class*="ao-"]'), route).toBeNull();
+      expect(root.textContent, route).not.toMatch(/Sign in|cloud|leaderboard|Account/i);
+    }
+    expect(document.querySelector('[role="dialog"]')).toBeNull();
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });

@@ -1,3 +1,4 @@
+import type { ArcadeOnline } from "@web-games/arcade-online";
 import type { Haptics, Lifecycle, Motion, Router, ShareContent, ShareResult } from "@web-games/kit";
 import { createContext } from "preact";
 import { useContext } from "preact/hooks";
@@ -21,6 +22,8 @@ export const realTiming: Timing = {
 
 export interface AppEnv {
   services: Services;
+  /** Sign-in, cloud save, daily leaderboard; inert (and its UI hidden) without config. */
+  online: ArcadeOnline;
   session: Session;
   router: Router<Routes>;
   motion: Motion;

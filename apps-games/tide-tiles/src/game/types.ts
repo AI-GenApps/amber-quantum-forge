@@ -63,4 +63,6 @@ export interface SessionDeps {
   after(ms: number, run: () => void): () => void;
   emit(event: FeedbackEvent): void;
   say(text: string): void;
+  /** Told when a run ended and was booked; the online layer submits the daily result and syncs. */
+  readonly onRunEnded?: (daily: { date: string; moves: string } | null) => void;
 }

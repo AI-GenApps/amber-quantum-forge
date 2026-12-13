@@ -1,3 +1,4 @@
+import type { ArcadeOnline, OnlineConfig } from "@web-games/arcade-online";
 import {
   createHaptics,
   createMemoryAdapter,
@@ -15,9 +16,11 @@ import { act } from "preact/test-utils";
 import { createAnnouncer } from "../../src/a11y/announcer";
 import { App } from "../../src/app/App";
 import type { AppEnv, Timing } from "../../src/app/AppContext";
+import { createBoot } from "../../src/app/boot";
 import type { Routes } from "../../src/app/routes";
 import { createFeedback, type FeedbackEvent } from "../../src/feedback/feedback";
 import { createSession, type Session } from "../../src/game/session";
+import { createOnline, type OnlineOptions, onlineHooks } from "../../src/online/online";
 import { createServices, type Services } from "../../src/services";
 import { injectGameStyles } from "../../src/theme/styles";
 
@@ -83,8 +86,12 @@ const fakeLifecycle = (): FakeLifecycle => {
   };
 };
 
+/** What a build without any VITE_* variable reads: online play off. */
+export const NO_ONLINE: OnlineConfig = { apiBase: "", firebase: null, fakeAuth: false };
+
 export interface TestEnv {
   readonly env: AppEnv;
+  readonly online: ArcadeOnline;
   readonly adapter: MemoryAdapter;
   readonly services: Services;
   readonly session: Session;
@@ -101,6 +108,8 @@ export interface TestEnvOptions {
   readonly adapter?: MemoryAdapter;
   readonly now?: Date;
   readonly seed?: number;
+  /** Online wiring; by default the config is empty, so the online UI is off. */
+  readonly online?: OnlineOptions;
 }
 
 export const createTestEnv = (options: TestEnvOptions = {}): TestEnv => {
@@ -112,6 +121,8 @@ export const createTestEnv = (options: TestEnvOptions = {}): TestEnv => {
     seed: () => options.seed ?? 4242,
     delayMs: 0,
   });
+  const online = createOnline(services, { config: NO_ONLINE, ...options.online });
+  const hooks = onlineHooks(online);
   const timers = createFakeTimers();
   const events: FeedbackEvent[] = [];
   const buzzes: string[] = [];
@@ -136,11 +147,13 @@ export const createTestEnv = (options: TestEnvOptions = {}): TestEnv => {
       feedback.emit(event);
     },
     say: announcer.say,
+    onRunEnded: hooks.runEnded,
   });
   const router = createRouter<Routes>("boot");
   const lifecycle = fakeLifecycle();
   const env: AppEnv = {
     services,
+    online,
     session,
     router,
     motion: createMotion(true),
@@ -160,13 +173,12 @@ export const createTestEnv = (options: TestEnvOptions = {}): TestEnv => {
       shares.push(content);
       return { path: "clipboard", ok: true, cancelled: false };
     },
-    boot: async () => {
-      await services.start();
-    },
+    boot: createBoot(services, online),
     exitApp: () => undefined,
   };
   return {
     env,
+    online,
     adapter,
     services,
     session,

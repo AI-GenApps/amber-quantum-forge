@@ -1,3 +1,4 @@
+import { LeaderboardView, SyncBadge } from "@web-games/arcade-online";
 import { Button, Card } from "@web-games/kit";
 import { useApp } from "../app/AppContext";
 import { useMeta, useSave } from "../app/hooks";
@@ -15,7 +16,7 @@ export const untilNextBoard = (now: Date): string => {
 };
 
 export function DailyScreen() {
-  const { router, services } = useApp();
+  const { router, services, online } = useApp();
   const save = useSave();
   const meta = useMeta();
   const today = services.today();
@@ -60,6 +61,12 @@ export function DailyScreen() {
           </>
         )}
       </Card>
+      {online.configured ? (
+        <section class="tt-daily-board" data-daily-leaderboard>
+          <LeaderboardView online={online} date={today} />
+          <SyncBadge online={online} />
+        </section>
+      ) : null}
       <section class="tt-streaks" aria-label={t("screen.daily.streak")}>
         <div class="tt-stat">
           <span class="tt-stat-label">{t("screen.daily.streak")}</span>

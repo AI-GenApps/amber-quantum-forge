@@ -52,4 +52,29 @@ describe("tide-tiles capacitor config", () => {
       if (!name.startsWith("@web-games/")) expect(range).toMatch(/^\d+\.\d+\.\d+$/);
     }
   });
+
+  it("configures native Apple and Google sign-in like chess", () => {
+    expect(config.plugins?.FirebaseAuthentication).toEqual({
+      skipNativeAuth: true,
+      providers: ["apple.com", "google.com"],
+    });
+    expect(config.experimental?.ios?.spm?.packageTraits).toEqual({
+      "@capacitor-firebase/authentication": ["Google"],
+    });
+  });
+
+  it("documents every online variable in .env.example without a value", () => {
+    const example = readFileSync(join(APP_DIR, ".env.example"), "utf8");
+    for (const name of [
+      "VITE_API_BASE_URL",
+      "VITE_FIREBASE_API_KEY",
+      "VITE_FIREBASE_AUTH_DOMAIN",
+      "VITE_FIREBASE_PROJECT_ID",
+      "VITE_FIREBASE_APP_ID",
+      "VITE_ONLINE_FAKE_AUTH",
+    ]) {
+      expect(example).toMatch(new RegExp(`^${name}=$`, "m"));
+    }
+    expect(example).not.toMatch(/^VITE_\w+=\S/m);
+  });
 });

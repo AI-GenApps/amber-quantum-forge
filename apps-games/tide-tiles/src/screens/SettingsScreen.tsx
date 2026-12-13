@@ -5,7 +5,7 @@ import { useApp } from "../app/AppContext";
 import { useSettings } from "../app/hooks";
 import { AppSheet } from "../components/AppSheet";
 import { ScreenHeader } from "../components/ScreenHeader";
-import { accountEntry } from "../online/seam";
+import { AccountEntry } from "../online/AccountEntry";
 import { t } from "../strings";
 
 function Section({
@@ -24,7 +24,7 @@ function Section({
 }
 
 export function SettingsScreen() {
-  const { services, router } = useApp();
+  const { services, router, online } = useApp();
   const settings = useSettings();
   const [confirm, setConfirm] = useState(false);
   const flip = (key: "sound" | "haptics" | "reducedMotion" | "highContrast"): void => {
@@ -82,11 +82,9 @@ export function SettingsScreen() {
           {t("screen.credits.title")}
         </button>
       </Section>
-      {accountEntry.enabled ? (
+      {online.configured ? (
         <Section title={t("screen.settings.account")}>
-          <button type="button" class="tt-row" data-account-entry>
-            {t("screen.settings.account")}
-          </button>
+          <AccountEntry />
         </Section>
       ) : null}
       <Section title={t("screen.settings.data")}>

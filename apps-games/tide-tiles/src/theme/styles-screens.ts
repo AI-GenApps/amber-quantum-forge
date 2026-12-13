@@ -31,6 +31,9 @@ export const screenCss = `
 .tt-settings-group { display: flex; flex-direction: column; }
 .tt-settings-list { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: var(--wg-radius-md); overflow: hidden; }
 .tt-hint { padding: 8px 12px; font-size: 0.85rem; }
+.tt-account-sync { padding: 4px 12px; }
+.tt-daily-board { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.tt-daily-board .ao-badge { align-self: flex-start; }
 .tt-row { display: block; width: 100%; min-height: 48px; padding: 0 16px; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--wg-color-border); color: var(--wg-color-text); font: inherit; cursor: pointer; }
 .tt-row--danger { color: var(--wg-color-danger); }
 .tt-diagram { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 8px 0 16px; padding: 12px; border-radius: var(--wg-radius-md); background: var(--tt-board-bg); }

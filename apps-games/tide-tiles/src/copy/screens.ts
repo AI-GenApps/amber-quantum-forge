@@ -49,6 +49,9 @@ export const screensCopy = {
   "screen.settings.help": "Help",
   "screen.settings.intro": "Replay the intro",
   "screen.settings.account": "Account",
+  "screen.settings.accountRow": "Sign in, cloud save and account",
+  "screen.settings.accountHint":
+    "Optional. Sign in with Apple or Google to keep your progress and daily scores on every device. The game stays fully playable without it.",
   "screen.settings.data": "Data",
   "screen.settings.reset": "Reset progress",
   "screen.settings.resetTitle": "Reset progress?",

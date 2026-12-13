@@ -18,6 +18,7 @@ import { GAME_BACKGROUND } from "./brand";
 import { createFeedback } from "./feedback/feedback";
 import { createSynth } from "./feedback/synth";
 import { createSession } from "./game/session";
+import { createOnline, onlineHooks } from "./online/online";
 import { createServices } from "./services";
 import { injectGameStyles } from "./theme/styles";
 
@@ -28,6 +29,8 @@ const lifecycle = createLifecycle();
 void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: GAME_BACKGROUND });
 
 const services = createServices();
+const online = createOnline(services);
+const hooks = onlineHooks(online);
 const synth = createSynth();
 const haptics = createHaptics();
 const feedback = createFeedback({ synth, haptics });
@@ -37,12 +40,14 @@ const reducedMotion = (): boolean =>
 
 const env: AppEnv = {
   services,
+  online,
   session: createSession({
     services,
     reduced: reducedMotion,
     after: realTiming.after,
     emit: feedback.emit,
     say: announcer.say,
+    onRunEnded: hooks.runEnded,
   }),
   router: createRouter<Routes>("boot"),
   motion: createMotion(reducedMotion),
@@ -54,7 +59,7 @@ const env: AppEnv = {
   timing: realTiming,
   reducedMotion,
   share: shareContent,
-  boot: createBoot(services),
+  boot: createBoot(services, online),
   exitApp: () => void CapacitorApp.exitApp(),
 };
 

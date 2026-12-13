@@ -5,6 +5,7 @@ import { AppSheet } from "../components/AppSheet";
 import { GameScreen } from "../game/GameScreen";
 import { HowToScreen } from "../howto/HowToScreen";
 import { OnboardingScreen } from "../onboarding/OnboardingScreen";
+import { resumeOnline } from "../online/online";
 import { BootScreen } from "../screens/BootScreen";
 import { CreditsScreen } from "../screens/CreditsScreen";
 import { DailyScreen } from "../screens/DailyScreen";
@@ -62,7 +63,7 @@ function ExitSheet({ open, onClose }: { readonly open: boolean; readonly onClose
 
 function Shell() {
   const env = useApp();
-  const { router, lifecycle, motion, services, synth, haptics, feedback, announcer } = env;
+  const { router, lifecycle, motion, services, synth, haptics, feedback, announcer, online } = env;
   const screen = useCurrentScreen(router);
   const settings = useSettings();
   const [exitOpen, setExitOpen] = useState(false);
@@ -104,12 +105,15 @@ function Shell() {
       void services.flush();
       synth.suspend();
     });
-    const offResume = lifecycle.onResume(() => synth.resume());
+    const offResume = lifecycle.onResume(() => {
+      synth.resume();
+      resumeOnline(online);
+    });
     return () => {
       offPause();
       offResume();
     };
-  }, [lifecycle, services, synth]);
+  }, [lifecycle, services, synth, online]);
 
   // Each screen eases in, and keyboard and screen-reader users land on its heading.
   useEffect(() => {

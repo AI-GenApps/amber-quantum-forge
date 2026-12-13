@@ -72,3 +72,7 @@ Celebrations (merge pops, milestones, game over) are original effects drawn in c
 
 Optional sign-in (Firebase guest, then Apple or Google). Cloud save sync and the daily leaderboard need it; everything else works
 offline without it. Account deletion is available in the app and removes the profile, save and leaderboard rows. No ads, no analytics.
+
+### Cloud save merge (G4)
+
+When this device and the cloud copy differ, the game merges them and never asks: best score and best tier keep the higher value, games played and total swipes keep the higher count, banked daily days are united (a shared day keeps the higher score), and the saved run is the later one (more games played wins, then more swipes). Device-only settings (palette, numbers on tiles, intro seen, undos left) are not synced. Where it lives in the app: Settings > Account (sheet with Apple and Google sign-in, sign out, delete account) and the cloud-save chip; the Daily screen shows the leaderboard of the day. None of this appears without the `VITE_*` environment (see `apps-games/tide-tiles/.env.example`).

@@ -4,7 +4,6 @@ import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { AppContext } from "../src/app/AppContext";
 import { WinSheet } from "../src/game/GameSheets";
-import { accountEntry } from "../src/online/seam";
 import {
   button,
   click,
@@ -100,8 +99,8 @@ describe("settings", () => {
     expect(test.services.meta.get()).toMatchObject({ colourBlind: true, showNumbers: true });
   });
 
-  it("keeps the Account entry out of the interface until online play is wired", async () => {
-    expect(accountEntry.enabled).toBe(false);
+  it("keeps the Account entry out of the interface without online config", async () => {
+    expect(createTestEnv().online.configured).toBe(false);
     const root = await open(createTestEnv(), "settings");
     expect(root.querySelector("[data-account-entry]")).toBeNull();
     expect(root.textContent).not.toContain("Account");

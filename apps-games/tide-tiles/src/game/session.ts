@@ -166,6 +166,12 @@ export const createSession = (deps: SessionDeps): Session => {
         run: current.mode === "classic" ? null : s.run,
       };
     });
+    const banked = current.mode === "daily" && !abandoned && current.date !== null;
+    deps.onRunEnded?.(
+      banked && current.date !== null
+        ? { date: current.date, moves: encodeMoves(current.moves) }
+        : null,
+    );
     return outcome;
   };
 
