@@ -1,16 +1,17 @@
+import { AccountSheet, SyncBadge } from "@web-games/arcade-online";
 import { Button, Card, Modal, Screen, Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { useProfile, useSettings } from "../app/hooks";
 import { GAME_TITLE } from "../brand";
 import { ScreenHeader } from "../components/ScreenHeader";
-import { ACCOUNT_ENTRY_ENABLED } from "../online/seam";
 
 export function SettingsScreen() {
-  const { services, router, feedback } = useApp();
+  const { services, router, feedback, online } = useApp();
   const settings = useSettings();
   const profile = useProfile();
   const [confirm, setConfirm] = useState(false);
+  const [account, setAccount] = useState(false);
   const tap = () => feedback.emit({ type: "button" });
   return (
     <Screen name="settings" class="mt-screen">
@@ -44,9 +45,23 @@ export function SettingsScreen() {
           onChange={(colourBlind) => services.update((current) => ({ ...current, colourBlind }))}
         />
       </Card>
-      {ACCOUNT_ENTRY_ENABLED ? (
+      {online.configured ? (
         <Card title="Account">
           <p class="mt-muted">Sign in to keep your progress on every device.</p>
+          <div class="mt-stack">
+            <SyncBadge online={online} />
+            <Button
+              variant="secondary"
+              fullWidth
+              onClick={() => {
+                tap();
+                setAccount(true);
+              }}
+            >
+              Account
+            </Button>
+          </div>
+          <AccountSheet online={online} open={account} onClose={() => setAccount(false)} />
         </Card>
       ) : null}
       <Card title="About">

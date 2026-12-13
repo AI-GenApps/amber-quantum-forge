@@ -13,6 +13,7 @@ import { App } from "../../src/app/App";
 import type { AppEnv } from "../../src/app/AppContext";
 import type { Routes } from "../../src/app/routes";
 import type { FeedbackEvent } from "../../src/feedback/feedback";
+import { createOnline, type OnlineOptions } from "../../src/online";
 import { type Clock, createServices } from "../../src/services";
 import { injectGameStyles } from "../../src/theme/styles";
 
@@ -43,6 +44,8 @@ export interface Options {
   readonly now?: number;
   readonly reducedSystem?: boolean;
   readonly random?: number;
+  /** Online wiring; by default it is not configured (no env), like a build without .env. */
+  readonly online?: Partial<OnlineOptions>;
 }
 
 export const createTestEnv = (options: Options = {}): TestEnv => {
@@ -63,8 +66,16 @@ export const createTestEnv = (options: Options = {}): TestEnv => {
   const exited = { count: 0 };
   let back: { handler: () => boolean; onExit?: (() => void) | undefined } | null = null;
   const pauses = new Set<() => void>();
+  const services = createServices({ adapter, clock });
   const env: AppEnv = {
-    services: createServices({ adapter, clock }),
+    services,
+    online: createOnline(services, {
+      fetch: async () => {
+        throw new TypeError("offline");
+      },
+      now: () => clock.ms,
+      ...options.online,
+    }),
     router: createRouter<Routes>("boot"),
     lifecycle: {
       onPause: (fn) => {

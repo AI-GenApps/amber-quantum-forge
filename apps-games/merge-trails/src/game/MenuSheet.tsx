@@ -63,7 +63,7 @@ export function MenuSheet({ game, onLeave }: { game: Game; onLeave: () => void }
       <Modal open={game.sheet === "end"} onClose={close} title="End this run?">
         <p>
           {mode === "daily"
-            ? "Your score so far goes on today's list and you cannot play today's board again."
+            ? "Your score so far counts on this device and you cannot play today's board again. An unfinished board is not ranked on the leaderboard."
             : "Your score so far is saved as a finished run."}
         </p>
         <div class="mt-stack">

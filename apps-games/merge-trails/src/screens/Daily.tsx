@@ -1,3 +1,4 @@
+import { LeaderboardView } from "@web-games/arcade-online";
 import { Button, Card, Screen } from "@web-games/kit";
 import { useApp } from "../app/AppContext";
 import { useProfile } from "../app/hooks";
@@ -6,7 +7,7 @@ import { untilNextDaily } from "../copy/text";
 import { attemptOn, dailyStatus } from "../save/persist";
 
 export function DailyScreen() {
-  const { router, feedback, services } = useApp();
+  const { router, feedback, services, online } = useApp();
   const profile = useProfile();
   const today = services.today();
   const status = dailyStatus(profile, today);
@@ -44,6 +45,11 @@ export function DailyScreen() {
           </Button>
         )}
       </Card>
+      {online.configured ? (
+        <Card title="Today's leaderboard">
+          <LeaderboardView online={online} date={today} />
+        </Card>
+      ) : null}
       <Card title="Your trail">
         <dl class="mt-facts">
           <dt>Streak</dt>

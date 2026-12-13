@@ -43,7 +43,10 @@ function Shell({ env }: { env: AppEnv }) {
       void env.audio.suspend();
       void env.services.flush();
     });
-    const stopResume = env.lifecycle.onResume(() => void env.audio.resume());
+    const stopResume = env.lifecycle.onResume(() => {
+      void env.audio.resume();
+      void env.online.resume().catch(() => undefined);
+    });
     return () => {
       stopUnlock();
       stopBack();
@@ -89,6 +92,8 @@ export function App({ env }: { env: AppEnv }) {
       if (!live) return;
       env.router.reset(env.services.profile.get().onboarded ? "home" : "onboarding");
       setReady(true);
+      // After the first screen: sync and the daily queue never delay or block play.
+      void env.online.start().catch(() => undefined);
     })();
     return () => {
       live = false;

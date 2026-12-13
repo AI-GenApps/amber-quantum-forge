@@ -27,18 +27,24 @@ describe("architecture", () => {
     expect(offenders.map(({ file }) => file)).toEqual([]);
   });
 
-  it("makes no network calls", () => {
-    const offenders = files.filter(({ text }) =>
-      /\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b|https?:\/\//.test(
-        text.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, ""),
-      ),
-    );
+  it("makes no network calls outside the composition root", () => {
+    // main.tsx hands the platform fetch to online/index.ts, which only passes it to
+    // @web-games/arcade-online; nothing else reaches the network.
+    const offenders = files
+      .filter(({ file }) => !allowed(file, ["main.tsx", "online/index.ts"]))
+      .filter(({ text }) =>
+        /\b(fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon)\b|https?:\/\//.test(
+          text.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, ""),
+        ),
+      );
     expect(offenders.map(({ file }) => file)).toEqual([]);
   });
 
-  it("keeps the online seam closed until G4", async () => {
-    const { ACCOUNT_ENTRY_ENABLED } = await import("../src/online/seam");
-    expect(ACCOUNT_ENTRY_ENABLED).toBe(false);
+  it("reaches the online client only through the online module and the screens that show it", () => {
+    const offenders = files
+      .filter(({ file }) => !allowed(file, ["online/", "main.tsx", "app/", "screens/", "game/"]))
+      .filter(({ text }) => text.includes("@web-games/arcade-online"));
+    expect(offenders.map(({ file }) => file)).toEqual([]);
   });
 
   it("keeps every file short", () => {

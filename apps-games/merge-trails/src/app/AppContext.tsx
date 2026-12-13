@@ -1,3 +1,4 @@
+import type { ArcadeOnline } from "@web-games/arcade-online";
 import type {
   AudioManager,
   Haptics,
@@ -16,6 +17,8 @@ import type { Routes } from "./routes";
 /** Everything the screens may touch, built once in `main.tsx` (and by tests with fakes). */
 export interface AppEnv {
   readonly services: Services;
+  /** Sign-in, cloud save and leaderboard; `online.configured` is false without env config. */
+  readonly online: ArcadeOnline;
   readonly router: Router<Routes>;
   readonly lifecycle: Pick<Lifecycle, "onPause" | "onBack" | "onResume">;
   readonly audio: Pick<AudioManager, "syncSettings" | "suspend" | "resume" | "installUnlock">;

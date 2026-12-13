@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/merge-merge-trails/apps-games/merge-trails
+
+
+ Test Files  14 passed (14)
+      Tests  82 passed (82)
+   Start at  16:33:26
+   Duration  2.06s (environment 60%, tests 23%, transform 9%, import 7%, worker 1%)
+

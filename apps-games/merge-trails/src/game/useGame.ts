@@ -14,6 +14,7 @@ import {
   stateOfSession,
   undoMove,
 } from "../model/session";
+import { reportFinished } from "../online";
 import { clearRun, saveSession } from "../save/persist";
 import { feedbackFor } from "./describe";
 import { freshSession } from "./open";
@@ -43,7 +44,7 @@ export interface Game {
 /** The live game: plays moves, animates them, stores them and opens the result sheet. */
 export function useGame(initial: Session, params: GameParams): Game {
   const env = useApp();
-  const { services, feedback, announcer } = env;
+  const { services, feedback, announcer, online } = env;
   const reduced = useReducedMotion();
   const [session, setSessionState] = useState<Session>(initial);
   const [sheet, setSheet] = useState<Sheet>(isFinished(initial) ? "result" : "none");
@@ -67,10 +68,11 @@ export function useGame(initial: Session, params: GameParams): Game {
     (next: Session) => {
       services.update((profile) => saveSession(profile, next));
       if (!isFinished(next)) return;
+      void reportFinished(online, next);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setSheet("result"), reduced ? 0 : RESULT_DELAY_MS);
     },
-    [services, reduced],
+    [services, online, reduced],
   );
 
   const move = useCallback(
@@ -118,7 +120,8 @@ export function useGame(initial: Session, params: GameParams): Game {
     setSession(next);
     services.update((profile) => saveSession(profile, next));
     setSheet("result");
-  }, [services, setSession]);
+    void reportFinished(online, next);
+  }, [services, online, setSession]);
 
   const leave = useCallback(() => {
     if (isFinished(latest.current)) services.update(clearRun);

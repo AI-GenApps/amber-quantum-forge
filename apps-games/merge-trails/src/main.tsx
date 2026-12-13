@@ -16,6 +16,7 @@ import type { Routes } from "./app/routes";
 import { synthFetch } from "./audio/synth";
 import { GAME_BACKGROUND } from "./brand";
 import { createFeedback } from "./feedback/feedback";
+import { configFromEnv, createOnline } from "./online";
 import { createServices } from "./services";
 import { applyAppearance } from "./theme/appearance";
 import { injectGameStyles } from "./theme/styles";
@@ -29,9 +30,16 @@ void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: GAME_BACKGROUN
 
 const audio = createAudioManager({ fetchBuffer: synthFetch, volumes: { master: 0.9 } });
 const haptics = createHaptics();
+const services = createServices();
+const router = createRouter<Routes>("boot");
 const env: AppEnv = {
-  services: createServices(),
-  router: createRouter<Routes>("boot"),
+  services,
+  online: createOnline(services, {
+    config: configFromEnv(),
+    fetch: (url, init) => fetch(url, init),
+    onWiped: () => router.reset("home"),
+  }),
+  router,
   lifecycle,
   audio,
   haptics,

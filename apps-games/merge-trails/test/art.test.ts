@@ -3,7 +3,7 @@ import { artUrl, SLOT_IDS, tileSlot } from "../src/art/slots";
 
 describe("art slots", () => {
   it("fall back to code-drawn art until a file exists", () => {
-    for (const id of SLOT_IDS) expect(artUrl(id)).toBeNull();
+    for (const id of SLOT_IDS) expect(artUrl(id, new Map())).toBeNull();
     expect(artUrl("tile-3", new Map([["tile-3.webp", "/x/tile-3.webp"]]))).toBe("/x/tile-3.webp");
     expect(artUrl("tile-4", new Map([["tile-3.webp", "/x/tile-3.webp"]]))).toBeNull();
   });
