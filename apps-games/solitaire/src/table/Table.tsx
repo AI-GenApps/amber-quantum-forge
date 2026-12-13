@@ -26,6 +26,7 @@ import {
   type TableGeometry,
 } from "./layout";
 import { Slots } from "./Slots";
+import { StockBadge } from "./StockBadge";
 import { type Size, useElementSize } from "./useTableSize";
 
 interface TableSettings {
@@ -42,6 +43,8 @@ export interface TableProps {
   readonly hint: Move | null;
   /** False for the nudge hint level: highlight the card but not where it goes. */
   readonly hintTarget?: boolean;
+  /** Pulses the stock while the game suggests dealing or drawing from it. */
+  readonly nudgeStock?: boolean;
   /** When true the table ignores input (celebration, auto-complete). */
   readonly locked: boolean;
   readonly onMove: (move: Move) => void;
@@ -374,6 +377,7 @@ export function Table(props: TableProps) {
             })
           : null}
         {cardsToDraw}
+        <StockBadge state={state} rect={metrics.slots.stock} nudge={props.nudgeStock === true} />
         {hintRect ? (
           <div
             class="hint-ring"

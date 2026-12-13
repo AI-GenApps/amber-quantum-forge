@@ -13,6 +13,7 @@ import { ArtImage } from "../art/ArtImage";
 import { KeyArtFallback, TileFallback } from "../art/fallbacks";
 import { GAME_TAGLINE } from "../brand";
 import { Icon } from "../components/icons";
+import { SoundToggle } from "../components/SoundToggle";
 import { BRAND, gameTitle, VARIANT_BLURBS, VARIANT_NAMES } from "../copy";
 import { formatTime } from "../game/engine";
 import { useProfile } from "../state/profile";
@@ -43,6 +44,7 @@ export function HomeScreen() {
     <Screen name="home" class="home">
       <div class="home-hero">
         <ArtImage slot="key-art" class="home-hero-art" fallback={<KeyArtFallback />} />
+        <SoundToggle class="home-sound" />
         <div class="home-hero-text">
           <h1 data-testid="brand">{BRAND}</h1>
           <p>{GAME_TAGLINE}</p>

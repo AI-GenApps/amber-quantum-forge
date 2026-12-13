@@ -4,6 +4,7 @@ import { useState } from "preact/hooks";
 import { useEnv } from "../app/AppContext";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { Segmented } from "../components/Segmented";
+import { useDevicePrefs } from "../state/device";
 import { useProfile } from "../state/profile";
 
 type BooleanKey = {
@@ -20,6 +21,7 @@ export function SettingsScreen() {
   const env = useEnv();
   const profile = useProfile(env.profile);
   const s = profile.settings;
+  const { muted } = useDevicePrefs(env.device);
   const [reset, setReset] = useState(false);
   const set = (patch: Partial<SaveSettings>): void => {
     env.profile.update((save) => ({ ...save, settings: { ...save.settings, ...patch } }));
@@ -33,6 +35,17 @@ export function SettingsScreen() {
       <div class="page-body">
         <section class="panel" aria-label="Sound and touch">
           <h2>Sound and touch</h2>
+          <Toggle
+            label="Mute all sound"
+            checked={muted}
+            onChange={(checked) => env.device.update({ muted: checked })}
+          />
+          {muted ? (
+            <p class="muted">
+              Sound is muted on this device. Your effects and music choices below come back when you
+              unmute.
+            </p>
+          ) : null}
           {toggle("Sound effects", "sound")}
           {toggle("Music", "music")}
           {toggle("Haptics", "haptics")}

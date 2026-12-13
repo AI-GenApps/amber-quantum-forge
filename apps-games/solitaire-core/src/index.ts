@@ -34,7 +34,9 @@ export { fnv1a, mulberry32, nextInt, type Rng, randomSeed, shuffleInPlace } from
 export * from "./save";
 export * from "./session";
 export type { SolveOptions, SolveResult, SolveStatus } from "./solver";
-export { DEFAULT_BUDGETS, solveDeal, solveState } from "./solver";
+export { DEFAULT_BUDGETS, solveDeal, solveState, solveStateSteps } from "./solver";
 export { canDealRow } from "./spider";
+export * from "./stuck";
 export * from "./types";
+export * from "./useful";
 export * from "./winnable";

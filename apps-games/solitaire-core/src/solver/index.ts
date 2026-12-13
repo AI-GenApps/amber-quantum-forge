@@ -23,7 +23,10 @@ const attempts = (variant: GameState["options"]["variant"]): readonly BestConfig
   return [1, 10, 20, 0, 5].map((depthWeight) => ({ heuristic: freecellHeuristic, depthWeight }));
 };
 
-export const solveState = (state: GameState, options: SolveOptions = {}): SolveResult => {
+export function* solveStateSteps(
+  state: GameState,
+  options: SolveOptions = {},
+): Generator<void, SolveResult, void> {
   if (isWon(state)) return { status: "winnable", moves: [], nodes: 0 };
   const start = initialSafe(state);
   const variant = state.options.variant;
@@ -36,8 +39,17 @@ export const solveState = (state: GameState, options: SolveOptions = {}): SolveR
     nodes += result.nodes;
     if (result.status === "winnable") return { ...result, nodes };
     if (result.status === "unwinnable") return { ...result, nodes };
+    yield;
   }
   return { status: "unknown", moves: [], nodes };
+}
+
+export const solveState = (state: GameState, options: SolveOptions = {}): SolveResult => {
+  const steps = solveStateSteps(state, options);
+  for (;;) {
+    const step = steps.next();
+    if (step.done) return step.value;
+  }
 };
 
 export const solveDeal = (deal: DealSpec, options: SolveOptions = {}): SolveResult => {

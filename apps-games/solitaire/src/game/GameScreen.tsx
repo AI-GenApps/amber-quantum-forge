@@ -11,6 +11,7 @@ import { dealSourceFor, pickDeal } from "./deals";
 import { shareText } from "./engine";
 import { Hud } from "./Hud";
 import { MenuSheet } from "./MenuSheet";
+import { StuckBanner } from "./StuckBanner";
 import { Unfolding } from "./Unfolding";
 import { useGame } from "./useGame";
 import { WinSheet } from "./WinSheet";
@@ -87,7 +88,20 @@ export function GameScreen({ params }: { params: GameParams }) {
   const message =
     game.notice ??
     (game.hint && hintLevel === "full" ? game.hint.text : null) ??
-    (game.stuck ? "No moves are left. Undo, or start a new deal." : null);
+    (game.stuck && game.help === null ? "No moves are left. Undo, or start a new deal." : null);
+  // Overlaid on room that is already set aside, so showing or hiding it moves nothing: it takes
+  // the place of the message line above the controls on a phone, and the bottom of the side panel
+  // (over the key list) when wide. It never sits over the table and never pushes a control.
+  const banner = game.help ? (
+    <StuckBanner
+      help={game.help}
+      canUndo={game.canUndo && !game.autoRunning}
+      onAction={game.runHelpAction}
+      onUndo={game.undo}
+      onNewDeal={() => setConfirm("new")}
+      onDismiss={game.dismissHelp}
+    />
+  ) : null;
   const controls = (vertical: boolean) => (
     <Controls
       vertical={vertical}
@@ -123,6 +137,7 @@ export function GameScreen({ params }: { params: GameParams }) {
             settings={tableSettings}
             hint={hintMove}
             hintTarget={hintLevel === "full"}
+            nudgeStock={game.help !== null && game.help.action !== null}
             locked={game.celebrating || game.won !== null || game.autoRunning}
             onMove={game.move}
             onTap={game.tap}
@@ -145,12 +160,16 @@ export function GameScreen({ params }: { params: GameParams }) {
             <li>Space: move for me</li>
             <li>U undo, R redo, H hint</li>
           </ul>
+          <div class="stuck-slot stuck-slot--panel">{banner}</div>
         </aside>
       </div>
       <div class="bottom-bar">
-        <p class="hint-text hint-text--bar" role="status">
-          {message}
-        </p>
+        <div class="stuck-slot stuck-slot--bar">
+          <p class="hint-text hint-text--bar" role="status">
+            {message}
+          </p>
+          {banner}
+        </div>
         {controls(false)}
       </div>
       <MenuSheet

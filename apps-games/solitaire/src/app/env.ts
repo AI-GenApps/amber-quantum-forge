@@ -13,7 +13,9 @@ import {
 import { createAnnouncer } from "../a11y/announcer";
 import { createDefaultOnline, type OnlineServices } from "../online";
 import { createFeedback, silentFeedback } from "../services/feedback";
+import { effectiveSound, withMuteGate } from "../services/mute";
 import { createSoundManager, MUSIC_ID } from "../services/sound";
+import { createDeviceStore } from "../state/device";
 import { createProfileStore, type ProfileStore } from "../state/profile";
 import type { AppEnv } from "./AppContext";
 import type { Routes } from "./routes";
@@ -47,23 +49,32 @@ export const createEnv = async (options: EnvOptions = {}): Promise<AppEnv> => {
   const adapter = options.adapter ?? createDefaultAdapter();
   const profile = createProfileStore(adapter);
   await profile.load();
-  const audio =
+  const device = createDeviceStore(adapter);
+  await device.load();
+  const audio = withMuteGate(
     options.audio ??
-    (options.silent ? createAudioManager({ createContext: () => null }) : createSoundManager());
+      (options.silent ? createAudioManager({ createContext: () => null }) : createSoundManager()),
+    () => device.get().muted,
+  );
   const haptics = options.haptics ?? createHaptics();
   const settings = profile.get().settings;
-  audio.syncSettings(settings);
+  const syncAudio = (): void => {
+    audio.syncSettings(effectiveSound({ ...profile.get().settings, muted: device.get().muted }));
+  };
+  syncAudio();
   haptics.syncSettings(settings);
   profile.subscribe((save) => {
-    audio.syncSettings(save.settings);
+    syncAudio();
     haptics.syncSettings(save.settings);
   });
+  device.subscribe(syncAudio);
   if (!options.silent) audio.playMusic(MUSIC_ID, { fadeMs: 1500 });
   const now = options.now ?? (() => Date.now());
   const online = (options.createOnline ?? defaultOnline)({ storage: adapter, profile, now });
   const router = createRouter<Routes>(profile.get().onboardingDone ? "home" : "onboarding");
   return {
     profile,
+    device,
     router,
     audio,
     haptics,

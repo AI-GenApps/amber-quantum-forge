@@ -29,6 +29,16 @@ const listCards = (cards: readonly number[], limit = 6): string => {
   return cards.length > limit ? `${cards.length - limit} more below, then ${text}` : text;
 };
 
+export const redealsLeft = (state: GameState): number | null =>
+  state.options.variant === "klondike" && state.options.redeals !== null
+    ? Math.max(0, state.options.redeals - state.passes)
+    : null;
+
+const redealsText = (state: GameState): string => {
+  const left = redealsLeft(state);
+  return left === null ? "" : `, ${plural(left, "redeal", "redeals")} left`;
+};
+
 export const pileLabel = (state: GameState, id: string): string => {
   const { kind, n } = parsePile(id);
   if (kind === "stock") {
@@ -36,7 +46,7 @@ export const pileLabel = (state: GameState, id: string): string => {
     const rows = Math.floor(state.stock.length / 10);
     return isSpider
       ? `Stock: ${plural(rows, "row", "rows")} left to deal`
-      : `Stock: ${plural(state.stock.length, "card", "cards")}${state.stock.length === 0 ? ", tap to turn the waste over" : ""}`;
+      : `Stock: ${plural(state.stock.length, "card", "cards")}${redealsText(state)}${state.stock.length === 0 ? ", tap to turn the waste over" : ""}`;
   }
   if (kind === "waste") {
     const top = state.waste[state.waste.length - 1];
