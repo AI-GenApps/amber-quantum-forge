@@ -28,7 +28,7 @@ import {
 } from "@web-games/chess-core";
 import { isAppDesign } from "../design/types";
 import { type Crowns, compareTier, NO_CROWNS } from "../game/crowns";
-import type { PlayerNames } from "../save/config-types";
+import type { LastGameConfig, PlayerNames } from "../save/config-types";
 import { readUnlocked } from "../save/sections";
 import type { ChessSave, GameInProgress, SaveSettings } from "../save/types";
 import { appThemeOf, isAppThemeId } from "../theme/appThemes";
@@ -233,6 +233,12 @@ export const selectAppTheme = (save: ChessSave, id: string): ChessSave => {
 export const setGameInProgress = (save: ChessSave, game: GameInProgress | null): ChessSave => ({
   ...save,
   game,
+});
+
+/** What Quick start repeats: set when a game is started from the setup screen, never by online games. */
+export const setLastGameConfig = (save: ChessSave, config: LastGameConfig | null): ChessSave => ({
+  ...save,
+  lastGameConfig: config,
 });
 
 export const completeOnboarding = (save: ChessSave): ChessSave =>

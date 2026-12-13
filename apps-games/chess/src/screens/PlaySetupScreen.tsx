@@ -2,7 +2,7 @@
 // biome-ignore-all lint/a11y/useAriaPropsSupportedByRole: aria-checked belongs to the radio role
 import { PERSONAS, type PersonaId, type TimeControl } from "@web-games/chess-core";
 import { Button, Screen, Toggle } from "@web-games/kit";
-import { useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { useSave, useSettingsView } from "../app/hooks";
 import type { SideChoice } from "../app/routes";
@@ -12,28 +12,49 @@ import { Backdrop } from "../components/Backdrop";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { CrownBadge } from "../game/CrownBadge";
 import { bestCrownLabel } from "../game/crowns-ui";
+import type { LastGameConfig } from "../save/config-types";
 import { t } from "../strings";
 import { PlayerNames } from "./passplay/PlayerNames";
 import { StartPosition } from "./passplay/StartPosition";
 import { usePassSetup } from "./passplay/usePassSetup";
+import { singleControlOf } from "./quickstart/config";
 import { TimeControlPicker } from "./TimeControlPicker";
 
 const SIDES: readonly SideChoice[] = ["white", "black", "random"];
 
-export function PlaySetupScreen({ mode = "ai" }: { readonly mode?: "ai" | "pass" }) {
+export interface PlaySetupScreenProps {
+  readonly mode?: "ai" | "pass";
+  /** The last game config (Quick start's gear): opponent, side, clocks and every Pass and Play option. */
+  readonly prefill?: LastGameConfig | undefined;
+}
+
+export function PlaySetupScreen({ mode = "ai", prefill }: PlaySetupScreenProps) {
   const { router, services, timing } = useApp();
   const { flipBoard } = useSettingsView();
   const { crowns } = useSave();
   const pass = mode === "pass";
-  const [opponent, setOpponent] = useState<PersonaId>("pip");
-  const [side, setSide] = useState<SideChoice>("white");
-  const [aiTime, setAiTime] = useState<TimeControl | null>(null);
-  const passSetup = usePassSetup(timing.nowMs);
+  const last = prefill?.mode === mode ? prefill : undefined;
+  const [opponent, setOpponent] = useState<PersonaId>(last?.opponent ?? "pip");
+  const [side, setSide] = useState<SideChoice>(last?.side ?? "white");
+  const [aiTime, setAiTime] = useState<TimeControl | null>(
+    last === undefined ? null : singleControlOf(last.time),
+  );
+  const passSetup = usePassSetup(timing.nowMs, last);
+  // Seating lives in the global "Flip board after each turn" setting: the last game's choice comes back.
+  const lastFlip = last?.pass?.flipAfterTurn;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: applies the prefill once, on open
+  useEffect(() => {
+    if (lastFlip !== undefined && lastFlip !== flipBoard) {
+      services.state.patchSettings({ flipBoard: lastFlip });
+    }
+  }, []);
   const start = (): void => {
     if (!pass) {
+      services.state.setLastGameConfig({ mode: "ai", opponent, side, time: aiTime });
       router.push("game", { mode: "ai", opponent, side, resume: false, time: aiTime });
       return;
     }
+    services.state.setLastGameConfig(passSetup.config(flipBoard));
     const { time, pass: options } = passSetup.routeOptions(flipBoard);
     router.push("game", {
       mode: "pass",

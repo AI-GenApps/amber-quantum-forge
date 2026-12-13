@@ -23,7 +23,6 @@ const PENDING_KEYS = new Set([
   "crown.title",
   "training.title",
   "leaderboard.title",
-  "quick.title",
 ]);
 const HAS_LETTERS = /[A-Za-z]{2,}/;
 

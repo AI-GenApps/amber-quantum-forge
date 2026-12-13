@@ -51,7 +51,7 @@ function Outlet() {
     case "home":
       return <HomeScreen />;
     case "setup":
-      return <PlaySetupScreen mode={screen.params.mode} />;
+      return <PlaySetupScreen mode={screen.params.mode} prefill={screen.params.prefill} />;
     case "game":
       return <GameScreen route={screen.params} />;
     case "chapters":

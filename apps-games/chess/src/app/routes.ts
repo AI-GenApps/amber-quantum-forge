@@ -5,7 +5,7 @@ import type {
   TimeControl,
   TrainingTier,
 } from "@web-games/chess-core";
-import type { PlayerNames, SideChoice, StartMode } from "../save/config-types";
+import type { LastGameConfig, PlayerNames, SideChoice, StartMode } from "../save/config-types";
 
 export type { SideChoice };
 
@@ -56,7 +56,8 @@ export type Routes = {
   onboarding: { joinCode?: string | undefined } | undefined;
   designPicker: { joinCode?: string | undefined } | undefined;
   home: undefined;
-  setup: { mode: "ai" | "pass" };
+  /** `prefill` opens the setup with the last game config already chosen (Quick start gear). */
+  setup: { mode: "ai" | "pass"; prefill?: LastGameConfig | undefined };
   game: GameRoute;
   chapters: undefined;
   puzzleList: { chapter: ChapterId };

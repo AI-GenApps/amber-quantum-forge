@@ -108,7 +108,10 @@ function ControlFields({ control, suffix, onChange }: ControlFieldsProps) {
 }
 
 export function TimeControlPicker({ value, onChange, clocks }: TimeControlPickerProps) {
-  const [customOpen, setCustomOpen] = useState(value !== null && !isPresetControl(value));
+  // Separate clocks (a prefilled setup) live in the custom panel, whatever White's control is.
+  const [customOpen, setCustomOpen] = useState(
+    value !== null && (!isPresetControl(value) || clocks?.separate === true),
+  );
   const custom = customOpen && value !== null;
   const pick = (next: TimeControl | null): void => {
     setCustomOpen(false);
