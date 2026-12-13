@@ -253,4 +253,5 @@ export { fnv1a, mulberry32, nextInt } from "./rng";
 export type { SanError, SanErrorCode, SanResult } from "./san";
 export { parseSan, toSan } from "./san";
 export { gameStatus, insufficientMaterial, isGameOver, resultToken } from "./status";
+export * from "./training/index";
 export * from "./types";

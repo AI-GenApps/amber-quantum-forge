@@ -13,6 +13,19 @@ const COPY_ATTRIBUTES = new Set([
   "label",
   "aria-description",
 ]);
+/**
+ * Placeholder keys registered by the shared scaffolding (milestone M4) so the later
+ * milestones can add to their own copy file without touching strings.ts. Each one is
+ * exempt from the "used somewhere" check until its screen lands; delete the entry then.
+ */
+const PENDING_KEYS = new Set([
+  "engine.evalBar.label",
+  "crown.title",
+  "training.title",
+  "leaderboard.title",
+  "quick.title",
+  "passplay.flipAfterTurn",
+]);
 const HAS_LETTERS = /[A-Za-z]{2,}/;
 
 const tsxFiles = (dir: string): string[] =>
@@ -121,6 +134,23 @@ describe("string table", () => {
     }
   });
 
+  it("registers the new copy files and only exempts keys that exist", () => {
+    for (const key of PENDING_KEYS) expect(strings.has(key), key).toBe(true);
+    for (const prefix of [
+      "engine.",
+      "crown.",
+      "training.",
+      "leaderboard.",
+      "quick.",
+      "passplay.",
+    ]) {
+      expect(
+        strings.keys().some((key) => key.startsWith(prefix)),
+        prefix,
+      ).toBe(true);
+    }
+  });
+
   it("uses every key at least once in the source", () => {
     const text = readdirSync(SRC, { recursive: true, encoding: "utf8" })
       .filter((file) => /\.(ts|tsx)$/.test(file) && !file.startsWith("copy"))
@@ -140,6 +170,7 @@ describe("string table", () => {
     ];
     const unused = strings
       .keys()
+      .filter((key) => !PENDING_KEYS.has(key))
       .filter((key) => !dynamic.some((pattern) => pattern.test(key)))
       .filter((key) => !text.includes(`"${key}"`));
     expect(unused).toEqual([]);

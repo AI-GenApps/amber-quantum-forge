@@ -32,10 +32,10 @@ const v1Save = (overrides: Record<string, unknown> = {}) => {
 
 describe("save version 2", () => {
   it("is registered as the current version with a v1 step", () => {
-    expect(SAVE_VERSION).toBe(2);
-    expect(saveSchema.version).toBe(2);
-    expect(Object.keys(MIGRATIONS).map(Number)).toEqual([0, 1]);
-    expect(Object.keys(saveSchema.migrations ?? {}).map(Number)).toEqual([1]);
+    expect(SAVE_VERSION).toBe(3);
+    expect(saveSchema.version).toBe(3);
+    expect(Object.keys(MIGRATIONS).map(Number)).toEqual([0, 1, 2]);
+    expect(Object.keys(saveSchema.migrations ?? {}).map(Number)).toEqual([1, 2]);
   });
 
   it("turns the board by default for new saves", () => {
@@ -85,7 +85,7 @@ describe("migrateV1ToV2", () => {
 });
 
 describe("loading a v1 save", () => {
-  it("migrates on load and writes the v2 envelope back", async () => {
+  it("migrates on load and writes the current envelope back", async () => {
     const adapter = createMemoryAdapter({ [SAVE_KEY]: envelope(1, v1Save({ game: V1_GAME })) });
     const store = createChessStore(adapter);
     const result = await store.load();
@@ -93,7 +93,7 @@ describe("loading a v1 save", () => {
     expect(result.fromVersion).toBe(1);
     expect(store.get().settings.flipBoard).toBe(true);
     expect(store.get().game?.clock).toBeNull();
-    expect(JSON.parse(adapter.entries.get(SAVE_KEY) ?? "").v).toBe(2);
+    expect(JSON.parse(adapter.entries.get(SAVE_KEY) ?? "").v).toBe(3);
   });
 
   it("recovers to defaults when a v1 payload cannot migrate", async () => {
