@@ -1,0 +1,10 @@
+@web-games/solitaire-core test: 
+@web-games/solitaire-core test:  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/solitaire-core
+@web-games/solitaire-core test: 
+@web-games/solitaire-core test: 
+@web-games/solitaire-core test:  Test Files  17 passed (17)
+@web-games/solitaire-core test:       Tests  307 passed (307)
+@web-games/solitaire-core test:    Start at  14:43:59
+@web-games/solitaire-core test:    Duration  41.28s (tests 96%, transform 3%, import 1%)
+@web-games/solitaire-core test: 
+@web-games/solitaire-core test: Exited with code 0

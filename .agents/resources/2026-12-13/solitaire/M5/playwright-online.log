@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/daily.online.ts:30:1 › a daily win goes to the leaderboard with its rank, and a second player ranks below (4.0s)
+  ✓  2 [chromium] › e2e/daily.online.ts:69:1 › a win made while the server is unreachable is queued, kept across a reload and sent later (2.0s)
+  ✓  3 [chromium] › e2e/offline.online.ts:16:1 › the whole game works with the network cut off from the start, even when online is configured (1.5s)
+  ✓  4 [chromium] › e2e/offline.online.ts:59:1 › a player who turned online on keeps playing and sees the leaderboard offline state (822ms)
+  ✓  5 [chromium] › e2e/sync.online.ts:23:1 › progress made on one device appears on another device of the same account (1.3s)
+  ✓  6 [chromium] › e2e/sync.online.ts:49:1 › deleting the account removes the cloud copy and the game stays playable (902ms)
+
+  6 passed (12.6s)

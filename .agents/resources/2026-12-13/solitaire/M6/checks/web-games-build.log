@@ -1,0 +1,180 @@
+$ bun run --filter '@web-games/*' build
+@web-games/cloud-observatory-core build: Exited with code 0
+@web-games/solitaire-core build: Exited with code 0
+@web-games/chess-core build: Exited with code 0
+@web-games/dress-rehearsal-core build: Exited with code 0
+@web-games/lost-parcel-desk-core build: Exited with code 0
+@web-games/lantern-loops-core build: Exited with code 0
+@web-games/floodplain-dispatch-core build: Exited with code 0
+@web-games/the-last-window-core build: Exited with code 0
+@web-games/kit build: Exited with code 0
+@web-games/the-last-window build: vite v8.3.4 building client environment for production...
+@web-games/lantern-loops build: vite v8.3.4 building client environment for production...
+@web-games/the-last-window build: transforming...
+@web-games/cloud-observatory build: vite v8.3.4 building client environment for production...
+@web-games/lantern-loops build: transforming...
+@web-games/dress-rehearsal build: vite v8.3.4 building client environment for production...
+@web-games/chess build: vite v8.3.4 building client environment for production...
+@web-games/solitaire build: vite v8.3.4 building client environment for production...
+@web-games/cloud-observatory build: transforming...
+@web-games/chess build: transforming...
+@web-games/dress-rehearsal build: transforming...
+@web-games/floodplain-dispatch build: vite v8.3.4 building client environment for production...
+@web-games/solitaire build: transforming...
+@web-games/the-last-window build: ✓ 227 modules transformed.
+@web-games/floodplain-dispatch build: transforming...
+@web-games/lantern-loops build: ✓ 200 modules transformed.
+@web-games/cloud-observatory build: ✓ 168 modules transformed.
+@web-games/dress-rehearsal build: ✓ 195 modules transformed.
+@web-games/floodplain-dispatch build: ✓ 192 modules transformed.
+@web-games/solitaire build: ✓ 217 modules transformed.
+@web-games/chess build: ✓ 328 modules transformed.
+@web-games/lost-parcel-desk build: vite v8.3.4 building client environment for production...
+@web-games/lost-parcel-desk build: transforming...
+@web-games/lost-parcel-desk build: ✓ 218 modules transformed.
+@web-games/lantern-loops build: rendering chunks...
+@web-games/cloud-observatory build: rendering chunks...
+@web-games/solitaire build: rendering chunks...
+@web-games/the-last-window build: rendering chunks...
+@web-games/floodplain-dispatch build: rendering chunks...
+@web-games/lantern-loops build: computing gzip size...
+@web-games/dress-rehearsal build: rendering chunks...
+@web-games/chess build: rendering chunks...
+@web-games/lantern-loops build: dist/index.html                              0.91 kB │ gzip:  0.48 kB
+@web-games/lantern-loops build: dist/assets/daily-medallion-BMLTjVeS.webp   10.82 kB
+@web-games/lantern-loops build: dist/assets/backdrop-bridge-DuRdXgcD.webp   17.44 kB
+@web-games/lantern-loops build: dist/assets/backdrop-harbor-Cikq2mDl.webp   18.67 kB
+@web-games/lantern-loops build: dist/assets/backdrop-sky-dVq8uS1e.webp      25.47 kB
+@web-games/lantern-loops build: dist/assets/key-art-CSf__wny.webp           34.76 kB
+@web-games/lantern-loops build: dist/assets/backdrop-garden-6TYR58YU.webp   39.44 kB
+@web-games/lantern-loops build: dist/assets/web-BiSKhgf5.js                  0.36 kB │ gzip:  0.24 kB
+@web-games/lantern-loops build: dist/assets/web-CAFy2irj.js                  0.84 kB │ gzip:  0.40 kB
+@web-games/lantern-loops build: dist/assets/web-D4hKlgAZ.js                  0.89 kB │ gzip:  0.45 kB
+@web-games/lantern-loops build: dist/assets/web-BWJpRG2k.js                  1.05 kB │ gzip:  0.34 kB
+@web-games/lantern-loops build: dist/assets/web-D8AmcFcT.js                  1.19 kB │ gzip:  0.54 kB
+@web-games/lantern-loops build: dist/assets/index-B5dwrzRw.js              247.38 kB │ gzip: 86.56 kB
+@web-games/lantern-loops build: 
+@web-games/cloud-observatory build: computing gzip size...
+@web-games/lantern-loops build: ✓ built in 372ms
+@web-games/cloud-observatory build: dist/index.html                  0.69 kB │ gzip:  0.42 kB
+@web-games/cloud-observatory build: dist/assets/web-yzulOBu7.js      0.36 kB │ gzip:  0.24 kB
+@web-games/cloud-observatory build: dist/assets/web-CxYir3Nn.js      0.84 kB │ gzip:  0.40 kB
+@web-games/cloud-observatory build: dist/assets/web-D7PSzNQv.js      0.89 kB │ gzip:  0.45 kB
+@web-games/cloud-observatory build: dist/assets/web-D56vL72W.js      1.05 kB │ gzip:  0.34 kB
+@web-games/cloud-observatory build: dist/assets/web-gQujh5Jt.js      1.19 kB │ gzip:  0.54 kB
+@web-games/cloud-observatory build: dist/assets/index-DZiQqnES.js  191.86 kB │ gzip: 62.35 kB
+@web-games/cloud-observatory build: 
+@web-games/cloud-observatory build: ✓ built in 375ms
+@web-games/the-last-window build: computing gzip size...
+@web-games/the-last-window build: dist/index.html                   1.00 kB │ gzip:  0.53 kB
+@web-games/the-last-window build: dist/assets/index-BT-Mnrh6.css   15.25 kB │ gzip:  3.59 kB
+@web-games/the-last-window build: dist/assets/web-BocLN6al.js       0.36 kB │ gzip:  0.24 kB
+@web-games/the-last-window build: dist/assets/web-wbnEKiYV.js       0.84 kB │ gzip:  0.40 kB
+@web-games/the-last-window build: dist/assets/web-CBMN_nid.js       0.89 kB │ gzip:  0.45 kB
+@web-games/the-last-window build: dist/assets/web-CleHVJ0r.js       1.05 kB │ gzip:  0.34 kB
+@web-games/the-last-window build: dist/assets/web-C8CkbvAH.js       1.19 kB │ gzip:  0.54 kB
+@web-games/the-last-window build: dist/assets/index-t155cs5B.js   266.23 kB │ gzip: 87.40 kB
+@web-games/the-last-window build: 
+@web-games/the-last-window build: ✓ built in 401ms
+@web-games/cloud-observatory build: Exited with code 0
+@web-games/lantern-loops build: Exited with code 0
+@web-games/solitaire build: computing gzip size...
+@web-games/the-last-window build: Exited with code 0
+@web-games/floodplain-dispatch build: computing gzip size...
+@web-games/floodplain-dispatch build: dist/index.html                   1.11 kB │ gzip:  0.55 kB
+@web-games/floodplain-dispatch build: dist/assets/index-Bs43KD3-.css    9.48 kB │ gzip:  2.37 kB
+@web-games/floodplain-dispatch build: dist/assets/web-DLsqU-K2.js       0.36 kB │ gzip:  0.24 kB
+@web-games/floodplain-dispatch build: dist/assets/web-CiZgBLa1.js       0.84 kB │ gzip:  0.40 kB
+@web-games/floodplain-dispatch build: dist/assets/web-7XnY3QhM.js       0.89 kB │ gzip:  0.45 kB
+@web-games/floodplain-dispatch build: dist/assets/web-Y0s8TbB0.js       1.05 kB │ gzip:  0.34 kB
+@web-games/floodplain-dispatch build: dist/assets/web-CxfMG9Xt.js       1.19 kB │ gzip:  0.54 kB
+@web-games/floodplain-dispatch build: dist/assets/index-Dg2KNopy.js   239.78 kB │ gzip: 78.55 kB
+@web-games/floodplain-dispatch build: 
+@web-games/dress-rehearsal build: computing gzip size...
+@web-games/floodplain-dispatch build: ✓ built in 373ms
+@web-games/dress-rehearsal build: dist/index.html                   1.00 kB │ gzip:  0.52 kB
+@web-games/dress-rehearsal build: dist/assets/index-BnMKbxze.css   16.49 kB │ gzip:  3.51 kB
+@web-games/dress-rehearsal build: dist/assets/web-PR4Ls1cx.js       0.36 kB │ gzip:  0.24 kB
+@web-games/dress-rehearsal build: dist/assets/web-lHU_LWto.js       0.84 kB │ gzip:  0.40 kB
+@web-games/dress-rehearsal build: dist/assets/web-CElYq0tZ.js       0.89 kB │ gzip:  0.45 kB
+@web-games/dress-rehearsal build: dist/assets/web-WLJLL_qe.js       1.05 kB │ gzip:  0.34 kB
+@web-games/dress-rehearsal build: dist/assets/web-Bl2AU7PL.js       1.19 kB │ gzip:  0.54 kB
+@web-games/dress-rehearsal build: dist/assets/index-BUypn6RG.js   220.95 kB │ gzip: 71.43 kB
+@web-games/dress-rehearsal build: 
+@web-games/dress-rehearsal build: ✓ built in 405ms
+@web-games/chess build: computing gzip size...
+@web-games/floodplain-dispatch build: Exited with code 0
+@web-games/solitaire build: dist/index.html                                 0.75 kB │ gzip:  0.45 kB
+@web-games/solitaire build: dist/assets/back-moth-wing-D-QYSfgO.webp       28.62 kB
+@web-games/solitaire build: dist/assets/icon-foreground-C7hOHjq_.webp      29.31 kB
+@web-games/solitaire build: dist/assets/table-plum-velvet-odcHo_Wa.webp    30.27 kB
+@web-games/solitaire build: dist/assets/daily-medallion-BW4wPCe2.webp      31.79 kB
+@web-games/solitaire build: dist/assets/tile-freecell-DwIWGATO.webp        33.59 kB
+@web-games/solitaire build: dist/assets/back-constellation-CHYIwPKg.webp   40.73 kB
+@web-games/solitaire build: dist/assets/tile-klondike-DoiF23ZS.webp        44.98 kB
+@web-games/solitaire build: dist/assets/back-brass-lattice-oWIphOSO.webp   47.11 kB
+@web-games/solitaire build: dist/assets/tile-spider-ymqeHkTi.webp          48.66 kB
+@web-games/solitaire build: dist/assets/table-slate-linen-DBhqr8H6.webp    52.65 kB
+@web-games/solitaire build: dist/assets/back-tidepool-D2CYZP_K.webp        55.96 kB
+@web-games/solitaire build: dist/assets/table-lamplit-teal-BFekUc_y.webp   59.00 kB
+@web-games/solitaire build: dist/assets/key-art-C8RWdA3b.webp             132.60 kB
+@web-games/solitaire build: dist/assets/index-BQiT_b_T.css                 18.54 kB │ gzip:  4.69 kB
+@web-games/solitaire build: dist/assets/web-JmQzW932.js                     0.36 kB │ gzip:  0.25 kB
+@web-games/solitaire build: dist/assets/index.esm-VEg071BK.js               0.69 kB │ gzip:  0.38 kB
+@web-games/solitaire build: dist/assets/web-DdFJrte9.js                     0.84 kB │ gzip:  0.40 kB
+@web-games/solitaire build: dist/assets/web-D7Q-wX6g.js                     0.89 kB │ gzip:  0.45 kB
+@web-games/solitaire build: dist/assets/esm-Cb-hqykR.js                     0.96 kB │ gzip:  0.56 kB
+@web-games/solitaire build: dist/assets/web-neKTZ-z1.js                     1.05 kB │ gzip:  0.35 kB
+@web-games/solitaire build: dist/assets/web-Div5wtSH.js                     1.19 kB │ gzip:  0.54 kB
+@web-games/solitaire build: dist/assets/web-WCyk-Ue4.js                    14.53 kB │ gzip:  3.07 kB
+@web-games/solitaire build: dist/assets/index.esm-DdmYeR2y.js              30.22 kB │ gzip:  9.77 kB
+@web-games/solitaire build: dist/assets/index.esm-2ezi4l-T.js             125.23 kB │ gzip: 35.60 kB
+@web-games/solitaire build: dist/assets/index-BY3E1P28.js                 203.93 kB │ gzip: 71.70 kB
+@web-games/solitaire build: 
+@web-games/solitaire build: [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by src/online/net/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+@web-games/solitaire build: 
+@web-games/chess build: dist/index.html                                  0.74 kB │ gzip:   0.44 kB
+@web-games/chess build: dist/assets/daily-medallion-CWsWgAsw.webp       14.34 kB
+@web-games/chess build: dist/assets/backdrop-tournament-Cr79NlFH.webp   19.37 kB
+@web-games/chess build: dist/assets/backdrop-studio-CX-huQvA.webp       20.86 kB
+@web-games/chess build: dist/assets/backdrop-library-DnRqHvq_.webp      24.52 kB
+@web-games/chess build: dist/assets/backdrop-parlor-CS3uSiEw.webp       30.20 kB
+@web-games/chess build: dist/assets/portrait-tactician-CzhK-wwG.webp    37.87 kB
+@web-games/chess build: dist/assets/portrait-club-CLYdeVdP.webp         41.60 kB
+@web-games/chess build: dist/assets/portrait-master-GlkFIxg5.webp       50.99 kB
+@web-games/chess build: dist/assets/portrait-novice-BTGwGJll.webp       51.03 kB
+@web-games/chess build: dist/assets/portrait-candidate-BP6Wpflw.webp    60.19 kB
+@web-games/chess build: dist/assets/key-art-BFs5abN6.webp               71.09 kB
+@web-games/chess build: dist/assets/index-C6a7mUb6.css                   7.17 kB │ gzip:   1.96 kB
+@web-games/chess build: dist/assets/web-DUMJOJdr.js                      0.36 kB │ gzip:   0.24 kB
+@web-games/chess build: dist/assets/index.esm-VEg071BK.js                0.69 kB │ gzip:   0.38 kB
+@web-games/chess build: dist/assets/web-By6thW-o.js                      0.84 kB │ gzip:   0.40 kB
+@web-games/chess build: dist/assets/web-B1zVeaNR.js                      0.89 kB │ gzip:   0.45 kB
+@web-games/chess build: dist/assets/esm-CjnNA1vs.js                      0.96 kB │ gzip:   0.56 kB
+@web-games/chess build: dist/assets/web-DpT6bjGG.js                      1.05 kB │ gzip:   0.34 kB
+@web-games/chess build: dist/assets/web-DJRIkCR9.js                      1.19 kB │ gzip:   0.54 kB
+@web-games/chess build: dist/assets/web-mB0JMwWz.js                     14.53 kB │ gzip:   3.07 kB
+@web-games/chess build: dist/assets/index.esm-DdmYeR2y.js               30.22 kB │ gzip:   9.77 kB
+@web-games/chess build: dist/assets/index.esm-2ezi4l-T.js              125.23 kB │ gzip:  35.60 kB
+@web-games/chess build: dist/assets/index-XljnNOiO.js                  397.63 kB │ gzip: 126.13 kB
+@web-games/chess build: 
+@web-games/solitaire build: ✓ built in 404ms
+@web-games/dress-rehearsal build: Exited with code 0
+@web-games/chess build: [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by src/online/net/firebase-identity.ts but also statically imported by src/native/appIcon.ts, ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ..., dynamic import will not move module into another chunk.
+@web-games/chess build: 
+@web-games/chess build: ✓ built in 407ms
+@web-games/solitaire build: Exited with code 0
+@web-games/chess build: Exited with code 0
+@web-games/lost-parcel-desk build: rendering chunks...
+@web-games/lost-parcel-desk build: computing gzip size...
+@web-games/lost-parcel-desk build: dist/index.html                   0.99 kB │ gzip:  0.53 kB
+@web-games/lost-parcel-desk build: dist/assets/index-CE4hH0k-.css   17.10 kB │ gzip:  4.15 kB
+@web-games/lost-parcel-desk build: dist/assets/web-P03zgTfR.js       0.36 kB │ gzip:  0.24 kB
+@web-games/lost-parcel-desk build: dist/assets/web-DyIKb5BS.js       0.84 kB │ gzip:  0.40 kB
+@web-games/lost-parcel-desk build: dist/assets/web-B0_HKtc0.js       0.89 kB │ gzip:  0.46 kB
+@web-games/lost-parcel-desk build: dist/assets/web-FqXA1z-S.js       1.05 kB │ gzip:  0.34 kB
+@web-games/lost-parcel-desk build: dist/assets/web-D2aMc6iP.js       1.19 kB │ gzip:  0.54 kB
+@web-games/lost-parcel-desk build: dist/assets/index-GnQ8QI9V.js   218.66 kB │ gzip: 74.75 kB
+@web-games/lost-parcel-desk build: 
+@web-games/lost-parcel-desk build: ✓ built in 334ms
+@web-games/lost-parcel-desk build: Exited with code 0

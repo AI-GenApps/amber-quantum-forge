@@ -1,0 +1,18 @@
+bun test v1.4.3 (c6da4a4d3)
+
+scripts/games/registry-web.test.ts:
+SKIP city_drive uses the web engine: use `bun run city-drive:build`, `bun run city-drive:cap:sync` or `bun run city-drive:android:debug` (Flutter games:* commands do not apply).
+SKIP lantern_loops uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/lantern-loops cap:sync` (Flutter games:* commands do not apply).
+SKIP floodplain_dispatch uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/floodplain-dispatch cap:sync` (Flutter games:* commands do not apply).
+SKIP cloud_observatory uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/cloud-observatory cap:sync` (Flutter games:* commands do not apply).
+SKIP the_last_window uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/the-last-window cap:sync` (Flutter games:* commands do not apply).
+SKIP dress_rehearsal uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/dress-rehearsal cap:sync` (Flutter games:* commands do not apply).
+SKIP lost_parcel_desk uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/lost-parcel-desk cap:sync` (Flutter games:* commands do not apply).
+SKIP chess uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/chess cap:sync` (Flutter games:* commands do not apply).
+SKIP solitaire uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/solitaire cap:sync` (Flutter games:* commands do not apply).
+city_drive uses the web engine: use `bun run city-drive:build`, `bun run city-drive:cap:sync` or `bun run city-drive:android:debug` (Flutter games:* commands do not apply).
+
+ 22 pass
+ 0 fail
+ 362 expect() calls
+Ran 22 tests across 2 files. [2.37s]

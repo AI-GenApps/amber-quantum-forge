@@ -1,0 +1,291 @@
+$ bun run --sequential --no-exit-on-error --filter '@web-games/*' test
+@web-games/chess:test                    | 
+@web-games/chess:test                    |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/chess
+@web-games/chess:test                    | 
+@web-games/chess:test                    | 
+@web-games/chess:test                    |  Test Files  85 passed (85)
+@web-games/chess:test                    |       Tests  1169 passed | 4 skipped (1173)
+@web-games/chess:test                    |    Start at  17:22:03
+@web-games/chess:test                    |    Duration  70.00s (tests 80%, environment 13%, import 4%, transform 3%)
+@web-games/chess:test                    | 
+@web-games/chess:test                    |     Isolate  85 workers spawned · ~714ms startup each (spawn + environment, per file)
+@web-games/chess:test                    |              at least ~4.81s faster with isolate: false — reuses workers across files instead of one per file
+@web-games/chess:test                    | 
+@web-games/chess:test                    | Done in 71.09s
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/chess-core
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               | ladder odette vs pip: +20 =0 -0 (100.0%)
+@web-games/chess-core:test               | ladder ravi vs odette: +19 =1 -0 (97.5%)
+@web-games/chess-core:test               | ladder ingrid vs ravi: +17 =3 -0 (92.5%)
+@web-games/chess-core:test               | ladder cordelia vs ingrid: +18 =1 -1 (92.5%)
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               |  Test Files  35 passed (35)
+@web-games/chess-core:test               |       Tests  974 passed (974)
+@web-games/chess-core:test               |    Start at  17:23:13
+@web-games/chess-core:test               |    Duration  441.96s (tests 100%)
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               | Done in 442.21s
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/cloud-observatory
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        |  Test Files  46 passed (46)
+@web-games/cloud-observatory:test        |       Tests  562 passed (562)
+@web-games/cloud-observatory:test        |    Start at  17:30:35
+@web-games/cloud-observatory:test        |    Duration  4.70s (environment 47%, tests 38%, import 9%, transform 5%, worker 1%)
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        | Environment  happy-dom was created 46 times · 20.06s total, 47% of tracked time
+@web-games/cloud-observatory:test        |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/cloud-observatory:test        |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        | Done in 4.99s
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/cloud-observatory-core
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   |  Test Files  27 passed (27)
+@web-games/cloud-observatory-core:test   |       Tests  492 passed (492)
+@web-games/cloud-observatory-core:test   |    Start at  17:30:40
+@web-games/cloud-observatory-core:test   |    Duration  2.36s (tests 73%, import 19%, transform 6%, worker 2%)
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   | Done in 2.58s
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/dress-rehearsal
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          |  Test Files  25 passed (25)
+@web-games/dress-rehearsal:test          |       Tests  400 passed (400)
+@web-games/dress-rehearsal:test          |    Start at  17:30:43
+@web-games/dress-rehearsal:test          |    Duration  3.26s (environment 42%, tests 37%, import 11%, transform 9%, worker 1%)
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          | Environment  happy-dom was created 25 times · 12.14s total, 42% of tracked time
+@web-games/dress-rehearsal:test          |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/dress-rehearsal:test          |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          | Done in 3.51s
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/dress-rehearsal-core
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     |  Test Files  24 passed (24)
+@web-games/dress-rehearsal-core:test     |       Tests  457 passed (457)
+@web-games/dress-rehearsal-core:test     |    Start at  17:30:47
+@web-games/dress-rehearsal-core:test     |    Duration  3.25s (tests 85%, import 9%, transform 5%, worker 1%)
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     | Done in 3.49s
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/floodplain-dispatch
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      |  Test Files  27 passed (27)
+@web-games/floodplain-dispatch:test      |       Tests  461 passed (461)
+@web-games/floodplain-dispatch:test      |    Start at  17:30:50
+@web-games/floodplain-dispatch:test      |    Duration  4.14s (environment 42%, tests 42%, import 9%, transform 7%, worker 1%)
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      | Environment  happy-dom was created 27 times · 15.01s total, 42% of tracked time
+@web-games/floodplain-dispatch:test      |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/floodplain-dispatch:test      |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      | Done in 4.41s
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/floodplain-dispatch-core
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test |  Test Files  34 passed (34)
+@web-games/floodplain-dispatch-core:test |       Tests  671 passed (671)
+@web-games/floodplain-dispatch-core:test |    Start at  17:30:54
+@web-games/floodplain-dispatch-core:test |    Duration  82.15s (tests 66%, import 33%, transform 1%)
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test | Done in 82.39s
+@web-games/kit:test                      | 
+@web-games/kit:test                      |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/web-kit
+@web-games/kit:test                      | 
+@web-games/kit:test                      | 
+@web-games/kit:test                      |  Test Files  21 passed (21)
+@web-games/kit:test                      |       Tests  243 passed (243)
+@web-games/kit:test                      |    Start at  17:32:17
+@web-games/kit:test                      |    Duration  2.02s (environment 90%, worker 3%, tests 3%, import 3%, transform 1%)
+@web-games/kit:test                      | 
+@web-games/kit:test                      | Environment  happy-dom was created 21 times · 14.76s total, 90% of tracked time
+@web-games/kit:test                      |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/kit:test                      |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/kit:test                      | 
+@web-games/kit:test                      | Done in 2.47s
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/lantern-loops
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            |  Test Files  46 passed (46)
+@web-games/lantern-loops:test            |       Tests  472 passed | 4 skipped (476)
+@web-games/lantern-loops:test            |    Start at  17:32:19
+@web-games/lantern-loops:test            |    Duration  5.71s (environment 47%, tests 34%, import 11%, transform 7%, worker 1%)
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            | Environment  happy-dom was created 46 times · 23.75s total, 47% of tracked time
+@web-games/lantern-loops:test            |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/lantern-loops:test            |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            | Done in 6.00s
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/lantern-loops-core
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       |  Test Files  29 passed (29)
+@web-games/lantern-loops-core:test       |       Tests  397 passed (397)
+@web-games/lantern-loops-core:test       |    Start at  17:32:25
+@web-games/lantern-loops-core:test       |    Duration  7.65s (tests 90%, import 5%, transform 3%, worker 2%)
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       |     Isolate  29 workers spawned · ~239ms startup each (spawn + environment, per file)
+@web-games/lantern-loops-core:test       |              at least ~391ms faster with isolate: false — reuses workers across files instead of one per file
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       | Done in 7.91s
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/lost-parcel-desk
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         |  Test Files  33 passed (33)
+@web-games/lost-parcel-desk:test         |       Tests  433 passed (433)
+@web-games/lost-parcel-desk:test         |    Start at  17:32:33
+@web-games/lost-parcel-desk:test         |    Duration  6.33s (environment 47%, tests 33%, import 12%, transform 7%, worker 1%)
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         | Environment  happy-dom was created 33 times · 26.56s total, 47% of tracked time
+@web-games/lost-parcel-desk:test         |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/lost-parcel-desk:test         |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         | Done in 6.80s
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/lost-parcel-desk-core
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    |  Test Files  25 passed (25)
+@web-games/lost-parcel-desk-core:test    |       Tests  496 passed (496)
+@web-games/lost-parcel-desk-core:test    |    Start at  17:32:40
+@web-games/lost-parcel-desk-core:test    |    Duration  1.46s (tests 47%, transform 27%, import 24%, worker 3%)
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    | Done in 1.98s
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/solitaire
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                |  Test Files  26 passed (26)
+@web-games/solitaire:test                |       Tests  288 passed (288)
+@web-games/solitaire:test                |    Start at  17:32:42
+@web-games/solitaire:test                |    Duration  7.74s (environment 48%, tests 35%, import 8%, transform 8%, worker 1%)
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                | Environment  happy-dom was created 26 times · 22.23s total, 48% of tracked time
+@web-games/solitaire:test                |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/solitaire:test                |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                | Done in 8.15s
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/solitaire-core
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           |  Test Files  17 passed (17)
+@web-games/solitaire-core:test           |       Tests  307 passed (307)
+@web-games/solitaire-core:test           |    Start at  17:32:50
+@web-games/solitaire-core:test           |    Duration  42.57s (tests 93%, transform 5%, import 2%)
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           | Done in 43.09s
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/the-last-window
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          |  Test Files  29 passed (29)
+@web-games/the-last-window:test          |       Tests  418 passed (418)
+@web-games/the-last-window:test          |    Start at  17:33:33
+@web-games/the-last-window:test          |    Duration  3.76s (tests 42%, environment 38%, import 12%, transform 7%, worker 1%)
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          | Environment  happy-dom was created 29 times · 12.62s total, 38% of tracked time
+@web-games/the-last-window:test          |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/the-last-window:test          |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          | Done in 4.08s
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/web-solitaire/apps-games/the-last-window-core
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | BALANCE
+@web-games/the-last-window-core:test     | casual  plain  net=1148 income=1308 stock=190 scenes=29/40 decorAffordable=7 owned=0 finalCoins=1148
+@web-games/the-last-window-core:test     | strong  plain  net=1980 income=2180 stock=230 scenes=40/40 decorAffordable=8 owned=0 finalCoins=1980
+@web-games/the-last-window-core:test     | casual  buying net=1330 income=1495 stock=195 scenes=31/40 decorAffordable=8 owned=8 finalCoins=130
+@web-games/the-last-window-core:test     | strong  buying net=2284 income=2484 stock=230 scenes=40/40 decorAffordable=8 owned=8 finalCoins=1084
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | casual (no decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15   120 
+@web-games/the-last-window-core:test     |   2       6      6     3    86     5     15   216 
+@web-games/the-last-window-core:test     |   3       8      8     3    70     5     20   301 
+@web-games/the-last-window-core:test     |   4       7      6     2    89    10     15   395 
+@web-games/the-last-window-core:test     |   5       8      8     3   134    15     15   529 
+@web-games/the-last-window-core:test     |   6       9      7     2    78    20     10   597 
+@web-games/the-last-window-core:test     |   7       9      6     2    58     5      5   655 
+@web-games/the-last-window-core:test     |   8       9      7     2    77    15     15   732 
+@web-games/the-last-window-core:test     |   9      11      7     2    83    15      5   805 
+@web-games/the-last-window-core:test     |  10      10      7     2    85    15     20   895 
+@web-games/the-last-window-core:test     |  11      11      8     2    87    20     20   982 
+@web-games/the-last-window-core:test     |  12      12      8     2   103    15     15  1085 
+@web-games/the-last-window-core:test     |  13      12      4     1    52    25      0  1112 
+@web-games/the-last-window-core:test     |  14      12      4     1    51    20      5  1148 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | strong (no decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15   120 
+@web-games/the-last-window-core:test     |   2       6      6     3    91    10     15   216 
+@web-games/the-last-window-core:test     |   3       8      8     3    89     5     20   320 
+@web-games/the-last-window-core:test     |   4       7      7     3   111    10     15   436 
+@web-games/the-last-window-core:test     |   5       8      8     3   139    20     15   570 
+@web-games/the-last-window-core:test     |   6       9      9     3   118    15     15   688 
+@web-games/the-last-window-core:test     |   7       9      9     3   109    20     15   792 
+@web-games/the-last-window-core:test     |   8       9      9     3   130    20     15   917 
+@web-games/the-last-window-core:test     |   9      11     11     3   157    15     15  1074 
+@web-games/the-last-window-core:test     |  10      10     10     3   135    20     25  1214 
+@web-games/the-last-window-core:test     |  11      11     11     3   182    20     25  1401 
+@web-games/the-last-window-core:test     |  12      12     12     3   161    20     45  1587 
+@web-games/the-last-window-core:test     |  13      12     12     3   200    25     45  1807 
+@web-games/the-last-window-core:test     |  14      12     12     3   198    25      0  1980 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | casual (buying decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15    40 decor-1
+@web-games/the-last-window-core:test     |   2       6      6     3    86     5     15   136 
+@web-games/the-last-window-core:test     |   3       8      8     3    70     5     20   111 decor-2
+@web-games/the-last-window-core:test     |   4       7      6     2    95    10     15   121 decor-3
+@web-games/the-last-window-core:test     |   5       8      8     3   161    15     15   102 decor-4
+@web-games/the-last-window-core:test     |   6       9      7     2    91    20     10    43 decor-6
+@web-games/the-last-window-core:test     |   7       9      6     2    69     5      5   112 
+@web-games/the-last-window-core:test     |   8       9      7     2    90    15     15    52 decor-7
+@web-games/the-last-window-core:test     |   9      11      7     2   110    15      5   152 
+@web-games/the-last-window-core:test     |  10      10      7     2    95    15      5    37 decor-5
+@web-games/the-last-window-core:test     |  11      11      8     2   105    20     20   142 
+@web-games/the-last-window-core:test     |  12      12      8     2   124    15     15   266 
+@web-games/the-last-window-core:test     |  13      12      5     1    81    25     20    92 decor-8
+@web-games/the-last-window-core:test     |  14      12      4     1    53    25     10   130 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | strong (buying decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15    40 decor-1
+@web-games/the-last-window-core:test     |   2       6      6     3    91    10     15   136 
+@web-games/the-last-window-core:test     |   3       8      8     3    89     5     20    40 decor-2,decor-3
+@web-games/the-last-window-core:test     |   4       7      7     3   127    10     15   172 
+@web-games/the-last-window-core:test     |   5       8      8     3   168    20     15   155 decor-4
+@web-games/the-last-window-core:test     |   6       9      9     3   137    15     15    92 decor-5
+@web-games/the-last-window-core:test     |   7       9      9     3   124    20     15    71 decor-6
+@web-games/the-last-window-core:test     |   8       9      9     3   151    20     15    67 decor-7
+@web-games/the-last-window-core:test     |   9      11     11     3   178    15     15   245 
+@web-games/the-last-window-core:test     |  10      10     10     3   155    20     25   155 decor-8
+@web-games/the-last-window-core:test     |  11      11     11     3   223    20     25   383 
+@web-games/the-last-window-core:test     |  12      12     12     3   195    20     45   603 
+@web-games/the-last-window-core:test     |  13      12     12     3   243    25     45   866 
+@web-games/the-last-window-core:test     |  14      12     12     3   243    25      0  1084 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     |  Test Files  37 passed (37)
+@web-games/the-last-window-core:test     |       Tests  604 passed (604)
+@web-games/the-last-window-core:test     |    Start at  17:33:37
+@web-games/the-last-window-core:test     |    Duration  4.22s (tests 62%, import 23%, transform 13%, worker 2%)
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     |     Isolate  37 workers spawned · ~193ms startup each (spawn + environment, per file)
+@web-games/the-last-window-core:test     |              at least ~457ms faster with isolate: false — reuses workers across files instead of one per file
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | Done in 4.50s

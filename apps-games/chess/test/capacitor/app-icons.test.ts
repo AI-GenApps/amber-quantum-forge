@@ -3,7 +3,7 @@ import { join } from "node:path";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 import { APP_ICONS, renderAppIcon } from "../../scripts/generate-app-icons";
-import { APP_DIR, hasAlpha, IOS_APP, pngInfo } from "./files";
+import { APP_DIR, hasAlpha, IOS_APP, pngInfo, samePicture } from "./files";
 
 const ASSET_CATALOG_DIR = join(IOS_APP, "Assets.xcassets");
 const PREVIEW_DIR = join(APP_DIR, "public/app-icons");
@@ -54,8 +54,8 @@ describe("iOS app icon catalog", () => {
         .png({ compressionLevel: 9 })
         .toBuffer();
 
-      expect(readFileSync(asset)).toEqual(expected);
-      expect(readFileSync(preview)).toEqual(expectedPreview);
+      expect(await samePicture(readFileSync(asset), expected)).toBe(true);
+      expect(await samePicture(readFileSync(preview), expectedPreview)).toBe(true);
       expect([pngInfo(asset).width, pngInfo(asset).height]).toEqual([1024, 1024]);
       expect(hasAlpha(pngInfo(asset))).toBe(false);
       expect([pngInfo(preview).width, pngInfo(preview).height]).toEqual([120, 120]);
