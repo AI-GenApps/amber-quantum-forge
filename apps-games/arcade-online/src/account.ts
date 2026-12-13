@@ -15,19 +15,7 @@ import { ApiError } from "./http";
 import { onlineKeys } from "./keys";
 import { createSignal } from "./signal";
 
-export { CONFLICT_CODES, orderProviders } from "./account-logins";
-export type {
-  AccountAction,
-  AccountDeps,
-  AccountKind,
-  AccountLinker,
-  AccountService,
-  AccountState,
-  LinkOutcome,
-  ProviderEmail,
-  SignInOutcome,
-  SocialProvider,
-} from "./account-types";
+export type { AccountService } from "./account-types";
 
 const KINDS: readonly AccountKind[] = ["guest", "apple", "google"];
 

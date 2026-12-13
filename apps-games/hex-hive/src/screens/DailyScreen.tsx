@@ -9,7 +9,7 @@ import { useSignal } from "../state/signal";
 import { t } from "../strings";
 
 /** Whole hours and minutes until the next UTC midnight. */
-export const untilNextBoard = (nowMs: number): { hours: number; minutes: number } => {
+const untilNextBoard = (nowMs: number): { hours: number; minutes: number } => {
   const next = Date.UTC(
     new Date(nowMs).getUTCFullYear(),
     new Date(nowMs).getUTCMonth(),

@@ -2,9 +2,9 @@ import { MAX_TIER } from "@web-games/tide-tiles-core";
 import { contrastRatio, mix } from "./contrast";
 
 /** Marks and numerals on tiles: near-black or white, whichever reads better. */
-export const INK_DARK = "#04141C";
-export const INK_LIGHT = "#FFFFFF";
-export const MIN_TEXT_CONTRAST = 4.5;
+const INK_DARK = "#04141C";
+const INK_LIGHT = "#FFFFFF";
+const MIN_TEXT_CONTRAST = 4.5;
 
 export type PaletteName = "sea" | "colourBlind" | "highContrast";
 
@@ -17,7 +17,7 @@ const inkFor = (bg: string): string =>
   contrastRatio(bg, INK_DARK) >= contrastRatio(bg, INK_LIGHT) ? INK_DARK : INK_LIGHT;
 
 /** Nudges a colour (towards black or white, whichever is closer) until its ink reads at 4.5:1. */
-export const fitTile = (colour: string): TileColour => {
+const fitTile = (colour: string): TileColour => {
   for (let step = 0; step <= 30; step += 1) {
     for (const target of [INK_LIGHT, "#000000"]) {
       const bg = mix(colour, target === INK_LIGHT ? "#FFFFFF" : "#000000", step * 0.02);

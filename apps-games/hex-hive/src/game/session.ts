@@ -65,7 +65,7 @@ export interface SessionDeps {
   readonly announce: (text: string) => void;
 }
 
-export type StartResult = "started" | "resumed" | "done" | "used";
+type StartResult = "started" | "resumed" | "done" | "used";
 
 export interface Session {
   readonly state: Signal<SessionState | null>;
@@ -292,7 +292,7 @@ export const createSession = (deps: SessionDeps): Session => {
   return api;
 };
 
-export const UNDOS_PER_GAME = UNDO_LIMIT;
+const UNDOS_PER_GAME = UNDO_LIMIT;
 
 /** The move itself first (merge pitched by the highest tier merged, else a slide), then what it caused. */
 const emitFeedback = (feedback: Feedback, events: readonly HexEvent[]): void => {

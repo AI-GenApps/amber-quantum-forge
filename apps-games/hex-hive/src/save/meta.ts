@@ -13,7 +13,7 @@ export interface Meta {
   readonly wins: number;
 }
 
-export const META_KEY = "hex-hive.meta";
+const META_KEY = "hex-hive.meta";
 
 export const defaultMeta = (): Meta => ({
   onboarded: false,
@@ -29,7 +29,7 @@ const count = (value: unknown): number | null =>
 const isDate = (value: unknown): value is string =>
   typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 
-export const parseMeta = (data: unknown): Meta | null => {
+const parseMeta = (data: unknown): Meta | null => {
   if (typeof data !== "object" || data === null || Array.isArray(data)) return null;
   const input = data as Record<string, unknown>;
   const undosLeft = count(input.undosLeft);

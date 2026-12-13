@@ -8,7 +8,7 @@ export const CONFLICT_CODES: ReadonlySet<string> = new Set([
   "auth/account-exists-with-different-credential",
 ]);
 
-export const PROVIDERS: readonly SocialProvider[] = ["apple", "google"];
+const PROVIDERS: readonly SocialProvider[] = ["apple", "google"];
 
 /** The signed-in provider first, so "Saved with Google and Apple" names where the player came in. */
 export const orderProviders = (
@@ -20,7 +20,7 @@ export const orderProviders = (
 };
 
 /** Reads a stored JSON list leniently: anything unexpected is dropped, never thrown. */
-export const parseList = <T>(raw: string | null, pick: (entry: unknown) => T | null): T[] => {
+const parseList = <T>(raw: string | null, pick: (entry: unknown) => T | null): T[] => {
   try {
     const parsed: unknown = raw === null ? [] : JSON.parse(raw);
     return Array.isArray(parsed) ? parsed.flatMap((entry) => pick(entry) ?? []) : [];
@@ -29,10 +29,10 @@ export const parseList = <T>(raw: string | null, pick: (entry: unknown) => T | n
   }
 };
 
-export const asProvider = (value: unknown): SocialProvider | null =>
+const asProvider = (value: unknown): SocialProvider | null =>
   PROVIDERS.find((provider) => provider === value) ?? null;
 
-export const asProviderEmail = (entry: unknown): ProviderEmail | null => {
+const asProviderEmail = (entry: unknown): ProviderEmail | null => {
   const { provider, email } = (entry ?? {}) as { provider?: unknown; email?: unknown };
   const known = asProvider(provider);
   return known !== null && typeof email === "string" && email !== ""

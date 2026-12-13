@@ -26,7 +26,7 @@ import type { ArcadeSaveRow, ArcadeStore, DailyEntryRow } from "./store";
 import { asObject, fallbackDisplayName, parseDisplayName, RateLimiter } from "./validation";
 
 /** The verified caller: the API token's uid and its Firebase sign-in provider claim. */
-export interface ArcadeSession {
+interface ArcadeSession {
   uid: string;
   provider: string | null;
 }
