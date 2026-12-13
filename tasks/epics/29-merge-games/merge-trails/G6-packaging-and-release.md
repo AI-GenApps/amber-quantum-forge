@@ -1,7 +1,7 @@
 ---
 epic: 29-merge-games
 task: G6-packaging-and-release
-status: not-started
+status: built-awaiting-owner-approval
 commit_scope: merge-trails
 depends_on: [merge-trails/G5]
 estimate: L

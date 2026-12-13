@@ -1,0 +1,24 @@
+Command: xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -archivePath <aqf-art-inbox>/merge-games/merge-trails/build/App.xcarchive -derivedDataPath <aqf-art-inbox>/merge-games/merge-trails/DerivedData CODE_SIGNING_ALLOWED=NO archive
+Result: ** ARCHIVE SUCCEEDED ** (exit 0)
+--- distinct warnings:
+    |              `- warning: 'fetchSignInMethods(forEmail:completion:)' is deprecated: `fetchSignInMethods` is deprecated and will be removed in a future release. This method returns an empty list when Email Enumeration Protection is enabled. [#DeprecatedDeclaration]
+    |              `- warning: 'updateEmail(to:completion:)' is deprecated: `updateEmail` is deprecated and will be removed in a future release. Use sendEmailVerification(beforeUpdatingEmail:) instead. [#DeprecatedDeclaration]
+2026-12-13 17:22:44.631 appintentsmetadataprocessor[80610:42794696] warning: Metadata extraction skipped, no AppIntents.framework dependency found
+node_modules/.bun/@capacitor-firebase+authentication@8.7.0+4391d0b65374a725/node_modules/@capacitor-firebase/authentication/ios/Plugin/FirebaseAuthentication.swift:409:14: warning: 'updateEmail(to:completion:)' is deprecated: `updateEmail` is deprecated and will be removed in a future release. Use sendEmailVerification(beforeUpdatingEmail:) instead. [#DeprecatedDeclaration]
+node_modules/.bun/@capacitor-firebase+authentication@8.7.0+4391d0b65374a725/node_modules/@capacitor-firebase/authentication/ios/Plugin/FirebaseAuthentication.swift:95:14: warning: 'fetchSignInMethods(forEmail:completion:)' is deprecated: `fetchSignInMethods` is deprecated and will be removed in a future release. This method returns an empty list when Email Enumeration Protection is enabled. [#DeprecatedDeclaration]
+warning: App/GoogleService-Info.plist is missing; Sign in with Google and Apple will not work in this build
+--- archive contents:
+app.w3dev.mergetrails
+1.0.0
+1
+Merge Trails
+15.0
+AppIcon60x60@2x.png
+AppIcon76x76@2x~ipad.png
+Assets.car
+PrivacyInfo.xcprivacy
+public
+--- tail:
+note: Run script build phase 'Copy Firebase config' will be run during every build because the option to run the script phase "Based on dependency analysis" is unchecked. (in target 'App' from project 'App')
+** ARCHIVE SUCCEEDED **
+

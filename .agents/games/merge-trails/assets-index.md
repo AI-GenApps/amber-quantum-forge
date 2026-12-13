@@ -78,3 +78,17 @@ TBD in G2 and G3: OFL fonts bundled as woff2 with their `OFL.txt`; audio CC0 onl
 | Evidence (contact sheets, report.json with sizes, hashes and tile-centre checks, screenshots, generation log) | `.agents/resources/2026-12-13/merge-games/merge-trails/G3/` |
 
 Re-run: `cd apps-games/merge-trails && bun scripts/convert-art.ts && bun scripts/contact-sheet.ts` (reads the inbox manifest above).
+
+## Native brand outputs (G6)
+
+Generated, never hand-edited, from the accepted `resources/` art by `bun run brand:assets` in `apps-games/merge-trails`
+(`capacitor-assets generate --android --ios`, then `scripts/generate-app-icons.ts`):
+
+| Output | Source | Location |
+|---|---|---|
+| iOS app icon 1024 (flattened, no alpha) | `resources/icon.png` | `ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png` |
+| iOS splash light and dark (1x, 2x, 3x) | `resources/splash.png`, `resources/splash-dark.png` | `ios/App/App/Assets.xcassets/Splash.imageset/` |
+| Android adaptive icon (foreground, background, legacy, round) | `resources/icon-foreground.png`, `resources/icon-background.png` | `android/app/src/main/res/mipmap-*/` |
+| Android splash, light and night, portrait and landscape | `resources/splash.png`, `resources/splash-dark.png` | `android/app/src/main/res/drawable-*/splash.png` |
+
+Launch screen and Android launcher colours use the brand background `#12281E` (`GAME_BACKGROUND`).

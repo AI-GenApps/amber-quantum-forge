@@ -1,0 +1,13 @@
+G6 checks (run in the worktree, 2026-12-13)
+bun run check (biome)            exit 0 (one pre-existing info in scripts/games/merge-relay-deploy-workflow.test.ts, not this game)
+bun run check:max-lines          pass
+bun run check:banned-deps        pass
+bun run check:doc-paths          pass
+apps-games/merge-trails: bun run typecheck   pass
+apps-games/merge-trails: bun run test        16 files, 111 tests pass (includes test/release/storeListing.test.ts and nativeProject.test.ts)
+apps-games/merge-trails: bun run build       pass
+apps-games/merge-trails: bun run cap:sync    pass (see cap-sync.txt)
+apps-games/merge-trails-core: bun run test   9 files, 227 tests pass
+ios simulator Debug build        ** BUILD SUCCEEDED ** (ios-debug-simulator-build.txt)
+ios Release archive unsigned     ** ARCHIVE SUCCEEDED ** (ios-release-archive-unsigned.txt)
+Not run: Android Gradle build (no signing or emulator in build mode), full bun run web-games:test (other agents run in parallel).

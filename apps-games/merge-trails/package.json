@@ -10,7 +10,10 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
-    "cap:sync": "vite build && cap sync"
+    "cap:sync": "vite build && cap sync",
+    "brand:assets": "capacitor-assets generate --android --ios && bun scripts/generate-app-icons.ts",
+    "brand:ios-icons": "bun scripts/generate-app-icons.ts",
+    "ios:project": "cd ios/App && xcodegen generate"
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "8.7.0",
