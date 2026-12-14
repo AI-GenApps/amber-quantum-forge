@@ -46,7 +46,7 @@ export interface StuckChecker {
 
 const CACHE_LIMIT = 24;
 /** The slowest search seen is under 2 s; this only catches a worker that has hung. */
-export const WORKER_TIMEOUT_MS = 8000;
+const WORKER_TIMEOUT_MS = 8000;
 
 const defaultWorker = (): WorkerLike | null => {
   if (typeof Worker !== "function") return null;
