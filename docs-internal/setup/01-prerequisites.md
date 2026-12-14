@@ -1,60 +1,15 @@
-# 01 — Prerequisites
+# Choose your toolchain
 
-Install the following tools before setting up the project.
+Use Bun 1.4.3 from the root `packageManager` field and Node.js 24 to match web game CI. Check `bun --version` and `node --version`, then run `bun install --frozen-lockfile` at the repository root. This is enough for the [Hex Hive quick start](00-overview.md).
 
-## Required
+| Work | Additional tools |
+|---|---|
+| Hex Hive browser tests | Run `bunx playwright install chromium` from `apps-games/hex-hive` |
+| Flutter games | Flutter 3.47.3 and Dart 3.13.3 per `apps-native/games/toolchain.json`. Check with `bun run games:doctor` |
+| Native builds | Android SDK and JDK for Android or macOS and Xcode for iOS. Follow the selected game's build guide |
+| Server-backed features | PostgreSQL and the [environment for the relevant service](02-env-vars.md) |
+| Expo distribution | EAS CLI and the Expo project's credentials |
+| SwiftUI starter | Xcode, XcodeGen, SwiftLint and swift-format. Generate the project from `project.yml` |
+| Firebase administration | Firebase CLI and an authorized project account |
 
-### Bun ≥1.1
-
-```bash
-curl -fsSL https://bun.sh/install | bash
-```
-
-### Node.js ≥20
-
-Required by some tools that don't use Bun's runtime. Install via [nvm](https://github.com/nvm-sh/nvm) or [Homebrew](https://brew.sh):
-
-```bash
-brew install node
-```
-
-### Firebase CLI
-
-```bash
-bun add -g firebase-tools
-```
-
-### EAS CLI (Expo Application Services)
-
-```bash
-bun add -g eas-cli
-```
-
-## Required for iOS (epic 05+)
-
-### Xcode 26.2+
-
-Install from the Mac App Store. iOS 17 minimum deployment target.
-
-### XcodeGen
-
-```bash
-brew install xcodegen
-```
-
-### SwiftLint
-
-```bash
-brew install swiftlint
-```
-
-### swift-format
-
-```bash
-brew install swift-format
-```
-
-## Notes
-
-- **No Ruby, no CocoaPods.** This project uses SPM (Swift Package Manager) exclusively for iOS dependencies.
-- All JS/TS dependency management uses **Bun only**. Never use `npm` or `yarn`.
+Use Bun for JavaScript dependencies. Keep local credentials outside version control.

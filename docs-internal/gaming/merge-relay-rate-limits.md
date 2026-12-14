@@ -3,8 +3,6 @@ title: Merge Relay rate limits
 description: Store-backed fixed-window rate limits for the public and abuse-prone Merge Relay routes.
 ---
 
-# Merge Relay rate limits
-
 Closes the server half of MR-13. Limits are enforced by an injected `MergeRateLimiter`
 (`rate-limit.ts`). The production limiter, `createStoreRateLimiter`, keeps one counter artifact
 (`rate_limit` record type) per action, key and window in the same Merge Relay artifact store as the

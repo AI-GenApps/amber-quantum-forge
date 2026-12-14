@@ -3,8 +3,6 @@ title: Game APK workflow
 description: Build a debug and a signed release APK of any game from GitHub Actions, without building locally.
 ---
 
-# Game APK workflow
-
 `.github/workflows/game-apk.yml` ("Game APK (manual)") builds an APK of any game in this repository on a
 GitHub runner. You start it by hand, it never runs on push, and the APKs are only ever **workflow
 artifacts** (kept 14 days). Nothing is committed to the repository or attached to a release.

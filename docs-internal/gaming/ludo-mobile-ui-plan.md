@@ -3,8 +3,6 @@ title: Ludo mobile UI and tutorial slice
 description: Evidence-linked plan for the reference-first local Android mobile experience.
 ---
 
-# Ludo mobile UI and tutorial slice
-
 Status: **Implementation in progress; physical visual acceptance pending.** This
 annex records the basic-mobile priority, ordered reference observations, and the
 current local flow shape. It does not select a different rules variant, add

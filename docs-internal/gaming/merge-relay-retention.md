@@ -3,8 +3,6 @@ title: Merge Relay retention policy
 description: Bounded, idempotent, service-only pruning for Merge Relay telemetry, inactive attempts, ad callbacks, delivered outbox rows, rate limit counters and old config revisions.
 ---
 
-# Merge Relay retention policy
-
 Closes the server half of MR-14 and the retention gate of audit P1-07. Pruning is an explicit,
 service-role operation. Nothing runs on a timer and nothing is pruned on the request path.
 

@@ -3,8 +3,6 @@ title: Ludo Flutter Plan
 description: Architecture of the Ludo Vortex Flutter and Flame client, the ludo_rules package, the server-authoritative backend and the economy, written for the next owner.
 ---
 
-# Ludo Flutter Plan
-
 Architecture reference for **Ludo Vortex** (registry id `ludo`, bundle
 `app.w3dev.ludo` and `app.w3dev.ludo.debug`), the sixth Flutter client in the
 `apps-native/games` workspace. It is the document to read first when you pick

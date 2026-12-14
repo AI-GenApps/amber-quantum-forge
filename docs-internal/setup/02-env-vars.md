@@ -1,8 +1,14 @@
-# 02 — Environment Variables
+# Environment variables
 
-Copy `.env.example` to `.env` and fill in all required values. Never commit `.env`.
+## Browser games
 
-## Full variable reference
+Local Hex Hive play needs no credentials. For online play use the selected client's own template. For example, copy `apps-games/hex-hive/.env.example` to `.env.local` in that directory. Set `VITE_API_BASE_URL` to the backend origin and fill in the four public Firebase web values from that template. Keep fake authentication confined to development and tests.
+
+[Opt-in gameplay statistics](../architecture/analytics.md) use separate build variables, `VITE_GAME_MEASUREMENT_ID` and `VITE_GAME_SLUG`. Leave them unset to disable the integration. Vite exposes client variables in the built app.
+
+## Backend and app services
+
+Use the root `.env.example` as a starting point for the services you run. Never commit credentials. Requirements below apply to the corresponding service.
 
 | Variable | Required | Description | Where to get it |
 |---|---|---|---|

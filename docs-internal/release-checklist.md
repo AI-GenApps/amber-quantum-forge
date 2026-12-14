@@ -1,11 +1,13 @@
-# Release Checklist
+# Application release checklist
+
+For individual game builds follow the [game release steps](setup/11-release.md) and the appropriate platform checklist. The sections below cover the shared backend and starter applications.
 
 ## 1. Pre-release
 
 ```bash
 bun run check           # Biome format + lint — must pass
 bun run typecheck       # TypeScript across all packages
-bun run build           # Next.js build (in apps/web)
+bun run build           # Turbo workspace builds
 bun run codegen:swift   # Regenerate Swift types from TS
 ```
 

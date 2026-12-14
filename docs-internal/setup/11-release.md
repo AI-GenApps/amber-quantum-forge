@@ -1,6 +1,13 @@
 # 11 — Release
 
-> Stub — detailed release checklist is added in epic 10.
+## Games
+
+1. Confirm the [registry ID](../gaming/app-source-registry.md), target environment, application identifier, version and signing configuration.
+2. Run the [relevant checks](10-ci-cd.md) and record the commit, platform and results. Verify local play, save restoration and any configured [consent controls](../architecture/analytics.md).
+3. For Android follow the [APK workflow](../gaming/game-apk-workflow.md). Review game-specific gates such as the [Ludo checklist](../gaming/ludo-release-checklist.md) or [Street Royale release guide](../gaming/city-drive-release.md).
+4. Keep artifact creation, device verification and store submission as separate results. Record any untested platform explicitly.
+
+The remaining steps apply to the separate app projects.
 
 ## iOS (App Store)
 
@@ -18,7 +25,7 @@ eas submit --platform android
 
 ## Web
 
-Vercel auto-deploys on every push to `main`. No manual step required.
+Check the production deployment workflow on pushes to `main` and verify the resulting web URL.
 
 The deploy workflows target Vercel project
 `prj_MaMno1fEzSLQoMHGsrGF3fV28ocH` in team

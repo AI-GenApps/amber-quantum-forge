@@ -1,5 +1,7 @@
 # Repository audit and dependency map
 
+> Historical snapshot of the original five Flutter games. See the [current game catalog](app-source-registry.md) for today’s scope.
+
 The gaming preparation branch starts from `523404d157b76268616ae707b5958d3adb733cd8`, which already contains the hosted-runner workflow update. The original checkout and its concurrent edits remain separate. Existing products stay in their current graphs:
 
 The source checkout also had concurrent edits to the existing preview, CI, AI, iOS-auth, and Turbo configuration files while this worktree was created. They were intentionally not copied into this branch. The full-repository actionlint baseline therefore remains separate from the passing gaming workflow actionlint check; the original checkout contains the corresponding preview workflow fix for its baseline review.

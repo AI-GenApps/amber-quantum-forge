@@ -3,8 +3,6 @@ title: Merge Relay API contract
 description: Versioned Merge Relay HTTP, authorization, persistence, and release contract.
 ---
 
-# Merge Relay API contract
-
 The Merge Relay service is mounted at `/api/games/merge_relay/:environment`.
 The current contract is `merge-relay.v1`; all successful responses use
 `{"contract_version":"merge-relay.v1","data":...}`. The client sends the

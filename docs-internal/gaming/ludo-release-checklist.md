@@ -3,8 +3,6 @@ title: Ludo release checklist
 description: Every provisioning step, environment variable and physical-device check a human must complete before Ludo Vortex can be accepted, written for task 29.
 ---
 
-# Ludo release checklist
-
 **Location decision (task 28):** the release checklist is this stand-alone file,
 not a section of the handoff. The [Ludo handoff](handoffs/ludo) links here and does
 not repeat it. It is what task 29

@@ -1,13 +1,89 @@
 openapi: 3.0.3
 info:
-  title: Starter Expo Mobile API
+  title: Amber Quantum Forge API
   version: 1.0.0
-  description: API routes exposed by `apps/web` (`packages/api`).
+  description: Selected routes exposed by apps/web. See the game architecture guides for additional operations and authorization requirements.
 servers:
-  - url: https://your-domain.com/api
-    description: Production API
+  - url: http://localhost:4001/api
+    description: Local Next.js server
 security: []
 paths:
+  /games/ludo/{environment}/session:
+    post:
+      tags: [Ludo]
+      operationId: createLudoSession
+      summary: Exchange an API access token for a Ludo game token
+      security:
+        - bearerAuth: []
+      parameters:
+        - $ref: '#/components/parameters/GameEnvironment'
+      responses:
+        '200':
+          description: A session scoped to the authenticated subject and environment
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [contract_version, game_token, app_id, environment, subject, expires_in]
+                properties:
+                  contract_version: { type: string }
+                  game_token: { type: string }
+                  app_id: { type: string }
+                  environment: { type: string }
+                  subject: { type: string }
+                  expires_in: { type: integer, description: Lifetime in seconds }
+        '400':
+          description: Invalid environment
+        '401':
+          description: A valid API access token is required
+        '503':
+          description: Ludo session signing is unavailable
+  /games/merge_relay/{environment}/saves/{saveId}:
+    get:
+      tags: [Glow Rescue]
+      operationId: getMergeRelaySave
+      summary: Read a Glow Rescue save using a scoped Merge Relay game token
+      security:
+        - gameToken: []
+      parameters:
+        - $ref: '#/components/parameters/GameEnvironment'
+        - name: saveId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200':
+          description: Versioned Merge Relay response containing data.save
+        '400':
+          description: Invalid save ID or mismatched app header
+        '401':
+          description: Missing or invalid game token
+        '404':
+          description: Unknown environment or missing save
+        '503':
+          description: Token verification is unavailable
+  /games/{appId}/{environment}/session:
+    get:
+      tags: [Games]
+      operationId: getScopedGameSession
+      summary: Inspect the subject, role and namespace of an existing game session
+      security:
+        - gameToken: []
+      parameters:
+        - name: appId
+          in: path
+          required: true
+          schema: { type: string }
+        - $ref: '#/components/parameters/GameEnvironment'
+      responses:
+        '200':
+          description: Verified game session and storage namespace
+        '400':
+          description: App header does not match route
+        '401':
+          description: Missing or invalid game token
+        '404':
+          description: Unknown game or environment
   /:
     get:
       summary: API health check root
@@ -2133,12 +2209,23 @@ paths:
                 $ref: "#/components/schemas/SolitaireErrorResponse"
 components:
   securitySchemes:
+    gameToken:
+      type: http
+      scheme: bearer
+      description: Game token scoped to the requested app and environment
     bearerAuth:
       type: http
       scheme: bearer
       bearerFormat: JWT
       description: "Use `Authorization: Bearer <token>`"
   parameters:
+    GameEnvironment:
+      name: environment
+      in: path
+      required: true
+      schema:
+        type: string
+        enum: [debug, staging, production]
     ArcadeGameId:
       name: gameId
       in: path

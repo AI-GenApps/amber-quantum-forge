@@ -1,9 +1,7 @@
 ---
 title: Kotlin Multiplatform architecture
-description: Optional KMP sharing for native mobile features in Starter Expo Mobile
+description: Optional KMP sharing for native mobile features in Amber Quantum Forge
 ---
-
-# Kotlin Multiplatform architecture
 
 ## Decision
 

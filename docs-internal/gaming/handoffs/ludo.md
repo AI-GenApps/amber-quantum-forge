@@ -3,8 +3,6 @@ title: Ludo Vortex implementation handoff
 description: Ownership, requirement ledger with test citations, and open gates for the Ludo Vortex Flutter and Flame game.
 ---
 
-# Ludo Vortex implementation handoff
-
 This handoff records what the Ludo launch epic (`tasks/epics/15-ludo-launch/`) built, which test backs each claim, and what remains before the game can be released. Ludo is the sixth Flutter client in `apps-native/games`, registry id `ludo`, technical ids `app.w3dev.ludo` and `app.w3dev.ludo.debug`. It supersedes the earlier Unity 3D effort at `apps-native/unity/ludo/`, which is frozen and untouched. The product name Ludo Vortex, the knowledge base at `.agents/games/ludo-vortex/`, and the task history in `tasks/epics/15-ludo-launch/STATUS.md` are the other places to look.
 
 The architecture, path map, frozen rulesets and contract matrix are in the [Ludo Flutter plan](../ludo-flutter-plan). The step-by-step list a human follows to provision services and verify a physical device is the [Ludo release checklist](../ludo-release-checklist); it is the document task 29 executes. Source provenance is recorded in [ludo.json](../sources/ludo.json). Economy design is in [Ludo economy](../ludo-economy), and the store compliance drafts are [privacy policy](../ludo-privacy-policy), [data safety](../ludo-data-safety), [content rating](../ludo-content-rating) and [store listing](../ludo-store-listing).

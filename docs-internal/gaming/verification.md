@@ -1,5 +1,7 @@
 # Verification report and unresolved blockers
 
+> Historical snapshot of the original five Flutter games. See the [current game catalog](app-source-registry.md) for today’s scope.
+
 The gaming preparation is reported in five states: specified, implemented, integrated, verified, and enabled. A foundation check or compiled scaffold does not advance a capability to enabled. The requirement ledgers in the five handoffs are the source of truth for each ID.
 
 The current copy-review criterion is that primary game screens use concise game-native language. Implementation and status explanations belong in internal documentation or secondary help. The wording review and screenshot pair status are recorded in [the visual review](visual-review.md); copy acceptance is separate from physical-device and Play readiness.

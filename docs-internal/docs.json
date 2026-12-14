@@ -1,6 +1,6 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "name": "Starter Expo Mobile Internal Docs",
+  "name": "Amber Quantum Forge Engineering",
   "theme": "mint",
   "colors": {
     "primary": "#3b82f6"
@@ -44,7 +44,10 @@
               "architecture/auth",
               "architecture/analytics",
               "architecture/config",
-              "architecture/design-tokens"
+              "architecture/design-tokens",
+              "architecture/chess-online",
+              "architecture/solitaire-online",
+              "architecture/kotlin-multiplatform"
             ]
           }
         ]
@@ -56,14 +59,12 @@
           {
             "group": "Portfolio readiness",
             "pages": [
-              "gaming/repository-audit",
-              "gaming/architecture",
               "gaming/app-source-registry",
-              "gaming/requirements-reconciliation",
               "gaming/commands",
-              "gaming/visual-review",
-              "gaming/migration-deletion-log",
-              "gaming/verification",
+              "gaming/architecture",
+              "gaming/web-games-kit",
+              "gaming/merge-games",
+              "gaming/solitaire",
               "gaming/merge-relay-api-contract",
               "gaming/merge-relay-commerce",
               "gaming/merge-relay-release-plan",
@@ -75,7 +76,6 @@
               "gaming/city-drive-native-build",
               "gaming/city-drive-release",
               "gaming/game-apk-workflow",
-              "gaming/web-games-kit",
               "gaming/handoffs/merge-relay",
               "gaming/handoffs/pocket-biome",
               "gaming/handoffs/sixty-second-heist",
@@ -91,7 +91,24 @@
               "gaming/ludo-privacy-policy",
               "gaming/ludo-data-safety",
               "gaming/ludo-content-rating",
-              "gaming/ludo-store-listing"
+              "gaming/ludo-store-listing",
+              "gaming/ludo-admin-cli",
+              "gaming/ludo-debug-admin-api"
+            ]
+          },
+          {
+            "group": "Plans and historical evidence",
+            "pages": [
+              "gaming/repository-audit",
+              "gaming/visual-review",
+              "gaming/verification",
+              "gaming/requirements-reconciliation",
+              "gaming/migration-deletion-log",
+              "gaming/evidence/final-android-provenance-ledger",
+              "gaming/ludo-implementation-plan",
+              "gaming/ludo-mobile-ui-plan",
+              "gaming/ludo-task29-economy-checklist",
+              "gaming/merge-relay-mr-reconciliation"
             ]
           }
         ]
@@ -99,7 +116,9 @@
       {
         "tab": "Operations",
         "icon": "activity",
-        "pages": ["release-checklist"]
+        "pages": [
+          "release-checklist"
+        ]
       },
       {
         "tab": "API Reference",

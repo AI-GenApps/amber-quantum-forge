@@ -1,10 +1,22 @@
 # Actual gaming developer commands
 
+For a browser game, install dependencies with `bun install --frozen-lockfile` at the root, change to its [client directory](app-source-registry.md), then run `bun run dev`. For example, Hex Hive listens on port 4032. Run these checks from the root.
+
+| Target | Commands |
+|---|---|
+| Preact clients and shared packages | `bun run web-games:typecheck`, `bun run web-games:test`, `bun run web-games:build` |
+| Street Royale | `bun run city-drive:typecheck`, `bun run city-drive:test`, `bun run city-drive:build` |
+| Single client and rules | `bun run --filter @web-games/hex-hive test` and `bun run --filter @web-games/hex-hive-core test` |
+
+For a browser smoke test, open Hex Hive, start a new game, move with Q W E A S D and reload to check persistence. For automated coverage run `bunx playwright install chromium` and `bun run e2e` inside `apps-games/hex-hive`. Check screenshot changes before committing. Browser results cover web behavior only.
+
+## Flutter and registry tooling
+
 Run commands from the repository root after Bun, Flutter 3.47.3, and Dart 3.13.3 are available. The scoped workspace is intentionally separate from `apps-native/flutter-app`.
 
 | Command | What it does |
 |---|---|
-| `bun run games:bootstrap` | Installs the Bun lockfile, verifies all five apps and six packages, resolves the scoped Pub workspace, and resolves each app against the workspace lockfile. |
+| `bun run games:bootstrap` | Installs the Bun lockfile, verifies the six Flutter apps and seven packages, resolves the scoped Pub workspace, and resolves each app against the workspace lockfile. |
 | `bun run games:doctor` | Reports Bun, Flutter, Dart, Xcode, and ADB availability. Add `-- --strict` to fail on toolchain mismatches. |
 | `bun run games:list` | Lists stable IDs, public titles, production iOS IDs, engine (`flutter` or `web`), rendering surface, and readiness. |
 | `bun run games:format` | Formats pure packages and selected/all game clients. Add `-- --check` for CI. |
@@ -57,7 +69,9 @@ with PostgreSQL migration/lifecycle checks. A production Next process refuses
 the in-memory store and requires configured durable storage; that fail-closed
 behavior is intentional.
 
-## Server toolchain
+## Historical server toolchain
+
+These paths describe the original QA host. For local setup use the [prerequisites](../setup/01-prerequisites.md).
 
 This server has no physical Android/iOS device and no emulator or simulator,
 so `games:run` and any `xcodebuild`/`adb` step in `games:doctor` are always
