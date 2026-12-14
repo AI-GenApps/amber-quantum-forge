@@ -1,7 +1,10 @@
 import { Screen, Tabs } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { GAME_TAGLINE, GAME_TITLE } from "../brand";
-import { ARCHETYPES, CATALOG, type CatalogFilter, filterCatalog, type GameEntry } from "../catalog";
+import { ARCHETYPES, type CatalogFilter, filterCatalog, type GameEntry } from "../catalog";
+import { Scoreboard } from "./Scoreboard";
+import { useServices } from "./services";
+import { useStore } from "./store";
 
 const TABS = [{ id: "all", label: "All" }, ...ARCHETYPES.map(({ id, label }) => ({ id, label }))];
 
@@ -12,9 +15,32 @@ export interface HomeProps {
   games?: readonly GameEntry[];
 }
 
-export function Home({ games = CATALOG }: HomeProps) {
+function GameList({ games, testId }: { games: readonly GameEntry[]; testId: string }) {
+  const { router } = useServices();
+  return (
+    <ul class="catalog" data-testid={testId}>
+      {games.map((game) => (
+        <li key={game.id} class="catalog__item" data-game={game.slug}>
+          <button
+            type="button"
+            class="catalog__open"
+            onClick={() => router.push("card", { slug: game.slug })}
+          >
+            <span class="catalog__name">{game.name}</span>
+            <span class="catalog__blurb">{game.blurb}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function Home({ games }: HomeProps) {
+  const services = useServices();
   const [filter, setFilter] = useState<CatalogFilter>("all");
-  const visible = filterCatalog(games, filter);
+  const tally = useStore(services.scoreboard);
+  const list = games ?? services.games;
+  const visible = filterCatalog(list, filter);
   return (
     <Screen name="home" class="home">
       <header class="home__header">
@@ -22,7 +48,16 @@ export function Home({ games = CATALOG }: HomeProps) {
           {GAME_TITLE}
         </h1>
         <p class="home__tagline">{GAME_TAGLINE}</p>
+        <button
+          type="button"
+          class="duo-button duo-button--quiet home__settings"
+          data-testid="open-settings"
+          onClick={() => services.router.push("settings")}
+        >
+          Settings
+        </button>
       </header>
+      <Scoreboard tally={tally} onReset={() => void services.scoreboard.reset()} />
       <Tabs
         label="Game types"
         tabs={TABS}
@@ -36,16 +71,15 @@ export function Home({ games = CATALOG }: HomeProps) {
             No games here yet. They arrive in batches.
           </p>
         ) : (
-          <ul class="catalog" data-testid="catalog">
-            {visible.map((game) => (
-              <li class="catalog__item" key={game.id} data-game={game.slug}>
-                <span class="catalog__name">{game.name}</span>
-                <p class="catalog__blurb">{game.blurb}</p>
-              </li>
-            ))}
-          </ul>
+          <GameList games={visible} testId="catalog" />
         )}
       </Tabs>
+      {services.sandbox.length > 0 ? (
+        <section class="home__sandbox" aria-label="Developer sandbox">
+          <h2 class="home__sandbox-title">Developer sandbox</h2>
+          <GameList games={services.sandbox} testId="sandbox" />
+        </section>
+      ) : null}
     </Screen>
   );
 }

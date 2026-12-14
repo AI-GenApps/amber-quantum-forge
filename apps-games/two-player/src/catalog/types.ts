@@ -1,3 +1,5 @@
+import type { GameModule } from "./module";
+
 export const ARCHETYPES = [
   { id: "GT", label: "Grid" },
   { id: "CD", label: "Cards & dice" },
@@ -9,9 +11,15 @@ export const ARCHETYPES = [
 
 export type ArchetypeId = (typeof ARCHETYPES)[number]["id"];
 
+/**
+ * One row of the catalog. Batches append rows to `entries.ts` and touch nothing else in the shell.
+ * Everything the home screen and the pre-game card show is data here; the game itself is loaded
+ * on demand through `load`.
+ */
 export interface GameEntry {
   /** Number from plan.md, unique and stable. */
   id: number;
+  /** Folder name after the number: the game lives in `games/<id>-<slug>`. */
   slug: string;
   name: string;
   archetype: ArchetypeId;
@@ -19,6 +27,10 @@ export interface GameEntry {
   minTouchPoints: number;
   hasBot: boolean;
   batch: number;
-  /** One line shown on the pre-game card. */
+  /** One line shown in the catalog list. */
   blurb: string;
+  /** The rules in a few short sentences, shown on the pre-game card. */
+  rules: string;
+  /** Loads the game: `() => import("./games/<id>-<slug>")`. The module exports `game: GameModule`. */
+  load: () => Promise<{ game: GameModule }>;
 }

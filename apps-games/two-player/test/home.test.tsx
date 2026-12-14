@@ -1,75 +1,89 @@
-import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
 import { GAME_TITLE } from "../src/brand";
-import type { GameEntry } from "../src/catalog";
-import { App } from "../src/shell/App";
-import { Home } from "../src/shell/Home";
+import { SANDBOX_ENTRIES } from "../src/shell/sandbox";
+import { click, game, type Harness, mountApp, settle } from "./helpers";
 
-const sample: GameEntry[] = [
-  {
-    id: 33,
-    slug: "tic-tac-toe",
-    name: "Tic Tac Toe",
-    archetype: "GT",
-    minTouchPoints: 1,
-    hasBot: true,
-    batch: 1,
-    blurb: "Three in a row.",
-  },
-  {
-    id: 4,
-    slug: "shape-snap",
-    name: "Shape Snap",
-    archetype: "RT",
-    minTouchPoints: 2,
-    hasBot: true,
-    batch: 1,
-    blurb: "Tap the match.",
-  },
+const sample = [
+  game(33, "GT", { name: "Tic Tac Toe", blurb: "Three in a row." }),
+  game(4, "RT", { name: "Shape Snap", blurb: "Tap the match.", minTouchPoints: 2 }),
 ];
 
-const mount = (node: preact.VNode): HTMLElement => {
-  const host = document.createElement("div");
-  document.body.append(host);
-  render(node, host);
-  return host;
-};
+const tab = (host: HTMLElement, label: string) =>
+  [...host.querySelectorAll("[role='tab']")].find((t) => t.textContent === label);
 
-const settle = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0));
-
-const click = (el: Element | null | undefined): void => {
-  if (!el) throw new Error("element not found");
-  (el as HTMLElement).click();
-};
+let app: Harness | null = null;
+afterEach(() => {
+  app = null;
+  document.body.replaceChildren();
+});
 
 describe("home screen", () => {
-  afterEach(() => {
-    document.body.replaceChildren();
-  });
-
-  it("boots to an empty home: header, archetype tabs and the empty catalog message", () => {
-    const host = mount(<App />);
+  it("boots to an empty home: header, archetype tabs and the empty catalog message", async () => {
+    app = await mountApp();
+    const { host } = app;
     expect(host.querySelector("[data-screen='home']")).not.toBeNull();
     expect(host.querySelector("[data-testid='brand']")?.textContent).toBe(GAME_TITLE);
-    const tabs = [...host.querySelectorAll("[role='tab']")].map((tab) => tab.textContent);
+    const tabs = [...host.querySelectorAll("[role='tab']")].map((t) => t.textContent);
     expect(tabs).toEqual(["All", "Grid", "Cards & dice", "Physics", "Reaction", "Aim", "Other"]);
     expect(host.querySelector("[aria-selected='true']")?.textContent).toBe("All");
     expect(host.querySelector("[data-testid='catalog-empty']")?.textContent).toContain("No games");
     expect(host.querySelector("[data-testid='catalog']")).toBeNull();
+    expect(host.querySelector("[data-testid='sandbox']")).toBeNull();
   });
 
   it("lists games and narrows them by archetype tab", async () => {
-    const host = mount(<Home games={sample} />);
+    app = await mountApp({ games: sample });
+    const { host } = app;
     expect(host.querySelectorAll("[data-game]")).toHaveLength(2);
-    const tab = (label: string) =>
-      [...host.querySelectorAll("[role='tab']")].find((t) => t.textContent === label);
-    click(tab("Reaction"));
+    click(tab(host, "Reaction"));
     await settle();
     expect(
       [...host.querySelectorAll("[data-game]")].map((li) => li.getAttribute("data-game")),
-    ).toEqual(["shape-snap"]);
-    click(tab("Physics"));
+    ).toEqual(["g4"]);
+    click(tab(host, "Physics"));
     await settle();
     expect(host.querySelector("[data-testid='catalog-empty']")).not.toBeNull();
+  });
+
+  it("opens the pre-game card for a tapped game, and goes back", async () => {
+    app = await mountApp({ games: sample });
+    click(app.host.querySelector("[data-game='g33'] button"));
+    await settle();
+    expect(app.host.querySelector("[data-screen='pregame']")).not.toBeNull();
+    expect(app.host.querySelector("[data-testid='pregame-title']")?.textContent).toBe(
+      "Tic Tac Toe",
+    );
+    click(app.host.querySelector("[data-testid='pregame-back']"));
+    await settle();
+    expect(app.host.querySelector("[data-screen='home']")).not.toBeNull();
+  });
+
+  it("opens settings", async () => {
+    app = await mountApp();
+    click(app.host.querySelector("[data-testid='open-settings']"));
+    await settle();
+    expect(app.host.querySelector("[data-screen='settings']")).not.toBeNull();
+  });
+
+  it("lists the developer sandbox games apart from the catalog when given", async () => {
+    app = await mountApp({ sandbox: SANDBOX_ENTRIES });
+    expect(app.host.querySelectorAll("[data-testid='sandbox'] [data-game]")).toHaveLength(2);
+    expect(app.host.querySelector("[data-testid='catalog-empty']")).not.toBeNull();
+  });
+});
+
+describe("tournament scoreboard", () => {
+  it("shows wins for Red and Blue from storage and resets them", async () => {
+    app = await mountApp();
+    await app.services.scoreboard.update(() => ({ p1: 3, p2: 1, draws: 1 }));
+    await settle();
+    const text = (id: string) => app?.host.querySelector(`[data-testid='${id}']`)?.textContent;
+    expect(text("wins-p1")).toBe("3");
+    expect(text("wins-p2")).toBe("1");
+    expect(app.host.querySelector("[data-testid='scoreboard']")?.textContent).toContain("5 played");
+    click(app.host.querySelector("[data-testid='scoreboard-reset']"));
+    await settle();
+    expect(text("wins-p1")).toBe("0");
+    expect(app.host.querySelector("[data-testid='scoreboard-reset']")).toBeNull();
   });
 });

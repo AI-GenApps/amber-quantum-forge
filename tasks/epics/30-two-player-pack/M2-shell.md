@@ -1,7 +1,7 @@
 ---
 epic: 30-two-player-pack
 task: M2-shell
-status: todo
+status: built
 commit_scope: two-player
 depends_on: [M1-scaffold]
 estimate: L
@@ -27,8 +27,12 @@ Everything a game needs around it, exercised with a tiny sandbox game before any
 
 ## Acceptance Criteria
 
-- [ ] Unit tests for the match controller, input mirror and gestures, and the bot interface.
-- [ ] Playwright: two simultaneous touches register in both seat zones; long-press exit works; settings persist across reload.
-- [ ] Split-screen layout works at 390x844 (screenshot evidence).
-- [ ] The GameCore contract is documented and typed; rng, clock and loop are deterministic and tested.
-- [ ] No network code; typecheck, tests, build and biome pass.
+- [x] Unit tests for the match controller, input mirror and gestures, and the bot interface (`two-player-core/src/**/*.test.ts`).
+- [x] Playwright: two simultaneous touches register in both seat zones; long-press exit works; settings persist across reload (`two-player/e2e/shell.spec.ts`).
+- [x] Split-screen layout works at 390x844 (screenshot evidence).
+- [x] The GameCore contract is documented and typed; rng, clock and loop are deterministic and tested.
+- [x] No network code; typecheck, tests, build and biome pass.
+
+## Evidence
+
+`.agents/resources/2026-12-14/two-player-pack/base/M2/`: test and e2e output, core coverage, typecheck, biome, and the screenshots (home, pre-game card, split-screen sandbox, safe-area simulation, pass the device, match end, settings) at 390x844. Decisions 24 to 36 in [`decisions.md`](../../../.agents/games/two-player-pack/decisions.md).

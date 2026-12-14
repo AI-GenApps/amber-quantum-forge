@@ -39,3 +39,22 @@ Owner decisions are final. Later steps add rows for new decisions in the same co
 | 21 | The core imports the kit `Rng` as a type only (a purity test enforces this). Randomness is supplied by the caller, so the core stays pure |
 | 22 | No `android/` or `ios/` native projects in the base (out of scope until release work) |
 | 23 | The core harness in M1 (`playBotMatch`, `tallyBotMatches`) is a small stand-in over a minimal `MatchRules`; M2 defines the GameCore contract and M3 rebases the harness on it |
+
+## M2 shell decisions
+
+| # | Decision |
+| --- | --- |
+| 24 | Seats are named Red (seat 1, bottom, coral) and Blue (seat 2, top, blue `#4F9DFF` from `styles/base.css`). The scoreboard and results say Red and Blue between friends and "You" and "Bot" against the bot. The coral and butter of the palette are kept; teal stays for success and highlights |
+| 25 | In a bot match the human is seat 1 and the bot is seat 2. The top seat takes no touches in a bot match |
+| 26 | GameCore contract: one action type `A` for both models. Turn games change state only in `apply`; real-time games also get `step` once per 1/60 s, and held controls (stick, finger down) are written into the state by `apply`. The bot returns `A \| null`; `null` means "no action this step". Per-seat `view(state, seat)` is the only thing a seat or its bot reads. Documented in `two-player-core/README.md` and typed in `src/match/types.ts` |
+| 27 | The core stays free of runtime kit imports. The runner takes a `makeRng(seed)` from the caller (the app passes the kit `createRng`) and derives one seed per round from the match seed, the round and the rematch count; the bot has its own generator so human timing never changes what the game rolls |
+| 28 | Match defaults: first to 3 points, at most `2 * pointsToWin - 1` rounds, 3 s countdown, 2 s round result; a game overrides them in `GameCore.match`. After the round cap the leader wins on points, equal points are a draw. The first seat alternates each round and a rematch swaps who starts |
+| 29 | Tournament scoreboard: Red and Blue match wins (and draws) of vs Friend matches only, saved in `localStorage` under `duo-arcade.scoreboard`; vs Bot matches are not counted. Settings are saved under `duo-arcade.settings`; both go through the kit save store (versioned, repairing) |
+| 30 | Settings are sound, haptics, reduced motion and the frame-rate cap (30 or 60 drawn frames a second; logic always runs at 60 Hz). Reduced motion also follows the system preference. It turns off particles, shake and the countdown animation, not sound or haptics |
+| 31 | Leaving a match takes a long press (0.7 s) on the centre-strip exit tab. A short tap and the Android back button only show "Hold to exit". Backgrounding pauses the match and the player resumes from the pause banner |
+| 32 | The catalog entry carries everything the shell needs (blurb, rules text, `load`). A batch appends an entry to `src/catalog/entries.ts` and the game view exports `game = defineGame({ core, Seat, Table?, options? })`. The loader checks the module's core id against the entry |
+| 33 | Game views draw one seat upright (`Seat`) and the shell renders it twice, turning the top copy 180 degrees by CSS. Touches arrive through `useSeatSink` in the seat's own frame (mirrored for the top seat), at most 2 fingers per seat. Buttons inside a seat keep their own clicks: a touch that starts on a button, link or input is not a seat gesture |
+| 34 | The two sandbox games live in `apps-games/two-player/src/shell/sandbox` (ids 9001 and 9002, outside the catalog and outside `src/games`). They are listed on the home screen only when `import.meta.env.DEV` is true, so a production build tree-shakes them out |
+| 35 | Sounds are made in code: notes are rendered to PCM, wrapped as WAV in memory, decoded with an offline audio context and handed to the kit audio manager. No audio files ship. Without WebAudio the app stays silent |
+| 36 | Unit tests for the core sit next to the code as `src/**/*.test.ts` (the vitest config already includes them). They load the kit rng with a dynamic `import()` because the purity test forbids a static runtime import of the kit in `src/` |
+

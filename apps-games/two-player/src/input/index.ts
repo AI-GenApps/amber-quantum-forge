@@ -1,2 +1,2 @@
-/** Pointer input per seat: multi-touch by pointerId, joystick, drag-aim, swipe and tap-mash. Arrives with the shell milestones; the folder is reserved now. */
-export {};
+export { SeatZone, type SeatZoneProps, useSeatSink } from "./SeatZone";
+export { seatPointFromClient, type ZoneBox } from "./seatPoint";
