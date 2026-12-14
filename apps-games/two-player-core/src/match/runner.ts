@@ -137,6 +137,7 @@ export const createMatchRunner = <S, A, V>(
       firstSeat: match.firstSeat,
       mode,
       level,
+      round: match.round,
     });
   };
 

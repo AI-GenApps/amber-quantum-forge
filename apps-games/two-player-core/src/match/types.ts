@@ -73,6 +73,8 @@ export interface InitContext {
   readonly mode: MatchMode;
   /** The bot level in a bot match, else null. */
   readonly level: BotLevel | null;
+  /** The round number in the match, from 1 (set by the runner; absent in standalone harness runs). */
+  readonly round?: number;
 }
 
 export interface StepContext {
