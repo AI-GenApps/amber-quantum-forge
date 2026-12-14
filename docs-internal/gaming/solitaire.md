@@ -3,8 +3,8 @@ title: Solitaire pack
 description: How to run, configure, build, package and release the Solitaire pack web game (Klondike, Spider, FreeCell on the shared web-games kit), including env vars, architecture, art pipeline and native projects.
 ---
 
-Working brand **Hearthfold** (`apps-games/solitaire/src/brand.ts` is the single source; the final name is
-an open owner question). Three variants, **Klondike** (draw 1 and 3), **Spider** (1, 2 and 4 suits) and
+Brand **Hearthfold**, confirmed by the owner on 2026-12-14 (`apps-games/solitaire/src/brand.ts` is the single
+source; a store and trademark search is still due before submission). Three variants, **Klondike** (draw 1 and 3), **Spider** (1, 2 and 4 suits) and
 **FreeCell**, with daily deals and streaks, stats, stars that unlock cosmetics, onboarding, how to play,
 accessibility, audio and haptics. The whole game works offline. An optional online layer adds a guest or
 Apple/Google account, cloud save, a daily-deal leaderboard and in-app account deletion. No ads, no IAP, no

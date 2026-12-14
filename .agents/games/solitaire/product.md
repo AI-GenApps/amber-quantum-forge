@@ -14,7 +14,7 @@
 - Card faces, pips and court cards are drawn in code as SVG (original designs, readable corner indices).
   Generated art only for the app icon, card backs, table backdrops, key art, variant tiles, daily
   medallion and the store feature graphic.
-- Brand name not chosen yet: Hearthfold is the working name from `brand.ts`; see `decisions-log.md` D2.
+- Brand name: **Hearthfold**, confirmed by the owner on 2026-12-14 (`brand.ts`, `decisions-log.md` D2 and B1). A store and trademark search is still due before store submission.
 - Never copy the look, art, animations or text of any existing solitaire product. The win celebration is
   original (see `art-direction.md`). No stock or downloaded graphics; no text, logos or watermarks in
   generated art.

@@ -1,0 +1,310 @@
+name: Game APK (manual)
+
+# Builds a debug and/or a signed release APK of one game and publishes it as a workflow artifact
+# (14 days). Nothing is committed, pushed or attached to a release. Setup, secrets and variables:
+# docs-internal/gaming/game-apk-workflow.md.
+on:
+  workflow_dispatch:
+    inputs:
+      game:
+        description: Capacitor game (folder slug) or Flutter game (stable ID)
+        required: true
+        type: choice
+        options:
+          - chess
+          - city-drive
+          - cloud-observatory
+          - dress-rehearsal
+          - drop-fuse
+          - element-forge
+          - floodplain-dispatch
+          - hex-hive
+          - lantern-loops
+          - lost-parcel-desk
+          - merge-trails
+          - solitaire
+          - the-last-window
+          - tide-tiles
+          - ludo
+          - meme_court
+          - merge_relay
+          - pocket_biome
+          - sixty_second_heist
+          - snapquest
+      variant:
+        description: Which APK to build
+        required: true
+        type: choice
+        default: both
+        options:
+          - debug
+          - release
+          - both
+
+concurrency:
+  group: game-apk-${{ inputs.game }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.3"
+  FLUTTER_VERSION: "3.47.3"
+  NODE_VERSION: "24"
+  ANDROID_PLATFORM: "android-36"
+  ANDROID_BUILD_TOOLS: "36.0.0"
+  # Passed to scripts through the environment, never interpolated into shell text.
+  GAME: ${{ inputs.game }}
+  VARIANT: ${{ inputs.variant }}
+
+jobs:
+  plan:
+    name: Plan ${{ inputs.game }} (${{ inputs.variant }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      kind: ${{ steps.plan.outputs.kind }}
+    steps:
+      - name: Validate inputs
+        id: plan
+        shell: bash
+        run: |
+          set -euo pipefail
+          case "$GAME" in
+            chess|city-drive|cloud-observatory|dress-rehearsal|drop-fuse|element-forge|floodplain-dispatch|hex-hive|lantern-loops|lost-parcel-desk|merge-trails|solitaire|the-last-window|tide-tiles) kind=capacitor ;;
+            ludo|meme_court|merge_relay|pocket_biome|sixty_second_heist|snapquest) kind=flutter ;;
+            *) echo "::error::Unknown game: $GAME" >&2; exit 1 ;;
+          esac
+          case "$VARIANT" in debug|release|both) ;; *) echo "::error::Unknown variant: $VARIANT" >&2; exit 1 ;; esac
+          echo "kind=$kind" >> "$GITHUB_OUTPUT"
+
+  capacitor:
+    name: Capacitor APK ${{ inputs.game }} (${{ inputs.variant }})
+    needs: plan
+    if: needs.plan.outputs.kind == 'capacitor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      # Public Firebase web config and API origin, from repository variables (not secrets). Unset
+      # means empty, and the games are offline-first, so the build still succeeds.
+      VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+      VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+      VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+      VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+      VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      # Capacitor 8 needs JDK 21.
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - name: Decode release keystore
+        if: inputs.variant != 'debug'
+        id: keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=""
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::The release variant needs these repository secrets, which are not set:$missing. Use variant=debug, or see docs-internal/gaming/game-apk-workflow.md." >&2
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          chmod 600 "$keystore"
+          test -s "$keystore"
+          keytool -list -keystore "$keystore" -storepass:env ANDROID_STORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" > /dev/null
+          echo "path=$keystore" >> "$GITHUB_OUTPUT"
+      - run: bun install --frozen-lockfile
+      - name: Build the web app and sync Android
+        shell: bash
+        working-directory: apps-games/${{ inputs.game }}
+        run: |
+          set -euo pipefail
+          bun run build
+          bunx cap sync android
+      - name: Prepare the Android SDK
+        shell: bash
+        run: |
+          set -eu
+          sdkmanager="${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" --install "platforms;$ANDROID_PLATFORM" "build-tools;$ANDROID_BUILD_TOOLS" > /dev/null
+          echo "BUILD_TOOLS_DIR=$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS" >> "$GITHUB_ENV"
+      - name: Gradle build
+        shell: bash
+        working-directory: apps-games/${{ inputs.game }}/android
+        run: |
+          set -euo pipefail
+          chmod +x gradlew
+          tasks=()
+          if [ "$VARIANT" != "release" ]; then tasks+=(assembleDebug); fi
+          if [ "$VARIANT" != "debug" ]; then tasks+=(assembleRelease); fi
+          ./gradlew --no-daemon --stacktrace "${tasks[@]}"
+      - name: Collect the debug APK
+        if: inputs.variant != 'release'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/apk-out"
+          cp "apps-games/$GAME/android/app/build/outputs/apk/debug/app-debug.apk" "$RUNNER_TEMP/apk-out/$GAME-debug.apk"
+      # The generated Gradle project has no release signing config: align, then sign here.
+      - name: Align and sign the release APK
+        if: inputs.variant != 'debug'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/apk-out"
+          mkdir -p "$out"
+          "$BUILD_TOOLS_DIR/zipalign" -p -f 4 "apps-games/$GAME/android/app/build/outputs/apk/release/app-release-unsigned.apk" "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks "$ANDROID_KEYSTORE_PATH" \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks-pass env:ANDROID_STORE_PASSWORD \
+            --key-pass env:ANDROID_KEY_PASSWORD \
+            --out "$out/$GAME-release.apk" \
+            "$RUNNER_TEMP/aligned.apk"
+          "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$out/$GAME-release.apk"
+      - name: Write the artifact metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          bun scripts/games/apk-metadata.ts --dir "$RUNNER_TEMP/apk-out" --game "$GAME" --variant "$VARIANT" \
+            --sha "$GITHUB_SHA" --build-tools "$BUILD_TOOLS_DIR" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.game }}-${{ inputs.variant }}-apk-${{ env.short_sha }}
+          path: ${{ runner.temp }}/apk-out/*
+          retention-days: 14
+          if-no-files-found: error
+      - name: Remove the decoded keystore
+        if: always()
+        shell: bash
+        run: rm -f -- "$RUNNER_TEMP/release.jks"
+
+  flutter:
+    name: Flutter APK ${{ inputs.game }} (${{ inputs.variant }})
+    needs: plan
+    if: needs.plan.outputs.kind == 'flutter'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GAMES_API_BASE_URL: ${{ vars.GAMES_API_BASE_URL }}
+      LUDO_API_BASE_URL: ${{ vars.LUDO_API_BASE_URL }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: subosito/flutter-action@fd55f4c5af5b953cc57a2be44cb082c8f6635e8e
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+      - name: Decode release keystore
+        if: inputs.variant != 'debug'
+        id: keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=""
+          for name in ANDROID_KEYSTORE_BASE64 ANDROID_STORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
+            if [ -z "${!name:-}" ]; then missing="$missing $name"; fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::The release variant needs these repository secrets, which are not set:$missing. Use variant=debug, or see docs-internal/gaming/game-apk-workflow.md." >&2
+            exit 1
+          fi
+          keystore="$RUNNER_TEMP/release.jks"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          chmod 600 "$keystore"
+          test -s "$keystore"
+          keytool -list -keystore "$keystore" -storepass:env ANDROID_STORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" > /dev/null
+          echo "path=$keystore" >> "$GITHUB_OUTPUT"
+      - run: bun install --frozen-lockfile
+      - name: Resolve Dart packages
+        working-directory: apps-native/games/${{ inputs.game }}
+        run: flutter pub get --enforce-lockfile
+      - name: Prepare the Android SDK
+        shell: bash
+        run: |
+          set -eu
+          sdkmanager="${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" --install "platforms;$ANDROID_PLATFORM" "build-tools;$ANDROID_BUILD_TOOLS" > /dev/null
+          echo "BUILD_TOOLS_DIR=$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS" >> "$GITHUB_ENV"
+      - name: Build the debug APK
+        if: inputs.variant != 'release'
+        run: bun scripts/games/cli.ts build --app "$GAME" --platform android --mode debug --environment debug
+      # The generated Gradle project signs the production release itself (the gamesRelease config
+      # reads these variables); production release APKs are split per ABI.
+      - name: Build the signed release APKs
+        if: inputs.variant != 'debug'
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: bun scripts/games/cli.ts build --app "$GAME" --platform android --mode release --environment production
+      - name: Collect the APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/apk-out"
+          mkdir -p "$out"
+          outputs="apps-native/games/$GAME/build/app/outputs/flutter-apk"
+          if [ "$VARIANT" != "release" ]; then
+            cp "$outputs/app-debug.apk" "$out/$GAME-debug.apk"
+          fi
+          if [ "$VARIANT" != "debug" ]; then
+            for apk in "$outputs"/app-*-release.apk; do
+              name="$(basename "$apk")"
+              "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$apk"
+              cp "$apk" "$out/$GAME-${name#app-}"
+            done
+          fi
+          bun scripts/games/apk-metadata.ts --dir "$out" --game "$GAME" --variant "$VARIANT" \
+            --sha "$GITHUB_SHA" --build-tools "$BUILD_TOOLS_DIR" \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "short_sha=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ inputs.game }}-${{ inputs.variant }}-apk-${{ env.short_sha }}
+          path: ${{ runner.temp }}/apk-out/*
+          retention-days: 14
+          if-no-files-found: error
+      - name: Remove the decoded keystore
+        if: always()
+        shell: bash
+        run: rm -f -- "$RUNNER_TEMP/release.jks"

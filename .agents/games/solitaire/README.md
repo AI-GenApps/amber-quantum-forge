@@ -16,14 +16,14 @@ every decision or number change is updated here in the same commit as the code. 
 | [`art-direction.md`](art-direction.md) | Original visual direction: palette, typography, card style, table themes, mood |
 | [`assets-index.md`](assets-index.md) | Art slots, fonts, audio, code and evidence locations |
 | [`store-listing.md`](store-listing.md) | Final store copy (name, short and long description, keywords, rating and data safety answers, privacy URL), enforced by a release test |
-| [`decisions-log.md`](decisions-log.md) | Dated owner and design decisions with rationale, including the three brand candidates |
-| [`open-questions.md`](open-questions.md) | Unresolved items; Q1 is the brand-name confirmation |
+| [`decisions-log.md`](decisions-log.md) | Dated owner and design decisions with rationale, including the three brand candidates and the confirmation |
+| [`open-questions.md`](open-questions.md) | Unresolved items; Q1 (brand name) is closed: Hearthfold |
 
 ## Quick facts
 
 | | |
 |---|---|
-| Brand (working) | **Hearthfold** (`apps-games/solitaire/src/brand.ts` is the only place the name and tagline live; owner confirmation is open question Q1) |
+| Brand (confirmed 2026-12-14) | **Hearthfold** (`apps-games/solitaire/src/brand.ts` is the only place the name and tagline live; owner confirmed the name on 2026-12-14) |
 | Registry title | "Solitaire pack" (working title in `scripts/games/registry-games.ts`, id `solitaire`) |
 | Package ids | app `@web-games/solitaire` (`apps-games/solitaire`), rules `@web-games/solitaire-core` (`apps-games/solitaire-core`), kit `@web-games/kit` |
 | Capacitor | appId `app.w3dev.solitaire`, appName from `brand.ts`, webDir `dist`, dev port 4018; `android/` and `ios/` projects committed (version 1.0, build 1), portrait on phones, landscape on tablets, `bun run --filter @web-games/solitaire cap:sync` |

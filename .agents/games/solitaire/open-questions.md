@@ -2,8 +2,8 @@
 
 | # | Question or follow-up | Owner | Needed by | Status |
 |---|---|---|---|---|
-| Q1 | **Brand name confirmation.** Candidates: 1. Hearthfold (in use via `brand.ts`), 2. Plumeline, 3. Tidewell. Confirm one, or send your own. Before store submission also run a store and trademark search for the final name. Changing the name touches `brand.ts`, `capacitor.config.ts` (`appName`), `index.html` (title and noscript text), the registry titles if desired, and the store listing | Owner | Before store submission | Open |
-| Q2 | Registry canonical and public title is the generic "Solitaire pack". Rename to the final brand once Q1 closes (registry tests then update) | Orchestrator | After Q1 | Open |
+| Q1 | **Brand name confirmation.** Candidates: 1. Hearthfold (in use via `brand.ts`), 2. Plumeline, 3. Tidewell. Confirm one, or send your own. Before store submission also run a store and trademark search for the final name. Changing the name touches `brand.ts`, `capacitor.config.ts` (`appName`), `index.html` (title and noscript text), the registry titles if desired, and the store listing | Owner | Before store submission | Closed 2026-12-14: Hearthfold confirmed (decisions-log B1); the store and trademark search is still due |
+| Q2 | Registry canonical and public title is the generic "Solitaire pack". Rename to Hearthfold now that Q1 is closed (registry tests then update) | Orchestrator | Next | Open |
 | Q3 | Public store name and subtitle must avoid "Solitaire" as the lead word if the owner wants a distinct brand; keep "solitaire" in keywords and the subtitle | Owner | Store submission | Open |
 | Q4 | Art generator output and review rounds: which slots are accepted, which stay code-drawn (Art milestone) | Orchestrator, Art | Art | Open |
 | Q5 | Developer account and contact email for the store listing. The privacy page exists (`/solitaire/privacy`, `docs-public/legal/solitaire-privacy-policy.md`) and goes live with the deploy; the store consoles still need the developer account and the support email confirmed (the pages say support@games.w3dev.app) | Owner | Store submission | Open |
