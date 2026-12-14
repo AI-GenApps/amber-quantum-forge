@@ -1,0 +1,30 @@
+# vitest: batch 3 group 3 views + whole app
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b03/apps-games/two-player
+ ✓ src/games/92-shut-the-box/view.test.tsx > Shut the Box view, vs Friend > draws one rail of twelve tiles per seat, the top copy turned half a turn 163ms
+ ✓ src/games/81-topping-memory/view.test.tsx > Topping Memory view, vs Friend > shows the same demo on both upright pizzas, the top copy turned half a turn 188ms
+ ✓ src/games/2-mystery-faces/view.test.tsx > Mystery Faces view, vs Friend > shows the first seat its table and covers the other half, the top copy turned half a turn 198ms
+ ✓ src/games/81-topping-memory/view.test.tsx > Topping Memory view, vs Friend > shakes the tray and ignores a tap before the build phase opens 169ms
+ ✓ src/games/92-shut-the-box/view.test.tsx > Shut the Box view, vs Friend > rolls the dice into both copies, then shuts tiles that add up to the roll 323ms
+ ✓ src/games/92-shut-the-box/view.test.tsx > Shut the Box view, vs Friend > ignores the rival seat's taps and a second finger 225ms
+ ✓ src/games/2-mystery-faces/view.test.tsx > Mystery Faces view, vs Friend > plays a round: secret picks with hand-offs, a question, the answer, then a right guess 685ms
+ ✓ src/games/92-shut-the-box/view.test.tsx > Shut the Box view, vs Bot > gives the bot's seat no controls and lets the bot play its turn through the core 533ms
+ ✓ src/games/92-shut-the-box/view.test.tsx > Shut the Box view, settings > drops the tile animation under reduced motion 129ms
+ ✓ src/games/81-topping-memory/view.test.tsx > Topping Memory view, vs Friend > lets both seats build at once, rings the right pizza first and marks both 795ms
+ ✓ src/games/2-mystery-faces/view.test.tsx > Mystery Faces view, vs Friend > lets a seat back out of a guess and keeps asked questions crossed out 845ms
+ ✓ src/games/81-topping-memory/view.test.tsx > Topping Memory view, vs Friend > takes the last topping off with a tap on it and refuses the bell until the pizza is full 600ms
+ ✓ src/games/2-mystery-faces/view.test.tsx > Mystery Faces view, vs Bot > gives the bot's seat no cards and lets the bot pick and ask through the core 521ms
+ ✓ src/games/2-mystery-faces/view.test.tsx > Mystery Faces view, settings > drops motion under reduced motion 135ms
+ ✓ src/games/81-topping-memory/view.test.tsx > Topping Memory view, vs Bot > gives the bot's seat no taps and lets the bot build and ring through the same actions 1757ms
+ ✓ src/games/81-topping-memory/view.test.tsx > Topping Memory view, settings > drops the topping animation under reduced motion 127ms
+ Test Files  3 passed (3)
+      Tests  16 passed (16)
+   Start at  20:00:42
+   Duration  4.13s (tests 86%, environment 8%, transform 3%, import 2%)
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b03/apps-games/two-player
+
+
+ Test Files  51 passed (51)
+      Tests  449 passed (449)
+   Start at  20:00:47
+   Duration  9.09s (tests 73%, environment 16%, transform 8%, import 3%)
+

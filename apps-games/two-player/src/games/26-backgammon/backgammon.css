@@ -1,0 +1,50 @@
+/* Backgammon: a butter slab, deep teal and sand wedges, slate bar and trays, coral discs with a dot and blue discs with a ring. */
+.bg { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
+.bg--waiting .bg-board { opacity: 0.66; }
+.bg-board { position: absolute; left: 0; top: 0; display: block; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity 160ms; }
+.bg-slab { fill: #f1d9a0; stroke: #8a6b3a; stroke-width: 2; }
+.bg-bar { fill: #34386b; }
+.bg-off { fill: #25284f; }
+.bg-mid { stroke: #14162b; stroke-opacity: 0.55; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.bg-point--a { fill: #17695f; }
+.bg-point--b { fill: #c9a363; }
+.bg-point { stroke: #14162b; stroke-opacity: 0.35; stroke-width: 1; }
+.bg-point--open { stroke: #ffd166; stroke-opacity: 0.9; stroke-width: 2; }
+.bg-point--lit { stroke: #ffd166; stroke-opacity: 1; stroke-width: 3; }
+.bg-point--aim { stroke: #ffd166; stroke-opacity: 1; stroke-width: 2.5; filter: brightness(1.25); }
+.bg-checker__disc { fill: #14162b; }
+.bg-checker--p1 .bg-checker__face { fill: #ff6b57; }
+.bg-checker--p2 .bg-checker__face { fill: #4f9dff; }
+.bg-checker__dot { fill: #a3392b; }
+.bg-checker__ring { fill: none; stroke: #1d4f9c; stroke-width: 2.2; }
+.bg-checker--lifted .bg-checker__disc { fill: #ffd166; }
+.bg-checker--lifted { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5)); }
+.bg-checker__count { fill: #14162b; font: 800 11px var(--wg-font-display, system-ui); pointer-events: none; }
+.bg-tray__chip { fill: #8f93c4; }
+.bg-tray--p1 .bg-tray__chip { fill: #ff6b57; }
+.bg-tray--p2 .bg-tray__chip { fill: #4f9dff; }
+.bg-tray__count { fill: #f4f1fa; font: 700 11px var(--wg-font-display, system-ui); pointer-events: none; }
+.bg-offer { pointer-events: none; }
+.bg-offer__disc { fill: #ffd166; stroke: #14162b; stroke-width: 1.5; }
+.bg-offer__die { fill: #14162b; font: 800 12px var(--wg-font-display, system-ui); }
+.bg-offer__hit { fill: #ff6b57; stroke: #14162b; stroke-width: 1; }
+.bg:not(.bg--still) .bg-offer__disc { animation: bg-pulse 700ms ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.bg__keys { position: absolute; inset: 0; pointer-events: none; }
+.bg__key { position: absolute; padding: 0; border: 0; background: transparent; pointer-events: none; }
+.bg__key:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: -3px; border-radius: 6px; }
+.bg-strip { position: absolute; box-sizing: border-box; display: flex; align-items: center; gap: 8px; }
+.bg-dice { display: flex; align-items: center; gap: 4px; flex: none; }
+.bg-die { display: block; padding: 0; border: 0; background: transparent; line-height: 0; touch-action: manipulation; }
+.bg-die:not(:disabled) { cursor: pointer; outline: 2px dashed var(--duo-butter, #ffd166); outline-offset: 1px; border-radius: 10px; }
+.bg-die--spent { opacity: 0.35; }
+.bg-dice__times { font-family: var(--wg-font-display); font-weight: 700; color: var(--duo-butter, #ffd166); }
+.bg-roll { flex: none; min-width: 96px; min-height: 44px; height: 44px; }
+.bg-roll:disabled { opacity: 0.45; }
+.bg-say { flex: 1; min-width: 0; margin: 0; font-family: var(--wg-font-display); font-size: 0.95rem; line-height: 1.15; color: var(--wg-color-text-muted, #a9abcb); }
+.bg[data-enabled="true"] .bg-say { color: var(--duo-butter, #ffd166); font-weight: 700; }
+@keyframes bg-pulse { from { transform: scale(0.92); } to { transform: scale(1.1); } }
+@media (prefers-reduced-motion: reduce) {
+  .bg-offer__disc { animation: none; }
+  .bg-board { transition: none; }
+}
+.bg--still .bg-board { transition: none; }
