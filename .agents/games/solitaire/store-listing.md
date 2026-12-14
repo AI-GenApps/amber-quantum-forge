@@ -6,8 +6,8 @@ so a later submission is a copy-paste job. Length limits are enforced by
 `apps-games/solitaire/test/release/storeListing.test.ts`, which reads the fenced `text` blocks below; each
 block is headed by its field name. Edit the copy here, never only in a console.
 
-The brand name is the working name in `apps-games/solitaire/src/brand.ts` and is **not final** until open
-question Q1 closes (candidates Hearthfold, Plumeline, Tidewell). A rename touches `brand.ts`,
+The brand name **Hearthfold** (`apps-games/solitaire/src/brand.ts`) was confirmed by the owner on 2026-12-14;
+a store and trademark search is still due before submission. Should the name ever change, a rename touches `brand.ts`,
 `capacitor.config.ts`, this file (name row and, if the name appears, the copy) and the native display names;
 the release test fails until they agree.
 
@@ -20,7 +20,7 @@ analytics, no free-text chat.
 
 | Field | Answer |
 |---|---|
-| App name (30 max) | **Hearthfold** (working name, Q1) |
+| App name (30 max) | **Hearthfold** (confirmed 2026-12-14) |
 | Package / bundle id | `app.w3dev.solitaire` |
 | Developer name / account | W3 Dev Private Limited (human: confirm the store account at submission) |
 | Default language | English (United States) |

@@ -3,8 +3,8 @@ title: Solitaire pack
 description: How to run, configure, build, package and release the Solitaire pack web game (Klondike, Spider, FreeCell on the shared web-games kit), including env vars, architecture, art pipeline and native projects.
 ---
 
-Working brand **Hearthfold** (`apps-games/solitaire/src/brand.ts` is the single source; the final name is
-an open owner question). Three variants, **Klondike** (draw 1 and 3), **Spider** (1, 2 and 4 suits) and
+Brand **Hearthfold**, confirmed by the owner on 2026-12-14 (`apps-games/solitaire/src/brand.ts` is the single
+source; a store and trademark search is still due before submission). Three variants, **Klondike** (draw 1 and 3), **Spider** (1, 2 and 4 suits) and
 **FreeCell**, with daily deals and streaks, stats, stars that unlock cosmetics, onboarding, how to play,
 accessibility, audio and haptics. The whole game works offline. An optional online layer adds a guest or
 Apple/Google account, cloud save, a daily-deal leaderboard and in-app account deletion. No ads, no IAP, no
@@ -93,11 +93,13 @@ cd apps-games/solitaire/ios/App && xcodegen generate # after editing project.yml
   the app and warns when it is missing; the committed `.template` shows the shape) and
   `android/app/google-services.json` (the Gradle plugin applies only when the file exists). Both are
   gitignored.
-- **Sign-in setup still to do by the owner**: register iOS and Android apps `app.w3dev.solitaire` in the
-  Firebase project, enable the Apple and Google providers, add the Android SHA-1, and replace the
-  `YOUR_IOS_OAUTH_CLIENT_ID` placeholder URL scheme in `ios/App/App/Info.plist`. The Sign in with Apple
-  entitlement is already in `App.entitlements`. The Swift package traits keep GoogleSignIn and drop the
-  Facebook SDK (`capacitor.config.ts`).
+- **Sign-in setup (iOS done 2026-12-14)**: the iOS app `app.w3dev.solitaire` is registered in the Firebase
+  project `w3dev-games` (download its plist with `firebase apps:sdkconfig IOS
+  1:698799279720:ios:84ee1304fa99123198f5dd --project w3dev-games`), the bundle id is in the Apple
+  provider's `bundleIds`, and `ios/App/App/Info.plist` carries its reversed client id URL scheme. Still to
+  do: register the Android app and add its SHA-1. The Sign in with Apple entitlement is in
+  `App.entitlements`. The Swift package traits keep GoogleSignIn and drop the Facebook SDK
+  (`capacitor.config.ts`).
 - **Privacy manifest**: `PrivacyInfo.xcprivacy` declares user id, gameplay content, other user content and
   product interaction as linked, not tracked, for app functionality, plus the UserDefaults reason.
 - Release readiness tests: `apps-games/solitaire/test/capacitor` (projects, icons, splash, versions,

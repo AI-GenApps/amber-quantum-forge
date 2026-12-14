@@ -1,6 +1,6 @@
 # Solitaire pack — art direction (original)
 
-Working brand: Hearthfold. This direction is original and must not imitate any existing solitaire
+Brand: Hearthfold (confirmed by the owner on 2026-12-14). This direction is original and must not imitate any existing solitaire
 product: no green baize with bouncing-card victory cascade, no stock card faces, no familiar card-back
 patterns, no borrowed sound or animation. Reference points are a lamplit study, linen, brass and paper,
 not any shipped game.
