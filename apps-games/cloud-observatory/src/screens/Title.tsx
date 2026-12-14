@@ -7,6 +7,7 @@ import { ManagedSheet } from "../components/ManagedSheet";
 import { SaveNotice } from "../components/SaveNotice";
 import { t } from "../strings";
 import { ArtImage } from "../ui/ArtImage";
+import { Rooftop } from "../ui/Rooftop";
 import { hasProgress } from "./derive";
 
 export function TitleScreen() {
@@ -29,17 +30,18 @@ export function TitleScreen() {
       <div class="co-title__art">
         <ArtImage slot="key-art" />
         <div class="co-title__shade" aria-hidden="true" />
+        <Rooftop />
       </div>
       <div class="co-title__body">
         <h1 class="co-title__name">{GAME_TITLE}</h1>
         <p class="co-title__tag">{t("title.tagline")}</p>
         <SaveNotice />
-        <div class="co-stack">
+        <div class="co-stack co-title__actions">
           <Btn size="large" fullWidth onClick={enter}>
             {returning ? t("title.continue") : t("title.begin")}
           </Btn>
           {returning ? (
-            <Btn variant="secondary" fullWidth onClick={() => setConfirm(true)}>
+            <Btn variant="ghost" fullWidth onClick={() => setConfirm(true)}>
               {t("title.newJourney")}
             </Btn>
           ) : null}

@@ -1,6 +1,6 @@
 import type { ResumeSummary } from "@web-games/cloud-observatory-core";
 import type { Settings } from "@web-games/kit";
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useState } from "preact/hooks";
 import type { GameSession } from "../session/game-session";
 import type { SessionSnapshot, Toast } from "../session/types";
 
@@ -54,5 +54,8 @@ export function useBoot(session: GameSession): [Boot, (welcome: ResumeSummary | 
       cancelled = true;
     };
   }, [session]);
-  return [boot, (welcome) => setBoot((previous) => ({ ...previous, welcome }))];
+  const setWelcome = useCallback((welcome: ResumeSummary | null) => {
+    setBoot((previous) => ({ ...previous, welcome }));
+  }, []);
+  return [boot, setWelcome];
 }

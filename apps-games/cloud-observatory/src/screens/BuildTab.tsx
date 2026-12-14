@@ -1,5 +1,5 @@
 import { formatNumber, formatNumberWords, RULES } from "@web-games/cloud-observatory-core";
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { useApp } from "../app/context";
 import { usePulse, useRepeat } from "../app/hooks";
 import { Icon } from "../components/Icon";
@@ -73,11 +73,12 @@ function UpgradeChip({ view }: { view: UpgradeView }) {
 }
 
 function BuyButton({ view, mode }: { view: InstrumentView; mode: BuyMode }) {
-  const { session, snapshot, feedback } = useApp();
+  const { session, snapshot, feedback, reportPurchase } = useApp();
   const quote = buyQuote(snapshot.profile, view.def, mode);
   const [pulseRef, pulse] = usePulse<HTMLButtonElement>();
   const repeat = useRepeat(() => {
     if (session.buyInstrument(view.def.id, mode).ok) {
+      reportPurchase(view.def.id);
       feedback.sfx("buy");
       feedback.haptic("light");
       pulse();
@@ -107,16 +108,28 @@ function BuyButton({ view, mode }: { view: InstrumentView; mode: BuyMode }) {
 }
 
 function InstrumentRow({ view, mode }: { view: InstrumentView; mode: BuyMode }) {
-  const { snapshot } = useApp();
+  const { snapshot, suggestedId } = useApp();
+  const suggested = suggestedId === view.def.id;
+  const row = useRef<HTMLLIElement>(null);
+  useEffect(() => {
+    if (suggested) {
+      row.current?.scrollIntoView?.({ block: "nearest" });
+      row.current?.focus({ preventScroll: true });
+    }
+  }, [suggested]);
   const upgrades = upgradeViews(snapshot.profile, view.def);
   return (
     <li
       class={cx("co-row", !view.unlocked && "co-row--locked")}
+      ref={row}
+      tabIndex={suggested ? -1 : undefined}
+      data-suggested={suggested || undefined}
       data-instrument={view.def.id}
       data-state={view.unlocked ? "open" : "locked"}
     >
       <ArtImage slot={instrumentSlot(view.def.id)} class="co-row__art" />
       <div class="co-row__main">
+        {suggested && <p class="co-return__pick">{t("welcome.pick")}</p>}
         <h3 class="co-row__name">{view.def.name}</h3>
         {view.unlocked ? (
           <p class="co-row__meta">
@@ -145,8 +158,11 @@ function InstrumentRow({ view, mode }: { view: InstrumentView; mode: BuyMode }) 
 }
 
 export function BuildTab() {
-  const { snapshot } = useApp();
+  const { snapshot, suggestedId } = useApp();
   const [mode, setMode] = useState<BuyMode>(1);
+  useEffect(() => {
+    if (suggestedId) setMode(1);
+  }, [suggestedId]);
   const views = instrumentViews(snapshot.profile);
   return (
     <div class="co-panel" data-tab="build">

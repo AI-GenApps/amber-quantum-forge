@@ -1,5 +1,6 @@
 import { App as CapacitorApp } from "@capacitor/app";
 import {
+  configureGamePrivacy,
   createAudioManager,
   createDefaultAdapter,
   createHaptics,
@@ -21,6 +22,7 @@ import { injectAppStyles } from "./ui/styles";
 import { applyAppTheme, PALETTE } from "./ui/tokens";
 
 async function boot(): Promise<void> {
+  configureGamePrivacy("cloud-observatory");
   injectKitStyles();
   injectAppStyles();
   applyAppTheme(false);

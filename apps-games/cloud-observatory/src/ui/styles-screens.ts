@@ -1,12 +1,5 @@
 /** Per-screen layout. */
 export const screensCss = `
-.co-title { position: relative; padding: 0; overflow: hidden; }
-.co-title__art { position: absolute; inset: 0; }
-.co-title__art .co-art { width: 100%; height: 100%; object-fit: cover; }
-.co-title__shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(11, 18, 38, 0.97) 48%, rgba(11, 18, 38, 0) 85%); }
-.co-title__body { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; gap: var(--wg-space); padding: 16px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); max-height: 100%; overflow-y: auto; }
-.co-title__name { font-size: 3rem; color: var(--co-gold-light); text-align: center; }
-.co-title__tag { text-align: center; color: var(--wg-color-text); font-size: 1rem; }
 .co-shell { overflow: hidden; padding: 0; gap: 0; }
 .co-header { display: flex; align-items: center; justify-content: space-between; gap: var(--wg-space); padding: 8px 12px; padding-top: calc(env(safe-area-inset-top, 0px) + 8px); background: var(--wg-color-surface); border-bottom: 2px solid var(--wg-color-border); }
 .co-header__stat { display: flex; flex-direction: column; }
