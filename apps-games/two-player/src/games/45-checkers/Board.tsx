@@ -1,6 +1,6 @@
 import type { CheckersView } from "@web-games/two-player-core/games/45-checkers";
 import { Checker } from "./Checker";
-import { type CheckersLayout, columnOf, rowOf, SIZE, SQUARES, squareCentre } from "./geometry";
+import { type CheckersLayout, SIZE, SQUARES, squareCentre, squareOrigin } from "./geometry";
 
 export interface BoardProps {
   view: CheckersView;
@@ -41,6 +41,7 @@ export function Board({
     const to = squareCentre(layout, last.to);
     return { "--dx": `${from.x - to.x}px`, "--dy": `${from.y - to.y}px` };
   };
+  const origin = (square: number) => squareOrigin(layout, square);
   const squares = Array.from({ length: SQUARES }, (_, square) => square);
   const mover = last && last.captured >= 0 ? seatOf(view.squares[last.to] ?? 1) : null;
   const ghost = last && mover && animate ? squareCentre(layout, last.captured) : null;
@@ -67,8 +68,8 @@ export function Board({
         <rect
           key={square}
           class="ck-dark"
-          x={layout.left + columnOf(square) * cell}
-          y={layout.boardTop + rowOf(square) * cell}
+          x={origin(square).x}
+          y={origin(square).y}
           width={cell}
           height={cell}
         />
@@ -77,8 +78,8 @@ export function Board({
         <rect
           key={`trail-${square}`}
           class="ck-trail"
-          x={layout.left + columnOf(square) * cell}
-          y={layout.boardTop + rowOf(square) * cell}
+          x={origin(square).x}
+          y={origin(square).y}
           width={cell}
           height={cell}
         />
@@ -88,8 +89,8 @@ export function Board({
           class="ck-select"
           data-testid={`${testId}-select`}
           data-square={active}
-          x={layout.left + columnOf(active) * cell + 2}
-          y={layout.boardTop + rowOf(active) * cell + 2}
+          x={origin(active).x + 2}
+          y={origin(active).y + 2}
           width={cell - 4}
           height={cell - 4}
           rx={6}

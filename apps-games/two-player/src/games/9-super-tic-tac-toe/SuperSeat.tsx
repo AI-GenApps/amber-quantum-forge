@@ -58,32 +58,34 @@ export function SuperSeat(props: SeatProps<SuperView, SuperAction>) {
   const legal = useMemo(() => (enabled ? legalKeys(view) : new Set<string>()), [enabled, view]);
   const [aim, setAim] = useState<Aim | null>(null);
 
+  // The finger lives in a ref: the shell redraws the seat every frame with a fresh view, which
+  // rebuilds the sink, and a press must survive that until the finger lifts.
+  const finger = useRef<number | null>(null);
   const sink = useMemo<GestureSink | null>(() => {
     if (!enabled) return null;
-    let finger: number | null = null;
     const aimAt = (point: Point): Aim => {
       const at = cellAtPoint(layout, point);
       return { at, legal: at !== null && legal.has(keyOf(at)), point };
     };
     return {
       down(id, point) {
-        if (finger !== null) return;
-        finger = id;
+        if (finger.current !== null) return;
+        finger.current = id;
         setAim(aimAt(point));
       },
       move(id, point) {
-        if (id === finger) setAim(aimAt(point));
+        if (id === finger.current) setAim(aimAt(point));
       },
       up(id, point) {
-        if (id !== finger) return;
-        finger = null;
+        if (id !== finger.current) return;
+        finger.current = null;
         setAim(null);
         const at = cellAtPoint(layout, point);
         if (at !== null && legal.has(keyOf(at))) submit({ board: at.board, cell: at.cell });
       },
       cancel(id) {
-        if (id !== finger) return;
-        finger = null;
+        if (id !== finger.current) return;
+        finger.current = null;
         setAim(null);
       },
     };

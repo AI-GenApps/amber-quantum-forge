@@ -59,6 +59,7 @@ afterEach(() => {
 const q = (id: string): HTMLElement | null =>
   app?.host.querySelector<HTMLElement>(`[data-testid='${id}']`) ?? null;
 const layout = checkersLayout({ width: 390, height: 380 });
+const topLayout = checkersLayout({ width: 390, height: 380 }, true);
 
 const play = async (
   mode: "friend" | "bot",
@@ -84,7 +85,9 @@ const fire = (seat: "p1" | "p2", type: string, square: number, id = 1): void => 
   if (!zone) throw new Error("no zone");
   zone.getBoundingClientRect = () =>
     ({ left: 0, top: 0, right: 390, bottom: 380, width: 390, height: 380, x: 0, y: 0 }) as DOMRect;
-  const c = squareCentre(layout, square);
+  // Each seat draws its own upright frame (its pieces at the bottom); the top seat's frame is turned
+  // 180 degrees on screen, so a touch lands at the mirror of the square's place in that frame.
+  const c = squareCentre(seat === "p1" ? layout : topLayout, square);
   const [x, y] = seat === "p1" ? [c.x, c.y] : [layout.width - c.x, layout.height - c.y];
   void act(() => {
     zone.dispatchEvent(
@@ -143,12 +146,52 @@ describe("checkers view: geometry", () => {
     expect(squareAt(0, 7)).toBe(3);
     expect(squareFromPoint(layout, { x: layout.left - 4, y: layout.boardTop + 4 })).toBeNull();
   });
+
+  it("turns the board for the top seat so its own squares 0 to 11 sit in its bottom rows", () => {
+    for (let square = 0; square < SQUARES; square += 1) {
+      const c = squareCentre(topLayout, square);
+      expect(squareFromPoint(topLayout, c)).toBe(square);
+      // the top seat's frame is the first seat's frame turned half a turn about the board centre
+      const base = squareCentre(layout, 31 - square);
+      expect(c.x).toBeCloseTo(base.x);
+      expect(c.y).toBeCloseTo(base.y);
+    }
+    const bottomThird = topLayout.boardTop + 5 * topLayout.cell;
+    for (let square = 0; square < 12; square += 1) {
+      expect(squareCentre(topLayout, square).y).toBeGreaterThan(bottomThird);
+    }
+    for (let square = 20; square < 32; square += 1) {
+      expect(squareCentre(layout, square).y).toBeGreaterThan(bottomThird);
+      expect(squareCentre(topLayout, square).y).toBeLessThan(
+        topLayout.boardTop + 3 * topLayout.cell,
+      );
+    }
+  });
 });
 
 describe("checkers view: vs Friend", () => {
   it("keeps the shell's seat attribute off its own drawing, so the seat regions measure right", async () => {
     await play("friend");
     expect(app?.host.querySelectorAll(".duo-face [data-seat]")).toHaveLength(0);
+  });
+
+  it("draws each seat's own pieces in the bottom rows of its own frame", async () => {
+    await play("friend");
+    for (const seat of ["p1", "p2"] as const) {
+      const frame = seat === "p1" ? layout : topLayout;
+      const pieces = [
+        ...(app?.host.querySelectorAll<SVGGElement>(`[data-testid^='ck-board-${seat}-piece-']`) ??
+          []),
+      ];
+      expect(pieces).toHaveLength(24);
+      for (const piece of pieces) {
+        const y = Number(piece.getAttribute("transform")?.match(/translate\([^ ]+ ([^)]+)\)/)?.[1]);
+        const mine = piece.dataset.owner === seat;
+        expect(
+          mine ? y > frame.boardTop + 5 * frame.cell : y < frame.boardTop + 3 * frame.cell,
+        ).toBe(true);
+      }
+    }
   });
 
   it("shows the board in both seats, the top seat turned, and starts on seat 1", async () => {

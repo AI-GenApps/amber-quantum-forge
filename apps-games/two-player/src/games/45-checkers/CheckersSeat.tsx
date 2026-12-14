@@ -8,7 +8,7 @@ import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { sideName } from "../../shell/SeatOverlay";
 import { Board } from "./Board";
-import { checkersLayout, columnOf, rowOf, squareCentre } from "./geometry";
+import { checkersLayout, columnIn, rowIn, rowOf, squareCentre, squareOrigin } from "./geometry";
 import { useCheckersInput } from "./useCheckersInput";
 import "./checkers.css";
 
@@ -34,7 +34,7 @@ const statusText = (props: SeatProps<CheckersView, CheckersAction>, forced: bool
 /** One seat of Checkers: the whole board upright, select a piece then a dot, or slide a piece onto a dot. */
 export function CheckersSeat(props: SeatProps<CheckersView, CheckersAction>) {
   const { seat, view, phase, isBot, submit, feel, size, reducedMotion, mode } = props;
-  const layout = useMemo(() => checkersLayout(size), [size]);
+  const layout = useMemo(() => checkersLayout(size, seat === "p2"), [size, seat]);
   const mine = view.turn === seat && view.winner === null;
   const enabled = mine && phase === "playing" && !isBot;
   const hops = useMemo(
@@ -102,10 +102,10 @@ export function CheckersSeat(props: SeatProps<CheckersView, CheckersAction>) {
               type="button"
               class="ck__sq"
               data-testid={`ck-sq-${seat}-${square}`}
-              aria-label={`${picker.targets.includes(square) ? "Move to" : "Pick"} row ${rowOf(square) + 1}, column ${columnOf(square) + 1}`}
+              aria-label={`${picker.targets.includes(square) ? "Move to" : "Pick"} row ${rowIn(layout, square) + 1}, column ${columnIn(layout, square) + 1}`}
               style={{
-                left: `${layout.left + columnOf(square) * layout.cell}px`,
-                top: `${layout.boardTop + rowOf(square) * layout.cell}px`,
+                left: `${squareOrigin(layout, square).x}px`,
+                top: `${squareOrigin(layout, square).y}px`,
                 width: `${layout.cell}px`,
                 height: `${layout.cell}px`,
               }}
