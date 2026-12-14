@@ -17,6 +17,7 @@ import { useGame } from "./useGame";
 
 /** What the last accusation paid, kept for the reveal screen (the store keeps the closed case itself). */
 interface OutcomeBox {
+  seen?: Extract<AccuseOutcome, { ok: true }>;
   last: Extract<AccuseOutcome, { ok: true }> | null;
 }
 

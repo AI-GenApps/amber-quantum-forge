@@ -1,4 +1,4 @@
-import { Button, Screen, Toggle } from "@web-games/kit";
+import { Button, GamePrivacy, Screen, Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { Confirm } from "../sheets/Confirm";
 import { useApp, useSettings } from "../state/app";
@@ -29,6 +29,7 @@ export function Settings() {
           />
         ))}
       </div>
+      <GamePrivacy game="lost-parcel-desk" />
       <p class="lp-subnote">{t("settingsSaved")}</p>
       <Button variant="secondary" fullWidth onClick={() => router.push("howto")}>
         {t("settingsHowTo")}

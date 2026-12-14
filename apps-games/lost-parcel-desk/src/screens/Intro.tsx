@@ -1,4 +1,4 @@
-import { Button, Screen } from "@web-games/kit";
+import { Button, recordGameEvent, Screen } from "@web-games/kit";
 import {
   bestStamps,
   caseUnlocked,
@@ -8,7 +8,7 @@ import {
 import { useState } from "preact/hooks";
 import { Sprite } from "../art/Sprite";
 import { dailyIntro } from "../lib/daily";
-import { type CaseTarget, isDailyTarget } from "../nav";
+import { type IntroTarget, isDailyTarget } from "../nav";
 import { cardFlag, pendingCards } from "../onboarding/cards";
 import { useCoachStep } from "../onboarding/TutorialProvider";
 import { CardSheet } from "../sheets/CardSheet";
@@ -18,7 +18,7 @@ import { Header } from "../ui/Header";
 import { PaperCard } from "../ui/PaperCard";
 import { StampRow } from "../ui/StampRow";
 
-export function Intro({ target }: { target: CaseTarget }) {
+export function Intro({ target }: { target: IntroTarget }) {
   const { router, game, clock } = useApp();
   const profile = useProfile();
   const manifest = useArtManifest();
@@ -56,7 +56,14 @@ export function Intro({ target }: { target: CaseTarget }) {
     setBusy(false);
     if (outcome.ok) {
       feedback.fire({ type: "parcel-open" });
-      router.replace("table", target);
+      router.replace("table", daily ? { daily: true } : { caseId: target.caseId });
+      if (target.fromDelivery) {
+        recordGameEvent("next_case_started", {
+          mode: "campaign",
+          stamps: target.fromDelivery.stamps,
+          chapter_end: Number(target.fromDelivery.chapterEnd),
+        });
+      }
     }
   };
 

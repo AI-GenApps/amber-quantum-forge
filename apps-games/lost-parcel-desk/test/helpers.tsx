@@ -25,7 +25,13 @@ import { createServices, loadServices } from "../src/state/services";
 import { installTheme } from "../src/theme/install";
 
 const SRC = join(import.meta.dirname, "../src");
-export const GAME_CSS = ["styles.css", "screens.css", "motion.css", "onboarding/onboarding.css"]
+export const GAME_CSS = [
+  "styles.css",
+  "screens.css",
+  "post.css",
+  "motion.css",
+  "onboarding/onboarding.css",
+]
   .map((name) => readFileSync(join(SRC, name), "utf8"))
   .join("\n");
 

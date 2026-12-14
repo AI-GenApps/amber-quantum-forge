@@ -1,6 +1,7 @@
 import { createRouter, type Router } from "@web-games/kit";
 
 export type CaseTarget = { caseId: string } | { daily: true };
+export type IntroTarget = CaseTarget & { fromDelivery?: { chapterEnd: boolean; stamps: number } };
 export type ViewerTarget = CaseTarget & { objectId: string };
 type AlmanacTab = "clues" | "townsfolk";
 export interface AlmanacTarget {
@@ -12,7 +13,7 @@ export type Routes = {
   boot: undefined;
   home: undefined;
   files: undefined;
-  intro: CaseTarget;
+  intro: IntroTarget;
   table: CaseTarget;
   viewer: ViewerTarget;
   board: CaseTarget;
