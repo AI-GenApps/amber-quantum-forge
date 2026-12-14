@@ -191,7 +191,7 @@ void main() {
     await _tap(tester, _delete);
 
     expect(find.textContaining('Your Apple sign-in is shared'), findsOneWidget);
-    expect(find.textContaining('support@games.w3dev.app'), findsOneWidget);
+    expect(find.textContaining('proakxira@gmail.com'), findsOneWidget);
   });
 
   testWidgets('a failed deletion says so and keeps the profile', (

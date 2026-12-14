@@ -11,13 +11,16 @@ advertise online play or features that aren't live in the submitted build.
 |---|---|
 | App name (≤30) | Ludo Vortex |
 | Package name | `app.w3dev.ludo` |
-| Developer name / account | **TBD** (W3Dev account) |
+| Developer name / account | `w3akhilesh` (personal Play account; legal name Akhilesh, India) |
 | Default language | English (United States) — **TBD** add Hindi later? |
 | App or game | Game |
 | Category | Board |
 | Free or paid | Free (contains in-app purchases) |
-| Contact email / website | **TBD** |
-| Privacy policy URL | **TBD** (hosted page; draft in task 27/26i) |
+| Contact email | proakxira@gmail.com |
+| Website | https://mobile-games-backend.vercel.app/ludo |
+| Support URL | https://mobile-games-backend.vercel.app/ludo/support |
+| Privacy policy URL | https://mobile-games-backend.vercel.app/ludo/privacy (hosted 2026-12-14) |
+| Account deletion URL | https://mobile-games-backend.vercel.app/ludo/delete-account |
 
 ## Listing copy (drafts)
 
@@ -72,13 +75,12 @@ simulated gambling no longer drives the age) — **TBD** confirm; not designed f
 | Crash logs / diagnostics / Firebase installation id | Yes | App functionality / analytics | Firebase Crashlytics (task 27); see `docs-internal/gaming/ludo-data-safety.md` |
 | Device or other IDs (advertising ID) | Yes | Advertising | AdMob rewarded ads |
 | Location, contacts, photos, messages | No | — | — |
-Security: data encrypted in transit (HTTPS). Deletion: in-app (Settings, Delete account); web request URL — **TBD** (Play requires one).
+Security: data encrypted in transit (HTTPS). Deletion: in-app (Settings, Delete account); web request URL https://mobile-games-backend.vercel.app/ludo/delete-account (email proakxira@gmail.com).
 Third parties: Google (Firebase, AdMob, Play Billing), RevenueCat.
 
 ## Ads declaration & consent
 
-Contains ads: Yes (rewarded, opt-in). Google UMP consent in EEA/UK; privacy options (NOT BUILT yet, see open-questions)
-entry in Settings. No ads targeted to children.
+Contains ads: Yes (rewarded, opt-in). Google UMP consent form shown before the first rewarded ad where required; no Settings "Privacy options" entry (not built, see open-questions), the privacy policy says so. No ads targeted to children.
 
 ## In-app products (to create in Play Console)
 
@@ -124,4 +126,5 @@ no external payment links; coins not redeemable for money.
 - *Can I play offline?* Yes — vs Computer and Pass N Play (XP syncs when online).
 - *Why do I need a 6?* Classic/Quick rules: a 6 releases a token from the yard.
 - *How do I win Quick mode?* Get one token home and capture at least one opponent.
-- *Restore purchases?* Store → Restore (via Google/Apple account).
+- *Restore purchases?* Store → Restore purchases (via the Google/Apple account that bought them).
+- *Delete my account?* Settings → Account → Delete account, or email proakxira@gmail.com (subject "Delete my Ludo Vortex account"); details at the delete-account URL above.

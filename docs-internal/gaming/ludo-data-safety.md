@@ -92,9 +92,9 @@ Merged release manifest and resolved dependencies checked on 2026-10-16:
 - Data is encrypted in transit (HTTPS for API, Firebase and RevenueCat).
 - **Deletion**: Settings, **Delete account** removes the player's Ludo data;
   guest sign-ins are deleted, Apple and Google sign-ins are shared with other W3
-  Dev games and removed on request by email (support@games.w3dev.app). Play also
-  requires a web deletion request URL, **still missing**; tracked in task 29 and
-  `.agents/games/ludo-vortex/open-questions.md`.
+  Dev games and removed on request by email (proakxira@gmail.com). The web
+  deletion request URL Play requires is https://mobile-games-backend.vercel.app/ludo/delete-account (hosted
+  2026-12-14).
 - Independent security review: No.
 - Committed to the Play Families policy: No (13+, not child-directed).
 

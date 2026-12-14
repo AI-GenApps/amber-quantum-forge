@@ -11,7 +11,7 @@ import 'ludo_dialog_frame.dart';
 import 'ludo_sign_in_buttons.dart';
 
 /// Where players ask for an Apple or Google sign-in to be removed too.
-const ludoSupportEmail = 'support@games.w3dev.app';
+const ludoSupportEmail = 'proakxira@gmail.com';
 
 /// `true` when the player chooses to switch to the profile [conflict] found.
 Future<bool> showLudoProfileConflictDialog(
