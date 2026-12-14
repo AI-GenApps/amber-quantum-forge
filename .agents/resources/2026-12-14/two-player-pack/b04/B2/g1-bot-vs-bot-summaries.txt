@@ -1,0 +1,15 @@
+43-mole-pop L1v1: 50/50 finished, p1 22 p2 28 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3421 steps
+43-mole-pop L2v2: 50/50 finished, p1 20 p2 30 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2857 steps
+43-mole-pop L3v3: 50/50 finished, p1 31 p2 19 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2651 steps
+43-mole-pop L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2681 steps
+43-mole-pop L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2706 steps
+47-gem-snatch L1v1: 50/50 finished, p1 22 p2 28 draws 0, timeouts 0, errors 0, mean 7.5 rounds / 3383 steps
+47-gem-snatch L2v2: 50/50 finished, p1 24 p2 26 draws 0, timeouts 0, errors 0, mean 7.3 rounds / 3277 steps
+47-gem-snatch L3v3: 50/50 finished, p1 24 p2 26 draws 0, timeouts 0, errors 0, mean 7.5 rounds / 3315 steps
+47-gem-snatch L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 5.0 rounds / 2198 steps
+47-gem-snatch L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 5.0 rounds / 2213 steps
+110-fruit-slash L1v1: 50/50 finished, p1 28 p2 22 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 8758 steps
+110-fruit-slash L2v2: 50/50 finished, p1 29 p2 21 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 6482 steps
+110-fruit-slash L3v3: 50/50 finished, p1 35 p2 15 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 5785 steps
+110-fruit-slash L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3581 steps
+110-fruit-slash L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3580 steps
