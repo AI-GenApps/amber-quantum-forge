@@ -1,0 +1,63 @@
+$ patrol test --device 00008101-001829683400801E --target patrol_test/onboarding_to_lobby_test.dart --verbose --show-flutter-logs
+[+18.7s] Verbose mode enabled. More logs will be printed.
+[+19.1s] Received 1 test target(s)
+[+19.1s] Received test target: /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/patrol_test/onboarding_to_lobby_test.dart
+[+19.1s] $ flutter --no-version-check --suppress-analytics devices --machine
+[+25.9s] Received 1 device(s) to run on
+[+25.9s] Received device: W3Dev’s iPhone 12 (00008101-001829683400801E)
+[+25.9s] Generated entrypoint /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/apps-native/games/ludo/patrol_test/test_bundle.dart with 1 bundled test(s)
+[+25.9s] $ flutter --suppress-analytics --no-version-check pub deps --style=list
+[+26.9s] Received 11 --dart-define(s) (0 custom, 11 internal)
+[+26.9s] Received internal --dart-define: PATROL_APP_BUNDLE_ID=app.w3dev.ludo.debug
+[+26.9s] Received internal --dart-define: PATROL_ANDROID_APP_NAME=Ludo Vortex
+[+26.9s] Received internal --dart-define: PATROL_IOS_APP_NAME=Ludo Vortex
+[+26.9s] Received internal --dart-define: PATROL_MACOS_APP_NAME=Ludo Vortex
+[+26.9s] Received internal --dart-define: INTEGRATION_TEST_SHOULD_REPORT_RESULTS_TO_NATIVE=false
+[+26.9s] Received internal --dart-define: PATROL_TEST_LABEL_ENABLED=true
+[+26.9s] Received internal --dart-define: PATROL_TEST_DIRECTORY=patrol_test
+[+26.9s] Received internal --dart-define: PATROL_SCREENSHOT_ON_FAILURE=false
+[+26.9s] Received internal --dart-define: PATROL_TEST_SERVER_PORT=8081
+[+26.9s] Received internal --dart-define: PATROL_APP_SERVER_PORT=8082
+[+26.9s] Received internal --dart-define: COVERAGE_ENABLED=false
+[+26.9s] • Building app with entrypoint test_bundle.dart for iOS device (debug)...
+[+26.9s] Error: Running on physical iOS devices is possible only in release mode
+[+26.9s] #0      throwToolExit (package:patrol_cli/src/base/exceptions.dart:7:3)
+[+26.9s] #1      IOSTestBackend.build.<anonymous closure> (package:patrol_cli/src/ios/ios_test_backend.dart:103:9)
+[+26.9s] #2      DisposeScope.run (package:dispose_scope/src/dispose_scope.dart:46:18)
+[+26.9s] #3      IOSTestBackend.build (package:patrol_cli/src/ios/ios_test_backend.dart:92:25)
+[+26.9s] #4      TestCommand._build.<anonymous closure> (package:patrol_cli/src/commands/test.dart:509:51)
+[+26.9s] #5      TestCommand._build (package:patrol_cli/src/commands/test.dart:514:24)
+[+26.9s] #6      TestCommand.run (package:patrol_cli/src/commands/test.dart:408:13)
+[+26.9s] <asynchronous suspension>
+[+26.9s] #7      CommandRunner.runCommand (package:args/command_runner.dart:212:13)
+[+26.9s] <asynchronous suspension>
+[+26.9s] #8      PatrolCommandRunner.runCommand (package:patrol_cli/src/runner/patrol_command_runner.dart:457:18)
+[+26.9s] <asynchronous suspension>
+[+26.9s] #9      PatrolCommandRunner.run (package:patrol_cli/src/runner/patrol_command_runner.dart:354:18)
+[+26.9s] <asynchronous suspension>
+[+26.9s] #10     patrolCommandRunner (package:patrol_cli/src/runner/patrol_command_runner.dart:84:20)
+[+26.9s] <asynchronous suspension>
+[+26.9s] #11     main (file:///Users/ashutosh/.pub-cache/hosted/pub.dev/patrol_cli-4.10.0/bin/main.dart:6:20)
+[+26.9s] <asynchronous suspension>
+[+26.9s] 
+[+26.9s] See the logs above to learn what happened. Also consider running with --verbose. If the logs still aren't useful, then it's a bug - please report it.
+[+26.9s] Error: Running on physical iOS devices is possible only in release mode
+[+26.9s] #0      throwToolExit (package:patrol_cli/src/base/exceptions.dart:7:3)
+[+26.9s] #1      IOSTestBackend.build.<anonymous closure> (package:patrol_cli/src/ios/ios_test_backend.dart:103:9)
+[+26.9s] #2      DisposeScope.run (package:dispose_scope/src/dispose_scope.dart:46:18)
+[+26.9s] #3      IOSTestBackend.build (package:patrol_cli/src/ios/ios_test_backend.dart:92:25)
+[+26.9s] #4      TestCommand._build.<anonymous closure> (package:patrol_cli/src/commands/test.dart:509:51)
+[+26.9s] #5      TestCommand._build (package:patrol_cli/src/commands/test.dart:514:24)
+[+26.9s] #6      TestCommand.run (package:patrol_cli/src/commands/test.dart:408:13)
+[+26.9s] <asynchronous suspension>
+[+26.9s] #7      CommandRunner.runCommand (package:args/command_runner.dart:212:13)
+[+26.9s] <asynchronous suspension>
+[+26.9s] #8      PatrolCommandRunner.runCommand (package:patrol_cli/src/runner/patrol_command_runner.dart:457:18)
+[+26.9s] <asynchronous suspension>
+[+26.9s] #9      PatrolCommandRunner.run (package:patrol_cli/src/runner/patrol_command_runner.dart:354:18)
+[+26.9s] <asynchronous suspension>
+[+26.9s] #10     patrolCommandRunner (package:patrol_cli/src/runner/patrol_command_runner.dart:84:20)
+[+26.9s] <asynchronous suspension>
+[+26.9s] #11     main (file:///Users/ashutosh/.pub-cache/hosted/pub.dev/patrol_cli-4.10.0/bin/main.dart:6:20)
+[+26.9s] <asynchronous suspension>
+[+26.9s] 

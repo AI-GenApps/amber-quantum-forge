@@ -1,0 +1,19 @@
+$ pod install
+[+2.3s] Analyzing dependencies
+[+2.3s] cloud_firestore: Using Firebase SDK version '11.15.0' defined in 'firebase_core'
+[+2.3s] firebase_auth: Using Firebase SDK version '11.15.0' defined in 'firebase_core'
+[+2.3s] firebase_core: Using Firebase SDK version '11.15.0' defined in 'firebase_core'
+[+2.4s] Warning: firebase_app_id_file.json file does not exist. This may cause issues in upload-symbols. If this error is unexpected, try running flutterfire configure again.
+[+2.4s] firebase_crashlytics: Using Firebase SDK version '11.15.0' defined in 'firebase_core'
+[+18.3s] Downloading dependencies
+[+18.3s] Generating Pods project
+[+18.3s] Integrating client project
+[+18.3s] Pod installation complete! There are 13 dependencies from the Podfile and 48 total pods installed.
+[+18.3s] 
+[+18.3s] [!] CocoaPods did not set the base configuration of your project because your project already has a custom config set. In order for CocoaPods integration to work at all, please either set the base configurations of the target `Runner` to `Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig` or include the `Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig` in your build configuration (`Flutter/Release.xcconfig`).
+[+18.3s] 
+[+18.3s] [!] AppAuth has been deprecated
+[+18.3s] 
+[+18.3s] [!] GTMAppAuth has been deprecated
+[+18.3s] 
+[+18.3s] [!] GoogleSignIn has been deprecated

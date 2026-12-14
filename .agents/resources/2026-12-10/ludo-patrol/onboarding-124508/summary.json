@@ -1,0 +1,29 @@
+{
+  "command": "onboarding",
+  "passed": false,
+  "exitCode": 1,
+  "device": "00008101-001829683400801E",
+  "privateSimulator": false,
+  "rehearsal": false,
+  "maxTurns": null,
+  "mode": "classic",
+  "timingsMs": {
+    "total": 26924,
+    "patrolProcess": 8455,
+    "buildInstallLaunch": null,
+    "testRun": null,
+    "testRunInAppClock": null,
+    "phases": [
+      {
+        "name": "prepare (pub get, xcodegen, pods)",
+        "ms": 18172
+      },
+      {
+        "name": "patrol test (build + install + run)",
+        "ms": 8453
+      }
+    ]
+  },
+  "steps": [],
+  "failure": "see patrol-transcript.log"
+}

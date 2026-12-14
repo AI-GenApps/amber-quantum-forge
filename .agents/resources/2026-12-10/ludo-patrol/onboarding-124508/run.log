@@ -1,0 +1,7 @@
+[+0.0s] ludo:patrol onboarding -> /Users/ashutosh/Dev/W3DevMobile/amber-quantum-forge-patrol/.agents/resources/2026-12-10/ludo-patrol/onboarding-124508
+[+0.3s] device 00008101-001829683400801E (physical)
+[+0.3s] phase start: prepare (pub get, xcodegen, pods)
+[+1.4s] regenerating the Xcode project (xcodegen)
+[+18.5s] phase end: prepare (pub get, xcodegen, pods) (18.2s)
+[+18.5s] phase start: patrol test (build + install + run)
+[+26.9s] phase end: patrol test (build + install + run) (8.5s)
