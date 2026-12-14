@@ -90,6 +90,7 @@ describe("game screen", () => {
     const test = await openGame();
     const undo = () => test.host.querySelector<HTMLButtonElement>(".hh-undo") as HTMLButtonElement;
     expect(undo().disabled).toBe(true);
+    expect(test.host.querySelector(".hh-bee--idle")).toBeTruthy();
     expect(undo().textContent).toContain("Undo (3)");
     await press(keyOf(firstLegal(test)));
     expect(undo().disabled).toBe(false);
@@ -167,6 +168,7 @@ describe("game screen", () => {
     await settle();
     const dialog = test.host.querySelector("[role='dialog']");
     expect(dialog?.textContent).toContain("The hive is full");
+    expect(dialog?.querySelector(".hh-bee--encouraging")).toBeTruthy();
     expect(dialog?.textContent).toMatch(/points in \d+ moves/);
     await click(byText(test.host, "Share"));
     expect(shared[0]).toMatch(/^Hex Hive: [\d,]+ points, top tile .*\(tier \d+\), \d+ moves\./);
@@ -205,6 +207,7 @@ describe("game screen", () => {
     await settle();
     const dialog = test.host.querySelector("[role='dialog']");
     expect(dialog?.textContent).toContain("You made the Queen");
+    expect(dialog?.querySelector(".hh-bee--crowned")).toBeTruthy();
     expect(test.env.session.state.get()?.won).toBe(true);
     await click(byText(test.host, "Keep playing"));
     expect(test.host.querySelector("[role='dialog']")).toBeNull();
