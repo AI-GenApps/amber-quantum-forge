@@ -1,3 +1,13 @@
+import { meta as shapeSnap } from "@web-games/two-player-core/games/4-shape-snap";
+import { meta as cannonDuel } from "@web-games/two-player-core/games/25-cannon-duel";
+import { metadata as tugOfWar } from "@web-games/two-player-core/games/31-tug-of-war";
+import { meta as ticTacToe } from "@web-games/two-player-core/games/33-tic-tac-toe";
+import { meta as pairFlip } from "@web-games/two-player-core/games/35-pair-flip";
+import { meta as rockPaperScissors } from "@web-games/two-player-core/games/37-rock-paper-scissors";
+import { metadata as quickMath } from "@web-games/two-player-core/games/56-quick-math";
+import { meta as snakesLadders } from "@web-games/two-player-core/games/67-snakes-ladders";
+import { meta as airHockey } from "@web-games/two-player-core/games/73-air-hockey";
+import { metadata as fourInARow } from "@web-games/two-player-core/games/103-four-in-a-row";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   ARCHETYPES,
@@ -15,8 +25,71 @@ import { game } from "./helpers";
 afterEach(() => clearGameCache());
 
 describe("catalog", () => {
-  it("is empty until the first batch adds games", () => {
-    expect(CATALOG).toEqual([]);
+  it("lists the ten games of batch 1, sorted by number", () => {
+    expect(CATALOG.map((g) => g.id)).toEqual([4, 25, 31, 33, 35, 37, 56, 67, 73, 103]);
+    expect(CATALOG.every((g) => g.batch === 1)).toBe(true);
+  });
+
+  it("has unique ids and slugs and a blurb and rules for every entry", () => {
+    expect(new Set(CATALOG.map((g) => g.id)).size).toBe(CATALOG.length);
+    expect(new Set(CATALOG.map((g) => g.slug)).size).toBe(CATALOG.length);
+    for (const entry of CATALOG) {
+      expect(entry.blurb.length, entry.slug).toBeGreaterThan(8);
+      expect(entry.rules.length, entry.slug).toBeGreaterThan(40);
+    }
+  });
+
+  it("puts every game under the archetype tab the plan gives it", () => {
+    const byTab = (tab: Parameters<typeof filterCatalog>[1]) =>
+      filterCatalog(CATALOG, tab).map((g) => g.slug);
+    expect(byTab("GT")).toEqual(["tic-tac-toe", "four-in-a-row"]);
+    expect(byTab("CD")).toEqual(["pair-flip", "snakes-ladders"]);
+    expect(byTab("RT")).toEqual(["shape-snap", "tug-of-war", "rock-paper-scissors", "quick-math"]);
+    expect(byTab("RP")).toEqual(["air-hockey"]);
+    expect(byTab("AS")).toEqual(["cannon-duel"]);
+    expect(byTab("OT")).toEqual([]);
+  });
+
+  it("agrees with the metadata each core exports", () => {
+    const metas = [
+      cannonDuel,
+      tugOfWar,
+      ticTacToe,
+      pairFlip,
+      rockPaperScissors,
+      shapeSnap,
+      quickMath,
+      snakesLadders,
+      airHockey,
+      fourInARow,
+    ];
+    expect(metas).toHaveLength(CATALOG.length);
+    for (const m of metas) {
+      const entry = CATALOG.find((g) => g.id === m.id);
+      if (!entry) throw new Error(`no catalog entry for core ${m.id}-${m.slug}`);
+      expect({
+        slug: entry.slug,
+        name: entry.name,
+        archetype: entry.archetype,
+        minTouchPoints: entry.minTouchPoints,
+        hasBot: entry.hasBot,
+      }).toEqual({
+        slug: m.slug,
+        name: m.name,
+        archetype: m.arch,
+        minTouchPoints: m.minTouchPoints,
+        hasBot: m.hasBot,
+      });
+    }
+  });
+
+  it("resolves every entry to a core and a view that the loader accepts", async () => {
+    for (const entry of CATALOG) {
+      const loaded = await loadGame(entry);
+      expect(loaded.core.id, entry.slug).toBe(`${entry.id}-${entry.slug}`);
+      expect(typeof loaded.Seat, entry.slug).toBe("function");
+      expect(typeof loaded.core.bot, entry.slug).not.toBe("undefined");
+    }
   });
 
   it("names the six archetypes of the plan", () => {

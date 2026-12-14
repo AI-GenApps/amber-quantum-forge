@@ -1,0 +1,8 @@
+      at <anonymous> (/home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b01/scripts/games/codegen.test.ts:14:3)
+(fail) generated Dart registry is formatter-stable [1.07ms]
+Game registry unchanged (6 Flutter entries) at /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b01/apps-native/games/packages/platform_core/lib/src/generated/game_app_registry.dart
+
+ 41 pass
+ 1 fail
+ 636 expect() calls
+Ran 42 tests across 4 files. [3.54s]

@@ -7,7 +7,7 @@ test("home lists the developer sandbox and the pre-game card shows rules, modes 
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByTestId("catalog-empty")).toBeVisible();
+  await expect(page.locator("[data-testid='catalog'] [data-game]")).toHaveCount(10);
   await expect(page.getByTestId("scoreboard")).toContainText("Red");
   await shot(page, "home.png");
   await page.locator("[data-testid='sandbox'] [data-game='sandbox-tap'] button").click();
@@ -161,8 +161,10 @@ test("the exit tab also works from a held touch", async ({ page }) => {
   const at = await centre(page, "exit-tab");
   await touchDown(cdp, [{ ...at, id: 1 }]);
   await page.waitForTimeout(950);
-  await touchUp(cdp);
+  // The hold alone leaves the match. The finger lifts afterwards: with games on the home screen the
+  // lift lands on the catalog row under the exit tab, so it is checked before the lift.
   await expect(page.getByTestId("brand")).toBeVisible();
+  await touchUp(cdp);
 });
 
 test("settings persist across a reload", async ({ page }) => {
