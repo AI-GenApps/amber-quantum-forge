@@ -1,0 +1,954 @@
+{
+  "games": [
+    {
+      "index": 1,
+      "title": "OOPS!",
+      "slug": "oops",
+      "mode": "2P",
+      "description": "Draw cards to move your pawns around the board. Send opponents back home and get all your pawns to the castle first to win!",
+      "setup_png": "games/01-oops-setup.png",
+      "gameplay_png": "games/01-oops-gameplay.png",
+      "video_mp4": "games/01-oops.mp4"
+    },
+    {
+      "index": 2,
+      "title": "GUESS THE PERSON",
+      "slug": "guess-the-person",
+      "mode": "2P",
+      "description": "Guess your opponent's secret character by asking yes/no questions and eliminating suspects.",
+      "setup_png": "games/02-guess-the-person-setup.png",
+      "gameplay_png": "games/02-guess-the-person-gameplay.png",
+      "video_mp4": "games/02-guess-the-person.mp4"
+    },
+    {
+      "index": 3,
+      "title": "THROW",
+      "slug": "throw",
+      "mode": "2P",
+      "description": "Snowball fight! Pull back to aim. Release to throw. Hit your opponent. First to reduce their opponent's health to zero wins!",
+      "setup_png": "games/03-throw-setup.png",
+      "gameplay_png": "games/03-throw-gameplay.png",
+      "video_mp4": "games/03-throw.mp4"
+    },
+    {
+      "index": 4,
+      "title": "REFLEX RACE",
+      "slug": "reflex-race",
+      "mode": "2P",
+      "description": "Be first to tap the object matching the card in shape and color. If none matches, tap the object whose shape and color are both absent from the card.",
+      "setup_png": "games/04-reflex-race-setup.png",
+      "gameplay_png": "games/04-reflex-race-gameplay.png",
+      "video_mp4": "games/04-reflex-race.mp4"
+    },
+    {
+      "index": 5,
+      "title": "FRUIT MERGE",
+      "slug": "fruit-merge",
+      "mode": "1P",
+      "description": "Touch matching fruits together to create bigger fruits. Try to reach the largest fruit - the watermelon!",
+      "setup_png": "games/05-fruit-merge-setup.png",
+      "gameplay_png": "games/05-fruit-merge-gameplay.png",
+      "video_mp4": "games/05-fruit-merge.mp4"
+    },
+    {
+      "index": 6,
+      "title": "BARRIER",
+      "slug": "barrier",
+      "mode": "2P",
+      "description": "Race your piece to the other side of the board, while dropping barriers to disrupt your opponent's path. Outsmart them with your moves and reach your goal first!",
+      "setup_png": "games/06-barrier-setup.png",
+      "gameplay_png": "games/06-barrier-gameplay.png",
+      "video_mp4": "games/06-barrier.mp4"
+    },
+    {
+      "index": 7,
+      "title": "TRIPLE",
+      "slug": "triple",
+      "mode": "2P",
+      "description": "Find sets of 3 cards where every feature is either all the same or all different. Spot them before your opponent to score!",
+      "setup_png": "games/07-triple-setup.png",
+      "gameplay_png": "games/07-triple-gameplay.png",
+      "video_mp4": "games/07-triple.mp4"
+    },
+    {
+      "index": 8,
+      "title": "GOLF",
+      "slug": "golf",
+      "mode": "2P",
+      "description": "Master the greens! Drag, aim and release to launch your golf ball at the hole. Precision is key, you have 3 tries per hole.",
+      "setup_png": "games/08-golf-setup.png",
+      "gameplay_png": "games/08-golf-gameplay.png",
+      "video_mp4": "games/08-golf.mp4"
+    },
+    {
+      "index": 9,
+      "title": "ULTIMATE TIC TAC TOE",
+      "slug": "ultimate-tic-tac-toe",
+      "mode": "2P",
+      "description": "Play on a big board with nine small tic-tac-toe games. Where you place your mark tells the other player where they must play next. Win small boards, then get three small boards in a row to win.",
+      "setup_png": "games/09-ultimate-tic-tac-toe-setup.png",
+      "gameplay_png": "games/09-ultimate-tic-tac-toe-gameplay.png",
+      "video_mp4": "games/09-ultimate-tic-tac-toe.mp4"
+    },
+    {
+      "index": 10,
+      "title": "YAZY CLASSIC",
+      "slug": "yazy-classic",
+      "mode": "2P",
+      "description": "Take turns rolling the dice and try to score as many points as possible based on the combinations on the sheet.",
+      "setup_png": "games/10-yazy-classic-setup.png",
+      "gameplay_png": "games/10-yazy-classic-gameplay.png",
+      "video_mp4": "games/10-yazy-classic.mp4"
+    },
+    {
+      "index": 11,
+      "title": "CUP PONG",
+      "slug": "cup-pong",
+      "mode": "2P",
+      "description": "Swipe up to throw balls into cups! Land in the cup to remove it. First to clear all your cups wins!",
+      "setup_png": "games/11-cup-pong-setup.png",
+      "gameplay_png": "games/11-cup-pong-gameplay.png",
+      "video_mp4": "games/11-cup-pong.mp4"
+    },
+    {
+      "index": 12,
+      "title": "MAZE PAINT",
+      "slug": "maze-paint",
+      "mode": "1P",
+      "description": "Swipe to paint all squares to complete each level!",
+      "setup_png": "games/12-maze-paint-setup.png",
+      "gameplay_png": "games/12-maze-paint-gameplay.png",
+      "video_mp4": "games/12-maze-paint.mp4"
+    },
+    {
+      "index": 13,
+      "title": "FIND MATCH",
+      "slug": "find-match",
+      "mode": "2P",
+      "description": "Compare the 2 sets of objects. Find the 1 matching object before your opponent to earn a point. First to 10 points wins!",
+      "setup_png": "games/13-find-match-setup.png",
+      "gameplay_png": "games/13-find-match-gameplay.png",
+      "video_mp4": "games/13-find-match.mp4"
+    },
+    {
+      "index": 14,
+      "title": "SNAKES",
+      "slug": "snakes",
+      "mode": "1P",
+      "description": "Steer your snake and eat food to grow bigger. Avoid crashing into other snakes. Survive, eat, and become the biggest!",
+      "setup_png": "games/14-snakes-setup.png",
+      "gameplay_png": "games/14-snakes-gameplay.png",
+      "video_mp4": "games/14-snakes.mp4"
+    },
+    {
+      "index": 15,
+      "title": "BALL RUN",
+      "slug": "ball-run",
+      "mode": "1P",
+      "description": "Steer your ball by dragging your finger left and right. Avoid obstacles and stay on the track. Survive as long as you can!",
+      "setup_png": "games/15-ball-run-setup.png",
+      "gameplay_png": "games/15-ball-run-gameplay.png",
+      "video_mp4": "games/15-ball-run.mp4"
+    },
+    {
+      "index": 16,
+      "title": "LINE THEM UP",
+      "slug": "line-them-up",
+      "mode": "1P",
+      "description": "Play cards to place chips on matching board spaces and complete two lines of five to win. Use special jacks to claim an open space or remove an opponent's chip.",
+      "setup_png": "games/16-line-them-up-setup.png",
+      "gameplay_png": "games/16-line-them-up-gameplay.png",
+      "video_mp4": "games/16-line-them-up.mp4"
+    },
+    {
+      "index": 17,
+      "title": "SLOT CARS",
+      "slug": "slot-cars",
+      "mode": "2P",
+      "description": "Tap the screen and race your car round the laps as fast as you can. But be careful, if flames come out of the car, you should slow down in the curves by taking your finger off the screen!",
+      "setup_png": "games/17-slot-cars-setup.png",
+      "gameplay_png": "games/17-slot-cars-gameplay.png",
+      "video_mp4": "games/17-slot-cars.mp4"
+    },
+    {
+      "index": 18,
+      "title": "ARCHERY",
+      "slug": "archery",
+      "mode": "2P",
+      "description": "Tap the screen, drag to aim, and release the arrow. Watch out for the wind! Hit the inner rings for higher scores. The player with the most points after three rounds wins.",
+      "setup_png": "games/18-archery-setup.png",
+      "gameplay_png": "games/18-archery-gameplay.png",
+      "video_mp4": "games/18-archery.mp4"
+    },
+    {
+      "index": 19,
+      "title": "ANIMAL STACK",
+      "slug": "animal-stack",
+      "mode": "2P",
+      "description": "Take turns dropping animals. First player to drop an animal off the platform loses, so take care to drag left & right, and tap to rotate before you drop.",
+      "setup_png": "games/19-animal-stack-setup.png",
+      "gameplay_png": "games/19-animal-stack-gameplay.png",
+      "video_mp4": "games/19-animal-stack.mp4"
+    },
+    {
+      "index": 20,
+      "title": "TARGET PRACTICE",
+      "slug": "target-practice",
+      "mode": "2P",
+      "description": "Shoot targets to score points. Small targets score double. First to 10 points wins. Tap to start, then tap to aim up, then tap to fire.",
+      "setup_png": "games/20-target-practice-setup.png",
+      "gameplay_png": "games/20-target-practice-gameplay.png",
+      "video_mp4": "games/20-target-practice.mp4"
+    },
+    {
+      "index": 21,
+      "title": "GRAVITY RUN",
+      "slug": "gravity-run",
+      "mode": "2P",
+      "description": "Tap to change gravity. Run fast and don't fall!",
+      "setup_png": "games/21-gravity-run-setup.png",
+      "gameplay_png": "games/21-gravity-run-gameplay.png",
+      "video_mp4": "games/21-gravity-run.mp4"
+    },
+    {
+      "index": 22,
+      "title": "BLOCKS",
+      "slug": "blocks",
+      "mode": "1P",
+      "description": "Place blocks in the 9x9 board and fill rows, columns or squares to clear them from the game.",
+      "setup_png": "games/22-blocks-setup.png",
+      "gameplay_png": "games/22-blocks-gameplay.png",
+      "video_mp4": "games/22-blocks.mp4"
+    },
+    {
+      "index": 23,
+      "title": "DARTS",
+      "slug": "darts",
+      "mode": "2P",
+      "description": "Take turns throwing darts and be the first to score 301 points. The last dart must hit the exact score.",
+      "setup_png": "games/23-darts-setup.png",
+      "gameplay_png": "games/23-darts-gameplay.png",
+      "video_mp4": "games/23-darts.mp4"
+    },
+    {
+      "index": 24,
+      "title": "TENNIS",
+      "slug": "tennis",
+      "mode": "2P",
+      "description": "Click to jump with the player and hit the ball. If you hit it with the center of the tennis racket, the ball will go really fast.",
+      "setup_png": "games/24-tennis-setup.png",
+      "gameplay_png": "games/24-tennis-gameplay.png",
+      "video_mp4": "games/24-tennis.mp4"
+    },
+    {
+      "index": 25,
+      "title": "CANNON DUEL",
+      "slug": "cannon-duel",
+      "mode": "2P",
+      "description": "Use timing to aim and shoot your opponent's cannon. Watch out for the wind! First to get 3 hits wins",
+      "setup_png": "games/25-cannon-duel-setup.png",
+      "gameplay_png": "games/25-cannon-duel-gameplay.png",
+      "video_mp4": "games/25-cannon-duel.mp4"
+    },
+    {
+      "index": 26,
+      "title": "BACKGAMMON",
+      "slug": "backgammon",
+      "mode": "2P",
+      "description": "Move your fifteen checkers according to the roll of two dice. The objective is to move all checkers into your home board and then bear them off. You can also hit opponent's blots to send them to the bar, delaying their progress.",
+      "setup_png": "games/26-backgammon-setup.png",
+      "gameplay_png": "games/26-backgammon-gameplay.png",
+      "video_mp4": "games/26-backgammon.mp4"
+    },
+    {
+      "index": 27,
+      "title": "SOCCER POOL",
+      "slug": "soccer-pool",
+      "mode": "2P",
+      "description": "Take turns to hit the ball and score.",
+      "setup_png": "games/27-soccer-pool-setup.png",
+      "gameplay_png": "games/27-soccer-pool-gameplay.png",
+      "video_mp4": "games/27-soccer-pool.mp4"
+    },
+    {
+      "index": 28,
+      "title": "SLIDING PUZZLE",
+      "slug": "sliding-puzzle",
+      "mode": "1P",
+      "description": "This is a classic Sliding Puzzle game. Move the boxes into the correct order.",
+      "setup_png": "games/28-sliding-puzzle-setup.png",
+      "gameplay_png": "games/28-sliding-puzzle-gameplay.png",
+      "video_mp4": "games/28-sliding-puzzle.mp4"
+    },
+    {
+      "index": 29,
+      "title": "SPIN WAR",
+      "slug": "spin-war",
+      "mode": "2P",
+      "description": "Push your opponent out of the bowl! Use your finger to move the spinner! 4 points to win!",
+      "setup_png": "games/29-spin-war-setup.png",
+      "gameplay_png": "games/29-spin-war-gameplay.png",
+      "video_mp4": "games/29-spin-war.mp4"
+    },
+    {
+      "index": 30,
+      "title": "KNIFE THROWER",
+      "slug": "knife-thrower",
+      "mode": "2P",
+      "description": "Tap to throw knives. Land in the wood, avoiding other knives. First to 20 wins.",
+      "setup_png": "games/30-knife-thrower-setup.png",
+      "gameplay_png": "games/30-knife-thrower-gameplay.png",
+      "video_mp4": "games/30-knife-thrower.mp4"
+    },
+    {
+      "index": 31,
+      "title": "PULL THE ROPE",
+      "slug": "pull-the-rope",
+      "mode": "2P",
+      "description": "Tap as fast as you can to pull hard! Pull the flag across the line to win!",
+      "setup_png": "games/31-pull-the-rope-setup.png",
+      "gameplay_png": "games/31-pull-the-rope-gameplay.png",
+      "video_mp4": "games/31-pull-the-rope.mp4"
+    },
+    {
+      "index": 32,
+      "title": "MATCHING NUMBERS",
+      "slug": "matching-numbers",
+      "mode": "1P",
+      "description": "Find and match pairs of numbers that are the same or add up to 10. Clear all the possible pairs from the board and try to remove every number.",
+      "setup_png": "games/32-matching-numbers-setup.png",
+      "gameplay_png": "games/32-matching-numbers-gameplay.png",
+      "video_mp4": "games/32-matching-numbers.mp4"
+    },
+    {
+      "index": 33,
+      "title": "TIC TAC TOE",
+      "slug": "tic-tac-toe",
+      "mode": "2P",
+      "description": "Red is cross, blue is circle!",
+      "setup_png": "games/33-tic-tac-toe-setup.png",
+      "gameplay_png": "games/33-tic-tac-toe-gameplay.png",
+      "video_mp4": "games/33-tic-tac-toe.mp4"
+    },
+    {
+      "index": 34,
+      "title": "HAND SLAP",
+      "slug": "hand-slap",
+      "mode": "2P",
+      "description": "Slap to score. Dodge to avoid. Dodging without a slap gives the attacker a point. First to 5 points wins!",
+      "setup_png": "games/34-hand-slap-setup.png",
+      "gameplay_png": "games/34-hand-slap-gameplay.png",
+      "video_mp4": "games/34-hand-slap.mp4"
+    },
+    {
+      "index": 35,
+      "title": "MEMORY",
+      "slug": "memory",
+      "mode": "2P",
+      "description": "Flip 2 cards and find pairs.",
+      "setup_png": "games/35-memory-setup.png",
+      "gameplay_png": "games/35-memory-gameplay.png",
+      "video_mp4": "games/35-memory.mp4"
+    },
+    {
+      "index": 36,
+      "title": "POOL",
+      "slug": "pool",
+      "mode": "2P",
+      "description": "A classic! Throw the balls of your color into the holes and finally the black ball!",
+      "setup_png": "games/36-pool-setup.png",
+      "gameplay_png": "games/36-pool-gameplay.png",
+      "video_mp4": "games/36-pool.mp4"
+    },
+    {
+      "index": 37,
+      "title": "ROCK PAPER SCISSORS",
+      "slug": "rock-paper-scissors",
+      "mode": "2P",
+      "description": "Press the button of your choice before the hand stops. First to 3 wins.",
+      "setup_png": "games/37-rock-paper-scissors-setup.png",
+      "gameplay_png": "games/37-rock-paper-scissors-gameplay.png",
+      "video_mp4": "games/37-rock-paper-scissors.mp4"
+    },
+    {
+      "index": 38,
+      "title": "PENALTY KICKS",
+      "slug": "penalty-kicks",
+      "mode": "2P",
+      "description": "Swipe your finger to dive or to kick the ball! First to 5 wins!",
+      "setup_png": "games/38-penalty-kicks-setup.png",
+      "gameplay_png": "games/38-penalty-kicks-gameplay.png",
+      "video_mp4": "games/38-penalty-kicks.mp4"
+    },
+    {
+      "index": 39,
+      "title": "RACING CARS",
+      "slug": "racing-cars",
+      "mode": "2P",
+      "description": "Use the joystick to drive your car. Race against your opponent and complete 7 laps first!",
+      "setup_png": "games/39-racing-cars-setup.png",
+      "gameplay_png": "games/39-racing-cars-gameplay.png",
+      "video_mp4": "games/39-racing-cars.mp4"
+    },
+    {
+      "index": 40,
+      "title": "TANKS",
+      "slug": "tanks",
+      "mode": "2P",
+      "description": "Destroy the enemy tank. Use the left stick to move and the right to shoot!",
+      "setup_png": "games/40-tanks-setup.png",
+      "gameplay_png": "games/40-tanks-gameplay.png",
+      "video_mp4": "games/40-tanks.mp4"
+    },
+    {
+      "index": 41,
+      "title": "SHIP BATTLE",
+      "slug": "ship-battle",
+      "mode": "2P",
+      "description": "Protect your ship from your opponent's cannon shots! Move your finger to move the shield!",
+      "setup_png": "games/41-ship-battle-setup.png",
+      "gameplay_png": "games/41-ship-battle-gameplay.png",
+      "video_mp4": "games/41-ship-battle.mp4"
+    },
+    {
+      "index": 42,
+      "title": "THE LAST SASHIMI",
+      "slug": "the-last-sashimi",
+      "mode": "2P",
+      "description": "Eat all before your opponent! First to 15 wins, sashimi is worth 1 point, onigiri is worth 3 points and for every mistake you lose a point!",
+      "setup_png": "games/42-the-last-sashimi-setup.png",
+      "gameplay_png": "games/42-the-last-sashimi-gameplay.png",
+      "video_mp4": "games/42-the-last-sashimi.mp4"
+    },
+    {
+      "index": 43,
+      "title": "WHACK A MOLE",
+      "slug": "whack-a-mole",
+      "mode": "2P",
+      "description": "Hit the moles, but only those of your color! The first one that gets to 30 wins!",
+      "setup_png": "games/43-whack-a-mole-setup.png",
+      "gameplay_png": "games/43-whack-a-mole-gameplay.png",
+      "video_mp4": "games/43-whack-a-mole.mp4"
+    },
+    {
+      "index": 44,
+      "title": "SHURIKEN BAMBOO",
+      "slug": "shuriken-bamboo",
+      "mode": "2P",
+      "description": "Cut the bamboo canes of your opponent! Grab the shuriken and throw it! Move your finger to add spin to your shot.",
+      "setup_png": "games/44-shuriken-bamboo-setup.png",
+      "gameplay_png": "games/44-shuriken-bamboo-gameplay.png",
+      "video_mp4": "games/44-shuriken-bamboo.mp4"
+    },
+    {
+      "index": 45,
+      "title": "CHECKERS",
+      "slug": "checkers",
+      "mode": "2P",
+      "description": "Capture all your opponent's pieces!",
+      "setup_png": "games/45-checkers-setup.png",
+      "gameplay_png": "games/45-checkers-gameplay.png",
+      "video_mp4": "games/45-checkers.mp4"
+    },
+    {
+      "index": 46,
+      "title": "CRABBY VOLLEY",
+      "slug": "crabby-volley",
+      "mode": "2P",
+      "description": "Drop the ball into your opponent's field! Five points to win!",
+      "setup_png": "games/46-crabby-volley-setup.png",
+      "gameplay_png": "games/46-crabby-volley-gameplay.png",
+      "video_mp4": "games/46-crabby-volley.mp4"
+    },
+    {
+      "index": 47,
+      "title": "LIGHT FINGERS",
+      "slug": "light-fingers",
+      "mode": "2P",
+      "description": "Steal the diamond faster than your opponent! First to 5 wins!",
+      "setup_png": "games/47-light-fingers-setup.png",
+      "gameplay_png": "games/47-light-fingers-gameplay.png",
+      "video_mp4": "games/47-light-fingers.mp4"
+    },
+    {
+      "index": 48,
+      "title": "GUARD AND THIEF",
+      "slug": "guard-and-thief",
+      "mode": "2P",
+      "description": "The thief has to collect the coins, the guard must catch the thief. Whoever has more coins at the end of the match wins!",
+      "setup_png": "games/48-guard-and-thief-setup.png",
+      "gameplay_png": "games/48-guard-and-thief-gameplay.png",
+      "video_mp4": "games/48-guard-and-thief.mp4"
+    },
+    {
+      "index": 49,
+      "title": "EXPLOSIVE FESTIVAL",
+      "slug": "explosive-festival",
+      "mode": "2P",
+      "description": "Hit your opponent's side of the screen! Press to fire your rocket!",
+      "setup_png": "games/49-explosive-festival-setup.png",
+      "gameplay_png": "games/49-explosive-festival-gameplay.png",
+      "video_mp4": "games/49-explosive-festival.mp4"
+    },
+    {
+      "index": 50,
+      "title": "ARCHERY MASTER",
+      "slug": "archery-master",
+      "mode": "2P",
+      "description": "Load your bow and hit 70 targets before your opponent!",
+      "setup_png": "games/50-archery-master-setup.png",
+      "gameplay_png": "games/50-archery-master-gameplay.png",
+      "video_mp4": "games/50-archery-master.mp4"
+    },
+    {
+      "index": 51,
+      "title": "STICKY TONGUES",
+      "slug": "sticky-tongues",
+      "mode": "2P",
+      "description": "Use your tongue to catch the dragonfly, and use the joystick to escape from your opponent's blows! Don't miss too many shots or you'll lose the match!",
+      "setup_png": "games/51-sticky-tongues-setup.png",
+      "gameplay_png": "games/51-sticky-tongues-gameplay.png",
+      "video_mp4": "games/51-sticky-tongues.mp4"
+    },
+    {
+      "index": 52,
+      "title": "DUNG BATTLE",
+      "slug": "dung-battle",
+      "mode": "2P",
+      "description": "Move your beetle and bring the precious brown ball to your base! Don't get too close to ladybugs!",
+      "setup_png": "games/52-dung-battle-setup.png",
+      "gameplay_png": "games/52-dung-battle-gameplay.png",
+      "video_mp4": "games/52-dung-battle.mp4"
+    },
+    {
+      "index": 53,
+      "title": "KING OF THE YARD",
+      "slug": "king-of-the-yard",
+      "mode": "2P",
+      "description": "Take the crown and keep it on your head until the time is expired! Don't let your opponent touch you!",
+      "setup_png": "games/53-king-of-the-yard-setup.png",
+      "gameplay_png": "games/53-king-of-the-yard-gameplay.png",
+      "video_mp4": "games/53-king-of-the-yard.mp4"
+    },
+    {
+      "index": 54,
+      "title": "PIRANHA RUSH",
+      "slug": "piranha-rush",
+      "mode": "2P",
+      "description": "Run from the piranhas! And watch out for corals!",
+      "setup_png": "games/54-piranha-rush-setup.png",
+      "gameplay_png": "games/54-piranha-rush-gameplay.png",
+      "video_mp4": "games/54-piranha-rush.mp4"
+    },
+    {
+      "index": 55,
+      "title": "POP IT",
+      "slug": "pop-it",
+      "mode": "2P",
+      "description": "Players take turns pressing down any number of bubbles in a single row and consecutively. The player who presses down the last bubble loses the game.",
+      "setup_png": "games/55-pop-it-setup.png",
+      "gameplay_png": "games/55-pop-it-gameplay.png",
+      "video_mp4": "games/55-pop-it.mp4"
+    },
+    {
+      "index": 56,
+      "title": "MATH QUIZ",
+      "slug": "math-quiz",
+      "mode": "2P",
+      "description": "The first player to solve the task gets a point. For any wrong answer the opponent gets a point. First to 10 wins.",
+      "setup_png": "games/56-math-quiz-setup.png",
+      "gameplay_png": "games/56-math-quiz-gameplay.png",
+      "video_mp4": "games/56-math-quiz.mp4"
+    },
+    {
+      "index": 57,
+      "title": "LUMBER JACK",
+      "slug": "lumber-jack",
+      "mode": "2P",
+      "description": "Tap on the left or right side to cut down the tree. But be careful not to get hit by the branches!",
+      "setup_png": "games/57-lumber-jack-setup.png",
+      "gameplay_png": "games/57-lumber-jack-gameplay.png",
+      "video_mp4": "games/57-lumber-jack.mp4"
+    },
+    {
+      "index": 58,
+      "title": "MANCALA",
+      "slug": "mancala",
+      "mode": "2P",
+      "description": "stones Move your counterclockwise across the board and try to collect more stones than your opponent!",
+      "setup_png": "games/58-mancala-setup.png",
+      "gameplay_png": "games/58-mancala-gameplay.png",
+      "video_mp4": "games/58-mancala.mp4"
+    },
+    {
+      "index": 59,
+      "title": "HAMMER HIT",
+      "slug": "hammer-hit",
+      "mode": "2P",
+      "description": "Hit the hammer when the needle is pointing up. The closer to the white line, the stronger the hit. The best score in 3 rounds wins!",
+      "setup_png": "games/59-hammer-hit-setup.png",
+      "gameplay_png": "games/59-hammer-hit-gameplay.png",
+      "video_mp4": "games/59-hammer-hit.mp4"
+    },
+    {
+      "index": 60,
+      "title": "CORNHOLE",
+      "slug": "cornhole",
+      "mode": "2P",
+      "description": "Throw your bags into the hole and try to push the other players' bags off the board.",
+      "setup_png": "games/60-cornhole-setup.png",
+      "gameplay_png": "games/60-cornhole-gameplay.png",
+      "video_mp4": "games/60-cornhole.mp4"
+    },
+    {
+      "index": 61,
+      "title": "CHICKEN JUMP",
+      "slug": "chicken-jump",
+      "mode": "2P",
+      "description": "Jump to stack blocks and get points if the block stops in the middle before the chicken lands on it.",
+      "setup_png": "games/61-chicken-jump-setup.png",
+      "gameplay_png": "games/61-chicken-jump-gameplay.png",
+      "video_mp4": "games/61-chicken-jump.mp4"
+    },
+    {
+      "index": 62,
+      "title": "BALLGAMES PHYSICS",
+      "slug": "ballgames-physics",
+      "mode": "2P",
+      "description": "Shoot and score with every part of your body",
+      "setup_png": "games/62-ballgames-physics-setup.png",
+      "gameplay_png": "games/62-ballgames-physics-gameplay.png",
+      "video_mp4": "games/62-ballgames-physics.mp4"
+    },
+    {
+      "index": 63,
+      "title": "BROKEN TILES",
+      "slug": "broken-tiles",
+      "mode": "2P",
+      "description": "Run around but watch out, the ice breaks every time you run over it or stop on it.",
+      "setup_png": "games/63-broken-tiles-setup.png",
+      "gameplay_png": "games/63-broken-tiles-gameplay.png",
+      "video_mp4": "games/63-broken-tiles.mp4"
+    },
+    {
+      "index": 64,
+      "title": "COLOR WARS",
+      "slug": "color-wars",
+      "mode": "2P",
+      "description": "Try to fill the entire field with your color. Click on your circles to enlarge the dots by one. Take 4 new squares when you reach 4 white dots in a circle.",
+      "setup_png": "games/64-color-wars-setup.png",
+      "gameplay_png": "games/64-color-wars-gameplay.png",
+      "video_mp4": "games/64-color-wars.mp4"
+    },
+    {
+      "index": 65,
+      "title": "TAXI RACE",
+      "slug": "taxi-race",
+      "mode": "2P",
+      "description": "Drive your taxi past the other cars or jump over them. Swipe your finger to the left, right or up.",
+      "setup_png": "games/65-taxi-race-setup.png",
+      "gameplay_png": "games/65-taxi-race-gameplay.png",
+      "video_mp4": "games/65-taxi-race.mp4"
+    },
+    {
+      "index": 66,
+      "title": "WRESTLE",
+      "slug": "wrestle",
+      "mode": "2P",
+      "description": "Jump and try not to fall on your head. Try to push your opponent to the ground instead. Watch the wind!",
+      "setup_png": "games/66-wrestle-setup.png",
+      "gameplay_png": "games/66-wrestle-gameplay.png",
+      "video_mp4": "games/66-wrestle.mp4"
+    },
+    {
+      "index": 67,
+      "title": "SNAKES & LADDERS",
+      "slug": "snakes-ladders",
+      "mode": "2P",
+      "description": "Roll a die to move across the board. Land on a ladder to climb higher, or a snake to slide down. First to reach or pass the last field wins!",
+      "setup_png": "games/67-snakes-ladders-setup.png",
+      "gameplay_png": "games/67-snakes-ladders-gameplay.png",
+      "video_mp4": "games/67-snakes-ladders.mp4"
+    },
+    {
+      "index": 68,
+      "title": "SLING PUCK",
+      "slug": "sling-puck",
+      "mode": "2P",
+      "description": "Shoot all pucks into the opponent's side of the board to win",
+      "setup_png": "games/68-sling-puck-setup.png",
+      "gameplay_png": "games/68-sling-puck-gameplay.png",
+      "video_mp4": "games/68-sling-puck.mp4"
+    },
+    {
+      "index": 69,
+      "title": "WHEELIE",
+      "slug": "wheelie",
+      "mode": "2P",
+      "description": "Accelerate your bike to pull up a wheelie. Earn more points the longer you maintain a wheelie.",
+      "setup_png": "games/69-wheelie-setup.png",
+      "gameplay_png": "games/69-wheelie-gameplay.png",
+      "video_mp4": "games/69-wheelie.mp4"
+    },
+    {
+      "index": 70,
+      "title": "HAPPY HIPPOS",
+      "slug": "happy-hippos",
+      "mode": "2P",
+      "description": "Tap to eat balls and score. +2 points for your color, and -1 if you eat your opponent's color. First to 50 points wins!",
+      "setup_png": "games/70-happy-hippos-setup.png",
+      "gameplay_png": "games/70-happy-hippos-gameplay.png",
+      "video_mp4": "games/70-happy-hippos.mp4"
+    },
+    {
+      "index": 71,
+      "title": "SUDOKU",
+      "slug": "sudoku",
+      "mode": "1P",
+      "description": "Play Sudoku, train your brain and beat your highscore",
+      "setup_png": "games/71-sudoku-setup.png",
+      "gameplay_png": "games/71-sudoku-gameplay.png",
+      "video_mp4": "games/71-sudoku.mp4"
+    },
+    {
+      "index": 72,
+      "title": "SUMO",
+      "slug": "sumo",
+      "mode": "2P",
+      "description": "Tap as fast as you can to push out your opponent! Stay in the ring!",
+      "setup_png": "games/72-sumo-setup.png",
+      "gameplay_png": "games/72-sumo-gameplay.png",
+      "video_mp4": "games/72-sumo.mp4"
+    },
+    {
+      "index": 73,
+      "title": "AIR HOCKEY",
+      "slug": "air-hockey",
+      "mode": "2P",
+      "description": "Score in the opposing goal! Use your finger to move your paddle and get 3 goals!",
+      "setup_png": "games/73-air-hockey-setup.png",
+      "gameplay_png": "games/73-air-hockey-gameplay.png",
+      "video_mp4": "games/73-air-hockey.mp4"
+    },
+    {
+      "index": 74,
+      "title": "CHESS",
+      "slug": "chess",
+      "mode": "2P",
+      "description": "Chess! Capture your opponent's king and keep yours alive!",
+      "setup_png": "games/74-chess-setup.png",
+      "gameplay_png": "games/74-chess-gameplay.png",
+      "video_mp4": "games/74-chess.mp4"
+    },
+    {
+      "index": 75,
+      "title": "MINI GOLF",
+      "slug": "mini-golf",
+      "mode": "2P",
+      "description": "Hole in one! The player with 2 points more than the other wins!",
+      "setup_png": "games/75-mini-golf-setup.png",
+      "gameplay_png": "games/75-mini-golf-gameplay.png",
+      "video_mp4": "games/75-mini-golf.mp4"
+    },
+    {
+      "index": 76,
+      "title": "PAINT FIGHT",
+      "slug": "paint-fight",
+      "mode": "2P",
+      "description": "Paint the screen with your color! The winner is the one who painted the most after 45 seconds!",
+      "setup_png": "games/76-paint-fight-setup.png",
+      "gameplay_png": "games/76-paint-fight-gameplay.png",
+      "video_mp4": "games/76-paint-fight.mp4"
+    },
+    {
+      "index": 77,
+      "title": "UNFAIR FISHING",
+      "slug": "unfair-fishing",
+      "mode": "2P",
+      "description": "Throw the bait and rewind the reel! First to catch 25 fishes wins!",
+      "setup_png": "games/77-unfair-fishing-setup.png",
+      "gameplay_png": "games/77-unfair-fishing-gameplay.png",
+      "video_mp4": "games/77-unfair-fishing.mp4"
+    },
+    {
+      "index": 78,
+      "title": "FATAL SIEGE",
+      "slug": "fatal-siege",
+      "mode": "2P",
+      "description": "Don't let the enemy soldiers get close, smash them first! Press at the right moment and hold to shoot farther!",
+      "setup_png": "games/78-fatal-siege-setup.png",
+      "gameplay_png": "games/78-fatal-siege-gameplay.png",
+      "video_mp4": "games/78-fatal-siege.mp4"
+    },
+    {
+      "index": 79,
+      "title": "BOWLING",
+      "slug": "bowling",
+      "mode": "2P",
+      "description": "Classic 10 pin bowling. Swipe to shoot your ball and knock down the pins. Highest score after 4 rounds wins!",
+      "setup_png": "games/79-bowling-setup.png",
+      "gameplay_png": "games/79-bowling-gameplay.png",
+      "video_mp4": "games/79-bowling.mp4"
+    },
+    {
+      "index": 80,
+      "title": "RAT RACE",
+      "slug": "rat-race",
+      "mode": "2P",
+      "description": "Press to run! Run away from the cats' paws and collect the pieces of cheese before your opponent!",
+      "setup_png": "games/80-rat-race-setup.png",
+      "gameplay_png": "games/80-rat-race-gameplay.png",
+      "video_mp4": "games/80-rat-race.mp4"
+    },
+    {
+      "index": 81,
+      "title": "PIZZA MEMORY",
+      "slug": "pizza-memory",
+      "mode": "2P",
+      "description": "Watch the order and recompose the pizza exactly as you saw it. When you're done, remember to ring the bell!",
+      "setup_png": "games/81-pizza-memory-setup.png",
+      "gameplay_png": "games/81-pizza-memory-gameplay.png",
+      "video_mp4": "games/81-pizza-memory.mp4"
+    },
+    {
+      "index": 82,
+      "title": "HAPPY BIRDS",
+      "slug": "happy-birds",
+      "mode": "2P",
+      "description": "Tap to fly. Avoid the spikes! Survive 3 times to win.",
+      "setup_png": "games/82-happy-birds-setup.png",
+      "gameplay_png": "games/82-happy-birds-gameplay.png",
+      "video_mp4": "games/82-happy-birds.mp4"
+    },
+    {
+      "index": 83,
+      "title": "HOT POTATO",
+      "slug": "hot-potato",
+      "mode": "2P",
+      "description": "Tap at the right moment to make the potato fly into your opponent's arms.",
+      "setup_png": "games/83-hot-potato-setup.png",
+      "gameplay_png": "games/83-hot-potato-gameplay.png",
+      "video_mp4": "games/83-hot-potato.mp4"
+    },
+    {
+      "index": 84,
+      "title": "DOTS AND BOXES",
+      "slug": "dots-and-boxes",
+      "mode": "2P",
+      "description": "Take turns tapping horizontal or vertical lines to connect the boxes. The last line that completes a box turns it into the line color. Own the most boxes to win.",
+      "setup_png": "games/84-dots-and-boxes-setup.png",
+      "gameplay_png": "games/84-dots-and-boxes-gameplay.png",
+      "video_mp4": "games/84-dots-and-boxes.mp4"
+    },
+    {
+      "index": 85,
+      "title": "WATER GAME",
+      "slug": "water-game",
+      "mode": "2P",
+      "description": "Tap the buttons to push water. Manage the flow to guide balls through the hoop. First to score 15 points wins.",
+      "setup_png": "games/85-water-game-setup.png",
+      "gameplay_png": "games/85-water-game-gameplay.png",
+      "video_mp4": "games/85-water-game.mp4"
+    },
+    {
+      "index": 86,
+      "title": "CARROM",
+      "slug": "carrom",
+      "mode": "2P",
+      "description": "Pot all your pucks first to win. Pot the Queen after at least one of your pucks, and cover it with another in the same or next shot. Cover the Queen before potting your last puck.",
+      "setup_png": "games/86-carrom-setup.png",
+      "gameplay_png": "games/86-carrom-gameplay.png",
+      "video_mp4": "games/86-carrom.mp4"
+    },
+    {
+      "index": 87,
+      "title": "FLAPPY JUMP",
+      "slug": "flappy-jump",
+      "mode": "2P",
+      "description": "Tap to jump and shoot as many baskets as you can. First to 10 wins.",
+      "setup_png": "games/87-flappy-jump-setup.png",
+      "gameplay_png": "games/87-flappy-jump-gameplay.png",
+      "video_mp4": "games/87-flappy-jump.mp4"
+    },
+    {
+      "index": 88,
+      "title": "SPIKE ATTACKS",
+      "slug": "spike-attacks",
+      "mode": "2P",
+      "description": "Hide behind the stones so you don't get hit by the spikes.",
+      "setup_png": "games/88-spike-attacks-setup.png",
+      "gameplay_png": "games/88-spike-attacks-gameplay.png",
+      "video_mp4": "games/88-spike-attacks.mp4"
+    },
+    {
+      "index": 89,
+      "title": "23 YAZY",
+      "slug": "23-yazy",
+      "mode": "2P",
+      "description": "Take turns rolling the dice and try to score as many points as possible based on the combinations on the sheet.",
+      "setup_png": "games/89-23-yazy-setup.png",
+      "gameplay_png": "games/89-23-yazy-gameplay.png",
+      "video_mp4": "games/89-23-yazy.mp4"
+    },
+    {
+      "index": 90,
+      "title": "REVERSI",
+      "slug": "reversi",
+      "mode": "2P",
+      "description": "Fill the board with more pieces of your color than the opponents to win!",
+      "setup_png": "games/90-reversi-setup.png",
+      "gameplay_png": "games/90-reversi-gameplay.png",
+      "video_mp4": "games/90-reversi.mp4"
+    },
+    {
+      "index": 91,
+      "title": "ROAD DODGE",
+      "slug": "road-dodge",
+      "mode": "2P",
+      "description": "Tap to steer left and right to dodge obstacles on the road",
+      "setup_png": "games/91-road-dodge-setup.png",
+      "gameplay_png": "games/91-road-dodge-gameplay.png",
+      "video_mp4": "games/91-road-dodge.mp4"
+    },
+    {
+      "index": 92,
+      "title": "SHUT THE BOX",
+      "slug": "shut-the-box",
+      "mode": "2P",
+      "description": "Roll the dice, then flip one or more numbered tiles that add up to your roll. Keep playing until no move is possible.",
+      "setup_png": "games/92-shut-the-box-setup.png",
+      "gameplay_png": "games/92-shut-the-box-gameplay.png",
+      "video_mp4": "games/92-shut-the-box.mp4"
+    },
+    {
+      "index": 93,
+      "title": "STAMPEDE",
+      "slug": "stampede",
+      "mode": "2P",
+      "description": "Look for dangers coming from the left or right and jump to avoid them",
+      "setup_png": "games/93-stampede-setup.png",
+      "gameplay_png": "games/93-stampede-gameplay.png",
+      "video_mp4": "games/93-stampede.mp4"
+    },
+    {
+      "index": 94,
+      "title": "NUTS AND BOLTS",
+      "slug": "nuts-and-bolts",
+      "mode": "1P",
+      "description": "Move nuts between the bolts until all the nuts on each bolt are the same colour! You can only move nuts onto other nuts of the same colour.",
+      "setup_png": "games/94-nuts-and-bolts-setup.png",
+      "gameplay_png": "games/94-nuts-and-bolts-gameplay.png",
+      "video_mp4": "games/94-nuts-and-bolts.mp4"
+    },
+    {
+      "index": 95,
+      "title": "TAP MATCH",
+      "slug": "tap-match",
+      "mode": "1P",
+      "description": "Tap to collect cards. Complete sets of 3 to clear cards. You can hold up to 7 cards in your stack, so collect strategically.",
+      "setup_png": "games/95-tap-match-setup.png",
+      "gameplay_png": "games/95-tap-match-gameplay.png",
+      "video_mp4": "games/95-tap-match.mp4"
+    }
+  ]
+}
