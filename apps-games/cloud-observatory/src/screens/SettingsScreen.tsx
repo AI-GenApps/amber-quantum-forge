@@ -1,4 +1,4 @@
-import { Screen, Toggle } from "@web-games/kit";
+import { GamePrivacy, Screen, Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { useApp } from "../app/context";
 import { Btn } from "../components/Btn";
@@ -43,6 +43,7 @@ export function SettingsScreen() {
         <Btn variant="secondary" fullWidth onClick={() => router.push("howto")}>
           {t("menu.howToPlay")}
         </Btn>
+        <GamePrivacy game="cloud-observatory" />
         <h2 class="co-section">{t("settings.dataTitle")}</h2>
         <Btn variant="danger" fullWidth onClick={() => setStep(1)}>
           {t("settings.reset")}

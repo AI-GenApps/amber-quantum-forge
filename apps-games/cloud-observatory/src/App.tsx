@@ -2,6 +2,7 @@ import type { ResumeSummary } from "@web-games/cloud-observatory-core";
 import {
   createMotion,
   type Lifecycle,
+  recordGameEvent,
   Screen,
   systemPrefersReducedMotion,
   Toast,
@@ -23,6 +24,7 @@ import { AchievementsScreen } from "./screens/AchievementsScreen";
 import { ChapterCard } from "./screens/ChapterCard";
 import { ChartTable } from "./screens/ChartTable";
 import { CometScreen } from "./screens/CometScreen";
+import { hasProgress } from "./screens/derive";
 import { ECLIPSE_SEQUENCE_MS, EclipseSequence } from "./screens/EclipseSequence";
 import { EntryReader } from "./screens/EntryReader";
 import { HowToPlay } from "./screens/HowToPlay";
@@ -88,6 +90,7 @@ export function App(props: AppProps) {
   const current = useCurrentScreen(router);
 
   const [tab, setTab] = useState<TabId>("observe");
+  const [suggestedId, setSuggestedId] = useState<string | null>(null);
   const [readerId, setReaderId] = useState<string | null>(null);
   const [exitOpen, setExitOpen] = useState(false);
   const [sequence, setSequence] = useState<{ shards: number; eclipses: number } | null>(null);
@@ -118,6 +121,12 @@ export function App(props: AppProps) {
 
   const onTitle = current.name === "title";
   const onShell = current.name === "shell";
+  useEffect(() => {
+    if (!onShell || tab !== "build" || boot.welcome) setSuggestedId(null);
+  }, [onShell, tab, boot.welcome]);
+  useEffect(() => {
+    if (boot.welcome && !hasProgress(snapshot.profile)) setWelcome(null);
+  }, [boot.welcome, snapshot.profile, setWelcome]);
   const active = boot.ready && !onTitle;
   const activeRef = useRef(active);
   activeRef.current = active;
@@ -191,6 +200,12 @@ export function App(props: AppProps) {
     tab,
     now,
     setTab,
+    suggestedId,
+    reportPurchase(id) {
+      if (id !== suggestedId) return;
+      setSuggestedId(null);
+      recordGameEvent("return_purchase_completed", { instrument: id });
+    },
     openEntry: setReaderId,
     notify: queues.message,
     playEclipse: (shards, eclipses) => setSequence({ shards, eclipses }),
@@ -223,8 +238,19 @@ export function App(props: AppProps) {
           </p>
         ) : null}
         <EntryReader entryId={readerId} onClose={closeReader} />
-        <WelcomeBack summary={onShell ? boot.welcome : null} onClose={closeWelcome} />
-        <ChapterCard chapter={queues.chapter} onClose={queues.dismissChapter} />
+        <WelcomeBack
+          summary={onShell && hasProgress(snapshot.profile) ? boot.welcome : null}
+          onClose={closeWelcome}
+          onBuild={(id) => {
+            closeWelcome();
+            setSuggestedId(id);
+            setTab("build");
+          }}
+        />
+        <ChapterCard
+          chapter={boot.welcome ? null : queues.chapter}
+          onClose={queues.dismissChapter}
+        />
         <EclipseIntro open={introOpen} onClose={closeIntro} />
         {sequence ? (
           <EclipseSequence
@@ -245,7 +271,7 @@ export function App(props: AppProps) {
             </Btn>
           </div>
         </ManagedSheet>
-        {queues.toast ? (
+        {queues.toast && !boot.welcome ? (
           <Toast
             key={queues.toast.id}
             message={queues.toast.message}

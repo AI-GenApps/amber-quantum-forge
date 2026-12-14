@@ -267,6 +267,13 @@ const other = {
   "eclipseIntro.body3":
     "You bank Eclipse shards. Spend them on boons in the Eclipse tab. You can wait as long as you like.",
   "eclipseIntro.ok": "Got it",
+  "welcome.signature": "— Aunt Verity",
+  "welcome.long": "I left the lamp on for you. The sky has been busy.",
+  "welcome.short": "The brass is still warm from your last look.",
+  "welcome.full": "Eight hours of stars, tucked away for you.",
+  "welcome.saving": "A little light at a time. That’s how I built this place.",
+  "welcome.build": "View {name} in Build",
+  "welcome.pick": "Verity’s pick",
   "welcome.title": "Welcome back",
   "welcome.away": "You were away for {time}.",
   "welcome.gained": "+{amount} starlight",

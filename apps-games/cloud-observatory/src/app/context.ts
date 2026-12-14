@@ -20,6 +20,8 @@ export interface AppContextValue {
   /** Player setting or the system preference. */
   readonly reducedMotion: boolean;
   readonly tab: TabId;
+  readonly suggestedId: string | null;
+  reportPurchase(id: string): void;
   now(): number;
   setTab(tab: TabId): void;
   openEntry(id: string): void;

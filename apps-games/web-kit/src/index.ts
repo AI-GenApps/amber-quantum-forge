@@ -5,6 +5,7 @@ export * from "./fonts";
 export * from "./haptics";
 export * from "./lifecycle";
 export * from "./motion";
+export * from "./privacy";
 export * from "./rng";
 export * from "./router";
 export * from "./save";

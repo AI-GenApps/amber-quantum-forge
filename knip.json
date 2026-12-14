@@ -86,6 +86,7 @@
     },
     "apps-games/cloud-observatory": {
       "entry": [
+        "scripts/return-evidence.ts",
         "src/main.tsx",
         "vite.config.ts",
         "vitest.config.ts",
