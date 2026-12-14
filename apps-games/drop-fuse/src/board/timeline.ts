@@ -1,4 +1,4 @@
-import { COLS, type DropFuseEvent, type FuseEvent, ROWS } from "@web-games/drop-fuse-core";
+import { type DropFuseEvent, type FuseEvent, ROWS } from "@web-games/drop-fuse-core";
 import { t } from "../strings";
 
 /** What a tile is doing in a frame; it picks the CSS animation. */
@@ -24,6 +24,7 @@ export interface Fx {
   readonly tier: number;
   /** Chain link (combo multiplier) of a fuse effect, 0 for the others. */
   readonly link: number;
+  readonly from?: FuseEvent["at"] | undefined;
 }
 
 interface Frame {
@@ -67,6 +68,7 @@ interface Builder {
   tiles: TileView[];
   nextId: number;
   frames: Frame[];
+  anchor?: FuseEvent["at"];
 }
 
 const push = (b: Builder, holdMs: number, fx: readonly Fx[] = []): void => {
@@ -105,6 +107,7 @@ const fuseGroup = (b: Builder, fuses: readonly FuseEvent[]): void => {
     return [
       {
         kind: "burst" as const,
+        from: b.anchor,
         text: "",
         col: fuse.at.col,
         row: fuse.at.row,
@@ -121,6 +124,7 @@ const fuseGroup = (b: Builder, fuses: readonly FuseEvent[]): void => {
       },
     ];
   });
+  if (fuses[0]) b.anchor = fuses[0].at;
   push(b, HOLD.pop, fx);
 };
 
@@ -218,6 +222,3 @@ export const buildTimeline = (
   b.frames.push({ tiles: rest, holdMs: 0, fx: [] });
   return { frames: b.frames, rest, nextId: b.nextId };
 };
-
-const isBoardColumn = (column: number): boolean =>
-  Number.isInteger(column) && column >= 0 && column < COLS;

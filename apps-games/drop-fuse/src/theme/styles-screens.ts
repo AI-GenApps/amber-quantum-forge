@@ -6,7 +6,7 @@ export const screensCss = `
 .df-hud-cell { padding: 6px 10px; border-radius: var(--wg-radius-md); background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); min-width: 0; }
 .df-hud-cell dt { font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--wg-color-text-muted); }
 .df-hud-cell dd { margin: 0; font-family: var(--wg-font-display); font-weight: 800; font-size: 1.1rem; overflow-wrap: anywhere; }
-.df-side { grid-area: side; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px; }
+.df-side { grid-area: side; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 12px; }
 .df-hint { grid-column: 1 / -1; grid-row: 2; margin: 0; min-height: 1.4em; font-size: 0.85rem; text-align: center; color: var(--wg-color-text-muted); }
 .df-undo { width: auto; white-space: nowrap; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px; }
 .df-queue { display: flex; align-items: flex-end; gap: 14px; min-width: 0; }

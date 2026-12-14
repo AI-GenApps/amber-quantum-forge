@@ -1,4 +1,6 @@
 import { dailySeed } from "@web-games/drop-fuse-core";
+import { recordGameEvent } from "@web-games/kit";
+import { chainBucket } from "../game/chain";
 import { type Mode, type Run, restoreRun, startRun } from "../game/run";
 import { finishRun, keepRun, type RunSummary, summaryOf } from "./actions";
 import type { ProfileService } from "./store";
@@ -72,6 +74,12 @@ export const createRunService = (profiles: ProfileService, options: RunOptions):
     finish(run) {
       profiles.update((profile) => finishRun(profile, run));
       const summary = summaryOf(run);
+      if (summary.moves.length > 0) {
+        recordGameEvent("fuse_run_ended", {
+          mode: summary.mode,
+          best_chain: chainBucket(summary.bestChain),
+        });
+      }
       for (const listener of [...listeners]) listener(summary);
       return summary;
     },

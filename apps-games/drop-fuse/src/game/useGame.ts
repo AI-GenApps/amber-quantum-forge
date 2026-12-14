@@ -8,6 +8,7 @@ import { tierName } from "../board/tiers";
 import { fuseRate } from "../feedback/feedback";
 import type { RunSummary } from "../state/actions";
 import { t } from "../strings";
+import { type Chain, resolveChain, trackChain } from "./chain";
 import { canUndo, dropInto, type Mode, type Run, undoRun } from "./run";
 
 export type Sheet = "menu" | "win" | "result" | "confirm-new" | "confirm-end" | null;
@@ -15,6 +16,7 @@ export type Sheet = "menu" | "win" | "result" | "confirm-new" | "confirm-end" | 
 export interface GameResult {
   readonly summary: RunSummary;
   readonly newBest: boolean;
+  readonly chainRecord: boolean;
 }
 
 const RESULT_DELAY_MS = 900;
@@ -25,6 +27,7 @@ export const useGame = (env: AppEnv, mode: Mode) => {
   const [run, setRun] = useState<Run | null>(() => services.runs.resume(mode));
   const [sheet, setSheet] = useState<Sheet>(null);
   const [result, setResult] = useState<GameResult | null>(null);
+  const [chain, setChain] = useState<Chain | null>(null);
   const runRef = useRef(run);
   runRef.current = run;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -57,9 +60,17 @@ export const useGame = (env: AppEnv, mode: Mode) => {
   }, [player]);
 
   const end = (finished: Run): void => {
-    const before = services.profile.get().save.bestScore;
+    const before = services.profile.get().save;
     const summary = services.runs.finish(finished);
-    setResult({ summary, newBest: summary.score > before });
+    setResult({
+      summary,
+      newBest: summary.score > before.bestScore,
+      chainRecord: resolveChain(
+        summary.bestChain,
+        before.longestChain,
+        before.longestChain >= 2 ? 0 : finished.firstChain,
+      ).record,
+    });
     const open = (): void => setSheet("result");
     if (env.reducedMotion()) open();
     else timer.current = setTimeout(open, RESULT_DELAY_MS);
@@ -76,10 +87,17 @@ export const useGame = (env: AppEnv, mode: Mode) => {
       if (error instanceof IllegalMoveError) return;
       throw error;
     }
+    const cue = resolveChain(
+      step.run.state.lastChain,
+      services.profile.get().save.longestChain,
+      current.state.bestChain,
+    );
+    setChain(cue);
+    trackChain(mode, cue);
     runRef.current = step.run;
     setRun(step.run);
     player.play(step.events);
-    announcer.say(spokenMove(step.events, step.run.state.score));
+    announcer.say(spokenMove(step.events, step.run.state.score, cue.record));
     handleEvents(step.events, step.run);
   };
 
@@ -103,6 +121,7 @@ export const useGame = (env: AppEnv, mode: Mode) => {
     runRef.current = next;
     setRun(next);
     services.runs.keep(next);
+    setChain(null);
     player.reset(next.state.cols);
     feedback.emit("undo");
     announcer.say(t("say.undo"));
@@ -123,5 +142,5 @@ export const useGame = (env: AppEnv, mode: Mode) => {
     }
   };
 
-  return { run, player, sheet, setSheet, result, drop, undo, giveUp, announceStart };
+  return { run, chain, player, sheet, setSheet, result, drop, undo, giveUp, announceStart };
 };

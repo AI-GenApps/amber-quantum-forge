@@ -2,6 +2,7 @@ import { Button, Sheet } from "@web-games/kit";
 import type { ComponentChildren } from "preact";
 import { useState } from "preact/hooks";
 import { useApp } from "../app/env";
+import { Ember } from "../art/Ember";
 import { tierName, WIN_TIER } from "../board/tiers";
 import { GAME_TITLE } from "../brand";
 import { DailySubmitNote } from "../online/DailySubmitNote";
@@ -38,7 +39,15 @@ function ResultBody({ result, mode }: { readonly result: GameResult; readonly mo
       <dl class="df-stats">
         <Stat label={t("result.score")} value={summary.score} />
         <Stat label={t("result.bestTier")} value={tierName(summary.highest)} />
-        <Stat label={t("result.chain")} value={summary.bestChain} />
+        <Stat
+          label={t("result.chain")}
+          value={
+            <span class="df-result-chain">
+              {summary.bestChain >= 2 ? <Ember medal={result.chainRecord} /> : null}
+              {summary.bestChain}
+            </span>
+          }
+        />
         <Stat label={t("result.moves")} value={summary.moves.length} />
       </dl>
     </>

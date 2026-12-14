@@ -1,4 +1,4 @@
-import { Button, Card, Screen, Sheet, Toggle } from "@web-games/kit";
+import { Button, Card, GamePrivacy, Screen, Sheet, Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { useApp } from "../app/env";
 import { useSettings } from "../app/hooks";
@@ -36,6 +36,7 @@ export function SettingsScreen() {
           {toggle("highContrast", t("settings.highContrast"))}
           {toggle("colorBlind", t("settings.colorBlind"), t("settings.colorBlindHint"))}
         </Card>
+        <GamePrivacy game="drop-fuse" />
         <AccountCard />
         <Card title={t("settings.data")}>
           <Button variant="danger" fullWidth onClick={() => setConfirm(true)}>
