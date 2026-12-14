@@ -1,0 +1,34 @@
+/* Rock Paper Scissors view: three round buttons along the seat's own edge, the beat in the middle. */
+.rps-seat { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; height: 100%; box-sizing: border-box; padding: 10px 12px 14px; }
+.rps-status { margin: 0; min-height: 28px; font-family: var(--wg-font-display); font-size: 1.1rem; font-weight: 700; text-align: center; }
+.rps-stage { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.rps-beat { display: grid; place-items: center; width: 108px; height: 108px; border-radius: 50%; border: 6px solid var(--duo-butter); background: var(--duo-ink-raised); font-family: var(--wg-font-display); font-size: 3.6rem; font-weight: 800; line-height: 1; color: var(--duo-butter); animation: rps-beat 700ms ease-out; }
+.rps-beat--idle { border-color: var(--wg-color-border); color: var(--wg-color-text-muted); animation: none; }
+.rps-bar { width: 70%; height: 8px; border-radius: 4px; background: var(--duo-ink-raised); overflow: hidden; }
+.rps-bar__fill { height: 100%; background: var(--duo-butter); }
+.rps-rival { margin: 0; font-size: 0.95rem; color: var(--wg-color-text-muted); }
+.rps-rival[data-locked="true"] { color: var(--duo-paper); }
+.rps-reveal { display: flex; align-items: center; justify-content: center; gap: 14px; }
+/* Once the round is decided the shell shows its result banner in the middle: tuck the two choices above it. */
+.rps-reveal[data-ended="true"] { transform: translateY(-84px) scale(0.68); }
+.rps-reveal[data-ended="true"] .rps-throw__label { visibility: hidden; }
+.rps-throw { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.rps-throw__disc { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; border: 5px solid transparent; background: var(--duo-ink-raised); color: var(--duo-paper); animation: rps-flip 320ms ease-out; }
+.rps-throw--you .rps-throw__disc { background: color-mix(in srgb, var(--rps-own) 55%, var(--duo-ink)); }
+.rps-throw--rival .rps-throw__disc { background: color-mix(in srgb, var(--rps-rival) 55%, var(--duo-ink)); }
+.rps-throw[data-won="true"] .rps-throw__disc { border-color: var(--duo-butter); }
+.rps-throw[data-lost="true"] .rps-throw__disc { opacity: 0.55; }
+.rps-throw__none { font-size: 2.2rem; color: var(--wg-color-text-muted); }
+.rps-throw__label { margin: 0; font-size: 0.85rem; color: var(--wg-color-text-muted); }
+.rps-row { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.rps-button { display: grid; place-items: center; box-sizing: border-box; padding: 0; border: 4px solid color-mix(in srgb, var(--rps-own) 60%, var(--duo-paper)); border-radius: 50%; background: var(--rps-own); color: var(--duo-paper); font: inherit; cursor: pointer; touch-action: manipulation; }
+.rps-button:active:not(:disabled) { transform: scale(0.94); }
+.rps-button:disabled { cursor: default; }
+.rps-button[data-dim="true"] { background: var(--duo-ink-raised); border-color: var(--wg-color-border); color: var(--wg-color-text-muted); }
+.rps-button[data-picked="true"] { border-color: var(--duo-butter); box-shadow: 0 0 0 4px color-mix(in srgb, var(--duo-butter) 40%, transparent); }
+.rps-button:focus-visible { outline: 3px solid var(--wg-color-focus); outline-offset: 3px; }
+.rps-seat--p1 { --rps-own: var(--duo-red); --rps-rival: var(--duo-blue); }
+.rps-seat--p2 { --rps-own: var(--duo-blue); --rps-rival: var(--duo-red); }
+.rps-seat--still .rps-beat, .rps-seat--still .rps-throw__disc { animation: none; }
+@keyframes rps-beat { 0% { transform: scale(1.35); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } 70% { transform: translateX(-6px) rotate(-4deg); } 100% { transform: translateX(0) rotate(0); } }
+@keyframes rps-flip { from { transform: scale(0.6) rotateY(90deg); opacity: 0; } to { transform: scale(1) rotateY(0); opacity: 1; } }
