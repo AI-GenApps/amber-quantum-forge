@@ -28,9 +28,9 @@ const BATCH_1: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 1,
-    blurb: "Drop discs and connect four.",
+    blurb: "Drop discs and line up four.",
     rules:
-      "Take turns dropping a disc into a column. Press, slide and lift to choose the column. Connect four in a line to win the round. First to 2 rounds wins.",
+      "Take turns dropping a disc into a column. Press, slide and lift to choose the column. Line up four in a row, column or diagonal to win the round. First to 2 rounds wins.",
     load: () => import("../games/103-four-in-a-row"),
   },
   {
