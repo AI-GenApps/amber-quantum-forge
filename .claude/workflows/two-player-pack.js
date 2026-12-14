@@ -1,7 +1,7 @@
 export const meta = {
   name: 'two-player-pack',
   description: 'Epic 30: 103 original two-player split-screen games (vs Friend + vs Bot, offline) built as a base shell PR plus ten stacked batch PRs via gh stack; no device needed; dryRun is ON by default',
-  whenToUse: 'Epic 30. Always run with args.dryRun omitted/true first (validates tools, repo, baseline; commits nothing), then re-run with dryRun:false. args: root (abs path of the repo clone, required), mode "base"|"batch", batch 1-10 (batch mode), art "code"|"codex", date, dryRun, startAt, finalOnly, baseline, report, prepRules (batch mode: only draft the batch rules files into a staging folder outside git, so it can run while the previous batch is still building; B1 then starts from them), stopBefore (B2-B4: stop before that milestone and return baseline/report for the resume; used to overlap batches: run B1-B3 on the unfinished branch below with stopBefore "B4"), mergeBelow (with startAt "B4": first merge the finished branch below into this branch with a normal merge commit, resolving shared-file conflicts).',
+  whenToUse: 'Epic 30. Always run with args.dryRun omitted/true first (validates tools, repo, baseline; commits nothing), then re-run with dryRun:false. args: root (abs path of the repo clone, required), mode "base"|"batch", batch 1-10 (batch mode), art "code"|"codex", date, dryRun, startAt, finalOnly, baseline, report, prepRules (batch mode: only draft the batch rules files into a staging folder outside git, so it can run while the previous batch is still building; B1 then starts from them), stopBefore (B2-B4: stop before that milestone and return baseline/report for the resume; used to overlap batches: run B1-B3 on the unfinished branch below with stopBefore "B4"), needs (array of out-of-scope notes from the stopBefore result; B4 records them in decisions.md/status.md), mergeBelow (with startAt "B4": first merge the finished branch below into this branch with a normal merge commit, resolving shared-file conflicts).',
   phases: [
     { title: 'Dry run', model: 'haiku' },
     { title: 'M0 Preflight', model: 'haiku' },
@@ -631,7 +631,12 @@ async function runMilestone(m, ctx) {
   const unitPrompt = (u, extra) =>
     `${CTX}\n\nWORKTREE: ${ctx.wt} (branch ${ctx.branch}). Run every command inside it. Evidence goes under ${ctx.wt}/${evid}/.\n# Milestone ${label}: ${m.title}${m.units.length > 1 ? ` (your part: ${u.label})` : ''}\n${u.task}\n\n${ownedBlock(u, parallelUnits)}\n\nACCEPTANCE CRITERIA for the milestone (an Opus reviewer checks each against the real code and by running commands, not against your summary):\n- ${m.criteria.join('\n- ')}\n\nBaseline of pre-existing check results: ${BASELINE}\nRun the checks for your part yourself before finishing. Do not commit; the orchestrator commits after review.${extra || ''}`
   log(`${label}: implementing with ${m.units.length} agent(s)`)
-  let last = await parallel(m.units.map((u) => () => run(unitPrompt(u), { label: `${label} ${u.key}`, phase: P, model: 'sonnet', effort: 'high', schema: IMPL_SCHEMA })))
+  // B4 owns the knowledge base: hand it the notes earlier milestones could not write (decisions.md, status.md, epic files).
+  const kbNotes = m.id === 'B4' ? [...(A.needs || []), ...scopeNeeds] : []
+  const kbExtra = kbNotes.length
+    ? `\n\nKNOWLEDGE-BASE NOTES from earlier milestones of this batch (they could not edit ${KB}/decisions.md, ${KB}/status.md or ${EPIC}). Record every decision below in ${KB}/decisions.md (one row each, next free ids), set this batch's games in ${KB}/status.md, and act on the items that belong to your owned paths (catalog fields such as minTouchPoints). Ignore items that are only tooling notes:\n- ${kbNotes.map((x) => String(x).slice(0, 700)).join('\n- ')}`
+    : ''
+  let last = await parallel(m.units.map((u) => () => run(unitPrompt(u, kbExtra), { label: `${label} ${u.key}`, phase: P, model: 'sonnet', effort: 'high', schema: IMPL_SCHEMA })))
   if (last.some((x) => !x)) throw new Error(`${label}: an implementer returned nothing`)
   const noteNeeds = (rs) => {
     for (const r of rs) {
