@@ -1,0 +1,128 @@
+{
+  "epic": 30,
+  "batches": {
+    "1": [
+      {"id":33,"slug":"tic-tac-toe","name":"Tic Tac Toe","arch":"GT","cx":"S","bot":"H","unclear":false},
+      {"id":103,"slug":"four-in-a-row","name":"Four in a Row","arch":"GT","cx":"S","bot":"H","unclear":false},
+      {"id":67,"slug":"snakes-ladders","name":"Snakes & Ladders","arch":"CD","cx":"S","bot":"E","unclear":false},
+      {"id":35,"slug":"pair-flip","name":"Pair Flip","arch":"CD","cx":"S","bot":"E","unclear":false},
+      {"id":31,"slug":"tug-of-war","name":"Tug of War","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":37,"slug":"rock-paper-scissors","name":"Rock Paper Scissors","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":4,"slug":"shape-snap","name":"Shape Snap","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":56,"slug":"quick-math","name":"Quick Math","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":73,"slug":"air-hockey","name":"Air Hockey","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":25,"slug":"cannon-duel","name":"Cannon Duel","arch":"AS","cx":"M","bot":"M","unclear":false}
+    ],
+    "2": [
+      {"id":9,"slug":"super-tic-tac-toe","name":"Super Tic Tac Toe","arch":"GT","cx":"M","bot":"M","unclear":false},
+      {"id":45,"slug":"checkers","name":"Checkers","arch":"GT","cx":"M","bot":"H","unclear":false},
+      {"id":90,"slug":"reversi","name":"Reversi","arch":"GT","cx":"M","bot":"H","unclear":false},
+      {"id":58,"slug":"mancala","name":"Mancala","arch":"GT","cx":"M","bot":"H","unclear":false},
+      {"id":84,"slug":"dots-and-boxes","name":"Dots and Boxes","arch":"GT","cx":"S","bot":"H","unclear":false},
+      {"id":55,"slug":"bubble-nim","name":"Bubble Nim","arch":"GT","cx":"S","bot":"H","unclear":false},
+      {"id":64,"slug":"dot-bloom","name":"Dot Bloom","arch":"GT","cx":"M","bot":"M","unclear":false},
+      {"id":6,"slug":"wall-dash","name":"Wall Dash","arch":"GT","cx":"M","bot":"H","unclear":false},
+      {"id":74,"slug":"chess","name":"Chess","arch":"GT","cx":"S","bot":"H","unclear":false},
+      {"id":96,"slug":"fleet-hunt","name":"Fleet Hunt","arch":"GT","cx":"M","bot":"H","unclear":false}
+    ],
+    "3": [
+      {"id":10,"slug":"dice-sheet","name":"Dice Sheet","arch":"CD","cx":"M","bot":"M","unclear":false},
+      {"id":89,"slug":"dice-sheet-2","name":"Dice Sheet 2","arch":"CD","cx":"M","bot":"M","unclear":true},
+      {"id":92,"slug":"shut-the-box","name":"Shut the Box","arch":"CD","cx":"S","bot":"M","unclear":false},
+      {"id":26,"slug":"backgammon","name":"Backgammon","arch":"CD","cx":"L","bot":"H","unclear":false},
+      {"id":1,"slug":"card-chase","name":"Card Chase","arch":"CD","cx":"L","bot":"M","unclear":false},
+      {"id":2,"slug":"mystery-faces","name":"Mystery Faces","arch":"OT","cx":"M","bot":"M","unclear":false},
+      {"id":97,"slug":"animal-quiz","name":"Animal Quiz","arch":"OT","cx":"S","bot":"M","unclear":false},
+      {"id":81,"slug":"topping-memory","name":"Topping Memory","arch":"OT","cx":"M","bot":"E","unclear":false},
+      {"id":7,"slug":"tri-match","name":"Tri-Match","arch":"RT","cx":"M","bot":"E","unclear":false},
+      {"id":13,"slug":"common-symbol","name":"Common Symbol","arch":"RT","cx":"S","bot":"E","unclear":false}
+    ],
+    "4": [
+      {"id":34,"slug":"palm-slap","name":"Palm Slap","arch":"RT","cx":"S","bot":"M","unclear":false},
+      {"id":42,"slug":"sushi-snatch","name":"Sushi Snatch","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":43,"slug":"mole-pop","name":"Mole Pop","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":47,"slug":"gem-snatch","name":"Gem Snatch","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":70,"slug":"gobble-gators","name":"Gobble Gators","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":72,"slug":"sumo-tap","name":"Sumo Tap","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":76,"slug":"splat-race","name":"Splat Race","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":83,"slug":"hot-potato","name":"Hot Potato","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":105,"slug":"cash-grab","name":"Cash Grab","arch":"RT","cx":"M","bot":"E","unclear":false},
+      {"id":110,"slug":"fruit-slash","name":"Fruit Slash","arch":"RT","cx":"S","bot":"E","unclear":false}
+    ],
+    "5": [
+      {"id":57,"slug":"timber-tap","name":"Timber Tap","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":59,"slug":"hammer-strike","name":"Hammer Strike","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":61,"slug":"block-hop","name":"Block Hop","arch":"RT","cx":"M","bot":"E","unclear":false},
+      {"id":69,"slug":"wheelie","name":"Wheelie","arch":"RT","cx":"S","bot":"E","unclear":true},
+      {"id":77,"slug":"reel-race","name":"Reel Race","arch":"RT","cx":"S","bot":"E","unclear":true},
+      {"id":80,"slug":"cheese-dash","name":"Cheese Dash","arch":"RT","cx":"M","bot":"E","unclear":false},
+      {"id":82,"slug":"spike-flap","name":"Spike Flap","arch":"RT","cx":"M","bot":"E","unclear":false},
+      {"id":87,"slug":"hoop-flap","name":"Hoop Flap","arch":"RT","cx":"M","bot":"E","unclear":false},
+      {"id":91,"slug":"road-dodge","name":"Road Dodge","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":93,"slug":"stampede","name":"Stampede","arch":"RT","cx":"S","bot":"E","unclear":true}
+    ],
+    "6": [
+      {"id":17,"slug":"track-racers","name":"Track Racers","arch":"RT","cx":"M","bot":"E","unclear":false},
+      {"id":30,"slug":"knife-toss","name":"Knife Toss","arch":"RT","cx":"S","bot":"E","unclear":false},
+      {"id":50,"slug":"bow-rush","name":"Bow Rush","arch":"RT","cx":"M","bot":"E","unclear":false},
+      {"id":78,"slug":"castle-smash","name":"Castle Smash","arch":"RT","cx":"M","bot":"E","unclear":true},
+      {"id":109,"slug":"beat-match","name":"Beat Match","arch":"RT","cx":"M","bot":"E","unclear":false},
+      {"id":21,"slug":"flip-runner","name":"Flip Runner","arch":"RP","cx":"M","bot":"E","unclear":true},
+      {"id":20,"slug":"quick-shot","name":"Quick Shot","arch":"AS","cx":"S","bot":"E","unclear":false},
+      {"id":38,"slug":"spot-kicks","name":"Spot Kicks","arch":"AS","cx":"S","bot":"M","unclear":false},
+      {"id":3,"slug":"snow-fight","name":"Snow Fight","arch":"AS","cx":"M","bot":"M","unclear":false},
+      {"id":18,"slug":"bullseye-bow","name":"Bullseye Bow","arch":"AS","cx":"M","bot":"M","unclear":false}
+    ],
+    "7": [
+      {"id":8,"slug":"putt-shot","name":"Putt Shot","arch":"AS","cx":"M","bot":"M","unclear":false},
+      {"id":11,"slug":"cup-toss","name":"Cup Toss","arch":"AS","cx":"M","bot":"M","unclear":false},
+      {"id":23,"slug":"dart-board","name":"Dart Board","arch":"AS","cx":"M","bot":"M","unclear":false},
+      {"id":44,"slug":"bamboo-slice","name":"Bamboo Slice","arch":"AS","cx":"M","bot":"M","unclear":false},
+      {"id":68,"slug":"sling-puck","name":"Sling Puck","arch":"AS","cx":"M","bot":"M","unclear":false},
+      {"id":75,"slug":"mini-golf","name":"Mini Golf","arch":"AS","cx":"M","bot":"M","unclear":false},
+      {"id":79,"slug":"ten-pin-bowling","name":"Ten Pin Bowling","arch":"AS","cx":"M","bot":"M","unclear":false},
+      {"id":100,"slug":"power-kick-golf","name":"Power Kick Golf","arch":"AS","cx":"M","bot":"M","unclear":false},
+      {"id":60,"slug":"bag-toss","name":"Bag Toss","arch":"AS","cx":"M","bot":"M","unclear":false},
+      {"id":49,"slug":"rocket-barrage","name":"Rocket Barrage","arch":"AS","cx":"M","bot":"M","unclear":true}
+    ],
+    "8": [
+      {"id":24,"slug":"court-hop","name":"Court Hop","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":29,"slug":"spinner-bowl","name":"Spinner Bowl","arch":"RP","cx":"M","bot":"E","unclear":false},
+      {"id":41,"slug":"shield-fleet","name":"Shield Fleet","arch":"RP","cx":"S","bot":"E","unclear":true},
+      {"id":46,"slug":"crab-volley","name":"Crab Volley","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":53,"slug":"crown-chase","name":"Crown Chase","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":54,"slug":"fish-dash","name":"Fish Dash","arch":"RP","cx":"M","bot":"E","unclear":false},
+      {"id":63,"slug":"cracking-ice","name":"Cracking Ice","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":65,"slug":"cab-dash","name":"Cab Dash","arch":"RP","cx":"M","bot":"E","unclear":false},
+      {"id":88,"slug":"spike-grid","name":"Spike Grid","arch":"RP","cx":"M","bot":"E","unclear":false},
+      {"id":107,"slug":"star-catcher","name":"Star Catcher","arch":"RP","cx":"M","bot":"E","unclear":true},
+      {"id":115,"slug":"ice-waddle","name":"Ice Waddle","arch":"RP","cx":"M","bot":"E","unclear":false}
+    ],
+    "9": [
+      {"id":40,"slug":"tank-duel","name":"Tank Duel","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":48,"slug":"cop-and-robber","name":"Cop and Robber","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":51,"slug":"frog-flies","name":"Frog Flies","arch":"RP","cx":"M","bot":"M","unclear":true},
+      {"id":52,"slug":"beetle-ball","name":"Beetle Ball","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":85,"slug":"flow-hoops","name":"Flow Hoops","arch":"RP","cx":"M","bot":"M","unclear":true},
+      {"id":99,"slug":"wobble-stack","name":"Wobble Stack","arch":"RP","cx":"S","bot":"M","unclear":false},
+      {"id":19,"slug":"critter-stack","name":"Critter Stack","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":101,"slug":"brick-rally","name":"Brick Rally","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":102,"slug":"table-tennis","name":"Table Tennis","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":104,"slug":"bumper-arena","name":"Bumper Arena","arch":"RP","cx":"M","bot":"M","unclear":false},
+      {"id":111,"slug":"beach-ball","name":"Beach Ball","arch":"RP","cx":"M","bot":"M","unclear":false}
+    ],
+    "10": [
+      {"id":27,"slug":"flick-soccer","name":"Flick Soccer","arch":"AS","cx":"L","bot":"M","unclear":false},
+      {"id":36,"slug":"pool-8","name":"Pool 8","arch":"AS","cx":"L","bot":"H","unclear":false},
+      {"id":86,"slug":"carrom","name":"Carrom","arch":"AS","cx":"L","bot":"H","unclear":false},
+      {"id":106,"slug":"pinball-duel","name":"Pinball Duel","arch":"RP","cx":"L","bot":"M","unclear":false},
+      {"id":108,"slug":"mini-soccer","name":"Mini Soccer","arch":"RP","cx":"L","bot":"M","unclear":false},
+      {"id":112,"slug":"hoops-duel","name":"Hoops Duel","arch":"RP","cx":"L","bot":"M","unclear":false},
+      {"id":113,"slug":"blade-toss","name":"Blade Toss","arch":"RP","cx":"L","bot":"M","unclear":true},
+      {"id":62,"slug":"rag-kick","name":"Rag Kick","arch":"RP","cx":"L","bot":"M","unclear":false},
+      {"id":66,"slug":"flip-wrestle","name":"Flip Wrestle","arch":"RP","cx":"L","bot":"M","unclear":false},
+      {"id":98,"slug":"car-clash","name":"Car Clash","arch":"RP","cx":"L","bot":"M","unclear":false},
+      {"id":39,"slug":"circuit-cars","name":"Circuit Cars","arch":"RP","cx":"L","bot":"M","unclear":false}
+    ]
+  }
+}
