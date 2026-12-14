@@ -19,8 +19,7 @@ interface ApkBadging {
 /** Parses the `package:` line of `aapt2 dump badging`; "unknown" for anything it cannot read. */
 export function parseBadging(output: string): ApkBadging {
   const line = output.split("\n").find((entry) => entry.startsWith("package:")) ?? "";
-  const read = (key: string): string =>
-    new RegExp(`${key}='([^']*)'`).exec(line)?.[1] || "unknown";
+  const read = (key: string): string => new RegExp(`${key}='([^']*)'`).exec(line)?.[1] || "unknown";
   return {
     packageName: read("name"),
     versionCode: read("versionCode"),

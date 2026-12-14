@@ -40,10 +40,19 @@ const commands = allSteps.flatMap((step) => (step.run ? [step.run] : []));
 
 // Capacitor games are exactly the web games that ship an android/ project.
 const capacitorSlugs = readdirSync(join(ROOT, "apps-games"), { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && existsSync(join(ROOT, "apps-games", entry.name, "android")))
+  .filter(
+    (entry) => entry.isDirectory() && existsSync(join(ROOT, "apps-games", entry.name, "android")),
+  )
   .map((entry) => entry.name)
   .sort();
-const flutterIds = ["ludo", "meme_court", "merge_relay", "pocket_biome", "sixty_second_heist", "snapquest"];
+const flutterIds = [
+  "ludo",
+  "meme_court",
+  "merge_relay",
+  "pocket_biome",
+  "sixty_second_heist",
+  "snapquest",
+] as const;
 
 function caseLabels(script: string, pattern: RegExp): string[] {
   const match = pattern.exec(script);
@@ -57,7 +66,11 @@ test("the game choice is every apps-games project with an android/ dir plus the 
 });
 
 test("the Flutter IDs in the workflow are the Flutter games of the registry", () => {
-  expect(flutterGames().map((game) => game.id).sort()).toEqual([...flutterIds].sort());
+  expect(
+    flutterGames()
+      .map((game) => game.id)
+      .sort(),
+  ).toEqual([...flutterIds].sort());
   expect(flutterGames().every((game) => !isWebGame(game))).toBe(true);
   for (const id of flutterIds) expect(existsSync(join(ROOT, "apps-native/games", id))).toBe(true);
 });
@@ -76,7 +89,9 @@ test("variant is debug, release or both and defaults to both", () => {
   expect(inputs.variant?.type).toBe("choice");
   expect(inputs.variant?.options).toEqual(["debug", "release", "both"]);
   expect(inputs.variant?.default).toBe("both");
-  expect(workflow.jobs.plan?.steps.some((step) => step.run?.includes("Unknown variant"))).toBe(true);
+  expect(workflow.jobs.plan?.steps.some((step) => step.run?.includes("Unknown variant"))).toBe(
+    true,
+  );
 });
 
 test("it is manual only, read-only, serialised per game and every action is pinned by SHA", () => {
@@ -101,7 +116,9 @@ test("only the release path reads signing secrets, and the debug variant never n
     "ANDROID_STORE_PASSWORD",
   ]);
   for (const name of ["capacitor", "flutter"]) {
-    const decode = workflow.jobs[name]?.steps.find((step) => step.name === "Decode release keystore");
+    const decode = workflow.jobs[name]?.steps.find(
+      (step) => step.name === "Decode release keystore",
+    );
     expect(decode?.if).toBe("inputs.variant != 'debug'");
     expect(decode?.run).toContain("exit 1");
     expect(decode?.run).toContain("are not set");
@@ -138,7 +155,7 @@ test("the Capacitor job builds the web app, syncs Android, runs Gradle and signs
   expect(text).toContain("assembleRelease");
   expect(text.indexOf("cap sync")).toBeLessThan(text.indexOf("gradlew"));
   expect(text.indexOf("assembleRelease")).toBeLessThan(text.indexOf("zipalign"));
-  expect(text.indexOf("zipalign")).toBeLessThan(text.indexOf("apksigner\" sign"));
+  expect(text.indexOf("zipalign")).toBeLessThan(text.indexOf('apksigner" sign'));
   const java = job?.steps.find((step) => step.uses?.includes("setup-java"));
   expect(java?.with?.["java-version"]).toBe("21");
 });
