@@ -351,9 +351,6 @@ export async function joinMatch(
   const economyStore = input.bot === undefined ? dependencies.economyStore : undefined;
   const escrow = economyStore ? await economyStore.getEscrow(environment, input.matchId) : null;
   if (escrow && escrow.status === "held") {
-    // Joining a held coin-stake table debits an entry fee: refused while
-    // coin tables are flagged off.
-    assertCoinTablesEnabled(dependencies.economyConfig);
     const { alreadyJoined, seatCount } = await store.read(
       environment,
       async (state) => {
@@ -367,6 +364,10 @@ export async function joinMatch(
       ludoMatchRosterScope(input.matchId),
     );
     if (!alreadyJoined) {
+      // A new seat debits an entry fee: refused while coin tables are
+      // flagged off. An already-seated player's idempotent retry (the
+      // `alreadyJoined` replay above) debits nothing, so it stays allowed.
+      assertCoinTablesEnabled(dependencies.economyConfig);
       const entryFee = Math.floor(escrow.pot / seatCount);
       const attempt = await debitCoinStakeEntry(
         dependencies,

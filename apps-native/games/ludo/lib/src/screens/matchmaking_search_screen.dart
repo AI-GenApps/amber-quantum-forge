@@ -13,6 +13,7 @@ import 'package:share_plus/share_plus.dart' show Share;
 
 import '../automation/ludo_automation.dart';
 import '../net/ludo_online_controller.dart';
+import '../net/ludo_wire_json.dart' show LudoApiException;
 import '../theme/ludo_background_painter.dart';
 import '../theme/ludo_text_styles.dart';
 import '../theme/ludo_theme_tokens.dart';
@@ -21,6 +22,11 @@ import '../widgets/ludo_panel.dart';
 import '../widgets/ludo_searching_indicator.dart' show LudoSearchingIndicator;
 
 const _minTapTarget = 48.0;
+
+/// Shown when the server refuses or ends a coin-table request because coin
+/// tables are switched off (`ludo_coin_tables_disabled`).
+const ludoCoinTablesUnavailableMessage =
+    "Coin tables aren't available right now. Try a free room.";
 
 /// Pushes [MatchmakingSearchScreen] for [wait] and returns the eventual
 /// ready match, or `null` if the search was cancelled or failed.
@@ -85,6 +91,7 @@ class MatchmakingSearchScreen extends StatefulWidget {
 class _MatchmakingSearchScreenState extends State<MatchmakingSearchScreen> {
   bool _cancelling = false;
   bool _failed = false;
+  Object? _failure;
   bool _justCopied = false;
 
   @override
@@ -103,7 +110,10 @@ class _MatchmakingSearchScreenState extends State<MatchmakingSearchScreen> {
       if (userCancelled) {
         Navigator.of(context).pop();
       } else {
-        setState(() => _failed = true);
+        setState(() {
+          _failed = true;
+          _failure = error;
+        });
       }
     }
   }
@@ -200,34 +210,47 @@ class _MatchmakingSearchScreenState extends State<MatchmakingSearchScreen> {
     ),
   ];
 
-  List<Widget> _failedContent(BuildContext context) => [
-    const Icon(Icons.wifi_off_rounded, size: 48, color: LudoThemeTokens.gold),
-    const SizedBox(height: 16),
-    Text(
-      "Couldn't reach the server",
-      style: LudoTextStyles.displaySmall,
-      textAlign: TextAlign.center,
-    ),
-    const SizedBox(height: 8),
-    Text(
-      'Check your connection and try again.',
-      style: LudoTextStyles.body,
-      textAlign: TextAlign.center,
-    ),
-    const SizedBox(height: 24),
-    ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: _minTapTarget),
-      child: SizedBox(
-        width: double.infinity,
-        child: Ludo3dButton(
-          key: const Key('matchmaking-back-button'),
-          semanticLabel: 'Back',
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Back'),
+  List<Widget> _failedContent(BuildContext context) {
+    final failure = _failure;
+    final coinTablesOff =
+        failure is LudoApiException &&
+        failure.code == 'ludo_coin_tables_disabled';
+    return [
+      Icon(
+        coinTablesOff ? Icons.block_rounded : Icons.wifi_off_rounded,
+        size: 48,
+        color: LudoThemeTokens.gold,
+      ),
+      const SizedBox(height: 16),
+      Text(
+        coinTablesOff ? 'Coin tables unavailable' : "Couldn't reach the server",
+        style: LudoTextStyles.displaySmall,
+        textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: 8),
+      Text(
+        coinTablesOff
+            ? ludoCoinTablesUnavailableMessage
+            : 'Check your connection and try again.',
+        key: const Key('matchmaking-failed-message'),
+        style: LudoTextStyles.body,
+        textAlign: TextAlign.center,
+      ),
+      const SizedBox(height: 24),
+      ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: _minTapTarget),
+        child: SizedBox(
+          width: double.infinity,
+          child: Ludo3dButton(
+            key: const Key('matchmaking-back-button'),
+            semanticLabel: 'Back',
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Back'),
+          ),
         ),
       ),
-    ),
-  ];
+    ];
+  }
 }
 
 /// A legible room-code display with copy and native-share affordances

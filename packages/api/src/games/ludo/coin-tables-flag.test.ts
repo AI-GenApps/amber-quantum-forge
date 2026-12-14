@@ -9,7 +9,7 @@ import { EnvironmentGameTokenVerifier, signGameToken } from "../tokens";
 import { getEconomyConfig, LUDO_ECONOMY_CONFIG_V1 } from "./economy-config";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import { LudoCoinTablesDisabledError } from "./errors";
-import { createTicket, sweepMatchmaking } from "./matchmaking-service";
+import { createTicket, getTicket, sweepMatchmaking } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
 import { createRoom, joinRoom } from "./room-service";
 import { createLudoRoutes } from "./routes";
@@ -169,6 +169,73 @@ describe("coinTablesEnabled flag", () => {
       ),
     ).rejects.toBeInstanceOf(LudoCoinTablesDisabledError);
     expect(await balance(economyStore, "guest")).toBe(FEE * 3);
+  });
+
+  it("keeps a seated player's duplicate join retry idempotent with the flag off, while new joins stay blocked", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    for (const subject of ["host", "g1", "g2"]) await fund(economyStore, subject);
+    const created = await createMatch(
+      store,
+      ENV,
+      { subject: "host", mode: "quick", seats: 4, idempotencyKey: "c", coinTier: "low" },
+      "direct",
+      { economyStore, economyConfig: ENABLED },
+    );
+    const matchId = created.matchState.matchId;
+    await joinMatch(
+      store,
+      ENV,
+      { subject: "g1", matchId, idempotencyKey: "j1" },
+      { economyStore, economyConfig: ENABLED },
+    );
+    const g1Balance = await balance(economyStore, "g1");
+    expect(g1Balance).toBeLessThan(FEE * 3);
+
+    // Flag now off (default config): g1's duplicate retry replays, debiting nothing...
+    const retried = await joinMatch(
+      store,
+      ENV,
+      { subject: "g1", matchId, idempotencyKey: "j1" },
+      { economyStore },
+    );
+    expect(retried.matchState.matchId).toBe(matchId);
+    expect(await balance(economyStore, "g1")).toBe(g1Balance);
+
+    // ...while a brand-new join (a new debit) is still refused.
+    await expect(
+      joinMatch(store, ENV, { subject: "g2", matchId, idempotencyKey: "j2" }, { economyStore }),
+    ).rejects.toBeInstanceOf(LudoCoinTablesDisabledError);
+    expect(await balance(economyStore, "g2")).toBe(FEE * 3);
+  });
+
+  it("retires a lone coin-tier ticket (no full group) when the flag is off, leaving free tickets searching", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    await fund(economyStore, "solo");
+    const coin = await createTicket(
+      store,
+      ENV,
+      { subject: "solo", mode: "quick", seatTarget: 2, idempotencyKey: "tc", coinTier: "low" },
+      { economyConfig: ENABLED },
+    );
+    const free = await createTicket(store, ENV, {
+      subject: "freebie",
+      mode: "quick",
+      seatTarget: 4,
+      idempotencyKey: "tf",
+    });
+    const result = await sweepMatchmaking(store, ENV, undefined, { economyStore });
+    expect(result.matched).toBe(0);
+    expect(result.botFilled).toBe(0);
+    expect((await getTicket(store, ENV, "solo", coin.ticket.ticketId)).ticket.status).toBe(
+      "expired",
+    );
+    expect((await getTicket(store, ENV, "freebie", free.ticket.ticketId)).ticket.status).toBe(
+      "searching",
+    );
+    expect(await balance(economyStore, "solo")).toBe(FEE * 3);
+    expect(store.snapshot(ENV).matches).toHaveLength(0);
   });
 
   it("retires a stale coin-tier ticket instead of pairing it when the flag is off", async () => {

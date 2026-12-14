@@ -739,6 +739,66 @@ void main() {
     expect(find.textContaining("Couldn't join that room"), findsNothing);
   });
 
+  testWidgets('joining an old coin room with coin tables off says so', (
+    tester,
+  ) async {
+    final transport = QueueLudoTransport({
+      'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+      'POST session': [jsonResponse(_sessionResponse())],
+      'POST rooms/ABC123/join': [
+        jsonResponse(
+          ludoFixtureError('ludo_coin_tables_disabled', statusCode: 403),
+          statusCode: 403,
+        ),
+      ],
+    });
+    await joinWithError(tester, transport);
+
+    expect(find.text('Join failed'), findsWidgets);
+    expect(find.textContaining("Coin tables aren't available"), findsOneWidget);
+    expect(find.textContaining('Check your connection'), findsNothing);
+  });
+
+  testWidgets('a coin ticket the server retired says coin tables are off', (
+    tester,
+  ) async {
+    final transport = QueueLudoTransport({
+      ..._coinTablesOnWallet(),
+      'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+      'POST session': [jsonResponse(_sessionResponse())],
+      'POST matchmaking/tickets': [
+        jsonResponse({
+          'ticket': _ticketWire(status: 'searching'),
+          'idempotent': false,
+        }),
+      ],
+      'GET matchmaking/tickets/ticket-1': [
+        jsonResponse({'ticket': _ticketWire(status: 'expired')}),
+      ],
+    });
+    final client = _onlineClient(transport);
+    await tester.pumpWidget(
+      _wrap(
+        HomeLobbyScreen(
+          profile: _testProfile(),
+          onlineClient: client,
+          wallet: _walletFor(client),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Online'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('online-setup-coin-tier-mid')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('online-setup-find-match-button')));
+    await _pumpTicks(tester);
+
+    expect(find.byKey(const Key('matchmaking-failed-message')), findsOneWidget);
+    expect(find.textContaining("Coin tables aren't available"), findsOneWidget);
+    expect(find.textContaining('Check your connection'), findsNothing);
+  });
+
   testWidgets('Online with a coin tier queues at that table', (tester) async {
     final transport = QueueLudoTransport({
       ..._coinTablesOnWallet(),

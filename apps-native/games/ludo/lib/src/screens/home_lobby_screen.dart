@@ -476,6 +476,8 @@ const _insufficientBalanceMessage =
 String _roomCreateErrorMessage(Object error) => switch (error) {
   LudoApiException(code: 'ludo_insufficient_balance') =>
     _insufficientBalanceMessage,
+  LudoApiException(code: 'ludo_coin_tables_disabled') =>
+    ludoCoinTablesUnavailableMessage,
   _ => "Couldn't create the room. Check your connection and try again.",
 };
 
@@ -495,6 +497,8 @@ Future<void> _showRoomJoinError(BuildContext context, Object error) async {
           'for a new code.',
     LudoApiException(code: 'ludo_insufficient_balance') =>
       _insufficientBalanceMessage,
+    LudoApiException(code: 'ludo_coin_tables_disabled') =>
+      ludoCoinTablesUnavailableMessage,
     _ => "Couldn't join that room. Check your connection and try again.",
   };
   await _showOnlineErrorDialog(
