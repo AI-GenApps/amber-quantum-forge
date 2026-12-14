@@ -1,0 +1,3 @@
+Checked 3764 files in 843ms. No fixes applied.
+Found 18 warnings.
+Found 1 info.

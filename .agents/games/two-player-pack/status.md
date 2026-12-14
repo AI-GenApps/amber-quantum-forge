@@ -10,10 +10,10 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 2 | mystery-faces | Mystery Faces | 3 | OT | todo |
 | 3 | snow-fight | Snow Fight | 6 | AS | todo |
 | 4 | shape-snap | Shape Snap | 1 | RT | smoke passed |
-| 6 | wall-dash | Wall Dash | 2 | GT | todo |
+| 6 | wall-dash | Wall Dash | 2 | GT | smoke passed |
 | 7 | tri-match | Tri-Match | 3 | RT | todo |
 | 8 | putt-shot | Putt Shot | 7 | AS | todo |
-| 9 | super-tic-tac-toe | Super Tic Tac Toe | 2 | GT | todo |
+| 9 | super-tic-tac-toe | Super Tic Tac Toe | 2 | GT | smoke passed |
 | 10 | dice-sheet | Dice Sheet | 3 | CD | todo |
 | 11 | cup-toss | Cup Toss | 7 | AS | todo |
 | 13 | common-symbol | Common Symbol | 3 | RT | todo |
@@ -42,7 +42,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 42 | sushi-snatch | Sushi Snatch | 4 | RT | todo |
 | 43 | mole-pop | Mole Pop | 4 | RT | todo |
 | 44 | bamboo-slice | Bamboo Slice | 7 | AS | todo |
-| 45 | checkers | Checkers | 2 | GT | todo |
+| 45 | checkers | Checkers | 2 | GT | smoke passed |
 | 46 | crab-volley | Crab Volley | 8 | RP | todo |
 | 47 | gem-snatch | Gem Snatch | 4 | RT | todo |
 | 48 | cop-and-robber | Cop and Robber | 9 | RP | todo |
@@ -52,16 +52,16 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 52 | beetle-ball | Beetle Ball | 9 | RP | todo |
 | 53 | crown-chase | Crown Chase | 8 | RP | todo |
 | 54 | fish-dash | Fish Dash | 8 | RP | todo |
-| 55 | bubble-nim | Bubble Nim | 2 | GT | todo |
+| 55 | bubble-nim | Bubble Nim | 2 | GT | smoke passed |
 | 56 | quick-math | Quick Math | 1 | RT | smoke passed |
 | 57 | timber-tap | Timber Tap | 5 | RT | todo |
-| 58 | mancala | Mancala | 2 | GT | todo |
+| 58 | mancala | Mancala | 2 | GT | smoke passed |
 | 59 | hammer-strike | Hammer Strike | 5 | RT | todo |
 | 60 | bag-toss | Bag Toss | 7 | AS | todo |
 | 61 | block-hop | Block Hop | 5 | RT | todo |
 | 62 | rag-kick | Rag Kick | 10 | RP | todo |
 | 63 | cracking-ice | Cracking Ice | 8 | RP | todo |
-| 64 | dot-bloom | Dot Bloom | 2 | GT | todo |
+| 64 | dot-bloom | Dot Bloom | 2 | GT | smoke passed |
 | 65 | cab-dash | Cab Dash | 8 | RP | todo |
 | 66 | flip-wrestle | Flip Wrestle | 10 | RP | todo |
 | 67 | snakes-ladders | Snakes & Ladders | 1 | CD | smoke passed |
@@ -70,7 +70,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 70 | gobble-gators | Gobble Gators | 4 | RT | todo |
 | 72 | sumo-tap | Sumo Tap | 4 | RT | todo |
 | 73 | air-hockey | Air Hockey | 1 | RP | smoke passed |
-| 74 | chess | Chess | 2 | GT | todo |
+| 74 | chess | Chess | 2 | GT | smoke passed |
 | 75 | mini-golf | Mini Golf | 7 | AS | todo |
 | 76 | splat-race | Splat Race | 4 | RT | todo |
 | 77 | reel-race | Reel Race | 5 | RT | todo |
@@ -80,17 +80,17 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 81 | topping-memory | Topping Memory | 3 | OT | todo |
 | 82 | spike-flap | Spike Flap | 5 | RT | todo |
 | 83 | hot-potato | Hot Potato | 4 | RT | todo |
-| 84 | dots-and-boxes | Dots and Boxes | 2 | GT | todo |
+| 84 | dots-and-boxes | Dots and Boxes | 2 | GT | smoke passed |
 | 85 | flow-hoops | Flow Hoops | 9 | RP | todo |
 | 86 | carrom | Carrom | 10 | AS | todo |
 | 87 | hoop-flap | Hoop Flap | 5 | RT | todo |
 | 88 | spike-grid | Spike Grid | 8 | RP | todo |
 | 89 | dice-sheet-2 | Dice Sheet 2 | 3 | CD | todo |
-| 90 | reversi | Reversi | 2 | GT | todo |
+| 90 | reversi | Reversi | 2 | GT | smoke passed |
 | 91 | road-dodge | Road Dodge | 5 | RT | todo |
 | 92 | shut-the-box | Shut the Box | 3 | CD | todo |
 | 93 | stampede | Stampede | 5 | RT | todo |
-| 96 | fleet-hunt | Fleet Hunt | 2 | GT | todo |
+| 96 | fleet-hunt | Fleet Hunt | 2 | GT | smoke passed |
 | 97 | animal-quiz | Animal Quiz | 3 | OT | todo |
 | 98 | car-clash | Car Clash | 10 | RP | todo |
 | 99 | wobble-stack | Wobble Stack | 9 | RP | todo |
@@ -128,3 +128,24 @@ Rules = `rules/<id>.md` written (B1). Core = `two-player-core/src/games/<id>-<sl
 | 25 | Cannon Duel | AS | yes | yes | yes | yes | pass (60 s) | pass (result) |
 
 Smoke run: 20 of 20 passed in 13.7 minutes (`B4/batch-01-playwright.txt`). The "60 s" rows use scripted inputs that do not play to win (random-ish squares, plain rolls, unguided card flips, uneven bar stops), so a long match is not expected; the per-game unit and render tests cover the full result paths.
+
+## Batch 2 detail (B4, 2026-12-14)
+
+Same columns and terms as the batch 1 table. Smoke = `e2e/batch-02.spec.ts` (drivers in `e2e/batch-02/`): both modes at 390x844 with scripted per-seat touch (each tap held 90 ms), no console error, page error or outside request. Evidence: `.agents/resources/2026-12-14/two-player-pack/b02/B4/` (`batch-02-playwright.txt`, `screenshots/`).
+
+| id | game | arch | rules | core | view | registered | smoke vs Friend | smoke vs Bot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 9 | Super Tic Tac Toe | GT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 45 | Checkers | GT | yes | yes | yes | yes | pass (result; re-run after the top-seat board turn fix, B02-6) | pass (60 s, final round ended; re-run after fix) |
+| 90 | Reversi | GT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 58 | Mancala | GT | yes | yes | yes | yes | pass (60 s, final round ended) | pass (result) |
+| 84 | Dots and Boxes | GT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 55 | Bubble Nim | GT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 64 | Dot Bloom | GT | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 6 | Wall Dash | GT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 74 | Chess | GT | yes | yes | yes | yes | pass (60 s) | pass (result) |
+| 96 | Fleet Hunt | GT | yes | yes | yes | yes | pass (60 s) | pass (result) |
+
+Smoke run: 20 of 20 passed in 14.6 minutes (`B4/batch-02-playwright.txt`). The "60 s" rows ran to the time limit with the game still healthy (the scripted inputs do not play to win, and these games need more moves than fit in a minute at the tap rate); "final round ended" rows were at the round-end banner of the deciding round when the limit hit. The unit and render tests cover the full result paths.
+
+Defect fixed in B4: Super Tic Tac Toe lost the finger id on every per-frame redraw, so a real press and lift never placed a mark (B02-4 in `decisions.md`). The first smoke run, with instant taps, did not show it; held taps did.

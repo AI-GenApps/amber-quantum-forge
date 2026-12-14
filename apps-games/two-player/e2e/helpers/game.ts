@@ -17,6 +17,8 @@ export const slugOf = (gameId: string): string => gameId.replace(/^\d+-/, "");
 /** Home, then the pre-game card of one game. Works for catalog games and the developer sandbox. */
 export const openGame = async (page: Page, gameId: string): Promise<void> => {
   await page.goto("/");
+  // The list renders after the first paint on a cold start, so wait for it before looking.
+  await page.locator("[data-game]").first().waitFor({ timeout: 15_000 });
   const entry = page.locator(`[data-game='${slugOf(gameId)}'] button`);
   if ((await entry.count()) === 0) throw new Error(`no game "${gameId}" on the home screen`);
   await entry.click();

@@ -51,9 +51,22 @@ describe("home screen", () => {
     const { host } = app;
     const listed = () =>
       [...host.querySelectorAll("[data-game]")].map((li) => li.getAttribute("data-game"));
-    expect(listed()).toHaveLength(10);
+    expect(listed()).toHaveLength(20);
     const expected: Record<string, string[]> = {
-      Grid: ["tic-tac-toe", "four-in-a-row"],
+      Grid: [
+        "wall-dash",
+        "super-tic-tac-toe",
+        "tic-tac-toe",
+        "checkers",
+        "bubble-nim",
+        "mancala",
+        "dot-bloom",
+        "chess",
+        "dots-and-boxes",
+        "reversi",
+        "fleet-hunt",
+        "four-in-a-row",
+      ],
       "Cards & dice": ["pair-flip", "snakes-ladders"],
       Physics: ["air-hockey"],
       Reaction: ["shape-snap", "tug-of-war", "rock-paper-scissors", "quick-math"],
