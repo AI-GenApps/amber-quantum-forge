@@ -19,6 +19,7 @@ export interface Run {
   readonly date: string | null;
   readonly moves: readonly Move[];
   readonly state: State;
+  readonly firstChain: number;
   readonly session: Session;
 }
 
@@ -28,8 +29,19 @@ export const startRun = (mode: Mode, seed: number, date: string | null = null): 
   date,
   moves: [],
   state: newGame(seed),
+  firstChain: 0,
   session: freshSession(),
 });
+
+const rebuildBoard = (seed: number, moves: readonly Move[]) => {
+  let state = newGame(seed);
+  let firstChain = 0;
+  for (const move of moves) {
+    state = applyMove(state, move).state;
+    if (firstChain === 0 && state.lastChain >= 2) firstChain = state.lastChain;
+  }
+  return { state, firstChain };
+};
 
 /** Rebuilds a run from its saved seed and moves; null when they do not replay (tampered data). */
 export const restoreRun = (
@@ -41,9 +53,7 @@ export const restoreRun = (
 ): Run | null => {
   const decoded = decodeMoves(encoded);
   if (!decoded.ok || !replay(seed, decoded.moves).valid) return null;
-  let state = newGame(seed);
-  for (const move of decoded.moves) state = applyMove(state, move).state;
-  return { mode, seed, date, moves: decoded.moves, state, session };
+  return { mode, seed, date, moves: decoded.moves, ...rebuildBoard(seed, decoded.moves), session };
 };
 
 export interface DropResult {
@@ -56,7 +66,12 @@ export interface DropResult {
 export const dropInto = (run: Run, column: number): DropResult => {
   const step = applyMove(run.state, column);
   return {
-    run: { ...run, moves: [...run.moves, column], state: step.state },
+    run: {
+      ...run,
+      moves: [...run.moves, column],
+      state: step.state,
+      firstChain: run.firstChain || (step.state.lastChain >= 2 ? step.state.lastChain : 0),
+    },
     before: run.state,
     events: step.events,
   };
@@ -71,12 +86,10 @@ export const canUndo = (run: Run): boolean =>
 /** Takes the last drop back (one step; never a chain). The caller checks `canUndo` first. */
 export const undoRun = (run: Run): Run => {
   const moves = run.moves.slice(0, -1);
-  let state = newGame(run.seed);
-  for (const move of moves) state = applyMove(state, move).state;
   return {
     ...run,
     moves,
-    state,
+    ...rebuildBoard(run.seed, moves),
     session: { undosLeft: run.session.undosLeft - 1, undoneAt: moves.length },
   };
 };

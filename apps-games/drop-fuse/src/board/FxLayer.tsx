@@ -1,23 +1,29 @@
+import { Flare } from "../art/Ember";
 import type { FxItem } from "./player";
-import { tierName } from "./tiers";
+import type { Fx } from "./timeline";
 
-const SPARKS = 8;
-
-function Burst({ tier }: { readonly tier: number }) {
+function Arc({ fx }: { readonly fx: Fx }) {
+  if (!fx.from || fx.col === null || fx.row === null || fx.link < 3) return null;
+  const x = fx.from.col + 0.5;
+  const y = 6.5 - fx.from.row;
+  const endX = fx.col + 0.5;
+  const endY = 6.5 - fx.row;
+  if (x === endX && y === endY) return null;
+  const path = `M${x} ${y} Q${(x + endX) / 2 + 0.45} ${Math.min(y, endY) - 0.45} ${endX} ${endY}`;
   return (
-    <span class="df-burst" style={{ "--bg": `var(--df-t${tier})` }}>
-      <span class="df-burst-ring" />
-      {Array.from({ length: SPARKS }, (_, i) => (
-        <i key={i} style={{ "--a": `${(360 / SPARKS) * i}deg` }} />
-      ))}
-    </span>
+    <svg aria-hidden="true" class="df-arc" viewBox="0 0 5 7">
+      <path d={path} fill="none" stroke="#ffcf78" stroke-width=".035" pathLength="1" />
+    </svg>
   );
 }
 
-/** Original celebration effects: ember rings, rising points, chain and milestone banners. */
 export function FxLayer({ items }: { readonly items: readonly FxItem[] }) {
+  const bursts = items.filter(({ fx }) => fx.kind === "burst").slice(-4);
   return (
     <div class="df-fx" aria-hidden="true">
+      {bursts.map(({ key, fx }) => (
+        <Arc key={key} fx={fx} />
+      ))}
       {items.map(({ key, fx }) => {
         const placed =
           fx.col !== null && fx.row !== null
@@ -27,7 +33,10 @@ export function FxLayer({ items }: { readonly items: readonly FxItem[] }) {
           case "burst":
             return (
               <span key={key} class="df-fx-cell" style={placed}>
-                <Burst tier={fx.tier} />
+                <span class="df-burst-ring" />
+                {fx.link >= 2 && bursts.some((burst) => burst.key === key) ? (
+                  <Flare link={fx.link} />
+                ) : null}
               </span>
             );
           case "points":
@@ -42,21 +51,9 @@ export function FxLayer({ items }: { readonly items: readonly FxItem[] }) {
                 <span class="df-points df-points--over">{fx.text}</span>
               </span>
             );
-          case "chain":
-            return (
-              <span key={key} class="df-banner df-banner--chain">
-                {fx.text}
-              </span>
-            );
-          case "milestone":
-            return (
-              <span key={key} class="df-banner df-banner--milestone">
-                {tierName(fx.tier)}
-              </span>
-            );
           case "win":
             return (
-              <span key={key} class="df-banner df-banner--win">
+              <span key={key} class="df-banner--win">
                 <i />
                 <i />
                 <i />

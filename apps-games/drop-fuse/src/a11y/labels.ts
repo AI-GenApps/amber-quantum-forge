@@ -22,7 +22,11 @@ export const columnLabel = (
 };
 
 /** The sentence a screen reader hears after a move. */
-export const spokenMove = (events: readonly DropFuseEvent[], score: number): string => {
+export const spokenMove = (
+  events: readonly DropFuseEvent[],
+  score: number,
+  record = false,
+): string => {
   const parts: string[] = [];
   for (const event of events) {
     switch (event.type) {
@@ -39,7 +43,7 @@ export const spokenMove = (events: readonly DropFuseEvent[], score: number): str
         );
         break;
       case "chain":
-        parts.push(t("say.chain", { n: event.links }));
+        parts.push(t(record ? "say.chainRecord" : "say.chain", { n: event.links }));
         break;
       case "overflow":
         parts.push(t("say.overflow", { col: event.column + 1 }));

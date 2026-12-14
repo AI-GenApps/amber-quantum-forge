@@ -89,7 +89,9 @@ test("deleting the account removes the cloud copy, and can erase this device too
   await expect(sheet).toContainText("Delete for good?");
   await shot(first, "19-account-delete-step2");
   await sheet.getByRole("button", { name: "Delete my account" }).click();
-  await expect(sheet.getByRole("button", { name: "Delete account" })).toBeVisible();
+  await expect(sheet.locator('[data-account-kind="none"]')).toBeVisible();
+  await expect(sheet.locator("[data-account-working]")).toHaveCount(0);
+  await expect(sheet.getByRole("button", { name: "Delete account" })).toHaveCount(0);
   await sheet.getByRole("button", { name: "Close" }).click();
   await first.page.getByRole("button", { name: "Go back" }).click();
   await expect(first.page.getByText("Best score 0")).toBeVisible();

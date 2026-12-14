@@ -71,6 +71,13 @@ export const createBoardPlayer = (options: PlayerOptions): BoardPlayer => {
     fxTimers.add(handle);
   };
 
+  const clearEffects = (): void => {
+    for (const handle of fxTimers) clearTimeout(handle);
+    fxTimers.clear();
+    const current = view.get();
+    if (current.fx.length) view.set({ ...current, fx: [] });
+  };
+
   const step = (): void => {
     if (running === null) return;
     const { timeline } = running;
@@ -101,6 +108,7 @@ export const createBoardPlayer = (options: PlayerOptions): BoardPlayer => {
     reset(cols) {
       stopTimer();
       running = null;
+      clearEffects();
       const built = restingTiles(cols, nextId);
       rest = built.tiles;
       nextId = built.nextId;
@@ -108,6 +116,7 @@ export const createBoardPlayer = (options: PlayerOptions): BoardPlayer => {
     },
     play(events) {
       finish();
+      clearEffects();
       const timeline = buildTimeline(rest, nextId, events);
       rest = timeline.rest;
       nextId = timeline.nextId;

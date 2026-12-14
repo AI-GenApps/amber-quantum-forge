@@ -27,14 +27,10 @@ export const boardCss = `
 .df-column:focus-visible { outline: 3px solid var(--wg-color-focus); outline-offset: -3px; }
 .df-fx { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
 .df-fx-cell { display: grid; place-items: center; }
-.df-points { position: relative; padding: 1px 7px; border-radius: 999px; background: rgba(21, 10, 40, 0.88); color: #fff; font-family: var(--wg-font-display); font-weight: 800; font-size: 4.4cqw; white-space: nowrap; animation: df-rise 950ms ease-out both; }
+.df-points { position: relative; padding: 1px 7px; border-radius: 999px; background: rgba(21, 10, 40, 0.88); color: #fff; font-family: var(--wg-font-display); font-weight: 800; font-size: 4.4cqw; white-space: nowrap; animation: df-rise 450ms ease-out both; }
 .df-points--over { background: var(--wg-color-danger); color: #1a0b33; }
-.df-burst { position: absolute; inset: 0; }
 .df-burst-ring { position: absolute; inset: 8%; border-radius: 50%; border: 3px solid var(--bg); animation: df-ring 480ms ease-out both; }
-.df-burst i { position: absolute; left: 46%; top: 46%; width: 8%; height: 8%; border-radius: 50%; background: var(--bg); box-shadow: 0 0 6px var(--bg); transform: rotate(var(--a)) translateX(0); animation: df-spark 520ms ease-out both; }
-.df-banner { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 0.15em 0.7em; border-radius: 999px; background: rgba(21, 10, 40, 0.9); border: 2px solid var(--df-ember); color: #fff; font-family: var(--wg-font-display); font-weight: 800; font-size: 9cqw; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; animation: df-banner 1050ms ease-out both; }
-.df-banner--milestone { border-color: var(--wg-color-accent); top: 24%; font-size: 7cqw; }
-.df-banner--win { background: transparent; border: 0; padding: 0; width: 100%; height: 100%; top: 50%; border-radius: 18px; }
+.df-banner--win { position: absolute; inset: 0; }
 .df-banner--win i { position: absolute; inset: 0; border-radius: 18px; border: 4px solid var(--df-ember); animation: df-ring 900ms ease-out both; }
 .df-banner--win i:nth-child(2) { animation-delay: 160ms; border-color: var(--wg-color-accent); }
 .df-banner--win i:nth-child(3) { animation-delay: 320ms; border-color: #fff; }
@@ -43,13 +39,10 @@ export const boardCss = `
 @keyframes df-drop { from { transform: translateY(calc(var(--fall) * -112%)); } }
 @keyframes df-pop { 0% { transform: scale(0.72); } 55% { transform: scale(1.16); filter: brightness(1.35); } 100% { transform: scale(1); } }
 @keyframes df-over { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-8%); } 40% { transform: translateX(8%); } 60% { transform: translateX(-6%); } 80% { transform: translateX(4%); } }
-@keyframes df-rise { 0% { transform: translateY(30%) scale(0.7); opacity: 0; } 20% { opacity: 1; transform: translateY(0) scale(1.05); } 100% { transform: translateY(-120%); opacity: 0; } }
+@keyframes df-rise { 0% { transform: translateY(-65%) scale(0.7); opacity: 0; } 20% { opacity: 1; transform: translateY(-75%) scale(1.05); } 100% { transform: translateY(-120%); opacity: 0; } }
 @keyframes df-ring { 0% { transform: scale(0.4); opacity: 0.9; } 100% { transform: scale(1.7); opacity: 0; } }
-@keyframes df-spark { 0% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateX(520%) scale(0.2); } }
-@keyframes df-banner { 0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.08); opacity: 1; } 75% { opacity: 1; } 100% { transform: translate(-50%, -80%) scale(1); opacity: 0; } }
 :root[data-reduced-motion="true"] .df-tile, :root[data-reduced-motion="true"] .df-tile-body, :root[data-reduced-motion="true"] .df-board, :root[data-reduced-motion="true"] .df-cells i { transition: none; animation: none; }
-:root[data-reduced-motion="true"] .df-points, :root[data-reduced-motion="true"] .df-banner, :root[data-reduced-motion="true"] .df-banner--win i, :root[data-reduced-motion="true"] .df-spinner { animation: none; }
+:root[data-reduced-motion="true"] .df-points, :root[data-reduced-motion="true"] .df-banner--win i, :root[data-reduced-motion="true"] .df-spinner { animation: none; }
 :root[data-reduced-motion="true"] .df-points { transform: translateY(-60%); }
-:root[data-reduced-motion="true"] .df-banner { transform: translate(-50%, -50%); }
-@media (prefers-reduced-motion: reduce) { .df-tile, .df-tile-body, .df-board, .df-cells i, .df-points, .df-banner, .df-banner--win i, .df-spinner, .df-hero-tile { transition: none; animation: none; } }
+@media (prefers-reduced-motion: reduce) { .df-tile, .df-tile-body, .df-board, .df-cells i, .df-points, .df-banner--win i, .df-spinner, .df-hero-tile { transition: none; animation: none; } }
 `;

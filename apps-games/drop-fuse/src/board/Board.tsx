@@ -9,6 +9,7 @@ import { Tile } from "./Tile";
 
 export interface ColumnInfo {
   readonly filled: number;
+  readonly overflows: boolean;
   /** Label suffix for the preview: what a drop here would do. */
   readonly hint: string | null;
 }
@@ -71,6 +72,7 @@ export function Board(props: BoardProps) {
                 class="df-column"
                 data-column={column}
                 data-active={preview === column}
+                data-overflow={info.overflows}
                 disabled={disabled}
                 ref={(element) => {
                   buttons.current[column] = element;

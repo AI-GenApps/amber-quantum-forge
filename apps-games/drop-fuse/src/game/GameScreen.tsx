@@ -1,5 +1,5 @@
 import { COLS } from "@web-games/drop-fuse-core";
-import { IconButton, Screen, useBackInterceptor } from "@web-games/kit";
+import { IconButton, recordGameEvent, Screen, useBackInterceptor } from "@web-games/kit";
 import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
 import { LiveRegion } from "../a11y/LiveRegion";
 import { useApp } from "../app/env";
@@ -9,6 +9,8 @@ import { type KeyAction, stepColumn } from "../board/input";
 import { tierName } from "../board/tiers";
 import { Icon } from "../components/icons";
 import { t } from "../strings";
+import { ChainBadge } from "./ChainBadge";
+import { chainBucket } from "./chain";
 import { GameSheets } from "./GameSheets";
 import { inDanger, previewDrop, previewHint } from "./preview";
 import { QueuePreview } from "./QueuePreview";
@@ -63,7 +65,11 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
   const { state } = run;
   const columns: ColumnInfo[] = state.cols.map((column, index) => {
     const info = previews[index];
-    return { filled: column.length, hint: info ? previewHint(info) : null };
+    return {
+      filled: column.length,
+      overflows: info?.overflows === true,
+      hint: info ? previewHint(info) : null,
+    };
   });
   const active = preview !== null ? previews[preview] : undefined;
   const undoLabel =
@@ -98,7 +104,7 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
           <dt>{t("game.score")}</dt>
           <dd data-testid="score">{state.score}</dd>
         </div>
-        <div class="df-hud-cell">
+        <div class="df-hud-cell" data-highlight={view.fx.some(({ fx }) => fx.kind === "milestone")}>
           <dt>{t("game.bestTier")}</dt>
           <dd data-testid="best-tier">{state.highest > 0 ? tierName(state.highest) : "-"}</dd>
         </div>
@@ -123,6 +129,13 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
         />
         <aside class="df-side">
           <QueuePreview queue={state.queue} />
+          <ChainBadge
+            active={
+              sheet === null && view.fx.some(({ fx }) => fx.kind === "chain") ? game.chain : null
+            }
+            mode={mode}
+            best={state.bestChain}
+          />
           <p class="df-hint" data-testid="preview-hint" aria-hidden="true">
             {active ? previewHint(active) : inDanger(state) ? t("game.dangerNote") : t("game.keys")}
           </p>
@@ -151,6 +164,12 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
         onOpen={setSheet}
         onAgain={() => {
           env.services.runs.startClassic();
+          if (sheet === "result" && game.result) {
+            recordGameEvent("fuse_replay_started", {
+              mode,
+              best_chain: chainBucket(game.result.summary.bestChain),
+            });
+          }
           router.replace("game", { mode: "classic" });
         }}
         onHome={() => router.reset("home")}

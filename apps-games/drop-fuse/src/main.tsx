@@ -1,4 +1,5 @@
 import {
+  configureGamePrivacy,
   createAudioManager,
   createHaptics,
   createLifecycle,
@@ -21,6 +22,7 @@ import { applyPalette } from "./theme/apply";
 import { DEFAULT_PALETTE } from "./theme/palettes";
 import { injectGameStyles } from "./theme/styles";
 
+configureGamePrivacy("drop-fuse");
 injectKitStyles();
 injectGameStyles();
 applyPalette(DEFAULT_PALETTE, systemPrefersReducedMotion());
