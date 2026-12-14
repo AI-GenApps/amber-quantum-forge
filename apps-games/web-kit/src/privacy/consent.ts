@@ -4,6 +4,7 @@ import type { Fields, Stream } from "./stream";
 export function createConsent(game: string, storage: StorageAdapter, stream: Stream) {
   const key = `${game}.usage.v1`;
   let allowed = false;
+  let revision = 0;
   let busy = true;
   let failed = false;
   const listeners = new Set<() => void>();
@@ -14,7 +15,7 @@ export function createConsent(game: string, storage: StorageAdapter, stream: Str
   const ready = storage
     .get(key)
     .then((value) => {
-      if (value === "allow") {
+      if (revision === 0 && value === "allow") {
         stream.enable();
         allowed = true;
       }
@@ -38,8 +39,17 @@ export function createConsent(game: string, storage: StorageAdapter, stream: Str
         listeners.delete(listener);
       };
     },
+    onStorage(event: Pick<StorageEvent, "key" | "newValue">) {
+      if (event.key !== null && event.key !== key) return;
+      if (event.newValue === "allow") return;
+      revision++;
+      allowed = false;
+      stream.disable();
+      notify();
+    },
     async choose(accept: boolean) {
       if (busy) return;
+      const current = revision;
       busy = true;
       failed = false;
       allowed = false;
@@ -48,6 +58,7 @@ export function createConsent(game: string, storage: StorageAdapter, stream: Str
       try {
         if (accept) {
           await storage.set(key, "allow");
+          if (current !== revision) return;
           stream.enable();
           allowed = true;
         } else {
