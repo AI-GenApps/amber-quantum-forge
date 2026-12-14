@@ -35,6 +35,27 @@ describe("per-game gameplay statistics", () => {
     expect(storage.entries.size).toBe(0);
   });
 
+  it("stops other tabs on revocation, including during startup and storage clear", async () => {
+    const storage = createMemoryAdapter({ "hive.usage.v1": "allow" });
+    const stream = sink();
+    const store = createConsent("hive", storage, stream);
+    const revoked = { key: "hive.usage.v1", newValue: null };
+    store.onStorage(revoked);
+    await store.ready;
+    expect(stream.enable).not.toHaveBeenCalled();
+    await store.choose(true);
+    store.onStorage({ key: "other.usage.v1", newValue: null });
+    expect(store.snapshot().allowed).toBe(true);
+    store.onStorage(revoked);
+    store.record("after_revoke", {});
+    expect(store.snapshot().allowed).toBe(false);
+    await store.choose(true);
+    store.onStorage({ key: null, newValue: null });
+    store.record("after_clear", {});
+    expect(stream.send).not.toHaveBeenCalled();
+    expect(store.snapshot().allowed).toBe(false);
+  });
+
   it("defaults to off on corrupt or unavailable storage", async () => {
     const storage = createMemoryAdapter({ "hive.usage.v1": "true" });
     const stream = sink();
