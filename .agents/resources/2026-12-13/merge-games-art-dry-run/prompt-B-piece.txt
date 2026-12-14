@@ -1,0 +1,1 @@
+A single game asset, 1024x1024: one glossy teal rounded-square tile with a small white foam crest on top, soft lighting, clean casual-puzzle game style, centered, no text. Fully TRANSPARENT background (PNG with real alpha channel), no background, no shadow plate.
