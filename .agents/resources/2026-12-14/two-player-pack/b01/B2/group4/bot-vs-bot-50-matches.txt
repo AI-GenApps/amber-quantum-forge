@@ -1,0 +1,9 @@
+33-tic-tac-toe L1v1: 50/50 finished, p1 25 p2 17 draws 8, timeouts 0, errors 0, mean 4.6 rounds / 1804 steps
+37-rock-paper-scissors L1v1: 50/50 finished, p1 25 p2 25 draws 0, timeouts 0, errors 0, mean 4.2 rounds / 2394 steps
+4-shape-snap L1v1: 50/50 finished, p1 28 p2 22 draws 0, timeouts 0, errors 0, mean 2.5 rounds / 4200 steps
+33-tic-tac-toe L2v2: 50/50 finished, p1 20 p2 21 draws 9, timeouts 0, errors 0, mean 4.8 rounds / 2134 steps
+37-rock-paper-scissors L2v2: 50/50 finished, p1 20 p2 30 draws 0, timeouts 0, errors 0, mean 4.1 rounds / 2489 steps
+4-shape-snap L2v2: 50/50 finished, p1 30 p2 20 draws 0, timeouts 0, errors 0, mean 2.4 rounds / 3135 steps
+33-tic-tac-toe L3v3: 50/50 finished, p1 0 p2 0 draws 50, timeouts 0, errors 0, mean 5.0 rounds / 2582 steps
+37-rock-paper-scissors L3v3: 50/50 finished, p1 29 p2 21 draws 0, timeouts 0, errors 0, mean 4.1 rounds / 2406 steps
+4-shape-snap L3v3: 50/50 finished, p1 31 p2 19 draws 0, timeouts 0, errors 0, mean 2.5 rounds / 2685 steps
