@@ -4,13 +4,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { affectedForFiles, detectAffected } from "./affected";
 import { classifyPhysicalDevice } from "./cli";
-import { gameDartDefines, productionIdentityErrors, runAndroidBuild } from "./cli-build";
+import {
+  buildNumberArgs,
+  gameDartDefines,
+  productionIdentityErrors,
+  runAndroidBuild,
+} from "./cli-build";
 import {
   activeIdForEnvironment,
   validateAndroidManifestFeatures,
   validateGameConfigs,
 } from "./config";
 import { validateContent } from "./content";
+import { validatePubspecRelease } from "./metadata";
 import { flutterGames, GAME_REGISTRY, validateGameRegistry } from "./registry";
 import { appDirectory } from "./toolchain";
 
@@ -292,4 +298,35 @@ test("games:build accepts production Android --mode release and reports the keys
   expect(output).toContain("Android release APK signing is unavailable");
   expect(output).not.toContain("production builds use");
   expect(result.exitCode).toBe(2);
+});
+
+test("a build number override reaches flutter build and is validated", () => {
+  const ludo = GAME_REGISTRY.find((game) => game.id === "ludo");
+  expect(ludo).toBeDefined();
+  if (!ludo) return;
+  expect(buildNumberArgs(undefined)).toEqual([]);
+  expect(buildNumberArgs("")).toEqual([]);
+  expect(buildNumberArgs("12")).toEqual(["--build-number", "12"]);
+  expect(() => buildNumberArgs("0")).toThrow("Invalid build number");
+  expect(() => buildNumberArgs("1.5")).toThrow("Invalid build number");
+  const calls: string[][] = [];
+  const record = (_command: string, args: string[]) => {
+    calls.push(args);
+  };
+  runAndroidBuild(ludo, "debug", "debug", record, {}, undefined);
+  runAndroidBuild(ludo, "debug", "debug", record, { GAME_BUILD_NUMBER: "9" });
+  runAndroidBuild(ludo, "debug", "debug", record, { GAME_BUILD_NUMBER: "9" }, "11");
+  expect(calls[0]).not.toContain("--build-number");
+  expect(calls[1]).toEqual(expect.arrayContaining(["--build-number", "9"]));
+  expect(calls[2]).toEqual(expect.arrayContaining(["--build-number", "11"]));
+});
+
+test("ludo registry release matches the pubspec build number", () => {
+  const ludo = GAME_REGISTRY.find((game) => game.id === "ludo");
+  expect(ludo).toBeDefined();
+  if (!ludo) return;
+  const pubspec = readFileSync(join(appDirectory(ludo), "pubspec.yaml"), "utf8");
+  expect(validatePubspecRelease(pubspec, ludo.release.version, ludo.release.buildNumber)).toEqual(
+    [],
+  );
 });

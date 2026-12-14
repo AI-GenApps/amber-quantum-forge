@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+
+# Play Store upload only (fastlane supply). Nothing here builds the app.
+gem "fastlane", "~> 2.226"

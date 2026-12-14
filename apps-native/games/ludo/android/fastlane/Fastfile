@@ -1,0 +1,83 @@
+# Upload the production Ludo Vortex app bundle to Google Play.
+#
+# Run from apps-native/games/ludo/android:
+#   bundle exec fastlane android upload_aab
+#
+# Environment:
+#   PLAY_SERVICE_ACCOUNT_JSON   required. Either the path of the service-account
+#                               key file or the key's JSON text itself.
+#   PLAY_TRACK                  internal (default), alpha, beta, production
+#   PLAY_RELEASE_STATUS         draft (default), completed, inProgress, halted
+#   PLAY_AAB_PATH               default ../build/app/outputs/bundle/release/app-release.aab
+#                               (relative to apps-native/games/ludo/android, so
+#                               apps-native/games/ludo/build/app/outputs/...)
+#   PLAY_VALIDATE_ONLY          "1" checks the upload with Google without applying it
+#
+# Metadata, images, screenshots and changelogs are never uploaded: the store
+# listing is managed in Play Console. The version code must be higher than every
+# earlier upload, so pass a new --build-number to the build each time.
+
+default_platform(:android)
+
+PACKAGE_NAME = "app.w3dev.ludo".freeze
+ANDROID_DIR = File.expand_path("..", __dir__).freeze
+DEFAULT_AAB = "../build/app/outputs/bundle/release/app-release.aab".freeze
+ALLOWED_TRACKS = %w[internal alpha beta production].freeze
+ALLOWED_STATUSES = %w[draft completed inProgress halted].freeze
+
+def env_or(name, fallback)
+  value = ENV[name].to_s.strip
+  value.empty? ? fallback : value
+end
+
+# supply wants the key either as a path or as JSON text; accept both.
+def play_credentials
+  raw = ENV["PLAY_SERVICE_ACCOUNT_JSON"].to_s.strip
+  if raw.empty?
+    UI.user_error!("NOT RUN: PLAY_SERVICE_ACCOUNT_JSON is not set (service-account key path or JSON).")
+  end
+  if raw.start_with?("{")
+    { json_key_data: raw }
+  elsif File.file?(raw)
+    { json_key: raw }
+  else
+    UI.user_error!("NOT RUN: PLAY_SERVICE_ACCOUNT_JSON is neither JSON text nor an existing file.")
+  end
+end
+
+platform :android do
+  desc "Upload the release AAB to a Play track (default: internal, as a draft release)"
+  lane :upload_aab do
+    track = env_or("PLAY_TRACK", "internal")
+    status = env_or("PLAY_RELEASE_STATUS", "draft")
+    aab = File.expand_path(env_or("PLAY_AAB_PATH", DEFAULT_AAB), ANDROID_DIR)
+
+    UI.user_error!("Unsupported PLAY_TRACK '#{track}' (use #{ALLOWED_TRACKS.join(', ')})") unless ALLOWED_TRACKS.include?(track)
+    UI.user_error!("Unsupported PLAY_RELEASE_STATUS '#{status}' (use #{ALLOWED_STATUSES.join(', ')})") unless ALLOWED_STATUSES.include?(status)
+    UI.user_error!("NOT RUN: app bundle not found at #{aab}. Build it first.") unless File.file?(aab)
+
+    upload_to_play_store(
+      package_name: PACKAGE_NAME,
+      track: track,
+      release_status: status,
+      aab: aab,
+      validate_only: env_or("PLAY_VALIDATE_ONLY", "0") == "1",
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      skip_upload_images: true,
+      skip_upload_screenshots: true,
+      skip_upload_changelogs: true,
+      **play_credentials
+    )
+  end
+
+  desc "Check the Play credentials and list the version codes already on the internal track"
+  lane :check_play_access do
+    codes = google_play_track_version_codes(
+      package_name: PACKAGE_NAME,
+      track: env_or("PLAY_TRACK", "internal"),
+      **play_credentials
+    )
+    UI.success("Play access OK. Version codes on the track: #{codes.inspect}")
+  end
+end
