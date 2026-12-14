@@ -1,2 +1,6 @@
-/** The aim kit. Its contents arrive with the engine kits milestone; the subpath is reserved now. */
-export {};
+/** The aim kit: aim maths, trajectory preview, wind, timing bar and bot helpers. Pure TypeScript. */
+export * from "./aim";
+export * from "./bot";
+export * from "./timing";
+export * from "./trajectory";
+export * from "./wind";

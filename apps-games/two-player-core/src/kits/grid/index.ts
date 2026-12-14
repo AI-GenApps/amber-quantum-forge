@@ -1,2 +1,5 @@
-/** The grid kit. Its contents arrive with the engine kits milestone; the subpath is reserved now. */
-export {};
+/** The grid-turn kit: board model, turn controller with minimax bot, tap-to-action picking, demo game. */
+export * from "./board";
+export * from "./game";
+export * from "./selection";
+export * from "./toy";

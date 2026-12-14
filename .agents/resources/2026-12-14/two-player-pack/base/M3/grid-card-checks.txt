@@ -1,0 +1,27 @@
+== core: tsc --noEmit
+exit 0
+== view: tsc --noEmit
+exit 0
+== biome check owned paths
+Checked 37 files in 18ms. No fixes applied.
+exit 0
+== core kit tests (grid, card)
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player-core
+
+
+ Test Files  6 passed (6)
+      Tests  42 passed (42)
+   Start at  09:47:14
+   Duration  564ms (tests 40%, transform 35%, import 23%, worker 2%)
+
+== view kit tests (grid, card, core-imports)
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player
+
+
+ Test Files  6 passed (6)
+      Tests  26 passed (26)
+   Start at  09:47:15
+   Duration  1.63s (tests 49%, environment 29%, import 11%, transform 11%)
+

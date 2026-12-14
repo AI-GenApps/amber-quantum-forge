@@ -1,2 +1,6 @@
-/** The card kit. Its contents arrive with the engine kits milestone; the subpath is reserved now. */
-export {};
+/** The card and dice kit: seeded deck, original pip cards, dice roller, scoresheet, demo game. */
+export * from "./deck";
+export * from "./dice";
+export * from "./pips";
+export * from "./scoresheet";
+export * from "./toy";
