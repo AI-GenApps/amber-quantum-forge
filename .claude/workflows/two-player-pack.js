@@ -552,6 +552,7 @@ Read first: ${KB}/plan.md, the rules files, the finished cores above, ${CORE}/RE
   }
   const smokeSpec = `${APP}/e2e/batch-${pad(n)}.spec.ts`
   M.B4 = {
+    stageExtra: list.flatMap((g) => [coreDir(g), viewDir(g)]),
     id: 'B4',
     phase: 'B4 Register + QA',
     title: 'Register games in the catalog, Playwright smoke per game, knowledge base status',
@@ -595,7 +596,8 @@ function ownedBlock(u, parallel) {
 async function commitMilestone(m, ctx, round, review) {
   const P = m.phase
   const label = `${ctx.tag}:${m.id}`
-  const stagePaths = [...allOwns(m), evidDir(ctx, m)]
+  // stageExtra: paths a fix round may touch beyond the units' own (B4 QA fixes land in this batch's game folders).
+  const stagePaths = [...allOwns(m), ...(m.stageExtra || []), evidDir(ctx, m)]
   const commitPrompt = (attempt) =>
     `In ${ctx.wt}: FIRST run "git log --format='%H %s' -60"; if a commit whose subject is exactly the message below already exists, do nothing else and report committed=true with that sha. Otherwise stage ONLY these paths (and new files under them), skipping any that do not exist: ${stagePaths.join(' ')}. Use "git add -- <paths>". Never stage other paths (test runs may leave noise such as rewritten budgets or next-env files: do not stage those). Then commit with message:\n"${m.commit}"\nRun the commit normally (hooks must run; never --no-verify). If ONLY commitlint rejects the message (e.g. subject-case), lowercase the offending words in the subject, keep the [${EPIC_TAG}/...] tag, and retry once. If the mintlify hook crashes with a missing module, delete $TMPDIR/bunx-*-mintlify@latest and retry once. If any other hook fails, report its output and committed=false. Report the new HEAD sha.${attempt ? `\n(Retry ${attempt} after a hook fix.)` : ''}`
   let commit = await withGitLock(ctx.wt, () => run(commitPrompt(0), { label: `${label} commit`, phase: P, model: 'haiku', effort: 'low', schema: COMMIT_SCHEMA }))
