@@ -2,7 +2,7 @@
 /// AFK coin seat is forfeited instead of bot-filled and the opponent is paid,
 /// a never-connected seat is refunded, server bots are unaffected, and free
 /// play keeps bot-fill / three-miss forfeits.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { coinTierOfMatch, planCoinSettlement } from "./coin-forfeit";
 import type { LudoEnvironment, LudoMatchState } from "./contracts";
 import { FunctionDiceSource } from "./dice";
@@ -13,6 +13,21 @@ import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, getMatchState, joinMatch, processCommand, sweepTimeouts } from "./service";
 import { emptyLudoState, type LudoMatchRow } from "./store";
 import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
+
+// These suites exercise the coin-stake machinery itself (escrow, payout,
+// refund, forfeit), which sits behind the `coinTablesEnabled` flag (off by
+// default for v1). Turn the flag on for the whole file; the flag-off
+// behaviour is covered in `coin-tables-flag.test.ts`.
+vi.mock("./economy-config", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./economy-config")>();
+  return {
+    ...actual,
+    getEconomyConfig: (version?: number) => ({
+      ...actual.getEconomyConfig(version),
+      coinTablesEnabled: true,
+    }),
+  };
+});
 
 const ENVIRONMENT: LudoEnvironment = "debug";
 const LOW = getEconomyConfig().coinTables.low;

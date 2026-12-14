@@ -525,7 +525,7 @@ lives once in `packages/api/src/games/ludo/economy-config.ts`
 
 - **Wallet and ledger** (26a, 26b). `ludo_wallet_transactions` is an append-only
   ledger; `ludo_balances` caches totals. All mutating routes use idempotency keys.
-- **Coin tables** (26c). A match started with a coin tier debits an escrow row in
+- **Coin tables** (26c; off in v1: `coinTablesEnabled=false`). A match started with a coin tier debits an escrow row in
   `ludo_coin_table_escrow`, pays out to the winner and refunds on timeout or
   abandonment (`coin-stake.ts`). Coins are online-only; offline play grants XP but
   never coins.

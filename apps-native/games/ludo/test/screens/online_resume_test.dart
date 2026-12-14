@@ -299,10 +299,10 @@ void main() {
       await _pumpLobby(tester, _client(transport));
 
       expect(find.text('Resume match'), findsOneWidget);
-      expect(
-        find.text('Classic - 2 players - 2000 coin table - Your turn!'),
-        findsOneWidget,
-      );
+      // Coin tables are off (no `coin_tables_enabled` from the server), so
+      // the banner never names a stake.
+      expect(find.text('Classic - 2 players - Your turn!'), findsOneWidget);
+      expect(find.textContaining('coin'), findsNothing);
       expect(find.bySemanticsIdentifier(ludoResumeMatchId), findsOneWidget);
 
       await tester.tap(find.byKey(const Key('lobby-online-resume')));
@@ -356,7 +356,7 @@ void main() {
 
       expect(find.text('Resume match'), findsOneWidget);
       expect(
-        find.text('Classic - 2 players - Free table - Match in progress'),
+        find.text('Classic - 2 players - Match in progress'),
         findsOneWidget,
       );
     });

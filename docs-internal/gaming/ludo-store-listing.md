@@ -22,7 +22,7 @@ are not live in the submitted build.
 | Target audience | 13+, not child-directed |
 | Privacy policy URL | `<TBD, hosted in task 29>` ([draft](ludo-privacy-policy.md)) |
 | Data safety | [`ludo-data-safety.md`](ludo-data-safety.md) |
-| Content rating | [`ludo-content-rating.md`](ludo-content-rating.md) (simulated gambling: Yes; virtual currency never cashable) |
+| Content rating | [`ludo-content-rating.md`](ludo-content-rating.md) (simulated gambling: No for v1, coin tables flagged off; virtual currency never cashable) |
 
 ## Listing text (draft, task 27)
 
@@ -72,7 +72,6 @@ PROGRESS AND REWARDS
 - Earn XP from every match and level up.
 - Collect coins and diamonds, claim daily rewards, and unlock dice, token and board themes.
 - Watch an optional rewarded video for a bonus. We never force ads on you.
-- Coin tables use virtual coins that have no cash value and cannot be cashed out. [COIN TABLES]
 
 FAIR PLAY
 - Online dice rolls and moves are decided and checked on our servers. [ONLINE]
@@ -85,7 +84,8 @@ Edit rules for the operator filling this in (task 29):
 
 - Delete every line tagged `[ONLINE]` (and the "Online" and "Play with
   Friends" bullets) if the submitted build does not have online play live.
-  Delete the `[COIN TABLES]` line if coin tables are not in the build.
+  Coin tables are not in the v1 build (server flag `coinTablesEnabled` is off), so the copy has no
+  coin-table line. Do not add one.
   Remove the tags themselves before pasting; they are not store text.
 - Do not add the names of other games or brands, and do not claim real money,
   cash prizes or rewards you can withdraw.
@@ -102,9 +102,11 @@ Edit rules for the operator filling this in (task 29):
 - State that the app contains in-app purchases and optional rewarded ads
   (Play shows the labels automatically; the description must not contradict
   them).
-- If the coin tables are in the submitted build, say plainly: "Coin tables use
-  virtual coins that have no cash value and cannot be cashed out." Never use
-  "win real money", "cash prizes" or similar.
+- Coin tables are not in the v1 build, so do not mention them. Only if the flag
+  `coinTablesEnabled` is ever enabled (after the content rating is re-answered
+  with simulated gambling Yes), add this line to PROGRESS AND REWARDS and say
+  plainly: "Coin tables use virtual coins that have no cash value and cannot
+  be cashed out." Never use "win real money", "cash prizes" or similar.
 - Do not use competitor trademarks in the name, description or keywords.
 - No claim about online play until online is live in the submitted build.
 

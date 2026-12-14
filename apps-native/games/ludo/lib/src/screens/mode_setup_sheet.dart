@@ -469,7 +469,6 @@ class _OnlineModeSetupSheetState extends State<OnlineModeSetupSheet> {
                   onSelectionChanged: (selection) =>
                       setState(() => _playerCount = selection.first),
                 ),
-                const SizedBox(height: 16),
                 LudoCoinTierSelector(
                   keyPrefix: 'online-setup',
                   playerCount: _playerCount,
@@ -504,6 +503,8 @@ class _OnlineModeSetupSheetState extends State<OnlineModeSetupSheet> {
 /// it) — then free play, rather than a request the server will reject.
 LudoCoinTier? _affordableTier(LudoCoinTier? selected, LudoWalletState? wallet) {
   if (selected == null) return null;
+  // Coin tables flagged off (or unknown): always free play.
+  if (wallet == null || !wallet.coinTablesEnabled) return null;
   return _canAfford(selected, wallet) ? selected : null;
 }
 
@@ -552,7 +553,9 @@ class LudoCoinTierSelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wallet = this.wallet;
-    if (wallet == null) return _build(context);
+    // No wallet means the server flag is unknown: hide the picker (free play
+    // only). Otherwise rebuild when a wallet refresh flips the flag.
+    if (wallet == null) return const SizedBox.shrink();
     return ListenableBuilder(
       listenable: wallet,
       builder: (context, _) => _build(context),
@@ -561,8 +564,11 @@ class LudoCoinTierSelector extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final wallet = this.wallet;
+    if (wallet == null || !wallet.coinTablesEnabled) {
+      return const SizedBox.shrink();
+    }
     final effective = _affordableTier(selected, wallet);
-    final knownCoins = wallet != null && wallet.hasSynced ? wallet.coins : null;
+    final knownCoins = wallet.hasSynced ? wallet.coins : null;
     final caption = effective == null
         ? 'Free play: no coins at stake.'
         : 'Entry fee ${effective.entryFee} coins. ${playerCount == 2 ? 'Winner takes 95% of the pot.' : '1st takes 70% and 2nd 25% of the pot.'}';
@@ -570,6 +576,7 @@ class LudoCoinTierSelector extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
+        const SizedBox(height: 16),
         Text('Table', style: LudoTextStyles.bodyStrong),
         const SizedBox(height: 8),
         Wrap(
@@ -795,7 +802,6 @@ class _FriendsSetupSheetState extends State<FriendsSetupSheet> {
       onSelectionChanged: (selection) =>
           setState(() => _playerCount = selection.first),
     ),
-    const SizedBox(height: 16),
     LudoCoinTierSelector(
       keyPrefix: 'friends-setup',
       playerCount: _playerCount,

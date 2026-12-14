@@ -129,7 +129,7 @@ forfeited (in a 2-seat match the other seat then wins). The other seats' misses
 count too, so let them act between calls (for example with `play --until
 turns:1`) if a specific seat must be the one that forfeits. Free
 matchmaking-origin seats are bot-filled instead of forfeited. Coin-table seats
-of any origin forfeit, and a coin seat that never rolled forfeits on its first
+(off in v1: `coinTablesEnabled=false`) of any origin forfeit, and a coin seat that never rolled forfeits on its first
 miss (and is refunded). Check progress with
 `match show <matchId> --admin`.
 

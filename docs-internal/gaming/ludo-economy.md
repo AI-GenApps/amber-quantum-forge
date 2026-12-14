@@ -218,6 +218,12 @@ farming).
 
 ## Online coin-stake tables
 
+> **v1 status (2026-12-14): disabled.** The tables below sit behind the economy-config feature flag
+> `coinTablesEnabled` (default `false`). While it is off the server rejects every coin-tier room, ticket and
+> entry-fee debit with 403 `ludo_coin_tables_disabled`, and the app shows no tier picker or entry-fee/pot copy,
+> so no coins are wagered. Settlement code is kept for later. Enabling it requires re-answering the Play content
+> rating first; see [`ludo-content-rating.md`](ludo-content-rating.md).
+
 5% rake on every tier. Percentages below apply to the **gross pot**
 (`entryFee × playerCount`), with the rake netted out separately — not to
 the pot remaining after rake. Field names in

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LudoEnvironment } from "./contracts";
 import { getEconomyConfig } from "./economy-config";
 import { InMemoryLudoEconomyStore } from "./economy-store";
@@ -23,6 +23,21 @@ import {
 } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
 import type { LudoLockResult, LudoState, LudoStore } from "./store";
+
+// These suites exercise the coin-stake machinery itself (escrow, payout,
+// refund, forfeit), which sits behind the `coinTablesEnabled` flag (off by
+// default for v1). Turn the flag on for the whole file; the flag-off
+// behaviour is covered in `coin-tables-flag.test.ts`.
+vi.mock("./economy-config", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./economy-config")>();
+  return {
+    ...actual,
+    getEconomyConfig: (version?: number) => ({
+      ...actual.getEconomyConfig(version),
+      coinTablesEnabled: true,
+    }),
+  };
+});
 
 const ENVIRONMENT: LudoEnvironment = "debug";
 const ENV_VAR = "LUDO_MATCHMAKING_BOT_FILL_SECONDS";

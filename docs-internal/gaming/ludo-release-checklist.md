@@ -331,7 +331,7 @@ None of these is done. Each row stays `unverified` until you attach evidence.
 | Privacy policy hosted at a public URL | unverified | URL; source draft [privacy policy](ludo-privacy-policy) |
 | Account and data deletion request path and URL | unverified, not built | URL and in-app entry; required by Play Data Safety |
 | Play Data Safety form | unverified | Screenshot of the submitted form from [data safety](ludo-data-safety) (purchase history, advertising id, account, crash data) |
-| Content rating questionnaire | unverified | Outcome, answering **simulated gambling: Yes** and that coins and diamonds are never redeemable ([content rating](ludo-content-rating)) |
+| Content rating questionnaire | unverified | Outcome, answering **simulated gambling: No** (coin tables flagged off) and that coins and diamonds are never redeemable ([content rating](ludo-content-rating)). Also confirm `coinTablesEnabled` is false in the deployed API (the wallet response reports `coin_tables_enabled: false`) |
 | Store listing text and assets | unverified | Title, short and full description from [store listing](ludo-store-listing); screenshots, feature graphic and icon still to be produced |
 | Target audience | unverified | 13+, not child-directed |
 | Trademark clearance for "Ludo Vortex" | unverified | Search results (India TMR, USPTO, WIPO) |

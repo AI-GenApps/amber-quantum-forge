@@ -113,7 +113,7 @@ void main() {
     expect(result!.seats[1].botDifficulty, 'hard');
   });
 
-  group('coin-table selector (ludo-e2e S11)', () {
+  group('coin-table selector (ludo-e2e S11, coinTablesEnabled on)', () {
     tearDown(() => ludoAutomationEnabledOverride = null);
 
     /// Opens [open] from a button and returns whatever the sheet pops.
@@ -143,11 +143,18 @@ void main() {
       };
     }
 
-    Future<LudoWalletState> syncedWallet(int coins) async {
+    Future<LudoWalletState> syncedWallet(
+      int coins, {
+      bool coinTablesEnabled = true,
+    }) async {
       final store = StoreHarness.create(
         script: {
           'GET wallet': [
-            jsonResponse({'coins': coins, 'diamonds': 0}),
+            jsonResponse({
+              'coins': coins,
+              'diamonds': 0,
+              'coin_tables_enabled': coinTablesEnabled,
+            }),
           ],
         },
       );
@@ -159,9 +166,13 @@ void main() {
     testWidgets('Online sheet defaults to free play (no coin tier)', (
       tester,
     ) async {
+      final wallet = await syncedWallet(100000);
       LudoOnlineSetupChoice? choice;
       await harness(tester, (context) async {
-        return choice = await OnlineModeSetupSheet.show(context);
+        return choice = await OnlineModeSetupSheet.show(
+          context,
+          wallet: wallet,
+        );
       })();
       for (final id in ['free', 'low', 'mid', 'high']) {
         expect(
@@ -178,9 +189,13 @@ void main() {
     });
 
     testWidgets('Online sheet returns the chosen tier', (tester) async {
+      final wallet = await syncedWallet(100000);
       LudoOnlineSetupChoice? choice;
       await harness(tester, (context) async {
-        return choice = await OnlineModeSetupSheet.show(context);
+        return choice = await OnlineModeSetupSheet.show(
+          context,
+          wallet: wallet,
+        );
       })();
       await tester.tap(find.byKey(const Key('online-setup-coin-tier-low')));
       await tester.pumpAndSettle();
@@ -191,8 +206,9 @@ void main() {
     });
 
     testWidgets('payout caption follows the seat count', (tester) async {
+      final wallet = await syncedWallet(100000);
       await harness(tester, (context) async {
-        return OnlineModeSetupSheet.show(context);
+        return OnlineModeSetupSheet.show(context, wallet: wallet);
       })();
       await tester.tap(find.byKey(const Key('online-setup-coin-tier-low')));
       await tester.pumpAndSettle();
@@ -235,28 +251,40 @@ void main() {
       expect(choice!.coinTier, isNull);
     });
 
-    testWidgets('an unsynced wallet leaves every tier enabled', (tester) async {
-      final store = StoreHarness.create();
+    testWidgets('a wallet that flips the flag on after the sheet opened '
+        'reveals the picker', (tester) async {
+      // The lobby opens the sheet while `wallet.refresh()` is still in
+      // flight: the picker must follow the flag, not the initial snapshot.
+      final store = StoreHarness.create(
+        script: {
+          'GET wallet': [
+            jsonResponse({
+              'coins': 5000,
+              'diamonds': 0,
+              'coin_tables_enabled': true,
+            }),
+          ],
+        },
+      );
       await harness(tester, (context) async {
         return OnlineModeSetupSheet.show(context, wallet: store.wallet);
       })();
-      for (final id in ['free', 'low', 'mid', 'high']) {
-        expect(
-          tester
-              .widget<ChoiceChip>(find.byKey(Key('online-setup-coin-tier-$id')))
-              .onSelected,
-          isNotNull,
-          reason: id,
-        );
-      }
+      expect(find.byKey(const Key('online-setup-coin-tier-low')), findsNothing);
+      await store.wallet.refresh();
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(const Key('online-setup-coin-tier-low')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('each tier exposes a stable automation identifier and an '
         'accessible label', (tester) async {
       ludoAutomationEnabledOverride = true;
       final semantics = tester.ensureSemantics();
+      final wallet = await syncedWallet(100000);
       await harness(tester, (context) async {
-        return OnlineModeSetupSheet.show(context);
+        return OnlineModeSetupSheet.show(context, wallet: wallet);
       })();
       for (final id in ['free', 'low', 'mid', 'high']) {
         expect(
@@ -273,9 +301,10 @@ void main() {
     });
 
     testWidgets('Friends Create tab returns the chosen tier', (tester) async {
+      final wallet = await syncedWallet(100000);
       LudoFriendsChoice? choice;
       await harness(tester, (context) async {
-        return choice = await FriendsSetupSheet.show(context);
+        return choice = await FriendsSetupSheet.show(context, wallet: wallet);
       })();
       await tester.tap(find.text('2'));
       await tester.pumpAndSettle();
@@ -290,10 +319,106 @@ void main() {
     });
 
     testWidgets('Friends Create tab defaults to a free room', (tester) async {
+      final wallet = await syncedWallet(100000);
       LudoFriendsChoice? choice;
       await harness(tester, (context) async {
-        return choice = await FriendsSetupSheet.show(context);
+        return choice = await FriendsSetupSheet.show(context, wallet: wallet);
       })();
+      await tester.tap(find.byKey(const Key('friends-setup-create-button')));
+      await tester.pumpAndSettle();
+      expect((choice! as LudoFriendsCreateChoice).coinTier, isNull);
+    });
+  });
+  group('coin tables flagged off (v1 default)', () {
+    Future<LudoWalletState> wallet({
+      Map<String, Object?> extra = const {},
+    }) async {
+      final store = StoreHarness.create(
+        script: {
+          'GET wallet': [
+            jsonResponse({'coins': 100000, 'diamonds': 0, ...extra}),
+          ],
+        },
+      );
+      await store.wallet.refresh();
+      expect(store.wallet.hasSynced, isTrue);
+      return store.wallet;
+    }
+
+    Future<void> open(
+      WidgetTester tester,
+      Future<Object?> Function(BuildContext context) show,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () => show(context),
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    void expectNoCoinTableUi(WidgetTester tester, String prefix) {
+      for (final id in ['free', 'low', 'mid', 'high']) {
+        expect(find.byKey(Key('$prefix-coin-tier-$id')), findsNothing);
+      }
+      expect(find.byKey(Key('$prefix-coin-tier-caption')), findsNothing);
+      expect(find.text('Table'), findsNothing);
+      expect(find.textContaining('Entry fee'), findsNothing);
+      expect(find.textContaining('pot'), findsNothing);
+      expect(find.textContaining('coin'), findsNothing);
+    }
+
+    testWidgets('LudoWalletState reads the flag as false when the server '
+        'omits it', (tester) async {
+      expect((await wallet()).coinTablesEnabled, isFalse);
+    });
+
+    testWidgets('LudoWalletState reads an explicit false', (tester) async {
+      expect(
+        (await wallet(extra: {'coin_tables_enabled': false})).coinTablesEnabled,
+        isFalse,
+      );
+    });
+
+    testWidgets('Online sheet hides the tier picker and returns free play', (
+      tester,
+    ) async {
+      final synced = await wallet(extra: {'coin_tables_enabled': false});
+      LudoOnlineSetupChoice? choice;
+      await open(tester, (context) async {
+        return choice = await OnlineModeSetupSheet.show(
+          context,
+          wallet: synced,
+        );
+      });
+      expectNoCoinTableUi(tester, 'online-setup');
+      await tester.tap(find.byKey(const Key('online-setup-find-match-button')));
+      await tester.pumpAndSettle();
+      expect(choice, isNotNull);
+      expect(choice!.coinTier, isNull);
+    });
+
+    testWidgets('Online sheet hides the picker with no wallet at all', (
+      tester,
+    ) async {
+      await open(tester, (context) => OnlineModeSetupSheet.show(context));
+      expectNoCoinTableUi(tester, 'online-setup');
+    });
+
+    testWidgets('Friends Create tab hides the picker and creates a free '
+        'room', (tester) async {
+      final synced = await wallet();
+      LudoFriendsChoice? choice;
+      await open(tester, (context) async {
+        return choice = await FriendsSetupSheet.show(context, wallet: synced);
+      });
+      expectNoCoinTableUi(tester, 'friends-setup');
       await tester.tap(find.byKey(const Key('friends-setup-create-button')));
       await tester.pumpAndSettle();
       expect((choice! as LudoFriendsCreateChoice).coinTier, isNull);

@@ -16,6 +16,7 @@
 import { randomUUID } from "node:crypto";
 import { coinTierOfMatch } from "./coin-forfeit";
 import {
+  assertCoinTablesEnabled,
   type CoinStakeTerms,
   debitCoinStakeEntry,
   discardUnescrowedMatch,
@@ -363,6 +364,10 @@ export async function joinMatch(
       ludoMatchRosterScope(input.matchId),
     );
     if (!alreadyJoined) {
+      // A new seat debits an entry fee: refused while coin tables are
+      // flagged off. An already-seated player's idempotent retry (the
+      // `alreadyJoined` replay above) debits nothing, so it stays allowed.
+      assertCoinTablesEnabled(dependencies.economyConfig);
       const entryFee = Math.floor(escrow.pot / seatCount);
       const attempt = await debitCoinStakeEntry(
         dependencies,

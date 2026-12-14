@@ -51,7 +51,7 @@ describe("Ludo wallet/profile/inventory routes", () => {
       headers: authHeaders(gameToken),
     });
     expect(wallet.status).toBe(200);
-    expect(await wallet.json()).toEqual({ coins: 0, diamonds: 0 });
+    expect(await wallet.json()).toEqual({ coins: 0, diamonds: 0, coin_tables_enabled: false });
 
     const profile = await app.request("/games/ludo/debug/profile", {
       headers: authHeaders(gameToken),

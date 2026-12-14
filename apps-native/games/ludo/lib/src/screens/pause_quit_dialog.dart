@@ -31,7 +31,12 @@ import 'settings_screen.dart';
 const _minTapTarget = 48.0;
 
 /// What Quit costs in an online match.
-const ludoQuitForfeitWarning =
+const ludoQuitForfeitWarning = 'Quitting forfeits this online match.';
+
+/// The warning when the server allows coin tables: the forfeited match may
+/// have been a staked one. Never shown while coin tables are flagged off
+/// (v1), so a free match's quit dialog never mentions staked coins.
+const ludoQuitForfeitStakedWarning =
     'Quitting forfeits this online match. Any coins you staked on it are lost.';
 
 /// Shows the pause/quit dialog. Returns once the dialog is dismissed
@@ -261,7 +266,9 @@ class PauseQuitDialog extends StatelessWidget {
             const SizedBox(height: LudoThemeTokens.spaceSm),
             if (forfeitsOnQuit) ...[
               Text(
-                ludoQuitForfeitWarning,
+                wallet?.coinTablesEnabled == true
+                    ? ludoQuitForfeitStakedWarning
+                    : ludoQuitForfeitWarning,
                 key: const Key('pause-dialog-forfeit-warning'),
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,

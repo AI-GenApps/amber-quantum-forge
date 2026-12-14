@@ -13,9 +13,11 @@
 /// bot players and starts the match immediately.
 import { createHash, randomUUID } from "node:crypto";
 import { LUDO_BOT_SUBJECT_PREFIX } from "./bot-mover";
+import { assertCoinTablesEnabled } from "./coin-stake";
 import type { LudoEnvironment, LudoMatchmakingTicket, LudoMode } from "./contracts";
-import type { LudoCoinTableTier } from "./economy-config";
+import { getEconomyConfig, type LudoCoinTableTier, type LudoEconomyConfig } from "./economy-config";
 import {
+  LudoCoinTablesDisabledError,
   LudoIdempotencyConflictError,
   LudoInsufficientBalanceError,
   LudoTicketForbiddenError,
@@ -113,7 +115,12 @@ export async function createTicket(
   store: LudoStore,
   environment: LudoEnvironment,
   input: CreateTicketInput,
+  options: { economyConfig?: LudoEconomyConfig } = {},
 ): Promise<CreateTicketResult> {
+  // A coin-tier ticket can only ever end in an entry-fee debit, so it is
+  // refused up front while coin tables are flagged off (free tickets are
+  // untouched).
+  if (input.coinTier) assertCoinTablesEnabled(options.economyConfig);
   const ticketId = ticketIdForIdempotencyKey(input.subject, input.idempotencyKey);
   return store.transact(
     environment,
@@ -416,10 +423,35 @@ async function sweepMatchmakingLocked(
     LUDO_NO_MATCH_SCOPE,
   );
 
+  // With coin tables flagged off, no queued coin-tier ticket can ever be
+  // formed (and coin groups are never bot-filled, so a lone or partial one
+  // would otherwise sit `searching` forever while the client keeps polling).
+  // Retire every one, whatever its group size, so the client sees it end.
+  const coinTablesEnabled = (dependencies.economyConfig ?? getEconomyConfig()).coinTablesEnabled;
+  let retiredCoinTickets = 0;
+  const formable: LudoMatchmakingTicketRow[] = [];
+  for (const ticket of candidates) {
+    if (!coinTablesEnabled && ticket.coinTier !== null) {
+      await retireTicket(store, environment, ticket.ticketId);
+      retiredCoinTickets += 1;
+    } else {
+      formable.push(ticket);
+    }
+  }
+  if (retiredCoinTickets > 0) {
+    console.error(
+      JSON.stringify({
+        event: "ludo_matchmaking_coin_tickets_retired",
+        environment,
+        count: retiredCoinTickets,
+      }),
+    );
+  }
+
   // Grouped by (mode, seatTarget, coinTier) so a coin-stake ticket is never
   // FIFO-matched against a free-play one, or against a different tier.
   const groups = new Map<string, LudoMatchmakingTicketRow[]>();
-  for (const ticket of candidates) {
+  for (const ticket of formable) {
     const key = groupKeyOf(ticket);
     const list = groups.get(key);
     if (list) list.push(ticket);
@@ -446,6 +478,9 @@ async function sweepMatchmakingLocked(
       const stepError = error instanceof FormMatchStepError ? error : null;
       const cause = stepError ? stepError.cause : error;
       const insufficient = cause instanceof LudoInsufficientBalanceError;
+      // A still-queued coin-tier ticket (created while the flag was on)
+      // can never be formed once tables are disabled: retire the whole group.
+      const disabled = cause instanceof LudoCoinTablesDisabledError;
       console.error(
         JSON.stringify({
           event: "ludo_matchmaking_form_failed",
@@ -455,11 +490,14 @@ async function sweepMatchmakingLocked(
           coin_tier: tickets[0]?.coinTier ?? null,
           name: cause instanceof Error ? cause.name : typeof cause,
           message: (cause instanceof Error ? cause.message : String(cause)).slice(0, 500),
-          ticket_retired: insufficient && stepError !== null,
+          ticket_retired: (insufficient && stepError !== null) || disabled,
         }),
       );
       if (insufficient && stepError) {
         await retireTicket(store, environment, stepError.ticketId);
+      }
+      if (disabled) {
+        for (const ticket of tickets) await retireTicket(store, environment, ticket.ticketId);
       }
       return false;
     }

@@ -30,6 +30,7 @@ export type LudoErrorCode =
   | "ludo_daily_reward_invalid"
   | "ludo_insufficient_balance"
   | "ludo_coin_tier_invalid"
+  | "ludo_coin_tables_disabled"
   | "ludo_purchase_invalid"
   | "ludo_item_not_found"
   | "ludo_item_already_owned"
@@ -281,6 +282,20 @@ export class LudoInsufficientBalanceError extends LudoCommandError {
 export class LudoCoinTierInvalidError extends LudoCommandError {
   constructor(tier: string) {
     super(422, "ludo_coin_tier_invalid", `Unknown coin table tier: ${tier}`);
+  }
+}
+
+/** A request would stake coins on a match (coin-tier room, matchmaking
+ * ticket, or entry-fee debit) while the `coinTablesEnabled` feature flag in
+ * the economy config is off. Nothing is created or debited. Free play is
+ * unaffected: retry without `coin_tier`. */
+export class LudoCoinTablesDisabledError extends LudoCommandError {
+  constructor() {
+    super(
+      403,
+      "ludo_coin_tables_disabled",
+      "Coin tables are not available; play a free match instead",
+    );
   }
 }
 

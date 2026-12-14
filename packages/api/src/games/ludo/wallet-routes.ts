@@ -83,7 +83,13 @@ export function registerLudoWalletRoutes(
       economyStore.getBalance(environment, auth.session.subject, "coins"),
       economyStore.getBalance(environment, auth.session.subject, "diamonds"),
     ]);
-    return c.json({ coins, diamonds }, 200);
+    // `coin_tables_enabled` is the server-authoritative feature flag for
+    // online coin-stake tables (economy config `coinTablesEnabled`); the
+    // client hides the tier picker unless it is exactly `true`.
+    return c.json(
+      { coins, diamonds, coin_tables_enabled: getEconomyConfig().coinTablesEnabled },
+      200,
+    );
   });
 
   routes.get("/:environment/profile", async (c) => {

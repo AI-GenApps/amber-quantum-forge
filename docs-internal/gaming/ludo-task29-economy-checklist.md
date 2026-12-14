@@ -33,7 +33,7 @@ the edits below.
 - [ ] Complete the Data Safety form with the purchase history, advertising ID
   (collected and shared, Advertising) and account disclosures from
   [`ludo-data-safety.md`](ludo-data-safety.md), and answer the content rating
-  questionnaire with **simulated gambling: Yes** and the statement that coins
+  questionnaire with **simulated gambling: No** for v1 (coin tables are flagged off, `coinTablesEnabled=false`) and the statement that coins
   and diamonds are never redeemable for real money
   ([`ludo-content-rating.md`](ludo-content-rating.md)).
 - [ ] On the physical device, verify one real sandbox purchase (a coin pack

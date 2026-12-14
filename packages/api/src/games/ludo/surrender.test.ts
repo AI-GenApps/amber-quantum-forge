@@ -3,7 +3,7 @@
 /// ends with the other seat winning, a 3-4 seat match plays on without the
 /// quitter, a coin stake is never paid back, and the state rebuilt from the
 /// event log always matches the one that was played.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { listActiveMatches } from "./active-matches";
 import type { LudoEnvironment, LudoMatchState, LudoMode } from "./contracts";
 import { FunctionDiceSource, type LudoDiceSource } from "./dice";
@@ -16,6 +16,21 @@ import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, getMatchState, joinMatch, processCommand, sweepTimeouts } from "./service";
 import type { LudoMatchRow } from "./store";
 import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
+
+// These suites exercise the coin-stake machinery itself (escrow, payout,
+// refund, forfeit), which sits behind the `coinTablesEnabled` flag (off by
+// default for v1). Turn the flag on for the whole file; the flag-off
+// behaviour is covered in `coin-tables-flag.test.ts`.
+vi.mock("./economy-config", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./economy-config")>();
+  return {
+    ...actual,
+    getEconomyConfig: (version?: number) => ({
+      ...actual.getEconomyConfig(version),
+      coinTablesEnabled: true,
+    }),
+  };
+});
 
 const ENVIRONMENT: LudoEnvironment = "debug";
 const LOW = getEconomyConfig().coinTables.low;

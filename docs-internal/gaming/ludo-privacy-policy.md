@@ -81,9 +81,8 @@ messages.
 
 Coins and diamonds are virtual items inside the game. They have no cash value,
 **cannot be redeemed for real money or anything of real-world value**, and
-cannot be transferred between players. You may buy them with real money, and
-you may stake coins in online coin tables, but they can never be withdrawn or
-cashed out.
+cannot be transferred between players. You may buy them with real money, but
+they can never be withdrawn or cashed out.
 
 ## How we use information
 

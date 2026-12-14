@@ -103,7 +103,13 @@ final class LudoOnlineMatchReadyResult {
 /// network error) — every failure path is a normal, displayable UI state,
 /// never an unhandled exception.
 final class LudoOnlineWait {
-  LudoOnlineWait._(this._onCancel);
+  LudoOnlineWait._(this._onCancel) {
+    // A wait can fail (e.g. a 403 `ludo_coin_tables_disabled` on the first
+    // ticket create) before the search screen has subscribed to [result];
+    // the screen still receives the error, but it must not also surface as
+    // an unhandled async error.
+    _completer.future.ignore();
+  }
 
   /// Server-side half of [cancel]. Returns a ready match instead of `null`
   /// when the server had already matched this wait (a ticket cannot be
@@ -502,7 +508,20 @@ final class LudoOnlineController {
         }
         if (ticket.status == LudoMatchmakingTicketStatus.cancelled ||
             ticket.status == LudoMatchmakingTicketStatus.expired) {
-          wait._fail(StateError('Matchmaking ticket ${ticket.status.name}'));
+          // A coin-tier ticket the server ended (cancelled/expired by it, not
+          // the player) means coin tables were switched off or the player
+          // can no longer cover the fee: surface the same code a refused
+          // create/join carries, so the UI shows its friendly message.
+          wait._fail(
+            coinTier != null
+                ? const LudoApiException(
+                    statusCode: 403,
+                    code: 'ludo_coin_tables_disabled',
+                    message: 'Coin table search ended',
+                    diagnosticId: '',
+                  )
+                : StateError('Matchmaking ticket ${ticket.status.name}'),
+          );
           return;
         }
         consecutiveFailures = 0;

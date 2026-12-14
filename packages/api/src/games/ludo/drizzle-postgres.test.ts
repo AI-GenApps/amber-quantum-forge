@@ -1,10 +1,25 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DrizzleLudoStore } from "./drizzle-store";
 import { getEconomyConfig } from "./economy-config";
 import { DrizzleLudoEconomyStore } from "./economy-drizzle-store";
 import { createRoom, joinRoom } from "./room-service";
 import { createMatch as createServiceMatch } from "./service";
 import { LudoStorageError } from "./store";
+
+// These suites exercise the coin-stake machinery itself (escrow, payout,
+// refund, forfeit), which sits behind the `coinTablesEnabled` flag (off by
+// default for v1). Turn the flag on for the whole file; the flag-off
+// behaviour is covered in `coin-tables-flag.test.ts`.
+vi.mock("./economy-config", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./economy-config")>();
+  return {
+    ...actual,
+    getEconomyConfig: (version?: number) => ({
+      ...actual.getEconomyConfig(version),
+      coinTablesEnabled: true,
+    }),
+  };
+});
 
 /**
  * Mirrors `merge-relay/drizzle-postgres.test.ts`: explicitly skips when no

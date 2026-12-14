@@ -30,6 +30,14 @@ class LudoWalletState extends ChangeNotifier {
   int _xpRequiredForNextLevel = 100;
   bool _isOffline = false;
   bool _hasSynced = false;
+  bool _coinTablesEnabled = false;
+
+  /// Whether the server currently allows online coin-stake tables (its
+  /// `coinTablesEnabled` economy flag, read from `GET wallet`). Defaults to
+  /// `false` and stays `false` when the server omits the flag or has never
+  /// been reached, so no entry-fee/pot UI shows unless the server opts in.
+  /// Owner decision 2026-12-14: off for v1.
+  bool get coinTablesEnabled => _coinTablesEnabled;
 
   int get coins => _coins;
   int get diamonds => _diamonds;
@@ -62,6 +70,7 @@ class LudoWalletState extends ChangeNotifier {
       final profile = await gateway.getProfile(gameToken: gameToken);
       _coins = wallet.coins;
       _diamonds = wallet.diamonds;
+      _coinTablesEnabled = wallet.coinTablesEnabled;
       _level = profile.level;
       _xp = profile.xp;
       _xpRequiredForNextLevel = profile.xpRequiredForNextLevel;
@@ -82,6 +91,7 @@ class LudoWalletState extends ChangeNotifier {
     _xpRequiredForNextLevel = 100;
     _isOffline = false;
     _hasSynced = false;
+    _coinTablesEnabled = false;
     notifyListeners();
   }
 
