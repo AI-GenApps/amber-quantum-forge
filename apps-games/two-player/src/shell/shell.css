@@ -1,0 +1,11 @@
+.home { gap: 16px; }
+.home__header { text-align: center; padding-top: 8px; }
+.home__title { margin: 0; font-family: var(--wg-font-display); font-size: 1.6rem; line-height: 1.2; }
+.home__tagline { margin: 6px 0 0; color: var(--wg-color-text-muted); }
+.home .wg-tabs__list { overflow-x: auto; scrollbar-width: none; }
+.home .wg-tab { flex: 0 0 auto; padding: 0 14px; white-space: nowrap; }
+.home__empty { margin: 32px 8px; text-align: center; color: var(--wg-color-text-muted); }
+.catalog { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.catalog__item { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: var(--wg-radius-md); padding: 12px 14px; }
+.catalog__name { font-family: var(--wg-font-display); }
+.catalog__blurb { margin: 4px 0 0; color: var(--wg-color-text-muted); font-size: 0.9rem; }

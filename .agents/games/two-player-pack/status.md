@@ -1,0 +1,111 @@
+# Two-player pack: game status
+
+All 103 games, one row each. Status values: `todo`, `rules written`, `core`, `view`, `registered`, `smoke passed`. Batch steps B1 to B4 update the rows of their batch; the base ships no games. Source of the data: `.claude/workflows/two-player-pack-batches.json` on the workflow branch.
+
+Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, AS aim-and-shoot, OT other.
+
+| id | slug | name | batch | archetype | status |
+| --- | --- | --- | --- | --- | --- |
+| 1 | card-chase | Card Chase | 3 | CD | todo |
+| 2 | mystery-faces | Mystery Faces | 3 | OT | todo |
+| 3 | snow-fight | Snow Fight | 6 | AS | todo |
+| 4 | shape-snap | Shape Snap | 1 | RT | todo |
+| 6 | wall-dash | Wall Dash | 2 | GT | todo |
+| 7 | tri-match | Tri-Match | 3 | RT | todo |
+| 8 | putt-shot | Putt Shot | 7 | AS | todo |
+| 9 | super-tic-tac-toe | Super Tic Tac Toe | 2 | GT | todo |
+| 10 | dice-sheet | Dice Sheet | 3 | CD | todo |
+| 11 | cup-toss | Cup Toss | 7 | AS | todo |
+| 13 | common-symbol | Common Symbol | 3 | RT | todo |
+| 17 | track-racers | Track Racers | 6 | RT | todo |
+| 18 | bullseye-bow | Bullseye Bow | 6 | AS | todo |
+| 19 | critter-stack | Critter Stack | 9 | RP | todo |
+| 20 | quick-shot | Quick Shot | 6 | AS | todo |
+| 21 | flip-runner | Flip Runner | 6 | RP | todo |
+| 23 | dart-board | Dart Board | 7 | AS | todo |
+| 24 | court-hop | Court Hop | 8 | RP | todo |
+| 25 | cannon-duel | Cannon Duel | 1 | AS | todo |
+| 26 | backgammon | Backgammon | 3 | CD | todo |
+| 27 | flick-soccer | Flick Soccer | 10 | AS | todo |
+| 29 | spinner-bowl | Spinner Bowl | 8 | RP | todo |
+| 30 | knife-toss | Knife Toss | 6 | RT | todo |
+| 31 | tug-of-war | Tug of War | 1 | RT | todo |
+| 33 | tic-tac-toe | Tic Tac Toe | 1 | GT | todo |
+| 34 | palm-slap | Palm Slap | 4 | RT | todo |
+| 35 | pair-flip | Pair Flip | 1 | CD | todo |
+| 36 | pool-8 | Pool 8 | 10 | AS | todo |
+| 37 | rock-paper-scissors | Rock Paper Scissors | 1 | RT | todo |
+| 38 | spot-kicks | Spot Kicks | 6 | AS | todo |
+| 39 | circuit-cars | Circuit Cars | 10 | RP | todo |
+| 40 | tank-duel | Tank Duel | 9 | RP | todo |
+| 41 | shield-fleet | Shield Fleet | 8 | RP | todo |
+| 42 | sushi-snatch | Sushi Snatch | 4 | RT | todo |
+| 43 | mole-pop | Mole Pop | 4 | RT | todo |
+| 44 | bamboo-slice | Bamboo Slice | 7 | AS | todo |
+| 45 | checkers | Checkers | 2 | GT | todo |
+| 46 | crab-volley | Crab Volley | 8 | RP | todo |
+| 47 | gem-snatch | Gem Snatch | 4 | RT | todo |
+| 48 | cop-and-robber | Cop and Robber | 9 | RP | todo |
+| 49 | rocket-barrage | Rocket Barrage | 7 | AS | todo |
+| 50 | bow-rush | Bow Rush | 6 | RT | todo |
+| 51 | frog-flies | Frog Flies | 9 | RP | todo |
+| 52 | beetle-ball | Beetle Ball | 9 | RP | todo |
+| 53 | crown-chase | Crown Chase | 8 | RP | todo |
+| 54 | fish-dash | Fish Dash | 8 | RP | todo |
+| 55 | bubble-nim | Bubble Nim | 2 | GT | todo |
+| 56 | quick-math | Quick Math | 1 | RT | todo |
+| 57 | timber-tap | Timber Tap | 5 | RT | todo |
+| 58 | mancala | Mancala | 2 | GT | todo |
+| 59 | hammer-strike | Hammer Strike | 5 | RT | todo |
+| 60 | bag-toss | Bag Toss | 7 | AS | todo |
+| 61 | block-hop | Block Hop | 5 | RT | todo |
+| 62 | rag-kick | Rag Kick | 10 | RP | todo |
+| 63 | cracking-ice | Cracking Ice | 8 | RP | todo |
+| 64 | dot-bloom | Dot Bloom | 2 | GT | todo |
+| 65 | cab-dash | Cab Dash | 8 | RP | todo |
+| 66 | flip-wrestle | Flip Wrestle | 10 | RP | todo |
+| 67 | snakes-ladders | Snakes & Ladders | 1 | CD | todo |
+| 68 | sling-puck | Sling Puck | 7 | AS | todo |
+| 69 | wheelie | Wheelie | 5 | RT | todo |
+| 70 | gobble-gators | Gobble Gators | 4 | RT | todo |
+| 72 | sumo-tap | Sumo Tap | 4 | RT | todo |
+| 73 | air-hockey | Air Hockey | 1 | RP | todo |
+| 74 | chess | Chess | 2 | GT | todo |
+| 75 | mini-golf | Mini Golf | 7 | AS | todo |
+| 76 | splat-race | Splat Race | 4 | RT | todo |
+| 77 | reel-race | Reel Race | 5 | RT | todo |
+| 78 | castle-smash | Castle Smash | 6 | RT | todo |
+| 79 | ten-pin-bowling | Ten Pin Bowling | 7 | AS | todo |
+| 80 | cheese-dash | Cheese Dash | 5 | RT | todo |
+| 81 | topping-memory | Topping Memory | 3 | OT | todo |
+| 82 | spike-flap | Spike Flap | 5 | RT | todo |
+| 83 | hot-potato | Hot Potato | 4 | RT | todo |
+| 84 | dots-and-boxes | Dots and Boxes | 2 | GT | todo |
+| 85 | flow-hoops | Flow Hoops | 9 | RP | todo |
+| 86 | carrom | Carrom | 10 | AS | todo |
+| 87 | hoop-flap | Hoop Flap | 5 | RT | todo |
+| 88 | spike-grid | Spike Grid | 8 | RP | todo |
+| 89 | dice-sheet-2 | Dice Sheet 2 | 3 | CD | todo |
+| 90 | reversi | Reversi | 2 | GT | todo |
+| 91 | road-dodge | Road Dodge | 5 | RT | todo |
+| 92 | shut-the-box | Shut the Box | 3 | CD | todo |
+| 93 | stampede | Stampede | 5 | RT | todo |
+| 96 | fleet-hunt | Fleet Hunt | 2 | GT | todo |
+| 97 | animal-quiz | Animal Quiz | 3 | OT | todo |
+| 98 | car-clash | Car Clash | 10 | RP | todo |
+| 99 | wobble-stack | Wobble Stack | 9 | RP | todo |
+| 100 | power-kick-golf | Power Kick Golf | 7 | AS | todo |
+| 101 | brick-rally | Brick Rally | 9 | RP | todo |
+| 102 | table-tennis | Table Tennis | 9 | RP | todo |
+| 103 | four-in-a-row | Four in a Row | 1 | GT | todo |
+| 104 | bumper-arena | Bumper Arena | 9 | RP | todo |
+| 105 | cash-grab | Cash Grab | 4 | RT | todo |
+| 106 | pinball-duel | Pinball Duel | 10 | RP | todo |
+| 107 | star-catcher | Star Catcher | 8 | RP | todo |
+| 108 | mini-soccer | Mini Soccer | 10 | RP | todo |
+| 109 | beat-match | Beat Match | 6 | RT | todo |
+| 110 | fruit-slash | Fruit Slash | 4 | RT | todo |
+| 111 | beach-ball | Beach Ball | 9 | RP | todo |
+| 112 | hoops-duel | Hoops Duel | 10 | RP | todo |
+| 113 | blade-toss | Blade Toss | 10 | RP | todo |
+| 115 | ice-waddle | Ice Waddle | 8 | RP | todo |

@@ -678,6 +678,48 @@
         "vitest": "5.0.5",
       },
     },
+    "apps-games/two-player": {
+      "name": "@web-games/two-player",
+      "version": "0.0.0",
+      "dependencies": {
+        "@capacitor/android": "8.5.3",
+        "@capacitor/app": "8.1.2",
+        "@capacitor/core": "8.5.3",
+        "@capacitor/haptics": "8.0.2",
+        "@capacitor/ios": "8.5.3",
+        "@capacitor/preferences": "8.0.1",
+        "@capacitor/screen-orientation": "8.0.2",
+        "@capacitor/share": "8.0.3",
+        "@capacitor/status-bar": "8.0.4",
+        "@web-games/chess-core": "workspace:*",
+        "@web-games/kit": "workspace:*",
+        "@web-games/two-player-core": "workspace:*",
+        "preact": "11.0.1",
+      },
+      "devDependencies": {
+        "@capacitor/cli": "8.5.3",
+        "@playwright/test": "1.66.0",
+        "@types/node": "20.19.43",
+        "happy-dom": "21.0.1",
+        "typescript": "5.9.3",
+        "vite": "8.3.4",
+        "vitest": "5.0.5",
+      },
+    },
+    "apps-games/two-player-core": {
+      "name": "@web-games/two-player-core",
+      "version": "0.0.0",
+      "dependencies": {
+        "@web-games/chess-core": "workspace:*",
+        "@web-games/kit": "workspace:*",
+      },
+      "devDependencies": {
+        "@types/node": "20.19.43",
+        "@vitest/coverage-v8": "5.0.5",
+        "typescript": "5.9.3",
+        "vitest": "5.0.5",
+      },
+    },
     "apps-games/web-kit": {
       "name": "@web-games/kit",
       "version": "0.0.0",
@@ -2393,6 +2435,10 @@
     "@web-games/tide-tiles": ["@web-games/tide-tiles@workspace:apps-games/tide-tiles"],
 
     "@web-games/tide-tiles-core": ["@web-games/tide-tiles-core@workspace:apps-games/tide-tiles-core"],
+
+    "@web-games/two-player": ["@web-games/two-player@workspace:apps-games/two-player"],
+
+    "@web-games/two-player-core": ["@web-games/two-player-core@workspace:apps-games/two-player-core"],
 
     "@webgpu/types": ["@webgpu/types@0.1.74", "", {}, "sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA=="],
 

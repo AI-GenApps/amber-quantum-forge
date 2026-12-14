@@ -31,6 +31,7 @@ const SLUGS = [
   "merge-trails",
   "element-forge",
   "crowd-cannon",
+  "two-player",
 ];
 
 const raw = readFileSync(join(ROOT, ".github/workflows/web-games-ci.yml"), "utf8");

@@ -38,6 +38,7 @@ test("generated Dart registry excludes web games and is left untouched when unch
     "merge_trails",
     "element_forge",
     "crowd_cannon",
+    "two_player",
   ]) {
     expect(after).not.toContain(id);
   }
