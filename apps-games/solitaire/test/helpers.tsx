@@ -25,6 +25,7 @@ export interface MountOptions {
   readonly onboardingDone?: boolean;
   readonly settings?: Record<string, unknown>;
   readonly createOnline?: EnvOptions["createOnline"];
+  readonly audio?: EnvOptions["audio"];
 }
 
 export const mount = async (options: MountOptions = {}): Promise<Mounted> => {
@@ -42,6 +43,7 @@ export const mount = async (options: MountOptions = {}): Promise<Mounted> => {
     random: options.random ?? (() => 0.5),
     systemReducedMotion: () => true,
     ...(options.createOnline ? { createOnline: options.createOnline } : {}),
+    ...(options.audio ? { audio: options.audio } : {}),
   });
   const host = document.createElement("div");
   document.body.append(host);

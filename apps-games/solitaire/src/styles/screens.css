@@ -173,6 +173,20 @@
   background: linear-gradient(90deg, rgba(10, 32, 38, 0.92) 0%, rgba(10, 32, 38, 0.55) 55%, rgba(10, 32, 38, 0.1) 100%);
 }
 
+.home-sound {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 8px);
+  right: 10px;
+  z-index: 2;
+  color: #f2ebdd;
+  background: rgba(10, 32, 38, 0.72);
+  border-color: rgba(242, 235, 221, 0.55);
+}
+
+.home-sound:hover {
+  background: rgba(10, 32, 38, 0.9);
+}
+
 .home-hero-text {
   position: relative;
   z-index: 1;

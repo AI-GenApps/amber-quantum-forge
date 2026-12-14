@@ -1,6 +1,7 @@
 import { applyMove, legalMoves } from "./game";
 import { solveState } from "./solver";
 import type { GameState, Move } from "./types";
+import { classifyMove } from "./useful";
 
 export type HintReason =
   | "foundation"
@@ -11,6 +12,7 @@ export type HintReason =
   | "draw"
   | "deal"
   | "recycle"
+  | "shuffle"
   | "foundation-back";
 
 export interface Hint {
@@ -29,6 +31,7 @@ export const HINT_TEXT: Readonly<Record<HintReason, string>> = {
   draw: "Turn over more cards from the stock.",
   deal: "Deal a new row from the stock.",
   recycle: "Turn the waste back into the stock.",
+  shuffle: "Only sideways moves are left. Undo may help.",
   "foundation-back": "Bring this card back down to the tableau.",
 };
 
@@ -73,14 +76,21 @@ const RANK: Readonly<Record<HintReason, number>> = {
   deal: 1,
   draw: 1,
   recycle: 0,
+  shuffle: -0.5,
   "foundation-back": -1,
 };
 
-const fallback = (state: GameState): Hint | null => {
+const fallbackReason = (state: GameState, m: Move, previous: GameState | null): HintReason => {
+  const reason = reasonFor(state, m);
+  if (reason === "foundation-back" || m.kind === "draw" || m.kind === "recycle") return reason;
+  return classifyMove(state, m, previous) === "shuffle" ? "shuffle" : reason;
+};
+
+const fallback = (state: GameState, previous: GameState | null): Hint | null => {
   let best: Hint | null = null;
   for (const m of legalMoves(state, true)) {
     if (applyMove(state, m) === null) continue;
-    const reason = reasonFor(state, m);
+    const reason = fallbackReason(state, m, previous);
     if (best === null || RANK[reason] > RANK[best.reason]) {
       best = { move: m, reason, text: HINT_TEXT[reason], proven: false };
     }
@@ -88,12 +98,16 @@ const fallback = (state: GameState): Hint | null => {
   return best;
 };
 
-export const hint = (state: GameState, budget: number = HINT_BUDGET): Hint | null => {
+export const hint = (
+  state: GameState,
+  budget: number = HINT_BUDGET,
+  previous: GameState | null = null,
+): Hint | null => {
   const solved = solveState(state, { budget });
   const first = solved.status === "winnable" ? solved.moves[0] : undefined;
   if (first !== undefined) {
     const reason = reasonFor(state, first);
     return { move: first, reason, text: HINT_TEXT[reason], proven: true };
   }
-  return fallback(state);
+  return fallback(state, previous);
 };

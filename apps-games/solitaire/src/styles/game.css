@@ -31,6 +31,8 @@
 
 .hud-title p {
   margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
   display: flex;
   gap: 8px;
   align-items: center;
@@ -69,6 +71,38 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   font-size: 1rem;
+}
+
+.hud-sound {
+  flex: none;
+}
+
+.sound-toggle[aria-pressed="true"] {
+  border-color: var(--wg-color-border);
+}
+
+/* Phones: the mute button is a fixed 44px, so the four stats and the gaps get tighter. */
+@media (max-width: 480px) {
+  .hud {
+    gap: 2px;
+  }
+
+  .hud-stats {
+    gap: 4px;
+  }
+
+  .hud-stats div {
+    min-width: 30px;
+  }
+
+  .hud-stats dt {
+    font-size: 0.6rem;
+    letter-spacing: 0.02em;
+  }
+
+  .hud-stats dd {
+    font-size: 0.9rem;
+  }
 }
 
 .game-main {
@@ -349,6 +383,7 @@
   }
 
   .side-panel {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 14px;
@@ -387,4 +422,100 @@
   .hud-title p {
     display: none;
   }
+}
+
+/*
+ * The prompt never changes the layout. On a phone it is laid over the message line above the
+ * controls, in a slot that is always that tall; when wide it is laid over the bottom of the side
+ * panel (the key list). The table and the controls do not move or resize when it comes and goes.
+ */
+.stuck-slot {
+  position: relative;
+}
+
+.stuck-slot--bar {
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stuck-slot--bar .hint-text {
+  flex: 1;
+}
+
+.stuck-slot--bar .stuck-banner {
+  position: absolute;
+  inset: 0;
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 0 2px 0 8px;
+  overflow: hidden;
+}
+
+.stuck-slot--bar .stuck-text {
+  flex: 1 1 0;
+  min-width: 0;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.stuck-slot--bar .stuck-actions {
+  flex: none;
+  flex-wrap: nowrap;
+}
+
+.stuck-slot--bar .stuck-secondary {
+  display: none;
+}
+
+.stuck-slot--panel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+}
+
+.stuck-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 10px;
+  padding: 6px 8px;
+  border-radius: 12px;
+  border: 2px solid var(--sol-focus);
+  background: var(--wg-color-surface);
+  color: var(--wg-color-text);
+}
+
+.stuck-text {
+  flex: 1 1 180px;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.25;
+}
+
+.stuck-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.stuck-dismiss {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 2px solid var(--wg-color-border);
+  background: transparent;
+  color: var(--wg-color-text);
+  font-size: 1.3rem;
+  line-height: 1;
+  cursor: pointer;
 }

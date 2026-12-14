@@ -63,7 +63,34 @@ shuffle; the pack does not reproduce any numbered-deal scheme of another product
 ### Shared
 
 - Unlimited undo and redo (the move log is the save).
-- Hint: a solver-informed next move with a short reason; hints are counted for stars.
+- Hint: a solver-informed next move with a short reason; hints are counted for stars. When the solver
+  has no answer the fallback never suggests a sideways shuffle while the stock can deal, draw or
+  recycle; if only shuffles remain it says so ("Only sideways moves are left. Undo may help.").
+- "No obvious moves" prompt: shown only when no move makes progress now, no short plan of up to
+  three table moves ends in progress, and the solver (run off the main thread) does not start a win
+  with a table move. In Klondike the draw or turn-over offer also waits for a full pass: the stock
+  is empty and every card of the waste was turned up since the last table, foundation or cell move
+  (so it shows at most once per pass, and on a winning line essentially never). It is a dismissible
+  banner laid over room the screen already sets aside (the message line above the controls on a
+  phone, the foot of the side panel on a wide screen), so it never resizes the table or moves a
+  control. With a stock move it offers Turn over or Draw (Klondike) or Deal (Spider): "No obvious
+  moves on the table. Turn the waste back over." / "No obvious moves. Deal a new row from the
+  stock." Without one it says "No moves lead to a win from here. Undo, or start a new deal." when
+  the search proved the position lost, or "No obvious moves left. Try Hint, Undo, or a new deal."
+  when it could not tell. It is announced when it appears or its words change, never blocks play,
+  stays closed after Dismiss until the next table, foundation or cell move, and does not show on an
+  untouched deal. While it suggests the stock, the stock pulses (a static glow under reduced
+  motion). With no legal move at all it replaces the old "No moves are left" line.
+- Stock badge: Spider shows the deals left (stock cards / 10); Klondike shows the cards left in the
+  stock, plus the redeals left when redeals are limited; an empty stock with cards in the waste shows the
+  recycle arrow (with the count when limited). It has an accessible label and never takes taps.
+- Progress rules (core `classifyMove`, `hasProductiveTableMove`, `hasShortPlan`): a move is productive
+  if it goes to a foundation or completes a Spider run; plays waste or a free cell onto the tableau;
+  turns a face-down card up; leaves more empty columns than before (moving a whole column into another
+  empty column does not); in Spider, builds a same-suit run longer than the one the cards came from or
+  fills the last empty column so a row can be dealt; in Klondike and FreeCell, uncovers a card that
+  can go to a foundation or that a waste or free cell card fits on. Everything else, any move down
+  from a foundation, and any move that exactly undoes the previous one is a shuffle.
 - Auto-move to foundation (setting) and auto-complete when every remaining card can be played to a
   foundation.
 - Tap-to-move (smart destination) and drag-and-drop, both with keyboard equivalents.

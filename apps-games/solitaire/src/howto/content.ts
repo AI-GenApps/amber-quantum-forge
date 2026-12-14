@@ -28,6 +28,7 @@ export const HOWTO: Readonly<Record<VariantId, HowToVariant>> = {
         points: [
           "Seven columns hold face-down cards with the top card face up.",
           "The stock turns over one or three cards at a time onto the waste. The top waste card can be played.",
+          "A number on the stock shows how many cards are left, and how many redeals if they are limited.",
           "When the stock runs out, tap its empty outline to turn the waste back over.",
         ],
       },
@@ -62,7 +63,8 @@ export const HOWTO: Readonly<Record<VariantId, HowToVariant>> = {
         heading: "The table",
         points: [
           "Ten columns hold face-down cards with the top card face up.",
-          "The stock holds five rows. Tap it to deal one card onto every column.",
+          "The stock holds five rows. Tap it to deal one card onto every column. The number on it is how many deals are left.",
+          "When the only moves left just shuffle cards sideways, dealing from the stock is usually the right play. The game will say so.",
           "You cannot deal while a column is empty, so fill every column first.",
         ],
       },
@@ -126,7 +128,8 @@ export const CONTROLS: readonly HowToSection[] = [
     points: [
       "Drag a card or a run onto where it should go. Illegal drops snap back.",
       "Tap a card to move it to the best place. Double-tap to send it to a foundation.",
-      "Tap the stock to draw. Undo, redo and hint sit under the table.",
+      "Tap the stock to draw or deal. Undo, redo and hint sit under the table.",
+      "If no move makes progress, a prompt offers the stock, undo or a new deal. Close it and play on if you disagree.",
       "Keyboard: arrow keys move the cursor, Enter picks up and places, Space moves a card for you, U undo, R redo, H hint, F finish.",
     ],
   },

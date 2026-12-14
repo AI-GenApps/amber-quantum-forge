@@ -1,5 +1,6 @@
 import type { GameState } from "@web-games/solitaire-core";
 import { Icon } from "../components/icons";
+import { SoundToggle } from "../components/SoundToggle";
 import { formatTime } from "./engine";
 
 export interface HudProps {
@@ -55,6 +56,7 @@ export function Hud(props: HudProps) {
           </div>
         ) : null}
       </dl>
+      <SoundToggle class="hud-sound" />
     </header>
   );
 }

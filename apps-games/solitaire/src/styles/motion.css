@@ -14,6 +14,7 @@
 /* The player's override and the system setting both reduce motion to nearly nothing. */
 .app[data-motion="reduced"] .card,
 .app[data-motion="reduced"] .hint-ring,
+.app[data-motion="reduced"] .stock-ring,
 .app[data-motion="reduced"] .card--turn {
   transition: none;
   animation: none;
@@ -27,6 +28,7 @@
 @media (prefers-reduced-motion: reduce) {
   .card,
   .hint-ring,
+  .stock-ring,
   .card--turn {
     transition: none;
     animation: none;

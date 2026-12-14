@@ -7,6 +7,7 @@ import {
   dateFromUtcMs,
   encodeMoves,
   hint as findHint,
+  HINT_BUDGET,
   type Hint,
   hiddenCount,
   isStuck,
@@ -18,10 +19,13 @@ import {
   redo,
   restart,
   type Session,
+  type StuckKind,
   startSession,
+  stuckGate,
+  stuckVerdict,
   undo,
 } from "@web-games/solitaire-core";
-import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { moveText } from "../a11y/labels";
 import { useEnv } from "../app/AppContext";
 import type { GameParams } from "../app/routes";
@@ -35,6 +39,8 @@ import {
   toSavedGame,
   type WinSummary,
 } from "./engine";
+import { keepsDismissal, type StuckHelp, stuckHelp } from "./stuck";
+import { createStuckChecker, type StuckChecker } from "./stuckChecker";
 
 export interface GameController {
   readonly session: Session;
@@ -46,6 +52,8 @@ export interface GameController {
   readonly autoRunning: boolean;
   readonly canAuto: boolean;
   readonly stuck: boolean;
+  /** The "no useful moves" prompt, or null while it is hidden, dismissed or not needed. */
+  readonly help: StuckHelp | null;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   readonly dailyDate: string | null;
@@ -59,6 +67,8 @@ export interface GameController {
   showHint(): void;
   autoComplete(): void;
   restart(): void;
+  dismissHelp(): void;
+  runHelpAction(): void;
   pause(paused: boolean): void;
   say(text: string): void;
 }
@@ -92,6 +102,9 @@ export const useGame = (params: GameParams): GameController => {
   const [celebrating, setCelebrating] = useState(false);
   const [autoRunning, setAutoRunning] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  /** The player closed the prompt. It stays closed until the next table, foundation or cell move. */
+  const [dismissed, setDismissed] = useState(false);
+  const helpRef = useRef<StuckHelp | null>(null);
 
   const sessionRef = useRef(session);
   const secondsRef = useRef(initial.seconds);
@@ -236,6 +249,7 @@ export const useGame = (params: GameParams): GameController => {
     const completedRun =
       next.state.options.variant === "spider" &&
       next.state.foundation.length > before.state.foundation.length;
+    if (!keepsDismissal(m)) setDismissed(false);
     if (kind === "draw" || kind === "recycle") {
       env.feedback.fire(next.state.options.variant === "spider" ? "deal" : "draw");
     } else if (foundation || completedRun) env.feedback.fire("foundation");
@@ -361,6 +375,7 @@ export const useGame = (params: GameParams): GameController => {
     setCurrent(next);
     setShown(null);
     setStuck(false);
+    setDismissed(false);
     env.feedback.fire("undo");
     env.announcer.say("Undid the last move");
     persist(next);
@@ -372,6 +387,7 @@ export const useGame = (params: GameParams): GameController => {
     const next = redo(current);
     setCurrent(next);
     setShown(null);
+    setDismissed(false);
     env.feedback.fire("place");
     env.announcer.say("Redid the move");
     persist(next);
@@ -382,10 +398,17 @@ export const useGame = (params: GameParams): GameController => {
     const current = sessionRef.current;
     if (won !== null || env.profile.get().settings.hintLevel === "off") return;
     if (shown && hintFor.current === current.state) return;
-    const found = findHint(current.state);
+    const found = findHint(
+      current.state,
+      HINT_BUDGET,
+      current.past[current.past.length - 1] ?? null,
+    );
     if (found === null) {
-      setNotice("No moves are left. Undo, or start a new deal.");
-      env.announcer.say("No moves are left");
+      // The prompt already says so; a second message would only repeat it.
+      if (helpRef.current?.kind !== "hopeless") {
+        setNotice("No moves are left. Undo, or start a new deal.");
+        env.announcer.say("No moves are left");
+      }
       env.feedback.fire("illegal");
       return;
     }
@@ -411,6 +434,7 @@ export const useGame = (params: GameParams): GameController => {
     finished.current = false;
     setWon(null);
     setStuck(false);
+    setDismissed(false);
     setCurrent(next);
     setShown(null);
     persist(next);
@@ -440,6 +464,78 @@ export const useGame = (params: GameParams): GameController => {
     };
   }, [persist]);
 
+  const playing = won === null && !celebrating && !autoRunning && session.log.length > 0;
+  const state = session.state;
+  const before = session.past[session.past.length - 1] ?? null;
+  const gate = useMemo(
+    () => (playing ? stuckGate(state, before, session) : null),
+    [playing, state, before, session],
+  );
+
+  // The solver confirms the position is really stuck, off the main thread. A prompt that is
+  // already up stays up while the next position is checked (see `pending` below), so it does not
+  // flicker; it goes only when the check says no prompt is needed.
+  const checker = useRef<StuckChecker | null>(null);
+  const [verdict, setVerdict] = useState<{
+    readonly state: Session["state"];
+    readonly kind: StuckKind | null;
+  } | null>(null);
+  useEffect(() => () => checker.current?.dispose(), []);
+  useEffect(() => {
+    if (gate === null || gate.dead) return;
+    checker.current ??= createStuckChecker();
+    let live = true;
+    void checker.current.solve(state).then((result) => {
+      if (live && result !== null) setVerdict({ state, kind: stuckVerdict(gate, result) });
+    });
+    return () => {
+      live = false;
+      checker.current?.cancel();
+    };
+  }, [gate, state]);
+
+  const pending = gate !== null && !gate.dead && verdict?.state !== state;
+  const kind: StuckKind | null =
+    gate === null
+      ? null
+      : gate.dead
+        ? stuckVerdict(gate, null)
+        : verdict?.state === state
+          ? verdict.kind
+          : null;
+  const lastWasStock = useRef(false);
+  const help = useMemo(() => {
+    if (gate === null) return null;
+    if (pending) {
+      // Still checking: keep offering the stock if it was on offer a moment ago.
+      return lastWasStock.current && gate.stock !== null ? stuckHelp(state, gate, "stock") : null;
+    }
+    return kind !== null ? stuckHelp(state, gate, kind) : null;
+  }, [state, gate, kind, pending]);
+  useEffect(() => {
+    lastWasStock.current = help?.kind === "stock";
+  }, [help]);
+  const shownHelp = help !== null && !dismissed ? help : null;
+  helpRef.current = shownHelp;
+
+  // Announce when the prompt first appears or its words change. Moving between positions that
+  // keep the same prompt stays silent.
+  const helpText = shownHelp?.text ?? null;
+  const announced = useRef<string | null>(null);
+  useEffect(() => {
+    if (helpText !== null) {
+      if (announced.current !== helpText) env.announcer.say(helpText);
+      announced.current = helpText;
+    } else if (!pending) {
+      announced.current = null;
+    }
+  }, [helpText, pending, env.announcer]);
+
+  const dismissHelp = useCallback(() => setDismissed(true), []);
+  const runHelpAction = useCallback(() => {
+    if (shownHelp?.action) move(shownHelp.action);
+  }, [shownHelp, move]);
+
   const hintLevel = env.profile.get().settings.hintLevel;
   const shownMove = shown && hintLevel !== "off" ? shown.move : null;
 
@@ -453,6 +549,7 @@ export const useGame = (params: GameParams): GameController => {
     autoRunning,
     canAuto: !won && canAutoComplete(session.state),
     stuck,
+    help: shownHelp,
     canUndo: canUndo(session),
     canRedo: canRedo(session),
     dailyDate,
@@ -466,6 +563,8 @@ export const useGame = (params: GameParams): GameController => {
     showHint,
     autoComplete: doAuto,
     restart: doRestart,
+    dismissHelp,
+    runHelpAction,
     pause: (paused) => {
       pausedRef.current = paused;
     },
