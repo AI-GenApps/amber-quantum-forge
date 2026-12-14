@@ -1,0 +1,4 @@
+Error (COMMAND_FAILED): Failed to terminate iOS app
+Hint: Ensure the iOS device is unlocked, trusted, and available in Xcode > Devices, then retry.
+Diagnostic ID: mxnbi2ty-06a8c6b5
+Diagnostics Log: /Users/ashutosh/.agent-device/sessions/ludo-listing/requests/184c46642d5c1175.ndjson
