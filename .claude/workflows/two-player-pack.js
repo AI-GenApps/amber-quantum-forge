@@ -803,7 +803,7 @@ cd "$W" && bun install --frozen-lockfile 2>&1 | tail -15; echo INSTALL_EXIT=\${P
 function playwrightScript() {
   return `set +e
 S="$(mktemp -d)"; echo "scratch=$S"
-PW="$(ls -d ${DRY_WT}/node_modules/playwright ${DRY_WT}/node_modules/playwright-core ${DRY_WT}/apps-games/*/node_modules/playwright 2>/dev/null | head -1)"; echo "PW_DIR=$PW"
+PW="$(ls -d ${DRY_WT}/node_modules/playwright ${DRY_WT}/node_modules/.bun/playwright@*/node_modules/playwright ${DRY_WT}/node_modules/playwright-core ${DRY_WT}/node_modules/.bun/playwright-core@*/node_modules/playwright-core ${DRY_WT}/apps-games/*/node_modules/playwright 2>/dev/null | head -1)"; echo "PW_DIR=$PW"
 cat > "$S/pw.cjs" <<'PWEOF'
 const pw = require(process.env.PW_DIR)
 ;(async () => {
