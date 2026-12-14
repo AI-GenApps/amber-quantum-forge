@@ -8,53 +8,24 @@ import {
   type HexEvent,
   type History,
   isOver,
+  legalMoves,
   play,
   type Resume,
   startHistory,
   UNDO_LIMIT,
   undo,
 } from "@web-games/hex-hive-core";
+import { recordGameEvent } from "@web-games/kit";
 import type { Feedback } from "../feedback/events";
+import { emitFeedback } from "../feedback/move";
 import type { Profile } from "../save/profile";
 import { createSignal, type Signal } from "../state/signal";
 import { describeMove } from "./announce";
-import { advanceTiles, type GhostView, type TileView, tilesOf } from "./tiles";
+import { hasMerge, reaction } from "./reaction";
+import type { BurstView, Outcome, SessionState } from "./status";
+import { advanceTiles, tilesOf } from "./tiles";
 
-/** A burst of celebration on a cell: a merge of a high tier or a new highest tile. */
-export interface BurstView {
-  readonly cell: number;
-  readonly tier: number;
-  readonly big: boolean;
-}
-
-export interface Outcome {
-  readonly mode: GameMode;
-  readonly date: string | null;
-  readonly score: number;
-  readonly bestTier: number;
-  readonly moves: number;
-  readonly won: boolean;
-  readonly newBestScore: boolean;
-  readonly newBestTier: boolean;
-  readonly streak: number;
-}
-
-export interface SessionState {
-  readonly mode: GameMode;
-  readonly seed: number;
-  readonly date: string | null;
-  readonly history: History;
-  readonly tiles: readonly TileView[];
-  readonly ghosts: readonly GhostView[];
-  readonly bursts: readonly BurstView[];
-  /** Counts every change of the tiles; the board animates when it changes. */
-  readonly seq: number;
-  readonly over: boolean;
-  readonly won: boolean;
-  /** True from the move that made the queen until the player dismisses the win sheet. */
-  readonly winPending: boolean;
-  readonly outcome: Outcome | null;
-}
+export type { BurstView, Outcome, SessionState } from "./status";
 
 export interface SessionDeps {
   readonly profile: Profile;
@@ -114,6 +85,7 @@ export const createSession = (deps: SessionDeps): Session => {
     bursts: [],
     seq,
     over: false,
+    pose: reaction(false, legalMoves(history.present).length, false),
     won: history.present.won,
     winPending: false,
     outcome: null,
@@ -247,14 +219,24 @@ export const createSession = (deps: SessionDeps): Session => {
         bursts: bursts(step.events),
         seq: current.seq + 1,
         over,
+        pose:
+          winEvent && !over
+            ? "crowned"
+            : reaction(
+                current.pose === "concerned",
+                legalMoves(present).length,
+                hasMerge(step.events),
+              ),
         won: present.won,
         winPending: current.winPending || winEvent,
         outcome: null,
       };
       deps.announce(describeMove(direction, step.events, present.score));
       emitFeedback(deps.feedback, step.events);
-      if (over) state.set({ ...next, outcome: finish(next) });
-      else {
+      if (over) {
+        state.set({ ...next, outcome: finish(next) });
+        recordGameEvent("hive_run_ended", { mode: next.mode, top_tier: present.best });
+      } else {
         state.set(next);
         save(next);
       }
@@ -268,6 +250,7 @@ export const createSession = (deps: SessionDeps): Session => {
         ...current,
         history,
         tiles: tilesOf(history.present.cells, nextId),
+        pose: reaction(false, legalMoves(history.present).length, false),
         ghosts: [],
         bursts: [],
         seq: current.seq + 1,
@@ -283,7 +266,7 @@ export const createSession = (deps: SessionDeps): Session => {
     },
     dismissWin() {
       const current = state.get();
-      if (current?.winPending) state.set({ ...current, winPending: false });
+      if (current?.winPending) state.set({ ...current, winPending: false, pose: "idle" });
     },
     leave() {
       state.set(null);
@@ -293,18 +276,3 @@ export const createSession = (deps: SessionDeps): Session => {
 };
 
 const UNDOS_PER_GAME = UNDO_LIMIT;
-
-/** The move itself first (merge pitched by the highest tier merged, else a slide), then what it caused. */
-const emitFeedback = (feedback: Feedback, events: readonly HexEvent[]): void => {
-  const merged = Math.max(
-    0,
-    ...events.flatMap((event) => (event.type === "merge" ? [event.tier] : [])),
-  );
-  if (merged > 0) feedback.emit("merge", merged);
-  else feedback.emit("slide");
-  for (const event of events) {
-    if (event.type === "milestone") feedback.emit("milestone", event.tier);
-    else if (event.type === "win") feedback.emit("win");
-    else if (event.type === "gameOver") feedback.emit("gameover");
-  }
-};

@@ -1,5 +1,5 @@
 import { AccountSheet, SyncBadge } from "@web-games/arcade-online";
-import { Button, Card, Modal, Toggle } from "@web-games/kit";
+import { Button, Card, GamePrivacy, Modal, Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { Page } from "../components/Page";
@@ -58,6 +58,7 @@ export function SettingsScreen() {
           ))}
         </ul>
       </Card>
+      <GamePrivacy game="hex-hive" />
       {online.configured ? (
         <div class="hh-account" data-testid="account-entry">
           <Button variant="secondary" fullWidth onClick={() => setAccount(true)}>

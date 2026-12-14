@@ -1,5 +1,5 @@
 import { injectOnlineStyles } from "@web-games/arcade-online";
-import { injectKitStyles } from "@web-games/kit";
+import { configureGamePrivacy, injectKitStyles } from "@web-games/kit";
 import { render } from "preact";
 import { App } from "./app/App";
 import { createEnv } from "./app/env";
@@ -10,6 +10,7 @@ import { applyAppearance } from "./theme/tokens";
 
 // Styles and theme go in before the first paint; the saved settings are applied once loaded.
 injectKitStyles();
+configureGamePrivacy("hex-hive");
 injectGameStyles();
 injectOnlineStyles();
 applyAppearance(defaultAppSettings(), false);

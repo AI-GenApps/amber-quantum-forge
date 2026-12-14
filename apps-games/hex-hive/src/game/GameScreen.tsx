@@ -1,5 +1,11 @@
-import { tierName } from "@web-games/hex-hive-core";
-import { Button, IconButton, Modal, Screen, useBackInterceptor } from "@web-games/kit";
+import {
+  Button,
+  IconButton,
+  Modal,
+  recordGameEvent,
+  Screen,
+  useBackInterceptor,
+} from "@web-games/kit";
 import { useCallback, useEffect, useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { ArtImage } from "../art/ArtImage";
@@ -10,17 +16,9 @@ import { t } from "../strings";
 import { paletteFor } from "../theme/tokens";
 import { DirectionPad } from "./DirectionPad";
 import { GameMenu } from "./GameMenu";
+import { HiveStatus } from "./HiveStatus";
 import { ResultSheet, WinSheet } from "./ResultSheet";
 import { useGameKeys } from "./useGameKeys";
-
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <div class="hh-stat">
-      <span class="hh-stat-label">{label}</span>
-      <span class="hh-stat-value">{value}</span>
-    </div>
-  );
-}
 
 export function GameScreen() {
   const env = useApp();
@@ -80,15 +78,7 @@ export function GameScreen() {
           <span>{t("game.undo", { left: undosLeft })}</span>
         </button>
       </header>
-      <section class="hh-hud" aria-label="Game status">
-        <Stat label={t("game.score")} value={present.score.toLocaleString("en-US")} />
-        <Stat label={t("game.best")} value={bestScore.toLocaleString("en-US")} />
-        <Stat label={t("game.moves")} value={String(present.moves)} />
-        <Stat
-          label={t("game.top")}
-          value={present.best > 0 ? `${tierName(present.best)} ${present.best}` : "-"}
-        />
-      </section>
+      <HiveStatus state={state} bestScore={bestScore} />
       <div class="hh-stage">
         <Board
           tiles={state.tiles}
@@ -150,7 +140,10 @@ export function GameScreen() {
       {state.over && state.outcome ? (
         <ResultSheet
           outcome={state.outcome}
-          onAgain={() => session.startClassic()}
+          onAgain={() => {
+            session.startClassic();
+            recordGameEvent("hive_replay_started", { mode: "classic" });
+          }}
           onHome={() => router.reset("home")}
         />
       ) : null}

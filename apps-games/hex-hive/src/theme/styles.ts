@@ -1,9 +1,10 @@
+import { hiveStatusCss } from "./hive-status";
 import { baseCss } from "./styles-base";
 import { boardCss } from "./styles-board";
 
 const GAME_STYLE_ID = "hh-game-styles";
 
-export const gameCss = `${baseCss}${boardCss}`;
+export const gameCss = `${baseCss}${boardCss}${hiveStatusCss}`;
 
 export interface StyleHost {
   readonly head: Pick<HTMLElement, "appendChild">;

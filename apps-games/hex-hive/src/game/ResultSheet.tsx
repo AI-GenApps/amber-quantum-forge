@@ -1,5 +1,6 @@
 import { tierName } from "@web-games/hex-hive-core";
 import { Button, plural, Sheet } from "@web-games/kit";
+import { Bee } from "../art/Bee";
 import { t } from "../strings";
 import type { Outcome } from "./session";
 import { shareText } from "./shareText";
@@ -36,6 +37,7 @@ export function ResultSheet({ outcome, onAgain, onHome }: ResultSheetProps) {
       variant="modal"
       dismissOnBackdrop={false}
     >
+      <Bee pose="encouraging" />
       <p class="hh-body">
         {t("game.overBody", {
           tier: tierName(outcome.bestTier),
@@ -71,6 +73,7 @@ export function WinSheet({ outcome, onKeepPlaying }: WinSheetProps) {
   const share = useShare();
   return (
     <Sheet open onClose={onKeepPlaying} title={t("game.winTitle")} variant="modal">
+      <Bee pose="crowned" />
       <p class="hh-body">{t("game.winBody")}</p>
       <div class="hh-actions">
         <Button variant="secondary" onClick={() => void share(shareText(outcome))}>
