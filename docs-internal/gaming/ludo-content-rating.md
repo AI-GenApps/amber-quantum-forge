@@ -93,20 +93,22 @@ amounts, not random.
 |---|---|---|
 | Violence, blood, fear | None | Tokens are "captured" back to the yard; no depiction of harm |
 | Sexuality, nudity | None | |
-| Profanity, crude humor | None | No free-text chat in v1; display names are user-entered, so see user-generated content below |
+| Profanity, crude humor | None | No free-text chat in v1; opponents see only "Player N" and a colour-derived avatar, so no user-entered text reaches other players |
 | Drugs, alcohol, tobacco | None | |
 | Gambling, real money | No | No real-money wagering and no cash-out |
 | Simulated gambling | **No (v1)** | Coin-stake tables are off (`coinTablesEnabled` false, 2026-12-14); re-answer **Yes** before enabling them |
-| Users can interact | **No (v1)** | Owner decision 2026-12-14: v1 has no chat, emotes, voice or image sharing. Online play is moves and display names only. Emotes and quick chat were planned but are not built. Re-answer **Yes** (with block, report, moderation and friends-only follow-ups) before shipping any build that adds them |
-| Users can exchange content | No | Only display name and avatar choice are visible to others |
+| Users can interact | **No (v1)** | Owner decision 2026-12-14: v1 has no chat, emotes, voice or image sharing. Online play exchanges moves only. Emotes and quick chat were planned but are not built. Re-answer **Yes** (with block, report, moderation and friends-only follow-ups) before shipping any build that adds them |
+| Users can exchange content | No | Opponents see only "Player N" and a colour-derived avatar; the name and avatar chosen at setup stay on the device |
 | Shares user location | No | |
 | Digital purchases | Yes | Coins, diamonds, starter pack, Vortex Pass subscription |
 | Contains ads | Yes | Rewarded video only, opt-in, consent form where required |
 | Unrestricted web access | No | |
 
-User-generated content: players choose a display name that other players see.
-Declare it as limited user-generated content, point to the in-app report path
-once task 27 defines one, and keep name filtering on the follow-up list.
+User-generated content: players choose a display name and avatar at setup, but these are stored on the device only and are never shown to other players or sent to the server.
+Nothing user-made is shared with other players in v1, so no user-generated
+content is declared. If display names are ever sent to opponents (or chat or
+emotes ship), re-answer the questionnaire first and add name filtering plus an
+in-app report path.
 
 ## Submitted 2026-12-14
 
@@ -122,7 +124,7 @@ Answers as submitted:
 | Digital purchases | Yes (digital goods only; no cash-convertible rewards or NFTs) |
 | Paid random items / loot boxes | No |
 | Player-to-player trading | No |
-| Users interact or exchange content (voice, text, images, audio) | **No** (owner decision: v1 has no chat, emotes, voice or image sharing; online play is moves and display names only) |
+| Users interact or exchange content (voice, text, images, audio) | **No** (owner decision: v1 has no chat, emotes, voice or image sharing; online play exchanges moves only) |
 | Location sharing | No |
 | Nazi symbols, Korea national identity, terrorism, realistic crime | No |
 

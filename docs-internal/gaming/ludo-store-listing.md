@@ -20,7 +20,12 @@ are not live in the submitted build.
 | Category | Game, Board |
 | Price | Free, contains in-app purchases and ads |
 | Target audience | 13+, not child-directed |
-| Privacy policy URL | `<TBD, hosted in task 29>` ([draft](ludo-privacy-policy.md)) |
+| Developer | `w3akhilesh` (personal Play account; legal name Akhilesh, India) |
+| Contact email | proakxira@gmail.com |
+| Website | https://mobile-games-backend.vercel.app/ludo |
+| Support URL | https://mobile-games-backend.vercel.app/ludo/support |
+| Privacy policy URL | https://mobile-games-backend.vercel.app/ludo/privacy ([text](ludo-privacy-policy.md)) |
+| Account deletion URL | https://mobile-games-backend.vercel.app/ludo/delete-account |
 | Data safety | [`ludo-data-safety.md`](ludo-data-safety.md) |
 | Content rating | [`ludo-content-rating.md`](ludo-content-rating.md) (simulated gambling: No for v1, coin tables flagged off; virtual currency never cashable) |
 

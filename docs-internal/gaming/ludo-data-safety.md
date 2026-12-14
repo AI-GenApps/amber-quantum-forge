@@ -18,13 +18,13 @@ policy text must match these answers) and
 
 | Flow | Source | Data |
 |---|---|---|
-| Guest, Apple and Google sign-in | Firebase Auth (`firebase_auth`), `sign_in_with_apple` (iOS), `google_sign_in` | anonymous Firebase UID; email and provider account id only if the player links Apple or Google |
-| Game session | `POST /api/games/ludo/...` | a game token whose subject is the player id; display name and avatar choice; match commands and results |
+| Guest, Apple and Google sign-in | Firebase Auth (`firebase_auth`), `sign_in_with_apple` (iOS), `google_sign_in` | anonymous Firebase UID; email, name, profile picture URL and provider account id only if the player links Apple or Google (stored in the platform `users`/`auth` rows) |
+| Game session | `POST /api/games/ludo/...` | a game token whose subject is the player id; match commands and results. The display name and avatar chosen at onboarding stay on the device (`LudoProfileSettings`) and are never sent; the server stores `displayNameCache: null` and online seats show as "Player N" with a colour avatar |
 | Wallet and progression | server-authoritative store (task 26b) | coin/diamond balances, ledger entries, XP and level, inventory, daily reward streak |
 | Purchases | RevenueCat SDK (`purchases_flutter`) and Google Play Billing; RevenueCat webhook to the API | store receipts handled by Google and RevenueCat; purchase history (product id, time, order id, refund state) keyed to the player id |
 | Rewarded ads | Google Mobile Ads SDK (`google_mobile_ads`) with UMP consent | advertising ID (GAID), coarse device and ad-interaction data, ad impressions; SSV callback carries the player id as `user_id` |
-| Online realtime | Firestore match views | match state keyed by match id and seat; no names beyond the in-match display name |
-| Crash reports | Firebase Crashlytics (`firebase_crashlytics`), release builds with Firebase config only | uncaught Dart and platform errors with stack traces, device model and OS version, app version and an app installation id; no user id, display name or custom keys are set |
+| Online realtime | Firestore match views | match state keyed by match id and seat; no names at all (seats are "Player N"), but each seat's Firebase UID is in the view |
+| Crash reports | Firebase Crashlytics (`firebase_crashlytics`), release builds with Firebase config only | uncaught Dart and platform errors with stack traces, device model and OS version, app version and an app installation id; no user id, name or custom keys are set |
 | App interactions | `LudoTelemetry` | event names with allow-listed fields only (action, reason, status, counts). In the current build events stay in an in-memory sink and are **not uploaded**; declare them as collected only if an upload pipeline ships (see below) |
 
 ## Data types
@@ -37,8 +37,8 @@ the advertising ID for ads is.
 
 | Category / type | Collected | Shared | Optional | Purpose | Notes |
 |---|---|---|---|---|---|
-| Personal info: Name | Yes | No | No | App functionality | player-chosen nickname, not a legal name |
-| Personal info: Email address | Yes | No | Yes | Account management | only when the player links Apple or Google |
+| Personal info: Name | Yes | No | Yes | Account management | only when the player links Google or Apple: the provider's account name. The player-chosen nickname stays on the device and is not collected |
+| Personal info: Email address | Yes | No | Yes | Account management | only when the player links Apple or Google (the same link also stores the provider's profile picture URL, which has no separate Play category: covered under Name/User IDs) |
 | Personal info: User IDs | Yes | No | No | App functionality, account management | Firebase UID and game subject |
 | **Financial info: Purchase history** | **Yes** | No | Yes (only if the player buys) | App functionality | product ids, order ids, times, refund state via RevenueCat / Play Billing |
 | Financial info: Payment info | **No** | No | n/a | n/a | card and billing details are handled entirely by Google Play; the app and server never receive them |
@@ -92,9 +92,9 @@ Merged release manifest and resolved dependencies checked on 2026-10-16:
 - Data is encrypted in transit (HTTPS for API, Firebase and RevenueCat).
 - **Deletion**: Settings, **Delete account** removes the player's Ludo data;
   guest sign-ins are deleted, Apple and Google sign-ins are shared with other W3
-  Dev games and removed on request by email (support@games.w3dev.app). Play also
-  requires a web deletion request URL, **still missing**; tracked in task 29 and
-  `.agents/games/ludo-vortex/open-questions.md`.
+  Dev games and removed on request by email (proakxira@gmail.com). The web
+  deletion request URL Play requires is https://mobile-games-backend.vercel.app/ludo/delete-account (hosted
+  2026-12-14).
 - Independent security review: No.
 - Committed to the Play Families policy: No (13+, not child-directed).
 
@@ -115,7 +115,7 @@ items. Virtual currency has no cash value (see
 ## Telemetry caveat
 
 Task 12/26 deliberately restricts telemetry to the shared allow-list (`action`,
-`details`, `reason`, `status`, counts, ticks) so free text such as a display name is not part of an event (a field that is
+`details`, `reason`, `status`, counts, ticks) so free text such as a name is not part of an event (a field that is
 not on the list is dropped). Because the current build has no upload pipeline,
 "App interactions" is declared for the economy and match actions the server
 already records (which are collected), not for client telemetry. If a client

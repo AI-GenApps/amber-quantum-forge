@@ -11,13 +11,16 @@ advertise online play or features that aren't live in the submitted build.
 |---|---|
 | App name (≤30) | Ludo Vortex |
 | Package name | `app.w3dev.ludo` |
-| Developer name / account | **TBD** (W3Dev account) |
+| Developer name / account | `w3akhilesh` (personal Play account; legal name Akhilesh, India) |
 | Default language | English (United States) — **TBD** add Hindi later? |
 | App or game | Game |
 | Category | Board |
 | Free or paid | Free (contains in-app purchases) |
-| Contact email / website | **TBD** |
-| Privacy policy URL | **TBD** (hosted page; draft in task 27/26i) |
+| Contact email | proakxira@gmail.com |
+| Website | https://mobile-games-backend.vercel.app/ludo |
+| Support URL | https://mobile-games-backend.vercel.app/ludo/support |
+| Privacy policy URL | https://mobile-games-backend.vercel.app/ludo/privacy (hosted 2026-12-14) |
+| Account deletion URL | https://mobile-games-backend.vercel.app/ludo/delete-account |
 
 ## Listing copy (drafts)
 
@@ -50,7 +53,7 @@ Caption ideas: "Classic & Quick modes" · "Smart bots, 3 levels" · "Play with f
 |---|---|
 | Violence / fear / sexuality / language / drugs | None |
 | Gambling | **Simulated gambling: No (v1)** — the online coin-stake tables are switched off by the server flag `coinTablesEnabled` (default `false`, decision 2026-12-14), so no coins are ever wagered on a match outcome. Coins are only earned (rewards, level-ups, daily reward), bought (IAP) or spent in the store, and can **never** be cashed out. No real-money gambling. Answer **Yes** and re-run the questionnaire **before** ever turning the flag on (see `docs-internal/gaming/ludo-content-rating.md`). |
-| User interaction | **No (v1)** — submitted as No. v1 has no chat, emotes, voice or image sharing; online play is moves and display names only. Emotes/quick chat were planned but are not built. Re-answer **Yes** (plus block/report/moderation/friends-only follow-ups) **before** shipping any chat, emote or quick-chat build (see `docs-internal/gaming/ludo-content-rating.md`). |
+| User interaction | **No (v1)** — submitted as No. v1 has no chat, emotes, voice or image sharing; online play is moves only (seats show as "Player N"). Emotes/quick chat were planned but are not built. Re-answer **Yes** (plus block/report/moderation/friends-only follow-ups) **before** shipping any chat, emote or quick-chat build (see `docs-internal/gaming/ludo-content-rating.md`). |
 | Shares location | No |
 | Digital purchases | Yes (in-app purchases) |
 | Ads | Yes (rewarded ads only) |
@@ -65,20 +68,19 @@ simulated gambling no longer drives the age) — **TBD** confirm; not designed f
 | Data type | Collected? | Purpose | Notes |
 |---|---|---|---|
 | User IDs (Firebase anonymous UID, account link) | Yes | App functionality, account management | required for online/economy |
-| Name (player nickname) | Yes (user-provided display name) | App functionality | not real name |
-| Email (only if Apple or Google account linked) | Yes, optional | Account management | via Sign in with Apple (may be a relay address) or Google Sign-In |
+| Name | Yes, only if a Google/Apple account is linked (provider account name; optional) | Account management | the player-chosen nickname stays on the device and is NOT collected |
+| Email (only if Apple or Google account linked) | Yes, optional | Account management | via Sign in with Apple (may be a relay address) or Google Sign-In; the profile picture URL is stored with it |
 | Purchase history | Yes | App functionality (grants, restore) | via RevenueCat / Play Billing |
 | App interactions / in-app actions | Yes | Analytics | telemetry events |
 | Crash logs / diagnostics / Firebase installation id | Yes | App functionality / analytics | Firebase Crashlytics (task 27); see `docs-internal/gaming/ludo-data-safety.md` |
 | Device or other IDs (advertising ID) | Yes | Advertising | AdMob rewarded ads |
 | Location, contacts, photos, messages | No | — | — |
-Security: data encrypted in transit (HTTPS). Deletion: in-app (Settings, Delete account); web request URL — **TBD** (Play requires one).
+Security: data encrypted in transit (HTTPS). Deletion: in-app (Settings, Delete account); web request URL https://mobile-games-backend.vercel.app/ludo/delete-account (email proakxira@gmail.com).
 Third parties: Google (Firebase, AdMob, Play Billing), RevenueCat.
 
 ## Ads declaration & consent
 
-Contains ads: Yes (rewarded, opt-in). Google UMP consent in EEA/UK; privacy options (NOT BUILT yet, see open-questions)
-entry in Settings. No ads targeted to children.
+Contains ads: Yes (rewarded, opt-in). Google UMP consent form shown before the first rewarded ad where required; no Settings "Privacy options" entry (not built, see open-questions), the privacy policy says so. No ads targeted to children.
 
 ## In-app products (to create in Play Console)
 
@@ -124,4 +126,5 @@ no external payment links; coins not redeemable for money.
 - *Can I play offline?* Yes — vs Computer and Pass N Play (XP syncs when online).
 - *Why do I need a 6?* Classic/Quick rules: a 6 releases a token from the yard.
 - *How do I win Quick mode?* Get one token home and capture at least one opponent.
-- *Restore purchases?* Store → Restore (via Google/Apple account).
+- *Restore purchases?* Store → Restore purchases (via the Google/Apple account that bought them).
+- *Delete my account?* Settings → Account → Delete account, or email proakxira@gmail.com (subject "Delete my Ludo Vortex account"); details at the delete-account URL above.

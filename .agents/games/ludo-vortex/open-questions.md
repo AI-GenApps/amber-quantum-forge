@@ -4,8 +4,8 @@
 |---|---|---|---|
 | 1 | Formal trademark clearance for "Ludo Vortex" (India TMR, USPTO, WIPO) | user / legal | launch |
 | 2 | Developer account type (personal → 12 testers × 14 days closed test) and developer name | user | production release |
-| 3 | Privacy policy hosting URL, support email, website | user | listing |
-| 4 | Web deletion request URL (in-app deletion is built, 2026-12-12) | product + task 29 | data safety |
+| 3 | ~~Privacy policy hosting URL, support email, website~~ — resolved 2026-12-14: `https://mobile-games-backend.vercel.app/ludo` (website), `/ludo/privacy`, `/ludo/support`; contact proakxira@gmail.com; developer `w3akhilesh` | user | done |
+| 4 | ~~Web deletion request URL~~ — resolved 2026-12-14: `https://mobile-games-backend.vercel.app/ludo/delete-account` (in-app deletion built 2026-12-12) | product + task 29 | done |
 | 5 | ~~Target age group and content-rating outcome~~ — decided 2026-12-14: Simulated gambling **No** for v1 (coin tables flagged off, `coinTablesEnabled=false`); target audience 13+ saved in Play Console. Re-answer (Yes) before ever enabling the flag | user | done |
 | 6 | Firebase: enable Firestore, register Android app (`google-services.json`), service account, **deploy `firestore.rules`** (written and emulator-tested, NOT deployed; human step) | user (task 29) | online + economy |
 | 7 | RevenueCat project, Play service account, product IDs; AdMob app + rewarded units + SSV key | user (task 29/26i) | IAP + ads |
