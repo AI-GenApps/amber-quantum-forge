@@ -12,7 +12,12 @@ import type { LudoEnvironment, LudoMatchView } from "./contracts";
 import { isDeletedLudoSubject } from "./deleted-subject";
 import { getEconomyConfig, type LudoCoinTableTier, type LudoEconomyConfig } from "./economy-config";
 import type { LudoEconomyStore } from "./economy-store";
-import { LudoCoinTierInvalidError, LudoError, LudoInsufficientBalanceError } from "./errors";
+import {
+  LudoCoinTablesDisabledError,
+  LudoCoinTierInvalidError,
+  LudoError,
+  LudoInsufficientBalanceError,
+} from "./errors";
 import { grantFreePlayWinReward } from "./free-play-reward";
 import type { LudoServiceDependencies } from "./service-types";
 import { type LudoStore, ludoMatchScope } from "./store";
@@ -26,11 +31,21 @@ export interface CoinStakeTerms {
   rake: number;
 }
 
+/** Throws `LudoCoinTablesDisabledError` unless the `coinTablesEnabled`
+ * flag is on. Every path that creates or joins a coin-stake table, or would
+ * debit an entry fee, goes through this. */
+export function assertCoinTablesEnabled(
+  economyConfig: LudoEconomyConfig = getEconomyConfig(),
+): void {
+  if (!economyConfig.coinTablesEnabled) throw new LudoCoinTablesDisabledError();
+}
+
 export function resolveCoinStakeTerms(
   economyConfig: LudoEconomyConfig,
   tier: LudoCoinTableTier,
   seats: number,
 ): CoinStakeTerms {
+  assertCoinTablesEnabled(economyConfig);
   const tierConfig = economyConfig.coinTables[tier];
   if (!tierConfig) throw new LudoCoinTierInvalidError(tier);
   const pot = tierConfig.entryFee * seats;

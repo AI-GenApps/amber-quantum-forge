@@ -5,7 +5,7 @@
 /// these tests fail if `createMatch` ever inserts the escrow row before the
 /// match row again. They also pin the money-safety contract: any failure
 /// after the entry-fee debit refunds it and leaves no unescrowed match.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { LudoEnvironment } from "./contracts";
 import { getEconomyConfig } from "./economy-config";
 import { InMemoryLudoEconomyStore } from "./economy-store";
@@ -14,6 +14,21 @@ import { LudoInsufficientBalanceError, LudoMatchNotJoinableError } from "./error
 import { InMemoryLudoStore } from "./memory-store";
 import { createRoom, joinRoom } from "./room-service";
 import { createMatch, joinMatch } from "./service";
+
+// These suites exercise the coin-stake machinery itself (escrow, payout,
+// refund, forfeit), which sits behind the `coinTablesEnabled` flag (off by
+// default for v1). Turn the flag on for the whole file; the flag-off
+// behaviour is covered in `coin-tables-flag.test.ts`.
+vi.mock("./economy-config", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./economy-config")>();
+  return {
+    ...actual,
+    getEconomyConfig: (version?: number) => ({
+      ...actual.getEconomyConfig(version),
+      coinTablesEnabled: true,
+    }),
+  };
+});
 
 const ENVIRONMENT: LudoEnvironment = "debug";
 const LOW_FEE = getEconomyConfig().coinTables.low.entryFee;

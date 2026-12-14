@@ -154,6 +154,18 @@ export interface LudoEconomyConfig {
   xp: LudoXpConfig;
   dailyRewards: LudoDailyRewardDay[];
   rewardedAds: LudoRewardedAdConfig;
+  /**
+   * Feature flag for online coin-stake tables (entry fee + pot payout).
+   * Owner decision 2026-12-14: OFF for the shipped v1, so no coins are ever
+   * wagered on a match outcome (Play content rating "Simulated gambling:
+   * No"). While `false` the server rejects every coin-tier room, matchmaking
+   * ticket and entry-fee debit with `ludo_coin_tables_disabled`, and the
+   * client (which reads this via `GET .../wallet`'s `coin_tables_enabled`)
+   * hides the tier picker. The settlement code stays in place, dormant.
+   * Turning this on requires re-answering the Play content-rating
+   * questionnaire first (see `docs-internal/gaming/ludo-content-rating.md`).
+   */
+  coinTablesEnabled: boolean;
   coinTables: Record<LudoCoinTableTier, LudoCoinTableTierConfig>;
   themes: LudoThemeItem[];
   iapProducts: LudoIapProduct[];
@@ -191,6 +203,7 @@ export const LUDO_ECONOMY_CONFIG_V1: LudoEconomyConfig = {
     diamondsPerAd: 5,
     diamondAdDailyCap: 2,
   },
+  coinTablesEnabled: false,
   coinTables: {
     low: {
       tier: "low",

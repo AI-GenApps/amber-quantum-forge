@@ -2,7 +2,7 @@
 /// fails after its entry debit is refunded under that attempt's rollback key,
 /// so a later join must be charged again under a new attempt key instead of
 /// replaying the refunded entry and seating the player for free.
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { coinEntryKey, coinEntryRollbackKey } from "./coin-stake";
 import type { LudoEnvironment } from "./contracts";
 import { getEconomyConfig } from "./economy-config";
@@ -11,6 +11,21 @@ import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, joinMatch, sweepTimeouts } from "./service";
 import { type LudoLockResult, type LudoState, LudoStorageError, type LudoStore } from "./store";
 import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
+
+// These suites exercise the coin-stake machinery itself (escrow, payout,
+// refund, forfeit), which sits behind the `coinTablesEnabled` flag (off by
+// default for v1). Turn the flag on for the whole file; the flag-off
+// behaviour is covered in `coin-tables-flag.test.ts`.
+vi.mock("./economy-config", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("./economy-config")>();
+  return {
+    ...actual,
+    getEconomyConfig: (version?: number) => ({
+      ...actual.getEconomyConfig(version),
+      coinTablesEnabled: true,
+    }),
+  };
+});
 
 const ENVIRONMENT: LudoEnvironment = "debug";
 const FEE = getEconomyConfig().coinTables.low.entryFee;

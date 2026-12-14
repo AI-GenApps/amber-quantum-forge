@@ -16,6 +16,7 @@
 import { randomUUID } from "node:crypto";
 import { coinTierOfMatch } from "./coin-forfeit";
 import {
+  assertCoinTablesEnabled,
   type CoinStakeTerms,
   debitCoinStakeEntry,
   discardUnescrowedMatch,
@@ -350,6 +351,9 @@ export async function joinMatch(
   const economyStore = input.bot === undefined ? dependencies.economyStore : undefined;
   const escrow = economyStore ? await economyStore.getEscrow(environment, input.matchId) : null;
   if (escrow && escrow.status === "held") {
+    // Joining a held coin-stake table debits an entry fee: refused while
+    // coin tables are flagged off.
+    assertCoinTablesEnabled(dependencies.economyConfig);
     const { alreadyJoined, seatCount } = await store.read(
       environment,
       async (state) => {

@@ -13,9 +13,11 @@
 /// bot players and starts the match immediately.
 import { createHash, randomUUID } from "node:crypto";
 import { LUDO_BOT_SUBJECT_PREFIX } from "./bot-mover";
+import { assertCoinTablesEnabled } from "./coin-stake";
 import type { LudoEnvironment, LudoMatchmakingTicket, LudoMode } from "./contracts";
-import type { LudoCoinTableTier } from "./economy-config";
+import type { LudoCoinTableTier, LudoEconomyConfig } from "./economy-config";
 import {
+  LudoCoinTablesDisabledError,
   LudoIdempotencyConflictError,
   LudoInsufficientBalanceError,
   LudoTicketForbiddenError,
@@ -113,7 +115,12 @@ export async function createTicket(
   store: LudoStore,
   environment: LudoEnvironment,
   input: CreateTicketInput,
+  options: { economyConfig?: LudoEconomyConfig } = {},
 ): Promise<CreateTicketResult> {
+  // A coin-tier ticket can only ever end in an entry-fee debit, so it is
+  // refused up front while coin tables are flagged off (free tickets are
+  // untouched).
+  if (input.coinTier) assertCoinTablesEnabled(options.economyConfig);
   const ticketId = ticketIdForIdempotencyKey(input.subject, input.idempotencyKey);
   return store.transact(
     environment,
@@ -446,6 +453,9 @@ async function sweepMatchmakingLocked(
       const stepError = error instanceof FormMatchStepError ? error : null;
       const cause = stepError ? stepError.cause : error;
       const insufficient = cause instanceof LudoInsufficientBalanceError;
+      // A still-queued coin-tier ticket (created while the flag was on)
+      // can never be formed once tables are disabled: retire the whole group.
+      const disabled = cause instanceof LudoCoinTablesDisabledError;
       console.error(
         JSON.stringify({
           event: "ludo_matchmaking_form_failed",
@@ -455,11 +465,14 @@ async function sweepMatchmakingLocked(
           coin_tier: tickets[0]?.coinTier ?? null,
           name: cause instanceof Error ? cause.name : typeof cause,
           message: (cause instanceof Error ? cause.message : String(cause)).slice(0, 500),
-          ticket_retired: insufficient && stepError !== null,
+          ticket_retired: (insufficient && stepError !== null) || disabled,
         }),
       );
       if (insufficient && stepError) {
         await retireTicket(store, environment, stepError.ticketId);
+      }
+      if (disabled) {
+        for (const ticket of tickets) await retireTicket(store, environment, ticket.ticketId);
       }
       return false;
     }

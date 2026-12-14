@@ -17,7 +17,7 @@
 /// match is simply created earlier and filled progressively, using the
 /// same idempotent, atomic `joinMatch` machinery either way.
 import { randomInt } from "node:crypto";
-import { requireEconomyStore, resolveCoinStakeTerms } from "./coin-stake";
+import { assertCoinTablesEnabled, requireEconomyStore, resolveCoinStakeTerms } from "./coin-stake";
 import type {
   LudoEnvironment,
   LudoMatchState,
@@ -26,7 +26,7 @@ import type {
   LudoRoomStatus,
 } from "./contracts";
 import { ludoRoomInviteLink } from "./contracts";
-import type { LudoCoinTableTier } from "./economy-config";
+import type { LudoCoinTableTier, LudoEconomyConfig } from "./economy-config";
 import { getEconomyConfig } from "./economy-config";
 import {
   LudoInsufficientBalanceError,
@@ -107,6 +107,9 @@ export interface CreateRoomResult {
 export interface CreateRoomDependencies {
   /** Overridable in tests to force/prove room-code collision retries deterministically. */
   roomCodeGenerator?: () => string;
+  /** Economy config whose `coinTablesEnabled` flag gates coin-tier rooms;
+   * defaults to the latest config. */
+  economyConfig?: LudoEconomyConfig;
 }
 
 /**
@@ -122,6 +125,10 @@ export async function createRoom(
   input: CreateRoomInput,
   dependencies: CreateRoomDependencies = {},
 ): Promise<CreateRoomResult> {
+  // A coin-tier room can only ever lead to an entry-fee debit, so it is
+  // refused up front while coin tables are flagged off (free rooms are
+  // untouched).
+  if (input.coinTier) assertCoinTablesEnabled(dependencies.economyConfig);
   const generateCode = dependencies.roomCodeGenerator ?? generateRoomCode;
 
   // One transaction per code candidate, each loading only the owner's rooms
