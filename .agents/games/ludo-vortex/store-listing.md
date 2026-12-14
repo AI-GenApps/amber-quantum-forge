@@ -49,7 +49,7 @@ Caption ideas: "Classic & Quick modes" · "Smart bots, 3 levels" · "Play with f
 | Topic | Answer |
 |---|---|
 | Violence / fear / sexuality / language / drugs | None |
-| Gambling | **Simulated gambling: Yes** — online coin tables use virtual coins as stakes (coins can be bought with real money but can **never** be cashed out). No real-money gambling. Expect a higher age rating in some regions — **verify** outcome. |
+| Gambling | **Simulated gambling: No (v1)** — the online coin-stake tables are switched off by the server flag `coinTablesEnabled` (default `false`, decision 2026-12-14), so no coins are ever wagered on a match outcome. Coins are only earned (rewards, level-ups, daily reward), bought (IAP) or spent in the store, and can **never** be cashed out. No real-money gambling. Answer **Yes** and re-run the questionnaire **before** ever turning the flag on (see `docs-internal/gaming/ludo-content-rating.md`). |
 | User interaction | Yes once online/rooms live (players matched with strangers); no free-text chat in v1 (**TBD** if quick-chat/emoji added) |
 | Shares location | No |
 | Digital purchases | Yes (in-app purchases) |
@@ -57,8 +57,8 @@ Caption ideas: "Classic & Quick modes" · "Smart bots, 3 levels" · "Play with f
 
 ## Target audience & content
 
-Target age groups: **13+** recommended (simulated gambling + IAP + online) — **TBD**
-confirm; not designed for children → Families policy does not apply. Declare "Contains ads: Yes".
+Target age groups: **13+** recommended (IAP + online play with strangers; coin tables are off in v1, so
+simulated gambling no longer drives the age) — **TBD** confirm; not designed for children → Families policy does not apply. Declare "Contains ads: Yes".
 
 ## Data safety form (Google Play) — expected answers (verify against final SDK list)
 
