@@ -1,0 +1,34 @@
+/* Mancala: a wooden tray in butter and ink, teal dishes, cream pebbles, coral and blue stores. */
+.mancala { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
+.mancala--waiting .mancala-board { opacity: 0.62; }
+.mancala__status { position: absolute; left: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; line-height: 1; }
+.mancala__chip { width: 14px; height: 14px; border-radius: 50%; background: var(--duo-red, #ff6b57); }
+.mancala--p2 .mancala__chip { background: var(--duo-blue, #4f9dff); }
+.mancala__name { font-weight: 700; }
+.mancala__say { color: var(--wg-color-text-muted, #a9abcb); }
+.mancala[data-enabled="true"] .mancala__say { color: var(--duo-butter, #ffd166); font-weight: 700; }
+.mancala-board { position: absolute; display: block; touch-action: none; transition: opacity 160ms; }
+.mancala-tray { fill: #6a4b2a; stroke: #ffd166; stroke-opacity: 0.55; stroke-width: 2; }
+.mancala-grain { fill: #5a3f23; }
+.mancala-pit__dish { fill: #15706a; stroke: #2ec4b6; stroke-width: 2; }
+.mancala-pit--open .mancala-pit__dish { stroke: #ffd166; stroke-width: 3; }
+.mancala-pit--hot .mancala-pit__dish { fill: #1c9088; stroke: #ffd166; stroke-width: 4; }
+.mancala-pit--land .mancala-pit__dish { fill: #1f9a91; }
+.mancala-pit__count { fill: #f4f1fa; font: 700 12px var(--wg-font-display, system-ui); pointer-events: none; }
+.mancala-store rect { stroke-width: 2; }
+.mancala-store--p1 rect { fill: #a3392b; stroke: #ff6b57; }
+.mancala-store--p2 rect { fill: #264f8c; stroke: #4f9dff; }
+.mancala-store__badge { fill: #14162b; fill-opacity: 0.85; }
+.mancala-store__count { fill: #f4f1fa; font: 800 15px var(--wg-font-display, system-ui); text-anchor: middle; }
+.mancala-pebble { pointer-events: none; }
+.mancala-pit--land .mancala-pebble:last-child { animation: mancala-drop 160ms ease-out; transform-box: fill-box; transform-origin: center; }
+.mancala--still .mancala-pit--land .mancala-pebble:last-child { animation: none; }
+.mancala__pits { position: absolute; inset: 0; pointer-events: none; }
+.mancala__tap { position: absolute; padding: 0; border: 0; background: transparent; pointer-events: auto; touch-action: manipulation; cursor: pointer; border-radius: 14px; }
+.mancala__tap:disabled { pointer-events: none; cursor: default; }
+.mancala__tap:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: -3px; }
+@keyframes mancala-drop { from { transform: scale(1.7); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .mancala-pit--land .mancala-pebble:last-child { animation: none; }
+  .mancala-board { transition: none; }
+}
