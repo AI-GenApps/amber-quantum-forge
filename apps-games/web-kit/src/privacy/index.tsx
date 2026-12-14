@@ -16,7 +16,9 @@ export function configureGamePrivacy(game: string) {
     Capacitor.isNativePlatform()
   )
     return;
-  consent ??= createConsent(game, createDefaultAdapter(), webStream(id));
+  if (consent) return;
+  consent = createConsent(game, createDefaultAdapter(), webStream(id));
+  window.addEventListener("storage", consent.onStorage);
 }
 
 export function recordGameEvent(name: string, fields: Fields = {}) {
