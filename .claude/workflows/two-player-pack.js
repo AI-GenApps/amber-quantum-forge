@@ -1,7 +1,7 @@
 export const meta = {
   name: 'two-player-pack',
   description: 'Epic 30: 103 original two-player split-screen games (vs Friend + vs Bot, offline) built as a base shell PR plus ten stacked batch PRs via gh stack; no device needed; dryRun is ON by default',
-  whenToUse: 'Epic 30. Always run with args.dryRun omitted/true first (validates tools, repo, baseline; commits nothing), then re-run with dryRun:false. args: root (abs path of the repo clone, required), mode "base"|"batch", batch 1-10 (batch mode), art "code"|"codex", date, dryRun, startAt, finalOnly, baseline, report.',
+  whenToUse: 'Epic 30. Always run with args.dryRun omitted/true first (validates tools, repo, baseline; commits nothing), then re-run with dryRun:false. args: root (abs path of the repo clone, required), mode "base"|"batch", batch 1-10 (batch mode), art "code"|"codex", date, dryRun, startAt, finalOnly, baseline, report, prepRules (batch mode: only draft the batch rules files into a staging folder outside git, so it can run while the previous batch is still building; B1 then starts from them).',
   phases: [
     { title: 'Dry run', model: 'haiku' },
     { title: 'M0 Preflight', model: 'haiku' },
@@ -43,6 +43,8 @@ const branchFor = (n) => (n === 0 ? 'feat/two-player/base' : `feat/two-player/b$
 const wtFor = (n) => `${WT_ROOT}/two-player-${n === 0 ? 'base' : `b${pad(n)}`}`
 const tagFor = (n) => (n === 0 ? 'base' : `b${pad(n)}`)
 const DRY_WT = `${WT_ROOT}/two-player-dryrun`
+// Rules prep (args.prepRules): batch N+1's rules files are drafted here, outside git, while batch N is still running.
+const stageFor = (n) => `${WT_ROOT}/two-player-rules-stage/b${pad(n)}`
 const N = MODE === 'batch' ? BATCH_N : 0
 const TARGET = { n: N, branch: branchFor(N || 0), wt: wtFor(N || 0), tag: tagFor(N || 0), below: N ? branchFor(N - 1) : 'origin/main' }
 
@@ -484,6 +486,8 @@ function batchMilestones(n) {
     review: false, // verified by a mechanical check, no Opus gate (the Opus gates come after B2, B3 and B4)
     units: [
       unit('rules', 'rules files', [`${KB}/rules`], `Write one rules file per game of batch ${n} to ${KB}/rules/<id>.md. Games:\n${listText}\n
+DRAFTS: if ${stageFor(n)}/ exists (written earlier by a rules-prep run, outside git), start from it: copy each <id>.md that exists there into ${KB}/rules/, then check every copied file against the rules below, the plan and the rules files already in ${KB}/rules (shared variants must agree) and fix what is wrong; write any missing file yourself. Merge the decisions listed in ${stageFor(n)}/_notes.md (if present) into ${KB}/decisions.md. Never commit or keep anything from the staging folder other than these copies.
+
 Study material (READ-ONLY, never copy anything into the repo): ${REFS}/README.md and ${REFS}/games/<NN>-<name>-setup.png and -gameplay.png (NN = the game id zero-padded to two digits; 3-digit ids as is; list the folder to find each file name; open images with Read). The plan row in ${KB}/plan.md has the short rules. Games marked UNCLEAR or arch OT (${needRules.map((g) => `#${g.id} ${g.name}`).join(', ') || 'none in this batch'}) MUST be checked against the screenshots before you decide; for the rest, check them too when the plan text is ambiguous. If ${REFS} does not exist on this machine, rely on plan.md and mark the variant "from plan only". Simplify rather than guess.
 Every file has exactly these sections (headings verbatim): "# <id> <original name>", "## Variant chosen" (what was decided and why, incl. simplifications), "## Win condition", "## Turn / round structure", "## Controls per seat" (gestures, zones, how the rotated top seat mirrors, multi-touch needs), "## Bot behaviour" (easy / medium / hard, referencing the bot class from the plan), "## Original naming and art notes" (original names and shapes only; nothing from the reference app). Shared variants (10/89, 19/99, 8/75/100) say which core they share. Update ${KB}/decisions.md with notable decisions and ${KB}/status.md (games of this batch -> "rules written").`),
     ],
@@ -1051,7 +1055,38 @@ async function realRun() {
   return finalReviewAndShip(ctx, plan)
 }
 
+// ================================================================ RULES PREP (args.prepRules)
+// Light job (one Sonnet agent, no worktree, no git, no tests) meant to overlap the previous batch's final review and QA.
+async function prepRulesMode() {
+  if (MODE !== 'batch' || !(Number.isInteger(BATCH_N) && BATCH_N >= 1 && BATCH_N <= 10)) throw new Error('prepRules needs mode "batch" and batch 1-10')
+  const n = BATCH_N
+  const list = gamesOf(n)
+  const out = stageFor(n)
+  const needRules = list.filter((g) => g.unclear || g.arch === 'OT')
+  const below = wtFor(n - 1)
+  phase('B1 Rules check')
+  const res = await run(
+    `Draft rules files for batch ${n} of epic 30 (two-player pack) into the staging folder ${out}/ (create it with mkdir -p). This folder is OUTSIDE git: do NOT edit, stage or commit anything in ${ROOT} or in any worktree under ${WT_ROOT}; read-only there. Do not run tests or builds.
+Read first: ${PLAN_SRC} (the plan: archetypes, bot classes, short rules per game). For consistency read the rules files already written by earlier batches in ${below}/${KB}/rules/ (if that folder is missing, use ${wtFor(0)}/${KB}/rules/ or skip) and ${below}/${KB}/decisions.md, and follow their format exactly.
+Games:\n${list.map(gameLine).join('\n')}
+Study material (READ-ONLY, never copy anything): ${REFS}/README.md and ${REFS}/games/<NN>-<name>-setup.png and -gameplay.png (NN = the game id zero-padded to two digits; 3-digit ids as is; list the folder to find each file name; open images with Read). Games marked UNCLEAR or arch OT (${needRules.map((g) => `#${g.id} ${g.name}`).join(', ') || 'none in this batch'}) MUST be checked against the screenshots. If ${REFS} does not exist, rely on the plan and mark the variant "from plan only". Simplify rather than guess.
+Write ${out}/<id>.md per game with exactly these sections (headings verbatim): "# <id> <original name>", "## Variant chosen", "## Win condition", "## Turn / round structure", "## Controls per seat" (gestures, zones, how the rotated top seat mirrors, multi-touch needs), "## Bot behaviour" (easy / medium / hard, per the plan's bot class), "## Original naming and art notes" (original names and shapes only; no trademarked or existing-game names). Shared variants (10/89, 19/99, 8/75/100) say which core they share.
+Also write ${out}/_notes.md listing notable decisions (one line each) for decisions.md. Report the files written.`,
+    { label: `b${pad(n)} rules prep`, phase: 'B1 Rules check', model: 'sonnet', effort: 'high', schema: IMPL_SCHEMA },
+  )
+  const chk = await run(
+    `Run in bash and return the full output verbatim:\nfor g in ${list.map((g) => g.id).join(' ')}; do f=${out}/$g.md; if [ ! -f $f ]; then echo "MISSING $f"; else for h in "## Variant chosen" "## Win condition" "## Turn / round structure" "## Controls per seat" "## Bot behaviour"; do grep -q "$h" $f || echo "$f lacks $h"; done; fi; done; echo CHECK_DONE; git -C ${ROOT} status --short | head -5`,
+    { label: `b${pad(n)} rules prep check`, phase: 'B1 Rules check', model: 'haiku', effort: 'low', schema: RAW_SCHEMA },
+  )
+  const o = String((chk && chk.output) || '')
+  const ok = /CHECK_DONE/.test(o) && !/MISSING|lacks/.test(o)
+  return { prepRules: true, batch: n, stage: out, ok, check: o.slice(-1500), agent: res }
+}
+
 // ================================================================ dispatch
+if (A.prepRules) {
+  return await prepRulesMode()
+}
 if (DRY) {
   return await dryRunMode()
 }
