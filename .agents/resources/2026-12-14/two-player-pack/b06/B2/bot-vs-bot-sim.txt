@@ -1,0 +1,25 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b06/apps-games/two-player-core
+
+ ✓ src/games/18-bullseye-bow/sim.test.ts > 18 bullseye bow: bot against bot > plays 50 matches at medium against medium with no error and no timeout 93ms
+ ✓ src/games/18-bullseye-bow/sim.test.ts > 18 bullseye bow: bot against bot > plays 50 matches of level 1 against level 1 77ms
+ ✓ src/games/18-bullseye-bow/sim.test.ts > 18 bullseye bow: bot against bot > plays 50 matches of level 3 against level 3 63ms
+ ✓ src/games/18-bullseye-bow/sim.test.ts > 18 bullseye bow: bot against bot > plays 50 matches of level 1 against level 3 63ms
+ ✓ src/games/50-bow-rush/sim.test.ts > 50 bow rush: bot against bot > plays 50 matches at medium against medium with no error and no timeout 369ms
+ ✓ src/games/18-bullseye-bow/sim.test.ts > 18 bullseye bow: bot against bot > plays 50 matches of level 3 against level 1 63ms
+ ✓ src/games/18-bullseye-bow/sim.test.ts > 18 bullseye bow: bot against bot > lets the hard bot beat the easy bot most of the time, from either seat 128ms
+ ✓ src/games/18-bullseye-bow/sim.test.ts > 18 bullseye bow: bot against bot > finds a winner or a draw in every match and reaches sudden death sometimes 63ms
+ ✓ src/games/18-bullseye-bow/sim.test.ts > 18 bullseye bow: bot against bot > replays the same match from the same seed 10ms
+ ✓ src/games/50-bow-rush/sim.test.ts > 50 bow rush: bot against bot > plays 50 matches of level 1 against level 1 481ms
+ ✓ src/games/50-bow-rush/sim.test.ts > 50 bow rush: bot against bot > plays 50 matches of level 3 against level 3 346ms
+ ✓ src/games/50-bow-rush/sim.test.ts > 50 bow rush: bot against bot > plays 50 matches of level 1 against level 3 326ms
+ ✓ src/games/50-bow-rush/sim.test.ts > 50 bow rush: bot against bot > plays 50 matches of level 3 against level 1 327ms
+ ✓ src/games/50-bow-rush/sim.test.ts > 50 bow rush: bot against bot > lets the hard bot beat the easy bot most of the time, from either seat 684ms
+ ✓ src/games/50-bow-rush/sim.test.ts > 50 bow rush: bot against bot > ends every match inside the 120 s guard plus a short sudden death 436ms
+ ✓ src/games/50-bow-rush/sim.test.ts > 50 bow rush: bot against bot > replays the same match from the same seed 51ms
+
+ Test Files  2 passed (2)
+      Tests  16 passed (16)
+   Start at  23:09:02
+   Duration  3.27s (tests 93%, transform 5%, import 2%)
+
