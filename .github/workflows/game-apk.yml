@@ -144,7 +144,8 @@ jobs:
         run: |
           set -eu
           sdkmanager="${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$sdkmanager" --licenses > /dev/null
+          # yes dies of SIGPIPE once sdkmanager stops reading; with pipefail that would fail the step.
+          (yes 2> /dev/null || true) | "$sdkmanager" --licenses > /dev/null
           "$sdkmanager" --install "platforms;$ANDROID_PLATFORM" "build-tools;$ANDROID_BUILD_TOOLS" > /dev/null
           echo "BUILD_TOOLS_DIR=$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS" >> "$GITHUB_ENV"
       - name: Gradle build
@@ -261,7 +262,8 @@ jobs:
         run: |
           set -eu
           sdkmanager="${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$sdkmanager" --licenses > /dev/null
+          # yes dies of SIGPIPE once sdkmanager stops reading; with pipefail that would fail the step.
+          (yes 2> /dev/null || true) | "$sdkmanager" --licenses > /dev/null
           "$sdkmanager" --install "platforms;$ANDROID_PLATFORM" "build-tools;$ANDROID_BUILD_TOOLS" > /dev/null
           echo "BUILD_TOOLS_DIR=$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS" >> "$GITHUB_ENV"
       - name: Build the debug APK
