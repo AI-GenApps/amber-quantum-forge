@@ -147,18 +147,35 @@ final class LudoJoinRoomResult {
   final bool idempotent;
 }
 
-/// `GET /games/ludo/:environment/wallet` (task 26b): `{coins, diamonds}`.
+/// `GET /games/ludo/:environment/wallet` (task 26b): `{coins, diamonds,
+/// coin_tables_enabled}`.
 final class LudoWallet {
-  const LudoWallet({required this.coins, required this.diamonds});
+  const LudoWallet({
+    required this.coins,
+    required this.diamonds,
+    this.coinTablesEnabled = false,
+  });
 
   final int coins;
   final int diamonds;
 
+  /// The server's `coinTablesEnabled` economy-config flag (online coin-stake
+  /// tables). Owner decision 2026-12-14: off for v1. Absent or non-boolean
+  /// (an older server) reads as `false`: coin tables stay hidden unless the
+  /// server says `true`.
+  final bool coinTablesEnabled;
+
   static LudoWallet fromWire(LudoJson value) {
-    requireFields(value, {'coins', 'diamonds'}, 'wallet response');
+    requireFields(
+      value,
+      {'coins', 'diamonds'},
+      'wallet response',
+      optional: {'coin_tables_enabled'},
+    );
     return LudoWallet(
       coins: readInteger(value, 'coins'),
       diamonds: readInteger(value, 'diamonds'),
+      coinTablesEnabled: value['coin_tables_enabled'] == true,
     );
   }
 }

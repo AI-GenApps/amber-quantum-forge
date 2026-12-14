@@ -377,6 +377,29 @@ void main() {
       final wallet = await gateway.getWallet(gameToken: 'game-token');
       expect(wallet.coins, 500);
       expect(wallet.diamonds, 10);
+      // The fixture predates the flag: absent means coin tables are off.
+      expect(wallet.coinTablesEnabled, isFalse);
+    });
+
+    test('getWallet reads coin_tables_enabled, and only a literal true '
+        'turns coin tables on', () async {
+      Future<bool> flagFor(Object? raw) async {
+        final transport = FixtureLudoTransport({
+          'GET wallet': jsonResponse({
+            ..._envelope('wallet_response'),
+            'coin_tables_enabled': raw,
+          }),
+        });
+        final gateway = LudoGateway(config: _config(), transport: transport);
+        return (await gateway.getWallet(gameToken: 'game-token'))
+            .coinTablesEnabled;
+      }
+
+      expect(await flagFor(true), isTrue);
+      expect(await flagFor(false), isFalse);
+      expect(await flagFor(null), isFalse);
+      expect(await flagFor('true'), isFalse);
+      expect(await flagFor(1), isFalse);
     });
 
     test('getProfile decodes level/xp/xpRequiredForNextLevel', () async {

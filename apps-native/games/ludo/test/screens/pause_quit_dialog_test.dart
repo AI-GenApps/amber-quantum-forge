@@ -4,7 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/src/screens/pause_quit_dialog.dart';
 import 'package:ludo/src/state/ludo_board_layout_setting.dart';
 import 'package:ludo/src/state/ludo_sound_settings.dart';
+import 'package:ludo/src/state/ludo_wallet_state.dart';
 import 'package:ludo/src/state/reduced_motion_setting.dart';
+
+import '../net/ludo_test_support.dart';
+import '../state/ludo_store_test_support.dart';
 
 Widget _wrap(Widget child) =>
     MaterialApp(theme: ThemeData(useMaterial3: true), home: child);
@@ -185,4 +189,63 @@ void main() {
       );
     }
   }
+  group('forfeit warning vs coin tables', () {
+    Future<void> openOnline(
+      WidgetTester tester, {
+      LudoWalletState? wallet,
+    }) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(useMaterial3: true),
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: TextButton(
+                  onPressed: () => showPauseQuitDialog(
+                    context,
+                    soundSettings: LudoSoundSettings(),
+                    reducedMotion: ReducedMotionSetting(),
+                    boardLayout: LudoBoardLayoutSetting(),
+                    wallet: wallet,
+                    forfeitsOnQuit: true,
+                    onQuit: () {},
+                  ),
+                  child: const Text('open'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a free online match never mentions staked coins', (
+      tester,
+    ) async {
+      await openOnline(tester);
+      expect(find.text(ludoQuitForfeitWarning), findsOneWidget);
+      expect(find.textContaining('coins'), findsNothing);
+      expect(find.text(ludoQuitForfeitStakedWarning), findsNothing);
+    });
+
+    testWidgets('names staked coins only when the server enables coin '
+        'tables', (tester) async {
+      final store = StoreHarness.create(
+        script: {
+          'GET wallet': [
+            jsonResponse({
+              'coins': 10,
+              'diamonds': 0,
+              'coin_tables_enabled': true,
+            }),
+          ],
+        },
+      );
+      await store.wallet.refresh();
+      await openOnline(tester, wallet: store.wallet);
+      expect(find.text(ludoQuitForfeitStakedWarning), findsOneWidget);
+    });
+  });
 }

@@ -1317,6 +1317,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
                     match: active,
                     busy: _resumingOnlineMatch,
                     onTap: _resumeOnlineMatch,
+                    showCoinTable: _wallet?.coinTablesEnabled ?? false,
                   ),
                   const SizedBox(height: 16),
                 ],
@@ -1739,21 +1740,32 @@ class _OnlineResumeCard extends StatelessWidget {
     required this.match,
     required this.busy,
     required this.onTap,
+    this.showCoinTable = false,
   });
 
   final LudoActiveMatchSummary match;
   final bool busy;
   final VoidCallback onTap;
 
+  /// Whether the server allows coin tables; only then does the card name the
+  /// table's stake. Off (v1): no table wording at all.
+  final bool showCoinTable;
+
   @override
   Widget build(BuildContext context) {
     final mode = match.mode.name == 'quick' ? 'Quick' : 'Classic';
     final table = switch (match.coinTier) {
+      _ when !showCoinTable => null,
       null => 'Free table',
       final LudoCoinTier tier => '${tier.entryFee} coin table',
     };
     final turn = match.yourTurn ? 'Your turn!' : 'Match in progress';
-    final description = '$mode - ${match.seatCount} players - $table - $turn';
+    final description = [
+      mode,
+      '${match.seatCount} players',
+      ?table,
+      turn,
+    ].join(' - ');
     return Semantics(
       identifier: ludoAutomationIdentifier(ludoResumeMatchId),
       button: true,

@@ -29,6 +29,7 @@ import 'package:ludo/src/net/ludo_online_controller.dart';
 import 'package:ludo/src/screens/game_board_screen.dart';
 import 'package:ludo/src/screens/home_lobby_screen.dart';
 import 'package:ludo/src/state/ludo_profile_settings.dart';
+import 'package:ludo/src/state/ludo_wallet_state.dart';
 import 'package:ludo/src/telemetry/ludo_telemetry.dart';
 
 import '../net/ludo_test_support.dart';
@@ -277,6 +278,23 @@ LudoOnlineClient _onlineClient(LudoHttpTransport transport) {
     ),
   );
 }
+
+/// `GET wallet`/`GET profile` fixtures for a server with coin tables on: the
+/// tier picker is hidden unless the wallet says `coin_tables_enabled`.
+Map<String, List<LudoHttpResponse>> _coinTablesOnWallet() => {
+  'GET wallet': [
+    jsonResponse({'coins': 100000, 'diamonds': 0, 'coin_tables_enabled': true}),
+  ],
+  'GET profile': [
+    jsonResponse({'level': 1, 'xp': 0, 'xpRequiredForNextLevel': 100}),
+  ],
+};
+
+/// A wallet on [client]'s gateway, as the lobby derives for a resolved client.
+LudoWalletState _walletFor(LudoOnlineClient client) => LudoWalletState(
+  gateway: client.gateway,
+  authController: client.authController,
+);
 
 void main() {
   test('ensureLudoFirebaseInitialized degrades to false with no Firebase config, never throwing', () async {
@@ -583,13 +601,16 @@ void main() {
   group('create room feedback (ludo-e2e S2)', () {
     Future<void> openCreate(
       WidgetTester tester,
-      LudoHttpTransport transport,
-    ) async {
+      LudoHttpTransport transport, {
+      bool coinTablesOn = false,
+    }) async {
+      final client = _onlineClient(transport);
       await tester.pumpWidget(
         _wrap(
           HomeLobbyScreen(
             profile: _testProfile(),
-            onlineClient: _onlineClient(transport),
+            onlineClient: client,
+            wallet: coinTablesOn ? _walletFor(client) : null,
             shareInviteLink: (_) async {},
           ),
         ),
@@ -640,6 +661,7 @@ void main() {
 
     testWidgets('an unaffordable coin room says so', (tester) async {
       final transport = QueueLudoTransport({
+        ..._coinTablesOnWallet(),
         'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
         'POST session': [jsonResponse(_sessionResponse())],
         'POST rooms': [
@@ -649,7 +671,7 @@ void main() {
           ),
         ],
       });
-      await openCreate(tester, transport);
+      await openCreate(tester, transport, coinTablesOn: true);
       await tester.tap(find.byKey(const Key('friends-setup-coin-tier-high')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('friends-setup-create-button')));
@@ -665,6 +687,7 @@ void main() {
       tester,
     ) async {
       final transport = QueueLudoTransport({
+        ..._coinTablesOnWallet(),
         'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
         'POST session': [jsonResponse(_sessionResponse())],
         'POST rooms': [
@@ -683,7 +706,7 @@ void main() {
           jsonResponse({'match_state': _matchStateWire()}),
         ],
       });
-      await openCreate(tester, transport);
+      await openCreate(tester, transport, coinTablesOn: true);
       await tester.tap(find.byKey(const Key('friends-setup-coin-tier-low')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('friends-setup-create-button')));
@@ -718,6 +741,7 @@ void main() {
 
   testWidgets('Online with a coin tier queues at that table', (tester) async {
     final transport = QueueLudoTransport({
+      ..._coinTablesOnWallet(),
       'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
       'POST session': [jsonResponse(_sessionResponse())],
       'POST matchmaking/tickets': [
@@ -735,11 +759,13 @@ void main() {
         jsonResponse({'match_state': _matchStateWire()}),
       ],
     });
+    final client = _onlineClient(transport);
     await tester.pumpWidget(
       _wrap(
         HomeLobbyScreen(
           profile: _testProfile(),
-          onlineClient: _onlineClient(transport),
+          onlineClient: client,
+          wallet: _walletFor(client),
         ),
       ),
     );
