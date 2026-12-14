@@ -949,6 +949,206 @@
       "setup_png": "games/95-tap-match-setup.png",
       "gameplay_png": "games/95-tap-match-gameplay.png",
       "video_mp4": "games/95-tap-match.mp4"
+    },
+    {
+      "index": 96,
+      "title": "SEA BATTLE",
+      "slug": "sea-battle",
+      "mode": "2P",
+      "description": "Place your ships without showing your opponent and take turns guessing your opponent's ship locations",
+      "setup_png": "games/96-sea-battle-setup.png",
+      "gameplay_png": "games/96-sea-battle-gameplay.png",
+      "video_mp4": "games/96-sea-battle.mp4"
+    },
+    {
+      "index": 97,
+      "title": "GUESS THE ANIMAL",
+      "slug": "guess-the-animal",
+      "mode": "2P",
+      "description": "Ask yes/no questions to narrow down which animal the other player chose and guess it before they do.",
+      "setup_png": "games/97-guess-the-animal-setup.png",
+      "gameplay_png": "games/97-guess-the-animal-gameplay.png",
+      "video_mp4": "games/97-guess-the-animal.mp4"
+    },
+    {
+      "index": 98,
+      "title": "CRASH IT",
+      "slug": "crash-it",
+      "mode": "2P",
+      "description": "Drive, jump and flip your car by tapping the buttons. Hit your opponent on the head with your car to score points and watch your own head so that nothing touches it!",
+      "setup_png": "games/98-crash-it-setup.png",
+      "gameplay_png": "games/98-crash-it-gameplay.png",
+      "video_mp4": "games/98-crash-it.mp4"
+    },
+    {
+      "index": 99,
+      "title": "BRAINROT STACK",
+      "slug": "brainrot-stack",
+      "mode": "2P",
+      "description": "Take turns dropping brainrots. First player to drop a brainrots off the platform loses, so take care to drag left & right, and tap to rotate before you drop.",
+      "setup_png": "games/99-brainrot-stack-setup.png",
+      "gameplay_png": "games/99-brainrot-stack-gameplay.png",
+      "video_mp4": "games/99-brainrot-stack.mp4"
+    },
+    {
+      "index": 100,
+      "title": "GOLF FOOTBALL",
+      "slug": "golf-football",
+      "mode": "2P",
+      "description": "Score points by shooting the ball into the hole. Find the right angle and the right power. The longer you press, the stronger the shot.",
+      "setup_png": "games/100-golf-football-setup.png",
+      "gameplay_png": "games/100-golf-football-gameplay.png",
+      "video_mp4": "games/100-golf-football.mp4"
+    },
+    {
+      "index": 101,
+      "title": "BRICK BLAST",
+      "slug": "brick-blast",
+      "mode": "2P",
+      "description": "Move the paddle with your finger to keep the balls in play. If you miss, your opponent scores a point.",
+      "setup_png": "games/101-brick-blast-setup.png",
+      "gameplay_png": "games/101-brick-blast-gameplay.png",
+      "video_mp4": "games/101-brick-blast.mp4"
+    },
+    {
+      "index": 102,
+      "title": "PING PONG",
+      "slug": "ping-pong",
+      "mode": "2P",
+      "description": "Use your finger to move the racket and to spin the ball. Get 7 points to win!",
+      "setup_png": "games/102-ping-pong-setup.png",
+      "gameplay_png": "games/102-ping-pong-gameplay.png",
+      "video_mp4": "games/102-ping-pong.mp4"
+    },
+    {
+      "index": 103,
+      "title": "4 IN A ROW",
+      "slug": "4-in-a-row",
+      "mode": "2P",
+      "description": "Connect 4 of the same colored discs in a row to win.",
+      "setup_png": "games/103-4-in-a-row-setup.png",
+      "gameplay_png": "games/103-4-in-a-row-gameplay.png",
+      "video_mp4": "games/103-4-in-a-row.mp4"
+    },
+    {
+      "index": 104,
+      "title": "TRAFFIC JAM",
+      "slug": "traffic-jam",
+      "mode": "2P",
+      "description": "Crash your opponent and be careful not to fall into the water! Use the joystick to steer.",
+      "setup_png": "games/104-traffic-jam-setup.png",
+      "gameplay_png": "games/104-traffic-jam-gameplay.png",
+      "video_mp4": "games/104-traffic-jam.mp4"
+    },
+    {
+      "index": 105,
+      "title": "MONEY GRABBER",
+      "slug": "money-grabber",
+      "mode": "2P",
+      "description": "Drag the money to your safe box using all the fingers of your hand!",
+      "setup_png": "games/105-money-grabber-setup.png",
+      "gameplay_png": "games/105-money-grabber-gameplay.png",
+      "video_mp4": "games/105-money-grabber.mp4"
+    },
+    {
+      "index": 106,
+      "title": "PINBALL",
+      "slug": "pinball",
+      "mode": "2P",
+      "description": "Tap left and right to flip your flippers. Classic pinball, but multiplayer!",
+      "setup_png": "games/106-pinball-setup.png",
+      "gameplay_png": "games/106-pinball-gameplay.png",
+      "video_mp4": "games/106-pinball.mp4"
+    },
+    {
+      "index": 107,
+      "title": "STAR CATCHER",
+      "slug": "star-catcher",
+      "mode": "2P",
+      "description": "Catch all the stars and be aware of black holes! First to get 7 stars wins!",
+      "setup_png": "games/107-star-catcher-setup.png",
+      "gameplay_png": "games/107-star-catcher-gameplay.png",
+      "video_mp4": "games/107-star-catcher.mp4"
+    },
+    {
+      "index": 108,
+      "title": "MINI SOCCER",
+      "slug": "mini-soccer",
+      "mode": "2P",
+      "description": "Steer your players with the joystick and score the most goals in 90 seconds!",
+      "setup_png": "games/108-mini-soccer-setup.png",
+      "gameplay_png": "games/108-mini-soccer-gameplay.png",
+      "video_mp4": "games/108-mini-soccer.mp4"
+    },
+    {
+      "index": 109,
+      "title": "DISCO BATTLE",
+      "slug": "disco-battle",
+      "mode": "2P",
+      "description": "Go wild at the disco! Press at the right moment when the notes hit your platform! Each mistake will lower your score, the one with more points at the end of the song wins!",
+      "setup_png": "games/109-disco-battle-setup.png",
+      "gameplay_png": "games/109-disco-battle-gameplay.png",
+      "video_mp4": "games/109-disco-battle.mp4"
+    },
+    {
+      "index": 110,
+      "title": "FRUIT DUEL",
+      "slug": "fruit-duel",
+      "mode": "2P",
+      "description": "Watch the icon in the center and tap the saber as soon as you see a fruit (watermelon, pomegranate, orange). First to 10 wins.",
+      "setup_png": "games/110-fruit-duel-setup.png",
+      "gameplay_png": "games/110-fruit-duel-gameplay.png",
+      "video_mp4": "games/110-fruit-duel.mp4"
+    },
+    {
+      "index": 111,
+      "title": "BEACH BALL",
+      "slug": "beach-ball",
+      "mode": "2P",
+      "description": "Try to shoot the beachball over the opponent's side. First to 3 wins.",
+      "setup_png": "games/111-beach-ball-setup.png",
+      "gameplay_png": "games/111-beach-ball-gameplay.png",
+      "video_mp4": "games/111-beach-ball.mp4"
+    },
+    {
+      "index": 112,
+      "title": "BASKET BALL",
+      "slug": "basket-ball",
+      "mode": "2P",
+      "description": "Hoop! Take the ball when it's in your half of the field and shoot. Until the ball bounces off the ground, the opponent can't touch it!",
+      "setup_png": "games/112-basket-ball-setup.png",
+      "gameplay_png": "games/112-basket-ball-gameplay.png",
+      "video_mp4": "games/112-basket-ball.mp4"
+    },
+    {
+      "index": 113,
+      "title": "SWORD THROWER",
+      "slug": "sword-thrower",
+      "mode": "2P",
+      "description": "Draw your sword and throw it towards the targets of your enemy. Hold it in your hand and move it to parry your opponents throws!",
+      "setup_png": "games/113-sword-thrower-setup.png",
+      "gameplay_png": "games/113-sword-thrower-gameplay.png",
+      "video_mp4": "games/113-sword-thrower.mp4"
+    },
+    {
+      "index": 114,
+      "title": "SOLITAIRE",
+      "slug": "solitaire",
+      "mode": "1P",
+      "description": "This is a classic Solitaire game. Depending on the selected difficulty, different numbers of cards are revealed.",
+      "setup_png": "games/114-solitaire-setup.png",
+      "gameplay_png": "games/114-solitaire-gameplay.png",
+      "video_mp4": "games/114-solitaire.mp4"
+    },
+    {
+      "index": 115,
+      "title": "FROZEN BEAKS",
+      "slug": "frozen-beaks",
+      "mode": "2P",
+      "description": "Collect 30 fish! Move your finger to walk and release it to slide on the ice! Don't fall in the hole!",
+      "setup_png": "games/115-frozen-beaks-setup.png",
+      "gameplay_png": "games/115-frozen-beaks-gameplay.png",
+      "video_mp4": "games/115-frozen-beaks.mp4"
     }
   ]
 }

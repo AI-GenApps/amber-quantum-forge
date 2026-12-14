@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-14T05:16:14.021Z",
+  "events": [
+    {
+      "kind": "tap",
+      "tMs": 382.800537109375,
+      "x": 195,
+      "y": 518,
+      "referenceWidth": 390,
+      "referenceHeight": 844
+    },
+    {
+      "kind": "tap",
+      "tMs": 3251.31982421875,
+      "x": 195,
+      "y": 688,
+      "referenceWidth": 390,
+      "referenceHeight": 844
+    },
+    {
+      "kind": "tap",
+      "tMs": 4734.34375,
+      "x": 195,
+      "y": 560,
+      "referenceWidth": 390,
+      "referenceHeight": 844
+    },
+    {
+      "kind": "tap",
+      "tMs": 5892.802001953125,
+      "x": 195,
+      "y": 280,
+      "referenceWidth": 390,
+      "referenceHeight": 844
+    },
+    {
+      "kind": "swipe",
+      "tMs": 7017,
+      "x": 120,
+      "y": 520,
+      "x2": 270,
+      "y2": 460,
+      "durationMs": 250
+    }
+  ]
+}
