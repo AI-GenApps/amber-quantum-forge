@@ -36,14 +36,14 @@ export function GamePrivacy({ game }: { game: string }) {
   return (
     <section
       aria-label="Gameplay statistics"
-      style={{ display: "grid", gap: 10, padding: "12px 0", lineHeight: 1.45 }}
+      style={{ display: "grid", gap: "10px", padding: "12px 0", lineHeight: 1.45 }}
     >
       <strong>Share gameplay statistics?</strong>
       <span>
         Allow Google Analytics for Firebase to collect game progress, interactions and browser
         identifiers to help improve this game. You can turn sharing off here anytime.
       </span>
-      <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+      <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
         <Button variant="secondary" disabled={state.busy} onClick={() => void store.choose(true)}>
           Allow
         </Button>
@@ -60,4 +60,13 @@ export function GamePrivacy({ game }: { game: string }) {
       </span>
     </section>
   );
+}
+declare global {
+  interface ImportMetaEnv {
+    readonly VITE_GAME_MEASUREMENT_ID?: string;
+    readonly VITE_GAME_SLUG?: string;
+  }
+  interface ImportMeta {
+    readonly env: ImportMetaEnv;
+  }
 }
