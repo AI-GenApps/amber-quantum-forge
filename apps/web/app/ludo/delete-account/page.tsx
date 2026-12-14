@@ -53,8 +53,8 @@ export default function LudoDeleteAccountPage() {
           from your receipt can also help us locate your purchase records.
         </li>
         <li>
-          The app does not show a player ID, and a guest account has no name or email on our
-          servers.
+          The app does not show a player ID. A guest account has no identifying name or email on our
+          servers, only a random placeholder record, so we cannot match it to a person.
         </li>
       </ul>
       <p>
@@ -96,9 +96,11 @@ export default function LudoDeleteAccountPage() {
         <li>
           <strong>Past matches.</strong> The live copies of your finished matches that are shown to
           players are deleted. A detached match seat record stays on our server, with your player ID
-          replaced by a random deleted-player ID, so it can no longer be linked to you. If a match
-          is still being played when you delete, your seat is forfeited at its next turn timeout
-          (or, for a match still being set up, the seat is filled by a bot), not instantly.
+          replaced by a random deleted-player ID, so it can no longer be linked to you. Started
+          private rooms and matched matchmaking records are kept the same way, with the random
+          deleted-player ID instead of yours. If a match is still being played when you delete, your
+          seat is forfeited at its next turn timeout (or, for a match still being set up, the seat
+          is filled by a bot), not instantly.
         </li>
         <li>
           <strong>Purchase and transaction records.</strong> The purchase events we received from

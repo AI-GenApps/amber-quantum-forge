@@ -18,7 +18,7 @@ The published copy of this policy is https://mobile-games-backend.vercel.app/lud
 - We keep your game progress and purchases on our servers so the game is fair and your progress survives reinstalling.
 - Optional rewarded video ads are served by Google AdMob, which uses your advertising ID.
 - There is no chat or messaging between players. Online play exchanges moves only; other players see you as "Player N".
-- You can delete your account in the app or by email. We do not sell your data.
+- You can delete your account in the app or by email. We do not sell your data. For accounts linked to Google or Apple, the shared sign-in record is kept after deletion (see the [delete account page](https://mobile-games-backend.vercel.app/ludo/delete-account)).
 
 ## Information we collect
 
@@ -64,7 +64,7 @@ Data is sent over encrypted connections (HTTPS). No system is perfectly secure.
 
 ## Keeping and deleting data
 
-We keep your account and game data for as long as your account exists. Deleting your account removes it, and we delete it within 30 days of a request at the latest (in the app it happens straight away). Purchase and transaction records are kept, no longer linked to you, for as long as accounting, tax and fraud-prevention rules require. Crash reports are kept by Firebase Crashlytics for 90 days and are then deleted automatically.
+We keep your account and game data for as long as your account exists. Deleting your account removes it, except, for accounts linked to Google or Apple, the shared sign-in record (see the [delete account page](https://mobile-games-backend.vercel.app/ludo/delete-account)). We delete it within 30 days of a request at the latest (in the app it happens straight away). Purchase and transaction records are kept, no longer linked to you, for as long as accounting, tax and fraud-prevention rules require. Crash reports are kept by Firebase Crashlytics for 90 days and are then deleted automatically.
 
 You can delete your account yourself, as a guest or with a saved profile: open Settings, tap **Delete account** and confirm twice. If you cannot open the app, email proakxira@gmail.com with the subject "Delete my Ludo Vortex account". Exactly what is deleted and what is kept is described at https://mobile-games-backend.vercel.app/ludo/delete-account. Deleting your account does not cancel a Vortex Pass subscription: cancel it in Google Play. Uninstalling the app does not by itself delete server records, so delete your account first if you want it gone.
 

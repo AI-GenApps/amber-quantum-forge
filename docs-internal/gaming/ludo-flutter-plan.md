@@ -418,14 +418,12 @@ wiring of the client half of this flow).
 This backend does **not** store a durable, cross-device Ludo player
 profile (display name, avatar choice) anywhere. The `save_sync` capability
 declared for this game (task 16) covers per-device local match state, not a
-profile. The only per-match "identity" data on the server is
-`ludo_players.display_name_cache` (added in task 16's Drizzle schema,
-`packages/db/src/schema.ts`) — a display name captured from the client's
-local onboarding settings *at the moment a match is created/joined*, cached
-per match/seat so opponents and match summaries can show a name. It is not
-looked up from, or written back to, any per-user profile table, and it does
-not survive to a new match if the player's local settings change or they
-reinstall — there is nothing server-side to keep it in sync with. A
+profile. The display name and avatar chosen at setup stay on the device. The server
+stores `displayNameCache = null` for every seat (`ludo_players.display_name_cache`
+in `packages/db/src/schema.ts`; written as null at
+`packages/api/src/games/ludo/service.ts:245` and `:430`), so online opponents
+are shown as "Player N" with a colour-derived avatar. The column is always null in
+v1, and nothing server-side reads or writes a per-user profile. A
 durable cross-device profile system (name/avatar persisted server-side and
 resolved at session/session-exchange time) is out of scope for v1 per the
 product decisions and would be a new, separate schema/route addition, not

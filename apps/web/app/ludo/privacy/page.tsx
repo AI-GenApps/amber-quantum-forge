@@ -33,7 +33,11 @@ export default function LudoPrivacyPage() {
           There is no chat or messaging between players. Online play exchanges moves only; other
           players see you as &quot;Player N&quot;.
         </li>
-        <li>You can delete your account in the app or by email. We do not sell your data.</li>
+        <li>
+          You can delete your account in the app or by email. We do not sell your data. For accounts
+          linked to Google or Apple, the shared sign-in record is kept after deletion (see{" "}
+          <a href="/ludo/delete-account">the delete account page</a>).
+        </li>
       </ul>
 
       <h2>Information we collect</h2>
@@ -142,10 +146,12 @@ export default function LudoPrivacyPage() {
       <h2>Keeping and deleting data</h2>
       <p>
         We keep your account and game data for as long as your account exists. Deleting your account
-        removes it, and we delete it within 30 days of a request at the latest (in the app it
-        happens straight away). Purchase and transaction records are kept, no longer linked to you,
-        for as long as accounting, tax and fraud-prevention rules require. Crash reports are kept by
-        Firebase Crashlytics for 90 days and are then deleted automatically.
+        removes it, except, for accounts linked to Google or Apple, the shared sign-in record (see{" "}
+        <a href="/ludo/delete-account">the delete account page</a>). We delete it within 30 days of
+        a request at the latest (in the app it happens straight away). Purchase and transaction
+        records are kept, no longer linked to you, for as long as accounting, tax and
+        fraud-prevention rules require. Crash reports are kept by Firebase Crashlytics for 90 days
+        and are then deleted automatically.
       </p>
       <p>
         You can delete your account yourself, as a guest or with a saved profile: open Settings, tap{" "}
