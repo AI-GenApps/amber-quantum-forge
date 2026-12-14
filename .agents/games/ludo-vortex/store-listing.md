@@ -12,7 +12,7 @@ advertise online play or features that aren't live in the submitted build.
 | App name (≤30) | Ludo Vortex |
 | Package name | `app.w3dev.ludo` |
 | Developer name / account | `w3akhilesh` (personal Play account; legal name Akhilesh, India) |
-| Default language | English (United States) — **TBD** add Hindi later? |
+| Default language | English (United States) en-US, set in Play 2026-12-14 (en-GB removed). Hindi later? |
 | App or game | Game |
 | Category | Board |
 | Free or paid | Free (contains in-app purchases) |
@@ -24,7 +24,7 @@ advertise online play or features that aren't live in the submitted build.
 
 ## Listing copy (drafts)
 
-- **Short description (≤80):** `Roll, race & capture! Classic and Quick Ludo vs bots, friends and players online.`
+- **Short description (≤80):** `Roll, race and capture! Classic and Quick Ludo vs bots, friends and online.` (75 chars, the docs-internal text, as saved in Play 2026-12-14)
   (drop "online" until online is live).
 - **Full description (≤4000):** outline — hook (Ludo, reimagined with vivid 3D-style art) ·
   modes (vs Computer with 3 bot levels, Pass N Play, Play with Friends, Online) · rules
@@ -39,9 +39,9 @@ advertise online play or features that aren't live in the submitted build.
 
 | Asset | Spec (verify) | Source |
 |---|---|---|
-| App icon | 512×512 PNG | `logo/token-orbit-icon.png` master |
-| Feature graphic | 1024×500, no alpha | wide wordmark v1 + vortex background (to compose) |
-| Phone screenshots | 4–8 edited, 9:16, ≥1080 px | device captures + captions (task 27/28, dry run first) |
+| App icon | 512×512 PNG | `.agents/resources/2026-12-14/ludo-play-listing/icon/play-icon-512.png` (from `logo/token-orbit-icon.png`), uploaded 2026-12-14 |
+| Feature graphic | 1024×500, no alpha | `.agents/resources/2026-12-14/ludo-play-listing/feature/feature-graphic-1024x500.png` (wordmark v1 + bg-b), uploaded 2026-12-14 |
+| Phone screenshots | 4–8 edited, 9:16, ≥1080 px | 5 iPhone 12 captures, captioned: `.agents/resources/2026-12-14/ludo-play-listing/screenshots-device/01..05`, uploaded 2026-12-14. Headless set in `screenshots/` (unused) |
 | iOS screenshots (later) | 6.9" set | — |
 
 Caption ideas: "Classic & Quick modes" · "Smart bots, 3 levels" · "Play with friends" ·
@@ -118,7 +118,8 @@ The developer account is a **personal** account (Akxira), so the closed test of 
 - Content rating: submitted 2026-12-14 16:28 (IARC email proakxira@gmail.com). Category Game; simulated gambling No (coin tables flagged off); User interaction No (v1). Ratings and answers are in `docs-internal/gaming/ludo-content-rating.md` ("Submitted 2026-12-14").
 - Saved 2026-12-14: Data safety and the Advertising ID declaration (see `docs-internal/gaming/ludo-data-safety.md`); privacy policy URL https://mobile-games-backend.vercel.app/ludo/privacy; category Board; contact email proakxira@gmail.com; website https://mobile-games-backend.vercel.app/ludo; no phone number; "Advertise outside Google Play" left at its default (checked).
 - Progress: **10 of 11** setup tasks complete.
-- Still open (1): Store listing. Text is drafted; it needs a 512x512 icon, a 1024x500 feature graphic and 4-8 phone screenshots.
+- Store listing saved 2026-12-14: en-US, title 11/30, short 75/80, full 1701/4000, icon, feature graphic, 5 phone screenshots. AI asset declaration: "Label assets as created or edited using AI" with all 7 assets ticked (owner decision). All dashboard setup tasks done; nothing sent for review. Evidence: `.agents/resources/2026-12-14/ludo-play-listing/console-evidence/`.
+- Publishing overview also lists "Google Play Games on PC: opted-in" (Advanced settings default, not chosen by us). Review before sending.
 
 ## Testing & release
 
