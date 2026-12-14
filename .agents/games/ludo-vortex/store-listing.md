@@ -63,24 +63,33 @@ Caption ideas: "Classic & Quick modes" · "Smart bots, 3 levels" · "Play with f
 Target age groups: **13+** recommended (IAP + online play with strangers; coin tables are off in v1, so
 simulated gambling no longer drives the age) — **TBD** confirm; not designed for children → Families policy does not apply. Declare "Contains ads: Yes".
 
-## Data safety form (Google Play) — expected answers (verify against final SDK list)
+## Data safety form (Google Play) — saved 2026-12-14
 
-| Data type | Collected? | Purpose | Notes |
-|---|---|---|---|
-| User IDs (Firebase anonymous UID, account link) | Yes | App functionality, account management | required for online/economy |
-| Name | Yes, only if a Google/Apple account is linked (provider account name; optional) | Account management | the player-chosen nickname stays on the device and is NOT collected |
-| Email (only if Apple or Google account linked) | Yes, optional | Account management | via Sign in with Apple (may be a relay address) or Google Sign-In; the profile picture URL is stored with it |
-| Purchase history | Yes | App functionality (grants, restore) | via RevenueCat / Play Billing |
-| App interactions / in-app actions | Yes | Analytics | telemetry events |
-| Crash logs / diagnostics / Firebase installation id | Yes | App functionality / analytics | Firebase Crashlytics (task 27); see `docs-internal/gaming/ludo-data-safety.md` |
-| Device or other IDs (advertising ID) | Yes | Advertising | AdMob rewarded ads |
-| Location, contacts, photos, messages | No | — | — |
-Security: data encrypted in transit (HTTPS). Deletion: in-app (Settings, Delete account); web request URL https://mobile-games-backend.vercel.app/ludo/delete-account (email proakxira@gmail.com).
+Saved answers. Full detail and rationale are in `docs-internal/gaming/ludo-data-safety.md` ("Submitted 2026-12-14"); verify again before each release.
+
+| Data type | Collected | Shared | Optional | Purpose | Notes |
+|---|---|---|---|---|---|
+| Location: approximate | Yes | Yes | Yes | Advertising or marketing, Analytics, Fraud prevention | IP address via AdMob; precise location not collected |
+| Name | Yes | No | Yes | Account management | only if Google or Apple is linked; the player-chosen nickname stays on the device and is NOT collected |
+| Email address | Yes | No | Yes | Account management | only if Apple or Google is linked (may be a relay address) |
+| User IDs | Yes | Yes | No | App functionality, Account management, Fraud prevention | Firebase UID; sent to RevenueCat as app user ID and to AdMob SSV. Shared for App functionality and Fraud prevention |
+| Purchase history | Yes | Yes | Yes | App functionality, Fraud prevention | via RevenueCat / Play Billing. Shared for App functionality |
+| App interactions | Yes | Yes | Yes | Analytics, Advertising or marketing, Fraud prevention | AdMob ad events |
+| Other actions | Yes | No | No | App functionality, Fraud prevention, Analytics | gameplay, wallet and rewards recorded by the server |
+| Crash logs | Yes | Yes | No | App functionality, Analytics | Firebase Crashlytics. Shared for Analytics and Fraud prevention |
+| Diagnostics | Yes | Yes | No | App functionality, Analytics | Crashlytics. Shared for Analytics and Fraud prevention |
+| Device or other IDs | Yes | Yes | No | App functionality, Analytics | Firebase installation ID, advertising ID, app set ID. Shared for Advertising or marketing, Analytics and Fraud prevention |
+
+Ephemeral: No for all. Not collected: precise location, address, phone, financial payment info, health, messages, photos/videos, audio, files, calendar, contacts, in-app search, installed apps, other UGC, web history.
+Security: data encrypted in transit (HTTPS). Account creation: OAuth only (guests use anonymous Firebase auth). Partial deletion without account deletion: No. Independent security review: No.
+Deletion: in-app (Settings, Delete account); web request URL https://mobile-games-backend.vercel.app/ludo/delete-account (email proakxira@gmail.com).
 Third parties: Google (Firebase, AdMob, Play Billing), RevenueCat.
 
 ## Ads declaration & consent
 
 Contains ads: Yes (rewarded, opt-in). Google UMP consent form shown before the first rewarded ad where required; no Settings "Privacy options" entry (not built, see open-questions), the privacy policy says so. No ads targeted to children.
+
+Advertising ID declaration (saved 2026-12-14): **Yes**; purposes Analytics, Advertising or marketing, Fraud prevention/security/compliance.
 
 ## In-app products (to create in Play Console)
 
@@ -107,8 +116,9 @@ The developer account is a **personal** account (Akxira), so the closed test of 
 
 - Saved: Sign-in details (no restriction), Ads (yes), Target audience (13-15, 16-17, 18+), Government apps (no), Financial features (none), Health (none).
 - Content rating: submitted 2026-12-14 16:28 (IARC email proakxira@gmail.com). Category Game; simulated gambling No (coin tables flagged off); User interaction No (v1). Ratings and answers are in `docs-internal/gaming/ludo-content-rating.md` ("Submitted 2026-12-14").
-- Progress: **7 of 11** setup tasks complete (Content rating is now done).
-- Still open (4): privacy policy, app category and contact details, Data safety, Store listing.
+- Saved 2026-12-14: Data safety and the Advertising ID declaration (see `docs-internal/gaming/ludo-data-safety.md`); privacy policy URL https://mobile-games-backend.vercel.app/ludo/privacy; category Board; contact email proakxira@gmail.com; website https://mobile-games-backend.vercel.app/ludo; no phone number; "Advertise outside Google Play" left at its default (checked).
+- Progress: **10 of 11** setup tasks complete.
+- Still open (1): Store listing. Text is drafted; it needs a 512x512 icon, a 1024x500 feature graphic and 4-8 phone screenshots.
 
 ## Testing & release
 

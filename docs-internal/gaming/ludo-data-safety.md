@@ -1,14 +1,15 @@
 ---
 title: Ludo Vortex Data Safety draft
-description: Draft Google Play Data Safety form answers for Ludo Vortex covering purchases, advertising ID, accounts and telemetry.
+description: Google Play Data safety answers for Ludo Vortex as saved in Play Console on 2026-12-14, covering purchases, advertising ID, accounts and telemetry.
 ---
 
-Draft for the Play Console **Data safety** form. Task 29 submits it. Task 27
-added crash reporting (Firebase Crashlytics) and re-verified the SDK list
-against the merged release manifest and the resolved dependency tree (see
-"SDK check" below). Entries marked **verify** still need the final production
-build re-checked in task 29. Task 26i first created this file because task 27
-had not yet; task 27 extended it rather than recreating it.
+The Play Console **Data safety** form and the Advertising ID declaration were
+saved on 2026-12-14 (see "Submitted 2026-12-14" at the end). Those saved
+answers replace the earlier draft wherever they differ. Task 27 added crash
+reporting (Firebase Crashlytics) and re-verified the SDK list against the
+merged release manifest and the resolved dependency tree (see "SDK check"
+below). Task 26i first created this file because task 27 had not yet; task 27
+extended it rather than recreating it.
 
 Companion: [`ludo-privacy-policy.md`](ludo-privacy-policy.md) (the hosted
 policy text must match these answers) and
@@ -37,37 +38,48 @@ the advertising ID for ads is.
 
 | Category / type | Collected | Shared | Optional | Purpose | Notes |
 |---|---|---|---|---|---|
+| Location: Approximate location | Yes | Yes | Yes | Advertising or marketing, Analytics, Fraud prevention/security/compliance | IP address sent to AdMob on rewarded-ad requests. Precise location is not collected |
 | Personal info: Name | Yes | No | Yes | Account management | only when the player links Google or Apple: the provider's account name. The player-chosen nickname stays on the device and is not collected |
-| Personal info: Email address | Yes | No | Yes | Account management | only when the player links Apple or Google (the same link also stores the provider's profile picture URL, which has no separate Play category: covered under Name/User IDs) |
-| Personal info: User IDs | Yes | No | No | App functionality, account management | Firebase UID and game subject |
-| **Financial info: Purchase history** | **Yes** | No | Yes (only if the player buys) | App functionality | product ids, order ids, times, refund state via RevenueCat / Play Billing |
-| Financial info: Payment info | **No** | No | n/a | n/a | card and billing details are handled entirely by Google Play; the app and server never receive them |
-| Financial info: User payment info (virtual currency) | Not a Play category | n/a | n/a | n/a | coins and diamonds are virtual, no real-world value; balances are stored as game data, not as financial account data |
-| App activity: App interactions | Yes | No | No | Analytics, app functionality | match results, store and reward actions; telemetry fields are allow-listed |
-| App info and performance: Crash logs | Yes | No | No | Analytics (crash analysis), app functionality | Firebase Crashlytics; processed on our behalf by Google, so not "shared". Collection is off in debug builds and does nothing at all when Firebase config is absent |
-| App info and performance: Diagnostics | Yes | No | No | Analytics, app functionality | Crashlytics device and session diagnostics (OS version, device model, free memory/disk at crash) |
-| Device or other IDs: Firebase installation id (app instance id) | Yes | No | No | Analytics, app functionality | created by the Firebase Installations SDK that Crashlytics and Firebase Auth depend on; this is not the advertising ID |
-| **Device or other IDs: Advertising ID** | **Yes** | **Yes** | Yes (consent-gated, resettable) | **Advertising** | AdMob rewarded ads; shared with Google (AdMob) and its ad partners |
-| Location (approximate or precise) | No | n/a | n/a | n/a | |
-| Contacts, photos, files, calendar, messages, audio | No | n/a | n/a | n/a | |
-| Health and fitness, web browsing | No | n/a | n/a | n/a | |
+| Personal info: Email address | Yes | No | Yes | Account management | only when the player links Apple or Google (the profile picture URL stored with the link has no separate Play category) |
+| Personal info: User IDs | Yes | **Yes** | No (required) | App functionality, Account management, Fraud prevention | Firebase UID and game subject; sent to RevenueCat as the app user ID and to AdMob in the SSV callback. Shared for App functionality and Fraud prevention |
+| Financial info: Purchase history | Yes | **Yes** | Yes (only if the player buys) | App functionality, Fraud prevention | product ids, order ids, times, refund state via RevenueCat / Play Billing. Shared for App functionality |
+| App activity: App interactions | Yes | **Yes** | Yes | Analytics, Advertising or marketing, Fraud prevention | AdMob ad events. Shared for the same purposes |
+| App activity: Other actions | Yes | No | No | App functionality, Fraud prevention, Analytics | gameplay, wallet, rewards and progression recorded by the server |
+| App info and performance: Crash logs | Yes | **Yes** | No | App functionality, Analytics | Firebase Crashlytics. Shared for Analytics and Fraud prevention |
+| App info and performance: Diagnostics | Yes | **Yes** | No | App functionality, Analytics | Crashlytics device and session diagnostics. Shared for Analytics and Fraud prevention |
+| Device or other IDs | Yes | **Yes** | No | App functionality, Analytics | Firebase installation ID, advertising ID and app set ID. Shared for Advertising or marketing, Analytics and Fraud prevention |
 
-Notes behind the bold rows:
+Ephemeral (processed and not stored): **No** for every row.
 
-- **Purchase history** is declared because RevenueCat stores the player's
-  transactions and the server's ledger and webhook events record the product
-  id and RevenueCat event id for every grant and refund.
-- **Advertising ID** is declared as collected and shared for **Advertising**
-  because AdMob reads the GAID. The AD_ID permission
+Not collected (saved answers): precise location, address, phone number,
+financial payment info, health, messages, photos or videos, audio, files,
+calendar, contacts, in-app search, installed apps, other user-generated
+content, web browsing history. Card and billing details are handled entirely
+by Google Play and never reach the app or server.
+
+Notes on the saved answers:
+
+- **Shared is deliberately over-disclosed for User IDs and Purchase history**
+  (owner decision, 2026-12-14). RevenueCat's guide says to disclose sharing
+  when a custom app user ID is used, and the Firebase UID is that ID.
+- **Crash logs, Diagnostics and Device IDs are saved as shared** (Analytics,
+  Fraud prevention, Advertising or marketing as listed). This replaces the
+  draft's reading that Crashlytics processing on our behalf is not sharing.
+- **Approximate location** is saved as collected, shared and optional (owner
+  decision): AdMob receives the IP address on rewarded-ad requests. This matches
+  the privacy policy and Google's AdMob disclosure. The app requests no location
+  permission.
+- **Advertising ID** sits in the Device or other IDs row and is shared for
+  Advertising or marketing. The AD_ID permission
   (`com.google.android.gms.permission.AD_ID`) is not declared in the app's own
-  manifest; it is expected to merge in from the Google Mobile Ads SDK, so
-  **verify** it in the final merged manifest and in Play Console's
-  advertising ID declaration. Where UMP consent is required and refused, AdMob serves limited
-  or no ads and the advertising ID is not used for personalization.
-- Crashlytics is now in the dependency tree (task 27), so the Crash logs,
-  Diagnostics and Firebase installation id rows above are declared. The
-  Firebase Analytics SDK is **not** in the tree: do not declare analytics
-  collection beyond the rows above unless it is added.
+  manifest; it merges in from the Google Mobile Ads SDK and was present in the
+  2026-10-16 merged-manifest check (see "SDK check"). Where UMP consent is
+  required and refused, AdMob serves limited or no ads and the advertising ID is
+  not used for personalization.
+- Crashlytics is in the dependency tree (task 27), so the Crash logs,
+  Diagnostics and Device IDs rows are declared. The Firebase Analytics SDK is
+  **not** in the tree: do not declare analytics collection beyond the rows above
+  unless it is added.
 
 ## SDK check (task 27)
 
@@ -105,6 +117,9 @@ banners. Google UMP consent where required. Not directed at children, so no
 child-directed treatment is requested (`tagForChildDirectedTreatment` is not
 set; underage tagging is not applicable because onboarding collects no age).
 
+Advertising ID declaration (saved 2026-12-14): **Yes**, used for Analytics,
+Advertising or marketing, and Fraud prevention/security/compliance.
+
 ## In-app purchases declaration
 
 Contains in-app purchases: Yes (see
@@ -117,6 +132,32 @@ items. Virtual currency has no cash value (see
 Task 12/26 deliberately restricts telemetry to the shared allow-list (`action`,
 `details`, `reason`, `status`, counts, ticks) so free text such as a name is not part of an event (a field that is
 not on the list is dropped). Because the current build has no upload pipeline,
-"App interactions" is declared for the economy and match actions the server
-already records (which are collected), not for client telemetry. If a client
-telemetry upload is added later, re-check this table and the policy first.
+"App interactions" in the saved form describes AdMob ad events; the economy and
+match actions the server already records are declared as "Other actions", not as
+client telemetry. If a client telemetry upload is added later, re-check this
+table and the policy first.
+
+## Submitted 2026-12-14
+
+Saved in Play Console on 2026-12-14 (Data safety and the Advertising ID
+declaration). The data types table and notes above were updated to match.
+
+- Collects or shares user data: **Yes**. Data encrypted in transit: **Yes**.
+- Account creation: **OAuth only** (Google, Apple). Guests use anonymous
+  Firebase auth. "Other" is not ticked.
+- Account deletion URL: https://mobile-games-backend.vercel.app/ludo/delete-account
+- Partial data deletion without deleting the account: **No**.
+- Independent security review: **No**.
+- Ephemeral data: **No** for every data type.
+- Advertising ID declaration: **Yes**; purposes Analytics, Advertising or
+  marketing, and Fraud prevention/security/compliance.
+- Data types: as in the table above (Approximate location, Name, Email, User
+  IDs, Purchase history, App interactions, Other actions, Crash logs,
+  Diagnostics, Device or other IDs). Not collected: as listed above.
+
+Re-verify before each release:
+
+- Merged release manifest permissions and the SDK list and versions (re-run on
+  the production build; `--environment production`).
+- Re-answer this form if Firebase Analytics, chat, or any new SDK or feature
+  that collects new data is added.
