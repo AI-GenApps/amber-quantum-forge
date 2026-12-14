@@ -1,5 +1,6 @@
 import { App as CapacitorApp } from "@capacitor/app";
 import {
+  configureGamePrivacy,
   createDefaultAdapter,
   createLifecycle,
   injectKitStyles,
@@ -14,10 +15,12 @@ import { bindGameLifecycle, createServices, loadServices } from "./state/service
 import { createIntervalTick } from "./state/ticker";
 import "./styles.css";
 import "./screens.css";
+import "./post.css";
 import "./motion.css";
 import "./onboarding/onboarding.css";
 import { PALETTE } from "./theme/tokens";
 
+configureGamePrivacy("lost-parcel-desk");
 injectKitStyles();
 const lifecycle = createLifecycle();
 void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: PALETTE.night });

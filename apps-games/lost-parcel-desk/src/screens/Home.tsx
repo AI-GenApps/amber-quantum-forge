@@ -6,8 +6,9 @@ import {
   TOTAL_STAMPS,
   totalStamps,
 } from "@web-games/lost-parcel-desk-core";
-import { Sprite } from "../art/Sprite";
-import { useApp, useArtManifest, useProfile } from "../state/app";
+import { Postmark } from "../art/Postmark";
+import { Quayside } from "../art/Quayside";
+import { useApp, useProfile } from "../state/app";
 import { useGame } from "../state/useGame";
 import { t } from "../strings";
 import { PostageCounter } from "../ui/PostageCounter";
@@ -16,7 +17,6 @@ export function Home() {
   const { router } = useApp();
   const game = useGame();
   const profile = useProfile();
-  const manifest = useArtManifest();
   const live = game.active !== null && !game.active.state.closed ? game.active : null;
   const held = live ? { kind: live.kind, id: live.id } : profile.session;
   const stamps = totalStamps(profile);
@@ -30,39 +30,47 @@ export function Home() {
   return (
     <Screen name="home" class="lp-home">
       <header class="lp-hero">
-        <Sprite slot="icon" size={84} label={TITLE} {...(manifest ? { manifest } : {})} />
-        <h1 class="lp-title">{TITLE}</h1>
+        <Quayside />
         <p class="lp-subtitle">{SUBTITLE}</p>
+        <h1 class="lp-title">{TITLE}</h1>
         <p class="lp-tagline">{TAGLINE}</p>
       </header>
-      <p class="lp-statline" data-testid="statline">
-        <PostageCounter postage={profile.postage} />
-        <span data-testid="stamp-total">{t("homeStamps", { stamps, total: TOTAL_STAMPS })}</span>
-      </p>
-      {game.saveFailed ? (
-        <p class="lp-warn" role="alert">
-          {t("homeSaveFailed")}
+      <div class="lp-dossier">
+        <div class="lp-postmark">
+          <Postmark />
+        </div>
+        <p class="lp-statline" data-testid="statline">
+          <PostageCounter postage={profile.postage} />
+          <span data-testid="stamp-total">{t("homeStamps", { stamps, total: TOTAL_STAMPS })}</span>
         </p>
-      ) : null}
-      <nav class="lp-menu" aria-label={t("homeMenu")}>
-        {held ? (
-          <Button size="large" fullWidth onClick={resume}>
-            {held.kind === "daily" ? t("homeContinueDaily") : t("homeContinue", { id: held.id })}
-          </Button>
+        {game.saveFailed ? (
+          <p class="lp-warn" role="alert">
+            {t("homeSaveFailed")}
+          </p>
         ) : null}
-        <Button
-          size="large"
-          fullWidth
-          variant={held ? "secondary" : "primary"}
-          onClick={() => router.push("files")}
-        >
-          {t("homeFiles")}
-        </Button>
-        <Button size="large" fullWidth variant="secondary" onClick={() => router.push("daily")}>
-          {profile.daily.streak > 0
-            ? t("homeDailyStreak", { streak: profile.daily.streak })
-            : t("homeDaily")}
-        </Button>
+        <div class="lp-primary-menu">
+          {held ? (
+            <Button size="large" fullWidth onClick={resume}>
+              {held.kind === "daily" ? t("homeContinueDaily") : t("homeContinue", { id: held.id })}
+            </Button>
+          ) : null}
+          <Button
+            size="large"
+            fullWidth
+            variant={held ? "secondary" : "primary"}
+            onClick={() => router.push("files")}
+          >
+            {t("homeFiles")}
+          </Button>
+          <Button size="large" fullWidth variant="secondary" onClick={() => router.push("daily")}>
+            {profile.daily.streak > 0
+              ? t("homeDailyStreak", { streak: profile.daily.streak })
+              : t("homeDaily")}
+          </Button>
+        </div>
+      </div>
+      <nav class="lp-menu" aria-label={t("homeMenu")}>
+        <h2>{t("townHeading")}</h2>
         <div class="lp-menu__grid">
           <Button variant="secondary" onClick={() => router.push("map")}>
             {t("homeMap")}
@@ -82,6 +90,9 @@ export function Home() {
           <Button variant="secondary" onClick={() => router.push("themes")}>
             {t("homeThemes")}
           </Button>
+        </div>
+        <h2>{t("toolsHeading")}</h2>
+        <div class="lp-menu__grid">
           <Button variant="secondary" onClick={() => router.push("howto")}>
             {t("homeHowTo")}
           </Button>

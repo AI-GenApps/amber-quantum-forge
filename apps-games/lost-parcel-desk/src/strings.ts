@@ -8,6 +8,9 @@ const strings = defineStrings({
   bootLoading: "Sorting the mail...",
   bootProgress: "Loading",
 
+  townHeading: "Town and collections",
+  toolsHeading: "Help and preferences",
+  postage: "Postage",
   homeMenu: "Main menu",
   homeStamps: "Stamps {stamps} of {total}",
   homeContinue: "Continue case {id}",
@@ -147,8 +150,7 @@ const strings = defineStrings({
   revealTitle: "Delivered",
   revealStamp: "Delivered",
   revealDelivered: "Delivered to {name}, {trade}.",
-  revealElimination:
-    "The other two were returned to sender, so the parcel went to the last person left.",
+  revealElimination: "You ruled out two addresses. The last person left has their parcel back.",
   revealReturned: "Returned to sender: {names}.",
   revealStamps: "{stamps} of 3 stamps",
   revealPostage: "Postage earned: {postage}",
