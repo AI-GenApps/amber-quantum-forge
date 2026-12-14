@@ -10,7 +10,7 @@
 | 6 | Firebase: enable Firestore, register Android app (`google-services.json`), service account, **deploy `firestore.rules`** (written and emulator-tested, NOT deployed; human step) | user (task 29) | online + economy |
 | 7 | RevenueCat project, Play service account, product IDs; AdMob app + rewarded units + SSV key | user (task 29/26i) | IAP + ads |
 | 8 | Rush / 1 Kill Win / Mask modes — in or out of scope? (currently out) | user | — |
-| 9 | Quick-chat / emoji in online matches (affects "user interaction" rating) | user | online polish |
+| 9 | Quick-chat / emoji in online matches (affects "user interaction" rating). Not built; the Play rating was submitted 2026-12-14 with User interaction **No**. Re-answer (Yes, plus block/report/moderation/friends-only follow-ups) before shipping any build with chat, emotes or quick chat | user | online polish |
 | 10 | Localization (Hindi first?) | user | listing languages |
 | 11 | iOS timing (App Store account, StoreKit products, 6.9" screenshots) | user | iOS launch |
 | 12 | ~~Human checkpoint 13~~ — signed off 2026-09-26 | user | done |

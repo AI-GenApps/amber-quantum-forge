@@ -3,10 +3,11 @@ title: Ludo Vortex content rating notes
 description: Draft IARC and Google Play content-rating answers for Ludo Vortex, including the simulated gambling declaration (No for v1, coin tables flagged off) and the odds-disclosure statement.
 ---
 
-Draft answers for the Google Play / IARC questionnaire (and the equivalent
-App Store Connect age-rating questions later). Nothing here has been
-submitted; task 29 executes the form. Re-check each answer against the
-questionnaire wording at submission time, because the questions change.
+Answers for the Google Play / IARC questionnaire (and the equivalent
+App Store Connect age-rating questions later). The Play questionnaire was
+submitted on 2026-12-14; the submitted answers and ratings are in
+"Submitted 2026-12-14" below. Re-check each answer against the
+questionnaire wording whenever it is re-answered, because the questions change.
 
 ## Simulated gambling: No for v1 (coin tables are flagged off)
 
@@ -96,7 +97,7 @@ amounts, not random.
 | Drugs, alcohol, tobacco | None | |
 | Gambling, real money | No | No real-money wagering and no cash-out |
 | Simulated gambling | **No (v1)** | Coin-stake tables are off (`coinTablesEnabled` false, 2026-12-14); re-answer **Yes** before enabling them |
-| Users can interact | Yes once online is live | Matchmaking and private rooms pair players; no free-text chat |
+| Users can interact | **No (v1)** | Owner decision 2026-12-14: v1 has no chat, emotes, voice or image sharing. Online play is moves and display names only. Emotes and quick chat were planned but are not built. Re-answer **Yes** (with block, report, moderation and friends-only follow-ups) before shipping any build that adds them |
 | Users can exchange content | No | Only display name and avatar choice are visible to others |
 | Shares user location | No | |
 | Digital purchases | Yes | Coins, diamonds, starter pack, Vortex Pass subscription |
@@ -106,6 +107,50 @@ amounts, not random.
 User-generated content: players choose a display name that other players see.
 Declare it as limited user-generated content, point to the in-app report path
 once task 27 defines one, and keep name filtering on the follow-up list.
+
+## Submitted 2026-12-14
+
+Submitted in Play Console on 2026-12-14 at 16:28, with the IARC certificate
+sent to proakxira@gmail.com.
+
+Answers as submitted:
+
+| Question | Answer |
+|---|---|
+| Category | Game |
+| Violence, fear, sexuality, gambling (real or simulated), language, controlled substances, crude humour | No |
+| Digital purchases | Yes (digital goods only; no cash-convertible rewards or NFTs) |
+| Paid random items / loot boxes | No |
+| Player-to-player trading | No |
+| Users interact or exchange content (voice, text, images, audio) | **No** (owner decision: v1 has no chat, emotes, voice or image sharing; online play is moves and display names only) |
+| Location sharing | No |
+| Nazi symbols, Korea national identity, terrorism, realistic crime | No |
+
+Ratings issued:
+
+| Authority | Rating |
+|---|---|
+| ACB (Australia) | General |
+| ClassInd (Brazil) | 14+ |
+| ESRB (US, Canada) | Everyone |
+| GRAC (Korea) | All ages |
+| DGSC (Taiwan) | General public |
+| Gmedia (Russia, Central Asia) | 3 |
+| IGRS (Hong Kong) | 3+ |
+| PEGI (Europe) | 3 |
+| USK (Germany) | All ages |
+| IARC (generic) | Generic 3+ |
+| Russia | 3+ |
+
+Interactive element on every rating: **In-game purchases**.
+
+Re-answer the questionnaire **before** shipping a build that does either of these:
+
+- Adds chat, emotes or quick chat. Set users interact to **Yes**, and add the
+  block, report, moderation and friends-only follow-ups.
+- Enables `coinTablesEnabled`. Set simulated gambling to **Yes**.
+
+Until one of those ships, these answers stand.
 
 ## App Store Connect (later)
 

@@ -44,13 +44,13 @@ advertise online play or features that aren't live in the submitted build.
 Caption ideas: "Classic & Quick modes" · "Smart bots, 3 levels" · "Play with friends" ·
 "Collect dice & board themes" · "No forced ads".
 
-## Content rating (IARC questionnaire) — expected answers
+## Content rating (IARC questionnaire) — submitted 2026-12-14
 
 | Topic | Answer |
 |---|---|
 | Violence / fear / sexuality / language / drugs | None |
 | Gambling | **Simulated gambling: No (v1)** — the online coin-stake tables are switched off by the server flag `coinTablesEnabled` (default `false`, decision 2026-12-14), so no coins are ever wagered on a match outcome. Coins are only earned (rewards, level-ups, daily reward), bought (IAP) or spent in the store, and can **never** be cashed out. No real-money gambling. Answer **Yes** and re-run the questionnaire **before** ever turning the flag on (see `docs-internal/gaming/ludo-content-rating.md`). |
-| User interaction | Yes once online/rooms live (players matched with strangers); no free-text chat in v1 (**TBD** if quick-chat/emoji added) |
+| User interaction | **No (v1)** — submitted as No. v1 has no chat, emotes, voice or image sharing; online play is moves and display names only. Emotes/quick chat were planned but are not built. Re-answer **Yes** (plus block/report/moderation/friends-only follow-ups) **before** shipping any chat, emote or quick-chat build (see `docs-internal/gaming/ludo-content-rating.md`). |
 | Shares location | No |
 | Digital purchases | Yes (in-app purchases) |
 | Ads | Yes (rewarded ads only) |
@@ -104,7 +104,9 @@ INTERNET; `com.google.android.gms.permission.AD_ID` (AdMob); billing
 The developer account is a **personal** account (Akxira), so the closed test of 12 testers for 14 days applies before production.
 
 - Saved: Sign-in details (no restriction), Ads (yes), Target audience (13-15, 16-17, 18+), Government apps (no), Financial features (none), Health (none).
-- Still open: privacy policy, app category and contact details, Data safety, Store listing, Content rating (answer simulated gambling No, coin tables flagged off).
+- Content rating: submitted 2026-12-14 16:28 (IARC email proakxira@gmail.com). Category Game; simulated gambling No (coin tables flagged off); User interaction No (v1). Ratings and answers are in `docs-internal/gaming/ludo-content-rating.md` ("Submitted 2026-12-14").
+- Progress: **7 of 11** setup tasks complete (Content rating is now done).
+- Still open (4): privacy policy, app category and contact details, Data safety, Store listing.
 
 ## Testing & release
 
