@@ -228,7 +228,7 @@ export const GAME_REGISTRY: readonly GameRegistration[] = [
     namespaces: namespaces("ludo"),
     release: {
       version: "0.1.0",
-      buildNumber: 1,
+      buildNumber: 6,
       storeProductIds: { ios: null, android: null },
       publisher: null,
       domains: [],

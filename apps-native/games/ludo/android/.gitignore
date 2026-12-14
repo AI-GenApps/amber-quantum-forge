@@ -12,3 +12,7 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+
+# fastlane output (the Play upload lane)
+fastlane/report.xml
+fastlane/README.md

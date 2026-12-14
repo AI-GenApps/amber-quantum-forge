@@ -11,6 +11,11 @@ plugins {
 // and ensureLudoFirebaseInitialized() leaves online play disabled.
 if (file("google-services.json").exists()) {
     apply(plugin = "com.google.gms.google-services")
+    // Crashlytics Gradle plugin (needs the google-services config): uploads the
+    // R8/native mapping files on release builds so production crashes are
+    // readable. The app uses firebase_crashlytics (lib/src/telemetry/
+    // ludo_crash_reporter.dart); without Firebase config the reporter is a no-op.
+    apply(plugin = "com.google.firebase.crashlytics")
 }
 
 val gameEnvironment = project.findProperty("gameEnvironment")?.toString() ?: "debug"

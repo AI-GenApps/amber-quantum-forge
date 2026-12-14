@@ -1,0 +1,4 @@
+# Google Play package for Ludo Vortex. The service account is read from the
+# environment by the Fastfile (PLAY_SERVICE_ACCOUNT_JSON), never from a file in
+# the repo.
+package_name("app.w3dev.ludo")

@@ -6,6 +6,7 @@ import {
   hashFiles,
   hashReleaseSources,
   hashSources,
+  optionalBuildNumber,
   parsePubspecRelease,
   validatePubspecRelease,
 } from "./metadata";
@@ -80,4 +81,13 @@ test("release source hashes change when selected client code changes", () => {
   const second = hashReleaseSources(app, [shared]);
   expect(second.appSourceSha256).not.toBe(first.appSourceSha256);
   expect(second.sharedSourceSha256).toBe(first.sharedSourceSha256);
+});
+
+test("a build number override comes from the flag or GAME_BUILD_NUMBER and is validated", () => {
+  expect(optionalBuildNumber([], {})).toBeUndefined();
+  expect(optionalBuildNumber([], { GAME_BUILD_NUMBER: "" })).toBeUndefined();
+  expect(optionalBuildNumber([], { GAME_BUILD_NUMBER: "14" })).toBe(14);
+  expect(optionalBuildNumber(["--build-number", "21"], { GAME_BUILD_NUMBER: "14" })).toBe(21);
+  expect(() => optionalBuildNumber(["--build-number", "0"], {})).toThrow("positive integer");
+  expect(() => optionalBuildNumber([], { GAME_BUILD_NUMBER: "abc" })).toThrow("positive integer");
 });

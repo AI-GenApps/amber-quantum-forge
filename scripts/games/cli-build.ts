@@ -73,13 +73,28 @@ function requireIosReleaseCredentials(): string[] {
   return missing;
 }
 
+/**
+ * `--build-number N` (or GAME_BUILD_NUMBER) overrides the pubspec build number
+ * (the Android version code). Play rejects an upload whose version code is not
+ * above every earlier one, so CI passes an increasing value. Returns the
+ * `flutter build` arguments, or none when unset.
+ */
+export function buildNumberArgs(value: string | undefined): string[] {
+  if (value === undefined || value === "") return [];
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(Number(value)) || Number(value) < 1)
+    throw new Error(`Invalid build number '${value}': use a positive integer.`);
+  return ["--build-number", String(Number(value))];
+}
+
 export function runAndroidBuild(
   game: GameRegistration,
   mode: string,
   environment: string,
   execute: (command: string, args: string[], cwd?: string) => void = run,
   env: NodeJS.ProcessEnv = process.env,
+  buildNumberFlag?: string,
 ): void {
+  const buildNumber = buildNumberFlag ?? env.GAME_BUILD_NUMBER;
   if (mode === "aab") {
     const missing = requireAndroidReleaseCredentials();
     if (missing.length > 0) {
@@ -98,6 +113,7 @@ export function runAndroidBuild(
         `GAME_ENVIRONMENT=${environment}`,
         "--dart-define",
         `APP_VERSION=${game.release.version}`,
+        ...buildNumberArgs(buildNumber),
         ...gameDartDefines(game, env),
       ],
       appDirectory(game),
@@ -129,14 +145,20 @@ export function runAndroidBuild(
       `GAME_ENVIRONMENT=${environment}`,
       "--dart-define",
       `APP_VERSION=${game.release.version}`,
+      ...buildNumberArgs(buildNumber),
       ...gameDartDefines(game, env),
     ],
     appDirectory(game),
   );
 }
 
-function buildAndroid(game: GameRegistration, mode: string, environment: string): void {
-  runAndroidBuild(game, mode, environment);
+function buildAndroid(
+  game: GameRegistration,
+  mode: string,
+  environment: string,
+  buildNumber: string | undefined,
+): void {
+  runAndroidBuild(game, mode, environment, run, process.env, buildNumber);
 }
 
 function buildIos(game: GameRegistration, mode: string, environment: string): void {
@@ -247,6 +269,6 @@ export function buildGame(args: string[], game: GameRegistration): void {
       return;
     }
   }
-  if (platform === "android") buildAndroid(game, mode, environment);
+  if (platform === "android") buildAndroid(game, mode, environment, flag(args, "--build-number"));
   else if (platform === "ios") buildIos(game, mode, environment);
 }

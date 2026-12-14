@@ -136,6 +136,19 @@ function value(args: string[], name: string): string {
   return result;
 }
 
+/** `--build-number N` (or the GAME_BUILD_NUMBER variable) as a positive safe integer, if given. */
+export function optionalBuildNumber(
+  args: string[],
+  env: NodeJS.ProcessEnv = process.env,
+): number | undefined {
+  const index = args.indexOf("--build-number");
+  const raw = index >= 0 ? args[index + 1] : env.GAME_BUILD_NUMBER;
+  if (raw === undefined || raw === "") return undefined;
+  if (!/^\d+$/.test(raw) || !Number.isSafeInteger(Number(raw)) || Number(raw) < 1)
+    throw new Error("build number must be a positive integer");
+  return Number(raw);
+}
+
 export function writeBuildMetadata(args: string[]): string {
   const game = requireFlutterApp(value(args, "--app"));
   const platform = value(args, "--platform");
@@ -147,13 +160,26 @@ export function writeBuildMetadata(args: string[]): string {
   const output = resolve(value(args, "--output"));
   const appRoot = appDirectory(game);
   const pubspec = readFileSync(join(appRoot, "pubspec.yaml"), "utf8");
+  // CI may build with `flutter build --build-number N` (a Play upload needs a
+  // version code above every earlier upload). Then the pubspec build number is
+  // not what shipped, so the override is recorded instead and only the version
+  // is checked against the registry.
+  const buildNumberOverride = optionalBuildNumber(args);
   const releaseErrors = validatePubspecRelease(
     pubspec,
     game.release.version,
     game.release.buildNumber,
   );
-  if (releaseErrors.length > 0) throw new Error(releaseErrors.join("\n"));
-  const release = parsePubspecRelease(pubspec);
+  const effectiveErrors =
+    buildNumberOverride === undefined
+      ? releaseErrors
+      : releaseErrors.filter((error) => !error.startsWith("pubspec build number"));
+  if (effectiveErrors.length > 0) throw new Error(effectiveErrors.join("\n"));
+  const pubspecRelease = parsePubspecRelease(pubspec);
+  const release = {
+    version: pubspecRelease.version,
+    buildNumber: buildNumberOverride ?? pubspecRelease.buildNumber,
+  };
   const contentSources = [
     { directory: join(appRoot, "content"), label: "content" },
     { directory: join(appRoot, "assets", "content"), label: "assets/content" },

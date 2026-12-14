@@ -33,7 +33,8 @@ never only in `/tmp`.
    still works and plays every local mode. CI builds the Ludo debug APK both without
    the file and with a throwaway dummy file (plugin 4.4.4 with AGP 9.1.0), so the
    plugin wiring is proven by CI but not on a device. The Crashlytics Gradle plugin
-   is still not applied. The Firebase project is `w3dev-games`, with Android apps
+   is applied the same way (only with the file present), so release builds upload
+   their mapping files. The Firebase project is `w3dev-games`, with Android apps
    `app.w3dev.ludo`, `app.w3dev.ludo.debug` and `app.w3dev.ludo.staging`; one
    `google-services.json` covers all three. Staging and debug builds are signed with
    the debug key, so register that SHA-1 on those apps (done); a release build needs
@@ -336,8 +337,129 @@ None of these is done. Each row stays `unverified` until you attach evidence.
 | Target audience | unverified | 13+, not child-directed |
 | Trademark clearance for "Ludo Vortex" | unverified | Search results (India TMR, USPTO, WIPO) |
 | Developer account type and closed-test requirement | unverified | Account type; 12 testers for 14 days if personal |
-| Upload keystore and Play App Signing | unverified | Fingerprint only; never the key |
+| Upload keystore and Play App Signing | unverified | Fingerprint only; never the key. Setup in section 10a |
 | iOS | out of scope | Android ships first; no iOS provisioning, and no iOS AdMob app id exists |
+
+## 10a. Android production bundle and Google Play
+
+The production app bundle is built by the `Gaming Android release artifact` workflow
+(`.github/workflows/games-android-release.yml`) in the GitHub environment
+`games-ludo-release`, or locally with the same CLI command. Upload to Play is a
+fastlane lane (`apps-native/games/ludo/android/fastlane/Fastfile`).
+
+### Secrets and variables (names only)
+
+Create them in GitHub: Settings > Environments > `games-ludo-release`.
+
+| Name | Kind | Required | Purpose |
+|---|---|---|---|
+| `ANDROID_KEYSTORE_BASE64` | secret | yes | Base64 of the upload keystore (`.jks`) |
+| `ANDROID_KEY_ALIAS` | secret | yes | Key alias in that keystore |
+| `ANDROID_KEY_PASSWORD` | secret | yes | Key password |
+| `ANDROID_STORE_PASSWORD` | secret | yes | Keystore password |
+| `LUDO_GOOGLE_SERVICES_JSON` | secret | yes | Base64 of `google-services.json` (Firebase project `w3dev-games`); the workflow stops with `NOT RUN` without it |
+| `REVENUECAT_API_KEY` | secret | for purchases | RevenueCat Android public SDK key; empty means the store is off |
+| `LUDO_ADMOB_APP_ID` | variable | for ads | AdMob app id for the manifest; empty falls back to Google's sample id (no real ads) |
+| `LUDO_ADMOB_COIN_AD_UNIT_ID`, `LUDO_ADMOB_DIAMOND_AD_UNIT_ID` | variable | for ads | Rewarded ad unit ids; empty means no ad is requested |
+| `LUDO_API_BASE_URL` or `GAMES_API_BASE_URL` | variable | optional | API host; empty uses the built-in default `https://mobile-games-backend.vercel.app` |
+| `PLAY_SERVICE_ACCOUNT_JSON` | secret | for CLI upload | Full text of the Play service-account key; without it the upload step is skipped with a warning |
+
+Create the keystore secrets with `scripts/games/android-keystore.sh create ludo` then
+`scripts/games/android-keystore.sh secrets ludo <keystore>` (it uses `gh secret set
+... --env games-ludo-release`). Do not generate or commit a keystore any other way. In
+Play Console keep **Play App Signing** on (Google-generated app-signing key): the
+keystore is then only the upload key and Play can reset it if lost. Register the
+upload key's SHA-1 with the Firebase Android app `app.w3dev.ludo` (the release build
+needs it for Google sign-in). Encode `google-services.json` with
+`base64 < apps-native/games/ludo/android/app/google-services.json | tr -d '\n' | gh
+secret set LUDO_GOOGLE_SERVICES_JSON --env games-ludo-release`.
+
+### Workflow inputs (Actions > Gaming Android release artifact > Run workflow)
+
+| Input | Values | Meaning |
+|---|---|---|
+| `app` | `ludo` | The game |
+| `build_number` | integer, optional | Android version code (`--build-number`). Empty uses the pubspec value (`0.1.0+6`). Must be above every earlier Play upload; required when uploading |
+| `upload_track` | `none` (default), `internal`, `alpha` | After the build, upload to this Play track. Needs `PLAY_SERVICE_ACCOUNT_JSON` |
+| `release_status` | `draft` (default), `completed` | Play release status for the upload. Keep `draft` until the app has a first release rolled out |
+
+The build runs `flutter analyze` and `flutter test`, builds the signed AAB with
+`--environment production`, writes `game-metadata.json` (recording the build number it
+used) and uploads both as the artifact `game-ludo-android-production`. The bundle is
+at `apps-native/games/ludo/build/app/outputs/bundle/release/app-release.aab`.
+
+### Local build
+
+From the repository root, with the four `ANDROID_*` variables (a keystore file path
+for `ANDROID_KEYSTORE_PATH`), `apps-native/games/ludo/android/app/google-services.json`
+in place and the optional values exported:
+
+```bash
+export PATH="$HOME/flutter/bin:$PATH"
+export LUDO_ADMOB_APP_ID=... LUDO_ADMOB_COIN_AD_UNIT_ID=... LUDO_ADMOB_DIAMOND_AD_UNIT_ID=...
+export REVENUECAT_API_KEY=... LUDO_API_BASE_URL=https://HOST/
+bun scripts/games/cli.ts build --app ludo --platform android --mode aab \
+  --environment production --build-number 7
+```
+
+Without the keystore variables it prints `NOT RUN` and exits 2. A production build
+without `LUDO_ADMOB_APP_ID` logs a Gradle warning and uses Google's sample id.
+
+The merged release manifest (checked on a 0.1.0+7 build, 68.5 MB AAB) declares:
+`INTERNET` (added explicitly to the main manifest; Flutter only adds it to debug and
+profile), `ACCESS_NETWORK_STATE`, `WAKE_LOCK`, `FOREGROUND_SERVICE`,
+`com.android.vending.BILLING`, `com.google.android.gms.permission.AD_ID`,
+`ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS`,
+`com.google.android.providers.gsf.permission.READ_GSERVICES` and the app's own
+`app.w3dev.ludo.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION`. Answer the Play advertising
+ID declaration "Yes" ([data safety](ludo-data-safety)). The bundle carries the R8
+mapping file; the Crashlytics plugin also uploads it with `google-services.json`
+present.
+
+### First upload: by hand to internal testing
+
+- [ ] Create the app in Play Console (`app.w3dev.ludo`), accept Play App Signing, and
+  complete the Dashboard "Set up your app" tasks that block a first release
+  (privacy policy, Data Safety, content rating, target audience, ads declaration).
+- [ ] Run the workflow with `upload_track` = `none` and a `build_number` (for example
+  `7`). Download the artifact `game-ludo-android-production`.
+- [ ] Play Console > Testing > Internal testing > Create new release, upload
+  `app-release.aab`, add release notes, add testers, roll out. Note the version code.
+- [ ] Install from the opt-in link on a device and run sections 7 and 8 against it.
+
+### Later uploads: from the CLI or CI
+
+Every upload needs a version code above the last (Play rejects a repeat with
+"Version code N has already been used"), so bump `build_number` each time.
+
+- CI: run the workflow with `build_number` = last + 1, `upload_track` = `internal`
+  and `release_status` = `draft` (keep `draft` while the app has no completed release;
+  a draft release is then promoted or rolled out in Play Console).
+- Local, from `apps-native/games/ludo/android` after a local build:
+
+  ```bash
+  bundle install
+  export PLAY_SERVICE_ACCOUNT_JSON=/path/to/play-service-account.json
+  PLAY_TRACK=internal PLAY_RELEASE_STATUS=draft bundle exec fastlane android upload_aab
+  ```
+
+  `PLAY_VALIDATE_ONLY=1` checks the bundle with Google without applying it, and
+  `bundle exec fastlane android check_play_access` lists the version codes already on
+  the track (a quick credentials test). The lane never uploads metadata, images,
+  screenshots or changelogs.
+
+### Play service account setup (once)
+
+- [ ] Google Cloud console: pick or create a project, enable **Google Play Android
+  Developer API**, create a service account (no project roles needed), create a JSON
+  key and store it only as the `PLAY_SERVICE_ACCOUNT_JSON` secret (and a password
+  manager).
+- [ ] Play Console > Users and permissions > Invite new users: enter the service
+  account's email, grant it access to the Ludo Vortex app with at least the release
+  permissions (Release to testing tracks; add Release to production only when you
+  want CLI releases there).
+- [ ] Wait a few minutes, then run `check_play_access`. A 403 "caller does not have
+  permission" means the invite or the app-level permission is missing.
 
 ## 11. Sign-off record
 
