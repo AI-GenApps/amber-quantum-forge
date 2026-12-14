@@ -752,7 +752,7 @@ const TOOL_CHECKS = [
     id: 'disk',
     title: 'free disk >= 20 GB',
     cmd: `mkdir -p ${WT_ROOT} 2>/dev/null; df -Pk ${WT_ROOT} 2>&1 | tail -1`,
-    judge: (o) => { const kb = Number(o.trim().split(/\s+/)[3]); return kb >= 20 * 1024 * 1024 ? ['PASS', `${(kb / 1048576).toFixed(1)} GB free`] : ['FAIL', `only ${Number.isFinite(kb) ? (kb / 1048576).toFixed(1) : '?'} GB free, need 20`] },
+    judge: (o) => { const row = String(o).trim().split('\n').filter((l) => /^\S+\s+\d+\s+\d+\s+\d+/.test(l.trim())).pop() || ''; const kb = Number(row.trim().split(/\s+/)[3]); return kb >= 20 * 1024 * 1024 ? ['PASS', `${(kb / 1048576).toFixed(1)} GB free`] : ['FAIL', `only ${Number.isFinite(kb) ? (kb / 1048576).toFixed(1) : '?'} GB free, need 20`] },
   },
   {
     id: 'cpu-ram',
@@ -952,7 +952,7 @@ async function dryRunMode() {
       add('playwright', 'Playwright Chromium launches headless', /PW_OK/.test(po || '') && /EXIT=0/.test(po || '') ? 'PASS' : 'FAIL', /PW_OK/.test(po || '') ? firstLine(/PW_OK.*/.exec(po)[0]) : `launch failed: ${String(po).slice(-200)}; run bunx playwright install --with-deps chromium`)
     }
     const co = baseline.cleanup && baseline.cleanup.output
-    add('cleanup', 'throwaway worktree removed', /REMOVED/.test(co || '') && !/STILL_EXISTS/.test(co || '') ? 'PASS' : 'WARN', /REMOVED/.test(co || '') ? `${DRY_WT} removed` : `could not confirm removal of ${DRY_WT}: remove it with git worktree remove --force`)
+    add('cleanup', 'throwaway worktree removed', /^REMOVED$/m.test(co || '') && !/^STILL_EXISTS$/m.test(co || '') ? 'PASS' : 'WARN', /^REMOVED$/m.test(co || '') ? `${DRY_WT} removed` : `could not confirm removal of ${DRY_WT}: remove it with git worktree remove --force`)
   }
   return finish()
 }
