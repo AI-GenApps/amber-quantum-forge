@@ -1,0 +1,1 @@
+tsc own-folder errors: none above

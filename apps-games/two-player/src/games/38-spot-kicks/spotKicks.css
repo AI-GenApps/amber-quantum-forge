@@ -1,0 +1,15 @@
+/* Spot Kicks: a flat green pitch with the goal at the top of each seat's half and a status line under the score. */
+.spot { position: absolute; inset: 0; overflow: hidden; touch-action: none; --spot-own: var(--duo-red, #ff6b57); }
+.spot--p2 { --spot-own: var(--duo-blue, #4f9dff); }
+.spot__svg { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.spot__head { position: absolute; left: 0; right: 0; top: 0; height: 40px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 6px; padding: 4px 14px 0; box-sizing: border-box; pointer-events: none; }
+.spot__head p { margin: 0; }
+.spot__score { font-family: var(--wg-font-display); font-size: 1.9rem; font-weight: 800; line-height: 1; color: var(--spot-own); text-shadow: 0 1px 0 var(--duo-ink, #14162b); }
+.spot__goal { font-size: 1rem; color: var(--duo-paper, #f4f1fa); }
+.spot__label { font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.03em; text-align: center; text-shadow: 0 1px 2px var(--duo-ink, #14162b); }
+.spot--won .spot__label { color: var(--duo-butter, #ffd166); }
+.spot__rival { justify-self: end; font-family: var(--wg-font-display); font-size: 1.3rem; color: var(--duo-paper, #f4f1fa); text-shadow: 0 1px 0 var(--duo-ink, #14162b); }
+.spot--p1 .spot__rival::before, .spot--p2 .spot__rival::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }
+.spot--p1 .spot__rival::before { background: var(--duo-blue, #4f9dff); }
+.spot--p2 .spot__rival::before { background: var(--duo-red, #ff6b57); }
+.spot__status { position: absolute; left: 0; right: 0; bottom: 40px; margin: 0; text-align: center; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--duo-paper, #f4f1fa); text-shadow: 0 1px 2px var(--duo-ink, #14162b); pointer-events: none; }
