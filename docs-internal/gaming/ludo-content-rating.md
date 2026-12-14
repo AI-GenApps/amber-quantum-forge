@@ -105,8 +105,10 @@ amounts, not random.
 | Unrestricted web access | No | |
 
 User-generated content: players choose a display name and avatar at setup, but these are stored on the device only and are never shown to other players or sent to the server.
-Declare it as limited user-generated content, point to the in-app report path
-once task 27 defines one, and keep name filtering on the follow-up list.
+Nothing user-made is shared with other players in v1, so no user-generated
+content is declared. If display names are ever sent to opponents (or chat or
+emotes ship), re-answer the questionnaire first and add name filtering plus an
+in-app report path.
 
 ## Submitted 2026-12-14
 
