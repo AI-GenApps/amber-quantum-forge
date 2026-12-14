@@ -139,3 +139,13 @@ no external payment links; coins not redeemable for money.
 - *How do I win Quick mode?* Get one token home and capture at least one opponent.
 - *Restore purchases?* Store → Restore purchases (via the Google/Apple account that bought them).
 - *Delete my account?* Settings → Account → Delete account, or email proakxira@gmail.com (subject "Delete my Ludo Vortex account"); details at the delete-account URL above.
+
+## Play release setup (2026-12-14)
+
+- Upload key: alias `ludo-upload`, SHA-1 `A1:04:05:26:7C:DC:0A:56:38:CB:7F:0D:EB:34:A7:F0:6A:7A:78:EB`. Keystore and secrets file in `~/MSync/AndroidKeys/app.w3dev.ludo/` (owner machine, not in the repo).
+- Play App Signing (Google-held) key: SHA-1 `AD:C8:23:E6:73:7D:83:F5:DE:58:5F:86:B0:BB:4C:E9:19:DA:2F:8F`, SHA-256 `82:55:97:54:…:EF:47:D7:BE`. Upload-key and app-signing fingerprints are both registered on Firebase app `app.w3dev.ludo` (w3dev-games).
+- GitHub environment `games-ludo-release` holds ANDROID_* (4), LUDO_GOOGLE_SERVICES_JSON and PLAY_SERVICE_ACCOUNT_JSON. Still unset: REVENUECAT_API_KEY, LUDO_ADMOB_* variables.
+- Service account `play-publisher@w3dev-games.iam.gserviceaccount.com` (project w3dev-games): Ludo Vortex only; view app info, release to testing tracks, manage testing tracks. No production or admin rights. Verified via the API (generatedApks for build 7).
+- Build 0.1.0 (7) uploaded by hand to Internal testing as a draft (not rolled out). No testers yet; the owner will add them.
+- Form factors: Google Play Games on PC opted out. Android XR has no opt-out and follows the phone track.
+- Play lists a "previous app signing key" first used 2026-09-26 (0% install base), origin unknown.
