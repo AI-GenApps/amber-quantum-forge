@@ -53,7 +53,7 @@ Caption ideas: "Classic & Quick modes" · "Smart bots, 3 levels" · "Play with f
 |---|---|
 | Violence / fear / sexuality / language / drugs | None |
 | Gambling | **Simulated gambling: No (v1)** — the online coin-stake tables are switched off by the server flag `coinTablesEnabled` (default `false`, decision 2026-12-14), so no coins are ever wagered on a match outcome. Coins are only earned (rewards, level-ups, daily reward), bought (IAP) or spent in the store, and can **never** be cashed out. No real-money gambling. Answer **Yes** and re-run the questionnaire **before** ever turning the flag on (see `docs-internal/gaming/ludo-content-rating.md`). |
-| User interaction | **No (v1)** — submitted as No. v1 has no chat, emotes, voice or image sharing; online play is moves and display names only. Emotes/quick chat were planned but are not built. Re-answer **Yes** (plus block/report/moderation/friends-only follow-ups) **before** shipping any chat, emote or quick-chat build (see `docs-internal/gaming/ludo-content-rating.md`). |
+| User interaction | **No (v1)** — submitted as No. v1 has no chat, emotes, voice or image sharing; online play is moves only (seats show as "Player N"). Emotes/quick chat were planned but are not built. Re-answer **Yes** (plus block/report/moderation/friends-only follow-ups) **before** shipping any chat, emote or quick-chat build (see `docs-internal/gaming/ludo-content-rating.md`). |
 | Shares location | No |
 | Digital purchases | Yes (in-app purchases) |
 | Ads | Yes (rewarded ads only) |
@@ -68,8 +68,8 @@ simulated gambling no longer drives the age) — **TBD** confirm; not designed f
 | Data type | Collected? | Purpose | Notes |
 |---|---|---|---|
 | User IDs (Firebase anonymous UID, account link) | Yes | App functionality, account management | required for online/economy |
-| Name (player nickname) | Yes (user-provided display name) | App functionality | not real name |
-| Email (only if Apple or Google account linked) | Yes, optional | Account management | via Sign in with Apple (may be a relay address) or Google Sign-In |
+| Name | Yes, only if a Google/Apple account is linked (provider account name; optional) | Account management | the player-chosen nickname stays on the device and is NOT collected |
+| Email (only if Apple or Google account linked) | Yes, optional | Account management | via Sign in with Apple (may be a relay address) or Google Sign-In; the profile picture URL is stored with it |
 | Purchase history | Yes | App functionality (grants, restore) | via RevenueCat / Play Billing |
 | App interactions / in-app actions | Yes | Analytics | telemetry events |
 | Crash logs / diagnostics / Firebase installation id | Yes | App functionality / analytics | Firebase Crashlytics (task 27); see `docs-internal/gaming/ludo-data-safety.md` |

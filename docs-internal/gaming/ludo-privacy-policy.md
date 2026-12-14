@@ -32,14 +32,14 @@ Ludo Vortex (package name `app.w3dev.ludo`) is a Ludo board game for Android. It
 - The app signs you in as an anonymous guest. Saving your progress with a Google account is optional.
 - We keep your game progress and purchases on our servers so the game is fair and your progress survives reinstalling.
 - Optional rewarded video ads are served by Google AdMob, which uses your advertising ID.
-- There is no chat or messaging between players. Online play exchanges moves and display names only.
+- There is no chat or messaging between players. Online play exchanges moves only; other players see you as "Player N".
 - You can delete your account in the app or by email. We do not sell your data.
 
 ## Information we collect
 
-**Account and identifiers.** The app signs you in as a guest with Firebase Authentication, which creates an anonymous user ID. If you choose to save your progress with Google (or Apple on iPhone and iPad), we also receive your account ID and your email address from that provider. With Apple you can hide your email, in which case we receive Apple's private relay address. We create a game player ID from this for our servers. A Google or Apple sign-in is shared with other games by the same developer that use the same Firebase project.
+**Account and identifiers.** The app signs you in as a guest with Firebase Authentication, which creates an anonymous user ID. If you choose to save your progress with Google (or Apple on iPhone and iPad), we also receive your account ID, your email address, your name and your profile picture URL from that provider, and keep them with your account. With Apple you can hide your email, in which case we receive Apple's private relay address. We create a game player ID from this for our servers. A Google or Apple sign-in is shared with other games by the same developer that use the same Firebase project.
 
-**Player profile.** The display name and avatar you pick. Other players in an online match can see them. Do not use your real name if you do not want it shown.
+**Player profile.** The display name and avatar you pick during setup are stored on your device only. They are not sent to our servers and are removed when you uninstall the app or clear its data.
 
 **Game data.** Matches you play online, their moves and results, your level and XP, your coin and diamond balances and the history of changes to them, the themes you own and your daily reward streak. In-app actions that change your game, such as starting or finishing a match, claiming a reward or using the store, are recorded by our server. This is stored so the game is fair and your progress survives reinstalling.
 
@@ -47,7 +47,7 @@ Ludo Vortex (package name `app.w3dev.ludo`) is a Ludo board game for Android. It
 
 **Advertising ID and ad data.** If you choose to watch an optional rewarded video ad, the app uses Google AdMob. AdMob and its partners may collect your device's advertising ID, an approximate location derived from your IP address, device and app information, and ad interaction data, to serve and measure ads and to prevent fraud. Our server also receives a verification message from AdMob that carries your player ID, so we can grant the reward once and not twice.
 
-**Crash logs and diagnostics.** In released builds, if the app crashes or hits an unexpected error, Google Firebase Crashlytics, acting as our service provider, receives a crash report: the error and its stack trace, your device model and operating system version, the app version, how much memory and storage was free, and a random installation ID that Firebase creates for the app on your device. We do not attach your player ID, display name, email or any other identifier of ours to these reports, and we use them only to find and fix bugs.
+**Crash logs and diagnostics.** In released builds, if the app crashes or hits an unexpected error, Google Firebase Crashlytics, acting as our service provider, receives a crash report: the error and its stack trace, your device model and operating system version, the app version, how much memory and storage was free, and a random installation ID that Firebase creates for the app on your device. We do not attach your player ID, email or any other identifier of ours to these reports, and we use them only to find and fix bugs.
 
 **Standard server data.** Like any web service, our hosting provider keeps ordinary request logs (such as IP address, time and route) to run and protect the service. We do not use them to identify you.
 
@@ -59,7 +59,7 @@ Coins and diamonds are virtual items inside the game. You can buy them with real
 
 ## Other players
 
-There is no chat, voice or free-text messaging between players. In an online match, other players see your display name, your avatar and your moves. The match data sent to the other players' apps also contains your random account ID, which the game does not display. Choose a display name you are comfortable showing to strangers.
+There is no chat, voice or free-text messaging between players. In an online match, other players see you only as "Player N" with a colour avatar, and they see your moves. They do not see the display name or avatar you picked. The match data sent to the other players' apps also contains your random account ID (your Firebase user ID), which the game does not display.
 
 ## How we use information
 
@@ -67,7 +67,7 @@ To run and secure the game, match you with other players, keep your progress, gr
 
 ## Who we share it with
 
-We use service providers that process data for us: Google (Firebase Authentication, Firestore, Crashlytics, and Google Play Billing), RevenueCat (purchase management) and our hosting provider, Vercel. Google AdMob receives advertising data as described above. We do not sell your personal information. We may disclose information if the law requires it or to protect the game and its players.
+We use service providers that process data for us: Google (Firebase Authentication, Firestore, Crashlytics, and Google Play Billing), RevenueCat (purchase management), our hosting provider, Vercel, and our database provider, Neon (PostgreSQL hosting). Google AdMob receives advertising data as described above. We do not sell your personal information. We may disclose information if the law requires it or to protect the game and its players.
 
 ## Consent for ads
 
@@ -129,8 +129,15 @@ Akhilesh (developer name w3akhilesh), India · proakxira@gmail.com
   `ludo_google_ads_sdk.dart`). There is no Settings "Privacy options" entry, so
   the policy says so and offers email or clearing app data instead. Update the
   "Consent for ads" section if that entry is built.
-- The match view mirror lists every seat's Firebase UID, so the policy says the
-  other players' apps receive your random account ID (open-questions, 2026-12-02).
+- The display name and avatar from onboarding live only on the device
+  (`LudoProfileSettings`); online seats are "Player N" with a colour avatar and
+  the server stores `displayNameCache: null`. The match view mirror lists every
+  seat's Firebase UID, so the policy says the other players' apps receive your
+  random account ID (open-questions, 2026-12-02).
+- A Google or Apple link stores email, name and profile picture URL in the
+  platform `users` row; in-app deletion keeps that row and the `auth` row
+  (shared login), removed on email request. Guests have name "User" and a
+  synthetic email, so they cannot be found from outside the app.
 - No chat or user-to-user messaging in v1; coin tables are off in v1 and are
   not mentioned. Re-check both the policy and Data Safety before enabling
   either.

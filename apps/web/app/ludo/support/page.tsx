@@ -11,8 +11,8 @@ export default function LudoSupportPage() {
       <p>
         Need help with {LUDO_APP_NAME} (by {LUDO_DEVELOPER})? Email <SupportEmail /> and tell us
         your phone model, your Android version, the app version and what happened. For a purchase
-        problem, include the Google Play order number from your receipt email. We reply within two
-        business days.
+        problem, include the Google Play order number from your receipt email. We aim to reply as
+        soon as we can.
       </p>
 
       <h2>Common questions</h2>

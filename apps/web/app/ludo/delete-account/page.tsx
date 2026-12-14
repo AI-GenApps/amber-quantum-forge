@@ -48,21 +48,26 @@ export default function LudoDeleteAccountPage() {
           address, so we can match it to your account.
         </li>
         <li>
-          The app does not show a player ID, so otherwise include your display name and the
-          approximate date you last played.
+          By email we can only find accounts that are linked to a Google or Apple sign-in, so write
+          from, or name, that email address. If you bought something, the Google Play order number
+          from your receipt can also help us locate your purchase records.
+        </li>
+        <li>
+          The app does not show a player ID, and a guest account has no name or email on our
+          servers.
         </li>
       </ul>
       <p>
         We delete the account within 30 days of your request and reply to confirm. A guest account
-        that has no linked email can only be matched by display name and date, so it can be hard to
-        find; deleting it in the app (Option 1) is the reliable way. We may ask you for details to
-        confirm the account is yours before deleting it.
+        (one that was never linked to Google or Apple) can only be deleted reliably from inside the
+        app (Option 1), because we have no way to tell which guest account is yours from outside it.
+        We may ask you for details to confirm the account is yours before deleting it.
       </p>
 
       <h2>What is deleted</h2>
       <p>These are removed from our servers when your account is deleted:</p>
       <ul>
-        <li>your player profile, including your display name and avatar;</li>
+        <li>your Ludo player records on our servers;</li>
         <li>
           your progress: level and XP, your daily reward streak, and your claimed ad, XP and
           free-play rewards;
@@ -80,18 +85,20 @@ export default function LudoDeleteAccountPage() {
           your open matchmaking requests and any private rooms you created that have not started;
         </li>
         <li>
-          your guest sign-in: a guest login and its account record are deleted from Firebase
-          Authentication and from our API.
+          if you were playing as a guest, your guest sign-in: the anonymous Firebase login and its
+          account record on our API are deleted. (An Apple or Google sign-in is handled differently,
+          see below.)
         </li>
       </ul>
 
       <h2>What is kept, and for how long</h2>
       <ul>
         <li>
-          <strong>Past matches.</strong> Matches you played stay in the history of the other
-          players, but your seat is detached from you: your display name is removed and your player
-          ID is replaced with a random deleted-player ID. A match that is still being played when
-          you delete is counted as a forfeit for your seat.
+          <strong>Past matches.</strong> The live copies of your finished matches that are shown to
+          players are deleted. A detached match seat record stays on our server, with your player ID
+          replaced by a random deleted-player ID, so it can no longer be linked to you. If a match
+          is still being played when you delete, your seat is forfeited at its next turn timeout
+          (or, for a match still being set up, the seat is filled by a bot), not instantly.
         </li>
         <li>
           <strong>Purchase and transaction records.</strong> The purchase events we received from
@@ -103,18 +110,15 @@ export default function LudoDeleteAccountPage() {
         </li>
         <li>
           <strong>Apple or Google sign-in.</strong> If you saved your profile with Apple or Google,
-          that sign-in is kept when you delete in the app, because it is shared with other W3 Dev
-          games. Your Ludo data is deleted, but the sign-in itself (your account ID and sign-in
-          provider) stays. Email <SupportEmail /> and say you want it removed too, and we remove it
-          within 30 days.
+          the sign-in is kept when you delete in the app, because it is shared with other games by
+          the same developer. Your Ludo data is deleted, but these stay: the Firebase login, and on
+          our API the account record (your email address, your name, your profile picture URL and
+          your sign-in provider). Email <SupportEmail /> from that address and say you want them
+          removed too, and we remove them within 30 days.
         </li>
         <li>
           <strong>Crash reports.</strong> They carry no account identifier and are deleted
           automatically by Firebase Crashlytics after 90 days.
-        </li>
-        <li>
-          <strong>Anonymised aggregates.</strong> We may keep counts and totals that cannot be
-          traced back to you.
         </li>
       </ul>
 

@@ -30,8 +30,8 @@ export default function LudoPrivacyPage() {
           Optional rewarded video ads are served by Google AdMob, which uses your advertising ID.
         </li>
         <li>
-          There is no chat or messaging between players. Online play exchanges moves and display
-          names only.
+          There is no chat or messaging between players. Online play exchanges moves only; other
+          players see you as &quot;Player N&quot;.
         </li>
         <li>You can delete your account in the app or by email. We do not sell your data.</li>
       </ul>
@@ -40,15 +40,16 @@ export default function LudoPrivacyPage() {
       <p>
         <strong>Account and identifiers.</strong> The app signs you in as a guest with Firebase
         Authentication, which creates an anonymous user ID. If you choose to save your progress with
-        Google (or Apple on iPhone and iPad), we also receive your account ID and your email address
-        from that provider. With Apple you can hide your email, in which case we receive
-        Apple&apos;s private relay address. We create a game player ID from this for our servers. A
-        Google or Apple sign-in is shared with other games by the same developer that use the same
-        Firebase project.
+        Google (or Apple on iPhone and iPad), we also receive your account ID, your email address,
+        your name and your profile picture URL from that provider, and keep them with your account.
+        With Apple you can hide your email, in which case we receive Apple&apos;s private relay
+        address. We create a game player ID from this for our servers. A Google or Apple sign-in is
+        shared with other games by the same developer that use the same Firebase project.
       </p>
       <p>
-        <strong>Player profile.</strong> The display name and avatar you pick. Other players in an
-        online match can see them. Do not use your real name if you do not want it shown.
+        <strong>Player profile.</strong> The display name and avatar you pick during setup are
+        stored on your device only. They are not sent to our servers and are removed when you
+        uninstall the app or clear its data.
       </p>
       <p>
         <strong>Game data.</strong> Matches you play online, their moves and results, your level and
@@ -79,9 +80,8 @@ export default function LudoPrivacyPage() {
         an unexpected error, Google Firebase Crashlytics, acting as our service provider, receives a
         crash report: the error and its stack trace, your device model and operating system version,
         the app version, how much memory and storage was free, and a random installation ID that
-        Firebase creates for the app on your device. We do not attach your player ID, display name,
-        email or any other identifier of ours to these reports, and we use them only to find and fix
-        bugs.
+        Firebase creates for the app on your device. We do not attach your player ID, email or any
+        other identifier of ours to these reports, and we use them only to find and fix bugs.
       </p>
       <p>
         <strong>Standard server data.</strong> Like any web service, our hosting provider keeps
@@ -103,9 +103,10 @@ export default function LudoPrivacyPage() {
       <h2>Other players</h2>
       <p>
         There is no chat, voice or free-text messaging between players. In an online match, other
-        players see your display name, your avatar and your moves. The match data sent to the other
-        players&apos; apps also contains your random account ID, which the game does not display.
-        Choose a display name you are comfortable showing to strangers.
+        players see you only as &quot;Player N&quot; with a colour avatar, and they see your moves.
+        They do not see the display name or avatar you picked. The match data sent to the other
+        players&apos; apps also contains your random account ID (your Firebase user ID), which the
+        game does not display.
       </p>
 
       <h2>How we use information</h2>
@@ -118,10 +119,10 @@ export default function LudoPrivacyPage() {
       <h2>Who we share it with</h2>
       <p>
         We use service providers that process data for us: Google (Firebase Authentication,
-        Firestore, Crashlytics, and Google Play Billing), RevenueCat (purchase management) and our
-        hosting provider, Vercel. Google AdMob receives advertising data as described above. We do
-        not sell your personal information. We may disclose information if the law requires it or to
-        protect the game and its players.
+        Firestore, Crashlytics, and Google Play Billing), RevenueCat (purchase management), our
+        hosting provider, Vercel, and our database provider, Neon (PostgreSQL hosting). Google AdMob
+        receives advertising data as described above. We do not sell your personal information. We
+        may disclose information if the law requires it or to protect the game and its players.
       </p>
 
       <h2>Consent for ads</h2>
