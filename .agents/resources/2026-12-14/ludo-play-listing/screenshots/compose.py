@@ -6,11 +6,19 @@ apps-native/games/ludo/test/store_screenshots/store_screenshots_test.dart),
 puts each on a deep royal blue frame with a short gold headline in LilitaOne,
 and writes 1080x1920 (9:16) 24-bit RGB PNGs (no alpha) next to this script.
 
+Two modes:
+- default: headless widget-test captures from ../raw/ -> this directory.
+- --device: real iPhone 12 captures from ../raw-device/ -> ../screenshots-device/.
+  The iOS status bar (top DEVICE_TOP_CROP px) and home-indicator strip (bottom
+  DEVICE_BOTTOM_CROP px) are cropped off first, and the screen keeps its aspect
+  ratio inside the frame instead of being stretched to 876 px wide.
+
 Needs Pillow only (see build.sh, which makes a venv for it).
 """
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -18,6 +26,8 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 HERE = Path(__file__).resolve().parent
 RAW = HERE.parent / "raw"
+RAW_DEVICE = HERE.parent / "raw-device"
+OUT_DEVICE = HERE.parent / "screenshots-device"
 REPO = HERE.parents[4]
 FONT = REPO / "apps-native/games/ludo/assets/fonts/LilitaOne/LilitaOne-Regular.ttf"
 
@@ -46,6 +56,20 @@ SHOTS = [
     ("06-see-who-finishes-first.png", "06-results.png", "See who finishes first"),
 ]
 
+# Device mode: iPhone 12 captures are 1170x2532. Top 141 px is the iOS status
+# bar, bottom 102 px the home-indicator strip; both are removed so nothing
+# identifies iOS. 06-results is absent: the results screen was not captured on
+# the device (see README).
+DEVICE_TOP_CROP = 141
+DEVICE_BOTTOM_CROP = 102
+DEVICE_SHOTS = [
+    ("01-roll-race-and-win.png", "01-board.png", "Roll, race, and win"),
+    ("02-choose-how-you-play.png", "02-lobby.png", "Choose how you play"),
+    ("03-play-vs-computer.png", "03-vs-computer-setup.png", "Play vs Computer"),
+    ("04-pass-and-play.png", "04-pass-and-play.png", "Pass & Play with family"),
+    ("05-invite-friends-with-a-code.png", "05-friends-room.png", "Invite friends with a code"),
+]
+
 
 def vertical_gradient(size, top, bottom):
     w, h = size
@@ -67,7 +91,19 @@ def fit_font(draw, text, max_w, start=104, minimum=72):
     return ImageFont.truetype(str(FONT), minimum)
 
 
-def compose(raw_path: Path, headline: str) -> Image.Image:
+def load_shot(raw_path: Path, device: bool):
+    """Return (image, width, height) for the screen inside the frame."""
+    img = Image.open(raw_path).convert("RGB")
+    if device:
+        img = img.crop((0, DEVICE_TOP_CROP, img.width, img.height - DEVICE_BOTTOM_CROP))
+        sh = SHOT_H
+        sw = round(sh * img.width / img.height)
+    else:
+        sw, sh = SHOT_W, SHOT_H
+    return img.resize((sw, sh), Image.LANCZOS), sw, sh
+
+
+def compose(raw_path: Path, headline: str, device: bool = False) -> Image.Image:
     # Backdrop: deep blue at the top easing to royal blue at the bottom.
     frame = vertical_gradient((W, H), DEEP_BLUE, ROYAL)
 
@@ -89,22 +125,18 @@ def compose(raw_path: Path, headline: str) -> Image.Image:
     d.text((tx, ty), headline, font=font, fill=GOLD)
 
     # The raw screen, scaled, with rounded corners, a soft shadow and a gold edge.
-    shot = Image.open(raw_path).convert("RGB").resize((SHOT_W, SHOT_H), Image.LANCZOS)
-    x, y = (W - SHOT_W) // 2, BAND_H + (H - BAND_H - SHOT_H) // 2
+    shot, sw, sh = load_shot(raw_path, device)
+    x, y = (W - sw) // 2, BAND_H + (H - BAND_H - sh) // 2
     mask = Image.new("L", shot.size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle([0, 0, SHOT_W - 1, SHOT_H - 1], RADIUS, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, sw - 1, sh - 1], RADIUS, fill=255)
 
     shadow = Image.new("L", (W, H), 0)
-    ImageDraw.Draw(shadow).rounded_rectangle(
-        [x, y + 14, x + SHOT_W, y + SHOT_H + 14], RADIUS, fill=150
-    )
+    ImageDraw.Draw(shadow).rounded_rectangle([x, y + 14, x + sw, y + sh + 14], RADIUS, fill=150)
     shadow = shadow.filter(ImageFilter.GaussianBlur(22))
     frame.paste(Image.new("RGB", (W, H), (0, 0, 0)), (0, 0), shadow)
 
     d = ImageDraw.Draw(frame)
-    d.rounded_rectangle(
-        [x - 6, y - 6, x + SHOT_W + 5, y + SHOT_H + 5], RADIUS + 6, fill=GOLD
-    )
+    d.rounded_rectangle([x - 6, y - 6, x + sw + 5, y + sh + 5], RADIUS + 6, fill=GOLD)
     frame.paste(shot, (x, y), mask)
     return frame
 
@@ -131,14 +163,28 @@ def verify(paths) -> int:
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument(
+        "--device",
+        action="store_true",
+        help="compose the iPhone 12 captures in ../raw-device/ into ../screenshots-device/",
+    )
+    args = parser.parse_args()
+
+    if args.device:
+        raw_dir, out_dir, plan = RAW_DEVICE, OUT_DEVICE, DEVICE_SHOTS
+    else:
+        raw_dir, out_dir, plan = RAW, HERE, SHOTS
+    out_dir.mkdir(parents=True, exist_ok=True)
+
     outputs = []
-    for out_name, raw_name, headline in SHOTS:
-        raw = RAW / raw_name
+    for out_name, raw_name, headline in plan:
+        raw = raw_dir / raw_name
         if not raw.exists():
             print(f"missing raw capture: {raw}", file=sys.stderr)
             return 2
-        out = HERE / out_name
-        compose(raw, headline).save(out, "PNG", optimize=True)
+        out = out_dir / out_name
+        compose(raw, headline, device=args.device).save(out, "PNG", optimize=True)
         outputs.append(out)
     return verify(outputs)
 
