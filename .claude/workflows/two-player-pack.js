@@ -706,7 +706,9 @@ async function preflight(skipBaseline) {
 3) ${isBase ? `Check that no tasks/epics/30-* folder exists in the worktree unless it is your own earlier work on ${T.branch} (a resumed run).` : `Check the worktree contains ${APP}, ${CORE}, ${EPIC} and ${KB}/plan.md (inherited from the base); if not, ok=false.`}
 4) cd ${T.wt} && bun install --frozen-lockfile (if that fails only because the lockfile needs changes on a resumed base run, use "bun install").
 ${skipBaseline ? '5) Baseline: skip (provided by the caller); return an empty baseline array.' : `5) Baseline (do not fix anything; record pass/fail + last ~20 lines each), run inside ${T.wt}:\n${FULL_CHECKS.map((c) => `   - ${c}`).join('\n')}\n   These are the pre-existing reds that must not be blamed on this epic.`}
-Report ok=true if the worktree exists on ${T.branch} with a clean status and bun install succeeded (baseline failures do not make ok false). head_sha = HEAD of the worktree.`,
+Report ok=true if the worktree exists on ${T.branch} with a clean status and bun install succeeded (baseline failures do not make ok false). head_sha = HEAD of the worktree.${A.startAt ? `
+RESUMED RUN (startAt ${A.startAt}): uncommitted or untracked files from the interrupted milestone (this batch's game folders under ${CORE}/src/games or ${APP}/src/games, ${KB}, the evidence folder .agents/resources/) are EXPECTED: leave them in place, list them, and do not count them against ok. Only unrelated tracked changes elsewhere make ok false.` : ''}${!isBase ? `
+OVERLAPPED BATCHES: the branch below (${below}) may have moved ahead of this branch's base while it finishes its own B4/final review; that is expected (it is merged in before B4 with mergeBelow). Only report it, do not count it against ok.` : ''}`,
     { label: `${T.tag} preflight`, phase: isBase ? 'M0 Preflight' : 'B0 Preflight', model: 'haiku', schema: PREFLIGHT_SCHEMA },
   )
   if (!res || !res.ok) throw new Error(`Preflight failed: ${JSON.stringify(res)}`)
