@@ -113,7 +113,7 @@ timeout transition (the same one used by the lazy check, `claim_timeout` and the
 Cron sweep): the seat's miss count goes up, a `turn_timed_out` event is
 recorded, and the turn passes on. After three consecutive misses a
 direct/room-origin seat is forfeited; free matchmaking-origin seats are
-bot-filled. On a coin table (any origin) the seat is forfeited instead, and a
+bot-filled. On a coin table (any origin; off in v1: `coinTablesEnabled=false`) the seat is forfeited instead, and a
 seat that never rolled is forfeited on its first miss (see "Coin-table
 forfeits" in `ludo-economy.md`).
 The match must be `active` (otherwise `409`).

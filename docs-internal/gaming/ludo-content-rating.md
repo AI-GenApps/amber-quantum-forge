@@ -33,7 +33,8 @@ none of that is wagering.
   picker and every entry-fee/pot line, shows no "coin table" lobby label, and
   the quit dialog never mentions staked coins. Online private rooms and random
   matchmaking are free play. The settlement and escrow code stays in the
-  codebase, unused.
+  codebase and still settles or refunds matches that were already in progress
+  with escrow at deploy time; no new coin-tier match can start.
 - **Turning the flag on later requires re-answering the Play content-rating
   questionnaire as Simulated gambling: Yes first** (and the App Store age-rating
   questions when iOS ships), and updating the store listing, Data Safety draft

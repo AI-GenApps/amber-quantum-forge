@@ -99,6 +99,13 @@ Odds disclosure: not applicable, no randomized paid items. Release-prep docs liv
 INTERNET; `com.google.android.gms.permission.AD_ID` (AdMob); billing
 (`com.android.vending.BILLING`); `ACCESS_ADSERVICES_*`. No VIBRATE (haptics need none; verified in the merged release manifest, task 27). No location/camera/contacts. **Verify** again on the production build.
 
+## Play Console progress (2026-12-14)
+
+The developer account is a **personal** account (Akxira), so the closed test of 12 testers for 14 days applies before production.
+
+- Saved: Sign-in details (no restriction), Ads (yes), Target audience (13-15, 16-17, 18+), Government apps (no), Financial features (none), Health (none).
+- Still open: privacy policy, app category and contact details, Data safety, Store listing, Content rating (answer simulated gambling No, coin tables flagged off).
+
 ## Testing & release
 
 Internal testing → closed testing (**personal accounts: ≥12 testers for 14 days — verify

@@ -28,7 +28,7 @@ Implemented in `packages/api/src/games/ludo/economy-config.ts` as
 
 | Currency | Type | Earned | Spent |
 |---|---|---|---|
-| Coins | soft | online wins, daily login, rewarded ads, level-ups, starter grant | coin-table entries, standard dice/token themes |
+| Coins | soft | online wins, daily login, rewarded ads, level-ups, starter grant | standard dice/token themes (coin-table entries are off in v1) |
 | Diamonds | premium | IAP, day-7 login, rare rewarded ad, every 5th level | premium themes, board themes, Vortex Pass perks |
 
 Starting balance (one-time, server-granted): **5,000 coins, 20 diamonds**, default themes.
@@ -52,6 +52,14 @@ Day 1: 200 coins · 2: 250 · 3: 300 · 4: 350 · 5: 400 · 6: 500 · 7: 750 coi
 Task 26h built it (see `docs-internal/gaming/ludo-economy.md`, Rewarded ads): SSV callback with AdMob signature verification, atomic capped credit, UMP before the first request, test ad units only in debug, and an on-screen Daily Rewards page (calendar + watch-ad rows). The online free-play win reward (50 coins, 10/day) is now also enforced with an atomic cap.
 
 ## Online coin tables (5% rake)
+
+> **v1 status (2026-12-14): disabled behind `coinTablesEnabled`** (default `false` in
+> `packages/api/src/games/ludo/economy-config.ts`, exposed to the client as `coin_tables_enabled` on the wallet
+> response). While it is off the server answers 403 `ludo_coin_tables_disabled` to every coin-tier room, ticket,
+> match create or join and retires queued coin-tier tickets, and the app shows no tier picker or entry-fee/pot
+> copy, so no coins are wagered. Matches that already started with escrow still settle or refund normally.
+> Play content rating: simulated gambling No for v1. Enabling the flag requires re-answering the questionnaire
+> (Yes) before the release that turns it on; see `docs-internal/gaming/ludo-content-rating.md`.
 
 | Tier | Entry | 2 players: winner gets | 4 players: 1st / 2nd get |
 |---|---|---|---|
