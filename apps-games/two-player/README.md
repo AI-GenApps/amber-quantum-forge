@@ -1,29 +1,46 @@
 # @web-games/two-player
 
-Duo Arcade (working title): 103 original two-player games in one portrait, offline web app. Same-device split screen (seat 1 at the bottom, seat 2 at the top, rotated 180 degrees) or against a bot with three levels. Vite 8, Preact 11, Capacitor 8, Vitest, Playwright, on the shared kit `@web-games/kit`. Rules and bots live in `@web-games/two-player-core`.
+Duo Arcade (working title): 103 original two-player games in one portrait, offline web app. Same-device split screen (seat 1 at the bottom, seat 2 at the top, rotated 180 degrees) or against a bot with three levels. Vite 8, Preact 11, Capacitor 8, Vitest, Playwright, on the shared kit `@web-games/kit`. Rules and bots live in `@web-games/two-player-core` (see its README for the `GameCore` contract).
 
 ## Layout
 
 ```
 src/
+  main.tsx      boot: theme, lifecycle, audio, services, render
+  app.tsx       app root: services context, router, back button
   brand.ts      the single source of the display name
   theme.ts      original palette and kit theme tokens
-  shell/        app shell: home, catalog, settings, routes
-  layout/       split-screen layout and the centre strip
-  input/        pointer input per seat
-  loop/         game loop and clock for the view
-  feel/         particles, shake, sound, haptics
+  styles/       base, shell and layout CSS
+  shell/        home, pre-game card, settings, scoreboard, play screen, exit tab, stores, boot
+    sandbox/    two built-in test games (development builds only; not part of the catalog)
+  layout/       SplitScreen, SeatRegion, PassDeviceOverlay
+  input/        SeatZone (per-seat pointer surface) and useSeatSink
+  loop/         useGameLoop (fixed step on display frames), system clock, seeded rng, match seeds
+  feel/         particles, shake, sounds made in code, haptics, all behind settings
   kits/         view parts of the shared kits
-  catalog/      archetypes, GameEntry, entries.ts (the data), filters
+  catalog/      GameEntry, entries.ts (the data), loader, filters
   games/
     <id>-<slug>/  one view per game
 e2e/            Playwright specs (chromium, one worker)
+test/           Vitest specs (happy-dom)
 ```
 
 ## Adding a game
 
-Each game's view lives in `src/games/<id>-<slug>/`. The batch register step appends the game's `GameEntry` to `src/catalog/entries.ts` (the only shared catalog data file).
+1. Write the core in `two-player-core/src/games/<id>-<slug>/` (a `GameCore`, plus its bot).
+2. Write the view in `src/games/<id>-<slug>/index.ts(x)` and export `game = defineGame({ core, Seat, Table?, options? })`. `Seat` draws one seat's region upright; the shell renders it twice and turns the top copy half a turn. Read touches with `useSeatSink` (gestures arrive in the seat's own frame) and send actions with the `submit` prop.
+3. Append one entry to `src/catalog/entries.ts`: id, slug, name, archetype, `minTouchPoints`, `hasBot`, batch, blurb, rules text and `load: () => import("../games/<id>-<slug>")`. Nothing else in the shell changes.
+
+The home screen, the pre-game card (vs Friend, vs Bot, Easy/Medium/Hard), countdown, round and match results, rematch, the pass-the-device cover, pause on background and the tournament scoreboard come from the shell.
+
+## Shell behaviour
+
+- Settings (sound, haptics, reduced motion, frame-rate cap) and the local tournament scoreboard (Red and Blue match wins from vs Friend matches) are saved in `localStorage` (Capacitor Preferences on a device) through the kit save store.
+- Leaving a match needs a long press on the centre exit tab (0.7 s); the Android back button only shows a hint.
+- Backgrounding the app pauses the match; the player resumes from the banner.
+- Reduced motion (the setting, or the system preference) turns off particles, screen shake and countdown animation. Sound and haptics follow their own switches.
+- The sandbox games are listed on the home screen in `bun run dev` only.
 
 ## Scripts
 
-`bun run dev` (port 4041), `build`, `test`, `typecheck`, `e2e`. The app is portrait only and makes no network calls. There are no native projects yet.
+`bun run dev` (port 4041), `build`, `test`, `typecheck`, `e2e` (port 4051; set `E2E_SHOT_DIR` to write screenshots). The app is portrait only and makes no network calls. There are no native projects yet.

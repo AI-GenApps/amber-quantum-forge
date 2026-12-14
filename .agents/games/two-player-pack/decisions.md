@@ -58,3 +58,12 @@ Owner decisions are final. Later steps add rows for new decisions in the same co
 | 35 | Sounds are made in code: notes are rendered to PCM, wrapped as WAV in memory, decoded with an offline audio context and handed to the kit audio manager. No audio files ship. Without WebAudio the app stays silent |
 | 36 | Unit tests for the core sit next to the code as `src/**/*.test.ts` (the vitest config already includes them). They load the kit rng with a dynamic `import()` because the purity test forbids a static runtime import of the kit in `src/` |
 
+## M3 kit decisions
+
+| # | Decision |
+| --- | --- |
+| 37 | The bot-vs-bot harness (`harness/bot-vs-bot.ts`) now runs real `GameCore`s through the match runner, replacing the M1 stand-in from decision 23. Seat 2 plays the core's own bot as in a real bot match; seat 1 can take its own bot instance so stateful bots are never shared |
+| 38 | The physics world takes its generator from the caller like the rest of the core (decision 27). `cloneWorld` needs `WorldOptions.restoreRng` (the app passes the kit `createRngFromState`) so a copied world continues the same random sequence |
+| 39 | CCD covers moving circles only: a circle is swept against circles and segments (`sweep.ts`) so fast balls do not pass through walls. Boxes and slow bodies rely on substeps |
+| 40 | Aim angles are radians measured like a protractor: 0 points right, a quarter turn points straight up, counter-clockwise is positive. Screen y grows downwards and every seat aims "up" its own half. Power is a fraction from 0 to 1 |
+| 41 | The kit demo games use ids 9101 (`9101-grid-line-three`) and 9102 (`9102-card-dice-dash`). Like the sandbox games (9001, 9002) they sit outside the catalog id range of 1 to 115 |
