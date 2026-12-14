@@ -3,8 +3,6 @@ title: Street Royale native build
 description: How Street Royale is packaged for Android and iOS with Capacitor 8, the Android toolchain under /data/tools, and what is left for signing.
 ---
 
-# Street Royale native build
-
 Street Royale (internal id `city_drive`) is a Babylon.js web game. Capacitor 8 wraps the
 Vite build (`apps-games/city-drive/dist`) as native Android and iOS projects.
 The same build also runs in desktop and mobile browsers, where every native

@@ -3,8 +3,6 @@ title: Ludo implementation plan
 description: Phased plan for the first Unity full 3D client and sixth monorepo game, with server-authoritative multiplayer and an iOS-first release.
 ---
 
-# Ludo implementation plan
-
 **Superseded.** `apps-native/games/ludo` (Flutter + Flame) is the active v1
 target per `tasks/epics/15-ludo-launch/`. This Unity plan is retained as
 historical record and frozen; blockades and Rush Mode as described here are

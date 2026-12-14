@@ -3,8 +3,6 @@ title: Street Royale release
 description: Versioning, the web deploy workflow and Vercel project settings, signing steps, and the store upload checklist for Street Royale (City Drive).
 ---
 
-# Street Royale release
-
 Street Royale (internal id `city_drive`) ships three ways: a web build on its own Vercel project,
 an Android app bundle for Google Play, and an iOS build for App Store Connect. Everything an agent
 can prepare is in the repo; the steps below marked **human** need a console, a Mac, a device or a

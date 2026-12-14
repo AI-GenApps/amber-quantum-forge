@@ -10,7 +10,7 @@ accessibility, audio and haptics. The whole game works offline. An optional onli
 Apple/Google account, cloud save, a daily-deal leaderboard and in-app account deletion. No ads, no IAP, no
 analytics.
 
-Epic: [`tasks/epics/28-web-solitaire`](https://github.com/ashutoshpw/amber-quantum-forge/blob/main/tasks/epics/28-web-solitaire/STATUS.md).
+Epic: [`tasks/epics/28-web-solitaire`](https://github.com/AI-GenApps/amber-quantum-forge/blob/main/tasks/epics/28-web-solitaire/STATUS.md).
 Knowledge base (rules, economy, decisions, open questions, store copy): `.agents/games/solitaire/`.
 Backend contract: [Solitaire Online Backend](../architecture/solitaire-online).
 

@@ -3,8 +3,6 @@ title: Merge Relay MR-01 to MR-15 reconciliation
 description: Read-only audit of every MR requirement against the code and tests, with the external inputs still needed before task 05 can close.
 ---
 
-# Merge Relay MR-01 to MR-15 reconciliation
-
 Audit date: 2026-10-22, branch `main`. Method: file and test grep plus reading the release plan,
 audit, requirements ledger and the Merge Relay handoff. **No test suite was run for this audit**, so
 "test evidence" means tests exist and cover the topic, not that they pass today.

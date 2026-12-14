@@ -6,7 +6,7 @@ description: Architecture, contract and delivery plan of the five original merge
 # Merge games (epic 29)
 
 Five original merge games share one foundation so each game branch only adds game code. Progress is tracked in
-[`tasks/epics/29-merge-games/STATUS.md`](https://github.com/ashutoshpw/amber-quantum-forge/blob/main/tasks/epics/29-merge-games/STATUS.md).
+[`tasks/epics/29-merge-games/STATUS.md`](https://github.com/AI-GenApps/amber-quantum-forge/blob/main/tasks/epics/29-merge-games/STATUS.md).
 
 | Slug | Name (working) | Bundle id | Dev port | Modes |
 |---|---|---|---|---|
@@ -17,7 +17,7 @@ Five original merge games share one foundation so each game branch only adds gam
 | `element-forge` | Element Forge | `app.w3dev.elementforge` | 4035 | Classic forge (endless), Daily Forge (seeded board, leaderboard), Collection book. |
 
 Stack: TypeScript, Preact 11, Vite, Vitest and Capacitor 8 on `@web-games/kit`, like chess. v1 has sign-in (Firebase guest, then Apple or Google),
-cloud save sync, a seeded daily board with a server-validated leaderboard, and account deletion. No ads, no IAP, no analytics. Every game is fully
+cloud save sync, a seeded daily board with a server-validated leaderboard, and account deletion. Hex Hive and Drop & Fuse support [opt-in browser statistics](../architecture/analytics.md). Every game is fully
 playable offline and hides the online UI when the `VITE_*` environment is not configured.
 
 ## Packages

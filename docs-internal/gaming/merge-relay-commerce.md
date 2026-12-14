@@ -3,8 +3,6 @@ title: Merge Relay server commerce boundary
 description: Server-only cosmetic purchase contract, evidence, and enablement gates.
 ---
 
-# Merge Relay server commerce boundary
-
 Status: **server implementation reviewable; client and provider enablement open**.
 
 This record covers the bounded server purchase phase. It does not claim a

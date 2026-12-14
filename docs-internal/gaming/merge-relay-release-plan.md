@@ -3,8 +3,6 @@ title: Merge Relay corrective release plan
 description: Implementation-ready plan for the full Merge Relay v0.3 product and Google Play-first release gates.
 ---
 
-# Merge Relay corrective release plan
-
 Status: **Release NOT READY. Plan only.** This record does not claim that the
 full v0.3 product, Google Play Games, Play Console configuration, publication,
 or production deployment is complete. The PRD, platform records, validation

@@ -1,56 +1,25 @@
-# Analytics Architecture
+# Gameplay statistics and consent
 
-> Stub — detailed content added when `packages/analytics` is implemented.
+The browser games use `apps-games/web-kit/src/privacy`. The separate `packages/analytics` package exports an `AnalyticsEvent` union for application events and a no-op `track` function. It does not forward these gameplay events.
 
-## Overview
+## Configure an existing Firebase project
 
-Analytics events are defined in a TypeScript registry and shared across Expo and the native iOS app via a codegen script.
+Use the Google Analytics web stream associated with the existing Firebase project. Set `VITE_GAME_MEASUREMENT_ID` to its public measurement ID (beginning with `G-`) and `VITE_GAME_SLUG` to the exact client slug below in that game's local Vite environment or build settings. Restart Vite or rebuild after changes. Keep service account credentials out of browser configuration.
 
-## Event registry
+| Slug | Player experience | Events |
+|---|---|---|
+| `hex-hive` | Bee reactions and replay after a run | `bee_reaction_shown`, `hive_run_ended`, `hive_replay_started` |
+| `drop-fuse` | Chain length, personal records and replay | `chain_resolved`, `chain_record_shown`, `fuse_run_ended`, `fuse_replay_started` |
+| `cloud-observatory` | Return summary and instrument upgrades | `return_summary_shown`, `return_summary_dismissed`, `return_build_opened`, `return_purchase_completed` |
+| `lost-parcel-desk` | Recipient reveal and progression to the next case | `recipient_reveal_shown`, `next_case_started` |
 
-Location: `packages/analytics/src/events.ts`
+The shared stream adds `game_slug` and `design_version` to distinguish games and design revisions. An instrument purchase here is an in-game action.
 
-Events are defined as typed constants:
+## Verify the consent boundary
 
-```typescript
-export const Events = {
-  SCREEN_VIEWED: "screen_viewed",
-  BUTTON_TAPPED: "button_tapped",
-  PURCHASE_COMPLETED: "purchase_completed",
-} as const;
-```
+1. Start a fresh browser profile. Missing or invalid measurement IDs, mismatched slugs and native Capacitor builds disable this integration.
+2. With valid configuration, play before opting in. The kit should make no tag request. Events during this period are discarded.
+3. Enable statistics in Settings. Wait for the tag to load, perform a listed action and inspect the event and game slug. The stream drops events while loading. Check receipt in the intended Analytics property separately.
+4. Reload and verify the preference persists. Turn statistics off, repeat the action and confirm that no further gameplay events are sent. Revocation removes the saved preference and disables the stream.
 
-## Naming conventions
-
-- snake_case for all event names
-- `<noun>_<past_tense_verb>` pattern: `purchase_completed`, `session_started`
-- Both Expo and iOS use the same event name strings for cross-platform consistency
-
-## Swift codegen
-
-The codegen script at `scripts/codegen-swift.ts` reads the TS event registry and generates:
-
-```
-apps-native/ios-app/Starter/Generated/AnalyticsEvents.swift
-```
-
-Run after changing `packages/analytics/src/events.ts`:
-
-```bash
-bun run scripts/codegen-swift.ts
-```
-
-## Usage
-
-### Expo
-
-```typescript
-import { Events } from "@repo/analytics";
-analytics.track(Events.SCREEN_VIEWED, { screen: "Home" });
-```
-
-### iOS
-
-```swift
-Analytics.track(AnalyticsEvents.screenViewed, properties: ["screen": "Home"])
-```
+Consent is stored per game under `<slug>.usage.v1`. A failed preference read leaves collection off. The online sign-in and leaderboard settings are independent of this preference.

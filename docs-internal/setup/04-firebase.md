@@ -1,6 +1,12 @@
 # 04 — Firebase Setup
 
-## Create a Firebase project
+## Select the project
+
+For Hex Hive, Drop & Fuse, Cloud Observatory and Lost Parcel Desk use the same existing Firebase project. Follow [gameplay statistics and consent](../architecture/analytics.md) to configure the web stream. Local play needs no Firebase setup.
+
+For online merge games, enable anonymous authentication and the sign-in providers used by the client. Configure the [public web values](02-env-vars.md) separately from the server's Admin SDK credentials. Native configuration files below apply to the indicated app projects.
+
+## Creating a separate project for a new deployment
 
 1. Go to [console.firebase.google.com](https://console.firebase.google.com).
 2. Click "Add project" and follow the wizard.

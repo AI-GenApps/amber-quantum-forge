@@ -3,8 +3,6 @@ title: Merge Relay service and release audit
 description: Open contract, persistence, authorization, and product integration blockers for Merge Relay release readiness.
 ---
 
-# Merge Relay service and release audit
-
 Status: **open release blockers**. This is a corrective review record for the
 current source tree and the rejected preview. It records implementation work
 that must happen before the product can be called integrated or release ready;

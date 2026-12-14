@@ -1,53 +1,28 @@
-# 00 — Overview
+# Amber Quantum Forge engineering guide
 
-`starter-expo-mobile` is a Turborepo + Bun monorepo that bootstraps a production-ready mobile app with an Expo/React Native app, a native iOS SwiftUI app, and a Flutter app, backed by a Next.js + Hono API with Drizzle ORM.
+Start with the [game catalog](../gaming/app-source-registry.md) to find a client, its rules package and development port. The registry tracks 14 browser games and six Flutter games. Each has its own entry point.
 
-## What each epic adds
+## Play Hex Hive locally
 
-| Epic | Name | What it adds |
-|------|------|--------------|
-| 00 | Foundations | Husky, lint-staged, commitlint, secretlint, docs skeleton |
-| 01 | Auth Redesign | Two-stage JWT auth, exchange/refresh/revoke endpoints |
-| 02 | AI Server | `packages/ai`, Vercel AI SDK, `/api/ai/chat`, `/api/chat/sync` |
-| 03 | Expo Plugins | `plugins/expo/auth`, `plugins/expo/ai`, `plugins/expo/chat-module` |
-| 04 | Expo App Upgrade | Zustand, React Query, axios, themed components, onboarding carousel |
-| 05 | iOS Scaffold | XcodeGen, SPM, SwiftUI shell, Widget, codegen script |
-| 06 | iOS Auth Plugin | `plugins/ios/auth` — Apple/Google sign-in, Keychain, refresh interceptor |
-| 07 | iOS AI Plugin | `plugins/ios/ai` — AICore, SSE parser, OnDeviceAI stub |
-| 08 | iOS Chat Module | `plugins/ios/chat-module` — SwiftUI chat, SwiftData, sync |
-| 09 | CI/CD | Self-hosted macOS runner, EAS workflow, web CI |
-| 10 | Polish & Release | Codegen verification, seed data, doc cross-links, release checklist |
-| 12 | Flutter App | `apps-native/flutter-app`, `plugins/flutter/{auth,ai,chat}`, shared codegen registry, `codegen-dart.ts`, Flutter CI |
+Use [Bun and Node](01-prerequisites.md). From the repository root run
 
-## How to navigate docs
-
-- Start here, then read `docs-internal/setup/01-prerequisites.md` before writing any code.
-- For task execution rules, read `tasks/START.md`.
-- Architecture decisions are in `docs-internal/architecture/`.
-
-## Pre-commit Hooks
-
-This repository uses [Husky](https://typicode.github.io/husky/) and [lint-staged](https://github.com/okonet/lint-staged) to enforce code quality on every commit.
-
-The pre-commit hook runs the following checks in order:
-
-1. `bun run check:max-lines` — no file may exceed 300 lines
-2. `bun run check:no-middleware` — `apps/web/middleware.ts` must not exist
-3. `bun run check:banned-deps` — no banned npm packages
-4. `bun run check:staged-types` — TypeScript type-check on staged files
-5. `bunx lint-staged` — Biome format + lint + secretlint on staged files
-
-**Never bypass hooks with `--no-verify`.**
-
-## Commit message format
-
-```
-<type>(<scope>): <short imperative summary> [<epic-slug>/<task-num>]
+```sh
+bun install --frozen-lockfile
+cd apps-games/hex-hive
+bun run dev
 ```
 
-Types: `feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`, `perf`, `build`
+Open [localhost on port 4032](http://localhost:4032), select **New game** and swipe or use Q W E A S D. Equal tiles merge. Local play works without a database or Firebase account.
 
-Example:
-```
-feat(auth): add JWT exchange endpoint [01-auth-redesign/02]
-```
+## Choose a development path
+
+- **Browser games** use Vite. Start with the [web kit](../gaming/web-games-kit.md) for Preact or the [Street Royale build guide](../gaming/city-drive-native-build.md) for Babylon.js. Run tests in both the client and the rules package.
+- **Flutter games** use a scoped Pub workspace. Install the versions in `apps-native/games/toolchain.json`. From the root run `bun run games:doctor`, `bun run games:bootstrap` and `bun run games:test -- --app ludo`. The [command reference](../gaming/commands.md) covers builds and devices.
+- **Backend** lives in `apps/web` and `packages/api`. Review the [environment](02-env-vars.md), [database](03-database.md) and [Firebase](04-firebase.md) guides before starting `bun run --filter web dev` on port 4001. Check the [Arcade contract](../architecture/arcade-online.md) before changing save or leaderboard behavior.
+- **Other clients** have separate setup guides for [Expo](06-expo.md), [SwiftUI](07-ios-app.md) and the [Flutter starter](12-flutter-app.md). The Unity Ludo project under `apps-native/unity/ludo` sits outside the Pub workspace.
+
+## Before opening a pull request
+
+Run the [checks for your project](10-ci-cd.md), inspect the diff after `bun run check` and include the verification performed. For player-facing changes capture comparable before and after states. Keep browser testing, native device testing and [release evidence](11-release.md) separate.
+
+Preview these guides with `bun run docs:internal`. Update the catalog and README when registering a game. The plans and historical evidence section records earlier milestones and their original test scope.
