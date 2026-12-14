@@ -1,0 +1,16 @@
+# bot vs bot, 50 matches per pair of levels, through the match harness (runBotMatches)
+2-mystery-faces L1v1: 50/50 finished, p1 31 p2 19 draws 0, timeouts 0, errors 0, mean 2.6 rounds / 2253 steps
+2-mystery-faces L2v2: 50/50 finished, p1 33 p2 17 draws 0, timeouts 0, errors 0, mean 2.7 rounds / 2411 steps
+2-mystery-faces L3v3: 50/50 finished, p1 32 p2 18 draws 0, timeouts 0, errors 0, mean 2.7 rounds / 2037 steps
+2-mystery-faces L3v1: 50/50 finished, p1 39 p2 11 draws 0, timeouts 0, errors 0, mean 2.5 rounds / 2393 steps
+2-mystery-faces L1v3: 50/50 finished, p1 21 p2 29 draws 0, timeouts 0, errors 0, mean 2.5 rounds / 1762 steps
+81-topping-memory L1v1: 50/50 finished, p1 27 p2 8 draws 15, timeouts 0, errors 0, mean 4.7 rounds / 3675 steps
+81-topping-memory L2v2: 50/50 finished, p1 42 p2 6 draws 2, timeouts 0, errors 0, mean 3.9 rounds / 2831 steps
+81-topping-memory L3v3: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 3.3 rounds / 2199 steps
+81-topping-memory L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 3.3 rounds / 2549 steps
+81-topping-memory L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 3.1 rounds / 2340 steps
+92-shut-the-box L1v1: 50/50 finished, p1 21 p2 27 draws 2, timeouts 0, errors 0, mean 2.5 rounds / 1934 steps
+92-shut-the-box L2v2: 50/50 finished, p1 22 p2 27 draws 1, timeouts 0, errors 0, mean 2.5 rounds / 1904 steps
+92-shut-the-box L3v3: 50/50 finished, p1 24 p2 26 draws 0, timeouts 0, errors 0, mean 2.4 rounds / 1593 steps
+92-shut-the-box L3v1: 50/50 finished, p1 41 p2 7 draws 2, timeouts 0, errors 0, mean 2.4 rounds / 2007 steps
+92-shut-the-box L1v3: 50/50 finished, p1 9 p2 41 draws 0, timeouts 0, errors 0, mean 2.4 rounds / 1561 steps
