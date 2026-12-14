@@ -105,3 +105,16 @@ Resuming reuses the existing worktree and branch. Delete nothing by hand; a dry 
 - The workflow uses the read-only `bun run check:ci` (the same Biome checks as `bun run check` without `--write`) for verification, so verification never rewrites files; the scaffold agent runs `bun run check` once while it is the only agent active.
 - Pre-commit hooks run for every commit (no `--no-verify`).
 - Nothing is merged by the workflow. Merge the stack from the bottom up after review.
+
+## Overlapping batches (faster)
+
+A dry run is only needed once per machine (tools check). After that, batches can overlap two at a time:
+
+1. While batch N-1 is in its B4 / final review, draft batch N's rules: `{"mode":"batch","batch":N,"prepRules":true}` (no git, writes to `<root>/../aqf-wt/two-player-rules-stage/bNN/`; B1 starts from these drafts).
+2. Once batch N-1 has committed B3, build batch N's B1-B3 on top of the unfinished branch below:
+   `{"mode":"batch","batch":N,"dryRun":false,"stopBefore":"B4"}`. The result carries `baseline` and `report`.
+3. Once batch N-1's PR is open, finish batch N:
+   `{"mode":"batch","batch":N,"dryRun":false,"startAt":"B4","mergeBelow":true,"baseline":[...],"report":[...]}`.
+   It merges the finished branch below with a normal merge commit (shared files such as the catalog, counts and status docs keep both sides), then runs B4, the final review and ship as usual.
+
+Never run more than two batches at once.

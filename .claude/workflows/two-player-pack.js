@@ -1,7 +1,7 @@
 export const meta = {
   name: 'two-player-pack',
   description: 'Epic 30: 103 original two-player split-screen games (vs Friend + vs Bot, offline) built as a base shell PR plus ten stacked batch PRs via gh stack; no device needed; dryRun is ON by default',
-  whenToUse: 'Epic 30. Always run with args.dryRun omitted/true first (validates tools, repo, baseline; commits nothing), then re-run with dryRun:false. args: root (abs path of the repo clone, required), mode "base"|"batch", batch 1-10 (batch mode), art "code"|"codex", date, dryRun, startAt, finalOnly, baseline, report, prepRules (batch mode: only draft the batch rules files into a staging folder outside git, so it can run while the previous batch is still building; B1 then starts from them).',
+  whenToUse: 'Epic 30. Always run with args.dryRun omitted/true first (validates tools, repo, baseline; commits nothing), then re-run with dryRun:false. args: root (abs path of the repo clone, required), mode "base"|"batch", batch 1-10 (batch mode), art "code"|"codex", date, dryRun, startAt, finalOnly, baseline, report, prepRules (batch mode: only draft the batch rules files into a staging folder outside git, so it can run while the previous batch is still building; B1 then starts from them), stopBefore (B2-B4: stop before that milestone and return baseline/report for the resume; used to overlap batches: run B1-B3 on the unfinished branch below with stopBefore "B4"), mergeBelow (with startAt "B4": first merge the finished branch below into this branch with a normal merge commit, resolving shared-file conflicts).',
   phases: [
     { title: 'Dry run', model: 'haiku' },
     { title: 'M0 Preflight', model: 'haiku' },
@@ -215,6 +215,8 @@ function validateArgs() {
   if (MODE === 'base' && BATCH_N !== null) warnings.push('args.batch is ignored in base mode')
   if (ART !== 'code' && ART !== 'codex') errors.push('args.art must be "code" or "codex"')
   if (A.startAt && !(MODE === 'base' ? BASE_IDS : BATCH_IDS).includes(A.startAt)) errors.push(`args.startAt must be one of ${(MODE === 'base' ? BASE_IDS : BATCH_IDS).join(', ')}`)
+  if (A.stopBefore && !(MODE === 'batch' && BATCH_IDS.slice(1).includes(A.stopBefore))) errors.push('args.stopBefore must be B2, B3 or B4 (batch mode only)')
+  if (A.mergeBelow && !(MODE === 'batch' && A.startAt === 'B4')) errors.push('args.mergeBelow needs mode "batch" and startAt "B4"')
   if (A.dryRun !== undefined && typeof A.dryRun !== 'boolean' && A.dryRun !== 'false' && A.dryRun !== 'true') errors.push('args.dryRun must be a boolean')
   errors.push(...dataProblems())
   return { errors, warnings }
@@ -1026,6 +1028,28 @@ async function finalReviewAndShip(ctx, plan) {
   }
 }
 
+// Overlapped batches: B1-B3 were built on an unfinished branch below; bring in its finished state before B4 touches the shared files.
+async function mergeBelow(ctx) {
+  const P = 'B4 Register + QA'
+  phase(P)
+  const below = ctx.below
+  const res = await withGitLock(ctx.wt, () =>
+    run(
+      `${CTX}\n\nWORKTREE: ${ctx.wt} (branch ${ctx.branch}). This batch's B1-B3 were built while the batch below (${below}) was still in progress. The batch below is now finished and pushed. Bring it in with a normal merge commit (never rebase, never force-push, never reset):
+1) git -C ${ROOT} fetch origin. Pick the source: local ${below} or origin/${below}, whichever contains the other ("git merge-base --is-ancestor"); if they have diverged, report ok=false. "git status --short" must be clean apart from known test noise (restore rewritten .agents/resources/*/budgets.json and no-data-audit files with git checkout --); any other change: ok=false.
+2) If the source is already an ancestor of HEAD, do nothing and report ok=true. Else "git merge --no-edit <source>".
+3) On conflicts, resolve them so BOTH sides survive: catalog entries, registry lists, test expectations (game counts become the combined count), ${KB}/decisions.md, ${KB}/status.md, ${EPIC} status files keep every row from both sides (renumber decision ids if they clash). Per-game folders never conflict; if one does, ok=false and "git merge --abort". Never drop the other batch's work.
+4) Run: cd ${APP} && bun run typecheck && bun run test; cd ${CORE} && bun run typecheck && bun run test. Fix only merge-resolution mistakes (not unrelated failures listed in the baseline ${BASELINE}).
+5) Commit the merge normally (hooks run; never --no-verify); restore test noise first. Verify "git merge-base --is-ancestor <source> HEAD".
+Report ok, the merge commit sha, the conflicted files and how each was resolved.`,
+      { label: `${ctx.tag} merge below`, phase: P, model: 'sonnet', effort: 'high', schema: SIMPLE_SCHEMA },
+    ),
+  )
+  if (!res || !res.ok) throw new Error(`${ctx.tag}: merging ${below} failed: ${JSON.stringify(res)}`)
+  log(`${ctx.tag}: merged ${below}: ${String(res.output).slice(0, 300)}`)
+  report.push({ tag: ctx.tag, milestone: 'merge-below', sha: null, note: String(res.output).slice(0, 500) })
+}
+
 async function realRun() {
   const T = TARGET
   const isBase = T.n === 0
@@ -1048,7 +1072,12 @@ async function realRun() {
   phase(isBase ? 'M0 Preflight' : 'B0 Preflight')
   const pre = await preflight(resuming && !!A.baseline)
   BASELINE = resuming && A.baseline ? JSON.stringify(A.baseline) : JSON.stringify(pre.baseline.map((b) => ({ command: b.command, passed: b.passed, tail: b.passed ? '' : String(b.tail).slice(-600) })))
+  if (A.mergeBelow) await mergeBelow(ctx)
   for (const m of plan.slice(start)) {
+    if (A.stopBefore && m.id === A.stopBefore) {
+      log(`${ctx.tag}: stopping before ${m.id} as asked (stopBefore); resume with startAt "${m.id}"${m.id === 'B4' ? ', mergeBelow true' : ''}, baseline and report from this result`)
+      return { mode: MODE, batch: TARGET.n, branch: ctx.branch, worktree: ctx.wt, stoppedBefore: m.id, baseline: JSON.parse(BASELINE), report, minorFindings, outOfScopeNeeds: scopeNeeds }
+    }
     phase(m.phase)
     await runMilestone(m, ctx)
   }
