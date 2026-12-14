@@ -57,16 +57,7 @@ jobs:
     env:
       GAME_APP: ${{ inputs.app }}
       GAME_BUILD_NUMBER: ${{ inputs.build_number }}
-      # Build-time settings forwarded by scripts/games/cli-build.ts as
-      # --dart-define (and LUDO_ADMOB_APP_ID to the Gradle manifest). Public
-      # values live in environment variables, the RevenueCat SDK key in a secret.
-      # Games that do not read a name ignore it, and empty values are skipped.
-      LUDO_ADMOB_APP_ID: ${{ vars.LUDO_ADMOB_APP_ID }}
-      LUDO_ADMOB_COIN_AD_UNIT_ID: ${{ vars.LUDO_ADMOB_COIN_AD_UNIT_ID }}
-      LUDO_ADMOB_DIAMOND_AD_UNIT_ID: ${{ vars.LUDO_ADMOB_DIAMOND_AD_UNIT_ID }}
-      LUDO_API_BASE_URL: ${{ vars.LUDO_API_BASE_URL }}
-      GAMES_API_BASE_URL: ${{ vars.GAMES_API_BASE_URL }}
-      REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_API_KEY }}
+      UPLOAD_TRACK: ${{ inputs.upload_track }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -87,11 +78,12 @@ jobs:
         run: |
           set -euo pipefail
           case "$GAME_APP" in merge_relay|pocket_biome|sixty_second_heist|meme_court|snapquest|ludo) ;; *) echo "Invalid game app: $GAME_APP" >&2; exit 1 ;; esac
-          if [ -n "$GAME_BUILD_NUMBER" ] && ! [[ "$GAME_BUILD_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
-            echo "build_number must be a positive integer, got '$GAME_BUILD_NUMBER'" >&2
+          # Play's versionCode ceiling is 2100000000.
+          if [ -n "$GAME_BUILD_NUMBER" ] && { ! [[ "$GAME_BUILD_NUMBER" =~ ^[1-9][0-9]{0,9}$ ]] || [ "$GAME_BUILD_NUMBER" -gt 2100000000 ]; }; then
+            echo "build_number must be an integer from 1 to 2100000000, got '$GAME_BUILD_NUMBER'" >&2
             exit 1
           fi
-          if [ "${{ inputs.upload_track }}" != "none" ]; then
+          if [ "$UPLOAD_TRACK" != "none" ]; then
             if [ "$GAME_APP" != "ludo" ]; then
               echo "upload_track is only wired for ludo (fastlane lives in apps-native/games/ludo/android)." >&2
               exit 1
@@ -125,6 +117,13 @@ jobs:
       - name: Check production build config (ludo)
         if: inputs.app == 'ludo'
         shell: bash
+        env:
+          LUDO_ADMOB_APP_ID: ${{ vars.LUDO_ADMOB_APP_ID }}
+          LUDO_ADMOB_COIN_AD_UNIT_ID: ${{ vars.LUDO_ADMOB_COIN_AD_UNIT_ID }}
+          LUDO_ADMOB_DIAMOND_AD_UNIT_ID: ${{ vars.LUDO_ADMOB_DIAMOND_AD_UNIT_ID }}
+          LUDO_API_BASE_URL: ${{ vars.LUDO_API_BASE_URL }}
+          GAMES_API_BASE_URL: ${{ vars.GAMES_API_BASE_URL }}
+          REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_API_KEY }}
         run: |
           set -euo pipefail
           for name in LUDO_ADMOB_APP_ID LUDO_ADMOB_COIN_AD_UNIT_ID LUDO_ADMOB_DIAMOND_AD_UNIT_ID REVENUECAT_API_KEY; do
@@ -159,6 +158,16 @@ jobs:
           flutter test
       - name: Build signed Android artifact
         env:
+          # Build-time settings forwarded by scripts/games/cli-build.ts as
+          # --dart-define (LUDO_ADMOB_APP_ID goes to the Gradle manifest). Public
+          # values are environment variables, the RevenueCat SDK key a secret.
+          # Games that do not read a name ignore it; empty values are skipped.
+          LUDO_ADMOB_APP_ID: ${{ vars.LUDO_ADMOB_APP_ID }}
+          LUDO_ADMOB_COIN_AD_UNIT_ID: ${{ vars.LUDO_ADMOB_COIN_AD_UNIT_ID }}
+          LUDO_ADMOB_DIAMOND_AD_UNIT_ID: ${{ vars.LUDO_ADMOB_DIAMOND_AD_UNIT_ID }}
+          LUDO_API_BASE_URL: ${{ vars.LUDO_API_BASE_URL }}
+          GAMES_API_BASE_URL: ${{ vars.GAMES_API_BASE_URL }}
+          REVENUECAT_API_KEY: ${{ secrets.REVENUECAT_API_KEY }}
           ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
@@ -185,9 +194,8 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${PLAY_SERVICE_ACCOUNT_JSON:-}" ]; then
-            echo "::warning title=Play upload skipped::PLAY_SERVICE_ACCOUNT_JSON is not configured in environment games-ludo-release. The AAB artifact is still published; upload it by hand or add the secret."
-            echo "enabled=false" >> "$GITHUB_OUTPUT"
-            exit 0
+            echo "NOT RUN: PLAY_SERVICE_ACCOUNT_JSON is not configured in environment games-ludo-release, so the Play upload did not happen. The AAB artifact was still published; upload it by hand or add the secret and rerun." >&2
+            exit 2
           fi
           key="$RUNNER_TEMP/play-service-account.json"
           printf '%s' "$PLAY_SERVICE_ACCOUNT_JSON" > "$key"
@@ -206,7 +214,7 @@ jobs:
         working-directory: apps-native/games/ludo/android
         env:
           PLAY_SERVICE_ACCOUNT_JSON: ${{ steps.play.outputs.path }}
-          PLAY_TRACK: ${{ inputs.upload_track }}
+          PLAY_TRACK: ${{ env.UPLOAD_TRACK }}
           PLAY_RELEASE_STATUS: ${{ inputs.release_status }}
         run: bundle exec fastlane android upload_aab
       - name: Remove temporary credentials

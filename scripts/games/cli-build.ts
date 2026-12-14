@@ -92,8 +92,9 @@ export function runAndroidBuild(
   environment: string,
   execute: (command: string, args: string[], cwd?: string) => void = run,
   env: NodeJS.ProcessEnv = process.env,
-  buildNumber: string | undefined = env.GAME_BUILD_NUMBER,
+  buildNumberFlag?: string,
 ): void {
+  const buildNumber = buildNumberFlag ?? env.GAME_BUILD_NUMBER;
   if (mode === "aab") {
     const missing = requireAndroidReleaseCredentials();
     if (missing.length > 0) {
@@ -268,12 +269,6 @@ export function buildGame(args: string[], game: GameRegistration): void {
       return;
     }
   }
-  if (platform === "android")
-    buildAndroid(
-      game,
-      mode,
-      environment,
-      flag(args, "--build-number") ?? process.env.GAME_BUILD_NUMBER,
-    );
+  if (platform === "android") buildAndroid(game, mode, environment, flag(args, "--build-number"));
   else if (platform === "ios") buildIos(game, mode, environment);
 }

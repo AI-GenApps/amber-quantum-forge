@@ -52,7 +52,9 @@ case "$command_name" in
     command -v gh >/dev/null || { echo "Install the GitHub CLI (gh) and run 'gh auth login'." >&2; exit 1; }
     read -r -s -p "Store password: " store_password; echo
     read -r -s -p "Key password (same as store password for PKCS12): " key_password; echo
-    keytool -list -keystore "$keystore" -storepass "$store_password" >/dev/null \
+    # Passwords stay off the command line (visible in the process list): keytool
+    # reads them from this process's environment.
+    STORE_PASSWORD="$store_password" keytool -list -keystore "$keystore" -storepass:env STORE_PASSWORD >/dev/null \
       || { echo "Store password does not open the keystore." >&2; exit 1; }
     gh api -X PUT "repos/{owner}/{repo}/environments/$environment" --silent \
       || echo "Could not create environment $environment automatically; create it in GitHub settings." >&2
