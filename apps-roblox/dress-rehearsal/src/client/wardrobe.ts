@@ -1,4 +1,4 @@
-import { SLOT_ORDER, type GameSnapshot, type OutfitPiece, type OutfitSlot } from "../shared/game-rules";
+import { getPiecesForSlot, SLOT_ORDER, type GameSnapshot, type OutfitPiece, type OutfitSlot } from "../shared/game-rules";
 import { createGarmentIcon, updateGarmentIcon } from "./garment-icon";
 import { addCorner, addStroke, createButton, createFrame, createText, palette } from "./ui-kit";
 
@@ -14,7 +14,7 @@ export type WardrobeUI = {
     panel: Frame;
     eyebrow: TextLabel;
     slotButtons: Record<OutfitSlot, TextButton>;
-    slotGrid: Frame;
+    slotGrid: ScrollingFrame;
     slotLayout: UIGridLayout;
     choiceTitle: TextLabel;
     list: ScrollingFrame;
@@ -23,13 +23,22 @@ export type WardrobeUI = {
     activeSlot: OutfitSlot | undefined;
 };
 
+const slotLabels: Record<OutfitSlot, string> = {
+    top: "Top",
+    bottom: "Legs",
+    shoes: "Feet",
+    bag: "Bag",
+    hat: "Hat",
+    accessory: "Extra",
+};
+
 function createCard(parent: Instance, index: number, onChoose: (index: number) => void): WardrobeCard {
     const button = createButton(
         parent,
         `WardrobePiece${index + 1}`,
         "",
         new UDim2(0, 0, 0, 0),
-        new UDim2(1, -6, 0, 84),
+        new UDim2(1, -6, 0, 98),
         palette.card,
         palette.ink,
     );
@@ -37,8 +46,9 @@ function createCard(parent: Instance, index: number, onChoose: (index: number) =
     button.TextSize = 1;
     button.ClipsDescendants = true;
     const icon = createGarmentIcon(button, `PieceIllustration${index + 1}`);
-    const title = createText(button, "PieceName", "", UDim2.fromOffset(80, 11), new UDim2(1, -92, 0, 28), 18, palette.ink, Enum.Font.Bodoni);
-    const detail = createText(button, "PieceDetail", "", UDim2.fromOffset(80, 42), new UDim2(1, -92, 0, 22), 11, palette.muted, Enum.Font.GothamMedium);
+    const title = createText(button, "PieceName", "", UDim2.fromOffset(80, 8), new UDim2(1, -92, 0, 30), 18, palette.ink, Enum.Font.Bodoni);
+    const detail = createText(button, "PieceDetail", "", UDim2.fromOffset(80, 39), new UDim2(1, -92, 0, 52), 14, palette.muted, Enum.Font.GothamMedium);
+    detail.TextWrapped = true;
     const stroke = addStroke(button, palette.line, 1, 0.15);
     button.Activated.Connect(() => onChoose(index));
     return { button, icon, title, detail, stroke };
@@ -46,19 +56,32 @@ function createCard(parent: Instance, index: number, onChoose: (index: number) =
 
 function createSlotButtons(parent: Instance, onSelectSlot: (slot: OutfitSlot) => void): {
     buttons: Record<OutfitSlot, TextButton>;
-    grid: Frame;
+    grid: ScrollingFrame;
     layout: UIGridLayout;
 } {
-    const grid = createFrame(parent, "SlotGrid", UDim2.fromOffset(12, 57), new UDim2(1, -24, 0, 80), palette.card, 1);
+    const grid = new Instance("ScrollingFrame");
+    grid.Name = "SlotGrid";
+    grid.Position = UDim2.fromOffset(12, 57);
+    grid.Size = new UDim2(1, -24, 0, 96);
+    grid.BackgroundTransparency = 1;
+    grid.BorderSizePixel = 0;
+    grid.ScrollBarThickness = 0;
+    grid.ScrollingDirection = Enum.ScrollingDirection.Y;
+    grid.CanvasSize = UDim2.fromOffset(0, 0);
+    grid.AutomaticCanvasSize = Enum.AutomaticSize.Y;
+    grid.Active = true;
+    grid.Parent = parent;
     const layout = new Instance("UIGridLayout");
-    layout.CellSize = new UDim2(0.333, -7, 0, 36);
+    layout.CellSize = new UDim2(0.333, -7, 0, 44);
     layout.CellPadding = UDim2.fromOffset(6, 6);
     layout.SortOrder = Enum.SortOrder.LayoutOrder;
+    layout.FillDirection = Enum.FillDirection.Horizontal;
+    layout.FillDirectionMaxCells = 3;
     layout.Parent = grid;
     const buttons = {} as Record<OutfitSlot, TextButton>;
     let index = 0;
     for (const slot of SLOT_ORDER) {
-        const button = createButton(grid, `Slot_${slot}`, string.upper(slot), new UDim2(), new UDim2(), palette.paper, palette.ink, 11);
+        const button = createButton(grid, `Slot_${slot}`, string.upper(slot), new UDim2(), new UDim2(), palette.paper, palette.ink, 14);
         button.LayoutOrder = index;
         button.Parent = grid;
         button.Activated.Connect(() => onSelectSlot(slot));
@@ -76,12 +99,12 @@ export function createWardrobePanel(
     const panel = createFrame(parent, "WardrobePanel", new UDim2(), new UDim2(), palette.card);
     addCorner(panel, 18);
     addStroke(panel, palette.line, 1, 0.05);
-    const eyebrow = createText(panel, "WardrobeEyebrow", "RIVIERA CLOSET", UDim2.fromOffset(14, 9), new UDim2(1, -28, 0, 15), 10, palette.coral, Enum.Font.GothamBold);
+    const eyebrow = createText(panel, "WardrobeEyebrow", "RIVIERA CLOSET", UDim2.fromOffset(14, 9), new UDim2(1, -28, 0, 19), 14, palette.coral, Enum.Font.GothamBold);
     const choiceTitle = createText(panel, "WardrobeTitle", "Choose a top", UDim2.fromOffset(14, 26), new UDim2(1, -28, 0, 27), 21, palette.ink, Enum.Font.Bodoni);
     const slotParts = createSlotButtons(panel, onSelectSlot);
     const list = new Instance("ScrollingFrame");
     list.Name = "PieceList";
-    list.Position = UDim2.fromOffset(12, 146);
+    list.Position = UDim2.fromOffset(12, 162);
     list.Size = new UDim2(1, -24, 0, 0);
     list.BackgroundTransparency = 1;
     list.BorderSizePixel = 0;
@@ -96,7 +119,12 @@ export function createWardrobePanel(
     cardLayout.SortOrder = Enum.SortOrder.LayoutOrder;
     cardLayout.Parent = list;
     const cards: WardrobeCard[] = [];
-    for (let index = 0; index < 3; index += 1) cards.push(createCard(list, index, onChoose));
+    let maximumChoices = 0;
+    for (const slot of SLOT_ORDER) {
+        const count = getPiecesForSlot(slot).size();
+        if (count > maximumChoices) maximumChoices = count;
+    }
+    for (let index = 0; index < maximumChoices; index += 1) cards.push(createCard(list, index, onChoose));
     return {
         panel,
         eyebrow,
@@ -114,84 +142,94 @@ export function createWardrobePanel(
 export function setWardrobeCompact(ui: WardrobeUI, compact: boolean, shortLandscape: boolean): void {
     if (shortLandscape) {
         ui.eyebrow.Visible = false;
-        ui.choiceTitle.Position = UDim2.fromOffset(10, 5);
-        ui.choiceTitle.Size = new UDim2(1, -20, 0, 23);
-        ui.choiceTitle.TextSize = 17;
-        ui.slotGrid.Position = UDim2.fromOffset(10, 32);
-        ui.slotGrid.Size = new UDim2(1, -20, 0, 40);
-        ui.slotLayout.CellSize = new UDim2(0.166, -4, 0, 36);
+        ui.choiceTitle.Position = UDim2.fromOffset(10, 3);
+        ui.choiceTitle.Size = new UDim2(1, -148, 0, 23);
+        ui.choiceTitle.TextSize = 16;
+        ui.slotGrid.Position = UDim2.fromOffset(10, 30);
+        ui.slotGrid.Size = new UDim2(1, -140, 0, 46);
+        ui.slotGrid.ScrollingDirection = Enum.ScrollingDirection.X;
+        ui.slotGrid.ScrollBarThickness = 3;
+        ui.slotGrid.AutomaticCanvasSize = Enum.AutomaticSize.X;
+        ui.slotLayout.CellSize = UDim2.fromOffset(44, 44);
         ui.slotLayout.CellPadding = UDim2.fromOffset(3, 3);
-        for (const slot of SLOT_ORDER) ui.slotButtons[slot].TextSize = 9;
-        ui.list.Position = UDim2.fromOffset(10, 78);
-        ui.list.Size = new UDim2(1, -20, 1, -86);
+        ui.slotLayout.FillDirectionMaxCells = 6;
+        for (const slot of SLOT_ORDER) ui.slotButtons[slot].TextSize = 14;
+        ui.list.Position = UDim2.fromOffset(10, 81);
+        ui.list.Size = new UDim2(1, -20, 1, -88);
         ui.list.ScrollingDirection = Enum.ScrollingDirection.X;
         ui.list.AutomaticCanvasSize = Enum.AutomaticSize.X;
         ui.cardLayout.FillDirection = Enum.FillDirection.Horizontal;
         ui.cardLayout.Padding = new UDim(0, 7);
+        const measuredWidth = ui.panel.AbsoluteSize.X;
+        const cardWidth = measuredWidth > 0 ? math.min(210, math.floor((measuredWidth - 34) / 2)) : 180;
         for (const card of ui.cards) {
-            card.button.Size = UDim2.fromOffset(164, 64);
-            card.icon.Position = UDim2.fromOffset(5, 4);
-            card.title.Position = UDim2.fromOffset(68, 5);
-            card.title.Size = new UDim2(1, -74, 0, 25);
+            card.button.Size = UDim2.fromOffset(cardWidth, 76);
+            card.icon.Position = UDim2.fromOffset(5, 10);
+            card.title.Position = UDim2.fromOffset(60, 4);
+            card.title.Size = new UDim2(1, -66, 0, 26);
             card.title.TextSize = 14;
-            card.detail.Position = UDim2.fromOffset(68, 32);
-            card.detail.Size = new UDim2(1, -74, 0, 22);
-            card.detail.TextSize = 9;
+            card.detail.Position = UDim2.fromOffset(60, 30);
+            card.detail.Size = new UDim2(1, -66, 0, 40);
+            card.detail.TextSize = 14;
         }
         return;
     }
     ui.eyebrow.Visible = true;
-    for (const slot of SLOT_ORDER) ui.slotButtons[slot].TextSize = 11;
+    ui.slotGrid.ScrollingDirection = Enum.ScrollingDirection.Y;
+    ui.slotGrid.ScrollBarThickness = 0;
+    ui.slotGrid.AutomaticCanvasSize = Enum.AutomaticSize.Y;
+    ui.slotLayout.FillDirectionMaxCells = 3;
+    for (const slot of SLOT_ORDER) ui.slotButtons[slot].TextSize = 14;
     ui.list.ScrollingDirection = Enum.ScrollingDirection.Y;
     ui.list.AutomaticCanvasSize = Enum.AutomaticSize.Y;
     ui.cardLayout.FillDirection = Enum.FillDirection.Vertical;
     ui.cardLayout.Padding = new UDim(0, 7);
     if (compact) {
         ui.eyebrow.Position = UDim2.fromOffset(12, 4);
-        ui.eyebrow.Size = new UDim2(1, -24, 0, 13);
-        ui.eyebrow.TextSize = 9;
-        ui.choiceTitle.Position = UDim2.fromOffset(12, 17);
+        ui.eyebrow.Size = new UDim2(1, -24, 0, 18);
+        ui.eyebrow.TextSize = 14;
+        ui.choiceTitle.Position = UDim2.fromOffset(12, 21);
         ui.choiceTitle.Size = new UDim2(1, -24, 0, 23);
         ui.choiceTitle.TextSize = 18;
-        ui.slotGrid.Position = UDim2.fromOffset(10, 42);
-        ui.slotGrid.Size = new UDim2(1, -20, 0, 76);
-        ui.slotLayout.CellSize = new UDim2(0.333, -5, 0, 34);
+        ui.slotGrid.Position = UDim2.fromOffset(10, 47);
+        ui.slotGrid.Size = new UDim2(1, -20, 0, 96);
+        ui.slotLayout.CellSize = new UDim2(0.333, -5, 0, 44);
         ui.slotLayout.CellPadding = UDim2.fromOffset(4, 5);
-        ui.list.Position = UDim2.fromOffset(10, 124);
-        ui.list.Size = new UDim2(1, -20, 1, -134);
+        ui.list.Position = UDim2.fromOffset(10, 148);
+        ui.list.Size = new UDim2(1, -20, 1, -158);
         for (const card of ui.cards) {
-            card.button.Size = new UDim2(1, -4, 0, 66);
-            card.icon.Position = UDim2.fromOffset(7, 5);
-            card.title.Position = UDim2.fromOffset(73, 7);
-            card.title.Size = new UDim2(1, -82, 0, 25);
-            card.title.TextSize = 15;
-            card.detail.Position = UDim2.fromOffset(73, 34);
-            card.detail.Size = new UDim2(1, -82, 0, 22);
-            card.detail.TextSize = 10;
+            card.button.Size = new UDim2(1, -4, 0, 96);
+            card.icon.Position = UDim2.fromOffset(7, 20);
+            card.title.Position = UDim2.fromOffset(73, 8);
+            card.title.Size = new UDim2(1, -82, 0, 30);
+            card.title.TextSize = 16;
+            card.detail.Position = UDim2.fromOffset(73, 40);
+            card.detail.Size = new UDim2(1, -82, 0, 48);
+            card.detail.TextSize = 14;
         }
         return;
     }
     ui.eyebrow.Position = UDim2.fromOffset(14, 9);
     ui.eyebrow.Size = new UDim2(1, -28, 0, 15);
-    ui.eyebrow.TextSize = 10;
+    ui.eyebrow.TextSize = 14;
     ui.choiceTitle.Position = UDim2.fromOffset(14, 26);
     ui.choiceTitle.Size = new UDim2(1, -28, 0, 27);
     ui.choiceTitle.TextSize = 21;
     ui.slotGrid.Position = UDim2.fromOffset(12, 57);
-    ui.slotGrid.Size = new UDim2(1, -24, 0, 80);
-    ui.slotLayout.CellSize = new UDim2(0.333, -7, 0, 36);
+    ui.slotGrid.Size = new UDim2(1, -24, 0, 96);
+    ui.slotLayout.CellSize = new UDim2(0.333, -7, 0, 44);
     ui.slotLayout.CellPadding = UDim2.fromOffset(6, 6);
-    ui.list.Position = UDim2.fromOffset(12, 146);
-    ui.list.Size = new UDim2(1, -24, 1, -158);
+    ui.list.Position = UDim2.fromOffset(12, 162);
+    ui.list.Size = new UDim2(1, -24, 1, -174);
     for (const card of ui.cards) {
-        card.button.Size = new UDim2(1, -6, 0, 84);
+        card.button.Size = new UDim2(1, -6, 0, 98);
         card.icon.Position = UDim2.fromOffset(12, 14);
-        card.title.Position = UDim2.fromOffset(80, 11);
-        card.title.Size = new UDim2(1, -92, 0, 28);
+        card.title.Position = UDim2.fromOffset(80, 8);
+        card.title.Size = new UDim2(1, -92, 0, 30);
         card.title.TextSize = 18;
-        card.detail.Position = UDim2.fromOffset(80, 43);
-        card.detail.Size = new UDim2(1, -92, 0, 22);
-        card.detail.TextSize = 11;
+        card.detail.Position = UDim2.fromOffset(80, 39);
+        card.detail.Size = new UDim2(1, -92, 0, 52);
+        card.detail.TextSize = 14;
     }
 }
 
@@ -218,7 +256,7 @@ export function renderWardrobe(ui: WardrobeUI, state: GameSnapshot, selectedSlot
     for (const slot of SLOT_ORDER) {
         const button = ui.slotButtons[slot];
         const name = selectedName(state, slot);
-        button.Text = `${string.upper(slot)}${name ? "  ✓" : ""}`;
+        button.Text = slotLabels[slot];
         button.BackgroundColor3 = slot === selectedSlot ? palette.teal : name ? palette.seaGlass : palette.paper;
         button.TextColor3 = slot === selectedSlot ? palette.white : palette.ink;
     }
