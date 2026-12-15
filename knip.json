@@ -397,6 +397,27 @@
       "project": ["src/**", "test/**"],
       "ignoreDependencies": ["@vitest/coverage-v8"]
     },
+    "apps-games/crowd-cannon": {
+      "entry": [
+        "src/main.tsx",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "playwright.config.ts",
+        "e2e/**",
+        "test/**"
+      ],
+      "project": ["src/**", "e2e/**", "test/**"],
+      "ignoreDependencies": [
+        "@web-games/arcade-contract",
+        "@web-games/arcade-online",
+        "firebase"
+      ]
+    },
+    "apps-games/crowd-cannon-core": {
+      "entry": ["src/index.ts", "vitest.config.ts", "scripts/*.ts", "test/**"],
+      "project": ["src/**", "scripts/**", "test/**"],
+      "ignoreDependencies": ["@vitest/coverage-v8", "@web-games/arcade-contract"]
+    },
     "apps-games/merge-trails": {
       "entry": [
         "src/main.tsx",
