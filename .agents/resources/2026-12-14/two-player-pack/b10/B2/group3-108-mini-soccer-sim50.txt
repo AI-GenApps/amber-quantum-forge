@@ -1,0 +1,36 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b10/apps-games/two-player-core
+
+stdout | src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot matches > plays 50 bot-vs-bot matches without an exception, every one ending
+108-mini-soccer L1v1: 17/17 finished, p1 7 p2 8 draws 2, timeouts 0, errors 0, mean 1.0 rounds / 6247 steps
+108-mini-soccer L2v2: 17/17 finished, p1 3 p2 4 draws 10, timeouts 0, errors 0, mean 1.0 rounds / 6454 steps
+108-mini-soccer L3v3: 16/16 finished, p1 1 p2 1 draws 14, timeouts 0, errors 0, mean 1.0 rounds / 6761 steps
+
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot legality > level 1 only submits sticks a thumb could make
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot legality > level 2 only submits sticks a thumb could make
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot legality > level 3 only submits sticks a thumb could make
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot legality > names its own seat and runs toward the rival goal for either seat
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot behaviour > does nothing when the match is over, during a goal pause or between decisions
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot behaviour > does not repeat an unchanged stick, and lets go when standing still is best
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot behaviour > reads the newest view that is old enough
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot behaviour > gets quicker, steadier and more careful with the level
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot behaviour > starts a stand-off routine when the ball does not move for a while
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot planning > the easy bot goes straight at the ball
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot planning > lines up behind the ball on the way to the rival goal
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot planning > swings round the ball when it is level with or ahead of it
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot planning > keeps its waypoints on the pitch
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot planning > goes back between the ball and its goal when the rival is on the ball in its half
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot planning > the hard bot aims at the corner away from the rival keeper
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot planning > runs through the ball once it is lined up behind it
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot planning > alternates between pushing at the ball and giving it room in a stand-off
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot planning > prefers directions toward the goal point and away from the edges
+ ✓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot matches > plays 50 bot-vs-bot matches without an exception, every one ending 2974ms
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot matches > plays the hard bot against the easy one with every input legal
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot matches > replays the same match from the same seed
+ ↓ src/games/108-mini-soccer/bot.test.ts > 108 Mini Soccer bot matches > starts from a hand-placed ball without trouble
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 21 skipped (22)
+   Start at  06:07:01
+   Duration  3.27s (tests 94%, transform 4%, import 2%)
+
