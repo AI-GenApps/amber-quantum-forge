@@ -190,7 +190,7 @@ describe("97 Animal Quiz view: vs Friend", () => {
     expect(all("[data-testid^='aq-card-p1-']")).toHaveLength(24);
     expect(all("[data-testid^='aq-card-p2-']")).toHaveLength(0);
     expect(q("aq-cover-p2")?.textContent).toContain("Look away");
-    expect(q("aq-status-p1")?.textContent).toContain("Choose your animal");
+    expect(q("aq-status-p1")?.textContent).toContain("Pick a secret animal");
     expect(q("aq-confirm-pick-p1")?.getAttribute("disabled")).not.toBeNull();
     expect(app?.host.querySelector("[data-seat='p1'] .duo-face--p1 .aq")).not.toBeNull();
     expect(app?.host.querySelector("[data-seat='p2'] .duo-face--p2 .aq")).not.toBeNull();

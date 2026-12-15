@@ -59,7 +59,7 @@ export const statusText = (
           ? "Reading the answer"
           : "Thinking of a question";
     case "pick":
-      return choice === null ? "Choose your animal" : `Confirm ${nameOf(choice)}?`;
+      return choice === null ? "Pick a secret animal" : `Confirm ${nameOf(choice)}?`;
     case "ask":
       if (ui === "ask") return "Pick a question";
       if (ui === "guess") return choice === null ? "Tap your guess" : "Is that your guess?";
