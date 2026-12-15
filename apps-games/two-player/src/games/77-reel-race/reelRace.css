@@ -28,7 +28,7 @@
 .rr__rival { margin: 6px 0 0; font-family: var(--wg-font-display); font-size: 1.5rem; font-weight: 700; color: #f4f1fa; }
 .rr__bar { grid-column: 1 / -1; width: 100%; height: 4px; margin-top: 4px; }
 .rr__track { fill: rgba(20, 22, 43, 0.5); }
-.rr__label { position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.03em; color: #f4f1fa; text-shadow: 0 1px 0 #14162b; pointer-events: none; }
+.rr__label { position: absolute; left: 10px; right: auto; bottom: 10px; width: 36%; margin: 0; text-align: left; line-height: 1.15; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.03em; color: #f4f1fa; text-shadow: 0 1px 0 #14162b; pointer-events: none; }
 .rr__label--won { color: #ffd166; }
 .rr__label--lost { color: #ffb3a8; }
 .rr--lost .rr__stage { filter: saturate(0.6); }

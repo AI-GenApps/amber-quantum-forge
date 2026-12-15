@@ -19,13 +19,14 @@ export interface WheelieBotLevel {
 /**
  * Easy: 0.35 s late (21 steps), wide band, a slip about every 4 s. Medium: 17 steps (0.28 s, tuned
  * from the planned 0.2 s so the medians land in range), narrower band. Hard: the 8-step floor, a
- * prediction 9 steps ahead, no slips. Measured over 150 seeded runs alone on the road: easy
- * median about 7 s, medium about 15 s, hard the 20 s cap every time.
+ * prediction 9 steps ahead and a rare slip (0.15 a second; its tight band makes most slips harmless),
+ * so two hard bots do not draw every match at the 20 s cap (B05-14). Measured over 150 seeded runs
+ * alone on the road: easy median about 7 s, medium about 15 s, hard at or near the 20 s cap.
  */
 export const WHEELIE_BOT_LEVELS: LevelTable<WheelieBotLevel> = {
   1: { delay: 21, low: 35, high: 55, lookAhead: 0, wrongPerSecond: 0.25 },
   2: { delay: 17, low: 40, high: 50, lookAhead: 0, wrongPerSecond: 0.1 },
-  3: { delay: 8, low: 43, high: 47, lookAhead: 9, wrongPerSecond: 0 },
+  3: { delay: 8, low: 43, high: 47, lookAhead: 9, wrongPerSecond: 0.15 },
 };
 
 /** A wrong-pedal slip lasts 0.3 s. */

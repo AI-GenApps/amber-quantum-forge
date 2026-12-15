@@ -1,6 +1,8 @@
 import type { PadView } from "@web-games/two-player-core/games/61-block-hop";
+import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
+import { Block } from "./HopArt";
 import game from "./index";
 import { freshTrack, HOP_TICKS, heroPose, landPose, STUN_TICKS, trackTower } from "./tower";
 
@@ -120,6 +122,23 @@ describe("block hop view: tower tracking", () => {
     expect(heroPose(down, missed, 10 + STUN_TICKS).dizzy).toBe(false);
     expect(landPose(landed, 10, "perfect").fall).toBeGreaterThan(0);
     expect(landPose(landed, 10, "perfect", true)).toEqual({ shift: 0, fall: 0 });
+  });
+});
+
+describe("block hop view: blocks", () => {
+  it("never gives a rect a negative width, even for a sliver of overhang", () => {
+    const host = document.createElement("div");
+    document.body.append(host);
+    render(
+      <svg role="img" aria-label="blocks">
+        <Block piece={{ x: 0, w: 2 }} y={0} shade={1} stripe="#FF6B57" ghost />
+        <Block piece={{ x: 0, w: 7.5 }} y={30} shade={2} stripe="#FF6B57" ghost />
+      </svg>,
+      host,
+    );
+    const widths = [...host.querySelectorAll("rect")].map((r) => Number(r.getAttribute("width")));
+    expect(widths).toHaveLength(8);
+    expect(Math.min(...widths)).toBeGreaterThanOrEqual(0);
   });
 });
 

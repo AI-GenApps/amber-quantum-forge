@@ -51,7 +51,7 @@ describe("home screen", () => {
     const { host } = app;
     const listed = () =>
       [...host.querySelectorAll("[data-game]")].map((li) => li.getAttribute("data-game"));
-    expect(listed()).toHaveLength(40);
+    expect(listed()).toHaveLength(50);
     const expected: Record<string, string[]> = {
       Grid: [
         "wall-dash",
@@ -88,10 +88,20 @@ describe("home screen", () => {
         "mole-pop",
         "gem-snatch",
         "quick-math",
+        "timber-tap",
+        "hammer-strike",
+        "block-hop",
+        "wheelie",
         "gobble-gators",
         "sumo-tap",
         "splat-race",
+        "reel-race",
+        "cheese-dash",
+        "spike-flap",
         "hot-potato",
+        "hoop-flap",
+        "road-dodge",
+        "stampede",
         "cash-grab",
         "fruit-slash",
       ],
