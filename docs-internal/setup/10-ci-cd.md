@@ -24,3 +24,28 @@ The repository workflows use `W3Dev/vercel-deploy@main` with team
 secret. The workflows intentionally omit the action's optional
 `working_directory` input; set the web project's Root Directory in Vercel
 project settings before enabling a deployment.
+
+## Build-time files from Vercel (`mobile-ci`)
+
+This repository is public, so Firebase config files are never committed. Native CI reads them from
+the Vercel project's `mobile-ci` custom environment, which no deployment uses, with the same
+`VERCEL_TOKEN`. `games-ci.yml` passes the token to `games-build.yml`. Fork pull requests do not get
+the token, so their games build without Firebase config.
+
+| File | Variable (base64 of the file) |
+|---|---|
+| `apps-native/games/<app>/ios/Runner/GoogleService-Info.plist` | `<APP>_IOS_GOOGLE_SERVICE_INFO_PLIST_<ENVIRONMENT>`, e.g. `LUDO_IOS_GOOGLE_SERVICE_INFO_PLIST_DEBUG` |
+
+The iOS job writes the file before `xcodegen`, which bundles the plist only when the file exists. The
+job then removes it from the `.app` before upload, because artifacts of a public repository can be
+downloaded. A missing variable is not an error: the game builds without Firebase.
+
+To add or replace a value, base64-encode the file and set it on the `mobile-ci` environment only, as
+an Encrypted (not Sensitive) variable, because Sensitive values cannot be pulled:
+
+```bash
+base64 -w0 GoogleService-Info.plist   # paste the output as the value
+```
+
+Use the Vercel dashboard (Project → Settings → Environment Variables, environment `mobile-ci`) or
+`POST /v10/projects/<project>/env` with `customEnvironmentIds`.

@@ -7,13 +7,23 @@ import { appDirectory } from "./toolchain";
 /** A game opts into capabilities (e.g. Sign in with Apple) by committing this file under `ios/`. */
 const ENTITLEMENTS_FILE = "Runner/Runner.entitlements";
 
+/**
+ * Firebase iOS config. Never committed (gitignored): CI writes it from the Vercel `mobile-ci`
+ * environment before generating the project, and a game builds without it otherwise.
+ */
+const FIREBASE_CONFIG_FILE = "Runner/GoogleService-Info.plist";
+
 export function projectSpec(
   bundleId: string,
   deploymentTarget = "15.0",
   entitlementsFile?: string,
+  firebaseConfigFile?: string,
 ): string {
   const entitlementsSetting = entitlementsFile
     ? `\n        CODE_SIGN_ENTITLEMENTS: ${entitlementsFile}`
+    : "";
+  const firebaseConfigSource = firebaseConfigFile
+    ? `\n      - path: ${firebaseConfigFile}\n        buildPhase: resources`
     : "";
   const localDevelopmentTeam = process.env.IOS_DEVELOPMENT_TEAM?.trim();
   const distributionTeam = process.env.IOS_DISTRIBUTION_TEAM?.trim();
@@ -58,10 +68,7 @@ targets:
       - path: Runner/Base.lproj/LaunchScreen.storyboard
         buildPhase: resources
       - path: Runner/Base.lproj/Main.storyboard
-        buildPhase: resources
-      - path: Runner/GoogleService-Info.plist
-        buildPhase: resources
-        optional: true
+        buildPhase: resources${firebaseConfigSource}
     configFiles:
       Debug: Flutter/Debug.xcconfig
       Release: Flutter/Release.xcconfig
@@ -136,9 +143,12 @@ export function writeProjectSpec(root: string, bundleId: string, deploymentTarge
   const entitlements = existsSync(join(root, "ios", ENTITLEMENTS_FILE))
     ? ENTITLEMENTS_FILE
     : undefined;
+  const firebaseConfig = existsSync(join(root, "ios", FIREBASE_CONFIG_FILE))
+    ? FIREBASE_CONFIG_FILE
+    : undefined;
   writeFileSync(
     join(root, "ios/project.yml"),
-    projectSpec(bundleId, deploymentTarget, entitlements),
+    projectSpec(bundleId, deploymentTarget, entitlements, firebaseConfig),
   );
 }
 
