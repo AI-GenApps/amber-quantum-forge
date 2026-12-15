@@ -1,4 +1,5 @@
 import { MOSSLING, type SessionView } from "../shared/game-rules";
+import { nextCompletionRetryDelay } from "../shared/retry-policy";
 import { createGardenHud, renderGardenHud } from "./hud";
 import { updatePlantVisuals } from "./plant-visuals";
 import { bindPotSelection, updatePotFeedback } from "./pot-feedback";
@@ -23,10 +24,13 @@ plantFolder.Name = `MosslingVisuals${player.UserId}`;
 plantFolder.Parent = workspace;
 const growthEndsAt = new Map<number, number>();
 const completionRequested = new Set<number>();
+const completionRetryAt = new Map<number, number>();
+const completionRetryDelay = new Map<number, number>();
 let currentState: SessionView | undefined;
 let selectedPot = 1;
 let noticeText = "Tap a pot to tend your tiny world";
 let lastVisualRefresh = 0;
+let lastAvatarRefresh = 0;
 
 function parseResponse(value: unknown): ServerResponse | undefined {
     if (!typeIs(value, "table")) return undefined;
@@ -55,23 +59,51 @@ function configureCamera(): void {
     const portrait = viewport.X / math.max(viewport.Y, 1) < 0.82;
     camera.CameraType = Enum.CameraType.Scriptable;
     camera.FieldOfViewMode = Enum.FieldOfViewMode.Vertical;
-    camera.FieldOfView = 38;
-    const target = new Vector3(0, 4.1, -0.3);
-    const eye = portrait ? new Vector3(18, 22, 0) : new Vector3(0, 20, 23.5);
+    camera.FieldOfView = portrait ? 56 : 38;
+    const target = new Vector3(0, 1.2, -0.3);
+    const eye = portrait ? new Vector3(18, 22.5, 0) : new Vector3(0, 18, 22);
     camera.CFrame = CFrame.lookAt(eye, target);
     camera.Focus = new CFrame(target);
 }
 
+function hideCharacterDescendant(descendant: Instance): void {
+    if (descendant.IsA("ForceField")) {
+        descendant.Destroy();
+        return;
+    }
+    if (descendant.IsA("BasePart")) descendant.LocalTransparencyModifier = 1;
+    else if (descendant.IsA("Decal") || descendant.IsA("Texture")) descendant.Transparency = 1;
+    else if (descendant.IsA("BillboardGui")) descendant.Enabled = false;
+    else if (descendant.IsA("ParticleEmitter") || descendant.IsA("Trail") || descendant.IsA("Beam")) descendant.Enabled = false;
+}
+
 function hideAvatar(character: Model): void {
-    character.GetDescendants().forEach((descendant) => {
-        if (descendant.IsA("BasePart")) descendant.LocalTransparencyModifier = 1;
-    });
+    character.GetDescendants().forEach(hideCharacterDescendant);
     const humanoid = character.FindFirstChildOfClass("Humanoid");
     if (!humanoid) return;
     humanoid.WalkSpeed = 0;
     humanoid.JumpPower = 0;
     humanoid.JumpHeight = 0;
     humanoid.AutoRotate = false;
+    humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None;
+}
+
+function watchCharacter(character: Model): void {
+    character.DescendantAdded.Connect(hideCharacterDescendant);
+    hideAvatar(character);
+    task.delay(0.5, () => hideAvatar(character));
+    task.delay(1.5, () => hideAvatar(character));
+}
+
+function deferCompletionRefresh(): void {
+    const now = os.clock();
+    currentState?.pots.forEach((pot) => {
+        if (pot.state !== "growing" || pot.remainingSeconds > 0) return;
+        const delay = nextCompletionRetryDelay(completionRetryDelay.get(pot.index));
+        completionRetryDelay.set(pot.index, delay);
+        completionRetryAt.set(pot.index, now + delay);
+        completionRequested.delete(pot.index);
+    });
 }
 
 function render(): void {
@@ -83,25 +115,36 @@ function render(): void {
 function request(action: ClientRequest): void {
     const [ok, value] = pcall(() => remote.InvokeServer(action));
     if (!ok) {
+        if (action.action === "get") deferCompletionRefresh();
         noticeText = "The garden is waking up. Tap again in a moment.";
         hud.notice.Text = noticeText;
         return;
     }
     const response = parseResponse(value);
     if (!response) {
+        if (action.action === "get") deferCompletionRefresh();
         noticeText = "The garden lost its place. Please try again.";
+        hud.notice.Text = noticeText;
+        return;
+    }
+    if (!response.ok && action.action === "get") {
+        deferCompletionRefresh();
+        noticeText = "The garden is still checking on that Mossling.";
         hud.notice.Text = noticeText;
         return;
     }
     currentState = response.state;
     const now = os.clock();
     currentState.pots.forEach((pot) => {
+        completionRequested.delete(pot.index);
         if (pot.state === "growing") {
             growthEndsAt.set(pot.index, now + pot.remainingSeconds);
-            completionRequested.delete(pot.index);
+            completionRetryAt.delete(pot.index);
+            completionRetryDelay.delete(pot.index);
         } else {
             growthEndsAt.delete(pot.index);
-            completionRequested.delete(pot.index);
+            completionRetryAt.delete(pot.index);
+            completionRetryDelay.delete(pot.index);
         }
     });
     if (!response.ok) noticeText = "That pot needs a little more time.";
@@ -128,22 +171,25 @@ hud.restartButton.Activated.Connect(() => {
     request({ action: "restart" });
 });
 
-workspace.GetPropertyChangedSignal("CurrentCamera").Connect(configureCamera);
-workspace.CurrentCamera?.GetPropertyChangedSignal("ViewportSize").Connect(configureCamera);
-configureCamera();
+runService.BindToRenderStep("PocketBiomeCameraLock", Enum.RenderPriority.Camera.Value + 1, configureCamera);
 setQuietChrome();
 bindPotSelection(workspace, (index) => {
     selectedPot = index;
-    noticeText = `Pot ${index} is ready for a little care.`;
+    noticeText = `Pot ${index} selected.`;
     render();
 });
-if (player.Character) hideAvatar(player.Character);
-player.CharacterAdded.Connect(hideAvatar);
+if (player.Character) watchCharacter(player.Character);
+player.CharacterAdded.Connect(watchCharacter);
 request({ action: "get" });
 
 runService.Heartbeat.Connect(() => {
-    if (!currentState) return;
     const now = os.clock();
+    if (now - lastAvatarRefresh >= 1) {
+        lastAvatarRefresh = now;
+        const character = player.Character;
+        if (character) hideAvatar(character);
+    }
+    if (!currentState) return;
     let needsRefresh = false;
     currentState.pots.forEach((pot) => {
         if (pot.state !== "growing") return;
@@ -152,7 +198,8 @@ runService.Heartbeat.Connect(() => {
         const secondsLeft = endTime - now;
         if (secondsLeft <= 0) {
             pot.remainingSeconds = 0;
-            if (!completionRequested.has(pot.index)) {
+            const retryAt = completionRetryAt.get(pot.index) ?? now;
+            if (now >= retryAt && !completionRequested.has(pot.index)) {
                 completionRequested.add(pot.index);
                 needsRefresh = true;
             }

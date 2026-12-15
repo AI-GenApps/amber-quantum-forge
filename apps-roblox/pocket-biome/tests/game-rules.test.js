@@ -9,8 +9,18 @@ import {
     plantSeed,
     restartSession,
 } from "../src/shared/game-rules";
+import { nextCompletionRetryDelay } from "../src/shared/retry-policy";
 
 describe("Pocket Biome Mossling loop", () => {
+    test("retries a failed completion check with bounded backoff", () => {
+        expect(nextCompletionRetryDelay(undefined)).toBe(1);
+        expect(nextCompletionRetryDelay(1)).toBe(2);
+        expect(nextCompletionRetryDelay(2)).toBe(4);
+        expect(nextCompletionRetryDelay(4)).toBe(8);
+        expect(nextCompletionRetryDelay(8)).toBe(8);
+        expect(nextCompletionRetryDelay(16)).toBe(8);
+    });
+
     test("starts with six empty pots and the authored Mossling traits", () => {
         const session = createSession();
         const view = createSessionView(session, 100);

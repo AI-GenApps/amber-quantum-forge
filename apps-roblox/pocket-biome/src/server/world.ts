@@ -30,7 +30,10 @@ function makePart(
     part.Material = material;
     if (shape !== undefined) {
         part.Shape = shape;
-        if (shape === Enum.PartType.Cylinder) part.Orientation = new Vector3(0, 0, 90);
+        if (shape === Enum.PartType.Cylinder) {
+            part.Size = new Vector3(size.Y, size.X, size.Z);
+            part.Orientation = new Vector3(0, 0, 90);
+        }
     }
     part.Parent = parent;
     return part;
@@ -127,6 +130,7 @@ export function buildTerrarium(): void {
     spawn.Anchored = true;
     spawn.CanCollide = false;
     spawn.Transparency = 1;
+    spawn.Duration = 0;
     spawn.Size = new Vector3(4, 1, 4);
     spawn.Position = new Vector3(0, 0.5, 18);
     spawn.Neutral = true;
