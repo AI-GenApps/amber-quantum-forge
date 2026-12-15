@@ -42,27 +42,6 @@ function addCorner(parent: Instance, radius: number): void {
 	corner.Parent = parent;
 }
 
-function makeSpeedPanel(screen: ScreenGui): { panel: Frame; value: TextLabel } {
-	const panel = new Instance("Frame");
-	panel.Name = "SpeedPanel";
-	panel.AnchorPoint = new Vector2(0.5, 1);
-	panel.Position = new UDim2(0.5, 0, 1, -18);
-	panel.Size = UDim2.fromOffset(188, 72);
-	panel.BackgroundColor3 = Color3.fromRGB(12, 32, 49);
-	panel.BackgroundTransparency = 0.04;
-	panel.Parent = screen;
-	addCorner(panel, 18);
-	const stroke = new Instance("UIStroke");
-	stroke.Color = Color3.fromRGB(53, 195, 212);
-	stroke.Transparency = 0.35;
-	stroke.Thickness = 1.5;
-	stroke.Parent = panel;
-	addLabel(panel, "TelemetryTag", UDim2.fromOffset(14, 8), UDim2.fromOffset(160, 16), "LIVE TELEMETRY", Enum.Font.GothamBold, 10, Color3.fromRGB(112, 211, 218));
-	const speed = addLabel(panel, "SpeedValue", UDim2.fromOffset(12, 23), UDim2.fromOffset(112, 42), "000", Enum.Font.GothamBlack, 34, Color3.fromRGB(250, 246, 224));
-	addLabel(panel, "SpeedUnit", UDim2.fromOffset(124, 30), UDim2.fromOffset(56, 27), "KM/H", Enum.Font.GothamBold, 12, Color3.fromRGB(255, 181, 96));
-	return { panel, value: speed };
-}
-
 export function createHud(playerGui: PlayerGui): StreetHud {
 	const screen = new Instance("ScreenGui");
 	screen.Name = "StreetRoyaleHud";
@@ -76,7 +55,7 @@ export function createHud(playerGui: PlayerGui): StreetHud {
 	panel.Name = "CoastlineMissionCard";
 	panel.AnchorPoint = new Vector2(1, 0);
 	panel.Position = new UDim2(1, -18, 0, 18);
-	panel.Size = UDim2.fromOffset(330, 196);
+	panel.Size = UDim2.fromOffset(330, 222);
 	panel.BackgroundColor3 = Color3.fromRGB(14, 31, 48);
 	panel.BackgroundTransparency = 0.035;
 	panel.Parent = screen;
@@ -99,31 +78,32 @@ export function createHud(playerGui: PlayerGui): StreetHud {
 	accent.BorderSizePixel = 0;
 	accent.Parent = panel;
 	addCorner(accent, 3);
-	const brand = addLabel(panel, "Brand", UDim2.fromOffset(16, 11), UDim2.fromOffset(185, 22), "STREET ROYALE", Enum.Font.GothamBlack, 16, Color3.fromRGB(249, 244, 226));
-	const district = addLabel(panel, "District", UDim2.fromOffset(17, 33), UDim2.fromOffset(176, 17), "SUNSET COAST  /  ROUTE 01", Enum.Font.GothamBold, 9, Color3.fromRGB(109, 199, 208));
+	const brand = addLabel(panel, "Brand", UDim2.fromOffset(16, 12), UDim2.fromOffset(185, 24), "STREET ROYALE", Enum.Font.GothamBlack, 18, Color3.fromRGB(249, 244, 226));
+	const district = addLabel(panel, "District", UDim2.fromOffset(17, 38), UDim2.fromOffset(176, 18), "SUNSET COAST  /  ROUTE 01", Enum.Font.GothamBold, 10, Color3.fromRGB(109, 199, 208));
 
 	const speedChip = new Instance("Frame");
-	speedChip.Name = "SpeedChip";
-	speedChip.Position = new UDim2(1, -105, 0, 12);
-	speedChip.Size = UDim2.fromOffset(89, 36);
+	speedChip.Name = "SpeedReadout";
+	speedChip.Position = new UDim2(1, -143, 0, 12);
+	speedChip.Size = UDim2.fromOffset(127, 50);
 	speedChip.BackgroundColor3 = Color3.fromRGB(7, 20, 32);
-	speedChip.BackgroundTransparency = 0.06;
+	speedChip.BackgroundTransparency = 0.02;
 	speedChip.Parent = panel;
-	addCorner(speedChip, 11);
+	addCorner(speedChip, 13);
 	const chipStroke = new Instance("UIStroke");
 	chipStroke.Color = Color3.fromRGB(252, 173, 88);
-	chipStroke.Transparency = 0.48;
+	chipStroke.Transparency = 0.35;
+	chipStroke.Thickness = 1.4;
 	chipStroke.Parent = speedChip;
-	const chipValue = addLabel(speedChip, "SpeedChipValue", UDim2.fromOffset(1, 0), UDim2.fromOffset(53, 36), "000", Enum.Font.GothamBlack, 19, Color3.fromRGB(255, 207, 140), Enum.TextXAlignment.Center);
-	addLabel(speedChip, "SpeedChipUnit", UDim2.fromOffset(54, 1), UDim2.fromOffset(33, 34), "KM/H", Enum.Font.GothamBold, 8, Color3.fromRGB(255, 216, 168), Enum.TextXAlignment.Center);
+	const chipValue = addLabel(speedChip, "SpeedValue", UDim2.fromOffset(3, 0), UDim2.fromOffset(82, 50), "000", Enum.Font.GothamBlack, 27, Color3.fromRGB(255, 207, 140), Enum.TextXAlignment.Center);
+	const chipUnit = addLabel(speedChip, "SpeedUnit", UDim2.fromOffset(84, 0), UDim2.fromOffset(40, 50), "KM/H", Enum.Font.GothamBold, 9, Color3.fromRGB(255, 216, 168), Enum.TextXAlignment.Center);
 
-	const missionTag = addLabel(panel, "MissionTag", UDim2.fromOffset(17, 56), UDim2.fromOffset(294, 15), "PARCEL HOP  •  READY", Enum.Font.GothamBold, 10, Color3.fromRGB(255, 187, 99));
-	const objective = addLabel(panel, "Objective", UDim2.fromOffset(17, 74), UDim2.fromOffset(296, 40), "Start a run to activate your delivery route.", Enum.Font.GothamMedium, 14, Color3.fromRGB(242, 244, 235));
-	const metrics = addLabel(panel, "RunMetrics", UDim2.fromOffset(17, 119), UDim2.fromOffset(296, 20), "TIME 80   •   DAMAGE 0/3   •   COINS 0", Enum.Font.GothamBold, 10, Color3.fromRGB(177, 198, 202));
+	const missionTag = addLabel(panel, "MissionTag", UDim2.fromOffset(17, 70), UDim2.fromOffset(296, 18), "PARCEL HOP  •  READY", Enum.Font.GothamBold, 12, Color3.fromRGB(255, 187, 99));
+	const objective = addLabel(panel, "Objective", UDim2.fromOffset(17, 92), UDim2.fromOffset(296, 43), "Start a run to activate your delivery route.", Enum.Font.GothamMedium, 16, Color3.fromRGB(242, 244, 235));
+	const metrics = addLabel(panel, "RunMetrics", UDim2.fromOffset(17, 140), UDim2.fromOffset(296, 20), "TIME 80   •   DAMAGE 0/3   •   COINS 0", Enum.Font.GothamBold, 11, Color3.fromRGB(193, 211, 213));
 	const progressTrack = new Instance("Frame");
 	progressTrack.Name = "ProgressTrack";
-	progressTrack.Position = UDim2.fromOffset(17, 145);
-	progressTrack.Size = new UDim2(1, -34, 0, 5);
+	progressTrack.Position = UDim2.fromOffset(17, 166);
+	progressTrack.Size = new UDim2(1, -34, 0, 6);
 	progressTrack.BackgroundColor3 = Color3.fromRGB(48, 78, 91);
 	progressTrack.BorderSizePixel = 0;
 	progressTrack.Parent = panel;
@@ -135,57 +115,59 @@ export function createHud(playerGui: PlayerGui): StreetHud {
 	progressFill.BorderSizePixel = 0;
 	progressFill.Parent = progressTrack;
 	addCorner(progressFill, 4);
-	const routeHint = addLabel(panel, "RouteHint", UDim2.fromOffset(17, 151), UDim2.fromOffset(296, 31), "FOLLOW THE GLOWING ROUTE", Enum.Font.GothamBold, 10, Color3.fromRGB(108, 218, 195));
+	const routeHint = addLabel(panel, "RouteHint", UDim2.fromOffset(17, 177), UDim2.fromOffset(296, 34), "FOLLOW THE GLOWING ROUTE", Enum.Font.GothamBold, 11, Color3.fromRGB(108, 218, 195));
 	const startButton = new Instance("TextButton");
 	startButton.Name = "StartButton";
-	startButton.Position = UDim2.fromOffset(16, 151);
-	startButton.Size = new UDim2(1, -32, 0, 32);
+	startButton.Position = UDim2.fromOffset(16, 177);
+	startButton.Size = new UDim2(1, -32, 0, 35);
 	startButton.BackgroundColor3 = Color3.fromRGB(255, 183, 94);
 	startButton.Font = Enum.Font.GothamBlack;
 	startButton.Text = "START PARCEL HOP";
 	startButton.TextColor3 = Color3.fromRGB(23, 38, 49);
-	startButton.TextSize = 13;
+	startButton.TextSize = 14;
 	startButton.Parent = panel;
-	addCorner(startButton, 10);
+	addCorner(startButton, 11);
 	const buttonGradient = new Instance("UIGradient");
 	buttonGradient.Color = new ColorSequence(Color3.fromRGB(255, 206, 114), Color3.fromRGB(250, 154, 81));
 	buttonGradient.Rotation = 90;
 	buttonGradient.Parent = startButton;
 
-	const { panel: speedPanel, value: speedValue } = makeSpeedPanel(screen);
 	let compact = false;
 	const layout = (): void => {
 		const size = screen.AbsoluteSize;
 		const width = size.X < 520 ? math.min(330, math.max(150, math.floor(size.X * 0.42))) : math.min(330, size.X - 28);
 		compact = width < 250;
-		panel.Size = UDim2.fromOffset(width, 196);
+		panel.Size = UDim2.fromOffset(width, 222);
 		brand.Text = compact ? "SR" : "STREET ROYALE";
-		brand.TextSize = compact ? 12 : 16;
-		brand.Size = UDim2.fromOffset(compact ? width - 122 : 185, 22);
+		brand.TextSize = compact ? 14 : 18;
+		brand.Size = UDim2.fromOffset(compact ? width - 114 : 166, 24);
 		district.Visible = !compact;
-		speedChip.Position = new UDim2(1, compact ? -96 : -105, 0, 12);
-		speedChip.Size = UDim2.fromOffset(compact ? 80 : 89, 36);
-		chipValue.Size = UDim2.fromOffset(compact ? 46 : 53, 36);
-		chipValue.TextSize = compact ? 15 : 19;
-		missionTag.Size = new UDim2(1, -34, 0, 15);
-		missionTag.TextSize = compact ? 8 : 10;
-		objective.Size = new UDim2(1, -34, 0, 40);
-		objective.TextSize = compact ? 11 : 14;
+		speedChip.Position = new UDim2(1, compact ? -94 : -143, 0, 12);
+		speedChip.Size = UDim2.fromOffset(compact ? 78 : 127, compact ? 42 : 50);
+		chipValue.Position = UDim2.fromOffset(2, 0);
+		chipValue.Size = UDim2.fromOffset(compact ? 47 : 82, compact ? 42 : 50);
+		chipValue.TextSize = compact ? 19 : 27;
+		chipUnit.Position = UDim2.fromOffset(compact ? 48 : 84, 0);
+		chipUnit.Size = UDim2.fromOffset(compact ? 29 : 40, compact ? 42 : 50);
+		chipUnit.TextSize = compact ? 7 : 9;
+		missionTag.Size = new UDim2(1, -34, 0, 18);
+		missionTag.TextSize = compact ? 9 : 12;
+		objective.Size = new UDim2(1, -34, 0, 43);
+		objective.TextSize = compact ? 12 : 16;
 		metrics.Size = new UDim2(1, -34, 0, 20);
-		metrics.TextSize = compact ? 8 : 10;
-		routeHint.Size = new UDim2(1, -34, 0, 31);
-		routeHint.TextSize = compact ? 9 : 10;
-		startButton.TextSize = compact ? 10 : 13;
-		speedPanel.Visible = size.X >= 650 && size.Y >= 420;
+		metrics.TextSize = compact ? 8 : 11;
+		progressTrack.Size = new UDim2(1, -34, 0, 6);
+		routeHint.Size = new UDim2(1, -34, 0, 34);
+		routeHint.TextSize = compact ? 9 : 11;
+		startButton.Size = new UDim2(1, -32, 0, 35);
+		startButton.TextSize = compact ? 11 : 14;
 	};
 	screen.GetPropertyChangedSignal("AbsoluteSize").Connect(layout);
 	task.defer(layout);
 
 	const setSpeed = (speed: number): void => {
 		const value = math.floor(math.max(0, math.min(speed, 99)) + 0.5);
-		const display = value < 10 ? `00${value}` : value < 100 ? `0${value}` : `${value}`;
-		chipValue.Text = display;
-		speedValue.Text = display;
+		chipValue.Text = value < 10 ? `00${value}` : value < 100 ? `0${value}` : `${value}`;
 	};
 	const update = (status: HudStatus): void => {
 		const active = status.phase === "toPickup" || status.phase === "toDropoff";

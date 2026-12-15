@@ -213,7 +213,7 @@ export function buildStreetscape(cell: Model, origin: Vector3): void {
 			);
 		}
 	}
-	for (const x of [-168, 168]) {
+	for (const x of [-175, 175]) {
 		createPart(cell, "CoastlineSafetyWall", new Vector3(3, 2.4, 360), new CFrame(origin.add(new Vector3(x, 1.2, 0))), Color3.fromRGB(40, 91, 111), Enum.Material.Concrete, true);
 		for (const z of [145, 75, 5, -65, -135]) {
 			createPart(cell, "WallCapLight", new Vector3(3.5, 0.7, 2.6), new CFrame(origin.add(new Vector3(x, 2.7, z))), Color3.fromRGB(255, 180, 93), Enum.Material.Neon, false);

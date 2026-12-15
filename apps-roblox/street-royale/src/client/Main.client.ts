@@ -19,11 +19,20 @@ let receivedStatus = false;
 let previousPosition: Vector3 | undefined;
 let lastSpeedAt = 0;
 
-pcall(() => StarterGui.SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false));
+function hideCoreOverlay(): void {
+	pcall(() => {
+		StarterGui.SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false);
+		StarterGui.SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false);
+	});
+}
+
+hideCoreOverlay();
+task.delay(1, hideCoreOverlay);
 
 function hideCharacterPart(descendant: Instance): void {
 	if (descendant.IsA("BasePart")) {
 		descendant.LocalTransparencyModifier = 1;
+		descendant.Transparency = 1;
 	} else if (descendant.IsA("Decal")) {
 		descendant.Transparency = 1;
 	}
