@@ -1,0 +1,6 @@
+| 59 | 4 | 752 | 555 | 5 | 119 | 3 | 74.0 | 15/15 | 5/5 | 0/5 | 1352 | 3996 |
+| 60 | 4 | 1154 | 562 | 5 | 120 | 2 | 95.8 | 11/15 | 5/5 | 0/5 | 1781 | 5283 |
+
+wrote /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/.agents/resources/2026-12-16/crowd-cannon/M2/difficulty-table.md
+
+verify:levels OK: 60 levels cleared by the bot, idle bot fails after world 1; 120 dailies fair (the idle bot won 10)
