@@ -1,0 +1,11 @@
+27 sections=6 head=# 27 Flick Soccer lines=43 ok=1
+36 sections=6 head=# 36 Pool 8 lines=46 ok=1
+86 sections=6 head=# 86 Carrom lines=46 ok=1
+106 sections=6 head=# 106 Pinball Duel lines=43 ok=1
+108 sections=6 head=# 108 Mini Soccer lines=45 ok=1
+112 sections=6 head=# 112 Hoops Duel lines=46 ok=1
+113 sections=6 head=# 113 Blade Toss lines=45 ok=1
+62 sections=6 head=# 62 Rag Kick lines=45 ok=1
+66 sections=6 head=# 66 Flip Wrestle lines=46 ok=1
+98 sections=6 head=# 98 Car Clash lines=44 ok=1
+39 sections=6 head=# 39 Circuit Cars lines=44 ok=1
