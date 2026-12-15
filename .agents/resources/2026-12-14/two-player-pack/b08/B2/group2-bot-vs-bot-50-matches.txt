@@ -1,0 +1,12 @@
+53-crown-chase L1v1: 50/50 finished, p1 29 p2 21 draws 0, timeouts 0, errors 0, mean 2.5 rounds / 4773 steps
+53-crown-chase L2v2: 50/50 finished, p1 19 p2 31 draws 0, timeouts 0, errors 0, mean 2.4 rounds / 4950 steps
+53-crown-chase L3v3: 50/50 finished, p1 31 p2 18 draws 1, timeouts 0, errors 0, mean 2.5 rounds / 5109 steps
+53-crown-chase L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 2.1 rounds / 3596 steps
+53-crown-chase L1v3: 50/50 finished, p1 1 p2 49 draws 0, timeouts 0, errors 0, mean 2.2 rounds / 3562 steps
+53-crown-chase L3v2: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 2.1 rounds / 3540 steps
+54-fish-dash L1v1: 50/50 finished, p1 16 p2 29 draws 5, timeouts 0, errors 0, mean 2.6 rounds / 2025 steps
+54-fish-dash L2v2: 50/50 finished, p1 22 p2 18 draws 10, timeouts 0, errors 0, mean 2.7 rounds / 3984 steps
+54-fish-dash L3v3: 50/50 finished, p1 18 p2 17 draws 15, timeouts 0, errors 0, mean 2.9 rounds / 5118 steps
+54-fish-dash L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 2.0 rounds / 1922 steps
+54-fish-dash L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 2.0 rounds / 1846 steps
+54-fish-dash L3v2: 50/50 finished, p1 32 p2 4 draws 14, timeouts 0, errors 0, mean 2.7 rounds / 4334 steps
