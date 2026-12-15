@@ -1,0 +1,39 @@
+vite v8.3.4 building client environment for production...
+transforming...
+✓ 929 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                     1.45 kB │ gzip:   0.62 kB
+dist/assets/backdrop-w4-hD_DxwET.webp              20.85 kB
+dist/assets/backdrop-w2-DhHalWqi.webp              22.13 kB
+dist/assets/backdrop-w3-CI3MHhMz.webp              28.11 kB
+dist/assets/backdrop-w1-CyGBdjrY.webp              32.01 kB
+dist/assets/tile-w1-DbyrBFfl.webp                  47.71 kB
+dist/assets/tile-w2-DVIgszgw.webp                  54.44 kB
+dist/assets/tile-w3-DI7zzdDP.webp                  55.30 kB
+dist/assets/tile-w4-DZCZTRrX.webp                  60.45 kB
+dist/assets/isle-backdrop-B8YuoBUY.webp            64.12 kB
+dist/assets/key-art-CIa7D0TA.webp                  83.60 kB
+dist/assets/atlas-meta-DaK7Dscz.png               152.31 kB
+dist/assets/atlas-arena-BEiXzrGk.png              333.95 kB
+dist/assets/webworkerAll-B8ByG7At.js                0.05 kB │ gzip:   0.06 kB
+dist/assets/getTextureBatchBindGroup-Ddmo2DdR.js    0.34 kB │ gzip:   0.26 kB
+dist/assets/web-Cqjofk8x.js                         0.36 kB │ gzip:   0.24 kB
+dist/assets/web-4d5wRxZg.js                         0.84 kB │ gzip:   0.40 kB
+dist/assets/web-20NCyUjY.js                         0.89 kB │ gzip:   0.45 kB
+dist/assets/web-MXl1R7Zy.js                         1.05 kB │ gzip:   0.34 kB
+dist/assets/Cache-D8cGShXo.js                       1.10 kB │ gzip:   0.55 kB
+dist/assets/web-BaGv-fKr.js                         1.19 kB │ gzip:   0.54 kB
+dist/assets/canvasUtils-h28a39c-.js                 6.19 kB │ gzip:   2.09 kB
+dist/assets/getTexelRangeRects-BVeO-Z82.js         11.44 kB │ gzip:   3.01 kB
+dist/assets/init-BcKo2ICJ.js                       15.40 kB │ gzip:   4.73 kB
+dist/assets/GCManagedHash-DOB1yrJs.js              19.33 kB │ gzip:   6.27 kB
+dist/assets/Filter-BsXF1_re.js                     42.29 kB │ gzip:  12.11 kB
+dist/assets/browserAll-BxrjU2ZU.js                 43.58 kB │ gzip:  11.30 kB
+dist/assets/RenderTargetSystem-pZSwGG7f.js         59.85 kB │ gzip:  16.82 kB
+dist/assets/GraphicsContext-U8TOkMy7.js            62.43 kB │ gzip:  20.86 kB
+dist/assets/CanvasPool-BgYxqkst.js                 75.08 kB │ gzip:  24.47 kB
+dist/assets/index-Q7klgwWJ.js                     430.37 kB │ gzip: 132.44 kB
+
+✓ built in 129ms
+exit 0

@@ -1,5 +1,5 @@
 import type { ThemeTokens } from "@web-games/kit";
-import { PALETTE } from "./brand";
+import { PALETTE } from "../brand";
 
 /** Kit theme tokens built from the brand palette. */
 export const THEME_TOKENS: ThemeTokens = {

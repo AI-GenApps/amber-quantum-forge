@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 
 const WEB_PORT = 4036;
 
-/// The boot screen only needs the Vite dev server (no backend yet). The same specs run on a
+/// The game is offline in this milestone: it only needs the Vite dev server (no backend). The same specs run on a
 /// phone-sized and a desktop-sized viewport.
 export default defineConfig({
   testDir: "e2e",

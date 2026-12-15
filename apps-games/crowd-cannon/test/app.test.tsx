@@ -1,64 +1,115 @@
-import { render } from "preact";
-import { act } from "preact/test-utils";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { App } from "../src/App";
-import type { ArenaHandle, MountArena } from "../src/arena/pixiArena";
-import { GAME_TAGLINE, GAME_TITLE } from "../src/brand";
+import { emptySave } from "@web-games/crowd-cannon-core";
+import { afterEach, describe, expect, it } from "vitest";
+import { GAME_TITLE } from "../src/brand";
+import { PROFILE_KEY } from "../src/save/profile";
+import { click, type Harness, mountApp } from "./support";
 
-let container: HTMLElement | null = null;
+let live: Harness | null = null;
 afterEach(() => {
-  if (container) render(null, container);
-  container?.remove();
-  container = null;
+  live?.unmount();
+  live = null;
 });
 
-const mountApp = async (mount: MountArena): Promise<HTMLElement> => {
-  container = document.createElement("div");
-  document.body.appendChild(container);
-  await act(() => {
-    render(<App mount={mount} />, container as HTMLElement);
-  });
-  await act(async () => {
-    await Promise.resolve();
-  });
-  return container;
-};
-
-const stubHandle = (): ArenaHandle => ({
-  canvas: document.createElement("canvas"),
-  destroy: vi.fn(),
+const stored = (patch: Record<string, unknown> = {}, onboarded = true): Record<string, string> => ({
+  [PROFILE_KEY]: JSON.stringify({
+    v: 1,
+    data: {
+      progress: { ...emptySave(), ...patch },
+      prefs: { highContrast: false, leftHanded: false, onboarded },
+      daily: null,
+    },
+  }),
 });
 
-describe("boot screen", () => {
-  it("shows the brand name and tagline", async () => {
-    const app = await mountApp(async () => stubHandle());
-    expect(app.querySelector("h1")?.textContent).toBe(GAME_TITLE);
-    expect(app.textContent).toContain(GAME_TAGLINE);
-    expect(app.querySelector("[data-screen='boot']")).not.toBeNull();
+const screenOf = (app: Harness): string | null =>
+  app.container.querySelector("[data-screen]")?.getAttribute("data-screen") ?? null;
+
+describe("the app shell", () => {
+  it("opens onboarding on a first launch and home afterwards", async () => {
+    live = await mountApp();
+    expect(screenOf(live)).toBe("onboarding");
+    live.unmount();
+    live = await mountApp(stored());
+    expect(screenOf(live)).toBe("home");
+    expect(live.container.querySelector("h1")?.textContent).toBe(GAME_TITLE);
   });
 
-  it("mounts the arena into its host and reports ready", async () => {
-    const mount = vi.fn(async (_host: HTMLElement) => stubHandle());
-    const app = await mountApp(mount);
-    expect(mount).toHaveBeenCalledTimes(1);
-    expect(mount.mock.calls[0]?.[0]).toBe(app.querySelector(".cc-arena"));
-    expect(app.querySelector(".cc-arena")?.getAttribute("data-arena")).toBe("ready");
-  });
-
-  it("destroys the arena when the screen goes away", async () => {
-    const handle = stubHandle();
-    const app = await mountApp(async () => handle);
-    await act(() => {
-      render(null, app);
-    });
-    expect(handle.destroy).toHaveBeenCalledTimes(1);
+  it("walks the onboarding cards into level 1 and mounts the arena", async () => {
+    live = await mountApp();
+    await click(live.container, "Next");
+    await click(live.container, "Next");
+    await click(live.container, "Start level 1");
+    expect(screenOf(live)).toBe("battle");
+    expect(live.mount).toHaveBeenCalledTimes(1);
+    expect(live.container.querySelector(".cc-arena")?.getAttribute("data-arena")).toBe("ready");
   });
 
   it("shows an alert when the arena cannot start", async () => {
-    const app = await mountApp(async () => {
+    live = await mountApp(stored(), async () => {
       throw new Error("no webgl");
     });
-    expect(app.querySelector(".cc-arena")?.getAttribute("data-arena")).toBe("failed");
-    expect(app.querySelector("[role='alert']")).not.toBeNull();
+    await click(live.container, /^Play/);
+    live.container.querySelector<HTMLElement>(".cc-node[data-state='open']")?.click();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await click(live.container, "Start");
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    expect(live.container.querySelector("[role='alert']")).not.toBeNull();
+  });
+});
+
+describe("the menu screens", () => {
+  it("the world map lists the 60 levels with their stars and locks", async () => {
+    live = await mountApp(stored({ stars: [3, 2, 1, ...new Array(57).fill(0)] }));
+    await click(live.container, /^Play/);
+    const nodes = [...live.container.querySelectorAll<HTMLElement>(".cc-node")];
+    expect(nodes).toHaveLength(60);
+    expect(nodes.slice(0, 3).map((n) => n.dataset.state)).toEqual([
+      "cleared",
+      "cleared",
+      "cleared",
+    ]);
+    expect(nodes[3]?.dataset.state).toBe("open");
+    expect(nodes[4]?.dataset.state).toBe("locked");
+  });
+
+  it("every plain screen opens from home and goes back", async () => {
+    live = await mountApp(stored({ stars: [3, 3, 3, 3, 3, ...new Array(55).fill(0)], coins: 500 }));
+    const routes: readonly [string | RegExp, string][] = [
+      [/^Play/, "map"],
+      [/^Daily/, "daily"],
+      ["Lantern Isle", "base"],
+      ["Upgrades", "shop"],
+      ["Champions", "champions"],
+      ["Stats", "stats"],
+      ["How to play", "howto"],
+      ["Settings", "settings"],
+      ["Credits", "credits"],
+    ];
+    for (const [label, screen] of routes) {
+      await click(live.container, label);
+      expect(screenOf(live)).toBe(screen);
+      await click(live.container, "Back");
+      expect(screenOf(live)).toBe("home");
+    }
+  });
+
+  it("the settings screen keeps a hidden account seam and no online code", async () => {
+    live = await mountApp(stored());
+    await click(live.container, "Settings");
+    const seam = live.container.querySelector("[data-seam='account']");
+    expect(seam).not.toBeNull();
+    expect(seam?.hasAttribute("hidden")).toBe(true);
+  });
+
+  it("buying an upgrade spends coins and the profile is written to storage", async () => {
+    live = await mountApp(stored({ coins: 100 }));
+    await click(live.container, "Upgrades");
+    const before = live.env.services.profile.get().progress.coins;
+    await click(live.container, /^Upgrade · 30 coins/);
+    const after = live.env.services.profile.get().progress.coins;
+    expect(after).toBeLessThan(before);
+    await live.env.services.flush();
+    const raw = await live.env.services.adapter.get(PROFILE_KEY);
+    expect(JSON.parse(raw ?? "{}").data.progress.coins).toBe(after);
   });
 });

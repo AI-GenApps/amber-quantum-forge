@@ -1,12 +1,65 @@
-import { applyTheme, injectKitStyles } from "@web-games/kit";
+import {
+  createAudioManager,
+  createHaptics,
+  createLifecycle,
+  createRouter,
+  injectKitStyles,
+  systemPrefersReducedMotion,
+} from "@web-games/kit";
 import { render } from "preact";
-import { App } from "./App";
+import { createAnnouncer } from "./a11y/announcer";
+import { App } from "./app/App";
+import type { AppEnv } from "./app/AppContext";
+import type { Routes } from "./app/routes";
+import { mountPixiArena } from "./arena/pixiArena";
+import { synthFetch } from "./audio/synth";
+import { GAME_BACKGROUND } from "./brand";
+import { TestHook } from "./dev/testHook";
+import { createFeedback } from "./feedback/feedback";
+import { createServices } from "./save/services";
 import { injectGameStyles } from "./styles";
-import { THEME_TOKENS } from "./theme";
+import { applyAppearance } from "./theme/appearance";
 
 injectKitStyles();
-applyTheme(THEME_TOKENS);
 injectGameStyles();
+applyAppearance({ highContrast: false, reducedMotion: false, leftHanded: false });
+
+const query = new URLSearchParams(location.search);
+// The test hook and the perf overlay exist in dev builds and when asked for with ?e2e or ?perf.
+const devTools = import.meta.env.DEV || query.has("e2e") || query.has("perf");
+
+const lifecycle = createLifecycle();
+void lifecycle.setupDisplay({ lockPortrait: false, statusBarColor: GAME_BACKGROUND });
+const audio = createAudioManager({ fetchBuffer: synthFetch, volumes: { master: 0.9 } });
+const haptics = createHaptics();
+const hook = devTools ? new TestHook() : undefined;
+if (hook) (window as unknown as { __cc: TestHook }).__cc = hook;
+
+const env: AppEnv = {
+  services: createServices(),
+  router: createRouter<Routes>("boot"),
+  lifecycle,
+  audio,
+  haptics,
+  feedback: createFeedback({ audio, haptics }),
+  announcer: createAnnouncer(),
+  mount: mountPixiArena,
+  frames: (callback) => {
+    const id = requestAnimationFrame(callback);
+    return () => cancelAnimationFrame(id);
+  },
+  systemReducedMotion: () => systemPrefersReducedMotion(),
+  showPerf: devTools && (query.has("perf") || query.has("stress")),
+  ...(hook ? { hook } : {}),
+};
 
 const root = document.getElementById("app");
-if (root) render(<App />, root);
+if (root) {
+  render(
+    <App
+      env={env}
+      {...(devTools && query.has("stress") ? { entry: { kind: "stress" as const } } : {})}
+    />,
+    root,
+  );
+}
