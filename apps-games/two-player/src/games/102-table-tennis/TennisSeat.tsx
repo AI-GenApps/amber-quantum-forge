@@ -10,7 +10,7 @@ import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { sideName } from "../../shell/SeatOverlay";
 import { SEAT_COLOUR } from "./colours";
-import { frameFor, type TableFrame, toPixel, toTable, viewBoxOf } from "./frame";
+import { farRacketOpacity, frameFor, type TableFrame, toPixel, toTable, viewBoxOf } from "./frame";
 import { Ball, Racket } from "./Pieces";
 import { Table } from "./Table";
 import "./tennis.css";
@@ -126,6 +126,7 @@ export function TennisSeat(props: SeatProps<TennisView, TennisAction>) {
         <Racket
           x={view.rival.x}
           y={view.rival.y}
+          opacity={farRacketOpacity(view.rival.y)}
           seat={rival}
           far
           testId={`racket-rival-${seat}`}

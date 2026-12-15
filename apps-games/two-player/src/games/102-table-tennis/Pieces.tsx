@@ -10,13 +10,28 @@ export interface RacketProps {
   /** True for the racket on the far side: its handle points up, away from the net. */
   far?: boolean;
   held?: boolean;
+  /** 0 to 1; below 1 the racket is faded (the far racket near the view's edge). */
+  opacity?: number;
   testId: string;
 }
 
 /** A round racket: a soft shadow, a disc blade with a rubber ring, and a short wooden handle. */
-export function Racket({ x, y, seat, far = false, held = false, testId }: RacketProps) {
+export function Racket({
+  x,
+  y,
+  seat,
+  far = false,
+  held = false,
+  opacity = 1,
+  testId,
+}: RacketProps) {
   return (
-    <g transform={`translate(${x} ${y})`} data-testid={testId} data-held={held ? "true" : "false"}>
+    <g
+      transform={`translate(${x} ${y})`}
+      opacity={opacity < 1 ? opacity.toFixed(2) : undefined}
+      data-testid={testId}
+      data-held={held ? "true" : "false"}
+    >
       <circle r={RACKET_RADIUS + 1.8} cy={1.6} fill="#000" opacity={0.22} />
       <g transform={far ? "scale(1 -1)" : undefined}>
         <rect

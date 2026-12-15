@@ -1,7 +1,15 @@
 import { tableTennisCore } from "@web-games/two-player-core/games/102-table-tennis";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
-import { frameFor, toPixel, toTable } from "./frame";
+import {
+  FAR_RACKET_GONE_Y,
+  FAR_RACKET_WHOLE_Y,
+  farRacketOpacity,
+  frameFor,
+  toPixel,
+  toTable,
+  VIEW_TOP,
+} from "./frame";
 import game from "./index";
 import { TennisSeat } from "./TennisSeat";
 
@@ -128,6 +136,23 @@ describe("Table Tennis view: vs Friend", () => {
     touch("p1", "pointerup", 1, { x: 20, y: 150 });
     await run(2);
     expect(inSeat("p1", "racket-own-p1")?.dataset.held).toBe("false");
+  });
+
+  it("fades the rival's racket where the view's edge would cut it, so no half racket sits under the centre strip", async () => {
+    expect(FAR_RACKET_WHOLE_Y).toBeGreaterThan(VIEW_TOP + 9);
+    expect(farRacketOpacity(FAR_RACKET_WHOLE_Y)).toBe(1);
+    expect(farRacketOpacity(75)).toBe(1);
+    expect(farRacketOpacity(FAR_RACKET_GONE_Y)).toBe(0);
+    expect(farRacketOpacity(10)).toBe(0);
+    const middle = farRacketOpacity((FAR_RACKET_WHOLE_Y + FAR_RACKET_GONE_Y) / 2);
+    expect(middle).toBeGreaterThan(0);
+    expect(middle).toBeLessThan(1);
+    await play("friend");
+    for (const seat of ["p1", "p2"] as const) {
+      // The rival starts at its own end, out of the view: its racket is drawn but invisible.
+      expect(inSeat(seat, `racket-rival-${seat}`)?.getAttribute("opacity")).toBe("0.00");
+      expect(inSeat(seat, `racket-own-${seat}`)?.getAttribute("opacity")).toBeNull();
+    }
   });
 
   it("keeps the racket inside its own half: a finger past the net stops at the net line", async () => {

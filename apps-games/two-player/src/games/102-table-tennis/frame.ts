@@ -1,6 +1,7 @@
 import type { Point } from "@web-games/two-player-core";
 import {
   BACK_ZONE,
+  RACKET_RADIUS,
   TABLE_LENGTH,
   TABLE_WIDTH,
 } from "@web-games/two-player-core/games/102-table-tennis";
@@ -10,6 +11,24 @@ export const VIEW_LEFT = -10;
 export const VIEW_RIGHT = TABLE_WIDTH + 10;
 export const VIEW_TOP = 46;
 export const VIEW_BOTTOM = TABLE_LENGTH + BACK_ZONE + 6;
+
+/** Length of the far racket's handle past its blade, and the gap kept between it and the view's edge. */
+const HANDLE_REACH = 8.5;
+const EDGE_GAP = 2;
+
+/** The rival's racket is whole (blade and handle) inside the view from this table y (seat's own frame) on. */
+export const FAR_RACKET_WHOLE_Y = VIEW_TOP + RACKET_RADIUS + HANDLE_REACH + EDGE_GAP;
+
+/** ...and is faded out completely at this y, where the view's edge would cut most of the blade. */
+export const FAR_RACKET_GONE_Y = VIEW_TOP + EDGE_GAP * 2;
+
+/**
+ * How visible the rival's racket is. The view ends at VIEW_TOP, next to the shell's centre strip,
+ * so a racket nearer that edge would be cut off by the strip. It fades out instead of showing
+ * half a racket; fully visible while it is whole, and from there to the edge in a few units.
+ */
+export const farRacketOpacity = (y: number): number =>
+  Math.min(1, Math.max(0, (y - FAR_RACKET_GONE_Y) / (FAR_RACKET_WHOLE_Y - FAR_RACKET_GONE_Y)));
 
 /**
  * Maps the seat's own frame (table units, its end line at y = 160) to pixels in its region.
