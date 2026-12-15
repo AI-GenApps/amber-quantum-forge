@@ -1,0 +1,255 @@
+{
+  "frames": {
+    "building-lantern-forge": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 208,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "building-muster-hall": {
+      "frame": {
+        "x": 212,
+        "y": 2,
+        "w": 208,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 208,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 208,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "building-charge-spire": {
+      "frame": {
+        "x": 422,
+        "y": 2,
+        "w": 136,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 136,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 136,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "building-bulwark-wall": {
+      "frame": {
+        "x": 560,
+        "y": 2,
+        "w": 247,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 247,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 247,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "building-coin-mint": {
+      "frame": {
+        "x": 809,
+        "y": 2,
+        "w": 211,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 211,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 211,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "building-chronometer": {
+      "frame": {
+        "x": 1022,
+        "y": 2,
+        "w": 166,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 166,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 166,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "building-greenhouse": {
+      "frame": {
+        "x": 1190,
+        "y": 2,
+        "w": 212,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 212,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 212,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "building-beacon-tower": {
+      "frame": {
+        "x": 2,
+        "y": 256,
+        "w": 182,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 182,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 182,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "icon-coin": {
+      "frame": {
+        "x": 186,
+        "y": 256,
+        "w": 120,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 120,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 120,
+        "h": 124
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "icon-gem": {
+      "frame": {
+        "x": 308,
+        "y": 256,
+        "w": 108,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 108,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 108,
+        "h": 124
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  },
+  "meta": {
+    "app": "glimmerhorn-art-pack",
+    "version": "1.0",
+    "image": "atlas-meta.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1536,
+      "h": 510
+    },
+    "scale": "1"
+  }
+}

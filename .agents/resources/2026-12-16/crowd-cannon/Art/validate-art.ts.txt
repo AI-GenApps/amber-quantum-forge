@@ -1,0 +1,31 @@
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import sharp from "sharp";
+const D = "/Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/crowd-cannon";
+let ok = true; const fail = (m: string) => { ok = false; console.log("FAIL", m); };
+let atlasTotal = 0;
+for (const name of ["atlas-arena", "atlas-meta"]) {
+  const j = JSON.parse(readFileSync(`${D}/src/art/files/${name}.json`, "utf8"));
+  const m = await sharp(`${D}/src/art/files/${j.meta.image}`).metadata();
+  if (m.width !== j.meta.size.w || m.height !== j.meta.size.h) fail(`${name} size mismatch ${m.width}x${m.height} vs ${JSON.stringify(j.meta.size)}`);
+  const { data, info } = await sharp(`${D}/src/art/files/${j.meta.image}`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const fr = Object.entries(j.frames) as [string, any][];
+  for (const [id, f] of fr) {
+    const r = f.frame;
+    if (r.x < 0 || r.y < 0 || r.x + r.w > info.width || r.y + r.h > info.height) fail(`${id} out of bounds`);
+    let op = 0; for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) if (data[(y * info.width + x) * 4 + 3] > 20) op++;
+    if (op < r.w * r.h * 0.2) fail(`${id} frame looks empty (${op})`);
+  }
+  for (let a = 0; a < fr.length; a++) for (let b = a + 1; b < fr.length; b++) {
+    const p = fr[a][1].frame, q = fr[b][1].frame;
+    if (p.x < q.x + q.w && q.x < p.x + p.w && p.y < q.y + q.h && q.y < p.y + p.h) fail(`overlap ${fr[a][0]} ${fr[b][0]}`);
+  }
+  const sz = statSync(`${D}/src/art/files/${j.meta.image}`).size; atlasTotal += sz;
+  console.log(name, "frames", fr.length, `${m.width}x${m.height}`, `${(sz / 1024).toFixed(0)}KB`);
+}
+console.log("atlas total KB", (atlasTotal / 1024).toFixed(0), atlasTotal < 1.5 * 1024 * 1024 ? "OK" : "OVER");
+for (const dir of ["src/art/files", "resources"]) for (const f of readdirSync(`${D}/${dir}`)) {
+  const s = statSync(`${D}/${dir}/${f}`).size; const m = /\.(png|webp)$/.test(f) ? await sharp(`${D}/${dir}/${f}`).metadata() : null;
+  console.log(`${dir}/${f}`, m ? `${m.width}x${m.height} alpha=${m.hasAlpha}` : "", `${(s / 1024).toFixed(0)}KB`, s > 400 * 1024 ? "OVER400" : "");
+  if (s > 400 * 1024) fail(`${f} over 400KB`);
+}
+console.log(ok ? "VALIDATION OK" : "VALIDATION FAILED");
