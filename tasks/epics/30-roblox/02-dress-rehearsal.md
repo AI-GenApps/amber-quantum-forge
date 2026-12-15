@@ -43,7 +43,7 @@ Build the complete roblox-ts adaptation of Dress Rehearsal as a Roblox styling g
 
 From `apps-roblox/dress-rehearsal`, run `bun run check`. From the repository root, run `bun run check` and `bun run check:max-lines`.
 
-The game package check passes with 22 tests and 386 assertions, including exact counts for all six briefs and 33 wardrobe pieces. `rbxtsc` compiles the client/server/shared code, and Rojo builds `build/dress-rehearsal.rbxlx`. The owner verified on an iPhone in Studio: a six-piece look received three stars and 18 coins, the runway preview opened, voting for the player's own look was rejected, and the landscape shop launcher did not cover the wardrobe cards. Root `bun run check` passed on 3,876 files with 19 warnings and one info; `bun run check:max-lines` passed. No live Roblox place or monetization settings were changed.
+The game package check passes with 22 tests and 386 assertions, including exact counts for all six briefs and 33 wardrobe pieces. `rbxtsc` compiles the client/server/shared code, and Rojo builds `build/dress-rehearsal.rbxlx`. Codex verified in Roblox Studio’s iPhone 17 Pro emulator: a six-piece look received three stars and 18 coins, the runway preview opened, voting for the player's own look was rejected, and the landscape shop launcher did not cover the wardrobe cards. Root `bun run check` passed on 3,876 files with 19 warnings and one info; `bun run check:max-lines` passed. No live Roblox place or monetization settings were changed.
 
 ## Progression and commerce
 
