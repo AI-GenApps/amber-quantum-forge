@@ -1,0 +1,36 @@
+/* Court Hop: a soft green court under a pale sky, chalk lines, a striped net, coral and blue hoppers with oval rackets. */
+.court { position: absolute; inset: 0; overflow: hidden; background: #cfeee9; }
+.court__scene { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.court-sky { fill: #cfeee9; }
+.court-cloud { fill: #ffffff; opacity: 0.85; }
+.court-grass { fill: #5cae6a; }
+.court-grass--light { fill: #7cc67f; }
+.court-chalk { stroke: #f4f1fa; stroke-width: 0.7; stroke-linecap: round; opacity: 0.85; }
+.court-mine { opacity: 0.08; }
+.court-post { stroke: #14162b; stroke-width: 2; stroke-linecap: round; }
+.court-net--a { fill: #f4f1fa; }
+.court-net--b { fill: #ffd166; }
+.court-knob { fill: #ffd166; stroke: #14162b; stroke-width: 0.5; }
+.court-shadow { fill: rgba(20, 22, 43, 0.28); }
+.court-ring { fill: none; stroke-width: 1.6; stroke-linecap: round; transform-box: fill-box; transform-origin: center; transform: rotate(-90deg); }
+.court-leg { stroke: #14162b; stroke-width: 1.8; stroke-linecap: round; }
+.court-body { stroke: #14162b; stroke-width: 0.9; }
+.court-belly { fill: #fff3e6; opacity: 0.85; }
+.court-eye { fill: #ffffff; stroke: #14162b; stroke-width: 0.4; }
+.court-pupil { fill: #14162b; }
+.court-arm { stroke: #14162b; stroke-width: 1.4; stroke-linecap: round; }
+.court-frame { fill: #fdf8ec; stroke: #14162b; stroke-width: 1; }
+.court-strings { fill: #fdf8ec; stroke: #b9a6f7; stroke-width: 0.25; }
+.court-sweet { fill: #ffd166; opacity: 0.85; }
+.court-grid { stroke: #14162b; stroke-width: 0.2; opacity: 0.55; }
+.court-ball { fill: #e9f56a; stroke: #14162b; stroke-width: 0.5; }
+.court-seam { fill: none; stroke: #ffffff; stroke-width: 0.45; stroke-linecap: round; }
+.court-streak { stroke: rgba(233, 245, 106, 0.55); stroke-linecap: round; }
+.court__hud { position: absolute; left: 12px; right: 12px; top: 8px; display: flex; justify-content: space-between; pointer-events: none; }
+.court__pips { display: inline-flex; gap: 5px; }
+.court__pip { display: block; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #14162b; background: rgba(255, 255, 255, 0.55); box-sizing: border-box; }
+.court__pips--mine .court__pip--full { background: var(--duo-red, #ff6b57); }
+.court--p2 .court__pips--mine .court__pip--full { background: var(--duo-blue, #4f9dff); }
+.court__pips--rival .court__pip--full { background: var(--duo-blue, #4f9dff); }
+.court--p2 .court__pips--rival .court__pip--full { background: var(--duo-red, #ff6b57); }
+.court__label { position: absolute; left: 0; right: 0; bottom: 10px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(20, 22, 43, 0.6); pointer-events: none; }
