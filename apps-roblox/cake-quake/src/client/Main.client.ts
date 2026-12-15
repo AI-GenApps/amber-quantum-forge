@@ -2,6 +2,7 @@ import { createCakeScene } from "./CakeScene";
 import { type GameState, isGameState } from "./GameState";
 import { createHud } from "./Hud";
 import { playReplay, type ReplayHandle } from "./Replay";
+import { createRivalTowers, isCakeRivalSnapshotList } from "./RivalTowers";
 
 const Players = game.GetService("Players");
 const ReplicatedStorage = game.GetService("ReplicatedStorage");
@@ -14,6 +15,8 @@ const playerGui = player.WaitForChild("PlayerGui") as PlayerGui;
 const cakeAction = ReplicatedStorage.WaitForChild("CakeAction") as RemoteEvent;
 const hud = createHud(playerGui);
 const scene = createCakeScene();
+const rivalRemote = ReplicatedStorage.WaitForChild("CakeRivals") as RemoteEvent;
+const rivals = createRivalTowers(scene.root);
 
 type GameAction = "sync" | "drop" | "retry";
 
@@ -27,23 +30,31 @@ let replaying = false;
 let replaySequence = 0;
 let replayHandle: ReplayHandle | undefined;
 let lastTeamMilestone = 0;
+let currentRivals: unknown = [];
 let destroyed = false;
 
 function hideCoreGui(): void {
 	pcall(() => StarterGui.SetCoreGuiEnabled(Enum.CoreGuiType.All, false));
+	pcall(() => StarterGui.SetCoreGuiEnabled(Enum.CoreGuiType.Chat, true));
+	pcall(() => StarterGui.SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, true));
 	const guiService = game.GetService("GuiService") as { TouchControlsEnabled: boolean };
 	if (UserInputService.TouchEnabled) pcall(() => (guiService.TouchControlsEnabled = false));
 }
 
 function readyToDrop(state: GameState, now: number): boolean {
-	return state.phase === "playing" && now >= state.start && pendingAction === undefined && !replaying;
+	return state.progressionReady && state.phase === "playing" && now >= state.start && pendingAction === undefined && !replaying;
+}
+
+function progressionPanelVisible(): boolean {
+	const panel = playerGui.FindFirstChild("ProgressionPanel", true);
+	return panel?.IsA("GuiObject") === true && panel.Visible;
 }
 
 function sendAction(action: GameAction): void {
-	if (destroyed || replaying || pendingAction) return;
+	if (destroyed || replaying || pendingAction || progressionPanelVisible()) return;
 	const state = currentState;
 	if (action === "drop" && (!state || !readyToDrop(state, Workspace.GetServerTimeNow()))) return;
-	if (action === "retry" && (!state || (state.phase !== "won" && state.phase !== "lost"))) return;
+	if (action === "retry" && (!state || state.phase !== "lost" || !state.progressionReady)) return;
 	const revision = state?.revision ?? 0;
 	const now = Workspace.GetServerTimeNow();
 	pendingAction = action;
@@ -53,7 +64,7 @@ function sendAction(action: GameAction): void {
 }
 
 function setReplay(active: boolean): void {
-	if (!currentState || currentState.phase === "playing" || replaying === active) return;
+	if (!currentState || currentState.phase === "playing" || replaying === active || progressionPanelVisible()) return;
 	if (!active) {
 		replayHandle?.stop();
 		return;
@@ -86,14 +97,14 @@ function onState(payload: unknown): void {
 	const previous = currentState;
 	currentState = payload;
 	if (payload.phase === "playing") terminalReadyAt = 0;
-	else if (!previous || previous.phase !== payload.phase) terminalReadyAt = Workspace.GetServerTimeNow() + (payload.phase === "lost" ? 1.55 : 1.02);
+	else if (!previous || previous.phase !== payload.phase) terminalReadyAt = Workspace.GetServerTimeNow() + 1.55;
 	if (pendingAction && (pendingAction === "sync" || payload.revision !== pendingRevision)) pendingAction = undefined;
 	if (!previous) lastTeamMilestone = math.floor(payload.team / 12);
 	else {
 		const milestone = math.floor(payload.team / 12);
 		if (milestone > lastTeamMilestone && !replaying) hud.emitTeamConfetti();
 		lastTeamMilestone = milestone;
-		if (previous.phase === "playing" && payload.phase === "won") hud.showVerdict("CROWN TIME!", Color3.fromRGB(255, 221, 112));
+		if (payload.cakesCompleted > previous.cakesCompleted) hud.showVerdict("CAKE CROWNED!", Color3.fromRGB(255, 221, 112));
 		else if (previous.phase === "playing" && payload.phase === "lost") hud.showVerdict("OH CRUMBS!", Color3.fromRGB(255, 133, 126));
 		else if (payload.verdict !== previous.verdict) {
 			const verdictText = payload.verdict === "perfect" ? "PERFECT!" : payload.verdict === "close" ? "CLOSE ONE!" : payload.verdict === "good" ? "NICE DROP!" : undefined;
@@ -101,6 +112,7 @@ function onState(payload: unknown): void {
 			if (verdictText) hud.showVerdict(verdictText, color);
 		}
 	}
+	rivals.update(currentRivals, payload.score);
 	scene.applyState(payload);
 	updateHud(payload);
 }
@@ -119,6 +131,7 @@ function cleanup(): void {
 	replaySequence += 1;
 	replayHandle?.stop();
 	for (const connection of connections) connection.Disconnect();
+	rivals.destroy();
 	hud.destroy();
 	scene.destroy();
 }
@@ -128,12 +141,17 @@ hideInitialCamera();
 task.delay(0.4, hideCoreGui);
 task.delay(1.4, hideCoreGui);
 connections.push(cakeAction.OnClientEvent.Connect(onState));
+connections.push(rivalRemote.OnClientEvent.Connect((payload: unknown) => {
+	if (!isCakeRivalSnapshotList(payload)) return;
+	currentRivals = payload;
+	rivals.update(payload, currentState?.score ?? 0);
+}));
 connections.push(hud.dropButton.Activated.Connect(() => sendAction(currentState && currentState.phase !== "playing" ? "retry" : "drop")));
 connections.push(hud.retryButton.Activated.Connect(() => sendAction("retry")));
 connections.push(hud.replayButton.Activated.Connect(() => setReplay(true)));
 connections.push(hud.skipReplayButton.Activated.Connect(() => setReplay(false)));
 connections.push(UserInputService.InputBegan.Connect((input, processed) => {
-	if (processed || replaying) return;
+	if (processed || replaying || progressionPanelVisible()) return;
 	if (input.UserInputType === Enum.UserInputType.Touch || input.UserInputType === Enum.UserInputType.MouseButton1) sendAction(currentState && currentState.phase !== "playing" ? "retry" : "drop");
 	else if (input.KeyCode === Enum.KeyCode.Space || input.KeyCode === Enum.KeyCode.ButtonA) sendAction(currentState && currentState.phase !== "playing" ? "retry" : "drop");
 }));

@@ -6,23 +6,32 @@ Internal package slug: `cake-quake`
 
 **Title:** Wobblecake!
 
-**Short description:** Stack eight wobbly cake layers. Can your tower reach the crown?
+**Short description:** Stack forever, earn a crown every eight layers, and race live rival towers.
 
-**Description:** Drop swinging cake layers onto the plate and build an eight layer tower. Tap, click, press Space, or use controller A to drop. Land a perfect layer, save a leaning stack, and help the whole server reach its next flavor milestone.
+**Description:** Stack cakes without a finish line. Every eight successful layers earns a crown and coins, then the tower keeps climbing until one miss topples it. Choose a bakery theme, beat your saved best, and race up to five live rival towers in your current server. Touch, click, Space, or controller A to drop. Best stack, coins, and theme unlocks save to this Roblox experience; rival towers are server-local.
 
 **Supported input:** Touch on mobile and tablets, mouse click or Space on desktop, and controller A where supported by the Roblox client. Platform availability follows Roblox's client support; this slice has not been playtested on every device.
 
 ## What this build includes
 
-- Eight successful placements to win, with the first two drops designed to be forgiving.
+- An endless tower run, with a crown and coin reward every eight successful placements.
 - Server timed horizontal movement that gets faster as the tower grows.
-- Three cake themes that rotate on retry.
+- Eight data-driven bakery themes with saved ownership and equipped theme selection.
 - Placement feedback for perfect drops, ordinary landings, close saves, and a topple.
-- A retry loop that keeps the best stack for the current player session.
+- A retry loop that keeps the run best and crown count in Roblox progression storage.
 - A shared server milestone and celebration every twelve successful landings.
-- A client side slow motion replay of the recent ending from the current state.
+- Up to five visible same-server rival towers with a bounded twelve-layer render window.
+- Roblox Chat and PlayerList enabled; the game uses platform chat and adds no custom chat.
+- A client side slow motion replay of the recent ending from the current run.
 
-Best score and team progress live in the active server session. They are not saved between visits or servers.
+Best stack, coins, crown count, and theme unlocks are saved through Roblox DataStore progression. Shared team landings and rival towers live only in the active server and reset when the player leaves.
+
+## Progression and commerce
+
+- Player profiles, daily claim streaks, and processed purchase receipts use Roblox DataStore. The global best leaderboard uses Roblox OrderedDataStore.
+- The common progression service grants 500 coins through `ProcessReceipt` with durable purchase-ID deduplication and applies the 2× earnings pass to server-earned coins.
+- `COIN_BUNDLE_PRODUCT_ID` and `DOUBLE_EARN_PASS_ID` are both `0` placeholders. Marketplace purchase controls remain disabled until Roblox IDs are configured.
+- Studio progression uses isolated in-memory storage. Before release, enable production DataStore access and verify first claims, same-day duplicate claims, one-time receipts, pass ownership, and best-score publication on a published test server.
 
 ## Replay and clip boundary
 
@@ -48,11 +57,11 @@ Roblox's [Discovery guide](https://create.roblox.com/docs/discovery) says Home r
 
 For this experience:
 
-- Use an original cake tower thumbnail that shows the actual stack and the eight layer goal.
+- Use an original cake tower thumbnail that shows the continuing stack and crown milestone.
 - Keep the title, description, icon, and gameplay consistent; do not lead with Robux, giveaways, or unrelated keywords.
 - Put the drop action and next layer goal on screen immediately.
 - Keep the opening drops forgiving, then make overlap and tower balance matter as the stack grows.
-- Track first drop, stack of three, first win, and replay milestones with Roblox AnalyticsService only in published servers. Retry after a miss is also logged as an aggregate custom event. No names, chat content, or custom identifiers are sent as fields; Roblox AnalyticsService receives the player context for its built-in aggregation. The funnel's steps stay in order; Roblox treats skipped funnel steps as completed, so the win and post-win replay steps only follow a completed stack.
+- Track first drop, stack of three, first crown, and replay after a miss with Roblox AnalyticsService only in published servers. No rival names, chat content, or custom identifiers are sent as fields; Roblox AnalyticsService receives the player context for its built-in aggregation. The funnel's steps stay in order; Roblox treats skipped funnel steps as completed, so the crown and post-miss replay steps only follow the earlier milestones.
 
 The Creator Hub's [onboarding guide](https://create.roblox.com/docs/production/game-design/onboarding) recommends teaching essential controls, reaching the fun quickly, and iterating against onboarding completion and Day 1 retention. Review the funnel alongside Day 1 and Day 7 retention, average session length, and acquisition source after updates. Do not treat longer playtime as success if players are confused or stuck.
 
@@ -64,7 +73,7 @@ The choice between the three early concepts was a design comparison, not a marke
 | --- | --- |
 | Cloud Pop | One tap launches a giant bubble toward a moving cloud hoop to catch a tiny weather creature or burst into a funny shape. The surprise payoff is clear, while repeated timing and balance skill are less central. |
 | Doodle Dash Delivery | One swipe draws a short-lived path for a tiny courier to roll a parcel to its target. The path gesture and route result add more to explain in the first session. |
-| Wobblecake! | One drop action, visible timing and balance, and a clear eight layer goal. Each placement produces an immediate result that is easy to understand in a short session. |
+| Wobblecake! | One drop action, visible timing and balance, and a repeating eight-layer crown milestone. Each placement produces an immediate result that is easy to understand in a short session. |
 
 Wobblecake! is the current selection because its core loop can be understood from one action and one visible result. The alternatives have not been prototyped or compared with player data; these tradeoffs are hypotheses to check in playtests.
 
@@ -78,3 +87,7 @@ Wobblecake! is the current selection because its core loop can be understood fro
 ## Release status
 
 This repository contains a Roblox Studio slice. The listing copy and local game rules are not evidence that the experience has passed Roblox moderation, creator eligibility checks, platform QA, or publication review.
+
+Roblox requires the experience to be public before private servers can be enabled. Private-server setup remains a publication follow-up; no live experience settings were changed for this task.
+
+Before enabling purchases, set both marketplace IDs and verify developer-product receipt retries and pass ownership in a published test server. Production DataStore and OrderedDataStore access also needs an end-to-end check after publication.

@@ -1,18 +1,23 @@
-import { playCue } from "./SoundEffects";
+import { themeById } from "../shared/themes";
+import { cue } from "./Music";
 
 const RunService = game.GetService("RunService");
 const Debris = game.GetService("Debris");
 const LAYER_HEIGHT = 1.75;
 const CENTER_HEIGHT = 0.875;
 
-function sprinkleBits(parent: Folder, position: Vector3, theme: number): void {
-	const colors = [Color3.fromRGB(255, 216, 112), Color3.fromRGB(255, 111, 152), Color3.fromRGB(108, 224, 194), Color3.fromRGB(171, 151, 229)];
+function sprinkleBits(parent: Folder, position: Vector3, themeId: string): void {
+	const theme = themeById(themeId);
+	const colors = [theme.cake.icing, theme.cake.berry, theme.cake.leaf, theme.stage.glow].map((rgb) =>
+		Color3.fromRGB(math.floor(rgb / 65536) % 256, math.floor(rgb / 256) % 256, rgb % 256),
+	);
 	for (let index = 0; index < 8; index += 1) {
 		const piece = new Instance("Part");
 		piece.Name = "FlyingSprinkle";
 		piece.Size = new Vector3(0.22, 0.44, 0.16);
 		piece.Material = Enum.Material.SmoothPlastic;
-		piece.Color = colors[(index + theme) % colors.size()] ?? colors[0] ?? Color3.fromRGB(255, 216, 112);
+		const color = colors[index % colors.size()];
+		if (color) piece.Color = color;
 		piece.CFrame = new CFrame(position.add(new Vector3(0, 0.3, 0)));
 		piece.Anchored = true;
 		piece.CanCollide = false;
@@ -32,10 +37,10 @@ function sprinkleBits(parent: Folder, position: Vector3, theme: number): void {
 	}
 }
 
-export function collapseTower(parent: Folder, models: Model[], positions: number[], lastX: number, theme: number): void {
-	const missY = CENTER_HEIGHT + LAYER_HEIGHT * positions.size();
-	sprinkleBits(parent, new Vector3(lastX, missY, 0), theme);
-	playCue("miss", 0.4, 1.08);
+export function collapseTower(parent: Folder, models: Model[], positions: number[], lastX: number, themeId: string, firstLayer: number): void {
+	const missY = CENTER_HEIGHT + LAYER_HEIGHT * (firstLayer + positions.size() - 1);
+	sprinkleBits(parent, new Vector3(lastX, missY, 0), themeId);
+	cue("miss");
 	task.spawn(() => {
 		const clock = os.clock();
 		const duration = 1.24;
@@ -50,7 +55,7 @@ export function collapseTower(parent: Folder, models: Model[], positions: number
 				const arc = math.sin(math.pi * alpha);
 				const side = index % 2 === 0 ? -1 : 1;
 				const baseX = positions[index] ?? lastX;
-				const baseY = CENTER_HEIGHT + LAYER_HEIGHT * index;
+				const baseY = CENTER_HEIGHT + LAYER_HEIGHT * (firstLayer + index);
 				const x = baseX + side * (alpha * 3.8 + arc * 0.9);
 				const y = baseY * (1 - alpha) - alpha * 2.25 + arc * 1.15;
 				model.PivotTo(new CFrame(x, y, arc * 1.3).mul(CFrame.Angles(alpha * math.pi * 1.5, alpha * math.pi * 1.8, side * alpha * math.pi * 2.6)));

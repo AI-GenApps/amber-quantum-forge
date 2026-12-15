@@ -1,4 +1,5 @@
 import { createEllipsoid, createPart, createVerticalCylinder } from "./parts";
+import { themeById } from "../../shared/themes";
 
 type CakePalette = {
 	outline: Color3;
@@ -10,35 +11,22 @@ type CakePalette = {
 	sprinkles: Color3[];
 };
 
-const palettes: CakePalette[] = [
-	{
-		outline: Color3.fromRGB(130, 54, 83),
-		sponge: Color3.fromRGB(255, 214, 166),
-		filling: Color3.fromRGB(239, 111, 151),
-		icing: Color3.fromRGB(255, 156, 191),
-		berry: Color3.fromRGB(224, 56, 95),
-		leaf: Color3.fromRGB(81, 160, 112),
-		sprinkles: [Color3.fromRGB(255, 242, 180), Color3.fromRGB(130, 220, 193), Color3.fromRGB(240, 96, 127)],
-	},
-	{
-		outline: Color3.fromRGB(92, 55, 48),
-		sponge: Color3.fromRGB(230, 167, 105),
-		filling: Color3.fromRGB(145, 82, 55),
-		icing: Color3.fromRGB(246, 196, 126),
-		berry: Color3.fromRGB(219, 82, 85),
-		leaf: Color3.fromRGB(83, 148, 95),
-		sprinkles: [Color3.fromRGB(255, 231, 166), Color3.fromRGB(255, 146, 151), Color3.fromRGB(130, 210, 183)],
-	},
-	{
-		outline: Color3.fromRGB(96, 74, 145),
-		sponge: Color3.fromRGB(255, 220, 165),
-		filling: Color3.fromRGB(160, 197, 242),
-		icing: Color3.fromRGB(167, 222, 226),
-		berry: Color3.fromRGB(236, 105, 149),
-		leaf: Color3.fromRGB(103, 173, 125),
-		sprinkles: [Color3.fromRGB(255, 140, 159), Color3.fromRGB(255, 223, 105), Color3.fromRGB(148, 148, 238)],
-	},
-];
+function color(rgb: number): Color3 {
+    return Color3.fromRGB(math.floor(rgb / 65536) % 256, math.floor(rgb / 256) % 256, rgb % 256);
+}
+
+function paletteFor(themeId: string): CakePalette {
+    const palette = themeById(themeId).cake;
+    return {
+        outline: color(palette.outline),
+        sponge: color(palette.sponge),
+        filling: color(palette.filling),
+        icing: color(palette.icing),
+        berry: color(palette.berry),
+        leaf: color(palette.leaf),
+        sprinkles: palette.sprinkles.map(color),
+    };
+}
 
 function addFace(model: Model, index: number, palette: CakePalette): void {
 	const expression = math.abs(index) % 3;
@@ -152,9 +140,8 @@ function addPipingAndBerry(model: Model, palette: CakePalette, index: number): v
 	}
 }
 
-export function createCake(parent: Folder, index: number, theme: number): Model {
-	const paletteIndex = (math.abs(math.floor(theme)) + math.abs(math.floor(index))) % palettes.size();
-	const palette = palettes[paletteIndex] ?? palettes[0];
+export function createCake(parent: Folder, index: number, themeId: string): Model {
+    const palette = paletteFor(themeId);
 	const model = new Instance("Model");
 	model.Name = `WobblecakeLayer${index}`;
 	const root = createPart(model, "Pivot", new Vector3(0.2, 0.2, 0.2), new CFrame(), Color3.fromRGB(255, 255, 255), Enum.PartType.Block, Enum.Material.SmoothPlastic, 1);

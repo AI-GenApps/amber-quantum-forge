@@ -1,13 +1,13 @@
-import { movingX } from "../shared/rules";
+import { MAX_VISIBLE_LAYERS, movingX } from "../shared/rules";
+import { defaultCakeThemeId } from "../shared/themes";
 import { createCake, createCrown, createStage } from "./art";
 import { collapseTower } from "./Collapse";
 import type { GameState } from "./GameState";
-import { playCue } from "./SoundEffects";
+import { cue } from "./Music";
 
 const Workspace = game.GetService("Workspace");
 const TweenService = game.GetService("TweenService");
 const Lighting = game.GetService("Lighting");
-const MAX_LAYERS = 8;
 const LAYER_HEIGHT = 1.75;
 const CAKE_CENTER_HEIGHT = 0.875;
 
@@ -53,7 +53,7 @@ export function createCakeScene(): CakeScene {
 	const guides = makeFolder(root, "DottedGuides");
 	const effects = makeFolder(root, "CakeEffects");
 	const animationValues = makeFolder(root, "AnimationValues");
-	createStage(stage);
+	createStage(stage, defaultCakeThemeId);
 
 	const horizontalDots: Part[] = [];
 	for (let index = 0; index <= 16; index += 1) horizontalDots.push(makeGuideDot(guides, `SwingGuide${index}`));
@@ -65,11 +65,13 @@ export function createCakeScene(): CakeScene {
 	const connections: RBXScriptConnection[] = [];
 	let activeModel: Model | undefined;
 	let stateRound = -1;
-	let stateTheme = -1;
+	let stateTheme = defaultCakeThemeId;
 	let renderedPositions: number[] = [];
+	let renderedScore = 0;
 	let hasState = false;
 	let lostRevision = -1;
-	let crownShown = false;
+	let crownCountShown = 0;
+	let progressionWasReady = false;
 	let stackVisible = true;
 	let guidesShouldShow = true;
 
@@ -113,12 +115,12 @@ export function createCakeScene(): CakeScene {
 		settled.clear();
 		activeModel = undefined;
 		renderedPositions = [];
+		renderedScore = 0;
 		lostRevision = -1;
-		crownShown = false;
 		for (const child of effects.GetChildren()) child.Destroy();
 	};
 
-	const makeLayer = (index: number, theme: number): Model => createCake(stack, index, theme);
+	const makeLayer = (index: number, theme: string): Model => createCake(stack, index, theme);
 
 	const layerCFrame = (x: number, index: number): CFrame => new CFrame(x, CAKE_CENTER_HEIGHT + LAYER_HEIGHT * index, 0);
 
@@ -138,14 +140,12 @@ export function createCakeScene(): CakeScene {
 	};
 
 	const showCrown = (state: GameState): void => {
-		if (crownShown || state.positions.size() === 0) return;
-		crownShown = true;
-		const topIndex = state.positions.size() - 1;
-		const x = state.positions[topIndex] ?? 0;
+		if (state.score === 0) return;
+		const x = state.lastX;
 		const crownModel = createCrown(stack);
-		const target = new CFrame(x, LAYER_HEIGHT * state.positions.size(), 0);
+		const target = new CFrame(x, LAYER_HEIGHT * state.score, 0);
 		crownModel.PivotTo(target.mul(new CFrame(0, 4, 0)).mul(CFrame.Angles(0, 0, -0.3)));
-		playCue("crown", 0.45, 1.2);
+		cue("success");
 		animatePivot(crownModel, target, 0.56, () => {
 			if (crownModel.Parent) {
 				animatePivot(crownModel, target.mul(CFrame.Angles(0, 0, 0.08)), 0.16, () => {
@@ -153,52 +153,69 @@ export function createCakeScene(): CakeScene {
 				});
 			}
 		});
+		task.delay(3.5, () => {
+			if (crownModel.Parent) crownModel.Destroy();
+		});
 	};
 
 	const applyState = (incoming: GameState): void => {
 		guidesShouldShow = incoming.phase === "playing";
 		guides.Parent = stackVisible && guidesShouldShow ? root : undefined;
-		const newRound = incoming.round !== stateRound || incoming.theme !== stateTheme;
-		const shortened = incoming.positions.size() < renderedPositions.size();
-		if (newRound || shortened) resetStack();
-		const previousLength = renderedPositions.size();
+		if (incoming.round !== stateRound || incoming.score < renderedScore) resetStack();
+		if (incoming.theme !== stateTheme) {
+			for (const child of stage.GetChildren()) child.Destroy();
+			createStage(stage, incoming.theme);
+		}
+		const startLayer = incoming.score - incoming.positions.size();
+		for (const [layer, model] of settled) {
+			if (layer < startLayer) {
+				model.Destroy();
+				settled.delete(layer);
+			}
+		}
 		for (let index = 0; index < incoming.positions.size(); index += 1) {
 			const x = incoming.positions[index];
 			if (x === undefined) continue;
-			const oldModel = settled.get(index);
+			const layer = startLayer + index;
+			const oldModel = settled.get(layer);
 			if (oldModel) {
-				if (renderedPositions[index] !== x) oldModel.PivotTo(layerCFrame(x, index));
+				if (renderedPositions[index + (startLayer - (renderedScore - renderedPositions.size()))] !== x) oldModel.PivotTo(layerCFrame(x, layer));
 				continue;
 			}
-			const model = index === previousLength && activeModel ? activeModel : makeLayer(index, incoming.theme);
-			if (index === previousLength && activeModel) activeModel = undefined;
-			model.Name = `PlacedLayer${index + 1}`;
-			settled.set(index, model);
-			if (hasState && index === previousLength) {
-				settleLayer(model, index, x, incoming.verdict);
-				playCue("drop", 0.28, incoming.verdict === "perfect" ? 1.35 : 1.03);
-			} else model.PivotTo(layerCFrame(x, index));
+			const isNewTop = layer === incoming.score - 1;
+			const model = isNewTop && activeModel ? activeModel : makeLayer(layer, incoming.theme);
+			if (isNewTop && activeModel) activeModel = undefined;
+			model.Name = `PlacedLayer${layer + 1}`;
+			settled.set(layer, model);
+			if (hasState && isNewTop) {
+				settleLayer(model, layer, x, incoming.verdict);
+				cue("action");
+			} else model.PivotTo(layerCFrame(x, layer));
 		}
 		renderedPositions = [...incoming.positions];
+		renderedScore = incoming.score;
 		stateRound = incoming.round;
 		stateTheme = incoming.theme;
-		if (incoming.phase === "won") {
-			activeModel = undefined;
+		if (!progressionWasReady && incoming.progressionReady) crownCountShown = incoming.cakesCompleted;
+		else if (incoming.cakesCompleted > crownCountShown) {
+			crownCountShown = incoming.cakesCompleted;
 			showCrown(incoming);
-		} else if (incoming.phase === "lost" && lostRevision !== incoming.revision) {
+		}
+		progressionWasReady = incoming.progressionReady;
+		if (incoming.phase === "lost" && lostRevision !== incoming.revision) {
 			lostRevision = incoming.revision;
-			const index = incoming.positions.size();
+			const index = incoming.score;
 			let missed = activeModel;
 			if (!missed) missed = makeLayer(index, incoming.theme);
 			activeModel = undefined;
 			const tower: Model[] = [];
 			for (let layer = 0; layer < incoming.positions.size(); layer += 1) {
-				const placed = settled.get(layer);
+				const placed = settled.get(startLayer + layer);
 				if (placed) tower.push(placed);
 			}
 			tower.push(missed);
 			const positions = [...incoming.positions, incoming.lastX];
-			animatePivot(missed, layerCFrame(incoming.lastX, index), 0.2, () => collapseTower(effects, tower, positions, incoming.lastX, incoming.theme));
+			animatePivot(missed, layerCFrame(incoming.lastX, index), 0.2, () => collapseTower(effects, tower, positions, incoming.lastX, incoming.theme, startLayer));
 		}
 		hasState = true;
 	};
@@ -206,7 +223,7 @@ export function createCakeScene(): CakeScene {
 	const step = (state: GameState, now: number): number => {
 		const camera = Workspace.CurrentCamera;
 		const activeX = state.phase === "playing" ? movingX(state, now) : state.lastX;
-		const layerIndex = state.positions.size();
+		const layerIndex = state.score;
 		const landingHeight = CAKE_CENTER_HEIGHT + LAYER_HEIGHT * layerIndex;
 		const lift = math.max(3.5, 6.5 - layerIndex * 0.43);
 		const activeHeight = landingHeight + lift;
@@ -219,26 +236,25 @@ export function createCakeScene(): CakeScene {
 		for (let index = 0; index < verticalDots.size(); index += 1) {
 			const dot = verticalDots[index];
 			if (!dot) continue;
-			const y = index * 0.8;
+			const y = landingHeight + index * 0.8;
 			dot.Position = new Vector3(0, y, -3.4);
 			dot.Transparency = y <= activeHeight ? 0.55 : 1;
 		}
-		if (state.phase === "playing" && now >= state.start && state.positions.size() < MAX_LAYERS) {
-			if (!activeModel) activeModel = makeLayer(state.positions.size(), state.theme);
+		if (state.phase === "playing" && now >= state.start) {
+			if (!activeModel) activeModel = makeLayer(state.score, state.theme);
 			activeModel.Name = "SwingingCakeLayer";
 			activeModel.PivotTo(new CFrame(activeX, activeHeight, 0));
 		}
 		if (camera) {
 			const viewport = camera.ViewportSize;
 			const aspect = viewport.X / math.max(viewport.Y, 1);
-			const towerClearance = 20 + math.max(0, layerIndex - 4) * 0.9;
+			const towerClearance = 20 + math.min(state.positions.size(), MAX_VISIBLE_LAYERS) * 0.45;
 			const verticalSpan = math.max(towerClearance, 24 / math.max(aspect, 0.42));
 			camera.CameraType = Enum.CameraType.Scriptable;
-			const focusY = 4.5 + math.min(state.positions.size(), MAX_LAYERS) * 0.375;
-			const pitch = math.rad(4);
-			const distance = (16 - focusY) / math.tan(pitch);
+			const focusY = 4.5 + math.max(0, state.score - MAX_VISIBLE_LAYERS / 2) * LAYER_HEIGHT;
+			const distance = 42;
 			camera.FieldOfView = math.deg(2 * math.atan(verticalSpan / (2 * distance)));
-			camera.CFrame = CFrame.lookAt(new Vector3(0, 16, distance), new Vector3(0, focusY, 0));
+			camera.CFrame = CFrame.lookAt(new Vector3(0, focusY + 12, distance), new Vector3(0, focusY, 0));
 			camera.Focus = new CFrame(0, focusY, 0);
 		}
 		return activeX;
