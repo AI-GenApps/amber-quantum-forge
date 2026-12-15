@@ -6,7 +6,7 @@ title: Arcade Games Privacy Policy
 
 **Last updated: 2026-12-13**
 
-This policy covers five puzzle games by W3 Dev Private Limited for Android, iOS and web browsers:
+This policy covers six games by W3 Dev Private Limited for Android, iOS and web browsers:
 
 | Game | Package name | Published policy |
 |---|---|---|
@@ -15,6 +15,7 @@ This policy covers five puzzle games by W3 Dev Private Limited for Android, iOS 
 | Drop & Fuse | `app.w3dev.dropfuse` | https://mobile-games-backend.vercel.app/arcade/drop-fuse/privacy |
 | Merge Trails | `app.w3dev.mergetrails` | https://mobile-games-backend.vercel.app/arcade/merge-trails/privacy |
 | Element Forge | `app.w3dev.elementforge` | https://mobile-games-backend.vercel.app/arcade/element-forge/privacy |
+| Glimmerhorn (Crowd Cannon) | `app.w3dev.crowdcannon` | https://mobile-games-backend.vercel.app/arcade/crowd-cannon/privacy |
 
 <Note>
 Each game's store listing uses its own published policy URL from the table (the App Store privacy policy URL). The page of a game shows the same text with the game's name. Names are working names until the owner confirms the store names.
@@ -40,7 +41,7 @@ Only when you use the online features:
 | Sign-in provider (guest, Apple or Google), only if you save your profile | Lets the game show how your profile is saved |
 | Display name (up to 24 letters, digits, spaces or simple punctuation that you type; if you pick none the leaderboard shows "Player" and four digits) | Shown to other players on the daily leaderboard |
 | Cloud save: your progress in the game (for example best scores, unlocked levels and settings of the game) | Lets you continue on another device |
-| Daily results: the moves of a finished daily game, the score the server works out from them, the date and when it was sent | Ranks the daily leaderboard; the server plays the moves again to check them |
+| Daily results: the moves of a finished daily game (for a real-time game, your recorded controls), the score the server works out from them, the date and when it was sent | Ranks the daily leaderboard; the server plays the moves again to check them |
 | Standard server request data (IP address, time, route) | Kept in ordinary server logs of our host to run and protect the service. We do not use it to identify you |
 
 We do not collect your name, email address, location, contacts, photos, microphone or camera data, advertising id or device identifiers other than the account id above.
@@ -66,7 +67,7 @@ The Android app declares the `INTERNET` permission because the online features n
 
 ## Other players
 
-Other players see your display name, score, best tile and number of moves on the daily leaderboard. They do not see your account id. Choose a display name you are comfortable showing to strangers.
+Other players see your display name, score, best result (best tile or fastest win) and number of moves on the daily leaderboard. They do not see your account id. Choose a display name you are comfortable showing to strangers.
 
 ## Keeping and deleting data
 

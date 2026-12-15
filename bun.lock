@@ -820,6 +820,7 @@
         "@vercel/blob": "^2.0.0",
         "@web-games/arcade-contract": "workspace:*",
         "@web-games/chess-core": "workspace:*",
+        "@web-games/crowd-cannon-core": "workspace:*",
         "@web-games/drop-fuse-core": "workspace:*",
         "@web-games/element-forge-core": "workspace:*",
         "@web-games/hex-hive-core": "workspace:*",

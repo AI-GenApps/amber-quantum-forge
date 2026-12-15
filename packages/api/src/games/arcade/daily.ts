@@ -54,6 +54,9 @@ export async function submitDailyResult(args: {
   if (entry.dailyRequiresFinish && !replay.finished) {
     throw new ArcadeError("invalid_replay", "The game must be finished to be submitted");
   }
+  if (entry.dailyMinScore !== undefined && replay.score < entry.dailyMinScore) {
+    throw new ArcadeError("invalid_replay", "The run must be won to be submitted");
+  }
 
   const outcome = await store.submitDaily({
     uid,
