@@ -31,7 +31,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 30 | knife-toss | Knife Toss | 6 | RT | todo |
 | 31 | tug-of-war | Tug of War | 1 | RT | smoke passed |
 | 33 | tic-tac-toe | Tic Tac Toe | 1 | GT | smoke passed |
-| 34 | palm-slap | Palm Slap | 4 | RT | todo |
+| 34 | palm-slap | Palm Slap | 4 | RT | smoke passed |
 | 35 | pair-flip | Pair Flip | 1 | CD | smoke passed |
 | 36 | pool-8 | Pool 8 | 10 | AS | todo |
 | 37 | rock-paper-scissors | Rock Paper Scissors | 1 | RT | smoke passed |
@@ -39,12 +39,12 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 39 | circuit-cars | Circuit Cars | 10 | RP | todo |
 | 40 | tank-duel | Tank Duel | 9 | RP | todo |
 | 41 | shield-fleet | Shield Fleet | 8 | RP | todo |
-| 42 | sushi-snatch | Sushi Snatch | 4 | RT | todo |
-| 43 | mole-pop | Mole Pop | 4 | RT | todo |
+| 42 | sushi-snatch | Sushi Snatch | 4 | RT | smoke passed |
+| 43 | mole-pop | Mole Pop | 4 | RT | smoke passed |
 | 44 | bamboo-slice | Bamboo Slice | 7 | AS | todo |
 | 45 | checkers | Checkers | 2 | GT | smoke passed |
 | 46 | crab-volley | Crab Volley | 8 | RP | todo |
-| 47 | gem-snatch | Gem Snatch | 4 | RT | todo |
+| 47 | gem-snatch | Gem Snatch | 4 | RT | smoke passed |
 | 48 | cop-and-robber | Cop and Robber | 9 | RP | todo |
 | 49 | rocket-barrage | Rocket Barrage | 7 | AS | todo |
 | 50 | bow-rush | Bow Rush | 6 | RT | todo |
@@ -67,19 +67,19 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 67 | snakes-ladders | Snakes & Ladders | 1 | CD | smoke passed |
 | 68 | sling-puck | Sling Puck | 7 | AS | todo |
 | 69 | wheelie | Wheelie | 5 | RT | todo |
-| 70 | gobble-gators | Gobble Gators | 4 | RT | todo |
-| 72 | sumo-tap | Sumo Tap | 4 | RT | todo |
+| 70 | gobble-gators | Gobble Gators | 4 | RT | smoke passed |
+| 72 | sumo-tap | Sumo Tap | 4 | RT | smoke passed |
 | 73 | air-hockey | Air Hockey | 1 | RP | smoke passed |
 | 74 | chess | Chess | 2 | GT | smoke passed |
 | 75 | mini-golf | Mini Golf | 7 | AS | todo |
-| 76 | splat-race | Splat Race | 4 | RT | todo |
+| 76 | splat-race | Splat Race | 4 | RT | smoke passed |
 | 77 | reel-race | Reel Race | 5 | RT | todo |
 | 78 | castle-smash | Castle Smash | 6 | RT | todo |
 | 79 | ten-pin-bowling | Ten Pin Bowling | 7 | AS | todo |
 | 80 | cheese-dash | Cheese Dash | 5 | RT | todo |
 | 81 | topping-memory | Topping Memory | 3 | OT | smoke passed |
 | 82 | spike-flap | Spike Flap | 5 | RT | todo |
-| 83 | hot-potato | Hot Potato | 4 | RT | todo |
+| 83 | hot-potato | Hot Potato | 4 | RT | smoke passed |
 | 84 | dots-and-boxes | Dots and Boxes | 2 | GT | smoke passed |
 | 85 | flow-hoops | Flow Hoops | 9 | RP | todo |
 | 86 | carrom | Carrom | 10 | AS | todo |
@@ -99,12 +99,12 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 102 | table-tennis | Table Tennis | 9 | RP | todo |
 | 103 | four-in-a-row | Four in a Row | 1 | GT | smoke passed |
 | 104 | bumper-arena | Bumper Arena | 9 | RP | todo |
-| 105 | cash-grab | Cash Grab | 4 | RT | todo |
+| 105 | cash-grab | Cash Grab | 4 | RT | smoke passed |
 | 106 | pinball-duel | Pinball Duel | 10 | RP | todo |
 | 107 | star-catcher | Star Catcher | 8 | RP | todo |
 | 108 | mini-soccer | Mini Soccer | 10 | RP | todo |
 | 109 | beat-match | Beat Match | 6 | RT | todo |
-| 110 | fruit-slash | Fruit Slash | 4 | RT | todo |
+| 110 | fruit-slash | Fruit Slash | 4 | RT | smoke passed |
 | 111 | beach-ball | Beach Ball | 9 | RP | todo |
 | 112 | hoops-duel | Hoops Duel | 10 | RP | todo |
 | 113 | blade-toss | Blade Toss | 10 | RP | todo |
@@ -170,3 +170,26 @@ Same columns and terms as the batch 1 table. Smoke = `e2e/batch-03.spec.ts` (dri
 Smoke run (fix round 1, one run of the whole spec): 20 of 20 passed in 15.5 minutes. The "60 s" rows ran to the time limit with the game still healthy and moving (46 to 76 different states seen): the long-match games (Backgammon, Card Chase, Dice Sheet and Shut the Box vs Bot, Shut the Box vs Friend) need more moves than fit in a minute at the touch rate. The unit and render tests cover the full result paths. Registered games sit under their archetype tab: Cards & dice gains 5 games (7 in all), Reaction gains 2 (6 in all), and Other lists 3. The catalog now holds 30 games.
 
 Defect fixed in fix round 1: Animal Quiz could not be played by touch. `useCardTaps` rebuilt its gesture sink on every render (the callback was a fresh arrow each time), so a re-render while the finger was down made the new sink forget the finger and drop the lift: no card was ever selected and Confirm stayed disabled. The sink now reads the layout and the callback through a ref and only `enabled` rebuilds it (B03-4 in `decisions.md`; new test `useCardTaps.test.tsx`, which fails without the fix). The first B4 smoke had called this game passing because it only counted taps sent; the spec now measures state change (B03-5). With the fix Animal Quiz plays to a result in both modes.
+
+## Batch 4 detail (B4, 2026-12-14)
+
+Same columns and terms as the batch 1 table. Smoke = `e2e/batch-04.spec.ts` (drivers in `e2e/batch-04/`): both modes at 390x844 with scripted per-seat touch, no console error, page error or outside request, at least 3 different states reported through the match's data attributes, and the game's own score readout (points, grabs, passes, painted cells, banked value) above zero at some point (`best-score=` in the log, B04-4). Evidence: `.agents/resources/2026-12-14/two-player-pack/b04/B4/` (`batch-04-playwright.txt`, `screenshots/`). #105 Cash Grab needs 4 touch points; every other game of the batch needs 2.
+
+| id | game | arch | rules | core | view | registered | smoke vs Friend | smoke vs Bot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 34 | Palm Slap | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 42 | Sushi Snatch | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 43 | Mole Pop | RT | yes | yes | yes | yes | pass (60 s) | pass (result) |
+| 47 | Gem Snatch | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 70 | Gobble Gators | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 72 | Sumo Tap | RT | yes | yes | yes | yes | pass (60 s, bout 2 of the match under way) | pass (result) |
+| 76 | Splat Race | RT | yes | yes | yes | yes | pass (60 s, round 2 under way) | pass (60 s, round 2 under way) |
+| 83 | Hot Potato | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 105 | Cash Grab | RT | yes | yes | yes | yes | pass (60 s, round 2 under way) | pass (60 s, round 2 under way) |
+| 110 | Fruit Slash | RT | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+
+Smoke run: 20 of 20 passed in 17.7 minutes (`B4/batch-04-playwright.txt`). Eight runs reached a result screen only on the time limit ("60 s"): Mole Pop vs Friend (first to 30 needs more than a minute at this tap rate), Sumo Tap vs Friend (three bouts of about 15 s with the scripted push alternating), Splat Race (a round is 45 s, a match up to three), Cash Grab (30 s rounds, best of three) and Fruit Slash (first to 10 with only the fruit icons scoring, and about a third of the icons are fruit). The game was healthy and scoring in each (the `best-score=` and `states=` figures are in the log). The unit and render tests of each game cover its full result paths.
+
+Defects found: none in a game folder. The first run of the Palm Slap driver misread which seat was the attacker (it assumed document order); that was a driver error, fixed in the driver. #34 Palm Slap is dominated by the first attacker (seat 1 wins about 74% in bot-vs-bot): the rematch swaps the first attacker (B04-8, pinned by `test/palm-slap-rematch.test.ts`); no rules change was made.
+
+Registered games sit under the Reaction tab, which now lists 16 games (the catalog holds 40).

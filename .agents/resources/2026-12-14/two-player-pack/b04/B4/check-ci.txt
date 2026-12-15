@@ -1,0 +1,385 @@
+$ biome check .
+scripts/games/merge-relay-deploy-workflow.test.ts:14:18 lint/complexity/useIndexOf  FIXABLE  ━━━━━━━━━━
+
+  i Prefer Array#indexOf() over Array#findIndex() when looking for the index of an item.
+  
+    13 │ test("deployment secrets are referenced only inside the deploy job", () => {
+  > 14 │   const jobsAt = lines.findIndex((line) => line === "jobs:");
+       │                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    15 │   const secretLines = lines
+    16 │     .map((line, index) => ({ line, index }))
+  
+  i This callback only tests for equality against a single value. This value can be passed directly to indexOf() instead.
+  
+  i Unsafe fix: Replace Array#findIndex() with Array#indexOf()
+  
+    12 12 │   
+    13 13 │   test("deployment secrets are referenced only inside the deploy job", () => {
+    14    │ - ··const·jobsAt·=·lines.findIndex((line)·=>·line·===·"jobs:");
+       14 │ + ··const·jobsAt·=·lines.indexOf("jobs:");
+    15 15 │     const secretLines = lines
+    16 16 │       .map((line, index) => ({ line, index }))
+  
+
+apps-games/drop-fuse/src/art/slots.ts:44:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━━━
+
+  ! This variable bundledArtUrls is unused.
+  
+    42 │ export const tileSlot = (tier: number): SlotId => `tile-${tier}`;
+    43 │ 
+  > 44 │ const bundledArtUrls = (): string[] => [...byFile.values()];
+       │       ^^^^^^^^^^^^^^
+    45 │ 
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend bundledArtUrls with an underscore.
+  
+    42 42 │   export const tileSlot = (tier: number): SlotId => `tile-${tier}`;
+    43 43 │   
+    44    │ - const·bundledArtUrls·=·():·string[]·=>·[...byFile.values()];
+       44 │ + const·_bundledArtUrls·=·():·string[]·=>·[...byFile.values()];
+    45 45 │   
+  
+
+apps-games/drop-fuse/src/board/tiers.ts:21:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━
+
+  ! This variable clampTier is unused.
+  
+    19 │ export const tierName = (tier: number): string => TIER_NAMES[tier - 1] ?? `Tier ${tier}`;
+    20 │ 
+  > 21 │ const clampTier = (tier: number): number => Math.min(MAX_TIER, Math.max(1, Math.round(tier)));
+       │       ^^^^^^^^^
+    22 │ 
+    23 │ export { WIN_TIER };
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend clampTier with an underscore.
+  
+    19 19 │   export const tierName = (tier: number): string => TIER_NAMES[tier - 1] ?? `Tier ${tier}`;
+    20 20 │   
+    21    │ - const·clampTier·=·(tier:·number):·number·=>·Math.min(MAX_TIER,·Math.max(1,·Math.round(tier)));
+       21 │ + const·_clampTier·=·(tier:·number):·number·=>·Math.min(MAX_TIER,·Math.max(1,·Math.round(tier)));
+    22 22 │   
+    23 23 │   export { WIN_TIER };
+  
+
+apps-games/drop-fuse/src/board/timeline.ts:222:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━
+
+  ! This variable isBoardColumn is unused.
+  
+    220 │ };
+    221 │ 
+  > 222 │ const isBoardColumn = (column: number): boolean =>
+        │       ^^^^^^^^^^^^^
+    223 │   Number.isInteger(column) && column >= 0 && column < COLS;
+    224 │ 
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend isBoardColumn with an underscore.
+  
+    220 220 │   };
+    221 221 │   
+    222     │ - const·isBoardColumn·=·(column:·number):·boolean·=>
+        222 │ + const·_isBoardColumn·=·(column:·number):·boolean·=>
+    223 223 │     Number.isInteger(column) && column >= 0 && column < COLS;
+    224 224 │   
+  
+
+apps-games/drop-fuse/src/brand.ts:4:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━━━━━━━━
+
+  ! This variable GAME_ACCENT is unused.
+  
+    2 │ export const GAME_TITLE = "Drop & Fuse";
+    3 │ export const GAME_TAGLINE = "Drop tiles, fuse chains, chase combos";
+  > 4 │ const GAME_ACCENT = "#9B6BFF";
+      │       ^^^^^^^^^^^
+    5 │ export const GAME_BACKGROUND = "#1F1236";
+    6 │ 
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend GAME_ACCENT with an underscore.
+  
+    2 2 │   export const GAME_TITLE = "Drop & Fuse";
+    3 3 │   export const GAME_TAGLINE = "Drop tiles, fuse chains, chase combos";
+    4   │ - const·GAME_ACCENT·=·"#9B6BFF";
+      4 │ + const·_GAME_ACCENT·=·"#9B6BFF";
+    5 5 │   export const GAME_BACKGROUND = "#1F1236";
+    6 6 │   
+  
+
+apps-games/drop-fuse/src/howto/steps.ts:3:11 lint/correctness/noUnusedVariables ━━━━━━━━━━━━━━━━━━━━
+
+  ! This interface HowToStep is unused.
+  
+    1 │ import type { DiagramPart } from "./Diagram";
+    2 │ 
+  > 3 │ interface HowToStep {
+      │           ^^^^^^^^^
+    4 │   readonly title: string;
+    5 │   readonly body: string;
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+
+apps-games/element-forge/src/app/routes.ts:14:6 lint/correctness/noUnusedVariables ━━━━━━━━━━━━━━━━━
+
+  ! This type alias RouteName is unused.
+  
+    12 │ };
+    13 │ 
+  > 14 │ type RouteName = keyof Routes;
+       │      ^^^^^^^^^
+    15 │ 
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+
+apps-games/element-forge/src/art/slots.ts:48:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━
+
+  ! This variable bundledArtUrls is unused.
+  
+    47 │ /** Every bundled art url, for preloading at boot. */
+  > 48 │ const bundledArtUrls = (): string[] => [...urlByFile.values()];
+       │       ^^^^^^^^^^^^^^
+    49 │ 
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend bundledArtUrls with an underscore.
+  
+    46 46 │   
+    47 47 │   /** Every bundled art url, for preloading at boot. */
+    48    │ - const·bundledArtUrls·=·():·string[]·=>·[...urlByFile.values()];
+       48 │ + const·_bundledArtUrls·=·():·string[]·=>·[...urlByFile.values()];
+    49 49 │   
+  
+
+apps-games/element-forge/src/brand.ts:4:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━━━━
+
+  ! This variable GAME_ACCENT is unused.
+  
+    2 │ export const GAME_TITLE = "Element Forge";
+    3 │ export const GAME_TAGLINE = "Twelve materials, one Forge Heart";
+  > 4 │ const GAME_ACCENT = "#FF7A45";
+      │       ^^^^^^^^^^^
+    5 │ export const GAME_BACKGROUND = "#1E1B1A";
+    6 │ 
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend GAME_ACCENT with an underscore.
+  
+    2 2 │   export const GAME_TITLE = "Element Forge";
+    3 3 │   export const GAME_TAGLINE = "Twelve materials, one Forge Heart";
+    4   │ - const·GAME_ACCENT·=·"#FF7A45";
+      4 │ + const·_GAME_ACCENT·=·"#FF7A45";
+    5 5 │   export const GAME_BACKGROUND = "#1E1B1A";
+    6 6 │   
+  
+
+apps-games/hex-hive/src/app/routes.ts:13:6 lint/correctness/noUnusedVariables ━━━━━━━━━━━━━━━━━━━━━━
+
+  ! This type alias RouteName is unused.
+  
+    11 │ };
+    12 │ 
+  > 13 │ type RouteName = keyof Routes;
+       │      ^^^^^^^^^
+    14 │ 
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+
+apps-games/hex-hive/src/brand.ts:4:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━━━━━━━━━
+
+  ! This variable GAME_ACCENT is unused.
+  
+    2 │ export const GAME_TITLE = "Hex Hive";
+    3 │ export const GAME_TAGLINE = "Merge honeycomb tiles in six directions";
+  > 4 │ const GAME_ACCENT = "#F2B233";
+      │       ^^^^^^^^^^^
+    5 │ export const GAME_BACKGROUND = "#2B1A06";
+    6 │ 
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend GAME_ACCENT with an underscore.
+  
+    2 2 │   export const GAME_TITLE = "Hex Hive";
+    3 3 │   export const GAME_TAGLINE = "Merge honeycomb tiles in six directions";
+    4   │ - const·GAME_ACCENT·=·"#F2B233";
+      4 │ + const·_GAME_ACCENT·=·"#F2B233";
+    5 5 │   export const GAME_BACKGROUND = "#2B1A06";
+    6 6 │   
+  
+
+apps-games/hex-hive/src/game/session.ts:295:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━
+
+  ! This variable UNDOS_PER_GAME is unused.
+  
+    293 │ };
+    294 │ 
+  > 295 │ const UNDOS_PER_GAME = UNDO_LIMIT;
+        │       ^^^^^^^^^^^^^^
+    296 │ 
+    297 │ /** The move itself first (merge pitched by the highest tier merged, else a slide), then what it caused. */
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend UNDOS_PER_GAME with an underscore.
+  
+    293 293 │   };
+    294 294 │   
+    295     │ - const·UNDOS_PER_GAME·=·UNDO_LIMIT;
+        295 │ + const·_UNDOS_PER_GAME·=·UNDO_LIMIT;
+    296 296 │   
+    297 297 │   /** The move itself first (merge pitched by the highest tier merged, else a slide), then what it caused. */
+  
+
+apps-games/merge-trails/src/board/labels.ts:18:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━
+
+  ! This variable boardSummary is unused.
+  
+    17 │ /** The whole board as one sentence, for the board's own label. */
+  > 18 │ const boardSummary = (cells: readonly number[], size: number): string => {
+       │       ^^^^^^^^^^^^
+    19 │   const parts = cells.flatMap((cell, index) =>
+    20 │     cell === EMPTY ? [] : [cellLabel(cell, index, size)],
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend boardSummary with an underscore.
+  
+    16 16 │   
+    17 17 │   /** The whole board as one sentence, for the board's own label. */
+    18    │ - const·boardSummary·=·(cells:·readonly·number[],·size:·number):·string·=>·{
+       18 │ + const·_boardSummary·=·(cells:·readonly·number[],·size:·number):·string·=>·{
+    19 19 │     const parts = cells.flatMap((cell, index) =>
+    20 20 │       cell === EMPTY ? [] : [cellLabel(cell, index, size)],
+  
+
+apps-games/merge-trails/src/board/timings.ts:3:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━
+
+  ! This variable POP_MS is unused.
+  
+    1 │ /** Milliseconds of the board animations; the CSS uses the same numbers through custom properties. */
+    2 │ const SLIDE_MS = 130;
+  > 3 │ const POP_MS = 220;
+      │       ^^^^^^
+    4 │ export const GHOST_MS = SLIDE_MS + 40;
+    5 │ export const EFFECT_MS = 760;
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend POP_MS with an underscore.
+  
+    1 1 │   /** Milliseconds of the board animations; the CSS uses the same numbers through custom properties. */
+    2 2 │   const SLIDE_MS = 130;
+    3   │ - const·POP_MS·=·220;
+      3 │ + const·_POP_MS·=·220;
+    4 4 │   export const GHOST_MS = SLIDE_MS + 40;
+    5 5 │   export const EFFECT_MS = 760;
+  
+
+apps-games/merge-trails/src/brand.ts:4:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━━━━━
+
+  ! This variable GAME_ACCENT is unused.
+  
+    2 │ export const GAME_TITLE = "Merge Trails";
+    3 │ export const GAME_TAGLINE = "Forty merge puzzles across ice, stone, and locks";
+  > 4 │ const GAME_ACCENT = "#5CCB7A";
+      │       ^^^^^^^^^^^
+    5 │ export const GAME_BACKGROUND = "#12281E";
+    6 │ 
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend GAME_ACCENT with an underscore.
+  
+    2 2 │   export const GAME_TITLE = "Merge Trails";
+    3 3 │   export const GAME_TAGLINE = "Forty merge puzzles across ice, stone, and locks";
+    4   │ - const·GAME_ACCENT·=·"#5CCB7A";
+      4 │ + const·_GAME_ACCENT·=·"#5CCB7A";
+    5 5 │   export const GAME_BACKGROUND = "#12281E";
+    6 6 │   
+  
+
+apps-games/merge-trails/src/game/open.ts:25:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━
+
+  ! This variable optionsFor is unused.
+  
+    24 │ /** Options of a fresh game of the given kind. */
+  > 25 │ const optionsFor = (params: GameParams): Options | null => {
+       │       ^^^^^^^^^^
+    26 │   if (params.kind === "level") return { mode: "level", level: params.level };
+    27 │   if (params.kind === "endless") return { mode: "endless", size: params.size };
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend optionsFor with an underscore.
+  
+    23 23 │   
+    24 24 │   /** Options of a fresh game of the given kind. */
+    25    │ - const·optionsFor·=·(params:·GameParams):·Options·|·null·=>·{
+       25 │ + const·_optionsFor·=·(params:·GameParams):·Options·|·null·=>·{
+    26 26 │     if (params.kind === "level") return { mode: "level", level: params.level };
+    27 27 │     if (params.kind === "endless") return { mode: "endless", size: params.size };
+  
+
+apps-games/tide-tiles/src/a11y/labels.ts:65:7 lint/correctness/noUnusedVariables  FIXABLE  ━━━━━━━━━━
+
+  ! This variable isBigMerge is unused.
+  
+    63 │ };
+    64 │ 
+  > 65 │ const isBigMerge = (tier: number): boolean => tier >= RECEDE_TIER;
+       │       ^^^^^^^^^^
+    66 │ 
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+  i Unsafe fix: If this is intentional, prepend isBigMerge with an underscore.
+  
+    63 63 │   };
+    64 64 │   
+    65    │ - const·isBigMerge·=·(tier:·number):·boolean·=>·tier·>=·RECEDE_TIER;
+       65 │ + const·_isBigMerge·=·(tier:·number):·boolean·=>·tier·>=·RECEDE_TIER;
+    66 66 │   
+  
+
+apps-games/tide-tiles/src/app/routes.ts:21:6 lint/correctness/noUnusedVariables ━━━━━━━━━━━━━━━━━━━━
+
+  ! This type alias RouteName is unused.
+  
+    19 │ };
+    20 │ 
+  > 21 │ type RouteName = keyof Routes;
+       │      ^^^^^^^^^
+    22 │ 
+  
+  i Unused variables are often the result of typos, incomplete refactors, or other sources of bugs.
+  
+
+apps-games/tide-tiles/src/theme/styles.ts:1:19 lint/correctness/noUnusedImports  FIXABLE  ━━━━━━━━━━
+
+  ! Several of these imports are unused.
+  
+  > 1 │ import { baseCss, HIT_SELECTOR } from "./styles-base";
+      │                   ^^^^^^^^^^^^
+    2 │ import { boardCss } from "./styles-board";
+    3 │ import { gameCss as gameLayoutCss } from "./styles-game";
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+    1 │ import·{·baseCss,·HIT_SELECTOR·}·from·"./styles-base";
+      │                   -------------                       
+
+Checked 4701 files in 1283ms. No fixes applied.
+Found 18 warnings.
+Found 1 info.
