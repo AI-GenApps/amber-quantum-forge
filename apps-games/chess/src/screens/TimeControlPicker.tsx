@@ -24,7 +24,7 @@ const GROUPS = [
 ] as const;
 
 /** Pass and Play only: a second control so Black gets other minutes and increment than White. */
-export interface SeparateClocks {
+interface SeparateClocks {
   readonly separate: boolean;
   readonly onSeparate: (value: boolean) => void;
   readonly black: TimeControl;

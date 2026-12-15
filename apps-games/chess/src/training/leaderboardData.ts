@@ -12,7 +12,7 @@ export type BoardState =
   | { readonly status: "unavailable" };
 
 /** How many rows the board shows. */
-export const BOARD_SIZE = 50;
+const BOARD_SIZE = 50;
 
 /**
  * Loads one day's board. A result still waiting in the queue goes out first, so the player's own

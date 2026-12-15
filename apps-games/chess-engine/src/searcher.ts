@@ -7,14 +7,14 @@ import { TranspositionTable } from "./tt";
 import { BLACK } from "./types";
 import { yieldNow } from "./yield";
 
-export interface Budget {
+interface Budget {
   softMs: number;
   hardMs: number;
 }
 
 const OVERHEAD_MS = 8;
 
-export const budgetFor = (limits: SearchLimits, side: number): Budget => {
+const budgetFor = (limits: SearchLimits, side: number): Budget => {
   if (limits.infinite)
     return { softMs: Number.POSITIVE_INFINITY, hardMs: Number.POSITIVE_INFINITY };
   if (limits.movetime !== undefined) {

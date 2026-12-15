@@ -1,6 +1,9 @@
 {
   "$schema": "./node_modules/knip/schema.json",
   "workspaces": {
+    ".": {
+      "entry": ["scripts/**/*.test.ts"]
+    },
     "apps-games/city-drive": {
       "entry": [
         "src/main.ts",
@@ -235,6 +238,18 @@
     "apps-games/chess-core": {
       "entry": ["src/index.ts", "vitest.config.ts", "test/**"],
       "project": ["src/**", "test/**"]
+    },
+    "apps-games/chess-engine": {
+      "entry": [
+        "src/index.ts",
+        "src/worker.ts",
+        "src/cli.ts",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "scripts/*.ts",
+        "test/**"
+      ],
+      "project": ["src/**", "scripts/**", "test/**"]
     },
     "apps-games/solitaire": {
       "entry": [

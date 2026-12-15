@@ -1,6 +1,5 @@
 import { MATE_BOUND } from "./types";
 
-export const BOUND_NONE = 0;
 export const BOUND_UPPER = 1;
 export const BOUND_LOWER = 2;
 export const BOUND_EXACT = 3;

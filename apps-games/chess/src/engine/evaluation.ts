@@ -4,7 +4,7 @@ import { t } from "../strings";
 import type { EngineSnapshot } from "./engineClient";
 import { formatScore, type Score, winPercent } from "./score";
 
-export type EvalKind = "live" | "waiting" | "result" | "unavailable";
+type EvalKind = "live" | "waiting" | "result" | "unavailable";
 
 /** What the bar shows: White's win chance in percent, the label and the accessible text. */
 export interface EvalDisplay {

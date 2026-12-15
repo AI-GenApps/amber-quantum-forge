@@ -24,9 +24,6 @@ export const adopt = (app: Mounted): Mounted => {
   return app;
 };
 
-/** Unmounts the app now, e.g. before a second one opens in the same test. */
-export const resetApp = unmountAccountApp;
-
 export const open = async (
   route: RouteSpec,
   setup: (world: World) => void = () => undefined,

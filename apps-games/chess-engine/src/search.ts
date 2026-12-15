@@ -28,7 +28,7 @@ for (let depth = 1; depth < 64; depth++) {
 
 const VICTIM_VALUE = [0, 100, 320, 330, 500, 900, 0, 0] as const;
 
-export const quiescence = (
+const quiescence = (
   s: SearchState,
   alphaIn: number,
   beta: number,
@@ -201,12 +201,6 @@ export const canNullMove = (
 export const nullReduction = (s: SearchState, depth: number, beta: number, ply: number): number =>
   3 + (depth >> 2) + Math.min(2, (((s.staticEval[ply] as number) - beta) / 190) | 0);
 
-export interface MoveContext {
-  move: number;
-  isQuiet: boolean;
-  isBad: boolean;
-}
-
 // Skip decisions made before the move is played: late-move pruning and futility.
 export const prunes = (
   s: SearchState,
@@ -230,7 +224,7 @@ export const prunes = (
   return false;
 };
 
-export const isImproving = (s: SearchState, ply: number): boolean =>
+const isImproving = (s: SearchState, ply: number): boolean =>
   ply >= 2 &&
   (s.staticEval[ply - 2] as number) !== NO_EVAL &&
   (s.staticEval[ply] as number) !== NO_EVAL &&
@@ -254,8 +248,6 @@ export const reduction = (
   else if (h < -3000) r++;
   return Math.max(0, Math.min(r, newDepth - 1));
 };
-
-export const isCapture = (move: number): boolean => (move & F_CAPTURE) !== 0;
 
 // Plain recursive search used below the sliced part of the tree. It never yields, so a subtree
 // finishes within a millisecond or two and the caller can still honour stop.

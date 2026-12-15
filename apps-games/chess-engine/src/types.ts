@@ -4,7 +4,6 @@
 
 export const WHITE = 0;
 export const BLACK = 1;
-export type Side = 0 | 1;
 
 export const PAWN = 1;
 export const KNIGHT = 2;
@@ -20,10 +19,6 @@ export const F_EP = 1 << 18;
 export const F_DOUBLE = 1 << 19;
 export const F_CASTLE = 1 << 20;
 
-export const NO_MOVE = 0;
-
-export const moveFrom = (move: number): number => move & 127;
-export const moveTo = (move: number): number => (move >> 7) & 127;
 export const movePromo = (move: number): number => (move >> 14) & 7;
 export const makeMove = (from: number, to: number, promo = 0, flags = 0): number =>
   from | (to << 7) | (promo << 14) | flags;
@@ -41,13 +36,6 @@ export const ROOK_DIRS = [1, -1, 16, -16] as const;
 
 export const squareName = (square: number): string =>
   String.fromCharCode(97 + (square & 7)) + String((square >> 4) + 1);
-
-export const parseSquareName = (text: string): number => {
-  const file = text.charCodeAt(0) - 97;
-  const rank = text.charCodeAt(1) - 49;
-  if (text.length < 2 || file < 0 || file > 7 || rank < 0 || rank > 7) return -1;
-  return rank * 16 + file;
-};
 
 const PROMO_LETTERS = " pnbrqk";
 

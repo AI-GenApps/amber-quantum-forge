@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { PlayerStore } from "./store";
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-export const DEFAULT_BASE_URL = "https://mobile-games-backend.vercel.app";
+const DEFAULT_BASE_URL = "https://mobile-games-backend.vercel.app";
 const GOOGLE_SERVICES_PATH = join(
   REPO_ROOT,
   "apps-native/games/ludo/android/app/google-services.json",
@@ -19,7 +19,7 @@ export interface ExecResult {
   stderr: string;
 }
 
-export interface ExecOptions {
+interface ExecOptions {
   env?: Record<string, string | undefined>;
   cwd?: string;
   /** Stream the child's output to our stdout/stderr (long builds). */
@@ -41,7 +41,7 @@ export interface Ctx {
   exec: (command: string, args: string[], options?: ExecOptions) => Promise<ExecResult>;
 }
 
-export function readFirebaseApiKey(): string {
+function readFirebaseApiKey(): string {
   let parsed: unknown;
   try {
     parsed = JSON.parse(readFileSync(GOOGLE_SERVICES_PATH, "utf8"));
@@ -56,11 +56,7 @@ export function readFirebaseApiKey(): string {
   return key;
 }
 
-export function realExec(
-  command: string,
-  args: string[],
-  options: ExecOptions = {},
-): Promise<ExecResult> {
+function realExec(command: string, args: string[], options: ExecOptions = {}): Promise<ExecResult> {
   return new Promise((resolvePromise, reject) => {
     const child = spawn(command, args, {
       cwd: options.cwd,

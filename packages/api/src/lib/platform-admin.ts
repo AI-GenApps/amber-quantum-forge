@@ -15,10 +15,10 @@ import { getFirebaseAuth, hasFirebaseAdminConfig } from "../firebase/admin";
  * cached for at most 60s per uid.
  */
 
-export const PLATFORM_ADMIN_CACHE_TTL_MS = 60_000;
+const PLATFORM_ADMIN_CACHE_TTL_MS = 60_000;
 const MAX_CACHE_ENTRIES = 512;
 
-export type ClaimsLookup = (uid: string) => Promise<Record<string, unknown> | null>;
+type ClaimsLookup = (uid: string) => Promise<Record<string, unknown> | null>;
 
 async function lookupFirebaseCustomClaims(uid: string): Promise<Record<string, unknown> | null> {
   if (!hasFirebaseAdminConfig()) return null;

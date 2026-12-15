@@ -261,7 +261,7 @@ export interface ChessTrainingResultWire {
   createdAt: string;
 }
 
-export interface ChessTrainingEntryWire {
+interface ChessTrainingEntryWire {
   rank: number;
   nickname: string;
   accuracy: number;

@@ -49,17 +49,17 @@ const readSquares = (value: unknown, ranks: readonly number[]): string[] => {
   return [...squares].sort((a, b) => a - b).map(squareName);
 };
 
-export const readHandicap = (value: unknown): HandicapRemoved => {
+const readHandicap = (value: unknown): HandicapRemoved => {
   const input = asObject(value);
   return { white: readSquares(input.white, [0, 1]), black: readSquares(input.black, [6, 7]) };
 };
 
-export const readChess960Id = (value: unknown): number | "random" => {
+const readChess960Id = (value: unknown): number | "random" => {
   const id = readInt(value, -1, 0, CHESS960_COUNT - 1);
   return id < 0 ? "random" : id;
 };
 
-export const readPassConfig = (value: unknown): PassConfig => {
+const readPassConfig = (value: unknown): PassConfig => {
   const input = asObject(value);
   const startMode = readStartMode(input.startMode);
   return {

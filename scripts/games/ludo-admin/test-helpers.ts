@@ -5,7 +5,7 @@ import type { WireMatchState } from "./api";
 import type { Ctx, ExecResult } from "./context";
 import { PlayerStore, type StoredPlayer } from "./store";
 
-export interface Call {
+interface Call {
   method: string;
   url: string;
   headers: Record<string, string>;
@@ -13,7 +13,7 @@ export interface Call {
   rawBody?: string;
 }
 
-export interface MockReply {
+interface MockReply {
   status?: number;
   json?: unknown;
 }

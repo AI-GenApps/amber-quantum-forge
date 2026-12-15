@@ -20,9 +20,9 @@ import { type LudoMatchRow, type LudoStore, ludoSeatedMatchesScope } from "./sto
 import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
 
 /** Match statuses a player can still get back into. */
-export const LUDO_RESUMABLE_STATUSES = ["waiting", "active"] as const;
+const LUDO_RESUMABLE_STATUSES = ["waiting", "active"] as const;
 
-export interface LudoActiveMatchSeat {
+interface LudoActiveMatchSeat {
   seat: number;
   isBot: boolean;
   displayName: string | null;
@@ -100,7 +100,7 @@ export async function listActiveMatches(
 }
 
 /** Wire (snake_case) shape of one summary. */
-export function activeMatchToWire(summary: LudoActiveMatchSummary) {
+function activeMatchToWire(summary: LudoActiveMatchSummary) {
   return {
     match_id: summary.matchId,
     mode: summary.mode,

@@ -30,7 +30,7 @@ export const TEST_PLAYER_UID_PREFIX = "chess-test:";
 const SYNTHETIC_EMAIL_DOMAIN = "@firebase-uid.invalid";
 
 /** The placeholder email stored for an email-less Firebase uid. */
-export function syntheticEmailForUid(uid: string): string {
+function syntheticEmailForUid(uid: string): string {
   return `${uid}${SYNTHETIC_EMAIL_DOMAIN}`;
 }
 

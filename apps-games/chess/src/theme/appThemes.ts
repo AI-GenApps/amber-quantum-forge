@@ -3,7 +3,6 @@ import {
   APP_THEME_IDS,
   type AppTheme,
   type AppThemeId,
-  type BackdropTint,
   type ThemeGameColors,
   type ThemeTypography,
 } from "./appThemeTypes";
@@ -14,7 +13,6 @@ export {
   APP_THEME_IDS,
   type AppTheme,
   type AppThemeId,
-  type BackdropTint,
   type ThemeGameColors,
   type ThemeTypography,
 };

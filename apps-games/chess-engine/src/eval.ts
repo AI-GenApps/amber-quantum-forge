@@ -48,7 +48,7 @@ const fileCount = new Int8Array(32);
 const fileLow = new Int8Array(32).fill(8);
 const fileHigh = new Int8Array(32).fill(-1);
 
-export interface EvalTerms {
+interface EvalTerms {
   mg: number;
   eg: number;
 }

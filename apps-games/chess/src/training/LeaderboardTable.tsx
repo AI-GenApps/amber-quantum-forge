@@ -2,7 +2,7 @@ import type { TrainingEntry, TrainingResult } from "../online/net/training-api";
 import { t } from "../strings";
 
 /** `33s`, or `1m 05s` from a minute on. */
-export const formatTime = (durationMs: number): string => {
+const formatTime = (durationMs: number): string => {
   const total = Math.max(0, Math.round(durationMs / 1000));
   if (total < 60) return t("leaderboard.timeValue", { seconds: total });
   return t("leaderboard.timeMinutes", {
