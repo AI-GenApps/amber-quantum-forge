@@ -1,0 +1,63 @@
+/* Carrom (86): a sand board in a wood frame, round pockets, flat pucks, an ivory striker and a slider bar. */
+.cr-seat { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; box-sizing: border-box; padding: 4px 0 0; }
+.cr-head { display: flex; flex-direction: column; gap: 3px; padding: 0 12px 4px; }
+.cr-status { margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.02rem; font-weight: 700; color: var(--duo-paper); min-height: 1.3em; }
+.cr-seat--live .cr-status, .cr-seat--over .cr-status { color: var(--duo-butter); }
+.cr-clock { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--duo-paper) 12%, transparent); overflow: hidden; }
+.cr-clock__fill { display: block; height: 100%; background: var(--duo-butter); }
+.cr-box { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
+.cr-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.cr-floor { fill: #1d1b33; }
+.cr-frame { fill: #7a4a24; stroke: #14162b; stroke-width: 0.8; }
+.cr-frame__edge { fill: none; stroke: #a8693a; stroke-width: 1.2; }
+.cr-field { fill: #e6cc92; }
+.cr-field__inner { fill: #f1deb0; }
+.cr-ring { fill: none; stroke: #b8935a; stroke-width: 0.6; }
+.cr-ring--small { stroke-width: 0.8; }
+.cr-arc { fill: none; stroke: #cdb07a; stroke-width: 0.6; }
+.cr-pocket { fill: #1a1428; }
+.cr-pocket__rim { fill: #f7ecd0; stroke: #b8935a; stroke-width: 0.6; }
+.cr-slot__line { stroke: #a98250; stroke-width: 1.1; stroke-linecap: round; }
+.cr-slot__cap { fill: #f7ecd0; stroke: #a98250; stroke-width: 0.7; }
+.cr-slot--p1 .cr-slot__cap { fill: #ffb3a6; }
+.cr-slot--p2 .cr-slot__cap { fill: #a9cdff; }
+.cr-piece__body { stroke: #14162b; stroke-width: 0.5; }
+.cr-piece--p1 .cr-piece__body { fill: var(--duo-red); }
+.cr-piece--p2 .cr-piece__body { fill: var(--duo-blue); }
+.cr-piece--queen .cr-piece__body { fill: #f2b705; }
+.cr-piece__groove { fill: none; stroke: #14162b; stroke-width: 0.35; opacity: 0.55; }
+.cr-piece__shine { fill: #fff6e4; opacity: 0.8; }
+.cr-crown { fill: #7a4a24; }
+.cr-striker__body { fill: #fffaf0; stroke: #14162b; stroke-width: 0.6; }
+.cr-striker__petal { fill: var(--duo-red); }
+.cr-striker--p2 .cr-striker__petal { fill: var(--duo-blue); }
+.cr-striker__heart { fill: #14162b; }
+.cr-striker--dim { opacity: 0.55; }
+.cr-glow { fill: none; stroke: var(--duo-butter); stroke-width: 1; opacity: 0.9; transform-box: fill-box; transform-origin: center; }
+.cr-glow--pulse { animation: cr-glow 1.4s ease-in-out infinite; }
+@keyframes cr-glow { 50% { transform: scale(1.12); opacity: 0.5; } }
+.cr-slider__bar { fill: #3a2a1c; stroke: #14162b; stroke-width: 0.6; }
+.cr-slider__groove { stroke: #1a1428; stroke-width: 1.4; stroke-linecap: round; }
+.cr-slider__tick { stroke: #a98250; stroke-width: 0.5; }
+.cr-slider__thumb { stroke: #14162b; stroke-width: 0.7; }
+.cr-slider__thumb--p1 { fill: var(--duo-red); }
+.cr-slider__thumb--p2 { fill: var(--duo-blue); }
+.cr-slider--dim { opacity: 0.45; }
+.cr-slider--live .cr-slider__bar { stroke: var(--duo-butter); stroke-width: 0.9; }
+.cr-band { stroke: #14162b; stroke-width: 1.4; stroke-linecap: round; opacity: 0.6; }
+.cr-band--armed { stroke: #b0431f; stroke-width: 2; opacity: 0.9; }
+.cr-knob { fill: var(--duo-butter); stroke: #14162b; stroke-width: 0.7; }
+.cr-aim { stroke: #fffaf0; stroke-width: 0.9; stroke-dasharray: 2 2.2; stroke-linecap: round; opacity: 0.9; }
+.cr-badge { fill: #23264a; stroke: #363a6b; stroke-width: 0.7; }
+.cr-badge__dot--p1 { fill: var(--duo-red); }
+.cr-badge__dot--p2 { fill: var(--duo-blue); }
+.cr-badge__label { font-size: 4px; fill: #a9abcb; font-family: var(--wg-font-body); }
+.cr-badge__value { font-size: 9px; font-weight: 800; fill: #f4f1fa; font-family: var(--wg-font-display); }
+.cr-badge__note { font-size: 3.4px; fill: #a9abcb; font-family: var(--wg-font-body); }
+.cr-queen-dot--board { fill: #f2b705; }
+.cr-queen-dot--pending { fill: #f2b705; stroke: var(--duo-butter); stroke-width: 0.9; }
+.cr-queen-dot--covered { fill: #8a6a10; }
+.cr-queen-ring { fill: none; stroke-width: 1; }
+.cr-queen-ring--p1 { stroke: var(--duo-red); }
+.cr-queen-ring--p2 { stroke: var(--duo-blue); }
+.cr-strikes { font-size: 4.4px; fill: #a9abcb; font-family: var(--wg-font-body); }

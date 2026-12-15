@@ -1,0 +1,113 @@
+import type { Point, Seat, Size } from "@web-games/two-player-core";
+import {
+  type DownReason,
+  type FlipView,
+  HEAD_LEAN,
+  HOP_TICKS,
+  MAT_W,
+  RECOVER_TICKS,
+} from "@web-games/two-player-core/games/66-flip-wrestle";
+
+export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
+export const SEAT_DARK = { p1: "#c9432f", p2: "#2f6fcf" } as const;
+/** Round wins that take the match. */
+export const ROUNDS_TO_WIN = 3;
+/** The picture is the 120 unit mat plus this much on each side. */
+export const SIDE = 10;
+export const VIEW_W = MAT_W + SIDE * 2;
+/** How high the ground sits in the picture, as a fraction of its height. */
+export const GROUND = 0.58;
+/** How long a dust puff lasts after a landing, in steps. */
+export const PUFF_TICKS = 12;
+/** Height in units of the cosmetic hop. */
+export const HOP_HEIGHT = 12;
+
+export interface Frame {
+  readonly scale: number;
+  /** Visible height in units. */
+  readonly high: number;
+  /** The top of the picture in units (the ground is y = 0). */
+  readonly top: number;
+  readonly viewBox: string;
+}
+
+/** The seat's picture: the mat fills the width, the ground line sits a little below the middle. */
+export const frameFor = ({ width, height }: Size): Frame => {
+  const scale = Math.max(0.5, width / VIEW_W);
+  const high = height / scale;
+  const top = -high * GROUND;
+  return { scale, high, top, viewBox: `${-SIDE} ${top.toFixed(2)} ${VIEW_W} ${high.toFixed(2)}` };
+};
+
+/** A mat point (x along the mat, y up from the ground line) as a point of the seat's region in pixels. */
+export const toPixel = (frame: Frame, x: number, y: number): Point => ({
+  x: (x + SIDE) * frame.scale,
+  y: (frame.high * GROUND - y) * frame.scale,
+});
+
+const smooth = (t: number): number => t * t * (3 - 2 * t);
+
+/** How far through its hop a wrestler is, 0 on the ground to 1 landing. */
+export const hopProgress = (hop: number): number =>
+  hop <= 0 ? 0 : 1 - Math.min(hop, HOP_TICKS) / HOP_TICKS;
+
+/** Height off the ground of a hop at `hop` steps left. */
+export const hopLift = (hop: number, height = HOP_HEIGHT): number =>
+  Math.sin(Math.PI * hopProgress(hop)) * height;
+
+/** The cosmetic tumble of a hop in degrees: a full forward turn over the hop. */
+export const hopTumble = (hop: number): number => 360 * smooth(hopProgress(hop));
+
+/** How much of the landing recovery has passed, 0 just landed to 1 ready again. */
+export const recoveredBy = (recover: number): number =>
+  1 - Math.min(Math.max(recover, 0), RECOVER_TICKS) / RECOVER_TICKS;
+
+/** Steps since the wrestler landed, or null when it is not in the dust of a landing. */
+export const sinceLanding = (hop: number, recover: number): number | null =>
+  hop === 0 && recover > 0 && RECOVER_TICKS - recover < PUFF_TICKS ? RECOVER_TICKS - recover : null;
+
+/** The lean as drawn: capped so a fall lies flat and no further. */
+export const drawnLean = (lean: number): number => Math.max(-100, Math.min(100, lean));
+
+/** True when a wrestler leans too far to hop cleanly. */
+export const tooTilted = (lean: number): boolean => Math.abs(lean) >= HEAD_LEAN;
+
+/** Round pips: one per round needed, filled for the rounds won. */
+export const pipsOf = (wins: number): readonly boolean[] =>
+  Array.from({ length: ROUNDS_TO_WIN }, (_, i) => i < wins);
+
+/** 0 none, 1 light, 2 strong. */
+export const windStrength = (level: FlipView["wind"]["level"]): 0 | 1 | 2 =>
+  level === "strong" ? 2 : level === "light" ? 1 : 0;
+
+export interface Caption {
+  readonly text: string;
+  readonly tone: "plain" | "go" | "warn";
+}
+
+const WHY_RIVAL: Record<DownReason, string> = {
+  fall: "They tipped over",
+  head: "They landed on their head",
+  drop: "Pushed off the mat",
+};
+const WHY_ME: Record<DownReason, string> = {
+  fall: "You tipped over",
+  head: "You landed on your head",
+  drop: "You went off the mat",
+};
+
+/** The line under the mat for this seat. */
+export const captionFor = (view: FlipView, seat: Seat, phase: string, isBot: boolean): Caption => {
+  if (view.result !== null) {
+    if (view.result === "draw") return { text: "Both fell: no point", tone: "plain" };
+    return view.result === seat
+      ? { text: WHY_RIVAL[view.rival.down ?? "fall"], tone: "go" }
+      : { text: WHY_ME[view.me.down ?? "fall"], tone: "warn" };
+  }
+  if (phase !== "playing") return { text: "Get ready", tone: "plain" };
+  if (isBot) return { text: "Bot hops here", tone: "plain" };
+  if (view.me.hop > 0) return { text: "Hop!", tone: "go" };
+  if (view.me.recover > 0) return { text: "Landing", tone: "plain" };
+  if (tooTilted(view.me.lean)) return { text: "Too tilted: wait it out", tone: "warn" };
+  return { text: "Tap anywhere to hop", tone: "plain" };
+};
