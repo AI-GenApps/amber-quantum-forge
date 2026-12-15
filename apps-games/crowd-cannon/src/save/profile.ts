@@ -30,10 +30,10 @@ export interface Profile {
   readonly daily: DailyAttempt | null;
 }
 
-export const PROFILE_VERSION = 1;
+const PROFILE_VERSION = 1;
 export const PROFILE_KEY = "crowd-cannon.profile";
 
-export const defaultPrefs = (): Prefs => ({
+const defaultPrefs = (): Prefs => ({
   highContrast: false,
   leftHanded: false,
   onboarded: false,

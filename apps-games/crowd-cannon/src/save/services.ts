@@ -8,7 +8,7 @@ import {
 import { createSignal, type Signal } from "../state/signal";
 import { type Profile, profileSchema } from "./profile";
 
-export interface Clock {
+interface Clock {
   now(): number;
 }
 

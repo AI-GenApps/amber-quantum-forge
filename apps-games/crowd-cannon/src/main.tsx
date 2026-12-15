@@ -27,8 +27,9 @@ injectGameStyles();
 applyAppearance({ highContrast: false, reducedMotion: false, leftHanded: false });
 
 const query = new URLSearchParams(location.search);
-// The test hook and the perf overlay exist in dev builds and when asked for with ?e2e or ?perf.
-const devTools = import.meta.env.DEV || query.has("e2e") || query.has("perf");
+// The test hook (`window.__cc`) can drive the battle and so could forge a leaderboard run: it and the
+// perf overlay exist only in dev builds (the e2e servers are Vite dev servers), never in production.
+const devTools = import.meta.env.DEV;
 
 const lifecycle = createLifecycle();
 void lifecycle.setupDisplay({ lockPortrait: false, statusBarColor: GAME_BACKGROUND });

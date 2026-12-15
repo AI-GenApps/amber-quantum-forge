@@ -118,7 +118,7 @@ const RECIPES: Readonly<Record<SoundId, { seconds: number; voice: () => Voice; g
 };
 
 /** The samples of a sound, mono, -1 to 1, with a short fade at both ends so nothing clicks. */
-export const synthSamples = (id: SoundId): Float32Array => {
+const synthSamples = (id: SoundId): Float32Array => {
   const recipe = RECIPES[id];
   const count = Math.round(recipe.seconds * SAMPLE_RATE);
   const voice = recipe.voice();
@@ -133,7 +133,7 @@ export const synthSamples = (id: SoundId): Float32Array => {
 };
 
 /** A complete 16-bit mono WAV file of a sound, ready for `decodeAudioData`. */
-export const synthWav = (id: SoundId): ArrayBuffer => {
+const synthWav = (id: SoundId): ArrayBuffer => {
   const samples = synthSamples(id);
   const buffer = new ArrayBuffer(44 + samples.length * 2);
   const view = new DataView(buffer);

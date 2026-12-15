@@ -98,11 +98,14 @@ Generated from the formulas above (hand-tuned numbers in the level data may diff
 
 - **One seeded level per UTC day, the same for everyone.** The seed is `dailySeed("YYYY-MM-DD")` (`fnv1a("crowd-cannon:daily:<date>")` through
   `@web-games/arcade-contract`); the date comes from the UTC clock injected by the app, never from the core.
-- **Generator** (pure function of the seed, in the core): picks the world theme (`rng % 4`, which only selects the backdrop and
-  the enemy mix), tower hits = 150 + (0..120), a layout of 5 to 7 gates drawn from the mechanics of that world's difficulty band, and
-  a wave script with an enemy budget of 150 to 210 hits.
+- **Generator** (pure function of the seed, in the core, `levels/daily.ts`): picks the world (`1 + draw(4)`, which sets the backdrop, the enemy mix,
+  the gate mechanics and the enemy-budget scale of 100, 70, 50 and 45 %), tower hits = 1100 + (0..400) (60 % of that when the tower is shielded: world 3 on, one
+  day in three), three first-row lane gates (one of them a toll or a halving gate from world 2 on, so there is always a good lane) plus 2 to 4 wider bonus
+  gates (5 to 7 in all; moving and prism gates by world), and a wave script of three flank-weighted rows of Murklings, Crawlers or burrows with an enemy
+  budget of 220 + (0..60) hits before the world's scale. The generator is **checked, not hoped**: a layout the sweeping bot cannot clear with the daily
+  loadout is thrown away and the next one derived from the same seed is tried (up to 8 times), so every day is winnable.
 - **Fixed shared loadout** so the leaderboard is fair and the server can replay without a profile: fire level 4, unit HP level 2,
-  starting crowd level 3, charge level 3, no buildings, champion = the day's champion (`dayNumber % 5`), all five are available to everyone on the daily.
+  starting crowd level 3, charge level 3, no buildings, champion = the day's champion (`1 + seed % 5`), all five are available to everyone on the daily.
 - **Score** = the core score (`game-design.md` section 8): `1000 + max(0, 7200 - ticks) + 5 x survivors + 1000 x stars + 50 x integrity`
   (tower destroyed time, survivors and stars). Only finished winning runs are submitted; a loss or an abandoned run is not.
 - **Leaderboard:** top 50 per day plus your own rank, validated server-side by replaying the input log with the same core; the server

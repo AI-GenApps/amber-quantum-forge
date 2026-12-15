@@ -21,7 +21,7 @@ import {
   totalSinks,
   trackCost,
 } from "../src/economy";
-import { FIRE_INTERVALS, isLoadout } from "../src/loadout";
+import { FIRE_INTERVALS, isLoadout, MAX_TRACK_LEVEL } from "../src/loadout";
 
 const DOC = join(
   import.meta.dirname,
@@ -139,6 +139,13 @@ describe("economy.md and the code agree", () => {
   it.skipIf(doc === "")("fire intervals", () => {
     const text = doc.split("\n").find((l) => l.startsWith("| Fire rate")) ?? "";
     expect(numbers(text.split("|")[2]?.split("n = 0..10")[0] ?? "")).toEqual([...FIRE_INTERVALS]);
+  });
+
+  it("every fire purchase makes the horn strictly faster", () => {
+    expect(FIRE_INTERVALS).toHaveLength(MAX_TRACK_LEVEL + 1);
+    for (let n = 1; n < FIRE_INTERVALS.length; n += 1) {
+      expect(FIRE_INTERVALS[n] as number).toBeLessThan(FIRE_INTERVALS[n - 1] as number);
+    }
   });
 
   it.skipIf(doc === "")("building rows: unlock level, base cost, costs and total", () => {

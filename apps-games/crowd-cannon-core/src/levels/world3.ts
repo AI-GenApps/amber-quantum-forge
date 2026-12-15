@@ -199,7 +199,7 @@ export const SPECS3: readonly (readonly [number, Spec])[] = [
   [
     42,
     {
-      pct: 60,
+      pct: 50,
       gates: [
         mul(1250, 80, 330, 4, { tint: W }),
         sub(1250, 340, 660, 25),
@@ -236,7 +236,7 @@ export const SPECS3: readonly (readonly [number, Spec])[] = [
   [
     44,
     {
-      pct: 55,
+      pct: 35,
       gates: [
         mul(1300, 80, 330, 3, { tint: W }),
         mul(1300, 340, 660, 3, { tint: C }),

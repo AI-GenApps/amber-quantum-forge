@@ -55,10 +55,11 @@ const moveCannon = (b: Battle, input: Input): void => {
 const fireCannon = (b: Battle): void => {
   const haste = b.chKind === WEAVER;
   const base = b.stats.fireInterval;
-  const interval = haste ? Math.max(4, base >> 1) : base;
+  // Tenths of a tick; the accumulator gains 100 a tick, so a glim is due every `interval * 10`.
+  const interval = haste ? Math.max(40, base >> 1) : base;
   b.fireAcc += 100 + b.stats.fireBonus;
-  while (b.fireAcc >= interval * 100) {
-    b.fireAcc -= interval * 100;
+  while (b.fireAcc >= interval * 10) {
+    b.fireAcc -= interval * 10;
     if (b.gx.length >= MAX_FRIENDLY_UNITS) continue;
     const vx = GLIM_SPREAD[draw(b, GLIM_SPREAD.length)] as number;
     pushGlim(

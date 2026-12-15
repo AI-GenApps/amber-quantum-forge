@@ -1,8 +1,11 @@
 import { BASE_INTEGRITY, CHAMPION_COUNT, GLIM_BASE_HP } from "./constants";
 import type { Loadout, Stats } from "./types";
 
-/** Fire interval in ticks for fire level 0..10 (`game-design.md` section 4). */
-export const FIRE_INTERVALS = [10, 10, 9, 9, 8, 8, 7, 7, 6, 6, 5] as const;
+/**
+ * Fire interval in tenths of a tick for fire level 0..10 (`game-design.md` section 4): 10 ticks
+ * down to 5 in half-tick steps, so every purchase makes the horn faster.
+ */
+export const FIRE_INTERVALS = [100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50] as const;
 
 export const MAX_TRACK_LEVEL = 10;
 export const MAX_BUILDING_LEVEL = 5;
@@ -54,7 +57,7 @@ export const startCrowdOf = (load: Loadout): number => 6 + 2 * load.crowd + load
 
 /** The derived numbers of a loadout (all integers). `parBase` is the level's par in ticks. */
 export const statsOf = (load: Loadout, parBase: number): Stats => ({
-  fireInterval: FIRE_INTERVALS[load.fire] ?? 10,
+  fireInterval: FIRE_INTERVALS[load.fire] ?? 100,
   fireBonus: 2 * load.forge,
   glimHp: GLIM_BASE_HP + 2 * load.hp,
   startCrowd: startCrowdOf(load),

@@ -4,7 +4,7 @@ import { screensCss } from "./screens";
 
 const STYLE_ID = "cc-game-styles";
 
-export const gameCss = `${baseCss}${screensCss}${battleCss}`;
+const gameCss = `${baseCss}${screensCss}${battleCss}`;
 
 export function injectGameStyles(
   doc: Pick<Document, "getElementById" | "createElement" | "head"> = document,

@@ -87,6 +87,7 @@ export interface Input {
 
 /** Numbers derived from the loadout once, at battle creation. */
 export interface Stats {
+  /** Ticks between glims, in tenths of a tick (100 = one glim every 10 ticks). */
   readonly fireInterval: number;
   /** Extra fire accumulation in percent (Lantern Forge). */
   readonly fireBonus: number;

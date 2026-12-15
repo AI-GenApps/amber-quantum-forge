@@ -30,7 +30,7 @@ describe("the cannon", () => {
 
   it("fires faster with a higher fire level and the Lantern Forge", () => {
     const base = createBattle(makeLevel(), { ...EMPTY_LOADOUT, fire: 10 }, 1);
-    expect(base.stats.fireInterval).toBe(5);
+    expect(base.stats.fireInterval).toBe(50);
     const forged = createBattle(makeLevel(), { ...EMPTY_LOADOUT, forge: 5 }, 1);
     expect(forged.stats.fireBonus).toBe(10);
   });

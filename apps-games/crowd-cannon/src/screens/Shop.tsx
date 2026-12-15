@@ -19,7 +19,7 @@ import type { Profile } from "../save/profile";
 const effectOf = (track: TrackId, level: number): string => {
   switch (track) {
     case "fire":
-      return `${(60 / (FIRE_INTERVALS[level] ?? 10)).toFixed(1)} glims per second`;
+      return `${(600 / (FIRE_INTERVALS[level] ?? 100)).toFixed(1)} glims per second`;
     case "hp":
       return `${10 + 2 * level} glim health`;
     case "crowd":

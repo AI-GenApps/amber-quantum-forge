@@ -13,7 +13,7 @@ import {
 import type { BattleRequest } from "../app/routes";
 import { createStressBattle } from "../dev/stress";
 
-export type BattleMode = "level" | "daily" | "practice" | "stress";
+type BattleMode = "level" | "daily" | "practice" | "stress";
 
 /** Everything the battle screen needs to start (and restart) one run. */
 export interface Launch {

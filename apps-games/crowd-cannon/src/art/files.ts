@@ -2,7 +2,7 @@
  * The generated art, found by file name so a slot that is missing (or not yet delivered) simply
  * returns null and the code-drawn fallback is used instead. Nothing here is fetched from a network.
  */
-export interface AtlasFrame {
+interface AtlasFrame {
   readonly frame: {
     readonly x: number;
     readonly y: number;

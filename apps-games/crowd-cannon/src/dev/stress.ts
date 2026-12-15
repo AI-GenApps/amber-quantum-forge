@@ -22,7 +22,7 @@ const gate = (y: number, x0: number, x1: number): GateDef => ({
 });
 
 /** A level built to keep ~400 glims and ~200 enemies on screen: wide x4 gates and an endless wave. */
-export const STRESS_LEVEL: Level = {
+const STRESS_LEVEL: Level = {
   id: 0,
   world: 4,
   boss: false,
@@ -48,7 +48,7 @@ export const STRESS_LEVEL: Level = {
 };
 
 /** The loadout with every track maxed so the stream is as dense as the game allows. */
-export const STRESS_LOADOUT = { ...EMPTY_LOADOUT, fire: 10, hp: 10, crowd: 10, charge: 10 };
+const STRESS_LOADOUT = { ...EMPTY_LOADOUT, fire: 10, hp: 10, crowd: 10, charge: 10 };
 
 export const createStressBattle = (): Battle => createBattle(STRESS_LEVEL, STRESS_LOADOUT, 4242);
 

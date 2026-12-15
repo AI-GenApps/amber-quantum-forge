@@ -68,7 +68,7 @@ export const winLevel = (profile: Profile, level: number, stars: number, score: 
 
 export type DailyState = "locked" | "ready" | "playing" | "done";
 
-export const dailyUnlocked = (profile: Profile): boolean =>
+const dailyUnlocked = (profile: Profile): boolean =>
   highestCleared(profile.progress) >= DAILY_UNLOCK_LEVEL;
 
 /** Today's attempt, only when it belongs to `today`. */
@@ -148,7 +148,7 @@ export const nextLevelOf = (progress: Save): number =>
   Math.min(LEVEL_COUNT, highestClearedRun(progress) + 1);
 
 /** How many levels in a row from level 1 are cleared. */
-export const highestClearedRun = (progress: Save): number => {
+const highestClearedRun = (progress: Save): number => {
   let run = 0;
   while (run < LEVEL_COUNT && (progress.stars[run] as number) > 0) run += 1;
   return run;

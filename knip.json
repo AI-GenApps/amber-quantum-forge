@@ -407,11 +407,7 @@
         "test/**"
       ],
       "project": ["src/**", "e2e/**", "test/**"],
-      "ignoreDependencies": [
-        "@web-games/arcade-contract",
-        "@web-games/arcade-online",
-        "firebase"
-      ]
+      "ignoreDependencies": ["firebase"]
     },
     "apps-games/crowd-cannon-core": {
       "entry": ["src/index.ts", "vitest.config.ts", "scripts/*.ts", "test/**"],

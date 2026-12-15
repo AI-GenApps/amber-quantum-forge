@@ -36,8 +36,9 @@ const statusOf = (b: Battle): BattleSummary["status"] =>
 
 /**
  * The test hook: tests and the dev stress check read the running battle and drive it
- * deterministically through the same input path a player uses (`window.__cc` in dev and with
- * `?e2e`). It never exists in a normal production page.
+ * deterministically through the same input path a player uses (`window.__cc`, dev builds only). In
+ * production (`import.meta.env.DEV` is false) it is never created, so a production page cannot be
+ * driven by script.
  */
 export class TestHook {
   private controls: HookControls | null = null;

@@ -88,7 +88,7 @@ export const SPECS2: readonly (readonly [number, Spec])[] = [
   [
     22,
     {
-      pct: 75,
+      pct: 80,
       gates: [
         mul(1250, 200, 500, 3, { amp: 150, period: 540 }),
         sub(1250, 520, 800, 30),
@@ -167,7 +167,7 @@ export const SPECS2: readonly (readonly [number, Spec])[] = [
   [
     27,
     {
-      pct: 85,
+      pct: 80,
       gates: [
         sub(1250, 330, 670, 20, { tint: W }),
         half(1000, 300, 700, { tint: C }),
@@ -201,7 +201,7 @@ export const SPECS2: readonly (readonly [number, Spec])[] = [
   [
     29,
     {
-      pct: 75,
+      pct: 85,
       gates: [
         mul(1300, 80, 330, 3, { tint: W }),
         sub(1300, 340, 660, 20),

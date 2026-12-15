@@ -1,10 +1,10 @@
 viewport: 390
 renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)
-final render scale: 1.50 (device pixel ratio 2)
-frames measured: 483
+final render scale: 1.25 (device pixel ratio 2)
+frames measured: 466
 max friendly units: 400
 max enemy units: 200
-average frame time: 17.36 ms (budget 20 ms)
-p95 frame time: 16.80 ms
-average sim cost per frame: 0.056 ms
-average render-submit cost per frame: 0.330 ms
+average frame time: 17.74 ms (budget 20 ms)
+p95 frame time: 33.30 ms
+average sim cost per frame: 0.058 ms
+average render-submit cost per frame: 0.373 ms

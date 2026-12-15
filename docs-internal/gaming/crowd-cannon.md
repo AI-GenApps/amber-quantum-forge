@@ -55,9 +55,9 @@ Menus, shop, base, daily and settings are Preact on the kit; only the arena is P
 ### Replay and server validation
 
 The core implements `GameCore` from `@web-games/arcade-contract` with `GAME_ID = "crowd-cannon"`. A move is a run of held input:
-`{ ticks 1..31, x 0..255, swap, release }` packed into one 15-bit integer and written as 3 characters by the contract codec. The client samples
-input at 20 Hz and records the log while playing (`src/game`), so a three-minute run is well under the contract's 20,000-character limit
-(`MAX_ENCODED_LENGTH`) and at most 4000 moves. `core.replay(seed, moves, options)` re-simulates the run and returns `{ valid, finished, score, ... }`
+`{ ticks 1..31, aimX 0..1023, swap, fireChampion }` packed as `(ticks - 1) + aimX x 32 + swap x 2^15 + fireChampion x 2^16` into one 17-bit integer and
+written as at most 4 characters by the contract codec. The client samples input at 20 Hz and records the log while playing (`src/game`), so a three-minute
+run is at most 4000 moves (16,000 characters), under the contract's 20,000-character limit (`MAX_ENCODED_LENGTH`). `core.replay(seed, moves, options)` re-simulates the run and returns `{ valid, finished, score, ... }`
 without ever throwing.
 
 `POST /api/games/arcade/crowd-cannon/daily` with `{ date, moves }` replays the log on the server with the same core and ranks the recomputed

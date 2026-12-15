@@ -10,7 +10,7 @@ import type { Services } from "../save/services";
 import type { Routes } from "./routes";
 
 /** Schedules a callback for the next frame and returns the function that cancels it. */
-export type FrameScheduler = (callback: (nowMs: number) => void) => () => void;
+type FrameScheduler = (callback: (nowMs: number) => void) => () => void;
 
 /** Everything the screens may touch, built once in `main.tsx` (and by tests with fakes). */
 export interface AppEnv {

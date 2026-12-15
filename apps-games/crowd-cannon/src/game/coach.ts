@@ -13,7 +13,7 @@ export interface CoachState {
 export const COACH_HINTS = {
   aim: "Drag anywhere to slide the horn. Glims cancel Murk one for one.",
   gate: "Steer the stream through a gate to multiply it.",
-  charge: "The ring fills with charge. When it is full, call your champion.",
+  charge: "The ring fills with charge from kills and gates. A champion joins you from level 3.",
 } as const;
 
 /** The hint to show now, or null when the lesson is over. */

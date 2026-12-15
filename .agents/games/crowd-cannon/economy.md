@@ -36,7 +36,7 @@ Four tracks, levels 0 to 10. The cost to go from level n to n+1 is `round5(base 
 
 | Track | Effect at level n | Base | Ratio | Costs for n = 0..9 | Track total |
 |---|---|---|---|---|---|
-| Fire rate | fire interval in ticks: 10, 10, 9, 9, 8, 8, 7, 7, 6, 6, 5 (n = 0..10) | 50 | 1.32 | 50 65 85 115 150 200 265 350 460 610 | 2350 |
+| Fire rate | fire interval in tenths of a tick: 100, 95, 90, 85, 80, 75, 70, 65, 60, 55, 50 (n = 0..10; 10 ticks down to 5, half a tick per level) | 50 | 1.32 | 50 65 85 115 150 200 265 350 460 610 | 2350 |
 | Unit HP | glim HP = 10 + 2n (10 to 30) | 40 | 1.34 | 40 55 70 95 130 175 230 310 415 555 | 2075 |
 | Starting crowd | glims at tick 0 = 6 + 2n (6 to 26) | 30 | 1.30 | 30 40 50 65 85 110 145 190 245 320 | 1280 |
 | Charge speed | meter gains x (100 + 8n) % (100 % to 180 %) | 45 | 1.33 | 45 60 80 105 140 185 250 330 440 585 | 2220 |

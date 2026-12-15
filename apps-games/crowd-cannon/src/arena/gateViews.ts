@@ -11,7 +11,7 @@ import { Container, Graphics, Sprite, Text, TextStyle } from "pixi.js";
 import type { ArenaArt } from "./art";
 import { gateOffsetAt, lerp } from "./interpolate";
 
-export const GATE_HEIGHT = 78;
+const GATE_HEIGHT = 78;
 
 const labelStyle = (): TextStyle =>
   new TextStyle({
@@ -23,7 +23,7 @@ const labelStyle = (): TextStyle =>
   });
 
 /** The text a gate shows: its effect in plain numbers (pools show what is left). */
-export const gateLabel = (def: GateDef, pool: number): string => {
+const gateLabel = (def: GateDef, pool: number): string => {
   switch (def.kind) {
     case GATE_MUL:
       return `×${def.n}`;

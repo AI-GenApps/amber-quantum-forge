@@ -10,8 +10,8 @@ disagree (`economy-sync` style); change both in the same commit and add a line t
 |---|---|
 | Tick rate | **60 Hz** fixed step; the sim never reads a clock. One tick = 1/60 s |
 | Math | Integers only. Positions and velocities are **Q8 fixed point** (1 arena unit = 256 sub-units). No `Math.sin`, `cos`, `sqrt`, `random`, `Date` or floats in the sim; direction tables are integer literals; distances compare squared integers (exact below 2^53) |
-| Randomness | Seeded `mulberry32` from `@web-games/arcade-contract` (`rngFrom`, `rngNext`, kept inside the state as one integer). Draws are only used for the glim spread and the daily generator; levels are handcrafted data with fixed wave scripts |
-| Arena | **1000 x 1800 units**, origin top-left, y grows downward. Cannon line y = **1680**; tower hit line y = **260**; enemy doorway y = 280 (x 360 to 640); gate zone y 420 to 1300 |
+| Randomness | Seeded `mulberry32` from `@web-games/arcade-contract` (`rngFrom`, `rngNext`, kept inside the state as one integer). Draws are used for the glim spread, the enemy spawn x and drift, burrow spawn heights and the daily generator; levels are handcrafted data with fixed wave scripts |
+| Arena | **1000 x 1800 units**, origin top-left, y grows downward. Cannon line y = **1680**; tower hit line y = **260**; enemies spawn at y = 280, at an x drawn from each wave's own range (60 to 940, flank rows 60 to 330 and 670 to 940); gate zone y 420 to 1300 |
 | Camera | Static: the whole arena is always visible, letterboxed to the screen (scale = min(w/1000, h/1800), centred). The renderer interpolates between the previous and the current state with alpha = accumulator / tick |
 | Run cap | 10 800 ticks (3 minutes); not won by then = lost |
 | Unit caps | 400 live glims, 200 live enemies (the renderer pools exactly these) |
@@ -51,8 +51,8 @@ a Crawler 400, a Hulk 1120, a Warden 1556.
 | Item | Value |
 |---|---|
 | Position | x in [60, 940] units, y = 1680 |
-| Input | Target x quantised to 0..255; world x = 60 + floor(q x 880 / 255). The cannon moves toward the target at up to **16 units/tick** (about one full sweep in 1 s) |
-| Fire rate | One glim every **fireInterval** ticks from (x, 1650). Base 10 ticks (6 per second). Upgrade table in `economy.md`: 10, 10, 9, 9, 8, 8, 7, 7, 6, 6, 5 for levels 0 to 10 |
+| Input | Target x quantised to `aimX` 0..1023 (`AIM_MAX`); world x = 60 + floor(aimX x 880 / 1023). The cannon moves toward the target at up to **16 units/tick** (about one full sweep in 1 s) |
+| Fire rate | One glim every **fireInterval** ticks from (x, 1650). Base 10 ticks (6 per second). Upgrade table in `economy.md`: 10, 9.5, 9, 8.5, 8, 7.5, 7, 6.5, 6, 5.5, 5 ticks for levels 0 to 10 (stored as tenths of a tick, 100 to 50), so every purchase is a real speed-up |
 | Spread | Each glim gets a lateral velocity drawn uniformly from {-0.5, -0.25, 0, +0.25, +0.5} units/tick (-128, -64, 0, 64, 128 in Q8) using the seeded generator; over a full crossing it drifts at most 140 units |
 | Starting crowd | Glims already on the field at tick 0, spread in two rows above the cannon: 6 + 2 x level (6 to 26); half warm, half cool when the level uses tint |
 | Integrity | 12 hit points of "cannon integrity" (+1 per Bulwark Wall level); lose condition below |
@@ -71,7 +71,7 @@ the gate's current span. A gate only acts on glims whose tint matches (or on any
 | `add n` | +4 to +40 | While the pool > 0: spawns 1 clone and pool -= 1. The pool **refills to n after 180 idle ticks** (3 s with no crossing) | A fixed bonus; best for a thin stream |
 | `sub n` | -4 to -40 | While the pool > 0: the glim **dies** and pool -= 1. Refills to n after 180 idle ticks | A toll; after n glims it lets the rest through |
 | `half` | /2 | Every second matching crossing glim dies (a parity counter starting at "lives") | Never refilled; permanent halving |
-| `split` | prism | The glim is deflected left (vx = -0.75 units/tick) and a clone is added deflected right (+0.75); no net gain | World 3 on; spreads the stream |
+| `split` | prism | **No clone, no gain**: the gate alternates the crossing glims left (vx = -0.75 units/tick) and right (+0.75), starting left (parity counter per gate) | World 3 on; spreads the stream |
 
 - **Crowd cap and Overload:** if a clone would exceed 400 live glims it is not created and instead adds 100 (1.0 pt) to the charge
   meter.
@@ -99,7 +99,7 @@ the gate's current span. A gate only acts on glims whose tint matches (or on any
 | Kills | +300 per Murkling or Crawler killed by a glim, +1500 per Hulk, +4000 per Warden |
 | Gates | +25 per clone created by a gate; +100 per clone lost to the crowd cap (Overload) |
 | Scaling | All gains x (100 + 8 x charge-speed level + building bonus) / 100, integer arithmetic |
-| Release | When the meter is full the champion button lights; tapping it (move flag `release`) spawns the champion at the cannon x and resets the meter to 0 (the Beacon Tower gives a head start at level start). Only one champion can be alive at once; the meter keeps filling and holds at full |
+| Release | When the meter is full the champion button lights; tapping it (move flag `fireChampion`) spawns the champion at the cannon x and resets the meter to 0 (the Beacon Tower gives a head start at level start). Only one champion can be alive at once; the meter keeps filling and holds at full |
 
 Champions are 5 distinct units; HP and damage use the same point scale as units.
 
@@ -123,13 +123,14 @@ Champions are 5 distinct units; HP and damage use the same point scale as units.
 
 ## 9. Replay and input log
 
-The core's `Move` is a **segment of held input**: `{ ticks 1..31, x 0..255, swap 0|1, release 0|1 }`. `applyMove` runs `ticks` simulation ticks
-with that input (the swap and release flags apply on the first tick of the segment); a run that ends early inside a segment is
+The core's `Move` is a **segment of held input**: `{ ticks 1..31, aimX 0..1023, swap, fireChampion }`. `applyMove` runs `ticks` simulation ticks
+with that input (the swap and champion taps apply on the first tick of the segment); a run that ends early inside a segment is
 over and any later move is `move_after_end`. A move is packed into one integer
-`(ticks - 1) | x << 5 | swap << 13 | release << 14` (below 2^15, so at most 3 characters with the contract codec). The client
-samples input at most once every 3 ticks (20 Hz) and starts a new segment only when the quantised x, swap or release changes or 31
-ticks pass, so a 3-minute run is at most 10 800 / 3 = 3600 segments. The replay cap is **4000 moves** (longer logs are refused with `too_long`):
-4000 x 3 = 12 000 characters, under `MAX_ENCODED_LENGTH` (20 000). A typical 90 s run is about 600 moves (1800 characters).
+`(ticks - 1) + aimX x 32 + swap x 2^15 + fireChampion x 2^16` (below 2^17: 17 bits, so at most **4 characters** with the contract codec,
+which writes 5 bits per character). A move without a tap is below 2^15 and takes 3 characters (an aim below 32 with no tap takes 2); a tap adds a fourth. The client samples input at most once every 3 ticks (20 Hz) and starts a new segment only when the
+quantised aim, a tap or the 31-tick limit says so, so a 3-minute run is at most 10 800 / 3 = 3600 segments. The replay cap is **4000 moves**
+(longer logs are refused with `too_long`): 4000 x 4 = 16 000 characters at the very worst, under `MAX_ENCODED_LENGTH` (20 000). A typical
+bot run of a campaign level is 120 to 1800 moves, about 3 characters each (`difficulty-table.md`).
 Options replayed with the log: `{ mode, level, fireLevel, hpLevel, crowdLevel, chargeLevel, champion }` (integers and strings
 only); the daily uses a fixed loadout (see `content-plan.md`).
 

@@ -4,8 +4,8 @@ import type { ArenaArt } from "./art";
 import type { EffectTextures } from "./effects";
 
 /** Where the tower's base sits and how tall it is drawn (arena units). */
-export const TOWER_BASE_Y = TOWER_Y + 70;
-export const TOWER_DRAW_HEIGHT = 300;
+const TOWER_BASE_Y = TOWER_Y + 70;
+const TOWER_DRAW_HEIGHT = 300;
 const BAR_WIDTH = 300;
 
 const CRACKS: readonly (readonly number[])[] = [

@@ -1,6 +1,5 @@
 import {
   type Battle,
-  CHARGE_MAX,
   type Input,
   type Move,
   PLAYING,
@@ -12,7 +11,7 @@ import {
 /** Milliseconds of one simulation tick. */
 export const TICK_MS = 1000 / TICK_RATE;
 /** The most ticks one frame may run; a longer stall drops the rest instead of spiralling. */
-export const MAX_CATCH_UP = 6;
+const MAX_CATCH_UP = 6;
 
 export interface RunnerHooks {
   /** Called right before every tick's input is read (the dev stress level tops up the field here). */
@@ -112,6 +111,3 @@ export class BattleRunner {
     }
   }
 }
-
-/** Charge as a fraction 0..1 of the meter. */
-export const chargeFraction = (battle: Battle): number => Math.min(1, battle.charge / CHARGE_MAX);
