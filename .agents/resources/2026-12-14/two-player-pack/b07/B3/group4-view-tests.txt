@@ -1,0 +1,57 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b07/apps-games/two-player
+
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: contract and maths > exports the game module with the core and a seat view 2ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: contract and maths > centres the 100 by 160 hole in the picture, tee end nearest the seat 1ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: contract > exports the game module with the core and a seat view 2ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: contract and maths > exports the game module with the core and a seat view 2ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: contract and maths > places course units in the picture and the picture in the seat 1ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: contract and maths > reads the core's private lengths back through aimFor 0ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: contract and maths > puts the course in the picture for every authored hole 1ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: vs Friend > draws the felt, rails, tee, hole and flag in each seat, the top seat turned 446ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: vs Friend > draws the pitch, the cup on its mound, a kicker and a guide ring in each seat, top seat turned 436ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: vs Friend > draws the course, both balls, the hud and a pull ring in each seat, the top seat turned 446ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: vs Friend > charges while the finger stays down, lights the arrow, and kicks on lift 775ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: vs Friend > shows the aim dots and the power bar while pulling, and a tap leaves the ball nearby 829ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: vs Friend > drops a straight putt on the first hole: ball gone, check in the hud, a cheer 768ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: vs Friend > moves the arrow with the finger around the ball 519ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: vs Friend > takes a press anywhere below the hud, not only on the ball, and refuses one in the hud 517ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: vs Friend > pulls back, shows the ring and the aim dots, then hits on lift and passes the turn 858ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: vs Friend > lets each seat shoot in turn, aiming from its own mirrored frame 1220ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: vs Friend > drops a press shorter than 0.15 s, keeps the turn, and lets the seat try again 500ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: vs Friend > ignores a press from the waiting seat, a press far from the ball and a pull that is too short 547ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: vs Friend > follows only one finger per seat and drops a cancelled pull 515ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: vs Friend > shows the card with both seats' strokes and the point once the hole is done 1171ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: vs Friend > ignores the waiting seat, a press far from the ball, a tiny pull and a second finger 526ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: vs Friend > ignores the waiting seat and a second finger in the seat that is aiming 488ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: vs Friend > plays a sound and a spark for the shot that ends, from the shooter's seat only 759ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: vs Friend > lets the other seat putt in its own mirrored frame, with the ball ghosted for the rival 822ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: vs Friend > lets the other seat kick in its own mirrored frame and plays one sound per kick 764ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: vs Bot > seat 2 is the bot at level 1 and kicks by itself 888ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: vs Bot > seat 2 is the bot at level 1 and putts by itself 769ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: vs Bot > seat 2 is the bot at level 2 and kicks by itself 856ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: vs Bot > seat 2 is the bot at level 3 and kicks by itself 825ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: vs Bot > seat 2 is the bot at level 2 and putts by itself 708ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: vs Bot > seat 2 is the bot at level 3 and putts by itself 683ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: reduced motion > still plays, with no drifting clouds or waving flag 457ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: the gizmo on its own > lights segments by charge and hides the arrow for a seat that is waiting 2ms
+ ✓ src/games/100-power-kick-golf/view.test.tsx > Power Kick Golf view: the gizmo on its own > builds a seat view for the core's own view type 4ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: reduced motion > still plays without the waving flag and the pulsing grab ring 458ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: the seat view on its own > draws a bumper hole with its sand and each bumper in coral or blue 5ms
+ ✓ src/games/75-mini-golf/view.test.tsx > Mini Golf view: the seat view on its own > draws the sliding gate where the core says it is now 5ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: vs Friend > shows the hole card with both seats' strokes between holes 2121ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: vs Bot > seat 2 is the bot at level 1 and shoots by itself 977ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: vs Bot > seat 2 is the bot at level 2 and shoots by itself 910ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: vs Bot > seat 2 is the bot at level 3 and shoots by itself 886ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: vs Bot > tells the player the bot is aiming, and the bot's seat to wait for the player 826ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: reduced motion > still plays and draws the scene without the drifting clouds, waving flag or pulsing ring 459ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: reduced motion > animates the clouds, the flag and the grab ring when motion is allowed 427ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: the seat view on its own > words the status line for each moment of a hole 1ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: the seat view on its own > hides a holed ball and shows a check beside the tries 3ms
+ ✓ src/games/8-putt-shot/view.test.tsx > Putt Shot view: the seat view on its own > cheers when a shot drops: one sound, from the seat that took it 67ms
+
+ Test Files  3 passed (3)
+      Tests  48 passed (48)
+   Start at  02:00:51
+   Duration  11.88s (tests 92%, transform 5%, environment 2%, import 1%)
+
