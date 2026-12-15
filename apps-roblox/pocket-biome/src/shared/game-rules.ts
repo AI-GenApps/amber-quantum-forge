@@ -1,12 +1,12 @@
 export const POT_COUNT = 6;
 export const GROWTH_SECONDS = 10;
 export const POT_LAYOUT = [
-    { x: -7, z: -2.5 },
-    { x: 0, z: -2.5 },
-    { x: 7, z: -2.5 },
-    { x: -7, z: 2.5 },
-    { x: 0, z: 2.5 },
-    { x: 7, z: 2.5 },
+    { x: -4.7, z: -3 },
+    { x: 0, z: -3 },
+    { x: 4.7, z: -3 },
+    { x: -4.7, z: 3 },
+    { x: 0, z: 3 },
+    { x: 4.7, z: 3 },
 ] as const;
 
 export const MOSSLING = {
