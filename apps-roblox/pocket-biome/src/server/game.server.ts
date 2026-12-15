@@ -3,9 +3,9 @@ import {
     createSessionView,
     harvestPlant,
     plantSeed,
-    restartSession,
     type Session,
     type SessionView,
+    waterPlant,
 } from "../shared/game-rules";
 import { buildTerrarium } from "./world";
 
@@ -68,10 +68,14 @@ remote.OnServerInvoke = (player, payload: unknown) => {
         return response(session, now, result.ok ? undefined : result.reason);
     }
 
-    if (request.action === "restart") {
-        session = restartSession();
-        sessions.set(player.UserId, session);
-        return response(session, now, undefined);
+    if (request.action === "water") {
+        if (!typeIs(request.potIndex, "number")) return response(session, now, "invalid-water-request");
+        const result = waterPlant(session, request.potIndex, now);
+        if (result.ok) {
+            session = result.session;
+            sessions.set(player.UserId, session);
+        }
+        return response(session, now, result.ok ? undefined : result.reason);
     }
 
     if (request.action !== "get") return response(session, now, "unknown-action");

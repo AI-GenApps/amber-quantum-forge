@@ -3,15 +3,18 @@ import { describe, expect, test } from "bun:test";
 import {
     createSession,
     createSessionView,
+    getPlantSpecies,
     getPotStatus,
     harvestPlant,
-    MOSSLING,
+    PLANT_COUNT,
     plantSeed,
-    restartSession,
+    waterPlant,
+    WATER_COST,
+    WATER_GROWTH_BONUS,
 } from "../src/shared/game-rules";
 import { nextCompletionRetryDelay } from "../src/shared/retry-policy";
 
-describe("Pocket Biome Mossling loop", () => {
+describe("Pocket Biome garden session", () => {
     test("retries a failed completion check with bounded backoff", () => {
         expect(nextCompletionRetryDelay(undefined)).toBe(1);
         expect(nextCompletionRetryDelay(1)).toBe(2);
@@ -21,48 +24,43 @@ describe("Pocket Biome Mossling loop", () => {
         expect(nextCompletionRetryDelay(16)).toBe(8);
     });
 
-    test("starts with six empty pots and the authored Mossling traits", () => {
+    test("starts a private session with six pots and four collectible flowers", () => {
         const session = createSession();
         const view = createSessionView(session, 100);
         expect(view.potCount).toBe(6);
         expect(view.pots).toHaveLength(6);
         expect(view.pots.every((pot) => pot.state === "empty")).toBe(true);
-        expect(MOSSLING).toMatchObject({
-            id: "moss",
-            name: "Mossling",
-            palette: "fern",
-            pattern: "soft",
-            affinity: "shade",
-            growthSeconds: 10,
-            behavior: "spreads",
-        });
+        expect(view.compost).toBe(3);
+        expect(PLANT_COUNT).toBe(4);
+        expect(view.species.map((species) => species.id)).toEqual(["moss", "sun", "moon", "rose"]);
+        expect(new Set(view.species.map((species) => species.id)).size).toBe(4);
+        expect(getPlantSpecies("moon")?.name).toBe("Moonbell");
     });
 
-    test("grows for ten elapsed seconds and awards two compost on harvest", () => {
+    test("spends compost on seeds and awards species-specific harvest compost", () => {
         const session = createSession();
-        const planted = plantSeed(session, 1, "moss", 100);
-        expect(planted.ok).toBe(true);
+        const planted = plantSeed(session, 1, "sun", 100);
+        expect(planted).toMatchObject({ ok: true, reason: "planted" });
         if (!planted.ok) return;
-        expect(planted.session.pots[0]?.plantedAt).toBe(100);
-        expect(session.pots[0]?.speciesId).toBeUndefined();
-        expect(getPotStatus(planted.session, 1, 109)).toEqual({ state: "growing", remainingSeconds: 1 });
-        expect(getPotStatus(planted.session, 1, 110)).toEqual({ state: "ready", remainingSeconds: 0 });
+        expect(planted.session.compost).toBe(1);
+        expect(session.compost).toBe(3);
+        expect(getPotStatus(planted.session, 1, 114)).toMatchObject({ state: "growing", remainingSeconds: 1 });
+        expect(getPotStatus(planted.session, 1, 115)).toMatchObject({ state: "ready", remainingSeconds: 0 });
 
-        const early = harvestPlant(planted.session, 1, 109);
-        expect(early).toMatchObject({ ok: false, reason: "growing" });
-        const harvested = harvestPlant(planted.session, 1, 110);
+        const harvested = harvestPlant(planted.session, 1, 115);
         expect(harvested).toMatchObject({ ok: true, reason: "harvested" });
         if (!harvested.ok) return;
-        expect(harvested.session.compost).toBe(2);
-        expect(harvested.session.album.moss).toBe(1);
-        expect(getPotStatus(harvested.session, 1, 110)).toEqual({ state: "empty", remainingSeconds: 0 });
+        expect(harvested.session.compost).toBe(4);
+        expect(harvested.session.album.sun).toBe(1);
+        expect(getPotStatus(harvested.session, 1, 115)).toMatchObject({ state: "empty" });
     });
 
-    test("validates pot, time, species, and occupancy before planting", () => {
+    test("rejects unknown seeds, unaffordable seeds, occupied pots, and invalid time", () => {
         const session = createSession();
+        expect(plantSeed(session, 1, "starlight", 100)).toMatchObject({ ok: false, reason: "unknown-species" });
+        expect(plantSeed(session, 1, "rose", 100)).toMatchObject({ ok: false, reason: "insufficient-compost" });
         expect(plantSeed(session, 7, "moss", 100)).toMatchObject({ ok: false, reason: "invalid-pot" });
-        expect(plantSeed(session, 1, "moss", Number.NaN)).toMatchObject({ ok: false, reason: "invalid-time" });
-        expect(plantSeed(session, 1, "sunbud", 100)).toMatchObject({ ok: false, reason: "unknown-species" });
+        expect(plantSeed(session, 1, "moss", Number.POSITIVE_INFINITY)).toMatchObject({ ok: false, reason: "invalid-time" });
         const planted = plantSeed(session, 1, "moss", 100);
         expect(planted.ok).toBe(true);
         if (!planted.ok) return;
@@ -70,17 +68,30 @@ describe("Pocket Biome Mossling loop", () => {
         expect(getPotStatus(planted.session, 2, 101)?.state).toBe("empty");
     });
 
-    test("restart clears habitat, compost, and album for the active session", () => {
-        const planted = plantSeed(createSession(), 1, "moss", 100);
+    test("watering spends compost once and advances growth by four seconds", () => {
+        const planted = plantSeed(createSession(), 1, "sun", 100);
         expect(planted.ok).toBe(true);
         if (!planted.ok) return;
-        const harvested = harvestPlant(planted.session, 1, 110);
-        expect(harvested.ok).toBe(true);
-        if (!harvested.ok) return;
-        const restarted = restartSession();
-        const view = createSessionView(restarted, 500);
-        expect(view.compost).toBe(0);
-        expect(view.album).toEqual({});
-        expect(view.pots.every((pot) => pot.state === "empty")).toBe(true);
+        const watered = waterPlant(planted.session, 1, 101);
+        expect(watered).toMatchObject({ ok: true, reason: "watered" });
+        if (!watered.ok) return;
+        expect(watered.session.compost).toBe(planted.session.compost - WATER_COST);
+        expect(watered.session.pots[0]?.watered).toBe(true);
+        expect(planted.session.pots[0]?.watered).toBe(false);
+        expect(WATER_GROWTH_BONUS).toBe(4);
+        expect(getPotStatus(watered.session, 1, 110)).toMatchObject({ state: "growing", remainingSeconds: 1, watered: true });
+        expect(getPotStatus(watered.session, 1, 111)).toMatchObject({ state: "ready", remainingSeconds: 0, watered: true });
+        expect(waterPlant(watered.session, 1, 102)).toMatchObject({ ok: false, reason: "already-watered" });
+        expect(waterPlant(watered.session, 1, 111)).toMatchObject({ ok: false, reason: "not-growing" });
+    });
+
+    test("keeps new player sessions isolated", () => {
+        const first = createSession();
+        const second = createSession();
+        const planted = plantSeed(first, 1, "moss", 100);
+        expect(planted.ok).toBe(true);
+        if (!planted.ok) return;
+        expect(createSessionView(second, 100).pots.every((pot) => pot.state === "empty")).toBe(true);
+        expect(second.compost).toBe(3);
     });
 });

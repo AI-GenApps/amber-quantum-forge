@@ -13,6 +13,7 @@ function makePart(
     part.Anchored = true;
     part.CanCollide = false;
     part.CanTouch = false;
+    part.CanQuery = false;
     part.Size = size;
     part.Position = position;
     part.Color = color;
@@ -90,38 +91,58 @@ function addWindowFoliage(parent: Instance, center: Vector3, scale: number, name
     }
 }
 
-function addShowcaseMossling(parent: Instance, position: Vector3): void {
-    const terra = Color3.fromRGB(182, 101, 72);
-    const stemColor = Color3.fromRGB(94, 137, 71);
-    const faceColor = Color3.fromRGB(74, 49, 40);
-    const potBase = makePart(parent, "MosslingShowcasePot", new Vector3(2.3, 0.22, 2.3), position, Color3.fromRGB(145, 77, 60), Enum.PartType.Cylinder);
-    const pot = makePart(parent, "MosslingShowcaseCup", new Vector3(1.85, 1.2, 1.85), position.add(new Vector3(0, 0.65, 0)), terra, Enum.PartType.Cylinder);
-    makePart(parent, "MosslingShowcaseRim", new Vector3(2.2, 0.24, 2.2), position.add(new Vector3(0, 1.15, 0)), Color3.fromRGB(218, 149, 105), Enum.PartType.Cylinder);
-    makePart(parent, "MosslingShowcaseSoil", new Vector3(1.72, 0.12, 1.72), position.add(new Vector3(0, 1.24, 0)), Color3.fromRGB(84, 58, 42), Enum.PartType.Cylinder);
-    potBase.CanQuery = false;
-    pot.CanQuery = false;
-    const bodyPoint = position.add(new Vector3(0, 2.0, 0));
-    addLeaf(parent, "MosslingShowcaseBody", bodyPoint, new Vector3(1.05, 0.92, 0.82), Color3.fromRGB(126, 164, 93), new Vector3(0, 0, 0));
-    makePart(parent, "MosslingShowcaseStem", new Vector3(0.2, 1.25, 0.2), position.add(new Vector3(0, 2.45, 0)), stemColor, Enum.PartType.Cylinder);
-    addLeaf(parent, "MosslingShowcaseLeftLeaf", position.add(new Vector3(-0.7, 2.8, 0)), new Vector3(1.15, 0.28, 0.58), Color3.fromRGB(102, 151, 81), new Vector3(0, 0, -34));
-    addLeaf(parent, "MosslingShowcaseRightLeaf", position.add(new Vector3(0.72, 2.95, 0)), new Vector3(1.15, 0.28, 0.58), Color3.fromRGB(147, 181, 105), new Vector3(0, 0, 34));
-    addLeaf(parent, "MosslingShowcaseCrown", position.add(new Vector3(0, 3.28, -0.02)), new Vector3(0.92, 0.3, 0.56), Color3.fromRGB(176, 192, 112), new Vector3(0, 0, 90));
-    addLeaf(parent, "MosslingShowcaseCrownLeft", position.add(new Vector3(-0.35, 3.35, 0.02)), new Vector3(0.88, 0.26, 0.5), Color3.fromRGB(132, 171, 93), new Vector3(0, 0, -18));
-    addLeaf(parent, "MosslingShowcaseCrownRight", position.add(new Vector3(0.38, 3.4, 0.02)), new Vector3(0.88, 0.26, 0.5), Color3.fromRGB(159, 185, 107), new Vector3(0, 0, 18));
-    addLeaf(parent, "MosslingShowcaseFace", bodyPoint.add(new Vector3(0, 0, 0.43)), new Vector3(0.68, 0.58, 0.12), Color3.fromRGB(242, 218, 170), new Vector3(-26, 0, 0));
-    for (const side of [-1, 1]) {
-        addLeaf(parent, `MosslingShowcaseEye${side}`, bodyPoint.add(new Vector3(side * 0.18, 0.04, 0.51)), new Vector3(0.14, 0.16, 0.07), faceColor, new Vector3(-26, 0, 0));
-        addLeaf(parent, `MosslingShowcaseCheek${side}`, bodyPoint.add(new Vector3(side * 0.3, -0.16, 0.49)), new Vector3(0.18, 0.1, 0.05), Color3.fromRGB(219, 133, 111), new Vector3(-26, 0, 0));
-        addLeaf(parent, `MosslingShowcaseEyeSide${side}`, bodyPoint.add(new Vector3(0.43, 0.02, side * 0.18)), new Vector3(0.05, 0.12, 0.1), faceColor, new Vector3(0, 0, 0));
-    }
-}
-
 function addWateringCan(parent: Instance, position: Vector3): void {
     const metal = Color3.fromRGB(120, 154, 136);
     makePart(parent, "WateringCanBody", new Vector3(1.25, 0.92, 1.05), position, metal, Enum.PartType.Ball, Enum.Material.Metal);
     makePart(parent, "WateringCanNeck", new Vector3(0.38, 0.55, 0.38), position.add(new Vector3(0.42, 0.42, -0.05)), metal, Enum.PartType.Cylinder, Enum.Material.Metal);
     makePart(parent, "WateringCanSpout", new Vector3(0.24, 1.1, 0.24), position.add(new Vector3(0.78, 0.56, -0.35)), metal, Enum.PartType.Cylinder, Enum.Material.Metal).Orientation = new Vector3(0, 0, 52);
     makePart(parent, "WateringCanHandle", new Vector3(0.18, 0.8, 0.18), position.add(new Vector3(-0.54, 0.6, 0.02)), Color3.fromRGB(94, 126, 110), Enum.PartType.Cylinder, Enum.Material.Metal);
+}
+
+function addHangingVine(parent: Instance, name: string, start: Vector3, length: number, side: number): void {
+    const stemColor = Color3.fromRGB(80, 123, 75);
+    const leafColors = [Color3.fromRGB(94, 143, 79), Color3.fromRGB(132, 165, 92), Color3.fromRGB(161, 181, 110)];
+    for (let index = 0; index < 6; index += 1) {
+        const progress = (index + 1) / 6;
+        const point = start.add(new Vector3(math.sin(progress * math.pi * 1.5) * 0.35, -length * progress, 0));
+        const previous = index === 0 ? start : start.add(new Vector3(math.sin((index / 6) * math.pi * 1.5) * 0.35, -length * (index / 6), 0));
+        const branch = makePart(parent, `${name}Stem${index + 1}`, new Vector3(0.09, previous.sub(point).Magnitude + 0.08, 0.09), previous.add(point).div(2), stemColor, Enum.PartType.Cylinder);
+        branch.CFrame = CFrame.lookAt(branch.Position, point).mul(CFrame.Angles(-math.pi / 2, 0, 0));
+        const leaf = addLeaf(
+            parent,
+            `${name}Leaf${index + 1}`,
+            point.add(new Vector3(side * 0.25, 0.08, 0.06)),
+            new Vector3(0.78, 0.2, 0.4),
+            leafColors[index % leafColors.size()] ?? leafColors[0] ?? Color3.fromRGB(94, 143, 79),
+            new Vector3(0, 0, side * (28 + index * 4)),
+        );
+        leaf.CanQuery = false;
+    }
+}
+
+function addWindowBoxes(parent: Instance): void {
+    const box = Color3.fromRGB(184, 119, 77);
+    const flowerColors = [Color3.fromRGB(241, 190, 94), Color3.fromRGB(223, 141, 144), Color3.fromRGB(179, 166, 218)];
+    for (const x of [-4, 0, 4]) {
+        const planter = new Vector3(x, 5.9, -8.95);
+        makePart(parent, `WindowPlanter${x}`, new Vector3(3.1, 0.68, 1.15), planter, box, Enum.PartType.Block, Enum.Material.Wood);
+        for (let bloom = 0; bloom < 3; bloom += 1) {
+            const flower = new Vector3(x - 0.75 + bloom * 0.75, 6.62 + (bloom % 2) * 0.12, -8.95);
+            const center = makePart(parent, `WindowFlowerCenter${x}_${bloom}`, new Vector3(0.2, 0.2, 0.2), flower, Color3.fromRGB(116, 82, 54), Enum.PartType.Ball);
+            for (let petal = 0; petal < 5; petal += 1) {
+                const angle = (math.pi * 2 * petal) / 5;
+                makePart(
+                    parent,
+                    `WindowFlowerPetal${x}_${bloom}_${petal}`,
+                    new Vector3(0.24, 0.12, 0.24),
+                    flower.add(new Vector3(math.cos(angle) * 0.17, math.sin(angle) * 0.13, 0)),
+                    flowerColors[(bloom + petal) % flowerColors.size()] ?? flowerColors[0] ?? Color3.fromRGB(241, 190, 94),
+                    Enum.PartType.Ball,
+                );
+            }
+            center.CanQuery = false;
+        }
+    }
 }
 
 export function configureGardenLighting(): void {
@@ -150,24 +171,33 @@ export function configureGardenLighting(): void {
 }
 
 export function buildGreenhouseDetails(parent: Instance): void {
-    const sky = makePart(parent, "StorybookSky", new Vector3(92, 48, 0.8), new Vector3(0, 19, -17), Color3.fromRGB(201, 223, 210));
+    const sky = makePart(parent, "StorybookSky", new Vector3(42, 30, 0.8), new Vector3(0, 15, -17), Color3.fromRGB(205, 224, 213));
     sky.Material = Enum.Material.SmoothPlastic;
-    makePart(parent, "GreenhouseGlass", new Vector3(23.5, 11.8, 0.12), new Vector3(0, 9.25, -11.73), Color3.fromRGB(164, 204, 206), undefined, Enum.Material.Glass, 0.5);
-    for (const x of [-12.9, -7.8, -2.6, 2.6, 7.8, 12.9]) {
+    makePart(parent, "GreenhouseGlass", new Vector3(34, 12.4, 0.12), new Vector3(0, 9.25, -11.73), Color3.fromRGB(164, 204, 206), undefined, Enum.Material.Glass, 0.5);
+    for (const x of [-17, -11.3, -5.7, 0, 5.7, 11.3, 17]) {
         makePart(parent, `WindowMullion${x}`, new Vector3(0.28, 14.2, 0.42), new Vector3(x, 8.9, -11.55), Color3.fromRGB(146, 104, 71), undefined, Enum.Material.Wood);
     }
     for (const y of [5.5, 9, 12.4, 15.4]) {
-        makePart(parent, `WindowRail${y}`, new Vector3(26.5, 0.3, 0.48), new Vector3(0, y, -11.48), Color3.fromRGB(146, 104, 71), undefined, Enum.Material.Wood);
+        makePart(parent, `WindowRail${y}`, new Vector3(36, 0.3, 0.48), new Vector3(0, y, -11.48), Color3.fromRGB(146, 104, 71), undefined, Enum.Material.Wood);
     }
-    makeBeam(parent, "GreenhouseRoofLeft", new Vector3(-13.2, 15.2, -11.25), new Vector3(0, 19.4, -11.25), 0.5, Color3.fromRGB(138, 99, 69));
-    makeBeam(parent, "GreenhouseRoofRight", new Vector3(13.2, 15.2, -11.25), new Vector3(0, 19.4, -11.25), 0.5, Color3.fromRGB(138, 99, 69));
+    makeBeam(parent, "GreenhouseRoofLeft", new Vector3(-17.5, 15.2, -11.25), new Vector3(0, 19.4, -11.25), 0.5, Color3.fromRGB(138, 99, 69));
+    makeBeam(parent, "GreenhouseRoofRight", new Vector3(17.5, 15.2, -11.25), new Vector3(0, 19.4, -11.25), 0.5, Color3.fromRGB(138, 99, 69));
     makePart(parent, "RoofRidge", new Vector3(0.45, 0.45, 8), new Vector3(0, 19.35, -7.3), Color3.fromRGB(138, 99, 69), undefined, Enum.Material.Wood);
-    makePart(parent, "WindowSill", new Vector3(17, 0.5, 2.1), new Vector3(0, 5.6, -9.9), Color3.fromRGB(132, 91, 63), undefined, Enum.Material.Wood);
+    makePart(parent, "WindowSill", new Vector3(27, 0.5, 2.1), new Vector3(0, 5.6, -9.9), Color3.fromRGB(132, 91, 63), undefined, Enum.Material.Wood);
+    for (const x of [-18.5, 18.5]) {
+        makePart(parent, `GreenhouseSidePost${x}`, new Vector3(0.62, 15.5, 0.62), new Vector3(x, 8.3, -8.8), Color3.fromRGB(128, 91, 67), undefined, Enum.Material.Wood);
+    }
+    for (const x of [-15.5, -7.5, 7.5, 15.5]) {
+        const side = x < 0 ? -1 : 1;
+        addHangingVine(parent, `Vine${x}`, new Vector3(x, 16.6, -8.9), math.abs(x) > 12 ? 5.3 : 3.8, side);
+    }
     addWindowFoliage(parent, new Vector3(10, 6.9, -8.9), 1.15, "FernRight");
     addWindowFoliage(parent, new Vector3(-11, 6.8, -8.8), 1.05, "FernLeft");
+    addWindowFoliage(parent, new Vector3(16, 7.2, -8.8), 1.25, "FernOuterRight");
+    addWindowFoliage(parent, new Vector3(-16, 7.2, -8.8), 1.25, "FernOuterLeft");
     addWindowFoliage(parent, new Vector3(12.5, 0.4, -4), 2.2, "FernTallRight");
     addWindowFoliage(parent, new Vector3(-12.5, 0.5, -4.5), 2.1, "FernTallLeft");
-    addShowcaseMossling(parent, new Vector3(-6.2, 5.9, -9.35));
+    addWindowBoxes(parent);
     addWateringCan(parent, new Vector3(-7.6, 2.95, 0.4));
     makePart(parent, "SeedPacket", new Vector3(1.2, 0.14, 1.6), new Vector3(7.7, 2.62, -0.15), Color3.fromRGB(230, 208, 149), undefined, Enum.Material.Fabric).Orientation = new Vector3(-8, 0, 14);
     makePart(parent, "SeedPacketLabel", new Vector3(0.65, 0.05, 0.66), new Vector3(7.7, 2.72, -0.15), Color3.fromRGB(132, 160, 97), Enum.PartType.Ball);

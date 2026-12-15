@@ -1,13 +1,13 @@
-import { MOSSLING, type SessionView } from "../shared/game-rules";
+import { getPlantSpecies, PLANT_CATALOG, type PlantId, type SessionView } from "../shared/game-rules";
 import { nextCompletionRetryDelay } from "../shared/retry-policy";
 import { createGardenHud, renderGardenHud } from "./hud";
 import { updatePlantVisuals } from "./plant-visuals";
-import { bindPotSelection, updatePotFeedback } from "./pot-feedback";
+import { bindPotSelection, playGardenMoment, updatePotFeedback } from "./pot-feedback";
 
 type ClientRequest =
-    | { action: "get" | "restart" }
-    | { action: "plant"; potIndex: number; speciesId: string }
-    | { action: "harvest"; potIndex: number };
+    | { action: "get" }
+    | { action: "plant"; potIndex: number; speciesId: PlantId }
+    | { action: "water" | "harvest"; potIndex: number };
 type ServerResponse = { ok: boolean; state: SessionView; error: string | undefined };
 
 const players = game.GetService("Players");
@@ -28,7 +28,8 @@ const completionRetryAt = new Map<number, number>();
 const completionRetryDelay = new Map<number, number>();
 let currentState: SessionView | undefined;
 let selectedPot = 1;
-let noticeText = "Tap a pot to tend your tiny world";
+let selectedSpecies: PlantId = "moss";
+let noticeText = "Pick a seed, then tap a little pot";
 let lastVisualRefresh = 0;
 let lastAvatarRefresh = 0;
 
@@ -43,8 +44,9 @@ function setQuietChrome(): void {
     task.spawn(() => {
         for (let attempt = 0; attempt < 8; attempt += 1) {
             const [ok] = pcall(() => {
-                starterGui.SetCoreGuiEnabled(Enum.CoreGuiType.All, false);
-                starterGui.SetCore("TopbarEnabled", false);
+                starterGui.SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false);
+                starterGui.SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false);
+                starterGui.SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false);
             });
             if (ok) return;
             task.wait(0.5);
@@ -56,12 +58,12 @@ function configureCamera(): void {
     const camera = workspace.CurrentCamera;
     if (!camera) return;
     const viewport = camera.ViewportSize;
-    const portrait = viewport.X / math.max(viewport.Y, 1) < 0.82;
+    const portrait = viewport.X < viewport.Y;
     camera.CameraType = Enum.CameraType.Scriptable;
     camera.FieldOfViewMode = Enum.FieldOfViewMode.Vertical;
-    camera.FieldOfView = portrait ? 56 : 38;
-    const target = new Vector3(0, 1.2, -0.3);
-    const eye = portrait ? new Vector3(18, 22.5, 0) : new Vector3(0, 18, 22);
+    camera.FieldOfView = portrait ? 56 : 44;
+    const target = new Vector3(0, 3.6, -0.4);
+    const eye = portrait ? new Vector3(0, 21, 32) : new Vector3(0, 17, 21);
     camera.CFrame = CFrame.lookAt(eye, target);
     camera.Focus = new CFrame(target);
 }
@@ -108,11 +110,19 @@ function deferCompletionRefresh(): void {
 
 function render(): void {
     if (!currentState) return;
-    renderGardenHud(hud, currentState, selectedPot, noticeText);
+    renderGardenHud(hud, currentState, selectedPot, selectedSpecies, noticeText);
     updatePotFeedback(currentState, selectedPot, os.clock());
 }
 
+function actionError(reason: string | undefined): string {
+    if (reason === "insufficient-compost") return "Gather a little more compost first.";
+    if (reason === "already-watered") return "This flower already had a fresh sip.";
+    if (reason === "growing") return "This little flower needs more time.";
+    return "That little plant needs a moment.";
+}
+
 function request(action: ClientRequest): void {
+    const previousPot = action.action === "harvest" ? currentState?.pots[action.potIndex - 1] : undefined;
     const [ok, value] = pcall(() => remote.InvokeServer(action));
     if (!ok) {
         if (action.action === "get") deferCompletionRefresh();
@@ -129,7 +139,7 @@ function request(action: ClientRequest): void {
     }
     if (!response.ok && action.action === "get") {
         deferCompletionRefresh();
-        noticeText = "The garden is still checking on that Mossling.";
+        noticeText = "The garden is still checking on that flower.";
         hud.notice.Text = noticeText;
         return;
     }
@@ -147,11 +157,20 @@ function request(action: ClientRequest): void {
             completionRetryDelay.delete(pot.index);
         }
     });
-    if (!response.ok) noticeText = "That pot needs a little more time.";
-    else if (action.action === "plant") noticeText = "Roots down. Watch the leaves unfold.";
-    else if (action.action === "harvest") noticeText = "Gathered! +2 compost and a new album entry.";
-    else if (action.action === "restart") noticeText = "A fresh little world awaits.";
-    updatePlantVisuals(plantFolder, currentState);
+    if (!response.ok) noticeText = actionError(response.error);
+    else if (action.action === "plant") {
+        const species = getPlantSpecies(action.speciesId);
+        noticeText = `${species?.name ?? "A flower"} is taking root!`;
+        playGardenMoment(plantFolder, action.potIndex, "seed");
+    } else if (action.action === "water") {
+        noticeText = "A fresh sip! Growing a little faster.";
+        playGardenMoment(plantFolder, action.potIndex, "water");
+    } else if (action.action === "harvest") {
+        const species = getPlantSpecies(previousPot?.speciesId);
+        noticeText = `Collected ${species?.name ?? "a flower"}! Compost added.`;
+        playGardenMoment(plantFolder, action.potIndex, "harvest");
+    }
+    updatePlantVisuals(plantFolder, currentState, now);
     render();
 }
 
@@ -162,13 +181,21 @@ function selectedStatus(): SessionView["pots"][number] | undefined {
 hud.actionButton.Activated.Connect(() => {
     const status = selectedStatus();
     if (!status) return;
-    if (status.state === "empty") request({ action: "plant", potIndex: selectedPot, speciesId: MOSSLING.id });
+    if (status.state === "empty") request({ action: "plant", potIndex: selectedPot, speciesId: selectedSpecies });
     else if (status.state === "ready") request({ action: "harvest", potIndex: selectedPot });
 });
 
-hud.restartButton.Activated.Connect(() => {
-    selectedPot = 1;
-    request({ action: "restart" });
+hud.waterButton.Activated.Connect(() => {
+    const status = selectedStatus();
+    if (status?.state === "growing" && !status.watered) request({ action: "water", potIndex: selectedPot });
+});
+
+PLANT_CATALOG.forEach((species) => {
+    hud.speciesButtons[species.id].Activated.Connect(() => {
+        selectedSpecies = species.id;
+        noticeText = `${species.name} seeds · ${species.seedCost} compost`;
+        render();
+    });
 });
 
 runService.BindToRenderStep("PocketBiomeCameraLock", Enum.RenderPriority.Camera.Value + 1, configureCamera);
@@ -207,9 +234,9 @@ runService.Heartbeat.Connect(() => {
             pot.remainingSeconds = math.ceil(secondsLeft);
         }
     });
-    if (now - lastVisualRefresh >= 0.16) {
+    if (now - lastVisualRefresh >= 0.12) {
         lastVisualRefresh = now;
-        updatePlantVisuals(plantFolder, currentState);
+        updatePlantVisuals(plantFolder, currentState, now);
         render();
     }
     if (needsRefresh) request({ action: "get" });
