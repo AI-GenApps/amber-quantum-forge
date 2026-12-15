@@ -30,6 +30,7 @@ const SLUGS = [
   "drop-fuse",
   "merge-trails",
   "element-forge",
+  "crowd-cannon",
 ];
 
 const raw = readFileSync(join(ROOT, ".github/workflows/web-games-ci.yml"), "utf8");
@@ -137,6 +138,7 @@ test("an arcade API job mirrors the chess API job: Postgres, migrations, core an
     [
       "@web-games/arcade-contract",
       "@web-games/drop-fuse-core",
+      "@web-games/crowd-cannon-core",
       "@web-games/element-forge-core",
       "@web-games/hex-hive-core",
       "@web-games/merge-trails-core",

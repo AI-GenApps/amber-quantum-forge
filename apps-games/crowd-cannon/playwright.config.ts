@@ -1,9 +1,15 @@
 import { defineConfig } from "@playwright/test";
 
 const WEB_PORT = 4036;
+/// A second Vite server with online play switched on, next to the arcade dev backend (the real arcade
+/// routes on an in-memory store, with a stand-in for Firebase sign-in: no database, Firebase project or
+/// Vercel env is touched). Specs that need the backend use `ONLINE_PORT`; every other spec runs against the
+/// plain server on `WEB_PORT`, which has no env at all and proves the "not configured" build.
+const ONLINE_PORT = 4037;
+const API_PORT = 4136;
+const API = `http://127.0.0.1:${API_PORT}`;
 
-/// The game is offline in this milestone: it only needs the Vite dev server (no backend). The same specs run on a
-/// phone-sized and a desktop-sized viewport.
+/// The same specs run on a phone-sized and a desktop-sized viewport.
 export default defineConfig({
   testDir: "e2e",
   // Traces and failure artefacts stay out of git.
@@ -31,10 +37,29 @@ export default defineConfig({
       use: { browserName: "chromium", viewport: { width: 1280, height: 800 } },
     },
   ],
-  webServer: {
-    command: `bunx vite --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
-    url: `http://127.0.0.1:${WEB_PORT}`,
-    reuseExistingServer: false,
-    timeout: 90_000,
-  },
+  webServer: [
+    {
+      command: `bunx vite --host 127.0.0.1 --port ${WEB_PORT} --strictPort`,
+      url: `http://127.0.0.1:${WEB_PORT}`,
+      reuseExistingServer: false,
+      timeout: 90_000,
+    },
+    {
+      command: "bun ../../packages/api/scripts/arcade-dev-server.ts",
+      url: `${API}/dev/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      env: {
+        API_JWT_SECRET: "e2e-only-secret-not-used-anywhere-else",
+        ARCADE_API_PORT: String(API_PORT),
+      },
+    },
+    {
+      command: `bunx vite --host 127.0.0.1 --port ${ONLINE_PORT} --strictPort`,
+      url: `http://127.0.0.1:${ONLINE_PORT}`,
+      reuseExistingServer: false,
+      timeout: 90_000,
+      env: { VITE_API_BASE_URL: API, VITE_ONLINE_FAKE_AUTH: "1" },
+    },
+  ],
 });

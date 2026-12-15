@@ -1,7 +1,7 @@
 ---
 epic: 32-crowd-cannon
 task: 07-release
-status: not started
+status: built (awaiting owner QA)
 commit_scope: crowd-cannon
 depends_on: [03, 04, 05, 06]
 estimate: M
@@ -28,8 +28,8 @@ and open one PR against `main` (never merged by the workflow).
 
 ## Acceptance Criteria
 
-- [ ] `bun run check`, `bun run typecheck`, `bun run web-games:build` pass; `web-games:test` has no new failures versus the baseline.
-- [ ] The registry and Cloudflare tests pass with the new game.
+- [x] `bun run check`, `bun run typecheck`, `bun run web-games:build` pass; `web-games:test` has no new failures versus the baseline (tide-tiles and element-forge online tests fail on `main` too; see `.agents/resources/2026-12-16/crowd-cannon/M6/checks.md`).
+- [x] The registry and Cloudflare tests pass with the new game.
 - [ ] The PR is open against `main`, not merged.
 
 ## Verification Commands

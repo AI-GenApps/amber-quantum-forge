@@ -1,7 +1,7 @@
 ---
 epic: 32-crowd-cannon
 task: 03-renderer-and-input
-status: not started
+status: built (awaiting owner QA)
 commit_scope: crowd-cannon
 depends_on: [02-core]
 estimate: L

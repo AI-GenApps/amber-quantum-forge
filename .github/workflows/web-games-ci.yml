@@ -31,6 +31,8 @@ on:
       - "apps-games/merge-trails-core/**"
       - "apps-games/element-forge/**"
       - "apps-games/element-forge-core/**"
+      - "apps-games/crowd-cannon/**"
+      - "apps-games/crowd-cannon-core/**"
       - "apps-games/chess-engine/**"
       - "packages/api/src/games/chess/**"
       - "packages/api/src/games/arcade/**"
@@ -78,6 +80,8 @@ on:
       - "apps-games/merge-trails-core/**"
       - "apps-games/element-forge/**"
       - "apps-games/element-forge-core/**"
+      - "apps-games/crowd-cannon/**"
+      - "apps-games/crowd-cannon-core/**"
       - "apps-games/chess-engine/**"
       - "packages/api/src/games/chess/**"
       - "packages/api/src/games/arcade/**"
@@ -236,6 +240,7 @@ jobs:
           --filter '@web-games/drop-fuse-core'
           --filter '@web-games/merge-trails-core'
           --filter '@web-games/element-forge-core'
+          --filter '@web-games/crowd-cannon-core'
           test
       - name: API tests (arcade routes, daily replay, leaderboard, Drizzle on PostgreSQL)
         run: bun run --filter @repo/api test

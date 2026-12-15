@@ -123,11 +123,20 @@ const NEW_WEB_GAMES = [
     epic: "29-merge-games",
     appId: "app.w3dev.elementforge",
   },
+  {
+    id: "crowd_cannon",
+    slug: "crowd-cannon",
+    title: "Glimmerhorn",
+    epic: "32-crowd-cannon",
+    appId: "app.w3dev.crowdcannon",
+    // Web only: epic 32 ships no Capacitor project.
+    capacitor: false,
+  },
 ] as const;
 
 const WEB_GAME_COUNT = NEW_WEB_GAMES.length + 1;
 
-test("city_drive and the thirteen web-games-kit games are the only web-engine games", () => {
+test("city_drive and the fourteen web-games-kit games are the only web-engine games", () => {
   expect(webGames().map((game) => game.id)).toEqual([
     "city_drive",
     ...NEW_WEB_GAMES.map((game) => game.id),
@@ -191,6 +200,7 @@ test("each new web game package.json names the workspace and the capacitor appId
     );
     expect(app.name).toBe(`@web-games/${expected.slug}`);
     expect(core.name).toBe(`@web-games/${expected.slug}-core`);
+    if ("capacitor" in expected && expected.capacitor === false) continue;
     const config = readFileSync(
       join(ROOT, "apps-games", expected.slug, "capacitor.config.ts"),
       "utf8",

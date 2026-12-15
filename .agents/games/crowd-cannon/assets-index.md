@@ -9,7 +9,8 @@
 | Headless rules, levels, economy, contract core | `apps-games/crowd-cannon-core` (`@web-games/crowd-cannon-core`) | M1 scaffold, task 02 |
 | Shared contract and online client | `apps-games/arcade-contract`, `apps-games/arcade-online` | existing |
 | Backend and legal pages | `packages/api/src/games/arcade`, `apps/web/app/arcade` | task 06 |
-| Registry entry and Cloudflare deploy | `scripts/games/registry-games.ts`, `scripts/games/cloudflare.ts` | task 07 |
+| Registry entry and Cloudflare deploy | `scripts/games/registry-games.ts`, `scripts/games/cloudflare.ts` | M6 (done) |
+| Internal docs | `docs-internal/gaming/crowd-cannon.md` | M6 |
 | Evidence root | `.agents/resources/2026-12-16/crowd-cannon/<milestone>/` | all |
 | Brand (name, tagline, palette) | `apps-games/crowd-cannon/src/brand.ts` | M1 |
 
@@ -82,6 +83,11 @@ prompts and a manifest are copied to the evidence folder of the art task. Shippe
 | Folder | Content |
 |---|---|
 | `.agents/resources/2026-12-16/crowd-cannon/M1/` | Boot screen screenshots (phone 390x844, desktop 1280x800) with the Pixi canvas, command log |
+| `.agents/resources/2026-12-16/crowd-cannon/M2/` | Core test, coverage, typecheck and build logs, `verify-levels` output and the level difficulty table |
+| `.agents/resources/2026-12-16/crowd-cannon/M3/` | Screens at 390 and 1280 wide (home, map, loadout, shop, base, champions, daily, settings, battle, win sheet, stress), e2e and perf logs |
+| `.agents/resources/2026-12-16/crowd-cannon/M4/` | Arcade API, contract and core test output for the crowd-cannon registry entry |
+| `.agents/resources/2026-12-16/crowd-cannon/M5/` | Online screens at 390 and 1280, full e2e log (54 specs) |
+| `.agents/resources/2026-12-16/crowd-cannon/M6/` | Registry, CI workflow and Cloudflare test output, the Cloudflare site build, repo-wide check results (`checks.md`) |
 
 ## Art milestone result (2026-12-16)
 

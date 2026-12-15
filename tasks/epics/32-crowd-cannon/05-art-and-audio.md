@@ -1,7 +1,7 @@
 ---
 epic: 32-crowd-cannon
 task: 05-art-and-audio
-status: not started
+status: built (awaiting owner QA)
 commit_scope: crowd-cannon
 depends_on: [01-design]
 estimate: L

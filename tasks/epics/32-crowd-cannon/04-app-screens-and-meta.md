@@ -1,7 +1,7 @@
 ---
 epic: 32-crowd-cannon
 task: 04-app-screens-and-meta
-status: not started
+status: built (awaiting owner QA)
 commit_scope: crowd-cannon
 depends_on: [02-core, 03-renderer-and-input]
 estimate: XL

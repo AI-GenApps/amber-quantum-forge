@@ -1,7 +1,7 @@
 ---
 epic: 32-crowd-cannon
 task: 02-core
-status: not started
+status: built (awaiting owner QA)
 commit_scope: crowd-cannon
 depends_on: [01-design]
 estimate: XL

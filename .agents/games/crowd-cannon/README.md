@@ -31,5 +31,6 @@ in the same commit as the code. Evidence lives under `.agents/resources/2026-12-
 | Core contract | Implements `GameCore` from `@web-games/arcade-contract`; a move is a run of ticks of held input, so the move list is the per-tick input log and the server replays the run to verify the score |
 | Online | Optional Firebase guest to Google or Apple, cloud save sync, daily-challenge leaderboard validated by replay (via `@web-games/arcade-online`); fully playable offline, online never blocks play |
 | Monetization | None: no ads, no IAP, no analytics |
-| Status | M1 done (design, brand, knowledge base, epic docs, package scaffolds); M5 done (optional sign-in, cloud save, daily leaderboard in the app, see D-M5-1 to D-M5-9); see [`tasks/epics/32-crowd-cannon/STATUS.md`](../../../tasks/epics/32-crowd-cannon/STATUS.md) |
+| Status | **Built, awaiting owner QA.** M1 design, M2 core, M3 renderer and screens, art, M4 backend registry, M5 sign-in, cloud save and leaderboard, M6 registry, Cloudflare, CI and docs (see D-M5-1 to D-M5-9, D-M6-1 to D-M6-6); see [`tasks/epics/32-crowd-cannon/STATUS.md`](../../../tasks/epics/32-crowd-cannon/STATUS.md) |
 | Epic | [`tasks/epics/32-crowd-cannon`](../../../tasks/epics/32-crowd-cannon/STATUS.md) |
+| Internal docs | [`docs-internal/gaming/crowd-cannon.md`](../../../docs-internal/gaming/crowd-cannon.md) (run, env vars, architecture, determinism, replay, art pipeline) |

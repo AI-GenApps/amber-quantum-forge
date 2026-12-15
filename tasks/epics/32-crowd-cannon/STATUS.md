@@ -1,6 +1,6 @@
 # Epic 32 — Crowd cannon (original web game, working name Glimmerhorn)
 
-Status: in progress (task 01 built, awaiting review)
+Status: built, awaiting owner QA (all seven tasks built on `feat/crowd-cannon`; the PR is opened by the orchestrator and never merged by the workflow)
 
 ## Purpose
 
@@ -48,10 +48,25 @@ Never touch another game, `apps-games/web-kit`, the main checkout, Vercel enviro
 
 | ID | Task | Owner | Status |
 |---|---|---|---|
-| 01 | Design, brand, knowledge base, epic docs, package scaffolds ([01](01-design.md)) | agent | [x] built |
-| 02 | Headless deterministic core, levels, economy, contract ([02](02-core.md)) | agent | [ ] not started |
-| 03 | PixiJS renderer and input ([03](03-renderer-and-input.md)) | agent | [ ] not started |
-| 04 | App screens, meta, save ([04](04-app-screens-and-meta.md)) | agent | [ ] not started |
-| 05 | Art and audio ([05](05-art-and-audio.md)) | agent | [ ] not started |
-| 06 | Online: registry, backend, sign-in, cloud save, leaderboard ([06](06-online.md)) | agent | [ ] not started |
-| 07 | Release: registry, Cloudflare deploy, legal, QA, PR ([07](07-release.md)) | agent | [ ] not started |
+| 01 | Design, brand, knowledge base, epic docs, package scaffolds ([01](01-design.md)) | agent | [x] built (M1) |
+| 02 | Headless deterministic core, levels, economy, contract ([02](02-core.md)) | agent | [x] built (M2: 60 levels verified by bot, coverage above 90 %) |
+| 03 | PixiJS renderer and input ([03](03-renderer-and-input.md)) | agent | [x] built (M3: 400 friendly and 200 enemy units under the frame budget in headless Chromium) |
+| 04 | App screens, meta, save ([04](04-app-screens-and-meta.md)) | agent | [x] built (M3: home, map, loadout, shop, base, champions, daily, settings) |
+| 05 | Art and audio ([05](05-art-and-audio.md)) | agent | [x] built (47 of 47 art slots accepted from Codex; audio synthesised) |
+| 06 | Online: registry, backend, sign-in, cloud save, leaderboard ([06](06-online.md)) | agent | [x] built (M4 backend registry and replay validation, M5 app sign-in, cloud save and leaderboard) |
+| 07 | Release: registry, Cloudflare deploy, legal, QA, PR ([07](07-release.md)) | agent | [x] built (M6: registry, Cloudflare slug, CI, docs; legal pages are the generic arcade pages; owner QA pending) |
+
+## Awaiting the owner
+
+The build is done; these need the owner (details and numbering in `.agents/games/crowd-cannon/open-questions.md`):
+
+1. Confirm the brand name (Q1: Glimmerhorn, Wickfire Rally or Brightmarch) and run a store and trademark search before any store use.
+2. Check the game on a real phone for 60 fps and feel (Q7), and playtest the level curve (Q2).
+3. Live QA of the leaderboard after deploy (Q10): Firebase providers and authorised domain (Q4, Q9), then a scored daily from two accounts.
+4. Native builds (Capacitor, store listings) are a later epic; this PR is web only (Q11).
+
+## Evidence
+
+Everything is under `.agents/resources/2026-12-16/crowd-cannon/`: `Art` (briefs, validation, contact sheets), `M1` to `M6` (screenshots, test
+and build logs, the difficulty table, performance numbers). M6 holds the registry, CI and Cloudflare test output, the Cloudflare build and the
+repo-wide check results (`M6/checks.md`).
