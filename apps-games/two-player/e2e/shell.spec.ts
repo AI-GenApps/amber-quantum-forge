@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { ENTRIES } from "../src/catalog/entries";
 import { centre, shot, startSandbox, touchDown, touchUp, VIEWPORT } from "./helpers";
 
 test.use({ viewport: VIEWPORT, hasTouch: true, isMobile: true });
@@ -7,7 +8,7 @@ test("home lists the developer sandbox and the pre-game card shows rules, modes 
   page,
 }) => {
   await page.goto("/");
-  await expect(page.locator("[data-testid='catalog'] [data-game]")).toHaveCount(10);
+  await expect(page.locator("[data-testid='catalog'] [data-game]")).toHaveCount(ENTRIES.length);
   await expect(page.getByTestId("scoreboard")).toContainText("Red");
   await shot(page, "home.png");
   await page.locator("[data-testid='sandbox'] [data-game='sandbox-tap'] button").click();
