@@ -2,12 +2,13 @@ export const SLOT_ORDER = ["top", "bottom", "shoes", "bag", "hat", "accessory"] 
 
 export type OutfitSlot = (typeof SLOT_ORDER)[number];
 export type PieceId = string;
+export type ColourName = "white" | "sky" | "grey" | "cream" | "orange" | "navy" | "black" | "tan" | "mint";
 export type Outfit = Partial<Record<OutfitSlot, PieceId>>;
 export type OutfitPiece = {
     id: PieceId;
     name: string;
     slot: OutfitSlot;
-    colour: string;
+    colour: ColourName;
     era: "50s" | "70s" | "90s" | "now";
     formality: number;
     warmth: number;
@@ -17,13 +18,63 @@ export type OutfitPiece = {
     absence?: boolean;
 };
 
-export const CHALLENGE = {
-    id: "riv-01",
-    title: "Harbour Lunch",
-    client: "Mireille Vasseur",
-    brief: "Lunch on the quay and the sun does not forgive. Keep it airy and shaded.",
-    rules: ["warmth-max:2", "needs-feature:shade"] as const,
+export type ChallengeRule =
+    | { kind: "max-warmth"; value: number; label: string }
+    | { kind: "needs-shade"; label: string }
+    | { kind: "needs-colour"; value: ColourName; label: string }
+    | { kind: "minimum-polished"; value: number; label: string };
+
+export type Challenge = {
+    id: string;
+    title: string;
+    client: string;
+    brief: string;
+    rules: readonly [ChallengeRule, ChallengeRule];
 };
+
+export const CHALLENGES: readonly Challenge[] = [
+    {
+        id: "riv-01",
+        title: "Harbour Lunch",
+        client: "Mireille Vasseur",
+        brief: "Sunny lunch on the quay. Keep it airy, with shade.",
+        rules: [
+            { kind: "max-warmth", value: 2, label: "Warmth 2 max" },
+            { kind: "needs-shade", label: "Shade" },
+        ],
+    },
+    {
+        id: "riv-02",
+        title: "Provençal Market",
+        client: "Camille Rosier",
+        brief: "A light market morning. Add orange to the look.",
+        rules: [
+            { kind: "max-warmth", value: 3, label: "Warmth 3 max" },
+            { kind: "needs-colour", value: "orange", label: "Orange" },
+        ],
+    },
+    {
+        id: "riv-03",
+        title: "Blue-Hour Supper",
+        client: "Simone Laurent",
+        brief: "Blue-hour marina supper. Four polished pieces, light layers.",
+        rules: [
+            { kind: "max-warmth", value: 2, label: "Warmth 2 max" },
+            { kind: "minimum-polished", value: 4, label: "Polished 4+" },
+        ],
+    },
+];
+
+export const CHALLENGE = CHALLENGES[0];
+
+export function nextChallengeIndex(currentIndex: number): number {
+    let challengeCount = 0;
+    for (const challenge of CHALLENGES) {
+        if (challenge) challengeCount += 1;
+    }
+    if (challengeCount === 0 || currentIndex < 0 || currentIndex >= challengeCount - 1) return 0;
+    return currentIndex + 1;
+}
 
 export const PIECES: readonly OutfitPiece[] = [
     { id: "item-riviera-1", name: "Breton Stripe Tee", slot: "top", colour: "white", era: "now", formality: 2, warmth: 1, price: 38 },
@@ -54,12 +105,13 @@ export type OutfitScore = {
     warmthOk: boolean;
     hasShade: boolean;
     rulesMet: number;
+    ruleChecks: readonly [boolean, boolean];
     harmony: number;
     stars: number;
 };
 
 export type GameSnapshot = {
-    challenge: typeof CHALLENGE;
+    challenge: Challenge;
     slots: typeof SLOT_ORDER;
     choices: Record<OutfitSlot, OutfitPiece[]>;
     look: Outfit;
@@ -143,7 +195,31 @@ function harmonyScore(pieces: readonly OutfitPiece[]): number {
     return colourHarmony(pieces) + (neutrals ? 10 : 0) + formalityScore + eraScore + warmthScore;
 }
 
-export function scoreOutfit(outfit: Outfit): OutfitScore {
+function rulePasses(
+    rule: ChallengeRule,
+    selectedPieces: readonly OutfitPiece[],
+    warmth: number,
+    complete: boolean,
+): boolean {
+    if (!complete) return false;
+    switch (rule.kind) {
+        case "max-warmth":
+            return warmth <= rule.value;
+        case "needs-shade":
+            return selectedPieces.some((piece) => piece.shade === true);
+        case "needs-colour":
+            return selectedPieces.some((piece) => piece.colour === rule.value);
+        case "minimum-polished": {
+            let polished = 0;
+            for (const piece of selectedPieces) {
+                if (piece.formality >= 3) polished += 1;
+            }
+            return polished >= rule.value;
+        }
+    }
+}
+
+export function scoreOutfit(outfit: Outfit, challenge: Challenge = CHALLENGE): OutfitScore {
     const selectedPieces: OutfitPiece[] = [];
     let warmth = 0;
     let hasShade = false;
@@ -159,11 +235,15 @@ export function scoreOutfit(outfit: Outfit): OutfitScore {
     }
 
     const complete = filled === 6;
-    const warmthOk = complete && warmth <= 2;
-    const rulesMet = (warmthOk ? 1 : 0) + (complete && hasShade ? 1 : 0);
+    const firstCheck = rulePasses(challenge.rules[0], selectedPieces, warmth, complete);
+    const secondCheck = rulePasses(challenge.rules[1], selectedPieces, warmth, complete);
+    const ruleChecks: readonly [boolean, boolean] = [firstCheck, secondCheck];
+    const warmthRule = challenge.rules.find((rule) => rule.kind === "max-warmth");
+    const warmthOk = complete && (!warmthRule || warmth <= warmthRule.value);
+    const rulesMet = (firstCheck ? 1 : 0) + (secondCheck ? 1 : 0);
     const harmony = complete ? harmonyScore(selectedPieces.filter((piece) => !piece.absence)) : 0;
     let stars = 0;
     if (complete && rulesMet >= 1) stars = rulesMet === 2 && harmony >= 70 ? 3 : rulesMet;
 
-    return { complete, filled, warmth, warmthOk, hasShade, rulesMet, harmony, stars };
+    return { complete, filled, warmth, warmthOk, hasShade, rulesMet, ruleChecks, harmony, stars };
 }

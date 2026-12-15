@@ -1,17 +1,25 @@
 # Dress Rehearsal
 
-A self-contained Roblox dress-up challenge built from the Harbour Lunch brief (`riv-01`). The flat-lay board has six slots and lets you combine the authored set-A wardrobe pieces, including the Roblox-only empty hat and accessory choices. The brief asks for total warmth of two or less and at least one shade item.
+A self-contained Roblox styling game set in a Riviera atelier. Players dress an original fashion doll from the authored starter wardrobe, submit a look for warmth, brief-rule, and harmony stars, then move through three rotating client briefs. Garments and scenery are built from Roblox parts; the project uses no external art assets.
 
-Tap a slot, choose one of its pieces, then tap **Finish Look** to see the warmth, shade, harmony, and star result. **Restart** resets your look. The server validates every choice and keeps a separate, temporary session for each player; leaving the server clears it. The screen uses built-in Roblox UI and the stage uses primitive parts, with no external assets.
+Each fitting is session-based. The server keeps a player's current brief and outfit only while they remain in that server. Leaving or server shutdown resets the fitting; there is no profile, DataStore, account, or network progression.
 
 ## Build and test
 
-From this directory, install the pinned dependencies and Rojo tool, then run the project checks:
+From this directory, install the pinned dependencies and Rojo tool, then run the project check:
 
 ```sh
 bun install --frozen-lockfile
 rokit install
-bun run check
+PATH=$HOME/.rokit/bin:$PATH bun run check
 ```
 
-The check runs the Bun scoring tests, compiles the client/server/shared TypeScript with roblox-ts, and builds `build/dress-rehearsal.rbxlx` with Rojo. Open that place file in Roblox Studio to play the experience.
+The check runs the scoring and challenge-rule tests, compiles the roblox-ts client/server/shared code, and builds `build/dress-rehearsal.rbxlx`. Open that place in Roblox Studio to play the experience.
+
+## Owner release checklist
+
+- Create the Roblox experience and place under the intended owner account, then publish this place privately from Studio.
+- Set the experience title, description, genre, supported devices, privacy, and Roblox content/age questionnaire; add the experience icon and thumbnails.
+- Play through all three briefs in Studio on desktop and a touch device, including a complete look, an incomplete look, reset, and brief rotation.
+- Confirm the session-only reset behavior is clear for this release; outfits and challenge progress do not persist after leaving.
+- Make the experience public in Creator Dashboard when the owner is ready to launch.

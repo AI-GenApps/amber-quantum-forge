@@ -1,7 +1,9 @@
 import {
     CHALLENGE,
+    CHALLENGES,
     choosePiece,
     getPiecesForSlot,
+    nextChallengeIndex,
     scoreOutfit,
     SLOT_ORDER,
     type GameSnapshot,
@@ -11,7 +13,7 @@ import {
 } from "../shared/game-rules";
 import { buildStage } from "./world";
 
-type DressSession = { outfit: Outfit; result: OutfitScore | undefined };
+type DressSession = { challengeIndex: number; outfit: Outfit; result: OutfitScore | undefined };
 type ServerRequest = { action: string; slot?: unknown; pieceId?: unknown };
 
 const players = game.GetService("Players");
@@ -24,7 +26,7 @@ remote.Name = "DressRehearsalRequest";
 remote.Parent = replicatedStorage;
 
 function createSession(): DressSession {
-    return { outfit: {}, result: undefined };
+    return { challengeIndex: 0, outfit: {}, result: undefined };
 }
 
 function isSlot(value: unknown): value is OutfitSlot {
@@ -41,8 +43,9 @@ function getSession(userId: number): DressSession {
 }
 
 function snapshot(session: DressSession): GameSnapshot {
+    const challenge = CHALLENGES[session.challengeIndex] ?? CHALLENGE;
     return {
-        challenge: CHALLENGE,
+        challenge,
         slots: SLOT_ORDER,
         choices: {
             top: getPiecesForSlot("top"),
@@ -53,7 +56,7 @@ function snapshot(session: DressSession): GameSnapshot {
             accessory: getPiecesForSlot("accessory"),
         },
         look: { ...session.outfit },
-        metrics: scoreOutfit(session.outfit),
+        metrics: scoreOutfit(session.outfit, challenge),
         result: session.result,
     };
 }
@@ -85,10 +88,16 @@ remote.OnServerInvoke = (player, payload: unknown) => {
         session.outfit = outfit;
         session.result = undefined;
     } else if (request.action === "submit") {
-        session.result = scoreOutfit(session.outfit);
+        session.result = scoreOutfit(session.outfit, CHALLENGES[session.challengeIndex] ?? CHALLENGE);
     } else if (request.action === "restart") {
         sessions.set(player.UserId, createSession());
-        return response(getSession(player.UserId), undefined);
+        const resetSession = getSession(player.UserId);
+        resetSession.challengeIndex = session.challengeIndex;
+        return response(resetSession, undefined);
+    } else if (request.action === "next") {
+        session.challengeIndex = nextChallengeIndex(session.challengeIndex);
+        session.outfit = {};
+        session.result = undefined;
     } else if (request.action !== "get") {
         return response(session, "unknown-action");
     }

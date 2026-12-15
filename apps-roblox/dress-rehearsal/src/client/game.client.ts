@@ -5,11 +5,12 @@ import {
 } from "../shared/game-rules";
 import { renderMannequin } from "./mannequin";
 import { createScreen, selectedPieces, type ScreenUI } from "./screen";
+import { hideScoreStars, revealScoreStars } from "./score-effects";
 import { palette } from "./ui-kit";
 import { renderWardrobe } from "./wardrobe";
 
 type ClientRequest =
-    | { action: "get" | "submit" | "restart" }
+    | { action: "get" | "submit" | "restart" | "next" }
     | { action: "choose"; slot: OutfitSlot; pieceId: string };
 type ServerResponse = { ok: boolean; state: GameSnapshot; error: string | undefined };
 
@@ -20,7 +21,7 @@ const playerGui = player.WaitForChild("PlayerGui") as PlayerGui;
 const remote = replicatedStorage.WaitForChild("DressRehearsalRequest") as RemoteFunction;
 let currentState: GameSnapshot | undefined;
 let selectedSlot: OutfitSlot = "top";
-let noticeText = "Choose pieces to style Mireille's look.";
+let noticeText = "Choose pieces to start your fitting.";
 let screen: ScreenUI | undefined;
 
 function parseResponse(value: unknown): ServerResponse | undefined {
@@ -33,21 +34,30 @@ function parseResponse(value: unknown): ServerResponse | undefined {
 function updateResult(): void {
     if (!currentState || !screen) return;
     const metrics = currentState.metrics;
-    screen.summary.Text = `WARMTH ${metrics.warmth} / 2    ·    ${metrics.hasShade ? "SHADE READY" : "SHADE NEEDED"}    ·    ${metrics.filled} / 6 PIECES`;
-    screen.summary.TextColor3 = metrics.warmth <= 2 && metrics.hasShade ? palette.tealDeep : palette.coral;
+    const ruleNotes = currentState.challenge.rules.map((rule, index) => {
+        const status = metrics.ruleChecks[index] ? "✓" : "○";
+        return `${rule.label} ${status}`;
+    });
+    screen.summary.Text = `${metrics.filled} / 6 PIECES  ·  ${ruleNotes.join("  ·  ")}`;
+    screen.summary.TextColor3 = metrics.rulesMet === 2 ? palette.tealDeep : palette.coral;
     if (currentState.result?.complete) {
         const result = currentState.result;
-        screen.result.Text = `${result.stars} / 3 STARS    ·    ${result.rulesMet} / 2 RULES    ·    HARMONY ${result.harmony}`;
+        screen.result.Text = `${result.stars} / 3 STARS  ·  HARMONY ${result.harmony}`;
         screen.result.TextColor3 = result.stars === 3 ? palette.tealDeep : palette.ink;
+        screen.stars.Text = "★  ★  ★";
+        screen.stars.Visible = true;
     } else if (currentState.result) {
-        screen.result.Text = `Add ${6 - metrics.filled} more pieces to complete this look.`;
+        screen.result.Text = `Add ${6 - metrics.filled} pieces to finish this look.`;
         screen.result.TextColor3 = palette.coral;
+        screen.stars.Visible = false;
     } else if (metrics.complete) {
         screen.result.Text = "All six pieces are in place. Finish to see your stars.";
         screen.result.TextColor3 = palette.ink;
+        screen.stars.Visible = false;
     } else {
         screen.result.Text = noticeText;
         screen.result.TextColor3 = palette.muted;
+        screen.stars.Visible = false;
     }
 }
 
@@ -76,10 +86,18 @@ function send(request: ClientRequest): void {
     currentState = response.state;
     if (!response.ok) noticeText = `Could not apply · ${response.error ?? "unknown error"}.`;
     else if (request.action === "choose") noticeText = "Piece added to the look.";
-    else if (request.action === "restart") noticeText = "Fresh canvas, ready for Mireille.";
+    else if (request.action === "restart") noticeText = `${response.state.challenge.client} is ready for a fresh look.`;
+    else if (request.action === "next") noticeText = `New brief: ${response.state.challenge.title}.`;
     else if (request.action === "submit") noticeText = "Result updated.";
-    else noticeText = "Choose pieces to style Mireille's look.";
+    else noticeText = "Choose pieces to start your fitting.";
+    const activeScreen = screen;
+    if (!activeScreen) return;
     render();
+    if (request.action === "submit" && response.state.result?.complete) {
+        revealScoreStars(activeScreen.stars, response.state.result.stars);
+    } else if (request.action !== "get") {
+        hideScoreStars(activeScreen.stars);
+    }
 }
 
 function pieceForIndex(index: number): OutfitPiece | undefined {
@@ -100,6 +118,10 @@ screen = createScreen(
         selectedSlot = "top";
         send({ action: "restart" });
     },
+        () => {
+            selectedSlot = "top";
+            send({ action: "next" });
+        },
 );
 
 screen.finish.Activated.Connect(() => send({ action: "submit" }));

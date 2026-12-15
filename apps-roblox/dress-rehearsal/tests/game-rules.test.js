@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 
-import { CHALLENGE, choosePiece, getPiecesForSlot, scoreOutfit, SLOT_ORDER } from "../src/shared/game-rules";
+import { CHALLENGE, CHALLENGES, choosePiece, getPiecesForSlot, nextChallengeIndex, scoreOutfit, SLOT_ORDER } from "../src/shared/game-rules";
 
 describe("Harbour Lunch rules", () => {
     test("keeps the six set-A slots and the content-plan challenge", () => {
@@ -12,6 +12,13 @@ describe("Harbour Lunch rules", () => {
             "item-riviera-2",
             "item-rainy-city-3",
         ]);
+    });
+
+    test("rotates through three briefs using the existing Riviera wardrobe", () => {
+        expect(CHALLENGES.map((challenge) => challenge.id)).toEqual(["riv-01", "riv-02", "riv-03"]);
+        expect(CHALLENGES.map((challenge) => challenge.rules.length)).toEqual([2, 2, 2]);
+        expect(CHALLENGE).toBe(CHALLENGES[0]);
+        expect([nextChallengeIndex(0), nextChallengeIndex(1), nextChallengeIndex(2)]).toEqual([1, 2, 0]);
     });
 
     test("validates slot placement and gives an incomplete outfit zero stars", () => {
@@ -77,5 +84,57 @@ describe("Harbour Lunch rules", () => {
             if (next) twoRules = next;
         }
         expect(scoreOutfit(twoRules)).toMatchObject({ warmth: 2, harmony: 60, rulesMet: 2, stars: 2 });
+    });
+
+    test("scores the Provençal Market colour brief and checks its tangerine rule", () => {
+        const look = {
+            top: "item-riviera-1",
+            bottom: "item-riviera-4",
+            shoes: "item-riviera-5",
+            bag: "item-riviera-6",
+            hat: "item-riviera-7",
+            accessory: "roblox-no-accessory",
+        };
+        expect(scoreOutfit(look, CHALLENGES[1])).toMatchObject({
+            complete: true,
+            warmth: 1,
+            rulesMet: 2,
+            ruleChecks: [true, true],
+            stars: 3,
+        });
+
+        const noOrange = { ...look, bottom: "item-riviera-3" };
+        expect(scoreOutfit(noOrange, CHALLENGES[1])).toMatchObject({
+            warmthOk: true,
+            ruleChecks: [true, false],
+            rulesMet: 1,
+            stars: 1,
+        });
+    });
+
+    test("scores polished-piece counts for Blue-Hour Supper", () => {
+        const polished = {
+            top: "item-riviera-2",
+            bottom: "item-rainy-city-4",
+            shoes: "item-riviera-5",
+            bag: "item-rainy-city-6",
+            hat: "item-riviera-7",
+            accessory: "item-riviera-8",
+        };
+        expect(scoreOutfit(polished, CHALLENGES[2])).toMatchObject({
+            complete: true,
+            warmth: 2,
+            rulesMet: 2,
+            ruleChecks: [true, true],
+            stars: 3,
+        });
+
+        const casual = { ...polished, bag: "item-riviera-6", hat: "roblox-no-hat", accessory: "roblox-no-accessory" };
+        expect(scoreOutfit(casual, CHALLENGES[2])).toMatchObject({
+            warmthOk: true,
+            ruleChecks: [true, false],
+            rulesMet: 1,
+            stars: 1,
+        });
     });
 });
