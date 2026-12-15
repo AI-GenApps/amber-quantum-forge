@@ -1,3 +1,4 @@
+import "./roblox-globals.js";
 import { describe, expect, test } from "bun:test";
 
 import {
@@ -24,16 +25,16 @@ describe("Pocket Biome garden session", () => {
         expect(nextCompletionRetryDelay(16)).toBe(8);
     });
 
-    test("starts a private session with six pots and four collectible flowers", () => {
+    test("starts a private session with six pots and eight fixed collectible flowers", () => {
         const session = createSession();
         const view = createSessionView(session, 100);
         expect(view.potCount).toBe(6);
         expect(view.pots).toHaveLength(6);
         expect(view.pots.every((pot) => pot.state === "empty")).toBe(true);
         expect(view.compost).toBe(3);
-        expect(PLANT_COUNT).toBe(4);
-        expect(view.species.map((species) => species.id)).toEqual(["moss", "sun", "moon", "rose"]);
-        expect(new Set(view.species.map((species) => species.id)).size).toBe(4);
+        expect(PLANT_COUNT).toBe(8);
+        expect(view.species.map((species) => species.id)).toEqual(["moss", "sun", "moon", "rose", "dew", "ember", "star", "pearl"]);
+        expect(new Set(view.species.map((species) => species.id)).size).toBe(8);
         expect(getPlantSpecies("moon")?.name).toBe("Moonbell");
     });
 

@@ -1,100 +1,93 @@
-import { getPlantSpecies, PLANT_CATALOG, type PlantId, type SessionView } from "../shared/game-rules";
+import {
+    getPlantSpecies,
+    type PlantId,
+    type SessionView,
+} from "../shared/game-rules";
+import { getPlotCenter, type PlotCenter } from "../shared/plot-layout";
 import { nextCompletionRetryDelay } from "../shared/retry-policy";
-import { createGardenHud, renderGardenHud } from "./hud";
+import { createGardenHud, type GardenHud } from "./hud";
+import { renderGardenHud } from "./hud-render";
+import { aimCameraAtGarden } from "./garden-camera";
+import { createGardenSocialUI, type GardenSocialUI } from "./garden-social";
 import { updatePlantVisuals } from "./plant-visuals";
-import { bindPotSelection, playGardenMoment, updatePotFeedback } from "./pot-feedback";
+import { startGardenHeartbeat } from "./garden-heartbeat";
+import { createGardenWorldClient, type GardenWorldClient } from "./garden-world-client";
+import { playGardenMoment } from "./pot-feedback";
+import { cue } from "./Music";
 
 type ClientRequest =
     | { action: "get" }
     | { action: "plant"; potIndex: number; speciesId: PlantId }
-    | { action: "water" | "harvest"; potIndex: number };
-type ServerResponse = { ok: boolean; state: SessionView; error: string | undefined };
-
+    | { action: "water" | "harvest"; potIndex: number }
+    | { action: "decorate"; decorationId: string }
+    | { action: "vote"; ownerUserId: number };
+type ServerResponse = {
+    ok: boolean;
+    state: SessionView;
+    error: string | undefined;
+    ownedSpecies: Record<string, boolean>;
+};
 const players = game.GetService("Players");
 const replicatedStorage = game.GetService("ReplicatedStorage");
 const workspace = game.GetService("Workspace");
-const runService = game.GetService("RunService");
-const starterGui = game.GetService("StarterGui");
 const player = players.LocalPlayer;
 const playerGui = player.WaitForChild("PlayerGui") as PlayerGui;
 const remote = replicatedStorage.WaitForChild("PocketBiomeRequest") as RemoteFunction;
-const hud = createGardenHud(playerGui);
-const plantFolder = new Instance("Folder");
-plantFolder.Name = `MosslingVisuals${player.UserId}`;
-plantFolder.Parent = workspace;
-const growthEndsAt = new Map<number, number>();
+const worldRemote = replicatedStorage.WaitForChild("PocketBiomeWorldUpdate") as RemoteEvent;
+const progressionUpdated = replicatedStorage.WaitForChild("ProgressionUpdated") as RemoteEvent;
+const viewsRoot = new Instance("Folder");
+viewsRoot.Name = `GardenPlantViews_${player.UserId}`;
+viewsRoot.Parent = workspace;
 const completionRequested = new Set<number>();
 const completionRetryAt = new Map<number, number>();
 const completionRetryDelay = new Map<number, number>();
+const plotVisualRadius = 72;
+let hud: GardenHud | undefined;
+let social: GardenSocialUI | undefined;
+let worldClient: GardenWorldClient | undefined;
 let currentState: SessionView | undefined;
+let ownedSpecies: Record<string, boolean> = {};
 let selectedPot = 1;
 let selectedSpecies: PlantId = "moss";
-let noticeText = "Pick a seed, then tap a little pot";
-let lastVisualRefresh = 0;
-let lastAvatarRefresh = 0;
+let noticeText = "Choose a seed, then tap a pot button";
+let lastProfileRefresh = 0;
+let profileRefreshScheduled = false;
 
 function parseResponse(value: unknown): ServerResponse | undefined {
     if (!typeIs(value, "table")) return undefined;
-    const candidate = value as { ok?: unknown; state?: unknown; error?: unknown };
-    if (!typeIs(candidate.ok, "boolean") || !typeIs(candidate.state, "table")) return undefined;
+    const candidate = value as { ok?: unknown; state?: unknown; error?: unknown; ownedSpecies?: unknown };
+    if (!typeIs(candidate.ok, "boolean") || !typeIs(candidate.state, "table") || !typeIs(candidate.ownedSpecies, "table")) return undefined;
     return candidate as ServerResponse;
 }
 
-function setQuietChrome(): void {
-    task.spawn(() => {
-        for (let attempt = 0; attempt < 8; attempt += 1) {
-            const [ok] = pcall(() => {
-                starterGui.SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false);
-                starterGui.SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false);
-                starterGui.SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false);
-            });
-            if (ok) return;
-            task.wait(0.5);
-        }
-    });
+function currentGardenCenter(): PlotCenter | undefined {
+    return worldClient?.currentGardenCenter();
 }
 
-function configureCamera(): void {
-    const camera = workspace.CurrentCamera;
-    if (!camera) return;
-    const viewport = camera.ViewportSize;
-    const portrait = viewport.X < viewport.Y;
-    camera.CameraType = Enum.CameraType.Scriptable;
-    camera.FieldOfViewMode = Enum.FieldOfViewMode.Vertical;
-    camera.FieldOfView = portrait ? 56 : 44;
-    const target = new Vector3(0, 3.6, -0.4);
-    const eye = portrait ? new Vector3(0, 21, 32) : new Vector3(0, 17, 21);
-    camera.CFrame = CFrame.lookAt(eye, target);
-    camera.Focus = new CFrame(target);
+function render(): void {
+    if (!currentState || !hud) return;
+    renderGardenHud(hud, {
+        potChoices: hud.potChoices,
+        speciesChoices: hud.speciesChoices,
+        decorationChoices: hud.decorationChoices,
+    }, currentState, selectedPot, selectedSpecies, ownedSpecies, noticeText, social?.isVisiting() ?? false);
 }
 
-function hideCharacterDescendant(descendant: Instance): void {
-    if (descendant.IsA("ForceField")) {
-        descendant.Destroy();
-        return;
-    }
-    if (descendant.IsA("BasePart")) descendant.LocalTransparencyModifier = 1;
-    else if (descendant.IsA("Decal") || descendant.IsA("Texture")) descendant.Transparency = 1;
-    else if (descendant.IsA("BillboardGui")) descendant.Enabled = false;
-    else if (descendant.IsA("ParticleEmitter") || descendant.IsA("Trail") || descendant.IsA("Beam")) descendant.Enabled = false;
+function isNearViewer(center: PlotCenter): boolean {
+    return worldClient?.isNearViewer(center) ?? false;
 }
 
-function hideAvatar(character: Model): void {
-    character.GetDescendants().forEach(hideCharacterDescendant);
-    const humanoid = character.FindFirstChildOfClass("Humanoid");
-    if (!humanoid) return;
-    humanoid.WalkSpeed = 0;
-    humanoid.JumpPower = 0;
-    humanoid.JumpHeight = 0;
-    humanoid.AutoRotate = false;
-    humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None;
-}
-
-function watchCharacter(character: Model): void {
-    character.DescendantAdded.Connect(hideCharacterDescendant);
-    hideAvatar(character);
-    task.delay(0.5, () => hideAvatar(character));
-    task.delay(1.5, () => hideAvatar(character));
+function actionError(reason: string | undefined): string {
+    if (reason === "insufficient-compost") return "Gather a little more compost first.";
+    if (reason === "already-watered") return "This flower already had a fresh sip.";
+    if (reason === "growing") return "This little flower needs more time.";
+    if (reason === "seed-not-owned") return "Unlock this fixed seed in the shop first.";
+    if (reason === "already-owned") return "That garden decoration is already here.";
+    if (reason === "self-vote") return "Leave a bloom for another garden.";
+    if (reason === "already-voted") return "You already left a bloom here.";
+    if (reason === "garden-not-found") return "That garden has left this server.";
+    if (reason === "rate-limited") return "Take a breath, then try again.";
+    return "That garden action needs a moment.";
 }
 
 function deferCompletionRefresh(): void {
@@ -108,69 +101,105 @@ function deferCompletionRefresh(): void {
     });
 }
 
-function render(): void {
-    if (!currentState) return;
-    renderGardenHud(hud, currentState, selectedPot, selectedSpecies, noticeText);
-    updatePotFeedback(currentState, selectedPot, os.clock());
-}
-
-function actionError(reason: string | undefined): string {
-    if (reason === "insufficient-compost") return "Gather a little more compost first.";
-    if (reason === "already-watered") return "This flower already had a fresh sip.";
-    if (reason === "growing") return "This little flower needs more time.";
-    return "That little plant needs a moment.";
-}
-
 function request(action: ClientRequest): void {
+    if (action.action !== "get") cue("action");
     const previousPot = action.action === "harvest" ? currentState?.pots[action.potIndex - 1] : undefined;
     const [ok, value] = pcall(() => remote.InvokeServer(action));
     if (!ok) {
-        if (action.action === "get") deferCompletionRefresh();
+        if (action.action === "get") task.delay(1, () => request({ action: "get" }));
         noticeText = "The garden is waking up. Tap again in a moment.";
-        hud.notice.Text = noticeText;
+        render();
         return;
     }
     const response = parseResponse(value);
     if (!response) {
-        if (action.action === "get") deferCompletionRefresh();
         noticeText = "The garden lost its place. Please try again.";
-        hud.notice.Text = noticeText;
+        render();
         return;
     }
     if (!response.ok && action.action === "get") {
-        deferCompletionRefresh();
-        noticeText = "The garden is still checking on that flower.";
-        hud.notice.Text = noticeText;
+        if (response.error === "profile-loading") task.delay(1, () => request({ action: "get" }));
+        noticeText = "Your greenhouse is getting ready.";
+        render();
         return;
     }
     currentState = response.state;
+    ownedSpecies = response.ownedSpecies;
     const now = os.clock();
     currentState.pots.forEach((pot) => {
         completionRequested.delete(pot.index);
-        if (pot.state === "growing") {
-            growthEndsAt.set(pot.index, now + pot.remainingSeconds);
-            completionRetryAt.delete(pot.index);
-            completionRetryDelay.delete(pot.index);
-        } else {
-            growthEndsAt.delete(pot.index);
+        if (pot.state !== "growing") {
             completionRetryAt.delete(pot.index);
             completionRetryDelay.delete(pot.index);
         }
     });
-    if (!response.ok) noticeText = actionError(response.error);
-    else if (action.action === "plant") {
+    if (!response.ok) {
+        cue("miss");
+        noticeText = actionError(response.error);
+    } else if (action.action === "get") {
+        if (noticeText === "Your greenhouse is getting ready." || noticeText === "Choose a seed, then tap a pot button") {
+            noticeText = "Choose a pot and seed to begin.";
+        }
+        const center = worldClient?.gardens.get(social?.viewedOwner() ?? player.UserId)?.center;
+        if (center) aimCameraAtGarden(center);
+    } else if (action.action === "plant") {
+        cue("success");
         const species = getPlantSpecies(action.speciesId);
         noticeText = `${species?.name ?? "A flower"} is taking root!`;
-        playGardenMoment(plantFolder, action.potIndex, "seed");
+        const center = currentGardenCenter();
+        if (center) playGardenMoment(worldClient?.gardens.get(player.UserId)?.folder ?? viewsRoot, center, action.potIndex, "seed");
     } else if (action.action === "water") {
+        cue("success");
         noticeText = "A fresh sip! Growing a little faster.";
-        playGardenMoment(plantFolder, action.potIndex, "water");
+        const center = currentGardenCenter();
+        if (center) playGardenMoment(worldClient?.gardens.get(player.UserId)?.folder ?? viewsRoot, center, action.potIndex, "water");
     } else if (action.action === "harvest") {
+        cue("success");
         const species = getPlantSpecies(previousPot?.speciesId);
         noticeText = `Collected ${species?.name ?? "a flower"}! Compost added.`;
-        playGardenMoment(plantFolder, action.potIndex, "harvest");
+        const center = currentGardenCenter();
+        if (center) playGardenMoment(worldClient?.gardens.get(player.UserId)?.folder ?? viewsRoot, center, action.potIndex, "harvest");
+    } else if (action.action === "decorate") {
+        cue("success");
+        noticeText = "Your garden has a new little detail.";
+        const center = currentGardenCenter();
+        if (center) playGardenMoment(worldClient?.gardens.get(player.UserId)?.folder ?? viewsRoot, center, selectedPot, "decorate");
+    } else if (action.action === "vote") {
+        const garden = worldClient?.gardens.get(action.ownerUserId);
+        if (garden) garden.plot = { ...garden.plot, votedByViewer: true };
+        cue("success");
+        noticeText = "A little bloom left for your neighbor.";
+        social?.refresh();
     }
-    updatePlantVisuals(plantFolder, currentState, now);
+    render();
+}
+
+worldClient = createGardenWorldClient({
+    userId: player.UserId,
+    workspace,
+    viewsRoot,
+    viewedOwner: () => social?.viewedOwner(),
+    isVisiting: () => social?.isVisiting() ?? false,
+    hasState: () => currentState !== undefined,
+    requestState: () => request({ action: "get" }),
+    refreshVisits: () => social?.refresh(),
+    returnHome: () => social?.home(),
+});
+
+function selectPot(index: number): void {
+    if (social?.isVisiting()) return;
+    selectedPot = index;
+    noticeText = `Pot ${index} selected.`;
+    cue("action");
+    render();
+}
+
+function selectSpecies(id: PlantId): void {
+    if (social?.isVisiting() || ownedSpecies[id] !== true) return;
+    selectedSpecies = id;
+    const species = getPlantSpecies(id);
+    noticeText = `${species?.name ?? "Flower"} · ${species?.rarity ?? "common"} seed selected.`;
+    cue("action");
     render();
 }
 
@@ -178,66 +207,71 @@ function selectedStatus(): SessionView["pots"][number] | undefined {
     return currentState?.pots[selectedPot - 1];
 }
 
-hud.actionButton.Activated.Connect(() => {
-    const status = selectedStatus();
-    if (!status) return;
-    if (status.state === "empty") request({ action: "plant", potIndex: selectedPot, speciesId: selectedSpecies });
-    else if (status.state === "ready") request({ action: "harvest", potIndex: selectedPot });
-});
+function createUi(): void {
+    social = createGardenSocialUI(playerGui, player.UserId, {
+        getGardens: () => worldClient?.listings() ?? [],
+        getCenter: (ownerUserId) => worldClient?.gardens.get(ownerUserId)?.center,
+        onVote: (ownerUserId) => request({ action: "vote", ownerUserId }),
+        onNotice: (message) => {
+            noticeText = message;
+            render();
+        },
+    });
+    hud = createGardenHud(playerGui, {
+        onSelectPot: (index) => selectPot(index),
+        onSelectSpecies: (id) => selectSpecies(id),
+        onDecorate: (decorationId) => request({ action: "decorate", decorationId }),
+        onHome: () => social?.home(),
+        onVisit: () => social?.open(),
+    });
+    hud.actionButton.Activated.Connect(() => {
+        if (social?.isVisiting()) return;
+        const status = selectedStatus();
+        if (!status) return;
+        if (status.state === "empty") request({ action: "plant", potIndex: selectedPot, speciesId: selectedSpecies });
+        else if (status.state === "ready") request({ action: "harvest", potIndex: selectedPot });
+    });
+    hud.waterButton.Activated.Connect(() => {
+        if (social?.isVisiting()) return;
+        const status = selectedStatus();
+        if (status?.state === "growing" && !status.watered) request({ action: "water", potIndex: selectedPot });
+    });
+    workspace.GetPropertyChangedSignal("CurrentCamera").Connect(() => {
+        const ownerUserId = social?.viewedOwner() ?? player.UserId;
+        const center = worldClient?.gardens.get(ownerUserId)?.center ?? getPlotCenter(0);
+        if (center) task.defer(() => aimCameraAtGarden(center));
+    });
+    player.CharacterAdded.Connect(() => task.delay(0.5, () => {
+        const ownerUserId = social?.viewedOwner() ?? player.UserId;
+        const center = worldClient?.gardens.get(ownerUserId)?.center ?? getPlotCenter(0);
+        if (center) aimCameraAtGarden(center);
+    }));
+    const center = currentGardenCenter() ?? getPlotCenter(0);
+    if (center) aimCameraAtGarden(center);
+    render();
+}
 
-hud.waterButton.Activated.Connect(() => {
-    const status = selectedStatus();
-    if (status?.state === "growing" && !status.watered) request({ action: "water", potIndex: selectedPot });
-});
+createUi();
 
-PLANT_CATALOG.forEach((species) => {
-    hud.speciesButtons[species.id].Activated.Connect(() => {
-        selectedSpecies = species.id;
-        noticeText = `${species.name} seeds · ${species.seedCost} compost`;
-        render();
+worldRemote.OnClientEvent.Connect((value) => worldClient?.update(value));
+progressionUpdated.OnClientEvent.Connect(() => {
+    if (profileRefreshScheduled) return;
+    profileRefreshScheduled = true;
+    task.delay(0.2, () => {
+        profileRefreshScheduled = false;
+        request({ action: "get" });
     });
 });
-
-runService.BindToRenderStep("PocketBiomeCameraLock", Enum.RenderPriority.Camera.Value + 1, configureCamera);
-setQuietChrome();
-bindPotSelection(workspace, (index) => {
-    selectedPot = index;
-    noticeText = `Pot ${index} selected.`;
-    render();
-});
-if (player.Character) watchCharacter(player.Character);
-player.CharacterAdded.Connect(watchCharacter);
 request({ action: "get" });
 
-runService.Heartbeat.Connect(() => {
-    const now = os.clock();
-    if (now - lastAvatarRefresh >= 1) {
-        lastAvatarRefresh = now;
-        const character = player.Character;
-        if (character) hideAvatar(character);
-    }
-    if (!currentState) return;
-    let needsRefresh = false;
-    currentState.pots.forEach((pot) => {
-        if (pot.state !== "growing") return;
-        const endTime = growthEndsAt.get(pot.index) ?? now + pot.remainingSeconds;
-        growthEndsAt.set(pot.index, endTime);
-        const secondsLeft = endTime - now;
-        if (secondsLeft <= 0) {
-            pot.remainingSeconds = 0;
-            const retryAt = completionRetryAt.get(pot.index) ?? now;
-            if (now >= retryAt && !completionRequested.has(pot.index)) {
-                completionRequested.add(pot.index);
-                needsRefresh = true;
-            }
-        } else {
-            pot.remainingSeconds = math.ceil(secondsLeft);
-        }
-    });
-    if (now - lastVisualRefresh >= 0.12) {
-        lastVisualRefresh = now;
-        updatePlantVisuals(plantFolder, currentState, now);
-        render();
-    }
-    if (needsRefresh) request({ action: "get" });
+startGardenHeartbeat({
+    userId: player.UserId,
+    gardens: worldClient.gardens,
+    isNearViewer,
+    currentGardenCenter,
+    getState: () => currentState,
+    completionRequested,
+    completionRetryAt,
+    render,
+    requestRefresh: () => request({ action: "get" }),
 });

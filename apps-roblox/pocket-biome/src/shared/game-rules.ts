@@ -9,10 +9,14 @@ export const POT_LAYOUT = [
 ] as const;
 
 export const PLANT_CATALOG = [
-    { id: "moss", name: "Mossling", growthSeconds: 12, seedCost: 0, compostReward: 2, leafStyle: "fern", bloomStyle: "buttercup" },
-    { id: "sun", name: "Sunbud", growthSeconds: 15, seedCost: 2, compostReward: 3, leafStyle: "lime", bloomStyle: "sun" },
-    { id: "moon", name: "Moonbell", growthSeconds: 18, seedCost: 3, compostReward: 4, leafStyle: "sage", bloomStyle: "moon" },
-    { id: "rose", name: "Rosebud", growthSeconds: 20, seedCost: 4, compostReward: 5, leafStyle: "mint", bloomStyle: "rose" },
+    { id: "moss", name: "Mossling", rarity: "common", growthSeconds: 12, seedCost: 0, compostReward: 2, leafStyle: "fern", bloomStyle: "buttercup" },
+    { id: "sun", name: "Sunbud", rarity: "common", growthSeconds: 15, seedCost: 2, compostReward: 3, leafStyle: "lime", bloomStyle: "sun" },
+    { id: "moon", name: "Moonbell", rarity: "uncommon", growthSeconds: 18, seedCost: 3, compostReward: 4, leafStyle: "sage", bloomStyle: "moon" },
+    { id: "rose", name: "Rosebud", rarity: "uncommon", growthSeconds: 20, seedCost: 4, compostReward: 5, leafStyle: "mint", bloomStyle: "rose" },
+    { id: "dew", name: "Dewdrop Lily", rarity: "uncommon", growthSeconds: 22, seedCost: 5, compostReward: 6, leafStyle: "silver", bloomStyle: "lily" },
+    { id: "ember", name: "Ember Poppy", rarity: "rare", growthSeconds: 24, seedCost: 7, compostReward: 8, leafStyle: "copper", bloomStyle: "poppy" },
+    { id: "star", name: "Starbell", rarity: "rare", growthSeconds: 27, seedCost: 9, compostReward: 10, leafStyle: "indigo", bloomStyle: "star" },
+    { id: "pearl", name: "Pearl Orchid", rarity: "rare", growthSeconds: 30, seedCost: 11, compostReward: 12, leafStyle: "jade", bloomStyle: "orchid" },
 ] as const;
 
 let plantCount = 0;
@@ -23,13 +27,18 @@ export const PLANT_COUNT = plantCount;
 export const STARTING_COMPOST = 3;
 export const WATER_COST = 1;
 export const WATER_GROWTH_BONUS = 4;
+export const DECORATION_CATALOG = [
+    { id: "sun-chime", name: "Sun Chime", cost: 8 },
+    { id: "moss-mat", name: "Moss Mat", cost: 12 },
+    { id: "moon-lantern", name: "Moon Lantern", cost: 16 },
+] as const;
 export const MOSSLING = PLANT_CATALOG[0];
 
 export type PlantSpecies = (typeof PLANT_CATALOG)[number];
 export type PlantId = PlantSpecies["id"];
 export type PotState = "empty" | "growing" | "ready";
 export type Pot = { speciesId: PlantId | undefined; plantedAt: number | undefined; watered: boolean };
-export type Session = { pots: Pot[]; compost: number; album: Record<string, number> };
+export type Session = { pots: Pot[]; compost: number; album: Record<string, number>; decorations: string[]; harvestCount: number };
 export type PotStatus = { state: PotState; remainingSeconds: number; watered: boolean };
 export type SessionView = {
     potCount: number;
@@ -37,9 +46,10 @@ export type SessionView = {
     pots: Array<PotStatus & { index: number; speciesId: PlantId | undefined }>;
     compost: number;
     album: Record<string, number>;
+    decorations: readonly string[];
 };
 export type ActionResult =
-    | { ok: true; session: Session; reason: "planted" | "watered" | "harvested" }
+    | { ok: true; session: Session; reason: "planted" | "watered" | "harvested" | "decorated" }
     | {
           ok: false;
           session: Session;
@@ -52,7 +62,9 @@ export type ActionResult =
               | "growing"
               | "not-growing"
               | "already-watered"
-              | "insufficient-compost";
+              | "insufficient-compost"
+              | "unknown-decoration"
+              | "already-owned";
       };
 
 function validPotIndex(index: number): boolean {
@@ -72,6 +84,8 @@ function copySession(session: Session): Session {
         pots: session.pots.map((pot) => ({ ...pot })),
         compost: session.compost,
         album: { ...session.album },
+        decorations: [...session.decorations],
+        harvestCount: session.harvestCount,
     };
 }
 
@@ -82,7 +96,18 @@ export function getPlantSpecies(speciesId: string | undefined): PlantSpecies | u
 export function createSession(): Session {
     const pots: Pot[] = [];
     for (let index = 0; index < POT_COUNT; index += 1) pots.push(emptyPot());
-    return { pots, compost: STARTING_COMPOST, album: {} };
+    return { pots, compost: STARTING_COMPOST, album: {}, decorations: [], harvestCount: 0 };
+}
+
+export function decorateGarden(session: Session, decorationId: string): ActionResult {
+    const decoration = DECORATION_CATALOG.find((entry) => entry.id === decorationId);
+    if (!decoration) return { ok: false, session, reason: "unknown-decoration" };
+    if (session.decorations.includes(decoration.id)) return { ok: false, session, reason: "already-owned" };
+    if (session.compost < decoration.cost) return { ok: false, session, reason: "insufficient-compost" };
+    const updatedSession = copySession(session);
+    updatedSession.compost -= decoration.cost;
+    updatedSession.decorations.push(decoration.id);
+    return { ok: true, session: updatedSession, reason: "decorated" };
 }
 
 export function getPotStatus(session: Session, index: number, now: number): PotStatus | undefined {
@@ -146,6 +171,7 @@ export function harvestPlant(session: Session, index: number, now: number): Acti
     updatedSession.pots[index - 1] = emptyPot();
     updatedSession.compost += species.compostReward;
     updatedSession.album[species.id] = (updatedSession.album[species.id] ?? 0) + 1;
+    updatedSession.harvestCount += 1;
     return { ok: true, session: updatedSession, reason: "harvested" };
 }
 
@@ -157,5 +183,5 @@ export function createSessionView(session: Session, now: number): SessionView {
         const status = getPotStatus(session, index, now) ?? { state: "empty" as const, remainingSeconds: 0, watered: false };
         pots.push({ index, ...status, speciesId: pot.speciesId });
     }
-    return { potCount: POT_COUNT, species: PLANT_CATALOG, pots, compost: session.compost, album: { ...session.album } };
+    return { potCount: POT_COUNT, species: PLANT_CATALOG, pots, compost: session.compost, album: { ...session.album }, decorations: [...session.decorations] };
 }

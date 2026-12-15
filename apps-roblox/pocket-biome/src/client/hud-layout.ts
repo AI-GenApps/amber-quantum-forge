@@ -1,45 +1,33 @@
 export function configureHudLayout(
     gui: ScreenGui,
-    scale: UIScale,
-    canvas: Frame,
     header: Frame,
-    kicker: TextLabel,
-    title: TextLabel,
-    seedTray: Frame,
-    noticeFrame: Frame,
-    notice: TextLabel,
+    dock: Frame,
+    choicePanel: Frame,
+    choiceList: ScrollingFrame,
 ): void {
-    const camera = game.GetService("Workspace").CurrentCamera;
-    if (!camera) return;
+    const workspace = game.GetService("Workspace");
     const update = (): void => {
+        const camera = workspace.CurrentCamera;
+        if (!camera) return;
         const viewport = camera.ViewportSize;
-        scale.Scale = math.clamp(viewport.Y / 650, 0.72, 1);
-        const compact = viewport.Y <= 400;
-        if (compact) {
-            kicker.Visible = false;
-            title.Position = UDim2.fromOffset(13, 3);
-            title.Size = new UDim2(0.46, 0, 0, 34);
-            seedTray.Position = new UDim2(0, 12, 1, -162);
-            seedTray.Size = new UDim2(1, -24, 0, 36);
-            noticeFrame.Parent = header;
-            noticeFrame.Position = UDim2.fromOffset(13, 40);
-            noticeFrame.Size = new UDim2(0.49, 0, 0, 23);
-            notice.Position = UDim2.fromOffset(8, 1);
-            notice.Size = new UDim2(1, -16, 1, -2);
-            return;
-        }
-        kicker.Visible = true;
-        title.Position = UDim2.fromOffset(13, 21);
-        title.Size = new UDim2(0.46, 0, 0, 34);
-        seedTray.Position = new UDim2(0, 12, 1, -178);
-        seedTray.Size = new UDim2(1, -24, 0, 52);
-        noticeFrame.Parent = canvas;
-        noticeFrame.Position = new UDim2(0.12, 0, 1, -210);
-        noticeFrame.Size = new UDim2(0.76, 0, 0, 25);
-        notice.Position = UDim2.fromOffset(10, 2);
-        notice.Size = new UDim2(1, -20, 0, 21);
+        const narrow = viewport.X < 390;
+        header.Position = UDim2.fromOffset(narrow ? 8 : 12, 8);
+        header.Size = new UDim2(1, narrow ? -16 : -24, 0, 68);
+        dock.Position = new UDim2(0, narrow ? 8 : 12, 1, -88);
+        dock.Size = new UDim2(1, narrow ? -16 : -24, 0, 76);
+        choicePanel.Position = UDim2.fromOffset(narrow ? 8 : 12, 178);
+        choicePanel.Size = new UDim2(1, narrow ? -16 : -24, 1, -188);
+        choiceList.Size = new UDim2(1, -20, 1, -64);
     };
     update();
-    const connection = camera.GetPropertyChangedSignal("ViewportSize").Connect(update);
-    gui.Destroying.Connect(() => connection.Disconnect());
+    let connection: RBXScriptConnection | undefined;
+    const connectCamera = (): void => {
+        connection?.Disconnect();
+        const camera = workspace.CurrentCamera;
+        if (camera) connection = camera.GetPropertyChangedSignal("ViewportSize").Connect(update);
+        update();
+    };
+    workspace.GetPropertyChangedSignal("CurrentCamera").Connect(connectCamera);
+    connectCamera();
+    gui.Destroying.Connect(() => connection?.Disconnect());
 }
