@@ -1,0 +1,1 @@
+typecheck: tsc --noEmit clean for 23-dart-board and 79-ten-pin-bowling; the only error in the package is src/games/8-putt-shot/rules-top.test.ts (another group)

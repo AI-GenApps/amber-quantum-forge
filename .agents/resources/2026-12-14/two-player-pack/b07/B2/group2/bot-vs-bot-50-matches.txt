@@ -1,0 +1,12 @@
+23-dart-board L1v1: 50/50 finished, p1 23 p2 27 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4681 steps
+23-dart-board L2v2: 50/50 finished, p1 34 p2 16 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2498 steps
+23-dart-board L3v3: 50/50 finished, p1 32 p2 18 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2436 steps
+23-dart-board L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2860 steps
+23-dart-board L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2668 steps
+      Tests  1 passed (1)
+79-ten-pin-bowling L1v1: 50/50 finished, p1 21 p2 29 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4596 steps
+79-ten-pin-bowling L2v2: 50/50 finished, p1 24 p2 26 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4108 steps
+79-ten-pin-bowling L3v3: 50/50 finished, p1 29 p2 20 draws 1, timeouts 0, errors 0, mean 1.0 rounds / 3904 steps
+79-ten-pin-bowling L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4212 steps
+79-ten-pin-bowling L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4221 steps
+      Tests  1 passed (1)
