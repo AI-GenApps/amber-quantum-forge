@@ -1,0 +1,22 @@
+{
+  "name": "StreetRoyale",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "rbxts_include": {
+        "$path": "include"
+      },
+      "Shared": {
+        "$path": "out/shared"
+      }
+    },
+    "ServerScriptService": {
+      "$path": "out/server"
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$path": "out/client"
+      }
+    }
+  }
+}
