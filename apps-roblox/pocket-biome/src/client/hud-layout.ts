@@ -19,7 +19,7 @@ export function configureHudLayout(
             kicker.Visible = false;
             title.Position = UDim2.fromOffset(13, 3);
             title.Size = new UDim2(0.46, 0, 0, 34);
-            seedTray.Position = new UDim2(0, 12, 1, -122);
+            seedTray.Position = new UDim2(0, 12, 1, -162);
             seedTray.Size = new UDim2(1, -24, 0, 36);
             noticeFrame.Parent = header;
             noticeFrame.Position = UDim2.fromOffset(13, 40);
