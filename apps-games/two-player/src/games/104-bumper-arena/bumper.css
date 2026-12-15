@@ -1,0 +1,46 @@
+/* Bumper Arena: a wooden deck of planks on a bright aqua lagoon, a rope-and-buoy rim, round bumper carts. */
+.bumper { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #1fa6cf; }
+.bumper__world, .bumper__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.bumper-ripple { fill: none; stroke: #e9fbff; stroke-width: 0.7; stroke-linecap: round; opacity: 0.4; animation: bumper-drift 5s ease-in-out infinite alternate; }
+.bumper-foam { fill: none; stroke: #e9fbff; stroke-width: 2.4; opacity: 0.45; }
+.bumper-deck-side { fill: #6b4423; }
+.bumper-deck { fill: #c58c52; }
+.bumper-seam { stroke: #8f5f33; stroke-width: 0.5; opacity: 0.8; }
+.bumper-seam--end { opacity: 0.55; }
+.bumper-centre { stroke: #f1d9a6; stroke-width: 0.8; stroke-dasharray: 3 4; opacity: 0.55; }
+.bumper-rope { fill: none; stroke: #ecd9a0; stroke-width: 1.8; stroke-dasharray: 3 1.2; stroke-linecap: round; }
+.bumper-buoy { fill: #f4f1fa; stroke: #14162b; stroke-width: 0.4; }
+.bumper-buoy__band { fill: #ff6b57; }
+.bumper-cart__shadow { fill: #0e3f52; opacity: 0.3; }
+.bumper-cart__fender { fill: #23264a; stroke: #14162b; stroke-width: 0.5; }
+.bumper-cart__body { stroke: none; }
+.bumper-cart__rim { fill: none; stroke: #f4f1fa; stroke-width: 0.7; opacity: 0.45; }
+.bumper-cart__canopy { fill: #f4f1fa; opacity: 0.85; }
+.bumper-cart__lamp { fill: #ffd166; }
+.bumper-cart__danger { fill: none; stroke: #ff3b30; stroke-width: 0.9; stroke-dasharray: 2 1.6; animation: bumper-warn 480ms ease-in-out infinite alternate; }
+.bumper-streaks line { stroke: #f4f1fa; stroke-width: 0.8; stroke-linecap: round; opacity: 0.6; }
+.bumper-dizzy circle { fill: #ffd166; }
+.bumper-dizzy--spin { animation: bumper-spin 600ms linear infinite; }
+.bumper-cart__inner--fallen { opacity: 0.45; transform: scale(0.55); animation: bumper-sink 600ms ease-in forwards; }
+.bumper-splash__ring { fill: none; stroke: #e9fbff; stroke-width: 1.2; opacity: 0.85; animation: bumper-ring 900ms ease-out forwards; }
+.bumper-splash__ring--late { animation-delay: 220ms; }
+.bumper-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.7); stroke-width: 3; }
+.bumper-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.92; }
+.bumper__note { position: absolute; left: 0; right: 0; top: 8px; margin: 0; text-align: center; font-size: 0.8rem; letter-spacing: 0.06em; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(14, 63, 82, 0.9); pointer-events: none; }
+.bumper__label { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(14, 63, 82, 0.9); pointer-events: none; }
+.bumper-cart__inner, .bumper-dizzy, .bumper-splash__ring { transform-box: fill-box; transform-origin: center; }
+@keyframes bumper-drift { from { transform: translateX(-1.5px); } to { transform: translateX(1.5px); } }
+@keyframes bumper-warn { from { opacity: 0.3; } to { opacity: 1; } }
+@keyframes bumper-spin { to { transform: rotate(360deg); } }
+@keyframes bumper-sink { from { transform: scale(1); opacity: 1; } to { transform: scale(0.55); opacity: 0.45; } }
+@keyframes bumper-ring { from { transform: scale(0.5); opacity: 0.9; } to { transform: scale(2.4); opacity: 0; } }
+.bumper[data-reduced="true"] .bumper-ripple,
+.bumper[data-reduced="true"] .bumper-cart__danger,
+.bumper[data-reduced="true"] .bumper-dizzy--spin,
+.bumper[data-reduced="true"] .bumper-cart__inner--fallen,
+.bumper[data-reduced="true"] .bumper-splash__ring { animation: none; }
+.bumper[data-reduced="true"] .bumper-splash__ring--late { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .bumper-ripple, .bumper-cart__danger, .bumper-dizzy--spin, .bumper-cart__inner--fallen, .bumper-splash__ring { animation: none; }
+  .bumper-splash__ring--late { display: none; }
+}

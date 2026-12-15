@@ -1,0 +1,40 @@
+/* Tank Duel: a sand-green arena with a soft rim, warm grey rocks, hex start pads, rounded tanks. */
+.tank-seat { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #20301f; }
+.tank-seat__field, .tank-seat__sticks { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.tank-seat__outside { fill: #20301f; }
+.tank-ground { fill: #b8c586; }
+.tank-rim { fill: none; stroke: #7f9055; stroke-width: 2; }
+.tank-cross { fill: none; stroke: #8f9f62; stroke-width: 0.5; stroke-linecap: round; opacity: 0.7; }
+.tank-centre { stroke: #8f9f62; stroke-width: 0.6; stroke-dasharray: 2 3; opacity: 0.6; }
+.tank-pad__edge { fill: none; stroke-width: 0.8; opacity: 0.9; }
+.tank-rock__shade { fill: #6f6558; stroke: #6f6558; stroke-width: 1.2; stroke-linejoin: round; }
+.tank-rock__body { fill: #aa9e8d; stroke: #aa9e8d; stroke-width: 1.2; stroke-linejoin: round; }
+.tank-rock__shine { fill: #d6ccbc; opacity: 0.7; }
+.tank-shadow { fill: #1f2b14; opacity: 0.28; }
+.tank-track { fill: #2a2d3f; }
+.tank-hull { stroke: #14162b; stroke-width: 0.5; }
+.tank-hull__stripe { fill: #f4f1fa; opacity: 0.35; }
+.tank-barrel { fill: #3a3e5c; stroke: #14162b; stroke-width: 0.4; }
+.tank-barrel__tip { fill: #14162b; }
+.tank-dome { stroke: #14162b; stroke-width: 0.6; }
+.tank-dome__shine { fill: #fff; opacity: 0.55; }
+.tank-puff { fill: #ffe9a8; }
+.tank-spark { fill: none; stroke: #ffd166; stroke-width: 1.2; }
+.tank-pip { fill: rgba(20, 22, 43, 0.35); }
+.tank-pip--full { fill: #f4f1fa; stroke: #14162b; stroke-width: 0.4; }
+.tank-shell__pellet { fill: #fff3c4; stroke-width: 0.7; }
+.tank-shell__streak { stroke-width: 1.4; stroke-linecap: round; opacity: 0.55; }
+.tank-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.55); stroke-width: 3; }
+.tank-stick__base--ghost { stroke-dasharray: 5 6; opacity: 0.45; }
+.tank-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.92; }
+.tank-stick__word { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; fill: rgba(244, 241, 250, 0.6); }
+.tank-seat__hud { position: absolute; left: 12px; right: 12px; top: 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.tank-hp { display: inline-flex; gap: 4px; align-items: center; }
+.tank-hp__pip { display: block; width: 12px; height: 12px; border-radius: 4px; background: rgba(244, 241, 250, 0.25); }
+.tank-hp__pip--full { background: #ff6b57; }
+.tank-hp__pip--rival { background: #4f9dff; }
+.tank-seat--p2 .tank-hp__pip--full { background: #4f9dff; }
+.tank-seat--p2 .tank-hp__pip--rival { background: #ff6b57; }
+.tank-reload { display: block; width: 36px; height: 5px; margin-left: 6px; border-radius: 3px; background: rgba(244, 241, 250, 0.2); overflow: hidden; }
+.tank-reload i { display: block; height: 100%; background: #ffd166; }
+.tank-seat__label { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(20, 22, 43, 0.8); pointer-events: none; }
