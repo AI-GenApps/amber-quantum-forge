@@ -35,6 +35,10 @@ Last updated: manually — update when each epic is fully completed.
 - [ ] 28 — Solitaire pack (web game: Klondike, Spider, FreeCell; offline-first with optional online) — built, awaiting owner QA
 - [ ] 29 — Merge games (five original swipe and drop merge web games, full v1 with sign-in, cloud save and daily leaderboard)
 
+## Hosting
+
+- [ ] 31 — Cloudflare game deployments
+
 ## How to read this file
 
 Each epic maps to `tasks/epics/XX-<epic-name>/STATUS.md` which tracks individual tasks.
