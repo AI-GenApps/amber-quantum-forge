@@ -83,7 +83,7 @@ async function build(game: Game) {
 
 async function verify(url: string, site: string) {
   const { module } = await checkSite(site);
-  for (let attempt = 0; attempt < 8; attempt++) {
+  for (let attempt = 0; attempt < 24; attempt++) {
     try {
       const page = await fetch(url, { signal: AbortSignal.timeout(10000) });
       if (page.ok && (await page.text()).includes(module)) {
@@ -97,7 +97,7 @@ async function verify(url: string, site: string) {
     } catch (error) {
       console.warn(String(error));
     }
-    await Bun.sleep(3000);
+    await Bun.sleep(5000);
   }
   throw new Error(`Failed to verify ${url}`);
 }
@@ -129,17 +129,11 @@ async function getSubdomain() {
   throw new Error("Set up the workers.dev subdomain before deployment");
 }
 
-async function publish(game: Game, subdomain: string | null) {
+async function publish(game: Game, dryRun: boolean) {
   await checkSite(game.site);
   const config = join(game.dir, "wrangler.json");
   await Bun.write(config, JSON.stringify(workerConfig(game.name)));
-  await run(
-    ["wrangler", "deploy", "--config", config, ...(subdomain === null ? ["--dry-run"] : [])],
-    game.dir,
-  );
-  if (subdomain) {
-    await verify(`https://${game.name}.${subdomain}.workers.dev/`, game.site);
-  }
+  await run(["wrangler", "deploy", "--config", config, ...(dryRun ? ["--dry-run"] : [])], game.dir);
 }
 
 if (import.meta.main) {
@@ -151,6 +145,13 @@ if (import.meta.main) {
   const subdomain = command === "deploy" ? await getSubdomain() : null;
   for (const game of targets) {
     if (command === "build") await build(game);
-    else await publish(game, subdomain);
+    else await publish(game, subdomain === null);
+  }
+  if (subdomain) {
+    const checks = await Promise.allSettled(
+      targets.map((game) => verify(`https://${game.name}.${subdomain}.workers.dev/`, game.site)),
+    );
+    const failures = checks.flatMap((check) => (check.status === "rejected" ? [check.reason] : []));
+    if (failures.length) throw new AggregateError(failures, "Game verification failed");
   }
 }
