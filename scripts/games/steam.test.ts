@@ -1,0 +1,162 @@
+import { expect, test } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { parseSteamArgs, validateWebBundle } from "./steam";
+import {
+  findSteamTarget,
+  resolveDepotIds,
+  SPACEWAR_APP_ID,
+  STEAM_GAME_TARGETS,
+} from "./steam-catalog";
+import { buildAppVdf, buildDepotVdf, writeSteamPipeFiles } from "./steam-vdf";
+import {
+  buildElectronBuilderConfig,
+  buildElectronPackageJson,
+  writeSteamWrapperFiles,
+} from "./steam-wrapper";
+
+test("registers all fourteen web games with unique slugs and app IDs", () => {
+  expect(STEAM_GAME_TARGETS.length).toBe(14);
+  expect(new Set(STEAM_GAME_TARGETS.map((item) => item.slug)).size).toBe(14);
+  expect(new Set(STEAM_GAME_TARGETS.map((item) => item.appId)).size).toBe(14);
+
+  const cityDrive = findSteamTarget("city-drive");
+  expect(cityDrive.tier).toBe("tier1");
+  expect(cityDrive.defaultSteamAppId).toBe(SPACEWAR_APP_ID);
+  expect(findSteamTarget("the_last_window").slug).toBe("the-last-window");
+  expect(() => findSteamTarget("nonexistent")).toThrow("Unknown Steam game slug");
+});
+
+test("parses CLI arguments and rejects invalid flags", () => {
+  const parsed = parseSteamArgs([
+    "stage",
+    "city-drive",
+    "--app-id",
+    "1234560",
+    "--platform",
+    "win",
+    "--platform",
+    "linux",
+    "--branch",
+    "beta",
+    "--version",
+    "1.2.3",
+    "--dry-run",
+  ]);
+  expect(parsed.command).toBe("stage");
+  expect(parsed.slug).toBe("city-drive");
+  expect(parsed.appId).toBe(1234560);
+  expect(parsed.platforms).toEqual(["win", "linux"]);
+  expect(parsed.branch).toBe("beta");
+  expect(parsed.version).toBe("1.2.3");
+  expect(parsed.previewVdf).toBe(true);
+
+  expect(() => parseSteamArgs(["unknown"])).toThrow("Usage:");
+  expect(() => parseSteamArgs(["stage", "city-drive", "--app-id", "0"])).toThrow(
+    "Invalid --app-id",
+  );
+  expect(() => parseSteamArgs(["stage", "city-drive", "--platform", "ios"])).toThrow(
+    "Invalid --platform",
+  );
+});
+
+test("generates valid SteamPipe app and depot VDF files", () => {
+  const depots = resolveDepotIds(2500000);
+  expect(depots).toEqual({ win: 2500001, mac: 2500002, linux: 2500003 });
+
+  const depotVdf = buildDepotVdf(2500001, "win");
+  expect(depotVdf).toContain('"DepotID" "2500001"');
+  expect(depotVdf).toContain('"ContentRoot" "../dist/win"');
+
+  const appVdf = buildAppVdf({
+    appId: 2500000,
+    description: 'Street Royale "RC1"',
+    setLiveBranch: "beta",
+    preview: true,
+    platforms: ["win", "linux"],
+  });
+  expect(appVdf).toContain('"appid" "2500000"');
+  expect(appVdf).toContain('"desc" "Street Royale \\"RC1\\""');
+  expect(appVdf).toContain('"preview" "1"');
+  expect(appVdf).toContain('"2500001" "depot_build_2500001.vdf"');
+  expect(appVdf).toContain('"2500003" "depot_build_2500003.vdf"');
+  expect(appVdf).not.toContain("2500002");
+});
+
+test("writes Electron wrapper and runs offline Steamworks fallback cleanly", async () => {
+  const workDir = await mkdtemp(join(tmpdir(), "steam-wrapper-test-"));
+  try {
+    const baseTarget = findSteamTarget("the-last-window");
+    const target = { ...baseTarget, stageDir: workDir };
+
+    const wrapper = await writeSteamWrapperFiles({
+      target,
+      steamAppId: 480,
+      version: "0.2.0",
+    });
+    const vdf = await writeSteamPipeFiles(target, {
+      appId: 480,
+      description: "Test build",
+      setLiveBranch: "",
+      preview: true,
+      platforms: ["win", "mac", "linux"],
+    });
+
+    expect(await Bun.file(join(wrapper.appDir, "main.cjs")).exists()).toBe(true);
+    expect(await Bun.file(join(wrapper.appDir, "preload.cjs")).exists()).toBe(true);
+    expect(await Bun.file(vdf.appIdFilePath).text()).toBe("480\n");
+    expect(vdf.depotVdfPaths.length).toBe(3);
+
+    const pkg = buildElectronPackageJson({ target, steamAppId: 480, version: "0.2.0" });
+    expect(pkg.main).toBe("main.cjs");
+    const builder = buildElectronBuilderConfig({ target, steamAppId: 480, version: "0.2.0" });
+    expect(builder.appId).toBe(target.appId);
+    expect(builder.win.executableName).toBe("the-last-window");
+
+    const requireFromTemp = createRequire(join(wrapper.appDir, "package.json"));
+    const bridgeMod = requireFromTemp("./steam-bridge.cjs") as {
+      createSteamBridge: (
+        appId: number,
+        dir: string,
+      ) => {
+        getStatus: () => { mode: string; steamAvailable: boolean; appId: number };
+        unlockAchievement: (id: string) => boolean;
+        cloudWrite: (name: string, content: string) => boolean;
+        cloudRead: (name: string) => string | null;
+        cloudDelete: (name: string) => boolean;
+      };
+    };
+
+    const bridge = bridgeMod.createSteamBridge(480, join(workDir, "fallback"));
+    expect(bridge.getStatus().mode).toBe("offline-fallback");
+    expect(bridge.getStatus().steamAvailable).toBe(false);
+    expect(bridge.unlockAchievement("first_cup")).toBe(true);
+    expect(bridge.cloudWrite("save.json", '{"day":3}')).toBe(true);
+    expect(bridge.cloudRead("save.json")).toBe('{"day":3}');
+    expect(bridge.cloudDelete("save.json")).toBe(true);
+    expect(bridge.cloudRead("save.json")).toBeNull();
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
+});
+
+test("validates staged Vite web bundles and rejects private or malformed files", async () => {
+  const webDir = await mkdtemp(join(tmpdir(), "steam-bundle-test-"));
+  try {
+    const scriptTag = '<script type="module" src="/assets/app.js"></script>';
+    await Bun.write(join(webDir, "index.html"), scriptTag);
+    await expect(validateWebBundle(webDir)).rejects.toThrow("does not exist");
+
+    await Bun.write(join(webDir, "assets/app.js"), "export {}");
+    const ok = await validateWebBundle(webDir);
+    expect(ok.fileCount).toBe(2);
+    expect(ok.entryScript).toBe("/assets/app.js");
+
+    await Bun.write(join(webDir, ".env.local"), "SECRET=1");
+    await expect(validateWebBundle(webDir)).rejects.toThrow("unexpected file");
+  } finally {
+    await rm(webDir, { recursive: true, force: true });
+  }
+});
