@@ -31,7 +31,7 @@ import { StampRow } from "../ui/StampRow";
 import { Typewriter } from "../ui/Typewriter";
 
 export function Reveal({ target }: { target: CaseTarget }) {
-  const { router, game, share, outcome, clock } = useApp();
+  const { router, game, share, outcome, clock, playables } = useApp();
   const profile = useProfile();
   const { active } = useGame();
   const feedback = useFeedback();
@@ -97,6 +97,7 @@ export function Reveal({ target }: { target: CaseTarget }) {
   }, [bonusChapter, canNext, chapterEnd, daily, last, outcome, outro, outroSeen, stamps]);
 
   const doShare = async (): Promise<void> => {
+    if (playables) return;
     const text = item
       ? shareText("campaign", {
           caseId: item.id,
@@ -226,9 +227,11 @@ export function Reveal({ target }: { target: CaseTarget }) {
           <Button variant="secondary" onClick={() => void replay()}>
             {t("revealReplay")}
           </Button>
-          <Button variant="secondary" onClick={() => void doShare()}>
-            {t("revealShare")}
-          </Button>
+          {playables ? null : (
+            <Button variant="secondary" onClick={() => void doShare()}>
+              {t("revealShare")}
+            </Button>
+          )}
           {item ? (
             <Button
               variant="ghost"

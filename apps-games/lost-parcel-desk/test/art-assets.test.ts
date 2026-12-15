@@ -25,6 +25,7 @@ import {
   type SlotId,
   slotAspect,
   slotDef,
+  slotUrl,
 } from "../src/art/slots";
 import { ART_CREDITS } from "../src/data/credits";
 
@@ -63,7 +64,7 @@ describe("runtime art files", () => {
     expect(ART_MANIFEST.slice().sort()).toEqual(bundleAccepted.slice().sort());
     expect(artUrls()).toHaveLength(ART_ENTRIES.length);
     for (const entry of ART_ENTRIES) {
-      expect(entry.file).toBe(`/art/${entry.slot}.webp`);
+      expect(entry.file).toBe(slotUrl(entry.slot));
       expect(slotDef(entry.slot)?.inBundle).toBe(true);
     }
   });

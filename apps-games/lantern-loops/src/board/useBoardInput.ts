@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "preact/hooks";
+import { useEffect, useMemo, useRef } from "preact/hooks";
 import { cellAtPoint, connectCells } from "./layout";
 
 const LONG_PRESS_MS = 500;
@@ -37,6 +37,14 @@ export function useBoardInput(options: BoardInputOptions): BoardPointerHandlers 
   latest.current = options;
   const gesture = useRef<Gesture | null>(null);
 
+  useEffect(() => {
+    if (!options.disabled) return;
+    const current = gesture.current;
+    if (current?.timer !== null && current?.timer !== undefined) clearTimeout(current.timer);
+    gesture.current = null;
+    if (current?.dragging) latest.current.onDragCancel();
+  }, [options.disabled]);
+
   return useMemo<BoardPointerHandlers>(() => {
     const cellOf = (event: PointerEvent): number => {
       const { size, getRect } = latest.current;
@@ -68,7 +76,7 @@ export function useBoardInput(options: BoardInputOptions): BoardPointerHandlers 
           timer: null,
         };
         next.timer = setTimeout(() => {
-          if (gesture.current !== next || next.dragging) return;
+          if (gesture.current !== next || next.dragging || latest.current.disabled) return;
           next.longFired = true;
           next.timer = null;
           latest.current.onLongPress(cell);
@@ -78,6 +86,12 @@ export function useBoardInput(options: BoardInputOptions): BoardPointerHandlers 
       onPointerMove(event) {
         const current = gesture.current;
         if (current === null || current.pointerId !== event.pointerId || current.longFired) return;
+        if (latest.current.disabled) {
+          if (current.timer !== null) clearTimeout(current.timer);
+          gesture.current = null;
+          if (current.dragging) latest.current.onDragCancel();
+          return;
+        }
         const cell = cellOf(event);
         const last = current.path[current.path.length - 1];
         if (cell < 0 || last === undefined || cell === last) return;
@@ -98,6 +112,10 @@ export function useBoardInput(options: BoardInputOptions): BoardPointerHandlers 
         if (current === null || current.pointerId !== event.pointerId) return;
         const { dragging, longFired, path } = current;
         finish();
+        if (latest.current.disabled) {
+          if (dragging) latest.current.onDragCancel();
+          return;
+        }
         if (longFired) return;
         if (dragging) latest.current.onDragEnd();
         else if (path[0] !== undefined) latest.current.onTap(path[0]);

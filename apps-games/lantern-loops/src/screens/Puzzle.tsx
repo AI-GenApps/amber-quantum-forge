@@ -1,7 +1,7 @@
 import { Button, IconButton, localDateKey, Screen, Toast, useToast } from "@web-games/kit";
 import { type Brush, formatDuration, pickHint } from "@web-games/lantern-loops-core";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { useApp } from "../app/AppContext";
+import { useApp, usePlayablesPaused } from "../app/AppContext";
 import { type PuzzleSource, resolveSource } from "../app/source";
 import { layoutBoard } from "../board/layout";
 import { computeMarks } from "../board/marks";
@@ -110,6 +110,7 @@ interface PlayProps {
 
 function PuzzlePlay({ source, session, onReplay }: PlayProps) {
   const env = useApp();
+  const playablesPaused = usePlayablesPaused();
   const { router, services } = env;
   const profile = useProfile(services.progression);
   const settings = useSettings(services.settings);
@@ -126,7 +127,12 @@ function PuzzlePlay({ source, session, onReplay }: PlayProps) {
   const tutorial = source.kind === "tutorial";
   const celebrating = pending !== null && pending.chaptersUnlocked.length > 0;
   const running =
-    overlay === null && coach === null && !state.solved && summary === null && !celebrating;
+    !playablesPaused &&
+    overlay === null &&
+    coach === null &&
+    !state.solved &&
+    summary === null &&
+    !celebrating;
   const seconds = useRunTimer(env, session, running);
   const cellPx = layoutBoard(viewport.w, viewport.h, source.puzzle.size).cell;
 
@@ -271,7 +277,7 @@ function PuzzlePlay({ source, session, onReplay }: PlayProps) {
           highContrast={settings.highContrast}
           cellPx={cellPx}
           highlight={targets}
-          disabled={overlay !== null || coach !== null}
+          disabled={playablesPaused || overlay !== null || coach !== null}
           onCommand={(command) => (command === "hint" ? requestHint() : setOverlay("pause"))}
         />
       </div>

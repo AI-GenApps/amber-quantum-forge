@@ -1,9 +1,4 @@
-import {
-  type AudioManager,
-  createAudioManager,
-  createFakeAudioContext,
-  type FakeContext,
-} from "@web-games/kit";
+import { createAudioManager, createFakeAudioContext, type FakeContext } from "@web-games/kit";
 import { afterEach, describe, expect, it } from "vitest";
 import { type AudioEngine, createAudioEngine } from "../src/audio/engine";
 import { AUDIO_SLOTS, loadableSlots } from "../src/audio/slots";
@@ -24,7 +19,7 @@ function makeRig(): Rig {
     requests.push(url);
     return new ArrayBuffer(16);
   };
-  const manager = (ctx: FakeContext): AudioManager =>
+  const manager = (ctx: FakeContext): ReturnType<typeof createAudioManager> =>
     createAudioManager({ createContext: () => ctx, fetchBuffer });
   const engine = createAudioEngine({ sfx: manager(sfxCtx), ambience: manager(ambienceCtx) });
   return { engine, sfxCtx, ambienceCtx, requests, target: new EventTarget() };

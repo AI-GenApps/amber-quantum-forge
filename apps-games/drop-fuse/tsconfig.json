@@ -23,6 +23,7 @@
     "scripts",
     "e2e",
     "playwright.config.ts",
+    "playables.playwright.config.ts",
     "vite.config.ts",
     "vitest.config.ts",
     "capacitor.config.ts"

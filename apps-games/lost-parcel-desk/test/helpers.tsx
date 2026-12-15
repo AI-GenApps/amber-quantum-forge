@@ -3,6 +3,7 @@ import { join } from "node:path";
 import {
   createMemoryAdapter,
   injectKitStyles,
+  type PlayablesRuntime,
   type Settings,
   type SettingsStore,
   type ShareContent,
@@ -51,6 +52,7 @@ export interface RigOptions {
   artManifest?: string[];
   preload?: AppContextValue["preload"];
   feedback?: (settings: SettingsStore) => Feedback;
+  playables?: PlayablesRuntime;
 }
 
 export interface Rig {
@@ -123,6 +125,7 @@ export async function mountApp(options: RigOptions = {}): Promise<Rig> {
     ...(options.preload ? { preload: options.preload } : {}),
     ...(options.feedback ? { feedback: options.feedback(services.settings) } : {}),
     ...(options.artManifest ? { artManifest: options.artManifest } : {}),
+    ...(options.playables ? { playables: options.playables } : {}),
   };
   injectKitStyles();
   installGameStyles();

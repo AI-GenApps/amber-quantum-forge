@@ -2,7 +2,7 @@ import { IllegalMoveError } from "@web-games/arcade-contract";
 import type { DropFuseEvent } from "@web-games/drop-fuse-core";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { spokenMove } from "../a11y/labels";
-import type { AppEnv } from "../app/env";
+import { type AppEnv, usePlayablesPaused } from "../app/env";
 import { createBoardPlayer } from "../board/player";
 import { tierName } from "../board/tiers";
 import { fuseRate } from "../feedback/feedback";
@@ -24,6 +24,7 @@ const RESULT_DELAY_MS = 900;
 /** The game screen's brain: one run, its board animation, undo, and the end of the game. */
 export const useGame = (env: AppEnv, mode: Mode) => {
   const { services, feedback, announcer } = env;
+  const playablesPaused = usePlayablesPaused();
   const [run, setRun] = useState<Run | null>(() => services.runs.resume(mode));
   const [sheet, setSheet] = useState<Sheet>(null);
   const [result, setResult] = useState<GameResult | null>(null);
@@ -58,6 +59,19 @@ export const useGame = (env: AppEnv, mode: Mode) => {
       if (timer.current !== null) clearTimeout(timer.current);
     };
   }, [player]);
+
+  useEffect(() => {
+    if (!playablesPaused) {
+      player.resume();
+      return;
+    }
+    player.pause();
+    if (timer.current !== null) {
+      clearTimeout(timer.current);
+      timer.current = null;
+      if (result !== null) setSheet("result");
+    }
+  }, [playablesPaused, player, result]);
 
   const end = (finished: Run): void => {
     const before = services.profile.get().save;

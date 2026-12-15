@@ -1,3 +1,4 @@
+import type { PlayablesAudioTarget } from "../playables/types";
 import type {
   AudioContextLike,
   AudioManager,
@@ -50,7 +51,9 @@ interface MusicTrack extends Voice {
   id: string;
 }
 
-export function createAudioManager(options: AudioManagerOptions = {}): AudioManager {
+export function createAudioManager(
+  options: AudioManagerOptions = {},
+): AudioManager & PlayablesAudioTarget {
   const createContext = options.createContext ?? defaultCreateContext;
   const fetchBuffer = options.fetchBuffer ?? defaultFetchBuffer;
   const maxVoices = options.maxVoices ?? 16;
@@ -61,6 +64,7 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
   const voices = new Set<Voice>();
   let soundOn = true;
   let musicOn = true;
+  let systemAudioOn = true;
   let desired: { id: string; fadeMs: number } | null = null;
   let track: MusicTrack | null = null;
   let wasUnlocked = false;
@@ -83,7 +87,7 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
     master = ctx.createGain();
     sfxBus = ctx.createGain();
     musicBus = ctx.createGain();
-    master.gain.value = volumes.master;
+    master.gain.value = systemAudioOn ? volumes.master : 0;
     sfxBus.gain.value = volumes.sfx;
     musicBus.gain.value = volumes.music;
     sfxBus.connect(master);
@@ -124,7 +128,7 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
   };
 
   const startMusic = (): void => {
-    if (!ctx || !musicBus || !desired || !musicOn || !running()) return;
+    if (!ctx || !musicBus || !desired || !musicOn || !systemAudioOn || !running()) return;
     if (track?.id === desired.id) return;
     const buffer = buffers.get(desired.id);
     if (buffer === undefined) return;
@@ -154,10 +158,10 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
 
   const setBusGain = (kind: VolumeKind): void => {
     const node = kind === "master" ? master : kind === "sfx" ? sfxBus : musicBus;
-    if (node) node.gain.value = volumes[kind];
+    if (node) node.gain.value = kind === "master" && !systemAudioOn ? 0 : volumes[kind];
   };
 
-  const manager: AudioManager = {
+  const manager: AudioManager & PlayablesAudioTarget = {
     get available() {
       return ensure() !== null;
     },
@@ -213,7 +217,7 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
     },
     has: (id) => buffers.has(id),
     play(id, playOptions: PlayOptions = {}) {
-      if (!soundOn || !ctx || !sfxBus || !running()) return false;
+      if (!soundOn || !systemAudioOn || !ctx || !sfxBus || !running()) return false;
       const buffer = buffers.get(id);
       if (buffer === undefined) return false;
       const source = ctx.createBufferSource();
@@ -268,6 +272,26 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
       }
       if (!musicOn) silenceMusic(200);
       else startMusic();
+    },
+    setSystemAudioEnabled(enabled) {
+      if (systemAudioOn === enabled) return;
+      systemAudioOn = enabled;
+      if (!systemAudioOn) {
+        setBusGain("master");
+        for (const voice of [...voices]) {
+          try {
+            voice.source.stop();
+          } catch {
+            disposeVoice(voice);
+            continue;
+          }
+          disposeVoice(voice);
+        }
+        silenceMusic(0);
+      } else {
+        setBusGain("master");
+        startMusic();
+      }
     },
     async suspend() {
       if (!ctx || !wasUnlocked || !ctx.suspend) return;

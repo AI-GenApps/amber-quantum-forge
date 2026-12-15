@@ -33,9 +33,9 @@ export function bindGameLifecycle(
   game: GameStore,
   lifecycle: Pick<Lifecycle, "onPause" | "onResume">,
 ) {
-  const offPause = lifecycle.onPause(() => {
+  const offPause = lifecycle.onPause(async () => {
     game.setVisible(false);
-    void game.flush();
+    await game.flush();
   });
   const offResume = lifecycle.onResume(() => game.setVisible(true));
   return () => {

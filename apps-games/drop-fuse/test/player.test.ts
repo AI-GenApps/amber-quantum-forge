@@ -58,6 +58,22 @@ describe("board player", () => {
     expect(player.view.get().tiles.every((tile) => tile.mode === "rest")).toBe(true);
   });
 
+  it("stops its animation and resumes from the held frame while the host is paused", () => {
+    const { state, column } = findFusingMove();
+    const player = createBoardPlayer({ reducedMotion: () => false });
+    player.reset(state.cols);
+    player.play(applyMove(state, column).events);
+    player.pause();
+    const held = player.view.get();
+    vi.advanceTimersByTime(2000);
+    expect(player.view.get()).toEqual(held);
+    expect(player.view.get().busy).toBe(true);
+    player.resume();
+    vi.advanceTimersByTime(2000);
+    expect(player.view.get().busy).toBe(false);
+    expect(player.view.get().tiles.every((tile) => tile.mode === "rest")).toBe(true);
+  });
+
   it("jumps straight to the end state with reduced motion, still reporting effects", () => {
     const { state, column } = findFusingMove();
     const frames: number[] = [];

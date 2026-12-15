@@ -3,12 +3,13 @@ import type {
   Haptics,
   Lifecycle,
   Motion,
+  PlayablesRuntime,
   Router,
   ShareContent,
   ShareResult,
 } from "@web-games/kit";
-import { createContext } from "preact";
-import { useContext, useEffect, useRef } from "preact/hooks";
+import { type ComponentChildren, createContext } from "preact";
+import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import type { FeedbackBus } from "../feedback/events";
 import { sheetEnter } from "../motion/presets";
 import type { Services } from "../services";
@@ -27,14 +28,30 @@ export interface AppEnv {
   /** Fonts, theme, images and saves; reports a 0 to 1 fraction. */
   boot(onProgress: (fraction: number) => void): Promise<void>;
   exitApp(): void;
+  playables?: PlayablesRuntime;
 }
 
 export const AppContext = createContext<AppEnv | null>(null);
+export const PlayablesPauseContext = createContext(false);
 
 export function useApp(): AppEnv {
   const env = useContext(AppContext);
   if (env === null) throw new Error("AppContext is missing");
   return env;
+}
+
+export function usePlayablesPaused(): boolean {
+  return useContext(PlayablesPauseContext);
+}
+
+export function AppProviders({ env, children }: { env: AppEnv; children: ComponentChildren }) {
+  const [paused, setPaused] = useState(env.playables?.paused ?? false);
+  useEffect(() => env.playables?.subscribePaused(setPaused), [env.playables]);
+  return (
+    <AppContext.Provider value={env}>
+      <PlayablesPauseContext.Provider value={paused}>{children}</PlayablesPauseContext.Provider>
+    </AppContext.Provider>
+  );
 }
 
 /**

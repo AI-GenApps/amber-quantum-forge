@@ -328,6 +328,41 @@ describe("music", () => {
     audio.syncSettings({ sound: false, music: true });
     expect(audio.currentMusic).toBe("theme");
   });
+
+  it("applies system mute without changing the player's audio settings", async () => {
+    const { ctx, audio } = setup("running");
+    await audio.unlock();
+    audio.addBuffer("pop", {});
+    audio.addBuffer("theme", {});
+    audio.playMusic("theme");
+    audio.play("pop");
+    audio.setSystemAudioEnabled(false);
+    expect(ctx.gains[0]?.gain.value).toBe(0);
+    expect(audio.play("pop")).toBe(false);
+    expect(audio.currentMusic).toBeNull();
+    audio.setSystemAudioEnabled(true);
+    expect(ctx.gains[0]?.gain.value).toBe(1);
+    expect(audio.currentMusic).toBe("theme");
+    expect(audio.play("pop")).toBe(true);
+  });
+
+  it("keeps the system mute when audio is created after the setting is received", () => {
+    const { ctx, audio } = setup();
+    audio.setSystemAudioEnabled(false);
+    expect(audio.available).toBe(true);
+    expect(ctx.gains[0]?.gain.value).toBe(0);
+  });
+
+  it("keeps the player's sound and music settings under the system audio gate", async () => {
+    const { audio } = setup("running");
+    await audio.unlock();
+    audio.addBuffer("theme", {});
+    audio.syncSettings({ sound: false, music: false });
+    audio.setSystemAudioEnabled(false);
+    audio.setSystemAudioEnabled(true);
+    expect(audio.currentMusic).toBeNull();
+    expect(audio.play("theme")).toBe(false);
+  });
 });
 
 describe("suspend and resume", () => {

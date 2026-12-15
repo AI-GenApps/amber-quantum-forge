@@ -4,13 +4,13 @@ import type { FontFaceSpec } from "@web-games/kit";
 export const FONT_FACES: readonly FontFaceSpec[] = [
   {
     family: "Fraunces",
-    src: "/fonts/fraunces/Fraunces-Variable.woff2",
+    src: `${import.meta.env.BASE_URL}fonts/fraunces/Fraunces-Variable.woff2`,
     weight: "100 900",
     display: "swap",
   },
   {
     family: "Nunito",
-    src: "/fonts/nunito/Nunito-Variable.woff2",
+    src: `${import.meta.env.BASE_URL}fonts/nunito/Nunito-Variable.woff2`,
     weight: "200 1000",
     display: "swap",
   },
@@ -33,13 +33,13 @@ export const FONT_CREDITS: readonly FontCredit[] = [
     role: "display",
     licence: "SIL Open Font License 1.1",
     url: "https://github.com/google/fonts/tree/main/ofl/fraunces",
-    licenceFile: "/fonts/fraunces/OFL.txt",
+    licenceFile: `${import.meta.env.BASE_URL}fonts/fraunces/OFL.txt`,
   },
   {
     family: "Nunito",
     role: "body",
     licence: "SIL Open Font License 1.1",
     url: "https://github.com/google/fonts/tree/main/ofl/nunito",
-    licenceFile: "/fonts/nunito/OFL.txt",
+    licenceFile: `${import.meta.env.BASE_URL}fonts/nunito/OFL.txt`,
   },
 ];

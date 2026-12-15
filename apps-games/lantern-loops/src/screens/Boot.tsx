@@ -7,14 +7,25 @@ import { t } from "../strings";
 export function BootScreen() {
   const env = useApp();
   const [fraction, setFraction] = useState(0);
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     let live = true;
     const run = async (): Promise<void> => {
       try {
+        env.playables?.firstFrameReady();
+        await env.playables?.adapter.ready();
+      } catch {
+        if (live && env.playables) setSaveError(true);
+        return;
+      }
+      try {
         await env.boot((value) => live && setFraction(value));
       } catch {
-        // A failed preload never blocks the game; missing art falls back to code-drawn scenes.
+        if (env.playables) {
+          if (live) setSaveError(true);
+          return;
+        }
       }
       if (!live) return;
       setFraction(1);
@@ -26,6 +37,16 @@ export function BootScreen() {
       live = false;
     };
   }, [env]);
+
+  if (saveError) {
+    return (
+      <Screen name="boot" class="ll-screen ll-boot">
+        <p class="ll-body" role="alert">
+          {t("boot.saveFailed")}
+        </p>
+      </Screen>
+    );
+  }
 
   return (
     <Screen name="boot" class="ll-screen ll-boot">

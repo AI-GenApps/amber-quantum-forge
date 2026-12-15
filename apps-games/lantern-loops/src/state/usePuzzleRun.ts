@@ -35,21 +35,21 @@ export function useAutosave(env: AppEnv, source: PuzzleSource, session: Session 
   useEffect(() => {
     if (session === null || source.kind === "tutorial") return undefined;
     let last = "";
-    const save = (): void => {
+    const save = async (): Promise<void> => {
       if (session.state().solved) return;
-      void env.services.runs.put(session.toRun(source.key), env.services.now().getTime());
+      await env.services.runs.put(session.toRun(source.key), env.services.now().getTime());
     };
     const stop = session.subscribe((state) => {
       const stamp = `${state.moves}:${state.hintCount}`;
       if (stamp === last) return;
       last = stamp;
-      save();
+      void save();
     });
     const stopPause = env.lifecycle.onPause(save);
     return () => {
       stop();
       stopPause();
-      if (last !== "") save();
+      if (last !== "") void save();
     };
   }, [env, source, session]);
 }

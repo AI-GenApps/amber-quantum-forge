@@ -67,7 +67,7 @@ export function bindAudioLifecycle(
   audio: Pick<AudioEngine, "suspend" | "resume">,
   lifecycle: Pick<Lifecycle, "onPause" | "onResume">,
 ): () => void {
-  const offPause = lifecycle.onPause(() => void audio.suspend());
+  const offPause = lifecycle.onPause(async () => audio.suspend());
   const offResume = lifecycle.onResume(() => void audio.resume());
   return () => {
     offPause();

@@ -2,7 +2,7 @@ import { COLS } from "@web-games/drop-fuse-core";
 import { IconButton, recordGameEvent, Screen, useBackInterceptor } from "@web-games/kit";
 import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
 import { LiveRegion } from "../a11y/LiveRegion";
-import { useApp } from "../app/env";
+import { useApp, usePlayablesPaused } from "../app/env";
 import { useSignalValue } from "../app/hooks";
 import { Board, type ColumnInfo } from "../board/Board";
 import { type KeyAction, stepColumn } from "../board/input";
@@ -20,6 +20,7 @@ import { useShortcuts } from "./useShortcuts";
 
 export function GameScreen({ mode }: { readonly mode: Mode }) {
   const env = useApp();
+  const playablesPaused = usePlayablesPaused();
   const { router, announcer, feedback } = env;
   const game = useGame(env, mode);
   const { run, player, sheet, setSheet } = game;
@@ -58,7 +59,7 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
     },
     [game, sheet, setSheet],
   );
-  useShortcuts(true, onKey);
+  useShortcuts(!playablesPaused, onKey);
 
   if (run === null) return <Screen name="game" class="df-screen" />;
 
@@ -122,7 +123,7 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
           preview={preview}
           previewTier={state.queue[0] ?? null}
           previewRow={active?.row ?? 0}
-          disabled={state.over || sheet === "result"}
+          disabled={playablesPaused || state.over || sheet === "result"}
           danger={inDanger(state)}
           onPreview={setPreview}
           onDrop={game.drop}
@@ -142,7 +143,7 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
           <button
             type="button"
             class="wg-btn wg-btn--secondary wg-btn--full df-undo"
-            disabled={!canUndo(run)}
+            disabled={playablesPaused || !canUndo(run)}
             aria-label={undoLabel}
             onClick={game.undo}
           >

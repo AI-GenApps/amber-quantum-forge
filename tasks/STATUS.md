@@ -1,6 +1,6 @@
 # Global Task Status
 
-Last updated: manually — update when each epic is fully completed.
+Last updated: 2026-12-15.
 
 ## Epics
 
@@ -34,6 +34,7 @@ Last updated: manually — update when each epic is fully completed.
 - [ ] 27 — Chess accounts (save profile with Apple or Google, in-app account deletion; Chess Studio 1.1)
 - [ ] 28 — Solitaire pack (web game: Klondike, Spider, FreeCell; offline-first with optional online) — built, awaiting owner QA
 - [ ] 29 — Merge games (five original swipe and drop merge web games, full v1 with sign-in, cloud save and daily leaderboard)
+- [x] 30 — YouTube Playables (SDK integration, validated ZIP bundles and browser smoke checks for three games)
 
 ## How to read this file
 

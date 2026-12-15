@@ -6,6 +6,7 @@ const strings = defineStrings({
   pause: "Pause",
 
   bootLoading: "Sorting the mail...",
+  bootSaveError: "Unable to load your saved game. Close and reopen this game to try again.",
   bootProgress: "Loading",
 
   townHeading: "Town and collections",

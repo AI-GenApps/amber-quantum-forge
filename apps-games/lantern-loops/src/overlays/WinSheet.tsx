@@ -16,7 +16,7 @@ export interface WinSheetProps {
 }
 
 export function WinSheet({ summary, onNext, onReplay, onShare, onHome }: WinSheetProps) {
-  const { motion } = useApp();
+  const { motion, playables } = useApp();
   const body = useRef<HTMLDivElement>(null);
   const shown = summary !== null;
   useSheetBack(shown, onHome);
@@ -27,7 +27,7 @@ export function WinSheet({ summary, onNext, onReplay, onShare, onHome }: WinShee
   }, [shown, motion]);
   if (summary === null) return null;
   const tutorial = summary.kind === "tutorial";
-  const shareable = summary.shareText !== null;
+  const shareable = summary.shareText !== null && !playables;
   const cleared = summary.chaptersCleared.map((id) => getChapter(id).title);
   return (
     <Sheet open onClose={onHome} title={t("win.title")} dismissOnBackdrop={false}>

@@ -4,6 +4,7 @@ import {
   createHaptics,
   createLifecycle,
   createMotion,
+  createPlayablesRuntime,
   createRouter,
   injectKitStyles,
   shareContent,
@@ -24,30 +25,41 @@ injectKitStyles();
 injectGameStyles();
 applyGameTheme(false);
 
-const lifecycle = createLifecycle();
-void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: "#12132E" });
+const playables =
+  import.meta.env.MODE === "youtube"
+    ? createPlayablesRuntime({ gameId: "lantern-loops" })
+    : undefined;
+const appLifecycle = playables?.lifecycle ?? createLifecycle();
+void appLifecycle.setupDisplay({ lockPortrait: true, statusBarColor: "#12132E" });
 
-const services = createServices();
+const services = createServices(playables ? { adapter: playables.adapter } : {});
 const baseBoot = createBoot(services);
+const audio = createAudioManager({ volumes: { music: MUSIC_BUS_VOLUME } });
+playables?.bindAudio([audio]);
 const env: AppEnv = {
   services,
   router: createRouter<Routes>("boot"),
   motion: createMotion(() =>
     services.settings.effectiveReducedMotion(systemPrefersReducedMotion()),
   ),
-  lifecycle,
-  audio: createAudioManager({ volumes: { music: MUSIC_BUS_VOLUME } }),
+  lifecycle: appLifecycle,
+  audio,
   haptics: createHaptics(),
   feedback: createFeedbackBus(),
   share: shareContent,
-  boot: import.meta.env.DEV
-    ? async (onProgress) => {
-        await baseBoot(onProgress);
-        const { applyQaParams } = await import("./qa/devParams");
-        await applyQaParams(services, window.location.search);
-      }
-    : baseBoot,
-  exitApp: () => void CapacitorApp.exitApp(),
+  boot:
+    import.meta.env.DEV && !playables
+      ? async (onProgress) => {
+          await baseBoot(onProgress);
+          const { applyQaParams } = await import("./qa/devParams");
+          await applyQaParams(services, window.location.search);
+        }
+      : async (onProgress) => {
+          await playables?.adapter.ready();
+          await baseBoot(onProgress);
+        },
+  exitApp: playables ? () => undefined : () => void CapacitorApp.exitApp(),
+  ...(playables ? { playables } : {}),
 };
 
 const root = document.getElementById("app");

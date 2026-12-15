@@ -37,6 +37,7 @@ export function blankSession(
 export interface BoardHandle {
   container: HTMLElement;
   svg: SVGSVGElement;
+  update(props: Partial<Omit<PlayBoardProps, "session">>): Promise<void>;
   unmount(): void;
 }
 
@@ -47,10 +48,17 @@ export async function mountBoard(
   const container = document.createElement("div");
   document.body.appendChild(container);
   const size = session.puzzle.size;
-  const element = (
-    <PlayBoard session={session} showConflicts highContrast={false} cellPx={100 / 1} {...props} />
+  let currentProps = props;
+  const element = () => (
+    <PlayBoard
+      session={session}
+      showConflicts
+      highContrast={false}
+      cellPx={100 / 1}
+      {...currentProps}
+    />
   );
-  await act(() => render(element, container));
+  await act(() => render(element(), container));
   const svg = container.querySelector<SVGSVGElement>("svg[data-board]");
   if (!svg) throw new Error("board missing");
   svg.getBoundingClientRect = () =>
@@ -68,6 +76,10 @@ export async function mountBoard(
   return {
     container,
     svg,
+    update: async (nextProps) => {
+      currentProps = { ...currentProps, ...nextProps };
+      await act(() => render(element(), container));
+    },
     unmount: () => {
       render(null, container);
       container.remove();

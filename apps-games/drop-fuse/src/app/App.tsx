@@ -1,5 +1,5 @@
 import { useCurrentScreen } from "@web-games/kit";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { GameScreen } from "../game/GameScreen";
 import { HowToScreen } from "../howto/HowToScreen";
 import { OnboardingScreen } from "../howto/OnboardingScreen";
@@ -12,23 +12,25 @@ import { StatsScreen } from "../screens/StatsScreen";
 import { t } from "../strings";
 import { applyPalette } from "../theme/apply";
 import { paletteFor } from "../theme/palettes";
-import { AppContext, type AppEnv } from "./env";
+import { AppContext, type AppEnv, PlayablesPauseContext } from "./env";
 import { useSignalValue } from "./hooks";
 
-function BootScreen() {
+function BootScreen({ saveError }: { readonly saveError: boolean }) {
   return (
     <div class="df-boot" role="status" data-screen="boot">
       <div class="df-spinner" aria-hidden="true" />
-      <p>{t("app.loading")}</p>
+      <p role={saveError ? "alert" : undefined}>
+        {saveError ? t("app.saveLoadFailed") : t("app.loading")}
+      </p>
     </div>
   );
 }
 
-function Routes({ env }: { readonly env: AppEnv }) {
+function Routes({ env, saveError }: { readonly env: AppEnv; readonly saveError: boolean }) {
   const entry = useCurrentScreen(env.router);
   switch (entry.name) {
     case "boot":
-      return <BootScreen />;
+      return <BootScreen saveError={saveError} />;
     case "onboarding":
       return <OnboardingScreen />;
     case "home":
@@ -68,21 +70,48 @@ function useSettingsEffects(env: AppEnv): void {
 
 export function App({ env }: { readonly env: AppEnv }) {
   const [ready, setReady] = useState(false);
+  const [saveError, setSaveError] = useState(false);
+  const [playablesPaused, setPlayablesPaused] = useState(env.playables?.paused ?? false);
   const [key, setKey] = useState(0);
+  const root = useRef<HTMLDivElement>(null);
+  const entry = useCurrentScreen(env.router);
 
   useSettingsEffects(env);
+
+  useEffect(
+    () =>
+      env.playables?.subscribePaused((paused) => {
+        setPlayablesPaused(paused);
+        if (root.current) root.current.inert = paused;
+      }),
+    [env.playables],
+  );
+  useEffect(() => {
+    if (root.current) root.current.inert = playablesPaused;
+  }, [playablesPaused]);
+  useEffect(() => {
+    env.playables?.firstFrameReady();
+  }, [env.playables]);
+  useEffect(() => {
+    if (!ready || entry.name === "boot") return;
+    env.playables?.gameReady();
+  }, [entry.name, env.playables, ready]);
 
   useEffect(() => {
     let cancelled = false;
     void (async () => {
-      await env.services.start();
-      // Cloud sync and the leaderboard queue run in the background; play never waits for them.
-      void env.online.start().catch(() => undefined);
-      await env.prepare();
-      if (cancelled) return;
-      const { onboarded } = env.services.profile.get().app;
-      env.router.reset(onboarded ? "home" : "onboarding");
-      setReady(true);
+      try {
+        await env.playables?.adapter.ready();
+        await env.services.start();
+        if (!env.playables) void env.online.start().catch(() => undefined);
+        await env.prepare();
+        if (cancelled) return;
+        const { onboarded } = env.services.profile.get().app;
+        env.router.reset(onboarded ? "home" : "onboarding");
+        setReady(true);
+      } catch {
+        if (!cancelled && env.playables) setSaveError(true);
+      }
     })();
     return () => {
       cancelled = true;
@@ -90,13 +119,18 @@ export function App({ env }: { readonly env: AppEnv }) {
   }, [env]);
 
   useEffect(() => env.router.subscribe(() => setKey((value) => value + 1)), [env]);
-  useEffect(() => watchFinishedRuns(env.services.runs, env.online), [env]);
+  useEffect(() => {
+    if (env.playables) return undefined;
+    return watchFinishedRuns(env.services.runs, env.online);
+  }, [env]);
   useEffect(() => env.lifecycle.onBack(() => env.router.handleBack()), [env]);
   useEffect(() => {
-    const offPause = env.lifecycle.onPause(() => void env.audio.suspend());
+    const offPause = env.lifecycle.onPause(async () => {
+      await Promise.all([env.audio.suspend(), env.services.profile.flush()]);
+    });
     const offResume = env.lifecycle.onResume(() => {
       void env.audio.resume();
-      void env.online.resume().catch(() => undefined);
+      if (!env.playables) void env.online.resume().catch(() => undefined);
     });
     const offUnlock = env.audio.installUnlock();
     return () => {
@@ -108,11 +142,18 @@ export function App({ env }: { readonly env: AppEnv }) {
 
   return (
     <AppContext.Provider value={env}>
-      <div class="df-app" data-ready={ready}>
-        <main class="df-outlet" key={key}>
-          <Routes env={env} />
-        </main>
-      </div>
+      <PlayablesPauseContext.Provider value={playablesPaused}>
+        <div
+          class="df-app"
+          data-ready={ready}
+          data-playables-paused={playablesPaused ? "true" : "false"}
+          ref={root}
+        >
+          <main class="df-outlet" key={key}>
+            <Routes env={env} saveError={saveError} />
+          </main>
+        </div>
+      </PlayablesPauseContext.Provider>
     </AppContext.Provider>
   );
 }
