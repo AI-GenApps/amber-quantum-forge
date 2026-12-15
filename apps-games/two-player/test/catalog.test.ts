@@ -1,22 +1,30 @@
 import { meta as cardChase } from "@web-games/two-player-core/games/1-card-chase";
 import { metadata as mysteryFaces } from "@web-games/two-player-core/games/2-mystery-faces";
+import { meta as snowFight } from "@web-games/two-player-core/games/3-snow-fight";
 import { meta as shapeSnap } from "@web-games/two-player-core/games/4-shape-snap";
 import { metadata as wallDash } from "@web-games/two-player-core/games/6-wall-dash";
 import { meta as triMatch } from "@web-games/two-player-core/games/7-tri-match";
 import { metadata as superTicTacToe } from "@web-games/two-player-core/games/9-super-tic-tac-toe";
 import { metadata as diceSheet } from "@web-games/two-player-core/games/10-dice-sheet";
 import { metadata as commonSymbol } from "@web-games/two-player-core/games/13-common-symbol";
+import { metadata as trackRacers } from "@web-games/two-player-core/games/17-track-racers";
+import { metadata as bullseyeBow } from "@web-games/two-player-core/games/18-bullseye-bow";
+import { metadata as quickShot } from "@web-games/two-player-core/games/20-quick-shot";
+import { metadata as flipRunner } from "@web-games/two-player-core/games/21-flip-runner";
 import { meta as cannonDuel } from "@web-games/two-player-core/games/25-cannon-duel";
 import { metadata as backgammon } from "@web-games/two-player-core/games/26-backgammon";
+import { metadata as knifeToss } from "@web-games/two-player-core/games/30-knife-toss";
 import { metadata as tugOfWar } from "@web-games/two-player-core/games/31-tug-of-war";
 import { meta as ticTacToe } from "@web-games/two-player-core/games/33-tic-tac-toe";
 import { metadata as palmSlap } from "@web-games/two-player-core/games/34-palm-slap";
 import { meta as pairFlip } from "@web-games/two-player-core/games/35-pair-flip";
 import { meta as rockPaperScissors } from "@web-games/two-player-core/games/37-rock-paper-scissors";
+import { metadata as spotKicks } from "@web-games/two-player-core/games/38-spot-kicks";
 import { metadata as sushiSnatch } from "@web-games/two-player-core/games/42-sushi-snatch";
 import { metadata as molePop } from "@web-games/two-player-core/games/43-mole-pop";
 import { metadata as checkers } from "@web-games/two-player-core/games/45-checkers";
 import { metadata as gemSnatch } from "@web-games/two-player-core/games/47-gem-snatch";
+import { metadata as bowRush } from "@web-games/two-player-core/games/50-bow-rush";
 import { metadata as bubbleNim } from "@web-games/two-player-core/games/55-bubble-nim";
 import { metadata as quickMath } from "@web-games/two-player-core/games/56-quick-math";
 import { metadata as timberTap } from "@web-games/two-player-core/games/57-timber-tap";
@@ -32,6 +40,7 @@ import { meta as airHockey } from "@web-games/two-player-core/games/73-air-hocke
 import { metadata as chess } from "@web-games/two-player-core/games/74-chess";
 import { metadata as splatRace } from "@web-games/two-player-core/games/76-splat-race";
 import { metadata as reelRace } from "@web-games/two-player-core/games/77-reel-race";
+import { meta as castleSmash } from "@web-games/two-player-core/games/78-castle-smash";
 import { metadata as cheeseDash } from "@web-games/two-player-core/games/80-cheese-dash";
 import { metadata as toppingMemory } from "@web-games/two-player-core/games/81-topping-memory";
 import { metadata as spikeFlap } from "@web-games/two-player-core/games/82-spike-flap";
@@ -47,6 +56,7 @@ import { metadata as fleetHunt } from "@web-games/two-player-core/games/96-fleet
 import { metadata as animalQuiz } from "@web-games/two-player-core/games/97-animal-quiz";
 import { metadata as fourInARow } from "@web-games/two-player-core/games/103-four-in-a-row";
 import { metadata as cashGrab } from "@web-games/two-player-core/games/105-cash-grab";
+import { metadata as beatMatch } from "@web-games/two-player-core/games/109-beat-match";
 import { metadata as fruitSlash } from "@web-games/two-player-core/games/110-fruit-slash";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -65,11 +75,11 @@ import { game } from "./helpers";
 afterEach(() => clearGameCache());
 
 describe("catalog", () => {
-  it("lists the ten games of each of batches 1 to 5, sorted by number", () => {
+  it("lists the ten games of each of batches 1 to 6, sorted by number", () => {
     expect(CATALOG.map((g) => g.id)).toEqual([
-      1, 2, 4, 6, 7, 9, 10, 13, 25, 26, 31, 33, 34, 35, 37, 42, 43, 45, 47, 55, 56, 57, 58, 59, 61,
-      64, 67, 69, 70, 72, 73, 74, 76, 77, 80, 81, 82, 83, 84, 87, 89, 90, 91, 92, 93, 96, 97, 103,
-      105, 110,
+      1, 2, 3, 4, 6, 7, 9, 10, 13, 17, 18, 20, 21, 25, 26, 30, 31, 33, 34, 35, 37, 38, 42, 43, 45,
+      47, 50, 55, 56, 57, 58, 59, 61, 64, 67, 69, 70, 72, 73, 74, 76, 77, 78, 80, 81, 82, 83, 84,
+      87, 89, 90, 91, 92, 93, 96, 97, 103, 105, 109, 110,
     ]);
     const batchOf = (n: number) => CATALOG.filter((g) => g.batch === n).map((g) => g.id);
     expect(batchOf(1)).toEqual([4, 25, 31, 33, 35, 37, 56, 67, 73, 103]);
@@ -77,6 +87,7 @@ describe("catalog", () => {
     expect(batchOf(3)).toEqual([1, 2, 7, 10, 13, 26, 81, 89, 92, 97]);
     expect(batchOf(4)).toEqual([34, 42, 43, 47, 70, 72, 76, 83, 105, 110]);
     expect(batchOf(5)).toEqual([57, 59, 61, 69, 77, 80, 82, 87, 91, 93]);
+    expect(batchOf(6)).toEqual([3, 17, 18, 20, 21, 30, 38, 50, 78, 109]);
   });
 
   it("has unique ids and slugs and a blurb and rules for every entry", () => {
@@ -118,12 +129,15 @@ describe("catalog", () => {
       "shape-snap",
       "tri-match",
       "common-symbol",
+      "track-racers",
+      "knife-toss",
       "tug-of-war",
       "palm-slap",
       "rock-paper-scissors",
       "sushi-snatch",
       "mole-pop",
       "gem-snatch",
+      "bow-rush",
       "quick-math",
       "timber-tap",
       "hammer-strike",
@@ -133,6 +147,7 @@ describe("catalog", () => {
       "sumo-tap",
       "splat-race",
       "reel-race",
+      "castle-smash",
       "cheese-dash",
       "spike-flap",
       "hot-potato",
@@ -140,10 +155,17 @@ describe("catalog", () => {
       "road-dodge",
       "stampede",
       "cash-grab",
+      "beat-match",
       "fruit-slash",
     ]);
-    expect(byTab("RP")).toEqual(["air-hockey"]);
-    expect(byTab("AS")).toEqual(["cannon-duel"]);
+    expect(byTab("RP")).toEqual(["flip-runner", "air-hockey"]);
+    expect(byTab("AS")).toEqual([
+      "snow-fight",
+      "bullseye-bow",
+      "quick-shot",
+      "cannon-duel",
+      "spot-kicks",
+    ]);
     expect(byTab("OT")).toEqual(["mystery-faces", "topping-memory", "animal-quiz"]);
   });
 
@@ -199,6 +221,16 @@ describe("catalog", () => {
       hoopFlap,
       roadDodge,
       stampede,
+      trackRacers,
+      knifeToss,
+      bowRush,
+      castleSmash,
+      beatMatch,
+      flipRunner,
+      quickShot,
+      spotKicks,
+      snowFight,
+      bullseyeBow,
     ];
     expect(metas).toHaveLength(CATALOG.length);
     for (const m of metas) {
@@ -242,6 +274,40 @@ describe("catalog", () => {
     }
     const wheelieEntry = CATALOG.find((g) => g.id === 69);
     expect(wheelieEntry?.rules).toContain("4 touch points");
+  });
+
+  it("registers the ten games of batch 6 with the touch points the rules need", () => {
+    const batch6 = CATALOG.filter((g) => g.batch === 6);
+    expect(batch6).toHaveLength(10);
+    const arch = new Map(batch6.map((g) => [g.id, g.archetype]));
+    expect([...arch]).toEqual([
+      [3, "AS"],
+      [17, "RT"],
+      [18, "AS"],
+      [20, "AS"],
+      [21, "RP"],
+      [30, "RT"],
+      [38, "AS"],
+      [50, "RT"],
+      [78, "RT"],
+      [109, "RT"],
+    ]);
+    const fingers = new Map(batch6.map((g) => [g.id, g.minTouchPoints]));
+    // Beat Match has two pads per seat; Snow Fight and Bullseye Bow are one finger on one seat's turn.
+    expect(Object.fromEntries(fingers)).toEqual({
+      3: 1,
+      17: 2,
+      18: 1,
+      20: 2,
+      21: 2,
+      30: 2,
+      38: 2,
+      50: 2,
+      78: 2,
+      109: 4,
+    });
+    for (const entry of batch6) expect(entry.hasBot, entry.slug).toBe(true);
+    expect(CATALOG.find((g) => g.id === 109)?.rules).toContain("4 touch points");
   });
 
   it("resolves every entry to a core and a view that the loader accepts", async () => {
