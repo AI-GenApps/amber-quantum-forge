@@ -17,13 +17,19 @@ import { ShopScreen } from "../screens/Shop";
 import { StatsScreen } from "../screens/Stats";
 import { applyAppearance } from "../theme/appearance";
 import { AppContext, type AppEnv } from "./AppContext";
-import { useReducedMotion, useSettings } from "./hooks";
+import { useProfile, useReducedMotion, useSettings } from "./hooks";
 import type { BattleRequest } from "./routes";
 
 function Shell({ env }: { env: AppEnv }) {
   const screen = useCurrentScreen(env.router);
   const settings = useSettings();
   const reduced = useReducedMotion();
+  const onboarded = useProfile().prefs.onboarded;
+
+  // Progress restored from the cloud while the first-run intro is open: go straight home.
+  useEffect(() => {
+    if (onboarded && screen.name === "onboarding") env.router.reset("home");
+  }, [env, onboarded, screen.name]);
 
   useEffect(() => {
     applyAppearance({
@@ -50,7 +56,10 @@ function Shell({ env }: { env: AppEnv }) {
   useEffect(() => {
     const stopUnlock = env.audio.installUnlock(document);
     const stopBack = env.lifecycle.onBack(() => env.router.handleBack());
-    const stopResume = env.lifecycle.onResume(() => void env.audio.resume());
+    const stopResume = env.lifecycle.onResume(() => {
+      void env.audio.resume();
+      void env.online.resume().catch(() => undefined);
+    });
     const stopPause = env.lifecycle.onPause(() => {
       void env.audio.suspend();
       void env.services.flush();
@@ -115,6 +124,8 @@ export function App({ env, entry }: AppProps) {
       env.router.reset(env.services.profile.get().prefs.onboarded ? "home" : "onboarding");
       if (entry) env.router.push("battle", entry);
       setReady(true);
+      // After the first screen: sync and the daily queue never delay or block play.
+      void env.online.start().catch(() => undefined);
     })();
     return () => {
       live = false;

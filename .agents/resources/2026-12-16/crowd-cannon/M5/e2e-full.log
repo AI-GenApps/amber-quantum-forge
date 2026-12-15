@@ -1,0 +1,76 @@
+Running 54 tests using 1 worker
+  ✓   1 [phone-390x844] › e2e/fallback.spec.ts:4:1 › with every art file missing the arena still draws and level 1 is still winnable (4.3s)
+  ✓   2 [phone-390x844] › e2e/fallback.spec.ts:27:1 › the battle pauses when the page loses focus (kit lifecycle) (3.3s)
+  ✓   3 [phone-390x844] › e2e/fallback.spec.ts:48:1 › keyboard: the arrow keys move the horn (3.6s)
+  ✓   4 [phone-390x844] › e2e/layout.spec.ts:142:3 › map: no horizontal scroll, 44px targets, readable text (429ms)
+  ✓   5 [phone-390x844] › e2e/layout.spec.ts:142:3 › daily: no horizontal scroll, 44px targets, readable text (336ms)
+  ✓   6 [phone-390x844] › e2e/layout.spec.ts:142:3 › base: no horizontal scroll, 44px targets, readable text (330ms)
+  ✓   7 [phone-390x844] › e2e/layout.spec.ts:142:3 › shop: no horizontal scroll, 44px targets, readable text (333ms)
+  ✓   8 [phone-390x844] › e2e/layout.spec.ts:142:3 › champions: no horizontal scroll, 44px targets, readable text (333ms)
+  ✓   9 [phone-390x844] › e2e/layout.spec.ts:142:3 › stats: no horizontal scroll, 44px targets, readable text (318ms)
+  ✓  10 [phone-390x844] › e2e/layout.spec.ts:142:3 › howto: no horizontal scroll, 44px targets, readable text (319ms)
+  ✓  11 [phone-390x844] › e2e/layout.spec.ts:142:3 › settings: no horizontal scroll, 44px targets, readable text (369ms)
+  ✓  12 [phone-390x844] › e2e/layout.spec.ts:142:3 › credits: no horizontal scroll, 44px targets, readable text (321ms)
+  ✓  13 [phone-390x844] › e2e/layout.spec.ts:164:1 › home and the battle screens fit and read well (1.4s)
+  ✓  14 [phone-390x844] › e2e/layout.spec.ts:189:1 › the arena is centred and never stretched (1.3s)
+  ✓  15 [phone-390x844] › e2e/meta.spec.ts:4:1 › builds a base building and recruits a champion with coins (735ms)
+  ✓  16 [phone-390x844] › e2e/meta.spec.ts:28:1 › daily challenge is locked until level 5 is cleared (327ms)
+  ✓  17 [phone-390x844] › e2e/meta.spec.ts:37:1 › daily practice is unlimited and pays nothing (6.2s)
+  ✓  18 [phone-390x844] › e2e/meta.spec.ts:59:1 › settings persist: reduced motion, high contrast, left-handed HUD (780ms)
+  ✓  19 [phone-390x844] › e2e/offline.spec.ts:22:3 › online play is configured but the network is off › with the network switched off the daily and a level still play, and the queued score is sent later (7.8s)
+  ✓  20 [phone-390x844] › e2e/offline.spec.ts:73:3 › online play is configured but the network is off › an unreachable backend from the first launch never blocks play (4.6s)
+  ✓  21 [phone-390x844] › e2e/offline.spec.ts:95:3 › a build without any online env › shows no account card or leaderboard, and plays with the network off (4.4s)
+  ✓  22 [phone-390x844] › e2e/online.spec.ts:31:1 › fake sign-in: the scored daily reaches the leaderboard with its rank, and the save syncs to a second device (7.4s)
+  ✓  23 [phone-390x844] › e2e/online.spec.ts:69:1 › delete account with 'also erase on this device' returns to the first screen (1.1s)
+viewport: 390
+renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)
+final render scale: 1.50 (device pixel ratio 2)
+frames measured: 480
+max friendly units: 400
+max enemy units: 200
+average frame time: 17.22 ms (budget 20 ms)
+p95 frame time: 16.80 ms
+average sim cost per frame: 0.057 ms
+average render-submit cost per frame: 0.314 ms
+  ✓  24 [phone-390x844] › e2e/perf.spec.ts:21:1 › stress level: 400 friendly units and 200 enemies keep the average frame under 20 ms (12.0s)
+  ✓  25 [phone-390x844] › e2e/play.spec.ts:4:1 › first launch: onboarding, then level 1 is won through the real UI and progress survives a reload (5.8s)
+  ✓  26 [phone-390x844] › e2e/play.spec.ts:53:1 › campaign by menus, mid-fight, an upgrade bought with the coins (3.1s)
+  ✓  27 [phone-390x844] › e2e/play.spec.ts:89:1 › a lost level offers a retry and the idle player loses level 20 (2.6s)
+  ✓  28 [desktop-1280x800] › e2e/fallback.spec.ts:4:1 › with every art file missing the arena still draws and level 1 is still winnable (3.9s)
+  ✓  29 [desktop-1280x800] › e2e/fallback.spec.ts:27:1 › the battle pauses when the page loses focus (kit lifecycle) (2.6s)
+  ✓  30 [desktop-1280x800] › e2e/fallback.spec.ts:48:1 › keyboard: the arrow keys move the horn (3.1s)
+  ✓  31 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › map: no horizontal scroll, 44px targets, readable text (459ms)
+  ✓  32 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › daily: no horizontal scroll, 44px targets, readable text (361ms)
+  ✓  33 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › base: no horizontal scroll, 44px targets, readable text (328ms)
+  ✓  34 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › shop: no horizontal scroll, 44px targets, readable text (354ms)
+  ✓  35 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › champions: no horizontal scroll, 44px targets, readable text (321ms)
+  ✓  36 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › stats: no horizontal scroll, 44px targets, readable text (333ms)
+  ✓  37 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › howto: no horizontal scroll, 44px targets, readable text (358ms)
+  ✓  38 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › settings: no horizontal scroll, 44px targets, readable text (336ms)
+  ✓  39 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › credits: no horizontal scroll, 44px targets, readable text (282ms)
+  ✓  40 [desktop-1280x800] › e2e/layout.spec.ts:164:1 › home and the battle screens fit and read well (1.1s)
+  ✓  41 [desktop-1280x800] › e2e/layout.spec.ts:189:1 › the arena is centred and never stretched (1.0s)
+  ✓  42 [desktop-1280x800] › e2e/meta.spec.ts:4:1 › builds a base building and recruits a champion with coins (674ms)
+  ✓  43 [desktop-1280x800] › e2e/meta.spec.ts:28:1 › daily challenge is locked until level 5 is cleared (331ms)
+  ✓  44 [desktop-1280x800] › e2e/meta.spec.ts:37:1 › daily practice is unlimited and pays nothing (4.2s)
+  ✓  45 [desktop-1280x800] › e2e/meta.spec.ts:59:1 › settings persist: reduced motion, high contrast, left-handed HUD (910ms)
+  ✓  46 [desktop-1280x800] › e2e/offline.spec.ts:22:3 › online play is configured but the network is off › with the network switched off the daily and a level still play, and the queued score is sent later (5.6s)
+  ✓  47 [desktop-1280x800] › e2e/offline.spec.ts:73:3 › online play is configured but the network is off › an unreachable backend from the first launch never blocks play (2.4s)
+  ✓  48 [desktop-1280x800] › e2e/offline.spec.ts:95:3 › a build without any online env › shows no account card or leaderboard, and plays with the network off (2.5s)
+  ✓  49 [desktop-1280x800] › e2e/online.spec.ts:31:1 › fake sign-in: the scored daily reaches the leaderboard with its rank, and the save syncs to a second device (5.4s)
+  ✓  50 [desktop-1280x800] › e2e/online.spec.ts:69:1 › delete account with 'also erase on this device' returns to the first screen (1.1s)
+viewport: 1280
+renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)
+final render scale: 1.00 (device pixel ratio 1)
+frames measured: 478
+max friendly units: 400
+max enemy units: 200
+average frame time: 16.94 ms (budget 20 ms)
+p95 frame time: 16.80 ms
+average sim cost per frame: 0.054 ms
+average render-submit cost per frame: 0.421 ms
+  ✓  51 [desktop-1280x800] › e2e/perf.spec.ts:21:1 › stress level: 400 friendly units and 200 enemies keep the average frame under 20 ms (11.6s)
+  ✓  52 [desktop-1280x800] › e2e/play.spec.ts:4:1 › first launch: onboarding, then level 1 is won through the real UI and progress survives a reload (5.0s)
+  ✓  53 [desktop-1280x800] › e2e/play.spec.ts:53:1 › campaign by menus, mid-fight, an upgrade bought with the coins (2.5s)
+  ✓  54 [desktop-1280x800] › e2e/play.spec.ts:89:1 › a lost level offers a retry and the idle player loses level 20 (1.9s)
+  54 passed (2.3m)

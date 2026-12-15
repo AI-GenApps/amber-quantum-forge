@@ -1,3 +1,4 @@
+import { LeaderboardView } from "@web-games/arcade-online";
 import {
   CHAMPION_INFO,
   dailyChampion,
@@ -14,7 +15,7 @@ import { attemptOn, DAILY_UNLOCK_LEVEL, dailyState } from "../save/actions";
 
 /** The daily challenge: one scored try per UTC day and unlimited practice on the same board. */
 export function DailyScreen() {
-  const { router, services, feedback } = useApp();
+  const { router, services, feedback, online } = useApp();
   const profile = useProfile();
   const today = services.today();
   const state = dailyState(profile, today);
@@ -98,7 +99,7 @@ export function DailyScreen() {
           </ul>
         </Card>
       ) : null}
-      <div hidden data-seam="leaderboard" />
+      {online.configured ? <LeaderboardView online={online} date={today} /> : null}
     </Screen>
   );
 }

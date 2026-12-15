@@ -73,5 +73,5 @@ were checked against store and web search (see `decisions-log.md` D2).
 | Mode | Description |
 |---|---|
 | Campaign | 60 levels, 3 stars each, in 4 worlds; spends your upgrades and buildings |
-| Daily Challenge | One seeded level per UTC day, same for everyone, fixed loadout, leaderboard (online) and a local best |
+| Daily Challenge | One seeded level per UTC day, same for everyone, fixed loadout, leaderboard (online, from the replayed input log of a won scored try) and a local best |
 | Lantern Isle | The meta screen: build and upgrade the eight buildings, upgrade the cannon, choose a champion and a cannon skin |

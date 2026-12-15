@@ -9,3 +9,5 @@
 | Q5 | Art: which slots are accepted from Codex, agy or MCP tools and which stay code-drawn (see `assets-index.md`) | Task 05, owner | Task 05 | Open |
 | Q6 | Whether Wickfire Rally or Brightmarch art direction should replace the lantern theme if the owner prefers a different name (the art contains no text, so a rename needs no regeneration, but the theme words glim, Murk and Hulk are lantern-specific) | Owner | Q1 | Open |
 | Q7 | Performance: 60 fps with 400 glims and 200 enemies on a mid phone is a target and is measured only in a browser; the owner checks on a real device in the final QA | Owner | Task 07 | Open |
+| Q8 | Cloud-save merge keeps the larger coin and gem count, so a two-device conflict can refund part of a purchase (D-M5-4). Accept, or add a purchase ledger to the save later | Owner | After release | Open |
+| Q9 | Real Firebase project for the web build: Apple and Google must be enabled as providers and the Cloudflare site added to the authorised domains; until then the account card is hidden in production (Q4). The apple and google sign-in path is tested only against the fake linker and in the shared library tests | Owner | Online QA | Open |

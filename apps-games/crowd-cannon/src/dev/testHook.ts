@@ -42,6 +42,8 @@ const statusOf = (b: Battle): BattleSummary["status"] =>
 export class TestHook {
   private controls: HookControls | null = null;
   screen = "boot";
+  /** True once the arena's lazy chunks and art were fetched (tests wait for it before going offline). */
+  warmed = false;
 
   attach(controls: HookControls): void {
     this.controls = controls;

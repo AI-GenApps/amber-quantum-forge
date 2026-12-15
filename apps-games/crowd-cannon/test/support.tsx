@@ -7,7 +7,9 @@ import { App } from "../src/app/App";
 import type { AppEnv } from "../src/app/AppContext";
 import type { Routes } from "../src/app/routes";
 import type { ArenaHandle, MountArena } from "../src/arena/types";
+import type { TestHook } from "../src/dev/testHook";
 import type { Feedback } from "../src/feedback/feedback";
+import { createOnline, type OnlineOptions } from "../src/online";
 import { createServices } from "../src/save/services";
 
 export const stubHandle = (): ArenaHandle => ({
@@ -26,6 +28,18 @@ const silent: Feedback = {
   preload: async () => undefined,
 };
 
+/** A network that is never reachable: the default when a test does not configure online play. */
+const unreachable: OnlineOptions["fetch"] = async () => {
+  throw new TypeError("offline");
+};
+
+export interface MountExtras {
+  /** Online wiring; by default it is not configured (no env), like a build without .env. */
+  readonly online?: Partial<OnlineOptions>;
+  /** Lets a test read and drive the running battle (the dev hook of the real app). */
+  readonly hook?: TestHook;
+}
+
 export interface Harness {
   readonly env: AppEnv;
   readonly container: HTMLElement;
@@ -37,10 +51,15 @@ export interface Harness {
 export const mountApp = async (
   stored: Record<string, string> = {},
   mount: MountArena = async () => stubHandle(),
+  extras: MountExtras = {},
 ): Promise<Harness> => {
+  const { online = {}, hook } = extras;
   const spy = vi.fn(mount);
+  const services = createServices({ adapter: createMemoryAdapter(stored) });
   const env: AppEnv = {
-    services: createServices({ adapter: createMemoryAdapter(stored) }),
+    services,
+    // Without options no config is given, like a build without .env: online play is off.
+    online: createOnline(services, { fetch: unreachable, ...online }),
     router: createRouter<Routes>("boot"),
     lifecycle: {
       onPause: () => () => undefined,
@@ -60,6 +79,7 @@ export const mountApp = async (
     frames: () => () => undefined,
     systemReducedMotion: () => false,
     showPerf: false,
+    ...(hook ? { hook } : {}),
   };
   const container = document.createElement("div");
   document.body.appendChild(container);

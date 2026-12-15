@@ -93,12 +93,11 @@ describe("the menu screens", () => {
     }
   });
 
-  it("the settings screen keeps a hidden account seam and no online code", async () => {
+  it("the settings screen shows no account card when online play is not configured", async () => {
     live = await mountApp(stored());
     await click(live.container, "Settings");
-    const seam = live.container.querySelector("[data-seam='account']");
-    expect(seam).not.toBeNull();
-    expect(seam?.hasAttribute("hidden")).toBe(true);
+    expect(live.container.textContent).not.toContain("Account");
+    expect(live.container.querySelector("[data-seam='account']")).toBeNull();
   });
 
   it("buying an upgrade spends coins and the profile is written to storage", async () => {

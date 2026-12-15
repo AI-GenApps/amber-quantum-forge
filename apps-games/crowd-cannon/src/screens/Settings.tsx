@@ -1,4 +1,5 @@
-import { Button, Modal, Screen, Toggle } from "@web-games/kit";
+import { AccountSheet, SyncBadge } from "@web-games/arcade-online";
+import { Button, Card, Modal, Screen, Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { useSettings } from "../app/hooks";
@@ -16,10 +17,11 @@ const ROWS: readonly (readonly [SettingKey, string])[] = [
 ];
 
 export function SettingsScreen() {
-  const { services, router, feedback } = useApp();
+  const { services, router, feedback, online } = useApp();
   const settings = useSettings();
   const go = useGo();
   const [confirm, setConfirm] = useState(false);
+  const [account, setAccount] = useState(false);
   return (
     <Screen name="settings" class="cc-page">
       <ScreenHeader title="Settings" wallet={false} />
@@ -47,10 +49,32 @@ export function SettingsScreen() {
           Reset progress
         </Button>
       </div>
-      {/* Account seam: the online milestone mounts sign-in and cloud save here. */}
-      <section hidden data-seam="account" aria-label="Account" />
+      {online.configured ? (
+        <Card title="Account">
+          <p class="cc-muted">Sign in to keep your progress and daily score on every device.</p>
+          <div class="cc-stack">
+            <SyncBadge online={online} />
+            <Button
+              variant="secondary"
+              fullWidth
+              onClick={() => {
+                feedback.emit("button");
+                setAccount(true);
+              }}
+            >
+              Account
+            </Button>
+          </div>
+          <AccountSheet online={online} open={account} onClose={() => setAccount(false)} />
+        </Card>
+      ) : null}
       <Modal open={confirm} title="Reset all progress?" onClose={() => setConfirm(false)}>
         <p>Stars, coins, upgrades, champions and buildings on this device will be erased.</p>
+        {online.configured ? (
+          <p class="cc-muted">
+            A cloud save is kept until you delete your account, so signing in again restores it.
+          </p>
+        ) : null}
         <div class="cc-stack">
           <Button
             variant="danger"

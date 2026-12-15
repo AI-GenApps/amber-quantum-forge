@@ -14,6 +14,7 @@ import type { ArenaFrame, ArenaHandle } from "../arena/types";
 import { PerfMeter } from "../dev/perf";
 import { keepStressing } from "../dev/stress";
 import { soundsOfEvents } from "../feedback/feedback";
+import { reportFinished } from "../online";
 import { finishDaily, markOnboarded, winLevel } from "../save/actions";
 import { type CoachState, coachHint } from "./coach";
 import { type HudState, hudOf, nextHud } from "./hud";
@@ -144,6 +145,14 @@ export const useBattle = (request: BattleRequest): BattleSession => {
         );
       }
       const after = services.profile.get().progress;
+      // Only a won campaign level or the scored daily reach the cloud (practice and stress never do).
+      if ((launch.mode === "level" && won) || launch.mode === "daily") {
+        void reportFinished(env.online, {
+          dailyDate: launch.mode === "daily" ? launch.date : null,
+          won,
+          moves,
+        });
+      }
       env.feedback.emit(won ? "win" : "lose");
       env.announcer.say(
         won ? `Victory with ${battle.stars} stars.` : "Defeat. The Murk broke through.",

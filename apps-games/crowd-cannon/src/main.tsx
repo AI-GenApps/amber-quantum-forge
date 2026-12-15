@@ -12,10 +12,12 @@ import { App } from "./app/App";
 import type { AppEnv } from "./app/AppContext";
 import type { Routes } from "./app/routes";
 import { mountPixiArena } from "./arena/pixiArena";
+import { warmArena } from "./arena/warm";
 import { synthFetch } from "./audio/synth";
 import { GAME_BACKGROUND } from "./brand";
 import { TestHook } from "./dev/testHook";
 import { createFeedback } from "./feedback/feedback";
+import { configFromEnv, createOnline } from "./online";
 import { createServices } from "./save/services";
 import { injectGameStyles } from "./styles";
 import { applyAppearance } from "./theme/appearance";
@@ -35,9 +37,17 @@ const haptics = createHaptics();
 const hook = devTools ? new TestHook() : undefined;
 if (hook) (window as unknown as { __cc: TestHook }).__cc = hook;
 
+const services = createServices();
+const router = createRouter<Routes>("boot");
 const env: AppEnv = {
-  services: createServices(),
-  router: createRouter<Routes>("boot"),
+  services,
+  online: createOnline(services, {
+    config: configFromEnv(),
+    fetch: (url, init) => fetch(url, init),
+    // "Also erase on this device" wiped the save: start over from the first screen.
+    onWiped: () => router.reset("onboarding"),
+  }),
+  router,
   lifecycle,
   audio,
   haptics,
@@ -52,6 +62,17 @@ const env: AppEnv = {
   showPerf: devTools && (query.has("perf") || query.has("stress")),
   ...(hook ? { hook } : {}),
 };
+
+// After the first paint, fetch the arena's lazy chunks and art so play never waits on the network.
+const idle: (callback: () => void) => unknown =
+  "requestIdleCallback" in window
+    ? (callback) => window.requestIdleCallback(callback, { timeout: 3000 })
+    : (callback) => setTimeout(callback, 800);
+idle(() => {
+  void warmArena().finally(() => {
+    if (hook) hook.warmed = true;
+  });
+});
 
 const root = document.getElementById("app");
 if (root) {
