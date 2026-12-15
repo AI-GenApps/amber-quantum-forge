@@ -69,7 +69,7 @@ export function createTouchControls(playerGui: PlayerGui, update: (state: Contro
 		button.Name = `${config.field}TouchButton`;
 		button.AnchorPoint = config.anchor;
 		button.Position = config.position;
-		button.Size = UDim2.fromOffset(60, 60);
+		button.Size = UDim2.fromOffset(68, 68);
 		button.BackgroundColor3 = Color3.fromRGB(18, 35, 59);
 		button.BackgroundTransparency = 0.2;
 		button.BorderSizePixel = 0;
@@ -78,7 +78,7 @@ export function createTouchControls(playerGui: PlayerGui, update: (state: Contro
 		button.Font = config.field === "left" || config.field === "right" ? Enum.Font.GothamBlack : Enum.Font.GothamBold;
 		button.Text = config.label;
 		button.TextColor3 = Color3.fromRGB(245, 244, 236);
-		button.TextSize = config.field === "left" || config.field === "right" ? 34 : 11;
+		button.TextSize = config.field === "left" || config.field === "right" ? 40 : 15;
 		button.ZIndex = 5;
 		button.Parent = screen;
 		addCorner(button, config.field === "left" || config.field === "right" ? 22 : 18);
@@ -105,13 +105,14 @@ export function createTouchControls(playerGui: PlayerGui, update: (state: Contro
 	game.GetService("UserInputService").InputEnded.Connect(release);
 	const layout = (): void => {
 		const width = screen.AbsoluteSize.X;
-		const size = math.max(46, math.min(64, math.floor((width - 30) / 4.4)));
+		const size = math.max(62, math.min(76, math.floor((width - 40) / 5)));
 		for (const config of touchButtons) {
 			const button = buttons.get(config.field);
 			if (!button) {
 				continue;
 			}
 			button.Size = UDim2.fromOffset(size, size);
+			button.TextSize = config.field === "left" || config.field === "right" ? math.floor(size * 0.58) : 15;
 			if (config.field === "right") {
 				button.Position = new UDim2(0, 10 + size + 6, 1, -18);
 			} else if (config.field === "throttle") {

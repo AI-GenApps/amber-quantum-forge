@@ -1,14 +1,20 @@
 # Street Royale for Roblox
 
-Street Royale is an independent roblox-ts and Rojo delivery-driving pilot. It builds a sunset boardwalk district, a generated sports coupe, and one-player city cells. Parcel Hop runs are server-authoritative and rotate through three routes: Boardwalk Sprint (80 seconds), Marina Switchback (78), and Pier Dash (74).
+Street Royale is a server-driven coastal delivery racer. Its endless rotation includes six routes: Boardwalk Sprint, Marina Switchback, Pier Dash, Lighthouse Loop, Sea Glass Run, and Pier Festival Dash. Five cars have distinct colors, body details, and driving stats; the Coastal Coupe is free, and four cars can be bought with earned coins.
+
+## Proposed Roblox listing
+
+Race six delivery routes along the sunset coast. Collect parcels, steer around hazards, and chase up to four drivers from your server. Earn coins, claim a daily reward, set route records, and equip cars with different handling. Your profile saves your coins, cars, and best scores. Chat and the player list stay available for your crew.
 
 ## Controls
 
-- Keyboard: hold W or Up for gas, S or Down for brake/reverse, A or Left to steer left, and D or Right to steer right.
-- Touch: hold the on-screen left/right, gas, and brake buttons. Button size adapts to the device width.
+- Keyboard: hold W or Up for gas, S or Down for brake and reverse, A or Left to steer left, and D or Right to steer right.
+- Touch: hold the larger left, right, gas, and brake buttons. Button size adjusts to the screen width.
 - Drive through the amber pickup ring, then the green delivery ring. Four collisions or an expired timer ends the run.
 
-The HUD shows speed, route, timer, hits, and session coins. Coins and scores are not saved; they reset when you leave the server. The game has no DataStore integration or external asset dependencies.
+Coins and best route scores use Roblox DataStores in live servers. Studio runs use isolated in-memory progression and do not write to live player records. Ghost racers come from active players in the same server; the game does not store or fetch cross-server ghost runs. The common leaderboard uses Roblox OrderedDataStore.
+
+The daily reward can be claimed once per day and is saved with the player profile. The 500-coin developer product and 2× earned-coins pass are disabled until their Roblox IDs are configured; both constants are currently `0`. Live receipt processing records each purchase ID durably to prevent duplicate grants.
 
 ## Local build
 
@@ -24,10 +30,11 @@ To open the project in Roblox Studio, run `bun run serve` and connect with the R
 
 ## Release checklist
 
-- [ ] Set the Roblox place maximum to one player per server at launch. Each player creates a city cell and car, so multiple players increase scene replication and server setup work. The server currently hard-caps cell allocation at 32 slots; verify server performance and streaming behavior in Studio before raising the launch player count.
-- [ ] Import the generated place into the intended Roblox experience and verify ownership, place settings, player count, title, description, icon, and thumbnail.
-- [ ] Play through all three routes in Studio on desktop and on a small phone; verify safe-area placement, simultaneous steering and throttle, wheel motion, route gates, collision feedback, and reward feedback.
-- [ ] Test two or more players in one server and confirm their cells, routes, coins, and HUDs remain isolated.
-- [ ] Decide whether live progression remains session-only. If coins or scores must persist, add and verify server-owned DataStore handling before promising saved progress.
-- [ ] Review Roblox age guidance, privacy settings, chat policy, and experience access before publishing.
-- [ ] Record the tested place version and complete the Roblox owner’s publishing and live-server smoke checks.
+- [ ] Import the generated place into the intended Roblox experience and verify ownership, title, description, icon, thumbnail, chat and player-list settings.
+- [ ] Run six-route desktop and small-phone playthroughs; verify safe-area placement, readable HUD text, 44 px start target, simultaneous steering and throttle, car handling, route gates, collision feedback, and saved rewards.
+- [ ] Test multiple players in one server, including 50-player load and streamed cell visibility; verify that each player sees at most four same-route rivals.
+- [ ] Confirm profile saves and route bests in live servers after enabling Roblox DataStores and OrderedDataStore. Keep Studio tests isolated in memory.
+- [ ] Configure and verify developer product and game pass IDs, durable receipt replay, daily-claim repeat behavior, and pass ownership before enabling purchases in the published experience.
+- [ ] Roblox requires the experience to be public before private servers can be enabled; enable private servers only after public release.
+- [ ] Review Roblox age guidance, privacy settings, experience access, and current platform requirements before publishing.
+- [ ] Record the tested place version and complete the Roblox owner's publishing and live-server smoke checks.

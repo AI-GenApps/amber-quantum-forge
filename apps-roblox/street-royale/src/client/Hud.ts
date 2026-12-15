@@ -1,7 +1,7 @@
-import type { RunStatus } from "../shared/ParcelHop";
+import { MissionRoutes, type RunStatus } from "../shared/ParcelHop";
 import { createHudFeedback } from "./HudFeedback";
 
-export type HudStatus = RunStatus & { coins: number };
+export type HudStatus = RunStatus & { coins: number; best: number; progressionReady: boolean; vehicleId: string };
 
 export type StreetHud = {
 	screen: ScreenGui;
@@ -44,11 +44,16 @@ function addCorner(parent: Instance, radius: number): void {
 }
 
 function routeNumber(routeId: HudStatus["routeId"]): string {
-	return routeId === "boardwalk" ? "01" : routeId === "marina" ? "02" : "03";
+	for (let index = 0; index < MissionRoutes.size(); index += 1) {
+		if (MissionRoutes[index].id === routeId) return string.format("%02d", index + 1);
+	}
+	return "01";
 }
 
-function routeTitle(routeId: HudStatus["routeId"]): string {
-	return routeId === "boardwalk" ? "BOARDWALK SPRINT" : routeId === "marina" ? "MARINA SWITCHBACK" : "PIER DASH";
+function compactCount(value: number): string {
+	if (value >= 1_000_000) return `${math.floor(value / 100_000) / 10}M`;
+	if (value >= 10_000) return `${math.floor(value / 1_000)}K`;
+	return `${value}`;
 }
 
 export function createHud(playerGui: PlayerGui): StreetHud {
@@ -63,7 +68,7 @@ export function createHud(playerGui: PlayerGui): StreetHud {
 	const panel = new Instance("Frame");
 	panel.Name = "CoastalMissionStrip";
 	panel.Position = UDim2.fromOffset(10, 9);
-	panel.Size = UDim2.fromOffset(232, 128);
+	panel.Size = UDim2.fromOffset(300, 178);
 	panel.BackgroundColor3 = Color3.fromRGB(17, 26, 54);
 	panel.BackgroundTransparency = 0.08;
 	panel.Parent = screen;
@@ -88,11 +93,11 @@ export function createHud(playerGui: PlayerGui): StreetHud {
 	accent.BorderSizePixel = 0;
 	accent.Parent = panel;
 	addCorner(accent, 3);
-	const brand = addLabel(panel, "Brand", UDim2.fromOffset(10, 4), UDim2.fromOffset(130, 19), "STREET ROYALE", Enum.Font.GothamBlack, 13, Color3.fromRGB(255, 239, 219));
+	const brand = addLabel(panel, "Brand", UDim2.fromOffset(10, 4), UDim2.fromOffset(176, 21), "STREET ROYALE", Enum.Font.GothamBlack, 15, Color3.fromRGB(255, 239, 219));
 	const speedChip = new Instance("Frame");
 	speedChip.Name = "SpeedChip";
-	speedChip.Position = new UDim2(1, -74, 0, 4);
-	speedChip.Size = UDim2.fromOffset(64, 34);
+	speedChip.Position = new UDim2(1, -90, 0, 4);
+	speedChip.Size = UDim2.fromOffset(86, 38);
 	speedChip.BackgroundColor3 = Color3.fromRGB(12, 23, 45);
 	speedChip.Parent = panel;
 	addCorner(speedChip, 12);
@@ -101,18 +106,19 @@ export function createHud(playerGui: PlayerGui): StreetHud {
 	speedStroke.Transparency = 0.3;
 	speedStroke.Thickness = 1;
 	speedStroke.Parent = speedChip;
-	const speedValue = addLabel(speedChip, "SpeedValue", UDim2.fromOffset(2, 0), UDim2.fromOffset(37, 32), "00", Enum.Font.GothamBlack, 19, Color3.fromRGB(255, 199, 127));
+	const speedValue = addLabel(speedChip, "SpeedValue", UDim2.fromOffset(2, 0), UDim2.fromOffset(46, 36), "00", Enum.Font.GothamBlack, 19, Color3.fromRGB(255, 199, 127));
 	speedValue.TextXAlignment = Enum.TextXAlignment.Center;
-	const speedUnit = addLabel(speedChip, "SpeedUnit", UDim2.fromOffset(39, 0), UDim2.fromOffset(23, 32), "KM/H", Enum.Font.GothamBold, 6, Color3.fromRGB(201, 219, 232));
+	const speedUnit = addLabel(speedChip, "SpeedUnit", UDim2.fromOffset(49, 0), UDim2.fromOffset(35, 36), "kph", Enum.Font.GothamBold, 14, Color3.fromRGB(201, 219, 232));
 	speedUnit.TextXAlignment = Enum.TextXAlignment.Center;
+	speedUnit.TextWrapped = false;
 
-	const route = addLabel(panel, "RouteName", UDim2.fromOffset(10, 25), new UDim2(1, -20, 0, 15), "ROUTE 01  /  BOARDWALK SPRINT", Enum.Font.GothamBold, 9, Color3.fromRGB(129, 224, 230));
-	const objective = addLabel(panel, "Objective", UDim2.fromOffset(10, 41), new UDim2(1, -20, 0, 22), "Start a run. Collect the parcel, then deliver.", Enum.Font.GothamMedium, 11, Color3.fromRGB(255, 246, 235));
-	const metrics = addLabel(panel, "RunMetrics", UDim2.fromOffset(10, 65), new UDim2(1, -20, 0, 14), "TIME 80  •  HITS 0/3  •  COINS 0", Enum.Font.GothamBold, 8, Color3.fromRGB(214, 220, 234));
+	const route = addLabel(panel, "RouteName", UDim2.fromOffset(10, 29), new UDim2(1, -20, 0, 20), "ROUTE 01  /  BOARDWALK SPRINT", Enum.Font.GothamBold, 14, Color3.fromRGB(129, 224, 230));
+	const objective = addLabel(panel, "Objective", UDim2.fromOffset(10, 52), new UDim2(1, -20, 0, 34), "Start a run. Collect the parcel, then deliver.", Enum.Font.GothamMedium, 14, Color3.fromRGB(255, 246, 235));
+	const metrics = addLabel(panel, "RunMetrics", UDim2.fromOffset(10, 87), new UDim2(1, -20, 0, 20), "TIME 80  ·  HITS 0/3  ·  COINS 0", Enum.Font.GothamBold, 14, Color3.fromRGB(214, 220, 234));
 	const progressTrack = new Instance("Frame");
 	progressTrack.Name = "TimeTrack";
-	progressTrack.Position = UDim2.fromOffset(10, 82);
-	progressTrack.Size = new UDim2(1, -20, 0, 4);
+	progressTrack.Position = UDim2.fromOffset(128, 111);
+	progressTrack.Size = new UDim2(1, -138, 0, 4);
 	progressTrack.BackgroundColor3 = Color3.fromRGB(63, 67, 98);
 	progressTrack.BorderSizePixel = 0;
 	progressTrack.Parent = panel;
@@ -124,17 +130,17 @@ export function createHud(playerGui: PlayerGui): StreetHud {
 	progressFill.BorderSizePixel = 0;
 	progressFill.Parent = progressTrack;
 	addCorner(progressFill, 3);
-	const sessionNote = addLabel(panel, "SessionOnlyNote", UDim2.fromOffset(10, 88), new UDim2(1, -20, 0, 10), "SESSION COINS  •  RESET WHEN YOU LEAVE", Enum.Font.GothamBold, 7, Color3.fromRGB(168, 175, 202));
+	const sessionNote = addLabel(panel, "SavedProgressNote", UDim2.fromOffset(10, 108), new UDim2(0, 112, 0, 20), "SAVED", Enum.Font.GothamBold, 14, Color3.fromRGB(168, 202, 215));
 
 	const startButton = new Instance("TextButton");
 	startButton.Name = "StartButton";
-	startButton.Position = UDim2.fromOffset(9, 103);
-	startButton.Size = new UDim2(1, -18, 0, 19);
+	startButton.Position = UDim2.fromOffset(9, 137);
+	startButton.Size = new UDim2(1, -18, 0, 44);
 	startButton.BackgroundColor3 = Color3.fromRGB(255, 186, 112);
 	startButton.Font = Enum.Font.GothamBlack;
 	startButton.Text = "START RUN";
 	startButton.TextColor3 = Color3.fromRGB(28, 40, 60);
-	startButton.TextSize = 12;
+	startButton.TextSize = 14;
 	startButton.Parent = panel;
 	addCorner(startButton, 9);
 	const buttonGradient = new Instance("UIGradient");
@@ -145,22 +151,22 @@ export function createHud(playerGui: PlayerGui): StreetHud {
 	let previousStatus: HudStatus | undefined;
 	let driving = false;
 	const layout = (): void => {
-		const width = math.max(196, math.min(280, math.floor(screen.AbsoluteSize.X * 0.37)));
-		const compact = screen.AbsoluteSize.X < 760;
-		panel.Size = UDim2.fromOffset(width, driving ? 90 : 128);
-		brand.TextSize = compact ? 11 : 13;
-		brand.Size = UDim2.fromOffset(width - (compact ? 94 : 110), 19);
-		speedChip.Position = new UDim2(1, compact ? -74 : -82, 0, 4);
-		speedChip.Size = UDim2.fromOffset(compact ? 64 : 72, 34);
-		speedValue.Size = UDim2.fromOffset(compact ? 37 : 42, 32);
-		speedValue.TextSize = compact ? 19 : 21;
-		speedUnit.Position = UDim2.fromOffset(compact ? 39 : 44, 0);
-		speedUnit.Size = UDim2.fromOffset(compact ? 23 : 26, 32);
-		route.TextSize = compact ? 8 : 10;
-		objective.TextSize = compact ? 9 : 11;
-		metrics.TextSize = compact ? 7 : 8;
-		sessionNote.TextSize = compact ? 6 : 7;
-		startButton.TextSize = compact ? 8 : 9;
+		const width = math.max(250, math.min(340, math.floor(screen.AbsoluteSize.X * 0.43)));
+		const compact = screen.AbsoluteSize.X < 900 || screen.AbsoluteSize.Y < 500;
+		panel.Size = UDim2.fromOffset(width, driving ? 122 : 188);
+		brand.TextSize = compact ? 15 : 16;
+		brand.Size = UDim2.fromOffset(width - (compact ? 112 : 122), 21);
+		speedChip.Position = new UDim2(1, compact ? -90 : -94, 0, 4);
+		speedChip.Size = UDim2.fromOffset(compact ? 86 : 90, 38);
+		speedValue.Size = UDim2.fromOffset(compact ? 46 : 49, 36);
+		speedValue.TextSize = compact ? 20 : 22;
+		speedUnit.Position = UDim2.fromOffset(compact ? 49 : 52, 0);
+		speedUnit.Size = UDim2.fromOffset(compact ? 35 : 36, 36);
+		route.TextSize = compact ? 14 : 15;
+		objective.TextSize = compact ? 14 : 15;
+		metrics.TextSize = compact ? 14 : 15;
+		sessionNote.TextSize = compact ? 14 : 15;
+		startButton.TextSize = compact ? 14 : 15;
 	};
 	screen.GetPropertyChangedSignal("AbsoluteSize").Connect(layout);
 	task.defer(layout);
@@ -177,11 +183,11 @@ export function createHud(playerGui: PlayerGui): StreetHud {
 		speedValue.Text = value < 10 ? `0${value}` : `${value}`;
 	};
 	const update = (status: HudStatus): void => {
-		const active = status.phase === "toPickup" || status.phase === "toDropoff";
+		const active = status.progressionReady && (status.phase === "toPickup" || status.phase === "toDropoff");
 		driving = active;
 		layout();
 		const objectiveText = status.phase === "ready"
-			? "Start a run. Collect the parcel, then deliver."
+			? status.progressionReady ? "Start a run. Collect the parcel, then deliver." : "Loading saved profile."
 			: status.phase === "toPickup"
 				? "Find the amber gate and grab your parcel."
 				: status.phase === "toDropoff"
@@ -189,14 +195,18 @@ export function createHud(playerGui: PlayerGui): StreetHud {
 					: status.phase === "complete"
 						? `Clean delivery: ${status.stars} ${status.stars === 1 ? "star" : "stars"}, +${status.reward} coins.`
 						: status.reason === "time_limit" ? "Time is up. Reset and take another route." : "Too many hits. Reset and try a new route.";
-		route.Text = `ROUTE ${routeNumber(status.routeId)}  /  ${routeTitle(status.routeId)}`;
+		route.Text = `ROUTE ${routeNumber(status.routeId)}  /  ${status.routeTitle}`;
 		objective.Text = objectiveText;
 		sessionNote.Visible = !active;
-		metrics.Text = `TIME ${string.format("%02d", math.floor(status.timeLeft))}  •  HITS ${status.damage}/3  •  COINS ${status.coins}`;
+		sessionNote.Size = UDim2.fromOffset(status.progressionReady ? 112 : 136, 20);
+		sessionNote.Text = status.progressionReady ? `SAVED ${compactCount(status.coins)}` : "SYNCING PROFILE";
+		metrics.Text = `TIME ${string.format("%02d", math.floor(status.timeLeft))}  ·  HITS ${status.damage}/3  ·  ${compactCount(status.coins)} COINS`;
 		progressFill.Size = new UDim2(math.max(0, math.min(status.timeLeft / status.timeLimit, 1)), 0, 1, 0);
 		progressFill.BackgroundColor3 = status.phase === "toDropoff" ? Color3.fromRGB(96, 237, 196) : Color3.fromRGB(255, 183, 104);
 		startButton.Visible = !active;
-		startButton.Text = status.phase === "ready" ? "START RUN" : status.phase === "complete" ? "DRIVE AGAIN" : "TRY AGAIN  /  NEXT ROUTE";
+		startButton.Text = !status.progressionReady ? "LOADING PROFILE" : status.phase === "ready" ? "START RUN" : status.phase === "complete" ? "DRIVE AGAIN" : "TRY NEXT ROUTE";
+		startButton.Active = status.progressionReady;
+		startButton.BackgroundColor3 = status.progressionReady ? Color3.fromRGB(255, 186, 112) : Color3.fromRGB(120, 129, 151);
 		feedback.update(previousStatus, status);
 		previousStatus = status;
 	};

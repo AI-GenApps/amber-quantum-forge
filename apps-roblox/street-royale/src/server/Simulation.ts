@@ -7,6 +7,8 @@ import {
 	type Point,
 	type Run,
 } from "../shared/ParcelHop";
+import { vehicleForId } from "../shared/vehicle-catalog";
+import { driveDelta, steeringYawDelta } from "../shared/driving";
 import { collides, moveCar, setObjective, type WorldState } from "./World";
 
 export type PlayerState = {
@@ -15,8 +17,8 @@ export type PlayerState = {
 	world: WorldState;
 	run?: Run;
 	runCount: number;
-	coins: number;
 	paidRun: boolean;
+	runId?: string;
 	position: Point;
 	speed: number;
 	yaw: number;
@@ -58,8 +60,9 @@ export function step(state: PlayerState, elapsed: number, now: number): boolean 
 	const delta = clamp(elapsed, 0, 0.05);
 	const throttle = sanitizeControl(state.input.throttle);
 	const steer = sanitizeControl(state.input.steer);
+	const vehicle = vehicleForId(state.world.vehicleId);
 	if (math.abs(throttle) > 0.01) {
-		state.speed = clamp(state.speed + throttle * 19 * delta, -8, 23);
+		state.speed = clamp(state.speed + throttle * vehicle.acceleration * delta, -8, vehicle.topSpeed);
 	} else {
 		const friction = 11 * delta;
 		if (math.abs(state.speed) <= friction) {
@@ -69,12 +72,12 @@ export function step(state: PlayerState, elapsed: number, now: number): boolean 
 			state.speed -= direction * friction;
 		}
 	}
-	state.yaw += steer * 1.7 * math.max(0.25, math.abs(state.speed) / 23) * delta;
+	state.yaw = steeringYawDelta(state.yaw, steer, vehicle.steering, state.speed, vehicle.topSpeed, delta);
 	state.wheelRotation += state.speed * delta / 1.2;
-	const heading = CFrame.Angles(0, state.yaw, 0).LookVector;
+	const movement = driveDelta(state.yaw, state.speed, delta);
 	let nextPosition = {
-		x: state.position.x + heading.X * state.speed * delta,
-		z: state.position.z + heading.Z * state.speed * delta,
+		x: state.position.x + movement.x,
+		z: state.position.z + movement.z,
 	};
 	let updatedRun = run;
 	if (collides(state.world, nextPosition, 5, 7)) {

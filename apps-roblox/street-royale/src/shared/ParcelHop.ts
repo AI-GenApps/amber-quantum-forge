@@ -1,7 +1,7 @@
 export type Point = { x: number; z: number };
 
 export type RunPhase = "ready" | "toPickup" | "toDropoff" | "complete" | "failed";
-export type RouteId = "boardwalk" | "marina" | "pier";
+export type RouteId = "boardwalk" | "marina" | "pier" | "lighthouse" | "seaglass" | "festival";
 
 export type MissionRoute = {
 	id: RouteId;
@@ -45,6 +45,36 @@ export const MissionRoutes: readonly MissionRoute[] = [
 		pickupRadius: 14,
 		dropoffRadius: 15,
 	},
+	{
+		id: "lighthouse",
+		title: "Lighthouse Loop",
+		pickup: { x: -18, z: 24 },
+		dropoff: { x: 18, z: -136 },
+		timeLimit: 77,
+		maxDamage: 3,
+		pickupRadius: 15,
+		dropoffRadius: 16,
+	},
+	{
+		id: "seaglass",
+		title: "Sea Glass Run",
+		pickup: { x: 16, z: -5 },
+		dropoff: { x: -16, z: -132 },
+		timeLimit: 76,
+		maxDamage: 3,
+		pickupRadius: 14,
+		dropoffRadius: 15,
+	},
+	{
+		id: "festival",
+		title: "Pier Festival Dash",
+		pickup: { x: -20, z: 6 },
+		dropoff: { x: 20, z: -146 },
+		timeLimit: 79,
+		maxDamage: 3,
+		pickupRadius: 15,
+		dropoffRadius: 16,
+	},
 ] as const;
 
 export function missionForRoute(routeId: RouteId): MissionRoute {
@@ -58,7 +88,7 @@ export function missionForRoute(routeId: RouteId): MissionRoute {
 
 export function missionForRunNumber(runNumber: number): MissionRoute {
 	const normalized = runNumber < 0 ? 0 : runNumber;
-	const index = (normalized - normalized % 1) % 3;
+	const index = (normalized - normalized % 1) % MissionRoutes.size();
 	return MissionRoutes[index];
 }
 

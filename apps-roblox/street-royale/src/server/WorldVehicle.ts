@@ -1,6 +1,11 @@
 import { ParcelHopConfig } from "../shared/ParcelHop";
+import { defaultVehicleId, vehicleForId, type VehicleId, type VehicleSpec } from "../shared/vehicle-catalog";
 import { createPart } from "./WorldGeometry";
 import type { WheelRig } from "./WorldTypes";
+
+function fromRgb(value: [number, number, number]): Color3 {
+	return Color3.fromRGB(value[0], value[1], value[2]);
+}
 
 function addCarPart(
 	car: Model,
@@ -17,7 +22,7 @@ function addCarPart(
 	return part;
 }
 
-function createWheel(car: Model, start: CFrame, x: number, z: number): WheelRig {
+function createWheel(car: Model, start: CFrame, x: number, z: number, hubColor: Color3, accentColor: Color3): WheelRig {
 	const tire = addCarPart(
 		car,
 		"SportTire",
@@ -35,7 +40,7 @@ function createWheel(car: Model, start: CFrame, x: number, z: number): WheelRig 
 		new Vector3(0.2, 1.72, 1.72),
 		start,
 		new CFrame(x + hubX, -0.45, z),
-		Color3.fromRGB(255, 172, 74),
+		hubColor,
 		Enum.Material.Metal,
 		Enum.PartType.Cylinder,
 	);
@@ -45,7 +50,7 @@ function createWheel(car: Model, start: CFrame, x: number, z: number): WheelRig 
 		new Vector3(0.24, 0.54, 0.54),
 		start,
 		new CFrame(x + hubX * 1.12, -0.45, z),
-		Color3.fromRGB(27, 54, 71),
+		accentColor,
 		Enum.Material.Metal,
 		Enum.PartType.Cylinder,
 	);
@@ -61,14 +66,14 @@ function createWheel(car: Model, start: CFrame, x: number, z: number): WheelRig 
 	};
 }
 
-function addNumberPlate(car: Model, start: CFrame): void {
+function addNumberPlate(car: Model, start: CFrame, accentColor: Color3, plateNumber: string): void {
 	const plate = addCarPart(
 		car,
 		"CoastlineNumberPanel",
 		new Vector3(2.2, 1.1, 0.14),
 		start,
 		new CFrame(0, 0.48, -5.15).mul(CFrame.Angles(0, math.rad(180), 0)),
-		Color3.fromRGB(255, 188, 83),
+		accentColor,
 		Enum.Material.SmoothPlastic,
 	);
 	const surface = new Instance("SurfaceGui");
@@ -76,43 +81,37 @@ function addNumberPlate(car: Model, start: CFrame): void {
 	surface.Face = Enum.NormalId.Front;
 	surface.LightInfluence = 0;
 	surface.Parent = plate;
-	const number = new Instance("TextLabel");
-	number.Size = UDim2.fromScale(1, 1);
-	number.BackgroundTransparency = 1;
-	number.Font = Enum.Font.GothamBlack;
-	number.Text = "01";
-	number.TextColor3 = Color3.fromRGB(20, 44, 58);
-	number.TextScaled = true;
-	number.Parent = surface;
+	const numberLabel = new Instance("TextLabel");
+	numberLabel.Size = UDim2.fromScale(1, 1);
+	numberLabel.BackgroundTransparency = 1;
+	numberLabel.Font = Enum.Font.GothamBlack;
+	numberLabel.Text = plateNumber;
+	numberLabel.TextColor3 = Color3.fromRGB(20, 44, 58);
+	numberLabel.TextScaled = true;
+	numberLabel.Parent = surface;
 }
 
-export function createVehicle(cell: Model, origin: Vector3): { car: Model; seat: Seat; wheels: WheelRig[] } {
-	const car = new Instance("Model");
-	car.Name = "StreetRoyaleCar";
-	car.Parent = cell;
-	const start = new CFrame(origin.add(new Vector3(ParcelHopConfig.start.x, 2.5, ParcelHopConfig.start.z)));
-	const root = createPart(
-		car,
-		"Root",
-		new Vector3(9, 2, 14),
-		start,
-		Color3.fromRGB(14, 186, 220),
-		Enum.Material.SmoothPlastic,
-		false,
-	);
-	root.Transparency = 1;
-	car.PrimaryPart = root;
+function addCage(car: Model, start: CFrame, accent: Color3): void {
+	for (const x of [-2.7, 2.7]) {
+		for (const z of [-1.1, 2.8]) {
+			addCarPart(car, "BuggyRollBar", new Vector3(0.24, 2.7, 0.24), start, new CFrame(x, 2.75, z), accent, Enum.Material.Metal);
+		}
+		addCarPart(car, "BuggyRoofRail", new Vector3(0.24, 0.24, 4.1), start, new CFrame(x, 4.1, 0.85), accent, Enum.Material.Metal);
+	}
+	addCarPart(car, "BuggyCrossbar", new Vector3(5.6, 0.24, 0.24), start, new CFrame(0, 4.1, -1.1), accent, Enum.Material.Metal);
+}
 
+function buildBody(car: Model, start: CFrame, vehicle: VehicleSpec, bodyColor: Color3, accentColor: Color3, glassColor: Color3): void {
 	addCarPart(car, "LowerChassis", new Vector3(8.1, 0.55, 13.1), start, new CFrame(0, -0.42, 0), Color3.fromRGB(19, 36, 51), Enum.Material.Metal);
-	addCarPart(car, "WideSportBody", new Vector3(8.5, 1.15, 13.2), start, new CFrame(0, 0.35, 0), Color3.fromRGB(15, 179, 212), Enum.Material.SmoothPlastic);
-	addCarPart(car, "SculptedHood", new Vector3(7.8, 0.48, 5.7), start, new CFrame(0, 0.99, -3.38), Color3.fromRGB(24, 204, 229), Enum.Material.SmoothPlastic);
-	addCarPart(car, "HoodCenterStripe", new Vector3(0.5, 0.09, 5.1), start, new CFrame(0, 1.28, -3.28), Color3.fromRGB(255, 174, 77), Enum.Material.Neon);
+	addCarPart(car, "WideSportBody", new Vector3(8.5, vehicle.style === "buggy" ? 1.45 : 1.15, 13.2), start, new CFrame(0, 0.35, 0), bodyColor, Enum.Material.SmoothPlastic);
+	addCarPart(car, "SculptedHood", new Vector3(7.8, 0.48, 5.7), start, new CFrame(0, 0.99, -3.38), bodyColor, Enum.Material.SmoothPlastic);
+	addCarPart(car, "HoodCenterStripe", new Vector3(0.5, 0.09, 5.1), start, new CFrame(0, 1.28, -3.28), accentColor, Enum.Material.Neon);
 	addCarPart(car, "HoodSideStripeLeft", new Vector3(0.18, 0.08, 4.3), start, new CFrame(-2.75, 1.25, -3.45), Color3.fromRGB(255, 237, 179), Enum.Material.SmoothPlastic);
 	addCarPart(car, "HoodSideStripeRight", new Vector3(0.18, 0.08, 4.3), start, new CFrame(2.75, 1.25, -3.45), Color3.fromRGB(255, 237, 179), Enum.Material.SmoothPlastic);
-	addCarPart(car, "FrontNose", new Vector3(7.2, 0.42, 2.5), start, new CFrame(0, 0.77, -5.82), Color3.fromRGB(14, 151, 191), Enum.Material.SmoothPlastic);
+	addCarPart(car, "FrontNose", new Vector3(7.2, 0.42, 2.5), start, new CFrame(0, 0.77, -5.82), bodyColor, Enum.Material.SmoothPlastic);
 	addCarPart(car, "FrontGrille", new Vector3(3.4, 0.52, 0.16), start, new CFrame(0, 0.26, -6.77), Color3.fromRGB(17, 35, 48), Enum.Material.Metal);
 	addCarPart(car, "FrontBumper", new Vector3(8.1, 0.45, 0.68), start, new CFrame(0, -0.17, -6.61), Color3.fromRGB(23, 42, 55), Enum.Material.Metal);
-	addCarPart(car, "FrontSplitter", new Vector3(8.6, 0.17, 1.25), start, new CFrame(0, -0.49, -6.33), Color3.fromRGB(242, 121, 59), Enum.Material.Neon);
+	addCarPart(car, "FrontSplitter", new Vector3(8.6, 0.17, 1.25), start, new CFrame(0, -0.49, -6.33), accentColor, Enum.Material.Neon);
 	for (const x of [-2.65, 2.65]) {
 		const headlamp = addCarPart(car, "CrystalHeadlamp", new Vector3(1.82, 0.26, 0.2), start, new CFrame(x, 0.89, -6.5), Color3.fromRGB(255, 241, 192), Enum.Material.Neon);
 		const lamp = new Instance("PointLight");
@@ -122,23 +121,31 @@ export function createVehicle(cell: Model, origin: Vector3): { car: Model; seat:
 		lamp.Shadows = false;
 		lamp.Parent = headlamp;
 	}
-	addCarPart(car, "LowCabin", new Vector3(5.8, 1.55, 5.4), start, new CFrame(0, 1.73, 0.35), Color3.fromRGB(16, 42, 61), Enum.Material.SmoothPlastic);
-	const windshield = addCarPart(car, "WraparoundWindshield", new Vector3(5.2, 1.12, 0.16), start, new CFrame(0, 2.38, -2.15).mul(CFrame.Angles(math.rad(-14), 0, 0)), Color3.fromRGB(62, 115, 145), Enum.Material.Glass);
-	windshield.Transparency = 0.16;
-	windshield.Reflectance = 0.14;
-	const rearGlass = addCarPart(car, "TaperedRearGlass", new Vector3(4.9, 1.04, 0.16), start, new CFrame(0, 2.41, 2.83).mul(CFrame.Angles(math.rad(14), 0, 0)), Color3.fromRGB(43, 92, 122), Enum.Material.Glass);
-	rearGlass.Transparency = 0.2;
-	for (const x of [-2.92, 2.92]) {
-		for (const z of [-0.58, 1.43]) {
-			const sideGlass = addCarPart(car, "SmokedSideGlass", new Vector3(0.14, 0.9, 1.82), start, new CFrame(x, 2.29, z), Color3.fromRGB(58, 110, 137), Enum.Material.Glass);
-			sideGlass.Transparency = 0.2;
+	addCarPart(car, "LowCabin", new Vector3(5.8, vehicle.style === "buggy" ? 1.2 : 1.55, 5.4), start, new CFrame(0, 1.73, 0.35), Color3.fromRGB(16, 42, 61), Enum.Material.SmoothPlastic);
+	if (vehicle.style !== "roadster" && vehicle.style !== "buggy") {
+		const windshield = addCarPart(car, "WraparoundWindshield", new Vector3(5.2, 1.12, 0.16), start, new CFrame(0, 2.38, -2.15).mul(CFrame.Angles(math.rad(-14), 0, 0)), glassColor, Enum.Material.Glass);
+		windshield.Transparency = 0.16;
+		windshield.Reflectance = 0.14;
+		const rearGlass = addCarPart(car, "TaperedRearGlass", new Vector3(4.9, 1.04, 0.16), start, new CFrame(0, 2.41, 2.83).mul(CFrame.Angles(math.rad(14), 0, 0)), glassColor, Enum.Material.Glass);
+		rearGlass.Transparency = 0.2;
+		for (const x of [-2.92, 2.92]) {
+			for (const z of [-0.58, 1.43]) {
+				const sideGlass = addCarPart(car, "SmokedSideGlass", new Vector3(0.14, 0.9, 1.82), start, new CFrame(x, 2.29, z), glassColor, Enum.Material.Glass);
+				sideGlass.Transparency = 0.2;
+			}
 		}
-		addCarPart(car, "CarbonSideSkirt", new Vector3(0.28, 0.35, 7.6), start, new CFrame(x * 1.32, -0.14, 0.24), Color3.fromRGB(255, 134, 62), Enum.Material.Neon);
+		addCarPart(car, "LowCoupeRoof", new Vector3(5.1, 0.4, 3.35), start, new CFrame(0, 3.02, 0.56), Color3.fromRGB(14, 51, 72), Enum.Material.Metal);
+		addCarPart(car, "RoofStripe", new Vector3(0.58, 0.08, 3.08), start, new CFrame(0, 3.26, 0.56), accentColor, Enum.Material.Neon);
+	} else if (vehicle.style === "buggy") {
+		addCage(car, start, accentColor);
+	} else {
+		addCarPart(car, "RoadsterWindScreen", new Vector3(5.2, 0.68, 0.18), start, new CFrame(0, 2.13, -2.15).mul(CFrame.Angles(math.rad(-12), 0, 0)), glassColor, Enum.Material.Glass);
 	}
-	addCarPart(car, "LowCoupeRoof", new Vector3(5.1, 0.4, 3.35), start, new CFrame(0, 3.02, 0.56), Color3.fromRGB(14, 51, 72), Enum.Material.Metal);
-	addCarPart(car, "RoofStripe", new Vector3(0.58, 0.08, 3.08), start, new CFrame(0, 3.26, 0.56), Color3.fromRGB(255, 170, 72), Enum.Material.Neon);
-	addCarPart(car, "RearDeck", new Vector3(7.6, 0.52, 2.3), start, new CFrame(0, 0.99, 5.35), Color3.fromRGB(14, 167, 202), Enum.Material.SmoothPlastic);
-	addCarPart(car, "RearWing", new Vector3(7.9, 0.22, 0.5), start, new CFrame(0, 1.63, 6.17), Color3.fromRGB(255, 157, 73), Enum.Material.Neon);
+	for (const x of [-2.92, 2.92]) {
+		addCarPart(car, "CarbonSideSkirt", new Vector3(0.28, 0.35, 7.6), start, new CFrame(x * 1.32, -0.14, 0.24), accentColor, Enum.Material.Neon);
+	}
+	addCarPart(car, "RearDeck", new Vector3(7.6, 0.52, 2.3), start, new CFrame(0, 0.99, 5.35), bodyColor, Enum.Material.SmoothPlastic);
+	addCarPart(car, "RearWing", new Vector3(vehicle.style === "gt" ? 8.6 : 7.9, 0.22, 0.5), start, new CFrame(0, vehicle.style === "gt" ? 1.88 : 1.63, 6.17), accentColor, Enum.Material.Neon);
 	for (const x of [-2.8, 2.8]) {
 		addCarPart(car, "WingSupport", new Vector3(0.22, 0.68, 0.24), start, new CFrame(x, 1.28, 6.02), Color3.fromRGB(24, 45, 59), Enum.Material.Metal);
 		for (let segment = 0; segment < 3; segment += 1) {
@@ -146,27 +153,47 @@ export function createVehicle(cell: Model, origin: Vector3): { car: Model; seat:
 		}
 	}
 	addCarPart(car, "RearBumper", new Vector3(8.2, 0.48, 0.7), start, new CFrame(0, -0.18, 6.55), Color3.fromRGB(21, 40, 56), Enum.Material.Metal);
-	addCarPart(car, "RearDiffuser", new Vector3(7.5, 0.42, 1.18), start, new CFrame(0, -0.54, 6.28), Color3.fromRGB(245, 128, 65), Enum.Material.Metal);
-	for (const x of [-1.85, 1.85]) {
-		const exhaustAngle = CFrame.Angles(0, math.rad(90), 0);
-		addCarPart(car, "ExhaustHousing", new Vector3(0.72, 0.72, 1.06), start, new CFrame(x, -0.26, 6.96).mul(exhaustAngle), Color3.fromRGB(17, 23, 31), Enum.Material.Metal, Enum.PartType.Cylinder);
-		addCarPart(car, "ExhaustMetalLip", new Vector3(0.14, 0.82, 0.82), start, new CFrame(x, -0.26, 7.48).mul(exhaustAngle), Color3.fromRGB(129, 151, 163), Enum.Material.Metal, Enum.PartType.Cylinder);
-		addCarPart(car, "ExhaustDarkCore", new Vector3(0.12, 0.5, 0.5), start, new CFrame(x, -0.26, 7.56).mul(exhaustAngle), Color3.fromRGB(6, 10, 16), Enum.Material.Metal, Enum.PartType.Cylinder);
-	}
-	const underGlow = addCarPart(car, "UnderGlow", new Vector3(6.4, 0.12, 8.8), start, new CFrame(0, -0.78, 0.3), Color3.fromRGB(45, 220, 247), Enum.Material.Neon);
+	addCarPart(car, "RearDiffuser", new Vector3(7.5, 0.42, 1.18), start, new CFrame(0, -0.54, 6.28), accentColor, Enum.Material.Metal);
+	const underGlow = addCarPart(car, "UnderGlow", new Vector3(6.4, 0.12, 8.8), start, new CFrame(0, -0.78, 0.3), accentColor, Enum.Material.Neon);
 	underGlow.Transparency = 0.16;
 	const underGlowLight = new Instance("PointLight");
-	underGlowLight.Color = Color3.fromRGB(41, 202, 240);
+	underGlowLight.Color = accentColor;
 	underGlowLight.Range = 18;
 	underGlowLight.Brightness = 1.1;
 	underGlowLight.Shadows = false;
 	underGlowLight.Parent = underGlow;
-	addNumberPlate(car, start);
+	addNumberPlate(car, start, accentColor, vehicle.id === defaultVehicleId ? "01" : "02");
+}
+
+export function createVehicle(cell: Model, origin: Vector3, vehicleId: VehicleId = defaultVehicleId): { car: Model; seat: Seat; wheels: WheelRig[] } {
+	const vehicle = vehicleForId(vehicleId);
+	const bodyColor = fromRgb(vehicle.body);
+	const accentColor = fromRgb(vehicle.accent);
+	const glassColor = fromRgb(vehicle.glass);
+	const hubColor = fromRgb(vehicle.hub);
+	const car = new Instance("Model");
+	car.Name = "StreetRoyaleCar";
+	car.SetAttribute("VehicleId", vehicle.id);
+	car.Parent = cell;
+	const start = new CFrame(origin.add(new Vector3(ParcelHopConfig.start.x, 2.5, ParcelHopConfig.start.z)));
+	const root = createPart(
+		car,
+		"Root",
+		new Vector3(9, 2, 14),
+		start,
+		bodyColor,
+		Enum.Material.SmoothPlastic,
+		false,
+	);
+	root.Transparency = 1;
+	car.PrimaryPart = root;
+
+	buildBody(car, start, vehicle, bodyColor, accentColor, glassColor);
 
 	const wheels: WheelRig[] = [];
 	for (const x of [-4.16, 4.16]) {
 		for (const z of [-4.55, 4.55]) {
-			wheels.push(createWheel(car, start, x, z));
+			wheels.push(createWheel(car, start, x, z, hubColor, accentColor));
 		}
 	}
 	const seat = new Instance("Seat");

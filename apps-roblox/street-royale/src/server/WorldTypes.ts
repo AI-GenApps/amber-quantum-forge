@@ -1,4 +1,5 @@
 import type { RouteId } from "../shared/ParcelHop";
+import type { VehicleId } from "../shared/vehicle-catalog";
 
 export type Obstacle = {
 	x: number;
@@ -29,6 +30,7 @@ export type WorldState = {
 	cell: Model;
 	origin: Vector3;
 	car: Model;
+	vehicleId: VehicleId;
 	seat: Seat;
 	wheels: WheelRig[];
 	obstacles: Obstacle[];

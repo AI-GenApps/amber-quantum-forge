@@ -10,6 +10,14 @@ import {
 } from "../src/shared/ParcelHop";
 
 import { describe, expect, test } from "bun:test";
+import { MissionRoutes } from "../src/shared/ParcelHop";
+import { INPUT_INTERVAL, MAX_RIVALS, MAX_SERVER_SLOTS, RIVAL_INTERVAL, isRateLimited } from "../src/shared/network-policy";
+import { selectStreetRivals } from "../src/shared/social";
+import { driveDelta, steeringYawDelta } from "../src/shared/driving";
+import { defaultVehicleId, isVehicleId, vehicleCatalog, vehicleForId } from "../src/shared/vehicle-catalog";
+
+Object.defineProperty(Array.prototype, "size", { configurable: true, value() { return this.length; } });
+globalThis.math = Math;
 
 describe("Parcel Hop rules", () => {
 	test("sanitizes client control values", () => {
@@ -66,17 +74,17 @@ describe("Parcel Hop rules", () => {
 		expect(secondPlayer.damage).toBe(0);
 	});
 
-	test("cycles replay routes with distinct lanes and timers", () => {
-		const first = newRun(100, 0);
-		const second = newRun(200, 1);
-		const third = newRun(300, 2);
-		const fourth = newRun(400, 3);
-		expect(first.routeId).toBe("boardwalk");
-		expect(second.routeId).toBe("marina");
-		expect(third.routeId).toBe("pier");
-		expect(fourth.routeId).toBe(first.routeId);
+	test("cycles through every route and keeps the sequence endless", () => {
+		const routeIds = ["boardwalk", "marina", "pier", "lighthouse", "seaglass", "festival"];
+		expect(MissionRoutes.map((route) => route.id)).toEqual(routeIds);
+		for (let index = 0; index < routeIds.length; index += 1) {
+			expect(newRun(index * 100, index).routeId).toBe(routeIds[index]);
+		}
+		expect(newRun(600, 6).routeId).toBe(routeIds[0]);
 		expect(missionForRunNumber(1).timeLimit).toBe(78);
 		expect(missionForRunNumber(2).timeLimit).toBe(74);
+		expect(missionForRunNumber(4).timeLimit).toBe(76);
+		expect(missionForRunNumber(5).timeLimit).toBe(79);
 	});
 
 	test("evaluates the selected route's pickup and delivery gates", () => {
@@ -85,5 +93,48 @@ describe("Parcel Hop rules", () => {
 		const delivery = advance(pickup, 106, { x: 20, z: 0 }, { x: -20, z: -160 });
 		expect(pickup.phase).toBe("toDropoff");
 		expect(delivery.phase).toBe("complete");
+	});
+
+	test("keeps the vehicle shop aligned with the server driving catalog", () => {
+		expect(vehicleCatalog.map((vehicle) => vehicle.id)).toEqual([
+			"coastal-coupe", "sunset-roadster", "marina-gt", "boardwalk-buggy", "pier-classic",
+		]);
+		expect(defaultVehicleId).toBe("coastal-coupe");
+		expect(vehicleForId("marina-gt").topSpeed).toBeGreaterThan(vehicleForId(defaultVehicleId).topSpeed);
+		expect(vehicleForId("sunset-roadster").steering).toBeGreaterThan(vehicleForId(defaultVehicleId).steering);
+		expect(isVehicleId("pier-classic")).toBe(true);
+		expect(isVehicleId("unowned-car")).toBe(false);
+	});
+
+	test("caps live same-route rivals and their request and slot rates", () => {
+		const routeId = "boardwalk";
+		const candidates = Array.from({ length: 9 }, (_, index) => ({
+			userId: index + 1,
+			name: `Driver ${index + 1}`,
+			routeId,
+			phase: "toDropoff",
+			position: { x: index, z: -index },
+			yaw: 0,
+			progress: index / 10,
+			vehicleId: "coastal-coupe",
+		}));
+		candidates.push({ ...candidates[0], userId: 99, routeId: "marina", progress: 1 });
+		candidates.push({ ...candidates[0], userId: 100, phase: "failed", progress: 1 });
+		const rivals = selectStreetRivals(candidates, 1, routeId);
+		expect(rivals).toHaveLength(MAX_RIVALS);
+		expect(rivals[0].userId).toBe(9);
+		expect(rivals.some((rival) => rival.userId === 99 || rival.userId === 100 || rival.userId === 1)).toBe(false);
+		expect(MAX_SERVER_SLOTS).toBe(50);
+		expect(INPUT_INTERVAL).toBeGreaterThanOrEqual(0.08);
+		expect(RIVAL_INTERVAL).toBe(0.25);
+		expect(isRateLimited(10, 10.05, INPUT_INTERVAL)).toBe(true);
+		expect(isRateLimited(10, 10.1, INPUT_INTERVAL)).toBe(false);
+	});
+
+	test("right steering moves toward positive X and left steering toward negative X", () => {
+		const rightYaw = steeringYawDelta(0, 1, 2.6, 20, 20, 0.05);
+		const leftYaw = steeringYawDelta(0, -1, 2.6, 20, 20, 0.05);
+		expect(driveDelta(rightYaw, 20, 0.05).x).toBeGreaterThan(0);
+		expect(driveDelta(leftYaw, 20, 0.05).x).toBeLessThan(0);
 	});
 });

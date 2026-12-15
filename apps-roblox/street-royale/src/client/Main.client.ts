@@ -1,4 +1,5 @@
 import { createHud, type HudStatus } from "./Hud";
+import { createRivalCars } from "./RivalCars";
 import { createSunsetBackdrop } from "./SunsetBackdrop";
 import { createTouchControls, type ControlField, type ControlState } from "./TouchControls";
 
@@ -9,15 +10,18 @@ const StarterGui = game.GetService("StarterGui");
 const UserInputService = game.GetService("UserInputService");
 const Workspace = game.GetService("Workspace");
 const player = Players.LocalPlayer;
+const playerGui = player.WaitForChild("PlayerGui") as PlayerGui;
 const remotes = ReplicatedStorage.WaitForChild("StreetRoyaleRemotes") as Folder;
 const inputRemote = remotes.WaitForChild("Input") as RemoteEvent;
 const statusRemote = remotes.WaitForChild("Status") as RemoteEvent;
+const rivalsRemote = remotes.WaitForChild("Rivals") as RemoteEvent;
 const controls: ControlState = { throttle: false, brake: false, left: false, right: false };
 const keyboardInputs = new Map<Enum.KeyCode, ControlField>();
 const touchInputs: ControlState = { throttle: false, brake: false, left: false, right: false };
-const hud = createHud(player.WaitForChild("PlayerGui") as PlayerGui);
+const hud = createHud(playerGui);
+const rivals = createRivalCars(player.UserId);
 const backdrop = createSunsetBackdrop();
-createTouchControls(player.WaitForChild("PlayerGui") as PlayerGui, (state) => {
+createTouchControls(playerGui, (state) => {
 	touchInputs.throttle = state.throttle;
 	touchInputs.brake = state.brake;
 	touchInputs.left = state.left;
@@ -32,8 +36,8 @@ let currentStatus: HudStatus | undefined;
 
 function hideCoreOverlay(): void {
 	pcall(() => {
-		StarterGui.SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false);
-		StarterGui.SetCoreGuiEnabled(Enum.CoreGuiType.Chat, false);
+		StarterGui.SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, true);
+		StarterGui.SetCoreGuiEnabled(Enum.CoreGuiType.Chat, true);
 	});
 	if (UserInputService.TouchEnabled) {
 		const touchGuiService = game.GetService("GuiService") as { TouchControlsEnabled: boolean };
@@ -41,6 +45,11 @@ function hideCoreOverlay(): void {
 			touchGuiService.TouchControlsEnabled = false;
 		});
 	}
+}
+
+function progressionPanelVisible(): boolean {
+	const panel = playerGui.FindFirstChild("ProgressionPanel", true);
+	return panel?.IsA("GuiObject") === true && panel.Visible;
 }
 
 hideCoreOverlay();
@@ -79,6 +88,13 @@ function fieldForKey(keyCode: Enum.KeyCode): ControlField | undefined {
 }
 
 function syncControls(): void {
+	if (progressionPanelVisible()) {
+		controls.throttle = false;
+		controls.brake = false;
+		controls.left = false;
+		controls.right = false;
+		return;
+	}
 	for (const field of ["throttle", "brake", "left", "right"] as const) {
 		const keyboardHeld = field === "throttle"
 			? keyboardInputs.has(Enum.KeyCode.W) || keyboardInputs.has(Enum.KeyCode.Up)
@@ -110,30 +126,35 @@ if (player.Character) {
 }
 
 UserInputService.InputBegan.Connect((input, processed) => {
-	if (!processed) {
+	if (!processed && !progressionPanelVisible()) {
 		setKeyboard(input, true);
 	}
 });
 UserInputService.InputEnded.Connect((input) => setKeyboard(input, false));
-hud.startButton.Activated.Connect(() => inputRemote.FireServer("start"));
+hud.startButton.Activated.Connect(() => {
+	if (!progressionPanelVisible() && currentStatus?.progressionReady) inputRemote.FireServer("start");
+});
 
 statusRemote.OnClientEvent.Connect((payload) => {
 	const status = payload as HudStatus;
 	receivedStatus = true;
-	active = status.phase === "toPickup" || status.phase === "toDropoff";
+	active = status.progressionReady && (status.phase === "toPickup" || status.phase === "toDropoff");
 	currentStatus = status;
 	hud.update(status);
 });
+
+rivalsRemote.OnClientEvent.Connect((payload) => rivals.update(payload));
 
 task.spawn(() => {
 	inputRemote.FireServer("ready");
 	while (true) {
 		if (active) {
-			const throttle = (controls.throttle ? 1 : 0) - (controls.brake ? 1 : 0);
-			const steer = (controls.right ? 1 : 0) - (controls.left ? 1 : 0);
+			const shopOpen = progressionPanelVisible();
+			const throttle = shopOpen ? 0 : (controls.throttle ? 1 : 0) - (controls.brake ? 1 : 0);
+			const steer = shopOpen ? 0 : (controls.right ? 1 : 0) - (controls.left ? 1 : 0);
 			inputRemote.FireServer("input", throttle, steer);
 		}
-		task.wait(0.05);
+		task.wait(0.09);
 	}
 });
 

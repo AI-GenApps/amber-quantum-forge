@@ -13,6 +13,14 @@
     "ServerScriptService": {
       "$path": "out/server"
     },
+		"Workspace": {
+			"$className": "Workspace",
+			"$properties": {
+				"StreamingEnabled": true,
+				"StreamingMinRadius": 128,
+				"StreamingTargetRadius": 256
+			}
+		},
     "StarterPlayer": {
       "StarterPlayerScripts": {
         "$path": "out/client"

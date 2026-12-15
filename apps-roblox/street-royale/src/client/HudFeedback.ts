@@ -1,13 +1,10 @@
 import type { HudStatus } from "./Hud";
+import { cue } from "./Music";
 
 type HudFeedback = {
 	setMotion: (speed: number) => void;
 	update: (previous: HudStatus | undefined, current: HudStatus) => void;
 };
-
-function routeTitle(status: HudStatus): string {
-	return status.routeId === "boardwalk" ? "BOARDWALK SPRINT" : status.routeId === "marina" ? "MARINA SWITCHBACK" : "PIER DASH";
-}
 
 function addTrail(screen: ScreenGui, index: number): Frame {
 	const trail = new Instance("Frame");
@@ -63,13 +60,15 @@ function banner(screen: ScreenGui, textValue: string, color: Color3, reward = fa
 	const label = new Instance("TextLabel");
 	label.Name = "MissionFeedback";
 	label.AnchorPoint = new Vector2(0.5, 0.5);
-	label.Position = new UDim2(0.5, 0, 0.43, 18);
-	label.Size = new UDim2(0.86, 0, 0, reward ? 68 : 48);
+	const verticalCenter = reward ? 0.66 : 0.43;
+	label.Position = new UDim2(0.5, 0, verticalCenter, 18);
+	label.Size = new UDim2(reward ? 0.54 : 0.86, 0, 0, reward ? 32 : 48);
 	label.BackgroundTransparency = 1;
 	label.Font = Enum.Font.GothamBlack;
 	label.Text = textValue;
 	label.TextColor3 = color;
-	label.TextScaled = true;
+	label.TextSize = reward ? 22 : 20;
+	label.TextWrapped = false;
 	label.TextStrokeColor3 = Color3.fromRGB(29, 35, 66);
 	label.TextStrokeTransparency = 1;
 	label.TextTransparency = 1;
@@ -79,7 +78,7 @@ function banner(screen: ScreenGui, textValue: string, color: Color3, reward = fa
 	const appear = service.Create(
 		label,
 		new TweenInfo(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out),
-		{ Position: new UDim2(0.5, 0, 0.43, 0), TextTransparency: 0, TextStrokeTransparency: 0.28 },
+		{ Position: new UDim2(0.5, 0, verticalCenter, 0), TextTransparency: 0, TextStrokeTransparency: 0.28 },
 	);
 	appear.Completed.Connect(() => {
 		task.delay(reward ? 1.25 : 0.75, () => {
@@ -89,7 +88,7 @@ function banner(screen: ScreenGui, textValue: string, color: Color3, reward = fa
 			const fade = service.Create(
 				label,
 				new TweenInfo(0.38, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-				{ TextTransparency: 1, TextStrokeTransparency: 1, Position: new UDim2(0.5, 0, 0.39, -12) },
+				{ TextTransparency: 1, TextStrokeTransparency: 1, Position: new UDim2(0.5, 0, verticalCenter - 0.04, -12) },
 			);
 			fade.Completed.Connect(() => label.Destroy());
 			fade.Play();
@@ -130,17 +129,19 @@ export function createHudFeedback(screen: ScreenGui, panel: Frame): HudFeedback 
 			if (current.phase === "toDropoff") {
 				flash(screen, Color3.fromRGB(86, 233, 193));
 				banner(screen, "PARCEL SECURED  •  DELIVER!", Color3.fromRGB(154, 255, 222));
+				cue("action");
 			} else if (current.phase === "complete") {
 				flash(screen, Color3.fromRGB(255, 200, 120));
-				const starLabel = current.stars === 1 ? "STAR" : "STARS";
-				banner(screen, `★ ${current.stars} ${starLabel}  •  +${current.reward} SESSION COINS`, Color3.fromRGB(255, 221, 145), true);
+					banner(screen, `★ ${current.stars}  ·  +${current.reward}`, Color3.fromRGB(255, 221, 145), true);
+				cue("success");
 			} else if (current.phase === "failed") {
 				flash(screen, Color3.fromRGB(255, 91, 113));
 				banner(screen, current.reason === "time_limit" ? "TIME UP  •  RUN IT BACK" : "ROUTE FAILED  •  RUN IT BACK", Color3.fromRGB(255, 149, 153));
+				cue("miss");
 			}
 		}
 		if (current.routeId !== previous?.routeId && previous && current.phase === "toPickup") {
-			banner(screen, routeTitle(current), Color3.fromRGB(255, 205, 144));
+			banner(screen, current.routeTitle, Color3.fromRGB(255, 205, 144));
 		}
 		lastDamage = current.damage;
 	};
