@@ -272,4 +272,137 @@ const BATCH_2: readonly GameEntry[] = [
   },
 ];
 
-export const ENTRIES: readonly GameEntry[] = [...BATCH_1, ...BATCH_2];
+const BATCH_3: readonly GameEntry[] = [
+  {
+    id: 10,
+    slug: "dice-sheet",
+    name: "Dice Sheet",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: true,
+    batch: 3,
+    blurb: "Roll five dice and fill your sheet.",
+    rules:
+      "Roll five dice up to three times a turn, keeping the ones you like. Then write the result in one open row of your sheet. After 13 turns each, the higher total wins.",
+    load: () => import("../games/10-dice-sheet"),
+  },
+  {
+    id: 89,
+    slug: "dice-sheet-2",
+    name: "Dice Sheet 2",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: true,
+    batch: 3,
+    blurb: "A shorter sheet with shapes and a full house.",
+    rules:
+      "Roll five dice up to three times a turn, keeping the ones you like. Then write the result in one open row of the shorter sheet. After 11 turns each, the higher total wins.",
+    load: () => import("../games/89-dice-sheet-2"),
+  },
+  {
+    id: 92,
+    slug: "shut-the-box",
+    name: "Shut the Box",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: true,
+    batch: 3,
+    blurb: "Roll two dice and shut tiles that add up.",
+    rules:
+      "Roll two dice, then shut open tiles that add up to the roll. Keep rolling until no move is possible. The lower sum of open tiles wins the round. First to 2 rounds wins.",
+    load: () => import("../games/92-shut-the-box"),
+  },
+  {
+    id: 26,
+    slug: "backgammon",
+    name: "Backgammon",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: true,
+    batch: 3,
+    blurb: "Race your checkers home and hit blots.",
+    rules:
+      "Roll two dice and move your checkers around the board, hitting lone rival checkers and entering from the bar. Bring all fifteen home and bear them off first to win.",
+    load: () => import("../games/26-backgammon"),
+  },
+  {
+    id: 1,
+    slug: "card-chase",
+    name: "Card Chase",
+    archetype: "CD",
+    minTouchPoints: 1,
+    hasBot: true,
+    batch: 3,
+    blurb: "Draw cards, move pawns, bump rivals.",
+    rules:
+      "Draw a card on your turn and move one of your three pawns around the track. Landing on a rival pawn sends it back to base. Get all three pawns into your castle first to win.",
+    load: () => import("../games/1-card-chase"),
+  },
+  {
+    id: 2,
+    slug: "mystery-faces",
+    name: "Mystery Faces",
+    archetype: "OT",
+    minTouchPoints: 1,
+    hasBot: true,
+    batch: 3,
+    blurb: "Ask questions to find the hidden face.",
+    rules:
+      "Each player secretly picks a face. Take turns asking one yes or no question about the rival face, then guess. A right guess wins the round and a wrong one loses it. First to 2 rounds wins. Pass the device when asked.",
+    load: () => import("../games/2-mystery-faces"),
+  },
+  {
+    id: 97,
+    slug: "animal-quiz",
+    name: "Animal Quiz",
+    archetype: "OT",
+    minTouchPoints: 1,
+    hasBot: true,
+    batch: 3,
+    blurb: "Ask questions to find the hidden animal.",
+    rules:
+      "Each player secretly picks an animal. Take turns asking one yes or no question about the rival animal, then guess. A right guess wins the round and a wrong one loses it. First to 2 rounds wins. Pass the device when asked.",
+    load: () => import("../games/97-animal-quiz"),
+  },
+  {
+    id: 81,
+    slug: "topping-memory",
+    name: "Topping Memory",
+    archetype: "OT",
+    minTouchPoints: 2,
+    hasBot: true,
+    batch: 3,
+    blurb: "Watch the toppings, rebuild the pizza, ring the bell.",
+    rules:
+      "Toppings drop onto the pizza one by one. Rebuild the same order from your tray, then ring your bell. A right pizza beats a wrong one, and the first bell wins a tie. First to 3 rounds wins.",
+    load: () => import("../games/81-topping-memory"),
+  },
+  {
+    id: 7,
+    slug: "tri-match",
+    name: "Tri-Match",
+    archetype: "RT",
+    minTouchPoints: 2,
+    hasBot: true,
+    batch: 3,
+    blurb: "Spot three cards that all match or all differ.",
+    rules:
+      "Press Claim first, then tap three cards where every feature is the same on all three or different on all three. A right trio scores a point and a wrong one costs one. First to 6 points wins.",
+    load: () => import("../games/7-tri-match"),
+  },
+  {
+    id: 13,
+    slug: "common-symbol",
+    name: "Common Symbol",
+    archetype: "RT",
+    minTouchPoints: 2,
+    hasBot: true,
+    batch: 3,
+    blurb: "Find the one symbol both cards share.",
+    rules:
+      "Each card shows eight symbols and the two cards share exactly one. Tap the shared symbol on your card first to score. A wrong tap locks you out for a moment. First to 10 points wins.",
+    load: () => import("../games/13-common-symbol"),
+  },
+];
+
+export const ENTRIES: readonly GameEntry[] = [...BATCH_1, ...BATCH_2, ...BATCH_3];

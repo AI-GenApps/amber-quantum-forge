@@ -1,7 +1,13 @@
+import { meta as cardChase } from "@web-games/two-player-core/games/1-card-chase";
+import { metadata as mysteryFaces } from "@web-games/two-player-core/games/2-mystery-faces";
 import { meta as shapeSnap } from "@web-games/two-player-core/games/4-shape-snap";
 import { metadata as wallDash } from "@web-games/two-player-core/games/6-wall-dash";
+import { meta as triMatch } from "@web-games/two-player-core/games/7-tri-match";
 import { metadata as superTicTacToe } from "@web-games/two-player-core/games/9-super-tic-tac-toe";
+import { metadata as diceSheet } from "@web-games/two-player-core/games/10-dice-sheet";
+import { metadata as commonSymbol } from "@web-games/two-player-core/games/13-common-symbol";
 import { meta as cannonDuel } from "@web-games/two-player-core/games/25-cannon-duel";
+import { metadata as backgammon } from "@web-games/two-player-core/games/26-backgammon";
 import { metadata as tugOfWar } from "@web-games/two-player-core/games/31-tug-of-war";
 import { meta as ticTacToe } from "@web-games/two-player-core/games/33-tic-tac-toe";
 import { meta as pairFlip } from "@web-games/two-player-core/games/35-pair-flip";
@@ -14,9 +20,13 @@ import { metadata as dotBloom } from "@web-games/two-player-core/games/64-dot-bl
 import { meta as snakesLadders } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { meta as airHockey } from "@web-games/two-player-core/games/73-air-hockey";
 import { metadata as chess } from "@web-games/two-player-core/games/74-chess";
+import { metadata as toppingMemory } from "@web-games/two-player-core/games/81-topping-memory";
 import { metadata as dotsAndBoxes } from "@web-games/two-player-core/games/84-dots-and-boxes";
+import { metadata as diceSheet2 } from "@web-games/two-player-core/games/89-dice-sheet-2";
 import { metadata as reversi } from "@web-games/two-player-core/games/90-reversi";
+import { metadata as shutTheBox } from "@web-games/two-player-core/games/92-shut-the-box";
 import { metadata as fleetHunt } from "@web-games/two-player-core/games/96-fleet-hunt";
+import { metadata as animalQuiz } from "@web-games/two-player-core/games/97-animal-quiz";
 import { metadata as fourInARow } from "@web-games/two-player-core/games/103-four-in-a-row";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -35,13 +45,15 @@ import { game } from "./helpers";
 afterEach(() => clearGameCache());
 
 describe("catalog", () => {
-  it("lists the ten games of batch 1 and the ten of batch 2, sorted by number", () => {
+  it("lists the ten games of each of batches 1 to 3, sorted by number", () => {
     expect(CATALOG.map((g) => g.id)).toEqual([
-      4, 6, 9, 25, 31, 33, 35, 37, 45, 55, 56, 58, 64, 67, 73, 74, 84, 90, 96, 103,
+      1, 2, 4, 6, 7, 9, 10, 13, 25, 26, 31, 33, 35, 37, 45, 55, 56, 58, 64, 67, 73, 74, 81, 84, 89,
+      90, 92, 96, 97, 103,
     ]);
     const batchOf = (n: number) => CATALOG.filter((g) => g.batch === n).map((g) => g.id);
     expect(batchOf(1)).toEqual([4, 25, 31, 33, 35, 37, 56, 67, 73, 103]);
     expect(batchOf(2)).toEqual([6, 9, 45, 55, 58, 64, 74, 84, 90, 96]);
+    expect(batchOf(3)).toEqual([1, 2, 7, 10, 13, 26, 81, 89, 92, 97]);
   });
 
   it("has unique ids and slugs and a blurb and rules for every entry", () => {
@@ -70,11 +82,26 @@ describe("catalog", () => {
       "fleet-hunt",
       "four-in-a-row",
     ]);
-    expect(byTab("CD")).toEqual(["pair-flip", "snakes-ladders"]);
-    expect(byTab("RT")).toEqual(["shape-snap", "tug-of-war", "rock-paper-scissors", "quick-math"]);
+    expect(byTab("CD")).toEqual([
+      "card-chase",
+      "dice-sheet",
+      "backgammon",
+      "pair-flip",
+      "snakes-ladders",
+      "dice-sheet-2",
+      "shut-the-box",
+    ]);
+    expect(byTab("RT")).toEqual([
+      "shape-snap",
+      "tri-match",
+      "common-symbol",
+      "tug-of-war",
+      "rock-paper-scissors",
+      "quick-math",
+    ]);
     expect(byTab("RP")).toEqual(["air-hockey"]);
     expect(byTab("AS")).toEqual(["cannon-duel"]);
-    expect(byTab("OT")).toEqual([]);
+    expect(byTab("OT")).toEqual(["mystery-faces", "topping-memory", "animal-quiz"]);
   });
 
   it("agrees with the metadata each core exports", () => {
@@ -99,6 +126,16 @@ describe("catalog", () => {
       wallDash,
       chess,
       fleetHunt,
+      diceSheet,
+      diceSheet2,
+      shutTheBox,
+      backgammon,
+      cardChase,
+      mysteryFaces,
+      animalQuiz,
+      toppingMemory,
+      triMatch,
+      commonSymbol,
     ];
     expect(metas).toHaveLength(CATALOG.length);
     for (const m of metas) {

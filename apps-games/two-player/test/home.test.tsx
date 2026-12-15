@@ -51,7 +51,7 @@ describe("home screen", () => {
     const { host } = app;
     const listed = () =>
       [...host.querySelectorAll("[data-game]")].map((li) => li.getAttribute("data-game"));
-    expect(listed()).toHaveLength(20);
+    expect(listed()).toHaveLength(30);
     const expected: Record<string, string[]> = {
       Grid: [
         "wall-dash",
@@ -67,9 +67,25 @@ describe("home screen", () => {
         "fleet-hunt",
         "four-in-a-row",
       ],
-      "Cards & dice": ["pair-flip", "snakes-ladders"],
+      "Cards & dice": [
+        "card-chase",
+        "dice-sheet",
+        "backgammon",
+        "pair-flip",
+        "snakes-ladders",
+        "dice-sheet-2",
+        "shut-the-box",
+      ],
       Physics: ["air-hockey"],
-      Reaction: ["shape-snap", "tug-of-war", "rock-paper-scissors", "quick-math"],
+      Reaction: [
+        "shape-snap",
+        "tri-match",
+        "common-symbol",
+        "tug-of-war",
+        "rock-paper-scissors",
+        "quick-math",
+      ],
+      Other: ["mystery-faces", "topping-memory", "animal-quiz"],
       Aim: ["cannon-duel"],
     };
     for (const [label, slugs] of Object.entries(expected)) {
@@ -77,9 +93,6 @@ describe("home screen", () => {
       await settle();
       expect(listed(), label).toEqual(slugs);
     }
-    click(tab(host, "Other"));
-    await settle();
-    expect(host.querySelector("[data-testid='catalog-empty']")).not.toBeNull();
   });
 
   it("opens the pre-game card for a tapped game, and goes back", async () => {

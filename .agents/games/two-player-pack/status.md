@@ -6,17 +6,17 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 
 | id | slug | name | batch | archetype | status |
 | --- | --- | --- | --- | --- | --- |
-| 1 | card-chase | Card Chase | 3 | CD | todo |
-| 2 | mystery-faces | Mystery Faces | 3 | OT | todo |
+| 1 | card-chase | Card Chase | 3 | CD | smoke passed |
+| 2 | mystery-faces | Mystery Faces | 3 | OT | smoke passed |
 | 3 | snow-fight | Snow Fight | 6 | AS | todo |
 | 4 | shape-snap | Shape Snap | 1 | RT | smoke passed |
 | 6 | wall-dash | Wall Dash | 2 | GT | smoke passed |
-| 7 | tri-match | Tri-Match | 3 | RT | todo |
+| 7 | tri-match | Tri-Match | 3 | RT | smoke passed |
 | 8 | putt-shot | Putt Shot | 7 | AS | todo |
 | 9 | super-tic-tac-toe | Super Tic Tac Toe | 2 | GT | smoke passed |
-| 10 | dice-sheet | Dice Sheet | 3 | CD | todo |
+| 10 | dice-sheet | Dice Sheet | 3 | CD | smoke passed |
 | 11 | cup-toss | Cup Toss | 7 | AS | todo |
-| 13 | common-symbol | Common Symbol | 3 | RT | todo |
+| 13 | common-symbol | Common Symbol | 3 | RT | smoke passed |
 | 17 | track-racers | Track Racers | 6 | RT | todo |
 | 18 | bullseye-bow | Bullseye Bow | 6 | AS | todo |
 | 19 | critter-stack | Critter Stack | 9 | RP | todo |
@@ -25,7 +25,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 23 | dart-board | Dart Board | 7 | AS | todo |
 | 24 | court-hop | Court Hop | 8 | RP | todo |
 | 25 | cannon-duel | Cannon Duel | 1 | AS | smoke passed |
-| 26 | backgammon | Backgammon | 3 | CD | todo |
+| 26 | backgammon | Backgammon | 3 | CD | smoke passed |
 | 27 | flick-soccer | Flick Soccer | 10 | AS | todo |
 | 29 | spinner-bowl | Spinner Bowl | 8 | RP | todo |
 | 30 | knife-toss | Knife Toss | 6 | RT | todo |
@@ -77,7 +77,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 78 | castle-smash | Castle Smash | 6 | RT | todo |
 | 79 | ten-pin-bowling | Ten Pin Bowling | 7 | AS | todo |
 | 80 | cheese-dash | Cheese Dash | 5 | RT | todo |
-| 81 | topping-memory | Topping Memory | 3 | OT | todo |
+| 81 | topping-memory | Topping Memory | 3 | OT | smoke passed |
 | 82 | spike-flap | Spike Flap | 5 | RT | todo |
 | 83 | hot-potato | Hot Potato | 4 | RT | todo |
 | 84 | dots-and-boxes | Dots and Boxes | 2 | GT | smoke passed |
@@ -85,13 +85,13 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 86 | carrom | Carrom | 10 | AS | todo |
 | 87 | hoop-flap | Hoop Flap | 5 | RT | todo |
 | 88 | spike-grid | Spike Grid | 8 | RP | todo |
-| 89 | dice-sheet-2 | Dice Sheet 2 | 3 | CD | todo |
+| 89 | dice-sheet-2 | Dice Sheet 2 | 3 | CD | smoke passed |
 | 90 | reversi | Reversi | 2 | GT | smoke passed |
 | 91 | road-dodge | Road Dodge | 5 | RT | todo |
-| 92 | shut-the-box | Shut the Box | 3 | CD | todo |
+| 92 | shut-the-box | Shut the Box | 3 | CD | smoke passed |
 | 93 | stampede | Stampede | 5 | RT | todo |
 | 96 | fleet-hunt | Fleet Hunt | 2 | GT | smoke passed |
-| 97 | animal-quiz | Animal Quiz | 3 | OT | todo |
+| 97 | animal-quiz | Animal Quiz | 3 | OT | smoke passed |
 | 98 | car-clash | Car Clash | 10 | RP | todo |
 | 99 | wobble-stack | Wobble Stack | 9 | RP | todo |
 | 100 | power-kick-golf | Power Kick Golf | 7 | AS | todo |
@@ -149,3 +149,24 @@ Same columns and terms as the batch 1 table. Smoke = `e2e/batch-02.spec.ts` (dri
 Smoke run: 20 of 20 passed in 14.6 minutes (`B4/batch-02-playwright.txt`). The "60 s" rows ran to the time limit with the game still healthy (the scripted inputs do not play to win, and these games need more moves than fit in a minute at the tap rate); "final round ended" rows were at the round-end banner of the deciding round when the limit hit. The unit and render tests cover the full result paths.
 
 Defect fixed in B4: Super Tic Tac Toe lost the finger id on every per-frame redraw, so a real press and lift never placed a mark (B02-4 in `decisions.md`). The first smoke run, with instant taps, did not show it; held taps did.
+
+## Batch 3 detail (B4, 2026-12-14)
+
+Same columns and terms as the batch 1 table. Smoke = `e2e/batch-03.spec.ts` (drivers in `e2e/batch-03/`): both modes at 390x844 with scripted per-seat touch (each tap held 90 ms), no console error, page error or outside request, and observable progress: the spec counts the different states the match reports through its data attributes (at least 3 per run, the `states=` figure in the log) and, for the two deduction games, requires the pick phase to be left. A tap that lands on a control the game ignores no longer counts. Evidence: `.agents/resources/2026-12-14/two-player-pack/b03/B4/` (`batch-03-playwright.txt`, `screenshots/`).
+
+| id | game | arch | rules | core | view | registered | smoke vs Friend | smoke vs Bot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 10 | Dice Sheet | CD | yes | yes | yes | yes | pass (result) | pass (60 s) |
+| 89 | Dice Sheet 2 | CD | yes | yes | yes | yes | pass (result) | pass (60 s) |
+| 92 | Shut the Box | CD | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 26 | Backgammon | CD | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 1 | Card Chase | CD | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 2 | Mystery Faces | OT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 97 | Animal Quiz | OT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 81 | Topping Memory | OT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 7 | Tri-Match | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 13 | Common Symbol | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+
+Smoke run (fix round 1, one run of the whole spec): 20 of 20 passed in 15.5 minutes. The "60 s" rows ran to the time limit with the game still healthy and moving (46 to 76 different states seen): the long-match games (Backgammon, Card Chase, Dice Sheet and Shut the Box vs Bot, Shut the Box vs Friend) need more moves than fit in a minute at the touch rate. The unit and render tests cover the full result paths. Registered games sit under their archetype tab: Cards & dice gains 5 games (7 in all), Reaction gains 2 (6 in all), and Other lists 3. The catalog now holds 30 games.
+
+Defect fixed in fix round 1: Animal Quiz could not be played by touch. `useCardTaps` rebuilt its gesture sink on every render (the callback was a fresh arrow each time), so a re-render while the finger was down made the new sink forget the finger and drop the lift: no card was ever selected and Confirm stayed disabled. The sink now reads the layout and the callback through a ref and only `enabled` rebuilds it (B03-4 in `decisions.md`; new test `useCardTaps.test.tsx`, which fails without the fix). The first B4 smoke had called this game passing because it only counted taps sent; the spec now measures state change (B03-5). With the fix Animal Quiz plays to a result in both modes.
