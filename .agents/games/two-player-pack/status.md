@@ -12,17 +12,17 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 4 | shape-snap | Shape Snap | 1 | RT | smoke passed |
 | 6 | wall-dash | Wall Dash | 2 | GT | smoke passed |
 | 7 | tri-match | Tri-Match | 3 | RT | smoke passed |
-| 8 | putt-shot | Putt Shot | 7 | AS | todo |
+| 8 | putt-shot | Putt Shot | 7 | AS | smoke passed |
 | 9 | super-tic-tac-toe | Super Tic Tac Toe | 2 | GT | smoke passed |
 | 10 | dice-sheet | Dice Sheet | 3 | CD | smoke passed |
-| 11 | cup-toss | Cup Toss | 7 | AS | todo |
+| 11 | cup-toss | Cup Toss | 7 | AS | smoke passed |
 | 13 | common-symbol | Common Symbol | 3 | RT | smoke passed |
 | 17 | track-racers | Track Racers | 6 | RT | smoke passed |
 | 18 | bullseye-bow | Bullseye Bow | 6 | AS | smoke passed |
 | 19 | critter-stack | Critter Stack | 9 | RP | todo |
 | 20 | quick-shot | Quick Shot | 6 | AS | smoke passed |
 | 21 | flip-runner | Flip Runner | 6 | RP | smoke passed |
-| 23 | dart-board | Dart Board | 7 | AS | todo |
+| 23 | dart-board | Dart Board | 7 | AS | smoke passed |
 | 24 | court-hop | Court Hop | 8 | RP | todo |
 | 25 | cannon-duel | Cannon Duel | 1 | AS | smoke passed |
 | 26 | backgammon | Backgammon | 3 | CD | smoke passed |
@@ -41,12 +41,12 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 41 | shield-fleet | Shield Fleet | 8 | RP | todo |
 | 42 | sushi-snatch | Sushi Snatch | 4 | RT | smoke passed |
 | 43 | mole-pop | Mole Pop | 4 | RT | smoke passed |
-| 44 | bamboo-slice | Bamboo Slice | 7 | AS | todo |
+| 44 | bamboo-slice | Bamboo Slice | 7 | AS | smoke passed |
 | 45 | checkers | Checkers | 2 | GT | smoke passed |
 | 46 | crab-volley | Crab Volley | 8 | RP | todo |
 | 47 | gem-snatch | Gem Snatch | 4 | RT | smoke passed |
 | 48 | cop-and-robber | Cop and Robber | 9 | RP | todo |
-| 49 | rocket-barrage | Rocket Barrage | 7 | AS | todo |
+| 49 | rocket-barrage | Rocket Barrage | 7 | AS | smoke passed |
 | 50 | bow-rush | Bow Rush | 6 | RT | smoke passed |
 | 51 | frog-flies | Frog Flies | 9 | RP | todo |
 | 52 | beetle-ball | Beetle Ball | 9 | RP | todo |
@@ -57,7 +57,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 57 | timber-tap | Timber Tap | 5 | RT | smoke passed |
 | 58 | mancala | Mancala | 2 | GT | smoke passed |
 | 59 | hammer-strike | Hammer Strike | 5 | RT | smoke passed |
-| 60 | bag-toss | Bag Toss | 7 | AS | todo |
+| 60 | bag-toss | Bag Toss | 7 | AS | smoke passed |
 | 61 | block-hop | Block Hop | 5 | RT | smoke passed |
 | 62 | rag-kick | Rag Kick | 10 | RP | todo |
 | 63 | cracking-ice | Cracking Ice | 8 | RP | todo |
@@ -65,17 +65,17 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 65 | cab-dash | Cab Dash | 8 | RP | todo |
 | 66 | flip-wrestle | Flip Wrestle | 10 | RP | todo |
 | 67 | snakes-ladders | Snakes & Ladders | 1 | CD | smoke passed |
-| 68 | sling-puck | Sling Puck | 7 | AS | todo |
+| 68 | sling-puck | Sling Puck | 7 | AS | smoke passed |
 | 69 | wheelie | Wheelie | 5 | RT | smoke passed |
 | 70 | gobble-gators | Gobble Gators | 4 | RT | smoke passed |
 | 72 | sumo-tap | Sumo Tap | 4 | RT | smoke passed |
 | 73 | air-hockey | Air Hockey | 1 | RP | smoke passed |
 | 74 | chess | Chess | 2 | GT | smoke passed |
-| 75 | mini-golf | Mini Golf | 7 | AS | todo |
+| 75 | mini-golf | Mini Golf | 7 | AS | smoke passed |
 | 76 | splat-race | Splat Race | 4 | RT | smoke passed |
 | 77 | reel-race | Reel Race | 5 | RT | smoke passed |
 | 78 | castle-smash | Castle Smash | 6 | RT | smoke passed |
-| 79 | ten-pin-bowling | Ten Pin Bowling | 7 | AS | todo |
+| 79 | ten-pin-bowling | Ten Pin Bowling | 7 | AS | smoke passed |
 | 80 | cheese-dash | Cheese Dash | 5 | RT | smoke passed |
 | 81 | topping-memory | Topping Memory | 3 | OT | smoke passed |
 | 82 | spike-flap | Spike Flap | 5 | RT | smoke passed |
@@ -94,7 +94,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 97 | animal-quiz | Animal Quiz | 3 | OT | smoke passed |
 | 98 | car-clash | Car Clash | 10 | RP | todo |
 | 99 | wobble-stack | Wobble Stack | 9 | RP | todo |
-| 100 | power-kick-golf | Power Kick Golf | 7 | AS | todo |
+| 100 | power-kick-golf | Power Kick Golf | 7 | AS | smoke passed |
 | 101 | brick-rally | Brick Rally | 9 | RP | todo |
 | 102 | table-tennis | Table Tennis | 9 | RP | todo |
 | 103 | four-in-a-row | Four in a Row | 1 | GT | smoke passed |
@@ -239,3 +239,26 @@ Smoke run (fix round 1, last of two full runs, both 20 of 20): passed in 14.6 mi
 Defects found: none in a game folder during B4. Catalog split per batch (B06-16) so `entries.ts` stays under the 800-line cap.
 
 Registered games sit under these tabs of the home: Reaction 31 (adds 17, 30, 50, 78, 109), Physics 2 (adds 21), Aim 5 (adds 3, 18, 20, 38). The catalog holds 60 games.
+
+## Batch 7 detail (B4, 2026-12-15)
+
+Same columns and terms as the batch 1 table. Smoke = `e2e/batch-07.spec.ts` (drivers in `e2e/batch-07/`: `putts.ts` for 8, 75, 100; `swipes.ts` for 11, 60, 79, 23, 44; `sling.ts` for 68; `rocket.ts` for 49; `probes.ts`, `kit.ts`): both modes at 390x844 with scripted per-seat touch, no console error, page error or outside request, at least 3 different states reported through the match's data attributes, and the first seat's own figure above zero (`states=` and `best-score=` in the log). A match that ends early needs only 1 input. Evidence: `.agents/resources/2026-12-14/two-player-pack/b07/B4/` (`batch-07-playwright.txt`, `screenshots/`: one mid-game frame per game and mode, plus a result frame where the match ended; check logs). Decisions: B07-1 to B07-17 in `decisions.md`. #49 Rocket Barrage needs 2 touch points (both seats fire at once); every other game of the batch needs 1.
+
+| id | game | arch | rules | core | view | registered | smoke vs Friend | smoke vs Bot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 8 | Putt Shot | AS | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 11 | Cup Toss | AS | yes | yes | yes | yes | pass (60 s, no cups cleared yet) | pass (result) |
+| 23 | Dart Board | AS | yes | yes | yes | yes | pass (60 s) | pass (result) |
+| 44 | Bamboo Slice | AS | yes | yes | yes | yes | pass (result) | pass (result) |
+| 68 | Sling Puck | AS | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 75 | Mini Golf | AS | yes | yes | yes | yes | pass (result) | pass (60 s) |
+| 79 | Ten Pin Bowling | AS | yes | yes | yes | yes | pass (result) | pass (result) |
+| 100 | Power Kick Golf | AS | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 60 | Bag Toss | AS | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 49 | Rocket Barrage (rules unclear, B07-12) | AS | yes | yes | yes | yes | pass (result) | pass (result) |
+
+Smoke run: 20 of 20 passed in 17.7 minutes (`B4/batch-07-playwright.txt`). Nine runs reached a result screen; eleven ran to the 60 s limit with the game healthy and the seats taking input (`states=` 22 to 317, `best-score=` above 0 in each): the long-match games (Putt Shot, Power Kick Golf, Sling Puck, Bag Toss, Cup Toss and Dart Board vs Friend, Mini Golf vs Bot) need more turns than fit in a minute at the scripted pace, and the second seat of a friend match plays short on purpose. The unit and render tests of each game cover its full result paths.
+
+Defects found: none in a game or core folder. Driver errors fixed on the way: the loose second seat of a friend match first used swipes that the cores refuse (too slow), which stalled that seat to its turn timer; and one Mini Golf vs Bot run ended after 2 inputs because the bot won the first two holes, so the spec now asks for 1 input when the match ended. The home test count and the Aim tab list were updated (70 games; Aim holds 15).
+
+Registered games sit under the Aim tab of the home, which now lists 15 games (adds 8, 11, 23, 44, 49, 60, 68, 75, 79, 100). The catalog holds 70 games.

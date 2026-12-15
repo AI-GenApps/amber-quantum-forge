@@ -5,6 +5,7 @@ import { BATCH_3 } from "./batch-03";
 import { BATCH_4 } from "./batch-04";
 import { BATCH_5 } from "./batch-05";
 import { BATCH_6 } from "./batch-06";
+import { BATCH_7 } from "./batch-07";
 
 /**
  * The games in the pack, one file per batch. A batch adds its file (`batch-NN.ts`) and one line
@@ -19,4 +20,5 @@ export const ENTRIES: readonly GameEntry[] = [
   ...BATCH_4,
   ...BATCH_5,
   ...BATCH_6,
+  ...BATCH_7,
 ];
