@@ -1,9 +1,9 @@
 import { type OutfitPiece, type OutfitSlot } from "../shared/game-rules";
-import { addCorner, createFrame, palette } from "./ui-kit";
+import { addCorner, addStroke, createFrame, palette } from "./ui-kit";
 
 function garmentColor(piece: OutfitPiece): Color3 {
     const colors: Record<string, Color3> = {
-        white: Color3.fromRGB(244, 238, 222),
+        white: Color3.fromRGB(213, 197, 164),
         sky: Color3.fromRGB(78, 137, 160),
         grey: Color3.fromRGB(128, 137, 136),
         cream: Color3.fromRGB(220, 201, 165),
@@ -19,6 +19,7 @@ function garmentColor(piece: OutfitPiece): Color3 {
 function shape(parent: Instance, name: string, position: UDim2, size: UDim2, color: Color3, radius = 5): Frame {
     const frame = createFrame(parent, name, position, size, color);
     addCorner(frame, radius);
+    addStroke(frame, Color3.fromRGB(105, 87, 63), 1, 0.5);
     return frame;
 }
 

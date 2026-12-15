@@ -61,34 +61,62 @@ function createBackdrop(world: WorldModel): void {
 }
 
 function addStand(parent: Instance): void {
-    verticalCylinder(parent, "BrassBase", new Vector3(1.55, 0.13, 1.55), new Vector3(0, -1.93, 0.28), palette.gold);
-    verticalCylinder(parent, "WalnutPedestal", new Vector3(1.05, 0.18, 1.05), new Vector3(0, -1.8, 0.28), Color3.fromRGB(125, 83, 56));
-    verticalCylinder(parent, "WalnutStand", new Vector3(0.17, 2.3, 0.17), new Vector3(0, -0.62, 0.33), Color3.fromRGB(135, 92, 63));
-    verticalCylinder(parent, "BrassCollar", new Vector3(0.28, 0.2, 0.28), new Vector3(0, 0.52, 0.33), palette.gold);
+    verticalCylinder(parent, "BrassBase", new Vector3(0.13, 1.55, 1.55), new Vector3(0, -1.93, 0.28), palette.gold);
+    verticalCylinder(parent, "WalnutPedestal", new Vector3(0.18, 1.05, 1.05), new Vector3(0, -1.8, 0.28), Color3.fromRGB(125, 83, 56));
+    verticalCylinder(parent, "WalnutStand", new Vector3(2.3, 0.17, 0.17), new Vector3(0, -0.62, 0.33), Color3.fromRGB(135, 92, 63));
+    verticalCylinder(parent, "BrassCollar", new Vector3(0.28, 0.28, 0.28), new Vector3(0, 0.52, 0.33), palette.gold);
 }
 
-function addDressForm(parent: Instance): void {
+function hasGarment(pieces: readonly OutfitPiece[], slot: OutfitPiece["slot"]): boolean {
+    return pieces.some((piece) => piece.slot === slot && !piece.absence);
+}
+
+function addCanvasOutfit(parent: Instance, selected: readonly OutfitPiece[]): void {
+    const blouse = Color3.fromRGB(239, 230, 211);
+    const trousers = Color3.fromRGB(119, 135, 126);
+    const shoes = Color3.fromRGB(135, 111, 83);
+    if (!hasGarment(selected, "top")) {
+        createPart(parent, "CanvasBlouse", new Vector3(1.08, 1.65, 0.68), new Vector3(0, 2.0, -0.06), blouse, Enum.PartType.Block);
+        createPart(parent, "CanvasShoulders", new Vector3(1.58, 0.34, 0.66), new Vector3(0, 2.62, -0.05), blouse, Enum.PartType.Block);
+        createPart(parent, "CanvasLeftSleeve", new Vector3(0.42, 1.34, 0.43), new Vector3(-0.88, 1.94, -0.02), blouse, Enum.PartType.Ball, new Vector3(0, 0, math.rad(-8)));
+        createPart(parent, "CanvasRightSleeve", new Vector3(0.42, 1.34, 0.43), new Vector3(0.88, 1.94, -0.02), blouse, Enum.PartType.Ball, new Vector3(0, 0, math.rad(8)));
+        createPart(parent, "CanvasHem", new Vector3(0.86, 0.2, 0.66), new Vector3(0, 1.18, -0.06), blouse, Enum.PartType.Block);
+        createPart(parent, "CanvasCollarLeft", new Vector3(0.25, 0.14, 0.1), new Vector3(-0.14, 2.7, -0.43), palette.sand, Enum.PartType.Block, new Vector3(0, 0, math.rad(-22)));
+        createPart(parent, "CanvasCollarRight", new Vector3(0.25, 0.14, 0.1), new Vector3(0.14, 2.7, -0.43), palette.sand, Enum.PartType.Block, new Vector3(0, 0, math.rad(22)));
+        for (let index = 0; index < 3; index += 1) {
+            createPart(parent, `CanvasButton${index}`, new Vector3(0.05, 0.05, 0.04), new Vector3(0, 2.42 - index * 0.2, -0.46), palette.gold);
+        }
+    }
+    if (!hasGarment(selected, "bottom")) {
+        createPart(parent, "CanvasLeftTrouser", new Vector3(0.56, 2.25, 0.6), new Vector3(-0.31, -0.13, -0.05), trousers);
+        createPart(parent, "CanvasRightTrouser", new Vector3(0.56, 2.25, 0.6), new Vector3(0.31, -0.13, -0.05), trousers);
+        createPart(parent, "CanvasBelt", new Vector3(0.92, 0.13, 0.68), new Vector3(0, 1.02, -0.09), Color3.fromRGB(95, 108, 101), Enum.PartType.Block);
+        createPart(parent, "CanvasBuckle", new Vector3(0.13, 0.13, 0.06), new Vector3(0, 1.02, -0.45), palette.gold, Enum.PartType.Block);
+    }
+    if (!hasGarment(selected, "shoes")) {
+        createPart(parent, "CanvasLeftShoe", new Vector3(0.72, 0.32, 1.0), new Vector3(-0.35, -1.48, -0.22), shoes);
+        createPart(parent, "CanvasRightShoe", new Vector3(0.72, 0.32, 1.0), new Vector3(0.35, -1.48, -0.22), shoes);
+    }
+}
+
+function addDressForm(parent: Instance, selected: readonly OutfitPiece[]): void {
     const linen = Color3.fromRGB(226, 211, 181);
-    createPart(parent, "LeftLegForm", new Vector3(0.52, 1.6, 0.53), new Vector3(-0.34, -0.56, 0), linen);
-    createPart(parent, "RightLegForm", new Vector3(0.52, 1.6, 0.53), new Vector3(0.34, -0.56, 0), linen);
+    createPart(parent, "LeftLegForm", new Vector3(0.54, 1.72, 0.55), new Vector3(-0.32, -0.5, 0), linen);
+    createPart(parent, "RightLegForm", new Vector3(0.54, 1.72, 0.55), new Vector3(0.32, -0.5, 0), linen);
     createPart(parent, "LeftFootForm", new Vector3(0.72, 0.3, 1.0), new Vector3(-0.35, -1.48, -0.2), linen);
     createPart(parent, "RightFootForm", new Vector3(0.72, 0.3, 1.0), new Vector3(0.35, -1.48, -0.2), linen);
-    createPart(parent, "HipForm", new Vector3(1.28, 0.95, 0.72), new Vector3(0, 0.42, 0), linen);
-    createPart(parent, "WaistForm", new Vector3(0.88, 0.72, 0.62), new Vector3(0, 1.1, 0), linen);
-    createPart(parent, "TorsoForm", new Vector3(1.28, 1.54, 0.78), new Vector3(0, 2.0, 0), linen);
-    createPart(parent, "ShoulderForm", new Vector3(1.84, 0.42, 0.72), new Vector3(0, 2.68, 0), linen);
-    createPart(parent, "NeckForm", new Vector3(0.4, 0.45, 0.4), new Vector3(0, 2.98, 0), linen);
-    createPart(parent, "PorcelainHead", new Vector3(0.82, 0.88, 0.74), new Vector3(0, 3.64, 0), linen);
-    createPart(parent, "LeftArmForm", new Vector3(0.4, 1.6, 0.43), new Vector3(-1.03, 1.7, 0), linen, Enum.PartType.Ball, new Vector3(0, 0, math.rad(-8)));
-    createPart(parent, "RightArmForm", new Vector3(0.4, 1.6, 0.43), new Vector3(1.03, 1.7, 0), linen, Enum.PartType.Ball, new Vector3(0, 0, math.rad(8)));
-    createPart(parent, "LeftHandForm", new Vector3(0.36, 0.44, 0.36), new Vector3(-1.1, 0.82, 0), linen);
-    createPart(parent, "RightHandForm", new Vector3(0.36, 0.44, 0.36), new Vector3(1.1, 0.82, 0), linen);
+    createPart(parent, "HipForm", new Vector3(1.16, 0.98, 0.7), new Vector3(0, 0.47, 0), linen);
+    createPart(parent, "WaistForm", new Vector3(0.82, 0.88, 0.62), new Vector3(0, 1.15, 0), linen);
+    createPart(parent, "TorsoForm", new Vector3(1.12, 1.7, 0.7), new Vector3(0, 2.02, 0), linen);
+    createPart(parent, "ShoulderForm", new Vector3(1.62, 0.46, 0.68), new Vector3(0, 2.63, 0), linen);
+    createPart(parent, "NeckForm", new Vector3(0.4, 0.5, 0.4), new Vector3(0, 2.98, 0), linen);
+    createPart(parent, "PorcelainHead", new Vector3(0.8, 0.86, 0.72), new Vector3(0, 3.62, 0), linen);
+    createPart(parent, "LeftArmForm", new Vector3(0.4, 1.72, 0.43), new Vector3(-0.9, 1.74, 0), linen, Enum.PartType.Ball, new Vector3(0, 0, math.rad(-7)));
+    createPart(parent, "RightArmForm", new Vector3(0.4, 1.72, 0.43), new Vector3(0.9, 1.74, 0), linen, Enum.PartType.Ball, new Vector3(0, 0, math.rad(7)));
+    createPart(parent, "LeftHandForm", new Vector3(0.34, 0.42, 0.34), new Vector3(-0.93, 0.78, 0), linen);
+    createPart(parent, "RightHandForm", new Vector3(0.34, 0.42, 0.34), new Vector3(0.93, 0.78, 0), linen);
     addStand(parent);
-    createPart(parent, "WaistRibbon", new Vector3(0.93, 0.1, 0.73), new Vector3(0, 0.82, -0.02), palette.coral, Enum.PartType.Block);
-    createPart(parent, "RibbonTail", new Vector3(0.15, 0.62, 0.05), new Vector3(0.32, 0.42, -0.41), palette.coral, Enum.PartType.Block, new Vector3(0, 0, math.rad(-12)));
-    for (let index = 0; index < 3; index += 1) {
-        createPart(parent, `FrontSeam${index}`, new Vector3(0.035, 0.65, 0.025), new Vector3(-0.36 + index * 0.36, 2.12, -0.39), Color3.fromRGB(187, 167, 132), Enum.PartType.Block);
-    }
+    addCanvasOutfit(parent, selected);
 }
 
 function pieceColor(piece: OutfitPiece): Color3 {
@@ -97,18 +125,20 @@ function pieceColor(piece: OutfitPiece): Color3 {
 
 function drawTop(parent: Instance, piece: OutfitPiece): void {
     const color = pieceColor(piece);
-    createPart(parent, "SelectedTop", new Vector3(1.36, 1.5, 0.86), new Vector3(0, 2.13, -0.07), color);
-    createPart(parent, "SelectedLeftSleeve", new Vector3(0.43, 1.3, 0.46), new Vector3(-0.94, 1.99, -0.04), color, Enum.PartType.Ball, new Vector3(0, 0, math.rad(-8)));
-    createPart(parent, "SelectedRightSleeve", new Vector3(0.43, 1.3, 0.46), new Vector3(0.94, 1.99, -0.04), color, Enum.PartType.Ball, new Vector3(0, 0, math.rad(8)));
+    createPart(parent, "SelectedTop", new Vector3(1.14, 1.75, 0.72), new Vector3(0, 2.02, -0.08), color, Enum.PartType.Block);
+    createPart(parent, "SelectedShoulders", new Vector3(1.68, 0.5, 0.72), new Vector3(0, 2.62, -0.08), color, Enum.PartType.Block);
+    createPart(parent, "SelectedHem", new Vector3(0.9, 0.18, 0.7), new Vector3(0, 1.18, -0.08), color, Enum.PartType.Block);
+    createPart(parent, "SelectedLeftSleeve", new Vector3(0.44, 1.4, 0.46), new Vector3(-0.9, 1.94, -0.07), color, Enum.PartType.Ball, new Vector3(0, 0, math.rad(-8)));
+    createPart(parent, "SelectedRightSleeve", new Vector3(0.44, 1.4, 0.46), new Vector3(0.9, 1.94, -0.07), color, Enum.PartType.Ball, new Vector3(0, 0, math.rad(8)));
     if (piece.name.find("Breton")[0] !== undefined) {
         for (let index = 0; index < 4; index += 1) {
-            createPart(parent, `BretonStripe${index}`, new Vector3(0.88, 0.045, 0.045), new Vector3(0, 2.52 - index * 0.22, -0.5), palette.white, Enum.PartType.Block);
+            createPart(parent, `BretonStripe${index}`, new Vector3(0.8, 0.045, 0.035), new Vector3(0, 2.48 - index * 0.2, -0.49), palette.white, Enum.PartType.Block);
         }
     } else {
-        createPart(parent, "CollarLeft", new Vector3(0.28, 0.16, 0.12), new Vector3(-0.16, 2.78, -0.48), palette.paper, Enum.PartType.Block, new Vector3(0, 0, math.rad(-24)));
-        createPart(parent, "CollarRight", new Vector3(0.28, 0.16, 0.12), new Vector3(0.16, 2.78, -0.48), palette.paper, Enum.PartType.Block, new Vector3(0, 0, math.rad(24)));
+        createPart(parent, "CollarLeft", new Vector3(0.26, 0.15, 0.1), new Vector3(-0.15, 2.68, -0.49), palette.paper, Enum.PartType.Block, new Vector3(0, 0, math.rad(-24)));
+        createPart(parent, "CollarRight", new Vector3(0.26, 0.15, 0.1), new Vector3(0.15, 2.68, -0.49), palette.paper, Enum.PartType.Block, new Vector3(0, 0, math.rad(24)));
         for (let index = 0; index < 3; index += 1) {
-            createPart(parent, `ShirtButton${index}`, new Vector3(0.055, 0.055, 0.04), new Vector3(0, 2.53 - index * 0.19, -0.51), palette.gold);
+            createPart(parent, `ShirtButton${index}`, new Vector3(0.055, 0.055, 0.04), new Vector3(0, 2.41 - index * 0.19, -0.52), palette.gold);
         }
     }
 }
@@ -119,9 +149,9 @@ function drawBottom(parent: Instance, piece: OutfitPiece): void {
         verticalCylinder(parent, "SelectedWrapSkirt", new Vector3(1.28, 1.48, 1.12), new Vector3(0, 0.34, -0.04), color);
         createPart(parent, "WrapSkirtSeam", new Vector3(0.09, 1.1, 0.07), new Vector3(0.38, 0.28, -0.57), palette.sand, Enum.PartType.Block, new Vector3(0, 0, math.rad(18)));
     } else {
-        createPart(parent, "SelectedLeftTrouser", new Vector3(0.56, 1.55, 0.58), new Vector3(-0.34, -0.52, -0.06), color);
-        createPart(parent, "SelectedRightTrouser", new Vector3(0.56, 1.55, 0.58), new Vector3(0.34, -0.52, -0.06), color);
-        createPart(parent, "TrousersWaistband", new Vector3(0.92, 0.12, 0.7), new Vector3(0, 0.78, -0.08), palette.sand, Enum.PartType.Block);
+        createPart(parent, "SelectedLeftTrouser", new Vector3(0.62, 2.3, 0.66), new Vector3(-0.31, -0.15, -0.11), color);
+        createPart(parent, "SelectedRightTrouser", new Vector3(0.62, 2.3, 0.66), new Vector3(0.31, -0.15, -0.11), color);
+        createPart(parent, "TrousersWaistband", new Vector3(0.92, 0.13, 0.7), new Vector3(0, 1.02, -0.15), palette.sand, Enum.PartType.Block);
     }
 }
 
@@ -135,9 +165,9 @@ function drawShoes(parent: Instance, piece: OutfitPiece): void {
 
 function drawHat(parent: Instance, piece: OutfitPiece): void {
     const color = pieceColor(piece);
-    verticalCylinder(parent, "SelectedHatBrim", new Vector3(0.16, 1.65, 1.28), new Vector3(0, 4.18, 0), color);
-    verticalCylinder(parent, "SelectedHatCrown", new Vector3(0.65, 0.72, 0.68), new Vector3(0, 4.52, 0), color);
-    verticalCylinder(parent, "HatRibbon", new Vector3(0.09, 0.67, 0.7), new Vector3(0, 4.35, -0.01), palette.coral);
+    verticalCylinder(parent, "SelectedHatBrim", new Vector3(0.12, 1.78, 1.46), new Vector3(0, 4.05, 0), color);
+    verticalCylinder(parent, "SelectedHatCrown", new Vector3(0.4, 0.86, 0.78), new Vector3(0, 4.3, 0), color);
+    verticalCylinder(parent, "HatRibbon", new Vector3(0.08, 0.8, 0.76), new Vector3(0, 4.17, -0.01), palette.coral);
 }
 
 function drawBag(parent: Instance, piece: OutfitPiece): void {
@@ -217,7 +247,7 @@ export function renderMannequin(preview: MannequinPreview, pieces: readonly Outf
     const outfit = new Instance("Model");
     outfit.Name = "StyledMannequin";
     outfit.Parent = preview.world;
-    addDressForm(outfit);
+    addDressForm(outfit, pieces);
     for (const piece of pieces) drawPiece(outfit, piece);
     preview.outfit = outfit;
 }

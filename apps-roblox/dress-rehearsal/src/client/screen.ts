@@ -1,7 +1,7 @@
 import { type GameSnapshot, type OutfitPiece, type OutfitSlot } from "../shared/game-rules";
 import { createMannequinPreview, type MannequinPreview } from "./mannequin";
 import { addCorner, addStroke, createButton, createFrame, createText, palette } from "./ui-kit";
-import { createWardrobePanel, type WardrobeUI } from "./wardrobe";
+import { createWardrobePanel, setWardrobeCompact, type WardrobeUI } from "./wardrobe";
 
 export type ScreenUI = {
     body: Frame;
@@ -42,7 +42,15 @@ function createStage(parent: Instance): { stage: Frame; mannequin: MannequinPrev
     return { stage, mannequin, brief };
 }
 
-function createFooter(parent: Instance, onRestart: () => void): { summary: TextLabel; result: TextLabel; finish: TextButton } {
+type FooterUI = {
+    panel: Frame;
+    summary: TextLabel;
+    result: TextLabel;
+    finish: TextButton;
+    restart: TextButton;
+};
+
+function createFooter(parent: Instance, onRestart: () => void): FooterUI {
     const footer = createFrame(parent, "FittingActions", new UDim2(0, 12, 1, -98), new UDim2(1, -24, 0, 88), palette.card);
     addCorner(footer, 18);
     addStroke(footer, palette.line, 1, 0.08);
@@ -52,12 +60,61 @@ function createFooter(parent: Instance, onRestart: () => void): { summary: TextL
     finish.Font = Enum.Font.GothamBold;
     const restart = createButton(footer, "StartOver", "START OVER", new UDim2(0.66, 3, 0, 46), new UDim2(0.34, -13, 0, 34), palette.sand, palette.ink, 12);
     restart.Activated.Connect(onRestart);
-    return { summary, result, finish };
+    return { panel: footer, summary, result, finish, restart };
 }
 
-function layoutScreen(body: Frame, stage: Frame, wardrobe: WardrobeUI): void {
-    const width = body.AbsoluteSize.X;
-    if (width < 720) {
+function layoutFooter(footer: FooterUI, compact: boolean): void {
+    if (compact) {
+        footer.panel.Position = new UDim2(0, 12, 1, -64);
+        footer.panel.Size = new UDim2(1, -24, 0, 58);
+        footer.summary.Position = UDim2.fromOffset(12, 2);
+        footer.summary.Size = new UDim2(1, -24, 0, 13);
+        footer.summary.TextSize = 9;
+        footer.result.Position = UDim2.fromOffset(12, 16);
+        footer.result.Size = new UDim2(1, -24, 0, 13);
+        footer.result.TextSize = 10;
+        footer.finish.Position = new UDim2(0, 10, 0, 33);
+        footer.finish.Size = new UDim2(0.66, -13, 0, 21);
+        footer.finish.TextSize = 11;
+        footer.restart.Position = new UDim2(0.66, 3, 0, 33);
+        footer.restart.Size = new UDim2(0.34, -13, 0, 21);
+        footer.restart.TextSize = 10;
+        return;
+    }
+    footer.panel.Position = new UDim2(0, 12, 1, -98);
+    footer.panel.Size = new UDim2(1, -24, 0, 88);
+    footer.summary.Position = UDim2.fromOffset(14, 5);
+    footer.summary.Size = new UDim2(1, -28, 0, 18);
+    footer.summary.TextSize = 10;
+    footer.result.Position = UDim2.fromOffset(14, 23);
+    footer.result.Size = new UDim2(1, -28, 0, 18);
+    footer.result.TextSize = 11;
+    footer.finish.Position = new UDim2(0, 10, 0, 46);
+    footer.finish.Size = new UDim2(0.66, -13, 0, 34);
+    footer.finish.TextSize = 14;
+    footer.restart.Position = new UDim2(0.66, 3, 0, 46);
+    footer.restart.Size = new UDim2(0.34, -13, 0, 34);
+    footer.restart.TextSize = 12;
+}
+
+function layoutScreen(root: Frame, body: Frame, stage: Frame, wardrobe: WardrobeUI, header: Frame, footer: FooterUI): void {
+    const width = root.AbsoluteSize.X;
+    const height = root.AbsoluteSize.Y;
+    const compact = height > 0 && height < 660;
+    if (compact) {
+        header.Position = UDim2.fromOffset(12, 6);
+        header.Size = new UDim2(1, -24, 0, 58);
+        body.Position = UDim2.fromOffset(12, 70);
+        body.Size = new UDim2(1, -24, 1, -142);
+    } else {
+        header.Position = UDim2.fromOffset(12, 8);
+        header.Size = new UDim2(1, -24, 0, 80);
+        body.Position = UDim2.fromOffset(12, 96);
+        body.Size = new UDim2(1, -24, 1, -202);
+    }
+    layoutFooter(footer, compact);
+    setWardrobeCompact(wardrobe, compact);
+    if (width < 720 && height > width) {
         stage.Position = new UDim2(0, 0, 0, 0);
         stage.Size = new UDim2(1, 0, 0.43, -5);
         wardrobe.panel.Position = new UDim2(0, 0, 0.45, 0);
@@ -76,6 +133,18 @@ export function createScreen(
     onChoose: (index: number) => void,
     onRestart: () => void,
 ): ScreenUI {
+    const bleedGui = new Instance("ScreenGui");
+    bleedGui.Name = "DressRehearsalBleed";
+    bleedGui.ResetOnSpawn = false;
+    bleedGui.IgnoreGuiInset = true;
+    bleedGui.ScreenInsets = Enum.ScreenInsets.None;
+    bleedGui.SafeAreaCompatibility = Enum.SafeAreaCompatibility.None;
+    bleedGui.DisplayOrder = 10;
+    bleedGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling;
+    bleedGui.Parent = playerGui;
+    const bleed = createFrame(bleedGui, "FullBleedPaper", new UDim2(), new UDim2(1, 0, 1, 0), palette.paper);
+    createFrame(bleed, "FullBleedBinding", new UDim2(), new UDim2(0, 6, 1, 0), palette.coral);
+
     const gui = new Instance("ScreenGui");
     gui.Name = "DressRehearsalUI";
     gui.ResetOnSpawn = false;
@@ -85,15 +154,15 @@ export function createScreen(
     gui.DisplayOrder = 20;
     gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling;
     gui.Parent = playerGui;
-    const background = createFrame(gui, "PaperBackdrop", new UDim2(), new UDim2(1, 0, 1, 0), palette.paper);
-    createFrame(background, "LeftBinding", new UDim2(0, 0, 0, 0), new UDim2(0, 6, 1, 0), palette.coral);
+    const background = createFrame(gui, "PaperBackdrop", new UDim2(), new UDim2(1, 0, 1, 0), palette.paper, 1);
     const challengeTitle = createHeader(background);
     const body = createFrame(background, "FittingWorkspace", UDim2.fromOffset(12, 96), new UDim2(1, -24, 1, -202), palette.paper, 1);
     const stageData = createStage(body);
     const wardrobe = createWardrobePanel(body, onSelectSlot, onChoose);
     const footer = createFooter(background, onRestart);
-    body.GetPropertyChangedSignal("AbsoluteSize").Connect(() => layoutScreen(body, stageData.stage, wardrobe));
-    task.defer(() => layoutScreen(body, stageData.stage, wardrobe));
+    const header = challengeTitle.Parent as Frame;
+    background.GetPropertyChangedSignal("AbsoluteSize").Connect(() => layoutScreen(background, body, stageData.stage, wardrobe, header, footer));
+    task.defer(() => layoutScreen(background, body, stageData.stage, wardrobe, header, footer));
     return {
         body,
         stage: stageData.stage,
