@@ -31,8 +31,8 @@ function addLight(cell: Model, origin: Vector3, x: number, z: number): void {
 	);
 	const light = new Instance("PointLight");
 	light.Color = Color3.fromRGB(255, 206, 127);
-	light.Range = 18;
-	light.Brightness = 0.6;
+	light.Range = 26;
+	light.Brightness = 1.8;
 	light.Shadows = false;
 	light.Parent = bulb;
 }
@@ -155,16 +155,17 @@ function addDistantIsland(cell: Model, origin: Vector3, x: number, z: number, si
 
 export function applyCoastalLighting(): void {
 	const lighting = game.GetService("Lighting");
-	lighting.ClockTime = 17.2;
-	lighting.Brightness = 2.5;
-	lighting.Ambient = Color3.fromRGB(122, 151, 166);
-	lighting.OutdoorAmbient = Color3.fromRGB(170, 187, 186);
-	lighting.EnvironmentDiffuseScale = 0.55;
+	lighting.GlobalShadows = true;
+	lighting.ClockTime = 17.55;
+	lighting.Brightness = 3.2;
+	lighting.Ambient = Color3.fromRGB(188, 138, 167);
+	lighting.OutdoorAmbient = Color3.fromRGB(225, 173, 177);
+	lighting.EnvironmentDiffuseScale = 0.62;
 	lighting.EnvironmentSpecularScale = 0.5;
-	lighting.ExposureCompensation = 0.12;
-	lighting.FogColor = Color3.fromRGB(144, 208, 215);
-	lighting.FogStart = 450;
-	lighting.FogEnd = 1600;
+	lighting.ExposureCompensation = 0.28;
+	lighting.FogColor = Color3.fromRGB(205, 155, 183);
+	lighting.FogStart = 560;
+	lighting.FogEnd = 1500;
 	let atmosphere = lighting.FindFirstChild("StreetRoyaleAtmosphere");
 	if (!atmosphere) {
 		atmosphere = new Instance("Atmosphere");
@@ -172,12 +173,35 @@ export function applyCoastalLighting(): void {
 		atmosphere.Parent = lighting;
 	}
 	if (atmosphere.IsA("Atmosphere")) {
-		atmosphere.Density = 0.22;
-		atmosphere.Offset = 0.08;
-		atmosphere.Color = Color3.fromRGB(209, 227, 224);
-		atmosphere.Decay = Color3.fromRGB(111, 172, 188);
-		atmosphere.Glare = 0.18;
-		atmosphere.Haze = 1.1;
+		atmosphere.Density = 0.16;
+		atmosphere.Offset = 0.16;
+		atmosphere.Color = Color3.fromRGB(255, 204, 190);
+		atmosphere.Decay = Color3.fromRGB(131, 117, 177);
+		atmosphere.Glare = 0.32;
+		atmosphere.Haze = 1.2;
+	}
+	let grade = lighting.FindFirstChild("StreetRoyaleColorGrade");
+	if (!grade) {
+		grade = new Instance("ColorCorrectionEffect");
+		grade.Name = "StreetRoyaleColorGrade";
+		grade.Parent = lighting;
+	}
+	if (grade.IsA("ColorCorrectionEffect")) {
+		grade.Brightness = 0.08;
+		grade.Contrast = 0.08;
+		grade.Saturation = 0.22;
+		grade.TintColor = Color3.fromRGB(255, 229, 235);
+	}
+	let bloom = lighting.FindFirstChild("StreetRoyaleNeonBloom");
+	if (!bloom) {
+		bloom = new Instance("BloomEffect");
+		bloom.Name = "StreetRoyaleNeonBloom";
+		bloom.Parent = lighting;
+	}
+	if (bloom.IsA("BloomEffect")) {
+		bloom.Intensity = 0.38;
+		bloom.Size = 24;
+		bloom.Threshold = 1.2;
 	}
 }
 
@@ -187,9 +211,9 @@ export function buildStreetscape(cell: Model, origin: Vector3): void {
 	water.Transparency = 0.08;
 	water.Reflectance = 0.12;
 	createPart(cell, "GoldenSands", new Vector3(420, 0.55, 35), new CFrame(origin.add(new Vector3(0, -0.02, -191))), Color3.fromRGB(239, 198, 132), Enum.Material.Sand, true);
-	createPart(cell, "MainBoulevard", new Vector3(56, 0.55, 340), new CFrame(origin.add(new Vector3(0, 0.22, 0))), Color3.fromRGB(46, 69, 83), Enum.Material.Asphalt, true);
+	createPart(cell, "MainBoulevard", new Vector3(56, 0.55, 340), new CFrame(origin.add(new Vector3(0, 0.22, 0))), Color3.fromRGB(69, 74, 101), Enum.Material.Asphalt, true);
 	for (const z of [80, -80]) {
-		createPart(cell, "CrossStreet", new Vector3(330, 0.55, 38), new CFrame(origin.add(new Vector3(0, 0.23, z))), Color3.fromRGB(49, 73, 87), Enum.Material.Asphalt, true);
+		createPart(cell, "CrossStreet", new Vector3(330, 0.55, 38), new CFrame(origin.add(new Vector3(0, 0.23, z))), Color3.fromRGB(72, 77, 104), Enum.Material.Asphalt, true);
 	}
 	for (const x of [-35, 35]) {
 		createPart(cell, "BoardwalkSidewalk", new Vector3(6, 0.5, 340), new CFrame(origin.add(new Vector3(x, 0.38, 0))), Color3.fromRGB(207, 190, 157), Enum.Material.Concrete, false);

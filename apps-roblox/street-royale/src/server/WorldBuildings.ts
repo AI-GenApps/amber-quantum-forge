@@ -11,12 +11,14 @@ type BuildingStyle = {
 };
 
 const buildingStyles: BuildingStyle[] = [
-	{ x: -82, z: 130, height: 31, color: Color3.fromRGB(238, 113, 93), accent: Color3.fromRGB(255, 203, 105), sign: "PIER CAFE" },
-	{ x: 82, z: 130, height: 35, color: Color3.fromRGB(34, 151, 160), accent: Color3.fromRGB(255, 193, 94), sign: "SURF SHOP" },
-	{ x: -82, z: 20, height: 29, color: Color3.fromRGB(235, 173, 79), accent: Color3.fromRGB(212, 80, 89), sign: "SUNSET DINER" },
-	{ x: 82, z: 20, height: 39, color: Color3.fromRGB(133, 93, 166), accent: Color3.fromRGB(245, 129, 150), sign: "NEON ARCADE" },
-	{ x: -82, z: -130, height: 34, color: Color3.fromRGB(65, 134, 185), accent: Color3.fromRGB(255, 197, 103), sign: "MARINA CLUB" },
-	{ x: 82, z: -130, height: 30, color: Color3.fromRGB(87, 155, 112), accent: Color3.fromRGB(255, 225, 131), sign: "COAST MARKET" },
+	{ x: -66, z: 130, height: 31, color: Color3.fromRGB(238, 113, 93), accent: Color3.fromRGB(255, 203, 105), sign: "PIER CAFE" },
+	{ x: 66, z: 130, height: 35, color: Color3.fromRGB(34, 151, 160), accent: Color3.fromRGB(255, 193, 94), sign: "SURF SHOP" },
+	{ x: -66, z: 20, height: 29, color: Color3.fromRGB(235, 173, 79), accent: Color3.fromRGB(212, 80, 89), sign: "SUNSET DINER" },
+	{ x: 66, z: 20, height: 39, color: Color3.fromRGB(133, 93, 166), accent: Color3.fromRGB(245, 129, 150), sign: "NEON ARCADE" },
+	{ x: -66, z: -70, height: 36, color: Color3.fromRGB(222, 117, 126), accent: Color3.fromRGB(255, 197, 103), sign: "TIDELINE HOTEL" },
+	{ x: 66, z: -70, height: 32, color: Color3.fromRGB(73, 145, 170), accent: Color3.fromRGB(255, 203, 118), sign: "BOARDWALK BAR" },
+	{ x: -66, z: -130, height: 34, color: Color3.fromRGB(65, 134, 185), accent: Color3.fromRGB(255, 197, 103), sign: "MARINA CLUB" },
+	{ x: 66, z: -130, height: 30, color: Color3.fromRGB(87, 155, 112), accent: Color3.fromRGB(255, 225, 131), sign: "COAST MARKET" },
 ];
 
 function makeWindow(parent: Model, origin: Vector3, x: number, y: number, z: number, accent: Color3): void {
@@ -34,12 +36,11 @@ function makeWindow(parent: Model, origin: Vector3, x: number, y: number, z: num
 		"OceanGlass",
 		new Vector3(4.9, 4, 0.12),
 		frame.CFrame.mul(new CFrame(0, 0, -0.23)),
-		Color3.fromRGB(117, 205, 213),
-		Enum.Material.Glass,
+		Color3.fromRGB(255, 186, 129),
+		Enum.Material.Neon,
 		false,
 	);
-	glass.Transparency = 0.16;
-	glass.Reflectance = 0.08;
+	glass.Transparency = 0.13;
 }
 
 function makeSideWindow(cell: Model, origin: Vector3, x: number, y: number, z: number, accent: Color3, yaw: number): void {
@@ -57,12 +58,11 @@ function makeSideWindow(cell: Model, origin: Vector3, x: number, y: number, z: n
 		"RoadsideOceanGlass",
 		new Vector3(4.6, 3.9, 0.12),
 		frame.CFrame.mul(new CFrame(0, 0, -0.23)),
-		Color3.fromRGB(124, 211, 218),
-		Enum.Material.Glass,
+		Color3.fromRGB(255, 186, 129),
+		Enum.Material.Neon,
 		false,
 	);
-	glass.Transparency = 0.14;
-	glass.Reflectance = 0.1;
+	glass.Transparency = 0.13;
 }
 
 function makeBuilding(cell: Model, origin: Vector3, style: BuildingStyle, obstacles: Obstacle[]): void {
@@ -125,7 +125,7 @@ function makeBuilding(cell: Model, origin: Vector3, style: BuildingStyle, obstac
 			false,
 		);
 	}
-	for (const y of [11, 19]) {
+	for (const y of [10, 16, 22]) {
 		if (y + 4 < style.height - 3) {
 			for (const x of [-10, 0, 10]) {
 				makeWindow(cell, origin, style.x + x, y, front - 0.18, style.accent);
@@ -154,7 +154,7 @@ function makeBuilding(cell: Model, origin: Vector3, style: BuildingStyle, obstac
 	const streetSide = style.x < 0 ? 1 : -1;
 	const sideYaw = streetSide > 0 ? -math.rad(90) : math.rad(90);
 	const sideFace = style.x + streetSide * (width / 2 + 0.08);
-	for (const y of [11, 19]) {
+	for (const y of [10, 16, 22]) {
 		if (y + 4 < style.height - 3) {
 			for (const zOffset of [-8, 0, 8]) {
 				makeSideWindow(cell, origin, sideFace, y, style.z + zOffset, style.accent, sideYaw);

@@ -14,11 +14,13 @@ export type PlayerState = {
 	slot: number;
 	world: WorldState;
 	run?: Run;
+	runCount: number;
 	coins: number;
 	paidRun: boolean;
 	position: Point;
 	speed: number;
 	yaw: number;
+	wheelRotation: number;
 	input: { throttle: number; steer: number };
 	lastCollisionAt: number;
 	lastInputAt: number;
@@ -31,15 +33,17 @@ function clamp(value: number, low: number, high: number): number {
 }
 
 export function reset(state: PlayerState, now: number): void {
-	state.run = newRun(now);
+	state.run = newRun(now, state.runCount);
+	state.runCount += 1;
 	state.position = { x: ParcelHopConfig.start.x, z: ParcelHopConfig.start.z };
 	state.speed = 0;
 	state.yaw = 0;
+	state.wheelRotation = 0;
 	state.input = { throttle: 0, steer: 0 };
 	state.lastCollisionAt = -1_000_000_000;
 	state.paidRun = false;
 	moveCar(state.world, state.position, state.yaw);
-	setObjective(state.world, state.run.phase);
+	setObjective(state.world, state.run.phase, state.run.routeId);
 }
 
 export function step(state: PlayerState, elapsed: number, now: number): boolean {
@@ -64,6 +68,7 @@ export function step(state: PlayerState, elapsed: number, now: number): boolean 
 		}
 	}
 	state.yaw += steer * 1.7 * math.max(0.25, math.abs(state.speed) / 23) * delta;
+	state.wheelRotation += state.speed * delta / 1.2;
 	const heading = CFrame.Angles(0, state.yaw, 0).LookVector;
 	let nextPosition = {
 		x: state.position.x + heading.X * state.speed * delta,
@@ -81,9 +86,10 @@ export function step(state: PlayerState, elapsed: number, now: number): boolean 
 	updatedRun = advance(updatedRun, now, state.position, nextPosition);
 	state.run = updatedRun;
 	state.position = nextPosition;
-	moveCar(state.world, state.position, state.yaw);
+	state.wheelRotation %= math.pi * 2;
+	moveCar(state.world, state.position, state.yaw, state.wheelRotation, steer, state.speed);
 	if (updatedRun.phase !== previousPhase) {
-		setObjective(state.world, updatedRun.phase);
+		setObjective(state.world, updatedRun.phase, updatedRun.routeId);
 		return true;
 	}
 	return false;

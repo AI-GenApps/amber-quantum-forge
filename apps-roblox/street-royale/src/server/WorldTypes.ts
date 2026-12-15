@@ -1,3 +1,5 @@
+import type { RouteId } from "../shared/ParcelHop";
+
 export type Obstacle = {
 	x: number;
 	z: number;
@@ -5,7 +7,15 @@ export type Obstacle = {
 	halfZ: number;
 };
 
+export type WheelRig = {
+	parts: { part: Part; xOffset: number }[];
+	x: number;
+	z: number;
+	front: boolean;
+};
+
 export type WorldMarker = {
+	routeId: RouteId;
 	ring: Part;
 	center: Part;
 	beacon: Part;
@@ -20,7 +30,8 @@ export type WorldState = {
 	origin: Vector3;
 	car: Model;
 	seat: Seat;
+	wheels: WheelRig[];
 	obstacles: Obstacle[];
-	pickupMarker: WorldMarker;
-	dropoffMarker: WorldMarker;
+	pickupMarkers: Map<RouteId, WorldMarker>;
+	dropoffMarkers: Map<RouteId, WorldMarker>;
 };

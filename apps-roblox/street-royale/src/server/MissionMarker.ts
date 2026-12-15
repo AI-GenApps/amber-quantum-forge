@@ -1,20 +1,22 @@
 import { createPart } from "./WorldGeometry";
 import type { WorldMarker } from "./WorldTypes";
+import type { MissionRoute, Point } from "../shared/ParcelHop";
 
 export function createMarker(
 	cell: Model,
 	origin: Vector3,
 	name: string,
-	localZ: number,
+	route: MissionRoute,
+	point: Point,
 	labelText: string,
 	color: Color3,
 ): WorldMarker {
-	const markerCFrame = new CFrame(origin.add(new Vector3(0, 0.52, localZ)));
+	const markerPoint = new CFrame(origin.add(new Vector3(point.x, 0.52, point.z)));
 	const ring = createPart(
 		cell,
 		`${name}GlowRing`,
 		new Vector3(0.45, 16, 16),
-		markerCFrame.mul(CFrame.Angles(0, 0, math.rad(90))),
+		markerPoint.mul(CFrame.Angles(0, 0, math.rad(90))),
 		color,
 		Enum.Material.Neon,
 		false,
@@ -24,7 +26,7 @@ export function createMarker(
 		cell,
 		`${name}RingCenter`,
 		new Vector3(0.5, 11.4, 11.4),
-		markerCFrame.mul(new CFrame(0, 0.1, 0)).mul(CFrame.Angles(0, 0, math.rad(90))),
+		markerPoint.mul(new CFrame(0, 0.1, 0)).mul(CFrame.Angles(0, 0, math.rad(90))),
 		Color3.fromRGB(56, 78, 91),
 		Enum.Material.Asphalt,
 		false,
@@ -34,7 +36,7 @@ export function createMarker(
 		cell,
 		`${name}Beacon`,
 		new Vector3(1.2, 11, 1.2),
-		new CFrame(origin.add(new Vector3(0, 5.8, localZ))),
+		new CFrame(origin.add(new Vector3(point.x, 5.8, point.z))),
 		color,
 		Enum.Material.Neon,
 		false,
@@ -43,7 +45,7 @@ export function createMarker(
 		cell,
 		`${name}BeaconCrown`,
 		new Vector3(2.4, 2.4, 2.4),
-		new CFrame(origin.add(new Vector3(0, 11.8, localZ))),
+		new CFrame(origin.add(new Vector3(point.x, 11.8, point.z))),
 		color,
 		Enum.Material.Neon,
 		false,
@@ -79,7 +81,7 @@ export function createMarker(
 	light.Brightness = 0.8;
 	light.Shadows = false;
 	light.Parent = crown;
-	return { ring, center, beacon, crown, label: billboard, light, color };
+	return { routeId: route.id, ring, center, beacon, crown, label: billboard, light, color };
 }
 
 export function showMarker(marker: WorldMarker, visible: boolean): void {

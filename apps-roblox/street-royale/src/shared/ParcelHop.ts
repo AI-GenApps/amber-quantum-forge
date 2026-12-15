@@ -1,9 +1,70 @@
 export type Point = { x: number; z: number };
 
 export type RunPhase = "ready" | "toPickup" | "toDropoff" | "complete" | "failed";
+export type RouteId = "boardwalk" | "marina" | "pier";
+
+export type MissionRoute = {
+	id: RouteId;
+	title: string;
+	pickup: Point;
+	dropoff: Point;
+	timeLimit: number;
+	maxDamage: number;
+	pickupRadius: number;
+	dropoffRadius: number;
+};
+
+export const MissionRoutes: readonly MissionRoute[] = [
+	{
+		id: "boardwalk",
+		title: "Boardwalk Sprint",
+		pickup: { x: 0, z: 0 },
+		dropoff: { x: 0, z: -140 },
+		timeLimit: 80,
+		maxDamage: 3,
+		pickupRadius: 15,
+		dropoffRadius: 16,
+	},
+	{
+		id: "marina",
+		title: "Marina Switchback",
+		pickup: { x: 20, z: 12 },
+		dropoff: { x: -20, z: -142 },
+		timeLimit: 78,
+		maxDamage: 3,
+		pickupRadius: 15,
+		dropoffRadius: 16,
+	},
+	{
+		id: "pier",
+		title: "Pier Dash",
+		pickup: { x: 0, z: -18 },
+		dropoff: { x: 0, z: -154 },
+		timeLimit: 74,
+		maxDamage: 3,
+		pickupRadius: 14,
+		dropoffRadius: 15,
+	},
+] as const;
+
+export function missionForRoute(routeId: RouteId): MissionRoute {
+	for (const route of MissionRoutes) {
+		if (route.id === routeId) {
+			return route;
+		}
+	}
+	return MissionRoutes[0];
+}
+
+export function missionForRunNumber(runNumber: number): MissionRoute {
+	const normalized = runNumber < 0 ? 0 : runNumber;
+	const index = (normalized - normalized % 1) % 3;
+	return MissionRoutes[index];
+}
 
 export type Run = {
 	phase: RunPhase;
+	routeId: RouteId;
 	startedAt: number;
 	damage: number;
 	stars: number;
@@ -14,6 +75,9 @@ export type Run = {
 
 export type RunStatus = {
 	phase: RunPhase;
+	routeId: RouteId;
+	routeTitle: string;
+	timeLimit: number;
 	timeLeft: number;
 	damage: number;
 	stars: number;
@@ -22,18 +86,9 @@ export type RunStatus = {
 };
 
 export const ParcelHopConfig = {
-	timeLimit: 80,
-	maxDamage: 3,
+	timeLimit: MissionRoutes[0].timeLimit,
+	maxDamage: MissionRoutes[0].maxDamage,
 	start: { x: 0, z: 130 },
-	pickup: { x: 0, z: 0 },
-	dropoff: { x: 0, z: -140 },
-	pickupRadius: 14,
-	dropoffRadius: 16,
-	starTargets: [
-		{ stars: 3, minTimeLeft: 62.5, maxDamage: 1, reward: 96 },
-		{ stars: 2, minTimeLeft: 59, maxDamage: 2, reward: 64 },
-		{ stars: 1, minTimeLeft: 0, maxDamage: 3, reward: 40 },
-	],
 } as const;
 
 function clamp(value: number, low: number, high: number): number {
@@ -54,20 +109,33 @@ export function sanitizeControl(value: number): number {
 	return clamp(value, -1, 1);
 }
 
-export function newRun(now: number): Run {
-	return { phase: "toPickup", startedAt: now, damage: 0, stars: 0, reward: 0 };
+export function newRun(now: number, runNumber = 0): Run {
+	return {
+		phase: "toPickup",
+		routeId: missionForRunNumber(runNumber).id,
+		startedAt: now,
+		damage: 0,
+		stars: 0,
+		reward: 0,
+	};
 }
 
 export function timeLeft(run: Run, now: number): number {
 	const effectiveNow = run.finishedAt ?? now;
-	return max(0, ParcelHopConfig.timeLimit - max(0, effectiveNow - run.startedAt));
+	const route = missionForRoute(run.routeId);
+	return max(0, route.timeLimit - max(0, effectiveNow - run.startedAt));
 }
 
-export function starsFor(remaining: number, damage: number): { stars: number; reward: number } {
-	for (const target of ParcelHopConfig.starTargets) {
-		if (remaining >= target.minTimeLeft && damage <= target.maxDamage) {
-			return { stars: target.stars, reward: target.reward };
-		}
+export function starsFor(remaining: number, damage: number, routeId: RouteId = "boardwalk"): { stars: number; reward: number } {
+	const route = missionForRoute(routeId);
+	if (damage <= 1 && remaining >= route.timeLimit * 0.78) {
+		return { stars: 3, reward: 96 };
+	}
+	if (damage <= 2 && remaining >= route.timeLimit * 0.7375) {
+		return { stars: 2, reward: 64 };
+	}
+	if (damage <= route.maxDamage) {
+		return { stars: 1, reward: 40 };
 	}
 	return { stars: 0, reward: 0 };
 }
@@ -77,7 +145,7 @@ export function addDamage(run: Run, now: number): Run {
 		return run;
 	}
 	const damage = run.damage + 1;
-	return damage > ParcelHopConfig.maxDamage
+	return damage > missionForRoute(run.routeId).maxDamage
 		? { ...run, phase: "failed", damage, reason: "damage_limit", finishedAt: now }
 		: { ...run, damage };
 }
@@ -101,19 +169,24 @@ export function advance(run: Run, now: number, from: Point, to: Point): Run {
 	if (timeLeft(run, now) <= 0) {
 		return { ...run, phase: "failed", reason: "time_limit", finishedAt: now };
 	}
-	if (run.phase === "toPickup" && crosses(from, to, ParcelHopConfig.pickup, ParcelHopConfig.pickupRadius)) {
+	const route = missionForRoute(run.routeId);
+	if (run.phase === "toPickup" && crosses(from, to, route.pickup, route.pickupRadius)) {
 		return { ...run, phase: "toDropoff" };
 	}
-	if (run.phase === "toDropoff" && crosses(from, to, ParcelHopConfig.dropoff, ParcelHopConfig.dropoffRadius)) {
-		const result = starsFor(timeLeft(run, now), run.damage);
+	if (run.phase === "toDropoff" && crosses(from, to, route.dropoff, route.dropoffRadius)) {
+		const result = starsFor(timeLeft(run, now), run.damage, run.routeId);
 		return { ...run, phase: "complete", ...result, finishedAt: now };
 	}
 	return run;
 }
 
 export function status(run: Run | undefined, now: number): RunStatus {
+	const route = missionForRoute(run?.routeId ?? "boardwalk");
 	return {
 		phase: run?.phase ?? "ready",
+		routeId: route.id,
+		routeTitle: route.title,
+		timeLimit: route.timeLimit,
 		timeLeft: run ? timeLeft(run, now) : ParcelHopConfig.timeLimit,
 		damage: run?.damage ?? 0,
 		stars: run?.stars ?? 0,

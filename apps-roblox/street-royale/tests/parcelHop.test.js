@@ -2,6 +2,7 @@ import {
 	addDamage,
 	advance,
 	newRun,
+	missionForRunNumber,
 	ParcelHopConfig,
 	sanitizeControl,
 	starsFor,
@@ -63,5 +64,26 @@ describe("Parcel Hop rules", () => {
 		const secondPlayer = newRun(0);
 		expect(firstPlayer.damage).toBe(1);
 		expect(secondPlayer.damage).toBe(0);
+	});
+
+	test("cycles replay routes with distinct lanes and timers", () => {
+		const first = newRun(100, 0);
+		const second = newRun(200, 1);
+		const third = newRun(300, 2);
+		const fourth = newRun(400, 3);
+		expect(first.routeId).toBe("boardwalk");
+		expect(second.routeId).toBe("marina");
+		expect(third.routeId).toBe("pier");
+		expect(fourth.routeId).toBe(first.routeId);
+		expect(missionForRunNumber(1).timeLimit).toBe(78);
+		expect(missionForRunNumber(2).timeLimit).toBe(74);
+	});
+
+	test("evaluates the selected route's pickup and delivery gates", () => {
+		const routeRun = newRun(100, 1);
+		const pickup = advance(routeRun, 102, { x: 20, z: 25 }, { x: 20, z: 0 });
+		const delivery = advance(pickup, 106, { x: 20, z: 0 }, { x: -20, z: -160 });
+		expect(pickup.phase).toBe("toDropoff");
+		expect(delivery.phase).toBe("complete");
 	});
 });

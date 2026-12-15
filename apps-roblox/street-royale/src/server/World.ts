@@ -1,9 +1,9 @@
-import { ParcelHopConfig, type Point, type RunPhase } from "../shared/ParcelHop";
+import { MissionRoutes, ParcelHopConfig, type Point, type RouteId, type RunPhase } from "../shared/ParcelHop";
 import { createMarker, showMarker } from "./MissionMarker";
 import { buildDistrictBuildings } from "./WorldBuildings";
 import { applyCoastalLighting, buildStreetscape } from "./WorldStreetscape";
 import { createVehicle } from "./WorldVehicle";
-import type { Obstacle, WorldState } from "./WorldTypes";
+import type { Obstacle, WorldMarker, WorldState } from "./WorldTypes";
 
 export type { Obstacle, WorldState } from "./WorldTypes";
 
@@ -18,17 +18,30 @@ export function buildCell(slot: number, userId: number): WorldState {
 	buildStreetscape(cell, origin);
 	buildDistrictBuildings(cell, origin, obstacles);
 	obstacles.push({ x: 0, z: -163, halfX: 22, halfZ: 1.5 });
-	const pickupMarker = createMarker(cell, origin, "Pickup", ParcelHopConfig.pickup.z, "PARCEL PICKUP", Color3.fromRGB(255, 190, 67));
-	const dropoffMarker = createMarker(cell, origin, "Dropoff", ParcelHopConfig.dropoff.z, "DELIVER PARCEL", Color3.fromRGB(72, 230, 175));
-	const { car, seat } = createVehicle(cell, origin);
-	const world = { cell, origin, car, seat, obstacles, pickupMarker, dropoffMarker };
-	setObjective(world, "ready");
+	const pickupMarkers = new Map<RouteId, WorldMarker>();
+	const dropoffMarkers = new Map<RouteId, WorldMarker>();
+	for (const route of MissionRoutes) {
+		const routeName = route.id;
+		pickupMarkers.set(routeName, createMarker(cell, origin, `Pickup_${routeName}`, route, route.pickup, `${route.title}  /  PICKUP`, Color3.fromRGB(255, 190, 67)));
+		dropoffMarkers.set(routeName, createMarker(cell, origin, `Dropoff_${routeName}`, route, route.dropoff, `${route.title}  /  DELIVERY`, Color3.fromRGB(72, 230, 175)));
+	}
+	const { car, seat, wheels } = createVehicle(cell, origin);
+	const world = { cell, origin, car, seat, wheels, obstacles, pickupMarkers, dropoffMarkers };
+	setObjective(world, "ready", MissionRoutes[0].id);
 	return world;
 }
 
-export function moveCar(world: WorldState, position: Point, yaw: number): void {
-	const target = new CFrame(world.origin.X + position.x, 2.5, world.origin.Z + position.z).mul(CFrame.Angles(0, yaw, 0));
+export function moveCar(world: WorldState, position: Point, yaw: number, wheelSpin = 0, steer = 0, speed = 0): void {
+	const roll = -steer * math.min(1, math.abs(speed) / 23) * 0.055;
+	const target = new CFrame(world.origin.X + position.x, 2.5, world.origin.Z + position.z).mul(CFrame.Angles(0, yaw, roll));
 	world.car.PivotTo(target);
+	for (const wheel of world.wheels) {
+		const steeringAngle = wheel.front ? steer * 0.24 : 0;
+		const wheelCFrame = target.mul(new CFrame(wheel.x, -0.45, wheel.z)).mul(CFrame.Angles(wheelSpin, steeringAngle, 0));
+		for (const part of wheel.parts) {
+			part.part.CFrame = wheelCFrame.mul(new CFrame(part.xOffset, 0, 0));
+		}
+	}
 }
 
 export function collides(world: WorldState, position: Point, halfWidth: number, halfLength: number): boolean {
@@ -46,9 +59,13 @@ export function collides(world: WorldState, position: Point, halfWidth: number, 
 	return false;
 }
 
-export function setObjective(world: WorldState, phase: RunPhase): void {
-	showMarker(world.pickupMarker, phase === "toPickup");
-	showMarker(world.dropoffMarker, phase === "toDropoff");
+export function setObjective(world: WorldState, phase: RunPhase, routeId: RouteId): void {
+	for (const [id, marker] of world.pickupMarkers) {
+		showMarker(marker, phase === "toPickup" && id === routeId);
+	}
+	for (const [id, marker] of world.dropoffMarkers) {
+		showMarker(marker, phase === "toDropoff" && id === routeId);
+	}
 }
 
 export function sitPlayer(world: WorldState, character: Model): void {
