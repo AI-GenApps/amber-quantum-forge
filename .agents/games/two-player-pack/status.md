@@ -23,11 +23,11 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 20 | quick-shot | Quick Shot | 6 | AS | smoke passed |
 | 21 | flip-runner | Flip Runner | 6 | RP | smoke passed |
 | 23 | dart-board | Dart Board | 7 | AS | smoke passed |
-| 24 | court-hop | Court Hop | 8 | RP | todo |
+| 24 | court-hop | Court Hop | 8 | RP | rules written |
 | 25 | cannon-duel | Cannon Duel | 1 | AS | smoke passed |
 | 26 | backgammon | Backgammon | 3 | CD | smoke passed |
 | 27 | flick-soccer | Flick Soccer | 10 | AS | todo |
-| 29 | spinner-bowl | Spinner Bowl | 8 | RP | todo |
+| 29 | spinner-bowl | Spinner Bowl | 8 | RP | rules written |
 | 30 | knife-toss | Knife Toss | 6 | RT | smoke passed |
 | 31 | tug-of-war | Tug of War | 1 | RT | smoke passed |
 | 33 | tic-tac-toe | Tic Tac Toe | 1 | GT | smoke passed |
@@ -38,20 +38,20 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 38 | spot-kicks | Spot Kicks | 6 | AS | smoke passed |
 | 39 | circuit-cars | Circuit Cars | 10 | RP | todo |
 | 40 | tank-duel | Tank Duel | 9 | RP | todo |
-| 41 | shield-fleet | Shield Fleet | 8 | RP | todo |
+| 41 | shield-fleet | Shield Fleet | 8 | RP | rules written |
 | 42 | sushi-snatch | Sushi Snatch | 4 | RT | smoke passed |
 | 43 | mole-pop | Mole Pop | 4 | RT | smoke passed |
 | 44 | bamboo-slice | Bamboo Slice | 7 | AS | smoke passed |
 | 45 | checkers | Checkers | 2 | GT | smoke passed |
-| 46 | crab-volley | Crab Volley | 8 | RP | todo |
+| 46 | crab-volley | Crab Volley | 8 | RP | rules written |
 | 47 | gem-snatch | Gem Snatch | 4 | RT | smoke passed |
 | 48 | cop-and-robber | Cop and Robber | 9 | RP | todo |
 | 49 | rocket-barrage | Rocket Barrage | 7 | AS | smoke passed |
 | 50 | bow-rush | Bow Rush | 6 | RT | smoke passed |
 | 51 | frog-flies | Frog Flies | 9 | RP | todo |
 | 52 | beetle-ball | Beetle Ball | 9 | RP | todo |
-| 53 | crown-chase | Crown Chase | 8 | RP | todo |
-| 54 | fish-dash | Fish Dash | 8 | RP | todo |
+| 53 | crown-chase | Crown Chase | 8 | RP | rules written |
+| 54 | fish-dash | Fish Dash | 8 | RP | rules written |
 | 55 | bubble-nim | Bubble Nim | 2 | GT | smoke passed |
 | 56 | quick-math | Quick Math | 1 | RT | smoke passed |
 | 57 | timber-tap | Timber Tap | 5 | RT | smoke passed |
@@ -60,9 +60,9 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 60 | bag-toss | Bag Toss | 7 | AS | smoke passed |
 | 61 | block-hop | Block Hop | 5 | RT | smoke passed |
 | 62 | rag-kick | Rag Kick | 10 | RP | todo |
-| 63 | cracking-ice | Cracking Ice | 8 | RP | todo |
+| 63 | cracking-ice | Cracking Ice | 8 | RP | rules written |
 | 64 | dot-bloom | Dot Bloom | 2 | GT | smoke passed |
-| 65 | cab-dash | Cab Dash | 8 | RP | todo |
+| 65 | cab-dash | Cab Dash | 8 | RP | rules written |
 | 66 | flip-wrestle | Flip Wrestle | 10 | RP | todo |
 | 67 | snakes-ladders | Snakes & Ladders | 1 | CD | smoke passed |
 | 68 | sling-puck | Sling Puck | 7 | AS | smoke passed |
@@ -84,7 +84,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 85 | flow-hoops | Flow Hoops | 9 | RP | todo |
 | 86 | carrom | Carrom | 10 | AS | todo |
 | 87 | hoop-flap | Hoop Flap | 5 | RT | smoke passed |
-| 88 | spike-grid | Spike Grid | 8 | RP | todo |
+| 88 | spike-grid | Spike Grid | 8 | RP | rules written |
 | 89 | dice-sheet-2 | Dice Sheet 2 | 3 | CD | smoke passed |
 | 90 | reversi | Reversi | 2 | GT | smoke passed |
 | 91 | road-dodge | Road Dodge | 5 | RT | smoke passed |
@@ -101,14 +101,14 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 104 | bumper-arena | Bumper Arena | 9 | RP | todo |
 | 105 | cash-grab | Cash Grab | 4 | RT | smoke passed |
 | 106 | pinball-duel | Pinball Duel | 10 | RP | todo |
-| 107 | star-catcher | Star Catcher | 8 | RP | todo |
+| 107 | star-catcher | Star Catcher | 8 | RP | rules written |
 | 108 | mini-soccer | Mini Soccer | 10 | RP | todo |
 | 109 | beat-match | Beat Match | 6 | RT | smoke passed |
 | 110 | fruit-slash | Fruit Slash | 4 | RT | smoke passed |
 | 111 | beach-ball | Beach Ball | 9 | RP | todo |
 | 112 | hoops-duel | Hoops Duel | 10 | RP | todo |
 | 113 | blade-toss | Blade Toss | 10 | RP | todo |
-| 115 | ice-waddle | Ice Waddle | 8 | RP | todo |
+| 115 | ice-waddle | Ice Waddle | 8 | RP | rules written |
 
 ## Batch 1 detail (B4, 2026-12-14)
 
