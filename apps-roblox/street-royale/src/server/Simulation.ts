@@ -24,6 +24,8 @@ export type PlayerState = {
 	input: { throttle: number; steer: number };
 	lastCollisionAt: number;
 	lastInputAt: number;
+	lastReadyAt: number;
+	lastStartAt: number;
 	lastStatusAt: number;
 	characterConnection?: RBXScriptConnection;
 };

@@ -24,6 +24,7 @@ To open the project in Roblox Studio, run `bun run serve` and connect with the R
 
 ## Release checklist
 
+- [ ] Set the Roblox place maximum to one player per server at launch. Each player creates a city cell and car, so multiple players increase scene replication and server setup work. The server currently hard-caps cell allocation at 32 slots; verify server performance and streaming behavior in Studio before raising the launch player count.
 - [ ] Import the generated place into the intended Roblox experience and verify ownership, place settings, player count, title, description, icon, and thumbnail.
 - [ ] Play through all three routes in Studio on desktop and on a small phone; verify safe-area placement, simultaneous steering and throttle, wheel motion, route gates, collision feedback, and reward feedback.
 - [ ] Test two or more players in one server and confirm their cells, routes, coins, and HUDs remain isolated.

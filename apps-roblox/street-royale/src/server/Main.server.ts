@@ -7,6 +7,9 @@ const ReplicatedStorage = game.GetService("ReplicatedStorage");
 const RunService = game.GetService("RunService");
 const statusInterval = 0.25;
 const inputInterval = 0.025;
+const readyInterval = 2;
+const startInterval = 0.75;
+const initialActionTime = -1_000_000_000;
 const states = new Map<Player, PlayerState>();
 
 const oldRemotes = ReplicatedStorage.FindFirstChild("StreetRoyaleRemotes");
@@ -75,6 +78,8 @@ function addPlayer(player: Player): void {
 		input: { throttle: 0, steer: 0 },
 		lastCollisionAt: -1_000_000_000,
 		lastInputAt: 0,
+		lastReadyAt: initialActionTime,
+		lastStartAt: initialActionTime,
 		lastStatusAt: 0,
 	};
 	states.set(player, state);
@@ -96,12 +101,20 @@ inputRemote.OnServerEvent.Connect((player, action, throttle, steer) => {
 	if (!state || !typeIs(action, "string")) {
 		return;
 	}
+	const now = os.clock();
 	if (action === "ready") {
+		if (now - state.lastReadyAt < readyInterval) {
+			return;
+		}
+		state.lastReadyAt = now;
 		sendStatus(player, state);
 		return;
 	}
-	const now = os.clock();
 	if (action === "start") {
+		if (now - state.lastStartAt < startInterval) {
+			return;
+		}
+		state.lastStartAt = now;
 		if (state.run && (state.run.phase === "toPickup" || state.run.phase === "toDropoff")) {
 			return;
 		}
