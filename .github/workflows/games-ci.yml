@@ -17,7 +17,9 @@ on:
       - "packages/db/**"
       - ".github/workflows/**"
   pull_request:
-    branches: [main]
+    # The epic 33 PRs are stacked: each targets the previous branch, not main, so they need the
+    # second pattern or the Postgres, rules and Flutter suites never run on them.
+    branches: [main, "feat/match-service/**"]
     paths:
       - "apps-native/games/**"
       - "apps/web/**"

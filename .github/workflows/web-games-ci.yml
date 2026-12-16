@@ -57,7 +57,9 @@ on:
       - "package.json"
       - ".github/workflows/web-games-ci.yml"
   pull_request:
-    branches: [main]
+    # The epic 33 PRs are stacked: each targets the previous branch, not main, so they need the
+    # second pattern or the Postgres, rules and Flutter suites never run on them.
+    branches: [main, "feat/match-service/**"]
     paths:
       - "apps-games/web-kit/**"
       - "apps-games/lantern-loops/**"
