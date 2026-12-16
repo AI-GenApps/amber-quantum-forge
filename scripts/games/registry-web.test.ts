@@ -131,6 +131,8 @@ const NEW_WEB_GAMES = [
     appId: "app.w3dev.crowdcannon",
     // Web only: epic 32 ships no Capacitor project.
     capacitor: false,
+  },
+  {
     id: "two_player",
     slug: "two-player",
     title: "Duo Arcade (working title)",
@@ -143,7 +145,7 @@ const NEW_WEB_GAMES = [
 
 const WEB_GAME_COUNT = NEW_WEB_GAMES.length + 1;
 
-test("city_drive and the fourteen web-games-kit games are the only web-engine games", () => {
+test("city_drive and the fifteen web-games-kit games are the only web-engine games", () => {
   expect(webGames().map((game) => game.id)).toEqual([
     "city_drive",
     ...NEW_WEB_GAMES.map((game) => game.id),
@@ -331,7 +333,7 @@ test("device and native commands refuse the web game with a clear message", () =
   expect(metadata.out).toContain("city_drive uses the web engine");
 });
 
-test("games:list shows an engine column for all twenty-one games", () => {
+test("games:list shows an engine column for all twenty-two games", () => {
   const result = cli(["list"]);
   expect(result.code).toBe(0);
   const rows = result.out.trim().split("\n");

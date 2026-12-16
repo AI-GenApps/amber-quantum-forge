@@ -1,5 +1,5 @@
-import { WEB_ARCADE_GAME_REGISTRY } from "./registry-games-web";
 import { TWO_PLAYER_REGISTRATION } from "./registry-games-two-player";
+import { WEB_ARCADE_GAME_REGISTRY } from "./registry-games-web";
 import {
   capabilities,
   type GameRegistration,
