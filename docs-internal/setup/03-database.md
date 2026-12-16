@@ -43,10 +43,19 @@ bun run db:studio     # opens Drizzle Studio in browser
 
 ## Schema location
 
-Start at `packages/db/src/schema.ts`. Game-specific definitions include `schema-arcade.ts`, `schema-chess.ts` and `schema-solitaire.ts` in the same directory.
+Start at `packages/db/src/schema.ts`. Game-specific definitions include `schema-arcade.ts`, `schema-chess.ts`, `schema-match.ts` (shared match service) and `schema-solitaire.ts` in the same directory.
 
 Tables:
 - `users` — application users
 - `auth` — Firebase auth links
 - `device_registrations` — push notification tokens
 - `app_config` — freeform JSONB key-value config store
+
+## Shared match service (migration 0018)
+
+`0018_match_service.sql` adds `match_deadlines`, `match_telemetry`, `relay_heartbeats`, `match_request_nonces` and the generic `match_*` game tables. It is hand-extended after generation, so keep these parts when regenerating:
+
+- Before the partial unique index `ludo_matchmaking_tickets_searching_subject_unique` exists, the migration cancels all but each player's newest `searching` Ludo ticket (otherwise the index cannot be created).
+- A trigger on `match_deadlines` calls `pg_notify('match_deadline', game_id || ':' || subject_id)` on every insert and update; the relay scheduler listens on that channel.
+
+Apply it like any other migration (`bun run --cwd packages/db db:migrate`) before deploying API code that registers match adapters. No game registers a match adapter yet, so the sweep does nothing until one does; only the daily prune cron touches the new tables and answers 500 (harmless) until the migration is applied.
