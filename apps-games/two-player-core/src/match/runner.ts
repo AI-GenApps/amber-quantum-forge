@@ -236,6 +236,8 @@ export const createMatchRunner = <S, A, V>(
       botReadyAt = tick + 1;
     },
     rematch() {
+      // A second tap on the Rematch button lands after the match already restarted: ignore it.
+      if (match.phase !== "match-end") return;
       dispatch({ type: "rematch" });
     },
     quit() {

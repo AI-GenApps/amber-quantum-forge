@@ -159,6 +159,10 @@ describe("match runner: turn-based friend match", () => {
     expect(runner.state().match.phase).toBe("match-end");
     runner.rematch();
     expect(runner.state().match.phase).toBe("countdown");
+    // A double tap is a no-op rather than a throw.
+    expect(() => runner.rematch()).not.toThrow();
+    expect(runner.state().match.phase).toBe("countdown");
+    expect(runner.state().match.matches).toBe(1);
     expect(runner.state().match.scores).toEqual({ p1: 0, p2: 0 });
     expect(runner.state().game?.left).toBe(7);
     runner.quit();
