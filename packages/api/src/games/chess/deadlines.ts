@@ -102,7 +102,7 @@ export function chessBotFillReadyAtMs(ticket: TicketFields, policy: BotFillPolic
  * think), seeded by match and ply so a retried request reproduces it. Never above half of the
  * bot's remaining clock, so thinking never flags it.
  */
-export function botThinkMs(match: ChessMatchRecord): number {
+function botThinkMs(match: ChessMatchRecord): number {
   const ply = plyOf(match);
   const botMs = match.botColor === "white" ? match.whiteMs : match.blackMs;
   const timed = match.baseSeconds > 0 && ply >= 2;

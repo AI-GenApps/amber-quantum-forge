@@ -10,7 +10,7 @@ import type { ChessBotPersona, ChessColor, ChessMatchRecord } from "./contracts"
 const CHESS_AVATAR_IDS = ["default"] as const;
 
 /** How far the persona's display rating may sit from the human's. */
-export const BOT_RATING_SPREAD = 60;
+const BOT_RATING_SPREAD = 60;
 
 /**
  * The uid stored for a bot seat: 28 hex characters derived from the match and colour. It has the
@@ -49,15 +49,6 @@ export const hasBot = (match: Pick<ChessMatchRecord, "botColor">): boolean =>
 /** Whether `color` is the bot's seat. */
 export const isBotColor = (match: Pick<ChessMatchRecord, "botColor">, color: ChessColor): boolean =>
   match.botColor === color;
-
-/** Whether `uid` is the bot's seat of `match`. */
-export function isBotUid(
-  match: Pick<ChessMatchRecord, "botColor" | "whiteUid" | "blackUid">,
-  uid: string,
-): boolean {
-  if (match.botColor === null) return false;
-  return (match.botColor === "white" ? match.whiteUid : match.blackUid) === uid;
-}
 
 /** The opaque id a relay token carries for `uid`'s seat in `matchId` (never the uid itself). */
 export function seatPublicId(matchId: string, color: ChessColor): string {

@@ -156,8 +156,3 @@ export function chooseBotMove(
   }
   return fallback();
 }
-
-/** Test seam: forgets the shared engine instance. */
-export function resetBotEngine(): void {
-  searcher = null;
-}

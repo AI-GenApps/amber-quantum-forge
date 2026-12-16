@@ -248,7 +248,7 @@ const markMatched = async (
  * and rated flag, ratings within the larger of the two widening windows.
  * Returns the (possibly matched) ticket.
  */
-export const tryPair = async (
+const tryPair = async (
   tx: ChessTx,
   ctx: OpCtx,
   env: LobbyEnv,
