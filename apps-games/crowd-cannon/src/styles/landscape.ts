@@ -9,7 +9,8 @@
  * width under 760 px: a phone on its side in a portal) shrinks the panels so the arena keeps its size.
  */
 const LANDSCAPE = "(min-aspect-ratio: 6/5)";
-const XL = `${LANDSCAPE} and (min-width: 1500px) and (min-height: 860px)`;
+// 1920x1080, and an iPad Pro on its side (1366x1024).
+const XL = `${LANDSCAPE} and (min-width: 1500px) and (min-height: 860px), ${LANDSCAPE} and (min-width: 1300px) and (min-height: 960px)`;
 const COMPACT = `${LANDSCAPE} and (max-height: 559px), ${LANDSCAPE} and (max-width: 759px)`;
 
 /** The menu backdrop (key art) as a CSS value, or `none` when the file is missing. */
@@ -20,6 +21,7 @@ export const landscapeCss = (menuArt: string | null): string => `
   html { background: #0a0d26; }
   body { background: transparent; }
   body::before { content: ""; position: fixed; inset: -24px; z-index: -1; pointer-events: none; background: radial-gradient(ellipse 80% 80% at 50% 45%, rgba(15, 18, 48, 0.55), rgba(7, 9, 32, 0.92)), ${menuArt ? `url("${menuArt}") center / cover no-repeat` : "none"}; filter: blur(10px) saturate(1.1); }
+  body:has(.cc-battle)::before { display: none; }
   .wg-screen { background: transparent; }
   .cc-page { --cc-col: 1056px; background: linear-gradient(90deg, transparent calc(50% - var(--cc-col) / 2 - 56px), rgba(10, 13, 38, 0.66) calc(50% - var(--cc-col) / 2), rgba(10, 13, 38, 0.66) calc(50% + var(--cc-col) / 2), transparent calc(50% + var(--cc-col) / 2 + 56px)) local; }
   .cc-page > * { max-width: 980px; }
@@ -41,6 +43,7 @@ export const landscapeCss = (menuArt: string | null): string => `
   .cc-hud-bottom { grid-column: 3; grid-row: 1; align-self: end; justify-self: start; flex-direction: column; align-items: stretch; justify-content: flex-end; gap: 10px; }
   .cc-battle[data-lefty="true"] .cc-hud-top { grid-column: 3; justify-self: start; }
   .cc-battle[data-lefty="true"] .cc-hud-bottom { grid-column: 1; justify-self: end; flex-direction: column; }
+  .cc-hud-title span { overflow: visible; text-overflow: clip; white-space: normal; }
   .cc-crowd { text-align: center; min-width: 0; }
   .cc-crowd__n { font-size: 36px; }
   .cc-swap, .cc-champ { width: 100%; justify-content: center; }

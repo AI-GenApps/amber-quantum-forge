@@ -70,6 +70,8 @@ const SIZES = [
   { name: "1920x1080", width: 1920, height: 1080, panel: 300 },
   { name: "1280x720", width: 1280, height: 720, panel: 240 },
   { name: "1024x768", width: 1024, height: 768, panel: 240 },
+  // An iPad Pro on its side takes the xl tier too.
+  { name: "1366x1024", width: 1366, height: 1024, panel: 300 },
 ] as const;
 
 /** Arena x in units under `clientX`: the arena is letterboxed and centred in its host (portrait phones). */
@@ -260,5 +262,108 @@ test.describe("rotation and resizing", () => {
       await dragHornTo(page, 0.3);
       await dragHornTo(page, 0.7);
     }
+  });
+});
+
+test.describe("landscape: mouse hover", () => {
+  test.use({ viewport: { width: 1280, height: 720 } });
+
+  test("hovering over the side panels does not drag the horn; hovering over the arena aims it", async ({
+    page,
+  }) => {
+    await seedStorage(page, seedProfile({ onboarded: true }));
+    await page.goto("/?e2e&stress=1");
+    await waitArena(page);
+    const advance = (n: number): Promise<void> =>
+      page.evaluate(
+        (ticks) =>
+          (window as unknown as { __cc: { advance(n: number): void } }).__cc.advance(ticks),
+        n,
+      );
+    const cannon = async (): Promise<number> => (await summary(page))?.cannonX ?? -1;
+    const start = await cannon();
+    const bottom = await boxOf(page, ".cc-hud-bottom");
+    const top = await boxOf(page, ".cc-hud-top");
+    await page.mouse.move(bottom.x + bottom.width - 8, bottom.y + 10);
+    // One jump from panel to panel: a path across the arena would rightly aim.
+    await page.mouse.move(top.x + 10, top.y + top.height - 10);
+    await advance(80);
+    expect(Math.abs((await cannon()) - start)).toBeLessThan(5);
+    // Over the arena it aims, as before.
+    const arena = await boxOf(page, ".cc-arena");
+    await page.mouse.move(arena.x + arena.width * 0.2, arena.y + arena.height / 2);
+    await advance(80);
+    const aimed = await cannon();
+    expect(aimed).toBeLessThan(start - 100);
+    // Leaving for the panel keeps the horn where it was.
+    await page.mouse.move(bottom.x + 20, bottom.y + 12);
+    await advance(80);
+    expect(Math.abs((await cannon()) - aimed)).toBeLessThan(5);
+  });
+});
+
+test.describe("landscape: phone emulation, compact tier", () => {
+  test.use({
+    viewport: { width: 844, height: 390 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 3,
+  });
+
+  test("a phone on its side fits the HUD and a touch drag maps to the arena", async ({ page }) => {
+    await seedStorage(page, seedProfile({ onboarded: true }));
+    await page.goto("/?e2e&stress=1");
+    await waitArena(page);
+    expect(await noHorizontalScroll(page)).toBeLessThanOrEqual(0);
+    const arena = await boxOf(page, ".cc-arena-frame");
+    expect(arena.width / arena.height).toBeCloseTo(1000 / 1800, 1);
+    for (const selector of HUD_ELEMENTS) {
+      const box = await boxOf(page, selector);
+      expect(within(box, 844, 390), `${selector} on screen`).toBe(true);
+      expect(overlaps(box, arena), `${selector} clear of the arena`).toBe(false);
+    }
+    await expect(page.locator(".cc-hud-keys")).toBeHidden();
+    const host = await boxOf(page, ".cc-arena");
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (
+      type: "touchStart" | "touchMove" | "touchEnd",
+      x: number,
+      y: number,
+    ): Promise<unknown> =>
+      cdp.send("Input.dispatchTouchEvent", {
+        type,
+        touchPoints: type === "touchEnd" ? [] : [{ x, y }],
+      });
+    const y = host.y + host.height / 2;
+    for (const fraction of [0.2, 0.8]) {
+      const x = host.x + host.width * fraction;
+      await touch("touchStart", x - 20, y);
+      await touch("touchMove", x, y);
+      await touch("touchEnd", x, y);
+      await page.evaluate(() =>
+        (window as unknown as { __cc: { advance(n: number): void } }).__cc.advance(70),
+      );
+      const expected = arenaXOf(x, host);
+      expect(Math.abs(((await summary(page))?.cannonX ?? -1) - expected)).toBeLessThan(12);
+    }
+  });
+});
+
+test.describe("landscape: mid-size window", () => {
+  test.use({ viewport: { width: 760, height: 630 } });
+
+  test("the world name wraps instead of truncating, and the page backdrop is off during a battle", async ({
+    page,
+  }) => {
+    await seedStorage(page, seedProfile({ onboarded: true }));
+    await page.goto("/?e2e&stress=1");
+    await waitArena(page);
+    const fits = await page
+      .locator(".cc-hud-title span")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth && el.textContent === "Frostspire Crown");
+    expect(fits).toBe(true);
+    const display = await page.evaluate(() => getComputedStyle(document.body, "::before").display);
+    expect(display).toBe("none");
+    expect(await noHorizontalScroll(page)).toBeLessThanOrEqual(0);
   });
 });

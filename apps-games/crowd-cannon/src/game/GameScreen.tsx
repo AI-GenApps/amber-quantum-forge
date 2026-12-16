@@ -7,7 +7,7 @@ import { ArenaView } from "../arena/ArenaView";
 import type { ArenaConfig } from "../arena/types";
 import { backdropFile, imageUrl } from "../art/files";
 import { HudBottom, HudTop } from "./HudBars";
-import { keyAction } from "./input";
+import { keyAction, LANDSCAPE_QUERY, pointerAims } from "./input";
 import { PerfOverlay } from "./PerfOverlay";
 import { ResultSheet } from "./ResultSheet";
 import { useBattle } from "./useBattle";
@@ -56,10 +56,16 @@ export function GameScreen({ request }: { request: BattleRequest }) {
   const aimAt = (event: PointerEvent): void => {
     if (sheetRef.current) return;
     if ((event.target as Element | null)?.closest("button")) return;
-    if (event.pointerType !== "mouse" && event.buttons === 0 && event.type !== "pointerdown")
-      return;
     const arena = root.current?.querySelector(".cc-arena");
-    if (arena) session.input()?.pointerTo(event.clientX, arena.getBoundingClientRect());
+    if (!arena) return;
+    const aims = pointerAims({
+      pointerType: event.pointerType,
+      buttons: event.buttons,
+      type: event.type,
+      overArena: arena.contains(event.target as Node | null),
+      landscape: window.matchMedia?.(LANDSCAPE_QUERY).matches ?? false,
+    });
+    if (aims) session.input()?.pointerTo(event.clientX, arena.getBoundingClientRect());
   };
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the handlers read the session through refs

@@ -1,7 +1,7 @@
 import { IconButton, ProgressBar } from "@web-games/kit";
 import { Sprite } from "../art/Sprite";
 import { HeartIcon, PauseIcon, SwapIcon } from "../components/icons";
-import { championName, championReady, type HudState } from "./hud";
+import { championName, championReady, type HudState, keyHint } from "./hud";
 import type { Launch } from "./launch";
 import { worldName } from "./launch";
 
@@ -47,7 +47,7 @@ export function HudTop({ launch, hud, onPause }: HudTopProps) {
         <ProgressBar value={tower} label="Spire health" class="cc-tower-bar" />
       </div>
       <p class="cc-hud-keys" aria-hidden="true">
-        Move: arrows or A / D. Space calls the champion, S swaps the light, P pauses.
+        {keyHint(hud)}
       </p>
     </header>
   );
