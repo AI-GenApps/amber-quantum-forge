@@ -5,7 +5,7 @@ import { createPlaygamaPortal } from "./playgama";
 import type { Portal } from "./types";
 import { createYouTubePortal } from "./youtube";
 
-export type { BattleInfo, BattlePhase, Portal } from "./types";
+export type { BattlePhase, Portal } from "./types";
 
 /**
  * The portal this build was made for, or null in the default build (the Cloudflare site and the native

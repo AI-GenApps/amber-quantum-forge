@@ -22,14 +22,14 @@ bun test scripts/portals/portals.test.ts                                        
 cd apps-games/crowd-cannon && bunx playwright test -c src/portal/e2e/playwright.config.ts   # each ZIP in an iframe
 ```
 
-Wanted `package.json` entries (not added: the file belongs to the native-apps work):
+Wanted `package.json` entries (not added: the file belongs to the native-apps work). `knip.json` was changed here, see the last row:
 
 | Where | Script | Command |
 |---|---|---|
 | root | `games:portals` | `bun scripts/portals/package.ts` (use as `bun run games:portals build all`) |
 | root | `games:portals:test` | `bun test scripts/portals/portals.test.ts` |
 | `apps-games/crowd-cannon` | `e2e:portals` | `playwright test -c src/portal/e2e/playwright.config.ts` |
-| `knip.json`, workspace `apps-games/crowd-cannon` | entry | add `src/portal/e2e/**` and `vite/**` next to `e2e/**` (new files there are only reached by Playwright and Vite) |
+| `knip.json` | (done in this branch) | `scripts/portals/package.ts` is a root entry and `src/portal/e2e/*.ts` an entry of `apps-games/crowd-cannon`; `bun run knip:ci` passes. If the native-apps branch edits the same lines, keep both |
 
 ## Results (this build)
 

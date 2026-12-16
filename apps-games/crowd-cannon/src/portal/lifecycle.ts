@@ -1,7 +1,7 @@
 import type { Lifecycle } from "@web-games/kit";
 
 /** A lifecycle the portal drives by hand: pause and resume come from the SDK, never from the page. */
-export interface ManualLifecycle extends Lifecycle {
+interface ManualLifecycle extends Lifecycle {
   readonly paused: boolean;
   /** Set by the adapter; `flush` runs first when the game pauses, so progress is saved before the portal stops it. */
   setPaused(paused: boolean): void;

@@ -22,7 +22,7 @@ export interface YouTubePlayablesSdk {
 }
 
 /** The envelope's `gameId`, matching the shared kit's Playables storage. */
-export const YOUTUBE_GAME_ID = "crowd-cannon";
+const YOUTUBE_GAME_ID = "crowd-cannon";
 /** Cloud saves must be under 3 MiB. */
 const MAX_SAVE_BYTES = 3 * 1024 * 1024 - 1;
 

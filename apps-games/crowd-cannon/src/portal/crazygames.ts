@@ -35,7 +35,7 @@ const MAX_SAVE_BYTES = 1024 * 1024;
  * `init()` waits 7 seconds for CrazyGames on any other domain before it gives up. The game does not
  * wait that long: on the real site init takes a moment, and anywhere else the game just starts.
  */
-export const INIT_WAIT_MS = 4000;
+const INIT_WAIT_MS = 4000;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;

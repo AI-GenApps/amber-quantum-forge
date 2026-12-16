@@ -1,7 +1,7 @@
 import type { StorageAdapter } from "@web-games/kit";
 
 /** A portal's one save slot, as the SDK stores it. */
-export interface BundleBackend {
+interface BundleBackend {
   /** The stored text, or null when nothing is saved yet. Rejects when the portal cannot be read. */
   load(): Promise<string | null>;
   save(text: string): Promise<void>;
