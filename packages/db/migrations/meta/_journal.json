@@ -141,6 +141,13 @@
       "when": 1797449767388,
       "tag": "0019_ludo_persona",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797461800213,
+      "tag": "0020_chess_match_service",
+      "breakpoints": true
     }
   ]
 }
