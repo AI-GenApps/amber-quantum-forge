@@ -148,6 +148,15 @@ export const validateEntries = (portal: PortalId, entries: readonly BundleEntry[
     ) {
       errors.push(`must not ship: ${path} (no service worker, source maps or Finder files)`);
     }
+    // Hidden files and key material have no place in an upload: .git, .env, .DS_Store, *.pem, *.key.
+    if (
+      segments.some((segment) => segment.startsWith(".") && segment !== "." && segment !== "..")
+    ) {
+      errors.push(`hidden file or folder: ${path}`);
+    }
+    if (/\.(?:pem|key)$/i.test(path) || segments.some((segment) => /^\.env/i.test(segment))) {
+      errors.push(`secret or key file: ${path}`);
+    }
     if (!isTextFile(path)) continue;
     for (const reference of references(path, entry.content)) {
       try {
@@ -163,6 +172,10 @@ export const validateEntries = (portal: PortalId, entries: readonly BundleEntry[
         if (entry.content.includes(host)) errors.push(`${path} mentions ${host}`);
       }
       if (entry.content.includes("serviceWorker")) errors.push(`${path} uses a service worker`);
+      // YouTube Playables reviewers reject games that read the player's locale from the browser.
+      if (portal === "youtube" && entry.content.includes("navigator.language")) {
+        errors.push(`${path} reads navigator.language (YouTube Playables does not allow it)`);
+      }
     }
   }
   return { errors, warnings };

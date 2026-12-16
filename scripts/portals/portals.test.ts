@@ -46,6 +46,40 @@ describe("validateEntries", () => {
     });
   }
 
+  test("rejects hidden files and folders, key files and .env files", () => {
+    for (const path of [
+      ".env",
+      ".env.local",
+      "assets/.env.production",
+      ".git/config",
+      ".hidden/a.js",
+      "assets/.DS_Store",
+      "cert.pem",
+      "assets/private.key",
+      "assets/PRIVATE.KEY",
+    ]) {
+      const errors = validateEntries("itch", [...good("itch"), entry(path, "x")]).errors;
+      expect(errors.some((error) => error.includes(path))).toBe(true);
+    }
+    // Ordinary names that merely contain those words are fine.
+    const fine = validateEntries("itch", [
+      ...good("itch"),
+      entry("assets/keyboard.js", "export {};"),
+      entry("assets/env.js", "export {};"),
+    ]);
+    expect(fine.errors).toEqual([]);
+  });
+
+  test("fails the YouTube bundle when a script reads navigator.language, and only YouTube", () => {
+    const withLocale = (portal: (typeof PORTAL_IDS)[number]): string[] =>
+      validateEntries(portal, [
+        ...good(portal),
+        entry("assets/web.js", "x=navigator.language.split('-')"),
+      ]).errors;
+    expect(withLocale("youtube").join()).toContain("navigator.language");
+    expect(withLocale("itch")).toEqual([]);
+  });
+
   test("needs index.html at the root", () => {
     const bundle = good("itch").filter((e) => e.path !== "index.html");
     expect(validateEntries("itch", bundle).errors.join()).toContain(

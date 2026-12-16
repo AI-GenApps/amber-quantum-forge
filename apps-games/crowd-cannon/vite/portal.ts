@@ -47,13 +47,15 @@ const playgamaConfig = (): Plugin => ({
  * - no service worker (the offline plugin is simply not added);
  * - `VITE_*` variables are not exposed (`envPrefix`), so a backend URL or Firebase key in the shell
  *   environment cannot reach the bundle: portal builds are offline;
- * - the Firebase packages are replaced by an empty module;
+ * - the Firebase packages are replaced by an empty module, and `@capacitor/app` by a stub (its web
+ *   plugin chunk reads `navigator.language`, which YouTube Playables rejects);
  * - `import.meta.env.PORTAL` names the portal, which picks the one adapter that is compiled in.
  */
 export const portalViteConfig = (
   portal: PortalId,
 ): Pick<UserConfig, "base" | "envPrefix" | "define" | "resolve" | "plugins"> => {
   const stub = resolve(HERE, "empty.ts");
+  const capacitorApp = resolve(HERE, "capacitor-app.ts");
   return {
     base: "./",
     envPrefix: "GLIMMERHORN_PORTAL_UNUSED_",
@@ -62,6 +64,7 @@ export const portalViteConfig = (
       alias: [
         { find: /^firebase(\/.*)?$/, replacement: stub },
         { find: "@capacitor-firebase/authentication", replacement: stub },
+        { find: /^@capacitor\/app$/, replacement: capacitorApp },
       ],
     },
     plugins: [
