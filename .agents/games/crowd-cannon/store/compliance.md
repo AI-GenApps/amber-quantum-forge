@@ -78,7 +78,7 @@ Not collected (answer "No" by leaving unticked): approximate or precise location
 Government app: **No**. Financial features: **No**. Health apps: **No**. News app: **No**. COVID-19 contact tracing and status: **No**.
 
 ### 1.9 Store settings
-Category: Game > Casual. Tags: Arcade, Tower defense, Casual, Strategy, Single player. Contact: email, website `https://mobile-games-backend.vercel.app/glimmerhorn`. Free app; "Contains ads: No". Developer name ZyberStudio (W3 Dev organisation account). Play App Signing on; after the first upload add the **Play app signing SHA-1 and SHA-256** to the Firebase Android app, or Google sign-in fails in the store build.
+Category: Game > Action. Tags: Arcade, Tower defense, Action, Strategy, Single player. Contact: email, website `https://mobile-games-backend.vercel.app/glimmerhorn`. Free app; "Contains ads: No". Developer name ZyberStudio (W3 Dev organisation account). Play App Signing on; after the first upload add the **Play app signing SHA-1 and SHA-256** to the Firebase Android app, or Google sign-in fails in the store build.
 
 ---
 

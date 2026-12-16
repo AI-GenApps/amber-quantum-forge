@@ -114,7 +114,7 @@ Based on what the code does (see Legal pages). All of it is a draft for the owne
 
 ### Category, age, audience
 
-- **Google Play category:** Games > Casual (alternative: Action). **App Store:** Games, primary subcategory Action, secondary Casual. Tags: tower defence, arcade, offline.
+- **Google Play category:** Games > Action (owner decision 2026-12-17). **App Store:** Games, primary subcategory Action, secondary Casual. Tags: tower defence, arcade, offline.
 - **Price:** free, no ads, no in-app purchases (Play: "Contains ads: No"; App Store: no IAP).
 - **Target audience (Play):** 13 and over, not designed for children, so the Families policy does not apply (matches the privacy page).
 - **Apple age rating (new questionnaire):** Cartoon or Fantasy Violence: **Infrequent or Mild**; everything else None/No (no realistic violence, sexual content,

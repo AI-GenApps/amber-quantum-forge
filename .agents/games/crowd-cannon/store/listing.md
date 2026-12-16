@@ -112,8 +112,8 @@ Screenshots: `store/screenshots/appstore-6.9/` (1320x2868, required) and `store/
 | Short description | 80 | 79 / 80 | Slide the horn, multiply glims through gates and topple the Murk. Free, no ads. |
 | Full description | 4000 | 2843 / 4000 | see below |
 | App or game | | | Game |
-| Category | | | **Casual** (alternative: Action or Arcade; owner's call) |
-| Tags (pick up to 5 in the console) | | | Arcade, Tower defense, Casual, Strategy, Single player |
+| Category | | | **Action** (owner decision 2026-12-17) |
+| Tags (pick up to 5 in the console) | | | Arcade, Tower defense, Action, Strategy, Single player |
 | Contact email | | | `support@games.w3dev.app` (OPEN QUESTION) |
 | Website | | | `https://mobile-games-backend.vercel.app/glimmerhorn` |
 | Privacy policy | | | `https://mobile-games-backend.vercel.app/glimmerhorn/privacy` |
@@ -253,7 +253,7 @@ AI-generated art disclosure text:
 ```text
 AI disclosure (tick "Generative AI" for game assets, and describe it in the AI disclosure box):
 
-All of the game's artwork was generated with an AI image generator and then selected and placed by the developer. That covers the app icon, key art, the four world backdrops, the glims, Murk creatures and spires, the five champions, the cannon, gates, buildings and interface icons. No stock or downloaded images were used. All sound effects and music are synthesised in code with the Web Audio API, with no recorded samples or AI-generated audio. Parts of the code were written with AI assistance. The game's name, world, rules and levels are original.
+All of the game's artwork was generated with an AI image generator and then selected and placed by the developer. That covers the app icon, key art, the four world backdrops, the glims, Murk creatures and spires, the five champions, the cannon, gates, buildings and interface icons. No stock or downloaded images were used. All sound effects and music are synthesised in code with the Web Audio API, with no recorded samples or AI-generated audio. The game's name, world, rules and levels are original.
 ```
 
 Screenshots: `store/screenshots/itch/` (1280x720, 3 to 5; all 5 can be uploaded). Cover 630x500 is pending from Codex.
@@ -273,5 +273,5 @@ Genre: Arcade. Developer and publisher: ZyberStudio. Thumbnails (several aspect 
 
 1. **Support email.** `support@games.w3dev.app` is used on the legal pages and in every contact field above, and may not receive mail. Confirm it, or give a ZyberStudio address; the pages keep it in one constant (`apps/web/app/glimmerhorn/legal-page.tsx`) and this file lists it in three places.
 2. **Store name suffix.** "Gate Cannon" in the App Store and Play name is a descriptor I chose for search; the brand is just "Glimmerhorn". Use the bare name if you prefer.
-3. **Play category.** Casual (as `release-native.md`) or Action/Arcade to match the App Store primary category.
+3. **Play category.** Answered 2026-12-17: Action. Store name "Glimmerhorn: Gate Cannon" confirmed. AI disclosure: art only (and synthesised audio); do not mention AI-written code.
 4. **Name search.** Trademark and store-name search for "Glimmerhorn" is still open (Q1 in `open-questions.md`).
