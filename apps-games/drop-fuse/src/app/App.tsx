@@ -75,14 +75,15 @@ export function App({ env }: { readonly env: AppEnv }) {
   useEffect(() => {
     let cancelled = false;
     void (async () => {
+      await env.playgama?.initialize();
       await env.services.start();
-      // Cloud sync and the leaderboard queue run in the background; play never waits for them.
-      void env.online.start().catch(() => undefined);
+      if (!env.playgama) void env.online.start().catch(() => undefined);
       await env.prepare();
       if (cancelled) return;
       const { onboarded } = env.services.profile.get().app;
       env.router.reset(onboarded ? "home" : "onboarding");
       setReady(true);
+      void env.playgama?.markGameReady();
     })();
     return () => {
       cancelled = true;
@@ -96,7 +97,7 @@ export function App({ env }: { readonly env: AppEnv }) {
     const offPause = env.lifecycle.onPause(() => void env.audio.suspend());
     const offResume = env.lifecycle.onResume(() => {
       void env.audio.resume();
-      void env.online.resume().catch(() => undefined);
+      if (!env.playgama) void env.online.resume().catch(() => undefined);
     });
     const offUnlock = env.audio.installUnlock();
     return () => {

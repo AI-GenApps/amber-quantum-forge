@@ -1,16 +1,17 @@
 import type { FontFaceSpec } from "@web-games/kit";
 
-/** The two bundled families. Both are variable fonts, Latin subset, SIL OFL 1.1. */
+const FONT_BASE = `${import.meta.env.BASE_URL}fonts/`;
+
 export const FONT_FACES: readonly FontFaceSpec[] = [
   {
     family: "Fraunces",
-    src: "/fonts/fraunces/Fraunces-Variable.woff2",
+    src: `${FONT_BASE}fraunces/Fraunces-Variable.woff2`,
     weight: "100 900",
     display: "swap",
   },
   {
     family: "Nunito",
-    src: "/fonts/nunito/Nunito-Variable.woff2",
+    src: `${FONT_BASE}nunito/Nunito-Variable.woff2`,
     weight: "200 1000",
     display: "swap",
   },
@@ -33,13 +34,13 @@ export const FONT_CREDITS: readonly FontCredit[] = [
     role: "display",
     licence: "SIL Open Font License 1.1",
     url: "https://github.com/google/fonts/tree/main/ofl/fraunces",
-    licenceFile: "/fonts/fraunces/OFL.txt",
+    licenceFile: `${FONT_BASE}fraunces/OFL.txt`,
   },
   {
     family: "Nunito",
     role: "body",
     licence: "SIL Open Font License 1.1",
     url: "https://github.com/google/fonts/tree/main/ofl/nunito",
-    licenceFile: "/fonts/nunito/OFL.txt",
+    licenceFile: `${FONT_BASE}nunito/OFL.txt`,
   },
 ];

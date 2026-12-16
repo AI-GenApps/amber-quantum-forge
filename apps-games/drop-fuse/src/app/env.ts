@@ -3,6 +3,7 @@ import type {
   AudioManager,
   Haptics,
   Lifecycle,
+  PlaygamaRuntime,
   Router,
   ShareContent,
   ShareResult,
@@ -30,6 +31,7 @@ export interface AppEnv {
   /** Loads sounds and anything else that must be ready before the first screen. */
   prepare(): Promise<void>;
   version: string;
+  playgama?: PlaygamaRuntime | null;
 }
 
 export const AppContext = createContext<AppEnv | null>(null);
