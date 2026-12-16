@@ -4,7 +4,7 @@ import { useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { useSettings } from "../app/hooks";
 import { ScreenHeader } from "../components/ScreenHeader";
-import { accountNote } from "../copy/text";
+import { accountNote, type ResetCloud, resetNote } from "../copy/text";
 import { type SettingKey, setSetting } from "../save/actions";
 import { useGo } from "./nav";
 
@@ -22,8 +22,21 @@ export function SettingsScreen() {
   const settings = useSettings();
   const go = useGo();
   const [confirm, setConfirm] = useState(false);
+  const [eraseCloud, setEraseCloud] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const account = useSignalValue(online.account.state);
+  // "connected": a profile is signed in, so a cloud save exists and syncing will touch it.
+  const cloud: ResetCloud = !online.configured
+    ? "off"
+    : account.paused
+      ? "off"
+      : account.kind === null
+        ? "unknown"
+        : "connected";
+  const closeConfirm = () => {
+    setConfirm(false);
+    setEraseCloud(false);
+  };
   return (
     <Screen name="settings" class="cc-page">
       <ScreenHeader title="Settings" wallet={false} />
@@ -54,7 +67,7 @@ export function SettingsScreen() {
       {online.configured ? (
         <Card title="Account">
           <p class="cc-muted" data-testid="account-note">
-            {accountNote(account.kind, online.account.canSignIn)}
+            {accountNote(account.kind, online.account.canSignIn, account.paused)}
           </p>
           <div class="cc-stack">
             <SyncBadge online={online} />
@@ -72,25 +85,40 @@ export function SettingsScreen() {
           <AccountSheet online={online} open={accountOpen} onClose={() => setAccountOpen(false)} />
         </Card>
       ) : null}
-      <Modal open={confirm} title="Reset all progress?" onClose={() => setConfirm(false)}>
+      <Modal open={confirm} title="Reset all progress?" onClose={closeConfirm}>
         <p>Stars, coins, upgrades, champions and buildings on this device will be erased.</p>
         {online.configured ? (
-          <p class="cc-muted">
-            A cloud save is kept until you delete your account, so signing in again restores it.
-          </p>
+          <>
+            <p class="cc-muted" data-testid="reset-cloud-note">
+              {resetNote(cloud, eraseCloud)}
+            </p>
+            {cloud === "connected" ? (
+              <Toggle
+                label="Also erase my cloud save"
+                checked={eraseCloud}
+                onChange={setEraseCloud}
+              />
+            ) : null}
+          </>
         ) : null}
         <div class="cc-stack">
           <Button
             variant="danger"
             fullWidth
             onClick={() => {
-              setConfirm(false);
-              void services.reset().then(() => router.reset("onboarding"));
+              const wipeCloud = cloud === "connected" && eraseCloud;
+              closeConfirm();
+              void services.reset().then(() => {
+                router.reset("onboarding");
+                // Erasing the cloud copy is a choice; otherwise the next sync restores from it.
+                if (wipeCloud) void online.sync.replaceCloud();
+                else if (cloud !== "off") void online.sync.run();
+              });
             }}
           >
             Erase everything
           </Button>
-          <Button variant="secondary" fullWidth onClick={() => setConfirm(false)}>
+          <Button variant="secondary" fullWidth onClick={closeConfirm}>
             Keep playing
           </Button>
         </div>

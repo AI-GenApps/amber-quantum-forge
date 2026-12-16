@@ -37,6 +37,13 @@ export interface SyncService {
   run(): Promise<SyncState>;
   /** Settles a `conflict` status with the player's choice. */
   resolveConflict(choice: "local" | "server"): Promise<SyncState>;
+  /**
+   * The player chose to erase the cloud save too (a reset of this device with that box ticked):
+   * the next sync uploads the local save as it is, replacing the cloud copy instead of restoring
+   * from it. The choice is kept across reloads until an upload succeeds. Without this call a
+   * local save that is behind the cloud is never allowed to replace it.
+   */
+  replaceCloud(): Promise<SyncState>;
   /** Forgets what is known about the cloud copy (after sign out or deletion); the local save stays. */
   forget(): Promise<void>;
 }
@@ -44,10 +51,13 @@ export interface SyncService {
 export interface SyncDeps<Save extends VersionedSave> {
   readonly configured: boolean;
   readonly api: Pick<ArcadeApi, "getSave" | "putSave">;
-  readonly auth: Pick<Auth, "token" | "uid">;
+  /** `paused` is `Auth.paused`: while the cloud is off the status is "unavailable" and nothing is sent. */
+  readonly auth: Pick<Auth, "token" | "uid"> & Partial<Pick<Auth, "paused">>;
   readonly storage: StorageAdapter;
   /** Storage key of the bookkeeping (`onlineKeys(gameId).syncMeta`). */
   readonly metaKey: string;
+  /** Storage key of the "replace the cloud save" choice (`onlineKeys(gameId).syncForce`). */
+  readonly forceKey?: string;
   readonly adapter: SyncAdapter<Save>;
   readonly now: () => number;
 }
@@ -99,11 +109,25 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
   let flight: Promise<SyncState> | null = null;
   let rerun = false;
   let override: "local" | "server" | null = null;
+  /** Without a storage key the choice lives in memory only. */
+  let forceMemory = false;
 
   const patch = (change: Partial<SyncState>): void => state.set({ ...state.get(), ...change });
 
   const rememberMeta = async (uid: string, revision: number, digest: string): Promise<void> => {
     await deps.storage.set(deps.metaKey, JSON.stringify({ uid, revision, digest })).catch(() => {});
+  };
+
+  const readForce = async (): Promise<boolean> =>
+    deps.forceKey === undefined
+      ? forceMemory
+      : (await deps.storage.get(deps.forceKey).catch(() => null)) === "1";
+  const writeForce = async (value: boolean): Promise<void> => {
+    forceMemory = value;
+    if (deps.forceKey === undefined) return;
+    await (value ? deps.storage.set(deps.forceKey, "1") : deps.storage.remove(deps.forceKey)).catch(
+      () => undefined,
+    );
   };
 
   const synced = (): void =>
@@ -143,8 +167,19 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
     if (meta !== null && meta.uid !== uid) meta = null;
     let local = await adapter.load();
     let server = noCloudCopy(await deps.api.getSave());
+    // The player asked for the cloud save to be erased too: the local save goes up as it is.
+    const forced = await readForce();
 
     for (let attempt = 0; attempt < MAX_PASSES; attempt += 1) {
+      if (forced) {
+        const sent = await push(uid, local, server === null ? 0 : server.revision);
+        if (sent.ok) {
+          await writeForce(false);
+          return;
+        }
+        server = noCloudCopy(sent.server);
+        continue;
+      }
       if (server === null) {
         const sent = await push(uid, local, 0);
         if (sent.ok) return;
@@ -158,6 +193,19 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
       if (meta !== null && meta.revision === server.revision) {
         // The cloud has not moved since we last agreed: only our own changes need to go up.
         if (meta.digest === digest) return;
+        // The local save changed, but "changed" is not "grew": a reset or a fresh install leaves a
+        // save that is behind the cloud copy, and uploading it would erase the player's progress.
+        // So the game's merge still judges it: take the cloud copy when that is what it says.
+        const verdict = merge(local, theirs);
+        if (verdict.choice === "server") {
+          await adapter.store(theirs);
+          await rememberMeta(uid, server.revision, saveDigest(await adapter.load()));
+          return;
+        }
+        if (verdict.choice === "merged") {
+          await adapter.store(verdict.save);
+          local = verdict.save;
+        }
         const sent = await push(uid, local, server.revision);
         if (sent.ok) return;
         server = noCloudCopy(sent.server);
@@ -198,6 +246,7 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
 
   /** One reconcile, with every failure turned into a status. */
   const attempt = async (): Promise<void> => {
+    if (await isOff()) return;
     patch({ status: "syncing", errorCode: null, conflict: null });
     try {
       await pass();
@@ -214,6 +263,15 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
     } finally {
       override = null;
     }
+  };
+
+  /** The cloud is off (after sign out or deletion): there is nothing to sync until the player starts again. */
+  const isOff = async (): Promise<boolean> => {
+    if (deps.auth.paused === undefined || !(await deps.auth.paused().catch(() => false))) {
+      return false;
+    }
+    patch({ status: "unavailable", lastSyncedAtMs: null, errorCode: null, conflict: null });
+    return true;
   };
 
   const start = (): Promise<SyncState> => {
@@ -246,11 +304,21 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
       override = choice;
       return start();
     },
+    async replaceCloud() {
+      if (!deps.configured || (await isOff())) return state.get();
+      await writeForce(true);
+      return start();
+    },
     async forget() {
       override = null;
-      await deps.storage.remove(deps.metaKey).catch(() => undefined);
-      if (deps.configured)
+      await Promise.all([
+        deps.storage.remove(deps.metaKey).catch(() => undefined),
+        writeForce(false),
+      ]);
+      // After sign out or deletion the cloud is off ("unavailable"); otherwise it just starts over.
+      if (deps.configured && !(await isOff())) {
         patch({ status: "idle", lastSyncedAtMs: null, errorCode: null, conflict: null });
+      }
     },
   };
 };

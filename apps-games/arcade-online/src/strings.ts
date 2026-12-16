@@ -9,6 +9,10 @@ export const onlineStrings = defineStrings({
   "account.saveTitle": "Save your progress",
   "account.saveBody":
     "Sign in with Apple or Google to keep your progress and daily scores when you change device.",
+  "account.off":
+    "Cloud save is off on this device. Your progress stays here and nothing is uploaded.",
+  "account.turnOn": "Turn on cloud save",
+  "account.turnOnBody": "Starts a new guest account and uploads the progress on this device to it.",
   "account.apple": "Continue with Apple",
   "account.google": "Continue with Google",
   "account.addApple": "Also sign in with Apple",

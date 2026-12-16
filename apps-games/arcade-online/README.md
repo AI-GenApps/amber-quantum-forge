@@ -55,15 +55,23 @@ Mount `<AccountSheet online open onClose />`, `<LeaderboardView online date? />`
   (30 s doubling to 30 min) and on every start/resume flush. A refusal for good (`invalid_replay`,
   `date_out_of_window`, 4xx) drops it; offline, 5xx, 429 and 401 keep it. Results outside the
   submission window are dropped without a request.
+- **A local save that is behind the cloud never replaces it**: when the cloud has not moved since the
+  last agreement the sync still runs the game's merge on the changed local save (a reset or a fresh
+  install makes one), takes the cloud copy when the merge says `server` and uploads a `merged` result
+  instead of the raw local save. A game that wants a reset to erase the cloud save too calls
+  `online.sync.replaceCloud()` (kept across reloads until an upload succeeds).
 - **Account**: `signOut()` drops the API session, the stored account details, the sync revision and
   the queue and keeps the local save. `deleteAccount({ wipeLocal? })` calls `DELETE .../account`
   first (a 404 still finishes signing out), then does the same; the local save is only erased with
-  `wipeLocal`.
+  `wipeLocal`. Both also set the persisted `paused` flag: until the player calls
+  `account.startFresh()` ("Turn on cloud save", a new guest) or signs in, no guest is signed in on
+  its own, `auth.token()` fails with `cloud_off`, the sync status is `unavailable` and a reload
+  uploads nothing. `account.state.paused` tells the UI.
 
 ## Storage keys
 
 All under `arcade.<gameId>.online.`: `session`, `fake-uid`, `account-kind`, `account-providers`,
-`account-emails`, `sync-meta`, `daily-queue`.
+`account-emails`, `sync-meta`, `sync-force`, `paused`, `daily-queue`.
 
 ## Backend contract notes
 

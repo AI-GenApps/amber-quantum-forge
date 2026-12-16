@@ -133,16 +133,34 @@ export const resultLine = (won: boolean, stars: number): string =>
 /**
  * The line under "Account" in Settings. It says what the cloud save does for this account and, for a
  * guest, how to reach it from another device (or that this build cannot sign in), so it never
- * promises a sign-in the Account sheet cannot offer.
+ * promises a sign-in the Account sheet cannot offer. After sign out or deletion (`paused`) it says
+ * the cloud save is off, because nothing is uploaded until the player turns it on again.
  */
 export const accountNote = (
   kind: "guest" | "apple" | "google" | null,
   canSignIn: boolean,
+  paused = false,
 ): string => {
+  if (paused) {
+    return "Cloud save is off on this device. Your progress stays here and nothing is uploaded until you turn it on in Account.";
+  }
   if (kind === "apple" || kind === "google") {
     return "Your progress and daily score are saved to your account and follow you to any device you sign in on.";
   }
   return canSignIn
     ? "You are playing as a guest. Your progress is saved to the cloud, but only this device can reach it until you sign in with Apple or Google."
     : "You are playing as a guest. Your progress is saved to the cloud for this device only. Signing in is not available in this build.";
+};
+
+/** What "Reset progress" does to the cloud save, for the confirmation: never a promise it cannot keep. */
+export type ResetCloud = "off" | "connected" | "unknown";
+
+export const resetNote = (cloud: ResetCloud, eraseCloud: boolean): string => {
+  if (cloud === "off") {
+    return "Cloud save is off on this device, so only this device is affected.";
+  }
+  if (cloud === "unknown") return "A cloud save, if there is one, is not changed.";
+  return eraseCloud
+    ? "Your cloud save is erased too. It cannot be restored."
+    : "Your cloud save is not changed, so this device gets your stars and coins back from it the next time it syncs. Tick the box to erase the cloud save as well.";
 };
