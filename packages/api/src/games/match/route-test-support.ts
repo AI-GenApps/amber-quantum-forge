@@ -16,7 +16,7 @@ import { createMatchRoutes } from "./routes";
 
 /// Shared setup for the route tests: memory adapters, a fixed clock and a signing helper.
 
-export const HMAC_SECRET = "test-hmac-secret-0123456789";
+const HMAC_SECRET = "test-hmac-secret-0123456789";
 export const TOKEN_SECRET = "test-token-secret-0123456789";
 export const CRON_SECRET = "test-cron-secret";
 export const NOW = Date.parse("2026-12-16T12:00:00.000Z");

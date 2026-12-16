@@ -39,7 +39,7 @@ export interface RelayTransportOptions {
   nowMs?: () => number;
 }
 
-export const RELAY_PUBLISH_TIMEOUT_MS = 2_000;
+const RELAY_PUBLISH_TIMEOUT_MS = 2_000;
 
 function logPublishFailure(reason: string, error?: unknown): void {
   console.error(

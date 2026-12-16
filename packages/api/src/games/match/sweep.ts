@@ -7,9 +7,9 @@ export const SWEEP_OVERDUE_MS = 5_000;
 /** Most rows one sweep invocation advances. */
 export const SWEEP_BATCH_SIZE = 200;
 /** How long a claimed row stays hidden while its handler runs; it is retried afterwards. */
-export const SWEEP_LEASE_MS = 30_000;
+const SWEEP_LEASE_MS = 30_000;
 /** Stop claiming after this long so the invocation ends inside the function time limit. */
-export const SWEEP_BUDGET_MS = 40_000;
+const SWEEP_BUDGET_MS = 40_000;
 
 export interface SweepDependencies {
   registry: AdvanceRegistry;

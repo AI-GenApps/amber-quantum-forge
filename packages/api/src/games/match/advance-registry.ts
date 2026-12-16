@@ -36,7 +36,7 @@ export class AdvanceRegistry {
   }
 
   gameIds(): GameId[] {
-    return [...this.adapters.keys()];
+    return Array.from(this.adapters.keys());
   }
 }
 

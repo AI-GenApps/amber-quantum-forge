@@ -17,7 +17,7 @@ export {
   createLudoRoutes,
   type LudoRouteDependencies,
 } from "./ludo/routes";
-export { createConfiguredMatchRoutes } from "./match";
+export { createConfiguredMatchRoutes } from "./match/routes";
 export * from "./merge-relay/contracts";
 export { DrizzleMergeRelayStore } from "./merge-relay/drizzle-store";
 export { InMemoryMergeRelayStore } from "./merge-relay/memory-store";

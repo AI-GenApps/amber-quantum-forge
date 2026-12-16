@@ -19,7 +19,7 @@ function toRow(event: MatchTelemetryEvent): typeof matchTelemetry.$inferInsert {
   };
 }
 
-export function logTelemetryFailure(event: MatchTelemetryEvent, error: unknown): void {
+function logTelemetryFailure(event: MatchTelemetryEvent, error: unknown): void {
   console.error(
     JSON.stringify({
       event: "match_telemetry_write_failed",
