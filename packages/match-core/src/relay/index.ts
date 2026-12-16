@@ -44,7 +44,7 @@ export {
   type VerifyRequestOptions,
   verifyRequest,
 } from "./request-signing";
-export { parseRoomKey, roomKey } from "./room";
+export { isValidGameId, parseRoomKey, roomKey } from "./room";
 export {
   type RelayTokenClaims,
   type RelayTokenFailure,

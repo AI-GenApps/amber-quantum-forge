@@ -24,7 +24,7 @@ export async function hmacSign(secret: string, message: string): Promise<Uint8Ar
 export async function hmacVerify(
   secret: string,
   message: string,
-  signature: Uint8Array,
+  signature: Uint8Array<ArrayBuffer>,
 ): Promise<boolean> {
   const key = await importHmacKey(secret);
   return crypto.subtle.verify("HMAC", key, signature, utf8(message));
