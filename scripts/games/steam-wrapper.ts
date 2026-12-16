@@ -133,6 +133,13 @@ app.on("window-all-closed", () => {
 `;
 }
 
+/** Pinned desktop toolchain installed into the staged app directory before preview/package. */
+export const STEAM_TOOLCHAIN = {
+  electron: "45.7.0",
+  electronBuilder: "26.18.0",
+  steamworks: "^0.3.1",
+} as const;
+
 export function buildElectronPackageJson(config: SteamWrapperConfig) {
   return {
     name: `steam-${config.target.slug}`,
@@ -141,9 +148,15 @@ export function buildElectronPackageJson(config: SteamWrapperConfig) {
     description: config.target.subtitle,
     main: "main.cjs",
     author: "W3Dev",
-    optionalDependencies: {
-      "steamworks.js": "^0.3.1",
+    devDependencies: {
+      electron: STEAM_TOOLCHAIN.electron,
+      "electron-builder": STEAM_TOOLCHAIN.electronBuilder,
     },
+    optionalDependencies: {
+      "steamworks.js": STEAM_TOOLCHAIN.steamworks,
+    },
+    // Bun skips lifecycle scripts by default; electron's postinstall downloads its binary.
+    trustedDependencies: ["electron"],
   };
 }
 

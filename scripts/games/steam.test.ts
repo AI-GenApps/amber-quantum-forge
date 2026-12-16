@@ -3,7 +3,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { parseSteamArgs, validateWebBundle } from "./steam";
+import { assertSteamworksInstalled, parseSteamArgs, validateWebBundle } from "./steam";
 import {
   findSteamTarget,
   resolveDepotIds,
@@ -14,6 +14,7 @@ import { buildAppVdf, buildDepotVdf, writeSteamPipeFiles } from "./steam-vdf";
 import {
   buildElectronBuilderConfig,
   buildElectronPackageJson,
+  STEAM_TOOLCHAIN,
   writeSteamWrapperFiles,
 } from "./steam-wrapper";
 
@@ -158,5 +159,28 @@ test("validates staged Vite web bundles and rejects private or malformed files",
     await expect(validateWebBundle(webDir)).rejects.toThrow("unexpected file");
   } finally {
     await rm(webDir, { recursive: true, force: true });
+  }
+});
+
+test("generated wrapper package.json pins the Electron toolchain so install can run", () => {
+  const target = findSteamTarget("city-drive");
+  const pkg = buildElectronPackageJson({ target, steamAppId: 2500000, version: "1.0.0" });
+  expect(pkg.devDependencies.electron).toBe(STEAM_TOOLCHAIN.electron);
+  expect(pkg.devDependencies["electron-builder"]).toBe(STEAM_TOOLCHAIN.electronBuilder);
+  expect(pkg.devDependencies.electron).toMatch(/^\d+\.\d+\.\d+$/);
+  expect(pkg.devDependencies["electron-builder"]).toMatch(/^\d+\.\d+\.\d+$/);
+  expect(pkg.optionalDependencies["steamworks.js"]).toBeTruthy();
+  expect(pkg.trustedDependencies).toContain("electron");
+});
+
+test("packaging fails without steamworks.js unless the App ID is Spacewar", async () => {
+  const appDir = await mkdtemp(join(tmpdir(), "steam-deps-test-"));
+  try {
+    await expect(assertSteamworksInstalled(appDir, 2500000)).rejects.toThrow("steamworks.js");
+    await assertSteamworksInstalled(appDir, SPACEWAR_APP_ID);
+    await Bun.write(join(appDir, "node_modules/steamworks.js/package.json"), "{}");
+    await assertSteamworksInstalled(appDir, 2500000);
+  } finally {
+    await rm(appDir, { recursive: true, force: true });
   }
 });

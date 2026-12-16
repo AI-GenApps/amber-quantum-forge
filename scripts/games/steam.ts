@@ -1,7 +1,8 @@
-import { mkdir, readdir, stat } from "node:fs/promises";
+import { access, mkdir, readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import {
   findSteamTarget,
+  SPACEWAR_APP_ID,
   STEAM_GAME_TARGETS,
   type SteamGameTarget,
   type SteamPlatform,
@@ -174,9 +175,30 @@ async function stageGame(target: SteamGameTarget, args: ParsedSteamArgs): Promis
   console.log(`  SteamPipe VDF: ${vdf.appVdfPath}`);
 }
 
+/**
+ * Fails when the Steamworks native module is missing for a real (non-Spacewar) App ID,
+ * so a build never ships that silently falls back to the offline stub.
+ */
+export async function assertSteamworksInstalled(appDir: string, appId: number): Promise<void> {
+  if (appId === SPACEWAR_APP_ID) return;
+  try {
+    await access(join(appDir, "node_modules", "steamworks.js", "package.json"));
+  } catch {
+    throw new Error(
+      `steamworks.js is not installed in ${appDir}; refusing to package App ID ${appId} without Steam integration. Re-run after a successful \`bun install\` there.`,
+    );
+  }
+}
+
+async function installWrapperDependencies(appDir: string): Promise<void> {
+  await runCommand(["bun", "install"], appDir);
+}
+
 async function packageGame(target: SteamGameTarget, args: ParsedSteamArgs): Promise<void> {
   await stageGame(target, args);
   const appDir = join(target.stageDir, "app");
+  await installWrapperDependencies(appDir);
+  await assertSteamworksInstalled(appDir, resolveAppId(target, args.appId));
   const platformFlags = args.platforms.map((platform) => `--${platform}`);
   await runCommand(
     ["bunx", "electron-builder", "--config", "electron-builder.json", ...platformFlags],
@@ -187,6 +209,7 @@ async function packageGame(target: SteamGameTarget, args: ParsedSteamArgs): Prom
 async function previewGame(target: SteamGameTarget, args: ParsedSteamArgs): Promise<void> {
   await stageGame(target, args);
   const appDir = join(target.stageDir, "app");
+  await installWrapperDependencies(appDir);
   await runCommand(["bunx", "electron", "."], appDir);
 }
 
