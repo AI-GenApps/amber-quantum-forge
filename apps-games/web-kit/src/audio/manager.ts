@@ -11,9 +11,12 @@ import type {
 } from "./types";
 
 export interface AudioManagerOptions {
+  /** Returns a context, or null when WebAudio is missing. Defaults to the global `AudioContext`. */
   createContext?: () => AudioContextLike | null;
+  /** Fetches encoded audio. Defaults to `fetch`. */
   fetchBuffer?: (url: string) => Promise<ArrayBuffer>;
   volumes?: Partial<Volumes>;
+  /** Most simultaneous sound effects; the oldest is cut when exceeded (default 16). */
   maxVoices?: number;
 }
 
@@ -100,7 +103,9 @@ export function createAudioManager(
     try {
       voice.source.disconnect();
       voice.gain.disconnect();
-    } catch {}
+    } catch {
+      // Already disconnected.
+    }
   };
 
   const fadeTo = (gain: GainNodeLike, target: number, fadeMs: number): void => {
@@ -126,7 +131,9 @@ export function createAudioManager(
     for (const voice of [...voices]) {
       try {
         voice.source.stop();
-      } catch {}
+      } catch {
+        // Already stopped.
+      }
       disposeVoice(voice);
     }
   };
@@ -238,7 +245,9 @@ export function createAudioManager(
         const oldest = voices.values().next().value as Voice;
         try {
           oldest.source.stop();
-        } catch {}
+        } catch {
+          // Already stopped.
+        }
         disposeVoice(oldest);
       }
       source.start();
@@ -281,7 +290,9 @@ export function createAudioManager(
       if (!ctx || !wasUnlocked || !ctx.suspend) return;
       try {
         await ctx.suspend();
-      } catch {}
+      } catch {
+        // Suspending is best effort.
+      }
     },
     async resume() {
       if (!ctx || !wasUnlocked) return;
