@@ -69,6 +69,38 @@ describe("round seeds", () => {
   });
 });
 
+describe("match runner: round number", () => {
+  it("passes the round number to init, from 1", () => {
+    const rounds: Array<number | undefined> = [];
+    const counted: GameCore<Pile, Take, Pile> = {
+      ...pile,
+      init: (context) => {
+        rounds.push(context.round);
+        return pile.init(context);
+      },
+    };
+    const runner = createMatchRunner({
+      core: counted,
+      seed: 5,
+      mode: "friend",
+      config: { maxRounds: 2 },
+      makeRng,
+    });
+    start(runner, 3);
+    for (const [seat, take] of [
+      ["p1", 3],
+      ["p2", 3],
+      ["p1", 1],
+    ] as const) {
+      runner.submit(seat, { take });
+    }
+    for (let i = 0; i < 2; i += 1) runner.tick();
+    expect(runner.state().match.round).toBe(2);
+    expect(rounds.at(0)).toBe(1);
+    expect(rounds.at(-1)).toBe(2);
+  });
+});
+
 describe("match runner: setup rules", () => {
   it("needs a level and a bot for a bot match, and a step for a real-time game", () => {
     expect(() => createMatchRunner({ core: pile, seed: 1, mode: "bot", makeRng })).toThrow(

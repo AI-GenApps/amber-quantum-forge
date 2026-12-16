@@ -26,7 +26,7 @@ const touchOne =
  * Select-then-move games: the first touch lands on a piece, which lights its destinations; the
  * controls that appear after it are the destinations, and the second touch goes to one of them.
  */
-const selectThenMove =
+export const selectThenMove =
   (prefix: (seat: "p1" | "p2") => string, promotion?: (seat: "p1" | "p2") => string): Drive =>
   async ({ page, mode, n, cdp }) => {
     let sent = 0;
