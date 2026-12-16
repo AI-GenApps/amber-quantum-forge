@@ -1,0 +1,44 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b07/apps-games/two-player
+
+ ✓ test/core-imports.test.ts > workspace imports > resolves every core subpath from the app 2ms
+ ✓ test/core-imports.test.ts > workspace imports > resolves the shared kit and the chess rules 0ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: contract and maths > exports the game module with the core and a seat view 2ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: contract and maths > places lane points in the picture and the picture in the seat, and back 1ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: contract and maths > puts the ball where the finger lands, kept inside the playing width 0ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: contract and maths > reads curvature, speed and the roll from the swipe 1ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: contract and maths > prints scorecard marks 1ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: contract and maths > exports the game module with the core and a seat view 2ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: contract and maths > places board points in the picture and the picture in the seat 2ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: contract and maths > names the darts and picks their sound 1ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: vs Friend > draws a lane, the rival lane and a scoreboard in each seat, the top seat in its turned face 437ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: vs Friend > draws the board, scores and pips in each seat, the top seat in its turned face 450ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: vs Friend > places the ball where the finger lands and follows the swipe 493ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: vs Friend > drags the sight, throws on lift, and shows the dart to both seats 523ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: vs Friend > rolls, counts the pins, sounds the roll and then keeps or passes the lane 685ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: vs Friend > takes points off the score and passes the board after three darts 561ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: vs Friend > ignores a press from the waiting seat and drops a drag that is too short 519ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: vs Friend > ignores a press from the waiting seat and sends back a swipe that is too short 517ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: vs Friend > follows only one finger per seat 519ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: vs Friend > follows only one finger per seat 489ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: vs Friend > lets the arm tire: the meter grows while the finger stays down 458ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: vs Friend > rolls a gutter ball when the eight seconds run out 643ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: vs Bot > seat 2 is the bot at level 1 and throws by itself 735ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: vs Bot > seat 2 is the bot at level 1 and rolls by itself 1019ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: vs Bot > seat 2 is the bot at level 2 and throws by itself 701ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: vs Bot > seat 2 is the bot at level 3 and throws by itself 704ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: reduced motion > still plays and lands the dart without the landing animation 458ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: the seat view on its own > crosses out the darts of a busted turn and says so 5ms
+ ✓ src/games/23-dart-board/view.test.tsx > Dart Board view: the seat view on its own > marks sudden death darts apart, shows the winner and sounds a new dart once 39ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: vs Bot > seat 2 is the bot at level 2 and rolls by itself 1144ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: vs Bot > seat 2 is the bot at level 3 and rolls by itself 1474ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: reduced motion > still plays, with no hint pulse and no sweep 584ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: the seat view on its own > shows the live pins: a fallen pin fades, a pin removed earlier is not drawn 8ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: the seat view on its own > marks strikes and spares on the card, and bursts for a strike 39ms
+ ✓ src/games/79-ten-pin-bowling/view.test.tsx > Ten Pin Bowling view: the seat view on its own > words the frame, the result and the status 1ms
+
+ Test Files  3 passed (3)
+      Tests  35 passed (35)
+   Start at  01:55:28
+   Duration  8.08s (tests 92%, environment 5%, transform 2%, import 2%)
+

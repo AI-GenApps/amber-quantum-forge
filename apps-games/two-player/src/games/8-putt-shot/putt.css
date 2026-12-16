@@ -1,0 +1,72 @@
+/* The putt family (8, 75, 100): shared seat chrome. Palette: ink night, coral and blue seats, butter lights. */
+.pt-seat { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.pt-seat--p1.pt-seat--live { box-shadow: inset 0 0 0 3px var(--duo-red, #ff6b57); }
+.pt-seat--p2.pt-seat--live { box-shadow: inset 0 0 0 3px var(--duo-blue, #4f9dff); }
+.pt-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.pt-hud { fill: rgba(20, 22, 43, 0.86); }
+.pt-label { font-family: var(--wg-font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; fill: var(--wg-color-text-muted, #a9abcb); }
+.pt-label--own { fill: var(--duo-paper, #f4f1fa); }
+.pt-hole { font-family: var(--wg-font-display); font-size: 22px; font-weight: 800; fill: var(--duo-butter, #ffd166); }
+.pt-score { font-family: var(--wg-font-display); font-size: 24px; font-weight: 800; fill: var(--duo-paper, #f4f1fa); opacity: 0.8; }
+.pt-score--own { opacity: 1; }
+.pt-try { stroke-width: 1.6; }
+.pt-try--spent { opacity: 0.35; }
+.pt-check { fill: none; stroke: var(--duo-butter, #ffd166); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.pt-foot { fill: rgba(20, 22, 43, 0.9); }
+.pt-status { font-family: var(--wg-font-display); font-size: 14px; font-weight: 700; letter-spacing: 0.02em; fill: var(--duo-paper, #f4f1fa); }
+.pt-seat--live .pt-status { fill: var(--duo-butter, #ffd166); }
+.pt-seat[data-result="won"] .pt-status { fill: var(--duo-butter, #ffd166); }
+.pt-bar__track { fill: rgba(244, 241, 250, 0.16); }
+.pt-bar__fill--full { fill: var(--duo-butter, #ffd166); }
+
+/* sky and scenery shared by the side-on games */
+.pt-sky { fill: #bfe8f5; }
+.pt-sky--low { fill: #dff3f6; }
+.pt-sun { fill: #ffe9a8; }
+.pt-sun--halo { fill: #fff3cc; opacity: 0.55; }
+.pt-cloud { fill: #ffffff; opacity: 0.9; }
+.pt-cloud--drift { animation: pt-drift 40s linear infinite alternate; }
+@keyframes pt-drift { from { transform: translateX(-18px); } to { transform: translateX(22px); } }
+.pt-hill--far { fill: #b6dcc8; }
+.pt-hill--mid { fill: #8fcaa9; }
+.pt-hill--near { fill: #6fb98d; }
+
+/* the course */
+.pt-soil { fill: #8d5f3a; }
+.pt-soil--mid { fill: #835636; }
+.pt-soil--deep { fill: #754b2e; }
+.pt-pebble { fill: #b88a5e; opacity: 0.7; }
+.pt-ruler__tick { stroke: #f0d9a8; stroke-width: 1.5; opacity: 0.6; }
+.pt-ruler__text { font-family: var(--wg-font-display); font-size: 10px; font-weight: 700; fill: #f0d9a8; opacity: 0.65; }
+.pt-ruler__cup { font-family: var(--wg-font-display); font-size: 12px; font-weight: 800; fill: var(--duo-butter, #ffd166); }
+.pt-grass { fill: #58b868; }
+.pt-edge { stroke: #a6e59a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.pt-tee { fill: #fff0c8; }
+.pt-cup { fill: #2a1a14; }
+.pt-lip { fill: #a6e59a; }
+.pt-mound { fill: #6cc678; }
+.pt-pole { stroke: #f4f1fa; stroke-width: 2.2; stroke-linecap: round; }
+.pt-pennant { fill: var(--duo-butter, #ffd166); stroke: #14162b; stroke-width: 1.2; stroke-linejoin: round; }
+.pt-flag--wave .pt-pennant { transform-box: fill-box; transform-origin: left center; animation: pt-wave 2.4s ease-in-out infinite; }
+@keyframes pt-wave { 0%, 100% { transform: scaleX(1) skewY(0deg); } 50% { transform: scaleX(0.88) skewY(5deg); } }
+
+/* balls and the aiming gizmo */
+.pt-ball__shadow { fill: rgba(20, 22, 43, 0.25); }
+.pt-ball__body { fill: #ffffff; stroke-width: 2; }
+.pt-ball__gloss { fill: rgba(20, 22, 43, 0.1); }
+.pt-ring { fill: none; stroke: var(--duo-paper, #f4f1fa); stroke-width: 2; stroke-dasharray: 5 6; }
+.pt-gizmo--idle .pt-ring { opacity: 0.16; stroke-width: 1.5; }
+.pt-gizmo--live .pt-ring { opacity: 0.85; }
+.pt-ring__fill { fill: none; stroke-width: 5; stroke-linecap: round; opacity: 0.95; }
+.pt-ring__fill--full { stroke: var(--duo-butter, #ffd166); }
+.pt-grab { fill: rgba(255, 209, 102, 0.14); stroke-width: 2.5; }
+.pt-grab--pulse { transform-box: fill-box; transform-origin: center; animation: pt-pulse 1.4s ease-in-out infinite; }
+@keyframes pt-pulse { 0%, 100% { transform: scale(0.9); opacity: 0.9; } 50% { transform: scale(1.18); opacity: 0.5; } }
+.pt-band { stroke: var(--duo-paper, #f4f1fa); stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
+.pt-handle { fill: var(--duo-butter, #ffd166); stroke-width: 3; }
+
+/* the card between holes */
+.pt-card { fill: rgba(20, 22, 43, 0.93); stroke: var(--duo-butter, #ffd166); stroke-width: 2; }
+.pt-card__title { font-family: var(--wg-font-display); font-size: 20px; font-weight: 800; fill: var(--duo-butter, #ffd166); }
+.pt-card__name { font-family: var(--wg-font-display); font-size: 15px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
+.pt-card__value { font-family: var(--wg-font-display); font-size: 15px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
