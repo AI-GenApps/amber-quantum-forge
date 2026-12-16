@@ -1,4 +1,8 @@
+import type { BotFillPolicy } from "@repo/match-core";
+import { botPersonaFor, botSeatUid } from "./bot-seat";
 import {
+  type ChessColor,
+  type ChessLimits,
   type ChessMatchRecord,
   type ChessRoomRecord,
   type ChessTicketRecord,
@@ -6,8 +10,9 @@ import {
   ROOM_TTL_MS,
   TICKET_TTL_MS,
 } from "./contracts";
+import { chessBotFillDue } from "./deadlines";
 import { ChessError } from "./errors";
-import { ensurePlayer, type OpCtx, startMatch } from "./match-ops";
+import { ensurePlayer, type OpCtx, queueTelemetry, startMatch } from "./match-ops";
 import type { ChessTx } from "./store";
 import { ROOM_CODE_ALPHABET, ROOM_CODE_LENGTH } from "./validation";
 import { ticketWindow } from "./view";
@@ -31,13 +36,42 @@ const newRoomCode = (random: () => number): string => {
   return code;
 };
 
+/**
+ * Thrown (rolling the transaction back) when a create lost the race for its idempotency key to a
+ * concurrent request of the same player: the caller runs the create again and finds the winner.
+ */
+export class IdempotencyRaceError extends Error {
+  constructor() {
+    super("idempotency key already used by a concurrent request");
+  }
+}
+
 export const createRoom = async (
   tx: ChessTx,
   ctx: OpCtx,
   env: LobbyEnv,
   hostUid: string,
-  input: ChessTimeControl & { rated: boolean; hostColor: ChessRoomRecord["hostColor"] },
+  input: ChessTimeControl & {
+    rated: boolean;
+    hostColor: ChessRoomRecord["hostColor"];
+    idempotencyKey: string | null;
+  },
+  limits: ChessLimits,
 ): Promise<ChessRoomRecord> => {
+  if (input.idempotencyKey) {
+    const existing = await tx.findRoomByIdempotencyKey(hostUid, input.idempotencyKey);
+    if (existing) return existing;
+  }
+  const open = (await tx.listOpenRoomsFor(hostUid)).filter(
+    (room) => room.expiresAt.getTime() > ctx.now.getTime(),
+  );
+  if (open.length >= limits.openRooms) {
+    throw new ChessError(
+      409,
+      "chess_room_limit",
+      `You can have at most ${limits.openRooms} open rooms; cancel one first`,
+    );
+  }
   await ensurePlayer(tx, ctx, hostUid);
   for (let attempt = 0; attempt < 8; attempt++) {
     const code = newRoomCode(env.random);
@@ -53,9 +87,10 @@ export const createRoom = async (
       status: "open",
       matchId: null,
       expiresAt: new Date(ctx.now.getTime() + ROOM_TTL_MS),
+      idempotencyKey: input.idempotencyKey,
       createdAt: ctx.now,
     };
-    await tx.insertRoom(room);
+    if (!(await tx.insertRoom(room))) throw new IdempotencyRaceError();
     return room;
   }
   throw new ChessError(503, "chess_unavailable", "Could not allocate a room code");
@@ -100,16 +135,57 @@ export const joinRoom = async (
   return { room: joined, match };
 };
 
+/** Ends a waiting ticket as cancelled (by the player, or replaced by a newer search). */
+export const cancelWaitingTicket = async (
+  tx: ChessTx,
+  ctx: OpCtx,
+  ticket: ChessTicketRecord,
+): Promise<ChessTicketRecord> => {
+  await tx.updateTicket(ticket.id, { status: "cancelled" }, ctx.now);
+  queueTelemetry(ctx, {
+    event: "ticket_cancelled",
+    ticketId: ticket.id,
+    valueMs: waitedMs(ctx, ticket),
+    meta: ticketMeta(ticket),
+  });
+  return { ...ticket, status: "cancelled" };
+};
+
+const waitedMs = (ctx: OpCtx, ticket: ChessTicketRecord): number =>
+  Math.max(0, ctx.now.getTime() - ticket.createdAt.getTime());
+
+const ticketMeta = (ticket: ChessTicketRecord) => ({
+  rated: ticket.rated,
+  baseSeconds: ticket.baseSeconds,
+  incrementSeconds: ticket.incrementSeconds,
+});
+
 export const createTicket = async (
   tx: ChessTx,
   ctx: OpCtx,
   env: LobbyEnv,
   uid: string,
-  input: ChessTimeControl & { rated: boolean },
+  input: ChessTimeControl & { rated: boolean; idempotencyKey: string | null },
+  limits: ChessLimits,
 ): Promise<ChessTicketRecord> => {
+  if (input.idempotencyKey) {
+    const existing = await tx.findTicketByIdempotencyKey(uid, input.idempotencyKey);
+    if (existing) return existing;
+  }
+  const running = (await tx.listActiveMatchesFor(uid, 20)).filter(
+    (match) => match.origin === "quickmatch",
+  );
+  if (running.length >= limits.activeQuickMatches) {
+    throw new ChessError(
+      409,
+      "chess_active_match_limit",
+      "Finish your running quick match before starting another",
+      { matchId: running[0]?.id ?? null },
+    );
+  }
   const player = await ensurePlayer(tx, ctx, uid);
   for (const stale of await tx.listWaitingTicketsFor(uid)) {
-    await tx.updateTicket(stale.id, { status: "cancelled" }, ctx.now);
+    await cancelWaitingTicket(tx, ctx, stale);
   }
   const ticket: ChessTicketRecord = {
     id: env.newId(),
@@ -120,10 +196,12 @@ export const createTicket = async (
     rating: player.rating,
     status: "waiting",
     matchId: null,
+    idempotencyKey: input.idempotencyKey,
     createdAt: ctx.now,
     updatedAt: ctx.now,
   };
-  await tx.insertTicket(ticket);
+  if (!(await tx.insertTicket(ticket))) throw new IdempotencyRaceError();
+  queueTelemetry(ctx, { event: "ticket_created", ticketId: ticket.id, meta: ticketMeta(ticket) });
   return ticket;
 };
 
@@ -138,9 +216,31 @@ export const expireTicketIfDue = async (
     ctx.now.getTime() - ticket.createdAt.getTime() >= TICKET_TTL_MS
   ) {
     await tx.updateTicket(ticket.id, { status: "expired" }, ctx.now);
+    queueTelemetry(ctx, {
+      event: "ticket_expired",
+      ticketId: ticket.id,
+      valueMs: waitedMs(ctx, ticket),
+      meta: ticketMeta(ticket),
+    });
     return { ...ticket, status: "expired" };
   }
   return ticket;
+};
+
+const markMatched = async (
+  tx: ChessTx,
+  ctx: OpCtx,
+  ticket: ChessTicketRecord,
+  matchId: string,
+): Promise<void> => {
+  await tx.updateTicket(ticket.id, { status: "matched", matchId }, ctx.now);
+  queueTelemetry(ctx, {
+    event: "matched",
+    ticketId: ticket.id,
+    matchId,
+    valueMs: waitedMs(ctx, ticket),
+    meta: ticketMeta(ticket),
+  });
 };
 
 /**
@@ -171,9 +271,63 @@ export const tryPair = async (
       rated: ticket.rated,
       origin: "quickmatch",
     });
-    await tx.updateTicket(candidate.id, { status: "matched", matchId: match.id }, ctx.now);
-    await tx.updateTicket(ticket.id, { status: "matched", matchId: match.id }, ctx.now);
+    await markMatched(tx, ctx, candidate, match.id);
+    await markMatched(tx, ctx, ticket, match.id);
     return { ...ticket, status: "matched", matchId: match.id };
   }
   return ticket;
+};
+
+/**
+ * Seats a server bot against a waiting unrated ticket whose jittered wait is over. The bot gets
+ * a persona rated near the player, a random colour and an opaque seat uid; the match is unrated.
+ */
+const fillWithBot = async (
+  tx: ChessTx,
+  ctx: OpCtx,
+  env: LobbyEnv,
+  ticket: ChessTicketRecord,
+): Promise<ChessTicketRecord> => {
+  const human = await ensurePlayer(tx, ctx, ticket.uid);
+  const matchId = env.newId();
+  const botColor: ChessColor = env.random() < 0.5 ? "white" : "black";
+  const botUid = botSeatUid(matchId, botColor);
+  const match = await startMatch(tx, ctx, {
+    id: matchId,
+    whiteUid: botColor === "white" ? botUid : ticket.uid,
+    blackUid: botColor === "white" ? ticket.uid : botUid,
+    baseSeconds: ticket.baseSeconds,
+    incrementSeconds: ticket.incrementSeconds,
+    rated: false,
+    origin: "quickmatch",
+    bot: { color: botColor, persona: botPersonaFor(matchId, botColor, human) },
+  });
+  queueTelemetry(ctx, {
+    event: "bot_filled",
+    subjectKind: "bot",
+    ticketId: ticket.id,
+    matchId: match.id,
+    valueMs: waitedMs(ctx, ticket),
+    meta: ticketMeta(ticket),
+  });
+  await markMatched(tx, ctx, ticket, match.id);
+  return { ...ticket, status: "matched", matchId: match.id };
+};
+
+/**
+ * Pairs a waiting ticket with another player and, failing that, completes an unrated one with a
+ * bot once its wait is over. Rated tickets and rooms never get a bot (`bot-policy.md`).
+ */
+export const pairOrFill = async (
+  tx: ChessTx,
+  ctx: OpCtx,
+  env: LobbyEnv,
+  ticket: ChessTicketRecord,
+  policy: BotFillPolicy,
+): Promise<{ ticket: ChessTicketRecord; botFilled: boolean }> => {
+  const paired = await tryPair(tx, ctx, env, ticket);
+  if (paired.status !== "waiting" || !chessBotFillDue(paired, policy, ctx.now.getTime())) {
+    return { ticket: paired, botFilled: false };
+  }
+  return { ticket: await fillWithBot(tx, ctx, env, paired), botFilled: true };
 };

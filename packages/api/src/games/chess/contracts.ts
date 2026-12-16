@@ -17,7 +17,8 @@ export type ChessEndReason =
   | "timeout_vs_insufficient"
   | "draw_agreement"
   | "aborted"
-  | "first_move_timeout";
+  | "first_move_timeout"
+  | "abandoned";
 
 export interface ChessTimeControl {
   /** Initial clock in seconds; 0 means untimed. */
@@ -49,6 +50,33 @@ export const MATCH_WINDOW_STEP = 50;
 export const MATCH_WINDOW_STEP_MS = 5_000;
 export const MATCH_WINDOW_MAX = 1000;
 export const MAX_CHAT_PER_PLAYER = 20;
+
+/**
+ * Untimed games have no clock, so a game nobody moves in is ended after this long without a
+ * move: `abandoned`, won by the player who is not on move. Timed games never use it (the clock
+ * decides).
+ */
+export const UNTIMED_INACTIVITY_MS = 72 * 60 * 60_000;
+/** An abandoned game shorter than this many plies is unrated (no Elo change), whatever its flag. */
+export const ABANDON_RATED_MIN_PLIES = 10;
+/** How often a waiting ticket is offered to the pairing logic again (the rating window widens). */
+export const TICKET_PAIR_RETRY_MS = 10_000;
+
+/** Per-player caps on what can be open at once. */
+export interface ChessLimits {
+  /** Active quick matches (a new quick match is refused while one is running). */
+  activeQuickMatches: number;
+  /** Open (unexpired) rooms hosted at once. */
+  openRooms: number;
+}
+export const DEFAULT_CHESS_LIMITS: ChessLimits = { activeQuickMatches: 1, openRooms: 3 };
+
+/** A server bot's persona. Shown exactly like a person's name and rating. Server only. */
+export interface ChessBotPersona {
+  name: string;
+  avatarId: string;
+  rating: number;
+}
 
 export const CHAT_PHRASES = [
   "good_luck",
@@ -113,6 +141,9 @@ export interface ChessMatchRecord extends ChessTimeControl {
   drawOfferBy: string | null;
   rematchOfferBy: string | null;
   rematchMatchId: string | null;
+  /** The colour a server bot plays; null when two people play. Never sent to a client. */
+  botColor: ChessColor | null;
+  botPersona: ChessBotPersona | null;
   whiteRatingBefore: number;
   blackRatingBefore: number;
   whiteRatingAfter: number | null;
@@ -133,6 +164,8 @@ export interface ChessRoomRecord extends ChessTimeControl {
   status: ChessRoomStatus;
   matchId: string | null;
   expiresAt: Date;
+  /** Client key that makes a retried create return this room. */
+  idempotencyKey: string | null;
   createdAt: Date;
 }
 
@@ -145,6 +178,8 @@ export interface ChessTicketRecord extends ChessTimeControl {
   rating: number;
   status: ChessTicketStatus;
   matchId: string | null;
+  /** Client key that makes a retried create return this ticket. */
+  idempotencyKey: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

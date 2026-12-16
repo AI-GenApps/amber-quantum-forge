@@ -64,6 +64,7 @@ export const REASON_KEYS = {
   draw_agreement: "oreason.draw_agreement",
   aborted: "oreason.aborted",
   first_move_timeout: "oreason.first_move_timeout",
+  abandoned: "oreason.abandoned",
 } as const;
 
 /** "You won", "Draw", "Game aborted"... from the viewer's side. */

@@ -197,6 +197,7 @@ describe("quick match", () => {
           rating: 1200,
           status: "waiting",
           matchId: null,
+          idempotencyKey: null,
           createdAt: now,
           updatedAt: now,
         });

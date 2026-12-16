@@ -18,6 +18,9 @@ import {
   or,
   sql,
 } from "@repo/db";
+import type { DeadlineKey, DeadlineRef, MatchTelemetryEvent } from "@repo/match-core";
+import { DrizzleMatchScheduler } from "../match/drizzle-scheduler";
+import { DrizzleMatchTelemetry } from "../match/drizzle-telemetry";
 import {
   type ChessEventType,
   type ChessMatchEvent,
@@ -54,6 +57,8 @@ const toMatch = (row: MatchRow): ChessMatchRecord => ({
   result: row.result as ChessMatchRecord["result"],
   reason: row.reason as ChessMatchRecord["reason"],
   origin: row.origin as ChessMatchRecord["origin"],
+  botColor: row.botColor as ChessMatchRecord["botColor"],
+  botPersona: row.botPersona as ChessMatchRecord["botPersona"],
 });
 
 const toRoom = (row: RoomRow): ChessRoomRecord => ({
@@ -99,13 +104,34 @@ const isNicknameViolation = (error: unknown): boolean => {
 export class DrizzleChessStore implements ChessStore {
   constructor(private readonly database: Database = db) {}
 
+  private readonly scheduler = new DrizzleMatchScheduler();
+  private readonly telemetry = new DrizzleMatchTelemetry();
+
   transact<T>(fn: (tx: ChessTx) => Promise<T>): Promise<T> {
-    return this.database.transaction((transaction) => fn(new DrizzleTx(transaction)));
+    return this.database.transaction((transaction) =>
+      fn(new DrizzleTx(transaction, this.scheduler, this.telemetry)),
+    );
   }
 }
 
 class DrizzleTx implements ChessTx {
-  constructor(private readonly tx: Transaction) {}
+  constructor(
+    private readonly tx: Transaction,
+    private readonly scheduler: DrizzleMatchScheduler,
+    private readonly telemetry: DrizzleMatchTelemetry,
+  ) {}
+
+  scheduleDeadline(ref: DeadlineRef) {
+    return this.scheduler.upsert(this.tx, ref);
+  }
+
+  clearDeadline(key: DeadlineKey) {
+    return this.scheduler.clear(this.tx, key);
+  }
+
+  recordTelemetry(event: MatchTelemetryEvent) {
+    return this.telemetry.record(this.tx, event);
+  }
 
   async getPlayer(uid: string) {
     const [row] = await this.tx
@@ -272,6 +298,24 @@ class DrizzleTx implements ChessTx {
     return rows.map(toMatch);
   }
 
+  async listInactiveUntimedMatches(turnStartedBefore: Date, limit: number) {
+    const rows = await this.tx
+      .select()
+      .from(chessMatches)
+      .where(
+        and(
+          eq(chessMatches.status, "active"),
+          eq(chessMatches.baseSeconds, 0),
+          lte(chessMatches.turnStartedAt, turnStartedBefore),
+          // At least two plies (one space-separated move pair): the first-move window covers fewer.
+          sql`${chessMatches.movesUci} LIKE '% %'`,
+        ),
+      )
+      .orderBy(asc(chessMatches.turnStartedAt))
+      .limit(limit);
+    return rows.map(toMatch);
+  }
+
   async appendEvent(matchId: string, seq: number, event: NewChessEvent, now: Date) {
     const [row] = await this.tx
       .insert(chessMatchEvents)
@@ -333,7 +377,25 @@ class DrizzleTx implements ChessTx {
   }
 
   async insertRoom(room: ChessRoomRecord) {
-    await this.tx.insert(chessRooms).values(room);
+    // A repeated idempotency key does nothing; a repeated code (primary key) still throws.
+    const inserted = await this.tx
+      .insert(chessRooms)
+      .values(room)
+      .onConflictDoNothing({
+        target: [chessRooms.hostUid, chessRooms.idempotencyKey],
+        where: sql`${chessRooms.idempotencyKey} IS NOT NULL`,
+      })
+      .returning({ code: chessRooms.code });
+    return inserted.length > 0;
+  }
+
+  async findRoomByIdempotencyKey(hostUid: string, key: string) {
+    const [row] = await this.tx
+      .select()
+      .from(chessRooms)
+      .where(and(eq(chessRooms.hostUid, hostUid), eq(chessRooms.idempotencyKey, key)))
+      .limit(1);
+    return row ? toRoom(row) : null;
   }
 
   async updateRoom(code: string, patch: ChessRoomPatch) {
@@ -369,7 +431,26 @@ class DrizzleTx implements ChessTx {
   }
 
   async insertTicket(ticket: ChessTicketRecord) {
-    await this.tx.insert(chessMatchmakingTickets).values(ticket);
+    const inserted = await this.tx
+      .insert(chessMatchmakingTickets)
+      .values(ticket)
+      .onConflictDoNothing({
+        target: [chessMatchmakingTickets.uid, chessMatchmakingTickets.idempotencyKey],
+        where: sql`${chessMatchmakingTickets.idempotencyKey} IS NOT NULL`,
+      })
+      .returning({ id: chessMatchmakingTickets.id });
+    return inserted.length > 0;
+  }
+
+  async findTicketByIdempotencyKey(uid: string, key: string) {
+    const [row] = await this.tx
+      .select()
+      .from(chessMatchmakingTickets)
+      .where(
+        and(eq(chessMatchmakingTickets.uid, uid), eq(chessMatchmakingTickets.idempotencyKey, key)),
+      )
+      .limit(1);
+    return row ? toTicket(row) : null;
   }
 
   async updateTicket(id: string, patch: ChessTicketPatch, now: Date) {

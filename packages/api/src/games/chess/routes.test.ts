@@ -184,8 +184,9 @@ describe("HTTP flow", () => {
       [420, 5],
       [0, 0],
     ];
-    for (const [baseSeconds, incrementSeconds] of presets) {
-      const res = await call("alice", "POST", "/rooms", { baseSeconds, incrementSeconds });
+    // One host each: a player may have only a few open rooms at once (`DEFAULT_CHESS_LIMITS`).
+    for (const [index, [baseSeconds, incrementSeconds]] of presets.entries()) {
+      const res = await call(`host${index}`, "POST", "/rooms", { baseSeconds, incrementSeconds });
       expect(res.status, `${baseSeconds}+${incrementSeconds}`).toBe(201);
     }
   });
@@ -209,7 +210,13 @@ describe("cron sweep", () => {
       headers: { Authorization: "Bearer s3cret" },
     });
     expect(ok.status).toBe(200);
-    expect(await ok.json()).toEqual({ timedOut: 0, paired: 0, expiredTickets: 0, expiredRooms: 0 });
+    expect(await ok.json()).toEqual({
+      timedOut: 0,
+      paired: 0,
+      expiredTickets: 0,
+      expiredRooms: 0,
+      botFilled: 0,
+    });
 
     const open = new Hono().route(
       "/c",

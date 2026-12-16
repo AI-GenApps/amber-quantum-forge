@@ -1,10 +1,15 @@
 import { randomInt, randomUUID } from "node:crypto";
-import { applyMoveClock, deadlineFor } from "./clock";
+import type { BotFillPolicy, DeadlineKey } from "@repo/match-core";
+import { createKeyedWindowLimiter, type KeyedWindowLimiter } from "../match/rate-limit";
+import { applyBotMove, applyDue, type BotChooser, defaultBotChooser } from "./bot-play";
+import { botSeatUid, hasBot, seatPublicId } from "./bot-seat";
+import { applyMoveClock } from "./clock";
 import {
   CHAT_PHRASES,
   type ChessAccountKind,
   type ChessChatPhrase,
   type ChessColor,
+  type ChessLimits,
   type ChessMatchEvent,
   type ChessMatchRecord,
   type ChessMatchWire,
@@ -14,23 +19,28 @@ import {
   type ChessTimeControl,
   type ChessTrainingLeaderboardWire,
   type ChessTrainingResultWire,
+  DEFAULT_CHESS_LIMITS,
   DELETED_PLAYER_NICKNAME,
   DELETED_PLAYER_UID_PREFIX,
   MAX_CHAT_PER_PLAYER,
 } from "./contracts";
+import { chessBotFillPolicy } from "./deadlines";
 import { ChessError } from "./errors";
-import { colorOf, colorToMove, endOfGame, otherColor, parseUci, plyOf, replay } from "./game-ops";
+import { colorOf, colorToMove, otherColor, parseUci, plyOf, replay } from "./game-ops";
 import {
+  cancelWaitingTicket,
   createRoom,
   createTicket,
   expireRoomIfDue,
   expireTicketIfDue,
+  IdempotencyRaceError,
   joinRoom,
   type LobbyEnv,
-  tryPair,
+  pairOrFill,
 } from "./lobby";
 import {
   applyTimeout,
+  commitMove,
   emit,
   endMatch,
   ensurePlayer,
@@ -41,16 +51,12 @@ import {
   winnerResult,
 } from "./match-ops";
 import { type ChessEventPublisher, NullChessEventPublisher } from "./publisher";
+import { type AdvanceOutcome, advanceSubject, type SweepResult, sweepAll } from "./service-sweep";
 import { type ChessStore, type ChessTx, NicknameTakenError } from "./store";
+import { flushEffects, trackTouches } from "./tracking";
 import { type DailySubmission, dailyLeaderboard, submitDaily } from "./training";
-import {
-  isValidUsername,
-  parseUsername,
-  randomDefaultUsername,
-  sanitizeUsername,
-  usernameTaken,
-  withNumberSuffix,
-} from "./username";
+import { isValidUsername, parseUsername, usernameTaken } from "./username";
+import { fitUsername } from "./username-fit";
 import { type MoveInput, normalizeRoomCode } from "./validation";
 import { matchToWire, profileToWire, roomToWire, ticketToWire } from "./view";
 
@@ -64,6 +70,14 @@ export interface ChessServiceOptions {
   newId?: () => string;
   /** Absolute URL a room invite code is appended to as `?room=CODE`. */
   inviteBaseUrl?: string | null;
+  /** Per-player caps on active quick matches and open rooms. */
+  limits?: ChessLimits;
+  /** When a waiting unrated ticket is completed with a server bot. Default: the env-driven policy. */
+  botFillPolicy?: BotFillPolicy;
+  /** Picks the bot's moves. Default: the in-process engine with a 250 ms budget. */
+  botChooser?: BotChooser;
+  /** Per-player cap on tickets and rooms created per window. Default: 10 per minute each. */
+  createLimiter?: KeyedWindowLimiter;
 }
 
 export interface MoveOutcome {
@@ -72,12 +86,10 @@ export interface MoveOutcome {
   duplicate: boolean;
 }
 
-export interface SweepResult {
-  timedOut: number;
-  paired: number;
-  expiredTickets: number;
-  expiredRooms: number;
-}
+export type { SweepResult };
+
+/** Creating tickets and rooms is limited per player to this many a minute (each kind). */
+const CREATES_PER_MINUTE = 10;
 
 /** Returned by a transaction body that committed state and then wants `ctx.deferred` raised. */
 const DEFER = Symbol("defer");
@@ -97,6 +109,10 @@ export class ChessService {
   private readonly publisher: ChessEventPublisher;
   private readonly lobby: LobbyEnv;
   private readonly inviteBaseUrl: string | null;
+  private readonly limits: ChessLimits;
+  private readonly botFillPolicy: BotFillPolicy;
+  private readonly choose: BotChooser;
+  private readonly createLimiter: KeyedWindowLimiter;
 
   constructor(options: ChessServiceOptions) {
     this.store = options.store;
@@ -107,6 +123,11 @@ export class ChessService {
       newId: options.newId ?? randomUUID,
     };
     this.inviteBaseUrl = options.inviteBaseUrl ?? null;
+    this.limits = options.limits ?? DEFAULT_CHESS_LIMITS;
+    this.botFillPolicy = options.botFillPolicy ?? chessBotFillPolicy();
+    this.choose = options.botChooser ?? defaultBotChooser;
+    this.createLimiter =
+      options.createLimiter ?? createKeyedWindowLimiter(CREATES_PER_MINUTE, 60_000);
   }
 
   // ---- harness -----------------------------------------------------------
@@ -118,7 +139,12 @@ export class ChessService {
    */
   private async run<T>(body: (tx: ChessTx, ctx: OpCtx) => Promise<T | Deferred>): Promise<T> {
     const ctx = newCtx(this.now());
-    const value = await this.store.transact((tx) => body(tx, ctx));
+    const value = await this.store.transact(async (raw) => {
+      const result = await body(trackTouches(raw, ctx), ctx);
+      // Deadline rows and telemetry commit with the change that caused them.
+      await flushEffects(raw, ctx, this.botFillPolicy);
+      return result;
+    });
     await this.publish(ctx.events);
     if (value === DEFER) {
       throw ctx.deferred ?? new ChessError(503, "chess_unavailable", "Request could not complete");
@@ -182,7 +208,7 @@ export class ChessService {
   ): Promise<{ match: ChessMatchRecord; color: ChessColor }> {
     const match = await this.loadMatch(tx, id);
     const color = this.requireColor(match, uid);
-    await applyTimeout(tx, ctx, match);
+    await applyDue(tx, ctx, match, this.choose);
     return { match, color };
   }
 
@@ -200,32 +226,9 @@ export class ChessService {
       if (kind === undefined || isValidUsername(player.nickname, kind)) {
         return profileToWire(player);
       }
-      const nickname = await this.fitUsername(tx, ctx, uid, player.nickname, kind);
+      const nickname = await fitUsername(tx, ctx, uid, player.nickname, kind);
       return profileToWire({ ...player, nickname });
     });
-  }
-
-  /** Stores the closest valid, free username to `current` and returns it. */
-  private async fitUsername(
-    tx: ChessTx,
-    ctx: OpCtx,
-    uid: string,
-    current: string,
-    kind: ChessAccountKind,
-  ): Promise<string> {
-    const base =
-      sanitizeUsername(current, kind) ?? randomDefaultUsername(kind, () => randomInt(0, 10_000));
-    for (let number = 0; number < 10_000; number++) {
-      const candidate = number === 0 ? base : withNumberSuffix(base, number);
-      if (await tx.isNicknameTaken(candidate, uid)) continue;
-      try {
-        await tx.updatePlayer(uid, { nickname: candidate }, ctx.now);
-        return candidate;
-      } catch (error) {
-        if (!(error instanceof NicknameTakenError)) throw error;
-      }
-    }
-    throw new ChessError(503, "chess_unavailable", "No free username");
   }
 
   /** Sets the username (`nickname` in the body); `kind` decides the guest prefix rule. */
@@ -267,7 +270,7 @@ export class ChessService {
           if (match?.status !== "active") continue;
           const color = colorOf(match, uid);
           if (!color) continue;
-          await applyTimeout(tx, ctx, match);
+          await applyDue(tx, ctx, match, this.choose);
           if (match.status !== "active") continue;
           await endMatch(tx, ctx, match, {
             status: "finished",
@@ -278,7 +281,7 @@ export class ChessService {
       }
       await tx.deleteTrainingFor(uid);
       for (const ticket of await tx.listWaitingTicketsFor(uid)) {
-        await tx.updateTicket(ticket.id, { status: "cancelled" }, ctx.now);
+        await cancelWaitingTicket(tx, ctx, ticket);
       }
       for (const room of await tx.listOpenRoomsFor(uid)) {
         await tx.updateRoom(room.code, { status: "cancelled" });
@@ -312,12 +315,50 @@ export class ChessService {
 
   // ---- rooms -------------------------------------------------------------
 
+  /** 429 when `uid` created too many tickets or rooms in the last minute. */
+  private enforceCreateRate(kind: "ticket" | "room", uid: string): void {
+    const key = `${kind}:${uid}`;
+    const nowMs = this.now();
+    if (this.createLimiter.take(key, nowMs)) return;
+    const retryAfterSeconds = this.createLimiter.retryAfterSeconds(key, nowMs);
+    throw new ChessError(
+      429,
+      "chess_rate_limited",
+      `Too many ${kind}s created; try again in ${retryAfterSeconds} s`,
+      { retryAfterSeconds },
+    );
+  }
+
+  /** Runs a create; a request that lost the idempotency-key race runs again and finds the winner. */
+  private async createOnce<T>(create: () => Promise<T>): Promise<T> {
+    try {
+      return await create();
+    } catch (error) {
+      if (!(error instanceof IdempotencyRaceError)) throw error;
+      return create();
+    }
+  }
+
   createRoom(
     uid: string,
-    input: ChessTimeControl & { rated: boolean; hostColor: "white" | "black" | "random" },
+    input: ChessTimeControl & {
+      rated: boolean;
+      hostColor: "white" | "black" | "random";
+      /** Makes a retried create return the same room. */
+      idempotencyKey?: string | null;
+    },
   ): Promise<ChessRoomWire> {
-    return this.run(async (tx, ctx) =>
-      roomToWire(tx, ctx, await createRoom(tx, ctx, this.lobby, uid, input), this.inviteBaseUrl),
+    this.enforceCreateRate("room", uid);
+    const full = { ...input, idempotencyKey: input.idempotencyKey ?? null };
+    return this.createOnce(() =>
+      this.run(async (tx, ctx) =>
+        roomToWire(
+          tx,
+          ctx,
+          await createRoom(tx, ctx, this.lobby, uid, full, this.limits),
+          this.inviteBaseUrl,
+        ),
+      ),
     );
   }
 
@@ -372,12 +413,21 @@ export class ChessService {
 
   createTicket(
     uid: string,
-    input: ChessTimeControl & { rated: boolean },
+    input: ChessTimeControl & {
+      rated: boolean;
+      /** Makes a retried create return the same ticket. */
+      idempotencyKey?: string | null;
+    },
   ): Promise<ChessTicketWire> {
-    return this.run(async (tx, ctx) => {
-      const created = await createTicket(tx, ctx, this.lobby, uid, input);
-      return ticketToWire(await tryPair(tx, ctx, this.lobby, created), ctx.now.getTime());
-    });
+    this.enforceCreateRate("ticket", uid);
+    const full = { ...input, idempotencyKey: input.idempotencyKey ?? null };
+    return this.createOnce(() =>
+      this.run(async (tx, ctx) => {
+        const created = await createTicket(tx, ctx, this.lobby, uid, full, this.limits);
+        const { ticket } = await pairOrFill(tx, ctx, this.lobby, created, this.botFillPolicy);
+        return ticketToWire(ticket, ctx.now.getTime());
+      }),
+    );
   }
 
   getTicket(uid: string, id: string): Promise<ChessTicketWire> {
@@ -386,7 +436,8 @@ export class ChessService {
       if (!found || found.uid !== uid) {
         throw new ChessError(404, "chess_ticket_not_found", "Ticket not found");
       }
-      const ticket = await tryPair(tx, ctx, this.lobby, await expireTicketIfDue(tx, ctx, found));
+      const live = await expireTicketIfDue(tx, ctx, found);
+      const { ticket } = await pairOrFill(tx, ctx, this.lobby, live, this.botFillPolicy);
       return ticketToWire(ticket, ctx.now.getTime());
     });
   }
@@ -403,8 +454,7 @@ export class ChessService {
         });
       }
       if (found.status === "waiting") {
-        await tx.updateTicket(id, { status: "cancelled" }, ctx.now);
-        return ticketToWire({ ...found, status: "cancelled" }, ctx.now.getTime());
+        return ticketToWire(await cancelWaitingTicket(tx, ctx, found), ctx.now.getTime());
       }
       return ticketToWire(found, ctx.now.getTime());
     });
@@ -433,7 +483,7 @@ export class ChessService {
       for (const listed of await tx.listActiveMatchesFor(uid, 20)) {
         // Re-read under the row lock before a possible timeout transition.
         const match = (await tx.getMatch(listed.id)) ?? listed;
-        await applyTimeout(tx, ctx, match);
+        await applyDue(tx, ctx, match, this.choose);
         if (match.status === "active") out.push(await matchToWire(tx, ctx, match, uid));
       }
       return out;
@@ -450,6 +500,8 @@ export class ChessService {
         return { match: await matchToWire(tx, ctx, match, uid), duplicate: true };
       }
       const ply = plyOf(match);
+      // The bot's reply, if its think time has passed, happened before this move arrived.
+      if (hasBot(match)) await applyBotMove(tx, ctx, match, this.choose);
       // Before both sides moved the deadline is the first-move window: no lag credit applies.
       if (ply < 2) await applyTimeout(tx, ctx, match);
       if (match.status !== "active") return this.notActive(tx, ctx, match, uid);
@@ -485,32 +537,16 @@ export class ChessService {
 
       const played = game.play(move);
       if (!played.ok) throw new ChessError(400, "chess_illegal_move", `Illegal move ${input.uci}`);
-      match.movesUci = match.movesUci === "" ? input.uci : `${match.movesUci} ${input.uci}`;
-      match.fen = played.entry.fen;
-      if (color === "white") match.whiteMs = clock.remainingMs;
-      else match.blackMs = clock.remainingMs;
-      match.turnStartedAt = ctx.now;
-      match.drawOfferBy = null;
-      const nextMoverMs = color === "white" ? match.blackMs : match.whiteMs;
-      const deadline = deadlineFor(match.baseSeconds, ply + 1, nextMoverMs, ctx.now.getTime());
-      match.deadlineAt = deadline === null ? null : new Date(deadline);
-      await emit(tx, ctx, match, {
-        type: "move",
-        actorUid: uid,
+      await commitMove(tx, ctx, match, {
+        uid,
+        color,
+        uci: input.uci,
+        ply,
+        game,
+        entry: played.entry,
+        remainingMs: clock.remainingMs,
         clientId: input.clientMoveId,
-        payload: {
-          uci: input.uci,
-          san: played.entry.san,
-          color,
-          ply: ply + 1,
-          fen: played.entry.fen,
-          whiteMs: match.whiteMs,
-          blackMs: match.blackMs,
-        },
       });
-      const end = endOfGame(game.status());
-      if (end) await endMatch(tx, ctx, match, { status: "finished", ...end });
-      else await persist(tx, ctx, match);
       return { match: await matchToWire(tx, ctx, match, uid), duplicate: false };
     });
   }
@@ -628,7 +664,8 @@ export class ChessService {
         throw new ChessError(409, "chess_rematch_not_available", "No rematch is possible now");
       }
       if (match.rematchOfferBy === uid) return matchToWire(tx, ctx, match, uid);
-      if (match.rematchOfferBy) return this.startRematch(tx, ctx, match, uid);
+      // A bot always accepts (the persona stays, colours swap).
+      if (match.rematchOfferBy || hasBot(match)) return this.startRematch(tx, ctx, match, uid);
       match.rematchOfferBy = uid;
       await emit(tx, ctx, match, {
         type: "rematch_offered",
@@ -664,14 +701,19 @@ export class ChessService {
     old: ChessMatchRecord,
     uid: string,
   ): Promise<ChessMatchWire> {
+    const id = this.lobby.newId();
+    const botColor = old.botColor ? otherColor(old.botColor) : null;
+    const humanUid = old.botColor === "white" ? old.blackUid : old.whiteUid;
+    const botUid = botColor ? botSeatUid(id, botColor) : null;
     const next = await startMatch(tx, ctx, {
-      id: this.lobby.newId(),
-      whiteUid: old.blackUid,
-      blackUid: old.whiteUid,
+      id,
+      whiteUid: botUid && botColor === "white" ? botUid : botColor ? humanUid : old.blackUid,
+      blackUid: botUid && botColor === "black" ? botUid : botColor ? humanUid : old.whiteUid,
       baseSeconds: old.baseSeconds,
       incrementSeconds: old.incrementSeconds,
       rated: old.rated,
       origin: "rematch",
+      ...(botColor && old.botPersona ? { bot: { color: botColor, persona: old.botPersona } } : {}),
     });
     old.rematchMatchId = next.id;
     await emit(tx, ctx, old, {
@@ -700,34 +742,33 @@ export class ChessService {
     });
   }
 
-  // ---- cron --------------------------------------------------------------
+  // ---- cron and advance ----------------------------------------------------
 
-  /** Backstop for matches nobody reads: timeouts, ticket pairing/expiry, room expiry. */
+  private get sweepDeps() {
+    return { lobby: this.lobby, botFillPolicy: this.botFillPolicy, choose: this.choose };
+  }
+
+  /** Backstop for matches nobody reads: timeouts, ticket pairing/bot fill/expiry, room expiry. */
   sweep(limit = 100): Promise<SweepResult> {
-    return this.run(async (tx, ctx) => {
-      let timedOut = 0;
-      for (const due of await tx.listDueMatches(ctx.now, limit)) {
-        const locked = await tx.getMatch(due.id);
-        if (locked && (await applyTimeout(tx, ctx, locked))) timedOut++;
-      }
-      let paired = 0;
-      let expiredTickets = 0;
-      for (const waiting of await tx.listAllWaitingTickets(limit)) {
-        const current = await tx.getTicket(waiting.id);
-        if (current?.status !== "waiting") continue;
-        const live = await expireTicketIfDue(tx, ctx, current);
-        if (live.status === "expired") {
-          expiredTickets++;
-        } else if ((await tryPair(tx, ctx, this.lobby, live)).status === "matched") {
-          paired++;
-        }
-      }
-      let expiredRooms = 0;
-      for (const room of await tx.listExpiredRooms(ctx.now, limit)) {
-        await tx.updateRoom(room.code, { status: "expired" });
-        expiredRooms++;
-      }
-      return { timedOut, paired, expiredTickets, expiredRooms };
+    return this.run((tx, ctx) => sweepAll(tx, ctx, this.sweepDeps, limit));
+  }
+
+  /**
+   * The match service's advance for one due deadline (relay timer, deadline cron): applies
+   * whatever is due (timeout, inactivity, the bot's reply, ticket pairing, bot fill, expiry) and
+   * reports the next deadline. Idempotent: an early or repeated call changes nothing.
+   */
+  advance(key: DeadlineKey): Promise<AdvanceOutcome> {
+    return this.run((tx, ctx) => advanceSubject(tx, ctx, this.sweepDeps, key));
+  }
+
+  /** The opaque seat of `uid` in `matchId` for a relay token, or `null` when they hold none. */
+  seatOf(uid: string, matchId: string): Promise<{ sub: string; seat: 0 | 1 } | null> {
+    return this.run(async (tx) => {
+      const match = await tx.getMatch(matchId);
+      const color = match ? colorOf(match, uid) : null;
+      if (!color) return null;
+      return { sub: seatPublicId(matchId, color), seat: color === "white" ? 0 : 1 };
     });
   }
 }

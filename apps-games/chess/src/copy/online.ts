@@ -164,6 +164,7 @@ export const onlineCopy = {
   "oreason.draw_agreement": "by agreement",
   "oreason.aborted": "before it began",
   "oreason.first_move_timeout": "because nobody moved in time",
+  "oreason.abandoned": "because the game was left for three days",
   "phrase.good_luck": "Good luck!",
   "phrase.good_game": "Good game",
   "phrase.well_played": "Well played",
