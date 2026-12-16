@@ -18,7 +18,7 @@ import { crowdCannonMerge, unionSave } from "../src/online/merge";
 import { PROFILE_KEY } from "../src/save/profile";
 import { createServices } from "../src/save/services";
 import { BASE, CONFIG, fakeLinker, identity, MiniServer, paths } from "./helpers/server";
-import { click, type Harness, mountApp } from "./support";
+import { click, DAY, type Harness, mountApp } from "./support";
 
 let live: Harness | null = null;
 afterEach(() => {
@@ -106,8 +106,8 @@ describe("without online configuration", () => {
         },
       },
     });
-    await reportFinished(live.env.online, { dailyDate: "2026-12-16", won: true, moves: "abc" });
-    expect(await live.env.online.daily.submit("2026-12-16", "abc")).toEqual({
+    await reportFinished(live.env.online, { dailyDate: DAY, won: true, moves: "abc" });
+    expect(await live.env.online.daily.submit(DAY, "abc")).toEqual({
       status: "unavailable",
     });
     expect(calls).toEqual([]);
@@ -314,7 +314,7 @@ describe("the daily challenge in the cloud", () => {
   it("never sends a lost run, practice or an unscored run", async () => {
     const server = new MiniServer();
     live = await mountApp(stored(), undefined, { online: configured(server) });
-    await reportFinished(live.env.online, { dailyDate: "2026-12-16", won: false, moves: "x" });
+    await reportFinished(live.env.online, { dailyDate: DAY, won: false, moves: "x" });
     await reportFinished(live.env.online, { dailyDate: null, won: true, moves: "x" });
     expect(server.callsTo("POST", paths.dailySubmit)).toEqual([]);
   });
@@ -510,8 +510,8 @@ describe("the save merge", () => {
   });
 
   it("keeps the longer streak when both saves played the same day", () => {
-    const local = { ...a, lastDailyDate: "2026-12-16", dailyStreak: 2 };
-    const server = { ...a, lastDailyDate: "2026-12-16", dailyStreak: 5 };
+    const local = { ...a, lastDailyDate: DAY, dailyStreak: 2 };
+    const server = { ...a, lastDailyDate: DAY, dailyStreak: 5 };
     expect(unionSave(local, server).dailyStreak).toBe(5);
     expect(unionSave(server, local).dailyStreak).toBe(5);
   });
