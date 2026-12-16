@@ -5,11 +5,30 @@ import { useProfile, useReducedMotion, useSettings } from "../app/hooks";
 import type { BattleRequest } from "../app/routes";
 import { ArenaView } from "../arena/ArenaView";
 import type { ArenaConfig } from "../arena/types";
+import { backdropFile, imageUrl } from "../art/files";
 import { HudBottom, HudTop } from "./HudBars";
 import { keyAction } from "./input";
 import { PerfOverlay } from "./PerfOverlay";
 import { ResultSheet } from "./ResultSheet";
 import { useBattle } from "./useBattle";
+
+/** Tiles of the scenery, odd ones mirrored (CSS): enough to fill an ultra-wide window around the arena. */
+const SCENERY_TILES = [0, 1, 2, 3, 4, 5, 6] as const;
+
+/**
+ * Landscape only (CSS hides it in portrait): the world's own backdrop, mirrored left and right of the
+ * arena so it carries on past the arena's edges, darkened with a glow and a vignette.
+ */
+function Scenery({ world }: { world: number }) {
+  const art = imageUrl(backdropFile(world));
+  return (
+    <div class="cc-scenery" aria-hidden="true" style={art ? { "--cc-scenery": `url(${art})` } : {}}>
+      {SCENERY_TILES.map((tile) => (
+        <span key={tile} class="cc-scenery__tile" />
+      ))}
+    </div>
+  );
+}
 
 /** The battle: arena, HUD, pause and result sheets, pointer and keyboard control. */
 export function GameScreen({ request }: { request: BattleRequest }) {
@@ -99,6 +118,7 @@ export function GameScreen({ request }: { request: BattleRequest }) {
       onPointerDown={aimAt}
       onPointerMove={aimAt}
     >
+      <Scenery world={launch.world} />
       <HudTop launch={launch} hud={hud} onPause={session.pause} />
       <div class="cc-arena-frame">
         <ArenaView mount={env.mount} config={config} onHandle={session.setHandle} />

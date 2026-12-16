@@ -39,15 +39,4 @@ export const battleCss = `
 .cc-perf { position: absolute; left: 4px; bottom: 4px; z-index: 50; padding: 2px 6px; font: 12px/1.3 ui-monospace, monospace; background: rgba(0, 0, 0, 0.8); color: #fff; border-radius: 4px; pointer-events: none; }
 @keyframes cc-pulse { 50% { box-shadow: 0 0 0 7px rgba(255, 184, 77, 0.5); } }
 .cc-battle[data-lefty="true"] .cc-hud-bottom { flex-direction: row-reverse; }
-@media (min-aspect-ratio: 6/5) {
-  .cc-battle { display: grid; grid-template-columns: minmax(180px, 1fr) auto minmax(180px, 1fr); grid-template-rows: minmax(0, 1fr); }
-  .cc-hud-top { grid-column: 1; grid-row: 1; align-self: start; grid-template-columns: 48px 1fr; padding: 16px 12px; }
-  .cc-hud-integrity { grid-column: 1 / -1; }
-  .cc-arena-frame { grid-column: 2; grid-row: 1; height: 100%; aspect-ratio: 1000 / 1800; flex: none; }
-  .cc-hud-bottom { grid-column: 3; grid-row: 1; flex-direction: column; justify-content: flex-end; align-items: stretch; padding: 16px 12px; }
-  .cc-battle[data-lefty="true"] .cc-hud-bottom { flex-direction: column; grid-column: 1; }
-  .cc-battle[data-lefty="true"] .cc-hud-top { grid-column: 3; }
-  .cc-crowd { text-align: center; }
-  .cc-swap, .cc-champ { width: 100%; justify-content: center; }
-}
 `;

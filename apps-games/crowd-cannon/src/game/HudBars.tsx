@@ -46,6 +46,9 @@ export function HudTop({ launch, hud, onPause }: HudTopProps) {
         <span class="cc-hud-tower__label">Spire {tower}%</span>
         <ProgressBar value={tower} label="Spire health" class="cc-tower-bar" />
       </div>
+      <p class="cc-hud-keys" aria-hidden="true">
+        Move: arrows or A / D. Space calls the champion, S swaps the light, P pauses.
+      </p>
     </header>
   );
 }
