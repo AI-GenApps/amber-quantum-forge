@@ -1,0 +1,71 @@
+import type { HookPhase, ReelView } from "@web-games/two-player-core/games/77-reel-race";
+
+/** Logical drawing space of one pond (the view scales it to the region). The core's pond is 390 wide and 480 deep. */
+export const STAGE = { width: 390, height: 490 } as const;
+/** Where the line leaves the rod: the middle of the seat's outer edge. */
+export const ANCHOR = { x: STAGE.width / 2, y: STAGE.height - 12 } as const;
+export const WIN_POINTS = 25;
+/** The sweep of the aim, in radians either side of straight ahead. */
+export const SWEEP = (50 * Math.PI) / 180;
+export const AIM_LINE = 170;
+
+export interface Pt {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** A pond-frame point (x across, y out from the seat's edge) on the stage. */
+export const toStage = (x: number, y: number): Pt => ({ x: ANCHOR.x + x, y: ANCHOR.y - y });
+
+/** The stage point at `r` along a line cast at `angle` from straight ahead. */
+export const along = (angle: number, r: number): Pt =>
+  toStage(r * Math.sin(angle), r * Math.cos(angle));
+
+/** A line from the rod to a point, sagging a little to the side like a line with weight. */
+export const linePath = (to: Pt): string => {
+  const mid = { x: (ANCHOR.x + to.x) / 2, y: (ANCHOR.y + to.y) / 2 };
+  const dx = to.x - ANCHOR.x;
+  const dy = to.y - ANCHOR.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const sag = Math.min(10, len / 14);
+  return `M${ANCHOR.x} ${ANCHOR.y} Q${mid.x - (dy / len) * sag} ${mid.y + (dx / len) * sag} ${to.x} ${to.y}`;
+};
+
+/** Which way a line cast at `angle` points on the screen, in degrees (0 is to the right). */
+export const lineDegrees = (angle: number): number =>
+  (Math.atan2(-Math.cos(angle), Math.sin(angle)) * 180) / Math.PI;
+
+export const seconds = (ticks: number): string => (ticks / 60).toFixed(1);
+
+export interface Splash {
+  readonly at: number;
+  readonly gained: number;
+}
+
+/** True while the line is out: the seat is busy with a cast, a fish or a zap. */
+export const lineOut = (phase: HookPhase): boolean => phase !== "aim";
+
+export const labelOf = (
+  view: ReelView,
+  seat: "p1" | "p2",
+  phase: string,
+  isBot: boolean,
+): { text: string; tone: "idle" | "won" | "lost" } => {
+  if (view.result === seat) return { text: "First to 25!", tone: "won" };
+  if (view.result === "draw") return { text: "Dead heat", tone: "idle" };
+  if (view.result !== null) return { text: "Rival got there first", tone: "lost" };
+  if (phase === "countdown") return { text: "Get ready", tone: "idle" };
+  if (isBot) return { text: "Bot fishes here", tone: "idle" };
+  switch (view.hook.phase) {
+    case "aim":
+      return { text: "Tap to cast", tone: "idle" };
+    case "flying":
+      return { text: "Casting...", tone: "idle" };
+    case "reel":
+      return { text: "Mash taps to reel in!", tone: "idle" };
+    case "locked":
+      return { text: "Zapped! Wait...", tone: "lost" };
+    default:
+      return { text: "Line coming home", tone: "idle" };
+  }
+};

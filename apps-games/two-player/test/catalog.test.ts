@@ -19,20 +19,30 @@ import { metadata as checkers } from "@web-games/two-player-core/games/45-checke
 import { metadata as gemSnatch } from "@web-games/two-player-core/games/47-gem-snatch";
 import { metadata as bubbleNim } from "@web-games/two-player-core/games/55-bubble-nim";
 import { metadata as quickMath } from "@web-games/two-player-core/games/56-quick-math";
+import { metadata as timberTap } from "@web-games/two-player-core/games/57-timber-tap";
 import { metadata as mancala } from "@web-games/two-player-core/games/58-mancala";
+import { metadata as hammerStrike } from "@web-games/two-player-core/games/59-hammer-strike";
+import { metadata as blockHop } from "@web-games/two-player-core/games/61-block-hop";
 import { metadata as dotBloom } from "@web-games/two-player-core/games/64-dot-bloom";
 import { meta as snakesLadders } from "@web-games/two-player-core/games/67-snakes-ladders";
+import { metadata as wheelie } from "@web-games/two-player-core/games/69-wheelie";
 import { metadata as gobbleGators } from "@web-games/two-player-core/games/70-gobble-gators";
 import { metadata as sumoTap } from "@web-games/two-player-core/games/72-sumo-tap";
 import { meta as airHockey } from "@web-games/two-player-core/games/73-air-hockey";
 import { metadata as chess } from "@web-games/two-player-core/games/74-chess";
 import { metadata as splatRace } from "@web-games/two-player-core/games/76-splat-race";
+import { metadata as reelRace } from "@web-games/two-player-core/games/77-reel-race";
+import { metadata as cheeseDash } from "@web-games/two-player-core/games/80-cheese-dash";
 import { metadata as toppingMemory } from "@web-games/two-player-core/games/81-topping-memory";
+import { metadata as spikeFlap } from "@web-games/two-player-core/games/82-spike-flap";
 import { metadata as hotPotato } from "@web-games/two-player-core/games/83-hot-potato";
 import { metadata as dotsAndBoxes } from "@web-games/two-player-core/games/84-dots-and-boxes";
+import { metadata as hoopFlap } from "@web-games/two-player-core/games/87-hoop-flap";
 import { metadata as diceSheet2 } from "@web-games/two-player-core/games/89-dice-sheet-2";
 import { metadata as reversi } from "@web-games/two-player-core/games/90-reversi";
+import { metadata as roadDodge } from "@web-games/two-player-core/games/91-road-dodge";
 import { metadata as shutTheBox } from "@web-games/two-player-core/games/92-shut-the-box";
+import { metadata as stampede } from "@web-games/two-player-core/games/93-stampede";
 import { metadata as fleetHunt } from "@web-games/two-player-core/games/96-fleet-hunt";
 import { metadata as animalQuiz } from "@web-games/two-player-core/games/97-animal-quiz";
 import { metadata as fourInARow } from "@web-games/two-player-core/games/103-four-in-a-row";
@@ -55,16 +65,18 @@ import { game } from "./helpers";
 afterEach(() => clearGameCache());
 
 describe("catalog", () => {
-  it("lists the ten games of each of batches 1 to 4, sorted by number", () => {
+  it("lists the ten games of each of batches 1 to 5, sorted by number", () => {
     expect(CATALOG.map((g) => g.id)).toEqual([
-      1, 2, 4, 6, 7, 9, 10, 13, 25, 26, 31, 33, 34, 35, 37, 42, 43, 45, 47, 55, 56, 58, 64, 67, 70,
-      72, 73, 74, 76, 81, 83, 84, 89, 90, 92, 96, 97, 103, 105, 110,
+      1, 2, 4, 6, 7, 9, 10, 13, 25, 26, 31, 33, 34, 35, 37, 42, 43, 45, 47, 55, 56, 57, 58, 59, 61,
+      64, 67, 69, 70, 72, 73, 74, 76, 77, 80, 81, 82, 83, 84, 87, 89, 90, 91, 92, 93, 96, 97, 103,
+      105, 110,
     ]);
     const batchOf = (n: number) => CATALOG.filter((g) => g.batch === n).map((g) => g.id);
     expect(batchOf(1)).toEqual([4, 25, 31, 33, 35, 37, 56, 67, 73, 103]);
     expect(batchOf(2)).toEqual([6, 9, 45, 55, 58, 64, 74, 84, 90, 96]);
     expect(batchOf(3)).toEqual([1, 2, 7, 10, 13, 26, 81, 89, 92, 97]);
     expect(batchOf(4)).toEqual([34, 42, 43, 47, 70, 72, 76, 83, 105, 110]);
+    expect(batchOf(5)).toEqual([57, 59, 61, 69, 77, 80, 82, 87, 91, 93]);
   });
 
   it("has unique ids and slugs and a blurb and rules for every entry", () => {
@@ -113,10 +125,20 @@ describe("catalog", () => {
       "mole-pop",
       "gem-snatch",
       "quick-math",
+      "timber-tap",
+      "hammer-strike",
+      "block-hop",
+      "wheelie",
       "gobble-gators",
       "sumo-tap",
       "splat-race",
+      "reel-race",
+      "cheese-dash",
+      "spike-flap",
       "hot-potato",
+      "hoop-flap",
+      "road-dodge",
+      "stampede",
       "cash-grab",
       "fruit-slash",
     ]);
@@ -167,6 +189,16 @@ describe("catalog", () => {
       hotPotato,
       cashGrab,
       fruitSlash,
+      timberTap,
+      hammerStrike,
+      blockHop,
+      wheelie,
+      reelRace,
+      cheeseDash,
+      spikeFlap,
+      hoopFlap,
+      roadDodge,
+      stampede,
     ];
     expect(metas).toHaveLength(CATALOG.length);
     for (const m of metas) {
@@ -198,6 +230,18 @@ describe("catalog", () => {
     }
     const cash = CATALOG.find((g) => g.id === 105);
     expect(cash?.rules).toContain("4 touch points");
+  });
+
+  it("registers the ten reaction games of batch 5 with the touch points the rules need", () => {
+    const batch5 = CATALOG.filter((g) => g.batch === 5);
+    expect(batch5).toHaveLength(10);
+    for (const entry of batch5) {
+      expect(entry.archetype, entry.slug).toBe("RT");
+      expect(entry.hasBot, entry.slug).toBe(true);
+      expect(entry.minTouchPoints, entry.slug).toBe(entry.id === 57 || entry.id === 69 ? 4 : 2);
+    }
+    const wheelieEntry = CATALOG.find((g) => g.id === 69);
+    expect(wheelieEntry?.rules).toContain("4 touch points");
   });
 
   it("resolves every entry to a core and a view that the loader accepts", async () => {

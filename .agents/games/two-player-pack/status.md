@@ -54,11 +54,11 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 54 | fish-dash | Fish Dash | 8 | RP | todo |
 | 55 | bubble-nim | Bubble Nim | 2 | GT | smoke passed |
 | 56 | quick-math | Quick Math | 1 | RT | smoke passed |
-| 57 | timber-tap | Timber Tap | 5 | RT | todo |
+| 57 | timber-tap | Timber Tap | 5 | RT | smoke passed |
 | 58 | mancala | Mancala | 2 | GT | smoke passed |
-| 59 | hammer-strike | Hammer Strike | 5 | RT | todo |
+| 59 | hammer-strike | Hammer Strike | 5 | RT | smoke passed |
 | 60 | bag-toss | Bag Toss | 7 | AS | todo |
-| 61 | block-hop | Block Hop | 5 | RT | todo |
+| 61 | block-hop | Block Hop | 5 | RT | smoke passed |
 | 62 | rag-kick | Rag Kick | 10 | RP | todo |
 | 63 | cracking-ice | Cracking Ice | 8 | RP | todo |
 | 64 | dot-bloom | Dot Bloom | 2 | GT | smoke passed |
@@ -66,30 +66,30 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 66 | flip-wrestle | Flip Wrestle | 10 | RP | todo |
 | 67 | snakes-ladders | Snakes & Ladders | 1 | CD | smoke passed |
 | 68 | sling-puck | Sling Puck | 7 | AS | todo |
-| 69 | wheelie | Wheelie | 5 | RT | todo |
+| 69 | wheelie | Wheelie | 5 | RT | smoke passed |
 | 70 | gobble-gators | Gobble Gators | 4 | RT | smoke passed |
 | 72 | sumo-tap | Sumo Tap | 4 | RT | smoke passed |
 | 73 | air-hockey | Air Hockey | 1 | RP | smoke passed |
 | 74 | chess | Chess | 2 | GT | smoke passed |
 | 75 | mini-golf | Mini Golf | 7 | AS | todo |
 | 76 | splat-race | Splat Race | 4 | RT | smoke passed |
-| 77 | reel-race | Reel Race | 5 | RT | todo |
+| 77 | reel-race | Reel Race | 5 | RT | smoke passed |
 | 78 | castle-smash | Castle Smash | 6 | RT | todo |
 | 79 | ten-pin-bowling | Ten Pin Bowling | 7 | AS | todo |
-| 80 | cheese-dash | Cheese Dash | 5 | RT | todo |
+| 80 | cheese-dash | Cheese Dash | 5 | RT | smoke passed |
 | 81 | topping-memory | Topping Memory | 3 | OT | smoke passed |
-| 82 | spike-flap | Spike Flap | 5 | RT | todo |
+| 82 | spike-flap | Spike Flap | 5 | RT | smoke passed |
 | 83 | hot-potato | Hot Potato | 4 | RT | smoke passed |
 | 84 | dots-and-boxes | Dots and Boxes | 2 | GT | smoke passed |
 | 85 | flow-hoops | Flow Hoops | 9 | RP | todo |
 | 86 | carrom | Carrom | 10 | AS | todo |
-| 87 | hoop-flap | Hoop Flap | 5 | RT | todo |
+| 87 | hoop-flap | Hoop Flap | 5 | RT | smoke passed |
 | 88 | spike-grid | Spike Grid | 8 | RP | todo |
 | 89 | dice-sheet-2 | Dice Sheet 2 | 3 | CD | smoke passed |
 | 90 | reversi | Reversi | 2 | GT | smoke passed |
-| 91 | road-dodge | Road Dodge | 5 | RT | todo |
+| 91 | road-dodge | Road Dodge | 5 | RT | smoke passed |
 | 92 | shut-the-box | Shut the Box | 3 | CD | smoke passed |
-| 93 | stampede | Stampede | 5 | RT | todo |
+| 93 | stampede | Stampede | 5 | RT | smoke passed |
 | 96 | fleet-hunt | Fleet Hunt | 2 | GT | smoke passed |
 | 97 | animal-quiz | Animal Quiz | 3 | OT | smoke passed |
 | 98 | car-clash | Car Clash | 10 | RP | todo |
@@ -193,3 +193,26 @@ Smoke run: 20 of 20 passed in 17.7 minutes (`B4/batch-04-playwright.txt`). Eight
 Defects found: none in a game folder. The first run of the Palm Slap driver misread which seat was the attacker (it assumed document order); that was a driver error, fixed in the driver. #34 Palm Slap is dominated by the first attacker (seat 1 wins about 74% in bot-vs-bot): the rematch swaps the first attacker (B04-8, pinned by `test/palm-slap-rematch.test.ts`); no rules change was made.
 
 Registered games sit under the Reaction tab, which now lists 16 games (the catalog holds 40).
+
+## Batch 5 detail (B4, 2026-12-15)
+
+Same columns and terms as the batch 1 table. Smoke = `e2e/batch-05.spec.ts` (drivers in `e2e/batch-05/`): both modes at 390x844 with scripted per-seat touch, no console error, page error or outside request, at least 3 different states reported through the match's data attributes, and the game's own score readout (chops, hit total, points, wheelie steps, reel points, cheese, seconds survived, baskets, cleared hazards) above zero at some point (`best-score=` in the log, B05-21). Evidence: `.agents/resources/2026-12-14/two-player-pack/b05/B4/` (`batch-05-playwright.txt`, `screenshots/`, checks). #57 Timber Tap and #69 Wheelie need 4 touch points (two pointers per seat); every other game of the batch needs 2.
+
+| id | game | arch | rules | core | view | registered | smoke vs Friend | smoke vs Bot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 57 | Timber Tap | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 59 | Hammer Strike | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 61 | Block Hop | RT | yes | yes | yes | yes | pass (60 s, round 2 under way; console fix B05-22) | pass (60 s, round 2 under way; console fix B05-22) |
+| 69 | Wheelie (rules unclear, B05-3) | RT | yes | yes | yes | yes | pass (result) | pass (60 s, round 1 not decided: both bikes at the cap) |
+| 77 | Reel Race (rules unclear, B05-5) | RT | yes | yes | yes | yes | pass (60 s, first to 25 not reached) | pass (result) |
+| 80 | Cheese Dash | RT | yes | yes | yes | yes | pass (60 s) | pass (result) |
+| 82 | Spike Flap | RT | yes | yes | yes | yes | pass (result) | pass (60 s, 2 to 1 after three rounds) |
+| 87 | Hoop Flap | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 91 | Road Dodge | RT | yes | yes | yes | yes | pass (result) | pass (60 s, 2 to 0 up, round 3 under way) |
+| 93 | Stampede | RT | yes | yes | yes | yes | pass (result) | pass (60 s, round 1 drawn at the 60 s cap, round 2 starting) |
+
+Smoke run: 20 of 20 passed in 14.9 minutes (`B4/batch-05-playwright.txt`). The "60 s" rows ran to the time limit with the game healthy and scoring (the `states=` and `best-score=` figures are in the log): Block Hop rounds are 30 s and a match is best of 3, Reel Race vs Friend needs 25 points from scripted casts, Cheese Dash vs Friend needs 5 cheese for one seat while the other holds blindly, and the three survival games vs Bot (82, 91, 93) are decided round by round against a level 2 bot that rarely fails (in #93 both runners lived to the 60 s cap, a drawn round). The unit and render tests of each game cover its full result paths.
+
+Defects found and fixed in a game folder: #61 Block Hop drew a negative-width `rect` for a sliver of trimmed overhang, which logged a console error (B05-22). #77 Reel Race's "Tap to cast" label sat on the rod and was clipped at the outer edge of the top seat; it now sits in the inner corner of each seat (`reelRace.css`). #69 Wheelie hard against hard drew all 50 bot-vs-bot matches; the hard bot now slips rarely, so about a third are decided (B05-14). Known deviation: a drawn round in #82, #91 and #93 counts as played, it is not replayed as the rules files say (B05-15).
+
+Registered games sit under the Reaction tab, which now lists 26 games (the catalog holds 50).
