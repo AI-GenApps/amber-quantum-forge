@@ -59,7 +59,10 @@ untouched (Cloudflare site, native apps).
 | Firebase packages removed | `firebase/*` and `@capacitor-firebase/authentication` are aliased to an empty module | sign-in never runs offline; this keeps about 160 KB (minified) and the `apis.google.com` and reCAPTCHA strings out of the ZIP |
 | No text selection | `body{user-select:none; -webkit-touch-callout:none}` injected | Playgama and CrazyGames mobile rules (no magnifier, no context menu on long press) |
 | Playgama config | `playgama-bridge-config.json` (`{}`) emitted next to `index.html` | required by Playgama's automatic check |
-| Escape is not a pause key | `keyAction` and the controls list in `copy/text.ts` use `PORTAL_BUILD` | Playgama says "do not use the Esc key"; CrazyGames advises against it (it leaves fullscreen). P still pauses |
+| Escape works except on Playgama | `ESCAPE_ENABLED` (`src/portal/flag.ts`) is false only in the Playgama build: `keyAction` ignores Escape there and the controls list drops it. The Playgama adapter also swallows Escape at the window (capture phase), so the pause sheet's own Escape-to-close does nothing either | Playgama rule 1.5.2 says the Esc key must not do anything. YouTube wants Escape to close a dialog, and CrazyGames only advises against it, so every other build keeps Escape (pause, and close the pause sheet). P pauses everywhere |
+| Pause sheet button is "Leave level" | `GameScreen.tsx`, in every build | YouTube rejects an in-game "Quit" button; the button returns to the map or home and does not close the game |
+| No keyboard rows on touch-only devices | `controlRows(touchOnly)` in `copy/text.ts`; `isTouchOnly()` reads `(hover: none) and (pointer: coarse)`; every build | Playgama mobile rules forbid keyboard hints on mobile |
+| `@capacitor/app` stubbed | `vite/capacitor-app.ts` | its web plugin chunk reads `navigator.language`; YouTube Playables rejects that. The validator now fails a YouTube ZIP that contains the string |
 
 ## How the game talks to a portal
 
@@ -108,13 +111,16 @@ slot. The fallback is the device storage, or memory when `localStorage` is block
 | D-3 | Firebase and `@capacitor-firebase/authentication` aliased to an empty module in portal builds | offline by owner decision; keeps the ZIP small and free of Google auth strings a reviewer might flag |
 | D-4 | The Playgama, CrazyGames and Playables SDKs are used through their own globals, loaded by script tag from the portals' URLs (no npm package) | what the docs say to do; same as the pilot games in PR #53 and PR #40 |
 | D-5 | Playgama Bridge is loaded from `bridge.playgama.com/v2/stable` (a CDN script), like PR #53 | the portal's own tooling accepts it; the docs also offer `@playgama/bridge` with `playgamaBridge({ mode: 'local' })` for a self-contained build if QA objects to the remote script (open question 3) |
-| D-6 | `init()` of CrazyGames is raced against 4 s | on any domain but CrazyGames' `init()` waits 7 s before giving up; the game must not stall on a misplaced ZIP |
+| D-6 | The game waits at most 4 s for CrazyGames' `init()` before it starts; the SDK setup is not abandoned after that | on any domain but CrazyGames' `init()` waits 7 s before giving up, so a misplaced ZIP must not stall. When a real `init()` resolves later, the mute is applied, the settings listener attached, queued events are sent and the save moves to the Data module (writes made on the device meanwhile are replayed into it). The progress already in the Data module is not read into the running session, only into the next one |
 | D-7 | The CrazyGames, Playgama and Playables save adapters are copies of the shared designs, written in `src/portal/` | PR #53 and PR #40 are unmerged and both edit the audio manager in `web-kit`; see "After #53 and #40 merge" |
 | D-8 | The mute switch is applied by wrapping `audio.syncSettings` (the portal state ANDed with the player's settings) | no change to `web-kit` and no conflict with the two PRs' audio edits |
 | D-9 | Pause: only portal-driven pauses use the portal lifecycle on Playgama and YouTube; CrazyGames and itch.io use the page lifecycle | CrazyGames says the platform handles focus; itch.io has no SDK |
 | D-10 | The Paused sheet stays up after a portal resume (the player taps Resume) | same behaviour as the existing tab-switch pause |
 | D-11 | A level result is sent when the result sheet appears (0.7 s after the end) | the existing result flow; no new timing |
 | D-12 | No outbound links exist in the game, so none had to be hidden. The Playwright run checks the DOM for off-origin `a[href]` and spies on `window.open` | owner decision; the credits and settings have no links. The Account card only shows when online is configured, which a portal never is |
+| D-14 | Playgama also pauses and mutes on the page's own `visibilitychange`, next to the Bridge visibility event | Playgama rule 3.3.5: sound must stop when the tab is hidden |
+| D-15 | CrazyGames: a pause caused by the page going to the background does not send `gameplayStop`; if the player is still in the pause sheet when the page comes back, it is sent then | the player did not pause; CrazyGames asks for `gameplayStop` on the player's own pause |
+| D-16 | The validator rejects any path segment starting with `.`, `*.pem`, `*.key` and `.env*` | nothing hidden or secret may end up in an upload |
 | D-13 | Evidence screenshots under `.agents/resources/2026-12-16/crowd-cannon/portals/` | repo convention |
 
 ## Sources (read 2026-12-16)
@@ -197,11 +203,18 @@ The CrazyGames and itch.io covers and the video need new crops or renders (the k
 - 46 unit tests for the adapters, helpers and the portal selection (vitest, SDK mocked); 14 tests for the validator and for the build ignoring
   `VITE_*` (bun). The Playwright run builds the real ZIPs with a backend URL and a Firebase key set in the environment, unpacks them, serves them
   from a CDN-like origin under `/games/glimmerhorn/<portal>/` inside an iframe on another origin, and checks: the game reaches the first screen,
-  a level is played to its result (pause with P, resume, Escape does not pause), the event order above, **no request to anything but the page, the
+  a level is played to its result (pause with P, resume, Escape: pauses and closes the sheet, except on Playgama where it does nothing; "Leave level" is on the sheet), the event order above, **no request to anything but the page, the
   CDN and the portal's SDK URL**, no off-origin link and no `window.open`, no service worker, `user-select: none`, and the same game start and play
   with `localStorage` blocked (sandboxed iframe).
 - The portal SDKs are mocked with scripts that log every call; the real SDKs were not loaded (the ZIPs were never uploaded). The real scripts
   decide things the mocks cannot: see the open questions.
+
+## BLOCKING for Playgama: synthesised sound effects
+
+The game's sound effects are generated in code (the `synthFetch` path in the audio setup: Web Audio oscillators, no sound files). **Playgama UX rule
+3.3.2 rejects this**, so the Playgama submission is expected to fail review as it stands. The owner decides: record or license real SFX files and
+ship them in the Playgama ZIP (and ideally every build), or skip Playgama. Nothing in this branch changes the audio; the other three portals do
+not have this rule as far as their documents say.
 
 ## Open questions
 
@@ -214,13 +227,11 @@ The CrazyGames and itch.io covers and the video need new crops or renders (the k
 3. **Playgama "load no external resources".** The Bridge script comes from `bridge.playgama.com`, as in PR #53. If Playgama QA rejects it, switch to the
    npm package and its Vite plugin in `local` mode (see D-5).
 4. **YouTube Playables access.** Certification needs a partner manager; the docs do not say how a developer gets in. "No exit or quit button" applies:
-   the Paused sheet's **Quit** returns to the map or home (it does not close the game). Confirm the reviewer reads it that way, or rename it "Leave
-   level". YouTube also asks that the game continue after a window resize (the arena resizes with its host) and the 5 s load target (the
+   the Paused sheet's button is now **Leave level** (it returns to the map or home and does not close the game). YouTube also asks that the game continue after a window resize (the arena resizes with its host) and the 5 s load target (the
    production build loads 1.7 MiB).
-5. **Keyboard hints on mobile.** Playgama's mobile rules forbid keyboard or mouse hints ("Press Space") on mobile. The How to play controls list still
-   names the keys on every device, and the Playgama `device.type` is not read. Needs a small change if QA flags it.
-6. **Gameplay stop on a pause the player did not choose.** CrazyGames says not to call `gameplayStop` when the player switches focus. The game's
-   battle pauses when the page hides (existing behaviour), which sends `gameplayStop`. The effect is a stop and a start that the platform may or may not count.
+5. **Keyboard hints on mobile.** Done: the How to play controls list hides the key rows on `(hover: none) and (pointer: coarse)` devices in every
+   build. The Playgama `device.type` is not read; a desktop browser with a touch screen still shows the keys.
+6. **Gameplay stop on a pause the player did not choose.** Done (D-15): a pause from page visibility or lifecycle sends no `gameplayStop`.
 7. **Cloud save on CrazyGames.** The "Progress Save" toggle must be on in the submission, or the Data module throws and the game falls back to the
    device storage (that fallback works and is tested).
 8. **Language.** All text is English. Playgama and YouTube both read the platform language; the game has no translations (English is required by
