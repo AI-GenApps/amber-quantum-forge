@@ -140,14 +140,26 @@ test.describe("each portal ZIP in an iframe", () => {
         await finishOnboarding(frame);
         mkdirSync(EVIDENCE, { recursive: true });
 
-        // Play: pause with P, resume, check Escape is not a pause key in a portal, then play out the level.
+        // Play: pause with P, resume, then Escape (it pauses and closes the sheet, except on Playgama, where
+        // it does nothing), then play out the level.
         await frame.locator(".cc-arena").click({ position: { x: 100, y: 200 } });
         await page.keyboard.press("p");
         await expect(frame.getByRole("button", { name: "Resume" })).toBeVisible();
         await page.screenshot({ path: join(EVIDENCE, `${portal}-battle-paused.png`) });
+        // YouTube rejects a "Quit" button: the way out of a level is called "Leave level".
+        await expect(frame.getByRole("button", { name: "Leave level" })).toBeVisible();
+        await expect(frame.getByRole("button", { name: "Quit" })).toHaveCount(0);
         await frame.getByRole("button", { name: "Resume" }).click();
         await page.keyboard.press("Escape");
-        await expect(frame.getByRole("button", { name: "Resume" })).toHaveCount(0);
+        if (portal === "playgama") {
+          await expect(frame.getByRole("button", { name: "Resume" })).toHaveCount(0);
+          await page.waitForTimeout(300);
+          await expect(frame.getByRole("button", { name: "Resume" })).toHaveCount(0);
+        } else {
+          await expect(frame.getByRole("button", { name: "Resume" })).toBeVisible();
+          await page.keyboard.press("Escape");
+          await expect(frame.getByRole("button", { name: "Resume" })).toHaveCount(0);
+        }
         if (portal === "youtube") {
           // The portal pauses the game: the loop stops and the pause sheet shows.
           await view
@@ -204,6 +216,9 @@ test.describe("each portal ZIP in an iframe", () => {
             "init",
             "loadingStart",
             "loadingStop",
+            // Play, pause with P, resume, pause with Escape, resume with Escape, result.
+            "gameplayStart",
+            "gameplayStop",
             "gameplayStart",
             "gameplayStop",
             "gameplayStart",

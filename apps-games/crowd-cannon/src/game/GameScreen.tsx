@@ -133,7 +133,7 @@ export function GameScreen({ request }: { request: BattleRequest }) {
             </Button>
           ) : null}
           <Button variant="ghost" fullWidth onClick={leave}>
-            Quit
+            Leave level
           </Button>
         </div>
       </Sheet>
