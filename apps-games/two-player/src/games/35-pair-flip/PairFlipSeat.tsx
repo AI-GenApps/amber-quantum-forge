@@ -1,0 +1,109 @@
+import {
+  CARD_COUNT,
+  type CardView,
+  type FlipAction,
+  type PairFlipView,
+} from "@web-games/two-player-core/games/35-pair-flip";
+import { useEffect, useRef } from "preact/hooks";
+import type { SeatProps } from "../../catalog";
+import { CardArt, cardLabel } from "./Card";
+import { useMismatchHold } from "./useMismatchHold";
+import "./pairflip.css";
+
+/** What a seat shows for one position: the table's card, or a mismatch still on its second. */
+const shownCard = (
+  view: PairFlipView,
+  pos: number,
+  lingering: ReadonlyMap<number, number>,
+): CardView => {
+  const card = view.cards[pos] as CardView;
+  const symbol = lingering.get(pos);
+  return card.state === "down" && symbol !== undefined ? { state: "up", symbol } : card;
+};
+
+const statusText = (view: PairFlipView, mine: boolean, isBot: boolean, seat: string): string => {
+  if (view.pairsLeft === 0) return "Table cleared";
+  if (mine) return view.first === null ? "Your turn: flip a card" : "Now flip a second card";
+  return isBot && seat === "p2" ? "Bot is thinking" : "Waiting";
+};
+
+/** One seat of Pair Flip: the whole table, upright, with this seat's pair count. */
+export function PairFlipSeat({
+  seat,
+  view,
+  phase,
+  isBot,
+  submit,
+  feel,
+  reducedMotion,
+}: SeatProps<PairFlipView, FlipAction>) {
+  const { lingering, blocked } = useMismatchHold(view);
+  const mine = view.turn === seat;
+  const active = mine && !isBot && phase === "playing" && !blocked && view.pairsLeft > 0;
+  // Only one finger flips cards: a tap by a second pointer while another is down is dropped.
+  const extra = useRef(false);
+
+  // Sparks and sounds for what just happened, reported once by the first seat.
+  const seen = useRef({
+    attempts: view.attempts,
+    first: view.first,
+    pairs: view.pairs.p1 + view.pairs.p2,
+  });
+  useEffect(() => {
+    if (seat !== "p1") return;
+    const was = seen.current;
+    const pairs = view.pairs.p1 + view.pairs.p2;
+    seen.current = { attempts: view.attempts, first: view.first, pairs };
+    if (pairs > was.pairs) feel.emit("score", { seat, x: 160, y: 160 });
+    else if (view.attempts > was.attempts) feel.emit("miss");
+    else if (view.first !== null && was.first === null) feel.emit("tap", { seat, x: 160, y: 160 });
+  }, [seat, feel, view.attempts, view.first, view.pairs.p1, view.pairs.p2, view.pairs]);
+
+  return (
+    <div
+      class={`pf pf--${seat}${mine ? "" : " pf--waiting"}${reducedMotion ? " pf--still" : ""}`}
+      data-testid={`pf-${seat}`}
+      data-turn={mine ? "yours" : "rival"}
+      data-attempts={view.attempts}
+    >
+      <p class="pf__status" data-testid={`pf-status-${seat}`}>
+        {statusText(view, mine, isBot, seat)}
+        <span class="pf__pairs" data-testid={`pf-pairs-${seat}`}>
+          {view.pairs[seat]} pairs
+        </span>
+      </p>
+      <div
+        class="pf__grid"
+        onPointerDown={(event) => {
+          extra.current = !event.isPrimary;
+        }}
+      >
+        {Array.from({ length: CARD_COUNT }, (_, pos) => {
+          const card = shownCard(view, pos, lingering);
+          const open = card.state === "down" && active;
+          return (
+            <button
+              key={pos}
+              type="button"
+              class={`pf__card pf__card--${card.state}`}
+              data-testid={`card-${seat}-${pos}`}
+              data-state={card.state}
+              data-symbol={card.state === "down" ? undefined : card.symbol}
+              disabled={!open}
+              aria-label={cardLabel(card, pos)}
+              onClick={() => {
+                if (extra.current) {
+                  extra.current = false;
+                  return;
+                }
+                submit({ flip: pos });
+              }}
+            >
+              <CardArt card={card} selected={view.first === pos} />
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

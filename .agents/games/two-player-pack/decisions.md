@@ -67,3 +67,13 @@ Owner decisions are final. Later steps add rows for new decisions in the same co
 | 39 | CCD covers moving circles only: a circle is swept against circles and segments (`sweep.ts`) so fast balls do not pass through walls. Boxes and slow bodies rely on substeps |
 | 40 | Aim angles are radians measured like a protractor: 0 points right, a quarter turn points straight up, counter-clockwise is positive. Screen y grows downwards and every seat aims "up" its own half. Power is a fraction from 0 to 1 |
 | 41 | The kit demo games use ids 9101 (`9101-grid-line-three`) and 9102 (`9102-card-dice-dash`). Like the sandbox games (9001, 9002) they sit outside the catalog id range of 1 to 115 |
+
+## B01 register and QA decisions
+
+| # | Decision |
+| --- | --- |
+| B01-1 | Catalog entries are the single place the home reads; there is no separate core-side catalog. Each core exports its own `meta` (or `metadata`) and a unit test compares it with the entry (slug, name, archetype, touch points, bot), so the two cannot drift |
+| B01-2 | The per-game smoke test is one table of games and one driver per game (`e2e/batch-01/drivers.ts`). Drivers act like a player: real touch through CDP for the touch games (Tug of War, Air Hockey, Four in a Row) and a click on the visible controls for button games. Four in a Row uses touch because its invisible column buttons sit under the seat zone and are only the keyboard route |
+| B01-3 | A smoke run is "to a result or 60 s". Drivers read only what the page shows (the card, the sum), never the core state, and do not try to win, so slow games (Tic Tac Toe, Snakes & Ladders, Pair Flip, Cannon Duel vs Friend) end on the time limit; the assertions are at least 3 accepted inputs, a known match phase, no console error, no page error and no request to another origin |
+| B01-4 | Screenshots per game and mode (`<id>-<slug>-<mode>.png`, plus `-result.png` when the match ended) are written only when `E2E_SHOT_DIR` is set, so ordinary runs write nothing; the committed set lives under `.agents/resources/2026-12-14/two-player-pack/b01/B4/` |
+

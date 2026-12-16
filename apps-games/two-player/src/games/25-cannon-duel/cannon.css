@@ -1,0 +1,49 @@
+/* Cannon Duel (25): dusk arena, coral and blue cannons, timing bars and a big Stop button. */
+.cd-seat { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; box-sizing: border-box; padding: 6px 12px 10px; }
+.cd-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
+.cd-status { margin: 0; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; color: var(--duo-paper); }
+.cd-seat--live .cd-status { color: var(--duo-butter); }
+.cd-wind { width: 104px; flex: none; }
+.cd-wind .aim-meter { margin: 0; }
+.cd-wind .aim-meter__label { font-size: 0.7rem; text-align: center; color: var(--wg-color-text-muted); }
+.cd-arena-box { position: relative; flex: 1 1 0; min-height: 0; border-radius: 14px; overflow: hidden; border: 2px solid var(--wg-color-border); }
+.cd-arena { display: block; width: 100%; height: 100%; }
+.cd-star { fill: #fff3d6; opacity: 0.85; }
+.cd-moon { fill: var(--duo-butter); }
+.cd-moon__cut { fill: #4a2760; }
+.cd-hills { fill: #43285f; }
+.cd-ground { fill: #2a1a47; }
+.cd-ground__edge { stroke: #7a4a92; stroke-width: 0.8; stroke-linejoin: round; }
+.cd-crater { fill: #140c28; }
+.cd-cannon__barrel { fill: #20143c; stroke: currentColor; stroke-width: 0.5; }
+.cd-cannon__muzzle { fill: currentColor; }
+.cd-cannon__body { fill: currentColor; }
+.cd-cannon__wheel { fill: #20143c; stroke: currentColor; stroke-width: 1; }
+.cd-cannon__hub { fill: var(--duo-butter); }
+.cd-cannon--p1 { color: var(--duo-red); }
+.cd-cannon--p2 { color: var(--duo-blue); }
+.cd-trail { stroke: var(--duo-butter); stroke-width: 0.6; stroke-dasharray: 1.2 1.4; stroke-linecap: round; opacity: 0.8; }
+.cd-shell { fill: #160d2c; stroke: var(--duo-butter); stroke-width: 0.5; }
+.cd-shell__glow { fill: var(--duo-butter); opacity: 0.35; }
+.cd-burst { transform-box: fill-box; transform-origin: center; animation: cd-burst 700ms ease-out both; }
+.cd-burst--still { animation: none; }
+.cd-burst__glow { fill: var(--duo-butter); opacity: 0.75; }
+.cd-burst__ray { stroke: var(--duo-red); stroke-width: 1.4; stroke-linecap: round; }
+.cd-burst__ray--long { stroke: var(--duo-butter); }
+@keyframes cd-burst { from { transform: scale(0.2); opacity: 0; } 40% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+.cd-bars { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.cd-bar { display: grid; grid-template-columns: 52px 1fr 40px; align-items: center; gap: 8px; font-size: 0.8rem; }
+.cd-bar__label { color: var(--wg-color-text-muted); }
+.cd-bar__value { text-align: right; font-family: var(--wg-font-display); font-weight: 700; }
+.cd-bar__track { display: block; width: 100%; height: 16px; }
+.cd-bar__rail { fill: var(--wg-color-border); }
+.cd-bar__fill { fill: color-mix(in srgb, var(--duo-butter) 45%, transparent); }
+.cd-bar__mark { fill: var(--duo-paper); stroke: var(--duo-ink); stroke-width: 1; }
+.cd-bar__mark--locked { fill: var(--duo-butter); }
+.cd-bars--idle { opacity: 0.45; filter: grayscale(0.8); }
+.cd-stop { display: flex; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box; width: 100%; min-height: 72px; border: 0; border-radius: 18px; background: var(--duo-butter); color: var(--duo-ink); font: inherit; cursor: pointer; touch-action: manipulation; }
+.cd-stop__word { font-family: var(--wg-font-display); font-size: 1.6rem; font-weight: 800; line-height: 1.1; }
+.cd-stop__hint { font-size: 0.75rem; opacity: 0.75; }
+.cd-stop:active:not(:disabled) { transform: scale(0.98); }
+.cd-stop:disabled { background: var(--duo-ink-raised); color: var(--wg-color-text-muted); cursor: default; }
+.cd-stop:focus-visible { outline: 3px solid var(--wg-color-focus); outline-offset: 2px; }

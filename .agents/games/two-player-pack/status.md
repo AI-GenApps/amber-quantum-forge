@@ -1,6 +1,6 @@
 # Two-player pack: game status
 
-All 103 games, one row each. Status values: `todo`, `rules written`, `core`, `view`, `registered`, `smoke passed`. Batch steps B1 to B4 update the rows of their batch; the base ships no games. Source of the data: `.claude/workflows/two-player-pack-batches.json` on the workflow branch.
+All 103 games, one row each. Status values: `todo`, `rules written`, `core`, `view`, `registered`, `smoke passed`. Batch steps B1 to B4 update the rows of their batch; the base ships no games. The detail table per batch follows the main table. Source of the data: `.claude/workflows/two-player-pack-batches.json` on the workflow branch.
 
 Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, AS aim-and-shoot, OT other.
 
@@ -9,7 +9,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 1 | card-chase | Card Chase | 3 | CD | todo |
 | 2 | mystery-faces | Mystery Faces | 3 | OT | todo |
 | 3 | snow-fight | Snow Fight | 6 | AS | todo |
-| 4 | shape-snap | Shape Snap | 1 | RT | todo |
+| 4 | shape-snap | Shape Snap | 1 | RT | smoke passed |
 | 6 | wall-dash | Wall Dash | 2 | GT | todo |
 | 7 | tri-match | Tri-Match | 3 | RT | todo |
 | 8 | putt-shot | Putt Shot | 7 | AS | todo |
@@ -24,17 +24,17 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 21 | flip-runner | Flip Runner | 6 | RP | todo |
 | 23 | dart-board | Dart Board | 7 | AS | todo |
 | 24 | court-hop | Court Hop | 8 | RP | todo |
-| 25 | cannon-duel | Cannon Duel | 1 | AS | todo |
+| 25 | cannon-duel | Cannon Duel | 1 | AS | smoke passed |
 | 26 | backgammon | Backgammon | 3 | CD | todo |
 | 27 | flick-soccer | Flick Soccer | 10 | AS | todo |
 | 29 | spinner-bowl | Spinner Bowl | 8 | RP | todo |
 | 30 | knife-toss | Knife Toss | 6 | RT | todo |
-| 31 | tug-of-war | Tug of War | 1 | RT | todo |
-| 33 | tic-tac-toe | Tic Tac Toe | 1 | GT | todo |
+| 31 | tug-of-war | Tug of War | 1 | RT | smoke passed |
+| 33 | tic-tac-toe | Tic Tac Toe | 1 | GT | smoke passed |
 | 34 | palm-slap | Palm Slap | 4 | RT | todo |
-| 35 | pair-flip | Pair Flip | 1 | CD | todo |
+| 35 | pair-flip | Pair Flip | 1 | CD | smoke passed |
 | 36 | pool-8 | Pool 8 | 10 | AS | todo |
-| 37 | rock-paper-scissors | Rock Paper Scissors | 1 | RT | todo |
+| 37 | rock-paper-scissors | Rock Paper Scissors | 1 | RT | smoke passed |
 | 38 | spot-kicks | Spot Kicks | 6 | AS | todo |
 | 39 | circuit-cars | Circuit Cars | 10 | RP | todo |
 | 40 | tank-duel | Tank Duel | 9 | RP | todo |
@@ -53,7 +53,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 53 | crown-chase | Crown Chase | 8 | RP | todo |
 | 54 | fish-dash | Fish Dash | 8 | RP | todo |
 | 55 | bubble-nim | Bubble Nim | 2 | GT | todo |
-| 56 | quick-math | Quick Math | 1 | RT | todo |
+| 56 | quick-math | Quick Math | 1 | RT | smoke passed |
 | 57 | timber-tap | Timber Tap | 5 | RT | todo |
 | 58 | mancala | Mancala | 2 | GT | todo |
 | 59 | hammer-strike | Hammer Strike | 5 | RT | todo |
@@ -64,12 +64,12 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 64 | dot-bloom | Dot Bloom | 2 | GT | todo |
 | 65 | cab-dash | Cab Dash | 8 | RP | todo |
 | 66 | flip-wrestle | Flip Wrestle | 10 | RP | todo |
-| 67 | snakes-ladders | Snakes & Ladders | 1 | CD | todo |
+| 67 | snakes-ladders | Snakes & Ladders | 1 | CD | smoke passed |
 | 68 | sling-puck | Sling Puck | 7 | AS | todo |
 | 69 | wheelie | Wheelie | 5 | RT | todo |
 | 70 | gobble-gators | Gobble Gators | 4 | RT | todo |
 | 72 | sumo-tap | Sumo Tap | 4 | RT | todo |
-| 73 | air-hockey | Air Hockey | 1 | RP | todo |
+| 73 | air-hockey | Air Hockey | 1 | RP | smoke passed |
 | 74 | chess | Chess | 2 | GT | todo |
 | 75 | mini-golf | Mini Golf | 7 | AS | todo |
 | 76 | splat-race | Splat Race | 4 | RT | todo |
@@ -97,7 +97,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 100 | power-kick-golf | Power Kick Golf | 7 | AS | todo |
 | 101 | brick-rally | Brick Rally | 9 | RP | todo |
 | 102 | table-tennis | Table Tennis | 9 | RP | todo |
-| 103 | four-in-a-row | Four in a Row | 1 | GT | todo |
+| 103 | four-in-a-row | Four in a Row | 1 | GT | smoke passed |
 | 104 | bumper-arena | Bumper Arena | 9 | RP | todo |
 | 105 | cash-grab | Cash Grab | 4 | RT | todo |
 | 106 | pinball-duel | Pinball Duel | 10 | RP | todo |
@@ -109,3 +109,22 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 112 | hoops-duel | Hoops Duel | 10 | RP | todo |
 | 113 | blade-toss | Blade Toss | 10 | RP | todo |
 | 115 | ice-waddle | Ice Waddle | 8 | RP | todo |
+
+## Batch 1 detail (B4, 2026-12-14)
+
+Rules = `rules/<id>.md` written (B1). Core = `two-player-core/src/games/<id>-<slug>` with tests (B2). View = `two-player/src/games/<id>-<slug>` with render tests (B3). Registered = entry in `two-player/src/catalog/entries.ts`, resolved by the loader and listed under its archetype tab (B4). Smoke = `e2e/batch-01.spec.ts`: both modes at 390x844 with scripted per-seat input, no console error, page error or outside request. "result" means the match reached its result screen inside 60 s; "60 s" means the time limit ended the run with the game still healthy. Evidence: `.agents/resources/2026-12-14/two-player-pack/b01/B4/`.
+
+| id | game | arch | rules | core | view | registered | smoke vs Friend | smoke vs Bot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 33 | Tic Tac Toe | GT | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 103 | Four in a Row | GT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 67 | Snakes & Ladders | CD | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 35 | Pair Flip | CD | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 31 | Tug of War | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 37 | Rock Paper Scissors | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 4 | Shape Snap | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 56 | Quick Math | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 73 | Air Hockey | RP | yes | yes | yes | yes | pass (result) | pass (result) |
+| 25 | Cannon Duel | AS | yes | yes | yes | yes | pass (60 s) | pass (result) |
+
+Smoke run: 20 of 20 passed in 13.7 minutes (`B4/batch-01-playwright.txt`). The "60 s" rows use scripted inputs that do not play to win (random-ish squares, plain rolls, unguided card flips, uneven bar stops), so a long match is not expected; the per-game unit and render tests cover the full result paths.

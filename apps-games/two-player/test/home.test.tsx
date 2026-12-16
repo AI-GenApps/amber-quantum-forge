@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { GAME_TITLE } from "../src/brand";
+import { CATALOG } from "../src/catalog";
 import { SANDBOX_ENTRIES } from "../src/shell/sandbox";
 import { click, game, type Harness, mountApp, settle } from "./helpers";
 
@@ -41,6 +42,29 @@ describe("home screen", () => {
       [...host.querySelectorAll("[data-game]")].map((li) => li.getAttribute("data-game")),
     ).toEqual(["g4"]);
     click(tab(host, "Physics"));
+    await settle();
+    expect(host.querySelector("[data-testid='catalog-empty']")).not.toBeNull();
+  });
+
+  it("lists the real catalog and narrows it by each archetype tab", async () => {
+    app = await mountApp({ games: CATALOG });
+    const { host } = app;
+    const listed = () =>
+      [...host.querySelectorAll("[data-game]")].map((li) => li.getAttribute("data-game"));
+    expect(listed()).toHaveLength(10);
+    const expected: Record<string, string[]> = {
+      Grid: ["tic-tac-toe", "four-in-a-row"],
+      "Cards & dice": ["pair-flip", "snakes-ladders"],
+      Physics: ["air-hockey"],
+      Reaction: ["shape-snap", "tug-of-war", "rock-paper-scissors", "quick-math"],
+      Aim: ["cannon-duel"],
+    };
+    for (const [label, slugs] of Object.entries(expected)) {
+      click(tab(host, label));
+      await settle();
+      expect(listed(), label).toEqual(slugs);
+    }
+    click(tab(host, "Other"));
     await settle();
     expect(host.querySelector("[data-testid='catalog-empty']")).not.toBeNull();
   });

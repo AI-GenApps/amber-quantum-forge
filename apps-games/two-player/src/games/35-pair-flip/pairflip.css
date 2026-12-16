@@ -1,0 +1,17 @@
+/* Pair Flip: a 4 by 5 table of cards, drawn upright in each seat. */
+.pf { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 12px 6px; transition: opacity 160ms; }
+.pf--waiting { opacity: 0.55; }
+.pf__status { margin: 0; flex: none; display: flex; gap: 12px; align-items: baseline; justify-content: center; font-family: var(--wg-font-display); font-size: 0.95rem; color: var(--wg-color-text-muted); }
+.pf--p1 .pf__pairs { color: var(--duo-red); }
+.pf--p2 .pf__pairs { color: var(--duo-blue); }
+.pf__pairs { font-weight: 700; }
+.pf__grid { flex: 1 1 0; min-height: 0; max-width: 100%; aspect-ratio: 336 / 362; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(5, 1fr); gap: 8px; }
+.pf__card { padding: 0; border: 0; background: none; min-width: 0; min-height: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.pf__card:disabled { cursor: default; }
+.pf__card:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: 2px; border-radius: 10px; }
+.pf__art { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); }
+.pf__card--up .pf__art, .pf__card--claimed .pf__art { animation: pf-flip 220ms ease-out; }
+.pf__card--claimed { opacity: 0.6; }
+.pf--still .pf__art, .pf--still .pf__card--up .pf__art, .pf--still .pf__card--claimed .pf__art { animation: none; }
+.pf--still { transition: none; }
+@keyframes pf-flip { from { transform: scaleX(0.1); } to { transform: scaleX(1); } }
