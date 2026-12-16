@@ -84,6 +84,14 @@ function createWindow() {
     return { action: "deny" };
   });
 
+  const blockForeignNavigation = (event, url) => {
+    if (!guards.isAllowedNavigation(url)) {
+      event.preventDefault();
+    }
+  };
+  win.webContents.on("will-navigate", blockForeignNavigation);
+  win.webContents.on("will-redirect", blockForeignNavigation);
+
   win.webContents.on("before-input-event", (event, input) => {
     if (guards.isQuitShortcut(input, process.platform)) {
       // Menu.setApplicationMenu(null) removes the default Cmd+Q / Ctrl+Q accelerator.
@@ -113,21 +121,36 @@ app.whenReady().then(() => {
 
   const mainWindow = createWindow();
 
-  ipcMain.handle("steam:status", () => steam.getStatus());
-  ipcMain.handle("steam:unlockAchievement", (_event, id) => steam.unlockAchievement(id));
-  ipcMain.handle("steam:cloudRead", (_event, name) => steam.cloudRead(name));
-  ipcMain.handle("steam:cloudWrite", (_event, name, content) => steam.cloudWrite(name, content));
-  ipcMain.handle("steam:cloudDelete", (_event, name) => steam.cloudDelete(name));
-  ipcMain.handle("steam:activateOverlay", (_event, dialog) => steam.activateOverlay(dialog));
-  ipcMain.handle("desktop:toggleFullscreen", () => {
-    const next = !mainWindow.isFullScreen();
-    mainWindow.setFullScreen(next);
-    return next;
-  });
-  ipcMain.handle("desktop:isFullscreen", () => mainWindow.isFullScreen());
-  ipcMain.handle("desktop:quit", () => {
-    app.quit();
-  });
+  guards.registerIpcHandlers(
+    ipcMain,
+    {
+      "steam:status": { fallback: null, run: () => steam.getStatus() },
+      "steam:unlockAchievement": { fallback: false, run: (id) => steam.unlockAchievement(id) },
+      "steam:cloudRead": { fallback: null, run: (name) => steam.cloudRead(name) },
+      "steam:cloudWrite": {
+        fallback: false,
+        run: (name, content) => steam.cloudWrite(name, content),
+      },
+      "steam:cloudDelete": { fallback: false, run: (name) => steam.cloudDelete(name) },
+      "steam:activateOverlay": { fallback: false, run: (dialog) => steam.activateOverlay(dialog) },
+      "desktop:toggleFullscreen": {
+        fallback: false,
+        run: () => {
+          const next = !mainWindow.isFullScreen();
+          mainWindow.setFullScreen(next);
+          return next;
+        },
+      },
+      "desktop:isFullscreen": { fallback: false, run: () => mainWindow.isFullScreen() },
+      "desktop:quit": {
+        fallback: undefined,
+        run: () => {
+          app.quit();
+        },
+      },
+    },
+    (message) => console.error("[desktop] " + message),
+  );
 
   app.on("second-instance", () => {
     if (mainWindow.isMinimized()) mainWindow.restore();

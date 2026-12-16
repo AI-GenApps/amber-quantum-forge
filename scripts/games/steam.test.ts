@@ -230,3 +230,54 @@ test("stage warns that v1 Steam builds are offline-only", () => {
   expect(OFFLINE_ONLY_NOTICE).toContain("leaderboards");
   expect(OFFLINE_ONLY_NOTICE).toContain("cloud saves");
 });
+
+test("desktop guards confine navigation and IPC to the app:// origin and contain handler errors", async () => {
+  const workDir = await mkdtemp(join(tmpdir(), "steam-guards-ipc-test-"));
+  try {
+    const target = { ...findSteamTarget("lantern-loops"), stageDir: workDir };
+    const wrapper = await writeSteamWrapperFiles({ target, steamAppId: 480, version: "0.1.0" });
+    const main = await Bun.file(join(wrapper.appDir, "main.cjs")).text();
+    expect(main).toContain('"will-navigate"');
+    expect(main).toContain('"will-redirect"');
+    type Handler = (event: object, ...args: unknown[]) => Promise<unknown>;
+    const guards = createRequire(join(wrapper.appDir, "package.json"))("./desktop-guards.cjs") as {
+      isAllowedNavigation: (url: string) => boolean;
+      registerIpcHandlers: (
+        ipcMain: { handle: (channel: string, handler: Handler) => void },
+        table: Record<string, { fallback: unknown; run: (...args: unknown[]) => unknown }>,
+        log: (message: string) => void,
+      ) => void;
+    };
+    expect(guards.isAllowedNavigation("app://game/index.html")).toBe(true);
+    expect(guards.isAllowedNavigation("https://example.com/")).toBe(false);
+    expect(guards.isAllowedNavigation("app://evil/index.html")).toBe(false);
+    expect(guards.isAllowedNavigation("file:///etc/passwd")).toBe(false);
+
+    const handlers = new Map<string, Handler>();
+    const logs: string[] = [];
+    guards.registerIpcHandlers(
+      { handle: (channel, handler) => handlers.set(channel, handler) },
+      {
+        ok: { fallback: false, run: (value) => value },
+        boom: {
+          fallback: "safe",
+          run: () => {
+            throw new Error("nope");
+          },
+        },
+      },
+      (message) => logs.push(message),
+    );
+    const trusted = { senderFrame: { url: "app://game/index.html" } };
+    expect(await handlers.get("ok")?.(trusted, 42)).toBe(42);
+    expect(await handlers.get("boom")?.(trusted)).toBe("safe");
+    expect(await handlers.get("ok")?.({ senderFrame: { url: "https://evil.test/" } }, 42)).toBe(
+      false,
+    );
+    expect(await handlers.get("ok")?.({ senderFrame: null }, 42)).toBe(false);
+    expect(await handlers.get("ok")?.({}, 42)).toBe(false);
+    expect(logs.length).toBe(4);
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
+});
