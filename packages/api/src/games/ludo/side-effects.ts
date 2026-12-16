@@ -9,6 +9,7 @@
 /// by the operation itself in `state.outbox` and appended unchanged.
 import type { DeadlineKey, MatchTelemetryEvent } from "@repo/match-core";
 import { LUDO_BOT_SUBJECT_PREFIX } from "./bot-mover";
+import { coinTierOfMatch } from "./coin-forfeit";
 import type { LudoEnvironment } from "./contracts";
 import {
   LUDO_GAME_ID,
@@ -51,7 +52,7 @@ function deriveDeadlines(
     const prior = matchesBefore.get(row.matchId)?.row;
     if (prior && same(prior, row)) continue;
     push(
-      matchDeadline(environment, after, row),
+      matchDeadline(environment, after, row, coinTierOfMatch(after, row.matchId) !== null),
       ludoDeadlineKey(environment, "match", row.matchId),
       !!prior,
     );

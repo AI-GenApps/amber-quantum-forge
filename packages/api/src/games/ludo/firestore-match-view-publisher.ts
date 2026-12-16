@@ -7,6 +7,7 @@
 /// SDK init and credential env vars rather than initializing a second
 /// Firebase app.
 import { getFirestore } from "../../firebase/admin";
+import { isServerBotSubject } from "./bot-mover";
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
 import type { MatchViewPublisher } from "./match-view-publisher";
 import { matchViewToWire } from "./wire";
@@ -73,7 +74,7 @@ export function ludoMatchAccessCollectionPath(
 export function ludoMatchPlayerSubjects(view: LudoMatchView): string[] {
   const subjects = new Set<string>();
   for (const player of view.matchState.players) {
-    if (player.subject.length === 0 || player.subject.startsWith("bot:")) continue;
+    if (player.subject.length === 0 || isServerBotSubject(player.subject)) continue;
     subjects.add(player.subject);
   }
   return Array.from(subjects);

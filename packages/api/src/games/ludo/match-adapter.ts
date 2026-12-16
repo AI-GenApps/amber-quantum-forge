@@ -9,6 +9,7 @@ import type { AdvanceResult, DeadlineRef } from "@repo/match-core";
 import { GAME_ENVIRONMENTS } from "../contracts";
 import type { MatchGameAdapter, RelayAccess } from "../match/advance-registry";
 import { ludoBotFillDecision } from "./bot-fill-policy";
+import { coinTierOfMatch } from "./coin-forfeit";
 import type { LudoEnvironment } from "./contracts";
 import {
   LUDO_GAME_ID,
@@ -44,7 +45,9 @@ async function nextMatchDeadline(
     environment,
     async (state) => {
       const row = state.matches.find((m) => m.matchId === matchId);
-      return row ? matchDeadline(environment, state, row) : null;
+      return row
+        ? matchDeadline(environment, state, row, coinTierOfMatch(state, matchId) !== null)
+        : null;
     },
     ludoMatchScope(matchId),
   );

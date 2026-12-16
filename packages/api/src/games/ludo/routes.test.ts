@@ -770,6 +770,50 @@ describe("Ludo matchmaking-ticket routes", () => {
     }
   });
 
+  describe("cancel that loses the race to a sweep", () => {
+    it("answers 409 and a later GET of the ticket shows matched with its match id", async () => {
+      const saved = saveEnv();
+      try {
+        const { app, gameToken, store } = await testHarness("alice");
+        const { createTicket } = await import("./matchmaking-service");
+        const created = await createTicket(store, "debug", {
+          subject: "alice",
+          mode: "classic",
+          seatTarget: 2,
+          idempotencyKey: "ticket-race-1",
+        });
+        const ticketPath = `/games/ludo/debug/matchmaking/tickets/${created.ticket.ticketId}`;
+        const headers = { Authorization: `Bearer ${gameToken}` };
+        // Mimic Postgres: a sweep matched the ticket first, so the store adopts the stored row.
+        const originalTransact = store.transact.bind(store);
+        store.transact = (async (environment, operation, scope) =>
+          originalTransact(
+            environment,
+            async (state) => {
+              const result = await operation(state);
+              const row = state.matchmakingTickets.find(
+                (t) => t.ticketId === created.ticket.ticketId,
+              );
+              if (row) Object.assign(row, { status: "matched", matchedMatchId: "match_9" });
+              return result;
+            },
+            scope,
+          )) as typeof store.transact;
+        const cancelled = await app.request(ticketPath, { method: "DELETE", headers });
+        expect(cancelled.status).toBe(409);
+        expect((await cancelled.json()).error.code).toBe("ludo_ticket_not_cancellable");
+        store.transact = originalTransact;
+        const read = await app.request(ticketPath, { method: "GET", headers });
+        expect(read.status).toBe(200);
+        const body = await read.json();
+        expect(body.ticket.status).toBe("matched");
+        expect(body.ticket.matched_match_id).toBe("match_9");
+      } finally {
+        restoreEnv(saved);
+      }
+    });
+  });
+
   describe("lookup by idempotency key (lost create response)", () => {
     const byKey = (key: string) => `/games/ludo/debug/matchmaking/tickets/by-key/${key}`;
 

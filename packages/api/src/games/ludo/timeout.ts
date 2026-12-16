@@ -85,6 +85,12 @@ export interface LudoTimeoutContext {
    * exactly like a seat forfeited by three misses.
    */
   readonly forfeitOnFirstMissSeats?: ReadonlySet<number>;
+  /**
+   * Whether the match is a coin table (entry fees paid). Every seat of a staked match is
+   * reported to the policy as `staked`, so it is never taken over by a bot even if
+   * `botFillEligibleSeats` wrongly lists it. Defaults to `false`.
+   */
+  readonly staked?: boolean;
 }
 
 export interface LudoTimeoutOutcome {
@@ -144,9 +150,9 @@ export function applyTimeoutIfExpired(ctx: LudoTimeoutContext): LudoTimeoutOutco
     if (misses < 1) continue;
     const action = onMissedTurn(LUDO_MISSED_TURN_POLICY, misses, {
       botsAllowed: ctx.botFillEligibleSeats?.has(player.seat) ?? false,
-      // A coin-table seat that never acted forfeits on its first miss; the policy's
-      // staked-and-never-acted rule says so (such a seat is never bot-fill eligible).
-      staked: firstMissForfeit && player.seat === timedOutSeat,
+      // Every seat of a coin table is staked, so the policy never takes one over; a seat that
+      // also never acted forfeits on its first miss.
+      staked: ctx.staked ?? false,
       rated: false,
       neverActed: firstMissForfeit && player.seat === timedOutSeat,
     });

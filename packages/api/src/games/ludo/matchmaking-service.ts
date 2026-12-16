@@ -354,8 +354,10 @@ export async function getTicketByIdempotencyKey(
 
 /**
  * Cancels a `searching` ticket owned by `subject`. When a concurrent sweep matched the ticket
- * first, the store keeps the `matched` row and adopts it into the row this operation holds, so the
- * answer is the stored truth (`matched` with its match id) and the client opens that match.
+ * first, the store keeps the `matched` row and adopts it into the row this operation holds. The
+ * cancel then lost the race, so it answers 409 `ludo_ticket_not_cancellable`: clients (including
+ * already-shipped ones) re-read the ticket on that error and open the match it landed in, instead
+ * of treating a 200 as "cancelled" while seated in a live match.
  */
 export async function cancelTicket(
   store: LudoStore,
@@ -376,6 +378,7 @@ export async function cancelTicket(
     ludoTicketScope([ticketId]),
   );
   // Read after the transaction: the store may have reconciled `row` with a concurrent transition.
+  if (row.status !== "cancelled") throw new LudoTicketNotCancellableError();
   return { ticket: toContractTicket(row) };
 }
 

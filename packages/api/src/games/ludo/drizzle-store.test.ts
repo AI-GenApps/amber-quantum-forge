@@ -882,7 +882,7 @@ describe("Drizzle Ludo persistence", () => {
       expect(fake.tickets.rows[0]).toMatchObject({ status: "matched", matchedMatchId: "match_9" });
     });
 
-    it("cancel of a ticket a sweep matched meanwhile answers the stored matched ticket", async () => {
+    it("cancel of a ticket a sweep matched meanwhile is a 409 and keeps the matched row", async () => {
       const fake = new FakeTransaction();
       fake.tickets.rows.push({ appId: "ludo", ...ticket() });
       const base = new DrizzleLudoStore(fakeDatabase(fake));
@@ -902,8 +902,10 @@ describe("Drizzle Ludo persistence", () => {
             scope,
           ),
       };
-      const result = await cancelTicket(racing, "debug", "uid-1", "ticket_1");
-      expect(result.ticket).toMatchObject({ status: "matched", matchedMatchId: "match_9" });
+      await expect(cancelTicket(racing, "debug", "uid-1", "ticket_1")).rejects.toMatchObject({
+        status: 409,
+        code: "ludo_ticket_not_cancellable",
+      });
       expect(fake.tickets.rows[0]).toMatchObject({ status: "matched", matchedMatchId: "match_9" });
       // The lost cancel leaves no `ticket_cancelled` telemetry behind.
       expect(fake.telemetry.rows.map((row) => row.event)).not.toContain("ticket_cancelled");

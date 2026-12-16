@@ -7,7 +7,6 @@ import type { DeadlineKey, DeadlineRef } from "@repo/match-core";
 import { GAME_ENVIRONMENTS } from "../contracts";
 import { ludoBotFillReadyAtMs } from "./bot-fill-policy";
 import { botThinkMs, isBotSeat } from "./bot-mover";
-import { coinTierOfMatch } from "./coin-forfeit";
 import type { LudoEnvironment } from "./contracts";
 import type { LudoMatchmakingTicketRow, LudoMatchRow, LudoRoomRow, LudoState } from "./store";
 import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
@@ -60,11 +59,18 @@ export function ludoDeadlineRef(
  * turn clock running). A bot's turn is due after its think delay; a human's turn at its
  * deadline, or at once when it is a forfeited coin-table seat whose turns are skipped.
  * The deadline version is the row revision, which grows with every change of the row.
+ *
+ * `coinTable` is passed in by the caller (`coinTierOfMatch(state, matchId) !== null`), because
+ * only a state loaded with the match's commands, tickets and rooms can tell. A scope that omits
+ * them (the roster scope of joins and takeovers) reads a coin match as free play, which only
+ * delays the due-at-once forfeited seat to its `turnDeadlineAt`; lazy reads and the cron still
+ * catch it.
  */
 export function matchDeadline(
   environment: LudoEnvironment,
-  state: Pick<LudoState, "players" | "commands" | "matchmakingTickets" | "rooms">,
+  state: Pick<LudoState, "players">,
   row: LudoMatchRow,
+  coinTable: boolean,
 ): DeadlineRef | null {
   if (row.status !== "active") return null;
   const players = state.players.filter((p) => p.matchId === row.matchId);
@@ -75,9 +81,7 @@ export function matchDeadline(
   } else {
     const seat = players.find((p) => p.seat === row.currentTurnSeat);
     const forfeitedCoinSeat =
-      seat !== undefined &&
-      seat.missCount >= LUDO_FORFEIT_MISS_THRESHOLD &&
-      coinTierOfMatch(state as LudoState, row.matchId) !== null;
+      seat !== undefined && seat.missCount >= LUDO_FORFEIT_MISS_THRESHOLD && coinTable;
     if (forfeitedCoinSeat) dueMs = updatedMs;
     else if (row.turnDeadlineAt !== null) dueMs = Date.parse(row.turnDeadlineAt);
   }

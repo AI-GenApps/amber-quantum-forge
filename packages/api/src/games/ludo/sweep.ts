@@ -87,6 +87,7 @@ export function applyLazyTimeout(
     deadlineAt: currentSeatForfeited ? nowIso : row.turnDeadlineAt,
     now: new Date(nowIso),
     botFillEligibleSeats,
+    staked: coinTable,
     forfeitOnFirstMissSeats: coinTable
       ? seatsThatNeverActed(state, row.matchId, sortedPlayerRows)
       : undefined,
