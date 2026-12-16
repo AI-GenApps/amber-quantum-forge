@@ -6,9 +6,9 @@ import type { GameEntry } from "../catalog";
 import type { Feel } from "../feel";
 import type { FrameScheduler } from "../loop";
 import type { Routes } from "./routes";
-import { scoreboardSchema, type Tally } from "./scoreboard";
 import { type AppSettings, settingsSchema } from "./settings";
 import { createStore, type Store } from "./store";
+import { scoreboardSchema, type Tally } from "./tally";
 
 export interface AppServices {
   router: Router<Routes>;

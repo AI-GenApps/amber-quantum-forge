@@ -13,9 +13,9 @@ import { ExitTab } from "./ExitTab";
 import type { PlayParams } from "./routes";
 import { ScoreBadge } from "./ScoreBadge";
 import { SeatOverlay } from "./SeatOverlay";
-import { recordMatch } from "./scoreboard";
 import { effectiveReducedMotion, useServices } from "./services";
 import { useStore } from "./store";
+import { recordMatch } from "./tally";
 
 type Loaded =
   | { status: "loading" }

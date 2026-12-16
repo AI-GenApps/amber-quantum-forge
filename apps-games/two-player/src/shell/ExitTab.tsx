@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 
-export const EXIT_HOLD_MS = 700;
+const EXIT_HOLD_MS = 700;
 
 export interface ExitTabProps {
   /** Fired once the tab has been held for `holdMs`. */

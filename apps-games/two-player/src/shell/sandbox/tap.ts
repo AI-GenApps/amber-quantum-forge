@@ -26,7 +26,7 @@ export interface TapView {
   readonly target: number;
 }
 
-export const TAP_TARGET = 10;
+const TAP_TARGET = 10;
 
 const reactor = createReactorBot<TapView, TapAction>({
   // A new cue each time the bot's own count changes, so it keeps tapping at its own pace.

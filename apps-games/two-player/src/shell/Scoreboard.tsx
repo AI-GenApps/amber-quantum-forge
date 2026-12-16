@@ -1,4 +1,4 @@
-import type { Tally } from "./scoreboard";
+import type { Tally } from "./tally";
 
 export interface ScoreboardProps {
   tally: Readonly<Tally>;

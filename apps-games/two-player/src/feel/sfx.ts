@@ -51,7 +51,7 @@ export const SFX_NOTES: Readonly<Record<SfxId, readonly Note[]>> = {
   ],
 };
 
-export const SAMPLE_RATE = 22050;
+const SAMPLE_RATE = 22050;
 
 /** Renders notes into mono samples between -1 and 1, with a short fade so notes never click. */
 export const renderNotes = (notes: readonly Note[], sampleRate = SAMPLE_RATE): Float32Array => {
@@ -123,7 +123,7 @@ export interface Decoder {
 }
 
 /** An offline context decodes without needing a user gesture. Null where WebAudio is missing. */
-export const defaultDecoder = (): Decoder | null => {
+const defaultDecoder = (): Decoder | null => {
   const Offline = (
     globalThis as { OfflineAudioContext?: new (c: number, l: number, r: number) => Decoder }
   ).OfflineAudioContext;

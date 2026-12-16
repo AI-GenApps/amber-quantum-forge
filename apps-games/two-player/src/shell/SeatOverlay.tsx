@@ -10,14 +10,14 @@ import { seatName } from "./seats";
 export const sideName = (mode: MatchMode, seat: Seat): string =>
   mode === "bot" ? (seat === "p1" ? "You" : "Bot") : seatName(seat);
 
-export const resultLabel = (mode: MatchMode, winner: Seat | "draw"): string => {
+const resultLabel = (mode: MatchMode, winner: Seat | "draw"): string => {
   if (winner === "draw") return "Draw";
   const name = sideName(mode, winner);
   return name === "You" ? "You win" : `${name} wins`;
 };
 
 /** Ticks after the countdown during which "Go!" shows. */
-export const GO_FLASH_TICKS = 40;
+const GO_FLASH_TICKS = 40;
 
 export interface SeatOverlayProps {
   seat: Seat;

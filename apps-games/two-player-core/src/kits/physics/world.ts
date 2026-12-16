@@ -8,10 +8,10 @@ import type {
   WorldSnapshot,
 } from "./types";
 
-export const DEFAULT_DT = 1 / 60;
-export const DEFAULT_SUBSTEPS = 4;
-export const DEFAULT_GROUP = 1;
-export const DEFAULT_MASK = 0xffff;
+const DEFAULT_DT = 1 / 60;
+const DEFAULT_SUBSTEPS = 4;
+const DEFAULT_GROUP = 1;
+const DEFAULT_MASK = 0xffff;
 
 export const createWorld = (options: WorldOptions): World => {
   const substeps = options.substeps ?? DEFAULT_SUBSTEPS;

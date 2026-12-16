@@ -8,9 +8,9 @@ export interface Tally {
   draws: number;
 }
 
-export const SCOREBOARD_KEY = "duo-arcade.scoreboard";
+const SCOREBOARD_KEY = "duo-arcade.scoreboard";
 
-export const emptyTally = (): Tally => ({ p1: 0, p2: 0, draws: 0 });
+const emptyTally = (): Tally => ({ p1: 0, p2: 0, draws: 0 });
 
 const count = (value: unknown): number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0 ? value : 0;

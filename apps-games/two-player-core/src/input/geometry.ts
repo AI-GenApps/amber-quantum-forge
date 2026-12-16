@@ -29,7 +29,8 @@ export const toSeatPoint = (seat: Seat, point: Point, size: Size): Point =>
   seat === "p1" ? point : mirrorPoint(point, size);
 
 /** The inverse of `toSeatPoint`. A half turn undoes itself, so it is the same mapping. */
-export const fromSeatPoint = toSeatPoint;
+export const fromSeatPoint = (seat: Seat, point: Point, size: Size): Point =>
+  toSeatPoint(seat, point, size);
 
 /** Same as `toSeatPoint` for a direction (a drag, a velocity), which has no origin. */
 export const toSeatVector = (seat: Seat, vector: Point): Point =>

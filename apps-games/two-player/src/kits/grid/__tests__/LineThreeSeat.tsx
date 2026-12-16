@@ -10,7 +10,7 @@ import { type CellHighlight, GridBoard } from "../GridBoard";
 import { Piece } from "../Piece";
 import { useGridTurn } from "../useGridTurn";
 
-export type LineThreeView = GridView<LineThreeState>;
+type LineThreeView = GridView<LineThreeState>;
 
 const model: CellPickModel<LineThreeAction> = { target: (at) => at };
 

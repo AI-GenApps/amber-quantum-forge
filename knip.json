@@ -294,7 +294,8 @@
         "capacitor.config.ts",
         "playwright.config.ts",
         "src/*/index.ts",
-        "src/games/*/index.ts",
+        "src/kits/*/index.ts",
+        "src/games/*/index.{ts,tsx}",
         "e2e/**",
         "scripts/**",
         "test/**"

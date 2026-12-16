@@ -22,7 +22,7 @@ export interface PileView extends PileState {
   readonly you: Seat;
 }
 
-export const PILE_START = 15;
+const PILE_START = 15;
 
 const legalTakes = (left: number): readonly PileAction[] =>
   ([1, 2, 3] as const).filter((take) => take <= left).map((take) => ({ take }));
