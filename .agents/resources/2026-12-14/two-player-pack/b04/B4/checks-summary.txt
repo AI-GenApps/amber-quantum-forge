@@ -1,0 +1,10 @@
+B4 checks (2026-12-15), run in the b04 worktree
+bun run check:ci                      pass (18 existing warnings, none in batch 4 files)
+bun run typecheck                     pass
+bun run web-games:build               pass
+bunx biome check apps-games scripts/games   pass (18 warnings, same as before the change)
+apps-games/two-player unit tests      582 passed (64 files), includes the new catalog and Palm Slap rematch tests
+apps-games/two-player-core tests      2229 passed (159 files)
+e2e/batch-04.spec.ts                  20 of 20 passed in 17.7 minutes
+bun run web-games:test                fails only as in the baseline: chess release perf timing, tide-tiles online.test.tsx (3), element-forge online.test.tsx (2, same date-dependent daily-board family: the test pins 2026-12-13); two-player and two-player-core green
+registry/workflow/affected/codegen   41 pass, 1 fail (dart not on PATH, baseline)

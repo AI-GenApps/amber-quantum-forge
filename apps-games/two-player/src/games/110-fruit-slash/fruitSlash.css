@@ -1,0 +1,21 @@
+/* Fruit Slash: a slate field, a round medallion with a ring timer, and a bright blade in the seat colour. */
+.fruit { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 38%, #2b3052 0%, transparent 62%); }
+.fruit--p1 { --fruit-own: var(--duo-red, #ff6b57); }
+.fruit--p2 { --fruit-own: var(--duo-blue, #4f9dff); }
+.fruit__scene { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.fruit__plus { font-family: var(--wg-font-display); }
+.fruit__head { position: absolute; left: 0; right: 0; top: 0; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 4px 16px 0; box-sizing: border-box; pointer-events: none; }
+.fruit__head p { margin: 0; }
+.fruit__score { font-family: var(--wg-font-display); font-size: 1.9rem; font-weight: 800; line-height: 1; color: var(--fruit-own); }
+.fruit__goal { font-size: 1rem; color: var(--wg-color-text-muted, #a9abcb); }
+.fruit__rival { font-family: var(--wg-font-display); font-size: 1.3rem; color: var(--wg-color-text-muted, #a9abcb); }
+.fruit__label { position: absolute; left: 0; right: 0; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: 0.03em; pointer-events: none; }
+.fruit--won .fruit__label { color: var(--duo-butter, #ffd166); }
+.fruit[data-lock="true"] .fruit__label { color: #ff8a7a; }
+.fruit__blade { position: absolute; left: 50%; bottom: 4px; width: 160px; height: 140px; margin-left: -80px; transform: rotate(-28deg); transform-origin: 50% 90%; pointer-events: none; }
+.fruit__blade--swing { animation: fruit-swing 220ms ease-out; }
+.fruit__blade[data-locked="true"] { opacity: 0.55; }
+.fruit__blade-art { display: block; }
+.fruit__cross { position: absolute; left: 50px; top: 30px; }
+@keyframes fruit-swing { 0% { transform: rotate(-28deg); } 45% { transform: rotate(42deg); } 100% { transform: rotate(-28deg); } }
+@media (prefers-reduced-motion: reduce) { .fruit__blade--swing { animation: none; } }

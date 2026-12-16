@@ -1,0 +1,5 @@
+105-cash-grab L1v1: 50/50 finished, p1 21 p2 24 draws 5, timeouts 0, errors 0, mean 2.5 rounds / 5250 steps
+105-cash-grab L2v2: 50/50 finished, p1 19 p2 27 draws 4, timeouts 0, errors 0, mean 2.5 rounds / 5166 steps
+105-cash-grab L3v3: 50/50 finished, p1 17 p2 29 draws 4, timeouts 0, errors 0, mean 2.4 rounds / 5082 steps
+105-cash-grab L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 2.0 rounds / 4200 steps
+105-cash-grab L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 2.0 rounds / 4200 steps
