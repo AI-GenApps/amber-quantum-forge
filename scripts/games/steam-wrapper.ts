@@ -2,6 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { buildPreloadSource, buildSteamBridgeSource } from "./steam-bridge-template";
 import type { SteamGameTarget } from "./steam-catalog";
+import { buildDesktopGuardsSource } from "./steam-guards-template";
 
 export interface SteamWrapperConfig {
   readonly target: SteamGameTarget;
@@ -18,6 +19,7 @@ const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 const { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } = require("electron");
 const { createSteamBridge } = require("./steam-bridge.cjs");
+const guards = require("./desktop-guards.cjs");
 
 const STEAM_APP_ID = ${steamAppId};
 const WEB_ROOT = path.join(__dirname, "web");
@@ -83,6 +85,12 @@ function createWindow() {
   });
 
   win.webContents.on("before-input-event", (event, input) => {
+    if (guards.isQuitShortcut(input, process.platform)) {
+      // Menu.setApplicationMenu(null) removes the default Cmd+Q / Ctrl+Q accelerator.
+      event.preventDefault();
+      app.quit();
+      return;
+    }
     const isAltEnter = input.alt && input.key === "Enter" && input.type === "keyDown";
     const isF11 = input.key === "F11" && input.type === "keyDown";
     if (isAltEnter || isF11) {
@@ -169,7 +177,7 @@ export function buildElectronBuilderConfig(config: SteamWrapperConfig) {
       app: ".",
       output: "../dist",
     },
-    files: ["main.cjs", "preload.cjs", "steam-bridge.cjs", "web/**/*"],
+    files: ["main.cjs", "preload.cjs", "steam-bridge.cjs", "desktop-guards.cjs", "web/**/*"],
     win: {
       target: [{ target: "dir", arch: ["x64"] }],
       executableName: config.target.executableName,
@@ -198,6 +206,7 @@ export async function writeSteamWrapperFiles(config: SteamWrapperConfig): Promis
     Bun.write(join(appDir, "main.cjs"), buildMainSource(config)),
     Bun.write(join(appDir, "preload.cjs"), buildPreloadSource()),
     Bun.write(join(appDir, "steam-bridge.cjs"), buildSteamBridgeSource()),
+    Bun.write(join(appDir, "desktop-guards.cjs"), buildDesktopGuardsSource()),
     Bun.write(
       join(appDir, "package.json"),
       `${JSON.stringify(buildElectronPackageJson(config), null, 2)}\n`,

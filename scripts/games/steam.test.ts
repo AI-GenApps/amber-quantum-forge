@@ -194,3 +194,28 @@ test("packaging fails without steamworks.js unless the App ID is Spacewar", asyn
     await rm(appDir, { recursive: true, force: true });
   }
 });
+
+test("desktop guards restore the quit shortcut that a null application menu removes", async () => {
+  const workDir = await mkdtemp(join(tmpdir(), "steam-guards-test-"));
+  try {
+    const target = { ...findSteamTarget("lantern-loops"), stageDir: workDir };
+    const wrapper = await writeSteamWrapperFiles({ target, steamAppId: 480, version: "0.1.0" });
+    const guards = createRequire(join(wrapper.appDir, "package.json"))("./desktop-guards.cjs") as {
+      isQuitShortcut: (input: object, platform: string) => boolean;
+    };
+    const press = (key: string, extra: object) => ({ type: "keyDown", key, ...extra });
+    expect(guards.isQuitShortcut(press("q", { meta: true }), "darwin")).toBe(true);
+    expect(guards.isQuitShortcut(press("Q", { meta: true }), "darwin")).toBe(true);
+    expect(guards.isQuitShortcut(press("q", { control: true }), "darwin")).toBe(false);
+    expect(guards.isQuitShortcut(press("q", { control: true }), "win32")).toBe(true);
+    expect(guards.isQuitShortcut(press("q", { control: true }), "linux")).toBe(true);
+    expect(guards.isQuitShortcut(press("q", {}), "linux")).toBe(false);
+    expect(guards.isQuitShortcut({ type: "keyUp", key: "q", meta: true }, "darwin")).toBe(false);
+    expect(await Bun.file(join(wrapper.appDir, "main.cjs")).text()).toContain("isQuitShortcut");
+    expect(
+      buildElectronBuilderConfig({ target, steamAppId: 480, version: "0.1.0" }).files,
+    ).toContain("desktop-guards.cjs");
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
+});

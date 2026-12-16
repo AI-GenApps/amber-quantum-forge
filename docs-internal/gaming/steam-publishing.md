@@ -51,7 +51,7 @@ Staged output lives under `build/steam/<slug>/` (gitignored):
 
 ## Using the Steam desktop bridge in games
 
-`@web-games/kit` exports typed helpers from `apps-games/web-kit/src/steam.ts` that automatically no-op in browsers and Capacitor builds and delegate to Electron IPC when running inside the Steam wrapper:
+`@web-games/kit` exports typed helpers from `apps-games/web-kit/src/steam.ts` that no-op in browsers and Capacitor builds and delegate to Electron IPC when running inside the Steam wrapper. The bridge (achievements, cloud files, overlay, fullscreen, quit) exists and is tested, but **no game calls it yet**: wiring achievements and cloud saves into each game is a follow-up. Example usage once a game opts in:
 
 ```ts
 import {
@@ -70,9 +70,9 @@ if (isSteamDesktop()) {
 }
 ```
 
-Keyboard shortcuts enabled automatically by the desktop shell:
+Keyboard shortcuts handled by the desktop shell itself (the application menu is removed, so these are wired explicitly):
 - **F11** or **Alt+Enter**: Toggle fullscreen.
-- **Cmd+Q** / **Alt+F4** or `quitDesktopApp()`: Quit the application cleanly.
+- **Cmd+Q** (macOS) / **Ctrl+Q** (Windows, Linux): Quit. **Alt+F4** is handled by the operating system. Games can also call `quitDesktopApp()`.
 
 When `steamworks.js` is not installed or the Steam client is closed, `steam-bridge.cjs` falls back to local file-backed storage under Electron's `userData/steam-fallback` directory so development and QA never crash.
 
