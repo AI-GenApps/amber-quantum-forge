@@ -6,6 +6,7 @@ import {
   type FirestoreLikeCollection,
   type FirestoreLikeDocument,
   FirestoreMatchViewPublisher,
+  ludoMatchPlayerAcl,
   ludoMatchPlayerSubjects,
   ludoMatchViewCollectionPath,
 } from "./firestore-match-view-publisher";
@@ -198,7 +199,26 @@ describe("playerSubjects", () => {
       "match-5",
       viewWithSubjects(["uid-a", "bot:x"]),
     );
-    expect(client.sets[0].data[PINNED.playerSubjectsField]).toEqual(["uid-a"]);
+    const published = client.sets[0].data[PINNED.playerSubjectsField] as string[];
+    expect(published).toContain("uid-a");
+    expect(published).toHaveLength(2);
+    expect(published.join(" ")).not.toContain("bot:");
+  });
+
+  it("pads the list to the seat count so its length never reveals a bot seat", () => {
+    const vsBot = ludoMatchPlayerAcl(viewWithSubjects(["uid-a", "bot:1b9d6bcd"]));
+    const vsHuman = ludoMatchPlayerAcl(viewWithSubjects(["uid-a", "uid-b"]));
+    expect(vsBot).toHaveLength(2);
+    expect(vsHuman).toHaveLength(2);
+    expect(vsBot).toContain("uid-a");
+    expect(vsBot.filter((entry) => entry !== "uid-a")[0]).toMatch(/^pad_[0-9a-f]{28}$/);
+    expect(vsBot.join(" ")).not.toMatch(/bot:|seat_/);
+  });
+
+  it("uses fresh padding tokens on every call", () => {
+    const view = viewWithSubjects(["uid-a", "bot:x"]);
+    const pad = (acl: string[]) => acl.find((entry) => entry !== "uid-a");
+    expect(pad(ludoMatchPlayerAcl(view))).not.toBe(pad(ludoMatchPlayerAcl(view)));
   });
 
   it("publishes only the wire view plus playerSubjects, nothing hidden", async () => {

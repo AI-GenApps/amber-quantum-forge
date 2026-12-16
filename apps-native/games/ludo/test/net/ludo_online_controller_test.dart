@@ -388,7 +388,7 @@ void main() {
     expect(names, isNot(contains('ludo_bot_fill_triggered')));
   });
 
-  test('startMatchmaking records ludo_bot_fill_triggered when a bot seat is present', () async {
+  test('startMatchmaking records no client-side bot fill: the server reports bot_filled', () async {
     final sink = MemoryTelemetrySink();
     final transport = QueueLudoTransport({
       'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
@@ -411,7 +411,7 @@ void main() {
               _player(seat: 0, subject: 'uid-1', color: 'red'),
               _player(
                 seat: 1,
-                subject: 'bot:11111111-1111-1111-1111-111111111111',
+                subject: 'seat_1111111111111111',
                 color: 'yellow',
               ),
             ],
@@ -427,10 +427,12 @@ void main() {
     );
     await wait.result;
 
-    final botFillEvent = sink.events.firstWhere(
-      (e) => e.name == 'ludo_bot_fill_triggered',
+    // The seat is opaque to the client, which cannot tell a bot from a
+    // human; bot fills are counted by the server's own telemetry.
+    expect(
+      sink.events.map((e) => e.name),
+      isNot(contains('ludo_bot_fill_triggered')),
     );
-    expect(botFillEvent.fields['score'], 1);
   });
 
   test('cancelling a matchmaking search sends the cancel gateway call and leaves no orphaned ticket', () async {

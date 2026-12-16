@@ -75,6 +75,13 @@ function toContractTicket(row: LudoMatchmakingTicketRow): LudoMatchmakingTicket 
   };
 }
 
+function isOverdueSearching(
+  ticket: Pick<LudoMatchmakingTicket, "status" | "expiresAt">,
+  nowMs: number,
+) {
+  return ticket.status === "searching" && Date.parse(ticket.expiresAt) <= nowMs;
+}
+
 function computeTicketExpiry(nowIso: string): string {
   return new Date(Date.parse(nowIso) + LUDO_MATCHMAKING_TICKET_TTL_MS).toISOString();
 }
@@ -121,7 +128,14 @@ export async function createTicket(
   if (input.coinTier) assertCoinTablesEnabled(options.economyConfig);
   const ticketId = ticketIdForIdempotencyKey(input.subject, input.idempotencyKey);
   try {
-    return await createTicketOnce(store, environment, input, ticketId);
+    const result = await createTicketOnce(store, environment, input, ticketId);
+    // A replay of a ticket that outlived its expiry reports it expired rather than searching
+    // (under the matchmaking lock, see `expireTicket`).
+    if (result.idempotent && isOverdueSearching(result.ticket, Date.now())) {
+      const expired = await expireTicket(store, environment, ticketId);
+      if (expired) return { ticket: toContractTicket(expired), idempotent: true };
+    }
+    return result;
   } catch (cause) {
     if (!(cause instanceof LudoTicketConflictError)) throw cause;
     // A concurrent create of the same player won the unique index (at most one searching ticket
@@ -174,10 +188,6 @@ function createTicketOnce(
           (replay.coinTier ?? undefined) !== input.coinTier
         ) {
           throw new LudoIdempotencyConflictError();
-        }
-        // A replay of a ticket that outlived its expiry reports it expired rather than searching.
-        if (replay.status === "searching" && Date.parse(replay.expiresAt) <= nowMs) {
-          replay.status = "expired";
         }
         return { ticket: toContractTicket(replay), idempotent: true };
       }
@@ -248,8 +258,9 @@ export async function getTicket(
     },
     ludoTicketScope([ticketId]),
   );
-  if (row.status === "searching" && Date.parse(row.expiresAt) <= nowMs) {
-    // Enforced on read: a ticket past its expiry is never reported as still searching.
+  if (isOverdueSearching(row, nowMs)) {
+    // Enforced on read, under the matchmaking lock: a ticket past its expiry ends here unless a
+    // sweep is seating it right now, in which case the sweep resolves it.
     const expired = await expireTicket(store, environment, ticketId, nowMs);
     return { ticket: toContractTicket(expired ?? { ...row, status: "expired" }) };
   }
@@ -260,6 +271,11 @@ export async function getTicket(
  * Marks a `searching` ticket that is past its expiry `expired` (the `ticket_expired` telemetry
  * and the deadline clear follow from the row change). Returns the ticket as it stands, or `null`
  * when it no longer exists. A ticket that is not searching, or not yet due, is left unchanged.
+ *
+ * Runs under the matchmaking lock, the same one a sweep holds while it seats players and only
+ * then marks their tickets matched: expiring outside it could end a ticket whose player was
+ * just seated, leaving them in a live match their client never opens. When a sweep holds the
+ * lock the ticket is left as it is (the sweep is resolving it: it pairs it or expires it).
  */
 export async function expireTicket(
   store: LudoStore,
@@ -267,13 +283,26 @@ export async function expireTicket(
   ticketId: string,
   nowMs: number = Date.now(),
 ): Promise<LudoMatchmakingTicketRow | null> {
-  return store.transact(
+  const locked = await store.tryWithLock(environment, LUDO_MATCHMAKING_LOCK, () =>
+    store.transact(
+      environment,
+      async (state) => {
+        const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
+        if (!row) return null;
+        if (row.status === "searching" && Date.parse(row.expiresAt) <= nowMs) {
+          row.status = "expired";
+        }
+        return { ...row };
+      },
+      ludoTicketScope([ticketId]),
+    ),
+  );
+  if (locked.acquired) return locked.value;
+  return store.read(
     environment,
     async (state) => {
       const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
-      if (!row) return null;
-      if (row.status === "searching" && Date.parse(row.expiresAt) <= nowMs) row.status = "expired";
-      return { ...row };
+      return row ? { ...row } : null;
     },
     ludoTicketScope([ticketId]),
   );
@@ -613,8 +642,10 @@ async function sweepMatchmakingLocked(
     // searching rather than being seated against an unpaid bot.
     if (remaining.length > 0 && remaining[0].coinTier === null) {
       const oldest = remaining[0];
-      // The core policy decides (free ticket, bots allowed, past its jittered wait).
-      if (ludoBotFillDecision(oldest, nowMs, botFillPolicy).fill) {
+      // The core policy decides (free ticket, bots allowed, past its jittered wait). Each ticket
+      // has its own jittered wait and the ticket that fired the deadline need not be the oldest,
+      // so the group fills as soon as any of its tickets is due.
+      if (remaining.some((t) => ludoBotFillDecision(t, nowMs, botFillPolicy).fill)) {
         const botsNeeded = seatTarget - remaining.length;
         const waitedMs = Math.max(0, nowMs - Date.parse(oldest.createdAt));
         if (await tryFormMatch(remaining, botsNeeded, waitedMs)) botFilled += 1;

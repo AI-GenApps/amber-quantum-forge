@@ -16,7 +16,7 @@ import type { LudoCoinTableTier } from "./economy-config";
 import type { LudoEconomyStore } from "./economy-store";
 import { asLudoError, LudoError } from "./errors";
 import type { LudoRouteDependencies } from "./routes-types";
-import { seatDisplayName, seatPublicId } from "./seat-identity";
+import { seatAvatarId, seatDisplayName, seatPublicId } from "./seat-identity";
 import { type LudoMatchRow, type LudoStore, ludoSeatedMatchesScope } from "./store";
 import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
 
@@ -80,7 +80,7 @@ export async function listActiveMatches(
             seat: p.seat,
             seatId: seatPublicId(row.matchId, p.seat),
             displayName: seatDisplayName(p),
-            avatarId: p.persona?.avatarId ?? null,
+            avatarId: seatAvatarId(p),
             forfeited: p.missCount >= LUDO_FORFEIT_MISS_THRESHOLD,
           })),
           coinTier: null,

@@ -5,13 +5,14 @@
 ///
 /// A deadline's subject id is `<environment>:<id>` (`deadlines.ts`) because the deadline table
 /// is shared by every Ludo environment.
-import type { AdvanceResult, DeadlineKey, DeadlineRef } from "@repo/match-core";
+import type { AdvanceResult, DeadlineRef } from "@repo/match-core";
 import { GAME_ENVIRONMENTS } from "../contracts";
 import type { MatchGameAdapter, RelayAccess } from "../match/advance-registry";
 import { ludoBotFillDecision } from "./bot-fill-policy";
 import type { LudoEnvironment } from "./contracts";
 import {
   LUDO_GAME_ID,
+  ludoDeadlineRef,
   matchDeadline,
   parseLudoDeadlineId,
   roomDeadline,
@@ -31,22 +32,6 @@ export interface LudoMatchAdapterOptions {
   store: LudoStore;
   /** Fan-out and economy dependencies shared with the routes (match view publisher, economy store). */
   dependencies: LudoServiceDependencies;
-}
-
-function ref(
-  environment: LudoEnvironment,
-  kind: DeadlineKey["kind"],
-  id: string,
-  dueMs: number,
-  version: number,
-): DeadlineRef {
-  return {
-    gameId: LUDO_GAME_ID,
-    kind,
-    id: `${environment}:${id}`,
-    dueAt: new Date(dueMs).toISOString(),
-    version,
-  };
 }
 
 /** The match's next deadline from its stored row (`null` when it needs none). */
@@ -98,7 +83,7 @@ async function advanceTicket(
     // Still searching although due: retry shortly rather than hot-looping on a past deadline.
     if (due && Date.parse(due.dueAt) <= nowMs) {
       return {
-        next: ref(
+        next: ludoDeadlineRef(
           environment,
           "ticket",
           ticketId,

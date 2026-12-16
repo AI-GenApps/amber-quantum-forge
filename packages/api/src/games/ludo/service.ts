@@ -225,6 +225,7 @@ export async function createMatch(
         if (raced) return { racedMatchId: raced.matchId };
 
         const now = new Date().toISOString();
+        const seatZeroPersona = botPersonaFor(matchId, 0);
         const row: LudoMatchRow = {
           matchId,
           environment,
@@ -249,8 +250,9 @@ export async function createMatch(
           subject: input.subject,
           isBot: false,
           botDifficulty: null,
-          displayNameCache: null,
-          persona: null,
+          // Every seat gets a persona, so a client cannot tell a human seat from a bot seat.
+          displayNameCache: seatZeroPersona.name,
+          persona: seatZeroPersona,
           connectedAt: now,
           missCount: 0,
         });
@@ -428,9 +430,9 @@ export async function joinMatch(
 
           const now = new Date().toISOString();
           const seat = playersBefore.length;
-          // A server bot gets a human-like persona (`bot-policy.md`), deterministic per match
-          // and seat so a retried join shows the same name.
-          const persona = input.bot ? botPersonaFor(row.matchId, seat, playersBefore) : null;
+          // Every seat gets a human-like persona (`bot-policy.md`), deterministic per match
+          // and seat so a retried join shows the same name, and so human and bot seats look alike.
+          const persona = botPersonaFor(row.matchId, seat, playersBefore);
           state.players.push({
             matchId: row.matchId,
             environment,
@@ -438,7 +440,7 @@ export async function joinMatch(
             subject: input.subject,
             isBot: input.bot !== undefined,
             botDifficulty: input.bot?.difficulty ?? null,
-            displayNameCache: persona?.name ?? null,
+            displayNameCache: persona.name,
             persona,
             connectedAt: now,
             missCount: 0,

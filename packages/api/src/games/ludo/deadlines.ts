@@ -40,7 +40,8 @@ export function ludoDeadlineKey(
   return { gameId: LUDO_GAME_ID, kind, id: ludoDeadlineId(environment, id) };
 }
 
-function ref(
+/** A deadline reference for `id` (the one place its `<environment>:<id>` subject id is built). */
+export function ludoDeadlineRef(
   environment: LudoEnvironment,
   kind: DeadlineKey["kind"],
   id: string,
@@ -81,7 +82,7 @@ export function matchDeadline(
     else if (row.turnDeadlineAt !== null) dueMs = Date.parse(row.turnDeadlineAt);
   }
   if (dueMs === null || !Number.isFinite(dueMs)) return null;
-  return ref(environment, "match", row.matchId, dueMs, row.revision);
+  return ludoDeadlineRef(environment, "match", row.matchId, dueMs, row.revision);
 }
 
 /**
@@ -96,11 +97,11 @@ export function ticketDeadline(
   const expiresMs = Date.parse(ticket.expiresAt);
   const fillMs = ludoBotFillReadyAtMs(ticket);
   const dueMs = fillMs === null ? expiresMs : Math.min(fillMs, expiresMs);
-  return ref(environment, "ticket", ticket.ticketId, dueMs, 0);
+  return ludoDeadlineRef(environment, "ticket", ticket.ticketId, dueMs, 0);
 }
 
 /** A room that is still unfilled falls due when it expires; a room with a match needs nothing. */
 export function roomDeadline(environment: LudoEnvironment, room: LudoRoomRow): DeadlineRef | null {
   if (room.matchId !== null) return null;
-  return ref(environment, "room", room.roomCode, Date.parse(room.expiresAt), 0);
+  return ludoDeadlineRef(environment, "room", room.roomCode, Date.parse(room.expiresAt), 0);
 }

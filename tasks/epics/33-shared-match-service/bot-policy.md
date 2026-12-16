@@ -31,6 +31,14 @@ Bot results never change Elo, leaderboards, win streaks, XP or coin balances. Te
 
 - Clients receive opaque per-match seat ids, never Firebase UIDs and never a `bot:` prefix. `isBot`, `is_bot` and `bot_filled` never leave the server.
 - The server and admin portal keep full truth.
+- Every seat, human or bot, carries a persona (name and avatar id), so the shape of a seat never reveals a bot.
+
+### Open owner decisions (raised by the M3 review)
+
+These contradict the literal text above and need an explicit owner decision. M3 ships the narrowest behaviour that keeps the existing clients working.
+
+1. **Own uid on the caller's own seat.** `subject` on the caller's own seat is the caller's own Firebase uid (the Flutter client finds its seat by it). Other seats get the opaque `seat_...` id, and `seat_id` is sent on every seat. Proposed: keep for one release, then drop `subject` in favour of a `your_seat` field.
+2. **Co-player uids in the Firestore match document.** The document's `playerSubjects` (read by every seated player, used by the Firestore rules) holds the human seats' real uids. M3 pads it to the seat count with random tokens so it does not reveal bots, but in a human-vs-human match each player still reads the opponent's uid. Proposed: move the ACL to a per-uid access subcollection checked with `exists()` in the rules, or retire Firestore (M9). Until decided, the exposure stays.
 
 ## Disclosure
 

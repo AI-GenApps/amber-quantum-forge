@@ -6,6 +6,7 @@
 /// here). Reuses `packages/api/src/firebase/admin.ts`'s existing lazy Admin
 /// SDK init and credential env vars rather than initializing a second
 /// Firebase app.
+import { randomBytes, randomInt } from "node:crypto";
 import { getFirestore } from "../../firebase/admin";
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
 import type { MatchViewPublisher } from "./match-view-publisher";
@@ -66,6 +67,25 @@ export function ludoMatchPlayerSubjects(view: LudoMatchView): string[] {
   return Array.from(subjects);
 }
 
+/**
+ * The list actually written to the document: the human seats' uids padded to one entry per
+ * seat with random, unlinkable tokens, then shuffled. Its length is the seat count whether
+ * or not a seat is a bot, and no position says which entry is a stand-in, so a reader cannot
+ * tell from it whether another seat is a bot (`bot-policy.md`). The tokens match no uid and
+ * change on every publish. The co-players' real uids are still visible here until Firestore
+ * is retired; that open decision is recorded in `bot-policy.md`.
+ */
+export function ludoMatchPlayerAcl(view: LudoMatchView): string[] {
+  const entries = ludoMatchPlayerSubjects(view);
+  const seatCount = view.matchState.players.length;
+  while (entries.length < seatCount) entries.push(`pad_${randomBytes(14).toString("hex")}`);
+  for (let i = entries.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [entries[i], entries[j]] = [entries[j], entries[i]];
+  }
+  return entries;
+}
+
 export class FirestoreMatchViewPublisher implements MatchViewPublisher {
   private readonly explicitClient: FirestoreLikeClient | undefined;
 
@@ -94,6 +114,6 @@ export class FirestoreMatchViewPublisher implements MatchViewPublisher {
     await this.client()
       .collection(ludoMatchViewCollectionPath(appId, environment))
       .doc(matchId)
-      .set({ ...matchViewToWire(view, null), playerSubjects: ludoMatchPlayerSubjects(view) });
+      .set({ ...matchViewToWire(view, null), playerSubjects: ludoMatchPlayerAcl(view) });
   }
 }

@@ -427,12 +427,12 @@ describe("Ludo realtime fanout and polling fallback (task 22)", () => {
         mode: joinBody.match_state.mode,
         status: joinBody.match_state.status,
         // The published (fan-out) state is the internal one: real subjects, plus the persona
-        // fields the wire carries (none for humans).
+        // fields the wire carries (every seat has one, human or bot).
         players: joinBody.match_state.players.map((p: Record<string, unknown>) => ({
           seat: p.seat,
           subject: p.seat === 0 ? "owner-subject" : "joiner-subject",
-          displayName: null,
-          avatarId: null,
+          displayName: p.display_name,
+          avatarId: p.avatar_id,
           color: p.color,
           tokens: (p.tokens as { id: number; path_position: number }[]).map((t) => ({
             id: t.id,

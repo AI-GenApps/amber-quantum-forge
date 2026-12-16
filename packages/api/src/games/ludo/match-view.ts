@@ -28,7 +28,7 @@ import {
   replay,
 } from "./engine";
 import { LudoMatchNotJoinableError } from "./errors";
-import { seatDisplayName } from "./seat-identity";
+import { seatAvatarId, seatDisplayName } from "./seat-identity";
 import type { LudoServiceDependencies } from "./service-types";
 import {
   type LudoEventRow,
@@ -182,7 +182,7 @@ export function publicStateFor(
         seat: p.seat,
         subject: p.subject ?? "",
         displayName: seatDisplayName(p),
-        avatarId: p.persona?.avatarId ?? null,
+        avatarId: seatAvatarId(p),
         color: seatColors[p.seat],
         tokens: [],
         captureCount: 0,
@@ -209,7 +209,7 @@ export function publicStateFor(
         seat: p.seat,
         subject: p.subject,
         displayName: rosterRow ? seatDisplayName(rosterRow) : null,
-        avatarId: rosterRow?.persona?.avatarId ?? null,
+        avatarId: rosterRow ? seatAvatarId(rosterRow) : null,
         color: p.color,
         tokens: p.tokens.map((t) => ({ id: t.id, pathPosition: t.pathPosition })),
         captureCount: p.captureCount,

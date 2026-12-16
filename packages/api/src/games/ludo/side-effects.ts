@@ -10,7 +10,13 @@
 import type { DeadlineKey, MatchTelemetryEvent } from "@repo/match-core";
 import { LUDO_BOT_SUBJECT_PREFIX } from "./bot-mover";
 import type { LudoEnvironment } from "./contracts";
-import { LUDO_GAME_ID, matchDeadline, roomDeadline, ticketDeadline } from "./deadlines";
+import {
+  LUDO_GAME_ID,
+  ludoDeadlineKey,
+  matchDeadline,
+  roomDeadline,
+  ticketDeadline,
+} from "./deadlines";
 import type { LudoDeadlineOp, LudoOutbox, LudoState } from "./store";
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -22,10 +28,6 @@ interface Keyed<T> {
 
 function index<T>(rows: readonly T[], key: (row: T) => string): Map<string, Keyed<T>> {
   return new Map(rows.map((row) => [key(row), { key: key(row), row }]));
-}
-
-function ludoKey(environment: LudoEnvironment, kind: DeadlineKey["kind"], id: string): DeadlineKey {
-  return { gameId: LUDO_GAME_ID, kind, id: `${environment}:${id}` };
 }
 
 function deriveDeadlines(
@@ -50,13 +52,13 @@ function deriveDeadlines(
     if (prior && same(prior, row)) continue;
     push(
       matchDeadline(environment, after, row),
-      ludoKey(environment, "match", row.matchId),
+      ludoDeadlineKey(environment, "match", row.matchId),
       !!prior,
     );
   }
   for (const { row } of Array.from(matchesBefore.values())) {
     if (!matchIdsAfter.has(row.matchId))
-      ops.push({ op: "clear", key: ludoKey(environment, "match", row.matchId) });
+      ops.push({ op: "clear", key: ludoDeadlineKey(environment, "match", row.matchId) });
   }
 
   const ticketsBefore = index(before.matchmakingTickets, (t) => t.ticketId);
@@ -64,11 +66,15 @@ function deriveDeadlines(
   for (const row of after.matchmakingTickets) {
     const prior = ticketsBefore.get(row.ticketId)?.row;
     if (prior && same(prior, row)) continue;
-    push(ticketDeadline(environment, row), ludoKey(environment, "ticket", row.ticketId), !!prior);
+    push(
+      ticketDeadline(environment, row),
+      ludoDeadlineKey(environment, "ticket", row.ticketId),
+      !!prior,
+    );
   }
   for (const { row } of Array.from(ticketsBefore.values())) {
     if (!ticketIdsAfter.has(row.ticketId)) {
-      ops.push({ op: "clear", key: ludoKey(environment, "ticket", row.ticketId) });
+      ops.push({ op: "clear", key: ludoDeadlineKey(environment, "ticket", row.ticketId) });
     }
   }
 
@@ -77,11 +83,15 @@ function deriveDeadlines(
   for (const row of after.rooms) {
     const prior = roomsBefore.get(row.roomCode)?.row;
     if (prior && same(prior, row)) continue;
-    push(roomDeadline(environment, row), ludoKey(environment, "room", row.roomCode), !!prior);
+    push(
+      roomDeadline(environment, row),
+      ludoDeadlineKey(environment, "room", row.roomCode),
+      !!prior,
+    );
   }
   for (const { row } of Array.from(roomsBefore.values())) {
     if (!roomCodesAfter.has(row.roomCode)) {
-      ops.push({ op: "clear", key: ludoKey(environment, "room", row.roomCode) });
+      ops.push({ op: "clear", key: ludoDeadlineKey(environment, "room", row.roomCode) });
     }
   }
   return ops;

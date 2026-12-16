@@ -21,7 +21,6 @@ import 'package:platform_core/platform_core.dart' show Clock, SystemClock;
 import '../telemetry/ludo_telemetry.dart';
 import 'ludo_active_match_models.dart';
 import 'ludo_auth_controller.dart';
-import 'ludo_engine_state_codec.dart' show ludoSubjectIsBot;
 import 'ludo_gateway.dart';
 import 'ludo_http.dart' show LudoTransportException;
 import 'ludo_match_models.dart' as ludo_wire;
@@ -491,17 +490,11 @@ final class LudoOnlineController {
           }
           if (wait._cancelled) return;
           final matchState = ready.wireMatchState;
-          final botCount = matchState.players
-              .where((player) => ludoSubjectIsBot(player.subject))
-              .length;
           telemetry.matchmakingMatched(
             mode: mode.toWire(),
             seatCount: matchState.players.length,
             searchDuration: clock.now().difference(startedAt),
           );
-          if (botCount > 0) {
-            telemetry.botFillTriggered(mode: mode.toWire(), botCount: botCount);
-          }
           _logMatched(ready, startedAt);
           wait._complete(ready);
           return;

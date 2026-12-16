@@ -31,7 +31,7 @@ export interface LudoPlayerRow {
   isBot: boolean;
   botDifficulty: string | null;
   displayNameCache: string | null;
-  /** Human-like persona of a server-created bot seat (`bot-policy.md`); `null` for humans. */
+  /** Human-like persona of the seat (`bot-policy.md`), set for human and bot seats alike so a seat's shape never reveals a bot; may be `null` on rows written before personas covered humans. */
   persona?: LudoSeatPersona | null;
   connectedAt: string | null;
   missCount: number;
