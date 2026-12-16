@@ -52,8 +52,16 @@ export interface SyncService {
    * running meanwhile gives up: the next one sees a device without a base and merges with the
    * cloud copy (restoring what the cloud has) instead of uploading the empty save over it. Not for
    * "also erase my cloud save", which is {@link SyncService.replaceCloud}, called after this.
+   *
+   * With `replaceCloud: true` (the player also chose to erase the cloud save) the choice is
+   * recorded before the erase and again after it, so a sync that runs meanwhile uploads the local
+   * save instead of restoring from the cloud. Call {@link SyncService.replaceCloud} afterwards to
+   * make the sync happen now.
    */
-  resetLocal(reset: () => Promise<void> | void): Promise<void>;
+  resetLocal(
+    reset: () => Promise<void> | void,
+    options?: { readonly replaceCloud?: boolean },
+  ): Promise<void>;
 }
 
 export interface SyncDeps<Save extends VersionedSave> {

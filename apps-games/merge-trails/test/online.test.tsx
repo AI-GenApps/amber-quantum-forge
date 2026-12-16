@@ -254,14 +254,14 @@ describe("a reset from Settings (#54)", () => {
       progress: { ...profile.progress, endless: { bestScore: 4000, bestTier: 6, games: 2 } },
     }));
     await test.env.online.start();
-    // The other device went back to an earlier endless record (a restored backup).
+    // The other device holds a lower best score at the same progress (games played).
     const first = server.save as NonNullable<typeof server.save>;
     server.save = {
       ...first,
       revision: first.revision + 1,
       payload: {
         ...(first.payload as Save),
-        endless: { bestScore: 100, bestTier: 3, games: 1 },
+        endless: { bestScore: 100, bestTier: 3, games: 2 },
       },
     };
     await test.env.online.resume();
@@ -269,7 +269,7 @@ describe("a reset from Settings (#54)", () => {
     expect(test.env.services.profile.get().progress.endless).toEqual({
       bestScore: 100,
       bestTier: 3,
-      games: 1,
+      games: 2,
     });
   });
 });

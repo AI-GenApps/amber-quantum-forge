@@ -30,7 +30,8 @@ export interface ArcadeApi {
   submitDaily(request: DailySubmitRequest): Promise<DailySubmitResponse>;
   /** The board of a UTC date (the server's today when omitted). */
   leaderboard(date?: string): Promise<LeaderboardResponse>;
-  deleteAccount(): Promise<void>;
+  /** `token`: the Bearer token to sign with when the session's own is off limits (the cloud is paused). */
+  deleteAccount(token?: string): Promise<void>;
 }
 
 export const createArcadeApi = (http: Http, gameId: string): ArcadeApi => {
@@ -73,8 +74,8 @@ export const createArcadeApi = (http: Http, gameId: string): ArcadeApi => {
       const query = date === undefined ? "" : `?date=${encodeURIComponent(date)}`;
       return parseLeaderboard(await http.request<unknown>("GET", `${paths.leaderboard}${query}`));
     },
-    async deleteAccount() {
-      await http.request<unknown>("DELETE", paths.account);
+    async deleteAccount(token) {
+      await http.request<unknown>("DELETE", paths.account, undefined, token ?? true);
     },
   };
 };

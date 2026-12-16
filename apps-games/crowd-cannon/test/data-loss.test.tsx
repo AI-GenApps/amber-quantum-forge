@@ -133,6 +133,34 @@ describe("bug A: reset progress and the cloud save", () => {
     expect(coinsOf(server)).toBe(30);
   });
 
+  it("adopting the cloud copy keeps this device's switches and uploads nothing, however often it syncs (#54)", async () => {
+    const server = new MiniServer();
+    live = await mountApp(stored({ coins: 100 }), undefined, { online: fakeAuthBuild(server) });
+    await wait(60);
+    const cloud = server.save as NonNullable<typeof server.save>;
+    // The other device spent coins and has its sound switched off.
+    server.save = {
+      ...cloud,
+      revision: cloud.revision + 1,
+      payload: {
+        ...(cloud.payload as Save),
+        coins: 30,
+        settings: { ...(cloud.payload as Save).settings, sound: false },
+      },
+    };
+    const puts = server.callsTo("PUT", paths.save).length;
+    for (let i = 0; i < 3; i += 1) {
+      await act(async () => {
+        await live?.env.online.resume();
+      });
+      await wait(40);
+    }
+    const progress = live.env.services.profile.get().progress;
+    expect(progress.coins).toBe(30);
+    expect(progress.settings.sound).toBe(true);
+    expect(server.callsTo("PUT", paths.save)).toHaveLength(puts);
+  });
+
   it("says what a reset does to the cloud save, and only offers the choice when there is one", async () => {
     const server = new MiniServer();
     live = await mountApp(stored({ coins: 54 }), undefined, { online: fakeAuthBuild(server) });

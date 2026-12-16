@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { onlineKeys } from "../src/keys";
 import { createSync } from "../src/sync";
-import { type MergeResult, type SyncAdapter, saveDigest } from "../src/sync-merge";
-import { GAME, makeOnline, paths, type TestSave } from "./helpers";
+import { type MergeResult, type SyncAdapter, saveDigest, type Written } from "../src/sync-merge";
+import { GAME, json, makeOnline, paths, type TestSave } from "./helpers";
 
 const keys = onlineKeys(GAME);
 
@@ -23,7 +23,10 @@ const maxMerge = (local: Wallet, server: Wallet): MergeResult<Wallet> => {
 interface WalletOptions {
   readonly progress?: boolean;
   readonly merge?: SyncAdapter<Wallet>["merge"];
-  readonly adopt?: boolean;
+  /** `true`: a plain replacing adopt. A function: the adopt itself (its box is the local save). */
+  readonly adopt?:
+    | boolean
+    | ((value: Wallet, box: { save: Wallet }) => Promise<Written<Wallet>> | Written<Wallet>);
 }
 
 /** A sync over the fake server with a wallet save (the online object only supplies api and auth). */
@@ -45,6 +48,8 @@ const walletSync = (initial: Wallet, options: WalletOptions = {}) => {
           adopt: async (value: Wallet) => {
             box.save = value;
             box.adopts += 1;
+            if (typeof options.adopt === "function") return options.adopt(value, box);
+            return undefined;
           },
         }
       : {}),
@@ -232,6 +237,38 @@ describe("#54 item 2: a local reset is not an ordinary change", () => {
     expect(t.box.save).toEqual(wallet(0, 0));
   });
 
+  it("a sync that runs during the reset cannot restore the cloud over an erase the player chose", async () => {
+    const t = walletSync(wallet(3, 500));
+    await t.sync.run();
+    await t.sync.resetLocal(
+      async () => {
+        t.box.save = wallet(0, 0);
+        // A trigger (resume, game end) runs a sync while the reset is under way.
+        await t.sync.run();
+      },
+      { replaceCloud: true },
+    );
+    await t.sync.replaceCloud();
+    expect(t.cloud()?.payload).toEqual(wallet(0, 0));
+    expect(t.box.save).toEqual(wallet(0, 0));
+    expect(t.m.storage.entries.has(keys.syncForce)).toBe(false);
+  });
+
+  it("the erase choice is on record when the reset ends, even if a sync used it up on the old save", async () => {
+    const t = walletSync(wallet(3, 500));
+    await t.sync.run();
+    await t.sync.resetLocal(
+      async () => {
+        await t.sync.run(); // uploads the not yet erased save and uses the choice up
+        t.box.save = wallet(0, 0);
+      },
+      { replaceCloud: true },
+    );
+    expect(t.m.storage.entries.get(keys.syncForce)).toBe("guest-1");
+    await t.sync.replaceCloud();
+    expect(t.cloud()?.payload).toEqual(wallet(0, 0));
+  });
+
   it("only runs the reset when online is not configured", async () => {
     const t = walletSync(wallet(1, 1));
     const off = createSync({
@@ -324,12 +361,65 @@ describe("#54 item 4: unchanged since the last sync means the cloud copy is adop
     expect(t.box.save).toEqual(wallet(4, 450));
   });
 
-  it("a save that the cloud took back to an older state (undo, new game) is not overridden", async () => {
-    const t = walletSync(wallet(9, 100));
+  it("a cloud copy with less progress than this device is merged, not adopted (an old client's empty upload)", async () => {
+    const t = walletSync(wallet(9, 100), { adopt: true });
     await t.sync.run();
-    t.m.server.writeSave("guest-1", wallet(8, 100));
+    t.m.server.writeSave("guest-1", wallet(0, 0));
     await t.sync.run();
-    expect(t.box.save).toEqual(wallet(8, 100));
+    expect(t.box.adopts).toBe(0);
+    expect(t.box.save).toEqual(wallet(9, 100));
+    expect(t.cloud()?.payload).toEqual(wallet(9, 100));
+  });
+
+  it("a game without a progress number adopts whatever the cloud holds", async () => {
+    const t = walletSync(wallet(9, 100), { progress: false });
+    await t.sync.run();
+    t.m.server.writeSave("guest-1", wallet(8, 60));
+    await t.sync.run();
+    expect(t.box.save).toEqual(wallet(8, 60));
+    expect(t.puts()).toHaveLength(1);
+  });
+
+  it("a win that lands while the adopt is writing is uploaded, not marked as synced", async () => {
+    const t = walletSync(wallet(4, 500), {
+      adopt: async (_value, box) => {
+        // The write is under way (a Capacitor flush) and the player finishes a game.
+        await tick();
+        box.save = wallet(5, 450);
+      },
+    });
+    await t.sync.run();
+    t.m.server.writeSave("guest-1", wallet(4, 450)); // the other device spent 50
+    await t.sync.run();
+    // The next trigger (the end of that game) finds a local change against the agreed base.
+    await t.sync.run();
+    expect(t.box.save).toEqual(wallet(5, 450));
+    // The win went up as an ordinary change.
+    expect(t.cloud()?.payload).toEqual(wallet(5, 450));
+    // Another device moves the cloud again: this device holds the win and must not lose it.
+    t.m.server.writeSave("guest-1", wallet(4, 400));
+    await t.sync.run();
+    expect(t.box.save.games).toBe(5);
+    expect(t.cloud()?.payload).toMatchObject({ games: 5 });
+  });
+
+  it("an adopt that keeps device-only parts and says what it wrote does not upload them", async () => {
+    // Like crowd-cannon: the cloud copy lands with this device's own switch (`note`) kept.
+    const t = walletSync(wallet(4, 500), {
+      adopt: (value, box) => {
+        box.save = { ...value, note: "mine" } as Wallet;
+        return box.save;
+      },
+    });
+    await t.sync.run();
+    t.m.server.writeSave("guest-1", wallet(4, 450));
+    await t.sync.run();
+    await t.sync.run();
+    await t.sync.run();
+    expect(t.box.save).toMatchObject({ coins: 450, note: "mine" });
+    // Nothing goes up: no upload loop between two devices that keep different switches.
+    expect(t.puts()).toHaveLength(1);
+    expect(t.cloud()?.revision).toBe(2);
   });
 
   it("still merges when this device changed too", async () => {
@@ -354,5 +444,65 @@ describe("#54 item 4: unchanged since the last sync means the cloud copy is adop
     await running;
     expect(t.box.save).toEqual(wallet(5, 470));
     expect(t.cloud()?.payload).toEqual(wallet(5, 470));
+  });
+});
+
+describe("#54 M3: deleting an account pauses before the request", () => {
+  it("a sync that starts while the delete request is on its way signs nobody in and uploads nothing", async () => {
+    const m = makeOnline({ local: { version: 1, games: 7 } });
+    await m.online.start();
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    m.fetchSpy.mockImplementation(async (url, init) => {
+      const answer = await m.server.fetch(url, init);
+      if ((init?.method ?? "GET") === "DELETE") await held;
+      return answer;
+    });
+    const before = m.server.calls.length;
+    const deleting = m.online.account.deleteAccount();
+    await tick();
+    // Mid-request: the player finishes a game and a sync is triggered.
+    m.box.save = { version: 1, games: 8 };
+    await m.online.sync.run();
+    const during = m.server.calls.slice(before).map((call) => `${call.method} ${call.path}`);
+    expect(during).toEqual([`DELETE ${paths.account}`]);
+    release();
+    await deleting;
+    expect(m.server.players.has("guest-1")).toBe(false);
+    expect(m.online.account.state.get()).toMatchObject({ phase: "idle", paused: true });
+    expect(m.box.save.games).toBe(8);
+  });
+
+  it("a failed delete resumes: the account keeps working", async () => {
+    const m = makeOnline({ local: { version: 1, games: 2 } });
+    await m.online.start();
+    m.fetchSpy.mockImplementation(async (url, init) =>
+      (init?.method ?? "GET") === "DELETE"
+        ? json(500, { error: { code: "server_error", message: "boom" } })
+        : m.server.fetch(url, init),
+    );
+    await m.online.account.deleteAccount();
+    expect(m.online.account.state.get().phase).toBe("failed");
+    expect(m.online.account.state.get().paused).toBe(false);
+    expect(await m.online.auth.paused()).toBe(false);
+    expect(m.storage.entries.has(keys.paused)).toBe(false);
+    m.box.save = { version: 1, games: 3 };
+    await m.online.sync.run();
+    expect(m.server.player("guest-1").save?.payload).toEqual({ version: 1, games: 3 });
+    expect(m.online.sync.state.get().status).toBe("synced");
+  });
+
+  it("a 404 still finishes signing out", async () => {
+    const m = makeOnline({ local: { version: 1, games: 2 } });
+    await m.online.start();
+    m.fetchSpy.mockImplementation(async (url, init) =>
+      (init?.method ?? "GET") === "DELETE"
+        ? json(404, { error: { code: "not_found", message: "gone" } })
+        : m.server.fetch(url, init),
+    );
+    await m.online.account.deleteAccount();
+    expect(m.online.account.state.get()).toMatchObject({ phase: "idle", paused: true });
   });
 });

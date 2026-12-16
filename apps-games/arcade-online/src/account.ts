@@ -240,11 +240,20 @@ export const createAccount = (deps: AccountDeps): AccountService => {
     signOut: () => run("signOut", null, () => leave(false)),
     deleteAccount: (options: DeleteAccountOptions = {}) =>
       run("delete", null, async () => {
+        // Pause first, so no sync signs in or uploads while the profile is being deleted; the
+        // request itself is signed with the token taken before.
+        const wasPaused = await deps.auth.paused();
+        const token = await deps.auth.token();
+        await deps.auth.pause();
         try {
-          await deps.api.deleteAccount();
+          await deps.api.deleteAccount(token);
         } catch (error) {
           // Already gone on the server (an earlier attempt got through): finish signing out.
-          if (!(error instanceof ApiError && error.status === 404)) throw error;
+          if (!(error instanceof ApiError && error.status === 404)) {
+            // Not deleted: the account goes on working as it was.
+            if (!wasPaused) await deps.auth.resume();
+            throw error;
+          }
         }
         await leave(options.wipeLocal === true);
       }),

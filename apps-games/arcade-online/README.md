@@ -68,9 +68,10 @@ Mount `<AccountSheet online open onClose />`, `<LeaderboardView online date? />`
   succeeds).
 - **A cloud that moved while this device did not is adopted as it is**: when the local save is
   unchanged since the last agreement the cloud copy is simply newer, so it replaces the local save
-  (`adapter.adopt`, default `store`) instead of being merged; a merge would take the best of each
+  (`adapter.adopt`, default `store`) instead of being merged, as long as the cloud has at least as much `progressOf` as the device (a copy that is behind goes through the merge); a merge would take the best of each
   counter and refund coins spent on the other device. A game whose `store` unions the copy with the
-  device gives a plain replacing `adopt`.
+  device gives a plain replacing `adopt`. `store` and `adopt` may resolve with the save they wrote (device-only parts kept); that is what
+  is recorded as agreed, never a later read, so play that lands during the write is uploaded by the next sync.
 - **Account**: `signOut()` drops the API session, the stored account details, the sync revision and
   the queue and keeps the local save. `deleteAccount({ wipeLocal? })` calls `DELETE .../account`
   first (a 404 still finishes signing out), then does the same; the local save is only erased with

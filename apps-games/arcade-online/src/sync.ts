@@ -107,10 +107,18 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
       }
       if (epoch !== born) throw new Cancelled();
     };
-    /** Replaces the local save with the cloud copy, as it is (`exact`) or as the game's store judges. */
-    const takeCloud = async (save: Save, exact: boolean): Promise<void> => {
+    /**
+     * Replaces the local save with the cloud copy, as it is (`exact`) or as the game's store judges,
+     * and answers what was agreed with the cloud: the save the game says it wrote (it may keep
+     * device-only parts), else the cloud copy itself. Never a fresh read of the device: play that
+     * lands while the write is under way is not part of the agreement, so the next pass uploads it.
+     */
+    const takeCloud = async (save: Save, exact: boolean): Promise<Save> => {
       await alive();
-      await (exact && adapter.adopt !== undefined ? adapter.adopt(save) : adapter.store(save));
+      const written = await (exact && adapter.adopt !== undefined
+        ? adapter.adopt(save)
+        : adapter.store(save));
+      return written ?? save;
     };
     const remember = async (uid: string, revision: number, digest: string): Promise<void> => {
       await alive();
@@ -196,8 +204,8 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
           const verdict = decide(local, theirs);
           if (verdict.choice === "ask") askPlayer(local, theirs);
           if (verdict.choice === "server") {
-            await takeCloud(theirs, false);
-            await remember(uid, server.revision, saveDigest(await adapter.load()));
+            const agreed = await takeCloud(theirs, false);
+            await remember(uid, server.revision, saveDigest(agreed));
             return;
           }
           if (verdict.choice === "merged") {
@@ -215,21 +223,29 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
         // The cloud moved, but this device has not changed since it last agreed with it: the cloud
         // copy is simply newer (another device played, spent coins, resumed a game). Take it as it
         // is. A merge would take the best of each counter and refund what the other device spent.
-        // The local save is read again, in case play changed it while the cloud was answering.
+        // The local save is read again, in case play changed it while the cloud was answering. Only
+        // when the cloud has at least as much progress: a copy that is behind (an old client's
+        // empty upload) goes through the merge, so it can never spread to this device.
         const fresh = await adapter.load();
         if (saveDigest(fresh) === digest) {
-          if (saveDigest(theirs) !== digest) await takeCloud(theirs, true);
-          await remember(uid, server.revision, saveDigest(await adapter.load()));
-          return;
+          if (
+            adapter.progressOf === undefined ||
+            adapter.progressOf(theirs) >= adapter.progressOf(local)
+          ) {
+            const agreed = saveDigest(theirs) === digest ? local : await takeCloud(theirs, true);
+            await remember(uid, server.revision, saveDigest(agreed));
+            return;
+          }
+        } else {
+          local = fresh;
+          digest = saveDigest(local);
         }
-        local = fresh;
-        digest = saveDigest(local);
       }
       const decision = decide(local, theirs);
       if (decision.choice === "ask") askPlayer(local, theirs);
       if (decision.choice === "server") {
-        await takeCloud(theirs, false);
-        await remember(uid, server.revision, saveDigest(await adapter.load()));
+        const agreed = await takeCloud(theirs, false);
+        await remember(uid, server.revision, saveDigest(agreed));
         return;
       }
       if (decision.choice === "merged") {
@@ -325,15 +341,26 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
       await writeForce(uid);
       return start();
     },
-    async resetLocal(reset) {
+    async resetLocal(reset, options = {}) {
       if (!deps.configured) return void (await reset());
       // Before the erase: a crash in between leaves a device without a base, which only merges.
       epoch += 1;
       await deps.storage.remove(deps.metaKey).catch(() => undefined);
+      // The erase of the cloud copy is a choice made now: it must be on record before the device
+      // is empty, or a sync that runs meanwhile restores the cloud copy into it.
+      const intend = async (): Promise<void> => {
+        if (options.replaceCloud !== true || (await isOff())) return;
+        await deps.auth.token().catch(() => undefined);
+        const uid = deps.auth.uid();
+        if (uid !== null) await writeForce(uid);
+      };
+      await intend();
       try {
         await reset();
       } finally {
-        // After it: a pass that read the old save meanwhile must not leave its base behind.
+        // After it: a pass that read the old save meanwhile must not leave its base behind, and a
+        // pass that used up the choice with the old save must not have used it up for good.
+        await intend();
         epoch += 1;
         await deps.storage.remove(deps.metaKey).catch(() => undefined);
       }
