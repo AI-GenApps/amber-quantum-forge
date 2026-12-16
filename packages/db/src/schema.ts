@@ -396,6 +396,10 @@ export const ludoMatchmakingTickets = pgTable(
       table.seatTarget,
       table.createdAt,
     ),
+    // One searching ticket per player (epic 33): closes the double-tap race that queued a player twice.
+    uniqueIndex("ludo_matchmaking_tickets_searching_subject_unique")
+      .on(table.environment, table.subject)
+      .where(sql`"status" = 'searching'`),
     check("ludo_matchmaking_tickets_seat_target_check", sql`"seat_target" IN (2, 4)`),
     check(
       "ludo_matchmaking_tickets_status_check",
@@ -718,4 +722,5 @@ export const ludoCoinTableEscrow = pgTable(
 
 export * from "./schema-arcade";
 export * from "./schema-chess";
+export * from "./schema-match";
 export * from "./schema-solitaire";
