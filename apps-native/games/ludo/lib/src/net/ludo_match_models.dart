@@ -104,13 +104,24 @@ final class LudoPlayerState {
     required this.color,
     required this.tokens,
     required this.captureCount,
+    this.seatId,
+    this.displayName,
+    this.avatarId,
   });
 
   final int seat;
+
+  /// Your own uid on your own seat, an opaque `seat_...` id on every other
+  /// seat. Never tells you whether a seat is a bot (epic 33).
   final String subject;
   final LudoColor color;
   final List<LudoToken> tokens;
   final int captureCount;
+
+  /// Additive persona fields; absent on a server that predates them.
+  final String? seatId;
+  final String? displayName;
+  final String? avatarId;
 
   static LudoPlayerState fromWire(LudoJson value) {
     requireFields(value, {
@@ -129,6 +140,9 @@ final class LudoPlayerState {
       color: LudoColor.fromWire(readText(value, 'color', 16)),
       tokens: tokens,
       captureCount: readInteger(value, 'capture_count'),
+      seatId: readOptionalText(value, 'seat_id', 64),
+      displayName: readOptionalText(value, 'display_name', 64),
+      avatarId: readOptionalText(value, 'avatar_id', 64),
     );
   }
 
@@ -138,6 +152,9 @@ final class LudoPlayerState {
     'color': color.toWire(),
     'tokens': tokens.map((token) => token.toWire()).toList(growable: false),
     'capture_count': captureCount,
+    if (seatId != null) 'seat_id': seatId,
+    if (displayName != null) 'display_name': displayName,
+    if (avatarId != null) 'avatar_id': avatarId,
   };
 }
 

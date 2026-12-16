@@ -53,7 +53,7 @@ import '../theme/ludo_text_styles.dart';
 import '../theme/ludo_theme_tokens.dart';
 import '../widgets/ludo_3d_button.dart' show Ludo3dButton;
 import '../widgets/ludo_avatar.dart'
-    show LudoAvatarMotif, LudoAvatarView, ludoAvatars;
+    show LudoAvatarMotif, LudoAvatarView, ludoAvatarIds, ludoAvatars;
 import '../widgets/ludo_dialog_frame.dart';
 import '../widgets/ludo_panel.dart';
 import '../widgets/ludo_wallet_hud.dart';
@@ -91,6 +91,13 @@ String _avatarIdForColor(LudoColor color) => ludoAvatars
       (avatar) => avatar.color == color && avatar.motif == LudoAvatarMotif.face,
     )
     .id;
+
+/// [serverAvatarId] when it names an avatar this build ships, otherwise the
+/// seat [color]'s face avatar (an older server sends none).
+String _serverAvatarOrColor(String? serverAvatarId, LudoColor color) =>
+    serverAvatarId != null && ludoAvatarIds.contains(serverAvatarId)
+    ? serverAvatarId
+    : _avatarIdForColor(color);
 
 /// Opens [ModeSetupSheet] for [isComputerMatch] and, once a config is
 /// chosen, pushes [GameBoardScreen] with it. A cancelled sheet (`null`
@@ -160,6 +167,9 @@ Future<void> startLudoLocalMatch(
   for (final player in wire.players) {
     final isBot = ludoSubjectIsBot(player.subject);
     final color = LudoColor.values.byName(player.color.toWire());
+    final fallbackName = isBot
+        ? 'Bot ${player.seat + 1}'
+        : 'Player ${player.seat + 1}';
     seats.add(
       LudoSeatConfig(
         color: color,
@@ -171,8 +181,10 @@ Future<void> startLudoLocalMatch(
       LudoSeatIdentity(
         name: player.seat == localSeat
             ? 'You'
-            : (isBot ? 'Bot ${player.seat + 1}' : 'Player ${player.seat + 1}'),
-        avatarId: _avatarIdForColor(color),
+            : (player.displayName ?? fallbackName),
+        // The server's persona avatar when it sent one that this build knows,
+        // else the seat colour's face avatar.
+        avatarId: _serverAvatarOrColor(player.avatarId, color),
       ),
     );
   }
