@@ -33,6 +33,7 @@ button { font-family: inherit; }
 .cc-pip--on { background: var(--wg-color-accent); }
 .cc-upgrade .wg-btn, .cc-building .wg-btn, .cc-champion-card .wg-btn { margin-top: 8px; }
 .cc-skin { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 10px; }
+.cc-skin .wg-btn { min-width: 0; padding: 0 4px; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: clip; }
 .cc-champion-card__row, .cc-building__row { display: flex; gap: 12px; align-items: center; }
 .cc-ability { margin: 0; font-weight: 800; color: var(--wg-color-accent); }
 .cc-controls { display: grid; gap: 10px; margin: 0; }
@@ -52,8 +53,12 @@ button { font-family: inherit; }
 }
 @media (max-width: 420px) {
   .cc-grid--three { gap: 8px; }
+  .cc-skin { padding: 8px 6px; }
   .cc-header__title { font-size: 21px; }
 }
 :root[data-contrast="true"] .wg-card, :root[data-contrast="true"] .cc-panel, :root[data-contrast="true"] .cc-chip { border-width: 3px; }
+:root[data-contrast="true"] .wg-toggle__track { background: var(--wg-color-background); box-shadow: inset 0 0 0 3px var(--wg-color-text); }
+:root[data-contrast="true"] .wg-toggle[aria-checked="true"] .wg-toggle__track { background: var(--wg-color-accent); box-shadow: inset 0 0 0 3px var(--wg-color-text); }
+:root[data-contrast="true"] .wg-toggle[aria-checked="true"] .wg-toggle__thumb { background: var(--wg-color-accent-text); }
 :root[data-reduced="true"] *, :root[data-reduced="true"] *::before, :root[data-reduced="true"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 `;

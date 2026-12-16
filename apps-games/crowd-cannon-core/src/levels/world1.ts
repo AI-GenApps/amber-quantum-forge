@@ -27,6 +27,9 @@ export const SPECS1: readonly (readonly [number, Spec])[] = [
   [
     4,
     {
+      // QA pass: more Murk and a sturdier spire so steering is needed (levels 1-3 stay the gentle tutorials).
+      pct: 150,
+      hits: 45,
       gates: [add(1200, 100, 440, 12), mul(1200, 560, 900, 2), add(800, 300, 700, 10)],
       rows: [
         [100, MURK, 2, 30, 100, 900],
@@ -37,6 +40,9 @@ export const SPECS1: readonly (readonly [number, Spec])[] = [
   [
     5,
     {
+      // QA pass: more Murk and a sturdier spire so steering is needed (levels 1-3 stay the gentle tutorials).
+      pct: 150,
+      hits: 40,
       gates: [mul(1200, 80, 380, 2), mul(1200, 620, 920, 2), add(900, 380, 620, 16)],
       rows: [
         [100, MURK, 2, 36, 100, 900],
@@ -48,6 +54,9 @@ export const SPECS1: readonly (readonly [number, Spec])[] = [
   [
     6,
     {
+      // QA pass: more Murk and a sturdier spire so steering is needed (levels 1-3 stay the gentle tutorials).
+      pct: 150,
+      hits: 30,
       gates: [mul(1250, 100, 420, 3), mul(1250, 580, 900, 2), mul(900, 300, 700, 2)],
       rows: [
         [100, MURK, 3, 30, 100, 900],
@@ -58,6 +67,9 @@ export const SPECS1: readonly (readonly [number, Spec])[] = [
   [
     7,
     {
+      // QA pass: more Murk and a sturdier spire so steering is needed (levels 1-3 stay the gentle tutorials).
+      pct: 150,
+      hits: 30,
       gates: [mul(1200, 100, 330, 3), mul(1200, 430, 890, 2), add(850, 350, 650, 20)],
       rows: [
         [100, MURK, 2, 32, 100, 900],
@@ -69,6 +81,9 @@ export const SPECS1: readonly (readonly [number, Spec])[] = [
   [
     8,
     {
+      // QA pass: more Murk and a sturdier spire so steering is needed (levels 1-3 stay the gentle tutorials).
+      pct: 150,
+      hits: 15,
       gates: [mul(1250, 100, 450, 2), mul(1250, 550, 900, 2), mul(1000, 350, 650, 3)],
       rows: [
         [100, MURK, 2, 14, 100, 900],
@@ -123,6 +138,9 @@ export const SPECS1: readonly (readonly [number, Spec])[] = [
   [
     12,
     {
+      // QA pass: more Murk and a sturdier spire so steering is needed (levels 1-3 stay the gentle tutorials).
+      pct: 175,
+      hits: 0,
       gates: [
         mul(1250, 100, 450, 3, { tint: W }),
         mul(1250, 550, 900, 3, { tint: C }),

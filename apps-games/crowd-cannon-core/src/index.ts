@@ -75,6 +75,7 @@ export {
   buyTrack,
   completeDaily,
   completeLevel,
+  dailyReward,
   equipChampion,
   equipSkin,
   highestCleared,

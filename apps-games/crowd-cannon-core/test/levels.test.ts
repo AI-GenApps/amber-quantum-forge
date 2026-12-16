@@ -107,6 +107,34 @@ describe("the 60 campaign levels", () => {
     }
   });
 
+  it("keeps levels 1 to 3 as gentle tutorials and asks for steering from level 4 on (browser QA: not a free win)", () => {
+    // The tutorials can be won without moving; level 4, 5 and 12 can no longer be, on any of five seeds.
+    const seeds = [0, 7919, 15838, 23757, 31676];
+    for (const id of [1, 2, 3]) {
+      const level = levelOf(id);
+      expect(playBot(level, expectedLoadout(id), levelSeed(id), "idle").status, `idle ${id}`).toBe(
+        WON,
+      );
+    }
+    for (const id of [4, 5, 12]) {
+      const level = levelOf(id);
+      for (const extra of seeds) {
+        const seed = extra === 0 ? levelSeed(id) : extra;
+        expect(
+          playBot(level, expectedLoadout(id), seed, "idle").status,
+          `idle ${id} ${seed}`,
+        ).not.toBe(WON);
+        expect(
+          playBot(level, expectedLoadout(id), seed, "sweep").status,
+          `sweep ${id} ${seed}`,
+        ).toBe(WON);
+      }
+    }
+    // The tutorials stay about as small as they were; levels 4 to 8 are sturdier than the plain formula.
+    expect(levelOf(3).towerHits).toBe(towerHitsOf(3) * 3);
+    expect(levelOf(4).towerHits).toBeGreaterThan(towerHitsOf(4) * 3);
+  });
+
   it("levelOf refuses ids outside 1..60", () => {
     expect(() => levelOf(0)).toThrow(RangeError);
     expect(() => levelOf(61)).toThrow(RangeError);

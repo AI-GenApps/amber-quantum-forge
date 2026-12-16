@@ -1,9 +1,10 @@
-import { AccountSheet, SyncBadge } from "@web-games/arcade-online";
+import { AccountSheet, SyncBadge, useSignalValue } from "@web-games/arcade-online";
 import { Button, Card, Modal, Screen, Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import { useSettings } from "../app/hooks";
 import { ScreenHeader } from "../components/ScreenHeader";
+import { accountNote } from "../copy/text";
 import { type SettingKey, setSetting } from "../save/actions";
 import { useGo } from "./nav";
 
@@ -21,7 +22,8 @@ export function SettingsScreen() {
   const settings = useSettings();
   const go = useGo();
   const [confirm, setConfirm] = useState(false);
-  const [account, setAccount] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const account = useSignalValue(online.account.state);
   return (
     <Screen name="settings" class="cc-page">
       <ScreenHeader title="Settings" wallet={false} />
@@ -51,7 +53,9 @@ export function SettingsScreen() {
       </div>
       {online.configured ? (
         <Card title="Account">
-          <p class="cc-muted">Sign in to keep your progress and daily score on every device.</p>
+          <p class="cc-muted" data-testid="account-note">
+            {accountNote(account.kind, online.account.canSignIn)}
+          </p>
           <div class="cc-stack">
             <SyncBadge online={online} />
             <Button
@@ -59,13 +63,13 @@ export function SettingsScreen() {
               fullWidth
               onClick={() => {
                 feedback.emit("button");
-                setAccount(true);
+                setAccountOpen(true);
               }}
             >
               Account
             </Button>
           </div>
-          <AccountSheet online={online} open={account} onClose={() => setAccount(false)} />
+          <AccountSheet online={online} open={accountOpen} onClose={() => setAccountOpen(false)} />
         </Card>
       ) : null}
       <Modal open={confirm} title="Reset all progress?" onClose={() => setConfirm(false)}>

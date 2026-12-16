@@ -86,6 +86,26 @@ export const dayNumber = (date: string): number => {
   return era * 146_097 + doe - 719_468;
 };
 
+/** The streak a win on UTC `date` would have: kept on the same day, +1 on the next day, otherwise a fresh 1. */
+const streakOn = (save: Save, date: string): number => {
+  if (save.lastDailyDate === date) return save.dailyStreak;
+  const nextDay =
+    save.lastDailyDate !== "" && dayNumber(date) - dayNumber(save.lastDailyDate) === 1;
+  return nextDay ? save.dailyStreak + 1 : 1;
+};
+
+/**
+ * What the first win of UTC `date` pays with the save as it is now. Used for the "win reward" shown
+ * before the try, so it follows the same streak rules as `completeDaily` (a missed day resets to 1).
+ */
+export const dailyReward = (save: Save, date: string): { coins: number; gems: number } => {
+  const streak = streakOn(save, date);
+  return {
+    coins: dailyCoins(streak, save.buildings.mint, save.buildings.greenhouse),
+    gems: dailyGems(streak, save.buildings.greenhouse),
+  };
+};
+
 /**
  * Records a won daily of UTC `date`: the first win of a day pays coins and gems and moves the streak
  * (a missed day resets it to 1); a later win the same day only raises the day's best score.
@@ -93,9 +113,7 @@ export const dayNumber = (date: string): number => {
 export const completeDaily = (save: Save, date: string, score: number): Save => {
   if (!isUtcDate(date) || !Number.isInteger(score) || score < 0) return save;
   const sameDay = save.lastDailyDate === date;
-  const nextDay =
-    save.lastDailyDate !== "" && dayNumber(date) - dayNumber(save.lastDailyDate) === 1;
-  const streak = sameDay ? save.dailyStreak : nextDay ? save.dailyStreak + 1 : 1;
+  const streak = streakOn(save, date);
   const history = {
     ...save.dailyBestByDate,
     [date]: Math.max(save.dailyBestByDate[date] ?? 0, score),

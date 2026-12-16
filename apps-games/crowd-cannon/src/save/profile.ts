@@ -21,6 +21,9 @@ export interface DailyAttempt {
   readonly score: number;
   readonly stars: number;
   readonly moves: string;
+  /** What the win paid (absent on a lost try and on attempts saved before this was recorded). */
+  readonly coins?: number;
+  readonly gems?: number;
 }
 
 /** Everything the app stores for the player, in one save slot. `progress` is the core's own save. */
@@ -60,6 +63,8 @@ const parseDaily = (value: unknown): DailyAttempt | null => {
   if (value.status !== "playing" && value.status !== "done") return null;
   if (typeof value.won !== "boolean" || typeof value.moves !== "string") return null;
   if (value.moves.length > 20_000) return null;
+  const coins = whole(value.coins, 1_000_000);
+  const gems = whole(value.gems, 1_000_000);
   return {
     date: value.date,
     status: value.status,
@@ -67,6 +72,8 @@ const parseDaily = (value: unknown): DailyAttempt | null => {
     score,
     stars,
     moves: value.moves,
+    ...(coins !== null ? { coins } : {}),
+    ...(gems !== null ? { gems } : {}),
   };
 };
 

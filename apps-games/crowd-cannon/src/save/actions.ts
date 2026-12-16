@@ -99,12 +99,15 @@ export interface DailyRun {
 export const finishDaily = (profile: Profile, date: string, run: DailyRun): Reward => {
   const before = profile.progress;
   const progress = run.won ? completeDaily(before, date, run.score) : before;
-  const daily: DailyAttempt = { date, status: "done", ...run };
-  return {
-    profile: { ...withProgress(profile, progress), daily },
-    coins: progress.coins - before.coins,
-    gems: progress.gems - before.gems,
+  const coins = progress.coins - before.coins;
+  const gems = progress.gems - before.gems;
+  const daily: DailyAttempt = {
+    date,
+    status: "done",
+    ...run,
+    ...(run.won ? { coins, gems } : {}),
   };
+  return { profile: { ...withProgress(profile, progress), daily }, coins, gems };
 };
 
 export type SettingKey =

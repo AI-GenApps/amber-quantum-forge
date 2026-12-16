@@ -1,4 +1,5 @@
 import type { BuildingId, TrackId } from "@web-games/crowd-cannon-core";
+import { plural } from "@web-games/kit";
 
 /** Player-facing words for the rules; the numbers live in the core (`economy.ts`, `loadout.ts`). */
 
@@ -122,3 +123,26 @@ export const CREDITS: readonly string[] = [
   "Sounds are made in code with the Web Audio API.",
   "Made with Preact and PixiJS.",
 ];
+
+/** What the screen reader hears when a battle ends: "1 star", never "1 stars". */
+export const resultLine = (won: boolean, stars: number): string =>
+  won
+    ? `Victory with ${stars} ${plural(stars, "star", "stars")}.`
+    : "Defeat. The Murk broke through.";
+
+/**
+ * The line under "Account" in Settings. It says what the cloud save does for this account and, for a
+ * guest, how to reach it from another device (or that this build cannot sign in), so it never
+ * promises a sign-in the Account sheet cannot offer.
+ */
+export const accountNote = (
+  kind: "guest" | "apple" | "google" | null,
+  canSignIn: boolean,
+): string => {
+  if (kind === "apple" || kind === "google") {
+    return "Your progress and daily score are saved to your account and follow you to any device you sign in on.";
+  }
+  return canSignIn
+    ? "You are playing as a guest. Your progress is saved to the cloud, but only this device can reach it until you sign in with Apple or Google."
+    : "You are playing as a guest. Your progress is saved to the cloud for this device only. Signing in is not available in this build.";
+};

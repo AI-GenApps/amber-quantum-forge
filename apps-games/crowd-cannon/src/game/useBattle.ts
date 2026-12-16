@@ -11,6 +11,7 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { useApp } from "../app/AppContext";
 import type { BattleRequest } from "../app/routes";
 import type { ArenaFrame, ArenaHandle } from "../arena/types";
+import { resultLine } from "../copy/text";
 import { PerfMeter } from "../dev/perf";
 import { keepStressing } from "../dev/stress";
 import { soundsOfEvents } from "../feedback/feedback";
@@ -154,9 +155,7 @@ export const useBattle = (request: BattleRequest): BattleSession => {
         });
       }
       env.feedback.emit(won ? "win" : "lose");
-      env.announcer.say(
-        won ? `Victory with ${battle.stars} stars.` : "Defeat. The Murk broke through.",
-      );
+      env.announcer.say(resultLine(won, battle.stars));
       const show = (): void =>
         setOutcome({
           won,

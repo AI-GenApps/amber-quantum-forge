@@ -7,6 +7,7 @@ import {
   buyTrack,
   completeDaily,
   completeLevel,
+  dailyReward,
   dayNumber,
   equipChampion,
   equipSkin,
@@ -229,6 +230,26 @@ describe("daily rewards and streaks", () => {
     expect(again.dailyBestByDate["2026-12-15"]).toBe(9000);
     expect(completeDaily(save, "2026-12-17", 1).dailyStreak).toBe(1);
     expect(completeDaily(save, "bad", 1)).toBe(save);
+  });
+
+  it("the shown reward is the one the win pays: the paid day is not shown with the next day's amount", () => {
+    const fresh = emptySave();
+    // Zero streak: 120 before the try, and exactly 120 is paid.
+    expect(dailyReward(fresh, "2026-12-16").coins).toBe(120);
+    const paid = completeDaily(fresh, "2026-12-16", 8000);
+    expect(paid.coins - fresh.coins).toBe(120);
+    // The same date after payment still reports what was paid, never tomorrow's 140.
+    expect(dailyReward(paid, "2026-12-16").coins).toBe(120);
+    expect(dailyReward(paid, "2026-12-17").coins).toBe(140);
+    // A missed day resets the streak, so the reward falls back to 120 and so does the preview.
+    expect(dailyReward(paid, "2026-12-19").coins).toBe(120);
+    expect(completeDaily(paid, "2026-12-19", 1).coins - paid.coins).toBe(120);
+    // The preview always equals the payout, with buildings and the one-gem rule included.
+    const built = { ...paid, buildings: { ...paid.buildings, mint: 2, greenhouse: 1 } };
+    const preview = dailyReward(built, "2026-12-17");
+    const after = completeDaily(built, "2026-12-17", 5);
+    expect(after.coins - built.coins).toBe(preview.coins);
+    expect(after.gems - built.gems).toBe(preview.gems);
   });
 
   it("keeps only the newest 30 dates", () => {

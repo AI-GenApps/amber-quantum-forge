@@ -29,7 +29,9 @@ export function OnboardingScreen() {
   const last = step === STEPS.length - 1;
   const finish = (): void => {
     services.update(markOnboarded);
+    // Home and the campaign map stay underneath, so the map button after level 1 opens the map.
     router.reset("home");
+    router.push("map");
     router.push("battle", { kind: "level", level: 1 });
   };
   return (

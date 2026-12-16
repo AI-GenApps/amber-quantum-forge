@@ -75,6 +75,16 @@ idle(() => {
   });
 });
 
+// Production only: the service worker keeps every file of the build, so the game reloads and plays
+// with no network after one visit. A failure to register changes nothing: the game just needs the network.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker
+      .register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
+      .catch(() => undefined);
+  });
+}
+
 const root = document.getElementById("app");
 if (root) {
   render(

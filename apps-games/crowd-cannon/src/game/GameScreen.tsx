@@ -81,6 +81,14 @@ export function GameScreen({ request }: { request: BattleRequest }) {
     if (!env.router.popTo(target)) env.router.reset("home");
   };
 
+  // The battle sits on top of the level's briefing. Moving on keeps the stack honest: the briefing under
+  // it is made to describe the level now in play, so Back from Upgrades or the map never shows an old one.
+  const settleOnBriefing = (level: number): void => {
+    env.router.pop();
+    if (env.router.current.name === "loadout") env.router.replace("loadout", { level });
+    else env.router.push("loadout", { level });
+  };
+
   return (
     <section
       class="cc-battle"
@@ -134,9 +142,15 @@ export function GameScreen({ request }: { request: BattleRequest }) {
           outcome={outcome}
           launch={launch}
           onRetry={session.restart}
-          onNext={() => env.router.replace("battle", { kind: "level", level: launch.levelId + 1 })}
+          onNext={() => {
+            settleOnBriefing(launch.levelId + 1);
+            env.router.push("battle", { kind: "level", level: launch.levelId + 1 });
+          }}
           onLeave={leave}
-          onUpgrades={() => env.router.replace("shop")}
+          onUpgrades={() => {
+            settleOnBriefing(launch.levelId);
+            env.router.push("shop");
+          }}
         />
       ) : null}
     </section>

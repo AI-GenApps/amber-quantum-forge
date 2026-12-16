@@ -79,9 +79,14 @@ bun run --filter @web-games/crowd-cannon perf          # 400 friendly units and 
 bun run web-games:build                                # every web game
 ```
 
-The e2e run starts three servers by itself: the plain Vite server on port 4036 (no env, proves the "online not configured" build), the arcade dev
+The production build ships a service worker (`apps-games/crowd-cannon/vite/offline.ts`, written to `dist/sw.js` by `vite build` and registered by
+`src/main.tsx` in production only). It caches every built file (the page, scripts, atlases, backdrops, favicon) on the first visit, so the game reloads and
+plays with no network afterwards; other origins and `/api/` calls are never touched. The e2e run builds the production app into
+`node_modules/.cache/crowd-cannon-e2e-dist` and serves it on port 4038 for `e2e/offline-production.spec.ts`.
+
+The e2e run starts four servers by itself: the plain Vite server on port 4036 (no env, proves the "online not configured" build), the arcade dev
 backend on port 4136 (`packages/api/scripts/arcade-dev-server.ts`: the real arcade routes on an in-memory store with a stand-in for Firebase) and a
-second Vite server on port 4037 with online switched on. No database, Firebase project or Vercel env is touched.
+second Vite server on port 4037 with online switched on, and the production preview on port 4038 (offline spec). No database, Firebase project or Vercel env is touched.
 
 Backend tests: `cd packages/api && bun test src/games/arcade`. CI runs them in the `arcade_api` job of `.github/workflows/web-games-ci.yml`, and the
 core suites in the same job (`@web-games/crowd-cannon-core` is one of its filters); the app's Vitest suite runs in the `quality` job through

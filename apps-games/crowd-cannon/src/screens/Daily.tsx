@@ -2,7 +2,7 @@ import { LeaderboardView } from "@web-games/arcade-online";
 import {
   CHAMPION_INFO,
   dailyChampion,
-  dailyCoins,
+  dailyReward,
   dailySeed,
   generateDaily,
 } from "@web-games/crowd-cannon-core";
@@ -12,6 +12,12 @@ import { useProfile } from "../app/hooks";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { worldName } from "../game/launch";
 import { attemptOn, DAILY_UNLOCK_LEVEL, dailyState } from "../save/actions";
+
+const DAY_MS = 86_400_000;
+
+/** The UTC date after `date` (both `YYYY-MM-DD`). */
+const nextDate = (date: string): string =>
+  new Date(Date.parse(`${date}T00:00:00Z`) + DAY_MS).toISOString().slice(0, 10);
 
 /** The daily challenge: one scored try per UTC day and unlimited practice on the same board. */
 export function DailyScreen() {
@@ -23,11 +29,10 @@ export function DailyScreen() {
   const level = generateDaily(today);
   const champion = CHAMPION_INFO[dailyChampion(dailySeed(today)) - 1];
   const { progress } = profile;
-  const reward = dailyCoins(
-    Math.min(7, progress.dailyStreak + 1),
-    progress.buildings.mint,
-    progress.buildings.greenhouse,
-  );
+  // What a win pays today (the same streak rules as the payout), what today's win paid, and tomorrow's.
+  const reward = dailyReward(progress, today).coins;
+  const paid = attempt?.won ? (attempt.coins ?? reward) : null;
+  const tomorrow = dailyReward(progress, nextDate(today)).coins;
   const history = Object.entries(progress.dailyBestByDate).sort().reverse().slice(0, 7);
   const start = (scored: boolean): void => {
     feedback.emit("button");
@@ -57,9 +62,20 @@ export function DailyScreen() {
               Streak <strong>{progress.dailyStreak}</strong>{" "}
               {progress.dailyStreak === 1 ? "day" : "days"}
             </li>
-            <li>
-              Win reward <strong>{reward} coins</strong>
-            </li>
+            {paid !== null ? (
+              <li data-testid="daily-paid">
+                Paid today <strong>{paid} coins</strong>
+              </li>
+            ) : state === "done" ? null : (
+              <li data-testid="daily-reward">
+                Win reward <strong>{reward} coins</strong>
+              </li>
+            )}
+            {state === "done" ? (
+              <li data-testid="daily-tomorrow">
+                Tomorrow&apos;s win pays <strong>{tomorrow} coins</strong>
+              </li>
+            ) : null}
           </ul>
         )}
         {state === "done" && attempt ? (
