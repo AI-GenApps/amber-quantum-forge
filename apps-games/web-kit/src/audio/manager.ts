@@ -1,3 +1,4 @@
+import type { PlaygamaAudioTarget } from "../playgama/types";
 import type {
   AudioContextLike,
   AudioManager,
@@ -10,12 +11,9 @@ import type {
 } from "./types";
 
 export interface AudioManagerOptions {
-  /** Returns a context, or null when WebAudio is missing. Defaults to the global `AudioContext`. */
   createContext?: () => AudioContextLike | null;
-  /** Fetches encoded audio. Defaults to `fetch`. */
   fetchBuffer?: (url: string) => Promise<ArrayBuffer>;
   volumes?: Partial<Volumes>;
-  /** Most simultaneous sound effects; the oldest is cut when exceeded (default 16). */
   maxVoices?: number;
 }
 
@@ -50,7 +48,9 @@ interface MusicTrack extends Voice {
   id: string;
 }
 
-export function createAudioManager(options: AudioManagerOptions = {}): AudioManager {
+export function createAudioManager(
+  options: AudioManagerOptions = {},
+): AudioManager & PlaygamaAudioTarget {
   const createContext = options.createContext ?? defaultCreateContext;
   const fetchBuffer = options.fetchBuffer ?? defaultFetchBuffer;
   const maxVoices = options.maxVoices ?? 16;
@@ -61,6 +61,7 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
   const voices = new Set<Voice>();
   let soundOn = true;
   let musicOn = true;
+  let systemAudioOn = true;
   let desired: { id: string; fadeMs: number } | null = null;
   let track: MusicTrack | null = null;
   let wasUnlocked = false;
@@ -83,7 +84,7 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
     master = ctx.createGain();
     sfxBus = ctx.createGain();
     musicBus = ctx.createGain();
-    master.gain.value = volumes.master;
+    master.gain.value = systemAudioOn ? volumes.master : 0;
     sfxBus.gain.value = volumes.sfx;
     musicBus.gain.value = volumes.music;
     sfxBus.connect(master);
@@ -99,9 +100,7 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
     try {
       voice.source.disconnect();
       voice.gain.disconnect();
-    } catch {
-      // Already disconnected.
-    }
+    } catch {}
   };
 
   const fadeTo = (gain: GainNodeLike, target: number, fadeMs: number): void => {
@@ -123,8 +122,17 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
     }
   };
 
+  const stopVoices = (): void => {
+    for (const voice of [...voices]) {
+      try {
+        voice.source.stop();
+      } catch {}
+      disposeVoice(voice);
+    }
+  };
+
   const startMusic = (): void => {
-    if (!ctx || !musicBus || !desired || !musicOn || !running()) return;
+    if (!ctx || !musicBus || !desired || !musicOn || !systemAudioOn || !running()) return;
     if (track?.id === desired.id) return;
     const buffer = buffers.get(desired.id);
     if (buffer === undefined) return;
@@ -154,10 +162,10 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
 
   const setBusGain = (kind: VolumeKind): void => {
     const node = kind === "master" ? master : kind === "sfx" ? sfxBus : musicBus;
-    if (node) node.gain.value = volumes[kind];
+    if (node) node.gain.value = kind === "master" && !systemAudioOn ? 0 : volumes[kind];
   };
 
-  const manager: AudioManager = {
+  const manager: AudioManager & PlaygamaAudioTarget = {
     get available() {
       return ensure() !== null;
     },
@@ -213,7 +221,7 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
     },
     has: (id) => buffers.has(id),
     play(id, playOptions: PlayOptions = {}) {
-      if (!soundOn || !ctx || !sfxBus || !running()) return false;
+      if (!soundOn || !systemAudioOn || !ctx || !sfxBus || !running()) return false;
       const buffer = buffers.get(id);
       if (buffer === undefined) return false;
       const source = ctx.createBufferSource();
@@ -230,9 +238,7 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
         const oldest = voices.values().next().value as Voice;
         try {
           oldest.source.stop();
-        } catch {
-          // Already stopped.
-        }
+        } catch {}
         disposeVoice(oldest);
       }
       source.start();
@@ -256,26 +262,26 @@ export function createAudioManager(options: AudioManagerOptions = {}): AudioMana
       const wasSound = soundOn;
       soundOn = enabled.sound;
       musicOn = enabled.music;
-      if (wasSound && !soundOn) {
-        for (const voice of [...voices]) {
-          try {
-            voice.source.stop();
-          } catch {
-            // Already stopped.
-          }
-          disposeVoice(voice);
-        }
-      }
+      if (wasSound && !soundOn) stopVoices();
       if (!musicOn) silenceMusic(200);
       else startMusic();
+    },
+    setSystemAudioEnabled(enabled) {
+      if (systemAudioOn === enabled) return;
+      systemAudioOn = enabled;
+      setBusGain("master");
+      if (!systemAudioOn) {
+        stopVoices();
+        silenceMusic(0);
+      } else {
+        startMusic();
+      }
     },
     async suspend() {
       if (!ctx || !wasUnlocked || !ctx.suspend) return;
       try {
         await ctx.suspend();
-      } catch {
-        // Suspending is best effort.
-      }
+      } catch {}
     },
     async resume() {
       if (!ctx || !wasUnlocked) return;
