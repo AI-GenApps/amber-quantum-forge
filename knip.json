@@ -2,7 +2,8 @@
   "$schema": "./node_modules/knip/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["scripts/**/*.test.ts", "scripts/portals/package.ts"]
+      "entry": ["scripts/**/*.test.ts", "scripts/portals/package.ts"],
+      "ignore": [".agents/games/crowd-cannon/store/*.ts"]
     },
     "apps-games/city-drive": {
       "entry": [
