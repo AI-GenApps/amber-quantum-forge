@@ -45,8 +45,9 @@ milestone R1, the secrets CI needs, the drafted store answers and the open quest
 
 Public URLs on the backend host (`https://mobile-games-backend.vercel.app`, as the other games): `/glimmerhorn` (about), `/glimmerhorn/privacy`,
 `/glimmerhorn/support`, `/glimmerhorn/delete-account`. Layout, wording style and footer follow `/solitaire` (privacy and support) and `/ludo` (about
-and delete-account). **Operator and contact: "W3 Dev Private Limited" and `support@games.w3dev.app`**, exactly as the chess, solitaire and arcade pages
-use. (Ludo uses a different Play developer name and mailbox, not used here.) Last updated date: 2026-12-16.
+and delete-account). **Operator: "ZyberStudio"** (owner decision, milestone R3; the pages first named W3 Dev Private Limited) **and contact `support@games.w3dev.app`**, kept
+from the other game pages. The operator name is the `GLIMMERHORN_DEVELOPER` constant and the address the `GLIMMERHORN_SUPPORT_EMAIL` constant in
+`apps/web/app/glimmerhorn/legal-page.tsx`, so each changes in one place (the Markdown copy in `docs-public/legal/` repeats the address three times). (Ludo uses a different Play developer name and mailbox, not used here.) Last updated date: 2026-12-16.
 
 What the privacy page says, and why it is accurate (checked in code):
 
@@ -128,7 +129,7 @@ Based on what the code does (see Legal pages). All of it is a draft for the owne
 ### Google Play Data safety
 
 - Collects data: **Yes, all of it optional** (nothing is collected unless the player turns on cloud save or signs in). **Shares data with third parties: No.**
-  Firebase Authentication and Vercel host or process the data for W3 Dev as service providers, which Play does not count as sharing.
+  Firebase Authentication and Vercel host or process the data for ZyberStudio as service providers, which Play does not count as sharing.
 - Data types collected (purpose for each: **App functionality** and **Account management**; not for ads, analytics, personalisation or fraud):
   - Personal info > **Email address** (Apple or Google sign-in only), **Name** (only if the provider sends it), **User IDs** (Firebase uid).
   - App activity > **Other actions** (cloud save of game progress; daily controls and scores). Alternative label if the owner prefers: App interactions.
@@ -169,13 +170,14 @@ Based on what the code does (see Legal pages). All of it is a draft for the owne
 
 | # | Question | Default taken |
 |---|---|---|
-| Q-N1 | **Developer entity.** The package prefix is `com.zyberstudio`, but all legal pages name W3 Dev Private Limited and `support@games.w3dev.app` (as the task said). Is "Zyber Studio" another publisher or Play developer account? The store developer name and the legal pages should agree | W3 Dev Private Limited |
+| Q-N1 | **Developer entity.** ANSWERED (owner, R3): the publisher and developer name is **ZyberStudio** everywhere (stores, legal pages, docs); the Play developer account is the W3 Dev organisation account with the developer name ZyberStudio | ZyberStudio |
+| Q-N1b | **Support mailbox.** The pages still use `support@games.w3dev.app`, which may not receive mail. Confirm it works or give a ZyberStudio address (one constant in `legal-page.tsx`, three lines in `docs-public/legal/glimmerhorn-privacy-policy.md`, and the store contact fields in `store/listing.md`) | Unchanged |
 | Q-N2 | The existing generic `/arcade/*` pages, `/solitaire/privacy` and `docs-public/legal/arcade-privacy-policy.md` say "we never keep your email or name". The code keeps both for an Apple or Google sign-in (`users` table). The new Glimmerhorn page says so; the older pages should be corrected | Glimmerhorn page is accurate; others untouched |
-| Q-N3 | iPhone only (no iPad screenshots) or iPhone and iPad like Merge Trails? | iPhone only |
-| Q-N4 | The game has no way to enter a display name, so the leaderboard shows "Player" for everyone. Add a name field before launch (needs a small UI task and a profanity policy), or ship as is? | Ship as is; the policy states it |
+| Q-N3 | iPhone only (no iPad screenshots) or iPhone and iPad like Merge Trails? ANSWERED (owner, R3): iPhone only | iPhone only |
+| Q-N4 | The game has no way to enter a display name, so the leaderboard shows "Player" for everyone. Add a name field before launch (needs a small UI task and a profanity policy), or ship as is? ANSWERED (owner, R3): ship as is, everyone shows as "Player" | Ship as is; the policy states it |
 | Q-N5 | Keep `/arcade/crowd-cannon/privacy` and `/support` alive (they say the same minus the sign-in detail) or redirect them to `/glimmerhorn/*`? | Left alone |
 | Q-N6 | The environment is `games-glimmerhorn-release` although the workflow input is `crowd-cannon`; the workflow maps one to the other. Is that naming acceptable for future games (rename the folder later?) | Mapping in `game-apk.yml` |
 | Q-N7 | Committing the public Google reversed client id in `Info.plist` (N11): acceptable? | Committed |
-| Q-N8 | Age rating 9+ and Play target audience 13+: correct for this game? | As drafted |
+| Q-N8 | Age rating 9+ and Play target audience 13+: correct for this game? ANSWERED (owner, R3): yes | As drafted |
 | Q-N9 | `GOOGLE_SERVICES_JSON_BASE64` is optional in CI and a missing value only warns. Should a Glimmerhorn release instead fail without it? | Warn |
 | Q-N10 | Apple-only profiles cannot sign in on the Android app (N18). Acceptable, or add a web-based Apple flow in the Android shell later? | Hidden on Android |

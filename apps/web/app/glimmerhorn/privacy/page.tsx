@@ -149,10 +149,10 @@ export default function GlimmerhornPrivacyPage() {
         then Account, choose <strong>Delete account</strong> and confirm twice. This deletes your
         display name, your cloud save and every daily result (and so your leaderboard entries) right
         away. A guest sign-in is also removed from Firebase Authentication. An Apple or Google
-        sign-in is kept, because it is shared with other W3 Dev games; email <SupportEmail /> if you
-        also want that sign-in removed. Your progress stays on your device unless you choose to
-        erase it too. Uninstalling the app does not by itself delete server records, so delete your
-        account first if you want it gone. Exactly what is deleted and kept is described on the{" "}
+        sign-in is kept, because it is shared with other ZyberStudio games; email <SupportEmail />{" "}
+        if you also want that sign-in removed. Your progress stays on your device unless you choose
+        to erase it too. Uninstalling the app does not by itself delete server records, so delete
+        your account first if you want it gone. Exactly what is deleted and kept is described on the{" "}
         <a href="/glimmerhorn/delete-account">delete account page</a>.
       </p>
       <p>
