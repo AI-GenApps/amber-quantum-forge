@@ -55,8 +55,10 @@ export const createOnline = (services: Services, options: OnlineOptions): Arcade
           return { ...profile, progress, prefs: { ...profile.prefs, onboarded } };
         });
         await services.flush();
-        // What was agreed with the cloud: the union as written, not a later read (play may land).
-        return written.progress;
+        // What was agreed with the cloud: the cloud copy as applied to this device (its own
+        // switches kept), not the union. Progress that this device holds on top of it (play that
+        // landed while the request was on its way) is not in the cloud and must go up next.
+        return { ...save, settings: written.progress.settings };
       },
       // The cloud copy as it is, for a device that changed nothing since the last sync: the union
       // above would refund coins spent on the other device. Only this device's switches stay.
@@ -67,7 +69,7 @@ export const createOnline = (services: Services, options: OnlineOptions): Arcade
           return { ...profile, progress, prefs: { ...profile.prefs, onboarded } };
         });
         await services.flush();
-        // Not the cloud copy: this device's own switches stay, so that is what was agreed.
+        // Exactly what was taken from the cloud, plus this device's own switches.
         return written.progress;
       },
       validate: core.validateSave,

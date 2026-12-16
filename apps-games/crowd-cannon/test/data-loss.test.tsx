@@ -341,6 +341,84 @@ describe("bug 7: the account copy tells the same story everywhere", () => {
   });
 });
 
+describe("play that lands while the cloud answers is uploaded, not marked as synced (#54)", () => {
+  it("a level cleared during the first sync of a device with no base goes up and survives the next adopt", async () => {
+    const server = new MiniServer();
+    // The cloud holds 3 levels at 3 stars (9) and 50 coins; this device is new.
+    server.save = {
+      revision: 5,
+      version: 1,
+      updatedAt: "x",
+      payload: {
+        ...emptySave(),
+        coins: 50,
+        stars: emptySave().stars.map((_, i) => (i < 3 ? 3 : 0)),
+      },
+    };
+    const services = createServices({ adapter: createMemoryAdapter() });
+    const real = server.fetch.getMockImplementation() as NonNullable<
+      ReturnType<typeof server.fetch.getMockImplementation>
+    >;
+    let landed = false;
+    server.fetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      const answer = await real(url, init);
+      if (!landed && (init?.method ?? "GET") === "GET" && url.endsWith(paths.save)) {
+        landed = true;
+        // The player clears level 4 while the cloud copy is on its way.
+        services.update((profile) => ({
+          ...profile,
+          progress: {
+            ...profile.progress,
+            stars: profile.progress.stars.map((value, i) => (i === 3 ? 2 : value)),
+          },
+        }));
+      }
+      return answer;
+    });
+    const online = createOnline(services, { ...fakeAuthBuild(server) });
+    await online.start();
+    await online.sync.run();
+    const starsOf = (save: Save | undefined) => save?.stars.slice(0, 4);
+    expect(starsOf(services.profile.get().progress)).toEqual([3, 3, 3, 2]);
+    expect(starsOf(server.save?.payload as Save)).toEqual([3, 3, 3, 2]);
+
+    // The other device earns more and spends coins; this device did nothing since: it adopts.
+    const cloud = server.save as NonNullable<typeof server.save>;
+    server.save = {
+      ...cloud,
+      revision: cloud.revision + 1,
+      payload: {
+        ...(cloud.payload as Save),
+        coins: 20,
+        stars: emptySave().stars.map((_, k) => [3, 3, 3, 2, 3][k] ?? 0),
+      },
+    };
+    await online.sync.run();
+    expect(services.profile.get().progress.coins).toBe(20);
+    expect(starsOf(services.profile.get().progress)).toEqual([3, 3, 3, 2]);
+  });
+
+  it("with no race, a first sync restores from the cloud and uploads nothing", async () => {
+    const server = new MiniServer();
+    server.save = {
+      revision: 5,
+      version: 1,
+      updatedAt: "x",
+      payload: {
+        ...emptySave(),
+        coins: 50,
+        stars: emptySave().stars.map((_, i) => (i < 3 ? 3 : 0)),
+      },
+    };
+    const services = createServices({ adapter: createMemoryAdapter() });
+    const online = createOnline(services, { ...fakeAuthBuild(server) });
+    await online.start();
+    await online.sync.run();
+    expect(services.profile.get().progress.coins).toBe(50);
+    expect(server.callsTo("PUT", paths.save)).toHaveLength(0);
+  });
+});
+
 describe("a purchase is not undone by the sync", () => {
   it("coins spent on an upgrade stay spent, locally and in the cloud", async () => {
     const server = new MiniServer();

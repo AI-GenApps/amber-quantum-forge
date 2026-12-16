@@ -48,12 +48,14 @@ export const createOnline = (services: Services, options: OnlineOptions): Arcade
       load: async () => services.profile.get().progress,
       store: async (save) => {
         // Union with what is there now: a level won while the sync ran must not be overwritten.
-        const written = services.update((profile) => ({
+        services.update((profile) => ({
           ...profile,
           progress: mergeSaves(profile.progress, save),
         }));
         await services.flush();
-        return written.progress;
+        // The cloud copy is what was agreed. Progress this device holds on top of it (play that
+        // landed while the request was on its way) is not in the cloud and must go up next.
+        return save;
       },
       // The cloud copy as it is, for a device that changed nothing since the last sync: the union
       // above would refund what the other device spent or undo what it changed.

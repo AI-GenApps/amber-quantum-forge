@@ -242,16 +242,22 @@ export const createAccount = (deps: AccountDeps): AccountService => {
       run("delete", null, async () => {
         // Pause first, so no sync signs in or uploads while the profile is being deleted; the
         // request itself is signed with the token taken before.
-        const wasPaused = await deps.auth.paused();
-        const token = await deps.auth.token();
+        const wasOff = state.get().paused;
+        const token = await deps.auth.tokenWhilePaused();
         await deps.auth.pause();
         try {
           await deps.api.deleteAccount(token);
         } catch (error) {
           // Already gone on the server (an earlier attempt got through): finish signing out.
           if (!(error instanceof ApiError && error.status === 404)) {
-            // Not deleted: the account goes on working as it was.
-            if (!wasPaused) await deps.auth.resume();
+            // The server answered with a refusal: not deleted, the account goes on as it was, and
+            // the sync that the pause stopped runs again. No answer at all (the network failed)
+            // tells nothing: the request may have got through, so it stays paused (a sync could
+            // otherwise recreate the account) and the error is shown, ready for a retry.
+            if (error instanceof ApiError && error.status > 0 && !wasOff) {
+              await deps.auth.resume();
+              deps.onResumed?.();
+            }
             throw error;
           }
         }

@@ -350,8 +350,13 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
       // is empty, or a sync that runs meanwhile restores the cloud copy into it.
       const intend = async (): Promise<void> => {
         if (options.replaceCloud !== true || (await isOff())) return;
-        await deps.auth.token().catch(() => undefined);
-        const uid = deps.auth.uid();
+        // The uid is known from the session without a request; only a device that has not
+        // signed in yet asks for a token (which may be slow), and a failure there just skips it.
+        let uid = deps.auth.uid();
+        if (uid === null) {
+          await deps.auth.token().catch(() => undefined);
+          uid = deps.auth.uid();
+        }
         if (uid !== null) await writeForce(uid);
       };
       await intend();

@@ -17,6 +17,11 @@ interface AuthSession {
 export interface Auth {
   /** A valid API access token; signs in or refreshes first when needed. Throws `ApiError`. */
   token(): Promise<string>;
+  /**
+   * Like `token()`, but works while the cloud is paused: for the one request that must go out
+   * then (deleting the account, which pauses first so that nothing else can sign in or upload).
+   */
+  tokenWhilePaused(): Promise<string>;
   /** Forces a refresh (after a 401). False when the guest could not be signed in again. */
   renew(): Promise<boolean>;
   /**
@@ -198,8 +203,9 @@ export const createAuth = (deps: AuthDeps): Auth => {
     }
   };
 
-  const ensure = async (force: boolean): Promise<AuthSession> => {
-    if (await readPaused()) throw new ApiError(403, CLOUD_OFF, "Cloud save is off");
+  const ensure = async (force: boolean, whilePaused = false): Promise<AuthSession> => {
+    if (!whilePaused && (await readPaused()))
+      throw new ApiError(403, CLOUD_OFF, "Cloud save is off");
     if (!loaded) {
       loaded = true;
       session = readSession(await deps.storage.get(deps.sessionKey).catch(() => null));
@@ -216,6 +222,9 @@ export const createAuth = (deps: AuthDeps): Auth => {
   return {
     async token() {
       return (await ensure(false)).accessToken;
+    },
+    async tokenWhilePaused() {
+      return (await ensure(false, true)).accessToken;
     },
     async renew() {
       try {

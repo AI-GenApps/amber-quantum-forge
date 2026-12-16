@@ -506,3 +506,87 @@ describe("#54 M3: deleting an account pauses before the request", () => {
     expect(m.online.account.state.get()).toMatchObject({ phase: "idle", paused: true });
   });
 });
+
+describe("#54 N2 to N4: delete failures and the erase intent", () => {
+  const until = async (check: () => boolean): Promise<void> => {
+    for (let i = 0; i < 100 && !check(); i += 1) await new Promise((r) => setTimeout(r, 5));
+  };
+
+  it("N2: after a refused delete the sync that the pause stopped runs again by itself", async () => {
+    const m = makeOnline({ local: { version: 1, games: 2 } });
+    await m.online.start();
+    let release: () => void = () => undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    m.fetchSpy.mockImplementation(async (url, init) => {
+      if ((init?.method ?? "GET") !== "DELETE") return m.server.fetch(url, init);
+      await held;
+      return json(500, { error: { code: "server_error", message: "boom" } });
+    });
+    const deleting = m.online.account.deleteAccount();
+    await tick();
+    await m.online.sync.run(); // stopped by the pause: the status says so
+    expect(m.online.sync.state.get().status).toBe("unavailable");
+    m.box.save = { version: 1, games: 3 };
+    release();
+    await deleting;
+    await until(() => m.online.sync.state.get().status === "synced");
+    expect(m.online.sync.state.get().status).toBe("synced");
+    expect(m.server.player("guest-1").save?.payload).toEqual({ version: 1, games: 3 });
+  });
+
+  it("N4: a delete with no answer stays paused, shows the error and can be retried", async () => {
+    const m = makeOnline({ local: { version: 1, games: 2 } });
+    await m.online.start();
+    let offline = true;
+    m.fetchSpy.mockImplementation(async (url, init) => {
+      if ((init?.method ?? "GET") === "DELETE" && offline) throw new TypeError("offline");
+      return m.server.fetch(url, init);
+    });
+    await m.online.account.deleteAccount();
+    expect(m.online.account.state.get()).toMatchObject({
+      phase: "failed",
+      errorCode: "network_error",
+      kind: "guest",
+    });
+    // The request may have got through: nothing may sign in again and recreate the account.
+    expect(await m.online.auth.paused()).toBe(true);
+    const calls = m.server.calls.length;
+    await m.online.sync.run();
+    await m.online.resume();
+    expect(m.server.calls.length).toBe(calls);
+    // Retry once the network is back.
+    offline = false;
+    m.online.account.dismissError();
+    await m.online.account.deleteAccount();
+    expect(m.server.players.has("guest-1")).toBe(false);
+    expect(m.online.account.state.get()).toMatchObject({ phase: "idle", paused: true });
+  });
+
+  it("N3: the erase intent does not wait for a token when the account is already known", async () => {
+    const m = makeOnline({ local: { version: 1, games: 2 } });
+    await m.online.start(); // the session is loaded: its uid is known without a request
+    const sync = createSync({
+      configured: true,
+      api: m.online.api,
+      auth: {
+        token: () => new Promise<string>(() => undefined), // a refresh that never answers
+        uid: () => m.online.auth.uid(),
+        paused: async () => false,
+      },
+      storage: m.storage,
+      metaKey: keys.syncMeta,
+      forceKey: keys.syncForce,
+      adapter: m.adapter,
+      now: m.now,
+    });
+    await sync.resetLocal(
+      () => {
+        m.box.save = { version: 1, games: 0 };
+      },
+      { replaceCloud: true },
+    );
+    expect(m.storage.entries.get(keys.syncForce)).toBe("guest-1");
+  });
+});
