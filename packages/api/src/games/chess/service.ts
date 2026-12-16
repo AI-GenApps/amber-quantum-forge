@@ -339,7 +339,7 @@ export class ChessService {
     }
   }
 
-  createRoom(
+  async createRoom(
     uid: string,
     input: ChessTimeControl & {
       rated: boolean;
@@ -411,7 +411,7 @@ export class ChessService {
 
   // ---- quick match -------------------------------------------------------
 
-  createTicket(
+  async createTicket(
     uid: string,
     input: ChessTimeControl & {
       rated: boolean;

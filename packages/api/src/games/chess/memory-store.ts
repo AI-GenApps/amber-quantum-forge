@@ -18,7 +18,7 @@ import {
 } from "./contracts";
 import { type ChessStore, type ChessTx, type NewChessEvent, NicknameTakenError } from "./store";
 
-interface State {
+export interface ChessMemoryState {
   players: Map<string, ChessPlayerRecord>;
   matches: Map<string, ChessMatchRecord>;
   events: Map<string, ChessMatchEvent[]>;
@@ -28,7 +28,7 @@ interface State {
   training: Map<string, ChessTrainingDailyRecord>;
 }
 
-const emptyState = (): State => ({
+const emptyState = (): ChessMemoryState => ({
   players: new Map(),
   matches: new Map(),
   events: new Map(),
@@ -67,14 +67,14 @@ export class InMemoryChessStore implements ChessStore {
   }
 
   /** Test helper: direct read access without a transaction. */
-  snapshot(): State {
+  snapshot(): ChessMemoryState {
     return structuredClone(this.state);
   }
 }
 
 class MemoryTx implements ChessTx {
   constructor(
-    private readonly state: State,
+    private readonly state: ChessMemoryState,
     private readonly effects: InMemoryChessStoreOptions,
   ) {}
 

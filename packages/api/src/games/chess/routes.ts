@@ -14,6 +14,7 @@ import {
   parseChatPhrase,
   parseHostColor,
   parseId,
+  parseIdempotencyKey,
   parseMoveInput,
   parseRated,
   parseTimeControl,
@@ -160,6 +161,7 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
       ...parseTimeControl(body),
       rated: parseRated(body, false),
       hostColor: parseHostColor(body),
+      idempotencyKey: parseIdempotencyKey(c.req.header("Idempotency-Key"), body),
     });
     return c.json({ room }, 201);
   });
@@ -178,6 +180,7 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
     const ticket = await service.createTicket(uidOf(c), {
       ...parseTimeControl(body),
       rated: parseRated(body, true),
+      idempotencyKey: parseIdempotencyKey(c.req.header("Idempotency-Key"), body),
     });
     return c.json({ ticket }, 201);
   });

@@ -27,10 +27,10 @@ All tables are in `packages/db/src/schema.ts`; the migrations are `packages/db/m
 | Table | Purpose |
 | --- | --- |
 | `chess_players` | uid, nickname (the username, unique case-insensitively among live players), `rating` (Elo, starts 1200, floor 100), `games` (rated games finished, drives K) |
-| `chess_matches` | players, time control, status (`active`/`finished`/`aborted`), result, reason, `fen`, `moves_uci`, `pgn`, clocks, `turn_started_at`, `deadline_at`, `seq`, `rated`, draw/rematch state, rating before/after |
+| `chess_matches` | players, time control, status (`active`/`finished`/`aborted`), result, reason, `fen`, `moves_uci`, `pgn`, clocks, `turn_started_at`, `deadline_at`, `seq`, `rated`, draw/rematch state, rating before/after, `bot_color` and `bot_persona` (server bot seat, migration 0020) |
 | `chess_match_events` | append-only log `(match_id, seq)`; `type`, `actor_uid`, `client_id` (unique per match, move idempotency), `payload` |
-| `chess_rooms` | private rooms: 6-char `code`, host/guest, time control, `rated`, `host_color`, status, `match_id`, `expires_at` |
-| `chess_matchmaking_tickets` | quick-match queue: uid, time control, `rated`, rating snapshot, status, `match_id` |
+| `chess_rooms` | private rooms: 6-char `code`, host/guest, time control, `rated`, `host_color`, status, `match_id`, `expires_at`, `idempotency_key` (migration 0020) |
+| `chess_matchmaking_tickets` | quick-match queue: uid, time control, `rated`, rating snapshot, status, `match_id`, `idempotency_key` (migration 0020) |
 | `chess_training_daily` | Daily memory challenge: one scored attempt per `(uid, date)`; `generator_version`, `accuracy`, `duration_ms`, `placement`, `created_at` (migration `0016_chess_training_daily.sql`) |
 
 `moves_uci` is the replay source: every request rebuilds the position from the start with chess-core (so repetition counts are exact). A match is at most a few hundred plies, so this is cheap and avoids storing engine internals.
@@ -67,7 +67,7 @@ All under `/api/games/chess`, JSON, errors as `{ "error": { "code", "message", "
 - Reads: `GET /matches/active`, `GET /matches/:id`, `GET /matches/:id/events?afterSeq=&limit=`
 - Actions: `POST /matches/:id/{move,resign,abort,claim-timeout,draw/offer,draw/accept,draw/decline,rematch/offer,rematch/accept,chat}`
 - Memory training: `POST /training/daily`, `GET /training/daily/:date/leaderboard?limit=` (see "Daily memory challenge")
-- Cron: `GET|POST /cron/sweep-timeouts` (CRON_SECRET)
+- Cron: `GET|POST /cron/sweep-timeouts` (CRON_SECRET); the match service also advances chess deadlines (see "Match service")
 
 Only players can read or act on a match (403 `chess_not_a_player`).
 
@@ -77,11 +77,11 @@ Only players can read or act on a match (403 `chess_not_a_player`).
 
 ### Rooms
 
-`POST /rooms {baseSeconds, incrementSeconds, rated?, color?}` returns a code from the alphabet `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` and an `invite` payload `{v, game, code, path, url}` (`url` is set when `CHESS_INVITE_BASE_URL` is configured, otherwise null and the client builds the link). Rooms are casual by default, last 15 minutes and are lazily expired on read plus swept by cron. The guest joins with `POST /rooms/:code/join`, which creates the match atomically (a second joiner gets 409 `chess_room_unavailable`). The host cannot join their own room.
+`POST /rooms {baseSeconds, incrementSeconds, rated?, color?}` (optional `Idempotency-Key` header or `idempotencyKey` body field, see "Caps, rate limit and idempotency") returns a code from the alphabet `ABCDEFGHJKLMNPQRSTUVWXYZ23456789` and an `invite` payload `{v, game, code, path, url}` (`url` is set when `CHESS_INVITE_BASE_URL` is configured, otherwise null and the client builds the link). Rooms are casual by default, last 15 minutes and are lazily expired on read plus swept by cron. The guest joins with `POST /rooms/:code/join`, which creates the match atomically (a second joiner gets 409 `chess_room_unavailable`). The host cannot join their own room.
 
 ### Quick match
 
-`POST /quickmatch {baseSeconds, incrementSeconds, rated?}` (default rated) cancels the caller's older waiting tickets, inserts a ticket and tries to pair at once. Candidates must have the same time control and rated flag; ratings must be within `max(window(ageA), window(ageB))` where `window(age) = min(1000, 100 + 50 * floor(age / 5 s))`. Pairing is retried on every poll and by the cron sweep; tickets expire after 120 s. Colours are random. Candidate rows are read `FOR UPDATE SKIP LOCKED`, so concurrent pairers never match one ticket twice.
+`POST /quickmatch {baseSeconds, incrementSeconds, rated?}` (default rated; optional idempotency key as for rooms) cancels the caller's older waiting tickets, inserts a ticket and tries to pair at once. Candidates must have the same time control and rated flag; ratings must be within `max(window(ageA), window(ageB))` where `window(age) = min(1000, 100 + 50 * floor(age / 5 s))`. Pairing is retried on every poll, by the cron sweep and by the match service (every 10 s while the ticket waits); tickets expire after 120 s. An unrated ticket that nobody pairs with is completed with a server bot (see "Bot fallback"). Colours are random. Candidate rows are read `FOR UPDATE SKIP LOCKED`, so concurrent pairers never match one ticket twice.
 
 ## Clocks
 
@@ -112,10 +112,37 @@ Rating settlement is race-safe: a player may have several active matches, so `en
 
 ## Operations
 
-- Cron: `CRON_SECRET` bearer (fails closed). Counters returned: `timedOut`, `paired`, `expiredTickets`, `expiredRooms`.
-- Env: `DATABASE_URL`, `API_JWT_SECRET`, `CRON_SECRET` (existing); `CHESS_INVITE_BASE_URL` (optional); `REDIS_URL` for realtime fan-out across instances (optional, see Realtime). `docs-internal/setup/02-env-vars.md` is the reference.
+- Cron: `CRON_SECRET` bearer (fails closed). Counters returned: `timedOut`, `paired`, `expiredTickets`, `expiredRooms`, `botFilled`.
+- Env: `DATABASE_URL`, `API_JWT_SECRET`, `CRON_SECRET` (existing); `CHESS_INVITE_BASE_URL` (optional); `CHESS_MATCHMAKING_BOT_FILL_SECONDS` and `CHESS_BOT_FILL_DISABLED` (optional bot overrides, see "Bot fallback"); `REDIS_URL` for realtime fan-out across instances (optional, see Realtime). `docs-internal/setup/02-env-vars.md` is the reference.
 - chess-core is consumed from source (`exports.default`) with generated declarations for types (`exports.types` -> `dist`, built by `bun run build` in `apps-games/chess-core`; turbo builds it before `web`). The Next.js type-check uses the declarations because `apps/web` targets ES5 and could not compile the engine source.
-- Known limits: untimed matches never expire after the first-move window; there is no per-user cap on open rooms; usernames are not moderated; one match per player is not enforced.
+- Known limits: usernames are not moderated. Per-player caps, the create rate limit and the untimed inactivity expiry are described below.
+
+## Match service (epic 33, milestone 4)
+
+Chess runs on the shared match service: every state change that creates a due moment writes a `match_deadlines` row in the same database transaction, and the relay timer or the deadline cron calls the chess adapter (`match-adapter.ts`, registered by `createConfiguredChessCronRoutes`) to advance it. The legacy `/cron/sweep-timeouts` and the lazy checks on every read stay as the fallback, so the game behaves as before when the relay is down.
+
+- **Deadline rows** (`deadlines.ts`, game id `chess`, subject id = match id, ticket id or room code): a match is due at the earliest of its clock or first-move window (`deadline_at`), the inactivity limit of an untimed game, and a bot's reply; a waiting ticket at the earliest of its expiry, its bot-fill time (unrated tickets only) and the next pairing retry (10 s); an open room at its expiry. They are derived from the rows a request wrote (`tracking.ts`: `trackTouches` notes the rows, `flushEffects` rewrites their deadlines and records the queued telemetry before commit), so no code path can forget one; a finished, matched, cancelled or expired subject clears its row. The version of a match deadline is the match `seq`.
+- **Advance** (`service-sweep.ts`, `ChessService.advance`): idempotent. A match applies the bot's due reply and then the lazy timeout or inactivity rule; a ticket expires, pairs or is bot-filled; a room expires. It returns the next deadline and who acted (`bot` when the server played a bot move). `authorizeRelay` answers the relay-token route with an opaque seat id (`seat_<hash>`, never the uid).
+- **Telemetry**: `ticket_created`, `ticket_cancelled`, `ticket_expired`, `matched`, `bot_filled` (subject `bot`), `match_started`, `match_ended`, `turn_timeout`; `meta.botSeats` says whether a bot sat at the table. The advance route adds `relay_advance` / `cron_advance`.
+
+### Bot fallback
+
+An **unrated** quick-match ticket that is still waiting after a jittered 20-35 s (`CHESS_BOT_FILL_POLICY`, deterministic per ticket id) is paired with a server bot. Never for rated tickets, rooms or rematches of people (`bot-policy.md`). Env: `CHESS_MATCHMAKING_BOT_FILL_SECONDS` fixes the wait, `CHESS_BOT_FILL_DISABLED=1` switches bots off.
+
+- The match row carries `bot_color` and `bot_persona` (`{ name, avatarId, rating }`). The bot's uid in `white_uid`/`black_uid` is 28 hex characters derived from the match id and colour: it looks like any uid, has no `bot:` prefix and no `chess_players` row, so a bot can never appear in leaderboards, search or training stats. The wire shows the persona name and a display rating within 60 of the player; no field tells a client that a seat is a bot.
+- A bot match is always unrated: `startMatch` refuses a rated match with a bot and `endMatch` never settles Elo for one (no rating or `games` change). Resigning or being mated changes nothing.
+- Moves (`bot-play.ts`, `bot-engine.ts`): the reply is due `thinkTimeMs` after the player's move (log-normal, scaled to the bot's clock and the position's branching, at least 0.8 s, never above half of the bot's clock). It is applied by `advance` (relay or deadline cron) or lazily by the next read or command, and stamped at its due instant, so the bot is charged only its think time. The move comes from `@web-games/chess-engine` run in-process with a 250 ms budget (`searchSync` with `movetime`), its depth capped by the persona rating (1 to 8) plus a blunder rate (30% below 800 down to 1% at 2000+) where a weak chess-core persona picks instead. If the engine throws, finds nothing or returns an illegal move, a bounded chess-core search (node budget, no clock) answers. A pending draw offer is declined when the bot moves; a rematch request is accepted at once (same persona, colours swapped, still unrated).
+- Until the relay is on (M5), a bot's reply reaches a client when it reads the match (the clients already poll) or the deadline cron runs (every minute).
+
+### Untimed games: inactivity expiry
+
+Clocks stay authoritative for timed games: nobody forfeits early. An untimed game has no clock, so a game with at least two plies in which the side to move does nothing for 72 hours (`UNTIMED_INACTIVITY_MS`, counted from `turn_started_at`) ends as `abandoned`, won by the player who is **not** on move (`reason: abandoned`, result `1-0` or `0-1`). It is unrated, with no Elo change, when fewer than 10 plies were played (`ABANDON_RATED_MIN_PLIES`); from 10 plies on a rated game settles normally. The deadline lives only in `match_deadlines` and is derived on the fly (`inactivityDeadlineMs`); `deadline_at` and the clock frames stay null for untimed games, so clients see no change. Before two plies the 60 s first-move window still aborts the game.
+
+### Caps, rate limit and idempotency
+
+- At most 1 active quick match and 3 open (unexpired) rooms per player (`DEFAULT_CHESS_LIMITS`; only a running quick match counts, a room match or a rematch does not, and a new ticket still replaces the player's own waiting ticket). Over the cap: `409 chess_active_match_limit` (with `matchId` of the running game) or `409 chess_room_limit`.
+- Ticket and room creation are limited to 10 each per player per minute (`createKeyedWindowLimiter` in `match/rate-limit.ts`): `429 chess_rate_limited` with `retryAfterSeconds`. The window is kept per serverless instance, so it bounds a client hammering one instance rather than the fleet; the caps above are the fleet-wide guard.
+- `Idempotency-Key` header (or `idempotencyKey` in the body; 8-64 letters, digits, `-`, `_`) on `POST /quickmatch` and `POST /rooms`: a retry returns the first ticket or room instead of creating another, even after it matched. Partial unique indexes on `(uid, idempotency_key)` and `(host_uid, idempotency_key)` settle concurrent retries: the loser rolls back and finds the winner.
 
 ## Realtime (M4)
 

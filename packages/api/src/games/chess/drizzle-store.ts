@@ -84,6 +84,12 @@ const toEvent = (row: EventRow): ChessMatchEvent => ({
 
 const toPlayer = (row: PlayerRow): ChessPlayerRecord => ({ ...row });
 
+/**
+ * The predicate of the partial unique idempotency indexes (migration 0020), unqualified so that
+ * `ON CONFLICT (...) WHERE ...` infers them.
+ */
+const IDEMPOTENCY_PREDICATE = sql.raw('"idempotency_key" IS NOT NULL');
+
 /** Name of the unique index on `lower(nickname)` of live players (migration 0014). */
 const NICKNAME_INDEX = "chess_players_nickname_live_idx";
 
@@ -383,7 +389,7 @@ class DrizzleTx implements ChessTx {
       .values(room)
       .onConflictDoNothing({
         target: [chessRooms.hostUid, chessRooms.idempotencyKey],
-        where: sql`${chessRooms.idempotencyKey} IS NOT NULL`,
+        where: IDEMPOTENCY_PREDICATE,
       })
       .returning({ code: chessRooms.code });
     return inserted.length > 0;
@@ -436,7 +442,7 @@ class DrizzleTx implements ChessTx {
       .values(ticket)
       .onConflictDoNothing({
         target: [chessMatchmakingTickets.uid, chessMatchmakingTickets.idempotencyKey],
-        where: sql`${chessMatchmakingTickets.idempotencyKey} IS NOT NULL`,
+        where: IDEMPOTENCY_PREDICATE,
       })
       .returning({ id: chessMatchmakingTickets.id });
     return inserted.length > 0;
