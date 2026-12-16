@@ -33,21 +33,20 @@ composited or edited.
 To redo them: `bun .agents/games/crowd-cannon/store/capture-screenshots.ts [target ...]` from the repository root (targets: `appstore-6.9`, `appstore-6.5`,
 `google-play-phone`, `crazygames`, `itch`). It starts the Vite dev server itself when nothing answers on port 4036.
 
-## Art still pending from Codex
+## Key art (Codex, gpt-6.2-sol)
 
-Expected in `/Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/glimmerhorn-store/`; none was made here. When they arrive, copy them next to this README
-(for example into `art/`) and tick them off:
+In `art/`, delivered 2026-12-16 by a Codex subagent; prompts and post-processing in `art/PROVENANCE.md`. All opaque RGB PNGs, exact sizes verified.
 
 | File | Used for | Done |
 |---|---|---|
-| `feature-graphic-1024x500.png` | Google Play feature graphic | pending |
-| `play-hi-res-icon-512x512.png` | Google Play hi-res icon | pending |
-| `crazygames-landscape-1920x1080.png` | CrazyGames landscape cover | pending |
-| `crazygames-portrait-800x1200.png` | CrazyGames portrait cover | pending |
-| `crazygames-square-800x800.png` | CrazyGames square cover | pending |
-| `itch-cover-630x500.png` | itch.io cover | pending |
-| `youtube-playables-cover-1920x1080.png` | YouTube Playables cover | pending |
-| `youtube-playables-icon-512x512.png` | YouTube Playables icon | pending |
+| `feature-graphic-1024x500.png` | Google Play feature graphic | `art/` ✅ |
+| `play-hi-res-icon-512x512.png` | Google Play hi-res icon | `art/` ✅ |
+| `crazygames-landscape-1920x1080.png` | CrazyGames landscape cover | `art/` ✅ |
+| `crazygames-portrait-800x1200.png` | CrazyGames portrait cover | `art/` ✅ |
+| `crazygames-square-800x800.png` | CrazyGames square cover | `art/` ✅ |
+| `itch-cover-630x500.png` | itch.io cover | `art/` ✅ |
+| `youtube-playables-cover-1920x1080.png` | YouTube Playables cover | `art/` ✅ |
+| `youtube-playables-icon-512x512.png` | YouTube Playables icon | `art/` ✅ |
 
 The App Store icon (1024x1024) already ships in the app (`apps-games/crowd-cannon/resources/icon.png`).
 
