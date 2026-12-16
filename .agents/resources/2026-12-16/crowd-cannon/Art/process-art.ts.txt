@@ -1,0 +1,129 @@
+import { mkdirSync, readFileSync, writeFileSync, existsSync, statSync } from "node:fs";
+import sharp from "sharp";
+
+const WT = "/Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/crowd-cannon";
+const FILES = `${WT}/src/art/files`;
+const RES = `${WT}/resources`;
+const ACC = "/Users/ashutosh/Dev/W3DevMobile/aqf-art-inbox/crowd-cannon/accepted";
+mkdirSync(FILES, { recursive: true });
+mkdirSync(RES, { recursive: true });
+const has = (id: string) => existsSync(`${ACC}/${id}.png`);
+
+type Raw = { data: Buffer; w: number; h: number };
+/** Load as RGBA; chroma-key a flat magenta/corner background when the file has no real transparency. */
+async function load(id: string): Promise<Raw> {
+  const { data, info } = await sharp(`${ACC}/${id}.png`).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const w = info.width, h = info.height;
+  let transparent = 0;
+  for (let i = 3; i < data.length; i += 4) if (data[i] < 16) transparent++;
+  if (transparent / (w * h) < 0.02) {
+    const bg = [data[0], data[1], data[2]];
+    const isKey = bg[0] > 200 && bg[1] < 80 && bg[2] > 200;
+    if (isKey) {
+      for (let i = 0; i < data.length; i += 4) {
+        const d = Math.hypot(data[i] - bg[0], data[i + 1] - bg[1], data[i + 2] - bg[2]);
+        const a = Math.max(0, Math.min(1, (d - 60) / 90));
+        data[i + 3] = Math.round(a * 255);
+      }
+    }
+  }
+  return { data, w, h };
+}
+function bbox(r: Raw, thr = 24) {
+  let x0 = r.w, y0 = r.h, x1 = -1, y1 = -1;
+  for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) if (r.data[(y * r.w + x) * 4 + 3] > thr) {
+    if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y;
+  }
+  return { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+type Box = { x: number; y: number; w: number; h: number };
+const union = (bs: Box[]): Box => {
+  const x0 = Math.min(...bs.map((b) => b.x)), y0 = Math.min(...bs.map((b) => b.y));
+  const x1 = Math.max(...bs.map((b) => b.x + b.w)), y1 = Math.max(...bs.map((b) => b.y + b.h));
+  return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
+};
+async function sprite(id: string, box: Box | null, fitW: number, fitH: number) {
+  const r = await load(id);
+  const b = box ?? bbox(r);
+  const img = sharp(r.data, { raw: { width: r.w, height: r.h, channels: 4 } }).extract({ left: Math.max(0, b.x), top: Math.max(0, b.y), width: Math.min(b.w, r.w - b.x), height: Math.min(b.h, r.h - b.y) });
+  const out = await img.resize(fitW - 4, fitH - 4, { fit: "inside", kernel: "lanczos3" }).png().toBuffer({ resolveWithObject: true });
+  return { id, buf: out.data, w: out.info.width, h: out.info.height };
+}
+
+type Spec = { id: string; fitW: number; fitH: number; anchor: [number, number]; group?: string };
+const ARENA: Spec[] = [
+  { id: "unit-glim-warm", fitW: 128, fitH: 128, anchor: [0.5, 0.5] },
+  { id: "unit-glim-cool", fitW: 128, fitH: 128, anchor: [0.5, 0.5] },
+  { id: "enemy-murkling", fitW: 128, fitH: 128, anchor: [0.5, 0.5] },
+  { id: "enemy-crawler", fitW: 128, fitH: 128, anchor: [0.5, 0.5] },
+  { id: "enemy-hulk", fitW: 192, fitH: 192, anchor: [0.5, 0.5] },
+  { id: "enemy-warden", fitW: 256, fitH: 256, anchor: [0.5, 0.5] },
+  ...["kiln-golem", "lumen-weaver", "sunlance-knight", "hush-bell", "gale-heron"].map((n) => ({ id: `champion-${n}`, fitW: 256, fitH: 256, anchor: [0.5, 0.5] as [number, number] })),
+  ...["brass", "verdigris", "moonsilver"].map((n) => ({ id: `cannon-${n}`, fitW: 256, fitH: 256, anchor: [0.5, 0.5] as [number, number], group: "cannon" })),
+  ...[1, 2, 3, 4].map((n) => ({ id: `tower-w${n}`, fitW: 384, fitH: 384, anchor: [0.5, 1] as [number, number] })),
+  ...["positive-warm", "positive-cool", "negative-warm", "negative-cool", "neutral"].map((n) => ({ id: `gate-${n}`, fitW: 512, fitH: 128, anchor: [0.5, 0.5] as [number, number], group: "gate" })),
+  { id: "barrier", fitW: 256, fitH: 128, anchor: [0.5, 0.5] },
+];
+const META: Spec[] = [
+  ...["lantern-forge", "muster-hall", "charge-spire", "bulwark-wall", "coin-mint", "chronometer", "greenhouse", "beacon-tower"].map((n) => ({ id: `building-${n}`, fitW: 256, fitH: 256, anchor: [0.5, 1] as [number, number] })),
+  { id: "icon-coin", fitW: 128, fitH: 128, anchor: [0.5, 0.5] },
+  { id: "icon-gem", fitW: 128, fitH: 128, anchor: [0.5, 0.5] },
+];
+
+async function atlas(name: string, specs: Spec[]) {
+  const avail = specs.filter((s) => has(s.id));
+  const groupBox = new Map<string, Box>();
+  for (const g of new Set(avail.map((s) => s.group).filter(Boolean) as string[])) {
+    const bs: Box[] = [];
+    for (const s of avail.filter((x) => x.group === g)) bs.push(bbox(await load(s.id)));
+    groupBox.set(g, union(bs));
+  }
+  const sprites = [];
+  for (const s of avail) sprites.push({ s, ...(await sprite(s.id, s.group ? groupBox.get(s.group)! : null, s.fitW, s.fitH)) });
+  sprites.sort((a, b) => b.h - a.h);
+  const W = 1536, pad = 2;
+  let x = pad, y = pad, rowH = 0;
+  const placed = sprites.map((sp) => {
+    if (x + sp.w + pad > W) { x = pad; y += rowH + pad; rowH = 0; }
+    const p = { ...sp, x, y }; x += sp.w + pad; rowH = Math.max(rowH, sp.h); return p;
+  });
+  const H = y + rowH + pad;
+  const frames: Record<string, unknown> = {};
+  for (const p of placed) frames[p.s.id] = { frame: { x: p.x, y: p.y, w: p.w, h: p.h }, rotated: false, trimmed: false, spriteSourceSize: { x: 0, y: 0, w: p.w, h: p.h }, sourceSize: { w: p.w, h: p.h }, anchor: { x: p.s.anchor[0], y: p.s.anchor[1] } };
+  const png = await sharp({ create: { width: W, height: H, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+    .composite(placed.map((p) => ({ input: p.buf, left: p.x, top: p.y }))).png({ palette: true, quality: 92, effort: 10, colours: 256, dither: 0.6 }).toBuffer();
+  writeFileSync(`${FILES}/${name}.png`, png);
+  writeFileSync(`${FILES}/${name}.json`, `${JSON.stringify({ frames, meta: { app: "glimmerhorn-art-pack", version: "1.0", image: `${name}.png`, format: "RGBA8888", size: { w: W, h: H }, scale: "1" } }, null, 1)}\n`);
+  console.log(name, `${W}x${H}`, `${(png.length / 1024).toFixed(0)}KB`, placed.length, "frames");
+}
+
+async function webp(id: string, out: string, w: number, h: number, q = 74) {
+  if (!has(id)) return;
+  const buf = await sharp(`${ACC}/${id}.png`).resize(w, h, { fit: "cover", position: "centre", kernel: "lanczos3" }).removeAlpha().webp({ quality: q, effort: 6 }).toBuffer();
+  writeFileSync(`${FILES}/${out}.webp`, buf);
+  console.log(out, `${w}x${h}`, `${(buf.length / 1024).toFixed(0)}KB`);
+}
+async function pngOut(id: string, path: string, w: number, h: number, opts: { alpha?: boolean; safe?: number } = {}) {
+  if (!has(id)) return;
+  let img = sharp(`${ACC}/${id}.png`);
+  if (opts.safe) {
+    const r = await load(id); const b = bbox(r);
+    const inner = Math.round(w * opts.safe);
+    const trimmed = await sharp(r.data, { raw: { width: r.w, height: r.h, channels: 4 } }).extract({ left: b.x, top: b.y, width: b.w, height: b.h }).resize(inner, inner, { fit: "inside" }).png().toBuffer({ resolveWithObject: true });
+    img = sharp({ create: { width: w, height: h, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } }).composite([{ input: trimmed.data, left: Math.round((w - trimmed.info.width) / 2), top: Math.round((h - trimmed.info.height) / 2) }]);
+  } else img = img.resize(w, h, { fit: "cover", kernel: "lanczos3" });
+  if (!opts.alpha) img = img.removeAlpha();
+  let buf = await img.png({ compressionLevel: 9 }).toBuffer();
+  if (buf.length > 380 * 1024) buf = await sharp(buf).png({ palette: true, quality: 92, effort: 10, colours: 256, dither: 0.5 }).toBuffer();
+  writeFileSync(path, buf);
+  console.log(path.split("/").pop(), `${w}x${h}`, `${(buf.length / 1024).toFixed(0)}KB`);
+}
+
+await atlas("atlas-arena", ARENA);
+await atlas("atlas-meta", META);
+await webp("key-art", "key-art", 1600, 1000, 84);
+for (const n of [1, 2, 3, 4]) { await webp(`backdrop-w${n}`, `backdrop-w${n}`, 1080, 1920, 84); await webp(`tile-w${n}`, `tile-w${n}`, 800, 600, 86); }
+await webp("isle-backdrop", "isle-backdrop", 1080, 1920, 84);
+await pngOut("app-icon", `${RES}/icon.png`, 1024, 1024);
+await pngOut("icon-foreground", `${RES}/icon-foreground.png`, 1024, 1024, { alpha: true, safe: 0.62 });
+await pngOut("feature-graphic", `${RES}/feature-graphic.png`, 1024, 500);

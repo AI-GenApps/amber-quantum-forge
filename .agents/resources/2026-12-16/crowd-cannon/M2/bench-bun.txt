@@ -1,0 +1,1 @@
+worst-case load (400 glims + 200 enemies): 56.1 us/tick, 0.056 ms/tick (budget 16.7 ms)

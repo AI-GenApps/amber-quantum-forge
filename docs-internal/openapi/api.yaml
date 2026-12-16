@@ -2230,7 +2230,7 @@ components:
       name: gameId
       in: path
       required: true
-      description: "One of tide-tiles, hex-hive, drop-fuse, merge-trails, element-forge; anything else is 404 unknown_game."
+      description: "One of tide-tiles, hex-hive, drop-fuse, merge-trails, element-forge, crowd-cannon; anything else is 404 unknown_game."
       schema: {type: string}
   responses:
     ArcadeError:
@@ -2685,7 +2685,7 @@ components:
       type: object
       required: [gameId, uid, displayName, linkedProviders, createdAt]
       properties:
-        gameId: {type: string, enum: [tide-tiles, hex-hive, drop-fuse, merge-trails, element-forge]}
+        gameId: {type: string, enum: [tide-tiles, hex-hive, drop-fuse, merge-trails, element-forge, crowd-cannon]}
         uid: {type: string}
         displayName: {type: string, nullable: true}
         linkedProviders:

@@ -85,6 +85,33 @@ function Taken({ online, state }: { readonly online: ArcadeOnline; readonly stat
   );
 }
 
+/** After sign out or deletion: nothing is uploaded until the player turns the cloud save on again. */
+function CloudOff({
+  online,
+  disabled,
+}: {
+  readonly online: ArcadeOnline;
+  readonly disabled: boolean;
+}) {
+  return (
+    <div class="ao-stack" data-account-kind="off">
+      <p class="ao-subtitle" data-account-off="true">
+        {s.t("account.off")}
+      </p>
+      <p class="ao-muted">{s.t("account.turnOnBody")}</p>
+      <Button
+        variant="primary"
+        fullWidth
+        disabled={disabled}
+        onClick={() => void online.account.startFresh()}
+      >
+        {s.t("account.turnOn")}
+      </Button>
+      {online.account.canSignIn ? <Restore online={online} disabled={disabled} /> : null}
+    </div>
+  );
+}
+
 /** Fresh install: a small link that reveals the buttons; signing in switches to the saved profile. */
 function Restore({
   online,
@@ -250,6 +277,7 @@ export function AccountSheet({
   let body: ComponentChildren;
   if (state.phase === "conflict") body = <Conflict online={online} state={state} />;
   else if (state.phase === "taken") body = <Taken online={online} state={state} />;
+  else if (kind === null && state.paused) body = <CloudOff online={online} disabled={working} />;
   else if (kind === null) {
     body = (
       <p class="ao-muted" data-account-kind="none">

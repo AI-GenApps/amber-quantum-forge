@@ -84,6 +84,12 @@ export function LeaderboardView({
           ) : null}
         </>
       );
+  } else if (view.result.status === "off") {
+    body = (
+      <p class="ao-muted" data-leaderboard-state="off">
+        {s.t("leaderboard.off")}
+      </p>
+    );
   } else {
     const offline = view.result.status === "offline";
     body = (

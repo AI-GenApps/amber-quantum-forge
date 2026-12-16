@@ -28,6 +28,16 @@ export interface Auth {
   uid(): string | null;
   /** Forgets the API session (the Firebase user is the account service's business). */
   signOut(): Promise<void>;
+  /**
+   * True after sign out or deletion until the player starts again on purpose. While it is set no
+   * guest is signed in on its own and `token()` fails with `cloud_off`, so a reload can never
+   * re-create the account or upload what the device kept.
+   */
+  paused(): Promise<boolean>;
+  /** Remembers (across reloads) that nothing may sign in or upload until `resume()`. */
+  pause(): Promise<void>;
+  /** The player chose to start again (new guest or sign in): automatic sign in works again. */
+  resume(): Promise<void>;
 }
 
 export interface AuthDeps {
@@ -38,7 +48,12 @@ export interface AuthDeps {
   readonly now: () => number;
   /** Where the API session is kept, e.g. `arcade.<gameId>.online.session`. */
   readonly sessionKey: string;
+  /** Where the "cloud is off" flag is kept. Without it the flag lives in memory only. */
+  readonly pausedKey?: string;
 }
+
+/** The error of every request made while the cloud is off (see `Auth.paused`). */
+export const CLOUD_OFF = "cloud_off";
 
 /** Renew this long before the access token expires. */
 const RENEW_MARGIN_MS = 5 * 60_000;
@@ -82,6 +97,25 @@ export const createAuth = (deps: AuthDeps): Auth => {
   let session: AuthSession | null = null;
   let loaded = false;
   let flight: Promise<AuthSession> | null = null;
+  let pausedFlag: boolean | null = null;
+
+  const readPaused = async (): Promise<boolean> => {
+    if (pausedFlag === null) {
+      pausedFlag =
+        deps.pausedKey === undefined
+          ? false
+          : (await deps.storage.get(deps.pausedKey).catch(() => null)) === "1";
+    }
+    return pausedFlag;
+  };
+  const writePaused = async (value: boolean): Promise<void> => {
+    pausedFlag = value;
+    if (deps.pausedKey === undefined) return;
+    await (value
+      ? deps.storage.set(deps.pausedKey, "1")
+      : deps.storage.remove(deps.pausedKey)
+    ).catch(() => undefined);
+  };
 
   const post = async (path: string, body: unknown): Promise<TokenAnswer> => {
     let response: Response;
@@ -153,6 +187,7 @@ export const createAuth = (deps: AuthDeps): Auth => {
   };
 
   const ensure = async (force: boolean): Promise<AuthSession> => {
+    if (await readPaused()) throw new ApiError(403, CLOUD_OFF, "Cloud save is off");
     if (!loaded) {
       loaded = true;
       session = readSession(await deps.storage.get(deps.sessionKey).catch(() => null));
@@ -185,7 +220,12 @@ export const createAuth = (deps: AuthDeps): Auth => {
         flight = null;
       });
       await flight;
+      // Signing in on purpose is what ends the pause; a failed sign in leaves it as it was.
+      await writePaused(false);
     },
+    paused: readPaused,
+    pause: () => writePaused(true),
+    resume: () => writePaused(false),
     uid: () => session?.uid ?? null,
     async signOut() {
       session = null;

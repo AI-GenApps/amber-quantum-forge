@@ -6,10 +6,10 @@ export function PrivacyContent({ game }: { game: ArcadeLegalGame }) {
   return (
     <LegalPage game={game} title="Privacy Policy" updated={ARCADE_LEGAL_UPDATED}>
       <p>
-        {game.name} (bundle id <code>{game.bundleId}</code>) is a puzzle game by W3 Dev Private
-        Limited for iPhone, iPad, Android and web browsers. The whole game is playable offline.
-        Optional online features save your progress to the cloud and put your daily result on a
-        leaderboard. This page explains what the game does, and does not, do with your data.
+        {game.name} (bundle id <code>{game.bundleId}</code>) is a game by W3 Dev Private Limited for
+        iPhone, iPad, Android and web browsers. The whole game is playable offline. Optional online
+        features save your progress to the cloud and put your daily result on a leaderboard. This
+        page explains what the game does, and does not, do with your data.
       </p>
 
       <h2>Summary</h2>
@@ -59,9 +59,9 @@ export function PrivacyContent({ game }: { game: ArcadeLegalGame }) {
           unlocked levels and settings of the game), so you can continue on another device.
         </li>
         <li>
-          <strong>Daily results:</strong> the list of moves of a finished daily game and the score
-          the server works out from it, the date and when it was sent. The server plays the moves
-          again to check them.
+          <strong>Daily results:</strong> the list of moves of a finished daily game (for a
+          real-time game, your recorded controls) and the score the server works out from it, the
+          date and when it was sent. The server plays the moves again to check them.
         </li>
         <li>
           <strong>Standard server request data</strong> (IP address, time, route), kept in our
@@ -104,9 +104,9 @@ export function PrivacyContent({ game }: { game: ArcadeLegalGame }) {
 
       <h2>Other players</h2>
       <p>
-        Other players see your display name, score, best tile and number of moves on the daily
-        leaderboard. They do not see your account id. Choose a display name you are comfortable
-        showing to strangers.
+        Other players see your display name, score, best result (best tile or fastest win) and
+        number of moves on the daily leaderboard. They do not see your account id. Choose a display
+        name you are comfortable showing to strangers.
       </p>
 
       <h2>Keeping and deleting data</h2>

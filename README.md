@@ -1,6 +1,6 @@
 # Amber Quantum Forge
 
-This repository contains **20 registered games** with separate app entry points, shared tooling, and a Next.js and Hono backend. Thirteen games use Preact and Vite, Street Royale uses Babylon.js, and six games use Flutter. The web games also have Capacitor projects for Android and iOS.
+This repository contains **21 registered games** with separate app entry points, shared tooling, and a Next.js and Hono backend. Fourteen games use Preact and Vite, Street Royale uses Babylon.js, and six games use Flutter. The web games also have Capacitor projects for Android and iOS.
 
 | Hex Hive | Drop & Fuse | Cloud Observatory | Lost Parcel Desk |
 | :---: | :---: | :---: | :---: |
@@ -44,6 +44,7 @@ Run `bun run games:list` at the repository root to see the registered IDs, title
 | [Drop & Fuse](apps-games/drop-fuse/) | 4033 | Drop tiles into columns to set off chain reactions |
 | [Merge Trails](apps-games/merge-trails/) | 4034 | Solve 40 puzzles across ice, stone, and locks |
 | [Element Forge](apps-games/element-forge/) | 4035 | Combine materials and fill a collection book |
+| [Glimmerhorn](apps-games/crowd-cannon/) | 4036 | Slide a cannon, multiply your crowd, and topple the enemy tower |
 
 Street Royale has its own [development and build commands](apps-games/city-drive/README.md). Hearthfold appears as **Solitaire pack** in the registry.
 
@@ -76,7 +77,7 @@ See the [gaming command reference](docs-internal/gaming/commands.md) for device 
 | --- | --- |
 | [apps-games](apps-games/) | Web clients and matching `*-core` packages. For example, [Hex Hive rules](apps-games/hex-hive-core/src/) are separate from the [board UI](apps-games/hex-hive/src/board/). |
 | [web-kit](apps-games/web-kit/src/) | Shared UI, storage adapters, daily seeds, audio, haptics, and motion preferences |
-| [arcade-contract](apps-games/arcade-contract/) and [arcade-online](apps-games/arcade-online/) | Shared game contracts, account linking, cloud saves, and daily leaderboards for the five merge games |
+| [arcade-contract](apps-games/arcade-contract/) and [arcade-online](apps-games/arcade-online/) | Shared game contracts, account linking, cloud saves, and daily leaderboards for the five merge games and Glimmerhorn |
 | [apps-native/games/packages](apps-native/games/packages/) | Flutter platform services and per-game Dart rules |
 | [scripts/games](scripts/games/) | Game registry, validation, affected-game detection, build tools, and admin commands |
 | [apps/web](apps/web/) | Next.js site, admin pages, and the [API route](apps/web/app/api/%5B...route%5D/route.ts) on development port 4001 |

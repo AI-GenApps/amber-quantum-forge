@@ -4,7 +4,7 @@ import { createArcadeRegistry, defaultArcadeRegistry } from "../registry";
 import { FAKE_GAME_ID, fakeCore } from "./fake-core";
 
 describe("arcade registry", () => {
-  it("holds exactly the five games, each filed under its own core's id", () => {
+  it("holds exactly the six games, each filed under its own core's id", () => {
     expect(defaultArcadeRegistry.ids().sort()).toEqual(ARCADE_GAMES.map((g) => g.id).sort());
     for (const { id } of ARCADE_GAMES) {
       const entry = defaultArcadeRegistry.get(id);

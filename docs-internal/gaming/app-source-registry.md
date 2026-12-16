@@ -26,6 +26,7 @@ The registry calls Hearthfold **Solitaire pack**. Glow Rescue and Peeklings keep
 | `drop_fuse` | Drop & Fuse | `apps-games/drop-fuse` | `apps-games/drop-fuse-core` | 4033 | Drop tiles into columns to set off chain reactions |
 | `merge_trails` | Merge Trails | `apps-games/merge-trails` | `apps-games/merge-trails-core` | 4034 | Solve 40 puzzles across ice, stone, and locks |
 | `element_forge` | Element Forge | `apps-games/element-forge` | `apps-games/element-forge-core` | 4035 | Combine materials and fill a collection book |
+| `crowd_cannon` | Glimmerhorn | `apps-games/crowd-cannon` | `apps-games/crowd-cannon-core` | 4036 | Slide a cannon, multiply your crowd, and topple the enemy tower |
 
 ## Registration and builds
 

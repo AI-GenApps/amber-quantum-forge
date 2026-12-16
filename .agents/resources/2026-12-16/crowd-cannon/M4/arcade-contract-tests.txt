@@ -1,0 +1,9 @@
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/arcade-contract
+
+
+ Test Files  7 passed (7)
+      Tests  30 passed (30)
+   Start at  01:50:08
+   Duration  360ms (transform 80%, import 15%, tests 3%, worker 2%)
+

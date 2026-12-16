@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkSite, games, workerConfig } from "./cloudflare";
 
-test("fourteen distinct Workers with only static assets and workers.dev enabled", () => {
-  expect(new Set(games.map((game) => game.name)).size).toBe(14);
+test("fifteen distinct Workers with only static assets and workers.dev enabled", () => {
+  expect(new Set(games.map((game) => game.name)).size).toBe(15);
   for (const game of games) {
     const config = workerConfig(game.name);
     expect(config.name).toMatch(/^w3games-[a-z-]+$/);

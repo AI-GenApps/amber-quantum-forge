@@ -18,15 +18,16 @@ describe("api paths and games", () => {
     );
   });
 
-  it("lists the five games with unique slugs and bundle ids", () => {
+  it("lists the six games with unique slugs and bundle ids", () => {
     expect(ARCADE_GAMES.map((g) => g.id)).toEqual([
       "tide-tiles",
       "hex-hive",
       "drop-fuse",
       "merge-trails",
       "element-forge",
+      "crowd-cannon",
     ]);
-    expect(new Set(ARCADE_GAMES.map((g) => g.bundleId)).size).toBe(5);
+    expect(new Set(ARCADE_GAMES.map((g) => g.bundleId)).size).toBe(6);
     expect(isArcadeGameId("hex-hive")).toBe(true);
     expect(isArcadeGameId("chess")).toBe(false);
     expect(isArcadeGameId(3)).toBe(false);

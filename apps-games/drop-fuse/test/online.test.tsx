@@ -156,7 +156,7 @@ describe("account", () => {
     await click(document.querySelector('[data-account-provider="google"]'));
     await waitFor(() => document.querySelector('[data-account-saved-with="google"]'));
     await click(byText(document, "button", "Sign out"));
-    await waitFor(() => document.querySelector('[data-account-kind="none"]'));
+    await waitFor(() => document.querySelector('[data-account-kind="off"]'));
     expect(test.cloud.callsTo("DELETE", paths.account)).toHaveLength(0);
     expect(test.env.services.profile.get().save.bestScore).toBe(77);
   });
