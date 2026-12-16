@@ -23,6 +23,7 @@
     "codegen:dart": "bun scripts/codegen-dart.ts",
     "codegen": "bun scripts/codegen-swift.ts && bun scripts/codegen-dart.ts",
     "games:cloudflare": "bun scripts/games/cloudflare.ts",
+    "games:steam": "bun scripts/games/steam.ts",
     "games:bootstrap": "bun scripts/games/cli.ts bootstrap",
     "games:doctor": "bun scripts/games/cli.ts doctor",
     "games:list": "bun scripts/games/cli.ts list",

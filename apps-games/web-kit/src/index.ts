@@ -11,5 +11,6 @@ export * from "./router";
 export * from "./save";
 export * from "./settings";
 export * from "./share";
+export * from "./steam";
 export * from "./strings";
 export * from "./ui";
