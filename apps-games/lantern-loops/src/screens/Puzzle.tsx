@@ -189,13 +189,15 @@ function PuzzlePlay({ source, session, onReplay }: PlayProps) {
 
   const afterWin = (action: () => void): void => {
     if (leavingAfterWin.current) return;
-    leavingAfterWin.current = true;
     const playgama = env.playgama;
     if (!playgama || tutorial) {
       action();
       return;
     }
+    // Only an interstitial in flight needs the latch; it is released once the action has run.
+    leavingAfterWin.current = true;
     void playgama.showInterstitial("puzzle_complete").finally(() => {
+      leavingAfterWin.current = false;
       action();
     });
   };
