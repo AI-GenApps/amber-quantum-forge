@@ -39,7 +39,7 @@ export class MemoryMatchScheduler implements MatchScheduler<unknown>, DeadlineSt
   async claimOverdue(options: ClaimOptions): Promise<ClaimedDeadline | null> {
     const cutoff = options.nowMs - options.overdueMs;
     const games = new Set(options.gameIds);
-    const candidates = [...this.rows.values()]
+    const candidates = Array.from(this.rows.values())
       .filter((row) => games.has(row.gameId) && Date.parse(row.dueAt) < cutoff)
       .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt));
     const row = candidates[0];
@@ -51,7 +51,7 @@ export class MemoryMatchScheduler implements MatchScheduler<unknown>, DeadlineSt
 
   /** Test helper: every live deadline, oldest first. */
   all(): DeadlineRef[] {
-    return [...this.rows.values()]
+    return Array.from(this.rows.values())
       .map((row) => ({ ...row }))
       .sort((a, b) => Date.parse(a.dueAt) - Date.parse(b.dueAt));
   }

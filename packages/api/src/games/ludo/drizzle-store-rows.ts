@@ -13,13 +13,13 @@ import {
   LudoStorageError,
 } from "./store";
 
-export function iso(value: unknown): string {
+function iso(value: unknown): string {
   if (value instanceof Date) return value.toISOString();
   if (typeof value === "string") return value;
   throw new LudoStorageError("Ludo row has an invalid timestamp");
 }
 
-export function isoOrNull(value: unknown): string | null {
+function isoOrNull(value: unknown): string | null {
   if (value === null || value === undefined) return null;
   return iso(value);
 }
