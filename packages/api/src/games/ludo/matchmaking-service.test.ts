@@ -12,11 +12,8 @@ import {
   cancelTicket,
   createTicket,
   getTicket,
-  LUDO_MATCHMAKING_BOT_FILL_DEFAULT_SECONDS,
   LUDO_MATCHMAKING_LOCK,
   LUDO_MATCHMAKING_SWEEP_LIMIT,
-  LUDO_POLL_SWEEP_MIN_INTERVAL_MS,
-  resetPollSweepThrottleForTest,
   sweepMatchmaking,
   ticketDueForBotFill,
   ticketIdForIdempotencyKey,
@@ -41,6 +38,8 @@ vi.mock("./economy-config", async (importOriginal) => {
 
 const ENVIRONMENT: LudoEnvironment = "debug";
 const ENV_VAR = "LUDO_MATCHMAKING_BOT_FILL_SECONDS";
+/** Longer than the longest jittered bot-fill wait of the core policy (28 s). */
+const PAST_BOT_FILL_WINDOW_SECONDS = 30;
 
 afterEach(() => {
   delete process.env[ENV_VAR];
@@ -465,7 +464,7 @@ describe("sweepMatchmaking", () => {
       seatTarget: 2,
       idempotencyKey: "k1",
     });
-    await ageTicket(store, created.ticket.ticketId, LUDO_MATCHMAKING_BOT_FILL_DEFAULT_SECONDS + 5);
+    await ageTicket(store, created.ticket.ticketId, PAST_BOT_FILL_WINDOW_SECONDS);
 
     const result = await sweepMatchmaking(store, ENVIRONMENT);
     expect(result.botFilled).toBe(1);
@@ -532,7 +531,7 @@ describe("sweepMatchmaking", () => {
       seatTarget: 4,
       idempotencyKey: "k2",
     });
-    await ageTicket(store, created.ticket.ticketId, LUDO_MATCHMAKING_BOT_FILL_DEFAULT_SECONDS + 5);
+    await ageTicket(store, created.ticket.ticketId, PAST_BOT_FILL_WINDOW_SECONDS);
 
     const result = await sweepMatchmaking(store, ENVIRONMENT);
     expect(result.botFilled).toBe(1);
@@ -742,8 +741,7 @@ describe("matchmaking concurrency (ludo-e2e r3 review B1)", () => {
     expect(bob?.matchedMatchId).toBeNull();
   });
 
-  it("throttles poll-triggered bot-fill sweeps per environment", async () => {
-    resetPollSweepThrottleForTest();
+  it("polls trigger a bot-fill sweep only for a free ticket past its wait, with no throttle", async () => {
     const store = new InMemoryLudoStore();
     const created = await createTicket(store, ENVIRONMENT, {
       subject: "alice",
@@ -756,11 +754,10 @@ describe("matchmaking concurrency (ludo-e2e r3 review B1)", () => {
       createdAt: new Date(Date.now() - 60_000).toISOString(),
     };
     const now = Date.now();
-    expect(ticketDueForBotFill(ENVIRONMENT, created.ticket, now)).toBe(false); // too young
-    expect(ticketDueForBotFill(ENVIRONMENT, old, now)).toBe(true);
-    expect(ticketDueForBotFill(ENVIRONMENT, old, now + 1)).toBe(false); // throttled
-    expect(ticketDueForBotFill("staging", old, now + 1)).toBe(true); // other env
-    expect(ticketDueForBotFill(ENVIRONMENT, old, now + LUDO_POLL_SWEEP_MIN_INTERVAL_MS)).toBe(true);
-    expect(ticketDueForBotFill(ENVIRONMENT, { ...old, coinTier: "low" }, now + 60_000)).toBe(false);
+    expect(ticketDueForBotFill(created.ticket, now)).toBe(false); // too young
+    expect(ticketDueForBotFill(old, now)).toBe(true);
+    expect(ticketDueForBotFill(old, now + 1)).toBe(true); // nothing per-instance to throttle
+    expect(ticketDueForBotFill({ ...old, coinTier: "low" }, now + 60_000)).toBe(false);
+    expect(ticketDueForBotFill({ ...old, status: "matched" }, now)).toBe(false);
   });
 });

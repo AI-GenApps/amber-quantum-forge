@@ -192,7 +192,10 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         { matchViewPublisher, economyStore },
       );
       return c.json(
-        { match_state: toWireMatchState(result.matchState), idempotent: result.idempotent },
+        {
+          match_state: toWireMatchState(result.matchState, auth.session.subject),
+          idempotent: result.idempotent,
+        },
         201,
       );
     } catch (cause) {
@@ -229,7 +232,10 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         matchId,
         { matchViewPublisher, economyStore },
       );
-      return c.json({ match_state: toWireMatchState(result.matchState) }, 200);
+      return c.json(
+        { match_state: toWireMatchState(result.matchState, auth.session.subject) },
+        200,
+      );
     } catch (cause) {
       const error = asLudoError(cause);
       return c.json(error.response(), error.status);
@@ -265,7 +271,7 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         matchId,
         { matchViewPublisher, economyStore },
       );
-      return c.json({ match_view: matchViewToWire(result.matchView) }, 200);
+      return c.json({ match_view: matchViewToWire(result.matchView, auth.session.subject) }, 200);
     } catch (cause) {
       const error = asLudoError(cause);
       return c.json(error.response(), error.status);
@@ -305,7 +311,10 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         { matchViewPublisher, economyStore },
       );
       return c.json(
-        { match_state: toWireMatchState(result.matchState), idempotent: result.idempotent },
+        {
+          match_state: toWireMatchState(result.matchState, auth.session.subject),
+          idempotent: result.idempotent,
+        },
         200,
       );
     } catch (cause) {
@@ -439,7 +448,7 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
       );
       // A free-play ticket past the bot-fill window is bot-filled on this
       // poll instead of waiting for the Cron sweep.
-      if (ticketDueForBotFill(environment, result.ticket)) {
+      if (ticketDueForBotFill(result.ticket)) {
         await sweepMatchmakingNow(dependencies.store, environment, result.ticket, {
           matchViewPublisher,
           economyStore,
@@ -524,7 +533,7 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
       });
       return c.json(
         {
-          room: roomToWire(result.room),
+          room: roomToWire(result.room, auth.session.subject),
           invite_link: result.inviteLink,
           idempotent: result.idempotent,
         },
@@ -566,7 +575,7 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         auth.session.subject,
         parsedRoomCode.value,
       );
-      return c.json({ room: roomToWire(result.room) }, 200);
+      return c.json({ room: roomToWire(result.room, auth.session.subject) }, 200);
     } catch (cause) {
       const error = asLudoError(cause);
       return c.json(error.response(), error.status);
@@ -610,8 +619,8 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
       );
       return c.json(
         {
-          room: roomToWire(result.room),
-          match_state: toWireMatchState(result.matchState),
+          room: roomToWire(result.room, auth.session.subject),
+          match_state: toWireMatchState(result.matchState, auth.session.subject),
           idempotent: result.idempotent,
         },
         200,

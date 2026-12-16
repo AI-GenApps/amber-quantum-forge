@@ -11,6 +11,7 @@ import type {
   LudoSessionResponse,
   LudoToken,
 } from "./contracts";
+import { roomOwnerPublicId, seatPublicId } from "./seat-identity";
 
 function tokenToWire(value: LudoToken) {
   return { id: value.id, path_position: value.pathPosition };
@@ -20,10 +21,24 @@ function tokenFromWire(value: { id: number; path_position: number }): LudoToken 
   return { id: value.id, pathPosition: value.path_position };
 }
 
-function playerToWire(value: LudoPlayerState) {
+/**
+ * What a client may see of a seat (`bot-policy.md`, "Wire and privacy"). `subject` stays a
+ * required string for existing clients but is the opaque seat id, except on the caller's own
+ * seat, where it is the caller's own uid (that is how a client finds its seat). `seat_id`,
+ * `display_name` and `avatar_id` are additive. Nothing says whether a seat is a bot.
+ */
+function playerToWire(
+  value: LudoPlayerState,
+  matchId: string,
+  revealsSubject: (player: LudoPlayerState) => boolean,
+) {
+  const seatId = seatPublicId(matchId, value.seat);
   return {
     seat: value.seat,
-    subject: value.subject,
+    subject: revealsSubject(value) ? value.subject : seatId,
+    seat_id: seatId,
+    display_name: value.displayName ?? null,
+    avatar_id: value.avatarId ?? null,
     color: value.color,
     tokens: value.tokens.map(tokenToWire),
     capture_count: value.captureCount,
@@ -33,6 +48,9 @@ function playerToWire(value: LudoPlayerState) {
 function playerFromWire(value: {
   seat: number;
   subject: string;
+  seat_id?: string;
+  display_name?: string | null;
+  avatar_id?: string | null;
   color: LudoPlayerState["color"];
   tokens: { id: number; path_position: number }[];
   capture_count: number;
@@ -40,6 +58,8 @@ function playerFromWire(value: {
   return {
     seat: value.seat,
     subject: value.subject,
+    displayName: value.display_name ?? null,
+    avatarId: value.avatar_id ?? null,
     color: value.color,
     tokens: value.tokens.map(tokenFromWire),
     captureCount: value.capture_count,
@@ -74,13 +94,30 @@ export function matchSummaryFromWire(
   };
 }
 
-export function toWireMatchState(value: LudoMatchState) {
+/**
+ * The match state a client receives. `viewer` is the requesting player's uid (their own seat
+ * keeps it), or `null` for a state fanned out to everyone (the Firestore mirror, the relay):
+ * then every seat is opaque. Required, so no call site can forget to decide.
+ */
+export function toWireMatchState(value: LudoMatchState, viewer: string | null) {
+  return matchStateWire(value, (player) => viewer !== null && player.subject === viewer);
+}
+
+/** Full truth for the admin portal (`admin-routes.ts`): every seat's real subject. */
+export function toAdminWireMatchState(value: LudoMatchState) {
+  return matchStateWire(value, () => true);
+}
+
+function matchStateWire(
+  value: LudoMatchState,
+  revealsSubject: (player: LudoPlayerState) => boolean,
+) {
   return {
     match_id: value.matchId,
     environment: value.environment,
     mode: value.mode,
     status: value.status,
-    players: value.players.map(playerToWire),
+    players: value.players.map((player) => playerToWire(player, value.matchId, revealsSubject)),
     current_player_index: value.currentPlayerIndex,
     phase: value.phase,
     current_roll: value.currentRoll,
@@ -149,7 +186,7 @@ export function fromWireCommand(value: Record<string, unknown>): LudoCommand | n
 
 export function eventToWire(value: LudoEvent): Record<string, unknown> {
   const { type, eventId, matchId, sequence, createdAt, ...rest } = value;
-  return {
+  const wire: Record<string, unknown> = {
     type,
     event_id: eventId,
     match_id: matchId,
@@ -157,6 +194,14 @@ export function eventToWire(value: LudoEvent): Record<string, unknown> {
     created_at: createdAt,
     ...snakeCaseShallow(rest as Record<string, unknown>),
   };
+  // A joined seat is named by its opaque seat id, never by the uid (or `bot:` subject) behind it.
+  if (value.type === "player_joined") wire.subject = seatPublicId(matchId, value.seat);
+  return wire;
+}
+
+/** Whether an event may reach a client: `bot_filled` would tell it a seat is a bot. */
+function isClientVisibleEvent(value: LudoEvent): boolean {
+  return value.type !== "bot_filled";
 }
 
 function snakeCaseShallow(value: Record<string, unknown>): Record<string, unknown> {
@@ -283,11 +328,13 @@ export function matchmakingTicketFromWire(
 }
 
 /** Wire shape of a `ludo_rooms` row (task 21). */
-export function roomToWire(value: LudoRoom) {
+export function roomToWire(value: LudoRoom, viewer: string) {
   return {
     room_code: value.roomCode,
     environment: value.environment,
-    owner_subject: value.ownerSubject,
+    // Only the owner sees their own uid; everyone else sees an opaque stand-in.
+    owner_subject:
+      value.ownerSubject === viewer ? value.ownerSubject : roomOwnerPublicId(value.roomCode),
     mode: value.mode,
     seat_target: value.seatTarget,
     status: value.status,
@@ -315,12 +362,12 @@ export function roomFromWire(value: ReturnType<typeof roomToWire>): LudoRoom {
 }
 
 /** Wire shape of a `LudoMatchView` (task 22): Firestore document body and the polling route's response payload. */
-export function matchViewToWire(value: LudoMatchView) {
+export function matchViewToWire(value: LudoMatchView, viewer: string | null) {
   return {
     match_id: value.matchId,
     environment: value.environment,
-    match_state: toWireMatchState(value.matchState),
-    recent_events: value.recentEvents.map(eventToWire),
+    match_state: toWireMatchState(value.matchState, viewer),
+    recent_events: value.recentEvents.filter(isClientVisibleEvent).map(eventToWire),
     published_at: value.publishedAt,
   };
 }

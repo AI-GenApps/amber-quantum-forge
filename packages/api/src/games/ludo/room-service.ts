@@ -352,6 +352,28 @@ export async function joinRoom(
   };
 }
 
+/**
+ * Removes one room that never filled within its window (the room's own deadline fired).
+ * Returns whether it was removed; a room that already has a match, or is not yet due, stays.
+ */
+export async function expireRoom(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  roomCode: string,
+  nowMs: number = Date.now(),
+): Promise<boolean> {
+  return store.transact(
+    environment,
+    async (state) => {
+      const room = state.rooms.find((r) => r.roomCode === roomCode);
+      if (!room || room.matchId !== null || Date.parse(room.expiresAt) > nowMs) return false;
+      state.rooms = state.rooms.filter((r) => r.roomCode !== roomCode);
+      return true;
+    },
+    ludoRoomScope([roomCode]),
+  );
+}
+
 export interface SweepRoomsResult {
   /** Number of expired, still-unfilled rooms removed by this call. */
   expired: number;

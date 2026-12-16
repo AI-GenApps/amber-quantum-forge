@@ -1,3 +1,4 @@
+import type { DeadlineKey, DeadlineRef, MatchTelemetryEvent } from "@repo/match-core";
 import type { LudoEnvironment, LudoMode } from "./contracts";
 import type { LudoCoinTableTier } from "./economy-config";
 
@@ -30,8 +31,16 @@ export interface LudoPlayerRow {
   isBot: boolean;
   botDifficulty: string | null;
   displayNameCache: string | null;
+  /** Human-like persona of a server-created bot seat (`bot-policy.md`); `null` for humans. */
+  persona?: LudoSeatPersona | null;
   connectedAt: string | null;
   missCount: number;
+}
+
+/** What a bot seat shows to the other players: a name and an avatar id from Ludo's own set. */
+export interface LudoSeatPersona {
+  name: string;
+  avatarId: string;
 }
 
 export interface LudoEventRow {
@@ -89,6 +98,21 @@ export interface LudoDebugDiceRow {
   updatedAt: string;
 }
 
+/** A deadline write a transaction asks the store to make atomically with its own commit. */
+export type LudoDeadlineOp = { op: "upsert"; ref: DeadlineRef } | { op: "clear"; key: DeadlineKey };
+
+/**
+ * Side effects an operation wants committed with its transaction. Stores run them after the
+ * operation succeeds and inside the same transaction, then drop them from the persisted state:
+ * a rolled-back operation leaves no deadline or telemetry behind. Deadlines and the lifecycle
+ * telemetry are derived from the row changes by the store (`side-effects.ts`); an operation
+ * only queues what the rows cannot show (for example how long a bot-filled ticket waited).
+ */
+export interface LudoOutbox {
+  deadlines: LudoDeadlineOp[];
+  telemetry: MatchTelemetryEvent[];
+}
+
 export interface LudoState {
   schemaVersion: typeof LUDO_STATE_SCHEMA_VERSION;
   matches: LudoMatchRow[];
@@ -100,6 +124,14 @@ export interface LudoState {
   /** Optional so states built before the debug tooling existed stay valid;
    * readers use `state.debugDice ?? []`. Always absent/empty in production. */
   debugDice?: LudoDebugDiceRow[];
+  /** Present only while an operation runs; see `LudoOutbox`. Never persisted. */
+  outbox?: LudoOutbox;
+}
+
+/** Queues a telemetry event to be recorded with the operation's transaction. */
+export function queueTelemetry(state: LudoState, event: MatchTelemetryEvent): void {
+  state.outbox = state.outbox ?? { deadlines: [], telemetry: [] };
+  state.outbox.telemetry.push(event);
 }
 
 /** Outcome of `LudoStore.tryWithLock`: `acquired: false` means another
@@ -158,6 +190,12 @@ export interface LudoStateScope {
    * caller): their match and player rows are in scope, nothing else of them.
    */
   readonly seatedMatchIds?: readonly string[];
+  /** Load the matchmaking tickets with these ids (any status), in addition to the rest of the scope. */
+  readonly ticketIds?: readonly string[];
+  /** Load every ticket owned by these subjects (any status). */
+  readonly ticketSubjects?: readonly string[];
+  /** Load every `searching` ticket of the environment (and nothing else of the ticket table). */
+  readonly searchingTickets?: boolean;
 }
 
 /** Scope for operations that touch no match's events or commands (tickets, rooms, rosters). */
@@ -167,6 +205,26 @@ export const LUDO_NO_MATCH_SCOPE: LudoStateScope = { matchIds: [] };
 export function ludoMatchScope(matchId: string): LudoStateScope {
   return { matchIds: [matchId], matchRowsOnly: true };
 }
+
+/**
+ * Scope for ticket operations: the named tickets and every ticket of the named subjects, and no
+ * match, roster, room, event or command row. Creating, polling and cancelling a ticket never
+ * needs more, so none of them loads the environment.
+ */
+export function ludoTicketScope(
+  ticketIds: readonly string[],
+  ticketSubjects: readonly string[] = [],
+): LudoStateScope {
+  return { matchIds: [], matchRowsOnly: true, matchTablesOnly: true, ticketIds, ticketSubjects };
+}
+
+/** Scope for the matchmaking sweep: only the `searching` tickets. */
+export const LUDO_SEARCHING_TICKETS_SCOPE: LudoStateScope = {
+  matchIds: [],
+  matchRowsOnly: true,
+  matchTablesOnly: true,
+  searchingTickets: true,
+};
 
 /** Scope for room operations: only the named rooms (by code and/or owner), no other row. */
 export function ludoRoomScope(
@@ -233,9 +291,13 @@ function isMatchChildRowInScope(
 /** Whether a matchmaking ticket is visible under `scope`. */
 export function isTicketInScope(
   scope: LudoStateScope | undefined,
-  ticket: { matchedMatchId: string | null },
+  ticket: { ticketId: string; subject: string; status: string; matchedMatchId: string | null },
 ): boolean {
-  return !scope?.matchTablesOnly && isMatchChildRowInScope(scope, ticket.matchedMatchId);
+  if (!scope) return true;
+  if ((scope.ticketIds ?? []).includes(ticket.ticketId)) return true;
+  if ((scope.ticketSubjects ?? []).includes(ticket.subject)) return true;
+  if (scope.searchingTickets === true && ticket.status === "searching") return true;
+  return !scope.matchTablesOnly && isMatchChildRowInScope(scope, ticket.matchedMatchId);
 }
 
 /** Whether a room is visible under `scope`. */

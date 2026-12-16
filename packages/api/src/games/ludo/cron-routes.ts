@@ -19,6 +19,7 @@ import { GAME_ENVIRONMENTS } from "../contracts";
 import { resolveMatchViewPublisher } from "./dependencies";
 import type { LudoEconomyStore } from "./economy-store";
 import { InMemoryLudoEconomyStore } from "./economy-store";
+import { registerConfiguredLudoMatchAdapter } from "./match-registration";
 import type { MatchViewPublisher } from "./match-view-publisher";
 import { NullMatchViewPublisher } from "./match-view-publisher";
 import { type SweepMatchmakingResult, sweepMatchmaking } from "./matchmaking-service";
@@ -121,6 +122,9 @@ export function createLudoCronRoutes(dependencies: LudoCronRouteDependencies): H
 }
 
 export function createConfiguredLudoCronRoutes(): Hono {
+  // Ludo deadlines are advanced by the match service (relay timer, deadline sweep); the
+  // legacy sweep below stays as the fallback and covers matches that have no deadline row.
+  registerConfiguredLudoMatchAdapter();
   return createLudoCronRoutes({
     store: configuredLudoStore(),
     cronSecret: process.env.CRON_SECRET,

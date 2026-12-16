@@ -28,6 +28,7 @@ import {
   replay,
 } from "./engine";
 import { LudoMatchNotJoinableError } from "./errors";
+import { seatDisplayName } from "./seat-identity";
 import type { LudoServiceDependencies } from "./service-types";
 import {
   type LudoEventRow,
@@ -180,6 +181,8 @@ export function publicStateFor(
       players: playerRows.map((p) => ({
         seat: p.seat,
         subject: p.subject ?? "",
+        displayName: seatDisplayName(p),
+        avatarId: p.persona?.avatarId ?? null,
         color: seatColors[p.seat],
         tokens: [],
         captureCount: 0,
@@ -200,13 +203,18 @@ export function publicStateFor(
     environment: row.environment,
     mode: row.mode,
     status: row.status as WireMatchState["status"],
-    players: engineState.players.map((p) => ({
-      seat: p.seat,
-      subject: p.subject,
-      color: p.color,
-      tokens: p.tokens.map((t) => ({ id: t.id, pathPosition: t.pathPosition })),
-      captureCount: p.captureCount,
-    })),
+    players: engineState.players.map((p) => {
+      const rosterRow = playerRows.find((r) => r.seat === p.seat);
+      return {
+        seat: p.seat,
+        subject: p.subject,
+        displayName: rosterRow ? seatDisplayName(rosterRow) : null,
+        avatarId: rosterRow?.persona?.avatarId ?? null,
+        color: p.color,
+        tokens: p.tokens.map((t) => ({ id: t.id, pathPosition: t.pathPosition })),
+        captureCount: p.captureCount,
+      };
+    }),
     currentPlayerIndex: engineState.currentPlayerIndex,
     phase: ENGINE_PHASE_TO_WIRE[engineState.phase],
     currentRoll: engineState.currentRoll,

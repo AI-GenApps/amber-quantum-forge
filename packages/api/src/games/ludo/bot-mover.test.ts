@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chooseBotMove, LUDO_BOT_MAX_STEPS_PER_PASS, LUDO_BOT_THINK_MS } from "./bot-mover";
+import { botThinkMs, chooseBotMove, LUDO_BOT_MAX_STEPS_PER_PASS } from "./bot-mover";
 import type { LudoEnvironment } from "./contracts";
 import { FunctionDiceSource, ScriptedDiceSource } from "./dice";
 import {
@@ -77,6 +77,12 @@ function eventsOf(store: InMemoryLudoStore, matchId: string) {
     .sort((a, b) => a.sequence - b.sequence);
 }
 
+function rowOf(store: InMemoryLudoStore, matchId: string) {
+  const row = store.snapshot(ENVIRONMENT).matches.find((m) => m.matchId === matchId);
+  if (!row) throw new Error(`match ${matchId} not found`);
+  return row;
+}
+
 function diceEventSeats(store: InMemoryLudoStore, matchId: string): number[] {
   return eventsOf(store, matchId)
     .filter((e) => e.eventType === "dice_rolled")
@@ -106,6 +112,7 @@ describe("server-side bot mover", () => {
     await aliceRollsOneAndPasses(store, matchId);
     const startedAt = await ageTurn(store, matchId, 5_000);
     const beforeCount = eventsOf(store, matchId).length;
+    const thinkMs = botThinkMs(rowOf(store, matchId), 1);
 
     const { matchState } = await getMatchState(store, ENVIRONMENT, "alice", matchId, {
       diceSource: alwaysOne(),
@@ -116,9 +123,7 @@ describe("server-side bot mover", () => {
     const newEvents = eventsOf(store, matchId).slice(beforeCount);
     expect(newEvents.map((e) => e.eventType)).toEqual(["dice_rolled", "turn_forfeited"]);
     expect(newEvents[0]?.payload).toMatchObject({ seat: 1, roll: 1 });
-    expect(newEvents[0]?.createdAt).toBe(
-      new Date(Date.parse(startedAt) + LUDO_BOT_THINK_MS).toISOString(),
-    );
+    expect(newEvents[0]?.createdAt).toBe(new Date(Date.parse(startedAt) + thinkMs).toISOString());
     // The human's turn began "now", with a full fresh deadline.
     const row = store.snapshot(ENVIRONMENT).matches.find((m) => m.matchId === matchId);
     expect(Date.parse(row?.turnDeadlineAt ?? "")).toBeGreaterThan(Date.now() + 25_000);
@@ -163,6 +168,11 @@ describe("server-side bot mover", () => {
     await aliceRollsOneAndPasses(store, matchId);
     const startedAt = await ageTurn(store, matchId, 10_000);
     const beforeCount = eventsOf(store, matchId).length;
+    // Each bot step bumps the revision by one and draws its own think delay.
+    const first = rowOf(store, matchId);
+    const delays = [1, 2, 3].map((seat) =>
+      botThinkMs({ matchId, revision: first.revision + seat - 1 }, seat),
+    );
 
     const { matchState } = await getMatchState(store, ENVIRONMENT, "alice", matchId, {
       diceSource: alwaysOne(),
@@ -174,9 +184,9 @@ describe("server-side bot mover", () => {
       .filter((e) => e.eventType === "dice_rolled");
     expect(rolls.map((e) => (e.payload as { seat: number }).seat)).toEqual([1, 2, 3]);
     expect(rolls.map((e) => Date.parse(e.createdAt) - Date.parse(startedAt))).toEqual([
-      LUDO_BOT_THINK_MS,
-      2 * LUDO_BOT_THINK_MS,
-      3 * LUDO_BOT_THINK_MS,
+      delays[0],
+      delays[0] + delays[1],
+      delays[0] + delays[1] + delays[2],
     ]);
   });
 

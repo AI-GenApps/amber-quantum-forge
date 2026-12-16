@@ -27,6 +27,7 @@ import {
   settleCoinStakeMatch,
 } from "./coin-stake";
 import type { LudoCommand, LudoEnvironment, LudoMode } from "./contracts";
+import { LUDO_GAME_ID } from "./deadlines";
 import { ScriptedFirstDiceSource } from "./debug-dice";
 import { CsprngDiceSource } from "./dice";
 import { getEconomyConfig, type LudoCoinTableTier } from "./economy-config";
@@ -60,6 +61,7 @@ import {
   seatExits,
 } from "./match-view";
 import { claimTimeout, surrenderMatch } from "./seat-commands";
+import { botPersonaFor } from "./seat-identity";
 import type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
 import {
   type LudoMatchRow,
@@ -67,6 +69,7 @@ import {
   type LudoStore,
   ludoMatchRosterScope,
   ludoMatchScope,
+  queueTelemetry,
   retryOnMatchConflict,
 } from "./store";
 import { applyLazyUpdates } from "./sweep";
@@ -104,7 +107,11 @@ export interface JoinMatchInput {
    * is still required (a synthetic id such as `bot:<uuid>`) so the roster's
    * seat-uniqueness/full-seat bookkeeping stays unchanged for a bot seat.
    */
-  bot?: { difficulty: string };
+  bot?: {
+    difficulty: string;
+    /** How long the ticket this bot completes waited (ms), recorded with the `bot_filled` telemetry. */
+    waitedMs?: number;
+  };
 }
 
 /**
@@ -243,6 +250,7 @@ export async function createMatch(
           isBot: false,
           botDifficulty: null,
           displayNameCache: null,
+          persona: null,
           connectedAt: now,
           missCount: 0,
         });
@@ -420,6 +428,9 @@ export async function joinMatch(
 
           const now = new Date().toISOString();
           const seat = playersBefore.length;
+          // A server bot gets a human-like persona (`bot-policy.md`), deterministic per match
+          // and seat so a retried join shows the same name.
+          const persona = input.bot ? botPersonaFor(row.matchId, seat, playersBefore) : null;
           state.players.push({
             matchId: row.matchId,
             environment,
@@ -427,10 +438,21 @@ export async function joinMatch(
             subject: input.subject,
             isBot: input.bot !== undefined,
             botDifficulty: input.bot?.difficulty ?? null,
-            displayNameCache: null,
+            displayNameCache: persona?.name ?? null,
+            persona,
             connectedAt: now,
             missCount: 0,
           });
+          if (input.bot) {
+            queueTelemetry(state, {
+              event: "bot_filled",
+              gameId: LUDO_GAME_ID,
+              matchId: row.matchId,
+              subjectKind: "bot",
+              ...(input.bot.waitedMs === undefined ? {} : { valueMs: input.bot.waitedMs }),
+              meta: { environment, seat },
+            });
+          }
 
           if (seat + 1 === row.seatCount) {
             row.status = "active";

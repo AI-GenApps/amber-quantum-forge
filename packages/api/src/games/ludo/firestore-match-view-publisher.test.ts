@@ -110,7 +110,7 @@ describe("FirestoreMatchViewPublisher", () => {
     await publisher.publish("ludo", ENVIRONMENT, "match-2", view);
 
     expect(client.sets[0].data).toEqual({
-      ...matchViewToWire(view),
+      ...matchViewToWire(view, null),
       playerSubjects: ["subject-0"],
     });
   });

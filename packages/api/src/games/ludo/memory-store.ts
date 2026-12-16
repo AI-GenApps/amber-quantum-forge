@@ -1,4 +1,7 @@
+import { MemoryMatchScheduler } from "../match/memory-scheduler";
+import { MemoryMatchTelemetry } from "../match/memory-telemetry";
 import type { LudoEnvironment } from "./contracts";
+import { deriveSideEffects } from "./side-effects";
 import {
   cloneLudoState,
   emptyLudoState,
@@ -117,6 +120,10 @@ export class InMemoryLudoStore implements LudoStore {
   private readonly states = new Map<LudoEnvironment, LudoState>();
   private readonly tails = new Map<LudoEnvironment, Promise<void>>();
   private readonly heldLocks = new Set<string>();
+  /** The deadline rows and telemetry the committed operations produced (the in-memory twin of
+   * what `DrizzleLudoStore` writes inside its transactions). Tests assert against them. */
+  readonly deadlines = new MemoryMatchScheduler();
+  readonly telemetry = new MemoryMatchTelemetry();
 
   constructor(initial?: Partial<Record<LudoEnvironment, LudoState>>) {
     for (const environment of ["debug", "staging", "production"] as const) {
@@ -150,7 +157,15 @@ export class InMemoryLudoStore implements LudoStore {
         const original = this.states.get(environment) ?? emptyLudoState();
         const resolved = resolveScope(original, scope);
         const working = scopedView(original, resolved);
+        const before = cloneLudoState(working);
         result = await operation(working);
+        const effects = deriveSideEffects(environment, before, working);
+        delete working.outbox;
+        for (const op of effects.deadlines) {
+          if (op.op === "upsert") await this.deadlines.upsert(null, op.ref);
+          else await this.deadlines.clear(null, op.key);
+        }
+        for (const event of effects.telemetry) await this.telemetry.record(null, event);
         this.states.set(environment, resolved ? mergeScoped(original, working, resolved) : working);
       });
     const tail: Promise<void> = current.then(() => undefined).catch(() => Promise.resolve());

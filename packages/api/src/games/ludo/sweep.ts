@@ -3,7 +3,7 @@
 /// timeout-application body used by every read/command path, and the Cron
 /// backstop sweeper (task 19) that drives it for matches nobody is polling.
 
-import { advanceBotTurns, isBotSeat, LUDO_BOT_THINK_MS } from "./bot-mover";
+import { advanceBotTurns, botThinkMs, isBotSeat, LUDO_BOT_MIN_THINK_MS } from "./bot-mover";
 import { coinTierOfMatch, seatsThatNeverActed } from "./coin-forfeit";
 import { settleCoinStakeMatch } from "./coin-stake";
 import type { LudoEnvironment } from "./contracts";
@@ -165,7 +165,9 @@ export function lazyUpdateMayBeDue(
   const nowMs = Date.parse(nowIso);
   if (isBotSeat(playerRows, row.currentTurnSeat)) {
     const turnStartMs = Date.parse(row.updatedAt);
-    return !Number.isFinite(turnStartMs) || turnStartMs + LUDO_BOT_THINK_MS <= nowMs;
+    return (
+      !Number.isFinite(turnStartMs) || turnStartMs + botThinkMs(row, row.currentTurnSeat) <= nowMs
+    );
   }
   if (row.turnDeadlineAt !== null) {
     const deadlineMs = Date.parse(row.turnDeadlineAt);
@@ -178,14 +180,85 @@ export function lazyUpdateMayBeDue(
   );
 }
 
+export interface AdvanceMatchOutcome {
+  /** Whether a bot step or a timeout was actually applied. */
+  applied: boolean;
+  /** Whose action the advance was: a bot's turn, or a human who missed theirs. */
+  subjectKind: "bot" | "human";
+}
+
+/**
+ * Advances one match once: plays every bot turn that is due and applies a turn timeout, in one
+ * transaction, then settles a finished coin table and fans the new state out. Idempotent: a
+ * match nothing is due for is left untouched, and a concurrent writer that got there first
+ * (`ludo_match_conflict`) already did the work. Shared by the cron backstop below and the
+ * match-service advance handler (relay timer or deadline sweep).
+ */
+export async function advanceMatch(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  matchId: string,
+  dependencies: LudoServiceDependencies = {},
+  nowIso: string = new Date().toISOString(),
+): Promise<AdvanceMatchOutcome> {
+  let outcome: {
+    applied: boolean;
+    subjectKind: "bot" | "human";
+    matchState: ReturnType<typeof publicStateFor> | null;
+    recentEvents?: ReturnType<typeof recentEventsFrom>;
+  };
+  try {
+    outcome = await store.transact(
+      environment,
+      async (state) => {
+        const row = state.matches.find((m) => m.matchId === matchId);
+        if (!row) return { applied: false, subjectKind: "human", matchState: null };
+        const playerRows = state.players.filter((p) => p.matchId === matchId);
+        const lazy = applyLazyUpdates(state, row, playerRows, nowIso, dependencies.diceSource);
+        const applied = lazy.timedOut || lazy.botTurns > 0;
+        const subjectKind = lazy.timedOut ? "human" : "bot";
+        if (!applied) return { applied, subjectKind, matchState: null };
+        return {
+          applied,
+          subjectKind,
+          matchState: publicStateFor(state, row),
+          recentEvents: recentEventsFrom(state, matchId),
+        };
+      },
+      ludoMatchScope(matchId),
+    );
+  } catch (cause) {
+    // Another writer (a live request) advanced this match first: it has already done the work.
+    if (cause instanceof LudoStorageError && cause.code === "ludo_match_conflict") {
+      return { applied: false, subjectKind: "human" };
+    }
+    throw cause;
+  }
+  if (outcome.applied && outcome.matchState) {
+    // The backstop sweeper is exactly the "timeout sweeper" integration point task 26c's refund
+    // path must reach: a coin-stake match nobody is polling still gets its escrow
+    // refunded/paid-out here, never left stuck.
+    await settleCoinStakeMatch(store, environment, outcome.matchState, dependencies);
+    await publishMatchView(
+      store,
+      environment,
+      outcome.matchState,
+      dependencies,
+      outcome.recentEvents,
+    );
+  }
+  return { applied: outcome.applied, subjectKind: outcome.subjectKind };
+}
+
 /**
  * Cron sweeper backstop (`GET/POST /games/ludo/cron/sweep-timeouts`,
  * task 19): scans one environment's matches for ones whose deadline has
  * already elapsed, bounded to `limit` per invocation (oldest deadline
- * first), and applies the identical `applyLazyTimeout` transition to each.
+ * first), and applies the identical `advanceMatch` transition to each.
  * A match another request (or a previous sweep) already resolved is simply
  * a no-op here — see `applyLazyTimeout`'s idempotency note — so repeated
- * sweeps never double-apply a timeout.
+ * sweeps never double-apply a timeout. Matches without a deadline row (started before
+ * the match service existed) are still reached through here.
  */
 export async function sweepTimeouts(
   store: LudoStore,
@@ -194,7 +267,9 @@ export async function sweepTimeouts(
   dependencies: LudoServiceDependencies = {},
 ): Promise<number> {
   const nowIso = new Date().toISOString();
-  const botDueIso = new Date(Date.parse(nowIso) - LUDO_BOT_THINK_MS).toISOString();
+  // Coarse prefilter: a bot cannot be due sooner than the shortest think time. The exact
+  // per-move delay is checked by `advanceMatch`.
+  const botDueIso = new Date(Date.parse(nowIso) - LUDO_BOT_MIN_THINK_MS).toISOString();
   const candidateMatchIds = await store.read(
     environment,
     async (state) => {
@@ -223,58 +298,8 @@ export async function sweepTimeouts(
 
   let swept = 0;
   for (const matchId of candidateMatchIds) {
-    let outcome: {
-      applied: boolean;
-      matchState: ReturnType<typeof publicStateFor> | null;
-      recentEvents?: ReturnType<typeof recentEventsFrom>;
-    };
-    try {
-      outcome = await store.transact(
-        environment,
-        async (state) => {
-          const row = state.matches.find((m) => m.matchId === matchId);
-          if (!row) return { applied: false, matchState: null };
-          const playerRows = state.players.filter((p) => p.matchId === matchId);
-          const lazy = applyLazyUpdates(
-            state,
-            row,
-            playerRows,
-            new Date().toISOString(),
-            dependencies.diceSource,
-          );
-          const applied = lazy.timedOut || lazy.botTurns > 0;
-          if (!applied) return { applied, matchState: null };
-          return {
-            applied,
-            matchState: publicStateFor(state, row),
-            recentEvents: recentEventsFrom(state, matchId),
-          };
-        },
-        ludoMatchScope(matchId),
-      );
-    } catch (cause) {
-      // Another writer (a live request) advanced this match first: it has
-      // already done the work, so skip it rather than abort the whole sweep.
-      if (cause instanceof LudoStorageError && cause.code === "ludo_match_conflict") continue;
-      throw cause;
-    }
-    if (outcome.applied) {
-      swept += 1;
-      if (outcome.matchState) {
-        // The Cron backstop (task 19) is exactly the "timeout sweeper"
-        // integration point task 26c's refund path must reach: a
-        // coin-stake match nobody is polling still gets its escrow
-        // refunded/paid-out here, never left stuck.
-        await settleCoinStakeMatch(store, environment, outcome.matchState, dependencies);
-        await publishMatchView(
-          store,
-          environment,
-          outcome.matchState,
-          dependencies,
-          outcome.recentEvents,
-        );
-      }
-    }
+    const outcome = await advanceMatch(store, environment, matchId, dependencies);
+    if (outcome.applied) swept += 1;
   }
   return swept;
 }

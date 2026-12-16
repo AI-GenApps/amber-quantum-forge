@@ -22,7 +22,16 @@ export interface LudoToken {
 
 export interface LudoPlayerState {
   seat: number;
+  /**
+   * Server-side identity of the seat: a Firebase uid, or `bot:<uuid>` for a server bot. It never
+   * reaches a client as is: `wire.ts` replaces it with an opaque per-match seat id (the caller's
+   * own seat keeps the caller's uid so existing clients can find themselves).
+   */
   subject: string;
+  /** Persona name of a bot seat, or the cached display name of a human. Client-visible. */
+  displayName?: string | null;
+  /** Persona avatar id of a bot seat (from Ludo's own avatar set). Client-visible. */
+  avatarId?: string | null;
   color: LudoColor;
   tokens: LudoToken[];
   captureCount: number;

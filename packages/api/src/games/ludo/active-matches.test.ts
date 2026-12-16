@@ -4,6 +4,7 @@ import { EnvironmentGameTokenVerifier, signGameToken } from "../tokens";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import { InMemoryLudoStore } from "./memory-store";
 import { createLudoRoutes } from "./routes";
+import { seatPublicId } from "./seat-identity";
 import {
   emptyLudoState,
   type LudoMatchRow,
@@ -187,8 +188,20 @@ describe("GET /:environment/matches/active", () => {
       seat_count: 2,
       your_seat: 0,
       seats: [
-        { seat: 0, is_bot: false, display_name: "name-me", forfeited: false },
-        { seat: 1, is_bot: false, display_name: "name-other", forfeited: false },
+        {
+          seat: 0,
+          seat_id: seatPublicId("m-active-my-turn", 0),
+          display_name: "name-me",
+          avatar_id: null,
+          forfeited: false,
+        },
+        {
+          seat: 1,
+          seat_id: seatPublicId("m-active-my-turn", 1),
+          display_name: "name-other",
+          avatar_id: null,
+          forfeited: false,
+        },
       ],
       coin_tier: null,
       your_turn: true,

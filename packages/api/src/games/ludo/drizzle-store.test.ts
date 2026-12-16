@@ -9,6 +9,8 @@ import {
   ludoMatchmakingTickets,
   ludoPlayers,
   ludoRooms,
+  matchDeadlines,
+  matchTelemetry,
   Param,
   SQL,
   StringChunk,
@@ -98,6 +100,9 @@ class FakeTransaction {
   readonly tickets = new FakeTable(["appId", "environment", "ticketId"]);
   readonly rooms = new FakeTable(["appId", "environment", "roomCode"]);
   readonly debugDice = new FakeTable(["appId", "environment", "matchId"]);
+  /** The match service tables the store writes in the same transaction (deadlines, telemetry). */
+  readonly deadlines = new FakeTable(["gameId", "kind", "subjectId"]);
+  readonly telemetry = new FakeTable(["id"]);
   /** When set, selecting from the debug-dice table throws it. */
   debugDiceError: unknown = null;
 
@@ -109,6 +114,8 @@ class FakeTransaction {
     if (table === ludoMatchmakingTickets) return this.tickets;
     if (table === ludoRooms) return this.rooms;
     if (table === ludoDebugDice) return this.debugDice;
+    if (table === matchDeadlines) return this.deadlines;
+    if (table === matchTelemetry) return this.telemetry;
     throw new Error("unknown ludo table in fake transaction");
   }
 

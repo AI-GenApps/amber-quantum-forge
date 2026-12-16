@@ -94,6 +94,6 @@ export class FirestoreMatchViewPublisher implements MatchViewPublisher {
     await this.client()
       .collection(ludoMatchViewCollectionPath(appId, environment))
       .doc(matchId)
-      .set({ ...matchViewToWire(view), playerSubjects: ludoMatchPlayerSubjects(view) });
+      .set({ ...matchViewToWire(view, null), playerSubjects: ludoMatchPlayerSubjects(view) });
   }
 }
