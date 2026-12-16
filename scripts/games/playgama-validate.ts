@@ -70,6 +70,16 @@ export function validateEntryPath(path: string): string | null {
   return null;
 }
 
+/** Source maps and hidden files (.env, .DS_Store, ...) must never ship to the platform. */
+function forbiddenFileError(path: string): string | null {
+  const segments = path.split("/").filter((segment) => segment.length > 0);
+  if (segments.some((segment) => segment.startsWith("."))) {
+    return `Hidden files and directories are forbidden in the bundle: ${path}`;
+  }
+  if (/\.map$/i.test(path)) return `Source maps are forbidden in the bundle: ${path}`;
+  return null;
+}
+
 function validateIndexHtml(html: string): string[] {
   const errors: string[] = [];
   const headMatch = html.match(/<head\b[^>]*>([\s\S]*?)<\/head>/i);
@@ -124,6 +134,8 @@ export function validatePlaygamaEntries(entries: readonly PlaygamaBundleEntry[])
   for (const entry of entries) {
     const pathError = validateEntryPath(entry.path);
     if (pathError) errors.push(pathError);
+    const forbiddenError = forbiddenFileError(entry.path);
+    if (forbiddenError) errors.push(forbiddenError);
     if (
       /\.(?:m?js|html)$/i.test(entry.path) &&
       /googletagmanager\.com|google-analytics\.com/i.test(entry.content)

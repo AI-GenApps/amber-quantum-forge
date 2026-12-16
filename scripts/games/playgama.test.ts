@@ -82,6 +82,34 @@ test("bundle validation rejects root asset paths, non-Latin filenames, and exter
   ).toThrow(/Bundle paths must be relative|External analytics|Latin characters/);
 });
 
+test("bundle validation rejects source maps, .env files, and dotfiles", () => {
+  const base = [
+    entry(
+      "index.html",
+      `<html><head><script src="${PLAYGAMA_BRIDGE_URL}"></script><script type="module" src="./main.js"></script></head></html>`,
+    ),
+    entry(PLAYGAMA_CONFIG_FILE, "{}"),
+    entry("main.js", "export {};"),
+  ];
+  expect(() => validatePlaygamaEntries(base)).not.toThrow();
+  expect(() => validatePlaygamaEntries([...base, entry("main.js.map", "{}")])).toThrow(
+    /Source maps are forbidden/,
+  );
+  expect(() => validatePlaygamaEntries([...base, entry("assets/Chunk.JS.MAP", "{}")])).toThrow(
+    /Source maps are forbidden/,
+  );
+  expect(() => validatePlaygamaEntries([...base, entry(".env.production", "KEY=1")])).toThrow(
+    /Hidden files/,
+  );
+  expect(() => validatePlaygamaEntries([...base, entry(".DS_Store", "")])).toThrow(/Hidden files/);
+  expect(() => validatePlaygamaEntries([...base, entry("assets/.DS_Store", "")])).toThrow(
+    /Hidden files/,
+  );
+  expect(() => validatePlaygamaEntries([...base, entry(".git/config", "")])).toThrow(
+    /Hidden files/,
+  );
+});
+
 test("ZIP size listing parser parses Info-ZIP listings", () => {
   const sizes = zipEntrySizes(
     [
