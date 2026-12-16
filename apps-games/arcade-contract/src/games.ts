@@ -5,7 +5,7 @@ export const ARCADE_GAMES = [
   { id: "drop-fuse", bundleId: "app.w3dev.dropfuse" },
   { id: "merge-trails", bundleId: "app.w3dev.mergetrails" },
   { id: "element-forge", bundleId: "app.w3dev.elementforge" },
-  { id: "crowd-cannon", bundleId: "app.w3dev.crowdcannon" },
+  { id: "crowd-cannon", bundleId: "com.zyberstudio.games.glimmerhorn" },
 ] as const;
 
 export type ArcadeGameId = (typeof ARCADE_GAMES)[number]["id"];

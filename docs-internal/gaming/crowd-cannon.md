@@ -107,7 +107,7 @@ added (the generic arcade tables already exist). Without the client variables th
 
 ## Registry and Cloudflare deploy
 
-- `scripts/games/registry-games.ts` has the entry `crowd_cannon` (engine `web`, bundle id `app.w3dev.crowdcannon` reserved for later, rendering
+- `scripts/games/registry-games.ts` has the entry `crowd_cannon` (engine `web`, bundle id `com.zyberstudio.games.glimmerhorn` reserved for later, rendering
   recorded as `dom` because the registry only knows `dom`, `babylon`, `flame` and `flutter_widgets`; the arena is Pixi/WebGL in practice).
 - `scripts/games/cloudflare.ts` lists the slug `crowd-cannon`; `bun run games:cloudflare build crowd-cannon` builds `apps-games/crowd-cannon` into
   `node_modules/.cache/cloudflare-games/crowd-cannon/site` and checks it (a standard Vite `index.html` with a `/assets/*.js` entry, no `.map`, `.env`
