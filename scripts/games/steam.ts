@@ -32,7 +32,7 @@ export function parseSteamArgs(argv: readonly string[]): ParsedSteamArgs {
   const commands = ["list", "stage", "vdf", "package", "preview"] as const;
   if (!rawCommand || !commands.includes(rawCommand as ParsedSteamArgs["command"])) {
     throw new Error(
-      "Usage: bun run games:steam <list|stage|vdf|package|preview> [slug] [--app-id <id>] [--platform win|mac|linux] [--branch <name>] [--desc <text>] [--version <semver>] [--dry-run]",
+      "Usage: bun run games:steam <list|stage|vdf|package|preview> [slug] [--app-id <id> (required for package and vdf)] [--platform win|mac|linux] [--branch <name>] [--desc <text>] [--version <semver>] [--dry-run]",
     );
   }
 
@@ -83,8 +83,22 @@ export function parseSteamArgs(argv: readonly string[]): ParsedSteamArgs {
     }
   }
 
+  const command = rawCommand as ParsedSteamArgs["command"];
+  if (command === "package" || command === "vdf") {
+    if (appId === null) {
+      throw new Error(
+        `"${command}" requires an explicit --app-id <your Steam App ID>. The Spacewar test ID (${SPACEWAR_APP_ID}) is only a default for stage and preview.`,
+      );
+    }
+    if (appId === SPACEWAR_APP_ID) {
+      throw new Error(
+        `"${command}" refuses the Spacewar test App ID (${SPACEWAR_APP_ID}); pass the real Steam App ID.`,
+      );
+    }
+  }
+
   return {
-    command: rawCommand as ParsedSteamArgs["command"],
+    command,
     slug,
     appId,
     version,
@@ -143,13 +157,7 @@ async function runCommand(cmd: string[], cwd: string): Promise<void> {
 }
 
 function resolveAppId(target: SteamGameTarget, explicit: number | null): number {
-  if (explicit !== null) return explicit;
-  const envVal = process.env.STEAM_APP_ID;
-  if (envVal) {
-    const parsed = Number(envVal);
-    if (Number.isInteger(parsed) && parsed > 0) return parsed;
-  }
-  return target.defaultSteamAppId;
+  return explicit ?? target.defaultSteamAppId;
 }
 
 async function stageGame(target: SteamGameTarget, args: ParsedSteamArgs): Promise<void> {

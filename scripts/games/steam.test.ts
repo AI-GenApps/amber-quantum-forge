@@ -55,6 +55,13 @@ test("parses CLI arguments and rejects invalid flags", () => {
   expect(parsed.previewVdf).toBe(true);
 
   expect(() => parseSteamArgs(["unknown"])).toThrow("Usage:");
+  expect(() => parseSteamArgs(["package", "city-drive"])).toThrow("explicit --app-id");
+  expect(() => parseSteamArgs(["vdf", "city-drive"])).toThrow("explicit --app-id");
+  expect(() => parseSteamArgs(["package", "city-drive", "--app-id", "480"])).toThrow("Spacewar");
+  expect(() => parseSteamArgs(["vdf", "city-drive", "--app-id", "480"])).toThrow("Spacewar");
+  expect(parseSteamArgs(["stage", "city-drive"]).appId).toBeNull();
+  expect(parseSteamArgs(["preview", "city-drive", "--app-id", "480"]).appId).toBe(480);
+  expect(parseSteamArgs(["package", "city-drive", "--app-id", "2500000"]).appId).toBe(2500000);
   expect(() => parseSteamArgs(["stage", "city-drive", "--app-id", "0"])).toThrow(
     "Invalid --app-id",
   );
@@ -114,6 +121,9 @@ test("writes Electron wrapper and runs offline Steamworks fallback cleanly", asy
     expect(pkg.main).toBe("main.cjs");
     const builder = buildElectronBuilderConfig({ target, steamAppId: 480, version: "0.2.0" });
     expect(builder.appId).toBe(target.appId);
+    expect(builder.files).not.toContain("steam_appid.txt");
+    expect(builder).not.toHaveProperty("extraResources");
+    expect(await Bun.file(join(wrapper.appDir, "main.cjs")).text()).not.toContain("process.env");
     expect(builder.win.executableName).toBe("the-last-window");
 
     const requireFromTemp = createRequire(join(wrapper.appDir, "package.json"));

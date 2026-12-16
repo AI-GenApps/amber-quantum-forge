@@ -19,7 +19,7 @@ const { pathToFileURL } = require("node:url");
 const { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } = require("electron");
 const { createSteamBridge } = require("./steam-bridge.cjs");
 
-const STEAM_APP_ID = Number(process.env.STEAM_APP_ID || ${steamAppId});
+const STEAM_APP_ID = ${steamAppId};
 const WEB_ROOT = path.join(__dirname, "web");
 const WINDOW_CONFIG = ${JSON.stringify(target.defaultWindow)};
 const GAME_TITLE = ${JSON.stringify(target.title)};
@@ -169,8 +169,7 @@ export function buildElectronBuilderConfig(config: SteamWrapperConfig) {
       app: ".",
       output: "../dist",
     },
-    files: ["main.cjs", "preload.cjs", "steam-bridge.cjs", "steam_appid.txt", "web/**/*"],
-    extraResources: [{ from: "steam_appid.txt", to: "steam_appid.txt" }],
+    files: ["main.cjs", "preload.cjs", "steam-bridge.cjs", "web/**/*"],
     win: {
       target: [{ target: "dir", arch: ["x64"] }],
       executableName: config.target.executableName,
