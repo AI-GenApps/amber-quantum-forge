@@ -2,6 +2,13 @@
 
 Last updated: manually — update when each epic is fully completed.
 
+## Next up (set 2026-12-16)
+
+1. Ludo Vortex: roll out the Play internal draft, start the 12-tester × 14-day closed test (owner).
+2. CI baseline green: EAS Update, Knip gate, Web Games CI and Gaming portfolio CI on main (branch `fix/ci-baseline`).
+3. Land the two-player stack (#27 base, then #29–#51), then Playgama #53 and Steam #47; decide Roblox (#41–#44, #48) and YouTube (#40).
+4. Owner QA pass: epics 19–24, 26, 28; Chess 1.0 submit; merge-games App Store records; prod migration 0017.
+
 ## Epics
 
 - [x] 00 — Foundations (husky, lint-staged, commitlint, secretlint, docs skeleton)
