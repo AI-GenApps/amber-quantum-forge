@@ -43,20 +43,6 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 }
 
-function resolveWebFile(requestUrl) {
-  const parsed = new URL(requestUrl);
-  const rawPath = decodeURIComponent(parsed.pathname);
-  const relativePath = rawPath === "/" ? "index.html" : rawPath.replace(/^\\/+/, "");
-  const resolved = path.resolve(WEB_ROOT, relativePath);
-  if (!resolved.startsWith(WEB_ROOT + path.sep) && resolved !== WEB_ROOT) {
-    return path.join(WEB_ROOT, "index.html");
-  }
-  if (fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
-    return resolved;
-  }
-  return path.join(WEB_ROOT, "index.html");
-}
-
 function createWindow() {
   const win = new BrowserWindow({
     title: GAME_TITLE,
@@ -118,7 +104,10 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionCheckHandler(guards.denyPermissionCheck);
 
   protocol.handle("app", async (request) => {
-    const filePath = resolveWebFile(request.url);
+    const filePath = guards.resolveWebFile(WEB_ROOT, request.url);
+    if (filePath === null) {
+      return new Response("Not found", { status: 404 });
+    }
     const response = await net.fetch(pathToFileURL(filePath).toString());
     const headers = new Headers(response.headers);
     headers.set("Content-Security-Policy", guards.CONTENT_SECURITY_POLICY);

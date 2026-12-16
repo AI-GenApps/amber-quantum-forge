@@ -309,3 +309,32 @@ test("desktop guards ship a locked-down CSP that still allows WebAssembly, and d
     await rm(workDir, { recursive: true, force: true });
   }
 });
+
+test("resolveWebFile serves assets, falls back to index.html only for extensionless routes, and 404s the rest", async () => {
+  const workDir = await mkdtemp(join(tmpdir(), "steam-resolve-test-"));
+  try {
+    const target = { ...findSteamTarget("chess"), stageDir: workDir };
+    const wrapper = await writeSteamWrapperFiles({ target, steamAppId: 480, version: "0.1.0" });
+    const webRoot = join(workDir, "app", "web");
+    await Bun.write(join(webRoot, "index.html"), "<html></html>");
+    await Bun.write(join(webRoot, "assets/app.js"), "export {}");
+    await Bun.write(join(workDir, "secret.txt"), "nope");
+    const { resolveWebFile } = createRequire(join(wrapper.appDir, "package.json"))(
+      "./desktop-guards.cjs",
+    ) as { resolveWebFile: (root: string, url: string) => string | null };
+
+    expect(resolveWebFile(webRoot, "app://game/")).toBe(join(webRoot, "index.html"));
+    expect(resolveWebFile(webRoot, "app://game/index.html")).toBe(join(webRoot, "index.html"));
+    expect(resolveWebFile(webRoot, "app://game/assets/app.js")).toBe(
+      join(webRoot, "assets/app.js"),
+    );
+    expect(resolveWebFile(webRoot, "app://game/play/level-3")).toBe(join(webRoot, "index.html"));
+    expect(resolveWebFile(webRoot, "app://game/assets/missing.js")).toBeNull();
+    expect(resolveWebFile(webRoot, "app://game/missing.png")).toBeNull();
+    expect(resolveWebFile(webRoot, "app://game/../../secret.txt")).toBeNull();
+    expect(resolveWebFile(webRoot, "app://game/%2e%2e/%2e%2e/secret.txt")).toBeNull();
+    expect(resolveWebFile(webRoot, "app://game/%E0%A4%A")).toBeNull();
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
+});

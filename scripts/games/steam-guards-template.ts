@@ -5,6 +5,34 @@
 export function buildDesktopGuardsSource(): string {
   return `"use strict";
 
+const nodePath = require("node:path");
+const nodeFs = require("node:fs");
+
+/**
+ * Maps an app:// request URL to a file under webRoot. Extensionless paths fall back to index.html
+ * (SPA routing); anything else that is missing or escapes webRoot returns null (404).
+ */
+function resolveWebFile(webRoot, requestUrl) {
+  let rawPath;
+  try {
+    rawPath = decodeURIComponent(new URL(requestUrl).pathname);
+  } catch {
+    return null;
+  }
+  const indexFile = nodePath.join(webRoot, "index.html");
+  const relativePath = rawPath === "/" ? "index.html" : rawPath.replace(/^\\/+/, "");
+  const resolved = nodePath.resolve(webRoot, relativePath);
+  if (resolved !== webRoot && !resolved.startsWith(webRoot + nodePath.sep)) {
+    return null;
+  }
+  try {
+    if (nodeFs.statSync(resolved).isFile()) return resolved;
+  } catch {
+    // fall through to the extension check below
+  }
+  return nodePath.extname(relativePath) === "" ? indexFile : null;
+}
+
 function isQuitShortcut(input, platform) {
   if (!input || input.type !== "keyDown" || String(input.key).toLowerCase() !== "q") return false;
   return platform === "darwin" ? Boolean(input.meta) : Boolean(input.control);
@@ -75,6 +103,7 @@ module.exports = {
   denyPermissionCheck,
   denyPermissionRequest,
   isQuitShortcut,
+  resolveWebFile,
   isAppUrl,
   isAllowedNavigation,
   isTrustedSender,
