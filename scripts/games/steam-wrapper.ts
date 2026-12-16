@@ -15,7 +15,6 @@ function buildMainSource(config: SteamWrapperConfig): string {
   return `"use strict";
 
 const path = require("node:path");
-const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
 const { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } = require("electron");
 const { createSteamBridge } = require("./steam-bridge.cjs");
