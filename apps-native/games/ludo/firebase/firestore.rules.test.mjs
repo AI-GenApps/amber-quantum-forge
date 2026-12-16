@@ -13,7 +13,7 @@
 // which the emulator turns into `request.auth` (uid = token `user_id`).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { describe, it } from "node:test";
+import { describe, it as nodeIt } from "node:test";
 
 const PROJECT = process.env.GCLOUD_PROJECT || "demo-ludo-rules";
 const HOST = process.env.FIRESTORE_EMULATOR_HOST;
@@ -23,6 +23,24 @@ if (!HOST) {
 if (!PROJECT.startsWith("demo-")) {
   throw new Error(`Refusing to run against non-demo project ${PROJECT}.`);
 }
+
+/**
+ * Every test starts from an empty database: access documents accumulate across tests otherwise
+ * (a match document is readable by every uid that ever got an access document for it).
+ */
+async function clearDatabase() {
+  const response = await fetch(
+    `http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`,
+    { method: "DELETE" },
+  );
+  assert.equal(response.status, 200, `clearing the emulator failed: ${await response.text()}`);
+}
+
+const it = (name, body) =>
+  nodeIt(name, async (context) => {
+    await clearDatabase();
+    await body(context);
+  });
 
 const here = (name) => new URL(name, import.meta.url);
 const PINNED = JSON.parse(readFileSync(here("match-view-path.json"), "utf8"));
