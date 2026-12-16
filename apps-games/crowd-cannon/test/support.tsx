@@ -28,6 +28,10 @@ const silent: Feedback = {
   preload: async () => undefined,
 };
 
+/** The fixed day every mounted app lives on, so no test depends on the date it runs. */
+export const DAY = "2026-12-16";
+export const NOW_MS = Date.parse(`${DAY}T10:00:00Z`);
+
 /** A network that is never reachable: the default when a test does not configure online play. */
 const unreachable: OnlineOptions["fetch"] = async () => {
   throw new TypeError("offline");
@@ -55,11 +59,14 @@ export const mountApp = async (
 ): Promise<Harness> => {
   const { online = {}, hook } = extras;
   const spy = vi.fn(mount);
-  const services = createServices({ adapter: createMemoryAdapter(stored) });
+  // One pinned clock for the daily date and the online queue: the queue drops a daily older than
+  // its window against its own clock, so the two must agree and must not follow the wall clock.
+  const clock = { now: () => NOW_MS };
+  const services = createServices({ adapter: createMemoryAdapter(stored), clock });
   const env: AppEnv = {
     services,
     // Without options no config is given, like a build without .env: online play is off.
-    online: createOnline(services, { fetch: unreachable, ...online }),
+    online: createOnline(services, { fetch: unreachable, now: clock.now, ...online }),
     router: createRouter<Routes>("boot"),
     lifecycle: {
       onPause: () => () => undefined,
