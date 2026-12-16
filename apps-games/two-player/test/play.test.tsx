@@ -1,5 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
+import { defineGame, type GameEntry } from "../src/catalog";
 import { SANDBOX_ENTRIES } from "../src/shell/sandbox";
+import { TapSeat } from "../src/shell/sandbox/TapView";
+import { tapCore } from "../src/shell/sandbox/tap";
 import { click, type Harness, mountApp, settle } from "./helpers";
 
 let app: Harness | null = null;
@@ -203,5 +206,50 @@ describe("play screen: lifecycle and leaving", () => {
     harness.frames(95);
     await settle();
     expect(harness.audioPlayed).toEqual([]);
+  });
+});
+
+describe("play screen: a game that throws", () => {
+  const broken: GameEntry = {
+    id: 9999,
+    slug: "sandbox-broken",
+    name: "Sandbox: Broken",
+    archetype: "RT",
+    minTouchPoints: 1,
+    hasBot: false,
+    batch: 0,
+    blurb: "Throws on the first step.",
+    rules: "Throws on the first step.",
+    load: async () => ({
+      game: defineGame({
+        core: {
+          ...tapCore,
+          id: "9999-sandbox-broken",
+          step: () => {
+            throw new Error("the core blew up");
+          },
+        },
+        Seat: TapSeat,
+      }),
+    }),
+  };
+
+  it("shows an error with a Back button instead of freezing, and Back goes home", async () => {
+    app = await mountApp({ sandbox: [broken] });
+    app.services.router.push("play", {
+      slug: "sandbox-broken",
+      mode: "friend",
+      level: null,
+      seed: 3,
+    });
+    await settle();
+    await settle();
+    app.frames(300);
+    await settle();
+    expect(q("match")).toBeNull();
+    expect(q("play-error")?.textContent).toContain("the core blew up");
+    click(app.host.querySelector("[data-testid='play-status'] button"));
+    await settle();
+    expect(app.services.router.current.name).toBe("home");
   });
 });

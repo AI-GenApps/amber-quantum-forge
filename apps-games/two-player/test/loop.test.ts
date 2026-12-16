@@ -40,6 +40,51 @@ describe("frame runner", () => {
   });
 });
 
+describe("frame runner errors", () => {
+  const throwing = () => {
+    let pending: (() => void) | null = null;
+    const schedule: FrameScheduler = (callback) => {
+      pending = callback;
+      return () => {
+        if (pending === callback) pending = null;
+      };
+    };
+    const clock = createManualClock(0);
+    const loop = createFixedLoop({
+      clock,
+      update: () => {
+        throw new Error("boom");
+      },
+    });
+    return {
+      schedule,
+      loop,
+      clock,
+      fire: () => pending?.(),
+      hasPending: () => pending !== null,
+    };
+  };
+
+  it("keeps the loop alive when a frame throws and nobody handles it", () => {
+    const t = throwing();
+    runFrames(t.loop, t.schedule);
+    t.clock.advance(FIXED_STEP_MS + 0.01);
+    expect(() => t.fire()).toThrow("boom");
+    expect(t.hasPending()).toBe(true);
+  });
+
+  it("stops and reports the error to onError", () => {
+    const t = throwing();
+    const errors: unknown[] = [];
+    runFrames(t.loop, t.schedule, (error) => errors.push(error));
+    t.clock.advance(FIXED_STEP_MS + 0.01);
+    expect(() => t.fire()).not.toThrow();
+    expect(errors).toHaveLength(1);
+    expect((errors[0] as Error).message).toBe("boom");
+    expect(t.hasPending()).toBe(false);
+  });
+});
+
 describe("seeded rng and match seeds", () => {
   it("gives the same sequence for the same seed", () => {
     const a = makeGameRng(42);

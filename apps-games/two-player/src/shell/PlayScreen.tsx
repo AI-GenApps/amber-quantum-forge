@@ -78,7 +78,7 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
         gameOptions: game.options ?? {},
         makeRng: makeGameRng,
       }),
-    [game, params],
+    [game, params.slug, params.mode, params.level, params.seed],
   );
   const [snap, setSnap] = useState(() => runner.state());
   const last = useRef(snap);
@@ -93,6 +93,7 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
 
   const [size, setSize] = useState(SEAT_FALLBACK);
   const [hint, setHint] = useState(false);
+  const [failure, setFailure] = useState<string | null>(null);
   const surface = useRef<HTMLDivElement>(null);
 
   const leave = useCallback(() => {
@@ -116,7 +117,9 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
         case "match-end":
           feel.emit(event.winner === "draw" ? "miss" : "win");
           if (params.mode === "friend") {
-            void services.scoreboard.update((tally) => recordMatch(tally, event.winner));
+            services.scoreboard
+              .update((tally) => recordMatch(tally, event.winner))
+              .catch(() => undefined);
           }
           break;
         case "handoff":
@@ -157,7 +160,8 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
     update: () => runner.tick(),
     render: refresh,
     fpsCap: settings.fpsCap,
-    running: !snap.match.paused,
+    running: !snap.match.paused && failure === null,
+    onError: (error) => setFailure(error instanceof Error ? error.message : String(error)),
     ...services.frames,
   });
 
@@ -221,6 +225,20 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
       )}
     </SeatRegion>
   );
+
+  if (failure !== null) {
+    return (
+      <section class="duo-loading" data-screen="play" data-testid="play-status">
+        <p>Something went wrong with this game.</p>
+        <p class="duo-loading__detail" data-testid="play-error">
+          {failure}
+        </p>
+        <button type="button" class="duo-button" onClick={leave}>
+          Back
+        </button>
+      </section>
+    );
+  }
 
   return (
     <section

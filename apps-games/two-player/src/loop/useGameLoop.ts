@@ -12,6 +12,8 @@ export interface GameLoopOptions {
   fpsCap: number;
   /** False pauses the loop (the app is in the background, or a menu is open). */
   running: boolean;
+  /** A step or render threw: the loop has stopped. Without it the error is rethrown per frame. */
+  onError?(error: unknown): void;
   clock?: Clock | undefined;
   schedule?: FrameScheduler | undefined;
 }
@@ -31,7 +33,11 @@ export function useGameLoop(options: GameLoopOptions): void {
     });
     loop.current = instance;
     if (!latest.current.running) instance.pause();
-    const stop = runFrames(instance, latest.current.schedule ?? rafScheduler);
+    const stop = runFrames(instance, latest.current.schedule ?? rafScheduler, (error) => {
+      const handler = latest.current.onError;
+      if (!handler) throw error;
+      handler(error);
+    });
     return () => {
       stop();
       loop.current = null;
