@@ -54,6 +54,12 @@ export const createOnline = (services: Services, options: OnlineOptions): Arcade
         }));
         await services.flush();
       },
+      // The cloud copy as it is, for a device that changed nothing since the last sync: the union
+      // above would refund what the other device spent or undo what it changed.
+      adopt: async (save) => {
+        services.update((profile) => ({ ...profile, progress: save }));
+        await services.flush();
+      },
       validate: core.validateSave,
       merge: mergeTrailsSave,
       progressOf,

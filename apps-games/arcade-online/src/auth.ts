@@ -98,6 +98,8 @@ export const createAuth = (deps: AuthDeps): Auth => {
   let loaded = false;
   let flight: Promise<AuthSession> | null = null;
   let pausedFlag: boolean | null = null;
+  /** Bumped by `signOut`: a sign in or refresh that began before it must not bring the session back. */
+  let generation = 0;
 
   const readPaused = async (): Promise<boolean> => {
     if (pausedFlag === null) {
@@ -138,7 +140,13 @@ export const createAuth = (deps: AuthDeps): Auth => {
     }
   };
 
-  const adopt = async (answer: TokenAnswer, previousUid: string | null): Promise<AuthSession> => {
+  const adopt = async (
+    answer: TokenAnswer,
+    previousUid: string | null,
+    born: number,
+  ): Promise<AuthSession> => {
+    // Signed out while the request was on its way: the answer belongs to a session that is gone.
+    if (born !== generation) throw new ApiError(403, CLOUD_OFF, "Cloud save is off");
     const { accessToken, refreshToken, expiresIn } = answer ?? {};
     if (typeof accessToken !== "string" || typeof refreshToken !== "string") {
       throw new ApiError(502, "auth_bad_answer", "Sign in returned no token");
@@ -152,6 +160,7 @@ export const createAuth = (deps: AuthDeps): Auth => {
   };
 
   const guestSignIn = async (forceRefresh = false): Promise<AuthSession> => {
+    const born = generation;
     let idToken: string;
     try {
       idToken = await deps.identity.idToken(forceRefresh);
@@ -164,16 +173,19 @@ export const createAuth = (deps: AuthDeps): Auth => {
         typeof reason === "string" ? reason : "Guest sign-in is not available",
       );
     }
-    return adopt(await post("/api/auth/exchange", { idToken }), null);
+    return adopt(await post("/api/auth/exchange", { idToken }), null, born);
   };
 
   const refresh = async (current: AuthSession): Promise<AuthSession> => {
+    const born = generation;
     try {
       return await adopt(
         await post("/api/auth/refresh", { refreshToken: current.refreshToken }),
         current.uid,
+        born,
       );
     } catch (error) {
+      if (born !== generation) throw new ApiError(403, CLOUD_OFF, "Cloud save is off");
       // Offline: the old token may still be good for a while.
       if (error instanceof ApiError && error.status === 0 && current.expiresAtMs > deps.now()) {
         return current;
@@ -228,6 +240,7 @@ export const createAuth = (deps: AuthDeps): Auth => {
     resume: () => writePaused(false),
     uid: () => session?.uid ?? null,
     async signOut() {
+      generation += 1;
       session = null;
       loaded = true;
       await deps.storage.remove(deps.sessionKey).catch(() => undefined);

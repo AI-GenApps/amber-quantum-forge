@@ -44,6 +44,13 @@ export interface SyncAdapter<Save extends VersionedSave> {
   load(): Promise<Save>;
   /** Replaces the local save with a merged or cloud copy. */
   store(save: Save): Promise<void>;
+  /**
+   * Takes the cloud copy exactly as it is. Used when this device changed nothing since the last
+   * sync, so the cloud copy is simply the newer state (a coin spent on the other device stays
+   * spent). Default: `store`. A game whose `store` unions the copy with what is on the device
+   * (to keep a win that landed while the sync ran) gives a plain replacing `adopt`.
+   */
+  adopt?(save: Save): Promise<void>;
   /** The core's `validateSave`: judges (and migrates) untrusted cloud data. */
   validate(input: unknown): SaveResult<Save>;
   /** Default: {@link defaultMerge} over `progressOf`, or `ask` when neither is given. */

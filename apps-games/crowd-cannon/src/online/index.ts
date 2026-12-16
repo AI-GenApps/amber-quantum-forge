@@ -56,6 +56,16 @@ export const createOnline = (services: Services, options: OnlineOptions): Arcade
         });
         await services.flush();
       },
+      // The cloud copy as it is, for a device that changed nothing since the last sync: the union
+      // above would refund coins spent on the other device. Only this device's switches stay.
+      adopt: async (save) => {
+        services.update((profile) => {
+          const progress = { ...save, settings: profile.progress.settings };
+          const onboarded = profile.prefs.onboarded || highestCleared(progress) > 0;
+          return { ...profile, progress, prefs: { ...profile.prefs, onboarded } };
+        });
+        await services.flush();
+      },
       validate: core.validateSave,
       merge: crowdCannonMerge,
       progressOf: totalStars,

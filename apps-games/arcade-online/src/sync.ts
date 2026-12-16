@@ -1,66 +1,10 @@
 import type { ArcadeSaveRecord, VersionedSave } from "@web-games/arcade-contract";
-import type { StorageAdapter } from "@web-games/kit";
-import type { ArcadeApi } from "./api";
-import type { Auth } from "./auth";
 import { ApiError } from "./http";
-import { createSignal, type Signal } from "./signal";
-import { type MergeResult, mergeOf, type SyncAdapter, saveDigest } from "./sync-merge";
+import { createSignal } from "./signal";
+import { type MergeResult, mergeOf, saveDigest } from "./sync-merge";
+import type { SyncDeps, SyncService, SyncState, SyncStatus } from "./sync-types";
 
-export type SyncStatus =
-  | "unavailable" // online is not configured: nothing ever happens
-  | "idle" // configured, not synced yet
-  | "syncing"
-  | "synced"
-  | "offline" // the network or the server is not reachable; the next trigger retries
-  | "conflict" // the player has to choose between two saves; play goes on meanwhile
-  | "error";
-
-export interface SyncConflict {
-  readonly localSummary: string | null;
-  readonly serverSummary: string | null;
-}
-
-export interface SyncState {
-  readonly status: SyncStatus;
-  readonly lastSyncedAtMs: number | null;
-  readonly errorCode: string | null;
-  readonly conflict: SyncConflict | null;
-}
-
-export interface SyncService {
-  readonly state: Signal<SyncState>;
-  /**
-   * Reconciles the local save with the cloud copy. Offline-first: it never throws, never blocks
-   * play, and a call made while a run is going just asks for one more pass. Call it on start,
-   * on resume and after a game.
-   */
-  run(): Promise<SyncState>;
-  /** Settles a `conflict` status with the player's choice. */
-  resolveConflict(choice: "local" | "server"): Promise<SyncState>;
-  /**
-   * The player chose to erase the cloud save too (a reset of this device with that box ticked):
-   * the next sync uploads the local save as it is, replacing the cloud copy instead of restoring
-   * from it. The choice is kept across reloads until an upload succeeds. Without this call a
-   * local save that is behind the cloud is never allowed to replace it.
-   */
-  replaceCloud(): Promise<SyncState>;
-  /** Forgets what is known about the cloud copy (after sign out or deletion); the local save stays. */
-  forget(): Promise<void>;
-}
-
-export interface SyncDeps<Save extends VersionedSave> {
-  readonly configured: boolean;
-  readonly api: Pick<ArcadeApi, "getSave" | "putSave">;
-  /** `paused` is `Auth.paused`: while the cloud is off the status is "unavailable" and nothing is sent. */
-  readonly auth: Pick<Auth, "token" | "uid"> & Partial<Pick<Auth, "paused">>;
-  readonly storage: StorageAdapter;
-  /** Storage key of the bookkeeping (`onlineKeys(gameId).syncMeta`). */
-  readonly metaKey: string;
-  /** Storage key of the "replace the cloud save" choice (`onlineKeys(gameId).syncForce`). */
-  readonly forceKey?: string;
-  readonly adapter: SyncAdapter<Save>;
-  readonly now: () => number;
-}
+export type { SyncConflict, SyncDeps, SyncService, SyncState, SyncStatus } from "./sync-types";
 
 /** What was last agreed with the cloud: whose, which revision, and the digest of the local save then. */
 interface SyncMeta {
@@ -88,6 +32,9 @@ const readMeta = (raw: string | null): SyncMeta | null => {
 const noCloudCopy = (record: ArcadeSaveRecord | null): ArcadeSaveRecord | null =>
   record !== null && record.revision === 0 ? null : record;
 
+/** A pass that outlived what it was started for (sign out, deletion, a local reset): it just ends. */
+class Cancelled extends Error {}
+
 class Stop extends Error {
   constructor(
     readonly status: SyncStatus,
@@ -111,6 +58,11 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
   let override: "local" | "server" | null = null;
   /** Without a storage key the choice lives in memory only. */
   let forceMemory: string | null = null;
+  /**
+   * Bumped whenever what a running pass knows goes stale (sign out, deletion, a local reset). A
+   * pass that finds it changed stores, uploads and remembers nothing more.
+   */
+  let epoch = 0;
 
   const patch = (change: Partial<SyncState>): void => state.set({ ...state.get(), ...change });
 
@@ -135,22 +87,6 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
   const synced = (): void =>
     patch({ status: "synced", lastSyncedAtMs: deps.now(), errorCode: null, conflict: null });
 
-  /** Uploads `save` on top of `base`. A 409 returns the cloud copy that won. */
-  const push = async (
-    uid: string,
-    save: Save,
-    base: number,
-  ): Promise<{ ok: true } | { ok: false; server: ArcadeSaveRecord }> => {
-    const answer = await deps.api.putSave({
-      baseRevision: base,
-      version: adapter.saveVersion,
-      payload: save,
-    });
-    if (answer.status === "conflict") return { ok: false, server: answer.save };
-    await rememberMeta(uid, answer.save.revision, saveDigest(save));
-    return { ok: true };
-  };
-
   /** A choice for two differing saves: the player's override once, else the game's merge. */
   const decide = (local: Save, server: Save): MergeResult<Save> => {
     if (override !== null) {
@@ -162,6 +98,53 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
   };
 
   const pass = async (): Promise<void> => {
+    const born = epoch;
+    /** Throws when the account was left or the device reset since this pass began. */
+    const alive = async (): Promise<void> => {
+      if (epoch !== born) throw new Cancelled();
+      if (deps.auth.paused !== undefined && (await deps.auth.paused().catch(() => false))) {
+        throw new Cancelled();
+      }
+      if (epoch !== born) throw new Cancelled();
+    };
+    /** Replaces the local save with the cloud copy, as it is (`exact`) or as the game's store judges. */
+    const takeCloud = async (save: Save, exact: boolean): Promise<void> => {
+      await alive();
+      await (exact && adapter.adopt !== undefined ? adapter.adopt(save) : adapter.store(save));
+    };
+    const remember = async (uid: string, revision: number, digest: string): Promise<void> => {
+      await alive();
+      await rememberMeta(uid, revision, digest);
+    };
+    /** Uploads `save` on top of `base`. A 409 returns the cloud copy that won. */
+    const push = async (
+      uid: string,
+      save: Save,
+      base: number,
+    ): Promise<{ ok: true } | { ok: false; server: ArcadeSaveRecord }> => {
+      await alive();
+      const answer = await deps.api.putSave({
+        baseRevision: base,
+        version: adapter.saveVersion,
+        payload: save,
+      });
+      if (answer.status === "conflict") return { ok: false, server: answer.save };
+      await remember(uid, answer.save.revision, saveDigest(save));
+      return { ok: true };
+    };
+    /** Two saves the game cannot order: sync waits for the player's choice, play goes on. */
+    const askPlayer = (local: Save, theirs: Save): never => {
+      patch({
+        status: "conflict",
+        errorCode: null,
+        conflict: {
+          localSummary: adapter.summarize?.(local) ?? null,
+          serverSummary: adapter.summarize?.(theirs) ?? null,
+        },
+      });
+      throw new Stop("conflict");
+    };
+
     await deps.auth.token();
     const uid = deps.auth.uid();
     if (uid === null) throw new ApiError(0, "no_session", "Not signed in");
@@ -194,26 +177,31 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
       const checked = adapter.validate(server.payload);
       if (!checked.ok) throw new Stop("error", "server_save_invalid");
       const theirs = checked.value;
-      const digest = saveDigest(local);
+      let digest = saveDigest(local);
       if (meta !== null && meta.revision === server.revision) {
         // The cloud has not moved since we last agreed: only our own changes need to go up.
         if (meta.digest === digest) return;
         // The local save changed. Almost always that is the player's own play and it goes up as it
         // is: a game's merge takes the best of each counter and would undo deliberate decreases
         // (coins spent, a game restarted, an undo). The one change that must not go up is a local
-        // save that is BEHIND the cloud copy (a reset or a fresh install), which would erase the
-        // player's progress. Progress only ever grows, so only then does the merge judge it.
+        // save that is BEHIND the cloud copy (a fresh install), which would erase the player's
+        // progress. Progress only ever grows, so only then does the merge judge it. (A reset made
+        // on purpose drops `meta` through `resetLocal`, so it never gets here.)
         if (
           adapter.progressOf !== undefined &&
           adapter.progressOf(local) < adapter.progressOf(theirs)
         ) {
-          const verdict = merge(local, theirs);
+          // The same verdicts as for a cloud that moved: `ask` waits for the player (and honours
+          // their answer), `server` and `merged` take the cloud's part, `local` goes up.
+          const verdict = decide(local, theirs);
+          if (verdict.choice === "ask") askPlayer(local, theirs);
           if (verdict.choice === "server") {
-            await adapter.store(theirs);
-            await rememberMeta(uid, server.revision, saveDigest(await adapter.load()));
+            await takeCloud(theirs, false);
+            await remember(uid, server.revision, saveDigest(await adapter.load()));
             return;
           }
           if (verdict.choice === "merged") {
+            await alive();
             await adapter.store(verdict.save);
             local = verdict.save;
           }
@@ -223,29 +211,34 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
         server = noCloudCopy(sent.server);
         continue;
       }
-      const decision = decide(local, theirs);
-      if (decision.choice === "ask") {
-        patch({
-          status: "conflict",
-          errorCode: null,
-          conflict: {
-            localSummary: adapter.summarize?.(local) ?? null,
-            serverSummary: adapter.summarize?.(theirs) ?? null,
-          },
-        });
-        throw new Stop("conflict");
+      if (meta !== null && meta.digest === digest) {
+        // The cloud moved, but this device has not changed since it last agreed with it: the cloud
+        // copy is simply newer (another device played, spent coins, resumed a game). Take it as it
+        // is. A merge would take the best of each counter and refund what the other device spent.
+        // The local save is read again, in case play changed it while the cloud was answering.
+        const fresh = await adapter.load();
+        if (saveDigest(fresh) === digest) {
+          if (saveDigest(theirs) !== digest) await takeCloud(theirs, true);
+          await remember(uid, server.revision, saveDigest(await adapter.load()));
+          return;
+        }
+        local = fresh;
+        digest = saveDigest(local);
       }
+      const decision = decide(local, theirs);
+      if (decision.choice === "ask") askPlayer(local, theirs);
       if (decision.choice === "server") {
-        await adapter.store(theirs);
-        await rememberMeta(uid, server.revision, saveDigest(await adapter.load()));
+        await takeCloud(theirs, false);
+        await remember(uid, server.revision, saveDigest(await adapter.load()));
         return;
       }
       if (decision.choice === "merged") {
+        await alive();
         await adapter.store(decision.save);
         local = decision.save;
       } else if (digest === saveDigest(theirs)) {
         // Same content under another revision: just adopt the revision.
-        await rememberMeta(uid, server.revision, digest);
+        await remember(uid, server.revision, digest);
         return;
       }
       const sent = await push(uid, local, server.revision);
@@ -264,6 +257,13 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
       await pass();
       synced();
     } catch (error) {
+      // Left or reset mid-pass: whoever did that has already set the status; a new pass follows.
+      if (error instanceof Cancelled) {
+        if (state.get().status === "syncing") patch({ status: "idle" });
+        return;
+      }
+      // The cloud was switched off while the request was on its way (its error is `cloud_off`).
+      if (await isOff()) return;
       if (error instanceof Stop) {
         if (error.status !== "conflict")
           patch({ status: error.status, errorCode: error.errorCode });
@@ -325,8 +325,23 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
       await writeForce(uid);
       return start();
     },
+    async resetLocal(reset) {
+      if (!deps.configured) return void (await reset());
+      // Before the erase: a crash in between leaves a device without a base, which only merges.
+      epoch += 1;
+      await deps.storage.remove(deps.metaKey).catch(() => undefined);
+      try {
+        await reset();
+      } finally {
+        // After it: a pass that read the old save meanwhile must not leave its base behind.
+        epoch += 1;
+        await deps.storage.remove(deps.metaKey).catch(() => undefined);
+      }
+    },
     async forget() {
       override = null;
+      // A pass still running must not store, upload or remember anything for the account just left.
+      epoch += 1;
       await Promise.all([
         deps.storage.remove(deps.metaKey).catch(() => undefined),
         writeForce(null),

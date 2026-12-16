@@ -140,11 +140,16 @@ export const createAccount = (deps: AccountDeps): AccountService => {
     if (wasPaused) deps.onResumed?.();
   };
 
-  /** Drops the API session first: a token that outlives the player would recreate an empty one. */
+  /**
+   * Pauses first, then drops the API session: while the session is gone but nothing is paused, a
+   * sync that is running (or starts) signs in a new guest on its own and uploads to it. The pause
+   * is what stops the token and every upload; a pass that began before it ends without storing,
+   * uploading or remembering anything (`onLeave` sees to that).
+   */
   const leave = async (wipeLocal: boolean): Promise<void> => {
-    await deps.auth.signOut();
     // Keep the device's progress, but upload nothing and sign in nobody until the player says so.
     await deps.auth.pause();
+    await deps.auth.signOut();
     patch({ paused: true });
     deps.resetProfile();
     setKind(null);

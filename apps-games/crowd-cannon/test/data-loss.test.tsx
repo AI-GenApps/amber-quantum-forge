@@ -97,6 +97,42 @@ describe("bug A: reset progress and the cloud save", () => {
     expect(screenOf(live)).toBe("home");
   });
 
+  it("a device-only reset of a save with coins but no stars restores the coins instead of overwriting the cloud (#54)", async () => {
+    const server = new MiniServer();
+    live = await mountApp(stored({ coins: 54, stars: emptySave().stars }), undefined, {
+      online: fakeAuthBuild(server),
+    });
+    await wait(60);
+    expect(coinsOf(server)).toBe(54);
+    const putsBefore = server.callsTo("PUT", paths.save).length;
+
+    // Equal progress (0 stars on both sides): only the dropped base tells a reset from play.
+    await resetFromSettings(live, false);
+    await wait(80);
+    expect(coinsOf(server)).toBe(54);
+    expect(server.callsTo("PUT", paths.save)).toHaveLength(putsBefore);
+    expect(live.env.services.profile.get().progress.coins).toBe(54);
+  });
+
+  it("coins spent on another device are not refunded when this device changed nothing (#54)", async () => {
+    const server = new MiniServer();
+    live = await mountApp(stored({ coins: 100 }), undefined, { online: fakeAuthBuild(server) });
+    await wait(60);
+    expect(coinsOf(server)).toBe(100);
+    // The other device spends 70 coins and uploads.
+    server.save = {
+      ...(server.save as NonNullable<typeof server.save>),
+      revision: (server.save?.revision ?? 0) + 1,
+      payload: { ...(server.save?.payload as Save), coins: 30 },
+    };
+    await act(async () => {
+      await live?.env.online.resume();
+    });
+    await wait(60);
+    expect(live.env.services.profile.get().progress.coins).toBe(30);
+    expect(coinsOf(server)).toBe(30);
+  });
+
   it("says what a reset does to the cloud save, and only offers the choice when there is one", async () => {
     const server = new MiniServer();
     live = await mountApp(stored({ coins: 54 }), undefined, { online: fakeAuthBuild(server) });
