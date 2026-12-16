@@ -13,6 +13,8 @@ export class MemoryMatchScheduler implements MatchScheduler<unknown>, DeadlineSt
     if (Number.isNaN(Date.parse(ref.dueAt))) {
       throw new RangeError(`MemoryMatchScheduler.upsert: invalid dueAt ${ref.dueAt}`);
     }
+    const existing = this.rows.get(keyOf(ref));
+    if (existing && existing.version > ref.version) return; // never move a version backwards
     this.rows.set(keyOf(ref), { ...ref });
   }
 
@@ -25,9 +27,13 @@ export class MemoryMatchScheduler implements MatchScheduler<unknown>, DeadlineSt
     return row ? { ...row } : null;
   }
 
-  async apply(key: DeadlineKey, next: DeadlineRef | null): Promise<void> {
-    if (next) await this.upsert(null, next);
-    else await this.clear(null, key);
+  async apply(key: DeadlineKey, next: DeadlineRef | null, observedVersion: number): Promise<void> {
+    if (next) {
+      await this.upsert(null, next);
+      return;
+    }
+    const existing = this.rows.get(keyOf(key));
+    if (existing && existing.version <= observedVersion) this.rows.delete(keyOf(key));
   }
 
   async claimOverdue(options: ClaimOptions): Promise<ClaimedDeadline | null> {

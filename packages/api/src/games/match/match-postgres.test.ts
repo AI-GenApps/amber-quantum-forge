@@ -11,6 +11,9 @@ import {
   sql,
 } from "@repo/db";
 import { describe, expect, it } from "vitest";
+import { DrizzleLudoStore } from "../ludo/drizzle-store";
+import { LudoTicketConflictError } from "../ludo/errors";
+import { createTicket } from "../ludo/matchmaking-service";
 import { DrizzleDeadlineStore, DrizzleMatchScheduler } from "./drizzle-scheduler";
 import { DrizzleMatchTelemetry } from "./drizzle-telemetry";
 import { DrizzleMatchMaintenance } from "./maintenance";
@@ -69,6 +72,25 @@ suite("match service adapters on PostgreSQL", () => {
     expect(await store.find(key)).toBeNull();
   });
 
+  it("never moves a deadline's version backwards, on replace or on clear", async () => {
+    const gameId = `g-${suffix()}`;
+    const scheduler = new DrizzleMatchScheduler();
+    const store = new DrizzleDeadlineStore();
+    const key = { gameId, kind: "match" as const, id: "m1" };
+    const at = (offset: number) => new Date(NOW + offset).toISOString();
+    await db.transaction((tx) => scheduler.upsert(tx, { ...key, dueAt: at(3_000), version: 3 }));
+    // A late writer with an older version changes nothing.
+    await store.apply(key, { ...key, dueAt: at(1_000), version: 2 }, 1);
+    expect(await store.find(key)).toEqual({ ...key, dueAt: at(3_000), version: 3 });
+    await store.apply(key, null, 1);
+    expect(await store.find(key)).toEqual({ ...key, dueAt: at(3_000), version: 3 });
+    // The same or a newer version is accepted, and a clear for the observed version removes it.
+    await store.apply(key, { ...key, dueAt: at(4_000), version: 3 }, 3);
+    expect(await store.find(key)).toEqual({ ...key, dueAt: at(4_000), version: 3 });
+    await store.apply(key, null, 3);
+    expect(await store.find(key)).toBeNull();
+  });
+
   it("claims overdue rows once each, oldest first, even when sweepers race", async () => {
     const gameId = `g-${suffix()}`;
     const store = new DrizzleDeadlineStore();
@@ -120,6 +142,17 @@ suite("match service adapters on PostgreSQL", () => {
           where t.tgrelid = 'match_deadlines'::regclass and not t.tgisinternal`,
     );
     expect([...rows]).toEqual([{ name: "match_deadlines_notify", fn: "match_deadline_notify" }]);
+  });
+
+  it("fires the NOTIFY trigger on insert, update and delete", async () => {
+    const rows = await db.execute(
+      sql`select pg_get_triggerdef(t.oid) as def
+          from pg_trigger t
+          where t.tgrelid = 'match_deadlines'::regclass and t.tgname = 'match_deadlines_notify'`,
+    );
+    const definition = String([...rows][0]?.def);
+    expect(definition).toContain("INSERT OR UPDATE OR DELETE");
+    expect(definition).toContain("FOR EACH ROW");
   });
 
   it("claims a nonce once across instances and reclaims it after it expires", async () => {
@@ -273,5 +306,53 @@ suite("Ludo searching-ticket uniqueness (migration 0018)", () => {
         throw rollback;
       }),
     ).rejects.toBe(rollback);
+  });
+});
+
+suite("Ludo one searching ticket per subject (epic 33)", () => {
+  const searching = async (store: DrizzleLudoStore, subject: string) =>
+    store.read("debug", async (state) =>
+      state.matchmakingTickets.filter((t) => t.subject === subject && t.status === "searching"),
+    );
+
+  it("supersedes the player's older searching ticket when another search is created", async () => {
+    const store = new DrizzleLudoStore();
+    const subject = `pg-ticket-${suffix()}`;
+    await createTicket(store, "debug", {
+      subject,
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: `${subject}-a`,
+    });
+    const second = await createTicket(store, "debug", {
+      subject,
+      mode: "classic",
+      seatTarget: 4,
+      idempotencyKey: `${subject}-b`,
+    });
+    const live = await searching(store, subject);
+    expect(live.map((t) => t.ticketId)).toEqual([second.ticket.ticketId]);
+  });
+
+  it("reports two racing creates as a conflict, never as an outage", async () => {
+    const store = new DrizzleLudoStore();
+    const subject = `pg-race-${suffix()}`;
+    const results = await Promise.allSettled(
+      [2, 4].map((seatTarget) =>
+        createTicket(store, "debug", {
+          subject,
+          mode: "classic",
+          seatTarget: seatTarget as 2 | 4,
+          idempotencyKey: `${subject}-${seatTarget}`,
+        }),
+      ),
+    );
+    for (const result of results) {
+      if (result.status === "rejected") {
+        expect(result.reason).toBeInstanceOf(LudoTicketConflictError);
+      }
+    }
+    expect(results.some((result) => result.status === "fulfilled")).toBe(true);
+    expect(await searching(store, subject)).toHaveLength(1);
   });
 });

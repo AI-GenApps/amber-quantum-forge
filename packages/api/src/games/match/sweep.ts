@@ -67,7 +67,7 @@ export async function sweepDeadlines(dependencies: SweepDependencies): Promise<S
         // being claimed again straight away.
         result.unchanged += 1;
       } else {
-        await deadlines.apply(ref, outcome.next);
+        await deadlines.apply(ref, outcome.next, ref.version);
         result.advanced += 1;
       }
       await telemetry.record(null, {
@@ -75,7 +75,7 @@ export async function sweepDeadlines(dependencies: SweepDependencies): Promise<S
         gameId: ref.gameId,
         ...(ref.kind === "match" ? { matchId: ref.id } : {}),
         ...(ref.kind === "ticket" ? { ticketId: ref.id } : {}),
-        subjectKind: "human",
+        subjectKind: outcome.subjectKind ?? "human",
         valueMs: Math.max(0, now - Date.parse(ref.dueAt)),
         meta: { kind: ref.kind },
       });

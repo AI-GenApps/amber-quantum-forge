@@ -23,8 +23,14 @@ export interface ClaimOptions {
 
 export interface DeadlineStore {
   find(key: DeadlineKey): Promise<DeadlineRef | null>;
-  /** Replaces (`ref`) or removes (`null`) the deadline of `key` in its own transaction. */
-  apply(key: DeadlineKey, next: DeadlineRef | null): Promise<void>;
+  /**
+   * Replaces (`ref`) or removes (`null`) the deadline of `key` in its own transaction, after the
+   * game's handler has committed. Handlers write their own deadline in their own transaction, so
+   * this is a safety net for handlers that do not, and it never overrides newer state: a replace
+   * is ignored when the stored version is newer than `ref`'s, and a remove only deletes a row
+   * whose version is not above `observedVersion` (the version the timer fired for).
+   */
+  apply(key: DeadlineKey, next: DeadlineRef | null, observedVersion: number): Promise<void>;
   /**
    * Claims the oldest overdue row by moving its `dueAt` to the lease end, so concurrent sweepers
    * (and a crashed handler) never process or lose it: unless the handler rewrites or clears the

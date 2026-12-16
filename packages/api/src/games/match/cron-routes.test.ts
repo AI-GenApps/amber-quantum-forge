@@ -41,6 +41,22 @@ describe("GET /match/cron/sweep-deadlines", () => {
     expect(h.telemetry.named("cron_advance")[0]).toMatchObject({ valueMs: 120_000, matchId: "a" });
   });
 
+  it("records the subject kind the handler reports and keeps a newer deadline", async () => {
+    const h = harness();
+    h.registry.register({
+      gameId: "fake",
+      async advance(key) {
+        // A command stored a newer deadline while the handler ran.
+        await h.scheduler.upsert(null, ref(key.id, at(90_000), 4));
+        return { next: null, subjectKind: "bot" };
+      },
+    });
+    await h.scheduler.upsert(null, ref("a", at(-60_000)));
+    await get(h, "/match/cron/sweep-deadlines");
+    expect(h.telemetry.named("cron_advance")[0]).toMatchObject({ subjectKind: "bot" });
+    expect(await h.scheduler.find(ref("a", ""))).toEqual(ref("a", at(90_000), 4));
+  });
+
   it("ignores rows of games without a registered adapter", async () => {
     const h = harness();
     h.registry.register(fakeAdapter("fake", { outcome: { next: null } }));

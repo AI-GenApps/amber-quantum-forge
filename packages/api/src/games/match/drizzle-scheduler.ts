@@ -1,4 +1,4 @@
-import { and, asc, db, eq, inArray, lt, matchDeadlines } from "@repo/db";
+import { and, asc, db, eq, inArray, lt, lte, matchDeadlines, sql } from "@repo/db";
 import type { DeadlineKey, DeadlineRef, MatchScheduler } from "@repo/match-core";
 import type { ClaimedDeadline, ClaimOptions, DeadlineStore } from "./deadline-store";
 import { type MatchExecutor, parseInstant } from "./types";
@@ -23,7 +23,11 @@ function keyWhere(key: DeadlineKey) {
   );
 }
 
-/** Writes `match_deadlines` inside the caller's transaction. */
+/**
+ * Writes `match_deadlines` inside the caller's transaction. An upsert never moves a deadline's
+ * version backwards: a write that carries an older version than the stored row is ignored, so a
+ * late writer cannot undo a newer deadline another transaction has already stored.
+ */
 export class DrizzleMatchScheduler implements MatchScheduler<MatchExecutor> {
   async upsert(tx: MatchExecutor, ref: DeadlineRef): Promise<void> {
     const dueAt = parseInstant(ref.dueAt, "DrizzleMatchScheduler.upsert dueAt");
@@ -39,6 +43,7 @@ export class DrizzleMatchScheduler implements MatchScheduler<MatchExecutor> {
       .onConflictDoUpdate({
         target: [matchDeadlines.gameId, matchDeadlines.kind, matchDeadlines.subjectId],
         set: { dueAt, version: ref.version, updatedAt: new Date() },
+        setWhere: sql`excluded."version" >= ${matchDeadlines.version}`,
       });
   }
 
@@ -59,10 +64,16 @@ export class DrizzleDeadlineStore implements DeadlineStore {
     return row ? toRef(row) : null;
   }
 
-  async apply(key: DeadlineKey, next: DeadlineRef | null): Promise<void> {
+  async apply(key: DeadlineKey, next: DeadlineRef | null, observedVersion: number): Promise<void> {
     await this.database.transaction(async (tx) => {
-      if (next) await this.scheduler.upsert(tx, next);
-      else await this.scheduler.clear(tx, key);
+      if (next) {
+        await this.scheduler.upsert(tx, next);
+        return;
+      }
+      // Only remove the row the handler saw: a newer deadline stored since then survives.
+      await tx
+        .delete(matchDeadlines)
+        .where(and(keyWhere(key), lte(matchDeadlines.version, observedVersion)));
     });
   }
 

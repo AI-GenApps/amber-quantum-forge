@@ -3,6 +3,7 @@ import {
   type DeadlineKey,
   parseAdvanceRequest,
   readSignatureHeaders,
+  type SubjectKind,
   verifyRequest,
 } from "@repo/match-core";
 import { Hono } from "hono";
@@ -30,10 +31,6 @@ export function createAdvanceRoute(dependencies: MatchRouteDependencies): Hono {
     }),
     async (c) => {
       const now = nowMs();
-      if (!limiter.take(now)) {
-        c.header("Retry-After", String(limiter.retryAfterSeconds(now)));
-        return c.json({ error: "rate_limited" }, 429);
-      }
       const secret = dependencies.config.hmacSecret;
       if (!secret) return c.json({ error: "advance_unavailable" }, 503);
 
@@ -43,6 +40,11 @@ export function createAdvanceRoute(dependencies: MatchRouteDependencies): Hono {
         nonces: dependencies.nonces,
       });
       if (!verified.ok) return c.json({ error: "invalid_signature", reason: verified.reason }, 401);
+      // Only signed requests spend the budget, so unauthenticated garbage cannot starve the relay.
+      if (!limiter.take(now)) {
+        c.header("Retry-After", String(limiter.retryAfterSeconds(now)));
+        return c.json({ error: "rate_limited" }, 429);
+      }
 
       let body: unknown;
       try {
@@ -64,12 +66,16 @@ export function createAdvanceRoute(dependencies: MatchRouteDependencies): Hono {
       if (current && current.version > request.version) {
         return c.json({ ok: true, status: "stale", next: current }, 200);
       }
+      let subjectKind: SubjectKind = "human";
       try {
         const outcome = await handler.advance(
           { ...key, version: request.version },
           new Date(now).toISOString(),
         );
-        if (outcome.next !== undefined) await dependencies.deadlines.apply(key, outcome.next);
+        subjectKind = outcome.subjectKind ?? "human";
+        if (outcome.next !== undefined) {
+          await dependencies.deadlines.apply(key, outcome.next, request.version);
+        }
       } catch (error) {
         console.error(
           JSON.stringify({
@@ -87,7 +93,7 @@ export function createAdvanceRoute(dependencies: MatchRouteDependencies): Hono {
         gameId: request.gameId,
         ...(key.kind === "match" ? { matchId: key.id } : {}),
         ...(key.kind === "ticket" ? { ticketId: key.id } : {}),
-        subjectKind: "human",
+        subjectKind,
         ...(current ? { valueMs: Math.max(0, now - Date.parse(current.dueAt)) } : {}),
         meta: { kind: key.kind },
       });

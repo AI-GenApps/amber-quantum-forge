@@ -16,6 +16,7 @@ import {
 } from "@repo/db";
 import type { LudoEnvironment } from "./contracts";
 import { selectSeatedMatchIds } from "./drizzle-seated-matches";
+import { isSearchingSubjectViolation, LudoTicketConflictError } from "./errors";
 import {
   LUDO_STATE_SCHEMA_VERSION,
   LUDO_STORE_APP_ID,
@@ -688,9 +689,15 @@ async function syncTickets(
       // `(subject, idempotencyKey)`, so a concurrent retry of the same
       // create may have inserted it first and its inline pairing may
       // already have marked it `matched`: insert-only, never reset it.
-      await transaction.insert(ludoMatchmakingTickets).values(values).onConflictDoNothing({
-        target,
-      });
+      try {
+        await transaction.insert(ludoMatchmakingTickets).values(values).onConflictDoNothing({
+          target,
+        });
+      } catch (error) {
+        // Two creates for one subject raced; the unique index lets one win (a conflict, not an outage).
+        if (isSearchingSubjectViolation(error)) throw new LudoTicketConflictError();
+        throw error;
+      }
       continue;
     }
     await transaction

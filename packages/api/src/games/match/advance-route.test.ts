@@ -50,21 +50,66 @@ describe("POST /internal/advance", () => {
     expect((await res.json()).next).toEqual(ref);
   });
 
-  it("is idempotent: the same version twice (fresh nonces) gives the same answer", async () => {
+  it("is idempotent: a repeat for the same version is dropped once the deadline moved on", async () => {
     const h = harness();
-    let state = 0;
+    const adapter = fakeAdapter("fake", {
+      outcome: { next: { gameId: "fake", kind: "match", id: "m1", dueAt: DUE, version: 2 } },
+    });
+    h.registry.register(adapter);
+    await h.scheduler.upsert(null, {
+      gameId: "fake",
+      kind: "match",
+      id: "m1",
+      dueAt: DUE,
+      version: 1,
+    });
+    const first = await post(h, await h.signedAdvance(advanceBody({ version: 1 })));
+    expect(await first.json()).toMatchObject({ status: "advanced", next: { version: 2 } });
+    const second = await post(h, await h.signedAdvance(advanceBody({ version: 1 })));
+    expect(await second.json()).toMatchObject({ ok: true, status: "stale", next: { version: 2 } });
+    expect(adapter.calls).toHaveLength(1);
+    expect(h.scheduler.all()).toHaveLength(1);
+  });
+
+  it("keeps a newer deadline written after the handler committed (replace)", async () => {
+    const h = harness();
+    const key = { gameId: "fake", kind: "match" as const, id: "m1" };
     h.registry.register(
       fakeAdapter("fake", {
         outcome: () => {
-          state = 1; // applying twice must not change anything further
+          // A player command lands before the route stores the handler's answer.
+          void h.scheduler.upsert(null, { ...key, dueAt: DUE, version: 3 });
+          return { next: { ...key, dueAt: DUE, version: 2 } };
+        },
+      }),
+    );
+    await h.scheduler.upsert(null, { ...key, dueAt: DUE, version: 1 });
+    const res = await post(h, await h.signedAdvance(advanceBody({ version: 1 })));
+    expect(res.status).toBe(200);
+    expect(h.scheduler.all()).toEqual([{ ...key, dueAt: DUE, version: 3 }]);
+  });
+
+  it("keeps a newer deadline written after the handler committed (clear)", async () => {
+    const h = harness();
+    const key = { gameId: "fake", kind: "match" as const, id: "m1" };
+    h.registry.register(
+      fakeAdapter("fake", {
+        outcome: () => {
+          void h.scheduler.upsert(null, { ...key, dueAt: DUE, version: 3 });
           return { next: null };
         },
       }),
     );
-    const first = await (await post(h, await h.signedAdvance(advanceBody()))).json();
-    const second = await (await post(h, await h.signedAdvance(advanceBody()))).json();
-    expect(second).toEqual(first);
-    expect(state).toBe(1);
+    await h.scheduler.upsert(null, { ...key, dueAt: DUE, version: 1 });
+    await post(h, await h.signedAdvance(advanceBody({ version: 1 })));
+    expect(h.scheduler.all()).toEqual([{ ...key, dueAt: DUE, version: 3 }]);
+  });
+
+  it("records the subject kind the handler reports", async () => {
+    const h = harness();
+    h.registry.register(fakeAdapter("fake", { outcome: { next: null, subjectKind: "bot" } }));
+    await post(h, await h.signedAdvance(advanceBody()));
+    expect(h.telemetry.named("relay_advance")[0]).toMatchObject({ subjectKind: "bot" });
   });
 
   it("drops a timer for a version older than the stored deadline", async () => {
@@ -174,6 +219,24 @@ describe("POST /internal/advance", () => {
     const limited = await post(h, await h.signedAdvance(advanceBody()));
     expect(limited.status).toBe(429);
     expect(limited.headers.get("Retry-After")).toBeTruthy();
+  });
+
+  it("does not let unsigned requests use up the rate limit", async () => {
+    const h = harness({ advanceRateLimitPerMinute: 2 });
+    h.registry.register(fakeAdapter());
+    for (let i = 0; i < 5; i++) {
+      const garbage = await post(
+        h,
+        new Request("http://localhost/internal/advance", {
+          method: "POST",
+          body: JSON.stringify(advanceBody()),
+        }),
+      );
+      expect(garbage.status).toBe(401);
+    }
+    expect((await post(h, await h.signedAdvance(advanceBody()))).status).toBe(200);
+    expect((await post(h, await h.signedAdvance(advanceBody()))).status).toBe(200);
+    expect((await post(h, await h.signedAdvance(advanceBody()))).status).toBe(429);
   });
 
   it("rejects an oversized body", async () => {

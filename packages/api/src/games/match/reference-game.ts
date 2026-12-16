@@ -205,7 +205,7 @@ export class ReferenceGame<Tx> implements MatchGameAdapter {
       const ticket = await this.deps.store.findSearchingTicket(tx, this.gameId, subject);
       if (!ticket) return null;
       const locked = await this.deps.store.getTicket(tx, ticket.id, true);
-      if (!locked || locked.status !== "searching") return null;
+      if (locked?.status !== "searching") return null;
       await this.deps.store.setTicketStatus(tx, ticket.id, "cancelled");
       await this.deps.scheduler.clear(tx, this.ticketKey(ticket.id));
       await this.deps.telemetry.record(tx, {
@@ -588,7 +588,7 @@ export class ReferenceGame<Tx> implements MatchGameAdapter {
     let pairedMatches: string[] = [];
     const result = await this.deps.store.transact(async (tx): Promise<AdvanceResult> => {
       const ticket = await this.deps.store.getTicket(tx, id, true);
-      if (!ticket || ticket.status !== "searching") {
+      if (ticket?.status !== "searching") {
         await this.deps.scheduler.clear(tx, this.ticketKey(id));
         return { next: null };
       }
@@ -607,7 +607,7 @@ export class ReferenceGame<Tx> implements MatchGameAdapter {
       // Any wake-up is a chance to pair (rating windows widen with waiting time).
       pairedMatches = await this.pairSearching(tx, now);
       const current = await this.deps.store.getTicket(tx, id, false);
-      if (!current || current.status !== "searching") return { next: null };
+      if (current?.status !== "searching") return { next: null };
       const decision = botFillDecision(this.coreTicket(ticket), this.config.botFill, now);
       if (decision.fill) {
         startedMatch = await this.createMatch(tx, [ticket], now);
@@ -626,7 +626,7 @@ export class ReferenceGame<Tx> implements MatchGameAdapter {
     const outcome = await this.deps.store.transact(async (tx) => {
       const found = await this.deps.store.getSession(tx, this.gameId, matchId, true);
       const key: DeadlineKey = { gameId: this.gameId, kind: "match", id: matchId };
-      if (!found || found.status !== "active") {
+      if (found?.status !== "active") {
         await this.deps.scheduler.clear(tx, key);
         return { result: { next: null } as AdvanceResult, changed: false, version: 0 };
       }
@@ -652,6 +652,7 @@ export class ReferenceGame<Tx> implements MatchGameAdapter {
       }
       const result: AdvanceResult = {
         next: session.status === "active" ? this.matchRef(session) : null,
+        subjectKind: seat.isBot || seat.botTakeover ? "bot" : "human",
       };
       return { result, changed: true, version: session.version };
     });

@@ -47,6 +47,9 @@ on:
       - "packages/api/src/games/solitaire/**"
       - "packages/db/src/schema-solitaire.ts"
       - "packages/db/migrations/**"
+      - "packages/db/scripts/**"
+      - "packages/api/src/games/match/**"
+      - "packages/match-core/**"
       - "apps/web/app/api/chess/**"
       - "apps/web/app/arcade/**"
       - "bun.lock"
@@ -98,6 +101,9 @@ on:
       - "packages/api/src/games/solitaire/**"
       - "packages/db/src/schema-solitaire.ts"
       - "packages/db/migrations/**"
+      - "packages/db/scripts/**"
+      - "packages/api/src/games/match/**"
+      - "packages/match-core/**"
       - "apps/web/app/api/chess/**"
       - "apps/web/app/arcade/**"
       - "bun.lock"
@@ -182,6 +188,10 @@ jobs:
       # Applies the committed migrations (including the chess tables) to the throwaway CI database only.
       - name: Apply migrations to the CI database
         run: bun run --cwd packages/db db:migrate
+      # Epic 33: a scratch database at 0017 with duplicate searching Ludo tickets is migrated to
+      # 0018; the check asserts the dedupe, the partial unique index and the NOTIFY trigger.
+      - name: Verify the 0017 to 0018 upgrade path
+        run: bun run --cwd packages/db db:verify-match-upgrade
       - name: Typecheck API
         run: bun run --filter @repo/api typecheck
       - name: Chess core tests

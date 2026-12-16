@@ -60,7 +60,7 @@ async function fire(env: ReferenceEnv, key: DeadlineKey): Promise<void> {
     { ...key, version: row.version },
     new Date(env.now()).toISOString(),
   );
-  if (outcome.next !== undefined) await env.deadlines.apply(key, outcome.next);
+  if (outcome.next !== undefined) await env.deadlines.apply(key, outcome.next, row.version);
 }
 
 const matchKey = (env: ReferenceEnv, id: string): DeadlineKey => ({

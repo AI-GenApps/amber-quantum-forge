@@ -136,7 +136,10 @@ CREATE INDEX "match_telemetry_event_created_idx" ON "match_telemetry" USING btre
 CREATE UNIQUE INDEX "match_tickets_searching_subject_unique" ON "match_tickets" USING btree ("game_id","subject") WHERE "status" = 'searching';--> statement-breakpoint
 CREATE INDEX "match_tickets_queue_idx" ON "match_tickets" USING btree ("game_id","queue_key","status","created_at");--> statement-breakpoint
 -- Hand-written: before the partial unique index below can exist, collapse players who already
--- have several searching Ludo tickets (the double-tap race) down to their newest one.
+-- have several searching Ludo tickets down to their newest one. createTicket applies the same
+-- rule to a new search (it supersedes the player's other searching tickets), so an older ticket
+-- cancelled here is what that code would have cancelled as well. Cancelling a searching ticket
+-- never refunds anything: coin stakes are taken when a match forms, not when a ticket queues.
 UPDATE "ludo_matchmaking_tickets" AS t SET "status" = 'cancelled'
 WHERE t."status" = 'searching' AND EXISTS (
 	SELECT 1 FROM "ludo_matchmaking_tickets" AS n
@@ -145,13 +148,19 @@ WHERE t."status" = 'searching' AND EXISTS (
 );--> statement-breakpoint
 CREATE UNIQUE INDEX "ludo_matchmaking_tickets_searching_subject_unique" ON "ludo_matchmaking_tickets" USING btree ("environment","subject") WHERE "status" = 'searching';
 --> statement-breakpoint
--- Hand-written: wakes the relay scheduler (LISTEN match_deadline) whenever a deadline row is written.
--- Payload is game_id || ':' || subject_id; the relay re-reads the row(s) for that pair.
+-- Hand-written: wakes the relay scheduler (LISTEN match_deadline) whenever a deadline row is
+-- written or removed. Payload is game_id || ':' || kind || ':' || subject_id (game_id and kind
+-- contain no colon, so the subject id is everything after the second one); the relay re-reads the row
+-- for that key, and a missing row means the timer was cleared and is dropped.
 CREATE OR REPLACE FUNCTION "match_deadline_notify"() RETURNS trigger AS $$
 BEGIN
-	PERFORM pg_notify('match_deadline', NEW."game_id" || ':' || NEW."subject_id");
+	IF TG_OP = 'DELETE' THEN
+		PERFORM pg_notify('match_deadline', OLD."game_id" || ':' || OLD."kind" || ':' || OLD."subject_id");
+	ELSE
+		PERFORM pg_notify('match_deadline', NEW."game_id" || ':' || NEW."kind" || ':' || NEW."subject_id");
+	END IF;
 	RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;--> statement-breakpoint
-CREATE TRIGGER "match_deadlines_notify" AFTER INSERT OR UPDATE ON "match_deadlines"
+CREATE TRIGGER "match_deadlines_notify" AFTER INSERT OR UPDATE OR DELETE ON "match_deadlines"
 FOR EACH ROW EXECUTE FUNCTION "match_deadline_notify"();

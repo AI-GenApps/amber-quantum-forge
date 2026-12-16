@@ -55,7 +55,15 @@ Tables:
 
 `0018_match_service.sql` adds `match_deadlines`, `match_telemetry`, `relay_heartbeats`, `match_request_nonces` and the generic `match_*` game tables. It is hand-extended after generation, so keep these parts when regenerating:
 
-- Before the partial unique index `ludo_matchmaking_tickets_searching_subject_unique` exists, the migration cancels all but each player's newest `searching` Ludo ticket (otherwise the index cannot be created).
-- A trigger on `match_deadlines` calls `pg_notify('match_deadline', game_id || ':' || subject_id)` on every insert and update; the relay scheduler listens on that channel.
+- Before the partial unique index `ludo_matchmaking_tickets_searching_subject_unique` exists, the migration cancels all but each player's newest `searching` Ludo ticket, whatever its mode or coin tier (otherwise the index cannot be created). Ludo's `createTicket` applies the same rule to new searches.
+- A trigger on `match_deadlines` calls `pg_notify('match_deadline', game_id || ':' || kind || ':' || subject_id)` on every insert, update and delete (the old row is used on delete, so the relay drops a cleared timer); the relay scheduler listens on that channel.
+
+### How migration 0018 is verified
+
+- Fresh database: every `db:migrate` run in CI applies 0000 to 0018 to an empty `postgres:16.15` database (the chess, arcade and solitaire API jobs in `.github/workflows/web-games-ci.yml`), and `match-postgres.test.ts` then runs against it.
+- Database at 0017: the chess API job also runs `bun run --cwd packages/db db:verify-match-upgrade` (`packages/db/scripts/verify-match-upgrade.ts`). It creates a scratch database, migrates it to 0017 using a journal cut at that entry, inserts duplicate searching Ludo tickets, applies 0018 with the real migrations folder, and asserts that only each player's newest searching ticket stays `searching`, other statuses are untouched, a further duplicate is rejected by the partial unique index, and the NOTIFY trigger is defined for insert, update and delete (`match-postgres.test.ts` checks the same definition; the PGlite run below observed the payloads). Run it locally against any throwaway PostgreSQL server with `DATABASE_URL` set (it never touches the database named in the URL).
+- Local, without PostgreSQL: the same sequence (fresh apply to 0017, seed duplicates, apply 0018, check the dedupe result, index, and the three NOTIFY payloads) was run once against PGlite 0.2.17 (PostgreSQL 16 compiled to WASM) while preparing this change. That is a convenience check, not a CI gate.
+
+Ludo after 0018: a player can hold one `searching` ticket. Creating a ticket for a different mode, seat count or coin tier cancels the older searching ticket in the same transaction (a searching ticket holds no stake, so nothing is refunded), and a race between two creates answers 409 `ludo_ticket_conflict` instead of an outage.
 
 Apply it like any other migration (`bun run --cwd packages/db db:migrate`) before deploying API code that registers match adapters. No game registers a match adapter yet, so the sweep does nothing until one does; only the daily prune cron touches the new tables and answers 500 (harmless) until the migration is applied.
