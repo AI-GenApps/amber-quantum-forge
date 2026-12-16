@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { createKeyedWindowLimiter } from "../match/rate-limit";
-import { harness, NO_BOTS } from "./test-helpers";
+import { BOT_AFTER_20S, harness, NO_BOTS } from "./test-helpers";
 
 /// Per-player caps, the create rate limit and idempotent creates (epic 33, milestone 4).
 
 const CONTROL = { baseSeconds: 180, incrementSeconds: 2 };
 const room = { ...CONTROL, rated: false, hostColor: "random" as const };
+const KEY = "retry-key-0001";
 
 describe("active match cap", () => {
   it("refuses a second quick match while one is running, naming the running one", async () => {
@@ -40,6 +41,17 @@ describe("active match cap", () => {
     expect(paired.status).toBe("matched");
     // Second slot is free for alice and bob (one quick match each so far).
     expect((await h.service.createTicket("alice", { ...CONTROL, rated: false })).status).toBe(
+      "waiting",
+    );
+  });
+
+  it("counts only live matches: one whose first-move window ran out frees the slot", async () => {
+    const h = harness({ botFillPolicy: NO_BOTS });
+    await h.service.createTicket("alice", { ...CONTROL, rated: true });
+    await h.service.createTicket("bob", { ...CONTROL, rated: true });
+    // Nobody moved and nobody read the match, so no sweep or read has ended it yet.
+    h.clock.now += 61_000;
+    expect((await h.service.createTicket("alice", { ...CONTROL, rated: true })).status).toBe(
       "waiting",
     );
   });
@@ -116,6 +128,45 @@ describe("create rate limit", () => {
   });
 });
 
+describe("a replay while the rate budget is spent", () => {
+  it("returns the first ticket instead of 429", async () => {
+    const h = harness({
+      botFillPolicy: NO_BOTS,
+      createLimiter: createKeyedWindowLimiter(2, 60_000),
+    });
+    const input = { ...CONTROL, rated: true, idempotencyKey: KEY };
+    const first = await h.service.createTicket("alice", input);
+    await h.service.createTicket("alice", { ...CONTROL, rated: true });
+    await expect(
+      h.service.createTicket("alice", { ...CONTROL, rated: true }),
+    ).rejects.toMatchObject({ code: "chess_rate_limited" });
+    expect((await h.service.createTicket("alice", input)).id).toBe(first.id);
+  });
+
+  it("returns the first room instead of 429", async () => {
+    const h = harness({
+      limits: { activeQuickMatches: 1, openRooms: 100 },
+      createLimiter: createKeyedWindowLimiter(2, 60_000),
+    });
+    const input = { ...room, idempotencyKey: KEY };
+    const first = await h.service.createRoom("alice", input);
+    await h.service.createRoom("alice", room);
+    await expect(h.service.createRoom("alice", room)).rejects.toMatchObject({
+      code: "chess_rate_limited",
+    });
+    expect((await h.service.createRoom("alice", input)).code).toBe(first.code);
+  });
+
+  it("does not pair or bot-fill a replayed ticket that has outlived its TTL", async () => {
+    const h = harness({ botFillPolicy: BOT_AFTER_20S });
+    const input = { ...CONTROL, rated: false, idempotencyKey: KEY };
+    const first = await h.service.createTicket("alice", input);
+    h.clock.now += 130_000;
+    const replay = await h.service.createTicket("alice", input);
+    expect(replay).toMatchObject({ id: first.id, status: "expired", matchId: null });
+  });
+});
+
 describe("keyed window limiter", () => {
   it("counts per key and resets after the window", () => {
     const limiter = createKeyedWindowLimiter(2, 1_000);
@@ -138,8 +189,6 @@ describe("keyed window limiter", () => {
 });
 
 describe("idempotent creates", () => {
-  const KEY = "retry-key-0001";
-
   it("returns the same ticket for a repeated key without making another", async () => {
     const h = harness({ botFillPolicy: NO_BOTS });
     const input = { ...CONTROL, rated: true, idempotencyKey: KEY };

@@ -2,7 +2,7 @@ import { randomInt, randomUUID } from "node:crypto";
 import type { BotFillPolicy, DeadlineKey } from "@repo/match-core";
 import { createKeyedWindowLimiter, type KeyedWindowLimiter } from "../match/rate-limit";
 import { applyBotMove, applyDue, type BotChooser, defaultBotChooser } from "./bot-play";
-import { botSeatUid, hasBot, seatPublicId } from "./bot-seat";
+import { hasBot, seatPublicId } from "./bot-seat";
 import { applyMoveClock } from "./clock";
 import {
   CHAT_PHRASES,
@@ -24,10 +24,12 @@ import {
   DELETED_PLAYER_UID_PREFIX,
   MAX_CHAT_PER_PLAYER,
 } from "./contracts";
-import { chessBotFillPolicy } from "./deadlines";
+import { makeCreateGuard } from "./create-guard";
+import { botMoveDueMs, chessBotFillPolicy } from "./deadlines";
 import { ChessError } from "./errors";
 import { colorOf, colorToMove, otherColor, parseUci, plyOf, replay } from "./game-ops";
 import {
+  type CreateGuard,
   cancelWaitingTicket,
   createRoom,
   createTicket,
@@ -315,18 +317,14 @@ export class ChessService {
 
   // ---- rooms -------------------------------------------------------------
 
-  /** 429 when `uid` created too many tickets or rooms in the last minute. */
-  private enforceCreateRate(kind: "ticket" | "room", uid: string): void {
-    const key = `${kind}:${uid}`;
-    const nowMs = this.now();
-    if (this.createLimiter.take(key, nowMs)) return;
-    const retryAfterSeconds = this.createLimiter.retryAfterSeconds(key, nowMs);
-    throw new ChessError(
-      429,
-      "chess_rate_limited",
-      `Too many ${kind}s created; try again in ${retryAfterSeconds} s`,
-      { retryAfterSeconds },
-    );
+  private createGuard(kind: "ticket" | "room", uid: string): CreateGuard {
+    return makeCreateGuard({
+      kind,
+      uid,
+      limiter: this.createLimiter,
+      now: this.now,
+      settle: (tx, ctx, match) => applyDue(tx, ctx, match, this.choose),
+    });
   }
 
   /** Runs a create; a request that lost the idempotency-key race runs again and finds the winner. */
@@ -348,14 +346,21 @@ export class ChessService {
       idempotencyKey?: string | null;
     },
   ): Promise<ChessRoomWire> {
-    this.enforceCreateRate("room", uid);
     const full = { ...input, idempotencyKey: input.idempotencyKey ?? null };
     return this.createOnce(() =>
       this.run(async (tx, ctx) =>
         roomToWire(
           tx,
           ctx,
-          await createRoom(tx, ctx, this.lobby, uid, full, this.limits),
+          await createRoom(
+            tx,
+            ctx,
+            this.lobby,
+            uid,
+            full,
+            this.limits,
+            this.createGuard("room", uid),
+          ),
           this.inviteBaseUrl,
         ),
       ),
@@ -419,11 +424,13 @@ export class ChessService {
       idempotencyKey?: string | null;
     },
   ): Promise<ChessTicketWire> {
-    this.enforceCreateRate("ticket", uid);
     const full = { ...input, idempotencyKey: input.idempotencyKey ?? null };
     return this.createOnce(() =>
       this.run(async (tx, ctx) => {
-        const created = await createTicket(tx, ctx, this.lobby, uid, full, this.limits);
+        const guard = this.createGuard("ticket", uid);
+        const stored = await createTicket(tx, ctx, this.lobby, uid, full, this.limits, guard);
+        // A replay may return a ticket that has outlived its TTL: it expires, it is not paired.
+        const created = await expireTicketIfDue(tx, ctx, stored);
         const { ticket } = await pairOrFill(tx, ctx, this.lobby, created, this.botFillPolicy);
         return ticketToWire(ticket, ctx.now.getTime());
       }),
@@ -704,7 +711,8 @@ export class ChessService {
     const id = this.lobby.newId();
     const botColor = old.botColor ? otherColor(old.botColor) : null;
     const humanUid = old.botColor === "white" ? old.blackUid : old.whiteUid;
-    const botUid = botColor ? botSeatUid(id, botColor) : null;
+    // The bot keeps its uid (and persona) across rematches, as a person's uid never changes.
+    const botUid = old.botColor === "white" ? old.whiteUid : old.botColor ? old.blackUid : null;
     const next = await startMatch(tx, ctx, {
       id,
       whiteUid: botUid && botColor === "white" ? botUid : botColor ? humanUid : old.blackUid,
@@ -769,6 +777,19 @@ export class ChessService {
       const color = match ? colorOf(match, uid) : null;
       if (!color) return null;
       return { sub: seatPublicId(matchId, color), seat: color === "white" ? 0 : 1 };
+    });
+  }
+
+  /**
+   * Server-side only (never on the wire): the match's bot seat and when its reply is due, or
+   * `null` for a match with no bot. The realtime hub uses it to show the bot seat as present and
+   * to apply the reply on time without the relay.
+   */
+  botSeatOf(matchId: string): Promise<{ color: ChessColor; dueAtMs: number | null } | null> {
+    return this.run(async (tx) => {
+      const match = await tx.getMatch(matchId);
+      if (!match?.botColor) return null;
+      return { color: match.botColor, dueAtMs: botMoveDueMs(match) };
     });
   }
 }

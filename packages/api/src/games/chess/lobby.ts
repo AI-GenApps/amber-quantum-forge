@@ -46,6 +46,14 @@ export class IdempotencyRaceError extends Error {
   }
 }
 
+/** What a create asks of its caller once it is known not to be a replay of an earlier create. */
+export interface CreateGuard {
+  /** Charges the create to the player's rate budget; throws 429 when it is spent. */
+  admit(): void;
+  /** Brings the player's running matches up to now (bot replies, timeouts) so the caps count live ones. */
+  settleActive(tx: ChessTx, ctx: OpCtx, uid: string): Promise<void>;
+}
+
 export const createRoom = async (
   tx: ChessTx,
   ctx: OpCtx,
@@ -57,11 +65,17 @@ export const createRoom = async (
     idempotencyKey: string | null;
   },
   limits: ChessLimits,
+  guard: CreateGuard,
 ): Promise<ChessRoomRecord> => {
+  // A replay returns the first room before anything is charged or capped.
   if (input.idempotencyKey) {
     const existing = await tx.findRoomByIdempotencyKey(hostUid, input.idempotencyKey);
     if (existing) return existing;
   }
+  guard.admit();
+  // The player's row serialises their concurrent creates, so the cap below cannot be raced.
+  await ensurePlayer(tx, ctx, hostUid);
+  await tx.getPlayerForUpdate(hostUid);
   const open = (await tx.listOpenRoomsFor(hostUid)).filter(
     (room) => room.expiresAt.getTime() > ctx.now.getTime(),
   );
@@ -72,7 +86,6 @@ export const createRoom = async (
       `You can have at most ${limits.openRooms} open rooms; cancel one first`,
     );
   }
-  await ensurePlayer(tx, ctx, hostUid);
   for (let attempt = 0; attempt < 8; attempt++) {
     const code = newRoomCode(env.random);
     if (await tx.getRoom(code)) continue;
@@ -167,11 +180,19 @@ export const createTicket = async (
   uid: string,
   input: ChessTimeControl & { rated: boolean; idempotencyKey: string | null },
   limits: ChessLimits,
+  guard: CreateGuard,
 ): Promise<ChessTicketRecord> => {
+  // A replay returns the first ticket before anything is charged or capped.
   if (input.idempotencyKey) {
     const existing = await tx.findTicketByIdempotencyKey(uid, input.idempotencyKey);
     if (existing) return existing;
   }
+  guard.admit();
+  // Matches first (their locks come before a player's, as when a match ends), then the player's
+  // row, which serialises their concurrent creates so the cap below cannot be raced.
+  await guard.settleActive(tx, ctx, uid);
+  const ensured = await ensurePlayer(tx, ctx, uid);
+  const player = (await tx.getPlayerForUpdate(uid)) ?? ensured;
   const running = (await tx.listActiveMatchesFor(uid, 20)).filter(
     (match) => match.origin === "quickmatch",
   );
@@ -183,7 +204,6 @@ export const createTicket = async (
       { matchId: running[0]?.id ?? null },
     );
   }
-  const player = await ensurePlayer(tx, ctx, uid);
   for (const stale of await tx.listWaitingTicketsFor(uid)) {
     await cancelWaitingTicket(tx, ctx, stale);
   }
@@ -300,7 +320,12 @@ const fillWithBot = async (
     incrementSeconds: ticket.incrementSeconds,
     rated: false,
     origin: "quickmatch",
-    bot: { color: botColor, persona: botPersonaFor(matchId, botColor, human) },
+    bot: {
+      color: botColor,
+      persona: await botPersonaFor(matchId, botColor, human, (name) =>
+        tx.isNicknameTaken(name, botUid),
+      ),
+    },
   });
   queueTelemetry(ctx, {
     event: "bot_filled",

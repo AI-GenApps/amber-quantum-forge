@@ -97,6 +97,9 @@ export const chessMatches = pgTable(
       "chess_matches_bot_color_check",
       sql`"bot_color" IS NULL OR "bot_color" IN ('white', 'black')`,
     ),
+    // A bot seat always has its persona (and a persona only a bot seat): the server never has to
+    // invent a player row for a seat without one.
+    check("chess_matches_bot_persona_check", sql`("bot_color" IS NULL) = ("bot_persona" IS NULL)`),
     check(
       "chess_matches_result_check",
       sql`"result" IS NULL OR "result" IN ('1-0', '0-1', '1/2-1/2')`,

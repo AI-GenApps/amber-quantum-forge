@@ -3291,6 +3291,10 @@
           "name": "chess_matches_bot_color_check",
           "value": "\"bot_color\" IS NULL OR \"bot_color\" IN ('white', 'black')"
         },
+        "chess_matches_bot_persona_check": {
+          "name": "chess_matches_bot_persona_check",
+          "value": "(\"bot_color\" IS NULL) = (\"bot_persona\" IS NULL)"
+        },
         "chess_matches_result_check": {
           "name": "chess_matches_result_check",
           "value": "\"result\" IS NULL OR \"result\" IN ('1-0', '0-1', '1/2-1/2')"

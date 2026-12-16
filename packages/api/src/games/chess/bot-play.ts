@@ -8,9 +8,10 @@ import type { ChessTx } from "./store";
 
 /// The server bot playing its seat (epic 33, `bot-policy.md`). No process runs between requests,
 /// so a bot's reply is applied by whatever reaches the match once it is due: the relay timer or
-/// the deadline cron (`advance`), or any read or command (`applyDue`). The reply is stamped at its
-/// due instant, not at the later moment it was noticed, so its clock charge and event time are
-/// the think time the persona sampled.
+/// the deadline cron (`advance`), or any read or command (`applyDue`). The bot is charged the
+/// think time the persona sampled (its clock is settled against the due instant), but the move
+/// itself, and so the start of the human's turn and clock, is stamped when it is applied: a
+/// reply noticed late never costs the human the delay in noticing it.
 
 /** Picks a bot's move for a position. Injected so tests control strength and timing. */
 export type BotChooser = (request: BotMoveRequest) => Pick<BotMoveResult, "uci">;
@@ -32,9 +33,6 @@ export const applyBotMove = async (
   if (due === null || due > ctx.now.getTime()) return false;
   const color = match.botColor as ChessColor;
   const botUid = botUidOf(match);
-  // Everything the reply writes happens "at" the due instant (events and clocks agree).
-  const at: OpCtx = { ...ctx, now: new Date(due) };
-
   const ply = plyOf(match);
   const game = replay(match);
   const chosen = choose({
@@ -53,6 +51,7 @@ export const applyBotMove = async (
       mover: color === "white" ? match.whiteMs : match.blackMs,
       turnStartedAt: match.turnStartedAt.getTime(),
     },
+    // The bot is charged its think time only (up to `due`), never the delay in applying the move.
     due,
   );
   // The think time is capped well below the bot's clock, so this never flags it.
@@ -63,10 +62,10 @@ export const applyBotMove = async (
   // A person's pending draw offer is answered by declining it, as a person who plays on would.
   if (match.drawOfferBy && match.drawOfferBy !== botUid) {
     match.drawOfferBy = null;
-    await emit(tx, at, match, { type: "draw_declined", actorUid: botUid, payload: { by: color } });
-    await persist(tx, at, match);
+    await emit(tx, ctx, match, { type: "draw_declined", actorUid: botUid, payload: { by: color } });
+    await persist(tx, ctx, match);
   }
-  await commitMove(tx, at, match, {
+  await commitMove(tx, ctx, match, {
     uid: botUid,
     color,
     uci: chosen.uci,

@@ -17,6 +17,7 @@ Status: planned (2026-12-16)
 ## Owner actions before go-live
 
 - [ ] Apply migrations `0018_match_service.sql` and `0019_ludo_persona.sql` to production (after `0017`), before deploying the milestone 3 API.
+- [ ] Apply migration `0020_chess_match_service.sql` (chess `bot_color`/`bot_persona` and `idempotency_key` columns, the partial unique idempotency indexes and the bot checks) after `0019` and before deploying the milestone 4 API: every chess read and write selects the new columns and fails without it.
 - [ ] Provision the VPS: Docker, DNS `relay.zyberstudio.com`, TLS (Caddy in the compose file), firewall 443 only.
 - [ ] Create the relay Postgres role and set secrets (see `docs-internal/setup/02-env-vars.md`).
 - [ ] Set `MATCH_RELAY_*` on Vercel, then flip the flags per the runbook.

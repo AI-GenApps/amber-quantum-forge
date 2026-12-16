@@ -4,6 +4,7 @@ import type { ChessMatchWire } from "./contracts";
 import { chessMatchDeadline } from "./deadlines";
 import { newCtx, startMatch } from "./match-ops";
 import { BOT_AFTER_20S, harness, NO_BOTS, T0 } from "./test-helpers";
+import { isValidUsername } from "./username";
 
 /// Bot fill, the bot's play and what a client may learn about it (epic 33 bot policy).
 
@@ -112,7 +113,9 @@ describe("what a client sees of the bot", () => {
     expect(leakage(match)).toEqual([]);
     expect(match.black.nickname.length).toBeGreaterThan(0);
     expect(match.black.uid).not.toMatch(/^bot:/);
-    expect(match.black.uid).toMatch(/^[0-9a-f]{28}$/);
+    // The seat uid has the shape of a Firebase uid (28 base62 characters), not a hex digest.
+    expect(match.black.uid).toMatch(/^[A-Za-z0-9]{28}$/);
+    expect(match.black.uid).not.toMatch(/^[0-9a-f]{28}$/);
     expect(Math.abs(match.black.rating - match.white.rating)).toBeLessThanOrEqual(60);
     // The player is shown as themselves.
     expect(match.white.uid).toBe("alice");
@@ -130,6 +133,29 @@ describe("what a client sees of the bot", () => {
     const names = new Set<string>();
     for (let n = 0; n < 8; n++) names.add((await botMatch(h, `player${n}`)).black.nickname);
     expect(names.size).toBeGreaterThan(1);
+  });
+
+  it("only gives names a person could have chosen", async () => {
+    const h = harness({ botFillPolicy: BOT_AFTER_20S, random: BOT_IS_BLACK });
+    for (let n = 0; n < 60; n++) {
+      const { black } = await botMatch(h, `player${n}`);
+      expect(isValidUsername(black.nickname, "other"), black.nickname).toBe(true);
+    }
+  });
+
+  it("never gives the bot the name of a live player", async () => {
+    const h = harness({ botFillPolicy: BOT_AFTER_20S, random: BOT_IS_BLACK });
+    // A live player takes a bot's name; later bots keep clear of every live name.
+    const first = await botMatch(h, "player0");
+    const taken = first.black.nickname;
+    await h.service.getProfile("carol");
+    await h.service.setNickname("carol", { nickname: taken });
+    const players = Array.from(h.snapshot().players.values()).map((p) => p.nickname.toLowerCase());
+    expect(players).toContain(taken.toLowerCase());
+    for (let n = 1; n < 40; n++) {
+      const { black } = await botMatch(h, `player${n}`);
+      expect(players).not.toContain(black.nickname.toLowerCase());
+    }
   });
 
   it("matches the ticket the player polled: the same match id in the ticket and the match", async () => {
@@ -156,10 +182,10 @@ describe("the bot plays", () => {
     const later = await h.service.getMatch("alice", start.id);
     expect(later.moves).toEqual(["e2e4", "e7e5"]);
     expect(later.turn).toBe("white");
-    // The reply is stamped when it was due, not when it was noticed.
-    const stamped = Date.parse(later.clock.turnStartedAt);
-    expect(stamped).toBeGreaterThanOrEqual(h.clock.now - 30_700);
-    expect(stamped).toBeLessThan(h.clock.now - 10_000);
+    // The human's turn starts when the reply is applied, not when it was due: the delay in
+    // noticing it is never charged to them.
+    expect(Date.parse(later.clock.turnStartedAt)).toBe(h.clock.now);
+    expect(later.clock.whiteMs).toBe(300_000);
   });
 
   it("opens as white without being asked", async () => {
@@ -187,6 +213,10 @@ describe("the bot plays", () => {
     const after = await h.service.getMatch("alice", start.id);
     expect(after.clock.blackMs).toBeGreaterThan(299_000 - 15_000);
     expect(after.clock.blackMs).toBeLessThanOrEqual(300_000);
+    // The human's clock starts only now, and their deadline is a full clock away.
+    expect(after.clock.whiteMs).toBe(300_000);
+    expect(Date.parse(after.clock.turnStartedAt)).toBe(h.clock.now);
+    expect(Date.parse(after.clock.deadlineAt as string)).toBe(h.clock.now + 300_000);
   });
 
   it("is applied by the advance handler and reports a bot actor", async () => {
@@ -245,7 +275,8 @@ describe("the bot plays", () => {
     expect(next.id).not.toBe(start.id);
     expect(next).toMatchObject({ rated: false, origin: "rematch", yourColor: "black" });
     expect(next.white.nickname).toBe(start.black.nickname);
-    expect(next.white.uid).not.toBe(start.black.uid);
+    // The same opponent: the bot's uid does not change with the match id, as a person's never does.
+    expect(next.white.uid).toBe(start.black.uid);
     expect(leakage(next)).toEqual([]);
   });
 });

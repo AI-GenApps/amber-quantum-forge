@@ -1,4 +1,4 @@
-import type { ChessMatchEvent, ChessMatchWire } from "../contracts";
+import type { ChessColor, ChessMatchEvent, ChessMatchWire } from "../contracts";
 import type { ChessService } from "../service";
 import { type BusMessage, type FanoutBus, PRESENCE_HEARTBEAT_MS } from "./bus";
 import { ClockTracker } from "./clock-tracker";
@@ -36,6 +36,10 @@ class Channel {
   tracker: ClockTracker | null = null;
   participants: { white: string; black: string } | null = null;
   lastPresence = "";
+  /** The match's server bot seat (never on the wire), `undefined` until looked up. */
+  botColor: ChessColor | null | undefined = undefined;
+  botLookup: Promise<void> | null = null;
+  botTimer: ReturnType<typeof setTimeout> | null = null;
   deadlineTimer: ReturnType<typeof setTimeout> | null = null;
   tailTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -94,6 +98,10 @@ export class ChessRealtimeHub {
     if (!channel) return;
     for (const event of events) channel.tracker?.apply(event);
     this.scheduleDeadline(channel);
+    // A move (or the end) changes whose turn it is, so when the bot's reply is due.
+    if (channel.botColor !== null && events.some((e) => e.type === "move" || e.type === "ended")) {
+      this.trackBot(channel);
+    }
     for (const session of Array.from(channel.sessions)) {
       try {
         session.onLive(events);
@@ -146,6 +154,7 @@ export class ChessRealtimeHub {
       channel.tracker = ClockTracker.fromWire(match);
     }
     this.scheduleDeadline(channel);
+    if (channel.botColor === undefined) this.trackBot(channel);
   }
 
   detach(matchId: string, session: ChessSocketSession): void {
@@ -155,6 +164,7 @@ export class ChessRealtimeHub {
     if (channel.sessions.size > 0) return;
     channel.unsubscribe?.();
     if (channel.deadlineTimer) clearTimeout(channel.deadlineTimer);
+    if (channel.botTimer) clearTimeout(channel.botTimer);
     if (channel.tailTimer) clearInterval(channel.tailTimer);
     this.channels.delete(matchId);
     if (this.channels.size === 0 && this.heartbeat) {
@@ -202,13 +212,15 @@ export class ChessRealtimeHub {
   async refreshPresence(channel: Channel, force = false): Promise<void> {
     if (!channel.participants) return;
     try {
+      // A bot never opens a socket: its seat always counts as present, as a person's would.
+      await channel.botLookup;
       const online = await this.bus.presence.online(channel.matchId, this.now());
       const frame: PresenceFrame = {
         v: PROTOCOL_VERSION,
         t: "presence",
         matchId: channel.matchId,
-        white: online.has(channel.participants.white),
-        black: online.has(channel.participants.black),
+        white: channel.botColor === "white" || online.has(channel.participants.white),
+        black: channel.botColor === "black" || online.has(channel.participants.black),
       };
       const signature = `${frame.white ? 1 : 0}${frame.black ? 1 : 0}`;
       if (!force && signature === channel.lastPresence) return;
@@ -270,6 +282,54 @@ export class ChessRealtimeHub {
       }
     } catch (error) {
       this.log("chess_deadline_failed", { matchId: channel.matchId, message: errorMessage(error) });
+    }
+  }
+
+  /**
+   * A server bot has no process of its own, so its reply is applied by whatever reaches the match
+   * when it is due. The instance holding the sockets is that: it looks up the bot seat (server
+   * side only) and, when the bot is on move, arms a timer for the reply's due moment that reads
+   * the match, which applies it and publishes the move like any other event.
+   */
+  private trackBot(channel: Channel, minWaitMs = 0): void {
+    const lookup = (async () => {
+      try {
+        const seat = await this.service.botSeatOf(channel.matchId);
+        channel.botColor = seat?.color ?? null;
+        if (channel.botTimer) {
+          clearTimeout(channel.botTimer);
+          channel.botTimer = null;
+        }
+        if (!seat || seat.dueAtMs === null || !this.channels.has(channel.matchId)) return;
+        const wait = Math.min(
+          Math.max(seat.dueAtMs - this.now(), 0) + this.deadlineSlackMs,
+          MAX_TIMER_MS,
+        );
+        channel.botTimer = setTimeout(() => void this.fireBot(channel), Math.max(wait, minWaitMs));
+        channel.botTimer.unref?.();
+      } catch (error) {
+        this.log("chess_bot_track_failed", {
+          matchId: channel.matchId,
+          message: errorMessage(error),
+        });
+      }
+    })();
+    channel.botLookup = lookup;
+  }
+
+  private async fireBot(channel: Channel): Promise<void> {
+    channel.botTimer = null;
+    const session = channel.sessions.values().next().value as ChessSocketSession | undefined;
+    if (!session) return;
+    try {
+      const match = await this.service.getMatch(session.uid, channel.matchId);
+      this.observeSnapshot(channel.matchId, match);
+      // Still the bot's turn (its reply was not due yet): look again, but never spin.
+      if (match.status === "active" && match.turn === channel.botColor && !channel.botTimer) {
+        this.trackBot(channel, 2_000);
+      }
+    } catch (error) {
+      this.log("chess_bot_failed", { matchId: channel.matchId, message: errorMessage(error) });
     }
   }
 
