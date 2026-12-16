@@ -1,4 +1,9 @@
-import { createDefaultAdapter, createLifecycle } from "@web-games/kit";
+import {
+  createDefaultAdapter,
+  createLifecycle,
+  type LifecycleOptions,
+  type StorageAdapter,
+} from "@web-games/kit";
 import { attachSystemMute } from "./audio";
 import { createBundleStorage, plainCodec } from "./bundle";
 import { createInertPortal } from "./inert";
@@ -50,6 +55,8 @@ export const detectCrazyGamesSdk = (scope: unknown = globalThis): CrazyGamesSdk 
 export interface CrazyGamesOptions {
   readonly sdk?: CrazyGamesSdk | null;
   readonly initWaitMs?: number;
+  /** Tests pass the page-visibility source the game's lifecycle listens to. */
+  readonly visibility?: LifecycleOptions["visibility"];
   readonly onError?: (context: string, error: unknown) => void;
 }
 
@@ -69,36 +76,28 @@ export const createCrazyGamesPortal = (options: CrazyGamesOptions = {}): Portal 
   };
   const onSettings = (settings: CrazySettings): void => setAudio(settings.muteAudio === true);
 
-  /** `sdk.init()` is over (or gave up): nothing else may touch the SDK before this. */
+  /**
+   * `sdk.init()` has finished, however long it took. The setup that needs the SDK (portal mute, its
+   * listener, gameplay events, the save) waits for this and is never abandoned: the start of the game
+   * only waits `waitMs` for it (see `init`).
+   */
   let sdkStarting: Promise<void> | null = null;
   const sdkReady = (): Promise<void> => {
     sdkStarting ??= (async () => {
-      let timer: ReturnType<typeof setTimeout> | undefined;
       try {
-        await Promise.race([
-          sdk.init(),
-          new Promise<void>((resolve) => {
-            timer = setTimeout(resolve, waitMs);
-          }),
-        ]);
+        await sdk.init();
       } catch (error) {
         report("crazygames: init", error);
       }
-      clearTimeout(timer);
       if (!usable()) return;
       setAudio(sdk.game.settings?.muteAudio === true);
       sdk.game.addSettingsChangeListener?.(onSettings);
     })();
     return sdkStarting;
   };
-  /** The SDK is up and the saved progress is read. */
-  let starting: Promise<void> | null = null;
-  const init = (): Promise<void> => {
-    starting ??= sdkReady().then(() => storage.hydrate());
-    return starting;
-  };
 
-  const storage = createBundleStorage({
+  const device = createDefaultAdapter();
+  const cloud = createBundleStorage({
     name: "crazygames",
     backend: {
       load: async () => {
@@ -113,9 +112,63 @@ export const createCrazyGamesPortal = (options: CrazyGamesOptions = {}): Portal 
     },
     codec: plainCodec,
     maxBytes: MAX_SAVE_BYTES,
-    fallback: createDefaultAdapter(),
+    fallback: device,
     onError: report,
   });
+  /**
+   * The save lives in the Data module. If the SDK was too slow to wait for, the game starts on the
+   * device storage and the writes made meanwhile are kept in `gap`; when the SDK is up they are
+   * replayed into the Data module, which is used from then on.
+   */
+  let onDevice = false;
+  const gap = new Map<string, string | null>();
+  const switchToCloud = async (): Promise<void> => {
+    await sdkReady();
+    if (!usable() || !sdk.data) return;
+    await cloud.hydrate();
+    for (const [key, value] of gap) {
+      if (value === null) await cloud.remove(key);
+      else await cloud.set(key, value);
+    }
+    gap.clear();
+    onDevice = false;
+  };
+  const storage: StorageAdapter = {
+    name: "crazygames",
+    get: (key) => (onDevice ? device.get(key) : cloud.get(key)),
+    async set(key, value) {
+      if (!onDevice) return cloud.set(key, value);
+      gap.set(key, value);
+      return device.set(key, value);
+    },
+    async remove(key) {
+      if (!onDevice) return cloud.remove(key);
+      gap.set(key, null);
+      return device.remove(key);
+    },
+  };
+
+  /** The SDK is up and the saved progress is read; gives up waiting after `waitMs` and starts anyway. */
+  let starting: Promise<void> | null = null;
+  const init = (): Promise<void> => {
+    starting ??= (async () => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const ready = await Promise.race([
+        sdkReady().then(() => true),
+        new Promise<boolean>((resolve) => {
+          timer = setTimeout(() => resolve(false), waitMs);
+        }),
+      ]);
+      clearTimeout(timer);
+      if (ready) {
+        await cloud.hydrate();
+        return;
+      }
+      onDevice = true;
+      void switchToCloud().catch((error: unknown) => report("crazygames: save", error));
+    })();
+    return starting;
+  };
 
   /** Runs once `init` is over, in call order, and only where the SDK works. */
   const afterInit = (call: () => void, context: string): void => {
@@ -135,16 +188,35 @@ export const createCrazyGamesPortal = (options: CrazyGamesOptions = {}): Portal 
       "crazygames: gameplay",
     );
   };
+  const lifecycle = createLifecycle(
+    options.visibility === undefined ? {} : { visibility: options.visibility },
+  );
+  // A pause that comes from the page going to the background is not the player pausing: CrazyGames
+  // wants `gameplayStop` for the player's own pause only. If the player is then still in the pause
+  // sheet when the page comes back, that is the moment gameplay has stopped.
+  let pageHidden = false;
+  let sheetOpen = false;
+  let stopOwed = false;
+  lifecycle.onPause(() => {
+    pageHidden = true;
+  });
+  lifecycle.onResume(() => {
+    pageHidden = false;
+    if (stopOwed && sheetOpen) gameplay(false);
+    stopOwed = false;
+  });
   const transitions = createTransitions({
     started: () => gameplay(true),
     resumed: () => gameplay(true),
-    paused: () => gameplay(false),
+    paused: () => {
+      if (pageHidden) stopOwed = true;
+      else gameplay(false);
+    },
     completed: () => gameplay(false),
     failed: () => gameplay(false),
     abandoned: () => gameplay(false),
   });
 
-  const lifecycle = createLifecycle();
   return {
     id: "crazygames",
     lifecycle,
@@ -152,7 +224,11 @@ export const createCrazyGamesPortal = (options: CrazyGamesOptions = {}): Portal 
     init,
     loading: () => afterInit(() => sdk.game.loadingStart(), "crazygames: loadingStart"),
     ready: () => afterInit(() => sdk.game.loadingStop(), "crazygames: loadingStop"),
-    battle: transitions,
+    battle: (phase, info) => {
+      sheetOpen = phase === "paused";
+      if (phase !== "paused") stopOwed = false;
+      transitions(phase, info);
+    },
     attachAudio(audio: MutableAudio) {
       const mute = attachSystemMute(audio, audioOn);
       mutes.add(mute);

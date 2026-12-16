@@ -153,4 +153,90 @@ describe("CrazyGames portal", () => {
     expect(portal.storage).toBeNull();
     expect(() => portal.battle("playing", { level: 1, run: {} })).not.toThrow();
   });
+
+  it("keeps the 4 s wait for starting only: a late init still mutes, listens, sends events and moves the save over", async () => {
+    const fake = fakeSdk({ muteAudio: true, saved: JSON.stringify({ old: "cloud" }) });
+    let finishInit: () => void = () => undefined;
+    fake.sdk.init = () =>
+      new Promise<void>((resolve) => {
+        finishInit = () => {
+          fake.log.push("init");
+          resolve();
+        };
+      });
+    const portal = createCrazyGamesPortal({ sdk: fake.sdk, initWaitMs: 5 });
+    const applied: Array<{ sound: boolean; music: boolean }> = [];
+    const audio = { syncSettings: (e: { sound: boolean; music: boolean }) => void applied.push(e) };
+    portal.attachAudio(audio);
+    portal.loading();
+    await portal.init(); // gave up waiting: the game starts
+    portal.ready();
+    portal.battle("playing", { level: 1, run: {} });
+    await portal.storage?.set("during", "gap");
+    expect(fake.data.size).toBe(1); // the saved bundle is untouched, the new write is on the device
+    expect(fake.log).toEqual([]);
+    expect(fake.hasListener()).toBe(false);
+
+    finishInit();
+    await flushAsync();
+    await flushAsync();
+    await flushAsync();
+    expect(fake.log).toEqual(["init", "loadingStart", "loadingStop", "gameplayStart"]);
+    expect(fake.hasListener()).toBe(true);
+    audio.syncSettings({ sound: true, music: true });
+    expect(applied.at(-1)).toEqual({ sound: false, music: false });
+    fake.change({ muteAudio: false });
+    expect(applied.at(-1)).toEqual({ sound: true, music: true });
+    // The save is now in the Data module: the cloud bundle plus what was written meanwhile.
+    expect(JSON.parse(fake.data.get(CRAZYGAMES_SAVE_KEY) ?? "{}")).toEqual({
+      old: "cloud",
+      during: "gap",
+    });
+    await portal.storage?.set("after", "cloud");
+    expect(JSON.parse(fake.data.get(CRAZYGAMES_SAVE_KEY) ?? "{}")).toMatchObject({
+      after: "cloud",
+    });
+  });
+
+  it("does not send gameplayStop for a pause that comes from the page going to the background", async () => {
+    const fake = fakeSdk();
+    const source = new EventTarget() as EventTarget & { hidden: boolean };
+    source.hidden = false;
+    const portal = createCrazyGamesPortal({ sdk: fake.sdk, visibility: source });
+    const hide = (hidden: boolean): void => {
+      source.hidden = hidden;
+      source.dispatchEvent(new Event("visibilitychange"));
+    };
+    await portal.init();
+    const run = {};
+    portal.battle("playing", { level: 1, run });
+    // The page is hidden, the game pauses itself: no stop yet.
+    hide(true);
+    portal.battle("paused", { level: 1, run });
+    await flushAsync();
+    expect(fake.log).toEqual(["init", "gameplayStart"]);
+    // Back on the page with the pause sheet still open: gameplay is stopped now.
+    hide(false);
+    await flushAsync();
+    expect(fake.log).toEqual(["init", "gameplayStart", "gameplayStop"]);
+    // Resume, then the player pauses by hand: stop at once.
+    portal.battle("playing", { level: 1, run });
+    portal.battle("paused", { level: 1, run });
+    await flushAsync();
+    expect(fake.log).toEqual([
+      "init",
+      "gameplayStart",
+      "gameplayStop",
+      "gameplayStart",
+      "gameplayStop",
+    ]);
+    // Hidden, paused by the page, then the player resumes after coming back: still one start.
+    portal.battle("playing", { level: 1, run });
+    hide(true);
+    portal.battle("paused", { level: 1, run });
+    hide(false);
+    portal.battle("playing", { level: 1, run });
+    await flushAsync();
+    expect(fake.log.slice(5)).toEqual(["gameplayStart", "gameplayStop", "gameplayStart"]);
+  });
 });
