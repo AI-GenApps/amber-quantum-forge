@@ -299,6 +299,24 @@ export async function syncTickets(
       }
       continue;
     }
+    if (existing.status === "searching") {
+      // Ending a searching ticket (cancel, expire, supersede, pair) only applies while it is still
+      // searching in the database: a concurrent sweep may have just seated the player and marked it
+      // `matched`, and overwriting that would leave the player in a match their client never opens.
+      await transaction
+        .update(ludoMatchmakingTickets)
+        .set(values)
+        .where(
+          and(
+            eq(ludoMatchmakingTickets.appId, LUDO_STORE_APP_ID),
+            eq(ludoMatchmakingTickets.environment, environment),
+            eq(ludoMatchmakingTickets.ticketId, row.ticketId),
+            eq(ludoMatchmakingTickets.status, "searching"),
+          ),
+        )
+        .returning({ ticketId: ludoMatchmakingTickets.ticketId });
+      continue;
+    }
     await transaction
       .insert(ludoMatchmakingTickets)
       .values(values)

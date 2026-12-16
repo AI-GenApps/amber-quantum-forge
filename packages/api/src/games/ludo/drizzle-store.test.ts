@@ -20,12 +20,14 @@ import { DrizzleLudoStore } from "./drizzle-store";
 import { joinMatch } from "./service";
 import {
   LUDO_NO_MATCH_SCOPE,
+  LUDO_SEARCHING_TICKETS_SCOPE,
   type LudoState,
   LudoStorageError,
   type LudoStore,
   ludoMatchRosterScope,
   ludoMatchScope,
   ludoRoomScope,
+  ludoTicketScope,
 } from "./store";
 
 /**
@@ -657,6 +659,81 @@ describe("Drizzle Ludo persistence", () => {
       expect(fake.selectedTables).toEqual([fake.rooms]);
     });
 
+    describe("ticket scopes", () => {
+      function seedTickets(fake: FakeTransaction): void {
+        seedTwoMatches(fake);
+        seedRoomAndTicket(fake);
+        const at = new Date("2026-01-01T00:00:00.000Z");
+        for (const [ticketId, subject, status] of [
+          ["t_search_a", "uid-a", "searching"],
+          ["t_search_b", "uid-b", "searching"],
+          ["t_done_a", "uid-a", "cancelled"],
+        ] as const)
+          fake.tickets.rows.push({
+            ...{ appId: "ludo", environment: "debug", ticketId, subject, status },
+            ...{ mode: "classic", seatTarget: 2, matchedMatchId: null, coinTier: null },
+            ...{ createdAt: at, expiresAt: at },
+          });
+      }
+
+      it("a read by ticket id queries only ludo_matchmaking_tickets, by id", async () => {
+        const fake = new FakeTransaction();
+        seedTickets(fake);
+        const store = new DrizzleLudoStore(fakeDatabase(fake));
+        const state = await store.read("debug", async (s) => s, ludoTicketScope(["t_done_a"]));
+        expect(state.matchmakingTickets.map((t) => t.ticketId)).toEqual(["t_done_a"]);
+        expect(state.matches).toEqual([]);
+        expect(state.players).toEqual([]);
+        expect(state.events).toEqual([]);
+        expect(state.commands).toEqual([]);
+        expect(state.rooms).toEqual([]);
+        expect(state.debugDice).toEqual([]);
+        expect(fake.selectedTables).toEqual([fake.tickets]);
+      });
+
+      it("a read by subject returns only that subject's searching tickets", async () => {
+        const fake = new FakeTransaction();
+        seedTickets(fake);
+        const store = new DrizzleLudoStore(fakeDatabase(fake));
+        const state = await store.read("debug", async (s) => s, ludoTicketScope([], ["uid-a"]));
+        expect(state.matchmakingTickets.map((t) => t.ticketId)).toEqual(["t_search_a"]);
+        expect(fake.selectedTables).toEqual([fake.tickets]);
+      });
+
+      it("the searching-tickets scope returns searching tickets only, from one table", async () => {
+        const fake = new FakeTransaction();
+        seedTickets(fake);
+        const store = new DrizzleLudoStore(fakeDatabase(fake));
+        const state = await store.read("debug", async (s) => s, LUDO_SEARCHING_TICKETS_SCOPE);
+        expect(state.matchmakingTickets.map((t) => t.ticketId).sort()).toEqual([
+          "t_search_a",
+          "t_search_b",
+        ]);
+        expect(state.matches).toEqual([]);
+        expect(fake.selectedTables).toEqual([fake.tickets]);
+      });
+
+      it("a ticket-scoped transact loads and writes only ticket rows", async () => {
+        const fake = new FakeTransaction();
+        seedTickets(fake);
+        const store = new DrizzleLudoStore(fakeDatabase(fake));
+        await store.transact(
+          "debug",
+          async (state) => {
+            const row = state.matchmakingTickets.find((t) => t.ticketId === "t_search_a");
+            if (row) row.status = "cancelled";
+            return undefined;
+          },
+          ludoTicketScope(["t_search_a"], ["uid-a"]),
+        );
+        expect(fake.selectedTables.every((table) => table === fake.tickets)).toBe(true);
+        expect(fake.matches.rows.map((r) => r.matchId).sort()).toEqual(["match_1", "match_2"]);
+        expect(fake.tickets.rows.find((r) => r.ticketId === "t_search_a")).toMatchObject({
+          status: "cancelled",
+        });
+      });
+    });
+
     it("a roster scope skips tickets, rooms and debug dice", async () => {
       const fake = new FakeTransaction();
       seedTwoMatches(fake);
@@ -783,6 +860,25 @@ describe("Drizzle Ludo persistence", () => {
         LUDO_NO_MATCH_SCOPE,
       );
       expect(fake.tickets.rows[0]).toMatchObject({ status: "cancelled" });
+    });
+
+    it("never overwrites a ticket a sweep matched after this transaction read it as searching", async () => {
+      const fake = new FakeTransaction();
+      fake.tickets.rows.push({ appId: "ludo", ...ticket() });
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      await store.transact(
+        "debug",
+        async (state) => {
+          const row = state.matchmakingTickets.find((t) => t.ticketId === "ticket_1");
+          // A sweep seats the player after the read and before this write.
+          const stored = fake.tickets.rows[0];
+          if (stored) Object.assign(stored, { status: "matched", matchedMatchId: "match_9" });
+          if (row) row.status = "cancelled";
+          return undefined;
+        },
+        LUDO_NO_MATCH_SCOPE,
+      );
+      expect(fake.tickets.rows[0]).toMatchObject({ status: "matched", matchedMatchId: "match_9" });
     });
 
     it("inserts a brand-new ticket row", async () => {
