@@ -281,3 +281,31 @@ test("desktop guards confine navigation and IPC to the app:// origin and contain
     await rm(workDir, { recursive: true, force: true });
   }
 });
+
+test("desktop guards ship a locked-down CSP that still allows WebAssembly, and deny permissions", async () => {
+  const workDir = await mkdtemp(join(tmpdir(), "steam-guards-csp-test-"));
+  try {
+    const target = { ...findSteamTarget("city-drive"), stageDir: workDir };
+    const wrapper = await writeSteamWrapperFiles({ target, steamAppId: 480, version: "0.1.0" });
+    const main = await Bun.file(join(wrapper.appDir, "main.cjs")).text();
+    expect(main).toContain("Content-Security-Policy");
+    expect(main).toContain("setPermissionRequestHandler");
+    expect(main).toContain("setPermissionCheckHandler");
+    const guards = createRequire(join(wrapper.appDir, "package.json"))("./desktop-guards.cjs") as {
+      CONTENT_SECURITY_POLICY: string;
+      denyPermissionRequest: (wc: unknown, permission: string, cb: (ok: boolean) => void) => void;
+      denyPermissionCheck: () => boolean;
+    };
+    const csp = guards.CONTENT_SECURITY_POLICY;
+    expect(csp).toContain("script-src 'self' 'wasm-unsafe-eval'");
+    expect(csp).not.toContain("'unsafe-eval'");
+    expect(csp).not.toMatch(/https?:/);
+    expect(csp).toContain("object-src 'none'");
+    const decisions: boolean[] = [];
+    guards.denyPermissionRequest(null, "media", (ok) => decisions.push(ok));
+    expect(decisions).toEqual([false]);
+    expect(guards.denyPermissionCheck()).toBe(false);
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
+});

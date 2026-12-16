@@ -10,6 +10,31 @@ function isQuitShortcut(input, platform) {
   return platform === "darwin" ? Boolean(input.meta) : Boolean(input.control);
 }
 
+// Offline bundle: everything loads from app://game. 'wasm-unsafe-eval' is required by WebAssembly
+// games (City Drive); inline styles are used by the canvas/UI libraries.
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' data: blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' data: blob:",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'none'",
+  "form-action 'none'",
+  "frame-ancestors 'none'",
+].join("; ");
+
+function denyPermissionRequest(_webContents, _permission, callback) {
+  callback(false);
+}
+
+function denyPermissionCheck() {
+  return false;
+}
+
 const APP_ORIGIN_PREFIX = "app://game/";
 
 function isAppUrl(url) {
@@ -46,6 +71,9 @@ function registerIpcHandlers(ipcMain, table, log) {
 }
 
 module.exports = {
+  CONTENT_SECURITY_POLICY,
+  denyPermissionCheck,
+  denyPermissionRequest,
   isQuitShortcut,
   isAppUrl,
   isAllowedNavigation,

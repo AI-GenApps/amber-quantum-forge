@@ -17,7 +17,7 @@ function buildMainSource(config: SteamWrapperConfig): string {
 const path = require("node:path");
 const fs = require("node:fs");
 const { pathToFileURL } = require("node:url");
-const { app, BrowserWindow, ipcMain, Menu, net, protocol, shell } = require("electron");
+const { app, BrowserWindow, ipcMain, Menu, net, protocol, session, shell } = require("electron");
 const { createSteamBridge } = require("./steam-bridge.cjs");
 const guards = require("./desktop-guards.cjs");
 
@@ -114,9 +114,19 @@ function createWindow() {
 app.whenReady().then(() => {
   const steam = createSteamBridge(STEAM_APP_ID, path.join(app.getPath("userData"), "steam-fallback"));
 
-  protocol.handle("app", (request) => {
+  session.defaultSession.setPermissionRequestHandler(guards.denyPermissionRequest);
+  session.defaultSession.setPermissionCheckHandler(guards.denyPermissionCheck);
+
+  protocol.handle("app", async (request) => {
     const filePath = resolveWebFile(request.url);
-    return net.fetch(pathToFileURL(filePath).toString());
+    const response = await net.fetch(pathToFileURL(filePath).toString());
+    const headers = new Headers(response.headers);
+    headers.set("Content-Security-Policy", guards.CONTENT_SECURITY_POLICY);
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
   });
 
   const mainWindow = createWindow();
