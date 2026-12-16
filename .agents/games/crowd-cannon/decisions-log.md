@@ -87,3 +87,9 @@ See the table in [`product.md`](product.md) (O1 to O6).
 | D-F-2 | `window.__cc`, the stress level and the perf overlay exist only when `import.meta.env.DEV` is true; `?e2e` and `?perf` no longer enable them. The e2e servers are Vite dev servers, so the Playwright suite is unchanged | A page script could drive the battle through the hook and submit a forged run to the leaderboard |
 | D-F-3 | The level 1 charge hint no longer says "call your champion" (no champion is owned before level 3): "The ring fills with charge from kills and gates. A champion joins you from level 3." | The copy must not promise something the player does not have |
 | D-F-4 | `knip.json`: the M1 ignores for `@web-games/arcade-contract` and `@web-games/arcade-online` in the app are removed (both are imported now); `firebase` stays ignored because the app only reaches it through `arcade-online`. The 22 exports knip reported as unused (and two dead helpers) were un-exported or removed so the stale-code gate is green | The ignores were M1 scaffolding |
+
+## 2026-12-16 — brand name confirmed by the owner
+
+| # | Decision | Rationale |
+|---|---|---|
+| D-N1 | **The brand name Glimmerhorn is final: the owner confirmed it on 2026-12-16** (open questions Q1 resolved; Q6 resolved with it, so the lantern art direction stays). `brand.ts` keeps `GAME_TITLE = "Glimmerhorn"`; Wickfire Rally and Brightmarch are dropped. The slug and `GAME_ID` stay `crowd-cannon` | Closes D2. Still open before any store use: the store and trademark search, which web searches do not replace (Q1 note, Q3) |

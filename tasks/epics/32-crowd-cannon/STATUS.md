@@ -1,4 +1,4 @@
-# Epic 32 — Crowd cannon (original web game, working name Glimmerhorn)
+# Epic 32 — Crowd cannon (original web game, Glimmerhorn)
 
 Status: built, awaiting owner QA (all seven tasks built on `feat/crowd-cannon`; the PR is opened by the orchestrator and never merged by the workflow)
 
@@ -17,7 +17,7 @@ These are final. Do not reopen them.
 |---|---|
 | 1 | Rendering: PixiJS (WebGL) for the arena; Preact + kit UI for everything else; 60 fps on a mid phone with about 400 live units (pooled sprites, no per-frame allocation) |
 | 2 | Scope: offline v1 (60 levels in 3 to 4 worlds, cannon upgrades, 4+ champions, coins, light base-building meta, daily challenge) PLUS online: optional Firebase guest to Google or Apple sign-in via `@web-games/arcade-online`, cloud save sync, daily-challenge leaderboard validated server-side by replay. Fully playable offline; online never blocks play. No ads, no IAP, no analytics |
-| 3 | Name: M1 proposes three original names, picks the first, records all three in `decisions-log.md` and `open-questions.md` (Q1) for owner confirmation |
+| 3 | Name: M1 proposes three original names, picks the first, records all three in `decisions-log.md` and `open-questions.md` (Q1). Owner confirmed Glimmerhorn on 2026-12-16 |
 | 4 | Delivery: web only (no Capacitor projects), registered for the Cloudflare static deploy, one PR against `main`, never merged by the workflow |
 | 5 | Graphics priority: 1) Codex subagent, 2) agy (Antigravity) subagent, 3) MCP image tools; a code-drawn fallback for every slot; never stock or downloaded images; no text, logos or watermarks in generated art |
 | 6 | Never copy the name, characters, art, UI, level layouts, sounds or look of "Mob Control" (Voodoo) or any other existing game |
@@ -60,7 +60,7 @@ Never touch another game, `apps-games/web-kit`, the main checkout, Vercel enviro
 
 The build is done; these need the owner (details and numbering in `.agents/games/crowd-cannon/open-questions.md`):
 
-1. Confirm the brand name (Q1: Glimmerhorn, Wickfire Rally or Brightmarch) and run a store and trademark search before any store use.
+1. Run a store and trademark search for the brand name before any store use. The name itself, Glimmerhorn, was confirmed by the owner on 2026-12-16 (Q1 resolved).
 2. Check the game on a real phone for 60 fps and feel (Q7), and playtest the level curve (Q2).
 3. Live QA of the leaderboard after deploy (Q10): Firebase providers and authorised domain (Q4, Q9), then a scored daily from two accounts.
 4. Native builds (Capacitor, store listings) are a later epic; this PR is web only (Q11).

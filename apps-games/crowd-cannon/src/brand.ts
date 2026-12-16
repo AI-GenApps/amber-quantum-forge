@@ -1,7 +1,7 @@
 /**
  * The single source of truth for the player-facing name, tagline and palette.
- * The owner confirms the final name (open question Q1); a rename edits only this file, `index.html`
- * and the registry and legal copy. Candidates: Glimmerhorn (in use), Wickfire Rally, Brightmarch.
+ * The owner confirmed the name Glimmerhorn on 2026-12-16 (open question Q1); a rename would edit only
+ * this file, `index.html` and the registry and legal copy.
  */
 export const GAME_TITLE = "Glimmerhorn";
 export const GAME_TAGLINE = "Blow the horn. Light the way. Topple the Murk.";

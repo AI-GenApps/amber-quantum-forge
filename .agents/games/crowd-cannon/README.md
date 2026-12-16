@@ -4,7 +4,7 @@ A vertical lane-defence game: slide a brass horn-cannon along the bottom, blow a
 light-gates that multiply them (or tax them), cancel the Murk coming down and topple each world's spire before the Murk reaches
 your cannon.
 
-Single source of truth for the game (working name "Glimmerhorn", working slug `crowd-cannon`, epic 32). The player-facing name
+Single source of truth for the game (brand name "Glimmerhorn", owner confirmed 2026-12-16; slug `crowd-cannon`, epic 32). The player-facing name
 lives ONLY in `apps-games/crowd-cannon/src/brand.ts`. Keep this folder current: every decision or number change is updated here
 in the same commit as the code. Evidence lives under `.agents/resources/2026-12-16/crowd-cannon/<milestone>/`.
 
@@ -16,13 +16,13 @@ in the same commit as the code. Evidence lives under `.agents/resources/2026-12-
 | [`content-plan.md`](content-plan.md) | The 60 levels in 4 worlds, the mechanic each introduces, difficulty curve, bosses, daily challenge rules |
 | [`assets-index.md`](assets-index.md) | Art slots (size, format, transparency, status), generator order, code-drawn fallbacks |
 | [`decisions-log.md`](decisions-log.md) | Dated owner and design decisions, the three candidate names and the pick |
-| [`open-questions.md`](open-questions.md) | Unresolved items and follow-ups (Q1 is the name confirmation) |
+| [`open-questions.md`](open-questions.md) | Unresolved items and follow-ups (Q1, the name confirmation, is resolved) |
 
 ## Quick facts
 
 | | |
 |---|---|
-| Working name / slug / `GAME_ID` | Glimmerhorn / `crowd-cannon` / `crowd-cannon` (name final only after the owner confirms, Q1) |
+| Brand name / slug / `GAME_ID` | Glimmerhorn / `crowd-cannon` / `crowd-cannon` (name confirmed by the owner on 2026-12-16, Q1; a store and trademark search is still needed before store use) |
 | Packages | app `@web-games/crowd-cannon` (`apps-games/crowd-cannon`), rules `@web-games/crowd-cannon-core` (`apps-games/crowd-cannon-core`), shared `@web-games/kit`, `@web-games/arcade-contract`, `@web-games/arcade-online` |
 | Stack | TypeScript 5.9.3, Preact 11.0.1, Vite 8.3.4, Vitest 5.0.5, PixiJS 8.23.0 (arena only), kit UI for everything else |
 | Platform | Web only (Cloudflare static deploy); no Capacitor projects in this epic |

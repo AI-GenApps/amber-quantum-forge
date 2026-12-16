@@ -51,7 +51,7 @@ were checked against store and web search (see `decisions-log.md` D2).
 | O1 | Rendering: PixiJS (WebGL) for the arena only; Preact + kit UI for all other screens. Must hold 60 fps on a mid phone with about 400 live units (pooled sprites, no per-frame allocation) |
 | O2 | Scope: offline v1 (60 levels in 4 worlds, cannon upgrades, 5 champions, coins, light base-building meta that spends coins, daily challenge) PLUS online: optional Firebase guest to Google or Apple, cloud save sync and a daily leaderboard validated by replaying the input log. Fully playable offline |
 | O3 | No ads, no IAP, no analytics |
-| O4 | Name: M1 proposes three original names, picks the first, logs all three (decisions-log, open-questions Q1) for owner confirmation |
+| O4 | Name: M1 proposed three original names and picked the first, Glimmerhorn (decisions-log D2, open-questions Q1). **The owner confirmed Glimmerhorn on 2026-12-16** |
 | O5 | Delivery: web only, registered for the Cloudflare static deploy, one PR against main, never merged by the workflow |
 | O6 | Graphics priority: 1) Codex subagent, 2) agy (Antigravity) subagent, 3) MCP image tools; a code-drawn fallback for every slot; never stock or downloaded images; no text, logos or watermarks in generated art |
 

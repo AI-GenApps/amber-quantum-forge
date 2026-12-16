@@ -3,8 +3,7 @@ title: Crowd cannon (Glimmerhorn)
 description: How to run, configure, build, deploy and verify the original crowd-cannon web game (PixiJS arena, deterministic core, optional online), including env vars, the sim and render split, determinism rules, replay validation and the art pipeline.
 ---
 
-Working name **Glimmerhorn** (slug `crowd-cannon`). The player-facing name lives only in `apps-games/crowd-cannon/src/brand.ts`; the owner has
-not confirmed it yet (open question Q1 in the knowledge base). A lane-defence game: slide a brass horn-cannon along the bottom of a vertical
+Brand name **Glimmerhorn** (slug `crowd-cannon`), confirmed by the owner on 2026-12-16 (open question Q1 in the knowledge base, resolved). The player-facing name lives only in `apps-games/crowd-cannon/src/brand.ts`. A lane-defence game: slide a brass horn-cannon along the bottom of a vertical
 arena, stream glims up the field through gates that multiply or tax them, cancel the Murk coming down, call a champion when the charge meter
 fills and topple each world's spire before the Murk reaches the cannon. It is inspired by the genre only; every name, art asset, level and rule is
 original.
@@ -134,4 +133,4 @@ software renderer in headless Chromium, so a real phone is expected to do better
 2. Firebase: enable anonymous, Apple and Google sign-in for the project, add the Cloudflare host to the authorised domains and set the five
    `VITE_*` variables for the production build (Q4, Q9).
 3. Live QA of the leaderboard after deploy (Q10): play a scored daily, check it ranks, check a tampered log is refused.
-4. Confirm the brand name (Q1) and the support address (Q3).
+4. Confirm the support address (Q3) and run a store and trademark search for Glimmerhorn before any store use (the name itself is confirmed, Q1).
