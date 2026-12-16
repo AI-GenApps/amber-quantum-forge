@@ -8,7 +8,7 @@ import {
   type Input,
 } from "@web-games/crowd-cannon-core";
 import { fitArena } from "../arena/layout";
-import { PORTAL_BUILD } from "../portal/flag";
+import { ESCAPE_ENABLED } from "../portal/flag";
 
 /** Like the bots and the recorded log, the player is read every third tick (20 Hz). */
 export const SAMPLE_TICKS = 3;
@@ -51,8 +51,8 @@ export const keyAction = (key: string): KeyAction => {
   if (RIGHT_KEYS.has(key)) return "right";
   if (CHAMPION_KEYS.has(key)) return "champion";
   if (SWAP_KEYS.has(key)) return "swap";
-  // Portals ask games not to use Escape (it leaves their fullscreen), so a portal build pauses on P only.
-  if ((key === "Escape" && !PORTAL_BUILD) || key === "p" || key === "P") return "pause";
+  // Escape pauses everywhere but in the Playgama build, which must ignore it (its rule 1.5.2).
+  if ((key === "Escape" && ESCAPE_ENABLED) || key === "p" || key === "P") return "pause";
   return null;
 };
 

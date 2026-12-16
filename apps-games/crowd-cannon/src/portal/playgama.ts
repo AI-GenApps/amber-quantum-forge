@@ -103,24 +103,35 @@ export const createPlaygamaPortal = (options: PlaygamaOptions = {}): Portal => {
 
   const lifecycle = createManualLifecycle(() => storage.flush());
   let platformPaused = false;
-  let hidden = false;
-  const syncPause = (): void => lifecycle.setPaused(platformPaused || hidden);
+  /** The Bridge says the game is hidden, or the page itself is (Playgama rule 3.3.5: no sound in a hidden tab). */
+  let bridgeHidden = false;
+  let pageHidden = false;
+  const hidden = (): boolean => bridgeHidden || pageHidden;
 
   const mutes = new Set<ReturnType<typeof attachSystemMute>>();
-  let audioOn = true;
-  const setAudio = (enabled: boolean): void => {
-    audioOn = enabled;
+  let platformAudio = true;
+  const syncState = (): void => {
+    lifecycle.setPaused(platformPaused || hidden());
+    const enabled = platformAudio && !hidden();
     for (const mute of mutes) mute.setEnabled(enabled);
+  };
+  const setAudio = (enabled: boolean): void => {
+    platformAudio = enabled;
+    syncState();
   };
 
   const onAudio = (value: unknown): void => setAudio(Boolean(value));
   const onPause = (value: unknown): void => {
     platformPaused = Boolean(value);
-    syncPause();
+    syncState();
   };
   const onVisibility = (state: string): void => {
-    hidden = state === "hidden";
-    syncPause();
+    bridgeHidden = state === "hidden";
+    syncState();
+  };
+  const onPageVisibility = (): void => {
+    pageHidden = globalThis.document?.hidden === true;
+    syncState();
   };
   let subscribed = false;
   const subscribe = (): void => {
@@ -129,9 +140,17 @@ export const createPlaygamaPortal = (options: PlaygamaOptions = {}): Portal => {
     bridge.platform.on?.(audioEvent, onAudio);
     bridge.platform.on?.(pauseEvent, onPause);
     bridge.game?.on?.(visibilityEvent, onVisibility);
-    hidden = bridge.game?.visibilityState === "hidden";
-    syncPause();
+    bridgeHidden = bridge.game?.visibilityState === "hidden";
+    syncState();
   };
+  // The page's own visibility too, in case the Bridge event is late or missing.
+  globalThis.document?.addEventListener("visibilitychange", onPageVisibility);
+  // Playgama rule 1.5.2: the Esc key must do nothing in the game. Stopped before any handler (the pause
+  // sheet's own Escape included) can see it.
+  const swallowEscape = (event: KeyboardEvent): void => {
+    if (event.key === "Escape") event.stopPropagation();
+  };
+  globalThis.addEventListener?.("keydown", swallowEscape, true);
 
   /** Runs after `initialize` resolved, in call order: the Bridge must not be used before it. */
   const afterInit = (call: () => Promise<void> | void, context: string): void => {
@@ -165,7 +184,7 @@ export const createPlaygamaPortal = (options: PlaygamaOptions = {}): Portal => {
     ready: () => message("game_ready"),
     battle: transitions,
     attachAudio(audio: MutableAudio) {
-      const mute = attachSystemMute(audio, audioOn);
+      const mute = attachSystemMute(audio, platformAudio && !hidden());
       mutes.add(mute);
       return () => {
         mute.detach();
@@ -173,6 +192,8 @@ export const createPlaygamaPortal = (options: PlaygamaOptions = {}): Portal => {
       };
     },
     dispose() {
+      globalThis.document?.removeEventListener("visibilitychange", onPageVisibility);
+      globalThis.removeEventListener?.("keydown", swallowEscape, true);
       if (subscribed) {
         bridge.platform.off?.(audioEvent, onAudio);
         bridge.platform.off?.(pauseEvent, onPause);
