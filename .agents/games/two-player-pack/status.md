@@ -23,11 +23,11 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 20 | quick-shot | Quick Shot | 6 | AS | smoke passed |
 | 21 | flip-runner | Flip Runner | 6 | RP | smoke passed |
 | 23 | dart-board | Dart Board | 7 | AS | smoke passed |
-| 24 | court-hop | Court Hop | 8 | RP | todo |
+| 24 | court-hop | Court Hop | 8 | RP | smoke passed |
 | 25 | cannon-duel | Cannon Duel | 1 | AS | smoke passed |
 | 26 | backgammon | Backgammon | 3 | CD | smoke passed |
 | 27 | flick-soccer | Flick Soccer | 10 | AS | todo |
-| 29 | spinner-bowl | Spinner Bowl | 8 | RP | todo |
+| 29 | spinner-bowl | Spinner Bowl | 8 | RP | smoke passed |
 | 30 | knife-toss | Knife Toss | 6 | RT | smoke passed |
 | 31 | tug-of-war | Tug of War | 1 | RT | smoke passed |
 | 33 | tic-tac-toe | Tic Tac Toe | 1 | GT | smoke passed |
@@ -38,20 +38,20 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 38 | spot-kicks | Spot Kicks | 6 | AS | smoke passed |
 | 39 | circuit-cars | Circuit Cars | 10 | RP | todo |
 | 40 | tank-duel | Tank Duel | 9 | RP | todo |
-| 41 | shield-fleet | Shield Fleet | 8 | RP | todo |
+| 41 | shield-fleet | Shield Fleet | 8 | RP | smoke passed |
 | 42 | sushi-snatch | Sushi Snatch | 4 | RT | smoke passed |
 | 43 | mole-pop | Mole Pop | 4 | RT | smoke passed |
 | 44 | bamboo-slice | Bamboo Slice | 7 | AS | smoke passed |
 | 45 | checkers | Checkers | 2 | GT | smoke passed |
-| 46 | crab-volley | Crab Volley | 8 | RP | todo |
+| 46 | crab-volley | Crab Volley | 8 | RP | smoke passed |
 | 47 | gem-snatch | Gem Snatch | 4 | RT | smoke passed |
 | 48 | cop-and-robber | Cop and Robber | 9 | RP | todo |
 | 49 | rocket-barrage | Rocket Barrage | 7 | AS | smoke passed |
 | 50 | bow-rush | Bow Rush | 6 | RT | smoke passed |
 | 51 | frog-flies | Frog Flies | 9 | RP | todo |
 | 52 | beetle-ball | Beetle Ball | 9 | RP | todo |
-| 53 | crown-chase | Crown Chase | 8 | RP | todo |
-| 54 | fish-dash | Fish Dash | 8 | RP | todo |
+| 53 | crown-chase | Crown Chase | 8 | RP | smoke passed |
+| 54 | fish-dash | Fish Dash | 8 | RP | smoke passed |
 | 55 | bubble-nim | Bubble Nim | 2 | GT | smoke passed |
 | 56 | quick-math | Quick Math | 1 | RT | smoke passed |
 | 57 | timber-tap | Timber Tap | 5 | RT | smoke passed |
@@ -60,9 +60,9 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 60 | bag-toss | Bag Toss | 7 | AS | smoke passed |
 | 61 | block-hop | Block Hop | 5 | RT | smoke passed |
 | 62 | rag-kick | Rag Kick | 10 | RP | todo |
-| 63 | cracking-ice | Cracking Ice | 8 | RP | todo |
+| 63 | cracking-ice | Cracking Ice | 8 | RP | smoke passed |
 | 64 | dot-bloom | Dot Bloom | 2 | GT | smoke passed |
-| 65 | cab-dash | Cab Dash | 8 | RP | todo |
+| 65 | cab-dash | Cab Dash | 8 | RP | smoke passed |
 | 66 | flip-wrestle | Flip Wrestle | 10 | RP | todo |
 | 67 | snakes-ladders | Snakes & Ladders | 1 | CD | smoke passed |
 | 68 | sling-puck | Sling Puck | 7 | AS | smoke passed |
@@ -84,7 +84,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 85 | flow-hoops | Flow Hoops | 9 | RP | todo |
 | 86 | carrom | Carrom | 10 | AS | todo |
 | 87 | hoop-flap | Hoop Flap | 5 | RT | smoke passed |
-| 88 | spike-grid | Spike Grid | 8 | RP | todo |
+| 88 | spike-grid | Spike Grid | 8 | RP | smoke passed |
 | 89 | dice-sheet-2 | Dice Sheet 2 | 3 | CD | smoke passed |
 | 90 | reversi | Reversi | 2 | GT | smoke passed |
 | 91 | road-dodge | Road Dodge | 5 | RT | smoke passed |
@@ -101,14 +101,14 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 104 | bumper-arena | Bumper Arena | 9 | RP | todo |
 | 105 | cash-grab | Cash Grab | 4 | RT | smoke passed |
 | 106 | pinball-duel | Pinball Duel | 10 | RP | todo |
-| 107 | star-catcher | Star Catcher | 8 | RP | todo |
+| 107 | star-catcher | Star Catcher | 8 | RP | smoke passed |
 | 108 | mini-soccer | Mini Soccer | 10 | RP | todo |
 | 109 | beat-match | Beat Match | 6 | RT | smoke passed |
 | 110 | fruit-slash | Fruit Slash | 4 | RT | smoke passed |
 | 111 | beach-ball | Beach Ball | 9 | RP | todo |
 | 112 | hoops-duel | Hoops Duel | 10 | RP | todo |
 | 113 | blade-toss | Blade Toss | 10 | RP | todo |
-| 115 | ice-waddle | Ice Waddle | 8 | RP | todo |
+| 115 | ice-waddle | Ice Waddle | 8 | RP | smoke passed |
 
 ## Batch 1 detail (B4, 2026-12-14)
 
@@ -262,3 +262,27 @@ Smoke run: 20 of 20 passed in 17.7 minutes (`B4/batch-07-playwright.txt`). Nine 
 Defects found: none in a game or core folder. Driver errors fixed on the way: the loose second seat of a friend match first used swipes that the cores refuse (too slow), which stalled that seat to its turn timer; and one Mini Golf vs Bot run ended after 2 inputs because the bot won the first two holes, so the spec now asks for 1 input when the match ended. The home test count and the Aim tab list were updated (70 games; Aim holds 15).
 
 Registered games sit under the Aim tab of the home, which now lists 15 games (adds 8, 11, 23, 44, 49, 60, 68, 75, 79, 100). The catalog holds 70 games.
+
+## Batch 8 detail (B4, 2026-12-15)
+
+Same columns and terms as the batch 1 table. Smoke = `e2e/batch-08.spec.ts` (drivers in `e2e/batch-08/`: `sticks.ts` for the virtual-stick games 29, 53, 63, 107, 115; `drivers.ts` for 24, 41, 46, 54, 65, 88; `probes.ts`, `kit.ts`): both modes at 390x844 with scripted per-seat touch (both seats' thumbs in one touch event), no console error, page error or outside request, at least 3 different states reported through the match's data attributes, and at least 3 different readings of the first seat's own piece (2 for Cab Dash, whose probe is lane and air time, and for Cracking Ice, whose rounds end in 3 to 5 passes) (`states=` and `own-readings=` in the log, B08-16). Evidence: `.agents/resources/2026-12-14/two-player-pack/b08/B4/` (`batch-08-playwright.txt`, `screenshots/`: one mid-game frame per game and mode, plus the result frame when the match ended; checks). Every game needs 2 touch points (B08-15).
+
+| id | game | arch | rules | core | view | registered | smoke vs Friend | smoke vs Bot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 24 | Court Hop | RP | yes | yes | yes | yes | pass (result) | pass (result) |
+| 29 | Spinner Bowl | RP | yes | yes | yes | yes | pass (60 s, 1 to 0 in rounds, next round under way) | pass (60 s, bot 2 to 0 up) |
+| 41 | Shield Fleet (rules unclear, B08-4) | RP | yes | yes | yes | yes | pass (result) | pass (result) |
+| 46 | Crab Volley | RP | yes | yes | yes | yes | pass (result) | pass (result) |
+| 53 | Crown Chase | RP | yes | yes | yes | yes | pass (60 s, 1 to 0 in rounds, round 2 under way) | pass (result) |
+| 54 | Fish Dash | RP | yes | yes | yes | yes | pass (result) | pass (result) |
+| 63 | Cracking Ice | RP | yes | yes | yes | yes | pass (result) | pass (result) |
+| 65 | Cab Dash | RP | yes | yes | yes | yes | pass (60 s, 1 to 0 in races, race 2 under way) | pass (60 s, bot 1 to 0 up, race 2 under way) |
+| 88 | Spike Grid | RP | yes | yes | yes | yes | pass (result) | pass (result) |
+| 107 | Star Catcher (rules unclear, B08-5) | RP | yes | yes | yes | yes | pass (result) | pass (result) |
+| 115 | Ice Waddle | RP | yes | yes | yes | yes | pass (result) | pass (60 s, bot ahead at the round-end banner) |
+
+Smoke run: 22 of 22 passed in 15.6 minutes (`B4/batch-08-playwright.txt`; a second full run passed 22 of 22 in 15.3 minutes, `B4/batch-08-playwright-run2.txt`; `batch-08-playwright-run1.txt` is a copy of the first). Sixteen runs reached a result screen; six ran to the 60 s limit with the game healthy and the seats taking input (`states=` 48 to 96): Spinner Bowl and Cab Dash in both modes (rounds and races are longer than the scripted pace needs), Crown Chase vs Friend (15 s of hold time per round) and Ice Waddle vs Bot (first to 30 fish). The unit and render tests of each game cover its full result paths. The bots win most scripted runs because the scripted seat only steers or sways.
+
+Defects found: none in a game or core folder. Balance items for the owner (B08-14): hard against hard draws often in 65 Cab Dash, 88 Spike Grid and 54 Fish Dash.
+
+Registered games sit under the Physics tab of the home, which now lists 13 games (adds 24, 29, 41, 46, 53, 54, 63, 65, 88, 107, 115). The catalog holds 81 games. In-shell screenshots now exist for both modes of 53 Crown Chase and 54 Fish Dash.

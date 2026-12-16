@@ -1,6 +1,6 @@
 # Epic 30 — Two-player pack (Duo Arcade, working title)
 
-Status: in progress (base milestones M1, M2 and M3 built; batches B01, B02, B03, B04, B05, B06 and B07 done; three batches are open)
+Status: in progress (base milestones M1, M2 and M3 built; batches B01, B02, B03, B04, B05, B06, B07 and B08 done; two batches are open)
 
 ## Purpose
 
@@ -26,7 +26,7 @@ Build 103 original two-player games in one portrait, offline web app with same-d
 | B05 | Tap/timing races | 10 | done (evidence in `.agents/resources/2026-12-14/two-player-pack/b05/`) |
 | B06 | Rhythm, simple aim, track | 10 | done (evidence in `.agents/resources/2026-12-14/two-player-pack/b06/`) |
 | B07 | Aim-and-shoot | 10 | done (evidence in `.agents/resources/2026-12-14/two-player-pack/b07/`) |
-| B08 | Arena physics, simple | 11 | todo |
+| B08 | Arena physics, simple | 11 | done (evidence in `.agents/resources/2026-12-14/two-player-pack/b08/`) |
 | B09 | Arena physics, medium | 11 | todo |
 | B10 | Hard physics | 11 | todo |
 

@@ -1,0 +1,48 @@
+/* Cab Dash: a sunny hillside road in perspective, parked teal, plum and amber cars, a chequered cab. */
+.cd { position: absolute; inset: 0; overflow: hidden; background: #bfe6ff; }
+.cd__stage { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.cd-sky { fill: #bfe6ff; }
+.cd-cloud { fill: #fffaf0; opacity: 0.95; }
+.cd-hill { fill: #7fb59a; }
+.cd-hill--far { fill: #a7c8d8; }
+.cd-snow { fill: #fffaf0; }
+.cd-grass { fill: #67bf7a; }
+.cd-road { fill: #4b4e66; }
+.cd-verge { fill: #f4f1fa; }
+.cd-dash { fill: #f4f1fa; opacity: 0.9; }
+.cd-tree__shadow { fill: rgba(20, 22, 43, 0.2); }
+.cd-tree__trunk { fill: #8a5a3b; }
+.cd-tree__leaf { fill: #1f9c90; stroke: #14594f; stroke-width: 2; }
+.cd-tree__leaf--light { fill: #2ec4b6; stroke: none; }
+.cd-flag__pole { fill: #f4f1fa; stroke: #14162b; stroke-width: 1; }
+.cd-flag__cloth { fill: #ffd166; stroke: #14162b; stroke-width: 1.5; stroke-linejoin: round; }
+.cd-finish__band { fill: #14162b; }
+.cd-finish__line { fill: #f4f1fa; }
+.cd-finish__post { fill: #f4f1fa; stroke: #14162b; stroke-width: 1.5; }
+.cd-finish__banner { fill: #ffd166; stroke: #14162b; stroke-width: 2; }
+.cd-car__shadow { fill: rgba(20, 22, 43, 0.3); }
+.cd-car__wheel { fill: #1b1e3a; stroke: #0b0c1a; stroke-width: 1.5; }
+.cd-car__body { stroke: #14162b; stroke-width: 3; }
+.cd-car__glass { fill: #bfe9ff; stroke: #14162b; stroke-width: 2.5; stroke-linejoin: round; }
+.cd-car__rib { stroke: rgba(20, 22, 43, 0.4); stroke-width: 2; fill: none; }
+.cd-car__light { fill: #ff4d4d; stroke: #14162b; stroke-width: 1.5; }
+.cd-car__bumper { fill: #2a2d4a; }
+.cd-car__plate { fill: #fffaf0; stroke: #14162b; stroke-width: 1; }
+.cd-cab__lamp { fill: #ffd166; stroke: #14162b; stroke-width: 2.5; }
+.cd-cab__check { fill: #14162b; }
+.cd-cab__check--light { fill: #fffaf0; }
+.cd-cab--crashed .cd-car__body { opacity: 0.9; }
+.cd-puff__cloud { fill: #e8e6f0; stroke: #bdbacb; stroke-width: 1.5; }
+.cd-skid path { fill: none; stroke: rgba(20, 22, 43, 0.55); stroke-width: 5; stroke-linecap: round; }
+.cd__track { position: absolute; left: 14px; right: 14px; top: 8px; height: 12px; border: 2px solid #14162b; border-radius: 8px; background: rgba(255, 250, 240, 0.85); pointer-events: none; }
+.cd__dot { position: absolute; top: -5px; width: 18px; height: 18px; margin-left: -9px; border: 2px solid #14162b; border-radius: 50%; }
+.cd__dot--rival { top: -4px; width: 14px; height: 14px; margin-left: -7px; opacity: 0.85; }
+.cd__goal { position: absolute; right: -2px; top: -3px; width: 10px; height: 14px; border-radius: 3px; background: repeating-conic-gradient(#14162b 0 25%, #fffaf0 0 50%) 0 0 / 7px 7px; }
+.cd__head { position: absolute; left: 0; right: 0; top: 28px; display: flex; justify-content: space-between; padding: 0 14px; pointer-events: none; }
+.cd__remain { margin: 0; font-family: var(--wg-font-display); font-size: 2rem; font-weight: 800; line-height: 1; color: #fffaf0; text-shadow: 0 2px 0 #14162b, 0 0 6px rgba(20, 22, 43, 0.6); }
+.cd__remain small { font-size: 0.9rem; font-weight: 700; }
+.cd__speed { margin: 6px 0 0; font-family: var(--wg-font-display); font-size: 1rem; font-weight: 700; color: #fffaf0; text-shadow: 0 1px 0 #14162b; }
+.cd__label { position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.03em; color: #fffaf0; text-shadow: 0 1px 0 #14162b, 0 0 6px rgba(20, 22, 43, 0.7); pointer-events: none; }
+.cd__label--won { color: #ffd166; }
+.cd__label--lost { color: #ffb3a8; }
+.cd--crashed .cd__stage { filter: saturate(0.7); }
