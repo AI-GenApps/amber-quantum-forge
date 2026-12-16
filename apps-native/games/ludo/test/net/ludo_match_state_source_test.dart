@@ -7,6 +7,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+// fake_async ships with flutter_test (same SDK pin) so is always resolvable.
+// ignore: depend_on_referenced_packages
+import 'package:fake_async/fake_async.dart';
 import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/src/net/ludo_gateway.dart';
@@ -293,36 +296,50 @@ void main() {
     });
 
     test('connected flips false on a failed tick and true again once a '
-        'later tick succeeds (task 26x reconnecting banner)', () async {
-      final transport = QueueLudoTransport({
-        'GET matches/match-1/state': [
-          jsonResponse({'match_view': _matchViewWire()}),
-          jsonResponse(ludoFixtureError('internal_error'), statusCode: 500),
-          jsonResponse({'match_view': _matchViewWire()}),
-        ],
+        'later tick succeeds (task 26x reconnecting banner)', () {
+      // Virtual time: the three ticks (eager, +20ms, +40ms) run exactly in
+      // order whatever the host load, so this can never be a wall-clock race.
+      fakeAsync((async) {
+        final transport = QueueLudoTransport({
+          'GET matches/match-1/state': [
+            jsonResponse({'match_view': _matchViewWire()}),
+            jsonResponse(ludoFixtureError('internal_error'), statusCode: 500),
+            jsonResponse({'match_view': _matchViewWire()}),
+          ],
+        });
+        final gateway = LudoGateway(config: _config(), transport: transport);
+        final source = PollingMatchStateSource(
+          gateway: gateway,
+          matchId: 'match-1',
+          gameToken: 'game-token',
+          pollInterval: const Duration(milliseconds: 20),
+        );
+
+        final connectedEvents = <bool>[];
+        final subscription = source.connected.listen(connectedEvents.add);
+
+        async.flushMicrotasks();
+        expect(
+          connectedEvents,
+          isEmpty,
+          reason: 'the first (eager) tick succeeds, so nothing is emitted yet',
+        );
+
+        async.elapse(const Duration(milliseconds: 20));
+        expect(connectedEvents, [false], reason: 'the second tick fails');
+
+        async.elapse(const Duration(milliseconds: 20));
+        expect(
+          connectedEvents,
+          [false, true],
+          reason:
+              'the third tick succeeds; never a duplicate consecutive value',
+        );
+
+        unawaited(subscription.cancel());
+        source.dispose();
+        async.flushMicrotasks();
       });
-      final gateway = LudoGateway(config: _config(), transport: transport);
-      final source = PollingMatchStateSource(
-        gateway: gateway,
-        matchId: 'match-1',
-        gameToken: 'game-token',
-        pollInterval: const Duration(milliseconds: 20),
-      );
-      addTearDown(source.dispose);
-
-      final connectedEvents = <bool>[];
-      final subscription = source.connected.listen(connectedEvents.add);
-      addTearDown(subscription.cancel);
-
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-      expect(
-        connectedEvents,
-        [false, true],
-        reason:
-            'the first (eager) tick succeeds so nothing is emitted yet; '
-            'the second tick fails (false), the third succeeds (true) — '
-            'never a duplicate consecutive value',
-      );
     });
 
     test('refresh() fetches once and re-emits on states', () async {
