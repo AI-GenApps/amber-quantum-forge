@@ -288,7 +288,7 @@ describe("web layer in the native shell", () => {
   it("locks portrait and leaves the service worker to the web build", () => {
     expect(main).toContain("lockPortrait: true");
     expect(main).toMatch(
-      /import\.meta\.env\.PROD && !lifecycle\.isNative && "serviceWorker" in navigator/,
+      /import\.meta\.env\.PROD && !PORTAL_BUILD && !lifecycle\.isNative && "serviceWorker" in navigator/,
     );
   });
 
