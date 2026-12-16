@@ -1,5 +1,6 @@
 import type { BuildingId, TrackId } from "@web-games/crowd-cannon-core";
 import { plural } from "@web-games/kit";
+import { PORTAL_BUILD } from "../portal/flag";
 
 /** Player-facing words for the rules; the numbers live in the core (`economy.ts`, `loadout.ts`). */
 
@@ -114,7 +115,7 @@ export const CONTROLS: readonly (readonly [string, string])[] = [
   ["Left and right arrows, A and D", "Slide the horn"],
   ["Space, Enter or the champion button", "Call your champion"],
   ["S, Q or the swap button", "Swap the lantern light"],
-  ["Escape or P", "Pause"],
+  [PORTAL_BUILD ? "P" : "Escape or P", "Pause"],
 ];
 
 export const CREDITS: readonly string[] = [
