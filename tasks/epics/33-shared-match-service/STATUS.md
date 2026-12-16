@@ -5,7 +5,7 @@ Status: planned (2026-12-16)
 | # | Milestone | Branch | PR | Status |
 | --- | --- | --- | --- | --- |
 | 1 | Core package + epic docs | `feat/match-service/01-core` | [#68](https://github.com/AI-GenApps/amber-quantum-forge/pull/68) | in review |
-| 2 | Schema, adapters, internal endpoints | `feat/match-service/02-schema` | — | planned |
+| 2 | Schema, adapters, internal endpoints | `feat/match-service/02-schema` | [#69](https://github.com/AI-GenApps/amber-quantum-forge/pull/69) | in review |
 | 3 | Ludo onto core | `feat/match-service/03-ludo` | — | planned |
 | 4 | Chess onto core | `feat/match-service/04-chess` | — | planned |
 | 5 | Relay service | `feat/match-service/05-relay` | — | planned |
