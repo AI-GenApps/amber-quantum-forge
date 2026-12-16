@@ -9,6 +9,8 @@ import type {
 } from "./types";
 
 const DEFAULT_AD_START_TIMEOUT_MS = 1200;
+/** Hard cap on one interstitial: an ad that starts but never reports closed must not strand the UI. */
+const DEFAULT_AD_MAX_DURATION_MS = 75_000;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
@@ -44,6 +46,7 @@ export function createPlaygamaRuntime(
 
   const report = options.onError ?? (() => undefined);
   const adStartTimeoutMs = options.adStartTimeoutMs ?? DEFAULT_AD_START_TIMEOUT_MS;
+  const adMaxDurationMs = options.adMaxDurationMs ?? DEFAULT_AD_MAX_DURATION_MS;
   const audioTargets = new Set<PlaygamaAudioTarget>();
 
   let initialized = false;
@@ -132,6 +135,7 @@ export function createPlaygamaRuntime(
         if (settled) return;
         settled = true;
         clearTimeout(timer);
+        clearTimeout(hardCapTimer);
         advertisement.off?.(eventName, onState);
         resolve();
       };
@@ -146,6 +150,7 @@ export function createPlaygamaRuntime(
       const timer = setTimeout(() => {
         if (!started) finish();
       }, adStartTimeoutMs);
+      const hardCapTimer = setTimeout(finish, adMaxDurationMs);
 
       advertisement.on?.(eventName, onState);
       try {

@@ -302,4 +302,28 @@ describe("playgama runtime", () => {
     });
     runtime.dispose();
   });
+
+  it("resolves showInterstitial after the hard cap when an ad opens but never closes", async () => {
+    const mock = createMockBridge();
+    const runtime = createPlaygamaRuntime({
+      bridge: mock.bridge,
+      adStartTimeoutMs: 30,
+      adMaxDurationMs: 120,
+    });
+    if (!runtime) throw new Error("Expected runtime");
+
+    await runtime.initialize();
+    let resolved = false;
+    const adDone = runtime.showInterstitial("stuck").then(() => {
+      resolved = true;
+    });
+    await Promise.resolve();
+    expect(mock.showInterstitialSpy).toHaveBeenCalledWith("stuck");
+    mock.emitAd("interstitial_state_changed", "opened");
+    await new Promise((resolve) => setTimeout(resolve, 60));
+    expect(resolved).toBe(false);
+    await adDone;
+    expect(resolved).toBe(true);
+    runtime.dispose();
+  });
 });

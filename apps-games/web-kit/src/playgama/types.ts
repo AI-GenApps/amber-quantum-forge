@@ -79,6 +79,8 @@ export interface PlaygamaRuntimeOptions {
   readonly bridge?: PlaygamaBridgeApi;
   readonly storageKey?: string;
   readonly adStartTimeoutMs?: number;
+  /** Longest a single interstitial may keep showInterstitial pending; defaults to 75 seconds. */
+  readonly adMaxDurationMs?: number;
   readonly onError?: (context: string, error: unknown) => void;
 }
 
