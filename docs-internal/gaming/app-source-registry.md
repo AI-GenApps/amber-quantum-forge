@@ -27,6 +27,7 @@ The registry calls Hearthfold **Solitaire pack**. Glow Rescue and Peeklings keep
 | `merge_trails` | Merge Trails | `apps-games/merge-trails` | `apps-games/merge-trails-core` | 4034 | Solve 40 puzzles across ice, stone, and locks |
 | `element_forge` | Element Forge | `apps-games/element-forge` | `apps-games/element-forge-core` | 4035 | Combine materials and fill a collection book |
 | `crowd_cannon` | Glimmerhorn | `apps-games/crowd-cannon` | `apps-games/crowd-cannon-core` | 4036 | Slide a cannon, multiply your crowd, and topple the enemy tower |
+| `two_player` | Duo Arcade (working title) | `apps-games/two-player` | `apps-games/two-player-core` | 4041 | 103 two-player games, split screen or against a bot |
 
 ## Registration and builds
 

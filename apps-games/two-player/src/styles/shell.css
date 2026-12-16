@@ -1,0 +1,33 @@
+.home { gap: 14px; }
+.home__header { text-align: center; padding-top: 4px; position: relative; }
+.home__title { margin: 0; font-family: var(--wg-font-display); font-size: 1.6rem; line-height: 1.2; }
+.home__tagline { margin: 6px 0 0; color: var(--wg-color-text-muted); }
+.home__settings { margin-top: 6px; }
+.home .wg-tabs__list { overflow-x: auto; scrollbar-width: none; }
+.home .wg-tab { flex: 0 0 auto; padding: 0 14px; white-space: nowrap; }
+.home__empty { margin: 32px 8px; text-align: center; color: var(--wg-color-text-muted); }
+.home__sandbox { margin-top: 8px; padding-top: 12px; border-top: 1px dashed var(--wg-color-border); }
+.home__sandbox-title { margin: 0 0 4px; font-size: 0.85rem; color: var(--wg-color-text-muted); font-weight: 400; text-transform: uppercase; letter-spacing: 0.06em; }
+.catalog { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.catalog__item { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: var(--wg-radius-md); }
+.catalog__open { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 48px; padding: 12px 14px; cursor: pointer; touch-action: manipulation; }
+.catalog__name { display: block; font-family: var(--wg-font-display); }
+.catalog__blurb { display: block; margin-top: 4px; color: var(--wg-color-text-muted); font-size: 0.9rem; }
+.duo-scoreboard { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; border-radius: 14px; background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); font-family: var(--wg-font-display); }
+.duo-scoreboard strong { font-size: 1.25rem; }
+.duo-scoreboard__side--p1 strong { color: var(--duo-red); }
+.duo-scoreboard__side--p2 strong { color: var(--duo-blue); }
+.duo-scoreboard__mid { flex: 1; text-align: center; color: var(--wg-color-text-muted); font-size: 0.85rem; }
+.pregame, .settings { gap: 14px; }
+.pregame__header { text-align: center; }
+.pregame__kind { margin: 0; color: var(--wg-color-text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; }
+.pregame__title { margin: 4px 0 0; font-family: var(--wg-font-display); font-size: 1.7rem; }
+.pregame__heading { margin: 0; font-family: var(--wg-font-display); font-size: 1rem; color: var(--wg-color-text-muted); font-weight: 400; }
+.pregame__rules { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: 14px; padding: 14px; }
+.pregame__rules p { margin: 6px 0 0; line-height: 1.45; }
+.pregame__note { margin: 8px 0 0; color: var(--wg-color-text-muted); font-size: 0.85rem; }
+.pregame__note--warn { color: var(--duo-butter); }
+.pregame__back, .settings .duo-button--quiet { align-self: flex-start; padding-left: 0; }
+.settings__title { margin: 0; font-family: var(--wg-font-display); }
+.settings__list { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: 14px; padding: 4px 0; }
+.settings__offline { margin: auto 0 0; color: var(--wg-color-text-muted); font-size: 0.85rem; text-align: center; }

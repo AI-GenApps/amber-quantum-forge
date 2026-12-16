@@ -1,0 +1,69 @@
+# Decisions
+
+Owner decisions are final. Later steps add rows for new decisions in the same commit that makes them.
+
+## Owner decisions (from plan.md, 2026-12-14)
+
+| # | Decision |
+| --- | --- |
+| 1 | Scope: all 103 two-player games of the reference list. The 12 one-player games are out of scope |
+| 2 | Modes: same-device split screen plus vs bot with 3 difficulty levels |
+| 3 | Offline only: no sign-in, no leaderboard, no cloud save, no migrations, no analytics, no network calls, no Firebase |
+| 4 | Online play is deferred to a later epic |
+| 5 | Delivery: a base shell PR plus one PR per batch, stacked with `gh stack` (base, then batch 1 to 10) |
+| 6 | One app: `apps-games/two-player` (`@web-games/two-player`) with rules and bots in `apps-games/two-player-core` (`@web-games/two-player-core`) |
+
+## Working rules
+
+| # | Rule |
+| --- | --- |
+| 7 | Working title: "Duo Arcade (working title)", defined once in `apps-games/two-player/src/brand.ts`. The UI keeps it until the owner picks a name from `brand.md` |
+| 8 | Art is code: every picture is inline SVG, CSS or Canvas. No image generation, no downloaded or stock images, no raster art files. One original palette and one shape language across all games |
+| 9 | Naming: original game names from `plan.md` only. Never a trademarked or existing game name (for example Sorry!, Quoridor, SET, Battleship, Guess Who, Hungry Hippos, Whac-A-Mole, Connect Four, Pop It, 8 Ball Pool) and no meme characters |
+| 10 | The reference screenshots and videos under `.agents/references/2-player-games` are study only. Nothing from them (frames, text, assets) is copied into the app or the repo |
+| 11 | Portrait only; the lifecycle locks portrait on native and the layout assumes it |
+| 12 | Each game is a core (pure logic plus bot, no DOM, tested) and a view (Preact, SVG or Canvas). Bots act through the same actions or inputs as a player and cannot cheat |
+| 13 | Shared variants share one core: 10 and 89, 19 and 99, and 8, 75 and 100 (aim and physics kit). Game 74 reuses `@web-games/chess-core` |
+| 14 | Chess, chess-core and web-kit are never modified; copy or adapt into the two-player packages instead. Split-screen and multi-touch helpers live in `apps-games/two-player` |
+| 15 | Dependencies and `bun.lock` are fixed by the base milestone M1. Later agents never edit `package.json` or `bun.lock`; the core exposes `./kits/*` and `./games/*` as source subpaths for that reason |
+| 16 | The catalog starts empty. Each batch appends its entries to `apps-games/two-player/src/catalog/entries.ts` in its register step |
+| 17 | Evidence (test output, screenshots) is committed under `.agents/resources/2026-12-14/two-player-pack/<tag>/<milestone>/`, never `/tmp` |
+| 18 | Games whose rules are unclear in the plan (21, 41, 49, 51, 69, 77, 78, 85, 89, 93, 107, 113) get a written variant in `rules/<id>.md` before building; simplify rather than guess |
+
+## M1 scaffold decisions
+
+| # | Decision |
+| --- | --- |
+| 19 | The app has no Firebase, no auth plugin and no `capacitor-assets`: the pack is offline and its art is code. Capacitor plugins kept: android, app, core, haptics, ios, preferences, screen-orientation, share, status-bar, plus the CLI |
+| 20 | Dev port 4041, Playwright port 4051. Registry id `two_player`, appId `app.w3dev.twoplayer` |
+| 21 | The core imports the kit `Rng` as a type only (a purity test enforces this). Randomness is supplied by the caller, so the core stays pure |
+| 22 | No `android/` or `ios/` native projects in the base (out of scope until release work) |
+| 23 | The core harness in M1 (`playBotMatch`, `tallyBotMatches`) is a small stand-in over a minimal `MatchRules`; M2 defines the GameCore contract and M3 rebases the harness on it |
+
+## M2 shell decisions
+
+| # | Decision |
+| --- | --- |
+| 24 | Seats are named Red (seat 1, bottom, coral) and Blue (seat 2, top, blue `#4F9DFF` from `styles/base.css`). The scoreboard and results say Red and Blue between friends and "You" and "Bot" against the bot. The coral and butter of the palette are kept; teal stays for success and highlights |
+| 25 | In a bot match the human is seat 1 and the bot is seat 2. The top seat takes no touches in a bot match |
+| 26 | GameCore contract: one action type `A` for both models. Turn games change state only in `apply`; real-time games also get `step` once per 1/60 s, and held controls (stick, finger down) are written into the state by `apply`. The bot returns `A \| null`; `null` means "no action this step". Per-seat `view(state, seat)` is the only thing a seat or its bot reads. Documented in `two-player-core/README.md` and typed in `src/match/types.ts` |
+| 27 | The core stays free of runtime kit imports. The runner takes a `makeRng(seed)` from the caller (the app passes the kit `createRng`) and derives one seed per round from the match seed, the round and the rematch count; the bot has its own generator so human timing never changes what the game rolls |
+| 28 | Match defaults: first to 3 points, at most `2 * pointsToWin - 1` rounds, 3 s countdown, 2 s round result; a game overrides them in `GameCore.match`. After the round cap the leader wins on points, equal points are a draw. The first seat alternates each round and a rematch swaps who starts |
+| 29 | Tournament scoreboard: Red and Blue match wins (and draws) of vs Friend matches only, saved in `localStorage` under `duo-arcade.scoreboard`; vs Bot matches are not counted. Settings are saved under `duo-arcade.settings`; both go through the kit save store (versioned, repairing) |
+| 30 | Settings are sound, haptics, reduced motion and the frame-rate cap (30 or 60 drawn frames a second; logic always runs at 60 Hz). Reduced motion also follows the system preference. It turns off particles, shake and the countdown animation, not sound or haptics |
+| 31 | Leaving a match takes a long press (0.7 s) on the centre-strip exit tab. A short tap and the Android back button only show "Hold to exit". Backgrounding pauses the match and the player resumes from the pause banner |
+| 32 | The catalog entry carries everything the shell needs (blurb, rules text, `load`). A batch appends an entry to `src/catalog/entries.ts` and the game view exports `game = defineGame({ core, Seat, Table?, options? })`. The loader checks the module's core id against the entry |
+| 33 | Game views draw one seat upright (`Seat`) and the shell renders it twice, turning the top copy 180 degrees by CSS. Touches arrive through `useSeatSink` in the seat's own frame (mirrored for the top seat), at most 2 fingers per seat. Buttons inside a seat keep their own clicks: a touch that starts on a button, link or input is not a seat gesture |
+| 34 | The two sandbox games live in `apps-games/two-player/src/shell/sandbox` (ids 9001 and 9002, outside the catalog and outside `src/games`). They are listed on the home screen only when `import.meta.env.DEV` is true, so a production build tree-shakes them out |
+| 35 | Sounds are made in code: notes are rendered to PCM, wrapped as WAV in memory, decoded with an offline audio context and handed to the kit audio manager. No audio files ship. Without WebAudio the app stays silent |
+| 36 | Unit tests for the core sit next to the code as `src/**/*.test.ts` (the vitest config already includes them). They load the kit rng with a dynamic `import()` because the purity test forbids a static runtime import of the kit in `src/` |
+
+## M3 kit decisions
+
+| # | Decision |
+| --- | --- |
+| 37 | The bot-vs-bot harness (`harness/bot-vs-bot.ts`) now runs real `GameCore`s through the match runner, replacing the M1 stand-in from decision 23. Seat 2 plays the core's own bot as in a real bot match; seat 1 can take its own bot instance so stateful bots are never shared |
+| 38 | The physics world takes its generator from the caller like the rest of the core (decision 27). `cloneWorld` needs `WorldOptions.restoreRng` (the app passes the kit `createRngFromState`) so a copied world continues the same random sequence |
+| 39 | CCD covers moving circles only: a circle is swept against circles and segments (`sweep.ts`) so fast balls do not pass through walls. Boxes and slow bodies rely on substeps |
+| 40 | Aim angles are radians measured like a protractor: 0 points right, a quarter turn points straight up, counter-clockwise is positive. Screen y grows downwards and every seat aims "up" its own half. Power is a fraction from 0 to 1 |
+| 41 | The kit demo games use ids 9101 (`9101-grid-line-three`) and 9102 (`9102-card-dice-dash`). Like the sandbox games (9001, 9002) they sit outside the catalog id range of 1 to 115 |

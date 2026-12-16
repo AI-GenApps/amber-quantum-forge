@@ -1,0 +1,44 @@
+import type { Lifecycle, Router, StorageAdapter } from "@web-games/kit";
+import type { Clock } from "@web-games/two-player-core";
+import { createContext } from "preact";
+import { useContext } from "preact/hooks";
+import type { GameEntry } from "../catalog";
+import type { Feel } from "../feel";
+import type { FrameScheduler } from "../loop";
+import type { Routes } from "./routes";
+import { type AppSettings, settingsSchema } from "./settings";
+import { createStore, type Store } from "./store";
+import { scoreboardSchema, type Tally } from "./tally";
+
+export interface AppServices {
+  router: Router<Routes>;
+  settings: Store<AppSettings>;
+  scoreboard: Store<Tally>;
+  feel: Feel;
+  lifecycle: Pick<Lifecycle, "onPause" | "onResume" | "onBack">;
+  /** The real games, as listed on the home screen. */
+  games: readonly GameEntry[];
+  /** Developer-only games for exercising the shell; empty in a production build. */
+  sandbox: readonly GameEntry[];
+  /** Whether the system asks for less motion. */
+  systemReducedMotion: () => boolean;
+  /** Clock and frame scheduler for the game loop; the real ones unless a test steps time itself. */
+  frames?: { clock?: Clock; schedule?: FrameScheduler };
+}
+
+export const createStores = (adapter: StorageAdapter) => ({
+  settings: createStore(adapter, settingsSchema),
+  scoreboard: createStore(adapter, scoreboardSchema),
+});
+
+export const ServicesContext = createContext<AppServices | null>(null);
+
+export const useServices = (): AppServices => {
+  const services = useContext(ServicesContext);
+  if (!services) throw new Error("useServices: no ServicesContext provider above this component");
+  return services;
+};
+
+/** Effective reduced-motion: the player's switch or the system preference. */
+export const effectiveReducedMotion = (services: AppServices, settings: AppSettings): boolean =>
+  settings.reducedMotion || services.systemReducedMotion();

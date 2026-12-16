@@ -1,0 +1,17 @@
+$ vitest run
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player
+
+
+ Test Files  4 passed (4)
+      Tests  11 passed (11)
+   Start at  08:36:18
+   Duration  501ms (environment 68%, transform 19%, import 9%, tests 3%, worker 1%)
+
+$ playwright test
+
+Running 1 test using 1 worker
+
+  ✓  1 [chromium] › e2e/boot.spec.ts:6:1 › the app boots to an empty home (233ms)
+
+  1 passed (1.2s)

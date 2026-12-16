@@ -1,0 +1,37 @@
+# Epic 30 — Two-player pack (Duo Arcade, working title)
+
+Status: in progress (base milestones M1, M2 and M3 built; the ten batches are open)
+
+## Purpose
+
+Build 103 original two-player games in one portrait, offline web app with same-device split screen and a bot with three levels. See [`README.md`](README.md) and [`.agents/games/two-player-pack/plan.md`](../../../.agents/games/two-player-pack/plan.md).
+
+## Base milestones
+
+| Milestone | Status |
+| --- | --- |
+| M0 Preflight | done by the workflow (baseline recorded) |
+| M1 Scaffold | built (evidence in `.agents/resources/2026-12-14/two-player-pack/base/M1/`) |
+| M2 Shell | built (evidence in `.agents/resources/2026-12-14/two-player-pack/base/M2/`) |
+| M3 Kits | built (evidence in `.agents/resources/2026-12-14/two-player-pack/base/M3/`) |
+
+## Batches
+
+| Batch | Theme | Games | Status |
+| --- | --- | --- | --- |
+| B01 | Proof batch, every archetype | 10 | todo |
+| B02 | Grid-turn | 10 | todo |
+| B03 | Cards, dice, deduction | 10 | todo |
+| B04 | Fast reaction | 10 | todo |
+| B05 | Tap/timing races | 10 | todo |
+| B06 | Rhythm, simple aim, track | 10 | todo |
+| B07 | Aim-and-shoot | 10 | todo |
+| B08 | Arena physics, simple | 11 | todo |
+| B09 | Arena physics, medium | 11 | todo |
+| B10 | Hard physics | 11 | todo |
+
+Per-game status lives in [`.agents/games/two-player-pack/status.md`](../../../.agents/games/two-player-pack/status.md).
+
+## Baseline
+
+`dart` is not installed in the build environment, so `scripts/games/codegen.test.ts` "generated Dart registry is formatter-stable" fails there. It fails the same way before this epic and is not blocking.
