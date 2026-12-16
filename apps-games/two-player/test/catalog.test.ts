@@ -11,6 +11,7 @@ import { metadata as cupToss } from "@web-games/two-player-core/games/11-cup-tos
 import { metadata as commonSymbol } from "@web-games/two-player-core/games/13-common-symbol";
 import { metadata as trackRacers } from "@web-games/two-player-core/games/17-track-racers";
 import { metadata as bullseyeBow } from "@web-games/two-player-core/games/18-bullseye-bow";
+import { meta as critterStack } from "@web-games/two-player-core/games/19-critter-stack";
 import { metadata as quickShot } from "@web-games/two-player-core/games/20-quick-shot";
 import { metadata as flipRunner } from "@web-games/two-player-core/games/21-flip-runner";
 import { metadata as dartBoard } from "@web-games/two-player-core/games/23-dart-board";
@@ -25,6 +26,7 @@ import { metadata as palmSlap } from "@web-games/two-player-core/games/34-palm-s
 import { meta as pairFlip } from "@web-games/two-player-core/games/35-pair-flip";
 import { meta as rockPaperScissors } from "@web-games/two-player-core/games/37-rock-paper-scissors";
 import { metadata as spotKicks } from "@web-games/two-player-core/games/38-spot-kicks";
+import { meta as tankDuel } from "@web-games/two-player-core/games/40-tank-duel";
 import { metadata as shieldFleet } from "@web-games/two-player-core/games/41-shield-fleet";
 import { metadata as sushiSnatch } from "@web-games/two-player-core/games/42-sushi-snatch";
 import { metadata as molePop } from "@web-games/two-player-core/games/43-mole-pop";
@@ -32,8 +34,11 @@ import { meta as bambooSlice } from "@web-games/two-player-core/games/44-bamboo-
 import { metadata as checkers } from "@web-games/two-player-core/games/45-checkers";
 import { metadata as crabVolley } from "@web-games/two-player-core/games/46-crab-volley";
 import { metadata as gemSnatch } from "@web-games/two-player-core/games/47-gem-snatch";
+import { metadata as copAndRobber } from "@web-games/two-player-core/games/48-cop-and-robber";
 import { metadata as rocketBarrage } from "@web-games/two-player-core/games/49-rocket-barrage";
 import { metadata as bowRush } from "@web-games/two-player-core/games/50-bow-rush";
+import { metadata as frogFlies } from "@web-games/two-player-core/games/51-frog-flies";
+import { metadata as beetleBall } from "@web-games/two-player-core/games/52-beetle-ball";
 import { metadata as crownChase } from "@web-games/two-player-core/games/53-crown-chase";
 import { metadata as fishDash } from "@web-games/two-player-core/games/54-fish-dash";
 import { metadata as bubbleNim } from "@web-games/two-player-core/games/55-bubble-nim";
@@ -63,6 +68,7 @@ import { metadata as toppingMemory } from "@web-games/two-player-core/games/81-t
 import { metadata as spikeFlap } from "@web-games/two-player-core/games/82-spike-flap";
 import { metadata as hotPotato } from "@web-games/two-player-core/games/83-hot-potato";
 import { metadata as dotsAndBoxes } from "@web-games/two-player-core/games/84-dots-and-boxes";
+import { metadata as flowHoops } from "@web-games/two-player-core/games/85-flow-hoops";
 import { metadata as hoopFlap } from "@web-games/two-player-core/games/87-hoop-flap";
 import { metadata as spikeGrid } from "@web-games/two-player-core/games/88-spike-grid";
 import { metadata as diceSheet2 } from "@web-games/two-player-core/games/89-dice-sheet-2";
@@ -72,12 +78,17 @@ import { metadata as shutTheBox } from "@web-games/two-player-core/games/92-shut
 import { metadata as stampede } from "@web-games/two-player-core/games/93-stampede";
 import { metadata as fleetHunt } from "@web-games/two-player-core/games/96-fleet-hunt";
 import { metadata as animalQuiz } from "@web-games/two-player-core/games/97-animal-quiz";
+import { meta as wobbleStack } from "@web-games/two-player-core/games/99-wobble-stack";
 import { meta as powerKickGolf } from "@web-games/two-player-core/games/100-power-kick-golf";
+import { meta as brickRally } from "@web-games/two-player-core/games/101-brick-rally";
+import { meta as tableTennis } from "@web-games/two-player-core/games/102-table-tennis";
 import { metadata as fourInARow } from "@web-games/two-player-core/games/103-four-in-a-row";
+import { meta as bumperArena } from "@web-games/two-player-core/games/104-bumper-arena";
 import { metadata as cashGrab } from "@web-games/two-player-core/games/105-cash-grab";
 import { metadata as starCatcher } from "@web-games/two-player-core/games/107-star-catcher";
 import { metadata as beatMatch } from "@web-games/two-player-core/games/109-beat-match";
 import { metadata as fruitSlash } from "@web-games/two-player-core/games/110-fruit-slash";
+import { metadata as beachBall } from "@web-games/two-player-core/games/111-beach-ball";
 import { metadata as iceWaddle } from "@web-games/two-player-core/games/115-ice-waddle";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -96,12 +107,12 @@ import { game } from "./helpers";
 afterEach(() => clearGameCache());
 
 describe("catalog", () => {
-  it("lists the games of batches 1 to 8, sorted by number", () => {
+  it("lists the games of batches 1 to 9, sorted by number", () => {
     expect(CATALOG.map((g) => g.id)).toEqual([
-      1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 17, 18, 20, 21, 23, 24, 25, 26, 29, 30, 31, 33, 34, 35,
-      37, 38, 41, 42, 43, 44, 45, 46, 47, 49, 50, 53, 54, 55, 56, 57, 58, 59, 60, 61, 63, 64, 65,
-      67, 68, 69, 70, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 87, 88, 89, 90, 91, 92,
-      93, 96, 97, 100, 103, 105, 107, 109, 110, 115,
+      1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 13, 17, 18, 19, 20, 21, 23, 24, 25, 26, 29, 30, 31, 33, 34,
+      35, 37, 38, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59,
+      60, 61, 63, 64, 65, 67, 68, 69, 70, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85,
+      87, 88, 89, 90, 91, 92, 93, 96, 97, 99, 100, 101, 102, 103, 104, 105, 107, 109, 110, 111, 115,
     ]);
     const batchOf = (n: number) => CATALOG.filter((g) => g.batch === n).map((g) => g.id);
     expect(batchOf(1)).toEqual([4, 25, 31, 33, 35, 37, 56, 67, 73, 103]);
@@ -112,6 +123,7 @@ describe("catalog", () => {
     expect(batchOf(6)).toEqual([3, 17, 18, 20, 21, 30, 38, 50, 78, 109]);
     expect(batchOf(7)).toEqual([8, 11, 23, 44, 49, 60, 68, 75, 79, 100]);
     expect(batchOf(8)).toEqual([24, 29, 41, 46, 53, 54, 63, 65, 88, 107, 115]);
+    expect(batchOf(9)).toEqual([19, 40, 48, 51, 52, 85, 99, 101, 102, 104, 111]);
   });
 
   it("has unique ids and slugs and a blurb and rules for every entry", () => {
@@ -183,18 +195,29 @@ describe("catalog", () => {
       "fruit-slash",
     ]);
     expect(byTab("RP")).toEqual([
+      "critter-stack",
       "flip-runner",
       "court-hop",
       "spinner-bowl",
+      "tank-duel",
       "shield-fleet",
       "crab-volley",
+      "cop-and-robber",
+      "frog-flies",
+      "beetle-ball",
       "crown-chase",
       "fish-dash",
       "cracking-ice",
       "cab-dash",
       "air-hockey",
+      "flow-hoops",
       "spike-grid",
+      "wobble-stack",
+      "brick-rally",
+      "table-tennis",
+      "bumper-arena",
       "star-catcher",
+      "beach-ball",
       "ice-waddle",
     ]);
     expect(byTab("AS")).toEqual([
@@ -300,6 +323,17 @@ describe("catalog", () => {
       spikeGrid,
       starCatcher,
       iceWaddle,
+      critterStack,
+      tankDuel,
+      copAndRobber,
+      frogFlies,
+      beetleBall,
+      flowHoops,
+      wobbleStack,
+      brickRally,
+      tableTennis,
+      bumperArena,
+      beachBall,
     ];
     expect(metas).toHaveLength(CATALOG.length);
     for (const m of metas) {
@@ -402,7 +436,32 @@ describe("catalog", () => {
       expect(entry.minTouchPoints, entry.slug).toBe(2);
       expect(entry.rules, entry.slug).toContain("2 touch points");
     }
-    expect(filterCatalog(CATALOG, "RP")).toHaveLength(13);
+  });
+
+  it("registers the eleven real-time physics games of batch 9 under the Physics tab with the touch points their controls need", () => {
+    const batch9 = CATALOG.filter((g) => g.batch === 9);
+    expect(batch9).toHaveLength(11);
+    for (const entry of batch9) {
+      expect(entry.archetype, entry.slug).toBe("RP");
+      expect(entry.hasBot, entry.slug).toBe(true);
+    }
+    // One finger on one seat's turn in the two stack games; two sticks per seat in Tank Duel; both
+    // seats act at the same moment in the rest.
+    expect(Object.fromEntries(batch9.map((g) => [g.id, g.minTouchPoints]))).toEqual({
+      19: 1,
+      40: 4,
+      48: 2,
+      51: 2,
+      52: 2,
+      85: 2,
+      99: 1,
+      101: 2,
+      102: 2,
+      104: 2,
+      111: 2,
+    });
+    expect(CATALOG.find((g) => g.id === 40)?.rules).toContain("4 touch points");
+    expect(filterCatalog(CATALOG, "RP")).toHaveLength(24);
   });
 
   it("resolves every entry to a core and a view that the loader accepts", async () => {

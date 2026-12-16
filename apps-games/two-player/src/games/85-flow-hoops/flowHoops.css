@@ -1,0 +1,37 @@
+/* Flow Hoops: aqua tanks with a glass rim and wave lines, a gold ring hoop with a hanging mesh, glossy balls, big round seat-colour buttons. */
+.fh { position: absolute; inset: 0; overflow: hidden; background: #123a5a; touch-action: none; }
+.fh__scene { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.fh-bed { fill: #123a5a; }
+.fh-shelf { fill: rgba(158, 234, 240, 0.12); }
+.fh-water { stroke: none; }
+.fh-wave { fill: none; stroke: #e8fdff; stroke-width: 0.7; stroke-linecap: round; opacity: 0.75; }
+.fh-wave--b { opacity: 0.4; }
+.fh-bubble { fill: none; stroke: #e8fdff; stroke-width: 0.35; opacity: 0.7; }
+.fh-streak { fill: none; stroke: #e8fdff; stroke-width: 0.5; stroke-linecap: round; stroke-linejoin: round; opacity: 0.5; }
+.fh-glass { fill: none; stroke: #d5f7fb; stroke-width: 1.6; }
+.fh-glass__shine { fill: none; stroke: #fff; stroke-width: 1; stroke-linecap: round; opacity: 0.55; }
+.fh-rim { stroke: #ffd166; stroke-width: 1.3; stroke-linecap: round; }
+.fh-rim__end { fill: #ffd166; stroke: #b9812a; stroke-width: 0.4; }
+.fh-net { fill: rgba(255, 255, 255, 0.18); stroke: #f4f1fa; stroke-width: 0.45; stroke-linejoin: round; }
+.fh-net__mesh { fill: none; stroke: #f4f1fa; stroke-width: 0.3; opacity: 0.8; }
+.fh-ball__body { stroke: #14162b; stroke-width: 0.35; }
+.fh-ball__shade { fill: rgba(20, 22, 43, 0.18); }
+.fh-ball__dot { fill: #fff; opacity: 0.9; }
+.fh-ripple { fill: none; stroke: #fff; stroke-width: 0.6; }
+.fh-splash__drop { fill: #fff; stroke: #7fdcf2; stroke-width: 0.25; }
+.fh-btn__base { fill: #14162b; opacity: 0.55; }
+.fh-btn__face { stroke: #f4f1fa; stroke-width: 2; }
+.fh-btn__inner { fill: rgba(255, 255, 255, 0.2); }
+.fh-btn__arrow { fill: none; stroke: #fff; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+.fh-btn--down .fh-btn__inner { fill: rgba(20, 22, 43, 0.25); }
+.fh-shelf-ball { opacity: 0.9; }
+.fh__hud { position: absolute; left: 12px; top: 8px; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
+.fh__count { margin: 0; font-family: var(--wg-font-display); font-weight: 800; font-size: 1.7rem; line-height: 1; color: #f4f1fa; }
+.fh__count small { font-size: 0.8rem; font-weight: 700; opacity: 0.7; margin-left: 3px; }
+.fh__bar { display: block; width: 92px; height: 8px; border-radius: 4px; background: rgba(244, 241, 250, 0.2); overflow: hidden; }
+.fh__bar i { display: block; height: 100%; border-radius: 4px; }
+.fh__rival { position: absolute; top: 10px; margin: 0; font-family: var(--wg-font-display); font-weight: 800; font-size: 1.05rem; color: #f4f1fa; pointer-events: none; }
+.fh__rival small { font-size: 0.7rem; opacity: 0.7; margin-left: 2px; }
+.fh__flow { position: absolute; left: 12px; margin: 0; font-family: var(--wg-font-display); font-weight: 700; font-size: 0.72rem; color: #c8eef4; pointer-events: none; }
+.fh__caption { position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(8, 28, 46, 0.9); pointer-events: none; }
+.fh__caption--warn { color: #ffd166; }
