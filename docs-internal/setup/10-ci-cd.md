@@ -10,6 +10,7 @@ Check the trigger and path filters in `.github/workflows/` for the files you cha
 | `games-ci.yml` | Affected games, Dart packages, Flutter quality, Android and generator checks |
 | `games-build.yml` | Reusable native build workflow called by other workflows |
 | `game-apk.yml` | Manual [APK build](../gaming/game-apk-workflow.md) for Capacitor or Flutter |
+| `game-ios.yml` | Manual unsigned iOS archive of a Capacitor game, see [Game APK workflow](../gaming/game-apk-workflow.md) |
 | `games-android-release.yml` | Manual Android release artifact. Check signing inputs and the target environment before dispatch |
 | `ci.yml`, `web-ci.yml` | Workspace and web application checks |
 | `flutter-ci.yml`, `ios-ci.yml` | Separate Flutter and iOS application pipelines. Expo uses `.eas/workflows/expo-ci.yml` |
@@ -35,6 +36,7 @@ the token, so their games build without Firebase config.
 | File | Variable (base64 of the file) |
 |---|---|
 | `apps-native/games/<app>/ios/Runner/GoogleService-Info.plist` | `<APP>_IOS_GOOGLE_SERVICE_INFO_PLIST_<ENVIRONMENT>`, e.g. `LUDO_IOS_GOOGLE_SERVICE_INFO_PLIST_DEBUG` |
+| `apps-games/<slug>/ios/App/App/GoogleService-Info.plist` (Capacitor, `game-ios.yml`) | `<SLUG>_IOS_GOOGLE_SERVICE_INFO_PLIST_PRODUCTION`, slug upper-cased with `-` as `_`, e.g. `CROWD_CANNON_IOS_GOOGLE_SERVICE_INFO_PLIST_PRODUCTION` |
 
 The iOS job writes the file before `xcodegen`, which bundles the plist only when the file exists. The
 job then removes it from the `.app` before upload, because artifacts of a public repository can be
