@@ -47,6 +47,19 @@ describe("BOT_NAMES", () => {
 });
 
 describe("persona", () => {
+  it("pins seed-to-persona outputs so pool edits are noticed", () => {
+    // Personas must be persisted by adapters; this guards against silent pool changes.
+    const pinned: [string, number, { name: string; avatarId: string }][] = [
+      ["match-1", 0, { name: "Chipo", avatarId: "a5" }],
+      ["match-1", 1, { name: "Finn", avatarId: "a5" }],
+      ["match-2", 2, { name: "Fang2005", avatarId: "a1" }],
+      ["abc", 3, { name: "Jose", avatarId: "a4" }],
+    ];
+    for (const [matchId, seat, expected] of pinned) {
+      expect(persona(personaSeed(matchId, seat), { avatarIds: AVATARS })).toEqual(expected);
+    }
+  });
+
   it("is deterministic for a seed", () => {
     const seed = personaSeed("match-1", 1);
     const options = { avatarIds: AVATARS, humanRating: 1500 };
@@ -151,11 +164,19 @@ describe("thinkTimeMs", () => {
 });
 
 describe("chessThinkProfile", () => {
-  it("never goes below the 0.8 s floor, even on a nearly empty clock", () => {
-    const profile = chessThinkProfile({ remainingMs: 500, complexity: 0 });
+  it("keeps the 0.8 s floor while the clock is healthy", () => {
+    const profile = chessThinkProfile({ remainingMs: 60_000, complexity: 0 });
     expect(profile.minMs).toBe(CHESS_MIN_THINK_MS);
     for (let i = 0; i < 200; i++) {
       expect(thinkTimeMs(`c${i}`, profile)).toBeGreaterThanOrEqual(CHESS_MIN_THINK_MS);
+    }
+  });
+
+  it("shrinks the floor on a nearly empty clock so the bot cannot flag itself", () => {
+    const profile = chessThinkProfile({ remainingMs: 500, complexity: 1 });
+    expect(profile.minMs).toBeLessThan(CHESS_MIN_THINK_MS);
+    for (let i = 0; i < 200; i++) {
+      expect(thinkTimeMs(`low${i}`, profile)).toBeLessThanOrEqual(500 * 0.25);
     }
   });
 

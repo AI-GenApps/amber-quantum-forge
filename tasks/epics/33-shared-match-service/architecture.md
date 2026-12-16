@@ -14,7 +14,7 @@ client ──HTTP command──▶ Vercel API (Hono, game rules) ──tx──�
 - Commands always go to the API over HTTP. The relay never runs game rules.
 - After commit, the API calls `MatchTransport.publish` → `RelayTransport` POSTs signed frames to the relay, which fans out to sockets in room `<gameId>:<matchId>`. Existing transports (Firestore for Ludo, Vercel WS/Redis for Chess) keep publishing too until removed in a later epic.
 - Deadlines: every state change that creates a due moment (turn timeout, bot turn, ticket bot fill, room expiry, first-move window) upserts a row in `match_deadlines` in the same transaction. A trigger issues `pg_notify('match_deadline', game_id||':'||match_id)`.
-- The relay scheduler (leader via `pg_try_advisory_lock` on a dedicated session; standby instances wait) loads due rows, keeps an in-memory timer heap, reacts to NOTIFY, and on fire POSTs `/api/games/internal/advance {gameId, subjectKind, subjectId, version}`. The API applies the game's lazy updates (already idempotent) and rewrites or deletes the deadline.
+- The relay scheduler (leader via `pg_try_advisory_lock` on a dedicated session; standby instances wait) loads due rows, keeps an in-memory timer heap, reacts to NOTIFY, and on fire POSTs `/api/games/internal/advance {gameId, kind, subjectId, version}`. The API applies the game's lazy updates (already idempotent) and rewrites or deletes the deadline.
 - Fallback: Vercel cron (every minute) calls the generic `/api/games/match/cron/sweep-deadlines`, which advances rows overdue by more than 5 s. Lazy updates on read stay. Relay down ⇒ games behave like today.
 
 ## Core ports (`@repo/match-core`)

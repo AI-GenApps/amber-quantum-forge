@@ -20,3 +20,10 @@ Branch `feat/match-service/02-schema` from `01-core`.
 - Migration applies cleanly on a fresh DB and on a DB at 0017 (document how it was checked).
 - Advance endpoint rejects bad signature, stale timestamp, replayed nonce; is idempotent for the same version.
 - All existing API tests pass.
+
+## Review notes from M1
+
+- `NonceStore.claim` is async-capable (`boolean | Promise<boolean>`). The advance endpoint runs on many serverless instances, so it must use a shared store, not `createNonceCache` (for example a `match_request_nonces` table with `INSERT ... ON CONFLICT DO NOTHING` and a TTL prune, or Redis `SET NX PX`). The in-process cache is for the relay and tests only. Nonces must be 32 lowercase hex characters (`bad_nonce` otherwise).
+- The advance body field is `kind` (match, ticket or room), not `subjectKind`.
+- Runtime needs the global Web Crypto API: Bun or Node >= 20.
+- Persist generated personas with the seat; never recompute them from `personaSeed` on read, because any change to the name or avatar pool changes the result.

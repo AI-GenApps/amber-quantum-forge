@@ -10,7 +10,11 @@ export interface BotFillPolicy {
   maxWaitMs: number;
 }
 
-/** Ludo free matchmaking: 15-28 s, centred near 20 s. */
+/**
+ * Ludo free matchmaking: a uniform 15-28 s wait (mean 21.5 s). The current
+ * Ludo service also honours an env override (`LUDO_MATCHMAKING_BOT_FILL_SECONDS`);
+ * the Ludo adapter builds its policy from that value when it is set.
+ */
 export const LUDO_BOT_FILL_POLICY: BotFillPolicy = {
   enabled: true,
   minWaitMs: 15_000,

@@ -1,4 +1,5 @@
 import type { DeadlineKind, GameId } from "../types";
+import { isValidGameId } from "./room";
 
 /// Protocol v1 frames. Game payloads are opaque to the relay.
 
@@ -39,7 +40,8 @@ export type PublishRequest = RelayPublishFrame;
 /** Body of `POST /api/games/internal/advance` (relay to API). */
 export interface AdvanceRequest {
   gameId: GameId;
-  subjectKind: DeadlineKind;
+  /** What the deadline is about (match, ticket or room). Not the telemetry `SubjectKind`. */
+  kind: DeadlineKind;
   subjectId: string;
   version: number;
 }
@@ -64,19 +66,19 @@ export function parseClientFrame(value: unknown): ClientFrame | null {
 /** Validates the relay-to-API advance body. Returns `null` when malformed. */
 export function parseAdvanceRequest(value: unknown): AdvanceRequest | null {
   if (!isRecord(value)) return null;
-  const { gameId, subjectKind, subjectId, version } = value;
-  if (typeof gameId !== "string" || gameId.length === 0) return null;
-  if (subjectKind !== "match" && subjectKind !== "ticket" && subjectKind !== "room") return null;
+  const { gameId, kind, subjectId, version } = value;
+  if (typeof gameId !== "string" || !isValidGameId(gameId)) return null;
+  if (kind !== "match" && kind !== "ticket" && kind !== "room") return null;
   if (typeof subjectId !== "string" || subjectId.length === 0) return null;
   if (typeof version !== "number" || !Number.isSafeInteger(version) || version < 0) return null;
-  return { gameId, subjectKind, subjectId, version };
+  return { gameId, kind, subjectId, version };
 }
 
 /** Validates the API-to-relay publish body. Returns `null` when malformed. */
 export function parsePublishRequest(value: unknown): PublishRequest | null {
   if (!isRecord(value)) return null;
   const { gameId, matchId, payload } = value;
-  if (typeof gameId !== "string" || gameId.length === 0 || gameId.includes(":")) return null;
+  if (typeof gameId !== "string" || !isValidGameId(gameId)) return null;
   if (typeof matchId !== "string" || matchId.length === 0) return null;
   if (!("payload" in value)) return null;
   return { gameId, matchId, payload };

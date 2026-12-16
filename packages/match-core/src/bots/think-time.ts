@@ -50,9 +50,11 @@ export interface ChessThinkInput {
 
 /**
  * Chess think profile scaled to the clock and the position. Quiet positions
- * answer in about a second; sharp ones take several. Never above 5% of the
- * remaining clock for the median or 20% for the cap, and never below
- * `CHESS_MIN_THINK_MS`.
+ * answer in about a second; sharp ones take several. The median is at most 5%
+ * of the remaining clock and the cap at most 20%, and nothing is below
+ * `CHESS_MIN_THINK_MS` (0.8 s) while the clock is healthy. When the clock is
+ * short the floor shrinks to a quarter of it, so the bot never burns its
+ * whole clock on the floor and loses on time.
  */
 export function chessThinkProfile(input: ChessThinkInput): ThinkProfile {
   const complexity = Math.min(1, Math.max(0, input.complexity));
@@ -61,7 +63,10 @@ export function chessThinkProfile(input: ChessThinkInput): ThinkProfile {
   const remaining = input.remainingMs;
   const median = remaining === null ? base : Math.min(base, remaining * 0.05);
   const max = remaining === null ? cap : Math.min(cap, remaining * 0.2);
-  const minMs = CHESS_MIN_THINK_MS;
+  const minMs =
+    remaining === null
+      ? CHESS_MIN_THINK_MS
+      : Math.min(CHESS_MIN_THINK_MS, Math.max(0, remaining) * 0.25);
   return {
     medianMs: Math.max(minMs, median),
     sigma: 0.5,

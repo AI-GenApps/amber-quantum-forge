@@ -1,6 +1,9 @@
 /// Original given-name pool for bot personas. Culturally diverse, single
 /// words, no surnames and no names chosen to evoke a real or famous person.
-/// Adding names is safe; removing or reordering changes existing personas.
+/// Any change to this pool (adding, removing, reordering) changes which name a
+/// given seed picks, and the same holds for a game's avatar id list. Adapters
+/// must persist the generated persona with the seat and never recompute it
+/// from `personaSeed` on read.
 
 export const BOT_NAMES: readonly string[] = [
   // South Asian

@@ -75,6 +75,15 @@ describe("ratingWindow", () => {
   it("treats negative waits as zero", () => {
     expect(ratingWindow(DEFAULT_RATING_WINDOW, -10_000)).toBe(100);
   });
+
+  it("rejects invalid policies instead of returning NaN", () => {
+    const ok = DEFAULT_RATING_WINDOW;
+    expect(() => ratingWindow({ ...ok, stepMs: 0 }, 1_000)).toThrow(RangeError);
+    expect(() => ratingWindow({ ...ok, stepMs: -5 }, 1_000)).toThrow(RangeError);
+    expect(() => ratingWindow({ ...ok, step: -1 }, 1_000)).toThrow(RangeError);
+    expect(() => ratingWindow({ ...ok, max: ok.base - 1 }, 1_000)).toThrow(RangeError);
+    expect(ratingWindow(NO_RATING_WINDOW, 1_000)).toBe(Number.POSITIVE_INFINITY);
+  });
 });
 
 describe("pickPairs", () => {

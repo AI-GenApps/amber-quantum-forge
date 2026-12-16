@@ -20,3 +20,7 @@ Branch `feat/match-service/03-ludo` from `02-schema`. Server only (`packages/api
 
 - All Ludo tests pass; new tests: ticket-scope query does not load other matches, expiry, duplicate ticket, difficulty distribution, persona determinism, wire contains no `bot:`/`is_bot`/Firebase UID, coin tables never bot-filled, deadline row written and cleared.
 - `flutter test` for the Ludo app passes if the client was touched.
+
+## Review notes from M1
+
+- The core `LUDO_BOT_FILL_POLICY` is a fixed uniform 15-28 s. Ludo today also honours `LUDO_MATCHMAKING_BOT_FILL_SECONDS`; the adapter must keep that override working by building the `BotFillPolicy` from the env value when it is set.

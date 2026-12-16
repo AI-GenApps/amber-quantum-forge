@@ -16,8 +16,23 @@ export const NO_RATING_WINDOW: RatingWindowPolicy = {
   max: Number.POSITIVE_INFINITY,
 };
 
+function assertValidWindowPolicy(policy: RatingWindowPolicy): void {
+  if (!(policy.stepMs > 0)) {
+    throw new RangeError(`rating window: stepMs must be > 0, got ${policy.stepMs}`);
+  }
+  if (!(policy.step >= 0)) {
+    throw new RangeError(`rating window: step must be >= 0, got ${policy.step}`);
+  }
+  if (!(policy.base >= 0) || !(policy.max >= policy.base)) {
+    throw new RangeError(
+      `rating window: need 0 <= base <= max, got base ${policy.base}, max ${policy.max}`,
+    );
+  }
+}
+
 /** The allowed rating difference after `waitedMs` in the queue. */
 export function ratingWindow(policy: RatingWindowPolicy, waitedMs: number): number {
+  assertValidWindowPolicy(policy);
   const waited = Math.max(0, waitedMs);
   const steps = Math.floor(waited / policy.stepMs);
   return Math.min(policy.max, policy.base + steps * policy.step);

@@ -1,5 +1,9 @@
 import { utf8 } from "./encoding";
 
+// Uses the global Web Crypto API (`crypto.subtle`, `crypto.getRandomValues`),
+// available on Bun and Node >= 20 (and edge runtimes). Node 18 needs a
+// `--experimental-global-webcrypto` flag, so treat Node >= 20 as the floor.
+
 type HmacKey = Awaited<ReturnType<typeof crypto.subtle.importKey>>;
 
 /** Web Crypto HMAC-SHA256 key usable for both signing and verifying. */

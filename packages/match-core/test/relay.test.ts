@@ -20,6 +20,8 @@ import {
 
 const SECRET = "test-secret-with-enough-length";
 const NOW = 1_800_000_000_000;
+const NONCE_1 = "1".repeat(32);
+const NONCE_2 = "2".repeat(32);
 const claims = { sub: "seat-opaque-1", gameId: "chess", matchId: "match-1", seat: 1 };
 
 const b64url = (value: unknown): string =>
@@ -65,11 +67,13 @@ describe("frames", () => {
   });
 
   it("validates advance and publish bodies", () => {
-    const advance = { gameId: "ludo", subjectKind: "match", subjectId: "m1", version: 3 };
+    const advance = { gameId: "ludo", kind: "match", subjectId: "m1", version: 3 };
     expect(parseAdvanceRequest(advance)).toEqual(advance);
-    expect(parseAdvanceRequest({ ...advance, subjectKind: "other" })).toBeNull();
+    expect(parseAdvanceRequest({ ...advance, kind: "other" })).toBeNull();
     expect(parseAdvanceRequest({ ...advance, version: -1 })).toBeNull();
     expect(parseAdvanceRequest({ ...advance, subjectId: "" })).toBeNull();
+    expect(parseAdvanceRequest({ ...advance, gameId: "a:b" })).toBeNull();
+    expect(parseAdvanceRequest({ ...advance, gameId: "" })).toBeNull();
     expect(parsePublishRequest({ gameId: "chess", matchId: "m", payload: { x: 1 } })).toEqual({
       gameId: "chess",
       matchId: "m",
@@ -218,7 +222,7 @@ describe("request signing", () => {
   });
 
   it("rejects a tampered body, timestamp, nonce or signature", async () => {
-    const sig = await signRequest(SECRET, body, { nowMs: NOW, nonce: "n1" });
+    const sig = await signRequest(SECRET, body, { nowMs: NOW, nonce: NONCE_1 });
     const opts = { nowMs: NOW };
     expect(await verifyRequest(SECRET, sig, `${body} `, opts)).toEqual({
       ok: false,
@@ -227,7 +231,7 @@ describe("request signing", () => {
     expect(await verifyRequest(SECRET, { ...sig, timestamp: String(NOW + 1) }, body, opts)).toEqual(
       { ok: false, reason: "bad_signature" },
     );
-    expect(await verifyRequest(SECRET, { ...sig, nonce: "n2" }, body, opts)).toEqual({
+    expect(await verifyRequest(SECRET, { ...sig, nonce: NONCE_2 }, body, opts)).toEqual({
       ok: false,
       reason: "bad_signature",
     });
@@ -301,6 +305,47 @@ describe("request signing", () => {
     expect(headers.get(RELAY_SIGNATURE_HEADER)).toBe(sig.signature);
     expect(readSignatureHeaders(headers)).toEqual(sig);
     expect(readSignatureHeaders(new Headers())).toBeNull();
+  });
+});
+
+describe("request signing nonce format", () => {
+  it("rejects malformed nonces when signing and verifying", async () => {
+    await expect(signRequest(SECRET, "{}", { nowMs: NOW, nonce: "n1" })).rejects.toThrow(
+      RangeError,
+    );
+    const sig = await signRequest(SECRET, "{}", { nowMs: NOW });
+    expect(await verifyRequest(SECRET, { ...sig, nonce: "a.b" }, "{}", { nowMs: NOW })).toEqual({
+      ok: false,
+      reason: "bad_nonce",
+    });
+  });
+
+  it("does not let a body prefix move into the nonce", async () => {
+    // Without a nonce format, nonce "a" + body "b.c" signs the same bytes as nonce "a.b" + body "c".
+    const nonce = "a".repeat(32);
+    const sig = await signRequest(SECRET, "b.c", { nowMs: NOW, nonce });
+    const shifted = { ...sig, nonce: `${nonce}.b` };
+    expect(await verifyRequest(SECRET, shifted, "c", { nowMs: NOW })).toEqual({
+      ok: false,
+      reason: "bad_nonce",
+    });
+  });
+
+  it("accepts an asynchronous nonce store", async () => {
+    const seen = new Set<string>();
+    const nonces = {
+      claim: async (nonce: string) => {
+        if (seen.has(nonce)) return false;
+        seen.add(nonce);
+        return true;
+      },
+    };
+    const sig = await signRequest(SECRET, "{}", { nowMs: NOW });
+    expect(await verifyRequest(SECRET, sig, "{}", { nowMs: NOW, nonces })).toEqual({ ok: true });
+    expect(await verifyRequest(SECRET, sig, "{}", { nowMs: NOW, nonces })).toEqual({
+      ok: false,
+      reason: "replay",
+    });
   });
 });
 

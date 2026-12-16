@@ -14,7 +14,10 @@ export interface PickResult {
  * ticket anchors a group and pulls in the oldest tickets compatible with it;
  * if it cannot fill a group yet it is left waiting and the next one anchors.
  * A subject is never grouped with itself, and tickets of other queues are
- * ignored (callers pass one `groupTickets` bucket).
+ * ignored (callers pass one `groupTickets` bucket). Rating compatibility is
+ * checked between a candidate and the anchor only, not between every pair of
+ * members, so rated groups larger than 2 can hold members outside each
+ * other's window. Use `groupSize` > 2 only with an unrated policy.
  */
 export function pickGroups(
   tickets: readonly MatchTicket[],

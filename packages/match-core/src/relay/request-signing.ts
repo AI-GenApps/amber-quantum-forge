@@ -19,6 +19,9 @@ export interface RequestSignature {
   signature: string;
 }
 
+/** Format `newNonce` produces; the only format `signRequest` and `verifyRequest` accept. */
+const NONCE_PATTERN = /^[0-9a-f]{32}$/;
+
 export interface SignRequestOptions {
   nowMs?: number;
   nonce?: string;
@@ -41,6 +44,9 @@ export async function signRequest(
 ): Promise<RequestSignature> {
   const timestamp = String(options.nowMs ?? Date.now());
   const nonce = options.nonce ?? newNonce();
+  if (!NONCE_PATTERN.test(nonce)) {
+    throw new RangeError("signRequest: nonce must be 32 lowercase hex characters");
+  }
   const signature = hexEncode(await hmacSign(secret, signingString(timestamp, nonce, body)));
   return { timestamp, nonce, signature };
 }
@@ -65,14 +71,24 @@ export function readSignatureHeaders(headers: {
   return { timestamp, nonce, signature };
 }
 
-/** Remembers nonces to reject replays inside the skew window. */
+/**
+ * Remembers nonces to reject replays inside the skew window. The port is
+ * async-capable so a store shared across instances can implement it: the API
+ * runs as many serverless instances, so a per-process map cannot detect a
+ * replay that lands on another instance (use a shared store there, for
+ * example an insert-on-conflict-do-nothing table with a TTL prune, or Redis
+ * `SET NX PX`).
+ */
 export interface NonceStore {
-  /** Returns `true` when `nonce` is new (and records it), `false` on replay. */
-  claim(nonce: string, nowMs: number): boolean;
+  /** Resolves `true` when `nonce` is new (and records it), `false` on replay. */
+  claim(nonce: string, nowMs: number): boolean | Promise<boolean>;
 }
 
-/** In-memory `NonceStore`. Entries expire after `ttlMs`; size is capped. */
-export function createNonceCache(ttlMs = REQUEST_MAX_SKEW_MS * 2, maxEntries = 10_000): NonceStore {
+/** In-process `NonceStore` (relay, tests). Entries expire after `ttlMs`; size is capped. */
+export function createNonceCache(
+  ttlMs = REQUEST_MAX_SKEW_MS * 2,
+  maxEntries = 10_000,
+): NonceStore & { claim(nonce: string, nowMs: number): boolean } {
   const seen = new Map<string, number>();
   return {
     claim(nonce, nowMs) {
@@ -94,6 +110,7 @@ export function createNonceCache(ttlMs = REQUEST_MAX_SKEW_MS * 2, maxEntries = 1
 export type RequestVerifyFailure =
   | "missing_signature"
   | "bad_timestamp"
+  | "bad_nonce"
   | "skew"
   | "bad_signature"
   | "replay";
@@ -117,6 +134,7 @@ export async function verifyRequest(
   const nowMs = options.nowMs ?? Date.now();
   const maxSkewMs = options.maxSkewMs ?? REQUEST_MAX_SKEW_MS;
   if (!/^\d{1,16}$/.test(signature.timestamp)) return { ok: false, reason: "bad_timestamp" };
+  if (!NONCE_PATTERN.test(signature.nonce)) return { ok: false, reason: "bad_nonce" };
   if (Math.abs(nowMs - Number(signature.timestamp)) > maxSkewMs) {
     return { ok: false, reason: "skew" };
   }
@@ -128,7 +146,7 @@ export async function verifyRequest(
     provided,
   );
   if (!valid) return { ok: false, reason: "bad_signature" };
-  if (options.nonces && !options.nonces.claim(signature.nonce, nowMs)) {
+  if (options.nonces && !(await options.nonces.claim(signature.nonce, nowMs))) {
     return { ok: false, reason: "replay" };
   }
   return { ok: true };
