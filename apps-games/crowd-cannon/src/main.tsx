@@ -32,7 +32,8 @@ const query = new URLSearchParams(location.search);
 const devTools = import.meta.env.DEV;
 
 const lifecycle = createLifecycle();
-void lifecycle.setupDisplay({ lockPortrait: false, statusBarColor: GAME_BACKGROUND });
+// The store apps are portrait only (the manifest and Info.plist say so too); the lock is a no-op on the web.
+void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: GAME_BACKGROUND });
 const audio = createAudioManager({ fetchBuffer: synthFetch, volumes: { master: 0.9 } });
 const haptics = createHaptics();
 const hook = devTools ? new TestHook() : undefined;
@@ -75,9 +76,11 @@ idle(() => {
   });
 });
 
-// Production only: the service worker keeps every file of the build, so the game reloads and plays
+// Production web only: the service worker keeps every file of the build, so the game reloads and plays
 // with no network after one visit. A failure to register changes nothing: the game just needs the network.
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+// Not in the store apps: they already ship every file, and a worker answering from its cache first would
+// keep showing the old build after an app update (WKWebView does not run one on capacitor:// anyway).
+if (import.meta.env.PROD && !lifecycle.isNative && "serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     void navigator.serviceWorker
       .register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL })
