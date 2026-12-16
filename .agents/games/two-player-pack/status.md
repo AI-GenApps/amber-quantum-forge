@@ -24,7 +24,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 21 | flip-runner | Flip Runner | 6 | RP | smoke passed |
 | 23 | dart-board | Dart Board | 7 | AS | smoke passed |
 | 24 | court-hop | Court Hop | 8 | RP | smoke passed |
-| 25 | cannon-duel | Cannon Duel | 1 | AS | smoke passed |
+| 25 | cannon-duel | Cliff Cannons | 1 | AS | smoke passed |
 | 26 | backgammon | Backgammon | 3 | CD | smoke passed |
 | 27 | flick-soccer | Flick Soccer | 10 | AS | smoke passed |
 | 29 | spinner-bowl | Spinner Bowl | 8 | RP | smoke passed |
@@ -125,7 +125,7 @@ Rules = `rules/<id>.md` written (B1). Core = `two-player-core/src/games/<id>-<sl
 | 4 | Shape Snap | RT | yes | yes | yes | yes | pass (result) | pass (result) |
 | 56 | Quick Math | RT | yes | yes | yes | yes | pass (result) | pass (result) |
 | 73 | Air Hockey | RP | yes | yes | yes | yes | pass (result) | pass (result) |
-| 25 | Cannon Duel | AS | yes | yes | yes | yes | pass (60 s) | pass (result) |
+| 25 | Cliff Cannons | AS | yes | yes | yes | yes | pass (60 s) | pass (result) |
 
 Smoke run: 20 of 20 passed in 13.7 minutes (`B4/batch-01-playwright.txt`). The "60 s" rows use scripted inputs that do not play to win (random-ish squares, plain rolls, unguided card flips, uneven bar stops), so a long match is not expected; the per-game unit and render tests cover the full result paths.
 
