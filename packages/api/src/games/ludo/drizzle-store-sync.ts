@@ -14,7 +14,7 @@ import {
   ludoRooms,
 } from "@repo/db";
 import type { LudoEnvironment } from "./contracts";
-import { toDate, toDateOrNull } from "./drizzle-store-rows";
+import { rowToTicket, toDate, toDateOrNull } from "./drizzle-store-rows";
 import { isSearchingSubjectViolation, LudoTicketConflictError } from "./errors";
 import {
   LUDO_STORE_APP_ID,
@@ -242,12 +242,17 @@ export async function syncCommands(
   }
 }
 
+/**
+ * Writes the changed ticket rows. Returns the stored truth of every ticket whose conditional
+ * `searching` update matched no row (a concurrent transition won), so the caller can reconcile.
+ */
 export async function syncTickets(
   transaction: LudoDrizzleTransaction,
   environment: LudoEnvironment,
   before: LudoMatchmakingTicketRow[],
   after: LudoMatchmakingTicketRow[],
-): Promise<void> {
+): Promise<LudoMatchmakingTicketRow[]> {
+  const stored: LudoMatchmakingTicketRow[] = [];
   const beforeByKey = byKey(before, ticketKey);
   const afterByKey = byKey(after, ticketKey);
   for (const row of before) {
@@ -303,7 +308,7 @@ export async function syncTickets(
       // Ending a searching ticket (cancel, expire, supersede, pair) only applies while it is still
       // searching in the database: a concurrent sweep may have just seated the player and marked it
       // `matched`, and overwriting that would leave the player in a match their client never opens.
-      await transaction
+      const updated = await transaction
         .update(ludoMatchmakingTickets)
         .set(values)
         .where(
@@ -315,6 +320,22 @@ export async function syncTickets(
           ),
         )
         .returning({ ticketId: ludoMatchmakingTickets.ticketId });
+      if (updated.length === 0) {
+        // The write lost to a concurrent transition. Re-read the ticket in this transaction so the
+        // caller reports what is stored (for example a cancel of a ticket a sweep just matched
+        // answers `matched` with its match id, and the client opens the match).
+        const [current] = await transaction
+          .select()
+          .from(ludoMatchmakingTickets)
+          .where(
+            and(
+              eq(ludoMatchmakingTickets.appId, LUDO_STORE_APP_ID),
+              eq(ludoMatchmakingTickets.environment, environment),
+              eq(ludoMatchmakingTickets.ticketId, row.ticketId),
+            ),
+          );
+        if (current) stored.push(rowToTicket(current));
+      }
       continue;
     }
     await transaction
@@ -329,6 +350,7 @@ export async function syncTickets(
         set: values,
       });
   }
+  return stored;
 }
 
 export async function syncRooms(

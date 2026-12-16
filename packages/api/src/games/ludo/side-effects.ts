@@ -183,6 +183,8 @@ function deriveTelemetry(
       events.push({
         ...base,
         event: "afk_takeover",
+        // The server now plays the seat: bot actions never count as human activity.
+        subjectKind: "bot",
         matchId: player.matchId,
         meta: { environment, seat: player.seat },
       });

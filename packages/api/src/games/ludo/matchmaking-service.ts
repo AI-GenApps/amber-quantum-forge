@@ -352,25 +352,31 @@ export async function getTicketByIdempotencyKey(
   return { ticket: await enforceExpiryOnRead(store, environment, row, Date.now()) };
 }
 
-/** Cancels a `searching` ticket owned by `subject`. */
+/**
+ * Cancels a `searching` ticket owned by `subject`. When a concurrent sweep matched the ticket
+ * first, the store keeps the `matched` row and adopts it into the row this operation holds, so the
+ * answer is the stored truth (`matched` with its match id) and the client opens that match.
+ */
 export async function cancelTicket(
   store: LudoStore,
   environment: LudoEnvironment,
   subject: string,
   ticketId: string,
 ): Promise<{ ticket: LudoMatchmakingTicket }> {
-  return store.transact(
+  const row = await store.transact(
     environment,
     async (state) => {
-      const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
-      if (!row) throw new LudoTicketNotFoundError(ticketId);
-      if (row.subject !== subject) throw new LudoTicketForbiddenError();
-      if (row.status !== "searching") throw new LudoTicketNotCancellableError();
-      row.status = "cancelled";
-      return { ticket: toContractTicket(row) };
+      const found = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
+      if (!found) throw new LudoTicketNotFoundError(ticketId);
+      if (found.subject !== subject) throw new LudoTicketForbiddenError();
+      if (found.status !== "searching") throw new LudoTicketNotCancellableError();
+      found.status = "cancelled";
+      return found;
     },
     ludoTicketScope([ticketId]),
   );
+  // Read after the transaction: the store may have reconciled `row` with a concurrent transition.
+  return { ticket: toContractTicket(row) };
 }
 
 export interface SweepMatchmakingResult {

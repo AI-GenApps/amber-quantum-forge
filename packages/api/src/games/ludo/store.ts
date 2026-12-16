@@ -358,6 +358,12 @@ export interface LudoStore {
     operation: (state: LudoState) => Promise<T>,
     scope?: LudoStateScope,
   ): Promise<T>;
+  /**
+   * Runs `operation` on a working copy of the state and persists what it changed. A store that
+   * detects a concurrent transition on a ticket row (a sweep matched it while this operation
+   * cancelled it) keeps the stored row and adopts it into the working row IN PLACE, so a caller
+   * that returns the row reference and reads it after `transact` resolves reports the stored truth.
+   */
   transact<T>(
     environment: LudoEnvironment,
     operation: (state: LudoState) => Promise<T>,

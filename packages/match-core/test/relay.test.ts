@@ -3,6 +3,7 @@ import {
   createNonceCache,
   parseAdvanceRequest,
   parseClientFrame,
+  parseDeadlineNotify,
   parsePublishRequest,
   parseRoomKey,
   RELAY_NONCE_HEADER,
@@ -358,5 +359,37 @@ describe("nonce cache", () => {
     expect(cache.claim("b", 1_000)).toBe(true);
     expect(cache.claim("c", 1_000)).toBe(true); // evicts the oldest ("a")
     expect(cache.claim("a", 1_000)).toBe(true);
+  });
+});
+
+describe("parseDeadlineNotify", () => {
+  it("splits a plain payload into game, kind and subject", () => {
+    expect(parseDeadlineNotify("chess:match:abc-123")).toEqual({
+      gameId: "chess",
+      kind: "match",
+      subjectId: "abc-123",
+    });
+  });
+
+  it("keeps a subject id that itself contains colons (Ludo: <environment>:<id>)", () => {
+    expect(
+      parseDeadlineNotify("ludo:ticket:production:5b1f2c3d-aaaa-5bbb-abbb-0123456789ab"),
+    ).toEqual({
+      gameId: "ludo",
+      kind: "ticket",
+      subjectId: "production:5b1f2c3d-aaaa-5bbb-abbb-0123456789ab",
+    });
+    expect(parseDeadlineNotify("ludo:room:debug:ABCD:2")?.subjectId).toBe("debug:ABCD:2");
+  });
+
+  it.each([
+    "",
+    "ludo",
+    "ludo:match",
+    "ludo:match:",
+    ":match:abc",
+    "ludo:other:abc",
+  ])("rejects %j", (payload) => {
+    expect(parseDeadlineNotify(payload)).toBeNull();
   });
 });

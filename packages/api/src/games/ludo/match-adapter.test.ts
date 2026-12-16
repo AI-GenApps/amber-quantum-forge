@@ -177,6 +177,27 @@ describe("ludo match adapter: matches", () => {
     expect(store.telemetry.named("match_ended")).toHaveLength(1);
   });
 
+  it("records afk_takeover as a bot action and match events as human with the bot seat count", async () => {
+    const store = new InMemoryLudoStore();
+    const match = await activeBotMatch(store);
+    // The server takes over the human seat after repeated missed turns.
+    await store.transact(ENVIRONMENT, async (state) => {
+      const seat = state.players.find((p) => p.matchId === match.matchId && p.subject === "alice");
+      if (seat) {
+        seat.isBot = true;
+        seat.botDifficulty = "medium";
+      }
+      return undefined;
+    });
+    const takeovers = store.telemetry.named("afk_takeover");
+    expect(takeovers).toHaveLength(1);
+    expect(takeovers[0]).toMatchObject({ subjectKind: "bot", matchId: match.matchId });
+    // A match with bot seats is still recorded as a human match; `meta.botSeats` carries the count.
+    const started = store.telemetry.named("match_started");
+    expect(started).toHaveLength(1);
+    expect(started[0]).toMatchObject({ subjectKind: "human", meta: { botSeats: 1 } });
+  });
+
   it("authorizeRelay returns the opaque seat id, never the uid, and rejects strangers", async () => {
     const store = new InMemoryLudoStore();
     const match = await activeBotMatch(store);

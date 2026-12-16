@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LudoEnvironment } from "./contracts";
+import { ludoDeadlineKey } from "./deadlines";
 import { getEconomyConfig } from "./economy-config";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import {
@@ -8,6 +9,7 @@ import {
   LudoTicketNotCancellableError,
   LudoTicketNotFoundError,
 } from "./errors";
+import { createLudoMatchAdapter } from "./match-adapter";
 import {
   cancelTicket,
   createTicket,
@@ -563,6 +565,47 @@ describe("sweepMatchmaking coin-tier groups (ludo-e2e LOG2)", () => {
       now: new Date().toISOString(),
     });
   }
+
+  it("never bot-fills a lone coin-tier ticket, however long it waited (sweep and deadline advance)", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    await fund(economyStore, "alice", 5000);
+    const created = await createTicket(store, ENVIRONMENT, {
+      subject: "alice",
+      mode: "quick",
+      seatTarget: 2,
+      idempotencyKey: "k-alice",
+      coinTier: "low",
+    });
+    const ticketId = created.ticket.ticketId;
+    // Ten minutes: far past every bot-fill wait (15-28 s), well short of the 30 minute expiry.
+    await ageTicket(store, ticketId, 600);
+
+    const result = await sweepMatchmaking(store, ENVIRONMENT, undefined, { economyStore });
+    expect(result).toEqual({ matched: 0, botFilled: 0, failed: 0 });
+
+    // The ticket's deadline fires too (the relay timer / deadline cron): it must not seat a bot.
+    const adapter = createLudoMatchAdapter({ store, dependencies: { economyStore } });
+    const advanced = await adapter.advance(
+      ludoDeadlineKey(ENVIRONMENT, "ticket", ticketId),
+      new Date().toISOString(),
+    );
+    expect(advanced.next).not.toBeNull();
+
+    const state = store.snapshot(ENVIRONMENT);
+    expect(state.matches).toHaveLength(0);
+    expect(state.players).toHaveLength(0);
+    expect(state.matchmakingTickets).toHaveLength(1);
+    expect(state.matchmakingTickets[0]).toMatchObject({
+      ticketId,
+      status: "searching",
+      matchedMatchId: null,
+      coinTier: "low",
+    });
+    // No coin moved: a ticket debits nothing, and no match means no entry fee was taken at all.
+    expect(await economyStore.getBalance(ENVIRONMENT, "alice", "coins")).toBe(5000);
+    expect(store.telemetry.named("bot_filled")).toHaveLength(0);
+  });
 
   it("matches two funded coin-tier tickets when the economy store is injected", async () => {
     const store = new InMemoryLudoStore();

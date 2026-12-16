@@ -10,7 +10,7 @@
 | Chess unrated quick match | Yes, after 25 s (jittered 20–35 s) | No | Human-like |
 | Chess rated quick match, rooms | **Never** | No | n/a |
 
-Bot results never change Elo, leaderboards, win streaks, XP or coin balances. Telemetry always records `subject_kind='bot'`. A free-play win reward is a coin balance change, so it is not paid when a server bot sat at the table or when a bot (including an AFK takeover of a human seat) won.
+Bot results never change Elo, leaderboards, win streaks, XP or coin balances. Telemetry about a bot action always records `subject_kind='bot'`: `bot_filled` and `afk_takeover` (the server now plays a seat), and the relay or cron advance of a bot's turn. Events about the match or its tickets (`ticket_*`, `matched`, `match_started`, `match_ended`, `turn_timeout`) record `subject_kind='human'` even when the match has bot seats: the subject is the human player, and `meta.botSeats` carries the number of bot seats so reports can split or exclude bot matches. A free-play win reward is a coin balance change, so it is not paid when a server bot sat at the table or when a bot (including an AFK takeover of a human seat) won.
 
 ## Persona
 

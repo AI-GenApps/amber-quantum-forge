@@ -74,6 +74,29 @@ export function parseAdvanceRequest(value: unknown): AdvanceRequest | null {
   return { gameId, kind, subjectId, version };
 }
 
+/** What a `match_deadline` notification names: a deadline's identity without its version. */
+export type DeadlineNotify = Pick<AdvanceRequest, "gameId" | "kind" | "subjectId">;
+
+/**
+ * Parses the `pg_notify('match_deadline', game_id || ':' || kind || ':' || subject_id)` payload.
+ * Only the first two colons separate fields: a subject id may itself contain `:` (Ludo's are
+ * `<environment>:<id>`), so everything after the second colon is the subject id, unsplit. Returns
+ * `null` for a payload that is not a deadline notification. The relay must use this, never a
+ * plain `split(":")`.
+ */
+export function parseDeadlineNotify(payload: string): DeadlineNotify | null {
+  const first = payload.indexOf(":");
+  if (first <= 0) return null;
+  const second = payload.indexOf(":", first + 1);
+  if (second < 0) return null;
+  const gameId = payload.slice(0, first);
+  const kind = payload.slice(first + 1, second);
+  const subjectId = payload.slice(second + 1);
+  if (kind !== "match" && kind !== "ticket" && kind !== "room") return null;
+  if (subjectId.length === 0) return null;
+  return { gameId, kind, subjectId };
+}
+
 /** Validates the API-to-relay publish body. Returns `null` when malformed. */
 export function parsePublishRequest(value: unknown): PublishRequest | null {
   if (!isRecord(value)) return null;

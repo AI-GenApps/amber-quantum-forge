@@ -17,6 +17,7 @@ import {
 } from "@repo/db";
 import { describe, expect, it, vi } from "vitest";
 import { DrizzleLudoStore } from "./drizzle-store";
+import { cancelTicket } from "./matchmaking-service";
 import { joinMatch } from "./service";
 import {
   LUDO_NO_MATCH_SCOPE,
@@ -879,6 +880,43 @@ describe("Drizzle Ludo persistence", () => {
         LUDO_NO_MATCH_SCOPE,
       );
       expect(fake.tickets.rows[0]).toMatchObject({ status: "matched", matchedMatchId: "match_9" });
+    });
+
+    it("cancel of a ticket a sweep matched meanwhile answers the stored matched ticket", async () => {
+      const fake = new FakeTransaction();
+      fake.tickets.rows.push({ appId: "ludo", ...ticket() });
+      const base = new DrizzleLudoStore(fakeDatabase(fake));
+      // A sweep seats the player between this transaction's read and its write.
+      const racing: LudoStore = {
+        read: (environment, operation, scope) => base.read(environment, operation, scope),
+        tryWithLock: (environment, name, operation) =>
+          base.tryWithLock(environment, name, operation),
+        transact: (environment, operation, scope) =>
+          base.transact(
+            environment,
+            async (state) => {
+              const stored = fake.tickets.rows[0];
+              if (stored) Object.assign(stored, { status: "matched", matchedMatchId: "match_9" });
+              return operation(state);
+            },
+            scope,
+          ),
+      };
+      const result = await cancelTicket(racing, "debug", "uid-1", "ticket_1");
+      expect(result.ticket).toMatchObject({ status: "matched", matchedMatchId: "match_9" });
+      expect(fake.tickets.rows[0]).toMatchObject({ status: "matched", matchedMatchId: "match_9" });
+      // The lost cancel leaves no `ticket_cancelled` telemetry behind.
+      expect(fake.telemetry.rows.map((row) => row.event)).not.toContain("ticket_cancelled");
+    });
+
+    it("a cancel nothing raced answers cancelled", async () => {
+      const fake = new FakeTransaction();
+      fake.tickets.rows.push({ appId: "ludo", ...ticket() });
+      const store = new DrizzleLudoStore(fakeDatabase(fake));
+      const result = await cancelTicket(store, "debug", "uid-1", "ticket_1");
+      expect(result.ticket).toMatchObject({ status: "cancelled", matchedMatchId: null });
+      expect(fake.tickets.rows[0]).toMatchObject({ status: "cancelled" });
+      expect(fake.telemetry.rows.map((row) => row.event)).toContain("ticket_cancelled");
     });
 
     it("inserts a brand-new ticket row", async () => {

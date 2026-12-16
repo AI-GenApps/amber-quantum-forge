@@ -99,12 +99,18 @@ export class DrizzleLudoStore implements LudoStore {
       await syncPlayers(transaction, environment, before.players, working.players);
       await syncEvents(transaction, environment, before.events, working.events);
       await syncCommands(transaction, environment, before.commands, working.commands);
-      await syncTickets(
+      const stored = await syncTickets(
         transaction,
         environment,
         before.matchmakingTickets,
         working.matchmakingTickets,
       );
+      // A ticket write that lost to a concurrent transition: adopt the stored truth in place, so
+      // the operation's own row reference, its result and the derived telemetry all reflect it.
+      for (const truth of stored) {
+        const row = working.matchmakingTickets.find((t) => t.ticketId === truth.ticketId);
+        if (row) Object.assign(row, truth);
+      }
       await syncRooms(transaction, environment, before.rooms, working.rooms);
       if (environment !== "production") {
         await syncDebugDice(
