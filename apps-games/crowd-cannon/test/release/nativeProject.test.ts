@@ -105,6 +105,13 @@ describe("nothing generated is committed", () => {
     expect(ignore).toContain("!**/GoogleService-Info.plist.template");
     expect(ignore).toContain("**/google-services.json");
   });
+
+  it("keeps signing keys out of this public repository", () => {
+    const ignore = read(REPO_ROOT, ".gitignore");
+    for (const pattern of ["*.jks", "*.keystore", "*.p12"]) expect(ignore).toContain(pattern);
+    const files = [...committedFiles("android"), ...committedFiles("ios")];
+    for (const file of files) expect(file, file).not.toMatch(/\.(jks|keystore|p12)$/);
+  });
 });
 
 describe("android identity and version", () => {
@@ -219,6 +226,10 @@ describe("ios identity, signing, version and orientation", () => {
     expect(plist).toMatch(/<key>UIRequiresFullScreen<\/key>\s*<true\/>/);
   });
 
+  it("requires arm64 (all supported iPhones; armv7 is long gone)", () => {
+    expect(plistArray(plist, "UIRequiredDeviceCapabilities")).toEqual(["arm64"]);
+  });
+
   it("declares the Sign in with Apple entitlement", () => {
     const entitlements = read(IOS_APP, "App.entitlements");
     expect(entitlements).toMatch(
@@ -288,6 +299,18 @@ describe("web layer in the native shell", () => {
     expect(config).toContain('webDir: "dist"');
     expect(config).toContain("webContentsDebuggingEnabled: false");
     expect(config).toContain("skipNativeAuth: true");
+  });
+
+  it("respects safe-area insets on Android 15+ edge-to-edge by construction", () => {
+    const config = readFileSync(join(APP_DIR, "capacitor.config.ts"), "utf8");
+    expect(config).toContain('insetsHandling: "css"');
+    const html = readFileSync(join(APP_DIR, "index.html"), "utf8");
+    expect(html).toContain("viewport-fit=cover");
+    const battle = readFileSync(join(APP_DIR, "src/styles/battle.ts"), "utf8");
+    expect(battle).toMatch(/\.cc-hud-top[^\n]*env\(safe-area-inset-top/);
+    expect(battle).toMatch(/\.cc-hud-bottom[^\n]*env\(safe-area-inset-bottom/);
+    const kit = readFileSync(join(REPO_ROOT, "apps-games/web-kit/src/ui/styles.ts"), "utf8");
+    expect(kit).toContain("env(safe-area-inset-top");
   });
 });
 

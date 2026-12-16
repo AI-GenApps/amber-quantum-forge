@@ -24,6 +24,9 @@ milestone R1, the secrets CI needs, the drafted store answers and the open quest
 | N14 | CI Android: `game-apk.yml` gains `crowd-cannon`; a release run builds `assembleRelease bundleRelease`, signs the APK with `zipalign` + `apksigner` and the **App Bundle with `jarsigner`** (Play needs an AAB), and runs in the GitHub environment `games-<name>-release`, where `<name>` is the slug except `crowd-cannon` -> `glimmerhorn` (so `games-glimmerhorn-release`). Debug runs use no environment. The Flutter job is unchanged (Ludo keeps `games-ludo-release` through `games-android-release.yml`) | Task 1 |
 | N15 | CI iOS: there was no Capacitor iOS CI. New manual `game-ios.yml` archives any Capacitor game unsigned on `macos-26` (`CODE_SIGNING_ALLOWED=NO`) and uploads the `.app` without any Firebase plist. The `games-ci` / `games-build` matrices are Flutter-only and were not changed | Task 1 |
 | N16 | The existing `/arcade/crowd-cannon/privacy` and `/support` pages (generic arcade copy) are left as they are; the store listings use the new `/glimmerhorn/*` pages (see Legal pages) | Scope |
+| N17 | Android 15+ edge-to-edge (targetSdk 36): `StatusBar overlaysWebView:false` no longer reserves the status bar, so the page must pad itself. It already does, by construction, on the same path as Merge Trails: (1) `index.html` has `viewport-fit=cover`; (2) Capacitor 8 `SystemBars` (`insetsHandling`, default `css`, now set explicitly together with `initialViewportFitValueHint: "cover"` in `capacitor.config.ts`) passes the real insets to Chromium 140+ webviews as `env(safe-area-inset-*)`, and on older webviews pads the webview itself (env is then 0, content never sits under the bars); (3) the web kit pads `.wg-screen`, `.wg-sheet` and `.wg-toast` with `env(safe-area-inset-*)` (`apps-games/web-kit/src/ui/styles.ts`) and the game pads its HUD (`.cc-hud-top` top, `.cc-hud-bottom` bottom, `.cc-home__menu` bottom in `src/styles/battle.ts` and `screens.ts`). `nativeProject.test.ts` pins all of it. **Not tested on a device** (not allowed here); confirm on an Android 15 and an older phone before release | Review round 1 |
+| N18 | Sign in with Apple is hidden in the Android app. `@capacitor-firebase/authentication` with `skipNativeAuth` returns an Apple credential only on iOS, so the button could not work there. Shared `arcade-online` (`src/ui/platform.ts`): `providerAvailable(provider) = provider !== "apple" \|\| Capacitor.getPlatform() !== "android"`, used by `ProviderButtons` and the "add another login" list in `AccountSheet`. Safe for the other games: `getPlatform()` is `"android"` only inside a Capacitor Android shell; every browser (including Chrome on Android) and the iOS app return `"web"` or `"ios"` and keep the Apple button and the web Apple flow unchanged. No other game ships an Android app yet, and when one does it gets the same fix. Tested in `apps-games/arcade-online/test/provider-platform.test.tsx`. Consequence: a player whose only login is Apple cannot restore that profile in the Android app (Google works); see Q-N10 | Review round 1 |
+| N19 | Review minors: the release-secret error names the `games-<game>-release` environment; `apk-metadata.ts` lists `.aab` files with their SHA-256; `.gitignore` ignores `*.jks`, `*.keystore`, `*.p12` (nothing tracked matches); `Info.plist` requires `arm64` instead of `armv7` | Review round 1 |
 
 ## Files
 
@@ -83,7 +86,7 @@ Console, App integrity) to the Firebase Android app after the first upload, or G
 
 | Check | Result |
 |---|---|
-| `bun run --filter @web-games/crowd-cannon test` | 16 files, 153 tests, all pass (includes `test/release/nativeProject.test.ts`) |
+| `bun run --filter @web-games/crowd-cannon test` | 16 files, 156 tests, all pass (includes `test/release/nativeProject.test.ts`) |
 | Playwright `e2e/online.spec.ts` + `e2e/offline.spec.ts` | 10 passed (phone and desktop projects) |
 | Playwright `e2e/offline-production.spec.ts` (service worker still works on the web) | 4 passed |
 | `bun run typecheck` in crowd-cannon | clean |
@@ -94,11 +97,13 @@ Console, App integrity) to the Firebase Android app after the first upload, or G
 | `./gradlew assembleRelease bundleRelease` + throwaway key (never the real one): `zipalign` + `apksigner sign/verify`, `jarsigner` sign/verify | succeeded; badging `com.zyberstudio.games.glimmerhorn` versionCode 1 versionName 1.0.0 |
 | `xcodebuild` Debug, iphonesimulator, generic destination (no simulator touched) | BUILD SUCCEEDED |
 | `xcodebuild` Release archive, iphoneos, `CODE_SIGNING_ALLOWED=NO` | ARCHIVE SUCCEEDED; `.app` is `com.zyberstudio.games.glimmerhorn`, 1.0 (1), "Glimmerhorn", min iOS 15.0, URL scheme set |
-| `bun test scripts/games` | 181 pass, 3 fail: the three failures need `dart` and `flutter`, which are not installed here and fail identically on main |
+| `bun test scripts/games` | 183 pass, 3 fail: the three failures need `dart` and `flutter`, which are not installed here and fail identically on main |
 | `bun test scripts/games/game-apk-workflow.test.ts scripts/games/game-ios-workflow.test.ts` | 17 pass |
 | `apps/web` `next dev` smoke: `/glimmerhorn`, `/glimmerhorn/privacy`, `/glimmerhorn/support`, `/glimmerhorn/delete-account` | all HTTP 200 with the expected heading |
 | `apps/web` `tsc --noEmit` | 7 existing errors on main (an `@repo/ui` import and `Set` iteration in other packages), none in the new pages. `apps/web` has no unit tests for these pages |
 | `bun run check:doc-paths` | passes |
+| Review round 1: `apps-games/arcade-online` tests and `tsc` | 13 files, 143 tests pass (incl. the new platform test); clean |
+| Review round 1: Playwright `e2e/offline.spec.ts` + `e2e/offline-production.spec.ts` | 10 passed |
 
 Not run: the signed CI jobs themselves (they need the GitHub environment secrets and run only on GitHub); a real device or simulator run (not allowed here).
 
@@ -173,3 +178,4 @@ Based on what the code does (see Legal pages). All of it is a draft for the owne
 | Q-N7 | Committing the public Google reversed client id in `Info.plist` (N11): acceptable? | Committed |
 | Q-N8 | Age rating 9+ and Play target audience 13+: correct for this game? | As drafted |
 | Q-N9 | `GOOGLE_SERVICES_JSON_BASE64` is optional in CI and a missing value only warns. Should a Glimmerhorn release instead fail without it? | Warn |
+| Q-N10 | Apple-only profiles cannot sign in on the Android app (N18). Acceptable, or add a web-based Apple flow in the Android shell later? | Hidden on Android |
