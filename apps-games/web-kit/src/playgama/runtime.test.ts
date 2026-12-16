@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createFakeContext } from "../audio/fake-context";
 import { createAudioManager } from "../audio/manager";
 import { createPlaygamaRuntime, detectPlaygamaBridge } from "./runtime";
-import { DEFAULT_PLAYGAMA_STORAGE_KEY } from "./storage";
+import { DEFAULT_PLAYGAMA_STORAGE_KEY, MAX_PLAYGAMA_SAVE_BYTES } from "./storage";
 import type { PlaygamaBridgeApi } from "./types";
 
 interface MockBridgeControl {
@@ -25,6 +25,8 @@ function createMockBridge(
     isExternalLinksAllowed?: boolean;
     initialData?: unknown;
     wrapArrayGet?: boolean;
+    /** Number of leading storage.get calls that throw before reads succeed. */
+    getFailures?: number;
   } = {},
 ): MockBridgeControl {
   const platformListeners = new Map<string, Set<(value: unknown) => void>>();
@@ -36,6 +38,7 @@ function createMockBridge(
     stored.set(DEFAULT_PLAYGAMA_STORAGE_KEY, overrides.initialData);
   }
 
+  let remainingGetFailures = overrides.getFailures ?? 0;
   const initializeSpy = vi.fn(async () => undefined);
   const showInterstitialSpy = vi.fn((_placement?: string) => undefined);
 
@@ -78,6 +81,10 @@ function createMockBridge(
     },
     storage: {
       get: async (key) => {
+        if (remainingGetFailures > 0) {
+          remainingGetFailures -= 1;
+          throw new Error("storage unavailable");
+        }
         const lookup = Array.isArray(key) ? (key[0] ?? "") : key;
         const value = stored.get(lookup) ?? null;
         return overrides.wrapArrayGet ? [value] : value;
@@ -219,6 +226,80 @@ describe("playgama runtime", () => {
 
     await runtime.showInterstitial("between_rounds");
     expect(mock.showInterstitialSpy).toHaveBeenCalledWith("between_rounds");
+    runtime.dispose();
+  });
+
+  it("never overwrites an existing save when the first read fails, and retries the read", async () => {
+    const saved = JSON.stringify({ "game.profile": '{"level":9}' });
+    const mock = createMockBridge({ initialData: saved, getFailures: 1 });
+    const onError = vi.fn();
+    const runtime = createPlaygamaRuntime({ bridge: mock.bridge, onError });
+    if (!runtime) throw new Error("Expected runtime");
+
+    await runtime.initialize();
+    expect(onError).toHaveBeenCalledWith("playgama.storage.get", expect.any(Error));
+    await runtime.storage.flush();
+    expect(mock.stored.get(DEFAULT_PLAYGAMA_STORAGE_KEY)).toBe(saved);
+
+    // The next write retries the read first and merges into the stored bundle.
+    await runtime.storage.set("game.settings", '{"sound":false}');
+    expect(JSON.parse(mock.stored.get(DEFAULT_PLAYGAMA_STORAGE_KEY) as string)).toEqual({
+      "game.profile": '{"level":9}',
+      "game.settings": '{"sound":false}',
+    });
+    runtime.dispose();
+  });
+
+  it("refuses writes and reads while the read keeps failing", async () => {
+    const saved = JSON.stringify({ "game.profile": '{"level":9}' });
+    const mock = createMockBridge({ initialData: saved, getFailures: 2 });
+    const runtime = createPlaygamaRuntime({ bridge: mock.bridge });
+    if (!runtime) throw new Error("Expected runtime");
+
+    await runtime.initialize();
+    await expect(runtime.storage.set("game.profile", "{}")).rejects.toThrow("storage unavailable");
+    await expect(runtime.storage.get("game.profile")).resolves.toBe('{"level":9}');
+    expect(mock.stored.get(DEFAULT_PLAYGAMA_STORAGE_KEY)).toBe(saved);
+    runtime.dispose();
+  });
+
+  it("treats an unreadable stored bundle as a failed read instead of an empty save", async () => {
+    const mock = createMockBridge({ initialData: "{not json" });
+    const runtime = createPlaygamaRuntime({ bridge: mock.bridge });
+    if (!runtime) throw new Error("Expected runtime");
+
+    await runtime.initialize();
+    await expect(runtime.storage.set("game.profile", "{}")).rejects.toThrow("not valid JSON");
+    expect(mock.stored.get(DEFAULT_PLAYGAMA_STORAGE_KEY)).toBe("{not json");
+    runtime.dispose();
+  });
+
+  it("surfaces an oversized bundle to the caller and stops retrying it", async () => {
+    const mock = createMockBridge();
+    const setSpy = vi.spyOn(mock.bridge.storage, "set");
+    const onError = vi.fn();
+    const runtime = createPlaygamaRuntime({ bridge: mock.bridge, onError });
+    if (!runtime) throw new Error("Expected runtime");
+    await runtime.initialize();
+
+    await runtime.storage.set("small", "ok");
+    expect(setSpy).toHaveBeenCalledTimes(1);
+
+    await expect(runtime.storage.set("big", "x".repeat(MAX_PLAYGAMA_SAVE_BYTES))).rejects.toThrow(
+      "1 MiB",
+    );
+    expect(onError).toHaveBeenCalledWith("playgama.storage.limit", expect.any(Error));
+    await runtime.storage.flush();
+    await runtime.storage.flush();
+    expect(setSpy).toHaveBeenCalledTimes(1);
+    expect(onError).toHaveBeenCalledTimes(1);
+
+    // Shrinking the bundle makes it persistable again.
+    await runtime.storage.remove("big");
+    expect(setSpy).toHaveBeenCalledTimes(2);
+    expect(JSON.parse(mock.stored.get(DEFAULT_PLAYGAMA_STORAGE_KEY) as string)).toEqual({
+      small: "ok",
+    });
     runtime.dispose();
   });
 });

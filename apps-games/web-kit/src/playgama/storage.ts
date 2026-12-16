@@ -17,8 +17,14 @@ function unwrapValue(raw: unknown): unknown {
   return raw;
 }
 
+/**
+ * Reads the stored bundle. Absent or blank values are a legitimately empty save. A value that is
+ * present but cannot be read as a bundle throws, so the adapter stays unhydrated and never
+ * overwrites a save it could not understand.
+ */
 function parseBundle(raw: unknown): Record<string, string> {
   const unwrapped = unwrapValue(raw);
+  if (unwrapped === null || unwrapped === undefined) return {};
   let candidate: unknown = unwrapped;
   if (typeof unwrapped === "string") {
     const trimmed = unwrapped.trim();
@@ -26,10 +32,10 @@ function parseBundle(raw: unknown): Record<string, string> {
     try {
       candidate = JSON.parse(trimmed);
     } catch {
-      return {};
+      throw new Error("Playgama save bundle is not valid JSON");
     }
   }
-  if (!isRecord(candidate)) return {};
+  if (!isRecord(candidate)) throw new Error("Playgama save bundle is not an object");
   const entries: Record<string, string> = {};
   for (const [key, value] of Object.entries(candidate)) {
     if (typeof value === "string") entries[key] = value;
@@ -52,6 +58,7 @@ export function createPlaygamaStorageAdapter(
   let writeChain: Promise<void> = Promise.resolve();
   let cache: Record<string, string> = {};
 
+  /** Loads the stored bundle once. A failed load is retried on the next call, never cached. */
   const ensureLoaded = async (): Promise<void> => {
     if (loaded) return;
     if (!loadPromise) {
@@ -59,10 +66,12 @@ export function createPlaygamaStorageAdapter(
         try {
           const raw = await options.storage.get(storageKey);
           cache = { ...parseBundle(raw), ...cache };
+          loaded = true;
         } catch (error) {
           report("playgama.storage.get", error);
+          throw error;
         } finally {
-          loaded = true;
+          loadPromise = null;
         }
       })();
     }
@@ -72,11 +81,13 @@ export function createPlaygamaStorageAdapter(
   const commit = async (): Promise<void> => {
     if (!dirty) return;
     const payload = JSON.stringify(cache);
-    if (byteLength(payload) > MAX_PLAYGAMA_SAVE_BYTES) {
-      report("playgama.storage.limit", new Error("Playgama save exceeds 1 MiB limit"));
-      return;
-    }
+    // An oversized bundle is not retried: dirty stays false until the next change marks it again.
     dirty = false;
+    if (byteLength(payload) > MAX_PLAYGAMA_SAVE_BYTES) {
+      const error = new Error("Playgama save exceeds 1 MiB limit");
+      report("playgama.storage.limit", error);
+      throw error;
+    }
     try {
       await options.storage.set(storageKey, payload);
     } catch (error) {
@@ -87,14 +98,19 @@ export function createPlaygamaStorageAdapter(
 
   const enqueuePersist = (): Promise<void> => {
     dirty = true;
-    writeChain = writeChain.then(commit, commit);
-    return writeChain;
+    const run = writeChain.then(commit, commit);
+    writeChain = run.catch(() => undefined);
+    return run;
   };
 
   return {
     name: "playgama",
     async hydrate() {
-      await ensureLoaded();
+      try {
+        await ensureLoaded();
+      } catch {
+        // Already reported. Reads and writes retry the load and refuse to persist until it works.
+      }
     },
     async get(key) {
       await ensureLoaded();
@@ -112,7 +128,11 @@ export function createPlaygamaStorageAdapter(
       await enqueuePersist();
     },
     async flush() {
-      await ensureLoaded();
+      try {
+        await ensureLoaded();
+      } catch {
+        return;
+      }
       if (dirty) await enqueuePersist();
       else await writeChain;
     },
