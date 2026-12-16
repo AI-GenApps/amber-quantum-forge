@@ -3,7 +3,12 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { assertSteamworksInstalled, parseSteamArgs, validateWebBundle } from "./steam";
+import {
+  assertSteamworksInstalled,
+  OFFLINE_ONLY_NOTICE,
+  parseSteamArgs,
+  validateWebBundle,
+} from "./steam";
 import {
   findSteamTarget,
   resolveDepotIds,
@@ -218,4 +223,10 @@ test("desktop guards restore the quit shortcut that a null application menu remo
   } finally {
     await rm(workDir, { recursive: true, force: true });
   }
+});
+
+test("stage warns that v1 Steam builds are offline-only", () => {
+  expect(OFFLINE_ONLY_NOTICE).toContain("offline-only");
+  expect(OFFLINE_ONLY_NOTICE).toContain("leaderboards");
+  expect(OFFLINE_ONLY_NOTICE).toContain("cloud saves");
 });

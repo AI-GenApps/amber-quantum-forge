@@ -160,6 +160,9 @@ function resolveAppId(target: SteamGameTarget, explicit: number | null): number 
   return explicit ?? target.defaultSteamAppId;
 }
 
+export const OFFLINE_ONLY_NOTICE =
+  "WARNING: v1 Steam builds are offline-only. Sign-in, online leaderboards, and cloud saves are unavailable in the desktop wrapper until a Steam-ticket auth path exists (Firebase popup sign-in cannot work from app://game, and no API base URL is passed to the staged build).";
+
 async function stageGame(target: SteamGameTarget, args: ParsedSteamArgs): Promise<void> {
   const appId = resolveAppId(target, args.appId);
   const webDir = join(target.stageDir, "app", "web");
@@ -181,6 +184,7 @@ async function stageGame(target: SteamGameTarget, args: ParsedSteamArgs): Promis
   console.log(`Staged ${target.title} (${target.slug}): ${fileCount} web files`);
   console.log(`  App wrapper: ${wrapper.appDir}`);
   console.log(`  SteamPipe VDF: ${vdf.appVdfPath}`);
+  console.warn(OFFLINE_ONLY_NOTICE);
 }
 
 /**

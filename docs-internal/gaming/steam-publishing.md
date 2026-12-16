@@ -12,13 +12,17 @@ All 14 Vite web games in `apps-games/*` are supported by the shared desktop wrap
 | Tier | Games | Notes |
 | --- | --- | --- |
 | **Tier 1 (Best Steam fit)** | `city-drive` (Street Royale), `the-last-window`, `lost-parcel-desk`, `cloud-observatory`, `floodplain-dispatch`, `lantern-loops`, `dress-rehearsal` | Offline-first, no third-party ads or mobile IAP, keyboard support already implemented, strong PC indie genres. |
-| **Tier 2 (Standalone or bundle)** | `chess`, `solitaire`, `tide-tiles`, `hex-hive`, `drop-fuse`, `merge-trails`, `element-forge` | Eligible via the same wrapper. Replace Apple/Google mobile sign-in with Steam Auth for online accounts; consider bundling the five merge games under a single Steam App ID. |
+| **Tier 2 (Standalone or bundle)** | `chess`, `solitaire`, `tide-tiles`, `hex-hive`, `drop-fuse`, `merge-trails`, `element-forge` | Eligible via the same wrapper as offline games. Online accounts need a Steam-ticket auth path first (see "v1 scope: offline only"); consider bundling the five merge games under a single Steam App ID. |
 | **Tier 3 (Porting required)** | `apps-native/unity/ludo`, Flutter games (`ludo`, `merge_relay`, `pocket_biome`, `sixty_second_heist`, `meme_court`) | Require desktop targets (`windows`/`macos`/`linux`) and removal of Steam-disallowed mobile ads (`google_mobile_ads`) or external IAP (`purchases_flutter`). |
 | **Tier 4 (Not eligible)** | `apps-native/games/snapquest` (Peeklings) | Relies on a mobile camera for real-world object scanning; unsuitable for desktop Steam without a redesign. |
 
+## v1 scope: offline only
+
+Steam desktop builds in v1 are **offline-only**. In the Electron wrapper, Firebase popup sign-in is denied by the window-open handler, `app://game` is not an authorized Firebase domain, and `VITE_API_BASE_URL` / `VITE_FIREBASE_*` are not passed to the staged build. As a result **sign-in, online leaderboards, and cloud saves via the game API are unavailable** until a Steam-ticket auth path (Steam session ticket exchanged for an API JWT) is built. `stage` prints a warning to this effect. Games with online-only features should hide them when `isSteamDesktop()` is true.
+
 ## Prerequisites
 
-1. A **Steamworks Partner** account and a Steam Direct **App ID** (use `480` Spacewar for local Steamworks testing).
+1. A **Steamworks Partner** account and a Steam Direct **App ID** (use `480` Spacewar for local `stage` and `preview` testing only; `package` and `vdf` refuse it).
 2. **Bun 1.4.3+** and **Node.js 24** installed locally.
 3. **SteamCMD** (`steamcmd`) installed for uploading builds via SteamPipe.
 
@@ -36,7 +40,8 @@ bun run games:steam stage city-drive --app-id 480
 # Stage and launch the game in Electron locally for desktop QA
 bun run games:steam preview the-last-window --app-id 480
 
-# Stage and package desktop binaries via electron-builder
+# Stage, install the pinned Electron toolchain (bun install in build/steam/<slug>/app), and package via electron-builder.
+# --app-id is required for package and vdf and must be your real Steam App ID (not 480).
 bun run games:steam package city-drive --app-id 2500000 --platform win --platform linux
 
 # Regenerate SteamPipe VDF files only (use --dry-run to set preview=1)
@@ -45,7 +50,7 @@ bun run games:steam vdf city-drive --app-id 2500000 --branch beta --desc "RC1" -
 
 Staged output lives under `build/steam/<slug>/` (gitignored):
 
-- `app/` — Electron entrypoints (`main.cjs`, `preload.cjs`, `steam-bridge.cjs`), `steam_appid.txt`, `electron-builder.json`, and the built Vite `web/` assets served over the offline `app://game/` protocol.
+- `app/` — Electron entrypoints (`main.cjs`, `preload.cjs`, `steam-bridge.cjs`, `desktop-guards.cjs`), a local-only `steam_appid.txt` (not packaged), `electron-builder.json`, and the built Vite `web/` assets served over the offline `app://game/` protocol.
 - `steampipe/` — `app_build_<appId>.vdf` and per-platform `depot_build_<depotId>.vdf` scripts.
 - `dist/` — Packaged desktop binaries produced by `electron-builder`.
 
