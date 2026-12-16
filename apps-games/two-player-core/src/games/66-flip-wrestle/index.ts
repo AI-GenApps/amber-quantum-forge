@@ -46,6 +46,3 @@ export const core: GameCore<FlipState, FlipAction, FlipView> = {
   outcome: outcomeOf,
   view: viewOf,
 };
-
-export const flipWrestleCore = core;
-export const flipWrestleMetadata = metadata;

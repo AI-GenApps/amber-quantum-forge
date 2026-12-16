@@ -6,7 +6,8 @@ import type { Ball, Point } from "./types";
 export const toWorld = (seat: Seat, point: Point): Point =>
   seat === "p1" ? point : { x: TABLE_WIDTH - point.x, y: TABLE_LENGTH - point.y };
 
-export const fromWorld = toWorld;
+export const fromWorld = (...args: Parameters<typeof toWorld>): ReturnType<typeof toWorld> =>
+  toWorld(...args);
 
 /** A velocity turns with the table but does not shift. */
 export const velocityFromWorld = (

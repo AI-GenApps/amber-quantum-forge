@@ -2,7 +2,7 @@ import { YARD_H, YARD_W } from "@web-games/two-player-core/games/80-cheese-dash"
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
 import { frameFor, labelFor, SEAM, toFrame, toPixel } from "./frame";
-import game from "./index";
+import { game } from "./index";
 
 let app: Harness | null = null;
 afterEach(() => {

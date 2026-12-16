@@ -42,6 +42,3 @@ export const core: GameCore<ReelState, TapAction, ReelView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const reelRaceCore = core;
-export const reelRaceMetadata = metadata;

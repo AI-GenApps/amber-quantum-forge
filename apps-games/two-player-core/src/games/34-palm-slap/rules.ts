@@ -30,7 +30,7 @@ const isTap = (action: unknown): action is PalmAction =>
  * A tap counts only in the live phase, once per seat per exchange: the attacker's tap is the slap
  * (before the 3 s run out), the defender's tap is the dodge.
  */
-export const canAct = (state: PalmState, seat: Seat): boolean => {
+const canAct = (state: PalmState, seat: Seat): boolean => {
   if (state.winner !== null || state.phase !== "live") return false;
   if (seat === state.attacker) return state.slapAt === null && state.phaseTick < LIVE_STEPS;
   return state.dodgeAt === null;

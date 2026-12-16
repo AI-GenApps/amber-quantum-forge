@@ -3,7 +3,7 @@ import { flyAfter } from "./fly";
 import type { FrogFliesView, Mover } from "./types";
 
 /** One sample of the fly, as the bot saw it at `tick`. */
-export interface Sample {
+interface Sample {
   readonly tick: number;
   readonly fly: Mover;
 }

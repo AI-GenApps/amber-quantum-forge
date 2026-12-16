@@ -1,12 +1,12 @@
 import type { PerSeat, Seat } from "../../match/seats";
 import type { HazardKindName } from "./constants";
 
-export interface JumpAction {
+interface JumpAction {
   readonly type: "jump";
 }
 export type StampedeAction = JumpAction;
 
-export type HazardSide = "left" | "right";
+type HazardSide = "left" | "right";
 
 /** A hazard, fixed by the seed: where it comes from, what it is and the step it reaches the runner. */
 export interface Hazard {

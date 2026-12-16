@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HEIGHT, WIDTH } from "./constants";
 import { place, pullBack, run, send, startState } from "./fixtures";
-import { slingPuckCore as core } from "./index";
+import { core } from "./index";
 
 describe("68 Sling Puck view", () => {
   it("shows every puck in each seat's own frame, own pucks flagged", () => {

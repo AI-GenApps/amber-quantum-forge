@@ -1,6 +1,6 @@
 import {
   type BackgammonView,
-  backgammonCore,
+  core as backgammonCore,
 } from "@web-games/two-player-core/games/26-backgammon";
 import { render as mount } from "preact";
 import { act } from "preact/test-utils";
@@ -19,7 +19,7 @@ import {
   type Spot,
   spotBox,
 } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 import { diceShown, hasDieChoice, onlyMove, optionsOf, sourcesOf, targetsFor } from "./moves";
 
 const entry: GameEntry = {

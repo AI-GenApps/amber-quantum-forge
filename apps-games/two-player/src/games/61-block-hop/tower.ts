@@ -7,7 +7,7 @@ export const BLOCK_H = 24;
 export const TOP_Y = 236;
 /** How far above the tower top the sliding block hovers. */
 export const HOVER_GAP = 44;
-export const START_WIDTH = 120;
+const START_WIDTH = 120;
 /** The hop beat and the stun, in steps (the same numbers as the rules). */
 export const HOP_TICKS = 30;
 export const STUN_TICKS = 36;

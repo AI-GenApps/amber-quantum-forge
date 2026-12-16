@@ -1,4 +1,4 @@
-/* Cannon Duel (25): dusk arena, coral and blue cannons, timing bars and a big Stop button. */
+/* Cliff Cannons (25): dusk arena, coral and blue cannons, timing bars and a big Stop button. */
 .cd-seat { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; box-sizing: border-box; padding: 6px 12px 10px; }
 .cd-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; }
 .cd-status { margin: 0; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; color: var(--duo-paper); }

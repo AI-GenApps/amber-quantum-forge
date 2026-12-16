@@ -10,7 +10,7 @@ import {
 } from "@web-games/two-player-core/games/105-cash-grab";
 
 /** Table units kept in view: the own half and the middle band past the centre line, plus room for the clock row. */
-export const VISIBLE_UNITS = HALF + BAND + 50;
+const VISIBLE_UNITS = HALF + BAND + 50;
 
 /**
  * The window of the table one seat sees, in the seat's own frame: its safe on the bottom edge of

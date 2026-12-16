@@ -1,5 +1,5 @@
 import type { Seat } from "../../match/seats";
-import { bambooSliceCore as core } from "./index";
+import { core } from "./index";
 import { fullRow } from "./rules";
 import type { BambooAction, BambooState, CaneRow } from "./types";
 

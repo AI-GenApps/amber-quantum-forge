@@ -18,7 +18,7 @@ import {
   droppedAt,
   HOLD_TICKS,
   makePattern,
-  metadata,
+  meta as metadata,
   roundSettings,
   standing,
   type ToppingState,

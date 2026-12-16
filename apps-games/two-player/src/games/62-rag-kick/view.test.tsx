@@ -3,7 +3,7 @@ import {
   FIELD_W,
   type RagAction,
   type RagView,
-  ragKickCore,
+  core as ragKickCore,
 } from "@web-games/two-player-core/games/62-rag-kick";
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
@@ -11,7 +11,7 @@ import { type Harness, game as makeEntry, mountApp, settle } from "../../../test
 import type { SeatProps } from "../../catalog";
 import { createFeel } from "../../feel";
 import { dirOf, frameFor, toPixel } from "./field";
-import game from "./index";
+import { game } from "./index";
 import { RagSeat } from "./RagSeat";
 import { inMyFrame } from "./rival";
 

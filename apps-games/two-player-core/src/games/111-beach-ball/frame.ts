@@ -5,7 +5,7 @@ import type { Mover, Vec } from "./types";
 /** The same point after half a turn of the pool (seat 2's view of the world, and back). */
 export const turn = (p: Vec): Vec => ({ x: POOL_W - p.x, y: POOL_H - p.y });
 
-export const turnMover = (m: Mover): Mover => ({ ...turn(m), vx: 0 - m.vx, vy: 0 - m.vy });
+const turnMover = (m: Mover): Mover => ({ ...turn(m), vx: 0 - m.vx, vy: 0 - m.vy });
 
 /** A mover in the seat's own frame. */
 export const toSeat = (seat: Seat, m: Mover): Mover => (seat === "p1" ? m : turnMover(m));

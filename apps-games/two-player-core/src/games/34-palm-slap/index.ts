@@ -32,6 +32,3 @@ export const core: GameCore<PalmState, PalmAction, PalmView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const palmSlapCore = core;
-export const palmSlapMetadata = metadata;

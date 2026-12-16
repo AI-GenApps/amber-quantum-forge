@@ -11,7 +11,7 @@ import {
   squareName,
   tileOrigin,
 } from "./geometry";
-import { PieceGlyph, PieceIcon } from "./PieceGlyph";
+import { PieceIcon } from "./PieceGlyph";
 import { PromotionChooser } from "./PromotionChooser";
 import { useChessInput } from "./useChessInput";
 import "./chess.css";
@@ -170,5 +170,3 @@ export function ChessSeat(props: SeatProps<ChessView, ChessAction>) {
     </div>
   );
 }
-
-export { PieceGlyph };

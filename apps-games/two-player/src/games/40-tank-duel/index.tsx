@@ -1,4 +1,4 @@
-import { tankDuelCore } from "@web-games/two-player-core/games/40-tank-duel";
+import { core as tankDuelCore } from "@web-games/two-player-core/games/40-tank-duel";
 import { defineGame } from "../../catalog";
 import { TankSeat } from "./TankSeat";
 
@@ -26,4 +26,3 @@ export const game = defineGame({
 });
 
 export { TankSeat as Seat };
-export default game;

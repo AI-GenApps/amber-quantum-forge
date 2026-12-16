@@ -3,7 +3,7 @@ import { BOT_LEVELS, type BotLevel } from "../../bot/types";
 import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { HOME_X, HOME_Y, RACKET_SPEED, TABLE_WIDTH } from "./constants";
-import { createTennisBot, tableTennisCore } from "./index";
+import { createTennisBot, core as tableTennisCore } from "./index";
 import { afterHit, candidatePlans, hitNormal, type Plan, scorePlan, TENNIS_LEVELS } from "./plan";
 import { freshState, input, makeRng, rally, step } from "./test-helpers";
 import type { TennisState, TennisView } from "./types";

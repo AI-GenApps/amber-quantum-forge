@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { makeRng } from "./fixtures";
-import { puttShotCore as core, createPuttBot, PUTT_SHOT_CONFIG } from "./index";
+import { core, createPuttBot, PUTT_SHOT_CONFIG } from "./index";
 
 describe("putt shot: bot vs bot", () => {
   for (const [p1, p2] of [

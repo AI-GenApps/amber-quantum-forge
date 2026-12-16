@@ -41,6 +41,3 @@ export const core: GameCore<SumoState, SumoAction, SumoView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const sumoTapCore = core;
-export const sumoTapMetadata = metadata;

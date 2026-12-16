@@ -22,7 +22,7 @@ export {
 export * from "./types";
 
 /** Catalog metadata for game 81. */
-export const metadata = {
+const metadata = {
   id: 81,
   slug: "topping-memory",
   name: "Topping Memory",
@@ -53,6 +53,5 @@ export const core: GameCore<ToppingState, ToppingAction, ToppingView> = {
   view,
 };
 
-export const toppingMemoryCore = core;
-export const toppingMemoryMetadata = metadata;
+const _toppingMemoryMetadata = metadata;
 export const meta = metadata;

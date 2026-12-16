@@ -13,7 +13,9 @@ export const moverToWorld = (seat: Seat, mover: Mover): Mover =>
         vy: -mover.vy,
       };
 
-export const moverFromWorld = moverToWorld;
+export const moverFromWorld = (
+  ...args: Parameters<typeof moverToWorld>
+): ReturnType<typeof moverToWorld> => moverToWorld(...args);
 
 /**
  * A stick in the seat's own frame (y toward the rival goal) as a world vector: seat 1 pushes

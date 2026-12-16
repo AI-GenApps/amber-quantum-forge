@@ -5,7 +5,7 @@ import {
   HEAD_PIN_Y,
   PIN_SLOTS,
   scoreCard,
-  tenPinBowlingCore,
+  core as tenPinBowlingCore,
   viewBowling,
 } from "@web-games/two-player-core/games/79-ten-pin-bowling";
 import { render } from "preact";
@@ -26,7 +26,7 @@ import {
   VIEW_H,
   VIEW_W,
 } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 import { rollMarks } from "./marks";
 import { frameLabel, resultText, statusText } from "./status";
 import { curvatureOf, rollOf, type Sample, speedOf } from "./swipe";

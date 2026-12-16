@@ -22,7 +22,7 @@ export const STAMPEDE_BOT_LEVELS: LevelTable<StampedeBotLevel> = {
 };
 
 /** A mistimed jump is this many steps early or late, at least. */
-export const MISTIME_MIN = 9;
+const MISTIME_MIN = 9;
 export const MISTIME_MAX = 24;
 
 /** The planned step for each hazard it has seen; `null` once handled or ignored. */

@@ -4,9 +4,9 @@ import { otherSeat, type Seat } from "../../match/seats";
 /** Dot Bloom: a 5 by 5 board; tap your own cell to add a dot; a cell with 4 dots bursts into its neighbours. */
 export const SIZE = 5;
 export const CELLS = SIZE * SIZE;
-export const BURST_AT = 4;
+const BURST_AT = 4;
 /** After this many moves per seat the round is decided on cells, then dots. */
-export const MOVES_PER_SEAT_LIMIT = 40;
+const MOVES_PER_SEAT_LIMIT = 40;
 /** Safety cap on burst waves; chip-firing on a board with edges always stops long before it. */
 const MAX_WAVES = 500;
 
@@ -33,7 +33,7 @@ export interface BloomState extends GridState {
 
 /** Where each seat starts: Red below the centre, Blue above it (a half turn apart). */
 export const START_CELLS: Readonly<Record<Seat, number>> = { p1: 17, p2: 7 };
-export const START_DOTS = 3;
+const START_DOTS = 3;
 
 const isCellIndex = (value: unknown): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0 && value < CELLS;
@@ -53,7 +53,7 @@ export const NEIGHBOURS: readonly (readonly number[])[] = Array.from(
   },
 );
 
-export const initialState = (firstSeat: Seat): BloomState => {
+const initialState = (firstSeat: Seat): BloomState => {
   const owner: Owner[] = Array.from({ length: CELLS }, () => null);
   const dots = Array.from({ length: CELLS }, () => 0);
   for (const seat of ["p1", "p2"] as const) {

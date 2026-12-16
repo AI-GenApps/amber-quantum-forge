@@ -1,5 +1,5 @@
 import type { Seat } from "../../match/seats";
-import { RUN_SPEED, TURN_RATE, WALL_MARGIN, YARD_H, YARD_W } from "./constants";
+import { MOUSE_RADIUS, RUN_SPEED, TURN_RATE, YARD_H, YARD_W } from "./constants";
 import type { Mouse } from "./types";
 
 export const normaliseDegrees = (deg: number): number => ((deg % 360) + 360) % 360;
@@ -31,7 +31,7 @@ export const stepMouse = (mouse: Mouse): Mouse => {
   const rad = (mouse.heading * Math.PI) / 180;
   return {
     ...mouse,
-    x: clamp(mouse.x + Math.cos(rad) * RUN_SPEED, WALL_MARGIN, YARD_W - WALL_MARGIN),
-    y: clamp(mouse.y + Math.sin(rad) * RUN_SPEED, WALL_MARGIN, YARD_H - WALL_MARGIN),
+    x: clamp(mouse.x + Math.cos(rad) * RUN_SPEED, MOUSE_RADIUS, YARD_W - MOUSE_RADIUS),
+    y: clamp(mouse.y + Math.sin(rad) * RUN_SPEED, MOUSE_RADIUS, YARD_H - MOUSE_RADIUS),
   };
 };

@@ -27,7 +27,7 @@ export interface Deal {
   readonly shared: number;
 }
 
-export type DealPhase = "open" | "result";
+type DealPhase = "open" | "result";
 
 export interface SymbolState {
   readonly deal: Deal;

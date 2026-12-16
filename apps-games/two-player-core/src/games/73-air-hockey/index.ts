@@ -9,7 +9,7 @@ export { clampPaddle } from "./rules";
 export * from "./types";
 
 /** Air Hockey: drag your paddle in your half, first to 3 goals; every goal is a round. */
-export const airHockeyCore: GameCore<HockeyState, HockeyAction, HockeyView> = {
+const airHockeyCore: GameCore<HockeyState, HockeyAction, HockeyView> = {
   id: "73-air-hockey",
   kind: "realtime",
   match: { pointsToWin: 3, maxRounds: 5 },
@@ -23,7 +23,7 @@ export const airHockeyCore: GameCore<HockeyState, HockeyAction, HockeyView> = {
   view,
 };
 
-export const airHockeyMeta = {
+const airHockeyMeta = {
   id: 73,
   slug: "air-hockey",
   name: "Air Hockey",

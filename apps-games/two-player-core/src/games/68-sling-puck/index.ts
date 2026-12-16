@@ -38,7 +38,7 @@ const legalActions = (state: SlingState, seat: Seat): readonly SlingAction[] => 
 };
 
 /** Realtime because the pucks slide on steps; `actor` is the seat to flick. */
-export const slingPuckCore: GameCore<SlingState, SlingAction, SlingView> = {
+const slingPuckCore: GameCore<SlingState, SlingAction, SlingView> = {
   id: "68-sling-puck",
   kind: "realtime",
   match: MATCH,
@@ -58,4 +58,3 @@ export const slingPuckCore: GameCore<SlingState, SlingAction, SlingView> = {
 };
 
 export const core = slingPuckCore;
-export default slingPuckCore;

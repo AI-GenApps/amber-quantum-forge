@@ -13,7 +13,7 @@ type Props = SeatProps<DeductionView, DeductionAction>;
 type Face = "over" | "bot" | "cover" | "play";
 
 /** What this half may show: both faces once decided, else the bot's status, a cover, or the game. */
-export const faceOf = ({ view, seat, mode, isBot }: Props): Face => {
+const faceOf = ({ view, seat, mode, isBot }: Props): Face => {
   if (view.phase === "over") return "over";
   if (isBot) return "bot";
   if (mode === "friend" && view.turn !== seat) return "cover";
@@ -29,7 +29,7 @@ const overText = (props: Props): string => {
 };
 
 /** The card sizes for a seat's region: the 5 by 6 grid leaves room for the header and the buttons. */
-export const cardSize = (width: number, height: number): { w: number; h: number } => ({
+const cardSize = (width: number, height: number): { w: number; h: number } => ({
   w: Math.max(40, Math.min(70, Math.floor((width - 24 - 16) / 5))),
   h: Math.max(30, Math.min(54, Math.floor((height - 40 - 64 - 16 - 20) / 6))),
 });

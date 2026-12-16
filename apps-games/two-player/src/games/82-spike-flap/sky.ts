@@ -17,7 +17,7 @@ export const TELEGRAPH_TICKS: number = (() => {
 })();
 
 /** Width of one spike tooth in sky units and the most a tooth sticks out of its strip. */
-export const TOOTH = 22;
+const TOOTH = 22;
 const TOOTH_HEIGHT = 18;
 /** Steps a wing stays up after a flap, and the steps a hit bird's feathers fly. */
 export const FLICK_TICKS = 9;

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { bonusEarned, scoreRow, sheetScore } from "../10-dice-sheet";
 import { describeDiceSheetGame } from "../10-dice-sheet/suite.testkit";
-import { core, metadata, SHAPES_SHEET } from "./index";
+import { core, meta as metadata, SHAPES_SHEET } from "./index";
 
 describeDiceSheetGame("89 dice sheet 2", core, SHAPES_SHEET);
 

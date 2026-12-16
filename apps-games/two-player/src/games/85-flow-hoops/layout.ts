@@ -8,7 +8,7 @@ import {
 
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 
-export interface Placed {
+interface Placed {
   /** Top left of the tank in region pixels, and pixels per tank unit. */
   readonly x: number;
   readonly y: number;
@@ -37,7 +37,7 @@ export interface Layout {
 }
 
 /** Room kept under the buttons for the line of help. */
-export const CAPTION_H = 26;
+const CAPTION_H = 26;
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value));
@@ -88,7 +88,7 @@ export interface Fx {
   readonly y: number;
 }
 
-export const FX_LIFE = { ripple: 24, splash: 34 } as const;
+const FX_LIFE = { ripple: 24, splash: 34 } as const;
 
 /** The effects still alive at `tick`. */
 export const alive = (effects: readonly Fx[], tick: number): readonly Fx[] =>

@@ -6,10 +6,10 @@ import {
 } from "@web-games/two-player-core/games/11-cup-toss";
 
 /** Table units: the table is 100 wide, the thrower stands at y = 160, the cups are at y 34 to 62. */
-export const TABLE_W = 100;
+const TABLE_W = 100;
 /** The far end of the drawn table (a ball never lands past y = 25). */
-export const TABLE_TOP = 14;
-export const TABLE_NEAR = 162;
+const TABLE_TOP = 14;
+const TABLE_NEAR = 162;
 /** Where the ball waits, in table units. */
 export const BALL_REST = { x: 50, y: 150 } as const;
 /** Steps a ball takes to arrive at its landing mark. */
@@ -60,7 +60,7 @@ export const flightProgress = (tick: number, start: number, still: boolean): num
   still ? 1 : Math.min(1, Math.max(0, (tick - start) / ARRIVE_TICKS));
 
 /** True while the beat after the ball is on and the ball has not landed yet. */
-export const inAir = (progress: number, phase: CupView["phase"]): boolean =>
+const _inAir = (progress: number, phase: CupView["phase"]): boolean =>
   phase === "flight" && progress < 1;
 
 export const RESULT_TEXT: Readonly<Record<TossKind, string>> = {

@@ -16,7 +16,7 @@ import {
   sliceScore,
 } from "./dial";
 import { Bell } from "./HammerArt";
-import game from "./index";
+import { game } from "./index";
 
 let app: Harness | null = null;
 afterEach(() => {

@@ -9,7 +9,6 @@ export const GOAL_X0 = 33;
 export const GOAL_X1 = 67;
 export const GOAL_DEPTH = 8;
 /** Seat 1 defends the goal on the line y = 180 (bottom), seat 2 the goal on y = 0 (top). */
-export const GOAL_LINE_LOW = PITCH_H;
 export const GOAL_LINE_HIGH = 0;
 
 export const DISC_R = 6;

@@ -20,10 +20,9 @@ export const meta = {
 } as const;
 
 /** The putt engine with the kick configuration: an angle from the finger, power from a held press. */
-export const powerKickGolfCore: GameCore<PuttState, PuttAction, PuttView> = createPuttCore(
+const powerKickGolfCore: GameCore<PuttState, PuttAction, PuttView> = createPuttCore(
   POWER_KICK_CONFIG,
   createPuttBot(POWER_KICK_CONFIG),
 );
 
 export const core = powerKickGolfCore;
-export default powerKickGolfCore;

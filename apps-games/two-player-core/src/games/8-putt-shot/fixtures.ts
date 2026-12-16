@@ -176,7 +176,7 @@ export const playMatch = (
   return next;
 };
 
-export const teeOf = (state: PuttState): Point => teeSpot(state.courses[state.hole] as Course);
+const _teeOf = (state: PuttState): Point => teeSpot(state.courses[state.hole] as Course);
 
 export interface Drive {
   readonly state: PuttState;

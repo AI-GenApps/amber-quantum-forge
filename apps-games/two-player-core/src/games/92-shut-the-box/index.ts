@@ -16,7 +16,7 @@ export { canMake, isValidShut, subsetsSumming, sumOf } from "./tiles";
 export * from "./types";
 
 /** Catalog metadata for game 92. */
-export const metadata = {
+const metadata = {
   id: 92,
   slug: "shut-the-box",
   name: "Shut the Box",
@@ -45,6 +45,5 @@ export const core: GameCore<ShutState, ShutAction, ShutView> = {
   view,
 };
 
-export const shutTheBoxCore = core;
-export const shutTheBoxMetadata = metadata;
+const _shutTheBoxMetadata = metadata;
 export const meta = metadata;

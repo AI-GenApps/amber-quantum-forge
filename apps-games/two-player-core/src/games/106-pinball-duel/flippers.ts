@@ -5,9 +5,9 @@ import { fromWorld } from "./frame";
 import { ownFlipper } from "./table";
 import type { FlipperPair, FlipperState, FlipperView, FlipSide, PinballView } from "./types";
 
-export const SIDES: readonly FlipSide[] = ["left", "right"];
+const SIDES: readonly FlipSide[] = ["left", "right"];
 
-export const restingFlipper: FlipperState = { lift: 0, down: false, held: 0, locked: false };
+const restingFlipper: FlipperState = { lift: 0, down: false, held: 0, locked: false };
 
 export const restingPair = (): FlipperPair => ({ left: restingFlipper, right: restingFlipper });
 
@@ -16,7 +16,7 @@ export const setFinger = (flipper: FlipperState, down: boolean): FlipperState =>
   flipper.down === down ? flipper : { ...flipper, down, held: 0, locked: false };
 
 /** One step of one flipper: it rises while a finger holds it (up to the hold limit), else drops. */
-export const stepFlipper = (flipper: FlipperState): FlipperState => {
+const stepFlipper = (flipper: FlipperState): FlipperState => {
   const rising = flipper.down && !flipper.locked;
   const lift = rising
     ? Math.min(1, flipper.lift + RAISE_STEP)

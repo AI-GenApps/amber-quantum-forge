@@ -11,8 +11,8 @@ export const POINTS_PER_METRE = 40;
 export const BASE_SPEED = 240;
 export const MAX_SPEED = 480;
 /** +6% every 10 s. */
-export const SPEED_GROWTH = 1.06;
-export const GROWTH_TICKS = 10 * TICKS_PER_SECOND;
+const SPEED_GROWTH = 1.06;
+const GROWTH_TICKS = 10 * TICKS_PER_SECOND;
 
 /** A flip crosses the corridor in 0.18 s and the next one is allowed 0.1 s after landing. */
 export const FLIP_TICKS = 11;

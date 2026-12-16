@@ -34,6 +34,3 @@ export const core: GameCore<FishState, SteerAction, FishView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const fishDashCore = core;
-export const fishDashMetadata = metadata;

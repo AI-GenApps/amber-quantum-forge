@@ -1,7 +1,7 @@
 import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
 import type { StepContext } from "../../match/types";
-import { backgammonCore } from "./index";
+import { core as backgammonCore } from "./index";
 import { type BackgammonAction, type BackgammonState, type Board, POINTS } from "./types";
 
 const { createRng } = await import("@web-games/kit");

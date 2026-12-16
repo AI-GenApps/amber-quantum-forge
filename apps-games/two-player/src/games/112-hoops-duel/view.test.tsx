@@ -22,7 +22,7 @@ import {
   toPixel,
 } from "./frame";
 import { HoopsSeat } from "./HoopsSeat";
-import game from "./index";
+import { game } from "./index";
 
 let app: Harness | null = null;
 afterEach(() => {

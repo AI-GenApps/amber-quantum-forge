@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
-import game from "./index";
+import { game } from "./index";
 import { chipSpot, felled, labelFor, SCENE, segmentTop, showsCrown, sideAt } from "./scene";
 
 let app: Harness | null = null;

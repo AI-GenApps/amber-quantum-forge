@@ -4,7 +4,7 @@ import { otherSeat, type Seat } from "../../match/seats";
 /** Bubble Nim: a 6 by 6 sheet; press a run of neighbouring bubbles in one row; pressing the last one loses. */
 export const ROWS = 6;
 export const COLUMNS = 6;
-export const BUBBLES = ROWS * COLUMNS;
+const BUBBLES = ROWS * COLUMNS;
 
 /** Core action: press the bubbles `from` to `to` (inclusive columns) of `row`, with `from <= to`. */
 export interface NimAction {
@@ -38,7 +38,7 @@ export const isRun = (pressed: readonly boolean[], action: NimAction): boolean =
   return true;
 };
 
-export const initialState = (firstSeat: Seat): NimState => ({
+const initialState = (firstSeat: Seat): NimState => ({
   turn: firstSeat,
   pressed: Array.from({ length: BUBBLES }, () => false),
   winner: null,

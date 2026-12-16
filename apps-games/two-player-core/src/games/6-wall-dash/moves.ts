@@ -71,7 +71,7 @@ export const wallFits = (m: Masks, orient: Orient, row: number, col: number): bo
 };
 
 /** Both pawns still have a route to their goal rows with this wall added. */
-export const keepsPathsOpen = (state: WallDashState, wall: WallAction): boolean => {
+const keepsPathsOpen = (state: WallDashState, wall: WallAction): boolean => {
   const next = withWall(masksOf(state.walls), wall.orient, wall.row, wall.col);
   return (
     routeLength(next, state.pawns.p1, goalRow("p1")) < UNREACHABLE &&

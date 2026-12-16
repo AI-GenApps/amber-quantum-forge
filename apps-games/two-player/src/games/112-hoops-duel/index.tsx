@@ -11,4 +11,3 @@ import { HoopsSeat } from "./HoopsSeat";
 export const game = defineGame({ core, Seat: HoopsSeat });
 
 export { HoopsSeat as Seat };
-export default game;

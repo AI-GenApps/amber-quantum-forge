@@ -64,7 +64,7 @@ export const buildFrames = (before: Picture, after: BloomView): Frame[] => {
 export const pictureOf = (view: BloomView): Picture => ({ owner: view.owner, dots: view.dots });
 
 /** A board of `CELLS` empty cells, for tests. */
-export const emptyPicture = (): Picture => ({
+const _emptyPicture = (): Picture => ({
   owner: Array.from({ length: CELLS }, () => null),
   dots: Array.from({ length: CELLS }, () => 0),
 });

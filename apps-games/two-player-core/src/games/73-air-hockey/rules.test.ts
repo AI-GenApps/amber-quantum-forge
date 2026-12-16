@@ -10,7 +10,7 @@ import {
   STALL_TICKS,
   WIDTH,
 } from "./constants";
-import { airHockeyCore, airHockeyMeta, clampPaddle } from "./index";
+import { core as airHockeyCore, meta as airHockeyMeta, clampPaddle } from "./index";
 import { freshState, input, makeRng, resting, step, withPuck } from "./test-helpers";
 
 const core = airHockeyCore;

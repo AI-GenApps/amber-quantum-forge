@@ -17,7 +17,7 @@ export const meta = {
   hasBot: true,
 } as const;
 
-export const snakesLaddersCore: GameCore<SnakesState, SnakesAction, SnakesView> = {
+const snakesLaddersCore: GameCore<SnakesState, SnakesAction, SnakesView> = {
   id: "67-snakes-ladders",
   kind: "turn",
   match: { pointsToWin: 2, maxRounds: 3 },
@@ -34,4 +34,3 @@ export const snakesLaddersCore: GameCore<SnakesState, SnakesAction, SnakesView> 
 };
 
 export const core = snakesLaddersCore;
-export default snakesLaddersCore;

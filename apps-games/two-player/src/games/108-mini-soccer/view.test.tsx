@@ -10,7 +10,7 @@ import {
   stickToSteer,
   toPixel,
 } from "./frame";
-import game from "./index";
+import { game } from "./index";
 
 let app: Harness | null = null;
 afterEach(() => {

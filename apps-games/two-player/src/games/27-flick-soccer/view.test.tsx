@@ -18,7 +18,7 @@ import {
   pullBetween,
   slideLength,
 } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 import { statusText } from "./status";
 
 let app: Harness | null = null;

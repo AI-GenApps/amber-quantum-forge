@@ -6,12 +6,12 @@ import { isWinning } from "./solver";
 export type NimView = GridView<NimState>;
 
 /** Easy: share of turns limited to runs of 1 to 3 bubbles, and of turns that play the winning move. */
-export const EASY_SHORT_CHANCE = 0.7;
-export const EASY_SOLVE_CHANCE = 0.2;
+const EASY_SHORT_CHANCE = 0.7;
+const EASY_SOLVE_CHANCE = 0.2;
 /** Medium: bubbles left at or below which it plays the winning move, and its random-turn share. */
-export const MEDIUM_SOLVE_BELOW = 12;
-export const MEDIUM_RANDOM_CHANCE = 0.15;
-export const SHORT_RUN = 3;
+const MEDIUM_SOLVE_BELOW = 12;
+const MEDIUM_RANDOM_CHANCE = 0.15;
+const SHORT_RUN = 3;
 
 const runSize = (action: NimAction): number => action.to - action.from + 1;
 

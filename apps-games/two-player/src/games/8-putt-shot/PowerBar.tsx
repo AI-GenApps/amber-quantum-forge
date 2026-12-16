@@ -1,7 +1,7 @@
 import { VIEW_W } from "./frame";
 
 const WIDTH = 170;
-export const BAR_X = (VIEW_W - WIDTH) / 2;
+const BAR_X = (VIEW_W - WIDTH) / 2;
 
 /** A thin bar under the course: how hard the armed shot is (or how far the charge has climbed). */
 export function PowerBar({

@@ -1,8 +1,8 @@
-import { fourInARowCore } from "@web-games/two-player-core/games/103-four-in-a-row";
+import { core as fourInARowCore } from "@web-games/two-player-core/games/103-four-in-a-row";
 import { afterEach, describe, expect, it } from "vitest";
 import { click, type Harness, mountApp, settle } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
-import game from "./index";
+import { game } from "./index";
 import { COLUMNS, cellCentre, columnAt, fourLayout, ROWS } from "./layout";
 
 const entry: GameEntry = {

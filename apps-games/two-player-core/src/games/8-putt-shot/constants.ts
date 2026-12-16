@@ -1,5 +1,5 @@
 /** Fixed step, seconds. The core runs 60 steps a second. */
-export const STEP_SECONDS = 1 / 60;
+const STEP_SECONDS = 1 / 60;
 /** Physics substeps per step: keeps a fast ball from tunnelling through a thin wall. */
 export const SUBSTEPS = 2;
 export const SUBSTEP_SECONDS = STEP_SECONDS / SUBSTEPS;

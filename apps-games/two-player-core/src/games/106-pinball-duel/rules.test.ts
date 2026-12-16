@@ -9,7 +9,7 @@ import {
   TABLE_HEIGHT,
   TARGET_POINTS,
 } from "./constants";
-import { pinballDuelCore as core, pinballDuelMeta } from "./index";
+import { core, meta as pinballDuelMeta } from "./index";
 import { flipOf, fresh, makeRng, playing, send, wait } from "./testkit";
 import type { PinballState } from "./types";
 

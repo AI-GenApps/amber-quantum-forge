@@ -1,7 +1,7 @@
 import type { CabView } from "@web-games/two-player-core/games/65-cab-dash";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
-import game from "./index";
+import { game } from "./index";
 import {
   CAB_DEPTH,
   dashDepths,

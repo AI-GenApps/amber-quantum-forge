@@ -40,6 +40,3 @@ export const core: GameCore<SpinnerState, SpinnerAction, SpinnerView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const spinnerBowlCore = core;
-export const spinnerBowlMetadata = metadata;

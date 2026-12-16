@@ -60,6 +60,3 @@ export const core: GameCore<SpotState, SpotAction, SpotView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const spotKicksCore = core;
-export const spotKicksMetadata = metadata;

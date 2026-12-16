@@ -4,7 +4,7 @@ import { GOAL_TICKS, YARD_H, YARD_W } from "@web-games/two-player-core/games/53-
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 export const SEAT_DARK = { p1: "#B8402F", p2: "#2A63B5" } as const;
 /** Pixels each side of the yard kept free for the hold-time meters. */
-export const MARGIN_PX = 44;
+const MARGIN_PX = 44;
 /** Pixels of stick drag for full speed, as the rules say. */
 export const STICK_RADIUS = 36;
 

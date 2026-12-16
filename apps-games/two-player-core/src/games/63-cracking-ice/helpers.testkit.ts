@@ -32,7 +32,7 @@ export const wait = (state: IceState, steps: number): IceState => {
 };
 
 /** World-frame centre of tile (col, row). */
-export const centre = (col: number, row: number): { x: number; y: number } => ({
+const centre = (col: number, row: number): { x: number; y: number } => ({
   x: (col + 0.5) * TILE,
   y: (row + 0.5) * TILE,
 });

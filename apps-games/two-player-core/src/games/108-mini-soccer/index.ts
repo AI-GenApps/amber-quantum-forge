@@ -14,7 +14,7 @@ export * from "./types";
  * Mini Soccer: one stick steers the field player, the keeper is automatic; most goals in 90 s
  * wins, then a golden goal. One scoring match (an inner score), so `pointsToWin` is 1.
  */
-export const miniSoccerCore: GameCore<SoccerState, SoccerAction, SoccerView> = {
+const miniSoccerCore: GameCore<SoccerState, SoccerAction, SoccerView> = {
   id: "108-mini-soccer",
   kind: "realtime",
   match: { pointsToWin: 1, maxRounds: 1 },
@@ -29,7 +29,7 @@ export const miniSoccerCore: GameCore<SoccerState, SoccerAction, SoccerView> = {
   view,
 };
 
-export const miniSoccerMeta = {
+const miniSoccerMeta = {
   id: 108,
   slug: "mini-soccer",
   name: "Mini Soccer",

@@ -4,7 +4,7 @@ import { BENDS, TRACK_LENGTH } from "@web-games/two-player-core/games/17-track-r
  * The loop as drawn: two straights and two half-circle bends, centred on (0, 0), y growing down.
  * The straights are drawn shorter than their 400 track units so the whole loop fits a seat half.
  */
-export const STRAIGHT_DRAW = 240;
+const STRAIGHT_DRAW = 240;
 const BEND_LENGTH = BENDS[0].end - BENDS[0].start;
 /** Centre-line radius of a bend: half a circle of `BEND_LENGTH` units. */
 export const BEND_RADIUS = BEND_LENGTH / Math.PI;
@@ -69,7 +69,7 @@ export interface TrackLayout {
 const HALF_EXTENT_X = HALF_STRAIGHT + BEND_RADIUS + ROAD_WIDTH / 2 + 12;
 const HALF_EXTENT_Y = BEND_RADIUS + ROAD_WIDTH / 2 + 12;
 /** Pixels reserved below the loop for the speed and heat bars. */
-export const HUD_HEIGHT = 112;
+const HUD_HEIGHT = 112;
 
 /** Fits the loop into the region above the readouts, as large as it goes. */
 export const trackLayout = (size: { width: number; height: number }): TrackLayout => {

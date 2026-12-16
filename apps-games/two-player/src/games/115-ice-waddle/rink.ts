@@ -13,11 +13,11 @@ export const STAGE = { x: -8, y: -8, width: RINK_WIDTH + 16, height: RINK_HEIGHT
 export const STAGE_BOX = `${STAGE.x} ${STAGE.y} ${STAGE.width} ${STAGE.height}`;
 /** Pixels of drag for a full stick, as the rules say. */
 export const STICK_RADIUS = 36;
-export const FISH_COLOURS = ["#9b6bff", "#2ec4b6", "#ffb347"] as const;
+const FISH_COLOURS = ["#9b6bff", "#2ec4b6", "#ffb347"] as const;
 /** Steps a fallen bird takes to spin down the hole. */
-export const SINK_STEPS = 26;
+const SINK_STEPS = 26;
 /** Below this speed (units a second) a bird counts as standing still. */
-export const STILL_SPEED = 3;
+const STILL_SPEED = 3;
 
 export type Size = { readonly width: number; readonly height: number };
 

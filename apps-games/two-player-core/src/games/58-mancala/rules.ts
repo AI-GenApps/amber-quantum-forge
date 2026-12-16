@@ -6,8 +6,8 @@ export const PITS = 6;
 export const START_STONES = 4;
 export const TOTAL_STONES = PITS * 2 * START_STONES;
 /** Positions on a seat's sowing ring: its own six pits, its store, then the rival's six pits. */
-export const RING = PITS * 2 + 1;
-export const STORE = PITS;
+const RING = PITS * 2 + 1;
+const STORE = PITS;
 
 /** Core action: lift all stones of one of your own pits (0 is the left pit as the seat sees it). */
 export interface MancalaAction {
@@ -36,7 +36,7 @@ export interface MancalaState extends GridState {
   readonly last: MancalaMove | null;
 }
 
-export const initialState = (firstSeat: Seat): MancalaState => ({
+const initialState = (firstSeat: Seat): MancalaState => ({
   pits: {
     p1: Array.from({ length: PITS }, () => START_STONES),
     p2: Array.from({ length: PITS }, () => START_STONES),
@@ -47,7 +47,7 @@ export const initialState = (firstSeat: Seat): MancalaState => ({
   last: null,
 });
 
-export const isPit = (pit: unknown): pit is number =>
+const isPit = (pit: unknown): pit is number =>
   typeof pit === "number" && Number.isInteger(pit) && pit >= 0 && pit < PITS;
 
 /** The pit across the board from own pit `pit` (they face each other). */
@@ -73,7 +73,7 @@ const decide = (stores: PerSeat<number>): Seat | "draw" =>
  * Sows pit `pit` of `seat`. Returns the next state: it resolves the lap, the capture, the extra turn
  * and the end of the round (a seat with an empty row ends it, the other seat banks its own row).
  */
-export const sow = (state: MancalaState, seat: Seat, action: MancalaAction): MancalaState => {
+const sow = (state: MancalaState, seat: Seat, action: MancalaAction): MancalaState => {
   if (state.winner !== null) throw new Error("mancala: the round is over");
   if (!isPit(action?.pit))
     throw new RangeError(`mancala: pit ${String(action?.pit)} does not exist`);

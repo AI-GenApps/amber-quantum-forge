@@ -13,7 +13,7 @@ export * from "./types";
  * Car Clash: drive, jump and flip a small car to land a body hit on the rival's head; first to 5
  * head hits wins. One scoring match (an inner score), so `pointsToWin` is 1.
  */
-export const carClashCore: GameCore<CarState, CarAction, CarClashView> = {
+const carClashCore: GameCore<CarState, CarAction, CarClashView> = {
   id: "98-car-clash",
   kind: "realtime",
   match: { pointsToWin: 1, maxRounds: 1 },
@@ -28,7 +28,7 @@ export const carClashCore: GameCore<CarState, CarAction, CarClashView> = {
   view,
 };
 
-export const carClashMeta = {
+const carClashMeta = {
   id: 98,
   slug: "car-clash",
   name: "Car Clash",

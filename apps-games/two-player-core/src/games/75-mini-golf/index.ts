@@ -20,10 +20,9 @@ export const meta = {
 } as const;
 
 /** The putt engine with the top-down configuration: walls, bumpers, sand and a sliding gate. */
-export const miniGolfCore: GameCore<PuttState, PuttAction, PuttView> = createPuttCore(
+const miniGolfCore: GameCore<PuttState, PuttAction, PuttView> = createPuttCore(
   MINI_GOLF_CONFIG,
   createPuttBot(MINI_GOLF_CONFIG),
 );
 
 export const core = miniGolfCore;
-export default miniGolfCore;

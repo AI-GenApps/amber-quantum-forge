@@ -63,7 +63,3 @@ export const core: GameCore<CarromState, CarromAction, CarromView> = {
   score: scoreOf,
   view,
 };
-
-export const carromCore = core;
-export const carromMetadata = metadata;
-export default core;

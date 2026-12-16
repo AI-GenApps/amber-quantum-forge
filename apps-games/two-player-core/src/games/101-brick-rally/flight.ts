@@ -5,7 +5,7 @@ import type { Ball, BallView, Brick, RallyEvent } from "./types";
 /** The y at which a ball's centre touches the own paddle's face (own frame). */
 export const OWN_LINE = PADDLE_Y - PADDLE_HH - BALL_RADIUS;
 /** Where the rival's paddle would return the ball in the prediction (own frame). */
-export const RIVAL_LINE = 160 - OWN_LINE;
+const RIVAL_LINE = 160 - OWN_LINE;
 
 export interface Arrival {
   /** Steps from now until the ball reaches the own paddle line. */

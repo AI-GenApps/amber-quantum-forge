@@ -1,4 +1,4 @@
-import { bagTossCore } from "@web-games/two-player-core/games/60-bag-toss";
+import { core as bagTossCore } from "@web-games/two-player-core/games/60-bag-toss";
 import { defineGame } from "../../catalog";
 import { BagSeat } from "./BagSeat";
 
@@ -10,4 +10,3 @@ import { BagSeat } from "./BagSeat";
 export const game = defineGame({ core: bagTossCore, Seat: BagSeat });
 
 export { BagSeat as Seat };
-export default game;

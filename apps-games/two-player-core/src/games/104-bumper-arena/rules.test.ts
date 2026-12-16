@@ -3,7 +3,7 @@ import { outward } from "./deck";
 import {
   CART_RADIUS,
   clampStick,
-  bumperArenaCore as core,
+  core,
   DECK_MIN_LENGTH,
   DECK_MIN_WIDTH,
   deckAt,

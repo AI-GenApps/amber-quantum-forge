@@ -47,7 +47,7 @@ export const playRandom = (core: DiceCore, seed: number, firstSeat: Seat = "p1")
 };
 
 /** A full sheet whose rows hold `values` in order. */
-export const filledSheet = (config: SheetConfig, values: readonly number[]): Scoresheet<string> =>
+const filledSheet = (config: SheetConfig, values: readonly number[]): Scoresheet<string> =>
   config.rows.reduce(
     (sheet, row, i) => fillRow(sheet, row.key, values[i] ?? 0),
     createSheet(config.rows.map((row) => row.key)),

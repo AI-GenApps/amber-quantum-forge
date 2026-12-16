@@ -18,7 +18,7 @@ import {
   wait,
   withRolls,
 } from "./helpers.testkit";
-import { core, isLegalBowling, metadata } from "./index";
+import { core, isLegalBowling, meta as metadata } from "./index";
 import { FULL_RACK } from "./lane";
 import { scoreCard, totalOf } from "./scoring";
 import type { BowlState } from "./types";

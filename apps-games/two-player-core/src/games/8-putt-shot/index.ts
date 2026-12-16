@@ -27,10 +27,9 @@ export const meta = {
 } as const;
 
 /** Real-time because balls fly and roll on steps; `actor` is the seat whose turn it is. */
-export const puttShotCore: GameCore<PuttState, PuttAction, PuttView> = createPuttCore(
+const puttShotCore: GameCore<PuttState, PuttAction, PuttView> = createPuttCore(
   PUTT_SHOT_CONFIG,
   createPuttBot(PUTT_SHOT_CONFIG),
 );
 
 export const core = puttShotCore;
-export default puttShotCore;

@@ -1,6 +1,6 @@
 import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
-import { bumperArenaCore as core } from "./index";
+import { core } from "./index";
 import type { BumperAction, BumperState, Cart } from "./types";
 
 const { createRng } = await import("@web-games/kit");

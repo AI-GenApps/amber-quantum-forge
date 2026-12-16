@@ -13,7 +13,7 @@ export * from "./types";
  * Brick Rally: slide the paddle, keep two balls in play and score when one gets past the rival.
  * One scoring match with an inner score: first to 5 points (a 150 s guard ends a stalled one).
  */
-export const brickRallyCore: GameCore<RallyState, RallyAction, RallyView> = {
+const brickRallyCore: GameCore<RallyState, RallyAction, RallyView> = {
   id: "101-brick-rally",
   kind: "realtime",
   match: { pointsToWin: 1, maxRounds: 1 },
@@ -28,7 +28,7 @@ export const brickRallyCore: GameCore<RallyState, RallyAction, RallyView> = {
   view,
 };
 
-export const brickRallyMeta = {
+const brickRallyMeta = {
   id: 101,
   slug: "brick-rally",
   name: "Brick Rally",

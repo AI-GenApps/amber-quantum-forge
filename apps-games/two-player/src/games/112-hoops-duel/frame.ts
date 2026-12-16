@@ -16,7 +16,7 @@ export const STICK_RADIUS = 36;
 /** The picture: the 100 by 190 court plus a margin on each side for the HUD. */
 export const VB = { x: -30, y: -6, w: 160, h: 202 } as const;
 /** How far a lofted ball is drawn above its shadow, per unit of height. */
-export const LOFT = 0.55;
+const LOFT = 0.55;
 
 export interface Frame {
   readonly scale: number;
@@ -91,4 +91,4 @@ export const captionFor = (view: HoopsView, seat: Seat, phase: string, isBot: bo
     : { text: "Ball is in their half", tone: "plain" };
 };
 
-export const COURT = { width: COURT_W, length: COURT_L } as const;
+const _COURT = { width: COURT_W, length: COURT_L } as const;

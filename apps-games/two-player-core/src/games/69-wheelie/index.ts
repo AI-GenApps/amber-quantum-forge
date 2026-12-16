@@ -48,6 +48,3 @@ export const core: GameCore<WheelieState, WheelieAction, WheelieView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const wheelieCore = core;
-export const wheelieMetadata = metadata;

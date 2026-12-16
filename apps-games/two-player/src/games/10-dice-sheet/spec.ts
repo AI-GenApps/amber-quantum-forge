@@ -32,7 +32,7 @@ export interface SheetSpec {
   readonly rows: readonly RowStyle[];
 }
 
-export const die = (pips: number): Glyph => ({ kind: "die", pips });
+const die = (pips: number): Glyph => ({ kind: "die", pips });
 export const many = (kind: Exclude<Glyph["kind"], "die">, count: number): Glyph[] =>
   Array.from({ length: count }, () => ({ kind }) as Glyph);
 

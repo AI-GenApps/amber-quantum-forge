@@ -3,7 +3,7 @@ import { SYMBOLS } from "@web-games/two-player-core/games/35-pair-flip";
 import type { ComponentChildren } from "preact";
 
 /** Each symbol has one fixed colour, so a pair is known by shape and by colour. */
-export const SYMBOL_COLOUR: Readonly<Record<SymbolName, string>> = {
+const SYMBOL_COLOUR: Readonly<Record<SymbolName, string>> = {
   anchor: "#2F6FDB",
   bell: "#E39A00",
   key: "#7B4FD8",

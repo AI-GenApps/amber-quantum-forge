@@ -12,7 +12,7 @@ import {
   lineEnds,
 } from "./layout";
 
-export const SEAT_COLOUR: Readonly<Record<Seat, { line: string; tint: string; edge: string }>> = {
+const SEAT_COLOUR: Readonly<Record<Seat, { line: string; tint: string; edge: string }>> = {
   p1: { line: "#ff6b57", tint: "rgba(255, 107, 87, 0.34)", edge: "#b83a28" },
   p2: { line: "#4f9dff", tint: "rgba(79, 157, 255, 0.34)", edge: "#2766b8" },
 };

@@ -1,4 +1,4 @@
-import { spikeGridCore } from "@web-games/two-player-core/games/88-spike-grid";
+import { core as spikeGridCore } from "@web-games/two-player-core/games/88-spike-grid";
 import { defineGame } from "../../catalog";
 import { SpikeSeat } from "./SpikeSeat";
 
@@ -10,4 +10,3 @@ import { SpikeSeat } from "./SpikeSeat";
 export const game = defineGame({ core: spikeGridCore, Seat: SpikeSeat });
 
 export { SpikeSeat as Seat };
-export default game;

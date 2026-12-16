@@ -3,7 +3,7 @@ import type { GameModule } from "../../catalog";
 
 export type SeatId = "p1" | "p2";
 
-export const REGION = { width: 390, height: 380 };
+const REGION = { width: 390, height: 380 };
 
 /**
  * A mounted stack game for a view test: opens a match, gives each touch zone the rectangle the

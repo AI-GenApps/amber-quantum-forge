@@ -37,6 +37,3 @@ export const core: GameCore<CarState, CarAction, RaceView> = {
   score: (state) => ({ p1: lapOf(state.cars.p1), p2: lapOf(state.cars.p2) }),
   view: viewOf,
 };
-
-export const circuitCarsCore = core;
-export const circuitCarsMetadata = metadata;

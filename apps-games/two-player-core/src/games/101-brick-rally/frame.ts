@@ -6,7 +6,8 @@ import type { Ball, Brick } from "./types";
 export const toWorld = (seat: Seat, point: { x: number; y: number }): { x: number; y: number } =>
   seat === "p1" ? point : { x: WIDTH - point.x, y: HEIGHT - point.y };
 
-export const fromWorld = toWorld;
+export const fromWorld = (...args: Parameters<typeof toWorld>): ReturnType<typeof toWorld> =>
+  toWorld(...args);
 
 export const ballFromWorld = (seat: Seat, ball: Ball) =>
   seat === "p1"

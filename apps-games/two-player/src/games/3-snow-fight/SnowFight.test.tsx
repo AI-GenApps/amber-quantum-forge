@@ -10,14 +10,14 @@ import {
   type SnowState,
   type SnowView,
   simulateThrow,
-  snowFightCore,
+  core as snowFightCore,
 } from "@web-games/two-player-core/games/3-snow-fight";
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
 import type { SeatProps } from "../../catalog";
 import type { Feel } from "../../feel";
-import game from "./index";
+import { game } from "./index";
 import { SnowSeat } from "./SnowSeat";
 import {
   aimReadout,

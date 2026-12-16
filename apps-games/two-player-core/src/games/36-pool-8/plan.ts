@@ -15,7 +15,7 @@ export interface Candidate {
 }
 
 /** The bot tries shots on a copy with a coarser step than the core's own 1/60. */
-export const SIM: SimOptions = { dt: 1 / 20, substeps: 2 };
+const SIM: SimOptions = { dt: 1 / 20, substeps: 2 };
 const SIM_STEPS = 200;
 const MIN_POWER = 0.25;
 /** Cut angles beyond this (radians) cannot send the target on. */

@@ -8,7 +8,7 @@ import {
 } from "@web-games/two-player-core/games/76-splat-race";
 
 /** Steps a fresh splash keeps its wet shine (0.4 s). */
-export const FRESH_STEPS = 24;
+const FRESH_STEPS = 24;
 /** The share bars and the solid countdown show for the last 5 s (300 steps). */
 export const FINAL_STEPS = 300;
 

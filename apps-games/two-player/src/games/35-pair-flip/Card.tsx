@@ -5,8 +5,8 @@ import { SEAT_COLOUR } from "./colours";
 import { SYMBOL_LABEL, SymbolMark, symbolName } from "./symbols";
 
 /** A card is 78 by 66 drawing units, the same proportion as the plan's card size. */
-export const CARD_W = 78;
-export const CARD_H = 66;
+const CARD_W = 78;
+const CARD_H = 66;
 
 /** The back: a butter card with a rounded border and a small teal diamond. */
 function Back() {

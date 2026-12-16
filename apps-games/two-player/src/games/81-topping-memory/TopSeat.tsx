@@ -20,7 +20,7 @@ const stageOf = (view: ToppingView, live: boolean): Stage =>
   view.phase === "over" ? "over" : live ? view.phase : "ready";
 
 /** The line above the pizza. */
-export const statusText = (props: Props, stage: Stage): string => {
+const statusText = (props: Props, stage: Stage): string => {
   const { seat, view } = props;
   const mine = view.bells[seat];
   switch (stage) {

@@ -32,6 +32,3 @@ export const core: GameCore<IceState, IceAction, IceView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const iceWaddleCore = core;
-export const iceWaddleMetadata = metadata;

@@ -29,7 +29,7 @@ export const HOOPS_BOT_LEVELS: LevelTable<HoopsBotLevel> = {
 };
 
 /** Headings tried: 16 round the compass, and standing still. */
-export const HEADINGS = 16;
+const HEADINGS = 16;
 /** How far ahead (seconds) a heading is judged. */
 const LOOK = 0.3;
 /** Steers are chosen every this many steps, like a thumb that does not twitch every frame. */

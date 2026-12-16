@@ -22,8 +22,8 @@ export const FOUR_LEVELS: LevelTable<FourLevel> = {
   3: { depth: 7, maxNodes: 30_000, blunder: 0 },
 };
 
-export const EASY_BLOCK_CHANCE = 0.6;
-export const EASY_RANDOM_CHANCE = 0.3;
+const EASY_BLOCK_CHANCE = 0.6;
+const EASY_RANDOM_CHANCE = 0.3;
 
 const search = (view: FourView, level: 1 | 2 | 3): readonly number[] => {
   const setting = FOUR_LEVELS[level];

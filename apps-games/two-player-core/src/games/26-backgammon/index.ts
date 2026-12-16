@@ -11,7 +11,7 @@ export * from "./turns";
 export * from "./types";
 
 /** Catalog metadata for game 26. */
-export const metadata = {
+const metadata = {
   id: 26,
   slug: "backgammon",
   name: "Backgammon",
@@ -24,7 +24,7 @@ export const metadata = {
  * Standard two-player backgammon, one game per match: bar, hits, doubles and bearing off, with no
  * doubling cube and no gammon scoring. Public information only, so no pass-the-device cover.
  */
-export const backgammonCore: GameCore<BackgammonState, BackgammonAction, BackgammonView> = {
+const backgammonCore: GameCore<BackgammonState, BackgammonAction, BackgammonView> = {
   id: "26-backgammon",
   kind: "turn",
   match: { pointsToWin: 1, maxRounds: 1 },

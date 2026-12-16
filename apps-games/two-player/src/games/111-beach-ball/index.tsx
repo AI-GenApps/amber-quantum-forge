@@ -1,4 +1,4 @@
-import { beachBallCore } from "@web-games/two-player-core/games/111-beach-ball";
+import { core as beachBallCore } from "@web-games/two-player-core/games/111-beach-ball";
 import { defineGame } from "../../catalog";
 import { BallSeat } from "./BallSeat";
 
@@ -11,4 +11,3 @@ import { BallSeat } from "./BallSeat";
 export const game = defineGame({ core: beachBallCore, Seat: BallSeat });
 
 export { BallSeat as Seat };
-export default game;

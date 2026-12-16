@@ -50,6 +50,3 @@ export const core: GameCore<HoopsState, HoopsAction, HoopsView> = {
   score: (state) => state.baskets,
   view: viewOf,
 };
-
-export const hoopsDuelCore = core;
-export const hoopsDuelMetadata = metadata;

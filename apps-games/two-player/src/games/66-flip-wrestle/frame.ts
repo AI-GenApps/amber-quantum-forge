@@ -11,16 +11,16 @@ import {
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 export const SEAT_DARK = { p1: "#c9432f", p2: "#2f6fcf" } as const;
 /** Round wins that take the match. */
-export const ROUNDS_TO_WIN = 3;
+const ROUNDS_TO_WIN = 3;
 /** The picture is the 120 unit mat plus this much on each side. */
 export const SIDE = 10;
-export const VIEW_W = MAT_W + SIDE * 2;
+const VIEW_W = MAT_W + SIDE * 2;
 /** How high the ground sits in the picture, as a fraction of its height. */
-export const GROUND = 0.58;
+const GROUND = 0.58;
 /** How long a dust puff lasts after a landing, in steps. */
 export const PUFF_TICKS = 12;
 /** Height in units of the cosmetic hop. */
-export const HOP_HEIGHT = 12;
+const HOP_HEIGHT = 12;
 
 export interface Frame {
   readonly scale: number;

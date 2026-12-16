@@ -1,9 +1,14 @@
 import { createRng } from "@web-games/kit";
-import { BLACK_ID, CUE_ID, PULL_MAX, pool8Core } from "@web-games/two-player-core/games/36-pool-8";
+import {
+  BLACK_ID,
+  CUE_ID,
+  PULL_MAX,
+  core as pool8Core,
+} from "@web-games/two-player-core/games/36-pool-8";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
 import { frameFor, GRAB_PX, onCloth, toPixel, toTable } from "./field";
-import game from "./index";
+import { game } from "./index";
 import { PoolSeat } from "./PoolSeat";
 import { pullOf } from "./pull";
 import { statusOf } from "./status";

@@ -5,7 +5,7 @@ import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { delayedBall } from "./bot";
 import { HOLD_LIMIT_TICKS } from "./constants";
-import { pinballDuelCore as core, createPinballBot, PINBALL_LEVELS } from "./index";
+import { core, createPinballBot, PINBALL_LEVELS } from "./index";
 import {
   type Approach,
   arrivalOf,

@@ -27,7 +27,7 @@ export const VIEW_BOX = `${VIEW.x} ${VIEW.y} ${VIEW.width} ${VIEW.height}`;
 
 /** Height of the score row and the least room the two big buttons need, in pixels. */
 export const HUD_HEIGHT = 30;
-export const CONTROLS_MIN = 124;
+const CONTROLS_MIN = 124;
 
 export interface Layout {
   /** Pixels the arena picture is tall; it is as wide as the region. */

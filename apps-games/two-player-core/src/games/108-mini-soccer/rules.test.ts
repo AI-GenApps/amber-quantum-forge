@@ -13,7 +13,7 @@ import {
   PITCH_WIDTH,
   PLAYER_SPEED,
 } from "./constants";
-import { clampStick, miniSoccerCore as core, miniSoccerMeta } from "./index";
+import { clampStick, core, meta as miniSoccerMeta } from "./index";
 import { fresh, makeRng, release, send, steer, wait, withBall, withField } from "./testkit";
 import type { SoccerState } from "./types";
 

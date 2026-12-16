@@ -5,13 +5,7 @@ import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { delayedView } from "./bot";
 import { arrivalAt, OWN_LINE } from "./flight";
-import {
-  BRICK_LAYOUT,
-  brickRallyCore as core,
-  createRallyBot,
-  PADDLE_MAX_X,
-  PADDLE_MIN_X,
-} from "./index";
+import { BRICK_LAYOUT, core, createRallyBot, PADDLE_MAX_X, PADDLE_MIN_X } from "./index";
 import { chooseBall, contactOffset, incoming, RALLY_LEVELS, targetCentre } from "./plan";
 import { makeRng } from "./testkit";
 import type { BallView, RallyView } from "./types";

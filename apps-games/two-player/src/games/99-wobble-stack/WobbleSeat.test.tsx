@@ -1,10 +1,10 @@
 import { HULL_IDS } from "@web-games/two-player-core/games/19-critter-stack";
-import { wobbleStackCore } from "@web-games/two-player-core/games/99-wobble-stack";
+import { core as wobbleStackCore } from "@web-games/two-player-core/games/99-wobble-stack";
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
 import { createStackRig } from "../19-critter-stack/testkit";
 import { Blob, BlobDefs } from "./Blobs";
-import game from "./index";
+import { game } from "./index";
 import { WobbleSeat } from "./WobbleSeat";
 
 const rig = createStackRig({ id: 99, slug: "wobble-stack", name: "Wobble Stack", game });

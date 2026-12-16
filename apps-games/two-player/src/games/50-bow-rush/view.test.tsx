@@ -2,7 +2,7 @@ import { createRng } from "@web-games/kit";
 import {
   type BowAction,
   type BowView,
-  bowRushCore,
+  core as bowRushCore,
   viewBow,
 } from "@web-games/two-player-core/games/50-bow-rush";
 import { render } from "preact";
@@ -12,7 +12,7 @@ import type { SeatProps } from "../../catalog";
 import { createFeel } from "../../feel";
 import { BowSeat } from "./BowSeat";
 import { laneXFromSeat, rowY, seatPointOf, VIEW_H, VIEW_W } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 
 let app: Harness | null = null;
 afterEach(() => {

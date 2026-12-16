@@ -12,7 +12,7 @@ import {
 } from "./bot";
 import { PULL_MAX, PULL_MIN, SLING_THINK_TICKS } from "./constants";
 import { flick, makeRng, place, pullBack, run, send, startState } from "./fixtures";
-import { slingPuckCore as core } from "./index";
+import { core } from "./index";
 import type { SlingView } from "./types";
 
 const readyView = (seed = 1, seat: "p1" | "p2" = "p1"): SlingView => {

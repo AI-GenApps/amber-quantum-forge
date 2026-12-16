@@ -1,6 +1,6 @@
 import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
-import { slingPuckCore as core } from "./index";
+import { core } from "./index";
 import type { Puck, SlingAction, SlingState } from "./types";
 
 /**

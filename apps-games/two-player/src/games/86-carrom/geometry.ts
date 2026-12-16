@@ -23,7 +23,7 @@ export const BASE_Y = SIZE - BASE_INSET;
 /** A press this close to the striker (board units) grabs it: a thumb is wider than a striker. */
 export const GRAB_RADIUS = STRIKER_RADIUS * 2.3;
 /** How far from the baseline slot, or the slider groove, a press still slides the striker. */
-export const SLIDE_BAND = 6;
+const SLIDE_BAND = 6;
 
 export interface Box {
   readonly width: number;

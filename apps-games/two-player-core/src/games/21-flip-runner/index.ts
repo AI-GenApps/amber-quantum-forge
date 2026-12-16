@@ -65,6 +65,3 @@ export const core: GameCore<FlipState, FlipAction, FlipView> = {
   score,
   view,
 };
-
-export const flipRunnerCore = core;
-export const flipRunnerMetadata = metadata;

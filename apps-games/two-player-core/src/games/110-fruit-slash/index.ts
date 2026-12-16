@@ -50,6 +50,3 @@ export const core: GameCore<SlashState, SlashAction, SlashView> = {
   score: (state) => state.scores,
   view,
 };
-
-export const slashCore = core;
-export const slashMetadata = metadata;

@@ -27,14 +27,14 @@ export const initSymbols = (rng: Rng): SymbolState => ({
   dealWinner: null,
 });
 
-export const winnerOf = (state: SymbolState): Seat | null =>
+const winnerOf = (state: SymbolState): Seat | null =>
   state.scores.p1 >= POINTS_TO_WIN ? "p1" : state.scores.p2 >= POINTS_TO_WIN ? "p2" : null;
 
 /** Ticks of lockout `seat` has left. */
-export const lockLeft = (state: SymbolState, seat: Seat): number =>
+const lockLeft = (state: SymbolState, seat: Seat): number =>
   Math.max(0, state.lockedUntil[seat] - state.tick);
 
-export const isSymbolOnCard = (state: SymbolState, seat: Seat, symbol: number): boolean =>
+const isSymbolOnCard = (state: SymbolState, seat: Seat, symbol: number): boolean =>
   state.deal.cards[seat].some((placed) => placed.symbol === symbol);
 
 /** A tap on a symbol of your own card while the deal is open and you are not locked out. */

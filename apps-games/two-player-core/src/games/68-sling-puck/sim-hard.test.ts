@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createSlingBot } from "./bot";
 import { makeRng } from "./fixtures";
-import { slingPuckCore as core } from "./index";
+import { core } from "./index";
 
 /**
  * Level 3 plays 120 simulated flicks per decision, so its runs live in their own file (they run in

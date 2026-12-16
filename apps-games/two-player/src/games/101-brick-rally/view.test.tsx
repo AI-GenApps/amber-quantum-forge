@@ -11,7 +11,7 @@ import {
   toPixel,
   trailOf,
 } from "./field";
-import game from "./index";
+import { game } from "./index";
 import { BrickShape } from "./RallyArt";
 
 let app: Harness | null = null;

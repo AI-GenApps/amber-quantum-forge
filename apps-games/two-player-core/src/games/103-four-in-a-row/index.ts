@@ -25,6 +25,3 @@ export const core: GameCore<FourState, FourAction, FourView> = {
   bot: fourInARowBot,
   botThinkTicks: { 1: 36, 2: 48, 3: 60 },
 };
-
-export const fourInARowCore = core;
-export const fourInARowMetadata = metadata;

@@ -1,4 +1,4 @@
-import { tableTennisCore } from "@web-games/two-player-core/games/102-table-tennis";
+import { core as tableTennisCore } from "@web-games/two-player-core/games/102-table-tennis";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
 import {
@@ -10,7 +10,7 @@ import {
   toTable,
   VIEW_TOP,
 } from "./frame";
-import game from "./index";
+import { game } from "./index";
 import { TennisSeat } from "./TennisSeat";
 
 let app: Harness | null = null;

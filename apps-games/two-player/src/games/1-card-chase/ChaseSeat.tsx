@@ -10,11 +10,11 @@ import "./cardChase.css";
 const STATUS_HEIGHT = 26;
 
 /** The side of the square board: the seat's width, unless its height is the tighter limit. */
-export const boardSide = (width: number, height: number): number =>
+const boardSide = (width: number, height: number): number =>
   Math.max(180, Math.min(width - 6, height - STATUS_HEIGHT - 10));
 
 /** The line above the board: what this seat should do, or who it waits for. */
-export const statusLine = (
+const statusLine = (
   view: ChaseView,
   seat: SeatProps["seat"],
   phase: SeatProps["phase"],

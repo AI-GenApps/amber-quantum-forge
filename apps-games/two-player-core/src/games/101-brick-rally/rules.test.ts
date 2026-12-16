@@ -4,7 +4,7 @@ import {
   BALL_RADIUS,
   BRICK_LAYOUT,
   clampPaddle,
-  brickRallyCore as core,
+  core,
   GUARD_TICKS,
   MAX_SPEED,
   meta,

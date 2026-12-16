@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { assertBotReport, runBotMatches, runLevelMatrix, summariseReport } from "../../harness";
-import { createTriBot, createTriMatchCore, meta, metadata, core as sharedCore } from "./index";
+import {
+  createTriBot,
+  createTriMatchCore,
+  meta,
+  meta as metadata,
+  core as sharedCore,
+} from "./index";
 import { makeRng } from "./test-helpers";
 import { createRoundRunner } from "./test-runner";
 

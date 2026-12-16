@@ -29,7 +29,7 @@ export interface ScoredShot extends Shot {
 }
 
 /** The finished swipe is this long (points) whatever the heading. */
-export const SWIPE_LENGTH = 120;
+const SWIPE_LENGTH = 120;
 
 /** Which shots a level tries. */
 export interface ShotSet {
@@ -149,4 +149,4 @@ export const rankShots = (
 export const countStanding = (standing: readonly boolean[]): number =>
   standing.filter(Boolean).length;
 
-export const RACK_SIZE = PIN_COUNT;
+const _RACK_SIZE = PIN_COUNT;

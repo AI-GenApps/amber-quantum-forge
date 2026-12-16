@@ -1,5 +1,5 @@
 import { createRng } from "@web-games/kit";
-import { pairFlipCore } from "@web-games/two-player-core/games/35-pair-flip";
+import { core as pairFlipCore } from "@web-games/two-player-core/games/35-pair-flip";
 import { createMatchRunner } from "@web-games/two-player-core/match";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";

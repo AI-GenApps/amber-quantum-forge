@@ -49,6 +49,3 @@ export const core: GameCore<PoolState, PoolAction, PoolView> = {
   score: (state) => ({ p1: ballsLeft(state.balls, "p1"), p2: ballsLeft(state.balls, "p2") }),
   view,
 };
-
-export const pool8Core = core;
-export const pool8Metadata = metadata;

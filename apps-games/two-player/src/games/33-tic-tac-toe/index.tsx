@@ -4,4 +4,3 @@ import { TicTacToeSeat } from "./TicTacToeSeat";
 
 /** Tic Tac Toe: three in a row wins the round. Red draws crosses, Blue draws rings. */
 export const game = defineGame({ core, Seat: TicTacToeSeat });
-export default game;

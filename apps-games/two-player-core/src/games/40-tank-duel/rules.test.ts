@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   clampStick,
-  tankDuelCore as core,
+  core,
   FIRE_DEFLECTION,
   HIT_POINTS,
   meta,

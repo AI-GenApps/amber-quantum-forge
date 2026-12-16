@@ -36,7 +36,7 @@ const legalActions = (state: BambooState, seat: "p1" | "p2"): readonly BambooAct
 };
 
 /** Realtime because the star flies on steps; `actor` is the seat that is throwing. */
-export const bambooSliceCore: GameCore<BambooState, BambooAction, BambooView> = {
+const bambooSliceCore: GameCore<BambooState, BambooAction, BambooView> = {
   id: "44-bamboo-slice",
   kind: "realtime",
   match: MATCH,
@@ -53,4 +53,3 @@ export const bambooSliceCore: GameCore<BambooState, BambooAction, BambooView> = 
 };
 
 export const core = bambooSliceCore;
-export default bambooSliceCore;

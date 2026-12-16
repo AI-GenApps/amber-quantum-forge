@@ -87,7 +87,7 @@ export const distanceToSegment = (point: Point, a: Point, b: Point): number => {
   return Math.hypot(point.x - (a.x + ex * t), point.y - (a.y + ey * t));
 };
 
-export interface Shot {
+interface Shot {
   /** The point the puck is sent towards (a mirrored goal point for a bank shot). */
   readonly aim: Point;
   readonly clearance: number;

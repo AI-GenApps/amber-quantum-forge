@@ -45,7 +45,7 @@ export const launch = (ball: Ball, crabX: number, speedFraction: number, dir: 1 
   vz: HIT_VZ,
 });
 
-export interface Spot {
+interface Spot {
   /** Steps from now. */
   readonly t: number;
   readonly x: number;

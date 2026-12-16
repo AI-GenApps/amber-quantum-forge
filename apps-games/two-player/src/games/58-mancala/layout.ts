@@ -2,7 +2,7 @@ import type { Point, Seat, Size } from "@web-games/two-player-core";
 import { PITS } from "@web-games/two-player-core/games/58-mancala";
 
 /** Columns across the tray: the rival's store, six pits, the seat's own store. */
-export const COLUMNS = PITS + 2;
+const COLUMNS = PITS + 2;
 const PAD = 8;
 const SIDE = 12;
 const STATUS = 26;
@@ -49,7 +49,7 @@ export const mancalaLayout = ({ width, height }: Size): MancalaLayout => {
 };
 
 /** The column a pit sits in as the viewing seat sees it: its own pits run 0..5, the rival's run backwards. */
-export const pitColumn = (owner: "own" | "rival", pit: number): number =>
+const pitColumn = (owner: "own" | "rival", pit: number): number =>
   owner === "own" ? pit : PITS - 1 - pit;
 
 /** Centre of a pit in the seat frame. `own` pits are in the row nearest the seat. */

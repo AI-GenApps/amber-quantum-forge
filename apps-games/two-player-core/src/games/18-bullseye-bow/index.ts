@@ -20,7 +20,7 @@ export * from "./turns";
 export * from "./types";
 
 /** Catalog metadata for game 18. */
-export const metadata = {
+const metadata = {
   id: 18,
   slug: "bullseye-bow",
   name: "Bullseye Bow",
@@ -33,7 +33,7 @@ export const metadata = {
  * Archery over three ends. Real time because the sight sways on steps; `actor` is the seat whose
  * turn it is (nobody during the result beat). One scoring round decides the match.
  */
-export const bullseyeBowCore: GameCore<BullseyeState, BullseyeAction, BullseyeView> = {
+const bullseyeBowCore: GameCore<BullseyeState, BullseyeAction, BullseyeView> = {
   id: "18-bullseye-bow",
   kind: "realtime",
   match: { pointsToWin: 1, maxRounds: 1 },
@@ -50,4 +50,4 @@ export const bullseyeBowCore: GameCore<BullseyeState, BullseyeAction, BullseyeVi
 
 export const core = bullseyeBowCore;
 export const meta = metadata;
-export const bullseyeBowMetadata = metadata;
+const _bullseyeBowMetadata = metadata;

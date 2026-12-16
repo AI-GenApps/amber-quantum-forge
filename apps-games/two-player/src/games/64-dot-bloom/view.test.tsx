@@ -1,4 +1,4 @@
-import { dotBloomCore } from "@web-games/two-player-core/games/64-dot-bloom";
+import { core as dotBloomCore } from "@web-games/two-player-core/games/64-dot-bloom";
 import { render as mount } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -6,7 +6,7 @@ import { type Harness, mountApp } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
 import { DotBloomSeat } from "./DotBloomSeat";
 import { bloomLayout, CELLS, cellAtPoint, cellCentre, SIZE } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 import { buildFrames, pictureOf, spread } from "./replay";
 import { WAVE_MS } from "./useBloomReplay";
 

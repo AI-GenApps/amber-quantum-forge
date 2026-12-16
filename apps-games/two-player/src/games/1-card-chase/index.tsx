@@ -5,4 +5,3 @@ import { ChaseSeat } from "./ChaseSeat";
 /** Card Chase: draw a card, move a pawn round the ring, bump rivals home, fill your castle first. */
 export const game = defineGame({ core, Seat: ChaseSeat });
 export { ChaseSeat as Seat };
-export default game;

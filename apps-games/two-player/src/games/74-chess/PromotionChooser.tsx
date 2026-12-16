@@ -5,7 +5,7 @@ import { PieceIcon } from "./PieceGlyph";
 import type { PendingPromotion } from "./useChessInput";
 
 /** The four pieces a pawn may become, in the order the chooser lists them. */
-export const PROMOTION_PIECES: readonly number[] = [5, 4, 3, 2];
+const PROMOTION_PIECES: readonly number[] = [5, 4, 3, 2];
 
 const BUTTON = 56;
 const GAP = 6;

@@ -1,4 +1,4 @@
-import { checkersCore } from "@web-games/two-player-core/games/45-checkers";
+import { core as checkersCore } from "@web-games/two-player-core/games/45-checkers";
 import { render as mount } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +14,7 @@ import {
   squareCentre,
   squareFromPoint,
 } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 
 const entry: GameEntry = {
   id: 45,

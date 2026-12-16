@@ -1,6 +1,6 @@
 import { createRng } from "@web-games/kit";
 import {
-  cannonDuelCore,
+  core as cannonDuelCore,
   view as cannonView,
   initialState,
 } from "@web-games/two-player-core/games/25-cannon-duel";
@@ -10,11 +10,11 @@ import { click, game, type Harness, mountApp, settle } from "../../../test/helpe
 import type { SeatProps } from "../../catalog";
 import { createFeel } from "../../feel";
 import { CannonSeat } from "./CannonSeat";
-import { default as cannonGame } from "./index";
+import { game as cannonGame } from "./index";
 
 const entry = game(25, "AS", {
   slug: "cannon-duel",
-  name: "Cannon Duel",
+  name: "Cliff Cannons",
   load: () => import("./index").then((m) => ({ game: m.game })),
 });
 
@@ -69,7 +69,7 @@ describe("view contract", () => {
   });
 });
 
-describe("Cannon Duel: vs Friend", () => {
+describe("Cliff Cannons: vs Friend", () => {
   it("draws an upright arena in both seats, the top one in the rotated face", async () => {
     await play("friend");
     expect(
@@ -144,7 +144,7 @@ describe("Cannon Duel: vs Friend", () => {
   });
 });
 
-describe("Cannon Duel: vs Bot", () => {
+describe("Cliff Cannons: vs Bot", () => {
   it.each([
     1, 2, 3,
   ] as const)("seat 2 is the bot at level %i and takes its shot by itself", async (level) => {
@@ -178,7 +178,7 @@ describe("Cannon Duel: vs Bot", () => {
   });
 });
 
-describe("Cannon Duel: the seat view on its own", () => {
+describe("Cliff Cannons: the seat view on its own", () => {
   const seatProps = (
     seat: "p1" | "p2",
     state = initialState({

@@ -10,7 +10,7 @@ import {
 export const VIEW_LEFT = -10;
 export const VIEW_RIGHT = TABLE_WIDTH + 10;
 export const VIEW_TOP = 46;
-export const VIEW_BOTTOM = TABLE_LENGTH + BACK_ZONE + 6;
+const VIEW_BOTTOM = TABLE_LENGTH + BACK_ZONE + 6;
 
 /** Length of the far racket's handle past its blade, and the gap kept between it and the view's edge. */
 const HANDLE_REACH = 8.5;

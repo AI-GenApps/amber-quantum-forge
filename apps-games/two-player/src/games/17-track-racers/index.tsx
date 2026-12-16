@@ -1,4 +1,4 @@
-import { trackRacersCore } from "@web-games/two-player-core/games/17-track-racers";
+import { core as trackRacersCore } from "@web-games/two-player-core/games/17-track-racers";
 import { defineGame } from "../../catalog";
 import { RacerSeat } from "./RacerSeat";
 
@@ -6,4 +6,3 @@ import { RacerSeat } from "./RacerSeat";
 export const game = defineGame({ core: trackRacersCore, Seat: RacerSeat });
 
 export { RacerSeat as Seat };
-export default game;

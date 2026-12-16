@@ -91,12 +91,12 @@ export const committedCentre = (jump: JumpState, steps: number): number | null =
 export const OFFSET_CHOICES: readonly number[] = [0, 0.3, -0.3, 0.6, -0.6, 0.95, -0.95];
 
 /** A planned return should clear the net by this much, so a little timing noise does not tape it. */
-export const NET_MARGIN = 2;
+const NET_MARGIN = 2;
 /** The value of a return that would tape the net. */
 export const FAULT = -1000;
 
 /** How far the achieved offset may stray from the planned one (timing noise) when a shot is judged. */
-export const OFFSET_SLACK = 0.2;
+const OFFSET_SLACK = 0.2;
 
 /** Racket centre that puts a ball at height `y` at contact `offset`, never below the resting racket. */
 export const centreFor = (y: number, offset: number): number =>
@@ -153,7 +153,7 @@ const bestOffset = (
 };
 
 /** Medium aims within this contact offset. */
-export const MEDIUM_REACH = 0.6;
+const MEDIUM_REACH = 0.6;
 
 /**
  * The contact offset a bot of `level` aims for on this ball. Easy takes any contact; medium picks

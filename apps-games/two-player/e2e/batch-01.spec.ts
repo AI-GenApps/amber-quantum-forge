@@ -46,7 +46,7 @@ const GAMES: readonly GameCase[] = [
   { id: 4, slug: "shape-snap", name: "Shape Snap", drive: shapeSnap },
   { id: 56, slug: "quick-math", name: "Quick Math", drive: quickMath },
   { id: 73, slug: "air-hockey", name: "Air Hockey", drive: airHockey },
-  { id: 25, slug: "cannon-duel", name: "Cannon Duel", drive: cannonDuel },
+  { id: 25, slug: "cannon-duel", name: "Cliff Cannons", drive: cannonDuel },
 ];
 
 const MODES: readonly PlayMode[] = ["friend", "bot"];

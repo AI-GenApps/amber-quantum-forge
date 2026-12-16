@@ -1,6 +1,6 @@
 import type { Rng } from "@web-games/kit";
 
-export type Operator = "+" | "-" | "x";
+type Operator = "+" | "-" | "x";
 
 /** The expression a seat sees. `x` is the multiplication sign; the view draws it, `*` is never shown. */
 export interface Expression {
@@ -18,9 +18,9 @@ export interface Question extends Expression {
 
 /** From this question on, multiplication joins the sums. */
 export const FIRST_PRODUCT_QUESTION = 5;
-export const MAX_OPERAND = 20;
-export const MIN_FACTOR = 2;
-export const MAX_FACTOR = 12;
+const MAX_OPERAND = 20;
+const MIN_FACTOR = 2;
+const MAX_FACTOR = 12;
 const MAX_DISTRACTOR_OFFSET = 10;
 
 export const solve = ({ a, op, b }: Expression): number =>

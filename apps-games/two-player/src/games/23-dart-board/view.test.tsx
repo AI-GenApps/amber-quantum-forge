@@ -2,7 +2,7 @@ import { createRng } from "@web-games/kit";
 import {
   type DartAction,
   type DartView,
-  dartBoardCore,
+  core as dartBoardCore,
   type Throw,
   viewDart,
 } from "@web-games/two-player-core/games/23-dart-board";
@@ -23,7 +23,7 @@ import {
   VIEW_H,
   VIEW_W,
 } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 import { feelOf, popupText, throwLabel } from "./labels";
 
 let app: Harness | null = null;

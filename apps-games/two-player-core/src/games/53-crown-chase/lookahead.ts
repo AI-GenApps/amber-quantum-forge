@@ -3,7 +3,7 @@ import { HOLD_SPEED, PICKUP_R, SPEED, TOUCH_R, YARD_H, YARD_W } from "./constant
 import { distance, moveRunner } from "./motion";
 import type { CrownView, Mover, Obstacle, Vec } from "./types";
 
-export type RivalModel = "still" | "drift" | "policy";
+type RivalModel = "still" | "drift" | "policy";
 
 export interface LookLevel {
   /** Look-ahead segments, each `ticks` steps long. */

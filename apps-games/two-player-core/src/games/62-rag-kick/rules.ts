@@ -15,7 +15,7 @@ import { stepBall } from "./ball";
 import { BALL_START, FIELD_W, NUDGE, ROUND_TICKS, START_X, WALL_H } from "./constants";
 import type { Avatar, Mover, RagAction, RagState } from "./types";
 
-export const FACING: Readonly<Record<Seat, Facing>> = { p1: 1, p2: -1 };
+const FACING: Readonly<Record<Seat, Facing>> = { p1: 1, p2: -1 };
 
 export const initialState = ({ rng, firstSeat }: InitContext): RagState => {
   const nudge = rng.float(NUDGE.low, NUDGE.high);

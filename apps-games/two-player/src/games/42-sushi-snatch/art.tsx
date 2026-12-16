@@ -1,5 +1,4 @@
 import type { DishKind } from "@web-games/two-player-core/games/42-sushi-snatch";
-import { DISH_DRAW } from "./layout";
 
 /** One dish drawn around the origin, about 50 points across. Slices turn with the ring. */
 export function DishGlyph({ kind, turn }: { kind: DishKind; turn: number }) {
@@ -39,8 +38,6 @@ export const DISH_NAMES: Readonly<Record<DishKind, string>> = {
   rice: "Rice ball, 3 points",
   decoy: "Chilli pot, minus 1 point",
 };
-
-export { DISH_DRAW };
 
 /** The turntable: tray, painted ring, spokes that turn with the ring and the teal centre disc. */
 export function Tray({

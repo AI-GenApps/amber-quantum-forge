@@ -4,7 +4,7 @@ import { BOT_LEVELS } from "../../bot/types";
 import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { delayedView } from "./bot";
-import { tankDuelCore as core, createTankBot, ROCKS } from "./index";
+import { core, createTankBot, ROCKS } from "./index";
 import { DIRECTIONS, planAim, scoreMove, TANK_LEVELS } from "./plan";
 import { makeRng } from "./testkit";
 import type { ShellView, TankSeatView, TankView } from "./types";

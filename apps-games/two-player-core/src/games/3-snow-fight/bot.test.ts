@@ -14,7 +14,7 @@ import {
 import { DAMAGE_HIT } from "./constants";
 import { findAim, makeRng, run, startState, throwAim } from "./fixtures";
 import { aimToPull, simulateThrow } from "./flight";
-import { snowFightCore as core } from "./index";
+import { core } from "./index";
 import { apply } from "./rules";
 import { frameFor } from "./terrain";
 import type { SnowState } from "./types";

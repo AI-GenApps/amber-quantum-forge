@@ -37,6 +37,3 @@ export const core: GameCore<FrogState, FrogAction, FrogFliesView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const frogFliesCore = core;
-export const frogFliesMetadata = metadata;

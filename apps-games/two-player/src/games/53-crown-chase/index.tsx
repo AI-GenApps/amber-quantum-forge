@@ -1,4 +1,4 @@
-import { crownChaseCore } from "@web-games/two-player-core/games/53-crown-chase";
+import { core as crownChaseCore } from "@web-games/two-player-core/games/53-crown-chase";
 import { defineGame } from "../../catalog";
 import { CrownSeat } from "./CrownSeat";
 
@@ -8,4 +8,3 @@ import { CrownSeat } from "./CrownSeat";
  */
 export const game = defineGame({ core: crownChaseCore, Seat: CrownSeat });
 export { CrownSeat as Seat };
-export default game;

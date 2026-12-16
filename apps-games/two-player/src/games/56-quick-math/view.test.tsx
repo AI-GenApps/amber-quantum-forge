@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { click, type Harness, mountApp, settle } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
-import game from "./index";
+import { game } from "./index";
 
 const entry: GameEntry = {
   id: 56,

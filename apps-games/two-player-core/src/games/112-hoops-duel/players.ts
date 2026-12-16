@@ -15,8 +15,7 @@ const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value));
 
 /** Is `y` inside the half `seat` owns (seat 1 from the centre line down, seat 2 above)? */
-export const inOwnHalf = (seat: Seat, y: number): boolean =>
-  seat === "p1" ? y >= MID_Y : y < MID_Y;
+const inOwnHalf = (seat: Seat, y: number): boolean => (seat === "p1" ? y >= MID_Y : y < MID_Y);
 
 const approach = (v: number, target: number): number => {
   const gap = target - v;

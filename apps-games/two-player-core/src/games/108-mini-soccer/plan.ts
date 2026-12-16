@@ -54,7 +54,7 @@ const HORIZON = 0.3;
 /** In a stand-off the bot switches between pushing at the ball and backing off every this many steps. */
 export const STUCK_SWITCH = 30;
 /** Own goal centre and the rival's, in the view's frame. */
-export const OWN_GOAL: Dir = { x: CENTER_X, y: PITCH_HEIGHT };
+const OWN_GOAL: Dir = { x: CENTER_X, y: PITCH_HEIGHT };
 export const RIVAL_GOAL: Dir = { x: CENTER_X, y: 0 };
 
 const dist = (a: Dir, b: Dir): number => Math.hypot(a.x - b.x, a.y - b.y);

@@ -22,7 +22,7 @@ const FLICKER_EDGE = 10;
 /** Nobody grabs within 5 s after the lid opens: the round is void and re-armed. */
 export const CUE_TIMEOUT_TICKS = 300;
 
-export const CONFIG: ReactionConfig = {
+const CONFIG: ReactionConfig = {
   falseStart: { kind: "forfeit" },
   cueTimeout: CUE_TIMEOUT_TICKS,
 };

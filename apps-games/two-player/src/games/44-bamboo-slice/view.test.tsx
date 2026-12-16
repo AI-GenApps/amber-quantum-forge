@@ -2,7 +2,7 @@ import { createRng } from "@web-games/kit";
 import {
   type BambooAction,
   type BambooView,
-  bambooSliceCore,
+  core as bambooSliceCore,
   view as viewOf,
 } from "@web-games/two-player-core/games/44-bamboo-slice";
 import { render } from "preact";
@@ -12,7 +12,7 @@ import type { SeatProps } from "../../catalog";
 import { createFeel } from "../../feel";
 import { BambooSeat } from "./BambooSeat";
 import { boxOf, fieldToSeat, GRAB_RADIUS, restOf, seatToField } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 import { CURVE_GAIN, readSwipe } from "./swipe";
 
 let app: Harness | null = null;

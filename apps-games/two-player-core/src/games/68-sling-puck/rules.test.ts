@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { AIM_TICKS, BEAT_TICKS, FLICK_CAP, MID, SLIDE_TICKS } from "./constants";
 import { flick, makeRng, parked, place, pullBack, run, send, startState } from "./fixtures";
-import { slingPuckCore as core, meta } from "./index";
+import { core, meta } from "./index";
 import { acrossCount, isAcross, launchFromPull } from "./rules";
 import type { SlingAction, SlingState } from "./types";
 

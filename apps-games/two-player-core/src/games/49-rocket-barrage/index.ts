@@ -48,6 +48,3 @@ export const core: GameCore<BarrageState, FireAction, BarrageView> = {
   score: scoreBarrage,
   view: viewBarrage,
 };
-
-export const rocketBarrageCore = core;
-export const rocketBarrageMetadata = metadata;

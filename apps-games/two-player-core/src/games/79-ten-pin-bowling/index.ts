@@ -19,7 +19,7 @@ export * from "./scoring";
 export * from "./types";
 
 /** Catalog metadata for game 79. */
-export const metadata = {
+const metadata = {
   id: 79,
   slug: "ten-pin-bowling",
   name: "Ten Pin Bowling",
@@ -33,7 +33,7 @@ export const metadata = {
  * the pins move on steps; `actor` is the seat to roll (nobody while the ball runs or during the
  * result beat). One scoring round decides the match.
  */
-export const tenPinBowlingCore: GameCore<BowlState, BowlAction, BowlView> = {
+const tenPinBowlingCore: GameCore<BowlState, BowlAction, BowlView> = {
   id: "79-ten-pin-bowling",
   kind: "realtime",
   match: { pointsToWin: 1, maxRounds: 1 },
@@ -50,4 +50,4 @@ export const tenPinBowlingCore: GameCore<BowlState, BowlAction, BowlView> = {
 
 export const core = tenPinBowlingCore;
 export const meta = metadata;
-export const tenPinBowlingMetadata = metadata;
+const _tenPinBowlingMetadata = metadata;

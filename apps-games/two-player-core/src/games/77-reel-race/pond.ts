@@ -5,20 +5,20 @@ export const DEPTH = 480;
 export const FISH_TOP = 0.25 * DEPTH;
 export const FISH_BOTTOM = 0.9 * DEPTH;
 export const MAX_FISH = 6;
-export const SMALL_RADIUS = 16;
-export const BIG_RADIUS = 26;
+const SMALL_RADIUS = 16;
+const BIG_RADIUS = 26;
 export const JELLY_RADIUS = 24;
-export const JELLY_SPEED = 25;
+const JELLY_SPEED = 25;
 export const HOOK_RADIUS = 6;
 /** Fish speed range in pt per second. */
-export const FISH_SPEED_MIN = 40;
-export const FISH_SPEED_MAX = 90;
+const FISH_SPEED_MIN = 40;
+const FISH_SPEED_MAX = 90;
 /** A caught or lost fish is replaced after 0.8 s. */
 export const RESPAWN_TICKS = 48;
-export const BIG_SHARE = 0.25;
+const BIG_SHARE = 0.25;
 
 export const AIM_AMPLITUDE = (50 * Math.PI) / 180;
-export const AIM_CYCLES_PER_SECOND = 0.7;
+const AIM_CYCLES_PER_SECOND = 0.7;
 export const CAST_SPEED = 420 / 60;
 export const RETURN_SPEED = 260 / 60;
 export const LOCKOUT_TICKS = 48;

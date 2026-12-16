@@ -12,7 +12,7 @@ const outcomeCache = new Map<number, readonly Outcome[]>();
 const factorial = (n: number): number => (n <= 1 ? 1 : n * factorial(n - 1));
 
 /** Every multiset of `count` dice with the chance that it comes up: at most 252 for five dice. */
-export const outcomesOf = (count: number): readonly Outcome[] => {
+const outcomesOf = (count: number): readonly Outcome[] => {
   const cached = outcomeCache.get(count);
   if (cached) return cached;
   const out: Outcome[] = [];
@@ -33,7 +33,7 @@ export const outcomesOf = (count: number): readonly Outcome[] => {
 };
 
 /** Order-free key of a dice set: the faces in ascending order as base-7 digits. */
-export const diceKey = (dice: readonly number[]): number => {
+const diceKey = (dice: readonly number[]): number => {
   const counts = [0, 0, 0, 0, 0, 0, 0];
   for (const d of dice) counts[d] = (counts[d] ?? 0) + 1;
   let key = 0;
@@ -116,7 +116,7 @@ const pointsTable = (config: SheetConfig, dice: readonly number[]): readonly num
 };
 
 /** Points above par for `row`, plus the change in the bonus outlook; the bot's value of filling it. */
-export const rowValue = (ctx: EvalContext, row: number, dice: readonly number[]): number => {
+const rowValue = (ctx: EvalContext, row: number, dice: readonly number[]): number => {
   const def = ctx.config.rows[row];
   const bonus = ctx.config.bonus;
   if (!def) throw new RangeError(`${ctx.config.id}: no row ${row}`);

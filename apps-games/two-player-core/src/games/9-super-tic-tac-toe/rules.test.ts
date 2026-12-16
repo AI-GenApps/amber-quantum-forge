@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createMatchRunner } from "../../match/runner";
 import { fresh, makeRng, move, play, randomGame, withMarks } from "./helpers.testkit";
-import { CELL_COUNT, core, LINES, markAt, metadata } from "./index";
+import { CELL_COUNT, core, LINES, markAt, meta as metadata } from "./index";
 import { legalMoves, lineOf, playableBoards, winningCells } from "./rules";
 
 describe("9 super tic tac toe: metadata and set-up", () => {

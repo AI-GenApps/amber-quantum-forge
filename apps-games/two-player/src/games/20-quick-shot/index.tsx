@@ -1,4 +1,4 @@
-import { quickShotCore } from "@web-games/two-player-core/games/20-quick-shot";
+import { core as quickShotCore } from "@web-games/two-player-core/games/20-quick-shot";
 import { defineGame } from "../../catalog";
 import { QuickSeat } from "./QuickSeat";
 
@@ -6,4 +6,3 @@ import { QuickSeat } from "./QuickSeat";
 export const game = defineGame({ core: quickShotCore, Seat: QuickSeat });
 
 export { QuickSeat as Seat };
-export default game;

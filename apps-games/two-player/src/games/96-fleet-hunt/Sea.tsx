@@ -8,7 +8,7 @@ import {
 } from "@web-games/two-player-core/games/96-fleet-hunt";
 import { burstPath, ShipArt } from "./ShipArt";
 
-export type SeaKind = "target" | "own";
+type SeaKind = "target" | "own";
 
 export interface SeaProps {
   kind: SeaKind;

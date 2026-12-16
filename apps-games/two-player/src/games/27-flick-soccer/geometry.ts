@@ -112,4 +112,4 @@ export const flickLabel = (view: FlickView, seat: Seat): string => {
   return `Flick ${Math.min(used + next, REGULATION_FLICKS)}/${REGULATION_FLICKS}`;
 };
 
-export const PITCH = { width: PITCH_W, height: PITCH_H } as const;
+const _PITCH = { width: PITCH_W, height: PITCH_H } as const;

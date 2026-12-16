@@ -2,7 +2,7 @@ import { createRng } from "@web-games/kit";
 import {
   type BladeAction,
   type BladeTossView,
-  bladeTossCore,
+  core as bladeTossCore,
   GUARD_HALF,
   HAND_MAX,
   HAND_MIN,
@@ -18,7 +18,7 @@ import type { SeatProps } from "../../catalog";
 import { createFeel } from "../../feel";
 import { BladeSeat } from "./BladeSeat";
 import { frameFor, handFraction, toField, toPixel, VISIBLE_UNITS } from "./frame";
-import game from "./index";
+import { game } from "./index";
 import {
   createBladeSink,
   FORWARD_SHARE,

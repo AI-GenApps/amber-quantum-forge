@@ -3,7 +3,7 @@ import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { createSnowBot } from "./bot";
 import { makeRng } from "./fixtures";
-import { snowFightCore as core } from "./index";
+import { core } from "./index";
 
 /** Each new arena is analysed with about 650 flown throws, so a 50-match run is allowed more than the default time. */
 const SLOW = 120_000;

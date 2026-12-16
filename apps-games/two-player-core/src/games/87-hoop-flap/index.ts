@@ -31,6 +31,3 @@ export const core: GameCore<HoopState, FlapAction, HoopView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const hoopFlapCore = core;
-export const hoopFlapMetadata = metadata;

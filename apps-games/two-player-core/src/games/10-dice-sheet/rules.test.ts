@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { act, finished, fresh, withDice, write } from "./helpers.testkit";
-import { CLASSIC_SHEET, core, metadata } from "./index";
+import { CLASSIC_SHEET, core, meta as metadata } from "./index";
 import {
   bonusEarned,
   bonusSubtotal,

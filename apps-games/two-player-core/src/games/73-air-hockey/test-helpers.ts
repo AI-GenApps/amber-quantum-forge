@@ -1,7 +1,7 @@
 import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
 import type { InitContext } from "../../match/types";
-import { airHockeyCore } from "./index";
+import { core as airHockeyCore } from "./index";
 import type { HockeyAction, HockeyState } from "./types";
 
 const { createRng } = await import("@web-games/kit");

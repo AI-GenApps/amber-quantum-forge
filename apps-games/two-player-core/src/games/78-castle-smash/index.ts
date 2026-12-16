@@ -23,7 +23,7 @@ export const meta = {
 } as const;
 
 /** Real time, both seats at once: hold to charge the cannon, lift to fire at the marching army. */
-export const castleSmashCore: GameCore<CastleState, CastleAction, CastleView> = {
+const castleSmashCore: GameCore<CastleState, CastleAction, CastleView> = {
   id: "78-castle-smash",
   kind: "realtime",
   match: MATCH,
@@ -43,4 +43,3 @@ export const castleSmashCore: GameCore<CastleState, CastleAction, CastleView> = 
 };
 
 export const core = castleSmashCore;
-export default castleSmashCore;

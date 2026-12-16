@@ -1,6 +1,6 @@
 import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
-import { miniSoccerCore as core } from "./index";
+import { core } from "./index";
 import type { Mover, SoccerAction, SoccerState } from "./types";
 
 const { createRng } = await import("@web-games/kit");

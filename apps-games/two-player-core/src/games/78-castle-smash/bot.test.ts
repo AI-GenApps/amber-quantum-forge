@@ -4,7 +4,7 @@ import { createMatchRunner } from "../../match/runner";
 import { CASTLE_REACTION, castleBot, createCastleBot } from "./bot";
 import { FLIGHT_TICKS, RELOAD_TICKS } from "./constants";
 import { arriving, makeRng, quiet, run, soldier, startState, withLane } from "./fixtures";
-import { castleSmashCore as core } from "./index";
+import { core } from "./index";
 import { CASTLE_SKILL, mostDangerous, planShot, reachable } from "./plan";
 import { apply } from "./rules";
 import { projectDist } from "./soldiers";

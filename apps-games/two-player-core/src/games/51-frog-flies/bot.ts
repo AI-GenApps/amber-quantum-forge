@@ -41,13 +41,13 @@ export const NOISE: LevelTable<HeuristicLevel> = {
 };
 
 /** A rival tongue is a threat when its line is this close to the bot's frog. */
-export const DODGE_BAND = 12;
+const DODGE_BAND = 12;
 /** Steps a shot needs to get a tip within reach of a frog on the far edge. */
 export const BLOW_TICKS = Math.ceil(TONGUE_REACH / OUT_PER_TICK);
 /** After this many steps without a shot a hard bot stops waiting for a calm moment. */
 export const IMPATIENT_TICKS = 180;
 /** Slides closer than this to the target already sent are not repeated. */
-export const SLIDE_STEP = 1.5;
+const SLIDE_STEP = 1.5;
 
 /** How long a frog stays locked out (tongue out, or stunned), in steps. */
 export const lockLeft = (frog: FrogView): number => {

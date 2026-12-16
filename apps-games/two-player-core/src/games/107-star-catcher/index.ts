@@ -8,7 +8,7 @@ export * from "./constants";
 export * from "./types";
 
 /** Catalog metadata for game 107. */
-export const metadata = {
+const metadata = {
   id: 107,
   slug: "star-catcher",
   name: "Star Catcher",
@@ -37,6 +37,5 @@ export const core: GameCore<StarState, StarAction, StarCatcherView> = {
   view: viewOf,
 };
 
-export const starCatcherCore = core;
-export const starCatcherMetadata = metadata;
+const _starCatcherMetadata = metadata;
 export const meta = metadata;

@@ -1,4 +1,4 @@
-import { airHockeyCore } from "@web-games/two-player-core/games/73-air-hockey";
+import { core as airHockeyCore } from "@web-games/two-player-core/games/73-air-hockey";
 import { defineGame } from "../../catalog";
 import { HockeySeat } from "./HockeySeat";
 
@@ -6,4 +6,3 @@ import { HockeySeat } from "./HockeySeat";
 export const game = defineGame({ core: airHockeyCore, Seat: HockeySeat });
 
 export { HockeySeat } from "./HockeySeat";
-export default game;

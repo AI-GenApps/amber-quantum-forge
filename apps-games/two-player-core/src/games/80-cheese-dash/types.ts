@@ -1,7 +1,7 @@
 import type { PerSeat, Seat } from "../../match/seats";
 
 /** The one input: finger down (run) or up (turn on the spot). */
-export interface PressAction {
+interface PressAction {
   readonly type: "press";
   readonly down: boolean;
 }
@@ -22,7 +22,7 @@ export interface Cheese {
   readonly y: number;
 }
 
-export type PawSide = "left" | "right";
+type PawSide = "left" | "right";
 
 export interface Paw {
   readonly id: number;

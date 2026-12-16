@@ -40,6 +40,3 @@ export const core: GameCore<StampedeState, StampedeAction, StampedeView> = {
   score: (state) => ({ p1: state.runners.p1.cleared, p2: state.runners.p2.cleared }),
   view: viewOf,
 };
-
-export const stampedeCore = core;
-export const stampedeMetadata = metadata;

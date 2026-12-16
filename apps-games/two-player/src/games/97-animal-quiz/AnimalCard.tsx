@@ -5,7 +5,7 @@ import { type AqLayout, CARDS, cardOrigin } from "./layout";
 
 export const titleCase = (name: string): string => name.charAt(0).toUpperCase() + name.slice(1);
 
-export type CardMode = "pick" | "guess" | "browse";
+type CardMode = "pick" | "guess" | "browse";
 
 export interface GridProps {
   layout: AqLayout;

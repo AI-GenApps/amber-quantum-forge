@@ -31,7 +31,7 @@ const isChop = (action: unknown): action is ChopAction => {
 };
 
 /** A chop counts when the round is open, the seat is not stunned and the 4-step cap has passed. */
-export const canChop = (state: TimberState, seat: Seat): boolean =>
+const canChop = (state: TimberState, seat: Seat): boolean =>
   state.winner === null && state.stun[seat] === 0 && state.tick - state.lastChop[seat] >= CHOP_GAP;
 
 export const isLegalChop = (state: TimberState, seat: Seat, action: ChopAction): boolean =>

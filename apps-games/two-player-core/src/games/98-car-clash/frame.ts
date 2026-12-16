@@ -16,7 +16,9 @@ export const carFromWorld = (seat: Seat, car: Car): Car =>
         facing: car.facing === 1 ? -1 : 1,
       };
 
-export const carToWorld = carFromWorld;
+export const carToWorld = (
+  ...args: Parameters<typeof carFromWorld>
+): ReturnType<typeof carFromWorld> => carFromWorld(...args);
 
 export const plankFromWorld = (seat: Seat, plank: Plank): Plank =>
   seat === "p1" ? plank : { angle: 0 - plank.angle, spin: 0 - plank.spin };

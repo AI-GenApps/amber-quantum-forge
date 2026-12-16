@@ -11,7 +11,7 @@ import {
   squareName,
   tileOrigin,
 } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 
 const entry: GameEntry = {
   id: 74,

@@ -13,11 +13,11 @@ import {
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 
 /** Half the centre strip, as a share of the region width, when two thumbs can flip one side each. */
-export const STRIP_NARROW = 0.06;
+const STRIP_NARROW = 0.06;
 /** The widened strip for a device that reports fewer than 4 touch points: one thumb flips both. */
-export const STRIP_WIDE = 0.22;
+const STRIP_WIDE = 0.22;
 /** Touch points the two-thumbs-per-seat scheme needs on the device. */
-export const MULTI_TOUCH = 4;
+const MULTI_TOUCH = 4;
 
 export interface TableFrame {
   /** Pixels per table unit. */

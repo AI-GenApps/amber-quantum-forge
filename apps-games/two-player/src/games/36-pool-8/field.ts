@@ -51,4 +51,4 @@ export const onCloth = (at: Point): Point => ({
   y: Math.min(TABLE_H - BALL_R, Math.max(BALL_R, at.y)),
 });
 
-export const round1 = (n: number): string => (Math.round(n * 10) / 10).toFixed(1);
+const _round1 = (n: number): string => (Math.round(n * 10) / 10).toFixed(1);

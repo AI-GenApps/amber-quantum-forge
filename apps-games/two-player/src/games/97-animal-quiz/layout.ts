@@ -1,7 +1,7 @@
 import type { Point, Size } from "@web-games/two-player-core";
 
-export const COLS = 4;
-export const ROWS = 6;
+const COLS = 4;
+const ROWS = 6;
 export const CARDS = COLS * ROWS;
 
 const EDGE = 16;

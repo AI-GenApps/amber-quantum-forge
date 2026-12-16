@@ -47,6 +47,3 @@ export const core: GameCore<KnifeState, KnifeAction, KnifeView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const knifeTossCore = core;
-export const knifeTossMetadata = metadata;

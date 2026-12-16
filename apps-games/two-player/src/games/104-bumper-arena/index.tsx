@@ -1,4 +1,4 @@
-import { bumperArenaCore } from "@web-games/two-player-core/games/104-bumper-arena";
+import { core as bumperArenaCore } from "@web-games/two-player-core/games/104-bumper-arena";
 import { defineGame } from "../../catalog";
 import { BumperSeat } from "./BumperSeat";
 
@@ -11,4 +11,3 @@ import { BumperSeat } from "./BumperSeat";
 export const game = defineGame({ core: bumperArenaCore, Seat: BumperSeat });
 
 export { BumperSeat as Seat };
-export default game;

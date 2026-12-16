@@ -24,7 +24,7 @@ export interface SnapSizes {
 }
 
 /** Item tiles are at least 84 px; the card takes the height that is left. */
-export const snapSizes = (width: number, height: number): SnapSizes => {
+const snapSizes = (width: number, height: number): SnapSizes => {
   const item = Math.round(
     Math.max(ITEM_MIN, Math.min(ITEM_MAX, (width - 40) / 3, (height - CHROME - CARD_MIN - 8) / 2)),
   );
@@ -43,7 +43,7 @@ const pips = (won: number) =>
   ));
 
 /** The line shown above a seat's card. */
-export const statusText = (view: SnapView, seat: SnapView["you"], isBot: boolean): string => {
+const statusText = (view: SnapView, seat: SnapView["you"], isBot: boolean): string => {
   if (view.winner !== null) return view.winner === seat ? "You take the round" : "Round lost";
   if (view.phase === "won" && view.flash) {
     if (view.flash.seat === seat) return "Got it!";

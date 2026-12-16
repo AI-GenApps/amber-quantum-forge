@@ -3,18 +3,18 @@ import type { Seat } from "../../match/seats";
 import { BOARD_H, BOARD_W, BRUSH_RADIUS, COLOURS, type Point, type SplatView } from "./types";
 
 /** Rows of the lawnmower sweep: spacing (about 2.99 cells) is under the brush width (3.2). */
-export const SWEEP_ROWS = 14;
+const SWEEP_ROWS = 14;
 const LEFT = BRUSH_RADIUS;
 const RIGHT = BOARD_W - BRUSH_RADIUS;
 const ROW_GAP = (BOARD_H - 2 * BRUSH_RADIUS) / (SWEEP_ROWS - 1);
 
 /** Blocks the medium and hard bots aim at: 6 by 6 cells, on a grid of 3 cells. */
-export const BLOCK = 6;
-export const BLOCK_STRIDE = 3;
+const BLOCK = 6;
+const BLOCK_STRIDE = 3;
 /** A hard-bot target block must hold at least this many cells that are not its colour. */
-export const MIN_TARGET_CELLS = 18;
+const MIN_TARGET_CELLS = 18;
 /** Cells painted by the rival within this many steps (5 s) count extra for the hard bot. */
-export const RECENT_STEPS = 300;
+const RECENT_STEPS = 300;
 
 /** The n-th waypoint of the lawnmower sweep, starting at the seat's own end of the board. */
 export const sweepPoint = (seat: Seat, n: number): Point => {

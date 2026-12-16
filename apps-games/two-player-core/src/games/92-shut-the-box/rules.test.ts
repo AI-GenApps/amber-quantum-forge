@@ -6,7 +6,7 @@ import {
   core,
   FULL_SCORE,
   isValidShut,
-  metadata,
+  meta as metadata,
   type ShutAction,
   type ShutState,
   standing,

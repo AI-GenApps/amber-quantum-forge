@@ -6,9 +6,10 @@ import type { Ball } from "./types";
 export const toWorld = (seat: Seat, point: { x: number; y: number }): { x: number; y: number } =>
   seat === "p1" ? point : { x: TABLE_WIDTH - point.x, y: TABLE_HEIGHT - point.y };
 
-export const fromWorld = toWorld;
+export const fromWorld = (...args: Parameters<typeof toWorld>): ReturnType<typeof toWorld> =>
+  toWorld(...args);
 
-export const ballToWorld = (seat: Seat, ball: Ball): Ball =>
+const ballToWorld = (seat: Seat, ball: Ball): Ball =>
   seat === "p1"
     ? ball
     : {
@@ -18,4 +19,6 @@ export const ballToWorld = (seat: Seat, ball: Ball): Ball =>
         vy: -ball.vy,
       };
 
-export const ballFromWorld = ballToWorld;
+export const ballFromWorld = (
+  ...args: Parameters<typeof ballToWorld>
+): ReturnType<typeof ballToWorld> => ballToWorld(...args);

@@ -3,7 +3,7 @@ import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { createBambooBot } from "./bot";
 import { makeRng } from "./fixtures";
-import { bambooSliceCore as core } from "./index";
+import { core } from "./index";
 
 describe("44 Bamboo Slice: bot vs bot", () => {
   for (const [p1, p2] of [

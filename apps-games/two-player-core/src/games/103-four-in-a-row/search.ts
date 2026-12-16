@@ -13,7 +13,7 @@ export interface SearchLimits {
   readonly maxNodes: number;
 }
 
-export interface ColumnScore {
+interface ColumnScore {
   readonly column: number;
   readonly score: number;
 }

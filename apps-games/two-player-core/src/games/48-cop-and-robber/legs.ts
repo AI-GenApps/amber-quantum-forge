@@ -6,7 +6,7 @@ import type { ChaseState, LegRecord, Mover, Vec } from "./types";
 const at = (p: Vec): Mover => ({ x: p.x, y: p.y, vx: 0, vy: 0 });
 
 /** The cop starts facing the middle of the room. */
-export const COP_FACING = Math.atan2(80 - COP_START.y, 50 - COP_START.x);
+const COP_FACING = Math.atan2(80 - COP_START.y, 50 - COP_START.x);
 
 /** The fields that start a leg: actors in their corners, a full floor of coins read from the sequence start. */
 export const legStart = (

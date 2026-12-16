@@ -39,7 +39,7 @@ export const makePattern = (k: number, rng: Rng): number[] => {
 const usable = (round: unknown): round is number =>
   typeof round === "number" && Number.isInteger(round) && round >= 1;
 
-export const roundOf = (context: InitContext & { readonly round?: number }): number => {
+const roundOf = (context: InitContext & { readonly round?: number }): number => {
   if (usable(context.round)) return context.round;
   const fromOptions = (context.options as GameOptions).round;
   if (usable(fromOptions)) return fromOptions;

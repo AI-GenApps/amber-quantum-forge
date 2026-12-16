@@ -21,7 +21,7 @@ export const MANCALA_LEVELS: LevelTable<MinimaxLevel> = {
 };
 
 /** Positions searched per decision (the branching factor is at most six). */
-export const MANCALA_MAX_NODES = 150_000;
+const MANCALA_MAX_NODES = 150_000;
 
 /** Moves that end in the store or capture come first, which prunes far more. */
 const ordered = (view: MancalaView): readonly MancalaAction[] => {

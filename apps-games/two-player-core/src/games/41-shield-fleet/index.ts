@@ -51,6 +51,3 @@ export const core: GameCore<ShieldState, ShieldAction, ShieldView> = {
   score: (state) => state.hits,
   view: viewOf,
 };
-
-export const shieldCore = core;
-export const shieldMetadata = metadata;

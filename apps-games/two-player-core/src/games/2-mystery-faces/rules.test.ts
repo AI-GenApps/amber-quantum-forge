@@ -7,7 +7,7 @@ import {
   FACES,
   GRID_COLUMNS,
   GRID_ROWS,
-  metadata,
+  meta as metadata,
   positionLabel,
   QUESTIONS,
   roster,

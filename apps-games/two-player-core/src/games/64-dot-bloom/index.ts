@@ -54,6 +54,3 @@ export const bloomBot: Bot<BloomView, BloomAction> = {
 };
 
 export const core: GameCore<BloomState, BloomAction, BloomView> = { ...grid, bot: bloomBot };
-
-export const dotBloomCore = core;
-export const dotBloomMetadata = metadata;

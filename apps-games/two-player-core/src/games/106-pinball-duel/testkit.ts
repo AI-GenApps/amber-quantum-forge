@@ -1,6 +1,6 @@
 import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
-import { pinballDuelCore as core } from "./index";
+import { core } from "./index";
 import type { Ball, PinballAction, PinballState } from "./types";
 
 const { createRng } = await import("@web-games/kit");

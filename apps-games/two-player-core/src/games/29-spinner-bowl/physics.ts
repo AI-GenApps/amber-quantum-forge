@@ -20,7 +20,7 @@ export const radiusAt = (tick: number): number => {
   return BOWL_RADIUS - (BOWL_RADIUS - MIN_RADIUS) * squeezed;
 };
 
-export const lengthOf = (v: Vec): number => Math.hypot(v.x, v.y);
+const lengthOf = (v: Vec): number => Math.hypot(v.x, v.y);
 
 /** Distance of a spinner's centre from the bowl centre. */
 export const fromCentre = (s: Vec): number => Math.hypot(s.x, s.y);

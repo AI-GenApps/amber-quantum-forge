@@ -10,9 +10,9 @@ export const wobbleStackConfig: StackConfig = {
 };
 
 /** Wobble Stack: Critter Stack's rules and bot with a plain blob skin and a different deal. */
-export const wobbleStackCore = createStackCore(wobbleStackConfig);
+const wobbleStackCore = createStackCore(wobbleStackConfig);
 
-export const wobbleStackMeta = {
+const wobbleStackMeta = {
   id: 99,
   slug: "wobble-stack",
   name: "Wobble Stack",

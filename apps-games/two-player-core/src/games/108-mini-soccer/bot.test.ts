@@ -4,7 +4,7 @@ import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { delayedView } from "./bot";
 import { CENTER_X, PITCH_HEIGHT } from "./constants";
-import { miniSoccerCore as core, createSoccerBot, SOCCER_LEVELS } from "./index";
+import { core, createSoccerBot, SOCCER_LEVELS } from "./index";
 import {
   aimPoint,
   DIRECTIONS,

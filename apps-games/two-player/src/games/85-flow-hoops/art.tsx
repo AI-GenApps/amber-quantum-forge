@@ -37,7 +37,7 @@ const wave = (y: number, amp: number): string => {
 };
 
 /** The hoop: a gold rim with two round ends and a mesh net that hangs toward the seat. */
-export function Hoop() {
+function Hoop() {
   return (
     <g class="fh-hoop">
       <path

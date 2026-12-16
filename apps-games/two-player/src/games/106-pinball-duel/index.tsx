@@ -1,4 +1,4 @@
-import { pinballDuelCore } from "@web-games/two-player-core/games/106-pinball-duel";
+import { core as pinballDuelCore } from "@web-games/two-player-core/games/106-pinball-duel";
 import { defineGame } from "../../catalog";
 import { PinballSeat } from "./PinballSeat";
 
@@ -11,4 +11,3 @@ import { PinballSeat } from "./PinballSeat";
 export const game = defineGame({ core: pinballDuelCore, Seat: PinballSeat });
 
 export { PinballSeat as Seat };
-export default game;

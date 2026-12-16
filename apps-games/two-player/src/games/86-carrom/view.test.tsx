@@ -5,7 +5,7 @@ import {
   BASE_LENGTH,
   type CarromAction,
   type CarromView,
-  carromCore,
+  core as carromCore,
   PULL_MIN,
   SLIDE_TICKS,
   view as viewOf,
@@ -28,7 +28,7 @@ import {
   seatToBoard,
   slideFraction,
 } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 
 let app: Harness | null = null;
 afterEach(() => {

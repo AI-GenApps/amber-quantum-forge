@@ -13,7 +13,7 @@ export interface BloomInput {
   onRefused?(cell: number): void;
 }
 
-export const REFUSE_MS = 320;
+const REFUSE_MS = 320;
 
 /** One finger per seat: a tap that starts and ends on the same cell. Own cells grow; others shake. */
 export function useBloomInput(input: BloomInput): {

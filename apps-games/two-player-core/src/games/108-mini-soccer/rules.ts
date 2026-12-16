@@ -9,7 +9,6 @@ import {
   FIELD_START_Y,
   KEEPER_LAG_TICKS,
   KEEPER_RADIUS,
-  KEEPER_Y,
   KICKOFF_NUDGE,
   MATCH_TICKS,
   OVERTIME_TICKS,
@@ -29,7 +28,7 @@ const still = (x: number, y: number): Mover => ({ x, y, vx: 0, vy: 0 });
 
 const startTeam = (seat: Seat, stick: { sx: number; sy: number }): Team => ({
   field: moverToWorld(seat, still(CENTER_X, FIELD_START_Y)),
-  keeper: moverToWorld(seat, still(CENTER_X, PITCH_HEIGHT - KEEPER_Y)),
+  keeper: moverToWorld(seat, still(CENTER_X, PITCH_HEIGHT - KEEPER_RADIUS)),
   ...stick,
 });
 

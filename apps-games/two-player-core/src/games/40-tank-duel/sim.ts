@@ -26,7 +26,7 @@ import type { Shell, Tank, TankEvent, TankState } from "./types";
 const EPS = 1e-9;
 
 /** Keeps a tank inside the walls and out of the rocks; the part of its velocity that pushes in is lost. */
-export const resolveStatics = (tank: Tank): Tank => {
+const resolveStatics = (tank: Tank): Tank => {
   let { x, y, vx, vy } = tank;
   for (let pass = 0; pass < 2; pass += 1) {
     if (x < TANK_RADIUS) [x, vx] = [TANK_RADIUS, Math.max(vx, 0)];

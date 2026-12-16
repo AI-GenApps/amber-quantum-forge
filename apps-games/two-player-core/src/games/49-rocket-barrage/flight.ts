@@ -58,7 +58,8 @@ export const toWorld = (seat: Seat, point: Point): Point =>
   seat === "p1" ? point : { x: FIELD_WIDTH - point.x, y: FIELD_HEIGHT - point.y };
 
 /** The same mapping read the other way (a half turn is its own inverse). */
-export const toSeat = toWorld;
+export const toSeat = (...args: Parameters<typeof toWorld>): ReturnType<typeof toWorld> =>
+  toWorld(...args);
 
 /** The wheel of `seat` in the world frame at a step. */
 export const wheelPoint = (seat: Seat, phase: number, tick: number): Point => ({

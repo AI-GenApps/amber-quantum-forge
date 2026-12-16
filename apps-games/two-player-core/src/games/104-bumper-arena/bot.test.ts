@@ -5,7 +5,7 @@ import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { delayedView } from "./bot";
 import { deckAt } from "./deck";
-import { bumperArenaCore as core, createBumperBot } from "./index";
+import { core, createBumperBot } from "./index";
 import { BUMPER_LEVELS, chargeFrom, goalPoint, scoreDirection } from "./plan";
 import { makeRng } from "./testkit";
 import type { BumperView, CartView } from "./types";

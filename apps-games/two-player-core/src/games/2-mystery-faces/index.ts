@@ -9,7 +9,7 @@ export * from "./faces";
 export { QUESTIONS } from "./questions";
 
 /** Catalog metadata for game 2. */
-export const metadata = {
+const metadata = {
   id: 2,
   slug: "mystery-faces",
   name: "Mystery Faces",
@@ -34,6 +34,5 @@ export const core: GameCore<DeductionState, DeductionAction, DeductionView> = cr
   mysteryFacesBot,
 );
 
-export const mysteryFacesCore = core;
-export const mysteryFacesMetadata = metadata;
+const _mysteryFacesMetadata = metadata;
 export const meta = metadata;

@@ -1,7 +1,7 @@
 import type { Seat } from "@web-games/two-player-core";
 import type { Ship } from "@web-games/two-player-core/games/96-fleet-hunt";
 
-export type HullState = "afloat" | "sunk" | "ghost" | "bad";
+type HullState = "afloat" | "sunk" | "ghost" | "bad";
 
 export interface ShipArtProps {
   ship: Ship;

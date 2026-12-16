@@ -6,4 +6,3 @@ import { CommonSeat } from "./CommonSeat";
 export const game = defineGame({ core, Seat: CommonSeat });
 
 export { CommonSeat } from "./CommonSeat";
-export default game;

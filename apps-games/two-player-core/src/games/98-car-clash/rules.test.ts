@@ -10,7 +10,7 @@ import {
   START_X,
   TARGET_HITS,
 } from "./constants";
-import { carClashMeta, carClashCore as core } from "./index";
+import { meta as carClashMeta, core } from "./index";
 import { drive, fresh, jump, makeRng, send, wait, withCar } from "./testkit";
 import type { CarState } from "./types";
 

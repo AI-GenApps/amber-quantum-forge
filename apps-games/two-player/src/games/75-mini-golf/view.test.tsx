@@ -2,7 +2,7 @@ import { createRng } from "@web-games/kit";
 import { teeSpot } from "@web-games/two-player-core/games/8-putt-shot";
 import {
   MINI_GOLF_COURSES,
-  miniGolfCore,
+  core as miniGolfCore,
   type PuttState,
   type PuttView,
 } from "@web-games/two-player-core/games/75-mini-golf";
@@ -13,7 +13,7 @@ import type { SeatProps } from "../../catalog";
 import { createFeel } from "../../feel";
 import { frameOf, topPlace } from "../8-putt-shot/frame";
 import { createRig, other, SEAT } from "../8-putt-shot/testkit";
-import game from "./index";
+import { game } from "./index";
 import { MiniGolfSeat } from "./MiniGolfSeat";
 
 const rig = createRig({

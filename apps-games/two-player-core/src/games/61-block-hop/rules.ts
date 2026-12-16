@@ -9,12 +9,12 @@ export const START_WIDTH = 120;
 /** The block slides over half this range either side of the centre (300 pt in all). */
 export const HALF_RANGE = 150;
 /** Offset within which a drop is perfect. */
-export const PERFECT_OFFSET = 6;
+const PERFECT_OFFSET = 6;
 /** The overlap a trimmed block needs to stay on the tower. */
 export const MIN_OVERLAP = 24;
-export const PERFECT_POINTS = 3;
-export const TRIM_POINTS = 1;
-export const MISS_POINTS = 1;
+const PERFECT_POINTS = 3;
+const TRIM_POINTS = 1;
+const MISS_POINTS = 1;
 /** The hop beat after a landing (0.5 s) and the stun after a miss (0.6 s). */
 export const HOP_TICKS = 30;
 export const STUN_TICKS = 36;

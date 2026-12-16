@@ -15,7 +15,7 @@ export const CELL = 10;
 export const BOARD_VIEW = { width: 100, height: 108 } as const;
 
 /** Centre of a board square (1 to 100). */
-export const squareCentre = (square: number): Pt => {
+const squareCentre = (square: number): Pt => {
   const { col, row } = squareCell(square);
   return { x: col * CELL + CELL / 2, y: (BOARD_SIZE - 1 - row) * CELL + CELL / 2 };
 };

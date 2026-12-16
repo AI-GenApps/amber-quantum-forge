@@ -12,7 +12,7 @@ import { MiniCourse } from "./MiniCourse";
 import "./golf.css";
 
 /** Mini Golf's look and words on the shared putt seat. */
-export const MINI_GOLF_SKIN: PuttSkin = {
+const MINI_GOLF_SKIN: PuttSkin = {
   name: "mini",
   config: MINI_GOLF_CONFIG,
   words: { aim: "Press the ball, pull back", armed: "Lift to putt", score: "points" },

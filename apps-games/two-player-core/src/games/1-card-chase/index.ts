@@ -59,7 +59,6 @@ export const meta = {
   minTouchPoints: 1,
   hasBot: true,
 } as const;
-export const metadata = meta;
 
 export const createCardChaseCore = (): ChaseCore => ({
   id: "1-card-chase",
@@ -81,4 +80,3 @@ export const createCardChaseCore = (): ChaseCore => ({
 });
 
 export const core = createCardChaseCore();
-export const cardChaseCore = core;

@@ -4,7 +4,7 @@ import { BOT_LEVELS } from "../../bot/types";
 import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { delayedView } from "./bot";
-import { CAR_LEVELS, carClashCore as core, createCarBot } from "./index";
+import { CAR_LEVELS, core, createCarBot } from "./index";
 import { CAR_SCORING, PLANS, rollout, standing, stateFromView } from "./plan";
 import { drive, fresh, makeRng, send, wait, withCar } from "./testkit";
 import type { CarClashView, CarState } from "./types";

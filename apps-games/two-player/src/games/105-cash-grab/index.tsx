@@ -1,4 +1,4 @@
-import { cashGrabCore } from "@web-games/two-player-core/games/105-cash-grab";
+import { core as cashGrabCore } from "@web-games/two-player-core/games/105-cash-grab";
 import { defineGame } from "../../catalog";
 import { CashSeat } from "./CashSeat";
 
@@ -6,4 +6,3 @@ import { CashSeat } from "./CashSeat";
 export const game = defineGame({ core: cashGrabCore, Seat: CashSeat });
 
 export { CashSeat as Seat } from "./CashSeat";
-export default game;

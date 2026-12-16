@@ -1,4 +1,4 @@
-import { brickRallyCore } from "@web-games/two-player-core/games/101-brick-rally";
+import { core as brickRallyCore } from "@web-games/two-player-core/games/101-brick-rally";
 import { defineGame } from "../../catalog";
 import { RallySeat } from "./RallySeat";
 
@@ -11,4 +11,3 @@ import { RallySeat } from "./RallySeat";
 export const game = defineGame({ core: brickRallyCore, Seat: RallySeat });
 
 export { RallySeat as Seat };
-export default game;

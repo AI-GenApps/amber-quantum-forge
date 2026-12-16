@@ -7,8 +7,8 @@ export const shipCells = (ship: Ship): number[] =>
     ship.horizontal ? ship.row * GRID + ship.col + i : (ship.row + i) * GRID + ship.col,
   );
 
-export const rowOf = (cell: number): number => Math.floor(cell / GRID);
-export const colOf = (cell: number): number => cell % GRID;
+const _rowOf = (cell: number): number => Math.floor(cell / GRID);
+const _colOf = (cell: number): number => cell % GRID;
 
 const isWhole = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n);
 

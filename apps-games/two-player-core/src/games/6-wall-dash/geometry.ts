@@ -4,7 +4,7 @@ import { ANCHORS, CELLS, type Orient, SIZE, UNREACHABLE, type WallPlacement } fr
 export const cellX = (cell: number): number => cell % SIZE;
 export const cellY = (cell: number): number => Math.floor(cell / SIZE);
 export const cellAt = (x: number, y: number): number => y * SIZE + x;
-export const onBoard = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < SIZE && y < SIZE;
+const onBoard = (x: number, y: number): boolean => x >= 0 && y >= 0 && x < SIZE && y < SIZE;
 
 /** Row the pawn of `seat` must reach: seat 1 runs up to row 0, seat 2 down to the last row. */
 export const goalRow = (seat: Seat): number => (seat === "p1" ? 0 : SIZE - 1);

@@ -17,7 +17,7 @@ export * from "./constants";
 export * from "./types";
 
 /** Catalog metadata for game 88. */
-export const metadata = {
+const metadata = {
   id: 88,
   slug: "spike-grid",
   name: "Spike Grid",
@@ -43,6 +43,5 @@ export const core: GameCore<SpikeState, HopAction, SpikeView> = {
   view: viewOf,
 };
 
-export const spikeGridCore = core;
-export const spikeGridMetadata = metadata;
+const _spikeGridMetadata = metadata;
 export const meta = metadata;

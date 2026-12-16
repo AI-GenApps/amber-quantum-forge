@@ -5,4 +5,3 @@ import { GatorSeat } from "./GatorSeat";
 /** Gobble Gators: tap balls of your colour in your half of the pool, first to 50. */
 export const game = defineGame({ core, Seat: GatorSeat });
 export { GatorSeat as Seat };
-export default game;

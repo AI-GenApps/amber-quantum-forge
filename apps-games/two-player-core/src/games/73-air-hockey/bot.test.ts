@@ -5,7 +5,7 @@ import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { delayedReading } from "./bot";
 import { HALF, HEIGHT, PADDLE_RADIUS, PADDLE_SPEED, WIDTH } from "./constants";
-import { airHockeyCore, createAirHockeyBot } from "./index";
+import { core as airHockeyCore, createAirHockeyBot } from "./index";
 import { arrivalX, CONTACT, chooseShot, distanceToSegment, foldX, HOCKEY_LEVELS } from "./plan";
 import { attackTarget, clampOwn, estimate } from "./tactics";
 import { makeRng } from "./test-helpers";

@@ -1,4 +1,4 @@
-import { beetleBallCore } from "@web-games/two-player-core/games/52-beetle-ball";
+import { core as beetleBallCore } from "@web-games/two-player-core/games/52-beetle-ball";
 import { defineGame } from "../../catalog";
 import { BeetleSeat } from "./BeetleSeat";
 
@@ -8,4 +8,3 @@ import { BeetleSeat } from "./BeetleSeat";
  */
 export const game = defineGame({ core: beetleBallCore, Seat: BeetleSeat });
 export { BeetleSeat as Seat };
-export default game;

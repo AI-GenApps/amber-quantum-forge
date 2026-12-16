@@ -11,7 +11,7 @@ import {
   WHEEL_RADIUS,
 } from "./constants";
 
-export type CircleKind = "wheel" | "hull" | "head";
+type CircleKind = "wheel" | "hull" | "head";
 
 /** A collision circle in the car's own frame, facing right and upright. */
 export interface LocalCircle {

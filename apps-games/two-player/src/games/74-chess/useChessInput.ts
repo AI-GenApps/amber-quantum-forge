@@ -9,7 +9,7 @@ import { type ChessLayout, cellOf, squareAtPoint, squareOf } from "./geometry";
 const QUEEN = 5;
 
 /** Chess actions as cells: a piece's square is the source, its destination the target. */
-export const CHESS_MODEL: CellPickModel<ChessAction> = {
+const CHESS_MODEL: CellPickModel<ChessAction> = {
   origin: (action) => cellOf(action.from),
   target: (action) => cellOf(action.to),
 };

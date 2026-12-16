@@ -1,4 +1,4 @@
-import { circuitCarsCore } from "@web-games/two-player-core/games/39-circuit-cars";
+import { core as circuitCarsCore } from "@web-games/two-player-core/games/39-circuit-cars";
 import { defineGame } from "../../catalog";
 import { CarSeat } from "./CarSeat";
 
@@ -11,4 +11,3 @@ import { CarSeat } from "./CarSeat";
 export const game = defineGame({ core: circuitCarsCore, Seat: CarSeat });
 
 export { CarSeat as Seat };
-export default game;

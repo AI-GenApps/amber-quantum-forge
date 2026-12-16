@@ -20,7 +20,7 @@ const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value));
 
 /** Where a seat's swimmer centre may be: inside the walls, the end line and its own half. */
-export const bounds = (seat: Seat): { xMin: number; xMax: number; yMin: number; yMax: number } =>
+const bounds = (seat: Seat): { xMin: number; xMax: number; yMin: number; yMax: number } =>
   seat === "p1"
     ? {
         xMin: SWIMMER_R,

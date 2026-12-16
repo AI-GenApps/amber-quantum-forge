@@ -1,7 +1,7 @@
 import { BASE_SPIKE, SKY_HEIGHT, type Wave } from "@web-games/two-player-core/games/82-spike-flap";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
-import game from "./index";
+import { game } from "./index";
 import { skyFrame, stripPath, TELEGRAPH_TICKS, telegraphOn, zigzag } from "./sky";
 
 let app: Harness | null = null;

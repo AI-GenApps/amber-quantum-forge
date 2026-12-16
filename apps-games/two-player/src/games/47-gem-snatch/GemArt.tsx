@@ -5,7 +5,7 @@ const CREAM = "#f4e3cf";
 const OUTLINE = "#14162b";
 
 /** A faceted blue and teal gem, 60 by 50, centred on its own origin. */
-export function GemShape({ glint = 0 }: { glint?: number }) {
+function GemShape({ glint = 0 }: { glint?: number }) {
   return (
     <g transform="translate(-30 -25)">
       <path

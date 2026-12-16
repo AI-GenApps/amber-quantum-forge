@@ -2,7 +2,7 @@ import type { Board, GridGameSpec, GridState } from "../../kits/grid";
 import { otherSeat, type PerSeat, type Seat } from "../../match/seats";
 
 /** Standard 8 by 8 disc-flipping game. Cells are row-major: `cell = y * 8 + x`, row 0 is the top row. */
-export const SIZE = 8;
+const SIZE = 8;
 export const CELLS = SIZE * SIZE;
 
 export type Cell = Seat | null;
@@ -95,7 +95,7 @@ const STARTING_DISCS: ReadonlyArray<readonly [number, Seat]> = [
   [4 * SIZE + 4, "p2"],
 ];
 
-export const initialState = (firstSeat: Seat): ReversiState => {
+const initialState = (firstSeat: Seat): ReversiState => {
   const cells: Cell[] = Array.from({ length: CELLS }, () => null);
   for (const [cell, seat] of STARTING_DISCS) cells[cell] = seat;
   return {
@@ -147,7 +147,7 @@ export const place = (state: ReversiState, seat: Seat, action: ReversiAction): R
 };
 
 /** Identity of an action for the legality check; a square that is not a number never matches. */
-export const cellKey = (action: ReversiAction): string =>
+const cellKey = (action: ReversiAction): string =>
   Number.isInteger(action?.cell) ? `cell ${action.cell}` : "invalid";
 
 export const reversiSpecBase: Pick<

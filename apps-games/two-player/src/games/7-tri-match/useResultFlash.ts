@@ -2,7 +2,7 @@ import type { TriView } from "@web-games/two-player-core/games/7-tri-match";
 import { useRef } from "preact/hooks";
 
 /** The result line stays up this long after a claim ends (steps of 1/60 s). */
-export const RESULT_TICKS = 100;
+const RESULT_TICKS = 100;
 
 /** The last claim result while it is still fresh, so the line under the table can say it. */
 export const useResultFlash = (view: TriView): TriView["lastResult"] => {

@@ -41,6 +41,3 @@ export const core: GameCore<TugState, TugAction, TugView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const tugOfWarCore = core;
-export const tugOfWarMetadata = metadata;

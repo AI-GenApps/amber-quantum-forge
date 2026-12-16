@@ -12,10 +12,10 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 /** One legal move on its own plays itself after 0.8 s. */
 export const AUTO_PLAY_MS = 800;
 /** A card with no move stays on show for 1 s. */
-export const PASS_HOLD_MS = 1000;
+const PASS_HOLD_MS = 1000;
 
 /** How long input stays locked after a play: about half a second a few squares, at most 1.2 s. */
-export const lockFor = (last: NonNullable<ChaseView["last"]>): number =>
+const lockFor = (last: NonNullable<ChaseView["last"]>): number =>
   last.kind === "pass" ? PASS_HOLD_MS : Math.min(1200, 300 + Math.abs(last.to - last.from) * 70);
 
 export interface ChaseTurn {

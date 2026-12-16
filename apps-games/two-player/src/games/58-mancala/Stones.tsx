@@ -2,7 +2,7 @@
 const TONES = ["#fff3d6", "#f6e2b8", "#ecd7a8"] as const;
 const GOLDEN = 2.399963;
 /** A pit shows at most this many pebbles; the written count says the rest. */
-export const MAX_PEBBLES = 12;
+const MAX_PEBBLES = 12;
 
 export interface StonesProps {
   count: number;
@@ -13,7 +13,7 @@ export interface StonesProps {
 }
 
 /** Pebble `i` has the same spot whatever the count, so sowing adds stones without shuffling the rest. */
-export const pebbleAt = (i: number, radius: number): { x: number; y: number; r: number } => {
+const pebbleAt = (i: number, radius: number): { x: number; y: number; r: number } => {
   const angle = i * GOLDEN;
   const spread = radius * 0.7 * Math.sqrt((i + 0.6) / (MAX_PEBBLES + 1));
   return { x: Math.cos(angle) * spread, y: Math.sin(angle) * spread, r: radius * 0.2 };

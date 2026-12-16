@@ -88,12 +88,12 @@ export const cellAtPoint = (
   return col >= 0 && row >= 0 && col < GRID && row < GRID ? row * GRID + col : null;
 };
 
-export const cellCentre = (l: FleetLayout, cell: number): Point => ({
+const _cellCentre = (l: FleetLayout, cell: number): Point => ({
   x: l.gridLeft + ((cell % GRID) + 0.5) * l.cell,
   y: l.gridTop + (Math.floor(cell / GRID) + 0.5) * l.cell,
 });
 
-export const shipBox = (ship: Ship, left: number, top: number, cell: number): Box => ({
+const _shipBox = (ship: Ship, left: number, top: number, cell: number): Box => ({
   x: left + ship.col * cell,
   y: top + ship.row * cell,
   w: (ship.horizontal ? ship.length : 1) * cell,
@@ -122,7 +122,7 @@ export const primaryButtonBox = (l: FleetLayout): Box => ({
   h: BUTTON,
 });
 
-export const inside = (box: Box, p: Point, pad = 0): boolean =>
+const inside = (box: Box, p: Point, pad = 0): boolean =>
   p.x >= box.x - pad &&
   p.x <= box.x + box.w + pad &&
   p.y >= box.y - pad &&
@@ -136,7 +136,7 @@ export const dockSlotAt = (l: FleetLayout, p: Point): number => {
   return -1;
 };
 
-export const fitsGrid = (ship: Ship): boolean =>
+const fitsGrid = (ship: Ship): boolean =>
   ship.row >= 0 &&
   ship.col >= 0 &&
   (ship.horizontal ? ship.col + ship.length : ship.col + 1) <= GRID &&

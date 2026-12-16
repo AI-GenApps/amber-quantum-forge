@@ -16,7 +16,7 @@ export {
 } from "./rules";
 
 /** Catalog metadata for game 9. */
-export const metadata = {
+const metadata = {
   id: 9,
   slug: "super-tic-tac-toe",
   name: "Super Tic Tac Toe",
@@ -33,6 +33,5 @@ export const core: GameCore<SuperState, SuperAction, SuperView> = {
   bot: superBot,
 };
 
-export const superTicTacToeCore = core;
 export const meta = metadata;
-export const superTicTacToeMetadata = metadata;
+const _superTicTacToeMetadata = metadata;

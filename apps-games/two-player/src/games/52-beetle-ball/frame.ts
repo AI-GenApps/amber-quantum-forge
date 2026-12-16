@@ -14,7 +14,7 @@ export const STICK_RADIUS = 36;
 export const DUST_SPEED = 14;
 
 /** Pixels at the top of a seat's region kept free for the score strip. */
-export const HUD_PX = 50;
+const HUD_PX = 50;
 
 export interface Frame {
   /** Pixels per arena unit. */

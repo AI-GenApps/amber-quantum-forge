@@ -1,11 +1,14 @@
-import { view as coreView, fleetHuntCore } from "@web-games/two-player-core/games/96-fleet-hunt";
+import {
+  view as coreView,
+  core as fleetHuntCore,
+} from "@web-games/two-player-core/games/96-fleet-hunt";
 import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, mountApp, click as press, settle as rawSettle } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
 import { FleetSeat } from "./FleetSeat";
-import game from "./index";
+import { game } from "./index";
 import {
   canRest,
   cellAtPoint,

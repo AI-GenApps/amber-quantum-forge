@@ -17,14 +17,7 @@ import {
   SUB_DT,
   SUBSTEPS,
 } from "./constants";
-import {
-  arenaContact,
-  circlesOf,
-  headingOf,
-  type Pose,
-  plankContact,
-  type WorldCircle,
-} from "./geometry";
+import { arenaContact, circlesOf, headingOf, type Pose, plankContact } from "./geometry";
 import { type Body, resolvePair, resolveStatic } from "./solver";
 import type { Car, CarEvent, Plank } from "./types";
 
@@ -166,5 +159,3 @@ export const stepWorld = (cars: PerSeat<Car>, plank: Plank): StepResult => {
   if (scored.size > 0) events.add("hit");
   return { cars: next, plank: { angle, spin }, scored: [...scored], events: [...events] };
 };
-
-export type { WorldCircle };

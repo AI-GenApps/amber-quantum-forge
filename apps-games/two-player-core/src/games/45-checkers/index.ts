@@ -24,6 +24,3 @@ export const core: GameCore<CheckersState, CheckersAction, CheckersView> = {
   ...grid,
   bot: checkersBot,
 };
-
-export const checkersCore = core;
-export const checkersMetadata = metadata;

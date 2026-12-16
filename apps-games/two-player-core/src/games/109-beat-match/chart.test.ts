@@ -7,7 +7,7 @@ import {
   planChart,
   SCROLL_TICKS,
   songEnd,
-  TAIL_TICKS,
+  TICKS_PER_SECOND,
 } from "./chart";
 import { makeRng } from "./helpers.testkit";
 
@@ -19,8 +19,8 @@ describe("109 beat match: chart", () => {
     expect(chart[0]?.at).toBeGreaterThanOrEqual(LEAD_IN_TICKS);
     const last = chart.at(-1);
     expect(last?.at).toBeLessThanOrEqual(LEAD_IN_TICKS + Math.round(63 * BEAT_TICKS));
-    expect(songEnd(chart)).toBe((last?.at ?? 0) + TAIL_TICKS);
-    expect(songEnd([])).toBe(LEAD_IN_TICKS + TAIL_TICKS);
+    expect(songEnd(chart)).toBe((last?.at ?? 0) + TICKS_PER_SECOND);
+    expect(songEnd([])).toBe(LEAD_IN_TICKS + TICKS_PER_SECOND);
     // The first note scrolls in after the song starts.
     expect(LEAD_IN_TICKS).toBeGreaterThanOrEqual(SCROLL_TICKS);
   });

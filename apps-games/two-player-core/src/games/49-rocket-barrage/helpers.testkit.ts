@@ -10,7 +10,7 @@ export const makeRng = (seed: number): Rng => createRng(seed);
 export const fresh = (seed = 1, firstSeat: Seat = "p1"): BarrageState =>
   core.init({ seed, options: {}, rng: makeRng(seed), firstSeat, mode: "friend", level: null });
 
-export const FIRE: FireAction = { type: "fire" };
+const FIRE: FireAction = { type: "fire" };
 
 export const play = (state: BarrageState, seat: Seat, action: FireAction = FIRE): BarrageState =>
   core.apply(state, seat, action, { rng: makeRng(9) });

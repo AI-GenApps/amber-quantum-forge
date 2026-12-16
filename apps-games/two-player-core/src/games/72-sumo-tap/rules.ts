@@ -54,7 +54,7 @@ export const initSumo = (): SumoState => ({
 const isTap = (action: unknown): action is SumoAction =>
   typeof action === "object" && action !== null && (action as SumoAction).type === "tap";
 
-export const canTap = (state: SumoState, seat: Seat): boolean =>
+const canTap = (state: SumoState, seat: Seat): boolean =>
   state.winner === null && state.tick - state.lastTap[seat] >= TAP_GAP;
 
 export const isLegalTap = (state: SumoState, seat: Seat, action: SumoAction): boolean =>

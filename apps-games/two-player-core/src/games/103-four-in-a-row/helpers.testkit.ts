@@ -9,7 +9,7 @@ export const fresh = (firstSeat: Seat = "p1", seed = 1): FourState =>
   core.init({ seed, options: {}, rng: createRng(seed), firstSeat, mode: "friend", level: null });
 
 /** Plays the columns in order, alternating seats from the state's own turn. */
-export const play = (columns: readonly number[], from: FourState = fresh()): FourState =>
+const play = (columns: readonly number[], from: FourState = fresh()): FourState =>
   columns.reduce(
     (state, column) => core.apply(state, state.turn, { column }, { rng: createRng(0) }),
     from,

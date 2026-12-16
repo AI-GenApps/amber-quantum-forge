@@ -2,9 +2,9 @@ import type { GridGameSpec, GridState } from "../../kits/grid";
 import { otherSeat, type Seat } from "../../match/seats";
 
 /** Nine small boards of nine cells; both are row-major (0 is top left, 4 is the centre). */
-export const SIZE = 3;
+const SIZE = 3;
 export const BOARDS = SIZE * SIZE;
-export const CELLS = SIZE * SIZE;
+const CELLS = SIZE * SIZE;
 export const CELL_COUNT = BOARDS * CELLS;
 
 export const LINES: readonly (readonly [number, number, number])[] = [
@@ -43,7 +43,7 @@ export interface SuperState extends GridState {
   readonly moves: number;
 }
 
-export const initialState = (firstSeat: Seat): SuperState => ({
+const initialState = (firstSeat: Seat): SuperState => ({
   cells: Array.from({ length: CELL_COUNT }, () => null),
   owners: Array.from({ length: BOARDS }, () => null),
   forced: null,
@@ -57,7 +57,7 @@ export const initialState = (firstSeat: Seat): SuperState => ({
 const isIndex = (value: unknown, limit: number): value is number =>
   typeof value === "number" && Number.isInteger(value) && value >= 0 && value < limit;
 
-export const isAction = (action: unknown): action is SuperAction => {
+const isAction = (action: unknown): action is SuperAction => {
   const a = action as Partial<SuperAction> | null | undefined;
   return isIndex(a?.board, BOARDS) && isIndex(a?.cell, CELLS);
 };
@@ -108,7 +108,7 @@ const countOwned = (owners: readonly BoardOwner[], seat: Seat): number =>
   owners.filter((owner) => owner === seat).length;
 
 /** Plays one mark; hands the turn over and sets the next forced board. */
-export const place = (state: SuperState, seat: Seat, action: SuperAction): SuperState => {
+const place = (state: SuperState, seat: Seat, action: SuperAction): SuperState => {
   if (state.winner !== null) throw new Error("super tic tac toe: the round is over");
   if (!isAction(action))
     throw new RangeError("super tic tac toe: the move needs a board and a cell from 0 to 8");

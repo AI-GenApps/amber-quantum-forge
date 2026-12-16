@@ -1,4 +1,4 @@
-import { ragKickCore } from "@web-games/two-player-core/games/62-rag-kick";
+import { core as ragKickCore } from "@web-games/two-player-core/games/62-rag-kick";
 import { defineGame } from "../../catalog";
 import { RagSeat } from "./RagSeat";
 
@@ -10,4 +10,3 @@ import { RagSeat } from "./RagSeat";
 export const game = defineGame({ core: ragKickCore, Seat: RagSeat });
 
 export { RagSeat as Seat };
-export default game;

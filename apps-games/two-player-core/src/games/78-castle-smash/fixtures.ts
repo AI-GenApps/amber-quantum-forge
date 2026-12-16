@@ -1,6 +1,6 @@
 import type { Seat } from "../../match/seats";
 import { SOLDIERS } from "./constants";
-import { castleSmashCore } from "./index";
+import { core as castleSmashCore } from "./index";
 import { initialState } from "./rules";
 import { stepLength } from "./soldiers";
 import type { CastleState, Soldier } from "./types";

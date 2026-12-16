@@ -1,11 +1,11 @@
 import { createRng } from "@web-games/kit";
-import { dotsAndBoxesCore } from "@web-games/two-player-core/games/84-dots-and-boxes";
+import { core as dotsAndBoxesCore } from "@web-games/two-player-core/games/84-dots-and-boxes";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, mountApp, click as rawClick, settle } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
 import { statusText } from "./DotsSeat";
-import game from "./index";
+import { game } from "./index";
 import {
   BOX_COUNT,
   boxLines,

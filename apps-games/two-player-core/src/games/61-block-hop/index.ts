@@ -41,6 +41,3 @@ export const core: GameCore<HopState, DropAction, HopView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const blockHopCore = core;
-export const blockHopMetadata = metadata;

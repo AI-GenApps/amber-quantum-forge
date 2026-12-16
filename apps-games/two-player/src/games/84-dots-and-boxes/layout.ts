@@ -7,7 +7,7 @@ import type { Point, Size } from "@web-games/two-player-core";
 export const DOTS = 6;
 export const BOXES = DOTS - 1;
 export const BOX_COUNT = BOXES * BOXES;
-export const HORIZONTALS = DOTS * BOXES;
+const HORIZONTALS = DOTS * BOXES;
 export const LINE_COUNT = HORIZONTALS * 2;
 
 const HEAD = 28;
@@ -25,7 +25,7 @@ export interface DotAt {
 }
 
 /** The two dots a line joins. */
-export const lineDots = (line: number): readonly [DotAt, DotAt] => {
+const lineDots = (line: number): readonly [DotAt, DotAt] => {
   if (line < HORIZONTALS) {
     const row = Math.floor(line / BOXES);
     const column = line % BOXES;

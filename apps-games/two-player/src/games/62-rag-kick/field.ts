@@ -8,7 +8,7 @@ export const rivalOf = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 /** Room around the field in world units: past each end line, the grass under the ground, the sky above. */
 export const PAD_END = 8;
 export const GRASS = 14;
-export const SKY = 8;
+const SKY = 8;
 
 /**
  * The picture of the field for one seat. The world is drawn with x (along the field) up the screen

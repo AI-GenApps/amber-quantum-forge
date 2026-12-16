@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createMatchRunner } from "../../match/runner";
 import { fresh, makeRng, move, position, total } from "./helpers.testkit";
-import { core, metadata, oppositePit, PITS, TOTAL_STONES } from "./index";
+import { core, meta as metadata, oppositePit, PITS, TOTAL_STONES } from "./index";
 import { capturesWith, endsInStore, openPits, settle } from "./rules";
 
 describe("58 mancala: metadata and set-up", () => {

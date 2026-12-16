@@ -13,15 +13,15 @@ export const CENTRE_X = STAGE.width / 2;
 export const HORIZON_Y = 112;
 /** Where the cab's wheels meet the road. */
 export const CAB_Y = 318;
-export const LANE_W = 100;
+const LANE_W = 100;
 /** Size of road objects at the bottom edge of the picture. */
 export const BOTTOM_SCALE = (STAGE.height - HORIZON_Y) / (CAB_Y - HORIZON_Y);
 /** Metres from the camera to the cab's rear face, which is drawn at full size. */
 export const CAB_DEPTH = 8;
 /** Nothing nearer than this is drawn (a car that has just gone by). */
-export const MIN_DEPTH = 2.5;
-export const MAX_DEPTH = 420;
-export const FLAG_AT = [300, 600, 900] as const;
+const MIN_DEPTH = 2.5;
+const MAX_DEPTH = 420;
+const FLAG_AT = [300, 600, 900] as const;
 
 /** Size of an object at `depth` metres from the camera, 1 at the cab. */
 export const scaleAt = (depth: number): number => CAB_DEPTH / Math.max(MIN_DEPTH, depth);
@@ -40,8 +40,8 @@ export const depthOfRow = (dist: number): number => dist + CAB_DEPTH;
 export const rowOpacity = (dist: number): number =>
   dist >= -CAB_LENGTH ? 1 : Math.max(0, 1 + (dist + CAB_LENGTH) / 3.5);
 
-export type CarKind = "hatch" | "van";
-export const CAR_COLOURS = ["#2ec4b6", "#8e4a9e", "#ffb347"] as const;
+type CarKind = "hatch" | "van";
+const CAR_COLOURS = ["#2ec4b6", "#8e4a9e", "#ffb347"] as const;
 
 export interface CarLook {
   readonly kind: CarKind;

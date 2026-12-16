@@ -4,7 +4,7 @@ import { BOWL_RADIUS } from "@web-games/two-player-core/games/29-spinner-bowl";
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 
 /** The drawing space in bowl units: the bowl, a ring pad above and below it, a little table around. */
-export const STAGE = { x: -84, y: -96, width: 168, height: 192 } as const;
+const STAGE = { x: -84, y: -96, width: 168, height: 192 } as const;
 export const STAGE_BOX = `${STAGE.x} ${STAGE.y} ${STAGE.width} ${STAGE.height}`;
 /** Pixels of drag for a full stick, as the rules say. */
 export const STICK_RADIUS = 36;

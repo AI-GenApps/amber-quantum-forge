@@ -27,7 +27,7 @@ const TOP_SCALE = 1.75;
 /** The ball's radius in course units (the core's own value; the core keeps it private). */
 export const BALL_UNITS = 1.8;
 /** The ball is drawn at least this big (picture points) so it stays easy to see. */
-export const BALL_MIN_R = 4.4;
+const BALL_MIN_R = 4.4;
 /** A press this near the ball (seat pixels) grabs it. */
 export const GRAB_RADIUS = 44;
 
@@ -58,14 +58,14 @@ export const ballRadius = (place: Place, units: number): number =>
   Math.max(BALL_MIN_R, units * place.scale);
 
 /** Pixels in the seat per picture point, for a seat of this size (the picture is fitted, "meet"). */
-export const fitScale = (box: Box): number =>
+const fitScale = (box: Box): number =>
   Math.max(0.01, Math.min(box.width / VIEW_W, box.height / VIEW_H));
 
 /**
  * Where the svg's top left sits in the seat's face (the frame the shell reports touches in).
  * Layout offsets ignore the half-turn of the top seat, so this holds for both seats.
  */
-export const originOf = (svg: SVGSVGElement | null): Pt => {
+const originOf = (svg: SVGSVGElement | null): Pt => {
   let x = 0;
   let y = 0;
   let node: HTMLElement | null = svg?.parentElement ?? null;
@@ -78,7 +78,7 @@ export const originOf = (svg: SVGSVGElement | null): Pt => {
 };
 
 /** The size the picture is drawn at: the svg's own box when it has one, else the seat's size. */
-export const boxOf = (svg: SVGSVGElement | null, fallback: Box): Box =>
+const boxOf = (svg: SVGSVGElement | null, fallback: Box): Box =>
   svg && svg.clientWidth > 0 && svg.clientHeight > 0
     ? { width: svg.clientWidth, height: svg.clientHeight }
     : fallback;

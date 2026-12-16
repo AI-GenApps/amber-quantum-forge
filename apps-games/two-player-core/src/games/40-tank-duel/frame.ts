@@ -6,7 +6,7 @@ import type { Shell, ShellView, Tank, TankView } from "./types";
 export const toWorld = (seat: Seat, point: { x: number; y: number }): { x: number; y: number } =>
   seat === "p1" ? point : { x: WIDTH - point.x, y: HEIGHT - point.y };
 
-export const fromWorld = toWorld;
+const fromWorld = toWorld;
 
 /** A direction in the world frame turned into the seat's own frame (and back). */
 export const vectorToWorld = (
@@ -14,9 +14,9 @@ export const vectorToWorld = (
   vector: { x: number; y: number },
 ): { x: number; y: number } => (seat === "p1" ? vector : { x: -vector.x, y: -vector.y });
 
-export const vectorFromWorld = vectorToWorld;
+const vectorFromWorld = vectorToWorld;
 
-export const angleFromWorld = (seat: Seat, angle: number): number =>
+const angleFromWorld = (seat: Seat, angle: number): number =>
   seat === "p1" ? angle : angle + Math.PI;
 
 export const tankFromWorld = (seat: Seat, tank: Tank): TankView => {

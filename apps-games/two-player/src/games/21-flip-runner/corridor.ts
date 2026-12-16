@@ -65,7 +65,7 @@ export const runnerX = (frame: CorridorFrame, wall: Wall, air: number): number =
 };
 
 /** The unsafe zone the runner sits in on its wall, if it is out. */
-export const zoneUnder = (view: FlipView): ViewZone | null =>
+const _zoneUnder = (view: FlipView): ViewZone | null =>
   view.zones.find(
     (zone) => zone.wall === view.wall && zone.ahead <= 0 && zone.end > view.distance - 1,
   ) ?? null;
@@ -97,4 +97,4 @@ export const runLabel = (view: FlipView, countdown: boolean, isBot: boolean): st
 };
 
 /** Zones the drawing needs: nothing past what the core says is in sight. */
-export const SIGHT_UNITS = SIGHT + RUNNER_LEN;
+const _SIGHT_UNITS = SIGHT + RUNNER_LEN;

@@ -30,7 +30,6 @@ export const KEEPER_SPEED = 38;
 /** The keeper follows the ball's x as it was 0.15 s ago. */
 export const KEEPER_LAG_TICKS = 9;
 /** The keeper's row: its edge touches the goal line. */
-export const KEEPER_Y = KEEPER_RADIUS;
 
 export const BALL_RADIUS = 3.5;
 export const BALL_DECEL = 24;

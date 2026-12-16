@@ -1,4 +1,4 @@
-import { pool8Core } from "@web-games/two-player-core/games/36-pool-8";
+import { core as pool8Core } from "@web-games/two-player-core/games/36-pool-8";
 import { defineGame } from "../../catalog";
 import { PoolSeat } from "./PoolSeat";
 
@@ -10,4 +10,3 @@ import { PoolSeat } from "./PoolSeat";
 export const game = defineGame({ core: pool8Core, Seat: PoolSeat });
 
 export { PoolSeat as Seat };
-export default game;

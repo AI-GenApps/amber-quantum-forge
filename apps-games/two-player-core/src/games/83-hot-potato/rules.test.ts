@@ -14,7 +14,7 @@ import {
   MIN_PERIOD_TICKS,
   MIN_ZONE,
   markerPos,
-  metadata,
+  meta as metadata,
   meterView,
   newMeter,
   periodFor,

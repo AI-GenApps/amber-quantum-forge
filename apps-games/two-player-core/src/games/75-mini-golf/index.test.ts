@@ -3,13 +3,7 @@ import { findHolingShot, startState } from "../8-putt-shot/fixtures";
 import { teeSpot } from "../8-putt-shot/flight";
 import { gateX } from "../8-putt-shot/top-course";
 import type { TopCourse } from "../8-putt-shot/types";
-import defaultCore, {
-  core,
-  MINI_GOLF_CONFIG,
-  MINI_GOLF_COURSES,
-  meta,
-  miniGolfCore,
-} from "./index";
+import { core, MINI_GOLF_CONFIG, MINI_GOLF_COURSES, meta } from "./index";
 
 const inside = (p: { x: number; y: number }, margin = 5) =>
   p.x > margin && p.x < 100 - margin && p.y > margin && p.y < 160 - margin;
@@ -24,8 +18,6 @@ describe("mini golf: module", () => {
       minTouchPoints: 1,
       hasBot: true,
     });
-    expect(core).toBe(miniGolfCore);
-    expect(defaultCore).toBe(miniGolfCore);
     expect(core.id).toBe(`${meta.id}-${meta.slug}`);
     expect(core.kind).toBe("realtime");
     expect(core.match).toEqual({ pointsToWin: 1, maxRounds: 1 });

@@ -1,10 +1,10 @@
 import { createRng } from "@web-games/kit";
-import { type ReversiView, reversiCore } from "@web-games/two-player-core/games/90-reversi";
+import { type ReversiView, core as reversiCore } from "@web-games/two-player-core/games/90-reversi";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, mountApp, settle } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
-import game from "./index";
+import { game } from "./index";
 import { boardSide, statusText } from "./ReversiSeat";
 
 const entry: GameEntry = {

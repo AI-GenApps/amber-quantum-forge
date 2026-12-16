@@ -52,6 +52,3 @@ export const core: GameCore<FlickState, FlickAction, FlickView> = {
   score: (state) => state.goals,
   view: viewOf,
 };
-
-export const flickSoccerCore = core;
-export const flickSoccerMetadata = metadata;

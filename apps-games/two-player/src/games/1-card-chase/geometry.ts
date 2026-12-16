@@ -8,7 +8,7 @@ import {
 } from "@web-games/two-player-core/games/1-card-chase";
 
 /** The board is an 11 by 11 grid of cells, each 10 drawing units wide. */
-export const GRID = 11;
+const GRID = 11;
 export const CELL = 10;
 export const BOARD = GRID * CELL;
 
@@ -36,7 +36,7 @@ const centre = (col: number, row: number): Point => ({
 });
 
 /** Display square of a pawn on the ring: mine enter at 0 (bottom), the rival's at 20 (top). */
-export const displaySquare = (side: Side, progress: number): number =>
+const displaySquare = (side: Side, progress: number): number =>
   (side === "mine" ? 0 : RING / 2) + progress - 1;
 
 /** The home lane cell of a pawn at progress 41 to 44: mine run up the middle column, the rival's down it. */
@@ -62,7 +62,7 @@ export const baseCentre = (side: Side): Point =>
   side === "mine" ? { x: 25, y: 84 } : { x: 85, y: 26 };
 
 /** The slot of waiting pawn `index` in its dish. */
-export const baseSlot = (side: Side, index: number): Point => {
+const baseSlot = (side: Side, index: number): Point => {
   const at = baseCentre(side);
   const dx = (index - (PAWNS - 1) / 2) * 8;
   return { x: at.x + (side === "mine" ? dx : -dx), y: at.y };

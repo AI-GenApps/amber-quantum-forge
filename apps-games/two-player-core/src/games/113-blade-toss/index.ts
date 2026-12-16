@@ -43,7 +43,3 @@ export const core: GameCore<BladeState, BladeAction, BladeTossView> = {
   score: (state) => state.points,
   view,
 };
-
-export const bladeTossCore = core;
-export const bladeTossMetadata = metadata;
-export default core;

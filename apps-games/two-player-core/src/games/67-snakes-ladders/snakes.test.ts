@@ -4,7 +4,7 @@ import { assertBotReport, runBotMatches } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import type { Seat } from "../../match/seats";
 import { BOT_PACE_SECONDS, BOT_THINK_TICKS, snakesBot } from "./bot";
-import core, { meta, moveToken, snakesLaddersCore } from "./index";
+import { core, meta, moveToken } from "./index";
 import type { SnakesState } from "./types";
 
 const { createRng } = await import("@web-games/kit");
@@ -36,7 +36,6 @@ const dieRng = (value: number) => {
 
 describe("snakes and ladders: metadata and setup", () => {
   it("exports the core and metadata", () => {
-    expect(core).toBe(snakesLaddersCore);
     expect(core.id).toBe("67-snakes-ladders");
     expect(core.kind).toBe("turn");
     expect(core.match).toEqual({ pointsToWin: 2, maxRounds: 3 });

@@ -17,7 +17,7 @@ import "./cannon.css";
 const STOP: CannonAction = { type: "stop" };
 
 /** One line that tells the seat what is going on. */
-export const statusText = (view: CannonView, playing: boolean, isBot: boolean): string => {
+const statusText = (view: CannonView, playing: boolean, isBot: boolean): string => {
   if (!playing && view.stage !== "over") return "Get ready";
   if (view.stage === "over") {
     if (view.winner === null) return "Out of shells: a draw";
@@ -34,7 +34,7 @@ export const statusText = (view: CannonView, playing: boolean, isBot: boolean): 
   return view.stage === "angle" ? "Stop the angle" : "Stop the power";
 };
 
-/** One seat of Cannon Duel: the arena, the wind, the two bars and a big Stop button. */
+/** One seat of Cliff Cannons: the arena, the wind, the two bars and a big Stop button. */
 export function CannonSeat({
   seat,
   view,

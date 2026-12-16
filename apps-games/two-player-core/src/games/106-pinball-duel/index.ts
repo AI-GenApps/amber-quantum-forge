@@ -14,7 +14,7 @@ export * from "./types";
  * Pinball Duel: a two-ended table with one ball; a drain at your end scores for the rival. First
  * to 5 drain points wins. One scoring match (an inner score), so `pointsToWin` is 1.
  */
-export const pinballDuelCore: GameCore<PinballState, PinballAction, PinballView> = {
+const pinballDuelCore: GameCore<PinballState, PinballAction, PinballView> = {
   id: "106-pinball-duel",
   kind: "realtime",
   match: { pointsToWin: 1, maxRounds: 1 },
@@ -29,7 +29,7 @@ export const pinballDuelCore: GameCore<PinballState, PinballAction, PinballView>
   view,
 };
 
-export const pinballDuelMeta = {
+const pinballDuelMeta = {
   id: 106,
   slug: "pinball-duel",
   name: "Pinball Duel",

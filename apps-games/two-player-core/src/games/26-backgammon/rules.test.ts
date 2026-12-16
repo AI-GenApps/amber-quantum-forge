@@ -12,7 +12,7 @@ import {
   play,
   rollWith,
 } from "./helpers.testkit";
-import { backgammonCore as core, metadata } from "./index";
+import { core, meta as metadata } from "./index";
 import { legalMoves } from "./rules";
 import { type BackgammonAction, type BackgammonState, MOVE_LIMIT } from "./types";
 

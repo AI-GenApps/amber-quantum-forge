@@ -29,7 +29,7 @@ export interface HoopsBotLevel {
 
 /** In the viewing seat's frame the seat's own half is the bottom and the far hoop is at the top. */
 export const FAR_HOOP: Vec = HOOP_TOP;
-export const OWN_HOOP: Vec = HOOP_BOTTOM;
+const _OWN_HOOP: Vec = HOOP_BOTTOM;
 export const HOME: Vec = { x: COURT_W / 2, y: 140 };
 /** The distance from the far hoop the hard bot shoots from: a stopped shot lands inside the score radius. */
 export const BEST_RANGE = 24;
@@ -98,4 +98,4 @@ export const spotOf = (view: HoopsView, level: HoopsBotLevel): Vec => {
 
 export const speedOfPlayer = (view: HoopsView): number => Math.hypot(view.me.vx, view.me.vy);
 
-export const FULL_SPEED = PLAYER_SPEED;
+const _FULL_SPEED = PLAYER_SPEED;

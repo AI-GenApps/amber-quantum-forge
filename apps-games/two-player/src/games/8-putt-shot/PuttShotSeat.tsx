@@ -15,7 +15,7 @@ const SkinCourse = (props: LayerProps) => (
 );
 
 /** Putt Shot's look and words on the shared putt seat. */
-export const PUTT_SHOT_SKIN: PuttSkin = {
+const PUTT_SHOT_SKIN: PuttSkin = {
   name: "putt",
   config: PUTT_SHOT_CONFIG,
   words: { aim: "Press the ball, pull back", armed: "Lift to hit", score: "strokes" },

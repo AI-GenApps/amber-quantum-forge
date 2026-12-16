@@ -2,7 +2,7 @@ import type { HookView, ReelView } from "@web-games/two-player-core/games/77-ree
 import { render } from "preact";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
-import game from "./index";
+import { game } from "./index";
 import { ANCHOR, along, labelOf, lineDegrees, linePath, toStage } from "./pond";
 import { ReelSeat } from "./ReelSeat";
 

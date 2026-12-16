@@ -3,7 +3,7 @@ import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { createCannonBot } from "./bot";
 import { makeRng } from "./fixtures";
-import { cannonDuelCore as core } from "./index";
+import { core } from "./index";
 
 describe("cannon duel: bot vs bot", () => {
   for (const [p1, p2] of [

@@ -11,4 +11,3 @@ import { FlickSeat } from "./FlickSeat";
 export const game = defineGame({ core, Seat: FlickSeat });
 
 export { FlickSeat as Seat };
-export default game;

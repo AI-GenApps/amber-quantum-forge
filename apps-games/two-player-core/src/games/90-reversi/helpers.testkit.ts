@@ -24,7 +24,7 @@ export const randomPosition = (seed: number, plies: number): ReversiState => {
 };
 
 /** Plays random legal squares until the round is decided. */
-export const finishedGame = (seed: number): ReversiState => randomPosition(seed, 200);
+const _finishedGame = (seed: number): ReversiState => randomPosition(seed, 200);
 
 /** A state from 8 rows of text: `x` is seat 1, `o` is seat 2, `.` is empty. */
 export const fromRows = (rows: readonly string[], turn: Seat): ReversiState => {

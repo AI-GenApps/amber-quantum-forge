@@ -67,7 +67,7 @@ export const takeAll = (sim: Sim): number => {
   }
 };
 
-export const boxesLeft = (sim: Sim): number => {
+const _boxesLeft = (sim: Sim): number => {
   let open = 0;
   for (let box = 0; box < BOX_COUNT; box += 1) if (sim.sides[box] !== 4) open += 1;
   return open;

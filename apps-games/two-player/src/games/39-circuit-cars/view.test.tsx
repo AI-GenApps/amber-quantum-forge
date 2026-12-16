@@ -1,7 +1,7 @@
 import { createRng } from "@web-games/kit";
 import {
   type CarAction,
-  circuitCarsCore,
+  core as circuitCarsCore,
   LAPS,
   type RaceView,
 } from "@web-games/two-player-core/games/39-circuit-cars";
@@ -12,7 +12,7 @@ import type { SeatProps } from "../../catalog";
 import { createFeel } from "../../feel";
 import { CarSeat } from "./CarSeat";
 import { frameFor, placeWord, STICK_RADIUS, stadiumPoints, toPixel } from "./field";
-import game from "./index";
+import { game } from "./index";
 import { makeCarSink } from "./stick";
 
 let app: Harness | null = null;

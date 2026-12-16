@@ -1,9 +1,9 @@
 import type { Size } from "@web-games/two-player-core";
 
-export const HEAD = 40;
+const HEAD = 40;
 /** The vault is drawn in a 160 by 130 box. */
-export const VAULT_W = 160;
-export const VAULT_H = 130;
+const _VAULT_W = 160;
+const VAULT_H = 130;
 /** Where the gem sits inside that box. */
 export const GEM_AT = { x: 80, y: 40 };
 

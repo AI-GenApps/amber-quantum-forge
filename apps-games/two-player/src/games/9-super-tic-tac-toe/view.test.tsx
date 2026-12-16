@@ -4,7 +4,7 @@ import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, mountApp, click as rawClick } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
-import game from "./index";
+import { game } from "./index";
 import { BOARDS, CELLS, cellAtPoint, cellLabel, cellScreenCentre, superLayout } from "./layout";
 import { SuperBoard } from "./SuperBoard";
 import { legalKeys, statusText } from "./SuperSeat";

@@ -1,4 +1,4 @@
-import { miniSoccerCore } from "@web-games/two-player-core/games/108-mini-soccer";
+import { core as miniSoccerCore } from "@web-games/two-player-core/games/108-mini-soccer";
 import { defineGame } from "../../catalog";
 import { SoccerSeat } from "./SoccerSeat";
 
@@ -11,4 +11,3 @@ import { SoccerSeat } from "./SoccerSeat";
 export const game = defineGame({ core: miniSoccerCore, Seat: SoccerSeat });
 
 export { SoccerSeat as Seat };
-export default game;

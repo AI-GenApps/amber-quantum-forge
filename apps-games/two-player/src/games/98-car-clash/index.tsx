@@ -1,4 +1,4 @@
-import { carClashCore } from "@web-games/two-player-core/games/98-car-clash";
+import { core as carClashCore } from "@web-games/two-player-core/games/98-car-clash";
 import { defineGame } from "../../catalog";
 import { CarSeat } from "./CarSeat";
 
@@ -11,4 +11,3 @@ import { CarSeat } from "./CarSeat";
 export const game = defineGame({ core: carClashCore, Seat: CarSeat });
 
 export { CarSeat as Seat };
-export default game;

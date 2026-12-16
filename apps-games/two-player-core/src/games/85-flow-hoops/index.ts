@@ -37,6 +37,3 @@ export const core: GameCore<FlowState, PushAction, FlowView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const flowHoopsCore = core;
-export const flowHoopsMetadata = metadata;

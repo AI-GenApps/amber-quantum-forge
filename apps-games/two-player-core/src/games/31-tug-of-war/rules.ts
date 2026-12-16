@@ -46,7 +46,7 @@ export const initTug = (): TugState => ({
 const isTap = (action: unknown): action is TugAction =>
   typeof action === "object" && action !== null && (action as TugAction).type === "tap";
 
-export const canTap = (state: TugState, seat: Seat): boolean =>
+const canTap = (state: TugState, seat: Seat): boolean =>
   state.winner === null && state.tick - state.lastTap[seat] >= TAP_GAP;
 
 export const isLegalTap = (state: TugState, seat: Seat, action: TugAction): boolean =>

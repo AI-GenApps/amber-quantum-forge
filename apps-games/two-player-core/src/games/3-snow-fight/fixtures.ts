@@ -2,7 +2,7 @@ import type { AimInput } from "../../kits/aim/aim";
 import type { Seat } from "../../match/seats";
 import type { Summary } from "./flight";
 import { aimToPull, simulateThrow } from "./flight";
-import { snowFightCore } from "./index";
+import { core as snowFightCore } from "./index";
 import { initialState } from "./rules";
 import type { Frame, SnowState } from "./types";
 

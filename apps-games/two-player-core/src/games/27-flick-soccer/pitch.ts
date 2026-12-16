@@ -16,7 +16,6 @@ import {
   DISC_R,
   DT,
   GOAL_DEPTH,
-  GOAL_LINE_LOW,
   GOAL_X0,
   GOAL_X1,
   KICKOFF_BALL,
@@ -115,7 +114,7 @@ export const readLayout = (pitch: Pitch): Layout => ({
   ball: readBody(pitch.ball),
 });
 
-export const speedOf = (piece: Piece): number => Math.hypot(piece.vx, piece.vy);
+const _speedOf = (piece: Piece): number => Math.hypot(piece.vx, piece.vy);
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value));
@@ -144,7 +143,7 @@ const slow = (body: Body): void => {
 
 export const goalOf = (ball: Piece): GoalSide | null => {
   if (ball.x < GOAL_X0 || ball.x > GOAL_X1) return null;
-  if (ball.y - BALL_R >= GOAL_LINE_LOW) return "low";
+  if (ball.y - BALL_R >= PITCH_H) return "low";
   if (ball.y + BALL_R <= 0) return "high";
   return null;
 };
@@ -177,7 +176,7 @@ export const settle = (layout: Layout): Layout => {
   const out = (piece: Piece): Piece => {
     const rest = AT_REST(piece);
     const inMouth = piece.x > GOAL_X0 && piece.x < GOAL_X1;
-    if (inMouth && piece.y > GOAL_LINE_LOW) return { ...rest, y: GOAL_LINE_LOW - NUDGE };
+    if (inMouth && piece.y > PITCH_H) return { ...rest, y: PITCH_H - NUDGE };
     if (inMouth && piece.y < 0) return { ...rest, y: NUDGE };
     return rest;
   };

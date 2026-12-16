@@ -1,4 +1,4 @@
-import { MOUSE_RADIUS, WALL_MARGIN, YARD_H, YARD_W } from "./constants";
+import { MOUSE_RADIUS, YARD_H, YARD_W } from "./constants";
 import { pawStrip } from "./paws";
 import type { Cheese, MouseView, PawView } from "./types";
 
@@ -12,16 +12,16 @@ export const inStrip = (point: Cheese, strip: Strip): boolean =>
   point.x >= strip.x0 && point.x <= strip.x1 && point.y >= strip.y0 && point.y <= strip.y1;
 
 const clampPoint = (point: Cheese): Cheese => ({
-  x: Math.max(WALL_MARGIN, Math.min(YARD_W - WALL_MARGIN, point.x)),
-  y: Math.max(WALL_MARGIN, Math.min(YARD_H - WALL_MARGIN, point.y)),
+  x: Math.max(MOUSE_RADIUS, Math.min(YARD_W - MOUSE_RADIUS, point.x)),
+  y: Math.max(MOUSE_RADIUS, Math.min(YARD_H - MOUSE_RADIUS, point.y)),
 });
 
 /** The nearest point just outside the strip, straight up or down, whichever has room. */
 export const escapePoint = (mouse: MouseView, strip: Strip): Cheese => {
   const up = strip.y0 - MOUSE_RADIUS;
   const down = strip.y1 + MOUSE_RADIUS;
-  const upFits = up >= WALL_MARGIN;
-  const downFits = down <= YARD_H - WALL_MARGIN;
+  const upFits = up >= MOUSE_RADIUS;
+  const downFits = down <= YARD_H - MOUSE_RADIUS;
   const goUp = upFits && (!downFits || mouse.y - strip.y0 <= strip.y1 - mouse.y);
   return clampPoint({ x: mouse.x, y: goUp ? up : down });
 };

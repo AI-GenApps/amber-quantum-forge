@@ -48,6 +48,3 @@ export const core: GameCore<RagState, RagAction, RagView> = {
   }),
   view: viewOf,
 };
-
-export const ragKickCore = core;
-export const ragKickMetadata = metadata;

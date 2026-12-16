@@ -2,11 +2,11 @@ import type { Point, Seat, Size } from "@web-games/two-player-core";
 import type { SushiView } from "@web-games/two-player-core/games/42-sushi-snatch";
 
 /** Half the height of the centre strip: the ring's centre sits in the middle of the strip. */
-export const STRIP_HALF = 28;
+const STRIP_HALF = 28;
 /** Finger hit radius around a dish centre, in points. */
-export const HIT_RADIUS = 48;
+const HIT_RADIUS = 48;
 /** Drawn dish radius, in points. */
-export const DISH_DRAW = 25;
+const _DISH_DRAW = 25;
 
 export interface RingLayout {
   readonly cx: number;

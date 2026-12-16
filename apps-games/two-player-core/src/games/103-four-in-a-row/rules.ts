@@ -46,7 +46,7 @@ export const landingRow = (board: Board<Cell>, column: number): number => {
 const isCell = (cell: Cell, seat: Seat): boolean => cell === seat;
 
 /** The connected line a disc of `seat` at `at` would complete, or null. */
-export const lineAt = (board: Board<Cell>, at: Coord, seat: Seat): Coord[] | null =>
+const lineAt = (board: Board<Cell>, at: Coord, seat: Seat): Coord[] | null =>
   lineThrough(board, at, CONNECT, (cell) => isCell(cell, seat));
 
 /** Columns that still have room, left to right. */
@@ -67,7 +67,7 @@ export const winsByDropping = (state: FourState, seat: Seat, column: number): bo
   return lineAt(setCell(state.board, at, seat), at, seat) !== null;
 };
 
-export const dropDisc = (state: FourState, seat: Seat, action: FourAction): FourState => {
+const dropDisc = (state: FourState, seat: Seat, action: FourAction): FourState => {
   const y = landingRow(state.board, action.column);
   if (y < 0)
     throw new RangeError(`four in a row: column ${String(action.column)} cannot take a disc`);
@@ -87,7 +87,7 @@ export const dropDisc = (state: FourState, seat: Seat, action: FourAction): Four
 };
 
 /** Identity of an action for the legality check; a column that is not a number never matches. */
-export const columnKey = (action: FourAction): string =>
+const columnKey = (action: FourAction): string =>
   typeof action?.column === "number" ? `column ${action.column}` : "invalid";
 
 export const fourInARowSpec: GridGameSpec<FourState, FourAction> = {
