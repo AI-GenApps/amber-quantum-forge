@@ -3,6 +3,11 @@
 Upload-ready ZIPs of the offline game for four portals: **Playgama**, **CrazyGames**, **itch.io** and **YouTube Playables**.
 Nothing here uploads or deploys anything. Every decision of the milestone is recorded below.
 
+> **Status (owner decision, milestone R3): Playgama is ON HOLD.** The game's sound effects are synthesised in code and Playgama UX rule 3.3.2 rejects
+> that (see "BLOCKING for Playgama" below). The Playgama build, adapter and ZIP stay in the repository and keep working, but nothing is submitted and
+> **no Playgama listing assets or store copy are made** (`store/` has none). The live portals are CrazyGames, itch.io and YouTube Playables; the
+> store listing pack for them is `.agents/games/crowd-cannon/store/`. Revisit Playgama only after real SFX files are licensed or recorded.
+
 ## Commands
 
 ```bash
@@ -209,7 +214,7 @@ The CrazyGames and itch.io covers and the video need new crops or renders (the k
 - The portal SDKs are mocked with scripts that log every call; the real SDKs were not loaded (the ZIPs were never uploaded). The real scripts
   decide things the mocks cannot: see the open questions.
 
-## BLOCKING for Playgama: synthesised sound effects
+## BLOCKING for Playgama: synthesised sound effects (Playgama is on hold, see the status note at the top)
 
 The game's sound effects are generated in code (the `synthFetch` path in the audio setup: Web Audio oscillators, no sound files). **Playgama UX rule
 3.3.2 rejects this**, so the Playgama submission is expected to fail review as it stands. The owner decides: record or license real SFX files and
