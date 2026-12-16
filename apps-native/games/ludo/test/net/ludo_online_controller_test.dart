@@ -395,13 +395,14 @@ void main() {
       );
       final joinBodies = [
         for (final request in transport.requests)
-          if (request.$1 == 'POST rooms/ABC123/join') request.$2 as Map,
+          if (request.$1 == 'POST rooms/ABC123/join') request.$2,
       ];
       expect(joinBodies.first, containsPair('display_name', 'Asha'));
       expect(joinBodies.last, isNot(contains('display_name')));
-      final createBody = transport.requests
-          .firstWhere((request) => request.$1 == 'POST rooms')
-          .$2 as Map;
+      final createRequest = transport.requests.firstWhere(
+        (request) => request.$1 == 'POST rooms',
+      );
+      final createBody = createRequest.$2;
       expect(createBody, containsPair('display_name', 'Asha'));
     },
   );
