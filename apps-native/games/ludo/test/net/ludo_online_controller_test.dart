@@ -137,7 +137,7 @@ Map<String, Object?> _matchStateWire({
   String status = 'active',
   int? yourSeat,
 }) => {
-  if (yourSeat != null) 'your_seat': yourSeat,
+  'your_seat': ?yourSeat,
   'match_id': matchId,
   'environment': 'debug',
   'mode': 'classic',
