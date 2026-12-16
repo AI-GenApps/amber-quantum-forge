@@ -1,5 +1,6 @@
 import type { SocialProvider } from "@web-games/arcade-contract";
 import { onlineStrings } from "../strings";
+import { providerAvailable } from "./platform";
 
 const GOOGLE_PATHS: ReadonlyArray<readonly [string, string]> = [
   [
@@ -37,7 +38,8 @@ export function ProviderButtons({
   /** Offer just these providers (all when omitted). */
   readonly only?: readonly SocialProvider[];
 }) {
-  const shows = (provider: SocialProvider) => only === undefined || only.includes(provider);
+  const shows = (provider: SocialProvider) =>
+    providerAvailable(provider) && (only === undefined || only.includes(provider));
   return (
     <div class="ao-stack" data-account-add={add ? "true" : undefined}>
       {shows("apple") ? (
