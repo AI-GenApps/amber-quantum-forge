@@ -13,7 +13,7 @@ export const REST_Y = { mine: 272, rival: 90 } as const;
 /** How far a slap travels from rest to meet the other hand's fingertips. */
 export const SLAP_REACH = 76;
 /** How far a dodging hand slides sideways. */
-export const DODGE_SHIFT = 104;
+const DODGE_SHIFT = 104;
 /** The timer ring sits at the left edge of the scene. */
 export const RING = { x: 50, y: 181, r: 31 } as const;
 
@@ -33,7 +33,7 @@ export interface HandPose {
 }
 
 /** Whether the defender's hand is held away: while the dodge span runs, and shown after a safe dodge. */
-export const isDodged = (view: PalmView): boolean => {
+const isDodged = (view: PalmView): boolean => {
   if (view.dodgeActive) return true;
   if (view.phase !== "result") return false;
   return view.verdict === "miss" || view.verdict === "flinch";
@@ -59,12 +59,12 @@ export const secondsLeft = (view: PalmView): number =>
   view.phase === "live" ? Math.max(0, Math.ceil((view.ringLeft * LIVE_STEPS) / 60)) : 0;
 
 /** Steps left of the dodge hold, for the small dodge meter; 0 when no dodge is held. */
-export const dodgeLeft = (view: PalmView): number =>
+const _dodgeLeft = (view: PalmView): number =>
   view.dodgeAt === null || !view.dodgeActive
     ? 0
     : Math.max(0, DODGE_HOLD - (view.t - view.dodgeAt)) / DODGE_HOLD;
 
-export type LabelTone = "slap" | "dodge" | "result" | "plain" | "won";
+type LabelTone = "slap" | "dodge" | "result" | "plain" | "won";
 
 export interface Label {
   readonly text: string;

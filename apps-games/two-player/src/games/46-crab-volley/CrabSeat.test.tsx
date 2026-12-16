@@ -2,7 +2,7 @@ import type { VolleyView } from "@web-games/two-player-core/games/46-crab-volley
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
 import { ballDrawY, captionFor, frameFor, toPixel, toWorld, WORLD, winnerOf } from "./frame";
-import game from "./index";
+import { game } from "./index";
 
 const BOX = { width: 390, height: 380 };
 let app: Harness | null = null;

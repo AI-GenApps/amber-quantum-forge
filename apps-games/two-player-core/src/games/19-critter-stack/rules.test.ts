@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { createMatchRunner } from "../../match/runner";
-import { wobbleStackCore } from "../99-wobble-stack";
+import { core as wobbleStackCore } from "../99-wobble-stack";
 import {
   CALM_STEPS,
   FALL_Y,
@@ -11,7 +11,7 @@ import {
   SLIDE_SPEED,
   TURN_STEPS,
 } from "./constants";
-import { critterStackCore, critterStackMeta } from "./index";
+import { core as critterStackCore, meta as critterStackMeta } from "./index";
 import { hullAt } from "./sequence";
 import {
   cubTower,

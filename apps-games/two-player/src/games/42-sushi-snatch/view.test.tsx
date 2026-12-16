@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Harness, mountApp, settle } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
-import game from "./index";
+import { game } from "./index";
 import { pickDish, reach, ringLayout, ringPoint } from "./layout";
 
 const entry: GameEntry = {

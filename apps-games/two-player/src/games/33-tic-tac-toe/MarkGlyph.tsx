@@ -1,7 +1,7 @@
 import type { Seat } from "@web-games/two-player-core";
 
 /** Red plays the cross, Blue plays the ring: two shapes as well as two colours. */
-export const MARK_COLOUR: Readonly<Record<Seat, string>> = { p1: "#ff6b57", p2: "#4f9dff" };
+const MARK_COLOUR: Readonly<Record<Seat, string>> = { p1: "#ff6b57", p2: "#4f9dff" };
 
 export interface MarkGlyphProps {
   seat: Seat;

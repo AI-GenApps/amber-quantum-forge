@@ -30,8 +30,8 @@ export interface CheckersState extends GridState {
 /** Whole turns without a capture or a man move that end the round as a draw (40 per seat). */
 export const QUIET_LIMIT = 80;
 
-export const MAN = { p1: 1, p2: 3 } as const;
-export const KING = { p1: 2, p2: 4 } as const;
+const MAN = { p1: 1, p2: 3 } as const;
+const KING = { p1: 2, p2: 4 } as const;
 
 export const seatOfPiece = (piece: Piece): Seat | null =>
   piece === 0 ? null : piece <= 2 ? "p1" : "p2";
@@ -45,7 +45,7 @@ const initialSquares = (): Piece[] =>
     return square >= 20 ? MAN.p1 : 0;
   });
 
-export const initialState = (firstSeat: Seat): CheckersState => ({
+const initialState = (firstSeat: Seat): CheckersState => ({
   turn: firstSeat,
   squares: initialSquares(),
   chain: null,
@@ -65,11 +65,7 @@ const directionsOf = (piece: Piece): readonly number[] =>
   isKing(piece) ? ALL_DIRECTIONS : FORWARD[seatOfPiece(piece) as Seat];
 
 /** Adds the jumps the piece on `square` could make now to `out`. */
-export const collectJumps = (
-  squares: readonly Piece[],
-  square: number,
-  out: CheckersAction[],
-): void => {
+const collectJumps = (squares: readonly Piece[], square: number, out: CheckersAction[]): void => {
   const piece = squares[square] as Piece;
   const seat = seatOfPiece(piece);
   if (seat === null) return;
@@ -82,11 +78,7 @@ export const collectJumps = (
 };
 
 /** Adds the plain steps the piece on `square` could make now to `out`. */
-export const collectSteps = (
-  squares: readonly Piece[],
-  square: number,
-  out: CheckersAction[],
-): void => {
+const collectSteps = (squares: readonly Piece[], square: number, out: CheckersAction[]): void => {
   for (const direction of directionsOf(squares[square] as Piece)) {
     const link = linkOf(square, direction);
     if (link.step >= 0 && squares[link.step] === 0) out.push({ from: square, to: link.step });

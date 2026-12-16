@@ -35,7 +35,7 @@ export const linePath = (to: Pt): string => {
 export const lineDegrees = (angle: number): number =>
   (Math.atan2(-Math.cos(angle), Math.sin(angle)) * 180) / Math.PI;
 
-export const seconds = (ticks: number): string => (ticks / 60).toFixed(1);
+const _seconds = (ticks: number): string => (ticks / 60).toFixed(1);
 
 export interface Splash {
   readonly at: number;
@@ -43,7 +43,7 @@ export interface Splash {
 }
 
 /** True while the line is out: the seat is busy with a cast, a fish or a zap. */
-export const lineOut = (phase: HookPhase): boolean => phase !== "aim";
+const _lineOut = (phase: HookPhase): boolean => phase !== "aim";
 
 export const labelOf = (
   view: ReelView,

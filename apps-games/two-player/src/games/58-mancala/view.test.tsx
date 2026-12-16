@@ -3,7 +3,7 @@ import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, mountApp } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
-import game from "./index";
+import { game } from "./index";
 import { mancalaLayout, pitCentre, ringCentre, storeCentre } from "./layout";
 import { settled, snapshotOf, sowFrames, stepDelay } from "./sowing";
 

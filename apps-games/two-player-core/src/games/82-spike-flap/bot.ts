@@ -34,9 +34,9 @@ export const SPIKE_BOT_LEVELS: LevelTable<SpikeBotLevel> = {
 /** How far ahead (steps) the bot looks at the waves it knows about when it picks a target height. */
 export const LOOKAHEAD_TICKS = 48;
 /** Steps the bot simulates a flap when it checks it clears the spikes: a whole hop, up and back down. */
-export const FORESIGHT_TICKS = 45;
+const FORESIGHT_TICKS = 45;
 /** Steps it looks ahead for the floor, and for the ceiling when it does not flap: short, because it can still flap a moment later. */
-export const IDLE_FORESIGHT_TICKS = 12;
+const IDLE_FORESIGHT_TICKS = 12;
 /** Steps between new wobble draws. */
 const WOBBLE_EVERY = 30;
 /** A flap lifts the bird about 60 pt, so aiming 30 pt below the band centre keeps the hop centred. */

@@ -10,7 +10,7 @@ import {
   TARGET_POINTS,
 } from "./constants";
 import { fresh, jump, makeRng, rally, wait } from "./helpers.testkit";
-import { core, metadata } from "./index";
+import { core, meta as metadata } from "./index";
 import { canJump, outcome, winnerOf } from "./rules";
 import type { Ball, CourtState } from "./types";
 

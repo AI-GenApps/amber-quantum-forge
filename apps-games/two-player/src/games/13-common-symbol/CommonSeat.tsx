@@ -18,11 +18,11 @@ const CARD_MIN = 200;
 const CARD_MAX = 360;
 
 /** Diameter of a seat's round card: as wide as the seat allows, under the header line. */
-export const cardDiameter = (width: number, height: number): number =>
+const cardDiameter = (width: number, height: number): number =>
   Math.round(Math.max(CARD_MIN, Math.min(CARD_MAX, width - 24, height - HEADER - 10)));
 
 /** The line above a seat's card. */
-export const statusText = (view: SymbolView, seat: SymbolView["you"], isBot: boolean): string => {
+const statusText = (view: SymbolView, seat: SymbolView["you"], isBot: boolean): string => {
   const rival = otherSeat(seat);
   if (view.scores[seat] >= POINTS_TO_WIN) return "You win";
   if (view.scores[rival] >= POINTS_TO_WIN) return isBot ? "Bot wins" : "Rival wins";

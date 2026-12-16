@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { assertBotReport, runBotMatches, runLevelMatrix, summariseReport } from "../../harness";
-import { createCardChaseCore, createChaseBot, meta, metadata, core as sharedCore } from "./index";
+import {
+  createCardChaseCore,
+  createChaseBot,
+  meta,
+  meta as metadata,
+  core as sharedCore,
+} from "./index";
 import { makeRng } from "./test-helpers";
 
 describe("1 card chase: core and metadata", () => {

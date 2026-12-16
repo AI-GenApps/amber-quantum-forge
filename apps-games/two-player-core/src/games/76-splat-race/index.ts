@@ -40,6 +40,3 @@ export const core: GameCore<SplatState, SplatAction, SplatView> = {
   score: sharesOf,
   view: viewOf,
 };
-
-export const splatRaceCore = core;
-export const splatRaceMetadata = metadata;

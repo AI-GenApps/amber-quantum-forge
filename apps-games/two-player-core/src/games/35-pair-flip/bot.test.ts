@@ -3,7 +3,7 @@ import { BOT_LEVELS } from "../../bot/types";
 import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { createPairFlipBot, MEMORY_LEVELS, recall } from "./bot";
-import { pairFlipCore } from "./index";
+import { core as pairFlipCore } from "./index";
 import { flippable } from "./rules";
 import { freshState, makeRng, orderedState, play, playAuto } from "./test-helpers";
 import type { PairFlipState } from "./types";

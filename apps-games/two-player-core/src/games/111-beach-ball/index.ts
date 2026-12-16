@@ -31,6 +31,3 @@ export const core: GameCore<BallState, BallAction, BallView> = {
   outcome: outcomeOf,
   view: viewOf,
 };
-
-export const beachBallCore = core;
-export const beachBallMetadata = metadata;

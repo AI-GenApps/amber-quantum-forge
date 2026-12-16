@@ -2,7 +2,7 @@ import type { PairFlipView } from "@web-games/two-player-core/games/35-pair-flip
 import { useEffect, useRef, useState } from "preact/hooks";
 
 /** How long a mismatched pair stays on show and the table takes no taps (1 s). */
-export const HOLD_MS = 1000;
+const HOLD_MS = 1000;
 
 interface Hold {
   readonly key: string;

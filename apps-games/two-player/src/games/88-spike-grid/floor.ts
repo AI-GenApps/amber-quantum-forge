@@ -13,9 +13,9 @@ export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 
 /** Margin around the floor, in tiles: the frame, and the room the spike bars slide in from. */
 export const MARGIN = 0.8;
-export const VIEW = SIZE + 2 * MARGIN;
+const VIEW = SIZE + 2 * MARGIN;
 /** The warning lasts at most this many steps; the tint ramps over it. */
-export const TELEGRAPH_MAX = 60;
+const TELEGRAPH_MAX = 60;
 
 export interface FloorFrame {
   readonly viewBox: string;
@@ -29,7 +29,7 @@ export const frameFor = ({ width, height }: Size): FloorFrame => ({
   tile: Math.max(1, Math.min(width, height) / VIEW),
 });
 
-export const hasTile = (tiles: readonly Tile[], tile: Tile): boolean =>
+const hasTile = (tiles: readonly Tile[], tile: Tile): boolean =>
   tiles.some((other) => other.col === tile.col && other.row === tile.row);
 
 /** Tiles a line's spikes reach, in order from its origin, stopping at the first stone. */

@@ -9,7 +9,7 @@ import { useSowing } from "./useSowing";
 import "./mancala.css";
 
 /** The line of text above a seat's tray. */
-export const statusText = (
+const statusText = (
   seat: MancalaView["you"],
   view: MancalaView,
   phase: SeatProps["phase"],

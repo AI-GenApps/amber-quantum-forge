@@ -2,7 +2,7 @@ import { PLAYER_X } from "@web-games/two-player-core/games/24-court-hop";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
 import { frameFor, liftOf, pipsOf, recoveryShare, seatX, seatY, streakOf } from "./court";
-import game from "./index";
+import { game } from "./index";
 
 let app: Harness | null = null;
 afterEach(() => {

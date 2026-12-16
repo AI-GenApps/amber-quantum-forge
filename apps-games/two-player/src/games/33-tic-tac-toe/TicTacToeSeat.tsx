@@ -17,11 +17,11 @@ const GAP = 10;
 const SIDE_PAD = 32;
 
 /** The side of the square board: the seat's width, unless its height is the tighter limit. */
-export const boardSide = (width: number, height: number): number =>
+const boardSide = (width: number, height: number): number =>
   Math.max(150, Math.min(width - SIDE_PAD, height - HEADER - GAP - 12));
 
 /** The line of text above a seat's board. */
-export const statusText = (
+const statusText = (
   seat: TicTacToeView["you"],
   view: TicTacToeView,
   phase: SeatProps["phase"],

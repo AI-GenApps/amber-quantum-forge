@@ -14,7 +14,14 @@ import {
   ship,
   waterOf,
 } from "./helpers.testkit";
-import { core, type FleetHuntAction, fleetError, metadata, randomFleet, sunkShips } from "./index";
+import {
+  core,
+  type FleetHuntAction,
+  fleetError,
+  meta as metadata,
+  randomFleet,
+  sunkShips,
+} from "./index";
 
 describe("96 fleet hunt: setup and metadata", () => {
   it("names the game, its kind and its hand-off flag", () => {

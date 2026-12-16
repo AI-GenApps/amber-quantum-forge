@@ -20,7 +20,7 @@ import {
 import { unit } from "./hash";
 import type { Cheese, Mouse, Paw, PawPhase, PawView } from "./types";
 
-export const pawAge = (paw: Paw, tick: number): number => tick - paw.born;
+const pawAge = (paw: Paw, tick: number): number => tick - paw.born;
 
 export const pawAlive = (paw: Paw, tick: number): boolean => pawAge(paw, tick) < PAW_TOTAL;
 

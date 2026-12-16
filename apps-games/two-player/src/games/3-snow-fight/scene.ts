@@ -17,7 +17,7 @@ export const HAND = { x: 3, y: -5 } as const;
 /** The ring around a thrower. */
 export const RING = { y: -5, r: 8.5 } as const;
 /** A pulled hand moves this far on the screen at full power. */
-export const HAND_TRAVEL = 9;
+const HAND_TRAVEL = 9;
 /** Room left and right of the arena that the ground and hills run into, so letterboxing never shows bare sky. */
 export const BLEED = 12;
 
@@ -98,7 +98,7 @@ export const hillPath = (base: number, rise: number, period: number, shift: numb
 
 export const healthShare = (health: number): number => Math.min(1, Math.max(0, health / HEALTH));
 
-export const radToDeg = (angle: number): number => Math.round((angle * 180) / Math.PI);
+const radToDeg = (angle: number): number => Math.round((angle * 180) / Math.PI);
 
 /** "42 deg, 63%" for the pull in place, or null while it is too short to throw. */
 export const aimReadout = (view: SnowView): string | null =>

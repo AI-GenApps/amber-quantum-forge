@@ -1,7 +1,7 @@
 import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
 import type { DeductionAction, DeductionState } from "../2-mystery-faces/deduction";
-import { animalQuizCore } from "./index";
+import { core as animalQuizCore } from "./index";
 
 const { createRng } = await import("@web-games/kit");
 

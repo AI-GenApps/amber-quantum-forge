@@ -6,7 +6,7 @@ import { LIVE_STEPS, type PalmAction, type PalmView } from "./types";
 export const BIN_STEPS = 30;
 export const BINS = LIVE_STEPS / BIN_STEPS;
 
-export interface PalmLevel {
+interface PalmLevel {
   /** Weight kept per exchange by older observations of the human (1 means keep all). */
   readonly decay: number;
   /** Chance to ignore the model and pick a uniformly random time. */
@@ -15,7 +15,7 @@ export interface PalmLevel {
   readonly jitter: number;
 }
 
-export const LEVELS: LevelTable<PalmLevel> = {
+const LEVELS: LevelTable<PalmLevel> = {
   1: { decay: 0, random: 1, jitter: 0 },
   2: { decay: 0.8, random: 0.15, jitter: 9 },
   3: { decay: 0.9, random: 0.05, jitter: 6 },
@@ -36,7 +36,7 @@ const binOf = (t: number): number => Math.min(BINS - 1, Math.floor(t / BIN_STEPS
 const clampStep = (t: number): number => Math.max(0, Math.min(LIVE_STEPS - 1, Math.round(t)));
 
 /** What the bot remembers of the human: when they slapped (as attacker) and dodged (as defender). */
-export interface Memory {
+interface Memory {
   readonly slaps: number[];
   readonly dodges: number[];
 }

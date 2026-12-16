@@ -25,7 +25,7 @@ import type { Ball, PaddleState, RallyEvent, RallyState } from "./types";
 export const freshBricks = () => BRICK_LAYOUT.map((brick) => ({ ...brick }));
 
 /** Where a paddle sits in the world frame: seat 1 at the bottom, seat 2 at the top. */
-export const paddleBox = (seat: Seat, paddle: PaddleState): PaddleBox => ({
+const paddleBox = (seat: Seat, paddle: PaddleState): PaddleBox => ({
   seat,
   x: paddle.x,
   y: seat === "p1" ? PADDLE_Y : HEIGHT - PADDLE_Y,

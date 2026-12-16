@@ -55,7 +55,7 @@ export const omegaOf = (state: KnifeState): number => {
   return speed * state.heading * factor;
 };
 
-export const cooldownLeft = (state: KnifeState, seat: Seat): number =>
+const cooldownLeft = (state: KnifeState, seat: Seat): number =>
   Math.max(0, state.lastThrow[seat] + COOLDOWN_TICKS - state.tick);
 
 export const isLegalThrow = (state: KnifeState, seat: Seat, action: KnifeAction): boolean =>

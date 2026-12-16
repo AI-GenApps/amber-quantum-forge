@@ -8,7 +8,7 @@ export const BODY = 24;
 /** The pulsing tap target at the far edge of the pad. */
 export const TAP_DISC = { x: 195, y: 318, r: 26 } as const;
 /** Largest push power: 15 taps in the half-second window. */
-export const MAX_POWER = 15;
+const MAX_POWER = 15;
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.max(low, Math.min(high, value));

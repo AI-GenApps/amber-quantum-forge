@@ -122,7 +122,7 @@ export const airHockey: Drive = async ({ page, mode, cdp }) => {
   return seats.length;
 };
 
-/** #25 Cannon Duel: the seat to move stops the angle bar, then the power bar, at uneven moments. */
+/** #25 Cliff Cannons: the seat to move stops the angle bar, then the power bar, at uneven moments. */
 export const cannonDuel: Drive = async ({ page, mode, n }) => {
   let sent = 0;
   for (const seat of seatsOf(mode)) if (await press(page, `stop-${seat}`)) sent += 1;

@@ -8,7 +8,7 @@ import {
 } from "@web-games/two-player-core/games/87-hoop-flap";
 
 /** The drawing is the court plus a floor band under it. */
-export const FLOOR_H = 10;
+const FLOOR_H = 10;
 export const SCENE = { width: COURT_W, height: COURT_H + FLOOR_H } as const;
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 /** A flap shows when the vertical speed jumps up by more than this between two draws. */

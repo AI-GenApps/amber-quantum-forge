@@ -9,8 +9,8 @@ export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 export const SEAT_DARK = { p1: "#B8402F", p2: "#2A63B5" } as const;
 
 /** The lane as drawn: units visible ahead of the fish and behind it, and where the fish sits. */
-export const AHEAD = 80;
-export const BEHIND = 60;
+const AHEAD = 80;
+const BEHIND = 60;
 export const LANE_H = AHEAD + BEHIND;
 export const FISH_Y = AHEAD;
 /** Rows are 8 thick; a row further than this behind the fish is forgotten. */

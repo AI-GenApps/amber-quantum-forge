@@ -20,10 +20,10 @@ export interface MathAction {
   readonly answer: number;
 }
 
-export type MathPhase = "open" | "reveal";
+type MathPhase = "open" | "reveal";
 
 /** How the question that just closed was settled. */
-export interface Reveal {
+interface Reveal {
   /** The seat that answered first, or null when the question timed out. */
   readonly seat: Seat | null;
   /** The option that seat tapped, or null on a timeout. */

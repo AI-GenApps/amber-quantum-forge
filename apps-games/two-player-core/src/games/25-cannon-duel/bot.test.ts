@@ -13,7 +13,7 @@ import {
 import { RIVAL_CANNON_X } from "./constants";
 import { makeRng, startState } from "./fixtures";
 import { frameFor, RIVAL_CANNON, summariseShot } from "./flight";
-import { cannonDuelCore as core } from "./index";
+import { core } from "./index";
 import type { CannonState } from "./types";
 
 const stop = { type: "stop" } as const;

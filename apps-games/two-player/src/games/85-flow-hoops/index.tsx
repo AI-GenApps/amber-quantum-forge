@@ -1,4 +1,4 @@
-import { flowHoopsCore } from "@web-games/two-player-core/games/85-flow-hoops";
+import { core as flowHoopsCore } from "@web-games/two-player-core/games/85-flow-hoops";
 import { defineGame } from "../../catalog";
 import { FlowSeat } from "./FlowSeat";
 
@@ -10,4 +10,3 @@ import { FlowSeat } from "./FlowSeat";
 export const game = defineGame({ core: flowHoopsCore, Seat: FlowSeat });
 
 export { FlowSeat as Seat };
-export default game;

@@ -23,7 +23,7 @@ export const wait = (state: VolleyState, steps: number): VolleyState => {
   return next;
 };
 
-export const withBall = (state: VolleyState, ball: Partial<Ball>): VolleyState => ({
+const withBall = (state: VolleyState, ball: Partial<Ball>): VolleyState => ({
   ...state,
   phase: "rally",
   pauseLeft: 0,

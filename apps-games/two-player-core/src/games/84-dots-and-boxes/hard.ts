@@ -15,8 +15,8 @@ import {
 import { solveLines } from "./solve";
 
 /** Safe lines the parity look-ahead tries per decision, and random games it plays for each. */
-export const SAFE_CANDIDATES = 10;
-export const SAFE_ROLLOUTS = 4;
+const SAFE_CANDIDATES = 10;
+const SAFE_ROLLOUTS = 4;
 
 /** Value of a position with no safe line left, for the seat to move; 0 while safe lines remain. */
 const settledValue = (sim: Sim): number => (safe(sim).length > 0 ? 0 : controlValue(sim));

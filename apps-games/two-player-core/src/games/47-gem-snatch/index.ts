@@ -40,6 +40,3 @@ export const core: GameCore<GemState, GemAction, GemView> = {
   score: (state) => state.grabs,
   view,
 };
-
-export const gemCore = core;
-export const gemMetadata = metadata;

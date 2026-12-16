@@ -6,7 +6,7 @@ export const CANVAS = { width: 360, height: 380 } as const;
 export const GROUND_Y = 262;
 export const RUNNER_X = CANVAS.width / 2;
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
-export const SEAT_SOFT = { p1: "#FFB3A6", p2: "#A9CFFF" } as const;
+const _SEAT_SOFT = { p1: "#FFB3A6", p2: "#A9CFFF" } as const;
 export const DESERT = {
   skyTop: "#2E8C97",
   skyLow: "#F6B98B",
@@ -24,7 +24,7 @@ export const DESERT = {
   trouser: "#3D3157",
 } as const;
 
-export const LANE_EDGE = LANE_HALF;
+const _LANE_EDGE = LANE_HALF;
 /** Distance in points from the lane's edge to where an arrow stands. */
 export const ARROW_INSET = 26;
 

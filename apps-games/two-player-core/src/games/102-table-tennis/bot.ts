@@ -7,7 +7,7 @@ import { candidatePlans, hitNormal, PLAN_REACH, type Plan, scorePlan, TENNIS_LEV
 import type { Ball, TennisAction, TennisView } from "./types";
 
 /** The row (own frame) where the bot meets the ball: in front of its end line, with room to swing. */
-export const MEET_Y = 128;
+const MEET_Y = 128;
 /** The swing starts when the ball is this close to the racket. */
 const SWING_RANGE = 30;
 /** Steps between fresh bursts of aiming error, so the error wanders rather than buzzes. */

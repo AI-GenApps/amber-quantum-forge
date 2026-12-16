@@ -3,7 +3,7 @@ import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { createSlingBot } from "./bot";
 import { makeRng } from "./fixtures";
-import { slingPuckCore as core } from "./index";
+import { core } from "./index";
 
 /** Physics sims are heavy under coverage on a busy machine, so the long runs get a long timeout. */
 const SLOW = 600_000;

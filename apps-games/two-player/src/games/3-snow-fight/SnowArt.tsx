@@ -92,7 +92,7 @@ interface FaceProps {
 }
 
 /** A round face under a woolly hat, drawn in the seat colour (set by the `.sf-tone` ancestor). */
-export function Face({ x, y, r }: FaceProps) {
+function Face({ x, y, r }: FaceProps) {
   return (
     <g class="sf-face" transform={`translate(${x} ${y})`}>
       <circle class="sf-face__skin" r={r} />

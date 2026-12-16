@@ -13,7 +13,6 @@ export {
   planChart,
   SCROLL_TICKS,
   songEnd,
-  TAIL_TICKS,
   TICKS_PER_SECOND,
 } from "./chart";
 export {
@@ -65,6 +64,3 @@ export const core: GameCore<BeatState, TapAction, BeatView> = {
   score,
   view,
 };
-
-export const beatMatchCore = core;
-export const beatMatchMetadata = metadata;

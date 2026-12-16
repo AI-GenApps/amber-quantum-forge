@@ -1,4 +1,4 @@
-import { spinnerBowlCore } from "@web-games/two-player-core/games/29-spinner-bowl";
+import { core as spinnerBowlCore } from "@web-games/two-player-core/games/29-spinner-bowl";
 import { defineGame } from "../../catalog";
 import { SpinnerSeat } from "./SpinnerSeat";
 
@@ -8,4 +8,3 @@ import { SpinnerSeat } from "./SpinnerSeat";
  */
 export const game = defineGame({ core: spinnerBowlCore, Seat: SpinnerSeat });
 export { SpinnerSeat as Seat };
-export default game;

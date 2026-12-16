@@ -10,7 +10,7 @@ import { type Turn, turnsOf } from "./turns";
 export type CheckersView = GridView<CheckersState>;
 
 /** Captures still pending at a leaf are played out this many turns deep before the position is scored. */
-export const QUIESCENCE_DEPTH = 4;
+const QUIESCENCE_DEPTH = 4;
 
 /**
  * The value of a finished position for `seat`, or null while the game goes on. A seat with no turn
@@ -45,7 +45,7 @@ const settle = (view: CheckersView, seat: Seat, depth: number): number => {
 };
 
 /** The search model: one search move is a whole turn (a jump chain counts as one). */
-export const checkersModel: SearchModel<CheckersView, Turn<CheckersView>> = {
+const checkersModel: SearchModel<CheckersView, Turn<CheckersView>> = {
   seatOf: (view) => view.you,
   turnOf: (view) => view.turn,
   actions: (view) => turnsOf(view),
@@ -55,7 +55,7 @@ export const checkersModel: SearchModel<CheckersView, Turn<CheckersView>> = {
 };
 
 /** Depth in turns, blunder rate (a random legal turn), and the node budget per decision. */
-export const CHECKERS_SEARCH: MinimaxOptions = {
+const CHECKERS_SEARCH: MinimaxOptions = {
   maxNodes: 24_000,
   levels: {
     1: { depth: 2, blunder: 0.3 },

@@ -45,6 +45,3 @@ export const core: GameCore<TrackState, TrackAction, TrackView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const trackRacersCore = core;
-export const trackRacersMetadata = metadata;

@@ -16,7 +16,7 @@ const KickCourse = (props: LayerProps) => (
 );
 
 /** Power Kick Golf's look and words on the shared putt seat. */
-export const POWER_KICK_SKIN: PuttSkin = {
+const POWER_KICK_SKIN: PuttSkin = {
   name: "kick",
   config: POWER_KICK_CONFIG,
   words: { aim: "Press and hold, point at the cup", armed: "Lift to kick", score: "points" },

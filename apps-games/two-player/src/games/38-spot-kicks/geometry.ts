@@ -71,7 +71,7 @@ export const flightOf = (view: SpotView, reducedMotion: boolean): Flight => {
 };
 
 /** One name for a seat's role this kick, for the label and the hint. */
-export const roleName = (seat: Seat, view: SpotView): string =>
+const _roleName = (seat: Seat, view: SpotView): string =>
   view.kicker === seat ? "Kicker" : "Keeper";
 
 /** Steps since the ball reached the goal: the reveal lands it at 60% of its run. */

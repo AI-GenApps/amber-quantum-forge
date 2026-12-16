@@ -36,6 +36,3 @@ export const core: GameCore<ChaseState, ChaseAction, ChaseView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const copAndRobberCore = core;
-export const copAndRobberMetadata = metadata;

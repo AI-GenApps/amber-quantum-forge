@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { FIELD_H, FIELD_W, FLIGHT_TICKS, STAR_START } from "./constants";
 import { run, startState, straight, swipe } from "./fixtures";
 import { swipeFor } from "./flight";
-import { bambooSliceCore as core } from "./index";
+import { core } from "./index";
 
 describe("44 Bamboo Slice view", () => {
   it("shows the whole field to both seats, in each seat's own frame", () => {

@@ -1,4 +1,4 @@
-import { cupTossCore } from "@web-games/two-player-core/games/11-cup-toss";
+import { core as cupTossCore } from "@web-games/two-player-core/games/11-cup-toss";
 import { defineGame } from "../../catalog";
 import { CupSeat } from "./CupSeat";
 
@@ -6,4 +6,3 @@ import { CupSeat } from "./CupSeat";
 export const game = defineGame({ core: cupTossCore, Seat: CupSeat });
 
 export { CupSeat as Seat };
-export default game;

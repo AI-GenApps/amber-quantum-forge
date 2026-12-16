@@ -2,7 +2,7 @@ import { COLOURS, type SplatView } from "@web-games/two-player-core/games/76-spl
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
 import { frameFor, paintPaths, percent, secondsOf, toSeatFrame } from "./board";
-import game from "./index";
+import { game } from "./index";
 
 let app: Harness | null = null;
 afterEach(() => {

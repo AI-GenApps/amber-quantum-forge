@@ -13,7 +13,7 @@ import {
   stripPath,
   warningLevel,
 } from "./floor";
-import game from "./index";
+import { game } from "./index";
 import { makeSwipeSink } from "./swipe";
 
 let app: Harness | null = null;

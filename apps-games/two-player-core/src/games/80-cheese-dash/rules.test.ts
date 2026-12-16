@@ -8,9 +8,9 @@ import {
   CHEESE_TO_WIN,
   DAZE_STEPS,
   GUARD_STEPS,
+  MOUSE_RADIUS,
   RUN_SPEED,
   TURN_RATE,
-  WALL_MARGIN,
   YARD_H,
   YARD_W,
 } from "./constants";
@@ -142,14 +142,14 @@ describe("80 cheese dash: steering with one press", () => {
       mice: { ...base.mice, p1: { ...base.mice.p1, x: 100, y: 300, heading: 225, pressed: true } },
     };
     const after = wait(sliding, 200);
-    expect(after.mice.p1.x).toBe(WALL_MARGIN);
-    expect(after.mice.p1.y).toBe(WALL_MARGIN);
+    expect(after.mice.p1.x).toBe(MOUSE_RADIUS);
+    expect(after.mice.p1.y).toBe(MOUSE_RADIUS);
     const corner = wait(
       { ...sliding, mice: { ...sliding.mice, p1: { ...sliding.mice.p1, heading: 45 } } },
       400,
     );
-    expect(corner.mice.p1.x).toBe(YARD_W - WALL_MARGIN);
-    expect(corner.mice.p1.y).toBe(YARD_H - WALL_MARGIN);
+    expect(corner.mice.p1.x).toBe(YARD_W - MOUSE_RADIUS);
+    expect(corner.mice.p1.y).toBe(YARD_H - MOUSE_RADIUS);
   });
 
   it("turns again the moment the press is released", () => {

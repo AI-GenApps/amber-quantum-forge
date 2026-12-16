@@ -14,12 +14,12 @@ export const SUPER_LEVELS: LevelTable<MinimaxLevel> = {
 };
 
 /** Easy takes a move that wins a small board this often, and plays a random move this often otherwise. */
-export const EASY_TAKE_CHANCE = 0.7;
-export const EASY_RANDOM_CHANCE = 0.35;
+const EASY_TAKE_CHANCE = 0.7;
+const EASY_RANDOM_CHANCE = 0.35;
 /** Positions searched per decision, so a move never takes more than a fraction of a second. */
-export const SUPER_MAX_NODES = 30_000;
+const SUPER_MAX_NODES = 30_000;
 
-export const searcher = createMinimaxBot(
+const searcher = createMinimaxBot(
   { ...createGridSearchModel(superSpec), evaluate: (view, seat) => evaluateSuper(view, seat) },
   { levels: SUPER_LEVELS, maxNodes: SUPER_MAX_NODES },
 );

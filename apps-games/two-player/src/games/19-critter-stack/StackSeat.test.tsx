@@ -1,7 +1,7 @@
-import { critterStackCore } from "@web-games/two-player-core/games/19-critter-stack";
+import { core as critterStackCore } from "@web-games/two-player-core/games/19-critter-stack";
 import { afterEach, describe, expect, it } from "vitest";
 import { CritterSeat } from "./CritterSeat";
-import game from "./index";
+import { game } from "./index";
 import { createStackRig } from "./testkit";
 
 const rig = createStackRig({ id: 19, slug: "critter-stack", name: "Critter Stack", game });

@@ -9,8 +9,8 @@ export const BIRD_X = SKY_WIDTH * 0.35;
 export const BIRD_RADIUS = 14;
 /** Depth of the permanent spike strips on the ceiling and the floor. */
 export const BASE_SPIKE = 26;
-export const WAVE_MIN_DEPTH = 70;
-export const WAVE_MAX_DEPTH = 130;
+const WAVE_MIN_DEPTH = 70;
+const WAVE_MAX_DEPTH = 130;
 /** Most the two strips may eat together: 60% of the sky, so the safe band stays at least 40%. */
 export const MAX_COMBINED_DEPTH = SKY_HEIGHT * 0.6;
 
@@ -21,11 +21,11 @@ export const RETRACT_TICKS = 18;
 export const WAVE_TICKS = TELEGRAPH_TICKS + EXTENDED_TICKS + RETRACT_TICKS;
 export const FIRST_WAVE_TICKS = 2 * TICKS_PER_SECOND;
 /** The gap between wave starts shrinks from 1.8 s to 1.0 s over 40 s. */
-export const GAP_START_TICKS = 108;
-export const GAP_END_TICKS = 60;
-export const GAP_SHRINK_TICKS = 40 * TICKS_PER_SECOND;
+const GAP_START_TICKS = 108;
+const GAP_END_TICKS = 60;
+const GAP_SHRINK_TICKS = 40 * TICKS_PER_SECOND;
 /** From 25 s on the gap is at most 1.0 s, so an extended wave is always up on one side. */
-export const OVERLAP_FROM_TICKS = 25 * TICKS_PER_SECOND;
+const OVERLAP_FROM_TICKS = 25 * TICKS_PER_SECOND;
 /** A round with both birds still alive after 60 s is a draw. */
 export const ROUND_CAP_TICKS = 60 * TICKS_PER_SECOND;
 

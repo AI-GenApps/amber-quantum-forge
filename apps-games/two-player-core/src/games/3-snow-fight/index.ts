@@ -23,7 +23,7 @@ export const meta = {
 } as const;
 
 /** Realtime because the flight and the aim timer run on steps; `actor` is the seat whose turn it is. */
-export const snowFightCore: GameCore<SnowState, SnowAction, SnowView> = {
+const snowFightCore: GameCore<SnowState, SnowAction, SnowView> = {
   id: "3-snow-fight",
   kind: "realtime",
   match: MATCH,
@@ -43,4 +43,3 @@ export const snowFightCore: GameCore<SnowState, SnowAction, SnowView> = {
 };
 
 export const core = snowFightCore;
-export default snowFightCore;

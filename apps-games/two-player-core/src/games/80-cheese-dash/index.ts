@@ -42,6 +42,3 @@ export const core: GameCore<CheeseState, CheeseAction, CheeseView> = {
   score: (state) => state.scores,
   view: viewOf,
 };
-
-export const cheeseDashCore = core;
-export const cheeseDashMetadata = metadata;

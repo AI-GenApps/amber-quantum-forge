@@ -9,7 +9,7 @@ export { advanceBall, hitVelocity, racketY } from "./flight";
 export * from "./types";
 
 /** Catalog metadata for game 24. */
-export const metadata = {
+const metadata = {
   id: 24,
   slug: "court-hop",
   name: "Court Hop",
@@ -38,6 +38,5 @@ export const core: GameCore<CourtState, JumpAction, CourtView> = {
   view: viewOf,
 };
 
-export const courtHopCore = core;
-export const courtHopMetadata = metadata;
+const _courtHopMetadata = metadata;
 export const meta = metadata;

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { GROUND_Y, MAX_FLIGHT_STEPS, OWN_CANNON_X, RIVAL_CANNON_X } from "./constants";
 import { makeRng, startState } from "./fixtures";
 import { flyStep, frameFor, launchShell, summariseShot } from "./flight";
-import { cannonDuelCore as core } from "./index";
+import { core } from "./index";
 import { mirrorRidge, mirrorX, ridgeForSeat, ridgeHeight, surfaceY, xForSeat } from "./terrain";
 import type { CannonState } from "./types";
 

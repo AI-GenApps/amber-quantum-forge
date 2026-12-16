@@ -19,7 +19,7 @@ const SLICES = 20;
 const SLICE_DEGREES = (MAX_ANGLE * 2) / SLICES;
 
 /** Steps the mallet takes to swing in after a strike. */
-export const MALLET_TICKS = 8;
+const MALLET_TICKS = 8;
 export const MALLET_RAISED = 25;
 export const MALLET_STRUCK = -78;
 export const MALLET_PIVOT = { x: 330, y: 338 } as const;

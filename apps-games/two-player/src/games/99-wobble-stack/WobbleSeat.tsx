@@ -6,7 +6,7 @@ import { Blob, BlobDefs } from "./Blobs";
 import "./wobble.css";
 
 /** Wobble Stack: the same tower on a cool blue-violet backdrop, with soft glossy blobs. */
-export const WOBBLE_LOOK: StackLook = {
+const WOBBLE_LOOK: StackLook = {
   id: "wobble",
   name: "Wobble Stack",
   sky: ["#C9C6F7", "#9C99E6"],

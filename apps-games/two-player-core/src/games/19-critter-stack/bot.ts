@@ -13,7 +13,7 @@ import { type Landing, landOn } from "./landing";
 import type { HullId, StackAction, StackView } from "./types";
 
 /** Where a bot wants the piece: a sideways spot and a number of 45 degree turns. */
-export interface Placement {
+interface Placement {
   readonly x: number;
   readonly turns: number;
 }

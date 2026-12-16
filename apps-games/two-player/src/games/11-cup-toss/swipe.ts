@@ -13,11 +13,11 @@ export interface Swipe {
 }
 
 /** The speed is read over the last stretch of the swipe, so a flick counts and a slow drag then rest does not. */
-export const SPEED_WINDOW_MS = 120;
+const SPEED_WINDOW_MS = 120;
 /** Shortest time a speed is measured over, so two events in one frame do not read as infinite. */
 const MIN_SPAN_MS = 16;
 /** The ghost path follows the finger for this many points of path, no further. */
-export const GHOST_LENGTH = 70;
+const GHOST_LENGTH = 70;
 const MAX_SAMPLES = 48;
 
 /** The swipe a run of samples makes: start to end vector, speed over the last window. Null with no samples. */

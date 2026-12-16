@@ -19,7 +19,7 @@ export interface ContactPoint {
 }
 
 /** Shapes closer than this still produce contacts, so a fast piece is stopped before it sinks in. */
-export const CONTACT_MARGIN = 0.1;
+const CONTACT_MARGIN = 0.1;
 
 const dot = (a: Vec, b: Vec): number => a.x * b.x + a.y * b.y;
 

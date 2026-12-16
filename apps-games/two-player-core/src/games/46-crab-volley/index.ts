@@ -44,6 +44,3 @@ export const core: GameCore<VolleyState, VolleyAction, VolleyView> = {
   score: (state) => state.points,
   view: viewOf,
 };
-
-export const volleyCore = core;
-export const volleyMetadata = metadata;

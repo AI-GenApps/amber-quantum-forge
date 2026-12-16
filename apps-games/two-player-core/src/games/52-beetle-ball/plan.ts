@@ -70,10 +70,10 @@ export const TUNING: LevelTable<Tuning> = {
 };
 
 /** Easy only turns away from a mite when it is already this close to a warning radius. */
-export const EASY_MITE_RANGE = 6;
+const EASY_MITE_RANGE = 6;
 /** The heading penalties: entering a mite's margin, and cutting through the ball. */
 export const MITE_PENALTY = 300;
-export const BALL_CUT_PENALTY = 40;
+const BALL_CUT_PENALTY = 40;
 /** A ball slower than this is drifting and its path is worth predicting; a faster one is being pushed. */
 export const DRIFT_SPEED = 14;
 

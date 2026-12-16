@@ -44,6 +44,3 @@ export const core: GameCore<MathState, MathAction, MathView> = {
   score: (state) => state.scores,
   view: viewOf,
 };
-
-export const quickMathCore = core;
-export const quickMathMetadata = metadata;

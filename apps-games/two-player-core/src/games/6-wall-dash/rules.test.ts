@@ -11,7 +11,7 @@ import {
   wall,
   wallList,
 } from "./helpers.testkit";
-import { core, metadata, routeOf } from "./index";
+import { core, meta as metadata, routeOf } from "./index";
 import { STALL_TURNS, WALLS_PER_SEAT, type WallDashAction } from "./types";
 
 const play = (state = fresh(), action: WallDashAction) => act(state, action);

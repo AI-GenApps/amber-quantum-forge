@@ -2,14 +2,7 @@ import type { NimState } from "@web-games/two-player-core/games/55-bubble-nim";
 import { bubbleCentre, COLUMNS, type NimLayout, ROWS } from "./geometry";
 
 /** Muted tints, one per row; shape and shading carry the meaning, not the colour. */
-export const ROW_TINTS = [
-  "#e9806f",
-  "#e6bf62",
-  "#6fcf9a",
-  "#4bbab0",
-  "#6aa0e6",
-  "#a98be3",
-] as const;
+const ROW_TINTS = ["#e9806f", "#e6bf62", "#6fcf9a", "#4bbab0", "#6aa0e6", "#a98be3"] as const;
 
 export interface SheetProps {
   state: Pick<NimState, "pressed" | "last">;

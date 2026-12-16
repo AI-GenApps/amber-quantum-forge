@@ -1,7 +1,7 @@
 import type { Item, Shape, Tint } from "@web-games/two-player-core/games/4-shape-snap";
 
 /** The five tints, in the shared palette, as fill colours. */
-export const TINT_COLOUR: Readonly<Record<Tint, string>> = {
+const TINT_COLOUR: Readonly<Record<Tint, string>> = {
   coral: "#ff6b57",
   blue: "#4f9dff",
   teal: "#2ec4b6",

@@ -1,4 +1,4 @@
-import { frogFliesCore } from "@web-games/two-player-core/games/51-frog-flies";
+import { core as frogFliesCore } from "@web-games/two-player-core/games/51-frog-flies";
 import { defineGame } from "../../catalog";
 import { FrogSeat } from "./FrogSeat";
 
@@ -8,4 +8,3 @@ import { FrogSeat } from "./FrogSeat";
  */
 export const game = defineGame({ core: frogFliesCore, Seat: FrogSeat });
 export { FrogSeat as Seat };
-export default game;

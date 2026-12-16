@@ -1,7 +1,7 @@
 import type { Seat } from "@web-games/two-player-core";
 
 /** Face colours of the two seats; the rim is the same hue, darker. */
-export const DISC_FACE: Readonly<Record<Seat, { face: string; rim: string; mark: string }>> = {
+const DISC_FACE: Readonly<Record<Seat, { face: string; rim: string; mark: string }>> = {
   p1: { face: "#ff6b57", rim: "#b83a28", mark: "#fff1e8" },
   p2: { face: "#4f9dff", rim: "#2766b8", mark: "#e9f3ff" },
 };

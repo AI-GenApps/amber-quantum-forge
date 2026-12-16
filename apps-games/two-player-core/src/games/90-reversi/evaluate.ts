@@ -42,7 +42,7 @@ export const ORDER: readonly number[] = Array.from({ length: CELLS }, (_, cell) 
 );
 
 /** Empty squares at which the evaluation switches to the exact disc difference. */
-export const ENDGAME_EMPTIES = 10;
+const ENDGAME_EMPTIES = 10;
 
 export const emptiesOf = (state: ReversiState): number => CELLS - state.counts.p1 - state.counts.p2;
 

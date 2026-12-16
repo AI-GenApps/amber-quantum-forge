@@ -10,8 +10,8 @@ import {
  * Board units in a seat's own frame: the hole is the origin, this seat throws up (towards
  * negative y) from the foul line at y = 67, and the rival's side of the board is at the top.
  */
-export const U_TOP = -(FAR_END - LINE_Y) - 5;
-export const U_BOTTOM = LINE_Y + 25;
+const U_TOP = -(FAR_END - LINE_Y) - 5;
+const U_BOTTOM = LINE_Y + 25;
 /** The throwing circle, in units. */
 export const CIRCLE = { x: 0, y: LINE_Y + 13, r: 9 } as const;
 /** Steps a bag takes to arrive at its landing spot. */
@@ -81,4 +81,4 @@ export const RESULT_TEXT: Readonly<Record<TossResult, string>> = {
 export const missed = (result: TossResult): boolean =>
   result === "short" || result === "long" || result === "side" || result === "lost";
 
-export const BOARD_LENGTH = BOARD_HALF_LENGTH * 2;
+const _BOARD_LENGTH = BOARD_HALF_LENGTH * 2;

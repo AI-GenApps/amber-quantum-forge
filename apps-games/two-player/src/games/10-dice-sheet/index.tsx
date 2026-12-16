@@ -13,4 +13,3 @@ export { createDiceSheetSeat } from "./DiceSheetSeat";
 export { RowIcon } from "./RowIcon";
 export type { Glyph, RowStyle, SheetSpec } from "./spec";
 export { CLASSIC_SPEC, many, UPPER_STYLES } from "./spec";
-export default game;

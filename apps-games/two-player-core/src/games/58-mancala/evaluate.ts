@@ -2,9 +2,9 @@ import { otherSeat, type Seat } from "../../match/seats";
 import { type MancalaState, oppositePit, PITS, rowTotal } from "./rules";
 
 /** Weight of one stone still in your own row (it can still be scored). */
-export const ROW_WEIGHT = 0.15;
+const ROW_WEIGHT = 0.15;
 /** Weight of the most the rival could capture on its next move. */
-export const THREAT_WEIGHT = 0.6;
+const THREAT_WEIGHT = 0.6;
 
 /**
  * The most stones a plain move of `attacker` could take from `seat`'s row: the last stone of a pit

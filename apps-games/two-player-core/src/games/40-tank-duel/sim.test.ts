@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ROCKS } from "./constants";
 import { angleDiff, blockedByRock, distanceToSegment, turnToward } from "./geometry";
 import {
-  tankDuelCore as core,
+  core,
   IMMUNE_TICKS,
   KNOCKBACK,
   MAX_SHELLS,

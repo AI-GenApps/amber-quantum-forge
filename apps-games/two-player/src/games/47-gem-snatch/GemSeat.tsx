@@ -2,7 +2,7 @@ import type { GestureSink } from "@web-games/two-player-core";
 import {
   type GemAction,
   type GemView,
-  gemCore,
+  core as gemCore,
 } from "@web-games/two-player-core/games/47-gem-snatch";
 import { useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
@@ -14,7 +14,7 @@ import "./gemSnatch.css";
 const TO_WIN = gemCore.match?.pointsToWin ?? 5;
 
 /** What this seat's hand is doing: resting, reaching with the gem, or dropped after a false start. */
-export const handState = (view: GemView, seat: "p1" | "p2"): HandState => {
+const handState = (view: GemView, seat: "p1" | "p2"): HandState => {
   if (view.winner === seat) return "lunge";
   if (view.winner !== null && view.verdict === "false-start") return "dropped";
   return "idle";

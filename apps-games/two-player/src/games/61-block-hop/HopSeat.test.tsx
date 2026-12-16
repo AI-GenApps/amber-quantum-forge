@@ -3,7 +3,7 @@ import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
 import { Block } from "./HopArt";
-import game from "./index";
+import { game } from "./index";
 import { freshTrack, HOP_TICKS, heroPose, landPose, STUN_TICKS, trackTower } from "./tower";
 
 let app: Harness | null = null;

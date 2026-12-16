@@ -1,4 +1,4 @@
-import { rocketBarrageCore } from "@web-games/two-player-core/games/49-rocket-barrage";
+import { core as rocketBarrageCore } from "@web-games/two-player-core/games/49-rocket-barrage";
 import { defineGame } from "../../catalog";
 import { RocketSeat } from "./RocketSeat";
 
@@ -6,4 +6,3 @@ import { RocketSeat } from "./RocketSeat";
 export const game = defineGame({ core: rocketBarrageCore, Seat: RocketSeat });
 
 export { RocketSeat as Seat };
-export default game;

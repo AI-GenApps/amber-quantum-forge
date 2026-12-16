@@ -22,8 +22,8 @@ export const REVERSI_LEVELS: LevelTable<ReversiLevel> = {
 };
 
 /** At this many empty squares or fewer the hard bot searches to the end of the game. */
-export const SOLVE_EMPTIES = 8;
-export const SOLVE_NODES = 400_000;
+const SOLVE_EMPTIES = 8;
+const SOLVE_NODES = 400_000;
 
 const actionsOf = (view: ReversiView): ReversiAction[] =>
   [...view.legal].sort((a, b) => (ORDER[b] ?? 0) - (ORDER[a] ?? 0)).map((cell) => ({ cell }));
@@ -37,7 +37,7 @@ const terminalValue = (view: ReversiView, seat: Seat): number | null => {
   return (view.winner === seat ? TERMINAL : -TERMINAL) + margin;
 };
 
-export const reversiSearchModel: SearchModel<ReversiView, ReversiAction> = {
+const reversiSearchModel: SearchModel<ReversiView, ReversiAction> = {
   seatOf: (view) => view.you,
   turnOf: (view) => view.turn,
   actions: actionsOf,

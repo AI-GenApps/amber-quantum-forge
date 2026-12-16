@@ -3,7 +3,7 @@ import { randomFleet, shipCells } from "./ships";
 import { GRID, type Ship } from "./types";
 
 /** Fleets the hard bot compares before it picks one. */
-export const PLACEMENT_CANDIDATES = 24;
+const PLACEMENT_CANDIDATES = 24;
 
 const onEdge = (cell: number): boolean => {
   const row = Math.floor(cell / GRID);

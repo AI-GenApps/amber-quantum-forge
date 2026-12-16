@@ -7,12 +7,12 @@ import {
 } from "@web-games/two-player-core/games/43-mole-pop";
 
 /** Height of the score header above the field. */
-export const HEAD = 46;
+const HEAD = 46;
 const FOOT = 6;
 const COLS = 3;
 /** Steps a mole takes to come up and to go back down. */
-export const RISE_TICKS = 8;
-export const FALL_TICKS = 8;
+const RISE_TICKS = 8;
+const FALL_TICKS = 8;
 /** Steps the dust puff of a new mole lasts. */
 export const PUFF_TICKS = 14;
 

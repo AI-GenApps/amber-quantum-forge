@@ -4,4 +4,3 @@ import { SnapSeat } from "./SnapSeat";
 
 /** Shape Snap: tap the tray item that matches the card, or the odd one out when none does. */
 export const game = defineGame({ core, Seat: SnapSeat });
-export default game;

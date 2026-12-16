@@ -25,7 +25,7 @@ export interface DotsAction {
   readonly line: number;
 }
 
-export const initialState = (firstSeat: Seat): DotsState => ({
+const initialState = (firstSeat: Seat): DotsState => ({
   turn: firstSeat,
   lines: Array.from({ length: LINE_COUNT }, () => null),
   owners: Array.from({ length: BOX_COUNT }, () => null),
@@ -48,7 +48,7 @@ export const undrawnLines = (state: DotsState): number[] => {
  * Draws a line. A line that completes one or two boxes gives them to the drawer, who moves
  * again; any other line hands the turn over. The round ends when all 60 lines are drawn.
  */
-export const drawLine = (state: DotsState, seat: Seat, action: DotsAction): DotsState => {
+const drawLine = (state: DotsState, seat: Seat, action: DotsAction): DotsState => {
   const { line } = action;
   if (state.winner !== null || state.turn !== seat || !isLine(line) || state.lines[line] !== null) {
     throw new RangeError(`dots and boxes: ${seat} cannot draw line ${String(line)} now`);
@@ -97,7 +97,7 @@ export const safeLines = (state: DotsState): number[] =>
 export const openSides = (state: DotsState, box: number): number[] =>
   (BOX_LINES[box] ?? []).filter((line) => state.lines[line] === null);
 
-export const lineKey = (action: DotsAction): string =>
+const lineKey = (action: DotsAction): string =>
   isLine(action?.line) ? `line ${action.line}` : "invalid";
 
 export const dotsSpec: Pick<

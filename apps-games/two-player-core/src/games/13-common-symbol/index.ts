@@ -24,7 +24,7 @@ export type {
 } from "./types";
 
 /** Catalog metadata for game 13. */
-export const metadata = {
+const metadata = {
   id: 13,
   slug: "common-symbol",
   name: "Common Symbol",
@@ -52,6 +52,5 @@ export const core: GameCore<SymbolState, TapAction, SymbolView> = {
   view: viewOf,
 };
 
-export const commonSymbolCore = core;
-export const commonSymbolMetadata = metadata;
+const _commonSymbolMetadata = metadata;
 export const meta = metadata;

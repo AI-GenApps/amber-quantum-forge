@@ -6,11 +6,11 @@ import { randomFleet } from "./ships";
 import { type FleetHuntAction, type FleetHuntView, GRID } from "./types";
 
 /** Easy fires beside a loose hit this often. */
-export const EASY_FOLLOW_CHANCE = 0.5;
+const EASY_FOLLOW_CHANCE = 0.5;
 /** Medium fires anywhere this often (a mistake). */
-export const MEDIUM_RANDOM_CHANCE = 0.05;
+const MEDIUM_RANDOM_CHANCE = 0.05;
 /** Weight of a placement through each loose hit, against 1 for any other placement. */
-export const HIT_WEIGHT = 30;
+const HIT_WEIGHT = 30;
 
 const fire = (cell: number): FleetHuntAction => ({ kind: "fire", cell });
 

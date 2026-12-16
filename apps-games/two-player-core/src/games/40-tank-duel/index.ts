@@ -9,7 +9,7 @@ export { clampStick } from "./rules";
 export * from "./types";
 
 /** Tank Duel: drive and shoot with two sticks; 3 hit points each, best of 3 rounds. */
-export const tankDuelCore: GameCore<TankState, TankAction, TankSeatView> = {
+const tankDuelCore: GameCore<TankState, TankAction, TankSeatView> = {
   id: "40-tank-duel",
   kind: "realtime",
   match: { pointsToWin: 2, maxRounds: 3 },
@@ -24,7 +24,7 @@ export const tankDuelCore: GameCore<TankState, TankAction, TankSeatView> = {
   view,
 };
 
-export const tankDuelMeta = {
+const tankDuelMeta = {
   id: 40,
   slug: "tank-duel",
   name: "Tank Duel",

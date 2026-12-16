@@ -11,7 +11,7 @@ export { clampRacket } from "./racket";
 export * from "./types";
 
 /** Table Tennis: both seats play at once, first to 7 points; one scoring match. */
-export const tableTennisCore: GameCore<TennisState, TennisAction, TennisView> = {
+const tableTennisCore: GameCore<TennisState, TennisAction, TennisView> = {
   id: "102-table-tennis",
   kind: "realtime",
   match: { pointsToWin: 1, maxRounds: 1 },
@@ -26,7 +26,7 @@ export const tableTennisCore: GameCore<TennisState, TennisAction, TennisView> = 
   view,
 };
 
-export const tableTennisMeta = {
+const tableTennisMeta = {
   id: 102,
   slug: "table-tennis",
   name: "Table Tennis",

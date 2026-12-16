@@ -4,7 +4,7 @@ import {
   PUTT_SHOT_CONFIG,
   type PuttAction,
   type PuttView,
-  puttShotCore,
+  core as puttShotCore,
 } from "@web-games/two-player-core/games/8-putt-shot";
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
@@ -12,7 +12,7 @@ import { settle } from "../../../test/helpers";
 import type { SeatProps } from "../../catalog";
 import { createFeel } from "../../feel";
 import { frameOf, HUD_H, placeOf, sidePlace, topPlace, VIEW_H, VIEW_W } from "./frame";
-import game from "./index";
+import { game } from "./index";
 import { FINGER_RADIUS, PULL_MAX, timeShare } from "./limits";
 import { PuttShotSeat } from "./PuttShotSeat";
 import { statusText } from "./status";

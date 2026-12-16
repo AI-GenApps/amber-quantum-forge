@@ -11,7 +11,7 @@ export { cleanFleet, fleetError, isValidFleet, randomFleet, shipCells, sunkShips
 export * from "./types";
 
 /** Catalog metadata for game 96. */
-export const metadata = {
+const metadata = {
   id: 96,
   slug: "fleet-hunt",
   name: "Fleet Hunt",
@@ -45,6 +45,5 @@ export const core: GameCore<FleetHuntState, FleetHuntAction, FleetHuntView> = {
   view,
 };
 
-export const fleetHuntCore = core;
-export const fleetHuntMetadata = metadata;
+const _fleetHuntMetadata = metadata;
 export const meta = metadata;

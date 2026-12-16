@@ -1,8 +1,8 @@
 import type { Size } from "@web-games/two-player-core";
 
-export const HEAD = 44;
+const HEAD = 44;
 /** Height kept at the bottom for the blade. */
-export const BLADE_ZONE = 110;
+const BLADE_ZONE = 110;
 
 export interface SlashLayout {
   readonly width: number;

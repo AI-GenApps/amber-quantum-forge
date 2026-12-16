@@ -60,6 +60,3 @@ export const core: GameCore<SpikeState, FlapAction, SpikeView> = {
   score: survival,
   view,
 };
-
-export const spikeFlapCore = core;
-export const spikeFlapMetadata = metadata;

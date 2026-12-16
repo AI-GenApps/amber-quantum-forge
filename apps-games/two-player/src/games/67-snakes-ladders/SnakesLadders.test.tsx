@@ -3,7 +3,7 @@ import {
   initialState,
   moveToken,
   type SnakesView,
-  snakesLaddersCore,
+  core as snakesLaddersCore,
   view as snakesView,
 } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { render } from "preact";
@@ -11,7 +11,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { click, game, type Harness, mountApp, settle } from "../../../test/helpers";
 import type { SeatProps } from "../../catalog";
 import { createFeel } from "../../feel";
-import { default as snakesGame } from "./index";
+import { game as snakesGame } from "./index";
 import { namesFor, SnakesSeat, statusText } from "./SnakesSeat";
 
 const entry = game(67, "CD", {

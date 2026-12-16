@@ -3,15 +3,15 @@ import { otherSeat } from "../../match/seats";
 import { columnOf, linkOf, ROWS, rowOf, SQUARES } from "./geometry";
 import { type CheckersState, crownRow, isKing, type Piece, seatOfPiece } from "./rules";
 
-export const MAN_VALUE = 100;
-export const KING_VALUE = 160;
-export const ADVANCE_BONUS = 3;
-export const CENTRE_BONUS = 4;
-export const BACK_ROW_BONUS = 6;
-export const MOBILITY_BONUS = 2;
-export const HANGING_PENALTY = 12;
+const MAN_VALUE = 100;
+const KING_VALUE = 160;
+const ADVANCE_BONUS = 3;
+const CENTRE_BONUS = 4;
+const BACK_ROW_BONUS = 6;
+const MOBILITY_BONUS = 2;
+const HANGING_PENALTY = 12;
 /** The back-row guard only counts while few kings are on the board. */
-export const GUARD_UNTIL_KINGS = 2;
+const GUARD_UNTIL_KINGS = 2;
 
 const KING_DIRECTIONS: readonly number[] = [0, 1, 2, 3];
 const FORWARD: Readonly<Record<Seat, readonly number[]>> = { p1: [0, 1], p2: [2, 3] };

@@ -20,14 +20,14 @@ export interface SeatLayout {
 }
 
 /** Row and die sizes for a seat region: the sheet gets what the dice and the button leave. */
-export const seatLayout = (width: number, height: number, rows: number): SeatLayout => {
+const seatLayout = (width: number, height: number, rows: number): SeatLayout => {
   const die = Math.max(40, Math.min(DIE_MAX, Math.floor((width - 16 - 4 * 8) / 5)));
   const spare = height - 24 - 18 - (die + 8) - 52 - 24;
   return { die, row: Math.max(26, Math.min(36, Math.floor(spare / rows))) };
 };
 
 /** The line above the sheet. */
-export const statusText = (view: DiceView, seat: DiceView["you"], isBot: boolean): string => {
+const statusText = (view: DiceView, seat: DiceView["you"], isBot: boolean): string => {
   if (view.turn === null) return "Sheets full";
   if (view.turn !== seat) return isBot ? "Your turn" : "Their turn";
   if (isBot) return "Bot is playing";
@@ -36,11 +36,7 @@ export const statusText = (view: DiceView, seat: DiceView["you"], isBot: boolean
 };
 
 /** The label on the big button under the dice. */
-export const buttonText = (
-  view: DiceView,
-  picked: number | null,
-  seat: DiceView["you"],
-): string => {
+const buttonText = (view: DiceView, picked: number | null, seat: DiceView["you"]): string => {
   if (view.turn !== seat) return "Waiting";
   if (picked !== null) return `Score ${view.preview[picked] ?? 0}`;
   if (view.rollsLeft <= 0) return "Pick a row";

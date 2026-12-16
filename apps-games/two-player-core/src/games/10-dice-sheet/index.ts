@@ -8,7 +8,7 @@ export * from "./sheet";
 export type { DiceAction, DiceState, DiceView, SheetEntries } from "./types";
 
 /** Catalog metadata for game 10. */
-export const metadata = {
+const metadata = {
   id: 10,
   slug: "dice-sheet",
   name: "Dice Sheet",
@@ -20,6 +20,5 @@ export const metadata = {
 /** Five dice, up to three rolls a turn, thirteen rows; higher total after 13 turns each wins. */
 export const core = createDiceSheetCore("10-dice-sheet", CLASSIC_SHEET);
 
-export const diceSheetCore = core;
-export const diceSheetMetadata = metadata;
+const _diceSheetMetadata = metadata;
 export const meta = metadata;

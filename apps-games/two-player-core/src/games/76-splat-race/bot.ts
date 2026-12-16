@@ -19,7 +19,7 @@ export const LEVELS: LevelTable<SplatLevel> = {
 
 /** The easy bot wanders off for 1 to 2 s about every 8 s. */
 export const DETOUR_EVERY = 480;
-export const DETOUR_MIN = 60;
+const DETOUR_MIN = 60;
 export const DETOUR_MAX = 120;
 /** A waypoint counts as reached within one full step of the roller. */
 const ARRIVED = MAX_SPEED * 1.01;

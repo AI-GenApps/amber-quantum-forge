@@ -11,7 +11,7 @@ import { roster } from "./roster";
 export * from "./roster";
 
 /** Catalog metadata for game 97. */
-export const metadata = {
+const metadata = {
   id: 97,
   slug: "animal-quiz",
   name: "Animal Quiz",
@@ -29,7 +29,7 @@ export const animalQuizBot = createDeductionBot(roster);
  * stays on screen until the seat taps "done") or guess. A right guess wins the round, a wrong one
  * loses it. First to 2 round wins, at most 3 rounds; no draw.
  */
-export const animalQuizCore: GameCore<DeductionState, DeductionAction, DeductionView> =
+const animalQuizCore: GameCore<DeductionState, DeductionAction, DeductionView> =
   createDeductionCore("97-animal-quiz", roster, animalQuizBot);
 
 export const core = animalQuizCore;

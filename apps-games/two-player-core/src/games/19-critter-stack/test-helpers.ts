@@ -1,7 +1,7 @@
 import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
 import type { GameCore, InitContext } from "../../match/types";
-import { critterStackCore } from "./index";
+import { core as critterStackCore } from "./index";
 import type { HullId, Piece, StackAction, StackState, StackView } from "./types";
 
 const { createRng } = await import("@web-games/kit");

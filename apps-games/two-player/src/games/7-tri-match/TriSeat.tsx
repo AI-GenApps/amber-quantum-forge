@@ -18,7 +18,7 @@ import "./triMatch.css";
 type Phase = SeatProps["phase"];
 
 /** What the line above the table says to this seat. */
-export const statusText = (
+const statusText = (
   view: TriView,
   seat: Seat,
   phase: Phase,

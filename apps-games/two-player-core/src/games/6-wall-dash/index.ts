@@ -12,7 +12,7 @@ export type { WallDashView } from "./search";
 export * from "./types";
 
 /** Catalog metadata for game 6. */
-export const metadata = {
+const metadata = {
   id: 6,
   slug: "wall-dash",
   name: "Wall Dash",
@@ -30,6 +30,5 @@ export const core: GameCore<WallDashState, WallDashAction, WallDashView> = {
   isLegal: isLegalAction,
 };
 
-export const wallDashCore = core;
-export const wallDashMetadata = metadata;
+const _wallDashMetadata = metadata;
 export const meta = metadata;

@@ -2,9 +2,9 @@ import type { ShutView } from "@web-games/two-player-core/games/92-shut-the-box"
 import { useEffect, useState } from "preact/hooks";
 
 /** The dice tumble for this long after a roll. */
-export const TUMBLE_MS = 600;
+const TUMBLE_MS = 600;
 /** After a roll that cannot be made, the next seat waits this long so the roll can be read. */
-export const STUCK_HOLD_MS = 1200;
+const STUCK_HOLD_MS = 1200;
 
 /**
  * Timing that belongs to the view, not the rules: the tumble after each roll, and the pause that

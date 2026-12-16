@@ -21,7 +21,7 @@ import {
   withLane,
   withPoints,
 } from "./fixtures";
-import { castleSmashCore as core, meta } from "./index";
+import { core, meta } from "./index";
 import { apply } from "./rules";
 import {
   inSplash,

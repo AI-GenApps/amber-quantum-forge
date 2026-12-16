@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pairFlipCore, pairFlipMeta } from "./index";
+import { core as pairFlipCore, meta as pairFlipMeta } from "./index";
 import { flippable, isOver, pairsLeft } from "./rules";
 import { freshState, makeRng, orderedState, play } from "./test-helpers";
 

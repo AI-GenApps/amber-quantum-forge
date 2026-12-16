@@ -52,7 +52,7 @@ export const pedalAt = (point: Point, size: { width: number; height: number }): 
   return null;
 };
 
-export const secondsOf = (steps: number): number => steps / STEPS_PER_SECOND;
+const secondsOf = (steps: number): number => steps / STEPS_PER_SECOND;
 export const clock = (steps: number): string => `${secondsOf(steps).toFixed(1)}s`;
 export const capShare = (steps: number): number => Math.min(1, steps / CAP_STEPS);
 

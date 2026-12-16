@@ -21,7 +21,7 @@ export * from "./turns";
 export * from "./types";
 
 /** Catalog metadata for game 23. */
-export const metadata = {
+const metadata = {
   id: 23,
   slug: "dart-board",
   name: "Dart Board",
@@ -35,7 +35,7 @@ export const metadata = {
  * steps; `actor` is the seat to throw (nobody during the result beat). One scoring round decides
  * the match.
  */
-export const dartBoardCore: GameCore<DartState, DartAction, DartView> = {
+const dartBoardCore: GameCore<DartState, DartAction, DartView> = {
   id: "23-dart-board",
   kind: "realtime",
   match: { pointsToWin: 1, maxRounds: 1 },
@@ -52,4 +52,4 @@ export const dartBoardCore: GameCore<DartState, DartAction, DartView> = {
 
 export const core = dartBoardCore;
 export const meta = metadata;
-export const dartBoardMetadata = metadata;
+const _dartBoardMetadata = metadata;

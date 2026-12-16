@@ -10,7 +10,7 @@ export { clampStick } from "./rules";
 export * from "./types";
 
 /** Bumper Arena: steer a round cart, shove the rival off the shrinking deck; best of 3 rounds. */
-export const bumperArenaCore: GameCore<BumperState, BumperAction, BumperView> = {
+const bumperArenaCore: GameCore<BumperState, BumperAction, BumperView> = {
   id: "104-bumper-arena",
   kind: "realtime",
   match: { pointsToWin: 2, maxRounds: 3 },
@@ -24,7 +24,7 @@ export const bumperArenaCore: GameCore<BumperState, BumperAction, BumperView> = 
   view,
 };
 
-export const bumperArenaMeta = {
+const bumperArenaMeta = {
   id: 104,
   slug: "bumper-arena",
   name: "Bumper Arena",

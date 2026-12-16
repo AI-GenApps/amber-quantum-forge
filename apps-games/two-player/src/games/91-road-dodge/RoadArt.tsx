@@ -50,7 +50,7 @@ export function Scenery({ offset }: { offset: number }) {
 }
 
 /** One blocked lane of a row: a stack of striped barrels or a coral barrier. */
-export function Block({ kind, lane }: { kind: "barrels" | "barrier"; lane: number }) {
+function Block({ kind, lane }: { kind: "barrels" | "barrier"; lane: number }) {
   const cx = laneX(lane);
   if (kind === "barrier") {
     return (

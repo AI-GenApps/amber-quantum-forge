@@ -41,6 +41,3 @@ export const core: GameCore<CrownState, CrownAction, CrownView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const crownChaseCore = core;
-export const crownChaseMetadata = metadata;

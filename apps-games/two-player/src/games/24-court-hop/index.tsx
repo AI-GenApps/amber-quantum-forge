@@ -1,4 +1,4 @@
-import { courtHopCore } from "@web-games/two-player-core/games/24-court-hop";
+import { core as courtHopCore } from "@web-games/two-player-core/games/24-court-hop";
 import { defineGame } from "../../catalog";
 import { CourtSeat } from "./CourtSeat";
 
@@ -10,4 +10,3 @@ import { CourtSeat } from "./CourtSeat";
 export const game = defineGame({ core: courtHopCore, Seat: CourtSeat });
 
 export { CourtSeat as Seat };
-export default game;

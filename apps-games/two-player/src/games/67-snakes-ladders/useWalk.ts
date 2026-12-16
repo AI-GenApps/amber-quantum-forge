@@ -3,8 +3,8 @@ import type { SnakesMove } from "@web-games/two-player-core/games/67-snakes-ladd
 import { useEffect, useRef, useState } from "preact/hooks";
 
 /** Time a token spends on each square it hops over, and the pause before a snake or ladder. */
-export const HOP_MS = 130;
-export const JUMP_PAUSE_MS = 280;
+const HOP_MS = 130;
+const JUMP_PAUSE_MS = 280;
 
 export interface Walk {
   /** The squares to draw: they trail the real ones while a token hops. */

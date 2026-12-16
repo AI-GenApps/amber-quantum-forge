@@ -9,7 +9,7 @@ const EDGE = 14;
 const SIDE = 12;
 const STATUS = 20;
 const GAP = 5;
-export const TRAY = 48;
+const TRAY = 48;
 /** How far above the finger the ghost wall floats, so the finger never hides it. */
 export const LIFT = 30;
 /** How far outside the board a finger may wander before the placement is cancelled. */
@@ -82,7 +82,7 @@ export const shownCell = (seat: Seat, cell: number): XY =>
   flipCell(seat, { x: cell % SIZE, y: Math.floor(cell / SIZE) });
 
 /** The core cell index under a shown cell. */
-export const coreCell = (seat: Seat, shown: XY): number => {
+const _coreCell = (seat: Seat, shown: XY): number => {
   const at = flipCell(seat, shown);
   return at.y * SIZE + at.x;
 };

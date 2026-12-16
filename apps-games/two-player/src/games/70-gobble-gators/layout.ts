@@ -10,7 +10,7 @@ import {
 } from "@web-games/two-player-core/games/70-gobble-gators";
 
 /** Half the height of the centre strip: the pool's centre line runs through the middle of the strip. */
-export const STRIP_HALF = 28;
+const STRIP_HALF = 28;
 /** Room kept under the pool for the gator's body. */
 const GATOR_ROOM = 70;
 

@@ -6,7 +6,8 @@ import type { Mover, Point } from "./types";
 export const toWorld = (seat: Seat, point: Point): Point =>
   seat === "p1" ? point : { x: WIDTH - point.x, y: HEIGHT - point.y };
 
-export const fromWorld = toWorld;
+export const fromWorld = (...args: Parameters<typeof toWorld>): ReturnType<typeof toWorld> =>
+  toWorld(...args);
 
 export const moverFromWorld = (seat: Seat, mover: Mover): Mover =>
   seat === "p1" ? mover : { x: WIDTH - mover.x, y: HEIGHT - mover.y, vx: -mover.vx, vy: -mover.vy };

@@ -1,4 +1,4 @@
-import { spotKicksCore } from "@web-games/two-player-core/games/38-spot-kicks";
+import { core as spotKicksCore } from "@web-games/two-player-core/games/38-spot-kicks";
 import { defineGame } from "../../catalog";
 import { SpotSeat } from "./SpotSeat";
 
@@ -6,4 +6,3 @@ import { SpotSeat } from "./SpotSeat";
 export const game = defineGame({ core: spotKicksCore, Seat: SpotSeat });
 
 export { SpotSeat as Seat };
-export default game;

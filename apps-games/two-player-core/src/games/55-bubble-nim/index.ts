@@ -21,6 +21,3 @@ const grid = createGridGame<NimState, NimAction>(nimSpec);
 
 /** The core: grid-turn rules from the grid kit, the bot being the exact misere solver. */
 export const core: GameCore<NimState, NimAction, NimView> = { ...grid, bot: nimBot };
-
-export const bubbleNimCore = core;
-export const bubbleNimMetadata = metadata;

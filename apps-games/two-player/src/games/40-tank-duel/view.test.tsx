@@ -11,7 +11,7 @@ import {
   sinceShot,
   toPixel,
 } from "./field";
-import game, { wantsOneStick } from "./index";
+import { game, wantsOneStick } from "./index";
 
 let app: Harness | null = null;
 afterEach(() => {

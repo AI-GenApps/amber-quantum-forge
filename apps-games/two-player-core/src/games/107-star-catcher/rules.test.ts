@@ -9,7 +9,7 @@ import {
   TARGET_STARS,
 } from "./constants";
 import { comet, fresh, hole, makeRng, quiet, send, wait } from "./helpers.testkit";
-import { core, metadata } from "./index";
+import { core, meta as metadata } from "./index";
 import { outcome, winnerOf } from "./rules";
 import type { StarState } from "./types";
 

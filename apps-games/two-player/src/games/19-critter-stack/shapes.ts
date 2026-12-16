@@ -31,7 +31,7 @@ export const insetPath = (hull: HullId, inset: number): string => {
 };
 
 /** Half the extent of a hull's outline in each direction, for placing faces. */
-export const extent = (
+const _extent = (
   hull: HullId,
 ): { readonly hw: number; readonly top: number; readonly bottom: number } => {
   const shape = HULLS[hull];

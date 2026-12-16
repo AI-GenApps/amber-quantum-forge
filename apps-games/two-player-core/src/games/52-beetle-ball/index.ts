@@ -36,6 +36,3 @@ export const core: GameCore<BeetleState, BeetleAction, BeetleView> = {
   outcome: outcomeOf,
   view: viewOf,
 };
-
-export const beetleBallCore = core;
-export const beetleBallMetadata = metadata;

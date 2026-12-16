@@ -73,8 +73,8 @@ export const sowFrames = (
 };
 
 /** Longest a whole sowing may take, and the pause per stone when it is short. */
-export const SOWING_CAP_MS = 1500;
-export const STONE_MS = 110;
+const SOWING_CAP_MS = 1500;
+const STONE_MS = 110;
 
 export const stepDelay = (frames: number): number =>
   Math.max(30, Math.min(STONE_MS, Math.floor(SOWING_CAP_MS / Math.max(1, frames))));

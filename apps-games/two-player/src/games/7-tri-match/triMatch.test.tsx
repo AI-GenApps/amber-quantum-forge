@@ -2,7 +2,7 @@ import { findTrios, isTrio } from "@web-games/two-player-core/games/7-tri-match"
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, mountApp, settle } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
-import game from "./index";
+import { game } from "./index";
 import { CLAIM_H, FRAME, STATUS_H, tableLayout } from "./layout";
 
 const entry: GameEntry = {

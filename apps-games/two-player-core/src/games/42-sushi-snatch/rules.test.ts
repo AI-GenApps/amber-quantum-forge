@@ -9,7 +9,7 @@ import {
   halfOf,
   MAX_DISHES,
   MISS_LOCKOUT_TICKS,
-  metadata,
+  meta as metadata,
   POINTS_TO_WIN,
   RING_DEGREES_PER_STEP,
   type SushiAction,

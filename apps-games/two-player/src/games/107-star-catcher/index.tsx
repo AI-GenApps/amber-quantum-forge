@@ -1,4 +1,4 @@
-import { starCatcherCore } from "@web-games/two-player-core/games/107-star-catcher";
+import { core as starCatcherCore } from "@web-games/two-player-core/games/107-star-catcher";
 import { defineGame } from "../../catalog";
 import { StarSeat } from "./StarSeat";
 
@@ -11,4 +11,3 @@ import { StarSeat } from "./StarSeat";
 export const game = defineGame({ core: starCatcherCore, Seat: StarSeat });
 
 export { StarSeat as Seat };
-export default game;

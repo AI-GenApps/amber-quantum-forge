@@ -6,7 +6,7 @@ import type { StackLook } from "./look";
 import { StackSeat } from "./StackSeat";
 
 /** Critter Stack: a warm peach backdrop, a moss platform and six small flat-colour critters. */
-export const CRITTER_LOOK: StackLook = {
+const CRITTER_LOOK: StackLook = {
   id: "critter",
   name: "Critter Stack",
   sky: ["#FFD9B8", "#FFC59C"],

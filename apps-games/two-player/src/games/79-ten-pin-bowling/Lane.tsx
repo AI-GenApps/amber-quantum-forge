@@ -61,7 +61,7 @@ const ARROWS = [-10, -5, 0, 5, 10] as const;
 const BOARDS = [-12, -9, -6, -3, 0, 3, 6, 9, 12] as const;
 
 /** A plain blue ball with three small holes in the seat's colour. */
-export function Ball({
+function Ball({
   x,
   y,
   scale,

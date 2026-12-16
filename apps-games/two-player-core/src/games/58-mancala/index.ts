@@ -16,7 +16,7 @@ export {
 } from "./rules";
 
 /** Catalog metadata for game 58. */
-export const metadata = {
+const metadata = {
   id: 58,
   slug: "mancala",
   name: "Mancala",
@@ -33,6 +33,5 @@ export const core: GameCore<MancalaState, MancalaAction, MancalaView> = {
   bot: mancalaBot,
 };
 
-export const mancalaCore = core;
 export const meta = metadata;
-export const mancalaMetadata = metadata;
+const _mancalaMetadata = metadata;

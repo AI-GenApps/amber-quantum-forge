@@ -44,7 +44,7 @@ export const table = (...loot: Loot[]): CashState => ({
   nextSpawn: 100_000,
 });
 
-export const act = (state: CashState, seat: Seat, action: CashAction): CashState =>
+const act = (state: CashState, seat: Seat, action: CashAction): CashState =>
   core.apply(state, seat, action, { rng: makeRng(1) });
 
 export const down = (state: CashState, seat: Seat, id: number, x: number, y: number): CashState =>

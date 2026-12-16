@@ -1,4 +1,4 @@
-import { copAndRobberCore } from "@web-games/two-player-core/games/48-cop-and-robber";
+import { core as copAndRobberCore } from "@web-games/two-player-core/games/48-cop-and-robber";
 import { defineGame } from "../../catalog";
 import { ChaseSeat } from "./ChaseSeat";
 
@@ -10,4 +10,3 @@ import { ChaseSeat } from "./ChaseSeat";
 export const game = defineGame({ core: copAndRobberCore, Seat: ChaseSeat });
 
 export { ChaseSeat as Seat };
-export default game;

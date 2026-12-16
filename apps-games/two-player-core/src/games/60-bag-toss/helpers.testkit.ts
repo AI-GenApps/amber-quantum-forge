@@ -31,7 +31,7 @@ export const settleThrow = (state: BagState): BagState => {
 };
 
 /** Steps through the tally beat. */
-export const finishTally = (state: BagState): BagState => wait(state, TALLY_TICKS);
+const _finishTally = (state: BagState): BagState => wait(state, TALLY_TICKS);
 
 export const letTimerRun = (state: BagState): BagState => wait(state, AIM_TICKS);
 

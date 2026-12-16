@@ -8,27 +8,27 @@ import {
 export const FACE_W = 50;
 export const FACE_H = 64;
 
-export const TINT_HEX: Record<CardFeatures["tint"], string> = {
+const TINT_HEX: Record<CardFeatures["tint"], string> = {
   coral: "#F2634E",
   teal: "#1FA89C",
   violet: "#7A55D6",
 };
 
 /** The three shapes, each fitted in a box about 26 units across and centred on the origin. */
-export const SHAPE_PATH: Record<CardFeatures["shape"], string> = {
+const SHAPE_PATH: Record<CardFeatures["shape"], string> = {
   crescent: "M4 -11.3 A12 12 0 1 0 4 11.3 A13 13 0 0 1 4 -11.3 Z",
   hexagon: "M0 -12 L10.4 -6 L10.4 6 L0 12 L-10.4 6 L-10.4 -6 Z",
   star: "M0 -13 L3.2 -3.2 L13 0 L3.2 3.2 L0 13 L-3.2 3.2 L-13 0 L-3.2 -3.2 Z",
 };
 
 /** Where the one, two or three shapes sit on the face (centres, top to bottom). */
-export const SHAPE_ROWS: Record<1 | 2 | 3, readonly number[]> = {
+const SHAPE_ROWS: Record<1 | 2 | 3, readonly number[]> = {
   1: [0],
   2: [-14, 14],
   3: [-21, 0, 21],
 };
 
-export const stripeId = (scope: string, tint: CardFeatures["tint"]): string =>
+const stripeId = (scope: string, tint: CardFeatures["tint"]): string =>
   `tm-stripe-${scope}-${tint}`;
 
 /** The three stripe patterns of one seat's copy; shapes with a striped fill point at them. */

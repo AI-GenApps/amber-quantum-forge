@@ -2,7 +2,7 @@ import { createRng } from "@web-games/kit";
 import {
   type BullseyeAction,
   type BullseyeView,
-  bullseyeBowCore,
+  core as bullseyeBowCore,
   viewBullseye,
 } from "@web-games/two-player-core/games/18-bullseye-bow";
 import { render } from "preact";
@@ -22,7 +22,7 @@ import {
   VIEW_H,
   VIEW_W,
 } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 
 let app: Harness | null = null;
 afterEach(() => {

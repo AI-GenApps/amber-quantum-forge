@@ -19,7 +19,7 @@ import {
 } from "./constants";
 import { makeRng, startState } from "./fixtures";
 import { frameFor, summariseShot } from "./flight";
-import { cannonDuelCore as core, meta } from "./index";
+import { core, meta } from "./index";
 import { angleFromMarker, markerOf, powerFromMarker } from "./rules";
 import { ridgeHeight } from "./terrain";
 import type { CannonState } from "./types";
@@ -75,7 +75,7 @@ describe("cannon duel: setup", () => {
     expect(meta).toEqual({
       id: 25,
       slug: "cannon-duel",
-      name: "Cannon Duel",
+      name: "Cliff Cannons",
       arch: "AS",
       minTouchPoints: 1,
       hasBot: true,

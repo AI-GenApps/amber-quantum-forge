@@ -1,0 +1,14 @@
+# group 2 (86 carrom, 113 blade toss) checks
+## biome
+Checked 39 files in 40ms. No fixes applied.
+## tsc errors in owned folders (none expected)
+0
+## tests (both folders)
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b10/apps-games/two-player-core
+
+
+ Test Files  16 passed (16)
+      Tests  234 passed (234)
+   Start at  06:01:52
+   Duration  60.36s (tests 98%, transform 1%, import 1%)
+

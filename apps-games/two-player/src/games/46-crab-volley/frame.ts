@@ -19,7 +19,7 @@ const WORLD_W = WORLD.right - WORLD.left;
 const WORLD_H = WORLD.bottom - WORLD.top;
 
 /** How many world units of height one unit of ball z lifts the ball on screen. */
-export const LIFT = 0.42;
+const LIFT = 0.42;
 
 export interface Frame {
   /** Pixels per world unit. */
@@ -55,7 +55,7 @@ export const toWorld = (frame: Frame, pixel: Point): Point => ({
 export const ballDrawY = (y: number, z: number): number => y - Math.max(0, z) * LIFT;
 
 /** True when the ball is not on this seat's half (or flown above it) and gets an edge marker. */
-export const ballOffscreen = (view: VolleyView): boolean =>
+const _ballOffscreen = (view: VolleyView): boolean =>
   view.ball.y < NET_Y + 1 || ballDrawY(view.ball.y, view.ball.z) < WORLD.top + 3;
 
 /** Seat that won (or "draw") once the match is over; points decide it. */

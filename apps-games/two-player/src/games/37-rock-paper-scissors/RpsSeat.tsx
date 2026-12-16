@@ -14,11 +14,11 @@ const BUTTON_MIN = 88;
 const BUTTON_MAX = 108;
 
 /** Diameter of a choice button: at least 88 px, bigger on a wide seat. */
-export const buttonSize = (width: number): number =>
+const buttonSize = (width: number): number =>
   Math.round(Math.max(BUTTON_MIN, Math.min(BUTTON_MAX, (width - 64) / 3)));
 
 /** The line above a seat's stage. */
-export const statusText = (view: RpsView, playing: boolean, isBot: boolean): string => {
+const statusText = (view: RpsView, playing: boolean, isBot: boolean): string => {
   if (view.phase !== "pick") {
     const result = view.revealed?.result;
     if (result === "tie") return "Again!";

@@ -1,8 +1,8 @@
-import { tugOfWarCore } from "@web-games/two-player-core/games/31-tug-of-war";
+import { core as tugOfWarCore } from "@web-games/two-player-core/games/31-tug-of-war";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, mountApp, settle } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
-import game from "./index";
+import { game } from "./index";
 import { flagY, ropeLayout, strandPath } from "./rope";
 
 const entry: GameEntry = {

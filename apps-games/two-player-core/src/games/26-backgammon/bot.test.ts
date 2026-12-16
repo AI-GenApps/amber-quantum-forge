@@ -10,7 +10,7 @@ import {
 } from "./bot";
 import { evaluate } from "./evaluate";
 import { ctx, fresh, inMove, inRoll, makeBoard, makeRng, rollWith } from "./helpers.testkit";
-import { backgammonCore as core } from "./index";
+import { core } from "./index";
 import type { BackgammonAction, BackgammonState } from "./types";
 
 const levels: readonly BotLevel[] = BOT_LEVELS;

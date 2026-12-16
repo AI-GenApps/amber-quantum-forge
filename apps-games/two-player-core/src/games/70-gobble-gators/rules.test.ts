@@ -12,7 +12,7 @@ import {
   halfOfY,
   isResting,
   MAX_BALLS,
-  metadata,
+  meta as metadata,
   NECK_OUT_TICKS,
   NECK_TICKS,
   POINTS_TO_WIN,

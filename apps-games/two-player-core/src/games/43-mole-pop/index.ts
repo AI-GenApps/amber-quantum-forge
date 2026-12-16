@@ -43,6 +43,3 @@ export const core: GameCore<MoleState, MoleAction, MoleView> = {
   score: (state) => state.scores,
   view,
 };
-
-export const moleCore = core;
-export const moleMetadata = metadata;

@@ -2,7 +2,7 @@ import { createRng } from "@web-games/kit";
 import {
   type PuttAction,
   type PuttView,
-  powerKickGolfCore,
+  core as powerKickGolfCore,
 } from "@web-games/two-player-core/games/100-power-kick-golf";
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
@@ -11,7 +11,7 @@ import type { SeatProps } from "../../catalog";
 import { createFeel } from "../../feel";
 import { HUD_H } from "../8-putt-shot/frame";
 import { createRig, other, SEAT } from "../8-putt-shot/testkit";
-import game from "./index";
+import { game } from "./index";
 import { ARROW_SEGMENTS, KickGizmo } from "./KickGizmo";
 import { PowerKickSeat } from "./PowerKickSeat";
 

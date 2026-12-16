@@ -48,6 +48,3 @@ export const core: GameCore<BagState, BagAction, BagView> = {
   score: scoreBag,
   view: viewBag,
 };
-
-export const bagTossCore = core;
-export const bagTossMetadata = metadata;

@@ -45,7 +45,7 @@ export interface ChessAction {
   readonly promotion: number;
 }
 
-export const seatOfColor = (state: Pick<ChessState, "white">, color: number): Seat =>
+const seatOfColor = (state: Pick<ChessState, "white">, color: number): Seat =>
   color === WHITE ? state.white : otherSeat(state.white);
 
 const settle = (
@@ -83,8 +83,7 @@ export const fromPosition = (
   };
 };
 
-export const initialState = (firstSeat: Seat): ChessState =>
-  fromPosition(createPosition(), firstSeat);
+const initialState = (firstSeat: Seat): ChessState => fromPosition(createPosition(), firstSeat);
 
 export const actionOf = (move: Move): ChessAction => ({
   from: move.from,
@@ -92,14 +91,14 @@ export const actionOf = (move: Move): ChessAction => ({
   promotion: move.promotion,
 });
 
-export const findMove = (state: ChessState, action: ChessAction): Move | undefined =>
+const findMove = (state: ChessState, action: ChessAction): Move | undefined =>
   state.legal.find(
     (move) =>
       move.from === action.from && move.to === action.to && move.promotion === action.promotion,
   );
 
 /** Plays a move. A capture is added to the mover's tray; the round ends on mate or a draw. */
-export const play = (state: ChessState, seat: Seat, action: ChessAction): ChessState => {
+const play = (state: ChessState, seat: Seat, action: ChessAction): ChessState => {
   const move = state.turn === seat ? findMove(state, action) : undefined;
   if (move === undefined) {
     throw new RangeError(

@@ -24,19 +24,19 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 21 | flip-runner | Flip Runner | 6 | RP | smoke passed |
 | 23 | dart-board | Dart Board | 7 | AS | smoke passed |
 | 24 | court-hop | Court Hop | 8 | RP | smoke passed |
-| 25 | cannon-duel | Cannon Duel | 1 | AS | smoke passed |
+| 25 | cannon-duel | Cliff Cannons | 1 | AS | smoke passed |
 | 26 | backgammon | Backgammon | 3 | CD | smoke passed |
-| 27 | flick-soccer | Flick Soccer | 10 | AS | todo |
+| 27 | flick-soccer | Flick Soccer | 10 | AS | smoke passed |
 | 29 | spinner-bowl | Spinner Bowl | 8 | RP | smoke passed |
 | 30 | knife-toss | Knife Toss | 6 | RT | smoke passed |
 | 31 | tug-of-war | Tug of War | 1 | RT | smoke passed |
 | 33 | tic-tac-toe | Tic Tac Toe | 1 | GT | smoke passed |
 | 34 | palm-slap | Palm Slap | 4 | RT | smoke passed |
 | 35 | pair-flip | Pair Flip | 1 | CD | smoke passed |
-| 36 | pool-8 | Pool 8 | 10 | AS | todo |
+| 36 | pool-8 | Pool 8 | 10 | AS | smoke passed |
 | 37 | rock-paper-scissors | Rock Paper Scissors | 1 | RT | smoke passed |
 | 38 | spot-kicks | Spot Kicks | 6 | AS | smoke passed |
-| 39 | circuit-cars | Circuit Cars | 10 | RP | todo |
+| 39 | circuit-cars | Circuit Cars | 10 | RP | smoke passed |
 | 40 | tank-duel | Tank Duel | 9 | RP | smoke passed |
 | 41 | shield-fleet | Shield Fleet | 8 | RP | smoke passed |
 | 42 | sushi-snatch | Sushi Snatch | 4 | RT | smoke passed |
@@ -59,11 +59,11 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 59 | hammer-strike | Hammer Strike | 5 | RT | smoke passed |
 | 60 | bag-toss | Bag Toss | 7 | AS | smoke passed |
 | 61 | block-hop | Block Hop | 5 | RT | smoke passed |
-| 62 | rag-kick | Rag Kick | 10 | RP | todo |
+| 62 | rag-kick | Rag Kick | 10 | RP | smoke passed |
 | 63 | cracking-ice | Cracking Ice | 8 | RP | smoke passed |
 | 64 | dot-bloom | Dot Bloom | 2 | GT | smoke passed |
 | 65 | cab-dash | Cab Dash | 8 | RP | smoke passed |
-| 66 | flip-wrestle | Flip Wrestle | 10 | RP | todo |
+| 66 | flip-wrestle | Flip Wrestle | 10 | RP | smoke passed |
 | 67 | snakes-ladders | Snakes & Ladders | 1 | CD | smoke passed |
 | 68 | sling-puck | Sling Puck | 7 | AS | smoke passed |
 | 69 | wheelie | Wheelie | 5 | RT | smoke passed |
@@ -82,7 +82,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 83 | hot-potato | Hot Potato | 4 | RT | smoke passed |
 | 84 | dots-and-boxes | Dots and Boxes | 2 | GT | smoke passed |
 | 85 | flow-hoops | Flow Hoops | 9 | RP | smoke passed |
-| 86 | carrom | Carrom | 10 | AS | todo |
+| 86 | carrom | Carrom | 10 | AS | smoke passed |
 | 87 | hoop-flap | Hoop Flap | 5 | RT | smoke passed |
 | 88 | spike-grid | Spike Grid | 8 | RP | smoke passed |
 | 89 | dice-sheet-2 | Dice Sheet 2 | 3 | CD | smoke passed |
@@ -92,7 +92,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 93 | stampede | Stampede | 5 | RT | smoke passed |
 | 96 | fleet-hunt | Fleet Hunt | 2 | GT | smoke passed |
 | 97 | animal-quiz | Animal Quiz | 3 | OT | smoke passed |
-| 98 | car-clash | Car Clash | 10 | RP | todo |
+| 98 | car-clash | Car Clash | 10 | RP | smoke passed |
 | 99 | wobble-stack | Wobble Stack | 9 | RP | smoke passed |
 | 100 | power-kick-golf | Power Kick Golf | 7 | AS | smoke passed |
 | 101 | brick-rally | Brick Rally | 9 | RP | smoke passed |
@@ -100,14 +100,14 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 103 | four-in-a-row | Four in a Row | 1 | GT | smoke passed |
 | 104 | bumper-arena | Bumper Arena | 9 | RP | smoke passed |
 | 105 | cash-grab | Cash Grab | 4 | RT | smoke passed |
-| 106 | pinball-duel | Pinball Duel | 10 | RP | todo |
+| 106 | pinball-duel | Pinball Duel | 10 | RP | smoke passed |
 | 107 | star-catcher | Star Catcher | 8 | RP | smoke passed |
-| 108 | mini-soccer | Mini Soccer | 10 | RP | todo |
+| 108 | mini-soccer | Mini Soccer | 10 | RP | smoke passed |
 | 109 | beat-match | Beat Match | 6 | RT | smoke passed |
 | 110 | fruit-slash | Fruit Slash | 4 | RT | smoke passed |
 | 111 | beach-ball | Beach Ball | 9 | RP | smoke passed |
-| 112 | hoops-duel | Hoops Duel | 10 | RP | todo |
-| 113 | blade-toss | Blade Toss | 10 | RP | todo |
+| 112 | hoops-duel | Hoops Duel | 10 | RP | smoke passed |
+| 113 | blade-toss | Blade Toss (rules unclear, B10-4) | 10 | RP | smoke passed |
 | 115 | ice-waddle | Ice Waddle | 8 | RP | smoke passed |
 
 ## Batch 1 detail (B4, 2026-12-14)
@@ -125,7 +125,7 @@ Rules = `rules/<id>.md` written (B1). Core = `two-player-core/src/games/<id>-<sl
 | 4 | Shape Snap | RT | yes | yes | yes | yes | pass (result) | pass (result) |
 | 56 | Quick Math | RT | yes | yes | yes | yes | pass (result) | pass (result) |
 | 73 | Air Hockey | RP | yes | yes | yes | yes | pass (result) | pass (result) |
-| 25 | Cannon Duel | AS | yes | yes | yes | yes | pass (60 s) | pass (result) |
+| 25 | Cliff Cannons | AS | yes | yes | yes | yes | pass (60 s) | pass (result) |
 
 Smoke run: 20 of 20 passed in 13.7 minutes (`B4/batch-01-playwright.txt`). The "60 s" rows use scripted inputs that do not play to win (random-ish squares, plain rolls, unguided card flips, uneven bar stops), so a long match is not expected; the per-game unit and render tests cover the full result paths.
 
@@ -310,3 +310,27 @@ Smoke run: 24 of 24 passed (22 cases for the eleven games, plus 2 for the two-st
 Defects found: one in a view folder, fixed with the smallest change (B09-10): 102 Table Tennis showed the rival's racket half cut by the view's edge at the shell's centre strip; it now fades out near that edge. Two rules files were corrected to match the code (`rules/102.md`, `rules/51.md`, B09-6 and B09-4). Balance item for the owner (B09-15): 40 Tank Duel one-stick vs Friend with two scripted tanks that drive at each other drew every round.
 
 Registered games sit under the Physics tab of the home, which now lists 24 games (adds 19, 40, 48, 51, 52, 85, 99, 101, 102, 104, 111). The catalog holds 92 games.
+
+## Batch 10 detail (B4, 2026-12-15)
+
+Same columns and terms as the batch 1 table. Smoke = `e2e/batch-10.spec.ts` (drivers in `e2e/batch-10/`: `aim.ts` for the turn games 27, 36, 86; `real.ts` for 108, 112, 39 (virtual sticks), 62, 66 (taps), 106 (flipper taps), 113 (swipes) and 98 (buttons); `probes.ts`): both modes at 390x844 with scripted per-seat touch (both seats' fingers in one touch event), no console error, page error or outside request, at least 3 different states reported through the match's data attributes, and at least 3 different readings of the first seat's own piece (`states=`, `own-readings=` and `last-own=` in the log, B10-13). 106 Pinball Duel and 98 Car Clash also run with four touch points reported (two thumbs per seat), as extra cases per mode. Evidence: `.agents/resources/2026-12-14/two-player-pack/b10/B4/` (`batch-10-playwright.txt` is the final full run, 26 of 26 in 23.5 minutes; `checks.txt` has the unit, typecheck, build, biome, check:ci and registry results; and one mid-game frame per game and mode, plus the result frame when the match ended). Touch points: 1 for 36 and 86, 4 for 106 and 98 (fewer-finger fallbacks, B10-9), 2 for the rest (B10-12).
+
+| id | game | arch | rules | core | view | registered | smoke vs Friend | smoke vs Bot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 27 | Flick Soccer | AS | yes | yes | yes | yes | pass (60 s, 0 to 0 after 9 flicks) | pass (result, bot won) |
+| 36 | Pool 8 | AS | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 86 | Carrom | AS | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 106 | Pinball Duel | RP | yes | yes | yes | yes | pass (60 s; also two thumbs) | pass (result, bot won; two thumbs: 60 s) |
+| 108 | Mini Soccer | RP | yes | yes | yes | yes | pass (60 s, 0 to 0) | pass (60 s, 0 to 0) |
+| 112 | Hoops Duel | RP | yes | yes | yes | yes | pass (60 s, 0 to 0) | pass (60 s, 0 to 0) |
+| 113 | Blade Toss (rules unclear, B10-4) | RP | yes | yes | yes | yes | pass (60 s) | pass (result, bot won) |
+| 62 | Rag Kick | RP | yes | yes | yes | yes | pass (60 s, 1 to 1 in goals) | pass (60 s, bot 2 to 0 up in goals) |
+| 66 | Flip Wrestle | RP | yes | yes | yes | yes | pass (result) | pass (result) |
+| 98 | Car Clash | RP | yes | yes | yes | yes | pass (result; hold Drive: result) | pass (result; hold Drive: result) |
+| 39 | Circuit Cars | RP | yes | yes | yes | yes | pass (60 s, car on lap 7 of 7) | pass (result, bot won) |
+
+Smoke run: 26 of 26 passed (22 cases for the eleven games, plus 4 for the two-thumb Pinball Duel and the hold-Drive Car Clash). Ten runs reached a result screen; the other sixteen ran to the 60 s limit with the game healthy and the seats taking input (`states=` 16 to 288 and `own-readings=` 12 to 181 over all runs). The scripted seat only presses, pulls, steers, taps or swipes, so most 60 s runs end without a winner (the turn games and the pool, carrom and soccer matches are long); the bots win the runs that finish. The unit, typecheck, build, biome and check:ci results are in `checks.txt`: the two-player app tests (1466) and the core tests (5954) pass, `typecheck` and `check:ci` pass, `two-player` builds, and the registry tests have the one baseline failure (the Dart formatter test, `dart` is not on PATH).
+
+Defects found: none in a game or core folder (the `helpers.testkit.ts` purity fix of 112 was already in the merged tree, B10-10). `e2e/boot.spec.ts` still asserts the batch 1 home and fails on every batch after the first (B10-14), so it is excluded from this batch's smoke run. Balance items for the owner (B10-11): 39 Circuit Cars seat 1 bias, 112 Hoops Duel first-server win at hard against hard, 113 Blade Toss constant throw power, 106 Pinball Duel slow drain with no input, and a possible seat 2 asymmetry in the match runner or bot-vs-bot harness.
+
+Registered games sit under the Aim tab (adds 27, 36, 86; 18 games) and the Physics tab (adds 39, 62, 66, 98, 106, 108, 112, 113; 32 games) of the home. The catalog holds all 103 games.

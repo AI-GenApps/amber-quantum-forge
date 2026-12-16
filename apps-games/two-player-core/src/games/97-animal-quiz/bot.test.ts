@@ -8,7 +8,7 @@ import {
   yesCount,
 } from "../2-mystery-faces/deduction";
 import { askAndDone, fresh, makeRng, picked, play } from "./helpers.testkit";
-import { ANIMAL_COUNT, animalQuizBot, animalQuizCore as core, roster } from "./index";
+import { ANIMAL_COUNT, animalQuizBot, core, roster } from "./index";
 
 const levels: readonly BotLevel[] = BOT_LEVELS;
 const all = roster.items.map((_, id) => id);

@@ -19,7 +19,7 @@ export const squareAt = (row: number, column: number): number => {
 };
 
 /** Diagonal directions as [row step, column step]: the first two go up the screen (seat 1's forward). */
-export const DIRECTIONS: readonly (readonly [number, number])[] = [
+const DIRECTIONS: readonly (readonly [number, number])[] = [
   [-1, -1],
   [-1, 1],
   [1, -1],

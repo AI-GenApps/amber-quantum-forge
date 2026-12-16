@@ -41,6 +41,3 @@ export const core: GameCore<TimberState, ChopAction, TimberView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const timberTapCore = core;
-export const timberTapMetadata = metadata;

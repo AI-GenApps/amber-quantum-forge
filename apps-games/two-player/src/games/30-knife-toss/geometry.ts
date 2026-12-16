@@ -72,7 +72,7 @@ export const dotStates = (view: KnifeView, seat: Seat): readonly DotState[] => {
 };
 
 /** Points of a blade as (x, y) offsets in the log's centre frame for a pixel radius and seat angle. */
-export const bladeAnchor = (
+const _bladeAnchor = (
   layout: LogLayout,
   degrees: number,
   depth: number,

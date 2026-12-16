@@ -43,7 +43,7 @@ export type {
 } from "./types";
 
 /** Catalog metadata for game 83. */
-export const metadata = {
+const metadata = {
   id: 83,
   slug: "hot-potato",
   name: "Hot Potato",

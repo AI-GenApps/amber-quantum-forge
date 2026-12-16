@@ -12,7 +12,7 @@ import {
 } from "./constants";
 import type { Frog, Point, Tongue } from "./types";
 
-export const IDLE_TONGUE: Tongue = { phase: "idle", len: 0, hold: 0, scored: false };
+const IDLE_TONGUE: Tongue = { phase: "idle", len: 0, hold: 0, scored: false };
 
 export const clampSlide = (x: number): number => Math.min(SLIDE_MAX, Math.max(SLIDE_MIN, x));
 

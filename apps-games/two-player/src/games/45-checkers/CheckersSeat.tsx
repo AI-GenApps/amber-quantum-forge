@@ -1,7 +1,7 @@
 import {
   type CheckersAction,
   type CheckersView,
-  checkersCore,
+  core as checkersCore,
 } from "@web-games/two-player-core/games/45-checkers";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";

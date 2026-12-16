@@ -44,6 +44,3 @@ export const core: GameCore<CashState, CashAction, CashView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const cashGrabCore = core;
-export const cashGrabMetadata = metadata;

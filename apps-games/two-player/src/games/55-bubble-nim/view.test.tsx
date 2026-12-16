@@ -1,4 +1,4 @@
-import { bubbleNimCore } from "@web-games/two-player-core/games/55-bubble-nim";
+import { core as bubbleNimCore } from "@web-games/two-player-core/games/55-bubble-nim";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, mountApp } from "../../../test/helpers";
@@ -13,7 +13,7 @@ import {
   pendingRun,
   ROWS,
 } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 
 const entry: GameEntry = {
   id: 55,

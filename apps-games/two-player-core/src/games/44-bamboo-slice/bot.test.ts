@@ -5,7 +5,7 @@ import { allCandidates, bambooBot, blurThrow, createBambooBot, scoreThrow } from
 import { BAMBOO_THINK_TICKS, FIELD_W } from "./constants";
 import { makeRng, rowOf, run, startState, swipe } from "./fixtures";
 import { headingOf, swipeFor, throwAgainst } from "./flight";
-import { bambooSliceCore as core } from "./index";
+import { core } from "./index";
 import { fullRow } from "./rules";
 import type { BambooView } from "./types";
 

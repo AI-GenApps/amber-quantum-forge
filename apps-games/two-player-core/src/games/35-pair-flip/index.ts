@@ -7,7 +7,7 @@ export { createPairFlipBot, MEMORY_LEVELS } from "./bot";
 export * from "./types";
 
 /** Memory pairs on a 4 by 5 table. First to 2 round wins, at most 3 rounds; 5 pairs each is a drawn round. */
-export const pairFlipCore: GameCore<PairFlipState, FlipAction, PairFlipView> = {
+const pairFlipCore: GameCore<PairFlipState, FlipAction, PairFlipView> = {
   id: "35-pair-flip",
   kind: "turn",
   match: { pointsToWin: 2, maxRounds: 3 },
@@ -24,7 +24,7 @@ export const pairFlipCore: GameCore<PairFlipState, FlipAction, PairFlipView> = {
   view,
 };
 
-export const pairFlipMeta = {
+const pairFlipMeta = {
   id: 35,
   slug: "pair-flip",
   name: "Pair Flip",

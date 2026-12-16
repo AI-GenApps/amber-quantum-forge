@@ -1,0 +1,1 @@
+tsc: no errors in 86-carrom or 113-blade-toss (other agents' folders may have errors)

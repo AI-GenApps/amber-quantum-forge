@@ -1,9 +1,9 @@
-import { wallDashCore } from "@web-games/two-player-core/games/6-wall-dash";
+import { core as wallDashCore } from "@web-games/two-player-core/games/6-wall-dash";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, mountApp, click as press, settle as rawSettle } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
-import game from "./index";
+import { game } from "./index";
 import {
   ANCHORS,
   anchorAt,

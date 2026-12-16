@@ -2,13 +2,7 @@ import { describe, expect, it } from "vitest";
 import { findHolingShot, startState } from "../8-putt-shot/fixtures";
 import { teeSpot } from "../8-putt-shot/flight";
 import { groundAt } from "../8-putt-shot/side-course";
-import defaultCore, {
-  core,
-  meta,
-  POWER_KICK_CONFIG,
-  POWER_KICK_COURSES,
-  powerKickGolfCore,
-} from "./index";
+import { core, meta, POWER_KICK_CONFIG, POWER_KICK_COURSES } from "./index";
 
 describe("power kick golf: module", () => {
   it("exports its metadata and its core", () => {
@@ -20,8 +14,6 @@ describe("power kick golf: module", () => {
       minTouchPoints: 1,
       hasBot: true,
     });
-    expect(core).toBe(powerKickGolfCore);
-    expect(defaultCore).toBe(powerKickGolfCore);
     expect(core.id).toBe(`${meta.id}-${meta.slug}`);
     expect(core.kind).toBe("realtime");
     expect(core.match).toEqual({ pointsToWin: 1, maxRounds: 1 });

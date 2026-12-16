@@ -33,7 +33,7 @@ export const DRAWINGS: Readonly<Record<string, Drawing>> = {
   duck: water.duck,
 };
 
-export const HABITATS: Readonly<Record<string, Habitat>> = {
+const HABITATS: Readonly<Record<string, Habitat>> = {
   wolf: "snow",
   penguin: "snow",
   bear: "snow",

@@ -2,7 +2,7 @@ import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
 import type { InitContext } from "../../match/types";
 import { PAUSE_STEPS } from "./constants";
-import { tableTennisCore } from "./index";
+import { core as tableTennisCore } from "./index";
 import type { Ball, TennisAction, TennisState } from "./types";
 
 const { createRng } = await import("@web-games/kit");

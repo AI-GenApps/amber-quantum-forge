@@ -9,7 +9,6 @@ export const RUN_SPEED = 150 / STEPS_PER_SECOND;
 /** 120 degrees a second, clockwise on screen. */
 export const TURN_RATE = 120 / STEPS_PER_SECOND;
 /** A mouse stays this far from a wall. */
-export const WALL_MARGIN = MOUSE_RADIUS;
 
 export const CHEESE_RADIUS = 22;
 /** A mouse picks the cheese up when the two bodies touch. */

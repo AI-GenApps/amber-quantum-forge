@@ -1,7 +1,7 @@
 import type { Expression as Sum } from "@web-games/two-player-core/games/56-quick-math";
 
 /** The operator drawn as SVG strokes; the multiplication sign is a drawn "x", never an asterisk. */
-export function OperatorGlyph({ op }: { op: Sum["op"] }) {
+function OperatorGlyph({ op }: { op: Sum["op"] }) {
   return (
     <svg class="qm-op" viewBox="0 0 40 40" aria-hidden="true" data-op={op}>
       {op === "+" && <path d="M20 7V33M7 20H33" />}

@@ -2,13 +2,13 @@ import { otherSeat, type Seat } from "../../match/seats";
 import { BOARDS, LINES, type SuperState, winningCells } from "./rules";
 
 /** Value of owning a small board by its place on the big grid: the centre, then corners, then edges. */
-export const BOARD_WEIGHT: readonly number[] = [20, 15, 20, 15, 30, 15, 20, 15, 20];
-export const OPEN_PAIR_WEIGHT = 40;
-export const SMALL_PAIR_WEIGHT = 3;
+const BOARD_WEIGHT: readonly number[] = [20, 15, 20, 15, 30, 15, 20, 15, 20];
+const OPEN_PAIR_WEIGHT = 40;
+const SMALL_PAIR_WEIGHT = 3;
 /** The seat to move can win the board it is sent to: the sender gave it away. */
-export const GIFT_WEIGHT = 14;
+const GIFT_WEIGHT = 14;
 /** The seat to move may play anywhere because it was sent to a decided board. */
-export const FREE_WEIGHT = 5;
+const FREE_WEIGHT = 5;
 
 const bigPairs = (state: SuperState, seat: Seat): number => {
   const rival = otherSeat(seat);

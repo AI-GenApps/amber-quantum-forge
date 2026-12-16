@@ -11,7 +11,6 @@ export const LEAD_IN_TICKS = 3 * TICKS_PER_SECOND;
 /** A note shows at the far edge this many steps before it must be tapped: 1.6 s. */
 export const SCROLL_TICKS = 96;
 /** The song ends this long after the last note: 1.0 s. */
-export const TAIL_TICKS = TICKS_PER_SECOND;
 /** No lane gets more than this many notes on consecutive beats. */
 export const MAX_RUN = 4;
 
@@ -45,4 +44,4 @@ export const planChart = (rng: Rng): readonly BeatNote[] => {
 
 /** The step the song is over: 1.0 s after the last note. */
 export const songEnd = (chart: readonly BeatNote[]): number =>
-  (chart.at(-1)?.at ?? LEAD_IN_TICKS) + TAIL_TICKS;
+  (chart.at(-1)?.at ?? LEAD_IN_TICKS) + TICKS_PER_SECOND;

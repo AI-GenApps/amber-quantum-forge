@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { BOT_LEVELS, type BotLevel } from "../../bot/types";
 import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import type { Seat } from "../../match/seats";
-import { wobbleStackCore } from "../99-wobble-stack";
+import { core as wobbleStackCore } from "../99-wobble-stack";
 import { AWKWARD, STACK_LEVELS, turnsFor } from "./bot";
 import { HOVER_MAX_X, HOVER_MIN_X } from "./constants";
 import { HULL_IDS } from "./hulls";
-import { createStackBot, critterStackCore } from "./index";
+import { createStackBot, core as critterStackCore } from "./index";
 import { dropAndSettle, freshState, input, makeRng, step } from "./test-helpers";
 import type { StackAction, StackState } from "./types";
 

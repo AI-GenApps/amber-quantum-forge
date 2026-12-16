@@ -39,6 +39,3 @@ export const core: GameCore<QuickState, QuickAction, QuickView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const quickShotCore = core;
-export const quickShotMetadata = metadata;

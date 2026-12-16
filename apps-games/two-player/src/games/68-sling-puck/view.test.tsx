@@ -6,7 +6,7 @@ import {
   PULL_MIN,
   type SlingAction,
   type SlingView,
-  slingPuckCore,
+  core as slingPuckCore,
   view as viewOf,
 } from "@web-games/two-player-core/games/68-sling-puck";
 import { render } from "preact";
@@ -15,7 +15,7 @@ import { type Harness, game as makeEntry, mountApp, settle } from "../../../test
 import type { SeatProps } from "../../catalog";
 import { createFeel } from "../../feel";
 import { boxOf, GRAB_RADIUS, puckAt, pullBetween, rinkToSeat, seatToRink } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 import { SlingSeat } from "./SlingSeat";
 
 let app: Harness | null = null;

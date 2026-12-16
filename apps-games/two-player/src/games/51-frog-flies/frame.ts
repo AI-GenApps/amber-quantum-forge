@@ -17,7 +17,7 @@ export const TAP_MS = 180;
 export const TAP_PX = 8;
 
 /** Pixels at the top of a seat's region kept free for the score strip. */
-export const HUD_PX = 50;
+const HUD_PX = 50;
 
 export interface Frame {
   /** Pixels per meadow unit. */

@@ -1,4 +1,4 @@
-import { knifeTossCore } from "@web-games/two-player-core/games/30-knife-toss";
+import { core as knifeTossCore } from "@web-games/two-player-core/games/30-knife-toss";
 import { defineGame } from "../../catalog";
 import { KnifeSeat } from "./KnifeSeat";
 
@@ -6,4 +6,3 @@ import { KnifeSeat } from "./KnifeSeat";
 export const game = defineGame({ core: knifeTossCore, Seat: KnifeSeat });
 
 export { KnifeSeat as Seat };
-export default game;

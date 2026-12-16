@@ -24,6 +24,3 @@ export const core: GameCore<ReversiState, ReversiAction, ReversiView> = {
   bot: reversiBot,
   botThinkTicks: { 1: 36, 2: 48, 3: 60 },
 };
-
-export const reversiCore = core;
-export const reversiMetadata = metadata;

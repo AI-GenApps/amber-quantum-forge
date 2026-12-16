@@ -41,6 +41,3 @@ export const core: GameCore<RoadState, SteerAction, RoadView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const roadDodgeCore = core;
-export const roadDodgeMetadata = metadata;

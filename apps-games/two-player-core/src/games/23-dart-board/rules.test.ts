@@ -23,7 +23,7 @@ import {
   thrower,
   wait,
 } from "./helpers.testkit";
-import { core, isLegalDart, metadata, sightNow } from "./index";
+import { core, isLegalDart, meta as metadata, sightNow } from "./index";
 import {
   decideRound,
   decideSudden,

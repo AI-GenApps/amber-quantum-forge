@@ -11,7 +11,7 @@ const EDGE = 16;
 const OFF_W = 26;
 const BAR_W = 52;
 /** A press snaps to the nearest candidate within this many pixels. */
-export const SNAP = 28;
+const SNAP = 28;
 
 export interface Box {
   readonly x: number;
@@ -66,7 +66,8 @@ export const relOf = (seat: Seat, index: number): number =>
   seat === "p1" ? index : POINT_COUNT - 1 - index;
 
 /** The core index of a seat-relative point; the mapping is its own inverse. */
-export const absOf = relOf;
+export const absOf = (...args: Parameters<typeof relOf>): ReturnType<typeof relOf> =>
+  relOf(...args);
 
 export type Side = "left" | "right";
 
@@ -74,7 +75,7 @@ export type Side = "left" | "right";
 export const cellOfRel = (rel: number): { side: Side; row: number } =>
   rel >= 12 ? { side: "left", row: rel - 12 } : { side: "right", row: 11 - rel };
 
-export const columnX = (layout: BgLayout, side: Side): number =>
+const columnX = (layout: BgLayout, side: Side): number =>
   layout.boardLeft + (side === "left" ? 0 : layout.colW + BAR_W);
 
 /** The row of a point (a wedge's bounding box), seen from `seat`. */

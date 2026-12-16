@@ -10,7 +10,7 @@ import { type Harness, mountApp, settle } from "../../../test/helpers";
 import type { GameEntry, SeatProps } from "../../catalog";
 import { AnimalArt, DRAWINGS, habitatOf } from "./AnimalArt";
 import { AnimalSeat, faceOf, statusText } from "./AnimalSeat";
-import game from "./index";
+import { game } from "./index";
 import { aqLayout, CARDS, cardOrigin, positionAt, sheetOrigin } from "./layout";
 
 const entry: GameEntry = {

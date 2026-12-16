@@ -27,6 +27,3 @@ export const core: GameCore<ChessState, ChessAction, ChessView> = {
   // chess-core positions are mutable, so a seat never gets the stored one.
   view: (state, seat) => ({ ...state, position: clonePosition(state.position), you: seat }),
 };
-
-export const chessCore = core;
-export const chessMetadata = metadata;

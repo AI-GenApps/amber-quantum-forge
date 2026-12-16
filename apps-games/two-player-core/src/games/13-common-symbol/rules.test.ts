@@ -10,7 +10,14 @@ import {
   win,
   wrongFor,
 } from "./helpers.testkit";
-import { core, DEAL_TICKS, LOCKOUT_TICKS, metadata, POINTS_TO_WIN, RESULT_TICKS } from "./index";
+import {
+  core,
+  DEAL_TICKS,
+  LOCKOUT_TICKS,
+  meta as metadata,
+  POINTS_TO_WIN,
+  RESULT_TICKS,
+} from "./index";
 
 describe("13 common symbol: setup", () => {
   it("opens deal 1 for both seats with no points", () => {

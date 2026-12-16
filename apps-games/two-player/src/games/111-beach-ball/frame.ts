@@ -11,10 +11,10 @@ export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 /** Pixels of finger drag that mean full speed, as the rules say. */
 export const STICK_RADIUS = 36;
 /** A tap is a touch shorter than this (ms) that travels less than `TAP_TRAVEL` pixels. */
-export const TAP_MS = 180;
-export const TAP_TRAVEL = 8;
+const TAP_MS = 180;
+const TAP_TRAVEL = 8;
 /** Goals that win the match. */
-export const GOALS_TO_WIN = 3;
+const GOALS_TO_WIN = 3;
 
 export interface PoolFrame {
   /** Pixels per pool unit. */

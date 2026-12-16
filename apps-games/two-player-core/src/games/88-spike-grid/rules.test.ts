@@ -10,7 +10,7 @@ import {
 } from "./constants";
 import { flipTile } from "./floor";
 import { col, floor, fresh, hop, makeRng, row, standing, wait, waveOn } from "./helpers.testkit";
-import { core, metadata } from "./index";
+import { core, meta as metadata } from "./index";
 import type { SpikeState } from "./types";
 
 const withWave = (state: SpikeState, ...waves: ReturnType<typeof waveOn>[]): SpikeState => ({

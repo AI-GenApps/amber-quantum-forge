@@ -8,7 +8,7 @@ import { legalActions } from "./rules";
 import { createWallDashModel, WALLS_KEPT, type WallDashView } from "./search";
 import type { WallDashAction } from "./types";
 
-export interface WallDashLevel {
+interface WallDashLevel {
   /** Deepest search in plies; 0 means no search (easy). */
   readonly depth: number;
   /** Positions searched per decision. */
@@ -37,8 +37,8 @@ const settingOf = (level: 2 | 3) => ({
 });
 
 /** Easy: steps along its shortest route this often, else a wall near the rival's route. */
-export const EASY_STEP_CHANCE = 0.65;
-export const EASY_WALL_CHANCE = 0.15;
+const EASY_STEP_CHANCE = 0.65;
+const EASY_WALL_CHANCE = 0.15;
 
 /** The pawn move that leaves the shortest route; ties go to the bot's rng. */
 const stepAlongRoute = (view: WallDashView, rng: Rng): WallDashAction | null => {

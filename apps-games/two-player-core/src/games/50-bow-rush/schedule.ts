@@ -2,7 +2,7 @@ import { LANE_WIDTH, ROWS } from "./constants";
 import type { Disc } from "./types";
 
 /** A float in [0, 1) from a seed and three counters: the same inputs always give the same value. */
-export const unit = (seed: number, a: number, b: number, c: number): number => {
+const unit = (seed: number, a: number, b: number, c: number): number => {
   let h = (seed ^ 0x9e3779b9) >>> 0;
   for (const part of [a, b, c]) {
     h = Math.imul(h ^ (part + 0x7f4a7c15), 0x85ebca6b) >>> 0;

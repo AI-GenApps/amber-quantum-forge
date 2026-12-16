@@ -3,7 +3,7 @@ import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import { createCastleBot } from "./bot";
 import { makeRng } from "./fixtures";
-import { castleSmashCore as core } from "./index";
+import { core } from "./index";
 
 describe("castle smash: bot vs bot", () => {
   for (const [p1, p2] of [

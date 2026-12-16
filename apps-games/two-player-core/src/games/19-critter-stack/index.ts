@@ -18,9 +18,9 @@ export const critterStackConfig: StackConfig = {
 };
 
 /** Critter Stack: take turns dropping pieces on a narrow platform; send one off and you lose. */
-export const critterStackCore = createStackCore(critterStackConfig);
+const critterStackCore = createStackCore(critterStackConfig);
 
-export const critterStackMeta = {
+const critterStackMeta = {
   id: 19,
   slug: "critter-stack",
   name: "Critter Stack",

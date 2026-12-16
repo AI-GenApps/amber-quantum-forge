@@ -4,7 +4,7 @@ import { assertBotReport, runBotMatches, summariseReport } from "../../harness";
 import { createMatchRunner } from "../../match/runner";
 import {
   createStackBot,
-  critterStackCore,
+  core as critterStackCore,
   hullAt,
   PIECE_CAP,
   STACK_LEVELS,
@@ -18,7 +18,13 @@ import {
   step,
   stepUntil,
 } from "../19-critter-stack/test-helpers";
-import { core, meta, wobbleStackConfig, wobbleStackCore, wobbleStackMeta } from "./index";
+import {
+  core,
+  meta,
+  wobbleStackConfig,
+  core as wobbleStackCore,
+  meta as wobbleStackMeta,
+} from "./index";
 
 /** Fifty matches are quick alone but slow on a loaded machine, so the limit is generous. */
 const SIM_TIMEOUT = 300_000;

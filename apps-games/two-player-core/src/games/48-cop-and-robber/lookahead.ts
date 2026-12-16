@@ -38,7 +38,7 @@ export const LOOK: LevelTable<Look> = {
 };
 
 /** Late in a leg the hard robber banks risky coins: this many steps from the end. */
-export const RISKY_FROM = 300;
+const RISKY_FROM = 300;
 
 const unit = (from: Vec, to: Vec): Vec => {
   const d = distance(from, to);

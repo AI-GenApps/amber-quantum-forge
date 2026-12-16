@@ -1,7 +1,7 @@
 import type { IceView } from "@web-games/two-player-core/games/63-cracking-ice";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
-import game from "./index";
+import { game } from "./index";
 import {
   captionFor,
   crackProgress,

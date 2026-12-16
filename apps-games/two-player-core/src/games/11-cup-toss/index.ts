@@ -49,6 +49,3 @@ export const core: GameCore<CupState, CupAction, CupView> = {
   score: scoreCup,
   view: viewCup,
 };
-
-export const cupTossCore = core;
-export const cupTossMetadata = metadata;

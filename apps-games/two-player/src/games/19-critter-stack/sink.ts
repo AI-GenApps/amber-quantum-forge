@@ -3,8 +3,8 @@ import type { StackAction } from "@web-games/two-player-core/games/19-critter-st
 import { slideTarget } from "./frame";
 
 /** A touch shorter than this and shorter than TAP_PX of travel turns the piece. */
-export const TAP_MS = 180;
-export const TAP_PX = 8;
+const TAP_MS = 180;
+const TAP_PX = 8;
 
 /**
  * One finger drives the hovering piece: a drag slides it (the finger's x across the region maps to

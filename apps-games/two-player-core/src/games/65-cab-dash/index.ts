@@ -32,6 +32,3 @@ export const core: GameCore<CabState, CabAction, CabView> = {
   score: scoreOf,
   view: viewOf,
 };
-
-export const cabDashCore = core;
-export const cabDashMetadata = metadata;

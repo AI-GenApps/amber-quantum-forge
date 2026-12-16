@@ -5,7 +5,7 @@ import { type Harness, mountApp, settle } from "../../../test/helpers";
 import type { GameEntry } from "../../catalog";
 import { ChaseSeat } from "./ChaseSeat";
 import { BOARD, ringCell, ringCells } from "./geometry";
-import game from "./index";
+import { game } from "./index";
 import { AUTO_PLAY_MS } from "./useChaseTurn";
 
 const entry: GameEntry = {

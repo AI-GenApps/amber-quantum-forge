@@ -1,4 +1,4 @@
-import { iceWaddleCore } from "@web-games/two-player-core/games/115-ice-waddle";
+import { core as iceWaddleCore } from "@web-games/two-player-core/games/115-ice-waddle";
 import { defineGame } from "../../catalog";
 import { IceSeat } from "./IceSeat";
 
@@ -8,4 +8,3 @@ import { IceSeat } from "./IceSeat";
  */
 export const game = defineGame({ core: iceWaddleCore, Seat: IceSeat });
 export { IceSeat as Seat };
-export default game;

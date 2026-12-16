@@ -17,7 +17,7 @@ export const MINI_CX = 328;
 export const MINI_FOUL_Y = 264;
 
 /** Lane units the ball moves for one picture point of finger travel along the foul line. */
-export const PLACE_GAIN = 1 / 6;
+const PLACE_GAIN = 1 / 6;
 
 export interface Box {
   readonly width: number;

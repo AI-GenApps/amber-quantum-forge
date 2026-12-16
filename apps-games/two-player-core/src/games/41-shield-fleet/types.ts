@@ -1,7 +1,7 @@
 import type { PerSeat, Seat } from "../../match/seats";
 
 /** `slide`: the shield's target x in the seat's own frame (the core clamps it to the sea). */
-export interface SlideAction {
+interface SlideAction {
   readonly type: "slide";
   readonly x: number;
 }
@@ -32,7 +32,7 @@ export interface Boat {
   readonly fireAt: number;
 }
 
-export type ShotEventKind = "block" | "hit" | "fire";
+type ShotEventKind = "block" | "hit" | "fire";
 
 /** What happened in the latest step, for sound and splashes. `seat` is the seat it happened to (the defender), or the shooter for `fire`. */
 export interface ShotEvent {

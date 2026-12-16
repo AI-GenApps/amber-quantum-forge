@@ -63,7 +63,7 @@ const knownPair = (memory: Map<number, number>): number | null => {
   return null;
 };
 
-export const choose = (view: PairFlipView, rng: Rng, level: BotLevel): number => {
+const choose = (view: PairFlipView, rng: Rng, level: BotLevel): number => {
   const memory = recall(view, level);
   const options = faceDown(view);
   if (view.first !== null) {

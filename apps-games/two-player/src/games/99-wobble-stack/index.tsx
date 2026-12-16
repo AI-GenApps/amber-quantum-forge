@@ -1,4 +1,4 @@
-import { wobbleStackCore } from "@web-games/two-player-core/games/99-wobble-stack";
+import { core as wobbleStackCore } from "@web-games/two-player-core/games/99-wobble-stack";
 import { defineGame } from "../../catalog";
 import { WobbleSeat } from "./WobbleSeat";
 
@@ -6,4 +6,3 @@ import { WobbleSeat } from "./WobbleSeat";
 export const game = defineGame({ core: wobbleStackCore, Seat: WobbleSeat });
 
 export { WobbleSeat } from "./WobbleSeat";
-export default game;

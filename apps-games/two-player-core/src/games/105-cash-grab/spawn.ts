@@ -15,7 +15,7 @@ import {
 import type { CashEvent, CashState, Loot, LootKind } from "./types";
 
 /** Steps until the next piece: 0.9 s give or take 0.25 s. */
-export const spawnGap = (rng: Rng): number => SPAWN_STEPS + rng.range(-SPAWN_JITTER, SPAWN_JITTER);
+const spawnGap = (rng: Rng): number => SPAWN_STEPS + rng.range(-SPAWN_JITTER, SPAWN_JITTER);
 
 export const firstSpawn = (rng: Rng): number => FIRST_SPAWN + rng.range(0, SPAWN_JITTER);
 

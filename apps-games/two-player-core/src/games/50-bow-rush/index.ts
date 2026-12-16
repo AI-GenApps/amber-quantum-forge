@@ -11,7 +11,7 @@ export { predictX } from "./schedule";
 export * from "./types";
 
 /** Catalog metadata for game 50. */
-export const metadata = {
+const metadata = {
   id: 50,
   slug: "bow-rush",
   name: "Bow Rush",
@@ -21,7 +21,7 @@ export const metadata = {
 } as const;
 
 /** Real-time draw-and-release race: the first seat to 70 targets wins the one round. */
-export const bowRushCore: GameCore<BowState, BowAction, BowView> = {
+const bowRushCore: GameCore<BowState, BowAction, BowView> = {
   id: "50-bow-rush",
   kind: "realtime",
   match: { pointsToWin: 1, maxRounds: 1 },
@@ -38,4 +38,4 @@ export const bowRushCore: GameCore<BowState, BowAction, BowView> = {
 
 export const core = bowRushCore;
 export const meta = metadata;
-export const bowRushMetadata = metadata;
+const _bowRushMetadata = metadata;

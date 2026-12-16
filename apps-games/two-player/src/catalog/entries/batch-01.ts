@@ -122,7 +122,7 @@ export const BATCH_1: readonly GameEntry[] = [
   {
     id: 25,
     slug: "cannon-duel",
-    name: "Cannon Duel",
+    name: "Cliff Cannons",
     archetype: "AS",
     minTouchPoints: 1,
     hasBot: true,

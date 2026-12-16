@@ -19,7 +19,7 @@ const rollOf = (view: ShutView): number | null =>
   view.dice === null ? null : view.dice[0] + view.dice[1];
 
 /** The line above the rails; it says whose go it is and what to do. */
-export const statusText = (props: Props, held: boolean): string => {
+const statusText = (props: Props, held: boolean): string => {
   const { seat, view, phase, isBot, mode } = props;
   const rival = sideName(mode, seat === "p1" ? "p2" : "p1");
   if (view.winner !== null) {

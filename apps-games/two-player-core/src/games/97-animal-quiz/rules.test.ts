@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Seat } from "../../match/seats";
 import type { DeductionAction } from "../2-mystery-faces/deduction";
 import { askAndDone, fresh, makeRng, picked, play } from "./helpers.testkit";
-import { animalQuizCore as core, metadata, ROSTER } from "./index";
+import { core, meta as metadata, ROSTER } from "./index";
 
 const FOX = 0;
 const OWL = 19;

@@ -48,7 +48,6 @@ export const meta = {
   minTouchPoints: 2,
   hasBot: true,
 } as const;
-export const metadata = meta;
 
 /** A fresh core with its own bot, so two seats (or two tests) never share a timer. */
 export const createTriMatchCore = (): TriCore => ({
@@ -68,4 +67,3 @@ export const createTriMatchCore = (): TriCore => ({
 });
 
 export const core = createTriMatchCore();
-export const triMatchCore = core;

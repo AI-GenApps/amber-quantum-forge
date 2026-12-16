@@ -1,5 +1,5 @@
 import { createRng } from "@web-games/kit";
-import { toppingMemoryCore } from "@web-games/two-player-core/games/81-topping-memory";
+import { core as toppingMemoryCore } from "@web-games/two-player-core/games/81-topping-memory";
 import { createMatchRunner } from "@web-games/two-player-core/match";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";

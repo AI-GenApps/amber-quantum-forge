@@ -81,4 +81,4 @@ export const pullBetween = (puck: Point, finger: Point): { dx: number; dy: numbe
   dy: finger.y - puck.y,
 });
 
-export const RINK = { width: WIDTH, height: HEIGHT } as const;
+const _RINK = { width: WIDTH, height: HEIGHT } as const;

@@ -12,7 +12,7 @@ import {
 } from "./constants";
 import type { Ball } from "./types";
 
-export const STEP_SECONDS = 1 / 60;
+const STEP_SECONDS = 1 / 60;
 const SPIN_KEEP_PER_STEP = SPIN_KEEP_PER_SECOND ** STEP_SECONDS;
 const TURN_PER_SPIN_STEP = (SPIN_TURN_DEGREES * Math.PI * STEP_SECONDS) / 180;
 

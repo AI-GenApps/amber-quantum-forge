@@ -30,7 +30,7 @@ import {
   simulateThrow,
   splashDamage,
 } from "./flight";
-import { snowFightCore as core, meta } from "./index";
+import { core, meta } from "./index";
 import { apply } from "./rules";
 import { frameFor, moundHeight, rivalBase, surfaceY, xForSeat } from "./terrain";
 import type { SnowState } from "./types";

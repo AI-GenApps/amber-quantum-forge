@@ -30,7 +30,7 @@ import {
   swipeFor,
   throwAgainst,
 } from "./flight";
-import { bambooSliceCore as core, meta } from "./index";
+import { core, meta } from "./index";
 import { fullRow, standing, targetsOf } from "./rules";
 import type { BambooAction } from "./types";
 

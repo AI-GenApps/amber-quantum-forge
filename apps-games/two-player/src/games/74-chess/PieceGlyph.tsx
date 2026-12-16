@@ -3,11 +3,10 @@ import type { Seat } from "@web-games/two-player-core";
 import { PIECE_SHAPES } from "./pieces/shapes";
 
 /** Piece paint per seat: coral for Red, blue for Blue, each with a dark outline for the squares. */
-export const PIECE_PAINT: Readonly<Record<Seat, { fill: string; stroke: string; accent: string }>> =
-  {
-    p1: { fill: "#ff6b57", stroke: "#4a160d", accent: "#ffd0c6" },
-    p2: { fill: "#4f9dff", stroke: "#0c2b55", accent: "#cfe4ff" },
-  };
+const PIECE_PAINT: Readonly<Record<Seat, { fill: string; stroke: string; accent: string }>> = {
+  p1: { fill: "#ff6b57", stroke: "#4a160d", accent: "#ffd0c6" },
+  p2: { fill: "#4f9dff", stroke: "#0c2b55", accent: "#cfe4ff" },
+};
 
 export interface PieceGlyphProps {
   /** Piece type in chess-core numbering: 1 pawn to 6 king. */

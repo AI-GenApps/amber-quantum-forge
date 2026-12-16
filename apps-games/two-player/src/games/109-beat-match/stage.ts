@@ -8,12 +8,12 @@ import {
 } from "@web-games/two-player-core/games/109-beat-match";
 
 /** Height of the band at the top of the seat that holds the score and the song bar. */
-export const HUD_HEIGHT = 46;
+const HUD_HEIGHT = 46;
 /** Pads are at least this many points wide and tall (the rules ask for 120). */
-export const PAD_MIN = 120;
+const PAD_MIN = 120;
 /** Steps a pad flash and the judgement word stay lit. */
-export const FLASH_TICKS = 16;
-export const WORD_TICKS = 34;
+const FLASH_TICKS = 16;
+const WORD_TICKS = 34;
 const EDGE = 12;
 const GAP = 10;
 
@@ -78,7 +78,7 @@ export const padTone = (locked: number, flash: Flash | null, tick: number): PadT
   return BAD.has(flash.judgement) ? "bad" : "good";
 };
 
-export const WORDS: Readonly<Record<Judgement, string>> = {
+const WORDS: Readonly<Record<Judgement, string>> = {
   perfect: "Perfect",
   good: "Good",
   early: "Early",

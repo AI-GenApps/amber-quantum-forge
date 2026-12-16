@@ -24,6 +24,3 @@ export const core: GameCore<DotsState, DotsAction, DotsView> = {
   bot: dotsBot,
   botThinkTicks: { 1: 30, 2: 42, 3: 54 },
 };
-
-export const dotsAndBoxesCore = core;
-export const dotsAndBoxesMetadata = metadata;

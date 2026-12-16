@@ -50,6 +50,3 @@ export const core: GameCore<HammerState, HammerAction, HammerView> = {
   score: (state) => state.totals,
   view,
 };
-
-export const hammerStrikeCore = core;
-export const hammerStrikeMetadata = metadata;

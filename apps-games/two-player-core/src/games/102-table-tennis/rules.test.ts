@@ -16,7 +16,7 @@ import {
   TABLE_WIDTH,
   TARGET_POINTS,
 } from "./constants";
-import { clampRacket, tableTennisCore, tableTennisMeta } from "./index";
+import { clampRacket, core as tableTennisCore, meta as tableTennisMeta } from "./index";
 import { freshState, input, makeRng, rally, served, step } from "./test-helpers";
 import type { TennisState } from "./types";
 

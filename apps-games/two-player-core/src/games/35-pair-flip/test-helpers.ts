@@ -1,7 +1,7 @@
 import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
 import type { InitContext } from "../../match/types";
-import { pairFlipCore } from "./index";
+import { core as pairFlipCore } from "./index";
 import type { PairFlipState } from "./types";
 
 const { createRng } = await import("@web-games/kit");

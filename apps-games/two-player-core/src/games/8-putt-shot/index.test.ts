@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import defaultCore, { core, meta, PUTT_SHOT_CONFIG, puttShotCore } from "./index";
+import { core, meta, PUTT_SHOT_CONFIG } from "./index";
 
 describe("putt shot: module", () => {
   it("exports its metadata and its core", () => {
@@ -11,8 +11,6 @@ describe("putt shot: module", () => {
       minTouchPoints: 1,
       hasBot: true,
     });
-    expect(core).toBe(puttShotCore);
-    expect(defaultCore).toBe(puttShotCore);
     expect(core.id).toBe(`${meta.id}-${meta.slug}`);
     expect(core.bot !== undefined).toBe(meta.hasBot);
   });

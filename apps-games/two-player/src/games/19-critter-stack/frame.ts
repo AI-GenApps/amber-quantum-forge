@@ -13,7 +13,7 @@ export const HEADROOM = 24;
 export const BASE_TOP = 28;
 export const TOP_STEP = 12;
 /** Share of a seat's height kept for the DROP bar under the picture. */
-export const BAR_FRACTION = 0.17;
+const BAR_FRACTION = 0.17;
 /** The slide mapping: the finger's x across the whole region covers these world x values. */
 export const SLIDE_MIN = 20;
 export const SLIDE_MAX = 100;

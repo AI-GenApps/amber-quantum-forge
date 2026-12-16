@@ -16,14 +16,14 @@ export { view } from "./view";
 export const meta = {
   id: 25,
   slug: "cannon-duel",
-  name: "Cannon Duel",
+  name: "Cliff Cannons",
   arch: "AS",
   minTouchPoints: 1,
   hasBot: true,
 } as const;
 
 /** Realtime because the timing bars run on steps; `actor` is the seat whose turn it is. */
-export const cannonDuelCore: GameCore<CannonState, CannonAction, CannonView> = {
+const cannonDuelCore: GameCore<CannonState, CannonAction, CannonView> = {
   id: "25-cannon-duel",
   kind: "realtime",
   match: MATCH,
@@ -43,4 +43,3 @@ export const cannonDuelCore: GameCore<CannonState, CannonAction, CannonView> = {
 };
 
 export const core = cannonDuelCore;
-export default cannonDuelCore;
