@@ -22,6 +22,18 @@ const sdkScript = (portal: PortalId): Plugin => ({
   },
 });
 
+/** No text selection, magnifier or context menu on a long press: Playgama and CrazyGames both ask for it on mobile. */
+const noSelection = (): Plugin => ({
+  name: "glimmerhorn-portal-no-selection",
+  transformIndexHtml: () => [
+    {
+      tag: "style",
+      children: "body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}",
+      injectTo: "head",
+    },
+  ],
+});
+
 const playgamaConfig = (): Plugin => ({
   name: "glimmerhorn-playgama-config",
   generateBundle() {
@@ -52,6 +64,10 @@ export const portalViteConfig = (
         { find: "@capacitor-firebase/authentication", replacement: stub },
       ],
     },
-    plugins: [sdkScript(portal), ...(portal === "playgama" ? [playgamaConfig()] : [])],
+    plugins: [
+      sdkScript(portal),
+      noSelection(),
+      ...(portal === "playgama" ? [playgamaConfig()] : []),
+    ],
   };
 };

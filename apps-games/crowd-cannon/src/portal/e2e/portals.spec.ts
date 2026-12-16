@@ -176,6 +176,10 @@ test.describe("each portal ZIP in an iframe", () => {
         }
         await expect(frame.locator("[data-screen='home']")).toBeVisible();
         await page.screenshot({ path: join(EVIDENCE, `${portal}-home.png`) });
+        // A long press must not select text or open a magnifier (Playgama and CrazyGames mobile rules).
+        expect(
+          await view.gameFrame().evaluate(() => getComputedStyle(document.body).userSelect),
+        ).toBe("none");
 
         const events = await view.log();
         const named = (prefixes: readonly string[]): string[] =>
