@@ -13,6 +13,7 @@ import {
 import { matchViewToWire } from "./wire";
 
 const ENVIRONMENT: LudoEnvironment = "debug";
+const SECRET = "test-padding-secret";
 
 /**
  * The path literal shared with the Flutter client test and the rules tests
@@ -92,7 +93,7 @@ function fixtureView(matchId: string): LudoMatchView {
 describe("FirestoreMatchViewPublisher", () => {
   it("writes to games/{appId}/environments/{environment}/matches/{matchId}", async () => {
     const client = new FakeFirestoreClient();
-    const publisher = new FirestoreMatchViewPublisher(client);
+    const publisher = new FirestoreMatchViewPublisher(client, SECRET);
     const view = fixtureView("match-1");
 
     await publisher.publish("ludo", ENVIRONMENT, "match-1", view);
@@ -105,7 +106,7 @@ describe("FirestoreMatchViewPublisher", () => {
 
   it("writes the exact wire payload shape a client would read back", async () => {
     const client = new FakeFirestoreClient();
-    const publisher = new FirestoreMatchViewPublisher(client);
+    const publisher = new FirestoreMatchViewPublisher(client, SECRET);
     const view = fixtureView("match-2");
 
     await publisher.publish("ludo", ENVIRONMENT, "match-2", view);
@@ -118,7 +119,7 @@ describe("FirestoreMatchViewPublisher", () => {
 
   it("overwrites the same document on a second publish for the same match", async () => {
     const client = new FakeFirestoreClient();
-    const publisher = new FirestoreMatchViewPublisher(client);
+    const publisher = new FirestoreMatchViewPublisher(client, SECRET);
 
     await publisher.publish("ludo", ENVIRONMENT, "match-3", fixtureView("match-3"));
     await publisher.publish("ludo", ENVIRONMENT, "match-3", {
@@ -133,7 +134,7 @@ describe("FirestoreMatchViewPublisher", () => {
 
   it("scopes the collection path per environment", async () => {
     const client = new FakeFirestoreClient();
-    const publisher = new FirestoreMatchViewPublisher(client);
+    const publisher = new FirestoreMatchViewPublisher(client, SECRET);
 
     await publisher.publish("ludo", "staging", "match-4", fixtureView("match-4"));
 
@@ -193,7 +194,7 @@ describe("playerSubjects", () => {
 
   it("publishes the field named in the pinned contract", async () => {
     const client = new FakeFirestoreClient();
-    await new FirestoreMatchViewPublisher(client).publish(
+    await new FirestoreMatchViewPublisher(client, SECRET).publish(
       "ludo",
       ENVIRONMENT,
       "match-5",
@@ -206,24 +207,48 @@ describe("playerSubjects", () => {
   });
 
   it("pads the list to the seat count so its length never reveals a bot seat", () => {
-    const vsBot = ludoMatchPlayerAcl(viewWithSubjects(["uid-a", "bot:1b9d6bcd"]));
-    const vsHuman = ludoMatchPlayerAcl(viewWithSubjects(["uid-a", "uid-b"]));
+    const vsBot = ludoMatchPlayerAcl(viewWithSubjects(["uid-a", "bot:1b9d6bcd"]), SECRET);
+    const vsHuman = ludoMatchPlayerAcl(viewWithSubjects(["uid-a", "uid-b"]), SECRET);
     expect(vsBot).toHaveLength(2);
     expect(vsHuman).toHaveLength(2);
     expect(vsBot).toContain("uid-a");
-    expect(vsBot.filter((entry) => entry !== "uid-a")[0]).toMatch(/^pad_[0-9a-f]{28}$/);
-    expect(vsBot.join(" ")).not.toMatch(/bot:|seat_/);
+    expect(vsBot.join(" ")).not.toMatch(/bot:|seat_|pad/);
   });
 
-  it("uses fresh padding tokens on every call", () => {
+  it("gives a stand-in the same shape as a real Firebase uid, with no prefix", () => {
+    const realUid = "Zk3Qw9xLmN2pR7sT4vY8bC1dFgH5";
+    const acl = ludoMatchPlayerAcl(viewWithSubjects([realUid, "bot:x", "", "uid-b"]), SECRET);
+    const standIns = acl.filter((entry) => entry !== realUid && entry !== "uid-b");
+    expect(standIns).toHaveLength(2);
+    for (const entry of standIns) expect(entry).toMatch(/^[0-9A-Za-z]{28}$/);
+    expect(realUid).toMatch(/^[0-9A-Za-z]{28}$/);
+    expect(new Set(acl).size).toBe(4);
+  });
+
+  it("writes the same list on every publish of the same view", () => {
     const view = viewWithSubjects(["uid-a", "bot:x"]);
-    const pad = (acl: string[]) => acl.find((entry) => entry !== "uid-a");
-    expect(pad(ludoMatchPlayerAcl(view))).not.toBe(pad(ludoMatchPlayerAcl(view)));
+    expect(ludoMatchPlayerAcl(view, SECRET)).toEqual(ludoMatchPlayerAcl(view, SECRET));
+    expect(ludoMatchPlayerAcl(view, SECRET)).toEqual(
+      ludoMatchPlayerAcl({ ...view, publishedAt: "later" }, SECRET),
+    );
+  });
+
+  it("derives stand-ins from the match, the seat and the secret", () => {
+    const view = viewWithSubjects(["uid-a", "bot:x"]);
+    const other = { ...view, matchId: "match-other" };
+    expect(ludoMatchPlayerAcl(other, SECRET)).not.toEqual(ludoMatchPlayerAcl(view, SECRET));
+    expect(ludoMatchPlayerAcl(view, "another-secret")).not.toEqual(
+      ludoMatchPlayerAcl(view, SECRET),
+    );
+  });
+
+  it("refuses an empty padding secret", () => {
+    expect(() => ludoMatchPlayerAcl(viewWithSubjects(["uid-a"]), "")).toThrow(/secret/);
   });
 
   it("publishes only the wire view plus playerSubjects, nothing hidden", async () => {
     const client = new FakeFirestoreClient();
-    await new FirestoreMatchViewPublisher(client).publish(
+    await new FirestoreMatchViewPublisher(client, SECRET).publish(
       "ludo",
       ENVIRONMENT,
       "match-5",

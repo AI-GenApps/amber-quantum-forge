@@ -16,7 +16,7 @@ import type { LudoCoinTableTier } from "./economy-config";
 import type { LudoEconomyStore } from "./economy-store";
 import { asLudoError, LudoError } from "./errors";
 import type { LudoRouteDependencies } from "./routes-types";
-import { seatAvatarId, seatDisplayName, seatPublicId } from "./seat-identity";
+import { rosterPersonas, seatPublicId } from "./seat-identity";
 import { type LudoMatchRow, type LudoStore, ludoSeatedMatchesScope } from "./store";
 import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
 
@@ -67,6 +67,7 @@ export async function listActiveMatches(
         const players = state.players
           .filter((p) => p.matchId === row.matchId)
           .sort((a, b) => a.seat - b.seat);
+        const personas = rosterPersonas(players);
         const own = players.find((p) => p.subject === subject);
         if (!own || own.missCount >= LUDO_FORFEIT_MISS_THRESHOLD) continue;
         result.push({
@@ -79,8 +80,8 @@ export async function listActiveMatches(
           seats: players.map((p) => ({
             seat: p.seat,
             seatId: seatPublicId(row.matchId, p.seat),
-            displayName: seatDisplayName(p),
-            avatarId: seatAvatarId(p),
+            displayName: personas.get(p.seat)?.name ?? null,
+            avatarId: personas.get(p.seat)?.avatarId ?? null,
             forfeited: p.missCount >= LUDO_FORFEIT_MISS_THRESHOLD,
           })),
           coinTier: null,

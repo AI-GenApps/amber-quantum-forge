@@ -6,6 +6,7 @@ import {
   createTicket,
   expireTicket,
   getTicket,
+  getTicketByIdempotencyKey,
   LUDO_MATCHMAKING_LOCK,
   sweepMatchmaking,
 } from "./matchmaking-service";
@@ -130,6 +131,33 @@ describe("ticket expiry", () => {
     expect(replay.idempotent).toBe(true);
     expect(replay.ticket.status).toBe("expired");
     expect(store.telemetry.named("ticket_expired")).toHaveLength(1);
+  });
+
+  it("a new search with a new key supersedes an overdue ticket instead of returning it", async () => {
+    const store = new InMemoryLudoStore();
+    const stale = await ticketFor(store, ALICE);
+    await setTicketTimes(store, stale.ticketId, { expiresAt: Date.now() - 1_000 });
+    const fresh = await createTicket(store, ENVIRONMENT, {
+      subject: ALICE,
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "k2",
+    });
+    expect(fresh.idempotent).toBe(false);
+    expect(fresh.ticket.ticketId).not.toBe(stale.ticketId);
+    expect(fresh.ticket.status).toBe("searching");
+    const rows = store.snapshot(ENVIRONMENT).matchmakingTickets;
+    expect(rows.find((t) => t.ticketId === stale.ticketId)?.status).toBe("expired");
+    expect(rows.filter((t) => t.status === "searching")).toHaveLength(1);
+  });
+
+  it("looking a ticket up by idempotency key expires an overdue one", async () => {
+    const store = new InMemoryLudoStore();
+    const ticket = await ticketFor(store, ALICE);
+    await setTicketTimes(store, ticket.ticketId, { expiresAt: Date.now() - 1_000 });
+    const found = await getTicketByIdempotencyKey(store, ENVIRONMENT, ALICE, "k1");
+    expect(found.ticket.status).toBe("expired");
+    expect(store.snapshot(ENVIRONMENT).matchmakingTickets[0].status).toBe("expired");
   });
 
   it("does not expire a ticket while a matchmaking sweep holds the lock", async () => {

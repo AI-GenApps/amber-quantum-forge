@@ -132,7 +132,7 @@ export async function createTicket(
     // A replay of a ticket that outlived its expiry reports it expired rather than searching
     // (under the matchmaking lock, see `expireTicket`).
     if (result.idempotent && isOverdueSearching(result.ticket, Date.now())) {
-      const expired = await expireTicket(store, environment, ticketId);
+      const expired = await expireTicket(store, environment, result.ticket.ticketId);
       if (expired) return { ticket: toContractTicket(expired), idempotent: true };
     }
     return result;
@@ -192,10 +192,13 @@ function createTicketOnce(
         return { ticket: toContractTicket(replay), idempotent: true };
       }
 
+      // A searching ticket past its expiry is not an answer: it is ended below and a fresh one
+      // is created, so a new search never gets back a ticket the next poll would expire.
       const existing = state.matchmakingTickets.find(
         (t) =>
           t.subject === input.subject &&
           t.status === "searching" &&
+          Date.parse(t.expiresAt) > nowMs &&
           t.mode === input.mode &&
           t.seatTarget === input.seatTarget &&
           (t.coinTier ?? undefined) === input.coinTier,
@@ -208,7 +211,7 @@ function createTicketOnce(
       // Nothing is refunded because a searching ticket holds no stake.
       for (const other of state.matchmakingTickets) {
         if (other.subject === input.subject && other.status === "searching") {
-          other.status = "cancelled";
+          other.status = Date.parse(other.expiresAt) <= nowMs ? "expired" : "cancelled";
         }
       }
 
@@ -258,13 +261,23 @@ export async function getTicket(
     },
     ludoTicketScope([ticketId]),
   );
-  if (isOverdueSearching(row, nowMs)) {
-    // Enforced on read, under the matchmaking lock: a ticket past its expiry ends here unless a
-    // sweep is seating it right now, in which case the sweep resolves it.
-    const expired = await expireTicket(store, environment, ticketId, nowMs);
-    return { ticket: toContractTicket(expired ?? { ...row, status: "expired" }) };
-  }
-  return { ticket: toContractTicket(row) };
+  return { ticket: await enforceExpiryOnRead(store, environment, row, nowMs) };
+}
+
+/**
+ * Every ticket read goes through here: a `searching` ticket past its expiry is ended under the
+ * matchmaking lock (unless a sweep is seating it right now, in which case the sweep resolves it)
+ * and reported as it stands afterwards, so no read path reports an overdue ticket as searching.
+ */
+async function enforceExpiryOnRead(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  row: LudoMatchmakingTicketRow,
+  nowMs: number,
+): Promise<LudoMatchmakingTicket> {
+  if (!isOverdueSearching(row, nowMs)) return toContractTicket(row);
+  const expired = await expireTicket(store, environment, row.ticketId, nowMs);
+  return toContractTicket(expired ?? { ...row, status: "expired" });
 }
 
 /**
@@ -325,17 +338,18 @@ export async function getTicketByIdempotencyKey(
   idempotencyKey: string,
 ): Promise<{ ticket: LudoMatchmakingTicket }> {
   const ticketId = ticketIdForIdempotencyKey(subject, idempotencyKey);
-  return store.read(
+  const row = await store.read(
     environment,
     async (state) => {
-      const row = state.matchmakingTickets.find(
+      const found = state.matchmakingTickets.find(
         (t) => t.ticketId === ticketId && t.subject === subject,
       );
-      if (!row) throw new LudoTicketNotFoundError(ticketId);
-      return { ticket: toContractTicket(row) };
+      if (!found) throw new LudoTicketNotFoundError(ticketId);
+      return found;
     },
     ludoTicketScope([ticketId]),
   );
+  return { ticket: await enforceExpiryOnRead(store, environment, row, Date.now()) };
 }
 
 /** Cancels a `searching` ticket owned by `subject`. */

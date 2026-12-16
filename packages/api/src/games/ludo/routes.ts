@@ -30,6 +30,7 @@ import {
   ticketDueForBotFill,
 } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
+import { PollSweepBackoff } from "./poll-sweep-backoff";
 import { ludoRequestTiming } from "./request-timing";
 import { HttpRevenueCatClient } from "./revenuecat-client";
 import { registerLudoRevenueCatRoutes } from "./revenuecat-routes";
@@ -105,6 +106,7 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
   const routes = new Hono();
   routes.use("*", ludoRequestTiming());
   const matchViewPublisher = dependencies.matchViewPublisher ?? new NullMatchViewPublisher();
+  const pollSweepBackoff = new PollSweepBackoff();
   const economyStore = dependencies.economyStore ?? new InMemoryLudoEconomyStore();
 
   routes.post("/:environment/session", async (c) => {
@@ -448,7 +450,9 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
       );
       // A free-play ticket past the bot-fill window is bot-filled on this
       // poll instead of waiting for the Cron sweep.
-      if (ticketDueForBotFill(result.ticket)) {
+      // A sweep that leaves the ticket searching backs off, so waiting clients do not repeat it
+      // on every poll (`poll-sweep-backoff.ts`).
+      if (ticketDueForBotFill(result.ticket) && pollSweepBackoff.allows(result.ticket.ticketId)) {
         await sweepMatchmakingNow(dependencies.store, environment, result.ticket, {
           matchViewPublisher,
           economyStore,
@@ -459,6 +463,9 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
           auth.session.subject,
           parsedTicketId.value,
         );
+        if (result.ticket.status === "searching") {
+          pollSweepBackoff.recordUnseated(result.ticket.ticketId);
+        }
       }
       return c.json({ ticket: matchmakingTicketToWire(result.ticket) }, 200);
     } catch (cause) {

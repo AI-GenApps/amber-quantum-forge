@@ -53,22 +53,26 @@ export function botPersonaFor(
 }
 
 /**
- * The persona a client sees for a seat. Every seat, human or bot, has one, so the shape of a
- * seat never tells a client whether it is a bot. Rows written before personas covered humans
- * fall back to the deterministic persona for their match and seat.
+ * The personas a client sees for the seats of ONE match, by seat. Every seat, human or bot, has
+ * one, so the shape of a seat never tells a client whether it is a bot. A row written before
+ * personas covered humans has none stored: it gets the deterministic persona for its match and
+ * seat, derived across the whole roster in seat order and avoiding the names already taken, so
+ * two such seats never show the same name.
  */
-export function seatPersona(
-  row: Pick<LudoPlayerRow, "matchId" | "seat" | "persona">,
-): LudoSeatPersona {
-  return row.persona ?? botPersonaFor(row.matchId, row.seat);
-}
-
-/** The display name a client shows for a seat. Never null. */
-export function seatDisplayName(row: Pick<LudoPlayerRow, "matchId" | "seat" | "persona">): string {
-  return seatPersona(row).name;
-}
-
-/** The avatar id a client shows for a seat. Never null. */
-export function seatAvatarId(row: Pick<LudoPlayerRow, "matchId" | "seat" | "persona">): string {
-  return seatPersona(row).avatarId;
+export function rosterPersonas(rows: readonly LudoPlayerRow[]): Map<number, LudoSeatPersona> {
+  const personas = new Map<number, LudoSeatPersona>();
+  const taken: { persona: LudoSeatPersona }[] = [];
+  for (const row of rows) {
+    if (row.persona) {
+      personas.set(row.seat, row.persona);
+      taken.push({ persona: row.persona });
+    }
+  }
+  for (const row of [...rows].sort((a, b) => a.seat - b.seat)) {
+    if (row.persona) continue;
+    const derived = botPersonaFor(row.matchId, row.seat, taken);
+    personas.set(row.seat, derived);
+    taken.push({ persona: derived });
+  }
+  return personas;
 }

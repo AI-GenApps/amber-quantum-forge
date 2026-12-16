@@ -28,7 +28,7 @@ import {
   replay,
 } from "./engine";
 import { LudoMatchNotJoinableError } from "./errors";
-import { seatAvatarId, seatDisplayName } from "./seat-identity";
+import { rosterPersonas } from "./seat-identity";
 import type { LudoServiceDependencies } from "./service-types";
 import {
   type LudoEventRow,
@@ -170,6 +170,7 @@ export function publicStateFor(
   const playerRows = state.players
     .filter((p) => p.matchId === row.matchId)
     .sort((a, b) => a.seat - b.seat);
+  const personas = rosterPersonas(playerRows);
 
   if (row.status === "waiting") {
     const seatColors = ludoSeatColors(row.seatCount, ludoColorLayoutFor(row.createdAt));
@@ -181,8 +182,8 @@ export function publicStateFor(
       players: playerRows.map((p) => ({
         seat: p.seat,
         subject: p.subject ?? "",
-        displayName: seatDisplayName(p),
-        avatarId: seatAvatarId(p),
+        displayName: personas.get(p.seat)?.name ?? null,
+        avatarId: personas.get(p.seat)?.avatarId ?? null,
         color: seatColors[p.seat],
         tokens: [],
         captureCount: 0,
@@ -204,12 +205,12 @@ export function publicStateFor(
     mode: row.mode,
     status: row.status as WireMatchState["status"],
     players: engineState.players.map((p) => {
-      const rosterRow = playerRows.find((r) => r.seat === p.seat);
+      const persona = personas.get(p.seat);
       return {
         seat: p.seat,
         subject: p.subject,
-        displayName: rosterRow ? seatDisplayName(rosterRow) : null,
-        avatarId: rosterRow ? seatAvatarId(rosterRow) : null,
+        displayName: persona?.name ?? null,
+        avatarId: persona?.avatarId ?? null,
         color: p.color,
         tokens: p.tokens.map((t) => ({ id: t.id, pathPosition: t.pathPosition })),
         captureCount: p.captureCount,

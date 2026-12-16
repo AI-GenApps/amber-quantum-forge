@@ -12,7 +12,7 @@ import { getMatchState, getMatchView } from "./match-reads";
 import { createTicket, sweepMatchmaking } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
 import { createRoom } from "./room-service";
-import { botPersonaFor, LUDO_AVATAR_IDS, seatPublicId } from "./seat-identity";
+import { botPersonaFor, LUDO_AVATAR_IDS, rosterPersonas, seatPublicId } from "./seat-identity";
 import type { LudoStateScope } from "./store";
 import { matchViewToWire, roomToWire, toAdminWireMatchState, toWireMatchState } from "./wire";
 
@@ -115,6 +115,26 @@ describe("bot personas", () => {
     const { store, matchId } = await botFilledMatch();
     const bot = store.snapshot(ENVIRONMENT).players.find((p) => p.matchId === matchId && p.isBot);
     expect(bot?.persona).toEqual(botPersonaFor(matchId, 1));
+  });
+
+  it("rows written before personas covered humans get distinct derived names", () => {
+    const rows = [0, 1, 2, 3].map((seat) => ({
+      matchId: "match-legacy",
+      environment: ENVIRONMENT,
+      seat,
+      subject: `uid-${seat}`,
+      isBot: false,
+      botDifficulty: null,
+      displayNameCache: null,
+      persona: null,
+      connectedAt: null,
+      missCount: 0,
+    }));
+    const personas = rosterPersonas(rows);
+    const names = [0, 1, 2, 3].map((seat) => personas.get(seat)?.name);
+    expect(new Set(names).size).toBe(4);
+    expect(personas.get(0)).toEqual(botPersonaFor("match-legacy", 0));
+    expect(rosterPersonas(rows)).toEqual(personas);
   });
 
   it("a takeover seat with no stored difficulty plays medium", () => {

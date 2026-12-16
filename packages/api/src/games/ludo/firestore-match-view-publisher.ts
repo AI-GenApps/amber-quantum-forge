@@ -6,7 +6,7 @@
 /// here). Reuses `packages/api/src/firebase/admin.ts`'s existing lazy Admin
 /// SDK init and credential env vars rather than initializing a second
 /// Firebase app.
-import { randomBytes, randomInt } from "node:crypto";
+import { createHmac } from "node:crypto";
 import { getFirestore } from "../../firebase/admin";
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
 import type { MatchViewPublisher } from "./match-view-publisher";
@@ -67,30 +67,68 @@ export function ludoMatchPlayerSubjects(view: LudoMatchView): string[] {
   return Array.from(subjects);
 }
 
+const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const UID_LENGTH = 28;
+
 /**
- * The list actually written to the document: the human seats' uids padded to one entry per
- * seat with random, unlinkable tokens, then shuffled. Its length is the seat count whether
- * or not a seat is a bot, and no position says which entry is a stand-in, so a reader cannot
- * tell from it whether another seat is a bot (`bot-policy.md`). The tokens match no uid and
- * change on every publish. The co-players' real uids are still visible here until Firestore
- * is retired; that open decision is recorded in `bot-policy.md`.
+ * A stand-in entry for one seat that has no real uid: 28 base62 characters, the shape of a
+ * Firebase uid, with no prefix. It is an HMAC of `(matchId, seat)` under a server secret, so it
+ * is stable for the life of the match (nothing changes between publishes unless the roster
+ * does) and a client cannot recompute it to tell a stand-in from a real uid.
  */
-export function ludoMatchPlayerAcl(view: LudoMatchView): string[] {
-  const entries = ludoMatchPlayerSubjects(view);
-  const seatCount = view.matchState.players.length;
-  while (entries.length < seatCount) entries.push(`pad_${randomBytes(14).toString("hex")}`);
-  for (let i = entries.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
-    [entries[i], entries[j]] = [entries[j], entries[i]];
+function paddingUid(secret: string, matchId: string, seat: number): string {
+  const digest = createHmac("sha256", secret)
+    .update(`ludo-player-subjects-pad-v1\0${matchId}\0${seat}`)
+    .digest();
+  let token = "";
+  for (let i = 0; i < UID_LENGTH; i++) token += BASE62[digest[i] % BASE62.length];
+  return token;
+}
+
+/**
+ * The list actually written to the document: the human seats' uids, plus one uid-shaped stand-in
+ * per seat that has none (a bot or an unfilled seat, or a repeated uid), sorted. Its length is
+ * the seat count whether or not a seat is a bot, every entry has the same shape, and the order
+ * carries no seat information, so a reader cannot tell from it whether another seat is a bot
+ * (`bot-policy.md`). The stand-ins are stable per `(matchId, seat)`. The co-players' real uids
+ * are still visible here until Firestore is retired; that open decision is recorded in
+ * `bot-policy.md`.
+ */
+export function ludoMatchPlayerAcl(view: LudoMatchView, secret: string): string[] {
+  if (secret.length === 0) {
+    throw new Error("ludoMatchPlayerAcl: a non-empty padding secret is required");
   }
-  return entries;
+  const entries = new Set<string>();
+  const standIns: number[] = [];
+  for (const player of view.matchState.players) {
+    const real = player.subject.length > 0 && !player.subject.startsWith("bot:");
+    if (real && !entries.has(player.subject)) entries.add(player.subject);
+    else standIns.push(player.seat);
+  }
+  for (const seat of standIns) entries.add(paddingUid(secret, view.matchId, seat));
+  return Array.from(entries).sort();
 }
 
 export class FirestoreMatchViewPublisher implements MatchViewPublisher {
   private readonly explicitClient: FirestoreLikeClient | undefined;
+  private readonly explicitSecret: string | undefined;
 
-  constructor(client?: FirestoreLikeClient) {
+  /**
+   * `paddingSecret` keys the stand-in uids in `playerSubjects`; it defaults to the Firebase
+   * Admin private key, which is always present when this publisher is in use
+   * (`resolveMatchViewPublisher` only builds it once `hasFirebaseAdminConfig()` holds).
+   */
+  constructor(client?: FirestoreLikeClient, paddingSecret?: string) {
     this.explicitClient = client;
+    this.explicitSecret = paddingSecret;
+  }
+
+  private paddingSecret(): string {
+    const secret = this.explicitSecret ?? process.env.FIREBASE_PRIVATE_KEY;
+    if (!secret) {
+      throw new Error("FirestoreMatchViewPublisher: no secret available to key the ACL padding");
+    }
+    return secret;
   }
 
   /**
@@ -114,6 +152,9 @@ export class FirestoreMatchViewPublisher implements MatchViewPublisher {
     await this.client()
       .collection(ludoMatchViewCollectionPath(appId, environment))
       .doc(matchId)
-      .set({ ...matchViewToWire(view, null), playerSubjects: ludoMatchPlayerAcl(view) });
+      .set({
+        ...matchViewToWire(view, null),
+        playerSubjects: ludoMatchPlayerAcl(view, this.paddingSecret()),
+      });
   }
 }
