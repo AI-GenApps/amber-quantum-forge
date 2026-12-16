@@ -280,6 +280,8 @@ export const ludoPlayers = pgTable(
     isBot: boolean("is_bot").notNull().default(false),
     botDifficulty: text("bot_difficulty"),
     displayNameCache: text("display_name_cache"),
+    /** Human-like persona (`{ name, avatarId }`) of a server-created bot seat; `null` for humans. */
+    persona: jsonb("persona"),
     connectedAt: timestamp("connected_at"),
     missCount: integer("miss_count").notNull().default(0),
   },
