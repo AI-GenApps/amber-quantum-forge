@@ -293,15 +293,30 @@ async function settleEndedMatch(
   };
   if (!escrow) {
     // No escrow row: a free-play match. Task 26h pays the winner a daily-
-    // capped coin reward, idempotent per match.
+    // capped coin reward, idempotent per match. Bot policy (epic 33): bot
+    // results never change coin balances, so nothing is paid when a server
+    // bot sat at the table or when a bot (including an AFK takeover of a
+    // human seat) won.
     if (matchState.status === "finished") {
-      await grantFreePlayWinReward(
-        economyStore,
+      const serverBots = await botSubjectsOfMatch();
+      const winnerSeat = matchState.winnerOrder[0];
+      const winnerIsBot = await store.read(
         environment,
-        matchState,
-        await botSubjectsOfMatch(),
-        dependencies.economyConfig ?? getEconomyConfig(),
+        async (state) =>
+          state.players.some(
+            (p) => p.matchId === matchState.matchId && p.seat === winnerSeat && p.isBot,
+          ),
+        ludoMatchScope(matchState.matchId),
       );
+      if (serverBots.size === 0 && !winnerIsBot) {
+        await grantFreePlayWinReward(
+          economyStore,
+          environment,
+          matchState,
+          serverBots,
+          dependencies.economyConfig ?? getEconomyConfig(),
+        );
+      }
     }
     return;
   }

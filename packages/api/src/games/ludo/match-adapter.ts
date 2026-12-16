@@ -66,7 +66,14 @@ async function advanceTicket(
   let row = await readTicket();
   if (!row || row.status !== "searching") return { next: null };
   if (Date.parse(row.expiresAt) <= nowMs) {
-    await expireTicket(store, environment, ticketId, nowMs);
+    const expired = await expireTicket(store, environment, ticketId, nowMs);
+    // A sweep holding the matchmaking lock leaves the row `searching`: keep a short retry
+    // deadline rather than dropping the work.
+    if (expired && expired.status === "searching") {
+      return {
+        next: ludoDeadlineRef(environment, "ticket", ticketId, nowMs + TICKET_RETRY_MS, 0),
+      };
+    }
     return { next: null };
   }
   if (row.coinTier === null && ludoBotFillDecision(row, nowMs).fill) {

@@ -10,7 +10,7 @@
 | Chess unrated quick match | Yes, after 25 s (jittered 20–35 s) | No | Human-like |
 | Chess rated quick match, rooms | **Never** | No | n/a |
 
-Bot results never change Elo, leaderboards, win streaks, XP or coin balances. Telemetry always records `subject_kind='bot'`.
+Bot results never change Elo, leaderboards, win streaks, XP or coin balances. Telemetry always records `subject_kind='bot'`. A free-play win reward is a coin balance change, so it is not paid when a server bot sat at the table or when a bot (including an AFK takeover of a human seat) won.
 
 ## Persona
 

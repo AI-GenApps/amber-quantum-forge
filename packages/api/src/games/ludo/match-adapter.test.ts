@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { ludoDeadlineKey } from "./deadlines";
 import { createLudoMatchAdapter } from "./match-adapter";
-import { createTicket, LUDO_MATCHMAKING_TICKET_TTL_MS } from "./matchmaking-service";
+import {
+  createTicket,
+  LUDO_MATCHMAKING_LOCK,
+  LUDO_MATCHMAKING_TICKET_TTL_MS,
+} from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
 import { createRoom } from "./room-service";
 import { seatPublicId } from "./seat-identity";
@@ -104,6 +108,21 @@ describe("ludo match adapter: ticket deadlines", () => {
     expect(store.snapshot(ENVIRONMENT).matchmakingTickets[0].status).toBe("expired");
     expect(store.telemetry.named("ticket_expired")).toHaveLength(1);
     expect(store.deadlines.all()).toHaveLength(0);
+  });
+
+  it("keeps a short retry deadline when a sweep holds the lock and the ticket cannot be expired", async () => {
+    const store = new InMemoryLudoStore();
+    const ticket = await searchingTicket(store);
+    const adapter = adapterFor(store);
+    const key = ludoDeadlineKey(ENVIRONMENT, "ticket", ticket.ticketId);
+    const laterMs = Date.now() + LUDO_MATCHMAKING_TICKET_TTL_MS + 1000;
+    const result = await store.tryWithLock(ENVIRONMENT, LUDO_MATCHMAKING_LOCK, () =>
+      adapter.advance(key, new Date(laterMs).toISOString()),
+    );
+    if (!result.acquired) throw new Error("test lock was not acquired");
+    expect(result.value.next).not.toBeNull();
+    expect(Date.parse(result.value.next?.dueAt ?? "")).toBeGreaterThan(laterMs);
+    expect(store.snapshot(ENVIRONMENT).matchmakingTickets[0].status).toBe("searching");
   });
 
   it("ignores a deadline id it did not write", async () => {

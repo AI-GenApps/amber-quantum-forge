@@ -34,3 +34,11 @@ The Opus review did not approve the first pass. Fixed in the same PR; owner deci
 - Private rooms show the players' own profile names (`display_name` on room create and join, `ludo_rooms.owner_profile_name` in migration 0019); public matchmaking and coin tables use generated personas.
 - CI sets `LUDO_TEST_DATABASE_URL` in the chess API job so the Ludo Postgres suites run; the per-instance poll sweep backoff is gone.
 - `timeout.ts` uses the `@repo/match-core` turn clock and missed-turn policy; ticket-scope reads load only a subject's `searching` tickets.
+
+## Review follow-up 2 (2026-12-16)
+
+- Bot policy applied to coin balances: the free-play win reward (`onlineFreePlayWinCoins`) is paid only when no seat of the match is a server bot and the winning seat is not a bot. An AFK takeover seat keeps the human uid with `isBot` set, so a takeover win pays nobody. Coin-table payouts are unchanged (tables never hold bots; a takeover seat there still belongs to the human who paid the entry fee).
+- `advanceTicket` keeps a short retry deadline (`TICKET_RETRY_MS`) when `expireTicket` could not take the matchmaking lock and the ticket is still `searching`, instead of dropping its deadline row.
+- Accepted cost: a poll of a free ticket past its bot-fill time opens one `tryWithLock` transaction and, if it gets the lock, one sweep. The first sweep normally fills the ticket. If `formMatch` keeps failing for a group, each waiting client's 1 s poll repeats the sweep with no backoff; this is accepted for now and the ticket still expires at its TTL.
+- Known follow-up (M7/M9): Firestore `access/{uid}` documents are never deleted (finished matches keep them, and an account deletion does not remove them), and the per-instance dedupe set is rebuilt on a cold instance. The rules stay correct; this is housekeeping. Delete a match's access documents in the room/match retention sweep and in the account-data erasure.
+- CI-only checks: `flutter test`, the Ludo Postgres suites (match-service-postgres, drizzle-postgres, admin-m2b, account-data, economy-capped) and the Firestore rules emulator tests do not run locally. Merge only after games-ci and the web-games-ci chess API job are green, and check that the Ludo Postgres suites ran rather than skipped.
