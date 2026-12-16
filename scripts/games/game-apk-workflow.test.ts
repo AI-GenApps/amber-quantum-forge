@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseBadging } from "./apk-metadata";
+import { artifactNames, describeArtifact, parseBadging } from "./apk-metadata";
 import { flutterGames, isWebGame } from "./registry";
 import { ROOT } from "./toolchain";
 
@@ -230,4 +230,32 @@ test("parseBadging reads the package line of aapt2 and falls back to unknown", (
     versionCode: "unknown",
     versionName: "unknown",
   });
+});
+
+test("the metadata lists APKs and App Bundles with a SHA-256, and only an APK has a package line", () => {
+  expect(artifactNames(["b.aab", "a.apk", "metadata.txt", "c.apk.sig"])).toEqual([
+    "a.apk",
+    "b.aab",
+  ]);
+  const bytes = new TextEncoder().encode("bundle");
+  const lines = describeArtifact("game-release.aab", bytes, null);
+  expect(lines[0]).toBe("aab: game-release.aab");
+  expect(lines).toContain("  size_bytes: 6");
+  expect(lines.some((line) => /^ {2}sha256: [0-9a-f]{64}$/.test(line))).toBe(true);
+  expect(lines.some((line) => line.includes("package:"))).toBe(false);
+  const apk = describeArtifact("game-release.apk", bytes, {
+    packageName: "com.example",
+    versionCode: "1",
+    versionName: "1.0.0",
+  });
+  expect(apk[0]).toBe("apk: game-release.apk");
+  expect(apk).toContain("  package: com.example");
+});
+
+test("the Capacitor missing-secrets error names the per-game environment, not repository secrets", () => {
+  const decode = workflow.jobs.capacitor?.steps.find(
+    (step) => step.name === "Decode release keystore",
+  );
+  expect(decode?.run).toContain("games-<game>-release");
+  expect(decode?.run).not.toContain("repository secrets");
 });

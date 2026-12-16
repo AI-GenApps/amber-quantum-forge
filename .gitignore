@@ -86,6 +86,11 @@ apps-native/unity/**/Assets/Resources/PerformanceTestRun*.json
 # City Drive raw Kenney packs (untrusted downloads, never committed)
 apps-games/city-drive/assets-src/raw/
 
+# signing keys: this repository is public
+*.jks
+*.keystore
+*.p12
+
 # City Drive native projects: never commit signing material or machine-local SDK paths
 apps-games/city-drive/android/local.properties
 apps-games/city-drive/android/**/*.jks

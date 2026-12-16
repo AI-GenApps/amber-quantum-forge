@@ -5,9 +5,10 @@ import { join } from "node:path";
 import { flag } from "./toolchain";
 
 /**
- * Writes `metadata.txt` next to the APKs of the manual "Game APK" workflow
+ * Writes `metadata.txt` next to the APKs and App Bundles (`.aab`) of the manual "Game APK" workflow
  * (.github/workflows/game-apk.yml): commit, run, the package id and version of each APK (read with
- * aapt2 when it is available) and the SHA-256 of each file. Nothing here touches the repository.
+ * aapt2 when it is available) and the size and SHA-256 of every APK and AAB. An AAB has no `aapt2`
+ * badging, so only its size and hash are listed. Nothing here touches the repository.
  */
 
 interface ApkBadging {
@@ -33,12 +34,26 @@ function badgingOf(aapt2: string | undefined, apk: string): ApkBadging {
   return parseBadging(result.status === 0 ? result.stdout : "");
 }
 
-function describeApk(apk: string, bytes: Uint8Array, badging: ApkBadging): string[] {
+/** The files the metadata covers: every APK and App Bundle, sorted. */
+export const artifactNames = (names: readonly string[]): string[] =>
+  names.filter((name) => name.endsWith(".apk") || name.endsWith(".aab")).sort();
+
+/** The metadata lines of one artifact; `badging` is null for an App Bundle (nothing to read it with). */
+export function describeArtifact(
+  name: string,
+  bytes: Uint8Array,
+  badging: ApkBadging | null,
+): string[] {
+  const kind = name.endsWith(".aab") ? "aab" : "apk";
   return [
-    `apk: ${apk}`,
-    `  package: ${badging.packageName}`,
-    `  versionName: ${badging.versionName}`,
-    `  versionCode: ${badging.versionCode}`,
+    `${kind}: ${name}`,
+    ...(badging
+      ? [
+          `  package: ${badging.packageName}`,
+          `  versionName: ${badging.versionName}`,
+          `  versionCode: ${badging.versionCode}`,
+        ]
+      : []),
     `  size_bytes: ${bytes.byteLength}`,
     `  sha256: ${createHash("sha256").update(bytes).digest("hex")}`,
   ];
@@ -49,10 +64,10 @@ if (import.meta.main) {
   if (!directory) throw new Error("--dir is required");
   const buildTools = flag(process.argv.slice(2), "--build-tools");
   const aapt2 = buildTools ? join(buildTools, "aapt2") : undefined;
-  const apks = readdirSync(directory)
-    .filter((name) => name.endsWith(".apk"))
-    .sort();
-  if (apks.length === 0) throw new Error(`No APK found in ${directory}`);
+  const artifacts = artifactNames(readdirSync(directory));
+  if (!artifacts.some((name) => name.endsWith(".apk"))) {
+    throw new Error(`No APK found in ${directory}`);
+  }
   const header = [
     `game: ${flag(process.argv.slice(2), "--game") ?? "unknown"}`,
     `variant: ${flag(process.argv.slice(2), "--variant") ?? "unknown"}`,
@@ -61,9 +76,13 @@ if (import.meta.main) {
     `built_at_utc: ${new Date().toISOString()}`,
     "",
   ];
-  const body = apks.flatMap((apk) => {
-    const path = join(directory, apk);
-    return describeApk(apk, readFileSync(path), badgingOf(aapt2, path));
+  const body = artifacts.flatMap((name) => {
+    const path = join(directory, name);
+    return describeArtifact(
+      name,
+      readFileSync(path),
+      name.endsWith(".aab") ? null : badgingOf(aapt2, path),
+    );
   });
   writeFileSync(join(directory, "metadata.txt"), `${[...header, ...body].join("\n")}\n`);
 }

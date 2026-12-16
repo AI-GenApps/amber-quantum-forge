@@ -129,7 +129,7 @@ jobs:
             if [ -z "${!name:-}" ]; then missing="$missing $name"; fi
           done
           if [ -n "$missing" ]; then
-            echo "::error::The release variant needs these repository secrets, which are not set:$missing. Use variant=debug, or see docs-internal/gaming/game-apk-workflow.md." >&2
+            echo "::error::The release variant needs these secrets in the GitHub environment games-<game>-release (see the environment: line of this job), which are not set:$missing. Use variant=debug, or see docs-internal/gaming/game-apk-workflow.md." >&2
             exit 1
           fi
           keystore="$RUNNER_TEMP/release.jks"
