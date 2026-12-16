@@ -47,6 +47,7 @@ Last updated: manually — update when each epic is fully completed.
 ## Hosting
 
 - [ ] 31 — Cloudflare game deployments
+- [ ] 33 — Shared match service and realtime relay (core package, Ludo + Chess adapters, relay.zyberstudio.com, admin insights)
 
 ## How to read this file
 
