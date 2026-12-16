@@ -43,7 +43,7 @@ The cost of a replay is bounded by the battle length, not by the log: it stops b
 - a battle played to the full `MAX_RUN_TICKS` with an unbreakable tower (the ceiling of any single replay): 25-90 ms;
 - a 4000-segment junk log: rejected after the battle ends, a few ms.
 
-`packages/api/src/games/arcade/__tests__/crowd-cannon.test.ts` asserts all three stay under 250 ms. The rate limiter protects the CPU, it is not a security boundary.
+`packages/api/src/games/arcade/__tests__/crowd-cannon.test.ts` asserts all three stay under 1000 ms (a loaded shared CI runner measured 270-370 ms, so a tighter limit made the test flaky). The rate limiter protects the CPU, it is not a security boundary.
 
 ## Cloud save
 
@@ -60,7 +60,7 @@ The cost of a replay is bounded by the battle length, not by the log: it stops b
 - genuine log accepted, stored score equal to the replay, ranked 1;
 - forged `score` ignored; tampered log (an aim edited mid-run), another day's log (wrong date seed), a log with a move after the end, an unfinished log, broken encodings and a lost run all `422 invalid_replay` and never reach the board; dates outside the window `422 date_out_of_window`;
 - leaderboard ordering and "keep the better run";
-- replay time of the longest genuine log, of a full 10,800-tick battle and of a 4000-segment log under 250 ms; 4001 segments refused;
+- replay time of the longest genuine log, of a full 10,800-tick battle and of a 4000-segment log under 1000 ms; 4001 segments refused;
 - cloud save accepted, refused when the core validator refuses, stale revision answered `409` with the server copy;
 - deletion per game (other game and other players untouched) and with the whole account.
 

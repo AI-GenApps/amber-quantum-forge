@@ -29,7 +29,10 @@ import { T0, TODAY, tokenFor, YESTERDAY } from "./harness";
  */
 const GAME = "crowd-cannon";
 const G = `/${GAME}`;
-const REPLAY_BUDGET_MS = 250;
+// A generous wall-clock ceiling: a replay takes 25-130 ms on a laptop but 270-370 ms on a loaded
+// shared CI runner (the PR run of 2026-12-15 failed a 250 ms limit three times). It still catches an
+// order-of-magnitude regression, which is what this guard is for.
+const REPLAY_BUDGET_MS = 1000;
 
 const app = () => {
   const store = new InMemoryArcadeStore();
