@@ -29,6 +29,8 @@ export function groupTickets(tickets: readonly MatchTicket[]): Map<QueueKey, Mat
     if (bucket) bucket.push(ticket);
     else groups.set(ticket.queue, [ticket]);
   }
-  for (const bucket of groups.values()) bucket.sort(byAge);
+  groups.forEach((bucket) => {
+    bucket.sort(byAge);
+  });
   return groups;
 }

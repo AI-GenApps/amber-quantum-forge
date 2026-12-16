@@ -92,7 +92,11 @@ export function createNonceCache(
   const seen = new Map<string, number>();
   return {
     claim(nonce, nowMs) {
-      for (const [key, expiresAt] of seen) {
+      // Entries are inserted in expiry order, so the oldest are at the front. Walk the iterator
+      // by hand: `for...of` over a Map needs a newer compile target than some consumers use.
+      const entries = seen.entries();
+      for (let next = entries.next(); !next.done; next = entries.next()) {
+        const [key, expiresAt] = next.value;
         if (expiresAt > nowMs) break;
         seen.delete(key);
       }
