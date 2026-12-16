@@ -1,7 +1,11 @@
 import { emptySave, type Save } from "@web-games/crowd-cannon-core";
+import { createMemoryAdapter } from "@web-games/kit";
 import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
+import { createOnline } from "../src/online";
+import { upgradeTrack } from "../src/save/actions";
 import { PROFILE_KEY } from "../src/save/profile";
+import { createServices } from "../src/save/services";
 import { CONFIG, fakeLinker, identity, MiniServer, paths } from "./helpers/server";
 import { click, type Harness, mountApp } from "./support";
 
@@ -270,5 +274,36 @@ describe("bug 7: the account copy tells the same story everywhere", () => {
     expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain(
       "Your cloud save is not changed",
     );
+  });
+});
+
+describe("a purchase is not undone by the sync", () => {
+  it("coins spent on an upgrade stay spent, locally and in the cloud", async () => {
+    const server = new MiniServer();
+    const services = createServices({ adapter: createMemoryAdapter() });
+    services.update((profile) => ({
+      ...profile,
+      progress: {
+        ...profile.progress,
+        stars: profile.progress.stars.map((_, i) => (i < 3 ? 3 : 0)),
+        coins: 500,
+      },
+    }));
+    const online = createOnline(services, { ...fakeAuthBuild(server) });
+    await online.start();
+    expect(coinsOf(server)).toBe(500);
+
+    const bought = upgradeTrack(services.profile.get(), "fire");
+    expect(bought.ok).toBe(true);
+    if (bought.ok) services.update(() => bought.profile);
+    const left = services.profile.get().progress.coins;
+    expect(left).toBeLessThan(500);
+    await online.sync.run();
+    await online.sync.run();
+
+    expect(services.profile.get().progress.coins).toBe(left);
+    expect(services.profile.get().progress.tracks.fire).toBe(1);
+    expect(coinsOf(server)).toBe(left);
+    expect(((server.save?.payload ?? emptySave()) as Save).tracks.fire).toBe(1);
   });
 });

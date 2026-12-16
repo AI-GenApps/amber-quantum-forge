@@ -129,6 +129,8 @@ export const createArcadeOnline = <Save extends VersionedSave>(
 
   const loadProfile = async (): Promise<ArcadeProfile | null> => {
     if (!configured) return null;
+    // Cloud save off (after sign out or deletion): not an error, there is simply no profile.
+    if (await auth.paused()) return null;
     profile.set({ ...profile.get(), status: "loading", errorCode: null });
     try {
       const loaded = await api.profile();
@@ -154,6 +156,10 @@ export const createArcadeOnline = <Save extends VersionedSave>(
       daily.dispose();
       await Promise.all([sync.forget(), daily.forget()]);
       if (wipeLocal) await deps.onWipeLocal?.();
+    },
+    // Another account: a choice made for the old one (erase the cloud save) must not follow.
+    onUidChanged: async () => {
+      await deps.storage.remove(keys.syncForce).catch(() => undefined);
     },
     // The player started again on purpose: now the save and the queued results may go up.
     onResumed: () => {

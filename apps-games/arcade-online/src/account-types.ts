@@ -125,6 +125,8 @@ export interface AccountDeps {
    * `wipeLocal` is set.
    */
   readonly onLeave?: (options: { readonly wipeLocal: boolean }) => Promise<void> | void;
+  /** Called when a new session belongs to another uid than the one before (sign in, switch, new guest). */
+  readonly onUidChanged?: () => Promise<void> | void;
   /** Called after the player ended a pause on purpose (new guest or sign in): sync and queue may run. */
   readonly onResumed?: () => void;
 }

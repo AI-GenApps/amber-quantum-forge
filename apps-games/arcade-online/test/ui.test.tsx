@@ -181,6 +181,18 @@ describe("AccountSheet", () => {
     expect(m.server.player("guest-1").save?.payload).toEqual({ version: 1, games: 5 });
   });
 
+  it("shows a calm 'cloud save is off' note, not an error alert, on the board while paused", async () => {
+    const m = makeOnline();
+    await m.online.start();
+    await m.online.account.signOut();
+    const view = await mount(<LeaderboardView online={m.online} />);
+    await settle();
+    const state = view.container.querySelector("[data-leaderboard-state]");
+    expect(state?.getAttribute("data-leaderboard-state")).toBe("off");
+    expect(state?.textContent).toContain("Cloud save is off");
+    expect(view.container.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it("offers restoring a saved profile on a fresh install", async () => {
     const m = makeOnline();
     await m.online.start();

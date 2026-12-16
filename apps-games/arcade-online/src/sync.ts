@@ -110,7 +110,7 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
   let rerun = false;
   let override: "local" | "server" | null = null;
   /** Without a storage key the choice lives in memory only. */
-  let forceMemory = false;
+  let forceMemory: string | null = null;
 
   const patch = (change: Partial<SyncState>): void => state.set({ ...state.get(), ...change });
 
@@ -118,16 +118,18 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
     await deps.storage.set(deps.metaKey, JSON.stringify({ uid, revision, digest })).catch(() => {});
   };
 
-  const readForce = async (): Promise<boolean> =>
+  /** The uid the "replace the cloud save" choice was made for, or null. It is never used for another account. */
+  const readForce = async (): Promise<string | null> =>
     deps.forceKey === undefined
       ? forceMemory
-      : (await deps.storage.get(deps.forceKey).catch(() => null)) === "1";
-  const writeForce = async (value: boolean): Promise<void> => {
-    forceMemory = value;
+      : ((await deps.storage.get(deps.forceKey).catch(() => null)) ?? null);
+  const writeForce = async (uid: string | null): Promise<void> => {
+    forceMemory = uid;
     if (deps.forceKey === undefined) return;
-    await (value ? deps.storage.set(deps.forceKey, "1") : deps.storage.remove(deps.forceKey)).catch(
-      () => undefined,
-    );
+    await (uid === null
+      ? deps.storage.remove(deps.forceKey)
+      : deps.storage.set(deps.forceKey, uid)
+    ).catch(() => undefined);
   };
 
   const synced = (): void =>
@@ -168,13 +170,16 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
     let local = await adapter.load();
     let server = noCloudCopy(await deps.api.getSave());
     // The player asked for the cloud save to be erased too: the local save goes up as it is.
-    const forced = await readForce();
+    const pending = await readForce();
+    // A choice made for another account must never touch this one: drop it.
+    if (pending !== null && pending !== uid) await writeForce(null);
+    const forced = pending === uid;
 
     for (let attempt = 0; attempt < MAX_PASSES; attempt += 1) {
       if (forced) {
         const sent = await push(uid, local, server === null ? 0 : server.revision);
         if (sent.ok) {
-          await writeForce(false);
+          await writeForce(null);
           return;
         }
         server = noCloudCopy(sent.server);
@@ -193,18 +198,25 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
       if (meta !== null && meta.revision === server.revision) {
         // The cloud has not moved since we last agreed: only our own changes need to go up.
         if (meta.digest === digest) return;
-        // The local save changed, but "changed" is not "grew": a reset or a fresh install leaves a
-        // save that is behind the cloud copy, and uploading it would erase the player's progress.
-        // So the game's merge still judges it: take the cloud copy when that is what it says.
-        const verdict = merge(local, theirs);
-        if (verdict.choice === "server") {
-          await adapter.store(theirs);
-          await rememberMeta(uid, server.revision, saveDigest(await adapter.load()));
-          return;
-        }
-        if (verdict.choice === "merged") {
-          await adapter.store(verdict.save);
-          local = verdict.save;
+        // The local save changed. Almost always that is the player's own play and it goes up as it
+        // is: a game's merge takes the best of each counter and would undo deliberate decreases
+        // (coins spent, a game restarted, an undo). The one change that must not go up is a local
+        // save that is BEHIND the cloud copy (a reset or a fresh install), which would erase the
+        // player's progress. Progress only ever grows, so only then does the merge judge it.
+        if (
+          adapter.progressOf !== undefined &&
+          adapter.progressOf(local) < adapter.progressOf(theirs)
+        ) {
+          const verdict = merge(local, theirs);
+          if (verdict.choice === "server") {
+            await adapter.store(theirs);
+            await rememberMeta(uid, server.revision, saveDigest(await adapter.load()));
+            return;
+          }
+          if (verdict.choice === "merged") {
+            await adapter.store(verdict.save);
+            local = verdict.save;
+          }
         }
         const sent = await push(uid, local, server.revision);
         if (sent.ok) return;
@@ -306,14 +318,18 @@ export const createSync = <Save extends VersionedSave>(deps: SyncDeps<Save>): Sy
     },
     async replaceCloud() {
       if (!deps.configured || (await isOff())) return state.get();
-      await writeForce(true);
+      // Tied to the account it was made for: without a known account there is nothing to replace.
+      await deps.auth.token().catch(() => undefined);
+      const uid = deps.auth.uid();
+      if (uid === null) return state.get();
+      await writeForce(uid);
       return start();
     },
     async forget() {
       override = null;
       await Promise.all([
         deps.storage.remove(deps.metaKey).catch(() => undefined),
-        writeForce(false),
+        writeForce(null),
       ]);
       // After sign out or deletion the cloud is off ("unavailable"); otherwise it just starts over.
       if (deps.configured && !(await isOff())) {

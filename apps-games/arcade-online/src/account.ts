@@ -122,8 +122,10 @@ export const createAccount = (deps: AccountDeps): AccountService => {
   /** The Firebase user changed: new API session (fresh ID token), then the profile it belongs to. */
   const adoptNewSession = async (): Promise<void> => {
     const wasPaused = state.get().paused || (await deps.auth.paused());
+    const before = deps.auth.uid();
     await deps.auth.reexchange();
     patch({ paused: false });
+    if (deps.auth.uid() !== before) await deps.onUidChanged?.();
     if ((await deps.loadProfile()) === null) {
       throw new ApiError(0, "profile_load_failed", "The profile could not be loaded");
     }

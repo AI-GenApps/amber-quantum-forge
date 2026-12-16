@@ -24,7 +24,7 @@ export type {
 export type { ArcadeApi } from "./api";
 export { createArcadeApi } from "./api";
 export type { Auth, AuthDeps, GuestIdentity } from "./auth";
-export { createAuth, jwtSubject } from "./auth";
+export { CLOUD_OFF, createAuth, jwtSubject } from "./auth";
 export type { FirebaseWebConfig, OnlineConfig } from "./config";
 export { isOnlineConfigured, readOnlineConfig } from "./config";
 export type {

@@ -52,6 +52,7 @@ export const onlineStrings = defineStrings({
   "leaderboard.empty": "No scores yet today. Be the first!",
   "leaderboard.offline": "You are offline. The leaderboard needs a connection.",
   "leaderboard.error": "The leaderboard could not be loaded.",
+  "leaderboard.off": "Cloud save is off, so there is no board. Turn it on in Account.",
   "leaderboard.retry": "Try again",
   "leaderboard.you": "You",
   "leaderboard.yourRank": "Your rank: {rank}",
