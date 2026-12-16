@@ -5,8 +5,8 @@
 | Match type | Bot fill on wait | AFK takeover | Persona shown |
 | --- | --- | --- | --- |
 | Ludo free matchmaking | Yes, after `botFillAfterMs` (default 20 s, jittered 15–28 s) | Yes, after 3 misses | Human-like |
-| Ludo private room | No | No (forfeit after 3 misses) | n/a |
-| Ludo coin table | **Never** | **Never** (forfeit rules in `coin-forfeit.ts`) | n/a |
+| Ludo private room | No | No (forfeit after 3 misses) | Each player's own profile name |
+| Ludo coin table | **Never** | **Never** (forfeit rules in `coin-forfeit.ts`) | Generated persona (uniform with public matchmaking) |
 | Chess unrated quick match | Yes, after 25 s (jittered 20–35 s) | No | Human-like |
 | Chess rated quick match, rooms | **Never** | No | n/a |
 
@@ -29,17 +29,17 @@ Bot results never change Elo, leaderboards, win streaks, XP or coin balances. Te
 
 ## Wire and privacy
 
-- Clients receive opaque per-match seat ids, never Firebase UIDs and never a `bot:` prefix. `isBot`, `is_bot` and `bot_filled` never leave the server.
+- Clients receive opaque per-match seat ids, never a co-player's Firebase UID and never a `bot:` prefix. `isBot`, `is_bot` and `bot_filled` never leave the server. A client's own uid on its own seat is the one temporary exception (see Decided, 1).
 - The server and admin portal keep full truth.
-- Every seat, human or bot, carries a persona (name and avatar id), so the shape of a seat never reveals a bot.
+- Every seat, human or bot, carries a persona (name and avatar id), so the shape of a seat never reveals a bot. In a private room the persona name is the player's own profile name (see Decided, 3).
 
-### Open owner decisions (raised by the M3 review)
+### Decided (owner, 2026-12-16)
 
-These contradict the literal text above and need an explicit owner decision. M3 ships the narrowest behaviour that keeps the existing clients working.
+These were raised by the M3 review and are decided. M3 implements them.
 
-1. **Own uid on the caller's own seat.** `subject` on the caller's own seat is the caller's own Firebase uid (the Flutter client finds its seat by it). Other seats get the opaque `seat_...` id, and `seat_id` is sent on every seat. Proposed: keep for one release, then drop `subject` in favour of a `your_seat` field.
-2. **Co-player uids in the Firestore match document.** The document's `playerSubjects` (read by every seated player, used by the Firestore rules) holds the human seats' real uids. M3 pads it to the seat count with uid-shaped stand-ins (28 base62 characters, an HMAC of match id and seat under a server secret, stable across publishes, sorted) so neither its length, its format nor its changes reveal bots, but in a human-vs-human match each player still reads the opponent's uid. Proposed: move the ACL to a per-uid access subcollection checked with `exists()` in the rules, or retire Firestore (M9). Until decided, the exposure stays.
-3. **Personas in private rooms.** Every seat now carries a generated persona (for example `Riya_07`), including the humans of a private room, where bots never play. An invited friend therefore appears under a made-up name instead of `Player N` or a profile name. This keeps the seat shape uniform, but it is a visible change the owner has not approved. Proposed: keep it. The alternative is to show the players' profile names in private rooms only, which is safe because no bot can be present there.
+1. **Own uid on the caller's own seat: one more release, then removed.** A state read through the API now carries `your_seat` (the caller's seat index, or `null` when the viewer holds no seat). The Flutter Ludo app finds its seat by `your_seat` and falls back to the own-seat `subject` only for a server that predates the field. For ONE release the server still sends the caller's own Firebase uid as `subject` on the caller's own seat (every other seat, and every fanned-out state, carries the opaque `seat_...` id). In the release after that, `subject` on the own seat becomes the opaque `seat_...` id too and the uid leaves the wire entirely. States fanned out to everyone (the Firestore mirror, the relay) have `your_seat: null` and no uid at all.
+2. **Firestore access moved off `playerSubjects` to a per-uid access subcollection.** The match document holds only the opaque wire view. For each human seat the server writes `games/{appId}/environments/{environment}/matches/{matchId}/access/{uid}` with the Admin SDK, before the match document. The Firestore rules allow `get` on a match document exactly when `exists(.../matches/{matchId}/access/{request.auth.uid})`; the access documents are never readable or writable by a client, and bots get none. No co-player uid, real or padded, appears in any document a client can read. `playerSubjects` and the HMAC padding (and its reuse of `FIREBASE_PRIVATE_KEY`) are removed. Rules deployment stays a human step. The new rules and the new API must both be live for the Firestore mirror to work; in either deploy order the client is denied a read and falls back to polling until both are, so nothing breaks.
+3. **Private rooms show the players' own profile names; public matchmaking shows personas.** In a private room no bot can sit, so each player's own profile name is safe to show. The client sends its profile name as an optional `display_name` on `POST /rooms` and `POST /rooms/:code/join`; the server sanitizes it (control and zero-width characters dropped, whitespace collapsed, at most 20 characters, at least one letter or digit), stores the owner's name on the room row (`ludo_rooms.owner_profile_name`) until the match forms, and stores both names as the seat persona. An absent or unusable name falls back to a generated persona, and two equal names at one table are told apart with a numeric suffix. Generated personas are used only for public matchmaking seats, humans and bots alike, so a bot stays indistinguishable from a human. Coin tables are public matchmaking and never have bots; no profile-name path exists for matchmaking (the profile name is a client-side setting that only the room requests carry to the server), so coin tables use generated personas, uniform with free matchmaking.
 
 ## Disclosure
 

@@ -36,6 +36,30 @@ void main() {
     expect(player.toWire().containsKey('display_name'), isFalse);
   });
 
+  test('reads your_seat from a match state, and tolerates its absence', () {
+    final base = {
+      'match_id': 'match-1',
+      'environment': 'debug',
+      'mode': 'classic',
+      'status': 'active',
+      'players': [_player({})],
+      'current_player_index': 0,
+      'phase': 'awaiting_roll',
+      'current_roll': null,
+      'consecutive_sixes': 0,
+      'winner_order': <Object?>[],
+      'deadline_at': null,
+      'updated_at': '2026-01-01T00:00:00.000Z',
+    };
+    expect(LudoMatchState.fromWire({...base, 'your_seat': 1}).yourSeat, 1);
+    // A state fanned out to everyone (Firestore) carries null.
+    expect(
+      LudoMatchState.fromWire({...base, 'your_seat': null}).yourSeat,
+      isNull,
+    );
+    expect(LudoMatchState.fromWire(base).yourSeat, isNull);
+  });
+
   test('an opaque subject is not mistaken for a bot', () {
     final player = LudoPlayerState.fromWire(_player({}));
     expect(player.subject.startsWith('bot:'), isFalse);

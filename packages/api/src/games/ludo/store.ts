@@ -82,6 +82,12 @@ export interface LudoRoomRow {
   seatTarget: number;
   matchId: string | null;
   coinTier: LudoCoinTableTier | null;
+  /**
+   * The owner's own profile name, sanitized (`sanitizeProfileName`). A private room is the one
+   * place where players see each other's own names (no bot can sit there); `null` when the
+   * owner sent none, and the seat then gets a generated persona like any other.
+   */
+  ownerProfileName?: string | null;
   createdAt: string;
   expiresAt: string;
 }
@@ -192,8 +198,12 @@ export interface LudoStateScope {
   readonly seatedMatchIds?: readonly string[];
   /** Load the matchmaking tickets with these ids (any status), in addition to the rest of the scope. */
   readonly ticketIds?: readonly string[];
-  /** Load every ticket owned by these subjects (any status). */
-  readonly ticketSubjects?: readonly string[];
+  /**
+   * Load the `searching` tickets owned by these subjects (never their finished history, which
+   * grows without bound; the partial unique index on `(environment, subject)` where
+   * `status = 'searching'` serves this lookup).
+   */
+  readonly searchingTicketSubjects?: readonly string[];
   /** Load every `searching` ticket of the environment (and nothing else of the ticket table). */
   readonly searchingTickets?: boolean;
 }
@@ -207,15 +217,21 @@ export function ludoMatchScope(matchId: string): LudoStateScope {
 }
 
 /**
- * Scope for ticket operations: the named tickets and every ticket of the named subjects, and no
- * match, roster, room, event or command row. Creating, polling and cancelling a ticket never
+ * Scope for ticket operations: the named tickets and the `searching` tickets of the named
+ * subjects, and no match, roster, room, event or command row. Creating, polling and cancelling a ticket never
  * needs more, so none of them loads the environment.
  */
 export function ludoTicketScope(
   ticketIds: readonly string[],
-  ticketSubjects: readonly string[] = [],
+  searchingTicketSubjects: readonly string[] = [],
 ): LudoStateScope {
-  return { matchIds: [], matchRowsOnly: true, matchTablesOnly: true, ticketIds, ticketSubjects };
+  return {
+    matchIds: [],
+    matchRowsOnly: true,
+    matchTablesOnly: true,
+    ticketIds,
+    searchingTicketSubjects,
+  };
 }
 
 /** Scope for the matchmaking sweep: only the `searching` tickets. */
@@ -295,7 +311,11 @@ export function isTicketInScope(
 ): boolean {
   if (!scope) return true;
   if ((scope.ticketIds ?? []).includes(ticket.ticketId)) return true;
-  if ((scope.ticketSubjects ?? []).includes(ticket.subject)) return true;
+  if (
+    ticket.status === "searching" &&
+    (scope.searchingTicketSubjects ?? []).includes(ticket.subject)
+  )
+    return true;
   if (scope.searchingTickets === true && ticket.status === "searching") return true;
   return !scope.matchTablesOnly && isMatchChildRowInScope(scope, ticket.matchedMatchId);
 }

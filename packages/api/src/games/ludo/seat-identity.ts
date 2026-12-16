@@ -76,3 +76,82 @@ export function rosterPersonas(rows: readonly LudoPlayerRow[]): Map<number, Ludo
   }
   return personas;
 }
+
+/** Longest profile name a private room shows (characters, not bytes). */
+const LUDO_PROFILE_NAME_MAX_CHARS = 20;
+
+/**
+ * A player's own profile name as a private room may show it: control and zero-width characters
+ * dropped, whitespace collapsed, at most `LUDO_PROFILE_NAME_MAX_CHARS` characters, and at least
+ * one letter or digit. Anything else (not a string, empty, only symbols) is `null`: the seat then
+ * gets a generated persona. Used for private rooms only, where no bot can sit.
+ */
+export function sanitizeProfileName(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  // No `u` flag or `\p{...}` classes: the web app compiles this package for an ES5 target.
+  const kept = raw
+    .split("")
+    .filter((char) => !isInvisible(char.charCodeAt(0)))
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim();
+  const name = Array.from(kept).slice(0, LUDO_PROFILE_NAME_MAX_CHARS).join("").trim();
+  return name.split("").some((char) => isNameCharacter(char.charCodeAt(0))) ? name : null;
+}
+
+/** Control characters and the zero-width, bidi and soft-hyphen format characters. */
+function isInvisible(code: number): boolean {
+  return (
+    code < 0x20 ||
+    (code >= 0x7f && code <= 0x9f) ||
+    code === 0xad ||
+    (code >= 0x200b && code <= 0x200f) ||
+    (code >= 0x202a && code <= 0x202e) ||
+    (code >= 0x2060 && code <= 0x2064) ||
+    code === 0xfeff
+  );
+}
+
+/**
+ * Whether a UTF-16 unit can be part of a name: an ASCII letter or digit, or a non-ASCII unit
+ * outside the punctuation, symbol, dingbat, CJK-punctuation, variation-selector and surrogate
+ * (emoji) blocks. Letters of uncased scripts (Devanagari, Tamil, CJK) count.
+ */
+function isNameCharacter(code: number): boolean {
+  if (code < 0x80) {
+    return (
+      (code >= 0x30 && code <= 0x39) ||
+      (code >= 0x41 && code <= 0x5a) ||
+      (code >= 0x61 && code <= 0x7a)
+    );
+  }
+  if (code < 0xc0) return false;
+  if (code >= 0x2000 && code <= 0x2bff) return false;
+  if (code >= 0x3000 && code <= 0x303f) return false;
+  if (code >= 0xd800 && code <= 0xdfff) return false;
+  if (code >= 0xfe00 && code <= 0xfe0f) return false;
+  if (code >= 0xff00 && code <= 0xff0f) return false;
+  return true;
+}
+
+/**
+ * The persona for one seat of a match. A `profileName` (already sanitized) is honoured only
+ * where the caller has decided the match is a private room; every other seat gets the generated
+ * persona. The name is made distinct from the names already at the table (case-insensitive)
+ * with a numeric suffix; the avatar is always the deterministic generated one.
+ */
+export function seatPersonaFor(
+  matchId: string,
+  seat: number,
+  taken: readonly (LudoPlayerRow | { persona?: LudoSeatPersona | null })[],
+  profileName: string | null | undefined,
+): LudoSeatPersona {
+  const generated = botPersonaFor(matchId, seat, taken);
+  if (!profileName) return generated;
+  const used = new Set(
+    taken.flatMap((row) => (row.persona ? [row.persona.name.toLowerCase()] : [])),
+  );
+  let name = profileName;
+  for (let n = 2; used.has(name.toLowerCase()); n += 1) name = `${profileName} ${n}`;
+  return { name, avatarId: generated.avatarId };
+}

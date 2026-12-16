@@ -4,6 +4,7 @@ import {
   eq,
   ludoMatchmakingTickets,
   ludoPlayers,
+  ludoRooms,
   matchDeadlines,
   matchTelemetry,
 } from "@repo/db";
@@ -12,6 +13,8 @@ import { ludoDeadlineId } from "./deadlines";
 import { DrizzleLudoStore } from "./drizzle-store";
 import { createLudoMatchAdapter } from "./match-adapter";
 import { cancelTicket, createTicket } from "./matchmaking-service";
+import { createRoom, joinRoom } from "./room-service";
+import { ludoTicketScope } from "./store";
 
 /**
  * Epic 33 milestone 3 against a real PostgreSQL with migrations 0018 and 0019 applied: the
@@ -40,6 +43,58 @@ async function deadlineRows(kind: "ticket" | "match", id: string) {
 }
 
 suite("Ludo on the match service (PostgreSQL)", () => {
+  it("a subject-scoped ticket read returns only that subject's searching ticket, never their history", async () => {
+    const store = new DrizzleLudoStore();
+    const subject = `pg-scope-${suffix}`;
+    const first = await createTicket(store, ENVIRONMENT, {
+      subject,
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "k1",
+    });
+    await cancelTicket(store, ENVIRONMENT, subject, first.ticket.ticketId);
+    const second = await createTicket(store, ENVIRONMENT, {
+      subject,
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "k2",
+    });
+    const seen = await store.read(
+      ENVIRONMENT,
+      async (state) => state.matchmakingTickets.map((t) => t.ticketId),
+      ludoTicketScope([], [subject]),
+    );
+    expect(seen).toEqual([second.ticket.ticketId]);
+  });
+
+  it("a private room keeps the owner's profile name and seats both players under their own names", async () => {
+    const store = new DrizzleLudoStore();
+    const created = await createRoom(store, ENVIRONMENT, {
+      subject: `pg-room-owner-${suffix}`,
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "r1",
+      profileName: "Asha",
+    });
+    const [stored] = await db
+      .select()
+      .from(ludoRooms)
+      .where(eq(ludoRooms.roomCode, created.room.roomCode));
+    expect(stored.ownerProfileName).toBe("Asha");
+    const joined = await joinRoom(store, ENVIRONMENT, {
+      subject: `pg-room-guest-${suffix}`,
+      roomCode: created.room.roomCode,
+      idempotencyKey: "r2",
+      profileName: "Ravi",
+    });
+    const players = await db
+      .select()
+      .from(ludoPlayers)
+      .where(eq(ludoPlayers.matchId, joined.matchState.matchId));
+    const bySeat = players.sort((a, b) => a.seat - b.seat).map((p) => p.persona);
+    expect(bySeat.map((persona) => (persona as { name: string }).name)).toEqual(["Asha", "Ravi"]);
+  });
+
   it("writes the ticket deadline and telemetry with the ticket, and clears them on cancel", async () => {
     const store = new DrizzleLudoStore();
     const subject = `pg-cancel-${suffix}`;

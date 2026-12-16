@@ -112,7 +112,9 @@ final class LudoPlayerState {
   final int seat;
 
   /// Your own uid on your own seat, an opaque `seat_...` id on every other
-  /// seat. Never tells you whether a seat is a bot (epic 33).
+  /// seat. Never tells you whether a seat is a bot (epic 33). Do not use it
+  /// to find your own seat: read [LudoMatchState.yourSeat]. The own-seat uid
+  /// is sent for ONE more release and is then replaced by the opaque id.
   final String subject;
   final LudoColor color;
   final List<LudoToken> tokens;
@@ -172,6 +174,7 @@ final class LudoMatchState {
     required this.winnerOrder,
     required this.deadlineAt,
     required this.updatedAt,
+    this.yourSeat,
   });
 
   final String matchId;
@@ -186,6 +189,11 @@ final class LudoMatchState {
   final List<int> winnerOrder;
   final String? deadlineAt;
   final String updatedAt;
+
+  /// The caller's own seat index, set by the server on a state read through
+  /// the API (`your_seat`). `null` on a state fanned out to everyone (the
+  /// Firestore mirror, the relay) and on a server that predates the field.
+  final int? yourSeat;
 
   static LudoMatchState fromWire(LudoJson value) {
     requireFields(value, {
@@ -224,6 +232,7 @@ final class LudoMatchState {
       winnerOrder: winnerOrder,
       deadlineAt: readOptionalText(value, 'deadline_at', 64),
       updatedAt: readText(value, 'updated_at', 64),
+      yourSeat: readOptionalInteger(value, 'your_seat'),
     );
   }
 
@@ -240,5 +249,6 @@ final class LudoMatchState {
     'winner_order': winnerOrder,
     'deadline_at': deadlineAt,
     'updated_at': updatedAt,
+    if (yourSeat != null) 'your_seat': yourSeat,
   };
 }

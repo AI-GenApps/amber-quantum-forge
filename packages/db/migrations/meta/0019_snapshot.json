@@ -1700,6 +1700,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "owner_profile_name": {
+          "name": "owner_profile_name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
         "created_at": {
           "name": "created_at",
           "type": "timestamp",

@@ -9,11 +9,11 @@ import {
 } from "./engine";
 import { LudoTicketConflictError } from "./errors";
 import { getMatchState, getMatchView } from "./match-reads";
-import { createTicket, sweepMatchmaking } from "./matchmaking-service";
+import { cancelTicket, createTicket, getTicket, sweepMatchmaking } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
 import { createRoom } from "./room-service";
 import { botPersonaFor, LUDO_AVATAR_IDS, rosterPersonas, seatPublicId } from "./seat-identity";
-import type { LudoStateScope } from "./store";
+import type { LudoState, LudoStateScope } from "./store";
 import { matchViewToWire, roomToWire, toAdminWireMatchState, toWireMatchState } from "./wire";
 
 const ENVIRONMENT = "debug" as const;
@@ -50,6 +50,16 @@ describe("seat privacy on the wire", () => {
     expect(other?.subject).toBe(seatPublicId(matchId, 1));
     expect(other?.display_name).toBeTruthy();
     expect(LUDO_AVATAR_IDS).toContain(other?.avatar_id);
+  });
+
+  it("tells each viewer their own seat in your_seat, and nobody else's", async () => {
+    const { store, matchId } = await botFilledMatch();
+    const { matchState: state } = await getMatchState(store, ENVIRONMENT, ALICE, matchId);
+    expect(toWireMatchState(state, ALICE).your_seat).toBe(0);
+    // A viewer who is not seated (or a state fanned out to everyone) has no seat.
+    expect(toWireMatchState(state, "uid-stranger").your_seat).toBeNull();
+    expect(toWireMatchState(state, null).your_seat).toBeNull();
+    expect(toAdminWireMatchState(state).your_seat).toBeNull();
   });
 
   it("fanned-out state (viewer null) reveals no uid at all", async () => {
@@ -113,8 +123,16 @@ describe("bot personas", () => {
 
   it("are stored on the bot's seat when a ticket is bot-filled", async () => {
     const { store, matchId } = await botFilledMatch();
-    const bot = store.snapshot(ENVIRONMENT).players.find((p) => p.matchId === matchId && p.isBot);
-    expect(bot?.persona).toEqual(botPersonaFor(matchId, 1));
+    const seated = store.snapshot(ENVIRONMENT).players.filter((p) => p.matchId === matchId);
+    const bot = seated.find((p) => p.isBot);
+    // Derived across the roster: the persona avoids the names already taken by earlier seats.
+    expect(bot?.persona).toEqual(
+      botPersonaFor(
+        matchId,
+        1,
+        seated.filter((p) => !p.isBot),
+      ),
+    );
   });
 
   it("rows written before personas covered humans get distinct derived names", () => {
@@ -204,32 +222,112 @@ describe("bot skill", () => {
 });
 
 describe("ticket scope and duplicate create", () => {
-  it("create, poll and cancel load tickets only, never matches or rooms", async () => {
-    const seen: LudoStateScope[] = [];
-    class SpyStore extends InMemoryLudoStore {
-      override async transact<T>(
-        environment: Parameters<InMemoryLudoStore["transact"]>[0],
-        operation: Parameters<InMemoryLudoStore["transact"]>[1] & ((state: never) => Promise<T>),
+  it("create, poll and cancel see only the caller's own searching ticket and the ticket asked for", async () => {
+    const BOB = "uid-bob-5678";
+    /** What every operation of the store was handed: the rows it could see. */
+    interface Seen {
+      matches: string[];
+      players: number;
+      rooms: string[];
+      tickets: string[];
+    }
+    class ObservedStore extends InMemoryLudoStore {
+      seen: Seen[] = [];
+      private note(state: LudoState) {
+        this.seen.push({
+          matches: state.matches.map((m) => m.matchId),
+          players: state.players.length,
+          rooms: state.rooms.map((r) => r.roomCode),
+          tickets: state.matchmakingTickets.map((t) => t.ticketId),
+        });
+      }
+      override async read<T>(
+        environment: Parameters<InMemoryLudoStore["read"]>[0],
+        operation: (state: LudoState) => Promise<T>,
         scope?: LudoStateScope,
       ): Promise<T> {
-        if (scope) seen.push(scope);
-        return super.transact(environment, operation as never, scope) as Promise<T>;
+        return super.read(
+          environment,
+          async (state) => {
+            this.note(state);
+            return operation(state);
+          },
+          scope,
+        );
+      }
+      override async transact<T>(
+        environment: Parameters<InMemoryLudoStore["transact"]>[0],
+        operation: (state: LudoState) => Promise<T>,
+        scope?: LudoStateScope,
+      ): Promise<T> {
+        return super.transact(
+          environment,
+          async (state) => {
+            this.note(state);
+            return operation(state);
+          },
+          scope,
+        );
       }
     }
-    const store = new SpyStore();
-    await createTicket(store, ENVIRONMENT, {
+
+    // Other rows that must stay invisible: a bot-filled match (with Alice's matched ticket from
+    // it, her finished history), a room, and Bob's searching ticket.
+    const store = new ObservedStore();
+    await botFilledMatch(store);
+    await createRoom(store, ENVIRONMENT, {
+      subject: BOB,
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "r1",
+    });
+    const bob = await createTicket(store, ENVIRONMENT, {
+      subject: BOB,
+      mode: "classic",
+      seatTarget: 3,
+      idempotencyKey: "bob-1",
+    });
+    const history = store.snapshot(ENVIRONMENT);
+    const matchedId = history.matchmakingTickets.find((t) => t.subject === ALICE)?.ticketId;
+    expect(matchedId).toBeDefined();
+    expect(history.matches.length).toBeGreaterThan(0);
+
+    const assertOnly = (allowedTickets: string[]) => {
+      expect(store.seen.length).toBeGreaterThan(0);
+      for (const seen of store.seen) {
+        expect(seen.matches).toEqual([]);
+        expect(seen.players).toBe(0);
+        expect(seen.rooms).toEqual([]);
+        expect(seen.tickets).not.toContain(matchedId);
+        expect(seen.tickets).not.toContain(bob.ticket.ticketId);
+        for (const id of seen.tickets) expect(allowedTickets).toContain(id);
+      }
+      store.seen = [];
+    };
+
+    store.seen = [];
+    const created = await createTicket(store, ENVIRONMENT, {
       subject: ALICE,
       mode: "classic",
       seatTarget: 2,
-      idempotencyKey: "k1",
+      idempotencyKey: "k2",
     });
-    expect(seen.length).toBeGreaterThan(0);
-    for (const scope of seen) {
-      expect(scope.matchIds ?? []).toEqual([]);
-      expect(scope.roomCodes ?? []).toEqual([]);
-      expect(scope.matchTablesOnly).toBe(true);
-      expect(scope.ticketIds ?? scope.ticketSubjects).toBeDefined();
-    }
+    assertOnly([created.ticket.ticketId]);
+
+    const polled = await getTicket(store, ENVIRONMENT, ALICE, created.ticket.ticketId);
+    expect(polled.ticket.status).toBe("searching");
+    assertOnly([created.ticket.ticketId]);
+
+    const cancelled = await cancelTicket(store, ENVIRONMENT, ALICE, created.ticket.ticketId);
+    expect(cancelled.ticket.status).toBe("cancelled");
+    assertOnly([created.ticket.ticketId]);
+
+    // The other rows are untouched by all of it.
+    const after = store.snapshot(ENVIRONMENT);
+    expect(after.matches).toHaveLength(history.matches.length);
+    expect(after.matchmakingTickets.find((t) => t.ticketId === bob.ticket.ticketId)?.status).toBe(
+      "searching",
+    );
   });
 
   it("returns the winning ticket when a concurrent create of the same search hits the unique index", async () => {

@@ -345,6 +345,7 @@ export async function syncRooms(
       seatTarget: row.seatTarget,
       matchId: row.matchId,
       coinTier: row.coinTier,
+      ownerProfileName: row.ownerProfileName ?? null,
       createdAt: toDate(row.createdAt),
       expiresAt: toDate(row.expiresAt),
     };

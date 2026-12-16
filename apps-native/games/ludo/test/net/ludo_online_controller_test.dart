@@ -135,7 +135,9 @@ Map<String, Object?> _matchStateWire({
   String matchId = 'match-1',
   List<Map<String, Object?>>? players,
   String status = 'active',
+  int? yourSeat,
 }) => {
+  if (yourSeat != null) 'your_seat': yourSeat,
   'match_id': matchId,
   'environment': 'debug',
   'mode': 'classic',
@@ -326,6 +328,83 @@ void main() {
     expect(ready.localSeat, 0);
     expect(sink.events.single.name, 'ludo_room_joined');
   });
+
+  test(
+    'joinRoom finds the local seat by your_seat, not by the subject',
+    () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'POST rooms/ABC123/join': [
+          jsonResponse({
+            'room': _roomWire(status: 'matched', matchId: 'match-1'),
+            // The own-seat subject is deliberately not the signed-in uid: only
+            // `your_seat` says which seat is ours.
+            'match_state': _matchStateWire(
+              yourSeat: 1,
+              players: [
+                _player(seat: 0, subject: 'seat_0000000000000000'),
+                _player(
+                  seat: 1,
+                  subject: 'seat_1111111111111111',
+                  color: 'yellow',
+                ),
+              ],
+            ),
+            'idempotent': false,
+          }),
+        ],
+      });
+      final controller = _controller(transport);
+
+      final ready = await controller.joinRoom(roomCode: 'ABC123');
+      expect(ready.localSeat, 1);
+    },
+  );
+
+  test(
+    'joinRoom sends the profile name as display_name, and nothing when absent',
+    () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'POST rooms/ABC123/join': [
+          for (var i = 0; i < 2; i++)
+            jsonResponse({
+              'room': _roomWire(status: 'matched', matchId: 'match-1'),
+              'match_state': _matchStateWire(),
+              'idempotent': false,
+            }),
+        ],
+        'POST rooms': [
+          jsonResponse({
+            'room': _roomWire(status: 'waiting'),
+            'invite_link': 'w3dev-ludo://room/ABC123',
+            'idempotent': false,
+          }),
+        ],
+      });
+      final controller = _controller(transport);
+
+      await controller.joinRoom(roomCode: 'ABC123', profileName: 'Asha');
+      await controller.joinRoom(roomCode: 'ABC123');
+      await controller.createRoom(
+        mode: LudoMode.classic,
+        seatTarget: 2,
+        profileName: 'Asha',
+      );
+      final joinBodies = [
+        for (final request in transport.requests)
+          if (request.$1 == 'POST rooms/ABC123/join') request.$2 as Map,
+      ];
+      expect(joinBodies.first, containsPair('display_name', 'Asha'));
+      expect(joinBodies.last, isNot(contains('display_name')));
+      final createBody = transport.requests
+          .firstWhere((request) => request.$1 == 'POST rooms')
+          .$2 as Map;
+      expect(createBody, containsPair('display_name', 'Asha'));
+    },
+  );
 
   test(
     'awaitRoomFilled polls until matched, then fetches match state',

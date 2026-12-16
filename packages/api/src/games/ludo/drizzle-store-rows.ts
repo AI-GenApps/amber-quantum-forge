@@ -112,6 +112,7 @@ export function rowToRoom(row: Record<string, unknown>): LudoRoomRow {
     seatTarget: row.seatTarget as number,
     matchId: (row.matchId as string | null) ?? null,
     coinTier: (row.coinTier as LudoRoomRow["coinTier"]) ?? null,
+    ownerProfileName: (row.ownerProfileName as string | null) ?? null,
     createdAt: iso(row.createdAt),
     expiresAt: iso(row.expiresAt),
   };

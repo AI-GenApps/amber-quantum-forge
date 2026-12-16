@@ -53,6 +53,8 @@ export class InMemoryLudoAccountData implements LudoAccountData {
           }
           player.subject = tombstone;
           player.displayNameCache = null;
+          // A private-room seat's persona is the player's own profile name.
+          player.persona = null;
         }
         state.matchmakingTickets = state.matchmakingTickets.filter(
           (ticket) => ticket.subject !== subject || ticket.status === "matched",
@@ -64,7 +66,10 @@ export class InMemoryLudoAccountData implements LudoAccountData {
           (room) => room.ownerSubject !== subject || room.matchId !== null,
         );
         for (const room of state.rooms) {
-          if (room.ownerSubject === subject) room.ownerSubject = tombstone;
+          if (room.ownerSubject === subject) {
+            room.ownerSubject = tombstone;
+            room.ownerProfileName = null;
+          }
         }
       });
     }

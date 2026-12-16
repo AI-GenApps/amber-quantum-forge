@@ -6,7 +6,6 @@
 /// here). Reuses `packages/api/src/firebase/admin.ts`'s existing lazy Admin
 /// SDK init and credential env vars rather than initializing a second
 /// Firebase app.
-import { createHmac } from "node:crypto";
 import { getFirestore } from "../../firebase/admin";
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
 import type { MatchViewPublisher } from "./match-view-publisher";
@@ -46,17 +45,30 @@ export function ludoMatchViewCollectionPath(appId: string, environment: LudoEnvi
 }
 
 /**
- * The Firebase UIDs allowed to read a match document through the Firestore
- * rules (`request.auth.uid in resource.data.playerSubjects`): a flat,
- * deduplicated list of the human seats' `subject`s.
+ * The collection of per-uid access documents of one match:
+ * `games/{appId}/environments/{environment}/matches/{matchId}/access`. A player may read the
+ * match document exactly when the document `access/{their uid}` exists (`exists()` in
+ * `apps-native/games/ludo/firebase/firestore.rules`). The access documents themselves are
+ * never readable by a client, so no co-player uid (real or padded) appears in anything a
+ * client can read.
+ */
+export function ludoMatchAccessCollectionPath(
+  appId: string,
+  environment: LudoEnvironment,
+  matchId: string,
+): string {
+  return `${ludoMatchViewCollectionPath(appId, environment)}/${matchId}/access`;
+}
+
+/**
+ * The Firebase UIDs of the human seats, deduplicated: the players who get an access document.
  *
- * A seat `subject` is the API access token's `sub`, which
- * `routes/auth-tokens.ts` sets to the verified Firebase ID token's `uid`
- * (on both `/auth/exchange` and `/auth/refresh`), and the Ludo session route
- * copies that `sub` into the game token unchanged. So it equals the client's
- * Firebase `request.auth.uid`. Bot-filled seats use a synthetic
- * `bot:<uuid>` subject (`matchmaking-service.ts`) and are excluded, as are
- * the empty subjects of unfilled seats.
+ * A seat `subject` is the API access token's `sub`, which `routes/auth-tokens.ts` sets to the
+ * verified Firebase ID token's `uid` (on both `/auth/exchange` and `/auth/refresh`), and the
+ * Ludo session route copies that `sub` into the game token unchanged. So it equals the
+ * client's Firebase `request.auth.uid`. Bot-filled seats use a synthetic `bot:<uuid>` subject
+ * (`matchmaking-service.ts`) and are excluded, as are the empty subjects of unfilled seats.
+ * Bots therefore leave no trace in the access collection either.
  */
 export function ludoMatchPlayerSubjects(view: LudoMatchView): string[] {
   const subjects = new Set<string>();
@@ -67,68 +79,15 @@ export function ludoMatchPlayerSubjects(view: LudoMatchView): string[] {
   return Array.from(subjects);
 }
 
-const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
-const UID_LENGTH = 28;
-
-/**
- * A stand-in entry for one seat that has no real uid: 28 base62 characters, the shape of a
- * Firebase uid, with no prefix. It is an HMAC of `(matchId, seat)` under a server secret, so it
- * is stable for the life of the match (nothing changes between publishes unless the roster
- * does) and a client cannot recompute it to tell a stand-in from a real uid.
- */
-function paddingUid(secret: string, matchId: string, seat: number): string {
-  const digest = createHmac("sha256", secret)
-    .update(`ludo-player-subjects-pad-v1\0${matchId}\0${seat}`)
-    .digest();
-  let token = "";
-  for (let i = 0; i < UID_LENGTH; i++) token += BASE62[digest[i] % BASE62.length];
-  return token;
-}
-
-/**
- * The list actually written to the document: the human seats' uids, plus one uid-shaped stand-in
- * per seat that has none (a bot or an unfilled seat, or a repeated uid), sorted. Its length is
- * the seat count whether or not a seat is a bot, every entry has the same shape, and the order
- * carries no seat information, so a reader cannot tell from it whether another seat is a bot
- * (`bot-policy.md`). The stand-ins are stable per `(matchId, seat)`. The co-players' real uids
- * are still visible here until Firestore is retired; that open decision is recorded in
- * `bot-policy.md`.
- */
-export function ludoMatchPlayerAcl(view: LudoMatchView, secret: string): string[] {
-  if (secret.length === 0) {
-    throw new Error("ludoMatchPlayerAcl: a non-empty padding secret is required");
-  }
-  const entries = new Set<string>();
-  const standIns: number[] = [];
-  for (const player of view.matchState.players) {
-    const real = player.subject.length > 0 && !player.subject.startsWith("bot:");
-    if (real && !entries.has(player.subject)) entries.add(player.subject);
-    else standIns.push(player.seat);
-  }
-  for (const seat of standIns) entries.add(paddingUid(secret, view.matchId, seat));
-  return Array.from(entries).sort();
-}
+/** Bounds the in-process memory of access documents already written (they are never deleted). */
+const MAX_REMEMBERED_GRANTS = 10_000;
 
 export class FirestoreMatchViewPublisher implements MatchViewPublisher {
   private readonly explicitClient: FirestoreLikeClient | undefined;
-  private readonly explicitSecret: string | undefined;
+  private readonly granted = new Set<string>();
 
-  /**
-   * `paddingSecret` keys the stand-in uids in `playerSubjects`; it defaults to the Firebase
-   * Admin private key, which is always present when this publisher is in use
-   * (`resolveMatchViewPublisher` only builds it once `hasFirebaseAdminConfig()` holds).
-   */
-  constructor(client?: FirestoreLikeClient, paddingSecret?: string) {
+  constructor(client?: FirestoreLikeClient) {
     this.explicitClient = client;
-    this.explicitSecret = paddingSecret;
-  }
-
-  private paddingSecret(): string {
-    const secret = this.explicitSecret ?? process.env.FIREBASE_PRIVATE_KEY;
-    if (!secret) {
-      throw new Error("FirestoreMatchViewPublisher: no secret available to key the ACL padding");
-    }
-    return secret;
   }
 
   /**
@@ -143,18 +102,42 @@ export class FirestoreMatchViewPublisher implements MatchViewPublisher {
     return this.explicitClient ?? (getFirestore() as unknown as FirestoreLikeClient);
   }
 
+  /**
+   * Writes the access document of every human seat that does not have one yet. An access
+   * document is only ever added (a seat never leaves a match's roster), so one written once
+   * stays valid; remembering it avoids re-writing it on every publish.
+   */
+  private async grantAccess(
+    appId: string,
+    environment: LudoEnvironment,
+    matchId: string,
+    view: LudoMatchView,
+  ): Promise<void> {
+    const client = this.client();
+    const collection = ludoMatchAccessCollectionPath(appId, environment, matchId);
+    const pending = ludoMatchPlayerSubjects(view).filter(
+      (uid) => !this.granted.has(`${collection}/${uid}`),
+    );
+    await Promise.all(
+      pending.map(async (uid) => {
+        await client.collection(collection).doc(uid).set({ match_id: matchId });
+        if (this.granted.size >= MAX_REMEMBERED_GRANTS) this.granted.clear();
+        this.granted.add(`${collection}/${uid}`);
+      }),
+    );
+  }
+
   async publish(
     appId: string,
     environment: LudoEnvironment,
     matchId: string,
     view: LudoMatchView,
   ): Promise<void> {
+    // Access first: a player who can see the match document can already read it.
+    await this.grantAccess(appId, environment, matchId, view);
     await this.client()
       .collection(ludoMatchViewCollectionPath(appId, environment))
       .doc(matchId)
-      .set({
-        ...matchViewToWire(view, null),
-        playerSubjects: ludoMatchPlayerAcl(view, this.paddingSecret()),
-      });
+      .set(matchViewToWire(view, null));
   }
 }

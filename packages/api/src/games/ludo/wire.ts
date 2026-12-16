@@ -24,8 +24,9 @@ function tokenFromWire(value: { id: number; path_position: number }): LudoToken 
 /**
  * What a client may see of a seat (`bot-policy.md`, "Wire and privacy"). `subject` stays a
  * required string for existing clients but is the opaque seat id, except on the caller's own
- * seat, where it is the caller's own uid (that is how a client finds its seat). `seat_id`,
- * `display_name` and `avatar_id` are additive. Nothing says whether a seat is a bot.
+ * seat, where it is the caller's own uid for ONE more release (clients now find their seat by
+ * the state's `your_seat`; the own-seat `subject` is then replaced by the opaque id too).
+ * `seat_id`, `display_name` and `avatar_id` are additive. Nothing says whether a seat is a bot.
  */
 function playerToWire(
   value: LudoPlayerState,
@@ -96,21 +97,27 @@ export function matchSummaryFromWire(
 
 /**
  * The match state a client receives. `viewer` is the requesting player's uid (their own seat
- * keeps it), or `null` for a state fanned out to everyone (the Firestore mirror, the relay):
- * then every seat is opaque. Required, so no call site can forget to decide.
+ * keeps it as `subject` for one more release, and `your_seat` names that seat), or `null` for
+ * a state fanned out to everyone (the Firestore mirror, the relay): then every seat is opaque
+ * and `your_seat` is `null`. Required, so no call site can forget to decide.
  */
 export function toWireMatchState(value: LudoMatchState, viewer: string | null) {
-  return matchStateWire(value, (player) => viewer !== null && player.subject === viewer);
+  const yourSeat =
+    viewer === null
+      ? null
+      : (value.players.find((player) => player.subject === viewer)?.seat ?? null);
+  return matchStateWire(value, (player) => viewer !== null && player.subject === viewer, yourSeat);
 }
 
 /** Full truth for the admin portal (`admin-routes.ts`): every seat's real subject. */
 export function toAdminWireMatchState(value: LudoMatchState) {
-  return matchStateWire(value, () => true);
+  return matchStateWire(value, () => true, null);
 }
 
 function matchStateWire(
   value: LudoMatchState,
   revealsSubject: (player: LudoPlayerState) => boolean,
+  yourSeat: number | null,
 ) {
   return {
     match_id: value.matchId,
@@ -118,6 +125,7 @@ function matchStateWire(
     mode: value.mode,
     status: value.status,
     players: value.players.map((player) => playerToWire(player, value.matchId, revealsSubject)),
+    your_seat: yourSeat,
     current_player_index: value.currentPlayerIndex,
     phase: value.phase,
     current_roll: value.currentRoll,

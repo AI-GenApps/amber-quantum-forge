@@ -61,7 +61,7 @@ import {
   seatExits,
 } from "./match-view";
 import { claimTimeout, surrenderMatch } from "./seat-commands";
-import { botPersonaFor } from "./seat-identity";
+import { seatPersonaFor } from "./seat-identity";
 import type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
 import {
   type LudoMatchRow,
@@ -95,12 +95,20 @@ export interface CreateMatchInput {
    * Omitted (the default) for free-play matches, which never touch the
    * economy store. */
   coinTier?: LudoCoinTableTier;
+  /**
+   * The seat-0 player's own profile name, sanitized. Honoured only for a private room
+   * (`matchOrigin: "room"`, where no bot can sit); every other match gives the seat a generated
+   * persona (`bot-policy.md`).
+   */
+  profileName?: string | null;
 }
 
 export interface JoinMatchInput {
   subject: string;
   matchId: string;
   idempotencyKey: string;
+  /** The joining player's own profile name, sanitized. Honoured only in a private room. */
+  profileName?: string | null;
   /**
    * Set only by matchmaking bot-fill (task 20): seats a stalled ticket's
    * remaining slots with a bot player instead of a human subject. `subject`
@@ -225,7 +233,12 @@ export async function createMatch(
         if (raced) return { racedMatchId: raced.matchId };
 
         const now = new Date().toISOString();
-        const seatZeroPersona = botPersonaFor(matchId, 0);
+        const seatZeroPersona = seatPersonaFor(
+          matchId,
+          0,
+          [],
+          matchOrigin === "room" ? input.profileName : null,
+        );
         const row: LudoMatchRow = {
           matchId,
           environment,
@@ -432,7 +445,12 @@ export async function joinMatch(
           const seat = playersBefore.length;
           // Every seat gets a human-like persona (`bot-policy.md`), deterministic per match
           // and seat so a retried join shows the same name, and so human and bot seats look alike.
-          const persona = botPersonaFor(row.matchId, seat, playersBefore);
+          const persona = seatPersonaFor(
+            row.matchId,
+            seat,
+            playersBefore,
+            row.matchOrigin === "room" && input.bot === undefined ? input.profileName : null,
+          );
           state.players.push({
             matchId: row.matchId,
             environment,

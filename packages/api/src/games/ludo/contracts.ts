@@ -264,11 +264,15 @@ export interface LudoCreateRoomRequest {
   seatTarget: number;
   idempotencyKey: string;
   coinTier?: LudoCoinTableTier;
+  /** The caller's own profile name (`display_name`), sanitized; `null` when absent or unusable. */
+  profileName: string | null;
 }
 
 /** `POST /:environment/rooms/:roomCode/join` request body. */
 export interface LudoJoinRoomRequest {
   idempotencyKey: string;
+  /** The caller's own profile name (`display_name`), sanitized; `null` when absent or unusable. */
+  profileName: string | null;
 }
 
 /**

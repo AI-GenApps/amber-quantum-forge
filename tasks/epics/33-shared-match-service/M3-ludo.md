@@ -24,3 +24,13 @@ Branch `feat/match-service/03-ludo` from `02-schema`. Server only (`packages/api
 ## Review notes from M1
 
 - The core `LUDO_BOT_FILL_POLICY` is a fixed uniform 15-28 s. Ludo today also honours `LUDO_MATCHMAKING_BOT_FILL_SECONDS`; the adapter must keep that override working by building the `BotFillPolicy` from the env value when it is set.
+
+## Review follow-up (2026-12-16)
+
+The Opus review did not approve the first pass. Fixed in the same PR; owner decisions are recorded in the Decided section of [`bot-policy.md`](bot-policy.md).
+
+- `your_seat` on the match state; own-seat `subject` stays for one more release, then goes.
+- Firestore ACL moved from `playerSubjects` to a per-uid `access/{uid}` subcollection (rules, publisher, rules tests); HMAC padding removed.
+- Private rooms show the players' own profile names (`display_name` on room create and join, `ludo_rooms.owner_profile_name` in migration 0019); public matchmaking and coin tables use generated personas.
+- CI sets `LUDO_TEST_DATABASE_URL` in the chess API job so the Ludo Postgres suites run; the per-instance poll sweep backoff is gone.
+- `timeout.ts` uses the `@repo/match-core` turn clock and missed-turn policy; ticket-scope reads load only a subject's `searching` tickets.

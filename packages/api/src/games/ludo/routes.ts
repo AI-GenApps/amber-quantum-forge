@@ -30,7 +30,6 @@ import {
   ticketDueForBotFill,
 } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
-import { PollSweepBackoff } from "./poll-sweep-backoff";
 import { ludoRequestTiming } from "./request-timing";
 import { HttpRevenueCatClient } from "./revenuecat-client";
 import { registerLudoRevenueCatRoutes } from "./revenuecat-routes";
@@ -106,7 +105,6 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
   const routes = new Hono();
   routes.use("*", ludoRequestTiming());
   const matchViewPublisher = dependencies.matchViewPublisher ?? new NullMatchViewPublisher();
-  const pollSweepBackoff = new PollSweepBackoff();
   const economyStore = dependencies.economyStore ?? new InMemoryLudoEconomyStore();
 
   routes.post("/:environment/session", async (c) => {
@@ -449,10 +447,10 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         parsedTicketId.value,
       );
       // A free-play ticket past the bot-fill window is bot-filled on this
-      // poll instead of waiting for the Cron sweep.
-      // A sweep that leaves the ticket searching backs off, so waiting clients do not repeat it
-      // on every poll (`poll-sweep-backoff.ts`).
-      if (ticketDueForBotFill(result.ticket) && pollSweepBackoff.allows(result.ticket.ticketId)) {
+      // poll instead of waiting for the deadline or the Cron sweep. No per-instance throttle:
+      // the sweep takes the shared matchmaking advisory lock and returns at once when another
+      // sweep holds it (see `ticketDueForBotFill`).
+      if (ticketDueForBotFill(result.ticket)) {
         await sweepMatchmakingNow(dependencies.store, environment, result.ticket, {
           matchViewPublisher,
           economyStore,
@@ -463,9 +461,6 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
           auth.session.subject,
           parsedTicketId.value,
         );
-        if (result.ticket.status === "searching") {
-          pollSweepBackoff.recordUnseated(result.ticket.ticketId);
-        }
       }
       return c.json({ ticket: matchmakingTicketToWire(result.ticket) }, 200);
     } catch (cause) {
@@ -537,6 +532,7 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
         seatTarget: parsed.value.seatTarget,
         idempotencyKey: parsed.value.idempotencyKey,
         coinTier: parsed.value.coinTier,
+        profileName: parsed.value.profileName,
       });
       return c.json(
         {
@@ -621,6 +617,7 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
           subject: auth.session.subject,
           roomCode: parsedRoomCode.value,
           idempotencyKey: parsedBody.value.idempotencyKey,
+          profileName: parsedBody.value.profileName,
         },
         { matchViewPublisher, economyStore },
       );

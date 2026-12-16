@@ -428,6 +428,9 @@ export const ludoRooms = pgTable(
     // the room's first join forms the underlying match. Null for a
     // free-play room.
     coinTier: text("coin_tier"),
+    // The owner's own profile name (epic 33 M3), shown to the friend they play in this private
+    // room; null when the owner sent none (the seat then gets a generated persona).
+    ownerProfileName: text("owner_profile_name"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     expiresAt: timestamp("expires_at").notNull(),
   },

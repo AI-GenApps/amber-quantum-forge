@@ -109,8 +109,11 @@ spend time on consoles.
   games, and `firestore.rules` is the whole ruleset for the database, so merge any
   other game's rules into it first or you will overwrite them. The rules let a
   client `get` one match document at
-  `games/ludo/environments/{environment}/matches/{matchId}` only if its UID is in
-  `playerSubjects`; they deny listing and every write. The server writes with Admin
+  `games/ludo/environments/{environment}/matches/{matchId}` only if the access
+  document `.../{matchId}/access/{its UID}` exists (the server writes one per human
+  seat); they deny listing, every write and every client read of an access document.
+  Deploy them together with the epic 33 M3 API: until both are live the client
+  reads through polling. The server writes with Admin
   credentials, which ignore rules. Record the date you deployed them: `________`.
 - [ ] Register the Android app **twice**: `app.w3dev.ludo` (release) and
   `app.w3dev.ludo.debug` (debug). A staging build uses `app.w3dev.ludo.staging`
@@ -278,7 +281,7 @@ two.
   device.
 - [ ] Firestore path: with Firebase configured, confirm a document appears at
   `games/ludo/environments/<environment>/matches/<matchId>` in the console, with a
-  `playerSubjects` array holding both players' Firebase UIDs. With the rules
+  `access` subcollection holding one document per human player, named by the player's Firebase UID (the match document itself holds no uid list). With the rules
   deployed, confirm the second device receives updates through Firestore, not only
   polling. Then unset
   `FIREBASE_PRIVATE_KEY` on a **staging** deployment and confirm the match still

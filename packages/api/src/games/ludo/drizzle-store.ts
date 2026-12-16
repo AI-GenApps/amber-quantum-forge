@@ -271,7 +271,7 @@ async function selectState(
 /**
  * The extra `ludo_matchmaking_tickets` filter for `scope` (`undefined`: every ticket of the
  * environment), or `null` when the scope loads no ticket at all. Mirrors `isTicketInScope`:
- * tickets named by id or subject, every searching ticket when asked, plus (unless
+ * tickets named by id, the searching tickets of the named subjects, every searching ticket when asked, plus (unless
  * `matchTablesOnly`) the tickets matched into the scoped matches.
  */
 function scopedTicketsWhere(
@@ -281,10 +281,15 @@ function scopedTicketsWhere(
 ): SQL | undefined | null {
   if (!scope) return undefined;
   const ids = Array.from(new Set(scope.ticketIds ?? []));
-  const subjects = Array.from(new Set(scope.ticketSubjects ?? []));
+  const subjects = Array.from(new Set(scope.searchingTicketSubjects ?? []));
   const conditions = [
     ids.length > 0 ? inArray(ludoMatchmakingTickets.ticketId, ids) : undefined,
-    subjects.length > 0 ? inArray(ludoMatchmakingTickets.subject, subjects) : undefined,
+    subjects.length > 0
+      ? and(
+          inArray(ludoMatchmakingTickets.subject, subjects),
+          eq(ludoMatchmakingTickets.status, "searching"),
+        )
+      : undefined,
     scope.searchingTickets === true ? eq(ludoMatchmakingTickets.status, "searching") : undefined,
   ];
   if (!scope.matchTablesOnly) {
