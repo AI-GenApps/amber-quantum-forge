@@ -66,4 +66,18 @@ Tables:
 
 Ludo after 0018: a player can hold one `searching` ticket. Creating a ticket for a different mode, seat count or coin tier cancels the older searching ticket in the same transaction (a searching ticket holds no stake, so nothing is refunded), and a race between two creates answers 409 `ludo_ticket_conflict` instead of an outage.
 
-Apply it like any other migration (`bun run --cwd packages/db db:migrate`) before deploying API code that registers match adapters. No game registers a match adapter yet, so the sweep does nothing until one does; only the daily prune cron touches the new tables and answers 500 (harmless) until the migration is applied.
+Apply it like any other migration (`bun run --cwd packages/db db:migrate`) before deploying API code that registers match adapters. Ludo registers its adapter from milestone 3 on, so the deadline sweep and every Ludo write need migrations 0018 and 0019 applied first (see below).
+
+## Ludo on the match service (migration 0019)
+
+`0019_ludo_persona.sql` adds the nullable `ludo_players.persona` column (jsonb `{name, avatarId}`). It is set only for a bot-filled seat, so existing rows and rows of human seats stay `NULL` and the migration needs no backfill.
+
+Apply 0018 and 0019 to production before deploying the API of milestone 3. The Ludo stores write `match_deadlines` and `match_telemetry` in the same transaction as the Ludo rows (a failure there is logged as `ludo_match_service_write_failed` and never fails the player's request), and a bot-filled seat writes `persona`, so a database without 0019 rejects bot-fill.
+
+How Ludo uses the shared tables:
+
+- `match_deadlines` rows have `game_id = 'ludo'` and a subject id of `<environment>:<match id | ticket id | room code>` because the table is shared by the debug, staging and production environments. An active match's version is its `revision`; ticket and room deadlines have version 0.
+- Matches that were already active before the deploy have no deadline row until their next write. The existing Ludo timeout cron (`sweepTimeouts`) stays and covers them.
+- Bot-fill: the wait is jittered per ticket between 15 and 28 seconds (`LUDO_BOT_FILL_POLICY` in `@repo/match-core`). `LUDO_MATCHMAKING_BOT_FILL_SECONDS`, when set to a positive number, still overrides it with a fixed wait. Unset, the default is no longer a fixed 20 seconds. Coin tables are never bot-filled.
+- Seat privacy: clients no longer learn which seat is a bot. A seat's `subject` is the caller's own uid on their own seat and an opaque `seat_...` id elsewhere; `seat_id`, `display_name` and `avatar_id` are additive fields. The Firestore document keeps `playerSubjects` (human uids) because the Firestore rules need them; it goes away with Firestore in a later milestone.
+- Tests: `match-service-postgres.test.ts` runs only when `MATCH_TEST_DATABASE_URL` is set (the chess API job in `web-games-ci.yml` sets it). It was not run locally.

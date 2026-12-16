@@ -150,7 +150,7 @@ generated, not chosen: `openssl rand -hex 32`.
 | `GAME_TOKEN_SECRET_LUDO_STAGING` | `staging` routes | Same rule. |
 | `GAME_TOKEN_SECRET_LUDO_PRODUCTION` | `production` routes | Same rule. Missing means `ludo_token_configuration_unavailable` (503) for that environment, by design. |
 | `CRON_SECRET` | timeout, matchmaking and room sweeper | Vercel Cron sends it as `Authorization: Bearer`. Unset or mismatched means the sweeper answers 401. |
-| `LUDO_MATCHMAKING_BOT_FILL_SECONDS` | optional | Default 20. Lower it to 10 to make the bot-fill test quicker. |
+| `LUDO_MATCHMAKING_BOT_FILL_SECONDS` | optional | Unset: each ticket waits a jittered 15 to 28 s before a bot fills it. Set to a positive number for a fixed wait (use 10 to make the bot-fill test quicker). |
 | `LUDO_ROOM_EXPIRY_HOURS` | optional | Default 24. |
 | `REVENUECAT_WEBHOOK_SECRET_LUDO` | purchases | Falls back to `REVENUECAT_WEBHOOK_SECRET`. Unset means every webhook call answers 401. |
 | `REVENUECAT_API_KEY_LUDO` | purchase sync | RevenueCat secret API key. Unset means `revenuecat/sync` returns `synced: false`; the webhook still works. |
@@ -268,7 +268,8 @@ two.
   code and confirm the error dialogs.
 - [ ] Random matchmaking on two devices: both search and are matched.
 - [ ] Bot-fill: one device searches alone and waits out `LUDO_MATCHMAKING_BOT_FILL_SECONDS`
-  (default 20 s). A medium bot fills the seat and is labeled as a bot.
+  (15 to 28 s by default). A bot fills the seat under a human-looking name and avatar;
+  the app never labels it a bot.
 - [ ] Timeout: leave an online turn alone for 30 seconds; the turn passes. After three
   misses in a **room** match the seat is forfeited; in a **matchmaking** match it is
   bot-filled instead.
