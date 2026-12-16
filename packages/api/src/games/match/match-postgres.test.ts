@@ -151,7 +151,10 @@ suite("match service adapters on PostgreSQL", () => {
           where t.tgrelid = 'match_deadlines'::regclass and t.tgname = 'match_deadlines_notify'`,
     );
     const definition = String([...rows][0]?.def);
-    expect(definition).toContain("INSERT OR UPDATE OR DELETE");
+    // pg_get_triggerdef normalises the event order, so assert each event on its own.
+    for (const event of ["INSERT", "UPDATE", "DELETE"]) {
+      expect(definition).toMatch(new RegExp(`\\b${event}\\b`));
+    }
     expect(definition).toContain("FOR EACH ROW");
   });
 
