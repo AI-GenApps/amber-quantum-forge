@@ -1,0 +1,22 @@
+import type { GameEntry } from "../types";
+import { BATCH_1 } from "./batch-01";
+import { BATCH_2 } from "./batch-02";
+import { BATCH_3 } from "./batch-03";
+import { BATCH_4 } from "./batch-04";
+import { BATCH_5 } from "./batch-05";
+import { BATCH_6 } from "./batch-06";
+
+/**
+ * The games in the pack, one file per batch. A batch adds its file (`batch-NN.ts`) and one line
+ * here and edits nothing else in the shell. The home screen sorts by number; `id`, `slug`, `name`,
+ * `archetype`, `minTouchPoints` and `hasBot` must match the `meta` that the game's core exports
+ * (a test compares them).
+ */
+export const ENTRIES: readonly GameEntry[] = [
+  ...BATCH_1,
+  ...BATCH_2,
+  ...BATCH_3,
+  ...BATCH_4,
+  ...BATCH_5,
+  ...BATCH_6,
+];

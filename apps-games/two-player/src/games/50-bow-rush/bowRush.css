@@ -1,0 +1,41 @@
+/* Bow Rush (50): a deep plum lane with soft stripes, bulls-eye discs, a curved bow in the seat colour. */
+.br-seat { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; --br-own: var(--duo-red, #ff6b57); --br-rival: var(--duo-blue, #4f9dff); }
+.br-seat--p2 { --br-own: var(--duo-blue, #4f9dff); --br-rival: var(--duo-red, #ff6b57); }
+.br-lane-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.br-lane { fill: #2a1740; }
+.br-lane__stripe { fill: #321c4c; }
+.br-guide { stroke: #4b2f70; stroke-width: 1.5; stroke-dasharray: 3 9; stroke-linecap: round; }
+.br-hud-band { fill: rgba(20, 22, 43, 0.55); }
+.br-bar__track { fill: #44286a; }
+.br-bar__own { fill: var(--br-own); }
+.br-bar__rival { fill: var(--br-rival); stroke: #14162b; stroke-width: 1; stroke-linejoin: round; }
+.br-hud__own { font-family: var(--wg-font-display); font-size: 26px; font-weight: 800; fill: var(--duo-paper, #f4f1fa); }
+.br-hud__goal { font-size: 14px; font-weight: 600; fill: var(--wg-color-text-muted, #a9abcb); }
+.br-hud__rival { font-family: var(--wg-font-display); font-size: 16px; font-weight: 700; fill: var(--br-rival); }
+.br-status { font-family: var(--wg-font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.03em; fill: var(--duo-paper, #f4f1fa); opacity: 0.85; }
+.br-seat[data-result="won"] .br-status { fill: var(--duo-butter, #ffd166); }
+.br-disc__rim { fill: #f6e9d0; stroke: #14162b; stroke-width: 1.5; }
+.br-disc__ring { fill: #ff6b57; }
+.br-disc__ring2 { fill: #2ec4b6; }
+.br-disc__eye { fill: #2ec4b6; }
+.br-disc__eye2 { fill: #ff6b57; }
+.br-gold { fill: #ffb703; stroke: #14162b; stroke-width: 1.5; }
+.br-gold__inner { fill: #ffd166; }
+.br-gold__star { fill: #5b2a6e; }
+.br-shaft { stroke: #f6e9d0; stroke-width: 2.4; stroke-linecap: round; }
+.br-tip { fill: #ffd166; stroke: #14162b; stroke-width: 1; stroke-linejoin: round; }
+.br-fletch { fill: #2ec4b6; stroke: #14162b; stroke-width: 0.8; stroke-linejoin: round; }
+.br-limbs { fill: none; stroke: var(--br-own); stroke-width: 6; stroke-linecap: round; }
+.br-string { fill: none; stroke: #f6e9d0; stroke-width: 1.6; stroke-linejoin: round; }
+.br-nock { fill: #ffd166; stroke: #14162b; stroke-width: 1; }
+.br-grip { fill: #14162b; stroke: var(--br-own); stroke-width: 1.5; }
+.br-ring__track { fill: none; stroke: rgba(244, 241, 250, 0.12); stroke-width: 4; }
+.br-ring { fill: none; stroke: var(--br-own); stroke-width: 4; stroke-linecap: round; }
+.br-ring--loaded { stroke: #ffd166; stroke-width: 5; animation: br-glow 500ms ease-in-out infinite alternate; }
+.br-ring--locked { stroke: #8a7ba8; stroke-dasharray: 4 6 !important; }
+.br-ring--still { animation: none; }
+.br-pop__ray { stroke: #ffd166; stroke-width: 3; stroke-linecap: round; }
+.br-pop--gold .br-pop__ray { stroke: #fff3d6; }
+.br-pop__ring { fill: none; stroke: #ffd166; stroke-width: 3; }
+.br-pop__text { font-family: var(--wg-font-display); font-size: 16px; font-weight: 800; fill: #ffd166; }
+@keyframes br-glow { from { opacity: 0.7; } to { opacity: 1; } }

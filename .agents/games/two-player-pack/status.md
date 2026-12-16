@@ -8,7 +8,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | --- | --- | --- | --- | --- | --- |
 | 1 | card-chase | Card Chase | 3 | CD | smoke passed |
 | 2 | mystery-faces | Mystery Faces | 3 | OT | smoke passed |
-| 3 | snow-fight | Snow Fight | 6 | AS | todo |
+| 3 | snow-fight | Snow Fight | 6 | AS | smoke passed |
 | 4 | shape-snap | Shape Snap | 1 | RT | smoke passed |
 | 6 | wall-dash | Wall Dash | 2 | GT | smoke passed |
 | 7 | tri-match | Tri-Match | 3 | RT | smoke passed |
@@ -17,25 +17,25 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 10 | dice-sheet | Dice Sheet | 3 | CD | smoke passed |
 | 11 | cup-toss | Cup Toss | 7 | AS | todo |
 | 13 | common-symbol | Common Symbol | 3 | RT | smoke passed |
-| 17 | track-racers | Track Racers | 6 | RT | todo |
-| 18 | bullseye-bow | Bullseye Bow | 6 | AS | todo |
+| 17 | track-racers | Track Racers | 6 | RT | smoke passed |
+| 18 | bullseye-bow | Bullseye Bow | 6 | AS | smoke passed |
 | 19 | critter-stack | Critter Stack | 9 | RP | todo |
-| 20 | quick-shot | Quick Shot | 6 | AS | todo |
-| 21 | flip-runner | Flip Runner | 6 | RP | todo |
+| 20 | quick-shot | Quick Shot | 6 | AS | smoke passed |
+| 21 | flip-runner | Flip Runner | 6 | RP | smoke passed |
 | 23 | dart-board | Dart Board | 7 | AS | todo |
 | 24 | court-hop | Court Hop | 8 | RP | todo |
 | 25 | cannon-duel | Cannon Duel | 1 | AS | smoke passed |
 | 26 | backgammon | Backgammon | 3 | CD | smoke passed |
 | 27 | flick-soccer | Flick Soccer | 10 | AS | todo |
 | 29 | spinner-bowl | Spinner Bowl | 8 | RP | todo |
-| 30 | knife-toss | Knife Toss | 6 | RT | todo |
+| 30 | knife-toss | Knife Toss | 6 | RT | smoke passed |
 | 31 | tug-of-war | Tug of War | 1 | RT | smoke passed |
 | 33 | tic-tac-toe | Tic Tac Toe | 1 | GT | smoke passed |
 | 34 | palm-slap | Palm Slap | 4 | RT | smoke passed |
 | 35 | pair-flip | Pair Flip | 1 | CD | smoke passed |
 | 36 | pool-8 | Pool 8 | 10 | AS | todo |
 | 37 | rock-paper-scissors | Rock Paper Scissors | 1 | RT | smoke passed |
-| 38 | spot-kicks | Spot Kicks | 6 | AS | todo |
+| 38 | spot-kicks | Spot Kicks | 6 | AS | smoke passed |
 | 39 | circuit-cars | Circuit Cars | 10 | RP | todo |
 | 40 | tank-duel | Tank Duel | 9 | RP | todo |
 | 41 | shield-fleet | Shield Fleet | 8 | RP | todo |
@@ -47,7 +47,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 47 | gem-snatch | Gem Snatch | 4 | RT | smoke passed |
 | 48 | cop-and-robber | Cop and Robber | 9 | RP | todo |
 | 49 | rocket-barrage | Rocket Barrage | 7 | AS | todo |
-| 50 | bow-rush | Bow Rush | 6 | RT | todo |
+| 50 | bow-rush | Bow Rush | 6 | RT | smoke passed |
 | 51 | frog-flies | Frog Flies | 9 | RP | todo |
 | 52 | beetle-ball | Beetle Ball | 9 | RP | todo |
 | 53 | crown-chase | Crown Chase | 8 | RP | todo |
@@ -74,7 +74,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 75 | mini-golf | Mini Golf | 7 | AS | todo |
 | 76 | splat-race | Splat Race | 4 | RT | smoke passed |
 | 77 | reel-race | Reel Race | 5 | RT | smoke passed |
-| 78 | castle-smash | Castle Smash | 6 | RT | todo |
+| 78 | castle-smash | Castle Smash | 6 | RT | smoke passed |
 | 79 | ten-pin-bowling | Ten Pin Bowling | 7 | AS | todo |
 | 80 | cheese-dash | Cheese Dash | 5 | RT | smoke passed |
 | 81 | topping-memory | Topping Memory | 3 | OT | smoke passed |
@@ -103,7 +103,7 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 106 | pinball-duel | Pinball Duel | 10 | RP | todo |
 | 107 | star-catcher | Star Catcher | 8 | RP | todo |
 | 108 | mini-soccer | Mini Soccer | 10 | RP | todo |
-| 109 | beat-match | Beat Match | 6 | RT | todo |
+| 109 | beat-match | Beat Match | 6 | RT | smoke passed |
 | 110 | fruit-slash | Fruit Slash | 4 | RT | smoke passed |
 | 111 | beach-ball | Beach Ball | 9 | RP | todo |
 | 112 | hoops-duel | Hoops Duel | 10 | RP | todo |
@@ -216,3 +216,26 @@ Smoke run: 20 of 20 passed in 14.9 minutes (`B4/batch-05-playwright.txt`). The "
 Defects found and fixed in a game folder: #61 Block Hop drew a negative-width `rect` for a sliver of trimmed overhang, which logged a console error (B05-22). #77 Reel Race's "Tap to cast" label sat on the rod and was clipped at the outer edge of the top seat; it now sits in the inner corner of each seat (`reelRace.css`). #69 Wheelie hard against hard drew all 50 bot-vs-bot matches; the hard bot now slips rarely, so about a third are decided (B05-14). Known deviation: a drawn round in #82, #91 and #93 counts as played, it is not replayed as the rules files say (B05-15).
 
 Registered games sit under the Reaction tab, which now lists 26 games (the catalog holds 50).
+
+## Batch 6 detail (B4, 2026-12-15)
+
+Same columns and terms as the batch 1 table. Smoke = `e2e/batch-06.spec.ts` (drivers in `e2e/batch-06/`: `holds.ts` for held-finger games 17, 50, 78; `timing.ts` for 30, 109, 21, 20; `aims.ts` for 38, 3, 18; `probes.ts`, `kit.ts`): both modes at 390x844 with scripted per-seat touch, no console error, page error or outside request, at least 3 different states reported through the match's data attributes, and the seats' own figure above zero (`states=` and `best-score=` in the log). Evidence: `.agents/resources/2026-12-14/two-player-pack/b06/B4/` (`batch-06-playwright.txt`, `screenshots/`: one mid-game frame per game and mode, plus a result frame where the match ended). Decisions: B06-1 to B06-19 in `decisions.md`.
+
+| id | game | arch | rules | core | view | registered | smoke vs Friend | smoke vs Bot |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 17 | Track Racers | RT | yes | yes | yes | yes | pass (result, 2 to 0) | pass (result, 2 to 0) |
+| 30 | Knife Toss | RT | yes | yes | yes | yes | pass (60 s, no round decided yet) | pass (result) |
+| 50 | Bow Rush | RT | yes | yes | yes | yes | pass (60 s, first to 70 not reached) | pass (60 s, first to 70 not reached) |
+| 78 | Castle Smash (rules unclear, B06-5) | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 109 | Beat Match | RT | yes | yes | yes | yes | pass (result) | pass (result) |
+| 21 | Flip Runner (rules unclear, B06-7) | RP | yes | yes | yes | yes | pass (result, 3 to 0) | pass (60 s, 1 to 0 in rounds, match under way) |
+| 20 | Quick Shot | AS | yes | yes | yes | yes | pass (result) | pass (result) |
+| 38 | Spot Kicks | AS | yes | yes | yes | yes | pass (result) | pass (result) |
+| 3 | Snow Fight | AS | yes | yes | yes | yes | pass (result, 2 to 0) | pass (result, 2 to 0) |
+| 18 | Bullseye Bow | AS | yes | yes | yes | yes | pass (result) | pass (result) |
+
+Smoke run (fix round 1, last of two full runs, both 20 of 20): passed in 14.6 minutes (`B4/batch-06-playwright.txt`). The "60 s" rows ran to the time limit with the game healthy and scoring: Bow Rush needs 70 targets and the scripted seats reach about 45 to 50 in a minute, Knife Toss vs Friend had no round decided (the loose second seat clashes), and the Flip Runner bot run was still in its first-to-3 match. Which runs end in a result varies a little from run to run with machine load (Snow Fight reached a result in this run and ran to 60 s in the other); every run passes either way. Fix round 1 made the Beat Match driver adapt to load (B06-19).
+
+Defects found: none in a game folder during B4. Catalog split per batch (B06-16) so `entries.ts` stays under the 800-line cap.
+
+Registered games sit under these tabs of the home: Reaction 31 (adds 17, 30, 50, 78, 109), Physics 2 (adds 21), Aim 5 (adds 3, 18, 20, 38). The catalog holds 60 games.

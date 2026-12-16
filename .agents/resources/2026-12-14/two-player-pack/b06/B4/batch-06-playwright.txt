@@ -1,0 +1,47 @@
+
+Running 20 tests using 1 worker
+
+RESULT 17-track-racers friend: states=25 best-score=4202.6 inputs=63 passes=24 finished=true phase=match-end scores={"p1":2,"p2":0}
+  ✓   1 [chromium] › e2e/batch-06.spec.ts:56:5 › #17 Track Racers plays vs Friend without errors (1.1m)
+RESULT 17-track-racers bot: states=22 best-score=4200.9 inputs=108 passes=21 finished=true phase=match-end scores={"p1":2,"p2":0}
+  ✓   2 [chromium] › e2e/batch-06.spec.ts:56:5 › #17 Track Racers plays vs Bot without errors (56.4s)
+RESULT 30-knife-toss friend: states=24 best-score=14 inputs=40 passes=24 finished=false phase=playing scores={"p1":0,"p2":0}
+  ✓   3 [chromium] › e2e/batch-06.spec.ts:56:5 › #30 Knife Toss plays vs Friend without errors (1.1m)
+RESULT 30-knife-toss bot: states=6 best-score=20 inputs=22 passes=5 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓   4 [chromium] › e2e/batch-06.spec.ts:56:5 › #30 Knife Toss plays vs Bot without errors (17.8s)
+RESULT 50-bow-rush friend: states=23 best-score=42 inputs=119 passes=22 finished=false phase=playing scores={"p1":0,"p2":0}
+  ✓   5 [chromium] › e2e/batch-06.spec.ts:56:5 › #50 Bow Rush plays vs Friend without errors (1.1m)
+RESULT 50-bow-rush bot: states=27 best-score=52 inputs=52 passes=26 finished=false phase=playing scores={"p1":0,"p2":0}
+  ✓   6 [chromium] › e2e/batch-06.spec.ts:56:5 › #50 Bow Rush plays vs Bot without errors (1.1m)
+RESULT 78-castle-smash friend: states=14 best-score=16 inputs=51 passes=13 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓   7 [chromium] › e2e/batch-06.spec.ts:56:5 › #78 Castle Smash plays vs Friend without errors (34.9s)
+RESULT 78-castle-smash bot: states=12 best-score=12 inputs=19 passes=11 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   8 [chromium] › e2e/batch-06.spec.ts:56:5 › #78 Castle Smash plays vs Bot without errors (29.9s)
+RESULT 109-beat-match friend: states=17 best-score=109 inputs=120 passes=16 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   9 [chromium] › e2e/batch-06.spec.ts:56:5 › #109 Beat Match plays vs Friend without errors (44.7s)
+RESULT 109-beat-match bot: states=17 best-score=168 inputs=58 passes=16 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓  10 [chromium] › e2e/batch-06.spec.ts:56:5 › #109 Beat Match plays vs Bot without errors (43.6s)
+RESULT 21-flip-runner friend: states=7 best-score=21 inputs=23 passes=6 finished=true phase=match-end scores={"p1":3,"p2":0}
+  ✓  11 [chromium] › e2e/batch-06.spec.ts:56:5 › #21 Flip Runner plays vs Friend without errors (24.7s)
+RESULT 21-flip-runner bot: states=25 best-score=222 inputs=13 passes=24 finished=false phase=playing scores={"p1":1,"p2":0}
+  ✓  12 [chromium] › e2e/batch-06.spec.ts:56:5 › #21 Flip Runner plays vs Bot without errors (1.1m)
+RESULT 20-quick-shot friend: states=9 best-score=10 inputs=54 passes=8 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓  13 [chromium] › e2e/batch-06.spec.ts:56:5 › #20 Quick Shot plays vs Friend without errors (23.1s)
+RESULT 20-quick-shot bot: states=10 best-score=4 inputs=13 passes=9 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  14 [chromium] › e2e/batch-06.spec.ts:56:5 › #20 Quick Shot plays vs Bot without errors (26.2s)
+RESULT 38-spot-kicks friend: states=76 best-score=5 inputs=20 passes=129 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓  15 [chromium] › e2e/batch-06.spec.ts:56:5 › #38 Spot Kicks plays vs Friend without errors (31.3s)
+RESULT 38-spot-kicks bot: states=159 best-score=4 inputs=12 passes=220 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  16 [chromium] › e2e/batch-06.spec.ts:56:5 › #38 Spot Kicks plays vs Bot without errors (45.5s)
+RESULT 3-snow-fight friend: states=29 best-score=8 inputs=15 passes=225 finished=true phase=match-end scores={"p1":2,"p2":0}
+  ✓  17 [chromium] › e2e/batch-06.spec.ts:56:5 › #3 Snow Fight plays vs Friend without errors (60.0s)
+RESULT 3-snow-fight bot: states=38 best-score=8 inputs=8 passes=249 finished=true phase=match-end scores={"p1":2,"p2":0}
+  ✓  18 [chromium] › e2e/batch-06.spec.ts:56:5 › #3 Snow Fight plays vs Bot without errors (59.3s)
+RESULT 18-bullseye-bow friend: states=13 best-score=42 inputs=12 passes=55 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  19 [chromium] › e2e/batch-06.spec.ts:56:5 › #18 Bullseye Bow plays vs Friend without errors (26.2s)
+RESULT 18-bullseye-bow bot: states=52 best-score=42 inputs=6 passes=95 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  20 [chromium] › e2e/batch-06.spec.ts:56:5 › #18 Bullseye Bow plays vs Bot without errors (27.7s)
+
+  Slow test file: [chromium] › e2e/batch-06.spec.ts (14.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  20 passed (14.6m)
