@@ -1,6 +1,6 @@
 # Epic 30 — Two-player pack (Duo Arcade, working title)
 
-Status: in progress (base milestones M1, M2 and M3 built; batch B01 done; nine batches are open)
+Status: in progress (base milestones M1, M2 and M3 built; batches B01 and B02 done; eight batches are open)
 
 ## Purpose
 
@@ -20,7 +20,7 @@ Build 103 original two-player games in one portrait, offline web app with same-d
 | Batch | Theme | Games | Status |
 | --- | --- | --- | --- |
 | B01 | Proof batch, every archetype | 10 | done (evidence in `.agents/resources/2026-12-14/two-player-pack/b01/`) |
-| B02 | Grid-turn | 10 | todo |
+| B02 | Grid-turn | 10 | done (evidence in `.agents/resources/2026-12-14/two-player-pack/b02/`) |
 | B03 | Cards, dice, deduction | 10 | todo |
 | B04 | Fast reaction | 10 | todo |
 | B05 | Tap/timing races | 10 | todo |

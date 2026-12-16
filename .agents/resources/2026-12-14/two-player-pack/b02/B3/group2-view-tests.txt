@@ -1,0 +1,32 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b02/apps-games/two-player
+
+ ✓ src/games/58-mancala/view.test.tsx > mancala view: layout and sowing frames > places the own row below the rival row, own store on the right 4ms
+ ✓ src/games/58-mancala/view.test.tsx > mancala view: layout and sowing frames > ends the sowing animation on exactly the board the core computed 3ms
+ ✓ src/games/58-mancala/view.test.tsx > mancala view: layout and sowing frames > keeps a long sowing under the cap 0ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: layout > maps every finger position back to its cell and ignores the gaps between boards 6ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: layout > agrees with the core on the legal cells and names a cell in one line 1ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: vs Friend > shows the whole grid in both seats, the top one turned, and starts on seat 1 158ms
+ ✓ src/games/58-mancala/view.test.tsx > mancala view: vs Friend > draws the whole tray in both seats, the top one turned, with 4 stones per pit 170ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: vs Friend > shows a raised ghost with the cell name while the finger is down, then places on release 222ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: vs Friend > sends the rival to the board of the cell, lights it, and takes the top seat's mirrored touch 189ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: vs Friend > cancels with no move when the finger lifts over a board it may not play or off the grid 248ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: vs Friend > ignores a second finger and a finger on the waiting seat 217ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: vs Friend > offers a keyboard button for every legal cell and plays the sound and haptic 156ms
+ ✓ src/games/58-mancala/view.test.tsx > mancala view: vs Friend > sows stone by stone, locks touches meanwhile and ends on the real counts 1061ms
+ ✓ src/games/58-mancala/view.test.tsx > mancala view: vs Friend > gives an extra turn when the last stone lands in the store 187ms
+ ✓ src/games/58-mancala/view.test.tsx > mancala view: vs Friend > alternates seats and lets the top seat sow its own row 188ms
+ ✓ src/games/58-mancala/view.test.tsx > mancala view: vs Friend > ignores an empty pit and plays the sound for a move 186ms
+ ✓ src/games/58-mancala/view.test.tsx > mancala view: vs Friend > drops the pebble animation under reduced motion 156ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: vs Friend > plays a whole round to the result: marks, won boards and the end of the round 2000ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: board art > draws a big mark on a won board, a flat tile on a drawn one, and the sweep over a won line 5ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: vs Bot > takes no touches in the top seat and lets the bot answer through the core 190ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: vs Bot > draws the bot seat without taking its touches 154ms
+ ✓ src/games/9-super-tic-tac-toe/view.test.tsx > super tic tac toe view: reduced motion > stops the mark animations 122ms
+ ✓ src/games/58-mancala/view.test.tsx > mancala view: vs Bot > takes no touches in the top seat and lets the bot answer through the core 2689ms
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  16:13:31
+   Duration  5.15s (tests 91%, environment 4%, transform 3%, import 1%)
+

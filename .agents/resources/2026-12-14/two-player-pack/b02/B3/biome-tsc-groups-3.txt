@@ -1,0 +1,3 @@
+Checked 16 files in 17ms. No fixes applied.
+tsc (own paths only):
+exit-filter: none found

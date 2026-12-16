@@ -1,12 +1,22 @@
 import { meta as shapeSnap } from "@web-games/two-player-core/games/4-shape-snap";
+import { metadata as wallDash } from "@web-games/two-player-core/games/6-wall-dash";
+import { metadata as superTicTacToe } from "@web-games/two-player-core/games/9-super-tic-tac-toe";
 import { meta as cannonDuel } from "@web-games/two-player-core/games/25-cannon-duel";
 import { metadata as tugOfWar } from "@web-games/two-player-core/games/31-tug-of-war";
 import { meta as ticTacToe } from "@web-games/two-player-core/games/33-tic-tac-toe";
 import { meta as pairFlip } from "@web-games/two-player-core/games/35-pair-flip";
 import { meta as rockPaperScissors } from "@web-games/two-player-core/games/37-rock-paper-scissors";
+import { metadata as checkers } from "@web-games/two-player-core/games/45-checkers";
+import { metadata as bubbleNim } from "@web-games/two-player-core/games/55-bubble-nim";
 import { metadata as quickMath } from "@web-games/two-player-core/games/56-quick-math";
+import { metadata as mancala } from "@web-games/two-player-core/games/58-mancala";
+import { metadata as dotBloom } from "@web-games/two-player-core/games/64-dot-bloom";
 import { meta as snakesLadders } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { meta as airHockey } from "@web-games/two-player-core/games/73-air-hockey";
+import { metadata as chess } from "@web-games/two-player-core/games/74-chess";
+import { metadata as dotsAndBoxes } from "@web-games/two-player-core/games/84-dots-and-boxes";
+import { metadata as reversi } from "@web-games/two-player-core/games/90-reversi";
+import { metadata as fleetHunt } from "@web-games/two-player-core/games/96-fleet-hunt";
 import { metadata as fourInARow } from "@web-games/two-player-core/games/103-four-in-a-row";
 import { afterEach, describe, expect, it } from "vitest";
 import {
@@ -25,9 +35,13 @@ import { game } from "./helpers";
 afterEach(() => clearGameCache());
 
 describe("catalog", () => {
-  it("lists the ten games of batch 1, sorted by number", () => {
-    expect(CATALOG.map((g) => g.id)).toEqual([4, 25, 31, 33, 35, 37, 56, 67, 73, 103]);
-    expect(CATALOG.every((g) => g.batch === 1)).toBe(true);
+  it("lists the ten games of batch 1 and the ten of batch 2, sorted by number", () => {
+    expect(CATALOG.map((g) => g.id)).toEqual([
+      4, 6, 9, 25, 31, 33, 35, 37, 45, 55, 56, 58, 64, 67, 73, 74, 84, 90, 96, 103,
+    ]);
+    const batchOf = (n: number) => CATALOG.filter((g) => g.batch === n).map((g) => g.id);
+    expect(batchOf(1)).toEqual([4, 25, 31, 33, 35, 37, 56, 67, 73, 103]);
+    expect(batchOf(2)).toEqual([6, 9, 45, 55, 58, 64, 74, 84, 90, 96]);
   });
 
   it("has unique ids and slugs and a blurb and rules for every entry", () => {
@@ -42,7 +56,20 @@ describe("catalog", () => {
   it("puts every game under the archetype tab the plan gives it", () => {
     const byTab = (tab: Parameters<typeof filterCatalog>[1]) =>
       filterCatalog(CATALOG, tab).map((g) => g.slug);
-    expect(byTab("GT")).toEqual(["tic-tac-toe", "four-in-a-row"]);
+    expect(byTab("GT")).toEqual([
+      "wall-dash",
+      "super-tic-tac-toe",
+      "tic-tac-toe",
+      "checkers",
+      "bubble-nim",
+      "mancala",
+      "dot-bloom",
+      "chess",
+      "dots-and-boxes",
+      "reversi",
+      "fleet-hunt",
+      "four-in-a-row",
+    ]);
     expect(byTab("CD")).toEqual(["pair-flip", "snakes-ladders"]);
     expect(byTab("RT")).toEqual(["shape-snap", "tug-of-war", "rock-paper-scissors", "quick-math"]);
     expect(byTab("RP")).toEqual(["air-hockey"]);
@@ -62,6 +89,16 @@ describe("catalog", () => {
       snakesLadders,
       airHockey,
       fourInARow,
+      superTicTacToe,
+      checkers,
+      reversi,
+      mancala,
+      dotsAndBoxes,
+      bubbleNim,
+      dotBloom,
+      wallDash,
+      chess,
+      fleetHunt,
     ];
     expect(metas).toHaveLength(CATALOG.length);
     for (const m of metas) {
