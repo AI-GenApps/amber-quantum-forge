@@ -160,7 +160,7 @@ describe("cracking ice view: layout and wording", () => {
     expect(captionFor(mineFell, "p1", "round-end", false).tone).toBe("bad");
     expect(captionFor(mineFell, "p2", "round-end", false).tone).toBe("good");
     expect(captionFor(baseView({ over: true }), "p1", "round-end", false).text).toBe(
-      "Drawn: replay",
+      "Drawn: no point",
     );
   });
 });

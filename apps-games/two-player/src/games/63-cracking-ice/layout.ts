@@ -97,10 +97,10 @@ export interface Caption {
 export const captionFor = (view: IceView, seat: Seat, phase: string, isBot: boolean): Caption => {
   const s = standing(view, seat);
   if (s.over) {
-    if (s.mine && s.rival) return { text: "Both fell: replay", tone: "plain" };
+    if (s.mine && s.rival) return { text: "Both fell: no point", tone: "plain" };
     if (s.mine) return { text: "You fell in!", tone: "bad" };
     if (s.rival) return { text: "Rival fell in!", tone: "good" };
-    return { text: "Drawn: replay", tone: "plain" };
+    return { text: "Drawn: no point", tone: "plain" };
   }
   if (phase === "countdown") return { text: "Get ready", tone: "plain" };
   return { text: isBot ? "Bot slides here" : "Keep moving: ice cracks", tone: "plain" };

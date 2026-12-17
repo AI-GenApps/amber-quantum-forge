@@ -18,7 +18,7 @@ export const BATCH_10: readonly GameEntry[] = [
     batch: 10,
     blurb: "Take turns flicking discs at the ball; first to 3 goals wins.",
     rules:
-      "Each seat has five discs on a small pitch with one ball. On your turn, press one of your discs, pull back and lift to flick it at the ball. Put the ball in the rival's goal to score; an own goal counts for the rival. First to 3 goals wins; after 12 flicks each the leader wins, and a level game plays up to 4 more flicks each. Turns alternate, so the device needs 2 touch points.",
+      "Each seat has five discs on a small pitch with one ball. On your turn, press one of your discs, pull back and lift to flick it at the ball. Put the ball in the rival's goal to score; an own goal counts for the rival. First to 3 goals wins; after 12 flicks each the leader wins, and a level game plays up to 4 more flicks each. Only one player flicks at a time, but the waiting player may already have a finger down, so the device needs 2 touch points.",
     load: () => import("../../games/27-flick-soccer"),
   },
   {

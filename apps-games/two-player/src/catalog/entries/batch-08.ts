@@ -94,7 +94,7 @@ export const BATCH_8: readonly GameEntry[] = [
     batch: 8,
     blurb: "Keep moving: every tile you touch cracks and breaks.",
     rules:
-      "Both seats run on one floor of ice tiles. Press in your half and drag to set the direction and speed of your runner. Every tile you step on cracks and breaks soon after, so the floor shrinks. A runner standing over a broken tile falls and loses the round. First to 3 rounds wins. Both players run at the same time, so the device needs 2 touch points.",
+      "Both seats run on one floor of ice tiles. Press in your half and drag to set the direction and speed of your runner. Every tile you step on cracks and breaks soon after, so the floor shrinks. A runner standing over a broken tile falls and loses the round. First to 3 rounds wins; if both fall together, nobody scores and that still counts as one of the 5 rounds. Both players run at the same time, so the device needs 2 touch points.",
     load: () => import("../../games/63-cracking-ice"),
   },
   {
