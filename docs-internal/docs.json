@@ -48,6 +48,7 @@
               "architecture/chess-online",
               "architecture/solitaire-online",
               "architecture/crowd-cannon-online",
+              "architecture/match-relay",
               "architecture/kotlin-multiplatform"
             ]
           }

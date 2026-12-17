@@ -34,7 +34,7 @@ Pure policies: `matchmaking/` (grouping by queue key, oldest-first, widening rat
 ## Relay protocol v1
 
 - Connect: `wss://relay.zyberstudio.com/v1/ws`, sub-protocol `match.v1`, auth via `bearer.<relayToken>` sub-protocol. Relay tokens are issued by `POST /api/games/:gameId/matches/:matchId/relay-token` (normal API auth + seat check), HS256 with `MATCH_RELAY_TOKEN_SECRET`, TTL 10 min, claims `{sub, gameId, matchId, seat?}`.
-- Client frames: `join {lastSeq}`, `ping`. Server frames: `hello`, `event {seq, payload}`, `presence {seats}`, `resync_required`, `pong`, `error`.
+- Client frames: `join {lastSeq}`, `ping`. Server frames: `hello`, `event {seq, payload}`, `presence {seats}` (caller's own seat only, see bot-policy.md), `resync_required`, `pong`, `error`.
 - The relay keeps a per-room ring buffer (last 256 frames). If `lastSeq` is older than the buffer or the relay restarted, it sends `resync_required`; the client fetches the HTTP snapshot. No game state lives in the relay.
 - API → relay: `POST /v1/publish` with `X-Relay-Signature` (HMAC-SHA256 over timestamp + body, `MATCH_RELAY_HMAC_SECRET`). Relay → API advance uses the same scheme in reverse.
 - Relay → Postgres: `match_deadlines` read + LISTEN, `relay_heartbeats` upsert every 15 s (sockets, rooms, timers armed, scheduler lag p50/p95, last fire, leader flag, version).

@@ -8,7 +8,7 @@ Status: planned (2026-12-16)
 | 2 | Schema, adapters, internal endpoints | `feat/match-service/02-schema` | [#69](https://github.com/AI-GenApps/amber-quantum-forge/pull/69) | in review |
 | 3 | Ludo onto core | `feat/match-service/03-ludo` | [#72](https://github.com/AI-GenApps/amber-quantum-forge/pull/72) | in review |
 | 4 | Chess onto core | `feat/match-service/04-chess` | [#73](https://github.com/AI-GenApps/amber-quantum-forge/pull/73) | in review |
-| 5 | Relay service | `feat/match-service/05-relay` | — | planned |
+| 5 | Relay service | `feat/match-service/05-relay` | [#74](https://github.com/AI-GenApps/amber-quantum-forge/pull/74) | in review |
 | 6 | Chess client on relay | `feat/match-service/06-chess-client` | — | planned |
 | 7 | Ludo client on relay | `feat/match-service/07-ludo-client` | — | planned |
 | 8 | Admin multiplayer insights | `feat/match-service/08-admin` | — | planned |

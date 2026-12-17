@@ -1,0 +1,9 @@
+# Only the relay and the shared core package are build inputs; keep the rest of the monorepo out
+# of the build context.
+*
+!apps/relay/package.json
+!apps/relay/src
+!packages/match-core/package.json
+!packages/match-core/src
+!packages/typescript-config/package.json
+**/*.test.ts

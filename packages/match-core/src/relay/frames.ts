@@ -11,7 +11,10 @@ export type HelloFrame = { type: "hello"; protocol: number; room: string; seq: n
 export type EventFrame = { type: "event"; seq: number; payload: unknown };
 export type PresenceFrame = {
   type: "presence";
-  /** Seats currently connected to the room. */
+  /**
+   * The caller's own seat (empty for a spectator). Never other seats: the relay cannot tell a bot
+   * seat from a human one, so a list of connected seats would reveal the bots.
+   */
   seats: number[];
 };
 export type ResyncRequiredFrame = { type: "resync_required"; seq: number };

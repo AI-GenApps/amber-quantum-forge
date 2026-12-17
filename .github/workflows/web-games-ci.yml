@@ -51,6 +51,7 @@ on:
       - "packages/api/src/games/match/**"
       - "packages/api/src/games/ludo/**"
       - "packages/match-core/**"
+      - "apps/relay/**"
       - "apps/web/app/api/chess/**"
       - "apps/web/app/arcade/**"
       - "bun.lock"
@@ -108,6 +109,7 @@ on:
       - "packages/api/src/games/match/**"
       - "packages/api/src/games/ludo/**"
       - "packages/match-core/**"
+      - "apps/relay/**"
       - "apps/web/app/api/chess/**"
       - "apps/web/app/arcade/**"
       - "bun.lock"
@@ -238,6 +240,10 @@ jobs:
         run: bun run --filter @web-games/chess-core test
       - name: API tests (chess and Ludo routes, clocks, ratings, realtime, Drizzle on PostgreSQL)
         run: bun run --filter @repo/api test
+      # Epic 33 relay: unit and in-process end-to-end tests, plus its Postgres adapters (advisory
+      # lock, LISTEN, UTC due_at, heartbeat) on the migrated throwaway database above.
+      - name: Relay tests (bun test, PostgreSQL adapters)
+        run: bun run --filter @repo/relay test
       # The two-process Redis integration test starts its own redis-server and PostgreSQL cluster,
       # so a service container cannot feed it. It is skipped on purpose here (the test logs
       # "[chess-realtime] SKIPPED"); run `bun run --cwd packages/api test:realtime` locally with

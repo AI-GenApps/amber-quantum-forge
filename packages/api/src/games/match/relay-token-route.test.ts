@@ -62,6 +62,9 @@ describe("POST /:gameId/matches/:matchId/relay-token", () => {
     const offline = harness({ env: { MATCH_RELAY_URL: "" } });
     offline.registry.register(fakeAdapter());
     expect((await post(offline, "/fake/matches/m1/relay-token")).status).toBe(503);
+    const noPublishSecret = harness({ env: { MATCH_RELAY_HMAC_SECRET: "" } });
+    noPublishSecret.registry.register(fakeAdapter());
+    expect((await post(noPublishSecret, "/fake/matches/m1/relay-token")).status).toBe(503);
     const noSecret = harness({ env: { MATCH_RELAY_TOKEN_SECRET: "" } });
     noSecret.registry.register(fakeAdapter());
     expect((await post(noSecret, "/fake/matches/m1/relay-token")).status).toBe(503);

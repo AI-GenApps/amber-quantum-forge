@@ -1,0 +1,60 @@
+# Match relay on a single VPS: the relay behind Caddy, which terminates TLS for
+# relay.zyberstudio.com and proxies WebSockets.
+#
+#   cp .env.example .env     # fill in the secrets; keep .env readable by the deploy user only
+#   docker compose pull && docker compose up -d
+#
+# Run order and DNS/firewall steps: docs-internal/architecture/match-relay.md.
+services:
+  relay:
+    image: ghcr.io/ai-genapps/match-relay:${RELAY_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PORT: "8080"
+    # Reachable by Caddy on the compose network only; never published on the host.
+    expose:
+      - "8080"
+    stop_grace_period: 15s
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "fetch('http://127.0.0.1:8080/readyz').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - relay
+    ports:
+      # TLS only. Caddy gets its certificate with the TLS-ALPN challenge, which needs just 443.
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    environment:
+      RELAY_DOMAIN: ${RELAY_DOMAIN:-relay.zyberstudio.com}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL in .env}
+
+volumes:
+  caddy_data:
+  caddy_config:
