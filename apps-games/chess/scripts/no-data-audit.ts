@@ -25,9 +25,10 @@ export const NETWORK_APIS: readonly string[] = [
 ];
 
 /**
- * Online play (epic 26, M5) is the one place allowed to touch the network: only files under this
- * directory may use the APIs below, and only the configured API base and the Firebase auth hosts
- * may be named in them. Everything else (offline modes, puzzles, daily) stays network-free.
+ * Online play (epic 26, M5; relay in epic 33, M6) is the one place allowed to touch the network:
+ * only files under this directory may use the APIs below, and only the configured API base, the
+ * Firebase auth hosts and the match relay host may be named in them. Everything else (offline
+ * modes, puzzles, daily) stays network-free.
  */
 export const ONLINE_DIR = "src/online/";
 /** Packages online play added to the scaffold's dependency lists (deliberately, with their reason). */
@@ -60,6 +61,11 @@ export const URL_ALLOWLIST: readonly UrlRule[] = [
     allows: (file, url) =>
       file === `${ONLINE_DIR}config.ts` &&
       /^https:\/\/(identitytoolkit|securetoken)\.googleapis\.com$/.test(url),
+  },
+  {
+    name: "match relay host (online play only; the client reads the address from the API's public config)",
+    allows: (file, url) =>
+      file.startsWith(ONLINE_DIR) && /^wss?:\/\/relay\.zyberstudio\.com(\/|$)/.test(url),
   },
   { name: "XML namespace", allows: (_file, url) => url.startsWith("http://www.w3.org/") },
   {
@@ -214,7 +220,7 @@ export const formatAudit = (
     `Network API uses outside ${ONLINE_DIR}: ${result.apiUses.length}`,
     ...result.apiUses.map((finding) => `  ${finding.file}:${finding.line} ${finding.what}`),
     "",
-    `Network API uses inside ${ONLINE_DIR} (online play; API base and Firebase auth hosts only): ${result.onlineApiUses.length}`,
+    `Network API uses inside ${ONLINE_DIR} (online play; API base, Firebase auth hosts and the match relay only): ${result.onlineApiUses.length}`,
     ...[
       ...new Set(result.onlineApiUses.map((finding) => `  ${finding.file} ${finding.what}`)),
     ].sort(),
@@ -243,6 +249,9 @@ export const formatAudit = (
     "  Allowlisted URLs are printed as text on the About screen or sit in licence files; the app",
     "  never loads, opens or requests them, except the two Firebase auth hosts that src/online/config.ts",
     "  names (online play); every other URL is a plain-text credit.",
+    "  Online play also opens a socket to the match relay (relay.zyberstudio.com). Its address is not in the",
+    "  source: the client reads it from the API's public config and the relay token answer, and only after a",
+    "  player opens an online match. A relay URL named inside src/online/ would be allowlisted; outside, never.",
     "  Offline modes (computer, pass and play, puzzles, daily) make zero requests: test/online/offline.test.tsx.",
     "  The shared kit loads the bundled audio files with a same-origin fetch of relative paths",
     "  (apps-games/web-kit/src/audio/manager.ts); that is local file access, not network use, and the",

@@ -36,8 +36,19 @@ export interface ChessApi {
   move(id: string, request: MoveRequest): Promise<{ match: WireMatch; duplicate: boolean }>;
   act(id: string, action: MatchAction): Promise<WireMatch>;
   chat(id: string, phrase: ChatPhrase): Promise<WireMatch>;
+  /** A token (and the address) for the match's relay socket; 503 while the relay is off. */
+  relayToken(id: string): Promise<RelayTokenAnswer>;
   /** Deletes the player, their sessions and their Firebase user. Idempotent. */
   deleteAccount(): Promise<void>;
+}
+
+interface RelayTokenAnswer {
+  readonly token: string;
+  /** `ws(s)://` address of the relay. */
+  readonly url: string;
+  readonly protocol: string;
+  /** ISO time the token stops being accepted at the upgrade. */
+  readonly expiresAt: string;
 }
 
 export type MatchAction =
@@ -127,6 +138,9 @@ export const createChessApi = (http: Http): ChessApi => {
           phrase,
         })
       ).match;
+    },
+    relayToken(id) {
+      return http.request("POST", `${BASE}/matches/${enc(id)}/relay-token`);
     },
     async deleteAccount() {
       await http.request<{ deleted: boolean }>("DELETE", `${BASE}/account`);

@@ -138,6 +138,8 @@ describe("HTTP flow", () => {
 
     const events = await call("alice", "GET", `/matches/${id}/events?afterSeq=1`);
     expect(events.json.events.map((e: { seq: number }) => e.seq)).toEqual([2]);
+    // Polling hears the same events as the sockets, without who made them.
+    expect(events.json.events[0]).toMatchObject({ actorUid: null, clientId: null });
 
     const chat = await call("bob", "POST", `/matches/${id}/chat`, { phrase: "good_luck" });
     expect(chat.status).toBe(200);
@@ -254,5 +256,50 @@ describe("cron sweep", () => {
     });
     expect((await res.json()).timedOut).toBe(1);
     expect((await call("bob", "GET", `/matches/${id}`)).json.match.reason).toBe("timeout");
+  });
+});
+
+describe("match reads carry no uid", () => {
+  it("leaves both seats' uids out of every match response", async () => {
+    const { call } = build();
+    const created = await call("alice", "POST", "/rooms", {
+      baseSeconds: 300,
+      incrementSeconds: 0,
+      color: "white",
+    });
+    const joined = await call("bob", "POST", `/rooms/${created.json.room.code}/join`);
+    const id = joined.json.match.id as string;
+    const moved = await call("alice", "POST", `/matches/${id}/move`, {
+      clientMoveId: "no-uid-1",
+      uci: "e2e4",
+      expectedSeq: joined.json.match.seq,
+    });
+    const stale = await call("alice", "POST", `/matches/${id}/move`, {
+      clientMoveId: "no-uid-2",
+      uci: "d2d4",
+      expectedSeq: 0,
+    });
+    const responses = {
+      create: created.json,
+      join: joined.json,
+      room: (await call("bob", "GET", `/rooms/${created.json.room.code}`)).json,
+      move: moved.json,
+      stale: stale.json,
+      get: (await call("bob", "GET", `/matches/${id}`)).json,
+      active: (await call("bob", "GET", "/matches/active")).json,
+      resign: (await call("bob", "POST", `/matches/${id}/resign`)).json,
+    };
+    expect(stale.status).toBe(409);
+    expect(stale.json.match).toBeDefined();
+    for (const [name, json] of Object.entries(responses)) {
+      const text = JSON.stringify(json);
+      expect(text, name).not.toContain('"uid"');
+      expect(text, name).not.toContain("alice");
+      expect(text, name).not.toContain("bob");
+    }
+    expect(responses.get.match.white).toEqual({
+      nickname: expect.any(String),
+      rating: expect.any(Number),
+    });
   });
 });

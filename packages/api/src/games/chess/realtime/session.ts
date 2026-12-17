@@ -1,6 +1,7 @@
 import type { WebSocket } from "ws";
 import type { ChessMatchEvent, ChessMatchWire } from "../contracts";
 import { ChessError } from "../errors";
+import { publicEvent, publicMatch } from "../public-event";
 import { ClockTracker } from "./clock-tracker";
 import { type ChessRealtimeHub, errorMessage } from "./hub";
 import {
@@ -148,7 +149,7 @@ export class ChessSocketSession {
         message: error.message,
         status: error.status,
         diagnosticId: error.diagnosticId,
-        ...(match ? { match } : {}),
+        ...(match ? { match: publicMatch(match) } : {}),
       });
       return;
     }
@@ -312,7 +313,7 @@ export class ChessSocketSession {
       t: "snapshot",
       matchId,
       seq: match.seq,
-      match,
+      match: publicMatch(match),
       fanout: this.hub.bus.kind,
       pollMs: this.hub.tailMs,
     });
@@ -428,7 +429,7 @@ export class ChessSocketSession {
   private emit(events: readonly ChessMatchEvent[], fromLog: boolean): void {
     if (events.length === 0) return;
     for (const event of events) {
-      this.send(eventToFrame(event, fromLog && event.seq <= this.snapshotSeq));
+      this.send(eventToFrame(publicEvent(event), fromLog && event.seq <= this.snapshotSeq));
       this.clock?.apply(event);
       this.lastSent = event.seq;
     }

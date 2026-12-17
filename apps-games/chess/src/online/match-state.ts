@@ -63,13 +63,17 @@ export const sansOf = (uci: readonly string[]): string[] => {
 const same = (a: readonly string[], b: readonly string[]): boolean =>
   a.length === b.length && a.every((value, index) => value === b[index]);
 
-/** A snapshot replaces the server-owned state; chat heard earlier is kept. */
+/**
+ * A snapshot replaces the server-owned state; chat heard earlier is kept. A snapshot older than
+ * what the client already holds (a read that was in flight while newer events arrived) is ignored.
+ */
 export const matchFromWire = (
   wire: WireMatch,
   receivedAt: number,
   previous: OnlineMatch | null = null,
 ): OnlineMatch => {
   const reuse = previous !== null && previous.id === wire.id;
+  if (reuse && wire.seq < previous.seq) return previous;
   const prefix = reuse ? previous.moves : [];
   const sans =
     reuse && same(prefix, wire.moves.slice(0, prefix.length))

@@ -24,7 +24,7 @@ interface SessionNotice {
   readonly kind: NoticeKind;
 }
 
-type SessionFatal = "not-a-player" | "not-found" | "unreachable";
+export type SessionFatal = "not-a-player" | "not-found" | "unreachable";
 
 export interface SessionState {
   readonly match: OnlineMatch | null;

@@ -238,7 +238,7 @@ export interface ChessMatchWire {
 export interface ChessRoomWire {
   code: string;
   status: ChessRoomStatus;
-  host: { uid: string; nickname: string };
+  host: { nickname: string };
   timeControl: ChessTimeControl;
   rated: boolean;
   hostColor: ChessHostColor;

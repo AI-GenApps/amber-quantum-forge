@@ -176,7 +176,7 @@ Server to client:
 
 | `t` | Fields | Notes |
 | --- | --- | --- |
-| `snapshot` | `matchId`, `seq`, `match` (the `ChessMatchWire` for the viewer), `fanout` (`redis` or `local`), `pollMs` | First frame after `join`. With `fanout: local`, or when no socket can be opened, clients also poll `GET /matches/:id/events?afterSeq=` every `pollMs`. |
+| `snapshot` | `matchId`, `seq`, `match` (the `PublicChessMatchWire` for the viewer: `ChessMatchWire` without the seats' uids), `fanout` (`redis` or `local`), `pollMs` | First frame after `join`. With `fanout: local`, or when no socket can be opened, clients also poll `GET /matches/:id/events?afterSeq=` every `pollMs`. |
 | `event` | `matchId`, `seq`, `type`, `actorUid`, `clientId`, `payload`, `createdAt`, `replay?` | One `chess_match_events` row. `replay: true` marks events at or below the snapshot's `seq` that a reconnecting client had missed. |
 | `clock` | `whiteMs`, `blackMs`, `turn`, `running`, `turnStartedAt`, `deadlineAt`, `serverNow` | Epoch ms. Sent after the snapshot and after every batch of events, never on a timer. `whiteMs`/`blackMs` are the remaining time as of `turnStartedAt`; the client shows `remaining = ms - (clientNow + (serverNow - receivedAt) - turnStartedAt)` for the side to move while `running`. |
 | `presence` | `white`, `black` | Whether each player has a live socket on any instance. |
@@ -185,6 +185,10 @@ Server to client:
 | `pong` | `nonce?`, `serverNow` | |
 
 Close codes: `4000` recycle (reconnect now), `4400` bad frame, `4403` not a player, `4404` no such match, `4408` no `join` within 15 s, `4429` rate limited. The server pings every 20 s and drops a socket that misses a pong.
+
+### What a client may see of an event
+
+Socket frames, `GET /matches/:id/events` and the relay all carry the public event (`public-event.ts`): `actorUid` and `clientId` are `null` and no payload holds a `uid` (the `started` payload's `white` and `black` keep `nickname` and `rating`). Match snapshots are public too (`publicMatch`): `white` and `black` carry `nickname` and `rating` and no `uid`, in `GET /matches/:id`, `GET /matches/active`, the room join, move and action responses, the socket `snapshot` frame and the `match` attached to an error (`ChessError.response()` and the socket `error` frame). The service and the stores still hold the full `ChessMatchWire`. A room names its host by `nickname` only (`ChessRoomWire.host`), in `GET /rooms/:code`, the room join and cancel. A human move had a `clientId` and a bot move none, and a bot seat's uid has no player row, so either would show which opponent is a bot. A client knows its own colour and matches its own move's echo by `ply` and `uci` (the ply fixes the colour). The service and the stores still hold the full event.
 
 ### Ordering, replay and exactly-once delivery
 
