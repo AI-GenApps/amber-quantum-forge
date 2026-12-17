@@ -177,6 +177,61 @@ describe("ludo match adapter: matches", () => {
     expect(store.telemetry.named("match_ended")).toHaveLength(1);
   });
 
+  it("records the bot difficulty and who won on the match_ended event of a bot match", async () => {
+    const finish = async (winnerSeat: number) => {
+      const store = new InMemoryLudoStore();
+      const match = await activeBotMatch(store);
+      await store.transact(ENVIRONMENT, async (state) => {
+        const row = state.matches.find((m) => m.matchId === match.matchId);
+        if (!row) throw new Error("match missing");
+        row.status = "finished";
+        row.revision += 1;
+        state.events.push({
+          matchId: match.matchId,
+          environment: ENVIRONMENT,
+          sequence: state.events.length,
+          eventType: "match_finished",
+          payload: { type: "matchFinished", winner_order: [winnerSeat, 1 - winnerSeat] },
+          createdAt: new Date().toISOString(),
+        });
+        return undefined;
+      });
+      const [ended] = store.telemetry.named("match_ended");
+      const humanSeat = store
+        .snapshot(ENVIRONMENT)
+        .players.find((p) => p.matchId === match.matchId && !p.isBot)?.seat;
+      return { ended, humanSeat };
+    };
+
+    const humanSeat = (await finish(0)).humanSeat as number;
+    const humanWins = await finish(humanSeat);
+    expect(humanWins.ended).toMatchObject({
+      reason: "completed",
+      subjectKind: "human",
+      meta: { botSeats: 1, humanWon: true, botDifficulty: expect.any(String) },
+    });
+    const botWins = await finish(1 - humanSeat);
+    expect(botWins.ended).toMatchObject({ meta: { botSeats: 1, humanWon: false } });
+  });
+
+  it("leaves bot outcome meta off a match without a bot seat", async () => {
+    const store = new InMemoryLudoStore();
+    const match = await activeBotMatch(store);
+    await store.transact(ENVIRONMENT, async (state) => {
+      for (const p of state.players) if (p.matchId === match.matchId) p.isBot = false;
+      const row = state.matches.find((m) => m.matchId === match.matchId);
+      if (row) {
+        row.status = "finished";
+        row.revision += 1;
+      }
+      return undefined;
+    });
+    const [ended] = store.telemetry.named("match_ended");
+    expect(ended?.meta).toMatchObject({ botSeats: 0 });
+    expect(ended?.meta).not.toHaveProperty("humanWon");
+    expect(ended?.meta).not.toHaveProperty("botDifficulty");
+  });
+
   it("records afk_takeover as a bot action and match events as human with the bot seat count", async () => {
     const store = new InMemoryLudoStore();
     const match = await activeBotMatch(store);

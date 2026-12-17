@@ -1,7 +1,7 @@
 import { randomInt } from "node:crypto";
 import type { MatchEndReason, MatchTelemetryEvent } from "@repo/match-core";
 import { type Game, type HistoryEntry, START_FEN } from "@web-games/chess-core";
-import { hasBot } from "./bot-seat";
+import { botDifficultyLabel, hasBot } from "./bot-seat";
 import { deadlineFor } from "./clock";
 import {
   ABANDON_RATED_MIN_PLIES,
@@ -285,8 +285,28 @@ export const endMatch = async (
     matchId: match.id,
     reason: endReasonOf(ending.reason),
     valueMs: Math.max(0, ctx.now.getTime() - match.createdAt.getTime()),
-    meta: { origin: match.origin, rated: match.rated, botSeats: hasBot(match) ? 1 : 0 },
+    meta: {
+      origin: match.origin,
+      rated: match.rated,
+      botSeats: hasBot(match) ? 1 : 0,
+      ...botOutcomeMeta(match, ending.result),
+    },
   });
+};
+
+/**
+ * What the admin page needs to tune the bot personas: the bot's strength band and whether the
+ * human won (a draw or an aborted game leaves `humanWon` out). Server only.
+ */
+const botOutcomeMeta = (
+  match: ChessMatchRecord,
+  result: ChessResult | null,
+): { botDifficulty?: string; humanWon?: boolean } => {
+  if (!hasBot(match)) return {};
+  const botDifficulty = botDifficultyLabel(match.botPersona?.rating ?? 1200);
+  if (result !== "1-0" && result !== "0-1") return { botDifficulty };
+  const winner: ChessColor = result === "1-0" ? "white" : "black";
+  return { botDifficulty, humanWon: winner !== match.botColor };
 };
 
 /** The match-service end reason of a chess end reason (resigning is still a completed game). */

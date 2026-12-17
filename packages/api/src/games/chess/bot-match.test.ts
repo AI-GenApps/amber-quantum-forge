@@ -379,6 +379,11 @@ describe("deadlines and telemetry of a bot match", () => {
       expect.arrayContaining(["ticket_created", "bot_filled", "matched", "match_started"]),
     );
     expect(names).toContain("match_ended");
+    // The bot won (the human resigned): the admin report's bot win rate reads these two fields.
+    expect(h.telemetry.named("match_ended")[0]).toMatchObject({
+      subjectKind: "human",
+      meta: { botSeats: 1, humanWon: false, botDifficulty: expect.any(String) },
+    });
     const filled = h.telemetry.named("bot_filled")[0];
     expect(filled).toMatchObject({ subjectKind: "bot", valueMs: 20_000 });
     const started = h.telemetry.named("match_started")[0];
