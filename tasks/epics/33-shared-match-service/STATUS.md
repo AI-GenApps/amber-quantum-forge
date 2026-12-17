@@ -1,0 +1,23 @@
+# Epic 33 — Shared match service
+
+Status: planned (2026-12-16)
+
+| # | Milestone | Branch | PR | Status |
+| --- | --- | --- | --- | --- |
+| 1 | Core package + epic docs | `feat/match-service/01-core` | [#68](https://github.com/AI-GenApps/amber-quantum-forge/pull/68) | in review |
+| 2 | Schema, adapters, internal endpoints | `feat/match-service/02-schema` | — | planned |
+| 3 | Ludo onto core | `feat/match-service/03-ludo` | — | planned |
+| 4 | Chess onto core | `feat/match-service/04-chess` | — | planned |
+| 5 | Relay service | `feat/match-service/05-relay` | — | planned |
+| 6 | Chess client on relay | `feat/match-service/06-chess-client` | — | planned |
+| 7 | Ludo client on relay | `feat/match-service/07-ludo-client` | — | planned |
+| 8 | Admin multiplayer insights | `feat/match-service/08-admin` | — | planned |
+| 9 | Docs, disclosure, runbook | `feat/match-service/09-golive` | — | planned |
+
+## Owner actions before go-live
+
+- [ ] Apply migration `0018_match_service.sql` to production (after `0017`).
+- [ ] Provision the VPS: Docker, DNS `relay.zyberstudio.com`, TLS (Caddy in the compose file), firewall 443 only.
+- [ ] Create the relay Postgres role and set secrets (see `docs-internal/setup/02-env-vars.md`).
+- [ ] Set `MATCH_RELAY_*` on Vercel, then flip the flags per the runbook.
+- [ ] Device QA of the Ludo Flutter relay client.
