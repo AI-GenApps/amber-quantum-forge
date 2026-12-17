@@ -1,0 +1,114 @@
+# Match relay
+
+## Overview
+
+The relay (`apps/relay`, package `@repo/relay`) is the thin realtime and timer service of epic 33. It does two jobs and nothing else:
+
+1. **Realtime fan-out.** It holds WebSocket rooms, one per match (`<gameId>:<matchId>`), and forwards the frames the API publishes to the sockets in the room.
+2. **Deadline timers.** It watches `match_deadlines`, and when a deadline falls due it asks the API to advance that match, ticket or room.
+
+Game rules, matchmaking and every database write stay in the API (`packages/api`). Postgres is the source of truth and the relay keeps no game state across a restart. With `MATCH_RELAY_URL` unset the API never contacts the relay and games behave as before (Vercel cron and lazy updates only). If the relay is down they degrade the same way.
+
+```
+client --HTTP command--> API --tx--> Postgres --NOTIFY match_deadline--> relay scheduler
+   ^                      | after commit                                      | timer fires
+   |                      v                                                   v
+   +---- WebSocket <---- relay <------- POST /v1/publish (signed) ---- API <-- POST /api/games/internal/advance (signed)
+```
+
+The code is a Bun process (`Bun.serve` for the socket upgrade, Hono for the HTTP routes). It imports `@repo/match-core` for the frame types, token and request signing, and the `match_deadline` notification parser, plus `postgres` for the database.
+
+## Protocol v1
+
+| | |
+| --- | --- |
+| URL | `wss://relay.zyberstudio.com/v1/ws` (the address clients get comes from the API, below) |
+| Sub-protocols | offer `match.v1` and `bearer.<relayToken>`; the relay answers `match.v1` |
+| Token | `POST /api/games/:gameId/matches/:matchId/relay-token` (normal API auth plus the game's seat check). HS256, 10 minute TTL, claims `{sub, gameId, matchId, seat?}`. `sub` is the opaque per-match seat id, never a uid. A token only gates the connection: an open socket is not closed when it expires |
+| Room | fixed by the token: `<gameId>:<matchId>` |
+
+Client frames, JSON text, at most 4 KB, at most 20 per second per socket:
+
+| Frame | Meaning |
+| --- | --- |
+| `{"type":"join","lastSeq":N}` | Enter the room once. `lastSeq` is the last event `seq` the client saw; `0` means "live only" (load the HTTP snapshot after `hello`) |
+| `{"type":"ping"}` | Answered with `pong`. Clients send one every 25 s. A socket silent for 75 s is closed |
+
+Server frames:
+
+| Frame | Meaning |
+| --- | --- |
+| `hello {protocol, room, seq}` | First answer to `join`; `seq` is the room's latest sequence number |
+| `event {seq, payload}` | One published frame. `payload` is opaque to the relay |
+| `resync_required {seq}` | The client cannot be brought up to date from the buffer: fetch the HTTP snapshot, then keep listening |
+| `presence {seats}` | The seats with a connected socket, sent to the room whenever that set changes |
+| `pong` | Answer to `ping` |
+| `error {code, message}` | `bad_frame`, `already_joined`, `room_full`, `rate_limited` |
+
+Resume rules. Each room numbers its events from a base that is the relay's boot time in milliseconds, and keeps the last 256 in a ring buffer. A `join` with `lastSeq` inside the buffer replays the missed events after `hello`. A `lastSeq` older than the buffer, or above the room's `seq` (which is what a client holding a pre-restart number sees, because a restarted relay starts at a higher base), gets `resync_required` after `hello`. The relay never silently replays different events under an old number.
+
+Close codes: `1003` binary frame, `1008` rate limit, `1009` oversized frame, `1012` relay restarting, `1013` try again later (room full, slow consumer). A socket whose send buffer passes 1 MB is closed with `1013`.
+
+### Payloads
+
+The API decides what a frame carries; the relay forwards it untouched.
+
+| Game | Payload | Notes |
+| --- | --- | --- |
+| Ludo | `matchViewToWire(view, null)`, the document the Firestore mirror writes | `your_seat` is `null`; seat ids are opaque; no uid and no bot marker |
+| Chess | `{ events: EventFrame[] }`, the realtime event frames of one commit | `actorUid` is always `null` on the relay; the client has `payload.color` or `payload.by` and its own `clientId` |
+
+## HTTP surface
+
+| Route | Auth | Purpose |
+| --- | --- | --- |
+| `POST /v1/publish` | HMAC (`x-relay-timestamp`, `x-relay-nonce`, `x-relay-signature` over `timestamp.nonce.body`, 60 s skew, replay-checked, `MATCH_RELAY_HMAC_SECRET`) | API to relay: `{gameId, matchId, payload}`, at most 64 KB. Answers `{ok, seq, delivered}` |
+| `GET /healthz` | none | Liveness |
+| `GET /readyz` | none | Readiness: `200` when the database answers, else `503`; reports `leader` |
+
+The API publishes after the command committed, with a 2 s budget, and swallows any failure (`RelayTransport`): a relay outage never fails a game command.
+
+## Scheduler
+
+- **Leadership.** One instance at a time takes `pg_try_advisory_lock(0x6d61, 0x7463)` on a dedicated session. The others stand by and retry every 5 s. The leader re-checks the lock in `pg_locks` every 5 s and steps down (clears its timers, stops listening, releases) when it is gone. Connections are not recycled on a timer, so the lock is not lost to pool housekeeping.
+- **Loading.** It first starts `LISTEN match_deadline`, then loads every row of `match_deadlines` due within the next 10 minutes (overdue rows included, oldest first, at most 10,000) and reloads every 60 s. A reload also runs after every re-connect of the listener, which covers notifications missed while disconnected, and it forgets armed rows that no longer exist.
+- **Following changes.** A notification names `<gameId>:<kind>:<subjectId>`; the relay parses it with `parseDeadlineNotify` (the subject id may contain `:`), re-reads that row and arms, moves or drops its timer. A row older than what is armed (by `version`) is ignored; notifications are handled one at a time with repeats of a key merged.
+- **Firing.** Timers sit in a min-heap behind one `setTimeout`. A due deadline is sent as `POST /api/games/internal/advance {gameId, kind, subjectId, version}` (signed), at most 16 in flight. The API's advance is idempotent and rewrites or deletes the row; the answer carries the row it now holds, which is armed straight away.
+- **Failure.** Network errors, timeouts, 5xx, 408 and 429 are retried with exponential backoff (1 s doubling to 60 s, jittered, `Retry-After` honoured), up to 6 attempts; then the entry is dropped until the next reload picks the row up again. Other 4xx answers drop the entry. A deadline that is still due after the API ran is asked again after the same backoff, so a handler that leaves a row alone cannot make the relay spin.
+- **Fallback.** The Vercel cron sweep (`/api/games/match/cron/sweep-deadlines`) advances rows overdue by more than 5 s whether or not the relay is running.
+
+## Heartbeat and health
+
+Every 15 s each instance upserts `relay_heartbeats`: sockets, rooms, timers armed, scheduler lag (p50 and p95 of how late a first attempt started, last 200), last fire, fires, failures, version, start time, and `is_leader`. `updated_at` is written in UTC. The admin page of milestone 8 reads this table. Logs are one JSON object per line on stdout and never contain tokens, secrets or bodies.
+
+## Configuration
+
+Relay environment (all in `deploy/relay/.env.example`):
+
+| Variable | Notes |
+| --- | --- |
+| `DATABASE_URL` | Direct (non-pooled) Postgres URL. LISTEN and session advisory locks do not work through a transaction-mode pooler. The role needs `SELECT` on `match_deadlines` and `INSERT`, `UPDATE` on `relay_heartbeats` |
+| `MATCH_API_BASE_URL` | Origin of the Vercel API, no path |
+| `MATCH_RELAY_HMAC_SECRET`, `MATCH_RELAY_TOKEN_SECRET` | At least 32 characters; the same values as on Vercel |
+| `PORT` | Default 8080 |
+| `RELAY_INSTANCE_ID` | Heartbeat row id; default random per start |
+| `RELAY_VERSION` | Reported in health and heartbeats; the image sets it to the git sha |
+| `RELAY_MAX_SOCKETS`, `RELAY_MAX_SOCKETS_PER_ROOM`, `RELAY_ADVANCE_CONCURRENCY` | Limits; defaults 5000, 16, 16 |
+
+A bad or missing value stops the process at start with every problem listed (secrets are never echoed).
+
+API environment: `MATCH_RELAY_URL`, `MATCH_RELAY_HMAC_SECRET`, `MATCH_RELAY_TOKEN_SECRET`, `MATCH_RELAY_PUBLIC_WS_URL` (see `setup/02-env-vars`). All four must be set for the relay to count as on for clients.
+
+### Client discovery
+
+`GET /api/config/app-metadata` adds `match_relay: { wsUrl, protocol }` while the relay is fully configured on the API (URL, both secrets and the public socket URL). It is derived from the environment, not stored in `app_config`, and absent otherwise. A client that finds it asks `POST /api/games/:gameId/matches/:matchId/relay-token` for a token (which returns the same address) and falls back to its existing transport when either is missing or the socket fails.
+
+## Deployment
+
+- **Image.** `apps/relay/Dockerfile` (build from the repository root: `docker build -f apps/relay/Dockerfile .`). The build stage makes a two-package workspace (`@repo/relay` and `@repo/match-core`), installs the pinned dependencies and bundles everything into one `relay.js`; the runtime stage is `oven/bun` slim with only that file, runs as the non-root `bun` user, and has a `/healthz` health check.
+- **Host.** A VPS with Docker, a DNS `A` record for `relay.zyberstudio.com` pointing at it, and a firewall that allows 443 only (Caddy's certificate challenge uses 443, so 80 stays closed).
+- **Compose.** `deploy/relay/docker-compose.yml` runs the relay (read-only root, no capabilities, never published on the host) behind Caddy, which gets a certificate for `relay.zyberstudio.com` with the TLS-ALPN challenge and proxies WebSockets. Only port 443 is published. Copy `deploy/relay/` to the VPS (default `/opt/match-relay`), create `.env` from `.env.example`, then `docker compose pull && docker compose up -d`.
+- **CI.** `.github/workflows/deploy-relay.yml` builds the image on every change to `apps/relay`, `packages/match-core` or `deploy/relay` (pull requests only build). On `main` it pushes `ghcr.io/ai-genapps/match-relay:<sha>` and `:latest`, then, when the secrets `RELAY_SSH_HOST`, `RELAY_SSH_USER` and `RELAY_SSH_KEY` exist, runs `docker compose pull && up -d` on the VPS with `RELAY_IMAGE_TAG` set to the sha (repository variable `RELAY_DEPLOY_DIR` overrides the directory). Without the secrets the image is pushed and the rollout is manual.
+- **Tests.** `bun run --filter @repo/relay test` (protocol, rooms, signing, scheduler on a fake clock, an in-process end-to-end test with the API's real advance route). The Postgres adapter tests need `MATCH_TEST_DATABASE_URL` pointing at a throwaway database with the migrations applied; `web-games-ci.yml` runs them.
+
+The go-live runbook (order of steps, flag flips, rollback) is written in milestone 9.
