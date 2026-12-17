@@ -3,6 +3,7 @@ import {
   createAudioManager,
   createHaptics,
   createLifecycle,
+  createPlaygamaRuntime,
   createRouter,
   injectKitStyles,
   shareContent,
@@ -22,24 +23,28 @@ import { applyPalette } from "./theme/apply";
 import { DEFAULT_PALETTE } from "./theme/palettes";
 import { injectGameStyles } from "./theme/styles";
 
-configureGamePrivacy("drop-fuse");
+const playgama = createPlaygamaRuntime();
+if (!playgama) configureGamePrivacy("drop-fuse");
 injectKitStyles();
 injectGameStyles();
 applyPalette(DEFAULT_PALETTE, systemPrefersReducedMotion());
 
-const lifecycle = createLifecycle();
-void lifecycle.setupDisplay({
-  lockPortrait: true,
-  statusBarColor: DEFAULT_PALETTE.tokens.colorBackground ?? "#1F1236",
-});
+const lifecycle = playgama ? playgama.lifecycle : createLifecycle();
+if (!playgama) {
+  void (lifecycle as ReturnType<typeof createLifecycle>).setupDisplay({
+    lockPortrait: true,
+    statusBarColor: DEFAULT_PALETTE.tokens.colorBackground ?? "#1F1236",
+  });
+}
 
-const services = createServices();
+const services = createServices(playgama ? { adapter: playgama.storage } : {});
 const audio = createAudioManager({ fetchBuffer: fetchSynth });
+playgama?.attachAudio(audio);
 const haptics = createHaptics();
 
 const env: AppEnv = {
   services,
-  online: createGameOnline({ services, env: import.meta.env }),
+  online: createGameOnline({ services, env: playgama ? {} : import.meta.env }),
   router: createRouter<Routes>("boot"),
   lifecycle,
   audio,
@@ -50,6 +55,7 @@ const env: AppEnv = {
   share: shareContent,
   prepare: () => preloadSounds(audio),
   version: pkg.version,
+  playgama,
 };
 
 const root = document.getElementById("app");

@@ -3,6 +3,7 @@ import type {
   Haptics,
   Lifecycle,
   Motion,
+  PlaygamaRuntime,
   Router,
   ShareContent,
   ShareResult,
@@ -27,6 +28,7 @@ export interface AppEnv {
   /** Fonts, theme, images and saves; reports a 0 to 1 fraction. */
   boot(onProgress: (fraction: number) => void): Promise<void>;
   exitApp(): void;
+  playgama?: PlaygamaRuntime | null;
 }
 
 export const AppContext = createContext<AppEnv | null>(null);
