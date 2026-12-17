@@ -11,18 +11,36 @@
 /// `LudoMatchState` and produces a new one using its own turn-advance logic,
 /// which additionally skips forfeited seats (something `engine.ts`'s
 /// internal `advanceTurn` has no concept of).
+///
+/// The clock numbers and the forfeit-vs-takeover decision come from the shared
+/// `@repo/match-core` clock policy (`LUDO_TURN_CLOCK`, `LUDO_MISSED_TURN_POLICY`,
+/// `onMissedTurn`); what stays here is Ludo-specific: how a timed-out seat is skipped and how
+/// the engine state, events and miss counts are rewritten.
+import {
+  firstTurnDeadline,
+  isDue,
+  LUDO_MISSED_TURN_POLICY,
+  LUDO_TURN_CLOCK,
+  onMissedTurn,
+  turnDeadline,
+} from "@repo/match-core";
 import { advanceToNextUnskippedSeat, currentPlayer } from "./engine";
 import type { LudoMatchState, LudoReplayEvent } from "./engine-model";
 
 /** How long a seated player has to roll or move before their turn times out. */
-export const LUDO_TURN_TIMEOUT_MS = 30_000;
+export const LUDO_TURN_TIMEOUT_MS = LUDO_TURN_CLOCK.turnMs;
 
-/** Consecutive missed deadlines before a seat is forfeited. */
-export const LUDO_FORFEIT_MISS_THRESHOLD = 3;
+/** Consecutive missed deadlines before a seat is forfeited (or, where bots may play, taken over). */
+export const LUDO_FORFEIT_MISS_THRESHOLD: number = (() => {
+  const threshold = LUDO_MISSED_TURN_POLICY.forfeitAfterMisses;
+  if (threshold === null)
+    throw new Error("LUDO_MISSED_TURN_POLICY must define a forfeit threshold");
+  return threshold;
+})();
 
 /** Computes the ISO turn deadline `LUDO_TURN_TIMEOUT_MS` after `nowIso`. */
 export function computeTurnDeadline(nowIso: string): string {
-  return new Date(Date.parse(nowIso) + LUDO_TURN_TIMEOUT_MS).toISOString();
+  return new Date(turnDeadline(LUDO_TURN_CLOCK, Date.parse(nowIso))).toISOString();
 }
 
 /**
@@ -31,13 +49,11 @@ export function computeTurnDeadline(nowIso: string): string {
  * match read, the board opening) before seat 0 can roll. In ludo-e2e r4 S2
  * that took 9-46 s and the host's first 30 s turn expired every time.
  */
-export const LUDO_FIRST_TURN_GRACE_MS = 15_000;
+export const LUDO_FIRST_TURN_GRACE_MS = LUDO_TURN_CLOCK.firstTurnGraceMs;
 
 /** The deadline of a match's first turn: a normal turn plus `LUDO_FIRST_TURN_GRACE_MS`. */
 export function computeFirstTurnDeadline(nowIso: string): string {
-  return new Date(
-    Date.parse(nowIso) + LUDO_TURN_TIMEOUT_MS + LUDO_FIRST_TURN_GRACE_MS,
-  ).toISOString();
+  return new Date(firstTurnDeadline(LUDO_TURN_CLOCK, Date.parse(nowIso))).toISOString();
 }
 
 export interface LudoTimeoutContext {
@@ -69,6 +85,12 @@ export interface LudoTimeoutContext {
    * exactly like a seat forfeited by three misses.
    */
   readonly forfeitOnFirstMissSeats?: ReadonlySet<number>;
+  /**
+   * Whether the match is a coin table (entry fees paid). Every seat of a staked match is
+   * reported to the policy as `staked`, so it is never taken over by a bot even if
+   * `botFillEligibleSeats` wrongly lists it. Defaults to `false`.
+   */
+  readonly staked?: boolean;
 }
 
 export interface LudoTimeoutOutcome {
@@ -108,29 +130,39 @@ function noop(ctx: LudoTimeoutContext): LudoTimeoutOutcome {
  */
 export function applyTimeoutIfExpired(ctx: LudoTimeoutContext): LudoTimeoutOutcome {
   if (ctx.matchState.phase === "finished") return noop(ctx);
-  if (ctx.deadlineAt === null) return noop(ctx);
-  if (ctx.now.getTime() < Date.parse(ctx.deadlineAt)) return noop(ctx);
+  if (!isDue(ctx.deadlineAt === null ? null : Date.parse(ctx.deadlineAt), ctx.now.getTime())) {
+    return noop(ctx);
+  }
 
   const timedOutSeat = currentPlayer(ctx.matchState).seat;
   const events: LudoReplayEvent[] = [{ type: "turnTimedOut", seat: timedOutSeat }];
   const missCounts = [...ctx.missCounts];
   missCounts[timedOutSeat] = (missCounts[timedOutSeat] ?? 0) + 1;
-  if (ctx.forfeitOnFirstMissSeats?.has(timedOutSeat)) {
+  const firstMissForfeit = ctx.forfeitOnFirstMissSeats?.has(timedOutSeat) ?? false;
+  if (firstMissForfeit) {
     missCounts[timedOutSeat] = Math.max(missCounts[timedOutSeat], LUDO_FORFEIT_MISS_THRESHOLD);
   }
 
   const forfeitedSeats: number[] = [];
   const botFilledSeats: number[] = [];
   for (const player of ctx.matchState.players) {
-    if ((missCounts[player.seat] ?? 0) >= LUDO_FORFEIT_MISS_THRESHOLD) {
-      if (ctx.botFillEligibleSeats?.has(player.seat)) {
-        botFilledSeats.push(player.seat);
-        // Reset so the seat is not immediately re-flagged next turn; it
-        // must miss another full streak before this branch fires again.
-        missCounts[player.seat] = 0;
-      } else {
-        forfeitedSeats.push(player.seat);
-      }
+    const misses = missCounts[player.seat] ?? 0;
+    if (misses < 1) continue;
+    const action = onMissedTurn(LUDO_MISSED_TURN_POLICY, misses, {
+      botsAllowed: ctx.botFillEligibleSeats?.has(player.seat) ?? false,
+      // Every seat of a coin table is staked, so the policy never takes one over; a seat that
+      // also never acted forfeits on its first miss.
+      staked: ctx.staked ?? false,
+      rated: false,
+      neverActed: firstMissForfeit && player.seat === timedOutSeat,
+    });
+    if (action === "takeover") {
+      botFilledSeats.push(player.seat);
+      // Reset so the seat is not immediately re-flagged next turn; it
+      // must miss another full streak before this branch fires again.
+      missCounts[player.seat] = 0;
+    } else if (action === "forfeit") {
+      forfeitedSeats.push(player.seat);
     }
   }
   const newlyForfeited = forfeitedSeats.includes(timedOutSeat) ? [timedOutSeat] : [];

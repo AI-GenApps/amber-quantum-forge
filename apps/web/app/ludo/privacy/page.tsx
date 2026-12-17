@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function LudoPrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="14 December 2026">
+    <LegalPage title="Privacy Policy" updated="17 December 2026">
       <p>
         {LUDO_APP_NAME} (package <code>app.w3dev.ludo</code>) is a Ludo board game for Android. It
         is published on Google Play by Akhilesh, an individual developer, under the developer name{" "}
@@ -31,7 +31,8 @@ export default function LudoPrivacyPage() {
         </li>
         <li>
           There is no chat or messaging between players. Online play exchanges moves only; other
-          players see you as &quot;Player N&quot;.
+          players see a name and avatar for each seat. Online matches may include AI opponents when
+          no other player is available.
         </li>
         <li>
           You can delete your account in the app or by email. We do not sell your data. For accounts
@@ -52,8 +53,10 @@ export default function LudoPrivacyPage() {
       </p>
       <p>
         <strong>Player profile.</strong> The display name and avatar you pick during setup are
-        stored on your device only. They are not sent to our servers and are removed when you
-        uninstall the app or clear its data.
+        stored on your device and are removed when you uninstall the app or clear its data. Your
+        avatar is never sent to our servers. Your display name is sent only when you create or join
+        a private room with friends, so your friends see it at that table; our servers keep it with
+        that room and match.
       </p>
       <p>
         <strong>Game data.</strong> Matches you play online, their moves and results, your level and
@@ -106,11 +109,12 @@ export default function LudoPrivacyPage() {
 
       <h2>Other players</h2>
       <p>
-        There is no chat, voice or free-text messaging between players. In an online match, other
-        players see you only as &quot;Player N&quot; with a colour avatar, and they see your moves.
-        They do not see the display name or avatar you picked. The match data sent to the other
-        players&apos; apps also contains your random account ID (your Firebase user ID), which the
-        game does not display.
+        There is no chat, voice or free-text messaging between players. In a private room with
+        friends, the other players see the display name you picked, and they see your moves. In a
+        quick online match, every seat shows a name and avatar that the game generates, not the
+        display name or avatar you picked. Online matches may include AI opponents when no other
+        player is available. The match data sent to the other players&apos; apps does not contain
+        your account ID or anyone else&apos;s: each seat is identified by a random per-match ID.
       </p>
 
       <h2>How we use information</h2>

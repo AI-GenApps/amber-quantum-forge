@@ -22,8 +22,8 @@ import { F_CAPTURE, INFINITY, MATE, MATE_BOUND, MAX_MOVES, MAX_PLY, movePromo } 
 
 // Nodes this close to the leaves run in plain recursion; nodes above run as generators that can
 // hand control back to the event loop between slices.
-export const SYNC_DEPTH = 3;
-export const SLICE_MS = 8;
+const SYNC_DEPTH = 3;
+const SLICE_MS = 8;
 
 type Deep = Generator<void, number>;
 
@@ -168,9 +168,6 @@ const orderRoot = (s: SearchState, base: number, count: number): void => {
     }
   }
 };
-
-export const mateDistance = (score: number): number =>
-  score > 0 ? (MATE - score + 1) >> 1 : -((MATE + score + 1) >> 1);
 
 export interface IterateOptions {
   limits: SearchLimits;

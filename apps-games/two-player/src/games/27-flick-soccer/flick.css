@@ -1,0 +1,49 @@
+/* Flick Soccer: soft striped grass, chalk lines, pale coral nets, chunky coral and blue discs with a spark, a white six-spot ball. */
+.fs { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.fs__svg { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.fs-surround { fill: #1d2b45; }
+.fs-frame { fill: #2f6f4b; stroke: #14162b; stroke-width: 1; }
+.fs-grass--a { fill: #5cbc72; }
+.fs-grass--b { fill: #52b169; }
+.fs-chalk { fill: none; stroke: #f4f1fa; stroke-width: 0.9; opacity: 0.85; }
+.fs-spot { fill: #f4f1fa; }
+.fs-board { fill: none; stroke: #f4f1fa; stroke-width: 2; stroke-linecap: round; opacity: 0.95; }
+.fs-net { fill: #ffe3dc; opacity: 0.9; stroke: #ffb8aa; stroke-width: 0.6; }
+.fs-mesh__cell { fill: none; stroke: #ffb8aa; stroke-width: 0.5; }
+.fs-post { fill: #f4f1fa; stroke: #14162b; stroke-width: 0.5; }
+.fs-corner path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.fs-corner--p1 path { stroke: #ff6b57; }
+.fs-corner--p2 path { stroke: #4f9dff; }
+.fs-disc__shadow { fill: #14162b; opacity: 0.28; }
+.fs-disc__body { stroke: #14162b; stroke-width: 0.9; }
+.fs-disc--p1 .fs-disc__body { fill: #ff6b57; }
+.fs-disc--p2 .fs-disc__body { fill: #4f9dff; }
+.fs-disc__ring { fill: none; stroke: #fff6e4; stroke-width: 0.9; opacity: 0.75; }
+.fs-disc__spark { fill: #fff6e4; }
+.fs-disc--dim { opacity: 0.55; }
+.fs-disc--held .fs-disc__body { stroke: #ffd166; stroke-width: 1.5; }
+.fs-halo { fill: none; stroke: #ffd166; stroke-width: 1; stroke-dasharray: 3 2.4; opacity: 0.95; }
+.fs-halo--spin { animation: fs-spin 5s linear infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes fs-spin { to { transform: rotate(360deg); } }
+.fs-ball__shadow { fill: #14162b; opacity: 0.3; }
+.fs-ball__body { fill: #f9f6ee; stroke: #14162b; stroke-width: 0.6; }
+.fs-ball__spot { fill: #3a3f6b; }
+.fs-band { stroke-width: 1.8; stroke-linecap: round; opacity: 0.85; }
+.fs-band--idle { stroke: #14162b; opacity: 0.45; }
+.fs-band--0 { stroke: #ffd166; }
+.fs-band--1 { stroke: #ff9f45; stroke-width: 2.2; }
+.fs-band--2 { stroke: #e0432f; stroke-width: 2.6; }
+.fs-knob { fill: #ffd166; stroke: #14162b; stroke-width: 0.7; }
+.fs-aim { stroke: #f4f1fa; stroke-width: 0.9; stroke-dasharray: 2 2.4; stroke-linecap: round; opacity: 0.9; }
+.fs__side { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; box-sizing: border-box; padding: 14px 0 20px; pointer-events: none; }
+.fs__side--left { left: 3px; }
+.fs__side--right { right: 3px; }
+.fs__badge { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 12px; background: rgba(35, 38, 74, 0.82); border: 1px solid #363a6b; }
+.fs__label { font-family: var(--wg-font-body); font-size: 0.7rem; color: #a9abcb; }
+.fs-pips { display: inline-flex; gap: 4px; }
+.fs-pip { display: block; width: 12px; height: 12px; border-radius: 50%; background: rgba(244, 241, 250, 0.2); box-shadow: inset 0 0 0 2px rgba(244, 241, 250, 0.3); }
+.fs__count { margin: 0; padding: 2px 8px; border-radius: 999px; background: rgba(35, 38, 74, 0.82); font-family: var(--wg-font-display); font-weight: 800; font-size: 0.78rem; color: #f4f1fa; }
+.fs__status { margin: 0; padding: 0 4px; text-align: center; font-family: var(--wg-font-display); font-weight: 700; font-size: 0.92rem; line-height: 1.2; color: #f4f1fa; }
+.fs--live .fs__status { color: #ffd166; }
+.fs__clock { width: 80%; height: 5px; border-radius: 3px; background: rgba(244, 241, 250, 0.14); overflow: hidden; }
+.fs__clock-fill { display: block; height: 100%; background: #ffd166; }

@@ -1,0 +1,41 @@
+/* Mini Soccer: bright striped lawn, white chalk, round goal frames with pale nets, capped players seen from above. */
+.sc { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #2f8f4e; }
+.sc__pitch, .sc__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.sc-lawn { fill: #2f8f4e; }
+.sc-stripe { fill: #3aa15b; }
+.sc-stripe--light { fill: #46b066; }
+.sc-chalk { fill: none; stroke: #f6fff4; stroke-width: 0.8; opacity: 0.85; }
+.sc-spot { fill: #f6fff4; opacity: 0.85; }
+.sc-net-back { fill: #e8f4ee; opacity: 0.35; }
+.sc-net { stroke: #f6fff4; stroke-width: 0.35; opacity: 0.7; }
+.sc-frame { fill: none; stroke: #f6fff4; stroke-width: 1.2; stroke-linejoin: round; }
+.sc-post { fill: #f6fff4; stroke: #14162b; stroke-width: 0.3; }
+.sc-player__shadow { fill: #0b3d20; opacity: 0.35; }
+.sc-shoulder { stroke: #14162b; stroke-width: 0.45; }
+.sc-glove { fill: #ffd166; stroke: #14162b; stroke-width: 0.35; }
+.sc-head { stroke: #14162b; stroke-width: 0.5; }
+.sc-cap { fill: rgba(255, 255, 255, 0.82); stroke: #14162b; stroke-width: 0.3; }
+.sc-head__shine { fill: rgba(255, 255, 255, 0.7); }
+.sc-ball__shadow { fill: #0b3d20; opacity: 0.4; }
+.sc-ball__body { fill: #fbfdf9; stroke: #14162b; stroke-width: 0.35; }
+.sc-ball__patch { fill: #2b2f55; }
+.sc-ball__spot { fill: #2b2f55; }
+.sc-ball__shine { fill: rgba(255, 255, 255, 0.9); }
+.sc-flash { fill: #ffd166; opacity: 0.22; }
+.sc-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.7); stroke-width: 3; }
+.sc-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.92; }
+.sc__hud { position: absolute; left: 12px; right: 12px; top: 6px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.sc__score { display: inline-flex; gap: 10px; }
+.sc__goals { display: inline-flex; align-items: center; gap: 6px; font-family: var(--wg-font-display); font-weight: 800; font-size: 1.25rem; color: #f6fff4; text-shadow: 0 1px 0 rgba(11, 61, 32, 0.9); }
+.sc__dot { display: block; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(20, 22, 43, 0.55); }
+.sc__clock { margin: 0; padding: 1px 10px; border-radius: 999px; font-family: var(--wg-font-display); font-weight: 800; font-size: 0.85rem; background: rgba(20, 22, 43, 0.55); color: #f4f1fa; }
+.sc__clock--golden { background: #ffd166; color: #14162b; }
+.sc__caption { position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f6fff4; text-shadow: 0 1px 0 rgba(11, 61, 32, 0.95), 0 0 6px rgba(11, 61, 32, 0.8); pointer-events: none; }
+.sc__caption--go { color: #ffe9a8; }
+.sc__caption--warn { color: #ffd0c9; }
+/* Grass to spare either side: clock top left, score top right, caption bottom left, all clear of the goals. */
+.sc--side .sc__hud { top: 8px; left: 6px; right: 6px; }
+.sc--side .sc__clock { max-width: calc(var(--sc-margin) - 10px); box-sizing: border-box; text-align: center; font-size: 0.78rem; padding: 1px 6px; }
+.sc--side .sc__score { flex-direction: column; gap: 0; align-items: flex-end; }
+.sc--side .sc__goals { font-size: 1.05rem; }
+.sc--side .sc__caption { left: 6px; right: auto; width: calc(var(--sc-margin) - 12px); text-align: left; font-size: 0.74rem; line-height: 1.15; bottom: 8px; }

@@ -1,0 +1,10 @@
+
+ RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/crowd-cannon
+
+
+ Test Files  9 passed (9)
+      Tests  67 passed (67)
+   Start at  02:18:12
+   Duration  1.32s (environment 61%, import 15%, tests 13%, transform 10%, worker 1%)
+
+exit 0

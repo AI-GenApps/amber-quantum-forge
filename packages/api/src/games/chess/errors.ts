@@ -1,4 +1,6 @@
 import { randomUUID } from "node:crypto";
+import type { ChessMatchWire } from "./contracts";
+import { publicMatch } from "./public-event";
 
 export type ChessErrorCode =
   | "chess_authentication_required"
@@ -21,6 +23,9 @@ export type ChessErrorCode =
   | "chess_timeout_not_reached"
   | "chess_rematch_not_available"
   | "chess_chat_limit"
+  | "chess_active_match_limit"
+  | "chess_room_limit"
+  | "chess_rate_limited"
   | "chess_account_deletion_incomplete"
   | "already_submitted"
   | "generator_mismatch"
@@ -45,9 +50,12 @@ export class ChessError extends Error {
     string,
     unknown
   > {
+    const match = this.extra.match as ChessMatchWire | undefined;
     return {
       error: { code: this.code, message: this.message, diagnosticId: this.diagnosticId },
       ...this.extra,
+      // The current state of a stale move or an ended match carries no uid, like every match read.
+      ...(match ? { match: publicMatch(match) } : {}),
     };
   }
 }

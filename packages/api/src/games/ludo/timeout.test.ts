@@ -46,6 +46,21 @@ describe("applyTimeoutIfExpired (pure)", () => {
     expect(outcome.events).toHaveLength(0);
   });
 
+  it("never takes over a staked seat even when it is wrongly bot-fill eligible", () => {
+    const base = {
+      matchState: classicState(2),
+      missCounts: [LUDO_FORFEIT_MISS_THRESHOLD - 1, 0],
+      deadlineAt: PAST_DEADLINE,
+      now: PAST,
+      botFillEligibleSeats: new Set([0, 1]),
+    };
+    const free = applyTimeoutIfExpired(base);
+    expect(free.botFilledSeats).toEqual([0]);
+    const staked = applyTimeoutIfExpired({ ...base, staked: true });
+    expect(staked.botFilledSeats).toEqual([]);
+    expect(staked.forfeitedSeats).toEqual([0]);
+  });
+
   it("is a no-op when there is no tracked deadline", () => {
     const state = classicState(2);
     const outcome = applyTimeoutIfExpired({

@@ -1,0 +1,27 @@
+/* Circuit Cars: mown green field, a slate stadium track with a chalk racing line, tyre barriers, toy racers. */
+.cars { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #3f9a58; }
+.cars__world, .cars__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.cars-grass { fill: #3f9a58; }
+.cars-grass--alt { fill: #4aa763; }
+.cars-asphalt { fill: #3a3d5c; }
+.cars-edge { fill: none; stroke: #f4f1fa; stroke-width: 0.45; opacity: 0.35; }
+.cars-line { fill: none; stroke: #f4f1fa; stroke-width: 0.5; stroke-dasharray: 3 3; opacity: 0.4; }
+.cars-tyre__ring { fill: #1b1d33; stroke: #0e0f1c; stroke-width: 0.3; }
+.cars-tyre__hub { fill: #a9abcb; }
+.cars-chequer { fill: #f4f1fa; }
+.cars-chequer--dark { fill: #14162b; }
+.cars-dust { fill: #e9dcc0; }
+.cars-racer__shadow { fill: #0e2a17; opacity: 0.3; }
+.cars-wheel { fill: #14162b; }
+.cars-racer__body { stroke: #14162b; stroke-width: 0.4; }
+.cars-racer__stripe { fill: #f4f1fa; opacity: 0.7; }
+.cars-racer__nose { fill: #ffd166; }
+.cars-racer__driver { fill: #f4f1fa; stroke: #14162b; stroke-width: 0.3; }
+.cars-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.75); stroke-width: 3; }
+.cars-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.92; }
+.cars__strip { position: absolute; left: 0; right: 0; top: 8px; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
+.cars-pill { padding: 3px 10px; border-radius: 999px; background: rgba(20, 22, 43, 0.78); border: 2px solid transparent; color: #f4f1fa; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; }
+.cars-pill--place { background: #ffd166; color: #14162b; }
+.cars-pill--p2 { background: #a9abcb; }
+.cars-pill--rival { font-weight: 600; }
+.cars__label { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(14, 42, 23, 0.9); pointer-events: none; }

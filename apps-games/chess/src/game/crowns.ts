@@ -1,4 +1,4 @@
-export type CrownTier = "platinum" | "gold" | "none";
+type CrownTier = "platinum" | "gold" | "none";
 
 /**
  * Crowns earned for one game against the computer.

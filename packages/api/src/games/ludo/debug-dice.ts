@@ -23,7 +23,7 @@ export const LUDO_DEBUG_DICE_MAX_VALUES_PER_REQUEST = 20;
 export const LUDO_DEBUG_DICE_MAX_QUEUE_LENGTH = 100;
 
 /** Whether scripted dice may be consumed for `environment` at all. */
-export function isScriptedDiceAllowed(environment: LudoEnvironment): boolean {
+function isScriptedDiceAllowed(environment: LudoEnvironment): boolean {
   return environment !== "production";
 }
 
@@ -72,7 +72,7 @@ export function enqueueScriptedDice(
  * empty — or when `environment` is `production`, regardless of any row. An
  * emptied queue's row is removed so the table does not accumulate husks.
  */
-export function takeScriptedDie(
+function takeScriptedDie(
   state: LudoState,
   environment: LudoEnvironment,
   matchId: string,

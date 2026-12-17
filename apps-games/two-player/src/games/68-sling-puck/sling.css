@@ -1,0 +1,41 @@
+/* Sling Puck (68): a glacier rink, golden barriers with a gap, round pucks and a stretching band. */
+.sp-seat { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; box-sizing: border-box; padding: 4px 0 0; }
+.sp-head { display: flex; flex-direction: column; gap: 3px; padding: 0 12px 4px; }
+.sp-status { margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.02rem; font-weight: 700; color: var(--duo-paper); min-height: 1.3em; }
+.sp-seat--live .sp-status, .sp-seat--over .sp-status { color: var(--duo-butter); }
+.sp-clock { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--duo-paper) 12%, transparent); overflow: hidden; }
+.sp-clock__fill { display: block; height: 100%; background: var(--duo-butter); }
+.sp-rink-box { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
+.sp-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.sp-slate { fill: #1d2b45; }
+.sp-border { fill: #3d4f73; stroke: #14162b; stroke-width: 1; }
+.sp-rim { fill: none; stroke: #f4fbff; stroke-width: 0.9; opacity: 0.75; }
+.sp-home { stroke: #8da6bd; stroke-width: 0.7; stroke-dasharray: 3 3; opacity: 0.8; }
+.sp-corner path { fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.sp-corner--p1 path { stroke: var(--duo-red); }
+.sp-corner--p2 path { stroke: var(--duo-blue); }
+.sp-dot { fill: none; stroke: #9bbdd3; stroke-width: 0.7; opacity: 0.8; }
+.sp-bar { fill: #f1b83a; stroke: #8a5a0e; stroke-width: 0.9; }
+.sp-bar__shine { fill: #fff0b3; opacity: 0.7; }
+.sp-puck__body { stroke: #14162b; stroke-width: 1; }
+.sp-puck--p1 .sp-puck__body { fill: var(--duo-red); }
+.sp-puck--p2 .sp-puck__body { fill: var(--duo-blue); }
+.sp-puck__disc { fill: #fff6e4; opacity: 0.85; }
+.sp-puck__across { fill: none; stroke: var(--duo-butter); stroke-width: 0.9; }
+.sp-glow { fill: none; stroke: var(--duo-butter); stroke-width: 1; opacity: 0.85; transform-box: fill-box; transform-origin: center; }
+.sp-glow--pulse { animation: sp-glow 1.4s ease-in-out infinite; }
+@keyframes sp-glow { 50% { transform: scale(1.12); opacity: 0.5; } }
+.sp-puck--held .sp-puck__body { stroke: var(--duo-butter); stroke-width: 1.6; }
+.sp-dim { fill: #14162b; opacity: 0.32; pointer-events: none; }
+.sp-band { stroke: #14162b; stroke-width: 1.6; stroke-linecap: round; opacity: 0.6; }
+.sp-band--armed { stroke: #b0431f; stroke-width: 2.2; opacity: 0.9; }
+.sp-knob { fill: var(--duo-butter); stroke: #14162b; stroke-width: 0.8; }
+.sp-aim { stroke: #14162b; stroke-width: 1; stroke-dasharray: 2 2.4; stroke-linecap: round; opacity: 0.75; }
+.sp-badge { fill: #23264a; stroke: #363a6b; stroke-width: 0.8; }
+.sp-badge__dot--p1 { fill: var(--duo-red); }
+.sp-badge__dot--p2 { fill: var(--duo-blue); }
+.sp-badge__label { font-size: 5px; fill: #a9abcb; font-family: var(--wg-font-body); }
+.sp-badge__value { font-size: 11px; font-weight: 800; fill: #f4f1fa; font-family: var(--wg-font-display); }
+.sp-badge__note { font-size: 3.6px; fill: #a9abcb; font-family: var(--wg-font-body); }
+.sp-flick__label { font-size: 5px; fill: #a9abcb; font-family: var(--wg-font-body); }
+.sp-flick__value { font-size: 7px; font-weight: 800; fill: #f4f1fa; font-family: var(--wg-font-display); }

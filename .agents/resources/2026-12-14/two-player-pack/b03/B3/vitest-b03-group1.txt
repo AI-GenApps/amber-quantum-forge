@@ -1,0 +1,30 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b03/apps-games/two-player
+
+ ✓ src/games/89-dice-sheet-2/DiceSheet2.test.tsx > 89 Dice Sheet 2 view > vs Friend: both seats draw the sheet and five dice, the top copy turned half a turn 129ms
+ ✓ src/games/10-dice-sheet/DiceSheet.test.tsx > 10 Dice Sheet view > vs Friend: both seats draw the sheet and five dice, the top copy turned half a turn 139ms
+ ✓ src/games/13-common-symbol/CommonSymbol.test.tsx > 13 Common Symbol view > vs Friend: each seat has its own round card of eight symbols, the top copy turned 106ms
+ ✓ src/games/13-common-symbol/CommonSymbol.test.tsx > 13 Common Symbol view > vs Friend: the first correct tap scores for that seat and rings the symbol on both cards 190ms
+ ✓ src/games/13-common-symbol/CommonSymbol.test.tsx > 13 Common Symbol view > vs Friend: a wrong tap locks that seat for a second while the rival can still answer 186ms
+ ✓ src/games/13-common-symbol/CommonSymbol.test.tsx > 13 Common Symbol view > vs Friend: both players can tap at once, a second finger in one seat is ignored 126ms
+ ✓ src/games/13-common-symbol/CommonSymbol.test.tsx > 13 Common Symbol view > vs Bot: the top seat takes no touches and finds the symbol by itself 127ms
+ ✓ src/games/13-common-symbol/CommonSymbol.test.tsx > 13 Common Symbol view > vs Bot: the player can beat the easy bot to the symbol 125ms
+ ✓ src/games/13-common-symbol/CommonSymbol.test.tsx > 13 Common Symbol view > shows no motion when reduced motion is on 93ms
+ ✓ src/games/89-dice-sheet-2/DiceSheet2.test.tsx > 89 Dice Sheet 2 view > vs Friend: a roll shows the same dice in both seats and the waiting seat takes no input 836ms
+ ✓ src/games/10-dice-sheet/DiceSheet.test.tsx > 10 Dice Sheet view > vs Friend: a roll shows the same dice in both seats and the waiting seat takes no input 833ms
+ ✓ src/games/89-dice-sheet-2/DiceSheet2.test.tsx > 89 Dice Sheet 2 view > vs Friend: hold, re-roll keeps the held die, pick a row and write it with Score 1714ms
+ ✓ src/games/10-dice-sheet/DiceSheet.test.tsx > 10 Dice Sheet view > vs Friend: hold, re-roll keeps the held die, pick a row and write it with Score 1722ms
+ ✓ src/games/89-dice-sheet-2/DiceSheet2.test.tsx > 89 Dice Sheet 2 view > vs Friend: a second finger on the same seat is ignored 887ms
+ ✓ src/games/10-dice-sheet/DiceSheet.test.tsx > 10 Dice Sheet view > vs Friend: a second finger on the same seat is ignored 887ms
+ ✓ src/games/89-dice-sheet-2/DiceSheet2.test.tsx > 89 Dice Sheet 2 view > vs Friend: the third roll ends the rolling and a row must be written 2348ms
+ ✓ src/games/10-dice-sheet/DiceSheet.test.tsx > 10 Dice Sheet view > vs Friend: the third roll ends the rolling and a row must be written 2348ms
+ ✓ src/games/89-dice-sheet-2/DiceSheet2.test.tsx > 89 Dice Sheet 2 view > vs Bot: the top seat is the bot, takes no touches and plays its own turn 1535ms
+ ✓ src/games/89-dice-sheet-2/DiceSheet2.test.tsx > 89 Dice Sheet 2 view > shows the dice at once when reduced motion is on 126ms
+ ✓ src/games/10-dice-sheet/DiceSheet.test.tsx > 10 Dice Sheet view > vs Bot: the top seat is the bot, takes no touches and plays its own turn 1637ms
+ ✓ src/games/10-dice-sheet/DiceSheet.test.tsx > 10 Dice Sheet view > shows the dice at once when reduced motion is on 126ms
+
+ Test Files  3 passed (3)
+      Tests  21 passed (21)
+   Start at  19:58:05
+   Duration  8.29s (tests 92%, environment 4%, transform 3%, import 1%)
+

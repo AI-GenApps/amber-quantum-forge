@@ -96,6 +96,8 @@ export interface CreateRoomInput {
    * when the underlying match is formed — see `joinRoom`'s module doc
    * comment for why match formation is deferred to the room's first join. */
   coinTier?: LudoCoinTableTier;
+  /** The owner's own profile name, sanitized (`sanitizeProfileName`); shown to the friend who joins. */
+  profileName?: string | null;
 }
 
 export interface CreateRoomResult {
@@ -191,6 +193,7 @@ async function createRoomWithCode(
         seatTarget: input.seatTarget,
         matchId: null,
         coinTier: input.coinTier ?? null,
+        ownerProfileName: input.profileName ?? null,
         createdAt: nowIso,
         expiresAt: new Date(nowMs + resolveRoomExpiryMs()).toISOString(),
       };
@@ -235,6 +238,8 @@ export interface JoinRoomInput {
   subject: string;
   roomCode: string;
   idempotencyKey: string;
+  /** The joining player's own profile name, sanitized. */
+  profileName?: string | null;
 }
 
 export interface JoinRoomResult {
@@ -314,6 +319,7 @@ export async function joinRoom(
         // idempotency-key dedup returns the same match to every caller).
         idempotencyKey: `room:${roomSnapshot.roomCode}:create`,
         coinTier: roomSnapshot.coinTier ?? undefined,
+        profileName: roomSnapshot.ownerProfileName ?? null,
       },
       "room",
       dependencies,
@@ -340,6 +346,7 @@ export async function joinRoom(
       subject: input.subject,
       matchId,
       idempotencyKey: input.idempotencyKey,
+      profileName: input.profileName ?? null,
     },
     dependencies,
   );
@@ -350,6 +357,28 @@ export async function joinRoom(
     matchState: joinResult.matchState,
     idempotent: joinResult.idempotent,
   };
+}
+
+/**
+ * Removes one room that never filled within its window (the room's own deadline fired).
+ * Returns whether it was removed; a room that already has a match, or is not yet due, stays.
+ */
+export async function expireRoom(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  roomCode: string,
+  nowMs: number = Date.now(),
+): Promise<boolean> {
+  return store.transact(
+    environment,
+    async (state) => {
+      const room = state.rooms.find((r) => r.roomCode === roomCode);
+      if (!room || room.matchId !== null || Date.parse(room.expiresAt) > nowMs) return false;
+      state.rooms = state.rooms.filter((r) => r.roomCode !== roomCode);
+      return true;
+    },
+    ludoRoomScope([roomCode]),
+  );
 }
 
 export interface SweepRoomsResult {

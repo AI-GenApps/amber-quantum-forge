@@ -5,6 +5,7 @@ import {
   createLifecycle,
   createMotion,
   createPlayablesRuntime,
+  createPlaygamaRuntime,
   createRouter,
   injectKitStyles,
   shareContent,
@@ -29,20 +30,34 @@ const playables =
   import.meta.env.MODE === "youtube"
     ? createPlayablesRuntime({ gameId: "lantern-loops" })
     : undefined;
-const appLifecycle = playables?.lifecycle ?? createLifecycle();
-void appLifecycle.setupDisplay({ lockPortrait: true, statusBarColor: "#12132E" });
+const playgama = playables ? null : createPlaygamaRuntime();
+const lifecycle = playables?.lifecycle ?? playgama?.lifecycle ?? createLifecycle();
+if (!playgama) {
+  void (lifecycle as ReturnType<typeof createLifecycle>).setupDisplay({
+    lockPortrait: true,
+    statusBarColor: "#12132E",
+  });
+}
 
-const services = createServices(playables ? { adapter: playables.adapter } : {});
-const baseBoot = createBoot(services);
+const services = createServices(
+  playables ? { adapter: playables.adapter } : playgama ? { adapter: playgama.storage } : {},
+);
 const audio = createAudioManager({ volumes: { music: MUSIC_BUS_VOLUME } });
 playables?.bindAudio([audio]);
+playgama?.attachAudio(audio);
+const rawBoot = createBoot(services);
+const baseBoot: AppEnv["boot"] = async (onProgress) => {
+  if (playables) await playables.adapter.ready();
+  await playgama?.initialize();
+  await rawBoot(onProgress);
+};
 const env: AppEnv = {
   services,
   router: createRouter<Routes>("boot"),
   motion: createMotion(() =>
     services.settings.effectiveReducedMotion(systemPrefersReducedMotion()),
   ),
-  lifecycle: appLifecycle,
+  lifecycle,
   audio,
   haptics: createHaptics(),
   feedback: createFeedbackBus(),
@@ -54,12 +69,10 @@ const env: AppEnv = {
           const { applyQaParams } = await import("./qa/devParams");
           await applyQaParams(services, window.location.search);
         }
-      : async (onProgress) => {
-          await playables?.adapter.ready();
-          await baseBoot(onProgress);
-        },
-  exitApp: playables ? () => undefined : () => void CapacitorApp.exitApp(),
+      : baseBoot,
+  exitApp: playables || playgama ? () => undefined : () => void CapacitorApp.exitApp(),
   ...(playables ? { playables } : {}),
+  playgama,
 };
 
 const root = document.getElementById("app");

@@ -17,7 +17,7 @@ export interface EngineWorkerLike {
   onmessageerror: ((event: unknown) => void) | null;
 }
 
-export type EngineStatus = "idle" | "starting" | "ready" | "unavailable";
+type EngineStatus = "idle" | "starting" | "ready" | "unavailable";
 
 export interface EngineSnapshot {
   readonly status: EngineStatus;
@@ -50,7 +50,7 @@ export interface EngineClient {
   dispose(): void;
 }
 
-export const START_TIMEOUT_MS = 10_000;
+const START_TIMEOUT_MS = 10_000;
 
 const IDLE: EngineSnapshot = {
   status: "idle",

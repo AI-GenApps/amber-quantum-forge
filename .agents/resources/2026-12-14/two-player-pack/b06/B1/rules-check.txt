@@ -1,0 +1,17 @@
+# b06 B1 rules check output
+.agents/games/two-player-pack/rules/17.md: 6 sections, title: # 17 Track Racers
+.agents/games/two-player-pack/rules/30.md: 6 sections, title: # 30 Knife Toss
+.agents/games/two-player-pack/rules/50.md: 6 sections, title: # 50 Bow Rush
+.agents/games/two-player-pack/rules/78.md: 6 sections, title: # 78 Castle Smash
+.agents/games/two-player-pack/rules/109.md: 6 sections, title: # 109 Beat Match
+.agents/games/two-player-pack/rules/21.md: 6 sections, title: # 21 Flip Runner
+.agents/games/two-player-pack/rules/20.md: 6 sections, title: # 20 Quick Shot
+.agents/games/two-player-pack/rules/38.md: 6 sections, title: # 38 Spot Kicks
+.agents/games/two-player-pack/rules/3.md: 6 sections, title: # 3 Snow Fight
+.agents/games/two-player-pack/rules/18.md: 6 sections, title: # 18 Bullseye Bow
+
+$ bun run scripts/check-max-lines.ts
+$ bun run scripts/check-doc-paths.ts
+Checked 4246 files in 1003ms. No fixes applied.
+Found 18 warnings.
+Found 1 info.

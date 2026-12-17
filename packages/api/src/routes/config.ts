@@ -1,5 +1,6 @@
 import { appConfig, db, eq } from "@repo/db";
 import { Hono } from "hono";
+import { readMatchConfig, relayDiscovery } from "../games/match/config";
 import { authMiddleware, requireAdmin } from "../middleware/auth";
 import { CONFIG_KEYS, CONFIG_PARSERS, type ConfigKey } from "../types/config";
 
@@ -17,6 +18,10 @@ configRoutes.get("/app-metadata", async (c) => {
     for (const row of rows) {
       config[row.key] = row.value;
     }
+    // Not stored: derived from the environment, present only while the relay is fully configured,
+    // so a client discovers it without a new app release. Clients then ask for a relay token.
+    const relay = relayDiscovery(readMatchConfig());
+    if (relay) config.match_relay = { wsUrl: relay.wsUrl, protocol: relay.protocol };
     return c.json(config);
   } catch (error) {
     console.error("Error fetching app config:", error);

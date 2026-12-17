@@ -1,0 +1,25 @@
+Bun v1.4.3 (macOS arm64)
+
+scripts/games/parity.test.ts:
+ 6 |   const script = resolve(import.meta.dir, "parity.ts");
+ 7 |   const result = spawnSync("bun", [script], {
+ 8 |     cwd: resolve(import.meta.dir, "../.."),
+ 9 |     stdio: "inherit",
+10 |   });
+11 |   expect(result.status).toBe(0);
+                             ^
+error: expect(received).toBe(expected)
+
+Expected: 0
+Received: 1
+
+      at <anonymous> (/Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/scripts/games/parity.test.ts:11:25)
+(fail) checked-in Dart VM and compiled JS replay fixture stays in parity [26.21ms]
+
+scripts/games/cli.test.ts:
+NOT RUN: Android release APK signing is unavailable: missing ANDROID_KEYSTORE_PATH, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD, ANDROID_STORE_PASSWORD.
+
+ 175 pass
+ 3 fail
+ 1276 expect() calls
+Ran 178 tests across 28 files. [4.35s]

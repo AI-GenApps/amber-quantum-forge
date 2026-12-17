@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { signAccessToken } from "../../lib/jwt";
 import { EnvironmentGameTokenVerifier } from "../tokens";
 import type { LudoAdminAuthorizer } from "./admin-auth";
-import { LUDO_BOT_THINK_MS } from "./bot-mover";
+import { LUDO_BOT_MAX_THINK_MS } from "./bot-mover";
 import { FunctionDiceSource } from "./dice";
 import { DrizzleLudoStore } from "./drizzle-store";
 import { DrizzleLudoEconomyStore } from "./economy-drizzle-store";
@@ -174,7 +174,7 @@ suite("Ludo M2b on the Drizzle store (ludo_debug_dice, admin routes, bot mover)"
     // Pretend the bot's turn began well over the think delay ago.
     await store.transact("debug", async (state) => {
       const row = state.matches.find((m) => m.matchId === matchId);
-      if (row) row.updatedAt = new Date(Date.now() - LUDO_BOT_THINK_MS - 5_000).toISOString();
+      if (row) row.updatedAt = new Date(Date.now() - LUDO_BOT_MAX_THINK_MS - 5_000).toISOString();
     });
     const { matchState } = await getMatchState(store, "debug", alice, matchId, { diceSource });
     expect(matchState.currentPlayerIndex).toBe(0);

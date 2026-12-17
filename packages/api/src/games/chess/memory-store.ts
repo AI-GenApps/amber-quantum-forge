@@ -1,3 +1,10 @@
+import type {
+  DeadlineKey,
+  DeadlineRef,
+  MatchScheduler,
+  MatchTelemetry,
+  MatchTelemetryEvent,
+} from "@repo/match-core";
 import {
   type ChessEventType,
   type ChessMatchEvent,
@@ -11,7 +18,7 @@ import {
 } from "./contracts";
 import { type ChessStore, type ChessTx, type NewChessEvent, NicknameTakenError } from "./store";
 
-interface State {
+export interface ChessMemoryState {
   players: Map<string, ChessPlayerRecord>;
   matches: Map<string, ChessMatchRecord>;
   events: Map<string, ChessMatchEvent[]>;
@@ -21,7 +28,7 @@ interface State {
   training: Map<string, ChessTrainingDailyRecord>;
 }
 
-const emptyState = (): State => ({
+const emptyState = (): ChessMemoryState => ({
   players: new Map(),
   matches: new Map(),
   events: new Map(),
@@ -30,16 +37,25 @@ const emptyState = (): State => ({
   training: new Map(),
 });
 
+export interface InMemoryChessStoreOptions {
+  /** Receives the deadline rows of committed transactions (tests inspect it). */
+  scheduler?: MatchScheduler<unknown>;
+  /** Receives the lifecycle telemetry of committed transactions. */
+  telemetry?: MatchTelemetry<unknown>;
+}
+
 /** In-memory store: one transaction at a time, rolled back (via snapshot) when `fn` throws. */
 export class InMemoryChessStore implements ChessStore {
   private state = emptyState();
   private queue: Promise<unknown> = Promise.resolve();
 
+  constructor(private readonly options: InMemoryChessStoreOptions = {}) {}
+
   transact<T>(fn: (tx: ChessTx) => Promise<T>): Promise<T> {
     const run = async (): Promise<T> => {
       const snapshot = structuredClone(this.state);
       try {
-        return await fn(new MemoryTx(this.state));
+        return await fn(new MemoryTx(this.state, this.options));
       } catch (error) {
         this.state = snapshot;
         throw error;
@@ -51,13 +67,28 @@ export class InMemoryChessStore implements ChessStore {
   }
 
   /** Test helper: direct read access without a transaction. */
-  snapshot(): State {
+  snapshot(): ChessMemoryState {
     return structuredClone(this.state);
   }
 }
 
 class MemoryTx implements ChessTx {
-  constructor(private readonly state: State) {}
+  constructor(
+    private readonly state: ChessMemoryState,
+    private readonly effects: InMemoryChessStoreOptions,
+  ) {}
+
+  async scheduleDeadline(ref: DeadlineRef) {
+    await this.effects.scheduler?.upsert(null, ref);
+  }
+
+  async clearDeadline(key: DeadlineKey) {
+    await this.effects.scheduler?.clear(null, key);
+  }
+
+  async recordTelemetry(event: MatchTelemetryEvent) {
+    await this.effects.telemetry?.record(null, event);
+  }
 
   async getPlayer(uid: string) {
     const row = this.state.players.get(uid);
@@ -176,6 +207,20 @@ class MemoryTx implements ChessTx {
       .map((m) => ({ ...m }));
   }
 
+  async listInactiveUntimedMatches(turnStartedBefore: Date, limit: number) {
+    return Array.from(this.state.matches.values())
+      .filter(
+        (m) =>
+          m.status === "active" &&
+          m.baseSeconds === 0 &&
+          m.movesUci.includes(" ") &&
+          m.turnStartedAt <= turnStartedBefore,
+      )
+      .sort((a, b) => a.turnStartedAt.getTime() - b.turnStartedAt.getTime())
+      .slice(0, limit)
+      .map((m) => ({ ...m }));
+  }
+
   async appendEvent(matchId: string, seq: number, event: NewChessEvent, now: Date) {
     const log = this.state.events.get(matchId);
     if (!log) throw new Error("unknown chess match");
@@ -222,7 +267,21 @@ class MemoryTx implements ChessTx {
 
   async insertRoom(room: ChessRoomRecord) {
     if (this.state.rooms.has(room.code)) throw new Error("duplicate chess room code");
+    if (
+      room.idempotencyKey &&
+      (await this.findRoomByIdempotencyKey(room.hostUid, room.idempotencyKey))
+    ) {
+      return false;
+    }
     this.state.rooms.set(room.code, { ...room });
+    return true;
+  }
+
+  async findRoomByIdempotencyKey(hostUid: string, key: string) {
+    const row = Array.from(this.state.rooms.values()).find(
+      (r) => r.hostUid === hostUid && r.idempotencyKey === key,
+    );
+    return row ? { ...row } : null;
   }
 
   async updateRoom(code: string, patch: Partial<ChessRoomRecord>) {
@@ -249,7 +308,21 @@ class MemoryTx implements ChessTx {
   }
 
   async insertTicket(ticket: ChessTicketRecord) {
+    if (
+      ticket.idempotencyKey &&
+      (await this.findTicketByIdempotencyKey(ticket.uid, ticket.idempotencyKey))
+    ) {
+      return false;
+    }
     this.state.tickets.set(ticket.id, { ...ticket });
+    return true;
+  }
+
+  async findTicketByIdempotencyKey(uid: string, key: string) {
+    const row = Array.from(this.state.tickets.values()).find(
+      (t) => t.uid === uid && t.idempotencyKey === key,
+    );
+    return row ? { ...row } : null;
   }
 
   async updateTicket(id: string, patch: Partial<ChessTicketRecord>, now: Date) {

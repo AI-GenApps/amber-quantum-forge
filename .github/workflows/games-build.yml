@@ -15,6 +15,11 @@ on:
       mode:
         required: true
         type: string
+    secrets:
+      # Reads the Vercel `mobile-ci` environment (build-time Firebase files). Optional: without
+      # it (fork pull requests) games build without Firebase config.
+      VERCEL_TOKEN:
+        required: false
 
 permissions:
   contents: read
@@ -133,6 +138,36 @@ jobs:
       # pub get generates ios/Runner/GeneratedPluginRegistrant.*, which xcodegen needs.
       - run: flutter pub get --enforce-lockfile
         working-directory: apps-native/games/${{ inputs.app }}
+      # Firebase iOS config is kept out of this public repo. It lives in the Vercel project's
+      # `mobile-ci` custom environment (never deployed) as base64 under
+      # <APP>_IOS_GOOGLE_SERVICE_INFO_PLIST_<ENVIRONMENT>, e.g. LUDO_IOS_GOOGLE_SERVICE_INFO_PLIST_DEBUG.
+      # Must run before xcodegen, which bundles the plist only when the file exists.
+      - name: Fetch Firebase iOS config
+        shell: bash
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: team_bhbVYR6BqVYMXKwAp7F1k5ib
+          VERCEL_PROJECT_ID: prj_MaMno1fEzSLQoMHGsrGF3fV28ocH
+          VERCEL_CLI_VERSION: "54.6.1"
+        run: |
+          set -euo pipefail
+          if [ -z "${VERCEL_TOKEN:-}" ]; then
+            echo "VERCEL_TOKEN is not available: building $GAME_APP without Firebase config."
+            exit 0
+          fi
+          key="$(printf '%s_IOS_GOOGLE_SERVICE_INFO_PLIST_%s' "$GAME_APP" "$GAME_ENVIRONMENT" | tr '[:lower:]' '[:upper:]')"
+          env_file="$RUNNER_TEMP/mobile-ci.env"
+          trap 'rm -f "$env_file"' EXIT
+          bunx "vercel@${VERCEL_CLI_VERSION}" env pull "$env_file" --environment=mobile-ci --yes --token "$VERCEL_TOKEN" >/dev/null
+          value="$(grep -E "^${key}=" "$env_file" | head -n 1 | cut -d= -f2- | tr -d '"' || true)"
+          if [ -z "$value" ]; then
+            echo "$key is not set in Vercel mobile-ci: building $GAME_APP without Firebase config."
+            exit 0
+          fi
+          plist="apps-native/games/$GAME_APP/ios/Runner/GoogleService-Info.plist"
+          printf '%s' "$value" | base64 --decode > "$plist"
+          plutil -lint "$plist" >/dev/null
+          echo "Wrote $plist from Vercel mobile-ci ($key)."
       - run: bun scripts/games/cli.ts xcodegen --app "$GAME_APP"
       - run: |
           set -euo pipefail
@@ -150,6 +185,12 @@ jobs:
       - run: |
           set -euo pipefail
           bun scripts/games/cli.ts build --app "$GAME_APP" --platform "$GAME_PLATFORM" --mode "$GAME_MODE" --environment "$GAME_ENVIRONMENT"
+      # Artifacts of this public repo are downloadable: keep the Firebase config out of them.
+      - name: Remove Firebase config from the app bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          find "apps-native/games/$GAME_APP/build/ios" -name GoogleService-Info.plist -path '*.app/*' -print -delete
       - name: Write artifact metadata
         run: bun scripts/games/metadata.ts --app "$GAME_APP" --platform "$GAME_PLATFORM" --environment "$GAME_ENVIRONMENT" --output "apps-native/games/$GAME_APP/build/game-metadata.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

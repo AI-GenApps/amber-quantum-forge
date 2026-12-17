@@ -2,6 +2,7 @@
   "collectionPath": "games/ludo/environments/debug/matches",
   "documentPath": "games/ludo/environments/debug/matches/match-1",
   "collectionPathTemplate": "games/{appId}/environments/{environment}/matches",
-  "playerSubjectsField": "playerSubjects",
+  "accessCollection": "access",
+  "accessDocumentPathTemplate": "games/{appId}/environments/{environment}/matches/{matchId}/access/{uid}",
   "environments": ["debug", "staging", "production"]
 }

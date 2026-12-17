@@ -1,0 +1,66 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b01/apps-games/two-player-core
+      Coverage enabled with v8
+
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip setup > deals ten pairs on 20 face-down cards 3ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip setup > starts with the first seat and shuffles by seed 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip setup > describes itself 1ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip turns > keeps the first card face up and lets the same seat flip a second 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip turns > claims a matching pair and gives the same seat another turn 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip turns > passes the turn on a mismatch and shows both cards until the next flip 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip turns > lets a turned-back card be flipped again 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip turns > does not change the state it was given 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip turns > records every reveal in the public history 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip illegal input > refuses the other seat 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip illegal input > refuses the first card again 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip illegal input > refuses below the table 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip illegal input > refuses past the table 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip illegal input > refuses a fraction 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip illegal input > refuses not a number 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip illegal input > refuses a missing action 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip illegal input > refuses a claimed card 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip illegal input > throws a message that names the seat and the card when applied anyway 1ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip illegal input > allows nothing once the table is clear 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip result > has no result while pairs remain 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip result > gives the round to the seat with more pairs 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip result > draws a round that ends 5 to 5 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip result > lists legal flips: every unclaimed card except the first of the attempt 1ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip views hide the layout > shows nothing about face-down cards 0ms
+ ✓ src/games/35-pair-flip/rules.test.ts > 35 Pair Flip views hide the layout > gives both seats the same table 0ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot legality > level 1 only picks flips a player could make 101ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot legality > level 2 only picks flips a player could make 44ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot legality > level 3 only picks flips a player could make 37ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot legality > cannot read the layout: the same view gives the same pick whatever the hidden cards are 1ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot memory > builds memory only from cards that were shown 0ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot memory > drops cards that were claimed 0ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot memory > forgets old sightings sooner at the lower levels 0ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot memory > keeps everything until half the table is clear at the hard level 0ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot memory > takes a remembered match for the card it just turned 1ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot memory > flips a remembered pair when it knows one, otherwise scouts unseen cards 3ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot memory > flips any card when everything left is remembered 0ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot memory > is stateless, so one instance may serve both seats 0ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot against bot > plays 50 matches to the end with no exception at every level pairing 601ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot against bot > makes the hard bot beat the easy bot most of the time 72ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip bot against bot > runs through the match runner, seat 2 acting as the bot 3ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip determinism > replays the same match from the same seed 17ms
+ ✓ src/games/35-pair-flip/bot.test.ts > 35 Pair Flip determinism > gives the same state for the same seed and flips 0ms
+
+ Test Files  2 passed (2)
+      Tests  42 passed (42)
+   Start at  11:45:46
+   Duration  1.15s (tests 83%, transform 8%, import 7%, worker 2%)
+
+ % Coverage report from v8
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------|---------|----------|---------|---------|-------------------
+All files        |     100 |    96.34 |     100 |     100 |                   
+ bot.ts          |     100 |    91.17 |     100 |     100 | 71,76,82          
+-----------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 141/141 )
+Branches     : 96.34% ( 79/82 )
+Functions    : 100% ( 37/37 )
+Lines        : 100% ( 114/114 )
+================================================================================

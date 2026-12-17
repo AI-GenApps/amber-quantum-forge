@@ -71,7 +71,7 @@ jobs:
       - run: bun run typecheck
 
   test:
-    name: Test (@repo/api)
+    name: Test (@repo/api, @repo/match-core, @repo/relay)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -88,6 +88,9 @@ jobs:
             ${{ runner.os }}-bun-
       - run: bun install --ignore-scripts
       - run: bun run --filter @repo/api test
+      - run: bun run --filter @repo/match-core test
+      # The relay's Postgres adapter tests skip here; web-games-ci.yml runs them on a database.
+      - run: bun run --filter @repo/relay test
 
   build:
     name: Build

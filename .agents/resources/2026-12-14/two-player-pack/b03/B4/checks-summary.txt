@@ -1,0 +1,10 @@
+B03 B4 checks (2026-12-14)
+bunx biome check apps-games scripts/games: pass (biome.txt)
+bun run typecheck: pass (typecheck.txt)
+two-player vitest: 53 files, 471 tests pass (fix round 1 adds useCardTaps.test.tsx) (unit-tests-two-player.txt)
+bun run web-games:test: all two-player and two-player-core tests pass (1766 core tests). One unrelated failure on the first run:
+  @web-games/chess test/release/performance.test.ts "AI move time" over 1500 ms (machine load, 1573 then 1670 ms; chess is untouched); re-run alone: pass.
+bun run web-games:build: pass (web-games-build.txt)
+registry/ci/affected/codegen tests: 41 pass, 1 fail = baseline (dart not on PATH, codegen.test.ts formatter-stable) (registry-tests.txt)
+bun run check:max-lines: pass
+Playwright batch-03 (fix round 1, with the progress assertions): 20 of 20 pass in 15.5 min (batch-03-playwright.txt); screenshots/ holds 2 per game plus result frames; every run reports states=N (3 or more) and the deduction games leave the pick phase

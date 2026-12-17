@@ -157,9 +157,10 @@ test("deleting the account without erasing the device keeps local progress", asy
   await sheet.getByRole("button", { name: "Delete account" }).click();
   await sheet.getByRole("button", { name: "Continue" }).click();
   await sheet.getByRole("button", { name: "Delete my account" }).click();
-  // The account is gone: the sheet falls back to the plain guest message, no delete button.
+  // The account is gone: the sheet says the cloud save is off (nothing is uploaded until the
+  // player turns it on again), and there is no delete button.
   await expect(sheet.getByRole("button", { name: "Delete account" })).toHaveCount(0);
-  await expect(sheet).toContainText("You are playing as a guest.");
+  await expect(sheet).toContainText("Cloud save is off on this device");
   await shot(player, "account-after-delete-kept-local");
   await page.reload();
   await expect(screen(page, "home")).toBeVisible();

@@ -497,7 +497,7 @@ paths:
       operationId: getAppMetadata
       responses:
         "200":
-          description: Current app metadata key/value map
+          description: Current app metadata key/value map. While the realtime relay is fully configured it also carries `match_relay` (`{wsUrl, protocol}`), derived from the server environment
           content:
             application/json:
               schema:
@@ -771,6 +771,12 @@ paths:
       tags: [chess]
       security:
         - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: "8-64 letters, digits, dashes or underscores (or `idempotencyKey` in the body). A retry with the same key returns the first result instead of creating another."
+          schema: {type: string}
       requestBody:
         required: true
         content:
@@ -796,6 +802,18 @@ paths:
                 $ref: "#/components/schemas/ChessErrorResponse"
         "401":
           description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "The caller already has the maximum of open rooms (chess_room_limit)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "429":
+          description: "Too many rooms created (chess_rate_limited, with `retryAfterSeconds`)"
           content:
             application/json:
               schema:
@@ -944,10 +962,16 @@ paths:
     post:
       summary: "Join the quick-match queue"
       operationId: chessCreateTicket
-      description: "Replaces any earlier waiting ticket of the caller and pairs immediately when a compatible ticket exists: same time control and `rated` flag, ratings within a window that starts at 100 and grows by 50 every 5 s (cap 1000). Tickets expire after 120 s."
+      description: "Replaces any earlier waiting ticket of the caller and pairs immediately when a compatible ticket exists: same time control and `rated` flag, ratings within a window that starts at 100 and grows by 50 every 5 s (cap 1000). Tickets expire after 120 s. An unrated ticket that is still waiting after 20-35 s is paired with an opponent who looks like any other player. At most one running quick match per player."
       tags: [chess]
       security:
         - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: "8-64 letters, digits, dashes or underscores (or `idempotencyKey` in the body). A retry with the same key returns the first result instead of creating another."
+          schema: {type: string}
       requestBody:
         required: true
         content:
@@ -973,6 +997,18 @@ paths:
                 $ref: "#/components/schemas/ChessErrorResponse"
         "401":
           description: "Missing or invalid API JWT (chess_authentication_required)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "409":
+          description: "The caller already has a running quick match (chess_active_match_limit, with `matchId`)"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChessErrorResponse"
+        "429":
+          description: "Too many tickets created (chess_rate_limited, with `retryAfterSeconds`)"
           content:
             application/json:
               schema:
@@ -2230,7 +2266,7 @@ components:
       name: gameId
       in: path
       required: true
-      description: "One of tide-tiles, hex-hive, drop-fuse, merge-trails, element-forge; anything else is 404 unknown_game."
+      description: "One of tide-tiles, hex-hive, drop-fuse, merge-trails, element-forge, crowd-cannon; anything else is 404 unknown_game."
       schema: {type: string}
   responses:
     ArcadeError:
@@ -2523,7 +2559,7 @@ components:
         reason:
           type: string
           nullable: true
-          enum: [checkmate, stalemate, insufficient_material, fifty_move, threefold, resign, timeout, timeout_vs_insufficient, draw_agreement, aborted, first_move_timeout]
+          enum: [checkmate, stalemate, insufficient_material, fifty_move, threefold, resign, timeout, timeout_vs_insufficient, draw_agreement, aborted, first_move_timeout, abandoned]
         rated: {type: boolean}
         origin: {type: string, enum: [quickmatch, room, rematch]}
         timeControl:
@@ -2685,7 +2721,7 @@ components:
       type: object
       required: [gameId, uid, displayName, linkedProviders, createdAt]
       properties:
-        gameId: {type: string, enum: [tide-tiles, hex-hive, drop-fuse, merge-trails, element-forge]}
+        gameId: {type: string, enum: [tide-tiles, hex-hive, drop-fuse, merge-trails, element-forge, crowd-cannon]}
         uid: {type: string}
         displayName: {type: string, nullable: true}
         linkedProviders:

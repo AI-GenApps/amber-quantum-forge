@@ -10,6 +10,7 @@ import {
   M6_EVIDENCE_DIR,
   rel,
   sizeOf,
+  WRITE_EVIDENCE,
   walk,
 } from "./paths";
 
@@ -19,7 +20,7 @@ const AUDIO_EXT = /\.(mp3|ogg|wav|m4a|opus)$/i;
 const total = (paths: string[]): number => paths.reduce((sum, path) => sum + sizeOf(path), 0);
 
 describe("size budgets", () => {
-  it("stays inside the JS, art, audio and font budgets and writes budgets.json", async () => {
+  it("stays inside the JS, art, audio and font budgets and, with WRITE_EVIDENCE=1, writes budgets.json", async () => {
     const chunks = await buildChunks();
     const js = chunks
       .map((chunk) => ({
@@ -55,10 +56,15 @@ describe("size budgets", () => {
       },
       fonts: fonts.map((path) => ({ file: rel(path), bytes: sizeOf(path) })),
     };
-    mkdirSync(join(EVIDENCE_DIR, "08"), { recursive: true });
-    writeFileSync(join(EVIDENCE_DIR, "08", "budgets.json"), `${JSON.stringify(report, null, 2)}\n`);
-    mkdirSync(M6_EVIDENCE_DIR, { recursive: true });
-    writeFileSync(join(M6_EVIDENCE_DIR, "budgets.json"), `${JSON.stringify(report, null, 2)}\n`);
+    if (WRITE_EVIDENCE) {
+      mkdirSync(join(EVIDENCE_DIR, "08"), { recursive: true });
+      writeFileSync(
+        join(EVIDENCE_DIR, "08", "budgets.json"),
+        `${JSON.stringify(report, null, 2)}\n`,
+      );
+      mkdirSync(M6_EVIDENCE_DIR, { recursive: true });
+      writeFileSync(join(M6_EVIDENCE_DIR, "budgets.json"), `${JSON.stringify(report, null, 2)}\n`);
+    }
 
     const kb = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`;
     const rows: string[][] = [

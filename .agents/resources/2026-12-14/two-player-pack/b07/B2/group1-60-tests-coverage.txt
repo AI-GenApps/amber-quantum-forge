@@ -1,0 +1,39 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b07/apps-games/two-player-core
+      Coverage enabled with v8
+
+ ✓ src/games/60-bag-toss/rules.test.ts (31 tests) 105ms
+ ✓ src/games/60-bag-toss/bot.test.ts (8 tests) 935ms
+   ✓ bag toss: bot (8)
+     ✓ returns only legal swipes at all three levels, for both seats, on busy boards 664ms
+ ✓ src/games/60-bag-toss/sim.test.ts (7 tests) 27412ms
+   ✓ 60 bag toss: bot against bot (7)
+     ✓ plays 50 matches at medium against medium with no error and no timeout 6964ms
+     ✓ plays 50 matches of level 1 against level 1 9479ms
+     ✓ plays 50 matches of level 3 against level 3 2698ms
+     ✓ plays 50 matches of level 1 against level 3 1935ms
+     ✓ plays 50 matches of level 3 against level 1 1759ms
+     ✓ lets the hard bot beat the easy bot most of the time, from either seat 3591ms
+     ✓ replays the same match from the same seed 980ms
+
+ Test Files  3 passed (3)
+      Tests  46 passed (46)
+   Start at  00:21:37
+   Duration  28.49s (tests 98%, transform 1%, import 1%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   99.66 |    97.69 |   98.85 |     100 |                   
+ bot.ts            |     100 |    96.15 |     100 |     100 | 86                
+ ...ers.testkit.ts |   97.29 |     87.5 |   93.33 |     100 | 22                
+ rules.ts          |     100 |    97.22 |     100 |     100 | 117               
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 99.66% ( 300/301 )
+Branches     : 97.69% ( 127/130 )
+Functions    : 98.85% ( 86/87 )
+Lines        : 100% ( 247/247 )
+================================================================================

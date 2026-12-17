@@ -101,16 +101,20 @@ export function App({ env }: { readonly env: AppEnv }) {
     let cancelled = false;
     void (async () => {
       try {
-        await env.playables?.adapter.ready();
+        if (env.playables) await env.playables.adapter.ready();
+        await env.playgama?.initialize();
         await env.services.start();
-        if (!env.playables) void env.online.start().catch(() => undefined);
+        if (!env.playables && !env.playgama) void env.online.start().catch(() => undefined);
         await env.prepare();
         if (cancelled) return;
         const { onboarded } = env.services.profile.get().app;
         env.router.reset(onboarded ? "home" : "onboarding");
         setReady(true);
-      } catch {
-        if (!cancelled && env.playables) setSaveError(true);
+        void env.playgama?.markGameReady();
+      } catch (error) {
+        if (cancelled) return;
+        if (!env.playables) throw error;
+        setSaveError(true);
       }
     })();
     return () => {
@@ -130,7 +134,7 @@ export function App({ env }: { readonly env: AppEnv }) {
     });
     const offResume = env.lifecycle.onResume(() => {
       void env.audio.resume();
-      if (!env.playables) void env.online.resume().catch(() => undefined);
+      if (!env.playables && !env.playgama) void env.online.resume().catch(() => undefined);
     });
     const offUnlock = env.audio.installUnlock();
     return () => {

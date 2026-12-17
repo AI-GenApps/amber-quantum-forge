@@ -3,7 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
-export const DEFAULT_PLAYERS_PATH = join(REPO_ROOT, ".agents/local/ludo-admin/players.json");
+const DEFAULT_PLAYERS_PATH = join(REPO_ROOT, ".agents/local/ludo-admin/players.json");
 
 export interface CachedToken {
   token: string;

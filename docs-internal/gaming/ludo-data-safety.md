@@ -20,11 +20,11 @@ policy text must match these answers) and
 | Flow | Source | Data |
 |---|---|---|
 | Guest, Apple and Google sign-in | Firebase Auth (`firebase_auth`), `sign_in_with_apple` (iOS), `google_sign_in` | anonymous Firebase UID; email, name, profile picture URL and provider account id only if the player links Apple or Google (stored in the platform `users`/`auth` rows) |
-| Game session | `POST /api/games/ludo/...` | a game token whose subject is the player id; match commands and results. The display name and avatar chosen at onboarding stay on the device (`LudoProfileSettings`) and are never sent; the server stores `displayNameCache: null` and online seats show as "Player N" with a colour avatar |
+| Game session | `POST /api/games/ludo/...` | a game token whose subject is the player id; match commands and results. The avatar chosen at onboarding stays on the device (`LudoProfileSettings`). The display name is sent only when the player creates or joins a private room (`display_name`), where friends see it; quick-match seats show generated names and avatars (humans and AI opponents alike); the server stores `displayNameCache: null` |
 | Wallet and progression | server-authoritative store (task 26b) | coin/diamond balances, ledger entries, XP and level, inventory, daily reward streak |
 | Purchases | RevenueCat SDK (`purchases_flutter`) and Google Play Billing; RevenueCat webhook to the API | store receipts handled by Google and RevenueCat; purchase history (product id, time, order id, refund state) keyed to the player id |
 | Rewarded ads | Google Mobile Ads SDK (`google_mobile_ads`) with UMP consent | advertising ID (GAID), coarse device and ad-interaction data, ad impressions; SSV callback carries the player id as `user_id` |
-| Online realtime | Firestore match views | match state keyed by match id and seat; no names at all (seats are "Player N"), but each seat's Firebase UID is in the view |
+| Online realtime | Firestore match views | match state keyed by match id and opaque per-match seat ids; seat names are generated personas, or the players' own names in a private room; no Firebase UID is in the view (access is a per-uid `access/{uid}` document the client cannot read) |
 | Crash reports | Firebase Crashlytics (`firebase_crashlytics`), release builds with Firebase config only | uncaught Dart and platform errors with stack traces, device model and OS version, app version and an app installation id; no user id, name or custom keys are set |
 | App interactions | `LudoTelemetry` | event names with allow-listed fields only (action, reason, status, counts). In the current build events stay in an in-memory sink and are **not uploaded**; declare them as collected only if an upload pipeline ships (see below) |
 
@@ -39,7 +39,7 @@ the advertising ID for ads is.
 | Category / type | Collected | Shared | Optional | Purpose | Notes |
 |---|---|---|---|---|---|
 | Location: Approximate location | Yes | Yes | Yes | Advertising or marketing, Analytics, Fraud prevention/security/compliance | IP address sent to AdMob on rewarded-ad requests. Precise location is not collected |
-| Personal info: Name | Yes | No | Yes | Account management | only when the player links Google or Apple: the provider's account name. The player-chosen nickname stays on the device and is not collected |
+| Personal info: Name | Yes | No | Yes | Account management | when the player links Google or Apple: the provider's account name. **Changed by epic 33 (owner action before releasing it):** the player-chosen display name is now sent to the server when the player creates or joins a private room, so the saved answer (nickname not collected) is out of date; re-answer Name as collected, optional, App functionality in Play Console and the App Store privacy details before the build with the Ludo relay client ships |
 | Personal info: Email address | Yes | No | Yes | Account management | only when the player links Apple or Google (the profile picture URL stored with the link has no separate Play category) |
 | Personal info: User IDs | Yes | **Yes** | No (required) | App functionality, Account management, Fraud prevention | Firebase UID and game subject; sent to RevenueCat as the app user ID and to AdMob in the SSV callback. Shared for App functionality and Fraud prevention |
 | Financial info: Purchase history | Yes | **Yes** | Yes (only if the player buys) | App functionality, Fraud prevention | product ids, order ids, times, refund state via RevenueCat / Play Billing. Shared for App functionality |

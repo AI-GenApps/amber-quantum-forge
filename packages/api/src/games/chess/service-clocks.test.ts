@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { UNTIMED_INACTIVITY_MS } from "./contracts";
 import { ChessError } from "./errors";
 import { harness } from "./test-helpers";
 
@@ -190,10 +191,10 @@ describe("clocks", () => {
     expect(done.reason).toBe("timeout_vs_insufficient");
   });
 
-  it("an untimed game never times out once both sides moved", async () => {
+  it("an untimed game has no clock: it stays active until the 72 h inactivity rule", async () => {
     const h = harness();
     const m = await runningMatch(h, { baseSeconds: 0, incrementSeconds: 0 });
-    h.clock.now += 30 * 24 * 3600_000;
+    h.clock.now += UNTIMED_INACTIVITY_MS - 1;
     expect((await h.service.getMatch("alice", m.id)).status).toBe("active");
   });
 

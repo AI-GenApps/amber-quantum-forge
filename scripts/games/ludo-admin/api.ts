@@ -39,7 +39,7 @@ export function parseCoinTier(value: string): CoinTier {
   return tier;
 }
 
-export function newIdempotencyKey(ctx: Ctx, prefix = "cli"): string {
+function newIdempotencyKey(ctx: Ctx, prefix = "cli"): string {
   return `${prefix}-${ctx.now().toString(36)}-${Math.floor(ctx.rng() * 36 ** 8).toString(36)}`;
 }
 

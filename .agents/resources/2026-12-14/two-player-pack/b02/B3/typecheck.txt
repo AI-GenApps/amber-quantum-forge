@@ -1,0 +1,5 @@
+src/games/55-bubble-nim/view.test.tsx(280,17): error TS2339: Property 'host' does not exist on type 'never'.
+src/games/64-dot-bloom/view.test.tsx(78,88): error TS2375: Type '{ owner: string | undefined; dots: string | undefined; }' is not assignable to type '{ owner?: string; dots?: string; }' with 'exactOptionalPropertyTypes: true'. Consider adding 'undefined' to the types of the target's properties.
+  Types of property 'owner' are incompatible.
+    Type 'string | undefined' is not assignable to type 'string'.
+      Type 'undefined' is not assignable to type 'string'.

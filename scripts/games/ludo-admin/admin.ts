@@ -74,7 +74,7 @@ export async function applyLudoDebugAdminClaim(
 }
 
 /** firebase-admin is a dependency of packages/api (not hoisted), so resolve it from there. */
-export const setLudoDebugAdminClaim: ClaimSetter = async (credentials, uid) => {
+const setLudoDebugAdminClaim: ClaimSetter = async (credentials, uid) => {
   const requireFromApi = createRequire(join(REPO_ROOT, "packages/api/package.json"));
   const firebaseAdmin = requireFromApi("firebase-admin") as FirebaseAdminModule;
   await applyLudoDebugAdminClaim(firebaseAdmin, credentials, uid);

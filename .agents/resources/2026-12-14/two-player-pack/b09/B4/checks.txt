@@ -1,0 +1,55 @@
+B09 B4 checks (2026-12-15)
+
+== web-games:test (exit 1: pre-existing date-dependent failures)
+@web-games/element-forge:test            |  FAIL  test/online.test.tsx > daily board online > submits exactly the core encoding of the moves when the board ends
+@web-games/element-forge:test            |  FAIL  test/online.test.tsx > with the network down > plays a whole daily board offline, queues the result and shows a retry
+@web-games/element-forge:test            |  Test Files  1 failed | 16 passed (17)
+@web-games/element-forge:test            |       Tests  2 failed | 133 passed (135)
+@web-games/element-forge-core:test       |  Test Files  9 passed (9)
+@web-games/element-forge-core:test       |       Tests  97 passed (97)
+@web-games/tide-tiles:test               |  FAIL  test/online.test.tsx > daily board submission and leaderboard > submits exactly the core's move encoding and the server replays it to the same score
+@web-games/tide-tiles:test               |  FAIL  test/online.test.tsx > daily board submission and leaderboard > shows the daily leaderboard with the player's own row
+@web-games/tide-tiles:test               |  FAIL  test/online.test.tsx > without a network > plays and banks a daily board while every request fails, queueing the result
+@web-games/tide-tiles:test               |  Test Files  1 failed | 17 passed (18)
+@web-games/tide-tiles:test               |       Tests  3 failed | 171 passed (174)
+@web-games/tide-tiles-core:test          |  Test Files  7 passed (7)
+@web-games/tide-tiles-core:test          |       Tests  86 passed (86)
+@web-games/two-player:test               |  Test Files  117 passed (117)
+@web-games/two-player:test               |       Tests  1269 passed (1269)
+@web-games/two-player-core:test          |  Test Files  343 passed (343)
+@web-games/two-player-core:test          |       Tests  5231 passed (5231)
+
+element-forge online.test.tsx: 2 failures, expected [] to deeply equal [ { date: '2026-12-13' ... } ] (the daily board date versus the clock), same class as the baseline's tide-tiles failures; not touched by this milestone.
+
+== typecheck
+
+ Tasks:    61 successful, 61 total
+Cached:    58 cached, 61 total
+  Time:    14.937s 
+
+exit 0
+
+== web-games:build
+@web-games/two-player build: 
+@web-games/two-player build: ✓ built in 1.91s
+@web-games/two-player build: Exited with code 0
+exit 0
+
+== biome check apps-games scripts/games
+
+Checked 5075 files in 1085ms. No fixes applied.
+Found 18 warnings.
+Found 1 info.
+exit 0
+
+== bun test registry/ci/affected/codegen (1 failure: dart not on PATH, baseline)
+
+ 41 pass
+ 1 fail
+ 636 expect() calls
+Ran 42 tests across 4 files. [3.72s]
+exit 1
+
+== check:max-lines
+$ bun run scripts/check-max-lines.ts
+exit 0

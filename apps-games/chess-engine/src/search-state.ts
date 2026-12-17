@@ -42,10 +42,10 @@ const VICTIM = [0, 100, 320, 330, 500, 900, 0, 0] as const;
 const HISTORY_LIMIT = 16000;
 
 export const SCORE_TT = 2_000_000;
-export const SCORE_GOOD_CAPTURE = 1_000_000;
-export const SCORE_PROMOTION = 900_000;
-export const SCORE_KILLER = 800_000;
-export const SCORE_COUNTER = 700_000;
+const SCORE_GOOD_CAPTURE = 1_000_000;
+const SCORE_PROMOTION = 900_000;
+const SCORE_KILLER = 800_000;
+const SCORE_COUNTER = 700_000;
 export const SCORE_BAD_CAPTURE = -60_000;
 
 // Everything a running search owns: heuristics tables, per-ply scratch space and the clock.

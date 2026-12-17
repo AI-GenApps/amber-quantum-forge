@@ -1,6 +1,6 @@
 import { COLS } from "@web-games/drop-fuse-core";
 import { IconButton, recordGameEvent, Screen, useBackInterceptor } from "@web-games/kit";
-import { useCallback, useEffect, useMemo, useState } from "preact/hooks";
+import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { LiveRegion } from "../a11y/LiveRegion";
 import { useApp, usePlayablesPaused } from "../app/env";
 import { useSignalValue } from "../app/hooks";
@@ -26,6 +26,34 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
   const { run, player, sheet, setSheet } = game;
   const view = useSignalValue(player.view);
   const [preview, setPreview] = useState<number | null>(null);
+  const [hostPaused, setHostPaused] = useState(() => env.playgama?.lifecycle.paused ?? false);
+  const leavingResult = useRef(false);
+
+  useEffect(() => {
+    const playgama = env.playgama;
+    if (!playgama) return undefined;
+    setHostPaused(playgama.lifecycle.paused);
+    return playgama.lifecycle.onPauseStateChange(setHostPaused);
+  }, [env.playgama]);
+
+  const showKeyboardHints = !env.playgama || env.playgama.isDesktop;
+
+  const afterResult = useCallback(
+    (action: () => void): void => {
+      const playgama = env.playgama;
+      if (!playgama || sheet !== "result") {
+        action();
+        return;
+      }
+      if (leavingResult.current) return;
+      leavingResult.current = true;
+      void playgama.showInterstitial("run_complete").finally(() => {
+        leavingResult.current = false;
+        action();
+      });
+    },
+    [env.playgama, sheet],
+  );
 
   // A daily that was played already has nothing to show: go back. Otherwise announce the board.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once when the screen opens
@@ -59,7 +87,7 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
     },
     [game, sheet, setSheet],
   );
-  useShortcuts(!playablesPaused, onKey);
+  useShortcuts(!playablesPaused && !hostPaused, onKey);
 
   if (run === null) return <Screen name="game" class="df-screen" />;
 
@@ -123,7 +151,7 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
           preview={preview}
           previewTier={state.queue[0] ?? null}
           previewRow={active?.row ?? 0}
-          disabled={playablesPaused || state.over || sheet === "result"}
+          disabled={playablesPaused || hostPaused || state.over || sheet === "result"}
           danger={inDanger(state)}
           onPreview={setPreview}
           onDrop={game.drop}
@@ -138,7 +166,13 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
             best={state.bestChain}
           />
           <p class="df-hint" data-testid="preview-hint" aria-hidden="true">
-            {active ? previewHint(active) : inDanger(state) ? t("game.dangerNote") : t("game.keys")}
+            {active
+              ? previewHint(active)
+              : inDanger(state)
+                ? t("game.dangerNote")
+                : showKeyboardHints
+                  ? t("game.keys")
+                  : ""}
           </p>
           <button
             type="button"
@@ -163,17 +197,19 @@ export function GameScreen({ mode }: { readonly mode: Mode }) {
         result={game.result}
         onClose={closeSheet}
         onOpen={setSheet}
-        onAgain={() => {
-          env.services.runs.startClassic();
-          if (sheet === "result" && game.result) {
-            recordGameEvent("fuse_replay_started", {
-              mode,
-              best_chain: chainBucket(game.result.summary.bestChain),
-            });
-          }
-          router.replace("game", { mode: "classic" });
-        }}
-        onHome={() => router.reset("home")}
+        onAgain={() =>
+          afterResult(() => {
+            env.services.runs.startClassic();
+            if (sheet === "result" && game.result) {
+              recordGameEvent("fuse_replay_started", {
+                mode,
+                best_chain: chainBucket(game.result.summary.bestChain),
+              });
+            }
+            router.replace("game", { mode: "classic" });
+          })
+        }
+        onHome={() => afterResult(() => router.reset("home"))}
         onGiveUp={game.giveUp}
         onHowTo={() => {
           setSheet(null);

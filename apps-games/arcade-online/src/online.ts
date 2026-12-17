@@ -97,6 +97,8 @@ export const createArcadeOnline = <Save extends VersionedSave>(
     storage: deps.storage,
     now: deps.now,
     sessionKey: keys.session,
+    // Without a backend nothing is ever stored, not even the "cloud is off" flag.
+    ...(configured ? { pausedKey: keys.paused } : {}),
   });
   const http = createHttp({
     base: config.apiBase,
@@ -112,6 +114,7 @@ export const createArcadeOnline = <Save extends VersionedSave>(
     auth,
     storage: deps.storage,
     metaKey: keys.syncMeta,
+    forceKey: keys.syncForce,
     adapter: deps.save,
     now: deps.now,
   });
@@ -126,6 +129,8 @@ export const createArcadeOnline = <Save extends VersionedSave>(
 
   const loadProfile = async (): Promise<ArcadeProfile | null> => {
     if (!configured) return null;
+    // Cloud save off (after sign out or deletion): not an error, there is simply no profile.
+    if (await auth.paused()) return null;
     profile.set({ ...profile.get(), status: "loading", errorCode: null });
     try {
       const loaded = await api.profile();
@@ -140,6 +145,7 @@ export const createArcadeOnline = <Save extends VersionedSave>(
 
   const account = createAccount({
     gameId,
+    configured,
     linker: identity?.linker ?? null,
     auth,
     api,
@@ -150,6 +156,14 @@ export const createArcadeOnline = <Save extends VersionedSave>(
       daily.dispose();
       await Promise.all([sync.forget(), daily.forget()]);
       if (wipeLocal) await deps.onWipeLocal?.();
+    },
+    // Another account: a choice made for the old one (erase the cloud save) must not follow.
+    onUidChanged: async () => {
+      await deps.storage.remove(keys.syncForce).catch(() => undefined);
+    },
+    // The player started again on purpose: now the save and the queued results may go up.
+    onResumed: () => {
+      void Promise.all([sync.run(), daily.flush(true)]);
     },
   });
 

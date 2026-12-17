@@ -2,6 +2,16 @@
 
 Last updated: 2026-12-15.
 
+## Next up (set 2026-12-17)
+
+Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Games CI timeout and two-player-core shards (#63, #70), Steam desktop wrapper v1 offline-only (#47), Playgama Bridge (#53). Roblox game slices (#42–#44, #48) merged on 2026-12-17; Roblox foundation (#41) and YouTube Playables (#40) being merged; Patrol spike (#59) closed as reference.
+
+1. Ludo Vortex: start the 12-tester × 14-day Play closed test (owner).
+2. Two-player pack: rename the six titles that match reference-app titles and pick a real name for "Duo Arcade"; decide on Cloudflare deploy (owner decision, then code).
+3. Playgama: submit Lantern Loops first; Drop & Fuse needs recorded SFX before submission.
+4. Owner QA pass: epics 19–24, 26, 28; Chess 1.0 submit; merge-games App Store records; prod migration 0017.
+5. Steam follow-ups (need a real Steam app id): Steam-ticket auth, overlay, macOS notarization, depot IDs.
+
 ## Epics
 
 - [x] 00 — Foundations (husky, lint-staged, commitlint, secretlint, docs skeleton)
@@ -34,7 +44,14 @@ Last updated: 2026-12-15.
 - [ ] 27 — Chess accounts (save profile with Apple or Google, in-app account deletion; Chess Studio 1.1)
 - [ ] 28 — Solitaire pack (web game: Klondike, Spider, FreeCell; offline-first with optional online) — built, awaiting owner QA
 - [ ] 29 — Merge games (five original swipe and drop merge web games, full v1 with sign-in, cloud save and daily leaderboard)
-- [x] 30 — YouTube Playables (SDK integration, validated ZIP bundles and browser smoke checks for three games)
+- [ ] 30 — Two-player pack (103 original two-player split-screen games, vs Friend and vs Bot, offline; base shell plus ten stacked batches) — base scaffold built
+- [ ] 32 — Crowd cannon (original web game, working name Glimmerhorn: 60 levels, PixiJS arena, deterministic core, optional online) — built, awaiting owner QA
+- [x] 30-youtube-playables — YouTube Playables (SDK integration, validated ZIP bundles and browser smoke checks for three games)
+
+## Hosting
+
+- [ ] 31 — Cloudflare game deployments
+- [ ] 33 — Shared match service and realtime relay (core package, Ludo + Chess adapters, relay.zyberstudio.com, admin insights) — all nine milestones built as stacked PRs, awaiting merge, owner provisioning (VPS, DNS, secrets, migrations) and device QA; see the epic STATUS
 
 ## How to read this file
 

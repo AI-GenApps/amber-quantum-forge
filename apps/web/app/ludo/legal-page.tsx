@@ -2,8 +2,7 @@ import type { ReactNode } from "react";
 
 export const LUDO_APP_NAME = "Ludo Vortex";
 export const LUDO_DEVELOPER = "w3akhilesh";
-export const LUDO_SUPPORT_EMAIL = "proakxira@gmail.com";
-export const LUDO_BASE_PATH = "/ludo";
+const LUDO_SUPPORT_EMAIL = "proakxira@gmail.com";
 
 export function LegalPage({
   title,

@@ -1,4 +1,5 @@
 import type { PlayablesAudioTarget } from "../playables/types";
+import type { PlaygamaAudioTarget } from "../playgama/types";
 import type {
   AudioContextLike,
   AudioManager,
@@ -53,7 +54,7 @@ interface MusicTrack extends Voice {
 
 export function createAudioManager(
   options: AudioManagerOptions = {},
-): AudioManager & PlayablesAudioTarget {
+): AudioManager & PlayablesAudioTarget & PlaygamaAudioTarget {
   const createContext = options.createContext ?? defaultCreateContext;
   const fetchBuffer = options.fetchBuffer ?? defaultFetchBuffer;
   const maxVoices = options.maxVoices ?? 16;
@@ -127,6 +128,17 @@ export function createAudioManager(
     }
   };
 
+  const stopVoices = (): void => {
+    for (const voice of [...voices]) {
+      try {
+        voice.source.stop();
+      } catch {
+        // Already stopped.
+      }
+      disposeVoice(voice);
+    }
+  };
+
   const startMusic = (): void => {
     if (!ctx || !musicBus || !desired || !musicOn || !systemAudioOn || !running()) return;
     if (track?.id === desired.id) return;
@@ -161,7 +173,7 @@ export function createAudioManager(
     if (node) node.gain.value = kind === "master" && !systemAudioOn ? 0 : volumes[kind];
   };
 
-  const manager: AudioManager & PlayablesAudioTarget = {
+  const manager: AudioManager & PlayablesAudioTarget & PlaygamaAudioTarget = {
     get available() {
       return ensure() !== null;
     },
@@ -260,36 +272,18 @@ export function createAudioManager(
       const wasSound = soundOn;
       soundOn = enabled.sound;
       musicOn = enabled.music;
-      if (wasSound && !soundOn) {
-        for (const voice of [...voices]) {
-          try {
-            voice.source.stop();
-          } catch {
-            // Already stopped.
-          }
-          disposeVoice(voice);
-        }
-      }
+      if (wasSound && !soundOn) stopVoices();
       if (!musicOn) silenceMusic(200);
       else startMusic();
     },
     setSystemAudioEnabled(enabled) {
       if (systemAudioOn === enabled) return;
       systemAudioOn = enabled;
+      setBusGain("master");
       if (!systemAudioOn) {
-        setBusGain("master");
-        for (const voice of [...voices]) {
-          try {
-            voice.source.stop();
-          } catch {
-            disposeVoice(voice);
-            continue;
-          }
-          disposeVoice(voice);
-        }
+        stopVoices();
         silenceMusic(0);
       } else {
-        setBusGain("master");
         startMusic();
       }
     },

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { parseBadging } from "./apk-metadata";
+import { artifactNames, describeArtifact, parseBadging } from "./apk-metadata";
 import { flutterGames, isWebGame } from "./registry";
 import { ROOT } from "./toolchain";
 
@@ -114,6 +114,7 @@ test("only the release path reads signing secrets, and the debug variant never n
     "ANDROID_KEY_ALIAS",
     "ANDROID_KEY_PASSWORD",
     "ANDROID_STORE_PASSWORD",
+    "GOOGLE_SERVICES_JSON_BASE64",
   ]);
   for (const name of ["capacitor", "flutter"]) {
     const decode = workflow.jobs[name]?.steps.find(
@@ -145,6 +146,31 @@ test("the decoded keystore is always deleted and variables stay public build con
   );
 });
 
+test("the Capacitor release runs in the per-game environment games-<game>-release, debug in none", () => {
+  const job = workflow.jobs.capacitor as unknown as { environment?: string };
+  expect(job.environment).toContain("inputs.variant != 'debug'");
+  expect(job.environment).toContain("format('games-{0}-release'");
+  // The slug crowd-cannon is the store name Glimmerhorn: its environment is games-glimmerhorn-release.
+  expect(job.environment).toContain(
+    "inputs.game == 'crowd-cannon' && 'glimmerhorn' || inputs.game",
+  );
+  // The Flutter job keeps reading repository secrets; Ludo's AAB workflow has its own environment.
+  expect(
+    (workflow.jobs.flutter as unknown as { environment?: string }).environment,
+  ).toBeUndefined();
+});
+
+test("the Firebase config comes from an environment secret, is checked and never committed", () => {
+  const step = workflow.jobs.capacitor?.steps.find(
+    (entry) => entry.name === "Write Firebase config",
+  );
+  expect(step?.if).toBe("inputs.variant != 'debug'");
+  expect(step?.run).toContain("google-services.json");
+  expect(step?.run).toContain("base64 --decode");
+  expect(step?.run).toContain("::warning");
+  expect(step?.run).toContain("sys.exit");
+});
+
 test("the Capacitor job builds the web app, syncs Android, runs Gradle and signs after the build", () => {
   const job = workflow.jobs.capacitor;
   expect(job?.if).toContain("capacitor");
@@ -156,6 +182,10 @@ test("the Capacitor job builds the web app, syncs Android, runs Gradle and signs
   expect(text.indexOf("cap sync")).toBeLessThan(text.indexOf("gradlew"));
   expect(text.indexOf("assembleRelease")).toBeLessThan(text.indexOf("zipalign"));
   expect(text.indexOf("zipalign")).toBeLessThan(text.indexOf('apksigner" sign'));
+  // Google Play needs a signed App Bundle: it is built with the APK and signed with jarsigner.
+  expect(text).toContain("bundleRelease");
+  expect(text.indexOf("bundleRelease")).toBeLessThan(text.indexOf("jarsigner -keystore"));
+  expect(text).toContain('jarsigner -verify "$out/$GAME-release.aab"');
   const java = job?.steps.find((step) => step.uses?.includes("setup-java"));
   expect(java?.with?.["java-version"]).toBe("21");
 });
@@ -200,4 +230,32 @@ test("parseBadging reads the package line of aapt2 and falls back to unknown", (
     versionCode: "unknown",
     versionName: "unknown",
   });
+});
+
+test("the metadata lists APKs and App Bundles with a SHA-256, and only an APK has a package line", () => {
+  expect(artifactNames(["b.aab", "a.apk", "metadata.txt", "c.apk.sig"])).toEqual([
+    "a.apk",
+    "b.aab",
+  ]);
+  const bytes = new TextEncoder().encode("bundle");
+  const lines = describeArtifact("game-release.aab", bytes, null);
+  expect(lines[0]).toBe("aab: game-release.aab");
+  expect(lines).toContain("  size_bytes: 6");
+  expect(lines.some((line) => /^ {2}sha256: [0-9a-f]{64}$/.test(line))).toBe(true);
+  expect(lines.some((line) => line.includes("package:"))).toBe(false);
+  const apk = describeArtifact("game-release.apk", bytes, {
+    packageName: "com.example",
+    versionCode: "1",
+    versionName: "1.0.0",
+  });
+  expect(apk[0]).toBe("apk: game-release.apk");
+  expect(apk).toContain("  package: com.example");
+});
+
+test("the Capacitor missing-secrets error names the per-game environment, not repository secrets", () => {
+  const decode = workflow.jobs.capacitor?.steps.find(
+    (step) => step.name === "Decode release keystore",
+  );
+  expect(decode?.run).toContain("games-<game>-release");
+  expect(decode?.run).not.toContain("repository secrets");
 });

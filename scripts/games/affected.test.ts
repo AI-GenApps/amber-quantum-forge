@@ -184,6 +184,8 @@ test("full matrix lists Flutter games in apps and web games in web_apps", () => 
     "drop_fuse",
     "merge_trails",
     "element_forge",
+    "crowd_cannon",
+    "two_player",
   ]);
 });
 
@@ -205,6 +207,16 @@ test("merge game paths map to their own game", () => {
   expect(result.fallback).toBe(false);
   expect(result.apps).toEqual([]);
   expect(result.web_apps).toEqual(["tide_tiles", "element_forge"]);
+});
+
+test("crowd cannon paths map to their own game", () => {
+  const result = affectedForFiles([
+    "apps-games/crowd-cannon/src/main.tsx",
+    "apps-games/crowd-cannon-core/src/index.ts",
+  ]);
+  expect(result.fallback).toBe(false);
+  expect(result.apps).toEqual([]);
+  expect(result.web_apps).toEqual(["crowd_cannon"]);
 });
 
 test("the Pub graph ignores web games", () => {

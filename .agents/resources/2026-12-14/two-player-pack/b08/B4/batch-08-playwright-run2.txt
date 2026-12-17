@@ -1,0 +1,52 @@
+
+Running 22 tests using 1 worker
+
+RESULT 24-court-hop friend: states=24 own-readings=19 inputs=46 passes=23 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓   1 [chromium] › e2e/batch-08.spec.ts:105:5 › #24 Court Hop plays vs Friend without errors (40.1s)
+RESULT 24-court-hop bot: states=31 own-readings=13 inputs=30 passes=30 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓   2 [chromium] › e2e/batch-08.spec.ts:105:5 › #24 Court Hop plays vs Bot without errors (44.0s)
+RESULT 29-spinner-bowl friend: states=48 own-readings=48 inputs=94 passes=47 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓   3 [chromium] › e2e/batch-08.spec.ts:105:5 › #29 Spinner Bowl plays vs Friend without errors (1.1m)
+RESULT 29-spinner-bowl bot: states=29 own-readings=28 inputs=28 passes=28 finished=true phase=match-end scores={"p1":0,"p2":4}
+  ✓   4 [chromium] › e2e/batch-08.spec.ts:105:5 › #29 Spinner Bowl plays vs Bot without errors (51.1s)
+RESULT 41-shield-fleet friend: states=26 own-readings=25 inputs=50 passes=25 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   5 [chromium] › e2e/batch-08.spec.ts:105:5 › #41 Shield Fleet plays vs Friend without errors (33.6s)
+RESULT 41-shield-fleet bot: states=22 own-readings=21 inputs=21 passes=21 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   6 [chromium] › e2e/batch-08.spec.ts:105:5 › #41 Shield Fleet plays vs Bot without errors (28.8s)
+RESULT 46-crab-volley friend: states=18 own-readings=7 inputs=34 passes=17 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓   7 [chromium] › e2e/batch-08.spec.ts:105:5 › #46 Crab Volley plays vs Friend without errors (23.8s)
+RESULT 46-crab-volley bot: states=26 own-readings=10 inputs=25 passes=25 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   8 [chromium] › e2e/batch-08.spec.ts:105:5 › #46 Crab Volley plays vs Bot without errors (31.5s)
+RESULT 53-crown-chase friend: states=47 own-readings=47 inputs=92 passes=46 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓   9 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Friend without errors (1.1m)
+RESULT 53-crown-chase bot: states=38 own-readings=37 inputs=37 passes=37 finished=true phase=match-end scores={"p1":0,"p2":2}
+  ✓  10 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Bot without errors (52.9s)
+RESULT 54-fish-dash friend: states=14 own-readings=12 inputs=26 passes=13 finished=true phase=match-end scores={"p1":2,"p2":1}
+  ✓  11 [chromium] › e2e/batch-08.spec.ts:105:5 › #54 Fish Dash plays vs Friend without errors (30.0s)
+RESULT 54-fish-dash bot: states=7 own-readings=4 inputs=6 passes=6 finished=true phase=match-end scores={"p1":0,"p2":2}
+  ✓  12 [chromium] › e2e/batch-08.spec.ts:105:5 › #54 Fish Dash plays vs Bot without errors (17.1s)
+RESULT 63-cracking-ice friend: states=6 own-readings=5 inputs=10 passes=5 finished=true phase=match-end scores={"p1":0,"p2":0}
+  ✓  13 [chromium] › e2e/batch-08.spec.ts:105:5 › #63 Cracking Ice plays vs Friend without errors (30.0s)
+RESULT 63-cracking-ice bot: states=4 own-readings=3 inputs=3 passes=3 finished=true phase=match-end scores={"p1":0,"p2":3}
+  ✓  14 [chromium] › e2e/batch-08.spec.ts:105:5 › #63 Cracking Ice plays vs Bot without errors (17.9s)
+RESULT 65-cab-dash friend: states=58 own-readings=3 inputs=114 passes=57 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓  15 [chromium] › e2e/batch-08.spec.ts:105:5 › #65 Cab Dash plays vs Friend without errors (1.1m)
+RESULT 65-cab-dash bot: states=86 own-readings=13 inputs=85 passes=85 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓  16 [chromium] › e2e/batch-08.spec.ts:105:5 › #65 Cab Dash plays vs Bot without errors (1.1m)
+RESULT 88-spike-grid friend: states=22 own-readings=8 inputs=42 passes=21 finished=true phase=match-end scores={"p1":0,"p2":3}
+  ✓  17 [chromium] › e2e/batch-08.spec.ts:105:5 › #88 Spike Grid plays vs Friend without errors (40.8s)
+RESULT 88-spike-grid bot: states=23 own-readings=7 inputs=22 passes=22 finished=true phase=match-end scores={"p1":0,"p2":3}
+  ✓  18 [chromium] › e2e/batch-08.spec.ts:105:5 › #88 Spike Grid plays vs Bot without errors (34.5s)
+RESULT 107-star-catcher friend: states=28 own-readings=27 inputs=54 passes=27 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  19 [chromium] › e2e/batch-08.spec.ts:105:5 › #107 Star Catcher plays vs Friend without errors (36.1s)
+RESULT 107-star-catcher bot: states=16 own-readings=15 inputs=15 passes=15 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  20 [chromium] › e2e/batch-08.spec.ts:105:5 › #107 Star Catcher plays vs Bot without errors (23.2s)
+RESULT 115-ice-waddle friend: states=55 own-readings=53 inputs=108 passes=54 finished=false phase=playing scores={"p1":0,"p2":0}
+  ✓  21 [chromium] › e2e/batch-08.spec.ts:105:5 › #115 Ice Waddle plays vs Friend without errors (1.1m)
+RESULT 115-ice-waddle bot: states=49 own-readings=48 inputs=48 passes=48 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  22 [chromium] › e2e/batch-08.spec.ts:105:5 › #115 Ice Waddle plays vs Bot without errors (59.2s)
+
+  Slow test file: [chromium] › e2e/batch-08.spec.ts (15.3m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  22 passed (15.3m)
+EXIT 0

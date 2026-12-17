@@ -1,0 +1,47 @@
+
+Running 20 tests using 1 worker
+
+RESULT 9-super-tic-tac-toe friend: inputs=59 passes=30 finished=true phase=match-end scores={"p1":0,"p2":0}
+  ✓   1 [chromium] › e2e/batch-02.spec.ts:54:5 › #9 Super Tic Tac Toe plays vs Friend without errors (26.5s)
+RESULT 9-super-tic-tac-toe bot: inputs=23 passes=46 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   2 [chromium] › e2e/batch-02.spec.ts:54:5 › #9 Super Tic Tac Toe plays vs Bot without errors (30.8s)
+RESULT 45-checkers friend: inputs=106 passes=29 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓   3 [chromium] › e2e/batch-02.spec.ts:54:5 › #45 Checkers plays vs Friend without errors (41.2s)
+RESULT 45-checkers bot: inputs=82 passes=81 finished=false phase=round-end scores={"p1":0,"p2":1}
+  ✓   4 [chromium] › e2e/batch-02.spec.ts:54:5 › #45 Checkers plays vs Bot without errors (1.1m)
+RESULT 90-reversi friend: inputs=60 passes=30 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   5 [chromium] › e2e/batch-02.spec.ts:54:5 › #90 Reversi plays vs Friend without errors (29.2s)
+RESULT 90-reversi bot: inputs=29 passes=60 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   6 [chromium] › e2e/batch-02.spec.ts:54:5 › #90 Reversi plays vs Bot without errors (45.5s)
+RESULT 58-mancala friend: inputs=55 passes=66 finished=false phase=round-end scores={"p1":0,"p2":1}
+  ✓   7 [chromium] › e2e/batch-02.spec.ts:54:5 › #58 Mancala plays vs Friend without errors (1.1m)
+RESULT 58-mancala bot: inputs=7 passes=17 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   8 [chromium] › e2e/batch-02.spec.ts:54:5 › #58 Mancala plays vs Bot without errors (20.4s)
+RESULT 84-dots-and-boxes friend: inputs=60 passes=39 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   9 [chromium] › e2e/batch-02.spec.ts:54:5 › #84 Dots and Boxes plays vs Friend without errors (28.7s)
+RESULT 84-dots-and-boxes bot: inputs=18 passes=67 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  10 [chromium] › e2e/batch-02.spec.ts:54:5 › #84 Dots and Boxes plays vs Bot without errors (41.5s)
+RESULT 55-bubble-nim friend: inputs=95 passes=49 finished=true phase=match-end scores={"p1":1,"p2":2}
+  ✓  11 [chromium] › e2e/batch-02.spec.ts:54:5 › #55 Bubble Nim plays vs Friend without errors (1.1m)
+RESULT 55-bubble-nim bot: inputs=24 passes=46 finished=true phase=match-end scores={"p1":0,"p2":2}
+  ✓  12 [chromium] › e2e/batch-02.spec.ts:54:5 › #55 Bubble Nim plays vs Bot without errors (43.2s)
+RESULT 64-dot-bloom friend: inputs=68 passes=47 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓  13 [chromium] › e2e/batch-02.spec.ts:54:5 › #64 Dot Bloom plays vs Friend without errors (1.1m)
+RESULT 64-dot-bloom bot: inputs=34 passes=51 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓  14 [chromium] › e2e/batch-02.spec.ts:54:5 › #64 Dot Bloom plays vs Bot without errors (1.1m)
+RESULT 6-wall-dash friend: inputs=31 passes=15 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓  15 [chromium] › e2e/batch-02.spec.ts:54:5 › #6 Wall Dash plays vs Friend without errors (22.3s)
+RESULT 6-wall-dash bot: inputs=5 passes=10 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  16 [chromium] › e2e/batch-02.spec.ts:54:5 › #6 Wall Dash plays vs Bot without errors (12.1s)
+RESULT 74-chess friend: inputs=144 passes=36 finished=false phase=playing scores={"p1":0,"p2":0}
+  ✓  17 [chromium] › e2e/batch-02.spec.ts:54:5 › #74 Chess plays vs Friend without errors (1.1m)
+RESULT 74-chess bot: inputs=40 passes=40 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  18 [chromium] › e2e/batch-02.spec.ts:54:5 › #74 Chess plays vs Bot without errors (38.5s)
+RESULT 96-fleet-hunt friend: inputs=102 passes=55 finished=false phase=playing scores={"p1":0,"p2":0}
+  ✓  19 [chromium] › e2e/batch-02.spec.ts:54:5 › #96 Fleet Hunt plays vs Friend without errors (1.1m)
+RESULT 96-fleet-hunt bot: inputs=24 passes=48 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  20 [chromium] › e2e/batch-02.spec.ts:54:5 › #96 Fleet Hunt plays vs Bot without errors (43.1s)
+
+  Slow test file: [chromium] › e2e/batch-02.spec.ts (14.6m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  20 passed (14.6m)

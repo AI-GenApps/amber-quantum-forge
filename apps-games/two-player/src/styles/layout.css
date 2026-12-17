@@ -1,0 +1,67 @@
+/* Split-screen play surface. Seat 2 (top) is rotated 180 degrees; the strip in the middle is safe-area aware. */
+.duo-match { position: fixed; inset: 0; background: var(--duo-ink); color: var(--duo-paper); font-family: var(--wg-font-body); overscroll-behavior: none; touch-action: none; }
+.duo-split { position: absolute; inset: 0; overflow: hidden; }
+.duo-split__surface { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr var(--duo-strip-height) 1fr; will-change: transform; }
+.duo-table { position: absolute; inset: 0; pointer-events: none; }
+.duo-seat { position: relative; min-height: 0; overflow: hidden; }
+.duo-seat--p1 { background: linear-gradient(0deg, color-mix(in srgb, var(--duo-red) 14%, var(--duo-ink)), var(--duo-ink) 70%); }
+.duo-seat--p2 { background: linear-gradient(180deg, color-mix(in srgb, var(--duo-blue) 14%, var(--duo-ink)), var(--duo-ink) 70%); }
+.duo-zone { position: absolute; inset: 0; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.duo-zone[data-disabled="true"] { pointer-events: none; }
+.duo-face { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding-left: var(--duo-inset-left); padding-right: var(--duo-inset-right); }
+/* The seat nearest a screen edge keeps clear of the notch or home bar: seat 2 is turned, so its bottom padding is the screen top. */
+.duo-face--p1 { padding-bottom: var(--duo-inset-bottom); }
+.duo-face--p2 { transform: rotate(180deg); padding-bottom: var(--duo-inset-top); }
+.duo-seat__overlay { pointer-events: none; z-index: 5; align-items: center; }
+.duo-seat__overlay > * { pointer-events: auto; }
+.duo-seat__overlay > .duo-banner--clear { pointer-events: none; }
+.duo-strip { position: relative; z-index: 6; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; box-sizing: border-box; padding: 0 max(12px, var(--duo-inset-right)) 0 max(12px, var(--duo-inset-left)); background: var(--duo-ink-raised); border-top: 2px solid var(--wg-color-border); border-bottom: 2px solid var(--wg-color-border); }
+.duo-badge { display: inline-flex; align-items: center; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; }
+.duo-badge--p1 { justify-self: start; }
+.duo-badge--p2 { justify-self: end; transform: rotate(180deg); }
+.duo-badge__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--duo-red); }
+.duo-badge--p2 .duo-badge__dot { background: var(--duo-blue); }
+.duo-badge__points { min-width: 1.4em; text-align: center; font-size: 1.3rem; font-weight: 700; }
+.duo-exit { position: relative; box-sizing: border-box; min-width: 120px; min-height: 44px; padding: 0 16px; border: 2px solid var(--wg-color-border); border-radius: 22px; overflow: hidden; background: var(--duo-ink); color: var(--wg-color-text-muted); font: inherit; font-size: 0.85rem; touch-action: none; cursor: pointer; }
+.duo-exit__ring { position: absolute; inset: 0; background: var(--duo-butter); opacity: 0.55; transform: scaleX(0); transform-origin: left center; }
+.duo-exit--holding .duo-exit__ring { animation: duo-hold var(--duo-hold-ms, 700ms) linear forwards; }
+.duo-exit__label { position: relative; }
+@keyframes duo-hold { to { transform: scaleX(1); } }
+.duo-banner { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 22px; margin: 0 auto; border-radius: 20px; background: color-mix(in srgb, var(--duo-ink) 88%, transparent); border: 2px solid var(--wg-color-border); text-align: center; }
+.duo-banner--clear { background: transparent; border-color: transparent; }
+.duo-banner p { margin: 0; }
+.duo-banner__digit { font-family: var(--wg-font-display); font-size: 5.5rem; line-height: 1; font-weight: 800; color: var(--duo-butter); animation: duo-pop 600ms ease-out; }
+.duo-banner__title { font-family: var(--wg-font-display); font-size: 1.8rem; font-weight: 700; }
+.duo-banner__small { color: var(--wg-color-text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.duo-banner__score { font-size: 1.4rem; font-family: var(--wg-font-display); }
+.duo-banner__actions { display: flex; gap: 10px; }
+.duo-banner__button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--duo-butter); color: var(--duo-ink); font: inherit; font-family: var(--wg-font-display); font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.duo-banner__button--quiet { background: var(--duo-ink-raised); color: var(--duo-paper); }
+@keyframes duo-pop { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.duo-particles { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+.duo-particles__canvas { width: 100%; height: 100%; display: block; }
+.duo-pass { position: absolute; inset: 0; z-index: 30; display: grid; grid-template-rows: 1fr 1fr; background: var(--duo-ink); }
+.duo-pass__half { position: relative; }
+.duo-pass__half--p2 { border-bottom: 2px solid var(--wg-color-border); }
+.duo-pass__half--p2 .duo-face { align-items: center; }
+.duo-pass__half .duo-face { align-items: center; gap: 12px; padding-left: 24px; padding-right: 24px; text-align: center; }
+.duo-pass__title { margin: 0; font-family: var(--wg-font-display); font-size: 1.5rem; font-weight: 700; }
+.duo-pass__hint { margin: 0; color: var(--wg-color-text-muted); }
+.duo-pass__ready { min-height: 56px; padding: 0 22px; border: 0; border-radius: 16px; background: var(--duo-butter); color: var(--duo-ink); font: inherit; font-family: var(--wg-font-display); font-weight: 700; font-size: 1.05rem; cursor: pointer; touch-action: manipulation; }
+.sandbox-pad { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; }
+.sandbox-pad__count { margin: 0; font-family: var(--wg-font-display); font-size: 5rem; font-weight: 800; line-height: 1; }
+.sandbox-pad--p1 .sandbox-pad__count { color: var(--duo-red); }
+.sandbox-pad--p2 .sandbox-pad__count { color: var(--duo-blue); }
+.sandbox-pad__label, .sandbox-pad__other { margin: 0; color: var(--wg-color-text-muted); }
+.sandbox-pad__meter { width: 70%; height: 10px; }
+.sandbox-pad__track { fill: var(--duo-ink-raised); }
+.sandbox-pad__fill { fill: var(--duo-butter); }
+.sandbox-pile { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sandbox-pile > p { margin: 0; }
+.sandbox-pile__turn { color: var(--wg-color-text-muted); }
+.sandbox-pile__left { font-family: var(--wg-font-display); font-size: 3.5rem; font-weight: 800; line-height: 1; }
+.sandbox-pile__dots { width: 80%; height: 30px; }
+.sandbox-pile__dot { fill: var(--duo-butter); }
+.sandbox-pile__actions { display: flex; gap: 10px; }
+.sandbox-pile__take { min-width: 84px; min-height: 52px; border: 2px solid var(--wg-color-border); border-radius: 14px; background: var(--duo-ink-raised); color: var(--duo-paper); font: inherit; font-family: var(--wg-font-display); cursor: pointer; touch-action: manipulation; }
+.sandbox-pile__take:disabled { opacity: 0.4; cursor: default; }

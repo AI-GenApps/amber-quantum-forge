@@ -8,6 +8,14 @@
     {
       "path": "/api/games/chess/cron/sweep-timeouts",
       "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/games/match/cron/sweep-deadlines",
+      "schedule": "* * * * *"
+    },
+    {
+      "path": "/api/games/match/cron/prune",
+      "schedule": "17 3 * * *"
     }
   ]
 }

@@ -8,7 +8,7 @@ import type { SettingKey } from "../state/settings";
 import { t } from "../strings";
 
 export function SettingsScreen() {
-  const { services, feedback, playables } = useApp();
+  const { services, feedback, online, playables } = useApp();
   const settings = useSettings();
   const [confirm, setConfirm] = useState(false);
   const [note, setNote] = useState("");
@@ -62,7 +62,9 @@ export function SettingsScreen() {
             variant="danger"
             onClick={() => {
               setConfirm(false);
-              void services.resetProgress().then(() => setNote(t("settings.resetDone")));
+              void online.sync
+                .resetLocal(() => services.resetProgress())
+                .then(() => setNote(t("settings.resetDone")));
             }}
           >
             {t("common.yes")}

@@ -1,0 +1,70 @@
+
+Running 44 tests using 1 worker
+
+  ✓   1 [phone-390x844] › e2e/fallback.spec.ts:4:1 › with every art file missing the arena still draws and level 1 is still winnable (4.6s)
+  ✓   2 [phone-390x844] › e2e/fallback.spec.ts:27:1 › the battle pauses when the page loses focus (kit lifecycle) (3.4s)
+  ✓   3 [phone-390x844] › e2e/fallback.spec.ts:48:1 › keyboard: the arrow keys move the horn (3.4s)
+  ✓   4 [phone-390x844] › e2e/layout.spec.ts:142:3 › map: no horizontal scroll, 44px targets, readable text (405ms)
+  ✓   5 [phone-390x844] › e2e/layout.spec.ts:142:3 › daily: no horizontal scroll, 44px targets, readable text (341ms)
+  ✓   6 [phone-390x844] › e2e/layout.spec.ts:142:3 › base: no horizontal scroll, 44px targets, readable text (318ms)
+  ✓   7 [phone-390x844] › e2e/layout.spec.ts:142:3 › shop: no horizontal scroll, 44px targets, readable text (293ms)
+  ✓   8 [phone-390x844] › e2e/layout.spec.ts:142:3 › champions: no horizontal scroll, 44px targets, readable text (285ms)
+  ✓   9 [phone-390x844] › e2e/layout.spec.ts:142:3 › stats: no horizontal scroll, 44px targets, readable text (330ms)
+  ✓  10 [phone-390x844] › e2e/layout.spec.ts:142:3 › howto: no horizontal scroll, 44px targets, readable text (298ms)
+  ✓  11 [phone-390x844] › e2e/layout.spec.ts:142:3 › settings: no horizontal scroll, 44px targets, readable text (344ms)
+  ✓  12 [phone-390x844] › e2e/layout.spec.ts:142:3 › credits: no horizontal scroll, 44px targets, readable text (278ms)
+  ✓  13 [phone-390x844] › e2e/layout.spec.ts:164:1 › home and the battle screens fit and read well (1.3s)
+  ✓  14 [phone-390x844] › e2e/layout.spec.ts:189:1 › the arena is centred and never stretched (1.4s)
+  ✓  15 [phone-390x844] › e2e/meta.spec.ts:4:1 › builds a base building and recruits a champion with coins (844ms)
+  ✓  16 [phone-390x844] › e2e/meta.spec.ts:28:1 › daily challenge is locked until level 5 is cleared (331ms)
+  ✓  17 [phone-390x844] › e2e/meta.spec.ts:37:1 › daily practice is unlimited and pays nothing (6.4s)
+  ✓  18 [phone-390x844] › e2e/meta.spec.ts:59:1 › settings persist: reduced motion, high contrast, left-handed HUD (590ms)
+viewport: 390
+renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)
+final render scale: 1.50 (device pixel ratio 2)
+frames measured: 437
+max friendly units: 400
+max enemy units: 200
+average frame time: 19.22 ms (budget 20 ms)
+p95 frame time: 33.30 ms
+average sim cost per frame: 0.059 ms
+average render-submit cost per frame: 0.339 ms
+  ✓  19 [phone-390x844] › e2e/perf.spec.ts:21:1 › stress level: 400 friendly units and 200 enemies keep the average frame under 20 ms (12.1s)
+  ✓  20 [phone-390x844] › e2e/play.spec.ts:4:1 › first launch: onboarding, then level 1 is won through the real UI and progress survives a reload (5.5s)
+  ✓  21 [phone-390x844] › e2e/play.spec.ts:53:1 › campaign by menus, mid-fight, an upgrade bought with the coins (3.3s)
+  ✓  22 [phone-390x844] › e2e/play.spec.ts:89:1 › a lost level offers a retry and the idle player loses level 20 (2.6s)
+  ✓  23 [desktop-1280x800] › e2e/fallback.spec.ts:4:1 › with every art file missing the arena still draws and level 1 is still winnable (3.9s)
+  ✓  24 [desktop-1280x800] › e2e/fallback.spec.ts:27:1 › the battle pauses when the page loses focus (kit lifecycle) (2.9s)
+  ✓  25 [desktop-1280x800] › e2e/fallback.spec.ts:48:1 › keyboard: the arrow keys move the horn (3.0s)
+  ✓  26 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › map: no horizontal scroll, 44px targets, readable text (416ms)
+  ✓  27 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › daily: no horizontal scroll, 44px targets, readable text (331ms)
+  ✓  28 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › base: no horizontal scroll, 44px targets, readable text (306ms)
+  ✓  29 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › shop: no horizontal scroll, 44px targets, readable text (316ms)
+  ✓  30 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › champions: no horizontal scroll, 44px targets, readable text (320ms)
+  ✓  31 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › stats: no horizontal scroll, 44px targets, readable text (322ms)
+  ✓  32 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › howto: no horizontal scroll, 44px targets, readable text (307ms)
+  ✓  33 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › settings: no horizontal scroll, 44px targets, readable text (301ms)
+  ✓  34 [desktop-1280x800] › e2e/layout.spec.ts:142:3 › credits: no horizontal scroll, 44px targets, readable text (281ms)
+  ✓  35 [desktop-1280x800] › e2e/layout.spec.ts:164:1 › home and the battle screens fit and read well (1.2s)
+  ✓  36 [desktop-1280x800] › e2e/layout.spec.ts:189:1 › the arena is centred and never stretched (1.3s)
+  ✓  37 [desktop-1280x800] › e2e/meta.spec.ts:4:1 › builds a base building and recruits a champion with coins (725ms)
+  ✓  38 [desktop-1280x800] › e2e/meta.spec.ts:28:1 › daily challenge is locked until level 5 is cleared (381ms)
+  ✓  39 [desktop-1280x800] › e2e/meta.spec.ts:37:1 › daily practice is unlimited and pays nothing (4.0s)
+  ✓  40 [desktop-1280x800] › e2e/meta.spec.ts:59:1 › settings persist: reduced motion, high contrast, left-handed HUD (569ms)
+viewport: 1280
+renderer: ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)
+final render scale: 1.00 (device pixel ratio 1)
+frames measured: 485
+max friendly units: 400
+max enemy units: 200
+average frame time: 16.70 ms (budget 20 ms)
+p95 frame time: 16.80 ms
+average sim cost per frame: 0.052 ms
+average render-submit cost per frame: 0.368 ms
+  ✓  41 [desktop-1280x800] › e2e/perf.spec.ts:21:1 › stress level: 400 friendly units and 200 enemies keep the average frame under 20 ms (11.7s)
+  ✓  42 [desktop-1280x800] › e2e/play.spec.ts:4:1 › first launch: onboarding, then level 1 is won through the real UI and progress survives a reload (5.1s)
+  ✓  43 [desktop-1280x800] › e2e/play.spec.ts:53:1 › campaign by menus, mid-fight, an upgrade bought with the coins (3.0s)
+  ✓  44 [desktop-1280x800] › e2e/play.spec.ts:89:1 › a lost level offers a retry and the idle player loses level 20 (2.2s)
+
+  44 passed (1.6m)
+exit 0

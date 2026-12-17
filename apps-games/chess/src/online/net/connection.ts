@@ -52,6 +52,17 @@ export interface ConnectionDeps {
   readonly onStatus: (status: ConnectionStatus) => void;
   /** The server refused the socket for good (not a player, no such match, bad token). */
   readonly onFatal?: (code: number) => void;
+  /**
+   * The transport cannot tell where the client stands (the relay's first join, a restart, a
+   * buffer overrun): load the match over HTTP. The Vercel socket never needs it (it sends a
+   * snapshot on every join).
+   */
+  readonly onResync?: () => void;
+  /**
+   * Whether the match is still being played. The relay connection slows its quiet-period reads
+   * once it is over (only a rematch can still arrive); unset counts as active.
+   */
+  readonly isActive?: () => boolean;
 }
 
 export interface MatchConnection {

@@ -17,6 +17,11 @@ interface AuthSession {
 export interface Auth {
   /** A valid API access token; signs in or refreshes first when needed. Throws `ApiError`. */
   token(): Promise<string>;
+  /**
+   * Like `token()`, but works while the cloud is paused: for the one request that must go out
+   * then (deleting the account, which pauses first so that nothing else can sign in or upload).
+   */
+  tokenWhilePaused(): Promise<string>;
   /** Forces a refresh (after a 401). False when the guest could not be signed in again. */
   renew(): Promise<boolean>;
   /**
@@ -28,6 +33,16 @@ export interface Auth {
   uid(): string | null;
   /** Forgets the API session (the Firebase user is the account service's business). */
   signOut(): Promise<void>;
+  /**
+   * True after sign out or deletion until the player starts again on purpose. While it is set no
+   * guest is signed in on its own and `token()` fails with `cloud_off`, so a reload can never
+   * re-create the account or upload what the device kept.
+   */
+  paused(): Promise<boolean>;
+  /** Remembers (across reloads) that nothing may sign in or upload until `resume()`. */
+  pause(): Promise<void>;
+  /** The player chose to start again (new guest or sign in): automatic sign in works again. */
+  resume(): Promise<void>;
 }
 
 export interface AuthDeps {
@@ -38,7 +53,12 @@ export interface AuthDeps {
   readonly now: () => number;
   /** Where the API session is kept, e.g. `arcade.<gameId>.online.session`. */
   readonly sessionKey: string;
+  /** Where the "cloud is off" flag is kept. Without it the flag lives in memory only. */
+  readonly pausedKey?: string;
 }
+
+/** The error of every request made while the cloud is off (see `Auth.paused`). */
+export const CLOUD_OFF = "cloud_off";
 
 /** Renew this long before the access token expires. */
 const RENEW_MARGIN_MS = 5 * 60_000;
@@ -82,6 +102,27 @@ export const createAuth = (deps: AuthDeps): Auth => {
   let session: AuthSession | null = null;
   let loaded = false;
   let flight: Promise<AuthSession> | null = null;
+  let pausedFlag: boolean | null = null;
+  /** Bumped by `signOut`: a sign in or refresh that began before it must not bring the session back. */
+  let generation = 0;
+
+  const readPaused = async (): Promise<boolean> => {
+    if (pausedFlag === null) {
+      pausedFlag =
+        deps.pausedKey === undefined
+          ? false
+          : (await deps.storage.get(deps.pausedKey).catch(() => null)) === "1";
+    }
+    return pausedFlag;
+  };
+  const writePaused = async (value: boolean): Promise<void> => {
+    pausedFlag = value;
+    if (deps.pausedKey === undefined) return;
+    await (value
+      ? deps.storage.set(deps.pausedKey, "1")
+      : deps.storage.remove(deps.pausedKey)
+    ).catch(() => undefined);
+  };
 
   const post = async (path: string, body: unknown): Promise<TokenAnswer> => {
     let response: Response;
@@ -104,7 +145,13 @@ export const createAuth = (deps: AuthDeps): Auth => {
     }
   };
 
-  const adopt = async (answer: TokenAnswer, previousUid: string | null): Promise<AuthSession> => {
+  const adopt = async (
+    answer: TokenAnswer,
+    previousUid: string | null,
+    born: number,
+  ): Promise<AuthSession> => {
+    // Signed out while the request was on its way: the answer belongs to a session that is gone.
+    if (born !== generation) throw new ApiError(403, CLOUD_OFF, "Cloud save is off");
     const { accessToken, refreshToken, expiresIn } = answer ?? {};
     if (typeof accessToken !== "string" || typeof refreshToken !== "string") {
       throw new ApiError(502, "auth_bad_answer", "Sign in returned no token");
@@ -118,6 +165,7 @@ export const createAuth = (deps: AuthDeps): Auth => {
   };
 
   const guestSignIn = async (forceRefresh = false): Promise<AuthSession> => {
+    const born = generation;
     let idToken: string;
     try {
       idToken = await deps.identity.idToken(forceRefresh);
@@ -130,16 +178,19 @@ export const createAuth = (deps: AuthDeps): Auth => {
         typeof reason === "string" ? reason : "Guest sign-in is not available",
       );
     }
-    return adopt(await post("/api/auth/exchange", { idToken }), null);
+    return adopt(await post("/api/auth/exchange", { idToken }), null, born);
   };
 
   const refresh = async (current: AuthSession): Promise<AuthSession> => {
+    const born = generation;
     try {
       return await adopt(
         await post("/api/auth/refresh", { refreshToken: current.refreshToken }),
         current.uid,
+        born,
       );
     } catch (error) {
+      if (born !== generation) throw new ApiError(403, CLOUD_OFF, "Cloud save is off");
       // Offline: the old token may still be good for a while.
       if (error instanceof ApiError && error.status === 0 && current.expiresAtMs > deps.now()) {
         return current;
@@ -152,7 +203,9 @@ export const createAuth = (deps: AuthDeps): Auth => {
     }
   };
 
-  const ensure = async (force: boolean): Promise<AuthSession> => {
+  const ensure = async (force: boolean, whilePaused = false): Promise<AuthSession> => {
+    if (!whilePaused && (await readPaused()))
+      throw new ApiError(403, CLOUD_OFF, "Cloud save is off");
     if (!loaded) {
       loaded = true;
       session = readSession(await deps.storage.get(deps.sessionKey).catch(() => null));
@@ -170,6 +223,9 @@ export const createAuth = (deps: AuthDeps): Auth => {
     async token() {
       return (await ensure(false)).accessToken;
     },
+    async tokenWhilePaused() {
+      return (await ensure(false, true)).accessToken;
+    },
     async renew() {
       try {
         await ensure(true);
@@ -185,9 +241,15 @@ export const createAuth = (deps: AuthDeps): Auth => {
         flight = null;
       });
       await flight;
+      // Signing in on purpose is what ends the pause; a failed sign in leaves it as it was.
+      await writePaused(false);
     },
+    paused: readPaused,
+    pause: () => writePaused(true),
+    resume: () => writePaused(false),
     uid: () => session?.uid ?? null,
     async signOut() {
+      generation += 1;
       session = null;
       loaded = true;
       await deps.storage.remove(deps.sessionKey).catch(() => undefined);

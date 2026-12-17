@@ -1,0 +1,19 @@
+Bot-vs-bot, 50 matches per level pair, through the match runner (seat 1 bot submits like a player).
+29-spinner-bowl L1v1: 50/50 finished, p1 24 p2 26 draws 0, timeouts 0, errors 0, mean 5.9 rounds / 12422 steps
+29-spinner-bowl L2v2: 50/50 finished, p1 24 p2 26 draws 0, timeouts 0, errors 0, mean 5.7 rounds / 11928 steps
+29-spinner-bowl L3v3: 50/50 finished, p1 25 p2 25 draws 0, timeouts 0, errors 0, mean 5.8 rounds / 12124 steps
+29-spinner-bowl L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 4.0 rounds / 1832 steps
+29-spinner-bowl L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 4.0 rounds / 1831 steps
+29-spinner-bowl L3v2: 50/50 finished, p1 39 p2 11 draws 0, timeouts 0, errors 0, mean 5.6 rounds / 11663 steps
+65-cab-dash L1v1: 50/50 finished, p1 28 p2 18 draws 4, timeouts 0, errors 0, mean 2.7 rounds / 6770 steps
+65-cab-dash L2v2: 50/50 finished, p1 26 p2 16 draws 8, timeouts 0, errors 0, mean 2.8 rounds / 6646 steps
+65-cab-dash L3v3: 50/50 finished, p1 3 p2 18 draws 29, timeouts 0, errors 0, mean 3.0 rounds / 7158 steps
+65-cab-dash L3v1: 50/50 finished, p1 47 p2 0 draws 3, timeouts 0, errors 0, mean 2.3 rounds / 5622 steps
+65-cab-dash L1v3: 50/50 finished, p1 0 p2 49 draws 1, timeouts 0, errors 0, mean 2.3 rounds / 5590 steps
+65-cab-dash L3v2: 50/50 finished, p1 29 p2 6 draws 15, timeouts 0, errors 0, mean 2.8 rounds / 6794 steps
+115-ice-waddle L1v1: 50/50 finished, p1 23 p2 27 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4310 steps
+115-ice-waddle L2v2: 50/50 finished, p1 22 p2 28 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3390 steps
+115-ice-waddle L3v3: 50/50 finished, p1 18 p2 32 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2848 steps
+115-ice-waddle L3v1: 50/50 finished, p1 48 p2 1 draws 1, timeouts 0, errors 0, mean 1.0 rounds / 3134 steps
+115-ice-waddle L1v3: 50/50 finished, p1 1 p2 49 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3164 steps
+115-ice-waddle L3v2: 50/50 finished, p1 43 p2 7 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3064 steps

@@ -4,6 +4,7 @@ import {
   createHaptics,
   createLifecycle,
   createPlayablesRuntime,
+  createPlaygamaRuntime,
   createRouter,
   injectKitStyles,
   shareContent,
@@ -25,25 +26,31 @@ import { injectGameStyles } from "./theme/styles";
 
 const playables =
   import.meta.env.MODE === "youtube" ? createPlayablesRuntime({ gameId: "drop-fuse" }) : undefined;
-if (!playables) configureGamePrivacy("drop-fuse");
+const playgama = playables ? null : createPlaygamaRuntime();
+if (!playables && !playgama) configureGamePrivacy("drop-fuse");
 injectKitStyles();
 injectGameStyles();
 applyPalette(DEFAULT_PALETTE, systemPrefersReducedMotion());
 
-const lifecycle = playables?.lifecycle ?? createLifecycle();
-void lifecycle.setupDisplay({
-  lockPortrait: true,
-  statusBarColor: DEFAULT_PALETTE.tokens.colorBackground ?? "#1F1236",
-});
+const lifecycle = playables?.lifecycle ?? playgama?.lifecycle ?? createLifecycle();
+if (!playgama) {
+  void (lifecycle as ReturnType<typeof createLifecycle>).setupDisplay({
+    lockPortrait: true,
+    statusBarColor: DEFAULT_PALETTE.tokens.colorBackground ?? "#1F1236",
+  });
+}
 
-const services = createServices(playables ? { adapter: playables.adapter } : {});
+const services = createServices(
+  playables ? { adapter: playables.adapter } : playgama ? { adapter: playgama.storage } : {},
+);
 const audio = createAudioManager({ fetchBuffer: fetchSynth });
+playgama?.attachAudio(audio);
 const haptics = createHaptics();
 playables?.bindAudio([audio]);
 
 const env: AppEnv = {
   services,
-  online: createGameOnline({ services, env: playables ? {} : import.meta.env }),
+  online: createGameOnline({ services, env: playables || playgama ? {} : import.meta.env }),
   router: createRouter<Routes>("boot"),
   lifecycle,
   audio,
@@ -55,6 +62,7 @@ const env: AppEnv = {
   prepare: () => preloadSounds(audio),
   version: pkg.version,
   ...(playables ? { playables } : {}),
+  playgama,
 };
 
 const root = document.getElementById("app");

@@ -50,6 +50,13 @@ describe("online lobby", () => {
     expect(root.querySelector('[data-quick="1+0"]')).not.toBeNull();
   });
 
+  it("discloses that online matches may include AI opponents", async () => {
+    const { root } = await open({ name: "online", params: undefined });
+    expect(root.querySelector("[data-opponents-note]")?.textContent).toBe(
+      "Online matches may include AI opponents when no other player is available.",
+    );
+  });
+
   it("asks for a nickname while the server still holds the generated one", async () => {
     const { root } = await open({ name: "online", params: undefined }, (world) => {
       world.profile = { ...world.profile, nickname: "Player1234" };
@@ -115,7 +122,7 @@ describe("joining a room", () => {
         world.room = {
           code: "ABC234",
           status: "open",
-          host: { uid: "u-white", nickname: "Alice" },
+          host: { nickname: "Alice" },
           timeControl: { baseSeconds: 60, incrementSeconds: 0 },
           rated: false,
           matchId: null,

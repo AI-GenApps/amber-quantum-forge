@@ -24,7 +24,7 @@ export type {
 export type { ArcadeApi } from "./api";
 export { createArcadeApi } from "./api";
 export type { Auth, AuthDeps, GuestIdentity } from "./auth";
-export { createAuth, jwtSubject } from "./auth";
+export { CLOUD_OFF, createAuth, jwtSubject } from "./auth";
 export type { FirebaseWebConfig, OnlineConfig } from "./config";
 export { isOnlineConfigured, readOnlineConfig } from "./config";
 export type {
@@ -56,7 +56,7 @@ export type {
   SyncStatus,
 } from "./sync";
 export { createSync } from "./sync";
-export type { MergeResult, SaveMerge, SyncAdapter } from "./sync-merge";
+export type { MergeResult, SaveMerge, SyncAdapter, Written } from "./sync-merge";
 export { defaultMerge, mergeOf, saveDigest } from "./sync-merge";
 export { AccountSheet } from "./ui/AccountSheet";
 export { useSignalValue } from "./ui/hooks";

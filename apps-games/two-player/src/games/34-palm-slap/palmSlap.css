@@ -1,0 +1,37 @@
+/* Palm Slap: a violet field, off-white mitten hands with seat-coloured cuffs, a butter timer ring. */
+.ps { position: absolute; inset: 0; overflow: hidden; }
+.ps__scene { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.ps__pulse { position: absolute; inset: 0; background: radial-gradient(circle at 50% 70%, rgba(255, 255, 255, 0.18), transparent 70%); opacity: 0; pointer-events: none; animation: ps-flash 160ms ease-out; }
+.ps__pulse--still { animation: none; }
+.ps__field { fill: #3b2a6e; stroke: #6e55b8; stroke-width: 3; }
+.ps__midline { stroke: #6e55b8; stroke-width: 2; stroke-dasharray: 3 9; stroke-linecap: round; opacity: 0.7; }
+.ps-ring__track { fill: none; stroke: #2a1d52; stroke-width: 9; }
+.ps-ring__arc { fill: none; stroke: var(--duo-butter, #ffd166); stroke-width: 9; stroke-linecap: round; }
+.ps-ring__text { font-family: var(--wg-font-display); font-size: 26px; font-weight: 800; fill: var(--duo-butter, #ffd166); }
+.ps-hand { transition: transform 110ms ease-out; }
+.ps-hand__ink { fill: #14162b; stroke: #14162b; stroke-width: 6; stroke-linejoin: round; }
+.ps-hand__paper { fill: #f7f0e3; }
+.ps-hand__crease { fill: none; stroke: #cdbfa6; stroke-width: 3; stroke-linecap: round; }
+.ps-hand__cuff { stroke: #14162b; stroke-width: 3; }
+.ps-hand--wiggle .ps-hand__sway { animation: ps-wiggle 380ms ease-in-out infinite; }
+.duo-reduced .ps-hand { transition: none; }
+.duo-reduced .ps-hand__sway { animation: none; }
+.ps-burst { fill: var(--duo-butter, #ffd166); stroke: #14162b; stroke-width: 3; stroke-linejoin: round; transform-origin: center; transform-box: fill-box; animation: ps-pop 260ms ease-out; }
+.ps-puff circle { fill: #e9e2f7; opacity: 0.85; }
+.ps-puff { animation: ps-fade 700ms ease-out; }
+.duo-reduced .ps-burst, .duo-reduced .ps-puff, .duo-reduced .ps__pulse { animation: none; }
+.ps__score { font-family: var(--wg-font-display); font-size: 54px; font-weight: 800; }
+.ps__goal { font-family: var(--wg-font-display); font-size: 15px; fill: var(--wg-color-text-muted, #a9abcb); }
+.ps__label { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.5rem; font-weight: 800; letter-spacing: 0.04em; pointer-events: none; }
+.ps__label--slap { color: var(--duo-red, #ff6b57); }
+.ps__label--dodge { color: var(--duo-blue, #4f9dff); }
+.ps__label--result, .ps__label--won { color: var(--duo-butter, #ffd166); }
+.ps__label--plain { color: var(--duo-paper, #f4f1fa); }
+@keyframes ps-flash { from { opacity: 1; } to { opacity: 0; } }
+@keyframes ps-wiggle { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes ps-pop { from { transform: scale(0.4); } to { transform: scale(1); } }
+@keyframes ps-fade { from { opacity: 1; } to { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) {
+  .ps__pulse, .ps-hand__sway, .ps-burst, .ps-puff { animation: none; }
+  .ps-hand { transition: none; }
+}

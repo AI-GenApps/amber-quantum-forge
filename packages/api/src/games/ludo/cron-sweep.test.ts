@@ -1,7 +1,13 @@
 import { Hono } from "hono";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createLudoCronRoutes } from "./cron-routes";
 import { InMemoryLudoEconomyStore } from "./economy-store";
+import { FirestoreMatchViewCleaner, type MatchViewCleaner } from "./firestore-match-view-cleanup";
+import {
+  FirestoreMatchViewPublisher,
+  LUDO_TERMINAL_VIEW_GRACE_MS,
+} from "./firestore-match-view-publisher";
+import { FakeFirestore } from "./firestore-test-support";
 import { createTicket } from "./matchmaking-service";
 import { InMemoryLudoStore } from "./memory-store";
 import { createMatch, joinMatch } from "./service";
@@ -242,5 +248,114 @@ describe("Ludo cron sweeper route", () => {
     expect(Object.keys(body.rooms).sort()).toEqual(["debug", "production", "staging"]);
     expect(body.failures.some((f) => f.environment === ENVIRONMENT)).toBe(true);
     expect(body.failures.every((f) => f.environment === ENVIRONMENT)).toBe(true);
+  });
+
+  describe("cleanup of terminal matches' Firestore mirrors", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    async function sweep(app: Hono) {
+      const response = await app.request("/games/ludo/cron/sweep-timeouts", {
+        headers: { Authorization: `Bearer ${CRON_SECRET}` },
+      });
+      expect(response.status).toBe(200);
+      return (await response.json()) as {
+        matchViews: Record<string, { deleted: number; failed: number }>;
+        failures: Array<{ environment: string; stage: string }>;
+      };
+    }
+
+    function cronApp(store: InMemoryLudoStore, matchViewCleaner: MatchViewCleaner): Hono {
+      const app = new Hono();
+      app.route(
+        "/games/ludo/cron",
+        createLudoCronRoutes({ store, cronSecret: CRON_SECRET, matchViewCleaner }),
+      );
+      return app;
+    }
+
+    it("runs the cleaner once per environment and reports its result", async () => {
+      const sweepTerminal = vi.fn(async () => ({ deleted: 2, failed: 0 }));
+      const body = await sweep(cronApp(new InMemoryLudoStore(), { sweepTerminal }));
+      expect(sweepTerminal.mock.calls.map((call) => (call as unknown[])[0]).sort()).toEqual([
+        "debug",
+        "production",
+        "staging",
+      ]);
+      expect(body.matchViews[ENVIRONMENT]).toEqual({ deleted: 2, failed: 0 });
+      expect(body.failures).toEqual([]);
+    });
+
+    it("reports a throwing cleaner as a failed stage without skipping the other environments", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const sweepTerminal = vi.fn(async (environment: string) => {
+        if (environment === "debug") throw new Error("firestore down");
+        return { deleted: 1, failed: 0 };
+      });
+      const body = await sweep(
+        cronApp(new InMemoryLudoStore(), { sweepTerminal } as MatchViewCleaner),
+      );
+      expect(body.failures).toEqual([{ environment: "debug", stage: "cleanup_match_views" }]);
+      expect(body.matchViews.staging).toEqual({ deleted: 1, failed: 0 });
+      expect(body.matchViews.production).toEqual({ deleted: 1, failed: 0 });
+    });
+
+    it("reports matches the cleaner could not remove", async () => {
+      const body = await sweep(
+        cronApp(new InMemoryLudoStore(), {
+          sweepTerminal: async () => ({ deleted: 0, failed: 3 }),
+        }),
+      );
+      expect(body.failures.map((f) => f.stage)).toEqual([
+        "cleanup_match_views",
+        "cleanup_match_views",
+        "cleanup_match_views",
+      ]);
+    });
+
+    it("removes a finished match's mirror and access documents after the grace period", async () => {
+      const store = new InMemoryLudoStore();
+      const firestore = new FakeFirestore();
+      const t0 = Date.parse("2026-03-01T12:00:00.000Z");
+      let now = t0;
+      const publisher = new FirestoreMatchViewPublisher(firestore, () => now);
+      const view = {
+        matchId: "m1",
+        environment: ENVIRONMENT,
+        matchState: {
+          matchId: "m1",
+          environment: ENVIRONMENT,
+          mode: "quick" as const,
+          status: "finished" as const,
+          players: [
+            { seat: 0, subject: "uid-a", color: "red" as const, tokens: [], captureCount: 0 },
+            { seat: 1, subject: "uid-b", color: "green" as const, tokens: [], captureCount: 0 },
+          ],
+          currentPlayerIndex: 0,
+          phase: "finished" as const,
+          currentRoll: null,
+          consecutiveSixes: 0,
+          winnerOrder: [0, 1],
+          deadlineAt: null,
+          updatedAt: new Date(t0).toISOString(),
+        },
+        recentEvents: [],
+        publishedAt: new Date(t0).toISOString(),
+      };
+      await publisher.publish("ludo", ENVIRONMENT, "m1", view);
+      const app = cronApp(store, new FirestoreMatchViewCleaner(firestore, () => now));
+      const docsBefore = firestore.docs.size;
+      expect(docsBefore).toBe(4); // match, two access documents, marker
+
+      // Inside the grace period the final snapshot and the access documents stay readable.
+      now = t0 + LUDO_TERMINAL_VIEW_GRACE_MS - 1;
+      expect((await sweep(app)).matchViews[ENVIRONMENT]).toEqual({ deleted: 0, failed: 0 });
+      expect(firestore.docs.size).toBe(docsBefore);
+
+      now = t0 + LUDO_TERMINAL_VIEW_GRACE_MS + 1;
+      expect((await sweep(app)).matchViews[ENVIRONMENT]).toEqual({ deleted: 1, failed: 0 });
+      expect(firestore.docs.size).toBe(0);
+    });
   });
 });

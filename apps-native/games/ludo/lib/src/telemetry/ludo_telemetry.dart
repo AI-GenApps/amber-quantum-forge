@@ -178,14 +178,4 @@ final class LudoTelemetry {
       },
     );
   }
-
-  /// A matchmaking search's match came back with one or more bot-filled
-  /// seats, fired alongside [matchmakingMatched] when at least one seat's
-  /// subject carries the server's `bot:` prefix.
-  void botFillTriggered({required String mode, required int botCount}) {
-    _recorder.record(
-      'ludo_bot_fill_triggered',
-      fields: {'rule_version': mode, 'score': botCount},
-    );
-  }
 }

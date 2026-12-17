@@ -1,0 +1,217 @@
+import {
+  createJoystick,
+  type GestureSink,
+  type Point,
+  type Seat,
+} from "@web-games/two-player-core";
+import type {
+  StarAction,
+  StarCatcherView,
+} from "@web-games/two-player-core/games/107-star-catcher";
+import { STARTS } from "@web-games/two-player-core/games/107-star-catcher";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import type { SeatProps } from "../../catalog";
+import { useSeatSink } from "../../input";
+import {
+  backIn,
+  frameFor,
+  pipsOf,
+  SEAT_COLOUR,
+  STICK_RADIUS,
+  stickToSteer,
+  toPixel,
+} from "./field";
+import { BlackHole, Comet, GoldStar, Space } from "./StarArt";
+import "./starCatcher.css";
+
+const rivalOf = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
+
+/** A floating stick: planted where the thumb lands, tilted by the drag, one finger per seat. */
+interface StickDraw {
+  /** Where the thumb planted the stick, and the tilt from -1 to 1 in screen directions. */
+  readonly origin: Point;
+  readonly tilt: Point;
+}
+
+const makeSink = (
+  submit: (action: StarAction) => boolean,
+  onStick: (draw: StickDraw | null) => void,
+  onPlant: (at: Point) => void,
+): GestureSink => {
+  const stick = createJoystick({ radius: STICK_RADIUS });
+  let last = { x: 0, y: 0 };
+  const send = (force: boolean): void => {
+    const steer = stickToSteer(stick.value());
+    if (!force && steer.x === last.x && steer.y === last.y) return;
+    last = steer;
+    submit({ type: "steer", ...steer });
+    const origin = stick.origin();
+    if (origin) onStick({ origin, tilt: { x: steer.x, y: -steer.y } });
+  };
+  const lift = (id: number): void => {
+    if (stick.pointerId() !== id) return;
+    stick.up(id, { x: 0, y: 0 }, 0);
+    onStick(null);
+    last = { x: 0, y: 0 };
+    submit({ type: "release" });
+  };
+  return {
+    down(id, point, time) {
+      if (stick.pointerId() !== null) return;
+      stick.down(id, point, time);
+      onPlant(point);
+      send(true);
+    },
+    move(id, point, time) {
+      if (stick.pointerId() !== id) return;
+      stick.move(id, point, time);
+      send(false);
+    },
+    up: (id) => lift(id),
+    cancel: lift,
+  };
+};
+
+/** Sound and buzz for what changed since the last view; the first seat reports for both. */
+const useCatchFeel = (
+  {
+    seat,
+    view,
+    feel,
+    frame,
+  }: Pick<SeatProps<StarCatcherView, StarAction>, "seat" | "view" | "feel"> & {
+    frame: ReturnType<typeof frameFor>;
+  },
+  reported: boolean,
+): void => {
+  const before = useRef<StarCatcherView | null>(null);
+  useEffect(() => {
+    const last = before.current;
+    before.current = view;
+    if (!reported || !last || view.tick < last.tick) return;
+    for (const who of ["own", "rival"] as const) {
+      const now = view[who];
+      const then = last[who];
+      const at = { seat, ...toPixel(frame, now) };
+      if (now.stun > 0 && then.stun === 0) feel.emit("hit", at);
+      else if (now.stars > then.stars) {
+        feel.emit(who === "own" ? "score" : "tap", { seat, ...toPixel(frame, last.star ?? now) });
+      }
+    }
+  }, [seat, view, feel, frame, reported]);
+};
+
+/** One seat of Star Catcher: the whole field upright, this seat's comet starting at the bottom. */
+export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
+  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
+  const rival = rivalOf(seat);
+  const frame = useMemo(() => frameFor(size), [size]);
+  const [draw, setDraw] = useState<StickDraw | null>(null);
+
+  const sink = useMemo<GestureSink | null>(
+    () =>
+      isBot
+        ? null
+        : makeSink(submit, setDraw, (at) => feel.emit("tap", { seat, x: at.x, y: at.y })),
+    [isBot, submit, feel, seat],
+  );
+  useSeatSink(sink);
+  useCatchFeel({ seat, view, feel, frame }, seat === "p1");
+
+  const own = view.own;
+  const label = isBot
+    ? "Bot flies here"
+    : phase === "countdown"
+      ? "Get ready"
+      : own.stun > 0
+        ? `Back in ${backIn(own.stun).toFixed(1)}s`
+        : draw
+          ? ""
+          : "Drag to steer";
+  const mine = pipsOf(own.stars, view.target);
+  const theirs = pipsOf(view.rival.stars, view.target);
+  const motion = !reducedMotion;
+
+  return (
+    <div
+      class={`stars stars--${seat}`}
+      data-testid={`stars-${seat}`}
+      data-phase={phase}
+      data-tick={view.tick}
+      data-stars-mine={own.stars}
+      data-stars-rival={view.rival.stars}
+      data-reduced={reducedMotion ? "true" : "false"}
+    >
+      <svg
+        class="stars__field"
+        width={size.width}
+        height={size.height}
+        viewBox={frame.viewBox}
+        preserveAspectRatio="xMidYMid meet"
+        role="img"
+        aria-label={`Star field seen by ${seat === "p1" ? "Red" : "Blue"}: you ${own.stars} stars, rival ${view.rival.stars}, first to ${view.target}`}
+      >
+        <Space frame={frame} tick={view.tick} still={!motion} />
+        {view.holes.map((hole, index) => (
+          <BlackHole
+            key={index}
+            hole={hole}
+            tick={view.tick}
+            spin={motion}
+            testId={`star-hole-${index}-${seat}`}
+          />
+        ))}
+        {view.star ? (
+          <GoldStar star={view.star} tick={view.tick} pulse={motion} testId={`star-gold-${seat}`} />
+        ) : null}
+        <Comet
+          comet={view.rival}
+          colour={SEAT_COLOUR[rival]}
+          testId={`star-comet-rival-${seat}`}
+          motion={motion}
+          start={STARTS.p2}
+        />
+        <Comet
+          comet={own}
+          colour={SEAT_COLOUR[seat]}
+          testId={`star-comet-own-${seat}`}
+          motion={motion}
+          start={STARTS.p1}
+        />
+      </svg>
+      {draw ? (
+        <svg class="stars__stick" width={size.width} height={size.height} aria-hidden="true">
+          <circle
+            class="stars-stick__base"
+            cx={draw.origin.x}
+            cy={draw.origin.y}
+            r={STICK_RADIUS}
+          />
+          <circle
+            class="stars-stick__knob"
+            data-testid={`stars-knob-${seat}`}
+            cx={draw.origin.x + draw.tilt.x * STICK_RADIUS}
+            cy={draw.origin.y + draw.tilt.y * STICK_RADIUS}
+            r="14"
+            style={{ fill: SEAT_COLOUR[seat] }}
+          />
+        </svg>
+      ) : null}
+      <div class="stars__hud" aria-hidden="true">
+        <span class="stars__pips stars__pips--mine" data-testid={`stars-pips-mine-${seat}`}>
+          {mine.map((full, i) => (
+            <i key={i} class={full ? "stars__pip stars__pip--full" : "stars__pip"} />
+          ))}
+        </span>
+        <span class="stars__pips" data-testid={`stars-pips-rival-${seat}`}>
+          {theirs.map((full, i) => (
+            <i key={i} class={full ? "stars__pip stars__pip--full" : "stars__pip"} />
+          ))}
+        </span>
+      </div>
+      <p class="stars__label" data-testid={`stars-label-${seat}`}>
+        {label}
+      </p>
+    </div>
+  );
+}

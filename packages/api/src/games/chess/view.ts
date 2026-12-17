@@ -1,3 +1,4 @@
+import { isBotColor } from "./bot-seat";
 import { clockRunning } from "./clock";
 import {
   type ChessColor,
@@ -38,8 +39,16 @@ export const matchToWire = async (
   match: ChessMatchRecord,
   viewerUid: string | null,
 ): Promise<ChessMatchWire> => {
-  const white = await ensurePlayer(tx, ctx, match.whiteUid);
-  const black = await ensurePlayer(tx, ctx, match.blackUid);
+  // A bot seat has no player row: its persona is shown like any person's profile.
+  const seat = async (color: ChessColor, uid: string) => {
+    if (!isBotColor(match, color)) return ensurePlayer(tx, ctx, uid);
+    // Never invent a player row (visible to leaderboards and search) for a seat without a persona.
+    if (!match.botPersona)
+      throw new Error(`chess match ${match.id} has a bot seat without persona`);
+    return { uid, nickname: match.botPersona.name };
+  };
+  const white = await seat("white", match.whiteUid);
+  const black = await seat("black", match.blackUid);
   const ply = plyOf(match);
   const ratingChange =
     match.whiteRatingAfter !== null && match.blackRatingAfter !== null
@@ -92,7 +101,7 @@ export const roomToWire = async (
   return {
     code: room.code,
     status: room.status,
-    host: { uid: host.uid, nickname: host.nickname },
+    host: { nickname: host.nickname },
     timeControl: { baseSeconds: room.baseSeconds, incrementSeconds: room.incrementSeconds },
     rated: room.rated,
     hostColor: room.hostColor,

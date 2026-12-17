@@ -1,0 +1,25 @@
+
+Running 10 tests using 1 worker
+
+RESULT 53-crown-chase friend: states=46 own-readings=46 inputs=90 passes=45 finished=false phase=playing scores={"p1":1,"p2":0}
+  ✓   1 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Friend without errors (1.1m)
+RESULT 53-crown-chase bot: states=34 own-readings=33 inputs=33 passes=33 finished=true phase=match-end scores={"p1":0,"p2":2}
+  ✓   2 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Bot without errors (50.1s)
+RESULT 53-crown-chase friend: states=46 own-readings=46 inputs=90 passes=45 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓   3 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Friend without errors (1.1m)
+RESULT 53-crown-chase bot: states=32 own-readings=31 inputs=31 passes=31 finished=true phase=match-end scores={"p1":0,"p2":2}
+  ✓   4 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Bot without errors (47.8s)
+RESULT 53-crown-chase friend: states=44 own-readings=44 inputs=86 passes=43 finished=false phase=playing scores={"p1":1,"p2":0}
+  ✓   5 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Friend without errors (1.1m)
+RESULT 53-crown-chase bot: states=33 own-readings=32 inputs=32 passes=32 finished=true phase=match-end scores={"p1":0,"p2":2}
+  ✓   6 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Bot without errors (59.5s)
+RESULT 53-crown-chase friend: states=35 own-readings=35 inputs=68 passes=34 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓   7 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Friend without errors (1.1m)
+RESULT 53-crown-chase bot: states=28 own-readings=26 inputs=27 passes=27 finished=true phase=match-end scores={"p1":0,"p2":2}
+  ✓   8 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Bot without errors (50.6s)
+RESULT 53-crown-chase friend: states=39 own-readings=39 inputs=76 passes=38 finished=false phase=playing scores={"p1":1,"p2":0}
+  ✓   9 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Friend without errors (1.1m)
+RESULT 53-crown-chase bot: states=31 own-readings=30 inputs=30 passes=30 finished=true phase=match-end scores={"p1":0,"p2":2}
+  ✓  10 [chromium] › e2e/batch-08.spec.ts:105:5 › #53 Crown Chase plays vs Bot without errors (46.1s)
+
+  10 passed (9.7m)

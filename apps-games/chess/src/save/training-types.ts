@@ -15,7 +15,7 @@ export interface ProgressiveSave {
   readonly lowStreak: number;
 }
 
-export interface DailyTrainingResult {
+interface DailyTrainingResult {
   readonly accuracy: number;
   readonly durationMs: number;
 }

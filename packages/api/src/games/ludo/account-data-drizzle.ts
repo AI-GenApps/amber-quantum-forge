@@ -139,7 +139,9 @@ export class DrizzleLudoAccountData implements LudoAccountData {
       }
       await tx
         .update(ludoPlayers)
-        .set({ subject: tombstone, displayNameCache: null })
+        // A private-room seat's persona is the player's own profile name: erased with the uid
+        // (a seat without a stored persona reads back as the generated one for its match and seat).
+        .set({ subject: tombstone, displayNameCache: null, persona: null })
         .where(
           and(
             eq(ludoPlayers.appId, LUDO_STORE_APP_ID),
@@ -166,7 +168,7 @@ export class DrizzleLudoAccountData implements LudoAccountData {
       await tx.delete(ludoRooms).where(and(ownRooms, isNull(ludoRooms.matchId)));
       await tx
         .update(ludoRooms)
-        .set({ ownerSubject: tombstone })
+        .set({ ownerSubject: tombstone, ownerProfileName: null })
         .where(and(ownRooms, isNotNull(ludoRooms.matchId)));
 
       // Kept (anonymised) purchase events stop a purchase being granted twice.

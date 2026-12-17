@@ -12,6 +12,12 @@ export const BUDGETS = {
 export const APP_DIR = join(import.meta.dirname, "..", "..");
 export const REPO_ROOT = join(APP_DIR, "..", "..");
 export const KB_DIR = join(REPO_ROOT, ".agents", "games", "lantern-loops");
+/**
+ * Evidence files under .agents/resources are committed; a plain test run must not rewrite them.
+ * Set WRITE_EVIDENCE=1 to regenerate them (and then check the diff before committing).
+ */
+export const WRITE_EVIDENCE = process.env.WRITE_EVIDENCE === "1";
+
 export const EVIDENCE_DIR = join(
   REPO_ROOT,
   ".agents",

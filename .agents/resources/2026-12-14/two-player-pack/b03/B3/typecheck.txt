@@ -1,0 +1,2 @@
+# tsc --noEmit (apps-games/two-player)
+exit=0

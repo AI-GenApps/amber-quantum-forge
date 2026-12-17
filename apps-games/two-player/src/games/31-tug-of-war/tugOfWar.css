@@ -1,0 +1,32 @@
+/* Tug of War: a twisted rope on a notched track, a pennant flag, capstan handles at both ends. */
+.tug { position: absolute; inset: 0; overflow: hidden; }
+.tug__rope { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.tug__pulse { position: absolute; inset: 0; background: radial-gradient(circle at 50% 70%, rgba(255, 255, 255, 0.2), transparent 70%); opacity: 0; pointer-events: none; animation: tug-flash 160ms ease-out; }
+.tug__pulse--still { animation: none; }
+.tug__line { stroke-width: 6; stroke-linecap: round; }
+.tug__line--mine { stroke: var(--duo-red, #ff6b57); }
+.tug__line--rival { stroke: var(--duo-blue, #4f9dff); }
+.tug--p2 .tug__line--mine { stroke: var(--duo-blue, #4f9dff); }
+.tug--p2 .tug__line--rival { stroke: var(--duo-red, #ff6b57); }
+.tug__tick { stroke: rgba(169, 171, 203, 0.35); stroke-width: 2; }
+.tug__tick--centre { stroke: var(--duo-paper, #f4f1fa); stroke-width: 4; opacity: 0.8; }
+.tug__strand { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.tug__strand--under { stroke: #8a6a45; stroke-width: 8; }
+.tug__strand--over { stroke: #d9b47a; stroke-width: 6; }
+.tug-capstan circle:first-child { fill: #2d3160; stroke: var(--duo-paper, #f4f1fa); stroke-width: 3; }
+.tug-capstan path { stroke: var(--duo-paper, #f4f1fa); stroke-width: 2; opacity: 0.6; fill: none; }
+.tug-capstan__hub { fill: var(--duo-butter, #ffd166); }
+.tug__flag { transition: transform 90ms linear; }
+.duo-reduced .tug__flag { transition: none; }
+.tug__knot { fill: var(--duo-butter, #ffd166); stroke: #14162b; stroke-width: 2; }
+.tug__pennant { fill: var(--duo-butter, #ffd166); stroke: #14162b; stroke-width: 2; stroke-linejoin: round; }
+.tug__count { position: absolute; left: 6%; top: 50%; width: 34%; margin: 0; transform: translateY(-50%); text-align: center; font-family: var(--wg-font-display); font-size: 4.5rem; font-weight: 800; line-height: 1; }
+.tug--p1 .tug__count { color: var(--duo-red, #ff6b57); }
+.tug--p2 .tug__count { color: var(--duo-blue, #4f9dff); }
+.tug__rival { position: absolute; right: 6%; top: 50%; width: 34%; margin: 0; transform: translateY(-50%); text-align: center; font-family: var(--wg-font-display); font-size: 1.6rem; color: var(--wg-color-text-muted, #a9abcb); }
+.tug__label { position: absolute; left: 0; right: 0; bottom: 14px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.2rem; font-weight: 700; letter-spacing: 0.04em; }
+.tug--won .tug__label { color: var(--duo-butter, #ffd166); }
+@keyframes tug-flash { from { opacity: 1; } to { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tug__pulse, .tug__flag { animation: none; transition: none; }
+}

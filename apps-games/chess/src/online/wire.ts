@@ -17,7 +17,8 @@ export type WireEndReason =
   | "timeout_vs_insufficient"
   | "draw_agreement"
   | "aborted"
-  | "first_move_timeout";
+  | "first_move_timeout"
+  | "abandoned";
 
 export interface WireTimeControl {
   /** 0 means untimed. */
@@ -52,8 +53,8 @@ export interface WireProfile {
   readonly account?: { readonly kind: AccountKind };
 }
 
+/** A seat as the server shows it: no uid (neither a co-player's Firebase uid nor a bot seat's). */
 export interface WirePlayer {
-  readonly uid: string;
   readonly nickname: string;
   readonly rating: number;
 }
@@ -90,7 +91,7 @@ export interface WireMatch {
 export interface WireRoom {
   readonly code: string;
   readonly status: "open" | "matched" | "cancelled" | "expired";
-  readonly host: { readonly uid: string; readonly nickname: string };
+  readonly host: { readonly nickname: string };
   readonly timeControl: WireTimeControl;
   readonly rated: boolean;
   readonly matchId: string | null;

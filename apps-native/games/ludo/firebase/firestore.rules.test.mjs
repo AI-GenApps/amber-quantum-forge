@@ -13,7 +13,7 @@
 // which the emulator turns into `request.auth` (uid = token `user_id`).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { describe, it } from "node:test";
+import { describe, it as nodeIt } from "node:test";
 
 const PROJECT = process.env.GCLOUD_PROJECT || "demo-ludo-rules";
 const HOST = process.env.FIRESTORE_EMULATOR_HOST;
@@ -23,6 +23,24 @@ if (!HOST) {
 if (!PROJECT.startsWith("demo-")) {
   throw new Error(`Refusing to run against non-demo project ${PROJECT}.`);
 }
+
+/**
+ * Every test starts from an empty database: access documents accumulate across tests otherwise
+ * (a match document is readable by every uid that ever got an access document for it).
+ */
+async function clearDatabase() {
+  const response = await fetch(
+    `http://${HOST}/emulator/v1/projects/${PROJECT}/databases/(default)/documents`,
+    { method: "DELETE" },
+  );
+  assert.equal(response.status, 200, `clearing the emulator failed: ${await response.text()}`);
+}
+
+const it = (name, body) =>
+  nodeIt(name, async (context) => {
+    await clearDatabase();
+    await body(context);
+  });
 
 const here = (name) => new URL(name, import.meta.url);
 const PINNED = JSON.parse(readFileSync(here("match-view-path.json"), "utf8"));
@@ -74,13 +92,11 @@ async function request(method, path, auth, body) {
   return { status: response.status, text };
 }
 
-function matchFields(playerSubjects) {
+/** What the server publishes: the opaque wire view, never a uid list. */
+function matchFields() {
   return {
     match_id: { stringValue: "match-1" },
     published_at: { stringValue: "2026-01-01T00:00:01.000Z" },
-    playerSubjects: {
-      arrayValue: { values: playerSubjects.map((uid) => ({ stringValue: uid })) },
-    },
   };
 }
 
@@ -88,6 +104,14 @@ function matchFields(playerSubjects) {
 async function seed(path, fields) {
   const { status, text } = await request("PATCH", path, "owner", { fields });
   assert.equal(status, 200, `seeding ${path} failed: ${text}`);
+}
+
+/** Seeds a match document plus one access document per uid, as the publisher does. */
+async function seedMatch(path, uids) {
+  for (const uid of uids) {
+    await seed(`${path}/${PINNED.accessCollection}/${uid}`, { match_id: { stringValue: "match-1" } });
+  }
+  await seed(path, matchFields());
 }
 
 async function assertAllowed(promise, label) {
@@ -118,13 +142,13 @@ describe("pinned path literal", () => {
 
 describe("match view reads", () => {
   it("allows a seated player to get the match document", async () => {
-    await seed(DOC, matchFields([ALICE, BOB]));
+    await seedMatch(DOC, [ALICE, BOB]);
     await assertAllowed(request("GET", DOC, ALICE), "alice get");
     await assertAllowed(request("GET", DOC, BOB), "bob get");
   });
 
   it("allows a seated player signed in with a non-anonymous provider", async () => {
-    await seed(DOC, matchFields([ALICE]));
+    await seedMatch(DOC, [ALICE]);
     const response = await fetch(`${DOCS}/${DOC}`, {
       headers: { Authorization: `Bearer ${tokenFor(ALICE, "google.com")}` },
     });
@@ -134,31 +158,45 @@ describe("match view reads", () => {
   it("allows staging and production documents for their players", async () => {
     for (const environment of ["staging", "production"]) {
       const path = `games/ludo/environments/${environment}/matches/match-1`;
-      await seed(path, matchFields([ALICE]));
+      await seedMatch(path, [ALICE]);
       await assertAllowed(request("GET", path, ALICE), `${environment} get`);
     }
   });
 
   it("denies a signed-in user who is not a player", async () => {
-    await seed(DOC, matchFields([ALICE, BOB]));
+    await seedMatch(DOC, [ALICE, BOB]);
     await assertDenied(request("GET", DOC, CAROL), "carol get");
   });
 
   it("denies an unauthenticated caller", async () => {
-    await seed(DOC, matchFields([ALICE]));
+    await seedMatch(DOC, [ALICE]);
     await assertDenied(request("GET", DOC, null), "unauthenticated get");
   });
 
-  it("denies a document without playerSubjects", async () => {
-    const path = `${COLLECTION}/match-no-subjects`;
-    await seed(path, { match_id: { stringValue: "match-no-subjects" } });
-    await assertDenied(request("GET", path, ALICE), "no playerSubjects get");
+  it("denies a document that has no access documents at all", async () => {
+    const path = `${COLLECTION}/match-no-access`;
+    await seed(path, { match_id: { stringValue: "match-no-access" } });
+    await assertDenied(request("GET", path, ALICE), "no access documents get");
   });
 
-  it("denies a document whose playerSubjects is not a list", async () => {
-    const path = `${COLLECTION}/match-string-subjects`;
-    await seed(path, { playerSubjects: { stringValue: ALICE } });
-    await assertDenied(request("GET", path, ALICE), "string playerSubjects get");
+  it("ignores a uid list on the document itself: only access documents grant a read", async () => {
+    const path = `${COLLECTION}/match-legacy-list`;
+    await seed(path, {
+      playerSubjects: { arrayValue: { values: [{ stringValue: ALICE }] } },
+    });
+    await assertDenied(request("GET", path, ALICE), "legacy playerSubjects get");
+  });
+
+  it("grants access per match: an access document of another match does not carry over", async () => {
+    await seedMatch(`${COLLECTION}/match-other`, [ALICE]);
+    await seed(DOC, matchFields());
+    await assertDenied(request("GET", DOC, ALICE), "access of another match");
+  });
+
+  it("allows a seated player to get the match document when only their own access document exists", async () => {
+    await seedMatch(DOC, [ALICE]);
+    await assertAllowed(request("GET", DOC, ALICE), "alice get");
+    await assertDenied(request("GET", DOC, BOB), "bob get without access");
   });
 
   it("denies a missing document without erroring", async () => {
@@ -167,7 +205,7 @@ describe("match view reads", () => {
 
   it("denies a bad environment even for a listed player", async () => {
     const path = "games/ludo/environments/sandbox/matches/match-1";
-    await seed(path, matchFields([ALICE]));
+    await seedMatch(path, [ALICE]);
     await assertDenied(request("GET", path, ALICE), "bad environment get");
   });
 
@@ -176,7 +214,7 @@ describe("match view reads", () => {
       "games/other/environments/debug/matches/match-1",
       "games/ludo/environments/debug/other/match-1",
     ]) {
-      await seed(path, matchFields([ALICE]));
+      await seedMatch(path, [ALICE]);
       await assertDenied(request("GET", path, ALICE), `${path} get`);
     }
   });
@@ -184,59 +222,102 @@ describe("match view reads", () => {
 
 describe("match view listing", () => {
   it("denies listing the collection, even for a seated player", async () => {
-    await seed(DOC, matchFields([ALICE]));
+    await seedMatch(DOC, [ALICE]);
     await assertDenied(request("GET", COLLECTION, ALICE), "list as player");
     await assertDenied(request("GET", COLLECTION, null), "list unauthenticated");
   });
 
-  it("denies a query that would only match the caller's own matches", async () => {
-    await seed(DOC, matchFields([ALICE]));
+  it("denies a query over the matches collection", async () => {
+    await seedMatch(DOC, [ALICE]);
     const query = {
       structuredQuery: {
         from: [{ collectionId: "matches" }],
         where: {
           fieldFilter: {
-            field: { fieldPath: "playerSubjects" },
-            op: "ARRAY_CONTAINS",
-            value: { stringValue: ALICE },
+            field: { fieldPath: "match_id" },
+            op: "EQUAL",
+            value: { stringValue: "match-1" },
           },
         },
       },
     };
     await assertDenied(request("POST", `${ENV_PARENT}:runQuery`, ALICE, query), "query as player");
   });
+
+  it("denies a collection-group query over the access documents", async () => {
+    await seedMatch(DOC, [ALICE, BOB]);
+    const query = {
+      structuredQuery: { from: [{ collectionId: PINNED.accessCollection, allDescendants: true }] },
+    };
+    const response = await fetch(`${DOCS}:runQuery`, {
+      method: "POST",
+      headers: headers(ALICE),
+      body: JSON.stringify(query),
+    });
+    assert.equal(response.status, 403, `access group query: expected 403, got ${response.status}`);
+  });
+});
+
+describe("access documents", () => {
+  it("denies reading an access document, even one's own", async () => {
+    await seedMatch(DOC, [ALICE, BOB]);
+    const own = `${DOC}/${PINNED.accessCollection}/${ALICE}`;
+    const other = `${DOC}/${PINNED.accessCollection}/${BOB}`;
+    await assertDenied(request("GET", own, ALICE), "own access get");
+    await assertDenied(request("GET", other, ALICE), "co-player access get");
+    await assertDenied(request("GET", `${DOC}/${PINNED.accessCollection}`, ALICE), "access list");
+  });
+
+  it("denies a client creating its own access document to read a match it is not in", async () => {
+    await seed(DOC, matchFields());
+    const own = `${DOC}/${PINNED.accessCollection}/${CAROL}`;
+    await assertDenied(
+      request("PATCH", own, CAROL, { fields: { match_id: { stringValue: "match-1" } } }),
+      "self-grant",
+    );
+    await assertDenied(request("GET", DOC, CAROL), "carol still denied");
+  });
+
+  it("denies a client removing a co-player's access document", async () => {
+    await seedMatch(DOC, [ALICE, BOB]);
+    await assertDenied(
+      request("DELETE", `${DOC}/${PINNED.accessCollection}/${BOB}`, ALICE),
+      "revoke",
+    );
+    await assertAllowed(request("GET", DOC, BOB), "bob can still read");
+  });
 });
 
 describe("client writes", () => {
   it("denies create, update and delete for a seated player", async () => {
-    await seed(DOC, matchFields([ALICE]));
+    await seedMatch(DOC, [ALICE]);
     await assertDenied(
-      request("PATCH", `${COLLECTION}/created-by-client`, ALICE, { fields: matchFields([ALICE]) }),
+      request("PATCH", `${COLLECTION}/created-by-client`, ALICE, { fields: matchFields() }),
       "player create",
     );
     await assertDenied(
-      request("PATCH", DOC, ALICE, { fields: matchFields([ALICE, CAROL]) }),
+      request("PATCH", DOC, ALICE, { fields: matchFields() }),
       "player update",
     );
     await assertDenied(request("DELETE", DOC, ALICE), "player delete");
   });
 
   it("denies writes for non-players and unauthenticated callers", async () => {
-    await seed(DOC, matchFields([ALICE]));
+    await seedMatch(DOC, [ALICE]);
     await assertDenied(
-      request("PATCH", DOC, CAROL, { fields: matchFields([CAROL]) }),
+      request("PATCH", DOC, CAROL, { fields: matchFields() }),
       "non-player update",
     );
     await assertDenied(
-      request("PATCH", DOC, null, { fields: matchFields([CAROL]) }),
+      request("PATCH", DOC, null, { fields: matchFields() }),
       "unauthenticated update",
     );
     await assertDenied(request("DELETE", DOC, null), "unauthenticated delete");
   });
 
   it("leaves the document unchanged after the denied writes", async () => {
-    await seed(DOC, matchFields([ALICE]));
-    await request("PATCH", DOC, ALICE, { fields: matchFields([ALICE, CAROL]) });
+    await seedMatch(DOC, [ALICE]);
+    await request("PATCH", DOC, ALICE, { fields: matchFields() });
     await assertDenied(request("GET", DOC, CAROL), "carol still denied");
   });
 });
@@ -247,7 +328,7 @@ describe("everything else", () => {
       await assertDenied(request("GET", path, ALICE), `${path} get`);
     }
     await assertDenied(
-      request("PATCH", "users/uid-alice", ALICE, { fields: matchFields([ALICE]) }),
+      request("PATCH", "users/uid-alice", ALICE, { fields: matchFields() }),
       "users write",
     );
   });

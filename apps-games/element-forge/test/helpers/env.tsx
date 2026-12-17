@@ -37,6 +37,9 @@ export const createTestEnv = (
   const env = createEnv({
     adapter,
     now: () => clock.now,
+    // The online queue drops a daily older than DAILY_SUBMIT_WINDOW_DAYS against this clock, so it
+    // must follow the same fixed day as `now`, not the wall clock the suite happens to run on.
+    nowMs: () => clock.now.getTime(),
     randomSeed: () => 4242,
     sfxEnabled: false,
     onlineEnv: {},

@@ -4,6 +4,7 @@ import type {
   Haptics,
   Lifecycle,
   PlayablesRuntime,
+  PlaygamaRuntime,
   Router,
   ShareContent,
   ShareResult,
@@ -32,6 +33,7 @@ export interface AppEnv {
   prepare(): Promise<void>;
   version: string;
   playables?: PlayablesRuntime;
+  playgama?: PlaygamaRuntime | null;
 }
 
 export const AppContext = createContext<AppEnv | null>(null);

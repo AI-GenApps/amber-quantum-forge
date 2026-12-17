@@ -118,6 +118,7 @@ export const screensCopy = {
     "Playing the computer, pass and play, puzzles and the daily puzzle work offline and make no network requests.",
   "about.privacyOnline":
     "Online play sends an anonymous guest id, your nickname, your moves and your rating to our server so you can meet other players. Chat is a fixed set of phrases. Nothing else leaves your device.",
+  "about.opponents": "Online matches may include AI opponents when no other player is available.",
   "about.fonts": "Fonts",
   "about.fontLine": "{family}, {role}. {licence}.",
   "about.role.display": "titles and numerals",

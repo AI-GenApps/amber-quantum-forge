@@ -20,6 +20,7 @@ import 'ludo_net_log.dart';
 import 'ludo_rewards_models.dart';
 import 'ludo_session_models.dart';
 import 'ludo_store_models.dart';
+import 'ludo_relay_wire.dart';
 import 'ludo_wire_json.dart';
 
 /// A coin-table tier (`packages/api/src/games/ludo/economy-config.ts`'s
@@ -633,6 +634,32 @@ final class LudoGateway {
     );
   }
 
+  /// `POST /games/ludo/matches/:matchId/relay-token` (epic 33): a token for
+  /// the match's room on the realtime relay, and the socket address to open.
+  /// Takes the API access token (the route is shared by every game, so it
+  /// sits outside the per-environment Ludo routes and is not behind a game
+  /// token). Answers 503 while the relay is off and 404 for a caller who is
+  /// not seated in the match.
+  Future<LudoRelayToken> createRelayToken({
+    required String matchId,
+    required String apiAccessToken,
+  }) async {
+    final data = await _request(
+      method: 'POST',
+      uri: config.endpoint(
+        'api/games/ludo/matches/${Uri.encodeComponent(matchId)}/relay-token',
+      ),
+      body: const <String, Object?>{},
+      bearerToken: apiAccessToken,
+    );
+    return LudoRelayToken.fromWire(data);
+  }
+
+  /// `GET /api/config/app-metadata` (public, no token): the server's app
+  /// config. The Ludo client reads `match_relay` and `feature_flags` from it.
+  Future<LudoJson> getAppMetadata() =>
+      _request(method: 'GET', uri: config.endpoint('api/config/app-metadata'));
+
   /// `GET /games/ludo/:environment/matches/:matchId/state` (task 22): the
   /// HTTP polling fallback for clients without Firestore connectivity
   /// (task 25 consumes this directly).
@@ -777,13 +804,17 @@ final class LudoGateway {
   }
 
   /// `POST /games/ludo/:environment/rooms` (task 21). [coinTier] as for
-  /// [createMatchmakingTicket]: `null` is a free room.
+  /// [createMatchmakingTicket]: `null` is a free room. [displayName] is the
+  /// player's own profile name, which the server shows to the friend who
+  /// joins (private rooms only; it sanitizes the value and falls back to a
+  /// generated name when it is absent or unusable).
   Future<LudoCreateRoomResult> createRoom({
     required LudoMode mode,
     required int seatTarget,
     required String idempotencyKey,
     required String gameToken,
     LudoCoinTier? coinTier,
+    String? displayName,
   }) async {
     final data = await _request(
       method: 'POST',
@@ -793,6 +824,8 @@ final class LudoGateway {
         'seat_target': seatTarget,
         'idempotency_key': idempotencyKey,
         if (coinTier != null) 'coin_tier': coinTier.wire,
+        if (displayName != null && displayName.trim().isNotEmpty)
+          'display_name': displayName,
       },
       bearerToken: gameToken,
     );
@@ -826,15 +859,21 @@ final class LudoGateway {
   }
 
   /// `POST /games/ludo/:environment/rooms/:roomCode/join` (task 21).
+  /// [displayName] as for [createRoom].
   Future<LudoJoinRoomResult> joinRoom({
     required String roomCode,
     required String idempotencyKey,
     required String gameToken,
+    String? displayName,
   }) async {
     final data = await _request(
       method: 'POST',
       uri: config.gameEndpoint('rooms/$roomCode/join'),
-      body: {'idempotency_key': idempotencyKey},
+      body: {
+        'idempotency_key': idempotencyKey,
+        if (displayName != null && displayName.trim().isNotEmpty)
+          'display_name': displayName,
+      },
       bearerToken: gameToken,
     );
     requireFields(data, {

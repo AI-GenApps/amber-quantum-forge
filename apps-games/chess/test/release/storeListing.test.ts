@@ -75,6 +75,10 @@ describe("store listing copy", () => {
     expect(long).toContain("Offline modes never touch the internet");
     expect(long).toContain("anonymous guest id, your nickname, your moves and your rating");
     expect(long).toContain("A weekly streak freeze forgives one missed day");
+    expect(long).toContain(
+      "Online matches may include AI opponents when no other player is available.",
+    );
+    expect(long).not.toContain("real opponent");
     expect(long).toContain("Five opponents");
     expect(PERSONAS).toHaveLength(5);
     for (const persona of PERSONAS) {
@@ -97,6 +101,7 @@ describe("store listing copy", () => {
     expect(LISTING).toContain("(3) game activity: moves, results, time control and online rating");
     expect(LISTING).toContain("Offline modes collect nothing");
     expect(LISTING).toMatch(/\| Network access \| Used only for online play/);
+    expect(LISTING).toContain("relay.zyberstudio.com");
     expect(LISTING).toContain("| Permissions | `android.permission.INTERNET` only");
     expect(LISTING).toContain("preset phrases, no free text");
     expect(LISTING).not.toContain("Chess collects no data");

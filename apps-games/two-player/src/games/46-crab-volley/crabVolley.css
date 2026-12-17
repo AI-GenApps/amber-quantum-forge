@@ -1,0 +1,40 @@
+/* Crab Volley: warm sand, white chalk, a pale blue net band, coral and blue crabs, a striped ball. */
+.cv { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.cv__scene { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.cv-sand { fill: #e8c98f; stroke: #b38d4e; stroke-width: 0.8; }
+.cv-sand__ripple { fill: none; stroke: #d3ae6c; stroke-width: 0.9; stroke-linecap: round; }
+.cv-chalk { fill: rgba(255, 255, 255, 0.07); stroke: #fbf7ee; stroke-width: 1.1; stroke-linejoin: round; }
+.cv-net__band { fill: #bfe4f2; stroke: #6fa6bd; stroke-width: 0.7; }
+.cv-net__mesh { stroke: #6fa6bd; stroke-width: 0.45; fill: none; }
+.cv-net__rope { stroke: #f4f1fa; stroke-width: 1.2; stroke-linecap: round; }
+.cv-net__post { fill: #8a5a34; stroke: #4a2f1b; stroke-width: 0.8; }
+.cv-shadow { fill: #3a2a14; }
+.cv-shell__shine { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 1.1; stroke-linecap: round; }
+.cv-shell, .cv-claw { stroke-width: 1; stroke-linejoin: round; }
+.cv-eye { fill: #f4f1fa; stroke: #14162b; stroke-width: 0.6; }
+.cv-pupil { fill: #14162b; }
+.cv-ball__rim { fill: none; stroke: #14162b; stroke-width: 0.8; }
+.cv-ball__cap { fill: #14162b; opacity: 0.55; }
+.cv-ball__shine { fill: rgba(255, 255, 255, 0.7); }
+.cv-marker { fill: #f4f1fa; stroke: #14162b; stroke-width: 0.7; stroke-linejoin: round; }
+.cv__target { fill: rgba(255, 255, 255, 0.18); stroke: #fbf7ee; stroke-width: 0.7; stroke-dasharray: 1.6 1.6; }
+.cv-puff__ring { fill: none; stroke: #fbf7ee; stroke-width: 0.9; opacity: 0.85; }
+.cv-puff__grain { fill: #fbf7ee; opacity: 0.9; }
+.cv-puff__plus { font-family: var(--wg-font-display); font-size: 7px; font-weight: 800; stroke: #14162b; stroke-width: 1px; paint-order: stroke; }
+.cv-puff { animation: cv-pop 700ms ease-out; transform-box: fill-box; transform-origin: center; }
+.cv-crab--run .cv-crab__legs { animation: cv-scuttle 160ms steps(2) infinite; }
+.cv__score { position: absolute; bottom: 8px; display: flex; flex-direction: column; gap: 3px; font-family: var(--wg-font-display); line-height: 1; text-shadow: 0 1px 0 #14162b; pointer-events: none; }
+.cv__score--mine { left: 12px; align-items: flex-start; }
+.cv__score--rival { right: 12px; align-items: flex-end; }
+.cv__num { font-size: 2.6rem; font-weight: 800; }
+.cv__num--small { font-size: 1.6rem; }
+.cv__pips { display: inline-flex; gap: 3px; }
+.cv__pip { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid #14162b; background: rgba(20, 22, 43, 0.35); }
+.cv__caption { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1rem; font-weight: 800; letter-spacing: 0.03em; color: #14162b; pointer-events: none; }
+.cv__caption small { display: block; font-size: 0.72rem; font-weight: 700; opacity: 0.8; }
+.cv__caption--good { color: #0b6b3f; }
+.cv__caption--bad { color: #8c2a1c; }
+@keyframes cv-pop { from { opacity: 0; transform: translateY(2px) scale(0.6); } to { opacity: 1; transform: none; } }
+@keyframes cv-scuttle { 50% { transform: translateX(0.8px); } }
+@media (prefers-reduced-motion: reduce) { .cv-puff, .cv-crab--run .cv-crab__legs { animation: none; } }
+.duo-reduced .cv-puff, .duo-reduced .cv-crab--run .cv-crab__legs { animation: none; }

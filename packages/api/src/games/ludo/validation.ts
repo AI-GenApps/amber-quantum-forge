@@ -6,6 +6,7 @@ import type {
   LudoMode,
 } from "./contracts";
 import type { LudoCoinTableTier } from "./economy-config";
+import { sanitizeProfileName } from "./seat-identity";
 
 export type LudoValidationResult<T> = { ok: true; value: T } | { ok: false; error: string };
 
@@ -129,7 +130,13 @@ export function parseCreateRoomRequest(
   if (!isIdempotencyKey(idempotencyKey)) return fail("ludo_idempotency_key_invalid");
   const coinTier = parseOptionalCoinTier(value.coin_tier);
   if (!coinTier.ok) return coinTier;
-  return ok({ mode, seatTarget, idempotencyKey, coinTier: coinTier.value });
+  return ok({
+    mode,
+    seatTarget,
+    idempotencyKey,
+    coinTier: coinTier.value,
+    profileName: sanitizeProfileName(value.display_name),
+  });
 }
 
 /** `POST /:environment/rooms/:roomCode/join` request body. */
@@ -137,7 +144,7 @@ export function parseJoinRoomRequest(value: unknown): LudoValidationResult<LudoJ
   if (!isObject(value)) return fail("ludo_room_request_must_be_object");
   const { idempotency_key: idempotencyKey } = value;
   if (!isIdempotencyKey(idempotencyKey)) return fail("ludo_idempotency_key_invalid");
-  return ok({ idempotencyKey });
+  return ok({ idempotencyKey, profileName: sanitizeProfileName(value.display_name) });
 }
 
 export function parseRoomCodeParam(value: string): LudoValidationResult<string> {

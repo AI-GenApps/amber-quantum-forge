@@ -296,19 +296,17 @@ describe("Ludo match/command routes", () => {
       // Classic requires a 6 to exit) — each non-6 auto-forfeits to the
       // other seat, so the acting token must track whichever seat's turn
       // it now is. Bounded so a run of bad luck can never hang the test.
-      const tokenBySubject: Record<string, string> = {
-        "owner-subject": ownerToken,
-        "joiner-subject": joinerToken,
-      };
+      // Other seats' subjects are opaque on the wire, so the acting token is picked by seat.
+      const tokenBySeat = [ownerToken, joinerToken];
       let matchState = joinBody.match_state;
       let attempt = 0;
       while (matchState.phase !== "awaiting_move" && attempt < 50) {
-        const actingSubject = matchState.players[matchState.current_player_index].subject;
+        const actingSeat: number = matchState.players[matchState.current_player_index].seat;
         const rollResponse = await app.request(`/games/ludo/debug/matches/${matchId}/commands`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${tokenBySubject[actingSubject]}`,
+            Authorization: `Bearer ${tokenBySeat[actingSeat]}`,
           },
           body: JSON.stringify({
             type: "roll_dice",
@@ -323,12 +321,12 @@ describe("Ludo match/command routes", () => {
       expect(matchState.phase).toBe("awaiting_move");
       expect(matchState.current_roll).toBe(6);
 
-      const actingSubject: string = matchState.players[matchState.current_player_index].subject;
+      const actingSeat: number = matchState.players[matchState.current_player_index].seat;
       const moveResponse = await app.request(`/games/ludo/debug/matches/${matchId}/commands`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer ${tokenBySubject[actingSubject]}`,
+          Authorization: `Bearer ${tokenBySeat[actingSeat]}`,
         },
         body: JSON.stringify({
           type: "move_token",
@@ -340,7 +338,7 @@ describe("Ludo match/command routes", () => {
       expect(moveResponse.status).toBe(200);
       const moveBody = await moveResponse.json();
       const movedPlayer = moveBody.match_state.players.find(
-        (p: { subject: string }) => p.subject === actingSubject,
+        (p: { seat: number }) => p.seat === actingSeat,
       );
       expect(movedPlayer.tokens[0].path_position).toBe(0);
     } finally {
@@ -428,9 +426,13 @@ describe("Ludo realtime fanout and polling fallback (task 22)", () => {
         environment: joinBody.match_state.environment,
         mode: joinBody.match_state.mode,
         status: joinBody.match_state.status,
+        // The published (fan-out) state is the internal one: real subjects, plus the persona
+        // fields the wire carries (every seat has one, human or bot).
         players: joinBody.match_state.players.map((p: Record<string, unknown>) => ({
           seat: p.seat,
-          subject: p.subject,
+          subject: p.seat === 0 ? "owner-subject" : "joiner-subject",
+          displayName: p.display_name,
+          avatarId: p.avatar_id,
           color: p.color,
           tokens: (p.tokens as { id: number; path_position: number }[]).map((t) => ({
             id: t.id,
@@ -766,6 +768,50 @@ describe("Ludo matchmaking-ticket routes", () => {
     } finally {
       restoreEnv(saved);
     }
+  });
+
+  describe("cancel that loses the race to a sweep", () => {
+    it("answers 409 and a later GET of the ticket shows matched with its match id", async () => {
+      const saved = saveEnv();
+      try {
+        const { app, gameToken, store } = await testHarness("alice");
+        const { createTicket } = await import("./matchmaking-service");
+        const created = await createTicket(store, "debug", {
+          subject: "alice",
+          mode: "classic",
+          seatTarget: 2,
+          idempotencyKey: "ticket-race-1",
+        });
+        const ticketPath = `/games/ludo/debug/matchmaking/tickets/${created.ticket.ticketId}`;
+        const headers = { Authorization: `Bearer ${gameToken}` };
+        // Mimic Postgres: a sweep matched the ticket first, so the store adopts the stored row.
+        const originalTransact = store.transact.bind(store);
+        store.transact = (async (environment, operation, scope) =>
+          originalTransact(
+            environment,
+            async (state) => {
+              const result = await operation(state);
+              const row = state.matchmakingTickets.find(
+                (t) => t.ticketId === created.ticket.ticketId,
+              );
+              if (row) Object.assign(row, { status: "matched", matchedMatchId: "match_9" });
+              return result;
+            },
+            scope,
+          )) as typeof store.transact;
+        const cancelled = await app.request(ticketPath, { method: "DELETE", headers });
+        expect(cancelled.status).toBe(409);
+        expect((await cancelled.json()).error.code).toBe("ludo_ticket_not_cancellable");
+        store.transact = originalTransact;
+        const read = await app.request(ticketPath, { method: "GET", headers });
+        expect(read.status).toBe(200);
+        const body = await read.json();
+        expect(body.ticket.status).toBe("matched");
+        expect(body.ticket.matched_match_id).toBe("match_9");
+      } finally {
+        restoreEnv(saved);
+      }
+    });
   });
 
   describe("lookup by idempotency key (lost create response)", () => {

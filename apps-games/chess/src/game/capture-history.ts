@@ -12,7 +12,7 @@ export interface CapturedPiece {
   readonly type: number;
 }
 
-export const capturedPiecesIn = (
+const capturedPiecesIn = (
   initialFen: string,
   history: readonly HistoryEntry[],
 ): CapturedPiece[] => {

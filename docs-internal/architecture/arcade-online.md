@@ -2,7 +2,7 @@
 
 ## Overview
 
-One generic backend for the five merge games (`tide-tiles`, `hex-hive`, `drop-fuse`, `merge-trails`, `element-forge`; bundle ids in `apps-games/arcade-contract/src/games.ts`). It lives in `packages/api/src/games/arcade`, is mounted at `/api/games/arcade` (`packages/api/src/index.ts`) and stores data in three Postgres tables (`packages/db/src/schema-arcade.ts`, migration `packages/db/migrations/0017_arcade_online.sql`). The wire types and limits are in `@web-games/arcade-contract` (`api.ts`), shared with the client package `@web-games/arcade-online`. The route list is in `openapi/api.yaml` (tag `arcade`).
+One generic backend for the five merge games (`tide-tiles`, `hex-hive`, `drop-fuse`, `merge-trails`, `element-forge`) and the real-time `crowd-cannon` (see [crowd-cannon-online.md](crowd-cannon-online.md)); bundle ids in `apps-games/arcade-contract/src/games.ts`). It lives in `packages/api/src/games/arcade`, is mounted at `/api/games/arcade` (`packages/api/src/index.ts`) and stores data in three Postgres tables (`packages/db/src/schema-arcade.ts`, migration `packages/db/migrations/0017_arcade_online.sql`). The wire types and limits are in `@web-games/arcade-contract` (`api.ts`), shared with the client package `@web-games/arcade-online`. The route list is in `openapi/api.yaml` (tag `arcade`).
 
 The server never knows the rules of a game. It calls the game's headless core (`@web-games/<slug>-core`, the `GameCore` contract of `arcade-contract`) through a registry, so a game becomes fully supported by filling in its core; nothing in the backend changes.
 
@@ -14,7 +14,7 @@ Every route needs `Authorization: Bearer <API JWT>` from `POST /api/auth/exchang
 
 ## Registry
 
-`registry.ts` maps `game_id` to its core: `defaultArcadeRegistry` holds the five cores (read from each `<slug>-core` package's `core` export, filed under `core.gameId`), and `createArcadeRegistry(entries)` builds one for tests. An unknown id is `404 unknown_game`. Each entry has `dailyRequiresFinish` (true for all five games: a daily result only counts when the replayed game is over). While a core is still the stub of milestone B1 the routes work against the stub rules; the real core replaces it without touching the registry.
+`registry.ts` maps `game_id` to its core: `defaultArcadeRegistry` holds the six cores (read from each `<slug>-core` package's `core` export, filed under `core.gameId`), and `createArcadeRegistry(entries)` builds one for tests. An unknown id is `404 unknown_game`. Each entry has `dailyRequiresFinish` (true for all six games: a daily result only counts when the replayed game is over) and an optional `dailyMinScore` (1 for `crowd-cannon`: a lost battle is a finished run that scores 0 and is refused). While a core is still the stub of milestone B1 the routes work against the stub rules; the real core replaces it without touching the registry.
 
 ## Data model
 
@@ -63,4 +63,4 @@ Environment: `ARCADE_API_PORT` (default 4110), `ARCADE_API_HOST` (127.0.0.1), `A
 
 ## Legal pages
 
-`apps/web/app/arcade/[game]/privacy` and `/support` serve the privacy policy and support page of each game (`/arcade/<slug>/privacy`); only the five game ids are valid (`dynamicParams = false`, anything else is a 404). The policy text is `docs-public/legal/arcade-privacy-policy.md`; `privacy-content.tsx` carries the same text, so edit both. The store names in `apps/web/app/arcade/games.ts` are working names that must match each game's `brand.ts` once the owner confirms them.
+`apps/web/app/arcade/[game]/privacy` and `/support` serve the privacy policy and support page of each game (`/arcade/<slug>/privacy`); only the six game ids are valid (`dynamicParams = false`, anything else is a 404). The policy text is `docs-public/legal/arcade-privacy-policy.md`; `privacy-content.tsx` carries the same text, so edit both. The store names in `apps/web/app/arcade/games.ts` are working names that must match each game's `brand.ts` once the owner confirms them.

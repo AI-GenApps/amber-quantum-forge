@@ -1,0 +1,30 @@
+{
+  "name": "StreetRoyale",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "rbxts_include": {
+        "$path": "include"
+      },
+      "Shared": {
+        "$path": "out/shared"
+      }
+    },
+    "ServerScriptService": {
+      "$path": "out/server"
+    },
+		"Workspace": {
+			"$className": "Workspace",
+			"$properties": {
+				"StreamingEnabled": true,
+				"StreamingMinRadius": 128,
+				"StreamingTargetRadius": 256
+			}
+		},
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "$path": "out/client"
+      }
+    }
+  }
+}

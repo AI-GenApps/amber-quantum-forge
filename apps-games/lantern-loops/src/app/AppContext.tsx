@@ -4,6 +4,7 @@ import type {
   Lifecycle,
   Motion,
   PlayablesRuntime,
+  PlaygamaRuntime,
   Router,
   ShareContent,
   ShareResult,
@@ -29,6 +30,7 @@ export interface AppEnv {
   boot(onProgress: (fraction: number) => void): Promise<void>;
   exitApp(): void;
   playables?: PlayablesRuntime;
+  playgama?: PlaygamaRuntime | null;
 }
 
 export const AppContext = createContext<AppEnv | null>(null);

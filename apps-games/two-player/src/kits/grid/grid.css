@@ -1,0 +1,16 @@
+/* Grid kit: board, highlights, tap targets, pieces. Colours come from the theme tokens. */
+.grid-board { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.grid-board[data-disabled="true"] { opacity: 0.92; }
+.grid-cell { fill: var(--wg-color-surface-raised, #23264a); stroke: var(--wg-color-border, #363a6b); stroke-width: 2; }
+.grid-cell--alt { fill: var(--wg-color-surface, #1b1e3a); }
+.grid-tap { fill: transparent; cursor: pointer; outline: none; }
+.grid-tap:focus-visible { stroke: var(--wg-color-focus, #ffd166); stroke-width: 6; }
+.grid-hl { fill: none; stroke: none; }
+.grid-hl--select rect { fill: rgba(255, 209, 102, 0.22); stroke: var(--duo-butter, #ffd166); stroke-width: 5; }
+.grid-hl--source circle { stroke: var(--duo-butter, #ffd166); stroke-width: 4; stroke-dasharray: 10 8; }
+.grid-hl--target circle { fill: var(--duo-butter, #ffd166); }
+.grid-hl--last rect { fill: rgba(169, 171, 203, 0.18); }
+.grid-hl--win rect { fill: rgba(46, 196, 182, 0.28); stroke: #2ec4b6; stroke-width: 5; }
+.grid-hl--danger rect { fill: rgba(255, 107, 87, 0.26); stroke: #ff6b57; stroke-width: 5; }
+.grid-piece { transition: opacity 120ms; }
+.duo-reduced .grid-piece { transition: none; }

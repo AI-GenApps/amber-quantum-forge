@@ -1,4 +1,5 @@
 import { Screen } from "@web-games/kit";
+import { useApp } from "../app/env";
 import { TileFace } from "../board/Tile";
 import { TIER_NAMES } from "../board/tiers";
 import { ScreenHeader } from "../components/ScreenHeader";
@@ -35,6 +36,8 @@ export function TierLadder({ reached }: { readonly reached?: number }) {
 }
 
 export function HowToScreen() {
+  const { playgama } = useApp();
+  const showKeyboardHints = !playgama || playgama.isDesktop;
   return (
     <Screen name="howto" class="df-screen">
       <ScreenHeader title={t("howto.title")} />
@@ -45,7 +48,7 @@ export function HowToScreen() {
         <h2 class="df-subtitle">{t("howto.tiers")}</h2>
         <TierLadder />
         <p class="df-body">{t("howto.scoring")}</p>
-        <p class="df-body">{t("howto.keys")}</p>
+        {showKeyboardHints ? <p class="df-body">{t("howto.keys")}</p> : null}
       </div>
     </Screen>
   );

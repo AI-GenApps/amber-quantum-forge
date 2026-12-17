@@ -3,14 +3,15 @@ import { clockFromFrame } from "./clock";
 import { applyEvent, matchFromWire, type OnlineMatch, otherColor, withClock } from "./match-state";
 import type { ChessApi, MatchAction } from "./net/api";
 import type { ConnectionDeps, MatchConnection } from "./net/connection";
-import { ApiError } from "./net/http";
 import {
-  ACK_TIMEOUT_MS,
   createAckWaiter,
+  createPerformer,
+  fatalFor,
   flagDue,
   nextPending,
   noticeFor,
   type Outcome,
+  outcomeOf,
   POLL_MS,
   pollMatch,
   RESYNC_MIN_MS,
@@ -24,7 +25,10 @@ export interface SessionDeps {
   readonly api: ChessApi;
   readonly matchId: string;
   readonly connect: (
-    handlers: Pick<ConnectionDeps, "lastSeq" | "onFrame" | "onStatus" | "onFatal">,
+    handlers: Pick<
+      ConnectionDeps,
+      "lastSeq" | "onFrame" | "onStatus" | "onFatal" | "onResync" | "isActive"
+    >,
   ) => MatchConnection;
   /** A local monotonic reading in ms; only differences are used. */
   readonly now: () => number;
@@ -46,9 +50,12 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
   let conn: MatchConnection | null = null;
   let running = false;
   let noticeId = 0;
-  let refId = 0;
   let turnSince = deps.now();
+  /** Whether the last move went over the socket; false when it went over HTTP. */
+  let moveOverSocket = true;
+  let movesInFlight = 0;
   let lastResync = 0;
+  let resyncing = false;
   let poll: ReturnType<typeof setInterval> | null = null;
   let watch: ReturnType<typeof setInterval> | null = null;
   let retry: ReturnType<typeof setInterval> | null = null;
@@ -63,26 +70,31 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
     if (next.yourColor !== null && next.turn === next.yourColor && previous?.turn !== next.turn) {
       turnSince = deps.now();
     }
-    const settled = pending !== null && next.moves.length > pending.ply ? null : pending;
+    const filled = pending !== null && next.moves.length > pending.ply;
+    // The echo of the client's own move is the one played at its ply (a ply names its colour). Any
+    // other move there means the server never took the client's: drop it and say so.
+    const echoed = filled && next.moves[pending.ply] === pending.uci;
+    const settled = filled ? null : pending;
     patch({
       match: next,
       pending: next.status === "active" ? settled : null,
       nextMatchId: next.rematch.matchId ?? state.get().nextMatchId,
     });
+    if (filled && !echoed && next.status === "active") notify("stale");
   };
 
   const resync = async (): Promise<void> => {
     lastResync = deps.now();
+    resyncing = true;
     try {
       const wire = await api.match(matchId);
       adopt(matchFromWire(wire, deps.now(), state.get().match));
       if (state.get().fatal === "unreachable") patch({ fatal: null });
     } catch (error) {
-      if (error instanceof ApiError && (error.status === 403 || error.status === 404)) {
-        patch({ fatal: error.status === 403 ? "not-a-player" : "not-found" });
-      } else if (state.get().match === null) {
-        patch({ fatal: "unreachable" });
-      }
+      const fatal = fatalFor(error, state.get().match !== null);
+      if (fatal !== null) patch({ fatal });
+    } finally {
+      resyncing = false;
     }
   };
 
@@ -97,7 +109,10 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
         take(frame.match);
         break;
       case "event": {
-        if (match === null) break;
+        if (match === null) {
+          if (!resyncing) void resync(); // ahead of the first snapshot (the relay sends none)
+          break;
+        }
         const replay = frame.replay === true;
         if (!replay && frame.seq > match.seq + 1) {
           void resync();
@@ -117,14 +132,7 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
       case "ack":
       case "error": {
         take(frame.t === "error" ? frame.match : null);
-        if (frame.ref !== undefined) {
-          waiting.settle(
-            frame.ref,
-            frame.t === "ack"
-              ? { ok: true, ...(frame.matchId ? { matchId: frame.matchId } : {}) }
-              : { ok: false, code: frame.code, match: frame.match ?? null },
-          );
-        }
+        if (frame.ref !== undefined) waiting.settle(frame.ref, outcomeOf(frame));
         break;
       }
       default:
@@ -132,28 +140,7 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
     }
   };
 
-  /** Sends through the socket when it is open, otherwise (or when it stays silent) over HTTP. */
-  const perform = async (
-    frame: Record<string, unknown>,
-    http: () => Promise<{ match: WireMatch; matchId?: string }>,
-  ): Promise<Outcome> => {
-    const ref = `r${++refId}`;
-    if (conn?.send({ ...frame, ref })) {
-      const answer = await waiting.wait(ref, ACK_TIMEOUT_MS);
-      if (answer !== null) return answer;
-    }
-    try {
-      const result = await http();
-      take(result.match);
-      return { ok: true, ...(result.matchId ? { matchId: result.matchId } : {}) };
-    } catch (error) {
-      if (error instanceof ApiError) {
-        take(error.match);
-        return { ok: false, code: error.code, match: error.match };
-      }
-      return { ok: false, code: "network_error" };
-    }
-  };
+  const perform = createPerformer({ connection: () => conn, waiting, take });
 
   const send = async (
     type: string,
@@ -179,9 +166,18 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
       expectedSeq: match.seq,
       thinkMs,
     };
-    const outcome = await perform({ t: "move", ...fields }, async () => {
-      const result = await api.move(matchId, fields);
-      return { match: result.match };
+    movesInFlight += 1;
+    const outcome = await perform(
+      { t: "move", ...fields },
+      async () => {
+        const result = await api.move(matchId, fields);
+        return { match: result.match };
+      },
+      (overSocket) => {
+        moveOverSocket = overSocket;
+      },
+    ).finally(() => {
+      movesInFlight -= 1;
     });
     if (outcome.ok || state.get().pending?.clientMoveId !== move.clientMoveId) return;
     const code = outcome.code ?? "error";
@@ -233,13 +229,19 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
         onFrame,
         onStatus,
         onFatal: (code) => patch({ fatal: code === 4403 ? "not-a-player" : "not-found" }),
+        onResync: () => void resync(),
+        isActive,
       });
       conn.start();
       void resync();
       watch = setInterval(checkFlag, WATCH_MS);
       retry = setInterval(() => {
         const { pending, link } = state.get();
-        if (pending !== null && link !== "live") void transmitMove(pending);
+        // A live link only proves the socket works. When moves go over HTTP instead (the relay
+        // only listens), a move that failed there is sent again whatever the link says; the
+        // server answers a repeated `clientMoveId` with the first result.
+        if (pending === null || movesInFlight > 0) return;
+        if (link !== "live" || !moveOverSocket) void transmitMove(pending);
       }, RETRY_MS);
     },
     stop() {

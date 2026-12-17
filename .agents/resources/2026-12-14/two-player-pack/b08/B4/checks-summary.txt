@@ -1,0 +1,8 @@
+b08 B4 checks (worktree two-player-b08)
+- bun run check:ci: pass (exit 0; 18 pre-existing biome warnings in other apps)
+- bun run typecheck: pass
+- bunx biome check apps-games scripts/games: pass (exit 0, same 18 warnings)
+- bun run web-games:test: two-player 105 files / 1113 tests pass, two-player-core 313 files / 4637 tests pass; only failures are the date-dependent online tests of tide-tiles and element-forge (baseline, unrelated)
+- bun run web-games:build: pass
+- bun test registry/ci/affected/codegen: 41 pass, 1 fail (dart not on PATH, baseline)
+- playwright e2e/batch-08.spec.ts: 22 of 22 passed (batch-08-playwright.txt), screenshots in screenshots/

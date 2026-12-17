@@ -46,9 +46,9 @@ Online chess, clocks, puzzles
 
 ```text
 long-description
-Chess is a calm game of classic chess with a jewel-box look, from the indigo-and-saffron world of shatranj. Play online against a real opponent, challenge a friend with a room code, play a calibrated computer, share one phone, learn tactics with 60 hand-made puzzles and keep a one-minute daily puzzle streak. No ads, no sign-up: you play as a guest with a nickname.
+Chess is a calm game of classic chess with a jewel-box look, from the indigo-and-saffron world of shatranj. Play online, challenge a friend with a room code, play a calibrated computer, share one phone, learn tactics with 60 hand-made puzzles and keep a one-minute daily puzzle streak. No ads, no sign-up: you play as a guest with a nickname.
 
-Play online. Find a quick match at your time control against a player of similar rating, or open a private room and send a code or invite link. Moves and clocks are checked on the server, so every game is fair. Rematch with one tap. Rated games move your online Elo rating; casual games do not. Chat is a short list of friendly phrases, so there is nothing to moderate or fear.
+Play online. Find a quick match at your time control, or open a private room and send a code or invite link. Online matches may include AI opponents when no other player is available. Moves and clocks are checked on the server, so every game is fair. Rematch with one tap. Rated games move your online Elo rating; casual games do not. Chat is a short list of friendly phrases, so there is nothing to moderate or fear.
 
 Real chess clocks. Bullet 1+0 and 2+1, blitz 3+2 and 5+0, rapid 10+0 and 15+10, your own custom time and increment, or no clock at all. Clocks work against the computer, between two players on one phone and online.
 
@@ -100,7 +100,7 @@ Shatranj Royale look, chess clocks from bullet to rapid, a board that turns for 
 | Data security | Encrypted in transit (HTTPS and secure WebSocket). The guest id and the offline save are stored on the device |
 | Play Console data safety form | Collects data: yes. Types: "User IDs" (guest id), "Other user-generated content / name" (nickname), "Game activity / in-app actions" (moves, results, rating). Purpose for all: App functionality. Shared with third parties: no (Firebase is a service provider). Optional: no, online play needs them, but offline play works without. Encrypted in transit: yes. Deletion request: see `open-questions.md` Q31 |
 | App Store privacy labels | Data linked to the user (not used for tracking): Identifiers > User ID, User Content > Other User Content (nickname), Usage Data > Product Interaction (moves, results, rating). All for App Functionality. Tracking: none. Third-party advertising: none |
-| Network access | Used only for online play: HTTPS requests to the game server and Firebase Authentication, and a secure WebSocket to the game server for live moves and clocks. Offline modes make no network request |
+| Network access | Used only for online play: HTTPS requests to the game server and Firebase Authentication, and a secure WebSocket to the game server and the match relay host (`relay.zyberstudio.com`) for live moves and clocks. Offline modes make no network request |
 | Permissions | `android.permission.INTERNET` only (needed for online play, so it stays). Nothing else is requested |
 | Target audience | Everyone, but not designed for children: do not enrol in Google Play Families or the Apple Kids category. Suggested rating: Google IARC "Everyone" with the "Users Interact" label, Apple 4+ |
 | Account creation | No account screen: Firebase creates an anonymous guest user on first online use. There is no email, password or social sign-in, so no in-app account deletion flow; see `open-questions.md` Q31 for the deletion request path |

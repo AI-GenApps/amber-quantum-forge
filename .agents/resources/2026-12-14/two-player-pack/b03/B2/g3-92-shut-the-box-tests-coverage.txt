@@ -1,0 +1,21 @@
+# apps-games/two-player-core/src/games/92-shut-the-box: vitest run --coverage (v8), folder only
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b03/apps-games/two-player-core
+      Coverage enabled with v8
+ Test Files  3 passed (3)
+      Tests  45 passed (45)
+   Start at  19:38:02
+   Duration  6.69s (tests 76%, transform 14%, import 7%, worker 2%)
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   99.13 |     99.1 |     100 |   99.46 |                   
+ bot.ts            |   98.07 |    96.87 |     100 |     100 | 18                
+ ...ers.testkit.ts |   95.23 |      100 |     100 |   94.44 | 40                
+-------------------|---------|----------|---------|---------|-------------------
+=============================== Coverage summary ===============================
+Statements   : 99.13% ( 228/230 )
+Branches     : 99.1% ( 111/112 )
+Functions    : 100% ( 46/46 )
+Lines        : 99.46% ( 185/186 )
+================================================================================

@@ -5,19 +5,18 @@
 import type { ChessAccountKind } from "./contracts";
 import { ChessError } from "./errors";
 
-export const GUEST_PREFIX = "guest_";
-export const USERNAME_MIN = 3;
-export const USERNAME_MAX = 20;
+const GUEST_PREFIX = "guest_";
+const USERNAME_MIN = 3;
+const USERNAME_MAX = 20;
 /** What a guest types after the fixed prefix. */
-export const GUEST_NAME_MAX = USERNAME_MAX - GUEST_PREFIX.length;
+const GUEST_NAME_MAX = USERNAME_MAX - GUEST_PREFIX.length;
 
 const FORMAT = /^[A-Za-z0-9][A-Za-z0-9_]*$/;
 
-export const hasGuestPrefix = (name: string): boolean =>
-  name.toLowerCase().startsWith(GUEST_PREFIX);
+const hasGuestPrefix = (name: string): boolean => name.toLowerCase().startsWith(GUEST_PREFIX);
 
 /** The same name with every leading `guest_` (any case) removed. */
-export const stripGuestPrefix = (name: string): string => {
+const stripGuestPrefix = (name: string): string => {
   let rest = name;
   while (hasGuestPrefix(rest)) rest = rest.slice(GUEST_PREFIX.length);
   return rest;

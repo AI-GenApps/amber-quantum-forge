@@ -1,0 +1,9 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b06/apps-games/two-player
+
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  23:28:22
+   Duration  5.18s (tests 90%, environment 5%, transform 4%, import 1%)
+

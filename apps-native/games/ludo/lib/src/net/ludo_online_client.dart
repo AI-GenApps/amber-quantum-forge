@@ -32,6 +32,7 @@ import 'ludo_http.dart';
 import 'ludo_http_cupertino.dart';
 import 'ludo_net_lifecycle.dart';
 import 'ludo_online_controller.dart';
+import 'ludo_relay_source.dart';
 
 /// Build-time API base URL, e.g. `--dart-define=LUDO_API_BASE_URL=https://
 /// example.com`. Empty (the default) when not supplied, which
@@ -50,11 +51,17 @@ final class LudoOnlineClient {
     required this.gateway,
     required this.authController,
     required this.onlineController,
+    this.relay,
   });
 
   final LudoGateway gateway;
   final LudoAuthController authController;
   final LudoOnlineController onlineController;
+
+  /// Adds the realtime relay to an online match's state source (epic 33,
+  /// milestone 7). `null` (tests, the debug preview client) leaves the match
+  /// on Firestore and HTTP polling.
+  final LudoRelayLauncher? relay;
 }
 
 /// Parses and validates [apiBaseUrl] the same way
@@ -111,6 +118,11 @@ Future<LudoOnlineClient?> createLudoOnlineClient(AppContext context) async {
       gateway: gateway,
       authController: authController,
       onlineController: onlineController,
+      relay: LudoRelayLauncher(
+        gateway: gateway,
+        apiAccessTokenProvider: authController.ensureApiAccessToken,
+        allowInsecure: config.allowInsecureLocalDebug,
+      ),
     );
   } on Object {
     return null;

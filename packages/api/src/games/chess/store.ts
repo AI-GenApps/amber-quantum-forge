@@ -1,3 +1,4 @@
+import type { DeadlineKey, DeadlineRef, MatchTelemetryEvent } from "@repo/match-core";
 import type {
   ChessEventType,
   ChessMatchEvent,
@@ -73,6 +74,11 @@ export interface ChessTx {
   listActiveMatchesFor(uid: string, limit: number): Promise<ChessMatchRecord[]>;
   /** Active matches whose `deadlineAt` is at or before `now`, oldest deadline first. */
   listDueMatches(now: Date, limit: number): Promise<ChessMatchRecord[]>;
+  /**
+   * Active untimed matches with at least two plies whose current turn began at or before
+   * `turnStartedBefore` (they carry no `deadlineAt`; the inactivity rule ends them), oldest first.
+   */
+  listInactiveUntimedMatches(turnStartedBefore: Date, limit: number): Promise<ChessMatchRecord[]>;
 
   /**
    * Appends an event with `seq = lastSeq + 1`. Callers pass the match's
@@ -89,7 +95,9 @@ export interface ChessTx {
   countEvents(matchId: string, type: ChessEventType, actorUid: string): Promise<number>;
 
   getRoom(code: string): Promise<ChessRoomRecord | null>;
-  insertRoom(room: ChessRoomRecord): Promise<void>;
+  /** Inserts the room; `false` (nothing stored) when its idempotency key already exists for the host. */
+  insertRoom(room: ChessRoomRecord): Promise<boolean>;
+  findRoomByIdempotencyKey(hostUid: string, key: string): Promise<ChessRoomRecord | null>;
   updateRoom(code: string, patch: ChessRoomPatch): Promise<void>;
   /** Open rooms hosted by a player. */
   listOpenRoomsFor(hostUid: string): Promise<ChessRoomRecord[]>;
@@ -97,7 +105,9 @@ export interface ChessTx {
   listExpiredRooms(now: Date, limit: number): Promise<ChessRoomRecord[]>;
 
   getTicket(id: string): Promise<ChessTicketRecord | null>;
-  insertTicket(ticket: ChessTicketRecord): Promise<void>;
+  /** Inserts the ticket; `false` (nothing stored) when its idempotency key already exists for the player. */
+  insertTicket(ticket: ChessTicketRecord): Promise<boolean>;
+  findTicketByIdempotencyKey(uid: string, key: string): Promise<ChessTicketRecord | null>;
   updateTicket(id: string, patch: ChessTicketPatch, now: Date): Promise<void>;
   /** Waiting tickets of a player. */
   listWaitingTicketsFor(uid: string): Promise<ChessTicketRecord[]>;
@@ -109,6 +119,15 @@ export interface ChessTx {
   ): Promise<ChessTicketRecord[]>;
   /** Every waiting ticket, oldest first (cron sweep). */
   listAllWaitingTickets(limit: number): Promise<ChessTicketRecord[]>;
+
+  // ---- match service (epic 33): written in the same transaction as the change -------------
+
+  /** Upserts the `match_deadlines` row of a match, ticket or room. */
+  scheduleDeadline(ref: DeadlineRef): Promise<void>;
+  /** Removes a deadline row (the subject needs the server no more). */
+  clearDeadline(key: DeadlineKey): Promise<void>;
+  /** Appends a lifecycle telemetry event; never fails the transaction. */
+  recordTelemetry(event: MatchTelemetryEvent): Promise<void>;
 
   // ---- memory training: Daily challenge --------------------------------
 

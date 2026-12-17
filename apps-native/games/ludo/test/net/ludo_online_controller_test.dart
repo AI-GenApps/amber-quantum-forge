@@ -135,7 +135,9 @@ Map<String, Object?> _matchStateWire({
   String matchId = 'match-1',
   List<Map<String, Object?>>? players,
   String status = 'active',
+  int? yourSeat,
 }) => {
+  'your_seat': ?yourSeat,
   'match_id': matchId,
   'environment': 'debug',
   'mode': 'classic',
@@ -328,6 +330,84 @@ void main() {
   });
 
   test(
+    'joinRoom finds the local seat by your_seat, not by the subject',
+    () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'POST rooms/ABC123/join': [
+          jsonResponse({
+            'room': _roomWire(status: 'matched', matchId: 'match-1'),
+            // The own-seat subject is deliberately not the signed-in uid: only
+            // `your_seat` says which seat is ours.
+            'match_state': _matchStateWire(
+              yourSeat: 1,
+              players: [
+                _player(seat: 0, subject: 'seat_0000000000000000'),
+                _player(
+                  seat: 1,
+                  subject: 'seat_1111111111111111',
+                  color: 'yellow',
+                ),
+              ],
+            ),
+            'idempotent': false,
+          }),
+        ],
+      });
+      final controller = _controller(transport);
+
+      final ready = await controller.joinRoom(roomCode: 'ABC123');
+      expect(ready.localSeat, 1);
+    },
+  );
+
+  test(
+    'joinRoom sends the profile name as display_name, and nothing when absent',
+    () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
+        'POST session': [jsonResponse(_sessionResponse())],
+        'POST rooms/ABC123/join': [
+          for (var i = 0; i < 2; i++)
+            jsonResponse({
+              'room': _roomWire(status: 'matched', matchId: 'match-1'),
+              'match_state': _matchStateWire(),
+              'idempotent': false,
+            }),
+        ],
+        'POST rooms': [
+          jsonResponse({
+            'room': _roomWire(status: 'waiting'),
+            'invite_link': 'w3dev-ludo://room/ABC123',
+            'idempotent': false,
+          }),
+        ],
+      });
+      final controller = _controller(transport);
+
+      await controller.joinRoom(roomCode: 'ABC123', profileName: 'Asha');
+      await controller.joinRoom(roomCode: 'ABC123');
+      await controller.createRoom(
+        mode: LudoMode.classic,
+        seatTarget: 2,
+        profileName: 'Asha',
+      );
+      final joinBodies = [
+        for (final request in transport.requests)
+          if (request.$1 == 'POST rooms/ABC123/join') request.$2,
+      ];
+      expect(joinBodies.first, containsPair('display_name', 'Asha'));
+      expect(joinBodies.last, isNot(contains('display_name')));
+      final createRequest = transport.requests.firstWhere(
+        (request) => request.$1 == 'POST rooms',
+      );
+      final createBody = createRequest.$2;
+      expect(createBody, containsPair('display_name', 'Asha'));
+    },
+  );
+
+  test(
     'awaitRoomFilled polls until matched, then fetches match state',
     () async {
       final transport = QueueLudoTransport({
@@ -388,7 +468,7 @@ void main() {
     expect(names, isNot(contains('ludo_bot_fill_triggered')));
   });
 
-  test('startMatchmaking records ludo_bot_fill_triggered when a bot seat is present', () async {
+  test('startMatchmaking records no client-side bot fill: the server reports bot_filled', () async {
     final sink = MemoryTelemetrySink();
     final transport = QueueLudoTransport({
       'POST api/auth/exchange': [jsonResponse(_exchangeResponse())],
@@ -411,7 +491,7 @@ void main() {
               _player(seat: 0, subject: 'uid-1', color: 'red'),
               _player(
                 seat: 1,
-                subject: 'bot:11111111-1111-1111-1111-111111111111',
+                subject: 'seat_1111111111111111',
                 color: 'yellow',
               ),
             ],
@@ -427,10 +507,12 @@ void main() {
     );
     await wait.result;
 
-    final botFillEvent = sink.events.firstWhere(
-      (e) => e.name == 'ludo_bot_fill_triggered',
+    // The seat is opaque to the client, which cannot tell a bot from a
+    // human; bot fills are counted by the server's own telemetry.
+    expect(
+      sink.events.map((e) => e.name),
+      isNot(contains('ludo_bot_fill_triggered')),
     );
-    expect(botFillEvent.fields['score'], 1);
   });
 
   test('cancelling a matchmaking search sends the cancel gateway call and leaves no orphaned ticket', () async {

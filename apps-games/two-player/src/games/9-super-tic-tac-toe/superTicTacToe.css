@@ -1,0 +1,43 @@
+/* Super Tic Tac Toe: ink tiles, teal bars between boards, a coral cross, a blue ring, a butter frame. */
+.sttt { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
+.sttt__status { position: absolute; left: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--wg-font-display); font-size: 0.95rem; line-height: 1; }
+.sttt__chip { width: 14px; height: 14px; border-radius: 50%; background: var(--duo-red, #ff6b57); flex: none; }
+.sttt--p2 .sttt__chip { background: var(--duo-blue, #4f9dff); }
+.sttt__name { font-weight: 700; }
+.sttt__say { color: var(--wg-color-text-muted, #a9abcb); }
+.sttt[data-enabled="true"] .sttt__say { color: var(--duo-butter, #ffd166); font-weight: 700; }
+.sttt-board { position: absolute; display: block; overflow: visible; touch-action: none; transition: opacity 160ms; }
+.sttt--waiting .sttt-board { opacity: 0.66; }
+.sttt-bar { fill: #2ec4b6; fill-opacity: 0.85; }
+.sttt-tile { fill: #23264a; }
+.sttt-rule { stroke: #3d4378; stroke-width: 1.5; stroke-linecap: round; fill: none; }
+.sttt-small { transition: opacity 160ms; }
+.sttt-small--dim { opacity: 0.5; }
+.sttt-won { fill-opacity: 0.2; }
+.sttt-won--p1 { fill: #ff6b57; }
+.sttt-won--p2 { fill: #4f9dff; }
+.sttt-flat { fill: #565a88; fill-opacity: 0.55; }
+.sttt-frame__outer { fill: none; stroke: #ffd166; stroke-width: 3.5; }
+.sttt-frame__inner { fill: none; stroke-width: 2; stroke-opacity: 0.9; }
+.sttt-frame:not(.sttt-frame--forced) .sttt-frame__outer { stroke-width: 2; stroke-opacity: 0.55; }
+.sttt-frame:not(.sttt-frame--forced) .sttt-frame__inner { stroke-opacity: 0; }
+.sttt-mark { pointer-events: none; }
+.sttt-mark--new { transform-box: fill-box; transform-origin: center; animation: sttt-pop 220ms ease-out; }
+.sttt-big { transform-box: fill-box; transform-origin: center; animation: sttt-pop 280ms ease-out; }
+.sttt-sweep { stroke: #2ec4b6; stroke-opacity: 0.85; stroke-linecap: round; pointer-events: none; animation: sttt-sweep 520ms ease-out; }
+.sttt-aim { fill: #ffd166; fill-opacity: 0.25; stroke: #ffd166; stroke-width: 2; }
+.sttt-aim--blocked { fill: #ff6b57; fill-opacity: 0.12; stroke: #ff6b57; stroke-opacity: 0.6; stroke-dasharray: 3 3; }
+.sttt-callout { position: absolute; pointer-events: none; z-index: 3; filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45)); }
+.sttt-callout__bubble { fill: #14162b; fill-opacity: 0.94; stroke: #ffd166; stroke-width: 2; }
+.sttt-callout--blocked .sttt-callout__bubble { stroke: #6e72a3; }
+.sttt-callout__text { fill: #f4f1fa; font: 700 12px var(--wg-font-display, system-ui); }
+.sttt-callout--blocked .sttt-callout__text { fill: #a9abcb; }
+.sttt__sr { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.sttt__sr button { width: 1px; height: 1px; padding: 0; border: 0; }
+.sttt--still .sttt-mark--new, .sttt--still .sttt-big, .sttt--still .sttt-sweep { animation: none; }
+@keyframes sttt-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes sttt-sweep { from { stroke-opacity: 0; } to { stroke-opacity: 0.85; } }
+@media (prefers-reduced-motion: reduce) {
+  .sttt-mark--new, .sttt-big, .sttt-sweep { animation: none; }
+  .sttt-board, .sttt-small { transition: none; }
+}

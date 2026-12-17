@@ -31,6 +31,7 @@ export function BootScreen() {
       setFraction(1);
       const done = env.services.progression.current().onboardingDone;
       env.router.reset(done ? "home" : "onboarding");
+      void env.playgama?.markGameReady();
     };
     void run();
     return () => {

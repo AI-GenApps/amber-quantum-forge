@@ -5,7 +5,7 @@ import {
   isSafeCell,
 } from "../../../packages/api/src/games/ludo/engine";
 
-export const STRATEGIES = ["first", "random", "aggressive", "idle"] as const;
+const STRATEGIES = ["first", "random", "aggressive", "idle"] as const;
 export type Strategy = (typeof STRATEGIES)[number];
 
 export function parseStrategy(value: string): Strategy {

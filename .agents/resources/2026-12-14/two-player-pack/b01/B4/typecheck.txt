@@ -1,0 +1,16 @@
+@web-games/merge-trails:typecheck: $ tsc --noEmit
+@web-games/drop-fuse:typecheck: cache hit, replaying logs 3e50d0c05e279ef0
+@web-games/element-forge:typecheck: $ tsc --noEmit
+@web-games/hex-hive:typecheck: cache hit, replaying logs 082f5df5b383e9ec
+@web-games/drop-fuse:typecheck: $ tsc --noEmit
+@web-games/tide-tiles:typecheck: cache hit, replaying logs a5ec3410ca4a18a2
+@web-games/hex-hive:typecheck: $ tsc --noEmit
+@web-games/tide-tiles:typecheck: $ tsc --noEmit
+@web-games/two-player:typecheck: cache miss, executing 7cba115dca199682
+@web-games/two-player:typecheck: $ tsc --noEmit
+
+ Tasks:    61 successful, 61 total
+Cached:    58 cached, 61 total
+  Time:    6.44s 
+
+exit 0

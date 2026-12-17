@@ -64,7 +64,7 @@ export const configSubtitle = (config: LastGameConfig): string => {
 };
 
 /** The clock a saved game runs with (the live clock wins over the setting it started with). */
-export const savedGameClock = (game: GameInProgress): TimeSetting =>
+const savedGameClock = (game: GameInProgress): TimeSetting =>
   game.clock === null ? (game.timeSetting ?? null) : clockSetting(game.clock);
 
 /** The full move the next ply belongs to: 0 plies is move 1, 27 plies is move 14. */

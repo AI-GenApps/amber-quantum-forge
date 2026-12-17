@@ -1,0 +1,58 @@
+##### src/kits/aim
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player-core
+      Coverage enabled with v8
+ Test Files  5 passed (5)
+      Tests  45 passed (45)
+   Start at  09:42:26
+   Duration  290ms (tests 31%, import 29%, worker 21%, transform 19%)
+ % Coverage report from v8
+=============================== Coverage summary ===============================
+Statements   : 100% ( 167/167 )
+Branches     : 99.09% ( 110/111 )
+Functions    : 100% ( 36/36 )
+Lines        : 100% ( 141/141 )
+================================================================================
+---------------|---------|----------|---------|---------|-------------------
+File           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+---------------|---------|----------|---------|---------|-------------------
+All files      |     100 |    99.09 |     100 |     100 |                   
+ trajectory.ts |     100 |    97.22 |     100 |     100 | 68                
+---------------|---------|----------|---------|---------|-------------------
+##### src/kits/reaction
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player-core
+      Coverage enabled with v8
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  09:42:27
+   Duration  288ms (transform 42%, import 29%, worker 17%, tests 12%)
+ % Coverage report from v8
+=============================== Coverage summary ===============================
+Statements   : 100% ( 85/85 )
+Branches     : 100% ( 50/50 )
+Functions    : 100% ( 23/23 )
+Lines        : 100% ( 72/72 )
+================================================================================
+No files with missing coverage.
+4 files fully covered.
+1 empty file skipped.
+##### src/harness
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player-core
+      Coverage enabled with v8
+ Test Files  2 passed (2)
+      Tests  19 passed (19)
+   Start at  09:42:28
+   Duration  278ms (transform 35%, import 33%, tests 19%, worker 13%)
+ % Coverage report from v8
+=============================== Coverage summary ===============================
+Statements   : 97.76% ( 131/134 )
+Branches     : 92.77% ( 77/83 )
+Functions    : 100% ( 21/21 )
+Lines        : 100% ( 111/111 )
+================================================================================
+---------------|---------|----------|---------|---------|-------------------
+File           | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+---------------|---------|----------|---------|---------|-------------------
+All files      |   97.76 |    92.77 |     100 |     100 |                   
+ bot-vs-bot.ts |   99.03 |    94.36 |     100 |     100 | 86,96,148,177     
+ rules.ts      |   93.33 |    83.33 |     100 |     100 | 72-73             
+---------------|---------|----------|---------|---------|-------------------

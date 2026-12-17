@@ -1,0 +1,23 @@
+MATRIX
+24-court-hop L1v1: 50/50 finished, p1 29 p2 21 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2645 steps
+24-court-hop L2v2: 50/50 finished, p1 29 p2 21 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3143 steps
+24-court-hop L3v3: 50/50 finished, p1 27 p2 23 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4554 steps
+24-court-hop L3v1: 50/50 finished, p1 48 p2 2 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2544 steps
+24-court-hop L1v3: 50/50 finished, p1 5 p2 45 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2822 steps
+24-court-hop L3v2: 50/50 finished, p1 37 p2 13 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3465 steps
+24-court-hop L2v1: 50/50 finished, p1 42 p2 8 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2652 steps
+88-spike-grid L1v1: 50/50 finished, p1 22 p2 23 draws 5, timeouts 0, errors 0, mean 4.4 rounds / 7613 steps
+88-spike-grid L2v2: 50/50 finished, p1 20 p2 18 draws 12, timeouts 0, errors 0, mean 5.0 rounds / 16886 steps
+88-spike-grid L3v3: 50/50 finished, p1 4 p2 0 draws 46, timeouts 0, errors 0, mean 5.0 rounds / 19352 steps
+88-spike-grid L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 3.9 rounds / 9288 steps
+88-spike-grid L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 4.0 rounds / 9916 steps
+88-spike-grid L3v2: 50/50 finished, p1 31 p2 6 draws 13, timeouts 0, errors 0, mean 5.0 rounds / 17737 steps
+88-spike-grid L2v1: 50/50 finished, p1 49 p2 0 draws 1, timeouts 0, errors 0, mean 3.9 rounds / 9017 steps
+107-star-catcher L1v1: 50/50 finished, p1 21 p2 29 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2607 steps
+107-star-catcher L2v2: 50/50 finished, p1 22 p2 28 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1852 steps
+107-star-catcher L3v3: 50/50 finished, p1 22 p2 28 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1695 steps
+107-star-catcher L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1333 steps
+107-star-catcher L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1331 steps
+107-star-catcher L3v2: 50/50 finished, p1 47 p2 3 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1370 steps
+107-star-catcher L2v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1682 steps
+
