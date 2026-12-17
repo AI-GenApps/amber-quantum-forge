@@ -2,7 +2,16 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { APP_DIR, BUDGETS, buildChunks, EVIDENCE_DIR, rel, sizeOf, walk } from "./paths";
+import {
+  APP_DIR,
+  BUDGETS,
+  buildChunks,
+  EVIDENCE_DIR,
+  rel,
+  sizeOf,
+  WRITE_EVIDENCE,
+  walk,
+} from "./paths";
 
 const ART_EXT = /\.(webp|png|jpe?g|avif|svg)$/i;
 const AUDIO_EXT = /\.(mp3|ogg|wav|m4a|opus)$/i;
@@ -12,7 +21,7 @@ function total(paths: string[]): number {
 }
 
 describe("size budgets", () => {
-  it("stays inside the JS, art, audio and font budgets and writes budgets.json", async () => {
+  it("stays inside the JS, art, audio and font budgets and, with WRITE_EVIDENCE=1, writes budgets.json", async () => {
     const chunks = await buildChunks();
     const js = chunks
       .map((chunk) => ({
@@ -41,8 +50,13 @@ describe("size budgets", () => {
       },
       fonts: fonts.map((p) => ({ file: rel(p), bytes: sizeOf(p) })),
     };
-    mkdirSync(join(EVIDENCE_DIR, "08"), { recursive: true });
-    writeFileSync(join(EVIDENCE_DIR, "08", "budgets.json"), `${JSON.stringify(report, null, 2)}\n`);
+    if (WRITE_EVIDENCE) {
+      mkdirSync(join(EVIDENCE_DIR, "08"), { recursive: true });
+      writeFileSync(
+        join(EVIDENCE_DIR, "08", "budgets.json"),
+        `${JSON.stringify(report, null, 2)}\n`,
+      );
+    }
 
     const kb = (n: number): string => `${(n / 1024).toFixed(1)} KB`;
     const rows: string[][] = [
