@@ -138,6 +138,8 @@ describe("HTTP flow", () => {
 
     const events = await call("alice", "GET", `/matches/${id}/events?afterSeq=1`);
     expect(events.json.events.map((e: { seq: number }) => e.seq)).toEqual([2]);
+    // Polling hears the same events as the sockets, without who made them.
+    expect(events.json.events[0]).toMatchObject({ actorUid: null, clientId: null });
 
     const chat = await call("bob", "POST", `/matches/${id}/chat`, { phrase: "good_luck" });
     expect(chat.status).toBe(200);

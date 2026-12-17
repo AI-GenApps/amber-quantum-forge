@@ -69,6 +69,9 @@ describe("socket session on one instance", () => {
     const lastClock = bob.socket.of("clock").at(-1);
     expect(lastClock).toMatchObject({ turn: "black", running: false });
     expect(eventSeqs(alice.socket)).toEqual([2]);
+    // Neither seat learns the other's uid, and a human move carries no `clientId` tell.
+    expect(moveEvent).toMatchObject({ actorUid: null, clientId: null });
+    expect(JSON.stringify(bob.socket.of("event"))).not.toMatch(/"alice"|"bob"/);
   });
 
   it("answers errors with the shared codes and the current match on a stale seq", async () => {

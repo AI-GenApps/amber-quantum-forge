@@ -216,7 +216,8 @@ describe("DELETE /account", () => {
     expect(dump).not.toContain("alice");
     expect(dump).not.toContain("Alice");
     expect(events[0].payload.white).toMatchObject({ nickname: DELETED_PLAYER_NICKNAME });
-    expect(events.find((e) => e.type === "move").actorUid).toBe(seen.white.uid);
+    // Events no longer say who acted (uids leave the wire; see public-event.ts).
+    expect(events.find((e) => e.type === "move").actorUid).toBeNull();
 
     // Nothing in the store still names alice.
     expect(

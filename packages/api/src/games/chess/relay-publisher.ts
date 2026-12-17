@@ -6,21 +6,10 @@ import type { MatchTransport } from "@repo/match-core";
 import { NullTransport, sharedMatchTransport } from "../match/transport";
 import type { ChessMatchEvent } from "./contracts";
 import { CHESS_GAME_ID } from "./deadlines";
+import { publicEvent } from "./public-event";
 import { chessRealtimePublisher } from "./publish";
 import type { ChessEventPublisher } from "./publisher";
 import { eventToFrame } from "./realtime/protocol";
-
-/** Drops every `uid` key from a seat object (`{ uid, nickname, rating }` becomes `{ nickname, rating }`). */
-function withoutUid(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(withoutUid);
-  if (value === null || typeof value !== "object") return value;
-  const out: Record<string, unknown> = {};
-  for (const [key, inner] of Object.entries(value)) {
-    if (key === "uid" || key.endsWith("Uid")) continue;
-    out[key] = withoutUid(inner);
-  }
-  return out;
-}
 
 /**
  * The event as the relay carries it: the realtime event frame with no Firebase uid anywhere. A
@@ -32,13 +21,7 @@ function withoutUid(value: unknown): unknown {
  * its own echo by `payload.color`, `ply` and `uci`, and knows its own colour.
  */
 export function relayEventFrame(event: ChessMatchEvent) {
-  const frame = eventToFrame(event, false);
-  return {
-    ...frame,
-    actorUid: null,
-    clientId: null,
-    payload: withoutUid(frame.payload) as typeof frame.payload,
-  };
+  return eventToFrame(publicEvent(event), false);
 }
 
 export class ChessRelayPublisher implements ChessEventPublisher {

@@ -5,6 +5,7 @@ import { accountKindFor, type ChessIdentityRemover, removeChessIdentity } from "
 import type { ChessAccountWire } from "./contracts";
 import { DrizzleChessStore } from "./drizzle-store";
 import { ChessError } from "./errors";
+import { publicEvent } from "./public-event";
 import type { ChessEventPublisher } from "./publisher";
 import { chessEventPublisher } from "./relay-publisher";
 import { ChessService } from "./service";
@@ -207,7 +208,7 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
     }
     const id = parseId(c.req.param("id"), "match id");
     const events = await service.getEvents(uidOf(c), id, afterSeq, limit);
-    return c.json({ events });
+    return c.json({ events: events.map(publicEvent) });
   });
 
   routes.post("/matches/:id/move", async (c) => {
