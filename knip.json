@@ -578,6 +578,7 @@
   ],
   "ignoreIssues": {
     ".agents/resources/**": ["files"],
+    ".agents/games/*/store/*.ts": ["files"],
     ".agents/skills/expo-cicd-workflows/scripts/fetch.js": ["files"],
     ".agents/skills/expo-cicd-workflows/scripts/validate.js": ["files"],
     ".claude/skills/**/references/assets/*.js": ["files"],

@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 /** Store name; keep in step with `GAME_TITLE` in apps-games/crowd-cannon/src/brand.ts. */
 export const GLIMMERHORN_APP_NAME = "Glimmerhorn";
 export const GLIMMERHORN_PACKAGE = "com.zyberstudio.games.glimmerhorn";
-export const GLIMMERHORN_DEVELOPER = "W3 Dev Private Limited";
+export const GLIMMERHORN_DEVELOPER = "ZyberStudio";
+/** The one place the public contact address lives for every Glimmerhorn page (open question: confirm it receives mail). */
 const GLIMMERHORN_SUPPORT_EMAIL = "support@games.w3dev.app";
 
 export function LegalPage({

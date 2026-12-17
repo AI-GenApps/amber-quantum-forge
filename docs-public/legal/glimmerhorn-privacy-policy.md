@@ -6,7 +6,7 @@ title: Glimmerhorn Privacy Policy
 
 **Last updated: 2026-12-16**
 
-Glimmerhorn (package name `com.zyberstudio.games.glimmerhorn`), by W3 Dev Private Limited, is a free lane-defence
+Glimmerhorn (package name `com.zyberstudio.games.glimmerhorn`), by ZyberStudio, is a free lane-defence
 game for iPhone, Android and web browsers. The whole game, including all 60 levels, upgrades, the Lantern Isle and
 the daily challenge, works completely offline. Going online is optional and adds a cloud copy of your progress and
 a daily leaderboard. This page explains what the game does, and does not, do with your data.
@@ -91,7 +91,7 @@ your account id, email address or name from your sign-in.
 You can delete your online data yourself, as a guest or with a saved profile: open Settings, then Account, choose
 **Delete account** and confirm twice. This deletes your display name, your cloud save and every daily result (and so
 your leaderboard entries) right away. A guest sign-in is also removed from Firebase Authentication. An Apple or
-Google sign-in is kept, because it is shared with other W3 Dev games; email support@games.w3dev.app if you also want
+Google sign-in is kept, because it is shared with other ZyberStudio games; email support@games.w3dev.app if you also want
 that sign-in removed. Your progress stays on your device unless you choose to erase it too. Uninstalling the app
 does not by itself delete server records, so delete your account first if you want it gone. Exactly what is deleted
 and kept is described at https://mobile-games-backend.vercel.app/glimmerhorn/delete-account.
@@ -111,4 +111,4 @@ we will update this page and the date above before that version is released.
 
 ## Contact
 
-W3 Dev Private Limited · support@games.w3dev.app
+ZyberStudio · support@games.w3dev.app
