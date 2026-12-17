@@ -1,6 +1,7 @@
 import { Card, Screen } from "@web-games/kit";
 import { ScreenHeader } from "../components/ScreenHeader";
-import { CONTROLS, LESSONS } from "../copy/text";
+import { controlRows, LESSONS } from "../copy/text";
+import { isTouchOnly } from "./touchOnly";
 
 export function HowToScreen() {
   return (
@@ -16,7 +17,7 @@ export function HowToScreen() {
         </div>
         <Card title="Controls">
           <dl class="cc-controls">
-            {CONTROLS.map(([keys, what]) => (
+            {controlRows(isTouchOnly()).map(([keys, what]) => (
               <div key={keys}>
                 <dt>{keys}</dt>
                 <dd>{what}</dd>

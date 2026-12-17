@@ -6,6 +6,7 @@ import type { Announcer } from "../a11y/announcer";
 import type { MountArena } from "../arena/types";
 import type { TestHook } from "../dev/testHook";
 import type { Feedback } from "../feedback/feedback";
+import type { Portal } from "../portal";
 import type { Services } from "../save/services";
 import type { Routes } from "./routes";
 
@@ -27,6 +28,8 @@ export interface AppEnv {
   readonly frames: FrameScheduler;
   /** System "reduce motion" preference. */
   readonly systemReducedMotion: () => boolean;
+  /** Present only in a portal build: the web portal's SDK adapter. */
+  readonly portal?: Portal;
   /** Present only in tests and dev builds: lets a script read and drive the running battle. */
   readonly hook?: TestHook;
   /** True in dev builds and with `?perf=1`: shows the frame-time overlay. */

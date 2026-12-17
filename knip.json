@@ -2,7 +2,7 @@
   "$schema": "./node_modules/knip/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["scripts/**/*.test.ts"],
+      "entry": ["scripts/**/*.test.ts", "scripts/portals/package.ts"],
       "ignore": ["scripts/games/playgama-vite.d.mts"]
     },
     "apps-games/city-drive": {
@@ -449,6 +449,7 @@
         "playwright.config.ts",
         "e2e/**",
         "scripts/**",
+        "src/portal/e2e/*.ts",
         "test/**"
       ],
       "project": ["src/**", "e2e/**", "scripts/**", "test/**"],

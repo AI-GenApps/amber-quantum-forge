@@ -1,5 +1,6 @@
 import type { BuildingId, TrackId } from "@web-games/crowd-cannon-core";
 import { plural } from "@web-games/kit";
+import { ESCAPE_ENABLED } from "../portal/flag";
 
 /** Player-facing words for the rules; the numbers live in the core (`economy.ts`, `loadout.ts`). */
 
@@ -109,13 +110,24 @@ export const LESSONS: readonly Lesson[] = [
   },
 ];
 
-export const CONTROLS: readonly (readonly [string, string])[] = [
-  ["Drag, or move the mouse", "Slide the horn"],
-  ["Left and right arrows, A and D", "Slide the horn"],
-  ["Space, Enter or the champion button", "Call your champion"],
-  ["S, Q or the swap button", "Swap the lantern light"],
-  ["Escape or P", "Pause"],
-];
+/**
+ * The controls list. A touch-only device has no keyboard, so its list leaves out the key rows and the
+ * key names: the player drags and taps the two buttons.
+ */
+export const controlRows = (touchOnly: boolean): readonly (readonly [string, string])[] =>
+  touchOnly
+    ? [
+        ["Drag", "Slide the horn"],
+        ["The champion button", "Call your champion"],
+        ["The swap button", "Swap the lantern light"],
+      ]
+    : [
+        ["Drag, or move the mouse", "Slide the horn"],
+        ["Left and right arrows, A and D", "Slide the horn"],
+        ["Space, Enter or the champion button", "Call your champion"],
+        ["S, Q or the swap button", "Swap the lantern light"],
+        [ESCAPE_ENABLED ? "Escape or P" : "P", "Pause"],
+      ];
 
 export const CREDITS: readonly string[] = [
   "Design, code and sound: built for this game with the shared web games kit.",

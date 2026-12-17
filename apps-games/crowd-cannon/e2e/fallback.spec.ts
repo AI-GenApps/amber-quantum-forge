@@ -38,6 +38,7 @@ test("the battle pauses when the page loses focus (kit lifecycle)", async ({ pag
     document.dispatchEvent(new Event("visibilitychange"));
   });
   await expect(page.getByRole("button", { name: "Resume" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Leave level" })).toBeVisible();
   const frozen = (await summary(page))?.tick ?? 0;
   await page.waitForTimeout(700);
   expect((await summary(page))?.tick).toBe(frozen);

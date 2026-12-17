@@ -118,6 +118,8 @@ export function App({ env, entry }: AppProps) {
   useEffect(() => {
     let live = true;
     void (async () => {
+      env.portal?.loading();
+      if (env.portal) await env.portal.init();
       await env.services.start();
       await env.feedback.preload();
       if (!live) return;
@@ -131,6 +133,10 @@ export function App({ env, entry }: AppProps) {
       live = false;
     };
   }, [env, entry]);
+  // The first screen is up and takes input: tell the portal the game is ready.
+  useEffect(() => {
+    if (ready) env.portal?.ready();
+  }, [env, ready]);
   return (
     <AppContext.Provider value={env}>
       {ready ? <Shell env={env} /> : <BootScreen />}

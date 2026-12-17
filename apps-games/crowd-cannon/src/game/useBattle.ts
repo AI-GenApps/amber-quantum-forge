@@ -16,6 +16,7 @@ import { PerfMeter } from "../dev/perf";
 import { keepStressing } from "../dev/stress";
 import { soundsOfEvents } from "../feedback/feedback";
 import { reportFinished } from "../online";
+import type { BattlePhase } from "../portal";
 import { finishDaily, markOnboarded, winLevel } from "../save/actions";
 import { type CoachState, coachHint } from "./coach";
 import { type HudState, hudOf, nextHud } from "./hud";
@@ -96,6 +97,25 @@ export const useBattle = (request: BattleRequest): BattleSession => {
     setPaused(false);
     setLaunch(prepareBattle(request, services.profile.get().progress, services.today()));
   }, [request, services]);
+
+  // A portal build tells its portal when play starts, pauses, ends or is abandoned (CrazyGames' gameplay
+  // start and stop, Playgama's level messages). `launch` changes with every new run.
+  const phase: BattlePhase | null = outcome
+    ? outcome.won
+      ? "won"
+      : "lost"
+    : handle
+      ? paused
+        ? "paused"
+        : "playing"
+      : null;
+  const portalLevel = launch.mode === "level" ? launch.levelId : null;
+  useEffect(() => {
+    if (phase) env.portal?.battle(phase, { level: portalLevel, run: launch });
+  }, [env, phase, portalLevel, launch]);
+  const launchRef = useRef(launch);
+  launchRef.current = launch;
+  useEffect(() => () => env.portal?.battle("left", { level: null, run: launchRef.current }), [env]);
 
   // The scored daily try begins with the battle, so leaving early still uses it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: runs once for the first launch only
