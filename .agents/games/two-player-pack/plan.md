@@ -28,7 +28,7 @@ Arch: GT grid-turn, CD card/dice-turn, RP real-time physics, RT reaction/tap rac
 | 21 | Gravity Run | Flip Runner | RP | M | E | 6 | Tap flips gravity while auto-running; don't fall (?) |
 | 23 | Darts | Dart Board | AS | M | M | 7 | 301 down, exact finish |
 | 24 | Tennis | Court Hop | RP | M | M | 8 | Tap to jump and hit; centre hits are fast |
-| 25 | Cannon Duel | Cannon Duel | AS | M | M | 1 | Timing-bar aim plus wind; first to 3 hits |
+| 25 | Cannon Duel | Cliff Cannons | AS | M | M | 1 | Timing-bar aim plus wind; first to 3 hits |
 | 26 | Backgammon | Backgammon | CD | L | H | 3 | Standard rules, bar, hit, bear-off |
 | 27 | Soccer Pool | Flick Soccer | AS | L | M | 10 | Turn-based flick of discs at a ball into a goal |
 | 29 | Spin War | Spinner Bowl | RP | M | E | 8 | Steer a spinner, knock the rival out of a bowl; 4 points |

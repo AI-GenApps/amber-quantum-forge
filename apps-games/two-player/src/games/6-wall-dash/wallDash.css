@@ -1,0 +1,57 @@
+/* Wall Dash: ink plate, rounded teal-edged tiles, round pegs, butter bevelled walls. */
+.wd { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
+.wd-board { position: absolute; left: 0; top: 0; display: block; touch-action: none; transition: opacity 160ms; }
+.wd--waiting .wd-board { opacity: 0.66; }
+.wd--still .wd-board { transition: none; }
+.wd__status { position: absolute; left: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--wg-font-display); font-size: 0.95rem; line-height: 1; }
+.wd__status--notice .wd__say { color: var(--duo-butter, #ffd166); font-weight: 700; }
+.wd__chip { width: 12px; height: 12px; border-radius: 50%; background: var(--duo-red, #ff6b57); }
+.wd--p2 .wd__chip { background: var(--duo-blue, #4f9dff); }
+.wd__name { font-weight: 700; }
+.wd__say { color: var(--wg-color-text-muted, #a9abcb); }
+.wd-plate { fill: #0d0f22; stroke: #2a7f86; stroke-width: 2; }
+.wd-cell { fill: #1f2a4d; stroke: #2ec4b6; stroke-opacity: 0.55; stroke-width: 1.5; }
+.wd-goal { fill: rgba(255, 209, 102, 0.18); }
+.wd-goal__stripe { fill: rgba(255, 209, 102, 0.34); }
+.wd-home--p1 { fill: rgba(255, 107, 87, 0.16); }
+.wd-home--p2 { fill: rgba(79, 157, 255, 0.16); }
+.wd-step__ring { fill: rgba(255, 209, 102, 0.16); stroke: var(--duo-butter, #ffd166); stroke-width: 3; }
+.wd-step__tap { fill: transparent; cursor: pointer; outline: none; }
+.wd-step__tap:focus-visible { stroke: var(--wg-color-focus, #ffd166); stroke-width: 3; }
+.wd-wall__body { fill: var(--duo-butter, #ffd166); stroke: #b78a22; stroke-width: 1; }
+.wd-wall__sheen { fill: #fff4cf; opacity: 0.75; pointer-events: none; }
+.wd-wall--p1 .wd-wall__body { stroke: #c9442f; stroke-width: 1.5; }
+.wd-wall--p2 .wd-wall__body { stroke: #2c6fc4; stroke-width: 1.5; }
+.wd-wall--new { animation: wd-slide 340ms cubic-bezier(0.3, 1.5, 0.5, 1); transform-box: fill-box; transform-origin: 50% 50%; }
+.wd-ghost { fill: var(--duo-butter, #ffd166); fill-opacity: 0.7; stroke: var(--duo-paper, #f4f1fa); stroke-width: 1.5; pointer-events: none; }
+.wd-ghost--bad { fill: var(--duo-red, #ff6b57); fill-opacity: 0.75; }
+.wd-pawn { transition: transform 200ms cubic-bezier(0.3, 0.9, 0.4, 1); pointer-events: none; }
+.wd--still .wd-pawn { transition: none; }
+.wd-pawn__shadow { fill: rgba(0, 0, 0, 0.4); }
+.wd-pawn--p1 .wd-pawn__body { fill: var(--duo-red, #ff6b57); stroke: #c9442f; }
+.wd-pawn--p2 .wd-pawn__body { fill: var(--duo-blue, #4f9dff); stroke: #2c6fc4; }
+.wd-pawn--p1 .wd-pawn__top { fill: #ff9a8a; stroke: #c9442f; }
+.wd-pawn--p2 .wd-pawn__top { fill: #9cc8ff; stroke: #2c6fc4; }
+.wd-pawn__body, .wd-pawn__top { stroke-width: 2; stroke-linejoin: round; }
+.wd-tray { position: absolute; box-sizing: border-box; height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.wd-seg { display: flex; border: 2px solid var(--wg-color-border, #363a6b); border-radius: 14px; overflow: hidden; }
+.wd-seg__btn { box-sizing: border-box; min-width: 52px; min-height: 44px; padding: 0 9px; border: 0; background: var(--duo-ink-raised, #23264a); color: var(--duo-paper, #f4f1fa); font: inherit; font-size: 0.85rem; display: inline-flex; align-items: center; justify-content: center; gap: 5px; cursor: pointer; touch-action: manipulation; }
+.wd-seg__btn[aria-pressed="true"] { background: var(--duo-butter, #ffd166); color: var(--duo-ink, #14162b); font-weight: 700; }
+.wd-seg__btn:disabled { cursor: default; opacity: 0.5; }
+.wd-seg__btn:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: -3px; }
+.wd-glyph { display: inline-block; background: currentColor; border-radius: 2px; }
+.wd-glyph--flat { width: 14px; height: 4px; }
+.wd-glyph--upright { width: 4px; height: 14px; }
+.wd-pips { margin: 0; display: flex; align-items: center; gap: 3px; font-size: 0.75rem; color: var(--wg-color-text-muted, #a9abcb); }
+.wd-pips__label { margin-right: 3px; }
+.wd-pip { width: 5px; height: 18px; border-radius: 3px; border: 1.5px solid var(--duo-butter, #ffd166); box-sizing: border-box; }
+.wd-pip--full { background: var(--duo-butter, #ffd166); }
+@keyframes wd-slide {
+  0% { transform: scale(0.2, 1.8); opacity: 0; }
+  60% { transform: scale(1.15, 0.9); opacity: 1; }
+  100% { transform: scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wd-wall--new { animation: none; }
+  .wd-pawn { transition: none; }
+}

@@ -1,0 +1,7 @@
+ Test Files  2 passed (2)
+      Tests  39 passed (39)
+37-rock-paper-scissors/bot.ts            lines 100% branches 100% funcs 100%
+37-rock-paper-scissors/index.ts          lines 100% branches 100% funcs 100%
+37-rock-paper-scissors/rules.ts          lines 100% branches 100% funcs 100%
+37-rock-paper-scissors/state.ts          lines 100% branches 100% funcs 100%
+FOLDER lines 100.00% 91/91

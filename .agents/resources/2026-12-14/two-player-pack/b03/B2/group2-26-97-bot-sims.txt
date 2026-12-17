@@ -1,0 +1,12 @@
+26-backgammon L1v1: 50/50 finished, p1 28 p2 22 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 13814 steps 1737ms
+26-backgammon L2v2: 50/50 finished, p1 24 p2 26 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3410 steps 524ms
+26-backgammon L2v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 6298 steps 766ms
+26-backgammon L3v1: 6/6 finished, p1 6 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4615 steps 4968ms
+26-backgammon L1v3: 6/6 finished, p1 0 p2 6 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3226 steps 5883ms
+26-backgammon L3v3: 6/6 finished, p1 4 p2 2 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2293 steps 6778ms
+97-animal-quiz L1v1: 50/50 finished, p1 20 p2 30 draws 0, timeouts 0, errors 0, mean 2.4 rounds / 1461 steps 25ms
+97-animal-quiz L2v2: 50/50 finished, p1 31 p2 19 draws 0, timeouts 0, errors 0, mean 2.6 rounds / 1569 steps 20ms
+97-animal-quiz L2v1: 50/50 finished, p1 41 p2 9 draws 0, timeouts 0, errors 0, mean 2.4 rounds / 1512 steps 17ms
+97-animal-quiz L3v1: 50/50 finished, p1 44 p2 6 draws 0, timeouts 0, errors 0, mean 2.3 rounds / 1464 steps 77ms
+97-animal-quiz L1v3: 50/50 finished, p1 8 p2 42 draws 0, timeouts 0, errors 0, mean 2.5 rounds / 1247 steps 68ms
+97-animal-quiz L3v3: 50/50 finished, p1 34 p2 16 draws 0, timeouts 0, errors 0, mean 2.7 rounds / 1443 steps 136ms

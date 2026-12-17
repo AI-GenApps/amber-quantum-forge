@@ -1,0 +1,32 @@
+/* Brick Rally: a night-slate court with a faint grid, capsule paddles, bright balls, lilac and mauve bricks. */
+.rally { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #151a2e; }
+.rally__court { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.rally__outside { fill: #101424; }
+.rally-floor { fill: #1c2340; }
+.rally-grid { stroke: #2b3358; stroke-width: 0.3; opacity: 0.8; }
+.rally-middle { stroke: #3b4575; stroke-width: 0.6; stroke-dasharray: 1 3; stroke-linecap: round; }
+.rally-wall { fill: none; stroke: #4a5594; stroke-width: 1; }
+.rally-end { stroke-width: 1.2; stroke-linecap: round; opacity: 0.75; }
+.rally-paddle__body { stroke: #14162b; stroke-width: 0.4; }
+.rally-paddle__strip { fill: #f4f1fa; opacity: 0.5; }
+.rally-paddle--held .rally-paddle__strip { opacity: 0.9; }
+.rally-ball { fill: #f4f1fa; stroke: #b9bde8; stroke-width: 0.4; }
+.rally-ball--out { fill: none; stroke: #8f94c9; stroke-width: 0.5; stroke-dasharray: 1.2 1.2; opacity: 0.5; }
+.rally-ball__trail { fill: #cfd3ff; }
+.rally-ball__shine { fill: #fff; opacity: 0.8; }
+.rally-brick__body { stroke: #14162b; stroke-width: 0.5; }
+.rally-brick--lilac .rally-brick__body { fill: #b79df0; }
+.rally-brick--mauve .rally-brick__body { fill: #d58bc7; }
+.rally-brick--glass .rally-brick__body { fill: #8fc9e8; }
+.rally-brick__bevel { fill: #fff; opacity: 0.35; }
+.rally-brick__frame { fill: none; stroke: #e4f6ff; stroke-width: 0.5; opacity: 0.8; }
+.rally-brick__crack { fill: none; stroke: #1d3a52; stroke-width: 0.6; stroke-linecap: round; stroke-linejoin: round; }
+.rally__hud { position: absolute; left: 10px; right: 10px; top: 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.rally__score { display: inline-flex; align-items: center; gap: 4px; font-family: var(--wg-font-display); color: #f4f1fa; }
+.rally__score b { font-size: 1.1rem; min-width: 1.1em; text-align: center; }
+.rally__pip { display: block; width: 9px; height: 9px; border-radius: 50%; background: rgba(244, 241, 250, 0.25); }
+.rally__pip--full { background: #ff6b57; }
+.rally__pip--rival { background: #4f9dff; }
+.rally--p2 .rally__pip--full { background: #4f9dff; }
+.rally--p2 .rally__pip--rival { background: #ff6b57; }
+.rally__label { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(20, 22, 43, 0.8); pointer-events: none; }

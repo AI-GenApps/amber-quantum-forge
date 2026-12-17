@@ -1,0 +1,6 @@
+dist/assets/73-air-hockey-ftvL4Kf0.js            17.91 kB │ gzip:  7.38 kB
+dist/assets/catalog-9HdDj90U.js                  20.96 kB │ gzip:  8.58 kB
+dist/assets/index-DG56LJME.js                    38.99 kB │ gzip: 14.17 kB
+
+✓ built in 809ms
+build exit 0

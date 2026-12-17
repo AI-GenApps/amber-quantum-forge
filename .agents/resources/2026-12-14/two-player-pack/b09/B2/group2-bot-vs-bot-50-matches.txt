@@ -1,0 +1,15 @@
+Bot-vs-bot, 50 matches per level pair, through the match runner (seed 1).
+51-frog-flies L1v1: 50/50 finished, p1 25 p2 25 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1465 steps
+51-frog-flies L2v2: 50/50 finished, p1 26 p2 24 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1415 steps
+51-frog-flies L3v3: 50/50 finished, p1 26 p2 24 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1441 steps
+51-frog-flies L3v1: 50/50 finished, p1 48 p2 2 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1342 steps
+51-frog-flies L1v3: 50/50 finished, p1 1 p2 49 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1353 steps
+51-frog-flies L3v2: 50/50 finished, p1 40 p2 10 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1367 steps
+51-frog-flies L2v3: 50/50 finished, p1 8 p2 41 draws 1, timeouts 0, errors 0, mean 1.0 rounds / 1391 steps
+52-beetle-ball L1v1: 50/50 finished, p1 18 p2 32 draws 0, timeouts 0, errors 0, mean 4.1 rounds / 7556 steps
+52-beetle-ball L2v2: 50/50 finished, p1 27 p2 23 draws 0, timeouts 0, errors 0, mean 4.1 rounds / 3097 steps
+52-beetle-ball L3v3: 50/50 finished, p1 27 p2 16 draws 7, timeouts 0, errors 0, mean 4.3 rounds / 10965 steps
+52-beetle-ball L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 3.0 rounds / 3717 steps
+52-beetle-ball L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 3.0 rounds / 3549 steps
+52-beetle-ball L3v2: 50/50 finished, p1 38 p2 10 draws 2, timeouts 0, errors 0, mean 4.1 rounds / 7059 steps
+52-beetle-ball L2v3: 50/50 finished, p1 16 p2 34 draws 0, timeouts 0, errors 0, mean 3.9 rounds / 7301 steps

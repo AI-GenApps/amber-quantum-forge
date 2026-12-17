@@ -54,7 +54,7 @@ export const MUSIC_FILE = "calm-loop.mp3";
 export const MUSIC_BUS_VOLUME = 0.35;
 export const MUSIC_FADE_MS = 1200;
 
-const AUDIO_BASE = "/audio/";
+const AUDIO_BASE = `${import.meta.env.BASE_URL}audio/`;
 
 export function audioUrl(file: string): string {
   return `${AUDIO_BASE}${file}`;

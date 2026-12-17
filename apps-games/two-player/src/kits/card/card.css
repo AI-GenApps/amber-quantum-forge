@@ -1,0 +1,26 @@
+/* Card and dice kit: card faces, hand, dice tray, scoresheet. Colours come from the theme tokens. */
+.card-face { display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+.card-face--disabled { opacity: 0.45; }
+.card-rank { font: 700 22px system-ui, sans-serif; }
+.card-hand { display: flex; justify-content: center; list-style: none; margin: 0; padding: 0; }
+.card-hand__item { margin-left: calc(var(--card-w, 56px) * -0.28); transition: transform 120ms; }
+.card-hand__item:first-child { margin-left: 0; }
+.card-hand__item--up { transform: translateY(-10px); }
+.card-hand__button { padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; min-width: 44px; min-height: 44px; }
+.card-hand__button:disabled { cursor: not-allowed; }
+.card-hand__button:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: 2px; border-radius: 8px; }
+.die-face { display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+.dice-tray { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.dice-tray__dice { display: flex; gap: 8px; list-style: none; margin: 0; padding: 0; }
+.dice-tray__die { padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; min-width: 44px; min-height: 44px; }
+.dice-tray__die:disabled { cursor: default; }
+.dice-tray__die:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: 2px; border-radius: 12px; }
+.scoresheet { border-collapse: collapse; width: 100%; font-size: 15px; color: var(--wg-color-text, #f4f1fa); }
+.scoresheet th, .scoresheet td { padding: 4px 8px; border-bottom: 1px solid var(--wg-color-border, #363a6b); text-align: center; }
+.scoresheet tbody th, .scoresheet tfoot th { text-align: left; font-weight: 500; color: var(--wg-color-text-muted, #a9abcb); }
+.scoresheet__head--p1 { color: var(--duo-red, #ff6b57); }
+.scoresheet__head--p2 { color: var(--duo-blue, #4f9dff); }
+.scoresheet tfoot td, .scoresheet tfoot th { border-bottom: 0; font-weight: 700; }
+.scoresheet__pick { min-width: 44px; min-height: 36px; border: 2px dashed var(--duo-butter, #ffd166); border-radius: 10px; background: transparent; color: var(--duo-butter, #ffd166); font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.scoresheet__pick:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: 2px; }
+.scoresheet__empty { color: var(--wg-color-text-muted, #a9abcb); }

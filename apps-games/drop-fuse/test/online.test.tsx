@@ -208,6 +208,30 @@ describe("cloud save", () => {
   });
 });
 
+describe("a reset from Settings (#54)", () => {
+  it("keeps the cloud copy and restores it when the reset save is level with the cloud", async () => {
+    const test = createTestEnv({ online: "cloud" });
+    // A best score with no game finished: the same progress number (0) as an empty save.
+    mounted = await mountHome(test);
+    await waitFor(() => test.env.online.sync.state.get().status === "synced");
+    test.env.services.profile.update((p) => ({ ...p, save: { ...p.save, bestScore: 5000 } }));
+    await test.env.online.resume();
+    const cloud = (): Save => test.cloud.player("guest-1").save?.payload as Save;
+    await waitFor(() => (cloud()?.bestScore === 5000 ? true : null));
+    const puts = test.cloud.callsTo("PUT", paths.save).length;
+
+    await openSettings(mounted.container);
+    await click(byText(mounted.container, "button", "Reset progress"));
+    await click(byText(mounted.container, '[role="dialog"] button', "Yes"));
+    await flush(6);
+    expect(test.env.services.profile.get().save.bestScore).toBe(0);
+    await test.env.online.resume();
+    await waitFor(() => (test.env.services.profile.get().save.bestScore === 5000 ? true : null));
+    expect(cloud().bestScore).toBe(5000);
+    expect(test.cloud.callsTo("PUT", paths.save)).toHaveLength(puts);
+  });
+});
+
 describe("daily leaderboard", () => {
   it("submits the finished board with the core move encoding and shows the board", async () => {
     const test = createTestEnv({ online: "cloud" });

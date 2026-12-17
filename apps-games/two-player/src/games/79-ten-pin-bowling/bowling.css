@@ -1,0 +1,59 @@
+/* Ten Pin Bowling (79): a timber lane seen from above, dark rounded gutters, cream pins with coral bands. */
+.bw-seat { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.bw-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.bw-backdrop { fill: #1d2040; }
+.bw-lane { transition: opacity 160ms linear; }
+.bw-lane--dim { opacity: 0.6; }
+.bw-gutter { fill: #4a2f1d; stroke: #2b1a10; stroke-width: 1; }
+.bw-wood { fill: #d9a566; }
+.bw-wood--mid { fill: #e8bd80; }
+.bw-deck { fill: #efcf9c; opacity: 0.55; }
+.bw-board { stroke: #b8864d; stroke-width: 0.7; opacity: 0.55; }
+.bw-arrow { fill: #8a5a2e; opacity: 0.8; }
+.bw-foul { stroke: #5a3a20; stroke-width: 2; }
+.bw-wall { fill: #3a2616; }
+.bw-pin__body { fill: #f6e8c8; stroke: #14162b; stroke-width: 0.8; }
+.bw-pin__band { fill: none; stroke: #ff6b57; stroke-width: 1.6; }
+.bw-pin__cap { fill: #fff6df; }
+.bw-pin--down { animation: bw-fall 520ms ease-in forwards; transform-box: fill-box; transform-origin: center; }
+.bw-pin--gone { opacity: 0.25; }
+@keyframes bw-fall { to { opacity: 0.12; transform: scale(0.8); } }
+.bw-sweep { fill: #14162b; opacity: 0.8; animation: bw-sweep 480ms ease-in-out both; }
+@keyframes bw-sweep { from { transform: translateY(-22px); opacity: 0; } 40% { opacity: 0.8; } to { transform: translateY(36px); opacity: 0; } }
+.bw-ball__body { fill: #3b4cc0; stroke: #14162b; stroke-width: 1; }
+.bw-ball__shine { fill: #ffffff; opacity: 0.28; }
+.bw-ball__glow { fill: none; stroke: #ffd166; stroke-width: 2.4; opacity: 0.9; }
+.bw-hole { stroke: #14162b; stroke-width: 0.5; }
+.bw-hole--p1 { fill: var(--duo-red, #ff6b57); }
+.bw-hole--p2 { fill: var(--duo-blue, #4f9dff); }
+.bw-swipe { fill: none; stroke: #ffd166; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+.bw-hint { fill: #ffd166; opacity: 0.8; animation: bw-hint 1.1s ease-in-out infinite; }
+@keyframes bw-hint { 0%, 100% { transform: translateY(0); opacity: 0.35; } 50% { transform: translateY(-12px); opacity: 0.9; } }
+.bw-burst__star { fill: #ffd166; stroke: #ff6b57; stroke-width: 3; opacity: 0.85; stroke-linejoin: round; }
+.bw-burst--pop { animation: bw-pop 560ms ease-out both; transform-box: fill-box; transform-origin: center; }
+@keyframes bw-pop { from { transform: scale(0.3); opacity: 0.1; } 60% { opacity: 0.95; } to { transform: scale(1.15); opacity: 0.2; } }
+.bw-head { fill: rgba(20, 22, 43, 0.92); }
+.bw-frame-label { font-family: var(--wg-font-display); font-size: 12px; font-weight: 700; letter-spacing: 0.04em; fill: var(--duo-butter, #ffd166); }
+.bw-status { font-family: var(--wg-font-display); font-size: 13px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
+.bw-seat--live .bw-status, .bw-seat[data-result="won"] .bw-status { fill: var(--duo-butter, #ffd166); }
+.bw-clock { fill: var(--duo-butter, #ffd166); }
+.bw-label { font-family: var(--wg-font-display); font-size: 12px; font-weight: 700; fill: var(--wg-color-text-muted, #a9abcb); }
+.bw-total { font-family: var(--wg-font-display); font-size: 44px; font-weight: 800; }
+.bw-total--p1 { fill: var(--duo-red, #ff6b57); }
+.bw-total--p2 { fill: var(--duo-blue, #4f9dff); }
+.bw-total--small { font-size: 26px; fill: var(--duo-paper, #f4f1fa); opacity: 0.85; }
+.bw-result { font-family: var(--wg-font-display); font-size: 20px; font-weight: 800; stroke: #14162b; stroke-width: 4; paint-order: stroke; }
+.bw-result--p1 { fill: var(--duo-red, #ff6b57); }
+.bw-result--p2 { fill: var(--duo-blue, #4f9dff); }
+.bw-result--strike { fill: #ffd166; }
+.bw-strip { fill: rgba(20, 22, 43, 0.92); }
+.bw-dot--p1 { fill: var(--duo-red, #ff6b57); }
+.bw-dot--p2 { fill: var(--duo-blue, #4f9dff); }
+.bw-row__label { font-family: var(--wg-font-display); font-size: 10px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
+.bw-frame__box { fill: #2b2e55; stroke: #363a6b; stroke-width: 1; }
+.bw-frame--live .bw-frame__box { stroke: #ffd166; stroke-width: 2; }
+.bw-frame__marks { font-family: var(--wg-font-display); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; fill: var(--wg-color-text-muted, #a9abcb); }
+.bw-frame__total { font-family: var(--wg-font-display); font-size: 14px; font-weight: 800; fill: var(--duo-paper, #f4f1fa); }
+.bw-grand { font-family: var(--wg-font-display); font-size: 20px; font-weight: 800; }
+.bw-grand--p1 { fill: var(--duo-red, #ff6b57); }
+.bw-grand--p2 { fill: var(--duo-blue, #4f9dff); }

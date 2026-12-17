@@ -1,0 +1,56 @@
+/* Dart Board (23): a cork wall, a round board in cream, charcoal, coral and teal, a gold bull. */
+.db-seat { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.db-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.db-wall { fill: #c99a62; }
+.db-wall__stripe { fill: #d8ad78; opacity: 0.7; }
+.db-wall__skirt { fill: #8a5f37; }
+.db-case { fill: #3a2a1f; opacity: 0.35; }
+.db-rim { fill: #1f2038; stroke: #0f1024; stroke-width: 2; }
+.db-w { stroke: none; }
+.db-w--cream { fill: #f6e8c8; }
+.db-w--char { fill: #2b2d46; }
+.db-w--coral { fill: #ff6b57; }
+.db-w--teal { fill: #2ec4b6; }
+.db-w--wire { fill: none; stroke: #c9ccdf; stroke-width: 0.8; opacity: 0.75; }
+.db-outer-bull { fill: #2ec4b6; stroke: #c9ccdf; stroke-width: 0.8; }
+.db-bull { fill: #ffb703; stroke: #14162b; stroke-width: 1; }
+.db-number { font-family: var(--wg-font-display); font-size: 13px; font-weight: 800; fill: #f6e8c8; }
+.db-dart { transform-box: fill-box; transform-origin: center; }
+.db-dart--land { animation: db-land 240ms ease-out both; }
+@keyframes db-land { from { transform: translate(5px, -14px) scale(1.4); opacity: 0.2; } to { transform: none; opacity: 1; } }
+.db-dart--void { opacity: 0.4; }
+.db-dart__shaft { stroke: #14162b; stroke-width: 3; stroke-linecap: round; }
+.db-dart__tip { fill: #e9e9f2; stroke: #14162b; stroke-width: 0.8; }
+.db-dart__flight { stroke: #14162b; stroke-width: 1; stroke-linejoin: round; }
+.db-dart__flight--p1 { fill: var(--duo-red, #ff6b57); }
+.db-dart__flight--p2 { fill: var(--duo-blue, #4f9dff); }
+.db-dart__cross { stroke: #14162b; stroke-width: 2.4; stroke-linecap: round; fill: none; }
+.db-sudden { fill: none; stroke: #14162b; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.db-latest { fill: none; stroke: #ffd166; stroke-width: 2.5; }
+.db-sight__halo { fill: none; stroke: #14162b; stroke-width: 5.5; opacity: 0.7; }
+.db-sight--rival .db-sight__halo { display: none; }
+.db-sight__ring { fill: rgba(255, 209, 102, 0.1); stroke: #ffd166; stroke-width: 2.5; }
+.db-sight__dot { fill: #ffd166; }
+.db-sight--rival .db-sight__halo { fill: none; stroke: #14162b; stroke-width: 5.5; opacity: 0.7; }
+.db-sight--rival .db-sight__halo { display: none; }
+.db-sight__ring { fill: none; stroke: #f4f1fa; stroke-width: 2; stroke-dasharray: 4 5; opacity: 0.5; }
+.db-popup { font-family: var(--wg-font-display); font-size: 21px; font-weight: 800; stroke: #14162b; stroke-width: 4; paint-order: stroke; }
+.db-popup--p1 { fill: var(--duo-red, #ff6b57); }
+.db-popup--p2 { fill: var(--duo-blue, #4f9dff); }
+.db-round { font-family: var(--wg-font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.05em; fill: #3a2a1f; }
+.db-turn { font-family: var(--wg-font-display); font-size: 13px; font-weight: 800; fill: #3a2a1f; }
+.db-band { fill: rgba(20, 22, 43, 0.9); }
+.db-label { font-family: var(--wg-font-display); font-size: 12px; font-weight: 700; fill: var(--wg-color-text-muted, #a9abcb); }
+.db-remaining { font-family: var(--wg-font-display); font-weight: 800; }
+.db-remaining--own { font-size: 38px; }
+.db-seat--p1 .db-remaining--own { fill: var(--duo-red, #ff6b57); }
+.db-seat--p2 .db-remaining--own { fill: var(--duo-blue, #4f9dff); }
+.db-remaining--rival { font-size: 24px; fill: var(--duo-paper, #f4f1fa); opacity: 0.85; }
+.db-status { font-family: var(--wg-font-display); font-size: 14px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
+.db-seat--live .db-status, .db-seat[data-result="won"] .db-status { fill: var(--duo-butter, #ffd166); }
+.db-pip { stroke-width: 2; }
+.db-pip--p1 { fill: var(--duo-red, #ff6b57); stroke: var(--duo-red, #ff6b57); }
+.db-pip--p2 { fill: var(--duo-blue, #4f9dff); stroke: var(--duo-blue, #4f9dff); }
+.db-pip--spent { fill: none; opacity: 0.55; }
+.db-arm__track { fill: rgba(244, 241, 250, 0.16); }
+.db-arm__fill { fill: var(--duo-butter, #ffd166); }

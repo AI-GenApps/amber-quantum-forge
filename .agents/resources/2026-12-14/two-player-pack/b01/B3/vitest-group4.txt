@@ -1,0 +1,45 @@
+# vitest: group 4 views (33, 37, 4)
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b01/apps-games/two-player
+
+ ✓ src/games/4-shape-snap/ShapeSnap.test.tsx > 4 Shape Snap view > vs Friend: each seat has the card and the same five tiles, upright and 84 px or larger 202ms
+ ✓ src/games/33-tic-tac-toe/TicTacToe.test.tsx > 33 Tic Tac Toe view > vs Friend: each seat has its own upright board and only the seat to move can place 261ms
+ ✓ src/games/37-rock-paper-scissors/RockPaperScissors.test.tsx > 37 Rock Paper Scissors view > vs Friend: both seats lock a choice, nothing shows which, then both are revealed 323ms
+ ✓ src/games/4-shape-snap/ShapeSnap.test.tsx > 4 Shape Snap view > vs Friend: the first correct tap wins the card for that seat only 222ms
+ ✓ src/games/33-tic-tac-toe/TicTacToe.test.tsx > 33 Tic Tac Toe view > answers a tap on a filled cell with a shake and no move 187ms
+ ✓ src/games/37-rock-paper-scissors/RockPaperScissors.test.tsx > 37 Rock Paper Scissors view > vs Friend: a tied throw is thrown again inside the same round 216ms
+ ✓ src/games/4-shape-snap/ShapeSnap.test.tsx > 4 Shape Snap view > vs Friend: a wrong tap locks that seat out while the rival can still answer 216ms
+ ✓ src/games/33-tic-tac-toe/TicTacToe.test.tsx > 33 Tic Tac Toe view > vs Friend: three in a row lights the line and ends the round 278ms
+ ✓ src/games/37-rock-paper-scissors/RockPaperScissors.test.tsx > 37 Rock Paper Scissors view > vs Bot: the player's choice shows on their half, the bot seat takes no input and picks by itself 188ms
+ ✓ src/games/4-shape-snap/ShapeSnap.test.tsx > 4 Shape Snap view > a press that lands on a tile is handled on pointer down 184ms
+ ✓ src/games/37-rock-paper-scissors/RockPaperScissors.test.tsx > 37 Rock Paper Scissors view > vs Bot: a player who never picks loses the throw to a bot that did 155ms
+ ✓ src/games/37-rock-paper-scissors/RockPaperScissors.test.tsx > 37 Rock Paper Scissors view > stops the beat animation when reduced motion is on 63ms
+ ✓ src/games/33-tic-tac-toe/TicTacToe.test.tsx > 33 Tic Tac Toe view > vs Bot: the top seat takes no touches and the bot answers the player's move 199ms
+ ✓ src/games/33-tic-tac-toe/TicTacToe.test.tsx > 33 Tic Tac Toe view > stops the mark animations when reduced motion is on 63ms
+ ✓ src/games/4-shape-snap/ShapeSnap.test.tsx > 4 Shape Snap view > vs Bot: the top seat takes no touches and the bot answers by itself 186ms
+ ✓ src/games/4-shape-snap/ShapeSnap.test.tsx > 4 Shape Snap view > vs Bot: the player can win a card against the bot 184ms
+ ✓ src/games/4-shape-snap/ShapeSnap.test.tsx > 4 Shape Snap view > shows the card at once when reduced motion is on 62ms
+
+ Test Files  3 passed (3)
+      Tests  17 passed (17)
+   Start at  12:10:57
+   Duration  1.67s (tests 77%, environment 14%, transform 6%, import 4%)
+
+
+# full two-player suite
+
+
+ Test Files  1 failed | 31 passed (32)
+      Tests  1 failed | 205 passed (206)
+   Start at  12:10:59
+   Duration  7.09s (tests 48%, environment 26%, transform 16%, import 10%)
+
+error: script "test" exited with code 1
+# typecheck
+typecheck done
+# build
+dist/assets/index-B_Fusk6E.js        69.25 kB │ gzip: 25.44 kB
+
+✓ built in 2.07s
+# biome (owned paths)
+Checked 12 files in 10ms. No fixes applied.

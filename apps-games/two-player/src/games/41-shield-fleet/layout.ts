@@ -1,0 +1,90 @@
+import type { Point, Seat, Size } from "@web-games/two-player-core";
+import {
+  CENTRE_X,
+  hullY,
+  SEA_H,
+  SEA_W,
+  type ShieldView,
+} from "@web-games/two-player-core/games/41-shield-fleet";
+
+/** Half the height of the centre strip: the middle of the sea runs through the strip's middle. */
+export const STRIP_HALF = 28;
+/** The picture runs this far above the region, under the strip. */
+export const STRIP_BLEED = 60;
+/** World y of the middle of the sea, where the two seats' pictures meet. */
+export const MIDDLE_Y = SEA_H / 2;
+/** How far below the hull front line the boat is drawn. */
+export const BOAT_DEPTH = 18;
+
+export interface SeaLayout {
+  /** Pixels per sea unit. */
+  readonly scale: number;
+  readonly left: number;
+}
+
+/** Each seat draws its own half of the sea, its boat at the bottom; the far half is the other seat's picture. */
+export const seaLayout = (size: Size): SeaLayout => {
+  const hull = hullY("p1");
+  const scale = Math.max(
+    1,
+    Math.min(
+      (size.width - 8) / SEA_W,
+      (size.height + STRIP_HALF - 8) / (hull + BOAT_DEPTH - MIDDLE_Y),
+    ),
+  );
+  return { scale, left: (size.width - SEA_W * scale) / 2 };
+};
+
+/** Pixel y of the world y 0 line of the group that holds the sea. */
+export const originY = (layout: SeaLayout): number => -STRIP_HALF - MIDDLE_Y * layout.scale;
+
+export const toPixel = (layout: SeaLayout, point: Point): Point => ({
+  x: layout.left + point.x * layout.scale,
+  y: originY(layout) + point.y * layout.scale,
+});
+
+/** A pixel x in the seat's region as a sea x; the core clamps it to the sea. */
+export const toSeaX = (layout: SeaLayout, pixelX: number): number =>
+  (pixelX - layout.left) / layout.scale;
+
+const other = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
+
+/** Where the line from a cannon at the middle of one hull to the target on the other crosses y. */
+export const aimLineX = (fromY: number, toY: number, targetX: number, y: number): number =>
+  CENTRE_X + ((targetX - CENTRE_X) * (y - fromY)) / (toY - fromY);
+
+/** Heading of the barrel in degrees, 0 pointing up the screen (toward the rival boat). */
+export const barrelAngle = (targetX: number): number =>
+  (Math.atan2(targetX - CENTRE_X, hullY("p1") - hullY("p2")) * 180) / Math.PI;
+
+export type Result = "open" | "won" | "lost" | "draw";
+
+/** Who is ahead: hits, then blocks, as the core settles a stalled match. */
+export const resultFor = (view: ShieldView, seat: Seat): Result => {
+  if (!view.over) return "open";
+  const rival = other(seat);
+  if (view.hits[seat] !== view.hits[rival])
+    return view.hits[seat] > view.hits[rival] ? "won" : "lost";
+  if (view.blocks[seat] !== view.blocks[rival])
+    return view.blocks[seat] > view.blocks[rival] ? "won" : "lost";
+  return "draw";
+};
+
+export interface Caption {
+  readonly text: string;
+  readonly tone: "plain" | "good" | "bad";
+}
+
+export const captionFor = (
+  view: ShieldView,
+  seat: Seat,
+  phase: string,
+  isBot: boolean,
+): Caption => {
+  const result = resultFor(view, seat);
+  if (result === "won") return { text: "Your fleet wins!", tone: "good" };
+  if (result === "lost") return { text: "Rival fleet wins", tone: "bad" };
+  if (result === "draw") return { text: "A drawn battle", tone: "plain" };
+  if (phase === "countdown") return { text: "Get ready", tone: "plain" };
+  return { text: isBot ? "Bot defends here" : "Slide to block", tone: "plain" };
+};

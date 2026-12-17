@@ -1,0 +1,10 @@
+$ vitest run
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player
+
+
+ Test Files  12 passed (12)
+      Tests  77 passed (77)
+   Start at  09:16:32
+   Duration  2.60s (tests 47%, environment 38%, import 7%, transform 7%, worker 1%)
+

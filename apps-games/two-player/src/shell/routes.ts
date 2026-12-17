@@ -1,0 +1,16 @@
+import type { BotLevel, MatchMode } from "@web-games/two-player-core";
+
+export interface PlayParams {
+  slug: string;
+  mode: MatchMode;
+  level: BotLevel | null;
+  /** Match seed; a new one per match. */
+  seed: number;
+}
+
+export type Routes = {
+  home: undefined;
+  card: { slug: string };
+  play: PlayParams;
+  settings: undefined;
+};

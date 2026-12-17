@@ -1,0 +1,26 @@
+$ vitest run --coverage
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player-core
+      Coverage enabled with v8
+
+
+ Test Files  7 passed (7)
+      Tests  21 passed (21)
+   Start at  08:36:17
+   Duration  1.01s (transform 89%, import 6%, worker 4%, tests 1%)
+
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   96.42 |     92.3 |     100 |     100 |                   
+ src/harness       |   93.33 |    83.33 |     100 |     100 |                   
+  index.ts         |   93.33 |    83.33 |     100 |     100 | 72-73             
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 96.42% ( 54/56 )
+Branches     : 92.3% ( 24/26 )
+Functions    : 100% ( 9/9 )
+Lines        : 100% ( 47/47 )
+================================================================================

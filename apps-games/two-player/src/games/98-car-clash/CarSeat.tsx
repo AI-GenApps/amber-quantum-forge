@@ -1,0 +1,167 @@
+import type { CarAction, CarClashView } from "@web-games/two-player-core/games/98-car-clash";
+import { useEffect, useMemo, useRef } from "preact/hooks";
+import type { SeatProps } from "../../catalog";
+import { Arena, Burst, Car, Plank } from "./art";
+import { Controls } from "./controls";
+import "./carClash.css";
+import {
+  captionFor,
+  HUD_HEIGHT,
+  jumpLabel,
+  layoutFor,
+  MULTI_TOUCH,
+  pipsOf,
+  SEAT_COLOUR,
+  upY,
+  VIEW,
+  VIEW_BOX,
+} from "./frame";
+
+type Props = SeatProps<CarClashView, CarAction>;
+
+const touchPointsNow = (): number =>
+  typeof navigator === "undefined" ? 0 : (navigator.maxTouchPoints ?? 0);
+
+interface Hit {
+  readonly x: number;
+  readonly y: number;
+  readonly own: boolean;
+}
+
+/** The heads hit during the current freeze: each lands where it was when the point was scored. */
+const useHits = (view: CarClashView): readonly Hit[] => {
+  const memory = useRef<{ own: number; rival: number; hits: readonly Hit[] }>({
+    own: view.hits.own,
+    rival: view.hits.rival,
+    hits: [],
+  });
+  const seen = memory.current;
+  const next: Hit[] = view.frozen ? [...seen.hits] : [];
+  if (view.hits.own > seen.own) next.push({ ...view.rival.head, own: false });
+  if (view.hits.rival > seen.rival) next.push({ ...view.own.head, own: true });
+  memory.current = { own: view.hits.own, rival: view.hits.rival, hits: next };
+  return next;
+};
+
+/** Sound, buzz and sparks: a landed hit scores, a hit taken shakes; each seat reports its own jumps. */
+const useCarFeel = ({ seat, view, feel }: Props, frame: { scale: number }): void => {
+  const before = useRef<CarClashView | null>(null);
+  useEffect(() => {
+    const last = before.current;
+    before.current = view;
+    if (!last || view.tick < last.tick) return;
+    const px = (head: { x: number; y: number }) => ({
+      seat,
+      x: (head.x - VIEW.x) * frame.scale,
+      y: (upY(head.y) - VIEW.y) * frame.scale,
+    });
+    if (view.hits.own > last.hits.own) feel.emit("score", px(last.rival.head));
+    if (view.hits.rival > last.hits.rival) feel.emit("hit", px(last.own.head));
+    if (view.own.lock > last.own.lock) feel.emit("tap", px(view.own));
+    else if (view.own.flip > last.own.flip) feel.emit("tap", px(view.own));
+    if (seat === "p1" && view.events.includes("bump")) feel.emit("tap", px(view.own));
+  }, [seat, view, feel, frame]);
+};
+
+const Pips = ({ hits, colour, testId }: { hits: number; colour: string; testId: string }) => (
+  <span class="cc__pips" data-testid={testId} data-hits={hits}>
+    {pipsOf(hits).map((on, i) => (
+      <i
+        key={i}
+        class={on ? "cc__pip cc__pip--on" : "cc__pip"}
+        style={on ? { background: colour } : undefined}
+      />
+    ))}
+  </span>
+);
+
+/** One seat of Car Clash: the whole arena upright, this seat's car on the left, buttons below. */
+export function CarSeat(props: Props) {
+  const { seat, view, phase, isBot, submit, size, reducedMotion } = props;
+  const rival = seat === "p1" ? "p2" : "p1";
+  const layout = useMemo(() => layoutFor(size), [size]);
+  const toggle = useMemo(() => touchPointsNow() < MULTI_TOUCH, []);
+  const hits = useHits(view);
+  useCarFeel(props, layout);
+
+  const motion = !reducedMotion;
+  const caption = captionFor(view, phase, isBot, toggle);
+
+  return (
+    <div
+      class={`cc cc--${seat}`}
+      data-testid={`cc-${seat}`}
+      data-phase={phase}
+      data-tick={view.tick}
+      data-hits-mine={view.hits.own}
+      data-hits-rival={view.hits.rival}
+      data-frozen={view.frozen ? "true" : "false"}
+      data-reduced={reducedMotion ? "true" : "false"}
+    >
+      <div class="cc__hud" style={{ height: `${HUD_HEIGHT}px` }} aria-hidden="true">
+        <Pips hits={view.hits.own} colour={SEAT_COLOUR[seat]} testId={`cc-pips-mine-${seat}`} />
+        <Pips hits={view.hits.rival} colour={SEAT_COLOUR[rival]} testId={`cc-pips-rival-${seat}`} />
+      </div>
+      <div class="cc__stage" style={{ height: `${layout.arena}px` }}>
+        <svg
+          class="cc__arena"
+          width={size.width}
+          height={layout.arena}
+          viewBox={VIEW_BOX}
+          preserveAspectRatio="xMidYMid meet"
+          role="img"
+          aria-label={`Car arena seen by ${seat === "p1" ? "Red" : "Blue"}: you ${view.hits.own} head hits, rival ${view.hits.rival}`}
+        >
+          <Arena tick={view.tick} drift={motion} />
+          {view.frozen ? (
+            <rect
+              class="cc-flash"
+              x="0"
+              y="0"
+              width="140"
+              height="70"
+              data-testid={`cc-flash-${seat}`}
+            />
+          ) : null}
+          <Plank angle={view.plank.angle} testId={`cc-plank-${seat}`} />
+          <Car
+            car={view.rival}
+            colour={SEAT_COLOUR[rival]}
+            testId={`cc-car-rival-${seat}`}
+            motion={motion}
+            tick={view.tick}
+          />
+          <Car
+            car={view.own}
+            colour={SEAT_COLOUR[seat]}
+            testId={`cc-car-own-${seat}`}
+            motion={motion}
+            tick={view.tick}
+          />
+          {hits.map((hit, i) => (
+            <Burst
+              key={i}
+              x={hit.x}
+              y={hit.y}
+              open={motion ? 1 : 0.5}
+              testId={`cc-burst-${seat}-${hit.own ? "own" : "rival"}`}
+            />
+          ))}
+        </svg>
+        <p class={`cc__caption cc__caption--${caption.tone}`} data-testid={`cc-caption-${seat}`}>
+          {caption.text}
+        </p>
+      </div>
+      <Controls
+        seat={seat}
+        toggle={toggle}
+        driving={view.own.driving}
+        jump={jumpLabel(view.own)}
+        disabled={isBot || view.ended}
+        playing={phase === "playing"}
+        colour={SEAT_COLOUR[seat]}
+        submit={submit}
+      />
+    </div>
+  );
+}

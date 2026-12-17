@@ -1,0 +1,31 @@
+/* Duo Arcade base styles. Colours come from the theme tokens (--wg-*) and the seat colours below. */
+:root {
+  --duo-red: #ff6b57;
+  --duo-blue: #4f9dff;
+  --duo-ink: #14162b;
+  --duo-ink-raised: #23264a;
+  --duo-paper: #f4f1fa;
+  --duo-butter: #ffd166;
+  --duo-strip-height: 56px;
+  --duo-inset-top: env(safe-area-inset-top, 0px);
+  --duo-inset-right: env(safe-area-inset-right, 0px);
+  --duo-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --duo-inset-left: env(safe-area-inset-left, 0px);
+}
+html, body, #app { height: 100%; }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.duo-app { height: 100%; }
+.duo-button { box-sizing: border-box; min-height: 48px; padding: 0 20px; border: 2px solid var(--wg-color-border); border-radius: 14px; background: var(--wg-color-surface-raised); color: var(--wg-color-text); font: inherit; font-family: var(--wg-font-display); cursor: pointer; touch-action: manipulation; }
+.duo-button:active { transform: scale(0.97); }
+.duo-button--primary { background: var(--duo-butter); color: var(--duo-ink); border-color: transparent; font-weight: 700; }
+.duo-button--quiet { background: transparent; border-color: transparent; color: var(--wg-color-text-muted); }
+.duo-button:focus-visible, .catalog__open:focus-visible, .segmented__option:focus-visible, .duo-exit:focus-visible, .duo-link:focus-visible { outline: 3px solid var(--wg-color-focus); outline-offset: 2px; }
+.duo-link { background: none; border: 0; color: var(--wg-color-text-muted); font: inherit; text-decoration: underline; min-height: 32px; cursor: pointer; }
+.duo-loading { height: 100%; display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; color: var(--wg-color-text); background: var(--wg-color-background); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+fieldset.segmented { border: 0; padding: 0; min-width: 0; }
+.segmented { display: flex; gap: 8px; margin-top: 8px; }
+.segmented__option { flex: 1; min-height: 48px; border: 2px solid var(--wg-color-border); border-radius: 14px; background: var(--wg-color-surface); color: var(--wg-color-text); font: inherit; font-family: var(--wg-font-display); cursor: pointer; touch-action: manipulation; }
+.segmented__option[aria-pressed="true"] { background: var(--duo-butter); color: var(--duo-ink); border-color: transparent; font-weight: 700; }
+.segmented__option:disabled { opacity: 0.45; cursor: not-allowed; }
+.duo-reduced *, .duo-reduced *::before, .duo-reduced *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }

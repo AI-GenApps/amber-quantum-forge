@@ -56,7 +56,7 @@ export type {
   SyncStatus,
 } from "./sync";
 export { createSync } from "./sync";
-export type { MergeResult, SaveMerge, SyncAdapter } from "./sync-merge";
+export type { MergeResult, SaveMerge, SyncAdapter, Written } from "./sync-merge";
 export { defaultMerge, mergeOf, saveDigest } from "./sync-merge";
 export { AccountSheet } from "./ui/AccountSheet";
 export { useSignalValue } from "./ui/hooks";

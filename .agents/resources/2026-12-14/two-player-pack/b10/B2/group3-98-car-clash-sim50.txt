@@ -1,0 +1,32 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b10/apps-games/two-player-core
+
+stdout | src/games/98-car-clash/bot.test.ts > 98 Car Clash bot matches > plays 50 bot-vs-bot matches without an exception, every one ending
+98-car-clash L1v1: 17/17 finished, p1 11 p2 6 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1601 steps
+98-car-clash L2v2: 17/17 finished, p1 5 p2 12 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1634 steps
+98-car-clash L3v3: 16/16 finished, p1 8 p2 8 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2200 steps
+
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot legality > level 1 only submits drive and jump taps the rules accept
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot legality > level 2 only submits drive and jump taps the rules accept
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot legality > level 3 only submits drive and jump taps the rules accept
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot legality > names its own seat when it plays the other side
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot behaviour > does nothing when the match is over or frozen after a point, and between decisions
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot behaviour > holds the drive at first and only sends a change
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot behaviour > the easy bot jumps at the foot of the plank, and may flip after
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot behaviour > the easy bot also jumps at a rival that is close ahead
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot behaviour > the harder levels pick a plan from a rollout and may jump at once
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot behaviour > reads the newest view that is old enough
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot behaviour > gets quicker, steadier and farther-sighted with the level
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot planning > rebuilds the arena from a view with the bot as seat 1
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot planning > scores a landing on the rival's head above one that does not connect
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot planning > weighs closeness to the rival's head, danger to its own, and staying upright
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot planning > waits out a rollout that never ends a point without error
+ ✓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot matches > plays 50 bot-vs-bot matches without an exception, every one ending 45016ms
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot matches > plays the hard bot against the easy one with every input legal
+ ↓ src/games/98-car-clash/bot.test.ts > 98 Car Clash bot matches > replays the same match from the same seed
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 17 skipped (18)
+   Start at  06:07:02
+   Duration  45.35s (tests 99%)
+

@@ -1,0 +1,36 @@
+/* Block Hop: a peach evening, violet blocks on a terracotta base and a round butter-coloured hopper. */
+.bh { position: absolute; inset: 0; overflow: hidden; background: #ffb57e; }
+.bh__stage { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.bh-sun { fill: #fff0d2; opacity: 0.85; }
+.bh-cloud ellipse { fill: #fffaf0; opacity: 0.92; }
+.bh-cloud--far ellipse { opacity: 0.65; }
+.bh-block__body { stroke: #2b1d5c; stroke-width: 2.5; }
+.bh-block__rivet { fill: rgba(255, 255, 255, 0.35); }
+.bh-block--ghost { opacity: 0.5; }
+.bh-base__body { fill: #c0603e; stroke: #5c2a1a; stroke-width: 2.5; }
+.bh-base__course { stroke: #8f452b; stroke-width: 2; stroke-dasharray: 22 8; }
+.bh-hero__shadow { fill: rgba(43, 29, 92, 0.25); }
+.bh-hero__body { fill: #ffd98a; stroke: #7a4b1c; stroke-width: 2.5; }
+.bh-hero__wing { fill: #ffc65a; stroke: #7a4b1c; stroke-width: 2; }
+.bh-hero__comb { fill: #ff6b57; stroke: #7a2a20; stroke-width: 1.5; }
+.bh-hero__eye { fill: #2b1d5c; }
+.bh-hero__eye-x { fill: none; stroke: #2b1d5c; stroke-width: 2; stroke-linecap: round; }
+.bh-hero__beak { fill: #ff9a3c; stroke: #7a4b1c; stroke-width: 1.5; stroke-linejoin: round; }
+.bh-hero__foot { fill: none; stroke: #7a4b1c; stroke-width: 2.5; stroke-linecap: round; }
+.bh-dust circle { fill: #fff3df; }
+.bh-burst__ray { stroke: #fff2a8; stroke-width: 4; stroke-linecap: round; }
+.bh__guide { stroke: rgba(43, 29, 92, 0.45); stroke-width: 2; stroke-dasharray: 3 7; stroke-linecap: round; }
+.bh__flash { font-family: var(--wg-font-display); font-size: 26px; font-weight: 800; stroke: #2b1d5c; stroke-width: 5px; paint-order: stroke; }
+.bh__flash--perfect { fill: #fff2a8; }
+.bh__flash--trim { fill: #f4f1fa; }
+.bh__flash--miss { fill: #ff6b57; }
+.bh__head { position: absolute; left: 0; right: 0; top: 8px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: start; padding: 0 14px; pointer-events: none; }
+.bh__points { margin: 0; font-family: var(--wg-font-display); font-size: 3.2rem; font-weight: 800; line-height: 1; text-shadow: 0 2px 0 rgba(43, 29, 92, 0.55); }
+.bh__clock { margin: 4px 0 0; font-family: var(--wg-font-display); font-size: 1.1rem; font-weight: 700; color: #2b1d5c; }
+.bh__rival { margin: 6px 0 0; text-align: right; font-family: var(--wg-font-display); font-size: 1.5rem; font-weight: 700; color: #2b1d5c; }
+.bh__timer { position: absolute; left: 14px; right: 14px; top: 64px; width: calc(100% - 28px); height: 4px; }
+.bh__track { fill: rgba(43, 29, 92, 0.3); }
+.bh__fill { fill: #fff2a8; }
+.bh__label { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: 0.03em; color: #2b1d5c; pointer-events: none; }
+.bh__label--won { color: #fff2a8; text-shadow: 0 2px 0 #2b1d5c; }
+.bh--lost .bh__stage { filter: saturate(0.6); }

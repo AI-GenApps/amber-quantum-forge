@@ -1,0 +1,162 @@
+import type { GestureSink } from "@web-games/two-player-core";
+import type { FishView, SteerAction } from "@web-games/two-player-core/games/54-fish-dash";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import type { SeatProps } from "../../catalog";
+import { useSeatSink } from "../../input";
+import { ChaserWall, CoralRow, FishArt, Water } from "./art";
+import "./fishDash.css";
+import {
+  DANGER_GAP,
+  FISH_Y,
+  type Frame,
+  frameFor,
+  LANE_H,
+  metres,
+  newMemory,
+  remember,
+  SEAT_COLOUR,
+  seatName,
+  wordsFor,
+} from "./frame";
+import { makeSteerSink } from "./sink";
+
+/** Gap, in lane units, that fills the bar. */
+const GAP_FULL = 60;
+
+/** One seat of Fish Dash: its own lane upright with the swim scrolling down, and the rival's progress above. */
+export function FishSeat(props: SeatProps<FishView, SteerAction>) {
+  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const rivalSeat = seat === "p1" ? "p2" : "p1";
+  const [touched, setTouched] = useState(false);
+  const frame = useMemo(() => frameFor(size), [size]);
+  const live = useRef<{ frame: Frame; width: number }>({ frame, width: size.width });
+  live.current = { frame, width: size.width };
+  const steer = useRef<ReturnType<typeof makeSteerSink> | null>(null);
+  const sink = useMemo<GestureSink | null>(() => {
+    if (isBot) {
+      steer.current = null;
+      return null;
+    }
+    steer.current = makeSteerSink(
+      submit,
+      () => live.current,
+      () => setTouched(true),
+    );
+    return steer.current.sink;
+  }, [isBot, submit]);
+  useSeatSink(sink);
+
+  // A finger already down when the countdown ends points the fish at once.
+  useEffect(() => {
+    const x = steer.current?.target();
+    if (phase === "playing" && x !== null && x !== undefined) submit({ type: "steer", x });
+  }, [phase, submit]);
+
+  // A coral hit buzzes and sparks at this seat's own fish.
+  const hits = useRef(view.hits);
+  useEffect(() => {
+    if (view.hits > hits.current && !isBot)
+      feel.emit("hit", { seat, x: size.width / 2, y: size.height * 0.6 });
+    hits.current = view.hits;
+  }, [view.hits, isBot, feel, seat, size.width, size.height]);
+
+  const memory = useRef(newMemory());
+  const rows = remember(memory.current, view);
+  const stunned = view.stun > 0;
+  const words = wordsFor(isBot, phase, view.alive, stunned, touched);
+  const wallY = FISH_Y + Math.max(0, view.gap);
+  const gapShare = Math.min(1, Math.max(0, view.gap / GAP_FULL));
+  const danger = view.gap < DANGER_GAP;
+  const wag = reducedMotion ? 0 : view.tick;
+
+  return (
+    <div
+      class={`fish fish--${seat}${danger && view.alive ? " fish--danger" : ""}`}
+      data-testid={`fish-${seat}`}
+      data-alive={view.alive ? "true" : "false"}
+      data-reduced={reducedMotion ? "true" : "false"}
+      data-hits={view.hits}
+      data-gap={view.gap.toFixed(1)}
+      data-distance={view.distance.toFixed(1)}
+    >
+      <svg
+        class="fish__lane"
+        width={size.width}
+        height={size.height}
+        viewBox={frame.viewBox}
+        role="img"
+        aria-label={`Lane seen by ${seatName(seat)}: ${metres(view.distance)} swum, chasers ${metres(view.gap)} behind, rival ${metres(view.rival.distance)}`}
+      >
+        <Water
+          vw={frame.vw}
+          vh={frame.vh}
+          distance={view.distance}
+          tick={view.tick}
+          still={reducedMotion}
+        />
+        {rows.map((row) => (
+          <CoralRow
+            key={row.id}
+            id={row.id}
+            y={FISH_Y - (row.y - view.distance)}
+            blocks={row.blocks}
+          />
+        ))}
+        <line
+          data-testid={`fish-target-${seat}`}
+          data-x={view.target.toFixed(1)}
+          x1={view.target}
+          x2={view.target}
+          y1={0}
+          y2={LANE_H}
+          stroke="#FFFFFF"
+          stroke-width={0.5}
+          stroke-dasharray="2 3"
+          opacity={0.4}
+        />
+        {view.alive ? (
+          <FishArt
+            seat={seat}
+            x={view.x}
+            y={FISH_Y}
+            stunned={stunned}
+            wag={wag}
+            testId={`fish-me-${seat}`}
+          />
+        ) : null}
+        <ChaserWall y={wallY} tick={view.tick} still={reducedMotion} bottom={LANE_H + 40} />
+      </svg>
+      <div class="fish__hud" aria-hidden="true">
+        <span
+          class="fish__stat"
+          data-testid={`fish-dist-${seat}`}
+          style={{ color: SEAT_COLOUR[seat] }}
+        >
+          {metres(view.distance)}
+        </span>
+        <span
+          class="fish__stat fish__stat--rival"
+          data-testid={`fish-rival-${seat}`}
+          data-distance={view.rival.distance.toFixed(1)}
+          data-alive={view.rival.alive ? "true" : "false"}
+          style={{ color: SEAT_COLOUR[rivalSeat] }}
+        >
+          {view.rival.alive ? `Rival ${metres(view.rival.distance)}` : "Rival caught"}
+        </span>
+      </div>
+      <div class="fish__gap" aria-hidden="true">
+        <span class="fish__gaplabel">Chasers {metres(Math.max(0, view.gap))}</span>
+        <span class="fish__gaptrack">
+          <span
+            class="fish__gapfill"
+            data-testid={`fish-gapbar-${seat}`}
+            style={{ width: `${Math.round(gapShare * 100)}%` }}
+          />
+        </span>
+      </div>
+      <p class={`fish__label fish__label--${words.tone}`} data-testid={`fish-label-${seat}`}>
+        {words.text}
+      </p>
+    </div>
+  );
+}

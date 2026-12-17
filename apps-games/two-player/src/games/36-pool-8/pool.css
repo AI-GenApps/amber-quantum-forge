@@ -1,0 +1,34 @@
+/* Pool 8: a mint cloth on a warm wood rail, coral and blue balls, a glossy near-black ball. */
+.pool { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #2a1d2f; }
+.pool__world { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.pool-rail { fill: #8a5a34; }
+.pool-rail--inner { fill: #a2703f; }
+.pool-sight { fill: #f1d9a6; opacity: 0.8; }
+.pool-lip { fill: #d9a56b; }
+.pool-headline { stroke: #f4f1fa; stroke-width: 0.35; stroke-dasharray: 2 2.4; opacity: 0.35; }
+.pool-spot { fill: #f4f1fa; opacity: 0.5; }
+.pool-pocket { stroke: #14162b; stroke-width: 0.5; }
+.pool-ball__shadow { fill: #0c3a2c; opacity: 0.35; }
+.pool-ball__disc { fill: #f4f1fa; opacity: 0.4; }
+.pool-ball__pip { fill: #f4f1fa; }
+.pool-ball__shine { fill: #fff; opacity: 0.7; }
+.pool-ball__ring { fill: none; stroke-width: 0.7; stroke-dasharray: 1.6 1.2; opacity: 0.9; }
+.pool[data-live="true"] .pool-ball--cue .pool-ball__ring { animation: pool-pulse 900ms ease-in-out infinite alternate; }
+.pool-aim__line { stroke: #f4f1fa; stroke-width: 0.6; stroke-dasharray: 2.4 1.8; stroke-linecap: round; opacity: 0.85; }
+.pool-aim__ghost { fill: none; stroke: #f4f1fa; stroke-width: 0.5; opacity: 0.7; }
+.pool-aim__band { stroke-linecap: round; opacity: 0.85; }
+.pool-aim__finger { fill: rgba(244, 241, 250, 0.25); stroke-width: 0.8; }
+.pool__hud { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); display: flex; justify-content: center; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(20, 22, 43, 0.6); pointer-events: none; }
+.pool-dots { display: inline-flex; gap: 3px; }
+.pool-dot { width: 8px; height: 8px; border-radius: 50%; border: 1px solid rgba(244, 241, 250, 0.6); box-sizing: border-box; }
+.pool-dot--gone { opacity: 0.35; }
+.pool-black { width: 10px; height: 10px; border-radius: 50%; background: #1a1b2e; border: 1px solid #f4f1fa; box-sizing: border-box; }
+.pool-black[data-left="0"] { opacity: 0.3; }
+.pool__timer { position: absolute; left: 12%; right: 12%; top: 28px; height: 3px; border-radius: 2px; background: rgba(244, 241, 250, 0.15); pointer-events: none; }
+.pool__timer i { display: block; height: 100%; border-radius: 2px; background: #ffd166; }
+.pool__status { position: absolute; left: 50%; transform: translateX(-50%); bottom: 6px; margin: 0; padding: 2px 12px; border-radius: 999px; background: rgba(20, 22, 43, 0.6); white-space: nowrap; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(20, 22, 43, 0.9); pointer-events: none; }
+@keyframes pool-pulse { from { opacity: 0.35; } to { opacity: 1; } }
+.pool[data-reduced="true"] .pool-ball__ring { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .pool-ball__ring { animation: none !important; }
+}

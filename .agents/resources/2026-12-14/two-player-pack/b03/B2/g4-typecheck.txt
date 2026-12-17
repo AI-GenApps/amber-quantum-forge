@@ -1,0 +1,1 @@
+tsc --noEmit (apps-games/two-player-core): exit 0, no output

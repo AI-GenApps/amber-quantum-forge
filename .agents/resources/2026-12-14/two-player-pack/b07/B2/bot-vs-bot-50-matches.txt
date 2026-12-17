@@ -1,0 +1,23 @@
+REPORT
+8-putt-shot L1v1: 50/50 finished, p1 29 p2 21 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 6520 steps
+8-putt-shot L2v2: 50/50 finished, p1 26 p2 21 draws 3, timeouts 0, errors 0, mean 1.0 rounds / 5251 steps
+8-putt-shot L3v3: 50/50 finished, p1 29 p2 20 draws 1, timeouts 0, errors 0, mean 1.0 rounds / 4593 steps
+8-putt-shot L3v1: 50/50 finished, p1 43 p2 5 draws 2, timeouts 0, errors 0, mean 1.0 rounds / 5484 steps
+8-putt-shot L1v3: 50/50 finished, p1 7 p2 42 draws 1, timeouts 0, errors 0, mean 1.0 rounds / 5628 steps
+8-putt-shot L2v1: 50/50 finished, p1 38 p2 12 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 5798 steps
+8-putt-shot L3v2: 50/50 finished, p1 30 p2 20 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4878 steps
+75-mini-golf L1v1: 50/50 finished, p1 20 p2 30 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 7593 steps
+75-mini-golf L2v2: 50/50 finished, p1 20 p2 30 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 5774 steps
+75-mini-golf L3v3: 50/50 finished, p1 30 p2 17 draws 3, timeouts 0, errors 0, mean 1.0 rounds / 6042 steps
+75-mini-golf L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2874 steps
+75-mini-golf L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2986 steps
+75-mini-golf L2v1: 50/50 finished, p1 48 p2 2 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 5214 steps
+75-mini-golf L3v2: 50/50 finished, p1 49 p2 1 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4051 steps
+100-power-kick-golf L1v1: 50/50 finished, p1 24 p2 18 draws 8, timeouts 0, errors 0, mean 1.0 rounds / 6482 steps
+100-power-kick-golf L2v2: 50/50 finished, p1 14 p2 23 draws 13, timeouts 0, errors 0, mean 1.0 rounds / 4957 steps
+100-power-kick-golf L3v3: 50/50 finished, p1 18 p2 15 draws 17, timeouts 0, errors 0, mean 1.0 rounds / 4100 steps
+100-power-kick-golf L3v1: 50/50 finished, p1 46 p2 3 draws 1, timeouts 0, errors 0, mean 1.0 rounds / 5154 steps
+100-power-kick-golf L1v3: 50/50 finished, p1 3 p2 43 draws 4, timeouts 0, errors 0, mean 1.0 rounds / 5124 steps
+100-power-kick-golf L2v1: 50/50 finished, p1 35 p2 11 draws 4, timeouts 0, errors 0, mean 1.0 rounds / 5676 steps
+100-power-kick-golf L3v2: 50/50 finished, p1 35 p2 4 draws 11, timeouts 0, errors 0, mean 1.0 rounds / 4399 steps
+

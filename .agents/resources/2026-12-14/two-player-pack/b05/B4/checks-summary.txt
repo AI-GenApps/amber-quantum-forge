@@ -1,0 +1,15 @@
+Batch 5 B4 checks (2026-12-15), worktree two-player-b05
+
+bunx biome check apps-games scripts/games ......... pass (exit 0; 18 warnings, none in this batch's files, same as baseline)
+bun run check:ci .................................. pass
+bun run typecheck ................................. pass
+bun run web-games:build ........................... pass
+bun run web-games:test ............................ exit 1, baseline failures only: tide-tiles online.test.tsx (3 tests), element-forge online.test.tsx (2 tests); two-player 688/688, two-player-core 2739/2739
+bun test registry-web, web-games-ci-workflow, affected, codegen ... 41 pass, 1 fail (generated Dart registry formatter-stable: dart not on PATH, baseline)
+playwright e2e/batch-05.spec.ts ................... 20 passed in 14.9 min (batch-05-playwright.txt), screenshots/ holds one mid-game frame per game and mode plus a result frame where the match ended
+core coverage, ten batch 5 games .................. 510 tests pass; lines 99.1 to 100 per game folder (core-batch5-coverage.txt)
+
+Fixes made in game folders during B4 (see decisions B05-14, B05-22):
+- 61 block-hop: HopArt.tsx stripe width clamped at 0 (console error "attribute width: A negative value is not valid"); render test added
+- 77 reel-race: reelRace.css label moved to the inner corner of the seat (it overlapped the rod and clipped at the outer edge)
+- 69 wheelie: bot.ts hard level slips 0.15 a second; bot-vs-bot L3 v L3 over 50 matches, seeds 203/204/205: 34/33/32 drawn (was 50 of 50 drawn at slip 0)

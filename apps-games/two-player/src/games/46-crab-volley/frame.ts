@@ -1,0 +1,111 @@
+import type { Point, Seat, Size } from "@web-games/two-player-core";
+import {
+  COURT_L,
+  COURT_W,
+  NET_Y,
+  TARGET_POINTS,
+  type VolleyView,
+} from "@web-games/two-player-core/games/46-crab-volley";
+
+/** The part of the world a seat draws: its own half of the court plus a margin and the net band. */
+export const WORLD = {
+  left: -8,
+  right: COURT_W + 8,
+  top: NET_Y - 7,
+  bottom: COURT_L + 10,
+} as const;
+
+const WORLD_W = WORLD.right - WORLD.left;
+const WORLD_H = WORLD.bottom - WORLD.top;
+
+/** How many world units of height one unit of ball z lifts the ball on screen. */
+const LIFT = 0.42;
+
+export interface Frame {
+  /** Pixels per world unit. */
+  readonly scale: number;
+  /** Pixel position of the world point (WORLD.left, WORLD.top). */
+  readonly ox: number;
+  readonly oy: number;
+}
+
+/** Fits the half court into the seat's region, centred across and resting on the bottom edge. */
+export const frameFor = (size: Size): Frame => {
+  const scale = Math.max(1, Math.min(size.width / WORLD_W, size.height / WORLD_H));
+  return {
+    scale,
+    ox: (size.width - WORLD_W * scale) / 2,
+    oy: size.height - WORLD_H * scale,
+  };
+};
+
+/** A world point (the seat's own frame) as a pixel in the seat's region. */
+export const toPixel = (frame: Frame, point: Point): Point => ({
+  x: frame.ox + (point.x - WORLD.left) * frame.scale,
+  y: frame.oy + (point.y - WORLD.top) * frame.scale,
+});
+
+/** A pixel in the seat's region as a world point; the inverse of `toPixel`. */
+export const toWorld = (frame: Frame, pixel: Point): Point => ({
+  x: (pixel.x - frame.ox) / frame.scale + WORLD.left,
+  y: (pixel.y - frame.oy) / frame.scale + WORLD.top,
+});
+
+/** The ball sits on the sand at (x, y) and is drawn higher by its height. */
+export const ballDrawY = (y: number, z: number): number => y - Math.max(0, z) * LIFT;
+
+/** True when the ball is not on this seat's half (or flown above it) and gets an edge marker. */
+const _ballOffscreen = (view: VolleyView): boolean =>
+  view.ball.y < NET_Y + 1 || ballDrawY(view.ball.y, view.ball.z) < WORLD.top + 3;
+
+/** Seat that won (or "draw") once the match is over; points decide it. */
+export const winnerOf = (view: VolleyView): Seat | "draw" | null => {
+  if (!view.over) return null;
+  const { p1, p2 } = view.points;
+  return p1 === p2 ? "draw" : p1 > p2 ? "p1" : "p2";
+};
+
+export interface Caption {
+  readonly text: string;
+  /** Why the last point went the way it did, or empty. */
+  readonly why: string;
+  readonly tone: "plain" | "good" | "bad";
+}
+
+const REASON: Readonly<Record<string, string>> = {
+  landed: "It landed in",
+  "own-half": "It dropped in its own half",
+  out: "It went out of the lines",
+  net: "It hit the net",
+  serve: "The serve was too slow",
+};
+
+/** What a seat's caption says: the end of the match, the last point and the serve. */
+export const captionFor = (
+  view: VolleyView,
+  seat: Seat,
+  phase: string,
+  isBot: boolean,
+): Caption => {
+  const winner = winnerOf(view);
+  if (winner === "draw") return { text: "A drawn match", why: "", tone: "plain" };
+  if (winner !== null) {
+    return winner === seat
+      ? { text: "You win!", why: "", tone: "good" }
+      : { text: "Rival wins", why: "", tone: "bad" };
+  }
+  if (phase === "countdown") return { text: "Get ready", why: "", tone: "plain" };
+  if (view.phase === "pause") {
+    const serve = view.server === seat ? "Your serve" : isBot ? "Bot serves" : "Rival serves";
+    if (view.last === null) return { text: serve, why: "", tone: "plain" };
+    const mine = view.last.winner === seat;
+    return {
+      text: `${mine ? "Point!" : "Rival point"} ${serve}`,
+      why: REASON[view.last.reason] ?? "",
+      tone: mine ? "good" : "bad",
+    };
+  }
+  return { text: isBot ? "Bot plays here" : "Drag to run", why: "", tone: "plain" };
+};
+
+export const POINT_GOAL = TARGET_POINTS;

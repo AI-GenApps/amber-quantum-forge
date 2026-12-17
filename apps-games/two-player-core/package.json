@@ -1,0 +1,33 @@
+{
+  "name": "@web-games/two-player-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./match": "./src/match/index.ts",
+    "./bot": "./src/bot/index.ts",
+    "./input": "./src/input/index.ts",
+    "./loop": "./src/loop/index.ts",
+    "./harness": "./src/harness/index.ts",
+    "./kits/*": "./src/kits/*/index.ts",
+    "./games/*": "./src/games/*/index.ts"
+  },
+  "types": "./src/index.ts",
+  "scripts": {
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -p tsconfig.build.json"
+  },
+  "dependencies": {
+    "@web-games/chess-core": "workspace:*",
+    "@web-games/kit": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@vitest/coverage-v8": "5.0.5",
+    "typescript": "5.9.3",
+    "vitest": "5.0.5"
+  }
+}
