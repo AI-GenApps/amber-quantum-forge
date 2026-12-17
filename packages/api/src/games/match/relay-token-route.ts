@@ -1,11 +1,6 @@
-import {
-  isValidGameId,
-  RELAY_SUBPROTOCOL,
-  RELAY_TOKEN_TTL_SECONDS,
-  signRelayToken,
-} from "@repo/match-core";
+import { isValidGameId, RELAY_TOKEN_TTL_SECONDS, signRelayToken } from "@repo/match-core";
 import { Hono } from "hono";
-import { isRelayEnabled } from "./config";
+import { relayDiscovery } from "./config";
 import type { MatchRouteDependencies } from "./route-context";
 
 /// `POST /api/games/:gameId/matches/:matchId/relay-token`: normal API auth, then the game's own
@@ -19,9 +14,8 @@ export function createRelayTokenRoute(dependencies: MatchRouteDependencies): Hon
 
   routes.post("/:gameId/matches/:matchId/relay-token", async (c) => {
     const { config } = dependencies;
-    if (!isRelayEnabled(config) || !config.tokenSecret || !config.publicWsUrl) {
-      return c.json({ error: "relay_disabled" }, 503);
-    }
+    const discovery = relayDiscovery(config);
+    if (!discovery || !config.tokenSecret) return c.json({ error: "relay_disabled" }, 503);
     const caller = await dependencies.authenticate(c.req.header("Authorization"));
     if (!caller) return c.json({ error: "authentication_required" }, 401);
 
@@ -49,8 +43,8 @@ export function createRelayTokenRoute(dependencies: MatchRouteDependencies): Hon
     return c.json(
       {
         token,
-        url: config.publicWsUrl,
-        protocol: RELAY_SUBPROTOCOL,
+        url: discovery.wsUrl,
+        protocol: discovery.protocol,
         expiresAt: new Date(issuedAtMs + RELAY_TOKEN_TTL_SECONDS * 1000).toISOString(),
       },
       200,

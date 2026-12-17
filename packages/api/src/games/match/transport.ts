@@ -6,7 +6,7 @@ import {
   signatureHeaders,
   signRequest,
 } from "@repo/match-core";
-import type { MatchConfig } from "./config";
+import { type MatchConfig, readMatchConfig } from "./config";
 
 /// Transports hand a frame to connected clients after a command committed. They are
 /// fire-and-forget: a failure is logged and swallowed, never thrown, so a relay outage cannot
@@ -109,4 +109,16 @@ export function resolveMatchTransport(config: MatchConfig): MatchTransport {
     return new NullTransport();
   }
   return new RelayTransport({ baseUrl: config.relayUrl, hmacSecret: config.hmacSecret });
+}
+
+let shared: MatchTransport | undefined;
+
+/**
+ * The process-wide transport the games publish through, resolved once from the environment on first
+ * use: a `RelayTransport` when the relay is configured, otherwise a `NullTransport`. Games compare
+ * it with `NullTransport` to skip building frames when the relay is off.
+ */
+export function sharedMatchTransport(): MatchTransport {
+  shared ??= resolveMatchTransport(readMatchConfig());
+  return shared;
 }

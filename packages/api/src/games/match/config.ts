@@ -1,3 +1,5 @@
+import { RELAY_SUBPROTOCOL } from "@repo/match-core";
+
 /// Environment for the match service. Relay is off unless `MATCH_RELAY_URL` is set, in which case
 /// every game keeps today's behaviour (cron and lazy updates only).
 
@@ -30,6 +32,26 @@ export function readMatchConfig(
   };
 }
 
-export function isRelayEnabled(config: MatchConfig): boolean {
+function isRelayEnabled(config: MatchConfig): boolean {
   return config.relayUrl !== undefined;
+}
+
+/** What a client needs to open a relay socket, once a relay token is issued. */
+export interface RelayDiscovery {
+  /** `wss://` URL of the relay's WebSocket endpoint. */
+  wsUrl: string;
+  /** Sub-protocol to offer (the token rides in a second `bearer.<token>` entry). */
+  protocol: typeof RELAY_SUBPROTOCOL;
+}
+
+/**
+ * The relay as clients may use it, or `null` while it is off or not fully configured. Everything
+ * the relay needs must be set: publishing (URL and HMAC secret), tokens (token secret) and the
+ * public address. A half-configured relay would hand out tokens for a socket that never gets frames.
+ */
+export function relayDiscovery(config: MatchConfig): RelayDiscovery | null {
+  if (!isRelayEnabled(config) || !config.hmacSecret || !config.tokenSecret || !config.publicWsUrl) {
+    return null;
+  }
+  return { wsUrl: config.publicWsUrl, protocol: RELAY_SUBPROTOCOL };
 }

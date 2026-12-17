@@ -5,8 +5,14 @@ import {
   verifyRequest,
 } from "@repo/match-core";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { readMatchConfig } from "./config";
-import { FanoutTransport, NullTransport, RelayTransport, resolveMatchTransport } from "./transport";
+import { readMatchConfig, relayDiscovery } from "./config";
+import {
+  FanoutTransport,
+  NullTransport,
+  RelayTransport,
+  resolveMatchTransport,
+  sharedMatchTransport,
+} from "./transport";
 
 const frame: RelayPublishFrame = { gameId: "ref", matchId: "m1", payload: { seq: 1 } };
 const secret = "relay-hmac-secret";
@@ -113,5 +119,33 @@ describe("resolveMatchTransport", () => {
     const config = readMatchConfig({ MATCH_RELAY_URL: "https://relay.example.test" });
     expect(resolveMatchTransport(config)).toBeInstanceOf(NullTransport);
     expect(String(log.mock.calls[0]?.[0])).toContain("match_relay_misconfigured");
+  });
+});
+
+describe("sharedMatchTransport", () => {
+  it("resolves once and hands every game the same transport", () => {
+    expect(sharedMatchTransport()).toBe(sharedMatchTransport());
+  });
+});
+
+describe("relayDiscovery", () => {
+  const full = {
+    MATCH_RELAY_URL: "https://relay.example.test",
+    MATCH_RELAY_HMAC_SECRET: secret,
+    MATCH_RELAY_TOKEN_SECRET: "token-secret",
+    MATCH_RELAY_PUBLIC_WS_URL: "wss://relay.example.test/v1/ws",
+  };
+
+  it("names the socket URL and sub-protocol when everything is set", () => {
+    expect(relayDiscovery(readMatchConfig(full))).toEqual({
+      wsUrl: "wss://relay.example.test/v1/ws",
+      protocol: "match.v1",
+    });
+  });
+
+  it("is null while any part is missing", () => {
+    for (const key of Object.keys(full)) {
+      expect(relayDiscovery(readMatchConfig({ ...full, [key]: "" }))).toBeNull();
+    }
   });
 });

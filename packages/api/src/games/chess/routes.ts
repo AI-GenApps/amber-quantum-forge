@@ -5,8 +5,8 @@ import { accountKindFor, type ChessIdentityRemover, removeChessIdentity } from "
 import type { ChessAccountWire } from "./contracts";
 import { DrizzleChessStore } from "./drizzle-store";
 import { ChessError } from "./errors";
-import { chessRealtimePublisher } from "./publish";
 import type { ChessEventPublisher } from "./publisher";
+import { chessEventPublisher } from "./relay-publisher";
 import { ChessService } from "./service";
 import { parseDailySubmission, parseLeaderboardLimit, parseTrainingDate } from "./training";
 import {
@@ -248,9 +248,10 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
  * fan-out (`chessRealtimePublisher`, which creates the process-wide realtime lazily on the
  * first publish), so HTTP-originated events (room joins, matchmaking pairings, cron
  * timeouts, HTTP-fallback moves) reach sockets on every instance even in a bundle that never
- * served a WebSocket. `setChessEventPublisher` overrides it (tests).
+ * served a WebSocket. With the relay configured (`MATCH_RELAY_URL`) the same events also go to the
+ * relay (`relay-publisher.ts`). `setChessEventPublisher` overrides it (tests).
  */
-let installedPublisher: ChessEventPublisher = chessRealtimePublisher;
+let installedPublisher: ChessEventPublisher = chessEventPublisher;
 
 export function setChessEventPublisher(publisher: ChessEventPublisher): void {
   installedPublisher = publisher;
