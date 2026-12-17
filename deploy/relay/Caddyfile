@@ -1,0 +1,27 @@
+{
+	email {$ACME_EMAIL}
+	# Only 443 is open on the host, so use the TLS-ALPN challenge instead of HTTP-01.
+	auto_https disable_redirects
+	servers {
+		timeouts {
+			read_header 10s
+		}
+	}
+}
+
+{$RELAY_DOMAIN} {
+	encode zstd gzip
+
+	# WebSocket upgrades pass through reverse_proxy without extra configuration.
+	reverse_proxy relay:8080 {
+		health_uri /healthz
+		health_interval 15s
+		# Send frames to the client as they arrive instead of buffering them.
+		flush_interval -1
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

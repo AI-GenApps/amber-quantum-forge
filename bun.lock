@@ -793,6 +793,20 @@
         "typescript": "^5.9.2",
       },
     },
+    "apps/relay": {
+      "name": "@repo/relay",
+      "version": "0.0.0",
+      "dependencies": {
+        "@repo/match-core": "*",
+        "hono": "4.12.29",
+        "postgres": "3.4.9",
+      },
+      "devDependencies": {
+        "@repo/typescript-config": "*",
+        "bun-types": "1.4.3",
+        "typescript": "^5.8.3",
+      },
+    },
     "apps/web": {
       "name": "web",
       "version": "1.0.0",
@@ -2085,6 +2099,8 @@
     "@repo/db": ["@repo/db@workspace:packages/db"],
 
     "@repo/match-core": ["@repo/match-core@workspace:packages/match-core"],
+
+    "@repo/relay": ["@repo/relay@workspace:apps/relay"],
 
     "@repo/typescript-config": ["@repo/typescript-config@workspace:packages/typescript-config"],
 
