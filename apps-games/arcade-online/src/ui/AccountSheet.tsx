@@ -8,6 +8,7 @@ import type { ArcadeOnline } from "../online";
 import { onlineStrings as s } from "../strings";
 import { useSignalValue } from "./hooks";
 import { ProviderButtons } from "./ProviderButtons";
+import { providerAvailable } from "./platform";
 import { injectOnlineStyles } from "./styles";
 
 const providerName = (provider: SocialProvider): string =>
@@ -168,7 +169,7 @@ function SavedProfile({
   const working = state.phase === "working";
   const linked = orderProviders(state.providers, state.kind);
   const missing: readonly SocialProvider[] = (["apple", "google"] as const).filter(
-    (provider) => !linked.includes(provider),
+    (provider) => !linked.includes(provider) && providerAvailable(provider),
   );
   return (
     <>

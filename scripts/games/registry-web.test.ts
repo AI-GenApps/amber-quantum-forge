@@ -128,9 +128,7 @@ const NEW_WEB_GAMES = [
     slug: "crowd-cannon",
     title: "Glimmerhorn",
     epic: "32-crowd-cannon",
-    appId: "app.w3dev.crowdcannon",
-    // Web only: epic 32 ships no Capacitor project.
-    capacitor: false,
+    appId: "com.zyberstudio.games.glimmerhorn",
   },
   {
     id: "two_player",

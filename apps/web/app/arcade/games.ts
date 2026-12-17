@@ -9,7 +9,7 @@ export const ARCADE_LEGAL_GAMES = [
   { id: "drop-fuse", name: "Drop & Fuse", bundleId: "app.w3dev.dropfuse" },
   { id: "merge-trails", name: "Merge Trails", bundleId: "app.w3dev.mergetrails" },
   { id: "element-forge", name: "Element Forge", bundleId: "app.w3dev.elementforge" },
-  { id: "crowd-cannon", name: "Glimmerhorn", bundleId: "app.w3dev.crowdcannon" },
+  { id: "crowd-cannon", name: "Glimmerhorn", bundleId: "com.zyberstudio.games.glimmerhorn" },
 ] as const;
 
 export type ArcadeLegalGame = (typeof ARCADE_LEGAL_GAMES)[number];

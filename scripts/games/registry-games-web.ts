@@ -228,7 +228,12 @@ export const WEB_ARCADE_GAME_REGISTRY: readonly GameRegistration[] = [
     capabilities: capabilities(["game_loop"]),
     permissions: noPermissions,
     readiness: scaffoldReadiness,
-    identity: identity("crowdcannon"),
+    identity: {
+      ...identity("crowdcannon"),
+      // Store identity chosen by the owner (Play package and iOS bundle id), not the app.w3dev default.
+      iosBundleId: "com.zyberstudio.games.glimmerhorn",
+      androidApplicationId: "com.zyberstudio.games.glimmerhorn",
+    },
     namespaces: namespaces("crowd_cannon"),
     release: {
       version: "0.1.0",

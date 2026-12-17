@@ -2,7 +2,9 @@ name: Game APK (manual)
 
 # Builds a debug and/or a signed release APK of one game and publishes it as a workflow artifact
 # (14 days). Nothing is committed, pushed or attached to a release. Setup, secrets and variables:
-# docs-internal/gaming/game-apk-workflow.md.
+# docs-internal/gaming/game-apk-workflow.md. A Capacitor release run also builds a signed Android App
+# Bundle (the format Google Play requires) and runs in the GitHub environment games-<game>-release, so
+# each game signs with its own upload key.
 on:
   workflow_dispatch:
     inputs:
@@ -14,6 +16,7 @@ on:
           - chess
           - city-drive
           - cloud-observatory
+          - crowd-cannon
           - dress-rehearsal
           - drop-fuse
           - element-forge
@@ -72,7 +75,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$GAME" in
-            chess|city-drive|cloud-observatory|dress-rehearsal|drop-fuse|element-forge|floodplain-dispatch|hex-hive|lantern-loops|lost-parcel-desk|merge-trails|solitaire|the-last-window|tide-tiles) kind=capacitor ;;
+            chess|city-drive|cloud-observatory|crowd-cannon|dress-rehearsal|drop-fuse|element-forge|floodplain-dispatch|hex-hive|lantern-loops|lost-parcel-desk|merge-trails|solitaire|the-last-window|tide-tiles) kind=capacitor ;;
             ludo|meme_court|merge_relay|pocket_biome|sixty_second_heist|snapquest) kind=flutter ;;
             *) echo "::error::Unknown game: $GAME" >&2; exit 1 ;;
           esac
@@ -85,6 +88,10 @@ jobs:
     if: needs.plan.outputs.kind == 'capacitor'
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    # Release runs read the signing secrets from the per-game environment games-<name>-release (the same
+    # naming the Flutter AAB workflow uses); <name> is the folder slug, except crowd-cannon, whose store
+    # name is glimmerhorn. Debug runs use no environment and need no secrets.
+    environment: ${{ inputs.variant != 'debug' && format('games-{0}-release', inputs.game == 'crowd-cannon' && 'glimmerhorn' || inputs.game) || '' }}
     env:
       # Public Firebase web config and API origin, from repository variables (not secrets). Unset
       # means empty, and the games are offline-first, so the build still succeeds.
@@ -122,7 +129,7 @@ jobs:
             if [ -z "${!name:-}" ]; then missing="$missing $name"; fi
           done
           if [ -n "$missing" ]; then
-            echo "::error::The release variant needs these repository secrets, which are not set:$missing. Use variant=debug, or see docs-internal/gaming/game-apk-workflow.md." >&2
+            echo "::error::The release variant needs these secrets in the GitHub environment games-<game>-release (see the environment: line of this job), which are not set:$missing. Use variant=debug, or see docs-internal/gaming/game-apk-workflow.md." >&2
             exit 1
           fi
           keystore="$RUNNER_TEMP/release.jks"
@@ -132,6 +139,30 @@ jobs:
           keytool -list -keystore "$keystore" -storepass:env ANDROID_STORE_PASSWORD -alias "$ANDROID_KEY_ALIAS" > /dev/null
           echo "path=$keystore" >> "$GITHUB_OUTPUT"
       - run: bun install --frozen-lockfile
+      # The repository is public, so google-services.json is never committed. It comes from the optional
+      # environment secret GOOGLE_SERVICES_JSON_BASE64 (base64 of the file). Without it the build still
+      # succeeds, but Sign in with Google and Apple stay off in that build.
+      - name: Write Firebase config
+        if: inputs.variant != 'debug'
+        shell: bash
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
+            echo "::warning title=No Firebase config::GOOGLE_SERVICES_JSON_BASE64 is not set in environment games-<game>-release: this build has no Firebase, so account sign-in is off."
+            exit 0
+          fi
+          target="apps-games/$GAME/android/app/google-services.json"
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > "$target"
+          application_id="$(sed -n 's/.*applicationId "\([^"]*\)".*/\1/p' "apps-games/$GAME/android/app/build.gradle" | head -n 1)"
+          python3 - "$target" "$application_id" <<'PY'
+          import json, sys
+          data = json.load(open(sys.argv[1]))
+          packages = {c["client_info"]["android_client_info"]["package_name"] for c in data.get("client", [])}
+          if sys.argv[2] not in packages:
+              sys.exit("google-services.json has no Android app %s (found: %s)" % (sys.argv[2], sorted(packages)))
+          PY
       - name: Build the web app and sync Android
         shell: bash
         working-directory: apps-games/${{ inputs.game }}
@@ -156,7 +187,7 @@ jobs:
           chmod +x gradlew
           tasks=()
           if [ "$VARIANT" != "release" ]; then tasks+=(assembleDebug); fi
-          if [ "$VARIANT" != "debug" ]; then tasks+=(assembleRelease); fi
+          if [ "$VARIANT" != "debug" ]; then tasks+=(assembleRelease bundleRelease); fi
           ./gradlew --no-daemon --stacktrace "${tasks[@]}"
       - name: Collect the debug APK
         if: inputs.variant != 'release'
@@ -187,6 +218,27 @@ jobs:
             --out "$out/$GAME-release.apk" \
             "$RUNNER_TEMP/aligned.apk"
           "$BUILD_TOOLS_DIR/apksigner" verify --print-certs "$out/$GAME-release.apk"
+      # Google Play takes an App Bundle signed with the upload key; the generated Gradle project has no
+      # signing config, so the bundle is signed here with jarsigner.
+      - name: Sign the release App Bundle
+        if: inputs.variant != 'debug'
+        shell: bash
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/apk-out"
+          mkdir -p "$out"
+          cp "apps-games/$GAME/android/app/build/outputs/bundle/release/app-release.aab" "$out/$GAME-release.aab"
+          jarsigner -keystore "$ANDROID_KEYSTORE_PATH" \
+            -storepass:env ANDROID_STORE_PASSWORD \
+            -keypass:env ANDROID_KEY_PASSWORD \
+            -sigalg SHA256withRSA -digestalg SHA-256 \
+            "$out/$GAME-release.aab" "$ANDROID_KEY_ALIAS"
+          jarsigner -verify "$out/$GAME-release.aab"
       - name: Write the artifact metadata
         shell: bash
         run: |

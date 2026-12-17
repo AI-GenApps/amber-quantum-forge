@@ -448,10 +448,20 @@
         "vitest.config.ts",
         "playwright.config.ts",
         "e2e/**",
+        "scripts/**",
         "test/**"
       ],
-      "project": ["src/**", "e2e/**", "test/**"],
-      "ignoreDependencies": ["firebase"]
+      "project": ["src/**", "e2e/**", "scripts/**", "test/**"],
+      "ignoreDependencies": [
+        "@capacitor-firebase/authentication",
+        "@capacitor/app",
+        "@capacitor/haptics",
+        "@capacitor/preferences",
+        "@capacitor/screen-orientation",
+        "@capacitor/share",
+        "@capacitor/status-bar",
+        "firebase"
+      ]
     },
     "apps-games/crowd-cannon-core": {
       "entry": ["src/index.ts", "vitest.config.ts", "scripts/*.ts", "test/**"],

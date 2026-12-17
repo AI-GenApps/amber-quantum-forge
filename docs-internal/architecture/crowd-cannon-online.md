@@ -2,13 +2,13 @@
 
 ## Overview
 
-Crowd Cannon (`crowd-cannon`, bundle id `app.w3dev.crowdcannon`, working store name Glimmerhorn) is the sixth game on the generic arcade backend described in [arcade-online.md](arcade-online.md). It adds **no tables, no migration and no new routes**: `arcade_players`, `arcade_saves` and `arcade_daily_results` key every row by the free text `game_id` column, and the routes are the same `/api/games/arcade/crowd-cannon/*` set as for the merge games (profile, save, daily, daily/leaderboard, account; see `openapi/api.yaml`, tag `arcade`).
+Crowd Cannon (`crowd-cannon`, bundle id `com.zyberstudio.games.glimmerhorn`, working store name Glimmerhorn) is the sixth game on the generic arcade backend described in [arcade-online.md](arcade-online.md). It adds **no tables, no migration and no new routes**: `arcade_players`, `arcade_saves` and `arcade_daily_results` key every row by the free text `game_id` column, and the routes are the same `/api/games/arcade/crowd-cannon/*` set as for the merge games (profile, save, daily, daily/leaderboard, account; see `openapi/api.yaml`, tag `arcade`).
 
 What is specific to this game is what the backend replays and how a result is accepted.
 
 ## Registration
 
-- `apps-games/arcade-contract/src/games.ts` lists `{ id: "crowd-cannon", bundleId: "app.w3dev.crowdcannon" }` in `ARCADE_GAMES`.
+- `apps-games/arcade-contract/src/games.ts` lists `{ id: "crowd-cannon", bundleId: "com.zyberstudio.games.glimmerhorn" }` in `ARCADE_GAMES`.
 - `packages/api/package.json` depends on `@web-games/crowd-cannon-core` (workspace) and `packages/api/src/games/arcade/registry.ts` files its `core` export in `defaultArcadeRegistry`, under `core.gameId` (`"crowd-cannon"`).
 - `apps/web/app/arcade/games.ts` adds the game to `ARCADE_LEGAL_GAMES`, so `/arcade/crowd-cannon/privacy` and `/support` exist. The name there (Glimmerhorn) is the working name from `apps-games/crowd-cannon/src/brand.ts`; keep them equal when the owner confirms the name (open question Q1). The policy text is the shared `docs-public/legal/arcade-privacy-policy.md`.
 

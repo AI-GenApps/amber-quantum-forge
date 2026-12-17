@@ -17,10 +17,18 @@ describe("crowd-cannon package", () => {
     expect(pkg.dependencies["@web-games/crowd-cannon-core"]).toBe("workspace:*");
   });
 
-  it("has no Capacitor dependency or project (web only)", () => {
-    for (const name of Object.keys({ ...pkg.dependencies, ...pkg.devDependencies })) {
-      expect(name.startsWith("@capacitor")).toBe(false);
-    }
+  it("is a Capacitor app (Android and iOS) with the same plugin set and versions as Merge Trails", () => {
+    const mergeTrails = JSON.parse(
+      readFileSync(join(root, "..", "merge-trails", "package.json"), "utf8"),
+    ) as { dependencies: Record<string, string> };
+    const plugins = Object.keys(mergeTrails.dependencies).filter((name) =>
+      name.startsWith("@capacitor"),
+    );
+    expect(plugins.length).toBeGreaterThan(5);
+    for (const name of plugins)
+      expect(pkg.dependencies[name], name).toBe(mergeTrails.dependencies[name]);
+    expect(pkg.devDependencies["@capacitor/cli"]).toBeDefined();
+    expect(pkg.devDependencies["@capacitor/assets"]).toBeDefined();
   });
 
   it("exact-pins every external dependency", () => {

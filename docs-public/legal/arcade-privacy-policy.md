@@ -15,7 +15,7 @@ This policy covers six games by W3 Dev Private Limited for Android, iOS and web 
 | Drop & Fuse | `app.w3dev.dropfuse` | https://mobile-games-backend.vercel.app/arcade/drop-fuse/privacy |
 | Merge Trails | `app.w3dev.mergetrails` | https://mobile-games-backend.vercel.app/arcade/merge-trails/privacy |
 | Element Forge | `app.w3dev.elementforge` | https://mobile-games-backend.vercel.app/arcade/element-forge/privacy |
-| Glimmerhorn (Crowd Cannon) | `app.w3dev.crowdcannon` | https://mobile-games-backend.vercel.app/arcade/crowd-cannon/privacy |
+| Glimmerhorn (Crowd Cannon) | `com.zyberstudio.games.glimmerhorn` | https://mobile-games-backend.vercel.app/arcade/crowd-cannon/privacy |
 
 <Note>
 Each game's store listing uses its own published policy URL from the table (the App Store privacy policy URL). The page of a game shows the same text with the game's name. Names are working names until the owner confirms the store names.
