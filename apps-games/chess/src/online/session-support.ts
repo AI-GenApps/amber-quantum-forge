@@ -7,7 +7,7 @@ import { ApiError } from "./net/http";
 import type { NoticeKind, PendingMove, SessionFatal, SessionState } from "./session-types";
 import type { ServerFrame, WireMatch } from "./wire";
 
-export const ACK_TIMEOUT_MS = 8000;
+const ACK_TIMEOUT_MS = 8000;
 export const POLL_MS = 3000;
 export const RETRY_MS = 4000;
 export const WATCH_MS = 500;
