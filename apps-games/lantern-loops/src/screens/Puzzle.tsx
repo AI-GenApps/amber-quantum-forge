@@ -120,13 +120,27 @@ function PuzzlePlay({ source, session, onReplay }: PlayProps) {
   const [summary, setSummary] = useState<WinSummary | null>(null);
   const [pending, setPending] = useState<WinSummary | null>(null);
   const [coach, dismissCoach] = useCoachCard(source.key);
+  const [hostPaused, setHostPaused] = useState(() => env.playgama?.lifecycle.paused ?? false);
   const boardRef = useRef<HTMLDivElement>(null);
   const finishing = useRef(false);
+  const leavingAfterWin = useRef(false);
+
+  useEffect(() => {
+    const playgama = env.playgama;
+    if (!playgama) return undefined;
+    setHostPaused(playgama.lifecycle.paused);
+    return playgama.lifecycle.onPauseStateChange(setHostPaused);
+  }, [env.playgama]);
 
   const tutorial = source.kind === "tutorial";
   const celebrating = pending !== null && pending.chaptersUnlocked.length > 0;
   const running =
-    overlay === null && coach === null && !state.solved && summary === null && !celebrating;
+    overlay === null &&
+    coach === null &&
+    !hostPaused &&
+    !state.solved &&
+    summary === null &&
+    !celebrating;
   const seconds = useRunTimer(env, session, running);
   const cellPx = layoutBoard(viewport.w, viewport.h, source.puzzle.size).cell;
 
@@ -173,6 +187,21 @@ function PuzzlePlay({ source, session, onReplay }: PlayProps) {
     if (!router.popTo("home")) router.reset("home");
   };
 
+  const afterWin = (action: () => void): void => {
+    if (leavingAfterWin.current) return;
+    const playgama = env.playgama;
+    if (!playgama || tutorial) {
+      action();
+      return;
+    }
+    // Only an interstitial in flight needs the latch; it is released once the action has run.
+    leavingAfterWin.current = true;
+    void playgama.showInterstitial("puzzle_complete").finally(() => {
+      leavingAfterWin.current = false;
+      action();
+    });
+  };
+
   const chooseBrush = (brush: Brush): void => {
     session.setBrush(brush);
     void services.progression.patch({ brush });
@@ -209,12 +238,14 @@ function PuzzlePlay({ source, session, onReplay }: PlayProps) {
   };
 
   const next = (): void => {
-    if (tutorial) {
-      const route = routeFor(reduce(stateForPuzzle(source.key), "solved"));
-      if (route.name === "puzzle") router.replace("puzzle", { id: route.id });
+    afterWin(() => {
+      if (tutorial) {
+        const route = routeFor(reduce(stateForPuzzle(source.key), "solved"));
+        if (route.name === "puzzle") router.replace("puzzle", { id: route.id });
+        else goHome();
+      } else if (summary?.nextId) router.replace("puzzle", { id: summary.nextId });
       else goHome();
-    } else if (summary?.nextId) router.replace("puzzle", { id: summary.nextId });
-    else goHome();
+    });
   };
 
   const skipTutorial = (): void => {
@@ -271,7 +302,7 @@ function PuzzlePlay({ source, session, onReplay }: PlayProps) {
           highContrast={settings.highContrast}
           cellPx={cellPx}
           highlight={targets}
-          disabled={overlay !== null || coach !== null}
+          disabled={overlay !== null || coach !== null || hostPaused}
           onCommand={(command) => (command === "hint" ? requestHint() : setOverlay("pause"))}
         />
       </div>
@@ -364,9 +395,9 @@ function PuzzlePlay({ source, session, onReplay }: PlayProps) {
       <WinSheet
         summary={summary}
         onNext={next}
-        onReplay={onReplay}
+        onReplay={() => afterWin(onReplay)}
         onShare={() => void share()}
-        onHome={goHome}
+        onHome={() => afterWin(goHome)}
       />
       {toast.toast ? (
         <Toast
