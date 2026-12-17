@@ -29,7 +29,7 @@ const tap = (seat: "p1" | "p2", id = 1): void => {
 const play = async (
   mode: "friend" | "bot",
   level: 1 | 2 | 3 | null = null,
-  options: { reduced?: boolean } = {},
+  options: { reduced?: boolean; seed?: number } = {},
 ): Promise<Harness> => {
   const entry = makeEntry(34, "RT", {
     slug: "palm-slap",
@@ -41,7 +41,7 @@ const play = async (
     games: [entry],
     ...(options.reduced ? { systemReducedMotion: () => true } : {}),
   });
-  app.services.router.push("play", { slug: "palm-slap", mode, level, seed: 7 });
+  app.services.router.push("play", { slug: "palm-slap", mode, level, seed: options.seed ?? 7 });
   await settle();
   await settle();
   app.frames(200);
@@ -216,7 +216,8 @@ describe("palm slap view: vs Friend", () => {
 
 describe("palm slap view: vs Bot", () => {
   it("leaves the top seat to the bot and still plays the exchange through the core", async () => {
-    await play("bot", 1);
+    // a seeded coin picks the first attacker; seed 3 gives the first slap to the player
+    await play("bot", 1, { seed: 3 });
     expect(q("zone-p2")?.dataset.disabled).toBe("true");
     await untilLive();
     expect(seatWithRole("attacker")).toBe("p1");

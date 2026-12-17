@@ -25,7 +25,7 @@ describe("62 rag kick: setup", () => {
     expect(core.outcome(state)).toBeNull();
   });
 
-  it("nudges the dropped ball toward the end of the seat that moves first, by seed", () => {
+  it("nudges the dropped ball toward the named end, by seed", () => {
     expect(fresh(1, "p1").ball.vx).toBeLessThan(0);
     expect(fresh(1, "p2").ball.vx).toBeGreaterThan(0);
     expect(fresh(1, "p1").ball.vx).not.toBe(fresh(2, "p1").ball.vx);
@@ -168,6 +168,17 @@ describe("62 rag kick: hits", () => {
     expect(leg.ball.vx).toBeGreaterThan(10);
   });
 
+  it("lets a seeded coin pick whose touch counts when both seats touch the ball on one step", () => {
+    const pushes = new Set<string>();
+    for (let seed = 0; seed < 30; seed += 1) {
+      let state = withAvatar(withAvatar(fresh(), "p1", { x: 75 }), "p2", { x: 85 });
+      state = withBall(state, { x: 80, y: 15 });
+      state = wait(state, 1, seed);
+      pushes.add(state.ball.vx > 0 ? "p1" : "p2");
+    }
+    expect(pushes).toEqual(new Set(["p1", "p2"]));
+  });
+
   it("a part cannot hit again for 0.2 s", () => {
     const ball = { x: 52, y: 15, vx: 0, vy: 0 };
     const a = standing(50);
@@ -296,5 +307,20 @@ describe("62 rag kick: determinism", () => {
       return state;
     };
     expect(play()).toEqual(play());
+  });
+});
+
+describe("62 rag kick: a fair start", () => {
+  const init = (seed: number, firstSeat: "p1" | "p2") =>
+    core.init({ seed, options: {}, rng: makeRng(seed), firstSeat, mode: "friend", level: null });
+
+  it("tosses a seeded coin for the starting edge, whichever seat the round names first", () => {
+    const edges = new Set<string>();
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const s = init(seed, "p1");
+      expect(init(seed, "p2")).toEqual(s);
+      edges.add(s.ball.vx < 0 ? "p1" : "p2");
+    }
+    expect(edges).toEqual(new Set(["p1", "p2"]));
   });
 });

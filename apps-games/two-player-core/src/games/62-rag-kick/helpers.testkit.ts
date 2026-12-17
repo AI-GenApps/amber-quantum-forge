@@ -2,6 +2,7 @@ import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
 import { standing } from "./avatar";
 import { type Avatar, core, type Mover, type RagAction, type RagState } from "./index";
+import { startRound } from "./rules";
 
 /**
  * Test helpers, next to the tests; the runtime core does not import them. The kit is loaded
@@ -11,8 +12,9 @@ const { createRng } = await import("@web-games/kit");
 
 export const makeRng = (seed: number): Rng => createRng(seed);
 
+/** A fresh round with the ball drifting toward `firstSeat`'s end (the real start tosses a coin for it). */
 export const fresh = (seed = 1, firstSeat: Seat = "p1"): RagState =>
-  core.init({ seed, options: {}, rng: makeRng(seed), firstSeat, mode: "friend", level: null });
+  startRound(makeRng(seed), firstSeat);
 
 export const send = (state: RagState, seat: Seat, action: RagAction): RagState =>
   core.apply(state, seat, action, { rng: makeRng(0) });
