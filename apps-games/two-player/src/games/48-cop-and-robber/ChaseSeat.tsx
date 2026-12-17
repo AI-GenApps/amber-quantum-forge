@@ -1,0 +1,165 @@
+import type { GestureSink } from "@web-games/two-player-core";
+import type { ChaseAction, ChaseView } from "@web-games/two-player-core/games/48-cop-and-robber";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import type { SeatProps } from "../../catalog";
+import { useSeatSink } from "../../input";
+import { Beam, ClockDisc, Coin, Cop, Plant, Robber, Room } from "./art";
+import "./copAndRobber.css";
+import {
+  actorsOf,
+  captionFor,
+  frameFor,
+  type LegEnd,
+  legEnded,
+  litBy,
+  type RoomFrame,
+  SEAT_COLOUR,
+  STICK_RADIUS,
+  secondsLeft,
+  toPixel,
+} from "./frame";
+import { makeStickSink, type StickDraw } from "./stick";
+
+type Props = SeatProps<ChaseView, ChaseAction>;
+
+/**
+ * Tracks the leg that just ended (for the caption) and, for the one seat that reports, the sound
+ * and buzz of coins grabbed and of a catch or the clock running out.
+ */
+const useChaseFeel = ({ seat, view, feel }: Props, frame: RoomFrame, reported: boolean) => {
+  const before = useRef<ChaseView | null>(null);
+  const [ended, setEnded] = useState<LegEnd | null>(null);
+  useEffect(() => {
+    const last = before.current;
+    before.current = view;
+    if (!last || view.tick < last.tick) {
+      setEnded(null);
+      return;
+    }
+    const over = legEnded(last, view);
+    if (over) setEnded(over);
+    else if (view.phase === "run" && last.phase !== "run") setEnded(null);
+    if (!reported) return;
+    const robber = toPixel(frame, actorsOf(view).robber);
+    if (over) feel.emit(over.caught ? "hit" : "miss", { seat, ...robber });
+    else if (view.phase === "run" && last.leg === view.leg && view.legCoins > last.legCoins) {
+      feel.emit("score", { seat, ...robber });
+    }
+  }, [seat, view, feel, frame, reported]);
+  return ended;
+};
+
+/** One seat of Cop and Robber: the whole room upright, a floating thumb stick, the lamp beam. */
+export function ChaseSeat(props: Props) {
+  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
+  const frame = useMemo(() => frameFor(size), [size]);
+  const [draw, setDraw] = useState<StickDraw | null>(null);
+
+  const sink = useMemo<GestureSink | null>(
+    () =>
+      isBot
+        ? null
+        : makeStickSink(submit, setDraw, (at) => feel.emit("tap", { seat, x: at.x, y: at.y })),
+    [isBot, submit, feel, seat],
+  );
+  useSeatSink(sink);
+  const ended = useChaseFeel(props, frame, seat === "p1");
+
+  const motion = !reducedMotion;
+  const { robber, cop } = actorsOf(view);
+  const robberSeat = view.role === "robber" ? seat : seat === "p1" ? "p2" : "p1";
+  const copSeat = robberSeat === "p1" ? "p2" : "p1";
+  const seconds = secondsLeft(view.legTicksLeft);
+  const caption = captionFor(view, phase, isBot, ended);
+  const rival = seat === "p1" ? "p2" : "p1";
+
+  return (
+    <div
+      class={`cr cr--${seat}`}
+      data-testid={`cr-${seat}`}
+      data-phase={phase}
+      data-leg-phase={view.phase}
+      data-leg={view.leg}
+      data-role={view.role}
+      data-seconds={seconds}
+      data-coins-mine={view.totals.you}
+      data-coins-rival={view.totals.rival}
+      data-reduced={reducedMotion ? "true" : "false"}
+    >
+      <svg
+        class="cr__room"
+        width={size.width}
+        height={size.height}
+        viewBox={frame.viewBox}
+        preserveAspectRatio="xMidYMid meet"
+        role="img"
+        aria-label={`Night room seen by ${seat === "p1" ? "Red" : "Blue"}: you are the ${view.role}, ${view.totals.you} coins to ${view.totals.rival}, ${seconds} seconds left`}
+      >
+        <Room frame={frame} />
+        {view.plants.map((plant, i) => (
+          <Plant key={i} at={plant} testId={`cr-plant-${i}-${seat}`} />
+        ))}
+        <ClockDisc
+          seconds={seconds}
+          urgent={view.phase === "run" && seconds <= 5}
+          testId={`cr-clock-${seat}`}
+        />
+        {view.coins.map((coin, i) => (
+          <Coin key={i} at={coin} tick={view.tick} rock={motion} testId={`cr-coin-${i}-${seat}`} />
+        ))}
+        {view.phase === "run" ? <Beam cone={view.cone} seat={seat} flicker={motion} /> : null}
+        <Robber
+          at={robber}
+          colour={SEAT_COLOUR[robberSeat]}
+          testId={`cr-robber-${seat}`}
+          motion={motion}
+          lit={view.phase === "run" && litBy(view.cone, robber)}
+        />
+        <Cop
+          at={cop}
+          colour={SEAT_COLOUR[copSeat]}
+          testId={`cr-cop-${seat}`}
+          motion={motion}
+          cone={view.cone}
+        />
+      </svg>
+      {draw ? (
+        <svg class="cr__stick" width={size.width} height={size.height} aria-hidden="true">
+          <circle class="cr-stick__base" cx={draw.origin.x} cy={draw.origin.y} r={STICK_RADIUS} />
+          <circle
+            class="cr-stick__knob"
+            data-testid={`cr-knob-${seat}`}
+            cx={draw.origin.x + draw.tilt.x * STICK_RADIUS}
+            cy={draw.origin.y + draw.tilt.y * STICK_RADIUS}
+            r="14"
+            style={{ fill: SEAT_COLOUR[seat] }}
+          />
+        </svg>
+      ) : null}
+      <div class="cr__hud" aria-hidden="true">
+        <span
+          class="cr__purse"
+          data-testid={`cr-purse-${seat}`}
+          style={{ color: SEAT_COLOUR[seat] }}
+        >
+          <i class="cr__chip" />
+          {view.totals.you}
+        </span>
+        <p class={`cr__role cr__role--${view.role}`} data-testid={`cr-role-${seat}`}>
+          {view.role === "robber" ? "Robber" : "Cop"}
+        </p>
+        <span
+          class="cr__purse cr__purse--rival"
+          data-testid={`cr-rival-${seat}`}
+          style={{ color: SEAT_COLOUR[rival] }}
+        >
+          <i class="cr__chip" />
+          {view.totals.rival}
+        </span>
+      </div>
+      <p class={`cr__caption cr__caption--${caption.tone}`} data-testid={`cr-caption-${seat}`}>
+        {caption.text}
+      </p>
+    </div>
+  );
+}

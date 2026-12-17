@@ -1,0 +1,15 @@
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b03/apps-games/two-player-core
+      Coverage enabled with v8
+ Test Files  1 passed (1)
+      Tests  42 passed (42)
+   Start at  18:48:47
+   Duration  28.26s (tests 100%)
+ % Coverage report from v8
+No files with missing coverage.
+2 files fully covered.
+=============================== Coverage summary ===============================
+Statements   : 100% ( 6/6 )
+Branches     : 100% ( 0/0 )
+Functions    : 100% ( 0/0 )
+Lines        : 100% ( 6/6 )
+================================================================================

@@ -1,0 +1,13 @@
+SUMMARY 96-fleet-hunt L1v1: 50/50 finished, p1 26 p2 24 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1968 steps
+SUMMARY 96-fleet-hunt L2v2: 50/50 finished, p1 28 p2 22 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2030 steps
+SUMMARY 6-wall-dash L1v1: 50/50 finished, p1 22 p2 28 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 857 steps
+SUMMARY 96-fleet-hunt L3v1: 50/50 finished, p1 48 p2 2 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1531 steps
+SUMMARY 96-fleet-hunt L1v3: 50/50 finished, p1 1 p2 49 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2260 steps
+SUMMARY 96-fleet-hunt L2v1: 50/50 finished, p1 43 p2 7 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1708 steps
+SUMMARY 96-fleet-hunt L3v3: 50/50 finished, p1 25 p2 25 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2073 steps
+SUMMARY 6-wall-dash L2v2: 50/50 finished, p1 27 p2 23 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1439 steps
+SUMMARY 6-wall-dash L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 872 steps
+SUMMARY 6-wall-dash L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1324 steps
+SUMMARY 6-wall-dash L3v2: 10/10 finished, p1 9 p2 1 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1564 steps
+SUMMARY 6-wall-dash L3v3: 10/10 finished, p1 2 p2 8 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4260 steps
+      Tests  2 passed (2)

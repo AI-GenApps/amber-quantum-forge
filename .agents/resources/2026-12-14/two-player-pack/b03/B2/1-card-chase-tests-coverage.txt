@@ -1,0 +1,35 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b03/apps-games/two-player-core
+      Coverage enabled with v8
+
+1-card-chase L2v2: 50/50 finished, p1 30 p2 20 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3570 steps
+1-card-chase L1v1: 50/50 finished, p1 20 p2 30 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4664 steps
+1-card-chase L2v2: 50/50 finished, p1 21 p2 29 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3448 steps
+1-card-chase L3v3: 50/50 finished, p1 24 p2 26 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2639 steps
+1-card-chase L3v1: 50/50 finished, p1 31 p2 19 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4469 steps
+1-card-chase L1v3: 50/50 finished, p1 16 p2 34 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2608 steps
+1-card-chase L2v1: 50/50 finished, p1 37 p2 13 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4547 steps
+1-card-chase L1v2: 50/50 finished, p1 19 p2 31 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3519 steps
+
+ Test Files  7 passed (7)
+      Tests  66 passed (66)
+   Start at  18:43:03
+   Duration  1.90s (tests 70%, transform 14%, import 12%, worker 5%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------|---------|----------|---------|---------|-------------------
+All files        |    99.1 |    95.67 |     100 |     100 |                   
+ cards.ts        |     100 |       90 |     100 |     100 | 50                
+ rules.ts        |   96.92 |    97.01 |     100 |     100 | 55,110            
+ scoring.ts      |     100 |    89.09 |     100 |     100 | 38-42,61-62,74,98 
+ test-helpers.ts |   95.45 |    88.88 |     100 |     100 | 58                
+-----------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 99.1% ( 331/334 )
+Branches     : 95.67% ( 221/231 )
+Functions    : 100% ( 66/66 )
+Lines        : 100% ( 268/268 )
+================================================================================

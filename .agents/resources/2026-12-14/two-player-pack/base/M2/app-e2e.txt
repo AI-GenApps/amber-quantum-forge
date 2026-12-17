@@ -1,0 +1,16 @@
+
+Running 11 tests using 1 worker
+
+  ✓   1 [chromium] › e2e/boot.spec.ts:6:1 › the app boots to an empty home (213ms)
+  ✓   2 [chromium] › e2e/shell.spec.ts:6:1 › home lists the developer sandbox and the pre-game card shows rules, modes and levels (283ms)
+  ✓   3 [chromium] › e2e/shell.spec.ts:27:1 › two simultaneous touches, one in each seat zone, both register with separate counters (3.1s)
+  ✓   4 [chromium] › e2e/shell.spec.ts:61:1 › a third finger in one seat is ignored while two are down (2.9s)
+  ✓   5 [chromium] › e2e/shell.spec.ts:77:1 › the top seat is rotated half a turn and the strip clears the safe areas (2.9s)
+  ✓   6 [chromium] › e2e/shell.spec.ts:117:1 › the pass-the-device overlay hides the board between turns (1.7s)
+  ✓   7 [chromium] › e2e/shell.spec.ts:131:1 › the exit tab leaves the match only on a long press (1.4s)
+  ✓   8 [chromium] › e2e/shell.spec.ts:158:1 › the exit tab also works from a held touch (1.2s)
+  ✓   9 [chromium] › e2e/shell.spec.ts:168:1 › settings persist across a reload (411ms)
+  ✓  10 [chromium] › e2e/shell.spec.ts:205:1 › a friend match feeds the tournament scoreboard, which survives a reload (8.8s)
+  ✓  11 [chromium] › e2e/shell.spec.ts:234:1 › the app makes no request outside its own origin (2.5s)
+
+  11 passed (26.4s)

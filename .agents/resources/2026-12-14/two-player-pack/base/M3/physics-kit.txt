@@ -1,0 +1,80 @@
+== biome (owned paths)
+Checked 19 files in 24ms. No fixes applied.
+== core physics tests + coverage
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player-core
+      Coverage enabled with v8
+
+
+ Test Files  6 passed (6)
+      Tests  49 passed (49)
+   Start at  09:40:09
+   Duration  4.87s (tests 86%, transform 8%, import 4%, worker 1%)
+
+ % Coverage report from v8
+-------------|---------|----------|---------|---------|-------------------
+File         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------|---------|----------|---------|---------|-------------------
+All files    |   97.97 |    96.45 |     100 |     100 |                   
+ contacts.ts |   95.72 |    95.32 |     100 |     100 | 26-32,53,75,101   
+ solve.ts    |   97.36 |     87.5 |     100 |     100 | 14                
+ step.ts     |   97.95 |    94.33 |     100 |     100 | 23-30,54          
+ sweep.ts    |     100 |    97.43 |     100 |     100 | 34                
+-------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 97.97% ( 387/395 )
+Branches     : 96.45% ( 272/282 )
+Functions    : 100% ( 41/41 )
+Lines        : 100% ( 329/329 )
+================================================================================
+== core determinism test verbose
+ ✓ src/kits/physics/__tests__/determinism.test.ts > determinism > same seed and step count gives deeply identical state 238ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > sweep primitives > sweepCircle finds the first touch and its normal 2ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > sweep primitives > sweepCircle ignores misses, separating motion, overlap, short reach and standing still 0ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > sweep primitives > sweepSegment hits a side, a cap, and ignores near misses and moving away 0ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > sweep primitives > sweepAgainst handles circles, segments and boxes 1ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > CCD prevents tunnelling > a fast ball does not pass through a thin wall at any speed 4ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > CCD prevents tunnelling > a fast ball does not pass through a thin box or a small circle 1ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > CCD prevents tunnelling > the same shot without CCD substepping would be too fast for the wall (sanity on the scene) 0ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > CCD prevents tunnelling > a fast ball is caught by a paddle that moves into its path 0ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > CCD prevents tunnelling > a paddle sweeping into a resting ball gives it the paddle's speed 0ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > CCD prevents tunnelling > a ball squeezed into a corner stays inside the walls 10ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > CCD prevents tunnelling > a ball trapped between a wall and an approaching paddle never escapes through the wall 1ms
+ ✓ src/kits/physics/__tests__/ccd.test.ts > CCD fuzz > many fast balls from random seeds never leave a walled arena 341ms
+ ✓ src/kits/physics/__tests__/determinism.test.ts > determinism > string seeds are deterministic too 92ms
+ ✓ src/kits/physics/__tests__/determinism.test.ts > determinism > a different seed gives a different outcome 92ms
+ ✓ src/kits/physics/__tests__/determinism.test.ts > determinism > stepping in two halves equals stepping straight through, and a mid-run clone follows the original 163ms
+ ✓ src/kits/physics/__tests__/determinism.test.ts > determinism > the simulation stays finite and inside the arena after a long run 218ms
+ Test Files  2 passed (2)
+      Tests  17 passed (17)
+== view tests + coverage
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player
+      Coverage enabled with v8
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  09:40:16
+   Duration  450ms (environment 69%, transform 14%, import 9%, worker 6%, tests 3%)
+
+ % Coverage report from v8
+-------------|---------|----------|---------|---------|-------------------
+File         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------|---------|----------|---------|---------|-------------------
+All files    |     100 |    93.93 |     100 |     100 |                   
+ draw.ts     |     100 |    92.85 |     100 |     100 | 67,91             
+-------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 77/77 )
+Branches     : 93.93% ( 31/33 )
+Functions    : 100% ( 9/9 )
+Lines        : 100% ( 74/74 )
+================================================================================
+== typecheck errors mentioning physics
+0
+0
+== no DOM/network in core physics
+none

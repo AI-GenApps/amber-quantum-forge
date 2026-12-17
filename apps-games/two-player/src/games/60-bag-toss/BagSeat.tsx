@@ -1,0 +1,280 @@
+import { type GestureSink, otherSeat, type Point } from "@web-games/two-player-core";
+import {
+  BAGS_PER_SEAT,
+  type BagAction,
+  type BagView,
+  isSwipe,
+  type Toss,
+  WIN_TOTAL,
+} from "@web-games/two-player-core/games/60-bag-toss";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import type { SeatProps } from "../../catalog";
+import { useSeatSink } from "../../input";
+import { createSwipeSink } from "../11-cup-toss/swipe";
+import { BagArt, BagStack, BoardArt, Puff } from "./art";
+import {
+  ARRIVE_TICKS,
+  boardLayout,
+  canStartAt,
+  flightProgress,
+  inSeatFrame,
+  missed,
+  originFor,
+  RESULT_TEXT,
+  toPixels,
+} from "./geometry";
+import "./bagToss.css";
+
+const HINT_TICKS = 100;
+const PUFF_TICKS = 16;
+
+const label = (props: SeatProps<BagView, BagAction>, hinted: boolean): string => {
+  const { view, phase, isBot, seat } = props;
+  if (view.winner !== null) {
+    if (view.winner === "draw") return "All square";
+    return view.winner === seat ? "Board master!" : "Out-tossed";
+  }
+  if (phase === "countdown") return "Get ready";
+  if (view.phase === "tally") return `Round ${view.round} done`;
+  if (isBot) return view.yourTurn ? "Bot is throwing" : "Bot waits";
+  if (!view.yourTurn) return view.phase === "slide" ? "Bag on the move" : "Rival is throwing";
+  return hinted ? "Swipe up, longer and quicker" : "Your throw: swipe up";
+};
+
+/** The round tally in words, from this seat's side. */
+const tallyText = (view: BagView): string => {
+  const tally = view.lastRound;
+  if (!tally) return "";
+  const rival = otherSeat(view.you);
+  const mine = tally.net[view.you];
+  const theirs = tally.net[rival];
+  const verdict = mine > 0 ? `+${mine} to you` : theirs > 0 ? `+${theirs} to rival` : "no score";
+  return `Round ${tally.round}: you ${tally.gross[view.you]}, rival ${tally.gross[rival]}, ${verdict}`;
+};
+
+interface Flight {
+  readonly toss: Toss;
+  readonly start: number;
+  /** The bag that flew, when it reached the board. */
+  readonly bag: number | null;
+}
+
+/** One seat of Bag Toss: the shared board drawn upright from this seat's end, bags in two colours. */
+export function BagSeat(props: SeatProps<BagView, BagAction>) {
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
+  const layout = useMemo(() => boardLayout(size), [size]);
+  const rival = otherSeat(seat);
+  const live = phase === "playing" && view.yourTurn && !isBot;
+
+  const [trail, setTrail] = useState<readonly Point[]>([]);
+  const [hintAt, setHintAt] = useState<number | null>(null);
+  const latest = useRef({ live, size, tick: view.tick });
+  latest.current = { live, size, tick: view.tick };
+
+  const sink = useMemo<GestureSink | null>(
+    () =>
+      isBot
+        ? null
+        : createSwipeSink({
+            canStart: (point) => latest.current.live && canStartAt(latest.current.size, point),
+            onTrail: setTrail,
+            onSwipe: (swipe) => {
+              const action: BagAction = { type: "swipe", ...swipe };
+              const now = latest.current;
+              if (!now.live) return;
+              if (isSwipe(action) && submit(action))
+                feel.emit("tap", { seat, ...toPixels(layout, 0, 80) });
+              else setHintAt(now.tick);
+            },
+          }),
+    [isBot, submit, feel, seat, layout],
+  );
+  useSeatSink(sink);
+
+  // The throw in the air: remembered from the step it left, so the bag can fly to the board.
+  const flight = useRef<Flight | null>(null);
+  if (view.phase === "slide" && view.last && flight.current?.toss !== view.last) {
+    const newest = view.bags.reduce((id, bag) => Math.max(id, bag.id), 0);
+    const reached = view.last.result === "board" || view.last.result === "hole";
+    flight.current = { toss: view.last, start: view.tick, bag: reached ? newest : null };
+  }
+  const current = view.phase === "slide" ? flight.current : null;
+  const progress = current ? flightProgress(view.tick, current.start, reducedMotion) : 1;
+  const airborne = current !== null && progress < 1;
+
+  const holes = view.bags.filter(
+    (bag) => bag.hole && !(airborne && bag.id === current?.bag),
+  ).length;
+  const holesSeen = useRef(holes);
+  useEffect(() => {
+    // The hole is shared, so one seat (seat 1, always a person) makes its sound and sparks.
+    if (holes > holesSeen.current && seat === "p1") {
+      const hole = toPixels(layout, 0, 0);
+      feel.emit("score", { seat, ...hole });
+    }
+    holesSeen.current = holes;
+  }, [holes, feel, seat, layout]);
+
+  // One sound when a bag lands: from the thrower's seat, or the human's seat for the bot's bag.
+  const landedFor = useRef<Toss | null>(null);
+  useEffect(() => {
+    const now = flight.current;
+    if (!now || landedFor.current === now.toss || isBot) return;
+    if (!reducedMotion && view.tick - now.start < ARRIVE_TICKS) return;
+    landedFor.current = now.toss;
+    if (now.toss.seat !== seat && mode !== "bot") return;
+    if (now.toss.result === "hole") return;
+    feel.emit(missed(now.toss.result) ? "miss" : "tap");
+  }, [view.tick, feel, seat, mode, isBot, reducedMotion]);
+
+  const hinted = hintAt !== null && view.tick - hintAt < HINT_TICKS;
+  const hole = toPixels(layout, 0, 0);
+  const result = view.winner === null ? "none" : view.winner === seat ? "won" : "lost";
+  const toss = view.last;
+  const landed = current ? progress >= 1 : true;
+  const puffAge =
+    current && current.toss.result === "hole" ? view.tick - current.start - ARRIVE_TICKS : -1;
+
+  // A toss that never reaches the board flies to its spot and fades.
+  let stray: { x: number; y: number; lift: number; fade: number } | null = null;
+  if (current && current.bag === null && current.toss.x !== null && current.toss.y !== null) {
+    const from = toPixels(
+      layout,
+      originFor(seat, current.toss.seat).x,
+      originFor(seat, current.toss.seat).y,
+    );
+    const spot = inSeatFrame(seat, { x: current.toss.x, y: current.toss.y });
+    const to = toPixels(layout, spot.x, spot.y);
+    stray = {
+      x: from.x + (to.x - from.x) * progress,
+      y: from.y + (to.y - from.y) * progress,
+      lift: Math.sin(Math.PI * progress),
+      fade: progress < 1 ? 1 : Math.max(0, 1 - (view.tick - current.start - ARRIVE_TICKS) / 20),
+    };
+  }
+
+  return (
+    <div
+      class={`bt-seat bt-seat--${seat}${live ? " bt-seat--live" : ""}`}
+      data-testid={`bag-seat-${seat}`}
+      data-phase={phase}
+      data-turn={view.yourTurn ? "yours" : "rival"}
+      data-result={result}
+      data-reduced={reducedMotion ? "true" : "false"}
+    >
+      <svg
+        class="bt-svg"
+        width={size.width}
+        height={size.height}
+        viewBox={`0 0 ${size.width} ${size.height}`}
+        role="img"
+        aria-label={`Round ${view.round}: you ${view.totals[seat]} points, rival ${view.totals[rival]}, first to ${WIN_TOTAL}`}
+      >
+        <BoardArt layout={layout} />
+        <g data-testid={`bag-bags-${seat}`}>
+          {view.bags.map((bag) => {
+            const spot = inSeatFrame(seat, bag);
+            const at = toPixels(layout, spot.x, spot.y);
+            const flying = airborne && current?.bag === bag.id;
+            const own = bag.seat === seat;
+            if (flying && current) {
+              const from = toPixels(
+                layout,
+                originFor(seat, current.toss.seat).x,
+                originFor(seat, current.toss.seat).y,
+              );
+              return (
+                <BagArt
+                  key={bag.id}
+                  testid={`bag-${seat}-${bag.id}`}
+                  cx={from.x + (at.x - from.x) * progress}
+                  cy={from.y + (at.y - from.y) * progress}
+                  scale={layout.scale}
+                  own={own}
+                  lift={Math.sin(Math.PI * progress)}
+                />
+              );
+            }
+            return (
+              <BagArt
+                key={bag.id}
+                testid={`bag-${seat}-${bag.id}`}
+                cx={at.x + (bag.hole ? ((bag.id % 3) - 1) * 1.5 : 0)}
+                cy={at.y}
+                scale={layout.scale}
+                own={own}
+                hole={bag.hole}
+                shrink={bag.hole ? 0.6 : 1}
+                turn={((bag.id * 37) % 21) - 10}
+              />
+            );
+          })}
+        </g>
+        {stray && toss ? (
+          <BagArt
+            testid={`bag-stray-${seat}`}
+            cx={stray.x}
+            cy={stray.y}
+            scale={layout.scale}
+            own={toss.seat === seat}
+            lift={stray.lift}
+            fade={stray.fade}
+          />
+        ) : null}
+        {!reducedMotion && puffAge >= 0 && puffAge < PUFF_TICKS ? (
+          <Puff cx={hole.x} cy={hole.y} age={puffAge} />
+        ) : null}
+        {trail.length > 1 ? (
+          <polyline
+            data-testid={`bag-ghost-${seat}`}
+            class="bt-ghost"
+            points={trail.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}
+          />
+        ) : null}
+        <BagStack
+          testid={`bag-stack-${seat}`}
+          left={view.bagsLeft[seat]}
+          total={BAGS_PER_SEAT}
+          own
+          x={size.width - 14 - BAGS_PER_SEAT * 17}
+          y={size.height - 44}
+        />
+        <BagStack
+          testid={`bag-stack-rival-${seat}`}
+          left={view.bagsLeft[rival]}
+          total={BAGS_PER_SEAT}
+          own={false}
+          x={14}
+          y={layout.stripHeight + 6}
+        />
+      </svg>
+      <div class="bt-strip">
+        <p class="bt-round" data-testid={`bag-round-${seat}`}>
+          Round {view.round} / first to {WIN_TOTAL}
+        </p>
+        <p class="bt-rival" data-testid={`bag-rival-${seat}`}>
+          {view.totals[rival]}
+        </p>
+      </div>
+      <p class="bt-note" data-testid={`bag-result-${seat}`}>
+        {toss && landed && view.phase !== "tally" && view.phase !== "over"
+          ? `${toss.seat === seat ? "You" : "Rival"}: ${RESULT_TEXT[toss.result]}`
+          : ""}
+      </p>
+      {view.phase === "tally" && view.lastRound ? (
+        <p class="bt-tally" data-testid={`bag-tally-${seat}`}>
+          {tallyText(view)}
+        </p>
+      ) : null}
+      <div class="bt-foot">
+        <p class="bt-total" data-testid={`bag-total-${seat}`}>
+          {view.totals[seat]}
+        </p>
+        <p class="bt-label" data-testid={`bag-label-${seat}`}>
+          {label(props, hinted)}
+        </p>
+        <span />
+      </div>
+    </div>
+  );
+}

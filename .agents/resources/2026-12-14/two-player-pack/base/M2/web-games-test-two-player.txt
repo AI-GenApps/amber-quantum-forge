@@ -1,0 +1,21 @@
+@web-games/two-player:test      | 
+@web-games/two-player:test      |  RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player
+@web-games/two-player:test      | 
+@web-games/two-player:test      | 
+@web-games/two-player:test      |  Test Files  12 passed (12)
+@web-games/two-player:test      |       Tests  77 passed (77)
+@web-games/two-player:test      |    Start at  09:26:38
+@web-games/two-player:test      |    Duration  2.65s (tests 44%, environment 34%, transform 13%, import 8%, worker 1%)
+@web-games/two-player:test      | 
+@web-games/two-player:test      | Done in 2.95s
+@web-games/two-player-core:test | 
+@web-games/two-player-core:test |  RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player-core
+@web-games/two-player-core:test | 
+@web-games/two-player-core:test | 
+@web-games/two-player-core:test |  Test Files  13 passed (13)
+@web-games/two-player-core:test |       Tests  93 passed (93)
+@web-games/two-player-core:test |    Start at  09:26:41
+@web-games/two-player-core:test |    Duration  393ms (transform 53%, import 40%, tests 5%, worker 2%)
+@web-games/two-player-core:test | 
+@web-games/two-player-core:test | Done in 873ms
+exit 0

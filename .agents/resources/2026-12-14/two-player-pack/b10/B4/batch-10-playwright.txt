@@ -1,0 +1,60 @@
+
+Running 26 tests using 1 worker
+
+RESULT 27-flick-soccer friend: states=243 own-readings=160 inputs=17 passes=261 finished=false phase=playing scores={"p1":0,"p2":0} last-own=44.24|87.13/9
+  ✓   1 [chromium] › e2e/batch-10.spec.ts:119:3 › #27 Flick Soccer plays vs Friend without errors (1.1m)
+RESULT 27-flick-soccer bot: states=234 own-readings=146 inputs=8 passes=249 finished=true phase=match-end scores={"p1":0,"p2":1} last-own=50.15|184.50/8
+  ✓   2 [chromium] › e2e/batch-10.spec.ts:119:3 › #27 Flick Soccer plays vs Bot without errors (57.3s)
+RESULT 36-pool-8 friend: states=264 own-readings=60 inputs=19 passes=284 finished=false phase=playing scores={"p1":0,"p2":0} last-own=159,579/12
+  ✓   3 [chromium] › e2e/batch-10.spec.ts:119:3 › #36 Pool 8 plays vs Friend without errors (1.1m)
+RESULT 36-pool-8 bot: states=288 own-readings=81 inputs=6 passes=314 finished=false phase=playing scores={"p1":0,"p2":0} last-own=252,522/14
+  ✓   4 [chromium] › e2e/batch-10.spec.ts:119:3 › #36 Pool 8 plays vs Bot without errors (1.1m)
+RESULT 86-carrom friend: states=220 own-readings=180 inputs=22 passes=242 finished=false phase=playing scores={"p1":0,"p2":0} last-own=62.7|53.6/13
+  ✓   5 [chromium] › e2e/batch-10.spec.ts:119:3 › #86 Carrom plays vs Friend without errors (1.1m)
+RESULT 86-carrom bot: states=263 own-readings=181 inputs=11 passes=284 finished=false phase=playing scores={"p1":0,"p2":0} last-own=32.1|52.7/13
+  ✓   6 [chromium] › e2e/batch-10.spec.ts:119:3 › #86 Carrom plays vs Bot without errors (1.1m)
+RESULT 106-pinball-duel friend: states=66 own-readings=66 inputs=390 passes=65 finished=false phase=playing scores={"p1":0,"p2":0} last-own=0.00/83.63|125.19
+  ✓   7 [chromium] › e2e/batch-10.spec.ts:119:3 › #106 Pinball Duel plays vs Friend without errors (1.1m)
+RESULT 106-pinball-duel bot: states=52 own-readings=50 inputs=153 passes=51 finished=true phase=match-end scores={"p1":0,"p2":1} last-own=0.00/45.97|178.26
+  ✓   8 [chromium] › e2e/batch-10.spec.ts:119:3 › #106 Pinball Duel plays vs Bot without errors (49.8s)
+RESULT 108-mini-soccer friend: states=53 own-readings=35 inputs=104 passes=52 finished=false phase=playing scores={"p1":0,"p2":0} last-own=7.00|96.64
+  ✓   9 [chromium] › e2e/batch-10.spec.ts:119:3 › #108 Mini Soccer plays vs Friend without errors (1.1m)
+RESULT 108-mini-soccer bot: states=52 own-readings=49 inputs=51 passes=51 finished=false phase=playing scores={"p1":0,"p2":0} last-own=74.96|72.35
+  ✓  10 [chromium] › e2e/batch-10.spec.ts:119:3 › #108 Mini Soccer plays vs Bot without errors (1.1m)
+RESULT 112-hoops-duel friend: states=44 own-readings=44 inputs=86 passes=43 finished=false phase=playing scores={"p1":0,"p2":0} last-own=76.82|92.95
+  ✓  11 [chromium] › e2e/batch-10.spec.ts:119:3 › #112 Hoops Duel plays vs Friend without errors (1.1m)
+RESULT 112-hoops-duel bot: states=43 own-readings=43 inputs=42 passes=42 finished=false phase=playing scores={"p1":0,"p2":0} last-own=43.65|118.29
+  ✓  12 [chromium] › e2e/batch-10.spec.ts:119:3 › #112 Hoops Duel plays vs Bot without errors (1.1m)
+RESULT 113-blade-toss friend: states=83 own-readings=12 inputs=164 passes=82 finished=false phase=playing scores={"p1":0,"p2":0} last-own=195,751
+  ✓  13 [chromium] › e2e/batch-10.spec.ts:119:3 › #113 Blade Toss plays vs Friend without errors (1.1m)
+RESULT 113-blade-toss bot: states=23 own-readings=18 inputs=22 passes=22 finished=true phase=match-end scores={"p1":0,"p2":1} last-own=182,790
+  ✓  14 [chromium] › e2e/batch-10.spec.ts:119:3 › #113 Blade Toss plays vs Bot without errors (19.1s)
+RESULT 62-rag-kick friend: states=130 own-readings=21 inputs=258 passes=129 finished=false phase=playing scores={"p1":1,"p2":1} last-own=29.10|0.00
+  ✓  15 [chromium] › e2e/batch-10.spec.ts:119:3 › #62 Rag Kick plays vs Friend without errors (1.1m)
+RESULT 62-rag-kick bot: states=130 own-readings=18 inputs=129 passes=129 finished=false phase=playing scores={"p1":0,"p2":2} last-own=154.00|6.11
+  ✓  16 [chromium] › e2e/batch-10.spec.ts:119:3 › #62 Rag Kick plays vs Bot without errors (1.1m)
+RESULT 66-flip-wrestle friend: states=84 own-readings=70 inputs=166 passes=83 finished=true phase=match-end scores={"p1":1,"p2":3} last-own=54.00|65.1|0
+  ✓  17 [chromium] › e2e/batch-10.spec.ts:119:3 › #66 Flip Wrestle plays vs Friend without errors (51.5s)
+RESULT 66-flip-wrestle bot: states=31 own-readings=30 inputs=30 passes=30 finished=true phase=match-end scores={"p1":0,"p2":3} last-own=41.03|86.1|12
+  ✓  18 [chromium] › e2e/batch-10.spec.ts:119:3 › #66 Flip Wrestle plays vs Bot without errors (26.4s)
+RESULT 98-car-clash friend: states=25 own-readings=22 inputs=26 passes=24 finished=true phase=match-end scores={"p1":1,"p2":0} last-own=30.15|5.50|0.000
+  ✓  19 [chromium] › e2e/batch-10.spec.ts:119:3 › #98 Car Clash plays vs Friend without errors (25.7s)
+RESULT 98-car-clash bot: states=25 own-readings=24 inputs=13 passes=24 finished=true phase=match-end scores={"p1":0,"p2":1} last-own=42.84|11.10|-1.735
+  ✓  20 [chromium] › e2e/batch-10.spec.ts:119:3 › #98 Car Clash plays vs Bot without errors (26.8s)
+RESULT 39-circuit-cars friend: states=16 own-readings=16 inputs=30 passes=15 finished=false phase=playing scores={"p1":0,"p2":0} last-own=68.94|130.57|7
+  ✓  21 [chromium] › e2e/batch-10.spec.ts:119:3 › #39 Circuit Cars plays vs Friend without errors (1.1m)
+RESULT 39-circuit-cars bot: states=16 own-readings=15 inputs=15 passes=15 finished=true phase=match-end scores={"p1":0,"p2":1} last-own=29.49|106.56|6
+  ✓  22 [chromium] › e2e/batch-10.spec.ts:119:3 › #39 Circuit Cars plays vs Bot without errors (1.0m)
+RESULT 106-pinball-duel-4-touch friend: states=63 own-readings=62 inputs=744 passes=62 finished=false phase=playing scores={"p1":0,"p2":0} last-own=0.00/34.43|140.66
+  ✓  23 [chromium] › e2e/batch-10.spec.ts:119:3 › #106 Pinball Duel (two thumbs) plays vs Friend without errors (1.1m)
+RESULT 106-pinball-duel-4-touch bot: states=69 own-readings=67 inputs=408 passes=68 finished=false phase=playing scores={"p1":0,"p2":0} last-own=0.00/19.95|125.83
+  ✓  24 [chromium] › e2e/batch-10.spec.ts:119:3 › #106 Pinball Duel (two thumbs) plays vs Bot without errors (1.1m)
+RESULT 98-car-clash-4-touch friend: states=29 own-readings=12 inputs=84 passes=28 finished=true phase=match-end scores={"p1":1,"p2":0} last-own=31.08|14.90|0.206
+  ✓  25 [chromium] › e2e/batch-10.spec.ts:119:3 › #98 Car Clash (hold Drive) plays vs Friend without errors (31.7s)
+RESULT 98-car-clash-4-touch bot: states=31 own-readings=29 inputs=45 passes=30 finished=true phase=match-end scores={"p1":1,"p2":0} last-own=35.18|8.47|-0.821
+  ✓  26 [chromium] › e2e/batch-10.spec.ts:119:3 › #98 Car Clash (hold Drive) plays vs Bot without errors (30.6s)
+
+  Slow test file: [chromium] › e2e/batch-10.spec.ts (23.5m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  26 passed (23.5m)
+exit 0

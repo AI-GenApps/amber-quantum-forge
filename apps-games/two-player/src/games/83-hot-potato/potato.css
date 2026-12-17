@@ -1,0 +1,47 @@
+/* Hot Potato: an ember-dark field, a butter-and-orange potato that heats up, one round catcher per seat. */
+.hp { position: absolute; inset: 0; overflow: hidden; background: radial-gradient(circle at 50% 62%, rgba(255, 140, 60, 0.1), transparent 62%); }
+.hp--hot { background: radial-gradient(circle at 50% 62%, rgba(255, 110, 40, 0.22), transparent 66%); }
+.hp--flaming { background: radial-gradient(circle at 50% 62%, rgba(255, 70, 40, 0.34), transparent 70%); }
+.hp__svg { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.hp-glow { fill: rgba(255, 190, 90, 0.18); }
+.hp-potato--hot .hp-glow { fill: rgba(255, 130, 50, 0.3); }
+.hp-potato--flaming .hp-glow { fill: rgba(255, 70, 40, 0.42); }
+.hp-potato__body { fill: #ffb347; stroke: #14162b; stroke-width: 3; }
+.hp-potato--hot .hp-potato__body { fill: #ff8a3d; }
+.hp-potato--flaming .hp-potato__body { fill: #ff4d2e; }
+.hp-potato--charred .hp-potato__body { fill: #3a2a28; }
+.hp-potato__spot { fill: rgba(20, 22, 43, 0.35); }
+.hp-potato__shine { fill: none; stroke: rgba(255, 255, 255, 0.6); stroke-width: 3; stroke-linecap: round; }
+.hp-gauge { fill: none; stroke: rgba(244, 241, 250, 0.2); stroke-width: 5; stroke-linecap: round; }
+.hp-gauge--lit { stroke: var(--duo-butter, #ffd166); }
+.hp-potato--hot .hp-gauge--lit { stroke: #ff8a3d; }
+.hp-potato--flaming .hp-gauge--lit { stroke: #ff4d2e; }
+.hp-flame { fill: #ffd166; stroke: #ff4d2e; stroke-width: 2; stroke-linejoin: round; }
+.hp-potato--hot:not(.hp-potato--still) { animation: hp-shake 360ms linear infinite; }
+.hp-potato--flaming:not(.hp-potato--still) { animation: hp-shake 160ms linear infinite; }
+.hp-body, .hp-head { stroke: #14162b; stroke-width: 3; }
+.hp--p1 .hp-body, .hp--p1 .hp-head { fill: var(--duo-red, #ff6b57); }
+.hp--p2 .hp-body, .hp--p2 .hp-head { fill: var(--duo-blue, #4f9dff); }
+.hp-arm { stroke: #14162b; stroke-width: 14; stroke-linecap: round; }
+.hp--p1 .hp-arm { stroke: var(--duo-red, #ff6b57); }
+.hp--p2 .hp-arm { stroke: var(--duo-blue, #4f9dff); }
+.hp-hand { fill: #f4f1fa; stroke: #14162b; stroke-width: 2.5; }
+.hp-eye { fill: #14162b; }
+.hp-mouth { fill: none; stroke: #14162b; stroke-width: 3; stroke-linecap: round; }
+.hp-bar__track { fill: #23264a; stroke: #363a6b; stroke-width: 3; }
+.hp-bar__zone { fill: #3fd68f; }
+.hp-bar--rival { opacity: 0.5; }
+.hp-bar--air { opacity: 0.35; }
+.hp-bar__marker { fill: #f4f1fa; stroke: #14162b; stroke-width: 1.5; }
+.hp-bar__cap { fill: var(--duo-butter, #ffd166); stroke: #14162b; stroke-width: 1.5; stroke-linejoin: round; }
+.hp-bar--locked .hp-bar__track { stroke: #ff7b8b; }
+.hp-smoke { fill: rgba(190, 190, 205, 0.85); pointer-events: none; }
+.hp__throws { position: absolute; left: 16px; bottom: 12px; margin: 0; font-family: var(--wg-font-display); font-size: 2.2rem; font-weight: 800; line-height: 1; }
+.hp__throws span { font-size: 0.9rem; font-weight: 600; color: var(--wg-color-text-muted, #a9abcb); }
+.hp--p1 .hp__throws { color: var(--duo-red, #ff6b57); }
+.hp--p2 .hp__throws { color: var(--duo-blue, #4f9dff); }
+.hp__rival { position: absolute; right: 16px; bottom: 44px; margin: 0; font-family: var(--wg-font-display); font-size: 1.4rem; color: var(--wg-color-text-muted, #a9abcb); }
+.hp__label { position: absolute; right: 16px; bottom: 14px; margin: 0; font-family: var(--wg-font-display); font-size: 1rem; font-weight: 700; letter-spacing: 0.04em; }
+.hp--locked .hp__label { color: #ff7b8b; }
+@keyframes hp-shake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-2px, 1px); } 75% { transform: translate(2px, -1px); } }
+@media (prefers-reduced-motion: reduce) { .hp-potato--hot, .hp-potato--flaming { animation: none; } }

@@ -1,0 +1,40 @@
+bun test v1.4.3 (c6da4a4d3)
+
+scripts/games/registry-web.test.ts:
+SKIP city_drive uses the web engine: use `bun run city-drive:build`, `bun run city-drive:cap:sync` or `bun run city-drive:android:debug` (Flutter games:* commands do not apply).
+SKIP lantern_loops uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/lantern-loops cap:sync` (Flutter games:* commands do not apply).
+SKIP floodplain_dispatch uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/floodplain-dispatch cap:sync` (Flutter games:* commands do not apply).
+SKIP cloud_observatory uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/cloud-observatory cap:sync` (Flutter games:* commands do not apply).
+SKIP the_last_window uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/the-last-window cap:sync` (Flutter games:* commands do not apply).
+SKIP dress_rehearsal uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/dress-rehearsal cap:sync` (Flutter games:* commands do not apply).
+SKIP lost_parcel_desk uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/lost-parcel-desk cap:sync` (Flutter games:* commands do not apply).
+SKIP chess uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/chess cap:sync` (Flutter games:* commands do not apply).
+SKIP solitaire uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/solitaire cap:sync` (Flutter games:* commands do not apply).
+SKIP tide_tiles uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/tide-tiles cap:sync` (Flutter games:* commands do not apply).
+SKIP hex_hive uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/hex-hive cap:sync` (Flutter games:* commands do not apply).
+SKIP drop_fuse uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/drop-fuse cap:sync` (Flutter games:* commands do not apply).
+SKIP merge_trails uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/merge-trails cap:sync` (Flutter games:* commands do not apply).
+SKIP element_forge uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/element-forge cap:sync` (Flutter games:* commands do not apply).
+SKIP two_player uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/two-player cap:sync` (Flutter games:* commands do not apply).
+city_drive uses the web engine: use `bun run city-drive:build`, `bun run city-drive:cap:sync` or `bun run city-drive:android:debug` (Flutter games:* commands do not apply).
+
+scripts/games/codegen.test.ts:
+Game registry unchanged (6 Flutter entries) at /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-native/games/packages/platform_core/lib/src/generated/game_app_registry.dart
+ 9 |   "../../apps-native/games/packages/platform_core/lib/src/generated/game_app_registry.dart",
+10 | );
+11 | 
+12 | test("generated Dart registry is formatter-stable", () => {
+13 |   generateRegistry();
+14 |   execFileSync("dart", ["format", "--output=none", "--set-exit-if-changed", registryPath]);
+       ^
+error: Executable not found in $PATH: "dart"
+      at execFileSync (node:child_process:303:14)
+      at <anonymous> (/home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/scripts/games/codegen.test.ts:14:3)
+(fail) generated Dart registry is formatter-stable [0.98ms]
+Game registry unchanged (6 Flutter entries) at /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-native/games/packages/platform_core/lib/src/generated/game_app_registry.dart
+
+ 41 pass
+ 1 fail
+ 636 expect() calls
+Ran 42 tests across 4 files. [3.49s]
+exit 1

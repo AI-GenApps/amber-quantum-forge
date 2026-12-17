@@ -20,6 +20,7 @@ export const GAME_IDS = [
   "merge_trails",
   "element_forge",
   "crowd_cannon",
+  "two_player",
 ] as const;
 
 export type GameId = (typeof GAME_IDS)[number];

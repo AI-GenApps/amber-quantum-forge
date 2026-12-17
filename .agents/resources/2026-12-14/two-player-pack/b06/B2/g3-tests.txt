@@ -1,0 +1,4 @@
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  test/purity.test.ts > core purity > uses no browser API and takes only types from the kit
+ Test Files  1 failed | 225 passed (226)
+      Tests  1 failed | 3236 passed (3237)

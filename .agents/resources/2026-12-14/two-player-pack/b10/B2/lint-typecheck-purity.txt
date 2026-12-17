@@ -1,0 +1,10 @@
+# biome check (owned folders)
+Checked 35 files in 42ms. No fixes applied.
+exit 0
+
+# tsc --noEmit, lines mentioning the owned folders (none expected)
+owned-folder errors: 0
+
+# purity test
+ Test Files  1 passed (1)
+      Tests  1 passed (1)

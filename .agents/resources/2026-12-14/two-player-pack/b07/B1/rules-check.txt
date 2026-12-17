@@ -1,0 +1,14 @@
+# b07 B1 rules check output
+.agents/games/two-player-pack/rules/8.md: 6 sections (ok), title: # 8 Putt Shot
+.agents/games/two-player-pack/rules/11.md: 6 sections (ok), title: # 11 Cup Toss
+.agents/games/two-player-pack/rules/23.md: 6 sections (ok), title: # 23 Dart Board
+.agents/games/two-player-pack/rules/44.md: 6 sections (ok), title: # 44 Bamboo Slice
+.agents/games/two-player-pack/rules/68.md: 6 sections (ok), title: # 68 Sling Puck
+.agents/games/two-player-pack/rules/75.md: 6 sections (ok), title: # 75 Mini Golf
+.agents/games/two-player-pack/rules/79.md: 6 sections (ok), title: # 79 Ten Pin Bowling
+.agents/games/two-player-pack/rules/100.md: 6 sections (ok), title: # 100 Power Kick Golf
+.agents/games/two-player-pack/rules/60.md: 6 sections (ok), title: # 60 Bag Toss
+.agents/games/two-player-pack/rules/49.md: 6 sections (ok), title: # 49 Rocket Barrage
+
+$ bun run scripts/check-max-lines.ts
+$ bun run scripts/check-doc-paths.ts

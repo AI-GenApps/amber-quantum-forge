@@ -1,0 +1,32 @@
+/* Splat Race: a warm cream board, soft flat coral and blue paint, bar rollers with bent handles. */
+.splat { position: absolute; inset: 0; overflow: hidden; }
+.splat__board, .splat__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.splat__cream { fill: #f6ecd2; }
+.splat__edge { fill: none; stroke: #b99a5a; stroke-width: 0.25; }
+.splat__digits { font-family: var(--wg-font-display); font-size: 13px; font-weight: 800; fill: #b8923a; opacity: 0.28; }
+.splat--final .splat__digits { fill: #8a6516; opacity: 0.9; }
+.splat-paint { stroke-linejoin: round; stroke-width: 0.35; }
+.splat-paint--p1 { fill: #ff6b57; stroke: #ff6b57; }
+.splat-paint--p2 { fill: #4f9dff; stroke: #4f9dff; }
+.splat-paint--p1.splat-paint--fresh { fill: #ff9a89; stroke: #ff9a89; }
+.splat-paint--p2.splat-paint--fresh { fill: #8cc0ff; stroke: #8cc0ff; }
+.splat-roller__bar { stroke: #14162b; stroke-width: 0.22; }
+.splat-roller__shine { fill: rgba(255, 255, 255, 0.55); }
+.splat-roller__handle-ink { fill: none; stroke: #14162b; stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round; }
+.splat-roller__handle { fill: none; stroke-width: 0.42; stroke-linecap: round; stroke-linejoin: round; }
+.splat-roller__grip { stroke: #14162b; stroke-width: 0.2; }
+.splat-marker path { stroke: #14162b; stroke-width: 0.2; stroke-linejoin: round; }
+.splat-burst { fill: var(--duo-butter, #ffd166); stroke: #14162b; stroke-width: 0.3; stroke-linejoin: round; transform-box: fill-box; transform-origin: center; animation: splat-pop 320ms ease-out; }
+.duo-reduced .splat-burst { animation: none; }
+.splat-stick__base { fill: rgba(20, 22, 43, 0.12); stroke: rgba(20, 22, 43, 0.5); stroke-width: 3; }
+.splat-stick__knob { stroke: #14162b; stroke-width: 3; opacity: 0.9; }
+.splat__bars { position: absolute; left: 12px; right: 12px; top: 8px; display: flex; justify-content: space-between; gap: 6px; pointer-events: none; }
+.splat__bar { box-sizing: border-box; min-width: 54px; max-width: 98%; padding: 3px 8px; border-radius: 10px; border: 2px solid #14162b; font-family: var(--wg-font-display); font-size: 0.85rem; font-weight: 800; color: #14162b; transition: width 120ms linear; }
+.splat__bar--rival { text-align: right; }
+.duo-reduced .splat__bar { transition: none; }
+.splat__label { position: absolute; left: 0; right: 0; bottom: 10px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; color: #5a4616; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); pointer-events: none; }
+@keyframes splat-pop { from { transform: scale(0.4); } to { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .splat-burst { animation: none; }
+  .splat__bar { transition: none; }
+}

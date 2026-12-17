@@ -1,0 +1,35 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b07/apps-games/two-player-core
+      Coverage enabled with v8
+
+ ✓ src/games/49-rocket-barrage/rules.test.ts (24 tests) 25ms
+ ✓ src/games/49-rocket-barrage/bot.test.ts (13 tests) 421ms
+ ✓ src/games/49-rocket-barrage/sim.test.ts (7 tests) 10793ms
+   ✓ 49 rocket barrage: bot against bot (7)
+     ✓ plays 50 matches at medium against medium with no error and no timeout 1328ms
+     ✓ plays 50 matches of level 1 against level 1 1621ms
+     ✓ plays 50 matches of level 3 against level 3 1970ms
+     ✓ plays 50 matches of level 1 against level 3 1364ms
+     ✓ plays 50 matches of level 3 against level 1 1474ms
+     ✓ lets the hard bot beat the easy bot most of the time, from either seat 2877ms
+
+ Test Files  3 passed (3)
+      Tests  44 passed (44)
+   Start at  00:22:06
+   Duration  11.34s (tests 95%, transform 2%, import 2%, worker 1%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |     100 |     98.3 |     100 |     100 |                   
+ bot.ts            |     100 |    95.45 |     100 |     100 | 81                
+ ...ers.testkit.ts |     100 |     90.9 |     100 |     100 | 21                
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 238/238 )
+Branches     : 98.3% ( 116/118 )
+Functions    : 100% ( 58/58 )
+Lines        : 100% ( 217/217 )
+================================================================================

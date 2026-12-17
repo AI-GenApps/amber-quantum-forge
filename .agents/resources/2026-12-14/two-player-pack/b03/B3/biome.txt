@@ -1,0 +1,3 @@
+# bunx biome check (owned paths)
+Checked 24 files in 31ms. No fixes applied.
+exit=0

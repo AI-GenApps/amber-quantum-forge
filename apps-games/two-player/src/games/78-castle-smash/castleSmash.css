@@ -1,0 +1,68 @@
+/* Castle Smash: pale gravel courtyard, rounded slate walls with lanterns, bronze cannon, peg-like toy soldiers in the rival's colour. */
+.cs { position: absolute; inset: 0; overflow: hidden; --cs-own: var(--duo-red, #ff6b57); --cs-foe: var(--duo-blue, #4f9dff); }
+.cs--p2 { --cs-own: var(--duo-blue, #4f9dff); --cs-foe: var(--duo-red, #ff6b57); }
+.cs__stage { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.cs-gravel { fill: #d9d2bd; }
+.cs-lane { fill: #e8e2cf; stroke: #c7bea3; stroke-width: 2; }
+.cs-centre { stroke: #cfc6ac; stroke-width: 3; stroke-dasharray: 2 12; stroke-linecap: round; }
+.cs-pebble { fill: #bdb398; }
+.cs-block { stroke: #14162b; stroke-width: 2.5; }
+.cs-block--0 { fill: #5d6786; }
+.cs-block--1 { fill: #6c7696; }
+.cs-wall--far .cs-block--0 { fill: #4a5372; }
+.cs-wall--far .cs-block--1 { fill: #56607f; }
+.cs-post { fill: #3b3350; }
+.cs-lantern { fill: #ffd166; stroke: #14162b; stroke-width: 2; }
+.cs-lantern-glow { fill: rgba(255, 209, 102, 0.28); }
+.cs-ring-track { fill: rgba(20, 22, 43, 0.35); stroke: rgba(244, 241, 250, 0.25); stroke-width: 5; }
+.cs-ring { fill: none; stroke: var(--cs-own); stroke-width: 5; stroke-linecap: round; }
+.cs-ring--full { stroke: #ffd166; }
+.cs-ring-reload { fill: none; stroke: #a9abcb; stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
+.cs-barrel { fill: #b9803f; stroke: #14162b; stroke-width: 3; }
+.cs-band { fill: #ffd166; stroke: #14162b; stroke-width: 2; }
+.cs-bore { fill: #2b2540; }
+.cs-cradle { fill: #8a5a2e; stroke: #14162b; stroke-width: 3; stroke-linejoin: round; }
+.cs-wheel { fill: #5a3a1e; stroke: #14162b; stroke-width: 3; }
+.cs-hub { fill: #ffd166; }
+.cs-pole { stroke: #3b3350; stroke-width: 3; stroke-linecap: round; }
+.cs-flag { fill: var(--cs-own); stroke: #14162b; stroke-width: 2; stroke-linejoin: round; }
+.cs-recoil { animation: cs-kick 200ms ease-out; }
+.cs-stub__lamp { fill: #3b3350; stroke: #14162b; stroke-width: 1.5; }
+.cs-stub--reload .cs-stub__lamp { fill: #ffd166; }
+.cs-soldier__base { fill: rgba(20, 22, 43, 0.4); }
+.cs-soldier__body { fill: var(--cs-foe); stroke: #14162b; stroke-width: 2.5; stroke-linejoin: round; }
+.cs-soldier__head { fill: #f4f1fa; stroke: #14162b; stroke-width: 2.5; }
+.cs-soldier__cap { fill: var(--cs-foe); stroke: #14162b; stroke-width: 2; stroke-linejoin: round; filter: brightness(0.82); }
+.cs-soldier__feather { fill: #f4f1fa; stroke: #14162b; stroke-width: 1.8; stroke-linejoin: round; }
+.cs-soldier__shield { fill: #f4f1fa; stroke: #14162b; stroke-width: 2.5; }
+.cs-soldier__stripe { stroke: var(--cs-foe); stroke-width: 5; stroke-linecap: round; }
+.cs-soldier__crack { fill: none; stroke: #14162b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cs-soldier--heavy .cs-soldier__body { filter: brightness(0.88); }
+.cs-soldier__bob { animation: cs-march 520ms ease-in-out infinite; }
+.cs-marker__ring { fill: rgba(255, 209, 102, 0.16); stroke: #ffd166; stroke-width: 3; stroke-dasharray: 6 5; }
+.cs-marker__cross { stroke: #ffd166; stroke-width: 3; stroke-linecap: round; }
+.cs-aimline { stroke: rgba(255, 209, 102, 0.55); stroke-width: 2; stroke-dasharray: 3 8; stroke-linecap: round; }
+.cs-marker--wait { opacity: 0.45; }
+.cs-ball__shadow { fill: rgba(20, 22, 43, 0.3); }
+.cs-ball__body { fill: #3b3350; stroke: #14162b; stroke-width: 2; }
+.cs-ball__shine { fill: rgba(255, 255, 255, 0.55); }
+.cs-dust { fill: rgba(122, 108, 80, 0.2); stroke: #8a7d5e; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: cs-dust 900ms ease-out forwards; }
+.cs-dust--still { animation: none; opacity: 0.35; }
+.cs-wall__flash { fill: var(--cs-foe); opacity: 0; animation: cs-flash 420ms ease-out; pointer-events: none; }
+.cs-own, .cs-foe { font-family: var(--wg-font-display); font-size: 22px; font-weight: 800; paint-order: stroke; stroke: #14162b; stroke-width: 5; stroke-linejoin: round; }
+.cs-own { fill: var(--cs-own); }
+.cs-foe { fill: var(--cs-foe); }
+.cs-cap { font-family: var(--wg-font-display); font-size: 9px; font-weight: 700; letter-spacing: 0.12em; fill: #f4f1fa; paint-order: stroke; stroke: #14162b; stroke-width: 3; }
+.cs-goal, .cs-clock { font-family: var(--wg-font-display); font-weight: 700; fill: #ffd166; paint-order: stroke; stroke: #14162b; stroke-width: 4; letter-spacing: 0.04em; }
+.cs-goal { font-size: 11px; }
+.cs-clock { font-size: 13px; fill: #f4f1fa; }
+.cs-foot { font-family: var(--wg-font-display); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; fill: #f4f1fa; paint-order: stroke; stroke: #14162b; stroke-width: 4; }
+.cs--won .cs-foot { fill: #ffd166; }
+.duo-reduced .cs-soldier__bob, .duo-reduced .cs-recoil, .duo-reduced .cs-dust, .duo-reduced .cs-wall__flash { animation: none; }
+@keyframes cs-march { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes cs-kick { 0% { transform: translateY(0); } 30% { transform: translateY(7px); } 100% { transform: translateY(0); } }
+@keyframes cs-dust { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(1.1); opacity: 0; } }
+@keyframes cs-flash { 0% { opacity: 0.55; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cs-soldier__bob, .cs-recoil, .cs-dust, .cs-wall__flash { animation: none; }
+}

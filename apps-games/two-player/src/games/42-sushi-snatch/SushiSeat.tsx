@@ -1,0 +1,152 @@
+import type { GestureSink, Seat } from "@web-games/two-player-core";
+import type { SushiAction, SushiView } from "@web-games/two-player-core/games/42-sushi-snatch";
+import { POINTS_TO_WIN } from "@web-games/two-player-core/games/42-sushi-snatch";
+import { useEffect, useMemo, useRef } from "preact/hooks";
+import type { SeatProps } from "../../catalog";
+import { useSeatSink } from "../../input";
+import { DISH_NAMES, DishGlyph, Tray } from "./art";
+import { Chopsticks } from "./Chopsticks";
+import { frameAngle, pickDish, reach, ringLayout, ringPoint } from "./layout";
+import "./sushi.css";
+
+const other = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
+
+const caption = ({ view, phase, isBot, seat }: SeatProps<SushiView, SushiAction>): string => {
+  if (phase === "countdown") return "Get ready";
+  if (view.scores[seat] >= POINTS_TO_WIN) return "Full plate!";
+  if (view.scores[other(seat)] >= POINTS_TO_WIN) return "Rival ate first";
+  if (view.locks[seat] > 0) return "Oops, wait";
+  return isBot ? "Bot eats here" : "Tap your food";
+};
+
+/** Sound, buzz and sparks for what this seat just ate or missed. */
+const useFeedback = (
+  { seat, view, feel }: Pick<SeatProps<SushiView, SushiAction>, "seat" | "view" | "feel">,
+  layout: ReturnType<typeof ringLayout>,
+): void => {
+  const lastFlash = useRef(view.flashes[seat]);
+  const lastLock = useRef(view.locks[seat]);
+  useEffect(() => {
+    const flash = view.flashes[seat];
+    const before = lastFlash.current;
+    lastFlash.current = flash;
+    if (flash === null || (before !== null && flash.age >= before.age)) return;
+    const at = ringPoint(layout, seat, flash.angle);
+    feel.emit(flash.value > 0 ? "score" : "miss", { seat, x: at.x, y: at.y });
+  }, [view.flashes, seat, feel, layout]);
+  useEffect(() => {
+    const lock = view.locks[seat];
+    const before = lastLock.current;
+    lastLock.current = lock;
+    if (lock > before) feel.emit("miss");
+  }, [view.locks, seat, feel]);
+};
+
+/** One seat of Sushi Snatch: its half of the turntable, its dishes and its chopsticks, upright. */
+export function SushiSeat(props: SeatProps<SushiView, SushiAction>) {
+  const { seat, view, submit, isBot, size, reducedMotion } = props;
+  const layout = useMemo(() => ringLayout(size), [size]);
+  // The touch handler reads the latest view without being rebuilt on every frame.
+  const latest = useRef(view);
+  latest.current = view;
+
+  const sink = useMemo<GestureSink | null>(
+    () =>
+      isBot
+        ? null
+        : {
+            // Each finger is its own tap; the seat zone allows two at once.
+            down: (_id, point) =>
+              void submit({ type: "tap", dish: pickDish(layout, latest.current, point) }),
+            move: () => undefined,
+            up: () => undefined,
+            cancel: () => undefined,
+          },
+    [isBot, submit, layout],
+  );
+  useSeatSink(sink);
+  useFeedback(props, layout);
+
+  const mine = view.flashes[seat];
+  const rest = { x: size.width / 2, y: size.height * 0.7 };
+  const reaching = mine !== null && !reducedMotion;
+  const target = reaching ? ringPoint(layout, seat, mine.angle) : null;
+  const locked = view.locks[seat] > 0;
+  const rival = other(seat);
+
+  return (
+    <div
+      class={`sushi sushi--${seat}${locked ? " sushi--locked" : ""}`}
+      data-testid={`sushi-${seat}`}
+      data-score={view.scores[seat]}
+      data-locked={locked ? "true" : "false"}
+    >
+      <svg
+        class="sushi__svg"
+        width={size.width}
+        height={size.height}
+        viewBox={`0 0 ${size.width} ${size.height}`}
+        role="img"
+        aria-label="A turntable of sushi dishes, half of it on your side"
+      >
+        <Tray cx={layout.cx} cy={layout.cy} radius={layout.radius} turn={view.rotation} />
+        {view.dishes.map((dish) => {
+          const at = ringPoint(layout, seat, dish.angle);
+          return (
+            <g
+              key={dish.id}
+              class={dish.mine ? "sushi-dish sushi-dish--mine" : "sushi-dish"}
+              transform={`translate(${at.x} ${at.y})`}
+              data-testid={`dish-${seat}-${dish.id}`}
+              data-kind={dish.kind}
+              data-mine={dish.mine ? "true" : "false"}
+              data-x={at.x}
+              data-y={at.y}
+            >
+              <title>{DISH_NAMES[dish.kind]}</title>
+              <DishGlyph kind={dish.kind} turn={frameAngle(seat, dish.angle) + 90} />
+            </g>
+          );
+        })}
+        {([seat, rival] as const).map((who) => {
+          const flash = view.flashes[who];
+          if (flash === null) return null;
+          const at = ringPoint(layout, seat, flash.angle);
+          const rise = reducedMotion ? 0 : flash.age * 0.7;
+          return (
+            <text
+              key={who}
+              class={`sushi-flash sushi-flash--${who === seat ? "mine" : "rival"}${flash.value < 0 ? " sushi-flash--bad" : ""}`}
+              x={at.x}
+              y={at.y - rise}
+              text-anchor="middle"
+              data-testid={`flash-${seat}-${who}`}
+            >
+              {flash.value > 0 ? `+${flash.value}` : String(flash.value)}
+            </text>
+          );
+        })}
+        <Chopsticks
+          rest={rest}
+          target={target}
+          amount={mine === null ? 0 : reach(mine.age)}
+          base={{ x: size.width / 2, y: size.height + 10 }}
+          locked={locked}
+        />
+        {locked ? (
+          <circle class="sushi__lock" cx={layout.cx} cy={layout.cy} r={layout.radius} />
+        ) : null}
+      </svg>
+      <p class="sushi__score" data-testid={`sushi-score-${seat}`}>
+        <span class="sushi__score-mine">{view.scores[seat]}</span>
+        <span class="sushi__score-goal"> / {POINTS_TO_WIN}</span>
+      </p>
+      <p class="sushi__rival" data-testid={`sushi-rival-${seat}`}>
+        {view.scores[rival]}
+      </p>
+      <p class="sushi__label" data-testid={`sushi-label-${seat}`}>
+        {caption(props)}
+      </p>
+    </div>
+  );
+}

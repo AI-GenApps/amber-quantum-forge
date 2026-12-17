@@ -1,0 +1,89 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b01/apps-games/two-player-core
+      Coverage enabled with v8
+
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot legality > level 1 only submits moves a finger could make 255ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey setup > describes itself 3ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey setup > rests the puck on the centre line on the serving seat's side 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey setup > places each paddle in its own half and lets both seats act at once 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey paddles > clamps targets to the seat's half and the walls 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey paddles > turns a seat's own-frame target into the world frame 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey paddles > never lets a target cross the centre line 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey paddles > moves no faster than the speed cap 12ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey paddles > stops where it is when the finger lifts 1ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey paddles > does not change the state it was given 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey illegal input > refuses a missing action 1ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey illegal input > refuses an unknown type 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey illegal input > refuses a move without numbers 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey illegal input > refuses a move with NaN 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey illegal input > refuses a move with infinity 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey illegal input > refuses text coordinates 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey illegal input > accepts a release and a move from either seat 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey illegal input > refuses everything once a goal is scored 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey puck physics > bounces off the side wall and keeps most of its speed 2ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey puck physics > bounces off the end wall beside the goal mouth 3ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey puck physics > slows a free puck a little each step 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey puck physics > never exceeds the speed cap, even after a hard hit 3ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey puck physics > is hit by a paddle, which records the touch 1ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey goals > scores for seat 1 when the puck crosses the top goal line inside the mouth 1ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey goals > scores for seat 2 at the bottom 1ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey goals > reports the goal once and then freezes the puck 1ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey goals > does not score when the puck needs the whole body across the line 1ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey goals > does not score through the post beside the mouth 4ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey stall breaker > re-serves a puck that lay 7 seconds in a half its seat never touched 1ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey stall breaker > serves gently towards seat 2 when the puck lay in its half 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey stall breaker > counts steps while the puck rests and clears when it changes halves 1ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey stall breaker > starts the count again when the seat's paddle touches the puck 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey views > shows each seat the rink in its own frame 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey views > puts every paddle's own half at the bottom of its view 0ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey keeps the puck on the rink > survives random play from both seats 317ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey determinism > gives the same state for the same seed and inputs 47ms
+ ✓ src/games/73-air-hockey/rules.test.ts > 73 Air Hockey determinism > does not depend on the rng at all, since the physics draws nothing 4ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot legality > level 2 only submits moves a finger could make 592ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot legality > level 3 only submits moves a finger could make 651ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot legality > reads only its view: it has no way to ask for the rival's finger or the state 2ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot reaction time > is later at the lower levels 1ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot reaction time > forgets its readings on reset 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot reaction time > picks the newest reading that is old enough 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot planning > folds a path off the side walls only as often as the level can foresee 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot planning > predicts where an approaching puck crosses a line, or null 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot planning > measures distance to a segment 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot planning > aims the easy bot upfield, the medium bot at the goal and the hard bot at a corner or a bank 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot planning > sends the hard bot to the corner the rival paddle is not guarding 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot planning > considers a bank shot when a wall is clear and keeps a straight shot when the puck is at the wall 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot planning > clamps its own spot to its half 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot planning > extrapolates a late reading and folds it off the walls 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot attack > goes round the side when the paddle is upfield of the puck 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot attack > goes behind the puck when it is off to the side but behind 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot attack > drives through the puck when lined up behind it 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot attack > pokes the puck when there is no room behind it 0ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot against bot > plays 50 matches to the end with no exception, levels 1 v 1 12269ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot against bot > plays 50 matches to the end with no exception, levels 2 v 2 6526ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot against bot > plays 50 matches to the end with no exception, levels 3 v 3 14679ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot against bot > plays 50 matches to the end with no exception, levels 3 v 1 10191ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot against bot > plays 50 matches to the end with no exception, levels 1 v 3 10172ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot against bot > lets the hard bot beat the easy bot in seat 1 and seat 2 11534ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot against bot > lets the hard bot beat the medium bot more often than not 5399ms
+ ✓ src/games/73-air-hockey/bot.test.ts > 73 Air Hockey bot against bot > replays the same match from the same seed 1516ms
+
+ Test Files  2 passed (2)
+      Tests  63 passed (63)
+   Start at  11:45:47
+   Duration  74.19s (tests 100%)
+
+ % Coverage report from v8
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------|---------|----------|---------|---------|-------------------
+All files        |   99.67 |    97.26 |     100 |     100 |                   
+ table.ts        |   98.03 |    93.33 |     100 |     100 | 86,88             
+ tactics.ts      |     100 |    96.66 |     100 |     100 | 19                
+ test-helpers.ts |     100 |    83.33 |     100 |     100 | 33                
+-----------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 99.67% ( 307/308 )
+Branches     : 97.26% ( 142/146 )
+Functions    : 100% ( 53/53 )
+Lines        : 100% ( 272/272 )
+================================================================================

@@ -37,6 +37,14 @@ jobs:
           bun add --global wrangler@4.111.0
           bun pm bin --global >> "$GITHUB_PATH"
       - name: Test tooling and build browser games
+        # Public client config (same repo variables as game-apk.yml), so the web builds get
+        # sign-in, cloud save and daily leaderboards. Games without online code ignore them.
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
         run: |
           bun test scripts/games/cloudflare.test.ts
           bun run games:cloudflare build

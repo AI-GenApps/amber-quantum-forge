@@ -7,7 +7,7 @@ import { t } from "../strings";
 import { FONT_CREDITS } from "../theme/fonts";
 
 export function AboutScreen() {
-  const { router } = useApp();
+  const { router, playgama } = useApp();
   return (
     <Screen name="about" class="ll-screen">
       <ScreenHeader title={t("about.title")} onBack={() => router.pop()} />
@@ -17,7 +17,7 @@ export function AboutScreen() {
         </p>
         <p class="ll-body">{t("about.fonts")}</p>
         <p class="ll-body">{t("about.audio")}</p>
-        <p class="ll-body">{t("about.privacy")}</p>
+        <p class="ll-body">{t(playgama ? "about.privacyPlaygama" : "about.privacy")}</p>
       </Card>
       <section class="ll-group" aria-labelledby="about-fonts">
         <h2 id="about-fonts" class="ll-subtitle">

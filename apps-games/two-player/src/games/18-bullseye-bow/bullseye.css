@@ -1,0 +1,63 @@
+/* Bullseye Bow (18): a morning pine valley, a round straw board on a wooden tripod, a windsock. */
+.bb-seat { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+.bb-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.bb-sky { fill: #bfe6f2; }
+.bb-ridge--far { fill: #6aa88b; }
+.bb-ridge--near { fill: #3f8a6a; }
+.bb-pine { stroke: none; }
+.bb-pine--far { fill: #2f7a5d; }
+.bb-pine--near { fill: #1f5d4a; }
+.bb-grass { fill: #4d9a5f; }
+.bb-grass__tuft { stroke: #6cb575; stroke-width: 2; stroke-dasharray: 10 14; fill: none; }
+.bb-legs line { stroke: #7a4d2b; stroke-width: 7; stroke-linecap: round; }
+.bb-straw { fill: #c99a4b; stroke: #5d3a1c; stroke-width: 3; }
+.bb-straw__edge { fill: #e8c27a; }
+.bb-ring { stroke: #14162b; stroke-width: 1.2; }
+.bb-ring--cream { fill: #fff0c8; }
+.bb-ring--teal { fill: #2ec4b6; }
+.bb-ring--plum { fill: #6b2f7a; }
+.bb-ring--coral { fill: #ff6b57; }
+.bb-ring--gold { fill: #ffb703; }
+.bb-ring__label { font-family: var(--wg-font-display); font-size: 9px; font-weight: 800; fill: #14162b; opacity: 0.8; }
+.bb-pole { stroke: #5d3a1c; stroke-width: 3; stroke-linecap: round; }
+.bb-pole__cap { fill: #ffd166; stroke: #14162b; stroke-width: 1; }
+.bb-sock { stroke: #14162b; stroke-width: 1; stroke-linejoin: round; }
+.bb-sock--coral { fill: #ff6b57; }
+.bb-sock--cream { fill: #fff0c8; }
+.bb-wind__number { font-family: var(--wg-font-display); font-size: 20px; font-weight: 800; fill: #14162b; }
+.bb-wind__chevrons { font-family: var(--wg-font-display); font-size: 18px; font-weight: 800; fill: #6b2f7a; }
+.bb-nock { stroke: #14162b; stroke-width: 1; }
+.bb-nock--p1 { fill: var(--duo-red, #ff6b57); }
+.bb-nock--p2 { fill: var(--duo-blue, #4f9dff); }
+.bb-fletch line { stroke: #2ec4b6; stroke-width: 2.2; stroke-linecap: round; }
+.bb-shadow { stroke: rgba(20, 22, 43, 0.35); stroke-width: 2; stroke-linecap: round; }
+.bb-sudden { fill: none; stroke: #14162b; stroke-width: 1.5; stroke-dasharray: 3 3; }
+.bb-latest { fill: none; stroke: #ffd166; stroke-width: 2.5; }
+.bb-stuck { transform-box: fill-box; transform-origin: center; }
+.bb-stuck--land { animation: bb-land 260ms ease-out both; }
+@keyframes bb-land { from { transform: scale(2.6); opacity: 0.2; } to { transform: scale(1); opacity: 1; } }
+.bb-sight circle { fill: rgba(255, 209, 102, 0.12); stroke: #ffd166; stroke-width: 2.5; }
+.bb-sight line { stroke: #ffd166; stroke-width: 2.5; stroke-linecap: round; }
+.bb-sight--rival circle { fill: none; stroke: #f4f1fa; stroke-width: 2; stroke-dasharray: 4 5; opacity: 0.45; }
+.bb-popup { font-family: var(--wg-font-display); font-size: 22px; font-weight: 800; stroke: #14162b; stroke-width: 4; paint-order: stroke; }
+.bb-popup--p1 { fill: var(--duo-red, #ff6b57); }
+.bb-popup--p2 { fill: var(--duo-blue, #4f9dff); }
+.bb-hud { fill: rgba(20, 22, 43, 0.82); }
+.bb-total { font-family: var(--wg-font-display); font-size: 24px; font-weight: 800; }
+.bb-total--own { fill: var(--duo-paper, #f4f1fa); }
+.bb-seat--p1 .bb-total--own { fill: var(--duo-red, #ff6b57); }
+.bb-seat--p2 .bb-total--own { fill: var(--duo-blue, #4f9dff); }
+.bb-total--rival { fill: var(--duo-paper, #f4f1fa); opacity: 0.85; }
+.bb-total__label { font-size: 12px; font-weight: 700; fill: var(--wg-color-text-muted, #a9abcb); }
+.bb-end { font-family: var(--wg-font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.05em; fill: var(--duo-butter, #ffd166); }
+.bb-status { font-family: var(--wg-font-display); font-size: 14px; font-weight: 700; letter-spacing: 0.02em; fill: var(--duo-paper, #f4f1fa); }
+.bb-seat--live .bb-status { fill: var(--duo-butter, #ffd166); }
+.bb-seat[data-result="won"] .bb-status { fill: var(--duo-butter, #ffd166); }
+.bb-rack__shaft { stroke-width: 2.4; stroke-linecap: round; }
+.bb-rack__shaft--p1 { stroke: var(--duo-red, #ff6b57); }
+.bb-rack__shaft--p2 { stroke: var(--duo-blue, #4f9dff); }
+.bb-rack__tip { fill: #ffd166; }
+.bb-rack__fletch { fill: #2ec4b6; }
+.bb-rack__arrow--spent { opacity: 0.18; }
+.bb-arm__track { fill: rgba(244, 241, 250, 0.16); }
+.bb-arm__fill { fill: var(--duo-butter, #ffd166); }

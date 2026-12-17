@@ -130,11 +130,20 @@ const NEW_WEB_GAMES = [
     epic: "32-crowd-cannon",
     appId: "com.zyberstudio.games.glimmerhorn",
   },
+  {
+    id: "two_player",
+    slug: "two-player",
+    title: "Duo Arcade (working title)",
+    epic: "30-two-player-pack",
+    appId: "app.w3dev.twoplayer",
+    // The pack's planning folder is named for the pack, not for the app slug.
+    agentsDir: "two-player-pack",
+  },
 ] as const;
 
 const WEB_GAME_COUNT = NEW_WEB_GAMES.length + 1;
 
-test("city_drive and the fourteen web-games-kit games are the only web-engine games", () => {
+test("city_drive and the fifteen web-games-kit games are the only web-engine games", () => {
   expect(webGames().map((game) => game.id)).toEqual([
     "city_drive",
     ...NEW_WEB_GAMES.map((game) => game.id),
@@ -162,8 +171,9 @@ test("each web-games-kit game registers a dom-rendered concept entry with worksp
       app: `apps-games/${expected.slug}`,
       rulesPackage: `apps-games/${expected.slug}-core`,
     });
-    expect(game.source.folderId).toBe(`.agents/games/${expected.slug}`);
-    expect(game.source.links.index).toBe(`.agents/games/${expected.slug}/README.md`);
+    const agentsDir = "agentsDir" in expected ? expected.agentsDir : expected.slug;
+    expect(game.source.folderId).toBe(`.agents/games/${agentsDir}`);
+    expect(game.source.links.index).toBe(`.agents/games/${agentsDir}/README.md`);
     expect(game.source.links.validation).toBe(`tasks/epics/${expected.epic}/STATUS.md`);
     expect(existsSync(join(ROOT, game.source.links.index))).toBe(true);
   }
@@ -321,7 +331,7 @@ test("device and native commands refuse the web game with a clear message", () =
   expect(metadata.out).toContain("city_drive uses the web engine");
 });
 
-test("games:list shows an engine column for all twenty games", () => {
+test("games:list shows an engine column for all twenty-two games", () => {
   const result = cli(["list"]);
   expect(result.code).toBe(0);
   const rows = result.out.trim().split("\n");

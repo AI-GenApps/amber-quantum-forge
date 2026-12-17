@@ -1,5 +1,13 @@
 import { createMemoryAdapter } from "@web-games/kit";
-import { core, DIRECTIONS, emptySave, levelDef, type Move } from "@web-games/merge-trails-core";
+import {
+  core,
+  DIRECTIONS,
+  emptySave,
+  levelDef,
+  type Move,
+  mergeSaves,
+  type Save,
+} from "@web-games/merge-trails-core";
 import { afterEach, describe, expect, it } from "vitest";
 import { endRun, play, type Session, startSession } from "../src/model/session";
 import { createOnline, reportFinished } from "../src/online";
@@ -208,6 +216,131 @@ describe("with online configuration", () => {
     const uploaded = server.callsTo("PUT", paths.save).at(-1)?.body?.payload as typeof cloud;
     expect(uploaded.levels[0]?.stars).toBe(3);
     expect(uploaded.endless.bestScore).toBe(4000);
+  });
+});
+
+describe("a reset from Settings (#54)", () => {
+  it("keeps the cloud copy and restores it when the reset save is level with the cloud", async () => {
+    const server = new MiniServer();
+    const test = createTestEnv({ online: configured(server) });
+    await test.env.services.start();
+    // A best endless score with no run counted: the same progress number as an empty save.
+    test.env.services.update((profile) => ({
+      ...profile,
+      progress: { ...profile.progress, endless: { bestScore: 4000, bestTier: 6, games: 0 } },
+    }));
+    await test.env.online.start();
+    const cloud = () => server.save?.payload as Save;
+    expect(cloud().endless.bestScore).toBe(4000);
+    const puts = server.callsTo("PUT", paths.save).length;
+
+    const app = await open(test, "Settings");
+    await click(byText(app.container, "Reset progress"));
+    await click(byText(app.container, "Erase everything"));
+    await settle();
+    expect(test.env.services.profile.get().progress.endless.bestScore).toBe(0);
+    await test.env.online.resume();
+    await settle();
+    expect(cloud().endless.bestScore).toBe(4000);
+    expect(test.env.services.profile.get().progress.endless.bestScore).toBe(4000);
+    expect(server.callsTo("PUT", paths.save)).toHaveLength(puts);
+  });
+
+  it("takes the cloud copy as it is when this device changed nothing (no refund)", async () => {
+    const server = new MiniServer();
+    const test = createTestEnv({ online: configured(server) });
+    await test.env.services.start();
+    test.env.services.update((profile) => ({
+      ...profile,
+      progress: { ...profile.progress, endless: { bestScore: 4000, bestTier: 6, games: 2 } },
+    }));
+    await test.env.online.start();
+    // The other device holds a lower best score at the same progress (games played).
+    const first = server.save as NonNullable<typeof server.save>;
+    server.save = {
+      ...first,
+      revision: first.revision + 1,
+      payload: {
+        ...(first.payload as Save),
+        endless: { bestScore: 100, bestTier: 3, games: 2 },
+      },
+    };
+    await test.env.online.resume();
+    await settle();
+    expect(test.env.services.profile.get().progress.endless).toEqual({
+      bestScore: 100,
+      bestTier: 3,
+      games: 2,
+    });
+  });
+});
+
+describe("play that lands while the cloud answers is uploaded, not marked as synced (#54)", () => {
+  const withStars = (stars: readonly number[]): Save => ({
+    ...emptySave(),
+    levels: emptySave().levels.map((level, i) =>
+      (stars[i] ?? 0) > 0 ? { stars: stars[i] as number, bestMoves: 10, bestScore: 100 } : level,
+    ),
+  });
+
+  it("a level cleared during the first sync of a device with no base goes up and survives the next adopt", async () => {
+    const server = new MiniServer();
+    server.save = {
+      revision: 5,
+      version: core.saveVersion,
+      payload: withStars([3, 3, 3]),
+      updatedAt: "x",
+    };
+    const real = server.fetch.getMockImplementation() as NonNullable<
+      ReturnType<typeof server.fetch.getMockImplementation>
+    >;
+    const test = createTestEnv({ online: configured(server) });
+    await test.env.services.start();
+    let landed = false;
+    server.fetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      const answer = await real(url, init);
+      if (!landed && (init?.method ?? "GET") === "GET" && url.endsWith(paths.save)) {
+        landed = true;
+        // The player clears level 4 while the cloud copy is on its way.
+        test.env.services.update((profile) => ({
+          ...profile,
+          progress: mergeSaves(profile.progress, withStars([0, 0, 0, 2])),
+        }));
+      }
+      return answer;
+    });
+    await test.env.online.start();
+    await test.env.online.sync.run();
+    const stars = (save: Save) => save.levels.slice(0, 4).map((level) => level.stars);
+    expect(stars(test.env.services.profile.get().progress)).toEqual([3, 3, 3, 2]);
+    expect(stars(server.save?.payload as Save)).toEqual([3, 3, 3, 2]);
+
+    // The other device clears level 5; this device did nothing since, so it adopts the cloud.
+    const cloud = server.save as NonNullable<typeof server.save>;
+    server.save = {
+      ...cloud,
+      revision: cloud.revision + 1,
+      payload: mergeSaves(cloud.payload as Save, withStars([0, 0, 0, 0, 3])),
+    };
+    await test.env.online.sync.run();
+    expect(stars(test.env.services.profile.get().progress)).toEqual([3, 3, 3, 2]);
+    expect(test.env.services.profile.get().progress.levels[4]?.stars).toBe(3);
+  });
+
+  it("with no race, a first sync restores from the cloud and uploads nothing", async () => {
+    const server = new MiniServer();
+    server.save = {
+      revision: 5,
+      version: core.saveVersion,
+      payload: withStars([3, 3, 3]),
+      updatedAt: "x",
+    };
+    const test = createTestEnv({ online: configured(server) });
+    await test.env.services.start();
+    await test.env.online.start();
+    await test.env.online.sync.run();
+    expect(test.env.services.profile.get().progress.levels[2]?.stars).toBe(3);
+    expect(server.callsTo("PUT", paths.save)).toHaveLength(0);
   });
 });
 

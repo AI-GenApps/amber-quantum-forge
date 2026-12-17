@@ -1,0 +1,33 @@
+/* Dot Bloom: ink board of rounded tiles, rosettes of petals (round for Red, pointed for Blue). */
+.bd { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
+.bd-board { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
+.bd--waiting .bd-board { opacity: 0.62; }
+.bd__status { position: absolute; left: 0; right: 0; height: 26px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; line-height: 1; }
+.bd__chip { width: 14px; height: 14px; border-radius: 50%; background: var(--duo-red, #ff6b57); }
+.bd--p2 .bd__chip { background: var(--duo-blue, #4f9dff); }
+.bd__name { font-weight: 700; }
+.bd__say { color: var(--wg-color-text-muted, #a9abcb); }
+.bd__count { font-variant-numeric: tabular-nums; color: var(--duo-butter, #ffd166); }
+.bd-frame { fill: #0d0f22; stroke: #363a6b; stroke-width: 2; }
+.bd-tile { transform-box: fill-box; transform-origin: 50% 50%; }
+.bd-tile rect { fill: #1d2142; stroke: #2c3160; stroke-width: 2; }
+.bd-tile--p1 rect { fill: #3a2536; stroke: #6b3a45; }
+.bd-tile--p2 rect { fill: #1d2c52; stroke: #2f4a86; }
+.bd-tile--mine rect { stroke: var(--duo-butter, #ffd166); stroke-width: 3; filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.45)); }
+.bd-tile--ripe { animation: bd-ripe 700ms ease-in-out infinite alternate; }
+.bd-tile--refused { animation: bd-refuse 320ms ease-in-out; }
+.bd-tile--pop { animation: bd-pop 260ms cubic-bezier(0.3, 1.6, 0.5, 1); }
+.bd-petal--p1 { fill: var(--duo-red, #ff6b57); stroke: #ffb3a6; stroke-width: 2; }
+.bd-petal--p2 { fill: var(--duo-blue, #4f9dff); stroke: #a9d0ff; stroke-width: 2; }
+.bd-heart { fill: var(--duo-butter, #ffd166); }
+.bd-flyer { pointer-events: none; animation: bd-fly 250ms ease-out forwards; }
+.bd__buttons { position: absolute; inset: 0; pointer-events: none; }
+.bd__btn { position: absolute; padding: 0; border: 0; background: transparent; pointer-events: none; }
+.bd__btn:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: -3px; border-radius: 12px; }
+@keyframes bd-ripe { from { transform: scale(1); } to { transform: scale(1.06); } }
+@keyframes bd-refuse { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@keyframes bd-pop { from { transform: scale(0.88); } to { transform: scale(1); } }
+@keyframes bd-fly { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--tx), var(--ty)); opacity: 0.1; } }
+@media (prefers-reduced-motion: reduce) {
+  .bd-tile--ripe, .bd-tile--refused, .bd-tile--pop, .bd-flyer { animation: none; }
+}

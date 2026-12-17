@@ -1,0 +1,18 @@
+Checked 15 files in 16ms. No fixes applied.
+--- typecheck
+--- vitest
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b05/apps-games/two-player
+
+
+ Test Files  3 passed (3)
+      Tests  27 passed (27)
+   Start at  22:19:43
+   Duration  8.06s (tests 94%, environment 4%, transform 1%, import 1%)
+
+--- lines
+  236 apps-games/two-player/src/games/61-block-hop/HopSeat.tsx
+  248 apps-games/two-player/src/games/91-road-dodge/RoadSeat.test.tsx
+  278 apps-games/two-player/src/games/77-reel-race/ReelSeat.test.tsx
+ 2253 total
+build ok

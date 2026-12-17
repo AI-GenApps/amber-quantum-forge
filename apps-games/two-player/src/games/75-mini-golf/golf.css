@@ -1,0 +1,29 @@
+/* Mini Golf (75): a bright felt hole with timber rails, coral and blue bumpers, pale sand. */
+.mg-lawn { fill: #3f9d63; }
+.mg-lawn__band { fill: #46a76b; }
+.mg-shrub { fill: #2f8a56; }
+.mg-shrub--dark { fill: #247349; }
+.mg-shrub--light { fill: #58b873; }
+.mg-flower circle { fill: var(--duo-paper, #f4f1fa); }
+.mg-flower--coral circle { fill: #ff8f7e; }
+.mg-flower--butter circle { fill: var(--duo-butter, #ffd166); }
+.mg-flower--blue circle { fill: #8fbfff; }
+.mg-flower .mg-flower__eye { fill: #14162b; }
+.mg-felt { fill: #35c06b; }
+.mg-stripe { fill: #46d17a; opacity: 0.55; }
+.mg-felt__edge { fill: none; stroke: #8ef0a8; stroke-width: 2; opacity: 0.7; }
+.mg-sand { fill: #f1d58a; }
+.mg-sand__dot { fill: #c9a85a; }
+.mg-pad { fill: #fff0c8; opacity: 0.8; }
+.mg-track { stroke: rgba(20, 22, 43, 0.25); stroke-width: 3; stroke-dasharray: 3 5; stroke-linecap: round; }
+.mg-gate { fill: var(--duo-butter, #ffd166); stroke: #14162b; stroke-width: 1.5; }
+.mg-gate__stripe { stroke: #14162b; stroke-width: 2; stroke-dasharray: 5 5; }
+.mg-bumper__shadow { fill: rgba(20, 22, 43, 0.3); }
+.mg-bumper__rim { fill: #fff0c8; stroke: #14162b; stroke-width: 1.5; }
+.mg-bumper--coral { fill: #ff6b57; }
+.mg-bumper--blue { fill: #4f9dff; }
+.mg-bumper__gloss { fill: rgba(255, 255, 255, 0.6); }
+.mg-rail { stroke: #7a4d2b; stroke-linecap: round; }
+.mg-rail__top { stroke: #f0d9a8; stroke-linecap: round; }
+.mg-hole__rim { fill: #1d2a1f; opacity: 0.35; }
+.mg-hole { fill: #14162b; }

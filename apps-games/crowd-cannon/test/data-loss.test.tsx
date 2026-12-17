@@ -97,6 +97,70 @@ describe("bug A: reset progress and the cloud save", () => {
     expect(screenOf(live)).toBe("home");
   });
 
+  it("a device-only reset of a save with coins but no stars restores the coins instead of overwriting the cloud (#54)", async () => {
+    const server = new MiniServer();
+    live = await mountApp(stored({ coins: 54, stars: emptySave().stars }), undefined, {
+      online: fakeAuthBuild(server),
+    });
+    await wait(60);
+    expect(coinsOf(server)).toBe(54);
+    const putsBefore = server.callsTo("PUT", paths.save).length;
+
+    // Equal progress (0 stars on both sides): only the dropped base tells a reset from play.
+    await resetFromSettings(live, false);
+    await wait(80);
+    expect(coinsOf(server)).toBe(54);
+    expect(server.callsTo("PUT", paths.save)).toHaveLength(putsBefore);
+    expect(live.env.services.profile.get().progress.coins).toBe(54);
+  });
+
+  it("coins spent on another device are not refunded when this device changed nothing (#54)", async () => {
+    const server = new MiniServer();
+    live = await mountApp(stored({ coins: 100 }), undefined, { online: fakeAuthBuild(server) });
+    await wait(60);
+    expect(coinsOf(server)).toBe(100);
+    // The other device spends 70 coins and uploads.
+    server.save = {
+      ...(server.save as NonNullable<typeof server.save>),
+      revision: (server.save?.revision ?? 0) + 1,
+      payload: { ...(server.save?.payload as Save), coins: 30 },
+    };
+    await act(async () => {
+      await live?.env.online.resume();
+    });
+    await wait(60);
+    expect(live.env.services.profile.get().progress.coins).toBe(30);
+    expect(coinsOf(server)).toBe(30);
+  });
+
+  it("adopting the cloud copy keeps this device's switches and uploads nothing, however often it syncs (#54)", async () => {
+    const server = new MiniServer();
+    live = await mountApp(stored({ coins: 100 }), undefined, { online: fakeAuthBuild(server) });
+    await wait(60);
+    const cloud = server.save as NonNullable<typeof server.save>;
+    // The other device spent coins and has its sound switched off.
+    server.save = {
+      ...cloud,
+      revision: cloud.revision + 1,
+      payload: {
+        ...(cloud.payload as Save),
+        coins: 30,
+        settings: { ...(cloud.payload as Save).settings, sound: false },
+      },
+    };
+    const puts = server.callsTo("PUT", paths.save).length;
+    for (let i = 0; i < 3; i += 1) {
+      await act(async () => {
+        await live?.env.online.resume();
+      });
+      await wait(40);
+    }
+    const progress = live.env.services.profile.get().progress;
+    expect(progress.coins).toBe(30);
+    expect(progress.settings.sound).toBe(true);
+    expect(server.callsTo("PUT", paths.save)).toHaveLength(puts);
+  });
+
   it("says what a reset does to the cloud save, and only offers the choice when there is one", async () => {
     const server = new MiniServer();
     live = await mountApp(stored({ coins: 54 }), undefined, { online: fakeAuthBuild(server) });
@@ -274,6 +338,84 @@ describe("bug 7: the account copy tells the same story everywhere", () => {
     expect(document.body.querySelector('[role="dialog"]')?.textContent).toContain(
       "Your cloud save is not changed",
     );
+  });
+});
+
+describe("play that lands while the cloud answers is uploaded, not marked as synced (#54)", () => {
+  it("a level cleared during the first sync of a device with no base goes up and survives the next adopt", async () => {
+    const server = new MiniServer();
+    // The cloud holds 3 levels at 3 stars (9) and 50 coins; this device is new.
+    server.save = {
+      revision: 5,
+      version: 1,
+      updatedAt: "x",
+      payload: {
+        ...emptySave(),
+        coins: 50,
+        stars: emptySave().stars.map((_, i) => (i < 3 ? 3 : 0)),
+      },
+    };
+    const services = createServices({ adapter: createMemoryAdapter() });
+    const real = server.fetch.getMockImplementation() as NonNullable<
+      ReturnType<typeof server.fetch.getMockImplementation>
+    >;
+    let landed = false;
+    server.fetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      const answer = await real(url, init);
+      if (!landed && (init?.method ?? "GET") === "GET" && url.endsWith(paths.save)) {
+        landed = true;
+        // The player clears level 4 while the cloud copy is on its way.
+        services.update((profile) => ({
+          ...profile,
+          progress: {
+            ...profile.progress,
+            stars: profile.progress.stars.map((value, i) => (i === 3 ? 2 : value)),
+          },
+        }));
+      }
+      return answer;
+    });
+    const online = createOnline(services, { ...fakeAuthBuild(server) });
+    await online.start();
+    await online.sync.run();
+    const starsOf = (save: Save | undefined) => save?.stars.slice(0, 4);
+    expect(starsOf(services.profile.get().progress)).toEqual([3, 3, 3, 2]);
+    expect(starsOf(server.save?.payload as Save)).toEqual([3, 3, 3, 2]);
+
+    // The other device earns more and spends coins; this device did nothing since: it adopts.
+    const cloud = server.save as NonNullable<typeof server.save>;
+    server.save = {
+      ...cloud,
+      revision: cloud.revision + 1,
+      payload: {
+        ...(cloud.payload as Save),
+        coins: 20,
+        stars: emptySave().stars.map((_, k) => [3, 3, 3, 2, 3][k] ?? 0),
+      },
+    };
+    await online.sync.run();
+    expect(services.profile.get().progress.coins).toBe(20);
+    expect(starsOf(services.profile.get().progress)).toEqual([3, 3, 3, 2]);
+  });
+
+  it("with no race, a first sync restores from the cloud and uploads nothing", async () => {
+    const server = new MiniServer();
+    server.save = {
+      revision: 5,
+      version: 1,
+      updatedAt: "x",
+      payload: {
+        ...emptySave(),
+        coins: 50,
+        stars: emptySave().stars.map((_, i) => (i < 3 ? 3 : 0)),
+      },
+    };
+    const services = createServices({ adapter: createMemoryAdapter() });
+    const online = createOnline(services, { ...fakeAuthBuild(server) });
+    await online.start();
+    await online.sync.run();
+    expect(services.profile.get().progress.coins).toBe(50);
+    expect(server.callsTo("PUT", paths.save)).toHaveLength(0);
   });
 });
 

@@ -1,0 +1,44 @@
+/* Hoops Duel: deep navy court from above, lighter centre circle, chalk lines, brighter keys, white backboards, orange rings with a mesh, round-headed players, a lofted orange ball with a floor shadow. */
+.hd { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.hd__svg, .hd__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.hd-surround { fill: #0f1630; }
+.hd-frame { fill: #2a3a74; stroke: #14162b; stroke-width: 1; }
+.hd-floor { fill: #1f2f5c; }
+.hd-key { fill: #2a4080; }
+.hd-centre { fill: #29407c; }
+.hd-chalk { fill: none; stroke: #cfd8ff; stroke-width: 0.8; opacity: 0.8; }
+.hd-board { fill: #f4f1fa; stroke-width: 1.2; }
+.hd-board__target { opacity: 0.85; }
+.hd-arm { stroke: #cfd8ff; stroke-width: 1; }
+.hd-ring { fill: none; stroke: #ff8a3d; stroke-width: 1.5; }
+.hd-mesh { fill: none; stroke: #f4f1fa; stroke-width: 0.5; opacity: 0.8; }
+.hd-shadow { fill: #05081a; opacity: 0.38; }
+.hd-body { stroke: #14162b; stroke-width: 0.8; }
+.hd-body--p1 { fill: #ff6b57; }
+.hd-body--p2 { fill: #4f9dff; }
+.hd-body__shine { fill: #fff6e4; opacity: 0.35; }
+.hd-head { fill: #f2c9a0; stroke: #14162b; stroke-width: 0.7; }
+.hd-hair { fill: #3a2a52; }
+.hd-clock { fill: none; stroke: #ffd166; stroke-width: 1.6; stroke-linecap: round; }
+.hd-clock--pulse { animation: hd-pulse 0.9s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes hd-pulse { 50% { opacity: 0.55; } }
+.hd-ballshadow { fill: #05081a; }
+.hd-ball { fill: #ff8a3d; }
+.hd-seams { fill: none; stroke: #5a2a10; stroke-width: 0.45; stroke-linecap: round; }
+.hd-ball__rim { fill: none; stroke: #14162b; stroke-width: 0.5; }
+.hd-ball__shine { fill: rgba(255, 255, 255, 0.7); }
+.hd-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.55); stroke-width: 3; }
+.hd-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.9; }
+.hd__side { position: absolute; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: space-between; align-items: center; box-sizing: border-box; padding: 14px 0 20px; pointer-events: none; }
+.hd__side--left { left: 3px; }
+.hd__side--right { right: 3px; }
+.hd__badge { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 7px; border-radius: 12px; background: rgba(35, 38, 74, 0.82); border: 1px solid #363a6b; }
+.hd__label { font-family: var(--wg-font-body); font-size: 0.7rem; color: #a9abcb; }
+.hd-pips { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 3px; max-width: 54px; }
+.hd-pip { display: block; width: 9px; height: 9px; border-radius: 50%; background: rgba(244, 241, 250, 0.2); box-shadow: inset 0 0 0 1.5px rgba(244, 241, 250, 0.3); }
+.hd__time { margin: 0; padding: 2px 8px; border-radius: 999px; background: rgba(35, 38, 74, 0.82); font-family: var(--wg-font-display); font-weight: 800; font-size: 0.78rem; color: #f4f1fa; }
+.hd__caption { margin: 0; padding: 0 4px; text-align: center; font-family: var(--wg-font-display); font-weight: 700; font-size: 0.92rem; line-height: 1.2; color: #f4f1fa; }
+.hd__caption--go { color: #ffd166; }
+.hd__caption--warn { color: #ffb3a6; }
+.hd__bar { width: 80%; height: 5px; border-radius: 3px; background: rgba(244, 241, 250, 0.14); overflow: hidden; }
+.hd__bar-fill { display: block; height: 100%; background: #ffd166; }

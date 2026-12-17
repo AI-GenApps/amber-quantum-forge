@@ -1,0 +1,46 @@
+/* Rag Kick: a pale sky over striped grass, limp round-headed players, a stitched round ball. */
+.rag { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #cfeaff; }
+.rag__world { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.rag-sky-fill { fill: #cfeaff; }
+.rag-sky { fill: #e6f4ff; }
+.rag-cloud ellipse { fill: #fff; opacity: 0.8; }
+.rag-cloud--drift { animation: rag-drift 9s ease-in-out infinite alternate; }
+.rag-ground { fill: #4fae66; }
+.rag-stripe { fill: #3f9a58; }
+.rag-stripe--alt { fill: #57b56e; }
+.rag-groundline { stroke: #2d7a45; stroke-width: 0.8; }
+.rag-endline { stroke: #f4f1fa; stroke-width: 0.5; stroke-dasharray: 3 2.5; opacity: 0.8; }
+.rag-halfway { stroke: #f4f1fa; stroke-width: 0.35; stroke-dasharray: 1.5 3; opacity: 0.45; }
+.rag-goal__mouth { opacity: 0.16; }
+.rag-goal__stripe { stroke: #14162b; stroke-width: 0.3; }
+.rag-goal__ring { fill: #f4f1fa; stroke-width: 0.9; }
+.rag-shadow { fill: #14562c; opacity: 0.3; }
+.rag-leg { stroke: #3a3f7a; stroke-width: 3.2; stroke-linecap: round; }
+.rag-leg--trail { stroke: #4b5199; }
+.rag-boot { fill: #14162b; }
+.rag-torso { stroke-width: 8; stroke-linecap: round; }
+.rag-arm { stroke-width: 2.6; stroke-linecap: round; opacity: 0.9; }
+.rag-head { stroke: #14162b; stroke-width: 0.5; }
+.rag-band { stroke-width: 2; opacity: 0.9; }
+.rag-player--busy { opacity: 0.82; }
+.rag-ball__body { fill: #f4f1fa; stroke: #14162b; stroke-width: 0.6; }
+.rag-ball__seam { fill: none; stroke: #14162b; stroke-width: 0.5; stroke-dasharray: 1.2 0.9; stroke-linecap: round; }
+.rag-streak { stroke: #f4f1fa; stroke-width: 3; stroke-linecap: round; opacity: 0.45; }
+.rag-confetti circle { opacity: 0.95; }
+.rag-confetti--pop { animation: rag-pop 900ms ease-out both; }
+.rag__zones { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; }
+.rag-zone { display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; color: rgba(20, 22, 43, 0.5); }
+.rag-zone--fwd { align-items: flex-start; padding-top: 28px; }
+.rag-zone--back { align-items: flex-end; padding-bottom: 30px; border-top: 1px dashed rgba(20, 22, 43, 0.25); }
+.rag-zone__arrow { width: 18px; height: 18px; fill: none; stroke: rgba(20, 22, 43, 0.5); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rag__clock { position: absolute; right: 6px; top: 10%; bottom: 10%; width: 3px; border-radius: 2px; background: rgba(20, 22, 43, 0.15); pointer-events: none; display: flex; align-items: flex-end; }
+.rag__clock i { display: block; width: 100%; border-radius: 2px; background: #14162b; opacity: 0.5; }
+.rag__status { position: absolute; left: 0; right: 0; top: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #14162b; pointer-events: none; }
+@keyframes rag-drift { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
+@keyframes rag-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.rag-confetti--pop { transform-box: fill-box; transform-origin: center; }
+.rag[data-reduced="true"] .rag-cloud--drift,
+.rag[data-reduced="true"] .rag-confetti--pop { animation: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rag-cloud--drift, .rag-confetti--pop { animation: none; }
+}
