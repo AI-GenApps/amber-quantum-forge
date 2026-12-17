@@ -93,22 +93,18 @@ amounts, not random.
 |---|---|---|
 | Violence, blood, fear | None | Tokens are "captured" back to the yard; no depiction of harm |
 | Sexuality, nudity | None | |
-| Profanity, crude humor | None | No free-text chat in v1; opponents see only "Player N" and a colour-derived avatar, so no user-entered text reaches other players |
+| Profanity, crude humor | None | No free-text chat in v1. Since epic 33, quick-match opponents show server-generated names and avatars, and a private room shows each friend's own profile name (see the re-answer note below) |
 | Drugs, alcohol, tobacco | None | |
 | Gambling, real money | No | No real-money wagering and no cash-out |
 | Simulated gambling | **No (v1)** | Coin-stake tables are off (`coinTablesEnabled` false, 2026-12-14); re-answer **Yes** before enabling them |
 | Users can interact | **No (v1)** | Owner decision 2026-12-14: v1 has no chat, emotes, voice or image sharing. Online play exchanges moves only. Emotes and quick chat were planned but are not built. Re-answer **Yes** (with block, report, moderation and friends-only follow-ups) before shipping any build that adds them |
-| Users can exchange content | No | Opponents see only "Player N" and a colour-derived avatar; the name and avatar chosen at setup stay on the device |
+| Users can exchange content | No | **Re-answer before releasing epic 33:** the display name chosen at setup is now sent to friends in a private room (`display_name`), so a user-entered name does reach other players. Quick-match seats show generated names only |
 | Shares user location | No | |
 | Digital purchases | Yes | Coins, diamonds, starter pack, Vortex Pass subscription |
 | Contains ads | Yes | Rewarded video only, opt-in, consent form where required |
 | Unrestricted web access | No | |
 
-User-generated content: players choose a display name and avatar at setup, but these are stored on the device only and are never shown to other players or sent to the server.
-Nothing user-made is shared with other players in v1, so no user-generated
-content is declared. If display names are ever sent to opponents (or chat or
-emotes ship), re-answer the questionnaire first and add name filtering plus an
-in-app report path.
+User-generated content: players choose a display name and avatar at setup. Until epic 33 these stayed on the device. Epic 33 sends the display name to friends in a private room (the server sanitizes it: control and zero-width characters dropped, at most 20 characters). The answers above were submitted on 2026-12-14 before this change, so the owner must re-answer the questionnaire (and decide on name filtering and an in-app report path) before the Ludo release that carries the relay client. Quick-match seats never show a player's own name.
 
 ## Submitted 2026-12-14
 

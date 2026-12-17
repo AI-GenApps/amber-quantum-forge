@@ -93,7 +93,7 @@ Relay environment (all in `deploy/relay/.env.example`):
 
 | Variable | Notes |
 | --- | --- |
-| `DATABASE_URL` | Direct (non-pooled) Postgres URL. LISTEN and session advisory locks do not work through a transaction-mode pooler. The role needs `SELECT` on `match_deadlines` and `INSERT`, `UPDATE` on `relay_heartbeats` |
+| `DATABASE_URL` | Direct (non-pooled) Postgres URL. LISTEN and session advisory locks do not work through a transaction-mode pooler. The role needs `SELECT` on `match_deadlines` and `SELECT`, `INSERT`, `UPDATE` on `relay_heartbeats` (the heartbeat upsert needs `SELECT` on its conflict column) |
 | `MATCH_API_BASE_URL` | Origin of the Vercel API, no path |
 | `MATCH_RELAY_HMAC_SECRET`, `MATCH_RELAY_TOKEN_SECRET` | At least 32 characters; the same values as on Vercel |
 | `PORT` | Default 8080 |
@@ -153,4 +153,4 @@ The queries live in `packages/api/src/games/match/insights.ts` (composition and 
 - **CI.** `.github/workflows/deploy-relay.yml` builds the image on every change to `apps/relay`, `packages/match-core` or `deploy/relay` (pull requests only build). On `main` it pushes `ghcr.io/ai-genapps/match-relay:<sha>` and `:latest`, then, when the secrets `RELAY_SSH_HOST`, `RELAY_SSH_USER`, `RELAY_SSH_KEY` and `RELAY_SSH_KNOWN_HOSTS` (the host key line from `ssh-keyscan -t ed25519 <host>`, checked with `StrictHostKeyChecking=yes`) exist, runs `docker compose pull && up -d` on the VPS with `RELAY_IMAGE_TAG` set to the sha (repository variable `RELAY_DEPLOY_DIR` overrides the directory). Without the secrets the image is pushed and the rollout is manual.
 - **Tests.** `bun run --filter @repo/relay test` (protocol, rooms, signing, scheduler on a fake clock, an in-process end-to-end test with the API's real advance route). The Postgres adapter tests need `MATCH_TEST_DATABASE_URL` pointing at a throwaway database with the migrations applied; `web-games-ci.yml` runs them.
 
-The go-live runbook (order of steps, flag flips, rollback) is written in milestone 9.
+The go-live runbook (VPS, database role, secrets, rollout order, flag flips, rollback, monitoring and incidents) is [Relay runbook](../setup/relay-runbook). The overall design is in [Match service](match-service).

@@ -52,7 +52,7 @@ If online is not live in the submitted build, use this 75-character variant:
 Roll, race and capture! Classic and Quick Ludo with bots, friends and more.
 ```
 
-**Full description (1824 of 4000):**
+**Full description (1741 of 4000, without the `[ONLINE]` tags):**
 
 ```text
 Ludo Vortex is a fast, colorful take on the classic race-and-capture board game. Roll the dice, bring your tokens out of the yard, dodge your rivals and be the first to bring them home.
@@ -61,7 +61,7 @@ PLAY YOUR WAY
 - Vs Computer: three bot levels (easy, medium, hard) for every skill. Plays fully offline.
 - Pass N Play: share one phone with friends and family, 2 to 4 players.
 - Play with Friends: create a private room and share an invite code or link. [ONLINE]
-- Online: get matched with other players, with a bot filling any empty seat. [ONLINE]
+- Online: get matched with other players. Online matches may include AI opponents when no other player is available. [ONLINE]
 
 TWO RULESETS
 - Classic: roll a 6 to release a token, race around the board, capture opponents, land on star squares to stay safe.
@@ -114,6 +114,14 @@ Edit rules for the operator filling this in (task 29):
   be cashed out." Never use "win real money", "cash prizes" or similar.
 - Do not use competitor trademarks in the name, description or keywords.
 - No claim about online play until online is live in the submitted build.
+- When online play is live, the description (and the Apple or Play listing of
+  any Ludo build) must say: "Online matches may include AI opponents when no
+  other player is available." The full-description Online bullet carries it.
+  Do not go back to "with a bot filling any empty seat": that line is
+  replaced, because the personas look human on purpose and the disclosure
+  sentence is how the listing says so. The same sentence appears in the
+  privacy policy, in the app's online setup sheet and in the Chess listing and
+  app. See `tasks/epics/33-shared-match-service/bot-policy.md`.
 
 ## In-app products
 

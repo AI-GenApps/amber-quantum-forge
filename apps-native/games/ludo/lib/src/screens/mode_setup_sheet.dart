@@ -83,6 +83,14 @@ const _unset = Object();
 /// `ludoBotStrategyById`'s recognized ids.
 const ludoBotDifficulties = ['easy', 'medium', 'hard'];
 
+/// Disclosure shown with every online matchmaking entry point (epic 33 bot
+/// policy): free matches may fill an empty seat with an AI opponent that
+/// looks like a player. The store listing and privacy policy carry the same
+/// sentence.
+const ludoAiOpponentsDisclosure =
+    'Online matches may include AI opponents when no other player is '
+    'available.';
+
 /// The mode/setup bottom sheet. Launch with [ModeSetupSheet.show].
 class ModeSetupSheet extends StatefulWidget {
   const ModeSetupSheet({super.key, required this.isComputerMatch});
@@ -488,6 +496,13 @@ class _OnlineModeSetupSheetState extends State<OnlineModeSetupSheet> {
                       child: const Text('Find Match'),
                     ),
                   ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  ludoAiOpponentsDisclosure,
+                  key: const Key('online-setup-ai-disclosure'),
+                  style: LudoTextStyles.caption,
+                  textAlign: TextAlign.center,
                 ),
               ],
             ),

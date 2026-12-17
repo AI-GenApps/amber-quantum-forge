@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function ChessSupportPage() {
   return (
-    <LegalPage title="Support" updated="2026-12-13">
+    <LegalPage title="Support" updated="2026-12-17">
       <p>
         Need help with {CHESS_APP_NAME}? Email <SupportEmail /> and tell us your device, the app
         version (Settings, then About) and what happened. We reply within two business days.
@@ -26,6 +26,11 @@ export default function ChessSupportPage() {
           keep only your account id and the provider, never your email or name. If the Apple ID or
           Google account already has a saved profile, the app offers to switch to it. The rating and
           games of the guest profile you leave are not moved.
+        </li>
+        <li>
+          <strong>Who will I play in a quick match?</strong> Online matches may include AI opponents
+          when no other player is available. They only appear in casual (unrated) games, never in
+          rated games or private rooms.
         </li>
         <li>
           <strong>How do I play a friend?</strong> Open Online, choose Private room, and share the

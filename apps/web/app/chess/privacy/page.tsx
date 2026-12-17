@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function ChessPrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="2026-12-13">
+    <LegalPage title="Privacy Policy" updated="2026-12-17">
       <p>
         {CHESS_APP_NAME} (bundle id <code>app.w3dev.chess</code>) is a chess game by W3 Dev Private
         Limited for iPhone, iPad, Android and web browsers. You can play the computer, share one
@@ -121,6 +121,10 @@ export default function ChessPrivacyPage() {
       </p>
 
       <h2>Other players</h2>
+      <p>
+        Online matches may include AI opponents when no other player is available. An AI opponent
+        plays only casual (unrated) quick matches and never changes your rating.
+      </p>
       <p>
         Other players see your username, your online rating and your moves. Match data sent to your
         opponent&apos;s app also contains your random guest id, which the game does not display.

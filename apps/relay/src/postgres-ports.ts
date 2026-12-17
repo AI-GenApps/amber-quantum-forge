@@ -163,7 +163,7 @@ export class PostgresDeadlineListener implements DeadlineListener {
   }
 }
 
-/** Upserts the instance row. The role needs only INSERT/UPDATE on `relay_heartbeats`. */
+/** Upserts the instance row. The role needs SELECT, INSERT and UPDATE on `relay_heartbeats` (the conflict target needs SELECT). */
 export class PostgresHeartbeatSink implements HeartbeatSink {
   constructor(private readonly sql: Sql) {}
 

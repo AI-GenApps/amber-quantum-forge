@@ -182,6 +182,9 @@ describe("how to play, about and chapters", () => {
     expect(root.querySelector('[data-privacy="online"]')?.textContent).toMatch(
       /nickname, your moves and your rating/,
     );
+    expect(root.querySelector('[data-privacy="opponents"]')?.textContent).toBe(
+      "Online matches may include AI opponents when no other player is available.",
+    );
   });
 
   it("lists puzzles of a chapter and opens one", async () => {
