@@ -54,7 +54,7 @@ describe("online game on the relay", () => {
   it("never marks a persona seat as a bot: it looks like any other opponent", async () => {
     const persona = wireMatch({
       rated: false,
-      black: { uid: "seat_4f9a2c", nickname: "Riya_07", rating: 1215 },
+      black: { nickname: "Riya_07", rating: 1215 },
     });
     const { root } = await openGame(persona);
     expect(root.textContent).toContain("Riya_07");

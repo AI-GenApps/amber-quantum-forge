@@ -258,3 +258,47 @@ describe("cron sweep", () => {
     expect((await call("bob", "GET", `/matches/${id}`)).json.match.reason).toBe("timeout");
   });
 });
+
+describe("match reads carry no uid", () => {
+  it("leaves both seats' uids out of every match response", async () => {
+    const { call } = build();
+    const created = await call("alice", "POST", "/rooms", {
+      baseSeconds: 300,
+      incrementSeconds: 0,
+      color: "white",
+    });
+    const joined = await call("bob", "POST", `/rooms/${created.json.room.code}/join`);
+    const id = joined.json.match.id as string;
+    const moved = await call("alice", "POST", `/matches/${id}/move`, {
+      clientMoveId: "no-uid-1",
+      uci: "e2e4",
+      expectedSeq: joined.json.match.seq,
+    });
+    const stale = await call("alice", "POST", `/matches/${id}/move`, {
+      clientMoveId: "no-uid-2",
+      uci: "d2d4",
+      expectedSeq: 0,
+    });
+    const responses = {
+      join: joined.json,
+      move: moved.json,
+      stale: stale.json,
+      get: (await call("bob", "GET", `/matches/${id}`)).json,
+      active: (await call("bob", "GET", "/matches/active")).json,
+      resign: (await call("bob", "POST", `/matches/${id}/resign`)).json,
+    };
+    expect(stale.status).toBe(409);
+    expect(stale.json.match).toBeDefined();
+    for (const [name, json] of Object.entries(responses)) {
+      // The room beside a join's match is the lobby's own object (it names its host).
+      const text = JSON.stringify(name === "join" ? { match: json.match } : json);
+      expect(text, name).not.toContain('"uid"');
+      expect(text, name).not.toContain("alice");
+      expect(text, name).not.toContain("bob");
+    }
+    expect(responses.get.match.white).toEqual({
+      nickname: expect.any(String),
+      rating: expect.any(Number),
+    });
+  });
+});

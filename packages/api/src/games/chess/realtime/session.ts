@@ -1,7 +1,7 @@
 import type { WebSocket } from "ws";
 import type { ChessMatchEvent, ChessMatchWire } from "../contracts";
 import { ChessError } from "../errors";
-import { publicEvent } from "../public-event";
+import { publicEvent, publicMatch } from "../public-event";
 import { ClockTracker } from "./clock-tracker";
 import { type ChessRealtimeHub, errorMessage } from "./hub";
 import {
@@ -149,7 +149,7 @@ export class ChessSocketSession {
         message: error.message,
         status: error.status,
         diagnosticId: error.diagnosticId,
-        ...(match ? { match } : {}),
+        ...(match ? { match: publicMatch(match) } : {}),
       });
       return;
     }
@@ -313,7 +313,7 @@ export class ChessSocketSession {
       t: "snapshot",
       matchId,
       seq: match.seq,
-      match,
+      match: publicMatch(match),
       fanout: this.hub.bus.kind,
       pollMs: this.hub.tailMs,
     });

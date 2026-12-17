@@ -41,6 +41,8 @@ export interface World {
   /** The usernames the client asked for, in order. */
   usernames: string[];
   last(): FakeSocket;
+  /** How many move POSTs still fail with a network error before the server answers. */
+  moveFailures: number;
   /** The scripted relay: `on` turns on the flag and the address in the public config. */
   relay: { on: boolean; tokenStatus: number; issued: number };
 }
@@ -72,11 +74,16 @@ export const createWorld = (
     usernames: [],
     last: sockets.last,
     relay: { on: false, tokenStatus: 200, issued: 0 },
+    moveFailures: 0,
   };
   const fetchFn = async (url: string, init?: RequestInit): Promise<Response> => {
     const path = url.replace("https://api.test", "");
     const method = init?.method ?? "GET";
     world.requests.push(`${method} ${path}`);
+    if (method === "POST" && path.endsWith("/move") && world.moveFailures > 0) {
+      world.moveFailures -= 1;
+      throw new TypeError("network down");
+    }
     if (path === "/api/auth/exchange") {
       return json(200, { accessToken: jwt(world.uid), refreshToken: "rt", expiresIn: 3600 });
     }

@@ -1,11 +1,6 @@
-import type {
-  ChessChatPhrase,
-  ChessColor,
-  ChessEventType,
-  ChessMatchEvent,
-  ChessMatchWire,
-} from "../contracts";
+import type { ChessChatPhrase, ChessColor, ChessEventType, ChessMatchEvent } from "../contracts";
 import type { ChessErrorCode } from "../errors";
+import type { PublicChessMatchWire } from "../public-event";
 import { asObject, type MoveInput, parseChatPhrase, parseId, parseMoveInput } from "../validation";
 
 /// Wire protocol of `GET /api/chess/ws` (JSON text frames, one object each).
@@ -65,7 +60,7 @@ export interface SnapshotFrame extends ServerBase {
   t: "snapshot";
   matchId: string;
   seq: number;
-  match: ChessMatchWire;
+  match: PublicChessMatchWire;
   /**
    * `redis`: events from every instance reach this socket. `local`: only events
    * published by this instance do; the server then also tails Postgres every
@@ -120,7 +115,7 @@ export interface ErrorFrame extends ServerBase {
   status: number;
   diagnosticId?: string;
   /** Current state attached to e.g. `chess_stale_seq` and `chess_match_not_active`. */
-  match?: ChessMatchWire;
+  match?: PublicChessMatchWire;
 }
 
 export interface AckFrame extends ServerBase {

@@ -2,6 +2,7 @@ import { deadlineLeft, remainingOf } from "./clock";
 import type { OnlineMatch } from "./match-state";
 import { applyEvent, matchFromWire } from "./match-state";
 import type { ChessApi } from "./net/api";
+import type { MatchConnection } from "./net/connection";
 import { ApiError } from "./net/http";
 import type { NoticeKind, PendingMove, SessionFatal, SessionState } from "./session-types";
 import type { ServerFrame, WireMatch } from "./wire";
@@ -116,5 +117,45 @@ export const createAckWaiter = () => {
       for (const done of waiting.values()) done({ ok: false, code: "network_error" });
       waiting.clear();
     },
+  };
+};
+
+export interface PerformerDeps {
+  readonly connection: () => MatchConnection | null;
+  readonly waiting: ReturnType<typeof createAckWaiter>;
+  /** Installs the match an HTTP answer carries. */
+  readonly take: (wire: WireMatch | null | undefined) => void;
+}
+
+/**
+ * Sends a request through the socket when it can carry it, otherwise (or when the socket stays
+ * silent) over HTTP. `onCarrier` hears whether the socket (true) or HTTP (false) carries it.
+ */
+export const createPerformer = (deps: PerformerDeps) => {
+  let refId = 0;
+  return async (
+    frame: Record<string, unknown>,
+    http: () => Promise<{ match: WireMatch; matchId?: string }>,
+    onCarrier: (overSocket: boolean) => void = () => undefined,
+  ): Promise<Outcome> => {
+    const ref = `r${++refId}`;
+    const overSocket = deps.connection()?.send({ ...frame, ref }) === true;
+    onCarrier(overSocket);
+    if (overSocket) {
+      const answer = await deps.waiting.wait(ref, ACK_TIMEOUT_MS);
+      if (answer !== null) return answer;
+      onCarrier(false);
+    }
+    try {
+      const result = await http();
+      deps.take(result.match);
+      return { ok: true, ...(result.matchId ? { matchId: result.matchId } : {}) };
+    } catch (error) {
+      if (error instanceof ApiError) {
+        deps.take(error.match);
+        return { ok: false, code: error.code, match: error.match };
+      }
+      return { ok: false, code: "network_error" };
+    }
   };
 };

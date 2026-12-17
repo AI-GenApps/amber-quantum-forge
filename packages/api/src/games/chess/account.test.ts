@@ -198,8 +198,8 @@ describe("DELETE /account", () => {
     expect(seen).toMatchObject({ status: "finished", result: "0-1", reason: "resign" });
     expect(seen.yourColor).toBe("black");
     expect(seen.white.nickname).toBe(DELETED_PLAYER_NICKNAME);
-    expect(seen.white.uid).not.toBe("alice");
-    expect(seen.white.uid.startsWith("deleted:")).toBe(true);
+    expect(seen.white).not.toHaveProperty("uid");
+    expect(JSON.stringify(seen)).not.toContain("deleted:");
     expect(seen.ratingChange.black).toBeGreaterThan(0);
     expect(seen.pgn).toContain(`[White "${DELETED_PLAYER_NICKNAME}"]`);
     expect(seen.pgn).toContain('[Black "Bob"]');

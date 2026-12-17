@@ -47,6 +47,8 @@ describe("socket session on one instance", () => {
       fanout: "local",
       match: { id: matchId, yourColor: "white" },
     });
+    // Neither seat's uid reaches a client (a co-player's Firebase uid, or a bot seat's opaque one).
+    expect(JSON.stringify(alice.socket.of("snapshot")[0])).not.toMatch(/"uid"|alice|bob/);
     expect(alice.socket.of("clock")[0]).toMatchObject({
       whiteMs: 300_000,
       turn: "white",
@@ -90,6 +92,7 @@ describe("socket session on one instance", () => {
       code: "chess_stale_seq",
       match: { seq: 1 },
     });
+    expect(JSON.stringify(alice.socket.of("error")[1])).not.toMatch(/"uid"|alice|bob/);
 
     bob.socket.receive({ ...moveFrame("e7e5", 1), ref: "turn" });
     await bob.socket.waitFor((f) => f.some((x) => x.t === "error" && x.ref === "turn"));

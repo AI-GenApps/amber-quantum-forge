@@ -1,69 +1,25 @@
-import { createMemoryAdapter } from "@web-games/kit";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { REFRESH_MARGIN_MS, RELAY_TOKEN_TTL_MS } from "../../src/online/net/relay-grant";
-import type { OnlineSession } from "../../src/online/session-types";
 import { type FakeSocket, wireMatch } from "./helpers";
-import { createWorld, RELAY_URL, type World } from "./world";
-
-let nowMs = 1_000;
-let sessions: OnlineSession[] = [];
-
-const open = (configure: (world: World) => void = () => undefined) => {
-  const world = createWorld(createMemoryAdapter(), () => nowMs);
-  world.relay.on = true;
-  configure(world);
-  const session = world.online.openSession("match-1");
-  sessions.push(session);
-  const relaySockets = (): FakeSocket[] => world.sockets.filter((s) => s.url === RELAY_URL);
-  const legacySockets = (): FakeSocket[] =>
-    world.sockets.filter((s) => s.url.startsWith("wss://api.test/api/chess/ws"));
-  const matchReads = (): number =>
-    world.requests.filter((r) => r === "GET /api/games/chess/matches/match-1").length;
-  return { world, session, relaySockets, legacySockets, matchReads };
-};
-
-const hello = (seq: number) => ({ type: "hello", protocol: 1, room: "chess:match-1", seq });
-const send = (socket: FakeSocket, frame: Record<string, unknown>): void =>
-  socket.onmessage?.({ data: JSON.stringify(frame) });
-const event = (seq: number, type: string, payload: Record<string, unknown>) => ({
-  t: "event",
-  matchId: "match-1",
-  seq,
-  type,
-  actorUid: null,
-  clientId: null,
-  payload,
-  createdAt: "2026-12-17T12:00:05.000Z",
-});
-const relayEvents = (seq: number, ...events: unknown[]) => ({
-  type: "event",
-  seq,
-  payload: { events },
-});
-const movePayload = (uci: string, color: "white" | "black", ply: number) => ({
-  uci,
-  san: uci,
-  color,
-  ply,
-  fen: "f",
-  whiteMs: 290_000,
-  blackMs: 300_000,
-});
-
-/** Advances both clocks and lets the fetch and socket promises settle. */
-const tick = async (ms: number): Promise<void> => {
-  nowMs += ms;
-  await vi.advanceTimersByTimeAsync(ms);
-};
+import {
+  event,
+  hello,
+  movePayload,
+  open,
+  relayEvents,
+  resetHarness,
+  send,
+  stopSessions,
+  tick,
+} from "./relay-harness";
 
 describe("chess on the relay", () => {
   beforeEach(() => {
     vi.useFakeTimers();
-    nowMs = 1_000;
-    sessions = [];
+    resetHarness();
   });
   afterEach(() => {
-    for (const session of sessions) session.stop();
+    stopSessions();
     vi.useRealTimers();
   });
 
@@ -88,7 +44,7 @@ describe("chess on the relay", () => {
     expect(t.session.state.get().match?.turn).toBe("black");
   });
 
-  it("moves go over HTTP and the echo is matched by colour, ply and uci (no clientId, no actor)", async () => {
+  it("moves go over HTTP and the echo is matched by ply and uci (no clientId, no actor)", async () => {
     const t = open();
     t.session.start();
     await vi.waitFor(() => expect(t.relaySockets()).toHaveLength(1));
@@ -108,6 +64,72 @@ describe("chess on the relay", () => {
     send(socket, relayEvents(501, event(2, "move", movePayload("e2e4", "white", 1))));
     expect(t.session.state.get().pending).toBeNull();
     expect(t.session.state.get().match?.moves).toEqual(["e2e4"]);
+  });
+
+  it("drops the pending move with a notice when another move holds its ply", async () => {
+    const t = open();
+    t.session.start();
+    await vi.waitFor(() => expect(t.relaySockets()).toHaveLength(1));
+    const socket = t.relaySockets()[0] as FakeSocket;
+    socket.open();
+    send(socket, hello(500));
+    await vi.waitFor(() => expect(t.session.state.get().match).not.toBeNull());
+    expect(t.session.play("e2e4")).toBe(true);
+    await vi.waitFor(() =>
+      expect(t.world.requests).toContain("POST /api/games/chess/matches/match-1/move"),
+    );
+    // Whatever filled the client's ply, it was not the client's move.
+    send(socket, relayEvents(501, event(2, "move", movePayload("d2d4", "white", 1))));
+    expect(t.session.state.get().pending).toBeNull();
+    expect(t.session.state.get().match?.moves).toEqual(["d2d4"]);
+    expect(t.session.state.get().notice?.kind).toBe("stale");
+  });
+
+  it("sends a move again over HTTP when the first try fails while the relay stays live", async () => {
+    const t = open((world) => {
+      world.moveFailures = 1;
+    });
+    t.session.start();
+    await vi.waitFor(() => expect(t.relaySockets()).toHaveLength(1));
+    const socket = t.relaySockets()[0] as FakeSocket;
+    socket.open();
+    send(socket, hello(500));
+    await vi.waitFor(() => expect(t.session.state.get().match).not.toBeNull());
+    const posts = (): number =>
+      t.world.requests.filter((r) => r === "POST /api/games/chess/matches/match-1/move").length;
+
+    expect(t.session.play("e2e4")).toBe(true);
+    await vi.waitFor(() => expect(posts()).toBe(1));
+    expect(t.session.state.get().pending).toMatchObject({ uci: "e2e4" });
+    expect(t.session.state.get().link).toBe("live");
+
+    // The relay never reports a link problem, yet the move goes out again and is accepted.
+    t.world.match = wireMatch({ seq: 2, moves: ["e2e4"], turn: "black" });
+    await tick(4100);
+    await vi.waitFor(() => expect(posts()).toBe(2));
+    await vi.waitFor(() => expect(t.session.state.get().pending).toBeNull());
+    expect(t.session.state.get().match?.moves).toEqual(["e2e4"]);
+    expect(t.session.state.get().link).toBe("live");
+  });
+
+  it("catches up from the snapshot when the last relayed frame never arrives", async () => {
+    const t = open();
+    t.session.start();
+    await vi.waitFor(() => expect(t.relaySockets()).toHaveLength(1));
+    const socket = t.relaySockets()[0] as FakeSocket;
+    socket.open();
+    send(socket, hello(500));
+    await vi.waitFor(() => expect(t.session.state.get().match).not.toBeNull());
+    expect(t.session.state.get().match?.moves).toEqual([]);
+
+    // The opponent moved and the relay was never told; no later frame shows the gap.
+    t.world.match = wireMatch({ seq: 2, moves: ["e2e4"], turn: "black", yourColor: "black" });
+    for (let waited = 0; waited < 3; waited++) {
+      send(socket, { type: "pong" }); // keep the link alive across the quiet period
+      await tick(5000);
+    }
+    await vi.waitFor(() => expect(t.session.state.get().match?.moves).toEqual(["e2e4"]));
+    expect(t.session.state.get().link).toBe("live");
   });
 
   it("applies a relayed frame only when its game sequence is newer than the client's", async () => {
@@ -194,76 +216,5 @@ describe("chess on the relay", () => {
     await vi.waitFor(() => expect(t.relaySockets()).toHaveLength(2));
     expect(t.world.relay.issued).toBe(2);
     expect(t.relaySockets()[1]?.protocols).toEqual(["match.v1", "bearer.relay-token-2"]);
-  });
-});
-
-describe("transport selection", () => {
-  beforeEach(() => {
-    vi.useFakeTimers();
-    nowMs = 1_000;
-    sessions = [];
-  });
-  afterEach(() => {
-    for (const session of sessions) session.stop();
-    vi.useRealTimers();
-  });
-
-  it("uses the Vercel socket while the flag is off", async () => {
-    const t = open((world) => {
-      world.relay.on = false;
-    });
-    t.session.start();
-    await vi.waitFor(() => expect(t.legacySockets()).toHaveLength(1));
-    expect(t.relaySockets()).toHaveLength(0);
-    expect(t.world.relay.issued).toBe(0);
-    expect(t.legacySockets()[0]?.protocols).toEqual([
-      "chess.v1",
-      expect.stringMatching(/^bearer\./),
-    ]);
-  });
-
-  it("uses the Vercel socket when the server will not issue a relay token", async () => {
-    const t = open((world) => {
-      world.relay.tokenStatus = 503;
-    });
-    t.session.start();
-    await vi.waitFor(() => expect(t.legacySockets()).toHaveLength(1));
-    expect(t.relaySockets()).toHaveLength(0);
-  });
-
-  it("falls from a relay that never joins to the Vercel socket, and from that to polling", async () => {
-    const t = open();
-    t.session.start();
-    // Three relay sockets that never complete a join (backoff 1 s, 2 s between them).
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      await vi.waitFor(() => expect(t.relaySockets()).toHaveLength(attempt));
-      (t.relaySockets()[attempt - 1] as FakeSocket).drop(1006);
-      await tick(attempt * 1000 + 300);
-    }
-    await vi.waitFor(() => expect(t.legacySockets()).toHaveLength(1));
-    expect(t.relaySockets()).toHaveLength(3);
-    // The Vercel socket in turn fails three times and polling takes over.
-    for (let attempt = 1; attempt <= 3; attempt++) {
-      await vi.waitFor(() => expect(t.legacySockets()).toHaveLength(attempt));
-      (t.legacySockets()[attempt - 1] as FakeSocket).drop(1006);
-      await tick(attempt * 1000 + 100);
-    }
-    await vi.waitFor(() => expect(t.session.state.get().link).toBe("polling"));
-    const reads = t.matchReads();
-    await tick(3100);
-    expect(t.matchReads()).toBeGreaterThan(reads);
-  });
-
-  it("keeps the same screen states on either transport", async () => {
-    const t = open();
-    t.session.start();
-    expect(t.session.state.get().link).toBe("connecting");
-    await vi.waitFor(() => expect(t.relaySockets()).toHaveLength(1));
-    const socket = t.relaySockets()[0] as FakeSocket;
-    socket.open();
-    send(socket, hello(500));
-    expect(t.session.state.get().link).toBe("live");
-    socket.drop(1006);
-    expect(t.session.state.get().link).toBe("reconnecting");
   });
 });

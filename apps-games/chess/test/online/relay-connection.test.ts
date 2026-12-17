@@ -1,7 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ConnectionStatus } from "../../src/online/net/connection";
 import { PING_EVERY_MS, PONG_TIMEOUT_MS } from "../../src/online/net/connection";
-import { createRelayConnection, JOIN_TIMEOUT_MS } from "../../src/online/net/relay-connection";
+import {
+  createRelayConnection,
+  JOIN_TIMEOUT_MS,
+  QUIET_RESYNC_MS,
+} from "../../src/online/net/relay-connection";
 import type { RelayGrants } from "../../src/online/net/relay-grant";
 import type { ServerFrame } from "../../src/online/wire";
 import { type FakeSocket, settle, socketFactory } from "./helpers";
@@ -130,7 +134,7 @@ describe("relay connection", () => {
     expect(t.frames).toEqual([]);
   });
 
-  it("resumes with the last relay seq after a drop and asks for a snapshot only when told to", async () => {
+  it("resumes with the last relay seq after a drop and reads the snapshot again on the new join", async () => {
     const t = setup();
     t.connection.start();
     await settle();
@@ -146,7 +150,9 @@ describe("relay connection", () => {
     expect(t.last().sent[0]).toEqual({ type: "join", lastSeq: 11 });
     relay(t.last(), hello(12));
     relay(t.last(), { type: "event", seq: 12, payload: { events: [moveEvent(3, "e7e5")] } });
-    expect(t.log.resyncs).toBe(1);
+    // The first join and the rejoin each read the snapshot: frames the API dropped in between are
+    // in no relay buffer.
+    expect(t.log.resyncs).toBe(2);
     expect(t.frames).toHaveLength(2);
     expect(t.connection.status()).toBe("live");
   });
@@ -164,12 +170,34 @@ describe("relay connection", () => {
     t.last().open();
     relay(t.last(), hello(900));
     relay(t.last(), { type: "resync_required", seq: 900 });
-    expect(t.log.resyncs).toBe(2);
+    expect(t.log.resyncs).toBe(3); // the first join, the rejoin, and the relay's own request
     t.last().drop(1006);
     await vi.advanceTimersByTimeAsync(1000);
     await settle();
     t.last().open();
     expect(t.last().sent[0]).toEqual({ type: "join", lastSeq: 900 });
+  });
+
+  it("reads the snapshot every so often while no frame arrives, and starts over on a frame", async () => {
+    const t = setup();
+    t.connection.start();
+    await settle();
+    t.last().open();
+    relay(t.last(), hello(10));
+    expect(t.log.resyncs).toBe(1);
+    await vi.advanceTimersByTimeAsync(QUIET_RESYNC_MS - 1000);
+    expect(t.log.resyncs).toBe(1);
+    // A frame restarts the quiet period.
+    relay(t.last(), { type: "event", seq: 11, payload: { events: [moveEvent(2, "e2e4")] } });
+    await vi.advanceTimersByTimeAsync(QUIET_RESYNC_MS - 1000);
+    expect(t.log.resyncs).toBe(1);
+    await vi.advanceTimersByTimeAsync(1000);
+    expect(t.log.resyncs).toBe(2);
+    // A dropped socket reads nothing until it has joined again.
+    relay(t.last(), { type: "pong" });
+    t.last().drop(1006);
+    await vi.advanceTimersByTimeAsync(QUIET_RESYNC_MS - 100);
+    expect(t.log.resyncs).toBe(2);
   });
 
   it("backs off, and hands over to the next transport after three joins that never worked", async () => {

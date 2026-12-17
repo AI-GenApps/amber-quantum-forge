@@ -18,7 +18,7 @@ import { eventToFrame } from "./realtime/protocol";
  * the bot). `actorUid` is nulled and the `started` payload's `white`/`black` keep only
  * `nickname` and `rating`. `clientId` is nulled too: a human move always carries one and a bot move
  * never does, so passing it through would show a socket which opponent is a bot. A client matches
- * its own echo by `payload.color`, `ply` and `uci`, and knows its own colour.
+ * its own echo by `ply` and `uci`, and knows its own colour.
  */
 export function relayEventFrame(event: ChessMatchEvent) {
   return eventToFrame(publicEvent(event), false);
