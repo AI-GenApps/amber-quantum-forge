@@ -1,5 +1,7 @@
 # Architecture — shared match service
 
+> The maintained version of this design is [`docs-internal/architecture/match-service.md`](../../../docs-internal/architecture/match-service.md) (plus [`match-relay.md`](../../../docs-internal/architecture/match-relay.md) for the relay protocol and clients). This file is the original plan and is no longer updated.
+
 ## Data flow
 
 ```

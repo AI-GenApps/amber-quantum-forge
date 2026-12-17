@@ -47,7 +47,7 @@ Last updated: manually — update when each epic is fully completed.
 ## Hosting
 
 - [ ] 31 — Cloudflare game deployments
-- [ ] 33 — Shared match service and realtime relay (core package, Ludo + Chess adapters, relay.zyberstudio.com, admin insights)
+- [ ] 33 — Shared match service and realtime relay (core package, Ludo + Chess adapters, relay.zyberstudio.com, admin insights) — all nine milestones built as stacked PRs, awaiting merge, owner provisioning (VPS, DNS, secrets, migrations) and device QA; see the epic STATUS
 
 ## How to read this file
 
