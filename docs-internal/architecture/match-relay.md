@@ -93,7 +93,7 @@ Relay environment (all in `deploy/relay/.env.example`):
 
 | Variable | Notes |
 | --- | --- |
-| `DATABASE_URL` | Direct (non-pooled) Postgres URL. LISTEN and session advisory locks do not work through a transaction-mode pooler. The role needs `SELECT` on `match_deadlines` and `INSERT`, `UPDATE` on `relay_heartbeats` |
+| `DATABASE_URL` | Direct (non-pooled) Postgres URL. LISTEN and session advisory locks do not work through a transaction-mode pooler. The role needs `SELECT` on `match_deadlines` and `SELECT`, `INSERT`, `UPDATE` on `relay_heartbeats` (the heartbeat upsert needs `SELECT` on its conflict column) |
 | `MATCH_API_BASE_URL` | Origin of the Vercel API, no path |
 | `MATCH_RELAY_HMAC_SECRET`, `MATCH_RELAY_TOKEN_SECRET` | At least 32 characters; the same values as on Vercel |
 | `PORT` | Default 8080 |

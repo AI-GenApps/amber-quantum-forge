@@ -25,6 +25,6 @@ Status: built as nine stacked PRs, in review (2026-12-17). Go-live steps: [`docs
 - [ ] Device QA of the Ludo Flutter relay client.
 - [ ] Deploy the Firestore rules (`apps-native/games/ludo/firebase/firestore.rules`, per-uid `access/{uid}` check) together with the milestone 3 API.
 - [ ] Re-answer the Google Play Data Safety (Name collected, optional) and the content rating questionnaire (users can exchange content: a private room shows a friend's own display name), and the matching App Store privacy details, before releasing the Ludo build with the relay client. The wording is in `docs-internal/gaming/ludo-data-safety.md` and `ludo-content-rating.md`.
-- [ ] Paste the updated Ludo store listing (Online bullet with the AI-opponent sentence) and add the same sentence to the Chess store listing; redeploy `apps/web` so the privacy and support pages carry the disclosure.
+- [ ] Paste the updated Ludo and Chess store listings (both carry the AI-opponent sentence in the repo); redeploy `apps/web` so the privacy and support pages carry the disclosure.
 - [ ] Decide the XP follow-up (tie XP claims to a match id and ignore claims for matches with a bot seat) and the end of the own-uid-on-own-seat release (`bot-policy.md`, Decided 1).
 - [ ] Set `feature_flags.chessRealtimeRelay` to `true` (`PUT /api/config/feature_flags`) once the relay is live, to move the Chess web client onto it.

@@ -201,7 +201,9 @@ every bot turn that is already due:
 - A bot turn is a roll followed by a move. Move choice: capture (most captures
   first), then finish a token, then enter a token from the yard, then advance the
   furthest token, preferring a landing on a safe cell. Ties go to the lowest
-  token id.
+  token id. With a per-difficulty probability (easy 0.35, medium 0.18, hard
+  0.06) the bot instead picks a sub-optimal legal move; the draw is seeded by
+  match, seat and revision, so it is repeatable.
 - When several bot turns are due (consecutive bot seats, or nobody read for a
   while) they are applied back to back, each stamped one think time after the
   previous, so the recorded events carry staggered `created_at` values that

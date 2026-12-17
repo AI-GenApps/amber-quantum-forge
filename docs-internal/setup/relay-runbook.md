@@ -33,11 +33,12 @@ Set `DATABASE_URL` for the relay to the direct connection string of that role: u
 
 ## 3. Secrets
 
-Generate three values and keep them in your secret manager:
+Generate these values and keep them in your secret manager:
 
 ```bash
 openssl rand -hex 32   # MATCH_RELAY_HMAC_SECRET
 openssl rand -hex 32   # MATCH_RELAY_TOKEN_SECRET
+openssl rand -hex 32   # CRON_SECRET (only if not already set)
 ```
 
 `MATCH_RELAY_HMAC_SECRET` and `MATCH_RELAY_TOKEN_SECRET` must be **identical on Vercel and on the relay**. Rotation: set the new value on the relay and on Vercel together (a mismatch makes signed requests fail with 401 and tokens fail to verify until both agree); open sockets are unaffected, new connections need a new token.
