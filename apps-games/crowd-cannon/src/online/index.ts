@@ -48,13 +48,29 @@ export const createOnline = (services: Services, options: OnlineOptions): Arcade
       load: async () => services.profile.get().progress,
       store: async (save) => {
         // Union with what is there now: a battle won while the sync ran must not be overwritten.
-        services.update((profile) => {
+        const written = services.update((profile) => {
           const progress = unionSave(profile.progress, save);
           // A second device that restores levels from the cloud skips the first-run intro.
           const onboarded = profile.prefs.onboarded || highestCleared(progress) > 0;
           return { ...profile, progress, prefs: { ...profile.prefs, onboarded } };
         });
         await services.flush();
+        // What was agreed with the cloud: the cloud copy as applied to this device (its own
+        // switches kept), not the union. Progress that this device holds on top of it (play that
+        // landed while the request was on its way) is not in the cloud and must go up next.
+        return { ...save, settings: written.progress.settings };
+      },
+      // The cloud copy as it is, for a device that changed nothing since the last sync: the union
+      // above would refund coins spent on the other device. Only this device's switches stay.
+      adopt: async (save) => {
+        const written = services.update((profile) => {
+          const progress = { ...save, settings: profile.progress.settings };
+          const onboarded = profile.prefs.onboarded || highestCleared(progress) > 0;
+          return { ...profile, progress, prefs: { ...profile.prefs, onboarded } };
+        });
+        await services.flush();
+        // Exactly what was taken from the cloud, plus this device's own switches.
+        return written.progress;
       },
       validate: core.validateSave,
       merge: crowdCannonMerge,

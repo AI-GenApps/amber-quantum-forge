@@ -1,0 +1,222 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b07/apps-games/two-player-core
+
+ ✓ src/games/8-putt-shot/top-course.test.ts > top course builder > adds a wall border and the listed pieces 3ms
+ ✓ src/games/8-putt-shot/top-course.test.ts > top course builder > has no gate, sand or bumpers by default 1ms
+ ✓ src/games/8-putt-shot/top-course.test.ts > top course builder > mirrors left to right and mirroring twice gives the course back 1ms
+ ✓ src/games/8-putt-shot/top-course.test.ts > gate > slides left and right in a triangle wave, one cycle per period 0ms
+ ✓ src/games/8-putt-shot/top-course.test.ts > sand and sight lines > finds sand by position 0ms
+ ✓ src/games/8-putt-shot/top-course.test.ts > sand and sight lines > sees the hole over open ground and not through a wall or a bumper 0ms
+ ✓ src/games/8-putt-shot/index.test.ts > putt shot: module > exports its metadata and its core 2ms
+ ✓ src/games/8-putt-shot/index.test.ts > putt shot: module > is the side-on, pull, strokes configuration with 3 tries a hole 1ms
+ ✓ src/games/8-putt-shot/index.test.ts > putt shot: module > has no DOM, network or clock code in its sources 2ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > lobs, bounces and rolls to rest 4ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > flies a full-power 45 degree lob about 128 units on flat ground 1ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > drops a slow ball rolling over the cup 0ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > skips a fast ball over the cup and marks the lip-out 1ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > ends a ball that leaves the course 0ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > stops a ball at rest and keeps it still 0ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > rolls down a slope and settles in the valley 3ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > settles a ball resting on a slope too steep to hold it 1ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > hops off a sharp corner instead of climbing it 0ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > leaves the ground at the edge of a drop 1ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > ends a flight that has run too long where the ball is 0ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > does not nudge a slow ball on the side plane 0ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > is the same step in a simulation and in a held flight 1ms
+ ✓ src/games/8-putt-shot/flight.test.ts > side plane flight > puts the cup spot on the ground at the cup 0ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > rolls to rest with the rolling deceleration of 28 units per second squared 3ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > bounces off a border wall with restitution 0.7 1ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > bounces off a bumper livelier than off a wall 1ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > slows three times as hard on sand 1ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > drops a ball that reaches the hole at 70 units per second or less 1ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > skips a faster ball over the hole and notes the lip-out 1ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > misses a hole it passes beyond its radius 1ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > is stopped by the sliding gate and lets a ball through when the gate has moved 3ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > pushes a ball that starts inside a wall out of it 1ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > nudges a stuck ball 3 units toward the hole after 5 seconds and stops it 1ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > does not nudge a ball that is making progress 0ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > ends a roll that has run too long 0ms
+ ✓ src/games/8-putt-shot/top-flight.test.ts > top plane roll > simulates a shot from the tee to the hole 2ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > hole results > counts tries for a holed hole and the miss count for the rest 2ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > hole results > scores no point when the strokes are equal 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > hole results > gives 3, 2 and 1 points for a kick holed in one, two and three, and none for a miss 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > hole results > values fewer strokes for the strokes game and more points otherwise 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > hole results > totals strokes for the strokes game and points otherwise 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > fewest strokes over five holes > is undecided before the fifth hole 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > fewest strokes over five holes > gives the match to the seat with fewer strokes after five holes 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > fewest strokes over five holes > plays sudden death on equal totals; the seat with fewer strokes on a hole wins it 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > fewest strokes over five holes > is a draw when both sudden-death holes are level 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > a point per hole, first to lead by two > ends at once when a seat leads by two 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > a point per hole, first to lead by two > gives the match to the leader after the match holes 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > a point per hole, first to lead by two > plays sudden death on equal points, a won hole decides, equal throughout is a draw 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > kick points > gives the match to the higher total after the match holes 0ms
+ ✓ src/games/8-putt-shot/scoring.test.ts > kick points > plays one sudden-death hole on equal totals, then draws 0ms
+ ✓ src/games/8-putt-shot/shot.test.ts > pull input > flies opposite to the pull, with the pull length as power 2ms
+ ✓ src/games/8-putt-shot/shot.test.ts > pull input > cancels a pull under 8 points 0ms
+ ✓ src/games/8-putt-shot/shot.test.ts > pull input > caps the power at 1 and clamps the angle to 10 to 80 degrees 0ms
+ ✓ src/games/8-putt-shot/shot.test.ts > pull input > turns a shot back into the pull that makes it 1ms
+ ✓ src/games/8-putt-shot/shot.test.ts > angle-power input > reads the angle from the finger and clamps it to 15 to 75 degrees 0ms
+ ✓ src/games/8-putt-shot/shot.test.ts > angle-power input > uses 45 degrees before the finger has moved 0ms
+ ✓ src/games/8-putt-shot/shot.test.ts > angle-power input > puts the finger on the guide ring for a wanted angle 0ms
+ ✓ src/games/8-putt-shot/shot.test.ts > charge meter > ping-pongs from 0 to 1 and back every 1.1 s each way 0ms
+ ✓ src/games/100-power-kick-golf/index.test.ts > power kick golf: module > exports its metadata and its core 4ms
+ ✓ src/games/100-power-kick-golf/index.test.ts > power kick golf: module > is the side-on, angle-and-charge, kick-points configuration 5ms
+ ✓ src/games/100-power-kick-golf/index.test.ts > power kick golf: courses > has six holes: five for the match and one for sudden death 1ms
+ ✓ src/games/100-power-kick-golf/index.test.ts > power kick golf: courses > is 160 wide and 80 high with every cup 40 to 100 units from the tee 2ms
+ ✓ src/games/100-power-kick-golf/index.test.ts > power kick golf: courses > keeps the ground flat round every cup so a ball can settle 1ms
+ ✓ src/games/100-power-kick-golf/index.test.ts > power kick golf: courses > never reorders the holes with the seed 1ms
+ ✓ src/games/100-power-kick-golf/index.test.ts > power kick golf: courses > can be holed in one kick on every hole 22ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > angle-power input > lets the finger move the angle before and after the press 4ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > angle-power input > refuses to release before a press, to press twice and to cancel with nothing in place 1ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > angle-power input > kicks with the power the charge meter shows at the moment of release 1ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > angle-power input > uses 45 degrees when the press came without a finger position 0ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > angle-power input > cancels a press shorter than 0.15 s and a press released on an empty meter 1ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > angle-power input > keeps the turn timer running through a cancelled press 1ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > angle-power input > kicks a press that is held when the time runs out, else loses the kick 1ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > angle-power input > shows the finger angle, the charge and the preview to the kicker only 10ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > angle-power input > offers hold and release as legal actions in turn 2ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > kick points > scores 3 points for a kick holed in one and wins the match after two holes 13ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > kick points > draws when both seats score level through the sudden-death hole 22ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > kick points > decides the sudden-death hole by points 12ms
+ ✓ src/games/8-putt-shot/rules-kick.test.ts > kick points > lets a seat use three kicks and scores 1 point for a hole holed on the third 2ms
+ ✓ src/games/8-putt-shot/rules-top.test.ts > mini-golf style rules on the top plane > rolls a straight shot into the hole 6ms
+ ✓ src/games/8-putt-shot/rules-top.test.ts > mini-golf style rules on the top plane > ends a match as soon as one seat leads by two holes 7ms
+ ✓ src/games/8-putt-shot/rules-top.test.ts > mini-golf style rules on the top plane > gives the match to the leader by one hole after the last match hole 9ms
+ ✓ src/games/8-putt-shot/rules-top.test.ts > mini-golf style rules on the top plane > plays sudden-death holes on equal points and a won hole decides 7ms
+ ✓ src/games/8-putt-shot/rules-top.test.ts > mini-golf style rules on the top plane > is a draw when level through every sudden-death hole 10ms
+ ✓ src/games/8-putt-shot/rules-top.test.ts > mini-golf style rules on the top plane > counts a hole not holed in 3 tries as 4 strokes and scores nothing when level 6ms
+ ✓ src/games/8-putt-shot/rules-top.test.ts > mini-golf style rules on the top plane > loses a try on the clock 1ms
+ ✓ src/games/8-putt-shot/rules-top.test.ts > the round seed picks the mirror image of each hole > mirrors some holes and not others, the same way for the same seed 11ms
+ ✓ src/games/8-putt-shot/rules-top.test.ts > the round seed picks the mirror image of each hole > starts each ball on its mirrored tee 0ms
+ ✓ src/games/8-putt-shot/rules-top.test.ts > the sliding gate in the view > reports where the gate is at the current step, and none on an open hole 8ms
+ ✓ src/games/8-putt-shot/rules-top.test.ts > the sliding gate in the view > shows a short aim line for a pull 1ms
+ ✓ src/games/8-putt-shot/courses.test.ts > putt shot courses > has seven holes: five for the match and two for sudden death 3ms
+ ✓ src/games/8-putt-shot/courses.test.ts > putt shot courses > puts every cup 60 to 115 units from the tee, inside the 160 by 80 frame 2ms
+ ✓ src/games/8-putt-shot/courses.test.ts > putt shot courses > keeps the ground flat for 8 units around every cup 1ms
+ ✓ src/games/8-putt-shot/courses.test.ts > putt shot courses > can be holed in one, and the ridge is the hardest 94ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: a kick > kicks along the finger angle with a power from the charge meter 4ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: a kick > clamps the angle to 15 to 75 degrees 1ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: a kick > charges up in 1.1 s, down in 1.1 s and kicks with the power at the moment of release 8ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: a kick > cancels a press shorter than 0.15 s and keeps the clock running 1ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: a kick > only lets the seat to move aim, press and release 1ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: a kick > puts a kicked ball that leaves the course back at its last lie and spends the kick 1ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: a kick > loses the kick when 10 seconds pass with no press 1ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: a kick > drops a kick found by the shared simulation into the cup 7ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: points and the match > scores 3 points for a hole in one kick, and the first kicker alternates each hole 5ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: points and the match > scores 2 and 1 points for holes in two and three kicks and none for a miss 37ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: points and the match > wins the match on the higher total after five holes 11ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: points and the match > plays one sudden-death hole on equal totals and the higher points win 16ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: points and the match > is a drawn match when the sudden-death hole is level too 4ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: points and the match > is a drawn match when nobody scores at all 4ms
+ ✓ src/games/8-putt-shot/courses.test.ts > side course builder > sorts the controls and eases between them 1ms
+ ✓ src/games/8-putt-shot/courses.test.ts > side course builder > reads the ground between samples and the slope under a point 1ms
+ ✓ src/games/8-putt-shot/courses.test.ts > side course builder > needs two control points 1ms
+ ✓ src/games/100-power-kick-golf/rules.test.ts > power kick golf: points and the match > is deterministic 5ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: a stroke > launches opposite to the pull with a speed of up to 120 units per second 3ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: a stroke > accepts a pull in any direction and cancels one under 8 points 2ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: a stroke > keeps a ball inside the walls however hard it is hit 8ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: a stroke > adds a penalty stroke and leaves the ball when 10 seconds pass with no pull 1ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: a hole > lets each seat take up to 6 strokes and counts an unholed hole as 7 113ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: only legal actions > side pull, level 1: plays a whole match with legal actions only 140ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: set-up > starts on hole 1 with both balls on the tee and the first seat to aim 4ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: set-up > plays the same seven holes whatever the seed 2ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: set-up > is a one-round scoring match of real-time steps 0ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: illegal inputs > refuses the seat that is not to move 1ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: illegal inputs > refuses a pull that is not a number 0ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: illegal inputs > refuses to release or cancel with nothing pulled, and to hold on the pull input 1ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: illegal inputs > refuses an unknown action 0ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: illegal inputs > refuses everything while the ball flies, rests or the card shows 3ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a try > keeps the pull while dragging and clears it on cancel 1ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a try > cancels a pull shorter than 8 points on release and stays on the try 1ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a try > launches on release: the try is used and the ball is in flight 1ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a try > lands exactly where the simulation says it will 2ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a try > hands the turn to the other seat after the result beat 2ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a try > leaves a ball that leaves the course at its last lie and spends the try 2ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a try > loses the try when 10 seconds pass without a pull 1ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a try > fires a pull that is in place when the time runs out 1ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a try > shows the time left to aim and the pull only to the seat to move 2ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a try > keeps a dotted trail of at most 60 points while the ball flies 2ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a hole > skips a seat that has holed and keeps the other one trying up to 3 tries 6ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a hole > ends the hole when both seats have holed, whatever the tries left 4ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a hole > puts a holed ball in the cup and shows both holed 1ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a hole > alternates which seat shoots first, hole by hole 18ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: a hole > shows the hole card for two seconds before the next hole 1ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: the match > is won by the seat with fewer strokes over five holes 104ms
+ ✓ src/games/8-putt-shot/view.test.ts > putt shot view > describes the hole for both seats, the same way up 6ms
+ ✓ src/games/8-putt-shot/view.test.ts > putt shot view > arms a pull as a shot and previews the first quarter of the flight as dots 4ms
+ ✓ src/games/8-putt-shot/view.test.ts > putt shot view > follows the ball in flight and shows its trail and the result 2ms
+ ✓ src/games/8-putt-shot/view.test.ts > putt shot view > counts running strokes in the score during a hole and keeps totals on the card 6ms
+ ✓ src/games/8-putt-shot/view.test.ts > putt shot view > marks the sudden-death holes and the winner 175ms
+ ✓ src/games/75-mini-golf/index.test.ts > mini golf: module > exports its metadata and its core 3ms
+ ✓ src/games/75-mini-golf/index.test.ts > mini golf: module > is the top-down, pull, hole-points configuration 1ms
+ ✓ src/games/75-mini-golf/index.test.ts > mini golf: courses > has twelve holes: nine for the match and three for sudden death 1ms
+ ✓ src/games/75-mini-golf/index.test.ts > mini golf: courses > is 100 wide and 160 high with the tee at the bottom and the hole near the top 2ms
+ ✓ src/games/75-mini-golf/index.test.ts > mini golf: courses > keeps the tee and the hole clear of every bumper, wall and the sand 1ms
+ ✓ src/games/75-mini-golf/index.test.ts > mini golf: courses > brings in pieces gradually: the sliding gate only from hole 7 1ms
+ ✓ src/games/75-mini-golf/index.test.ts > mini golf: courses > slides every gate across the hole in 2.4 s 0ms
+ ✓ src/games/75-mini-golf/index.test.ts > mini golf: courses > can be holed in one stroke on the open holes 200ms
+ ✓ src/games/75-mini-golf/index.test.ts > mini golf: courses > starts the round on hole one with the same twelve holes for any seed 3ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: a hole > alternates strokes and skips a seat that has holed 79ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: a hole > alternates which seat strokes first on each hole 47ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: only legal actions > side pull, level 2: plays a whole match with legal actions only 65ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: only legal actions > side pull, level 3: plays a whole match with legal actions only 57ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: the match > goes to sudden death on equal strokes and ends on the first hole one seat wins 128ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: a hole > gives the point to the seat with fewer strokes and none when they are level 0ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: the match > ends as soon as one seat leads by 2 points after a hole 47ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: the match > is a draw when every hole is level, through all three sudden-death holes 10ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: the match > is deterministic 2ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: scoring a long match > keeps playing while the lead is under 2 and gives the leader the match after 9 holes 0ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: scoring a long match > plays sudden death on equal points: a won hole decides, three level holes draw 0ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: mirror images > lets the seed choose the mirror image of each hole, the same way every time 0ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: mirror images > keeps every mirrored hole a mirror of the authored one 0ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: mirror images > moves the sliding gate over time in the view 1ms
+ ✓ src/games/75-mini-golf/rules.test.ts > mini golf: mirror images > starts a mirrored hole with the ball on its mirrored tee 0ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: the match > is a draw when both seats match every hole including the sudden-death holes 9ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: the match > counts a hole not holed in 3 tries as 4 strokes 3ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: the match > has no outcome until the match is over 0ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: the match > lets a seat that never aims lose every try on the clock 67ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: determinism and purity > plays the same match from the same seed and inputs 4ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: determinism and purity > never changes the state it is given 1ms
+ ✓ src/games/8-putt-shot/rules.test.ts > putt shot: determinism and purity > offers a few legal actions for the seat to move and none for the other seat 1ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: only legal actions > angle and charge, level 1: plays a whole match with legal actions only 11ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: only legal actions > angle and charge, level 2: plays a whole match with legal actions only 13ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: only legal actions > angle and charge, level 3: plays a whole match with legal actions only 28ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: only legal actions > top-down pull, level 1: plays a whole match with legal actions only 36ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: only legal actions > top-down pull, level 2: plays a whole match with legal actions only 68ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: only legal actions > top-down pull, level 3: plays a whole match with legal actions only 58ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: only legal actions > does nothing when it is not its turn or not aiming 1ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: how it plays > thinks for 1.2, 0.8 or 0.5 s, then aims and releases on the next step 138ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: how it plays > aims, presses and releases when the charge meter reaches the power it wants 28ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: how it plays > is repeatable: the same seed gives the same actions 134ms
+ ✓ src/games/8-putt-shot/sim.test.ts > putt shot: bot vs bot > 50 matches at level 1 v 1 end with no errors 1736ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: how it plays > holes out with fewer strokes at a higher level 1054ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: how it plays > plans when it first sees its turn and aims after thinking; a reset forgets the plan 6ms
+ ✓ src/games/8-putt-shot/bot.test.ts > putt bot: how it plays > takes a new plan for every try, so it thinks again after a lost try 8ms
+ ✓ src/games/100-power-kick-golf/sim.test.ts > power kick golf: bots > 50 matches at level 1 v 1 end with no errors 2675ms
+ ✓ src/games/75-mini-golf/sim.test.ts > mini golf: bots > 50 matches at level 1 v 1 end with no errors 3454ms
+ ✓ src/games/8-putt-shot/sim.test.ts > putt shot: bot vs bot > 50 matches at level 2 v 2 end with no errors 2047ms
+ ✓ src/games/100-power-kick-golf/sim.test.ts > power kick golf: bots > 50 matches at level 2 v 2 end with no errors 2768ms
+ ✓ src/games/8-putt-shot/sim.test.ts > putt shot: bot vs bot > 50 matches at level 3 v 3 end with no errors 2664ms
+ ✓ src/games/100-power-kick-golf/sim.test.ts > power kick golf: bots > 50 matches at level 3 v 3 end with no errors 3634ms
+ ✓ src/games/100-power-kick-golf/sim.test.ts > power kick golf: bots > level 1 sends only legal actions through a whole match 47ms
+ ✓ src/games/100-power-kick-golf/sim.test.ts > power kick golf: bots > level 2 sends only legal actions through a whole match 56ms
+ ✓ src/games/75-mini-golf/sim.test.ts > mini golf: bots > 50 matches at level 2 v 2 end with no errors 6194ms
+ ✓ src/games/100-power-kick-golf/sim.test.ts > power kick golf: bots > level 3 sends only legal actions through a whole match 62ms
+ ✓ src/games/100-power-kick-golf/sim.test.ts > power kick golf: bots > a harder bot beats an easier one more often than not 2150ms
+ ✓ src/games/8-putt-shot/sim.test.ts > putt shot: bot vs bot > a harder bot beats an easier one more often than not 4970ms
+ ✓ src/games/8-putt-shot/sim.test.ts > putt shot: bot vs bot > is repeatable: same seeds give the same matches 467ms
+ ✓ src/games/100-power-kick-golf/sim.test.ts > power kick golf: bots > is repeatable: same seeds give the same matches 532ms
+ ✓ src/games/8-putt-shot/sim.test.ts > putt shot: bot vs bot > replays: the same seed and inputs give the same final scores and log 99ms
+ ✓ src/games/75-mini-golf/sim.test.ts > mini golf: bots > 50 matches at level 3 v 3 end with no errors 7072ms
+ ✓ src/games/75-mini-golf/sim.test.ts > mini golf: bots > level 1 sends only legal actions through a whole match 28ms
+ ✓ src/games/75-mini-golf/sim.test.ts > mini golf: bots > level 2 sends only legal actions through a whole match 388ms
+ ✓ src/games/75-mini-golf/sim.test.ts > mini golf: bots > level 3 sends only legal actions through a whole match 177ms
+ ✓ src/games/75-mini-golf/sim.test.ts > mini golf: bots > a harder bot beats an easier one more often than not 2816ms
+ ✓ src/games/75-mini-golf/sim.test.ts > mini golf: bots > the hard bot times the sliding gate: its planned stroke drops in at the step it will hit 28ms
+ ✓ src/games/75-mini-golf/sim.test.ts > mini golf: bots > is repeatable: same seeds give the same matches 1066ms
+
+ Test Files  19 passed (19)
+      Tests  213 passed (213)
+   Start at  00:44:15
+   Duration  21.91s (tests 85%, transform 11%, import 3%)
+

@@ -1,0 +1,38 @@
+/* Rocket Barrage: a deep indigo night field, spoked wooden wheels, striped rockets in the seat colours, a gold coin. */
+.rb-seat { position: absolute; inset: 0; overflow: hidden; touch-action: none; --rb-own: var(--duo-red, #ff6b57); --rb-rival: var(--duo-blue, #4f9dff); background: #161233; }
+.rb-seat--p2 { --rb-own: var(--duo-blue, #4f9dff); --rb-rival: var(--duo-red, #ff6b57); }
+.rb-svg { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.rb-sky { fill: #221b4d; stroke: #3b3380; stroke-width: 2; }
+.rb-star { fill: #e9e4ff; opacity: 0.7; }
+.rb-wall { stroke: #4b42a0; stroke-width: 3; stroke-linecap: round; }
+.rb-rail { stroke: #5a50b8; stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+.rb-aim { stroke: var(--rb-own); stroke-width: 2; stroke-dasharray: 3 7; stroke-linecap: round; opacity: 0.6; }
+.rb-rim--own { fill: var(--rb-own); }
+.rb-rim--rival { fill: var(--rb-rival); }
+.rb-wheel { fill: #9c6a3c; stroke: #4a2e17; stroke-width: 2; stroke-linejoin: round; }
+.rb-wheel--hot { fill: #fff2d6; }
+.rb-spoke { stroke: #6b4526; stroke-width: 2.4; stroke-linecap: round; }
+.rb-hub { fill: #3a2412; }
+.rb-body { fill: #f4ecff; stroke: #1b1636; stroke-width: 1; }
+.rb-band { fill: var(--rb-own); }
+.rb-rocket--rival .rb-band { fill: var(--rb-rival); }
+.rb-cap { fill: #ffd166; stroke: #1b1636; stroke-width: 1; stroke-linejoin: round; }
+.rb-fin { fill: #ff9f5a; stroke: #1b1636; stroke-width: 0.8; stroke-linejoin: round; }
+.rb-spark { fill: #ffb703; opacity: 0.85; }
+.rb-ring-track { fill: none; stroke: rgba(244, 241, 250, 0.14); stroke-width: 3; }
+.rb-ring { fill: none; stroke: var(--rb-own); stroke-width: 3; stroke-linecap: round; }
+.rb-ring--ready { stroke: #ffd166; }
+.rb-coin { fill: #ffb703; stroke: #6b4300; stroke-width: 1.5; }
+.rb-coin-inner { fill: #ffd166; }
+.rb-coin-star { fill: #b5760a; }
+.rb-coin-gap { fill: none; stroke: #5a50b8; stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0.5; }
+.rb-bit--a { fill: #ffd166; }
+.rb-bit--b { fill: var(--rb-rival); }
+.rb-side { position: absolute; left: 0; top: 0; bottom: 0; width: 72px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 12px 8px 12px 14px; box-sizing: border-box; pointer-events: none; }
+.rb-side p { margin: 0; }
+.rb-rival { font-family: var(--wg-font-display); font-size: 1.4rem; font-weight: 800; color: var(--rb-rival); }
+.rb-goal { font-size: 0.7rem; color: var(--wg-color-text-muted, #a9abcb); }
+.rb-hits { font-family: var(--wg-font-display); font-size: 2.2rem; font-weight: 800; line-height: 1; color: var(--rb-own); }
+.rb-hits--dull { opacity: 0.55; }
+.rb-label { font-family: var(--wg-font-display); font-size: 0.8rem; font-weight: 700; }
+.rb-seat[data-result="won"] .rb-label { color: var(--duo-butter, #ffd166); }

@@ -1,0 +1,33 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b03/apps-games/two-player-core
+      Coverage enabled with v8
+
+
+ Test Files  10 passed (10)
+      Tests  104 passed (104)
+   Start at  19:39:39
+   Duration  7.92s (tests 52%, transform 36%, import 8%, worker 4%)
+
+ % Coverage report from v8
+------------------|---------|----------|---------|---------|-------------------
+File              | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------|---------|----------|---------|---------|-------------------
+All files         |   98.81 |    95.01 |     100 |   99.78 |                   
+ 1-card-chase     |    99.1 |    95.67 |     100 |     100 |                   
+  cards.ts        |     100 |       90 |     100 |     100 | 50                
+  rules.ts        |   96.92 |    97.01 |     100 |     100 | 55,110            
+  scoring.ts      |     100 |    89.09 |     100 |     100 | 38-42,61-62,74,98 
+  test-helpers.ts |   95.45 |    88.88 |     100 |     100 | 58                
+ 7-tri-match      |   98.44 |       94 |     100 |   99.51 |                   
+  bot.ts          |     100 |    96.55 |     100 |     100 | 43                
+  rules.ts        |   98.91 |    98.75 |     100 |     100 | 79                
+  test-helpers.ts |    92.1 |    55.55 |     100 |   96.29 | 53                
+  test-runner.ts  |     100 |    82.35 |     100 |     100 | 22-25             
+------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 98.81% ( 584/591 )
+Branches     : 95.01% ( 362/381 )
+Functions    : 100% ( 117/117 )
+Lines        : 99.78% ( 473/474 )
+================================================================================

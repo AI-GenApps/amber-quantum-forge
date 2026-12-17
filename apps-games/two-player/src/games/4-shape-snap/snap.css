@@ -1,0 +1,24 @@
+/* Shape Snap view: a butter-rimmed card above a tray of five paper tiles. */
+.snap-seat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; box-sizing: border-box; padding: 6px 12px; }
+.snap-seat--p1 { --snap-own: var(--duo-red); --snap-rival: var(--duo-blue); }
+.snap-seat--p2 { --snap-own: var(--duo-blue); --snap-rival: var(--duo-red); }
+.snap-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; max-width: 360px; min-height: 22px; }
+.snap-status { margin: 0; font-family: var(--wg-font-display); font-size: 1rem; font-weight: 700; }
+.snap-pips { display: flex; align-items: center; gap: 4px; }
+.snap-pips__group { display: flex; gap: 3px; }
+.snap-pip { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--wg-color-border); box-sizing: border-box; }
+.snap-pips__group--own .snap-pip[data-on="true"] { background: var(--snap-own); border-color: var(--snap-own); }
+.snap-pips__group--rival .snap-pip[data-on="true"] { background: var(--snap-rival); border-color: var(--snap-rival); }
+.snap-pips__gap { width: 8px; }
+.snap-card { display: flex; align-items: center; justify-content: center; gap: 18px; box-sizing: border-box; padding: 0 28px; border: 5px solid var(--duo-butter); border-radius: 999px; background: var(--duo-ink-raised); }
+.snap-tray { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.snap-tray__row { display: flex; justify-content: center; gap: 8px; }
+.snap-item { display: grid; place-items: center; box-sizing: border-box; padding: 0; border: 3px solid var(--duo-ink); border-radius: 18px; background: var(--duo-paper); cursor: pointer; touch-action: manipulation; transition: opacity 120ms; }
+.snap-item:active:not(:disabled) { transform: scale(0.95); }
+.snap-item:disabled { cursor: default; }
+.snap-item:focus-visible { outline: 3px solid var(--wg-color-focus); outline-offset: 2px; }
+.snap-tray[data-locked="true"] .snap-item { opacity: 0.45; }
+.snap-item[data-flash="true"] { border-color: var(--duo-butter); box-shadow: 0 0 0 4px var(--duo-butter); animation: snap-flash 320ms ease-out; }
+.snap-tray[data-won="true"] .snap-item[data-flash="false"] { opacity: 0.4; }
+.snap-seat--still .snap-item[data-flash="true"] { animation: none; }
+@keyframes snap-flash { from { transform: scale(0.92); } 60% { transform: scale(1.08); } to { transform: scale(1); } }

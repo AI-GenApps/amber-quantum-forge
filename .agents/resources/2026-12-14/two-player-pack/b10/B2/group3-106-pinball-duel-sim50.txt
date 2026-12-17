@@ -1,0 +1,33 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b10/apps-games/two-player-core
+
+stdout | src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot matches > plays 50 bot-vs-bot matches without an exception, every one ending
+106-pinball-duel L1v1: 17/17 finished, p1 7 p2 9 draws 1, timeouts 0, errors 0, mean 1.0 rounds / 7782 steps
+106-pinball-duel L2v2: 17/17 finished, p1 7 p2 8 draws 2, timeouts 0, errors 0, mean 1.0 rounds / 10223 steps
+106-pinball-duel L3v3: 16/16 finished, p1 2 p2 8 draws 6, timeouts 0, errors 0, mean 1.0 rounds / 10339 steps
+
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot legality > level 1 only submits flips the rules accept
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot legality > level 2 only submits flips the rules accept
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot legality > level 3 only submits flips the rules accept
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot legality > sends the same actions for either seat, with its own seat named
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot behaviour > does nothing once the match is decided or while the ball waits
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot behaviour > flips the flipper on the ball's side and lets go within the hold limit
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot behaviour > misses an approach when its lapse comes up
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot behaviour > forgets a half-made plan on reset
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot behaviour > reads the newest reading that is old enough
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot behaviour > never reacts faster than eight steps and gets quicker with the level
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot planning > finds when a ball reaches the flipper row, and when it never does
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot planning > picks the flipper on the ball's side
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot planning > rebuilds the table from a view with the rival's fingers up
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot planning > offers more plans to the harder levels
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot planning > scores a save above a drain, and a drain through the middle as lost
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot planning > builds flip actions for seat 1's frame
+ ✓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot matches > plays 50 bot-vs-bot matches without an exception, every one ending 24924ms
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot matches > plays the hard bot against the easy one and keeps every match legal
+ ↓ src/games/106-pinball-duel/bot.test.ts > 106 Pinball Duel bot matches > replays the same match from the same seed
+
+ Test Files  1 passed (1)
+      Tests  1 passed | 18 skipped (19)
+   Start at  06:07:01
+   Duration  25.13s (tests 100%)
+

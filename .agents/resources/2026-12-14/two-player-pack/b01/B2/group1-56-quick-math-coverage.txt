@@ -1,0 +1,80 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b01/apps-games/two-player-core
+      Coverage enabled with v8
+
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: metadata and setup > exports the id, kind, a single first-to-10 round and the catalog metadata 5ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: metadata and setup > opens question 1 for both seats 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: metadata and setup > shows both seats the same expression and options, and never the true answer 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: answering > scores the seat that taps the right answer 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: answering > gives the rival the point when the answer is wrong 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: answering > closes the question on the first answer: the second answer is illegal, ties go to the first 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: answering > does not change the state it was given 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: illegal input > rejects option -1 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: illegal input > rejects option 3 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: illegal input > rejects option 7 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: illegal input > rejects option 1.5 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: illegal input > rejects option NaN 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: illegal input > rejects option Infinity 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: illegal input > accepts option 0 from either seat 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: illegal input > accepts option 1 from either seat 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: illegal input > accepts option 2 from either seat 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: illegal input > rejects malformed actions 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: illegal input > rejects answers while the result shows and after the match is decided 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: the clock > drops a question nobody answers in 8 seconds with no points 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: the clock > shows the result for 0.8 s, then opens the next question 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: the clock > counts the steps played 0ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: the clock > deals the same questions for the same seed, whoever answers 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: winning > is not decided at 9 points 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: winning > goes to the first seat to 10 points 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: winning > counts a rival's wrong answer toward the winner 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: winning > stops the clock once decided 1ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: the question cap > ends a match nobody answers as a draw after 40 questions 7ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: the question cap > gives the cap to the leader on points 5ms
+ ✓ src/games/56-quick-math/rules.test.ts > 56 quick math: the question cap > gives the cap to seat 1 when seat 1 leads 4ms
+ ✓ src/games/56-quick-math/questions.test.ts > 56 quick math: questions > solves the three operators 3ms
+ ✓ src/games/56-quick-math/questions.test.ts > 56 quick math: questions > uses only + and - with operands 1 to 20 before question 5, never a negative result 34ms
+ ✓ src/games/56-quick-math/questions.test.ts > 56 quick math: questions > brings in multiplication with factors 2 to 12 from question 5 on, and never shows * 8ms
+ ✓ src/games/56-quick-math/questions.test.ts > 56 quick math: questions > gives three distinct positive options, the true answer once, wrong ones within 10 33ms
+ ✓ src/games/56-quick-math/questions.test.ts > 56 quick math: questions > sometimes offers a neighbouring table value as a product distractor 8ms
+ ✓ src/games/56-quick-math/questions.test.ts > 56 quick math: questions > finds distractors even when the answer is 1 0ms
+ ✓ src/games/56-quick-math/questions.test.ts > 56 quick math: questions > is deterministic for the same seed 0ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > is exported on the core 2ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > level 1 only submits answers the rules accept 26ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > level 2 only submits answers the rules accept 8ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > level 3 only submits answers the rules accept 5ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > level 1 never answers faster than the reaction floor 16ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > level 2 never answers faster than the reaction floor 11ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > level 3 never answers faster than the reaction floor 7ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > level 1 is right about as often as scripted 69ms
+ ✓ src/games/56-quick-math/sim.test.ts > 56 quick math: bot against bot > plays 50 matches at medium against medium with no error and no timeout 166ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > level 2 is right about as often as scripted 43ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > level 3 is right about as often as scripted 28ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > solves faster at higher levels 67ms
+ ✓ src/games/56-quick-math/sim.test.ts > 56 quick math: bot against bot > plays 50 matches of level 1 against level 2 239ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > lapses without answering at the easy level but never at the hard level 91ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > takes about 0.4 s longer on a product question 57ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > answers each question once, then waits for the next one 1ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > starts fresh after reset, even on the same question number 0ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > reads only the public view: the answer comes from the expression and options 0ms
+ ✓ src/games/56-quick-math/bot.test.ts > 56 quick math: bot > is deterministic for the same seed 1ms
+ ✓ src/games/56-quick-math/sim.test.ts > 56 quick math: bot against bot > plays 50 matches of level 3 against level 2 145ms
+ ✓ src/games/56-quick-math/sim.test.ts > 56 quick math: bot against bot > lets the hard bot beat the easy bot nearly every match, from either seat 143ms
+ ✓ src/games/56-quick-math/sim.test.ts > 56 quick math: bot against bot > replays the same match from the same seed 26ms
+ ✓ src/games/56-quick-math/sim.test.ts > 56 quick math: a match through the runner > is a single round ended by the first seat to 10 points, and a rematch re-deals 2ms
+ ✓ src/games/56-quick-math/sim.test.ts > 56 quick math: a match through the runner > gives the same log for the same seed and inputs 6ms
+
+ Test Files  4 passed (4)
+      Tests  60 passed (60)
+   Start at  11:51:18
+   Duration  1.01s (tests 78%, import 12%, transform 7%, worker 3%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+No files with missing coverage.
+4 files fully covered.
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 122/122 )
+Branches     : 100% ( 74/74 )
+Functions    : 100% ( 23/23 )
+Lines        : 100% ( 110/110 )
+================================================================================

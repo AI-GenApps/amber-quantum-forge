@@ -1,0 +1,27 @@
+/* Dots and Boxes: deep ink slab, round teal dots, coral and blue strokes, owner tint and glyph. */
+.dab { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
+.dab--waiting .dab-board { opacity: 0.66; }
+.dab-board { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
+.dab__status { position: absolute; left: 0; right: 0; margin: 0; padding: 0 14px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; line-height: 1; }
+.dab__say { color: var(--wg-color-text-muted, #a9abcb); }
+.dab__say[data-active="true"] { color: var(--duo-paper, #f4f1fa); font-weight: 700; }
+.dab__score { display: flex; gap: 12px; font-variant-numeric: tabular-nums; }
+.dab__tally { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+.dab__chip { width: 13px; height: 13px; border-radius: 50%; background: var(--duo-red, #ff6b57); }
+.dab__tally--p2 .dab__chip { background: var(--duo-blue, #4f9dff); }
+.dab-slab { fill: #0d0f22; stroke: #2e3463; stroke-width: 3; }
+.dab-track { stroke: #3b4380; stroke-linecap: round; stroke-dasharray: 0.1 9; }
+.dab-line { stroke-linecap: round; }
+.dab-line--fresh { animation: dab-draw 240ms ease-out; }
+.dab-preview { stroke-linecap: round; opacity: 0.62; pointer-events: none; }
+.dab-dot { fill: #2ec4b6; stroke: #0b2b32; stroke-width: 2; pointer-events: none; }
+.dab-notch { fill: var(--duo-butter, #ffd166); fill-opacity: 0.9; pointer-events: none; }
+.dab-claim { animation: dab-claim 380ms ease-out; transform-box: fill-box; transform-origin: center; }
+.dab__lines { position: absolute; inset: 0; pointer-events: none; }
+.dab__pick { position: absolute; padding: 0; border: 0; background: transparent; pointer-events: none; }
+.dab__pick:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: -2px; border-radius: 10px; }
+@keyframes dab-draw { from { stroke-opacity: 0.2; stroke-width: 2px; } to { stroke-opacity: 1; } }
+@keyframes dab-claim { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .dab-line--fresh, .dab-claim { animation: none; }
+}

@@ -1,0 +1,26 @@
+/* Spike Flap: a pale sky with soft clouds, violet spikes on a ceiling and a floor, round birds in the seat colours. */
+.spk { position: absolute; inset: 0; overflow: hidden; background: #8fd0f4; --spk-own: var(--duo-red, #ff6b57); }
+.spk--p2 { --spk-own: var(--duo-blue, #4f9dff); }
+.spk__sky { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.spk-cloud ellipse { fill: #fff; opacity: 0.8; }
+.spk-spikes { fill: #6f4fd0; }
+.spk-edge { fill: none; stroke: #b9a6f7; stroke-width: 2.5; stroke-linejoin: round; }
+.spk-glow { fill: none; stroke: #ff6b57; stroke-width: 4; stroke-linejoin: round; }
+.spk-mark { stroke: #ff6b57; stroke-width: 2; stroke-dasharray: 6 8; }
+.spk-shadow { fill: rgba(20, 22, 43, 0.22); }
+.spk-body { fill: var(--spk-own); stroke: #14162b; stroke-width: 2.5; }
+.spk-belly { fill: #fff3e6; opacity: 0.85; }
+.spk-beak { fill: #ffd166; stroke: #14162b; stroke-width: 2; stroke-linejoin: round; }
+.spk-eye { fill: #fff; stroke: #14162b; stroke-width: 1.5; }
+.spk-pupil { fill: #14162b; }
+.spk-cross { fill: none; stroke: #14162b; stroke-width: 2.2; stroke-linecap: round; }
+.spk-wing { fill: none; stroke: #14162b; stroke-width: 3; stroke-linecap: round; }
+.spk-bird--out .spk-body { opacity: 0.8; }
+.spk-feathers ellipse { fill: var(--spk-own); stroke: #14162b; stroke-width: 1; }
+.spk__hud { position: absolute; right: 12px; top: 50%; width: 36%; transform: translateY(-50%); text-align: right; color: #14162b; pointer-events: none; }
+.spk__hud p { margin: 0; }
+.spk__score { font-family: var(--wg-font-display); font-size: 2.6rem; font-weight: 800; line-height: 1; color: var(--spk-own); text-shadow: 0 0 0 #14162b, 1px 1px 0 #fff; }
+.spk__rival { font-size: 1.4rem; font-weight: 700; color: #3a3d6b; }
+.spk__time { font-family: var(--wg-font-display); font-size: 1rem; font-weight: 700; margin-top: 2px; }
+.spk__label { font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.03em; margin-top: 6px; }
+.spk--won .spk__label { color: #1c7a55; }

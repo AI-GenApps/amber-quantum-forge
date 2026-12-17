@@ -185,6 +185,7 @@ test("full matrix lists Flutter games in apps and web games in web_apps", () => 
     "merge_trails",
     "element_forge",
     "crowd_cannon",
+    "two_player",
   ]);
 });
 

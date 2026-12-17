@@ -1,0 +1,39 @@
+/* Beach Ball: bright lagoon, diagonal glints, wavy coral and blue end strips, a six-panel ball, otter pups on ring floats, lawn with round bushes. */
+.bb { position: absolute; inset: 0; overflow: hidden; background: #56b46a; touch-action: none; }
+.bb__pool, .bb__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.bb-lawn { fill: #5fbf72; }
+.bb-bush { fill: #3f9a58; stroke: #2c7a43; stroke-width: 0.5; }
+.bb-bush--dark { fill: #2c7a43; stroke: none; opacity: 0.55; }
+.bb-bush__shine { fill: #8ad89a; opacity: 0.7; }
+.bb-water { fill: #3cc7e8; }
+.bb-glint { fill: none; stroke: #bff3ff; stroke-width: 0.9; stroke-linecap: round; opacity: 0.6; }
+.bb-strip__wave { fill: none; stroke: #fff3df; stroke-width: 1.4; stroke-linecap: round; }
+.bb-strip__line { stroke: #fff3df; stroke-width: 0.8; stroke-dasharray: 3 2; opacity: 0.8; }
+.bb-mid { stroke: #e9fbff; stroke-width: 0.6; stroke-dasharray: 2 3; opacity: 0.55; }
+.bb-edge { fill: none; stroke: #fff3df; stroke-width: 1.4; }
+.bb-ball__shadow { fill: #0b5a74; opacity: 0.32; }
+.bb-ball__panel { stroke: #fff3df; stroke-width: 0.25; }
+.bb-ball__rim { fill: none; stroke: #14162b; stroke-width: 0.6; }
+.bb-ball__cap { fill: #fff3df; stroke: #14162b; stroke-width: 0.3; }
+.bb-ball__shine { fill: rgba(255, 255, 255, 0.75); }
+.bb-ripple { fill: none; stroke: #f4ffff; stroke-width: 0.8; }
+.bb-splash__drop { fill: #f4ffff; stroke: #7fdcf2; stroke-width: 0.3; }
+.bb-dashring { fill: none; stroke: #fff3df; stroke-width: 1.1; stroke-linecap: round; }
+.bb-float { stroke: #fff3df; stroke-width: 0.8; }
+.bb-float__shadow { fill: #0b5a74; opacity: 0.3; }
+.bb-float__band { fill: #fff3df; opacity: 0.85; }
+.bb-float__hole { fill: #3cc7e8; stroke: #fff3df; stroke-width: 0.5; }
+.bb-otter { fill: #9a6b43; stroke: #5d3d22; stroke-width: 0.4; }
+.bb-otter__ear { fill: #7d5333; }
+.bb-otter__snout { fill: #f1d9b6; }
+.bb-otter__nose { fill: #14162b; }
+.bb-otter__eye { fill: #14162b; }
+.bb-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.55); stroke-width: 3; }
+.bb-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.9; }
+.bb__hud { position: absolute; left: 12px; right: 12px; top: 30px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.bb__pips { display: inline-flex; gap: 4px; }
+.bb__pip { display: block; width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); box-shadow: inset 0 0 0 2px rgba(20, 22, 43, 0.35); }
+.bb__pip--on { background: #fff3df; }
+.bb__clock { margin: 0; padding: 1px 9px; border-radius: 999px; font-family: var(--wg-font-display); font-weight: 800; font-size: 0.8rem; background: rgba(20, 22, 43, 0.5); color: #f4f1fa; }
+.bb__caption { position: absolute; left: 0; right: 0; bottom: 30px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; color: #fff; text-shadow: 0 1px 0 rgba(11, 90, 116, 0.9), 0 0 6px rgba(11, 90, 116, 0.7); pointer-events: none; }
+.bb__caption--warn { color: #fff3df; }

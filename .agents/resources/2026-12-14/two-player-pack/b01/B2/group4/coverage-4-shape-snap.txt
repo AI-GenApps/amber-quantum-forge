@@ -1,0 +1,8 @@
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+4-shape-snap/bot.ts                      lines 100% branches 93.33% funcs 100%
+4-shape-snap/deal.ts                     lines 94.73% branches 75% funcs 100%
+4-shape-snap/index.ts                    lines 100% branches 100% funcs 100%
+4-shape-snap/items.ts                    lines 100% branches 100% funcs 100%
+4-shape-snap/state.ts                    lines 100% branches 100% funcs 100%
+FOLDER lines 99.04% 103/104

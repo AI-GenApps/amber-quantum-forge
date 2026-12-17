@@ -1,0 +1,9 @@
+36-pool-8 L1v1: 50/50 finished, p1 21 p2 26 draws 3, timeouts 0, errors 0, mean 1.0 rounds / 19382 steps
+36-pool-8 L2v2: 50/50 finished, p1 24 p2 26 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 10515 steps
+36-pool-8 L3v3: 50/50 finished, p1 23 p2 27 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 7667 steps
+62-rag-kick L1v1: 50/50 finished, p1 15 p2 27 draws 8, timeouts 0, errors 0, mean 4.4 rounds / 3595 steps
+62-rag-kick L2v2: 50/50 finished, p1 28 p2 20 draws 2, timeouts 0, errors 0, mean 4.5 rounds / 2161 steps
+62-rag-kick L3v3: 50/50 finished, p1 21 p2 29 draws 0, timeouts 0, errors 0, mean 4.5 rounds / 2040 steps
+39-circuit-cars L1v1: 50/50 finished, p1 33 p2 17 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4312 steps
+39-circuit-cars L2v2: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3585 steps
+39-circuit-cars L3v3: 50/50 finished, p1 42 p2 8 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3350 steps

@@ -1,0 +1,40 @@
+## vitest (59 hammer-strike, 82 spike-flap)
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b05/apps-games/two-player
+
+ ✓ src/games/82-spike-flap/view.test.tsx > Spike Flap view: sky maths > fills the seat height and widens the sky with the seat 2ms
+ ✓ src/games/82-spike-flap/view.test.tsx > Spike Flap view: sky maths > finds the telegraph from the core's own depth curve and only inside its window 0ms
+ ✓ src/games/82-spike-flap/view.test.tsx > Spike Flap view: sky maths > draws spike tips at the collision depth 0ms
+ ✓ src/games/82-spike-flap/view.test.tsx > Spike Flap view: vs Friend > draws a sky, a bird and two spike strips in each seat, the top seat in its turned face 433ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: dial maths > reads the same score off the scale as the core gives for a needle angle 2ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: dial maths > puts the needle tip straight above the pivot at 0 degrees and to the right at +60 0ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: dial maths > warms the bands toward the centre line and draws 20 closed wedges 0ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: dial maths > swings the mallet from raised to the pivot box, at once when motion is reduced 0ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: dial maths > scales the stage to fit a seat and centres it 0ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: dial maths > rings the bell only on request 5ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: vs Friend > draws a scale and a needle in each seat, the top seat in its turned face 467ms
+ ✓ src/games/82-spike-flap/view.test.tsx > Spike Flap view: vs Friend > lifts the bird of the seat that flapped and leaves the other falling 505ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: vs Friend > stops the needle where the seat tapped, shows its hit, and keeps the rival's hidden 518ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: vs Friend > ignores a second tap in the same swing, and a second finger 503ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: vs Friend > shows both hits once both seats struck, adds the totals, then starts swing 2 494ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: vs Friend > fires an unstruck needle by itself after four seconds 456ms
+ ✓ src/games/82-spike-flap/view.test.tsx > Spike Flap view: vs Friend > ignores a second finger while the first is down, then reads the next tap 525ms
+ ✓ src/games/82-spike-flap/view.test.tsx > Spike Flap view: vs Friend > puts a bird out on the floor spikes and gives the round to the one still flying 1338ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: vs Bot > leaves the top seat to the bot, which strikes through the core without showing its hit 484ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: vs Bot > lets the player strike against the bot 464ms
+ ✓ src/games/59-hammer-strike/view.test.tsx > Hammer Strike view: reduced motion > still plays and drops the mallet at once 480ms
+ ✓ src/games/82-spike-flap/view.test.tsx > Spike Flap view: vs Bot > leaves the top seat to the bot, which flaps through the core 849ms
+ ✓ src/games/82-spike-flap/view.test.tsx > Spike Flap view: vs Bot > lets the player flap against the bot 494ms
+ ✓ src/games/82-spike-flap/view.test.tsx > Spike Flap view: reduced motion > still plays, with a still sky and a still wing 486ms
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  22:19:32
+   Duration  5.15s (tests 89%, transform 5%, environment 4%, import 1%)
+
+
+## tsc --noEmit
+(clean on rerun; the first run tripped on another agent's transient file)
+
+## biome
+Checked 10 files, no fixes applied.

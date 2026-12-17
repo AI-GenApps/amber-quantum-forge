@@ -1,0 +1,28 @@
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b07/apps-games/two-player-core
+      Coverage enabled with v8
+ Test Files  13 passed (13)
+      Tests  148 passed (148)
+   Start at  00:45:50
+   Duration  127.21s (tests 98%, transform 1%, import 1%)
+ % Coverage report from v8
+-----------------|---------|----------|---------|---------|-------------------
+File             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------|---------|----------|---------|---------|-------------------
+All files        |    99.2 |     94.7 |   99.32 |   99.69 |                   
+ bot-plan.ts     |     100 |    86.66 |     100 |     100 | 25-44             
+ bot-side.ts     |     100 |     87.5 |     100 |     100 | 42                
+ bot-top.ts      |     100 |    85.71 |     100 |     100 | 58-59             
+ bot.ts          |     100 |    97.14 |     100 |     100 | 134               
+ fixtures.ts     |   93.61 |    83.33 |   94.44 |   97.29 | 100,203           
+ flight.ts       |     100 |    96.66 |     100 |     100 | 86                
+ scoring.ts      |     100 |    97.05 |     100 |     100 | 16                
+ side-physics.ts |     100 |       95 |     100 |     100 | 63-66             
+ top-course.ts   |     100 |    95.45 |     100 |     100 | 84                
+ top-physics.ts  |     100 |    89.28 |     100 |     100 | 59-60,88          
+-----------------|---------|----------|---------|---------|-------------------
+=============================== Coverage summary ===============================
+Statements   : 99.2% ( 745/751 )
+Branches     : 94.7% ( 411/434 )
+Functions    : 99.32% ( 148/149 )
+Lines        : 99.69% ( 662/664 )
+================================================================================

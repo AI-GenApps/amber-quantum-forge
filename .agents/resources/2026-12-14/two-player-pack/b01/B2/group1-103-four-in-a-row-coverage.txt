@@ -1,0 +1,79 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b01/apps-games/two-player-core
+      Coverage enabled with v8
+
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: metadata and setup > exports the id, kind and catalog metadata 2ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: metadata and setup > starts with an empty 7 by 6 grid and the first seat to move 1ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: metadata and setup > has no hidden data: the view is the state plus the seat 1ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: dropping discs > lands a disc on the lowest empty cell and hands the turn over 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: dropping discs > does not change the state it was given 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: dropping discs > refuses a full column 1ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: illegal input > rejects column -1 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: illegal input > rejects column 7 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: illegal input > rejects column 99 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: illegal input > rejects column 2.5 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: illegal input > rejects column NaN 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: illegal input > rejects column Infinity 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: illegal input > rejects malformed actions 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: illegal input > rejects the seat that is not on turn 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: illegal input > accepts nothing once the round is decided 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: illegal input > reports whether a drop would win only for a column that exists and has room 1ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: winning > wins vertically 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: winning > wins horizontally for the second seat when it moves first 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: winning > wins horizontally 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: winning > wins on a rising diagonal 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: winning > wins on a falling diagonal 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: winning > keeps every connected disc when a drop joins a run longer than four 0ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: draw > ends in a draw with no winner when the grid fills with no line 1ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: draw > is not a draw one disc earlier 1ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: a match through the runner > scores nothing for a drawn round, uses up the round, and draws the match after three 6ms
+ ✓ src/games/103-four-in-a-row/rules.test.ts > 103 four in a row: a match through the runner > alternates the seat that drops first between rounds 0ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: bot legality > level 1 only picks open columns, mid-game and near a full grid 12ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: bot legality > level 2 only picks open columns, mid-game and near a full grid 63ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: bot legality > level 3 only picks open columns, mid-game and near a full grid 646ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: bot legality > plays the only open column when there is one 2ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: bot legality > throws a clear message when asked on a full grid 1ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: bot tactics > takes an immediate win at the easy and hard levels 2ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: bot tactics > hard and medium block an immediate loss 92ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: bot tactics > easy blocks about six times in ten and otherwise plays any open column 15ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: bot tactics > easy plays a random column about three times in ten when nothing is pending 116ms
+ ✓ src/games/103-four-in-a-row/sim.test.ts > 103 four in a row: bot against bot > plays 50 matches of easy against easy with no error and no timeout 1428ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: bot tactics > hard prefers the centre on an empty grid 1421ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: bot tactics > searches deeper at higher levels 0ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: determinism and evaluation > level 1 gives the same pick for the same position and seed 2ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: determinism and evaluation > level 2 gives the same pick for the same position and seed 26ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: determinism and evaluation > level 3 gives the same pick for the same position and seed 576ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: determinism and evaluation > covers every run of four exactly once: 69 lines 1ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: determinism and evaluation > scores zero on an empty grid, is symmetric and stays far below a win 0ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: determinism and evaluation > likes centre discs and open threes 0ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: determinism and evaluation > orders the search centre first 1ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: search > scores a winning drop as a win and a forced loss below zero 2ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: search > stops deepening when the node budget runs out and keeps the finished depth 222ms
+ ✓ src/games/103-four-in-a-row/bot.test.ts > 103 four in a row: search > scores a full grid as a draw and skips full columns 1ms
+ ✓ src/games/103-four-in-a-row/sim.test.ts > 103 four in a row: bot against bot > plays 50 matches of medium against easy, and medium wins most 11410ms
+ ✓ src/games/103-four-in-a-row/sim.test.ts > 103 four in a row: bot against bot > plays 50 matches of easy against medium, and medium wins most 10456ms
+ ✓ src/games/103-four-in-a-row/sim.test.ts > 103 four in a row: bot against bot > plays medium against medium to the end 3550ms
+ ✓ src/games/103-four-in-a-row/sim.test.ts > 103 four in a row: bot against bot > plays hard against easy from both seats to the end, and hard wins every match 18148ms
+ ✓ src/games/103-four-in-a-row/sim.test.ts > 103 four in a row: bot against bot > plays hard against medium and against hard to the end 25407ms
+ ✓ src/games/103-four-in-a-row/sim.test.ts > 103 four in a row: bot against bot > replays the same match from the same seed 1291ms
+
+ Test Files  3 passed (3)
+      Tests  54 passed (54)
+   Start at  11:51:20
+   Duration  72.02s (tests 99%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------|---------|----------|---------|---------|-------------------
+File         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------|---------|----------|---------|---------|-------------------
+All files    |     100 |    93.85 |     100 |     100 |                   
+ evaluate.ts |     100 |     92.3 |     100 |     100 | 46-47             
+ search.ts   |     100 |    89.36 |     100 |     100 | 52-71,118,135     
+-------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 223/223 )
+Branches     : 93.85% ( 107/114 )
+Functions    : 100% ( 34/34 )
+Lines        : 100% ( 178/178 )
+================================================================================

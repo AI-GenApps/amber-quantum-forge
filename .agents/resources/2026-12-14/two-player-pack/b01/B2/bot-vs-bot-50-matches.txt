@@ -1,0 +1,6 @@
+25-cannon-duel L1v1: 50/50 finished, p1 22 p2 22 draws 6, timeouts 0, errors 0, mean 4.2 rounds / 7992 steps
+67-snakes-ladders L1v1: 50/50 finished, p1 25 p2 25 draws 0, timeouts 0, errors 0, mean 2.6 rounds / 6352 steps
+25-cannon-duel L2v2: 50/50 finished, p1 27 p2 23 draws 0, timeouts 0, errors 0, mean 4.3 rounds / 4709 steps
+67-snakes-ladders L2v2: 50/50 finished, p1 25 p2 25 draws 0, timeouts 0, errors 0, mean 2.6 rounds / 4362 steps
+25-cannon-duel L3v3: 50/50 finished, p1 23 p2 27 draws 0, timeouts 0, errors 0, mean 4.1 rounds / 3086 steps
+67-snakes-ladders L3v3: 50/50 finished, p1 25 p2 25 draws 0, timeouts 0, errors 0, mean 2.6 rounds / 2771 steps

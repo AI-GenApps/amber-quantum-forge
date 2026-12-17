@@ -1,0 +1,527 @@
+$ bun run --filter '@web-games/*' build
+@web-games/arcade-contract build: Exited with code 0
+@web-games/cloud-observatory-core build: Exited with code 0
+@web-games/tide-tiles-core build: Exited with code 0
+@web-games/solitaire-core build: Exited with code 0
+@web-games/element-forge-core build: Exited with code 0
+@web-games/drop-fuse-core build: Exited with code 0
+@web-games/dress-rehearsal-core build: Exited with code 0
+@web-games/lantern-loops-core build: Exited with code 0
+@web-games/hex-hive-core build: Exited with code 0
+@web-games/lost-parcel-desk-core build: Exited with code 0
+@web-games/floodplain-dispatch-core build: Exited with code 0
+@web-games/chess-core build: Exited with code 0
+@web-games/merge-trails-core build: Exited with code 0
+@web-games/the-last-window-core build: Exited with code 0
+@web-games/kit build: Exited with code 0
+@web-games/chess-engine build: (!) Your Vite config uses features that are unsupported by `configLoader: 'native'`, which is planned to become the default in a future major version of Vite:
+@web-games/chess-engine build:   - `__dirname` (vite.config.ts:14:24). Use `import.meta.dirname` instead
+@web-games/chess-engine build: Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.
+@web-games/chess-engine build: vite v8.3.4 building client environment for production...
+@web-games/chess-engine build: transforming...
+@web-games/cloud-observatory build: vite v8.3.4 building client environment for production...
+@web-games/cloud-observatory build: transforming...
+@web-games/lantern-loops build: vite v8.3.4 building client environment for production...
+@web-games/floodplain-dispatch build: vite v8.3.4 building client environment for production...
+@web-games/the-last-window build: vite v8.3.4 building client environment for production...
+@web-games/floodplain-dispatch build: transforming...
+@web-games/lantern-loops build: transforming...
+@web-games/dress-rehearsal build: vite v8.3.4 building client environment for production...
+@web-games/solitaire build: vite v8.3.4 building client environment for production...
+@web-games/lost-parcel-desk build: vite v8.3.4 building client environment for production...
+@web-games/the-last-window build: transforming...
+@web-games/dress-rehearsal build: transforming...
+@web-games/lost-parcel-desk build: transforming...
+@web-games/solitaire build: transforming...
+@web-games/chess-engine build: ✓ 79 modules transformed.
+@web-games/floodplain-dispatch build: ✓ 192 modules transformed.
+@web-games/cloud-observatory build: ✓ 168 modules transformed.
+@web-games/lost-parcel-desk build: ✓ 218 modules transformed.
+@web-games/dress-rehearsal build: ✓ 195 modules transformed.
+@web-games/lantern-loops build: ✓ 200 modules transformed.
+@web-games/the-last-window build: ✓ 227 modules transformed.
+@web-games/chess-engine build: rendering chunks...
+@web-games/cloud-observatory build: rendering chunks...
+@web-games/floodplain-dispatch build: rendering chunks...
+@web-games/arcade-online build: Exited with code 0
+@web-games/chess-engine build: computing gzip size...
+@web-games/floodplain-dispatch build: computing gzip size...
+@web-games/floodplain-dispatch build: dist/index.html                   1.11 kB │ gzip:  0.55 kB
+@web-games/floodplain-dispatch build: dist/assets/index-Bs43KD3-.css    9.48 kB │ gzip:  2.37 kB
+@web-games/floodplain-dispatch build: dist/assets/web-DLsqU-K2.js       0.36 kB │ gzip:  0.24 kB
+@web-games/floodplain-dispatch build: dist/assets/web-CiZgBLa1.js       0.84 kB │ gzip:  0.40 kB
+@web-games/floodplain-dispatch build: dist/assets/web-7XnY3QhM.js       0.89 kB │ gzip:  0.45 kB
+@web-games/floodplain-dispatch build: dist/assets/web-Y0s8TbB0.js       1.05 kB │ gzip:  0.34 kB
+@web-games/floodplain-dispatch build: dist/assets/web-CxfMG9Xt.js       1.19 kB │ gzip:  0.54 kB
+@web-games/floodplain-dispatch build: dist/assets/index-Dg2KNopy.js   239.78 kB │ gzip: 78.55 kB
+@web-games/floodplain-dispatch build: 
+@web-games/floodplain-dispatch build: ✓ built in 3.33s
+@web-games/floodplain-dispatch build: Exited with code 0
+@web-games/chess-engine build: dist/worker.js                  0.09 kB │ gzip:  0.10 kB
+@web-games/chess-engine build: dist/index.js                   0.27 kB │ gzip:  0.21 kB
+@web-games/chess-engine build: dist/worker-scope-j9s9EfSx.js  73.30 kB │ gzip: 21.74 kB
+@web-games/chess-engine build: 
+@web-games/chess-engine build: ✓ built in 3.57s
+@web-games/chess-engine build: Exited with code 0
+@web-games/lost-parcel-desk build: rendering chunks...
+@web-games/cloud-observatory build: computing gzip size...
+@web-games/cloud-observatory build: dist/index.html                  0.69 kB │ gzip:  0.42 kB
+@web-games/cloud-observatory build: dist/assets/web-yzulOBu7.js      0.36 kB │ gzip:  0.24 kB
+@web-games/cloud-observatory build: dist/assets/web-CxYir3Nn.js      0.84 kB │ gzip:  0.40 kB
+@web-games/cloud-observatory build: dist/assets/web-D7PSzNQv.js      0.89 kB │ gzip:  0.45 kB
+@web-games/cloud-observatory build: dist/assets/web-D56vL72W.js      1.05 kB │ gzip:  0.34 kB
+@web-games/cloud-observatory build: dist/assets/web-gQujh5Jt.js      1.19 kB │ gzip:  0.54 kB
+@web-games/cloud-observatory build: dist/assets/index-DZiQqnES.js  191.86 kB │ gzip: 62.35 kB
+@web-games/cloud-observatory build: 
+@web-games/cloud-observatory build: ✓ built in 3.73s
+@web-games/dress-rehearsal build: rendering chunks...
+@web-games/cloud-observatory build: Exited with code 0
+@web-games/the-last-window build: rendering chunks...
+@web-games/merge-trails build: vite v8.3.4 building client environment for production...
+@web-games/tide-tiles build: vite v8.3.4 building client environment for production...
+@web-games/merge-trails build: transforming...
+@web-games/element-forge build: vite v8.3.4 building client environment for production...
+@web-games/drop-fuse build: vite v8.3.4 building client environment for production...
+@web-games/lantern-loops build: rendering chunks...
+@web-games/the-last-window build: computing gzip size...
+@web-games/the-last-window build: dist/index.html                   1.00 kB │ gzip:  0.53 kB
+@web-games/the-last-window build: dist/assets/index-BT-Mnrh6.css   15.25 kB │ gzip:  3.59 kB
+@web-games/the-last-window build: dist/assets/web-BocLN6al.js       0.36 kB │ gzip:  0.24 kB
+@web-games/the-last-window build: dist/assets/web-wbnEKiYV.js       0.84 kB │ gzip:  0.40 kB
+@web-games/the-last-window build: dist/assets/web-CBMN_nid.js       0.89 kB │ gzip:  0.45 kB
+@web-games/the-last-window build: dist/assets/web-CleHVJ0r.js       1.05 kB │ gzip:  0.34 kB
+@web-games/the-last-window build: dist/assets/web-C8CkbvAH.js       1.19 kB │ gzip:  0.54 kB
+@web-games/the-last-window build: dist/assets/index-t155cs5B.js   266.23 kB │ gzip: 87.40 kB
+@web-games/the-last-window build: 
+@web-games/the-last-window build: ✓ built in 3.87s
+@web-games/hex-hive build: vite v8.3.4 building client environment for production...
+@web-games/dress-rehearsal build: computing gzip size...
+@web-games/the-last-window build: Exited with code 0
+@web-games/hex-hive build: transforming...
+@web-games/tide-tiles build: transforming...
+@web-games/element-forge build: transforming...
+@web-games/drop-fuse build: transforming...
+@web-games/lantern-loops build: computing gzip size...
+@web-games/chess build: vite v8.3.4 building client environment for production...
+@web-games/dress-rehearsal build: dist/index.html                   1.00 kB │ gzip:  0.52 kB
+@web-games/dress-rehearsal build: dist/assets/index-BnMKbxze.css   16.49 kB │ gzip:  3.51 kB
+@web-games/dress-rehearsal build: dist/assets/web-PR4Ls1cx.js       0.36 kB │ gzip:  0.24 kB
+@web-games/dress-rehearsal build: dist/assets/web-lHU_LWto.js       0.84 kB │ gzip:  0.40 kB
+@web-games/dress-rehearsal build: dist/assets/web-CElYq0tZ.js       0.89 kB │ gzip:  0.45 kB
+@web-games/dress-rehearsal build: dist/assets/web-WLJLL_qe.js       1.05 kB │ gzip:  0.34 kB
+@web-games/dress-rehearsal build: dist/assets/web-Bl2AU7PL.js       1.19 kB │ gzip:  0.54 kB
+@web-games/dress-rehearsal build: dist/assets/index-BUypn6RG.js   220.95 kB │ gzip: 71.43 kB
+@web-games/dress-rehearsal build: 
+@web-games/dress-rehearsal build: ✓ built in 3.99s
+@web-games/solitaire build: ✓ 226 modules transformed.
+@web-games/lantern-loops build: dist/index.html                              0.91 kB │ gzip:  0.48 kB
+@web-games/lantern-loops build: dist/assets/daily-medallion-BMLTjVeS.webp   10.82 kB
+@web-games/lantern-loops build: dist/assets/backdrop-bridge-DuRdXgcD.webp   17.44 kB
+@web-games/lantern-loops build: dist/assets/backdrop-harbor-Cikq2mDl.webp   18.67 kB
+@web-games/lantern-loops build: dist/assets/backdrop-sky-dVq8uS1e.webp      25.47 kB
+@web-games/lantern-loops build: dist/assets/key-art-CSf__wny.webp           34.76 kB
+@web-games/lantern-loops build: dist/assets/backdrop-garden-6TYR58YU.webp   39.44 kB
+@web-games/lantern-loops build: dist/assets/web-BiSKhgf5.js                  0.36 kB │ gzip:  0.24 kB
+@web-games/lantern-loops build: dist/assets/web-CAFy2irj.js                  0.84 kB │ gzip:  0.40 kB
+@web-games/lantern-loops build: dist/assets/web-D4hKlgAZ.js                  0.89 kB │ gzip:  0.45 kB
+@web-games/lantern-loops build: dist/assets/web-BWJpRG2k.js                  1.05 kB │ gzip:  0.34 kB
+@web-games/lantern-loops build: dist/assets/web-D8AmcFcT.js                  1.19 kB │ gzip:  0.54 kB
+@web-games/lantern-loops build: dist/assets/index-B5dwrzRw.js              247.38 kB │ gzip: 86.56 kB
+@web-games/lantern-loops build: 
+@web-games/lantern-loops build: ✓ built in 4.25s
+@web-games/dress-rehearsal build: Exited with code 0
+@web-games/lantern-loops build: Exited with code 0
+@web-games/lost-parcel-desk build: computing gzip size...
+@web-games/lost-parcel-desk build: dist/index.html                   0.99 kB │ gzip:  0.53 kB
+@web-games/lost-parcel-desk build: dist/assets/index-CE4hH0k-.css   17.10 kB │ gzip:  4.15 kB
+@web-games/lost-parcel-desk build: dist/assets/web-P03zgTfR.js       0.36 kB │ gzip:  0.24 kB
+@web-games/lost-parcel-desk build: dist/assets/web-DyIKb5BS.js       0.84 kB │ gzip:  0.40 kB
+@web-games/lost-parcel-desk build: dist/assets/web-B0_HKtc0.js       0.89 kB │ gzip:  0.46 kB
+@web-games/lost-parcel-desk build: dist/assets/web-FqXA1z-S.js       1.05 kB │ gzip:  0.34 kB
+@web-games/lost-parcel-desk build: dist/assets/web-D2aMc6iP.js       1.19 kB │ gzip:  0.54 kB
+@web-games/lost-parcel-desk build: dist/assets/index-GnQ8QI9V.js   218.66 kB │ gzip: 74.75 kB
+@web-games/lost-parcel-desk build: 
+@web-games/lost-parcel-desk build: ✓ built in 3.91s
+@web-games/chess build: transforming...
+@web-games/lost-parcel-desk build: Exited with code 0
+@web-games/merge-trails build: ✓ 211 modules transformed.
+@web-games/solitaire build: rendering chunks...
+@web-games/hex-hive build: ✓ 202 modules transformed.
+@web-games/element-forge build: ✓ 192 modules transformed.
+@web-games/tide-tiles build: ✓ 203 modules transformed.
+@web-games/solitaire build: computing gzip size...
+@web-games/solitaire build: dist/index.html                                 0.75 kB │ gzip:  0.45 kB
+@web-games/solitaire build: dist/assets/stuck.worker-Cnq65dG5.js           14.30 kB
+@web-games/solitaire build: dist/assets/back-moth-wing-D-QYSfgO.webp       28.62 kB
+@web-games/solitaire build: dist/assets/icon-foreground-C7hOHjq_.webp      29.31 kB
+@web-games/solitaire build: dist/assets/table-plum-velvet-odcHo_Wa.webp    30.27 kB
+@web-games/solitaire build: dist/assets/daily-medallion-BW4wPCe2.webp      31.79 kB
+@web-games/solitaire build: dist/assets/tile-freecell-DwIWGATO.webp        33.59 kB
+@web-games/solitaire build: dist/assets/back-constellation-CHYIwPKg.webp   40.73 kB
+@web-games/solitaire build: dist/assets/tile-klondike-DoiF23ZS.webp        44.98 kB
+@web-games/solitaire build: dist/assets/back-brass-lattice-oWIphOSO.webp   47.11 kB
+@web-games/solitaire build: dist/assets/tile-spider-ymqeHkTi.webp          48.66 kB
+@web-games/solitaire build: dist/assets/table-slate-linen-DBhqr8H6.webp    52.65 kB
+@web-games/solitaire build: dist/assets/back-tidepool-D2CYZP_K.webp        55.96 kB
+@web-games/solitaire build: dist/assets/table-lamplit-teal-BFekUc_y.webp   59.00 kB
+@web-games/solitaire build: dist/assets/key-art-C8RWdA3b.webp             132.60 kB
+@web-games/solitaire build: dist/assets/index-Dzf0f9rZ.css                 20.99 kB │ gzip:  5.16 kB
+@web-games/solitaire build: dist/assets/web-CGPYpZFN.js                     0.36 kB │ gzip:  0.25 kB
+@web-games/solitaire build: dist/assets/index.esm-VEg071BK.js               0.69 kB │ gzip:  0.38 kB
+@web-games/solitaire build: dist/assets/web-qQSM7AjT.js                     0.84 kB │ gzip:  0.40 kB
+@web-games/solitaire build: dist/assets/web-DrT325f9.js                     0.89 kB │ gzip:  0.45 kB
+@web-games/solitaire build: dist/assets/esm-Bkj-JhaJ.js                     0.96 kB │ gzip:  0.56 kB
+@web-games/solitaire build: dist/assets/web-4OdLKqwU.js                     1.05 kB │ gzip:  0.35 kB
+@web-games/solitaire build: dist/assets/web-g0CJ6KbM.js                     1.19 kB │ gzip:  0.54 kB
+@web-games/solitaire build: dist/assets/web-D8PoFIEs.js                    14.53 kB │ gzip:  3.07 kB
+@web-games/solitaire build: dist/assets/index.esm-DdmYeR2y.js              30.22 kB │ gzip:  9.77 kB
+@web-games/solitaire build: dist/assets/index.esm-2ezi4l-T.js             125.23 kB │ gzip: 35.60 kB
+@web-games/solitaire build: dist/assets/index-Dbfg3I0Y.js                 215.60 kB │ gzip: 75.58 kB
+@web-games/solitaire build: 
+@web-games/solitaire build: [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by src/online/net/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+@web-games/solitaire build: 
+@web-games/solitaire build: ✓ built in 5.40s
+@web-games/drop-fuse build: ✓ 196 modules transformed.
+@web-games/solitaire build: Exited with code 0
+@web-games/tide-tiles build: rendering chunks...
+@web-games/hex-hive build: rendering chunks...
+@web-games/drop-fuse build: rendering chunks...
+@web-games/hex-hive build: computing gzip size...
+@web-games/hex-hive build: dist/index.html                              0.77 kB │ gzip:  0.46 kB
+@web-games/hex-hive build: dist/assets/app-icon-COeaXr-O.webp           4.19 kB
+@web-games/hex-hive build: dist/assets/tile-1-DGOeCTnl.webp             7.88 kB
+@web-games/hex-hive build: dist/assets/tile-2-QGbrkHsa.webp             8.19 kB
+@web-games/hex-hive build: dist/assets/tile-9-B8a3XVcq.webp             8.21 kB
+@web-games/hex-hive build: dist/assets/tile-3-BYn46-7K.webp             8.26 kB
+@web-games/hex-hive build: dist/assets/tile-12-DVrbegPC.webp            8.28 kB
+@web-games/hex-hive build: dist/assets/tile-11-DSAVxm5I.webp            8.28 kB
+@web-games/hex-hive build: dist/assets/tile-13-C0puQVcr.webp            8.41 kB
+@web-games/hex-hive build: dist/assets/tile-4-CiscvIUc.webp             8.41 kB
+@web-games/hex-hive build: dist/assets/tile-8-8fMHvNo4.webp             8.58 kB
+@web-games/hex-hive build: dist/assets/tile-6-BTNIMEpc.webp             8.61 kB
+@web-games/hex-hive build: dist/assets/tile-7-CqnU0wfE.webp             8.69 kB
+@web-games/hex-hive build: dist/assets/tile-5-DKeaUfTl.webp             8.78 kB
+@web-games/hex-hive build: dist/assets/tile-10-KJLEv9Va.webp            9.02 kB
+@web-games/hex-hive build: dist/assets/tile-14-CTEcNqWQ.webp            9.71 kB
+@web-games/hex-hive build: dist/assets/daily-medallion-CqjPzGjN.webp   38.08 kB
+@web-games/hex-hive build: dist/assets/board-backdrop-WNNCycq8.webp    42.22 kB
+@web-games/hex-hive build: dist/assets/key-art-CwKMMRbv.webp           60.89 kB
+@web-games/hex-hive build: dist/assets/web-C2g0Qf-c.js                  0.36 kB │ gzip:  0.24 kB
+@web-games/hex-hive build: dist/assets/index.esm-VEg071BK.js            0.69 kB │ gzip:  0.38 kB
+@web-games/hex-hive build: dist/assets/web-xFAFRRmQ.js                  0.84 kB │ gzip:  0.40 kB
+@web-games/hex-hive build: dist/assets/web-CQzQtPmA.js                  0.89 kB │ gzip:  0.45 kB
+@web-games/hex-hive build: dist/assets/esm-BSbnQIUw.js                  0.93 kB │ gzip:  0.54 kB
+@web-games/hex-hive build: dist/assets/web-gdYxns81.js                  1.05 kB │ gzip:  0.34 kB
+@web-games/hex-hive build: dist/assets/web-D0YAxZ_Y.js                  1.19 kB │ gzip:  0.54 kB
+@web-games/hex-hive build: dist/assets/web-Bou2nTA3.js                 14.53 kB │ gzip:  3.07 kB
+@web-games/hex-hive build: dist/assets/index.esm-DdmYeR2y.js           30.22 kB │ gzip:  9.77 kB
+@web-games/hex-hive build: dist/assets/index.esm-2ezi4l-T.js          125.23 kB │ gzip: 35.60 kB
+@web-games/hex-hive build: dist/assets/index-Bhp-xAVT.js              151.52 kB │ gzip: 51.03 kB
+@web-games/hex-hive build: 
+@web-games/hex-hive build: [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by ../arcade-online/src/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+@web-games/hex-hive build: 
+@web-games/hex-hive build: ✓ built in 3.24s
+@web-games/tide-tiles build: computing gzip size...
+@web-games/hex-hive build: Exited with code 0
+@web-games/element-forge build: rendering chunks...
+@web-games/tide-tiles build: dist/index.html                              0.74 kB │ gzip:  0.45 kB
+@web-games/tide-tiles build: dist/assets/tile-1-BOCsp2i_.webp             5.30 kB
+@web-games/tide-tiles build: dist/assets/tile-2-CpVH9MyV.webp             5.99 kB
+@web-games/tide-tiles build: dist/assets/tile-3-DHfhAQZs.webp             6.39 kB
+@web-games/tide-tiles build: dist/assets/tile-4-BXYRFv2B.webp             6.71 kB
+@web-games/tide-tiles build: dist/assets/backdrop-C4L1qGk5.webp           7.14 kB
+@web-games/tide-tiles build: dist/assets/tile-5-ssHN283F.webp             7.66 kB
+@web-games/tide-tiles build: dist/assets/daily-medallion-DvugWtku.webp    8.33 kB
+@web-games/tide-tiles build: dist/assets/tile-15-BpUcsU8V.webp            8.58 kB
+@web-games/tide-tiles build: dist/assets/tile-12--qrQIoRz.webp            8.71 kB
+@web-games/tide-tiles build: dist/assets/tile-8-LYQ4KYDi.webp             8.88 kB
+@web-games/tide-tiles build: dist/assets/tile-7-lMnuVQkr.webp             9.01 kB
+@web-games/tide-tiles build: dist/assets/tile-11-CuUK7XK9.webp            9.10 kB
+@web-games/tide-tiles build: dist/assets/tile-6-QuL1lTeH.webp             9.14 kB
+@web-games/tide-tiles build: dist/assets/tile-9-BNHI2Z8q.webp             9.18 kB
+@web-games/tide-tiles build: dist/assets/tile-14-Jtey7miR.webp            9.55 kB
+@web-games/tide-tiles build: dist/assets/tile-10-uP_NfVFq.webp            9.68 kB
+@web-games/tide-tiles build: dist/assets/tile-13-1wSRSFqX.webp           10.13 kB
+@web-games/tide-tiles build: dist/assets/key-art-BTtewy17.webp           30.26 kB
+@web-games/tide-tiles build: dist/assets/web-DvS8tUcg.js                  0.36 kB │ gzip:  0.25 kB
+@web-games/tide-tiles build: dist/assets/index.esm-VEg071BK.js            0.69 kB │ gzip:  0.38 kB
+@web-games/tide-tiles build: dist/assets/web-RufL0A68.js                  0.84 kB │ gzip:  0.40 kB
+@web-games/tide-tiles build: dist/assets/web-DCSGRSVZ.js                  0.89 kB │ gzip:  0.45 kB
+@web-games/tide-tiles build: dist/assets/esm-CIhZzEer.js                  0.93 kB │ gzip:  0.54 kB
+@web-games/tide-tiles build: dist/assets/web-Bk0fncst.js                  1.05 kB │ gzip:  0.35 kB
+@web-games/tide-tiles build: dist/assets/web-EGxG3b4z.js                  1.19 kB │ gzip:  0.54 kB
+@web-games/tide-tiles build: dist/assets/web-Cl7lAyUm.js                 14.53 kB │ gzip:  3.07 kB
+@web-games/tide-tiles build: dist/assets/index.esm-DdmYeR2y.js           30.22 kB │ gzip:  9.77 kB
+@web-games/tide-tiles build: dist/assets/index.esm-2ezi4l-T.js          125.23 kB │ gzip: 35.60 kB
+@web-games/tide-tiles build: dist/assets/index-Dxw4kNYk.js              169.38 kB │ gzip: 55.90 kB
+@web-games/tide-tiles build: 
+@web-games/tide-tiles build: [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by ../arcade-online/src/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+@web-games/tide-tiles build: 
+@web-games/tide-tiles build: ✓ built in 3.51s
+@web-games/merge-trails build: rendering chunks...
+@web-games/drop-fuse build: computing gzip size...
+@web-games/tide-tiles build: Exited with code 0
+@web-games/drop-fuse build: dist/index.html                              0.69 kB │ gzip:  0.42 kB
+@web-games/drop-fuse build: dist/assets/icon-D0p_lcO6.webp               4.10 kB
+@web-games/drop-fuse build: dist/assets/backdrop-CPfpE9Om.webp          20.03 kB
+@web-games/drop-fuse build: dist/assets/key-art-DftqyRLu.webp           43.29 kB
+@web-games/drop-fuse build: dist/assets/daily-medallion-Bscb3KkF.webp   45.68 kB
+@web-games/drop-fuse build: dist/assets/web-DWGFmZRE.js                  0.36 kB │ gzip:  0.24 kB
+@web-games/drop-fuse build: dist/assets/index.esm-VEg071BK.js            0.69 kB │ gzip:  0.38 kB
+@web-games/drop-fuse build: dist/assets/web-Bws5ZG1a.js                  0.84 kB │ gzip:  0.40 kB
+@web-games/drop-fuse build: dist/assets/web-BEePIB_R.js                  0.89 kB │ gzip:  0.45 kB
+@web-games/drop-fuse build: dist/assets/esm-B7EkBp41.js                  0.93 kB │ gzip:  0.54 kB
+@web-games/drop-fuse build: dist/assets/web-B5ugwYsf.js                  1.05 kB │ gzip:  0.34 kB
+@web-games/drop-fuse build: dist/assets/web-ONhRJVTk.js                  1.19 kB │ gzip:  0.54 kB
+@web-games/drop-fuse build: dist/assets/web-LxcE5RcN.js                 14.53 kB │ gzip:  3.07 kB
+@web-games/drop-fuse build: dist/assets/index.esm-DdmYeR2y.js           30.22 kB │ gzip:  9.77 kB
+@web-games/drop-fuse build: dist/assets/index.esm-2ezi4l-T.js          125.23 kB │ gzip: 35.60 kB
+@web-games/drop-fuse build: dist/assets/index-DCDnPnlS.js              160.92 kB │ gzip: 53.67 kB
+@web-games/drop-fuse build: 
+@web-games/drop-fuse build: [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by ../arcade-online/src/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+@web-games/drop-fuse build: 
+@web-games/drop-fuse build: ✓ built in 3.68s
+@web-games/drop-fuse build: Exited with code 0
+@web-games/element-forge build: computing gzip size...
+@web-games/element-forge build: dist/index.html                               0.79 kB │ gzip:  0.47 kB
+@web-games/element-forge build: dist/assets/tile-prism-k-irczeW.webp          9.74 kB
+@web-games/element-forge build: dist/assets/tile-catalyst-D8gqxFzG.webp       9.80 kB
+@web-games/element-forge build: dist/assets/tile-moonstone-BdZlqMkS.webp     10.17 kB
+@web-games/element-forge build: dist/assets/tile-crystal-BenA9H2F.webp       10.56 kB
+@web-games/element-forge build: dist/assets/tile-glass-BRTXL3Cg.webp         11.01 kB
+@web-games/element-forge build: dist/assets/tile-sunstone-CgIczdOz.webp      11.36 kB
+@web-games/element-forge build: dist/assets/tile-pebble-bh3YzNBD.webp        11.46 kB
+@web-games/element-forge build: dist/assets/tile-lens-_Z6L_o5m.webp          11.85 kB
+@web-games/element-forge build: dist/assets/tile-starglass-CtKvmXSe.webp     12.81 kB
+@web-games/element-forge build: dist/assets/tile-sapphire-DAzSKsOC.webp      13.48 kB
+@web-games/element-forge build: dist/assets/tile-sand-DZjdSFXA.webp          14.08 kB
+@web-games/element-forge build: dist/assets/tile-forge-heart-1rkPZ5ys.webp   15.61 kB
+@web-games/element-forge build: dist/assets/board-backdrop-ySBg0Bi0.webp     15.64 kB
+@web-games/element-forge build: dist/assets/tile-geode-DroAYO7R.webp         17.63 kB
+@web-games/element-forge build: dist/assets/daily-medallion-Vz8oMuho.webp    54.00 kB
+@web-games/element-forge build: dist/assets/key-art-DmGzNbzF.webp            72.78 kB
+@web-games/element-forge build: dist/assets/web-CdkblV51.js                   0.36 kB │ gzip:  0.24 kB
+@web-games/element-forge build: dist/assets/index.esm-VEg071BK.js             0.69 kB │ gzip:  0.38 kB
+@web-games/element-forge build: dist/assets/web-3LL4dG0O.js                   0.84 kB │ gzip:  0.40 kB
+@web-games/element-forge build: dist/assets/web-DdC6n3Kc.js                   0.89 kB │ gzip:  0.45 kB
+@web-games/element-forge build: dist/assets/esm-BG657sBn.js                   0.93 kB │ gzip:  0.54 kB
+@web-games/element-forge build: dist/assets/web-DFJ_dnyV.js                   1.05 kB │ gzip:  0.34 kB
+@web-games/element-forge build: dist/assets/web-B25uH1qu.js                   1.19 kB │ gzip:  0.54 kB
+@web-games/element-forge build: dist/assets/web-BKiSx72D.js                  14.53 kB │ gzip:  3.07 kB
+@web-games/element-forge build: dist/assets/index.esm-DdmYeR2y.js            30.22 kB │ gzip:  9.77 kB
+@web-games/element-forge build: dist/assets/index.esm-2ezi4l-T.js           125.23 kB │ gzip: 35.60 kB
+@web-games/element-forge build: dist/assets/index-CatzHGhS.js               155.51 kB │ gzip: 51.52 kB
+@web-games/element-forge build: 
+@web-games/element-forge build: [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by ../arcade-online/src/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+@web-games/element-forge build: 
+@web-games/element-forge build: ✓ built in 3.73s
+@web-games/merge-trails build: computing gzip size...
+@web-games/element-forge build: Exited with code 0
+@web-games/merge-trails build: dist/index.html                              0.77 kB │ gzip:  0.45 kB
+@web-games/merge-trails build: dist/assets/tile-8-DCb_ZOxt.webp             4.77 kB
+@web-games/merge-trails build: dist/assets/tile-9-CMpRwdtg.webp             4.85 kB
+@web-games/merge-trails build: dist/assets/tile-12-C1-5jWrK.webp            4.85 kB
+@web-games/merge-trails build: dist/assets/tile-11-C5uhWIR8.webp            4.88 kB
+@web-games/merge-trails build: dist/assets/tile-10-DyOSIlOA.webp            4.90 kB
+@web-games/merge-trails build: dist/assets/tile-6-BSg4ryxx.webp             4.94 kB
+@web-games/merge-trails build: dist/assets/tile-7-jtnvv51M.webp             4.98 kB
+@web-games/merge-trails build: dist/assets/tile-5-M0B2TAGD.webp             4.99 kB
+@web-games/merge-trails build: dist/assets/tile-4-H7HO9fUT.webp             5.88 kB
+@web-games/merge-trails build: dist/assets/tile-1-CtacMPZ9.webp             6.13 kB
+@web-games/merge-trails build: dist/assets/tile-2-DX3GR6V6.webp             6.28 kB
+@web-games/merge-trails build: dist/assets/tile-3-Ch7eQAIL.webp             6.45 kB
+@web-games/merge-trails build: dist/assets/tile-key-4XbS61Sw.webp           8.00 kB
+@web-games/merge-trails build: dist/assets/cell-lock-FE6Zur2z.webp         10.17 kB
+@web-games/merge-trails build: dist/assets/cell-stone-D7Jsz5eB.webp        10.95 kB
+@web-games/merge-trails build: dist/assets/daily-medallion-C5qK4EuO.webp   12.39 kB
+@web-games/merge-trails build: dist/assets/cell-ice-Cnc-PYUx.webp          13.20 kB
+@web-games/merge-trails build: dist/assets/board-backdrop-BO7NIefT.webp    24.54 kB
+@web-games/merge-trails build: dist/assets/key-art-9OiJjUpJ.webp           26.92 kB
+@web-games/merge-trails build: dist/assets/index-COJSuILZ.css               0.06 kB │ gzip:  0.07 kB
+@web-games/merge-trails build: dist/assets/web-xJrQ4PaZ.js                  0.36 kB │ gzip:  0.25 kB
+@web-games/merge-trails build: dist/assets/index.esm-VEg071BK.js            0.69 kB │ gzip:  0.38 kB
+@web-games/merge-trails build: dist/assets/web-DKamQEmO.js                  0.84 kB │ gzip:  0.40 kB
+@web-games/merge-trails build: dist/assets/web-BDv3taOD.js                  0.89 kB │ gzip:  0.45 kB
+@web-games/merge-trails build: dist/assets/esm-lu6W-xVh.js                  0.96 kB │ gzip:  0.56 kB
+@web-games/merge-trails build: dist/assets/web-D4oR2ChQ.js                  1.05 kB │ gzip:  0.34 kB
+@web-games/merge-trails build: dist/assets/web-CaTSwyLS.js                  1.19 kB │ gzip:  0.54 kB
+@web-games/merge-trails build: dist/assets/web-BN23_g34.js                 14.53 kB │ gzip:  3.07 kB
+@web-games/merge-trails build: dist/assets/index.esm-DdmYeR2y.js           30.22 kB │ gzip:  9.77 kB
+@web-games/merge-trails build: dist/assets/index.esm-2ezi4l-T.js          125.23 kB │ gzip: 35.60 kB
+@web-games/merge-trails build: dist/assets/index-Drp_CYMN.js              157.91 kB │ gzip: 53.62 kB
+@web-games/merge-trails build: 
+@web-games/merge-trails build: [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by ../arcade-online/src/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ../../node_modules/.bun/@capacitor+app@8.1.2+9cf34ba37901b220/node_modules/@capacitor/app/dist/esm/index.js, ..., dynamic import will not move module into another chunk.
+@web-games/merge-trails build: 
+@web-games/merge-trails build: ✓ built in 3.92s
+@web-games/merge-trails build: Exited with code 0
+@web-games/chess build: ✓ 409 modules transformed.
+@web-games/chess build: rendering chunks...
+@web-games/chess build: computing gzip size...
+@web-games/chess build: dist/index.html                                  0.74 kB │ gzip:   0.44 kB
+@web-games/chess build: dist/assets/daily-medallion-CWsWgAsw.webp       14.34 kB
+@web-games/chess build: dist/assets/backdrop-tournament-Cr79NlFH.webp   19.37 kB
+@web-games/chess build: dist/assets/backdrop-studio-CX-huQvA.webp       20.86 kB
+@web-games/chess build: dist/assets/backdrop-library-DnRqHvq_.webp      24.52 kB
+@web-games/chess build: dist/assets/backdrop-parlor-CS3uSiEw.webp       30.20 kB
+@web-games/chess build: dist/assets/portrait-tactician-CzhK-wwG.webp    37.87 kB
+@web-games/chess build: dist/assets/portrait-club-CLYdeVdP.webp         41.60 kB
+@web-games/chess build: dist/assets/portrait-master-GlkFIxg5.webp       50.99 kB
+@web-games/chess build: dist/assets/portrait-novice-BTGwGJll.webp       51.03 kB
+@web-games/chess build: dist/assets/worker-i0YlQG7p.js                  53.85 kB
+@web-games/chess build: dist/assets/portrait-candidate-BP6Wpflw.webp    60.19 kB
+@web-games/chess build: dist/assets/key-art-BFs5abN6.webp               71.09 kB
+@web-games/chess build: dist/assets/index-C6a7mUb6.css                   7.17 kB │ gzip:   1.96 kB
+@web-games/chess build: dist/assets/web-OWCFrzKh.js                      0.36 kB │ gzip:   0.24 kB
+@web-games/chess build: dist/assets/index.esm-VEg071BK.js                0.69 kB │ gzip:   0.38 kB
+@web-games/chess build: dist/assets/web-BMSwodge.js                      0.84 kB │ gzip:   0.40 kB
+@web-games/chess build: dist/assets/web-V0uoMaxc.js                      0.89 kB │ gzip:   0.45 kB
+@web-games/chess build: dist/assets/esm-CLfbmUiA.js                      0.96 kB │ gzip:   0.56 kB
+@web-games/chess build: dist/assets/web-BItg6XoX.js                      1.05 kB │ gzip:   0.34 kB
+@web-games/chess build: dist/assets/web-Dr5MFvyx.js                      1.19 kB │ gzip:   0.54 kB
+@web-games/chess build: dist/assets/web-CBPB78dB.js                     14.53 kB │ gzip:   3.07 kB
+@web-games/chess build: dist/assets/index.esm-DdmYeR2y.js               30.22 kB │ gzip:   9.77 kB
+@web-games/chess build: dist/assets/index.esm-2ezi4l-T.js              125.23 kB │ gzip:  35.60 kB
+@web-games/chess build: dist/assets/index-CrInLUxo.js                  496.81 kB │ gzip: 155.79 kB
+@web-games/chess build: 
+@web-games/chess build: [33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by src/online/net/firebase-identity.ts but also statically imported by src/native/appIcon.ts, ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ..., dynamic import will not move module into another chunk.
+@web-games/chess build: 
+@web-games/chess build: ✓ built in 4.89s
+@web-games/chess build: Exited with code 0
+@web-games/two-player-core build: Exited with code 0
+@web-games/two-player build: vite v8.3.4 building client environment for production...
+@web-games/two-player build: transforming...
+@web-games/two-player build: ✓ 809 modules transformed.
+@web-games/two-player build: rendering chunks...
+@web-games/two-player build: computing gzip size...
+@web-games/two-player build: dist/index.html                                   1.52 kB │ gzip:  0.63 kB
+@web-games/two-player build: dist/assets/69-wheelie-Cc_z0tLP.css               0.52 kB │ gzip:  0.30 kB
+@web-games/two-player build: dist/assets/73-air-hockey-DVVNwuQV.css            0.58 kB │ gzip:  0.33 kB
+@web-games/two-player build: dist/assets/grid-Cd7dU_5w.css                     0.99 kB │ gzip:  0.43 kB
+@web-games/two-player build: dist/assets/93-stampede-tJkYbaRt.css              1.04 kB │ gzip:  0.50 kB
+@web-games/two-player build: dist/assets/80-cheese-dash-h1_nd7pH.css           1.23 kB │ gzip:  0.60 kB
+@web-games/two-player build: dist/assets/35-pair-flip-DOWxpH1I.css             1.31 kB │ gzip:  0.65 kB
+@web-games/two-player build: dist/assets/47-gem-snatch-CR9666fe.css            1.35 kB │ gzip:  0.56 kB
+@web-games/two-player build: dist/assets/43-mole-pop-B1WvhWhD.css              1.37 kB │ gzip:  0.58 kB
+@web-games/two-player build: dist/assets/33-tic-tac-toe-tF26oZZ7.css           1.39 kB │ gzip:  0.57 kB
+@web-games/two-player build: dist/assets/82-spike-flap-7oAF-a6o.css            1.64 kB │ gzip:  0.62 kB
+@web-games/two-player build: dist/assets/110-fruit-slash-D65-rfNu.css          1.66 kB │ gzip:  0.69 kB
+@web-games/two-player build: dist/assets/84-dots-and-boxes-Bli-KWvJ.css        1.85 kB │ gzip:  0.80 kB
+@web-games/two-player build: dist/assets/55-bubble-nim-CwjvRvb6.css            1.86 kB │ gzip:  0.81 kB
+@web-games/two-player build: dist/assets/105-cash-grab-av02Ca_0.css            1.87 kB │ gzip:  0.74 kB
+@web-games/two-player build: dist/assets/1-card-chase-CCdGIxmy.css             1.94 kB │ gzip:  0.80 kB
+@web-games/two-player build: dist/assets/103-four-in-a-row-DWPlSXHq.css        1.96 kB │ gzip:  0.82 kB
+@web-games/two-player build: dist/assets/4-shape-snap-DjrJA8pN.css             2.07 kB │ gzip:  0.73 kB
+@web-games/two-player build: dist/assets/card-4GmR0kJx.css                     2.08 kB │ gzip:  0.73 kB
+@web-games/two-player build: dist/assets/91-road-dodge-C3NkLhFV.css            2.15 kB │ gzip:  0.78 kB
+@web-games/two-player build: dist/assets/64-dot-bloom-eQ4IsCUy.css             2.18 kB │ gzip:  0.90 kB
+@web-games/two-player build: dist/assets/72-sumo-tap-BRRKYFj3.css              2.19 kB │ gzip:  0.77 kB
+@web-games/two-player build: dist/assets/31-tug-of-war-BJxBLUBv.css            2.19 kB │ gzip:  0.78 kB
+@web-games/two-player build: dist/assets/76-splat-race-DrGw-1WZ.css            2.24 kB │ gzip:  0.83 kB
+@web-games/two-player build: dist/assets/42-sushi-snatch-C30CBRvI.css          2.28 kB │ gzip:  0.72 kB
+@web-games/two-player build: dist/assets/58-mancala-CqedGcaY.css               2.30 kB │ gzip:  0.87 kB
+@web-games/two-player build: dist/assets/61-block-hop-D3ZKbWNo.css             2.34 kB │ gzip:  0.82 kB
+@web-games/two-player build: dist/assets/90-reversi-CK_pjyJH.css               2.42 kB │ gzip:  0.91 kB
+@web-games/two-player build: dist/assets/77-reel-race-B8VYY_RN.css             2.44 kB │ gzip:  0.82 kB
+@web-games/two-player build: dist/assets/34-palm-slap-BdZMvJu_.css             2.45 kB │ gzip:  0.89 kB
+@web-games/two-player build: dist/assets/74-chess-9dc3Pq91.css                 2.48 kB │ gzip:  0.97 kB
+@web-games/two-player build: dist/assets/45-checkers-CerDA3UG.css              2.48 kB │ gzip:  0.96 kB
+@web-games/two-player build: dist/assets/70-gobble-gators-CdGet7Ce.css         2.60 kB │ gzip:  0.81 kB
+@web-games/two-player build: dist/assets/67-snakes-ladders-DWX1gcNn.css        2.72 kB │ gzip:  1.01 kB
+@web-games/two-player build: dist/assets/9-super-tic-tac-toe-DBLBlhZq.css      2.74 kB │ gzip:  1.01 kB
+@web-games/two-player build: dist/assets/7-tri-match-IRO805lj.css              2.76 kB │ gzip:  1.00 kB
+@web-games/two-player build: dist/assets/13-common-symbol-CzcO-Yb0.css         2.85 kB │ gzip:  1.02 kB
+@web-games/two-player build: dist/assets/87-hoop-flap-uAwg6wMD.css             2.94 kB │ gzip:  0.98 kB
+@web-games/two-player build: dist/assets/83-hot-potato-gRhGvb5j.css            2.97 kB │ gzip:  0.93 kB
+@web-games/two-player build: dist/assets/26-backgammon-a1xjLpuL.css            3.00 kB │ gzip:  1.08 kB
+@web-games/two-player build: dist/assets/59-hammer-strike-E6ezBjPi.css         3.10 kB │ gzip:  0.93 kB
+@web-games/two-player build: dist/assets/25-cannon-duel-CitHy9Xi.css           3.14 kB │ gzip:  1.17 kB
+@web-games/two-player build: dist/assets/92-shut-the-box-B1qsUQKm.css          3.18 kB │ gzip:  1.15 kB
+@web-games/two-player build: dist/assets/56-quick-math-BqyYIj_q.css            3.28 kB │ gzip:  1.15 kB
+@web-games/two-player build: dist/assets/37-rock-paper-scissors-PfUgLely.css   3.31 kB │ gzip:  1.01 kB
+@web-games/two-player build: dist/assets/6-wall-dash-Bt8h07kl.css              3.65 kB │ gzip:  1.26 kB
+@web-games/two-player build: dist/assets/81-topping-memory-DSBgg-Ui.css        4.04 kB │ gzip:  1.40 kB
+@web-games/two-player build: dist/assets/57-timber-tap-B6XyAakV.css            4.14 kB │ gzip:  1.35 kB
+@web-games/two-player build: dist/assets/10-dice-sheet-CO55Y-rT.css            4.58 kB │ gzip:  1.46 kB
+@web-games/two-player build: dist/assets/2-mystery-faces-DbLqoHpi.css          4.75 kB │ gzip:  1.42 kB
+@web-games/two-player build: dist/assets/96-fleet-hunt-DOBENert.css            4.98 kB │ gzip:  1.47 kB
+@web-games/two-player build: dist/assets/97-animal-quiz-CsJUhHDo.css           6.33 kB │ gzip:  1.69 kB
+@web-games/two-player build: dist/assets/index-BMeiR8f9.css                   11.25 kB │ gzip:  2.66 kB
+@web-games/two-player build: dist/assets/module-DOc6skV4.js                    0.02 kB │ gzip:  0.04 kB
+@web-games/two-player build: dist/assets/seats-D2qEF8Fd.js                     0.06 kB │ gzip:  0.07 kB
+@web-games/two-player build: dist/assets/10-dice-sheet-BoJCBJyV.js             0.16 kB │ gzip:  0.15 kB
+@web-games/two-player build: dist/assets/scheduler-DTrJbz3G.js                 0.17 kB │ gzip:  0.14 kB
+@web-games/two-player build: dist/assets/definitions-BdWVgBTV.js               0.18 kB │ gzip:  0.16 kB
+@web-games/two-player build: dist/assets/web-2bB_NIqT.js                       0.36 kB │ gzip:  0.24 kB
+@web-games/two-player build: dist/assets/reactor-DvihEfBc.js                   0.52 kB │ gzip:  0.32 kB
+@web-games/two-player build: dist/assets/deck-D3pVlX7c.js                      0.54 kB │ gzip:  0.32 kB
+@web-games/two-player build: dist/assets/card-CuYT_rlw.js                      0.72 kB │ gzip:  0.47 kB
+@web-games/two-player build: dist/assets/web-BM7xF5pS.js                       0.84 kB │ gzip:  0.40 kB
+@web-games/two-player build: dist/assets/89-dice-sheet-2-BEHwkDTx.js           0.89 kB │ gzip:  0.51 kB
+@web-games/two-player build: dist/assets/web-0Gf_qZUK.js                       0.93 kB │ gzip:  0.47 kB
+@web-games/two-player build: dist/assets/web-0hN_6XBS.js                       1.05 kB │ gzip:  0.34 kB
+@web-games/two-player build: dist/assets/web-L0Bi5kY9.js                       1.19 kB │ gzip:  0.54 kB
+@web-games/two-player build: dist/assets/theme-e_q_XGq4.js                     2.09 kB │ gzip:  0.85 kB
+@web-games/two-player build: dist/assets/card-BShJsVZ8.js                      2.11 kB │ gzip:  1.02 kB
+@web-games/two-player build: dist/assets/input-LnjIKEsE.js                     2.13 kB │ gzip:  1.07 kB
+@web-games/two-player build: dist/assets/grid-Bkf75aV6.js                      2.15 kB │ gzip:  1.15 kB
+@web-games/two-player build: dist/assets/loop-1WUHMeos.js                      3.21 kB │ gzip:  1.55 kB
+@web-games/two-player build: dist/assets/33-tic-tac-toe-C-uz1mNL.js            3.74 kB │ gzip:  1.91 kB
+@web-games/two-player build: dist/assets/31-tug-of-war-FnLtPnDC.js             4.25 kB │ gzip:  1.99 kB
+@web-games/two-player build: dist/assets/deduction-C_eRaIs5.js                 4.28 kB │ gzip:  1.68 kB
+@web-games/two-player build: dist/assets/grid-C1aUjs7d.js                      4.29 kB │ gzip:  1.95 kB
+@web-games/two-player build: dist/assets/SeatOverlay-DiQiL-BY.js               4.38 kB │ gzip:  1.59 kB
+@web-games/two-player build: dist/assets/72-sumo-tap-2fElajKG.js               5.82 kB │ gzip:  2.52 kB
+@web-games/two-player build: dist/assets/src-CSPSxk0Z.js                       6.38 kB │ gzip:  2.73 kB
+@web-games/two-player build: dist/assets/37-rock-paper-scissors-DSETJSTW.js    6.42 kB │ gzip:  2.74 kB
+@web-games/two-player build: dist/assets/56-quick-math-CGJajjPO.js             6.60 kB │ gzip:  2.82 kB
+@web-games/two-player build: dist/assets/55-bubble-nim-DmUdAdaj.js             6.97 kB │ gzip:  3.23 kB
+@web-games/two-player build: dist/assets/4-shape-snap-DCSkUEV3.js              7.16 kB │ gzip:  3.25 kB
+@web-games/two-player build: dist/assets/90-reversi-DX7Aygm8.js                7.64 kB │ gzip:  3.51 kB
+@web-games/two-player build: dist/assets/dist-CMedSjkm.js                      7.74 kB │ gzip:  3.09 kB
+@web-games/two-player build: dist/assets/103-four-in-a-row-omgcg7NS.js         8.19 kB │ gzip:  3.77 kB
+@web-games/two-player build: dist/assets/59-hammer-strike-rGVgBS2c.js          8.53 kB │ gzip:  3.54 kB
+@web-games/two-player build: dist/assets/42-sushi-snatch-yhdg_Zjf.js           8.55 kB │ gzip:  3.64 kB
+@web-games/two-player build: dist/assets/43-mole-pop-CwdJSAzk.js               8.56 kB │ gzip:  3.58 kB
+@web-games/two-player build: dist/assets/70-gobble-gators-CzBfhKDU.js          8.63 kB │ gzip:  3.80 kB
+@web-games/two-player build: dist/assets/58-mancala-TKW-v03y.js                8.72 kB │ gzip:  4.01 kB
+@web-games/two-player build: dist/assets/87-hoop-flap-D-JrZUdP.js              8.75 kB │ gzip:  3.78 kB
+@web-games/two-player build: dist/assets/83-hot-potato-DRgYdJS2.js             8.76 kB │ gzip:  3.63 kB
+@web-games/two-player build: dist/assets/92-shut-the-box-DPsTUlQ5.js           8.86 kB │ gzip:  3.77 kB
+@web-games/two-player build: dist/assets/82-spike-flap-CKcPzdmh.js             8.91 kB │ gzip:  3.97 kB
+@web-games/two-player build: dist/assets/64-dot-bloom-B0gaNLDV.js              9.07 kB │ gzip:  4.02 kB
+@web-games/two-player build: dist/assets/35-pair-flip-C0IcUOSC.js              9.18 kB │ gzip:  3.81 kB
+@web-games/two-player build: dist/assets/67-snakes-ladders-CLoaCX5-.js         9.29 kB │ gzip:  4.13 kB
+@web-games/two-player build: dist/assets/91-road-dodge-DNXdi7af.js             9.38 kB │ gzip:  4.08 kB
+@web-games/two-player build: dist/assets/34-palm-slap-sRlLMikx.js              9.56 kB │ gzip:  3.95 kB
+@web-games/two-player build: dist/assets/7-tri-match-EDybhaQa.js               9.59 kB │ gzip:  4.17 kB
+@web-games/two-player build: dist/assets/47-gem-snatch-DNwjp9bb.js             9.65 kB │ gzip:  3.93 kB
+@web-games/two-player build: dist/assets/57-timber-tap-C5YJNeUH.js             9.73 kB │ gzip:  3.94 kB
+@web-games/two-player build: dist/assets/110-fruit-slash-CzXtdvmk.js           9.84 kB │ gzip:  3.69 kB
+@web-games/two-player build: dist/assets/76-splat-race-BAbT0nma.js             9.85 kB │ gzip:  4.34 kB
+@web-games/two-player build: dist/assets/9-super-tic-tac-toe-g4U4BNA2.js      10.43 kB │ gzip:  4.41 kB
+@web-games/two-player build: dist/assets/45-checkers-DI7k4mHK.js              10.56 kB │ gzip:  4.65 kB
+@web-games/two-player build: dist/assets/69-wheelie-CtN3l6wm.js               10.64 kB │ gzip:  4.35 kB
+@web-games/two-player build: dist/assets/93-stampede-1bNJRFhW.js              10.78 kB │ gzip:  4.52 kB
+@web-games/two-player build: dist/assets/61-block-hop-CqtftI_l.js             10.89 kB │ gzip:  4.46 kB
+@web-games/two-player build: dist/assets/81-topping-memory-BWizjk-H.js        11.44 kB │ gzip:  4.66 kB
+@web-games/two-player build: dist/assets/84-dots-and-boxes-BWXYCdhP.js        11.53 kB │ gzip:  4.85 kB
+@web-games/two-player build: dist/assets/13-common-symbol-CW1uigoN.js         12.01 kB │ gzip:  4.80 kB
+@web-games/two-player build: dist/assets/80-cheese-dash-Cpe-U2tM.js           12.46 kB │ gzip:  5.32 kB
+@web-games/two-player build: dist/assets/77-reel-race-CuQoWIyg.js             13.51 kB │ gzip:  5.59 kB
+@web-games/two-player build: dist/assets/2-mystery-faces-B2JnVHwd.js          13.81 kB │ gzip:  4.72 kB
+@web-games/two-player build: dist/assets/105-cash-grab-B09A7ozl.js            14.05 kB │ gzip:  5.57 kB
+@web-games/two-player build: dist/assets/6-wall-dash-I707ueZ_.js              14.27 kB │ gzip:  6.11 kB
+@web-games/two-player build: dist/assets/10-dice-sheet-CwPSCT8W.js            15.57 kB │ gzip:  6.32 kB
+@web-games/two-player build: dist/assets/25-cannon-duel-CYek7oMq.js           16.57 kB │ gzip:  6.85 kB
+@web-games/two-player build: dist/assets/1-card-chase-CaFiB_pT.js             17.23 kB │ gzip:  6.99 kB
+@web-games/two-player build: dist/assets/26-backgammon-DgM5qcXZ.js            17.66 kB │ gzip:  7.30 kB
+@web-games/two-player build: dist/assets/73-air-hockey-CAIAtdNt.js            17.91 kB │ gzip:  7.38 kB
+@web-games/two-player build: dist/assets/96-fleet-hunt-C7Cyyd4Q.js            20.53 kB │ gzip:  7.87 kB
+@web-games/two-player build: dist/assets/97-animal-quiz-CSSaW5_H.js           28.44 kB │ gzip:  8.70 kB
+@web-games/two-player build: dist/assets/index-D8sNIL6T.js                    35.93 kB │ gzip: 12.99 kB
+@web-games/two-player build: dist/assets/catalog-U3Iswj65.js                  42.58 kB │ gzip: 15.31 kB
+@web-games/two-player build: dist/assets/74-chess-CtW2sgl1.js                 49.82 kB │ gzip: 19.27 kB
+@web-games/two-player build: 
+@web-games/two-player build: ✓ built in 3.46s
+@web-games/two-player build: Exited with code 0
+exit=0

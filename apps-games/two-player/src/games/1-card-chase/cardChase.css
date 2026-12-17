@@ -1,0 +1,30 @@
+/* Card Chase view: white and pale teal squares on a deep violet field, coral and blue pawns. */
+.cc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; }
+.cc-status { margin: 0; min-height: 26px; display: flex; align-items: center; font-family: var(--wg-font-display); font-size: 1rem; color: var(--wg-color-text-muted); text-align: center; }
+.cc-status[data-active="true"] { color: var(--duo-paper); font-weight: 700; }
+.cc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+.cc-board { display: block; touch-action: none; }
+.cc--wait .cc-board { opacity: 0.82; }
+.cc-field { fill: #2a1f5c; stroke: #4a3b94; stroke-width: 0.8; }
+.cc-cell--a { fill: #f4f1fa; }
+.cc-cell--b { fill: #bfe9e4; }
+.cc-lane { stroke: #f4f1fa; stroke-width: 0.3; }
+.cc-tap { cursor: pointer; outline: none; }
+.cc-tap:focus-visible { outline: none; }
+.cc-pawn { transition: transform 420ms cubic-bezier(0.3, 0.7, 0.3, 1); }
+.cc-pawn--ghost { transition: none; }
+.cc-ring { stroke: #ffd166; stroke-width: 0.9; stroke-dasharray: 2.4 1.6; animation: cc-spin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
+.cc-ring--on { stroke-width: 1.4; stroke-dasharray: none; }
+.cc-ring--target { stroke: #ff6b57; }
+.cc-path { stroke: #ffd166; stroke-width: 1.1; stroke-dasharray: 1.2 2; stroke-linecap: round; opacity: 0.9; pointer-events: none; }
+.cc-burst { transform-box: fill-box; transform-origin: center; animation: cc-pulse 500ms ease-in-out infinite alternate; pointer-events: none; }
+.cc-deck--active .cc-bob { animation: cc-nudge 1100ms ease-in-out infinite; }
+.cc-card { display: block; }
+.cc-shown { animation: cc-flip 380ms ease-out; transform-box: fill-box; transform-origin: center; }
+.cc-shown--old { opacity: 0.6; }
+.cc--still .cc-ring, .cc--still .cc-burst, .cc--still .cc-deck--active .cc-bob, .cc--still .cc-shown { animation: none; }
+.cc--still .cc-pawn { transition: none; }
+@keyframes cc-spin { to { transform: rotate(360deg); } }
+@keyframes cc-pulse { from { transform: scale(0.85); } to { transform: scale(1.15); } }
+@keyframes cc-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+@keyframes cc-flip { from { transform: scaleX(0.1); opacity: 0.4; } to { transform: scaleX(1); opacity: 1; } }

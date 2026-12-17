@@ -1,0 +1,40 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b09/apps-games/two-player-core
+      Coverage enabled with v8
+
+
+ Test Files  10 passed (10)
+      Tests  135 passed (135)
+   Start at  04:23:44
+   Duration  143.82s (tests 99%)
+
+ % Coverage report from v8
+------------------|---------|----------|---------|---------|-------------------
+File              | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+------------------|---------|----------|---------|---------|-------------------
+All files         |   99.57 |    94.47 |    99.4 |     100 |                   
+ 102-table-tennis |     100 |     95.1 |     100 |     100 |                   
+  bot.ts          |     100 |    94.73 |     100 |     100 | 84                
+  flight.ts       |     100 |    94.11 |     100 |     100 | 52                
+  rules.ts        |     100 |    94.44 |     100 |     100 | 122,172,185,189   
+  test-helpers.ts |     100 |    88.88 |     100 |     100 | 28                
+ 19-critter-stack |   99.36 |    94.13 |   99.15 |     100 |                   
+  bot.ts          |   97.22 |    90.69 |     100 |     100 | 62-83,89          
+  collide.ts      |     100 |    96.87 |     100 |     100 | 32,90             
+  landing.ts      |   98.91 |    90.62 |   94.44 |     100 | 81,133-136,155    
+  rules.ts        |     100 |    97.87 |     100 |     100 | 163               
+  solver.ts       |    99.3 |    94.59 |     100 |     100 | 145,217           
+  test-helpers.ts |     100 |    91.66 |     100 |     100 | 36                
+------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 99.57% ( 934/938 )
+Branches     : 94.47% ( 393/416 )
+Functions    : 99.4% ( 166/167 )
+Lines        : 100% ( 818/818 )
+================================================================================
+FINISHED
+
+Game 99 (separate run, folder holds metadata + config + re-export of the 19 engine):
+ Tests 7 passed (7); 99-wobble-stack/index.ts: Statements 100% (5/5), Lines 100% (5/5)
+Bot-vs-bot: 50 matches per game through runBotMatches (19: levels 1v1, 2v2, 3v3, 1v3; 99: 2v2, 3v1; 102: 1v1, 2v2, 3v3, 1v3, 2v3), all 50/50 finished, 0 errors, 0 timeouts.

@@ -178,6 +178,28 @@ describe("cloud save sync", () => {
   });
 });
 
+describe("a reset from Settings (#54)", () => {
+  it("keeps the cloud copy and restores it when the reset save is level with the cloud", async () => {
+    // A best tier and no score or game: the same progress number as an empty save.
+    const { test, server } = rig({ bestTier: 6 });
+    const root = await openApp(test, "settings");
+    await flush();
+    const cloud = (): Save => server.player("guest-1").save?.payload as Save;
+    expect(cloud().bestTier).toBe(6);
+    const puts = server.callsTo("PUT", paths.save).length;
+
+    await click(button(root, "Reset progress"));
+    await click(button(root, "Reset"));
+    await flush();
+    expect(test.services.save.get().bestTier).toBe(0);
+    await test.online.resume();
+    await flush();
+    expect(cloud().bestTier).toBe(6);
+    expect(test.services.save.get().bestTier).toBe(6);
+    expect(server.callsTo("PUT", paths.save)).toHaveLength(puts);
+  });
+});
+
 describe("daily board submission and leaderboard", () => {
   it("submits exactly the core's move encoding and the server replays it to the same score", async () => {
     const { test, server } = rig();

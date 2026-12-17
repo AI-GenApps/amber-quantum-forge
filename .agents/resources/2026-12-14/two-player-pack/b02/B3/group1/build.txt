@@ -1,0 +1,1 @@
+vite build of apps-games/two-player: ok (games are registered by B4, so the group 1 views are checked by tsc, biome and vitest here)

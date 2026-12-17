@@ -1,0 +1,36 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b07/apps-games/two-player-core
+      Coverage enabled with v8
+
+ ✓ src/games/11-cup-toss/rules.test.ts (28 tests) 135ms
+ ✓ src/games/11-cup-toss/bot.test.ts (9 tests) 383ms
+   ✓ cup toss: bot (9)
+     ✓ returns only legal swipes at all three levels, over many states and seeds 315ms
+ ✓ src/games/11-cup-toss/sim.test.ts (7 tests) 2476ms
+   ✓ 11 cup toss: bot against bot (7)
+     ✓ plays 50 matches at medium against medium with no error and no timeout 436ms
+     ✓ plays 50 matches of level 1 against level 1 828ms
+     ✓ lets the hard bot beat the easy bot most of the time, from either seat 458ms
+
+ Test Files  3 passed (3)
+      Tests  44 passed (44)
+   Start at  00:21:32
+   Duration  4.24s (tests 72%, transform 16%, import 9%, worker 3%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |    99.6 |     95.2 |     100 |     100 |                   
+ bot.ts            |     100 |    94.11 |     100 |     100 | 70                
+ ...ers.testkit.ts |   97.29 |    77.77 |     100 |     100 | 22,47             
+ layout.ts         |     100 |    77.77 |     100 |     100 | 41-42             
+ toss.ts           |     100 |    97.36 |     100 |     100 | 101               
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 99.6% ( 253/254 )
+Branches     : 95.2% ( 119/125 )
+Functions    : 100% ( 63/63 )
+Lines        : 100% ( 212/212 )
+================================================================================

@@ -1,0 +1,10 @@
+57-timber-tap L1v1: 50/50 finished, p1 32 p2 18 draws 0, timeouts 0, errors 0, mean 4.0 rounds / 2736 steps
+57-timber-tap L2v2: 50/50 finished, p1 19 p2 31 draws 0, timeouts 0, errors 0, mean 4.0 rounds / 2120 steps
+57-timber-tap L3v3: 50/50 finished, p1 25 p2 25 draws 0, timeouts 0, errors 0, mean 4.1 rounds / 1904 steps
+57-timber-tap L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 3.0 rounds / 1430 steps
+57-timber-tap L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 3.0 rounds / 1429 steps
+87-hoop-flap L1v1: 50/50 finished, p1 27 p2 23 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2484 steps
+87-hoop-flap L2v2: 50/50 finished, p1 26 p2 24 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2359 steps
+87-hoop-flap L3v3: 50/50 finished, p1 26 p2 24 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2382 steps
+87-hoop-flap L3v1: 50/50 finished, p1 33 p2 17 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2437 steps
+87-hoop-flap L1v3: 50/50 finished, p1 13 p2 37 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2389 steps

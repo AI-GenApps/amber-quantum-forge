@@ -1,0 +1,38 @@
+/* Flip Wrestle: dusk wall, pastel foam mat on pillars with tile seams, round-headed tumbling wrestlers in coral and blue, wind streaks, a ring of dust on landings. */
+.fw { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.fw__svg { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.fw-wall { fill: #1f2447; }
+.fw-abyss { fill: #151a38; }
+.fw-abyss__line { stroke: #232a55; stroke-width: 1; }
+.fw-mat { fill: #f3d3c6; stroke: #14162b; stroke-width: 0.8; }
+.fw-mat--gone { fill: none; stroke: #6b6f9c; stroke-width: 0.6; stroke-dasharray: 2 2; }
+.fw-mat__shine { fill: #fff3ea; opacity: 0.7; }
+.fw-mat__seam { stroke: #d8a995; stroke-width: 0.6; }
+.fw-pillar { fill: #2c3263; }
+.fw-edge { fill: #ffd166; }
+.fw-streak { stroke: #cfd8ff; stroke-width: 0.8; stroke-linecap: round; opacity: 0.55; }
+.fw-shadow { fill: #05081a; opacity: 0.35; }
+.fw-limb { stroke-width: 3.6; stroke-linecap: round; }
+.fw-limb--arm { stroke-width: 3; }
+.fw-torso { stroke: #14162b; stroke-width: 0.7; }
+.fw-trunks { stroke: #14162b; stroke-width: 0.6; }
+.fw-torso__shine { fill: #fff6e4; opacity: 0.35; }
+.fw-head { fill: #f2c9a0; stroke: #14162b; stroke-width: 0.7; }
+.fw-band { stroke: #14162b; stroke-width: 0.5; }
+.fw-eye { fill: #14162b; }
+.fw-warn { font-family: var(--wg-font-display); font-weight: 800; font-size: 8px; fill: #ffd166; stroke: #14162b; stroke-width: 0.5; paint-order: stroke; }
+.fw-puff circle { fill: #f4f1fa; opacity: 0.8; }
+.fw-ring { fill: none; stroke: rgba(244, 241, 250, 0.35); stroke-width: 1.4; }
+.fw-ring--fill { fill: none; stroke: #ffd166; stroke-width: 1.8; stroke-linecap: round; }
+.fw-ring--ready { stroke: #7be0a3; }
+.fw__hud { position: absolute; left: 10px; right: 10px; top: 28px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.fw-pips { display: inline-flex; gap: 4px; }
+.fw-pip { display: block; width: 12px; height: 12px; border-radius: 50%; background: rgba(244, 241, 250, 0.2); box-shadow: inset 0 0 0 2px rgba(244, 241, 250, 0.3); }
+.fw-wind { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(35, 38, 74, 0.85); border: 1px solid #363a6b; }
+.fw-wind__label { font-family: var(--wg-font-body); font-size: 0.7rem; color: #a9abcb; }
+.fw-wind__arrow { display: block; width: 44px; height: 14px; }
+.fw-wind__arrow path { fill: none; stroke: #ffd166; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.fw-wind__arrow .fw-wind__dash { stroke: #a9abcb; }
+.fw__caption { position: absolute; left: 0; right: 0; bottom: 26px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; color: #f4f1fa; pointer-events: none; }
+.fw__caption--go { color: #ffd166; }
+.fw__caption--warn { color: #ffb3a6; }

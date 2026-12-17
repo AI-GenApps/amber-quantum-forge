@@ -109,7 +109,7 @@ export function SettingsScreen() {
             fullWidth
             onClick={() => {
               setConfirm(false);
-              void services.reset().then(() => router.reset("home"));
+              void online.sync.resetLocal(() => services.reset()).then(() => router.reset("home"));
             }}
           >
             Erase everything

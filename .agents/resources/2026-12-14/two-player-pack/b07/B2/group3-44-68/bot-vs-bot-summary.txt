@@ -1,0 +1,9 @@
+44-bamboo-slice L1v1: 50/50 finished, p1 18 p2 20 draws 12, timeouts 0, errors 0, mean 1.0 rounds / 1965 steps
+44-bamboo-slice L2v2: 50/50 finished, p1 10 p2 5 draws 35, timeouts 0, errors 0, mean 1.0 rounds / 1984 steps
+44-bamboo-slice L3v3: 50/50 finished, p1 0 p2 0 draws 50, timeouts 0, errors 0, mean 1.0 rounds / 1980 steps
+44-bamboo-slice L3v1: 50/50 finished, p1 29 p2 0 draws 21, timeouts 0, errors 0, mean 1.0 rounds / 1783 steps
+44-bamboo-slice L1v3: 50/50 finished, p1 0 p2 31 draws 19, timeouts 0, errors 0, mean 1.0 rounds / 1749 steps
+68-sling-puck L1v1: 50/50 finished, p1 27 p2 22 draws 1, timeouts 0, errors 0, mean 1.0 rounds / 5339 steps
+68-sling-puck L2v2: 50/50 finished, p1 29 p2 19 draws 2, timeouts 0, errors 0, mean 1.0 rounds / 5069 steps
+68-sling-puck L3v3: 50/50 finished, p1 35 p2 14 draws 1, timeouts 0, errors 0, mean 1.0 rounds / 5851 steps
+68-sling-puck L3v1: 30/30 finished, p1 21 p2 7 draws 2, timeouts 0, errors 0, mean 1.0 rounds / 5548 steps

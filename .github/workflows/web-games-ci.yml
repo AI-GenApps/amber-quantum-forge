@@ -42,6 +42,8 @@ on:
       - "packages/db/src/schema-arcade.ts"
       - "apps-games/solitaire/**"
       - "apps-games/solitaire-core/**"
+      - "apps-games/two-player/**"
+      - "apps-games/two-player-core/**"
       - "packages/api/src/games/solitaire/**"
       - "packages/db/src/schema-solitaire.ts"
       - "packages/db/migrations/**"
@@ -91,6 +93,8 @@ on:
       - "packages/db/src/schema-arcade.ts"
       - "apps-games/solitaire/**"
       - "apps-games/solitaire-core/**"
+      - "apps-games/two-player/**"
+      - "apps-games/two-player-core/**"
       - "packages/api/src/games/solitaire/**"
       - "packages/db/src/schema-solitaire.ts"
       - "packages/db/migrations/**"
@@ -114,7 +118,7 @@ jobs:
   quality:
     name: Typecheck, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -131,10 +135,41 @@ jobs:
       # CHESS_FAST=1 skips the self-play ladder, deep-search and perft cases in chess-core (about
       # eight minutes). The chess_api job below runs the full chess-core suite without it, so
       # nothing goes unchecked; this job stays well inside its time limit.
+      # web-games:test leaves out @web-games/two-player-core (about 6,000 tests, the slowest
+      # package by far): the two_player_core job below runs it in parallel shards.
       - run: bun run web-games:test
         env:
           CHESS_FAST: "1"
       - run: bun run web-games:build
+
+  # The two-player pack's core suite (399 files, about 6,000 tests) is the slowest package by far.
+  # Run inside "quality" it pushed that job past its 30 minute limit, so it runs here instead, split
+  # into parallel vitest shards. "quality" still typechecks and builds every package, this one
+  # (with its siblings) only tests. Same path filters as the rest of the workflow.
+  two_player_core:
+    name: Two-player core tests (shard ${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Read the Bun version from package.json
+        id: bun
+        run: echo "version=$(node -p "require('./package.json').packageManager.replace(/^bun@/, '')")" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: ${{ steps.bun.outputs.version }}
+      - run: bun install --frozen-lockfile
+      - name: Two-player core tests (vitest shard ${{ matrix.shard }} of 3)
+        run: bun run --filter @web-games/two-player-core test --shard=${{ matrix.shard }}/3
+        env:
+          CHESS_FAST: "1"
 
   # Chess online backend: the @repo/api suite (chess routes, service, clocks, ratings, realtime
   # protocol and Redis bus on an in-process fake) plus the Drizzle adapter on a real PostgreSQL.

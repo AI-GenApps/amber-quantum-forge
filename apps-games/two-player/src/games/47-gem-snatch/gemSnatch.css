@@ -1,0 +1,17 @@
+/* Gem Snatch: a stone vault with a butter lid, a faceted gem, a light cone and a seat-coloured hand. */
+.gem { position: absolute; inset: 0; overflow: hidden; }
+.gem__scene { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.gem-lid { transition: transform 80ms ease-out; }
+.gem__hand { transition: transform 110ms ease-out; }
+.duo-reduced .gem-lid, .duo-reduced .gem__hand { transition: none; }
+.gem__head { position: absolute; left: 0; right: 0; top: 0; height: 40px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; box-sizing: border-box; pointer-events: none; }
+.gem-pips { display: flex; gap: 5px; }
+.gem-pip { width: 12px; height: 12px; box-sizing: border-box; border: 2px solid var(--wg-color-border, #363a6b); border-radius: 50%; }
+.gem--p1 .gem-pips--own .gem-pip[data-on="true"], .gem--p2 .gem-pips--rival .gem-pip[data-on="true"] { background: var(--duo-red, #ff6b57); border-color: var(--duo-red, #ff6b57); }
+.gem--p2 .gem-pips--own .gem-pip[data-on="true"], .gem--p1 .gem-pips--rival .gem-pip[data-on="true"] { background: var(--duo-blue, #4f9dff); border-color: var(--duo-blue, #4f9dff); }
+.gem__words { position: absolute; left: 0; right: 0; text-align: center; pointer-events: none; }
+.gem__words p { margin: 0; }
+.gem__label { font-family: var(--wg-font-display); font-size: 1.5rem; font-weight: 800; letter-spacing: 0.02em; }
+.gem__label[data-cue="cued"] { color: var(--duo-butter, #ffd166); font-size: 2rem; }
+.gem__hint { margin-top: 4px; font-size: 0.8rem; color: var(--wg-color-text-muted, #a9abcb); opacity: 0.8; }
+.gem__label--small { font-size: 1rem; }

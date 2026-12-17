@@ -1,0 +1,42 @@
+/* Blade Toss (113): a plum floor with faint wood grain, three-ring targets and short broad blades. Each seat draws its own half upright. */
+.bt-seat { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
+.bt-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.bt-void { fill: #1b1230; }
+.bt-rim { fill: #7a5a8c; }
+.bt-floor { fill: #3b1f4a; }
+.bt-grain { fill: #4a2a5c; opacity: 0.55; }
+.bt-centre { stroke: #8b6aa0; stroke-width: 0.5; stroke-dasharray: 3 3; opacity: 0.7; }
+.bt-target__shadow { fill: #12081c; opacity: 0.45; }
+.bt-target__outer { stroke: #14162b; stroke-width: 0.5; }
+.bt-target--p1 .bt-target__outer { fill: var(--duo-red); }
+.bt-target--p2 .bt-target__outer { fill: var(--duo-blue); }
+.bt-target__mid { fill: #fff6e4; stroke: #14162b; stroke-width: 0.4; }
+.bt-target__bull { fill: var(--duo-butter); stroke: #14162b; stroke-width: 0.5; }
+.bt-blade__steel { fill: #e9edf6; stroke: #14162b; stroke-width: 0.5; stroke-linejoin: round; }
+.bt-blade__fuller { stroke: #9aa6bf; stroke-width: 0.7; stroke-linecap: round; }
+.bt-blade__guard { stroke-width: 1.8; stroke-linecap: round; }
+.bt-blade--p1 .bt-blade__guard, .bt-held--p1 .bt-guard { stroke: var(--duo-red); }
+.bt-blade--p2 .bt-blade__guard, .bt-held--p2 .bt-guard { stroke: var(--duo-blue); }
+.bt-guard { stroke-width: 2.4; stroke-linecap: round; }
+.bt-guard__cap { fill: var(--duo-butter); stroke: #14162b; stroke-width: 0.4; }
+.bt-grip { stroke: #6b4a2f; stroke-width: 1.6; stroke-linecap: round; }
+.bt-pommel { fill: var(--duo-butter); stroke: #14162b; stroke-width: 0.6; }
+.bt-held--p1 .bt-pommel { fill: var(--duo-red); }
+.bt-held--p2 .bt-pommel { fill: var(--duo-blue); }
+.bt-reload { fill: none; stroke: #a9abcb; stroke-width: 0.6; stroke-dasharray: 1.4 1.8; opacity: 0.8; }
+.bt-ring { fill: none; stroke: var(--duo-butter); stroke-width: 1.2; stroke-linecap: round; }
+.bt-blade--dropped { opacity: 0.6; }
+.bt-blade--stuck { opacity: 0.95; }
+.bt-streak { stroke: #e9edf6; stroke-width: 1.1; stroke-linecap: round; opacity: 0.35; }
+.bt-blade--wobble { animation: bt-wobble 420ms ease-out 1; transform-box: view-box; }
+@keyframes bt-wobble { 0% { transform: rotate(5deg); } 35% { transform: rotate(-4deg); } 70% { transform: rotate(2deg); } 100% { transform: rotate(0); } }
+.bt-hud { position: absolute; left: 0; right: 0; top: 6px; display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; padding: 0 10px; pointer-events: none; }
+.bt-status { margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.86rem; font-weight: 700; color: var(--duo-paper); text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
+.bt-seat--live .bt-status { color: var(--duo-butter); }
+.bt-pips { display: inline-flex; gap: 3px; }
+.bt-pip { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid currentColor; box-sizing: border-box; opacity: 0.55; }
+.bt-pip--on { opacity: 1; background: currentColor; }
+.bt-pips--p1 { color: var(--duo-red); }
+.bt-pips--p2 { color: var(--duo-blue); }
+.bt-clock { position: absolute; left: 10px; right: 10px; top: 22px; height: 3px; border-radius: 2px; background: color-mix(in srgb, var(--duo-paper) 14%, transparent); overflow: hidden; pointer-events: none; }
+.bt-clock__fill { display: block; height: 100%; background: var(--duo-butter); opacity: 0.8; }

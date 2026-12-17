@@ -1,0 +1,2 @@
+TYPECHECK OK
+Checked 22 files in 30ms. No fixes applied.

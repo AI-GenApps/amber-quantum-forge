@@ -1,0 +1,18 @@
+/* Fish Dash: lavender-blue water, dusty rose and teal coral, a wall of violet eels with white teeth. */
+.fish { position: absolute; inset: 0; overflow: hidden; background: #4a4f9e; }
+.fish__lane { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.fish__hud { position: absolute; left: 10px; right: 10px; top: 30px; display: flex; justify-content: space-between; pointer-events: none; font-family: var(--wg-font-display); }
+.fish__stat { padding: 2px 9px; border-radius: 10px; background: rgba(20, 22, 43, 0.62); font-size: 0.9rem; font-weight: 800; }
+.fish__stat--rival { font-size: 0.8rem; }
+.fish__gap { position: absolute; left: 10px; right: 10px; bottom: 8px; display: flex; flex-direction: column; gap: 3px; pointer-events: none; font-family: var(--wg-font-display); }
+.fish__gaplabel { align-self: center; padding: 1px 9px; border-radius: 9px; background: rgba(20, 22, 43, 0.62); font-size: 0.78rem; font-weight: 700; color: #f4f1fa; }
+.fish__gaptrack { display: block; height: 8px; border-radius: 4px; overflow: hidden; background: rgba(20, 22, 43, 0.6); border: 1.5px solid rgba(244, 241, 250, 0.5); }
+.fish__gapfill { display: block; height: 100%; background: #7fe0d2; transition: width 80ms linear; }
+.fish--danger .fish__gapfill { background: #ff6b57; }
+.duo-reduced .fish__gapfill { transition: none; }
+.fish__label { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); margin: 0; padding: 3px 12px; border-radius: 12px; background: rgba(20, 22, 43, 0.62); font-family: var(--wg-font-display); font-size: 0.88rem; font-weight: 700; color: #f4f1fa; white-space: nowrap; pointer-events: none; }
+.fish__label--good { color: #7fe0d2; }
+.fish__label--warn { color: #ffb4a8; }
+@media (prefers-reduced-motion: reduce) {
+  .fish__gapfill { transition: none; }
+}

@@ -34,7 +34,11 @@ export interface HttpDeps {
 }
 
 export interface Http {
-  request<T>(method: string, path: string, body?: unknown, auth?: boolean): Promise<T>;
+  /**
+   * `auth`: true (default) signs with the session's token, false sends none, a string sends that
+   * Bearer token as it is (no refresh and no retry after a 401).
+   */
+  request<T>(method: string, path: string, body?: unknown, auth?: boolean | string): Promise<T>;
 }
 
 const DEFAULT_TIMEOUT_MS = 12_000;
@@ -66,11 +70,13 @@ export const createHttp = (deps: HttpDeps): Http => {
     method: string,
     path: string,
     body: unknown,
-    auth: boolean,
+    auth: boolean | string,
   ): Promise<{ ok: true; value: T } | { ok: false; error: ApiError }> => {
     const headers: Record<string, string> = { Accept: "application/json" };
     if (body !== undefined) headers["Content-Type"] = "application/json";
-    if (auth) {
+    if (typeof auth === "string") {
+      headers.Authorization = `Bearer ${auth}`;
+    } else if (auth) {
       let token: string | null;
       try {
         token = await deps.token();
@@ -113,9 +119,14 @@ export const createHttp = (deps: HttpDeps): Http => {
     }
   };
   return {
-    async request<T>(method: string, path: string, body?: unknown, auth = true): Promise<T> {
+    async request<T>(
+      method: string,
+      path: string,
+      body?: unknown,
+      auth: boolean | string = true,
+    ): Promise<T> {
       let result = await attempt<T>(method, path, body, auth);
-      if (!result.ok && result.error.status === 401 && auth && deps.onUnauthorized) {
+      if (!result.ok && result.error.status === 401 && auth === true && deps.onUnauthorized) {
         if (await deps.onUnauthorized()) result = await attempt<T>(method, path, body, auth);
       }
       if (!result.ok) throw result.error;

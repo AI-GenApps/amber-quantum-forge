@@ -53,6 +53,16 @@ export const createOnline = (services: Services, options: OnlineOptions): Arcade
           progress: mergeSaves(profile.progress, save),
         }));
         await services.flush();
+        // The cloud copy is what was agreed. Progress this device holds on top of it (play that
+        // landed while the request was on its way) is not in the cloud and must go up next.
+        return save;
+      },
+      // The cloud copy as it is, for a device that changed nothing since the last sync: the union
+      // above would refund what the other device spent or undo what it changed.
+      adopt: async (save) => {
+        services.update((profile) => ({ ...profile, progress: save }));
+        await services.flush();
+        return save;
       },
       validate: core.validateSave,
       merge: mergeTrailsSave,

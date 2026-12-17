@@ -1,0 +1,11 @@
+40 sections=6 head=# 40 Tank Duel lines=46
+48 sections=6 head=# 48 Cop and Robber lines=45
+51 sections=6 head=# 51 Frog Flies lines=45
+52 sections=6 head=# 52 Beetle Ball lines=44
+85 sections=6 head=# 85 Flow Hoops lines=43
+99 sections=6 head=# 99 Wobble Stack lines=29
+19 sections=6 head=# 19 Critter Stack lines=46
+101 sections=6 head=# 101 Brick Rally lines=44
+102 sections=6 head=# 102 Table Tennis lines=45
+104 sections=6 head=# 104 Bumper Arena lines=44
+111 sections=6 head=# 111 Beach Ball lines=45

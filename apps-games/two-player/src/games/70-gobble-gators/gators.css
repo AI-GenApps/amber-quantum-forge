@@ -1,0 +1,39 @@
+/* Gobble Gators: a navy pool with a sand rim, two flat gators, flat discs in the two seat colours. */
+.gators { position: absolute; inset: 0; overflow: hidden; }
+.gators__svg { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.gators__pool { fill: #16305a; stroke: #e8c27a; stroke-width: 8; }
+.gators--p1 .gators__tint { fill: rgba(255, 107, 87, 0.1); }
+.gators--p2 .gators__tint { fill: rgba(79, 157, 255, 0.12); }
+.gator-ball__disc { stroke: #14162b; stroke-width: 2.5; }
+.gator-ball--p1 .gator-ball__disc { fill: var(--duo-red, #ff6b57); }
+.gator-ball--p2 .gator-ball__disc { fill: var(--duo-blue, #4f9dff); }
+.gator-ball__shine { fill: none; stroke: rgba(255, 255, 255, 0.55); stroke-width: 3; stroke-linecap: round; }
+.gator-ball__mark { fill: #14162b; opacity: 0.55; }
+.gator-ball__claim { fill: none; stroke: var(--duo-butter, #ffd166); stroke-width: 3; stroke-dasharray: 5 4; }
+.gator-ball--fading { opacity: 0.55; animation: gators-blink 500ms steps(2) infinite; }
+.gator__body { fill: #1f9d7a; stroke: #14162b; stroke-width: 3; }
+.gator__tail { fill: #1f9d7a; stroke: #14162b; stroke-width: 3; stroke-linejoin: round; }
+.gator__stripe { fill: none; stroke: #14162b; stroke-width: 3; stroke-linecap: round; opacity: 0.4; }
+.gator__foot { fill: #1f9d7a; stroke: #14162b; stroke-width: 3; }
+.gator__neck-edge { stroke: #14162b; stroke-width: 26; stroke-linecap: round; }
+.gator__neck { stroke: #27b88f; stroke-width: 20; stroke-linecap: round; }
+.gator__head { fill: #27b88f; stroke: #14162b; stroke-width: 3; }
+.gator--p1 .gator__head { stroke: var(--duo-red, #ff6b57); }
+.gator--p2 .gator__head { stroke: var(--duo-blue, #4f9dff); }
+.gator__eye { fill: #f4f1fa; stroke: #14162b; stroke-width: 2; }
+.gator__pupil { fill: #14162b; }
+.gator__mouth { fill: #14162b; }
+.gator__smile { fill: none; stroke: #14162b; stroke-width: 3; stroke-linecap: round; }
+.gator--busy .gator__neck { stroke: #5fd7b3; }
+.gators__flash { font-family: var(--wg-font-display); font-size: 28px; font-weight: 800; stroke: #14162b; stroke-width: 4px; paint-order: stroke; fill: #ffd166; pointer-events: none; }
+.gators__flash--bad { fill: #ff7b8b; }
+.gators__score { position: absolute; left: 14px; bottom: 10px; margin: 0; font-family: var(--wg-font-display); line-height: 1; }
+.gators__score-mine { font-size: 2.6rem; font-weight: 800; }
+.gators--p1 .gators__score-mine { color: var(--duo-red, #ff6b57); }
+.gators--p2 .gators__score-mine { color: var(--duo-blue, #4f9dff); }
+.gators__score-goal { font-size: 1rem; color: var(--wg-color-text-muted, #a9abcb); }
+.gators__rival { position: absolute; right: 14px; bottom: 42px; margin: 0; font-family: var(--wg-font-display); font-size: 1.4rem; color: var(--wg-color-text-muted, #a9abcb); }
+.gators__label { position: absolute; right: 14px; bottom: 12px; margin: 0; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; }
+@keyframes gators-blink { 50% { opacity: 0.2; } }
+@media (prefers-reduced-motion: reduce) { .gator-ball--fading { animation: none; } }
+.duo-reduced .gator-ball--fading { animation: none; }

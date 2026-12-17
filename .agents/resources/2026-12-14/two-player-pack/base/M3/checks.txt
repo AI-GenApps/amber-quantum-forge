@@ -1,0 +1,47 @@
+== biome check (owned paths)
+Checked 46 files in 16ms. No fixes applied.
+== core tests (all)
+       |                              ^
+     23|     }
+     24|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 33 passed (34)
+      Tests  1 failed | 265 passed (266)
+   Start at  09:42:35
+   Duration  1.60s (transform 64%, import 20%, tests 15%, worker 1%)
+
+== app tests (all)
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player
+
+
+ Test Files  20 passed (20)
+      Tests  111 passed (111)
+   Start at  09:42:38
+   Duration  8.29s (tests 52%, environment 29%, transform 13%, import 6%)
+
+== typecheck core
+exit 0
+== typecheck app
+src/kits/card/Scoresheet.tsx(1,15): error TS2300: Duplicate identifier 'PerSeat'.
+src/kits/card/Scoresheet.tsx(1,15): error TS2305: Module '"@web-games/two-player-core/kits/card"' has no exported member 'PerSeat'.
+src/kits/card/Scoresheet.tsx(1,24): error TS2300: Duplicate identifier 'Seat'.
+src/kits/card/Scoresheet.tsx(1,24): error TS2305: Module '"@web-games/two-player-core/kits/card"' has no exported member 'Seat'.
+src/kits/card/Scoresheet.tsx(3,15): error TS2300: Duplicate identifier 'PerSeat'.
+src/kits/card/Scoresheet.tsx(3,24): error TS2300: Duplicate identifier 'Seat'.
+== core build
+exit 0
+== app build
+../../../../../../../../tmp/claude-1002/-home-ashutosh-PROJECTS-AI-GenApps-mobile-games/6483292d-053c-4c6e-a03b-ce045783b213/scratchpad/app-build/assets/web-0hN_6XBS.js           1.05 kB │ gzip:  0.34 kB
+../../../../../../../../tmp/claude-1002/-home-ashutosh-PROJECTS-AI-GenApps-mobile-games/6483292d-053c-4c6e-a03b-ce045783b213/scratchpad/app-build/assets/web-L0Bi5kY9.js           1.19 kB │ gzip:  0.54 kB
+../../../../../../../../tmp/claude-1002/-home-ashutosh-PROJECTS-AI-GenApps-mobile-games/6483292d-053c-4c6e-a03b-ce045783b213/scratchpad/app-build/assets/dist-CMedSjkm.js          7.74 kB │ gzip:  3.09 kB
+../../../../../../../../tmp/claude-1002/-home-ashutosh-PROJECTS-AI-GenApps-mobile-games/6483292d-053c-4c6e-a03b-ce045783b213/scratchpad/app-build/assets/index-B_Fusk6E.js        69.25 kB │ gzip: 25.44 kB
+
+✓ built in 1.58s
+== check-max-lines on owned files
+   261 two-player-core/src/harness/bot-vs-bot.ts
+   262 two-player-core/src/harness/bot-vs-bot.test.ts
+  3396 total

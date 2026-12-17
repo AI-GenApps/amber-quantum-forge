@@ -1,0 +1,65 @@
+      │                   -------------                       
+
+Checked 5326 files in 1142ms. No fixes applied.
+Found 18 warnings.
+Found 1 info.
+biome exit 0
+@web-games/hex-hive:typecheck: $ tsc --noEmit
+@web-games/two-player:typecheck: cache miss, executing 08c5e336809be5cc
+@web-games/two-player:typecheck: $ tsc --noEmit
+
+ Tasks:    61 successful, 61 total
+Cached:    58 cached, 61 total
+  Time:    16.189s 
+
+typecheck exit 0
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b10/apps-games/two-player
+
+
+ Test Files  128 passed (128)
+      Tests  1466 passed (1466)
+   Start at  20:00:02
+   Duration  18.42s (tests 87%, environment 8%, transform 3%, import 2%)
+
+    Isolate  128 workers spawned · ~465ms startup each (spawn + environment, per file)
+             at least ~1.46s faster with isolate: false — reuses workers across files instead of one per file
+
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b10/apps-games/two-player-core
+
+
+ Test Files  399 passed (399)
+      Tests  5954 passed (5954)
+   Start at  20:00:24
+   Duration  218.03s (tests 99%, import 1%)
+
+dist/assets/97-animal-quiz-DVtu2k5q.js           28.44 kB │ gzip:  8.70 kB
+dist/assets/index-CcE4n5vs.js                    35.93 kB │ gzip: 12.99 kB
+dist/assets/74-chess-BLlnktCx.js                 49.82 kB │ gzip: 19.26 kB
+dist/assets/catalog-CCNPc-AH.js                  78.79 kB │ gzip: 26.13 kB
+
+✓ built in 927ms
+two-player build exit 0
+      at <anonymous> (/home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b10/scripts/games/codegen.test.ts:14:3)
+(fail) generated Dart registry is formatter-stable [1.13ms]
+Game registry unchanged (6 Flutter entries) at /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b10/apps-native/games/packages/platform_core/lib/src/generated/game_app_registry.dart
+
+ 41 pass
+ 1 fail
+ 636 expect() calls
+Ran 42 tests across 4 files. [3.30s]
+--- bun run check:ci
+    3 │ import { gameCss as gameLayoutCss } from "./styles-game";
+  
+  i Unused imports might be the result of an incomplete refactoring.
+  
+  i Unsafe fix: Remove the unused imports.
+  
+    1 │ import·{·baseCss,·HIT_SELECTOR·}·from·"./styles-base";
+      │                   -------------                       
+
+Checked 5921 files in 1464ms. No fixes applied.
+Found 18 warnings.
+Found 1 info.
+check:ci exit 0

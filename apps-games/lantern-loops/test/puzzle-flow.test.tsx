@@ -63,6 +63,16 @@ describe("campaign solve", () => {
     expect(test.router.current).toEqual({ name: "puzzle", params: { id: "harbor-02" } });
   });
 
+  it("does not latch the win sheet buttons when no ad runs", async () => {
+    const { app, test } = await openPuzzle("harbor-01", { fixture: "fresh" });
+    const { puzzle, solution } = campaignFixture("harbor-01");
+    await solveByTaps(app.container, puzzle, solution);
+    const replace = vi.spyOn(test.router, "replace").mockImplementation(() => undefined);
+    await click(byText(app.container, "button", "Next puzzle"));
+    await click(byText(app.container, "button", "Next puzzle"));
+    expect(replace).toHaveBeenCalledTimes(2);
+  });
+
   it("gives 2 stars after one hint and 1 star after two", async () => {
     for (const [hints, stars] of [
       [1, 2],

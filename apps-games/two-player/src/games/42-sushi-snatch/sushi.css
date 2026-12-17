@@ -1,0 +1,36 @@
+/* Sushi Snatch: a violet-and-butter turntable, coral fish slices, rice balls, a red chilli pot decoy. */
+.sushi { position: absolute; inset: 0; overflow: hidden; }
+.sushi__svg { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.sushi-tray { fill: #5a3e2b; stroke: var(--duo-butter, #ffd166); stroke-width: 3; }
+.sushi-ring { fill: #4c3f8f; stroke: #9a86e6; stroke-width: 2; }
+.sushi-ring__inner { fill: #3b3170; }
+.sushi-spoke { stroke: #9a86e6; stroke-width: 2; opacity: 0.55; stroke-linecap: round; }
+.sushi-hub { fill: #2ec4b6; stroke: #14162b; stroke-width: 3; }
+.sushi-dish { opacity: 0.7; }
+.sushi-dish--mine { opacity: 1; }
+.sushi-slice__rice { fill: #f4f1fa; }
+.sushi-slice__fish { fill: #ff8a4c; stroke: #14162b; stroke-width: 2; }
+.sushi-slice__stripe { fill: #ffd0a8; }
+.sushi-rice__body { fill: #f4f1fa; stroke: #14162b; stroke-width: 2.5; stroke-linejoin: round; }
+.sushi-rice__band { fill: #2ec4b6; stroke: #14162b; stroke-width: 2; stroke-linejoin: round; }
+.sushi-rice__dot { fill: #14162b; }
+.sushi-pot__body { fill: #d1344a; stroke: #14162b; stroke-width: 2.5; }
+.sushi-pot__lid { fill: #8f1f33; stroke: #14162b; stroke-width: 2; }
+.sushi-pot__chilli { fill: #ffd166; }
+.sushi-pot__steam { fill: none; stroke: #f4f1fa; stroke-width: 2.5; stroke-linecap: round; opacity: 0.8; }
+.sushi-stick { stroke: #ffd166; stroke-width: 6; stroke-linecap: round; }
+.sushi-stick__tip { stroke: var(--duo-red, #ff6b57); stroke-width: 6; stroke-linecap: round; }
+.sushi--p2 .sushi-stick__tip { stroke: var(--duo-blue, #4f9dff); }
+.sushi-sticks--locked { opacity: 0.4; }
+.sushi__lock { fill: rgba(20, 22, 43, 0.35); }
+.sushi-flash { font-family: var(--wg-font-display); font-size: 30px; font-weight: 800; stroke: #14162b; stroke-width: 4px; paint-order: stroke; fill: #ffd166; pointer-events: none; }
+.sushi-flash--rival { opacity: 0.8; font-size: 22px; }
+.sushi-flash--bad { fill: #ff7b8b; }
+.sushi__score { position: absolute; left: 18px; bottom: 14px; margin: 0; font-family: var(--wg-font-display); line-height: 1; }
+.sushi__score-mine { font-size: 3.4rem; font-weight: 800; }
+.sushi--p1 .sushi__score-mine { color: var(--duo-red, #ff6b57); }
+.sushi--p2 .sushi__score-mine { color: var(--duo-blue, #4f9dff); }
+.sushi__score-goal { font-size: 1.1rem; color: var(--wg-color-text-muted, #a9abcb); }
+.sushi__rival { position: absolute; right: 18px; bottom: 56px; margin: 0; font-family: var(--wg-font-display); font-size: 1.6rem; color: var(--wg-color-text-muted, #a9abcb); }
+.sushi__label { position: absolute; right: 18px; bottom: 16px; margin: 0; font-family: var(--wg-font-display); font-size: 1rem; font-weight: 700; letter-spacing: 0.04em; }
+.sushi--locked .sushi__label { color: #ff7b8b; }

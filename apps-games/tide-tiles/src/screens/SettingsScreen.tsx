@@ -107,7 +107,7 @@ export function SettingsScreen() {
             variant="danger"
             onClick={() => {
               setConfirm(false);
-              void services.resetProgress();
+              void online.sync.resetLocal(() => services.resetProgress());
             }}
           >
             {t("screen.settings.resetYes")}

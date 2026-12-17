@@ -1,0 +1,62 @@
+/* Timber Tap: soft sky, warm brown trunk with teal leafy arms, a butter-beanie woodcutter, wood-chip squares. */
+.tt { position: absolute; inset: 0; overflow: hidden; background: #8fd0ee; }
+.tt__scene { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.tt__sky { fill: #a7dcf3; }
+.tt__cloud { fill: #f4fbff; opacity: 0.9; }
+.tt__cloud--b { opacity: 0.75; }
+.tt__ground { fill: #7a5a3a; }
+.tt__grass { fill: #4aa66a; }
+.tt-trunk__wood { fill: #8a5a34; stroke: #5d3a1e; stroke-width: 2.5; }
+.tt-trunk__stripe { fill: #a87245; }
+.tt-trunk__ring { stroke: #5d3a1e; stroke-width: 2; opacity: 0.7; }
+.tt-stump__top { fill: #d9a86a; stroke: #5d3a1e; stroke-width: 2; }
+.tt-branch__arm { fill: none; stroke: #8a5a34; stroke-width: 12; stroke-linecap: round; }
+.tt-leaf { stroke: #176f66; stroke-width: 2; }
+.tt-leaf--a { fill: #2ec4b6; }
+.tt-leaf--b { fill: #4fd6c8; }
+.tt-leaf--c { fill: #25a89c; }
+.tt-drop { animation: tt-drop 110ms ease-out; }
+.tt-branch--ghost { animation: tt-fling 700ms ease-out forwards; }
+.tt-cutter { transition: transform 70ms ease-out; }
+.tt-cutter__shadow { fill: rgba(20, 22, 43, 0.25); }
+.tt-cutter__legs { fill: #3a4a78; stroke: #14162b; stroke-width: 2.4; }
+.tt-cutter__body { fill: #f4f1fa; stroke: #14162b; stroke-width: 2.4; }
+.tt-cutter__head { fill: #f6dcbd; stroke: #14162b; stroke-width: 2.4; }
+.tt-cutter__beanie { fill: #ffd166; stroke: #14162b; stroke-width: 2.4; }
+.tt-cutter__bobble { fill: #ffe9ae; stroke: #14162b; stroke-width: 2; }
+.tt-cutter__eye { fill: #14162b; }
+.tt-axe { transform-box: fill-box; transform-origin: 0% 100%; animation: tt-swing 140ms ease-out; }
+.tt-axe__haft { stroke: #8a5a34; stroke-width: 5; stroke-linecap: round; }
+.tt-axe__head { stroke: #14162b; stroke-width: 2; stroke-linejoin: round; }
+.tt-dizzy { animation: tt-spin 900ms linear infinite; transform-box: fill-box; transform-origin: center; }
+.tt-dizzy__star { fill: #ffd166; stroke: #b8923a; stroke-width: 1.2; }
+.tt-chip { fill: #ffd166; stroke: #b8923a; stroke-width: 1; animation: tt-chip 420ms ease-out forwards; }
+.tt-chip--1 { animation-duration: 480ms; }
+.tt-chip--2 { animation-duration: 380ms; }
+.tt-chip--3 { animation-duration: 540ms; }
+.tt-log { animation: tt-drop 260ms ease-out; }
+.tt__pads { position: absolute; inset: 0; display: grid; grid-template-columns: 1fr 1fr; pointer-events: none; }
+.tt__pad { display: flex; align-items: center; justify-content: center; font-family: var(--wg-font-display); font-size: 3.4rem; font-weight: 800; color: rgba(255, 255, 255, 0.5); background: linear-gradient(180deg, transparent 55%, rgba(20, 22, 43, 0.12)); }
+.tt__pad--left { border-right: 2px dashed rgba(255, 255, 255, 0.55); align-items: flex-end; padding-bottom: 38px; }
+.tt__pad--right { align-items: flex-end; padding-bottom: 38px; }
+.tt__pad--hit { animation: tt-pad 160ms ease-out; }
+.tt__count { position: absolute; left: 14px; top: 8px; margin: 0; font-family: var(--wg-font-display); font-size: 3rem; font-weight: 800; line-height: 1; pointer-events: none; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6); }
+.tt__goal { font-size: 1.2rem; color: #2f5c78; text-shadow: none; }
+.tt__rival { position: absolute; right: 14px; top: 10px; margin: 0; font-family: var(--wg-font-display); font-size: 1.5rem; font-weight: 700; color: #2f5c78; pointer-events: none; }
+.tt--p1 .tt__rival::before, .tt--p2 .tt__rival::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }
+.tt--p1 .tt__rival::before { background: var(--duo-blue, #4f9dff); }
+.tt--p2 .tt__rival::before { background: var(--duo-red, #ff6b57); }
+.tt__label { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: 0.04em; color: #f4f1fa; text-shadow: 0 1px 2px rgba(20, 22, 43, 0.6); pointer-events: none; }
+.tt__label--won { color: #ffd166; }
+.tt__label--warn { color: #ffb4a8; }
+@keyframes tt-drop { from { transform: translateY(-52px); } to { transform: translateY(0); } }
+@keyframes tt-swing { from { transform: rotate(-50deg); } to { transform: rotate(0deg); } }
+@keyframes tt-spin { to { transform: rotate(360deg); } }
+@keyframes tt-fling { from { transform: translate(0, 0) rotate(0); opacity: 1; } to { transform: translate(var(--tt-fx, 70px), 60px) rotate(120deg); opacity: 0; } }
+@keyframes tt-chip { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--tt-dx, 30px), 40px) rotate(180deg); opacity: 0; } }
+@keyframes tt-pad { from { background: rgba(255, 255, 255, 0.32); } to { background: transparent; } }
+.duo-reduced .tt-drop, .duo-reduced .tt-axe, .duo-reduced .tt-chip, .duo-reduced .tt-branch--ghost, .duo-reduced .tt-dizzy, .duo-reduced .tt-log, .duo-reduced .tt-cutter { animation: none; transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  .tt-drop, .tt-axe, .tt-chip, .tt-branch--ghost, .tt-dizzy, .tt-log { animation: none; }
+  .tt-cutter { transition: none; }
+}

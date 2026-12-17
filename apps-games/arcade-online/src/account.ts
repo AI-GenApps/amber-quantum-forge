@@ -140,11 +140,16 @@ export const createAccount = (deps: AccountDeps): AccountService => {
     if (wasPaused) deps.onResumed?.();
   };
 
-  /** Drops the API session first: a token that outlives the player would recreate an empty one. */
+  /**
+   * Pauses first, then drops the API session: while the session is gone but nothing is paused, a
+   * sync that is running (or starts) signs in a new guest on its own and uploads to it. The pause
+   * is what stops the token and every upload; a pass that began before it ends without storing,
+   * uploading or remembering anything (`onLeave` sees to that).
+   */
   const leave = async (wipeLocal: boolean): Promise<void> => {
-    await deps.auth.signOut();
     // Keep the device's progress, but upload nothing and sign in nobody until the player says so.
     await deps.auth.pause();
+    await deps.auth.signOut();
     patch({ paused: true });
     deps.resetProfile();
     setKind(null);
@@ -235,11 +240,26 @@ export const createAccount = (deps: AccountDeps): AccountService => {
     signOut: () => run("signOut", null, () => leave(false)),
     deleteAccount: (options: DeleteAccountOptions = {}) =>
       run("delete", null, async () => {
+        // Pause first, so no sync signs in or uploads while the profile is being deleted; the
+        // request itself is signed with the token taken before.
+        const wasOff = state.get().paused;
+        const token = await deps.auth.tokenWhilePaused();
+        await deps.auth.pause();
         try {
-          await deps.api.deleteAccount();
+          await deps.api.deleteAccount(token);
         } catch (error) {
           // Already gone on the server (an earlier attempt got through): finish signing out.
-          if (!(error instanceof ApiError && error.status === 404)) throw error;
+          if (!(error instanceof ApiError && error.status === 404)) {
+            // The server answered with a refusal: not deleted, the account goes on as it was, and
+            // the sync that the pause stopped runs again. No answer at all (the network failed)
+            // tells nothing: the request may have got through, so it stays paused (a sync could
+            // otherwise recreate the account) and the error is shown, ready for a retry.
+            if (error instanceof ApiError && error.status > 0 && !wasOff) {
+              await deps.auth.resume();
+              deps.onResumed?.();
+            }
+            throw error;
+          }
         }
         await leave(options.wipeLocal === true);
       }),

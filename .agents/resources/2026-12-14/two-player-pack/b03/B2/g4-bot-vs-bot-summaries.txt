@@ -1,0 +1,11 @@
+1-card-chase L2v2: 50/50 finished, p1 30 p2 20 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3570 steps
+7-tri-match L2v2: 50/50 finished, p1 26 p2 24 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3593 steps
+1-card-chase L1v1: 50/50 finished, p1 20 p2 30 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4664 steps
+1-card-chase L2v2: 50/50 finished, p1 21 p2 29 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3448 steps
+1-card-chase L3v3: 50/50 finished, p1 24 p2 26 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2639 steps
+1-card-chase L3v1: 50/50 finished, p1 31 p2 19 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4469 steps
+1-card-chase L1v3: 50/50 finished, p1 16 p2 34 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2608 steps
+1-card-chase L2v1: 50/50 finished, p1 37 p2 13 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 4547 steps
+1-card-chase L1v2: 50/50 finished, p1 19 p2 31 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3519 steps
+ Test Files  11 passed (11)
+      Tests  105 passed (105)

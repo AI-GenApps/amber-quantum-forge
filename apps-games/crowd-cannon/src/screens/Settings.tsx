@@ -108,12 +108,16 @@ export function SettingsScreen() {
             onClick={() => {
               const wipeCloud = cloud === "connected" && eraseCloud;
               closeConfirm();
-              void services.reset().then(() => {
-                router.reset("onboarding");
-                // Erasing the cloud copy is a choice; otherwise the next sync restores from it.
-                if (wipeCloud) void online.sync.replaceCloud();
-                else if (cloud !== "off") void online.sync.run();
-              });
+              // Without the cloud erase, the next sync must restore from the cloud (not upload this); with
+              // it, the choice is on record before the device is empty.
+              void online.sync
+                .resetLocal(() => services.reset(), { replaceCloud: wipeCloud })
+                .then(() => {
+                  router.reset("onboarding");
+                  // Erasing the cloud copy is a choice; otherwise the next sync restores from it.
+                  if (wipeCloud) void online.sync.replaceCloud();
+                  else if (cloud !== "off") void online.sync.run();
+                });
             }}
           >
             Erase everything

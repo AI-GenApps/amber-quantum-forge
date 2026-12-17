@@ -3,7 +3,7 @@
   "workspaces": {
     ".": {
       "entry": ["scripts/**/*.test.ts", "scripts/portals/package.ts"],
-      "ignore": [".agents/games/crowd-cannon/store/*.ts"]
+      "ignore": [".agents/games/crowd-cannon/store/*.ts", "scripts/games/playgama-vite.d.mts"]
     },
     "apps-games/city-drive": {
       "entry": [
@@ -287,6 +287,49 @@
       "entry": ["src/index.ts", "vitest.config.ts", "test/**", "scripts/**"],
       "project": ["src/**", "test/**", "scripts/**"]
     },
+    "apps-games/two-player": {
+      "entry": [
+        "src/main.tsx",
+        "vite.config.ts",
+        "vitest.config.ts",
+        "capacitor.config.ts",
+        "playwright.config.ts",
+        "src/*/index.ts",
+        "src/kits/*/index.ts",
+        "src/games/*/index.{ts,tsx}",
+        "e2e/**",
+        "scripts/**",
+        "test/**"
+      ],
+      "project": ["src/**", "e2e/**", "scripts/**", "test/**"],
+      "ignoreDependencies": [
+        "@capacitor/android",
+        "@capacitor/app",
+        "@capacitor/cli",
+        "@capacitor/core",
+        "@capacitor/haptics",
+        "@capacitor/ios",
+        "@capacitor/preferences",
+        "@capacitor/screen-orientation",
+        "@capacitor/share",
+        "@capacitor/status-bar",
+        "@playwright/test",
+        "@web-games/chess-core",
+        "@web-games/two-player-core"
+      ]
+    },
+    "apps-games/two-player-core": {
+      "entry": [
+        "src/index.ts",
+        "src/*/index.ts",
+        "src/kits/*/index.ts",
+        "src/games/*/index.ts",
+        "vitest.config.ts",
+        "test/**"
+      ],
+      "project": ["src/**", "test/**"],
+      "ignoreDependencies": ["@vitest/coverage-v8", "@web-games/chess-core", "preact"]
+    },
     "apps-games/tide-tiles": {
       "entry": [
         "src/main.tsx",
@@ -535,6 +578,7 @@
   ],
   "ignoreIssues": {
     ".agents/resources/**": ["files"],
+    ".agents/games/*/store/*.ts": ["files"],
     ".agents/skills/expo-cicd-workflows/scripts/fetch.js": ["files"],
     ".agents/skills/expo-cicd-workflows/scripts/validate.js": ["files"],
     ".claude/skills/**/references/assets/*.js": ["files"],

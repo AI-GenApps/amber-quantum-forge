@@ -37,10 +37,12 @@ export function SettingsScreen() {
   const toast = useToastApi();
   const reset = (): void => {
     setConfirm(false);
-    void profile.reset().then(() => {
-      announcer.say(t("settings.resetDone"));
-      toast(t("settings.resetDone"));
-    });
+    void online.sync
+      .resetLocal(() => profile.reset())
+      .then(() => {
+        announcer.say(t("settings.resetDone"));
+        toast(t("settings.resetDone"));
+      });
   };
   return (
     <Page name="settings" title={t("settings.title")}>

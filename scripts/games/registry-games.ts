@@ -1,3 +1,4 @@
+import { TWO_PLAYER_REGISTRATION } from "./registry-games-two-player";
 import { WEB_ARCADE_GAME_REGISTRY } from "./registry-games-web";
 import {
   capabilities,
@@ -582,4 +583,5 @@ const CORE_GAME_REGISTRY: readonly GameRegistration[] = [
 export const GAME_REGISTRY: readonly GameRegistration[] = [
   ...CORE_GAME_REGISTRY,
   ...WEB_ARCADE_GAME_REGISTRY,
+  TWO_PLAYER_REGISTRATION,
 ];

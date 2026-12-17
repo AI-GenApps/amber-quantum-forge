@@ -1,0 +1,15 @@
+40-tank-duel L1v1: 50/50 finished, p1 29 p2 18 draws 3, timeouts 0, errors 0, mean 2.5 rounds / 1526 steps
+40-tank-duel L2v2: 50/50 finished, p1 23 p2 25 draws 2, timeouts 0, errors 0, mean 2.4 rounds / 1613 steps
+40-tank-duel L3v3: 50/50 finished, p1 19 p2 27 draws 4, timeouts 0, errors 0, mean 2.6 rounds / 1729 steps
+40-tank-duel L3v1: 50/50 finished, p1 39 p2 10 draws 1, timeouts 0, errors 0, mean 2.5 rounds / 1493 steps
+40-tank-duel L1v3: 50/50 finished, p1 11 p2 38 draws 1, timeouts 0, errors 0, mean 2.4 rounds / 1459 steps
+101-brick-rally L1v1: 50/50 finished, p1 26 p2 24 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2764 steps
+101-brick-rally L2v2: 50/50 finished, p1 25 p2 23 draws 2, timeouts 0, errors 0, mean 1.0 rounds / 5524 steps
+101-brick-rally L3v3: 50/50 finished, p1 19 p2 27 draws 4, timeouts 0, errors 0, mean 1.0 rounds / 8292 steps
+101-brick-rally L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2813 steps
+101-brick-rally L1v3: 50/50 finished, p1 3 p2 47 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2693 steps
+104-bumper-arena L1v1: 50/50 finished, p1 25 p2 21 draws 4, timeouts 0, errors 0, mean 2.6 rounds / 4709 steps
+104-bumper-arena L2v2: 50/50 finished, p1 25 p2 19 draws 6, timeouts 0, errors 0, mean 2.7 rounds / 6738 steps
+104-bumper-arena L3v3: 50/50 finished, p1 16 p2 20 draws 14, timeouts 0, errors 0, mean 2.9 rounds / 8580 steps
+104-bumper-arena L3v1: 50/50 finished, p1 49 p2 1 draws 0, timeouts 0, errors 0, mean 2.2 rounds / 6407 steps
+104-bumper-arena L1v3: 50/50 finished, p1 1 p2 47 draws 2, timeouts 0, errors 0, mean 2.2 rounds / 6432 steps
