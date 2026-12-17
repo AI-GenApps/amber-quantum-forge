@@ -34,10 +34,12 @@ Do not use it when:
    budget, or spend without it. Approval for one test is not approval for the next.
 2. **Analytics measure the right things.** You must be able to read D1 retention by install cohort, and
    ad and IAP revenue per user. Repo reality (checked 2026-12-17):
-   - No Firebase Analytics or GameAnalytics SDK exists in game code.
-   - AdMob exists only in Ludo: `apps-native/games/ludo/lib/src/net/ludo_ads_service.dart`,
+   - No Firebase Analytics, GameAnalytics or PostHog SDK exists in game code.
+   - The AdMob client SDK exists only in Ludo: `apps-native/games/ludo/lib/src/net/ludo_ads_service.dart`,
      `ludo_ads_config.dart`, `state/ludo_rewarded_ads_state.dart`. Runbook:
-     `docs-internal/gaming/ludo-revenuecat-admob-runbook.md`.
+     `docs-internal/gaming/ludo-revenuecat-admob-runbook.md`. Server-side AdMob reward verification
+     (SSV) exists for Ludo (`packages/api/src/games/ludo/admob-ssv.ts`) and Merge Relay
+     (`packages/api/src/games/merge-relay/ad-ssv*.ts`).
    - So for most games, **step 0 is instrumentation**. Do not buy installs until it is in and verified.
 3. **Store listing is live and the build is crash-free.** Installs must come from the real store page.
    Check crash-free rate on a real device first.
