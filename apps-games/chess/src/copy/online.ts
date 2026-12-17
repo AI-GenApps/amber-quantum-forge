@@ -22,6 +22,8 @@ export const onlineCopy = {
   "online.username.failed": "The username was not saved. Try again.",
   "online.quick": "Quick match",
   "online.quickHelp": "Find an opponent of a similar rating.",
+  "online.opponentsNote":
+    "Online matches may include AI opponents when no other player is available.",
   "online.rated": "Rated game",
   "online.ratedHelp": "Rated games change your rating. Casual games do not.",
   "online.ratedOn": "Rated",

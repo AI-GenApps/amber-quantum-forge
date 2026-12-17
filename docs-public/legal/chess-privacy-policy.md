@@ -4,7 +4,7 @@ title: Chess Studio Privacy Policy
 
 # Chess Studio - Royale Shatranj Privacy Policy
 
-**Last updated: 2026-12-13**
+**Last updated: 2026-12-17**
 
 Chess Studio - Royale Shatranj (package name `app.w3dev.chess`), by W3 Dev Private Limited, is a chess game for Android, iOS and web browsers. You can play the
 computer, share one phone, solve puzzles and play the daily puzzle completely offline, and you can play other
@@ -81,6 +81,8 @@ sheet if you choose to save your profile). All art, sounds and fonts ship inside
 app and are not loaded from the internet.
 
 ## Other players
+
+Online matches may include AI opponents when no other player is available. An AI opponent plays only casual (unrated) quick matches and never changes your rating.
 
 Other players see your username, your online rating and your moves. Anyone who opens the Daily memory challenge
 leaderboard sees the username, accuracy and time of every player who submitted a score that day, the same

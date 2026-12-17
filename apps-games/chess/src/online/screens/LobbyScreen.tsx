@@ -139,6 +139,9 @@ export function LobbyScreen({ joinCode }: { readonly joinCode?: string | undefin
           )}
           <h2 class="ch-eyebrow">{t("online.quick")}</h2>
           <p class="ch-muted">{t("online.quickHelp")}</p>
+          <p class="ch-muted" data-opponents-note="true">
+            {t("online.opponentsNote")}
+          </p>
           <div class="ch-group">
             <Toggle label={t("online.rated")} checked={rated} onChange={setRated} />
           </div>

@@ -50,6 +50,13 @@ describe("online lobby", () => {
     expect(root.querySelector('[data-quick="1+0"]')).not.toBeNull();
   });
 
+  it("discloses that online matches may include AI opponents", async () => {
+    const { root } = await open({ name: "online", params: undefined });
+    expect(root.querySelector("[data-opponents-note]")?.textContent).toBe(
+      "Online matches may include AI opponents when no other player is available.",
+    );
+  });
+
   it("asks for a nickname while the server still holds the generated one", async () => {
     const { root } = await open({ name: "online", params: undefined }, (world) => {
       world.profile = { ...world.profile, nickname: "Player1234" };

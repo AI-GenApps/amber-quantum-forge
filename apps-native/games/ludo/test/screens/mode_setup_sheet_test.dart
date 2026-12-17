@@ -188,6 +188,26 @@ void main() {
       expect(choice!.coinTier, isNull);
     });
 
+    testWidgets('Online sheet discloses that AI opponents may play', (
+      tester,
+    ) async {
+      final wallet = await syncedWallet(100000);
+      await harness(tester, (context) async {
+        return OnlineModeSetupSheet.show(context, wallet: wallet);
+      })();
+      expect(
+        find.text(
+          'Online matches may include AI opponents when no other player is '
+          'available.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const Key('online-setup-ai-disclosure')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('Online sheet returns the chosen tier', (tester) async {
       final wallet = await syncedWallet(100000);
       LudoOnlineSetupChoice? choice;
