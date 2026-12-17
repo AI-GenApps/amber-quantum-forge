@@ -168,9 +168,11 @@ export class PostgresHeartbeatSink implements HeartbeatSink {
   constructor(private readonly sql: Sql) {}
 
   async write(instanceId: string, payload: HeartbeatPayload, isLeader: boolean): Promise<void> {
+    // Bound as text then cast: postgres.js would JSON-encode a string bound straight to a jsonb
+    // parameter a second time, storing a JSON string instead of an object.
     await this.sql.unsafe(
       `insert into relay_heartbeats (instance_id, payload, is_leader, updated_at)
-       values ($1, $2::jsonb, $3, timezone('utc', now()))
+       values ($1, $2::text::jsonb, $3, timezone('utc', now()))
        on conflict (instance_id) do update
        set payload = excluded.payload, is_leader = excluded.is_leader, updated_at = excluded.updated_at`,
       [instanceId, JSON.stringify(payload), isLeader],
