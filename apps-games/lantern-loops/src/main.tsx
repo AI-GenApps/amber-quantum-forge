@@ -4,6 +4,7 @@ import {
   createHaptics,
   createLifecycle,
   createMotion,
+  createPlaygamaRuntime,
   createRouter,
   injectKitStyles,
   shareContent,
@@ -24,11 +25,23 @@ injectKitStyles();
 injectGameStyles();
 applyGameTheme(false);
 
-const lifecycle = createLifecycle();
-void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: "#12132E" });
+const playgama = createPlaygamaRuntime();
+const lifecycle = playgama ? playgama.lifecycle : createLifecycle();
+if (!playgama) {
+  void (lifecycle as ReturnType<typeof createLifecycle>).setupDisplay({
+    lockPortrait: true,
+    statusBarColor: "#12132E",
+  });
+}
 
-const services = createServices();
-const baseBoot = createBoot(services);
+const services = createServices(playgama ? { adapter: playgama.storage } : {});
+const audio = createAudioManager({ volumes: { music: MUSIC_BUS_VOLUME } });
+playgama?.attachAudio(audio);
+const rawBoot = createBoot(services);
+const baseBoot: AppEnv["boot"] = async (onProgress) => {
+  await playgama?.initialize();
+  await rawBoot(onProgress);
+};
 const env: AppEnv = {
   services,
   router: createRouter<Routes>("boot"),
@@ -36,7 +49,7 @@ const env: AppEnv = {
     services.settings.effectiveReducedMotion(systemPrefersReducedMotion()),
   ),
   lifecycle,
-  audio: createAudioManager({ volumes: { music: MUSIC_BUS_VOLUME } }),
+  audio,
   haptics: createHaptics(),
   feedback: createFeedbackBus(),
   share: shareContent,
@@ -47,7 +60,8 @@ const env: AppEnv = {
         await applyQaParams(services, window.location.search);
       }
     : baseBoot,
-  exitApp: () => void CapacitorApp.exitApp(),
+  exitApp: playgama ? () => undefined : () => void CapacitorApp.exitApp(),
+  playgama,
 };
 
 const root = document.getElementById("app");
