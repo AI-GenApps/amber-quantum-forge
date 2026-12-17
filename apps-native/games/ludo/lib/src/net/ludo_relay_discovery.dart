@@ -9,6 +9,7 @@ library;
 import 'package:platform_core/platform_core.dart' show Clock, SystemClock;
 
 import 'ludo_net_log.dart';
+import 'ludo_relay_wire.dart' show ludoRelayUrlAllowed;
 import 'ludo_wire_json.dart' show LudoJson;
 
 /// The `feature_flags` entry that switches the Ludo relay client off.
@@ -22,8 +23,8 @@ const ludoRelayPositiveTtl = Duration(minutes: 5);
 const ludoRelayNegativeTtl = Duration(seconds: 30);
 
 /// True when [config] names a relay socket address and the kill switch is
-/// not thrown. [allowInsecure] also accepts a `ws://` address (local debug
-/// builds only).
+/// not thrown. Only `wss://` is accepted; [allowInsecure] (debug builds) also
+/// accepts `ws://` to a loopback host (see [ludoRelayUrlAllowed]).
 bool ludoRelayEnabledIn(LudoJson config, {bool allowInsecure = false}) {
   final flags = config['feature_flags'];
   if (flags is Map && flags[ludoRelayKillSwitchFlag] == false) return false;
@@ -31,9 +32,9 @@ bool ludoRelayEnabledIn(LudoJson config, {bool allowInsecure = false}) {
   if (relay is! Map) return false;
   final wsUrl = relay['wsUrl'];
   if (wsUrl is! String) return false;
-  final uri = Uri.tryParse(wsUrl);
-  if (uri == null || uri.host.isEmpty) return false;
-  return uri.scheme == 'wss' || (allowInsecure && uri.scheme == 'ws');
+  final allowed = ludoRelayUrlAllowed(wsUrl, allowInsecure: allowInsecure);
+  if (!allowed) ludoNetLog('relay discovery rejected the socket address');
+  return allowed;
 }
 
 /// Answers "may this client use the relay?", caching the answer.

@@ -7,6 +7,11 @@
 import type { MatchTransport } from "@repo/match-core";
 import { hasFirebaseAdminConfig } from "../../firebase/admin";
 import { NullTransport, sharedMatchTransport } from "../match/transport";
+import {
+  FirestoreMatchViewCleaner,
+  type MatchViewCleaner,
+  NullMatchViewCleaner,
+} from "./firestore-match-view-cleanup";
 import { FirestoreMatchViewPublisher } from "./firestore-match-view-publisher";
 import { type MatchViewPublisher, NullMatchViewPublisher } from "./match-view-publisher";
 import { FanoutMatchViewPublisher, RelayMatchViewPublisher } from "./relay-match-view-publisher";
@@ -29,4 +34,12 @@ export function resolveMatchViewPublisher(
   // of before: no behaviour change.
   if (relay instanceof NullTransport) return mirror;
   return new FanoutMatchViewPublisher([mirror, new RelayMatchViewPublisher(relay)]);
+}
+
+/**
+ * The cron's cleaner of terminal matches' Firestore mirrors: real when Firebase Admin is
+ * configured, a no-op otherwise (nothing was published, so nothing exists to clean).
+ */
+export function resolveMatchViewCleaner(): MatchViewCleaner {
+  return hasFirebaseAdminConfig() ? new FirestoreMatchViewCleaner() : new NullMatchViewCleaner();
 }

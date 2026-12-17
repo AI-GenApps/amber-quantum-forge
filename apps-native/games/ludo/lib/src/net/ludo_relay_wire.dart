@@ -27,21 +27,48 @@ String ludoRelayJoinFrame(int lastSeq) =>
 /// The `ping` frame.
 const ludoRelayPingFrame = '{"type":"ping"}';
 
+/// Hosts a debug build may reach over plain `ws://`: loopback, plus the
+/// Android emulator's alias for the host machine.
+const _loopbackHosts = {'localhost', '127.0.0.1', '10.0.2.2', '::1'};
+
+/// Whether the client may open a relay socket at [url]. Always `wss://`;
+/// `ws://` only when [allowInsecure] (debug builds) and only to a loopback
+/// host, so a token never crosses a network in the clear.
+bool ludoRelayUrlAllowed(String url, {bool allowInsecure = false}) {
+  final uri = Uri.tryParse(url);
+  if (uri == null || uri.host.isEmpty) return false;
+  if (uri.scheme == 'wss') return true;
+  return allowInsecure &&
+      uri.scheme == 'ws' &&
+      _loopbackHosts.contains(uri.host);
+}
+
 /// What `POST /api/games/ludo/matches/:matchId/relay-token` answers: a token
 /// for this match's room and the socket address to open.
 final class LudoRelayToken {
-  const LudoRelayToken({required this.token, required this.url});
+  const LudoRelayToken({
+    required this.token,
+    required this.url,
+    this.expiresAt,
+  });
 
   final String token;
 
   /// `wss://` address of the relay socket.
   final String url;
 
+  /// When the server stops accepting [token] at the upgrade; `null` when the
+  /// answer carried none (or one that is not a timestamp), in which case the
+  /// caller assumes the documented lifetime.
+  final DateTime? expiresAt;
+
   static LudoRelayToken fromWire(LudoJson value) {
     requireFields(value, {'token', 'url'}, 'relay token response');
+    final expiresAt = value['expiresAt'];
     return LudoRelayToken(
       token: readText(value, 'token', 4096),
       url: readText(value, 'url', 2048),
+      expiresAt: expiresAt is String ? DateTime.tryParse(expiresAt) : null,
     );
   }
 }

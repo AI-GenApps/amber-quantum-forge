@@ -8,7 +8,7 @@ import {
 } from "../tokens";
 import { isGameEnvironment } from "../validation";
 import { DrizzleLudoAccountData } from "./account-data-drizzle";
-import { resolveMatchViewEraser } from "./account-match-views";
+import { resolveMatchAccessEraser, resolveMatchViewEraser } from "./account-match-views";
 import { registerLudoAccountRoutes } from "./account-routes";
 import { registerLudoActiveMatchRoutes } from "./active-matches";
 import { registerLudoAdminRoutes } from "./admin-routes";
@@ -679,6 +679,7 @@ export function createConfiguredLudoRoutes(): Hono {
     admobAdUnitIds: configuredAdMobAdUnitIds(),
     accountData: process.env.DATABASE_URL ? new DrizzleLudoAccountData() : undefined,
     eraseMatchView: resolveMatchViewEraser(),
+    eraseMatchAccess: resolveMatchAccessEraser(),
   });
 }
 

@@ -1,11 +1,14 @@
 // `LudoRelayMatchStateSource` (epic 33, milestone 7): the relay on top of the
 // source Ludo already had. A fake base source and a scripted socket, on
 // virtual time.
+import 'dart:async';
+
 // fake_async ships with flutter_test (same SDK pin) so is always resolvable.
 // ignore: depend_on_referenced_packages
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo/src/net/ludo_match_state_source.dart';
+import 'package:ludo/src/net/ludo_net_log.dart';
 import 'package:ludo/src/net/ludo_relay_source.dart';
 import 'package:ludo/src/net/ludo_session_models.dart';
 import 'package:ludo/src/net/ludo_wire_json.dart' show LudoApiException;
@@ -144,8 +147,12 @@ void main() {
     });
   });
 
-  test('a snapshot read that fails is not an error for the board', () {
+  test('a snapshot read that fails is not an error for the board, but is '
+      'reported', () {
     fakeAsync((async) {
+      final logged = <String>[];
+      ludoNetLogSinkForTest = logged.add;
+      addTearDown(() => ludoNetLogSinkForTest = null);
       final harness = _Harness(async);
       harness.base.refreshFails = true;
 
@@ -154,8 +161,75 @@ void main() {
 
       expect(harness.base.refreshes, 1);
       expect(harness.source.isRelayHealthy, isTrue);
+      expect(logged.where((line) => line.contains('resync failed')), [
+        'ludo-net: relay resync failed StateError',
+      ]);
 
       harness.source.dispose();
+    });
+  });
+
+  test('a failed snapshot read does not stop the next resync', () {
+    fakeAsync((async) {
+      final harness = _Harness(async);
+      harness.base.refreshFails = true;
+      harness.socket.join();
+      async.flushMicrotasks();
+
+      harness.base.refreshFails = false;
+      harness.socket.receive({'type': 'resync_required', 'seq': 900});
+      async.flushMicrotasks();
+
+      expect(harness.base.refreshes, 2);
+      expect(harness.views.map((view) => view.matchId), ['http']);
+
+      harness.source.dispose();
+    });
+  });
+
+  test('resyncs asked for while one is being read run one at a time, and a '
+      'late request still gets its own read', () {
+    fakeAsync((async) {
+      final harness = _Harness(async);
+      final gate = harness.base.refreshGate = Completer<void>();
+      harness.socket.join();
+      async.flushMicrotasks();
+      expect(harness.base.refreshes, 1);
+
+      harness.socket
+        ..receive({'type': 'resync_required', 'seq': 900})
+        ..receive({'type': 'resync_required', 'seq': 901});
+      async.flushMicrotasks();
+      expect(harness.base.refreshes, 1, reason: 'the first read is still out');
+
+      harness.base.refreshGate = null;
+      gate.complete();
+      async.flushMicrotasks();
+      // Both late requests are answered by one follow-up read, not two
+      // parallel ones.
+      expect(harness.base.refreshes, 2);
+
+      harness.source.dispose();
+    });
+  });
+
+  test('disposing while a snapshot read is out drops the queued resync', () {
+    fakeAsync((async) {
+      final harness = _Harness(async);
+      final gate = harness.base.refreshGate = Completer<void>();
+      harness.socket.join();
+      async.flushMicrotasks();
+      harness.socket
+        ..receive({'type': 'resync_required', 'seq': 900})
+        ..receive({'type': 'resync_required', 'seq': 901});
+      async.flushMicrotasks();
+
+      harness.source.dispose();
+      harness.base.refreshGate = null;
+      gate.complete();
+      async.flushMicrotasks();
+
+      expect(harness.base.refreshes, 1);
     });
   });
 

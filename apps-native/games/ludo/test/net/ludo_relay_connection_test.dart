@@ -1,6 +1,8 @@
 // The relay socket of one match (epic 33, milestone 7): join and resume,
 // backoff, token refresh, liveness, and the app lifecycle, on virtual time
 // with a scripted socket.
+import 'dart:math';
+
 // fake_async ships with flutter_test (same SDK pin) so is always resolvable.
 // ignore: depend_on_referenced_packages
 import 'package:fake_async/fake_async.dart';
@@ -10,8 +12,20 @@ import 'package:ludo/src/net/ludo_relay_wire.dart';
 
 import 'ludo_relay_test_support.dart';
 
+/// Jitter always at its maximum.
+final class _MaxRandom implements Random {
+  @override
+  bool nextBool() => true;
+
+  @override
+  double nextDouble() => 1;
+
+  @override
+  int nextInt(int max) => max - 1;
+}
+
 final class _Harness {
-  _Harness(this.async) {
+  _Harness(this.async, {Random? random}) {
     connection = LudoRelayConnection(
       grants: grants,
       socketFactory: sockets.call,
@@ -19,7 +33,7 @@ final class _Harness {
       onResync: () => resyncs += 1,
       onHealthChanged: health.add,
       onUnavailable: () => unavailable += 1,
-      random: ZeroRandom(),
+      random: random ?? ZeroRandom(),
     );
   }
 
@@ -213,14 +227,15 @@ void main() {
       });
     });
 
-    test('a failing token request backs off too, and never gives up', () {
+    test('a failing token request backs off, then recovers within the '
+        'attempt budget', () {
       fakeAsync((async) {
         final harness = _Harness(async);
         harness.grants.failure = StateError('offline');
         harness.start();
         expect(harness.sockets.sockets, isEmpty);
 
-        for (var attempt = 0; attempt < 6; attempt++) {
+        for (var attempt = 0; attempt < 4; attempt++) {
           async.elapse(const Duration(seconds: 31));
           async.flushMicrotasks();
         }
@@ -231,6 +246,134 @@ void main() {
         async.elapse(const Duration(seconds: 31));
         async.flushMicrotasks();
         expect(harness.sockets.sockets, hasLength(1));
+
+        harness.connection.stop();
+      });
+    });
+
+    test('jitter stretches a reconnect delay by at most a fifth', () {
+      fakeAsync((async) {
+        final jittery = _Harness(async, random: _MaxRandom());
+        jittery.grants.failure = StateError('offline');
+        jittery.start();
+        expect(jittery.grants.calls, 1);
+
+        // Full jitter stretches the first delay from 1 s to 1.2 s.
+        async.elapse(const Duration(milliseconds: 1199));
+        expect(jittery.grants.calls, 1);
+        async.elapse(const Duration(milliseconds: 2));
+        async.flushMicrotasks();
+        expect(jittery.grants.calls, 2);
+
+        jittery.connection.stop();
+      });
+    });
+
+    test('keeps failing: stops after ten attempts instead of spinning, and '
+        'the app returning starts afresh', () {
+      fakeAsync((async) {
+        final harness = _Harness(async);
+        harness.grants.failure = StateError('offline');
+        harness.start();
+
+        async.elapse(const Duration(minutes: 30));
+        async.flushMicrotasks();
+        expect(harness.grants.calls, ludoRelayMaxFailures);
+        expect(harness.unavailable, 0, reason: 'not the same as "no relay"');
+
+        // Quiet from here on, however long it lasts.
+        async.elapse(const Duration(hours: 2));
+        async.flushMicrotasks();
+        expect(harness.grants.calls, ludoRelayMaxFailures);
+
+        harness.grants.failure = null;
+        harness.connection.resume();
+        async.flushMicrotasks();
+        expect(harness.sockets.sockets, hasLength(1));
+        harness.socket.join();
+        async.flushMicrotasks();
+        expect(harness.connection.isHealthy, isTrue);
+
+        harness.connection.stop();
+      });
+    });
+
+    test('refused upgrades also stop after ten attempts', () {
+      fakeAsync((async) {
+        final harness = _Harness(async)..start();
+
+        var refused = 0;
+        for (var round = 0; round < ludoRelayMaxFailures + 5; round++) {
+          final sockets = harness.sockets.sockets;
+          if (sockets.length > refused) sockets[refused++].failToOpen();
+          async.flushMicrotasks();
+          async.elapse(const Duration(seconds: 40));
+          async.flushMicrotasks();
+        }
+
+        expect(harness.sockets.sockets, hasLength(ludoRelayMaxFailures));
+        expect(harness.health, isEmpty);
+
+        harness.connection.stop();
+      });
+    });
+
+    test('a relay that accepts the socket and drops it at once keeps '
+        'backing off', () {
+      fakeAsync((async) {
+        final harness = _Harness(async)..start();
+
+        final gaps = <int>[];
+        var last = async.elapsed;
+        for (var attempt = 0; attempt < 5; attempt++) {
+          harness.socket.join();
+          async.flushMicrotasks();
+          harness.socket.serverClose();
+          async.flushMicrotasks();
+          final before = harness.sockets.sockets.length;
+          while (harness.sockets.sockets.length == before) {
+            async.elapse(const Duration(milliseconds: 100));
+            async.flushMicrotasks();
+          }
+          gaps.add((async.elapsed - last).inMilliseconds);
+          last = async.elapsed;
+        }
+
+        // 1, 2, 4, 8, 16 seconds: a flapping link is not retried every second.
+        expect(gaps, [1000, 2000, 4000, 8000, 16000]);
+
+        harness.connection.stop();
+      });
+    });
+
+    test('a link that held for thirty seconds retries after one second', () {
+      fakeAsync((async) {
+        final harness = _Harness(async)..start();
+        // Three quick failures first.
+        for (var attempt = 0; attempt < 3; attempt++) {
+          harness.socket.join();
+          async.flushMicrotasks();
+          harness.socket.serverClose();
+          async.flushMicrotasks();
+          async.elapse(const Duration(seconds: 10));
+          async.flushMicrotasks();
+        }
+        expect(harness.sockets.sockets, hasLength(4));
+
+        harness.socket.join();
+        async.flushMicrotasks();
+        // The relay answers every ping, so the link stays up.
+        for (var second = 0; second < 31; second += 5) {
+          async.elapse(const Duration(seconds: 5));
+          harness.socket.receive({'type': 'pong'});
+          async.flushMicrotasks();
+        }
+        harness.socket.serverClose();
+        async.flushMicrotasks();
+
+        async.elapse(const Duration(milliseconds: 1001));
+        async.flushMicrotasks();
+        expect(harness.sockets.sockets, hasLength(5));
 
         harness.connection.stop();
       });

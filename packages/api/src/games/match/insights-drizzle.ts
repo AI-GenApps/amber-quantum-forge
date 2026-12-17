@@ -25,6 +25,7 @@ import {
   type SQL,
   sql,
 } from "@repo/db";
+import { LUDO_BOT_SUBJECT_PREFIX } from "../ludo/bot-mover";
 import {
   type BotOutcome,
   type BotOutcomeRow,
@@ -170,6 +171,10 @@ export class DrizzleMatchInsightsSource implements MatchInsightsSource {
   }
 
   private async ludoLive(now: Date): Promise<LiveRow> {
+    // A bot opponent is a server-created bot (`bot:` subject). A human seat the server took over
+    // after repeated missed turns (AFK) also has `isBot` set but keeps the human's own subject;
+    // such a match started between humans and stays "humans only" here, as `isServerBotSubject`
+    // draws the same line for the wallet.
     const seatedBot = this.database
       .select({ one: sql`1` })
       .from(ludoPlayers)
@@ -179,6 +184,7 @@ export class DrizzleMatchInsightsSource implements MatchInsightsSource {
           eq(ludoPlayers.environment, ludoMatches.environment),
           eq(ludoPlayers.matchId, ludoMatches.matchId),
           eq(ludoPlayers.isBot, true),
+          sql`${ludoPlayers.subject} LIKE ${`${LUDO_BOT_SUBJECT_PREFIX}%`}`,
         ),
       );
     const active = (withBots: boolean) =>

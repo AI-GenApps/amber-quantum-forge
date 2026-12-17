@@ -40,6 +40,7 @@ void main() {
 
         expect(token.token, 'relay-token');
         expect(token.url, 'wss://relay.example.test/v1/ws');
+        expect(token.expiresAt, DateTime.utc(2026, 1, 1, 0, 10));
         expect(transport.requests.single.$3, 'Bearer api-token');
       },
     );
@@ -124,6 +125,66 @@ void main() {
         ('GET api/config/app-metadata', null),
         ('POST api/games/ludo/matches/match-1/relay-token', 'Bearer api-token'),
       ]);
+    });
+
+    test('never opens a ws:// socket outside a debug build, nor to a remote '
+        'host in one', () async {
+      for (final (allowInsecure, host) in [
+        (false, 'localhost:8080'),
+        (true, 'relay.example.test'),
+      ]) {
+        final url = 'ws://$host/v1/ws';
+        final transport = QueueLudoTransport({
+          'GET api/config/app-metadata': [
+            jsonResponse({
+              'match_relay': {'wsUrl': url},
+            }),
+          ],
+          'POST api/games/ludo/matches/match-1/relay-token': [
+            jsonResponse({'token': 'rt', 'url': url}),
+          ],
+        });
+        final sockets = FakeSocketFactory();
+        final launcher = LudoRelayLauncher(
+          gateway: LudoGateway(config: _config(), transport: transport),
+          apiAccessTokenProvider: () async => 'api-token',
+          allowInsecure: allowInsecure,
+          socketFactory: sockets.call,
+        );
+
+        final source = launcher.wrap(FakeBaseSource(), matchId: 'match-1');
+        addTearDown(source.dispose);
+        await pumpEventQueue();
+
+        expect(sockets.sockets, isEmpty, reason: url);
+      }
+    });
+
+    test('a debug build may open ws:// to a loopback host', () async {
+      const url = 'ws://localhost:8080/v1/ws';
+      final transport = QueueLudoTransport({
+        'GET api/config/app-metadata': [
+          jsonResponse({
+            'match_relay': {'wsUrl': url},
+          }),
+        ],
+        'POST api/games/ludo/matches/match-1/relay-token': [
+          jsonResponse({'token': 'rt', 'url': url}),
+        ],
+      });
+      final sockets = FakeSocketFactory();
+      final launcher = LudoRelayLauncher(
+        gateway: LudoGateway(config: _config(), transport: transport),
+        apiAccessTokenProvider: () async => 'api-token',
+        allowInsecure: true,
+        socketFactory: sockets.call,
+      );
+
+      final source = launcher.wrap(FakeBaseSource(), matchId: 'match-1');
+      addTearDown(source.dispose);
+      await pumpEventQueue();
+
+      expect(sockets.sockets.single.url.toString(), url);
     });
 
     test('opens no socket when the server has no relay', () async {

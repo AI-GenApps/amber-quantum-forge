@@ -28,3 +28,26 @@ Status: built as nine stacked PRs, in review (2026-12-17). Go-live steps: [`docs
 - [ ] Paste the updated Ludo and Chess store listings (both carry the AI-opponent sentence in the repo); redeploy `apps/web` so the privacy and support pages carry the disclosure.
 - [ ] Decide the XP follow-up (tie XP claims to a match id and ignore claims for matches with a bot seat) and the end of the own-uid-on-own-seat release (`bot-policy.md`, Decided 1).
 - [ ] Set `feature_flags.chessRealtimeRelay` to `true` (`PUT /api/config/feature_flags`) once the relay is live, to move the Chess web client onto it.
+
+## Follow-ups (branch `feat/match-service-followups`)
+
+Review follow-ups after the nine milestone PRs.
+
+Server and web (this branch):
+
+- [x] Ludo Firestore `access/{uid}` documents are no longer kept forever. A terminal (`finished` / `abandoned`) match gets a `matchViewCleanup/{matchId}` marker 15 minutes ahead; the existing Ludo cron (`sweep-timeouts`) deletes the match's access documents, the match document and the marker once it is due (`firestore-match-view-cleanup.ts`). The grace period keeps the final snapshot readable. Failures are logged and reported in the cron response.
+- [x] Account deletion removes the leaving player's `access/{uid}` document from live matches (best effort, logged) and the whole mirror, access documents included, of finished ones.
+- [x] A failing Firestore publish is now logged (`ludo_match_view_publish_failed`) instead of swallowed.
+- [x] Admin multiplayer page: tests for the aggregation, rendering and the admin gating (`apps/web/test/`, run with `bun test`).
+- [x] Admin multiplayer: a Ludo match whose human seat the server took over after missed turns (AFK) stays under "humans only"; only a server bot (`bot:` subject) counts as "with bots".
+- [x] Stale docs: Ludo opponents are no longer described as "Player N" with a colour-derived avatar (`docs-internal/gaming/ludo-flutter-plan.md`).
+
+Flutter client (fixed on the same branch by a parallel change):
+
+- [ ] Relay URLs must be `wss` only.
+- [ ] Honor the relay token's `expiresAt`.
+- [ ] Single-flight token refresh.
+- [ ] Resync errors surfaced to the UI, and resync single-flight.
+- [ ] Reconnect backoff.
+
+Owner actions: none new. The cleanup needs no new Firestore index or rule change; `matchViewCleanup` is denied to clients by the default rule.

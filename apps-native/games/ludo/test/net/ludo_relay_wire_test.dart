@@ -110,6 +110,61 @@ void main() {
     });
     expect(token.token, 't');
     expect(token.url, 'wss://relay.example.test/v1/ws');
+    expect(token.expiresAt, DateTime.utc(2026, 1, 1, 0, 10));
     expect(() => LudoRelayToken.fromWire({'token': 't'}), throwsA(anything));
+  });
+
+  test('LudoRelayToken has no expiry when the answer has none that parses', () {
+    for (final expiresAt in <Object?>[null, 'soon', 42]) {
+      final token = LudoRelayToken.fromWire({
+        'token': 't',
+        'url': 'wss://relay.example.test/v1/ws',
+        'expiresAt': ?expiresAt,
+      });
+      expect(token.expiresAt, isNull, reason: '$expiresAt');
+    }
+  });
+
+  group('ludoRelayUrlAllowed', () {
+    test(
+      'wss always, ws only to loopback and only when insecure is allowed',
+      () {
+        expect(ludoRelayUrlAllowed('wss://relay.example.test/v1/ws'), isTrue);
+        expect(ludoRelayUrlAllowed('ws://relay.example.test/v1/ws'), isFalse);
+        expect(
+          ludoRelayUrlAllowed(
+            'ws://relay.example.test/v1/ws',
+            allowInsecure: true,
+          ),
+          isFalse,
+          reason: 'a remote host is never reachable in the clear',
+        );
+        for (final host in ['localhost', '127.0.0.1', '10.0.2.2', '[::1]']) {
+          final url = 'ws://$host:8080/v1/ws';
+          expect(ludoRelayUrlAllowed(url), isFalse, reason: url);
+          expect(
+            ludoRelayUrlAllowed(url, allowInsecure: true),
+            isTrue,
+            reason: url,
+          );
+        }
+      },
+    );
+
+    test('anything else is refused', () {
+      for (final url in [
+        'https://relay.example.test',
+        'http://localhost:8080',
+        'relay',
+        'wss://',
+        '',
+      ]) {
+        expect(
+          ludoRelayUrlAllowed(url, allowInsecure: true),
+          isFalse,
+          reason: url,
+        );
+      }
+    });
   });
 }

@@ -97,6 +97,8 @@ final class LudoRelayMatchStateSource
   final _permanentFailureController =
       StreamController<LudoApiException>.broadcast();
   bool _disposed = false;
+  bool _resyncing = false;
+  bool _resyncAgain = false;
 
   @override
   Stream<LudoMatchView> get states => _controller.stream;
@@ -134,8 +136,35 @@ final class LudoRelayMatchStateSource
 
   void _onResync() {
     if (_disposed) return;
-    // `refresh` re-emits the snapshot on [states] through the base source.
-    unawaited(refresh().then<void>((_) {}, onError: (Object _) {}));
+    if (_resyncing) {
+      // One snapshot read at a time; a request that arrives while it is out
+      // may be for state newer than that read, so one more follows.
+      _resyncAgain = true;
+      return;
+    }
+    unawaited(_resync());
+  }
+
+  /// Reads the HTTP snapshot (`refresh` re-emits it on [states] through the
+  /// base source). A failure is logged and the poll, which never stopped,
+  /// carries the state; it is never thrown at the socket's frame handler.
+  Future<void> _resync() async {
+    _resyncing = true;
+    try {
+      do {
+        _resyncAgain = false;
+        try {
+          await refresh();
+        } on Object catch (error) {
+          final status = error is LudoApiException
+              ? ' status=${error.statusCode}'
+              : '';
+          ludoNetLog('relay resync failed ${error.runtimeType}$status');
+        }
+      } while (_resyncAgain && !_disposed);
+    } finally {
+      _resyncing = false;
+    }
   }
 
   void _onHealthChanged(bool healthy) {
@@ -180,6 +209,7 @@ final class LudoRelayLauncher {
     LudoRelayDiscovery? discovery,
   }) : _gateway = gateway,
        _apiAccessTokenProvider = apiAccessTokenProvider,
+       _allowInsecure = allowInsecure,
        _socketFactory = socketFactory ?? openLudoRelaySocket,
        _discovery =
            discovery ??
@@ -190,6 +220,7 @@ final class LudoRelayLauncher {
 
   final LudoGateway _gateway;
   final Future<String> Function() _apiAccessTokenProvider;
+  final bool _allowInsecure;
   final LudoRelaySocketFactory _socketFactory;
   final LudoRelayDiscovery _discovery;
 
@@ -202,6 +233,7 @@ final class LudoRelayLauncher {
     return LudoRelayMatchStateSource(
       base: base,
       grants: CachingLudoRelayGrants(
+        allowInsecure: _allowInsecure,
         request: () async => _gateway.createRelayToken(
           matchId: matchId,
           apiAccessToken: await _apiAccessTokenProvider(),

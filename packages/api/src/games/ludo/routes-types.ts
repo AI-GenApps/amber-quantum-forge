@@ -1,6 +1,6 @@
 import type { GameTokenVerifier } from "../tokens";
 import type { LudoAccountData } from "./account-data";
-import type { LudoMatchViewEraser } from "./account-match-views";
+import type { LudoMatchAccessEraser, LudoMatchViewEraser } from "./account-match-views";
 import type { LudoAdminAuthorizer } from "./admin-auth";
 import type { AdMobVerifierKeyProvider } from "./admob-ssv";
 import type { LudoEconomyStore } from "./economy-store";
@@ -55,4 +55,6 @@ export interface LudoRouteDependencies {
   removeIdentity?: (uid: string) => Promise<void>;
   /** `DELETE /account`: removes a finished match's realtime mirror. */
   eraseMatchView?: LudoMatchViewEraser;
+  /** `DELETE /account`: removes the player's access document from matches still being played. */
+  eraseMatchAccess?: LudoMatchAccessEraser;
 }
