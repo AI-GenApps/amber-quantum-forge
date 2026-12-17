@@ -7,6 +7,7 @@ import {
   networkAllowed,
   runAudit,
   scaffoldDependencies,
+  URL_ALLOWLIST,
   writeAudit,
 } from "../../scripts/no-data-audit";
 import { APP_DIR } from "./paths";
@@ -60,6 +61,23 @@ describe("no-data audit", () => {
     const lines = ['fetch("https://example.com/x")', "new WebSocket(url)"];
     const hits = NETWORK_APIS.filter((api) => lines.some((line) => line.includes(api)));
     expect(hits).toEqual(["fetch(", "WebSocket"]);
+  });
+
+  it("allows the relay host inside src/online only", () => {
+    const rule = URL_ALLOWLIST.find((candidate) => candidate.name.startsWith("match relay host"));
+    expect(rule).toBeDefined();
+    const url = "wss://relay.zyberstudio.com/v1/ws";
+    expect(rule?.allows("src/online/net/relay-grant.ts", url)).toBe(true);
+    expect(rule?.allows("src/screens/Home.tsx", url)).toBe(false);
+    expect(rule?.allows("src/online/net/relay-grant.ts", "wss://evil.example/v1/ws")).toBe(false);
+    expect(
+      rule?.allows("src/online/net/relay-grant.ts", "wss://relay.zyberstudio.com.evil.test"),
+    ).toBe(false);
+  });
+
+  it("keeps the relay address out of the source: the client reads it from the API's config", () => {
+    const { allowedUrls } = runAudit();
+    expect(allowedUrls.filter((entry) => /relay/i.test(entry.url))).toEqual([]);
   });
 
   it("keeps the exact dependency set of the scaffold", () => {

@@ -104,6 +104,7 @@ export const fakeApi = (overrides: Partial<ChessApi> = {}): ChessApi => ({
   move: vi.fn(),
   act: vi.fn(),
   chat: vi.fn(),
+  relayToken: vi.fn(),
   deleteAccount: vi.fn(async () => undefined),
   ...overrides,
 });

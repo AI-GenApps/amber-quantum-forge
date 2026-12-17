@@ -15,6 +15,22 @@ const event = (seq: number, type: WireEvent["type"], payload: WireEvent["payload
   createdAt: ISO,
 });
 
+describe("a snapshot older than the state held", () => {
+  it("is ignored, so a read that was in flight cannot undo newer events", () => {
+    const held = matchFromWire(wireMatch({ seq: 3, moves: ["e2e4", "e7e5"] }), 0);
+    expect(matchFromWire(wireMatch({ seq: 1 }), 5, held)).toBe(held);
+    expect(matchFromWire(wireMatch({ seq: 3, moves: ["e2e4", "e7e5"] }), 5, held).seq).toBe(3);
+    expect(matchFromWire(wireMatch({ seq: 4, moves: ["e2e4", "e7e5", "g1f3"] }), 5, held).seq).toBe(
+      4,
+    );
+  });
+
+  it("does not hold back a different match", () => {
+    const held = matchFromWire(wireMatch({ seq: 9 }), 0);
+    expect(matchFromWire(wireMatch({ id: "match-2", seq: 1 }), 5, held).id).toBe("match-2");
+  });
+});
+
 describe("server clock interpolation", () => {
   const running = wireMatch({
     moves: ["e2e4", "e7e5"],

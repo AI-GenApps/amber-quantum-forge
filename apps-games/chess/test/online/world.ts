@@ -10,6 +10,8 @@ import type {
 } from "../../src/online/wire";
 import { type FakeSocket, socketFactory, wireMatch } from "./helpers";
 
+export const RELAY_URL = "wss://relay.test/v1/ws";
+
 const jwt = (sub: string): string => `h.${btoa(JSON.stringify({ sub })).replace(/=+$/, "")}.s`;
 const json = (status: number, body: unknown): Response =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
@@ -39,6 +41,8 @@ export interface World {
   /** The usernames the client asked for, in order. */
   usernames: string[];
   last(): FakeSocket;
+  /** The scripted relay: `on` turns on the flag and the address in the public config. */
+  relay: { on: boolean; tokenStatus: number; issued: number };
 }
 
 /** An online service wired to a scripted server and sockets the test drives. */
@@ -67,6 +71,7 @@ export const createWorld = (
     usernameError: null,
     usernames: [],
     last: sockets.last,
+    relay: { on: false, tokenStatus: 200, issued: 0 },
   };
   const fetchFn = async (url: string, init?: RequestInit): Promise<Response> => {
     const path = url.replace("https://api.test", "");
@@ -74,6 +79,26 @@ export const createWorld = (
     world.requests.push(`${method} ${path}`);
     if (path === "/api/auth/exchange") {
       return json(200, { accessToken: jwt(world.uid), refreshToken: "rt", expiresIn: 3600 });
+    }
+    if (path === "/api/config/app-metadata") {
+      return world.relay.on
+        ? json(200, {
+            feature_flags: { chessRealtimeRelay: true },
+            match_relay: { wsUrl: RELAY_URL, protocol: "match.v1" },
+          })
+        : json(200, { feature_flags: {} });
+    }
+    if (path.endsWith("/relay-token") && method === "POST") {
+      if (world.relay.tokenStatus !== 200) {
+        return json(world.relay.tokenStatus, { error: "relay_disabled" });
+      }
+      world.relay.issued += 1;
+      return json(200, {
+        token: `relay-token-${world.relay.issued}`,
+        url: RELAY_URL,
+        protocol: "match.v1",
+        expiresAt: "2026-12-11T12:10:00.000Z",
+      });
     }
     if (path.endsWith("/account") && method === "DELETE") {
       return world.deleteStatus === 200

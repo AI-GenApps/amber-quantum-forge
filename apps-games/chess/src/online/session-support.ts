@@ -2,8 +2,9 @@ import { deadlineLeft, remainingOf } from "./clock";
 import type { OnlineMatch } from "./match-state";
 import { applyEvent, matchFromWire } from "./match-state";
 import type { ChessApi } from "./net/api";
-import type { NoticeKind, PendingMove, SessionState } from "./session-types";
-import type { WireMatch } from "./wire";
+import { ApiError } from "./net/http";
+import type { NoticeKind, PendingMove, SessionFatal, SessionState } from "./session-types";
+import type { ServerFrame, WireMatch } from "./wire";
 
 export const ACK_TIMEOUT_MS = 8000;
 export const POLL_MS = 3000;
@@ -19,6 +20,12 @@ export interface Outcome {
   readonly match?: WireMatch | null;
   readonly matchId?: string;
 }
+
+/** The outcome an `ack` or `error` frame reports for the request that carried its `ref`. */
+export const outcomeOf = (frame: Extract<ServerFrame, { t: "ack" | "error" }>): Outcome =>
+  frame.t === "ack"
+    ? { ok: true, ...(frame.matchId ? { matchId: frame.matchId } : {}) }
+    : { ok: false, code: frame.code, match: frame.match ?? null };
 
 export const noticeFor = (code: string): NoticeKind => {
   switch (code) {
@@ -38,6 +45,14 @@ export const noticeFor = (code: string): NoticeKind => {
     default:
       return "error";
   }
+};
+
+/** What a failed read of the match means: refused for good, unreachable before any state, or neither. */
+export const fatalFor = (error: unknown, hasMatch: boolean): SessionFatal | null => {
+  if (error instanceof ApiError && (error.status === 403 || error.status === 404)) {
+    return error.status === 403 ? "not-a-player" : "not-found";
+  }
+  return hasMatch ? null : "unreachable";
 };
 
 /** True once the clock the server last reported reads zero by more than the grace period. */

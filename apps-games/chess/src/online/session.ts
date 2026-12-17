@@ -7,10 +7,12 @@ import { ApiError } from "./net/http";
 import {
   ACK_TIMEOUT_MS,
   createAckWaiter,
+  fatalFor,
   flagDue,
   nextPending,
   noticeFor,
   type Outcome,
+  outcomeOf,
   POLL_MS,
   pollMatch,
   RESYNC_MIN_MS,
@@ -24,7 +26,7 @@ export interface SessionDeps {
   readonly api: ChessApi;
   readonly matchId: string;
   readonly connect: (
-    handlers: Pick<ConnectionDeps, "lastSeq" | "onFrame" | "onStatus" | "onFatal">,
+    handlers: Pick<ConnectionDeps, "lastSeq" | "onFrame" | "onStatus" | "onFatal" | "onResync">,
   ) => MatchConnection;
   /** A local monotonic reading in ms; only differences are used. */
   readonly now: () => number;
@@ -49,6 +51,7 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
   let refId = 0;
   let turnSince = deps.now();
   let lastResync = 0;
+  let resyncing = false;
   let poll: ReturnType<typeof setInterval> | null = null;
   let watch: ReturnType<typeof setInterval> | null = null;
   let retry: ReturnType<typeof setInterval> | null = null;
@@ -73,16 +76,16 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
 
   const resync = async (): Promise<void> => {
     lastResync = deps.now();
+    resyncing = true;
     try {
       const wire = await api.match(matchId);
       adopt(matchFromWire(wire, deps.now(), state.get().match));
       if (state.get().fatal === "unreachable") patch({ fatal: null });
     } catch (error) {
-      if (error instanceof ApiError && (error.status === 403 || error.status === 404)) {
-        patch({ fatal: error.status === 403 ? "not-a-player" : "not-found" });
-      } else if (state.get().match === null) {
-        patch({ fatal: "unreachable" });
-      }
+      const fatal = fatalFor(error, state.get().match !== null);
+      if (fatal !== null) patch({ fatal });
+    } finally {
+      resyncing = false;
     }
   };
 
@@ -97,7 +100,10 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
         take(frame.match);
         break;
       case "event": {
-        if (match === null) break;
+        if (match === null) {
+          if (!resyncing) void resync(); // ahead of the first snapshot (the relay sends none)
+          break;
+        }
         const replay = frame.replay === true;
         if (!replay && frame.seq > match.seq + 1) {
           void resync();
@@ -117,14 +123,7 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
       case "ack":
       case "error": {
         take(frame.t === "error" ? frame.match : null);
-        if (frame.ref !== undefined) {
-          waiting.settle(
-            frame.ref,
-            frame.t === "ack"
-              ? { ok: true, ...(frame.matchId ? { matchId: frame.matchId } : {}) }
-              : { ok: false, code: frame.code, match: frame.match ?? null },
-          );
-        }
+        if (frame.ref !== undefined) waiting.settle(frame.ref, outcomeOf(frame));
         break;
       }
       default:
@@ -233,6 +232,7 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
         onFrame,
         onStatus,
         onFatal: (code) => patch({ fatal: code === 4403 ? "not-a-player" : "not-found" }),
+        onResync: () => void resync(),
       });
       conn.start();
       void resync();
