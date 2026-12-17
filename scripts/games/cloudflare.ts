@@ -19,6 +19,7 @@ const slugs = [
   "merge-trails",
   "element-forge",
   "crowd-cannon",
+  "two-player",
 ] as const;
 
 export const games = slugs.map((slug) => {
