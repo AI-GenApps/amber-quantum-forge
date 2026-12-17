@@ -7,6 +7,7 @@ export type {
   GameInsights,
   InsightRange,
   MatchInsights,
+  MatchInsightsSource,
   RelayHealth,
   RelayInstanceHealth,
 } from "./insights-types";

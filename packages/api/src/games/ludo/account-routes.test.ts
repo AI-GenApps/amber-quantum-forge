@@ -43,6 +43,9 @@ function harness(overrides: Partial<LudoRouteDependencies> = {}) {
   const economy = new InMemoryLudoEconomyStore();
   const matchViewPublisher = new InMemoryMatchViewPublisher();
   const eraseMatchView = vi.fn(async (_environment: LudoEnvironment, _matchId: string) => {});
+  const eraseMatchAccess = vi.fn(
+    async (_environment: LudoEnvironment, _matchId: string, _subject: string) => {},
+  );
   const app = new Hono();
   app.route(
     "/games/ludo",
@@ -53,10 +56,11 @@ function harness(overrides: Partial<LudoRouteDependencies> = {}) {
       economyStore: economy,
       matchViewPublisher,
       eraseMatchView,
+      eraseMatchAccess,
       ...overrides,
     }),
   );
-  return { app, store, economy, matchViewPublisher, eraseMatchView };
+  return { app, store, economy, matchViewPublisher, eraseMatchView, eraseMatchAccess };
 }
 
 async function token(uid: string) {
@@ -218,6 +222,38 @@ describe("DELETE /games/ludo/account", () => {
     expect((await deleteAccount(app)).status).toBe(200);
     expect(firebase.deleteUser).toHaveBeenCalledTimes(2);
     expect(await dump(store, economy)).not.toContain(UID);
+  });
+
+  it("removes the leaving player's access document from live matches only", async () => {
+    const { app, store, economy, eraseMatchAccess } = harness();
+    await seedLudoEconomy(economy, "staging", UID);
+    const seeded = await seedLudoMatches(store, "staging", UID, OTHER);
+
+    expect((await deleteAccount(app)).status).toBe(200);
+
+    expect(eraseMatchAccess).toHaveBeenCalledWith("staging", seeded.liveMatchId, UID);
+    // The finished match's whole mirror (access documents included) goes through eraseMatchView.
+    expect(eraseMatchAccess).not.toHaveBeenCalledWith("staging", seeded.finishedMatchId, UID);
+    expect(eraseMatchAccess.mock.calls.every((call) => call[2] === UID)).toBe(true);
+  });
+
+  it("logs, and still completes the deletion, when a live match's access document cannot be removed", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const eraseMatchAccess = vi.fn(async () => {
+      throw new Error("firestore down");
+    });
+    const { app, store, economy } = harness({ eraseMatchAccess });
+    await seedLudoEconomy(economy, "staging", UID);
+    const seeded = await seedLudoMatches(store, "staging", UID, OTHER);
+
+    expect((await deleteAccount(app)).status).toBe(200);
+
+    expect(await dump(store, economy)).not.toContain(UID);
+    expect(firebase.deleteUser).toHaveBeenCalledWith(UID);
+    const logged = error.mock.calls.map((call) => String(call[0])).join("\n");
+    expect(logged).toContain("ludo_account_access_erase_failed");
+    expect(logged).toContain(seeded.liveMatchId);
+    error.mockRestore();
   });
 
   it("deletes nothing when a finished match's mirror cannot be removed", async () => {

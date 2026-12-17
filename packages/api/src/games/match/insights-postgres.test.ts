@@ -1,6 +1,8 @@
 import {
   db,
   eq,
+  ludoMatches,
+  ludoPlayers,
   matchDeadlines,
   matchRooms,
   matchSeats,
@@ -166,6 +168,59 @@ suite("admin multiplayer insights on PostgreSQL", () => {
       await db.delete(matchSessions).where(eq(matchSessions.gameId, gameId));
       await db.delete(matchTickets).where(eq(matchTickets.gameId, gameId));
       await db.delete(relayHeartbeats).where(eq(relayHeartbeats.instanceId, instanceId));
+    }
+  });
+
+  it("keeps a Ludo match whose human seat the server took over (AFK) under humans only", async () => {
+    // The Ludo tables are shared with other suites, so compare against what is already there
+    // and use an app id no other row has.
+    const appId = `ins-ludo-${suffix()}`;
+    const environment = "debug";
+    const live = async () =>
+      (await new DrizzleMatchInsightsSource().live(new Date(NOW))).find(
+        (row) => row.gameId === "ludo",
+      );
+    const before = await live();
+    const match = (matchId: string) => ({
+      appId,
+      environment,
+      matchId,
+      mode: "quick",
+      status: "active",
+      seatCount: 2,
+      rulesVersion: "test",
+      currentTurnSeat: 0,
+      phase: "awaiting_roll",
+      matchOrigin: "matchmaking",
+    });
+    const seat = (matchId: string, seatNo: number, subject: string, isBot = false) => ({
+      appId,
+      environment,
+      matchId,
+      seat: seatNo,
+      subject,
+      isBot,
+    });
+    try {
+      await db
+        .insert(ludoMatches)
+        .values([match("humans"), match("afk-takeover"), match("bot-filled")]);
+      await db.insert(ludoPlayers).values([
+        seat("humans", 0, "uid-1"),
+        seat("humans", 1, "uid-2"),
+        // The server plays uid-3's seat after missed turns; the seat keeps the human's subject.
+        seat("afk-takeover", 0, "uid-3", true),
+        seat("afk-takeover", 1, "uid-4"),
+        // A matchmaking bot fill has a `bot:` subject.
+        seat("bot-filled", 0, "uid-5"),
+        seat("bot-filled", 1, "bot:11111111-2222-3333-4444-555555555555", true),
+      ]);
+
+      const after = await live();
+      expect((after?.activeHumanOnly ?? 0) - (before?.activeHumanOnly ?? 0)).toBe(2);
+      expect((after?.activeWithBots ?? 0) - (before?.activeWithBots ?? 0)).toBe(1);
+    } finally {
+      await db.delete(ludoMatches).where(eq(ludoMatches.appId, appId));
     }
   });
 });

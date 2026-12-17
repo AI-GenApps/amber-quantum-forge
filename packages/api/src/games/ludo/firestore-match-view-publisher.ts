@@ -7,6 +7,7 @@
 /// SDK init and credential env vars rather than initializing a second
 /// Firebase app.
 import { getFirestore } from "../../firebase/admin";
+import { isLiveLudoMatchStatus } from "./account-data";
 import { isServerBotSubject } from "./bot-mover";
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
 import type { MatchViewPublisher } from "./match-view-publisher";
@@ -62,6 +63,32 @@ export function ludoMatchAccessCollectionPath(
 }
 
 /**
+ * The collection of cleanup markers of one environment:
+ * `games/{appId}/environments/{environment}/matchViewCleanup`, one document per terminal match
+ * (`{ match_id, delete_after }`). Written by `publish()` when a match reaches a terminal state;
+ * `firestore-match-view-cleanup.ts` queries it by `delete_after` (a single-field range, served by
+ * Firestore's automatic index, so no composite index has to be deployed) and removes the match
+ * document, its `access/*` documents and the marker once the grace period is over. Like every
+ * path not named in `firestore.rules` it is denied to clients.
+ */
+export function ludoMatchViewCleanupCollectionPath(
+  appId: string,
+  environment: LudoEnvironment,
+): string {
+  return `games/${appId}/environments/${environment}/matchViewCleanup`;
+}
+
+/**
+ * How long a terminal match's Firestore mirror (and its access documents) stays readable.
+ *
+ * Why a grace period rather than deleting at once: the clients' listener must still be able to
+ * read the final snapshot (the result screen is drawn from it), and deleting an access document
+ * revokes the read immediately. After the grace period a client that needs the result falls back
+ * to `GET .../matches/{matchId}/state`, which is the ground truth anyway.
+ */
+export const LUDO_TERMINAL_VIEW_GRACE_MS = 15 * 60 * 1000;
+
+/**
  * The Firebase UIDs of the human seats, deduplicated: the players who get an access document.
  *
  * A seat `subject` is the API access token's `sub`, which `routes/auth-tokens.ts` sets to the
@@ -80,14 +107,17 @@ export function ludoMatchPlayerSubjects(view: LudoMatchView): string[] {
   return Array.from(subjects);
 }
 
-/** Bounds the in-process memory of access documents already written (they are never deleted). */
+/** Bounds the in-process memory of access documents already written. */
 const MAX_REMEMBERED_GRANTS = 10_000;
 
 export class FirestoreMatchViewPublisher implements MatchViewPublisher {
   private readonly explicitClient: FirestoreLikeClient | undefined;
   private readonly granted = new Set<string>();
 
-  constructor(client?: FirestoreLikeClient) {
+  constructor(
+    client?: FirestoreLikeClient,
+    private readonly now: () => number = Date.now,
+  ) {
     this.explicitClient = client;
   }
 
@@ -136,6 +166,18 @@ export class FirestoreMatchViewPublisher implements MatchViewPublisher {
   ): Promise<void> {
     // Access first: a player who can see the match document can already read it.
     await this.grantAccess(appId, environment, matchId, view);
+    // A terminal match schedules its own cleanup (access documents are otherwise never removed).
+    // Before the match document, so a failed marker write is reported while the previous
+    // (non-terminal) snapshot is still the one in Firestore.
+    if (!isLiveLudoMatchStatus(view.matchState.status)) {
+      await this.client()
+        .collection(ludoMatchViewCleanupCollectionPath(appId, environment))
+        .doc(matchId)
+        .set({
+          match_id: matchId,
+          delete_after: new Date(this.now() + LUDO_TERMINAL_VIEW_GRACE_MS).toISOString(),
+        });
+    }
     await this.client()
       .collection(ludoMatchViewCollectionPath(appId, environment))
       .doc(matchId)

@@ -16,9 +16,14 @@
 import type { Context } from "hono";
 import { Hono } from "hono";
 import { GAME_ENVIRONMENTS } from "../contracts";
-import { resolveMatchViewPublisher } from "./dependencies";
+import { resolveMatchViewCleaner, resolveMatchViewPublisher } from "./dependencies";
 import type { LudoEconomyStore } from "./economy-store";
 import { InMemoryLudoEconomyStore } from "./economy-store";
+import {
+  type MatchViewCleaner,
+  type MatchViewCleanupResult,
+  NullMatchViewCleaner,
+} from "./firestore-match-view-cleanup";
 import { registerConfiguredLudoMatchAdapter } from "./match-registration";
 import type { MatchViewPublisher } from "./match-view-publisher";
 import { NullMatchViewPublisher } from "./match-view-publisher";
@@ -40,6 +45,9 @@ export interface LudoCronRouteDependencies {
    * in-memory store (matching every other Ludo route dependency default)
    * when omitted. */
   economyStore?: LudoEconomyStore;
+  /** Removes the Firestore mirrors (match document + access documents) of matches that finished
+   * or were abandoned more than a grace period ago. Falls back to a no-op. */
+  matchViewCleaner?: MatchViewCleaner;
 }
 
 function isAuthorized(c: Context, cronSecret: string | undefined): boolean {
@@ -53,6 +61,7 @@ export function createLudoCronRoutes(dependencies: LudoCronRouteDependencies): H
   routes.use("*", ludoRequestTiming());
   const matchViewPublisher = dependencies.matchViewPublisher ?? new NullMatchViewPublisher();
   const economyStore = dependencies.economyStore ?? new InMemoryLudoEconomyStore();
+  const matchViewCleaner = dependencies.matchViewCleaner ?? new NullMatchViewCleaner();
 
   const sweep = async (c: Context) => {
     if (!isAuthorized(c, dependencies.cronSecret)) {
@@ -61,6 +70,7 @@ export function createLudoCronRoutes(dependencies: LudoCronRouteDependencies): H
     const swept: Record<string, number> = {};
     const matchmaking: Record<string, SweepMatchmakingResult> = {};
     const rooms: Record<string, { expired: number }> = {};
+    const matchViews: Record<string, MatchViewCleanupResult> = {};
     const failures: Array<{ environment: string; stage: string }> = [];
     // Each (environment, stage) runs in isolation (ludo-e2e LOG2): one
     // stage's exception is logged and reported, never allowed to skip the
@@ -111,8 +121,16 @@ export function createLudoCronRoutes(dependencies: LudoCronRouteDependencies): H
       rooms[environment] = (await runStage(environment, "sweep_expired_rooms", () =>
         sweepExpiredRooms(dependencies.store, environment),
       )) ?? { expired: 0 };
+      // Epic 33 follow-up: terminal matches' Firestore mirrors and access documents, removed once
+      // their grace period is over. A match that failed is logged by the cleaner and counted as a
+      // stage failure here, so the response shows it; its marker stays and the next run retries.
+      const cleanup = (await runStage(environment, "cleanup_match_views", () =>
+        matchViewCleaner.sweepTerminal(environment),
+      )) ?? { deleted: 0, failed: 0 };
+      matchViews[environment] = cleanup;
+      if (cleanup.failed > 0) failures.push({ environment, stage: "cleanup_match_views" });
     }
-    return c.json({ swept, matchmaking, rooms, failures }, 200);
+    return c.json({ swept, matchmaking, rooms, matchViews, failures }, 200);
   };
 
   routes.get("/sweep-timeouts", sweep);
@@ -130,5 +148,6 @@ export function createConfiguredLudoCronRoutes(): Hono {
     cronSecret: process.env.CRON_SECRET,
     matchViewPublisher: resolveMatchViewPublisher(),
     economyStore: configuredLudoEconomyStore(),
+    matchViewCleaner: resolveMatchViewCleaner(),
   });
 }

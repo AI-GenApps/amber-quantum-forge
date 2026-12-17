@@ -2,14 +2,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { LudoEnvironment, LudoMatchView } from "./contracts";
 import {
-  type FirestoreLikeClient,
-  type FirestoreLikeCollection,
-  type FirestoreLikeDocument,
   FirestoreMatchViewPublisher,
+  LUDO_TERMINAL_VIEW_GRACE_MS,
   ludoMatchAccessCollectionPath,
   ludoMatchPlayerSubjects,
+  ludoMatchViewCleanupCollectionPath,
   ludoMatchViewCollectionPath,
 } from "./firestore-match-view-publisher";
+import { FakeFirestore } from "./firestore-test-support";
 import { matchViewToWire } from "./wire";
 
 const ENVIRONMENT: LudoEnvironment = "debug";
@@ -32,27 +32,10 @@ const PINNED = JSON.parse(
 };
 
 /** The one write to the match collection itself (not an access document). */
-function matchDoc(client: FakeFirestoreClient) {
+function matchDoc(client: FakeFirestore) {
   const docs = client.sets.filter((s) => s.path.endsWith("/matches"));
   expect(docs).toHaveLength(1);
   return docs[0];
-}
-
-/** Records every `collection(...).doc(...).set(...)` call, without any real Firestore credentials. */
-class FakeFirestoreClient implements FirestoreLikeClient {
-  readonly collectionPaths: string[] = [];
-  readonly sets: { path: string; docId: string; data: Record<string, unknown> }[] = [];
-
-  collection(path: string): FirestoreLikeCollection {
-    this.collectionPaths.push(path);
-    return {
-      doc: (docId: string): FirestoreLikeDocument => ({
-        set: async (data: Record<string, unknown>) => {
-          this.sets.push({ path, docId, data });
-        },
-      }),
-    };
-  }
 }
 
 function fixtureView(matchId: string): LudoMatchView {
@@ -98,7 +81,7 @@ function fixtureView(matchId: string): LudoMatchView {
 
 describe("FirestoreMatchViewPublisher", () => {
   it("writes to games/{appId}/environments/{environment}/matches/{matchId}", async () => {
-    const client = new FakeFirestoreClient();
+    const client = new FakeFirestore();
     const publisher = new FirestoreMatchViewPublisher(client);
     const view = fixtureView("match-1");
 
@@ -111,7 +94,7 @@ describe("FirestoreMatchViewPublisher", () => {
   });
 
   it("writes the exact wire payload shape a client would read back", async () => {
-    const client = new FakeFirestoreClient();
+    const client = new FakeFirestore();
     const publisher = new FirestoreMatchViewPublisher(client);
     const view = fixtureView("match-2");
 
@@ -122,7 +105,7 @@ describe("FirestoreMatchViewPublisher", () => {
   });
 
   it("overwrites the same document on a second publish for the same match", async () => {
-    const client = new FakeFirestoreClient();
+    const client = new FakeFirestore();
     const publisher = new FirestoreMatchViewPublisher(client);
 
     await publisher.publish("ludo", ENVIRONMENT, "match-3", fixtureView("match-3"));
@@ -138,7 +121,7 @@ describe("FirestoreMatchViewPublisher", () => {
   });
 
   it("scopes the collection path per environment", async () => {
-    const client = new FakeFirestoreClient();
+    const client = new FakeFirestore();
     const publisher = new FirestoreMatchViewPublisher(client);
 
     await publisher.publish("ludo", "staging", "match-4", fixtureView("match-4"));
@@ -187,7 +170,7 @@ describe("per-uid access documents", () => {
     };
   }
 
-  function accessDocs(client: FakeFirestoreClient, matchId: string): string[] {
+  function accessDocs(client: FakeFirestore, matchId: string): string[] {
     const collection = ludoMatchAccessCollectionPath("ludo", ENVIRONMENT, matchId);
     return client.sets
       .filter((s) => s.path === collection)
@@ -214,7 +197,7 @@ describe("per-uid access documents", () => {
   });
 
   it("writes one access document per human seat, named by the uid", async () => {
-    const client = new FakeFirestoreClient();
+    const client = new FakeFirestore();
     await new FirestoreMatchViewPublisher(client).publish(
       "ludo",
       ENVIRONMENT,
@@ -225,7 +208,7 @@ describe("per-uid access documents", () => {
   });
 
   it("writes the access documents before the match document", async () => {
-    const client = new FakeFirestoreClient();
+    const client = new FakeFirestore();
     await new FirestoreMatchViewPublisher(client).publish(
       "ludo",
       ENVIRONMENT,
@@ -236,7 +219,7 @@ describe("per-uid access documents", () => {
   });
 
   it("leaves no trace of a bot seat or an unfilled seat anywhere", async () => {
-    const client = new FakeFirestoreClient();
+    const client = new FakeFirestore();
     await new FirestoreMatchViewPublisher(client).publish(
       "ludo",
       ENVIRONMENT,
@@ -248,7 +231,7 @@ describe("per-uid access documents", () => {
   });
 
   it("publishes no uid in the match document, whoever sits in the match", async () => {
-    const client = new FakeFirestoreClient();
+    const client = new FakeFirestore();
     await new FirestoreMatchViewPublisher(client).publish(
       "ludo",
       ENVIRONMENT,
@@ -269,7 +252,7 @@ describe("per-uid access documents", () => {
   });
 
   it("does not rewrite an access document it already wrote, and adds a new player's", async () => {
-    const client = new FakeFirestoreClient();
+    const client = new FakeFirestore();
     const publisher = new FirestoreMatchViewPublisher(client);
     await publisher.publish("ludo", ENVIRONMENT, "match-5", viewWithSubjects(["uid-a"]));
     await publisher.publish("ludo", ENVIRONMENT, "match-5", viewWithSubjects(["uid-a"]));
@@ -279,7 +262,7 @@ describe("per-uid access documents", () => {
   });
 
   it("scopes access documents per match", async () => {
-    const client = new FakeFirestoreClient();
+    const client = new FakeFirestore();
     const publisher = new FirestoreMatchViewPublisher(client);
     await publisher.publish("ludo", ENVIRONMENT, "match-5", viewWithSubjects(["uid-a"]));
     await publisher.publish("ludo", ENVIRONMENT, "match-6", {
@@ -288,5 +271,83 @@ describe("per-uid access documents", () => {
     });
     expect(accessDocs(client, "match-5")).toEqual(["uid-a"]);
     expect(accessDocs(client, "match-6")).toEqual(["uid-a"]);
+  });
+});
+
+describe("terminal matches schedule their own cleanup", () => {
+  const NOW = Date.parse("2026-03-01T12:00:00.000Z");
+
+  function viewWithStatus(status: "waiting" | "active" | "finished" | "abandoned"): LudoMatchView {
+    const base = fixtureView("match-7");
+    return {
+      ...base,
+      matchState: {
+        ...base.matchState,
+        status,
+        players: [
+          { seat: 0, subject: "uid-a", color: "red", tokens: [], captureCount: 0 },
+          { seat: 1, subject: "uid-b", color: "green", tokens: [], captureCount: 0 },
+        ],
+      },
+    };
+  }
+
+  const markerPath = `${ludoMatchViewCleanupCollectionPath("ludo", ENVIRONMENT)}/match-7`;
+
+  it("pins the marker collection path next to the match collection", () => {
+    expect(ludoMatchViewCleanupCollectionPath("ludo", "debug")).toBe(
+      "games/ludo/environments/debug/matchViewCleanup",
+    );
+    expect(ludoMatchViewCleanupCollectionPath("ludo", "debug").split("/").length % 2).toBe(1);
+  });
+
+  it.each([
+    "finished",
+    "abandoned",
+  ] as const)("writes a marker due after the grace period when a match is %s", async (status) => {
+    const client = new FakeFirestore();
+    await new FirestoreMatchViewPublisher(client, () => NOW).publish(
+      "ludo",
+      ENVIRONMENT,
+      "match-7",
+      viewWithStatus(status),
+    );
+    expect(client.docs.get(markerPath)).toEqual({
+      match_id: "match-7",
+      delete_after: new Date(NOW + LUDO_TERMINAL_VIEW_GRACE_MS).toISOString(),
+    });
+    // The final snapshot and both access documents are still there for the clients.
+    expect(client.idsIn("games/ludo/environments/debug/matches")).toEqual(["match-7"]);
+    expect(client.idsIn(ludoMatchAccessCollectionPath("ludo", ENVIRONMENT, "match-7"))).toEqual([
+      "uid-a",
+      "uid-b",
+    ]);
+  });
+
+  it.each([
+    "waiting",
+    "active",
+  ] as const)("writes no marker while a match is %s", async (status) => {
+    const client = new FakeFirestore();
+    await new FirestoreMatchViewPublisher(client, () => NOW).publish(
+      "ludo",
+      ENVIRONMENT,
+      "match-7",
+      viewWithStatus(status),
+    );
+    expect(client.docs.has(markerPath)).toBe(false);
+  });
+
+  it("fails the publish (so it is reported) when the marker cannot be written", async () => {
+    const client = new FakeFirestore();
+    client.failWhen = (operation, path) => operation === "set" && path === markerPath;
+    await expect(
+      new FirestoreMatchViewPublisher(client, () => NOW).publish(
+        "ludo",
+        ENVIRONMENT,
+        "match-7",
+        viewWithStatus("finished"),
+      ),
+    ).rejects.toThrow("firestore down");
   });
 });
