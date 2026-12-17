@@ -12,6 +12,7 @@
 /// `LUDO_MATCHMAKING_BOT_FILL_SECONDS` — fills the remaining seats with
 /// bot players and starts the match immediately.
 import { createHash, randomUUID } from "node:crypto";
+import { ludoBotFillDecision, ludoBotFillPolicy } from "./bot-fill-policy";
 import { LUDO_BOT_SUBJECT_PREFIX } from "./bot-mover";
 import { assertCoinTablesEnabled } from "./coin-stake";
 import type { LudoEnvironment, LudoMatchmakingTicket, LudoMode } from "./contracts";
@@ -20,18 +21,21 @@ import {
   LudoCoinTablesDisabledError,
   LudoIdempotencyConflictError,
   LudoInsufficientBalanceError,
+  LudoTicketConflictError,
   LudoTicketForbiddenError,
   LudoTicketNotCancellableError,
   LudoTicketNotFoundError,
 } from "./errors";
 import { createMatch, joinMatch, type LudoServiceDependencies } from "./service";
-import { LUDO_NO_MATCH_SCOPE, type LudoMatchmakingTicketRow, type LudoStore } from "./store";
+import {
+  LUDO_SEARCHING_TICKETS_SCOPE,
+  type LudoMatchmakingTicketRow,
+  type LudoStore,
+  ludoTicketScope,
+} from "./store";
 
-/** Default bot-fill wait, overridable via `LUDO_MATCHMAKING_BOT_FILL_SECONDS`. */
-export const LUDO_MATCHMAKING_BOT_FILL_DEFAULT_SECONDS = 20;
-
-/** How long an uncancelled, unmatched ticket is retained before it would be considered stale (row shape only; expiry sweeping is out of scope for this task). */
-const LUDO_MATCHMAKING_TICKET_TTL_MS = 30 * 60 * 1000;
+/** How long a ticket may search before it expires (enforced on read, in the sweep and by its deadline). */
+export const LUDO_MATCHMAKING_TICKET_TTL_MS = 30 * 60 * 1000;
 
 /** Bounds how many `searching` tickets a single sweep invocation examines. */
 export const LUDO_MATCHMAKING_SWEEP_LIMIT = 200;
@@ -71,16 +75,15 @@ function toContractTicket(row: LudoMatchmakingTicketRow): LudoMatchmakingTicket 
   };
 }
 
-function computeTicketExpiry(nowIso: string): string {
-  return new Date(Date.parse(nowIso) + LUDO_MATCHMAKING_TICKET_TTL_MS).toISOString();
+function isOverdueSearching(
+  ticket: Pick<LudoMatchmakingTicket, "status" | "expiresAt">,
+  nowMs: number,
+) {
+  return ticket.status === "searching" && Date.parse(ticket.expiresAt) <= nowMs;
 }
 
-function resolveBotFillWindowMs(): number {
-  const raw = process.env.LUDO_MATCHMAKING_BOT_FILL_SECONDS;
-  const seconds = raw ? Number(raw) : Number.NaN;
-  const resolvedSeconds =
-    Number.isFinite(seconds) && seconds > 0 ? seconds : LUDO_MATCHMAKING_BOT_FILL_DEFAULT_SECONDS;
-  return resolvedSeconds * 1000;
+function computeTicketExpiry(nowIso: string): string {
+  return new Date(Date.parse(nowIso) + LUDO_MATCHMAKING_TICKET_TTL_MS).toISOString();
 }
 
 /**
@@ -124,9 +127,56 @@ export async function createTicket(
   // untouched).
   if (input.coinTier) assertCoinTablesEnabled(options.economyConfig);
   const ticketId = ticketIdForIdempotencyKey(input.subject, input.idempotencyKey);
+  try {
+    const result = await createTicketOnce(store, environment, input, ticketId);
+    // A replay of a ticket that outlived its expiry reports it expired rather than searching
+    // (under the matchmaking lock, see `expireTicket`).
+    if (result.idempotent && isOverdueSearching(result.ticket, Date.now())) {
+      const expired = await expireTicket(store, environment, result.ticket.ticketId);
+      if (expired) return { ticket: toContractTicket(expired), idempotent: true };
+    }
+    return result;
+  } catch (cause) {
+    if (!(cause instanceof LudoTicketConflictError)) throw cause;
+    // A concurrent create of the same player won the unique index (at most one searching ticket
+    // per player). When it is the same search, that ticket is the answer; a different search
+    // keeps the 409, so the client cancels the other one first.
+    const winner = await findSearchingTicket(store, environment, input);
+    if (winner) return { ticket: toContractTicket(winner), idempotent: true };
+    throw cause;
+  }
+}
+
+async function findSearchingTicket(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  input: CreateTicketInput,
+): Promise<LudoMatchmakingTicketRow | null> {
+  return store.read(
+    environment,
+    async (state) =>
+      state.matchmakingTickets.find(
+        (t) =>
+          t.subject === input.subject &&
+          t.status === "searching" &&
+          t.mode === input.mode &&
+          t.seatTarget === input.seatTarget &&
+          (t.coinTier ?? undefined) === input.coinTier,
+      ) ?? null,
+    ludoTicketScope([], [input.subject]),
+  );
+}
+
+function createTicketOnce(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  input: CreateTicketInput,
+  ticketId: string,
+): Promise<CreateTicketResult> {
   return store.transact(
     environment,
     async (state) => {
+      const nowMs = Date.now();
       const replay = state.matchmakingTickets.find(
         (t) => t.ticketId === ticketId && t.subject === input.subject,
       );
@@ -142,10 +192,13 @@ export async function createTicket(
         return { ticket: toContractTicket(replay), idempotent: true };
       }
 
+      // A searching ticket past its expiry is not an answer: it is ended below and a fresh one
+      // is created, so a new search never gets back a ticket the next poll would expire.
       const existing = state.matchmakingTickets.find(
         (t) =>
           t.subject === input.subject &&
           t.status === "searching" &&
+          Date.parse(t.expiresAt) > nowMs &&
           t.mode === input.mode &&
           t.seatTarget === input.seatTarget &&
           (t.coinTier ?? undefined) === input.coinTier,
@@ -158,11 +211,11 @@ export async function createTicket(
       // Nothing is refunded because a searching ticket holds no stake.
       for (const other of state.matchmakingTickets) {
         if (other.subject === input.subject && other.status === "searching") {
-          other.status = "cancelled";
+          other.status = Date.parse(other.expiresAt) <= nowMs ? "expired" : "cancelled";
         }
       }
 
-      const now = new Date().toISOString();
+      const now = new Date(nowMs).toISOString();
       const row: LudoMatchmakingTicketRow = {
         ticketId,
         environment,
@@ -178,7 +231,8 @@ export async function createTicket(
       state.matchmakingTickets.push(row);
       return { ticket: toContractTicket(row), idempotent: false };
     },
-    LUDO_NO_MATCH_SCOPE,
+    // Only this player's tickets: the replay by id and the one-searching-ticket check.
+    ludoTicketScope([ticketId], [input.subject]),
   );
 }
 
@@ -194,16 +248,76 @@ export async function getTicket(
   environment: LudoEnvironment,
   subject: string,
   ticketId: string,
+  nowMs: number = Date.now(),
 ): Promise<{ ticket: LudoMatchmakingTicket }> {
+  // Only this ticket is loaded: a poll never reads the environment.
+  const row = await store.read(
+    environment,
+    async (state) => {
+      const found = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
+      if (!found) throw new LudoTicketNotFoundError(ticketId);
+      if (found.subject !== subject) throw new LudoTicketForbiddenError();
+      return found;
+    },
+    ludoTicketScope([ticketId]),
+  );
+  return { ticket: await enforceExpiryOnRead(store, environment, row, nowMs) };
+}
+
+/**
+ * Every ticket read goes through here: a `searching` ticket past its expiry is ended under the
+ * matchmaking lock (unless a sweep is seating it right now, in which case the sweep resolves it)
+ * and reported as it stands afterwards, so no read path reports an overdue ticket as searching.
+ */
+async function enforceExpiryOnRead(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  row: LudoMatchmakingTicketRow,
+  nowMs: number,
+): Promise<LudoMatchmakingTicket> {
+  if (!isOverdueSearching(row, nowMs)) return toContractTicket(row);
+  const expired = await expireTicket(store, environment, row.ticketId, nowMs);
+  return toContractTicket(expired ?? { ...row, status: "expired" });
+}
+
+/**
+ * Marks a `searching` ticket that is past its expiry `expired` (the `ticket_expired` telemetry
+ * and the deadline clear follow from the row change). Returns the ticket as it stands, or `null`
+ * when it no longer exists. A ticket that is not searching, or not yet due, is left unchanged.
+ *
+ * Runs under the matchmaking lock, the same one a sweep holds while it seats players and only
+ * then marks their tickets matched: expiring outside it could end a ticket whose player was
+ * just seated, leaving them in a live match their client never opens. When a sweep holds the
+ * lock the ticket is left as it is (the sweep is resolving it: it pairs it or expires it).
+ */
+export async function expireTicket(
+  store: LudoStore,
+  environment: LudoEnvironment,
+  ticketId: string,
+  nowMs: number = Date.now(),
+): Promise<LudoMatchmakingTicketRow | null> {
+  const locked = await store.tryWithLock(environment, LUDO_MATCHMAKING_LOCK, () =>
+    store.transact(
+      environment,
+      async (state) => {
+        const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
+        if (!row) return null;
+        if (row.status === "searching" && Date.parse(row.expiresAt) <= nowMs) {
+          row.status = "expired";
+        }
+        return { ...row };
+      },
+      ludoTicketScope([ticketId]),
+    ),
+  );
+  if (locked.acquired) return locked.value;
   return store.read(
     environment,
     async (state) => {
       const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
-      if (!row) throw new LudoTicketNotFoundError(ticketId);
-      if (row.subject !== subject) throw new LudoTicketForbiddenError();
-      return { ticket: toContractTicket(row) };
+      return row ? { ...row } : null;
     },
-    LUDO_NO_MATCH_SCOPE,
+    ludoTicketScope([ticketId]),
   );
 }
 
@@ -224,38 +338,48 @@ export async function getTicketByIdempotencyKey(
   idempotencyKey: string,
 ): Promise<{ ticket: LudoMatchmakingTicket }> {
   const ticketId = ticketIdForIdempotencyKey(subject, idempotencyKey);
-  return store.read(
+  const row = await store.read(
     environment,
     async (state) => {
-      const row = state.matchmakingTickets.find(
+      const found = state.matchmakingTickets.find(
         (t) => t.ticketId === ticketId && t.subject === subject,
       );
-      if (!row) throw new LudoTicketNotFoundError(ticketId);
-      return { ticket: toContractTicket(row) };
+      if (!found) throw new LudoTicketNotFoundError(ticketId);
+      return found;
     },
-    LUDO_NO_MATCH_SCOPE,
+    ludoTicketScope([ticketId]),
   );
+  return { ticket: await enforceExpiryOnRead(store, environment, row, Date.now()) };
 }
 
-/** Cancels a `searching` ticket owned by `subject`. */
+/**
+ * Cancels a `searching` ticket owned by `subject`. When a concurrent sweep matched the ticket
+ * first, the store keeps the `matched` row and adopts it into the row this operation holds. The
+ * cancel then lost the race, so it answers 409 `ludo_ticket_not_cancellable`: clients (including
+ * already-shipped ones) re-read the ticket on that error and open the match it landed in, instead
+ * of treating a 200 as "cancelled" while seated in a live match.
+ */
 export async function cancelTicket(
   store: LudoStore,
   environment: LudoEnvironment,
   subject: string,
   ticketId: string,
 ): Promise<{ ticket: LudoMatchmakingTicket }> {
-  return store.transact(
+  const row = await store.transact(
     environment,
     async (state) => {
-      const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
-      if (!row) throw new LudoTicketNotFoundError(ticketId);
-      if (row.subject !== subject) throw new LudoTicketForbiddenError();
-      if (row.status !== "searching") throw new LudoTicketNotCancellableError();
-      row.status = "cancelled";
-      return { ticket: toContractTicket(row) };
+      const found = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
+      if (!found) throw new LudoTicketNotFoundError(ticketId);
+      if (found.subject !== subject) throw new LudoTicketForbiddenError();
+      if (found.status !== "searching") throw new LudoTicketNotCancellableError();
+      found.status = "cancelled";
+      return found;
     },
-    LUDO_NO_MATCH_SCOPE,
+    ludoTicketScope([ticketId]),
   );
+  // Read after the transaction: the store may have reconciled `row` with a concurrent transition.
+  if (row.status !== "cancelled") throw new LudoTicketNotCancellableError();
+  return { ticket: toContractTicket(row) };
 }
 
 export interface SweepMatchmakingResult {
@@ -263,6 +387,8 @@ export interface SweepMatchmakingResult {
   matched: number;
   /** Number of matches started by filling a stalled group's remaining seats with bots. */
   botFilled: number;
+  /** Number of tickets that outlived their expiry and ended (only present when any did). */
+  expired?: number;
   /** Number of match-forming attempts that threw (ludo-e2e LOG2). Each is
    * logged and skipped so it never blocks the rest of the sweep. */
   failed: number;
@@ -325,6 +451,8 @@ async function formMatch(
   humanTickets: readonly LudoMatchmakingTicketRow[],
   botsNeeded: number,
   dependencies: LudoServiceDependencies = {},
+  /** How long the oldest ticket waited, recorded with each `bot_filled` event. */
+  waitedMs?: number,
 ): Promise<string> {
   const [first, ...rest] = humanTickets;
   const seats = first.seatTarget;
@@ -367,7 +495,7 @@ async function formMatch(
         subject: `${LUDO_BOT_SUBJECT_PREFIX}${randomUUID()}`,
         matchId,
         idempotencyKey: `matchmaking-bot-fill:${matchId}:${i}`,
-        bot: { difficulty: DEFAULT_BOT_DIFFICULTY },
+        bot: { difficulty: DEFAULT_BOT_DIFFICULTY, waitedMs },
       },
       dependencies,
     );
@@ -387,7 +515,7 @@ async function formMatch(
         }
       }
     },
-    LUDO_NO_MATCH_SCOPE,
+    ludoTicketScope(humanTickets.map((t) => t.ticketId)),
   );
 
   return matchId;
@@ -420,7 +548,7 @@ async function sweepMatchmakingLocked(
   group: MatchmakingGroup | undefined,
 ): Promise<SweepMatchmakingResult> {
   const nowMs = Date.now();
-  const botFillWindowMs = resolveBotFillWindowMs();
+  const botFillPolicy = ludoBotFillPolicy();
   const onlyGroup = group ? groupKeyOf(group) : null;
 
   const candidates = await store.read(
@@ -432,7 +560,8 @@ async function sweepMatchmakingLocked(
         )
         .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
         .slice(0, limit),
-    LUDO_NO_MATCH_SCOPE,
+    // Only the searching tickets: the sweep never loads matches, rosters, events or rooms.
+    LUDO_SEARCHING_TICKETS_SCOPE,
   );
 
   // With coin tables flagged off, no queued coin-tier ticket can ever be
@@ -441,9 +570,14 @@ async function sweepMatchmakingLocked(
   // Retire every one, whatever its group size, so the client sees it end.
   const coinTablesEnabled = (dependencies.economyConfig ?? getEconomyConfig()).coinTablesEnabled;
   let retiredCoinTickets = 0;
+  let expired = 0;
   const formable: LudoMatchmakingTicketRow[] = [];
   for (const ticket of candidates) {
-    if (!coinTablesEnabled && ticket.coinTier !== null) {
+    if (Date.parse(ticket.expiresAt) <= nowMs) {
+      // Past its expiry: ends here, never formed into a match.
+      await retireTicket(store, environment, ticket.ticketId);
+      expired += 1;
+    } else if (!coinTablesEnabled && ticket.coinTier !== null) {
       await retireTicket(store, environment, ticket.ticketId);
       retiredCoinTickets += 1;
     } else {
@@ -481,9 +615,10 @@ async function sweepMatchmakingLocked(
   const tryFormMatch = async (
     tickets: readonly LudoMatchmakingTicketRow[],
     botsNeeded: number,
+    waitedMs?: number,
   ): Promise<boolean> => {
     try {
-      await formMatch(store, environment, tickets, botsNeeded, dependencies);
+      await formMatch(store, environment, tickets, botsNeeded, dependencies, waitedMs);
       return true;
     } catch (error) {
       failed += 1;
@@ -530,15 +665,18 @@ async function sweepMatchmakingLocked(
     // searching rather than being seated against an unpaid bot.
     if (remaining.length > 0 && remaining[0].coinTier === null) {
       const oldest = remaining[0];
-      const ageMs = nowMs - Date.parse(oldest.createdAt);
-      if (ageMs >= botFillWindowMs) {
+      // The core policy decides (free ticket, bots allowed, past its jittered wait). Each ticket
+      // has its own jittered wait and the ticket that fired the deadline need not be the oldest,
+      // so the group fills as soon as any of its tickets is due.
+      if (remaining.some((t) => ludoBotFillDecision(t, nowMs, botFillPolicy).fill)) {
         const botsNeeded = seatTarget - remaining.length;
-        if (await tryFormMatch(remaining, botsNeeded)) botFilled += 1;
+        const waitedMs = Math.max(0, nowMs - Date.parse(oldest.createdAt));
+        if (await tryFormMatch(remaining, botsNeeded, waitedMs)) botFilled += 1;
       }
     }
   }
 
-  return { matched, botFilled, failed };
+  return { matched, botFilled, failed, ...(expired > 0 ? { expired } : {}) };
 }
 
 /** Marks a still-`searching` ticket `expired` (used when its subject can no
@@ -556,7 +694,7 @@ async function retireTicket(
         const row = state.matchmakingTickets.find((t) => t.ticketId === ticketId);
         if (row && row.status === "searching") row.status = "expired";
       },
-      LUDO_NO_MATCH_SCOPE,
+      ludoTicketScope([ticketId]),
     );
   } catch (error) {
     console.error(
@@ -600,33 +738,17 @@ export async function sweepMatchmakingNow(
   }
 }
 
-/** Minimum gap between poll-triggered bot-fill sweeps of one environment
- * from one server instance, so a crowd of polling clients cannot turn
- * every 1 s poll into a sweep. */
-export const LUDO_POLL_SWEEP_MIN_INTERVAL_MS = 3_000;
-
-const lastPollSweepAtMs = new Map<LudoEnvironment, number>();
-
-/** Test seam: forgets the poll-sweep throttle state. */
-export function resetPollSweepThrottleForTest(): void {
-  lastPollSweepAtMs.clear();
-}
-
-/** Whether a polled ticket should trigger `sweepMatchmakingNow`: a free-play
- * ticket still searching past the bot-fill window (a coin-tier ticket is
- * never bot-filled, so polling it must not sweep every time), and no other
- * poll on this instance triggered one for this environment in the last
- * `LUDO_POLL_SWEEP_MIN_INTERVAL_MS`. Claims the throttle slot when it
- * returns `true`. */
+/**
+ * Whether a polled ticket should trigger `sweepMatchmakingNow`: a free-play ticket whose
+ * bot-fill moment has passed. No per-instance throttle: the sweep takes the shared matchmaking
+ * lock (`tryWithLock`, a database advisory lock) and returns at once when another sweep holds
+ * it, and the first one that runs fills the ticket, so later polls no longer see it searching.
+ * A coin-tier ticket is never bot-filled, so polling it never sweeps.
+ */
 export function ticketDueForBotFill(
-  environment: LudoEnvironment,
   ticket: LudoMatchmakingTicket,
   nowMs: number = Date.now(),
 ): boolean {
   if (ticket.status !== "searching" || ticket.coinTier !== null) return false;
-  if (nowMs - Date.parse(ticket.createdAt) < resolveBotFillWindowMs()) return false;
-  const last = lastPollSweepAtMs.get(environment);
-  if (last !== undefined && nowMs - last < LUDO_POLL_SWEEP_MIN_INTERVAL_MS) return false;
-  lastPollSweepAtMs.set(environment, nowMs);
-  return true;
+  return ludoBotFillDecision(ticket, nowMs).fill;
 }

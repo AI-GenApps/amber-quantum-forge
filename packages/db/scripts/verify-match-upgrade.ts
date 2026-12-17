@@ -94,7 +94,12 @@ async function main(): Promise<void> {
     const triggers = await client`
       SELECT pg_get_triggerdef(oid) AS def FROM pg_trigger
       WHERE tgrelid = 'match_deadlines'::regclass AND tgname = 'match_deadlines_notify'`;
-    assert.match(String(triggers[0]?.def), /INSERT OR UPDATE OR DELETE/);
+    // Postgres normalises the event order in pg_get_triggerdef (INSERT OR DELETE OR UPDATE), so
+    // each event is asserted on its own instead of one fixed ordering.
+    const triggerDef = String(triggers[0]?.def);
+    for (const event of ["INSERT", "UPDATE", "DELETE"]) {
+      assert.match(triggerDef, new RegExp(`\\b${event}\\b`), `trigger fires on ${event}`);
+    }
     const tables = await client`
       SELECT count(*)::int AS n FROM information_schema.tables
       WHERE table_name IN ('match_sessions', 'match_tickets', 'match_deadlines', 'relay_heartbeats')`;

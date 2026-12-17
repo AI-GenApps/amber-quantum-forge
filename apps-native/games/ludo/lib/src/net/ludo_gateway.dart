@@ -777,13 +777,17 @@ final class LudoGateway {
   }
 
   /// `POST /games/ludo/:environment/rooms` (task 21). [coinTier] as for
-  /// [createMatchmakingTicket]: `null` is a free room.
+  /// [createMatchmakingTicket]: `null` is a free room. [displayName] is the
+  /// player's own profile name, which the server shows to the friend who
+  /// joins (private rooms only; it sanitizes the value and falls back to a
+  /// generated name when it is absent or unusable).
   Future<LudoCreateRoomResult> createRoom({
     required LudoMode mode,
     required int seatTarget,
     required String idempotencyKey,
     required String gameToken,
     LudoCoinTier? coinTier,
+    String? displayName,
   }) async {
     final data = await _request(
       method: 'POST',
@@ -793,6 +797,8 @@ final class LudoGateway {
         'seat_target': seatTarget,
         'idempotency_key': idempotencyKey,
         if (coinTier != null) 'coin_tier': coinTier.wire,
+        if (displayName != null && displayName.trim().isNotEmpty)
+          'display_name': displayName,
       },
       bearerToken: gameToken,
     );
@@ -826,15 +832,21 @@ final class LudoGateway {
   }
 
   /// `POST /games/ludo/:environment/rooms/:roomCode/join` (task 21).
+  /// [displayName] as for [createRoom].
   Future<LudoJoinRoomResult> joinRoom({
     required String roomCode,
     required String idempotencyKey,
     required String gameToken,
+    String? displayName,
   }) async {
     final data = await _request(
       method: 'POST',
       uri: config.gameEndpoint('rooms/$roomCode/join'),
-      body: {'idempotency_key': idempotencyKey},
+      body: {
+        'idempotency_key': idempotencyKey,
+        if (displayName != null && displayName.trim().isNotEmpty)
+          'display_name': displayName,
+      },
       bearerToken: gameToken,
     );
     requireFields(data, {

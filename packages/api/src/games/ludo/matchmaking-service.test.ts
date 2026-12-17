@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { LudoEnvironment } from "./contracts";
+import { ludoDeadlineKey } from "./deadlines";
 import { getEconomyConfig } from "./economy-config";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import {
@@ -8,15 +9,13 @@ import {
   LudoTicketNotCancellableError,
   LudoTicketNotFoundError,
 } from "./errors";
+import { createLudoMatchAdapter } from "./match-adapter";
 import {
   cancelTicket,
   createTicket,
   getTicket,
-  LUDO_MATCHMAKING_BOT_FILL_DEFAULT_SECONDS,
   LUDO_MATCHMAKING_LOCK,
   LUDO_MATCHMAKING_SWEEP_LIMIT,
-  LUDO_POLL_SWEEP_MIN_INTERVAL_MS,
-  resetPollSweepThrottleForTest,
   sweepMatchmaking,
   ticketDueForBotFill,
   ticketIdForIdempotencyKey,
@@ -41,6 +40,8 @@ vi.mock("./economy-config", async (importOriginal) => {
 
 const ENVIRONMENT: LudoEnvironment = "debug";
 const ENV_VAR = "LUDO_MATCHMAKING_BOT_FILL_SECONDS";
+/** Longer than the longest jittered bot-fill wait of the core policy (28 s). */
+const PAST_BOT_FILL_WINDOW_SECONDS = 30;
 
 afterEach(() => {
   delete process.env[ENV_VAR];
@@ -465,7 +466,7 @@ describe("sweepMatchmaking", () => {
       seatTarget: 2,
       idempotencyKey: "k1",
     });
-    await ageTicket(store, created.ticket.ticketId, LUDO_MATCHMAKING_BOT_FILL_DEFAULT_SECONDS + 5);
+    await ageTicket(store, created.ticket.ticketId, PAST_BOT_FILL_WINDOW_SECONDS);
 
     const result = await sweepMatchmaking(store, ENVIRONMENT);
     expect(result.botFilled).toBe(1);
@@ -532,7 +533,7 @@ describe("sweepMatchmaking", () => {
       seatTarget: 4,
       idempotencyKey: "k2",
     });
-    await ageTicket(store, created.ticket.ticketId, LUDO_MATCHMAKING_BOT_FILL_DEFAULT_SECONDS + 5);
+    await ageTicket(store, created.ticket.ticketId, PAST_BOT_FILL_WINDOW_SECONDS);
 
     const result = await sweepMatchmaking(store, ENVIRONMENT);
     expect(result.botFilled).toBe(1);
@@ -564,6 +565,47 @@ describe("sweepMatchmaking coin-tier groups (ludo-e2e LOG2)", () => {
       now: new Date().toISOString(),
     });
   }
+
+  it("never bot-fills a lone coin-tier ticket, however long it waited (sweep and deadline advance)", async () => {
+    const store = new InMemoryLudoStore();
+    const economyStore = new InMemoryLudoEconomyStore();
+    await fund(economyStore, "alice", 5000);
+    const created = await createTicket(store, ENVIRONMENT, {
+      subject: "alice",
+      mode: "quick",
+      seatTarget: 2,
+      idempotencyKey: "k-alice",
+      coinTier: "low",
+    });
+    const ticketId = created.ticket.ticketId;
+    // Ten minutes: far past every bot-fill wait (15-28 s), well short of the 30 minute expiry.
+    await ageTicket(store, ticketId, 600);
+
+    const result = await sweepMatchmaking(store, ENVIRONMENT, undefined, { economyStore });
+    expect(result).toEqual({ matched: 0, botFilled: 0, failed: 0 });
+
+    // The ticket's deadline fires too (the relay timer / deadline cron): it must not seat a bot.
+    const adapter = createLudoMatchAdapter({ store, dependencies: { economyStore } });
+    const advanced = await adapter.advance(
+      ludoDeadlineKey(ENVIRONMENT, "ticket", ticketId),
+      new Date().toISOString(),
+    );
+    expect(advanced.next).not.toBeNull();
+
+    const state = store.snapshot(ENVIRONMENT);
+    expect(state.matches).toHaveLength(0);
+    expect(state.players).toHaveLength(0);
+    expect(state.matchmakingTickets).toHaveLength(1);
+    expect(state.matchmakingTickets[0]).toMatchObject({
+      ticketId,
+      status: "searching",
+      matchedMatchId: null,
+      coinTier: "low",
+    });
+    // No coin moved: a ticket debits nothing, and no match means no entry fee was taken at all.
+    expect(await economyStore.getBalance(ENVIRONMENT, "alice", "coins")).toBe(5000);
+    expect(store.telemetry.named("bot_filled")).toHaveLength(0);
+  });
 
   it("matches two funded coin-tier tickets when the economy store is injected", async () => {
     const store = new InMemoryLudoStore();
@@ -742,8 +784,7 @@ describe("matchmaking concurrency (ludo-e2e r3 review B1)", () => {
     expect(bob?.matchedMatchId).toBeNull();
   });
 
-  it("throttles poll-triggered bot-fill sweeps per environment", async () => {
-    resetPollSweepThrottleForTest();
+  it("polls trigger a bot-fill sweep only for a free ticket past its wait, with no throttle", async () => {
     const store = new InMemoryLudoStore();
     const created = await createTicket(store, ENVIRONMENT, {
       subject: "alice",
@@ -756,11 +797,10 @@ describe("matchmaking concurrency (ludo-e2e r3 review B1)", () => {
       createdAt: new Date(Date.now() - 60_000).toISOString(),
     };
     const now = Date.now();
-    expect(ticketDueForBotFill(ENVIRONMENT, created.ticket, now)).toBe(false); // too young
-    expect(ticketDueForBotFill(ENVIRONMENT, old, now)).toBe(true);
-    expect(ticketDueForBotFill(ENVIRONMENT, old, now + 1)).toBe(false); // throttled
-    expect(ticketDueForBotFill("staging", old, now + 1)).toBe(true); // other env
-    expect(ticketDueForBotFill(ENVIRONMENT, old, now + LUDO_POLL_SWEEP_MIN_INTERVAL_MS)).toBe(true);
-    expect(ticketDueForBotFill(ENVIRONMENT, { ...old, coinTier: "low" }, now + 60_000)).toBe(false);
+    expect(ticketDueForBotFill(created.ticket, now)).toBe(false); // too young
+    expect(ticketDueForBotFill(old, now)).toBe(true);
+    expect(ticketDueForBotFill(old, now + 1)).toBe(true); // nothing per-instance to throttle
+    expect(ticketDueForBotFill({ ...old, coinTier: "low" }, now + 60_000)).toBe(false);
+    expect(ticketDueForBotFill({ ...old, status: "matched" }, now)).toBe(false);
   });
 });

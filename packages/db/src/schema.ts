@@ -280,6 +280,8 @@ export const ludoPlayers = pgTable(
     isBot: boolean("is_bot").notNull().default(false),
     botDifficulty: text("bot_difficulty"),
     displayNameCache: text("display_name_cache"),
+    /** Persona `{ name, avatarId }` shown to clients for every seat (human or bot); null only on rows written before migration 0019. */
+    persona: jsonb("persona"),
     connectedAt: timestamp("connected_at"),
     missCount: integer("miss_count").notNull().default(0),
   },
@@ -426,6 +428,9 @@ export const ludoRooms = pgTable(
     // the room's first join forms the underlying match. Null for a
     // free-play room.
     coinTier: text("coin_tier"),
+    // The owner's own profile name (epic 33 M3), shown to the friend they play in this private
+    // room; null when the owner sent none (the seat then gets a generated persona).
+    ownerProfileName: text("owner_profile_name"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     expiresAt: timestamp("expires_at").notNull(),
   },

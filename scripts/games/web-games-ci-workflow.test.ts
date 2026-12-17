@@ -58,6 +58,11 @@ test("path filters cover the kit, every game app and core, the chess engine, the
     "packages/api/src/games/chess/**",
     "packages/api/src/games/arcade/**",
     "packages/api/src/games/solitaire/**",
+    // Epic 33: the shared match service, Ludo's adapter and the core package.
+    "packages/api/src/games/match/**",
+    "packages/api/src/games/ludo/**",
+    "packages/match-core/**",
+    "packages/db/scripts/**",
     "packages/api/test/**",
     "packages/db/src/schema.ts",
     "packages/db/src/schema-chess.ts",

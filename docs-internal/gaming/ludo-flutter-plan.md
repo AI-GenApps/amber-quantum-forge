@@ -437,7 +437,7 @@ move. The published `LudoMatchView` is the current state plus the last N events
 
 | Publisher | Selected when | Behavior |
 |---|---|---|
-| `FirestoreMatchViewPublisher` | `hasFirebaseAdminConfig()` is true (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` all set) | Writes one document per match at `games/ludo/environments/<environment>/matches/<matchId>` (`ludoMatchViewCollectionPath`), plus a flat `playerSubjects` array of the human seats' Firebase UIDs |
+| `FirestoreMatchViewPublisher` | `hasFirebaseAdminConfig()` is true (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` all set) | Writes one document per match at `games/ludo/environments/<environment>/matches/<matchId>` (`ludoMatchViewCollectionPath`), plus, before it, one empty-ish access document per human seat at `<matchId>/access/<firebase uid>` |
 | `NullMatchViewPublisher` | Firebase Admin config absent | `publish()` is a no-op; clients rely on polling |
 | `InMemoryMatchViewPublisher` | tests only | Records views for assertions |
 
@@ -469,13 +469,14 @@ and are tested against the Firestore emulator in CI (`ludo_firestore_rules` job)
 They are **not deployed**: a human deploys them (see the
 [release checklist](ludo-release-checklist)). The server writes with Admin
 credentials (which bypass rules); clients never write. A client may `get` one match
-document only if its Firebase UID is in the document's `playerSubjects`; listing,
-all writes, unknown environments and every other path are denied. `playerSubjects`
-holds each human seat's `subject`, which is the API token `sub`, which the auth
-exchange copies from the verified Firebase ID token's `uid` (so it equals
-`request.auth.uid`); bot seats are excluded. The document carries the same view the
-polling route returns, with no extra hidden state. Residual: the view lists every
-seat's UID (`players[].subject`), so players in a match can see each other's UIDs.
+document only if the access document `<matchId>/access/<its Firebase UID>` exists
+(`exists()` in the rules); listing, all writes, unknown environments and every other
+path are denied, and the access documents themselves are never client-readable. The
+access document id is each human seat's `subject`, which is the API token `sub`, which
+the auth exchange copies from the verified Firebase ID token's `uid` (so it equals
+`request.auth.uid`); bot seats get none. The match document carries the opaque wire
+view only (every seat's `subject` is an opaque `seat_...` id and `your_seat` is
+`null`), so no co-player uid, real or padded, appears in anything a client can read.
 A denied read or a missing document makes the client fall back to polling.
 
 ## Client architecture (tasks 03 to 13, 12a to 12h)

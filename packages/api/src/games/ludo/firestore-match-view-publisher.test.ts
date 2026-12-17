@@ -6,6 +6,7 @@ import {
   type FirestoreLikeCollection,
   type FirestoreLikeDocument,
   FirestoreMatchViewPublisher,
+  ludoMatchAccessCollectionPath,
   ludoMatchPlayerSubjects,
   ludoMatchViewCollectionPath,
 } from "./firestore-match-view-publisher";
@@ -26,9 +27,16 @@ const PINNED = JSON.parse(
   collectionPath: string;
   documentPath: string;
   collectionPathTemplate: string;
-  playerSubjectsField: string;
+  accessCollection: string;
   environments: string[];
 };
+
+/** The one write to the match collection itself (not an access document). */
+function matchDoc(client: FakeFirestoreClient) {
+  const docs = client.sets.filter((s) => s.path.endsWith("/matches"));
+  expect(docs).toHaveLength(1);
+  return docs[0];
+}
 
 /** Records every `collection(...).doc(...).set(...)` call, without any real Firestore credentials. */
 class FakeFirestoreClient implements FirestoreLikeClient {
@@ -96,10 +104,10 @@ describe("FirestoreMatchViewPublisher", () => {
 
     await publisher.publish("ludo", ENVIRONMENT, "match-1", view);
 
-    expect(client.collectionPaths).toEqual([ludoMatchViewCollectionPath("ludo", ENVIRONMENT)]);
-    expect(client.collectionPaths[0]).toBe("games/ludo/environments/debug/matches");
-    expect(client.sets).toHaveLength(1);
-    expect(client.sets[0].docId).toBe("match-1");
+    expect(client.collectionPaths).toContain(ludoMatchViewCollectionPath("ludo", ENVIRONMENT));
+    const matchDocs = client.sets.filter((s) => s.path === "games/ludo/environments/debug/matches");
+    expect(matchDocs).toHaveLength(1);
+    expect(matchDocs[0].docId).toBe("match-1");
   });
 
   it("writes the exact wire payload shape a client would read back", async () => {
@@ -109,10 +117,8 @@ describe("FirestoreMatchViewPublisher", () => {
 
     await publisher.publish("ludo", ENVIRONMENT, "match-2", view);
 
-    expect(client.sets[0].data).toEqual({
-      ...matchViewToWire(view),
-      playerSubjects: ["subject-0"],
-    });
+    // Exactly the wire view fanned out to everyone: no uid list, no padding, nothing extra.
+    expect(matchDoc(client).data).toEqual(matchViewToWire(view, null));
   });
 
   it("overwrites the same document on a second publish for the same match", async () => {
@@ -125,9 +131,10 @@ describe("FirestoreMatchViewPublisher", () => {
       publishedAt: "2026-01-01T00:05:00.000Z",
     });
 
-    expect(client.sets).toHaveLength(2);
-    expect(client.sets.every((s) => s.docId === "match-3")).toBe(true);
-    expect(client.sets[1].data.published_at).toBe("2026-01-01T00:05:00.000Z");
+    const matchDocs = client.sets.filter((s) => s.path.endsWith("/matches"));
+    expect(matchDocs).toHaveLength(2);
+    expect(matchDocs.every((s) => s.docId === "match-3")).toBe(true);
+    expect(matchDocs[1].data.published_at).toBe("2026-01-01T00:05:00.000Z");
   });
 
   it("scopes the collection path per environment", async () => {
@@ -136,7 +143,10 @@ describe("FirestoreMatchViewPublisher", () => {
 
     await publisher.publish("ludo", "staging", "match-4", fixtureView("match-4"));
 
-    expect(client.collectionPaths[0]).toBe("games/ludo/environments/staging/matches");
+    expect(client.collectionPaths).toContain("games/ludo/environments/staging/matches");
+    expect(client.collectionPaths).toContain(
+      "games/ludo/environments/staging/matches/match-4/access",
+    );
   });
 });
 
@@ -159,7 +169,7 @@ describe("ludoMatchViewCollectionPath", () => {
   });
 });
 
-describe("playerSubjects", () => {
+describe("per-uid access documents", () => {
   function viewWithSubjects(subjects: string[]): LudoMatchView {
     const base = fixtureView("match-5");
     return {
@@ -177,31 +187,44 @@ describe("playerSubjects", () => {
     };
   }
 
-  it("is a flat, deduplicated list of the human seats' subjects", () => {
+  function accessDocs(client: FakeFirestoreClient, matchId: string): string[] {
+    const collection = ludoMatchAccessCollectionPath("ludo", ENVIRONMENT, matchId);
+    return client.sets
+      .filter((s) => s.path === collection)
+      .map((s) => s.docId)
+      .sort();
+  }
+
+  it("lists the human seats' subjects, deduplicated, without bots or unfilled seats", () => {
     expect(ludoMatchPlayerSubjects(viewWithSubjects(["uid-a", "uid-b", "uid-a"]))).toEqual([
       "uid-a",
       "uid-b",
     ]);
-  });
-
-  it("excludes bot seats and unfilled seats", () => {
     expect(
       ludoMatchPlayerSubjects(viewWithSubjects(["uid-a", "bot:1b9d6bcd", "", "uid-b"])),
     ).toEqual(["uid-a", "uid-b"]);
   });
 
-  it("publishes the field named in the pinned contract", async () => {
+  it("puts the access collection under the match document and matches the pinned contract", () => {
+    expect(ludoMatchAccessCollectionPath("ludo", "debug", "match-1")).toBe(
+      `${PINNED.collectionPath}/match-1/${PINNED.accessCollection}`,
+    );
+    // A collection path has an odd segment count.
+    expect(ludoMatchAccessCollectionPath("ludo", "debug", "match-1").split("/").length % 2).toBe(1);
+  });
+
+  it("writes one access document per human seat, named by the uid", async () => {
     const client = new FakeFirestoreClient();
     await new FirestoreMatchViewPublisher(client).publish(
       "ludo",
       ENVIRONMENT,
       "match-5",
-      viewWithSubjects(["uid-a", "bot:x"]),
+      viewWithSubjects(["uid-a", "uid-b"]),
     );
-    expect(client.sets[0].data[PINNED.playerSubjectsField]).toEqual(["uid-a"]);
+    expect(accessDocs(client, "match-5")).toEqual(["uid-a", "uid-b"]);
   });
 
-  it("publishes only the wire view plus playerSubjects, nothing hidden", async () => {
+  it("writes the access documents before the match document", async () => {
     const client = new FakeFirestoreClient();
     await new FirestoreMatchViewPublisher(client).publish(
       "ludo",
@@ -209,13 +232,61 @@ describe("playerSubjects", () => {
       "match-5",
       viewWithSubjects(["uid-a"]),
     );
-    expect(Object.keys(client.sets[0].data).sort()).toEqual([
+    expect(client.sets.map((s) => s.path.endsWith("/access"))).toEqual([true, false]);
+  });
+
+  it("leaves no trace of a bot seat or an unfilled seat anywhere", async () => {
+    const client = new FakeFirestoreClient();
+    await new FirestoreMatchViewPublisher(client).publish(
+      "ludo",
+      ENVIRONMENT,
+      "match-5",
+      viewWithSubjects(["uid-a", "bot:1b9d6bcd", ""]),
+    );
+    expect(accessDocs(client, "match-5")).toEqual(["uid-a"]);
+    expect(JSON.stringify(client.sets)).not.toContain("bot:");
+  });
+
+  it("publishes no uid in the match document, whoever sits in the match", async () => {
+    const client = new FakeFirestoreClient();
+    await new FirestoreMatchViewPublisher(client).publish(
+      "ludo",
+      ENVIRONMENT,
+      "match-5",
+      viewWithSubjects(["uid-alice", "uid-bob"]),
+    );
+    const published = JSON.stringify(matchDoc(client).data);
+    expect(published).not.toContain("uid-alice");
+    expect(published).not.toContain("uid-bob");
+    expect(published).not.toContain("playerSubjects");
+    expect(Object.keys(matchDoc(client).data).sort()).toEqual([
       "environment",
       "match_id",
       "match_state",
-      "playerSubjects",
       "published_at",
       "recent_events",
     ]);
+  });
+
+  it("does not rewrite an access document it already wrote, and adds a new player's", async () => {
+    const client = new FakeFirestoreClient();
+    const publisher = new FirestoreMatchViewPublisher(client);
+    await publisher.publish("ludo", ENVIRONMENT, "match-5", viewWithSubjects(["uid-a"]));
+    await publisher.publish("ludo", ENVIRONMENT, "match-5", viewWithSubjects(["uid-a"]));
+    expect(accessDocs(client, "match-5")).toEqual(["uid-a"]);
+    await publisher.publish("ludo", ENVIRONMENT, "match-5", viewWithSubjects(["uid-a", "uid-b"]));
+    expect(accessDocs(client, "match-5")).toEqual(["uid-a", "uid-b"]);
+  });
+
+  it("scopes access documents per match", async () => {
+    const client = new FakeFirestoreClient();
+    const publisher = new FirestoreMatchViewPublisher(client);
+    await publisher.publish("ludo", ENVIRONMENT, "match-5", viewWithSubjects(["uid-a"]));
+    await publisher.publish("ludo", ENVIRONMENT, "match-6", {
+      ...viewWithSubjects(["uid-a"]),
+      matchId: "match-6",
+    });
+    expect(accessDocs(client, "match-5")).toEqual(["uid-a"]);
+    expect(accessDocs(client, "match-6")).toEqual(["uid-a"]);
   });
 });

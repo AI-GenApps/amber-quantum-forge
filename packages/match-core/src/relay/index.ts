@@ -15,6 +15,7 @@ export {
 export {
   type AdvanceRequest,
   type ClientFrame,
+  type DeadlineNotify,
   type ErrorFrame,
   type EventFrame,
   type HelloFrame,
@@ -25,6 +26,7 @@ export {
   type PublishRequest,
   parseAdvanceRequest,
   parseClientFrame,
+  parseDeadlineNotify,
   parsePublishRequest,
   type RelayFrame,
   type RelayPublishFrame,

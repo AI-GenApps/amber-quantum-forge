@@ -10,6 +10,7 @@ import { dailyRewardDates } from "./economy-daily-reward";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import { grantFreePlayWinReward } from "./free-play-reward";
 import { InMemoryLudoStore } from "./memory-store";
+import type { LudoPlayerRow } from "./store";
 
 const ENV = "debug" as const;
 const NOW = "2026-10-16T10:00:00.000Z";
@@ -256,6 +257,63 @@ describe("free-play win reward on match finish", () => {
     } as LudoMatchView["matchState"];
     await settle(store, abandoned);
     expect(await store.getBalance(ENV, "human", "coins")).toBe(0);
+  });
+
+  const seatRow = (
+    matchId: string,
+    seat: number,
+    subject: string,
+    isBot: boolean,
+  ): LudoPlayerRow => ({
+    matchId,
+    environment: ENV,
+    seat,
+    subject,
+    isBot,
+    botDifficulty: isBot ? "easy" : null,
+    displayNameCache: null,
+    connectedAt: null,
+    missCount: 0,
+  });
+
+  const settleWithSeats = async (
+    store: InMemoryLudoEconomyStore,
+    matchState: LudoMatchView["matchState"],
+    seats: LudoPlayerRow[],
+  ) => {
+    const ludoStore = new InMemoryLudoStore();
+    await ludoStore.transact(ENV, async (state) => {
+      state.players.push(...seats);
+    });
+    await settleCoinStakeMatch(ludoStore, ENV, matchState, { economyStore: store });
+  };
+
+  test("pays nothing when the human wins a match with a server bot seat", async () => {
+    const store = new InMemoryLudoEconomyStore();
+    await settleWithSeats(store, finishedMatch("m-vs-bot", 0), [
+      seatRow("m-vs-bot", 0, "human", false),
+      seatRow("m-vs-bot", 1, "bot:easy-1", true),
+    ]);
+    expect(await store.getBalance(ENV, "human", "coins")).toBe(0);
+  });
+
+  test("pays nothing when an AFK takeover bot wins the absent human's seat", async () => {
+    const store = new InMemoryLudoEconomyStore();
+    await settleWithSeats(store, finishedMatch("m-takeover", 1), [
+      seatRow("m-takeover", 0, "human", false),
+      seatRow("m-takeover", 1, "absent", true),
+    ]);
+    expect(await store.getBalance(ENV, "absent", "coins")).toBe(0);
+    expect(await store.getBalance(ENV, "human", "coins")).toBe(0);
+  });
+
+  test("still pays a human winner when only a takeover seat lost", async () => {
+    const store = new InMemoryLudoEconomyStore();
+    await settleWithSeats(store, finishedMatch("m-human-win", 0), [
+      seatRow("m-human-win", 0, "human", false),
+      seatRow("m-human-win", 1, "absent", true),
+    ]);
+    expect(await store.getBalance(ENV, "human", "coins")).toBe(CONFIG.onlineFreePlayWinCoins);
   });
 
   test("never pays a bot winner", async () => {

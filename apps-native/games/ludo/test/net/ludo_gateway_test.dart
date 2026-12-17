@@ -284,6 +284,43 @@ void main() {
       },
     );
 
+    test(
+      'createRoom and joinRoom send display_name only when a name is given',
+      () async {
+        final transport = FixtureLudoTransport({
+          'POST rooms': jsonResponse({
+            'room': _envelope('room'),
+            'invite_link': 'w3dev-ludo://room/ABC123',
+            'idempotent': false,
+          }),
+          'POST rooms/ABC123/join': jsonResponse({
+            'room': _envelope('room'),
+            'match_state': _envelope('match_state'),
+            'idempotent': false,
+          }),
+        });
+        final gateway = LudoGateway(config: _config(), transport: transport);
+        await gateway.createRoom(
+          mode: LudoMode.classic,
+          seatTarget: 2,
+          idempotencyKey: 'idem-name',
+          gameToken: 'game-token',
+          displayName: 'Asha',
+        );
+        await gateway.joinRoom(
+          roomCode: 'ABC123',
+          idempotencyKey: 'idem-join',
+          gameToken: 'game-token',
+          displayName: '  ',
+        );
+        expect(
+          transport.requests.first.$2,
+          containsPair('display_name', 'Asha'),
+        );
+        expect(transport.requests.last.$2, {'idempotency_key': 'idem-join'});
+      },
+    );
+
     test('createRoom sends coin_tier when a coin table is chosen', () async {
       final transport = FixtureLudoTransport({
         'POST rooms': jsonResponse({

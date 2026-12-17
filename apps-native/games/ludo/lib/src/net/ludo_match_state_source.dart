@@ -219,8 +219,10 @@ String ludoMatchViewCollectionPath(String appId, String environment) =>
 
 /// Production [LudoMatchDocumentWatcher]: listens to exactly one match
 /// document (`<collection>/{matchId}`), never to a query or a collection, as
-/// the Firestore rules only allow `get` on a document whose `playerSubjects`
-/// contains the signed-in user's UID. A denied read, a missing document or
+/// the Firestore rules only allow `get` on a document when the access
+/// document `<collection>/{matchId}/access/{uid}` for the signed-in user's UID
+/// exists (the server writes one per human seat; no uid list is ever
+/// published in the match document). A denied read, a missing document or
 /// any other error surfaces as a stream error, which
 /// [FirestoreMatchStateSource] turns into a switch to HTTP polling.
 final class FirestoreLudoMatchDocumentWatcher

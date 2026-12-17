@@ -16,16 +16,20 @@ import type { LudoCoinTableTier } from "./economy-config";
 import type { LudoEconomyStore } from "./economy-store";
 import { asLudoError, LudoError } from "./errors";
 import type { LudoRouteDependencies } from "./routes-types";
+import { rosterPersonas, seatPublicId } from "./seat-identity";
 import { type LudoMatchRow, type LudoStore, ludoSeatedMatchesScope } from "./store";
 import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
 
 /** Match statuses a player can still get back into. */
 const LUDO_RESUMABLE_STATUSES = ["waiting", "active"] as const;
 
+/** One seat as the resume list shows it: no uid, no bot flag (`bot-policy.md`, "Wire and privacy"). */
 interface LudoActiveMatchSeat {
   seat: number;
-  isBot: boolean;
+  /** Opaque per-match seat id. */
+  seatId: string;
   displayName: string | null;
+  avatarId: string | null;
   forfeited: boolean;
 }
 
@@ -63,6 +67,7 @@ export async function listActiveMatches(
         const players = state.players
           .filter((p) => p.matchId === row.matchId)
           .sort((a, b) => a.seat - b.seat);
+        const personas = rosterPersonas(players);
         const own = players.find((p) => p.subject === subject);
         if (!own || own.missCount >= LUDO_FORFEIT_MISS_THRESHOLD) continue;
         result.push({
@@ -74,8 +79,9 @@ export async function listActiveMatches(
           yourSeat: own.seat,
           seats: players.map((p) => ({
             seat: p.seat,
-            isBot: p.isBot,
-            displayName: p.displayNameCache,
+            seatId: seatPublicId(row.matchId, p.seat),
+            displayName: personas.get(p.seat)?.name ?? null,
+            avatarId: personas.get(p.seat)?.avatarId ?? null,
             forfeited: p.missCount >= LUDO_FORFEIT_MISS_THRESHOLD,
           })),
           coinTier: null,
@@ -110,8 +116,9 @@ function activeMatchToWire(summary: LudoActiveMatchSummary) {
     your_seat: summary.yourSeat,
     seats: summary.seats.map((s) => ({
       seat: s.seat,
-      is_bot: s.isBot,
+      seat_id: s.seatId,
       display_name: s.displayName,
+      avatar_id: s.avatarId,
       forfeited: s.forfeited,
     })),
     coin_tier: summary.coinTier,

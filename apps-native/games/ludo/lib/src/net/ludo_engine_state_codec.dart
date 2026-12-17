@@ -45,8 +45,3 @@ LudoMatchState ludoEngineStateFromWire(ludo_wire.LudoMatchState wire) {
     winnerOrder: wire.winnerOrder,
   );
 }
-
-/// Whether [subject] identifies a server-assigned bot seat (`bot:<uuid>`,
-/// per `packages/api/src/games/ludo/matchmaking-service.ts`'s bot-fill —
-/// the same prefix room bot-fill and matchmaking bot-fill both use).
-bool ludoSubjectIsBot(String subject) => subject.startsWith('bot:');

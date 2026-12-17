@@ -49,6 +49,7 @@ on:
       - "packages/db/migrations/**"
       - "packages/db/scripts/**"
       - "packages/api/src/games/match/**"
+      - "packages/api/src/games/ludo/**"
       - "packages/match-core/**"
       - "apps/web/app/api/chess/**"
       - "apps/web/app/arcade/**"
@@ -56,7 +57,9 @@ on:
       - "package.json"
       - ".github/workflows/web-games-ci.yml"
   pull_request:
-    branches: [main]
+    # The epic 33 PRs are stacked: each targets the previous branch, not main, so they need the
+    # second pattern or the Postgres, rules and Flutter suites never run on them.
+    branches: [main, "feat/match-service/**"]
     paths:
       - "apps-games/web-kit/**"
       - "apps-games/lantern-loops/**"
@@ -103,6 +106,7 @@ on:
       - "packages/db/migrations/**"
       - "packages/db/scripts/**"
       - "packages/api/src/games/match/**"
+      - "packages/api/src/games/ludo/**"
       - "packages/match-core/**"
       - "apps/web/app/api/chess/**"
       - "apps/web/app/arcade/**"
@@ -202,6 +206,11 @@ jobs:
       CHESS_TEST_DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/chess_ci
       # Epic 33 match service adapters and migration 0018 (same throwaway database).
       MATCH_TEST_DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/chess_ci
+      # The Ludo Drizzle suites (drizzle-postgres, admin-m2b-postgres, account-data-postgres,
+      # economy-drizzle-capped-postgres) skip without it. Migrations run first (step below). They
+      # share this throwaway database with the other suites, so the API vitest config runs test
+      # files one at a time whenever it is set.
+      LUDO_TEST_DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/chess_ci
       # @repo/api throws at import without it; CI-only value.
       API_JWT_SECRET: ci-build-only-placeholder
     steps:
@@ -227,7 +236,7 @@ jobs:
         run: bun run --filter @repo/api typecheck
       - name: Chess core tests
         run: bun run --filter @web-games/chess-core test
-      - name: API tests (chess routes, clocks, ratings, realtime, Drizzle on PostgreSQL)
+      - name: API tests (chess and Ludo routes, clocks, ratings, realtime, Drizzle on PostgreSQL)
         run: bun run --filter @repo/api test
       # The two-process Redis integration test starts its own redis-server and PostgreSQL cluster,
       # so a service container cannot feed it. It is skipped on purpose here (the test logs

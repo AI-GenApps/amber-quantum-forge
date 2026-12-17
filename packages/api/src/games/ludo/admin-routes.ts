@@ -51,7 +51,7 @@ import type { MatchViewPublisher } from "./match-view-publisher";
 import type { LudoRouteDependencies } from "./routes-types";
 import { ludoMatchScope } from "./store";
 import { applyLazyTimeout } from "./sweep";
-import { toWireMatchState } from "./wire";
+import { toAdminWireMatchState } from "./wire";
 
 const LUDO_DEBUG_GRANT_MAX_COINS = 1_000_000;
 const LUDO_DEBUG_GRANT_MAX_DIAMONDS = 100_000;
@@ -327,7 +327,7 @@ export function registerLudoAdminRoutes(
         matchId,
         timedOutSeat: result.timedOutSeat,
       });
-      return c.json({ match_state: toWireMatchState(result.matchState) }, 200);
+      return c.json({ match_state: toAdminWireMatchState(result.matchState) }, 200);
     } catch (cause) {
       return errorResponse(c, asLudoError(cause));
     }
@@ -350,7 +350,7 @@ export function registerLudoAdminRoutes(
         ludoMatchScope(matchId),
       );
       logAdminAction("match_read", auth.uid, { environment: auth.environment, matchId });
-      return c.json({ match_state: toWireMatchState(matchState) }, 200);
+      return c.json({ match_state: toAdminWireMatchState(matchState) }, 200);
     } catch (cause) {
       return errorResponse(c, asLudoError(cause));
     }
