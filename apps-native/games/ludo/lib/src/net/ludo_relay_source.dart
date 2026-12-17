@@ -56,7 +56,7 @@ final class LudoRelayMatchStateSource
     _baseConnected = base.connected.listen((value) {
       if (!_disposed) _connectedController.add(value);
     });
-    final baseSource = base;
+    final Object baseSource = base;
     if (baseSource is LudoMatchPermanentFailureSource) {
       _baseFailures = baseSource.permanentFailures.listen((error) {
         if (!_disposed) _permanentFailureController.add(error);
@@ -141,7 +141,7 @@ final class LudoRelayMatchStateSource
   void _onHealthChanged(bool healthy) {
     if (_disposed) return;
     ludoNetLog('relay ${healthy ? 'joined' : 'lost'}');
-    final control = base;
+    final Object control = base;
     if (control is LudoPollRateControl) {
       control.setPollInterval(
         healthy ? healthyPollInterval : normalPollInterval,

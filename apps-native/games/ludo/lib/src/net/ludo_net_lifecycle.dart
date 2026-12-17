@@ -14,7 +14,6 @@
 /// once, with no backoff to wait out, when the app is shown again.
 library;
 
-import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter/widgets.dart';
 
 import 'ludo_gateway.dart';

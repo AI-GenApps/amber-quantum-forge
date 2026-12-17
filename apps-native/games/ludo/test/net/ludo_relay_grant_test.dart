@@ -126,7 +126,7 @@ void main() {
     test('the ludoRealtimeRelay flag set to false is a kill switch', () {
       Map<String, Object?> config(Object? flags) => {
         'match_relay': {'wsUrl': 'wss://relay.example.test/v1/ws'},
-        if (flags != null) 'feature_flags': flags,
+        'feature_flags': ?flags,
       };
       expect(ludoRelayEnabledIn(config(null)), isTrue);
       expect(ludoRelayEnabledIn(config({'chessRealtimeRelay': false})), isTrue);

@@ -406,7 +406,7 @@ final class FirestoreMatchStateSource
   /// fallback's.
   @override
   void setPollInterval(Duration interval) {
-    final fallbackSource = fallback;
+    final Object fallbackSource = fallback;
     if (fallbackSource is LudoPollRateControl) {
       fallbackSource.setPollInterval(interval);
     }
