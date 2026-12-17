@@ -1,0 +1,32 @@
+{
+  "$schema": "https://rojo.space/schemas/7.7.1/project.json",
+  "name": "Wobblecake",
+  "globIgnorePaths": ["**/package.json", "**/tsconfig.json"],
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "$className": "ReplicatedStorage",
+      "rbxts_include": {
+        "$path": "include",
+        "node_modules": {
+          "$className": "Folder",
+          "@rbxts": {
+            "$path": "node_modules/@rbxts"
+          }
+        }
+      },
+      "Shared": {
+        "$path": "out/shared"
+      }
+    },
+    "ServerScriptService": {
+      "$path": "out/server"
+    },
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$path": "out/client"
+      }
+    }
+  }
+}
