@@ -225,7 +225,7 @@ Future<void> _launchOnlineMatch(
       seatCount: config.playerCount,
     );
   }
-  final stateSource = createLudoMatchStateSource(
+  final firestoreAndPolling = createLudoMatchStateSource(
     gateway: onlineClient.gateway,
     appId: ludoIdentity.stableId,
     environment: ready.wireMatchState.environment,
@@ -236,6 +236,11 @@ Future<void> _launchOnlineMatch(
     // ahead of expiry) instead of reusing the launch-time token forever.
     gameTokenProvider: onlineClient.authController.ensureGameToken,
   );
+  // Epic 33: when the server offers the realtime relay, it is preferred, with
+  // Firestore and the HTTP poll kept underneath as the fallback.
+  final stateSource =
+      onlineClient.relay?.wrap(firestoreAndPolling, matchId: ready.matchId) ??
+      firestoreAndPolling;
   final onlineMatch = LudoOnlineMatchSession(
     gateway: onlineClient.gateway,
     matchId: ready.matchId,
