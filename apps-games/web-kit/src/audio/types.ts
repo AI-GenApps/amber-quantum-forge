@@ -74,6 +74,7 @@ export interface AudioManager {
   getVolume(kind: VolumeKind): number;
   /** Applies the player's sound and music switches (from settings). */
   syncSettings(enabled: { sound: boolean; music: boolean }): void;
+  setSystemAudioEnabled?(enabled: boolean): void;
   /** Pauses audio while the app is in the background. */
   suspend(): Promise<void>;
   resume(): Promise<void>;
