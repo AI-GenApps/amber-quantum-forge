@@ -6,18 +6,29 @@
 /// There is no always-on process (serverless), so bot turns are applied
 /// *lazily*: on any match read, command or Cron sweep, `advanceBotTurns`
 /// plays every bot turn that is already due. A bot turn is due once
-/// `LUDO_BOT_THINK_MS` has elapsed since that turn began (`row.updatedAt` is
+/// its think delay (`botThinkMs`) has elapsed since that turn began (`row.updatedAt` is
 /// when the turn began), which gives the human-feeling delay. When several
 /// bot turns are due at once (consecutive bot seats, or nobody read for a
-/// while) they are applied back to back, each stamped `LUDO_BOT_THINK_MS`
+/// while) they are applied back to back, each stamped a think delay
 /// after the previous one, so the recorded events carry staggered timestamps
 /// that clients can animate in order. The loop is bounded by
 /// `LUDO_BOT_MAX_STEPS_PER_PASS`; whatever is left is picked up by the next
 /// read.
 ///
+/// Think time is a per-move log-normal draw (`thinkTimeMs`, median 1.4 s, 0.6-3.5 s) seeded by the
+/// match, seat and revision, so a retried request reproduces the same delay. Each bot plays
+/// by its stored difficulty: with the probability of that level (`BLUNDER_RATE`) it picks a
+/// legal move other than its best one.
+///
 /// Bots only ever act on a seat whose player row has `isBot === true`; a
 /// human seat is never touched. Bot rolls draw from the supplied dice source
 /// (CSPRNG by default) and never consume the debug scripted-dice queue.
+import {
+  type BotDifficulty,
+  LUDO_THINK_PROFILE,
+  shouldBlunder,
+  thinkTimeMs,
+} from "@repo/match-core";
 import type { LudoDiceSource } from "./dice";
 import {
   absoluteCellOf,
@@ -42,8 +53,23 @@ import {
 import type { LudoMatchRow, LudoPlayerRow, LudoState } from "./store";
 import { computeTurnDeadline } from "./timeout";
 
-/** How long a bot "thinks" before its turn is applied. */
-export const LUDO_BOT_THINK_MS = 1_200;
+/** Shortest and longest a bot ever thinks (the core Ludo profile's range). */
+export const LUDO_BOT_MIN_THINK_MS = LUDO_THINK_PROFILE.minMs;
+export const LUDO_BOT_MAX_THINK_MS = LUDO_THINK_PROFILE.maxMs;
+
+/**
+ * How long the bot on `seat` thinks before it plays the turn that began at `row.updatedAt`.
+ * Deterministic per move: the seed holds the match, the seat and the row revision.
+ */
+export function botThinkMs(row: Pick<LudoMatchRow, "matchId" | "revision">, seat: number): number {
+  return thinkTimeMs(`${row.matchId}:${seat}:${row.revision}`, LUDO_THINK_PROFILE);
+}
+
+/** The difficulty a bot seat plays at. A takeover seat has none stored and plays `medium`. */
+export function botDifficultyOf(playerRows: readonly LudoPlayerRow[], seat: number): BotDifficulty {
+  const stored = playerRows.find((p) => p.seat === seat)?.botDifficulty;
+  return stored === "easy" || stored === "hard" ? stored : "medium";
+}
 
 /** Upper bound on bot roll+move steps applied by one `advanceBotTurns` call. */
 export const LUDO_BOT_MAX_STEPS_PER_PASS = 24;
@@ -77,12 +103,16 @@ export function isBotSeat(playerRows: readonly LudoPlayerRow[], seat: number): b
  * so the choice is deterministic for a given state. Requires a pending roll
  * with at least one legal move.
  */
-export function chooseBotMove(state: EngineMatchState): number {
+export function chooseBotMove(
+  state: EngineMatchState,
+  skill?: { difficulty: BotDifficulty; seed: string },
+): number {
   const moves = legalMoves(state);
   if (moves.length === 0) throw new Error("chooseBotMove called with no legal move");
   const player = currentPlayer(state);
   let bestId = moves[0];
   let bestScore = Number.NEGATIVE_INFINITY;
+  const scored: Array<{ tokenId: number; score: number }> = [];
   for (const tokenId of moves) {
     const token = player.tokens.find((t) => t.id === tokenId);
     if (!token) continue;
@@ -100,9 +130,21 @@ export function chooseBotMove(state: EngineMatchState): number {
       (enters ? 3_000 : 0) +
       (safe ? 500 : 0) +
       (token.pathPosition === LUDO_YARD_PATH_POSITION ? 0 : token.pathPosition);
+    scored.push({ tokenId, score });
     if (score > bestScore) {
       bestScore = score;
       bestId = tokenId;
+    }
+  }
+  // A blunder plays the best of the strictly worse legal moves (never a random pick, so a weak
+  // bot still looks like a person making a worse choice, not like noise). When every legal move
+  // is equally good (entering any of four yard tokens) there is nothing to blunder.
+  if (skill && shouldBlunder(skill.seed, skill.difficulty)) {
+    const worse = scored.filter((move) => move.score < bestScore);
+    if (worse.length > 0) {
+      let second = worse[0];
+      for (const move of worse) if (move.score > second.score) second = move;
+      return second.tokenId;
     }
   }
   return bestId;
@@ -116,6 +158,7 @@ export function chooseBotMove(state: EngineMatchState): number {
 function playBotStep(
   engine: EngineMatchState,
   dice: LudoDiceSource,
+  skill: { difficulty: BotDifficulty; seed: string },
 ): { next: EngineMatchState; events: LudoReplayEvent[] } {
   const events: LudoReplayEvent[] = [];
   let state = engine;
@@ -125,7 +168,7 @@ function playBotStep(
     state = rolled.state;
   }
   if (state.phase === "awaitingMove") {
-    const moved = applyMove(state, chooseBotMove(state));
+    const moved = applyMove(state, chooseBotMove(state, skill));
     events.push(...moved.events);
     state = moved.state;
   }
@@ -176,7 +219,7 @@ export function advanceBotTurns(
   ) {
     const turnStartMs = Date.parse(row.updatedAt);
     if (!Number.isFinite(turnStartMs) || !Number.isFinite(nowMs)) break;
-    const actAtMs = turnStartMs + LUDO_BOT_THINK_MS;
+    const actAtMs = turnStartMs + botThinkMs(row, row.currentTurnSeat);
     if (actAtMs > nowMs) break;
 
     const engine = reconstructEngineState(row, sortedPlayers, state.events);
@@ -186,7 +229,10 @@ export function advanceBotTurns(
     if (currentPlayer(engine).seat !== row.currentTurnSeat) break;
 
     const actIso = new Date(actAtMs).toISOString();
-    const step = playBotStep(engine, dice);
+    const step = playBotStep(engine, dice, {
+      difficulty: botDifficultyOf(sortedPlayers, row.currentTurnSeat),
+      seed: `${row.matchId}:${row.currentTurnSeat}:${row.revision}`,
+    });
     const { forfeited, surrendered } = seatExits(state.events, row.matchId);
     const { next, events } = withSurrenderRules(step.next, step.events, surrendered, forfeited);
     persistStep(state, row, next, events, actIso);

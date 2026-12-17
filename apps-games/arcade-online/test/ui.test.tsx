@@ -162,6 +162,37 @@ describe("AccountSheet", () => {
     expect(add?.textContent).toContain("Also sign in with Google");
   });
 
+  it("after deletion says the cloud save is off and turns it on again only on request", async () => {
+    const m = makeOnline({ local: { version: 1, games: 5 } });
+    await m.online.start();
+    await mount(<AccountSheet online={m.online} open onClose={() => undefined} />);
+    await m.online.account.deleteAccount();
+    await settle();
+    expect(document.querySelector("[data-account-off]")?.textContent).toContain(
+      "Cloud save is off",
+    );
+    // Nothing to delete or sign out of, and no claim of a guest profile.
+    expect(document.querySelector('[data-account-kind="guest"]')).toBeNull();
+    expect(byText(document.body, "Delete account")).toBeNull();
+    const calls = m.server.calls.length;
+    await click(byText(document.body, "Turn on cloud save"));
+    expect(m.server.calls.length).toBeGreaterThan(calls);
+    expect(document.querySelector("[data-account-off]")).toBeNull();
+    expect(m.server.player("guest-1").save?.payload).toEqual({ version: 1, games: 5 });
+  });
+
+  it("shows a calm 'cloud save is off' note, not an error alert, on the board while paused", async () => {
+    const m = makeOnline();
+    await m.online.start();
+    await m.online.account.signOut();
+    const view = await mount(<LeaderboardView online={m.online} />);
+    await settle();
+    const state = view.container.querySelector("[data-leaderboard-state]");
+    expect(state?.getAttribute("data-leaderboard-state")).toBe("off");
+    expect(state?.textContent).toContain("Cloud save is off");
+    expect(view.container.querySelector('[role="alert"]')).toBeNull();
+  });
+
   it("offers restoring a saved profile on a fresh install", async () => {
     const m = makeOnline();
     await m.online.start();
@@ -202,14 +233,15 @@ describe("AccountSheet", () => {
     expect(document.querySelector("[data-account-error]")).toBeNull();
   });
 
-  it("signs out, which returns the sheet to the empty state", async () => {
+  it("signs out, which turns the cloud save off instead of claiming a guest profile", async () => {
     const m = makeOnline();
     await m.online.start();
     await m.online.account.save("apple");
     await mount(<AccountSheet online={m.online} open onClose={() => undefined} />);
     await click(byText(document.body, "Sign out"));
     expect(m.online.auth.uid()).toBeNull();
-    expect(document.querySelector('[data-account-kind="none"]')).not.toBeNull();
+    expect(document.querySelector('[data-account-kind="none"]')).toBeNull();
+    expect(document.querySelector('[data-account-kind="off"]')).not.toBeNull();
   });
 
   it("deletes only after two confirmations; the device progress is kept unless ticked", async () => {

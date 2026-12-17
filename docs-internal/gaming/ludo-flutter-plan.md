@@ -416,16 +416,26 @@ wiring of the client half of this flow).
 This backend does **not** store a durable, cross-device Ludo player
 profile (display name, avatar choice) anywhere. The `save_sync` capability
 declared for this game (task 16) covers per-device local match state, not a
-profile. The display name and avatar chosen at setup stay on the device. The server
-stores `displayNameCache = null` for every seat (`ludo_players.display_name_cache`
-in `packages/db/src/schema.ts`; written as null at
-`packages/api/src/games/ludo/service.ts:245` and `:430`), so online opponents
-are shown as "Player N" with a colour-derived avatar. The column is always null in
-v1, and nothing server-side reads or writes a per-user profile. A
-durable cross-device profile system (name/avatar persisted server-side and
-resolved at session/session-exchange time) is out of scope for v1 per the
-product decisions and would be a new, separate schema/route addition, not
-an extension of `display_name_cache`.
+profile. The display name and avatar chosen at setup stay on the device.
+
+What other players see of a seat is decided per match, not per account (epic 33,
+`tasks/epics/33-shared-match-service/bot-policy.md`, "Wire and privacy"):
+
+- **Every seat has a persona** (`{ name, avatarId }`, stored in `ludo_players.persona`,
+  `packages/api/src/games/ludo/seat-identity.ts`), so a client cannot tell a human seat
+  from a bot seat. `ludo_players.display_name_cache` mirrors the persona name.
+- **Private rooms and friend matches** (`match_origin = room`) show each player's own
+  profile name. The client sends it as an optional `display_name` on `POST /rooms` and
+  `POST /rooms/:code/join`; the server sanitises it (`sanitizeProfileName`) and keeps
+  the owner's name on the room row (`ludo_rooms.owner_profile_name`) until the match forms.
+  Two equal names at one table get a numeric suffix. The avatar id is generated.
+- **Public matchmaking and coin tables** show generated persona names (a deterministic
+  pick from `@repo/match-core`'s name pool, seeded by match id and seat), for humans and
+  for the bot personas of free play alike. No profile-name path exists there.
+- No server-side profile table exists: the profile name is a client setting that only the
+  room requests carry. A durable cross-device profile system (name/avatar persisted
+  server-side and resolved at session/session-exchange time) is out of scope for v1 per
+  the product decisions and would be a new, separate schema/route addition.
 
 ## Realtime fanout and the Firestore-absent degrade (tasks 22, 25)
 
@@ -437,9 +447,23 @@ move. The published `LudoMatchView` is the current state plus the last N events
 
 | Publisher | Selected when | Behavior |
 |---|---|---|
-| `FirestoreMatchViewPublisher` | `hasFirebaseAdminConfig()` is true (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` all set) | Writes one document per match at `games/ludo/environments/<environment>/matches/<matchId>` (`ludoMatchViewCollectionPath`), plus a flat `playerSubjects` array of the human seats' Firebase UIDs |
+| `FirestoreMatchViewPublisher` | `hasFirebaseAdminConfig()` is true (`FIREBASE_PROJECT_ID`, `FIREBASE_CLIENT_EMAIL`, `FIREBASE_PRIVATE_KEY` all set) | Writes one document per match at `games/ludo/environments/<environment>/matches/<matchId>` (`ludoMatchViewCollectionPath`), plus, before it, one empty-ish access document per human seat at `<matchId>/access/<firebase uid>` |
 | `NullMatchViewPublisher` | Firebase Admin config absent | `publish()` is a no-op; clients rely on polling |
 | `InMemoryMatchViewPublisher` | tests only | Records views for assertions |
+
+Cleanup of terminal matches: when a match is `finished` or `abandoned`, the publisher also
+writes a marker `games/ludo/environments/<environment>/matchViewCleanup/<matchId>`
+(`{ match_id, delete_after }`, 15 minutes ahead: `LUDO_TERMINAL_VIEW_GRACE_MS`). The existing
+Vercel cron (`/api/games/ludo/cron/sweep-timeouts`, every minute) then runs
+`FirestoreMatchViewCleaner` (`firestore-match-view-cleanup.ts`), which deletes the
+due matches' `access/*` documents, the match document and the marker (50 per environment per
+run; its result is in `matchViews` of the cron response, failures in `failures` with stage
+`cleanup_match_views`). The grace period keeps the final snapshot readable for the clients;
+afterwards they use `GET .../state`. The marker query is a single-field range, so no composite
+index is needed. A terminal publish that failed leaves no marker (it is logged as
+`ludo_match_view_publish_failed`), so that match is not swept. Account deletion removes the
+leaving player's `access/<uid>` document from live matches and the whole mirror of finished
+ones (`account-match-views.ts`).
 
 `resolveMatchViewPublisher()` in `dependencies.ts` is the single call site allowed
 to branch on config. Unlike `getFirebaseAdmin()` for auth, a missing Firestore
@@ -469,13 +493,14 @@ and are tested against the Firestore emulator in CI (`ludo_firestore_rules` job)
 They are **not deployed**: a human deploys them (see the
 [release checklist](ludo-release-checklist)). The server writes with Admin
 credentials (which bypass rules); clients never write. A client may `get` one match
-document only if its Firebase UID is in the document's `playerSubjects`; listing,
-all writes, unknown environments and every other path are denied. `playerSubjects`
-holds each human seat's `subject`, which is the API token `sub`, which the auth
-exchange copies from the verified Firebase ID token's `uid` (so it equals
-`request.auth.uid`); bot seats are excluded. The document carries the same view the
-polling route returns, with no extra hidden state. Residual: the view lists every
-seat's UID (`players[].subject`), so players in a match can see each other's UIDs.
+document only if the access document `<matchId>/access/<its Firebase UID>` exists
+(`exists()` in the rules); listing, all writes, unknown environments and every other
+path are denied, and the access documents themselves are never client-readable. The
+access document id is each human seat's `subject`, which is the API token `sub`, which
+the auth exchange copies from the verified Firebase ID token's `uid` (so it equals
+`request.auth.uid`); bot seats get none. The match document carries the opaque wire
+view only (every seat's `subject` is an opaque `seat_...` id and `your_seat` is
+`null`), so no co-player uid, real or padded, appears in anything a client can read.
 A denied read or a missing document makes the client fall back to polling.
 
 ## Client architecture (tasks 03 to 13, 12a to 12h)

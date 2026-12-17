@@ -1,64 +1,54 @@
 ---
 epic: 30-roblox
 task: 01-street-royale
-status: pending
+status: completed
 commit_scope: roblox
 depends_on: []
 estimate: XL
 owner: agent
 ---
 
-# Street Royale Roblox slice: Parcel Hop
+# Street Royale Roblox: social Parcel Hop expansion
 
 ## Goal
 
-Build one playable roblox-ts Roblox mission slice: Old Town delivery mission
-`d1-m01`, Parcel Hop. The existing City Drive web project is reference
-material only; this task creates a separate Rojo project under
-`apps-roblox/street-royale/`.
+Expand the Parcel Hop Roblox pilot with more data-driven routes and cars, server-local ghost rivals, durable progression, and a phone-sized HUD while keeping mission outcomes server-authoritative.
 
-## Context
+## Scope and constraints
 
-- Read `.agents/games/city-drive/product.md`, `economy.md`, `decisions-log.md`,
-  `open-questions.md`, and the relevant City Drive task/status handoffs before
-  deciding what maps directly to Roblox.
-- Preserve the documented Parcel Hop route, delivery objective, timer, damage
-  rule, and star thresholds. Record Roblox-specific control and mission-flow
-  adaptations in the game README.
-- Keep mission results authoritative on the server for the active session.
-  Persistent saves and cross-session progression are deferred.
-- Keep all new TypeScript source, assets, Bun package files, Rojo project files,
-  and tests under
-  `apps-roblox/street-royale/`.
+- Keep all game changes under apps-roblox/street-royale and this task file. Do not change the shared epic STATUS file.
+- Keep mission results, wallet awards, progression and best scores server-owned through the shared Roblox progression service and Roblox DataStores.
+- Use only same-server rival snapshots. Keep replicated rival data bounded for 50 players. Do not add cross-server ghost records or external services.
+- Keep Roblox Chat and PlayerList enabled and use the platform chat experience.
+- Do not publish or edit a live Roblox experience. Document that private servers can only be enabled after the experience is public.
 
-## Setup and verification
+## Implementation checklist
 
-From the game directory:
+- [x] Convert route rotation, HUD labels and route markers to the route catalog; add six distinct delivery routes and tests.
+- [x] Add a data-driven vehicle catalog with one free car and four purchasable cars, apply the owned equipped car on the server, and test selection rules.
+- [x] Award coins and record best route scores only on server-validated mission completion; add durable once-per-day claims, an idempotent 500-coin developer product, and a 2× earned-coins pass.
+- [x] Broadcast bounded same-server rival snapshots every 0.25 seconds and smoothly interpolate at most four active ghost cars with one shared client frame loop.
+- [x] Enable Chat and PlayerList, improve phone HUD and touch button readability, and wire action, success and miss audio cues.
+- [x] Update the proposed Roblox listing description and release notes with saved progression and private-server constraints.
+- [x] Add deterministic tests for route rotation, vehicle selection, right/left driving direction, ghost snapshot limits and request throttles.
+- [x] Run package tests and build checks after the shared progression compile issue was resolved.
 
-```sh
-cd apps-roblox/street-royale
-bun install --frozen-lockfile
-rokit install
-bun run check
-```
+## Proposed listing description
 
-Add executable assertions in `tests/*.test.js`. Each game has its own package,
-lockfile, and local Rojo version. Do not publish the experience or require
-credentials for the local verification gate.
+Race six delivery routes along the sunset coast. Collect parcels, steer around hazards, and chase up to four drivers from your server. Earn coins, claim a daily reward, set route records, and equip cars with different handling. Your profile saves your coins, cars, and best scores. Chat and the player list stay available for your crew.
 
-## Acceptance criteria
+## Verification
 
-- The game package builds independently with `bun run build` and creates
-  `build/street-royale.rbxlx`.
-- A player can start, drive, and complete or fail the Parcel Hop mission, then
-  see a mission result based on the documented timer and damage rules.
-- Vehicle controls and mission results are validated by the server for the
-  active session.
-- Deterministic rules that do not require Roblox engine objects have Bun tests.
-- The additional mission catalog, other districts, garage, unlock economy, and
-  persistent saves are explicitly out of scope.
-- Roblox publishing and live service configuration are not part of this task.
+Run `bun run check` from `apps-roblox/street-royale`, then run the repository `bun run check` and `bun run check:max-lines` from the repository root.
 
-## Commit
+Verification passed: `bun run check` reports 22 tests and 131 assertions, then compiles with `rbxtsc` and builds the Rojo place. The repository `bun run check` passed across 3,876 files with existing warnings, and `bun run check:max-lines` passed.
 
-`feat(roblox): build Street Royale experience [30-roblox/01]`
+Studio phone playthroughs verified by the Roblox owner: the first route completed with two stars and 64 coins; the daily reward granted 50 coins once, and a second claim granted no extra coins. An 11-input rapid burst accepted eight requests under the server input limit. Steering direction has a deterministic test: right turns advance toward positive X, and left turns toward negative X.
+
+## Progression and commerce
+
+Player profiles and daily claim state use Roblox DataStore. The shared best-score board uses Roblox OrderedDataStore. The 500-coin developer product and 2× earned-coins pass remain disabled until their IDs are configured; both ID constants are currently `0`. Studio uses isolated in-memory data and does not write production records. Receipt processing stores purchase IDs durably so repeated receipt delivery cannot grant the bundle twice.
+
+## Release blocker
+
+Before transactions are enabled, configure the product and pass IDs in the published experience and verify receipt replay, pass ownership, daily-claim repeat behavior, profile saves, and the OrderedDataStore board in live servers. Complete listing, icon, thumbnail, age guidance, privacy, and experience-access review. Roblox requires an experience to be public before private servers can be enabled, so private-server setup follows public release.

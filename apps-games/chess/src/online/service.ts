@@ -8,6 +8,10 @@ import { type Auth, createAuth, type GuestIdentity } from "./net/auth";
 import { createMatchConnection, type MatchConnection, type SocketFactory } from "./net/connection";
 import { createFakeGuest, createFirebaseIdentity } from "./net/firebase-identity";
 import { ApiError, createHttp, type FetchLike } from "./net/http";
+import { createRelayConnection } from "./net/relay-connection";
+import { createRelayDiscovery } from "./net/relay-discovery";
+import { createRelayGrants } from "./net/relay-grant";
+import { createSelectedConnection } from "./net/select-connection";
 import { createOnlineSession } from "./session";
 import type { OnlineSession } from "./session-types";
 import { isGeneratedUsername } from "./username";
@@ -94,6 +98,11 @@ export const createOnline = (deps: OnlineDeps): OnlineServices => {
     onUnauthorized: () => auth.renew(),
   });
   const api = createChessApi(http);
+  const discovery = createRelayDiscovery({
+    base: config.apiBase,
+    fetch: deps.fetch,
+    now: deps.now,
+  });
   const profile = createSignal<ProfileState>({
     status: "idle",
     profile: null,
@@ -143,18 +152,37 @@ export const createOnline = (deps: OnlineDeps): OnlineServices => {
     search: () => createSearch(api),
     roomHost: () => createRoomHost(api),
     openSession(matchId) {
+      const grants = createRelayGrants({ api, matchId, now: deps.now });
       return createOnlineSession({
         api,
         matchId,
         now: deps.now,
         newId: deps.newId,
+        // Relay first (when the server offers it and the flag is on), then the Vercel socket,
+        // which falls back to HTTP polling by itself.
         connect: (handlers): MatchConnection =>
-          createMatchConnection({
-            ...handlers,
-            url: socketUrl(config.apiBase),
-            token: () => auth.token(),
-            factory: deps.socket,
-            matchId,
+          createSelectedConnection({
+            discovery,
+            onStatus: handlers.onStatus,
+            relay: (hooks) =>
+              createRelayConnection({
+                grants,
+                factory: deps.socket,
+                onFrame: handlers.onFrame,
+                onResync: handlers.onResync ?? (() => undefined),
+                isActive: handlers.isActive,
+                onStatus: hooks.onStatus,
+                onUnavailable: hooks.onUnavailable,
+              }),
+            legacy: (hooks) =>
+              createMatchConnection({
+                ...handlers,
+                onStatus: hooks.onStatus,
+                url: socketUrl(config.apiBase),
+                token: () => auth.token(),
+                factory: deps.socket,
+                matchId,
+              }),
           }),
       });
     },

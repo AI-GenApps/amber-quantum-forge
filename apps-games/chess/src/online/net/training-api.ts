@@ -6,7 +6,7 @@ const BASE = "/api/games/chess/training/daily";
 const DEFAULT_TIMEOUT_MS = 12_000;
 
 /** What the app sends for one scored Daily attempt; the server recomputes the accuracy. */
-export interface DailySubmissionBody {
+interface DailySubmissionBody {
   /** `YYYY-MM-DD`. */
   readonly date: string;
   /** The piece placement field of a FEN. */

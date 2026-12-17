@@ -1,0 +1,54 @@
+/* Fleet Hunt: a deep teal sea of rounded cells, off-white hulls with a seat stripe, ring, burst and crosshair marks. */
+.fh { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
+.fh--waiting .fh-sea { opacity: 0.8; }
+.fh__abs { position: absolute; }
+.fh__over { position: absolute; left: 0; top: 0; pointer-events: none; }
+.fh__banner { position: absolute; display: flex; flex-direction: column; gap: 2px; font-family: var(--wg-font-display); }
+.fh__banner--notice .fh__detail { color: var(--duo-butter, #ffd166); font-weight: 700; }
+.fh__say { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 0.95rem; line-height: 1.2; }
+.fh__chip { width: 12px; height: 12px; border-radius: 50%; background: var(--duo-red, #ff6b57); flex: none; }
+.fh--p2 .fh__chip { background: var(--duo-blue, #4f9dff); }
+.fh__name { font-weight: 700; }
+.fh__text { color: var(--wg-color-text-muted, #a9abcb); }
+.fh__detail { margin: 0; min-height: 1.1rem; font-size: 0.82rem; line-height: 1.2; color: var(--wg-color-text-muted, #a9abcb); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fh-sea { display: block; touch-action: none; }
+.fh-sea__water { fill: #0f4f5c; stroke: #2ec4b6; stroke-opacity: 0.6; stroke-width: 2; }
+.fh-sea__waves { fill: none; stroke: #7fe0d6; stroke-opacity: 0.22; stroke-width: 1.2; stroke-linecap: round; }
+.fh-sea__lines path { stroke: #2ec4b6; stroke-opacity: 0.22; stroke-width: 1; fill: none; }
+.fh-ship__hull { fill: #f4f1fa; stroke: #b9bfd9; stroke-width: 1.5; stroke-linejoin: round; }
+.fh-ship--p1 .fh-ship__stripe { fill: var(--duo-red, #ff6b57); }
+.fh-ship--p2 .fh-ship__stripe { fill: var(--duo-blue, #4f9dff); }
+.fh-ship__cabin { fill: #cfd3ea; stroke: #9aa1c7; stroke-width: 1; }
+.fh-ship__keel { stroke: var(--duo-butter, #ffd166); stroke-width: 2; stroke-linecap: round; fill: none; }
+.fh-ship--sunk .fh-ship__hull { fill: rgba(255, 209, 102, 0.28); stroke: var(--duo-butter, #ffd166); stroke-width: 2.5; }
+.fh-ship--sunk .fh-ship__stripe, .fh-ship--sunk .fh-ship__cabin, .fh-ship--sunk .fh-ship__keel { opacity: 0.35; }
+.fh-ship--ghost { opacity: 0.85; }
+.fh-ship--ghost .fh-ship__hull { stroke: #2ec4b6; stroke-width: 2.5; }
+.fh-ship--bad { opacity: 0.85; }
+.fh-ship--bad .fh-ship__hull { fill: #ffd7d0; stroke: var(--duo-red, #ff6b57); stroke-width: 2.5; }
+.fh-mark { pointer-events: none; }
+.fh-mark__ring { fill: none; stroke: var(--duo-paper, #f4f1fa); stroke-width: 2.5; opacity: 0.85; }
+.fh-mark__burst { fill: var(--duo-red, #ff6b57); stroke: var(--duo-butter, #ffd166); stroke-width: 1.5; stroke-linejoin: round; }
+.fh-mark--sunk .fh-mark__burst { fill: var(--duo-butter, #ffd166); stroke: #b78a22; }
+.fh-mark--new { animation: fh-pop 360ms cubic-bezier(0.3, 1.6, 0.5, 1); transform-box: fill-box; transform-origin: 50% 50%; }
+.fh-aim__box { fill: rgba(255, 209, 102, 0.2); stroke: var(--duo-butter, #ffd166); stroke-width: 2.5; }
+.fh-aim__hair { stroke: var(--duo-butter, #ffd166); stroke-width: 2; stroke-linecap: round; fill: none; }
+.fh-aim__dot { fill: var(--duo-butter, #ffd166); }
+.fh-dock__slot { fill: rgba(255, 255, 255, 0.05); stroke: var(--wg-color-border, #363a6b); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.fh-dock--away .fh-ship { opacity: 0.12; }
+.fh-btn { position: absolute; box-sizing: border-box; border: 2px solid var(--wg-color-border, #363a6b); border-radius: 14px; background: var(--duo-ink-raised, #23264a); color: var(--duo-paper, #f4f1fa); font: inherit; font-family: var(--wg-font-display); font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.fh-btn--go { border-color: transparent; background: var(--duo-butter, #ffd166); color: var(--duo-ink, #14162b); font-size: 1.05rem; }
+.fh-btn:disabled { opacity: 0.45; cursor: default; }
+.fh-btn:focus-visible, .fh-mini:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: 2px; }
+.fh-key { position: absolute; padding: 0; border: 0; background: transparent; pointer-events: none; }
+.fh-key:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: -3px; border-radius: 6px; }
+.fh-mini { position: absolute; padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation; }
+.fh-mini .fh-sea { pointer-events: none; }
+.fh-mini__tag { position: absolute; left: 0; right: 0; bottom: 2px; text-align: center; font-size: 0.62rem; font-weight: 700; color: var(--duo-paper, #f4f1fa); text-shadow: 0 1px 2px #000; }
+.fh-aimline { position: absolute; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.9rem; color: var(--duo-butter, #ffd166); }
+.fh-loupe { position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--wg-font-display); font-weight: 800; font-size: 1.25rem; background: var(--duo-ink, #14162b); color: var(--duo-butter, #ffd166); border: 3px solid var(--duo-butter, #ffd166); pointer-events: none; }
+.fh-cover, .fh-bot { position: absolute; left: 10px; right: 10px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-radius: 16px; background: repeating-linear-gradient(135deg, #1b1e3a 0 14px, #20244a 14px 28px); border: 2px dashed var(--wg-color-border, #363a6b); text-align: center; }
+.fh-cover__big, .fh-bot__big { margin: 0; font-family: var(--wg-font-display); font-weight: 800; font-size: 1.5rem; color: var(--duo-butter, #ffd166); }
+.fh-cover__small, .fh-bot__small { margin: 0; color: var(--wg-color-text-muted, #a9abcb); font-size: 0.9rem; }
+@keyframes fh-pop { 0% { transform: scale(0.2); opacity: 0; } 60% { transform: scale(1.3); opacity: 1; } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .fh-mark--new { animation: none; } }

@@ -8,6 +8,10 @@ export const onlineKeys = (gameId: string) => {
     accountProviders: `${base}.account-providers`,
     accountEmails: `${base}.account-emails`,
     syncMeta: `${base}.sync-meta`,
+    /** Set while the player asked to erase the cloud save too: the next sync uploads the local save as it is. */
+    syncForce: `${base}.sync-force`,
+    /** Set after sign out or deletion: no automatic sign in or upload until the player starts again. */
+    paused: `${base}.paused`,
     dailyQueue: `${base}.daily-queue`,
   } as const;
 };

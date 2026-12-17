@@ -1,0 +1,172 @@
+import { MoveFlag, pieceType } from "@web-games/chess-core";
+import { otherSeat } from "@web-games/two-player-core";
+import type { ChessAction, ChessView } from "@web-games/two-player-core/games/74-chess";
+import { useEffect, useMemo, useRef } from "preact/hooks";
+import type { SeatProps } from "../../catalog";
+import { ChessBoard, ownerOf, PIECE_NAMES } from "./ChessBoard";
+import {
+  chessLayout,
+  displayOf,
+  whiteAtBottom as seatWhiteAtBottom,
+  squareName,
+  tileOrigin,
+} from "./geometry";
+import { PieceIcon } from "./PieceGlyph";
+import { PromotionChooser } from "./PromotionChooser";
+import { useChessInput } from "./useChessInput";
+import "./chess.css";
+
+const DRAW_TEXT: Readonly<Record<string, string>> = {
+  threefold: "Draw, same position thrice",
+  "fifty-move": "Draw, fifty quiet moves",
+  "insufficient-material": "Draw, too few pieces",
+};
+
+/** The line above a seat's board. */
+export const statusText = (
+  props: Pick<SeatProps<ChessView, ChessAction>, "seat" | "view" | "phase" | "isBot" | "mode">,
+): string => {
+  const { seat, view, phase, isBot, mode } = props;
+  const { status } = view;
+  if (view.winner === "draw") {
+    return status.kind === "draw" ? (DRAW_TEXT[status.reason] ?? "Draw") : "Stalemate, draw";
+  }
+  if (view.winner !== null) {
+    if (view.winner === seat) return "Checkmate, you win";
+    return mode === "bot" ? "Checkmate, bot wins" : "Checkmate, they win";
+  }
+  if (phase !== "playing") return "Get ready";
+  const check = status.kind === "check" ? "Check! " : "";
+  if (view.turn === seat) return isBot ? `${check}Thinking...` : `${check}Your move`;
+  return mode === "bot" ? "Bot's turn" : "Their turn";
+};
+
+/** Tray order: the most valuable captured piece first. */
+const TRAY_ORDER = [5, 4, 3, 2, 1];
+
+/** One seat of Chess: the whole board upright with this seat's pieces at the foot. */
+export function ChessSeat(props: SeatProps<ChessView, ChessAction>) {
+  const { seat, view, phase, isBot, submit, feel, size, reducedMotion } = props;
+  const layout = useMemo(() => chessLayout(size), [size]);
+  const bottomWhite = seatWhiteAtBottom(seat, view.white);
+  const mine = view.turn === seat && view.winner === null;
+  const enabled = mine && phase === "playing" && !isBot;
+  const input = useChessInput({ view, layout, whiteAtBottom: bottomWhite, enabled, submit });
+
+  const captures = useMemo(() => {
+    const taken = new Set<number>();
+    if (input.selected === null) return taken;
+    for (const move of view.legal) {
+      if (move.from !== input.selected) continue;
+      const enPassant = (move.flags & MoveFlag.EnPassant) !== 0;
+      if (enPassant || (view.position.board[move.to] ?? 0) !== 0) taken.add(move.to);
+    }
+    return taken;
+  }, [input.selected, view.legal, view.position]);
+
+  // One seat plays the sound and sparks for every move, whoever made it.
+  const plies = useRef(view.keys.length);
+  useEffect(() => {
+    const before = plies.current;
+    plies.current = view.keys.length;
+    if (seat !== "p1" || view.keys.length <= before || view.last === null) return;
+    const mover = otherSeat(view.turn);
+    const tile = tileOrigin(layout, displayOf(view.last.to, mover === view.white));
+    const took =
+      view.captured.p1.length + view.captured.p2.length > 0 &&
+      (view.last.flags & (MoveFlag.Capture | MoveFlag.EnPassant)) !== 0;
+    feel.emit(took ? "hit" : "tap", {
+      seat: mover,
+      x: tile.x + layout.square / 2,
+      y: tile.y + layout.square / 2,
+    });
+  }, [seat, view, layout, feel]);
+
+  const tray = [...view.captured[seat]].sort(
+    (a, b) => TRAY_ORDER.indexOf(a) - TRAY_ORDER.indexOf(b),
+  );
+  const rival = otherSeat(seat);
+  const promoDisplay = input.promotion
+    ? displayOf(input.promotion.to, bottomWhite)
+    : { x: 0, y: 0 };
+  // Buttons for the keyboard and screen readers: pieces that can move, then where they can go.
+  const reachable = input.selected === null ? input.movable : input.targets;
+
+  return (
+    <div
+      class={`chs chs--${seat}${enabled || phase !== "playing" ? "" : " chs--waiting"}`}
+      data-testid={`chs-${seat}`}
+      data-turn={view.turn}
+      data-plies={view.keys.length}
+      data-enabled={enabled ? "true" : "false"}
+      data-selected={input.selected === null ? undefined : squareName(input.selected)}
+    >
+      <p
+        class="chs__head"
+        data-testid={`chs-status-${seat}`}
+        style={{ top: `${layout.headTop}px`, height: "28px" }}
+        aria-live="polite"
+      >
+        <span class="chs__say" data-active={enabled ? "true" : "false"}>
+          {statusText(props)}
+        </span>
+        <span class="chs__tray" data-testid={`chs-tray-${seat}`} data-count={tray.length}>
+          {tray.map((type, i) => (
+            <span key={`${type}-${i}`} class="chs__taken" data-kind={PIECE_NAMES[type]}>
+              <PieceIcon type={type} seat={rival} />
+            </span>
+          ))}
+        </span>
+      </p>
+      <ChessBoard
+        view={view}
+        layout={layout}
+        seat={seat}
+        bottomWhite={bottomWhite}
+        selected={input.selected}
+        targets={input.targets}
+        captures={captures}
+        drag={input.drag}
+        animate={!reducedMotion}
+      />
+      {/* Touch goes through the seat zone; these buttons are the keyboard and screen reader route. */}
+      <div class="chs__keys">
+        {enabled && input.promotion === null
+          ? reachable.map((square) => {
+              const at = tileOrigin(layout, displayOf(square, bottomWhite));
+              const piece = view.position.board[square] ?? 0;
+              const label =
+                piece === 0
+                  ? squareName(square)
+                  : `${squareName(square)}, ${ownerOf(view, piece) === "p1" ? "red" : "blue"} ${PIECE_NAMES[pieceType(piece)]}`;
+              return (
+                <button
+                  key={square}
+                  type="button"
+                  class="chs__key"
+                  data-testid={`chs-key-${seat}-${squareName(square)}`}
+                  aria-label={input.selected === null ? `Pick up ${label}` : `Move to ${label}`}
+                  style={{
+                    left: `${at.x}px`,
+                    top: `${at.y}px`,
+                    width: `${layout.square}px`,
+                    height: `${layout.square}px`,
+                  }}
+                  onClick={() => input.tapSquare(square)}
+                />
+              );
+            })
+          : null}
+      </div>
+      {input.promotion === null ? null : (
+        <PromotionChooser
+          seat={seat}
+          layout={layout}
+          display={promoDisplay}
+          pending={input.promotion}
+          onChoose={input.choosePromotion}
+        />
+      )}
+    </div>
+  );
+}

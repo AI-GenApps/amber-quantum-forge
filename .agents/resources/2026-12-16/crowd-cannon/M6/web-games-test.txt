@@ -1,0 +1,560 @@
+$ bun run --sequential --no-exit-on-error --filter '@web-games/*' test
+@web-games/arcade-contract:test          | 
+@web-games/arcade-contract:test          |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/arcade-contract
+@web-games/arcade-contract:test          | 
+@web-games/arcade-contract:test          | 
+@web-games/arcade-contract:test          |  Test Files  7 passed (7)
+@web-games/arcade-contract:test          |       Tests  30 passed (30)
+@web-games/arcade-contract:test          |    Start at  02:48:13
+@web-games/arcade-contract:test          |    Duration  166ms (transform 44%, import 35%, tests 11%, worker 10%)
+@web-games/arcade-contract:test          | 
+@web-games/arcade-contract:test          | Done in 479ms
+@web-games/arcade-online:test            | 
+@web-games/arcade-online:test            |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/arcade-online
+@web-games/arcade-online:test            | 
+@web-games/arcade-online:test            | 
+@web-games/arcade-online:test            |  Test Files  11 passed (11)
+@web-games/arcade-online:test            |       Tests  120 passed (120)
+@web-games/arcade-online:test            |    Start at  02:48:13
+@web-games/arcade-online:test            |    Duration  1.09s (environment 67%, transform 24%, import 7%, tests 2%, worker 1%)
+@web-games/arcade-online:test            | 
+@web-games/arcade-online:test            | Done in 1.36s
+@web-games/chess:test                    | 
+@web-games/chess:test                    |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/chess
+@web-games/chess:test                    | 
+@web-games/chess:test                    | 
+@web-games/chess:test                    |  Test Files  115 passed (115)
+@web-games/chess:test                    |       Tests  1494 passed | 4 skipped (1498)
+@web-games/chess:test                    |    Start at  02:48:14
+@web-games/chess:test                    |    Duration  58.20s (tests 74%, environment 13%, import 7%, transform 6%)
+@web-games/chess:test                    | 
+@web-games/chess:test                    |     Isolate  115 workers spawned · ~408ms startup each (spawn + environment, per file)
+@web-games/chess:test                    |              at least ~3.86s faster with isolate: false — reuses workers across files instead of one per file
+@web-games/chess:test                    | 
+@web-games/chess:test                    | Done in 58.43s
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/chess-core
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               |  Test Files  41 passed | 4 skipped (45)
+@web-games/chess-core:test               |       Tests  1101 passed | 8 skipped (1109)
+@web-games/chess-core:test               |    Start at  02:49:13
+@web-games/chess-core:test               |    Duration  26.20s (tests 93%, import 5%, transform 2%)
+@web-games/chess-core:test               | 
+@web-games/chess-core:test               | Done in 26.45s
+@web-games/chess-engine:test             | 
+@web-games/chess-engine:test             |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/chess-engine
+@web-games/chess-engine:test             | 
+@web-games/chess-engine:test             | 
+@web-games/chess-engine:test             |  Test Files  13 passed (13)
+@web-games/chess-engine:test             |       Tests  139 passed (139)
+@web-games/chess-engine:test             |    Start at  02:49:39
+@web-games/chess-engine:test             |    Duration  51.83s (tests 93%, transform 6%, import 1%)
+@web-games/chess-engine:test             | 
+@web-games/chess-engine:test             | Done in 52.04s
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/cloud-observatory
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        |  Test Files  47 passed (47)
+@web-games/cloud-observatory:test        |       Tests  571 passed (571)
+@web-games/cloud-observatory:test        |    Start at  02:50:31
+@web-games/cloud-observatory:test        |    Duration  4.20s (environment 39%, tests 38%, transform 13%, import 9%, worker 1%)
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        | Environment  happy-dom was created 47 times · 14.93s total, 39% of tracked time
+@web-games/cloud-observatory:test        |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/cloud-observatory:test        |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/cloud-observatory:test        | 
+@web-games/cloud-observatory:test        | Done in 4.47s
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/cloud-observatory-core
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   |  Test Files  27 passed (27)
+@web-games/cloud-observatory-core:test   |       Tests  492 passed (492)
+@web-games/cloud-observatory-core:test   |    Start at  02:50:36
+@web-games/cloud-observatory-core:test   |    Duration  2.43s (tests 53%, transform 29%, import 16%, worker 1%)
+@web-games/cloud-observatory-core:test   | 
+@web-games/cloud-observatory-core:test   | Done in 2.62s
+@web-games/crowd-cannon:test             | 
+@web-games/crowd-cannon:test             |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/crowd-cannon
+@web-games/crowd-cannon:test             | 
+@web-games/crowd-cannon:test             | 
+@web-games/crowd-cannon:test             |  Test Files  10 passed (10)
+@web-games/crowd-cannon:test             |       Tests  95 passed (95)
+@web-games/crowd-cannon:test             |    Start at  02:50:38
+@web-games/crowd-cannon:test             |    Duration  5.66s (tests 56%, environment 24%, import 12%, transform 7%)
+@web-games/crowd-cannon:test             | 
+@web-games/crowd-cannon:test             | Done in 5.87s
+@web-games/crowd-cannon-core:test        | 
+@web-games/crowd-cannon-core:test        |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/crowd-cannon-core
+@web-games/crowd-cannon-core:test        | 
+@web-games/crowd-cannon-core:test        | 
+@web-games/crowd-cannon-core:test        |  Test Files  9 passed (9)
+@web-games/crowd-cannon-core:test        |       Tests  137 passed (137)
+@web-games/crowd-cannon-core:test        |    Start at  02:50:44
+@web-games/crowd-cannon-core:test        |    Duration  29.09s (tests 97%, transform 2%, import 1%)
+@web-games/crowd-cannon-core:test        | 
+@web-games/crowd-cannon-core:test        | Done in 29.31s
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/dress-rehearsal
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          |  Test Files  25 passed (25)
+@web-games/dress-rehearsal:test          |       Tests  400 passed (400)
+@web-games/dress-rehearsal:test          |    Start at  02:51:14
+@web-games/dress-rehearsal:test          |    Duration  2.71s (tests 35%, environment 34%, transform 22%, import 8%, worker 1%)
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          | Environment  happy-dom was created 25 times · 7.99s total, 34% of tracked time
+@web-games/dress-rehearsal:test          |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/dress-rehearsal:test          |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/dress-rehearsal:test          | 
+@web-games/dress-rehearsal:test          | Done in 2.95s
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/dress-rehearsal-core
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     |  Test Files  24 passed (24)
+@web-games/dress-rehearsal-core:test     |       Tests  457 passed (457)
+@web-games/dress-rehearsal-core:test     |    Start at  02:51:16
+@web-games/dress-rehearsal-core:test     |    Duration  3.19s (tests 70%, transform 23%, import 6%, worker 1%)
+@web-games/dress-rehearsal-core:test     | 
+@web-games/dress-rehearsal-core:test     | Done in 3.38s
+@web-games/drop-fuse:test                | 
+@web-games/drop-fuse:test                |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/drop-fuse
+@web-games/drop-fuse:test                | 
+@web-games/drop-fuse:test                | 
+@web-games/drop-fuse:test                |  Test Files  18 passed (18)
+@web-games/drop-fuse:test                |       Tests  186 passed | 4 skipped (190)
+@web-games/drop-fuse:test                |    Start at  02:51:20
+@web-games/drop-fuse:test                |    Duration  4.61s (environment 35%, tests 31%, transform 27%, import 6%, worker 1%)
+@web-games/drop-fuse:test                | 
+@web-games/drop-fuse:test                | Done in 4.82s
+@web-games/drop-fuse-core:test           | 
+@web-games/drop-fuse-core:test           |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/drop-fuse-core
+@web-games/drop-fuse-core:test           | 
+@web-games/drop-fuse-core:test           | 
+@web-games/drop-fuse-core:test           |  Test Files  9 passed (9)
+@web-games/drop-fuse-core:test           |       Tests  147 passed (147)
+@web-games/drop-fuse-core:test           |    Start at  02:51:25
+@web-games/drop-fuse-core:test           |    Duration  10.53s (tests 94%, transform 5%, import 1%)
+@web-games/drop-fuse-core:test           | 
+@web-games/drop-fuse-core:test           | Done in 10.74s
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/element-forge
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            |  ❯ test/online.test.tsx (15 tests | 2 failed) 887ms
+@web-games/element-forge:test            |    ❯ daily board online (3)
+@web-games/element-forge:test            |      × submits exactly the core encoding of the moves when the board ends 81ms
+@web-games/element-forge:test            |    ❯ with the network down (2)
+@web-games/element-forge:test            |      × plays a whole daily board offline, queues the result and shows a retry 71ms
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            |  FAIL  test/online.test.tsx > daily board online > submits exactly the core encoding of the moves when the board ends
+@web-games/element-forge:test            | AssertionError: expected [] to deeply equal [ { date: '2026-12-13', …(1) } ]
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            | - Expected
+@web-games/element-forge:test            | + Received
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            | - [
+@web-games/element-forge:test            | -   {
+@web-games/element-forge:test            | -     "date": "2026-12-13",
+@web-games/element-forge:test            | -     "moves": "AAAAAAAAAABAABAAABBAAAAABBBACAAAABAAAAABCAABAAAABAAABAAABAAAAAAAAAABAAAAAABAABAAABAAACAABABABAAABCAAAABACABAAAAAAABABAAAAAAAAACAAAABAABABAAAAAAAAAAAABAAAAAAAAABCBABAAAAAAAABAAAAABAAAACAAABAAAABAACAAABAAAAAAAABCAAAAAABCBAAABAAAAABBBAAABCBAABABCABBABBBA",
+@web-games/element-forge:test            | -   },
+@web-games/element-forge:test            | - ]
+@web-games/element-forge:test            | + []
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            |  ❯ test/online.test.tsx:242:27
+@web-games/element-forge:test            |     240|     const root = await open(test);
+@web-games/element-forge:test            |     241|     const all = await finishDaily(test, root);
+@web-games/element-forge:test            |     242|     expect(api.submitted).toEqual([{ date: DAY, moves: core.encodeMove…
+@web-games/element-forge:test            |        |                           ^
+@web-games/element-forge:test            |     243|     expect(dailyPayload(test.env.store.get().daily)).toEqual({
+@web-games/element-forge:test            |     244|       date: DAY,
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            |  FAIL  test/online.test.tsx > with the network down > plays a whole daily board offline, queues the result and shows a retry
+@web-games/element-forge:test            | AssertionError: expected +0 to be 1 // Object.is equality
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            | - Expected
+@web-games/element-forge:test            | + Received
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            | - 1
+@web-games/element-forge:test            | + 0
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            |  ❯ test/online.test.tsx:297:56
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            |     295|     expect(test.env.store.get().daily?.run.moves).toBe(core.encodeMove…
+@web-games/element-forge:test            |     296|     expect(api.submitted).toEqual([]);
+@web-games/element-forge:test            |     297|     expect(test.env.online?.daily.state.get().pending).toBe(1);
+@web-games/element-forge:test            |        |                                                        ^
+@web-games/element-forge:test            |     298|     // The leaderboard says so, and the daily screen still works.
+@web-games/element-forge:test            |     299|     await new Promise((resolve) => setTimeout(resolve, 750));
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            |  Test Files  1 failed | 16 passed (17)
+@web-games/element-forge:test            |       Tests  2 failed | 133 passed (135)
+@web-games/element-forge:test            |    Start at  02:51:35
+@web-games/element-forge:test            |    Duration  2.60s (environment 32%, tests 32%, transform 29%, import 6%, worker 1%)
+@web-games/element-forge:test            | 
+@web-games/element-forge:test            | Exited with code 1
+@web-games/element-forge-core:test       | 
+@web-games/element-forge-core:test       |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/element-forge-core
+@web-games/element-forge-core:test       | 
+@web-games/element-forge-core:test       | 
+@web-games/element-forge-core:test       |  Test Files  9 passed (9)
+@web-games/element-forge-core:test       |       Tests  97 passed (97)
+@web-games/element-forge-core:test       |    Start at  02:51:38
+@web-games/element-forge-core:test       |    Duration  10.76s (tests 94%, transform 5%, import 1%)
+@web-games/element-forge-core:test       | 
+@web-games/element-forge-core:test       | Done in 10.98s
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/floodplain-dispatch
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      |  Test Files  27 passed (27)
+@web-games/floodplain-dispatch:test      |       Tests  461 passed (461)
+@web-games/floodplain-dispatch:test      |    Start at  02:51:49
+@web-games/floodplain-dispatch:test      |    Duration  3.36s (tests 39%, environment 32%, transform 19%, import 9%, worker 1%)
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      | Environment  happy-dom was created 27 times · 9.65s total, 32% of tracked time
+@web-games/floodplain-dispatch:test      |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/floodplain-dispatch:test      |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/floodplain-dispatch:test      | 
+@web-games/floodplain-dispatch:test      | Done in 3.61s
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/floodplain-dispatch-core
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test |  Test Files  34 passed (34)
+@web-games/floodplain-dispatch-core:test |       Tests  671 passed (671)
+@web-games/floodplain-dispatch-core:test |    Start at  02:51:53
+@web-games/floodplain-dispatch-core:test |    Duration  59.72s (tests 68%, import 29%, transform 3%)
+@web-games/floodplain-dispatch-core:test | 
+@web-games/floodplain-dispatch-core:test | Done in 59.93s
+@web-games/hex-hive:test                 | 
+@web-games/hex-hive:test                 |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/hex-hive
+@web-games/hex-hive:test                 | 
+@web-games/hex-hive:test                 | 
+@web-games/hex-hive:test                 |  Test Files  21 passed (21)
+@web-games/hex-hive:test                 |       Tests  168 passed (168)
+@web-games/hex-hive:test                 |    Start at  02:52:53
+@web-games/hex-hive:test                 |    Duration  2.13s (environment 39%, transform 36%, tests 17%, import 7%, worker 1%)
+@web-games/hex-hive:test                 | 
+@web-games/hex-hive:test                 | Environment  happy-dom was created 21 times · 7.15s total, 39% of tracked time
+@web-games/hex-hive:test                 |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/hex-hive:test                 |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/hex-hive:test                 | 
+@web-games/hex-hive:test                 | Done in 2.40s
+@web-games/hex-hive-core:test            | 
+@web-games/hex-hive-core:test            |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/hex-hive-core
+@web-games/hex-hive-core:test            | 
+@web-games/hex-hive-core:test            | 
+@web-games/hex-hive-core:test            |  Test Files  10 passed (10)
+@web-games/hex-hive-core:test            |       Tests  116 passed (116)
+@web-games/hex-hive-core:test            |    Start at  02:52:55
+@web-games/hex-hive-core:test            |    Duration  10.38s (tests 91%, transform 7%, import 2%)
+@web-games/hex-hive-core:test            | 
+@web-games/hex-hive-core:test            | Done in 10.61s
+@web-games/kit:test                      | 
+@web-games/kit:test                      |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/web-kit
+@web-games/kit:test                      | 
+@web-games/kit:test                      | 
+@web-games/kit:test                      |  Test Files  22 passed (22)
+@web-games/kit:test                      |       Tests  247 passed (247)
+@web-games/kit:test                      |    Start at  02:53:06
+@web-games/kit:test                      |    Duration  1.21s (environment 78%, transform 14%, import 4%, tests 2%, worker 1%)
+@web-games/kit:test                      | 
+@web-games/kit:test                      | Environment  happy-dom was created 22 times · 7.75s total, 78% of tracked time
+@web-games/kit:test                      |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/kit:test                      |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/kit:test                      | 
+@web-games/kit:test                      | Done in 1.53s
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/lantern-loops
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            |  Test Files  46 passed (46)
+@web-games/lantern-loops:test            |       Tests  472 passed | 4 skipped (476)
+@web-games/lantern-loops:test            |    Start at  02:53:07
+@web-games/lantern-loops:test            |    Duration  4.33s (environment 34%, tests 31%, transform 23%, import 12%, worker 1%)
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            | Environment  happy-dom was created 46 times · 13.31s total, 34% of tracked time
+@web-games/lantern-loops:test            |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/lantern-loops:test            |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/lantern-loops:test            | 
+@web-games/lantern-loops:test            | Done in 4.56s
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/lantern-loops-core
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       |  Test Files  29 passed (29)
+@web-games/lantern-loops-core:test       |       Tests  397 passed (397)
+@web-games/lantern-loops-core:test       |    Start at  02:53:12
+@web-games/lantern-loops-core:test       |    Duration  3.23s (tests 70%, transform 24%, import 5%, worker 1%)
+@web-games/lantern-loops-core:test       | 
+@web-games/lantern-loops-core:test       | Done in 3.43s
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/lost-parcel-desk
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         |  Test Files  34 passed (34)
+@web-games/lost-parcel-desk:test         |       Tests  449 passed (449)
+@web-games/lost-parcel-desk:test         |    Start at  02:53:15
+@web-games/lost-parcel-desk:test         |    Duration  4.49s (environment 38%, tests 35%, transform 17%, import 9%, worker 1%)
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         | Environment  happy-dom was created 34 times · 12.16s total, 38% of tracked time
+@web-games/lost-parcel-desk:test         |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/lost-parcel-desk:test         |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/lost-parcel-desk:test         | 
+@web-games/lost-parcel-desk:test         | Done in 4.74s
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/lost-parcel-desk-core
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    |  Test Files  25 passed (25)
+@web-games/lost-parcel-desk-core:test    |       Tests  496 passed (496)
+@web-games/lost-parcel-desk-core:test    |    Start at  02:53:20
+@web-games/lost-parcel-desk-core:test    |    Duration  1.40s (transform 42%, tests 38%, import 19%, worker 1%)
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    |     Isolate  25 workers spawned · ~246ms startup each (spawn + environment, per file)
+@web-games/lost-parcel-desk-core:test    |              at least ~313ms faster with isolate: false — reuses workers across files instead of one per file
+@web-games/lost-parcel-desk-core:test    | 
+@web-games/lost-parcel-desk-core:test    | Done in 1.63s
+@web-games/merge-trails:test             | 
+@web-games/merge-trails:test             |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/merge-trails
+@web-games/merge-trails:test             | 
+@web-games/merge-trails:test             | 
+@web-games/merge-trails:test             |  Test Files  16 passed (16)
+@web-games/merge-trails:test             |       Tests  111 passed (111)
+@web-games/merge-trails:test             |    Start at  02:53:22
+@web-games/merge-trails:test             |    Duration  2.33s (environment 49%, transform 27%, tests 18%, import 6%, worker 1%)
+@web-games/merge-trails:test             | 
+@web-games/merge-trails:test             | Done in 2.60s
+@web-games/merge-trails-core:test        | 
+@web-games/merge-trails-core:test        |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/merge-trails-core
+@web-games/merge-trails-core:test        | 
+@web-games/merge-trails-core:test        | 
+@web-games/merge-trails-core:test        |  Test Files  9 passed (9)
+@web-games/merge-trails-core:test        |       Tests  227 passed (227)
+@web-games/merge-trails-core:test        |    Start at  02:53:24
+@web-games/merge-trails-core:test        |    Duration  12.23s (tests 92%, transform 7%, import 1%)
+@web-games/merge-trails-core:test        | 
+@web-games/merge-trails-core:test        | Done in 12.44s
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/solitaire
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                |  Test Files  29 passed (29)
+@web-games/solitaire:test                |       Tests  345 passed | 4 skipped (349)
+@web-games/solitaire:test                |    Start at  02:53:37
+@web-games/solitaire:test                |    Duration  6.92s (tests 43%, environment 27%, transform 21%, import 8%, worker 1%)
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                | Environment  happy-dom was created 29 times · 9.05s total, 27% of tracked time
+@web-games/solitaire:test                |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/solitaire:test                |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/solitaire:test                | 
+@web-games/solitaire:test                | Done in 7.19s
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/solitaire-core
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           |  Test Files  19 passed (19)
+@web-games/solitaire-core:test           |       Tests  365 passed (365)
+@web-games/solitaire-core:test           |    Start at  02:53:44
+@web-games/solitaire-core:test           |    Duration  41.53s (tests 95%, transform 4%, import 1%)
+@web-games/solitaire-core:test           | 
+@web-games/solitaire-core:test           | Done in 41.75s
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/the-last-window
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          |  Test Files  29 passed (29)
+@web-games/the-last-window:test          |       Tests  418 passed (418)
+@web-games/the-last-window:test          |    Start at  02:54:26
+@web-games/the-last-window:test          |    Duration  3.72s (tests 42%, environment 26%, transform 23%, import 9%)
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          | Environment  happy-dom was created 29 times · 6.78s total, 26% of tracked time
+@web-games/the-last-window:test          |              create it once per worker with pool: 'vmThreads' (keeps per-file isolation) or isolate: false (shares it across files)
+@web-games/the-last-window:test          |              learn more: https://vitest.dev/guide/improving-performance#test-environments
+@web-games/the-last-window:test          | 
+@web-games/the-last-window:test          | Done in 3.98s
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/the-last-window-core
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | BALANCE
+@web-games/the-last-window-core:test     | casual  plain  net=1148 income=1308 stock=190 scenes=29/40 decorAffordable=7 owned=0 finalCoins=1148
+@web-games/the-last-window-core:test     | strong  plain  net=1980 income=2180 stock=230 scenes=40/40 decorAffordable=8 owned=0 finalCoins=1980
+@web-games/the-last-window-core:test     | casual  buying net=1330 income=1495 stock=195 scenes=31/40 decorAffordable=8 owned=8 finalCoins=130
+@web-games/the-last-window-core:test     | strong  buying net=2284 income=2484 stock=230 scenes=40/40 decorAffordable=8 owned=8 finalCoins=1084
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | casual (no decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15   120 
+@web-games/the-last-window-core:test     |   2       6      6     3    86     5     15   216 
+@web-games/the-last-window-core:test     |   3       8      8     3    70     5     20   301 
+@web-games/the-last-window-core:test     |   4       7      6     2    89    10     15   395 
+@web-games/the-last-window-core:test     |   5       8      8     3   134    15     15   529 
+@web-games/the-last-window-core:test     |   6       9      7     2    78    20     10   597 
+@web-games/the-last-window-core:test     |   7       9      6     2    58     5      5   655 
+@web-games/the-last-window-core:test     |   8       9      7     2    77    15     15   732 
+@web-games/the-last-window-core:test     |   9      11      7     2    83    15      5   805 
+@web-games/the-last-window-core:test     |  10      10      7     2    85    15     20   895 
+@web-games/the-last-window-core:test     |  11      11      8     2    87    20     20   982 
+@web-games/the-last-window-core:test     |  12      12      8     2   103    15     15  1085 
+@web-games/the-last-window-core:test     |  13      12      4     1    52    25      0  1112 
+@web-games/the-last-window-core:test     |  14      12      4     1    51    20      5  1148 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | strong (no decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15   120 
+@web-games/the-last-window-core:test     |   2       6      6     3    91    10     15   216 
+@web-games/the-last-window-core:test     |   3       8      8     3    89     5     20   320 
+@web-games/the-last-window-core:test     |   4       7      7     3   111    10     15   436 
+@web-games/the-last-window-core:test     |   5       8      8     3   139    20     15   570 
+@web-games/the-last-window-core:test     |   6       9      9     3   118    15     15   688 
+@web-games/the-last-window-core:test     |   7       9      9     3   109    20     15   792 
+@web-games/the-last-window-core:test     |   8       9      9     3   130    20     15   917 
+@web-games/the-last-window-core:test     |   9      11     11     3   157    15     15  1074 
+@web-games/the-last-window-core:test     |  10      10     10     3   135    20     25  1214 
+@web-games/the-last-window-core:test     |  11      11     11     3   182    20     25  1401 
+@web-games/the-last-window-core:test     |  12      12     12     3   161    20     45  1587 
+@web-games/the-last-window-core:test     |  13      12     12     3   200    25     45  1807 
+@web-games/the-last-window-core:test     |  14      12     12     3   198    25      0  1980 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | casual (buying decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15    40 decor-1
+@web-games/the-last-window-core:test     |   2       6      6     3    86     5     15   136 
+@web-games/the-last-window-core:test     |   3       8      8     3    70     5     20   111 decor-2
+@web-games/the-last-window-core:test     |   4       7      6     2    95    10     15   121 decor-3
+@web-games/the-last-window-core:test     |   5       8      8     3   161    15     15   102 decor-4
+@web-games/the-last-window-core:test     |   6       9      7     2    91    20     10    43 decor-6
+@web-games/the-last-window-core:test     |   7       9      6     2    69     5      5   112 
+@web-games/the-last-window-core:test     |   8       9      7     2    90    15     15    52 decor-7
+@web-games/the-last-window-core:test     |   9      11      7     2   110    15      5   152 
+@web-games/the-last-window-core:test     |  10      10      7     2    95    15      5    37 decor-5
+@web-games/the-last-window-core:test     |  11      11      8     2   105    20     20   142 
+@web-games/the-last-window-core:test     |  12      12      8     2   124    15     15   266 
+@web-games/the-last-window-core:test     |  13      12      5     1    81    25     20    92 decor-8
+@web-games/the-last-window-core:test     |  14      12      4     1    53    25     10   130 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | strong (buying decor)
+@web-games/the-last-window-core:test     | day arrived served stars shift stock scenes coins decor
+@web-games/the-last-window-core:test     |   1       6      6     3    80     5     15    40 decor-1
+@web-games/the-last-window-core:test     |   2       6      6     3    91    10     15   136 
+@web-games/the-last-window-core:test     |   3       8      8     3    89     5     20    40 decor-2,decor-3
+@web-games/the-last-window-core:test     |   4       7      7     3   127    10     15   172 
+@web-games/the-last-window-core:test     |   5       8      8     3   168    20     15   155 decor-4
+@web-games/the-last-window-core:test     |   6       9      9     3   137    15     15    92 decor-5
+@web-games/the-last-window-core:test     |   7       9      9     3   124    20     15    71 decor-6
+@web-games/the-last-window-core:test     |   8       9      9     3   151    20     15    67 decor-7
+@web-games/the-last-window-core:test     |   9      11     11     3   178    15     15   245 
+@web-games/the-last-window-core:test     |  10      10     10     3   155    20     25   155 decor-8
+@web-games/the-last-window-core:test     |  11      11     11     3   223    20     25   383 
+@web-games/the-last-window-core:test     |  12      12     12     3   195    20     45   603 
+@web-games/the-last-window-core:test     |  13      12     12     3   243    25     45   866 
+@web-games/the-last-window-core:test     |  14      12     12     3   243    25      0  1084 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     |  Test Files  37 passed (37)
+@web-games/the-last-window-core:test     |       Tests  604 passed (604)
+@web-games/the-last-window-core:test     |    Start at  02:54:30
+@web-games/the-last-window-core:test     |    Duration  3.28s (tests 42%, transform 38%, import 19%, worker 1%)
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     |     Isolate  37 workers spawned · ~119ms startup each (spawn + environment, per file)
+@web-games/the-last-window-core:test     |              at least ~282ms faster with isolate: false — reuses workers across files instead of one per file
+@web-games/the-last-window-core:test     | 
+@web-games/the-last-window-core:test     | Done in 3.53s
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/tide-tiles
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               |  ❯ test/online.test.tsx (13 tests | 3 failed) 356ms
+@web-games/tide-tiles:test               |    ❯ daily board submission and leaderboard (3)
+@web-games/tide-tiles:test               |      × submits exactly the core's move encoding and the server replays it to the same score 21ms
+@web-games/tide-tiles:test               |      × shows the daily leaderboard with the player's own row 23ms
+@web-games/tide-tiles:test               |    ❯ without a network (2)
+@web-games/tide-tiles:test               |      × plays and banks a daily board while every request fails, queueing the result 19ms
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               | ⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               |  FAIL  test/online.test.tsx > daily board submission and leaderboard > submits exactly the core's move encoding and the server replays it to the same score
+@web-games/tide-tiles:test               | AssertionError: expected [] to have a length of 1 but got +0
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               | - Expected
+@web-games/tide-tiles:test               | + Received
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               | - 1
+@web-games/tide-tiles:test               | + 0
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               |  ❯ test/online.test.tsx:188:19
+@web-games/tide-tiles:test               |     186|     await flush();
+@web-games/tide-tiles:test               |     187|     const posts = server.callsTo("POST", paths.dailySubmit);
+@web-games/tide-tiles:test               |     188|     expect(posts).toHaveLength(1);
+@web-games/tide-tiles:test               |        |                   ^
+@web-games/tide-tiles:test               |     189|     const body = posts[0]?.body as { date: string; moves: string };
+@web-games/tide-tiles:test               |     190|     expect(body.date).toBe(TODAY_ISO);
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               |  FAIL  test/online.test.tsx > daily board submission and leaderboard > shows the daily leaderboard with the player's own row
+@web-games/tide-tiles:test               | AssertionError: expected 1 to be 2 // Object.is equality
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               | - Expected
+@web-games/tide-tiles:test               | + Received
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               | - 2
+@web-games/tide-tiles:test               | + 1
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               |  ❯ test/online.test.tsx:227:25
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               |     225|     expect(root.querySelector("[data-daily-leaderboard]")).not.toBeNul…
+@web-games/tide-tiles:test               |     226|     const rows = [...root.querySelectorAll("[data-leaderboard-rank]")];
+@web-games/tide-tiles:test               |     227|     expect(rows.length).toBe(2);
+@web-games/tide-tiles:test               |        |                         ^
+@web-games/tide-tiles:test               |     228|     expect(root.querySelector('[data-me="true"]')).not.toBeNull();
+@web-games/tide-tiles:test               |     229|     expect(
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               |  FAIL  test/online.test.tsx > without a network > plays and banks a daily board while every request fails, queueing the result
+@web-games/tide-tiles:test               | AssertionError: expected +0 to be 1 // Object.is equality
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               | - Expected
+@web-games/tide-tiles:test               | + Received
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               | - 1
+@web-games/tide-tiles:test               | + 0
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               |  ❯ test/online.test.tsx:247:51
+@web-games/tide-tiles:test               |     245|     expect(test.session.view.get()?.over).toBe(true);
+@web-games/tide-tiles:test               |     246|     expect(test.services.save.get().daily[TODAY_ISO]).toBeGreaterThan(…
+@web-games/tide-tiles:test               |     247|     expect(test.online.daily.state.get().pending).toBe(1);
+@web-games/tide-tiles:test               |        |                                                   ^
+@web-games/tide-tiles:test               |     248|
+@web-games/tide-tiles:test               |     249|     // The network comes back: the next resume sends the queued result.
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               | ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               |  Test Files  1 failed | 17 passed (18)
+@web-games/tide-tiles:test               |       Tests  3 failed | 171 passed (174)
+@web-games/tide-tiles:test               |    Start at  02:54:33
+@web-games/tide-tiles:test               |    Duration  1.55s (environment 44%, transform 31%, tests 16%, import 8%, worker 1%)
+@web-games/tide-tiles:test               | 
+@web-games/tide-tiles:test               | Exited with code 1
+@web-games/tide-tiles-core:test          | 
+@web-games/tide-tiles-core:test          |  RUN  v5.0.5 /Users/ashutosh/Dev/W3DevMobile/aqf-wt/crowd-cannon/apps-games/tide-tiles-core
+@web-games/tide-tiles-core:test          | 
+@web-games/tide-tiles-core:test          | 
+@web-games/tide-tiles-core:test          |  Test Files  7 passed (7)
+@web-games/tide-tiles-core:test          |       Tests  86 passed (86)
+@web-games/tide-tiles-core:test          |    Start at  02:54:35
+@web-games/tide-tiles-core:test          |    Duration  2.11s (tests 82%, transform 14%, import 3%, worker 1%)
+@web-games/tide-tiles-core:test          | 
+@web-games/tide-tiles-core:test          | Done in 2.30s
+error: script "web-games:test" exited with code 1
+exit 1

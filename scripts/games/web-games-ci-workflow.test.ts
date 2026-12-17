@@ -10,7 +10,10 @@ interface Workflow {
   jobs: Record<
     string,
     {
+      name?: string;
       "timeout-minutes"?: number;
+      permissions?: Record<string, string>;
+      strategy?: { "fail-fast"?: boolean; matrix?: { shard?: number[] } };
       steps: { uses?: string; run?: string; env?: Record<string, string> }[];
     }
   >;
@@ -30,6 +33,8 @@ const SLUGS = [
   "drop-fuse",
   "merge-trails",
   "element-forge",
+  "crowd-cannon",
+  "two-player",
 ];
 
 const raw = readFileSync(join(ROOT, ".github/workflows/web-games-ci.yml"), "utf8");
@@ -53,6 +58,12 @@ test("path filters cover the kit, every game app and core, the chess engine, the
     "packages/api/src/games/chess/**",
     "packages/api/src/games/arcade/**",
     "packages/api/src/games/solitaire/**",
+    // Epic 33: the shared match service, Ludo's adapter and the core package.
+    "packages/api/src/games/match/**",
+    "packages/api/src/games/ludo/**",
+    "packages/match-core/**",
+    "apps/relay/**",
+    "packages/db/scripts/**",
     "packages/api/test/**",
     "packages/db/src/schema.ts",
     "packages/db/src/schema-chess.ts",
@@ -90,11 +101,17 @@ test("install, typecheck, test and build run in that order through the root scri
   for (const name of ["typecheck", "test", "build"]) {
     // Tests run one package at a time: in parallel they compete for CPU and trip
     // timeouts and performance budgets. A failing package still fails the run.
+    // web-games:test also leaves out two-player-core, which the sharded two_player_core job runs.
     const flags = name === "test" ? "--sequential --no-exit-on-error " : "";
+    const exclude = name === "test" ? "--filter '!@web-games/two-player-core' " : "";
     expect(rootScripts[`web-games:${name}`]).toBe(
-      `bun run ${flags}--filter '@web-games/*' ${name}`,
+      `bun run ${flags}--filter '@web-games/*' ${exclude}${name}`,
     );
   }
+});
+
+test("the job that typechecks, tests and builds keeps its name", () => {
+  expect(workflow.jobs.quality?.name).toBe("Typecheck, test, build");
 });
 
 test("the quality job skips chess-core's slow self-play cases and chess_api still runs them", () => {
@@ -113,6 +130,31 @@ test("least privilege, superseded runs are cancelled and the job has a timeout",
   const timeout = workflow.jobs.quality?.["timeout-minutes"] ?? 0;
   expect(timeout).toBeGreaterThan(0);
   expect(timeout).toBeLessThanOrEqual(30);
+});
+
+test("two-player-core tests run in their own sharded job inside the workflow-wide gating", () => {
+  const job = workflow.jobs.two_player_core;
+  expect(job).toBeDefined();
+  // Gating is the workflow-level path filter, so the job needs no `if:` of its own, and the
+  // workflow-level least-privilege permissions apply (no job-level override widens them).
+  expect(job?.permissions).toBeUndefined();
+  expect(workflow.permissions).toEqual({ contents: "read" });
+  expect(workflow.concurrency["cancel-in-progress"]).toBe(true);
+  const timeout = job?.["timeout-minutes"] ?? 0;
+  expect(timeout).toBeGreaterThan(0);
+  expect(timeout).toBeLessThanOrEqual(30);
+  const shards = job?.strategy?.matrix?.shard ?? [];
+  expect(shards.length).toBeGreaterThanOrEqual(2);
+  expect(job?.strategy?.["fail-fast"]).toBe(false);
+  const jobCommands = (job?.steps ?? []).flatMap((step) => (step.run ? [step.run] : []));
+  expect(jobCommands).toContain("bun install --frozen-lockfile");
+  const testStep = jobCommands.find((c) => c.includes("@web-games/two-player-core"));
+  expect(testStep).toBe(
+    `bun run --filter @web-games/two-player-core test --shard=\${{ matrix.shard }}/${shards.length}`,
+  );
+  expect(job?.name).toContain(`/${shards.length}`);
+  // The package is excluded from the quality job's test step, so exactly one place runs it.
+  expect(commands).not.toContain("bun run --filter @web-games/two-player-core test");
 });
 
 test("no browser, device or deploy steps run in CI", () => {
@@ -137,6 +179,7 @@ test("an arcade API job mirrors the chess API job: Postgres, migrations, core an
     [
       "@web-games/arcade-contract",
       "@web-games/drop-fuse-core",
+      "@web-games/crowd-cannon-core",
       "@web-games/element-forge-core",
       "@web-games/hex-hive-core",
       "@web-games/merge-trails-core",

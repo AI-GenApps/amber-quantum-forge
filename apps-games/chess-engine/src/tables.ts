@@ -3,8 +3,8 @@ import { BISHOP, KING, KNIGHT, PAWN, QUEEN, ROOK } from "./types";
 // Material plus piece-square values, generated from small formulas (distance to the centre,
 // advancement, king shelter). White is positive, Black negative, indexed by (piece << 7) | square.
 
-export const MATERIAL_MG = [0, 90, 320, 335, 500, 975, 0] as const;
-export const MATERIAL_EG = [0, 105, 305, 330, 545, 1000, 0] as const;
+const MATERIAL_MG = [0, 90, 320, 335, 500, 975, 0] as const;
+const MATERIAL_EG = [0, 105, 305, 330, 545, 1000, 0] as const;
 export const PHASE_WEIGHT = [0, 0, 1, 1, 2, 4, 0] as const;
 export const TOTAL_PHASE = 24;
 

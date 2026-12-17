@@ -1,0 +1,34 @@
+/* Reel Race: a calm violet pond, plump butter and teal fish, pink jellyfish and a bobber on a thin line. */
+.rr { position: absolute; inset: 0; overflow: hidden; background: #46368f; }
+.rr__stage { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.rr-ripple ellipse { fill: none; stroke: rgba(244, 241, 250, 0.16); stroke-width: 2; }
+.rr-fish__body, .rr-fish__tail { stroke: #14162b; stroke-width: 2.5; stroke-linejoin: round; }
+.rr-fish__stripe { fill: none; stroke: #14162b; stroke-width: 3.5; stroke-linecap: round; opacity: 0.75; }
+.rr-fish__eye { fill: #14162b; }
+.rr-jelly__dome { fill: rgba(255, 150, 200, 0.62); stroke: #ffc6e0; stroke-width: 2.5; stroke-linejoin: round; }
+.rr-jelly__arm { fill: none; stroke: rgba(255, 190, 220, 0.8); stroke-width: 3; stroke-linecap: round; }
+.rr-jelly__spot { fill: rgba(255, 255, 255, 0.65); }
+.rr-line { fill: none; stroke: #14162b; stroke-width: 2.5; stroke-linecap: round; }
+.rr-hook { fill: none; stroke: #14162b; stroke-width: 2.5; stroke-linecap: round; }
+.rr-bobber__bottom { fill: #f4f1fa; }
+.rr-bobber__ring { fill: none; stroke: #14162b; stroke-width: 2.5; }
+.rr-mount circle:first-child { stroke: #14162b; stroke-width: 3; }
+.rr-mount__hub { fill: #f4f1fa; stroke: #14162b; stroke-width: 2.5; }
+.rr-aim__arc { fill: none; stroke: rgba(244, 241, 250, 0.22); stroke-width: 2; stroke-dasharray: 2 8; stroke-linecap: round; }
+.rr-aim__line { stroke: rgba(255, 209, 102, 0.8); stroke-width: 3; stroke-dasharray: 2 9; stroke-linecap: round; }
+.rr-aim__tip { fill: #ffd166; stroke: #14162b; stroke-width: 2; }
+.rr-splash ellipse { fill: none; stroke: #f4f1fa; stroke-width: 3; }
+.rr-zap path { fill: none; stroke: #ffd166; stroke-width: 3; stroke-linecap: round; }
+.rr-meter__track { fill: rgba(20, 22, 43, 0.55); stroke: #f4f1fa; stroke-width: 2; }
+.rr-meter__fill { stroke: #14162b; stroke-width: 2; }
+.rr__gain { font-family: var(--wg-font-display); font-size: 28px; font-weight: 800; fill: #ffd166; stroke: #14162b; stroke-width: 5px; paint-order: stroke; }
+.rr__head { position: absolute; left: 0; right: 0; top: 8px; display: grid; grid-template-columns: 1fr auto; align-items: start; padding: 0 14px; pointer-events: none; }
+.rr__points { margin: 0; font-family: var(--wg-font-display); font-size: 3rem; font-weight: 800; line-height: 1; text-shadow: 0 2px 0 rgba(20, 22, 43, 0.6); }
+.rr__goal { font-size: 1.1rem; margin-left: 2px; color: #a9abcb; }
+.rr__rival { margin: 6px 0 0; font-family: var(--wg-font-display); font-size: 1.5rem; font-weight: 700; color: #f4f1fa; }
+.rr__bar { grid-column: 1 / -1; width: 100%; height: 4px; margin-top: 4px; }
+.rr__track { fill: rgba(20, 22, 43, 0.5); }
+.rr__label { position: absolute; left: 10px; right: auto; bottom: 10px; width: 36%; margin: 0; text-align: left; line-height: 1.15; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.03em; color: #f4f1fa; text-shadow: 0 1px 0 #14162b; pointer-events: none; }
+.rr__label--won { color: #ffd166; }
+.rr__label--lost { color: #ffb3a8; }
+.rr--lost .rr__stage { filter: saturate(0.6); }

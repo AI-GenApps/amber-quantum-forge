@@ -12,11 +12,17 @@ rules_version = '2';
 // each document 6). The literal is pinned in match-view-path.json, which the
 // API test, the Flutter test and firestore.rules.test.mjs all read.
 //
-// Privacy: the server publishes `playerSubjects`, a flat deduplicated array of
-// the human seats' Firebase UIDs (the API token `sub`, which the auth exchange
-// copies from the verified Firebase ID token's uid). Only those users may read
-// a single match document. Listing is denied, so a client cannot enumerate
-// matches. A document without the field, or a missing document, is denied.
+// Privacy: access is NOT a list on the match document (that would show every
+// player the co-players' Firebase UIDs). For each human seat the server writes
+// an empty-ish document at
+//   games/ludo/environments/{environment}/matches/{matchId}/access/{uid}
+// where {uid} is the Firebase UID (the API token `sub`, which the auth
+// exchange copies from the verified Firebase ID token's uid). A user may read
+// a single match document exactly when the access document named by their own
+// uid exists (`exists()`), so no co-player UID, real or padded, appears in any
+// document a client can read. The access documents themselves are never
+// readable or writable by a client. Listing is denied, so a client cannot
+// enumerate matches. Bots get no access document (they never read).
 //
 // NOT DEPLOYED. Deploying is a human step (see
 // docs-internal/gaming/ludo-release-checklist.md).
@@ -25,10 +31,14 @@ service cloud.firestore {
     match /games/ludo/environments/{environment}/matches/{matchId} {
       allow get: if request.auth != null
         && environment in ['debug', 'staging', 'production']
-        && resource.data.playerSubjects is list
-        && request.auth.uid in resource.data.playerSubjects;
+        && exists(/databases/$(database)/documents/games/ludo/environments/$(environment)/matches/$(matchId)/access/$(request.auth.uid));
       allow list: if false;
       allow write: if false;
+
+      // Server-only (Admin SDK): which uids may read the match document.
+      match /access/{uid} {
+        allow read, write: if false;
+      }
     }
 
     // Everything else, including other games sharing this project, is denied

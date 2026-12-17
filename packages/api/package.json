@@ -6,7 +6,8 @@
     ".": "./src/index.ts",
     "./types/config": "./src/types/config.ts",
     "./firebase": "./src/firebase/admin.ts",
-    "./chess-realtime": "./src/games/chess/realtime/index.ts"
+    "./chess-realtime": "./src/games/chess/realtime/index.ts",
+    "./match-insights": "./src/games/match/insights-entry.ts"
   },
   "scripts": {
     "grant-admin": "bun run scripts/grant-admin.ts",
@@ -20,15 +21,18 @@
   "dependencies": {
     "@repo/ai": "*",
     "@repo/db": "*",
+    "@repo/match-core": "*",
     "@vercel/blob": "^2.0.0",
     "@web-games/arcade-contract": "workspace:*",
     "@web-games/chess-core": "workspace:*",
+    "@web-games/chess-engine": "workspace:*",
+    "@web-games/crowd-cannon-core": "workspace:*",
     "@web-games/drop-fuse-core": "workspace:*",
     "@web-games/element-forge-core": "workspace:*",
     "@web-games/hex-hive-core": "workspace:*",
     "@web-games/merge-trails-core": "workspace:*",
-    "@web-games/tide-tiles-core": "workspace:*",
     "@web-games/solitaire-core": "workspace:*",
+    "@web-games/tide-tiles-core": "workspace:*",
     "firebase-admin": "^13.0.0",
     "hono": "^4.11.0",
     "jose": "^6.2.3",

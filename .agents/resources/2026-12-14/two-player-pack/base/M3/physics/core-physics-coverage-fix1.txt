@@ -1,0 +1,116 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player-core
+      Coverage enabled with v8
+
+Failed to parse file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player-core/src/coverage/clover.xml. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Unexpected JSX expression
+1: <?xml version="1.0" encoding="UTF-8"?>
+   ^
+2: <coverage generated="1797241187880" clover="3.2.0">
+3:   <project timestamp="1797241187880" name="All files">
+    at error (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/rolldown@1.2.14/node_modules/rolldown/dist/shared/logs-D6uA606S.mjs:166:24)
+    at normalizeParseError (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/rolldown@1.2.14/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/rolldown@1.2.14/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/rolldown@1.2.14/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/@vitest+coverage-v8@5.0.5+07907686bff37f95/node_modules/@vitest/coverage-v8/dist/provider.js:156:10)
+    at async file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/@vitest+coverage-v8@5.0.5+07907686bff37f95/node_modules/@vitest/coverage-v8/dist/provider.js:142:23
+    at async Promise.all (index 9)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/@vitest+coverage-v8@5.0.5+07907686bff37f95/node_modules/@vitest/coverage-v8/dist/provider.js:132:4)
+    at async V8CoverageProvider.generateCoverage (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/@vitest+coverage-v8@5.0.5+07907686bff37f95/node_modules/@vitest/coverage-v8/dist/provider.js:78:29)
+    at async file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/vitest@5.0.5+f994171e61ec607b/node_modules/vitest/dist/chunks/cli-api.De07GUeT.js:12881:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 0
+}
+Failed to parse file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/apps-games/two-player-core/src/coverage/index.html. Excluding it from coverage.
+ Error [RolldownError]: Parse failed with 1 error:
+Unexpected JSX expression
+1: 
+2: <!doctype html>
+   ^
+3: <html lang="en">
+    at error (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/rolldown@1.2.14/node_modules/rolldown/dist/shared/logs-D6uA606S.mjs:166:24)
+    at normalizeParseError (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/rolldown@1.2.14/node_modules/rolldown/dist/parse-ast-index.mjs:25:9)
+    at wrap (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/rolldown@1.2.14/node_modules/rolldown/dist/parse-ast-index.mjs:5:39)
+    at parseAstAsync (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/rolldown@1.2.14/node_modules/rolldown/dist/parse-ast-index.mjs:54:9)
+    at async V8CoverageProvider.remapCoverage (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/@vitest+coverage-v8@5.0.5+07907686bff37f95/node_modules/@vitest/coverage-v8/dist/provider.js:156:10)
+    at async file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/@vitest+coverage-v8@5.0.5+07907686bff37f95/node_modules/@vitest/coverage-v8/dist/provider.js:142:23
+    at async Promise.all (index 12)
+    at async V8CoverageProvider.getCoverageMapForUncoveredFiles (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/@vitest+coverage-v8@5.0.5+07907686bff37f95/node_modules/@vitest/coverage-v8/dist/provider.js:132:4)
+    at async V8CoverageProvider.generateCoverage (file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/@vitest+coverage-v8@5.0.5+07907686bff37f95/node_modules/@vitest/coverage-v8/dist/provider.js:78:29)
+    at async file:///home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-base/node_modules/.bun/vitest@5.0.5+f994171e61ec607b/node_modules/vitest/dist/chunks/cli-api.De07GUeT.js:12881:23 {
+  code: 'PARSE_ERROR',
+  id: undefined,
+  pos: 1
+}
+
+ Test Files  7 passed (7)
+      Tests  50 passed (50)
+   Start at  09:50:52
+   Duration  5.16s (tests 85%, import 9%, transform 4%, worker 2%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   16.47 |     18.8 |    9.69 |   16.17 |                   
+ src/bot           |       0 |        0 |       0 |       0 |                   
+  heuristic.ts     |       0 |        0 |       0 |       0 | 19-46             
+  minimax.ts       |       0 |        0 |       0 |       0 | 34-108            
+  reactor.ts       |       0 |        0 |       0 |       0 | 13-69             
+  types.ts         |       0 |        0 |       0 |       0 | 4-17              
+ src/coverage      |       0 |        0 |       0 |       0 |                   
+  ...navigation.js |       0 |        0 |       0 |       0 | 2-82              
+  prettify.js      |       0 |        0 |       0 |       0 | 2-937             
+  sorter.js        |       0 |        0 |       0 |       0 | 2-205             
+ src/harness       |       0 |        0 |       0 |       0 |                   
+  bot-vs-bot.ts    |       0 |        0 |       0 |       0 | 8-258             
+  rules.ts         |       0 |        0 |       0 |       0 | 30-76             
+ src/input         |       0 |        0 |       0 |       0 |                   
+  geometry.ts      |       0 |        0 |       0 |       0 | 16-88             
+  gestures.ts      |       0 |        0 |       0 |       0 | 11-313            
+  pointers.ts      |       0 |        0 |       0 |       0 | 4-57              
+ src/kits/aim      |       0 |        0 |       0 |       0 |                   
+  aim.ts           |       0 |        0 |       0 |       0 | 22-105            
+  bot.ts           |       0 |        0 |       0 |       0 | 13-80             
+  timing.ts        |       0 |        0 |       0 |       0 | 30-72             
+  trajectory.ts    |       0 |        0 |       0 |       0 | 20-132            
+  wind.ts          |       0 |        0 |       0 |       0 | 15-54             
+ src/kits/card     |       0 |        0 |       0 |       0 |                   
+  deck.ts          |       0 |        0 |       0 |       0 | 14-67             
+  dice.ts          |       0 |        0 |       0 |       0 | 3-80              
+  pips.ts          |       0 |        0 |       0 |       0 | 6-38              
+  scoresheet.ts    |       0 |        0 |       0 |       0 | 10-42             
+  toy.ts           |       0 |        0 |       0 |       0 | 32-200            
+ src/kits/grid     |       0 |        0 |       0 |       0 |                   
+  board.ts         |       0 |        0 |       0 |       0 | 15-214            
+  game.ts          |       0 |        0 |       0 |       0 | 15-88             
+  selection.ts     |       0 |        0 |       0 |       0 | 18-70             
+  toy.ts           |       0 |        0 |       0 |       0 | 30-79             
+ src/kits/physics  |   97.98 |    96.47 |     100 |     100 |                   
+  contacts.ts      |   95.72 |    95.32 |     100 |     100 | 26-32,53,75,101   
+  solve.ts         |   97.36 |     87.5 |     100 |     100 | 14                
+  step.ts          |   97.95 |    94.33 |     100 |     100 | 23-30,54          
+  sweep.ts         |     100 |    97.43 |     100 |     100 | 34                
+ src/kits/reaction |       0 |        0 |       0 |       0 |                   
+  clock.ts         |       0 |      100 |       0 |       0 | 4                 
+  rating.ts        |       0 |        0 |       0 |       0 | 4-24              
+  round.ts         |       0 |        0 |       0 |       0 | 24-145            
+  scheduler.ts     |       0 |        0 |       0 |       0 | 23-101            
+ src/loop          |       0 |        0 |       0 |       0 |                   
+  clock.ts         |       0 |        0 |       0 |       0 | 12-21             
+  fixed-loop.ts    |       0 |        0 |       0 |       0 | 38-85             
+  stepper.ts       |       0 |        0 |       0 |       0 | 2-33              
+ src/match         |       0 |        0 |       0 |       0 |                   
+  controller.ts    |       0 |        0 |       0 |       0 | 5-179             
+  runner.ts        |       0 |        0 |       0 |       0 | 15-258            
+  seats.ts         |       0 |        0 |       0 |       0 | 2-13              
+-------------------|---------|----------|---------|---------|-------------------
+
+=============================== Coverage summary ===============================
+Statements   : 16.47% ( 392/2379 )
+Branches     : 18.8% ( 274/1457 )
+Functions    : 9.69% ( 42/433 )
+Lines        : 16.17% ( 335/2071 )
+================================================================================

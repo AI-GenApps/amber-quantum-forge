@@ -66,7 +66,8 @@ export function validateGameRegistry(root = REGISTRY_ROOT): string[] {
     if (rulePaths.has(game.paths.rulesPackage))
       errors.push(`duplicate rules path: ${game.paths.rulesPackage}`);
     rulePaths.add(game.paths.rulesPackage);
-    if (!/^app\.w3dev\.[a-z0-9]+$/.test(game.identity.iosBundleId))
+    // app.w3dev.<id> for most games; the owner chose com.zyberstudio.games.<name> for Glimmerhorn.
+    if (!/^(app\.w3dev|com\.zyberstudio\.games)\.[a-z0-9]+$/.test(game.identity.iosBundleId))
       errors.push(`invalid iOS ID: ${game.id}`);
     if (game.identity.iosBundleId !== game.identity.androidApplicationId)
       errors.push(`platform IDs diverge: ${game.id}`);

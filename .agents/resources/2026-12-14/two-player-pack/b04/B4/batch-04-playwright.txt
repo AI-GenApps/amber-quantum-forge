@@ -1,0 +1,48 @@
+
+Running 20 tests using 1 worker
+
+RESULT 34-palm-slap friend: states=13 best-score=9 inputs=24 passes=114 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓   1 [chromium] › e2e/batch-04.spec.ts:54:5 › #34 Palm Slap plays vs Friend without errors (33.2s)
+RESULT 34-palm-slap bot: states=11 best-score=7 inputs=19 passes=154 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓   2 [chromium] › e2e/batch-04.spec.ts:54:5 › #34 Palm Slap plays vs Bot without errors (56.9s)
+RESULT 42-sushi-snatch friend: states=90 best-score=26 inputs=39 passes=108 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓   3 [chromium] › e2e/batch-04.spec.ts:54:5 › #42 Sushi Snatch plays vs Friend without errors (31.9s)
+RESULT 42-sushi-snatch bot: states=91 best-score=24 inputs=20 passes=107 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   4 [chromium] › e2e/batch-04.spec.ts:54:5 › #42 Sushi Snatch plays vs Bot without errors (30.1s)
+RESULT 43-mole-pop friend: states=166 best-score=47 inputs=132 passes=248 finished=false phase=playing scores={"p1":0,"p2":0}
+  ✓   5 [chromium] › e2e/batch-04.spec.ts:54:5 › #43 Mole Pop plays vs Friend without errors (1.1m)
+RESULT 43-mole-pop bot: states=133 best-score=49 inputs=54 passes=184 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   6 [chromium] › e2e/batch-04.spec.ts:54:5 › #43 Mole Pop plays vs Bot without errors (44.5s)
+RESULT 47-gem-snatch friend: states=10 best-score=9 inputs=17 passes=9 finished=true phase=match-end scores={"p1":5,"p2":4}
+  ✓   7 [chromium] › e2e/batch-04.spec.ts:54:5 › #47 Gem Snatch plays vs Friend without errors (1.0m)
+RESULT 47-gem-snatch bot: states=7 best-score=6 inputs=6 passes=6 finished=true phase=match-end scores={"p1":5,"p2":1}
+  ✓   8 [chromium] › e2e/batch-04.spec.ts:54:5 › #47 Gem Snatch plays vs Bot without errors (47.7s)
+RESULT 70-gobble-gators friend: states=87 best-score=75 inputs=92 passes=87 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓   9 [chromium] › e2e/batch-04.spec.ts:54:5 › #70 Gobble Gators plays vs Friend without errors (41.0s)
+RESULT 70-gobble-gators bot: states=104 best-score=69 inputs=72 passes=104 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  10 [chromium] › e2e/batch-04.spec.ts:54:5 › #70 Gobble Gators plays vs Bot without errors (42.3s)
+RESULT 72-sumo-tap friend: states=71 best-score=364 inputs=642 passes=84 finished=false phase=playing scores={"p1":1,"p2":0}
+  ✓  11 [chromium] › e2e/batch-04.spec.ts:54:5 › #72 Sumo Tap plays vs Friend without errors (1.1m)
+RESULT 72-sumo-tap bot: states=54 best-score=231 inputs=273 passes=53 finished=true phase=match-end scores={"p1":3,"p2":0}
+  ✓  12 [chromium] › e2e/batch-04.spec.ts:54:5 › #72 Sumo Tap plays vs Bot without errors (50.4s)
+RESULT 76-splat-race friend: states=23 best-score=156 inputs=44 passes=22 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓  13 [chromium] › e2e/batch-04.spec.ts:54:5 › #76 Splat Race plays vs Friend without errors (1.1m)
+RESULT 76-splat-race bot: states=25 best-score=127 inputs=24 passes=24 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓  14 [chromium] › e2e/batch-04.spec.ts:54:5 › #76 Splat Race plays vs Bot without errors (1.1m)
+RESULT 83-hot-potato friend: states=64 best-score=8 inputs=52 passes=97 finished=true phase=match-end scores={"p1":3,"p2":1}
+  ✓  15 [chromium] › e2e/batch-04.spec.ts:54:5 › #83 Hot Potato plays vs Friend without errors (1.0m)
+RESULT 83-hot-potato bot: states=58 best-score=10 inputs=14 passes=76 finished=true phase=match-end scores={"p1":3,"p2":0}
+  ✓  16 [chromium] › e2e/batch-04.spec.ts:54:5 › #83 Hot Potato plays vs Bot without errors (41.5s)
+RESULT 105-cash-grab friend: states=37 best-score=56 inputs=67 passes=36 finished=false phase=playing scores={"p1":1,"p2":0}
+  ✓  17 [chromium] › e2e/batch-04.spec.ts:54:5 › #105 Cash Grab plays vs Friend without errors (1.1m)
+RESULT 105-cash-grab bot: states=106 best-score=45 inputs=53 passes=105 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓  18 [chromium] › e2e/batch-04.spec.ts:54:5 › #105 Cash Grab plays vs Bot without errors (1.1m)
+RESULT 110-fruit-slash friend: states=111 best-score=5 inputs=86 passes=287 finished=false phase=playing scores={"p1":0,"p2":0}
+  ✓  19 [chromium] › e2e/batch-04.spec.ts:54:5 › #110 Fruit Slash plays vs Friend without errors (1.1m)
+RESULT 110-fruit-slash bot: states=112 best-score=3 inputs=43 passes=289 finished=false phase=playing scores={"p1":0,"p2":0}
+  ✓  20 [chromium] › e2e/batch-04.spec.ts:54:5 › #110 Fruit Slash plays vs Bot without errors (1.1m)
+
+  Slow test file: [chromium] › e2e/batch-04.spec.ts (17.7m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  20 passed (17.7m)
+exit 0

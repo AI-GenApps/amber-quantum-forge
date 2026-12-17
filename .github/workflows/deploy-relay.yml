@@ -1,0 +1,98 @@
+# Builds the match relay image (apps/relay) and, on main, pushes it to GHCR and optionally rolls it
+# out to the VPS over SSH. Pull requests only build, to prove the Dockerfile works.
+#
+# Optional secrets for the rollout (the step is skipped when any is missing):
+#   RELAY_SSH_HOST, RELAY_SSH_USER, RELAY_SSH_KEY
+# Optional repository variable: RELAY_DEPLOY_DIR (default /opt/match-relay).
+name: Deploy relay
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/relay/**"
+      - "packages/match-core/**"
+      - "deploy/relay/**"
+      - ".github/workflows/deploy-relay.yml"
+  pull_request:
+    branches: [main, "feat/match-service/**"]
+    paths:
+      - "apps/relay/**"
+      - "packages/match-core/**"
+      - "deploy/relay/**"
+      - ".github/workflows/deploy-relay.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-relay-${{ github.head_ref || github.ref }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/ai-genapps/match-relay
+
+jobs:
+  image:
+    name: Build and push image
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Build (and push on main)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc
+        with:
+          context: .
+          file: apps/relay/Dockerfile
+          push: ${{ github.event_name != 'pull_request' }}
+          build-args: |
+            RELAY_VERSION=${{ github.sha }}
+          tags: |
+            ${{ env.IMAGE }}:${{ github.sha }}
+            ${{ github.event_name != 'pull_request' && format('{0}:latest', env.IMAGE) || '' }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  rollout:
+    name: Roll out to the VPS
+    needs: image
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      RELAY_SSH_HOST: ${{ secrets.RELAY_SSH_HOST }}
+      RELAY_SSH_USER: ${{ secrets.RELAY_SSH_USER }}
+      RELAY_SSH_KEY: ${{ secrets.RELAY_SSH_KEY }}
+      # Output of `ssh-keyscan -t ed25519 <host>` taken once from a trusted network; the runner is
+      # fresh on every run, so without it the host key would be trusted blindly.
+      RELAY_SSH_KNOWN_HOSTS: ${{ secrets.RELAY_SSH_KNOWN_HOSTS }}
+      RELAY_DEPLOY_DIR: ${{ vars.RELAY_DEPLOY_DIR || '/opt/match-relay' }}
+    steps:
+      - name: Skip when SSH secrets are not configured
+        if: env.RELAY_SSH_HOST == '' || env.RELAY_SSH_USER == '' || env.RELAY_SSH_KEY == '' || env.RELAY_SSH_KNOWN_HOSTS == ''
+        run: echo "RELAY_SSH_HOST, RELAY_SSH_USER, RELAY_SSH_KEY or RELAY_SSH_KNOWN_HOSTS is not set; the image is pushed, roll it out by hand."
+      - name: Pull and restart on the VPS
+        if: env.RELAY_SSH_HOST != '' && env.RELAY_SSH_USER != '' && env.RELAY_SSH_KEY != '' && env.RELAY_SSH_KNOWN_HOSTS != ''
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$RELAY_SSH_KEY" > ~/.ssh/relay_key
+          chmod 600 ~/.ssh/relay_key
+          printf '%s\n' "$RELAY_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/relay_key -o StrictHostKeyChecking=yes -o BatchMode=yes \
+            "$RELAY_SSH_USER@$RELAY_SSH_HOST" \
+            "cd '$RELAY_DEPLOY_DIR' && RELAY_IMAGE_TAG='${{ github.sha }}' docker compose pull && RELAY_IMAGE_TAG='${{ github.sha }}' docker compose up -d --remove-orphans"
+          rm -f ~/.ssh/relay_key

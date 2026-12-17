@@ -1,0 +1,6 @@
+/* Wobble Stack: the blobs jiggle while they fall and while one hovers (the shared stack styles do the rest). */
+.stack--wobble .stack__pill { background: rgb(255 255 255 / 78%); }
+.stack--wobble .stack__next { background: rgb(255 255 255 / 60%); }
+.stack--wobble .stack__jelly--moving, .stack--wobble .stack__jelly--hover { animation: stack-wobble 520ms ease-in-out infinite; }
+.stack--wobble[data-reduced="true"] .stack__jelly { animation: none; }
+@keyframes stack-wobble { 0%, 100% { transform: scale(1, 1); } 35% { transform: scale(1.07, 0.93); } 70% { transform: scale(0.94, 1.06); } }

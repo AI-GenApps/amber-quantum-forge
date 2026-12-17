@@ -1,35 +1,27 @@
 ---
 epic: 30-roblox
 task: 03-pocket-biome
-status: pending
+status: completed
 commit_scope: roblox
 depends_on: []
 estimate: XL
 owner: agent
 ---
 
-# Pocket Biome Roblox slice: Mossling
+# Pocket Biome Roblox slice: persistent social greenhouse
 
 ## Goal
 
-Build one playable roblox-ts terrarium slice around Mossling, the existing first
-plantable species. The existing Flutter app and pure Dart rules package are
-reference material only; create a separate Rojo project under
-`apps-roblox/pocket-biome/`.
+Build a playable roblox-ts Pocket Biome experience under `apps-roblox/pocket-biome/`, adapting the six-pot garden for mobile touch, server social visits, and persistent progression.
 
 ## Context
 
-- Read `.agents/games/pocket-biome/product.md`, `economy.md`,
-  `decisions-log.md`, `open-questions.md`, and
-  `docs-internal/gaming/handoffs/pocket-biome.md` before implementation.
-- Preserve the existing six-pot habitat layout and Mossling planting and
-  elapsed-time growth rules. Record Roblox-specific interaction and timing
-  adaptations in the game README.
-- Keep plant state authoritative on the server for the active session.
-  Persistent saves and cross-session progression are deferred.
-- Keep all new TypeScript source, assets, Bun package files, Rojo project files,
-  and tests under
-  `apps-roblox/pocket-biome/`.
+- Product and rules references are in `.agents/games/pocket-biome/` and `docs-internal/gaming/handoffs/pocket-biome.md`.
+- Keep Roblox gameplay state authoritative on the server. Persist garden state through the shared Roblox progression service and native DataStores; Studio progression is isolated in memory.
+- Preserve six pots and elapsed-time growth. The fixed-rarity catalog contains eight flowers; rare flowers are unlocked through earned coins rather than randomized purchases.
+- Players can visit gardens in the same server and leave one server-validated bloom vote per neighbor. Compost can be spent on one-time decorations.
+- Reserve the shared progression launcher area. Keep chat and the player list available, show player avatars near their own gardens, and use on-screen touch controls for fixed-camera play.
+- Roblox requires an experience to be public before private servers can be enabled. This launch requirement is documented in the package README.
 
 ## Setup and verification
 
@@ -42,21 +34,20 @@ rokit install
 bun run check
 ```
 
-Add executable assertions in `tests/*.test.js`. Each game has its own package,
-lockfile, and local Rojo version. Do not publish the experience or require
-credentials for the local verification gate.
+The package gate runs executable Bun tests, roblox-ts compilation, and a Rojo place build. Repository CI and maximum-line checks run from the worktree root. Do not publish the experience or require credentials for local verification.
 
 ## Acceptance criteria
 
-- The game package builds independently with `bun run build` and creates
-  `build/pocket-biome.rbxlx`.
-- A player can plant a Mossling seed into a habitat pot, observe its growth over
-  elapsed time, and inspect or harvest it according to the existing rules.
-- Plant state is authoritative on the server for the active session.
-- Deterministic rules that do not require Roblox engine objects have Bun tests.
-- Other species, breeding, decorations, visits, gifting, reminders, and
-  persistent saves are explicitly out of scope.
-- Roblox publishing and live service configuration are not part of this task.
+- [x] The package builds independently and creates `build/pocket-biome.rbxlx`.
+- [x] Six pots support server-validated planting, watering, growth, and harvest for eight fixed-rarity flowers.
+- [x] Garden pots, album, decorations, and progression restore across visits using the shared profile service.
+- [x] Coins unlock catalog seeds; compost funds watering and a decoration sink. No paid random mechanics exist.
+- [x] Players receive their own initial server plot snapshot and can visit/vote on other online gardens; duplicate and self-votes are rejected.
+- [x] Game actions are rate limited, plot allocation is bounded to 50 slots, and persistence loading waits until the profile is ready or the player disconnects.
+- [x] Mobile controls use readable touch targets, seed selection is clear, the initial camera frames the garden, and local procedural details preserve a visible play area.
+- [x] Studio iPhone playtest verified picker and visit interactions; Mossling harvest awarded 2 compost, 4 coins, and album progress 1/8. Final scene verification showed the camera, welcome prompt, pickers, and visit list without runtime errors.
+- [x] Package tests, roblox-ts compilation, and Rojo build pass. Repository checks are recorded with the commit.
+- [x] The proposed Roblox listing description and public-before-private-server release blocker are documented in the package README.
 
 ## Commit
 

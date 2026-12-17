@@ -1,0 +1,17 @@
+B07 B4 checks (worktree aqf-wt/two-player-b07)
+
+bun run check:ci                          pass (check-ci.txt)
+bunx biome check apps-games scripts/games pass (biome.txt)
+bun run typecheck                         pass (typecheck.txt)
+bun run web-games:build                   pass (web-games-build.txt)
+bun run check:max-lines, check:doc-paths  pass
+bun run web-games:test                    fails only in element-forge test/online.test.tsx (2 tests) and
+                                          tide-tiles test/online.test.tsx (3 tests): date-dependent
+                                          (daily board fixed to 2026-12-13), same family as the baseline
+                                          tide-tiles failure; unrelated to this epic. two-player: 974 of 974
+                                          pass after the home test update (the run in web-games-test.txt
+                                          shows the home test failing at 60 vs 70 games, fixed afterwards,
+                                          re-run of apps-games/two-player vitest: 94 files, 974 tests pass).
+                                          two-player-core: 272 files, 3893 tests pass.
+registry tests (4 files)                  41 pass, 1 fail: dart not on PATH (baseline)
+e2e/batch-07.spec.ts                      20 of 20 pass, 17.7 min (batch-07-playwright.txt)

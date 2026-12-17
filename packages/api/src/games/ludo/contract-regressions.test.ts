@@ -5,6 +5,7 @@ import type {
   LudoMatchSummary,
   LudoMoveTokenCommand,
 } from "./contracts";
+import { seatPublicId } from "./seat-identity";
 import { parseLudoCommand } from "./validation";
 import {
   eventFromWire,
@@ -155,16 +156,30 @@ describe("Ludo contract wire round-trips", () => {
   });
 
   it("round-trips a match state through JSON parsing", () => {
-    const wire = toWireMatchState(matchState);
+    // Nobody's uid survives a fanned-out state: every seat carries its opaque seat id.
+    const wire = toWireMatchState(matchState, null);
     const parsed = JSON.parse(JSON.stringify(wire));
-    expect(fromWireMatchState(parsed)).toEqual(matchState);
+    expect(fromWireMatchState(parsed)).toEqual({
+      ...matchState,
+      players: matchState.players.map((p) => ({
+        ...p,
+        subject: seatPublicId(matchState.matchId, p.seat),
+        displayName: null,
+        avatarId: null,
+      })),
+    });
   });
 
   it("round-trips every ludo event kind through JSON parsing", () => {
     for (const event of events) {
       const wire = eventToWire(event);
       const parsed = JSON.parse(JSON.stringify(wire));
-      expect(eventFromWire(parsed)).toEqual(event);
+      // A joined seat is named by its opaque seat id, not by the uid behind it.
+      const expected =
+        event.type === "player_joined"
+          ? { ...event, subject: seatPublicId(event.matchId, event.seat) }
+          : event;
+      expect(eventFromWire(parsed)).toEqual(expected);
     }
   });
 

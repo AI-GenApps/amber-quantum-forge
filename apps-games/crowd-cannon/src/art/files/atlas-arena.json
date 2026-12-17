@@ -1,0 +1,591 @@
+{
+  "frames": {
+    "tower-w1": {
+      "frame": {
+        "x": 2,
+        "y": 2,
+        "w": 310,
+        "h": 380
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 310,
+        "h": 380
+      },
+      "sourceSize": {
+        "w": 310,
+        "h": 380
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "tower-w2": {
+      "frame": {
+        "x": 314,
+        "y": 2,
+        "w": 301,
+        "h": 380
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 301,
+        "h": 380
+      },
+      "sourceSize": {
+        "w": 301,
+        "h": 380
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "tower-w3": {
+      "frame": {
+        "x": 617,
+        "y": 2,
+        "w": 290,
+        "h": 380
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 290,
+        "h": 380
+      },
+      "sourceSize": {
+        "w": 290,
+        "h": 380
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "tower-w4": {
+      "frame": {
+        "x": 909,
+        "y": 2,
+        "w": 252,
+        "h": 380
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 252,
+        "h": 380
+      },
+      "sourceSize": {
+        "w": 252,
+        "h": 380
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 1
+      }
+    },
+    "enemy-warden": {
+      "frame": {
+        "x": 1163,
+        "y": 2,
+        "w": 249,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 249,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 249,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "champion-lumen-weaver": {
+      "frame": {
+        "x": 2,
+        "y": 384,
+        "w": 194,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 194,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 194,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "champion-sunlance-knight": {
+      "frame": {
+        "x": 198,
+        "y": 384,
+        "w": 176,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 176,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 176,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "champion-hush-bell": {
+      "frame": {
+        "x": 376,
+        "y": 384,
+        "w": 215,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 215,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 215,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "champion-gale-heron": {
+      "frame": {
+        "x": 593,
+        "y": 384,
+        "w": 158,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 158,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 158,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cannon-brass": {
+      "frame": {
+        "x": 753,
+        "y": 384,
+        "w": 191,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 191,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 191,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cannon-verdigris": {
+      "frame": {
+        "x": 946,
+        "y": 384,
+        "w": 191,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 191,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 191,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "cannon-moonsilver": {
+      "frame": {
+        "x": 1139,
+        "y": 384,
+        "w": 191,
+        "h": 252
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 191,
+        "h": 252
+      },
+      "sourceSize": {
+        "w": 191,
+        "h": 252
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "champion-kiln-golem": {
+      "frame": {
+        "x": 2,
+        "y": 638,
+        "w": 252,
+        "h": 247
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 252,
+        "h": 247
+      },
+      "sourceSize": {
+        "w": 252,
+        "h": 247
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "enemy-hulk": {
+      "frame": {
+        "x": 256,
+        "y": 638,
+        "w": 188,
+        "h": 151
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 188,
+        "h": 151
+      },
+      "sourceSize": {
+        "w": 188,
+        "h": 151
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "unit-glim-warm": {
+      "frame": {
+        "x": 446,
+        "y": 638,
+        "w": 107,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 107,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 107,
+        "h": 124
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "unit-glim-cool": {
+      "frame": {
+        "x": 555,
+        "y": 638,
+        "w": 100,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 100,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 100,
+        "h": 124
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "gate-positive-warm": {
+      "frame": {
+        "x": 657,
+        "y": 638,
+        "w": 430,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 430,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 430,
+        "h": 124
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "gate-positive-cool": {
+      "frame": {
+        "x": 1089,
+        "y": 638,
+        "w": 430,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 430,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 430,
+        "h": 124
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "gate-negative-warm": {
+      "frame": {
+        "x": 2,
+        "y": 887,
+        "w": 430,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 430,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 430,
+        "h": 124
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "gate-negative-cool": {
+      "frame": {
+        "x": 434,
+        "y": 887,
+        "w": 430,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 430,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 430,
+        "h": 124
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "gate-neutral": {
+      "frame": {
+        "x": 866,
+        "y": 887,
+        "w": 430,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 430,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 430,
+        "h": 124
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "barrier": {
+      "frame": {
+        "x": 2,
+        "y": 1013,
+        "w": 252,
+        "h": 105
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 252,
+        "h": 105
+      },
+      "sourceSize": {
+        "w": 252,
+        "h": 105
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "enemy-murkling": {
+      "frame": {
+        "x": 256,
+        "y": 1013,
+        "w": 124,
+        "h": 101
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 124,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 124,
+        "h": 101
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    },
+    "enemy-crawler": {
+      "frame": {
+        "x": 382,
+        "y": 1013,
+        "w": 124,
+        "h": 101
+      },
+      "rotated": false,
+      "trimmed": false,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 0,
+        "w": 124,
+        "h": 101
+      },
+      "sourceSize": {
+        "w": 124,
+        "h": 101
+      },
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      }
+    }
+  },
+  "meta": {
+    "app": "glimmerhorn-art-pack",
+    "version": "1.0",
+    "image": "atlas-arena.png",
+    "format": "RGBA8888",
+    "size": {
+      "w": 1536,
+      "h": 1120
+    },
+    "scale": "1"
+  }
+}

@@ -1,0 +1,47 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b02/apps-games/two-player
+
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: layout > maps anchors and cells back and forth for both seats 4ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: layout > starts the core's pawns where the view draws them 0ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: layout > knows which walls clash 0ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: layout > names cells the way the rules text does 2ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: layout > finds cells under the finger and dock slots 1ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: layout > keeps ships on the grid and off each other 0ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: layout > reads the core's four-ship fleet 0ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Friend > draws the board in both seats, the top seat turned, and lets seat 1 start 133ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend placement > shows the placing seat's dock and covers the other half completely 136ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Friend > rings the cells the pawn can step to and moves it on a tap 157ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend placement > drops a ship from the dock where the finger lifts, snapped to the grid 187ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Friend > slides a wall to its anchor, places it on lift and hands the turn over 251ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend placement > shows a ghost while dragging, red when the ship would overlap 276ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Friend > takes the mirrored touches of the top seat 246ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend placement > turns a placed ship with a tap, and keeps it where it was when it cannot fit 305ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend placement > returns a ship to the dock when it is dragged off the grid 216ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Friend > refuses a wall that overlaps another and says why 309ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend placement > puts a ship back when it is dropped on another ship 243ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Friend > shows a red ghost for a refused spot 338ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend placement > fills the grid with Random, then hands the device over on Ready 215ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Friend > cancels the wall when the finger slides off the board 245ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Friend > ignores a second finger 244ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend placement > ignores a second finger 155ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend shooting > hides each seat's own sea while the rival plays and shows the last shot on its first screen 399ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Friend > locks the waiting seat out of steps, walls and the switch 153ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend shooting > aims by pressing and sliding, shows the loupe, and keeps the aim after the finger lifts 366ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Friend > ends the round when a pawn reaches the goal row 464ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Bot > lets the bot answer through the core after the player's step 182ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend shooting > cannot aim at a cell it has already fired at, and marks the answer 517ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Bot > plays at every level 607ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Friend shooting > swaps the big sea and the small map with a tap on the map 367ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: vs Bot > takes no touches for the bot's seat 155ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: reduced motion > places walls without the slide-in 217ms
+ ✓ src/games/6-wall-dash/WallDash.test.tsx > wall dash view: reduced motion > slides new walls in when motion is allowed 216ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Bot > shows the bot's half as a status only, and takes no touches there 123ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: vs Bot > places, then plays a shot against the bot without a hand-off screen 923ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: reduced motion > marks shots without the pop animation 275ms
+ ✓ src/games/96-fleet-hunt/FleetHunt.test.tsx > fleet hunt view: results > draws a sunk rival ship as an outline and names the winner 3ms
+
+ Test Files  2 passed (2)
+      Tests  38 passed (38)
+   Start at  16:19:19
+   Duration  5.17s (tests 92%, environment 5%, transform 1%, import 1%)
+

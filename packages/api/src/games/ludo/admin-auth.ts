@@ -30,7 +30,7 @@ export interface LudoAdminAuthorizer {
 }
 
 /** Whether `uid` is in the `ADMIN_UIDS` allowlist (read at call time). */
-export function isAllowlistedAdminUid(uid: string): boolean {
+function isAllowlistedAdminUid(uid: string): boolean {
   return (process.env.ADMIN_UIDS ?? "")
     .split(",")
     .map((entry) => entry.trim())

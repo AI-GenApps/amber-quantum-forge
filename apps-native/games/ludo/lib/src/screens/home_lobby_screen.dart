@@ -29,8 +29,7 @@ import '../net/ludo_active_match_models.dart' show LudoActiveMatchSummary;
 import '../net/ludo_auth_controller.dart' show LudoAuthController;
 import '../net/ludo_deep_link_router.dart' show LudoDeepLinkRouter;
 import '../net/ludo_gateway.dart' show LudoCoinTier, LudoGateway;
-import '../net/ludo_engine_state_codec.dart'
-    show ludoEngineStateFromWire, ludoSubjectIsBot;
+import '../net/ludo_engine_state_codec.dart' show ludoEngineStateFromWire;
 import '../net/ludo_match_models.dart' as ludo_wire;
 import '../net/ludo_net_log.dart' show ludoNetLog;
 import '../net/ludo_match_state_source.dart'
@@ -53,7 +52,7 @@ import '../theme/ludo_text_styles.dart';
 import '../theme/ludo_theme_tokens.dart';
 import '../widgets/ludo_3d_button.dart' show Ludo3dButton;
 import '../widgets/ludo_avatar.dart'
-    show LudoAvatarMotif, LudoAvatarView, ludoAvatars;
+    show LudoAvatarMotif, LudoAvatarView, ludoAvatarIds, ludoAvatars;
 import '../widgets/ludo_dialog_frame.dart';
 import '../widgets/ludo_panel.dart';
 import '../widgets/ludo_wallet_hud.dart';
@@ -91,6 +90,13 @@ String _avatarIdForColor(LudoColor color) => ludoAvatars
       (avatar) => avatar.color == color && avatar.motif == LudoAvatarMotif.face,
     )
     .id;
+
+/// [serverAvatarId] when it names an avatar this build ships, otherwise the
+/// seat [color]'s face avatar (an older server sends none).
+String _serverAvatarOrColor(String? serverAvatarId, LudoColor color) =>
+    serverAvatarId != null && ludoAvatarIds.contains(serverAvatarId)
+    ? serverAvatarId
+    : _avatarIdForColor(color);
 
 /// Opens [ModeSetupSheet] for [isComputerMatch] and, once a config is
 /// chosen, pushes [GameBoardScreen] with it. A cancelled sheet (`null`
@@ -144,12 +150,15 @@ Future<void> startLudoLocalMatch(
 
 /// Builds the [LudoLocalMatchConfig]/seat-identity list [GameBoardScreen]
 /// needs from an online match's wire state — the online counterpart of
-/// [_defaultSeatIdentities], labeling [localSeat] "You", every other
-/// server-assigned bot seat (`ludoSubjectIsBot`) "Bot N", and every other
-/// human seat "Player N" (no display name is available client-side beyond
-/// what the server's `subject` — a bare Firebase UID or `bot:<uuid>` —
-/// carries, matching this task's "no PII beyond seat/subject hashes"
-/// telemetry constraint for the match itself).
+/// [_defaultSeatIdentities]. [localSeat] is labelled "You"; every other seat
+/// shows the name the server sent for it (`display_name`: a generated
+/// persona in public matches, the player's own profile name in a private
+/// room), or "Player N" from a server that predates personas.
+///
+/// Every online seat is a plain seat here, never a client-run bot: the
+/// server plays any bot seat itself and deliberately does not say which seat
+/// that is (epic 33), so no seat is flagged as a bot and the match is never a
+/// "computer match".
 (LudoLocalMatchConfig, List<LudoSeatIdentity>) _onlineConfigAndIdentities({
   required ludo_wire.LudoMatchState wire,
   required int localSeat,
@@ -158,21 +167,16 @@ Future<void> startLudoLocalMatch(
   final seats = <LudoSeatConfig>[];
   final identities = <LudoSeatIdentity>[];
   for (final player in wire.players) {
-    final isBot = ludoSubjectIsBot(player.subject);
     final color = LudoColor.values.byName(player.color.toWire());
-    seats.add(
-      LudoSeatConfig(
-        color: color,
-        isBot: isBot,
-        botDifficulty: isBot ? 'medium' : null,
-      ),
-    );
+    seats.add(LudoSeatConfig(color: color, isBot: false));
     identities.add(
       LudoSeatIdentity(
         name: player.seat == localSeat
             ? 'You'
-            : (isBot ? 'Bot ${player.seat + 1}' : 'Player ${player.seat + 1}'),
-        avatarId: _avatarIdForColor(color),
+            : (player.displayName ?? 'Player ${player.seat + 1}'),
+        // The server's persona avatar when it sent one that this build knows,
+        // else the seat colour's face avatar.
+        avatarId: _serverAvatarOrColor(player.avatarId, color),
       ),
     );
   }
@@ -180,7 +184,7 @@ Future<void> startLudoLocalMatch(
     LudoLocalMatchConfig(
       ruleset: ruleset,
       seats: seats,
-      isComputerMatch: seats.any((seat) => seat.isBot),
+      isComputerMatch: false,
     ),
     identities,
   );
@@ -221,7 +225,7 @@ Future<void> _launchOnlineMatch(
       seatCount: config.playerCount,
     );
   }
-  final stateSource = createLudoMatchStateSource(
+  final firestoreAndPolling = createLudoMatchStateSource(
     gateway: onlineClient.gateway,
     appId: ludoIdentity.stableId,
     environment: ready.wireMatchState.environment,
@@ -232,6 +236,11 @@ Future<void> _launchOnlineMatch(
     // ahead of expiry) instead of reusing the launch-time token forever.
     gameTokenProvider: onlineClient.authController.ensureGameToken,
   );
+  // Epic 33: when the server offers the realtime relay, it is preferred, with
+  // Firestore and the HTTP poll kept underneath as the fallback.
+  final stateSource =
+      onlineClient.relay?.wrap(firestoreAndPolling, matchId: ready.matchId) ??
+      firestoreAndPolling;
   final onlineMatch = LudoOnlineMatchSession(
     gateway: onlineClient.gateway,
     matchId: ready.matchId,
@@ -322,6 +331,11 @@ Future<void> startLudoOnlineFriendsFlow(
   /// set by a routed invite link (task 26x's `ludo_deep_link_router.dart`).
   /// `null` (the default) opens on the Create tab as before.
   String? initialJoinCode,
+
+  /// The player's own profile name. Sent with a create or join so the friend
+  /// in the private room sees it (the server never shows it in public
+  /// matches, which use generated personas).
+  String? profileName,
 }) async {
   // Refresh first (not awaited) so the coin-tier selector, which listens
   // to the wallet, reflects the server balance rather than a stale cache.
@@ -356,6 +370,7 @@ Future<void> startLudoOnlineFriendsFlow(
           mode: mode,
           seatTarget: seatTarget,
           coinTier: coinTier,
+          profileName: profileName,
         );
       } on Object catch (error) {
         if (rootNavigator.mounted) rootNavigator.pop();
@@ -413,6 +428,7 @@ Future<void> startLudoOnlineFriendsFlow(
       try {
         ready = await onlineClient.onlineController.joinRoom(
           roomCode: roomCode,
+          profileName: profileName,
         );
       } on Object catch (error) {
         if (rootNavigator.mounted) rootNavigator.pop();
@@ -546,7 +562,7 @@ Future<void> _showOnlineErrorDialog(
 }
 
 /// Drives the "Online" tile: ruleset/player-count pick, then a cancelable
-/// matchmaking search, then the board once matched or bot-filled.
+/// matchmaking search, then the board once matched.
 Future<void> startLudoOnlineMatchmakingFlow(
   BuildContext context, {
   required LudoOnlineClient onlineClient,
@@ -965,6 +981,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
           telemetry: widget.telemetry,
           walletState: _wallet,
           initialJoinCode: roomCode,
+          profileName: _profile?.name,
         ),
       ),
     );
@@ -1409,6 +1426,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
                                               walletState: _wallet,
                                               shareInviteLink:
                                                   widget.shareInviteLink,
+                                              profileName: _profile?.name,
                                             ),
                                           ))
                                     : null,

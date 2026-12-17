@@ -16,7 +16,7 @@ import { CreateRoomSheet } from "./CreateRoomSheet";
 import { UsernameSheet } from "./UsernameSheet";
 
 /** How long a sign-in may take before the lobby says so; quicker ones show no message at all. */
-export const SIGNING_IN_DELAY_MS = 400;
+const SIGNING_IN_DELAY_MS = 400;
 
 /** True once `active` has held for `ms`; a quick change never shows. */
 const useAfterDelay = (active: boolean, ms: number): boolean => {
@@ -139,6 +139,9 @@ export function LobbyScreen({ joinCode }: { readonly joinCode?: string | undefin
           )}
           <h2 class="ch-eyebrow">{t("online.quick")}</h2>
           <p class="ch-muted">{t("online.quickHelp")}</p>
+          <p class="ch-muted" data-opponents-note="true">
+            {t("online.opponentsNote")}
+          </p>
           <div class="ch-group">
             <Toggle label={t("online.rated")} checked={rated} onChange={setRated} />
           </div>

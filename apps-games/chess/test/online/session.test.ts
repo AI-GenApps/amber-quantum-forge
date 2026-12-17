@@ -13,7 +13,10 @@ const setup = (initial: WireMatch, apiOverrides: Parameters<typeof fakeApi>[0] =
   let nowMs = 1_000;
   let ids = 0;
   const sent: Array<Record<string, unknown>> = [];
-  let handlers: Pick<ConnectionDeps, "lastSeq" | "onFrame" | "onStatus" | "onFatal"> | null = null;
+  let handlers: Pick<
+    ConnectionDeps,
+    "lastSeq" | "onFrame" | "onStatus" | "onFatal" | "onResync"
+  > | null = null;
   let open = true;
   const connection: MatchConnection = {
     start: vi.fn(),
@@ -39,12 +42,14 @@ const setup = (initial: WireMatch, apiOverrides: Parameters<typeof fakeApi>[0] =
   });
   const frame = (value: ServerFrame): void => handlers?.onFrame(value);
   const status = (value: ConnectionStatus): void => handlers?.onStatus(value);
+  const resync = (): void => handlers?.onResync?.();
   return {
     session,
     api,
     sent,
     frame,
     status,
+    resync,
     state: () => session.state.get(),
     setOpen: (value: boolean) => {
       open = value;
@@ -172,6 +177,31 @@ describe("online session", () => {
     t.frame({ t: "event", ...moveEvent(5, "e2e4", "white") });
     expect(t.api.match).toHaveBeenCalledTimes(1);
     expect(t.state().match?.moves).toEqual([]);
+  });
+
+  it("reads the match when an event arrives before any snapshot (the relay sends none), once at a time", async () => {
+    let release: (match: WireMatch) => void = () => undefined;
+    const pending = new Promise<WireMatch>((resolve) => {
+      release = resolve;
+    });
+    const match = vi.fn(async () => pending);
+    const t = setup(wireMatch(), { match });
+    t.session.start();
+    t.frame({ t: "event", ...moveEvent(2, "e2e4", "white") });
+    t.frame({ t: "event", ...moveEvent(3, "e7e5", "black") });
+    expect(match).toHaveBeenCalledTimes(1);
+    release(wireMatch({ seq: 3, moves: ["e2e4", "e7e5"] }));
+    await settle();
+    expect(t.state().match?.seq).toBe(3);
+  });
+
+  it("asks for the match when the transport says it lost the client's place", async () => {
+    const t = setup(wireMatch());
+    t.session.start();
+    await settle();
+    (t.api.match as ReturnType<typeof vi.fn>).mockClear();
+    t.resync();
+    expect(t.api.match).toHaveBeenCalledTimes(1);
   });
 
   it("never decides a flag locally: a zero clock only triggers a resync", async () => {

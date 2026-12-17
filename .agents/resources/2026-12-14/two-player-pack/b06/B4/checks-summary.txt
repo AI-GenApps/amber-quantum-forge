@@ -1,0 +1,11 @@
+Batch 6 B4 checks (2026-12-15), worktree two-player-b06
+
+bunx biome check apps-games scripts/games ......... pass (exit 0; 18 warnings, none in this batch's files, same as baseline)
+bun run check:ci .................................. pass
+bun run typecheck ................................. pass
+bun run web-games:build ........................... pass
+bun run web-games:test ............................ exit 1, baseline failures only: tide-tiles online.test.tsx (3 tests), element-forge online.test.tsx (2 tests); two-player 816/816, two-player-core 3237/3237
+bun test registry-web, web-games-ci-workflow, affected, codegen ... 41 pass, 1 fail (generated Dart registry formatter-stable: dart not on PATH, baseline)
+playwright e2e/batch-06.spec.ts ................... 20 passed in 14.4 min (batch-06-playwright.txt), screenshots/ holds a mid-game frame per game and mode plus a result frame where the match ended
+
+No game folder changed during B4.

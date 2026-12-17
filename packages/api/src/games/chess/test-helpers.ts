@@ -1,7 +1,11 @@
-import type { ChessMatchEvent, ChessMatchWire } from "./contracts";
+import type { BotFillPolicy } from "@repo/match-core";
+import { MemoryMatchScheduler } from "../match/memory-scheduler";
+import { MemoryMatchTelemetry } from "../match/memory-telemetry";
+import type { BotChooser } from "./bot-play";
+import type { ChessLimits, ChessMatchEvent, ChessMatchWire } from "./contracts";
 import { InMemoryChessStore } from "./memory-store";
 import type { ChessEventPublisher } from "./publisher";
-import { ChessService } from "./service";
+import { ChessService, type ChessServiceOptions } from "./service";
 import type { ChessStore } from "./store";
 
 /** Deterministic harness: fake clock, counter ids, fixed randomness, recording publisher. */
@@ -18,9 +22,27 @@ export function seededRandom(seed = 20261211): () => number {
   };
 }
 
-export function harness(options: { random?: () => number; store?: ChessStore } = {}) {
+/** Bot policy of the tests that wait 30 s without wanting a bot: off. */
+export const NO_BOTS: BotFillPolicy = { enabled: false, minWaitMs: 20_000, maxWaitMs: 35_000 };
+
+/** Bot after exactly 20 s: the shortest wait of the core policy, no jitter. */
+export const BOT_AFTER_20S: BotFillPolicy = { enabled: true, minWaitMs: 20_000, maxWaitMs: 20_000 };
+
+export function harness(
+  options: {
+    random?: () => number;
+    store?: ChessStore;
+    botFillPolicy?: BotFillPolicy;
+    botChooser?: BotChooser;
+    limits?: ChessLimits;
+    createLimiter?: ChessServiceOptions["createLimiter"];
+  } = {},
+) {
   const clock = { now: T0 };
-  const store = options.store ?? new InMemoryChessStore();
+  const scheduler = new MemoryMatchScheduler();
+  const telemetry = new MemoryMatchTelemetry();
+  const memory = new InMemoryChessStore({ scheduler, telemetry });
+  const store = options.store ?? memory;
   const published: ChessMatchEvent[] = [];
   const publisher: ChessEventPublisher = {
     publish: (_matchId, events) => {
@@ -35,6 +57,10 @@ export function harness(options: { random?: () => number; store?: ChessStore } =
     publisher,
     random: options.random ?? seededRandom(),
     newId: () => `${prefix}-m${++counter}`,
+    botFillPolicy: options.botFillPolicy,
+    botChooser: options.botChooser,
+    limits: options.limits,
+    createLimiter: options.createLimiter,
   });
   let moveCounter = 0;
   const nextMoveId = () => `move-${String(++moveCounter).padStart(6, "0")}`;
@@ -74,5 +100,18 @@ export function harness(options: { random?: () => number; store?: ChessStore } =
     return current;
   }
 
-  return { service, store, clock, published, startMatch, play, playAll, nextMoveId };
+  return {
+    service,
+    store,
+    clock,
+    published,
+    scheduler,
+    telemetry,
+    /** The rows of the in-memory store (empty when the test supplied another store). */
+    snapshot: () => memory.snapshot(),
+    startMatch,
+    play,
+    playAll,
+    nextMoveId,
+  };
 }

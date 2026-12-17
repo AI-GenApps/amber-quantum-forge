@@ -22,6 +22,8 @@ export const onlineCopy = {
   "online.username.failed": "The username was not saved. Try again.",
   "online.quick": "Quick match",
   "online.quickHelp": "Find an opponent of a similar rating.",
+  "online.opponentsNote":
+    "Online matches may include AI opponents when no other player is available.",
   "online.rated": "Rated game",
   "online.ratedHelp": "Rated games change your rating. Casual games do not.",
   "online.ratedOn": "Rated",
@@ -164,6 +166,7 @@ export const onlineCopy = {
   "oreason.draw_agreement": "by agreement",
   "oreason.aborted": "before it began",
   "oreason.first_move_timeout": "because nobody moved in time",
+  "oreason.abandoned": "because the game was left for three days",
   "phrase.good_luck": "Good luck!",
   "phrase.good_game": "Good game",
   "phrase.well_played": "Well played",

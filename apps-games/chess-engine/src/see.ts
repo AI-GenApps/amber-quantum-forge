@@ -10,7 +10,7 @@ import {
   WHITE,
 } from "./types";
 
-export const SEE_VALUE = [0, 100, 320, 330, 500, 900, 20000] as const;
+const SEE_VALUE = [0, 100, 320, 330, 500, 900, 20000] as const;
 
 const gain = new Int32Array(40);
 const removedSquares = new Int32Array(40);

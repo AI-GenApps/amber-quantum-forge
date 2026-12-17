@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EMAILS_KEY, PROVIDERS_KEY, USERNAME_KEY } from "../../src/online/account";
 import { byText, click, createTestEnv, flush, mountApp, type RouteSpec } from "../helpers/env";
-import { adopt, open, resetApp, unmountAccountApp } from "./account-app";
+import { adopt, open, unmountAccountApp } from "./account-app";
 import { createWorld, type World } from "./world";
 
 afterEach(unmountAccountApp);
@@ -264,7 +264,7 @@ describe("profile card: both logins", () => {
     expect(rows[0]?.textContent).toContain("Google email");
     expect(rows[1]?.textContent).toContain("Apple email");
     expect(savedWith(different.root)).toBe("Saved with Google and Apple");
-    resetApp();
+    unmountAccountApp();
     const same = await open(settings, undefined, "google", {
       [PROVIDERS_KEY]: both,
       [EMAILS_KEY]: JSON.stringify([

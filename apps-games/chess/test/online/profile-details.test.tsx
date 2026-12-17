@@ -2,7 +2,7 @@ import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { EMAILS_KEY, USERNAME_KEY } from "../../src/online/account";
 import { byText, click, flush, type RouteSpec } from "../helpers/env";
-import { open, resetApp, unmountAccountApp } from "./account-app";
+import { open, unmountAccountApp } from "./account-app";
 import { holdProfile, type World } from "./world";
 
 afterEach(unmountAccountApp);
@@ -44,7 +44,7 @@ describe("settings: username and email", () => {
     expect(relay.root.querySelector("[data-account-email]")?.textContent).toContain(
       "x1y2@privaterelay.appleid.com",
     );
-    resetApp();
+    unmountAccountApp();
     const none = await open(settings, undefined, "google", { [USERNAME_KEY]: "Maya_9" });
     expect(none.root.querySelector("[data-account-email]")).toBeNull();
     expect(none.root.textContent).not.toContain("Email");

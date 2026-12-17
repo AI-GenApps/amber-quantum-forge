@@ -1,0 +1,15 @@
+34-palm-slap L1v1: 50/50 finished, p1 37 p2 13 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 2051 steps
+34-palm-slap L2v2: 50/50 finished, p1 37 p2 13 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1775 steps
+34-palm-slap L3v3: 50/50 finished, p1 37 p2 13 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1799 steps
+34-palm-slap L3v1: 50/50 finished, p1 42 p2 8 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1958 steps
+34-palm-slap L1v3: 50/50 finished, p1 34 p2 16 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 1930 steps
+72-sumo-tap L1v1: 50/50 finished, p1 28 p2 22 draws 0, timeouts 0, errors 0, mean 4.2 rounds / 8820 steps
+72-sumo-tap L2v2: 50/50 finished, p1 37 p2 13 draws 0, timeouts 0, errors 0, mean 4.3 rounds / 8946 steps
+72-sumo-tap L3v3: 50/50 finished, p1 29 p2 21 draws 0, timeouts 0, errors 0, mean 4.1 rounds / 8694 steps
+72-sumo-tap L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 3.0 rounds / 1525 steps
+72-sumo-tap L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 3.0 rounds / 1526 steps
+76-splat-race L1v1: 50/50 finished, p1 18 p2 31 draws 1, timeouts 0, errors 0, mean 2.6 rounds / 7680 steps
+76-splat-race L2v2: 50/50 finished, p1 22 p2 26 draws 2, timeouts 0, errors 0, mean 2.6 rounds / 7800 steps
+76-splat-race L3v3: 50/50 finished, p1 26 p2 24 draws 0, timeouts 0, errors 0, mean 2.5 rounds / 7560 steps
+76-splat-race L3v1: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 2.0 rounds / 6000 steps
+76-splat-race L1v3: 50/50 finished, p1 0 p2 50 draws 0, timeouts 0, errors 0, mean 2.0 rounds / 6000 steps

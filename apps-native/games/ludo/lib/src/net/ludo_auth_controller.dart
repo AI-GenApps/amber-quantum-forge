@@ -177,6 +177,37 @@ final class LudoAuthController {
 
   Future<String>? _gameTokenRefresh;
 
+  /// Returns a valid, unexpired API access token (the one `POST
+  /// /api/auth/exchange` issued), signing in and exchanging first if there is
+  /// none yet and rolling it forward when it has expired. For the few routes
+  /// that take the API token instead of a game token (the relay token).
+  ///
+  /// Throws [LudoAuthFailure] when no identity can be established, and
+  /// [LudoApiException] when the server refuses the refresh.
+  Future<String> ensureApiAccessToken() async {
+    // Establishes the identity and the first API token when there is none, and
+    // waits out an identity change in flight.
+    await ensureGameToken();
+    final token = _apiAccessToken;
+    if (token != null && !_apiAccessTokenExpired) return token;
+    final epoch = _epoch;
+    try {
+      if (_apiRefreshToken != null) {
+        try {
+          await _refreshApiAccessToken(epoch);
+          return _apiAccessToken!;
+        } on LudoApiException {
+          // Fall through to a full re-exchange below.
+        }
+      }
+      await _exchangeOrStartOver(await _ensureFirebaseUser(), epoch);
+      return _apiAccessToken!;
+    } on _LudoIdentityChanged {
+      // Another player took over while this ran: fetch theirs instead.
+      return ensureApiAccessToken();
+    }
+  }
+
   /// Mints a game token with as few sequential round trips as possible
   /// (ludo-e2e r6 S8: re-auth on resume is on the critical path to the
   /// first state sync). The common case after a resume is one request,

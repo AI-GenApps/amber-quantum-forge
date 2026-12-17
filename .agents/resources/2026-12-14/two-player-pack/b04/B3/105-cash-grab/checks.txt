@@ -1,0 +1,7 @@
+Checked 9 files in 14ms. No fixes applied.
+src/games/76-splat-race/index.tsx(3,27): error TS2307: Cannot find module './SplatSeat' or its corresponding type declarations.
+dist/assets/73-air-hockey-ftvL4Kf0.js            17.91 kB │ gzip:  7.38 kB
+dist/assets/catalog-9HdDj90U.js                  20.96 kB │ gzip:  8.58 kB
+dist/assets/index-DG56LJME.js                    38.99 kB │ gzip: 14.17 kB
+
+✓ built in 1.52s

@@ -27,7 +27,8 @@
               "setup/10-ci-cd",
               "setup/11-release",
               "setup/12-flutter-app",
-              "setup/13-flutter-plugins"
+              "setup/13-flutter-plugins",
+              "setup/relay-runbook"
             ]
           }
         ]
@@ -47,6 +48,9 @@
               "architecture/design-tokens",
               "architecture/chess-online",
               "architecture/solitaire-online",
+              "architecture/crowd-cannon-online",
+              "architecture/match-service",
+              "architecture/match-relay",
               "architecture/kotlin-multiplatform"
             ]
           }
@@ -65,6 +69,7 @@
               "gaming/web-games-kit",
               "gaming/merge-games",
               "gaming/solitaire",
+              "gaming/crowd-cannon",
               "gaming/merge-relay-api-contract",
               "gaming/merge-relay-commerce",
               "gaming/merge-relay-release-plan",
@@ -76,6 +81,7 @@
               "gaming/city-drive-native-build",
               "gaming/city-drive-release",
               "gaming/game-apk-workflow",
+              "gaming/steam-publishing",
               "gaming/handoffs/merge-relay",
               "gaming/handoffs/pocket-biome",
               "gaming/handoffs/sixty-second-heist",

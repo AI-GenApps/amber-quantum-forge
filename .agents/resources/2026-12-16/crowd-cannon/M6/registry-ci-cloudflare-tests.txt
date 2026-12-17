@@ -1,0 +1,8 @@
+SKIP element_forge uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/element-forge cap:sync` (Flutter games:* commands do not apply).
+SKIP crowd_cannon uses the web engine: use `bun run web-games:build` or `bun run --filter @web-games/crowd-cannon cap:sync` (Flutter games:* commands do not apply).
+city_drive uses the web engine: use `bun run city-drive:build`, `bun run city-drive:cap:sync` or `bun run city-drive:android:debug` (Flutter games:* commands do not apply).
+
+ 26 pass
+ 0 fail
+ 652 expect() calls
+Ran 26 tests across 3 files. [3.55s]

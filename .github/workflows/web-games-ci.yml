@@ -31,6 +31,8 @@ on:
       - "apps-games/merge-trails-core/**"
       - "apps-games/element-forge/**"
       - "apps-games/element-forge-core/**"
+      - "apps-games/crowd-cannon/**"
+      - "apps-games/crowd-cannon-core/**"
       - "apps-games/chess-engine/**"
       - "packages/api/src/games/chess/**"
       - "packages/api/src/games/arcade/**"
@@ -40,16 +42,25 @@ on:
       - "packages/db/src/schema-arcade.ts"
       - "apps-games/solitaire/**"
       - "apps-games/solitaire-core/**"
+      - "apps-games/two-player/**"
+      - "apps-games/two-player-core/**"
       - "packages/api/src/games/solitaire/**"
       - "packages/db/src/schema-solitaire.ts"
       - "packages/db/migrations/**"
+      - "packages/db/scripts/**"
+      - "packages/api/src/games/match/**"
+      - "packages/api/src/games/ludo/**"
+      - "packages/match-core/**"
+      - "apps/relay/**"
       - "apps/web/app/api/chess/**"
       - "apps/web/app/arcade/**"
       - "bun.lock"
       - "package.json"
       - ".github/workflows/web-games-ci.yml"
   pull_request:
-    branches: [main]
+    # The epic 33 PRs are stacked: each targets the previous branch, not main, so they need the
+    # second pattern or the Postgres, rules and Flutter suites never run on them.
+    branches: [main, "feat/match-service/**"]
     paths:
       - "apps-games/web-kit/**"
       - "apps-games/lantern-loops/**"
@@ -78,6 +89,8 @@ on:
       - "apps-games/merge-trails-core/**"
       - "apps-games/element-forge/**"
       - "apps-games/element-forge-core/**"
+      - "apps-games/crowd-cannon/**"
+      - "apps-games/crowd-cannon-core/**"
       - "apps-games/chess-engine/**"
       - "packages/api/src/games/chess/**"
       - "packages/api/src/games/arcade/**"
@@ -87,9 +100,16 @@ on:
       - "packages/db/src/schema-arcade.ts"
       - "apps-games/solitaire/**"
       - "apps-games/solitaire-core/**"
+      - "apps-games/two-player/**"
+      - "apps-games/two-player-core/**"
       - "packages/api/src/games/solitaire/**"
       - "packages/db/src/schema-solitaire.ts"
       - "packages/db/migrations/**"
+      - "packages/db/scripts/**"
+      - "packages/api/src/games/match/**"
+      - "packages/api/src/games/ludo/**"
+      - "packages/match-core/**"
+      - "apps/relay/**"
       - "apps/web/app/api/chess/**"
       - "apps/web/app/arcade/**"
       - "bun.lock"
@@ -110,7 +130,7 @@ jobs:
   quality:
     name: Typecheck, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
@@ -127,10 +147,41 @@ jobs:
       # CHESS_FAST=1 skips the self-play ladder, deep-search and perft cases in chess-core (about
       # eight minutes). The chess_api job below runs the full chess-core suite without it, so
       # nothing goes unchecked; this job stays well inside its time limit.
+      # web-games:test leaves out @web-games/two-player-core (about 6,000 tests, the slowest
+      # package by far): the two_player_core job below runs it in parallel shards.
       - run: bun run web-games:test
         env:
           CHESS_FAST: "1"
       - run: bun run web-games:build
+
+  # The two-player pack's core suite (399 files, about 6,000 tests) is the slowest package by far.
+  # Run inside "quality" it pushed that job past its 30 minute limit, so it runs here instead, split
+  # into parallel vitest shards. "quality" still typechecks and builds every package, this one
+  # (with its siblings) only tests. Same path filters as the rest of the workflow.
+  two_player_core:
+    name: Two-player core tests (shard ${{ matrix.shard }}/3)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Read the Bun version from package.json
+        id: bun
+        run: echo "version=$(node -p "require('./package.json').packageManager.replace(/^bun@/, '')")" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: ${{ steps.bun.outputs.version }}
+      - run: bun install --frozen-lockfile
+      - name: Two-player core tests (vitest shard ${{ matrix.shard }} of 3)
+        run: bun run --filter @web-games/two-player-core test --shard=${{ matrix.shard }}/3
+        env:
+          CHESS_FAST: "1"
 
   # Chess online backend: the @repo/api suite (chess routes, service, clocks, ratings, realtime
   # protocol and Redis bus on an in-process fake) plus the Drizzle adapter on a real PostgreSQL.
@@ -155,6 +206,13 @@ jobs:
     env:
       DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/chess_ci
       CHESS_TEST_DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/chess_ci
+      # Epic 33 match service adapters and migration 0018 (same throwaway database).
+      MATCH_TEST_DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/chess_ci
+      # The Ludo Drizzle suites (drizzle-postgres, admin-m2b-postgres, account-data-postgres,
+      # economy-drizzle-capped-postgres) skip without it. Migrations run first (step below). They
+      # share this throwaway database with the other suites, so the API vitest config runs test
+      # files one at a time whenever it is set.
+      LUDO_TEST_DATABASE_URL: postgresql://postgres:ci@127.0.0.1:5432/chess_ci
       # @repo/api throws at import without it; CI-only value.
       API_JWT_SECRET: ci-build-only-placeholder
     steps:
@@ -172,12 +230,20 @@ jobs:
       # Applies the committed migrations (including the chess tables) to the throwaway CI database only.
       - name: Apply migrations to the CI database
         run: bun run --cwd packages/db db:migrate
+      # Epic 33: a scratch database at 0017 with duplicate searching Ludo tickets is migrated to
+      # 0018; the check asserts the dedupe, the partial unique index and the NOTIFY trigger.
+      - name: Verify the 0017 to 0018 upgrade path
+        run: bun run --cwd packages/db db:verify-match-upgrade
       - name: Typecheck API
         run: bun run --filter @repo/api typecheck
       - name: Chess core tests
         run: bun run --filter @web-games/chess-core test
-      - name: API tests (chess routes, clocks, ratings, realtime, Drizzle on PostgreSQL)
+      - name: API tests (chess and Ludo routes, clocks, ratings, realtime, Drizzle on PostgreSQL)
         run: bun run --filter @repo/api test
+      # Epic 33 relay: unit and in-process end-to-end tests, plus its Postgres adapters (advisory
+      # lock, LISTEN, UTC due_at, heartbeat) on the migrated throwaway database above.
+      - name: Relay tests (bun test, PostgreSQL adapters)
+        run: bun run --filter @repo/relay test
       # The two-process Redis integration test starts its own redis-server and PostgreSQL cluster,
       # so a service container cannot feed it. It is skipped on purpose here (the test logs
       # "[chess-realtime] SKIPPED"); run `bun run --cwd packages/api test:realtime` locally with
@@ -236,6 +302,7 @@ jobs:
           --filter '@web-games/drop-fuse-core'
           --filter '@web-games/merge-trails-core'
           --filter '@web-games/element-forge-core'
+          --filter '@web-games/crowd-cannon-core'
           test
       - name: API tests (arcade routes, daily replay, leaderboard, Drizzle on PostgreSQL)
         run: bun run --filter @repo/api test

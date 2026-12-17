@@ -184,9 +184,15 @@ export function formatAudit(result: AuditResult, deps = skeletonDependencies()):
   return out.join("\n");
 }
 
-export function writeAudit(): { result: AuditResult; text: string } {
+/** Runs the audit and formats the report without touching disk. */
+export function buildAudit(): { result: AuditResult; text: string } {
   const result = runAudit();
-  const text = formatAudit(result);
+  return { result, text: formatAudit(result) };
+}
+
+/** Runs the audit and rewrites the committed evidence file (the CLI below, or tests with WRITE_EVIDENCE=1). */
+export function writeAudit(): { result: AuditResult; text: string } {
+  const { result, text } = buildAudit();
   mkdirSync(dirname(AUDIT_FILE), { recursive: true });
   writeFileSync(AUDIT_FILE, text);
   return { result, text };

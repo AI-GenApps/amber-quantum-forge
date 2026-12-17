@@ -121,7 +121,13 @@ export const createTestEnv = (options: TestEnvOptions = {}): TestEnv => {
     seed: () => options.seed ?? 4242,
     delayMs: 0,
   });
-  const online = createOnline(services, { config: NO_ONLINE, ...options.online });
+  // The online daily queue drops a result older than DAILY_SUBMIT_WINDOW_DAYS against its clock,
+  // so that clock must follow the same fixed day as `now`, not the wall clock the suite runs on.
+  const online = createOnline(services, {
+    config: NO_ONLINE,
+    now: () => clock.now.getTime(),
+    ...options.online,
+  });
   const hooks = onlineHooks(online);
   const timers = createFakeTimers();
   const events: FeedbackEvent[] = [];

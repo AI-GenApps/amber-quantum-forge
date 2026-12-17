@@ -45,6 +45,7 @@ export const createAccount = (deps: AccountDeps): AccountService => {
     providers: [],
     emails: [],
     errorCode: null,
+    paused: false,
   });
   let pending: (() => Promise<void>) | null = null;
 
@@ -120,7 +121,11 @@ export const createAccount = (deps: AccountDeps): AccountService => {
 
   /** The Firebase user changed: new API session (fresh ID token), then the profile it belongs to. */
   const adoptNewSession = async (): Promise<void> => {
+    const wasPaused = state.get().paused || (await deps.auth.paused());
+    const before = deps.auth.uid();
     await deps.auth.reexchange();
+    patch({ paused: false });
+    if (deps.auth.uid() !== before) await deps.onUidChanged?.();
     if ((await deps.loadProfile()) === null) {
       throw new ApiError(0, "profile_load_failed", "The profile could not be loaded");
     }
@@ -132,11 +137,20 @@ export const createAccount = (deps: AccountDeps): AccountService => {
         await syncLogins(provider);
       }
     }
+    if (wasPaused) deps.onResumed?.();
   };
 
-  /** Drops the API session first: a token that outlives the player would recreate an empty one. */
+  /**
+   * Pauses first, then drops the API session: while the session is gone but nothing is paused, a
+   * sync that is running (or starts) signs in a new guest on its own and uploads to it. The pause
+   * is what stops the token and every upload; a pass that began before it ends without storing,
+   * uploading or remembering anything (`onLeave` sees to that).
+   */
   const leave = async (wipeLocal: boolean): Promise<void> => {
+    // Keep the device's progress, but upload nothing and sign in nobody until the player says so.
+    await deps.auth.pause();
     await deps.auth.signOut();
+    patch({ paused: true });
     deps.resetProfile();
     setKind(null);
     setLogins([], []);
@@ -153,6 +167,8 @@ export const createAccount = (deps: AccountDeps): AccountService => {
     state,
     canSignIn: deps.linker !== null,
     async hydrate() {
+      const paused = await deps.auth.paused();
+      if (paused !== state.get().paused) patch({ paused });
       if (state.get().kind !== null) return;
       const [stored, providers, emails] = await Promise.all(
         [keys.accountKind, keys.accountProviders, keys.accountEmails].map((key) =>
@@ -224,13 +240,36 @@ export const createAccount = (deps: AccountDeps): AccountService => {
     signOut: () => run("signOut", null, () => leave(false)),
     deleteAccount: (options: DeleteAccountOptions = {}) =>
       run("delete", null, async () => {
+        // Pause first, so no sync signs in or uploads while the profile is being deleted; the
+        // request itself is signed with the token taken before.
+        const wasOff = state.get().paused;
+        const token = await deps.auth.tokenWhilePaused();
+        await deps.auth.pause();
         try {
-          await deps.api.deleteAccount();
+          await deps.api.deleteAccount(token);
         } catch (error) {
           // Already gone on the server (an earlier attempt got through): finish signing out.
-          if (!(error instanceof ApiError && error.status === 404)) throw error;
+          if (!(error instanceof ApiError && error.status === 404)) {
+            // The server answered with a refusal: not deleted, the account goes on as it was, and
+            // the sync that the pause stopped runs again. No answer at all (the network failed)
+            // tells nothing: the request may have got through, so it stays paused (a sync could
+            // otherwise recreate the account) and the error is shown, ready for a retry.
+            if (error instanceof ApiError && error.status > 0 && !wasOff) {
+              await deps.auth.resume();
+              deps.onResumed?.();
+            }
+            throw error;
+          }
         }
         await leave(options.wipeLocal === true);
+      }),
+    startFresh: () =>
+      run("startFresh", null, async () => {
+        // Only after sign out or deletion. A new guest has an empty profile; the sync then uploads
+        // what this device kept.
+        if (deps.configured === false) return;
+        if (!state.get().paused && !(await deps.auth.paused())) return;
+        await adoptNewSession();
       }),
     dismissError() {
       if (state.get().phase === "failed") patch({ phase: "idle", action: null, errorCode: null });

@@ -1,0 +1,20 @@
+/* Tic Tac Toe view: ink tiles, a coral cross for Red and a blue ring for Blue. */
+.ttt-seat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; height: 100%; }
+.ttt-status { display: flex; align-items: center; gap: 8px; min-height: 28px; margin: 0; font-family: var(--wg-font-display); font-size: 1.1rem; color: var(--wg-color-text-muted); }
+.ttt-status[data-active="true"] { color: var(--duo-paper); font-weight: 700; }
+.ttt-status svg { width: 24px; height: 24px; }
+.ttt-board { display: block; }
+.ttt-board .grid-board { width: 100%; height: 100%; }
+.ttt-board .grid-cell { fill: var(--duo-ink-raised); stroke: var(--duo-ink); stroke-width: 9; rx: 16px; ry: 16px; }
+.ttt-board .grid-board[data-disabled="true"] { opacity: 1; }
+.ttt-board--waiting .grid-cell { fill: #1b1e3a; }
+.ttt-board--waiting { opacity: 0.8; }
+.ttt-board .grid-tap { cursor: pointer; }
+.ttt-board .grid-hl--win rect { fill: rgba(46, 196, 182, 0.3); stroke: #2ec4b6; stroke-width: 6; rx: 16px; ry: 16px; }
+.ttt-mark { transform-box: fill-box; transform-origin: center; animation: ttt-pop 220ms ease-out; }
+.ttt-mark--win { animation: ttt-win 700ms ease-in-out infinite alternate; }
+.ttt-mark--occupied { animation: ttt-shake 260ms ease-in-out; }
+.ttt-seat--still .ttt-mark, .ttt-seat--still .ttt-mark--win, .ttt-seat--still .ttt-mark--occupied { animation: none; }
+@keyframes ttt-pop { from { transform: scale(0.3); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes ttt-win { from { transform: scale(1); } to { transform: scale(1.14); } }
+@keyframes ttt-shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }

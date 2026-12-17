@@ -1,0 +1,264 @@
+<!doctype html><meta name=viewport content="width=390"><style>/* Duo Arcade base styles. Colours come from the theme tokens (--wg-*) and the seat colours below. */
+:root {
+  --duo-red: #ff6b57;
+  --duo-blue: #4f9dff;
+  --duo-ink: #14162b;
+  --duo-ink-raised: #23264a;
+  --duo-paper: #f4f1fa;
+  --duo-butter: #ffd166;
+  --duo-strip-height: 56px;
+  --duo-inset-top: env(safe-area-inset-top, 0px);
+  --duo-inset-right: env(safe-area-inset-right, 0px);
+  --duo-inset-bottom: env(safe-area-inset-bottom, 0px);
+  --duo-inset-left: env(safe-area-inset-left, 0px);
+}
+html, body, #app { height: 100%; }
+body { overscroll-behavior: none; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.duo-app { height: 100%; }
+.duo-button { box-sizing: border-box; min-height: 48px; padding: 0 20px; border: 2px solid var(--wg-color-border); border-radius: 14px; background: var(--wg-color-surface-raised); color: var(--wg-color-text); font: inherit; font-family: var(--wg-font-display); cursor: pointer; touch-action: manipulation; }
+.duo-button:active { transform: scale(0.97); }
+.duo-button--primary { background: var(--duo-butter); color: var(--duo-ink); border-color: transparent; font-weight: 700; }
+.duo-button--quiet { background: transparent; border-color: transparent; color: var(--wg-color-text-muted); }
+.duo-button:focus-visible, .catalog__open:focus-visible, .segmented__option:focus-visible, .duo-exit:focus-visible, .duo-link:focus-visible { outline: 3px solid var(--wg-color-focus); outline-offset: 2px; }
+.duo-link { background: none; border: 0; color: var(--wg-color-text-muted); font: inherit; text-decoration: underline; min-height: 32px; cursor: pointer; }
+.duo-loading { height: 100%; display: flex; flex-direction: column; gap: 16px; align-items: center; justify-content: center; color: var(--wg-color-text); background: var(--wg-color-background); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+fieldset.segmented { border: 0; padding: 0; min-width: 0; }
+.segmented { display: flex; gap: 8px; margin-top: 8px; }
+.segmented__option { flex: 1; min-height: 48px; border: 2px solid var(--wg-color-border); border-radius: 14px; background: var(--wg-color-surface); color: var(--wg-color-text); font: inherit; font-family: var(--wg-font-display); cursor: pointer; touch-action: manipulation; }
+.segmented__option[aria-pressed="true"] { background: var(--duo-butter); color: var(--duo-ink); border-color: transparent; font-weight: 700; }
+.segmented__option:disabled { opacity: 0.45; cursor: not-allowed; }
+.duo-reduced *, .duo-reduced *::before, .duo-reduced *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+
+/* Split-screen play surface. Seat 2 (top) is rotated 180 degrees; the strip in the middle is safe-area aware. */
+.duo-match { position: fixed; inset: 0; background: var(--duo-ink); color: var(--duo-paper); font-family: var(--wg-font-body); overscroll-behavior: none; touch-action: none; }
+.duo-split { position: absolute; inset: 0; overflow: hidden; }
+.duo-split__surface { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr var(--duo-strip-height) 1fr; will-change: transform; }
+.duo-table { position: absolute; inset: 0; pointer-events: none; }
+.duo-seat { position: relative; min-height: 0; overflow: hidden; }
+.duo-seat--p1 { background: linear-gradient(0deg, color-mix(in srgb, var(--duo-red) 14%, var(--duo-ink)), var(--duo-ink) 70%); }
+.duo-seat--p2 { background: linear-gradient(180deg, color-mix(in srgb, var(--duo-blue) 14%, var(--duo-ink)), var(--duo-ink) 70%); }
+.duo-zone { position: absolute; inset: 0; touch-action: none; overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.duo-zone[data-disabled="true"] { pointer-events: none; }
+.duo-face { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: stretch; justify-content: center; padding-left: var(--duo-inset-left); padding-right: var(--duo-inset-right); }
+/* The seat nearest a screen edge keeps clear of the notch or home bar: seat 2 is turned, so its bottom padding is the screen top. */
+.duo-face--p1 { padding-bottom: var(--duo-inset-bottom); }
+.duo-face--p2 { transform: rotate(180deg); padding-bottom: var(--duo-inset-top); }
+.duo-seat__overlay { pointer-events: none; z-index: 5; align-items: center; }
+.duo-seat__overlay > * { pointer-events: auto; }
+.duo-seat__overlay > .duo-banner--clear { pointer-events: none; }
+.duo-strip { position: relative; z-index: 6; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; box-sizing: border-box; padding: 0 max(12px, var(--duo-inset-right)) 0 max(12px, var(--duo-inset-left)); background: var(--duo-ink-raised); border-top: 2px solid var(--wg-color-border); border-bottom: 2px solid var(--wg-color-border); }
+.duo-badge { display: inline-flex; align-items: center; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; }
+.duo-badge--p1 { justify-self: start; }
+.duo-badge--p2 { justify-self: end; transform: rotate(180deg); }
+.duo-badge__dot { width: 12px; height: 12px; border-radius: 50%; background: var(--duo-red); }
+.duo-badge--p2 .duo-badge__dot { background: var(--duo-blue); }
+.duo-badge__points { min-width: 1.4em; text-align: center; font-size: 1.3rem; font-weight: 700; }
+.duo-exit { position: relative; box-sizing: border-box; min-width: 120px; min-height: 44px; padding: 0 16px; border: 2px solid var(--wg-color-border); border-radius: 22px; overflow: hidden; background: var(--duo-ink); color: var(--wg-color-text-muted); font: inherit; font-size: 0.85rem; touch-action: none; cursor: pointer; }
+.duo-exit__ring { position: absolute; inset: 0; background: var(--duo-butter); opacity: 0.55; transform: scaleX(0); transform-origin: left center; }
+.duo-exit--holding .duo-exit__ring { animation: duo-hold var(--duo-hold-ms, 700ms) linear forwards; }
+.duo-exit__label { position: relative; }
+@keyframes duo-hold { to { transform: scaleX(1); } }
+.duo-banner { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 18px 22px; margin: 0 auto; border-radius: 20px; background: color-mix(in srgb, var(--duo-ink) 88%, transparent); border: 2px solid var(--wg-color-border); text-align: center; }
+.duo-banner--clear { background: transparent; border-color: transparent; }
+.duo-banner p { margin: 0; }
+.duo-banner__digit { font-family: var(--wg-font-display); font-size: 5.5rem; line-height: 1; font-weight: 800; color: var(--duo-butter); animation: duo-pop 600ms ease-out; }
+.duo-banner__title { font-family: var(--wg-font-display); font-size: 1.8rem; font-weight: 700; }
+.duo-banner__small { color: var(--wg-color-text-muted); font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; }
+.duo-banner__score { font-size: 1.4rem; font-family: var(--wg-font-display); }
+.duo-banner__actions { display: flex; gap: 10px; }
+.duo-banner__button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 14px; background: var(--duo-butter); color: var(--duo-ink); font: inherit; font-family: var(--wg-font-display); font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.duo-banner__button--quiet { background: var(--duo-ink-raised); color: var(--duo-paper); }
+@keyframes duo-pop { from { transform: scale(1.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.duo-particles { position: absolute; inset: 0; pointer-events: none; z-index: 20; }
+.duo-particles__canvas { width: 100%; height: 100%; display: block; }
+.duo-pass { position: absolute; inset: 0; z-index: 30; display: grid; grid-template-rows: 1fr 1fr; background: var(--duo-ink); }
+.duo-pass__half { position: relative; }
+.duo-pass__half--p2 { border-bottom: 2px solid var(--wg-color-border); }
+.duo-pass__half--p2 .duo-face { align-items: center; }
+.duo-pass__half .duo-face { align-items: center; gap: 12px; padding-left: 24px; padding-right: 24px; text-align: center; }
+.duo-pass__title { margin: 0; font-family: var(--wg-font-display); font-size: 1.5rem; font-weight: 700; }
+.duo-pass__hint { margin: 0; color: var(--wg-color-text-muted); }
+.duo-pass__ready { min-height: 56px; padding: 0 22px; border: 0; border-radius: 16px; background: var(--duo-butter); color: var(--duo-ink); font: inherit; font-family: var(--wg-font-display); font-weight: 700; font-size: 1.05rem; cursor: pointer; touch-action: manipulation; }
+.sandbox-pad { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; }
+.sandbox-pad__count { margin: 0; font-family: var(--wg-font-display); font-size: 5rem; font-weight: 800; line-height: 1; }
+.sandbox-pad--p1 .sandbox-pad__count { color: var(--duo-red); }
+.sandbox-pad--p2 .sandbox-pad__count { color: var(--duo-blue); }
+.sandbox-pad__label, .sandbox-pad__other { margin: 0; color: var(--wg-color-text-muted); }
+.sandbox-pad__meter { width: 70%; height: 10px; }
+.sandbox-pad__track { fill: var(--duo-ink-raised); }
+.sandbox-pad__fill { fill: var(--duo-butter); }
+.sandbox-pile { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.sandbox-pile > p { margin: 0; }
+.sandbox-pile__turn { color: var(--wg-color-text-muted); }
+.sandbox-pile__left { font-family: var(--wg-font-display); font-size: 3.5rem; font-weight: 800; line-height: 1; }
+.sandbox-pile__dots { width: 80%; height: 30px; }
+.sandbox-pile__dot { fill: var(--duo-butter); }
+.sandbox-pile__actions { display: flex; gap: 10px; }
+.sandbox-pile__take { min-width: 84px; min-height: 52px; border: 2px solid var(--wg-color-border); border-radius: 14px; background: var(--duo-ink-raised); color: var(--duo-paper); font: inherit; font-family: var(--wg-font-display); cursor: pointer; touch-action: manipulation; }
+.sandbox-pile__take:disabled { opacity: 0.4; cursor: default; }
+
+.home { gap: 14px; }
+.home__header { text-align: center; padding-top: 4px; position: relative; }
+.home__title { margin: 0; font-family: var(--wg-font-display); font-size: 1.6rem; line-height: 1.2; }
+.home__tagline { margin: 6px 0 0; color: var(--wg-color-text-muted); }
+.home__settings { margin-top: 6px; }
+.home .wg-tabs__list { overflow-x: auto; scrollbar-width: none; }
+.home .wg-tab { flex: 0 0 auto; padding: 0 14px; white-space: nowrap; }
+.home__empty { margin: 32px 8px; text-align: center; color: var(--wg-color-text-muted); }
+.home__sandbox { margin-top: 8px; padding-top: 12px; border-top: 1px dashed var(--wg-color-border); }
+.home__sandbox-title { margin: 0 0 4px; font-size: 0.85rem; color: var(--wg-color-text-muted); font-weight: 400; text-transform: uppercase; letter-spacing: 0.06em; }
+.catalog { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
+.catalog__item { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: var(--wg-radius-md); }
+.catalog__open { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 48px; padding: 12px 14px; cursor: pointer; touch-action: manipulation; }
+.catalog__name { display: block; font-family: var(--wg-font-display); }
+.catalog__blurb { display: block; margin-top: 4px; color: var(--wg-color-text-muted); font-size: 0.9rem; }
+.duo-scoreboard { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; border-radius: 14px; background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); font-family: var(--wg-font-display); }
+.duo-scoreboard strong { font-size: 1.25rem; }
+.duo-scoreboard__side--p1 strong { color: var(--duo-red); }
+.duo-scoreboard__side--p2 strong { color: var(--duo-blue); }
+.duo-scoreboard__mid { flex: 1; text-align: center; color: var(--wg-color-text-muted); font-size: 0.85rem; }
+.pregame, .settings { gap: 14px; }
+.pregame__header { text-align: center; }
+.pregame__kind { margin: 0; color: var(--wg-color-text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; }
+.pregame__title { margin: 4px 0 0; font-family: var(--wg-font-display); font-size: 1.7rem; }
+.pregame__heading { margin: 0; font-family: var(--wg-font-display); font-size: 1rem; color: var(--wg-color-text-muted); font-weight: 400; }
+.pregame__rules { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: 14px; padding: 14px; }
+.pregame__rules p { margin: 6px 0 0; line-height: 1.45; }
+.pregame__note { margin: 8px 0 0; color: var(--wg-color-text-muted); font-size: 0.85rem; }
+.pregame__note--warn { color: var(--duo-butter); }
+.pregame__back, .settings .duo-button--quiet { align-self: flex-start; padding-left: 0; }
+.settings__title { margin: 0; font-family: var(--wg-font-display); }
+.settings__list { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: 14px; padding: 4px 0; }
+.settings__offline { margin: auto 0 0; color: var(--wg-color-text-muted); font-size: 0.85rem; text-align: center; }
+
+/* Castle Smash: pale gravel courtyard, rounded slate walls with lanterns, bronze cannon, peg-like toy soldiers in the rival's colour. */
+.cs { position: absolute; inset: 0; overflow: hidden; --cs-own: var(--duo-red, #ff6b57); --cs-foe: var(--duo-blue, #4f9dff); }
+.cs--p2 { --cs-own: var(--duo-blue, #4f9dff); --cs-foe: var(--duo-red, #ff6b57); }
+.cs__stage { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.cs-gravel { fill: #d9d2bd; }
+.cs-lane { fill: #e8e2cf; stroke: #c7bea3; stroke-width: 2; }
+.cs-centre { stroke: #cfc6ac; stroke-width: 3; stroke-dasharray: 2 12; stroke-linecap: round; }
+.cs-pebble { fill: #bdb398; }
+.cs-block { stroke: #14162b; stroke-width: 2.5; }
+.cs-block--0 { fill: #5d6786; }
+.cs-block--1 { fill: #6c7696; }
+.cs-wall--far .cs-block--0 { fill: #4a5372; }
+.cs-wall--far .cs-block--1 { fill: #56607f; }
+.cs-post { fill: #3b3350; }
+.cs-lantern { fill: #ffd166; stroke: #14162b; stroke-width: 2; }
+.cs-lantern-glow { fill: rgba(255, 209, 102, 0.28); }
+.cs-ring-track { fill: rgba(20, 22, 43, 0.35); stroke: rgba(244, 241, 250, 0.25); stroke-width: 5; }
+.cs-ring { fill: none; stroke: var(--cs-own); stroke-width: 5; stroke-linecap: round; }
+.cs-ring--full { stroke: #ffd166; }
+.cs-ring-reload { fill: none; stroke: #a9abcb; stroke-width: 3; stroke-linecap: round; opacity: 0.8; }
+.cs-barrel { fill: #b9803f; stroke: #14162b; stroke-width: 3; }
+.cs-band { fill: #ffd166; stroke: #14162b; stroke-width: 2; }
+.cs-bore { fill: #2b2540; }
+.cs-cradle { fill: #8a5a2e; stroke: #14162b; stroke-width: 3; stroke-linejoin: round; }
+.cs-wheel { fill: #5a3a1e; stroke: #14162b; stroke-width: 3; }
+.cs-hub { fill: #ffd166; }
+.cs-pole { stroke: #3b3350; stroke-width: 3; stroke-linecap: round; }
+.cs-flag { fill: var(--cs-own); stroke: #14162b; stroke-width: 2; stroke-linejoin: round; }
+.cs-recoil { animation: cs-kick 200ms ease-out; }
+.cs-stub__lamp { fill: #3b3350; stroke: #14162b; stroke-width: 1.5; }
+.cs-stub--reload .cs-stub__lamp { fill: #ffd166; }
+.cs-soldier__base { fill: rgba(20, 22, 43, 0.4); }
+.cs-soldier__body { fill: var(--cs-foe); stroke: #14162b; stroke-width: 2.5; stroke-linejoin: round; }
+.cs-soldier__head { fill: #f4f1fa; stroke: #14162b; stroke-width: 2.5; }
+.cs-soldier__cap { fill: var(--cs-foe); stroke: #14162b; stroke-width: 2; stroke-linejoin: round; filter: brightness(0.82); }
+.cs-soldier__feather { fill: #f4f1fa; stroke: #14162b; stroke-width: 1.8; stroke-linejoin: round; }
+.cs-soldier__shield { fill: #f4f1fa; stroke: #14162b; stroke-width: 2.5; }
+.cs-soldier__stripe { stroke: var(--cs-foe); stroke-width: 5; stroke-linecap: round; }
+.cs-soldier__crack { fill: none; stroke: #14162b; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cs-soldier--heavy .cs-soldier__body { filter: brightness(0.88); }
+.cs-soldier__bob { animation: cs-march 520ms ease-in-out infinite; }
+.cs-marker__ring { fill: rgba(255, 209, 102, 0.16); stroke: #ffd166; stroke-width: 3; stroke-dasharray: 6 5; }
+.cs-marker__cross { stroke: #ffd166; stroke-width: 3; stroke-linecap: round; }
+.cs-aimline { stroke: rgba(255, 209, 102, 0.55); stroke-width: 2; stroke-dasharray: 3 8; stroke-linecap: round; }
+.cs-marker--wait { opacity: 0.45; }
+.cs-ball__shadow { fill: rgba(20, 22, 43, 0.3); }
+.cs-ball__body { fill: #3b3350; stroke: #14162b; stroke-width: 2; }
+.cs-ball__shine { fill: rgba(255, 255, 255, 0.55); }
+.cs-dust { fill: rgba(122, 108, 80, 0.2); stroke: #8a7d5e; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: cs-dust 900ms ease-out forwards; }
+.cs-dust--still { animation: none; opacity: 0.35; }
+.cs-wall__flash { fill: var(--cs-foe); opacity: 0; animation: cs-flash 420ms ease-out; pointer-events: none; }
+.cs-own, .cs-foe { font-family: var(--wg-font-display); font-size: 22px; font-weight: 800; paint-order: stroke; stroke: #14162b; stroke-width: 5; stroke-linejoin: round; }
+.cs-own { fill: var(--cs-own); }
+.cs-foe { fill: var(--cs-foe); }
+.cs-cap { font-family: var(--wg-font-display); font-size: 9px; font-weight: 700; letter-spacing: 0.12em; fill: #f4f1fa; paint-order: stroke; stroke: #14162b; stroke-width: 3; }
+.cs-goal, .cs-clock { font-family: var(--wg-font-display); font-weight: 700; fill: #ffd166; paint-order: stroke; stroke: #14162b; stroke-width: 4; letter-spacing: 0.04em; }
+.cs-goal { font-size: 11px; }
+.cs-clock { font-size: 13px; fill: #f4f1fa; }
+.cs-foot { font-family: var(--wg-font-display); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; fill: #f4f1fa; paint-order: stroke; stroke: #14162b; stroke-width: 4; }
+.cs--won .cs-foot { fill: #ffd166; }
+.duo-reduced .cs-soldier__bob, .duo-reduced .cs-recoil, .duo-reduced .cs-dust, .duo-reduced .cs-wall__flash { animation: none; }
+@keyframes cs-march { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes cs-kick { 0% { transform: translateY(0); } 30% { transform: translateY(7px); } 100% { transform: translateY(0); } }
+@keyframes cs-dust { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(1.1); opacity: 0; } }
+@keyframes cs-flash { 0% { opacity: 0.55; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .cs-soldier__bob, .cs-recoil, .cs-dust, .cs-wall__flash { animation: none; }
+}
+
+/* Snow Fight: pale winter sky, white and ice-blue hills, woolly-hatted throwers in the seat colours. */
+.sf { position: absolute; inset: 0; overflow: hidden; --sf-own: var(--duo-red, #ff6b57); --sf-rival: var(--duo-blue, #4f9dff); }
+.sf--p2 { --sf-own: var(--duo-blue, #4f9dff); --sf-rival: var(--duo-red, #ff6b57); }
+.sf__stage { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.sf-tone--own { --sf-tone: var(--sf-own); }
+.sf-tone--rival { --sf-tone: var(--sf-rival); }
+.sf-cloud { fill: #ffffff; opacity: 0.85; }
+.sf-cloud--drift { animation: sf-drift 14s ease-in-out infinite alternate; }
+.sf-hills--far { fill: #b3d3ea; }
+.sf-hills--near { fill: #dcedf8; }
+.sf-snow__fill { fill: #ffffff; }
+.sf-snow__edge { fill: none; stroke: #9cc6e0; stroke-width: 0.8; stroke-linejoin: round; stroke-linecap: round; }
+.sf-snow__shade { fill: rgba(150, 190, 215, 0.35); }
+.sf-mark__dent { fill: #bcd9ea; }
+.sf-mark__rim { fill: #ffffff; }
+.sf-mark--own .sf-mark__dent { fill: #c4dcf0; }
+.sf-thrower__shadow { fill: rgba(80, 120, 150, 0.3); }
+.sf-thrower__coat { fill: var(--sf-tone); stroke: #14162b; stroke-width: 0.5; }
+.sf-thrower__scarf { fill: #fff3d6; stroke: #14162b; stroke-width: 0.4; }
+.sf-thrower__tail { fill: #fff3d6; stroke: #14162b; stroke-width: 0.4; stroke-linejoin: round; }
+.sf-thrower__body { transform-box: fill-box; transform-origin: 50% 100%; }
+.sf-thrower__body--hit { animation: sf-wobble 480ms ease-out; }
+.sf-thrower--down .sf-thrower__coat { filter: brightness(0.8); }
+.sf-face__skin { fill: #fde8d7; stroke: #14162b; stroke-width: 0.4; }
+.sf-face__hat { fill: var(--sf-tone); stroke: #14162b; stroke-width: 0.4; filter: brightness(0.85); }
+.sf-face__brim { fill: #ffffff; stroke: #14162b; stroke-width: 0.35; }
+.sf-face__bobble { fill: #ffffff; stroke: #14162b; stroke-width: 0.35; }
+.sf-face__eye { fill: #14162b; }
+.sf-ring__track { fill: none; stroke: rgba(20, 22, 43, 0.12); stroke-width: 0.9; stroke-dasharray: 1 1.3; }
+.sf-ring__arc { fill: none; stroke: #8da6b8; stroke-width: 1.2; stroke-linecap: round; opacity: 0.5; }
+.sf-ring--live .sf-ring__track { stroke: rgba(20, 22, 43, 0.35); }
+.sf-ring--live .sf-ring__arc { stroke: var(--sf-own); opacity: 1; }
+.sf-ring--full .sf-ring__arc { stroke: #ffd166; }
+.sf-sling line { stroke: #14162b; stroke-width: 0.4; stroke-dasharray: 0.8 0.8; }
+.sf-sling circle { fill: #ffffff; stroke: #14162b; stroke-width: 0.5; }
+.sf-dot { fill: #14162b; }
+.sf-trail { fill: none; stroke: rgba(255, 255, 255, 0.9); stroke-width: 0.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 0.4px #7aa3be); }
+.sf-ball { fill: #ffffff; stroke: #7aa3be; stroke-width: 0.5; }
+.sf-flake { fill: #ffffff; stroke: #9cc3dc; stroke-width: 0.25; animation: sf-burst 560ms ease-out forwards; }
+.sf-flurry--big .sf-flake { animation-duration: 760ms; }
+.sf-flurry--still .sf-flake { animation: none; transform: rotate(var(--sf-a)) translateX(2.8px); opacity: 0.75; }
+.sf-readout { font-family: var(--wg-font-display); font-size: 3.4px; font-weight: 800; fill: #14162b; paint-order: stroke; stroke: #ffffff; stroke-width: 0.9; stroke-linejoin: round; }
+.sf-bank path { fill: #e4f2fa; stroke: #b4d6ea; stroke-width: 0.6; }
+.sf-hp__track { fill: rgba(20, 22, 43, 0.55); stroke: #14162b; stroke-width: 0.5; }
+.sf-hp__fill { fill: var(--sf-tone); }
+.sf-hp__num { font-family: var(--wg-font-display); font-size: 4.4px; font-weight: 800; fill: #f4f1fa; paint-order: stroke; stroke: #14162b; stroke-width: 0.8; stroke-linejoin: round; }
+.sf-hp__badge { fill: #e9f5fb; stroke: #14162b; stroke-width: 0.6; }
+.sf-throwno { font-family: var(--wg-font-display); font-size: 3.1px; font-weight: 700; letter-spacing: 0.1px; fill: #f4f1fa; paint-order: stroke; stroke: #14162b; stroke-width: 0.7; }
+.sf-timer__track { fill: rgba(20, 22, 43, 0.55); }
+.sf-timer__fill { fill: #ffd166; }
+.sf-foot { font-family: var(--wg-font-display); font-size: 4.4px; font-weight: 800; letter-spacing: 0.1px; fill: #14162b; }
+.sf--live .sf-foot { fill: #14162b; }
+.sf--won .sf-foot { fill: #8a5a00; }
+.duo-reduced .sf-cloud--drift, .duo-reduced .sf-thrower__body--hit, .duo-reduced .sf-flake { animation: none; }
+@keyframes sf-drift { from { transform: translate(-3px, 0); } to { transform: translate(3px, 0); } }
+@keyframes sf-wobble { 0% { transform: rotate(0); } 20% { transform: rotate(-14deg); } 50% { transform: rotate(9deg); } 80% { transform: rotate(-4deg); } 100% { transform: rotate(0); } }
+@keyframes sf-burst { from { transform: rotate(var(--sf-a)) translateX(0); opacity: 1; } to { transform: rotate(var(--sf-a)) translateX(5px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .sf-cloud--drift, .sf-thrower__body--hit, .sf-flake { animation: none; }
+}
+ html,body{margin:0;height:100%;background:#14162b}</style><body><div id=app class=duo-app><div class="duo-app" data-reduced-motion="false"><section class="duo-match" data-screen="play" data-testid="match" data-phase="playing" data-round="1" data-mode="friend"><div class="duo-split" data-testid="split-screen"><div class="duo-split__surface"><div class="duo-seat duo-seat--p2" data-seat="p2" data-testid="seat-p2"><div class="duo-zone" data-seat="p2" data-testid="zone-p2" data-pointers="0" data-downs="0"><div class="duo-face duo-face--p2"><div class="sf sf--p2 sf--open" data-testid="snow-p2" data-state="open" data-stage="flight" data-turn="p1" data-your-turn="false" data-throw="0" data-pulling="false" data-reduced="false"><svg class="sf__stage" width="390" height="380" viewBox="0 0 100 96" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Snow arena, you have 100 health and the rival has 100"><g class="sf-backdrop"><defs><linearGradient id="sf-sky-p2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#78b8e4"></stop><stop offset="1" stop-color="#d3eaf7"></stop></linearGradient></defs><rect x="-12" y="0" width="124" height="96" fill="url(#sf-sky-p2)"></rect><g class="sf-cloud sf-cloud--drift" transform="translate(18 24) scale(1)"><ellipse cx="0" cy="0" rx="8" ry="2.6"></ellipse><circle cx="-2.5" cy="-1.6" r="2.8"></circle><circle cx="2.4" cy="-2" r="3.3"></circle></g><g class="sf-cloud sf-cloud--drift" transform="translate(62 30) scale(0.8)"><ellipse cx="0" cy="0" rx="8" ry="2.6"></ellipse><circle cx="-2.5" cy="-1.6" r="2.8"></circle><circle cx="2.4" cy="-2" r="3.3"></circle></g><g class="sf-cloud sf-cloud--drift" transform="translate(86 23) scale(0.6)"><ellipse cx="0" cy="0" rx="8" ry="2.6"></ellipse><circle cx="-2.5" cy="-1.6" r="2.8"></circle><circle cx="2.4" cy="-2" r="3.3"></circle></g><path class="sf-hills sf-hills--far" d="M-12,96 L-12,42.32 L-10,43.04 L-8,43.86 L-6,44.73 L-4,45.62 L-2,46.48 L0,47.26 L2,47.93 L4,48.46 L6,48.82 L8,48.99 L10,48.96 L12,48.74 L14,48.34 L16,47.77 L18,47.06 L20,46.26 L22,45.39 L24,44.50 L26,43.64 L28,42.84 L30,42.15 L32,41.60 L34,41.22 L36,41.03 L38,41.02 L40,41.22 L42,41.60 L44,42.15 L46,42.83 L48,43.63 L50,44.49 L52,45.38 L54,46.25 L56,47.05 L58,47.76 L60,48.33 L62,48.74 L64,48.96 L66,48.99 L68,48.82 L70,48.46 L72,47.94 L74,47.27 L76,46.48 L78,45.63 L80,44.74 L82,43.87 L84,43.05 L86,42.33 L88,41.74 L90,41.31 L92,41.06 L94,41.00 L96,41.15 L98,41.48 L100,41.98 L102,42.63 L104,43.40 L106,44.25 L108,45.13 L110,46.01 L112,46.84 L112,96 Z"></path><path class="sf-hills sf-hills--near" d="M-12,96 L-12,55.30 L-10,56.26 L-8,57.08 L-6,57.67 L-4,57.97 L-2,57.94 L0,57.59 L2,56.95 L4,56.10 L6,55.12 L8,54.14 L10,53.24 L12,52.55 L14,52.12 L16,52.00 L18,52.22 L20,52.75 L22,53.52 L24,54.45 L26,55.45 L28,56.39 L30,57.19 L32,57.74 L34,57.99 L36,57.91 L38,57.51 L40,56.83 L42,55.96 L44,54.97 L46,53.99 L48,53.12 L50,52.46 L52,52.08 L54,52.02 L56,52.28 L58,52.85 L60,53.65 L62,54.60 L64,55.60 L66,56.53 L68,57.29 L70,57.80 L72,58.00 L74,57.87 L76,57.42 L78,56.71 L80,55.81 L82,54.82 L84,53.85 L86,53.01 L88,52.38 L90,52.05 L92,52.04 L94,52.35 L96,52.96 L98,53.79 L100,54.75 L102,55.74 L104,56.65 L106,57.38 L108,57.85 L110,58.00 L112,57.82 L112,96 Z"></path></g><g class="sf-snow" data-testid="snow"><path class="sf-snow__fill" d="M-12,100 L-12,63.11 L-10,63.11 L-8,63.11 L-6,63.11 L-4,63.11 L-2,63.11 L0,63.11 L2,63.11 L4,63.11 L6,63.11 L8,63.11 L10,63.11 L12,63.11 L14,63.09 L16,63.07 L18,63.04 L20,63.00 L22,62.95 L24,62.89 L26,62.83 L28,62.77 L30,62.69 L32,62.62 L34,62.53 L36,62.45 L38,62.36 L40,62.27 L42,62.16 L44,61.29 L46,59.31 L48,56.51 L50,53.30 L52,50.16 L54,47.55 L56,45.84 L58,45.30 L60,45.98 L62,47.77 L64,50.38 L66,53.40 L68,56.36 L70,58.80 L72,60.33 L74,60.72 L76,60.66 L78,60.60 L80,60.56 L82,60.52 L84,60.48 L86,60.46 L88,60.45 L90,60.44 L92,60.44 L94,60.44 L96,60.44 L98,60.44 L100,60.44 L102,60.44 L104,60.44 L106,60.44 L108,60.44 L110,60.44 L112,60.44 L112,100 Z"></path><path class="sf-snow__edge" d="M-12,63.11 L-10,63.11 L-8,63.11 L-6,63.11 L-4,63.11 L-2,63.11 L0,63.11 L2,63.11 L4,63.11 L6,63.11 L8,63.11 L10,63.11 L12,63.11 L14,63.09 L16,63.07 L18,63.04 L20,63.00 L22,62.95 L24,62.89 L26,62.83 L28,62.77 L30,62.69 L32,62.62 L34,62.53 L36,62.45 L38,62.36 L40,62.27 L42,62.16 L44,61.29 L46,59.31 L48,56.51 L50,53.30 L52,50.16 L54,47.55 L56,45.84 L58,45.30 L60,45.98 L62,47.77 L64,50.38 L66,53.40 L68,56.36 L70,58.80 L72,60.33 L74,60.72 L76,60.66 L78,60.60 L80,60.56 L82,60.52 L84,60.48 L86,60.46 L88,60.45 L90,60.44 L92,60.44 L94,60.44 L96,60.44 L98,60.44 L100,60.44 L102,60.44 L104,60.44 L106,60.44 L108,60.44 L110,60.44 L112,60.44"></path><ellipse class="sf-snow__shade" cx="57.72895576059818" cy="66.11118513345718" rx="12.8" ry="1.1"></ellipse></g><g class="sf-thrower sf-tone--own" data-testid="thrower-own" data-down="false" transform="translate(10 63.111185133457184) scale(1 1)"><ellipse class="sf-thrower__shadow" cx="0" cy="0.2" rx="4.8" ry="1.1"></ellipse><g class="sf-thrower__body"><circle class="sf-thrower__coat" cx="0" cy="-3.6" r="3.9"></circle><path class="sf-thrower__tail" d="M -2.6 -6.2 L -5.2 -4.2 L -3.2 -3.4 Z"></path><ellipse class="sf-thrower__scarf" cx="0" cy="-6.9" rx="3.3" ry="1.1"></ellipse><g class="sf-face" transform="translate(0 -9.4)"><circle class="sf-face__skin" r="2.9"></circle><path class="sf-face__hat" d="M -2.9 -0.29 A 2.9 2.9 0 0 1 2.9 -0.29 Z"></path><rect class="sf-face__brim" x="-3.045" y="-0.87" width="6.09" height="1.16" rx="0.58"></rect><circle class="sf-face__bobble" cy="-3.19" r="0.87"></circle><circle class="sf-face__eye" cx="-1.1019999999999999" cy="0.87" r="0.348"></circle><circle class="sf-face__eye" cx="1.1019999999999999" cy="0.87" r="0.348"></circle></g></g></g><g class="sf-thrower sf-tone--rival" data-testid="thrower-rival" data-down="false" transform="translate(90 60.44090615399182) scale(-1 1)"><ellipse class="sf-thrower__shadow" cx="0" cy="0.2" rx="4.8" ry="1.1"></ellipse><g class="sf-thrower__body"><circle class="sf-thrower__coat" cx="0" cy="-3.6" r="3.9"></circle><path class="sf-thrower__tail" d="M -2.6 -6.2 L -5.2 -4.2 L -3.2 -3.4 Z"></path><ellipse class="sf-thrower__scarf" cx="0" cy="-6.9" rx="3.3" ry="1.1"></ellipse><g class="sf-face" transform="translate(0 -9.4)"><circle class="sf-face__skin" r="2.9"></circle><path class="sf-face__hat" d="M -2.9 -0.29 A 2.9 2.9 0 0 1 2.9 -0.29 Z"></path><rect class="sf-face__brim" x="-3.045" y="-0.87" width="6.09" height="1.16" rx="0.58"></rect><circle class="sf-face__bobble" cy="-3.19" r="0.87"></circle><circle class="sf-face__eye" cx="-1.1019999999999999" cy="0.87" r="0.348"></circle><circle class="sf-face__eye" cx="1.1019999999999999" cy="0.87" r="0.348"></circle></g></g></g><g class="sf-ring" data-testid="pull-ring" data-power="0.00" transform="translate(10 58.111185133457184)"><circle class="sf-ring__track" r="8.5"></circle><circle class="sf-ring__arc" r="8.5" stroke-dasharray="0 53.40707511102649" transform="rotate(-90)"></circle></g><polyline class="sf-trail" data-testid="trail" points="83.3,44.0 82.8,43.5 82.3,43.1 81.8,42.7 81.3,42.3 80.8,42.0 80.3,41.6 79.7,41.2 79.2,40.9 78.7,40.6 78.2,40.2 77.7,39.9 77.2,39.6 76.7,39.3 76.2,39.1 75.6,38.8 75.1,38.5 74.6,38.3 74.1,38.1 73.6,37.8 73.1,37.6 72.6,37.4 72.1,37.2 71.5,37.1 71.0,36.9 70.5,36.8 70.0,36.6 69.5,36.5"></polyline><circle class="sf-ball" data-testid="ball" cx="69.48717948717953" cy="36.47509418817985" r="1.35"></circle><g class="sf-bank"><path d="M -12 96 L -12 84 Q 20 76 50 80 Q 80 76 112 84 L 112 96 Z"></path></g><g class="sf-hp sf-hp--own sf-tone--own" data-testid="snow-hp-p2" data-health="100"><rect class="sf-hp__track" x="8" y="2" width="33" height="7" rx="3.5"></rect><rect class="sf-hp__fill" x="8" y="2" width="33" height="7" rx="3.5"></rect><text class="sf-hp__num" x="24.5" y="7.4" text-anchor="middle">100</text><circle class="sf-hp__badge" cx="5" cy="5.5" r="5"></circle><g class="sf-face" transform="translate(5 5.8)"><circle class="sf-face__skin" r="3.3"></circle><path class="sf-face__hat" d="M -3.3 -0.33 A 3.3 3.3 0 0 1 3.3 -0.33 Z"></path><rect class="sf-face__brim" x="-3.465" y="-0.9899999999999999" width="6.93" height="1.32" rx="0.66"></rect><circle class="sf-face__bobble" cy="-3.63" r="0.9899999999999999"></circle><circle class="sf-face__eye" cx="-1.254" cy="0.9899999999999999" r="0.39599999999999996"></circle><circle class="sf-face__eye" cx="1.254" cy="0.9899999999999999" r="0.39599999999999996"></circle></g></g><g class="sf-hp sf-hp--rival sf-tone--rival" data-testid="snow-rival-hp-p2" data-health="100"><rect class="sf-hp__track" x="59" y="2" width="33" height="7" rx="3.5"></rect><rect class="sf-hp__fill" x="59" y="2" width="33" height="7" rx="3.5"></rect><text class="sf-hp__num" x="75.5" y="7.4" text-anchor="middle">100</text><circle class="sf-hp__badge" cx="95" cy="5.5" r="5"></circle><g class="sf-face" transform="translate(95 5.8)"><circle class="sf-face__skin" r="3.3"></circle><path class="sf-face__hat" d="M -3.3 -0.33 A 3.3 3.3 0 0 1 3.3 -0.33 Z"></path><rect class="sf-face__brim" x="-3.465" y="-0.9899999999999999" width="6.93" height="1.32" rx="0.66"></rect><circle class="sf-face__bobble" cy="-3.63" r="0.9899999999999999"></circle><circle class="sf-face__eye" cx="-1.254" cy="0.9899999999999999" r="0.39599999999999996"></circle><circle class="sf-face__eye" cx="1.254" cy="0.9899999999999999" r="0.39599999999999996"></circle></g></g><text class="sf-throwno" x="50" y="5.2" text-anchor="middle" data-testid="snow-throw-p2">Throw 1 of 28</text><text class="sf-foot" x="50" y="90" text-anchor="middle" data-testid="snow-label-p2">Incoming</text></svg></div></div></div><div class="duo-seat__overlay duo-face duo-face--p2"></div></div><div class="duo-strip" data-testid="center-strip"><div class="duo-badge duo-badge--p1" data-testid="score-p1" data-score="0"><span class="duo-badge__dot" aria-hidden="true"></span><span class="duo-badge__name">Red</span><span class="duo-badge__points">0</span></div><button type="button" class="duo-exit" data-testid="exit-tab" data-holding="false" aria-label="Hold to exit the match" style="--duo-hold-ms: 700ms;"><span class="duo-exit__ring" aria-hidden="true"></span><span class="duo-exit__label">Hold: exit</span></button><div class="duo-badge duo-badge--p2" data-testid="score-p2" data-score="0"><span class="duo-badge__dot" aria-hidden="true"></span><span class="duo-badge__name">Blue</span><span class="duo-badge__points">0</span></div></div><div class="duo-seat duo-seat--p1" data-seat="p1" data-testid="seat-p1"><div class="duo-zone" data-seat="p1" data-testid="zone-p1" data-pointers="0" data-downs="1"><div class="duo-face duo-face--p1"><div class="sf sf--p1 sf--open" data-testid="snow-p1" data-state="open" data-stage="flight" data-turn="p1" data-your-turn="true" data-throw="0" data-pulling="false" data-reduced="false"><svg class="sf__stage" width="390" height="380" viewBox="0 0 100 96" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Snow arena, you have 100 health and the rival has 100"><g class="sf-backdrop"><defs><linearGradient id="sf-sky-p1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#78b8e4"></stop><stop offset="1" stop-color="#d3eaf7"></stop></linearGradient></defs><rect x="-12" y="0" width="124" height="96" fill="url(#sf-sky-p1)"></rect><g class="sf-cloud sf-cloud--drift" transform="translate(18 24) scale(1)"><ellipse cx="0" cy="0" rx="8" ry="2.6"></ellipse><circle cx="-2.5" cy="-1.6" r="2.8"></circle><circle cx="2.4" cy="-2" r="3.3"></circle></g><g class="sf-cloud sf-cloud--drift" transform="translate(62 30) scale(0.8)"><ellipse cx="0" cy="0" rx="8" ry="2.6"></ellipse><circle cx="-2.5" cy="-1.6" r="2.8"></circle><circle cx="2.4" cy="-2" r="3.3"></circle></g><g class="sf-cloud sf-cloud--drift" transform="translate(86 23) scale(0.6)"><ellipse cx="0" cy="0" rx="8" ry="2.6"></ellipse><circle cx="-2.5" cy="-1.6" r="2.8"></circle><circle cx="2.4" cy="-2" r="3.3"></circle></g><path class="sf-hills sf-hills--far" d="M-12,96 L-12,42.32 L-10,43.04 L-8,43.86 L-6,44.73 L-4,45.62 L-2,46.48 L0,47.26 L2,47.93 L4,48.46 L6,48.82 L8,48.99 L10,48.96 L12,48.74 L14,48.34 L16,47.77 L18,47.06 L20,46.26 L22,45.39 L24,44.50 L26,43.64 L28,42.84 L30,42.15 L32,41.60 L34,41.22 L36,41.03 L38,41.02 L40,41.22 L42,41.60 L44,42.15 L46,42.83 L48,43.63 L50,44.49 L52,45.38 L54,46.25 L56,47.05 L58,47.76 L60,48.33 L62,48.74 L64,48.96 L66,48.99 L68,48.82 L70,48.46 L72,47.94 L74,47.27 L76,46.48 L78,45.63 L80,44.74 L82,43.87 L84,43.05 L86,42.33 L88,41.74 L90,41.31 L92,41.06 L94,41.00 L96,41.15 L98,41.48 L100,41.98 L102,42.63 L104,43.40 L106,44.25 L108,45.13 L110,46.01 L112,46.84 L112,96 Z"></path><path class="sf-hills sf-hills--near" d="M-12,96 L-12,55.30 L-10,56.26 L-8,57.08 L-6,57.67 L-4,57.97 L-2,57.94 L0,57.59 L2,56.95 L4,56.10 L6,55.12 L8,54.14 L10,53.24 L12,52.55 L14,52.12 L16,52.00 L18,52.22 L20,52.75 L22,53.52 L24,54.45 L26,55.45 L28,56.39 L30,57.19 L32,57.74 L34,57.99 L36,57.91 L38,57.51 L40,56.83 L42,55.96 L44,54.97 L46,53.99 L48,53.12 L50,52.46 L52,52.08 L54,52.02 L56,52.28 L58,52.85 L60,53.65 L62,54.60 L64,55.60 L66,56.53 L68,57.29 L70,57.80 L72,58.00 L74,57.87 L76,57.42 L78,56.71 L80,55.81 L82,54.82 L84,53.85 L86,53.01 L88,52.38 L90,52.05 L92,52.04 L94,52.35 L96,52.96 L98,53.79 L100,54.75 L102,55.74 L104,56.65 L106,57.38 L108,57.85 L110,58.00 L112,57.82 L112,96 Z"></path></g><g class="sf-snow" data-testid="snow"><path class="sf-snow__fill" d="M-12,100 L-12,60.44 L-10,60.44 L-8,60.44 L-6,60.44 L-4,60.44 L-2,60.44 L0,60.44 L2,60.44 L4,60.44 L6,60.44 L8,60.44 L10,60.44 L12,60.45 L14,60.46 L16,60.48 L18,60.52 L20,60.56 L22,60.60 L24,60.66 L26,60.72 L28,60.33 L30,58.80 L32,56.36 L34,53.40 L36,50.38 L38,47.77 L40,45.98 L42,45.30 L44,45.84 L46,47.55 L48,50.16 L50,53.30 L52,56.51 L54,59.31 L56,61.29 L58,62.16 L60,62.27 L62,62.36 L64,62.45 L66,62.53 L68,62.62 L70,62.69 L72,62.77 L74,62.83 L76,62.89 L78,62.95 L80,63.00 L82,63.04 L84,63.07 L86,63.09 L88,63.11 L90,63.11 L92,63.11 L94,63.11 L96,63.11 L98,63.11 L100,63.11 L102,63.11 L104,63.11 L106,63.11 L108,63.11 L110,63.11 L112,63.11 L112,100 Z"></path><path class="sf-snow__edge" d="M-12,60.44 L-10,60.44 L-8,60.44 L-6,60.44 L-4,60.44 L-2,60.44 L0,60.44 L2,60.44 L4,60.44 L6,60.44 L8,60.44 L10,60.44 L12,60.45 L14,60.46 L16,60.48 L18,60.52 L20,60.56 L22,60.60 L24,60.66 L26,60.72 L28,60.33 L30,58.80 L32,56.36 L34,53.40 L36,50.38 L38,47.77 L40,45.98 L42,45.30 L44,45.84 L46,47.55 L48,50.16 L50,53.30 L52,56.51 L54,59.31 L56,61.29 L58,62.16 L60,62.27 L62,62.36 L64,62.45 L66,62.53 L68,62.62 L70,62.69 L72,62.77 L74,62.83 L76,62.89 L78,62.95 L80,63.00 L82,63.04 L84,63.07 L86,63.09 L88,63.11 L90,63.11 L92,63.11 L94,63.11 L96,63.11 L98,63.11 L100,63.11 L102,63.11 L104,63.11 L106,63.11 L108,63.11 L110,63.11 L112,63.11"></path><ellipse class="sf-snow__shade" cx="42.27104423940182" cy="63.44090615399182" rx="12.8" ry="1.1"></ellipse></g><g class="sf-thrower sf-tone--own" data-testid="thrower-own" data-down="false" transform="translate(10 60.44090615399182) scale(1 1)"><ellipse class="sf-thrower__shadow" cx="0" cy="0.2" rx="4.8" ry="1.1"></ellipse><g class="sf-thrower__body"><circle class="sf-thrower__coat" cx="0" cy="-3.6" r="3.9"></circle><path class="sf-thrower__tail" d="M -2.6 -6.2 L -5.2 -4.2 L -3.2 -3.4 Z"></path><ellipse class="sf-thrower__scarf" cx="0" cy="-6.9" rx="3.3" ry="1.1"></ellipse><g class="sf-face" transform="translate(0 -9.4)"><circle class="sf-face__skin" r="2.9"></circle><path class="sf-face__hat" d="M -2.9 -0.29 A 2.9 2.9 0 0 1 2.9 -0.29 Z"></path><rect class="sf-face__brim" x="-3.045" y="-0.87" width="6.09" height="1.16" rx="0.58"></rect><circle class="sf-face__bobble" cy="-3.19" r="0.87"></circle><circle class="sf-face__eye" cx="-1.1019999999999999" cy="0.87" r="0.348"></circle><circle class="sf-face__eye" cx="1.1019999999999999" cy="0.87" r="0.348"></circle></g></g></g><g class="sf-thrower sf-tone--rival" data-testid="thrower-rival" data-down="false" transform="translate(90 63.111185133457184) scale(-1 1)"><ellipse class="sf-thrower__shadow" cx="0" cy="0.2" rx="4.8" ry="1.1"></ellipse><g class="sf-thrower__body"><circle class="sf-thrower__coat" cx="0" cy="-3.6" r="3.9"></circle><path class="sf-thrower__tail" d="M -2.6 -6.2 L -5.2 -4.2 L -3.2 -3.4 Z"></path><ellipse class="sf-thrower__scarf" cx="0" cy="-6.9" rx="3.3" ry="1.1"></ellipse><g class="sf-face" transform="translate(0 -9.4)"><circle class="sf-face__skin" r="2.9"></circle><path class="sf-face__hat" d="M -2.9 -0.29 A 2.9 2.9 0 0 1 2.9 -0.29 Z"></path><rect class="sf-face__brim" x="-3.045" y="-0.87" width="6.09" height="1.16" rx="0.58"></rect><circle class="sf-face__bobble" cy="-3.19" r="0.87"></circle><circle class="sf-face__eye" cx="-1.1019999999999999" cy="0.87" r="0.348"></circle><circle class="sf-face__eye" cx="1.1019999999999999" cy="0.87" r="0.348"></circle></g></g></g><g class="sf-ring" data-testid="pull-ring" data-power="0.00" transform="translate(10 55.44090615399182)"><circle class="sf-ring__track" r="8.5"></circle><circle class="sf-ring__arc" r="8.5" stroke-dasharray="0 53.40707511102649" transform="rotate(-90)"></circle></g><polyline class="sf-trail" data-testid="trail" points="16.7,44.0 17.2,43.5 17.7,43.1 18.2,42.7 18.7,42.3 19.2,42.0 19.7,41.6 20.3,41.2 20.8,40.9 21.3,40.6 21.8,40.2 22.3,39.9 22.8,39.6 23.3,39.3 23.8,39.1 24.4,38.8 24.9,38.5 25.4,38.3 25.9,38.1 26.4,37.8 26.9,37.6 27.4,37.4 27.9,37.2 28.5,37.1 29.0,36.9 29.5,36.8 30.0,36.6 30.5,36.5"></polyline><circle class="sf-ball" data-testid="ball" cx="30.51282051282046" cy="36.47509418817985" r="1.35"></circle><g class="sf-bank"><path d="M -12 96 L -12 84 Q 20 76 50 80 Q 80 76 112 84 L 112 96 Z"></path></g><g class="sf-hp sf-hp--own sf-tone--own" data-testid="snow-hp-p1" data-health="100"><rect class="sf-hp__track" x="8" y="2" width="33" height="7" rx="3.5"></rect><rect class="sf-hp__fill" x="8" y="2" width="33" height="7" rx="3.5"></rect><text class="sf-hp__num" x="24.5" y="7.4" text-anchor="middle">100</text><circle class="sf-hp__badge" cx="5" cy="5.5" r="5"></circle><g class="sf-face" transform="translate(5 5.8)"><circle class="sf-face__skin" r="3.3"></circle><path class="sf-face__hat" d="M -3.3 -0.33 A 3.3 3.3 0 0 1 3.3 -0.33 Z"></path><rect class="sf-face__brim" x="-3.465" y="-0.9899999999999999" width="6.93" height="1.32" rx="0.66"></rect><circle class="sf-face__bobble" cy="-3.63" r="0.9899999999999999"></circle><circle class="sf-face__eye" cx="-1.254" cy="0.9899999999999999" r="0.39599999999999996"></circle><circle class="sf-face__eye" cx="1.254" cy="0.9899999999999999" r="0.39599999999999996"></circle></g></g><g class="sf-hp sf-hp--rival sf-tone--rival" data-testid="snow-rival-hp-p1" data-health="100"><rect class="sf-hp__track" x="59" y="2" width="33" height="7" rx="3.5"></rect><rect class="sf-hp__fill" x="59" y="2" width="33" height="7" rx="3.5"></rect><text class="sf-hp__num" x="75.5" y="7.4" text-anchor="middle">100</text><circle class="sf-hp__badge" cx="95" cy="5.5" r="5"></circle><g class="sf-face" transform="translate(95 5.8)"><circle class="sf-face__skin" r="3.3"></circle><path class="sf-face__hat" d="M -3.3 -0.33 A 3.3 3.3 0 0 1 3.3 -0.33 Z"></path><rect class="sf-face__brim" x="-3.465" y="-0.9899999999999999" width="6.93" height="1.32" rx="0.66"></rect><circle class="sf-face__bobble" cy="-3.63" r="0.9899999999999999"></circle><circle class="sf-face__eye" cx="-1.254" cy="0.9899999999999999" r="0.39599999999999996"></circle><circle class="sf-face__eye" cx="1.254" cy="0.9899999999999999" r="0.39599999999999996"></circle></g></g><text class="sf-throwno" x="50" y="5.2" text-anchor="middle" data-testid="snow-throw-p1">Throw 1 of 28</text><text class="sf-foot" x="50" y="90" text-anchor="middle" data-testid="snow-label-p1">Snowball away</text></svg></div></div></div><div class="duo-seat__overlay duo-face duo-face--p1"></div></div></div><div class="duo-particles" aria-hidden="true"><canvas class="duo-particles__canvas" data-testid="particles"></canvas></div></div></section></div></div>

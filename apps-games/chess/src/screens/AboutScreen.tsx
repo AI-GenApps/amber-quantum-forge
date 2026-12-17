@@ -21,6 +21,9 @@ export function AboutScreen() {
         <p class="ch-muted" data-privacy="online">
           {t("about.privacyOnline")}
         </p>
+        <p class="ch-muted" data-privacy="opponents">
+          {t("about.opponents")}
+        </p>
       </Card>
       <Card title={t("about.fonts")}>
         <ul class="ch-list">

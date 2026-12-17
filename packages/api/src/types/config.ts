@@ -32,12 +32,19 @@ export interface SupportUrls {
   privacyUrl: string;
 }
 
+/** Where clients open the realtime relay socket. Derived from the server environment, never stored. */
+export interface MatchRelayConfig {
+  wsUrl: string;
+  protocol: string;
+}
+
 export interface AppMetadata {
   version_config?: VersionConfig;
   feature_flags?: FeatureFlags;
   maintenance_mode?: MaintenanceMode;
   store_urls?: StoreUrls;
   support_urls?: SupportUrls;
+  match_relay?: MatchRelayConfig;
 }
 
 export const CONFIG_KEYS = [

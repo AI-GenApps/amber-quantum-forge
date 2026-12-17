@@ -1,0 +1,60 @@
+name: Deploy Cloudflare games
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/deploy-cloudflare-games.yml"
+      - "scripts/games/cloudflare*.ts"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-games-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: '1.4.3'
+      - name: Install dependencies and Wrangler
+        run: |
+          bun install --frozen-lockfile
+          bun add --global wrangler@4.111.0
+          bun pm bin --global >> "$GITHUB_PATH"
+      - name: Test tooling and build browser games
+        # Public client config (same repo variables as game-apk.yml), so the web builds get
+        # sign-in, cloud save and daily leaderboards. Games without online code ignore them.
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
+        run: |
+          bun test scripts/games/cloudflare.test.ts
+          bun run games:cloudflare build
+      - name: Validate all Worker configurations
+        run: bun run games:cloudflare dry-run
+      - name: Publish static assets and verify live bundles
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing Cloudflare deployment credentials"; exit 1; }
+          bun run games:cloudflare deploy

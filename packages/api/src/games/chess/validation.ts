@@ -76,6 +76,23 @@ export const parseMoveInput = (body: Record<string, unknown>): MoveInput => {
   return { clientMoveId, uci, expectedSeq, thinkMs };
 };
 
+/**
+ * The key that makes a retried ticket or room create return the first result: the
+ * `Idempotency-Key` header, else `idempotencyKey` in the body, else none. 8-64 letters, digits,
+ * dashes or underscores (a UUID fits).
+ */
+export const parseIdempotencyKey = (
+  header: string | undefined,
+  body: Record<string, unknown>,
+): string | null => {
+  const raw = header ?? body.idempotencyKey;
+  if (raw === undefined || raw === null) return null;
+  if (typeof raw !== "string" || !/^[\w-]{8,64}$/.test(raw)) {
+    throw invalid("Idempotency-Key must be 8-64 letters, digits, dashes or underscores");
+  }
+  return raw;
+};
+
 export const parseChatPhrase = (body: Record<string, unknown>): ChessChatPhrase => {
   const phrase = body.phrase;
   if (typeof phrase === "string" && (CHAT_PHRASES as readonly string[]).includes(phrase)) {

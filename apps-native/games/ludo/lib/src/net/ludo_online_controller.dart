@@ -21,7 +21,6 @@ import 'package:platform_core/platform_core.dart' show Clock, SystemClock;
 import '../telemetry/ludo_telemetry.dart';
 import 'ludo_active_match_models.dart';
 import 'ludo_auth_controller.dart';
-import 'ludo_engine_state_codec.dart' show ludoSubjectIsBot;
 import 'ludo_gateway.dart';
 import 'ludo_http.dart' show LudoTransportException;
 import 'ludo_match_models.dart' as ludo_wire;
@@ -205,10 +204,14 @@ final class LudoOnlineController {
   ///
   /// [coinTier] `null` (the default) creates a free room; a tier stakes
   /// that table's entry fee server-side.
+  ///
+  /// [profileName] is the player's own profile name; the server shows it to
+  /// the friend in the room (private rooms only, where no bot can sit).
   Future<LudoCreatedRoom> createRoom({
     required ludo_wire.LudoMode mode,
     required int seatTarget,
     LudoCoinTier? coinTier,
+    String? profileName,
   }) async {
     final token = await _gameToken();
     final result = await gateway.createRoom(
@@ -217,6 +220,7 @@ final class LudoOnlineController {
       idempotencyKey: _newIdempotencyKey('room-create'),
       gameToken: token,
       coinTier: coinTier,
+      displayName: profileName,
     );
     telemetry.roomCreated(mode: mode.toWire(), seatTarget: seatTarget);
     return LudoCreatedRoom(
@@ -232,14 +236,18 @@ final class LudoOnlineController {
   /// returns the resulting match — always ready immediately (a room's
   /// underlying match is created on its first join and every join fills a
   /// seat, so `joinRoom` itself always returns a fresh `match_state`).
+  ///
+  /// [profileName] is the player's own profile name, shown to the room owner.
   Future<LudoOnlineMatchReadyResult> joinRoom({
     required String roomCode,
+    String? profileName,
   }) async {
     final token = await _gameToken();
     final result = await gateway.joinRoom(
       roomCode: roomCode,
       idempotencyKey: _newIdempotencyKey('room-join'),
       gameToken: token,
+      displayName: profileName,
     );
     telemetry.roomJoined(
       mode: result.room.mode.toWire(),
@@ -491,17 +499,11 @@ final class LudoOnlineController {
           }
           if (wait._cancelled) return;
           final matchState = ready.wireMatchState;
-          final botCount = matchState.players
-              .where((player) => ludoSubjectIsBot(player.subject))
-              .length;
           telemetry.matchmakingMatched(
             mode: mode.toWire(),
             seatCount: matchState.players.length,
             searchDuration: clock.now().difference(startedAt),
           );
-          if (botCount > 0) {
-            telemetry.botFillTriggered(mode: mode.toWire(), botCount: botCount);
-          }
           _logMatched(ready, startedAt);
           wait._complete(ready);
           return;
@@ -590,7 +592,15 @@ final class LudoOnlineController {
     return ready;
   }
 
+  /// The caller's own seat. Prefers the server's `your_seat`; falls back to
+  /// the own-seat `subject` (a server that predates the field, and the one
+  /// release in which both are sent).
   int _seatForSubject(ludo_wire.LudoMatchState wireMatchState) {
+    final yourSeat = wireMatchState.yourSeat;
+    if (yourSeat != null &&
+        wireMatchState.players.any((player) => player.seat == yourSeat)) {
+      return yourSeat;
+    }
     final subject = _subject;
     for (final player in wireMatchState.players) {
       if (player.subject == subject) return player.seat;

@@ -39,7 +39,7 @@ export interface ThemeGameColors {
 }
 
 /** Gradient and glow of the code-drawn backdrop scenes. */
-export interface BackdropTint {
+interface BackdropTint {
   readonly top: string;
   readonly bottom: string;
   readonly accent: string;

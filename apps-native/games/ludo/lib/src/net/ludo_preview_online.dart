@@ -689,7 +689,7 @@ final class PreviewLudoTransport implements LudoHttpTransport {
             'subject': seat == 0
                 ? 'preview-guest'
                 : (match.botFilled && seat == match.seatTarget - 1)
-                ? 'bot:easy-$seat'
+                ? 'seat_preview_$seat'
                 : 'preview-opponent-$seat',
             'color': seatColors[seat],
             'tokens': [
@@ -705,6 +705,7 @@ final class PreviewLudoTransport implements LudoHttpTransport {
       'winner_order': const <Object?>[],
       'deadline_at': deadline,
       'updated_at': DateTime.now().toUtc().toIso8601String(),
+      'your_seat': 0,
     };
   }
 }

@@ -1,0 +1,6 @@
+ Test Files  2 passed (2)
+      Tests  32 passed (32)
+33-tic-tac-toe/index.ts                  lines 100% branches 100% funcs 100%
+33-tic-tac-toe/rules.ts                  lines 100% branches 96% funcs 100%
+33-tic-tac-toe/spec.ts                   lines 100% branches 100% funcs 100%
+FOLDER lines 100.00% 36/36

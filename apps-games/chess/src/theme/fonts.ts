@@ -15,7 +15,7 @@ const face = (
 });
 
 /** Every shipped face, grouped by family. A theme loads only the families its stacks name. */
-export const FACES_BY_FAMILY: Readonly<Record<string, readonly FontFaceSpec[]>> = {
+const FACES_BY_FAMILY: Readonly<Record<string, readonly FontFaceSpec[]>> = {
   Cinzel: [face("Cinzel", "cinzel", "Cinzel-Variable.woff2", "400 900")],
   Inter: [face("Inter", "inter", "Inter-Variable.woff2", "100 900")],
   "JetBrains Mono": [

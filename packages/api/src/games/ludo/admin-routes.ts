@@ -51,10 +51,10 @@ import type { MatchViewPublisher } from "./match-view-publisher";
 import type { LudoRouteDependencies } from "./routes-types";
 import { ludoMatchScope } from "./store";
 import { applyLazyTimeout } from "./sweep";
-import { toWireMatchState } from "./wire";
+import { toAdminWireMatchState } from "./wire";
 
-export const LUDO_DEBUG_GRANT_MAX_COINS = 1_000_000;
-export const LUDO_DEBUG_GRANT_MAX_DIAMONDS = 100_000;
+const LUDO_DEBUG_GRANT_MAX_COINS = 1_000_000;
+const LUDO_DEBUG_GRANT_MAX_DIAMONDS = 100_000;
 
 const MATCH_ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 const SUBJECT_PATTERN = /^[A-Za-z0-9:_.@-]{1,128}$/;
@@ -100,7 +100,7 @@ function rejectUnknownKeys(
   return unknown.length > 0 ? `Unknown field(s): ${unknown.join(", ")}` : null;
 }
 
-export function parseDiceRequest(body: Record<string, unknown>): Validated<number[]> {
+function parseDiceRequest(body: Record<string, unknown>): Validated<number[]> {
   const unknownKeys = rejectUnknownKeys(body, ["values"]);
   if (unknownKeys) return { ok: false, message: unknownKeys };
   const values = body.values;
@@ -121,7 +121,7 @@ export function parseDiceRequest(body: Record<string, unknown>): Validated<numbe
   return { ok: true, value: values as number[] };
 }
 
-export interface LudoGrantRequest {
+interface LudoGrantRequest {
   subject: string;
   coins: number;
   diamonds: number;
@@ -135,7 +135,7 @@ function parseGrantAmount(value: unknown, field: string, max: number): Validated
   return { ok: true, value };
 }
 
-export function parseGrantRequest(body: Record<string, unknown>): Validated<LudoGrantRequest> {
+function parseGrantRequest(body: Record<string, unknown>): Validated<LudoGrantRequest> {
   const unknownKeys = rejectUnknownKeys(body, ["subject", "coins", "diamonds"]);
   if (unknownKeys) return { ok: false, message: unknownKeys };
   const subject = body.subject;
@@ -327,7 +327,7 @@ export function registerLudoAdminRoutes(
         matchId,
         timedOutSeat: result.timedOutSeat,
       });
-      return c.json({ match_state: toWireMatchState(result.matchState) }, 200);
+      return c.json({ match_state: toAdminWireMatchState(result.matchState) }, 200);
     } catch (cause) {
       return errorResponse(c, asLudoError(cause));
     }
@@ -350,7 +350,7 @@ export function registerLudoAdminRoutes(
         ludoMatchScope(matchId),
       );
       logAdminAction("match_read", auth.uid, { environment: auth.environment, matchId });
-      return c.json({ match_state: toWireMatchState(matchState) }, 200);
+      return c.json({ match_state: toAdminWireMatchState(matchState) }, 200);
     } catch (cause) {
       return errorResponse(c, asLudoError(cause));
     }

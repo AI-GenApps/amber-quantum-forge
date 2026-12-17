@@ -1,0 +1,55 @@
+
+Running 24 tests using 1 worker
+
+RESULT 19-critter-stack friend: states=22 own-readings=18 inputs=34 passes=93 finished=true phase=match-end scores={"p1":1,"p2":2}
+  ✓   1 [chromium] › e2e/batch-09.spec.ts:119:3 › #19 Critter Stack plays vs Friend without errors (1.0m)
+RESULT 19-critter-stack bot: states=30 own-readings=24 inputs=19 passes=109 finished=true phase=match-end scores={"p1":1,"p2":2}
+  ✓   2 [chromium] › e2e/batch-09.spec.ts:119:3 › #19 Critter Stack plays vs Bot without errors (1.0m)
+RESULT 40-tank-duel friend: states=10 own-readings=9 inputs=18 passes=9 finished=true phase=match-end scores={"p1":0,"p2":0}
+  ✓   3 [chromium] › e2e/batch-09.spec.ts:119:3 › #40 Tank Duel plays vs Friend without errors (25.4s)
+RESULT 40-tank-duel bot: states=9 own-readings=8 inputs=8 passes=8 finished=true phase=match-end scores={"p1":0,"p2":2}
+  ✓   4 [chromium] › e2e/batch-09.spec.ts:119:3 › #40 Tank Duel plays vs Bot without errors (19.7s)
+RESULT 48-cop-and-robber friend: states=15 own-readings=14 inputs=30 passes=15 finished=true phase=match-end scores={"p1":0,"p2":0}
+  ✓   5 [chromium] › e2e/batch-09.spec.ts:119:3 › #48 Cop and Robber plays vs Friend without errors (21.9s)
+RESULT 48-cop-and-robber bot: states=29 own-readings=27 inputs=29 passes=29 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   6 [chromium] › e2e/batch-09.spec.ts:119:3 › #48 Cop and Robber plays vs Bot without errors (36.9s)
+RESULT 51-frog-flies friend: states=13 own-readings=12 inputs=24 passes=12 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   7 [chromium] › e2e/batch-09.spec.ts:119:3 › #51 Frog Flies plays vs Friend without errors (28.5s)
+RESULT 51-frog-flies bot: states=13 own-readings=12 inputs=12 passes=12 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓   8 [chromium] › e2e/batch-09.spec.ts:119:3 › #51 Frog Flies plays vs Bot without errors (24.5s)
+RESULT 52-beetle-ball friend: states=49 own-readings=39 inputs=96 passes=48 finished=false phase=playing scores={"p1":1,"p2":0}
+  ✓   9 [chromium] › e2e/batch-09.spec.ts:119:3 › #52 Beetle Ball plays vs Friend without errors (1.1m)
+RESULT 52-beetle-ball bot: states=16 own-readings=14 inputs=15 passes=15 finished=true phase=match-end scores={"p1":0,"p2":3}
+  ✓  10 [chromium] › e2e/batch-09.spec.ts:119:3 › #52 Beetle Ball plays vs Bot without errors (30.2s)
+RESULT 85-flow-hoops friend: states=125 own-readings=105 inputs=248 passes=124 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓  11 [chromium] › e2e/batch-09.spec.ts:119:3 › #85 Flow Hoops plays vs Friend without errors (57.0s)
+RESULT 85-flow-hoops bot: states=133 own-readings=123 inputs=132 passes=132 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  12 [chromium] › e2e/batch-09.spec.ts:119:3 › #85 Flow Hoops plays vs Bot without errors (46.6s)
+RESULT 99-wobble-stack friend: states=22 own-readings=18 inputs=34 passes=96 finished=true phase=match-end scores={"p1":2,"p2":1}
+  ✓  13 [chromium] › e2e/batch-09.spec.ts:119:3 › #99 Wobble Stack plays vs Friend without errors (1.0m)
+RESULT 99-wobble-stack bot: states=38 own-readings=35 inputs=20 passes=132 finished=false phase=playing scores={"p1":0,"p2":1}
+  ✓  14 [chromium] › e2e/batch-09.spec.ts:119:3 › #99 Wobble Stack plays vs Bot without errors (1.1m)
+RESULT 101-brick-rally friend: states=12 own-readings=11 inputs=22 passes=11 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓  15 [chromium] › e2e/batch-09.spec.ts:119:3 › #101 Brick Rally plays vs Friend without errors (14.9s)
+RESULT 101-brick-rally bot: states=65 own-readings=61 inputs=64 passes=64 finished=true phase=match-end scores={"p1":0,"p2":1}
+  ✓  16 [chromium] › e2e/batch-09.spec.ts:119:3 › #101 Brick Rally plays vs Bot without errors (1.0m)
+RESULT 102-table-tennis friend: states=35 own-readings=25 inputs=76 passes=38 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓  17 [chromium] › e2e/batch-09.spec.ts:119:3 › #102 Table Tennis plays vs Friend without errors (34.1s)
+RESULT 102-table-tennis bot: states=35 own-readings=32 inputs=44 passes=44 finished=true phase=match-end scores={"p1":1,"p2":0}
+  ✓  18 [chromium] › e2e/batch-09.spec.ts:119:3 › #102 Table Tennis plays vs Bot without errors (37.9s)
+RESULT 104-bumper-arena friend: states=28 own-readings=27 inputs=54 passes=27 finished=true phase=match-end scores={"p1":2,"p2":0}
+  ✓  19 [chromium] › e2e/batch-09.spec.ts:119:3 › #104 Bumper Arena plays vs Friend without errors (42.5s)
+RESULT 104-bumper-arena bot: states=47 own-readings=47 inputs=46 passes=46 finished=false phase=playing scores={"p1":1,"p2":0}
+  ✓  20 [chromium] › e2e/batch-09.spec.ts:119:3 › #104 Bumper Arena plays vs Bot without errors (1.1m)
+RESULT 111-beach-ball friend: states=18 own-readings=17 inputs=34 passes=17 finished=true phase=match-end scores={"p1":3,"p2":0}
+  ✓  21 [chromium] › e2e/batch-09.spec.ts:119:3 › #111 Beach Ball plays vs Friend without errors (34.5s)
+RESULT 111-beach-ball bot: states=18 own-readings=17 inputs=17 passes=17 finished=true phase=match-end scores={"p1":1,"p2":3}
+  ✓  22 [chromium] › e2e/batch-09.spec.ts:119:3 › #111 Beach Ball plays vs Bot without errors (40.2s)
+RESULT 40-tank-duel-two-sticks friend: states=9 own-readings=8 inputs=32 passes=8 finished=true phase=match-end scores={"p1":2,"p2":0}
+  ✓  23 [chromium] › e2e/batch-09.spec.ts:119:3 › #40 Tank Duel (two sticks) plays vs Friend without errors (18.9s)
+RESULT 40-tank-duel-two-sticks bot: states=22 own-readings=21 inputs=42 passes=21 finished=true phase=match-end scores={"p1":2,"p2":1}
+  ✓  24 [chromium] › e2e/batch-09.spec.ts:119:3 › #40 Tank Duel (two sticks) plays vs Bot without errors (37.9s)
+
+  Slow test file: [chromium] › e2e/batch-09.spec.ts (16.5m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  24 passed (16.5m)

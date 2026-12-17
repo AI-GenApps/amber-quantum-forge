@@ -1,6 +1,6 @@
 import type { Color } from "@web-games/chess-core";
 
-export type ScoreKind = "cp" | "mate";
+type ScoreKind = "cp" | "mate";
 
 /**
  * A UCI score. For `cp` the value is centipawns; for `mate` it is the number of
@@ -12,7 +12,7 @@ export interface Score {
 }
 
 /** Same slope the evaluation bar and win-rate charts use: 100 / (1 + exp(-k * cp)). */
-export const WIN_PERCENT_SLOPE = 0.00368208;
+const WIN_PERCENT_SLOPE = 0.00368208;
 
 const negate = (value: number): number => (value === 0 ? 0 : -value);
 

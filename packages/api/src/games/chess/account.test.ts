@@ -198,8 +198,8 @@ describe("DELETE /account", () => {
     expect(seen).toMatchObject({ status: "finished", result: "0-1", reason: "resign" });
     expect(seen.yourColor).toBe("black");
     expect(seen.white.nickname).toBe(DELETED_PLAYER_NICKNAME);
-    expect(seen.white.uid).not.toBe("alice");
-    expect(seen.white.uid.startsWith("deleted:")).toBe(true);
+    expect(seen.white).not.toHaveProperty("uid");
+    expect(JSON.stringify(seen)).not.toContain("deleted:");
     expect(seen.ratingChange.black).toBeGreaterThan(0);
     expect(seen.pgn).toContain(`[White "${DELETED_PLAYER_NICKNAME}"]`);
     expect(seen.pgn).toContain('[Black "Bob"]');
@@ -216,7 +216,8 @@ describe("DELETE /account", () => {
     expect(dump).not.toContain("alice");
     expect(dump).not.toContain("Alice");
     expect(events[0].payload.white).toMatchObject({ nickname: DELETED_PLAYER_NICKNAME });
-    expect(events.find((e) => e.type === "move").actorUid).toBe(seen.white.uid);
+    // Events no longer say who acted (uids leave the wire; see public-event.ts).
+    expect(events.find((e) => e.type === "move").actorUid).toBeNull();
 
     // Nothing in the store still names alice.
     expect(

@@ -19,6 +19,7 @@ export type LudoErrorCode =
   | "ludo_ticket_not_found"
   | "ludo_ticket_forbidden"
   | "ludo_ticket_not_cancellable"
+  | "ludo_ticket_conflict"
   | "ludo_room_not_found"
   | "ludo_room_expired"
   | "ludo_room_code_exhausted"
@@ -180,6 +181,35 @@ export class LudoTicketForbiddenError extends LudoCommandError {
 export class LudoTicketNotCancellableError extends LudoCommandError {
   constructor() {
     super(409, "ludo_ticket_not_cancellable", "The ticket is no longer searching");
+  }
+}
+
+/** Name of the partial unique index that allows one searching ticket per subject (migration 0018). */
+const SEARCHING_SUBJECT_INDEX = "ludo_matchmaking_tickets_searching_subject_unique";
+
+/** Whether `error` (or a cause) is a violation of that index. */
+export function isSearchingSubjectViolation(error: unknown): boolean {
+  for (let current: unknown = error, depth = 0; current && depth < 4; depth++) {
+    const { code, constraint_name, constraint } = current as Record<string, unknown>;
+    if (code === "23505" && (constraint_name ?? constraint) === SEARCHING_SUBJECT_INDEX) {
+      return true;
+    }
+    current = (current as { cause?: unknown }).cause;
+  }
+  return false;
+}
+
+/**
+ * A second `searching` ticket for the same subject was created at the same moment as another one
+ * (the database allows one per subject). The client retries or polls its existing ticket.
+ */
+export class LudoTicketConflictError extends LudoCommandError {
+  constructor() {
+    super(
+      409,
+      "ludo_ticket_conflict",
+      "The player already has a ticket searching; cancel it before searching again",
+    );
   }
 }
 

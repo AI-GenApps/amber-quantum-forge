@@ -1,0 +1,59 @@
+
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b01/apps-games/two-player-core
+      Coverage enabled with v8
+
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: metadata and setup > exports the id, kind and catalog metadata 2ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: metadata and setup > starts on the centre mark with both seats free to tap 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: pulling > moves the flag one notch toward the tapping seat 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: pulling > shows each seat the rope turned toward itself 1ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: pulling > does not change the state it was given 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: pulling > lets both seats tap in the same step, which cancels out 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: the 30 taps a second cap > drops a second tap from one seat in the same step and the next step 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: the 30 taps a second cap > refuses an apply that the rules would drop 1ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: winning > wins for seat 1 at a net lead of 12 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: winning > wins for seat 2 at a net lead of 12 even after the flag swung the other way 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: winning > is a net lead, not a tap count: 12 taps each is still level 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: winning > ignores taps once the pull is decided 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: illegal input > rejects no action 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: illegal input > rejects null 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: illegal input > rejects a bare string 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: illegal input > rejects a wrong type 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: illegal input > rejects an empty object 0ms
+ ✓ src/games/31-tug-of-war/rules.test.ts > 31 tug of war: illegal input > rejects an unknown seat 0ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > is exported on the core and never taps at step 0 2ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > level 1 only submits taps the rules accept 2ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > level 2 only submits taps the rules accept 2ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > level 3 only submits taps the rules accept 2ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > level 1 taps at about the scripted cadence (3 to 6 taps a second) 13ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > level 2 taps at about the scripted cadence (5 to 8 taps a second) 13ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > level 3 taps at about the scripted cadence (7 to 10 taps a second) 20ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > is faster at higher levels 2ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > keeps every gap within the jitter of the interval (hard has no pauses) 2ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > pauses now and then at the easy level 1ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > does nothing when the cap says wait, and after the pull is decided 0ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > starts a new schedule after reset 0ms
+ ✓ src/games/31-tug-of-war/bot.test.ts > 31 tug of war: bot > is deterministic for the same seed 7ms
+ ✓ src/games/31-tug-of-war/sim.test.ts > 31 tug of war: bot against bot > plays 50 matches at medium against medium with no error and no timeout 5433ms
+ ✓ src/games/31-tug-of-war/sim.test.ts > 31 tug of war: bot against bot > plays 50 matches of level 1 against level 1 3211ms
+ ✓ src/games/31-tug-of-war/sim.test.ts > 31 tug of war: bot against bot > plays 50 matches of level 2 against level 1 63ms
+ ✓ src/games/31-tug-of-war/sim.test.ts > 31 tug of war: bot against bot > plays 50 matches of level 3 against level 1 46ms
+ ✓ src/games/31-tug-of-war/sim.test.ts > 31 tug of war: bot against bot > lets the hard bot beat the easy bot nearly every match, from either seat 92ms
+ ✓ src/games/31-tug-of-war/sim.test.ts > 31 tug of war: bot against bot > replays the same match from the same seed 893ms
+ ✓ src/games/31-tug-of-war/sim.test.ts > 31 tug of war: a full match through the runner > is first to 3 pulls, ignores taps in the countdown and caps taps at 30 a second 1ms
+ ✓ src/games/31-tug-of-war/sim.test.ts > 31 tug of war: a full match through the runner > gives the same log for the same seed and inputs 5ms
+
+ Test Files  3 passed (3)
+      Tests  39 passed (39)
+   Start at  11:51:08
+   Duration  9.97s (tests 98%, import 1%, transform 1%)
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+No files with missing coverage.
+3 files fully covered.
+
+=============================== Coverage summary ===============================
+Statements   : 100% ( 56/56 )
+Branches     : 100% ( 31/31 )
+Functions    : 100% ( 17/17 )
+Lines        : 100% ( 49/49 )
+================================================================================

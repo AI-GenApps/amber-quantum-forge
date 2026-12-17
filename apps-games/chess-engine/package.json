@@ -6,7 +6,7 @@
   "description": "Shatranj Engine: an original UCI chess engine in TypeScript (CLI, Web Worker, library).",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
+      "types": "./dist/index.d.ts",
       "default": "./src/index.ts"
     },
     "./worker": {
@@ -18,7 +18,7 @@
   "scripts": {
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build": "vite build",
+    "build": "vite build && tsc -p tsconfig.build.json",
     "uci": "bun src/cli.ts",
     "bench": "bun scripts/bench.ts",
     "match": "bun scripts/match.ts"

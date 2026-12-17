@@ -39,7 +39,14 @@ export interface AccountLinker {
   currentEmails(): Promise<ProviderEmail[]>;
 }
 
-export type AccountAction = "link" | "addLogin" | "signIn" | "switch" | "signOut" | "delete";
+export type AccountAction =
+  | "link"
+  | "addLogin"
+  | "signIn"
+  | "switch"
+  | "signOut"
+  | "delete"
+  | "startFresh";
 
 export interface AccountState {
   /**
@@ -56,6 +63,11 @@ export interface AccountState {
   /** Emails of those logins, kept on this device only; empty if none. */
   readonly emails: readonly ProviderEmail[];
   readonly errorCode: string | null;
+  /**
+   * True after sign out or deletion, until the player starts again (`startFresh`, or signs in):
+   * the device keeps its progress but signs in nothing and uploads nothing. Persisted.
+   */
+  readonly paused: boolean;
 }
 
 export interface DeleteAccountOptions {
@@ -81,14 +93,24 @@ export interface AccountService {
   switchToSaved(): Promise<void>;
   keepGuest(): void;
   signOut(): Promise<void>;
-  /** Deletes the online profile (server, Firebase user) and returns to a fresh guest. */
+  /**
+   * Deletes the online profile (server, Firebase user). The device stays signed out and uploads
+   * nothing until the player calls `startFresh` or signs in.
+   */
   deleteAccount(options?: DeleteAccountOptions): Promise<void>;
+  /**
+   * After sign out or deletion: the player's choice to turn the cloud save on again. Signs in a
+   * new guest; this device's progress is then uploaded to it. Failure keeps the pause.
+   */
+  startFresh(): Promise<void>;
   dismissTaken(): void;
   dismissError(): void;
 }
 
 export interface AccountDeps {
   readonly gameId: string;
+  /** False without a backend: `startFresh` then does nothing. Default true. */
+  readonly configured?: boolean;
   readonly linker: AccountLinker | null;
   readonly auth: Auth;
   readonly api: Pick<ArcadeApi, "deleteAccount">;
@@ -103,4 +125,8 @@ export interface AccountDeps {
    * `wipeLocal` is set.
    */
   readonly onLeave?: (options: { readonly wipeLocal: boolean }) => Promise<void> | void;
+  /** Called when a new session belongs to another uid than the one before (sign in, switch, new guest). */
+  readonly onUidChanged?: () => Promise<void> | void;
+  /** Called after the player ended a pause on purpose (new guest or sign in): sync and queue may run. */
+  readonly onResumed?: () => void;
 }

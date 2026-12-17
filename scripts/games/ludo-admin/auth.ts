@@ -15,7 +15,7 @@ interface FirebaseTokens {
 }
 
 /** Anonymous Firebase sign-up (same call the app's `signInAnonymously` makes). */
-export async function firebaseSignUp(ctx: Ctx): Promise<FirebaseTokens> {
+async function firebaseSignUp(ctx: Ctx): Promise<FirebaseTokens> {
   const json = (await requestJson(
     ctx,
     `${IDENTITY_TOOLKIT}/accounts:signUp?key=${encodeURIComponent(ctx.apiKey())}`,
@@ -71,7 +71,7 @@ function valid(token: CachedToken | undefined, now: number): token is CachedToke
   return token !== undefined && token.expiresAt - MARGIN_MS > now;
 }
 
-export function newPlayerRecord(name: string, tokens: FirebaseTokens, now: number): StoredPlayer {
+function newPlayerRecord(name: string, tokens: FirebaseTokens, now: number): StoredPlayer {
   return {
     name,
     subject: tokens.uid,

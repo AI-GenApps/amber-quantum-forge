@@ -1,0 +1,21 @@
+atlas-arena frames 24 1536x1120 326KB
+atlas-meta frames 10 1536x510 149KB
+atlas total KB 475 OK
+src/art/files/atlas-meta.png 1536x510 alpha=true 149KB 
+src/art/files/key-art.webp 1600x1000 alpha=false 82KB 
+src/art/files/backdrop-w4.webp 1080x1920 alpha=false 20KB 
+src/art/files/backdrop-w3.webp 1080x1920 alpha=false 27KB 
+src/art/files/backdrop-w2.webp 1080x1920 alpha=false 22KB 
+src/art/files/atlas-arena.json  10KB 
+src/art/files/tile-w1.webp 800x600 alpha=false 47KB 
+src/art/files/tile-w2.webp 800x600 alpha=false 53KB 
+src/art/files/backdrop-w1.webp 1080x1920 alpha=false 31KB 
+src/art/files/atlas-arena.png 1536x1120 alpha=true 326KB 
+src/art/files/tile-w3.webp 800x600 alpha=false 54KB 
+src/art/files/tile-w4.webp 800x600 alpha=false 59KB 
+src/art/files/isle-backdrop.webp 1080x1920 alpha=false 63KB 
+src/art/files/atlas-meta.json  4KB 
+resources/icon.png 1024x1024 alpha=false 309KB 
+resources/icon-foreground.png 1024x1024 alpha=true 101KB 
+resources/feature-graphic.png 1024x500 alpha=false 141KB 
+VALIDATION OK

@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { InMemoryChessStore } from "../memory-store";
 import { ChessRealtimePublisher } from "../publish";
-import { ChessService } from "../service";
+import { ChessService, type ChessServiceOptions } from "../service";
 import type { ChessStore } from "../store";
 import type { FanoutBus } from "./bus";
 import { ChessRealtimeHub, type RealtimeHubOptions } from "./hub";
@@ -87,6 +87,8 @@ export function createInstance(options: {
   store: ChessStore;
   bus: FanoutBus;
   hub?: Partial<RealtimeHubOptions>;
+  /** Extra service options (a clock, bot policy and chooser). */
+  service?: Partial<Omit<ChessServiceOptions, "store" | "publisher">>;
 }): TestInstance {
   let service!: ChessService;
   const hub = new ChessRealtimeHub({
@@ -96,6 +98,7 @@ export function createInstance(options: {
     ...options.hub,
   });
   service = new ChessService({
+    ...options.service,
     store: options.store,
     publisher: new ChessRealtimePublisher(hub),
   });

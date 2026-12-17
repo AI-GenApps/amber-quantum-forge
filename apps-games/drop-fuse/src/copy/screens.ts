@@ -86,4 +86,5 @@ export const screensCopy = {
   "credits.fonts": "Typography uses the fonts that ship with your device.",
   "credits.version": "Version {version}",
   "credits.privacy": "No ads, no tracking, no network needed to play.",
+  "credits.privacyPlaygama": "Saved progress and ad delivery are managed by Playgama.",
 } as const;

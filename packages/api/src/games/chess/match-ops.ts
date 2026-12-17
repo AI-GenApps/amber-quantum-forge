@@ -1,8 +1,12 @@
 import { randomInt } from "node:crypto";
-import { START_FEN } from "@web-games/chess-core";
+import type { MatchEndReason, MatchTelemetryEvent } from "@repo/match-core";
+import { type Game, type HistoryEntry, START_FEN } from "@web-games/chess-core";
+import { botDifficultyLabel, hasBot } from "./bot-seat";
 import { deadlineFor } from "./clock";
 import {
+  ABANDON_RATED_MIN_PLIES,
   type ChessAccountKind,
+  type ChessBotPersona,
   type ChessColor,
   type ChessEndReason,
   type ChessMatchEvent,
@@ -13,9 +17,18 @@ import {
   type ChessTimeControl,
   START_RATING,
 } from "./contracts";
+import { CHESS_GAME_ID, inactivityDeadlineMs } from "./deadlines";
 import { applyElo } from "./elo";
 import type { ChessError } from "./errors";
-import { buildPgn, colorToMove, otherColor, plyOf, replay, toCoreColor } from "./game-ops";
+import {
+  buildPgn,
+  colorToMove,
+  endOfGame,
+  otherColor,
+  plyOf,
+  replay,
+  toCoreColor,
+} from "./game-ops";
 import { cannotMate } from "./material";
 import { type ChessTx, type NewChessEvent, NicknameTakenError } from "./store";
 import { randomDefaultUsername } from "./username";
@@ -27,13 +40,32 @@ export interface OpCtx {
   events: ChessMatchEvent[];
   /** Error to raise after the transaction committed (state changes that must persist). */
   deferred: ChessError | null;
+  /** Lifecycle telemetry queued by the operations, recorded in the same transaction. */
+  telemetry: MatchTelemetryEvent[];
+  /** Rows the transaction wrote; their deadline rows are rewritten before commit. */
+  touched: { matches: Set<string>; tickets: Set<string>; rooms: Set<string> };
 }
 
 export const newCtx = (nowMs: number): OpCtx => ({
   now: new Date(nowMs),
   events: [],
   deferred: null,
+  telemetry: [],
+  touched: { matches: new Set(), tickets: new Set(), rooms: new Set() },
 });
+
+/** Queues a lifecycle telemetry event (a person's unless `subjectKind` says the bot's). */
+type QueuedEvent<T = MatchTelemetryEvent> = T extends unknown
+  ? Omit<T, "gameId" | "subjectKind"> & { subjectKind?: MatchTelemetryEvent["subjectKind"] }
+  : never;
+
+export const queueTelemetry = (ctx: OpCtx, event: QueuedEvent): void => {
+  ctx.telemetry.push({
+    gameId: CHESS_GAME_ID,
+    subjectKind: "human",
+    ...event,
+  } as MatchTelemetryEvent);
+};
 
 /** Appends the next event of `match` and advances `match.seq` (caller persists the row). */
 export const emit = async (
@@ -93,6 +125,15 @@ export interface StartMatchInput extends ChessTimeControl {
   blackUid: string;
   rated: boolean;
   origin: ChessMatchOrigin;
+  /** A server bot's seat: its colour (whose uid is a bot seat uid) and persona. Unrated only. */
+  bot?: { color: ChessColor; persona: ChessBotPersona };
+}
+
+/** A seat as shown to everyone: a person's profile, or a bot's persona (indistinguishable). */
+interface SeatProfile {
+  uid: string;
+  nickname: string;
+  rating: number;
 }
 
 /** Creates the match row and its first (`started`) event. */
@@ -101,8 +142,13 @@ export const startMatch = async (
   ctx: OpCtx,
   input: StartMatchInput,
 ): Promise<ChessMatchRecord> => {
-  const white = await ensurePlayer(tx, ctx, input.whiteUid);
-  const black = await ensurePlayer(tx, ctx, input.blackUid);
+  if (input.bot && input.rated) throw new Error("a bot never plays a rated match");
+  const seat = async (color: ChessColor, uid: string): Promise<SeatProfile> =>
+    input.bot?.color === color
+      ? { uid, nickname: input.bot.persona.name, rating: input.bot.persona.rating }
+      : ensurePlayer(tx, ctx, uid);
+  const white = await seat("white", input.whiteUid);
+  const black = await seat("black", input.blackUid);
   const startMs = input.baseSeconds * 1000;
   const match: ChessMatchRecord = {
     id: input.id,
@@ -126,6 +172,8 @@ export const startMatch = async (
     drawOfferBy: null,
     rematchOfferBy: null,
     rematchMatchId: null,
+    botColor: input.bot?.color ?? null,
+    botPersona: input.bot?.persona ?? null,
     whiteRatingBefore: white.rating,
     blackRatingBefore: black.rating,
     whiteRatingAfter: null,
@@ -147,6 +195,11 @@ export const startMatch = async (
     },
   });
   await persist(tx, ctx, match);
+  queueTelemetry(ctx, {
+    event: "match_started",
+    matchId: match.id,
+    meta: { origin: input.origin, rated: input.rated, botSeats: input.bot ? 1 : 0 },
+  });
   return match;
 };
 
@@ -172,7 +225,14 @@ export const endMatch = async (
   match.deadlineAt = null;
   match.drawOfferBy = null;
   let ratings: Record<string, unknown> | null = null;
-  const settles = ending.status === "finished" && ending.result !== null && match.rated;
+  // A bot match is never rated (belt and braces: `startMatch` refuses a rated one), and a game
+  // abandoned within its first moves does not move anyone's rating either.
+  const settles =
+    ending.status === "finished" &&
+    ending.result !== null &&
+    match.rated &&
+    !hasBot(match) &&
+    !(ending.reason === "abandoned" && plyOf(match) < ABANDON_RATED_MIN_PLIES);
   let white: Awaited<ReturnType<ChessTx["getPlayer"]>>;
   let black: Awaited<ReturnType<ChessTx["getPlayer"]>>;
   if (settles) {
@@ -184,6 +244,7 @@ export const endMatch = async (
     white = whiteFirst ? first : second;
     black = whiteFirst ? second : first;
   } else {
+    // A bot seat has no player row; its persona name stands in for the PGN header.
     white = await tx.getPlayer(match.whiteUid);
     black = await tx.getPlayer(match.blackUid);
   }
@@ -205,8 +266,10 @@ export const endMatch = async (
   match.pgn = buildPgn(
     replay(match),
     {
-      white: white?.nickname ?? "White",
-      black: black?.nickname ?? "Black",
+      white:
+        white?.nickname ?? (match.botColor === "white" ? match.botPersona?.name : null) ?? "White",
+      black:
+        black?.nickname ?? (match.botColor === "black" ? match.botPersona?.name : null) ?? "Black",
       date: match.createdAt,
     },
     ending.result ?? "*",
@@ -217,6 +280,104 @@ export const endMatch = async (
     payload: { status: ending.status, result: ending.result, reason: ending.reason, ratings },
   });
   await persist(tx, ctx, match);
+  queueTelemetry(ctx, {
+    event: "match_ended",
+    matchId: match.id,
+    reason: endReasonOf(ending.reason),
+    valueMs: Math.max(0, ctx.now.getTime() - match.createdAt.getTime()),
+    meta: {
+      origin: match.origin,
+      rated: match.rated,
+      botSeats: hasBot(match) ? 1 : 0,
+      ...botOutcomeMeta(match, ending.result),
+    },
+  });
+};
+
+/**
+ * What the admin page needs to tune the bot personas: the bot's strength band and whether the
+ * human won (a draw or an aborted game leaves `humanWon` out). Server only.
+ */
+const botOutcomeMeta = (
+  match: ChessMatchRecord,
+  result: ChessResult | null,
+): { botDifficulty?: string; humanWon?: boolean } => {
+  if (!hasBot(match)) return {};
+  const botDifficulty = botDifficultyLabel(match.botPersona?.rating ?? 1200);
+  if (result !== "1-0" && result !== "0-1") return { botDifficulty };
+  const winner: ChessColor = result === "1-0" ? "white" : "black";
+  return { botDifficulty, humanWon: winner !== match.botColor };
+};
+
+/** The match-service end reason of a chess end reason (resigning is still a completed game). */
+const endReasonOf = (reason: ChessEndReason): MatchEndReason => {
+  switch (reason) {
+    case "timeout":
+    case "timeout_vs_insufficient":
+      return "timeout";
+    case "aborted":
+    case "first_move_timeout":
+      return "aborted";
+    case "abandoned":
+      return "abandoned";
+    default:
+      return "completed";
+  }
+};
+
+export interface CommittedMove {
+  /** The mover: a person's uid, or a bot seat's uid. */
+  uid: string;
+  color: ChessColor;
+  uci: string;
+  /** Plies played before this move. */
+  ply: number;
+  /** The rules engine after it played the move (its status decides whether the game ended). */
+  game: Game;
+  entry: HistoryEntry;
+  /** The mover's remaining ms after the move (increment included). */
+  remainingMs: number;
+  /** Client idempotency id (people only). */
+  clientId?: string;
+}
+
+/**
+ * Stores a validated move: moves list, FEN, the mover's clock, the next deadline, the `move`
+ * event and, when the rules engine says the game is over, the ending. Shared by a person's move
+ * (`submitMove`) and a bot's (`applyBotMove`); `ctx.now` is when the move happened.
+ */
+export const commitMove = async (
+  tx: ChessTx,
+  ctx: OpCtx,
+  match: ChessMatchRecord,
+  move: CommittedMove,
+): Promise<void> => {
+  match.movesUci = match.movesUci === "" ? move.uci : `${match.movesUci} ${move.uci}`;
+  match.fen = move.entry.fen;
+  if (move.color === "white") match.whiteMs = move.remainingMs;
+  else match.blackMs = move.remainingMs;
+  match.turnStartedAt = ctx.now;
+  match.drawOfferBy = null;
+  const nextMoverMs = move.color === "white" ? match.blackMs : match.whiteMs;
+  const deadline = deadlineFor(match.baseSeconds, move.ply + 1, nextMoverMs, ctx.now.getTime());
+  match.deadlineAt = deadline === null ? null : new Date(deadline);
+  await emit(tx, ctx, match, {
+    type: "move",
+    actorUid: move.uid,
+    clientId: move.clientId,
+    payload: {
+      uci: move.uci,
+      san: move.entry.san,
+      color: move.color,
+      ply: move.ply + 1,
+      fen: move.entry.fen,
+      whiteMs: match.whiteMs,
+      blackMs: match.blackMs,
+    },
+  });
+  const end = endOfGame(move.game.status());
+  if (end) await endMatch(tx, ctx, match, { status: "finished", ...end });
+  else await persist(tx, ctx, match);
 };
 
 export const winnerResult = (winner: ChessColor): ChessResult =>
@@ -233,8 +394,10 @@ export const applyTimeout = async (
   ctx: OpCtx,
   match: ChessMatchRecord,
 ): Promise<boolean> => {
-  if (match.status !== "active" || !match.deadlineAt) return false;
+  if (match.status !== "active") return false;
+  if (!match.deadlineAt) return applyInactivity(tx, ctx, match);
   if (match.deadlineAt.getTime() > ctx.now.getTime()) return false;
+  queueTelemetry(ctx, { event: "turn_timeout", matchId: match.id });
   if (plyOf(match) < 2) {
     await endMatch(tx, ctx, match, {
       status: "aborted",
@@ -261,5 +424,26 @@ export const applyTimeout = async (
       reason: "timeout",
     });
   }
+  return true;
+};
+
+/**
+ * An untimed game (no clock to flag) nobody moved in for `UNTIMED_INACTIVITY_MS` ends as
+ * `abandoned`, won by the player who is not on move; fewer than `ABANDON_RATED_MIN_PLIES` plies
+ * leave the ratings alone (`endMatch`). Timed games never reach it: their clock decides.
+ */
+const applyInactivity = async (
+  tx: ChessTx,
+  ctx: OpCtx,
+  match: ChessMatchRecord,
+): Promise<boolean> => {
+  const due = inactivityDeadlineMs(match);
+  if (due === null || due > ctx.now.getTime()) return false;
+  queueTelemetry(ctx, { event: "turn_timeout", matchId: match.id });
+  await endMatch(tx, ctx, match, {
+    status: "finished",
+    result: winnerResult(otherColor(colorToMove(match))),
+    reason: "abandoned",
+  });
   return true;
 };

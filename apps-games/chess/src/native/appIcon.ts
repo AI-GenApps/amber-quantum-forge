@@ -4,7 +4,7 @@ import type { AppThemeId } from "../theme/appThemes";
 export const APP_ICON_IDS = ["studio", "royal", "paper", "original", "tournament"] as const;
 export type AppIconId = (typeof APP_ICON_IDS)[number];
 
-export interface AppIconResult {
+interface AppIconResult {
   readonly supported: boolean;
   readonly icon: AppIconId;
 }
@@ -22,7 +22,7 @@ export interface AppIconApi {
   setIcon(options: { readonly icon: AppIconId }): Promise<AppIconResult>;
 }
 
-export const isAppIconId = (value: unknown): value is AppIconId =>
+const isAppIconId = (value: unknown): value is AppIconId =>
   typeof value === "string" && APP_ICON_IDS.some((icon) => icon === value);
 
 export const iconForAppTheme = (theme: AppThemeId): AppIconId => {

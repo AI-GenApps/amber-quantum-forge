@@ -5,7 +5,7 @@
 import type { AccountKind } from "./wire";
 
 export const GUEST_PREFIX = "guest_";
-export const USERNAME_MIN = 3;
+const USERNAME_MIN = 3;
 export const USERNAME_MAX = 20;
 export const GUEST_NAME_MAX = USERNAME_MAX - GUEST_PREFIX.length;
 

@@ -2,11 +2,12 @@ import type { Context, MiddlewareHandler } from "hono";
 import { Hono } from "hono";
 import { verifyApiToken } from "../../routes/auth-tokens";
 import { accountKindFor, type ChessIdentityRemover, removeChessIdentity } from "./account";
-import type { ChessAccountWire } from "./contracts";
+import type { ChessAccountWire, ChessMatchWire } from "./contracts";
 import { DrizzleChessStore } from "./drizzle-store";
 import { ChessError } from "./errors";
-import { chessRealtimePublisher } from "./publish";
+import { publicEvent, publicMatch } from "./public-event";
 import type { ChessEventPublisher } from "./publisher";
+import { chessEventPublisher } from "./relay-publisher";
 import { ChessService } from "./service";
 import { parseDailySubmission, parseLeaderboardLimit, parseTrainingDate } from "./training";
 import {
@@ -14,6 +15,7 @@ import {
   parseChatPhrase,
   parseHostColor,
   parseId,
+  parseIdempotencyKey,
   parseMoveInput,
   parseRated,
   parseTimeControl,
@@ -160,15 +162,17 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
       ...parseTimeControl(body),
       rated: parseRated(body, false),
       hostColor: parseHostColor(body),
+      idempotencyKey: parseIdempotencyKey(c.req.header("Idempotency-Key"), body),
     });
     return c.json({ room }, 201);
   });
   routes.get("/rooms/:code", async (c) =>
     c.json({ room: await service.getRoom(c.req.param("code")) }),
   );
-  routes.post("/rooms/:code/join", async (c) =>
-    c.json(await service.joinRoom(uidOf(c), c.req.param("code"))),
-  );
+  routes.post("/rooms/:code/join", async (c) => {
+    const joined = await service.joinRoom(uidOf(c), c.req.param("code"));
+    return c.json({ ...joined, match: publicMatch(joined.match) });
+  });
   routes.post("/rooms/:code/cancel", async (c) =>
     c.json({ room: await service.cancelRoom(uidOf(c), c.req.param("code")) }),
   );
@@ -178,6 +182,7 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
     const ticket = await service.createTicket(uidOf(c), {
       ...parseTimeControl(body),
       rated: parseRated(body, true),
+      idempotencyKey: parseIdempotencyKey(c.req.header("Idempotency-Key"), body),
     });
     return c.json({ ticket }, 201);
   });
@@ -191,11 +196,12 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
   );
 
   routes.get("/matches/active", async (c) =>
-    c.json({ matches: await service.listActive(uidOf(c)) }),
+    c.json({ matches: (await service.listActive(uidOf(c))).map(publicMatch) }),
   );
-  routes.get("/matches/:id", async (c) =>
-    c.json({ match: await service.getMatch(uidOf(c), parseId(c.req.param("id"), "match id")) }),
-  );
+  routes.get("/matches/:id", async (c) => {
+    const match = await service.getMatch(uidOf(c), parseId(c.req.param("id"), "match id"));
+    return c.json({ match: publicMatch(match) });
+  });
   routes.get("/matches/:id/events", async (c) => {
     const afterSeq = Number(c.req.query("afterSeq") ?? "0");
     const limit = Number(c.req.query("limit") ?? "200");
@@ -204,7 +210,7 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
     }
     const id = parseId(c.req.param("id"), "match id");
     const events = await service.getEvents(uidOf(c), id, afterSeq, limit);
-    return c.json({ events });
+    return c.json({ events: events.map(publicEvent) });
   });
 
   routes.post("/matches/:id/move", async (c) => {
@@ -213,18 +219,18 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
     if (body.matchId !== undefined && body.matchId !== id) {
       throw new ChessError(400, "chess_invalid_request", "matchId does not match the URL");
     }
-    return c.json(await service.submitMove(uidOf(c), id, parseMoveInput(body)));
+    const outcome = await service.submitMove(uidOf(c), id, parseMoveInput(body));
+    return c.json({ ...outcome, match: publicMatch(outcome.match) });
   });
 
   const action = (
     path: string,
-    handler: (uid: string, id: string, body: Record<string, unknown>) => Promise<unknown>,
-    key = "match",
+    handler: (uid: string, id: string, body: Record<string, unknown>) => Promise<ChessMatchWire>,
   ) =>
     routes.post(`/matches/:id/${path}`, async (c) => {
       const id = parseId(c.req.param("id"), "match id");
       const body = path === "chat" ? await readBody(c) : {};
-      return c.json({ [key]: await handler(uidOf(c), id, body) });
+      return c.json({ match: publicMatch(await handler(uidOf(c), id, body)) });
     });
 
   action("resign", (uid, id) => service.resign(uid, id));
@@ -245,9 +251,10 @@ export function createChessRoutes(dependencies: ChessRouteDependencies): Hono {
  * fan-out (`chessRealtimePublisher`, which creates the process-wide realtime lazily on the
  * first publish), so HTTP-originated events (room joins, matchmaking pairings, cron
  * timeouts, HTTP-fallback moves) reach sockets on every instance even in a bundle that never
- * served a WebSocket. `setChessEventPublisher` overrides it (tests).
+ * served a WebSocket. With the relay configured (`MATCH_RELAY_URL`) the same events also go to the
+ * relay (`relay-publisher.ts`). `setChessEventPublisher` overrides it (tests).
  */
-let installedPublisher: ChessEventPublisher = chessRealtimePublisher;
+let installedPublisher: ChessEventPublisher = chessEventPublisher;
 
 export function setChessEventPublisher(publisher: ChessEventPublisher): void {
   installedPublisher = publisher;

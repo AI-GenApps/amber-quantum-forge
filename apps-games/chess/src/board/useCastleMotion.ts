@@ -5,7 +5,7 @@ import { useEffect } from "preact/hooks";
 import { slidePiece } from "../motion/presets";
 import { squareOrigin } from "./layout";
 
-export interface CastleSlide {
+interface CastleSlide {
   readonly from: Square;
   readonly to: Square;
   readonly key: number;

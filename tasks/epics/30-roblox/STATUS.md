@@ -15,9 +15,10 @@ code from those runtimes. Full-game parity and persistence are deferred.
 | ID | Task | Owner | Status |
 |---|---|---|---|
 | 00 | roblox-ts/Rojo foundation and reusable project template | agent | [x] |
-| 01 | Street Royale playable slice: Parcel Hop | agent | [ ] |
-| 02 | Dress Rehearsal playable slice: Harbour Lunch | agent | [ ] |
-| 03 | Pocket Biome playable slice: Mossling | agent | [ ] |
+| 01 | Street Royale playable slice: Parcel Hop (#44) | agent | [x] |
+| 02 | Dress Rehearsal playable slice: Harbour Lunch (#42) | agent | [x] |
+| 03 | Pocket Biome playable slice: Mossling (#43) | agent | [x] |
+| 04 | Wobblecake! one-tap cake stacking (#48) | agent | [x] |
 
 ## Project and PR scope
 

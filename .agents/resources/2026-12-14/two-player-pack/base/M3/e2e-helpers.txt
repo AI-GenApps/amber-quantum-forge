@@ -1,0 +1,16 @@
+
+Running 7 tests using 1 worker
+
+  ✓  1 [chromium] › e2e/helpers/helpers.spec.ts:20:1 › slugOf accepts a full id or a slug (4ms)
+  ✓  2 [chromium] › e2e/helpers/helpers.spec.ts:25:1 › openGame fails clearly for an unknown game (154ms)
+  ✓  3 [chromium] › e2e/helpers/helpers.spec.ts:29:1 › scripted taps and multi-touch reach each seat, with a clean console and no network (2.4s)
+  ✓  4 [chromium] › e2e/helpers/helpers.spec.ts:61:1 › a drag leaves no finger behind (2.4s)
+  ✓  5 [chromium] › e2e/helpers/helpers.spec.ts:74:1 › vs Bot: waitForResult returns the round result and reads the scores (2.5s)
+  ✓  6 [chromium] › e2e/helpers/helpers.spec.ts:86:1 › waitForResult times out with the phase it was stuck in (1.3s)
+[WebServer] 9:43:16 AM [vite] (client) [console.error] ignored noise
+[WebServer] 9:43:16 AM [vite] (client) [console.error] real problem
+[WebServer] 9:43:16 AM [vite] (client) [Unhandled error] Error: late failure
+[WebServer] 
+  ✓  7 [chromium] › e2e/helpers/helpers.spec.ts:93:1 › watchConsole reports page errors and requests that leave the app (193ms)
+
+  7 passed (9.8s)

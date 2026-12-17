@@ -1,0 +1,15 @@
+../../node_modules/.cache/cloudflare-games/crowd-cannon/site/assets/init-DU0R63dS.js                       15.40 kB │ gzip:   4.73 kB
+../../node_modules/.cache/cloudflare-games/crowd-cannon/site/assets/GCManagedHash-DOB1yrJs.js              19.33 kB │ gzip:   6.27 kB
+../../node_modules/.cache/cloudflare-games/crowd-cannon/site/assets/index.esm-DdmYeR2y.js                  30.22 kB │ gzip:   9.77 kB
+../../node_modules/.cache/cloudflare-games/crowd-cannon/site/assets/Filter-BsXF1_re.js                     42.29 kB │ gzip:  12.11 kB
+../../node_modules/.cache/cloudflare-games/crowd-cannon/site/assets/browserAll-cFk7Zcp3.js                 43.58 kB │ gzip:  11.30 kB
+../../node_modules/.cache/cloudflare-games/crowd-cannon/site/assets/RenderTargetSystem-pZSwGG7f.js         59.85 kB │ gzip:  16.82 kB
+../../node_modules/.cache/cloudflare-games/crowd-cannon/site/assets/GraphicsContext-U8TOkMy7.js            62.43 kB │ gzip:  20.86 kB
+../../node_modules/.cache/cloudflare-games/crowd-cannon/site/assets/CanvasPool-BgYxqkst.js                 75.08 kB │ gzip:  24.47 kB
+../../node_modules/.cache/cloudflare-games/crowd-cannon/site/assets/index.esm-2ezi4l-T.js                 125.23 kB │ gzip:  35.60 kB
+../../node_modules/.cache/cloudflare-games/crowd-cannon/site/assets/index-DbcKYzlN.js                     475.78 kB │ gzip: 147.58 kB
+
+[33m[INEFFECTIVE_DYNAMIC_IMPORT] [0m../../node_modules/.bun/@capacitor+core@8.5.3/node_modules/@capacitor/core/dist/index.js is dynamically imported by ../arcade-online/src/firebase-identity.ts but also statically imported by ../web-kit/src/haptics/haptics.ts, ../web-kit/src/lifecycle/lifecycle.ts, ../web-kit/src/privacy/index.tsx, ../web-kit/src/save/adapters/default.ts, ../web-kit/src/share/share.ts, ..., dynamic import will not move module into another chunk.
+
+✓ built in 181ms
+w3games-crowd-cannon: 36 static files

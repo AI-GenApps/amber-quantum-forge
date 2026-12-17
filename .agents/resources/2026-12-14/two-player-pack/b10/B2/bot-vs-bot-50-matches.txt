@@ -1,0 +1,18 @@
+36-pool-8 L1v1: 50/50 finished, p1 21 p2 26 draws 3, timeouts 0, errors 0, mean 1.0 rounds / 19382 stdout | src/games/66-flip-wrestle/zz-evidence.test.ts > evidence: 50-match bot-vs-bot summaries
+EVIDENCE
+112-hoops-duel L1v1: 50/50 finished, p1 19 p2 16 draws 15, timeouts 0, errors 0, mean 1.0 rounds / 9300 steps
+66-flip-wrestle L1v1: 50/50 finished, p1 34 p2 13 draws 3, timeouts 0, errors 0, mean 4.3 rounds / 2749 steps
+112-hoops-duel L2v2: 50/50 finished, p1 27 p2 19 draws 4, timeouts 0, errors 0, mean 1.0 rounds / 7546 steps
+66-flip-wrestle L2v2: 50/50 finished, p1 21 p2 29 draws 0, timeouts 0, errors 0, mean 4.0 rounds / 2385 steps
+112-hoops-duel L3v3: 50/50 finished, p1 50 p2 0 draws 0, timeouts 0, errors 0, mean 1.0 rounds / 3205 steps
+66-flip-wrestle L3v3: 50/50 finished, p1 29 p2 20 draws 1, timeouts 0, errors 0, mean 4.2 rounds / 5645 steps
+27-flick-soccer L1v1: 50/50 finished, p1 24 p2 15 draws 11, timeouts 0, errors 0, mean 1.0 rounds / 6502 steps
+END
+
+ ✓ src/games/66-flip-wrestle/zz-evidence.test.ts > evidence: 50-match bot-vs-bot summaries 50621ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  06:02:10
+   Duration  50.96s (tests 100%)
+

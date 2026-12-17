@@ -1,5 +1,4 @@
 import {
-  BLACK,
   buildHandicapFen,
   CHESS960_COUNT,
   type Color,
@@ -84,5 +83,3 @@ export const shuffledId = (current: number, seed: number): number => {
   const pick = nextInt(rng, CHESS960_COUNT - 1);
   return pick >= current ? pick + 1 : pick;
 };
-
-export const sideOf = (index: 0 | 1): Color => (index === 0 ? WHITE : BLACK);

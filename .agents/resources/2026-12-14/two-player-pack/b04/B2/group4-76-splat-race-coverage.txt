@@ -1,0 +1,22 @@
+ RUN  v5.0.5 /home/ashutosh/PROJECTS/AI-GenApps/aqf-wt/two-player-b04/apps-games/two-player-core
+      Coverage enabled with v8
+ Test Files  4 passed (4)
+      Tests  52 passed (52)
+   Start at  20:41:48
+   Duration  25.93s (tests 96%, transform 3%, import 1%)
+ % Coverage report from v8
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |    99.6 |    92.43 |     100 |   99.54 |                   
+ bot.ts            |   98.36 |    87.17 |     100 |   98.14 | 86                
+ ...ers.testkit.ts |     100 |    85.71 |     100 |     100 | 25                
+ paint.ts          |     100 |    92.85 |     100 |     100 | 44                
+ plan.ts           |     100 |    93.33 |     100 |     100 | 54,57             
+-------------------|---------|----------|---------|---------|-------------------
+=============================== Coverage summary ===============================
+Statements   : 99.6% ( 251/252 )
+Branches     : 92.43% ( 110/119 )
+Functions    : 100% ( 39/39 )
+Lines        : 99.54% ( 218/219 )
+================================================================================

@@ -27,6 +27,7 @@ import {
   settleCoinStakeMatch,
 } from "./coin-stake";
 import type { LudoCommand, LudoEnvironment, LudoMode } from "./contracts";
+import { LUDO_GAME_ID } from "./deadlines";
 import { ScriptedFirstDiceSource } from "./debug-dice";
 import { CsprngDiceSource } from "./dice";
 import { getEconomyConfig, type LudoCoinTableTier } from "./economy-config";
@@ -60,6 +61,7 @@ import {
   seatExits,
 } from "./match-view";
 import { claimTimeout, surrenderMatch } from "./seat-commands";
+import { seatPersonaFor } from "./seat-identity";
 import type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
 import {
   type LudoMatchRow,
@@ -67,6 +69,7 @@ import {
   type LudoStore,
   ludoMatchRosterScope,
   ludoMatchScope,
+  queueTelemetry,
   retryOnMatchConflict,
 } from "./store";
 import { applyLazyUpdates } from "./sweep";
@@ -92,19 +95,31 @@ export interface CreateMatchInput {
    * Omitted (the default) for free-play matches, which never touch the
    * economy store. */
   coinTier?: LudoCoinTableTier;
+  /**
+   * The seat-0 player's own profile name, sanitized. Honoured only for a private room
+   * (`matchOrigin: "room"`, where no bot can sit); every other match gives the seat a generated
+   * persona (`bot-policy.md`).
+   */
+  profileName?: string | null;
 }
 
 export interface JoinMatchInput {
   subject: string;
   matchId: string;
   idempotencyKey: string;
+  /** The joining player's own profile name, sanitized. Honoured only in a private room. */
+  profileName?: string | null;
   /**
    * Set only by matchmaking bot-fill (task 20): seats a stalled ticket's
    * remaining slots with a bot player instead of a human subject. `subject`
    * is still required (a synthetic id such as `bot:<uuid>`) so the roster's
    * seat-uniqueness/full-seat bookkeeping stays unchanged for a bot seat.
    */
-  bot?: { difficulty: string };
+  bot?: {
+    difficulty: string;
+    /** How long the ticket this bot completes waited (ms), recorded with the `bot_filled` telemetry. */
+    waitedMs?: number;
+  };
 }
 
 /**
@@ -218,6 +233,12 @@ export async function createMatch(
         if (raced) return { racedMatchId: raced.matchId };
 
         const now = new Date().toISOString();
+        const seatZeroPersona = seatPersonaFor(
+          matchId,
+          0,
+          [],
+          matchOrigin === "room" ? input.profileName : null,
+        );
         const row: LudoMatchRow = {
           matchId,
           environment,
@@ -242,7 +263,9 @@ export async function createMatch(
           subject: input.subject,
           isBot: false,
           botDifficulty: null,
-          displayNameCache: null,
+          // Every seat gets a persona, so a client cannot tell a human seat from a bot seat.
+          displayNameCache: seatZeroPersona.name,
+          persona: seatZeroPersona,
           connectedAt: now,
           missCount: 0,
         });
@@ -420,6 +443,14 @@ export async function joinMatch(
 
           const now = new Date().toISOString();
           const seat = playersBefore.length;
+          // Every seat gets a human-like persona (`bot-policy.md`), deterministic per match
+          // and seat so a retried join shows the same name, and so human and bot seats look alike.
+          const persona = seatPersonaFor(
+            row.matchId,
+            seat,
+            playersBefore,
+            row.matchOrigin === "room" && input.bot === undefined ? input.profileName : null,
+          );
           state.players.push({
             matchId: row.matchId,
             environment,
@@ -427,10 +458,21 @@ export async function joinMatch(
             subject: input.subject,
             isBot: input.bot !== undefined,
             botDifficulty: input.bot?.difficulty ?? null,
-            displayNameCache: null,
+            displayNameCache: persona.name,
+            persona,
             connectedAt: now,
             missCount: 0,
           });
+          if (input.bot) {
+            queueTelemetry(state, {
+              event: "bot_filled",
+              gameId: LUDO_GAME_ID,
+              matchId: row.matchId,
+              subjectKind: "bot",
+              ...(input.bot.waitedMs === undefined ? {} : { valueMs: input.bot.waitedMs }),
+              meta: { environment, seat },
+            });
+          }
 
           if (seat + 1 === row.seatCount) {
             row.status = "active";

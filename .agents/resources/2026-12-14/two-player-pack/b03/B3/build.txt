@@ -1,0 +1,7 @@
+# bun run web-games:build (tail)
+@web-games/two-player build: dist/assets/73-air-hockey-ftvL4Kf0.js            17.91 kB │ gzip:  7.38 kB
+@web-games/two-player build: dist/assets/catalog-9HdDj90U.js                  20.96 kB │ gzip:  8.58 kB
+@web-games/two-player build: dist/assets/index-DG56LJME.js                    38.99 kB │ gzip: 14.17 kB
+@web-games/two-player build: 
+@web-games/two-player build: ✓ built in 615ms
+@web-games/two-player build: Exited with code 0

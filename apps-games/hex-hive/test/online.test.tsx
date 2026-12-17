@@ -203,6 +203,30 @@ describe("cloud save", () => {
   });
 });
 
+describe("a reset from Settings (#54)", () => {
+  it("keeps the cloud copy and restores it when the reset save is level with the cloud", async () => {
+    const server = new FakeServer();
+    const { test } = await configured({ server });
+    // A best score with no game finished: the same progress number (0) as an empty save.
+    test.env.profile.applySave(savedAs({ bestScore: 500, bestTier: 6 }));
+    await test.env.profile.flush();
+    await test.env.online.resume();
+    const cloud = (): Save => server.player("guest-1").save?.payload as Save;
+    await until(() => cloud()?.bestScore === 500, "upload");
+    const puts = server.callsTo("PUT", paths.save).length;
+
+    await click(byText(test.host, "Settings"));
+    await click(byText(test.host, "Reset progress"));
+    await click(byText(test.host, "Reset", "[role='dialog'] button"));
+    await test.env.profile.flush();
+    expect(test.env.profile.get().save.bestScore).toBe(0);
+    await test.env.online.resume();
+    await until(() => test.env.profile.get().save.bestScore === 500, "restore");
+    expect(cloud().bestScore).toBe(500);
+    expect(server.callsTo("PUT", paths.save)).toHaveLength(puts);
+  });
+});
+
 describe("network disabled", () => {
   it("plays, finishes a daily and restarts with every request failing", async () => {
     const { test, server } = await configured({ seeds: [6] });
