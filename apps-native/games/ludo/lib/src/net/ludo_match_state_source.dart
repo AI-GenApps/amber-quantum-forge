@@ -70,6 +70,16 @@ abstract interface class LudoMatchPermanentFailureSource {
   Stream<LudoApiException> get permanentFailures;
 }
 
+/// Optional capability of a [LudoMatchStateSource]: its HTTP poll rate can
+/// be changed while it runs. The relay source (`ludo_relay_source.dart`)
+/// slows the poll while its socket is joined and speeds it up again the
+/// moment the socket is lost.
+abstract interface class LudoPollRateControl {
+  /// Polls every [interval] from now on. A shorter interval than the current
+  /// one also polls at once.
+  void setPollInterval(Duration interval);
+}
+
 /// How many consecutive 403/404 answers make a match "permanently
 /// unavailable" (a single one could be a transient deploy/replication
 /// blip).
@@ -83,22 +93,33 @@ const permanentFailureThreshold = 2;
 /// button the server already enabled was often ignored (ludo-e2e r3 S2).
 const ludoMatchStatePollInterval = Duration(milliseconds: 1500);
 
-/// Polls `GET /games/ludo/:environment/matches/:matchId/state` on a fixed
-/// interval. A failed fetch is swallowed (logged nowhere — this class has
+/// Poll interval while the relay socket is joined (epic 33, milestone 7). The
+/// relay pushes every change, so the poll is only the safety net for a frame
+/// the API never published (it publishes without waiting for the relay and
+/// drops frames while the relay is failing), and so bounds how stale the
+/// board can get in that case.
+const ludoRelayHealthyPollInterval = Duration(seconds: 10);
+
+/// Polls `GET /games/ludo/:environment/matches/:matchId/state` on an
+/// interval (see [LudoPollRateControl] for changing it). A failed fetch is swallowed (logged nowhere — this class has
 /// no logger dependency — but never thrown from the timer callback) so a
 /// single dropped network call doesn't tear down the poll loop; the next
 /// tick simply tries again.
 final class PollingMatchStateSource
-    implements LudoMatchStateSource, LudoMatchPermanentFailureSource {
+    implements
+        LudoMatchStateSource,
+        LudoMatchPermanentFailureSource,
+        LudoPollRateControl {
   PollingMatchStateSource({
     required LudoGateway gateway,
     required String matchId,
     required String gameToken,
     this.gameTokenProvider,
-    this.pollInterval = ludoMatchStatePollInterval,
+    Duration pollInterval = ludoMatchStatePollInterval,
   }) : _gateway = gateway,
        _matchId = matchId,
-       _gameToken = gameToken {
+       _gameToken = gameToken,
+       _pollInterval = pollInterval {
     _timer = Timer.periodic(pollInterval, (_) => _tick());
     _tick();
   }
@@ -112,7 +133,10 @@ final class PollingMatchStateSource
   /// (`LudoAuthController.ensureGameToken` does so before expiry). `null`
   /// polls with the fixed `gameToken` for the source's whole life.
   final Future<String> Function()? gameTokenProvider;
-  final Duration pollInterval;
+  Duration _pollInterval;
+
+  /// The interval between polls right now.
+  Duration get pollInterval => _pollInterval;
 
   final _controller = StreamController<LudoMatchView>.broadcast();
   final _connectedController = StreamController<bool>.broadcast();
@@ -138,6 +162,18 @@ final class PollingMatchStateSource
     if (_disposed || value == _lastConnected) return;
     _lastConnected = value;
     _connectedController.add(value);
+  }
+
+  @override
+  void setPollInterval(Duration interval) {
+    if (_disposed || interval == _pollInterval) return;
+    final faster = interval < _pollInterval;
+    _pollInterval = interval;
+    _timer?.cancel();
+    _timer = Timer.periodic(interval, (_) => _tick());
+    // Coming back from the slow rate: a frame may have been missed while the
+    // poll was slow, so read now instead of waiting out a whole interval.
+    if (faster) unawaited(_tick());
   }
 
   Future<void> _tick() async {
@@ -259,7 +295,10 @@ final class FirestoreLudoMatchDocumentWatcher
 /// unavailable at construction time or its stream errors. See this
 /// library's doc comment.
 final class FirestoreMatchStateSource
-    implements LudoMatchStateSource, LudoMatchPermanentFailureSource {
+    implements
+        LudoMatchStateSource,
+        LudoMatchPermanentFailureSource,
+        LudoPollRateControl {
   FirestoreMatchStateSource({
     required this.watcher,
     required this.fallback,
@@ -362,6 +401,16 @@ final class FirestoreMatchStateSource
   /// Whether this source has fallen back to polling. Exposed for tests
   /// only — the screen never needs to know.
   bool get isOnFallbackForTest => _onFallback;
+
+  /// The poll is the ground truth under this source too, so its rate is the
+  /// fallback's.
+  @override
+  void setPollInterval(Duration interval) {
+    final Object fallbackSource = fallback;
+    if (fallbackSource is LudoPollRateControl) {
+      fallbackSource.setPollInterval(interval);
+    }
+  }
 
   @override
   Future<LudoMatchView> refresh() => fallback.refresh();

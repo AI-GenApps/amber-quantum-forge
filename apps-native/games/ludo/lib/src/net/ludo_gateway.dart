@@ -20,6 +20,7 @@ import 'ludo_net_log.dart';
 import 'ludo_rewards_models.dart';
 import 'ludo_session_models.dart';
 import 'ludo_store_models.dart';
+import 'ludo_relay_wire.dart';
 import 'ludo_wire_json.dart';
 
 /// A coin-table tier (`packages/api/src/games/ludo/economy-config.ts`'s
@@ -632,6 +633,32 @@ final class LudoGateway {
       asJsonObject(data['match_state'], 'match_state'),
     );
   }
+
+  /// `POST /games/ludo/matches/:matchId/relay-token` (epic 33): a token for
+  /// the match's room on the realtime relay, and the socket address to open.
+  /// Takes the API access token (the route is shared by every game, so it
+  /// sits outside the per-environment Ludo routes and is not behind a game
+  /// token). Answers 503 while the relay is off and 404 for a caller who is
+  /// not seated in the match.
+  Future<LudoRelayToken> createRelayToken({
+    required String matchId,
+    required String apiAccessToken,
+  }) async {
+    final data = await _request(
+      method: 'POST',
+      uri: config.endpoint(
+        'api/games/ludo/matches/${Uri.encodeComponent(matchId)}/relay-token',
+      ),
+      body: const <String, Object?>{},
+      bearerToken: apiAccessToken,
+    );
+    return LudoRelayToken.fromWire(data);
+  }
+
+  /// `GET /api/config/app-metadata` (public, no token): the server's app
+  /// config. The Ludo client reads `match_relay` and `feature_flags` from it.
+  Future<LudoJson> getAppMetadata() =>
+      _request(method: 'GET', uri: config.endpoint('api/config/app-metadata'));
 
   /// `GET /games/ludo/:environment/matches/:matchId/state` (task 22): the
   /// HTTP polling fallback for clients without Firestore connectivity
