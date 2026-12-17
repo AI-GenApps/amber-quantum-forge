@@ -1,4 +1,4 @@
-import { type AudioManager, createAudioManager } from "@web-games/kit";
+import { type AudioManager, createAudioManager, type PlayablesAudioTarget } from "@web-games/kit";
 import {
   AUDIO_SLOTS,
   type AudioSlot,
@@ -16,8 +16,8 @@ export type Scene = "desk" | "case" | "off";
 export interface AudioEngine {
   /** 0 to 1 while the files load; 1 when the load has finished (even if some files failed). */
   readonly progress: number;
-  readonly sfx: AudioManager;
-  readonly ambience: AudioManager;
+  readonly sfx: AudioManager & PlayablesAudioTarget;
+  readonly ambience: AudioManager & PlayablesAudioTarget;
   readonly scene: Scene;
   readonly typing: boolean;
   /** Unlocks on the first user gesture and loads every file once. Returns the remover. */
@@ -35,8 +35,8 @@ export interface AudioEngine {
 }
 
 export interface EngineOptions {
-  sfx?: AudioManager;
-  ambience?: AudioManager;
+  sfx?: AudioManager & PlayablesAudioTarget;
+  ambience?: AudioManager & PlayablesAudioTarget;
   slots?: readonly AudioSlot[];
   /** Level of the typewriter loop (bus volume). */
   typingVolume?: number;

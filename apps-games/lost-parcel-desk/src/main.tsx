@@ -3,6 +3,7 @@ import {
   configureGamePrivacy,
   createDefaultAdapter,
   createLifecycle,
+  createPlayablesRuntime,
   injectKitStyles,
   shareContent,
 } from "@web-games/kit";
@@ -20,17 +21,24 @@ import "./motion.css";
 import "./onboarding/onboarding.css";
 import { PALETTE } from "./theme/tokens";
 
-configureGamePrivacy("lost-parcel-desk");
+const playables =
+  import.meta.env.MODE === "youtube"
+    ? createPlayablesRuntime({ gameId: "lost-parcel-desk" })
+    : undefined;
+if (!playables) configureGamePrivacy("lost-parcel-desk");
 injectKitStyles();
-const lifecycle = createLifecycle();
+const lifecycle = playables?.lifecycle ?? createLifecycle();
 void lifecycle.setupDisplay({ lockPortrait: true, statusBarColor: PALETTE.night });
 
-const services = createServices(createDefaultAdapter(), { tick: createIntervalTick() });
+const services = createServices(playables?.adapter ?? createDefaultAdapter(), {
+  tick: createIntervalTick(),
+});
 bindGameLifecycle(services.game, lifecycle);
 const feedback = createFeedback({ settings: services.settings });
+playables?.bindAudio([feedback.audio.sfx, feedback.audio.ambience]);
 feedback.audio.start();
 bindAudioLifecycle(feedback.audio, lifecycle);
-void loadServices(services);
+if (!playables) void loadServices(services);
 
 const root = document.getElementById("app");
 if (root) {
@@ -43,8 +51,17 @@ if (root) {
         clock: () => new Date(),
         share: shareContent,
         lifecycle,
-        exitApp: () => void CapacitorApp.exitApp(),
+        ...(playables ? {} : { exitApp: () => void CapacitorApp.exitApp() }),
         preload: createPreload(),
+        ...(playables
+          ? {
+              playables,
+              ready: async () => {
+                await playables.adapter.ready();
+                await loadServices(services);
+              },
+            }
+          : {}),
         outcome: { last: null },
         feedback,
       }}

@@ -10,6 +10,7 @@ const API = `http://127.0.0.1:${API_PORT}`;
 
 export default defineConfig({
   testDir: "e2e",
+  testIgnore: "playables.spec.ts",
   // Traces and failure artefacts stay out of git.
   outputDir: "../../node_modules/.cache/drop-fuse-e2e-results",
   fullyParallel: false,

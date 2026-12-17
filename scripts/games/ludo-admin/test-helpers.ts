@@ -117,6 +117,9 @@ export function matchState(overrides: Partial<WireMatchState> = {}): WireMatchSt
       {
         seat: 0,
         subject: "uid-a",
+        seat_id: "seat-0",
+        display_name: null,
+        avatar_id: null,
         color: "red",
         tokens: [token(0, -1), token(1, -1), token(2, -1), token(3, -1)],
         capture_count: 0,
@@ -124,6 +127,9 @@ export function matchState(overrides: Partial<WireMatchState> = {}): WireMatchSt
       {
         seat: 1,
         subject: "uid-b",
+        seat_id: "seat-1",
+        display_name: null,
+        avatar_id: null,
         color: "green",
         tokens: [token(0, -1), token(1, -1), token(2, -1), token(3, -1)],
         capture_count: 0,
@@ -136,6 +142,7 @@ export function matchState(overrides: Partial<WireMatchState> = {}): WireMatchSt
     winner_order: [],
     deadline_at: null,
     updated_at: "2026-12-10T00:00:00.000Z",
+    your_seat: null,
     ...overrides,
   };
 }

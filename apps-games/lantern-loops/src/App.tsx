@@ -1,6 +1,12 @@
 import { Button, Sheet, systemPrefersReducedMotion, useCurrentScreen } from "@web-games/kit";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { AppContext, type AppEnv, useApp, useSheetBack } from "./app/AppContext";
+import {
+  type AppEnv,
+  AppProviders,
+  useApp,
+  usePlayablesPaused,
+  useSheetBack,
+} from "./app/AppContext";
 import { AudioProvider } from "./audio/AudioProvider";
 import { screenEnter } from "./motion/presets";
 import { OnboardingScreen } from "./onboarding/Onboarding";
@@ -76,10 +82,31 @@ function Shell() {
   const env = useApp();
   const { router, lifecycle, motion, services } = env;
   const screen = useCurrentScreen(router);
+  const playablesPaused = usePlayablesPaused();
   const settings = useSettings(services.settings);
   const [exitOpen, setExitOpen] = useState(false);
   const outlet = useRef<HTMLDivElement>(null);
+  const appRoot = useRef<HTMLDivElement>(null);
+  const readySignaled = useRef(false);
   const reduced = services.settings.effectiveReducedMotion(systemPrefersReducedMotion());
+
+  useEffect(() => {
+    if (screen.name === "boot" || readySignaled.current) return;
+    env.playables?.gameReady();
+    readySignaled.current = true;
+  }, [env.playables, screen.name]);
+
+  useEffect(() => {
+    if (appRoot.current) appRoot.current.inert = playablesPaused;
+  }, [playablesPaused]);
+
+  useEffect(
+    () =>
+      env.playables?.subscribePaused((paused) => {
+        if (appRoot.current) appRoot.current.inert = paused;
+      }),
+    [env.playables],
+  );
 
   useEffect(() => {
     injectGameStyles();
@@ -117,21 +144,26 @@ function Shell() {
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents: this only listens for clicks that bubble up from real buttons
     // biome-ignore lint/a11y/noStaticElementInteractions: delegated listener, the buttons inside are the interactive elements
-    <div class="ll-app" onClick={onClick}>
+    <div
+      class="ll-app"
+      data-playables-paused={playablesPaused ? "true" : "false"}
+      ref={appRoot}
+      onClick={onClick}
+    >
       <div class="ll-outlet" ref={outlet} data-route={screen.name}>
         <Outlet />
       </div>
-      <ExitSheet open={exitOpen} onClose={() => setExitOpen(false)} />
+      {env.playables ? null : <ExitSheet open={exitOpen} onClose={() => setExitOpen(false)} />}
     </div>
   );
 }
 
 export function App({ env }: { env: AppEnv }) {
   return (
-    <AppContext.Provider value={env}>
+    <AppProviders env={env}>
       <AudioProvider>
         <Shell />
       </AudioProvider>
-    </AppContext.Provider>
+    </AppProviders>
   );
 }

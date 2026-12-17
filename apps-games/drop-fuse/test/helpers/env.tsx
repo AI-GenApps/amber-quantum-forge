@@ -3,6 +3,7 @@ import {
   createMemoryAdapter,
   createRouter,
   type MemoryAdapter,
+  type PlayablesRuntime,
   type ShareContent,
   type ShareResult,
 } from "@web-games/kit";
@@ -31,6 +32,7 @@ export interface TestEnvOptions {
   readonly reducedMotion?: boolean;
   /** "off": no `VITE_*` values (the default). "cloud": configured, talking to a `FakeCloud`. */
   readonly online?: "off" | "cloud";
+  readonly playables?: PlayablesRuntime;
 }
 
 export interface TestEnv {
@@ -72,7 +74,7 @@ export const createTestEnv = (options: TestEnvOptions = {}): TestEnv => {
   cloud.seedOf = dailySeed;
   const requests: string[] = [];
   const services = createServices({
-    adapter,
+    adapter: options.playables?.adapter ?? adapter,
     now: () => clock.value,
     randomSeed: () => options.seed ?? 12345,
   });
@@ -92,7 +94,7 @@ export const createTestEnv = (options: TestEnvOptions = {}): TestEnv => {
     services,
     online,
     router: createRouter<Routes>("boot"),
-    lifecycle: {
+    lifecycle: options.playables?.lifecycle ?? {
       onPause: () => () => undefined,
       onResume: () => () => undefined,
       onBack: () => () => undefined,
@@ -113,6 +115,7 @@ export const createTestEnv = (options: TestEnvOptions = {}): TestEnv => {
     },
     prepare: async () => undefined,
     version: "0.0.0-test",
+    ...(options.playables ? { playables: options.playables } : {}),
   };
   return { env, adapter, clock, plays, impacts, shares, events, cloud, requests };
 };

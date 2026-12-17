@@ -4,6 +4,7 @@ import {
   createHaptics,
   createLifecycle,
   createMotion,
+  createPlayablesRuntime,
   createPlaygamaRuntime,
   createRouter,
   injectKitStyles,
@@ -25,8 +26,12 @@ injectKitStyles();
 injectGameStyles();
 applyGameTheme(false);
 
-const playgama = createPlaygamaRuntime();
-const lifecycle = playgama ? playgama.lifecycle : createLifecycle();
+const playables =
+  import.meta.env.MODE === "youtube"
+    ? createPlayablesRuntime({ gameId: "lantern-loops" })
+    : undefined;
+const playgama = playables ? null : createPlaygamaRuntime();
+const lifecycle = playables?.lifecycle ?? playgama?.lifecycle ?? createLifecycle();
 if (!playgama) {
   void (lifecycle as ReturnType<typeof createLifecycle>).setupDisplay({
     lockPortrait: true,
@@ -34,11 +39,15 @@ if (!playgama) {
   });
 }
 
-const services = createServices(playgama ? { adapter: playgama.storage } : {});
+const services = createServices(
+  playables ? { adapter: playables.adapter } : playgama ? { adapter: playgama.storage } : {},
+);
 const audio = createAudioManager({ volumes: { music: MUSIC_BUS_VOLUME } });
+playables?.bindAudio([audio]);
 playgama?.attachAudio(audio);
 const rawBoot = createBoot(services);
 const baseBoot: AppEnv["boot"] = async (onProgress) => {
+  if (playables) await playables.adapter.ready();
   await playgama?.initialize();
   await rawBoot(onProgress);
 };
@@ -53,14 +62,16 @@ const env: AppEnv = {
   haptics: createHaptics(),
   feedback: createFeedbackBus(),
   share: shareContent,
-  boot: import.meta.env.DEV
-    ? async (onProgress) => {
-        await baseBoot(onProgress);
-        const { applyQaParams } = await import("./qa/devParams");
-        await applyQaParams(services, window.location.search);
-      }
-    : baseBoot,
-  exitApp: playgama ? () => undefined : () => void CapacitorApp.exitApp(),
+  boot:
+    import.meta.env.DEV && !playables
+      ? async (onProgress) => {
+          await baseBoot(onProgress);
+          const { applyQaParams } = await import("./qa/devParams");
+          await applyQaParams(services, window.location.search);
+        }
+      : baseBoot,
+  exitApp: playables || playgama ? () => undefined : () => void CapacitorApp.exitApp(),
+  ...(playables ? { playables } : {}),
   playgama,
 };
 

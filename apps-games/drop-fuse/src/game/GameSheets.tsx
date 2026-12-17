@@ -55,7 +55,7 @@ function ResultBody({ result, mode }: { readonly result: GameResult; readonly mo
 }
 
 export function GameSheets(props: SheetsProps) {
-  const { share, feedback } = useApp();
+  const { share, feedback, playables } = useApp();
   const [note, setNote] = useState("");
   const { sheet, result, mode } = props;
   const press = (action: () => void) => () => {
@@ -64,7 +64,7 @@ export function GameSheets(props: SheetsProps) {
   };
 
   const doShare = async (): Promise<void> => {
-    if (!result) return;
+    if (!result || playables) return;
     const outcome = await share({ title: GAME_TITLE, text: shareText(result.summary) });
     if (outcome.cancelled) return;
     if (!outcome.ok) setNote(t("result.shareFailed"));
@@ -160,9 +160,11 @@ export function GameSheets(props: SheetsProps) {
               {t("result.again")}
             </Button>
           ) : null}
-          <Button variant="secondary" fullWidth onClick={() => void doShare()}>
-            {t("result.share")}
-          </Button>
+          {playables ? null : (
+            <Button variant="secondary" fullWidth onClick={() => void doShare()}>
+              {t("result.share")}
+            </Button>
+          )}
           <Button
             variant={mode === "daily" ? "primary" : "ghost"}
             fullWidth

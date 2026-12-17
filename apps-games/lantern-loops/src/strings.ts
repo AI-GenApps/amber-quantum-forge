@@ -20,6 +20,7 @@ export const strings = defineStrings({
   "common.boardSize": "{size} by {size}",
 
   "boot.loading": "Lighting the lanterns",
+  "boot.saveFailed": "Unable to load your saved game. Close and reopen this game to try again.",
   "boot.progress": "Loading",
 
   "home.play": "Play campaign",

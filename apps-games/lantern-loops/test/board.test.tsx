@@ -147,6 +147,21 @@ describe("board input", () => {
     expect(session.state().tiles[16]).toBe(0);
   });
 
+  it("cancels an active long press when the host pauses the board", async () => {
+    vi.useFakeTimers();
+    const session = blankSession(puzzleFrom(SHOWCASE_CODE));
+    handle = await mountBoard(session);
+    const svg = handle.svg;
+    await tapAt(svg, 5, 16);
+    const { x, y } = centre(5, 16);
+    await pointer(svg, "pointerdown", x, y);
+    await handle.update({ disabled: true });
+    await vi.advanceTimersByTimeAsync(600);
+    await pointer(svg, "pointerup", x, y);
+    expect(session.state().tiles[16]).toBe(10);
+    expect(session.state().moves).toBe(1);
+  });
+
   it("erases cells with the erase brush while dragging", async () => {
     const session = blankSession(puzzleFrom(SHOWCASE_CODE));
     handle = await mountBoard(session);

@@ -29,6 +29,8 @@ export interface BoardPlayer {
   play(events: readonly DropFuseEvent[]): Timeline;
   /** Jumps to the end of the running animation. */
   skip(): void;
+  pause(): void;
+  resume(): void;
   dispose(): void;
 }
 
@@ -43,6 +45,8 @@ export const createBoardPlayer = (options: PlayerOptions): BoardPlayer => {
   let timer: ReturnType<typeof setTimeout> | null = null;
   const fxTimers = new Set<ReturnType<typeof setTimeout>>();
   let running: { timeline: Timeline; index: number } | null = null;
+  let paused = false;
+  let pendingDelay: number | null = null;
 
   const stopTimer = (): void => {
     if (timer !== null) clearTimeout(timer);
@@ -78,8 +82,19 @@ export const createBoardPlayer = (options: PlayerOptions): BoardPlayer => {
     if (current.fx.length) view.set({ ...current, fx: [] });
   };
 
+  const schedule = (delay: number): void => {
+    pendingDelay = delay;
+    if (paused) return;
+    timer = setTimeout(() => {
+      timer = null;
+      if (paused) return;
+      pendingDelay = null;
+      step();
+    }, delay);
+  };
+
   const step = (): void => {
-    if (running === null) return;
+    if (running === null || paused) return;
     const { timeline } = running;
     const frame = timeline.frames[running.index] as Timeline["frames"][number];
     const items = addFx(timeline, running.index);
@@ -92,10 +107,11 @@ export const createBoardPlayer = (options: PlayerOptions): BoardPlayer => {
       return;
     }
     running.index += 1;
-    timer = setTimeout(step, frame.holdMs);
+    schedule(frame.holdMs);
   };
 
   const finish = (): void => {
+    if (paused) return;
     stopTimer();
     while (running !== null) {
       step();
@@ -107,6 +123,7 @@ export const createBoardPlayer = (options: PlayerOptions): BoardPlayer => {
     view,
     reset(cols) {
       stopTimer();
+      pendingDelay = null;
       running = null;
       clearEffects();
       const built = restingTiles(cols, nextId);
@@ -136,8 +153,20 @@ export const createBoardPlayer = (options: PlayerOptions): BoardPlayer => {
       return timeline;
     },
     skip: finish,
+    pause() {
+      if (paused) return;
+      paused = true;
+      stopTimer();
+      clearEffects();
+    },
+    resume() {
+      if (!paused) return;
+      paused = false;
+      if (running !== null && pendingDelay !== null) schedule(pendingDelay);
+    },
     dispose() {
       stopTimer();
+      pendingDelay = null;
       running = null;
       for (const handle of fxTimers) clearTimeout(handle);
       fxTimers.clear();

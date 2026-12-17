@@ -8,7 +8,7 @@ import type { SettingKey } from "../state/settings";
 import { t } from "../strings";
 
 export function SettingsScreen() {
-  const { services, feedback, online } = useApp();
+  const { services, feedback, online, playables } = useApp();
   const settings = useSettings();
   const [confirm, setConfirm] = useState(false);
   const [note, setNote] = useState("");
@@ -36,8 +36,8 @@ export function SettingsScreen() {
           {toggle("highContrast", t("settings.highContrast"))}
           {toggle("colorBlind", t("settings.colorBlind"), t("settings.colorBlindHint"))}
         </Card>
-        <GamePrivacy game="drop-fuse" />
-        <AccountCard />
+        {playables ? null : <GamePrivacy game="drop-fuse" />}
+        {playables ? null : <AccountCard />}
         <Card title={t("settings.data")}>
           <Button variant="danger" fullWidth onClick={() => setConfirm(true)}>
             {t("settings.reset")}

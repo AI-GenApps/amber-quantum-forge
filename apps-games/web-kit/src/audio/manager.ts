@@ -1,3 +1,4 @@
+import type { PlayablesAudioTarget } from "../playables/types";
 import type { PlaygamaAudioTarget } from "../playgama/types";
 import type {
   AudioContextLike,
@@ -53,7 +54,7 @@ interface MusicTrack extends Voice {
 
 export function createAudioManager(
   options: AudioManagerOptions = {},
-): AudioManager & PlaygamaAudioTarget {
+): AudioManager & PlayablesAudioTarget & PlaygamaAudioTarget {
   const createContext = options.createContext ?? defaultCreateContext;
   const fetchBuffer = options.fetchBuffer ?? defaultFetchBuffer;
   const maxVoices = options.maxVoices ?? 16;
@@ -172,7 +173,7 @@ export function createAudioManager(
     if (node) node.gain.value = kind === "master" && !systemAudioOn ? 0 : volumes[kind];
   };
 
-  const manager: AudioManager & PlaygamaAudioTarget = {
+  const manager: AudioManager & PlayablesAudioTarget & PlaygamaAudioTarget = {
     get available() {
       return ensure() !== null;
     },

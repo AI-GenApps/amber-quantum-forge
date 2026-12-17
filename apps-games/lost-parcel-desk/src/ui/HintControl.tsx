@@ -2,7 +2,7 @@ import { Button } from "@web-games/kit";
 import { HINT_PRICE, MAX_HINTS_PER_CASE } from "@web-games/lost-parcel-desk-core";
 import { useState } from "preact/hooks";
 import { HintConfirm } from "../sheets/HintConfirm";
-import { useApp, useProfile } from "../state/app";
+import { useApp, usePlayablesPaused, useProfile } from "../state/app";
 import type { ActiveCase } from "../state/game";
 import { t } from "../strings";
 import { Icon } from "./Icon";
@@ -19,6 +19,7 @@ const FAILURES = {
 /** The Hint button, its confirmation sheet (price and postage left) and the explanation it returns. */
 export function HintControl({ active }: { active: ActiveCase }) {
   const { game } = useApp();
+  const playablesPaused = usePlayablesPaused();
   const profile = useProfile();
   const [asking, setAsking] = useState(false);
   const [note, setNote] = useState<string | null>(null);
@@ -27,7 +28,7 @@ export function HintControl({ active }: { active: ActiveCase }) {
   const ask = (): void => {
     if (!active.state.closed) setAsking(true);
   };
-  useHotkeys({ h: ask });
+  useHotkeys({ h: ask }, !playablesPaused);
 
   const buy = async (): Promise<void> => {
     const result = await game.buyHint();

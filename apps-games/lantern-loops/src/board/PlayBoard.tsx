@@ -73,7 +73,7 @@ export function PlayBoard({
   }, [state.solved, showConflicts, marks.conflictCount]);
 
   const onKeyDown = (event: KeyboardEvent): void => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (locked || event.ctrlKey || event.metaKey || event.altKey) return;
     const action = interpretKey(event.key, focus, puzzle.size);
     if (action === null) return;
     event.preventDefault();

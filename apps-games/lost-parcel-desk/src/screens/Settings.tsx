@@ -6,7 +6,7 @@ import { t } from "../strings";
 import { Header } from "../ui/Header";
 
 export function Settings() {
-  const { settings, game, router } = useApp();
+  const { settings, game, router, playables } = useApp();
   const current = useSettings();
   const [confirming, setConfirming] = useState(false);
   const rows = [
@@ -29,7 +29,7 @@ export function Settings() {
           />
         ))}
       </div>
-      <GamePrivacy game="lost-parcel-desk" />
+      {playables ? null : <GamePrivacy game="lost-parcel-desk" />}
       <p class="lp-subnote">{t("settingsSaved")}</p>
       <Button variant="secondary" fullWidth onClick={() => router.push("howto")}>
         {t("settingsHowTo")}

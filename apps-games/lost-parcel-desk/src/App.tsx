@@ -1,5 +1,5 @@
 import { useCurrentScreen } from "@web-games/kit";
-import { useEffect, useState } from "preact/hooks";
+import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { Backdrop, backdropFor } from "./art/Backdrop";
 import { hasArt } from "./art/manifest";
 import { useGameFeedback, useUiSounds } from "./feedback/useGameFeedback";
@@ -26,8 +26,10 @@ import { Confirm } from "./sheets/Confirm";
 import {
   AppContext,
   type AppContextValue,
+  PlayablesPauseContext,
   useApp,
   useFeedback,
+  usePlayablesPaused,
   useProfile,
   useReducedMotion,
   useSettings,
@@ -85,8 +87,33 @@ function Shell() {
   const settings = useSettings();
   const reducedMotion = useReducedMotion();
   const feedback = useFeedback();
+  const playablesPaused = usePlayablesPaused();
   const [quit, setQuit] = useState(false);
+  const appRoot = useRef<HTMLDivElement>(null);
+  const readySignaled = useRef(false);
   const entry = useCurrentScreen(app.router);
+  const key = `${entry.name}:${JSON.stringify(entry.params ?? null)}`;
+  const setAppRoot = useCallback(
+    (element: HTMLDivElement | null) => {
+      appRoot.current = element;
+      if (element) element.inert = playablesPaused;
+    },
+    [playablesPaused],
+  );
+
+  useEffect(() => {
+    if (entry.name === "boot" || readySignaled.current) return;
+    app.playables?.gameReady();
+    readySignaled.current = true;
+  }, [app.playables, entry.name]);
+
+  useEffect(
+    () =>
+      app.playables?.subscribePaused((paused) => {
+        if (appRoot.current) appRoot.current.inert = paused;
+      }),
+    [app.playables],
+  );
 
   useEffect(
     () =>
@@ -106,11 +133,15 @@ function Shell() {
   useUiSounds();
 
   useEffect(
-    () => app.lifecycle?.onBack(() => app.router.handleBack(), { onExit: () => setQuit(true) }),
+    () =>
+      app.lifecycle?.onBack(() => app.router.handleBack(), {
+        onExit: () => {
+          if (!app.playables) setQuit(true);
+        },
+      }),
     [app],
   );
 
-  const key = `${entry.name}:${JSON.stringify(entry.params ?? null)}`;
   const scene = backdropFor(entry.name);
   const sceneArt = scene !== null && hasArt(scene, app.artManifest);
   return (
@@ -125,13 +156,15 @@ function Shell() {
       <div
         class="lp-app"
         key={key}
+        ref={setAppRoot}
         data-route={entry.name}
         data-backdrop={sceneArt ? "image" : "none"}
+        data-playables-paused={playablesPaused ? "true" : "false"}
       >
         <CurrentScreen />
       </div>
       <Confirm
-        open={quit}
+        open={quit && !app.playables}
         title={t("confirmQuitTitle")}
         body={t("confirmQuitBody")}
         confirmLabel={t("confirmQuitYes")}
@@ -147,11 +180,15 @@ function Shell() {
 }
 
 export function App({ app }: { app: AppContextValue }) {
+  const [paused, setPaused] = useState(app.playables?.paused ?? false);
+  useEffect(() => app.playables?.subscribePaused(setPaused), [app.playables]);
   return (
     <AppContext.Provider value={app}>
-      <GameContext.Provider value={app.game}>
-        <Shell />
-      </GameContext.Provider>
+      <PlayablesPauseContext.Provider value={paused}>
+        <GameContext.Provider value={app.game}>
+          <Shell />
+        </GameContext.Provider>
+      </PlayablesPauseContext.Provider>
     </AppContext.Provider>
   );
 }

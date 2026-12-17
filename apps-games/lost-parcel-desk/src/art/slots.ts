@@ -32,10 +32,8 @@ export type SlotId = string;
 
 export const SLOT_IDS: readonly SlotId[] = SLOTS.map((slot) => slot.id);
 
-const ART_DIR = "/art" as const;
-
 export function slotUrl(slot: SlotId): string {
-  return `${ART_DIR}/${slot}.webp`;
+  return `${import.meta.env.BASE_URL}art/${slot}.webp`;
 }
 
 export function isSlotId(value: string): boolean {

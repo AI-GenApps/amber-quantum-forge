@@ -49,6 +49,7 @@
     "games:icons": "bun scripts/games/icons.ts",
     "games:icons:check": "bun scripts/games/icons.ts --check",
     "games:config": "bun scripts/games/config.ts",
+    "games:playables": "bun scripts/games/playables.ts",
     "games:native": "bun scripts/games/cli.ts native",
     "games:xcodegen": "bun scripts/games/xcodegen.ts",
     "games:metadata": "bun scripts/games/cli.ts metadata",
