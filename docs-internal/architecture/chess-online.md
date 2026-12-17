@@ -186,6 +186,10 @@ Server to client:
 
 Close codes: `4000` recycle (reconnect now), `4400` bad frame, `4403` not a player, `4404` no such match, `4408` no `join` within 15 s, `4429` rate limited. The server pings every 20 s and drops a socket that misses a pong.
 
+### What a client may see of an event
+
+Socket frames, `GET /matches/:id/events` and the relay all carry the public event (`public-event.ts`): `actorUid` and `clientId` are `null` and no payload holds a `uid` (the `started` payload's `white` and `black` keep `nickname` and `rating`). A human move had a `clientId` and a bot move none, and a bot seat's uid has no player row, so either would show which opponent is a bot. A client knows its own colour and matches its own move's echo by `payload.color`, `ply` and `uci`. The service and the stores still hold the full event.
+
 ### Ordering, replay and exactly-once delivery
 
 A session joins in this order: attach to the match channel (which subscribes to the bus and seeds its read cursor), read the snapshot and the events after `lastSeq` from Postgres, then go live. Events that arrive while it syncs are buffered. Live events are sent only when they are exactly `lastSent + 1`; older ones are dropped as duplicates and a gap triggers another catch-up from `chess_match_events`. Events can therefore arrive through three paths at once (the local publish, Redis, the Postgres tail) and the client still sees each `seq` once, in order, with no gap. The clock frame after each batch is computed from the event payloads (`ClockTracker`), not from a Postgres read.

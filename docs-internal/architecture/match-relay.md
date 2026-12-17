@@ -109,6 +109,17 @@ API environment: `MATCH_RELAY_URL`, `MATCH_RELAY_HMAC_SECRET`, `MATCH_RELAY_TOKE
 
 `GET /api/config/app-metadata` adds `match_relay: { wsUrl, protocol }` while the relay is fully configured on the API (URL, both secrets and the public socket URL). It is derived from the environment, not stored in `app_config`, and absent otherwise. A client that finds it asks `POST /api/games/:gameId/matches/:matchId/relay-token` for a token (which returns the same address) and falls back to its existing transport when either is missing or the socket fails.
 
+### Chess web client (epic 33, milestone 6)
+
+`apps-games/chess/src/online/net/` picks one transport per match (`select-connection.ts`): the relay when `GET /api/config/app-metadata` has `match_relay.wsUrl` **and** the feature flag `feature_flags.chessRealtimeRelay` is `true`; otherwise the Vercel socket (`chess.v1`), which falls back to HTTP polling after three failed attempts. A relay that cannot be used (the token route answers 503 or 404, or three sockets in a row never complete the join) hands over to the Vercel socket for the rest of the match. The flag is a boolean because every `feature_flags` entry is; set it with `PUT /api/config/feature_flags` (admin) and clients read it again at most every 5 minutes (30 s after a failed read). Flipping it off sends new matches back to the Vercel socket without a release.
+
+- Token: `relay-connection.ts` takes a token from `relay-grant.ts`, which asks `POST /api/games/chess/matches/:id/relay-token` and caches it for the 10 minute lifetime minus a 60 s margin on the monotonic clock. A socket the relay turns away (an expired token looks like a failed upgrade) is retried with a new token.
+- Join: `{type:"join", lastSeq}` with the last relay `seq` the client saw (0 at first). The relay holds no state, so the first `hello` and every `resync_required` make the session read the HTTP snapshot (`GET /matches/:id`). Reconnects use backoff 1 s doubling to 30 s with up to 20% jitter.
+- Events: a relay `event` frame carries `{events: [...]}`; each becomes one session `event` frame (`actorUid` and `clientId` null, no `replay` mark). The session applies an event only when its game `seq` is the next one it needs: older ones are ignored, a gap reads the snapshot. A snapshot older than what the client holds is ignored too.
+- Commands: moves, resign, draws, rematch and chat go over HTTP; the relay socket only listens (`send` is always false). The client matches its own move's echo by `payload.color`, `ply` and `uci` (the pending move clears when the move list grows past its ply).
+- Presence: the relay's `presence` names only the caller's own seat, so the opponent indicator stays "unknown" on the relay.
+- The no-network audit (`apps-games/chess/scripts/no-data-audit.ts`) allows a relay URL inside `src/online/` only; the source names none because the address comes from the API.
+
 ## Deployment
 
 - **Image.** `apps/relay/Dockerfile` (build from the repository root: `docker build -f apps/relay/Dockerfile .`). The build stage makes a two-package workspace (`@repo/relay` and `@repo/match-core`), installs the pinned dependencies and bundles everything into one `relay.js`; the runtime stage is `oven/bun` slim with only that file, runs as the non-root `bun` user, and has a `/healthz` health check.
