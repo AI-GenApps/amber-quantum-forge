@@ -38,6 +38,7 @@ const IDLE_TIMEOUT_SECONDS = 75;
 
 export function startRelayServer(options: RelayServerOptions): RelayServer {
   const now = options.now ?? Date.now;
+  // Every open socket, joined or not: the global cap must hold for sockets that never `join`.
   const connections = new Set<Connection>();
   let stopping = false;
 
@@ -49,7 +50,7 @@ export function startRelayServer(options: RelayServerOptions): RelayServer {
       if (request.headers.get("upgrade")?.toLowerCase() !== "websocket") {
         return new Response("Upgrade Required", { status: 426 });
       }
-      if (stopping || options.rooms.stats().sockets >= options.maxSockets) {
+      if (stopping || connections.size >= options.maxSockets) {
         return new Response("Unavailable", { status: 503, headers: { "retry-after": "5" } });
       }
       const result = await authenticateUpgrade(

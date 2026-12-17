@@ -27,12 +27,18 @@ function withoutUid(value: unknown): unknown {
  * socket in the room belongs to one of the two players, and neither uid is the other's to learn
  * (bot-policy.md, "Wire and privacy": a bot seat's uid has no player row, so it would also reveal
  * the bot). `actorUid` is nulled and the `started` payload's `white`/`black` keep only
- * `nickname` and `rating`. The client has the actor from `payload` (`color`, `by`) and its own
- * `clientId`.
+ * `nickname` and `rating`. `clientId` is nulled too: a human move always carries one and a bot move
+ * never does, so passing it through would show a socket which opponent is a bot. A client matches
+ * its own echo by `payload.color`, `ply` and `uci`, and knows its own colour.
  */
 export function relayEventFrame(event: ChessMatchEvent) {
   const frame = eventToFrame(event, false);
-  return { ...frame, actorUid: null, payload: withoutUid(frame.payload) as typeof frame.payload };
+  return {
+    ...frame,
+    actorUid: null,
+    clientId: null,
+    payload: withoutUid(frame.payload) as typeof frame.payload,
+  };
 }
 
 export class ChessRelayPublisher implements ChessEventPublisher {

@@ -46,12 +46,31 @@ describe("ChessRelayPublisher", () => {
       seq: 7,
       type: "move",
       actorUid: null,
-      clientId: "client-1",
+      clientId: null,
       payload: moveEvent.payload,
     });
     const transport = new RecordingTransport();
     await new ChessRelayPublisher(transport).publish("m1", [moveEvent]);
     expect(JSON.stringify(transport.frames)).not.toContain("firebase-uid-white");
+  });
+
+  it("gives a human move and a bot move the same shape", async () => {
+    const botMove: ChessMatchEvent = {
+      ...moveEvent,
+      seq: 8,
+      actorUid: "bot-uid-black",
+      clientId: null,
+      payload: { uci: "e7e5", san: "e5", color: "black", ply: 2 },
+    };
+    const human = relayEventFrame(moveEvent);
+    const bot = relayEventFrame(botMove);
+    expect(Object.keys(human).sort()).toEqual(Object.keys(bot).sort());
+    expect(human.clientId).toBeNull();
+    expect(bot.clientId).toBeNull();
+    expect(human.actorUid).toBe(bot.actorUid);
+    const transport = new RecordingTransport();
+    await new ChessRelayPublisher(transport).publish("m1", [moveEvent, botMove]);
+    expect(JSON.stringify(transport.frames)).not.toContain("client-1");
   });
 
   it("strips both seats' uids from the started event", async () => {

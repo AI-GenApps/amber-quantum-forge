@@ -49,6 +49,10 @@ Resume rules. Each room numbers its events from a base that is the relay's boot 
 
 Close codes: `1003` binary frame, `1008` rate limit, `1009` oversized frame, `1012` relay restarting, `1013` try again later (room full, slow consumer). A socket whose send buffer passes 1 MB is closed with `1013`.
 
+Ordering. The relay `seq` is for resume only: it is assigned in the order publishes arrive, and two commits that land close together can reach the relay in the opposite order. A client must order by the game's own sequence (Ludo `updated_at` and `recentEvents[].sequence`, chess `events[].seq`) and apply a payload only when its game sequence is newer than what it already holds; older ones are dropped.
+
+Token lifetime. The relay token gates only the WebSocket upgrade. A socket stays in its room after the token's 10-minute TTL, even if the player has since lost the seat (match deleted, account erased). Frames carry no uid, so this leaks nothing identifying; clients fetch a fresh token on every reconnect. Open sockets, joined or not, count against `RELAY_MAX_SOCKETS`.
+
 ### Payloads
 
 The API decides what a frame carries; the relay forwards it untouched.
@@ -56,7 +60,7 @@ The API decides what a frame carries; the relay forwards it untouched.
 | Game | Payload | Notes |
 | --- | --- | --- |
 | Ludo | `matchViewToWire(view, null)`, the document the Firestore mirror writes | `your_seat` is `null`; seat ids are opaque; no uid and no bot marker |
-| Chess | `{ events: EventFrame[] }`, the realtime event frames of one commit | `actorUid` is always `null` on the relay; the client has `payload.color` or `payload.by` and its own `clientId` |
+| Chess | `{ events: EventFrame[] }`, the realtime event frames of one commit | `actorUid` and `clientId` are always `null` on the relay (a human move has a `clientId` and a bot move has none, so it would show which seat is a bot); the client has `payload.color` or `payload.by`, and matches its own echo by colour, `ply` and `uci` |
 
 ## HTTP surface
 
@@ -68,7 +72,7 @@ The API decides what a frame carries; the relay forwards it untouched.
 
 The API publishes after the command committed, with a 500 ms budget, and swallows any failure (`RelayTransport`): a relay outage never fails a game command. The publish is awaited in the request path (Ludo commands, the chess cron sweep), so `RelayTransport` has a circuit breaker: after 3 consecutive failures (network error, timeout or 5xx; a 4xx counts as the relay being up) it stops sending for 30 s, then lets one probe through, so a relay that is silent rather than refusing connections adds no latency to commands or to the cron sweep. Frames skipped while the breaker is open are not replayed: connected clients resync from the HTTP snapshot.
 
-The chess relay frame is the realtime event frame with every Firebase uid removed: `actorUid` is `null` and the `started` payload's `white` and `black` carry only `nickname` and `rating`. (The Vercel WebSocket path of chess still sends the `started` uids; closing that is tracked as a follow-up to the web client move in M6.)
+The chess relay frame is the realtime event frame with every Firebase uid and the `clientId` removed: `actorUid` and `clientId` are `null` and the `started` payload's `white` and `black` carry only `nickname` and `rating`. (The Vercel WebSocket path of chess still sends the `started` uids; closing that, and the same `clientId` tell on that path, is tracked as a follow-up to the web client move in M6.)
 
 ## Scheduler
 
