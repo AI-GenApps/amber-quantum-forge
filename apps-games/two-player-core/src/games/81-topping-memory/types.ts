@@ -49,6 +49,11 @@ export interface ToppingState {
   readonly bells: PerSeat<number | null>;
   /** Seats in the order their bells were accepted (breaks a same-step tie). */
   readonly bellOrder: readonly Seat[];
+  /**
+   * Who wins if both pizzas are right and both bells rang on the same step. Drawn when the round
+   * starts, so a same-step tie is not decided by which input was read first.
+   */
+  readonly tieBreak: Seat;
   /** Per seat: rang the bell with the whole pattern right. Set when the round is over. */
   readonly correct: PerSeat<boolean>;
   /** The winner, "draw" when nobody was right, null while the round runs. */
