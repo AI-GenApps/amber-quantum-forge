@@ -2,12 +2,15 @@
 
 Last updated: manually — update when each epic is fully completed.
 
-## Next up (set 2026-12-16)
+## Next up (set 2026-12-17)
 
-1. Ludo Vortex: roll out the Play internal draft, start the 12-tester × 14-day closed test (owner).
-2. CI baseline green: EAS Update, Knip gate, Web Games CI and Gaming portfolio CI on main (branch `fix/ci-baseline`).
-3. Land the two-player stack (#27 base, then #29–#51), then Playgama #53 and Steam #47; decide Roblox (#41–#44, #48) and YouTube (#40).
+Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Games CI timeout and two-player-core shards (#63, #70), Steam desktop wrapper v1 offline-only (#47), Playgama Bridge (#53). Roblox (#40–#44, #48) and YouTube (#40) PRs parked as drafts; Patrol spike (#59) closed as reference.
+
+1. Ludo Vortex: start the 12-tester × 14-day Play closed test (owner).
+2. Two-player pack: rename the six titles that match reference-app titles and pick a real name for "Duo Arcade"; decide on Cloudflare deploy (owner decision, then code).
+3. Playgama: submit Lantern Loops first; Drop & Fuse needs recorded SFX before submission.
 4. Owner QA pass: epics 19–24, 26, 28; Chess 1.0 submit; merge-games App Store records; prod migration 0017.
+5. Steam follow-ups (need a real Steam app id): Steam-ticket auth, overlay, macOS notarization, depot IDs.
 
 ## Epics
 
