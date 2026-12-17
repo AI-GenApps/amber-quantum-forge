@@ -466,6 +466,99 @@ void main() {
       },
     );
   });
+
+  group('LudoAuthController API access token (epic 33 relay token)', () {
+    Map<String, Object?> refreshResponse(String access) => {
+      'accessToken': access,
+      'refreshToken': 'refresh-2',
+      'expiresIn': 21600,
+      'tokenType': 'Bearer',
+    };
+
+    LudoAuthController controllerFor(
+      QueueLudoTransport transport,
+      _MutableClock clock,
+    ) => LudoAuthController(
+      gateway: LudoGateway(config: _config(), transport: transport),
+      firebaseAuth: _FakeFirebaseAuth(),
+      googleSignIn: _FakeGoogleSignIn(),
+      clock: clock,
+    );
+
+    test('signs in when there is no identity yet and returns the exchange '
+        'token', () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [
+          jsonResponse(_exchangeResponse(access: 'access-1')),
+        ],
+        'POST session': [jsonResponse(_sessionResponse())],
+      });
+      final controller = controllerFor(
+        transport,
+        _MutableClock(() => DateTime.utc(2026, 1, 1)),
+      );
+
+      expect(await controller.ensureApiAccessToken(), 'access-1');
+      // Asking again does not exchange again.
+      expect(await controller.ensureApiAccessToken(), 'access-1');
+      expect(
+        transport.requests.where((r) => r.$1 == 'POST api/auth/exchange'),
+        hasLength(1),
+      );
+    });
+
+    test('rolls an expired token forward with the refresh token', () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [
+          jsonResponse({
+            ..._exchangeResponse(access: 'access-1'),
+            'expiresIn': 600,
+          }),
+        ],
+        // The game token outlives the API token, so only the API token is
+        // stale when the relay asks.
+        'POST session': [jsonResponse(_sessionResponse(expiresIn: 100000))],
+        'POST api/auth/refresh': [jsonResponse(refreshResponse('access-2'))],
+      });
+      var now = DateTime.utc(2026, 1, 1);
+      final controller = controllerFor(transport, _MutableClock(() => now));
+      await controller.ensureGameToken();
+
+      now = now.add(const Duration(seconds: 590));
+
+      expect(await controller.ensureApiAccessToken(), 'access-2');
+    });
+
+    test('re-exchanges when the refresh token is refused', () async {
+      final transport = QueueLudoTransport({
+        'POST api/auth/exchange': [
+          jsonResponse({
+            ..._exchangeResponse(access: 'access-1'),
+            'expiresIn': 600,
+          }),
+          jsonResponse(_exchangeResponse(access: 'access-3')),
+        ],
+        // A full re-exchange also mints a new game token.
+        'POST session': [
+          jsonResponse(_sessionResponse(expiresIn: 100000)),
+          jsonResponse(_sessionResponse(expiresIn: 100000)),
+        ],
+        'POST api/auth/refresh': [
+          jsonResponse(
+            ludoFixtureError('refresh_token_invalid'),
+            statusCode: 401,
+          ),
+        ],
+      });
+      var now = DateTime.utc(2026, 1, 1);
+      final controller = controllerFor(transport, _MutableClock(() => now));
+      await controller.ensureGameToken();
+
+      now = now.add(const Duration(seconds: 590));
+
+      expect(await controller.ensureApiAccessToken(), 'access-3');
+    });
+  });
 }
 
 final class _MutableClock implements Clock {

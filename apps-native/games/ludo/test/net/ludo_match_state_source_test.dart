@@ -758,4 +758,102 @@ void main() {
       expect(sent(transport), hasLength(2));
     });
   });
+
+  group('poll rate control (epic 33 relay)', () {
+    PollingMatchStateSource pollingOver(
+      QueueLudoTransport transport,
+      Duration interval,
+    ) => PollingMatchStateSource(
+      gateway: LudoGateway(config: _config(), transport: transport),
+      matchId: 'match-1',
+      gameToken: 'game-token',
+      pollInterval: interval,
+    );
+
+    QueueLudoTransport views(int count) => QueueLudoTransport({
+      'GET matches/match-1/state': [
+        for (var i = 0; i < count; i++)
+          jsonResponse({'match_view': _matchViewWire()}),
+      ],
+    });
+
+    test('a slower interval takes effect without an extra poll', () {
+      fakeAsync((async) {
+        final transport = views(50);
+        final source = pollingOver(transport, const Duration(seconds: 1));
+        async.flushMicrotasks();
+        expect(transport.requests, hasLength(1), reason: 'the eager poll');
+
+        source.setPollInterval(const Duration(seconds: 10));
+        async.flushMicrotasks();
+        expect(source.pollInterval, const Duration(seconds: 10));
+        expect(transport.requests, hasLength(1));
+
+        async.elapse(const Duration(seconds: 9));
+        expect(transport.requests, hasLength(1));
+        async.elapse(const Duration(seconds: 2));
+        async.flushMicrotasks();
+        expect(transport.requests, hasLength(2));
+
+        source.dispose();
+      });
+    });
+
+    test('a faster interval polls at once and keeps the new rhythm', () {
+      fakeAsync((async) {
+        final transport = views(50);
+        final source = pollingOver(transport, const Duration(seconds: 10));
+        async.flushMicrotasks();
+        expect(transport.requests, hasLength(1));
+
+        source.setPollInterval(const Duration(milliseconds: 1500));
+        async.flushMicrotasks();
+        expect(transport.requests, hasLength(2), reason: 'reads at once');
+
+        async.elapse(const Duration(milliseconds: 3100));
+        async.flushMicrotasks();
+        expect(transport.requests, hasLength(4));
+
+        source.dispose();
+      });
+    });
+
+    test('the same interval changes nothing, and a disposed source ignores '
+        'it', () {
+      fakeAsync((async) {
+        final transport = views(50);
+        final source = pollingOver(transport, const Duration(seconds: 1));
+        async.flushMicrotasks();
+
+        source.setPollInterval(const Duration(seconds: 1));
+        async.flushMicrotasks();
+        expect(transport.requests, hasLength(1));
+
+        source.dispose();
+        source.setPollInterval(const Duration(milliseconds: 100));
+        async.elapse(const Duration(seconds: 5));
+        async.flushMicrotasks();
+        expect(transport.requests, hasLength(1));
+      });
+    });
+
+    test('the Firestore source passes the rate to its polling fallback', () {
+      fakeAsync((async) {
+        final transport = views(50);
+        final polling = pollingOver(transport, const Duration(seconds: 1));
+        final controller = StreamController<Map<String, Object?>>();
+        final source = FirestoreMatchStateSource(
+          watcher: _FakeMatchDocumentWatcher(controller),
+          fallback: polling,
+        );
+
+        source.setPollInterval(const Duration(seconds: 10));
+
+        expect(polling.pollInterval, const Duration(seconds: 10));
+        source.dispose();
+        unawaited(controller.close());
+        async.flushMicrotasks();
+      });
+    });
+  });
 }
