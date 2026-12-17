@@ -34,7 +34,7 @@ export interface AppEnv {
 }
 
 export const AppContext = createContext<AppEnv | null>(null);
-export const PlayablesPauseContext = createContext(false);
+const PlayablesPauseContext = createContext(false);
 
 export function useApp(): AppEnv {
   const env = useContext(AppContext);

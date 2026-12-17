@@ -2,8 +2,8 @@
   "$schema": "./node_modules/knip/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["scripts/**/*.test.ts", "scripts/portals/package.ts"],
-      "ignore": [".agents/games/crowd-cannon/store/*.ts", "scripts/games/playgama-vite.d.mts"]
+      "entry": ["scripts/**/*.test.ts", "scripts/portals/package.ts", "scripts/games/playables-server.ts"],
+      "ignore": [".agents/games/crowd-cannon/store/*.ts", "scripts/games/playgama-vite.d.mts", "scripts/games/playables-vite.d.mts"]
     },
     "apps-games/city-drive": {
       "entry": [
