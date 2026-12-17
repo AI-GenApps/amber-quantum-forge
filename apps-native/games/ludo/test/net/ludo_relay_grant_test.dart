@@ -140,25 +140,28 @@ void main() {
       'match_relay': {'wsUrl': 'wss://relay.example.test/v1/ws'},
     };
 
-    test('reads the config once and trusts the answer for five minutes', () async {
-      final clock = _MutableClock(DateTime.utc(2026, 1, 1));
-      var reads = 0;
-      final discovery = LudoRelayDiscovery(
-        fetchConfig: () async {
-          reads += 1;
-          return relayOn;
-        },
-        clock: clock,
-      );
+    test(
+      'reads the config once and trusts the answer for five minutes',
+      () async {
+        final clock = _MutableClock(DateTime.utc(2026, 1, 1));
+        var reads = 0;
+        final discovery = LudoRelayDiscovery(
+          fetchConfig: () async {
+            reads += 1;
+            return relayOn;
+          },
+          clock: clock,
+        );
 
-      expect(await discovery.enabled(), isTrue);
-      expect(await discovery.enabled(), isTrue);
-      expect(reads, 1);
+        expect(await discovery.enabled(), isTrue);
+        expect(await discovery.enabled(), isTrue);
+        expect(reads, 1);
 
-      clock.value = clock.value.add(const Duration(minutes: 5, seconds: 1));
-      expect(await discovery.enabled(), isTrue);
-      expect(reads, 2);
-    });
+        clock.value = clock.value.add(const Duration(minutes: 5, seconds: 1));
+        expect(await discovery.enabled(), isTrue);
+        expect(reads, 2);
+      },
+    );
 
     test('concurrent callers share one read', () async {
       var reads = 0;
@@ -179,28 +182,31 @@ void main() {
       expect(reads, 1);
     });
 
-    test('a failed read means no relay, retried after thirty seconds', () async {
-      final clock = _MutableClock(DateTime.utc(2026, 1, 1));
-      var reads = 0;
-      var fail = true;
-      final discovery = LudoRelayDiscovery(
-        fetchConfig: () async {
-          reads += 1;
-          if (fail) throw _http(500);
-          return relayOn;
-        },
-        clock: clock,
-      );
+    test(
+      'a failed read means no relay, retried after thirty seconds',
+      () async {
+        final clock = _MutableClock(DateTime.utc(2026, 1, 1));
+        var reads = 0;
+        var fail = true;
+        final discovery = LudoRelayDiscovery(
+          fetchConfig: () async {
+            reads += 1;
+            if (fail) throw _http(500);
+            return relayOn;
+          },
+          clock: clock,
+        );
 
-      expect(await discovery.enabled(), isFalse);
-      clock.value = clock.value.add(const Duration(seconds: 29));
-      expect(await discovery.enabled(), isFalse);
-      expect(reads, 1);
+        expect(await discovery.enabled(), isFalse);
+        clock.value = clock.value.add(const Duration(seconds: 29));
+        expect(await discovery.enabled(), isFalse);
+        expect(reads, 1);
 
-      fail = false;
-      clock.value = clock.value.add(const Duration(seconds: 2));
-      expect(await discovery.enabled(), isTrue);
-      expect(reads, 2);
-    });
+        fail = false;
+        clock.value = clock.value.add(const Duration(seconds: 2));
+        expect(await discovery.enabled(), isTrue);
+        expect(reads, 2);
+      },
+    );
   });
 }

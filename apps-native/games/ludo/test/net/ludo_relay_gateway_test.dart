@@ -18,32 +18,33 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('LudoGateway relay requests', () {
-    test('createRelayToken posts to the shared route with the API token',
-        () async {
-      final transport = QueueLudoTransport({
-        'POST api/games/ludo/matches/match-1/relay-token': [
-          jsonResponse({
-            'token': 'relay-token',
-            'url': 'wss://relay.example.test/v1/ws',
-            'protocol': 'match.v1',
-            'expiresAt': '2026-01-01T00:10:00.000Z',
-          }),
-        ],
-      });
-      final gateway = LudoGateway(config: _config(), transport: transport);
+    test(
+      'createRelayToken posts to the shared route with the API token',
+      () async {
+        final transport = QueueLudoTransport({
+          'POST api/games/ludo/matches/match-1/relay-token': [
+            jsonResponse({
+              'token': 'relay-token',
+              'url': 'wss://relay.example.test/v1/ws',
+              'protocol': 'match.v1',
+              'expiresAt': '2026-01-01T00:10:00.000Z',
+            }),
+          ],
+        });
+        final gateway = LudoGateway(config: _config(), transport: transport);
 
-      final token = await gateway.createRelayToken(
-        matchId: 'match-1',
-        apiAccessToken: 'api-token',
-      );
+        final token = await gateway.createRelayToken(
+          matchId: 'match-1',
+          apiAccessToken: 'api-token',
+        );
 
-      expect(token.token, 'relay-token');
-      expect(token.url, 'wss://relay.example.test/v1/ws');
-      expect(transport.requests.single.$3, 'Bearer api-token');
-    });
+        expect(token.token, 'relay-token');
+        expect(token.url, 'wss://relay.example.test/v1/ws');
+        expect(transport.requests.single.$3, 'Bearer api-token');
+      },
+    );
 
-    test('createRelayToken surfaces 503 (relay off) as an API error',
-        () async {
+    test('createRelayToken surfaces 503 (relay off) as an API error', () async {
       final transport = QueueLudoTransport({
         'POST api/games/ludo/matches/match-1/relay-token': [
           jsonResponse({'error': 'relay_disabled'}, statusCode: 503),
@@ -99,7 +100,10 @@ void main() {
           }),
         ],
         'POST api/games/ludo/matches/match-1/relay-token': [
-          jsonResponse({'token': 'rt', 'url': 'wss://relay.example.test/v1/ws'}),
+          jsonResponse({
+            'token': 'rt',
+            'url': 'wss://relay.example.test/v1/ws',
+          }),
         ],
       });
       final sockets = FakeSocketFactory();
@@ -116,13 +120,10 @@ void main() {
 
       expect(sockets.sockets, hasLength(1));
       expect(sockets.sockets.single.protocols, ['match.v1', 'bearer.rt']);
-      expect(
-        transport.requests.map((r) => (r.$1, r.$3)),
-        [
-          ('GET api/config/app-metadata', null),
-          ('POST api/games/ludo/matches/match-1/relay-token', 'Bearer api-token'),
-        ],
-      );
+      expect(transport.requests.map((r) => (r.$1, r.$3)), [
+        ('GET api/config/app-metadata', null),
+        ('POST api/games/ludo/matches/match-1/relay-token', 'Bearer api-token'),
+      ]);
     });
 
     test('opens no socket when the server has no relay', () async {

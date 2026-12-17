@@ -34,11 +34,10 @@ import 'ludo_session_models.dart' show LudoMatchView;
 import 'ludo_wire_json.dart' show LudoApiException;
 
 /// Signature of [LudoNetLifecycle.subscribe]; tests pass their own.
-typedef LudoLifecycleSubscribe =
-    void Function() Function({
-      required void Function() onHide,
-      required void Function() onShow,
-    });
+typedef LudoLifecycleSubscribe = void Function() Function({
+  required void Function() onHide,
+  required void Function() onShow,
+});
 
 final class LudoRelayMatchStateSource
     implements LudoMatchStateSource, LudoMatchPermanentFailureSource {
@@ -70,10 +69,11 @@ final class LudoRelayMatchStateSource
       onResync: _onResync,
       onHealthChanged: _onHealthChanged,
     );
-    _unsubscribeLifecycle = (subscribeToLifecycle ?? LudoNetLifecycle.subscribe)(
-      onHide: _connection.pause,
-      onShow: _connection.resume,
-    );
+    _unsubscribeLifecycle =
+        (subscribeToLifecycle ?? LudoNetLifecycle.subscribe)(
+          onHide: _connection.pause,
+          onShow: _connection.resume,
+        );
     unawaited(_start(relayEnabled));
   }
 
@@ -143,7 +143,9 @@ final class LudoRelayMatchStateSource
     ludoNetLog('relay ${healthy ? 'joined' : 'lost'}');
     final control = base;
     if (control is LudoPollRateControl) {
-      control.setPollInterval(healthy ? healthyPollInterval : normalPollInterval);
+      control.setPollInterval(
+        healthy ? healthyPollInterval : normalPollInterval,
+      );
     }
   }
 

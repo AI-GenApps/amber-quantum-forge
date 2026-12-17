@@ -45,7 +45,9 @@ const _jitter = 0.2;
 Duration ludoRelayBackoff(int failures) {
   final doublings = max(0, failures - 1);
   final millis = _backoffFirst.inMilliseconds * pow(2, min(doublings, 16));
-  return Duration(milliseconds: min(millis.toInt(), _backoffMax.inMilliseconds));
+  return Duration(
+    milliseconds: min(millis.toInt(), _backoffMax.inMilliseconds),
+  );
 }
 
 final class LudoRelayConnection {
@@ -165,7 +167,8 @@ final class LudoRelayConnection {
   void _schedule(Duration delay) {
     if (_stopped || _paused || _gaveUp) return;
     _retryTimer?.cancel();
-    final jittered = delay.inMilliseconds * (1 + _jitter * _random.nextDouble());
+    final jittered =
+        delay.inMilliseconds * (1 + _jitter * _random.nextDouble());
     _retryTimer = Timer(Duration(milliseconds: jittered.round()), () {
       _retryTimer = null;
       unawaited(_open());

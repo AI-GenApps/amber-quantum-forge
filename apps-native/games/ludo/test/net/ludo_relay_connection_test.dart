@@ -91,10 +91,26 @@ void main() {
         async.flushMicrotasks();
 
         harness.socket
-          ..receive({'type': 'event', 'seq': 101, 'payload': {'a': 1}})
-          ..receive({'type': 'event', 'seq': 101, 'payload': {'a': 2}})
-          ..receive({'type': 'event', 'seq': 99, 'payload': {'a': 3}})
-          ..receive({'type': 'event', 'seq': 102, 'payload': {'a': 4}});
+          ..receive({
+            'type': 'event',
+            'seq': 101,
+            'payload': {'a': 1},
+          })
+          ..receive({
+            'type': 'event',
+            'seq': 101,
+            'payload': {'a': 2},
+          })
+          ..receive({
+            'type': 'event',
+            'seq': 99,
+            'payload': {'a': 3},
+          })
+          ..receive({
+            'type': 'event',
+            'seq': 102,
+            'payload': {'a': 4},
+          });
         async.flushMicrotasks();
         expect(harness.events.map((event) => event.seq), [101, 102]);
 
@@ -113,7 +129,10 @@ void main() {
         async.flushMicrotasks();
 
         harness.socket
-          ..receive({'type': 'presence', 'seats': [0]})
+          ..receive({
+            'type': 'presence',
+            'seats': [0],
+          })
           ..receive({'type': 'surprise'})
           ..receive({'type': 'error', 'code': 'rate_limited'});
         async.flushMicrotasks();
@@ -153,7 +172,12 @@ void main() {
         expect(harness.socket.sentOfType('join'), [
           {'type': 'join', 'lastSeq': 105},
         ]);
-        harness.socket.receive({'type': 'hello', 'protocol': 1, 'room': 'r', 'seq': 7});
+        harness.socket.receive({
+          'type': 'hello',
+          'protocol': 1,
+          'room': 'r',
+          'seq': 7,
+        });
         async.flushMicrotasks();
         expect(harness.health, [true, false, true]);
         expect(harness.resyncs, 2);

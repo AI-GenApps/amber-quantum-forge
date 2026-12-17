@@ -63,7 +63,9 @@ final class CachingLudoRelayGrants implements LudoRelayGrants {
     }
     if (!_isUsableUrl(token.url)) return null;
     _cached = token;
-    _usableUntil = _clock.now().add(ludoRelayTokenTtl - ludoRelayTokenRefreshMargin);
+    _usableUntil = _clock.now().add(
+      ludoRelayTokenTtl - ludoRelayTokenRefreshMargin,
+    );
     return token;
   }
 

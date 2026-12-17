@@ -31,9 +31,9 @@ Map<String, Object?> relayMatchViewWire({
   String matchId = 'match-1',
   String updatedAt = '2026-01-01T00:00:00.000Z',
 }) {
-  final fixture =
-      jsonDecode(File('test/fixtures/ludo_route_fixture.json').readAsStringSync())
-          as Map<String, Object?>;
+  final fixture = jsonDecode(
+    File('test/fixtures/ludo_route_fixture.json').readAsStringSync(),
+  ) as Map<String, Object?>;
   return {
     'match_id': matchId,
     'environment': 'debug',
@@ -96,7 +96,12 @@ final class FakeLudoRelaySocket implements LudoRelaySocket {
   /// Opens the socket and answers the join with `hello`.
   void join({int seq = 100}) {
     open();
-    receive({'type': 'hello', 'protocol': 1, 'room': 'ludo:match-1', 'seq': seq});
+    receive({
+      'type': 'hello',
+      'protocol': 1,
+      'room': 'ludo:match-1',
+      'seq': seq,
+    });
   }
 
   /// The frames sent that have this `type`.
@@ -137,7 +142,10 @@ final class FakeGrants implements LudoRelayGrants {
     if (error != null) throw error;
     final custom = answer;
     if (custom != null) return custom(calls);
-    return LudoRelayToken(token: 'token-$calls', url: 'wss://relay.example.test/v1/ws');
+    return LudoRelayToken(
+      token: 'token-$calls',
+      url: 'wss://relay.example.test/v1/ws',
+    );
   }
 }
 

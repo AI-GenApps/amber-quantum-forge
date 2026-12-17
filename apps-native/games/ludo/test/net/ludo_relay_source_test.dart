@@ -13,10 +13,7 @@ import 'package:ludo/src/net/ludo_wire_json.dart' show LudoApiException;
 import 'ludo_relay_test_support.dart';
 
 final class _Harness {
-  _Harness(
-    this.async, {
-    Future<bool> Function()? relayEnabled,
-  }) {
+  _Harness(this.async, {Future<bool> Function()? relayEnabled}) {
     source = LudoRelayMatchStateSource(
       base: base,
       grants: grants,
@@ -118,7 +115,11 @@ void main() {
 
       harness.socket
         ..receive({'type': 'event', 'seq': 101, 'payload': 'nonsense'})
-        ..receive({'type': 'event', 'seq': 102, 'payload': {'match_id': 'm'}});
+        ..receive({
+          'type': 'event',
+          'seq': 102,
+          'payload': {'match_id': 'm'},
+        });
       async.flushMicrotasks();
 
       expect(harness.views.map((view) => view.matchId), ['http']);

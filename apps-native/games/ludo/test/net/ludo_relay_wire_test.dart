@@ -21,9 +21,11 @@ void main() {
       );
       expect(
         event,
-        isA<LudoRelayEvent>()
-            .having((f) => f.seq, 'seq', 43)
-            .having((f) => f.payload, 'payload', {'a': 1}),
+        isA<LudoRelayEvent>().having((f) => f.seq, 'seq', 43).having(
+          (f) => f.payload,
+          'payload',
+          {'a': 1},
+        ),
       );
 
       final resync = parseLudoRelayFrame('{"type":"resync_required","seq":9}');
@@ -84,7 +86,10 @@ void main() {
     });
 
     test('skips a payload that is not a match view', () {
-      expect(ludoMatchViewFromRelayEvent(const LudoRelayEvent(1, null)), isNull);
+      expect(
+        ludoMatchViewFromRelayEvent(const LudoRelayEvent(1, null)),
+        isNull,
+      );
       expect(
         ludoMatchViewFromRelayEvent(const LudoRelayEvent(1, 'text')),
         isNull,

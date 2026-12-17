@@ -28,8 +28,10 @@ abstract interface class LudoRelaySocket {
 }
 
 /// Opens a socket to [url], offering [protocols].
-typedef LudoRelaySocketFactory =
-    LudoRelaySocket Function(Uri url, List<String> protocols);
+typedef LudoRelaySocketFactory = LudoRelaySocket Function(
+  Uri url,
+  List<String> protocols,
+);
 
 /// Production [LudoRelaySocket] over `web_socket_channel`.
 final class ChannelLudoRelaySocket implements LudoRelaySocket {
@@ -78,7 +80,9 @@ final class ChannelLudoRelaySocket implements LudoRelaySocket {
   @override
   void close() {
     try {
-      unawaited(_channel.sink.close().then<void>((_) {}, onError: (Object _) {}));
+      unawaited(
+        _channel.sink.close().then<void>((_) {}, onError: (Object _) {}),
+      );
     } on Object {
       // Already gone.
     }
