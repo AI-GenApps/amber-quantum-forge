@@ -33,6 +33,10 @@ export const defaultMerge =
     return { choice: "ask" };
   };
 
+/** What a replacing write answers: the save it wrote when that is not the copy it was given. */
+// biome-ignore lint/suspicious/noConfusingVoidType: lets an `async` write that answers nothing fit.
+export type Written<Save> = Save | void;
+
 /**
  * What the sync needs from a game. The local save stays the source of truth: it is read from and
  * written to the game's own storage, the cloud only ever replaces it through `store`.
@@ -42,8 +46,20 @@ export interface SyncAdapter<Save extends VersionedSave> {
   readonly saveVersion: number;
   /** The local save as it is now (the core's `emptySave()` for a new player). */
   load(): Promise<Save>;
-  /** Replaces the local save with a merged or cloud copy. */
-  store(save: Save): Promise<void>;
+  /**
+   * Replaces the local save with a merged or cloud copy. A game whose store keeps device-only parts
+   * (settings) or unions the copy with what is there may resolve with the save it actually wrote;
+   * that, not the cloud copy, is then what counts as agreed with the cloud. Otherwise the cloud
+   * copy is assumed to have been written as it is.
+   */
+  store(save: Save): Promise<Written<Save>>;
+  /**
+   * Takes the cloud copy exactly as it is. Used when this device changed nothing since the last
+   * sync, so the cloud copy is simply the newer state (a coin spent on the other device stays
+   * spent). Default: `store`. A game whose `store` unions the copy with what is on the device
+   * (to keep a win that landed while the sync ran) gives a plain replacing `adopt`.
+   */
+  adopt?(save: Save): Promise<Written<Save>>;
   /** The core's `validateSave`: judges (and migrates) untrusted cloud data. */
   validate(input: unknown): SaveResult<Save>;
   /** Default: {@link defaultMerge} over `progressOf`, or `ask` when neither is given. */

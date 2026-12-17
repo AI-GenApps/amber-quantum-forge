@@ -56,10 +56,22 @@ Mount `<AccountSheet online open onClose />`, `<LeaderboardView online date? />`
   `date_out_of_window`, 4xx) drops it; offline, 5xx, 429 and 401 keep it. Results outside the
   submission window are dropped without a request.
 - **A local save that is behind the cloud never replaces it**: when the cloud has not moved since the
-  last agreement the sync still runs the game's merge on the changed local save (a reset or a fresh
-  install makes one), takes the cloud copy when the merge says `server` and uploads a `merged` result
-  instead of the raw local save. A game that wants a reset to erase the cloud save too calls
-  `online.sync.replaceCloud()` (kept across reloads until an upload succeeds).
+  last agreement a changed local save normally goes up as it is (coins spent, an undo). If it is
+  behind the cloud by `progressOf` (a fresh install), the game's merge judges it with the same
+  verdicts as any other difference (`server` or `merged` take the cloud's part, `ask` waits for the
+  player, `local` uploads). A game's "Reset progress" must run its erase through
+  `online.sync.resetLocal(() => erase())`: that drops the last agreement (before and after the
+  erase, and cancels a sync running meanwhile), so the next sync treats the device as one with no
+  base and merges with the cloud copy, restoring it, even when the reset save is level with the
+  cloud (`progressOf` equal, or a game without `progressOf`). A game that wants a reset to erase the
+  cloud save too calls `online.sync.replaceCloud()` after it (kept across reloads until an upload
+  succeeds).
+- **A cloud that moved while this device did not is adopted as it is**: when the local save is
+  unchanged since the last agreement the cloud copy is simply newer, so it replaces the local save
+  (`adapter.adopt`, default `store`) instead of being merged, as long as the cloud has at least as much `progressOf` as the device (a copy that is behind goes through the merge); a merge would take the best of each
+  counter and refund coins spent on the other device. A game whose `store` unions the copy with the
+  device gives a plain replacing `adopt`. `store` and `adopt` may resolve with the save they wrote (device-only parts kept); that is what
+  is recorded as agreed, never a later read, so play that lands during the write is uploaded by the next sync.
 - **Account**: `signOut()` drops the API session, the stored account details, the sync revision and
   the queue and keeps the local save. `deleteAccount({ wipeLocal? })` calls `DELETE .../account`
   first (a 404 still finishes signing out), then does the same; the local save is only erased with
