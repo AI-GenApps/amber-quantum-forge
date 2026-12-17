@@ -85,7 +85,7 @@ export interface WaitStats {
   p90Ms: number | null;
 }
 
-export interface GameLiveInsights {
+interface GameLiveInsights {
   searchingTickets: number;
   activeMatches: number;
   activeHumanOnly: number;
@@ -94,7 +94,7 @@ export interface GameLiveInsights {
   overdueDeadlines: number;
 }
 
-export interface GameMatchmakingInsights {
+interface GameMatchmakingInsights {
   ticketsCreated: number;
   matched: number;
   matchedWithHumans: number;
@@ -109,7 +109,7 @@ export interface GameMatchmakingInsights {
   waitBots: WaitStats;
 }
 
-export interface GameMatchInsights {
+interface GameMatchInsights {
   started: number;
   completed: number;
   forfeits: number;
@@ -132,7 +132,7 @@ export interface BotDifficultyInsights {
   humanWinRate: number | null;
 }
 
-export interface GameBotInsights {
+interface GameBotInsights {
   matchesWithBots: number;
   /** Share of started matches that had a bot seat, or null when none started. */
   matchShare: number | null;
@@ -173,7 +173,7 @@ export interface RelayInstanceHealth {
   failures: number | null;
 }
 
-export type RelayStatus = "none" | "healthy" | "degraded";
+type RelayStatus = "none" | "healthy" | "degraded";
 
 export interface RelayHealth {
   status: RelayStatus;

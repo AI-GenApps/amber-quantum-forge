@@ -581,7 +581,7 @@
     "apps/native/components/Button.tsx": ["files"],
     "apps/native/config-plugins/withFirebaseAppDelegate.js": ["files"],
     "apps/native/services/deviceRegistration.ts": ["files"],
-    "apps/web/app/components/ui/alert.tsx": ["files"],
+    "apps/web/app/components/ui/alert.tsx": ["exports"],
     "packages/api/src/lib/index.ts": ["files"],
     "apps/native/components/themed/index.ts": ["exports", "types"],
     "apps/native/components/themed/useThemeColor.ts": ["exports"],

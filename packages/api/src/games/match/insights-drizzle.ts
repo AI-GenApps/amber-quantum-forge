@@ -162,11 +162,11 @@ export class DrizzleMatchInsightsSource implements MatchInsightsSource {
     ]);
     const byGame = new Map<string, LiveRow>();
     for (const row of [ludo, chess, ...generic]) byGame.set(row.gameId, row);
-    for (const [gameId, overdueDeadlines] of overdue) {
+    overdue.forEach((overdueDeadlines, gameId) => {
       const row = byGame.get(gameId) ?? emptyLive(gameId);
       byGame.set(gameId, { ...row, overdueDeadlines });
-    }
-    return [...byGame.values()];
+    });
+    return Array.from(byGame.values());
   }
 
   private async ludoLive(now: Date): Promise<LiveRow> {
@@ -300,7 +300,7 @@ export class DrizzleMatchInsightsSource implements MatchInsightsSource {
     for (const r of humanOnly) row(r.gameId).activeHumanOnly = num(r.n);
     for (const r of withBots) row(r.gameId).activeWithBots = num(r.n);
     for (const r of rooms) row(r.gameId).openRooms = num(r.n);
-    return [...byGame.values()];
+    return Array.from(byGame.values());
   }
 
   private async overdueDeadlines(now: Date): Promise<Map<string, number>> {

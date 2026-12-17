@@ -1,6 +1,6 @@
 "use client";
 
-import { LogOut, Settings, Users } from "lucide-react";
+import { LogOut, Settings, Swords, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useTransition } from "react";
@@ -9,6 +9,7 @@ import { cn } from "../../../lib/utils";
 const NAV_ITEMS = [
   { title: "Metadata", href: "/admin/metadata", icon: Settings },
   { title: "Users", href: "/admin/users", icon: Users },
+  { title: "Multiplayer", href: "/admin/multiplayer", icon: Swords },
 ];
 
 export function AdminNav() {

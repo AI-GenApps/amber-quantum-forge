@@ -133,6 +133,18 @@ API environment: `MATCH_RELAY_URL`, `MATCH_RELAY_HMAC_SECRET`, `MATCH_RELAY_TOKE
 - Commands, presence: every command is still an HTTP request. `presence` is ignored (it names only the caller's own seat).
 - Seat names: online seats show the persona name and avatar the server sends (`display_name`, `avatar_id`); no online seat is labelled "Bot N" or flagged as a bot (the server plays bot seats and never says which). The local vs-computer mode is unchanged.
 
+## Admin multiplayer page (epic 33, milestone 8)
+
+`/admin/multiplayer` (admin session only; `proxy.ts` redirects everyone else to the sign-in page, and the page checks again) shows, per game, with a 1 h / 24 h / 7 d range in the URL (`?range=`):
+
+- **Live** (read from each game's own tables, not the range): searching tickets, active matches split into humans only and with bots, open rooms, deadlines overdue by more than 5 s.
+- **Matchmaking**: tickets created, matched with humans versus bot-filled (and the bot-fill rate), wait-to-match p50/p90 (all, humans, bot-filled), cancelled, expired.
+- **Matches**: started, completed, forfeits, abandoned, aborted, ended on the clock, turn timeouts, AFK takeovers, average duration of completed matches.
+- **Bots**: share of started matches with a bot seat, and the human win rate against bots by difficulty (Ludo: the stored seat difficulty, or `takeover` for a seat the server took over; Chess: the strength band of the bot persona's rating). `match_ended` telemetry carries `meta.botDifficulty` and `meta.humanWon` for this; both stay on the server.
+- **Relay health**: one row per instance from `relay_heartbeats` (leader or standby, heartbeat age, sockets, rooms, timers armed, scheduler lag p50/p95, version), and the advances by source. A cron share of 20% or more (over at least 10 advances), no fresh heartbeat, or no leader marks the relay degraded.
+
+The queries live in `packages/api/src/games/match/insights.ts` (composition and rates), `insights-drizzle.ts` (SQL) and `memory-insights.ts` (the same rules in memory, for tests). The page imports them through `@repo/api/match-insights`. A match counts as "with bots" when its telemetry says `botSeats > 0` or a `bot_filled` event names its match id in the range. Games appear from telemetry (any `game_id`), so a future game shows up as soon as it records events; its live row reads the generic `match_*` tables. Ludo figures cover every environment together.
+
 ## Deployment
 
 - **Image.** `apps/relay/Dockerfile` (build from the repository root: `docker build -f apps/relay/Dockerfile .`). The build stage makes a two-package workspace (`@repo/relay` and `@repo/match-core`), installs the pinned dependencies and bundles everything into one `relay.js`; the runtime stage is `oven/bun` slim with only that file, runs as the non-root `bun` user, and has a `/healthz` health check.

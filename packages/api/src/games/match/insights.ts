@@ -75,7 +75,7 @@ function difficultyRows(rows: readonly BotOutcomeRow[]): BotDifficultyInsights[]
     else entry.unknown += row.count;
     byDifficulty.set(row.difficulty, entry);
   }
-  return [...byDifficulty.values()]
+  return Array.from(byDifficulty.values())
     .map((entry) => ({
       ...entry,
       humanWinRate: ratio(entry.humanWins, entry.humanWins + entry.botWins),
@@ -223,7 +223,9 @@ function gameIdsOf(
   const seen = new Set<string>(KNOWN_INSIGHT_GAMES);
   for (const row of [...events, ...waits, ...outcomes, ...live]) seen.add(row.gameId);
   const known = KNOWN_INSIGHT_GAMES.filter((id) => seen.has(id));
-  const rest = [...seen].filter((id) => !KNOWN_INSIGHT_GAMES.includes(id)).sort();
+  const rest = Array.from(seen)
+    .filter((id) => !KNOWN_INSIGHT_GAMES.includes(id))
+    .sort();
   return [...known, ...rest];
 }
 
