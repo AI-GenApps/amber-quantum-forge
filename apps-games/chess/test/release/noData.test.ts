@@ -3,13 +3,14 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   AUDIT_FILE,
+  buildAudit,
   NETWORK_APIS,
   networkAllowed,
   runAudit,
   scaffoldDependencies,
   writeAudit,
 } from "../../scripts/no-data-audit";
-import { APP_DIR } from "./paths";
+import { APP_DIR, WRITE_EVIDENCE } from "./paths";
 
 const read = (...parts: string[]) =>
   JSON.parse(readFileSync(join(APP_DIR, ...parts), "utf8")) as {
@@ -18,8 +19,8 @@ const read = (...parts: string[]) =>
   };
 
 describe("no-data audit", () => {
-  it("finds no network API and no non-allowlisted URL, and writes no-data-audit.txt", () => {
-    const { result, text } = writeAudit();
+  it("finds no network API and no non-allowlisted URL, and, with WRITE_EVIDENCE=1, writes no-data-audit.txt", () => {
+    const { result, text } = WRITE_EVIDENCE ? writeAudit() : buildAudit();
     expect(result.files.length).toBeGreaterThan(100);
     expect(result.apiUses).toEqual([]);
     expect(result.badUrls).toEqual([]);
@@ -28,7 +29,8 @@ describe("no-data audit", () => {
     expect(result.onlineApiUses.every((use) => use.file.startsWith("src/online/"))).toBe(true);
     expect(text).toContain("Non-allowlisted URLs: 0");
     expect(text).toContain("Result: PASS");
-    expect(readFileSync(AUDIT_FILE, "utf8")).toBe(text);
+    // The committed audit file is only compared when it was just regenerated (WRITE_EVIDENCE=1).
+    if (WRITE_EVIDENCE) expect(readFileSync(AUDIT_FILE, "utf8")).toBe(text);
   });
 
   it("covers every API of the spec and the files that matter", () => {

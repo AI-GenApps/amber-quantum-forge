@@ -2,7 +2,16 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
-import { APP_DIR, BUDGETS, buildChunks, M6_EVIDENCE_DIR, rel, sizeOf, walk } from "./paths";
+import {
+  APP_DIR,
+  BUDGETS,
+  buildChunks,
+  M6_EVIDENCE_DIR,
+  rel,
+  sizeOf,
+  WRITE_EVIDENCE,
+  walk,
+} from "./paths";
 
 const ART_EXT = /\.(webp|png|jpe?g|avif|svg)$/i;
 const AUDIO_EXT = /\.(mp3|ogg|wav|m4a|opus)$/i;
@@ -10,7 +19,7 @@ const AUDIO_EXT = /\.(mp3|ogg|wav|m4a|opus)$/i;
 const total = (paths: string[]): number => paths.reduce((sum, path) => sum + sizeOf(path), 0);
 
 describe("size budgets", () => {
-  it("stays inside the JS, art and font budgets and writes budgets.json", async () => {
+  it("stays inside the JS, art and font budgets and, with WRITE_EVIDENCE=1, writes budgets.json", async () => {
     const chunks = await buildChunks();
     const js = chunks
       .map((chunk) => ({
@@ -35,8 +44,10 @@ describe("size budgets", () => {
       audioFiles: audio.length,
       fonts: fonts.map((path) => ({ file: rel(path), bytes: sizeOf(path) })),
     };
-    mkdirSync(M6_EVIDENCE_DIR, { recursive: true });
-    writeFileSync(join(M6_EVIDENCE_DIR, "budgets.json"), `${JSON.stringify(report, null, 2)}\n`);
+    if (WRITE_EVIDENCE) {
+      mkdirSync(M6_EVIDENCE_DIR, { recursive: true });
+      writeFileSync(join(M6_EVIDENCE_DIR, "budgets.json"), `${JSON.stringify(report, null, 2)}\n`);
+    }
 
     const kb = (bytes: number): string => `${(bytes / 1024).toFixed(1)} KB`;
     console.log(

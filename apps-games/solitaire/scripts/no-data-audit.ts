@@ -148,9 +148,15 @@ export const formatAudit = (result: AuditResult): string => {
   ].join("\n");
 };
 
-export const writeAudit = (): { result: AuditResult; text: string } => {
+/** Runs the audit and formats the report without touching disk. */
+export const buildAudit = (): { result: AuditResult; text: string } => {
   const result = runAudit();
-  const text = formatAudit(result);
+  return { result, text: formatAudit(result) };
+};
+
+/** Runs the audit and rewrites the committed evidence file (the CLI below, or tests with WRITE_EVIDENCE=1). */
+export const writeAudit = (): { result: AuditResult; text: string } => {
+  const { result, text } = buildAudit();
   mkdirSync(dirname(AUDIT_FILE), { recursive: true });
   writeFileSync(AUDIT_FILE, text);
   return { result, text };

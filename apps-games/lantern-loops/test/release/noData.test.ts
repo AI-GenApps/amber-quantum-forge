@@ -3,23 +3,25 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   AUDIT_FILE,
+  buildAudit,
   NETWORK_APIS,
   runAudit,
   skeletonDependencies,
   writeAudit,
 } from "../../scripts/no-data-audit";
-import { APP_DIR } from "./paths";
+import { APP_DIR, WRITE_EVIDENCE } from "./paths";
 
 describe("no-data audit", () => {
-  it("finds no network API and no non-allowlisted URL, and writes no-data-audit.txt", () => {
-    const { result, text } = writeAudit();
+  it("finds no network API and no non-allowlisted URL, and, with WRITE_EVIDENCE=1, writes no-data-audit.txt", () => {
+    const { result, text } = WRITE_EVIDENCE ? writeAudit() : buildAudit();
     expect(result.files.length).toBeGreaterThan(60);
     expect(result.apiUses).toEqual([]);
     expect(result.badUrls).toEqual([]);
     expect(text).toContain("Network API uses: 0");
     expect(text).toContain("Non-allowlisted URLs: 0");
     expect(text).toContain("Result: PASS");
-    expect(readFileSync(AUDIT_FILE, "utf8")).toBe(text);
+    // The committed audit file is only compared when it was just regenerated (WRITE_EVIDENCE=1).
+    if (WRITE_EVIDENCE) expect(readFileSync(AUDIT_FILE, "utf8")).toBe(text);
   });
 
   it("covers every API of the spec and would catch a violation", () => {
