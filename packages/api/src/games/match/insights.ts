@@ -202,6 +202,7 @@ function relayHealth(
     warnings.push("No live relay instance holds the scheduler lock, so no timer is firing.");
   }
   if (
+    instances.length > 0 &&
     advances.cronShare !== null &&
     advances.cronShare >= CRON_SHARE_WARNING &&
     advances.relay + advances.cron >= MIN_ADVANCES_FOR_WARNING

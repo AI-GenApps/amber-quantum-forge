@@ -98,13 +98,19 @@ function deriveDeadlines(
   return ops;
 }
 
-/** Difficulty label of a bot seat that took over a human's seat (it stores none and plays `medium`). */
+/**
+ * Difficulty label of a match whose only bot seats are human seats the server took over after
+ * missed turns. Those seats carry a stored `medium` difficulty (the sweep sets it), so they are
+ * told apart from matchmaking bot fills by subject, not by difficulty.
+ */
 const TAKEOVER_DIFFICULTY = "takeover";
 
 /**
  * What the admin page needs to tune the personas: the bot difficulty at the table and whether a
  * human won. The winner comes from the `match_finished` event of this commit; a match that ended
- * without one (abandoned) leaves `humanWon` out. Server only: telemetry never reaches a client.
+ * without one (abandoned) leaves `humanWon` out. A taken-over seat is played by the server, so it
+ * winning counts as a bot win; the match is labelled `takeover` when no bot was filled in.
+ * Server only: telemetry never reaches a client.
  */
 function botOutcomeMeta(
   after: LudoState,
@@ -112,9 +118,12 @@ function botOutcomeMeta(
   newEvents: readonly LudoEventRow[],
 ): { botDifficulty: string; humanWon?: boolean } {
   const seats = after.players.filter((p) => p.matchId === matchId);
-  const bots = seats.filter((p) => p.isBot);
+  // Matchmaking bot fills carry a `bot:` subject; a taken-over human keeps its own subject.
+  const filledBots = seats.filter(
+    (p) => p.isBot && p.subject?.startsWith(LUDO_BOT_SUBJECT_PREFIX) === true,
+  );
   const botDifficulty =
-    bots.find((p) => p.botDifficulty !== null)?.botDifficulty ?? TAKEOVER_DIFFICULTY;
+    filledBots.find((p) => p.botDifficulty !== null)?.botDifficulty ?? TAKEOVER_DIFFICULTY;
   const finished = newEvents.find((e) => e.matchId === matchId && e.eventType === "match_finished");
   const winnerOrder = (finished?.payload as { winner_order?: unknown } | null)?.winner_order;
   const winnerSeat = Array.isArray(winnerOrder) ? winnerOrder[0] : undefined;

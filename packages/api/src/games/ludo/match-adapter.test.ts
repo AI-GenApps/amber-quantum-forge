@@ -208,7 +208,7 @@ describe("ludo match adapter: matches", () => {
     expect(humanWins.ended).toMatchObject({
       reason: "completed",
       subjectKind: "human",
-      meta: { botSeats: 1, humanWon: true, botDifficulty: expect.any(String) },
+      meta: { botSeats: 1, humanWon: true, botDifficulty: "medium" },
     });
     const botWins = await finish(1 - humanSeat);
     expect(botWins.ended).toMatchObject({ meta: { botSeats: 1, humanWon: false } });
@@ -251,6 +251,60 @@ describe("ludo match adapter: matches", () => {
     const started = store.telemetry.named("match_started");
     expect(started).toHaveLength(1);
     expect(started[0]).toMatchObject({ subjectKind: "human", meta: { botSeats: 1 } });
+  });
+
+  it("labels a human-only match that ends after an AFK takeover as takeover, not as a bot-fill difficulty", async () => {
+    const finish = async (winnerIsTakenOverSeat: boolean) => {
+      const store = new InMemoryLudoStore();
+      const match = await activeBotMatch(store);
+      // Make the table human-only: the matchmaking bot seat becomes a second human.
+      await store.transact(ENVIRONMENT, async (state) => {
+        const bot = state.players.find((p) => p.matchId === match.matchId && p.isBot);
+        if (!bot) throw new Error("bot seat missing");
+        bot.subject = "bob";
+        bot.isBot = false;
+        bot.botDifficulty = null;
+        return undefined;
+      });
+      // The server takes over alice's seat the way the sweep does: it stores `medium`.
+      const takenOverSeat = await store.transact(ENVIRONMENT, async (state) => {
+        const alice = state.players.find(
+          (p) => p.matchId === match.matchId && p.subject === "alice",
+        );
+        if (!alice) throw new Error("alice seat missing");
+        alice.isBot = true;
+        alice.botDifficulty = "medium";
+        return alice.seat;
+      });
+      const winnerSeat = winnerIsTakenOverSeat ? takenOverSeat : 1 - takenOverSeat;
+      await store.transact(ENVIRONMENT, async (state) => {
+        const row = state.matches.find((m) => m.matchId === match.matchId);
+        if (!row) throw new Error("match missing");
+        row.status = "finished";
+        row.revision += 1;
+        state.events.push({
+          matchId: match.matchId,
+          environment: ENVIRONMENT,
+          sequence: state.events.length,
+          eventType: "match_finished",
+          payload: { type: "matchFinished", winner_order: [winnerSeat, 1 - winnerSeat] },
+          createdAt: new Date().toISOString(),
+        });
+        return undefined;
+      });
+      return store.telemetry.named("match_ended")[0];
+    };
+
+    expect((await finish(false))?.meta).toMatchObject({
+      botSeats: 1,
+      botDifficulty: "takeover",
+      humanWon: true,
+    });
+    // The server plays a taken-over seat, so its win is a bot win.
+    expect((await finish(true))?.meta).toMatchObject({
+      botDifficulty: "takeover",
+      humanWon: false,
+    });
   });
 
   it("authorizeRelay returns the opaque seat id, never the uid, and rejects strangers", async () => {

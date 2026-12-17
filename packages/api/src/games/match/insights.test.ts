@@ -213,6 +213,15 @@ describe("relay health", () => {
     expect(relay.warnings[0]).toMatch(/40% of advances/);
   });
 
+  it("does not warn about the cron share when no relay instance reports", async () => {
+    const source = new MemoryInsightsSource();
+    for (let i = 0; i < 12; i++) source.addEvent(fixtureEvent("ludo", "cron_advance"), NOW - MIN);
+    const { relay } = await getMatchInsights(source, { range: "1h", nowMs: NOW });
+    expect(relay.advances).toEqual({ relay: 0, cron: 12, cronShare: 1 });
+    expect(relay.status).toBe("none");
+    expect(relay.warnings).toEqual([]);
+  });
+
   it("does not warn about a high cron share over very few advances", async () => {
     const source = new MemoryInsightsSource().setHeartbeats([beat("a", 1_000, true)]);
     source.addEvent(fixtureEvent("ludo", "cron_advance"), NOW - MIN);

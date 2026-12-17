@@ -27,7 +27,8 @@ export default async function MultiplayerPage({
           <h1 className="text-2xl font-bold">Multiplayer</h1>
           <p className="text-sm text-muted-foreground">
             Matchmaking, matches, bots and relay health for every online game. Updated{" "}
-            {insights.generatedAt}; figures cover the last {range}.
+            {insights.generatedAt}; figures cover the last {range}. Ludo figures include every
+            environment (production, test and development traffic together).
           </p>
         </div>
         <RangeSelector range={range} />
