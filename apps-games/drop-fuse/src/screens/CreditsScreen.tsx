@@ -5,7 +5,7 @@ import { ScreenHeader } from "../components/ScreenHeader";
 import { t } from "../strings";
 
 export function CreditsScreen() {
-  const { version } = useApp();
+  const { version, playgama } = useApp();
   return (
     <Screen name="credits" class="df-screen">
       <ScreenHeader title={t("credits.title")} />
@@ -14,7 +14,7 @@ export function CreditsScreen() {
           <p class="df-body">{t("credits.made")}</p>
           <p class="df-body">{t("credits.art")}</p>
           <p class="df-body">{t("credits.fonts")}</p>
-          <p class="df-body">{t("credits.privacy")}</p>
+          <p class="df-body">{t(playgama ? "credits.privacyPlaygama" : "credits.privacy")}</p>
           <p class="df-muted">{t("credits.version", { version })}</p>
         </Card>
       </div>
