@@ -95,6 +95,56 @@ describe("createTicket", () => {
   });
 });
 
+describe("createTicket one searching ticket per subject (epic 33)", () => {
+  it("cancels the player's other searching tickets when a different search is created", async () => {
+    const store = new InMemoryLudoStore();
+    const first = await createTicket(store, ENVIRONMENT, {
+      subject: "alice",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "k1",
+    });
+    const second = await createTicket(store, ENVIRONMENT, {
+      subject: "alice",
+      mode: "classic",
+      seatTarget: 4,
+      idempotencyKey: "k2",
+    });
+    expect(second.idempotent).toBe(false);
+    expect(second.ticket.status).toBe("searching");
+    const rows = store.snapshot(ENVIRONMENT).matchmakingTickets;
+    expect(rows.filter((t) => t.subject === "alice" && t.status === "searching")).toHaveLength(1);
+    expect(rows.find((t) => t.ticketId === first.ticket.ticketId)?.status).toBe("cancelled");
+    expect(rows.find((t) => t.ticketId === second.ticket.ticketId)?.status).toBe("searching");
+  });
+
+  it("leaves other players' tickets and the player's finished tickets alone", async () => {
+    const store = new InMemoryLudoStore();
+    const bob = await createTicket(store, ENVIRONMENT, {
+      subject: "bob",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "kb",
+    });
+    const old = await createTicket(store, ENVIRONMENT, {
+      subject: "alice",
+      mode: "classic",
+      seatTarget: 2,
+      idempotencyKey: "k1",
+    });
+    await cancelTicket(store, ENVIRONMENT, "alice", old.ticket.ticketId);
+    await createTicket(store, ENVIRONMENT, {
+      subject: "alice",
+      mode: "classic",
+      seatTarget: 4,
+      idempotencyKey: "k2",
+    });
+    const rows = store.snapshot(ENVIRONMENT).matchmakingTickets;
+    expect(rows.find((t) => t.ticketId === bob.ticket.ticketId)?.status).toBe("searching");
+    expect(rows.find((t) => t.ticketId === old.ticket.ticketId)?.status).toBe("cancelled");
+  });
+});
+
 describe("createTicket idempotency-key replay (ludo-e2e r4 S11)", () => {
   it("a retried create returns the original ticket even after it was matched", async () => {
     const store = new InMemoryLudoStore();

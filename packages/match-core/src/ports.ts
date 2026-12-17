@@ -1,5 +1,5 @@
 import type { RelayPublishFrame } from "./relay/frames";
-import type { DeadlineKey, DeadlineRef, MatchTelemetryEvent } from "./types";
+import type { DeadlineKey, DeadlineRef, MatchTelemetryEvent, SubjectKind } from "./types";
 
 /// Ports the API implements with Drizzle (scheduler, telemetry), the relay
 /// client (transport) and each game (advance handler). The transaction type is
@@ -30,6 +30,11 @@ export interface MatchTelemetry<Tx = unknown> {
 export interface AdvanceResult {
   /** The deadline to arm next, `null` to clear it, or absent when unchanged. */
   next?: DeadlineRef | null;
+  /**
+   * Who acted in the advanced turn (a bot seat or a human whose turn was missed). Feeds the
+   * human/bot split of the advance telemetry; absent means `human`.
+   */
+  subjectKind?: SubjectKind;
 }
 
 /**

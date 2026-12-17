@@ -8,6 +8,7 @@ import {
   createConfiguredGameRoutes,
   createConfiguredLudoCronRoutes,
   createConfiguredLudoRoutes,
+  createConfiguredMatchRoutes,
   createConfiguredMergeRelayRoutes,
   createConfiguredSolitaireRoutes,
 } from "./games";
@@ -44,6 +45,8 @@ app.route("/ai", aiRoutes);
 app.route("/chat", chatRoutes);
 app.route("/profile", profileRoutes);
 app.route("/config", configRoutes);
+// Match service routes first: `internal` and `match` are reserved segments under /games.
+app.route("/games", createConfiguredMatchRoutes());
 app.route("/games/merge_relay", createConfiguredMergeRelayRoutes());
 app.route("/games/ludo", createConfiguredLudoRoutes());
 app.route("/games/ludo/cron", createConfiguredLudoCronRoutes());

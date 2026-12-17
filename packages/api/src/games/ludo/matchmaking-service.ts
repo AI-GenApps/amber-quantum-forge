@@ -109,7 +109,9 @@ export function ticketIdForIdempotencyKey(subject: string, idempotencyKey: strin
  *   57165ab3 and 2265c35c, orphans ff10033f and b7c0902c).
  * - By subject: a subject that already has a `searching` ticket for the
  *   same `(mode, seatTarget, coinTier)` gets that ticket back unchanged, so
- *   one subject is never queued twice for the same search.
+ *   one subject is never queued twice for the same search. A `searching`
+ *   ticket for a different search is cancelled in the same transaction
+ *   (epic 33: at most one searching ticket per subject).
  */
 export async function createTicket(
   store: LudoStore,
@@ -149,6 +151,16 @@ export async function createTicket(
           (t.coinTier ?? undefined) === input.coinTier,
       );
       if (existing) return { ticket: toContractTicket(existing), idempotent: true };
+
+      // One searching ticket per subject (a unique index enforces it): a new search for another
+      // mode, seat count or coin tier supersedes the player's older one, exactly as if the player
+      // had cancelled it first. This covers a lost cancel request followed by a different pick.
+      // Nothing is refunded because a searching ticket holds no stake.
+      for (const other of state.matchmakingTickets) {
+        if (other.subject === input.subject && other.status === "searching") {
+          other.status = "cancelled";
+        }
+      }
 
       const now = new Date().toISOString();
       const row: LudoMatchmakingTicketRow = {
