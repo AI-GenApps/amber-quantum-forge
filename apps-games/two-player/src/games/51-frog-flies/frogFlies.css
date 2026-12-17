@@ -3,9 +3,9 @@
 .ff__meadow { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .ff__wings { animation: ff-buzz 90ms linear infinite alternate; transform-box: fill-box; transform-origin: center; }
 .ff__hud { position: absolute; left: 0; right: 0; top: 2px; display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; font-family: var(--wg-font-display); color: #f4f1fa; }
-.ff__score { display: flex; align-items: center; gap: 8px; padding: 2px 10px; border-radius: 14px; background: rgba(20, 22, 43, 0.62); font-size: 0.95rem; font-weight: 800; }
-.ff__pts { min-width: 1.4em; text-align: center; }
-.ff__goal { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
+.ff__score { display: flex; align-items: center; gap: 10px; padding: 2px 10px; border-radius: 14px; background: rgba(20, 22, 43, 0.62); font-size: 0.95rem; font-weight: 800; }
+.ff__pts { flex: none; min-width: 1.4em; text-align: center; }
+.ff__goal { flex: none; white-space: nowrap; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.8; }
 .ff__label { margin: 0; padding: 2px 12px; border-radius: 12px; background: rgba(20, 22, 43, 0.55); font-size: 0.82rem; font-weight: 700; white-space: nowrap; }
 .ff__label--good { color: #ffd166; }
 .ff__label--warn { color: #ffb4a8; }

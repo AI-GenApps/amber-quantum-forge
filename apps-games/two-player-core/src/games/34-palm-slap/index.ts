@@ -23,7 +23,8 @@ export const core: GameCore<PalmState, PalmAction, PalmView> = {
   kind: "realtime",
   match: { pointsToWin: 1, maxRounds: 1 },
   bot: createPalmBot(),
-  init: ({ firstSeat }) => initPalm(firstSeat),
+  // a seeded coin picks the first attacker, so the match start seat gets no edge
+  init: ({ rng }) => initPalm(rng.chance(0.5) ? "p1" : "p2"),
   actor: (state) => (state.winner === null ? "both" : null),
   isLegal: isLegalTap,
   apply: (state, seat) => applyTap(state, seat),

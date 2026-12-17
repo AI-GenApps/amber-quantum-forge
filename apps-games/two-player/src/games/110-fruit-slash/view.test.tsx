@@ -111,6 +111,8 @@ describe("Fruit Slash view: vs Friend", () => {
     await play("friend");
     await untilIcon("fruit");
     slash("p2");
+    // A tap on a fruit is settled on the next step.
+    app?.frames(2);
     await settle();
     expect(points("p2")).toBe(1);
     expect(points("p1")).toBe(0);
@@ -143,6 +145,7 @@ describe("Fruit Slash view: vs Friend", () => {
     await play("friend");
     await untilIcon("fruit");
     slash("p1");
+    app?.frames(2);
     await settle();
     expect(points("p1")).toBe(1);
     await untilIcon("decoy");
@@ -175,6 +178,7 @@ describe("Fruit Slash view: vs Bot", () => {
     await play("bot", 1);
     await untilIcon("fruit");
     slash("p1");
+    app?.frames(2);
     await settle();
     expect(points("p1")).toBe(1);
   });
@@ -185,6 +189,7 @@ describe("Fruit Slash view: reduced motion", () => {
     await play("friend", null, true);
     await untilIcon("fruit");
     slash("p1");
+    app?.frames(2);
     await settle();
     expect(points("p1")).toBe(1);
     expect(app?.host.querySelector(".fruit__blade--swing")).toBeNull();

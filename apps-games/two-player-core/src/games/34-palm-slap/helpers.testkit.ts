@@ -1,12 +1,13 @@
 import type { Seat } from "../../match/seats";
 import { core, type PalmState, READY_STEPS } from "./index";
+import { initPalm } from "./rules";
 
 const { createRng } = await import("@web-games/kit");
 
 export const makeRng = createRng;
 
-export const fresh = (firstSeat: Seat = "p1", seed = 1): PalmState =>
-  core.init({ seed, options: {}, rng: createRng(seed), firstSeat, mode: "friend", level: null });
+/** A fresh game with `firstSeat` attacking first (the real start tosses a coin for it). */
+export const fresh = (firstSeat: Seat = "p1", _seed = 1): PalmState => initPalm(firstSeat);
 
 const context = { rng: createRng(0) };
 

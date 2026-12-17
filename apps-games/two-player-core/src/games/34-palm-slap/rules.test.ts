@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { exchange, fresh, goLive, tap, wait } from "./helpers.testkit";
+import { exchange, fresh, goLive, makeRng, tap, wait } from "./helpers.testkit";
 import {
   core,
   DODGE_HOLD,
@@ -290,5 +290,20 @@ describe("34 palm slap: purity and determinism", () => {
   it("gives the same state for the same inputs", () => {
     const play = () => exchange(fresh("p2", 9), { slap: 33, dodge: 40 });
     expect(play()).toEqual(play());
+  });
+});
+
+describe("34 palm slap: a fair start", () => {
+  const init = (seed: number, firstSeat: "p1" | "p2") =>
+    core.init({ seed, options: {}, rng: makeRng(seed), firstSeat, mode: "friend", level: null });
+
+  it("tosses a seeded coin for the starting edge, whichever seat the round names first", () => {
+    const edges = new Set<string>();
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const s = init(seed, "p1");
+      expect(init(seed, "p2")).toEqual(s);
+      edges.add(s.attacker);
+    }
+    expect(edges).toEqual(new Set(["p1", "p2"]));
   });
 });

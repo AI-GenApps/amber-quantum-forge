@@ -50,16 +50,19 @@ export const initialState = (context: InitContext): ToppingState => {
   const { rng } = context;
   const { k, interval } = roundSettings(roundOf(context));
   const demoEnd = k * interval + HOLD_TICKS;
+  const pattern = makePattern(k, rng);
+  const tieBreak: Seat = rng.chance(0.5) ? "p1" : "p2";
   return {
     k,
     interval,
-    pattern: makePattern(k, rng),
+    pattern,
     tick: 0,
     phase: "demo",
     buildAt: demoEnd + BEAT_TICKS,
     pizza: { p1: [], p2: [] },
     bells: { p1: null, p2: null },
     bellOrder: [],
+    tieBreak,
     correct: { p1: false, p2: false },
     winner: null,
   };
@@ -110,8 +113,10 @@ const finish = (state: ToppingState): ToppingState => {
     p2: state.bells.p2 !== null && matches(state, "p2"),
   };
   let winner: Seat | "draw" = "draw";
-  if (correct.p1 && correct.p2) winner = state.bellOrder[0] as Seat;
-  else if (correct.p1) winner = "p1";
+  if (correct.p1 && correct.p2) {
+    const same = state.bells.p1 === state.bells.p2;
+    winner = same ? state.tieBreak : (state.bellOrder[0] as Seat);
+  } else if (correct.p1) winner = "p1";
   else if (correct.p2) winner = "p2";
   return { ...state, phase: "over", correct, winner };
 };

@@ -109,6 +109,8 @@ describe("Gem Snatch view: vs Friend", () => {
     expect(q("gem-p2")?.dataset.lid).toBe("open");
     expect(text("gem-label-p1")).toBe("Grab!");
     grab("p2");
+    // The grab is settled on the next step.
+    app?.frames(2);
     await settle();
     expect(q("gem-hand-p2")?.dataset.state).toBe("lunge");
     expect(q("gem-hand-p1")?.dataset.state).toBe("idle");
@@ -164,6 +166,7 @@ describe("Gem Snatch view: vs Bot", () => {
     await play("bot", 1);
     await untilOpen();
     grab("p1");
+    app?.frames(2);
     await settle();
     expect(won("p1")).toBe(1);
     expect(text("gem-label-p1")).toBe("Got it!");
@@ -176,6 +179,7 @@ describe("Gem Snatch view: reduced motion", () => {
     expect(app?.host.querySelector(".duo-reduced")).not.toBeNull();
     await untilOpen();
     grab("p1");
+    app?.frames(2);
     await settle();
     expect(won("p1")).toBe(1);
   });

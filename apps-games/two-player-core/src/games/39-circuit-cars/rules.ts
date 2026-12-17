@@ -20,15 +20,26 @@ const gridCar = (lane: number, back: number): Car => ({
 });
 
 /** Each car sits within 1.5 units of the grid mark, the seeded jitter being the only chance in a race. */
-export const initialState = ({ firstSeat, rng }: InitContext): CarState => ({
-  tick: 0,
-  cars: {
-    p1: gridCar(firstSeat === "p1" ? LANE : -LANE, rng.float(-GRID_JITTER, GRID_JITTER)),
-    p2: gridCar(firstSeat === "p2" ? LANE : -LANE, rng.float(-GRID_JITTER, GRID_JITTER)),
-  },
-  sticks: { p1: ZERO, p2: ZERO },
-  result: null,
-});
+/**
+ * The grid with `inside` in the better lane. Without `inside`, a seeded coin picks it, so the
+ * round's first seat gets no edge.
+ */
+export const startRace = (rng: Rng, inside?: Seat): CarState => {
+  const p1Back = rng.float(-GRID_JITTER, GRID_JITTER);
+  const p2Back = rng.float(-GRID_JITTER, GRID_JITTER);
+  const lane: Seat = inside ?? (rng.chance(0.5) ? "p1" : "p2");
+  return {
+    tick: 0,
+    cars: {
+      p1: gridCar(lane === "p1" ? LANE : -LANE, p1Back),
+      p2: gridCar(lane === "p2" ? LANE : -LANE, p2Back),
+    },
+    sticks: { p1: ZERO, p2: ZERO },
+    result: null,
+  };
+};
+
+export const initialState = ({ rng }: InitContext): CarState => startRace(rng);
 
 /** A seat's stick (x right, y up on its own screen) as a world vector: seat 2 sits turned half a turn. */
 export const stickToWorld = (seat: Seat, x: number, y: number): Vec => {
