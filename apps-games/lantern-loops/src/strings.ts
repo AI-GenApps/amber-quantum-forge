@@ -290,6 +290,7 @@ export const strings = defineStrings({
   "about.fontRoleDisplay": "titles and numerals",
   "about.fontRoleBody": "text and labels",
   "about.privacy": "Lantern Loops collects no data and makes no network requests.",
+  "about.privacyPlaygama": "Saved progress and ad delivery are managed by Playgama.",
 
   "toast.freeze": "Your streak freeze kept the streak alive",
   "toast.tokenCap": "Token jar is full",
