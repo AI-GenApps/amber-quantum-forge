@@ -104,3 +104,17 @@ export const isBotColor = (match: Pick<ChessMatchRecord, "botColor">, color: Che
 export function seatPublicId(matchId: string, color: ChessColor): string {
   return `seat_${createHash("sha256").update(`chess-seat:${matchId}:${color}`).digest("hex").slice(0, 16)}`;
 }
+
+/**
+ * The strength band of a bot persona rating, for the admin report's "human win rate by
+ * difficulty". The bands are the rating steps `botStrength` (bot-engine.ts) maps to a search
+ * depth, so each label is one engine setting; keep them in step.
+ */
+export function botDifficultyLabel(rating: number): string {
+  if (rating < 800) return "under 800";
+  if (rating < 1100) return "800-1099";
+  if (rating < 1400) return "1100-1399";
+  if (rating < 1700) return "1400-1699";
+  if (rating < 2000) return "1700-1999";
+  return "2000+";
+}

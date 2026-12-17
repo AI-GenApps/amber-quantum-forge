@@ -18,7 +18,7 @@ import {
   roomDeadline,
   ticketDeadline,
 } from "./deadlines";
-import type { LudoDeadlineOp, LudoOutbox, LudoState } from "./store";
+import type { LudoDeadlineOp, LudoEventRow, LudoOutbox, LudoState } from "./store";
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
 
@@ -98,6 +98,40 @@ function deriveDeadlines(
   return ops;
 }
 
+/**
+ * Difficulty label of a match whose only bot seats are human seats the server took over after
+ * missed turns. Those seats carry a stored `medium` difficulty (the sweep sets it), so they are
+ * told apart from matchmaking bot fills by subject, not by difficulty.
+ */
+const TAKEOVER_DIFFICULTY = "takeover";
+
+/**
+ * What the admin page needs to tune the personas: the bot difficulty at the table and whether a
+ * human won. The winner comes from the `match_finished` event of this commit; a match that ended
+ * without one (abandoned) leaves `humanWon` out. A taken-over seat is played by the server, so it
+ * winning counts as a bot win; the match is labelled `takeover` when no bot was filled in.
+ * Server only: telemetry never reaches a client.
+ */
+function botOutcomeMeta(
+  after: LudoState,
+  matchId: string,
+  newEvents: readonly LudoEventRow[],
+): { botDifficulty: string; humanWon?: boolean } {
+  const seats = after.players.filter((p) => p.matchId === matchId);
+  // Matchmaking bot fills carry a `bot:` subject; a taken-over human keeps its own subject.
+  const filledBots = seats.filter(
+    (p) => p.isBot && p.subject?.startsWith(LUDO_BOT_SUBJECT_PREFIX) === true,
+  );
+  const botDifficulty =
+    filledBots.find((p) => p.botDifficulty !== null)?.botDifficulty ?? TAKEOVER_DIFFICULTY;
+  const finished = newEvents.find((e) => e.matchId === matchId && e.eventType === "match_finished");
+  const winnerOrder = (finished?.payload as { winner_order?: unknown } | null)?.winner_order;
+  const winnerSeat = Array.isArray(winnerOrder) ? winnerOrder[0] : undefined;
+  if (typeof winnerSeat !== "number") return { botDifficulty };
+  const winner = seats.find((p) => p.seat === winnerSeat);
+  return winner ? { botDifficulty, humanWon: !winner.isBot } : { botDifficulty };
+}
+
 function deriveTelemetry(
   environment: LudoEnvironment,
   before: LudoState,
@@ -154,7 +188,7 @@ function deriveTelemetry(
         matchId,
         reason: row.status === "abandoned" ? "abandoned" : forfeit ? "forfeit" : "completed",
         valueMs: Math.max(0, Date.parse(row.updatedAt) - Date.parse(row.createdAt)),
-        meta,
+        meta: botSeats > 0 ? { ...meta, ...botOutcomeMeta(after, matchId, newEvents) } : meta,
       });
     }
   }

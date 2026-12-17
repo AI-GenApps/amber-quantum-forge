@@ -6,7 +6,8 @@
     ".": "./src/index.ts",
     "./types/config": "./src/types/config.ts",
     "./firebase": "./src/firebase/admin.ts",
-    "./chess-realtime": "./src/games/chess/realtime/index.ts"
+    "./chess-realtime": "./src/games/chess/realtime/index.ts",
+    "./match-insights": "./src/games/match/insights-entry.ts"
   },
   "scripts": {
     "grant-admin": "bun run scripts/grant-admin.ts",

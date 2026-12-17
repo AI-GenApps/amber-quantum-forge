@@ -11,7 +11,7 @@ Status: planned (2026-12-16)
 | 5 | Relay service | `feat/match-service/05-relay` | [#74](https://github.com/AI-GenApps/amber-quantum-forge/pull/74) | in review |
 | 6 | Chess client on relay | `feat/match-service/06-chess-client` | [#75](https://github.com/AI-GenApps/amber-quantum-forge/pull/75) | in review |
 | 7 | Ludo client on relay | `feat/match-service/07-ludo-client` | [#76](https://github.com/AI-GenApps/amber-quantum-forge/pull/76) | in review |
-| 8 | Admin multiplayer insights | `feat/match-service/08-admin` | — | planned |
+| 8 | Admin multiplayer insights | `feat/match-service/08-admin` | [#77](https://github.com/AI-GenApps/amber-quantum-forge/pull/77) | in review |
 | 9 | Docs, disclosure, runbook | `feat/match-service/09-golive` | — | planned |
 
 ## Owner actions before go-live
