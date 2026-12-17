@@ -9,7 +9,7 @@ Status: planned (2026-12-16)
 | 3 | Ludo onto core | `feat/match-service/03-ludo` | [#72](https://github.com/AI-GenApps/amber-quantum-forge/pull/72) | in review |
 | 4 | Chess onto core | `feat/match-service/04-chess` | [#73](https://github.com/AI-GenApps/amber-quantum-forge/pull/73) | in review |
 | 5 | Relay service | `feat/match-service/05-relay` | [#74](https://github.com/AI-GenApps/amber-quantum-forge/pull/74) | in review |
-| 6 | Chess client on relay | `feat/match-service/06-chess-client` | — | planned |
+| 6 | Chess client on relay | `feat/match-service/06-chess-client` | [#75](https://github.com/AI-GenApps/amber-quantum-forge/pull/75) | in review |
 | 7 | Ludo client on relay | `feat/match-service/07-ludo-client` | — | planned |
 | 8 | Admin multiplayer insights | `feat/match-service/08-admin` | — | planned |
 | 9 | Docs, disclosure, runbook | `feat/match-service/09-golive` | — | planned |
@@ -22,3 +22,4 @@ Status: planned (2026-12-16)
 - [ ] Create the relay Postgres role and set secrets (see `docs-internal/setup/02-env-vars.md`).
 - [ ] Set `MATCH_RELAY_*` on Vercel, then flip the flags per the runbook.
 - [ ] Device QA of the Ludo Flutter relay client.
+- [ ] Set `feature_flags.chessRealtimeRelay` to `true` (`PUT /api/config/feature_flags`) once the relay is live, to move the Chess web client onto it.
