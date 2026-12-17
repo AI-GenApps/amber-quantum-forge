@@ -5,7 +5,7 @@ import { aimCameraAtGarden } from "./garden-camera";
 import { clearGardenScenery, createGardenScenery } from "./garden-scenery";
 import { clearPlantVisuals, updatePlantVisuals } from "./plant-visuals";
 
-export type GardenView = {
+type GardenView = {
     plot: GardenListing;
     folder: Folder;
     sceneryFolder: Folder;

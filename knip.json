@@ -2,7 +2,13 @@
   "$schema": "./node_modules/knip/schema.json",
   "workspaces": {
     ".": {
-      "entry": ["scripts/**/*.test.ts", "scripts/portals/package.ts"],
+      "entry": [
+        "scripts/**/*.test.ts",
+        "scripts/portals/package.ts",
+        "apps-roblox/*/src/**/*.client.ts",
+        "apps-roblox/*/src/**/*.server.ts",
+        "apps-roblox/*/tests/*.test.js"
+      ],
       "ignore": [".agents/games/crowd-cannon/store/*.ts", "scripts/games/playgama-vite.d.mts"]
     },
     "apps-games/city-drive": {

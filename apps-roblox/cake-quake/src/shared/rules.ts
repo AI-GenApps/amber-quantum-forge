@@ -1,8 +1,8 @@
 import { defaultCakeThemeId, isCakeThemeId, nextOwnedTheme, themeById, type CakeThemeId } from "./themes";
 
 export type Phase = "playing" | "lost";
-export type Verdict = "ready" | "good" | "perfect" | "close" | "miss" | "crowned";
-export type PlacementVerdict = "good" | "perfect" | "close";
+type Verdict = "ready" | "good" | "perfect" | "close" | "miss" | "crowned";
+type PlacementVerdict = "good" | "perfect" | "close";
 
 export type State = {
     round: number;

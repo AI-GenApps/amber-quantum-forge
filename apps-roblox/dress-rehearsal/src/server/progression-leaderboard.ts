@@ -1,4 +1,4 @@
-export type LeaderboardEntry = { rank: number; userId: number; username: string; score: number };
+type LeaderboardEntry = { rank: number; userId: number; username: string; score: number };
 export type LeaderboardSnapshot = { available: boolean; studio: boolean; entries: LeaderboardEntry[] };
 
 const STORE_NAME = "AQF_Progression_Global_Best_v1";

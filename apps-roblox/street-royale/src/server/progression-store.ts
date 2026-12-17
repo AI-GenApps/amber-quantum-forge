@@ -4,10 +4,10 @@ type SessionLease = { ownerJobId: string; leaseId: string; expiresAt: number };
 type StoredRecord = { schemaVersion: number; profile: Profile; lease?: SessionLease; lastReleasedLeaseId?: string };
 type UpdateResult = { status: "updated"; record: StoredRecord } | { status: "cancelled" | "transient" };
 
-export type LoadResult = { status: "loaded"; profile: Profile } | { status: "lease-lost" | "transient" };
-export type SaveResult = "saved" | "lease-lost" | "transient";
-export type ReceiptResult = "committed" | "lease-lost" | "uncertain";
-export type ReleaseResult = "released" | "lease-lost" | "transient";
+type LoadResult = { status: "loaded"; profile: Profile } | { status: "lease-lost" | "transient" };
+type SaveResult = "saved" | "lease-lost" | "transient";
+type ReceiptResult = "committed" | "lease-lost" | "uncertain";
+type ReleaseResult = "released" | "lease-lost" | "transient";
 
 const PROFILE_STORE_NAME = "AQF_PlayerProgression_v1";
 const LEASE_SECONDS = 180;

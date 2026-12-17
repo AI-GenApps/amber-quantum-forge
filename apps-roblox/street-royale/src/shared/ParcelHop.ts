@@ -150,7 +150,7 @@ export function newRun(now: number, runNumber = 0): Run {
 	};
 }
 
-export function timeLeft(run: Run, now: number): number {
+function timeLeft(run: Run, now: number): number {
 	const effectiveNow = run.finishedAt ?? now;
 	const route = missionForRoute(run.routeId);
 	return max(0, route.timeLimit - max(0, effectiveNow - run.startedAt));
