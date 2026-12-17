@@ -30,6 +30,8 @@ Bot results never change Elo, leaderboards, win streaks or coin balances. XP is 
 ## Wire and privacy
 
 - Clients receive opaque per-match seat ids, never a co-player's Firebase UID and never a `bot:` prefix. `isBot`, `is_bot` and `bot_filled` never leave the server. A client's own uid on its own seat is the one temporary exception (see Decided, 1).
+- The relay's `presence` frame names only the recipient's own seat. The relay cannot tell bot seats from human ones, and a bot seat never has a socket, so broadcasting the connected seats would show which opponent is a bot. Opponent presence is out of scope until the API publishes it for every seat, bot seats included (interim decision of M5; the owner can overrule it before M6/M7 clients rely on presence).
+- Relay frames carry no Firebase uid: the chess `started` event is published with `white` and `black` reduced to `nickname` and `rating`, and `actorUid` is null.
 - The server and admin portal keep full truth.
 - Every seat, human or bot, carries a persona (name and avatar id), so the shape of a seat never reveals a bot. In a private room the persona name is the player's own profile name (see Decided, 3).
 

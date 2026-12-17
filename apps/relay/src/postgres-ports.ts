@@ -21,6 +21,8 @@ type Sql = postgres.Sql;
 const LOCK_KEY_1 = 0x6d61;
 const LOCK_KEY_2 = 0x7463;
 const NOTIFY_CHANNEL = "match_deadline";
+/** Keys per `findMany` statement (3 parameters each, far below the protocol's 65535). */
+const FIND_MANY_CHUNK = 500;
 
 interface DeadlineDbRow {
   game_id: string;
@@ -64,6 +66,23 @@ export class PostgresDeadlineSource implements DeadlineSource {
     );
     const [row] = rows;
     return row ? toRow(row) : null;
+  }
+
+  async findMany(keys: readonly DeadlineKeyParts[]): Promise<DeadlineRow[]> {
+    const found: DeadlineRow[] = [];
+    for (let start = 0; start < keys.length; start += FIND_MANY_CHUNK) {
+      const chunk = keys.slice(start, start + FIND_MANY_CHUNK);
+      const tuples = chunk.map(
+        (_, i) => `($${i * 3 + 1}::text, $${i * 3 + 2}::text, $${i * 3 + 3}::text)`,
+      );
+      const rows = await this.sql.unsafe<DeadlineDbRow[]>(
+        `select ${COLUMNS} from match_deadlines
+         where (game_id, kind, subject_id) in (${tuples.join(", ")})`,
+        chunk.flatMap((key) => [key.gameId, key.kind, key.subjectId]),
+      );
+      for (const row of rows) found.push(toRow(row));
+    }
+    return found;
   }
 }
 

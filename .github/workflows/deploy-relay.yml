@@ -77,18 +77,22 @@ jobs:
       RELAY_SSH_HOST: ${{ secrets.RELAY_SSH_HOST }}
       RELAY_SSH_USER: ${{ secrets.RELAY_SSH_USER }}
       RELAY_SSH_KEY: ${{ secrets.RELAY_SSH_KEY }}
+      # Output of `ssh-keyscan -t ed25519 <host>` taken once from a trusted network; the runner is
+      # fresh on every run, so without it the host key would be trusted blindly.
+      RELAY_SSH_KNOWN_HOSTS: ${{ secrets.RELAY_SSH_KNOWN_HOSTS }}
       RELAY_DEPLOY_DIR: ${{ vars.RELAY_DEPLOY_DIR || '/opt/match-relay' }}
     steps:
       - name: Skip when SSH secrets are not configured
-        if: env.RELAY_SSH_HOST == '' || env.RELAY_SSH_USER == '' || env.RELAY_SSH_KEY == ''
-        run: echo "RELAY_SSH_HOST, RELAY_SSH_USER or RELAY_SSH_KEY is not set; the image is pushed, roll it out by hand."
+        if: env.RELAY_SSH_HOST == '' || env.RELAY_SSH_USER == '' || env.RELAY_SSH_KEY == '' || env.RELAY_SSH_KNOWN_HOSTS == ''
+        run: echo "RELAY_SSH_HOST, RELAY_SSH_USER, RELAY_SSH_KEY or RELAY_SSH_KNOWN_HOSTS is not set; the image is pushed, roll it out by hand."
       - name: Pull and restart on the VPS
-        if: env.RELAY_SSH_HOST != '' && env.RELAY_SSH_USER != '' && env.RELAY_SSH_KEY != ''
+        if: env.RELAY_SSH_HOST != '' && env.RELAY_SSH_USER != '' && env.RELAY_SSH_KEY != '' && env.RELAY_SSH_KNOWN_HOSTS != ''
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$RELAY_SSH_KEY" > ~/.ssh/relay_key
           chmod 600 ~/.ssh/relay_key
-          ssh -i ~/.ssh/relay_key -o StrictHostKeyChecking=accept-new -o BatchMode=yes \
+          printf '%s\n' "$RELAY_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/relay_key -o StrictHostKeyChecking=yes -o BatchMode=yes \
             "$RELAY_SSH_USER@$RELAY_SSH_HOST" \
             "cd '$RELAY_DEPLOY_DIR' && RELAY_IMAGE_TAG='${{ github.sha }}' docker compose pull && RELAY_IMAGE_TAG='${{ github.sha }}' docker compose up -d --remove-orphans"
           rm -f ~/.ssh/relay_key

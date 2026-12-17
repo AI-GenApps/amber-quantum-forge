@@ -10,13 +10,29 @@ import { chessRealtimePublisher } from "./publish";
 import type { ChessEventPublisher } from "./publisher";
 import { eventToFrame } from "./realtime/protocol";
 
+/** Drops every `uid` key from a seat object (`{ uid, nickname, rating }` becomes `{ nickname, rating }`). */
+function withoutUid(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(withoutUid);
+  if (value === null || typeof value !== "object") return value;
+  const out: Record<string, unknown> = {};
+  for (const [key, inner] of Object.entries(value)) {
+    if (key === "uid" || key.endsWith("Uid")) continue;
+    out[key] = withoutUid(inner);
+  }
+  return out;
+}
+
 /**
- * The event as the relay carries it: the realtime event frame, without `actorUid`. A socket in the
- * room belongs to one of the two players, and the other player's Firebase uid is not theirs to
- * learn. The client has the actor from `payload` (`color`, `by`) and its own `clientId`.
+ * The event as the relay carries it: the realtime event frame with no Firebase uid anywhere. A
+ * socket in the room belongs to one of the two players, and neither uid is the other's to learn
+ * (bot-policy.md, "Wire and privacy": a bot seat's uid has no player row, so it would also reveal
+ * the bot). `actorUid` is nulled and the `started` payload's `white`/`black` keep only
+ * `nickname` and `rating`. The client has the actor from `payload` (`color`, `by`) and its own
+ * `clientId`.
  */
 export function relayEventFrame(event: ChessMatchEvent) {
-  return { ...eventToFrame(event, false), actorUid: null };
+  const frame = eventToFrame(event, false);
+  return { ...frame, actorUid: null, payload: withoutUid(frame.payload) as typeof frame.payload };
 }
 
 export class ChessRelayPublisher implements ChessEventPublisher {

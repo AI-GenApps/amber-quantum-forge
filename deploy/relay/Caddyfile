@@ -20,8 +20,15 @@
 		flush_interval -1
 	}
 
+	# The WebSocket token rides in Sec-WebSocket-Protocol ("bearer.<relayToken>"), and Caddy logs
+	# request headers, so delete it (and credentials) from the access log.
 	log {
 		output stdout
-		format json
+		format filter {
+			wrap json
+			request>headers>Sec-Websocket-Protocol delete
+			request>headers>Authorization delete
+			request>headers>Cookie delete
+		}
 	}
 }

@@ -104,9 +104,11 @@ describe("resolveMatchViewPublisher with the relay", () => {
     expect(resolveMatchViewPublisher(new NullTransport())).toBeInstanceOf(NullMatchViewPublisher);
   });
 
-  it("fans out to the relay once a relay transport exists", () => {
-    expect(resolveMatchViewPublisher(new RecordingTransport())).toBeInstanceOf(
-      FanoutMatchViewPublisher,
-    );
+  it("fans out to the relay once a relay transport exists", async () => {
+    const transport = new RecordingTransport();
+    await resolveMatchViewPublisher(transport).publish("ludo", "debug", "m1", view());
+    expect(transport.frames).toEqual([
+      { gameId: "ludo", matchId: "m1", payload: matchViewToWire(view(), null) },
+    ]);
   });
 });

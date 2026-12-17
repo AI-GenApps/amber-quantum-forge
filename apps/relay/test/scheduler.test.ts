@@ -293,6 +293,57 @@ describe("the API's answer", () => {
     await s.stop();
   });
 
+  it("does not retry a rejected row on every reload, only once its version changes", async () => {
+    source.set(row({ subjectId: "m1", dueAtMs: clock.now(), version: 1 }));
+    advance.onRequest = null;
+    advance.fallback = { kind: "reject", reason: "status_404" };
+    const s = scheduler({ refillMs: 60_000 });
+    await s.start();
+    await clock.advance(0);
+    expect(advance.requests).toHaveLength(1);
+    await clock.advance(300_000);
+    expect(advance.requests).toHaveLength(1);
+    source.set(row({ subjectId: "m1", dueAtMs: clock.now(), version: 2 }));
+    await clock.advance(60_000);
+    expect(advance.requests).toHaveLength(2);
+    expect(advance.requests[1]?.version).toBe(2);
+    await s.stop();
+  });
+
+  it("leaves a row alone for the cooldown after its retries ran out, then tries again", async () => {
+    source.set(row({ subjectId: "m1", dueAtMs: clock.now(), version: 1 }));
+    advance.onRequest = null;
+    advance.fallback = { kind: "retry", reason: "status_500" };
+    const s = scheduler({
+      maxAttempts: 1,
+      backoffBaseMs: 1_000,
+      refillMs: 30_000,
+      giveUpCooldownMs: 120_000,
+    });
+    await s.start();
+    await clock.advance(0);
+    await clock.advance(1_000);
+    expect(advance.requests).toHaveLength(2);
+    await clock.advance(90_000);
+    expect(advance.requests).toHaveLength(2);
+    await clock.advance(60_000);
+    expect(advance.requests.length).toBeGreaterThan(2);
+    await s.stop();
+  });
+
+  it("looks a burst of notifications up in one read", async () => {
+    const s = scheduler({ refillMs: 600_000 });
+    await s.start();
+    for (let i = 0; i < 50; i++) {
+      source.set(row({ subjectId: `m${i}`, dueAtMs: clock.now() + 5_000, version: 1 }));
+      listener.emit(`ludo:match:m${i}`);
+    }
+    await flush();
+    expect(source.finds).toBeLessThanOrEqual(2);
+    expect(s.stats().timersArmed).toBe(50);
+    await s.stop();
+  });
+
   it("ignores the answer for a deadline that was replaced while its request was out", async () => {
     source.set(row({ subjectId: "m1", dueAtMs: clock.now(), version: 1 }));
     let release: () => void = () => {};

@@ -31,10 +31,14 @@ describe("publish", () => {
     rooms.join(KEY, a, 0);
     expect(rooms.publish("ludo", "m1", { n: 1 })).toEqual({ seq: 1, delivered: 1 });
     expect(rooms.publish("ludo", "m1", { n: 2 })).toEqual({ seq: 2, delivered: 1 });
-    expect(rooms.publish("ludo", "other", { n: 1 })).toEqual({ seq: 1, delivered: 0 });
+    // A room created later starts above every number handed out so far (see eviction below).
+    expect(rooms.publish("ludo", "other", { n: 1 })).toEqual({ seq: 3, delivered: 0 });
+    expect(rooms.publish("ludo", "other", { n: 2 })).toEqual({ seq: 4, delivered: 0 });
+    expect(rooms.publish("ludo", "m1", { n: 3 })).toEqual({ seq: 3, delivered: 1 });
     expect(a.frames.filter((f) => f.type === "event")).toEqual([
       { type: "event", seq: 1, payload: { n: 1 } },
       { type: "event", seq: 2, payload: { n: 2 } },
+      { type: "event", seq: 3, payload: { n: 3 } },
     ]);
   });
 
@@ -122,32 +126,61 @@ describe("join and resume", () => {
   });
 });
 
+describe("sequence numbers across eviction", () => {
+  function evictedAndRecreated(): RoomRegistry {
+    let now = 0;
+    const rooms = new RoomRegistry({ now: () => now, idleEvictMs: 1_000 });
+    for (let i = 0; i < 5; i++) rooms.publish("ludo", "m1", `old-${i}`);
+    now = 1_000;
+    expect(rooms.sweep()).toBe(1);
+    return rooms;
+  }
+
+  it("asks for a resync when the client missed frames of the evicted room", () => {
+    const rooms = evictedAndRecreated();
+    for (let i = 0; i < 8; i++) rooms.publish("ludo", "m1", `new-${i}`);
+    // The client held seq 3 of the old room; the new room has since passed 3.
+    const client = new TestClient("a", 0);
+    rooms.join(KEY, client, 3);
+    expect(client.types()).toEqual(["hello", "resync_required", "presence"]);
+  });
+
+  it("keeps numbering above the evicted room, so a client that was current just continues", () => {
+    const rooms = evictedAndRecreated();
+    rooms.publish("ludo", "m1", "new-0");
+    rooms.publish("ludo", "m1", "new-1");
+    const client = new TestClient("a", 0);
+    rooms.join(KEY, client, 5);
+    expect(client.events()).toEqual([6, 7]);
+  });
+
+  it("starts a room recreated after memory eviction above every number handed out", () => {
+    const rooms = new RoomRegistry({ now: () => 0, maxBufferedBytes: 150 });
+    rooms.publish("ludo", "a", "x".repeat(100));
+    rooms.publish("ludo", "b", "y".repeat(100));
+    expect(rooms.stats().rooms).toBe(1);
+    const client = new TestClient("c", 0);
+    rooms.join("ludo:a", client, 0);
+    expect(client.frames[0]).toMatchObject({ type: "hello", seq: 2 });
+  });
+});
+
 describe("presence", () => {
-  it("tells everyone which seats are connected as sockets come and go", () => {
+  it("tells a socket only its own seat, so a bot seat cannot be told from a human one", () => {
     const rooms = new RoomRegistry();
     const a = new TestClient("a", 0);
     const b = new TestClient("b", 1);
+    const spectator = new TestClient("s");
     rooms.join(KEY, a, 0);
     rooms.join(KEY, b, 0);
-    expect(a.frames.at(-1)).toEqual({ type: "presence", seats: [0, 1] });
-    expect(b.frames.at(-1)).toEqual({ type: "presence", seats: [0, 1] });
-    rooms.leave(KEY, b);
-    expect(a.frames.at(-1)).toEqual({ type: "presence", seats: [0] });
-    rooms.leave(KEY, b);
-    expect(a.frames.filter((f) => f.type === "presence")).toHaveLength(3);
-  });
-
-  it("counts a seat once however many sockets hold it, and leaves spectators out", () => {
-    const rooms = new RoomRegistry();
-    const first = new TestClient("a1", 0);
-    const second = new TestClient("a2", 0);
-    const spectator = new TestClient("s");
-    rooms.join(KEY, first, 0);
-    rooms.join(KEY, second, 0);
     rooms.join(KEY, spectator, 0);
-    expect(spectator.frames.at(-1)).toEqual({ type: "presence", seats: [0] });
-    rooms.leave(KEY, first);
-    expect(second.frames.at(-1)).toEqual({ type: "presence", seats: [0] });
+    expect(a.frames.filter((f) => f.type === "presence")).toEqual([
+      { type: "presence", seats: [0] },
+    ]);
+    expect(b.frames.at(-1)).toEqual({ type: "presence", seats: [1] });
+    expect(spectator.frames.at(-1)).toEqual({ type: "presence", seats: [] });
+    rooms.leave(KEY, b);
+    expect(a.frames.filter((f) => f.type === "presence")).toHaveLength(1);
   });
 });
 

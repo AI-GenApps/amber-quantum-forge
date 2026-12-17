@@ -33,6 +33,11 @@ export interface SchedulerOptions {
   maxAttempts?: number;
   backoffBaseMs?: number;
   backoffMaxMs?: number;
+  /**
+   * How long a deadline whose retries ran out is left alone (a rejected one is left alone until
+   * its version changes). Without this every reload would retry and log it again. Default 5 min.
+   */
+  giveUpCooldownMs?: number;
   /** Earliest a deadline that did not move is asked again. Default 1 s. */
   minRefireMs?: number;
   /** Rows loaded per reload. Default 10000. */
@@ -79,6 +84,8 @@ interface HeapItem {
 }
 
 const LAG_WINDOW = 200;
+/** Keys looked up in one read when notifications arrive in a burst. */
+const NOTIFY_BATCH = 200;
 
 function keyOf(parts: DeadlineKeyParts): string {
   return `${parts.gameId}:${parts.kind}:${parts.subjectId}`;
@@ -98,6 +105,7 @@ export class DeadlineScheduler {
   private readonly maxAttempts: number;
   private readonly backoffBaseMs: number;
   private readonly backoffMaxMs: number;
+  private readonly giveUpCooldownMs: number;
   private readonly minRefireMs: number;
   private readonly loadLimit: number;
   private readonly random: () => number;
@@ -107,6 +115,12 @@ export class DeadlineScheduler {
   private readonly inFlight = new Set<Promise<void>>();
   private readonly lags: number[] = [];
   private readonly pendingNotifies = new Set<string>();
+  /**
+   * Rows the API rejected or that ran out of retries, by key. A reload skips a row while its
+   * version is the one recorded (and, for a give-up, the cooldown has not passed), so a row that
+   * can never be advanced is not retried and logged every minute.
+   */
+  private readonly quarantined = new Map<string, { version: number; untilMs: number | null }>();
 
   private running = false;
   private leader = false;
@@ -138,6 +152,7 @@ export class DeadlineScheduler {
     this.maxAttempts = options.maxAttempts ?? 6;
     this.backoffBaseMs = options.backoffBaseMs ?? 1_000;
     this.backoffMaxMs = options.backoffMaxMs ?? 60_000;
+    this.giveUpCooldownMs = options.giveUpCooldownMs ?? 5 * 60_000;
     this.minRefireMs = options.minRefireMs ?? 1_000;
     this.loadLimit = options.loadLimit ?? 10_000;
     this.random = options.random ?? Math.random;
@@ -243,6 +258,7 @@ export class DeadlineScheduler {
     this.entries.clear();
     this.heap.clear();
     this.pendingNotifies.clear();
+    this.quarantined.clear();
     const stopListening = this.stopListening;
     this.stopListening = null;
     try {
@@ -294,6 +310,9 @@ export class DeadlineScheduler {
       for (const [key, entry] of Array.from(this.entries)) {
         if (!loaded.has(key) && entry.attempts === 0) this.entries.delete(key);
       }
+      for (const key of Array.from(this.quarantined.keys())) {
+        if (!loaded.has(key)) this.quarantined.delete(key);
+      }
     }
     this.armTimer();
   }
@@ -313,22 +332,29 @@ export class DeadlineScheduler {
     void this.drainNotifies();
   }
 
-  /** One notification at a time, repeats of a key coalesced, so reads cannot land out of order. */
+  /** Notifications are read in batches, repeats of a key coalesced, so reads cannot land out of order. */
   private async drainNotifies(): Promise<void> {
     try {
       while (this.leader && this.pendingNotifies.size > 0) {
-        const first = this.pendingNotifies.values().next().value as string;
-        this.pendingNotifies.delete(first);
-        const [gameId, kind, subjectId] = JSON.parse(first) as [
-          string,
-          DeadlineRow["kind"],
-          string,
-        ];
+        const batch = Array.from(this.pendingNotifies).slice(0, NOTIFY_BATCH);
+        for (const item of batch) this.pendingNotifies.delete(item);
+        const keys = batch.map((item) => {
+          const [gameId, kind, subjectId] = JSON.parse(item) as [
+            string,
+            DeadlineRow["kind"],
+            string,
+          ];
+          return { gameId, kind, subjectId };
+        });
         try {
-          const row = await this.source.find({ gameId, kind, subjectId });
+          const rows = await this.source.findMany(keys);
           if (!this.leader) return;
-          if (row && row.dueAtMs <= this.clock.now() + this.horizonMs) this.upsert(row);
-          else this.entries.delete(keyOf({ gameId, kind, subjectId }));
+          const byKey = new Map(rows.map((row) => [keyOf(row), row]));
+          for (const key of keys) {
+            const row = byKey.get(keyOf(key));
+            if (row && row.dueAtMs <= this.clock.now() + this.horizonMs) this.upsert(row);
+            else this.entries.delete(keyOf(key));
+          }
           this.armTimer();
         } catch (error) {
           this.log.warn("notify_lookup_failed", describeError(error));
@@ -343,6 +369,14 @@ export class DeadlineScheduler {
   /** Arms or replaces the entry for `row`, unless the row is an older version of what is armed. */
   private upsert(row: DeadlineRow): void {
     const key = keyOf(row);
+    const quarantine = this.quarantined.get(key);
+    if (quarantine) {
+      const stillHeld =
+        quarantine.version === row.version &&
+        (quarantine.untilMs === null || this.clock.now() < quarantine.untilMs);
+      if (stillHeld) return;
+      this.quarantined.delete(key);
+    }
     const existing = this.entries.get(key);
     if (existing) {
       if (existing.row.version > row.version) return;
@@ -449,6 +483,7 @@ export class DeadlineScheduler {
     if (outcome.kind === "reject") {
       this.failures += 1;
       this.entries.delete(entry.key);
+      this.quarantined.set(entry.key, { version: entry.row.version, untilMs: null });
       this.log.error("advance_rejected", { key: entry.key, reason: outcome.reason });
       return;
     }
@@ -481,6 +516,10 @@ export class DeadlineScheduler {
     if (attempts > this.maxAttempts) {
       this.log.error("advance_gave_up", { key: entry.key, reason, attempts });
       this.entries.delete(entry.key);
+      this.quarantined.set(entry.key, {
+        version: entry.row.version,
+        untilMs: now + this.giveUpCooldownMs,
+      });
       return;
     }
     const exponential = Math.min(this.backoffMaxMs, this.backoffBaseMs * 2 ** (attempts - 1));

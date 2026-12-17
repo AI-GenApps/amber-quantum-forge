@@ -54,6 +54,35 @@ describe("ChessRelayPublisher", () => {
     expect(JSON.stringify(transport.frames)).not.toContain("firebase-uid-white");
   });
 
+  it("strips both seats' uids from the started event", async () => {
+    const started: ChessMatchEvent = {
+      matchId: "m1",
+      seq: 1,
+      type: "started",
+      actorUid: null,
+      clientId: null,
+      payload: {
+        white: { uid: "firebase-uid-white", nickname: "Ada", rating: 1200 },
+        black: { uid: "bot-uid-black", nickname: "Rook", rating: 1180 },
+        baseSeconds: 300,
+        incrementSeconds: 0,
+        rated: true,
+        origin: "matchmaking",
+      },
+      createdAt: "2026-12-16T12:00:00.000Z",
+    };
+    const transport = new RecordingTransport();
+    await new ChessRelayPublisher(transport).publish("m1", [started]);
+    const json = JSON.stringify(transport.frames);
+    expect(json).not.toContain("firebase-uid-white");
+    expect(json).not.toContain("bot-uid-black");
+    expect(relayEventFrame(started).payload).toMatchObject({
+      white: { nickname: "Ada", rating: 1200 },
+      black: { nickname: "Rook", rating: 1180 },
+      baseSeconds: 300,
+    });
+  });
+
   it("publishes nothing for an empty batch", async () => {
     const transport = new RecordingTransport();
     await new ChessRelayPublisher(transport).publish("m1", []);

@@ -19,6 +19,8 @@ export interface DeadlineSource {
   /** Rows due at or before `untilMs` (overdue ones included), oldest first, at most `limit`. */
   loadDue(untilMs: number, limit: number): Promise<DeadlineRow[]>;
   find(key: DeadlineKeyParts): Promise<DeadlineRow | null>;
+  /** The rows that exist for `keys`, in one read. Keys without a row are simply absent. */
+  findMany(keys: readonly DeadlineKeyParts[]): Promise<DeadlineRow[]>;
 }
 
 /** Cluster-wide single-leader lock. Held by a dedicated database session. */

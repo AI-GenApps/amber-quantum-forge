@@ -95,6 +95,14 @@ export class FakeSource implements DeadlineSource {
     this.finds += 1;
     return this.rows.get(keyOf(key)) ?? null;
   }
+
+  async findMany(keys: readonly DeadlineKeyParts[]): Promise<DeadlineRow[]> {
+    this.finds += 1;
+    return keys.flatMap((key) => {
+      const found = this.rows.get(keyOf(key));
+      return found ? [found] : [];
+    });
+  }
 }
 
 export class LockHub {

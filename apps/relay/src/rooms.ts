@@ -55,17 +55,11 @@ class Room {
 
   constructor(
     readonly key: string,
-    seqBase: number,
+    startSeq: number,
     nowMs: number,
   ) {
-    this.seq = seqBase;
+    this.seq = startSeq;
     this.lastActivityMs = nowMs;
-  }
-
-  seats(): number[] {
-    const seats = new Set<number>();
-    for (const client of this.clients) if (client.seat !== undefined) seats.add(client.seat);
-    return Array.from(seats).sort((a, b) => a - b);
   }
 }
 
@@ -92,10 +86,18 @@ export class RoomRegistry {
   private readonly maxBufferedBytes: number;
   private readonly onEvict: (key: string, reason: "idle" | "memory") => void;
   private bufferedBytes = 0;
+  /**
+   * The highest sequence number any room has handed out. A room that is evicted (idle, or for
+   * memory while its sockets were away for a moment) and later recreated starts here, not at
+   * `seqBase`: otherwise the new room would reuse numbers a returning client already holds and
+   * `join` would replay the wrong frames instead of asking for a resync.
+   */
+  private highWater: number;
 
   constructor(options: RoomRegistryOptions = {}) {
     this.ringSize = options.ringSize ?? RELAY_RING_BUFFER_SIZE;
     this.seqBase = options.seqBase ?? 0;
+    this.highWater = this.seqBase;
     this.now = options.now ?? Date.now;
     this.idleEvictMs = options.idleEvictMs ?? DEFAULT_IDLE_EVICT_MS;
     this.maxBufferedBytes = options.maxBufferedBytes ?? DEFAULT_MAX_BUFFERED_BYTES;
@@ -105,7 +107,7 @@ export class RoomRegistry {
   private room(key: string): Room {
     let room = this.rooms.get(key);
     if (!room) {
-      room = new Room(key, this.seqBase, this.now());
+      room = new Room(key, this.highWater, this.now());
       this.rooms.set(key, room);
     }
     return room;
@@ -115,6 +117,7 @@ export class RoomRegistry {
   publish(gameId: GameId, matchId: string, payload: unknown): PublishOutcome {
     const room = this.room(roomKey(gameId, matchId));
     room.seq += 1;
+    if (room.seq > this.highWater) this.highWater = room.seq;
     const frame: EventFrame = { type: "event", seq: room.seq, payload };
     const json = JSON.stringify(frame);
     room.ring.push({ seq: room.seq, json });
@@ -144,7 +147,6 @@ export class RoomRegistry {
    */
   join(key: string, client: RoomClient, lastSeq: number): void {
     const room = this.room(key);
-    const seatsBefore = room.seats().join(",");
     room.clients.add(client);
     room.lastActivityMs = this.now();
     client.send({ type: "hello", protocol: RELAY_PROTOCOL_VERSION, room: key, seq: room.seq });
@@ -158,12 +160,11 @@ export class RoomRegistry {
         }
       }
     }
-    const presence: ServerFrame = { type: "presence", seats: room.seats() };
-    if (room.seats().join(",") === seatsBefore) {
-      client.send(presence);
-    } else {
-      this.broadcast(room, presence);
-    }
+    // Presence names only the caller's own seat. The relay cannot tell a bot seat from a human
+    // one, and a bot seat never has a socket, so a list of the connected seats would show which
+    // opponent is a bot (bot-policy.md, "Wire and privacy"). Opponent presence returns when the
+    // API publishes it for every seat, bot seats included.
+    client.send({ type: "presence", seats: client.seat === undefined ? [] : [client.seat] });
   }
 
   /** Removes `client`. Safe to call for a client that never joined. */
@@ -171,7 +172,6 @@ export class RoomRegistry {
     const room = this.rooms.get(key);
     if (!room?.clients.delete(client)) return;
     room.lastActivityMs = this.now();
-    this.broadcast(room, { type: "presence", seats: room.seats() });
   }
 
   size(key: string): number {
@@ -195,11 +195,6 @@ export class RoomRegistry {
     let sockets = 0;
     for (const room of this.rooms.values()) sockets += room.clients.size;
     return { rooms: this.rooms.size, sockets, bufferedBytes: this.bufferedBytes };
-  }
-
-  private broadcast(room: Room, frame: ServerFrame): void {
-    const json = JSON.stringify(frame);
-    for (const client of room.clients) client.sendRaw(json);
   }
 
   private remove(key: string, room: Room, reason: "idle" | "memory"): void {

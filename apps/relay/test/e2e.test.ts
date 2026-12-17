@@ -22,7 +22,7 @@ import { createRelayApp } from "../src/app";
 import { silentLogger } from "../src/log";
 import { RoomRegistry } from "../src/rooms";
 import { DeadlineScheduler } from "../src/scheduler";
-import type { DeadlineSource } from "../src/scheduler-ports";
+import type { DeadlineRow, DeadlineSource } from "../src/scheduler-ports";
 import { startRelayServer } from "../src/server";
 import { FakeListener, FakeLock, LockHub } from "./support";
 
@@ -209,6 +209,14 @@ describe("deadline to advance", () => {
       async find(key) {
         const ref = await store.find({ gameId: key.gameId, kind: key.kind, id: key.subjectId });
         return ref ? toRow(ref) : null;
+      },
+      async findMany(keys) {
+        const rows: DeadlineRow[] = [];
+        for (const key of keys) {
+          const ref = await store.find({ gameId: key.gameId, kind: key.kind, id: key.subjectId });
+          if (ref) rows.push(toRow(ref));
+        }
+        return rows;
       },
     };
     const scheduler = new DeadlineScheduler({

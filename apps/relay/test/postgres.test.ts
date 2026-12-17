@@ -62,6 +62,12 @@ suite("relay adapters on PostgreSQL", () => {
         version: 3,
       });
       expect(await source.find({ gameId, kind: "match", subjectId: "nope" })).toBeNull();
+      const many = await source.findMany([
+        { gameId, kind: "match", subjectId: "prod:m1" },
+        { gameId, kind: "match", subjectId: "nope" },
+      ]);
+      expect(many.map((r) => r.subjectId)).toEqual(["prod:m1"]);
+      expect(await source.findMany([])).toEqual([]);
     } finally {
       await sql`delete from match_deadlines where game_id = ${gameId}`;
     }
