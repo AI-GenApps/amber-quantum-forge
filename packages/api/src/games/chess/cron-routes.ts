@@ -1,5 +1,6 @@
 import type { Context } from "hono";
 import { Hono } from "hono";
+import { registerConfiguredChessMatchAdapter } from "./match-registration";
 import { configuredChessService } from "./routes";
 import type { ChessService } from "./service";
 
@@ -40,6 +41,9 @@ export function createChessCronRoutes(dependencies: ChessCronDependencies): Hono
 }
 
 export function createConfiguredChessCronRoutes(): Hono {
+  // Chess deadlines are advanced by the match service (relay timer, deadline sweep); the legacy
+  // sweep below stays as the fallback.
+  registerConfiguredChessMatchAdapter();
   return createChessCronRoutes({
     service: configuredChessService(),
     cronSecret: process.env.CRON_SECRET,

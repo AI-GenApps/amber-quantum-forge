@@ -17,7 +17,8 @@ export type WireEndReason =
   | "timeout_vs_insufficient"
   | "draw_agreement"
   | "aborted"
-  | "first_move_timeout";
+  | "first_move_timeout"
+  | "abandoned";
 
 export interface WireTimeControl {
   /** 0 means untimed. */

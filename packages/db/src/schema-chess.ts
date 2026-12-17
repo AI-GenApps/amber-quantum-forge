@@ -72,6 +72,14 @@ export const chessMatches = pgTable(
     drawOfferBy: text("draw_offer_by"),
     rematchOfferBy: text("rematch_offer_by"),
     rematchMatchId: text("rematch_match_id"),
+    /**
+     * Epic 33: the colour a server bot plays (`white` or `black`), null for a match of two
+     * people. Server only: never sent to a client. A bot's uid in `white_uid` / `black_uid` is
+     * an opaque hash with no `chess_players` row, and the match is always unrated.
+     */
+    botColor: text("bot_color"),
+    /** The bot's persona (`{ name, avatarId, rating }`), shown like any other player. */
+    botPersona: jsonb("bot_persona"),
     whiteRatingBefore: integer("white_rating_before").notNull(),
     blackRatingBefore: integer("black_rating_before").notNull(),
     whiteRatingAfter: integer("white_rating_after"),
@@ -85,6 +93,13 @@ export const chessMatches = pgTable(
     index("chess_matches_deadline_idx").on(table.status, table.deadlineAt),
     check("chess_matches_status_check", sql`"status" IN ('active', 'finished', 'aborted')`),
     check("chess_matches_origin_check", sql`"origin" IN ('quickmatch', 'room', 'rematch')`),
+    check(
+      "chess_matches_bot_color_check",
+      sql`"bot_color" IS NULL OR "bot_color" IN ('white', 'black')`,
+    ),
+    // A bot seat always has its persona (and a persona only a bot seat): the server never has to
+    // invent a player row for a seat without one.
+    check("chess_matches_bot_persona_check", sql`("bot_color" IS NULL) = ("bot_persona" IS NULL)`),
     check(
       "chess_matches_result_check",
       sql`"result" IS NULL OR "result" IN ('1-0', '0-1', '1/2-1/2')`,
@@ -133,10 +148,15 @@ export const chessRooms = pgTable(
     status: text("status").notNull().default("open"),
     matchId: text("match_id"),
     expiresAt: timestamp("expires_at").notNull(),
+    /** Client supplied key that makes a retried create return this room (epic 33). */
+    idempotencyKey: text("idempotency_key"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => [
     index("chess_rooms_host_idx").on(table.hostUid, table.status),
+    uniqueIndex("chess_rooms_idempotency_idx")
+      .on(table.hostUid, table.idempotencyKey)
+      .where(sql`${table.idempotencyKey} IS NOT NULL`),
     index("chess_rooms_expiry_idx").on(table.status, table.expiresAt),
     check("chess_rooms_status_check", sql`"status" IN ('open', 'matched', 'cancelled', 'expired')`),
     check("chess_rooms_host_color_check", sql`"host_color" IN ('white', 'black', 'random')`),
@@ -154,10 +174,15 @@ export const chessMatchmakingTickets = pgTable(
     rating: integer("rating").notNull(),
     status: text("status").notNull().default("waiting"),
     matchId: text("match_id"),
+    /** Client supplied key that makes a retried create return this ticket (epic 33). */
+    idempotencyKey: text("idempotency_key"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
     updatedAt: timestamp("updated_at").defaultNow().notNull(),
   },
   (table) => [
+    uniqueIndex("chess_matchmaking_tickets_idempotency_idx")
+      .on(table.uid, table.idempotencyKey)
+      .where(sql`${table.idempotencyKey} IS NOT NULL`),
     index("chess_matchmaking_tickets_queue_idx").on(
       table.status,
       table.baseSeconds,
