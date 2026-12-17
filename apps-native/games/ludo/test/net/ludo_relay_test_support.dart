@@ -163,6 +163,9 @@ final class FakeBaseSource
   bool disposed = false;
   bool refreshFails = false;
 
+  /// When set, `refresh` waits for it, so a test can hold a read open.
+  Completer<void>? refreshGate;
+
   @override
   Stream<LudoMatchView> get states => statesController.stream;
 
@@ -175,6 +178,8 @@ final class FakeBaseSource
   @override
   Future<LudoMatchView> refresh() async {
     refreshes += 1;
+    final gate = refreshGate;
+    if (gate != null) await gate.future;
     if (refreshFails) throw StateError('offline');
     final view = LudoMatchView.fromWire(relayMatchViewWire(matchId: 'http'));
     statesController.add(view);

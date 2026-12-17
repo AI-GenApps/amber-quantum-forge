@@ -10,10 +10,15 @@
 /// `updated_at`), so frames are handed over as they come.
 ///
 /// Reconnects use exponential backoff (1 s doubling to 30 s, up to 20 %
-/// jitter) for as long as the match is open: HTTP polling keeps the board
-/// current meanwhile, at its fast rate. The connection stops for good only
-/// when the server gives no relay token (relay off, or not a seat of the
-/// match).
+/// jitter). A join only counts as having worked once it has held for
+/// [ludoRelayStableAfter]; a relay that accepts the socket and drops it at
+/// once keeps backing off instead of being retried every second. After
+/// [ludoRelayMaxFailures] failures in a row the connection stops trying and
+/// leaves the board to HTTP polling (which runs at its fast rate whenever
+/// the socket is not joined); the app coming back to the foreground
+/// ([LudoRelayConnection.resume]) starts afresh. The connection stops for
+/// good when the server gives no relay token (relay off, or not a seat of
+/// the match).
 library;
 
 import 'dart:async';
@@ -32,6 +37,14 @@ const ludoRelayPongTimeout = Duration(seconds: 10);
 
 /// How long opening a socket and getting the relay's `hello` may take.
 const ludoRelayJoinTimeout = Duration(seconds: 8);
+
+/// How long a joined socket must stay up before the failures before it are
+/// forgotten.
+const ludoRelayStableAfter = Duration(seconds: 30);
+
+/// Consecutive failed attempts (about three minutes of backoff) after which
+/// the connection stops reconnecting until [LudoRelayConnection.resume].
+const ludoRelayMaxFailures = 10;
 
 const _backoffFirst = Duration(seconds: 1);
 const _backoffMax = Duration(seconds: 30);
@@ -85,10 +98,12 @@ final class LudoRelayConnection {
   Timer? _pingTimer;
   Timer? _pongTimer;
   Timer? _joinTimer;
+  Timer? _stableTimer;
   bool _started = false;
   bool _stopped = false;
   bool _paused = false;
   bool _gaveUp = false;
+  bool _exhausted = false;
   bool _opening = false;
   bool _healthy = false;
   bool _joined = false;
@@ -124,10 +139,12 @@ final class LudoRelayConnection {
     _setHealthy(false);
   }
 
-  /// Reconnects at once after [pause], with no backoff to wait out.
+  /// Reconnects at once after [pause] (or after the connection ran out of
+  /// attempts), with no backoff to wait out.
   void resume() {
-    if (_stopped || !_paused) return;
+    if (_stopped || !(_paused || _exhausted)) return;
     _paused = false;
+    _exhausted = false;
     _failures = 0;
     if (_started && !_gaveUp) unawaited(_open());
   }
@@ -153,6 +170,8 @@ final class LudoRelayConnection {
     _pingTimer?.cancel();
     _pongTimer?.cancel();
     _joinTimer?.cancel();
+    _stableTimer?.cancel();
+    _stableTimer = null;
     _pingTimer = null;
     _pongTimer = null;
     _joinTimer = null;
@@ -165,7 +184,7 @@ final class LudoRelayConnection {
   }
 
   void _schedule(Duration delay) {
-    if (_stopped || _paused || _gaveUp) return;
+    if (_stopped || _paused || _gaveUp || _exhausted) return;
     _retryTimer?.cancel();
     final jittered =
         delay.inMilliseconds * (1 + _jitter * _random.nextDouble());
@@ -177,6 +196,11 @@ final class LudoRelayConnection {
 
   void _failed() {
     _failures += 1;
+    if (_failures >= ludoRelayMaxFailures) {
+      _exhausted = true;
+      ludoNetLog('relay gave up after $_failures failures; polling only');
+      return;
+    }
     _schedule(ludoRelayBackoff(_failures));
   }
 
@@ -186,15 +210,11 @@ final class LudoRelayConnection {
     _teardown();
     _setHealthy(false);
     if (_stopped || _paused) return;
-    if (joined) {
-      // It had worked: try again soon, with a fresh failure count.
-      _failures = 0;
-      _schedule(ludoRelayBackoff(1));
-      return;
-    }
     // A socket the relay turned away at the upgrade may have had an expired
-    // token.
-    _forceToken = true;
+    // token. One that joined had a good one, and (once it has held for
+    // [ludoRelayStableAfter]) cleared the failure count, so a long-lived
+    // link that drops retries after a second while one that flaps backs off.
+    if (!joined) _forceToken = true;
     _failed();
   }
 
@@ -287,7 +307,11 @@ final class LudoRelayConnection {
         _joined = true;
         _joinTimer?.cancel();
         _joinTimer = null;
-        _failures = 0;
+        _stableTimer?.cancel();
+        _stableTimer = Timer(ludoRelayStableAfter, () {
+          _stableTimer = null;
+          _failures = 0;
+        });
         _setHealthy(true);
         // The relay only replays what it was sent: read the snapshot, so a
         // frame dropped while the client was away still shows up.
