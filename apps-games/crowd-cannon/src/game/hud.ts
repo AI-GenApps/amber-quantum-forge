@@ -55,3 +55,12 @@ export const championName = (champion: number): string =>
 /** True once the meter is full and a champion can be called. */
 export const championReady = (hud: HudState): boolean =>
   hud.champion !== NO_CHAMPION && hud.charge >= 1 && !hud.championLive;
+
+/** The keyboard hint of the landscape HUD: only the keys that do something in this battle. */
+export const keyHint = (hud: Pick<HudState, "champion" | "hasTint">): string => {
+  const parts = ["Move: arrows or A / D."];
+  if (hud.champion !== NO_CHAMPION) parts.push("Space calls the champion.");
+  if (hud.hasTint) parts.push("S swaps the light.");
+  parts.push("P pauses.");
+  return parts.join(" ");
+};

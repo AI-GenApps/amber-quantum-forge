@@ -52,8 +52,9 @@ The App Store icon (1024x1024) already ships in the app (`apps-games/crowd-canno
 
 ## Notes for the owner
 
-- On a desktop-sized window the game shows its tall arena in the middle with the HUD pinned to the left and the champion button to the right, so the
-  1920x1080 screenshots and the video have wide dark margins. That is the real layout; a landscape-specific layout or framed composites would be a
-  separate task.
+- On a desktop-sized window (aspect ratio 1.2 or wider) the game now shows the arena framed in the middle at full height, the HUD in two panels beside it
+  (level, hearts, Spire and pause on the left; crowd, swap and champion on the right) and the world's backdrop carried on behind. The CrazyGames and itch.io
+  screenshots and the video were re-captured with this layout (issue #67). The phone sets are unchanged: the portrait layout is byte-identical, and only the
+  real-time gameplay scenes differ from run to run, so they were not re-committed. See `../decisions-log.md` (D-L1 to D-L9).
 - The leaderboard is not on the daily screen in the dev build (it has no online config), so the daily screenshot shows the offline view and the history list.
 - Open questions are listed at the end of `listing.md` and `compliance.md` (support mailbox, name suffix, Play category, trademark search).

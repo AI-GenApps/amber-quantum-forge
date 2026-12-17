@@ -3,7 +3,7 @@
   "workspaces": {
     ".": {
       "entry": ["scripts/**/*.test.ts", "scripts/portals/package.ts"],
-      "ignore": ["scripts/games/playgama-vite.d.mts"]
+      "ignore": [".agents/games/crowd-cannon/store/*.ts", "scripts/games/playgama-vite.d.mts"]
     },
     "apps-games/city-drive": {
       "entry": [

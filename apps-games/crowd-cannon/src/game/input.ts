@@ -115,3 +115,23 @@ export class HumanInput {
     return input;
   };
 }
+
+/** The landscape layout (the same switch as the stylesheet): HUD panels beside the arena. */
+export const LANDSCAPE_QUERY = "(min-aspect-ratio: 6/5)";
+
+/**
+ * Whether a pointer event moves the aim. Touch and pen aim while pressed (and on the press); a mouse
+ * aims on hover too, as before, except in the landscape layout, where hovering over the side panels
+ * must not drag the horn to the arena's edge: there it aims over the arena or while a button is held.
+ */
+export const pointerAims = (event: {
+  readonly pointerType: string;
+  readonly buttons: number;
+  readonly type: string;
+  readonly overArena: boolean;
+  readonly landscape: boolean;
+}): boolean => {
+  if (event.pointerType !== "mouse") return event.buttons !== 0 || event.type === "pointerdown";
+  if (event.buttons !== 0 || !event.landscape) return true;
+  return event.overArena;
+};
