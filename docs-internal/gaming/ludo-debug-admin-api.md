@@ -113,7 +113,7 @@ timeout transition (the same one used by the lazy check, `claim_timeout` and the
 Cron sweep): the seat's miss count goes up, a `turn_timed_out` event is
 recorded, and the turn passes on. After three consecutive misses a
 direct/room-origin seat is forfeited; free matchmaking-origin seats are
-bot-filled. On a coin table (any origin; off in v1: `coinTablesEnabled=false`) the seat is forfeited instead, and a
+bot-filled (the seat becomes a server-played seat; telemetry `afk_takeover`). On a coin table (any origin; off in v1: `coinTablesEnabled=false`) the seat is forfeited instead, and a
 seat that never rolled is forfeited on its first miss (see "Coin-table
 forfeits" in `ludo-economy.md`).
 The match must be `active` (otherwise `409`).
@@ -185,18 +185,25 @@ matchmaking bot-fill or by a human seat that missed three turns in a free
 matchmaking match) used to sit on a bot's turn until the 30 second timeout. The
 server now plays bot seats itself, in every environment including production.
 
-There is no always-on process, so bot turns are applied lazily. On any match
-read (`GET /matches/:matchId`, `GET /matches/:matchId/state`), any command, and
-the Cron sweep, the server plays every bot turn that is already due:
+Bot turns are applied by whoever touches the match first. With the match relay
+on (epic 33, see [Match service](../architecture/match-service)) the relay's
+deadline timer calls the API's advance endpoint when a bot turn is due, so the
+move lands on time without any client reading. Without the relay (the default
+until the go-live runbook is followed, and whenever the relay is down) bot turns
+are applied lazily: on any match read (`GET /matches/:matchId`,
+`GET /matches/:matchId/state`), any command, and the Cron sweep, the server plays
+every bot turn that is already due:
 
-- A bot turn is due once 1.2 seconds have passed since that turn began (the
-  match's `updated_at`), which gives a human-feeling pause.
+- A bot turn is due once its think time has passed since that turn began (the
+  match's `updated_at`). The think time is a per-move log-normal draw (median
+  1.4 seconds, between 0.6 and 3.5), seeded by match, seat and revision, which
+  gives a human-feeling pause.
 - A bot turn is a roll followed by a move. Move choice: capture (most captures
   first), then finish a token, then enter a token from the yard, then advance the
   furthest token, preferring a landing on a safe cell. Ties go to the lowest
   token id.
 - When several bot turns are due (consecutive bot seats, or nobody read for a
-  while) they are applied back to back, each stamped 1.2 seconds after the
+  while) they are applied back to back, each stamped one think time after the
   previous, so the recorded events carry staggered `created_at` values that
   clients can animate in order. One pass applies at most 24 bot steps; the rest
   is picked up by the next read.
@@ -209,7 +216,7 @@ the Cron sweep, the server plays every bot turn that is already due:
   mirror) like any command result, and recorded as ordinary `dice_rolled`,
   `token_moved`, `token_captured` and related events.
 
-Because bot turns advance only when something reads or writes the match, clients
-in a bot match should keep polling `GET /matches/:matchId/state` (or otherwise
+Because without the relay bot turns advance only when something reads or writes
+the match, clients in a bot match should keep polling `GET /matches/:matchId/state` (or otherwise
 touch the match) at a short interval while it is a bot's turn; the Cron sweep
 (once a minute) is only a backstop.

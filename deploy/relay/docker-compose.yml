@@ -4,7 +4,7 @@
 #   cp .env.example .env     # fill in the secrets; keep .env readable by the deploy user only
 #   docker compose pull && docker compose up -d
 #
-# Run order and DNS/firewall steps: docs-internal/architecture/match-relay.md.
+# Provisioning, run order, rollback and monitoring: docs-internal/setup/relay-runbook.md.
 services:
   relay:
     image: ghcr.io/ai-genapps/match-relay:${RELAY_IMAGE_TAG:-latest}

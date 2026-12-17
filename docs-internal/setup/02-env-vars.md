@@ -41,6 +41,7 @@ Use the root `.env.example` as a starting point for the services you run. Never 
 | `CHESS_INVITE_BASE_URL` | no | Absolute URL a chess room invite code is appended to as `?room=CODE`; when unset the room's `invite.url` is null and the client builds the link | The deployed chess web game URL |
 | `CHESS_MATCHMAKING_BOT_FILL_SECONDS` | no | Positive number: every unrated chess quick-match ticket waits exactly this long before a bot fills it (use a small value to test the bot). Unset: a jittered 20 to 35 s per ticket | — |
 | `CHESS_BOT_FILL_DISABLED` | no | `1` or `true` switches the chess bot fallback off (unrated tickets then wait for a person until they expire) | Kill switch |
+| `LUDO_MATCHMAKING_BOT_FILL_SECONDS` | no | Positive number: every free Ludo matchmaking ticket waits exactly this long before a bot fills it (no jitter). Unset: a jittered 15 to 28 s per ticket. Coin tables never get bots. There is no off switch | — |
 | `CHESS_INSTANCE_ID` | no | Overrides the random per-process id that tags Redis stream entries and presence members. Only the realtime integration test sets it | — |
 | `REVENUECAT_WEBHOOK_SECRET` | no | RevenueCat server-to-server notification secret | RevenueCat dashboard → Integrations |
 | `REVENUECAT_WEBHOOK_SECRET_LUDO` | no | Ludo-specific RevenueCat webhook secret for `POST /api/games/ludo/:environment/revenuecat/webhook`; falls back to `REVENUECAT_WEBHOOK_SECRET` when unset. The route rejects every call (401) when neither is configured | Ludo's RevenueCat project → Integrations → Webhooks |
@@ -58,6 +59,19 @@ REDIS_URL=redis://127.0.0.1:6379
 ```
 
 `next dev` and `next start` cannot upgrade WebSockets (only the Vercel runtime provides `upgradeWebSocket`), so `GET /api/chess/ws` answers 501 locally and clients poll over HTTP. The two-process Redis check is `cd packages/api && bun run test:realtime`; it starts its own throwaway Redis and PostgreSQL on random ports and never reads `.env` files or `DATABASE_URL`.
+
+## Match service and relay (epic 33)
+
+Which variable goes where:
+
+| Where | Variables |
+| --- | --- |
+| Vercel (API) | `MATCH_RELAY_HMAC_SECRET`, `MATCH_RELAY_TOKEN_SECRET`, `MATCH_RELAY_PUBLIC_WS_URL`, `MATCH_RELAY_URL` (set last), `CRON_SECRET` |
+| Relay VPS (`/opt/match-relay/.env`) | `DATABASE_URL`, `MATCH_API_BASE_URL`, `MATCH_RELAY_HMAC_SECRET`, `MATCH_RELAY_TOKEN_SECRET`, `RELAY_DOMAIN`, `ACME_EMAIL`, `RELAY_IMAGE_TAG`, `RELAY_INSTANCE_ID` and the optional limits |
+| GitHub (deploy workflow) | secrets `RELAY_SSH_HOST`, `RELAY_SSH_USER`, `RELAY_SSH_KEY`, `RELAY_SSH_KNOWN_HOSTS`; variable `RELAY_DEPLOY_DIR` |
+| CI and local tests only | `MATCH_TEST_DATABASE_URL` (match service, relay Postgres adapters), `LUDO_TEST_DATABASE_URL`, `CHESS_TEST_DATABASE_URL`: point at a throwaway database with the migrations applied. The suites skip when unset |
+
+`MATCH_RELAY_HMAC_SECRET` and `MATCH_RELAY_TOKEN_SECRET` must be the same value on Vercel and on the relay. The relay stays off for clients until all four API `MATCH_RELAY_*` variables are set, and then only for clients whose app config flag allows it: `feature_flags.chessRealtimeRelay` must be `true` for the Chess web client and `feature_flags.ludoRealtimeRelay` must not be `false` for the Ludo app. Set flags with `PUT /api/config/feature_flags` (admin); the PUT replaces the whole object, so read it first. Provisioning, rollout order and rollback are in the [relay runbook](relay-runbook).
 
 ## Generating `API_JWT_SECRET`
 

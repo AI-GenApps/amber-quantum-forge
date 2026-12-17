@@ -27,7 +27,8 @@
               "setup/10-ci-cd",
               "setup/11-release",
               "setup/12-flutter-app",
-              "setup/13-flutter-plugins"
+              "setup/13-flutter-plugins",
+              "setup/relay-runbook"
             ]
           }
         ]
@@ -48,6 +49,7 @@
               "architecture/chess-online",
               "architecture/solitaire-online",
               "architecture/crowd-cannon-online",
+              "architecture/match-service",
               "architecture/match-relay",
               "architecture/kotlin-multiplatform"
             ]
