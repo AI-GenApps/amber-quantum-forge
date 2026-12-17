@@ -58,6 +58,11 @@ export interface ConnectionDeps {
    * snapshot on every join).
    */
   readonly onResync?: () => void;
+  /**
+   * Whether the match is still being played. The relay connection slows its quiet-period reads
+   * once it is over (only a rematch can still arrive); unset counts as active.
+   */
+  readonly isActive?: () => boolean;
 }
 
 export interface MatchConnection {

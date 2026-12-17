@@ -25,7 +25,10 @@ export interface SessionDeps {
   readonly api: ChessApi;
   readonly matchId: string;
   readonly connect: (
-    handlers: Pick<ConnectionDeps, "lastSeq" | "onFrame" | "onStatus" | "onFatal" | "onResync">,
+    handlers: Pick<
+      ConnectionDeps,
+      "lastSeq" | "onFrame" | "onStatus" | "onFatal" | "onResync" | "isActive"
+    >,
   ) => MatchConnection;
   /** A local monotonic reading in ms; only differences are used. */
   readonly now: () => number;
@@ -227,6 +230,7 @@ export const createOnlineSession = (deps: SessionDeps): OnlineSession => {
         onStatus,
         onFatal: (code) => patch({ fatal: code === 4403 ? "not-a-player" : "not-found" }),
         onResync: () => void resync(),
+        isActive,
       });
       conn.start();
       void resync();

@@ -280,7 +280,9 @@ describe("match reads carry no uid", () => {
       expectedSeq: 0,
     });
     const responses = {
+      create: created.json,
       join: joined.json,
+      room: (await call("bob", "GET", `/rooms/${created.json.room.code}`)).json,
       move: moved.json,
       stale: stale.json,
       get: (await call("bob", "GET", `/matches/${id}`)).json,
@@ -290,8 +292,7 @@ describe("match reads carry no uid", () => {
     expect(stale.status).toBe(409);
     expect(stale.json.match).toBeDefined();
     for (const [name, json] of Object.entries(responses)) {
-      // The room beside a join's match is the lobby's own object (it names its host).
-      const text = JSON.stringify(name === "join" ? { match: json.match } : json);
+      const text = JSON.stringify(json);
       expect(text, name).not.toContain('"uid"');
       expect(text, name).not.toContain("alice");
       expect(text, name).not.toContain("bob");

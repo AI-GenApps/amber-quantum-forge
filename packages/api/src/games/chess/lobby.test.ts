@@ -14,7 +14,9 @@ describe("rooms", () => {
     expect(room.code).toMatch(/^[A-HJ-NP-Z2-9]{6}$/);
     expect(room.invite).toMatchObject({ v: 1, game: "chess", code: room.code });
     expect(room.status).toBe("open");
-    expect((await h.service.getRoom(room.code.toLowerCase())).host.uid).toBe("alice");
+    expect((await h.service.getRoom(room.code.toLowerCase())).host).toEqual({
+      nickname: expect.any(String),
+    });
 
     const joined = await h.service.joinRoom("bob", ` ${room.code.toLowerCase()} `);
     expect(joined.room.status).toBe("matched");

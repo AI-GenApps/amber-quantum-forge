@@ -115,7 +115,7 @@ describe("joining a room", () => {
         world.room = {
           code: "ABC234",
           status: "open",
-          host: { uid: "u-white", nickname: "Alice" },
+          host: { nickname: "Alice" },
           timeControl: { baseSeconds: 60, incrementSeconds: 0 },
           rated: false,
           matchId: null,

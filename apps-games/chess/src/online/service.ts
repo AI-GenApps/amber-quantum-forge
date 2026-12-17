@@ -170,6 +170,7 @@ export const createOnline = (deps: OnlineDeps): OnlineServices => {
                 factory: deps.socket,
                 onFrame: handlers.onFrame,
                 onResync: handlers.onResync ?? (() => undefined),
+                isActive: handlers.isActive,
                 onStatus: hooks.onStatus,
                 onUnavailable: hooks.onUnavailable,
               }),

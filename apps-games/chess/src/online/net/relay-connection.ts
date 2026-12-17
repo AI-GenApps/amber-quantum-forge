@@ -28,6 +28,11 @@ export const JOIN_TIMEOUT_MS = 8000;
  * the gap. A read every so often closes that hole.
  */
 export const QUIET_RESYNC_MS = 12_000;
+/**
+ * The same read once the match is over: the relay still carries rematch events, but a quiet
+ * socket on a finished game has little left to miss, so it reads far less often.
+ */
+export const ENDED_RESYNC_MS = 60_000;
 
 export interface RelayConnectionDeps {
   readonly grants: RelayGrants;
@@ -42,6 +47,8 @@ export interface RelayConnectionDeps {
    * transport (the Vercel socket, then polling).
    */
   readonly onUnavailable: () => void;
+  /** Whether the match is still being played; unset counts as active. */
+  readonly isActive?: (() => boolean) | undefined;
   readonly random?: () => number;
 }
 
@@ -51,7 +58,8 @@ export interface RelayConnectionDeps {
  * reads as "use HTTP"). The relay's `seq` is a resume cursor and nothing else: the connection
  * joins with the last one it saw, replays what the relay still buffers, and loads the HTTP
  * snapshot after every join, on `resync_required`, and whenever the socket has been silent for
- * `QUIET_RESYNC_MS` (a publish the API dropped leaves no gap to notice). Events are handed to
+ * `QUIET_RESYNC_MS` (a publish the API dropped leaves no gap to notice), or `ENDED_RESYNC_MS`
+ * once the match is over. Events are handed to
  * the session as the same `event` frames the Vercel socket sends; the session orders them by the
  * game's own sequence.
  */
@@ -94,12 +102,15 @@ export const createRelayConnection = (deps: RelayConnectionDeps): MatchConnectio
   /** Restarts the quiet period; when it runs out the snapshot is read and the period restarts. */
   const armQuiet = (): void => {
     if (quietTimer !== null) clearTimeout(quietTimer);
-    quietTimer = setTimeout(() => {
-      quietTimer = null;
-      if (stopped || status !== "live") return;
-      deps.onResync();
-      armQuiet();
-    }, QUIET_RESYNC_MS);
+    quietTimer = setTimeout(
+      () => {
+        quietTimer = null;
+        if (stopped || status !== "live") return;
+        deps.onResync();
+        armQuiet();
+      },
+      deps.isActive?.() === false ? ENDED_RESYNC_MS : QUIET_RESYNC_MS,
+    );
   };
   const disarmQuiet = (): void => {
     if (quietTimer !== null) clearTimeout(quietTimer);

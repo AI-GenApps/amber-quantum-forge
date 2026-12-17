@@ -59,6 +59,7 @@ test("path filters cover the kit, every game app and core, the chess engine, the
     "packages/api/src/games/match/**",
     "packages/api/src/games/ludo/**",
     "packages/match-core/**",
+    "apps/relay/**",
     "packages/db/scripts/**",
     "packages/api/test/**",
     "packages/db/src/schema.ts",

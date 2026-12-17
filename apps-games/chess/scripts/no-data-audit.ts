@@ -27,7 +27,8 @@ export const NETWORK_APIS: readonly string[] = [
 /**
  * Online play (epic 26, M5; relay in epic 33, M6) is the one place allowed to touch the network:
  * only files under this directory may use the APIs below, and only the configured API base, the
- * Firebase auth hosts and the match relay host may be named in them. Everything else (offline modes, puzzles, daily) stays network-free.
+ * Firebase auth hosts and the match relay host may be named in them. Everything else (offline
+ * modes, puzzles, daily) stays network-free.
  */
 export const ONLINE_DIR = "src/online/";
 /** Packages online play added to the scaffold's dependency lists (deliberately, with their reason). */

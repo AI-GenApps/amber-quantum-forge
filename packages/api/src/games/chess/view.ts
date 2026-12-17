@@ -101,7 +101,7 @@ export const roomToWire = async (
   return {
     code: room.code,
     status: room.status,
-    host: { uid: host.uid, nickname: host.nickname },
+    host: { nickname: host.nickname },
     timeControl: { baseSeconds: room.baseSeconds, incrementSeconds: room.incrementSeconds },
     rated: room.rated,
     hostColor: room.hostColor,

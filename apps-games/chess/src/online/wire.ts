@@ -91,7 +91,7 @@ export interface WireMatch {
 export interface WireRoom {
   readonly code: string;
   readonly status: "open" | "matched" | "cancelled" | "expired";
-  readonly host: { readonly uid: string; readonly nickname: string };
+  readonly host: { readonly nickname: string };
   readonly timeControl: WireTimeControl;
   readonly rated: boolean;
   readonly matchId: string | null;

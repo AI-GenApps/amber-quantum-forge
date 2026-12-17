@@ -29,7 +29,7 @@ const ticket = (overrides: Partial<WireTicket> = {}): WireTicket => ({
 const room = (overrides: Partial<WireRoom> = {}): WireRoom => ({
   code: "ABC234",
   status: "open",
-  host: { uid: "u1", nickname: "Alice" },
+  host: { nickname: "Alice" },
   timeControl: CONTROL,
   rated: false,
   matchId: null,
