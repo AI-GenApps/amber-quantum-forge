@@ -6,7 +6,7 @@ import { applyCoastalLighting, buildStreetscape } from "./WorldStreetscape";
 import { createVehicle } from "./WorldVehicle";
 import type { Obstacle, WorldMarker, WorldState } from "./WorldTypes";
 
-export type { Obstacle, WorldState } from "./WorldTypes";
+export type { WorldState } from "./WorldTypes";
 
 export function buildCell(slot: number, userId: number, vehicleId: VehicleId = defaultVehicleId): WorldState {
 	applyCoastalLighting();

@@ -1,5 +1,5 @@
 export type VehicleId = "coastal-coupe" | "sunset-roadster" | "marina-gt" | "boardwalk-buggy" | "pier-classic";
-export type VehicleStyle = "coupe" | "roadster" | "gt" | "buggy" | "classic";
+type VehicleStyle = "coupe" | "roadster" | "gt" | "buggy" | "classic";
 
 export type VehicleSpec = {
 	id: VehicleId;

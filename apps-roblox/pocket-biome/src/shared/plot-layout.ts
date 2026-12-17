@@ -1,7 +1,7 @@
 export const PLOT_SLOT_CAPACITY = 50;
-export const PLOT_SIDE_CAPACITY = 25;
-export const PLOT_COLUMNS = 5;
-export const PLOT_SPACING = 24;
+const PLOT_SIDE_CAPACITY = 25;
+const PLOT_COLUMNS = 5;
+const PLOT_SPACING = 24;
 
 export type PlotCenter = { x: number; z: number };
 

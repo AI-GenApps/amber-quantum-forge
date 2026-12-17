@@ -4,7 +4,7 @@ import { peekLeaderboard, readLeaderboard, type LeaderboardSnapshot } from "./pr
 import type { ProgressionStore } from "./progression-store";
 import type { ProgressionSession } from "./progression-session";
 
-export type ProgressionResponse = {
+type ProgressionResponse = {
     ok: boolean;
     ready: boolean;
     profile?: PublicProfile;

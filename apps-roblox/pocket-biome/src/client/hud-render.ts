@@ -24,7 +24,7 @@ function discoveredCount(album: Record<string, number>): number {
     return count;
 }
 
-export function renderGardenChoices(
+function renderGardenChoices(
     choices: ChoiceButtons,
     mode: PickerMode,
     state: SessionView | undefined,
