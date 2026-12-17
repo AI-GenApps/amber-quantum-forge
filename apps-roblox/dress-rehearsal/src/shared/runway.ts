@@ -11,7 +11,7 @@ export type RunwayEntry = {
     voted: boolean;
 };
 
-export type RunwayVoteState = { lookId: number; voters: Set<number> };
+type RunwayVoteState = { lookId: number; voters: Set<number> };
 export type RunwayVotes = Map<number, RunwayVoteState>;
 export type VoteChange = { ownerUserId: number; votes: number };
 export type VoteResult = { ok: true; votes: number } | { ok: false; reason: "missing-look" | "self-vote" | "stale-look" | "already-voted" };

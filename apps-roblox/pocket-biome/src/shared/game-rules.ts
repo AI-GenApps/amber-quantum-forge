@@ -24,7 +24,7 @@ PLANT_CATALOG.forEach(() => {
     plantCount += 1;
 });
 export const PLANT_COUNT = plantCount;
-export const STARTING_COMPOST = 3;
+const STARTING_COMPOST = 3;
 export const WATER_COST = 1;
 export const WATER_GROWTH_BONUS = 4;
 export const DECORATION_CATALOG = [
@@ -32,12 +32,12 @@ export const DECORATION_CATALOG = [
     { id: "moss-mat", name: "Moss Mat", cost: 12 },
     { id: "moon-lantern", name: "Moon Lantern", cost: 16 },
 ] as const;
-export const MOSSLING = PLANT_CATALOG[0];
+const MOSSLING = PLANT_CATALOG[0];
 
 export type PlantSpecies = (typeof PLANT_CATALOG)[number];
 export type PlantId = PlantSpecies["id"];
-export type PotState = "empty" | "growing" | "ready";
-export type Pot = { speciesId: PlantId | undefined; plantedAt: number | undefined; watered: boolean };
+type PotState = "empty" | "growing" | "ready";
+type Pot = { speciesId: PlantId | undefined; plantedAt: number | undefined; watered: boolean };
 export type Session = { pots: Pot[]; compost: number; album: Record<string, number>; decorations: string[]; harvestCount: number };
 export type PotStatus = { state: PotState; remainingSeconds: number; watered: boolean };
 export type SessionView = {

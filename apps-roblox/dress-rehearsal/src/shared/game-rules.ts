@@ -12,12 +12,9 @@ import {
 export { CHALLENGE, CHALLENGES, PIECES, SLOT_ORDER };
 export type {
     Challenge,
-    ChallengeRule,
-    ColourName,
     Outfit,
     OutfitPiece,
     OutfitSlot,
-    PieceId,
 } from "./content-types";
 
 export type OutfitScore = {
@@ -41,7 +38,7 @@ export type GameSnapshot = {
     result: OutfitScore | undefined;
 };
 
-export type GameResponse = { ok: boolean; state: GameSnapshot; error: string | undefined };
+type GameResponse = { ok: boolean; state: GameSnapshot; error: string | undefined };
 
 const HUE_ORDER = ["red", "orange", "yellow", "lime", "green", "mint", "teal", "sky", "blue", "violet", "magenta", "pink"];
 const NEUTRALS = ["black", "white", "cream", "grey", "navy", "tan"];

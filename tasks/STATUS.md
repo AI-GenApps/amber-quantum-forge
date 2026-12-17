@@ -4,7 +4,7 @@ Last updated: 2026-12-15.
 
 ## Next up (set 2026-12-17)
 
-Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Games CI timeout and two-player-core shards (#63, #70), Steam desktop wrapper v1 offline-only (#47), Playgama Bridge (#53). Roblox game slices (#42–#44, #48) merged on 2026-12-17; Roblox foundation (#41) and YouTube Playables (#40) being merged; Patrol spike (#59) closed as reference.
+Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Games CI timeout and two-player-core shards (#63, #70), Steam desktop wrapper v1 offline-only (#47), Playgama Bridge (#53), Roblox games (#41–#44, #48) and YouTube Playables (#40), merged on 2026-12-17. Patrol spike (#59) closed as reference.
 
 1. Ludo Vortex: start the 12-tester × 14-day Play closed test (owner).
 2. Two-player pack: rename the six titles that match reference-app titles and pick a real name for "Duo Arcade"; decide on Cloudflare deploy (owner decision, then code).
@@ -46,6 +46,7 @@ Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Game
 - [ ] 29 — Merge games (five original swipe and drop merge web games, full v1 with sign-in, cloud save and daily leaderboard)
 - [ ] 30 — Two-player pack (103 original two-player split-screen games, vs Friend and vs Bot, offline; base shell plus ten stacked batches) — base scaffold built
 - [ ] 32 — Crowd cannon (original web game, working name Glimmerhorn: 60 levels, PixiJS arena, deterministic core, optional online) — built, awaiting owner QA
+- [ ] 30-roblox — Roblox games (roblox-ts/Rojo foundation; Parcel Hop, Harbour Lunch, Mossling and Wobblecake slices) — merged, awaiting Studio playtests, monetization IDs and listings
 - [x] 30-youtube-playables — YouTube Playables (SDK integration, validated ZIP bundles and browser smoke checks for three games)
 
 ## Hosting

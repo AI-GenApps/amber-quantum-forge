@@ -1,8 +1,8 @@
 export const SLOT_ORDER = ["top", "bottom", "shoes", "bag", "hat", "accessory"] as const;
 
 export type OutfitSlot = (typeof SLOT_ORDER)[number];
-export type PieceId = string;
-export type ColourName = "white" | "sky" | "grey" | "cream" | "orange" | "navy" | "black" | "tan" | "mint";
+type PieceId = string;
+type ColourName = "white" | "sky" | "grey" | "cream" | "orange" | "navy" | "black" | "tan" | "mint";
 export type Outfit = Partial<Record<OutfitSlot, PieceId>>;
 export type OutfitPiece = {
     id: PieceId;

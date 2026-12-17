@@ -83,6 +83,12 @@ apps-native/unity/**/*.sln
 apps-native/unity/**/*.slnx
 apps-native/unity/**/Assets/Resources/PerformanceTestRun*.json
 
+# Roblox generated place files and local toolchain cache
+apps-roblox/**/build/
+apps-roblox/**/include/
+apps-roblox/**/.rokit/
+.rokit/
+
 # City Drive raw Kenney packs (untrusted downloads, never committed)
 apps-games/city-drive/assets-src/raw/
 
