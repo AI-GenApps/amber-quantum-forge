@@ -1,6 +1,8 @@
-/// A 2-player match ends on the results screen ("Red wins!") as soon as
-/// Red brings the last token home, in both rulesets, including the Quick
-/// case where Red never captured but the opponent had.
+/// A 2-player match ends on the results screen as soon as Red brings the
+/// last token home, in both rulesets, including the Quick case where Red
+/// never captured but the opponent had. Against the Computer Red is the
+/// local player, so the header reads "You win!"; in Pass N Play nobody is
+/// "you", so it names the winner ("Red wins!").
 library;
 
 import 'package:flutter/material.dart';
@@ -85,7 +87,14 @@ Future<void> _run(
     await tester.pump(const Duration(milliseconds: 100));
   }
   expect(find.byType(ResultsScreen), findsOneWidget);
-  expect(find.text('Red wins!'), findsOneWidget);
+  expect(find.text(bot ? 'You win!' : 'Red wins!'), findsOneWidget);
+  expect(find.text(bot ? 'Red wins!' : 'You win!'), findsNothing);
+  final results = tester.widget<ResultsScreen>(find.byType(ResultsScreen));
+  expect(results.localSeat, bot ? 0 : isNull);
+  expect(results.isOnline, isFalse);
+  // This board was handed a mid-game state, not played from its first move,
+  // so it has no honest match time to show.
+  expect(results.matchDuration, isNull);
   await tester.pumpWidget(const SizedBox());
 }
 

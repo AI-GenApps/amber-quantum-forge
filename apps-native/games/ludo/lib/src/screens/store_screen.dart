@@ -1,6 +1,10 @@
 /// The store screen (task 26g): Dice / Tokens / Boards theme tabs bought
-/// with coins or diamonds through the server, plus Currency Packs and Pass
-/// tabs bought with real money through RevenueCat.
+/// with coins or diamonds through the server, plus Packs (coin and diamond
+/// bundles) and Pass tabs bought with real money through RevenueCat.
+///
+/// Header: wallet chips and a small gift pill live in the app bar, the five
+/// tabs share the width evenly with owned counts, and the theme tabs add an
+/// "Equipped: NAME" strip above a dense two-column grid.
 ///
 /// The real-money tabs degrade to a "Store unavailable" state when
 /// RevenueCat is not configured; the theme tabs never depend on it. Theme
@@ -12,6 +16,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../assets/ludo_art_manifest.dart';
 import '../net/ludo_gateway.dart' show LudoCatalogItem;
 import '../state/ludo_iap_state.dart';
 import '../state/ludo_inventory_state.dart';
@@ -30,13 +35,27 @@ import 'daily_reward_launcher.dart' show resolveRewardsAdsService;
 
 const _minTapTarget = 48.0;
 
+/// Side inset shared by the Equipped strip and the card grid.
+const _gridInset = 12.0;
+
 const _passPerks = [
   '+50% daily reward coins',
   '1 free theme every month',
   'Exclusive Vortex dice theme',
 ];
 
-const storeTabLabels = ['Dice', 'Tokens', 'Boards', 'Currency Packs', 'Pass'];
+/// "Packs" rather than "Coins": the tab sells diamond packs too, and a
+/// player hunting for diamonds must not have to guess they live under Coins.
+const storeTabLabels = ['Dice', 'Tokens', 'Boards', 'Packs', 'Pass'];
+
+const _themeCategories = [
+  LudoThemeCategory.dice,
+  LudoThemeCategory.token,
+  LudoThemeCategory.board,
+];
+
+/// Index of the Packs tab in [storeTabLabels].
+const _packsTabIndex = 3;
 
 class StoreScreen extends StatefulWidget {
   const StoreScreen({
@@ -238,8 +257,16 @@ class _StoreScreenState extends State<StoreScreen>
         reducedMotion: widget.reducedMotion,
         onBuy: (currency) => unawaited(_confirmAndBuy(item, currency)),
         onEquip: () => _equip(item),
+        onNeedMore: (_) => _goToPacks(),
       ),
     );
+  }
+
+  /// A dimmed price was tapped: it never buys, it sends the player to the
+  /// Packs tab, where coins and diamonds are sold.
+  void _goToPacks() {
+    if (!mounted) return;
+    _tabController.animateTo(_packsTabIndex);
   }
 
   Future<void> _buyOffer(LudoIapOffer offer) async {
@@ -273,8 +300,41 @@ class _StoreScreenState extends State<StoreScreen>
   @override
   Widget build(BuildContext context) {
     final inventory = widget.inventory;
+    final wallet = widget.walletState;
     return Scaffold(
-      appBar: AppBar(title: const Text('Store')),
+      appBar: AppBar(
+        toolbarHeight: 48,
+        title: const Text('Store'),
+        actions: [
+          if (inventory != null &&
+              (wallet != null || widget.onOpenRewards != null))
+            Padding(
+              padding: const EdgeInsets.only(right: LudoThemeTokens.spaceSm),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * 0.64,
+                ),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (wallet != null)
+                        LudoWalletHud(
+                          wallet: wallet,
+                          reducedMotion: widget.reducedMotion,
+                          showLevel: false,
+                        ),
+                      if (wallet != null && widget.onOpenRewards != null)
+                        const SizedBox(width: LudoThemeTokens.spaceSm),
+                      if (widget.onOpenRewards != null) _freeCoinsPill(),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
       body: LudoBackground(
         child: SafeArea(
           child: inventory == null
@@ -286,39 +346,9 @@ class _StoreScreenState extends State<StoreScreen>
                 )
               : Column(
                   children: [
-                    if (widget.walletState != null)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(
-                          LudoThemeTokens.spaceMd,
-                          LudoThemeTokens.spaceSm,
-                          LudoThemeTokens.spaceMd,
-                          0,
-                        ),
-                        child: Align(
-                          alignment: Alignment.centerRight,
-                          child: LudoWalletHud(
-                            wallet: widget.walletState!,
-                            reducedMotion: widget.reducedMotion,
-                          ),
-                        ),
-                      ),
-                    if (widget.onOpenRewards != null) _freeCoinsButton(),
-                    TabBar(
-                      controller: _tabController,
-                      isScrollable: true,
-                      tabAlignment: TabAlignment.start,
-                      indicatorColor: LudoThemeTokens.gold,
-                      labelColor: LudoThemeTokens.gold,
-                      unselectedLabelColor: LudoThemeTokens.textOnDark,
-                      labelPadding: const EdgeInsets.symmetric(
-                        horizontal: LudoThemeTokens.spaceSm,
-                      ),
-                      labelStyle: LudoTextStyles.bodyStrong.copyWith(
-                        fontSize: 14,
-                      ),
-                      tabs: [
-                        for (final label in storeTabLabels) Tab(text: label),
-                      ],
+                    AnimatedBuilder(
+                      animation: inventory,
+                      builder: (context, _) => _tabBar(inventory),
                     ),
                     if (_message != null) _messageBanner(),
                     Expanded(
@@ -343,42 +373,108 @@ class _StoreScreenState extends State<StoreScreen>
     );
   }
 
-  Widget _freeCoinsButton() {
+  /// Five tabs sharing the width evenly. A theme tab adds "owned/total" under
+  /// its name once the catalog is loaded; Packs and Pass have nothing to
+  /// count, so they stay a single line.
+  Widget _tabBar(LudoInventoryState inventory) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final tabHeight = (scaler.scale(13) * 1.3 + scaler.scale(11) * 1.3 + 8)
+        .clamp(40.0, 96.0);
+    String? count(int index) {
+      if (index >= _themeCategories.length || inventory.catalog.isEmpty) {
+        return null;
+      }
+      final items = inventory.itemsIn(_themeCategories[index]);
+      if (items.isEmpty) return null;
+      final owned = items.where(inventory.isOwned).length;
+      return '$owned/${items.length}';
+    }
+
+    return TabBar(
+      controller: _tabController,
+      indicatorColor: LudoThemeTokens.gold,
+      labelColor: LudoThemeTokens.gold,
+      unselectedLabelColor: LudoThemeTokens.textOnDark,
+      labelPadding: EdgeInsets.zero,
+      labelStyle: LudoTextStyles.bodyStrong.copyWith(fontSize: 13),
+      unselectedLabelStyle: LudoTextStyles.bodyStrong.copyWith(fontSize: 13),
+      tabs: [
+        for (var i = 0; i < storeTabLabels.length; i++)
+          Tab(
+            key: Key('store-tab-${storeTabLabels[i].toLowerCase()}'),
+            height: tabHeight,
+            child: Semantics(
+              label: count(i) == null
+                  ? storeTabLabels[i]
+                  : '${storeTabLabels[i]}, ${count(i)!.replaceFirst('/', ' of ')} owned',
+              excludeSemantics: true,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(storeTabLabels[i], maxLines: 1),
+                  if (count(i) case final c?)
+                    Text(
+                      c,
+                      key: Key(
+                        'store-tab-count-${storeTabLabels[i].toLowerCase()}',
+                      ),
+                      maxLines: 1,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// A small gold gift pill in the app bar. Opens the daily rewards / watch
+  /// an ad screen, exactly what the old full-width "Free coins" bar opened,
+  /// and is shown under the same condition (a rewards opener was supplied).
+  /// No badge dot: this screen does not know whether a reward is waiting.
+  Widget _freeCoinsPill() {
     final ads =
         widget.offersRewardedAds ?? resolveRewardsAdsService().isAvailable;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        LudoThemeTokens.spaceMd,
-        LudoThemeTokens.spaceSm,
-        LudoThemeTokens.spaceMd,
-        0,
-      ),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _minTapTarget),
-        child: Ludo3dButton(
-          key: const Key('store-free-coins'),
-          semanticLabel: ads ? 'Free coins and daily rewards' : 'Daily rewards',
-          onPressed: widget.onOpenRewards,
-          padding: const EdgeInsets.symmetric(
-            horizontal: LudoThemeTokens.spaceMd,
-            vertical: LudoThemeTokens.spaceSm,
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(
-                ads ? Icons.ondemand_video : Icons.card_giftcard,
-                size: 22,
-                color: LudoThemeTokens.textOutline,
-              ),
-              const SizedBox(width: LudoThemeTokens.spaceSm),
-              Text(
-                ads ? 'Free coins' : 'Daily rewards',
-                style: LudoTextStyles.bodyStrong.copyWith(
+    return Semantics(
+      button: true,
+      label: ads ? 'Free coins and daily rewards' : 'Daily rewards',
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const Key('store-free-coins'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          unawaited(LudoArtManifest.sfxButton());
+          widget.onOpenRewards?.call();
+        },
+        child: SizedBox(
+          width: _minTapTarget,
+          height: _minTapTarget,
+          child: Center(
+            child: Container(
+              width: 44,
+              height: 34,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(LudoThemeTokens.radiusPill),
+                gradient: const LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [LudoThemeTokens.gold, LudoThemeTokens.goldDeep],
+                ),
+                border: Border.all(
                   color: LudoThemeTokens.textOutline,
+                  width: 1.5,
                 ),
               ),
-            ],
+              child: const Icon(
+                Icons.card_giftcard,
+                size: 20,
+                color: LudoThemeTokens.textOutline,
+              ),
+            ),
           ),
         ),
       ),
@@ -438,26 +534,52 @@ class _StoreScreenState extends State<StoreScreen>
         ),
       );
     }
-    return GridView.builder(
-      key: Key('store-grid-${category.wire}'),
-      padding: const EdgeInsets.all(LudoThemeTokens.spaceMd),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: LudoThemeTokens.spaceSm,
-        crossAxisSpacing: LudoThemeTokens.spaceSm,
-        childAspectRatio: 0.62,
-      ),
-      itemCount: items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return LudoThemeCard(
-          item: item,
-          inventory: inventory,
-          onPreview: () => _preview(item),
-          onBuy: (currency) => unawaited(_confirmAndBuy(item, currency)),
-          onEquip: () => unawaited(_equip(item)),
-        );
-      },
+    LudoCatalogItem? equippedItem;
+    final equippedId = inventory.equippedId(category);
+    for (final item in items) {
+      if (item.itemId == equippedId) equippedItem = item;
+    }
+    return Column(
+      children: [
+        if (equippedItem != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(_gridInset, 6, _gridInset, 0),
+            child: LudoEquippedStrip(
+              key: const Key('store-equipped-strip'),
+              item: equippedItem,
+              boardItemId: inventory.equippedId(LudoThemeCategory.board),
+            ),
+          ),
+        Expanded(
+          child: GridView.builder(
+            key: Key('store-grid-${category.wire}'),
+            padding: const EdgeInsets.fromLTRB(
+              _gridInset,
+              6,
+              _gridInset,
+              LudoThemeTokens.spaceMd,
+            ),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: LudoThemeTokens.spaceSm,
+              crossAxisSpacing: LudoThemeTokens.spaceSm,
+              mainAxisExtent: ludoThemeCardExtent(context),
+            ),
+            itemCount: items.length,
+            itemBuilder: (context, index) {
+              final item = items[index];
+              return LudoThemeCard(
+                item: item,
+                inventory: inventory,
+                onPreview: () => _preview(item),
+                onBuy: (currency) => unawaited(_confirmAndBuy(item, currency)),
+                onEquip: () => unawaited(_equip(item)),
+                onNeedMore: (_) => _goToPacks(),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 

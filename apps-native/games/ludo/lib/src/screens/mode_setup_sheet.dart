@@ -1,9 +1,15 @@
-/// The mode/setup bottom sheet (task 09): ruleset, player-count, per-seat
-/// color, and (when launched from the Computer entry) per-bot-seat
-/// difficulty. Returns a fully-specified [LudoLocalMatchConfig] describing
-/// a local match; it never starts networking or constructs a
-/// `LudoMatchState` itself — [GameBoardScreen] does that from the config
-/// this sheet returns.
+/// The full-screen Match Setup page (task 09, redesigned in build 7) shared by
+/// vs Computer, Pass N Play and Online: ruleset cards with a one-line rule,
+/// player-count tiles, (vs Computer) an Opponents card with Easy / Medium /
+/// Hard chips, a reward strip, and a pinned Start button.
+///
+/// [ModeSetupSheet] returns a fully-specified [LudoLocalMatchConfig]
+/// describing a local match; it never starts networking or constructs a
+/// `LudoMatchState` itself — [GameBoardScreen] does that from the config this
+/// page returns. [OnlineModeSetupSheet] returns the [LudoOnlineSetupChoice]
+/// for a matchmaking search. The class names and static `show` APIs predate
+/// the page and are kept so callers did not change; the Friends sheet below
+/// is still a bottom sheet.
 library;
 
 import 'package:flutter/foundation.dart' show kDebugMode;
@@ -14,11 +20,16 @@ import 'package:ludo_rules/ludo_rules.dart';
 import '../automation/ludo_automation.dart' show ludoAutomationIdentifier;
 import '../net/ludo_gateway.dart' show LudoCoinTier;
 import '../net/ludo_match_models.dart' show LudoMode;
+import '../state/ludo_last_setup_store.dart';
 import '../state/ludo_wallet_state.dart';
+import '../theme/ludo_background_painter.dart';
 import '../theme/ludo_text_styles.dart';
 import '../theme/ludo_theme_tokens.dart';
 import '../widgets/ludo_3d_button.dart';
+import '../widgets/ludo_match_setup_widgets.dart';
 import '../widgets/ludo_panel.dart';
+
+export '../state/ludo_last_setup_store.dart' show ludoBotDifficulties;
 
 const _minTapTarget = 48.0;
 
@@ -42,6 +53,52 @@ final class LudoLocalMatchConfig {
   final bool isComputerMatch;
 
   int get playerCount => seats.length;
+
+  /// The config a remembered [setup] starts: seat 0 is the local human; every
+  /// other seat is a bot (with the setup's difficulty for it) when
+  /// [isComputerMatch], another person otherwise. Used by the setup page and
+  /// by the lobby's one-tap "Play now".
+  factory LudoLocalMatchConfig.fromSetup(
+    LudoModeSetup setup, {
+    required bool isComputerMatch,
+  }) {
+    // The same assignment `LudoMatchState.initial` deals (2 players sit on
+    // opposite corners).
+    final seatColors = ludoSeatColors(setup.playerCount);
+    return LudoLocalMatchConfig(
+      ruleset: setup.ruleset,
+      isComputerMatch: isComputerMatch,
+      seats: [
+        for (var i = 0; i < setup.playerCount; i++)
+          LudoSeatConfig(
+            color: seatColors[i],
+            isBot: isComputerMatch && i != 0,
+            botDifficulty: isComputerMatch && i != 0
+                ? setup.botDifficultyAt(i)
+                : null,
+          ),
+      ],
+    );
+  }
+
+  /// The setup this config was started from, as the last-setup store
+  /// remembers it. [previous] supplies what this config does not carry: a
+  /// Pass N Play match has no bots, so the bot difficulties stay as they were.
+  LudoModeSetup toModeSetup({LudoModeSetup? previous}) {
+    final base = previous ?? LudoModeSetup.defaults;
+    return LudoModeSetup(
+      ruleset: ruleset,
+      playerCount: playerCount,
+      botDifficulties: isComputerMatch
+          ? [
+              for (var seat = 1; seat <= ludoMaxBotSeats; seat++)
+                seat < seats.length
+                    ? seats[seat].botDifficulty ?? base.botDifficultyAt(seat)
+                    : base.botDifficultyAt(seat),
+            ]
+          : base.botDifficulties,
+    );
+  }
 }
 
 /// One seat's color assignment and (for a bot seat) difficulty.
@@ -79,10 +136,6 @@ final class LudoSeatConfig {
 
 const _unset = Object();
 
-/// Bot difficulty tiers offered per non-human seat, matching
-/// `ludoBotStrategyById`'s recognized ids.
-const ludoBotDifficulties = ['easy', 'medium', 'hard'];
-
 /// Disclosure shown with every online matchmaking entry point (epic 33 bot
 /// policy): free matches may fill an empty seat with an AI opponent that
 /// looks like a player. The store listing and privacy policy carry the same
@@ -91,26 +144,138 @@ const ludoAiOpponentsDisclosure =
     'Online matches may include AI opponents when no other player is '
     'available.';
 
-/// The mode/setup bottom sheet. Launch with [ModeSetupSheet.show].
+String _capitalised(String word) =>
+    word.isEmpty ? word : word[0].toUpperCase() + word.substring(1);
+
+/// The page frame every setup shares: app bar with the single back button,
+/// the app background, a scrolling body and a pinned footer.
+class _SetupPageFrame extends StatelessWidget {
+  const _SetupPageFrame({
+    required this.title,
+    required this.body,
+    required this.footer,
+  });
+
+  final String title;
+  final List<Widget> body;
+  final Widget footer;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(title)),
+      body: LudoBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < body.length; i++) ...[
+                        if (i > 0) const SizedBox(height: 12),
+                        body[i],
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: LudoThemeTokens.backgroundDeepBlue.withValues(
+                    alpha: 0.96,
+                  ),
+                  border: Border(
+                    top: BorderSide(
+                      color: LudoThemeTokens.gold.withValues(alpha: 0.5),
+                      width: 2,
+                    ),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                  child: footer,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The full-width pinned primary button.
+class _PinnedStartButton extends StatelessWidget {
+  const _PinnedStartButton({
+    required this.buttonKey,
+    required this.label,
+    required this.semanticLabel,
+    required this.onPressed,
+  });
+
+  final Key buttonKey;
+  final String label;
+  final String semanticLabel;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _minTapTarget),
+      child: SizedBox(
+        width: double.infinity,
+        child: Ludo3dButton(
+          key: buttonKey,
+          semanticLabel: semanticLabel,
+          onPressed: onPressed,
+          child: Text(label),
+        ),
+      ),
+    );
+  }
+}
+
+/// The Match Setup page for a local match. Launch with [ModeSetupSheet.show].
 class ModeSetupSheet extends StatefulWidget {
-  const ModeSetupSheet({super.key, required this.isComputerMatch});
+  const ModeSetupSheet({
+    super.key,
+    required this.isComputerMatch,
+    this.initialSetup,
+    this.showXpReward = false,
+  });
 
   /// `true` when launched from the Computer home-lobby entry (offers a
   /// bot-difficulty picker for every non-human seat); `false` from Pass N
   /// Play (every seat is human, no difficulty picker shown at all).
   final bool isComputerMatch;
 
-  /// Shows this sheet modally and returns the chosen [LudoLocalMatchConfig],
-  /// or `null` if the sheet was dismissed without starting.
+  /// The remembered choices to open on; `null` opens on today's defaults
+  /// (Classic, 4 players, Medium bots).
+  final LudoModeSetup? initialSetup;
+
+  /// Whether to show what a match pays in XP. Only true where the client
+  /// really submits the match's XP (signed in with a wallet).
+  final bool showXpReward;
+
+  /// Pushes this page and returns the chosen [LudoLocalMatchConfig], or `null`
+  /// if it was left (the back button or the system back) without starting.
   static Future<LudoLocalMatchConfig?> show(
     BuildContext context, {
     required bool isComputerMatch,
+    LudoModeSetup? initialSetup,
+    bool showXpReward = false,
   }) {
-    return showModalBottomSheet<LudoLocalMatchConfig>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => ModeSetupSheet(isComputerMatch: isComputerMatch),
+    return Navigator.of(context).push<LudoLocalMatchConfig>(
+      MaterialPageRoute<LudoLocalMatchConfig>(
+        builder: (_) => ModeSetupSheet(
+          isComputerMatch: isComputerMatch,
+          initialSetup: initialSetup,
+          showXpReward: showXpReward,
+        ),
+      ),
     );
   }
 
@@ -119,43 +284,46 @@ class ModeSetupSheet extends StatefulWidget {
 }
 
 class _ModeSetupSheetState extends State<ModeSetupSheet> {
-  LudoRuleset _ruleset = LudoRuleset.classic;
-  int _playerCount = 4;
-  late List<LudoSeatConfig> _seats = _buildDefaultSeats();
+  late LudoRuleset _ruleset =
+      widget.initialSetup?.ruleset ?? LudoModeSetup.defaults.ruleset;
+  late int _playerCount =
+      widget.initialSetup?.playerCount ?? LudoModeSetup.defaults.playerCount;
 
-  List<LudoSeatConfig> _buildDefaultSeats() {
-    // The same assignment `LudoMatchState.initial` deals (2 players sit on
-    // opposite corners).
-    final seatColors = ludoSeatColors(_playerCount);
-    return [
-      for (var i = 0; i < _playerCount; i++)
-        LudoSeatConfig(
-          color: seatColors[i],
-          // Seat 0 is always the local human player; every other seat is a
-          // bot when launched from Computer, human (Pass N Play) otherwise.
-          isBot: widget.isComputerMatch && i != 0,
-          botDifficulty: widget.isComputerMatch && i != 0 ? 'medium' : null,
-        ),
-    ];
-  }
+  /// Difficulty of bot seats 1 to 3; only the first `_playerCount - 1` are
+  /// in play, but all three are kept so going from 2 to 4 players keeps a
+  /// remembered choice.
+  late List<String> _botDifficulties = List.of(
+    (widget.initialSetup ?? LudoModeSetup.defaults).botDifficulties,
+  );
 
-  void _setPlayerCount(int count) {
-    if (_playerCount == count) return;
-    setState(() {
-      _playerCount = count;
-      _seats = _buildDefaultSeats();
-    });
-  }
+  List<LudoSeatConfig> get _seats => LudoLocalMatchConfig.fromSetup(
+    LudoModeSetup(
+      ruleset: _ruleset,
+      playerCount: _playerCount,
+      botDifficulties: _botDifficulties,
+    ),
+    isComputerMatch: widget.isComputerMatch,
+  ).seats;
 
   void _setBotDifficulty(int seatIndex, String difficulty) {
     setState(() {
-      _seats = [
-        for (var i = 0; i < _seats.length; i++)
-          i == seatIndex
-              ? _seats[i].copyWith(botDifficulty: difficulty)
-              : _seats[i],
+      _botDifficulties = [
+        for (var i = 0; i < _botDifficulties.length; i++)
+          i == seatIndex - 1 ? difficulty : _botDifficulties[i],
       ];
     });
+  }
+
+  void _setAllBots(String difficulty) {
+    setState(() {
+      _botDifficulties = List.filled(_botDifficulties.length, difficulty);
+    });
+  }
+
+  /// The one difficulty every bot in play shares, or `null` when mixed.
+  String? get _commonDifficulty {
+    final inPlay = _botDifficulties.take(_playerCount - 1).toSet();
+    return inPlay.length == 1 ? inPlay.first : null;
   }
 
   void _start() {
@@ -177,14 +345,15 @@ class _ModeSetupSheetState extends State<ModeSetupSheet> {
   /// the same guard, so it is neither present nor reachable in a release
   /// build.
   void _startAllBotsDemo() {
+    final seats = _seats;
     Navigator.of(context).pop(
       LudoLocalMatchConfig(
         ruleset: _ruleset,
         seats: [
-          for (var i = 0; i < _seats.length; i++)
-            _seats[i].copyWith(
+          for (var i = 0; i < seats.length; i++)
+            seats[i].copyWith(
               isBot: true,
-              botDifficulty: _seats[i].botDifficulty ?? 'medium',
+              botDifficulty: seats[i].botDifficulty ?? 'medium',
             ),
         ],
         isComputerMatch: true,
@@ -194,175 +363,291 @@ class _ModeSetupSheetState extends State<ModeSetupSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          bottom: 16 + MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: LudoPanel(
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(LudoThemeTokens.radiusLg),
+    final seats = _seats;
+    final isComputer = widget.isComputerMatch;
+    return _SetupPageFrame(
+      title: isComputer ? 'Play vs Computer' : 'Pass N Play',
+      body: [
+        if (widget.showXpReward)
+          const LudoRewardStrip(key: Key('setup-reward-strip')),
+        LudoSetupSection(
+          title: 'Ruleset',
+          child: LudoRulesetCards(
+            selected: _ruleset,
+            onChanged: (ruleset) => setState(() => _ruleset = ruleset),
           ),
-          padding: const EdgeInsets.all(20),
-          // Scrollable: this task's debug-only "all bots demo" button
-          // (below) pushes the sheet's natural content height past a short
-          // viewport (a small phone in landscape, or this suite's own
-          // constrained test harness) — a fixed-height `Column` would
-          // silently overflow instead of just letting the sheet scroll.
-          child: SingleChildScrollView(
+        ),
+        LudoSetupSection(
+          title: 'Players',
+          child: LudoPlayerCountTiles(
+            selected: _playerCount,
+            onChanged: (count) => setState(() => _playerCount = count),
+            caption: (count) => isComputer
+                ? 'You vs ${count - 1} ${count == 2 ? 'bot' : 'bots'}'
+                : (count == 2 ? 'Head to head' : 'Pass it around'),
+          ),
+        ),
+        if (isComputer)
+          LudoSetupSection(
+            title: 'Opponents',
+            child: _OpponentsCard(
+              seats: seats,
+              commonDifficulty: _commonDifficulty,
+              onAllBots: _setAllBots,
+              onBotDifficulty: _setBotDifficulty,
+            ),
+          )
+        else
+          LudoSetupSection(
+            title: 'Seats',
             child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                LudoOutlinedTitle(
-                  widget.isComputerMatch ? 'Play vs Computer' : 'Pass N Play',
-                  style: LudoTextStyles.displaySmall,
-                ),
-                const SizedBox(height: 16),
-                Text('Ruleset', style: LudoTextStyles.bodyStrong),
-                const SizedBox(height: 8),
-                SegmentedButton<LudoRuleset>(
-                  segments: const [
-                    ButtonSegment(
-                      value: LudoRuleset.classic,
-                      label: Text('Classic'),
-                    ),
-                    ButtonSegment(
-                      value: LudoRuleset.quick,
-                      label: Text('Quick'),
-                    ),
-                  ],
-                  selected: {_ruleset},
-                  onSelectionChanged: (selection) =>
-                      setState(() => _ruleset = selection.first),
-                ),
-                const SizedBox(height: 16),
-                Text('Players', style: LudoTextStyles.bodyStrong),
-                const SizedBox(height: 8),
-                SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(value: 2, label: Text('2')),
-                    ButtonSegment(value: 4, label: Text('4')),
-                  ],
-                  selected: {_playerCount},
-                  onSelectionChanged: (selection) =>
-                      _setPlayerCount(selection.first),
-                ),
-                const SizedBox(height: 16),
-                Text('Seats', style: LudoTextStyles.bodyStrong),
-                const SizedBox(height: 8),
-                for (var i = 0; i < _seats.length; i++)
-                  _SeatRow(
+                for (var i = 0; i < seats.length; i++)
+                  _SeatLabelRow(
                     key: ValueKey('seat-$i'),
                     seatIndex: i,
-                    seat: _seats[i],
-                    onDifficultyChanged: (difficulty) =>
-                        _setBotDifficulty(i, difficulty),
+                    seat: seats[i],
+                    isComputerMatch: false,
                   ),
-                const SizedBox(height: 20),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: _minTapTarget),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Ludo3dButton(
-                      key: const Key('mode-setup-start-button'),
-                      semanticLabel: 'Start',
-                      onPressed: _start,
-                      child: const Text('Start'),
-                    ),
-                  ),
-                ),
-                if (kDebugMode) ...[
-                  const SizedBox(height: 12),
-                  ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: _minTapTarget),
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: Ludo3dButton(
-                        key: const Key('mode-setup-all-bots-demo-button'),
-                        semanticLabel: 'Debug: all bots demo',
-                        color: LudoThemeTokens.seatBlue,
-                        onPressed: _startAllBotsDemo,
-                        child: const Text('Debug: All Bots Demo'),
-                      ),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
+        if (kDebugMode)
+          ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: _minTapTarget),
+            child: Ludo3dButton(
+              key: const Key('mode-setup-all-bots-demo-button'),
+              semanticLabel: 'Debug: all bots demo',
+              color: LudoThemeTokens.seatBlue,
+              onPressed: _startAllBotsDemo,
+              child: const Text('Debug: All Bots Demo'),
+            ),
+          ),
+      ],
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _PinnedStartButton(
+            buttonKey: const Key('mode-setup-start-button'),
+            label: 'Start',
+            semanticLabel: 'Start',
+            onPressed: _start,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The seat's own label: "Red · You" for the human seat vs the computer,
+/// "Green · Bot" for a bot, and "Red · Player 1" to "Blue · Player 4" in Pass
+/// N Play, where every seat is a person and none is "you".
+String ludoSeatRoleLabel({
+  required int seatIndex,
+  required LudoSeatConfig seat,
+  required bool isComputerMatch,
+}) {
+  final colorLabel = _capitalised(seat.color.name);
+  final role = seat.isBot
+      ? 'Bot'
+      : isComputerMatch
+      ? 'You'
+      : 'Player ${seatIndex + 1}';
+  return '$colorLabel · $role';
+}
+
+/// One seat's colour dot and role, without any control.
+class _SeatLabelRow extends StatelessWidget {
+  const _SeatLabelRow({
+    super.key,
+    required this.seatIndex,
+    required this.seat,
+    required this.isComputerMatch,
+  });
+
+  final int seatIndex;
+  final LudoSeatConfig seat;
+  final bool isComputerMatch;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: _SeatLabel(
+        seat: seat,
+        label: ludoSeatRoleLabel(
+          seatIndex: seatIndex,
+          seat: seat,
+          isComputerMatch: isComputerMatch,
         ),
       ),
     );
   }
 }
 
-class _SeatRow extends StatelessWidget {
-  const _SeatRow({
-    super.key,
-    required this.seatIndex,
-    required this.seat,
-    required this.onDifficultyChanged,
-  });
+class _SeatLabel extends StatelessWidget {
+  const _SeatLabel({required this.seat, required this.label});
 
-  final int seatIndex;
   final LudoSeatConfig seat;
-  final ValueChanged<String> onDifficultyChanged;
+  final String label;
 
   @override
   Widget build(BuildContext context) {
-    final colorLabel =
-        seat.color.name[0].toUpperCase() + seat.color.name.substring(1);
-    final roleLabel = seat.isBot ? 'Bot' : 'You';
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Container(
-            width: 20,
-            height: 20,
-            decoration: BoxDecoration(
-              color: _colorFor(seat.color),
-              shape: BoxShape.circle,
-            ),
+    return Row(
+      children: [
+        Container(
+          width: 20,
+          height: 20,
+          decoration: BoxDecoration(
+            color: ludoSeatColorValue(seat.color),
+            shape: BoxShape.circle,
+            border: Border.all(color: LudoThemeTokens.textOnDark, width: 1.5),
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text('$colorLabel · $roleLabel', style: LudoTextStyles.body),
-          ),
-          if (seat.isBot)
-            Semantics(
-              label: '$colorLabel bot difficulty: ${seat.botDifficulty}',
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minWidth: _minTapTarget,
-                  minHeight: _minTapTarget,
-                ),
-                child: DropdownButton<String>(
-                  value: seat.botDifficulty,
-                  items: [
-                    for (final tier in ludoBotDifficulties)
-                      DropdownMenuItem(value: tier, child: Text(tier)),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) onDifficultyChanged(value);
-                  },
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Text(label, style: LudoTextStyles.body)),
+      ],
+    );
+  }
+}
+
+/// The vs Computer Opponents card: an "All bots" row of difficulty chips, the
+/// human seat, and one chip row per bot.
+class _OpponentsCard extends StatelessWidget {
+  const _OpponentsCard({
+    required this.seats,
+    required this.commonDifficulty,
+    required this.onAllBots,
+    required this.onBotDifficulty,
+  });
+
+  final List<LudoSeatConfig> seats;
+
+  /// The difficulty every bot shares, or `null` when they differ.
+  final String? commonDifficulty;
+  final ValueChanged<String> onAllBots;
+  final void Function(int seatIndex, String difficulty) onBotDifficulty;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _DifficultyRow(
+          label: Text('All bots', style: _rowLabelStyle),
+          labelWidth: 84,
+          semanticSubject: 'All bots',
+          keyPrefix: 'setup-all-bots',
+          selected: commonDifficulty,
+          onSelected: onAllBots,
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(vertical: 6),
+          child: Divider(height: 1, color: Color(0x55FFC93C)),
+        ),
+        for (var i = 0; i < seats.length; i++)
+          if (!seats[i].isBot)
+            _SeatLabelRow(
+              key: ValueKey('seat-$i'),
+              seatIndex: i,
+              seat: seats[i],
+              isComputerMatch: true,
+            )
+          else
+            _DifficultyRow(
+              key: ValueKey('seat-$i'),
+              label: _SeatLabel(
+                seat: seats[i],
+                label: ludoSeatRoleLabel(
+                  seatIndex: i,
+                  seat: seats[i],
+                  isComputerMatch: true,
                 ),
               ),
+              semanticSubject: '${_capitalised(seats[i].color.name)} bot',
+              keyPrefix: 'setup-bot-$i',
+              selected: seats[i].botDifficulty,
+              onSelected: (tier) => onBotDifficulty(i, tier),
             ),
-        ],
+      ],
+    );
+  }
+}
+
+final _rowLabelStyle = LudoTextStyles.bodyStrong;
+
+/// A label with Easy / Medium / Hard chips: side by side when the width
+/// allows, the chips on their own full-width row beneath otherwise.
+class _DifficultyRow extends StatelessWidget {
+  const _DifficultyRow({
+    super.key,
+    required this.label,
+    required this.semanticSubject,
+    required this.keyPrefix,
+    required this.selected,
+    required this.onSelected,
+    this.labelWidth = 130,
+  });
+
+  final Widget label;
+
+  /// The width the label needs beside the chips before they stack beneath it.
+  final double labelWidth;
+
+  /// "Green bot" or "All bots", for the chips' screen-reader labels.
+  final String semanticSubject;
+  final String keyPrefix;
+  final String? selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final inline = constraints.maxWidth >= labelWidth + 190 * scale;
+          List<Widget> chips({required bool expanded}) => [
+            for (final tier in ludoBotDifficulties) ...[
+              if (tier != ludoBotDifficulties.first) const SizedBox(width: 6),
+              if (expanded)
+                Expanded(child: _chip(tier, expanded: true))
+              else
+                _chip(tier, expanded: false),
+            ],
+          ];
+          if (inline) {
+            return Row(
+              children: [
+                Expanded(child: label),
+                const SizedBox(width: 8),
+                ...chips(expanded: false),
+              ],
+            );
+          }
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              label,
+              const SizedBox(height: 6),
+              Row(children: chips(expanded: true)),
+            ],
+          );
+        },
       ),
     );
   }
 
-  Color _colorFor(LudoColor color) => switch (color) {
-    LudoColor.red => const Color(0xFFE53935),
-    LudoColor.green => const Color(0xFF43A047),
-    LudoColor.yellow => const Color(0xFFFDD835),
-    LudoColor.blue => const Color(0xFF1E88E5),
-  };
+  Widget _chip(String tier, {required bool expanded}) => LudoSetupChip(
+    key: Key('$keyPrefix-$tier'),
+    label: _capitalised(tier),
+    semanticLabel: '$semanticSubject difficulty: ${_capitalised(tier)}',
+    selected: selected == tier,
+    expanded: expanded,
+    onTap: () => onSelected(tier),
+  );
 }
 
 /// Ruleset/player-count chosen for a random-matchmaking search (task 26's
@@ -381,28 +666,36 @@ final class LudoOnlineSetupChoice {
   final LudoCoinTier? coinTier;
 }
 
-/// The ruleset/player-count picker for the "Online" (random-matchmaking)
-/// tile — the same two choices [ModeSetupSheet] offers, minus any
+/// The Match Setup page for the "Online" (random-matchmaking) tile — the same
+/// ruleset and player-count choices [ModeSetupSheet] offers, minus any
 /// bot-difficulty picker (matchmaking never lets the local player choose a
-/// bot's difficulty; the server assigns a fixed difficulty on bot-fill).
+/// bot's difficulty; the server assigns a fixed difficulty on bot-fill), and
+/// with the AI-opponent disclosure always in view.
 class OnlineModeSetupSheet extends StatefulWidget {
-  const OnlineModeSetupSheet({super.key, this.wallet});
+  const OnlineModeSetupSheet({super.key, this.wallet, this.initialSetup});
 
   /// The cached wallet the coin-tier selector reads the balance from, to
   /// disable tables the player can't afford. `null` (or a wallet that has
   /// never synced) leaves every tier enabled — the server still rejects an
-  /// unaffordable table with `ludo_insufficient_balance`.
+  /// unaffordable table with `ludo_insufficient_balance`. A non-null wallet
+  /// also means the signed-in online client is present, which is what lets
+  /// the match's XP be claimed, so the reward strip shows only then.
   final LudoWalletState? wallet;
+
+  /// The remembered ruleset and player count to open on; `null` opens on
+  /// Classic with 4 players. A coin tier is never remembered.
+  final LudoModeSetup? initialSetup;
 
   static Future<LudoOnlineSetupChoice?> show(
     BuildContext context, {
     LudoWalletState? wallet,
+    LudoModeSetup? initialSetup,
   }) {
-    return showModalBottomSheet<LudoOnlineSetupChoice>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => OnlineModeSetupSheet(wallet: wallet),
+    return Navigator.of(context).push<LudoOnlineSetupChoice>(
+      MaterialPageRoute<LudoOnlineSetupChoice>(
+        builder: (_) =>
+            OnlineModeSetupSheet(wallet: wallet, initialSetup: initialSetup),
+      ),
     );
   }
 
@@ -411,8 +704,10 @@ class OnlineModeSetupSheet extends StatefulWidget {
 }
 
 class _OnlineModeSetupSheetState extends State<OnlineModeSetupSheet> {
-  LudoRuleset _ruleset = LudoRuleset.classic;
-  int _playerCount = 4;
+  late LudoRuleset _ruleset =
+      widget.initialSetup?.ruleset ?? LudoModeSetup.defaults.ruleset;
+  late int _playerCount =
+      widget.initialSetup?.playerCount ?? LudoModeSetup.defaults.playerCount;
   LudoCoinTier? _coinTier;
 
   void _findMatch() {
@@ -427,87 +722,56 @@ class _OnlineModeSetupSheetState extends State<OnlineModeSetupSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: 16,
-          right: 16,
-          bottom: 16 + MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: LudoPanel(
-          borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(LudoThemeTokens.radiusLg),
-          ),
-          padding: const EdgeInsets.all(20),
-          // Scrollable: the coin-table selector makes this sheet taller
-          // than a short landscape viewport.
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                LudoOutlinedTitle('Online', style: LudoTextStyles.displaySmall),
-                const SizedBox(height: 16),
-                Text('Ruleset', style: LudoTextStyles.bodyStrong),
-                const SizedBox(height: 8),
-                SegmentedButton<LudoRuleset>(
-                  segments: const [
-                    ButtonSegment(
-                      value: LudoRuleset.classic,
-                      label: Text('Classic'),
-                    ),
-                    ButtonSegment(
-                      value: LudoRuleset.quick,
-                      label: Text('Quick'),
-                    ),
-                  ],
-                  selected: {_ruleset},
-                  onSelectionChanged: (selection) =>
-                      setState(() => _ruleset = selection.first),
-                ),
-                const SizedBox(height: 16),
-                Text('Players', style: LudoTextStyles.bodyStrong),
-                const SizedBox(height: 8),
-                SegmentedButton<int>(
-                  segments: const [
-                    ButtonSegment(value: 2, label: Text('2')),
-                    ButtonSegment(value: 4, label: Text('4')),
-                  ],
-                  selected: {_playerCount},
-                  onSelectionChanged: (selection) =>
-                      setState(() => _playerCount = selection.first),
-                ),
-                LudoCoinTierSelector(
-                  keyPrefix: 'online-setup',
-                  playerCount: _playerCount,
-                  wallet: widget.wallet,
-                  selected: _coinTier,
-                  onChanged: (tier) => setState(() => _coinTier = tier),
-                ),
-                const SizedBox(height: 20),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: _minTapTarget),
-                  child: SizedBox(
-                    width: double.infinity,
-                    child: Ludo3dButton(
-                      key: const Key('online-setup-find-match-button'),
-                      semanticLabel: 'Find match',
-                      onPressed: _findMatch,
-                      child: const Text('Find Match'),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  ludoAiOpponentsDisclosure,
-                  key: const Key('online-setup-ai-disclosure'),
-                  style: LudoTextStyles.caption,
-                  textAlign: TextAlign.center,
-                ),
-              ],
-            ),
+    return _SetupPageFrame(
+      title: 'Online',
+      body: [
+        if (widget.wallet != null)
+          const LudoRewardStrip(key: Key('setup-reward-strip')),
+        LudoSetupSection(
+          title: 'Ruleset',
+          child: LudoRulesetCards(
+            keyPrefix: 'online-setup',
+            selected: _ruleset,
+            onChanged: (ruleset) => setState(() => _ruleset = ruleset),
           ),
         ),
+        LudoSetupSection(
+          title: 'Players',
+          child: LudoPlayerCountTiles(
+            keyPrefix: 'online-setup',
+            selected: _playerCount,
+            onChanged: (count) => setState(() => _playerCount = count),
+            caption: (count) =>
+                'You vs ${count - 1} ${count == 2 ? 'opponent' : 'opponents'}',
+          ),
+        ),
+        LudoCoinTierSelector(
+          keyPrefix: 'online-setup',
+          playerCount: _playerCount,
+          wallet: widget.wallet,
+          selected: _coinTier,
+          onChanged: (tier) => setState(() => _coinTier = tier),
+          framed: true,
+        ),
+      ],
+      footer: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _PinnedStartButton(
+            buttonKey: const Key('online-setup-find-match-button'),
+            label: 'Find Match',
+            semanticLabel: 'Find match',
+            onPressed: _findMatch,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            ludoAiOpponentsDisclosure,
+            key: const Key('online-setup-ai-disclosure'),
+            style: LudoTextStyles.caption,
+            textAlign: TextAlign.center,
+          ),
+        ],
       ),
     );
   }
@@ -555,9 +819,14 @@ class LudoCoinTierSelector extends StatelessWidget {
     required this.selected,
     required this.onChanged,
     this.wallet,
+    this.framed = false,
   });
 
   final String keyPrefix;
+
+  /// Wraps the picker in a titled setup card (the Match Setup page) instead of
+  /// laying it out bare (the Friends sheet).
+  final bool framed;
 
   /// Seats at the table (2 or 4); the payout split differs by seat count.
   final int playerCount;
@@ -587,6 +856,29 @@ class LudoCoinTierSelector extends StatelessWidget {
     final caption = effective == null
         ? 'Free play: no coins at stake.'
         : 'Entry fee ${effective.entryFee} coins. ${playerCount == 2 ? 'Winner takes 95% of the pot.' : '1st takes 70% and 2nd 25% of the pot.'}';
+    final chips = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final tier in const <LudoCoinTier?>[null, ...LudoCoinTier.values])
+          _tierChip(tier, effective),
+      ],
+    );
+    final captionText = Text(
+      knownCoins == null ? caption : '$caption You have $knownCoins coins.',
+      key: Key('$keyPrefix-coin-tier-caption'),
+      style: LudoTextStyles.body.copyWith(fontSize: 13),
+    );
+    if (framed) {
+      return LudoSetupSection(
+        title: 'Table',
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [chips, const SizedBox(height: 6), captionText],
+        ),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -594,23 +886,9 @@ class LudoCoinTierSelector extends StatelessWidget {
         const SizedBox(height: 16),
         Text('Table', style: LudoTextStyles.bodyStrong),
         const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final tier in const <LudoCoinTier?>[
-              null,
-              ...LudoCoinTier.values,
-            ])
-              _tierChip(tier, effective),
-          ],
-        ),
+        chips,
         const SizedBox(height: 6),
-        Text(
-          knownCoins == null ? caption : '$caption You have $knownCoins coins.',
-          key: Key('$keyPrefix-coin-tier-caption'),
-          style: LudoTextStyles.body.copyWith(fontSize: 13),
-        ),
+        captionText,
       ],
     );
   }

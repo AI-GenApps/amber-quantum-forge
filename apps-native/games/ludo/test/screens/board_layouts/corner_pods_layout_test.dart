@@ -159,18 +159,16 @@ void main() {
     expect(_game(tester).dimmedColors, {LudoColor.green, LudoColor.blue});
   });
 
-  testWidgets('only the active pod shows the countdown ring', (tester) async {
+  testWidgets('a local turn shows no countdown ring on any pod', (
+    tester,
+  ) async {
     await _pumpScreen(tester, config: _fourPlayers, ids: _ids);
 
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(
-      find.descendant(
-        of: _pod('topLeft'),
-        matching: find.byType(CircularProgressIndicator),
-      ),
+      find.descendant(of: _pod('topLeft'), matching: find.text('Your turn')),
       findsOneWidget,
     );
-    expect(find.text('Your turn'), findsOneWidget);
   });
 
   testWidgets('the dock roll button rolls and feeds the pod and the feed', (

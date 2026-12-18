@@ -1,6 +1,7 @@
-/// The turn countdown text ("27s") used to repaint only in online matches
-/// (the 1-second `_ringTicker` ran only for them). Local matches now tick
-/// whenever a human seat is up with a deadline set.
+/// Local matches show no turn countdown: nothing enforces a local turn's
+/// 30 s clock, so a timer running to zero would be an empty threat. The
+/// online countdown is covered by `ludo_turn_countdown_test.dart` and
+/// `game_board_screen_test.dart`.
 library;
 
 import 'package:flutter/material.dart';
@@ -29,22 +30,8 @@ const _identities = [
   LudoSeatIdentity(name: 'Bot', avatarId: 'yellow-face'),
 ];
 
-int _secondsShown(WidgetTester tester) {
-  final text = tester.widget<Text>(
-    find.descendant(
-      of: find.byKey(const Key('orbit-pod-countdown')),
-      matching: find.byType(Text),
-    ),
-  );
-  return int.parse(text.data!.replaceAll('s', ''));
-}
-
 void main() {
-  testWidgets('the countdown text ticks down in a local vs-computer human '
-      'turn', (tester) async {
-    // The deadline is armed from the real clock; the fake clock shifts the
-    // chrome's notion of "now" forward without waiting in real time.
-    var elapsed = Duration.zero;
+  testWidgets('a local human turn shows no countdown', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: GameBoardScreen(
@@ -57,7 +44,6 @@ void main() {
             layout: LudoBoardLayout.orbitArena,
           ),
           botTurnDelay: Duration.zero,
-          nowForTest: () => DateTime.now().add(elapsed),
           localSave: LudoLocalSave(
             saveStore: MemorySaveStore(),
             appContext: runtimeAppContext(identity: ludoLocalMatchIdentity),
@@ -68,22 +54,7 @@ void main() {
     );
     await tester.pump();
 
-    final before = _secondsShown(tester);
-    expect(before, inInclusiveRange(29, 30));
-
-    elapsed = const Duration(seconds: 6);
-    // No state change, no tap: only the 1-second ticker can repaint.
-    await tester.pump(const Duration(seconds: 1));
-    final after = _secondsShown(tester);
-    expect(after, lessThan(before));
-    expect(after, inInclusiveRange(23, 25));
-
-    elapsed = const Duration(seconds: 12);
-    await tester.pump(const Duration(seconds: 1));
-    expect(_secondsShown(tester), lessThan(after));
-
-    // Disposing the board cancels the ticker (the framework fails a test
-    // that leaves a periodic timer pending).
-    await tester.pumpWidget(const SizedBox.shrink());
+    expect(find.text('Your turn'), findsOneWidget);
+    expect(find.byKey(const Key('orbit-pod-countdown')), findsNothing);
   });
 }

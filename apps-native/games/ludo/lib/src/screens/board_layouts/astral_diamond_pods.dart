@@ -5,9 +5,12 @@ library;
 import 'package:flutter/material.dart';
 
 import '../../game/ludo_board_skin.dart';
+import '../../theme/ludo_theme_tokens.dart';
+import '../../widgets/ludo_turn_countdown.dart';
 import 'astral_diamond_compass.dart';
 import 'astral_diamond_parts.dart';
 import 'board_layout_chrome.dart';
+import 'pod_parts.dart';
 
 /// The pod for the north, east or west apex. North is a wide horizontal
 /// plate; east and west are compact vertical plates whose chamfered corner
@@ -52,46 +55,76 @@ class AstralSeatPod extends StatelessWidget {
           accent: style.base,
           active: data.isActive,
           radius: _radius,
+          local: data.isYou,
         ),
         child: north ? _north() : _side(),
       );
     }
-    return Semantics(
-      container: true,
-      label: astralSemanticLabel(data),
-      child: ExcludeSemantics(
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            Positioned.fill(child: body),
-            if (north && !data.isEmpty)
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: -5,
-                child: Center(
-                  child: Transform.rotate(
-                    angle: 0.7853981633974483,
-                    child: Container(
-                      key: const Key('astral-north-caret'),
-                      width: 10,
-                      height: 10,
-                      decoration: BoxDecoration(
-                        color: style.lightShade(),
-                        borderRadius: BorderRadius.circular(2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: style.base.withValues(alpha: 0.9),
-                            blurRadius: 8,
-                          ),
-                        ],
+    final plate = Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(child: body),
+        if (north && !data.isEmpty)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: -5,
+            child: Center(
+              child: Transform.rotate(
+                angle: 0.7853981633974483,
+                child: Container(
+                  key: const Key('astral-north-caret'),
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: style.lightShade(),
+                    borderRadius: BorderRadius.circular(2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: style.base.withValues(alpha: 0.9),
+                        blurRadius: 8,
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
-          ],
-        ),
+            ),
+          ),
+        if (!data.isEmpty)
+          Positioned(
+            right: 6,
+            top: 3,
+            child: PodPop(
+              serial: data.popSerial,
+              kind: data.popKind,
+              reducedMotion: data.reducedMotion,
+            ),
+          ),
+        // West and east pods are too small for a chip inside: the
+        // seconds chip perches on their top edge instead.
+        if (!north && !data.isEmpty && data.isActive && data.deadline != null)
+          const Positioned(
+            left: 0,
+            right: 0,
+            top: -10,
+            child: Center(
+              child: LudoSecondsChip(
+                key: Key('astral-seconds-pill'),
+                fontSize: 10.5,
+                showIcon: false,
+                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              ),
+            ),
+          ),
+      ],
+    );
+    return Semantics(
+      container: true,
+      label: podSemanticLabel(data),
+      child: ExcludeSemantics(
+        child: data.isEmpty
+            ? plate
+            : data.countdown(announce: true, child: plate),
       ),
     );
   }
@@ -108,27 +141,39 @@ class AstralSeatPod extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  data.name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: astralText(14, const Color(0xFFF8FAFC)),
+                Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        data.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: astralText(14, const Color(0xFFF8FAFC)),
+                      ),
+                    ),
+                    if (data.isActive && data.deadline != null) ...[
+                      const SizedBox(width: 5),
+                      const LudoSecondsChip(
+                        key: Key('astral-seconds-pill'),
+                        fontSize: 10.5,
+                        showIcon: false,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 5,
+                          vertical: 1,
+                        ),
+                      ),
+                    ] else if (data.showYouChip) ...[
+                      const SizedBox(width: 5),
+                      const PodYouChip(),
+                    ],
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  astralStatusOf(data),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: astralText(
-                    9,
-                    data.isActive ? const Color(0xFFFDE68A) : astralMuted,
-                    ls: 0.6,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                AstralHomeDots(
+                AstralStatus(data: data),
+                const SizedBox(height: 1),
+                PodHomeCount(
                   count: data.tokensHome,
-                  color: style.light ?? style.base,
+                  accent: LudoThemeTokens.gold,
+                  fontSize: 11.5,
                 ),
               ],
             ),
@@ -165,16 +210,9 @@ class AstralSeatPod extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: astralText(12, const Color(0xFFF8FAFC)),
               ),
-              const SizedBox(height: 2),
-              Text(
-                astralStatusOf(data),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: astralText(
-                  8.5,
-                  data.isActive ? const Color(0xFFFDE68A) : style.lightShade(),
-                  ls: 0.4,
-                ),
+              AstralStatus(
+                data: data,
+                alignment: east ? Alignment.centerRight : Alignment.centerLeft,
               ),
             ],
           ),
@@ -185,10 +223,10 @@ class AstralSeatPod extends StatelessWidget {
       textDirection: east ? TextDirection.rtl : TextDirection.ltr,
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        AstralHomeDots(
+        PodHomeCount(
           count: data.tokensHome,
-          color: style.light ?? style.base,
-          dot: 6,
+          accent: LudoThemeTokens.gold,
+          fontSize: 11,
         ),
         AstralDieSlot(
           face: data.lastRoll,
@@ -209,7 +247,8 @@ class AstralSeatPod extends StatelessWidget {
 }
 
 /// The local seat's card at the south apex, beside the roll reactor: avatar
-/// with the countdown ring, name, seconds left, last roll and tokens home.
+/// with the countdown ring and level badge, name with its "You" or seconds
+/// chip, status at 13 sp, last roll and the labelled home count.
 class AstralLocalCard extends StatelessWidget {
   const AstralLocalCard({
     super.key,
@@ -237,7 +276,7 @@ class AstralLocalCard extends StatelessWidget {
         ),
       );
     }
-    final seconds = astralSecondsLeft(data);
+    final timed = data.isActive && data.deadline != null;
     final accent = style.base;
     final header = Row(
       children: [
@@ -262,128 +301,136 @@ class AstralLocalCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  if (seconds != null) ...[
+                  if (timed) ...[
                     const SizedBox(width: 6),
-                    Container(
-                      key: const Key('astral-seconds-pill'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF59E0B),
-                        borderRadius: BorderRadius.circular(99),
-                        border: Border.all(color: const Color(0xFFFEF08A)),
-                      ),
-                      child: Text(
-                        '${seconds}s',
-                        style: astralText(9.5, const Color(0xFF1E1102)),
-                      ),
+                    const LudoSecondsChip(
+                      key: Key('astral-seconds-pill'),
+                      fontSize: 11,
+                      showIcon: false,
+                      padding: EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                     ),
+                  ] else if (data.showYouChip) ...[
+                    const SizedBox(width: 6),
+                    const PodYouChip(),
                   ],
                 ],
               ),
-              const SizedBox(height: 3),
-              Text(
-                astralStatusOf(data),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: astralText(
-                  9.5,
-                  data.isActive ? const Color(0xFFFDE68A) : style.lightShade(),
-                  ls: 0.6,
-                ),
-              ),
+              const SizedBox(height: 2),
+              AstralStatus(data: data),
             ],
           ),
         ),
       ],
     );
-    final homeRow = Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final homeRow = Align(
+      alignment: Alignment.centerLeft,
+      child: PodHomeCount(
+        count: data.tokensHome,
+        accent: LudoThemeTokens.gold,
+        fontSize: 12,
+      ),
+    );
+    final card = Stack(
+      clipBehavior: Clip.none,
       children: [
-        Text(
-          '${data.tokensHome}/4 HOME',
-          style: astralText(10, const Color(0xFFCBD5E1), ls: 0.4),
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: _radius,
+              gradient: const LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xF0222860), Color(0xFA0C1234)],
+              ),
+              // Active: a thick gold frame and glow; otherwise the seat
+              // colour, so the local card is recognisable between turns.
+              border: Border.all(
+                color: data.isActive ? astralGold : accent,
+                width: data.isActive ? 3 : 2,
+              ),
+              boxShadow: [
+                const BoxShadow(
+                  color: Color(0x99020716),
+                  blurRadius: 18,
+                  offset: Offset(0, 8),
+                ),
+                BoxShadow(
+                  color: (data.isActive ? astralGold : accent).withValues(
+                    alpha: data.isActive ? 0.5 : 0.3,
+                  ),
+                  blurRadius: 18,
+                  spreadRadius: data.isActive ? 2 : 0,
+                ),
+              ],
+            ),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  header,
+                  if (!compact)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xB8070F2A),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: accent.withValues(alpha: 0.35),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              data.lastRoll == null
+                                  ? 'NO ROLL YET'
+                                  : 'LAST ROLL ${data.lastRoll}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: astralText(
+                                10,
+                                style.lightShade(),
+                                ls: 0.5,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 4),
+                          AstralDieSlot(
+                            face: data.lastRoll,
+                            rollSerial: data.rollSerial,
+                            size: 26,
+                            accent: accent,
+                          ),
+                        ],
+                      ),
+                    ),
+                  homeRow,
+                ],
+              ),
+            ),
+          ),
         ),
-        AstralHomeDots(count: data.tokensHome, color: style.light ?? accent),
+        Positioned(
+          right: 10,
+          top: 6,
+          child: PodPop(
+            serial: data.popSerial,
+            kind: data.popKind,
+            reducedMotion: data.reducedMotion,
+          ),
+        ),
       ],
     );
     return Semantics(
       container: true,
-      label: astralSemanticLabel(data),
+      label: podSemanticLabel(data),
       child: ExcludeSemantics(
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: _radius,
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [Color(0xF0222860), Color(0xFA0C1234)],
-            ),
-            border: Border.all(
-              color: data.isActive ? astralGold : accent,
-              width: 2,
-            ),
-            boxShadow: [
-              const BoxShadow(
-                color: Color(0x99020716),
-                blurRadius: 18,
-                offset: Offset(0, 8),
-              ),
-              BoxShadow(
-                color: (data.isActive ? astralGold : accent).withValues(
-                  alpha: 0.3,
-                ),
-                blurRadius: 18,
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(10, 9, 10, 9),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                header,
-                if (!compact)
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xB8070F2A),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: accent.withValues(alpha: 0.35)),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            data.lastRoll == null
-                                ? 'NO ROLL YET'
-                                : 'LAST ROLL ${data.lastRoll}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: astralText(9.5, style.lightShade(), ls: 0.5),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        AstralDieSlot(
-                          face: data.lastRoll,
-                          rollSerial: data.rollSerial,
-                          size: 26,
-                          accent: accent,
-                        ),
-                      ],
-                    ),
-                  ),
-                homeRow,
-              ],
-            ),
-          ),
-        ),
+        child: data.countdown(announce: true, child: card),
       ),
     );
   }

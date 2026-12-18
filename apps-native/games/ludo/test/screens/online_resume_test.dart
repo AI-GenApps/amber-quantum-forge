@@ -1,6 +1,6 @@
 // ludo-e2e r6 S10: after a kill and relaunch the lobby asks the server for
 // the player's own live online match (`GET .../matches/active`) and shows a
-// "Resume match" banner that reopens the board through the normal
+// "Continue match" hero that reopens the board through the normal
 // match-entry path.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -289,8 +289,8 @@ void main() {
     });
   });
 
-  group('HomeLobbyScreen resume banner', () {
-    testWidgets('shows a Resume match banner for an active match and opens '
+  group('HomeLobbyScreen continue hero', () {
+    testWidgets('shows a Continue match hero for an active match and opens '
         'its board', (tester) async {
       final semantics = tester.ensureSemantics();
       final transport = _transport([
@@ -298,10 +298,13 @@ void main() {
       ]);
       await _pumpLobby(tester, _client(transport));
 
-      expect(find.text('Resume match'), findsOneWidget);
+      expect(find.text('Continue match'), findsOneWidget);
       // Coin tables are off (no `coin_tables_enabled` from the server), so
       // the banner never names a stake.
-      expect(find.text('Classic - 2 players - Your turn!'), findsOneWidget);
+      expect(
+        find.text('Online - Classic - 2 players - Your turn!'),
+        findsOneWidget,
+      );
       expect(find.textContaining('coin'), findsNothing);
       expect(find.bySemanticsIdentifier(ludoResumeMatchId), findsOneWidget);
 
@@ -334,7 +337,7 @@ void main() {
           ]),
         ),
       );
-      expect(find.text('Resume match'), findsNothing);
+      expect(find.text('Continue match'), findsNothing);
     });
 
     testWidgets('re-checks on app resume', (tester) async {
@@ -343,7 +346,7 @@ void main() {
         [_activeMatch(yourTurn: false, coinTier: null)],
       ]);
       await _pumpLobby(tester, _client(transport));
-      expect(find.text('Resume match'), findsNothing);
+      expect(find.text('Continue match'), findsNothing);
 
       tester.binding
         ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
@@ -354,9 +357,9 @@ void main() {
         ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpAndSettle();
 
-      expect(find.text('Resume match'), findsOneWidget);
+      expect(find.text('Continue match'), findsOneWidget);
       expect(
-        find.text('Classic - 2 players - Match in progress'),
+        find.text('Online - Classic - 2 players - Match in progress'),
         findsOneWidget,
       );
     });
@@ -368,7 +371,7 @@ void main() {
       });
       await _pumpLobby(tester, _client(transport));
       expect(tester.takeException(), isNull);
-      expect(find.text('Resume match'), findsNothing);
+      expect(find.text('Continue match'), findsNothing);
     });
 
     testWidgets('release behavior: the banner has no automation identifier', (
@@ -384,7 +387,7 @@ void main() {
           ]),
         ),
       );
-      expect(find.text('Resume match'), findsOneWidget);
+      expect(find.text('Continue match'), findsOneWidget);
       expect(find.bySemanticsIdentifier(ludoResumeMatchId), findsNothing);
       semantics.dispose();
     });

@@ -40,6 +40,13 @@ extension _MatchResultsLogic on _GameBoardScreenState {
         widget.walletState != null &&
         widget.gateway != null &&
         widget.authController != null;
+    // The wallet as it stands before the claim starts, so the results level
+    // bar fills from a real starting point even though the claim (which
+    // updates the wallet) outlives this screen. Must be read before
+    // [_submitMatchXp] begins.
+    final xpBefore = xpEnabled
+        ? LudoWalletProgress.of(widget.walletState!)
+        : null;
     final xpClaim = xpEnabled ? _submitMatchXp() : null;
     if (!mounted) return true;
     Navigator.of(context).pushReplacement(
@@ -56,10 +63,27 @@ extension _MatchResultsLogic on _GameBoardScreenState {
           authController: widget.authController,
           xpDelta: xpEnabled ? _matchXpDelta() : null,
           xpClaim: xpClaim,
+          xpBefore: xpBefore,
+          localSeat: _resultsLocalSeat,
+          isOnline: widget.onlineMatch != null,
+          // Only a match this screen saw from its first move has a real
+          // duration; a resumed or online board starts from a given state.
+          matchDuration: widget.initialState == null
+              ? DateTime.now().difference(_matchStartedAt)
+              : null,
         ),
       ),
     );
     return true;
+  }
+
+  /// The one local player's seat for the results header: the server's seat
+  /// online, seat 0 against the Computer, and `null` in Pass N Play where
+  /// several humans share the device.
+  int? get _resultsLocalSeat {
+    final online = widget.onlineMatch;
+    if (online != null) return online.localSeat;
+    return widget.config.isComputerMatch ? 0 : null;
   }
 
   /// The XP this finished match is worth to the local seat (win/loss, per

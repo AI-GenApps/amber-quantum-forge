@@ -107,9 +107,9 @@ void main() {
     );
   });
 
-  testWidgets('currency packs tab', (tester) async {
+  testWidgets('packs tab', (tester) async {
     await _pump(tester);
-    await _tab(tester, 'Currency Packs');
+    await _tab(tester, 'Packs');
     await expectLater(
       find.byType(StoreScreen),
       matchesGoldenFile('store_screen_packs_tab.png'),
@@ -125,11 +125,9 @@ void main() {
     );
   });
 
-  testWidgets('RevenueCat-absent fallback on the currency packs tab', (
-    tester,
-  ) async {
+  testWidgets('RevenueCat-absent fallback on the packs tab', (tester) async {
     await _pump(tester, iapAvailable: false);
-    await _tab(tester, 'Currency Packs');
+    await _tab(tester, 'Packs');
     await expectLater(
       find.byType(StoreScreen),
       matchesGoldenFile('store_screen_unavailable_fallback.png'),

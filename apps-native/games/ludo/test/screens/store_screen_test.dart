@@ -8,6 +8,8 @@ import 'package:ludo/src/net/ludo_purchases_gateway.dart';
 import 'package:ludo/src/screens/store_screen.dart';
 import 'package:ludo/src/state/ludo_inventory_state.dart';
 import 'package:ludo/src/theme/ludo_theme.dart';
+import 'package:ludo/src/theme/ludo_theme_tokens.dart';
+import 'package:ludo/src/widgets/ludo_wallet_hud.dart';
 import 'package:ludo/src/widgets/ludo_store_theme_art.dart';
 import 'package:ludo/src/widgets/ludo_theme_preview_sheet.dart';
 
@@ -19,21 +21,62 @@ Future<void> _pumpStore(
   StoreHarness harness, {
   bool withIap = true,
   LudoInventoryState? inventory,
+  Size logicalSize = const Size(392, 872),
+  double textScale = 1.0,
+  VoidCallback? onOpenRewards,
+  bool offersRewardedAds = true,
 }) async {
-  tester.view.physicalSize = const Size(1080, 2400);
+  tester.view.physicalSize = logicalSize * 2.75;
   tester.view.devicePixelRatio = 2.75;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
       theme: buildLudoTheme(),
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
       home: StoreScreen(
         walletState: harness.wallet,
         inventory: inventory ?? harness.inventory,
         iap: withIap ? harness.iap : null,
+        onOpenRewards: onOpenRewards,
+        offersRewardedAds: offersRewardedAds,
       ),
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// The six-dice catalog of the real economy config, for density checks.
+Map<String, Object?> _sixDiceBody({List<String> owned = const []}) {
+  final body = inventoryBody(owned: owned);
+  body['catalog'] = [
+    catalogItem('dice_default', 'Default', 'dice'),
+    catalogItem(
+      'dice_classic_wood',
+      'Classic Wood',
+      'dice',
+      coins: 1500,
+      diamonds: 30,
+    ),
+    catalogItem(
+      'dice_neon_vortex',
+      'Neon Vortex',
+      'dice',
+      coins: 1500,
+      diamonds: 30,
+    ),
+    catalogItem('dice_marble', 'Marble', 'dice', coins: 1500, diamonds: 30),
+    catalogItem('dice_galaxy', 'Galaxy', 'dice', coins: 1500, diamonds: 30),
+    catalogItem('dice_gold', 'Gold', 'dice', coins: 1500, diamonds: 30),
+    catalogItem('token_default', 'Default', 'token'),
+    catalogItem('token_gem', 'Gem Tokens', 'token', coins: 2500, diamonds: 50),
+    catalogItem('board_default', 'Default', 'board'),
+    catalogItem('board_cosmic', 'Cosmic Board', 'board', diamonds: 80),
+  ];
+  return body;
 }
 
 Future<void> _openTab(WidgetTester tester, String label) async {
@@ -57,15 +100,47 @@ void main() {
     final harness = StoreHarness.create();
     await _pumpStore(tester, harness);
 
-    for (final label in [
-      'Dice',
-      'Tokens',
-      'Boards',
-      'Currency Packs',
-      'Pass',
-    ]) {
+    for (final label in ['Dice', 'Tokens', 'Boards', 'Packs', 'Pass']) {
       expect(find.text(label), findsOneWidget);
     }
+    expect(find.text('Currency Packs'), findsNothing);
+  });
+
+  testWidgets('theme tabs show owned counts, Packs and Pass show none', (
+    tester,
+  ) async {
+    final harness = StoreHarness.create(
+      script: {
+        'GET inventory': [
+          jsonResponse(inventoryBody(owned: ['dice_gold'])),
+        ],
+      },
+    );
+    await _pumpStore(tester, harness);
+
+    // Default dice + owned Gold of 3 dice; defaults only for the rest.
+    expect(find.byKey(const Key('store-tab-count-dice')), findsOneWidget);
+    expect(find.text('2/3'), findsOneWidget);
+    expect(find.text('1/2'), findsNWidgets(2));
+    expect(find.byKey(const Key('store-tab-count-packs')), findsNothing);
+    expect(find.byKey(const Key('store-tab-count-pass')), findsNothing);
+  });
+
+  testWidgets('the five tabs share the width evenly (no scrolling)', (
+    tester,
+  ) async {
+    final harness = StoreHarness.create();
+    await _pumpStore(tester, harness, logicalSize: const Size(360, 640));
+
+    // Each tab's slot is a fifth of the bar, so the centres sit 72dp apart.
+    final centres = [
+      for (final label in ['dice', 'tokens', 'boards', 'packs', 'pass'])
+        tester.getCenter(find.byKey(Key('store-tab-$label'))).dx,
+    ];
+    for (var i = 0; i < centres.length; i++) {
+      expect(centres[i], closeTo(360 / 5 * (i + 0.5), 1));
+    }
+    expect(tester.widget<TabBar>(find.byType(TabBar)).isScrollable, isFalse);
   });
 
   testWidgets('a coin purchase debits the balance, shows the success '
@@ -113,6 +188,9 @@ void main() {
   testWidgets('a diamond purchase of a board debits diamonds', (tester) async {
     final harness = StoreHarness.create(
       script: {
+        'GET wallet': [
+          jsonResponse({'coins': 2000, 'diamonds': 120}),
+        ],
         'POST inventory/purchase': [
           jsonResponse(
             purchaseBody('board_cosmic', 'board', coins: 2000, diamonds: -40),
@@ -138,10 +216,15 @@ void main() {
     );
   });
 
-  testWidgets('an insufficient balance is rejected with a message and no '
-      'ownership change', (tester) async {
+  testWidgets('a server-side insufficient balance (stale wallet) is rejected '
+      'with a message and no ownership change', (tester) async {
+    // The wallet says 3000 coins so the price looks affordable, but the
+    // server (the authority) has since spent them.
     final harness = StoreHarness.create(
       script: {
+        'GET wallet': [
+          jsonResponse({'coins': 3000, 'diamonds': 40}),
+        ],
         'POST inventory/purchase': [apiError('ludo_insufficient_balance', 422)],
       },
     );
@@ -154,7 +237,7 @@ void main() {
     await _confirm(tester);
 
     expect(find.text('Not enough coins for Gem Tokens.'), findsOneWidget);
-    expect(harness.wallet.coins, 2000);
+    expect(harness.wallet.coins, 3000);
     expect(find.byKey(const Key('store-item-token_gem-equip')), findsNothing);
     expect(_buy('Gem Tokens', 2500, 'coins'), findsOneWidget);
   });
@@ -224,6 +307,9 @@ void main() {
   ) async {
     final harness = StoreHarness.create(
       script: {
+        'GET wallet': [
+          jsonResponse({'coins': 3000, 'diamonds': 40}),
+        ],
         'POST inventory/purchase': [apiError('ludo_insufficient_balance', 422)],
       },
       purchases: FakePurchasesGateway(
@@ -240,7 +326,7 @@ void main() {
     await _confirm(tester);
     expect(find.text('Not enough coins for Gem Tokens.'), findsOneWidget);
 
-    await _openTab(tester, 'Currency Packs');
+    await _openTab(tester, 'Packs');
     expect(find.byKey(const Key('store-message')), findsNothing);
 
     await tester.tap(find.byKey(const Key('store-offer-ludo_coins_small-buy')));
@@ -255,7 +341,7 @@ void main() {
     expect(find.byKey(const Key('store-message')), findsNothing);
 
     // A swipe between tabs clears it too.
-    await _openTab(tester, 'Currency Packs');
+    await _openTab(tester, 'Packs');
     await tester.tap(find.byKey(const Key('store-offer-ludo_coins_small-buy')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('store-message')), findsOneWidget);
@@ -275,7 +361,7 @@ void main() {
       },
     );
     await _pumpStore(tester, harness);
-    await _openTab(tester, 'Currency Packs');
+    await _openTab(tester, 'Packs');
 
     expect(find.text(r'$1.99'), findsOneWidget);
     expect(find.text('+5,500 coins'), findsOneWidget);
@@ -300,7 +386,7 @@ void main() {
       ),
     );
     await _pumpStore(tester, harness);
-    await _openTab(tester, 'Currency Packs');
+    await _openTab(tester, 'Packs');
 
     await tester.tap(find.byKey(const Key('store-offer-ludo_coins_small-buy')));
     await tester.pumpAndSettle();
@@ -321,7 +407,7 @@ void main() {
       },
     );
     await _pumpStore(tester, harness);
-    await _openTab(tester, 'Currency Packs');
+    await _openTab(tester, 'Packs');
 
     await tester.ensureVisible(find.byKey(const Key('store-restore')));
     await tester.tap(find.byKey(const Key('store-restore')));
@@ -338,7 +424,7 @@ void main() {
     );
     await _pumpStore(tester, harness);
 
-    await _openTab(tester, 'Currency Packs');
+    await _openTab(tester, 'Packs');
     expect(find.byKey(const Key('store-unavailable')), findsOneWidget);
     expect(find.text('Store unavailable'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -442,29 +528,14 @@ void main() {
     expect(find.text('Gold'), findsOneWidget);
   });
 
-  testWidgets('shows a Free coins button only when a rewards opener is '
-      'supplied (task 26h)', (tester) async {
+  testWidgets('shows the gift pill only when a rewards opener is supplied '
+      '(task 26h)', (tester) async {
     final harness = StoreHarness.create();
     await _pumpStore(tester, harness);
     expect(find.byKey(const Key('store-free-coins')), findsNothing);
 
     var opened = 0;
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.75;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildLudoTheme(),
-        home: StoreScreen(
-          walletState: harness.wallet,
-          inventory: harness.inventory,
-          iap: harness.iap,
-          onOpenRewards: () => opened += 1,
-          offersRewardedAds: true,
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
+    await _pumpStore(tester, harness, onOpenRewards: () => opened += 1);
 
     expect(
       find.bySemanticsLabel('Free coins and daily rewards'),
@@ -475,29 +546,348 @@ void main() {
     expect(opened, 1);
   });
 
-  testWidgets('with no rewarded ads configured the button offers only the '
+  testWidgets('the gift pill is a small app-bar control with a 48dp tap '
+      'target and no fake badge', (tester) async {
+    final harness = StoreHarness.create();
+    await _pumpStore(tester, harness, onOpenRewards: () {});
+
+    final pill = find.byKey(const Key('store-free-coins'));
+    final size = tester.getSize(pill);
+    expect(size.width, greaterThanOrEqualTo(48));
+    expect(size.height, greaterThanOrEqualTo(48));
+    expect(
+      tester.getRect(pill).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom),
+      reason: 'the pill lives in the app bar, not in a bar of its own',
+    );
+    expect(find.text('Free coins'), findsNothing);
+  });
+
+  testWidgets('with no rewarded ads configured the pill offers only the '
       'daily rewards', (tester) async {
+    final handle = tester.ensureSemantics();
     final harness = StoreHarness.create();
     await harness.wallet.refresh();
-    tester.view.physicalSize = const Size(1080, 2400);
-    tester.view.devicePixelRatio = 2.75;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: buildLudoTheme(),
-        home: StoreScreen(
-          walletState: harness.wallet,
-          inventory: harness.inventory,
-          iap: harness.iap,
-          onOpenRewards: () {},
-          offersRewardedAds: false,
-        ),
+    await _pumpStore(
+      tester,
+      harness,
+      onOpenRewards: () {},
+      offersRewardedAds: false,
+    );
+
+    expect(find.bySemanticsLabel('Free coins and daily rewards'), findsNothing);
+    expect(find.bySemanticsLabel('Daily rewards'), findsOneWidget);
+    expect(find.byIcon(Icons.ondemand_video), findsNothing);
+    handle.dispose();
+  });
+
+  testWidgets('wallet chips sit in the app bar with a thousands separator', (
+    tester,
+  ) async {
+    final harness = StoreHarness.create(
+      script: {
+        'GET wallet': [
+          jsonResponse({'coins': 16450, 'diamonds': 340}),
+        ],
+      },
+    );
+    await harness.wallet.refresh();
+    await _pumpStore(tester, harness);
+
+    final appBar = find.byType(AppBar);
+    expect(
+      find.descendant(of: appBar, matching: find.text('16,450')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: appBar, matching: find.text('340')),
+      findsOneWidget,
+    );
+    expect(find.byType(LudoLevelBadge), findsNothing);
+  });
+
+  testWidgets('chrome above the grid is at most 18% of a 390x844 screen', (
+    tester,
+  ) async {
+    final harness = StoreHarness.create();
+    await harness.wallet.refresh();
+    await _pumpStore(
+      tester,
+      harness,
+      logicalSize: const Size(390, 844),
+      onOpenRewards: () {},
+    );
+
+    final gridTop = tester
+        .getTopLeft(find.byKey(const Key('store-grid-dice')))
+        .dy;
+    expect(gridTop / 844, lessThanOrEqualTo(0.18));
+  });
+
+  testWidgets('about six dice are visible on a 390x844 screen', (tester) async {
+    final harness = StoreHarness.create(
+      script: {
+        'GET inventory': [jsonResponse(_sixDiceBody())],
+      },
+    );
+    await harness.wallet.refresh();
+    await _pumpStore(tester, harness, logicalSize: const Size(390, 844));
+
+    var visible = 0;
+    for (final id in [
+      'dice_default',
+      'dice_classic_wood',
+      'dice_neon_vortex',
+      'dice_marble',
+      'dice_galaxy',
+      'dice_gold',
+    ]) {
+      final bottom = tester
+          .getRect(find.byKey(Key('store-item-$id-preview')))
+          .bottom;
+      if (bottom <= 844) visible += 1;
+    }
+    expect(visible, 6);
+  });
+
+  testWidgets('no overflow or clipped text at text scale 1.3 on small and '
+      'large phones', (tester) async {
+    final harness = StoreHarness.create(
+      script: {
+        'GET wallet': [
+          jsonResponse({'coins': 123456, 'diamonds': 9999}),
+        ],
+        'GET inventory': [
+          jsonResponse(_sixDiceBody(owned: ['dice_gold'])),
+        ],
+      },
+    );
+    await harness.wallet.refresh();
+    for (final size in const [Size(360, 640), Size(390, 844), Size(430, 932)]) {
+      await _pumpStore(
+        tester,
+        harness,
+        logicalSize: size,
+        textScale: 1.3,
+        onOpenRewards: () {},
+      );
+      for (final label in ['Tokens', 'Boards', 'Packs', 'Pass', 'Dice']) {
+        await _openTab(tester, label);
+      }
+      expect(tester.takeException(), isNull, reason: '$size');
+    }
+  });
+
+  testWidgets('owned and equipped read on the card face and in the strip', (
+    tester,
+  ) async {
+    final harness = StoreHarness.create(
+      script: {
+        'GET inventory': [
+          jsonResponse(inventoryBody(owned: ['dice_gold'])),
+        ],
+      },
+    );
+    await _pumpStore(tester, harness);
+
+    // Equipped default: green frame label on the card plus the strip.
+    expect(
+      find.byKey(const Key('store-item-dice_default-equipped')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('store-equipped-strip')),
+        matching: find.text('Equipped: Default'),
       ),
+      findsOneWidget,
+    );
+    // Owned but not equipped: check badge and an Equip button.
+    expect(find.byKey(const Key('store-item-dice_gold-state')), findsOneWidget);
+    expect(find.byKey(const Key('store-item-dice_gold-equip')), findsOneWidget);
+    // Unowned: no badge, no Equip.
+    expect(find.byKey(const Key('store-item-dice_marble-state')), findsNothing);
+    expect(find.byKey(const Key('store-item-dice_marble-equip')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('store-item-dice_gold-equip')));
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('store-equipped-strip')),
+        matching: find.text('Equipped: Gold'),
+      ),
+      findsOneWidget,
+    );
+    final frame = tester.widget<DecoratedBox>(
+      find
+          .ancestor(
+            of: find.byKey(const Key('store-item-dice_gold-preview')),
+            matching: find.byType(DecoratedBox),
+          )
+          .last,
+    );
+    expect(
+      (frame.decoration as BoxDecoration).border!.top.color,
+      LudoThemeTokens.seatGreen,
+    );
+  });
+
+  testWidgets('coins is the primary button and diamonds a smaller 48dp '
+      'secondary; each buys in its own currency', (tester) async {
+    final harness = StoreHarness.create(
+      script: {
+        'POST inventory/purchase': [
+          jsonResponse(
+            purchaseBody('dice_gold', 'dice', coins: 2000, diamonds: 10),
+          ),
+        ],
+      },
+    );
+    await harness.wallet.refresh();
+    await _pumpStore(tester, harness);
+
+    final coins = tester.getSize(
+      find.byKey(const Key('store-item-dice_gold-buy-coins')),
+    );
+    final diamonds = tester.getSize(
+      find.byKey(const Key('store-item-dice_gold-buy-diamonds')),
+    );
+    expect(coins.height, greaterThanOrEqualTo(48));
+    expect(diamonds.height, greaterThanOrEqualTo(48));
+    expect(diamonds.width, greaterThanOrEqualTo(48));
+    expect(diamonds.width, lessThan(coins.width));
+
+    await tester.tap(
+      find.byKey(const Key('store-item-dice_gold-buy-diamonds')),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('30 diamonds'), findsOneWidget);
+    await _confirm(tester);
+    final request = harness.transport
+        .requestsFor('POST inventory/purchase')
+        .single
+        .$2;
+    expect(request.toString(), contains('diamonds'));
+  });
+
+  testWidgets('a short balance dims the price, says how much is missing and '
+      'routes to Packs without buying', (tester) async {
+    final handle = tester.ensureSemantics();
+    final harness = StoreHarness.create(
+      script: {
+        'GET wallet': [
+          jsonResponse({'coins': 900, 'diamonds': 12}),
+        ],
+      },
+    );
+    await harness.wallet.refresh();
+    await _pumpStore(tester, harness);
+
+    expect(find.text('Need 600 more'), findsNWidgets(2));
+    expect(find.byKey(const Key('store-item-dice_gold-need')), findsOneWidget);
+    expect(
+      find.bySemanticsLabel(RegExp('Not enough coins for Gold.*600 more')),
+      findsOneWidget,
+    );
+    final dimmed = tester.widget<Opacity>(
+      find.descendant(
+        of: find.byKey(const Key('store-item-dice_gold-buy-coins')),
+        matching: find.byType(Opacity),
+      ),
+    );
+    expect(dimmed.opacity, lessThan(1));
+    // Still a 48dp target.
+    expect(
+      tester
+          .getSize(find.byKey(const Key('store-item-dice_gold-buy-coins')))
+          .height,
+      greaterThanOrEqualTo(48),
+    );
+
+    await tester.tap(find.byKey(const Key('store-item-dice_gold-buy-coins')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Confirm purchase'), findsNothing);
+    expect(harness.transport.requestsFor('POST inventory/purchase'), isEmpty);
+    expect(find.text('Coins - Small'), findsOneWidget, reason: 'Packs tab');
+    handle.dispose();
+  });
+
+  testWidgets('an affordable price is not dimmed and shows no hint', (
+    tester,
+  ) async {
+    final harness = StoreHarness.create();
+    await harness.wallet.refresh();
+    await _pumpStore(tester, harness);
+
+    expect(find.textContaining('Need '), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('store-item-dice_gold-buy-coins')),
+        matching: find.byType(Opacity),
+      ),
+      findsNothing,
+    );
+  });
+
+  testWidgets('before the wallet has synced no affordability is shown and '
+      'the price still buys (the server decides)', (tester) async {
+    final harness = StoreHarness.create();
+    expect(harness.wallet.hasSynced, isFalse);
+    await _pumpStore(tester, harness);
+
+    expect(find.textContaining('Need '), findsNothing);
+    await tester.tap(find.byKey(const Key('store-item-dice_gold-buy-coins')));
+    await tester.pumpAndSettle();
+    expect(find.text('Confirm purchase'), findsWidgets);
+  });
+
+  testWidgets('a diamond-only item short on diamonds is dimmed with its own '
+      'hint', (tester) async {
+    final harness = StoreHarness.create(
+      script: {
+        'GET wallet': [
+          jsonResponse({'coins': 2000, 'diamonds': 40}),
+        ],
+      },
+    );
+    await harness.wallet.refresh();
+    await _pumpStore(tester, harness);
+    await _openTab(tester, 'Boards');
+
+    expect(find.text('Need 40 more'), findsOneWidget);
+    await tester.tap(
+      find.byKey(const Key('store-item-board_cosmic-buy-diamonds')),
+    );
+    await tester.pumpAndSettle();
+    expect(harness.transport.requestsFor('POST inventory/purchase'), isEmpty);
+    expect(find.text('Coins - Small'), findsOneWidget);
+  });
+
+  testWidgets('the preview sheet dims an unaffordable price and routes to '
+      'Packs', (tester) async {
+    final harness = StoreHarness.create(
+      script: {
+        'GET wallet': [
+          jsonResponse({'coins': 900, 'diamonds': 12}),
+        ],
+      },
+    );
+    await harness.wallet.refresh();
+    await _pumpStore(tester, harness);
+
+    await tester.tap(find.byKey(const Key('store-item-dice_gold-preview')));
+    await tester.pumpAndSettle();
+    expect(find.byType(LudoThemePreviewSheet), findsOneWidget);
+    expect(find.text('Need 600 more'), findsNWidgets(3));
+
+    await tester.tap(
+      find.byKey(const Key('store-item-dice_gold-buy-coins')).last,
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Free coins'), findsNothing);
-    expect(find.byIcon(Icons.ondemand_video), findsNothing);
-    expect(find.text('Daily rewards'), findsOneWidget);
+    expect(find.byType(LudoThemePreviewSheet), findsNothing);
+    expect(harness.transport.requestsFor('POST inventory/purchase'), isEmpty);
+    expect(find.text('Coins - Small'), findsOneWidget);
   });
 }

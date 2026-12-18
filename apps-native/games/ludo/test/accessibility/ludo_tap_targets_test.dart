@@ -51,9 +51,21 @@ void expectTapTargetSize(WidgetTester tester, Finder finder) {
 
 void main() {
   group('ModeSetupSheet (task 09 controls)', () {
+    // The page scrolls inside a short test surface; make a control visible
+    // before measuring it.
+    Future<void> expectCardTarget(
+      WidgetTester tester,
+      String labelStart,
+    ) async {
+      final finder = find.bySemanticsLabel(RegExp('^$labelStart'));
+      await tester.ensureVisible(finder);
+      await tester.pumpAndSettle();
+      expectSemanticTapTarget(tester, finder);
+    }
+
     testWidgets(
-      'ruleset/player-count segments, bot-difficulty dropdown, and Start '
-      'all have a Semantics label and a 48dp+ tap target',
+      'ruleset cards, player-count tiles, difficulty chips, and Start all '
+      'have a Semantics label and a 48dp+ tap target',
       (tester) async {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
@@ -61,28 +73,40 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        for (final label in ['Classic', 'Quick', '2', '4']) {
-          expectTapTargetSize(tester, find.bySemanticsLabel(label));
+        for (final label in [
+          'Classic rules',
+          'Quick rules',
+          '2 players',
+          '4 players',
+        ]) {
+          await expectCardTarget(tester, label);
+        }
+
+        // "All bots" plus one row per bot (seats 1-3), three tiers each;
+        // every chip is a labelled 48dp target. The chips replaced the
+        // per-bot dropdowns.
+        expect(find.byType(DropdownButton<String>), findsNothing);
+        for (final subject in [
+          'All bots',
+          'Green bot',
+          'Yellow bot',
+          'Blue bot',
+        ]) {
+          for (final tier in ['Easy', 'Medium', 'Hard']) {
+            final finder = find.bySemanticsLabel('$subject difficulty: $tier');
+            await tester.ensureVisible(finder);
+            await tester.pumpAndSettle();
+            expectSemanticTapTarget(tester, finder);
+          }
         }
         expectSemanticTapTarget(tester, find.bySemanticsLabel('Start'));
-
-        // Seat 0 is always human (no dropdown); seats 1-3 are bots by
-        // default when launched from Computer, each with a difficulty
-        // dropdown.
-        final dropdowns = find.byType(DropdownButton<String>);
-        expect(dropdowns, findsNWidgets(3));
-        for (final element in dropdowns.evaluate()) {
-          final size = tester.getSize(find.byWidget(element.widget));
-          expect(size.width, greaterThanOrEqualTo(_minTapTarget));
-          expect(size.height, greaterThanOrEqualTo(_minTapTarget));
-        }
         handle.dispose();
       },
     );
 
     testWidgets(
-      'no bot-difficulty picker (and so nothing to check) when launched '
-      'from Pass N Play — Start and the segments still qualify',
+      'no bot-difficulty chips (and so nothing to check) when launched '
+      'from Pass N Play — Start and the cards still qualify',
       (tester) async {
         final handle = tester.ensureSemantics();
         await tester.pumpWidget(
@@ -91,8 +115,14 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.byType(DropdownButton<String>), findsNothing);
-        for (final label in ['Classic', 'Quick', '2', '4']) {
-          expectTapTargetSize(tester, find.bySemanticsLabel(label));
+        expect(find.bySemanticsLabel(RegExp('difficulty')), findsNothing);
+        for (final label in [
+          'Classic rules',
+          'Quick rules',
+          '2 players',
+          '4 players',
+        ]) {
+          await expectCardTarget(tester, label);
         }
         expectSemanticTapTarget(tester, find.bySemanticsLabel('Start'));
         handle.dispose();

@@ -29,8 +29,18 @@ import '../../game/ludo_board_skin.dart';
 import '../../theme/ludo_theme_tokens.dart';
 import '../../widgets/ludo_3d_button.dart';
 import '../../widgets/ludo_centre_dice_overlay.dart' show LudoDiceAnchors;
+import '../../widgets/ludo_turn_countdown.dart';
 
 import 'package:ludo_rules/ludo_rules.dart' show LudoColor;
+
+/// What a seat's pod pops up when something good happens to it.
+enum LudoPodPopKind {
+  /// A token reached home.
+  home,
+
+  /// The seat captured an opponent's token.
+  capture,
+}
 
 /// One seat's presentation data, keyed in [LudoBoardChromeData.pods] by the
 /// screen corner its yard occupies.
@@ -52,6 +62,12 @@ class LudoSeatPodData {
     this.rollSerial = 0,
     this.tokensHome = 0,
     this.hasCaptured = false,
+    this.isYou = false,
+    this.level,
+    this.clock,
+    this.reducedMotion = false,
+    this.popSerial = 0,
+    this.popKind,
   });
 
   /// An unused seat (2-player match): a dashed "Empty seat" placeholder
@@ -69,7 +85,13 @@ class LudoSeatPodData {
       lastRoll = null,
       rollSerial = 0,
       tokensHome = 0,
-      hasCaptured = false;
+      hasCaptured = false,
+      isYou = false,
+      level = null,
+      clock = null,
+      reducedMotion = false,
+      popSerial = 0,
+      popKind = null;
 
   /// The screen corner this seat's yard sits in (after board rotation).
   final LudoScreenCorner corner;
@@ -95,6 +117,16 @@ class LudoSeatPodData {
   /// subject).
   final bool isBot;
 
+  /// Whether this is *the* person holding the phone: [isLocal] and the only
+  /// local human (a match against the computer, or online). Always `false`
+  /// in Pass N Play, where several seats are local, so no "You" chip shows.
+  final bool isYou;
+
+  /// The local player's level, shown as a badge on their avatar. `null`
+  /// unless [isYou] and the wallet has synced: other players' levels are not
+  /// known, so a badge is never shown for them.
+  final int? level;
+
   /// When the active seat's turn expires; `null` when not tracked or not
   /// [isActive].
   final DateTime? deadline;
@@ -102,8 +134,24 @@ class LudoSeatPodData {
   /// The full turn length [deadline] counts down from.
   final Duration turnDuration;
 
-  /// Test seam for "now"; `null` means [DateTime.now].
+  /// A frozen "now" (static renders and tests): the countdown is measured
+  /// once and does not tick. `null` means the live clock.
   final DateTime? now;
+
+  /// The live clock the countdown ticks against; `null` means
+  /// [DateTime.now] (the screen passes its test seam through here).
+  final DateTime Function()? clock;
+
+  /// Reduced motion: the countdown still changes colour but never pulses,
+  /// and the "+1" pop is skipped.
+  final bool reducedMotion;
+
+  /// Counts the pops (a token home, a capture) this seat has earned; a
+  /// change plays one pop of [popKind] on the pod.
+  final int popSerial;
+
+  /// What the latest pop celebrates; `null` before the first one.
+  final LudoPodPopKind? popKind;
 
   /// This seat's most recent roll, or `null` before it has rolled in this
   /// view of the match.
@@ -119,16 +167,40 @@ class LudoSeatPodData {
   /// this seat made its first capture).
   final bool hasCaptured;
 
+  /// Whether to show the "You" chip: not when [name] already says it.
+  bool get showYouChip => isYou && name != 'You';
+
   /// The fraction of [turnDuration] left until [deadline], `0..1`; `1` when
-  /// there is nothing to count down.
+  /// there is nothing to count down. A snapshot read: widgets that show the
+  /// ticking clock use `LudoTurnCountdown` instead.
   double get remainingFraction {
     final deadline = this.deadline;
     if (!isActive || deadline == null) return 1;
     if (turnDuration.inMicroseconds <= 0) return 0;
-    final remaining = deadline.difference(now ?? DateTime.now());
+    final remaining = deadline.difference(
+      clock?.call() ?? now ?? DateTime.now(),
+    );
     return (remaining.inMicroseconds / turnDuration.inMicroseconds).clamp(
       0.0,
       1.0,
+    );
+  }
+}
+
+/// Wraps [child] (the part of a pod or dock that shows the turn clock) in the
+/// seat's [LudoTurnCountdown]: one timer that exists only while this seat is
+/// active with a tracked deadline. [announce] adds the 10 s / 5 s screen
+/// reader announcements; give it to one widget per seat only.
+extension LudoSeatPodCountdown on LudoSeatPodData {
+  Widget countdown({required Widget child, bool announce = false}) {
+    return LudoTurnCountdown(
+      deadline: isActive ? deadline : null,
+      turnDuration: turnDuration,
+      clock: clock,
+      fixedNow: now,
+      reducedMotion: reducedMotion,
+      announce: announce && isLocal,
+      child: child,
     );
   }
 }

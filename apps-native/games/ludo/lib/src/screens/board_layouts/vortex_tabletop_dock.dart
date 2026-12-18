@@ -12,6 +12,7 @@ import '../../game/ludo_board_geometry.dart' show ludoColorPalette;
 import '../../game/ludo_board_view.dart' show LudoScreenCorner;
 import '../../theme/ludo_text_styles.dart';
 import '../../widgets/dice_zone.dart';
+import '../../widgets/ludo_turn_countdown.dart';
 import 'board_layout_chrome.dart';
 
 /// Smallest dock height (dp) the layout reserves.
@@ -97,7 +98,9 @@ class VortexTabletopDock extends StatelessWidget {
   }
 }
 
-/// Turn tag plus (when the turn is timed) the gold countdown bar.
+/// Turn tag plus (when the turn is timed) the countdown bar, which goes gold,
+/// amber and red as the turn runs out. The bar and seconds are the only parts
+/// that repaint each second.
 class _TimerRow extends StatelessWidget {
   const _TimerRow({required this.data});
 
@@ -114,17 +117,13 @@ class _TimerRow extends StatelessWidget {
         : pod.isLocal
         ? 'YOUR TURN'
         : "${pod.name.toUpperCase()}'S TURN";
-    final deadline = pod?.deadline;
-    final fraction = pod?.remainingFraction ?? 1;
-    final seconds = pod == null || deadline == null
-        ? null
-        : (fraction * pod.turnDuration.inMilliseconds / 1000).ceil();
-    return SizedBox(
+    final timed = pod != null && pod.deadline != null;
+    final row = SizedBox(
       height: 22,
       child: Row(
         children: [
           Flexible(
-            flex: seconds == null ? 1 : 0,
+            flex: timed ? 0 : 1,
             child: Container(
               key: const Key('vortex-turn-tag'),
               constraints: const BoxConstraints(maxWidth: 150),
@@ -158,7 +157,7 @@ class _TimerRow extends StatelessWidget {
               ),
             ),
           ),
-          if (seconds != null) ...[
+          if (timed) ...[
             const SizedBox(width: 8),
             Expanded(
               child: Container(
@@ -172,18 +171,23 @@ class _TimerRow extends StatelessWidget {
                 ),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: fraction.clamp(0.0, 1.0),
-                    heightFactor: 1,
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(999),
-                        gradient: const LinearGradient(
-                          colors: [_amber, _gold, Color(0xFFFFFBEB)],
+                  child: LudoCountdownBuilder(
+                    builder: (context, snapshot) => FractionallySizedBox(
+                      widthFactor: snapshot.active
+                          ? snapshot.fraction.clamp(0.0, 1.0)
+                          : 1,
+                      heightFactor: 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(999),
+                          color: snapshot.color,
+                          boxShadow: [
+                            BoxShadow(
+                              color: snapshot.color.withValues(alpha: 0.85),
+                              blurRadius: 8,
+                            ),
+                          ],
                         ),
-                        boxShadow: const [
-                          BoxShadow(color: Color(0xD9FDE047), blurRadius: 8),
-                        ],
                       ),
                     ),
                   ),
@@ -191,13 +195,16 @@ class _TimerRow extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(
-              '${seconds}s',
-              style: LudoTextStyles.caption.copyWith(
-                fontSize: 11.5,
-                height: 1,
-                fontWeight: FontWeight.w900,
-                color: _gold,
+            LudoCountdownBuilder(
+              builder: (context, snapshot) => Text(
+                '${snapshot.secondsLeft}s',
+                key: const Key('vortex-timer-seconds'),
+                style: LudoTextStyles.caption.copyWith(
+                  fontSize: 12.5,
+                  height: 1,
+                  fontWeight: FontWeight.w900,
+                  color: snapshot.color,
+                ),
               ),
             ),
           ] else
@@ -205,6 +212,7 @@ class _TimerRow extends StatelessWidget {
         ],
       ),
     );
+    return pod == null ? row : pod.countdown(child: row);
   }
 }
 

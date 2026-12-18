@@ -1,12 +1,15 @@
-/// The results screen (task 10): shown once `game_board_screen.dart`
-/// detects a terminal `LudoMatchState` (`LudoMatchPhase.finished`). Lists
-/// every seat's final finish rank, and offers a Rematch action (same
-/// `LudoLocalMatchConfig`, a brand-new local match instance) and a Home
-/// action. No monetized "watch an ad to continue" or coin-reward UI, per
-/// this task's Context/Decisions.
+/// The results screen (task 10, upgraded in build 7): shown once
+/// `game_board_screen.dart` detects a terminal `LudoMatchState`
+/// (`LudoMatchPhase.finished`).
+///
+/// It opens with a personal header ("You win!", "You finished 2nd", "Good
+/// game!"; in Pass N Play, where several humans share the device, it names
+/// the winner instead), then a code-drawn podium for the top three seats
+/// with 4th place as a pill, a rewards card (this match's XP counting up and
+/// the level bar filling to the wallet's real level), a stats row, and the
+/// actions: Play again (local modes only) and Home. No monetized "watch an
+/// ad" or double-coins UI.
 library;
-
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:ludo_rules/ludo_rules.dart';
@@ -22,12 +25,13 @@ import '../theme/ludo_background_painter.dart';
 import '../theme/ludo_text_styles.dart';
 import '../theme/ludo_theme_tokens.dart';
 import '../widgets/ludo_3d_button.dart';
-import '../widgets/ludo_avatar.dart' show LudoAvatarView;
-import '../widgets/ludo_badge.dart';
 import '../widgets/ludo_panel.dart';
-import '../widgets/ribbon_banner.dart';
+import '../widgets/ludo_results_podium.dart';
+import '../widgets/ludo_results_rewards_card.dart';
 import 'game_board_screen.dart';
 import 'mode_setup_sheet.dart' show LudoLocalMatchConfig;
+
+export '../widgets/ludo_results_rewards_card.dart' show LudoWalletProgress;
 
 const _minTapTarget = 48.0;
 
@@ -54,7 +58,7 @@ List<int> ludoFinalSeatOrder(LudoMatchState state) {
 /// (`state.phase == LudoMatchPhase.finished`) — it renders whatever finish
 /// order that state carries but never checks phase itself, so a caller
 /// under test can supply any terminal-shaped state directly.
-class ResultsScreen extends StatelessWidget {
+class ResultsScreen extends StatefulWidget {
   const ResultsScreen({
     super.key,
     required this.state,
@@ -71,10 +75,14 @@ class ResultsScreen extends StatelessWidget {
     this.authController,
     this.xpDelta,
     this.xpClaim,
+    this.xpBefore,
+    this.localSeat,
+    this.isOnline = false,
+    this.matchDuration,
   });
 
   /// XP this match is worth to the local player (win/loss table). With
-  /// [xpClaim], drives the XP line; `null` hides the line (no wallet wired).
+  /// [xpClaim], drives the rewards card; `null` hides it (no wallet wired).
   final int? xpDelta;
 
   /// The in-flight (or already settled) `xp/claim` for this match, started
@@ -83,10 +91,15 @@ class ResultsScreen extends StatelessWidget {
   /// updated by the board's claim code, not by this screen.
   final Future<LudoXpClaimResult?>? xpClaim;
 
+  /// The wallet's progression and balances as they were before the claim
+  /// started, so the level bar can fill from a real starting point. When
+  /// `null` the rewards card reads [walletState] as it is first built.
+  final LudoWalletProgress? xpBefore;
+
   /// The terminal match state to render the finish order from.
   final LudoMatchState state;
 
-  /// The match configuration a Rematch reuses unchanged.
+  /// The match configuration a Play again reuses unchanged.
   final LudoLocalMatchConfig config;
 
   /// Display identity per seat, in seat order; same shape as
@@ -96,14 +109,28 @@ class ResultsScreen extends StatelessWidget {
   final LudoSoundSettings soundSettings;
   final ReducedMotionSetting? reducedMotion;
 
-  /// Test seam: the dice seed a Rematch's new `GameBoardScreen` is built
+  /// The one local player's seat: 0 against the Computer, the server's seat
+  /// in an online match. `null` when several humans share the device (Pass N
+  /// Play): the header then names the winner and nobody is marked "You".
+  final int? localSeat;
+
+  /// Whether this was an online match. Play again would only start a local
+  /// match with the same seats (not an online rematch), so it is not
+  /// offered; Home becomes the primary action.
+  final bool isOnline;
+
+  /// How long the match took, when this device saw it from the first move.
+  /// `null` (resumed or online matches) hides the time.
+  final Duration? matchDuration;
+
+  /// Test seam: the dice seed a Play again's new `GameBoardScreen` is built
   /// with. Production leaves this `null` (a fresh time-based seed).
   final int? rematchDiceSeed;
 
-  /// Forwarded to a Rematch's new `GameBoardScreen.onQuit`.
+  /// Forwarded to a Play again's new `GameBoardScreen.onQuit`.
   final VoidCallback? onQuit;
 
-  /// Test seam / override for the Rematch action. Defaults to pushing a
+  /// Test seam / override for the Play again action. Defaults to pushing a
   /// fresh `GameBoardScreen` with the same [config], replacing this screen.
   final VoidCallback? onRematch;
 
@@ -111,35 +138,78 @@ class ResultsScreen extends StatelessWidget {
   /// the first route on the navigator stack (the home lobby).
   final VoidCallback? onHome;
 
-  /// Task 26e fix: forwarded to a Rematch's new `GameBoardScreen` alongside
-  /// [gateway]/[authController] so `_submitMatchXp` (and the level-up
-  /// celebration) keeps running across a rematch instead of losing its
-  /// wiring — mirrors `home_lobby_screen.dart`'s `startLudoLocalMatch`,
-  /// which supplies the same three for the original match.
+  /// Task 26e fix: forwarded to a Play again's new `GameBoardScreen`
+  /// alongside [gateway]/[authController] so `_submitMatchXp` (and the
+  /// level-up celebration) keeps running across a rematch instead of losing
+  /// its wiring — mirrors `home_lobby_screen.dart`'s `startLudoLocalMatch`,
+  /// which supplies the same three for the original match. The rewards card
+  /// also reads the level bar's end value from it.
   final LudoWalletState? walletState;
 
-  /// Task 26e fix: the gateway a Rematch's `xp/claim` call goes through.
+  /// Task 26e fix: the gateway a Play again's `xp/claim` call goes through.
   final LudoGateway? gateway;
 
-  /// Task 26e fix: mints the game token a Rematch's `xp/claim` call needs.
+  /// Task 26e fix: mints the game token a Play again's `xp/claim` call
+  /// needs.
   final LudoAuthController? authController;
+
+  @override
+  State<ResultsScreen> createState() => _ResultsScreenState();
+}
+
+class _ResultsScreenState extends State<ResultsScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _entrance;
+  bool _entranceStarted = false;
+  bool _reduceMotion = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _entrance = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final setting =
+        widget.reducedMotion ?? LudoSettingsScope.read(context)?.reducedMotion;
+    _reduceMotion =
+        (setting?.value ?? false) || MediaQuery.disableAnimationsOf(context);
+    if (_entranceStarted) return;
+    _entranceStarted = true;
+    if (_reduceMotion) {
+      _entrance.value = 1;
+    } else {
+      _entrance.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _entrance.dispose();
+    super.dispose();
+  }
 
   void _defaultRematch(BuildContext context) {
     final layoutScope = LudoSettingsScope.read(context);
     Navigator.of(context).pushReplacement(
       MaterialPageRoute<void>(
         builder: (_) => GameBoardScreen(
-          config: config,
-          seatIdentities: seatIdentities,
-          soundSettings: soundSettings,
-          reducedMotion: reducedMotion ?? layoutScope?.reducedMotion,
+          config: widget.config,
+          seatIdentities: widget.seatIdentities,
+          soundSettings: widget.soundSettings,
+          reducedMotion: widget.reducedMotion ?? layoutScope?.reducedMotion,
           boardLayout: layoutScope?.boardLayout,
           settingsStore: layoutScope?.store,
-          diceSeed: rematchDiceSeed,
-          onQuit: onQuit,
-          walletState: walletState,
-          gateway: gateway,
-          authController: authController,
+          diceSeed: widget.rematchDiceSeed,
+          onQuit: widget.onQuit,
+          walletState: widget.walletState,
+          gateway: widget.gateway,
+          authController: widget.authController,
         ),
       ),
     );
@@ -149,86 +219,402 @@ class ResultsScreen extends StatelessWidget {
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
+  /// The local seat, when it is a real seat of this match.
+  int? get _localSeat {
+    final seat = widget.localSeat;
+    if (seat == null || seat < 0 || seat >= widget.state.players.length) {
+      return null;
+    }
+    return seat;
+  }
+
+  List<LudoResultsEntry> _entries(List<int> order) {
+    final state = widget.state;
+    return [
+      for (var index = 0; index < order.length; index++)
+        LudoResultsEntry(
+          seat: order[index],
+          rank: index + 1,
+          name: widget.seatIdentities[order[index]].name,
+          avatarId: widget.seatIdentities[order[index]].avatarId,
+          seatColor: ludoColorPalette[widget.config.seats[order[index]].color]!,
+          tokensHome: state.players[order[index]].finishedCount(state.ruleset),
+          tokensTotal: state.ruleset.tokensPerPlayer,
+          isLocal: order[index] == _localSeat,
+        ),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
-    final order = ludoFinalSeatOrder(state);
-    final winnerIdentity = seatIdentities[order.first];
+    final order = ludoFinalSeatOrder(widget.state);
+    final entries = _entries(order);
+    final local = _localSeat;
+    final localEntry = local == null
+        ? null
+        : entries.firstWhere((entry) => entry.seat == local);
+    final winner = entries.first;
+    final xpDelta = widget.xpDelta;
+    final xpClaim = widget.xpClaim;
+    final showRewards = xpDelta != null && xpClaim != null;
+    final showPlayAgain = !widget.isOnline;
     return Scaffold(
       body: LudoBackground(
         child: SafeArea(
-          child: Column(
-            children: [
-              const SizedBox(height: LudoThemeTokens.spaceMd),
-              const _TrophyGraphic(),
-              const SizedBox(height: LudoThemeTokens.spaceSm),
-              RibbonBanner(label: '${winnerIdentity.name} wins!'),
-              if (config.ruleset.winCondition ==
-                  LudoWinCondition.oneHomeAndOneCapture) ...[
-                const SizedBox(height: LudoThemeTokens.spaceXs),
-                Text(
-                  'Home token + capture',
-                  key: const Key('results-quick-win-reason'),
-                  style: LudoTextStyles.bodyStrong.copyWith(
-                    color: LudoThemeTokens.textOnDark.withValues(alpha: 0.8),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        return SingleChildScrollView(
+                          key: const Key('results-scroll'),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: LudoThemeTokens.spaceMd,
+                          ),
+                          child: ConstrainedBox(
+                            constraints: BoxConstraints(
+                              minHeight: constraints.maxHeight,
+                            ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                const SizedBox(height: LudoThemeTokens.spaceSm),
+                                _Header(
+                                  animation: _entrance,
+                                  headline: _headline(
+                                    localEntry: localEntry,
+                                    winner: winner,
+                                    playerCount: entries.length,
+                                  ),
+                                  subtitle:
+                                      localEntry != null && localEntry.rank > 1
+                                      ? '${winner.name} won this match'
+                                      : null,
+                                  quickReason:
+                                      widget.config.ruleset.winCondition ==
+                                      LudoWinCondition.oneHomeAndOneCapture,
+                                ),
+                                const SizedBox(height: LudoThemeTokens.spaceSm),
+                                Column(
+                                  key: const Key('results-rank-list'),
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    LudoResultsPodium(
+                                      entries: entries,
+                                      animation: _entrance,
+                                    ),
+                                    for (final entry in entries.skip(3)) ...[
+                                      const SizedBox(
+                                        height: LudoThemeTokens.spaceSm,
+                                      ),
+                                      LudoResultsRankPill(
+                                        key: ValueKey(
+                                          'results-rank-${entry.seat}',
+                                        ),
+                                        entry: entry,
+                                      ),
+                                    ],
+                                  ],
+                                ),
+                                const SizedBox(height: LudoThemeTokens.spaceSm),
+                                if (showRewards) ...[
+                                  LudoResultsRewardsCard(
+                                    delta: xpDelta,
+                                    claim: xpClaim,
+                                    reducedMotion: _reduceMotion,
+                                    walletState: widget.walletState,
+                                    before: widget.xpBefore,
+                                    creditedTo: local == null
+                                        ? _creditedTo()
+                                        : null,
+                                  ),
+                                  const SizedBox(
+                                    height: LudoThemeTokens.spaceSm,
+                                  ),
+                                ],
+                                _StatsRow(
+                                  stats: _stats(
+                                    localEntry: localEntry,
+                                    winner: winner,
+                                  ),
+                                ),
+                                const SizedBox(height: LudoThemeTokens.spaceSm),
+                              ],
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      LudoThemeTokens.spaceMd,
+                      LudoThemeTokens.spaceSm,
+                      LudoThemeTokens.spaceMd,
+                      LudoThemeTokens.spaceMd,
+                    ),
+                    child: showPlayAgain
+                        ? Row(
+                            children: [
+                              Expanded(
+                                flex: 2,
+                                child: _HomeOutlinedButton(
+                                  onPressed:
+                                      widget.onHome ??
+                                      () => _defaultHome(context),
+                                ),
+                              ),
+                              const SizedBox(width: LudoThemeTokens.spaceMd),
+                              Expanded(
+                                flex: 3,
+                                child: ConstrainedBox(
+                                  constraints: const BoxConstraints(
+                                    minHeight: _minTapTarget,
+                                  ),
+                                  child: Ludo3dButton(
+                                    key: const Key('results-rematch-button'),
+                                    semanticLabel: 'Play again',
+                                    onPressed:
+                                        widget.onRematch ??
+                                        () => _defaultRematch(context),
+                                    child: const FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Text(
+                                        'Play again',
+                                        style: TextStyle(fontSize: 18),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        : ConstrainedBox(
+                            constraints: const BoxConstraints(
+                              minWidth: double.infinity,
+                              minHeight: _minTapTarget,
+                            ),
+                            child: Ludo3dButton(
+                              key: const Key('results-home-button'),
+                              semanticLabel: 'Home',
+                              onPressed:
+                                  widget.onHome ?? () => _defaultHome(context),
+                              child: const Text(
+                                'Home',
+                                style: TextStyle(fontSize: 18),
+                              ),
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _headline({
+    required LudoResultsEntry? localEntry,
+    required LudoResultsEntry winner,
+    required int playerCount,
+  }) {
+    if (localEntry == null) return '${winner.name} wins!';
+    if (localEntry.rank == 1) return 'You win!';
+    if (localEntry.rank == playerCount) return 'Good game!';
+    return 'You finished ${ludoOrdinal(localEntry.rank)}';
+  }
+
+  /// Whose seat the XP is credited to in Pass N Play: the first seat, which
+  /// is the signed-in player's.
+  String _creditedTo() {
+    final color = widget.config.seats.first.color.name;
+    return 'Credited to the ${color[0].toUpperCase()}${color.substring(1)} '
+        'seat';
+  }
+
+  List<_Stat> _stats({
+    required LudoResultsEntry? localEntry,
+    required LudoResultsEntry winner,
+  }) {
+    final duration = widget.matchDuration;
+    final home = localEntry ?? winner;
+    return [
+      _Stat(
+        key: 'mode',
+        label: 'Mode',
+        value: widget.config.ruleset.id == 'quick' ? 'Quick' : 'Classic',
+      ),
+      if (duration != null)
+        _Stat(
+          key: 'time',
+          label: 'Match time',
+          value: _formatDuration(duration),
+        ),
+      _Stat(
+        key: 'home',
+        label: localEntry != null ? 'Your tokens home' : 'Winner home',
+        value: '${home.tokensHome}/${home.tokensTotal}',
+      ),
+    ];
+  }
+
+  static String _formatDuration(Duration duration) {
+    final totalSeconds = duration.inSeconds;
+    final hours = totalSeconds ~/ 3600;
+    final minutes = (totalSeconds % 3600) ~/ 60;
+    final seconds = totalSeconds % 60;
+    final ss = seconds.toString().padLeft(2, '0');
+    if (hours > 0) {
+      return '$hours:${minutes.toString().padLeft(2, '0')}:$ss';
+    }
+    return '$minutes:$ss';
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({
+    required this.animation,
+    required this.headline,
+    required this.subtitle,
+    required this.quickReason,
+  });
+
+  final Animation<double> animation;
+  final String headline;
+  final String? subtitle;
+  final bool quickReason;
+
+  @override
+  Widget build(BuildContext context) {
+    final pop = CurvedAnimation(
+      parent: animation,
+      curve: const Interval(0.0, 0.4, curve: Curves.easeOutBack),
+    );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ScaleTransition(
+          scale: Tween<double>(begin: 0.85, end: 1).animate(pop),
+          child: FadeTransition(
+            opacity: CurvedAnimation(
+              parent: animation,
+              curve: const Interval(0.0, 0.3),
+            ),
+            child: Semantics(
+              header: true,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  headline,
+                  key: const Key('results-headline'),
+                  textAlign: TextAlign.center,
+                  style: LudoTextStyles.displayLarge.copyWith(
+                    color: LudoThemeTokens.gold,
+                    shadows: const [
+                      Shadow(
+                        color: LudoThemeTokens.textOutline,
+                        offset: Offset(0, 3),
+                      ),
+                      Shadow(
+                        color: LudoThemeTokens.textOutline,
+                        offset: Offset(2, 2),
+                      ),
+                      Shadow(
+                        color: LudoThemeTokens.textOutline,
+                        offset: Offset(-2, 2),
+                      ),
+                    ],
                   ),
                 ),
-              ],
-              if (xpDelta != null && xpClaim != null)
-                _XpRewardLine(delta: xpDelta!, claim: xpClaim!),
-              Expanded(
-                child: ListView.builder(
-                  key: const Key('results-rank-list'),
-                  padding: const EdgeInsets.all(16),
-                  itemCount: order.length,
-                  itemBuilder: (context, index) {
-                    final seat = order[index];
-                    final identity = seatIdentities[seat];
-                    final color = config.seats[seat].color;
-                    final rank = index + 1;
-                    return _RankRow(
-                      key: ValueKey('results-rank-$seat'),
-                      rank: rank,
-                      identity: identity,
-                      color: color,
-                    );
-                  },
-                ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Row(
+            ),
+          ),
+        ),
+        if (subtitle != null) ...[
+          const SizedBox(height: LudoThemeTokens.spaceXs),
+          Text(
+            subtitle!,
+            key: const Key('results-subtitle'),
+            textAlign: TextAlign.center,
+            style: LudoTextStyles.bodyStrong.copyWith(
+              color: LudoThemeTokens.textOnDark.withValues(alpha: 0.85),
+            ),
+          ),
+        ],
+        if (quickReason) ...[
+          const SizedBox(height: LudoThemeTokens.spaceXs),
+          Text(
+            'Home token + capture',
+            key: const Key('results-quick-win-reason'),
+            style: LudoTextStyles.bodyStrong.copyWith(
+              color: LudoThemeTokens.textOnDark.withValues(alpha: 0.8),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+class _Stat {
+  const _Stat({required this.key, required this.label, required this.value});
+
+  final String key;
+  final String label;
+  final String value;
+}
+
+class _StatsRow extends StatelessWidget {
+  const _StatsRow({required this.stats});
+
+  final List<_Stat> stats;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      key: const Key('results-stats-row'),
+      children: [
+        for (var i = 0; i < stats.length; i++) ...[
+          if (i > 0) const SizedBox(width: LudoThemeTokens.spaceSm),
+          Expanded(
+            child: Semantics(
+              label: '${stats[i].label}: ${stats[i].value}',
+              excludeSemantics: true,
+              child: LudoPanel(
+                key: ValueKey('results-stat-${stats[i].key}'),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: LudoThemeTokens.spaceSm,
+                  vertical: 10,
+                ),
+                borderWidth: 2,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: _minTapTarget,
-                        ),
-                        child: Semantics(
-                          button: true,
-                          label: 'Home',
-                          excludeSemantics: true,
-                          child: OutlinedButton(
-                            key: const Key('results-home-button'),
-                            onPressed: onHome ?? () => _defaultHome(context),
-                            child: const Text('Home'),
-                          ),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        stats[i].value,
+                        style: LudoTextStyles.displaySmall.copyWith(
+                          color: LudoThemeTokens.gold,
                         ),
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(
-                          minHeight: _minTapTarget,
-                        ),
-                        child: Ludo3dButton(
-                          key: const Key('results-rematch-button'),
-                          semanticLabel: 'Rematch',
-                          onPressed:
-                              onRematch ?? () => _defaultRematch(context),
-                          child: const Text(
-                            'Rematch',
-                            style: TextStyle(fontSize: 16),
+                    const SizedBox(height: 2),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        stats[i].label,
+                        maxLines: 1,
+                        style: LudoTextStyles.caption.copyWith(
+                          color: LudoThemeTokens.textOnDark.withValues(
+                            alpha: 0.8,
                           ),
                         ),
                       ),
@@ -236,198 +622,39 @@ class ResultsScreen extends StatelessWidget {
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The "+N XP" line under the winner banner: shows the claim's progress and
-/// outcome (pending, applied — with the level reached when it levelled up —
-/// or saved for later when the server could not be reached).
-class _XpRewardLine extends StatelessWidget {
-  const _XpRewardLine({required this.delta, required this.claim});
-
-  final int delta;
-  final Future<LudoXpClaimResult?> claim;
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<LudoXpClaimResult?>(
-      future: claim,
-      builder: (context, snapshot) {
-        final String text;
-        if (snapshot.connectionState != ConnectionState.done) {
-          text = 'Adding +$delta XP…';
-        } else {
-          final result = snapshot.data;
-          if (result == null) {
-            text = '+$delta XP saved, it will be added when you are online';
-          } else if (result.levelsGained > 0) {
-            text = '+$delta XP - Level ${result.level}!';
-          } else {
-            text = '+$delta XP';
-          }
-        }
-        return Padding(
-          padding: const EdgeInsets.only(top: LudoThemeTokens.spaceXs),
-          child: Text(
-            text,
-            key: const Key('results-xp-line'),
-            textAlign: TextAlign.center,
-            style: LudoTextStyles.bodyStrong.copyWith(
-              color: LudoThemeTokens.gold,
             ),
           ),
-        );
-      },
+        ],
+      ],
     );
   }
 }
 
-/// A simple, entirely code-drawn gold trophy cup — never a photo/bitmap
-/// asset — shown above the finish-order list.
-class _TrophyGraphic extends StatelessWidget {
-  const _TrophyGraphic();
+class _HomeOutlinedButton extends StatelessWidget {
+  const _HomeOutlinedButton({required this.onPressed});
+
+  final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    return const SizedBox(
-      width: 72,
-      height: 72,
-      child: CustomPaint(painter: _TrophyPainter()),
-    );
-  }
-}
-
-class _TrophyPainter extends CustomPainter {
-  const _TrophyPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final goldPaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [LudoThemeTokens.gold, LudoThemeTokens.goldDeep],
-      ).createShader(Offset.zero & size);
-    final outline = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeJoin = StrokeJoin.round
-      ..color = LudoThemeTokens.textOutline;
-
-    final cupRect = Rect.fromLTWH(
-      size.width * 0.22,
-      size.height * 0.08,
-      size.width * 0.56,
-      size.height * 0.42,
-    );
-    final cupPath = Path()
-      ..moveTo(cupRect.left, cupRect.top)
-      ..lineTo(cupRect.right, cupRect.top)
-      ..lineTo(cupRect.right * 0.92, cupRect.bottom)
-      ..lineTo(cupRect.left * 1.1, cupRect.bottom)
-      ..close();
-    canvas.drawPath(cupPath, goldPaint);
-    canvas.drawPath(cupPath, outline);
-
-    // Handles.
-    for (final sign in [-1.0, 1.0]) {
-      final handleCenter = Offset(
-        size.width / 2 + sign * cupRect.width * 0.62,
-        cupRect.top + cupRect.height * 0.32,
-      );
-      canvas.drawArc(
-        Rect.fromCenter(
-          center: handleCenter,
-          width: size.width * 0.22,
-          height: size.height * 0.24,
-        ),
-        sign < 0 ? math.pi * 0.2 : -math.pi * 1.2,
-        math.pi,
-        false,
-        outline,
-      );
-    }
-
-    // Stem + base.
-    final stem = Rect.fromLTWH(
-      size.width * 0.44,
-      cupRect.bottom,
-      size.width * 0.12,
-      size.height * 0.18,
-    );
-    canvas.drawRect(stem, goldPaint);
-    canvas.drawRect(stem, outline);
-
-    final base = Rect.fromLTWH(
-      size.width * 0.28,
-      stem.bottom,
-      size.width * 0.44,
-      size.height * 0.12,
-    );
-    final baseRRect = RRect.fromRectAndRadius(base, const Radius.circular(4));
-    canvas.drawRRect(baseRRect, goldPaint);
-    canvas.drawRRect(baseRRect, outline);
-  }
-
-  @override
-  bool shouldRepaint(covariant _TrophyPainter oldDelegate) => false;
-}
-
-class _RankRow extends StatelessWidget {
-  const _RankRow({
-    super.key,
-    required this.rank,
-    required this.identity,
-    required this.color,
-  });
-
-  final int rank;
-  final LudoSeatIdentity identity;
-  final LudoColor color;
-
-  String get _ordinal {
-    switch (rank) {
-      case 1:
-        return '1st';
-      case 2:
-        return '2nd';
-      case 3:
-        return '3rd';
-      default:
-        return '${rank}th';
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = ludoColorPalette[color]!;
-    return Semantics(
-      label: '$_ordinal place: ${identity.name}',
-      excludeSemantics: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _minTapTarget),
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: LudoPanel(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            borderWidth: rank == 1 ? 3 : 2,
-            child: Row(
-              children: [
-                LudoBadge(label: _ordinal, color: accent, diameter: 32),
-                const SizedBox(width: 12),
-                LudoAvatarView(avatarId: identity.avatarId, size: 40),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(identity.name, style: LudoTextStyles.bodyStrong),
-                ),
-              ],
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: _minTapTarget),
+      child: Semantics(
+        button: true,
+        label: 'Home',
+        excludeSemantics: true,
+        child: OutlinedButton(
+          key: const Key('results-home-button'),
+          style: OutlinedButton.styleFrom(
+            foregroundColor: LudoThemeTokens.textOnDark,
+            minimumSize: const Size(0, 56),
+            side: const BorderSide(color: LudoThemeTokens.gold, width: 2),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(LudoThemeTokens.radiusMd),
             ),
           ),
+          onPressed: onPressed,
+          child: const Text('Home', style: TextStyle(fontSize: 16)),
         ),
       ),
     );

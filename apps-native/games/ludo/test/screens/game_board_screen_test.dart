@@ -20,6 +20,7 @@ import 'package:ludo/src/state/reduced_motion_setting.dart';
 import 'package:ludo/src/telemetry/ludo_telemetry.dart' show LudoMatchVariant;
 import 'package:ludo/src/widgets/dice_zone.dart';
 import 'package:ludo/src/widgets/ludo_reconnecting_banner.dart';
+import 'package:ludo/src/widgets/ludo_turn_countdown.dart';
 import 'package:ludo/src/screens/board_layouts/board_layout_chrome.dart';
 import 'package:ludo/src/screens/board_layouts/corner_pods_pod.dart';
 
@@ -428,6 +429,81 @@ void main() {
       // very close to `1.0` rather than this test's ~0.67.
       expect(indicator.value, greaterThan(0.55));
       expect(indicator.value, lessThan(0.75));
+    },
+  );
+
+  testWidgets(
+    'the online countdown ticks without rebuilding the screen or board',
+    (tester) async {
+      final config = _twoPlayerComputerConfig();
+      final fakeSource = _FakeMatchStateSource();
+      var elapsed = Duration.zero;
+      await tester.pumpWidget(
+        _wrap(
+          GameBoardScreen(
+            config: config,
+            seatIdentities: _identities,
+            soundSettings: LudoSoundSettings(),
+            reducedMotion: ReducedMotionSetting(enabled: true),
+            nowForTest: () => DateTime.now().add(elapsed),
+            initialState: LudoMatchState.initial(
+              ruleset: config.ruleset,
+              subjects: const ['local-0', 'local-1'],
+            ),
+            onlineMatch: LudoOnlineMatchSession(
+              gateway: _unusedGateway(),
+              matchId: 'match-1',
+              gameToken: 'game-token',
+              localSeat: 0,
+              stateSource: fakeSource,
+            ),
+            onlineVariant: LudoMatchVariant.online,
+          ),
+        ),
+      );
+      await _pumpGame(tester);
+      fakeSource.emit(
+        _staleView(currentPlayerIndex: 0, secondsFromNowDeadline: 25),
+      );
+      await _pumpGame(tester);
+      int shown() => int.parse(
+        tester
+            .widget<Text>(
+              find.descendant(
+                of: find.byType(LudoSecondsChip),
+                matching: find.byType(Text),
+              ),
+            )
+            .data!
+            .replaceAll('s', ''),
+      );
+      final before = shown();
+
+      final rebuilt = <String>[];
+      final previous = debugOnRebuildDirtyWidget;
+      debugOnRebuildDirtyWidget = (element, builtOnce) =>
+          rebuilt.add(element.widget.runtimeType.toString());
+      for (var i = 0; i < 6; i++) {
+        elapsed += const Duration(seconds: 1);
+        await tester.pump(const Duration(seconds: 1));
+      }
+      debugOnRebuildDirtyWidget = previous;
+
+      expect(before - shown(), inInclusiveRange(5, 8));
+      for (final type in const [
+        'GameBoardScreen',
+        'Scaffold',
+        'GameWidget<LudoGame>',
+        'CornerPodsLayout',
+        'SeatPod',
+      ]) {
+        expect(
+          rebuilt,
+          isNot(contains(type)),
+          reason: '$type rebuilt on a tick',
+        );
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
     },
   );
 

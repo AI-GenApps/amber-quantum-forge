@@ -182,11 +182,13 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
               ? '${_seatLabel(seat)} brought a token out'
               : '${_seatLabel(seat)} moved $steps';
         case LudoTokenCapturedEvent(:final seat, :final byseat):
+          _notePop(byseat, LudoPodPopKind.capture);
           final victim = _seatLabel(seat) == 'You'
               ? 'your'
               : "${_seatLabel(seat)}'s";
           _lastEventMessage = '${_seatLabel(byseat)} captured $victim token';
         case LudoTokenFinishedEvent(:final seat):
+          _notePop(seat, LudoPodPopKind.home);
           _lastEventMessage = '${_seatLabel(seat)} got a token home';
         case LudoTurnForfeitedEvent(:final seat, :final reason):
           _lastEventMessage = reason == 'three-consecutive-sixes'
@@ -196,6 +198,12 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
           break;
       }
     }
+  }
+
+  /// Earns [seat]'s pod one pop of [kind].
+  void _notePop(int seat, LudoPodPopKind kind) {
+    _popSerialBySeat[seat] = (_popSerialBySeat[seat] ?? 0) + 1;
+    _popKindBySeat[seat] = kind;
   }
 
   /// How the feed refers to [seat]: "You" for the single human vs the
@@ -238,27 +246,46 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
 
   /// Everything the selected layout needs, derived from the current state.
   LudoBoardChromeData _chromeData() {
-    final now = widget.nowForTest?.call();
     final view = _game.view;
     final finished = _state.phase == LudoMatchPhase.finished;
+    final reducedMotion =
+        _reducedMotion.value ||
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false);
+    // Exactly one person on this device: online, or the human vs the
+    // computer. Pass N Play has several local seats, so no seat is "You".
+    final localHumans = _isOnline
+        ? 1
+        : widget.config.seats.where((seat) => !seat.isBot).length;
+    final wallet = widget.walletState;
     final pods = <LudoScreenCorner, LudoSeatPodData>{};
     for (var seat = 0; seat < widget.config.seats.length; seat++) {
       final config = widget.config.seats[seat];
       final isActive = !finished && _state.currentPlayerIndex == seat;
       final player = _state.players[seat];
+      final isLocal = _isOnline
+          ? seat == widget.onlineMatch!.localSeat
+          : !config.isBot;
+      final isYou = isLocal && localHumans == 1;
       pods[view.screenCornerOf(player.color)] = LudoSeatPodData(
         corner: view.screenCornerOf(player.color),
         color: player.color,
         name: widget.seatIdentities[seat].name,
         avatarId: widget.seatIdentities[seat].avatarId,
         isActive: isActive,
-        isLocal: _isOnline
-            ? seat == widget.onlineMatch!.localSeat
-            : !config.isBot,
+        isLocal: isLocal,
+        isYou: isYou,
+        // Only the local player's own level is known (and only once the
+        // wallet has synced); an opponent's level is never shown.
+        level: isYou && wallet != null && wallet.hasSynced
+            ? wallet.level
+            : null,
         isBot: config.isBot,
-        deadline: isActive ? _turnDeadline : null,
+        deadline: isActive && _deadlineTracked ? _turnDeadline : null,
         turnDuration: ludoTurnDuration,
-        now: now,
+        clock: widget.nowForTest,
+        reducedMotion: reducedMotion,
+        popSerial: _popSerialBySeat[seat] ?? 0,
+        popKind: _popKindBySeat[seat],
         lastRoll: _lastRollBySeat[seat],
         rollSerial: _rollSerialBySeat[seat] ?? 0,
         tokensHome: player.finishedCount(_state.ruleset),

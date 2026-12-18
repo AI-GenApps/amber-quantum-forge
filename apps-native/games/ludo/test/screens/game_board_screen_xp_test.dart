@@ -417,6 +417,15 @@ void main() {
       expect(find.byType(GameBoardScreen), findsNothing);
       expect(find.text('Adding +100 XP…'), findsOneWidget);
       expect(walletState.xp, 0);
+      // An online match's results are personal (local seat 0 won) and offer
+      // Home only: a "Play again" here would start an offline match.
+      final results = tester.widget<ResultsScreen>(find.byType(ResultsScreen));
+      expect(results.localSeat, 0);
+      expect(results.isOnline, isTrue);
+      expect(results.matchDuration, isNull);
+      expect(find.text('You win!'), findsOneWidget);
+      expect(find.byKey(const Key('results-rematch-button')), findsNothing);
+      expect(find.byKey(const Key('results-home-button')), findsOneWidget);
 
       transport.releaseClaim();
       await _pumpUntilSettled(tester);
@@ -425,6 +434,9 @@ void main() {
       expect(walletState.xpRequiredForNextLevel, 300);
       expect(find.byKey(const Key('results-xp-line')), findsOneWidget);
       expect(find.text('+100 XP'), findsOneWidget);
+      // The level bar ends on the wallet's real values, read after the claim
+      // settled (the wallet had never synced, so it has no animated start).
+      expect(find.text('100 / 300 XP to level 2'), findsOneWidget);
     },
   );
 }

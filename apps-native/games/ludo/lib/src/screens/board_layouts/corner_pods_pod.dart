@@ -1,8 +1,11 @@
 /// The Corner Pods seat pod: a compact rounded plate at a board corner with
-/// the seat's avatar (gold countdown ring and glow while it is the active
-/// seat), name, one status line, last roll as a mini die, tokens-home dots
-/// and a small colour notch pointing at the seat's yard. An unused seat
-/// renders as a dashed "Empty seat" outline in the same place.
+/// the seat's avatar (a countdown ring and glow while it is the active seat,
+/// the local player's level badge on its corner), name, one status line at
+/// 13 sp, the labelled home count ("1/4"), the last roll as a mini die and,
+/// above it, a seconds chip while the turn is timed (or a "You" chip on the
+/// one local human's pod otherwise), and a small colour notch pointing at
+/// the seat's yard. An unused seat renders as a dashed "Empty seat" outline
+/// in the same place.
 library;
 
 import 'dart:math' as math;
@@ -15,7 +18,9 @@ import '../../theme/ludo_text_styles.dart';
 import '../../theme/ludo_theme_tokens.dart';
 import '../../widgets/ludo_avatar_art.dart';
 import '../../widgets/ludo_rolling_die.dart';
+import '../../widgets/ludo_turn_countdown.dart';
 import 'board_layout_chrome.dart';
+import 'pod_parts.dart';
 
 /// Pod height (dp).
 const ludoPodHeight = 52.0;
@@ -23,7 +28,7 @@ const ludoPodHeight = 52.0;
 /// Side (dp) of the circular avatar inside a pod.
 const ludoPodAvatarSize = 34.0;
 
-/// One seat pod. Tokens-home dots use [LudoSeatPodData.tokensHome].
+/// One seat pod.
 class SeatPod extends StatelessWidget {
   const SeatPod({super.key, required this.data});
 
@@ -60,69 +65,82 @@ class SeatPod extends StatelessWidget {
         ),
       ),
     );
-    return Semantics(
-      container: true,
-      label: _semanticLabel(),
-      child: ExcludeSemantics(
-        child: SizedBox(
-          height: ludoPodHeight,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              notch,
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    color: data.isEmpty
-                        ? const Color(0x660B1648)
-                        : const Color(0xE60B1648),
-                    border: data.isEmpty
-                        ? null
-                        : Border.all(
-                            color: active
-                                ? LudoThemeTokens.gold
-                                : const Color(0xFF2C3D8F),
-                            width: 1.5,
-                          ),
-                    boxShadow: active
-                        ? [
-                            BoxShadow(
-                              color: LudoThemeTokens.gold.withValues(
-                                alpha: 0.4,
-                              ),
-                              blurRadius: 12,
-                              spreadRadius: 2,
-                            ),
-                          ]
-                        : null,
-                  ),
-                  child: pod,
-                ),
+    final plate = SizedBox(
+      height: ludoPodHeight,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          notch,
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(15),
+                color: data.isEmpty
+                    ? const Color(0x660B1648)
+                    : active
+                    ? null
+                    : const Color(0xE60B1648),
+                gradient: !data.isEmpty && active
+                    ? const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0xFF223591), Color(0xFF111F66)],
+                      )
+                    : null,
+                // Active: a thick gold frame and glow. Inactive: a thin
+                // frame, in the seat colour on the local player's own pod so
+                // it stays recognisable between turns.
+                border: data.isEmpty
+                    ? null
+                    : Border.all(
+                        color: active
+                            ? LudoThemeTokens.gold
+                            : data.isYou
+                            ? accent.withValues(alpha: 0.9)
+                            : const Color(0xFF2C3D8F),
+                        width: active ? 2.5 : 1.5,
+                      ),
+                boxShadow: active
+                    ? [
+                        BoxShadow(
+                          color: LudoThemeTokens.gold.withValues(alpha: 0.5),
+                          blurRadius: 14,
+                          spreadRadius: 2,
+                        ),
+                      ]
+                    : null,
               ),
-              if (data.isEmpty)
-                const Positioned.fill(
-                  child: IgnorePointer(
-                    child: CustomPaint(painter: _DashedRRectPainter()),
-                  ),
-                ),
-            ],
+              child: pod,
+            ),
           ),
-        ),
+          if (data.isEmpty)
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(painter: _DashedRRectPainter()),
+              ),
+            )
+          else
+            Positioned(
+              right: 8,
+              top: 3,
+              child: PodPop(
+                serial: data.popSerial,
+                kind: data.popKind,
+                reducedMotion: data.reducedMotion,
+              ),
+            ),
+        ],
       ),
     );
-  }
-
-  String _semanticLabel() {
-    if (data.isEmpty) return 'Empty seat';
-    final base = data.isActive
-        ? (data.isLocal ? '${data.name}, your move' : '${data.name}, playing')
-        : data.name;
-    final extras = [
-      if (data.hasCaptured) 'has captured',
-      if (data.tokensHome > 0) '${data.tokensHome} home',
-    ];
-    return extras.isEmpty ? base : '$base, ${extras.join(', ')}';
+    return Semantics(
+      container: true,
+      label: podSemanticLabel(data),
+      child: ExcludeSemantics(
+        child: data.isEmpty
+            ? plate
+            : data.countdown(announce: true, child: plate),
+      ),
+    );
   }
 
   String get _statusLine {
@@ -133,12 +151,32 @@ class SeatPod extends StatelessWidget {
     return data.isBot ? 'Computer' : 'Waiting';
   }
 
+  /// The slot above the die: the seconds chip while the turn is timed,
+  /// otherwise the "You" chip on the one local human's pod.
+  Widget? _chipSlot() {
+    if (data.isActive && data.deadline != null) {
+      return const LudoSecondsChip(
+        key: Key('pod-seconds-chip'),
+        fontSize: 11,
+        showIcon: false,
+        padding: EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+      );
+    }
+    if (data.showYouChip) return const PodYouChip();
+    return null;
+  }
+
   Widget _body(Color accent) {
+    final chip = _chipSlot();
+    final hasRight = chip != null || data.lastRoll != null;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 9),
       child: Row(
         children: [
-          _PodAvatar(data: data, accent: accent),
+          PodAvatarBadge(
+            level: data.level,
+            child: _PodAvatar(data: data, accent: accent),
+          ),
           const SizedBox(width: 8),
           Expanded(
             child: LudoScaleDownToFit(
@@ -155,28 +193,33 @@ class SeatPod extends StatelessWidget {
                       height: 1.05,
                     ),
                   ),
-                  Text(
-                    _statusLine,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: LudoTextStyles.caption.copyWith(
-                      fontSize: 11,
-                      height: 1.15,
-                      fontWeight: FontWeight.w800,
-                      color: data.isActive
-                          ? const Color(0xFFFFE9A8)
-                          : const Color(0xFFAAB4DD),
-                    ),
+                  PodStatusText(text: _statusLine, active: data.isActive),
+                  const SizedBox(height: 1),
+                  PodHomeCount(
+                    count: data.tokensHome,
+                    accent: LudoThemeTokens.gold,
+                    fontSize: 11.5,
                   ),
-                  const SizedBox(height: 3),
-                  _HomeDots(count: data.tokensHome, color: accent),
                 ],
               ),
             ),
           ),
-          if (data.lastRoll != null) ...[
-            const SizedBox(width: 6),
-            _MiniDie(face: data.lastRoll!, rollSerial: data.rollSerial),
+          if (hasRight) ...[
+            const SizedBox(width: 4),
+            // Shrinks rather than overflows at large text scales.
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ?chip,
+                  if (chip != null && data.lastRoll != null)
+                    const SizedBox(height: 3),
+                  if (data.lastRoll != null)
+                    _MiniDie(face: data.lastRoll!, rollSerial: data.rollSerial),
+                ],
+              ),
+            ),
           ],
         ],
       ),
@@ -219,7 +262,7 @@ class SeatPod extends StatelessWidget {
                     style: LudoTextStyles.bodyStrong.copyWith(
                       fontSize: 14,
                       height: 1.05,
-                      color: const Color(0xFF7D8BC9),
+                      color: const Color(0xFF95A2D8),
                     ),
                   ),
                   Text(
@@ -229,7 +272,7 @@ class SeatPod extends StatelessWidget {
                     style: LudoTextStyles.caption.copyWith(
                       fontSize: 11,
                       fontWeight: FontWeight.w800,
-                      color: const Color(0xFF56669F),
+                      color: const Color(0xFF7886C0),
                     ),
                   ),
                 ],
@@ -262,17 +305,10 @@ class _PodAvatar extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           if (showTimer)
-            SizedBox(
-              width: outer,
-              height: outer,
-              child: CircularProgressIndicator(
-                key: const Key('pod-countdown-ring'),
-                value: data.remainingFraction,
-                strokeWidth: 3,
-                strokeCap: StrokeCap.round,
-                color: LudoThemeTokens.gold,
-                backgroundColor: const Color(0x1FFFFFFF),
-              ),
+            const LudoCountdownRing(
+              key: Key('pod-countdown-ring'),
+              size: outer,
+              strokeWidth: 3,
             )
           else
             Container(
@@ -312,34 +348,6 @@ class _PodAvatar extends StatelessWidget {
             ),
         ],
       ),
-    );
-  }
-}
-
-/// Four dots, [count] of them filled with the seat colour.
-class _HomeDots extends StatelessWidget {
-  const _HomeDots({required this.count, required this.color});
-
-  final int count;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      key: const Key('pod-home-dots'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < 4; i++)
-          Container(
-            width: 7,
-            height: 7,
-            margin: const EdgeInsets.only(right: 2),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: i < count ? color : const Color(0x26FFFFFF),
-            ),
-          ),
-      ],
     );
   }
 }

@@ -42,6 +42,7 @@ import '../net/ludo_wire_json.dart' show LudoApiException;
 import '../state/ludo_settings_scope.dart';
 import '../state/ludo_daily_reward_prompt_store.dart';
 import '../state/ludo_daily_reward_state.dart';
+import '../state/ludo_last_setup_store.dart';
 import '../state/ludo_local_save.dart';
 import '../state/ludo_profile_settings.dart';
 import '../state/ludo_sound_settings.dart';
@@ -54,6 +55,7 @@ import '../widgets/ludo_3d_button.dart' show Ludo3dButton;
 import '../widgets/ludo_avatar.dart'
     show LudoAvatarMotif, LudoAvatarView, ludoAvatarIds, ludoAvatars;
 import '../widgets/ludo_dialog_frame.dart';
+import '../widgets/ludo_play_now_hero.dart';
 import '../widgets/ludo_panel.dart';
 import '../widgets/ludo_wallet_hud.dart';
 import 'daily_reward_auto_open.dart';
@@ -75,7 +77,8 @@ List<LudoSeatIdentity> _defaultSeatIdentities(LudoLocalMatchConfig config) {
   return [
     for (var seat = 0; seat < config.seats.length; seat++)
       LudoSeatIdentity(
-        name: seat == 0
+        // "You" only when one person holds the device (vs Computer).
+        name: seat == 0 && config.isComputerMatch
             ? 'You'
             : (config.seats[seat].isBot ? 'Bot $seat' : 'Player ${seat + 1}'),
         avatarId: _avatarIdForColor(config.seats[seat].color),
@@ -98,9 +101,13 @@ String _serverAvatarOrColor(String? serverAvatarId, LudoColor color) =>
     ? serverAvatarId
     : _avatarIdForColor(color);
 
-/// Opens [ModeSetupSheet] for [isComputerMatch] and, once a config is
-/// chosen, pushes [GameBoardScreen] with it. A cancelled sheet (`null`
-/// result) navigates nowhere.
+/// Opens the Match Setup page ([ModeSetupSheet]) for [isComputerMatch] and,
+/// once a config is chosen, starts it through [launchLudoLocalMatch]. Leaving
+/// the page without starting (`null` result) navigates nowhere.
+///
+/// [initialSetup] is the remembered setup the page opens on, and
+/// [onConfigChosen] is told which config was started (before the board
+/// opens), so the caller can remember it.
 Future<void> startLudoLocalMatch(
   BuildContext context, {
   required bool isComputerMatch,
@@ -109,12 +116,44 @@ Future<void> startLudoLocalMatch(
   LudoWalletState? walletState,
   LudoGateway? gateway,
   LudoAuthController? authController,
+  LudoModeSetup? initialSetup,
+  void Function(LudoLocalMatchConfig config)? onConfigChosen,
 }) async {
   final config = await ModeSetupSheet.show(
     context,
     isComputerMatch: isComputerMatch,
+    initialSetup: initialSetup,
+    // The match's XP is only claimed with all three of these (see
+    // `GameBoardScreen`'s results navigation), so only then is it promised.
+    showXpReward:
+        walletState != null && gateway != null && authController != null,
   );
   if (config == null || !context.mounted) return;
+  onConfigChosen?.call(config);
+  await launchLudoLocalMatch(
+    context,
+    config: config,
+    telemetry: telemetry,
+    diceSeed: diceSeed,
+    walletState: walletState,
+    gateway: gateway,
+    authController: authController,
+  );
+}
+
+/// Records `ludo_match_started` for [config] and pushes [GameBoardScreen] for
+/// it: the one launch path shared by the setup page's Start and the lobby's
+/// "Play now", so telemetry, the wallet/XP wiring, sounds and resume behave
+/// identically whichever way a local match was started.
+Future<void> launchLudoLocalMatch(
+  BuildContext context, {
+  required LudoLocalMatchConfig config,
+  LudoTelemetry? telemetry,
+  int? diceSeed,
+  LudoWalletState? walletState,
+  LudoGateway? gateway,
+  LudoAuthController? authController,
+}) async {
   (telemetry ?? LudoTelemetry()).matchStarted(
     variant: config.isComputerMatch
         ? LudoMatchVariant.vsComputer
@@ -571,11 +610,23 @@ Future<void> startLudoOnlineMatchmakingFlow(
   /// Task 26e fix: forwarded to [_launchOnlineMatch] — see its
   /// `walletState` doc comment.
   LudoWalletState? walletState,
+
+  /// The remembered ruleset/player count the setup page opens on.
+  LudoModeSetup? initialSetup,
+
+  /// Told the ruleset and player count of the search the player started, so
+  /// the caller can remember them (never the coin tier).
+  void Function(LudoOnlineSetupChoice choice)? onSetupChosen,
 }) async {
   // See startLudoOnlineFriendsFlow: the tier selector reads the balance.
   unawaited(walletState?.refresh());
-  final choice = await OnlineModeSetupSheet.show(context, wallet: walletState);
+  final choice = await OnlineModeSetupSheet.show(
+    context,
+    wallet: walletState,
+    initialSetup: initialSetup,
+  );
   if (choice == null || !context.mounted) return;
+  onSetupChosen?.call(choice);
   final wait = onlineClient.onlineController.startMatchmaking(
     mode: choice.mode,
     seatTarget: choice.seatTarget,
@@ -649,6 +700,7 @@ class HomeLobbyScreen extends StatefulWidget {
     this.onOpenDailyRewards,
     this.dailyRewardPromptStore,
     this.apiConfigured,
+    this.lastSetupStore,
   });
 
   /// Test seam: a summary to show the resume affordance for, bypassing this
@@ -757,6 +809,11 @@ class HomeLobbyScreen extends StatefulWidget {
   /// (the default) reads the build's API base URL.
   final bool? apiConfigured;
 
+  /// Test seam: where the last-used setup is remembered, which "Play now"
+  /// starts and the setup pages open on. `null` (the default) resolves
+  /// [LudoLastSetupStore.production] lazily.
+  final LudoLastSetupStore? lastSetupStore;
+
   @override
   State<HomeLobbyScreen> createState() => _HomeLobbyScreenState();
 }
@@ -771,6 +828,20 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
 
   LudoLocalSave? _resolvedSave;
   LudoLocalMatchSave? _loadedMatch;
+
+  /// Whether the saved local match has been read at least once. Until then
+  /// the hero does not say what "Play now" would start, since it may turn out
+  /// to be "Continue match" instead.
+  bool _savedMatchChecked = false;
+
+  /// The remembered setup per mode; `null` until the first read settles.
+  LudoLastSetup? _lastSetup;
+  Future<void> _lastSetupLoad = Future<void>.value();
+  LudoLastSetupStore? _lastSetupStore;
+
+  /// A local start (Play now, a mode tile or a resume) is under way: further
+  /// taps are ignored so a double tap can never launch two matches.
+  bool _localStartBusy = false;
   LudoProfileSettings? _loadedProfile;
   LudoOnlineClient? _loadedOnlineClient;
 
@@ -822,8 +893,9 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     if (widget.resumableMatch == null) {
-      _loadSavedMatch();
+      unawaited(_loadSavedMatch());
     }
+    _lastSetupLoad = _loadLastSetup();
     if (widget.profile == null) {
       _loadProfile();
     }
@@ -1167,13 +1239,114 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
   LudoProfileSettings? get _profile => widget.profile ?? _loadedProfile;
 
   Future<void> _loadSavedMatch() async {
-    final save = widget.localSave ?? await LudoLocalSave.production();
+    final save =
+        _resolvedSave ?? widget.localSave ?? await LudoLocalSave.production();
     final loaded = await save.load();
     if (!mounted) return;
     setState(() {
       _resolvedSave = save;
       _loadedMatch = loaded;
+      _savedMatchChecked = true;
     });
+  }
+
+  Future<LudoLastSetupStore> _resolveLastSetupStore() async =>
+      _lastSetupStore ??=
+          widget.lastSetupStore ?? await LudoLastSetupStore.production();
+
+  Future<void> _loadLastSetup() async {
+    final store = await _resolveLastSetupStore();
+    final loaded = await store.load();
+    if (!mounted) return;
+    // A start that landed while this read was in flight already holds the
+    // newer choice; keep it.
+    setState(() => _lastSetup ??= loaded);
+  }
+
+  /// Remembers [setup] as [mode]'s last-used choices (and, for a local mode,
+  /// as what "Play now" starts), in memory at once and on disk in the
+  /// background.
+  void _remember(LudoSetupMode mode, LudoModeSetup setup) {
+    final next = (_lastSetup ?? LudoLastSetup.defaults).withMode(mode, setup);
+    if (mounted) {
+      setState(() => _lastSetup = next);
+    } else {
+      _lastSetup = next;
+    }
+    unawaited(_resolveLastSetupStore().then((store) => store.save(next)));
+  }
+
+  void _rememberLocalConfig(LudoLocalMatchConfig config) {
+    final mode = config.isComputerMatch
+        ? LudoSetupMode.computer
+        : LudoSetupMode.passAndPlay;
+    _remember(mode, config.toModeSetup(previous: _lastSetup?.forMode(mode)));
+  }
+
+  void _setLocalStartBusy(bool busy) {
+    _localStartBusy = busy;
+    if (mounted) setState(() {});
+  }
+
+  /// Opens [mode]'s setup page on its remembered choices and starts whatever
+  /// the player confirms, through [startLudoLocalMatch].
+  Future<void> _openLocalSetup(LudoSetupMode mode) async {
+    if (_localStartBusy) return;
+    _setLocalStartBusy(true);
+    try {
+      await startLudoLocalMatch(
+        context,
+        isComputerMatch: mode == LudoSetupMode.computer,
+        telemetry: widget.telemetry,
+        diceSeed: widget.diceSeed,
+        walletState: _wallet,
+        gateway: _onlineClient?.gateway,
+        authController: _onlineClient?.authController,
+        initialSetup: _lastSetup?.forMode(mode),
+        onConfigChosen: _rememberLocalConfig,
+      );
+    } finally {
+      _setLocalStartBusy(false);
+      // The match just played may have left an unfinished save behind.
+      if (mounted && widget.resumableMatch == null) {
+        unawaited(_loadSavedMatch());
+      }
+    }
+  }
+
+  /// "Play now": starts the last local setup at once, through the same
+  /// launch path the setup page's Start uses. Never starts over a match that
+  /// can be resumed: the saved match is read afresh first, and if there is
+  /// one the hero turns into "Continue match" instead of discarding it.
+  Future<void> _playNow() async {
+    if (_localStartBusy) return;
+    _setLocalStartBusy(true);
+    try {
+      await _lastSetupLoad;
+      if (widget.resumableMatch == null) await _loadSavedMatch();
+      if (!mounted) return;
+      if (_summary != null) return;
+      final last = _lastSetup ?? LudoLastSetup.defaults;
+      final mode = last.lastLocalMode;
+      await launchLudoLocalMatch(
+        context,
+        config: LudoLocalMatchConfig.fromSetup(
+          last.forMode(mode),
+          isComputerMatch: mode == LudoSetupMode.computer,
+        ),
+        telemetry: widget.telemetry,
+        diceSeed: widget.diceSeed,
+        walletState: _wallet,
+        gateway: _onlineClient?.gateway,
+        authController: _onlineClient?.authController,
+      );
+    } finally {
+      _setLocalStartBusy(false);
+      // The match just played may have left an unfinished save behind.
+      if (mounted && widget.resumableMatch == null) {
+        unawaited(_loadSavedMatch());
+      }
+    }
   }
 
   /// The summary to show, if any: [widget.resumableMatch] when explicitly
@@ -1188,8 +1361,9 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
           ? LudoResumableMatchMode.computer
           : LudoResumableMatchMode.passAndPlay,
       description:
-          '${loaded.config.ruleset.id} - '
-          '${loaded.config.playerCount} players',
+          '${loaded.config.isComputerMatch ? 'vs Computer' : 'Pass N Play'}'
+          ' - ${loaded.config.ruleset.id == 'quick' ? 'Quick' : 'Classic'}'
+          ' - ${loaded.config.playerCount} players',
     );
   }
 
@@ -1214,33 +1388,113 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     );
   }
 
-  void _handleResume() {
+  Future<void> _handleResume() async {
     if (widget.onResume != null) {
       widget.onResume!();
       return;
     }
     final loaded = _loadedMatch;
     final save = _resolvedSave;
-    if (loaded == null || save == null) return;
-    final layoutScope = LudoSettingsScope.read(context);
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => GameBoardScreen(
-          config: loaded.config,
-          seatIdentities: loaded.seatIdentities,
-          soundSettings: layoutScope?.soundSettings ?? LudoSoundSettings(),
-          reducedMotion: layoutScope?.reducedMotion,
-          boardLayout: layoutScope?.boardLayout,
-          settingsStore: layoutScope?.store,
-          initialState: loaded.state,
-          localSave: save,
-          telemetry: widget.telemetry,
-          walletState: _wallet,
-          gateway: _onlineClient?.gateway,
-          authController: _onlineClient?.authController,
+    if (loaded == null || save == null || _localStartBusy) return;
+    _setLocalStartBusy(true);
+    try {
+      final layoutScope = LudoSettingsScope.read(context);
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => GameBoardScreen(
+            config: loaded.config,
+            seatIdentities: loaded.seatIdentities,
+            soundSettings: layoutScope?.soundSettings ?? LudoSoundSettings(),
+            reducedMotion: layoutScope?.reducedMotion,
+            boardLayout: layoutScope?.boardLayout,
+            settingsStore: layoutScope?.store,
+            initialState: loaded.state,
+            localSave: save,
+            telemetry: widget.telemetry,
+            walletState: _wallet,
+            gateway: _onlineClient?.gateway,
+            authController: _onlineClient?.authController,
+          ),
         ),
+      );
+    } finally {
+      _setLocalStartBusy(false);
+      // Finished, the match cleared its save; quit, it left one behind.
+      if (mounted) unawaited(_loadSavedMatch());
+    }
+  }
+
+  /// The hero card (and, when a second match is waiting, its smaller
+  /// resume card) above the mode tiles, with the gap that follows.
+  ///
+  /// Priority: an online match still under way (its seat times out and may
+  /// forfeit a stake) comes first, then an unfinished local match, else
+  /// "Play now" with the last local setup. Whatever can be resumed turns the
+  /// hero into "Continue match"; "Play now" never starts over it.
+  List<Widget> _heroSection(LudoResumableMatchSummary? summary) {
+    final online = _activeOnlineMatch;
+    const gap = SizedBox(height: LudoThemeTokens.spaceMd);
+    if (online != null) {
+      return [
+        _OnlineContinueHero(
+          match: online,
+          busy: _resumingOnlineMatch,
+          onTap: _resumeOnlineMatch,
+          showCoinTable: _wallet?.coinTablesEnabled ?? false,
+        ),
+        gap,
+        if (summary != null) ...[
+          _ResumeCard(
+            summary: summary,
+            onTap: () => unawaited(_handleResume()),
+          ),
+          gap,
+        ],
+      ];
+    }
+    if (summary != null) {
+      final modeLabel = switch (summary.mode) {
+        LudoResumableMatchMode.computer => 'Computer match',
+        LudoResumableMatchMode.passAndPlay => 'Pass N Play match',
+      };
+      return [
+        LudoPlayNowHero(
+          title: 'Continue match',
+          caption: summary.description,
+          semanticLabel: 'Continue $modeLabel: ${summary.description}',
+          icon: Icons.play_circle_outline,
+          buttonKey: const Key('lobby-continue-button'),
+          busy: _localStartBusy,
+          onPressed: () => unawaited(_handleResume()),
+        ),
+        gap,
+      ];
+    }
+    final last = _lastSetup;
+    final mode = last?.lastLocalMode ?? LudoSetupMode.computer;
+    return [
+      LudoPlayNowHero(
+        title: 'Play now',
+        caption:
+            last == null ||
+                !(_savedMatchChecked || widget.resumableMatch != null)
+            ? null
+            : ludoPlayNowCaption(mode, last.forMode(mode)),
+        busy: _localStartBusy,
+        onPressed: () => unawaited(_playNow()),
+        onChange: () {
+          final override = mode == LudoSetupMode.computer
+              ? widget.onPlayComputer
+              : widget.onPlayPassAndPlay;
+          if (override != null) {
+            override();
+          } else {
+            unawaited(_openLocalSetup(mode));
+          }
+        },
       ),
-    );
+      gap,
+    ];
   }
 
   @override
@@ -1333,19 +1587,7 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
                       ),
                 ),
                 const SizedBox(height: LudoThemeTokens.spaceMd),
-                if (_activeOnlineMatch case final active?) ...[
-                  _OnlineResumeCard(
-                    match: active,
-                    busy: _resumingOnlineMatch,
-                    onTap: _resumeOnlineMatch,
-                    showCoinTable: _wallet?.coinTablesEnabled ?? false,
-                  ),
-                  const SizedBox(height: 16),
-                ],
-                if (summary != null) ...[
-                  _ResumeCard(summary: summary, onTap: _handleResume),
-                  const SizedBox(height: 16),
-                ],
+                ..._heroSection(summary),
                 // The four mode tiles fill all remaining vertical
                 // space down to the bottom of the viewport (rather
                 // than sizing themselves to a fixed aspect ratio and
@@ -1367,16 +1609,8 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
                                 enabled: true,
                                 onTap:
                                     widget.onPlayComputer ??
-                                    () => startLudoLocalMatch(
-                                      context,
-                                      isComputerMatch: true,
-                                      telemetry: widget.telemetry,
-                                      diceSeed: widget.diceSeed,
-                                      walletState: _wallet,
-                                      gateway: _onlineClient?.gateway,
-                                      authController:
-                                          _onlineClient?.authController,
-                                    ),
+                                    () =>
+                                        _openLocalSetup(LudoSetupMode.computer),
                               ),
                             ),
                             const SizedBox(width: 12),
@@ -1388,15 +1622,8 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
                                 enabled: true,
                                 onTap:
                                     widget.onPlayPassAndPlay ??
-                                    () => startLudoLocalMatch(
-                                      context,
-                                      isComputerMatch: false,
-                                      telemetry: widget.telemetry,
-                                      diceSeed: widget.diceSeed,
-                                      walletState: _wallet,
-                                      gateway: _onlineClient?.gateway,
-                                      authController:
-                                          _onlineClient?.authController,
+                                    () => _openLocalSetup(
+                                      LudoSetupMode.passAndPlay,
                                     ),
                               ),
                             ),
@@ -1450,6 +1677,21 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
                                                   onlineClient: _onlineClient!,
                                                   telemetry: widget.telemetry,
                                                   walletState: _wallet,
+                                                  initialSetup:
+                                                      _lastSetup?.online,
+                                                  onSetupChosen: (choice) =>
+                                                      _remember(
+                                                        LudoSetupMode.online,
+                                                        LudoModeSetup(
+                                                          ruleset:
+                                                              LudoRuleset
+                                                                  .byId[choice
+                                                                  .mode
+                                                                  .toWire()]!,
+                                                          playerCount:
+                                                              choice.seatTarget,
+                                                        ),
+                                                      ),
                                                 ),
                                           ))
                                     : null,
@@ -1755,10 +1997,11 @@ class _ResumeCard extends StatelessWidget {
   }
 }
 
-/// "Resume match" banner for an online match still under way on the server
-/// (see `_HomeLobbyScreenState._activeOnlineMatch`).
-class _OnlineResumeCard extends StatelessWidget {
-  const _OnlineResumeCard({
+/// The hero for an online match still under way on the server (see
+/// `_HomeLobbyScreenState._activeOnlineMatch`): "Continue match", through the
+/// same resume logic the old "Resume match" banner used.
+class _OnlineContinueHero extends StatelessWidget {
+  const _OnlineContinueHero({
     required this.match,
     required this.busy,
     required this.onTap,
@@ -1783,59 +2026,23 @@ class _OnlineResumeCard extends StatelessWidget {
     };
     final turn = match.yourTurn ? 'Your turn!' : 'Match in progress';
     final description = [
+      'Online',
       mode,
       '${match.seatCount} players',
       ?table,
       turn,
     ].join(' - ');
     return Semantics(
+      container: true,
       identifier: ludoAutomationIdentifier(ludoResumeMatchId),
-      button: true,
-      enabled: !busy,
-      label: 'Resume online match: $description',
-      excludeSemantics: true,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: _minTapTarget),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(LudoThemeTokens.radiusMd),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              key: const Key('lobby-online-resume'),
-              onTap: busy ? null : onTap,
-              child: LudoPanel(
-                child: Row(
-                  children: [
-                    busy
-                        ? const SizedBox(
-                            width: 32,
-                            height: 32,
-                            child: CircularProgressIndicator(strokeWidth: 3),
-                          )
-                        : const Icon(
-                            Icons.wifi_tethering,
-                            size: 32,
-                            color: LudoThemeTokens.gold,
-                          ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Resume match',
-                            style: LudoTextStyles.bodyStrong,
-                          ),
-                          Text(description, style: LudoTextStyles.caption),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+      child: LudoPlayNowHero(
+        title: 'Continue match',
+        caption: description,
+        semanticLabel: 'Continue online match: $description',
+        icon: Icons.wifi_tethering,
+        buttonKey: const Key('lobby-online-resume'),
+        busy: busy,
+        onPressed: onTap,
       ),
     );
   }
@@ -1902,63 +2109,85 @@ class _LobbyCard extends StatelessWidget {
                   padding: const EdgeInsets.all(12),
                   child: LayoutBuilder(
                     builder: (context, panelConstraints) {
-                      // The art sizes off this panel's *own* available
-                      // width (read here, outside the `FittedBox` below —
-                      // `FittedBox` hands its child unbounded constraints
-                      // so it can measure a natural size to then scale,
-                      // which would make a `LayoutBuilder` nested inside
-                      // it read as unbounded too), not a fixed pixel
-                      // size: the approved tile mockup (`mockup-a.png`)
-                      // shows each hero object filling roughly half the
-                      // card's width, a world away from a small corner
-                      // glyph — matching that scale here (rather than the
-                      // previous fixed 40x40, a leftover from the
-                      // pre-art code-drawn-glyph-only layout) is what
-                      // this task's device visual-QA pass calls out as a
-                      // fidelity gap against the approved art.
-                      final artSize = panelConstraints.hasBoundedWidth
-                          ? panelConstraints.maxWidth * 0.55
+                      // Compact tile: a fixed-size art box over a one-line
+                      // title and a two-line subtitle box, centred as one
+                      // block, so the titles of the tiles in a row share a
+                      // baseline whatever their subtitles say. The art
+                      // takes whatever height the text leaves (up to about
+                      // half the tile's width), so the tiles shrink with
+                      // the viewport instead of leaving empty bands.
+                      final scaler = MediaQuery.textScalerOf(context);
+                      final titleHeight = scaler.scale(20) * 1.2;
+                      final subtitleHeight = scaler.scale(12) * 1.3 * 2;
+                      // Room kept clear for the "Coming soon" pill.
+                      final badgeRoom = enabled ? 0.0 : 30.0;
+                      const gaps = 8.0 + 4.0;
+                      final width = panelConstraints.hasBoundedWidth
+                          ? panelConstraints.maxWidth
+                          : 140.0;
+                      final heightForArt = panelConstraints.hasBoundedHeight
+                          ? panelConstraints.maxHeight -
+                                titleHeight -
+                                subtitleHeight -
+                                gaps -
+                                badgeRoom
                           : 88.0;
+                      final artSize = heightForArt.clamp(
+                        36.0,
+                        (width * 0.7).clamp(36.0, 132.0),
+                      );
                       return Stack(
-                        alignment: Alignment.center,
+                        alignment: Alignment.topCenter,
                         children: [
-                          // Task 12h's larger lobby header logo takes
-                          // more of the column's vertical space above
-                          // these tiles, leaving less room here on a
-                          // short viewport (or whenever the
-                          // resume-in-progress card is also showing)
-                          // than this content's natural size wants.
-                          // `FittedBox` scales the icon+title+subtitle
-                          // stack down together to fit rather than
-                          // overflowing, while still rendering at full
-                          // natural size whenever there's room (the
-                          // common case).
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                LudoArtSlot(
-                                  slot: glyph.manifestSlot,
-                                  fallbackPainter: (canvas, rect) =>
-                                      _LobbyGlyphPainter(glyph)
-                                          .paint(canvas, rect.size),
-                                  size: Size.square(artSize),
+                          // `FittedBox` only ever scales this stack down (a
+                          // very short viewport, or a large text scale)
+                          // rather than overflowing; the `SizedBox` pins its
+                          // width so texts wrap inside the tile instead of
+                          // measuring unbounded and shrinking sideways.
+                          Positioned.fill(
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              alignment: Alignment.center,
+                              child: SizedBox(
+                                width: width,
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SizedBox(height: badgeRoom),
+                                    LudoArtSlot(
+                                      slot: glyph.manifestSlot,
+                                      fallbackPainter: (canvas, rect) =>
+                                          _LobbyGlyphPainter(glyph)
+                                              .paint(canvas, rect.size),
+                                      size: Size.square(artSize),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    SizedBox(
+                                      width: width,
+                                      child: FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        child: Text(
+                                          title,
+                                          maxLines: 1,
+                                          textAlign: TextAlign.center,
+                                          style: LudoTextStyles.displaySmall,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    SizedBox(
+                                      height: subtitleHeight,
+                                      child: Text(
+                                        subtitle,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        textAlign: TextAlign.center,
+                                        style: LudoTextStyles.caption,
+                                      ),
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(height: 8),
-                                Text(
-                                  title,
-                                  textAlign: TextAlign.center,
-                                  style: LudoTextStyles.displaySmall,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  subtitle,
-                                  textAlign: TextAlign.center,
-                                  style: LudoTextStyles.caption,
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                           if (!enabled)
