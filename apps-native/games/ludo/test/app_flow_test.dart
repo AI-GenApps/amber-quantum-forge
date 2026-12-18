@@ -26,6 +26,7 @@ import 'package:ludo/src/screens/onboarding_welcome_screen.dart';
 import 'package:ludo/src/screens/results_screen.dart';
 import 'package:ludo/src/state/ludo_profile_settings.dart';
 import 'package:ludo/src/state/reduced_motion_setting.dart';
+import 'package:ludo/src/theme/ludo_theme.dart';
 import 'package:ludo/src/widgets/dice_zone.dart';
 import 'package:platform_core/platform_core.dart';
 
@@ -237,6 +238,27 @@ void main() {
       expect(find.byType(HomeLobbyScreen), findsOneWidget);
 
       await _startAndFinishVsComputerMatch(tester);
+
+      // The match above ran on the real clock, so its "Match time" varies from
+      // run to run: show the same result with a fixed time for the image.
+      final played = tester.widget<ResultsScreen>(find.byType(ResultsScreen));
+      expect(played.matchDuration, isNotNull);
+      await tester.pumpWidget(
+        MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: buildLudoTheme(),
+          home: ResultsScreen(
+            state: played.state,
+            config: played.config,
+            seatIdentities: played.seatIdentities,
+            soundSettings: played.soundSettings,
+            reducedMotion: played.reducedMotion,
+            localSeat: played.localSeat,
+            matchDuration: const Duration(seconds: 2),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
 
       await expectLater(
         find.byType(ResultsScreen),
