@@ -92,7 +92,7 @@ next task.
 | 27 | Release owner | Crash reporting, perf/size budgets, privacy policy + data safety + store listing drafts | [x] |
 | 28 | Docs owner | Architecture doc, handoff, release checklist | [x] |
 | 29 | Release owner (human) | Physical-device acceptance, Firebase console provisioning, privacy/data-safety/store-listing execution | [ ] |
-| 30 | Client/release owner | Firebase Analytics, ad and IAP revenue events, Play Install Referrer cohorts, Meta App Events, consent and policy updates for the paid UA test | [ ] |
+| 30 | Client/release owner | Firebase Analytics, ad and IAP revenue events, Play Install Referrer cohorts, Meta App Events, consent and policy updates for the paid UA test | [~] |
 
 ## Frozen layout (target)
 

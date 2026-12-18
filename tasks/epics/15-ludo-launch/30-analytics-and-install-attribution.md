@@ -1,7 +1,7 @@
 ---
 epic: 15-ludo-launch
 task: 30-analytics-and-install-attribution
-status: pending
+status: in-progress
 commit_scope: ludo
 depends_on: [15-ludo-launch/26g-inventory-and-store-ui, 15-ludo-launch/26h-rewarded-ads-and-daily-rewards, 15-ludo-launch/27-release-hardening]
 estimate: L
@@ -199,45 +199,46 @@ Verified 2026-12-17 against the tree:
 
 ## Implementation Checklist
 
-- [ ] Add `firebase_analytics` (the release compatible with
+- [x] Add `firebase_analytics` (the release compatible with
   `firebase_core ^3.6.0`, resolve with `flutter pub add` and commit the lockfile
   change), the Play Install Referrer package and the Meta App Events package to
   `apps-native/games/ludo/pubspec.yaml`; run `flutter pub get` and fix any
   resolution conflict with the existing Firebase 3.x line without bumping
   Firebase major versions.
-- [ ] Create `lib/src/telemetry/ludo_analytics.dart`: `LudoAnalytics`,
+- [x] Create `lib/src/telemetry/ludo_analytics.dart`: `LudoAnalytics`,
   `FirebaseLudoAnalytics`, `NullLudoAnalytics`, a `createLudoAnalytics` factory
   keyed on Firebase init success, and `LudoAnalyticsTelemetrySink` that forwards
   `TelemetryEvent`s (event name plus sanitized fields) to the service.
-- [ ] Extend `platform_core`'s `sanitizeFields` allow-list additively for the
+- [x] Extend `platform_core`'s `sanitizeFields` allow-list additively for the
   new field keys (`mode`, `result`, `duration_seconds`, `is_first_session`,
   `step`, `placement`, `product_id`, `value`, `currency`, ...) or document why
   Ludo's sink bypasses it; add a `platform_core` test, and run the other five
   games' tests since the package is shared.
-- [ ] Wire the sink into `LudoTelemetry`'s production construction in
+- [x] Wire the sink into `LudoTelemetry`'s production construction in
   `lib/src/app.dart` and the two other construction sites
   (`ludo_online_client.dart:108`, `ludo_preview_online.dart:110`) so release
   builds emit events and tests still default to `MemoryTelemetrySink`.
-- [ ] Add the new `LudoTelemetry` methods (`sessionStarted`,
+- [x] Add the new `LudoTelemetry` methods (`sessionStarted`,
   `tutorialStepCompleted`, `firstSessionStep`, `rewardedAd*`, `purchase*`) and
   call them from the existing seams: app start, onboarding / tutorial, match
   start and finish, `LudoAdsService`, `LudoPurchasesGateway` callers. Do not
   put analytics calls inside widgets' build methods.
-- [ ] Add `ludo_install_referrer.dart` with the pure `parseInstallReferrer`, a
+- [x] Add `ludo_install_referrer.dart` with the pure `parseInstallReferrer`, a
   `LudoInstallReferrerReader` seam over the plugin and a once-only
   `applyInstallAttribution` that sets `install_source`, `install_campaign`,
   `install_content` user properties (values truncated to 36).
-- [ ] Add `onPaidEvent` handling in `ludo_google_ads_sdk.dart` and forward to
-  `LudoAnalytics` as the `ad_impression` event with value, currency, platform,
-  source, format and unit name.
+- [x] Add `onPaidEvent` handling in `ludo_google_ads_sdk.dart` and forward to
+  `LudoAnalytics` as the custom `ludo_ad_revenue` event (not `ad_impression`,
+  which Firebase logs itself once AdMob is linked) with value, currency,
+  platform, source, format and unit name.
 - [ ] Log the IAP revenue event per design decision 4; run the DebugView check
   (owner/device step) and record in this file whether Firebase's automatic
   `in_app_purchase` fired and which single revenue event the code keeps.
-- [ ] Add `ludo_meta_events.dart` (`LudoMetaEvents`, real and null
+- [x] Add `ludo_meta_events.dart` (`LudoMetaEvents`, real and null
   implementations), the manifest placeholders and Gradle plumbing for
   `LUDO_META_APP_ID` / `LUDO_META_CLIENT_TOKEN`, and the mirrored events. With
   either value unset the SDK is never initialized.
-- [ ] Add consent wiring: manifest default consent entries, `setConsent` and the
+- [x] Add consent wiring: manifest default consent entries, `setConsent` and the
   Meta enable switch driven by the existing `LudoConsentOutcome`; initialize
   analytics collection only after Firebase init, and respect a debug-build
   switch so developer runs do not pollute production data (debug builds use
@@ -262,9 +263,161 @@ Verified 2026-12-17 against the tree:
   user properties, how to read D1 by install cohort and per-user revenue, and the
   Firebase and Meta owner setup; link it from the paid-ua-test skill's gate 2
   note only if that skill is edited by the owner in a separate change.
-- [ ] Record the decision (and the double-count outcome) in
+- [x] Record the decision (and the double-count outcome) in
   `.agents/games/ludo-vortex/decisions-log.md` in the same commit.
-- [ ] Tests (listed under Files Touched), `flutter analyze`, `flutter test`.
+- [x] Tests (listed under Files Touched), `flutter analyze`, `flutter test`.
+
+### Implementation notes (app-code half, 2026-12-18; review fixes 2026-12-19)
+
+Status: the app code, tests and manifest are done; **everything that needs a
+device, a Firebase project, a Meta app or a Play license tester is still open**
+(the IAP checklist item above is deliberately left unticked; CI, docs and
+policy items belong to the other half of this task).
+
+Done and verified without a device: `flutter analyze` clean; `flutter test` in
+`apps-native/games/ludo` 1266 passed, 14 skipped; `platform_core` 25 passed;
+`bun test scripts/games` 220 passed; the other games and rules packages pass
+(merge_relay 480, meme_court 10, pocket_biome 13, sixty_second_heist 13,
+snapquest 25, biome_rules 5, heist_rules 10, ludo_rules 65, merge_rules 45);
+`flutter build apk --debug` builds with no `google-services.json`, with or
+without Meta ids.
+
+Merged manifests (debug APK, and the production release main manifest from
+`processReleaseMainManifest`): `AD_ID` (`com.google.android.gms.permission.AD_ID`)
+declared once; no `FacebookInitProvider` (removed with `tools:node="remove"`,
+so the Meta SDK cannot start at process launch); no
+`ACCESS_ADSERVICES_CUSTOM_AUDIENCE` (removed: Ludo is 13+ and builds no custom
+audiences); Facebook meta-data present but empty without ids (`fb`, empty
+token) with AutoInit / AutoLogAppEvents / AdvertiserIDCollection /
+AutoLogMetaData all false; Firebase `firebase_analytics_collection_enabled` and
+the three `google_analytics_default_*` consent keys false; no location,
+contacts or storage permission. With dummy ids the debug manifest carried
+`fb<id>` and the client token. The Meta SDK is pinned: `facebook-core` is
+`strictly 19.1.0` in `android/app/build.gradle.kts` (the plugin asks for
+`[19.0,20.0)`); bump it deliberately together with a manifest re-check.
+
+Consent (the gate). UMP's `canRequestAds()` is also true after the player
+completed the form and REFUSED (status `obtained`), so it is used for ad
+requests only. The analytics gate (`LudoAdConsentGate`) is driven by the raw
+UMP status (`LudoUmpStatus`, read through `LudoRewardedAdSdk.umpStatus()` after
+each consent check) and opens ONLY for `notRequired`. For `obtained`,
+`required`, `unknown` or an unreadable status it stays closed, and a later
+status that is no longer `notRequired` closes it again (Firebase ad consent
+denied, Meta auto-logging and advertiser-ID collection off). No TCF string is
+parsed. Consequence: where consent is not required (India) Firebase ad consent,
+Meta and the referrer read start about a second after first launch, if ads are
+configured. In the EEA/UK, and for anyone who ever sees the form, the ad
+signals never start (a player who accepted personalised ads is treated the same
+as one who refused, until TCF parsing exists). Firebase analytics events
+themselves (`analytics_storage`) are unaffected.
+
+Deviations and decisions (recorded in `decisions-log.md`):
+
+- **Sink wiring.** Production `main` sets `LudoTelemetry.defaultSinkFactory`
+  instead of editing `app.dart`, `ludo_online_client.dart` and
+  `ludo_preview_online.dart`; tests still default to `MemoryTelemetrySink`.
+- **Allow-list.** `platform_core` gained `currency`, `is_first_session`,
+  `placement`, `product_id`, `result`, `step`, `value` only. The legacy
+  `action` / `rule_version` / `score` / `ticks` fields are renamed to
+  `mode` / `setting` / `ruleset` / `seat_count` / `seat_target` /
+  `duration_seconds` / `search_seconds` inside the Ludo sink, with its own
+  registry that drops any unregistered event or key.
+- **`ludo_bot_fill_triggered`** has no client emitter (the server records
+  `bot_filled`), so it is not in the client registry.
+- **`ludo_match_finished` result `abandoned`** is emitted once when the player
+  confirms Quit on a live online match (`_quitOnlineMatch`, server-side
+  forfeit); the later server-side `finished` view does not count again. A
+  local match (vs Computer / Pass N Play) is saved after every move and offered
+  as "Resume match", so its Quit is NOT an abandonment and records nothing.
+- **Ad revenue event** is the custom `ludo_ad_revenue` (never `ad_impression`,
+  which Firebase logs by itself once AdMob is linked, so a manual one would
+  double count). `google_mobile_ads` 9.1.0 documents `onPaidEvent` as available
+  to allowlisted accounts only, so it may never fire until AdMob enables it.
+- **`ludo_rewarded_ad_shown`** fires from the SDK's
+  `onAdShowedFullScreenContent`, not before `show()`.
+- **Ordering.** Startup awaits `setCollectionEnabled` and the initial
+  `setConsent` (each capped at 5 s, fire-and-forget from `main`, so startup is
+  never delayed) before replaying the buffered events; later consent changes
+  run strictly in order per consumer (Firebase, Meta).
+- **Quit is not a finish.** An `abandoned` match is neither mirrored to Meta as
+  `match_completed` nor counted as the first-session `match_finished` step, so
+  a later real finish still counts.
+- **A stuck native consent call** (Firebase `setConsent`, Meta start) times out
+  after 10 s for the purposes of later changes: a later denial is sent at once,
+  and when the late call completes the newest wish is sent again, so a late
+  allow can never win over a newer deny. Meta's start re-checks the newest wish
+  before every enabling step. The analytics-only UMP status read is never awaited
+  by the ad flow.
+- **Referrer.** Only `utm_source`, `utm_campaign` and `utm_content` are stored
+  (values cut to 36 characters). A value that is Meta's encrypted JSON payload,
+  a click identifier (gclid, fbclid, gbraid, wbraid, ...) or a long random token
+  is stored as the literal `opaque` (the JSON rule needs `{` or `[{` / `["`, so
+  `[IN] Ludo App Installs Dec` stays readable; the random-token rule exempts
+  names made of three or more `_`/`-`/space separated words, and hex strings,
+  UUIDs and double-encoded payloads are caught); with no utm key nothing is
+  stored; there is no raw-referrer fallback. The read happens only after the gate opens.
+- **Consent signals.** `ad_storage` and `ad_user_data` are granted only while
+  the gate is open; `ad_personalization` is never granted; `analytics_storage`
+  stays on. UMP `notRequired` is the proxy for Meta consent although Meta is not
+  a UMP vendor.
+- **Packages.** `firebase_analytics ^11.6.0` (same Firebase BoM as the other
+  firebase plugins, no major bump), `play_install_referrer ^0.6.0` (compileSdk
+  36, minSdk 16; preferred over `android_play_install_referrer` 0.4.0, last
+  released 2024), `facebook_app_events ^0.35.0` (native `facebook-core`
+  19.1.0). The shared `apps-native/games/pubspec.lock` changed additively.
+- **Permissions.** `BIND_GET_INSTALL_REFERRER_SERVICE` comes from the
+  measurement and install-referrer libraries; the other ad-services permissions
+  and `AD_ID` were already merged from Google Mobile Ads.
+- **First session.** The first-session flag reads true once for an install
+  updated from a pre-task-30 build, because no state file exists yet.
+- **iOS.** `Info.plist` gained Firebase-collection-off, default-consent-denied
+  and `FacebookAutoInit/AutoLogAppEvents/AdvertiserIDCollection/AutoLogMetaData`
+  false keys, because the `facebook_app_events` iOS plugin initializes the SDK
+  at plugin registration and throws in debug without an app id. They must stay:
+  `test/telemetry/ludo_platform_config_test.dart` fails if they change. Dart
+  never starts Firebase Analytics or Meta on iOS. `ios/Podfile.lock` was
+  refreshed with `pod install --no-repo-update` (85 added lines: Facebook SDK
+  19.0.0 pods, Firebase Analytics 11.15.0 pods and their dependencies; no
+  existing pod changed); the Xcode project edits that CocoaPods integration
+  made were reverted. The iOS app was not built or run.
+- **CLI.** `games:build` and `games:run` forward `LUDO_ANALYTICS_DEBUG`,
+  `LUDO_FIREBASE_LOG_PURCHASE` and `LUDO_META_LOG_PURCHASE` (Ludo only, only
+  when set, only `true` / `false`), and both redact secret dart-defines from a
+  failure.
+
+Follow-up (out of scope): Meta's install referrer carries encrypted campaign
+data that needs server-side decryption (Meta's Install Referrer decryption
+key), so Firebase can only separate Meta installs from other installs, not
+campaigns or creatives. Creative-level cohorts need a server-side step or the
+Meta Ads reporting export.
+
+### Revenue double counting (design decision 4): UNVERIFIED
+
+Not verified on a device. Chosen default, the one least likely to double count:
+
+- Firebase: the code logs only the custom `ludo_purchase_completed` (with
+  `value` and `currency`) and does **not** log the standard `purchase` event.
+  If the license-tester DebugView check shows that Firebase's automatic
+  `in_app_purchase` does not fire, build with
+  `--dart-define=LUDO_FIREBASE_LOG_PURCHASE=true` to log exactly one `purchase`.
+- Meta: the Android SDK logs purchases implicitly and has no client switch
+  (only the server-side "log in-app events automatically" setting in the Meta
+  dashboard, and `AutoLogAppEventsEnabled`, which would also disable
+  activation). The explicit mirror is therefore **off** by default
+  (`--dart-define=LUDO_META_LOG_PURCHASE=true` turns it on). Check Events
+  Manager test events with one purchase, then enable the mirror only if no
+  `fb_mobile_purchase` arrived.
+- Exactly one purchase code path exists (`LudoIapState.buy` on success); cancel,
+  restore and the sync retry log nothing extra. This is covered by tests.
+- Ad revenue is the separate custom `ludo_ad_revenue`, so it never collides with
+  Firebase's automatic `ad_impression`.
+
+Still needs a device or an owner (not done here): DebugView check of
+`first_open`, `ludo_session_started`, match events and `ludo_ad_revenue`;
+referrer user properties after a referrer install (what a real Meta install
+produces); `first_open` behaviour when collection is enabled late; one
+license-tester purchase in Firebase and Meta; Meta test events for install
+and `match_completed`; a release build with Meta ids unset on a device.
 
 ## Files Touched (expected)
 
@@ -307,15 +460,19 @@ Verified 2026-12-17 against the tree:
   implementation never propagates an exception to the caller.
 - A debug build on a physical device with the debug switch on shows
   `first_open`, `ludo_session_started`, `ludo_match_started`,
-  `ludo_match_finished` and a rewarded-ad `ad_impression` event with `value`,
-  `currency` and `ad_platform` in Firebase DebugView.
+  `ludo_match_finished` and a rewarded-ad `ludo_ad_revenue` event with `value`,
+  `currency` and `ad_platform` in Firebase DebugView (AdMob's own
+  `ad_impression` may also appear once AdMob is linked; the two are never
+  added).
 - The install referrer user properties `install_source`, `install_campaign` and
   `install_content` appear in DebugView after a test install that carries a
-  referrer (for example `adb shell am broadcast -a
-  com.android.vending.INSTALL_REFERRER` with a `utm_*` string, or a Play
-  internal-test link with `&referrer=`), and `parseInstallReferrer` has unit
+  referrer, installed from a Play internal-test link with `&referrer=` (an
+  `adb` install-referrer broadcast does not reach the Play Install Referrer
+  service, so it is not a valid test), and `parseInstallReferrer` has unit
   tests for: normal utm string, URL-encoded values, missing keys, empty string,
-  oversized values (truncated to 36) and Meta-style opaque content.
+  oversized values (truncated to 36), Meta-style encrypted content and click
+  ids (stored as `opaque`), readable names with brackets, words and dates
+  (kept), and no raw-referrer fallback.
 - One license-tester purchase produces exactly one revenue event in Firebase
   and exactly one purchase event in Meta test events; the chosen approach and
   the observed behavior are recorded in this task file.

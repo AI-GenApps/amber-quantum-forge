@@ -1,7 +1,20 @@
 ---
 title: Ludo Vortex privacy policy
-description: Final privacy policy text for Ludo Vortex, hosted at /ludo/privacy, covering accounts, purchases, advertising ID, crash logs and account deletion.
+description: Final privacy policy text for Ludo Vortex, hosted at /ludo/privacy, covering accounts, purchases, advertising ID, crash logs, analytics, install source, the Meta SDK and account deletion.
 ---
+
+<Warning>
+**Pending owner approval (task 30).** The analytics, install source, ad and
+purchase event, Meta SDK and consent wording below (and in the two mirror
+copies) is new and has not been approved by the owner. `apps/web` deploys from
+`main`, so merging `apps/web/app/ludo/privacy/page.tsx` publishes it at
+`/ludo/privacy` immediately. The page and the `docs-public` mirror are therefore
+held back for a separate PR that waits for owner approval; the three copies in
+the worktree must stay identical. The mirrors carry no "pending" marker, by
+design. The "Last updated" date was NOT changed (still 17 December 2026): set it
+to the approval date when the owner approves, in all three copies. The hosted
+policy must be live **before** a build with these SDKs reaches players.
+</Warning>
 
 **Hosted 2026-12-14.** The published copy is
 `https://mobile-games-backend.vercel.app/ludo/privacy`
@@ -32,6 +45,7 @@ Ludo Vortex (package name `app.w3dev.ludo`) is a Ludo board game for Android. It
 - The app signs you in as an anonymous guest. Saving your progress with a Google account is optional.
 - We keep your game progress and purchases on our servers so the game is fair and your progress survives reinstalling.
 - Optional rewarded video ads are served by Google AdMob, which uses your advertising ID.
+- The app uses Google Firebase Analytics to see how the game is used. In regions where Google's consent form is not required, it also uses Google advertising features, the Google Play install referrer and a Meta (Facebook) SDK to measure installs from Meta ads. Neither is given your name, email or account ID.
 - There is no chat or messaging between players. Online play exchanges moves only; other players see a name and avatar for each seat. Online matches may include AI opponents when no other player is available.
 - You can delete your account in the app or by email. We do not sell your data.
 
@@ -49,6 +63,14 @@ Ludo Vortex (package name `app.w3dev.ludo`) is a Ludo board game for Android. It
 
 **Crash logs and diagnostics.** In released builds, if the app crashes or hits an unexpected error, Google Firebase Crashlytics, acting as our service provider, receives a crash report: the error and its stack trace, your device model and operating system version, the app version, how much memory and storage was free, and a random installation ID that Firebase creates for the app on your device. We do not attach your player ID, email or any other identifier of ours to these reports, and we use them only to find and fix bugs.
 
+**Product analytics.** The app uses Google Firebase Analytics. It records how the game is used: for example that a session started, that you finished onboarding or a tutorial step, that a match or an online room started or finished (with the game mode, the ruleset, the result and how long it lasted), that you opened the store, and which settings you change. Firebase also records its own standard events, such as the first time the app opens, and basic device and app information: device model, operating system and app version, language, and an approximate location derived from your IP address. This data is tied to a random app instance ID that Firebase creates on your device, not to your player ID, name or email. Where the consent step described below has turned on ad storage, Firebase Analytics also collects your device's advertising ID. We do not send your display name, email address, account ID or sign-in tokens to Firebase Analytics.
+
+**Install source.** Where Google's consent form is not required, the app reads the Google Play Install Referrer once, to learn which link or ad campaign led to the install. It stores only the source, campaign and content label of the install link as properties in Firebase Analytics, so we can tell which ads bring players who stay. If the link carries encrypted data or a click identifier, as Meta ads do, the app stores only the word opaque instead. Separately, Firebase Analytics itself also reads the install referrer for its own install measurement, and the Meta SDK sends the install referrer to Meta.
+
+**Ad and purchase events.** When a rewarded ad earns revenue, which AdMob reports even if you close the ad early, the app records the ad's value and currency, and the ad network, format and unit name, in Firebase Analytics. If AdMob is linked to our Firebase project, Firebase also records its own ad impression event. When you complete a purchase, the app records the product, its price and the currency; if a purchase fails (but not if you cancel it), it records the product and a short reason code. Your payment card and billing details are never part of these events. We can also pass a completed purchase to Meta, which is off unless we switch it on, and Meta may log purchases itself depending on settings in our Meta account.
+
+**Meta SDK.** The app contains the Meta (Facebook) SDK, which Meta provides so that we can measure app installs and events that come from Meta ads. The app starts it only where Google's consent form is not required in your region, and only in builds where ads are set up. Where the form is required, the SDK stays off whether you accept or refuse. Once started, Meta receives the app install and app launch events it logs automatically, purchase events if Meta's own automatic logging is on, the install referrer, and the events we choose to send: a match completed, the first tutorial completed and the first rewarded ad completed. Meta may also receive your device's advertising ID and other device identifiers, device and app information (model, operating system and app version) and your IP address. We do not send Meta your name, email address or account ID. Meta handles that data under its own privacy policy: https://www.facebook.com/privacy/policy/.
+
 **Standard server data.** Like any web service, our hosting provider keeps ordinary request logs (such as IP address, time and route) to run and protect the service. We do not use them to identify you.
 
 We do not collect your precise location, contacts, photos, files, microphone, camera or messages.
@@ -63,15 +85,15 @@ There is no chat, voice or free-text messaging between players. In a private roo
 
 ## How we use information
 
-To run and secure the game, match you with other players, keep your progress, grant and restore purchases and rewards, prevent cheating and abuse, show optional rewarded ads, find and fix crashes, and understand and improve how the app is used.
+To run and secure the game, match you with other players, keep your progress, grant and restore purchases and rewards, prevent cheating and abuse, show optional rewarded ads, find and fix crashes, measure how our ads perform, and understand and improve how the app is used.
 
 ## Who we share it with
 
-We use service providers that process data for us: Google (Firebase Authentication, Firestore, Crashlytics, and Google Play Billing), RevenueCat (purchase management), our hosting provider, Vercel, and our database provider, Neon (PostgreSQL hosting). Google AdMob receives advertising data as described above. We do not sell your personal information. We may disclose information if the law requires it or to protect the game and its players.
+We use service providers that process data for us: Google (Firebase Authentication, Firestore, Crashlytics, Firebase Analytics, and Google Play Billing), RevenueCat (purchase management), our hosting provider, Vercel, and our database provider, Neon (PostgreSQL hosting). Google AdMob receives advertising data as described above. Meta receives the app event and device data described above for its own measurement and advertising purposes. Google handles Firebase Analytics and AdMob data under https://policies.google.com/privacy. We do not sell your personal information. We may disclose information if the law requires it or to protect the game and its players.
 
 ## Consent for ads
 
-Where the law requires it (for example in the European Economic Area and the United Kingdom), the app shows Google's consent form before the first rewarded ad, and ads are only requested if consent allows it. Ads are optional: you can simply not watch them. You can reset or delete your advertising ID in your Android settings. The app has no screen to reopen the consent form yet; to change your choice, email proakxira@gmail.com or clear the app's data in Android settings (this also removes a guest login from the phone, so save your profile with Google first).
+Where the law requires it (for example in the European Economic Area and the United Kingdom), the app shows Google's consent form before the first rewarded ad, and ads are only requested if consent allows it. Ads are optional: you can simply not watch them. In those regions the app does not turn on Firebase's ad-related consent settings (ad storage and ad user data), does not start the Meta SDK and does not read the install referrer itself, whatever you answer: accepting or refusing the form makes no difference to these. In other regions, where the form is not required and the build has ads set up, the app turns on ad storage and ad user data in Firebase Analytics, starts the Meta SDK and reads the install referrer. The app never turns on ad personalization signals in Firebase Analytics. Anonymous product analytics in Firebase Analytics, described above, is not ad-related and does not depend on this step; the app has no switch to turn it off yet. You can reset or delete your advertising ID in your Android settings. The app has no screen to reopen the consent form yet; to change your choice, email proakxira@gmail.com or clear the app's data in Android settings (this also removes a guest login from the phone, so save your profile with Google first).
 
 ## Security
 
@@ -148,7 +170,36 @@ Akhilesh (developer name w3akhilesh), India · proakxira@gmail.com
 - Crashlytics sends nothing unless the build has a Firebase config and is not
   a debug build; with no config the app uses a no-op reporter. This is why the
   policy says "released builds".
-- Telemetry in the current build is not uploaded; the policy only describes
-  in-app actions recorded by the server.
+- Task 30 (pending owner approval): `LudoTelemetry` events are now uploaded to
+  Firebase Analytics through a sink; the policy says so in "Product analytics".
+  Facts it relies on (re-check against the final code, see
+  [`ludo-analytics.md`](ludo-analytics.md)):
+  - Anonymous Firebase app instance id only, `setUserId` never called, no
+    display name, email, Firebase UID or token in events or user properties.
+  - Ad-related Firebase consent (`ad_storage`, `ad_user_data`), the Meta SDK
+    and the app's referrer read start only where Google's consent check says
+    consent is not required, and only when ads are configured (otherwise the
+    check never runs). Where consent is required they stay off whether the
+    player accepts or refuses. `ad_personalization` is never granted.
+  - Firebase Analytics also collects the advertising ID once `ad_storage` is
+    granted. Firebase's own SDK reads the install referrer; the Meta SDK sends
+    it to Meta.
+  - Install source: only `utm_source`, `utm_campaign`, `utm_content`, stored as
+    user properties; encrypted Meta payloads and click identifiers become the
+    word `opaque`; no raw fallback.
+  - Ad revenue is the custom event `ludo_ad_revenue` (AdMob's paid event, also
+    when the ad is closed early); AdMob's Firebase link logs its own
+    `ad_impression`. Purchase events carry product id, value, currency;
+    `ludo_purchase_failed` has product id and reason and does not fire on
+    cancel. The explicit purchase mirror to Meta is off by default.
+  - The Meta SDK never starts when `LUDO_META_APP_ID` or
+    `LUDO_META_CLIENT_TOKEN` is missing.
+- No analytics opt-out exists, so the policy does not claim one. If an in-app
+  switch or the Settings "Privacy options" entry is built, update "Consent for
+  ads" and the Data safety Optional answers together.
+- Open owner check: Firebase Analytics event-data retention (a project setting
+  in the Firebase console) is not stated in the policy. If the owner wants a
+  retention sentence, read the configured value first and add it to all three
+  copies.
 - Age: 13 and older, not directed to children under 13 (matches the Play target
   audience 13-15, 16-17, 18+).

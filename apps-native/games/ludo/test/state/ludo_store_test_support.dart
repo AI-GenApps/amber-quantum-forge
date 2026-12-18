@@ -11,6 +11,7 @@ import 'package:ludo/src/state/ludo_equip_store.dart';
 import 'package:ludo/src/state/ludo_iap_state.dart';
 import 'package:ludo/src/state/ludo_inventory_state.dart';
 import 'package:ludo/src/state/ludo_wallet_state.dart';
+import 'package:ludo/src/telemetry/ludo_telemetry.dart';
 import 'package:platform_core/platform_core.dart';
 
 import '../net/ludo_test_support.dart';
@@ -272,6 +273,8 @@ final class StoreHarness {
     Map<String, List<LudoHttpResponse>> script = const {},
     FakePurchasesGateway? purchases,
     SaveStore? saveStore,
+    LudoTelemetry? telemetry,
+    void Function({required double value, required String currency})? onRevenue,
   }) {
     final transport = StoreScriptTransport({
       'POST api/auth/exchange': [
@@ -331,6 +334,8 @@ final class StoreHarness {
       authController: auth,
       walletState: wallet,
       inventoryState: inventory,
+      telemetry: telemetry,
+      onRevenue: onRevenue ?? ({required value, required currency}) {},
     );
     return StoreHarness._(
       transport: transport,

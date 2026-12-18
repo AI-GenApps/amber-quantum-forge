@@ -30,7 +30,9 @@ import 'package:ludo/src/screens/mode_setup_sheet.dart';
 import 'package:ludo/src/screens/pause_quit_dialog.dart';
 import 'package:ludo/src/state/ludo_sound_settings.dart';
 import 'package:ludo/src/state/reduced_motion_setting.dart';
-import 'package:ludo/src/telemetry/ludo_telemetry.dart' show LudoMatchVariant;
+import 'package:ludo/src/telemetry/ludo_telemetry.dart'
+    show LudoMatchVariant, LudoTelemetry;
+import 'package:platform_core/platform_core.dart' show MemoryTelemetrySink;
 import 'package:ludo/src/widgets/dice_zone.dart';
 import 'package:ludo/src/widgets/ludo_reconnecting_banner.dart';
 import 'package:ludo/src/widgets/ludo_rolling_die.dart';
@@ -286,6 +288,7 @@ Future<_Harness> _pumpBoard(
 Future<({_Harness harness, Future<void> popped})> _pumpPushedBoard(
   WidgetTester tester, {
   required Map<String, Object?> initial,
+  LudoTelemetry? telemetry,
 }) async {
   final transport = _ScriptedTransport();
   final source = _FakeSource();
@@ -322,6 +325,7 @@ Future<({_Harness harness, Future<void> popped})> _pumpPushedBoard(
         ),
         onlineMatch: session,
         onlineVariant: LudoMatchVariant.online,
+        telemetry: telemetry,
       ),
     ),
   );
@@ -1128,6 +1132,33 @@ void main() {
       await tester.pump(const Duration(seconds: 90));
       await _pump(tester);
     }
+
+    testWidgets('records ludo_match_finished (abandoned) exactly once, even '
+        'when the forfeited state arrives afterwards', (tester) async {
+      final sink = MemoryTelemetrySink();
+      final board = await _pumpPushedBoard(
+        tester,
+        initial: opening(),
+        telemetry: LudoTelemetry(sink: sink),
+      );
+      final reply = Completer<LudoHttpResponse>();
+      board.harness.transport.handler = (_) => reply.future;
+
+      await _tapQuit(tester);
+      board.harness.source.emit(_view(forfeited()));
+      await _pump(tester);
+      board.harness.source.emit(_view(forfeited()));
+      await _pump(tester);
+      reply.complete(_commandOk(forfeited()));
+      await _pump(tester, ms: 800);
+
+      final finished = sink.events
+          .where((e) => e.name == 'ludo_match_finished')
+          .toList();
+      expect(finished, hasLength(1));
+      expect(finished.single.fields['result'], 'abandoned');
+      await drainRetries(tester);
+    });
 
     testWidgets('the board stays until the server has the surrender, then '
         'pops to the lobby without showing results', (tester) async {

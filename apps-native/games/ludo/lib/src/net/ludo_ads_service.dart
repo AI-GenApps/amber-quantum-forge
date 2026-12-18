@@ -17,6 +17,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart' show debugPrint;
 
+import '../telemetry/ludo_telemetry.dart';
 import 'ludo_ads_config.dart';
 
 /// Outcome of the UMP consent step.
@@ -29,6 +30,26 @@ enum LudoConsentOutcome {
 
   /// Consent could not be determined (offline, SDK error).
   unavailable,
+}
+
+/// The UMP consent status as analytics sees it (task 30). It is deliberately
+/// separate from [LudoConsentOutcome]: UMP's `canRequestAds` is also true for
+/// a player who answered the form and REFUSED (status `obtained`), so it says
+/// nothing about analytics or Meta. Only [notRequired] (UMP says no consent
+/// is needed in the player's region) may open the ad-signal gate.
+enum LudoUmpStatus {
+  /// No consent is required in the player's region.
+  notRequired,
+
+  /// Consent is required and the player has not answered.
+  required,
+
+  /// The player completed the consent form. This is true whatever they
+  /// chose, and no TCF choice is parsed, so it never opens the gate.
+  obtained,
+
+  /// Not determined, or the status could not be read.
+  unknown,
 }
 
 /// How a single ad attempt ended.
@@ -129,7 +150,9 @@ final class LudoAdWatchResult {
 abstract interface class LudoRewardedAdHandle {
   /// Shows the ad and completes when it is dismissed (or failed to show).
   /// Completes `true` when the user earned the reward before dismissing.
-  Future<bool> show();
+  /// [onShown] is called once, from the SDK's "ad showed full screen content"
+  /// callback, i.e. only when the ad really reached the screen.
+  Future<bool> show({void Function()? onShown});
 
   void dispose();
 }
@@ -139,6 +162,11 @@ abstract interface class LudoRewardedAdSdk {
   /// Refreshes UMP consent info and, only when the user's region requires it
   /// and they have not answered, shows the consent form.
   Future<LudoConsentOutcome> gatherConsent({required bool showFormIfRequired});
+
+  /// The raw UMP consent status, read after [gatherConsent]. Used only by
+  /// analytics (never to decide whether an ad may be requested). Must not
+  /// throw; report [LudoUmpStatus.unknown] when it cannot be read.
+  Future<LudoUmpStatus> umpStatus();
 
   /// Initializes the Mobile Ads SDK. Called only after consent allows ads.
   Future<void> initialize();
@@ -153,6 +181,14 @@ abstract interface class LudoRewardedAdSdk {
   });
 }
 
+/// The analytics placement word for a reward type's wire name: `coin` or
+/// `diamond`.
+String ludoAdPlacement(String rewardType) => switch (rewardType) {
+  'coins' => 'coin',
+  'diamonds' => 'diamond',
+  _ => 'other',
+};
+
 /// Shows rewarded ads one at a time.
 class LudoAdsService {
   LudoAdsService({
@@ -160,10 +196,23 @@ class LudoAdsService {
     required this.config,
     this.loadTimeout = const Duration(seconds: 45),
     void Function(String line)? log,
+    this.onUmpStatus,
+    this.telemetry,
   }) : _log = log ?? debugPrint;
 
   final LudoRewardedAdSdk sdk;
   final LudoAdsConfig config;
+
+  /// Told the raw UMP status after every consent check this service makes
+  /// (task 30): at startup (no form) and before each ad request (form if
+  /// required). The analytics consent gate listens here; it changes no
+  /// consent UX and never feeds back into whether an ad may be requested.
+  /// Never throws into the ad flow.
+  final void Function(LudoUmpStatus status)? onUmpStatus;
+
+  /// Analytics for the rewarded-ad funnel (`ludo_rewarded_ad_requested`,
+  /// `_shown`, `_completed`). `null` records nothing.
+  final LudoTelemetry? telemetry;
 
   /// How long one ad load may take before it is reported as a network
   /// failure instead of leaving the Watch button spinning.
@@ -185,8 +234,34 @@ class LudoAdsService {
     if (!config.enabled) return;
     try {
       await sdk.gatherConsent(showFormIfRequired: false);
+      await _reportUmpStatus();
     } on Object {
       // Consent is re-checked, with the form, before the first ad request.
+    }
+  }
+
+  Future<void> _reportUmpStatus() async {
+    final hook = onUmpStatus;
+    if (hook == null) return;
+    var status = LudoUmpStatus.unknown;
+    try {
+      status = await sdk.umpStatus();
+    } on Object {
+      // An unreadable status is "unknown": the gate stays or becomes closed.
+    }
+    try {
+      hook(status);
+    } on Object {
+      // Analytics wiring must never break the ad flow.
+    }
+  }
+
+  void _track(void Function(LudoTelemetry telemetry) record) {
+    try {
+      final t = telemetry;
+      if (t != null) record(t);
+    } on Object {
+      // Analytics must never break the ad flow.
     }
   }
 
@@ -206,6 +281,8 @@ class LudoAdsService {
     LudoRewardedAdHandle? ad;
     try {
       final consent = await sdk.gatherConsent(showFormIfRequired: true);
+      // Analytics only: never awaited, so it cannot delay or break the ad.
+      unawaited(_reportUmpStatus());
       if (consent == LudoConsentOutcome.consentDeclined) {
         return const LudoAdWatchResult(LudoAdWatchStatus.consentRequired);
       }
@@ -224,6 +301,8 @@ class LudoAdsService {
       // Only the requested ad unit id is logged (never a user id): the device
       // check is that it is Google's sample publisher in a debug build.
       _log('[LudoAds] request reward=$rewardType unit=$adUnitId');
+      final placement = ludoAdPlacement(rewardType);
+      _track((t) => t.rewardedAdRequested(placement: placement));
       try {
         ad = await sdk
             .load(
@@ -256,7 +335,10 @@ class LudoAdsService {
         );
       }
       _log('[LudoAds] ad loaded, showing');
-      final earned = await ad.show();
+      final earned = await ad.show(
+        onShown: () => _track((t) => t.rewardedAdShown(placement: placement)),
+      );
+      if (earned) _track((t) => t.rewardedAdCompleted(placement: placement));
       return LudoAdWatchResult(
         earned
             ? LudoAdWatchStatus.earnedReward

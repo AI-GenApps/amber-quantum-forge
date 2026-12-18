@@ -21,6 +21,7 @@ import '../state/ludo_settings_scope.dart';
 import '../state/ludo_sound_settings.dart';
 import '../state/ludo_wallet_state.dart' show LudoWalletState;
 import '../state/reduced_motion_setting.dart';
+import '../telemetry/ludo_analytics_runtime.dart';
 import '../theme/ludo_background_painter.dart';
 import '../theme/ludo_text_styles.dart';
 import '../theme/ludo_theme_tokens.dart';
@@ -379,9 +380,14 @@ class _ResultsScreenState extends State<ResultsScreen>
                                   child: Ludo3dButton(
                                     key: const Key('results-rematch-button'),
                                     semanticLabel: 'Play again',
-                                    onPressed:
-                                        widget.onRematch ??
-                                        () => _defaultRematch(context),
+                                    onPressed: () {
+                                      LudoAnalyticsRuntime.instance
+                                          .firstSessionStep(
+                                            LudoFirstSessionSteps.rematchTapped,
+                                          );
+                                      (widget.onRematch ??
+                                          () => _defaultRematch(context))();
+                                    },
                                     child: const FittedBox(
                                       fit: BoxFit.scaleDown,
                                       child: Text(

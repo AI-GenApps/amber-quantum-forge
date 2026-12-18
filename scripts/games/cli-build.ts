@@ -12,14 +12,63 @@ import { generateXcodeProject } from "./xcodegen";
  */
 const SHARED_GAME_ENV_DART_DEFINES: readonly string[] = ["GAMES_API_BASE_URL"];
 
+const BOOLEAN_DART_DEFINES = [
+  "LUDO_ANALYTICS_DEBUG",
+  "LUDO_FIREBASE_LOG_PURCHASE",
+  "LUDO_META_LOG_PURCHASE",
+] as const;
+
 const GAME_ENV_DART_DEFINES: Readonly<Record<string, readonly string[]>> = {
   ludo: [
     "LUDO_API_BASE_URL",
     "REVENUECAT_API_KEY",
     "LUDO_ADMOB_COIN_AD_UNIT_ID",
     "LUDO_ADMOB_DIAMOND_AD_UNIT_ID",
+    "LUDO_META_APP_ID",
+    "LUDO_META_CLIENT_TOKEN",
+    // Analytics switches (task 30). All three are Dart `bool.fromEnvironment`
+    // values, so only the exact strings true/false are meaningful.
+    ...BOOLEAN_DART_DEFINES,
   ],
 };
+
+/**
+ * Forwarded names whose values must never appear in logs. `execFileSync`
+ * puts the whole command line (including every `--dart-define` value) in the
+ * message of the error it throws, and the CLI prints that message, so a failed
+ * build would otherwise echo these values.
+ */
+const SECRET_ENV_NAMES: readonly string[] = ["REVENUECAT_API_KEY", "LUDO_META_CLIENT_TOKEN"];
+
+export function redactSecrets(text: string, env: NodeJS.ProcessEnv = process.env): string {
+  return SECRET_ENV_NAMES.reduce((out, name) => {
+    const value = env[name];
+    return value && value.length >= 4 ? out.split(value).join(`<${name} redacted>`) : out;
+  }, text);
+}
+
+/**
+ * Same as `run`, but a failure's message and stack are redacted before it
+ * propagates. Used by every command that forwards secret dart-defines
+ * (`games:build` and `games:run`).
+ */
+export function runRedacted(
+  command: string,
+  args: string[],
+  cwd?: string,
+  execute: (command: string, args: string[], cwd?: string) => void = run,
+  env: NodeJS.ProcessEnv = process.env,
+): void {
+  try {
+    execute(command, args, cwd);
+  } catch (error) {
+    if (error instanceof Error) {
+      error.message = redactSecrets(error.message, env);
+      if (error.stack) error.stack = redactSecrets(error.stack, env);
+    }
+    throw error;
+  }
+}
 
 export function gameDartDefines(
   game: GameRegistration,
@@ -28,7 +77,10 @@ export function gameDartDefines(
   const names = [...SHARED_GAME_ENV_DART_DEFINES, ...(GAME_ENV_DART_DEFINES[game.id] ?? [])];
   return names.flatMap((name) => {
     const value = env[name];
-    return value ? ["--dart-define", `${name}=${value}`] : [];
+    if (!value) return [];
+    if ((BOOLEAN_DART_DEFINES as readonly string[]).includes(name) && !/^(true|false)$/.test(value))
+      throw new Error(`${name} must be 'true' or 'false' (got '${value}').`);
+    return ["--dart-define", `${name}=${value}`];
   });
 }
 
@@ -158,7 +210,7 @@ function buildAndroid(
   environment: string,
   buildNumber: string | undefined,
 ): void {
-  runAndroidBuild(game, mode, environment, run, process.env, buildNumber);
+  runAndroidBuild(game, mode, environment, runRedacted, process.env, buildNumber);
 }
 
 function buildIos(game: GameRegistration, mode: string, environment: string): void {

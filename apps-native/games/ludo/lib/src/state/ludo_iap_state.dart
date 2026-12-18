@@ -16,6 +16,8 @@ import '../net/ludo_auth_controller.dart';
 import '../net/ludo_gateway.dart';
 import '../net/ludo_purchases_gateway.dart';
 import '../net/ludo_store_models.dart';
+import '../telemetry/ludo_analytics_runtime.dart';
+import '../telemetry/ludo_telemetry.dart';
 import 'ludo_inventory_state.dart';
 import 'ludo_wallet_state.dart';
 
@@ -59,13 +61,38 @@ class LudoIapState extends ChangeNotifier {
     required this.authController,
     required this.walletState,
     required this.inventoryState,
-  });
+    this.telemetry,
+    void Function({required double value, required String currency})? onRevenue,
+  }) : _onRevenue = onRevenue ?? _defaultRevenue;
 
   final LudoPurchasesGateway purchases;
   final LudoGateway gateway;
   final LudoAuthController authController;
   final LudoWalletState walletState;
   final LudoInventoryState inventoryState;
+
+  /// Analytics for the purchase funnel (`ludo_purchase_started`, `_completed`,
+  /// `_failed`). `null` records nothing (tests).
+  final LudoTelemetry? telemetry;
+
+  /// Called once per successful store purchase with the numeric price, for the
+  /// single revenue event each analytics backend may log (see task 30).
+  final void Function({required double value, required String currency})
+  _onRevenue;
+
+  static void _defaultRevenue({
+    required double value,
+    required String currency,
+  }) {
+    LudoAnalyticsRuntime.instance.logStandardPurchase(
+      value: value,
+      currency: currency,
+    );
+    LudoAnalyticsRuntime.instance.mirrorPurchaseToMeta(
+      value: value,
+      currency: currency,
+    );
+  }
 
   LudoIapAvailability _availability = LudoIapAvailability.loading;
   List<LudoIapOffer> _offers = const [];
@@ -131,20 +158,67 @@ class LudoIapState extends ChangeNotifier {
     _busy = true;
     notifyListeners();
     try {
+      _track((t) => t.purchaseStarted(productId: offer.productId));
       final status = await purchases.purchase(offer.package);
       switch (status) {
         case LudoStorePurchaseStatus.cancelled:
           return LudoIapOutcome.cancelled;
         case LudoStorePurchaseStatus.failed:
+          _track(
+            (t) =>
+                t.purchaseFailed(productId: offer.productId, reason: 'failed'),
+          );
           return LudoIapOutcome.failed;
         case LudoStorePurchaseStatus.success:
+          // Exactly once per real purchase: here, right after the store
+          // reports success, not on sync retries or restores.
+          _trackPurchaseCompleted(offer);
           return await _syncAfterStoreSuccess();
       }
     } on Object {
+      _track(
+        (t) => t.purchaseFailed(productId: offer.productId, reason: 'failed'),
+      );
       return LudoIapOutcome.failed;
     } finally {
       _busy = false;
       notifyListeners();
+    }
+  }
+
+  void _track(void Function(LudoTelemetry telemetry) record) {
+    try {
+      final t = telemetry;
+      if (t != null) record(t);
+    } on Object {
+      // Analytics must never break a purchase.
+    }
+  }
+
+  void _trackPurchaseCompleted(LudoIapOffer offer) {
+    final price = offer.package.price;
+    final currency = offer.package.currencyCode;
+    if (price == null ||
+        !price.isFinite ||
+        price < 0 ||
+        currency == null ||
+        currency.trim().isEmpty) {
+      // No numeric price from the store: record the funnel step without a
+      // revenue amount rather than guessing one.
+      _track((t) => t.purchaseCompleted(productId: offer.productId));
+      return;
+    }
+    _track(
+      (t) => t.purchaseCompleted(
+        productId: offer.productId,
+        value: price,
+        currency: currency.trim().toUpperCase(),
+      ),
+    );
+    try {
+      _onRevenue(value: price, currency: currency.trim().toUpperCase());
+    } on Object {
+      // Analytics must never break a purchase.
     }
   }
 
