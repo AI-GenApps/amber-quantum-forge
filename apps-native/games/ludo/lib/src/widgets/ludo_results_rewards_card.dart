@@ -8,6 +8,11 @@
 ///
 /// * The count-up is always this match's own `delta`; it is never replaced
 ///   by a before/after difference.
+/// * `xp` is LIFETIME XP and `xpRequiredForNextLevel` only the current
+///   level's span, so the bar works on XP *into* the level, derived with
+///   `ludo_level_curve.dart`. When the server's span disagrees with that
+///   curve the card shows no "x / y" text and no bar (the level badge still
+///   shows) rather than invented numbers.
 /// * The bar's start is the wallet snapshot taken *before* the claim began
 ///   ([LudoWalletProgress]); its end is read from the [LudoWalletState]
 ///   after the claim settled. Nothing on the bar is computed or guessed. If
@@ -23,6 +28,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../net/ludo_gateway.dart' show LudoXpClaimResult;
+import '../state/ludo_level_curve.dart';
 import '../state/ludo_wallet_state.dart' show LudoWalletState;
 import '../theme/ludo_text_styles.dart';
 import '../theme/ludo_theme_tokens.dart';
@@ -55,14 +61,26 @@ class LudoWalletProgress {
 
   final bool known;
   final int level;
+
+  /// LIFETIME XP (the server's `xp`), not XP inside the level.
   final int xp;
+
+  /// The current level's XP span (the server's `xpRequiredForNextLevel`).
   final int xpRequired;
   final int coins;
   final int diamonds;
 
-  /// Bar fill, `0.0` to `1.0`.
-  double get fraction =>
-      xpRequired <= 0 ? 0 : (xp / xpRequired).clamp(0.0, 1.0).toDouble();
+  /// XP earned inside [level], or `null` when it cannot be stated honestly
+  /// (see [ludoXpIntoLevel]).
+  int? get xpIntoLevel =>
+      ludoXpIntoLevel(level: level, xp: xp, serverXpRequired: xpRequired);
+
+  /// Bar fill, `0.0` to `1.0`, or `null` when unknown.
+  double? get fraction {
+    final into = xpIntoLevel;
+    if (into == null || xpRequired <= 0) return null;
+    return (into / xpRequired).clamp(0.0, 1.0).toDouble();
+  }
 }
 
 /// The rewards card. See the library comment for what it shows and why.
@@ -188,68 +206,56 @@ class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
     super.dispose();
   }
 
-  bool get _levelUp => (_result?.levelsGained ?? 0) > 0;
-
   /// Whether the bar can animate from a real start to a real end.
   bool get _canFill =>
       _status == _ClaimStatus.applied &&
       _before != null &&
       _before!.known &&
-      _after != null;
+      _after != null &&
+      _before!.fraction != null &&
+      _after!.fraction != null &&
+      _after!.level >= _before!.level;
 
-  /// The bar's current fill, level and XP figures for animation value [t].
-  ({double fraction, int level, int xp, int required}) _bar(double t) {
+  _BarState _stateOf(LudoWalletProgress p) => _BarState(
+    level: p.level,
+    fraction: p.fraction,
+    caption: _caption(p.xpIntoLevel, p.xpRequired, p.level),
+  );
+
+  static String? _caption(int? into, int required, int level) =>
+      into == null ? null : '$into / $required XP to level ${level + 1}';
+
+  /// The bar for animation value [t]. A level, a fraction and a caption are
+  /// each `null` when they are not truly known; nothing is guessed.
+  ///
+  /// The bar moves along one axis, `level + fraction`, so a claim that
+  /// crossed several levels sweeps through each full bar in turn.
+  _BarState _bar(double t) {
     final before = _before;
     final after = _after;
     if (_status != _ClaimStatus.applied || after == null) {
       // Pending or queued: the wallet's last known position, if any.
-      if (before == null || !before.known) {
-        return (fraction: 0, level: 0, xp: 0, required: 0);
-      }
-      return (
-        fraction: before.fraction,
-        level: before.level,
-        xp: before.xp,
-        required: before.xpRequired,
-      );
+      if (before == null || !before.known) return const _BarState();
+      return _stateOf(before);
     }
-    if (!_canFill) {
-      return (
-        fraction: after.fraction,
-        level: after.level,
-        xp: after.xp,
-        required: after.xpRequired,
-      );
-    }
+    if (!_canFill) return _stateOf(after);
     final b = before!;
-    final eased = Curves.easeInOut.transform(t);
-    if (_levelUp && after.level > b.level) {
-      if (eased < 0.5) {
-        final p = eased * 2;
-        final f = b.fraction + (1 - b.fraction) * p;
-        return (
-          fraction: f,
-          level: b.level,
-          xp: (f * b.xpRequired).round(),
-          required: b.xpRequired,
-        );
-      }
-      final p = (eased - 0.5) * 2;
-      final f = after.fraction * p;
-      return (
-        fraction: f,
-        level: after.level,
-        xp: (f * after.xpRequired).round(),
-        required: after.xpRequired,
-      );
-    }
-    final f = b.fraction + (after.fraction - b.fraction) * eased;
-    final required = after.xpRequired;
-    return (
-      fraction: f,
-      level: after.level,
-      xp: (f * required).round(),
-      required: required,
+    if (t >= 1) return _stateOf(after);
+    final start = b.level + b.fraction!;
+    final end = after.level + after.fraction!;
+    final v = start + (end - start) * Curves.easeInOut.transform(t);
+    final level = v.floor().clamp(b.level, after.level);
+    final fraction = (v - level).clamp(0.0, 1.0);
+    // Only the two levels the server described have a verified span.
+    final required = level == b.level
+        ? b.xpRequired
+        : (level == after.level ? after.xpRequired : null);
+    return _BarState(
+      level: level,
+      fraction: fraction,
+      caption: required == null
+          ? 'Level $level'
+          : _caption((fraction * required).round(), required, level),
     );
   }
 
@@ -268,13 +274,17 @@ class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
     }
   }
 
-  /// XP in this claim beyond this match's own, when it can be told: only
-  /// within one level, since a level-up resets the bar.
+  /// XP in this claim beyond this match's own, from the lifetime XP before
+  /// and after (valid across level-ups too).
   int get _extraXp {
     final before = _before;
     final after = _after;
-    if (!_canFill || before == null || after == null) return 0;
-    if (after.level != before.level) return 0;
+    if (_status != _ClaimStatus.applied ||
+        before == null ||
+        !before.known ||
+        after == null) {
+      return 0;
+    }
     final extra = after.xp - before.xp - widget.delta;
     return extra > 0 ? extra : 0;
   }
@@ -295,7 +305,8 @@ class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
         final text = _lineText(shown);
         final finalText = _lineText(widget.delta);
         final bar = _bar(t);
-        final showBar = bar.required > 0;
+        final showBar = bar.fraction != null;
+        final showBadge = bar.level > 0;
         final big = applied;
         final lineStyle = big
             ? LudoTextStyles.displayMedium.copyWith(
@@ -361,7 +372,7 @@ class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
                       ),
                     ),
                   ),
-                  if (showBar) ...[
+                  if (showBadge) ...[
                     const SizedBox(width: 12),
                     _LevelBadge(level: bar.level),
                   ],
@@ -369,10 +380,16 @@ class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
               ),
               if (showBar) ...[
                 const SizedBox(height: 10),
-                _XpBar(fraction: bar.fraction, xp: bar.xp, level: bar.level),
+                _XpBar(
+                  fraction: bar.fraction!,
+                  caption: bar.caption,
+                  level: bar.level,
+                ),
+              ],
+              if (bar.caption != null) ...[
                 const SizedBox(height: 6),
                 Text(
-                  '${bar.xp} / ${bar.required} XP to level ${bar.level + 1}',
+                  bar.caption!,
                   key: const Key('results-xp-numbers'),
                   style: LudoTextStyles.caption.copyWith(
                     color: LudoThemeTokens.textOnDark.withValues(alpha: 0.8),
@@ -405,6 +422,16 @@ class _LudoResultsRewardsCardState extends State<LudoResultsRewardsCard>
       },
     );
   }
+}
+
+/// What the bar shows at one moment. Any part that is not truly known is
+/// `null` (and `level` is `0`).
+class _BarState {
+  const _BarState({this.level = 0, this.fraction, this.caption});
+
+  final int level;
+  final double? fraction;
+  final String? caption;
 }
 
 class _LevelBadge extends StatelessWidget {
@@ -463,17 +490,21 @@ class _LevelBadge extends StatelessWidget {
 }
 
 class _XpBar extends StatelessWidget {
-  const _XpBar({required this.fraction, required this.xp, required this.level});
+  const _XpBar({
+    required this.fraction,
+    required this.caption,
+    required this.level,
+  });
 
   final double fraction;
-  final int xp;
+  final String? caption;
   final int level;
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       label: 'Level $level progress',
-      value: '$xp XP',
+      value: caption,
       excludeSemantics: true,
       child: Container(
         key: const Key('results-xp-bar'),

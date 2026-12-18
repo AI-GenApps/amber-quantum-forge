@@ -91,7 +91,7 @@ class LudoPriceButton extends StatelessWidget {
             ? 'Buy ${item.displayName} for ${groupedNumber(price)} '
                   '${currency.wire}'
             : 'Not enough ${currency.wire} for ${item.displayName}. '
-                  'Need ${groupedNumber(short)} more. Opens the packs.',
+                  'Need ${groupedNumber(short)} more. Checks your balance.',
         onPressed: onPressed,
         color: currencyColor(currency),
         padding: EdgeInsets.symmetric(
@@ -133,8 +133,8 @@ class LudoPriceButton extends StatelessWidget {
 /// coin price, otherwise diamonds) and, when it has both prices, a smaller
 /// diamond secondary. Once the wallet has synced, a price the player cannot
 /// afford is dimmed with a "Need N more" hint under the primary; tapping a
-/// dimmed price never buys, it calls [onNeedMore] instead (null leaves it
-/// inert). With an unsynced wallet every price behaves as a plain buy button.
+/// dimmed price never buys directly, it calls [onNeedMore] instead (null
+/// leaves it inert); the caller re-checks the balance before routing. With an unsynced wallet every price behaves as a plain buy button.
 ///
 /// [compact] lays the secondary beside the primary (cards); otherwise the
 /// buttons stack at full width (the preview sheet).

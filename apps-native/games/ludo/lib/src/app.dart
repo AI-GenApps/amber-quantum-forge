@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:platform_core/platform_core.dart';
 
+import 'screens/home_lobby_screen.dart' show ludoRouteObserver;
 import 'screens/splash_screen.dart';
 import 'state/ludo_settings_scope.dart';
 import 'state/ludo_board_layout_setting.dart';
@@ -117,6 +118,7 @@ class _LudoAppState extends State<LudoApp> {
       ),
       title: ludoIdentity.publicTitle,
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [ludoRouteObserver],
       theme: buildLudoTheme(),
       home: SplashScreen(
         settings: profileSettings ?? LudoProfileSettings(),

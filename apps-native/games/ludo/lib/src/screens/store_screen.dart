@@ -135,9 +135,16 @@ class _StoreScreenState extends State<StoreScreen>
   }
 
   Future<void> _load() async {
+    // Refresh the wallet in the background: the cached balance may predate
+    // coins the server granted since (a pack whose sync was pending). It
+    // never blocks the catalog and only repaints if a number changed.
+    unawaited(_wallet?.refresh());
     await widget.inventory?.load();
     await widget.iap?.load();
   }
+
+  LudoWalletState? get _wallet =>
+      widget.inventory?.walletState ?? widget.walletState;
 
   void _say(String message, {bool error = false}) {
     if (!mounted) return;
@@ -257,13 +264,53 @@ class _StoreScreenState extends State<StoreScreen>
         reducedMotion: widget.reducedMotion,
         onBuy: (currency) => unawaited(_confirmAndBuy(item, currency)),
         onEquip: () => _equip(item),
-        onNeedMore: (_) => _goToPacks(),
+        onNeedMore: (currency) =>
+            unawaited(_onShortPriceTapped(item, currency)),
       ),
     );
   }
 
-  /// A dimmed price was tapped: it never buys, it sends the player to the
-  /// Packs tab, where coins and diamonds are sold.
+  /// True while a tapped short price is re-checking the balance; repeat
+  /// taps are ignored meanwhile.
+  bool _checkingBalance = false;
+
+  /// A price that looked short was tapped. The cached balance may be stale,
+  /// so before sending the player to buy a pack:
+  /// - a known-pending purchase sync is retried first, and if it is still
+  ///   pending we only say the balance is updating (never route to Packs,
+  ///   which would invite a second real-money purchase);
+  /// - the wallet is refreshed; if the price is now affordable, or the
+  ///   refresh failed (the cached number is not trusted), the normal
+  ///   confirm dialog opens and the server decides;
+  /// - only a freshly confirmed shortfall goes to the Packs tab.
+  Future<void> _onShortPriceTapped(
+    LudoCatalogItem item,
+    LudoCurrency currency,
+  ) async {
+    final wallet = _wallet;
+    if (_checkingBalance || wallet == null) return;
+    setState(() => _checkingBalance = true);
+    try {
+      final iap = widget.iap;
+      if (iap != null && iap.syncPending) await iap.load();
+      if (iap != null && iap.syncPending) {
+        _say('Your balance is still updating. Try again in a moment.');
+        return;
+      }
+      await wallet.refresh();
+    } finally {
+      if (mounted) setState(() => _checkingBalance = false);
+    }
+    if (!mounted) return;
+    if (wallet.isOffline ||
+        ludoPriceShortfall(wallet, item, currency) == null) {
+      await _confirmAndBuy(item, currency);
+      return;
+    }
+    _goToPacks();
+  }
+
+  /// Sends the player to the Packs tab, where coins and diamonds are sold.
   void _goToPacks() {
     if (!mounted) return;
     _tabController.animateTo(_packsTabIndex);
@@ -344,28 +391,55 @@ class _StoreScreenState extends State<StoreScreen>
                       'The store needs an online connection, which is not '
                       'available in this build.',
                 )
-              : Column(
+              : Stack(
                   children: [
-                    AnimatedBuilder(
-                      animation: inventory,
-                      builder: (context, _) => _tabBar(inventory),
+                    Column(
+                      children: [
+                        AnimatedBuilder(
+                          animation: inventory,
+                          builder: (context, _) => _tabBar(inventory),
+                        ),
+                        if (_message != null) _messageBanner(),
+                        Expanded(
+                          child: AnimatedBuilder(
+                            animation: Listenable.merge([
+                              inventory,
+                              ?widget.iap,
+                            ]),
+                            builder: (context, _) => TabBarView(
+                              controller: _tabController,
+                              children: [
+                                _themeTab(inventory, LudoThemeCategory.dice),
+                                _themeTab(inventory, LudoThemeCategory.token),
+                                _themeTab(inventory, LudoThemeCategory.board),
+                                _packsTab(),
+                                _passTab(),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    if (_message != null) _messageBanner(),
-                    Expanded(
-                      child: AnimatedBuilder(
-                        animation: Listenable.merge([inventory, ?widget.iap]),
-                        builder: (context, _) => TabBarView(
-                          controller: _tabController,
-                          children: [
-                            _themeTab(inventory, LudoThemeCategory.dice),
-                            _themeTab(inventory, LudoThemeCategory.token),
-                            _themeTab(inventory, LudoThemeCategory.board),
-                            _packsTab(),
-                            _passTab(),
-                          ],
+                    if (_checkingBalance)
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: Semantics(
+                          liveRegion: true,
+                          label: 'Checking your balance',
+                          child: LinearProgressIndicator(
+                            key: const Key('store-checking-balance'),
+                            minHeight: 3,
+                            // A still half-filled bar under reduced motion.
+                            value: (widget.reducedMotion?.value ?? false)
+                                ? 0.5
+                                : null,
+                            color: LudoThemeTokens.gold,
+                            backgroundColor: Colors.transparent,
+                          ),
                         ),
                       ),
-                    ),
                   ],
                 ),
         ),
@@ -574,7 +648,8 @@ class _StoreScreenState extends State<StoreScreen>
                 onPreview: () => _preview(item),
                 onBuy: (currency) => unawaited(_confirmAndBuy(item, currency)),
                 onEquip: () => unawaited(_equip(item)),
-                onNeedMore: (_) => _goToPacks(),
+                onNeedMore: (currency) =>
+                    unawaited(_onShortPriceTapped(item, currency)),
               );
             },
           ),

@@ -14,6 +14,7 @@ import 'package:flutter/foundation.dart';
 
 import '../net/ludo_auth_controller.dart';
 import '../net/ludo_gateway.dart';
+import 'ludo_level_curve.dart';
 
 /// The wallet/progression snapshot [LudoWalletState] caches, read by the
 /// HUD chips and the profile/settings surface.
@@ -42,13 +43,37 @@ class LudoWalletState extends ChangeNotifier {
   int get coins => _coins;
   int get diamonds => _diamonds;
   int get level => _level;
+
+  /// LIFETIME XP, cumulative since level 1 (the server's `xp`), not the XP
+  /// inside the current level. See [xpIntoLevel].
   int get xp => _xp;
+
+  /// The XP span of the current level (the server's
+  /// `xpRequiredForNextLevel`), not the lifetime XP needed to reach the next
+  /// one.
   int get xpRequiredForNextLevel => _xpRequiredForNextLevel;
 
+  /// XP earned inside the current level (`xp` minus the XP needed to reach
+  /// this level), or `null` when it cannot be stated honestly: the server's
+  /// level span differs from this app's copy of the curve (the server curve
+  /// changed), or the values do not fit together. See `ludo_level_curve.dart`.
+  int? get xpIntoLevel => ludoXpIntoLevel(
+    level: _level,
+    xp: _xp,
+    serverXpRequired: _xpRequiredForNextLevel,
+  );
+
+  /// Whether [xpProgress] is a real fraction rather than the `0.0` fallback.
+  bool get xpProgressKnown =>
+      xpIntoLevel != null && _xpRequiredForNextLevel > 0;
+
   /// The XP bar's fraction filled toward the next level, `0.0`-`1.0`.
-  double get xpProgress => _xpRequiredForNextLevel <= 0
-      ? 0
-      : (_xp / _xpRequiredForNextLevel).clamp(0, 1).toDouble();
+  /// `0.0` when [xpProgressKnown] is `false`: no fraction is invented.
+  double get xpProgress {
+    final into = xpIntoLevel;
+    if (into == null || _xpRequiredForNextLevel <= 0) return 0;
+    return (into / _xpRequiredForNextLevel).clamp(0, 1).toDouble();
+  }
 
   /// `true` once [refresh] has succeeded at least once this session, so
   /// callers can distinguish "never synced" (show a placeholder) from

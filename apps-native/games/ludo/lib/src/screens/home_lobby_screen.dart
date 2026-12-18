@@ -16,10 +16,11 @@
 /// any kind appears here, matching task 07's product decision.
 library;
 
-import 'dart:async' show unawaited;
+import 'dart:async' show Completer, TimeoutException, unawaited;
 
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show SliverConstraints;
 import 'package:ludo_rules/ludo_rules.dart' show LudoColor, LudoRuleset;
 
 import '../app.dart' show ludoIdentity;
@@ -67,6 +68,21 @@ import 'mode_setup_sheet.dart';
 import 'store_launcher.dart';
 
 const _minTapTarget = 48.0;
+
+/// Told about every route change by the app's navigator, so the lobby learns
+/// when it becomes the visible screen again (a match quit midway, "Home" from
+/// the results) and re-reads what it can offer to resume. Installed in
+/// `navigatorObservers` by `LudoApp`; a lobby pumped without it simply does
+/// not subscribe.
+final RouteObserver<ModalRoute<Object?>> ludoRouteObserver =
+    RouteObserver<ModalRoute<Object?>>();
+
+/// How long a local start waits for the online client (and, for "Play now",
+/// the active-online-match check) before starting anyway: long enough for a
+/// normal cold start to finish so the match can claim its XP and a live
+/// online game is never abandoned, short enough that offline play is not held
+/// up.
+const ludoOnlineReadyWait = Duration(seconds: 2);
 
 /// Builds the seat identities a freshly-started local match shows on its
 /// player panels: seat 0 is always "You" (the local human), a bot seat is
@@ -819,7 +835,7 @@ class HomeLobbyScreen extends StatefulWidget {
 }
 
 class _HomeLobbyScreenState extends State<HomeLobbyScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, RouteAware {
   /// Fallback toggle state for the lobby's Settings screen when no
   /// [LudoSettingsScope] is installed (widget tests that pump the lobby
   /// directly). In the app the scope's single loaded instances are used.
@@ -888,6 +904,15 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
   /// the lobby may still have a match to resume.
   bool _activeMatchChecked = false;
 
+  /// Completes with the first settled active-match check, so a start that
+  /// must not run over a live online match can wait for it.
+  final Completer<void> _firstActiveCheck = Completer<void>();
+
+  /// [_clientLoad] has finished (with a client, `null` or an error).
+  bool _clientSettled = false;
+
+  ModalRoute<Object?>? _subscribedRoute;
+
   @override
   void initState() {
     super.initState();
@@ -900,8 +925,11 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
       _loadProfile();
     }
     if (widget.onlineClient == null) {
-      _clientLoad = _loadOnlineClient();
+      _clientLoad = _loadOnlineClient().whenComplete(
+        () => _clientSettled = true,
+      );
     } else {
+      _clientSettled = true;
       _watchPlayerChanges(widget.onlineClient!);
     }
     // Task 26e: refresh the cached wallet/level snapshot on lobby entry
@@ -930,7 +958,30 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final route = ModalRoute.of(context);
+    if (route != null && !identical(route, _subscribedRoute)) {
+      ludoRouteObserver.unsubscribe(this);
+      _subscribedRoute = route;
+      ludoRouteObserver.subscribe(this, route);
+    }
+  }
+
+  /// A route above the lobby went away (a match quit or finished, results
+  /// left through "Home" or "Play again", a setup page backed out of): what
+  /// the lobby can resume may have changed under it, whichever way the
+  /// player got back.
+  @override
+  void didPopNext() {
+    if (!mounted) return;
+    if (widget.resumableMatch == null) unawaited(_loadSavedMatch());
+    unawaited(_refreshActiveOnlineMatch());
+  }
+
+  @override
   void dispose() {
+    ludoRouteObserver.unsubscribe(this);
     WidgetsBinding.instance.removeObserver(this);
     _watchedAuth?.playerChanges.removeListener(_handlePlayerChange);
     LudoDeepLinkRouter.instance.register(null);
@@ -999,6 +1050,40 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
       if (mounted && check == _activeMatchCheck && !_activeMatchChecked) {
         setState(() => _activeMatchChecked = true);
       }
+      if (check == _activeMatchCheck) _signalActiveCheck();
+    }
+  }
+
+  void _signalActiveCheck() {
+    if (!_firstActiveCheck.isCompleted) _firstActiveCheck.complete();
+  }
+
+  /// Waits, for at most [ludoOnlineReadyWait], until the online client has
+  /// resolved and (with [activeCheck]) its active-match check has settled:
+  /// a match started before then would run without a wallet (its XP lost) and
+  /// could abandon a live online game. Returns at once when there is nothing
+  /// to wait for, and never throws: a client that fails to load, or is too
+  /// slow, just means "start without it".
+  Future<void> _awaitOnlineReady({required bool activeCheck}) async {
+    bool ready() =>
+        _clientSettled &&
+        (!activeCheck || _onlineClient == null || _activeMatchChecked);
+    if (ready()) return;
+    Future<void> settle() async {
+      try {
+        await _clientLoad;
+      } on Object {
+        // Handled by the loader's own logging; start without a client.
+      }
+      if (activeCheck && _onlineClient != null && !_activeMatchChecked) {
+        await _firstActiveCheck.future;
+      }
+    }
+
+    try {
+      await settle().timeout(ludoOnlineReadyWait);
+    } on TimeoutException {
+      ludoNetLog('local start did not wait further for the online client');
     }
   }
 
@@ -1074,12 +1159,19 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
         // The preview has no server-side match to resume.
         _activeMatchChecked = true;
       });
+      _signalActiveCheck();
       _deriveWalletFrom(client);
       _replayPendingInvite();
       return;
     }
     final loader = widget.loadOnlineClient ?? createLudoOnlineClientForApp;
-    final client = await loader();
+    LudoOnlineClient? client;
+    try {
+      client = await loader();
+    } on Object catch (error) {
+      // No online play this session; the local modes never depend on it.
+      ludoNetLog('online client failed to load ${error.runtimeType}');
+    }
     if (!mounted) return;
     setState(() => _loadedOnlineClient = client);
     _deriveWalletFrom(client);
@@ -1294,6 +1386,10 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     if (_localStartBusy) return;
     _setLocalStartBusy(true);
     try {
+      // The page this opens decides whether the match can claim XP, from the
+      // wallet and gateway read below: give a client still loading its turn.
+      await _awaitOnlineReady(activeCheck: false);
+      if (!mounted) return;
       await startLudoLocalMatch(
         context,
         isComputerMatch: mode == LudoSetupMode.computer,
@@ -1322,10 +1418,17 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     if (_localStartBusy) return;
     _setLocalStartBusy(true);
     try {
+      // Hold the start (hero shows its busy state) until the online client
+      // and the active-match check are in, so the match has its wallet for
+      // XP and never starts over a live online game.
+      await _awaitOnlineReady(activeCheck: true);
       await _lastSetupLoad;
+      if (!mounted) return;
       if (widget.resumableMatch == null) await _loadSavedMatch();
       if (!mounted) return;
-      if (_summary != null) return;
+      // Something to continue (a local match, or an online one still under
+      // way): the hero already turned into "Continue match".
+      if (_summary != null || _activeOnlineMatch != null) return;
       final last = _lastSetup ?? LudoLastSetup.defaults;
       final mode = last.lastLocalMode;
       await launchLudoLocalMatch(
@@ -1497,6 +1600,127 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
     ];
   }
 
+  /// The least height one mode tile keeps: room for its art, the panel
+  /// padding and most of the title and two subtitle lines at the current text
+  /// scale (the tile scales its text down a little before it would grow
+  /// without bound). Below this the lobby scrolls rather than squeezing the
+  /// tiles further.
+  double _minTileHeight(BuildContext context) {
+    final scaler = MediaQuery.textScalerOf(context);
+    final text = scaler.scale(20) * 1.2 + scaler.scale(12) * 1.3 * 2;
+    return 72 + text * 0.7;
+  }
+
+  /// The four mode tiles. They fill the viewport left under the top content
+  /// (so a phone shows no bare band), but never get less than
+  /// [_minTileHeight] each: a short viewport scrolls instead.
+  Widget _tileArea(SliverConstraints constraints) {
+    const gap = 12.0;
+    final minHeight = _minTileHeight(context) * 2 + gap;
+    final free =
+        constraints.viewportMainAxisExtent - constraints.precedingScrollExtent;
+    final height = free > minHeight ? free : minHeight;
+    return SizedBox(
+      height: height,
+      child: Column(
+        children: [
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _LobbyCard(
+                    title: 'Computer',
+                    subtitle: 'Play locally vs. the bot',
+                    glyph: _LobbyGlyph.computer,
+                    enabled: true,
+                    onTap:
+                        widget.onPlayComputer ??
+                        () => _openLocalSetup(LudoSetupMode.computer),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _LobbyCard(
+                    title: 'Pass N Play',
+                    subtitle: 'Share this device, take turns',
+                    glyph: _LobbyGlyph.passAndPlay,
+                    enabled: true,
+                    onTap:
+                        widget.onPlayPassAndPlay ??
+                        () => _openLocalSetup(LudoSetupMode.passAndPlay),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 12),
+          Expanded(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _LobbyCard(
+                    title: 'Play with Friends',
+                    subtitle: _onlineAvailable
+                        ? 'Create or join a room'
+                        : 'Not available yet',
+                    glyph: _LobbyGlyph.friends,
+                    enabled: _onlineAvailable,
+                    onTap: _onlineAvailable
+                        ? (widget.onPlayFriends ??
+                              () => _runOnlineFlow(
+                                () => startLudoOnlineFriendsFlow(
+                                  context,
+                                  onlineClient: _onlineClient!,
+                                  telemetry: widget.telemetry,
+                                  walletState: _wallet,
+                                  shareInviteLink: widget.shareInviteLink,
+                                  profileName: _profile?.name,
+                                ),
+                              ))
+                        : null,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _LobbyCard(
+                    title: 'Online',
+                    subtitle: _onlineAvailable
+                        ? 'Random matchmaking'
+                        : 'Not available yet',
+                    glyph: _LobbyGlyph.online,
+                    enabled: _onlineAvailable,
+                    onTap: _onlineAvailable
+                        ? (widget.onPlayOnline ??
+                              () => _runOnlineFlow(
+                                () => startLudoOnlineMatchmakingFlow(
+                                  context,
+                                  onlineClient: _onlineClient!,
+                                  telemetry: widget.telemetry,
+                                  walletState: _wallet,
+                                  initialSetup: _lastSetup?.online,
+                                  onSetupChosen: (choice) => _remember(
+                                    LudoSetupMode.online,
+                                    LudoModeSetup(
+                                      ruleset: LudoRuleset
+                                          .byId[choice.mode.toWire()]!,
+                                      playerCount: choice.seatTarget,
+                                    ),
+                                  ),
+                                ),
+                              ))
+                        : null,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final summary = _summary;
@@ -1506,202 +1730,99 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            // A plain (non-scrolling) fill layout rather than a ListView:
-            // the four mode tiles below are wrapped in `Expanded` so they
-            // grow to occupy all remaining vertical space down to the
-            // bottom of the viewport, instead of sizing to a fixed aspect
-            // ratio and leaving the rest of a tall phone screen as bare
-            // background. On very small viewports the fixed-height header
-            // content above may not leave the tiles their full comfortable
-            // size, but every element stays visible and reachable, and
-            // typical phone/tablet heights are unaffected.
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(
-                    bottom: LudoThemeTokens.spaceSm,
-                  ),
-                  child: Align(
-                    alignment: Alignment.center,
-                    child: Semantics(
-                      label: ludoIdentity.publicTitle,
-                      // Task 12h: ~80% of the lobby's content width,
-                      // matching `mockup-a.png`/`mockup-b.png`'s scale —
-                      // up from the previous fixed 200x54 (a small
-                      // top-left header wordmark). `LayoutBuilder` reads
-                      // the content column's actual available width so
-                      // this stays correct across device sizes rather
-                      // than hardcoding a pixel width.
-                      child: LayoutBuilder(
-                        builder: (context, constraints) {
-                          final width = constraints.maxWidth * 0.8;
-                          final logo = LudoArtSlot(
-                            slot: LudoArtManifest.logoWideSlot,
-                            fallbackPainter: LudoArtManifest.logoWide,
-                            size: Size(width, width * 54 / 200),
-                          );
-                          // Debug-only online preview mode entry point
-                          // (task 26x), the same shape as the settings
-                          // toggle above: `kDebugMode`-guarded here, at
-                          // the call site that attaches the gesture, so a
-                          // release build never wraps the logo in a
-                          // `GestureDetector` at all — not merely a
-                          // runtime flag hiding it.
-                          if (!kDebugMode) return logo;
-                          // `container: true`: a separate SemanticsNode
-                          // boundary so this debug-only button's own label
-                          // never merges upward into (and so never
-                          // overwrites) the enclosing "Ludo Vortex"
-                          // wordmark label above.
-                          return Semantics(
-                            container: true,
-                            button: true,
-                            label: 'Debug: arm online preview mode',
-                            child: GestureDetector(
-                              key: const Key('lobby-logo-preview-trigger'),
-                              onLongPress: _armPreviewModeFromLogo,
-                              child: logo,
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-                _ProfileHeader(
-                  profile: _profile,
-                  wallet: _wallet,
-                  dailyReward: _dailyReward,
-                  onOpenDailyRewards: _showRewards ? openRewards : null,
-                  onOpenSettings: () => unawaited(_openSettings()),
-                  onOpenStore:
-                      widget.onOpenStore ??
-                      () => unawaited(
-                        openLudoStore(
-                          context,
-                          onlineClient: _onlineClient,
-                          walletState: _wallet,
-                          onOpenRewards: _showRewards ? openRewards : null,
-                        ),
-                      ),
-                ),
-                const SizedBox(height: LudoThemeTokens.spaceMd),
-                ..._heroSection(summary),
-                // The four mode tiles fill all remaining vertical
-                // space down to the bottom of the viewport (rather
-                // than sizing themselves to a fixed aspect ratio and
-                // leaving the rest of a tall phone screen as bare
-                // background), so the lobby never shows a single
-                // dominant empty region below its content.
-                Expanded(
+            // The top content (logo, header, hero) takes its natural
+            // height and the four mode tiles fill whatever viewport is left
+            // below it, so a phone shows no scrolling and no bare band. When
+            // the viewport is too short for the tiles to keep a usable
+            // height (landscape, very large text) the whole lobby scrolls
+            // instead of squeezing them to nothing: see `_tileArea`.
+            child: CustomScrollView(
+              physics: const ClampingScrollPhysics(),
+              slivers: [
+                SliverToBoxAdapter(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: _LobbyCard(
-                                title: 'Computer',
-                                subtitle: 'Play locally vs. the bot',
-                                glyph: _LobbyGlyph.computer,
-                                enabled: true,
-                                onTap:
-                                    widget.onPlayComputer ??
-                                    () =>
-                                        _openLocalSetup(LudoSetupMode.computer),
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _LobbyCard(
-                                title: 'Pass N Play',
-                                subtitle: 'Share this device, take turns',
-                                glyph: _LobbyGlyph.passAndPlay,
-                                enabled: true,
-                                onTap:
-                                    widget.onPlayPassAndPlay ??
-                                    () => _openLocalSetup(
-                                      LudoSetupMode.passAndPlay,
+                      Padding(
+                        padding: const EdgeInsets.only(
+                          bottom: LudoThemeTokens.spaceSm,
+                        ),
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: Semantics(
+                            label: ludoIdentity.publicTitle,
+                            // Task 12h: ~80% of the lobby's content width,
+                            // matching `mockup-a.png`/`mockup-b.png`'s scale —
+                            // up from the previous fixed 200x54 (a small
+                            // top-left header wordmark). `LayoutBuilder` reads
+                            // the content column's actual available width so
+                            // this stays correct across device sizes rather
+                            // than hardcoding a pixel width.
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final width = constraints.maxWidth * 0.8;
+                                final logo = LudoArtSlot(
+                                  slot: LudoArtManifest.logoWideSlot,
+                                  fallbackPainter: LudoArtManifest.logoWide,
+                                  size: Size(width, width * 54 / 200),
+                                );
+                                // Debug-only online preview mode entry point
+                                // (task 26x), the same shape as the settings
+                                // toggle above: `kDebugMode`-guarded here, at
+                                // the call site that attaches the gesture, so a
+                                // release build never wraps the logo in a
+                                // `GestureDetector` at all — not merely a
+                                // runtime flag hiding it.
+                                if (!kDebugMode) return logo;
+                                // `container: true`: a separate SemanticsNode
+                                // boundary so this debug-only button's own label
+                                // never merges upward into (and so never
+                                // overwrites) the enclosing "Ludo Vortex"
+                                // wordmark label above.
+                                return Semantics(
+                                  container: true,
+                                  button: true,
+                                  label: 'Debug: arm online preview mode',
+                                  child: GestureDetector(
+                                    key: const Key(
+                                      'lobby-logo-preview-trigger',
                                     ),
-                              ),
+                                    onLongPress: _armPreviewModeFromLogo,
+                                    child: logo,
+                                  ),
+                                );
+                              },
                             ),
-                          ],
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      Expanded(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: _LobbyCard(
-                                title: 'Play with Friends',
-                                subtitle: _onlineAvailable
-                                    ? 'Create or join a room'
-                                    : 'Not available yet',
-                                glyph: _LobbyGlyph.friends,
-                                enabled: _onlineAvailable,
-                                onTap: _onlineAvailable
-                                    ? (widget.onPlayFriends ??
-                                          () => _runOnlineFlow(
-                                            () => startLudoOnlineFriendsFlow(
-                                              context,
-                                              onlineClient: _onlineClient!,
-                                              telemetry: widget.telemetry,
-                                              walletState: _wallet,
-                                              shareInviteLink:
-                                                  widget.shareInviteLink,
-                                              profileName: _profile?.name,
-                                            ),
-                                          ))
+                      _ProfileHeader(
+                        profile: _profile,
+                        wallet: _wallet,
+                        dailyReward: _dailyReward,
+                        onOpenDailyRewards: _showRewards ? openRewards : null,
+                        onOpenSettings: () => unawaited(_openSettings()),
+                        onOpenStore:
+                            widget.onOpenStore ??
+                            () => unawaited(
+                              openLudoStore(
+                                context,
+                                onlineClient: _onlineClient,
+                                walletState: _wallet,
+                                onOpenRewards: _showRewards
+                                    ? openRewards
                                     : null,
                               ),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: _LobbyCard(
-                                title: 'Online',
-                                subtitle: _onlineAvailable
-                                    ? 'Random matchmaking'
-                                    : 'Not available yet',
-                                glyph: _LobbyGlyph.online,
-                                enabled: _onlineAvailable,
-                                onTap: _onlineAvailable
-                                    ? (widget.onPlayOnline ??
-                                          () => _runOnlineFlow(
-                                            () =>
-                                                startLudoOnlineMatchmakingFlow(
-                                                  context,
-                                                  onlineClient: _onlineClient!,
-                                                  telemetry: widget.telemetry,
-                                                  walletState: _wallet,
-                                                  initialSetup:
-                                                      _lastSetup?.online,
-                                                  onSetupChosen: (choice) =>
-                                                      _remember(
-                                                        LudoSetupMode.online,
-                                                        LudoModeSetup(
-                                                          ruleset:
-                                                              LudoRuleset
-                                                                  .byId[choice
-                                                                  .mode
-                                                                  .toWire()]!,
-                                                          playerCount:
-                                                              choice.seatTarget,
-                                                        ),
-                                                      ),
-                                                ),
-                                          ))
-                                    : null,
-                              ),
-                            ),
-                          ],
-                        ),
                       ),
+                      const SizedBox(height: LudoThemeTokens.spaceMd),
+                      ..._heroSection(summary),
                     ],
                   ),
+                ),
+                SliverLayoutBuilder(
+                  builder: (context, constraints) =>
+                      SliverToBoxAdapter(child: _tileArea(constraints)),
                 ),
               ],
             ),

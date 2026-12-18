@@ -179,18 +179,22 @@ LudoWalletState _wallet({int coins = 0, int diamonds = 0}) {
   return wallet;
 }
 
+/// The server's XP span per level (from `xpRequiredForLevel`).
+const _levelSpan = {1: 100, 2: 300, 4: 920};
+
+/// A wallet before the claim. `xp` is LIFETIME XP, as the server sends it.
 LudoWalletProgress _before({
   bool known = true,
   int level = 1,
   int xp = 20,
-  int xpRequired = 100,
+  int? xpRequired,
   int coins = 100,
   int diamonds = 5,
 }) => LudoWalletProgress(
   known: known,
   level: level,
   xp: xp,
-  xpRequired: xpRequired,
+  xpRequired: xpRequired ?? _levelSpan[level]!,
   coins: coins,
   diamonds: diamonds,
 );
@@ -604,14 +608,15 @@ void main() {
       tester,
     ) async {
       // The claim flushed this match together with earlier saved ones: the
-      // wallet moved 20 -> 160 but this match is worth 40.
+      // wallet moved from 20 to 160 XP into the level but this match is worth
+      // 40.
       final wallet = _wallet()
         ..applyXpClaimResult(
           const LudoXpClaimResult(
             idempotent: false,
-            xp: 160,
-            level: 1,
-            xpRequiredForNextLevel: 300,
+            xp: 1140,
+            level: 4,
+            xpRequiredForNextLevel: 920,
             levelsGained: 0,
           ),
         );
@@ -623,13 +628,13 @@ void main() {
             xpClaim: Future.value(
               const LudoXpClaimResult(
                 idempotent: false,
-                xp: 160,
-                level: 1,
-                xpRequiredForNextLevel: 300,
+                xp: 1140,
+                level: 4,
+                xpRequiredForNextLevel: 920,
                 levelsGained: 0,
               ),
             ),
-            xpBefore: _before(),
+            xpBefore: _before(level: 4, xp: 1000),
             walletState: wallet,
           ),
         ),
@@ -642,7 +647,7 @@ void main() {
 
       await tester.pumpAndSettle();
       expect(_text(tester, 'results-xp-line'), '+40 XP');
-      expect(_text(tester, 'results-xp-numbers'), '160 / 300 XP to level 2');
+      expect(_text(tester, 'results-xp-numbers'), '160 / 920 XP to level 5');
       expect(
         _text(tester, 'results-xp-extra'),
         'Includes 100 XP from earlier saved matches',
@@ -654,7 +659,7 @@ void main() {
     ) async {
       const levelled = LudoXpClaimResult(
         idempotent: false,
-        xp: 30,
+        xp: 160,
         level: 2,
         xpRequiredForNextLevel: 300,
         levelsGained: 1,
@@ -666,7 +671,7 @@ void main() {
           _screen(
             xpDelta: 100,
             xpClaim: Future.value(levelled),
-            xpBefore: _before(xp: 80),
+            xpBefore: _before(xp: 60),
             walletState: wallet,
           ),
         ),
@@ -674,11 +679,180 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('+100 XP - Level 2!'), findsOneWidget);
-      expect(_text(tester, 'results-xp-numbers'), '30 / 300 XP to level 3');
+      expect(_text(tester, 'results-xp-numbers'), '60 / 300 XP to level 3');
       expect(find.text('Level-up bonus'), findsOneWidget);
       expect(find.text('+50 coins'), findsOneWidget);
       // No diamonds changed, none are claimed.
       expect(find.textContaining('diamonds'), findsNothing);
+    });
+
+    double barFill(WidgetTester tester) => tester
+        .widget<FractionallySizedBox>(
+          find.descendant(
+            of: find.byKey(const Key('results-xp-bar')),
+            matching: find.byType(FractionallySizedBox),
+          ),
+        )
+        .widthFactor!;
+
+    int badgeLevel(WidgetTester tester) => int.parse(
+      tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byKey(const Key('results-level-badge')),
+              matching: find.byType(Text),
+            ),
+          )
+          .last
+          .data!,
+    );
+
+    Future<void> pumpClaim(
+      WidgetTester tester, {
+      required LudoWalletProgress before,
+      required LudoXpClaimResult result,
+      int delta = 100,
+      bool reduced = true,
+    }) async {
+      await tester.pumpWidget(
+        _wrap(
+          _screen(
+            reduced: reduced,
+            xpDelta: delta,
+            xpClaim: Future.value(result),
+            xpBefore: before,
+            walletState: _wallet()..applyXpClaimResult(result),
+          ),
+        ),
+      );
+    }
+
+    testWidgets('just reaching level 2 (100 lifetime XP) shows an empty bar', (
+      tester,
+    ) async {
+      await pumpClaim(
+        tester,
+        before: _before(xp: 60),
+        result: const LudoXpClaimResult(
+          idempotent: false,
+          xp: 100,
+          level: 2,
+          xpRequiredForNextLevel: 300,
+          levelsGained: 1,
+        ),
+        delta: 40,
+      );
+      await tester.pumpAndSettle();
+
+      expect(_text(tester, 'results-xp-numbers'), '0 / 300 XP to level 3');
+      expect(barFill(tester), 0);
+      expect(badgeLevel(tester), 2);
+    });
+
+    testWidgets('40 XP into level 4 fills 40 / 920 of the bar', (tester) async {
+      await pumpClaim(
+        tester,
+        // 980 lifetime XP is the very start of level 4.
+        before: _before(level: 4, xp: 980),
+        result: const LudoXpClaimResult(
+          idempotent: false,
+          xp: 1020,
+          level: 4,
+          xpRequiredForNextLevel: 920,
+          levelsGained: 0,
+        ),
+        delta: 40,
+      );
+      await tester.pumpAndSettle();
+
+      expect(_text(tester, 'results-xp-numbers'), '40 / 920 XP to level 5');
+      expect(barFill(tester), closeTo(40 / 920, 0.0001));
+      expect(badgeLevel(tester), 4);
+      expect(find.byKey(const Key('results-xp-extra')), findsNothing);
+    });
+
+    testWidgets('a pending claim at level 4 shows the real start, not full', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _wrap(
+          _screen(
+            xpDelta: 40,
+            xpClaim: Completer<LudoXpClaimResult?>().future,
+            xpBefore: _before(level: 4, xp: 1020),
+            walletState: _wallet(),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(_text(tester, 'results-xp-numbers'), '40 / 920 XP to level 5');
+      expect(barFill(tester), closeTo(40 / 920, 0.0001));
+    });
+
+    testWidgets('a multi-level jump sweeps through each level and lands true', (
+      tester,
+    ) async {
+      // An offline batch of saved matches lifts level 1 (60 XP) to level 4
+      // (1020 lifetime XP, 40 into it); this match is worth 100 of that.
+      await pumpClaim(
+        tester,
+        before: _before(xp: 60),
+        reduced: false,
+        result: const LudoXpClaimResult(
+          idempotent: false,
+          xp: 1020,
+          level: 4,
+          xpRequiredForNextLevel: 920,
+          levelsGained: 3,
+        ),
+      );
+      final seen = <int>{};
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        if (find
+            .byKey(const Key('results-level-badge'))
+            .evaluate()
+            .isNotEmpty) {
+          seen.add(badgeLevel(tester));
+        }
+      }
+      await tester.pumpAndSettle();
+
+      expect(seen, containsAll([1, 2, 3, 4]));
+      expect(badgeLevel(tester), 4);
+      expect(_text(tester, 'results-xp-numbers'), '40 / 920 XP to level 5');
+      expect(barFill(tester), closeTo(40 / 920, 0.0001));
+      expect(find.text('+100 XP - Level 4!'), findsOneWidget);
+      // 1020 - 60 lifetime XP moved; 100 is this match, the rest was saved.
+      expect(
+        _text(tester, 'results-xp-extra'),
+        'Includes 860 XP from earlier saved matches',
+      );
+    });
+
+    testWidgets('shows no x / y and no bar when the server curve differs', (
+      tester,
+    ) async {
+      // The server says level 4 spans 1000 XP; this app's curve says 920.
+      await pumpClaim(
+        tester,
+        before: _before(level: 4, xp: 1000, xpRequired: 1000),
+        result: const LudoXpClaimResult(
+          idempotent: false,
+          xp: 1140,
+          level: 4,
+          xpRequiredForNextLevel: 1000,
+          levelsGained: 0,
+        ),
+        delta: 40,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('results-xp-bar')), findsNothing);
+      expect(find.byKey(const Key('results-xp-numbers')), findsNothing);
+      // The level and this match's XP are still true, so they stay.
+      expect(badgeLevel(tester), 4);
+      expect(find.text('+40 XP'), findsOneWidget);
     });
 
     testWidgets('shows no coins when the wallet had not synced yet', (
@@ -686,7 +860,7 @@ void main() {
     ) async {
       const levelled = LudoXpClaimResult(
         idempotent: false,
-        xp: 30,
+        xp: 160,
         level: 2,
         xpRequiredForNextLevel: 300,
         levelsGained: 1,
@@ -708,7 +882,7 @@ void main() {
       expect(find.byKey(const Key('results-levelup-bonus')), findsNothing);
       // The end value is still read from the wallet, drawn without a fill
       // animation because there is no real start.
-      expect(_text(tester, 'results-xp-numbers'), '30 / 300 XP to level 3');
+      expect(_text(tester, 'results-xp-numbers'), '60 / 300 XP to level 3');
     });
 
     testWidgets('never shows coins for a match that did not level up', (
@@ -822,7 +996,7 @@ void main() {
         ..applyXpClaimResult(
           const LudoXpClaimResult(
             idempotent: false,
-            xp: 30,
+            xp: 160,
             level: 2,
             xpRequiredForNextLevel: 300,
             levelsGained: 1,
@@ -854,13 +1028,13 @@ void main() {
             xpClaim: Future.value(
               const LudoXpClaimResult(
                 idempotent: false,
-                xp: 30,
+                xp: 160,
                 level: 2,
                 xpRequiredForNextLevel: 300,
                 levelsGained: 1,
               ),
             ),
-            xpBefore: _before(xp: 80),
+            xpBefore: _before(xp: 60),
             walletState: wallet,
           ),
         ),

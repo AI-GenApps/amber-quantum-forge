@@ -346,8 +346,8 @@ void main() {
           'POST xp/claim': [
             jsonResponse({
               'idempotent': false,
-              'xp': 100,
-              'level': 1,
+              'xp': 150,
+              'level': 2,
               'xpRequiredForNextLevel': 300,
               'levelsGained': 0,
             }),
@@ -357,8 +357,8 @@ void main() {
           ],
           'GET profile': [
             jsonResponse({
-              'level': 1,
-              'xp': 100,
+              'level': 2,
+              'xp': 150,
               'xpRequiredForNextLevel': 300,
             }),
           ],
@@ -430,13 +430,14 @@ void main() {
       transport.releaseClaim();
       await _pumpUntilSettled(tester);
 
-      expect(walletState.xp, 100);
+      expect(walletState.xp, 150);
       expect(walletState.xpRequiredForNextLevel, 300);
       expect(find.byKey(const Key('results-xp-line')), findsOneWidget);
       expect(find.text('+100 XP'), findsOneWidget);
       // The level bar ends on the wallet's real values, read after the claim
-      // settled (the wallet had never synced, so it has no animated start).
-      expect(find.text('100 / 300 XP to level 2'), findsOneWidget);
+      // settled: 150 lifetime XP is 50 into level 2 (which starts at 100).
+      // The wallet had never synced, so the bar has no animated start.
+      expect(find.text('50 / 300 XP to level 3'), findsOneWidget);
     },
   );
 }

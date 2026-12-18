@@ -2,10 +2,14 @@
 // insufficient-balance rejection, equip persistence across a simulated
 // restart, the real-money flow, and the RevenueCat-absent fallback — all
 // over the real LudoGateway/state stack with a scripted transport.
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ludo/src/net/ludo_http.dart' show LudoHttpResponse;
 import 'package:ludo/src/net/ludo_purchases_gateway.dart';
 import 'package:ludo/src/screens/store_screen.dart';
+import 'package:ludo/src/state/ludo_wallet_state.dart';
 import 'package:ludo/src/state/ludo_inventory_state.dart';
 import 'package:ludo/src/theme/ludo_theme.dart';
 import 'package:ludo/src/theme/ludo_theme_tokens.dart';
@@ -15,6 +19,22 @@ import 'package:ludo/src/widgets/ludo_theme_preview_sheet.dart';
 
 import '../net/ludo_test_support.dart';
 import '../state/ludo_store_test_support.dart';
+
+/// A wallet whose `refresh()` can be held open to observe the busy state.
+final class _GatedWallet extends LudoWalletState {
+  _GatedWallet({required super.gateway, required super.authController});
+
+  Completer<void>? gate;
+  int refreshes = 0;
+
+  @override
+  Future<void> refresh() async {
+    refreshes += 1;
+    final pending = gate;
+    if (pending != null) await pending.future;
+    await super.refresh();
+  }
+}
 
 Future<void> _pumpStore(
   WidgetTester tester,
@@ -833,8 +853,12 @@ void main() {
   testWidgets('before the wallet has synced no affordability is shown and '
       'the price still buys (the server decides)', (tester) async {
     final harness = StoreHarness.create();
+    // The wallet endpoint is down, so neither the store's own refresh nor
+    // anything else ever syncs it.
+    harness.transport.failingKeys.add('GET wallet');
     expect(harness.wallet.hasSynced, isFalse);
     await _pumpStore(tester, harness);
+    expect(harness.wallet.hasSynced, isFalse);
 
     expect(find.textContaining('Need '), findsNothing);
     await tester.tap(find.byKey(const Key('store-item-dice_gold-buy-coins')));
@@ -889,5 +913,253 @@ void main() {
     expect(find.byType(LudoThemePreviewSheet), findsNothing);
     expect(harness.transport.requestsFor('POST inventory/purchase'), isEmpty);
     expect(find.text('Coins - Small'), findsOneWidget);
+  });
+
+  group('stale cached balance', () {
+    Map<String, List<LudoHttpResponse>> wallets(
+      List<(int, int)> balances, {
+      Map<String, List<LudoHttpResponse>> more = const {},
+    }) => {
+      'GET wallet': [
+        for (final (coins, diamonds) in balances)
+          jsonResponse({'coins': coins, 'diamonds': diamonds}),
+      ],
+      ...more,
+    };
+
+    int walletRequests(StoreHarness harness) =>
+        harness.transport.requestsFor('GET wallet').length;
+
+    testWidgets('opening the store refreshes a stale wallet in the '
+        'background', (tester) async {
+      // Cached 900 coins; the server now has 2000.
+      final harness = StoreHarness.create(
+        script: wallets([(900, 40), (2000, 40)]),
+      );
+      await harness.wallet.refresh();
+      expect(harness.wallet.coins, 900);
+      await _pumpStore(tester, harness);
+
+      expect(harness.wallet.coins, 2000);
+      expect(find.textContaining('Need '), findsNothing);
+      expect(find.text('2,000'), findsOneWidget);
+    });
+
+    testWidgets('a short price that is affordable after a refresh goes to '
+        'the confirm dialog, in coins, and never to Packs', (tester) async {
+      final harness = StoreHarness.create(
+        script: wallets(
+          [(900, 12), (900, 12), (2000, 12)],
+          more: {
+            'POST inventory/purchase': [
+              jsonResponse(
+                purchaseBody('dice_gold', 'dice', coins: 500, diamonds: 12),
+              ),
+            ],
+          },
+        ),
+      );
+      await harness.wallet.refresh();
+      await _pumpStore(tester, harness);
+      expect(find.text('Need 600 more'), findsNWidgets(2));
+      final before = walletRequests(harness);
+
+      await tester.tap(find.byKey(const Key('store-item-dice_gold-buy-coins')));
+      await tester.pumpAndSettle();
+
+      expect(walletRequests(harness), before + 1);
+      expect(find.text('Confirm purchase'), findsWidgets);
+      expect(find.text('Buy Gold for 1,500 coins?'), findsOneWidget);
+      expect(find.text('Coins - Small'), findsNothing, reason: 'not Packs');
+      expect(harness.transport.requestsFor('POST inventory/purchase'), isEmpty);
+      expect(find.byKey(const Key('store-checking-balance')), findsNothing);
+
+      await _confirm(tester);
+      final request = harness.transport
+          .requestsFor('POST inventory/purchase')
+          .single
+          .$2;
+      expect(request.toString(), contains('coins'));
+    });
+
+    testWidgets('the confirm dialog uses the tapped currency (diamonds)', (
+      tester,
+    ) async {
+      final harness = StoreHarness.create(
+        script: wallets([(900, 12), (900, 12), (900, 40)]),
+      );
+      await harness.wallet.refresh();
+      await _pumpStore(tester, harness);
+
+      await tester.tap(
+        find.byKey(const Key('store-item-dice_gold-buy-diamonds')),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Buy Gold for 30 diamonds?'), findsOneWidget);
+      expect(harness.transport.requestsFor('POST inventory/purchase'), isEmpty);
+    });
+
+    testWidgets('a price still short after the refresh routes to Packs '
+        'without buying', (tester) async {
+      final harness = StoreHarness.create(script: wallets([(900, 12)]));
+      await harness.wallet.refresh();
+      await _pumpStore(tester, harness);
+      final before = walletRequests(harness);
+
+      await tester.tap(find.byKey(const Key('store-item-dice_gold-buy-coins')));
+      await tester.pumpAndSettle();
+
+      expect(walletRequests(harness), before + 1);
+      expect(find.text('Confirm purchase'), findsNothing);
+      expect(find.text('Coins - Small'), findsOneWidget);
+    });
+
+    testWidgets('when the refresh fails the cached number is not trusted: '
+        'the normal confirm opens and the server decides', (tester) async {
+      final harness = StoreHarness.create(script: wallets([(900, 12)]));
+      await harness.wallet.refresh();
+      await _pumpStore(tester, harness);
+      expect(find.text('Need 600 more'), findsNWidgets(2));
+      harness.transport.failingKeys.add('GET wallet');
+
+      await tester.tap(find.byKey(const Key('store-item-dice_gold-buy-coins')));
+      await tester.pumpAndSettle();
+
+      expect(harness.wallet.isOffline, isTrue);
+      expect(find.text('Buy Gold for 1,500 coins?'), findsOneWidget);
+      expect(find.text('Coins - Small'), findsNothing);
+    });
+
+    testWidgets('repeat taps while the balance is being checked are ignored '
+        'and a small busy bar shows', (tester) async {
+      final harness = StoreHarness.create(script: wallets([(900, 12)]));
+      final wallet = _GatedWallet(
+        gateway: harness.gateway,
+        authController: harness.auth,
+      );
+      await wallet.refresh();
+      final inventory = LudoInventoryState(
+        gateway: harness.gateway,
+        authController: harness.auth,
+        walletState: wallet,
+        equipStore: memoryEquipStore(),
+      );
+      await _pumpStore(tester, harness, inventory: inventory, withIap: false);
+      final before = wallet.refreshes;
+
+      // The next refresh hangs until released.
+      final gate = wallet.gate = Completer<void>();
+      final price = find.byKey(const Key('store-item-dice_gold-buy-coins'));
+      await tester.tap(price);
+      await tester.pump();
+      expect(find.byKey(const Key('store-checking-balance')), findsOneWidget);
+      await tester.tap(price);
+      await tester.tap(price);
+      await tester.pump();
+      expect(wallet.refreshes, before + 1);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(wallet.refreshes, before + 1);
+      expect(find.byKey(const Key('store-checking-balance')), findsNothing);
+      // Still short after the refresh: Packs, with no purchase started.
+      expect(find.text('Confirm purchase'), findsNothing);
+    });
+
+    testWidgets('while a purchase sync is pending the price never routes to '
+        'Packs: it says the balance is updating', (tester) async {
+      final harness = StoreHarness.create(
+        script: wallets(
+          [(900, 12)],
+          more: {
+            'POST revenuecat/sync': [
+              jsonResponse({'synced': false, 'reason': 'no_access'}),
+            ],
+          },
+        ),
+      );
+      await harness.wallet.refresh();
+      await _pumpStore(tester, harness);
+      await _openTab(tester, 'Packs');
+      await tester.tap(
+        find.byKey(const Key('store-offer-ludo_coins_small-buy')),
+      );
+      await tester.pumpAndSettle();
+      expect(harness.iap.syncPending, isTrue);
+      expect(harness.purchases.purchased, ['ludo_coins_small']);
+      await _openTab(tester, 'Dice');
+
+      await tester.tap(find.byKey(const Key('store-item-dice_gold-buy-coins')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text('Your balance is still updating. Try again in a moment.'),
+        findsOneWidget,
+      );
+      expect(find.text('Confirm purchase'), findsNothing);
+      expect(find.text('Coins - Small'), findsNothing, reason: 'not Packs');
+      expect(
+        find.byKey(const Key('store-item-dice_gold-buy-coins')),
+        findsOneWidget,
+      );
+      // One sync from the purchase, one retry from the tap, and no second
+      // purchase was started.
+      expect(
+        harness.transport.requestsFor('POST revenuecat/sync'),
+        hasLength(2),
+      );
+      expect(harness.purchases.purchased, hasLength(1));
+    });
+
+    testWidgets('a pending sync that confirms on retry lets the now '
+        'affordable price go to the confirm dialog', (tester) async {
+      final harness = StoreHarness.create(
+        script: wallets(
+          [(900, 12), (900, 12), (2000, 12)],
+          more: {
+            'POST revenuecat/sync': [
+              jsonResponse({'synced': false, 'reason': 'no_access'}),
+              jsonResponse({'synced': true, 'grantedPurchases': 1}),
+            ],
+          },
+        ),
+      );
+      await harness.wallet.refresh();
+      await _pumpStore(tester, harness);
+      await _openTab(tester, 'Packs');
+      await tester.tap(
+        find.byKey(const Key('store-offer-ludo_coins_small-buy')),
+      );
+      await tester.pumpAndSettle();
+      expect(harness.iap.syncPending, isTrue);
+      await _openTab(tester, 'Dice');
+
+      await tester.tap(find.byKey(const Key('store-item-dice_gold-buy-coins')));
+      await tester.pumpAndSettle();
+
+      expect(harness.iap.syncPending, isFalse);
+      expect(find.text('Buy Gold for 1,500 coins?'), findsOneWidget);
+      expect(find.text('Coins - Small'), findsNothing);
+    });
+
+    testWidgets('the preview sheet price re-checks too and opens the '
+        'confirm dialog when affordable', (tester) async {
+      final harness = StoreHarness.create(
+        script: wallets([(900, 12), (900, 12), (2000, 12)]),
+      );
+      await harness.wallet.refresh();
+      await _pumpStore(tester, harness);
+
+      await tester.tap(find.byKey(const Key('store-item-dice_gold-preview')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const Key('store-item-dice_gold-buy-coins')).last,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(LudoThemePreviewSheet), findsNothing);
+      expect(find.text('Buy Gold for 1,500 coins?'), findsOneWidget);
+    });
   });
 }

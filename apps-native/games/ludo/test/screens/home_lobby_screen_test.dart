@@ -361,6 +361,7 @@ void main() {
             telemetry: telemetry,
             diceSeed: 1,
             apiConfigured: false,
+            loadOnlineClient: () async => null,
             onPlayOnline: onPlayOnline,
           ),
         ),
@@ -791,12 +792,92 @@ void main() {
       });
     });
 
+    group('short viewports and large text', () {
+      const cases = [
+        (Size(844, 390), 1.0),
+        (Size(667, 375), 1.0),
+        (Size(375, 667), 3.0),
+        (Size(320, 568), 2.0),
+      ];
+      for (final (size, scale) in cases) {
+        testWidgets(
+          'at ${size.width.toInt()}x${size.height.toInt()} and text scale '
+          '$scale the lobby scrolls and every tile is reachable at a usable '
+          'height',
+          (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1.0;
+            addTearDown(tester.view.reset);
+            await tester.pumpWidget(
+              MaterialApp(
+                theme: ThemeData(useMaterial3: true),
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(scale)),
+                  child: child!,
+                ),
+                home: HomeLobbyScreen(
+                  profile: _testProfile(),
+                  lastSetupStore: newStore(),
+                  localSave: newSave(),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(tester.takeException(), isNull);
+
+            final scrollable = find.byType(Scrollable);
+            expect(
+              tester
+                  .state<ScrollableState>(scrollable)
+                  .position
+                  .maxScrollExtent,
+              greaterThan(0),
+              reason: 'too short for the tiles at a usable size: must scroll',
+            );
+            final screen = Offset.zero & size;
+            for (final title in [
+              'Computer',
+              'Pass N Play',
+              'Play with Friends',
+              'Online',
+            ]) {
+              await tester.scrollUntilVisible(
+                find.text(title),
+                80,
+                scrollable: scrollable,
+              );
+              await tester.pump();
+              final text = tester.getRect(find.text(title));
+              expect(
+                screen.contains(text.topLeft) &&
+                    screen.contains(text.bottomRight),
+                isTrue,
+                reason: '$title at $text is outside $screen',
+              );
+              final tile = tester.getSize(
+                find
+                    .ancestor(
+                      of: find.text(title),
+                      matching: find.byType(LudoPanel),
+                    )
+                    .first,
+              );
+              expect(tile.height, greaterThanOrEqualTo(100), reason: title);
+              expect(tile.width, greaterThanOrEqualTo(48), reason: title);
+            }
+            expect(tester.takeException(), isNull);
+          },
+        );
+      }
+    });
+
     group('layout', () {
       for (final size in const [Size(360, 640), Size(430, 932)]) {
         for (final scale in const [1.0, 1.3]) {
           testWidgets(
             'fits ${size.width.toInt()}x${size.height.toInt()} at text scale '
-            '$scale with all four tiles on screen and no scrolling',
+            '$scale with all four tiles on screen and nothing to scroll',
             (tester) async {
               tester.view.physicalSize = size;
               tester.view.devicePixelRatio = 1.0;
@@ -822,7 +903,15 @@ void main() {
               await tester.pumpAndSettle();
 
               expect(tester.takeException(), isNull);
-              expect(find.byType(Scrollable), findsNothing);
+              // Everything fits, so today's fill layout stays: nothing
+              // to scroll.
+              expect(
+                tester
+                    .state<ScrollableState>(find.byType(Scrollable))
+                    .position
+                    .maxScrollExtent,
+                0,
+              );
               final screen = Offset.zero & size;
               for (final title in [
                 'Play now',
