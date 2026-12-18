@@ -15,8 +15,9 @@ configRoutes.get("/app-metadata", async (c) => {
   try {
     const rows = await db.select().from(appConfig);
     const config: Record<string, unknown> = {};
+    // Anyone can read this, so return only registered keys: the table may hold private rows.
     for (const row of rows) {
-      config[row.key] = row.value;
+      if (isConfigKey(row.key)) config[row.key] = row.value;
     }
     // Not stored: derived from the environment, present only while the relay is fully configured,
     // so a client discovers it without a new app release. Clients then ask for a relay token.

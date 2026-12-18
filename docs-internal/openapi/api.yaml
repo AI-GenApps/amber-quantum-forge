@@ -497,7 +497,7 @@ paths:
       operationId: getAppMetadata
       responses:
         "200":
-          description: Current app metadata key/value map. While the realtime relay is fully configured it also carries `match_relay` (`{wsUrl, protocol}`), derived from the server environment
+          description: Public app metadata key/value map. Only the keys registered in `CONFIG_KEYS` are returned. While the realtime relay is fully configured it also carries `match_relay` (`{wsUrl, protocol}`), derived from the server environment
           content:
             application/json:
               schema:

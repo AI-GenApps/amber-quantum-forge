@@ -28,6 +28,8 @@ No authentication required. Returns the JSONB value for the given key.
 
 Example: `GET /api/config/app-metadata`
 
+The endpoint is public, so it returns only the keys registered in `CONFIG_KEYS` (`packages/api/src/types/config.ts`). Any other row in `app_config` stays private. Never register a secret there.
+
 `GET /api/config/app-metadata` also carries one key that is not stored in `app_config`: `match_relay: { wsUrl, protocol }`, derived from the API environment and present only while the realtime relay is fully configured (see [Match relay](match-relay.md)). Clients use it to find the relay socket and fall back to their existing transport when it is absent.
 
 ### Admin write
