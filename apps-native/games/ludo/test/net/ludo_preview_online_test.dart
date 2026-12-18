@@ -442,6 +442,9 @@ final class _EarningSdk implements LudoRewardedAdSdk {
   }) async => LudoConsentOutcome.canRequestAds;
 
   @override
+  Future<LudoUmpStatus> umpStatus() async => LudoUmpStatus.unknown;
+
+  @override
   Future<void> initialize() async {}
 
   @override
@@ -454,7 +457,10 @@ final class _EarningSdk implements LudoRewardedAdSdk {
 
 final class _EarningAd implements LudoRewardedAdHandle {
   @override
-  Future<bool> show() async => true;
+  Future<bool> show({void Function()? onShown}) async {
+    onShown?.call();
+    return true;
+  }
 
   @override
   void dispose() {}

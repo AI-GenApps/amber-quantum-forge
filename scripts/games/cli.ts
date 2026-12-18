@@ -12,7 +12,7 @@ import { flag, requireApp } from "./toolchain";
 import { generateXcodeProjects } from "./xcodegen";
 
 export type { PhysicalDeviceStatus } from "./cli-device";
-export { classifyPhysicalDevice } from "./cli-device";
+export { classifyPhysicalDevice, deviceRunArguments } from "./cli-device";
 
 function generated(args: string[]): void {
   const output = flag(args, "--output") ?? args[0];

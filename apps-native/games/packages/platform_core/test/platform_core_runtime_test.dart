@@ -125,4 +125,44 @@ void main() {
     expect((event.fields['details'] as Map)['caption'], '[redacted]');
     expect((event.fields['details'] as Map)['score'], 10);
   });
+  test(
+    'telemetry keeps the additive Ludo analytics keys and still drops others',
+    () {
+      final sink = MemoryTelemetrySink();
+      final recorder = TelemetryRecorder(
+        context: context(AppEnvironment.debug),
+        clock: FixedClock(DateTime.utc(2026, 1, 1)),
+        sink: sink,
+      );
+
+      recorder.record(
+        'purchase_completed',
+        fields: {
+          'currency': 'INR',
+          'is_first_session': true,
+          'placement': 'coin',
+          'product_id': 'coins_small',
+          'result': 'win',
+          'step': 'home_reached',
+          'value': 99.0,
+          'email': 'player@example.com',
+          'display_name': 'A Player',
+          'firebase_uid': 'uid-123',
+        },
+      );
+
+      final fields = sink.events.single.fields;
+      expect(fields.keys.toSet(), {
+        'currency',
+        'is_first_session',
+        'placement',
+        'product_id',
+        'result',
+        'step',
+        'value',
+      });
+      expect(fields['value'], 99.0);
+      expect(fields['currency'], 'INR');
+    },
+  );
 }

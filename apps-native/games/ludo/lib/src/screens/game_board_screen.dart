@@ -56,6 +56,7 @@ import '../state/ludo_settings_store.dart';
 import '../state/ludo_sound_settings.dart';
 import '../state/ludo_wallet_state.dart';
 import '../state/reduced_motion_setting.dart';
+import '../telemetry/ludo_analytics_runtime.dart';
 import '../telemetry/ludo_telemetry.dart';
 import '../theme/ludo_theme_tokens.dart';
 import '../widgets/ludo_centre_dice_overlay.dart';
@@ -403,6 +404,11 @@ class _GameBoardScreenState extends State<GameBoardScreen>
 
   /// `true` from a confirmed online Quit until the board is popped.
   bool _quitting = false;
+
+  /// `ludo_match_finished` (`abandoned`) was recorded for this online match;
+  /// it keeps that event to once per match and stops a later `finished` view
+  /// from recording a second one.
+  bool _matchAbandonedRecorded = false;
 
   /// Online seats already known to have left (see [_noteDepartures]).
   final Set<int> _departedSeats = {};

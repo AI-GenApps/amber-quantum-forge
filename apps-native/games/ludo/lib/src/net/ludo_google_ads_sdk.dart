@@ -31,8 +31,60 @@ bool get isAndroidPlatform {
   }
 }
 
+/// One paid-ad callback from the AdMob SDK, reduced to what analytics needs.
+final class LudoPaidAdEvent {
+  const LudoPaidAdEvent({
+    required this.value,
+    required this.currency,
+    required this.adSource,
+    required this.adUnitId,
+  });
+
+  /// Estimated revenue in currency units (AdMob reports micros).
+  final double value;
+
+  /// ISO 4217 code, e.g. `USD`.
+  final String currency;
+  final String? adSource;
+  final String? adUnitId;
+}
+
+/// Converts AdMob's `onPaidEvent` arguments (revenue in micros) to a
+/// [LudoPaidAdEvent], or `null` when there is nothing to report (zero,
+/// negative or non-finite revenue, or no currency).
+LudoPaidAdEvent? ludoPaidAdEvent({
+  required double valueMicros,
+  required String currencyCode,
+  String? adSource,
+  String? adUnitId,
+}) {
+  final value = valueMicros / 1000000;
+  final currency = currencyCode.trim();
+  if (!value.isFinite || value <= 0 || currency.isEmpty) return null;
+  return LudoPaidAdEvent(
+    value: value,
+    currency: currency.toUpperCase(),
+    adSource: adSource,
+    adUnitId: adUnitId,
+  );
+}
+
+/// Maps UMP's [ConsentStatus] onto [LudoUmpStatus]. Only `notRequired` is
+/// "no consent needed"; `obtained` means the form was completed (whatever the
+/// player chose), `required` means unanswered, and anything else is unknown.
+LudoUmpStatus ludoUmpStatusFrom(ConsentStatus status) => switch (status) {
+  ConsentStatus.notRequired => LudoUmpStatus.notRequired,
+  ConsentStatus.obtained => LudoUmpStatus.obtained,
+  ConsentStatus.required => LudoUmpStatus.required,
+  ConsentStatus.unknown => LudoUmpStatus.unknown,
+};
+
 final class GoogleLudoRewardedAdSdk implements LudoRewardedAdSdk {
-  const GoogleLudoRewardedAdSdk();
+  const GoogleLudoRewardedAdSdk({this.onPaid});
+
+  /// Called for every estimated-revenue event of a rewarded ad (AdMob only
+  /// sends these for allowlisted accounts). Failures are swallowed.
+  final void Function(LudoPaidAdEvent event)? onPaid;
 
   @override
   Future<LudoConsentOutcome> gatherConsent({
@@ -64,6 +116,17 @@ final class GoogleLudoRewardedAdSdk implements LudoRewardedAdSdk {
     return await info.canRequestAds()
         ? LudoConsentOutcome.canRequestAds
         : LudoConsentOutcome.consentDeclined;
+  }
+
+  @override
+  Future<LudoUmpStatus> umpStatus() async {
+    try {
+      return ludoUmpStatusFrom(
+        await ConsentInformation.instance.getConsentStatus(),
+      );
+    } on Object {
+      return LudoUmpStatus.unknown;
+    }
   }
 
   @override
@@ -102,6 +165,7 @@ final class GoogleLudoRewardedAdSdk implements LudoRewardedAdSdk {
                   )
                   .then<void>((_) {}, onError: (Object _) {})
                   .whenComplete(() {
+                    _watchPaidEvents(ad);
                     if (!completer.isCompleted) {
                       completer.complete(_GoogleRewardedAdHandle(ad));
                     }
@@ -126,16 +190,44 @@ final class GoogleLudoRewardedAdSdk implements LudoRewardedAdSdk {
   }
 }
 
+extension on GoogleLudoRewardedAdSdk {
+  void _watchPaidEvents(RewardedAd ad) {
+    final onPaid = this.onPaid;
+    if (onPaid == null) return;
+    ad.onPaidEvent = (paidAd, valueMicros, precision, currencyCode) {
+      try {
+        final event = ludoPaidAdEvent(
+          valueMicros: valueMicros,
+          currencyCode: currencyCode,
+          adSource:
+              paidAd.responseInfo?.loadedAdapterResponseInfo?.adSourceName,
+          adUnitId: paidAd.adUnitId,
+        );
+        if (event != null) onPaid(event);
+      } on Object {
+        // Analytics must never break the ad flow.
+      }
+    };
+  }
+}
+
 final class _GoogleRewardedAdHandle implements LudoRewardedAdHandle {
   _GoogleRewardedAdHandle(this._ad);
 
   final RewardedAd _ad;
 
   @override
-  Future<bool> show() {
+  Future<bool> show({void Function()? onShown}) {
     final done = Completer<bool>();
     var earned = false;
     _ad.fullScreenContentCallback = FullScreenContentCallback<RewardedAd>(
+      onAdShowedFullScreenContent: (_) {
+        try {
+          onShown?.call();
+        } on Object {
+          // Analytics must never break the ad flow.
+        }
+      },
       onAdDismissedFullScreenContent: (_) {
         if (!done.isCompleted) done.complete(earned);
       },

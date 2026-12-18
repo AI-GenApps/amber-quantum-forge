@@ -12,6 +12,7 @@ import 'src/state/ludo_dice_position_setting.dart';
 import 'src/state/ludo_settings_store.dart';
 import 'src/state/ludo_sound_settings.dart';
 import 'src/state/reduced_motion_setting.dart';
+import 'src/telemetry/ludo_analytics_runtime.dart' show LudoAnalyticsRuntime;
 import 'src/telemetry/ludo_crash_reporter.dart'
     show LudoCrashReporting, createLudoCrashReporter;
 
@@ -26,6 +27,10 @@ Future<void> main() async {
   // `NullCrashReporter` until Firebase initializes (below), and a failing
   // reporter never breaks error handling.
   LudoCrashReporting.instance.install();
+  // Task 30: every `LudoTelemetry()` built from here on forwards to the
+  // analytics hub. The hub drops events until `start` (below) picks the real
+  // implementation, and keeps them for it if Firebase finishes first.
+  LudoAnalyticsRuntime.instance.installTelemetrySink();
   // Fire-and-forget: `ensureLudoFirebaseInitialized` never throws (it
   // swallows and reports `false` for a missing/invalid Firebase config),
   // and nothing in `runApp` below waits on it — every local mode (Computer,
@@ -80,11 +85,15 @@ Future<void> main() async {
 }
 
 /// Initializes Firebase, then (only if that succeeded) swaps the real
-/// Crashlytics reporter into the already-installed crash handlers. Never
-/// throws: with no Firebase config the `NullCrashReporter` stays active.
+/// Crashlytics reporter into the already-installed crash handlers, and starts
+/// analytics. Never throws: with no Firebase config the `NullCrashReporter`
+/// stays active and analytics is a no-op.
 Future<void> _initFirebaseAndCrashReporting() async {
   final available = await ensureLudoFirebaseInitialized();
   LudoCrashReporting.instance.activate(
     createLudoCrashReporter(firebaseAvailable: available),
   );
+  // Task 30: analytics, install attribution and (when configured) Meta, all
+  // behind the UMP consent gate. Never throws; nothing waits on it.
+  unawaited(LudoAnalyticsRuntime.instance.start(firebaseAvailable: available));
 }

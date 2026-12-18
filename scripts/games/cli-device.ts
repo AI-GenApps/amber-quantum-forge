@@ -1,8 +1,8 @@
-import { gameDartDefines } from "./cli-build";
+import { gameDartDefines, runRedacted } from "./cli-build";
 import { selectedApps } from "./cli-commands";
 import { parseEnvironment, writeGameConfigs } from "./config";
 import { type GameRegistration, isWebGame, webEngineMessage } from "./registry";
-import { appDirectory, capture, flag, requireApp, run } from "./toolchain";
+import { appDirectory, capture, flag, requireApp } from "./toolchain";
 import { generateXcodeProject } from "./xcodegen";
 
 export type PhysicalDeviceStatus =
@@ -60,6 +60,31 @@ function deviceInfo(deviceId: string): { status: PhysicalDeviceStatus; platform?
   }
 }
 
+/**
+ * The `flutter run` arguments of a physical-device run. It forwards the same
+ * build-time settings as `games:build` (including `LUDO_ANALYTICS_DEBUG`, which
+ * is what lets a debug device run reach Firebase DebugView).
+ */
+export function deviceRunArguments(
+  game: GameRegistration,
+  mode: string,
+  device: string,
+  environment: string,
+  env: NodeJS.ProcessEnv = process.env,
+): string[] {
+  return [
+    "run",
+    `--${mode}`,
+    "--device-id",
+    device,
+    "--dart-define",
+    `GAME_ENVIRONMENT=${environment}`,
+    "--dart-define",
+    `APP_VERSION=${game.release.version}`,
+    ...gameDartDefines(game, env),
+  ];
+}
+
 export function runGame(args: string[]): void {
   const environment = parseEnvironment(flag(args, "--environment") ?? "debug");
   const mode = flag(args, "--mode") ?? "debug";
@@ -106,19 +131,6 @@ export function runGame(args: string[]): void {
     }
     generateXcodeProject(appDirectory(game), game.identity.iosBundleId);
   }
-  run(
-    "flutter",
-    [
-      "run",
-      `--${mode}`,
-      "--device-id",
-      device,
-      "--dart-define",
-      `GAME_ENVIRONMENT=${environment}`,
-      "--dart-define",
-      `APP_VERSION=${game.release.version}`,
-      ...gameDartDefines(game),
-    ],
-    appDirectory(game),
-  );
+  // Redacted: a failed run's error message carries every --dart-define value.
+  runRedacted("flutter", deviceRunArguments(game, mode, device, environment), appDirectory(game));
 }

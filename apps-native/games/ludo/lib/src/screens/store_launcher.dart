@@ -14,6 +14,8 @@ import '../state/ludo_iap_state.dart';
 import '../state/ludo_inventory_state.dart';
 import '../state/ludo_wallet_state.dart';
 import '../state/reduced_motion_setting.dart';
+import '../telemetry/ludo_analytics_runtime.dart';
+import '../telemetry/ludo_telemetry.dart';
 import 'store_screen.dart';
 
 /// Opens the store. With no [onlineClient] (no API URL or Firebase in this
@@ -51,9 +53,13 @@ Future<void> openLudoStore(
       authController: onlineClient.authController,
       walletState: walletState,
       inventoryState: inventory,
+      telemetry: LudoTelemetry(),
     );
   }
   if (!context.mounted) return;
+  LudoAnalyticsRuntime.instance.firstSessionStep(
+    LudoFirstSessionSteps.storeOpened,
+  );
   await Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) => StoreScreen(
