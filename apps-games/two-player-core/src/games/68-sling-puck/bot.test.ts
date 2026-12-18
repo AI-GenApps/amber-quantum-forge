@@ -20,7 +20,7 @@ const readyView = (seed = 1, seat: "p1" | "p2" = "p1"): SlingView => {
   return { ...core.view(run(state, 200), seat), stageAge: 200 };
 };
 
-describe("68 Sling Puck bot candidates", () => {
+describe("68 Glacier Flick bot candidates", () => {
   it("offers direct shots through the gap, and bank shots from level 2", () => {
     const view = readyView();
     expect(allCandidates(view, false)).toHaveLength(4 * 5 * 6);
@@ -49,7 +49,7 @@ describe("68 Sling Puck bot candidates", () => {
   });
 });
 
-describe("68 Sling Puck bot sims and scores", () => {
+describe("68 Glacier Flick bot sims and scores", () => {
   it("tries a flick on a copy and leaves the view alone", () => {
     const view = readyView();
     const before = JSON.stringify(view);
@@ -90,7 +90,7 @@ describe("68 Sling Puck bot sims and scores", () => {
   });
 });
 
-describe("68 Sling Puck bot errors", () => {
+describe("68 Glacier Flick bot errors", () => {
   it("blurs the pull but always leaves a real pull", () => {
     const rng = makeRng(4);
     for (const level of BOT_LEVELS) {
@@ -120,7 +120,7 @@ describe("68 Sling Puck bot errors", () => {
   });
 });
 
-describe("68 Sling Puck bot behaviour", () => {
+describe("68 Glacier Flick bot behaviour", () => {
   it("waits while thinking and when it cannot act", () => {
     const bot = createSlingBot();
     const fresh = core.view(startState(), "p1");

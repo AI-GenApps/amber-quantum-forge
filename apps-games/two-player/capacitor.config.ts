@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "app.w3dev.twoplayer",
-  appName: "Duo Arcade (working title)",
+  appName: "Thumbfoolery",
   webDir: "dist",
   backgroundColor: "#14162B",
   android: { webContentsDebuggingEnabled: false },

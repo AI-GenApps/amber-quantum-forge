@@ -69,8 +69,8 @@ Arch: GT grid-turn, CD card/dice-turn, RP real-time physics, RT reaction/tap rac
 | 65 | Taxi Race | Cab Dash | RP | M | E | 8 | Swipe lanes/jump through traffic, race |
 | 66 | Wrestle | Flip Wrestle | RP | L | M | 10 | Floppy jump-wrestling; push rival down |
 | 67 | Snakes & Ladders | Snakes & Ladders | CD | S | E | 1 | Roll and move |
-| 68 | Sling Puck | Sling Puck | AS | M | M | 7 | Flick all pucks into the rival's zone |
-| 69 | Wheelie | Wheelie | RT | S | E | 5 | Hold throttle to balance, longest wins (?) |
+| 68 | Sling Puck | Glacier Flick | AS | M | M | 7 | Flick all pucks into the rival's zone |
+| 69 | Wheelie | One-Wheel Wonder | RT | S | E | 5 | Hold throttle to balance, longest wins (?) |
 | 70 | Happy Hippos | Gobble Gators | RT | S | E | 4 | Tap to eat balls: own +2, rival -1; first to 50 |
 | 72 | Sumo | Sumo Tap | RT | S | E | 4 | Tap-mash to push rival out |
 | 73 | Air Hockey | Air Hockey | RP | M | M | 1 | Paddle drag, puck physics, 3 goals |
@@ -91,9 +91,9 @@ Arch: GT grid-turn, CD card/dice-turn, RP real-time physics, RT reaction/tap rac
 | 88 | Spike Attacks | Spike Grid | RP | M | E | 8 | 4x4 floor, spikes sweep rows/cols, hide behind stones |
 | 89 | 23 Yazy | Dice Sheet 2 | CD | M | M | 3 | Sheet variant of #10, shares its core (?) |
 | 90 | Reversi | Reversi | GT | M | H | 2 | Flip lines; most discs wins |
-| 91 | Road Dodge | Road Dodge | RT | S | E | 5 | Steer to dodge obstacles |
+| 91 | Road Dodge | Lane Swerve | RT | S | E | 5 | Steer to dodge obstacles |
 | 92 | Shut the Box | Shut the Box | CD | S | M | 3 | Roll, flip tiles summing to the roll |
-| 93 | Stampede | Stampede | RT | S | E | 5 | Jump hazards from either side (?) |
+| 93 | Stampede | Boulder Leap | RT | S | E | 5 | Jump hazards from either side (?) |
 | 96 | Sea Battle | Fleet Hunt | GT | M | H | 2 | Hidden fleets, guess shots (pass-device) |
 | 97 | Guess the Animal | Animal Quiz | OT | S | M | 3 | Yes/no questions to find the animal (pass-device) |
 | 98 | Crash It | Car Clash | RP | L | M | 10 | Drive/flip a car; hit the rival's head |
@@ -105,11 +105,11 @@ Arch: GT grid-turn, CD card/dice-turn, RP real-time physics, RT reaction/tap rac
 | 104 | Traffic Jam | Bumper Arena | RP | M | M | 9 | Bumper cars, push rival into water |
 | 105 | Money Grabber | Cash Grab | RT | M | E | 4 | Multi-touch drag money to your safe |
 | 106 | Pinball | Pinball Duel | RP | L | M | 10 | Shared or mirrored table, flippers |
-| 107 | Star Catcher | Star Catcher | RP | M | E | 8 | Grab stars, avoid black holes; first to 7 (?) |
+| 107 | Star Catcher | Comet Swoop | RP | M | E | 8 | Grab stars, avoid black holes; first to 7 (?) |
 | 108 | Mini Soccer | Mini Soccer | RP | L | M | 10 | Joystick players, 90 s match |
 | 109 | Disco Battle | Beat Match | RT | M | E | 6 | Rhythm taps; higher score wins |
 | 110 | Fruit Duel | Fruit Slash | RT | S | E | 4 | Tap on cue; false starts penalised; first to 10 |
-| 111 | Beach Ball | Beach Ball | RP | M | M | 9 | Volley over the net; first to 3 |
+| 111 | Beach Ball | Otter Splash | RP | M | M | 9 | Volley over the net; first to 3 |
 | 112 | Basket Ball | Hoops Duel | RP | L | M | 10 | One-on-one hoops |
 | 113 | Sword Thrower | Blade Toss | RP | L | M | 10 | Throw blades at targets, parry incoming (?) |
 | 115 | Frozen Beaks | Ice Waddle | RP | M | E | 8 | Slide on ice, avoid holes, first to 30 fish |

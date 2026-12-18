@@ -133,7 +133,7 @@ const NEW_WEB_GAMES = [
   {
     id: "two_player",
     slug: "two-player",
-    title: "Duo Arcade (working title)",
+    title: "Thumbfoolery",
     epic: "30-two-player-pack",
     appId: "app.w3dev.twoplayer",
     // The pack's planning folder is named for the pack, not for the app slug.

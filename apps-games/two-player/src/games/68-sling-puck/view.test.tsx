@@ -109,7 +109,7 @@ const play = async (
 ): Promise<Harness> => {
   const entry = makeEntry(68, "AS", {
     slug: "sling-puck",
-    name: "Sling Puck",
+    name: "Glacier Flick",
     load: async () => ({ game }),
   });
   app = await mountApp({
@@ -136,7 +136,7 @@ const until = async (harness: Harness, want: string, limit = 120): Promise<void>
   }
 };
 
-describe("Sling Puck view: contract and maths", () => {
+describe("Glacier Flick view: contract and maths", () => {
   it("exports the game module with the core and a seat view", () => {
     expect(game.core).toBe(slingPuckCore);
     expect(game.Seat).toBe(SlingSeat);
@@ -164,7 +164,7 @@ describe("Sling Puck view: contract and maths", () => {
   });
 });
 
-describe("Sling Puck view: vs Friend", () => {
+describe("Glacier Flick view: vs Friend", () => {
   it("draws the whole rink in each seat, own pucks nearest, the top seat in its turned face", async () => {
     await play("friend");
     expect(
@@ -330,7 +330,7 @@ describe("Sling Puck view: vs Friend", () => {
   });
 });
 
-describe("Sling Puck view: vs Bot", () => {
+describe("Glacier Flick view: vs Bot", () => {
   it.each([
     1, 2, 3,
   ] as const)("seat 2 is the bot at level %i and flicks by itself", async (level) => {
@@ -357,7 +357,7 @@ describe("Sling Puck view: vs Bot", () => {
   }, 30000);
 });
 
-describe("Sling Puck view: reduced motion", () => {
+describe("Glacier Flick view: reduced motion", () => {
   it("draws the lit pucks without the pulse and still plays", async () => {
     const harness = await play("friend", null, true);
     expect(q("sling-p1")?.dataset.reduced).toBe("true");
@@ -372,7 +372,7 @@ describe("Sling Puck view: reduced motion", () => {
   });
 });
 
-describe("Sling Puck view: the seat view on its own", () => {
+describe("Glacier Flick view: the seat view on its own", () => {
   const played: string[] = [];
   const props = (patch: Partial<SlingView> = {}): SeatProps<SlingView, SlingAction> => {
     const state = slingPuckCore.init({

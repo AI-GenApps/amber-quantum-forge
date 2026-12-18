@@ -22,7 +22,7 @@ const useRing = (view: StampedeView, seat: Seat, enabled: boolean): number | nul
   return age >= 0 && age <= JUMP_STEPS ? age : null;
 };
 
-/** One seat of Stampede: its own lane upright, a runner on the ground and a whole-half jump pad. */
+/** One seat of Boulder Leap: its own lane upright, a runner on the ground and a whole-half jump pad. */
 export function StampedeSeat(props: SeatProps<StampedeView, StampedeAction>) {
   const { seat, view, submit, feel, isBot, size, reducedMotion } = props;
   const rival: Seat = seat === "p1" ? "p2" : "p1";

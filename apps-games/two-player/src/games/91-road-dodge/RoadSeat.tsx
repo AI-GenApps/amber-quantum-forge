@@ -21,7 +21,7 @@ const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 
 type Props = SeatProps<RoadView, SteerAction>;
 
-/** One seat of Road Dodge: its own three-lane road upright, a left pad and a right pad. */
+/** One seat of Lane Swerve: its own three-lane road upright, a left pad and a right pad. */
 export function RoadSeat(props: Props) {
   const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";

@@ -1,4 +1,4 @@
-/* Beach Ball: bright lagoon, diagonal glints, wavy coral and blue end strips, a six-panel ball, otter pups on ring floats, lawn with round bushes. */
+/* Otter Splash: bright lagoon, diagonal glints, wavy coral and blue end strips, a six-panel ball, otter pups on ring floats, lawn with round bushes. */
 .bb { position: absolute; inset: 0; overflow: hidden; background: #56b46a; touch-action: none; }
 .bb__pool, .bb__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .bb-lawn { fill: #5fbf72; }

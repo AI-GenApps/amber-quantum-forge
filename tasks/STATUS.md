@@ -7,7 +7,7 @@ Last updated: 2026-12-15.
 Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Games CI timeout and two-player-core shards (#63, #70), Steam desktop wrapper v1 offline-only (#47), Playgama Bridge (#53), Roblox games (#41–#44, #48) and YouTube Playables (#40), merged on 2026-12-17. Patrol spike (#59) closed as reference.
 
 1. Ludo Vortex: start the 12-tester × 14-day Play closed test (owner).
-2. Two-player pack: rename the six titles that match reference-app titles and pick a real name for "Duo Arcade"; decide on Cloudflare deploy (owner decision, then code).
+2. Two-player pack: named Thumbfoolery, six matching titles renamed and Cloudflare deploy added (2026-12-18). Left: trademark check before a store release; run its Playwright e2e in CI.
 3. Playgama: submit Lantern Loops first; Drop & Fuse needs recorded SFX before submission.
 4. Owner QA pass: epics 19–24, 26, 28; Chess 1.0 submit; merge-games App Store records; prod migration 0017.
 5. Steam follow-ups (need a real Steam app id): Steam-ticket auth, overlay, macOS notarization, depot IDs.

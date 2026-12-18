@@ -69,7 +69,7 @@ export const chase: Heading = async (page, seat, step, n) => {
 /**
  * Pushes a ball along the screen's y axis: get behind it first (on the far side from where it
  * should go), then run straight at it. `towardOwn` true pushes toward the seat's own end of its
- * frame (Beetle Ball: the ball goes into your own base), false toward the rival's end (Beach Ball).
+ * frame (Beetle Ball: the ball goes into your own base), false toward the rival's end (Otter Splash).
  */
 export const push =
   (own: (seat: SeatId) => string, ball: (seat: SeatId) => string, towardOwn: boolean): Heading =>
@@ -85,7 +85,7 @@ export const push =
     return toward(me, isBehind ? at : behind, fallback);
   };
 
-/** #111 Beach Ball: a lone short tap is a splash dash, so tap on every third pass, then swim. */
+/** #111 Otter Splash: a lone short tap is a splash dash, so tap on every third pass, then swim. */
 export const withDash =
   (swim: Drive): Drive =>
   async (ctx) => {

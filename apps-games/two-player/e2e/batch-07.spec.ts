@@ -45,7 +45,7 @@ const GAMES: readonly GameCase[] = [
   { id: 11, slug: "cup-toss", name: "Cup Toss", drive: cupToss },
   { id: 23, slug: "dart-board", name: "Dart Board", drive: dartBoard },
   { id: 44, slug: "bamboo-slice", name: "Bamboo Slice", drive: bambooSlice },
-  { id: 68, slug: "sling-puck", name: "Sling Puck", drive: slingPuck },
+  { id: 68, slug: "sling-puck", name: "Glacier Flick", drive: slingPuck },
   { id: 75, slug: "mini-golf", name: "Mini Golf", drive: () => putts(75) },
   { id: 79, slug: "ten-pin-bowling", name: "Ten Pin Bowling", drive: bowling },
   { id: 100, slug: "power-kick-golf", name: "Power Kick Golf", drive: () => putts(100) },

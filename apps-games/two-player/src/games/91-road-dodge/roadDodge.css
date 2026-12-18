@@ -1,4 +1,4 @@
-/* Road Dodge: a dusk-grey three-lane road, butter dashes, teal bushes on warm sand, a rounded cab. */
+/* Lane Swerve: a dusk-grey three-lane road, butter dashes, teal bushes on warm sand, a rounded cab. */
 .rd { position: absolute; inset: 0; overflow: hidden; background: #d9b27c; }
 .rd__stage { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .rd-sand { fill: #e3c28f; }

@@ -19,7 +19,7 @@ export type {
 export const metadata = {
   id: 93,
   slug: "stampede",
-  name: "Stampede",
+  name: "Boulder Leap",
   arch: "RT",
   minTouchPoints: 2,
   hasBot: true,

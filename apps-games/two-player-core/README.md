@@ -1,6 +1,6 @@
 # @web-games/two-player-core
 
-Pure TypeScript rules, bots and shared engine kits for the Duo Arcade (working title) two-player pack (epic 30). No DOM, no network, no storage. The view lives in `apps-games/two-player`.
+Pure TypeScript rules, bots and shared engine kits for the Thumbfoolery two-player pack (epic 30). No DOM, no network, no storage. The view lives in `apps-games/two-player`.
 
 ## Layout
 

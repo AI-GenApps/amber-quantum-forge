@@ -30,7 +30,7 @@ const snapshot = (view: SlingView) => ({
 });
 
 /**
- * One seat of Sling Puck: the whole rink upright in this seat's frame, its own pucks nearest. The
+ * One seat of Glacier Flick: the whole rink upright in this seat's frame, its own pucks nearest. The
  * seat to move presses on one of its pucks, pulls back (a band stretches from the puck) and lifts
  * to flick it. One finger per seat; the shell turns the top copy and mirrors the touches.
  */

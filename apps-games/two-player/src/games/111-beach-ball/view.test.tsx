@@ -63,7 +63,7 @@ const play = async (
 ): Promise<Harness> => {
   const entry = makeEntry(111, "RP", {
     slug: "beach-ball",
-    name: "Beach Ball",
+    name: "Otter Splash",
     minTouchPoints: 2,
     load: async () => ({ game }),
   });

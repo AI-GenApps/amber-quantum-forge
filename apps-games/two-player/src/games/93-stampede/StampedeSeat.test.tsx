@@ -35,7 +35,7 @@ const play = async (
 ): Promise<Harness> => {
   const entry = makeEntry(93, "RT", {
     slug: "stampede",
-    name: "Stampede",
+    name: "Boulder Leap",
     minTouchPoints: 2,
     load: async () => ({ game }),
   });

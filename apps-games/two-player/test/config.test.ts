@@ -15,7 +15,7 @@ describe("two-player app config", () => {
   });
 
   it("takes the app name and the page title from brand.ts", () => {
-    expect(GAME_TITLE).toBe("Duo Arcade (working title)");
+    expect(GAME_TITLE).toBe("Thumbfoolery");
     expect(config.appName).toBe(GAME_TITLE);
     const html = read("index.html");
     expect(html).toContain(`<title>${GAME_TITLE}</title>`);

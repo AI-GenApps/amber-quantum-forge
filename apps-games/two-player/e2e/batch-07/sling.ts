@@ -15,7 +15,7 @@ interface PuckReading {
 }
 
 /**
- * #68 Sling Puck: the seat to move presses one of its pucks that is still on its own side, pulls
+ * #68 Glacier Flick: the seat to move presses one of its pucks that is still on its own side, pulls
  * back away from the barrier gap (the band stretches) and lifts to flick it at the gap. The second
  * seat of a friend match pulls a short way, so its pucks stall on its own side.
  */

@@ -41,7 +41,7 @@ const play = async (
 ): Promise<Harness> => {
   const entry = makeEntry(69, "RT", {
     slug: "wheelie",
-    name: "Wheelie",
+    name: "One-Wheel Wonder",
     minTouchPoints: 4,
     load: async () => ({ game }),
   });

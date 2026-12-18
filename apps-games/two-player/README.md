@@ -1,6 +1,6 @@
 # @web-games/two-player
 
-Duo Arcade (working title): 103 original two-player games in one portrait, offline web app. Same-device split screen (seat 1 at the bottom, seat 2 at the top, rotated 180 degrees) or against a bot with three levels. Vite 8, Preact 11, Capacitor 8, Vitest, Playwright, on the shared kit `@web-games/kit`. Rules and bots live in `@web-games/two-player-core` (see its README for the `GameCore` contract).
+Thumbfoolery: 103 original two-player games in one portrait, offline web app. Same-device split screen (seat 1 at the bottom, seat 2 at the top, rotated 180 degrees) or against a bot with three levels. Vite 8, Preact 11, Capacitor 8, Vitest, Playwright, on the shared kit `@web-games/kit`. Rules and bots live in `@web-games/two-player-core` (see its README for the `GameCore` contract).
 
 ## Layout
 

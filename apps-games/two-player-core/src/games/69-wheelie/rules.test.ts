@@ -35,7 +35,7 @@ describe("69 wheelie: metadata and setup", () => {
     expect(metadata).toEqual({
       id: 69,
       slug: "wheelie",
-      name: "Wheelie",
+      name: "One-Wheel Wonder",
       arch: "RT",
       minTouchPoints: 4,
       hasBot: true,

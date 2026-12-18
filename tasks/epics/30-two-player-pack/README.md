@@ -1,4 +1,4 @@
-# Epic 30 — Two-player pack (Duo Arcade, working title)
+# Epic 30 — Two-player pack (Thumbfoolery)
 
 103 original two-player games in one portrait, offline web app. Same-device split screen (seat 1 at the bottom, seat 2 at the top, rotated 180 degrees) and against a bot with three levels. Plan and owner decisions: [`.agents/games/two-player-pack/`](../../../.agents/games/two-player-pack/README.md). Progress: [`STATUS.md`](STATUS.md).
 

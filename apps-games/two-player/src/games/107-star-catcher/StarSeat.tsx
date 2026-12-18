@@ -101,7 +101,7 @@ const useCatchFeel = (
   }, [seat, view, feel, frame, reported]);
 };
 
-/** One seat of Star Catcher: the whole field upright, this seat's comet starting at the bottom. */
+/** One seat of Comet Swoop: the whole field upright, this seat's comet starting at the bottom. */
 export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
   const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
   const rival = rivalOf(seat);

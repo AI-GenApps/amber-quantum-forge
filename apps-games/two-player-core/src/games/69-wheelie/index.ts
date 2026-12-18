@@ -27,7 +27,7 @@ export type {
 export const metadata = {
   id: 69,
   slug: "wheelie",
-  name: "Wheelie",
+  name: "One-Wheel Wonder",
   arch: "RT",
   minTouchPoints: 4,
   hasBot: true,

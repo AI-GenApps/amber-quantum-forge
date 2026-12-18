@@ -19,7 +19,7 @@ export * from "./types";
 export const metadata = {
   id: 91,
   slug: "road-dodge",
-  name: "Road Dodge",
+  name: "Lane Swerve",
   arch: "RT",
   minTouchPoints: 2,
   hasBot: true,

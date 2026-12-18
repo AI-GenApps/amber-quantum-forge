@@ -34,7 +34,7 @@ describe("111 beach ball: setup", () => {
     expect(metadata).toEqual({
       id: 111,
       slug: "beach-ball",
-      name: "Beach Ball",
+      name: "Otter Splash",
       arch: "RP",
       minTouchPoints: 2,
       hasBot: true,

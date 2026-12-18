@@ -57,7 +57,7 @@ const play = async (
 ): Promise<Harness> => {
   const entry = makeEntry(91, "RT", {
     slug: "road-dodge",
-    name: "Road Dodge",
+    name: "Lane Swerve",
     minTouchPoints: 2,
     load: async () => ({ game }),
   });

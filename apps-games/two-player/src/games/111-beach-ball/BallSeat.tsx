@@ -45,7 +45,7 @@ const Pips = ({ goals, colour, testId }: { goals: number; colour: string; testId
   </span>
 );
 
-/** One seat of Beach Ball: the whole pool upright, this seat's end at the bottom. */
+/** One seat of Otter Splash: the whole pool upright, this seat's end at the bottom. */
 export function BallSeat(props: Props) {
   const { seat, view, phase, isBot, submit, size, feel, reducedMotion, scores } = props;
   const rival = seat === "p1" ? "p2" : "p1";

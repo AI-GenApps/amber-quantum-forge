@@ -13,7 +13,7 @@ const toAction = (stick: Point): StarAction =>
   stick.x === 0 && stick.y === 0 ? { type: "release" } : { type: "steer", x: stick.x, y: -stick.y };
 
 /**
- * Scripted reactor for Star Catcher. The cue is the star appearing; after the level's reaction time
+ * Scripted reactor for Comet Swoop. The cue is the star appearing; after the level's reaction time
  * the bot heads for it, bending around black holes by its level's margin and turning at its level's
  * rate. Between stars hard waits near the middle. It reads only its view (all of it public) and sends
  * the same `steer` and `release` inputs as a thumb, never faster than the 8-step adapter floor.

@@ -1,4 +1,4 @@
-/** All tuning for Stampede. Lengths are points, times are fixed steps (60 a second). */
+/** All tuning for Boulder Leap. Lengths are points, times are fixed steps (60 a second). */
 export const STEPS_PER_SECOND = 60;
 
 /** The jump: airborne 0.55 s, up to 70 pt, then a 0.1 s recovery before the next one. */

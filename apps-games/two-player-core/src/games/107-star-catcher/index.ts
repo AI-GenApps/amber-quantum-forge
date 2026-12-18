@@ -11,14 +11,14 @@ export * from "./types";
 const metadata = {
   id: 107,
   slug: "star-catcher",
-  name: "Star Catcher",
+  name: "Comet Swoop",
   arch: "RP",
   minTouchPoints: 2,
   hasBot: true,
 } as const;
 
 /**
- * Star Catcher: steer a comet to the one star on the field before the rival does; black holes cost
+ * Comet Swoop: steer a comet to the one star on the field before the rival does; black holes cost
  * a star and a stun. One scoring match to 7 stars (an inner score), so `pointsToWin` is 1 and there
  * is one round.
  */

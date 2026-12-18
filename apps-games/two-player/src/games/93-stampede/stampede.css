@@ -1,4 +1,4 @@
-/* Stampede: each seat draws its own lane upright; the shell turns seat 2's copy half a turn. */
+/* Boulder Leap: each seat draws its own lane upright; the shell turns seat 2's copy half a turn. */
 .stp { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #dda463; }
 .stp__lane { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .stp__cleared { position: absolute; left: 14px; top: 10px; margin: 0; font-size: 2.6rem; font-weight: 800; line-height: 1; text-shadow: 0 2px 0 rgb(20 22 43 / 0.55); }

@@ -61,7 +61,7 @@ export const BATCH_7: readonly GameEntry[] = [
   {
     id: 68,
     slug: "sling-puck",
-    name: "Sling Puck",
+    name: "Glacier Flick",
     archetype: "AS",
     minTouchPoints: 1,
     hasBot: true,

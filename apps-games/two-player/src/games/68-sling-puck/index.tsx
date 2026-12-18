@@ -4,5 +4,5 @@ import { SlingSeat } from "./SlingSeat";
 
 export { SlingSeat } from "./SlingSeat";
 
-/** Sling Puck (68): the shell mounts `game`; each seat draws the whole rink upright. */
+/** Glacier Flick (68): the shell mounts `game`; each seat draws the whole rink upright. */
 export const game = defineGame({ core: slingPuckCore, Seat: SlingSeat });

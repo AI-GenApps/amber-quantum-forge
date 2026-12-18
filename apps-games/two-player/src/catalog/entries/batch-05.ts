@@ -44,7 +44,7 @@ export const BATCH_5: readonly GameEntry[] = [
   {
     id: 69,
     slug: "wheelie",
-    name: "Wheelie",
+    name: "One-Wheel Wonder",
     archetype: "RT",
     minTouchPoints: 4,
     hasBot: true,
@@ -109,7 +109,7 @@ export const BATCH_5: readonly GameEntry[] = [
   {
     id: 91,
     slug: "road-dodge",
-    name: "Road Dodge",
+    name: "Lane Swerve",
     archetype: "RT",
     minTouchPoints: 2,
     hasBot: true,
@@ -122,7 +122,7 @@ export const BATCH_5: readonly GameEntry[] = [
   {
     id: 93,
     slug: "stampede",
-    name: "Stampede",
+    name: "Boulder Leap",
     archetype: "RT",
     minTouchPoints: 2,
     hasBot: true,

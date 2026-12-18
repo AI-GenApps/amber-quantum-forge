@@ -1,4 +1,4 @@
-/* Star Catcher: deep indigo space, small drifting diamonds, a soft gold star, dark discs with a violet ring, teardrop comets. */
+/* Comet Swoop: deep indigo space, small drifting diamonds, a soft gold star, dark discs with a violet ring, teardrop comets. */
 .stars { position: absolute; inset: 0; overflow: hidden; background: #171a45; }
 .stars__field, .stars__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .star-space { fill: #171a45; }

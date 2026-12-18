@@ -1,5 +1,5 @@
 /**
- * Beach Ball numbers. The pool is 100 units wide and 160 long, y growing downwards. Seat 1 plays
+ * Otter Splash numbers. The pool is 100 units wide and 160 long, y growing downwards. Seat 1 plays
  * the bottom half and defends the end line at y = 160; seat 2 plays the top half and defends y = 0.
  * Time is in 60 Hz steps.
  */

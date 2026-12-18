@@ -126,7 +126,7 @@ export const BATCH_8: readonly GameEntry[] = [
   {
     id: 107,
     slug: "star-catcher",
-    name: "Star Catcher",
+    name: "Comet Swoop",
     archetype: "RP",
     minTouchPoints: 2,
     hasBot: true,

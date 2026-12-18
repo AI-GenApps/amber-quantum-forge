@@ -63,7 +63,7 @@ const makeSink = (
   };
 };
 
-/** One seat of Wheelie: its own bike upright, the balance gauge, both times and two pedal pads. */
+/** One seat of One-Wheel Wonder: its own bike upright, the balance gauge, both times and two pedal pads. */
 export function WheelieSeat(props: SeatProps<WheelieView, WheelieAction>) {
   const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
   const rival: Seat = seat === "p1" ? "p2" : "p1";

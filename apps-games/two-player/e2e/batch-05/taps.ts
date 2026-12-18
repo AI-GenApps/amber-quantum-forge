@@ -166,7 +166,7 @@ export const reelRace =
 const JUMP_AT = { boulder: 80, critter: 112 } as const;
 
 /**
- * #93 Stampede: jump as a boulder or critter comes within reach. The second seat (friend match)
+ * #93 Boulder Leap: jump as a boulder or critter comes within reach. The second seat (friend match)
  * jumps far too late for every fourth hazard and gets hit, so rounds end and the match moves on.
  */
 export const stampede = (): Drive => {

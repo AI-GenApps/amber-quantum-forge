@@ -17,7 +17,7 @@ interface Bike {
 }
 
 /**
- * #69 Wheelie: one finger on each pedal as needed. While the front wheel is down the throttle is
+ * #69 One-Wheel Wonder: one finger on each pedal as needed. While the front wheel is down the throttle is
  * held; once it is up the seat pulses throttle and brake to keep the nose near 45 degrees, reading
  * the angle the page shows and its change since the last look. The second seat of a friend match
  * is clumsy: it holds the throttle too long and loops out.
