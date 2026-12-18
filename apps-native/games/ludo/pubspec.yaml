@@ -32,6 +32,7 @@ dependencies:
   sign_in_with_apple: ^8.2.0
   crypto: ^3.0.8
   web_socket_channel: ^3.0.3
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flame_test: ^2.3.1

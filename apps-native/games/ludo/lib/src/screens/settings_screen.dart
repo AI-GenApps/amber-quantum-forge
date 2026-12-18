@@ -28,6 +28,7 @@ import '../theme/ludo_theme_tokens.dart';
 import '../widgets/ludo_account_panel.dart';
 import '../widgets/ludo_board_layout_picker.dart';
 import '../widgets/ludo_dice_position_picker.dart';
+import '../widgets/ludo_legal_links_panel.dart';
 import '../widgets/ludo_panel.dart';
 import '../widgets/ludo_wallet_hud.dart';
 import 'how_to_play_screen.dart';
@@ -271,6 +272,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: LudoThemeTokens.spaceMd),
           LudoAccountPanel(controller: widget.authController!),
         ],
+        const SizedBox(height: LudoThemeTokens.spaceMd),
+        const LudoLegalLinksPanel(),
         // Debug-only online preview toggle (task 26x): compiled out of a
         // release build entirely by this `kDebugMode` guard, mirroring
         // task 12a's "Debug: All Bots Demo" button
