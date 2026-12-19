@@ -334,6 +334,7 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     final messenger = ScaffoldMessenger.maybeOf(context);
     _autoMoveTimer?.cancel();
     setState(() => _quitting = true);
+    _recordMatchAbandoned();
     final delivered = await widget.onlineMatch!.quit();
     if (!mounted) return;
     if (!delivered) {
@@ -349,6 +350,21 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
       );
     }
     _leaveBoard();
+  }
+
+  /// Records `ludo_match_finished` with result `abandoned`, exactly once per
+  /// match, when the local player confirms Quit on a live online match (the
+  /// server forfeits it). A local match is saved and resumable, so its Quit
+  /// is not an abandonment.
+  void _recordMatchAbandoned() {
+    if (_matchAbandonedRecorded) return;
+    _matchAbandonedRecorded = true;
+    _telemetry.matchAbandoned(
+      variant: widget.onlineVariant!,
+      ruleset: widget.config.ruleset.id,
+      localSeat: widget.onlineMatch!.localSeat,
+      duration: DateTime.now().difference(_matchStartedAt),
+    );
   }
 
   /// Pops this board and anything above it (the pause dialog, Settings).

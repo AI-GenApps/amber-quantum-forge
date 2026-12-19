@@ -48,6 +48,31 @@
 	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<!-- Task 30 (analytics + Meta, Android first): the packages that were added
+	     for the Android install-attribution test also link into the iOS build.
+	     These keys keep iOS exactly as it was: Firebase Analytics collection is
+	     off, and the Meta SDK is never initialized (the plugin initializes it at
+	     launch unless FacebookAutoInitEnabled is false, and without a
+	     FacebookAppID that debug-asserts). Dart never starts either on iOS.
+	     DO NOT REMOVE OR FLIP these keys: FacebookAutoInitEnabled must stay
+	     false or the Meta SDK starts at process launch, before any consent.
+	     test/telemetry/ludo_platform_config_test.dart fails if they change. -->
+	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
+	<false/>
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_STORAGE</key>
+	<false/>
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_USER_DATA</key>
+	<false/>
+	<key>GOOGLE_ANALYTICS_DEFAULT_ALLOW_AD_PERSONALIZATION_SIGNALS</key>
+	<false/>
+	<key>FacebookAutoInitEnabled</key>
+	<false/>
+	<key>FacebookAutoLogAppEventsEnabled</key>
+	<false/>
+	<key>FacebookAdvertiserIDCollectionEnabled</key>
+	<false/>
+	<key>FBSDKAutoLogMetaDataEnabled</key>
+	<false/>
 	<!-- app_links owns deep-link handling (SceneDelegate -> AppLinks.handleLink
 	     -> LudoDeepLinkRouter). Without this key Flutter's default engine
 	     deep-link routing can also consume the URL as a navigation route. -->

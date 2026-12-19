@@ -153,11 +153,25 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
     }
   }
 
+  /// Records the tutorial step that was just completed (`ludo_tutorial_step_completed`).
+  void _recordStepCompleted(_TutorialStep step) {
+    (widget.telemetry ?? LudoTelemetry()).tutorialStepCompleted(
+      step: switch (step) {
+        _TutorialStep.rollToExit => 'roll_to_exit',
+        _TutorialStep.moveToExit => 'move_to_exit',
+        _TutorialStep.rollToCapture => 'roll_to_capture',
+        _TutorialStep.moveToCapture => 'move_to_capture',
+        _TutorialStep.done => 'done',
+      },
+    );
+  }
+
   Future<void> _roll(int scriptedRoll, _TutorialStep nextStep) async {
     setState(() => _busy = true);
     final result = rollDice(_state, ScriptedDiceSource([scriptedRoll]));
     await _game.applyEvents(result.events, result.state);
     if (!mounted) return;
+    _recordStepCompleted(_step);
     setState(() {
       _state = result.state;
       _step = nextStep;
@@ -170,6 +184,7 @@ class _OnboardingTutorialScreenState extends State<OnboardingTutorialScreen> {
     final result = applyMove(_state, 0);
     await _game.applyEvents(result.events, result.state);
     if (!mounted) return;
+    _recordStepCompleted(_step);
     setState(() {
       _state = result.state;
       _step = _step == _TutorialStep.moveToExit

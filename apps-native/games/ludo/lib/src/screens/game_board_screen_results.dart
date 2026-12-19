@@ -19,18 +19,23 @@ extension _MatchResultsLogic on _GameBoardScreenState {
     // screen already handled the first one).
     if (_matchFinishedRecorded) return true;
     _matchFinishedRecorded = true;
-    _telemetry.matchFinished(
-      variant: widget.onlineMatch != null
-          ? widget.onlineVariant!
-          : (widget.config.isComputerMatch
-                ? LudoMatchVariant.vsComputer
-                : LudoMatchVariant.passAndPlay),
-      ruleset: widget.config.ruleset.id,
-      winnerSeat: _state.winnerOrder.isNotEmpty
-          ? _state.winnerOrder.first
-          : _state.currentPlayerIndex,
-      duration: DateTime.now().difference(_matchStartedAt),
-    );
+    // An online match this player already quit was recorded as `abandoned`;
+    // its server-side end must not count as a second finish.
+    if (!_matchAbandonedRecorded) {
+      _telemetry.matchFinished(
+        variant: widget.onlineMatch != null
+            ? widget.onlineVariant!
+            : (widget.config.isComputerMatch
+                  ? LudoMatchVariant.vsComputer
+                  : LudoMatchVariant.passAndPlay),
+        ruleset: widget.config.ruleset.id,
+        winnerSeat: _state.winnerOrder.isNotEmpty
+            ? _state.winnerOrder.first
+            : _state.currentPlayerIndex,
+        duration: DateTime.now().difference(_matchStartedAt),
+        result: _analyticsMatchResult(),
+      );
+    }
     // Task 26e: fired for every mode (vs Computer, Pass N Play, online),
     // per task 26a's "XP everywhere" decision. Never awaited: XP
     // submission must never delay the results navigation below, and a
@@ -84,6 +89,15 @@ extension _MatchResultsLogic on _GameBoardScreenState {
     final online = widget.onlineMatch;
     if (online != null) return online.localSeat;
     return widget.config.isComputerMatch ? 0 : null;
+  }
+
+  /// `win` / `loss` for the seat played on this device (vs Computer and
+  /// online), `completed` for Pass N Play (no single local player).
+  String _analyticsMatchResult() {
+    if (widget.onlineMatch == null && !widget.config.isComputerMatch) {
+      return 'completed';
+    }
+    return _matchXpDelta() == ludoMatchWinXp ? 'win' : 'loss';
   }
 
   /// The XP this finished match is worth to the local seat (win/loss, per
