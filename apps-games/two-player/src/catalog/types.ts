@@ -31,6 +31,11 @@ export interface GameEntry {
   blurb: string;
   /** The rules in a few short sentences, shown on the pre-game card. */
   rules: string;
+  /**
+   * Three short "How to play" steps (goal, control, how to win). The pre-game card shows these in
+   * place of `rules` when present.
+   */
+  steps?: readonly [string, string, string];
   /** Loads the game: `() => import("./games/<id>-<slug>")`. The module exports `game: GameModule`. */
   load: () => Promise<{ game: GameModule }>;
 }

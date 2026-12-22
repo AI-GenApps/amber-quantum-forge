@@ -65,7 +65,15 @@ export function PreGame({ slug, seed }: PreGameProps) {
       </header>
       <section class="pregame__rules" aria-label="Rules">
         <h2 class="pregame__heading">How to play</h2>
-        <p data-testid="pregame-rules">{entry.rules}</p>
+        {entry.steps ? (
+          <ol class="pregame__steps" data-testid="pregame-rules">
+            {entry.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        ) : (
+          <p data-testid="pregame-rules">{entry.rules}</p>
+        )}
         {entry.minTouchPoints > 1 ? (
           <p class="pregame__note">Uses {entry.minTouchPoints} fingers at once.</p>
         ) : null}

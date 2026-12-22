@@ -8,23 +8,39 @@
 .home__empty { margin: 32px 8px; text-align: center; color: var(--wg-color-text-muted); }
 .home__sandbox { margin-top: 8px; padding-top: 12px; border-top: 1px dashed var(--wg-color-border); }
 .home__sandbox-title { margin: 0 0 4px; font-size: 0.85rem; color: var(--wg-color-text-muted); font-weight: 400; text-transform: uppercase; letter-spacing: 0.06em; }
-.catalog { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 10px; }
-.catalog__item { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: var(--wg-radius-md); }
-.catalog__open { all: unset; box-sizing: border-box; display: block; width: 100%; min-height: 48px; padding: 12px 14px; cursor: pointer; touch-action: manipulation; }
-.catalog__name { display: block; font-family: var(--wg-font-display); }
-.catalog__blurb { display: block; margin-top: 4px; color: var(--wg-color-text-muted); font-size: 0.9rem; }
+.home__search { box-sizing: border-box; width: 100%; min-height: 48px; padding: 0 14px; border: 2px solid var(--wg-color-border); border-radius: 14px; background: var(--wg-color-surface); color: var(--wg-color-text); font: inherit; -webkit-user-select: text; user-select: text; }
+.home__search:focus-visible { outline: 3px solid var(--wg-color-focus); outline-offset: 2px; }
+.catalog { list-style: none; margin: 12px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+.catalog__item { min-width: 0; overflow: hidden; background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: var(--wg-radius-md); }
+.catalog__open { all: unset; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; height: 100%; min-height: 48px; padding: 8px 8px 10px; cursor: pointer; touch-action: manipulation; }
+.catalog__thumb { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 4 / 3; margin-bottom: 8px; border-radius: 8px; object-fit: cover; background: var(--wg-color-surface-raised); color: var(--wg-color-text); font-family: var(--wg-font-display); font-size: 1.6rem; font-weight: 700; }
+.catalog__thumb--GT { background: #2f3d6b; }
+.catalog__thumb--CD { background: #4a2f5e; }
+.catalog__thumb--RP { background: #1f4a4d; }
+.catalog__thumb--RT { background: #5c3330; }
+.catalog__thumb--AS { background: #57451f; }
+.catalog__thumb--OT { background: #34423a; }
+.catalog__name { display: block; font-family: var(--wg-font-display); font-size: 0.95rem; line-height: 1.25; }
+.catalog__blurb { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; margin-top: 4px; color: var(--wg-color-text-muted); font-size: 0.8rem; line-height: 1.3; }
 .duo-scoreboard { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; border-radius: 14px; background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); font-family: var(--wg-font-display); }
 .duo-scoreboard strong { font-size: 1.25rem; }
 .duo-scoreboard__side--p1 strong { color: var(--duo-red); }
 .duo-scoreboard__side--p2 strong { color: var(--duo-blue); }
 .duo-scoreboard__mid { flex: 1; text-align: center; color: var(--wg-color-text-muted); font-size: 0.85rem; }
+/* Each screen scrolls by itself (the page never does), and starts at the top when it opens. */
+.duo-app .wg-screen { height: 100%; overflow-y: auto; overscroll-behavior: contain; }
+.duo-app .wg-screen > * { flex-shrink: 0; }
 .pregame, .settings { gap: 14px; }
+/* On a short phone the rules scroll inside their card, so Back and Start stay on screen. */
+.duo-app .pregame > .pregame__rules { flex: 0 1 auto; min-height: 120px; overflow-y: auto; }
 .pregame__header { text-align: center; }
 .pregame__kind { margin: 0; color: var(--wg-color-text-muted); text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.8rem; }
 .pregame__title { margin: 4px 0 0; font-family: var(--wg-font-display); font-size: 1.7rem; }
 .pregame__heading { margin: 0; font-family: var(--wg-font-display); font-size: 1rem; color: var(--wg-color-text-muted); font-weight: 400; }
 .pregame__rules { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: 14px; padding: 14px; }
 .pregame__rules p { margin: 6px 0 0; line-height: 1.45; }
+.pregame__steps { margin: 8px 0 0; padding-left: 1.4em; display: grid; gap: 8px; line-height: 1.4; }
+.pregame__steps li::marker { color: var(--duo-butter); font-weight: 700; }
 .pregame__note { margin: 8px 0 0; color: var(--wg-color-text-muted); font-size: 0.85rem; }
 .pregame__note--warn { color: var(--duo-butter); }
 .pregame__back, .settings .duo-button--quiet { align-self: flex-start; padding-left: 0; }

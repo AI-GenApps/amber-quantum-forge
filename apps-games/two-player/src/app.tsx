@@ -9,6 +9,7 @@ import { useStore } from "./shell/store";
 import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/layout.css";
+import "./styles/hud.css";
 
 function Routes({ services }: { services: AppServices }) {
   const screen = useCurrentScreen(services.router);

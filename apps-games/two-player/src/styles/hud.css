@@ -1,0 +1,22 @@
+/*
+ * In-game score, turn prompt and hint. They sit inside a seat's .duo-face, so "bottom" is always
+ * the player's own screen edge and "top" the score bar, on both halves. See
+ * .agents/games/two-player-pack/ui-style.md.
+ */
+.duo-face--p1 { --duo-safe-edge: var(--duo-inset-bottom); }
+.duo-face--p2 { --duo-safe-edge: var(--duo-inset-top); }
+.duo-face { --duo-hud-gap: 8px; --duo-safe-side: max(var(--duo-inset-left), var(--duo-inset-right)); }
+.duo-hud { box-sizing: border-box; position: absolute; z-index: 3; width: max-content; max-width: calc(100% - 2 * (var(--duo-hud-gap) + var(--duo-safe-side))); margin: 0; padding: 5px 12px; border-radius: 999px; background: color-mix(in srgb, var(--duo-ink) 86%, transparent); color: var(--duo-paper); font-family: var(--wg-font-display); font-size: max(12px, 0.875rem); font-weight: 600; line-height: 1.3; text-align: center; pointer-events: none; }
+.duo-hud:empty { display: none; }
+.duo-hud--hint, .duo-hud--prompt { left: 50%; transform: translateX(-50%); }
+.duo-hud--hint { bottom: calc(var(--duo-safe-edge, 0px) + var(--duo-hud-gap)); border-radius: 14px; }
+.duo-hud--prompt { top: var(--duo-hud-gap); font-size: max(12px, 0.95rem); font-weight: 700; }
+.duo-hud--score { top: var(--duo-hud-gap); display: flex; align-items: baseline; gap: 5px; }
+.duo-hud--left { left: calc(var(--duo-hud-gap) + var(--duo-safe-side)); }
+.duo-hud--right { right: calc(var(--duo-hud-gap) + var(--duo-safe-side)); }
+/* A prompt under corner scores drops one row. */
+.duo-hud--score ~ .duo-hud--prompt { top: calc(var(--duo-hud-gap) * 2 + 28px); }
+.duo-hud__label { font-size: max(12px, 0.75rem); font-weight: 500; opacity: 0.85; }
+.duo-hud__value { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+/* In the flow of a column layout instead of pinned: add this class. */
+.duo-hud.duo-hud--inline { position: static; transform: none; align-self: center; flex: 0 0 auto; }

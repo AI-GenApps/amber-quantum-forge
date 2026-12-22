@@ -185,6 +185,33 @@ describe("home screen", () => {
     expect(app.host.querySelector("[data-screen='home']")).not.toBeNull();
   });
 
+  it("searches by name within the chosen tab", async () => {
+    app = await mountApp({ games: sample });
+    const { host } = app;
+    const search = async (value: string) => {
+      const input = host.querySelector<HTMLInputElement>("[data-testid='catalog-search']");
+      if (!input) throw new Error("no search box");
+      input.value = value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await settle();
+    };
+    const listed = () =>
+      [...host.querySelectorAll("[data-game]")].map((li) => li.getAttribute("data-game"));
+    await search("tictac");
+    expect(listed()).toEqual(["g33"]);
+    click(tab(host, "Reaction"));
+    await settle();
+    expect(listed()).toEqual([]);
+    expect(host.querySelector("[data-testid='catalog-empty']")?.textContent).toContain("tictac");
+    await search("");
+    expect(listed()).toEqual(["g4"]);
+  });
+
+  it("shows a placeholder on a card without a thumbnail", async () => {
+    app = await mountApp({ games: sample });
+    expect(app.host.querySelector("[data-game='g33'] .catalog__thumb")?.textContent).toBe("TT");
+  });
+
   it("opens settings", async () => {
     app = await mountApp();
     click(app.host.querySelector("[data-testid='open-settings']"));

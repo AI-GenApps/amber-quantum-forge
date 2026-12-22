@@ -4,16 +4,13 @@ import {
   type MatchState,
   type Seat,
 } from "@web-games/two-player-core";
-import { seatName } from "./seats";
+import { sideSays } from "./seats";
 
-/** How a seat or result is named: Red and Blue between friends, "You" and "Bot" against the bot. */
-export const sideName = (mode: MatchMode, seat: Seat): string =>
-  mode === "bot" ? (seat === "p1" ? "You" : "Bot") : seatName(seat);
+export { sideName } from "./seats";
 
 const resultLabel = (mode: MatchMode, winner: Seat | "draw"): string => {
   if (winner === "draw") return "Draw";
-  const name = sideName(mode, winner);
-  return name === "You" ? "You win" : `${name} wins`;
+  return sideSays(mode, winner, "win", "wins");
 };
 
 /** Ticks after the countdown during which "Go!" shows. */
