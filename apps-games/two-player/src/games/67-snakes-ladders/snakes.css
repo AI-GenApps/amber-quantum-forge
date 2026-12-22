@@ -1,9 +1,10 @@
 /* Snakes & Ladders (67): warm board, teal and butter ladders, ribbon snakes, round tokens. */
 .sl-seat { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-height: 0; box-sizing: border-box; padding: 6px 12px 10px; }
 .sl-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 28px; }
-.sl-status { margin: 0; font-family: var(--wg-font-display); font-size: 1rem; font-weight: 700; color: var(--duo-paper); }
+.sl-status { min-width: 0; }
 .sl-seat--live .sl-status { color: var(--duo-butter); }
-.sl-places { display: flex; flex-direction: column; align-items: flex-end; margin: 0; font-size: 0.7rem; line-height: 1.2; color: var(--wg-color-text-muted); }
+.sl-die[data-roll="0"] { position: relative; }
+.sl-places { display: flex; flex-direction: column; align-items: flex-end; margin: 0; font-size: 0.75rem; line-height: 1.25; color: var(--duo-paper); }
 .sl-seat--p1 .sl-places__you::before, .sl-seat--p2 .sl-places__rival::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: var(--duo-red); }
 .sl-seat--p2 .sl-places__you::before, .sl-seat--p1 .sl-places__rival::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 4px; border-radius: 50%; background: var(--duo-blue); }
 .sl-board-box { position: relative; flex: 1 1 0; min-height: 0; display: flex; justify-content: center; }

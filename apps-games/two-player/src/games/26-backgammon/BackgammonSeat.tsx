@@ -5,6 +5,7 @@ import type {
 } from "@web-games/two-player-core/games/26-backgammon";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { sideSays, turnText } from "../../shell/seats";
 import { BoardArt } from "./BoardArt";
 import { DiceStrip } from "./DiceStrip";
 import { bgLayout, centreOf, pointBox, relOf, type Spot, spotBox } from "./geometry";
@@ -31,8 +32,8 @@ export const statusText = (
   if (view.winner !== null) {
     if (view.winner === "draw") return "Draw on pips";
     const tail = view.capped ? " on pips" : "";
-    if (view.winner === seat) return `You win${tail}!`;
-    return `${mode === "bot" ? "Bot wins" : "They win"}${tail}`;
+    const mark = view.winner === seat ? "!" : "";
+    return `${sideSays(mode, view.winner, "win", "wins")}${tail}${mark}`;
   }
   if (phase !== "playing") return "Get ready";
   if (view.turn === seat) {
@@ -41,7 +42,7 @@ export const statusText = (
     return lifted ? "Tap a ringed spot" : `Play ${playList(view.remaining)}`;
   }
   if (view.roll?.blocked && view.roll.seat === seat) return "No legal move";
-  return mode === "bot" ? "Bot's turn" : "Their turn";
+  return turnText(mode, seat, view.turn);
 };
 
 const keyLabel = (view: BackgammonView, seat: Seat, spot: Spot): string => {

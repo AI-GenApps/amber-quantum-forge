@@ -19,11 +19,11 @@
 .bg-checker__ring { fill: none; stroke: #1d4f9c; stroke-width: 2.2; }
 .bg-checker--lifted .bg-checker__disc { fill: #ffd166; }
 .bg-checker--lifted { filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.5)); }
-.bg-checker__count { fill: #14162b; font: 800 11px var(--wg-font-display, system-ui); pointer-events: none; }
+.bg-checker__count { fill: #14162b; font: 800 12px var(--wg-font-display, system-ui); pointer-events: none; }
 .bg-tray__chip { fill: #8f93c4; }
 .bg-tray--p1 .bg-tray__chip { fill: #ff6b57; }
 .bg-tray--p2 .bg-tray__chip { fill: #4f9dff; }
-.bg-tray__count { fill: #f4f1fa; font: 700 11px var(--wg-font-display, system-ui); pointer-events: none; }
+.bg-tray__count { fill: #f4f1fa; font: 700 12px var(--wg-font-display, system-ui); pointer-events: none; }
 .bg-offer { pointer-events: none; }
 .bg-offer__disc { fill: #ffd166; stroke: #14162b; stroke-width: 1.5; }
 .bg-offer__die { fill: #14162b; font: 800 12px var(--wg-font-display, system-ui); }
@@ -37,11 +37,12 @@
 .bg-die { display: block; padding: 0; border: 0; background: transparent; line-height: 0; touch-action: manipulation; }
 .bg-die:not(:disabled) { cursor: pointer; outline: 2px dashed var(--duo-butter, #ffd166); outline-offset: 1px; border-radius: 10px; }
 .bg-die--spent { opacity: 0.35; }
+.bg-die[data-value="0"] { position: relative; }
 .bg-dice__times { font-family: var(--wg-font-display); font-weight: 700; color: var(--duo-butter, #ffd166); }
 .bg-roll { flex: none; min-width: 96px; min-height: 44px; height: 44px; }
 .bg-roll:disabled { opacity: 0.45; }
-.bg-say { flex: 1; min-width: 0; margin: 0; font-family: var(--wg-font-display); font-size: 0.95rem; line-height: 1.15; color: var(--wg-color-text-muted, #a9abcb); }
-.bg[data-enabled="true"] .bg-say { color: var(--duo-butter, #ffd166); font-weight: 700; }
+.bg-strip .bg-say.duo-hud { flex: 0 1 auto; min-width: 0; margin: 0 auto; line-height: 1.15; }
+.bg[data-enabled="true"] .bg-say.duo-hud { color: var(--duo-butter, #ffd166); }
 @keyframes bg-pulse { from { transform: scale(0.92); } to { transform: scale(1.1); } }
 @media (prefers-reduced-motion: reduce) {
   .bg-offer__disc { animation: none; }

@@ -8,6 +8,8 @@ import {
 import { useCallback, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { DieFace } from "../../kits/card";
+import { TurnPrompt } from "../../layout";
+import { sideName } from "../../shell/seats";
 import { Board } from "./Board";
 import { BOARD_VIEW, tokenPoint } from "./geometry";
 import { placeInSeat } from "./seatPlace";
@@ -16,19 +18,17 @@ import "./snakes.css";
 
 const ROLL: SnakesAction = { type: "roll" };
 
-const seatName = (seat: Seat): string => (seat === "p1" ? "Red" : "Blue");
-
 /** What this seat's copy of the board calls the two players. */
 export interface Names {
   readonly you: string;
   readonly rival: string;
 }
 
-/** In a bot match the human is "You" and seat 2 is "Bot"; with a friend the rival is a colour. */
-export const namesFor = (seat: Seat, isBot: boolean, mode: MatchMode): Names => {
-  if (mode === "bot") return isBot ? { you: "Bot", rival: "You" } : { you: "You", rival: "Bot" };
-  return { you: "You", rival: seatName(seat === "p1" ? "p2" : "p1") };
-};
+/** "You" and "Bot" against the bot; Red and Blue between friends. */
+export const namesFor = (seat: Seat, _isBot: boolean, mode: MatchMode): Names => ({
+  you: sideName(mode, seat),
+  rival: sideName(mode, seat === "p1" ? "p2" : "p1"),
+});
 
 export const statusText = (
   view: SnakesView,
@@ -103,9 +103,9 @@ export function SnakesSeat({
       data-phase={phase}
     >
       <header class="sl-head">
-        <p class="sl-status" data-testid={`status-${seat}`}>
+        <TurnPrompt class="duo-hud--inline sl-status" data-testid={`status-${seat}`}>
           {statusText(view, playing, walk.walking, names)}
-        </p>
+        </TurnPrompt>
         <p class="sl-places" data-testid={`places-${seat}`}>
           <span class="sl-places__you">
             {names.you} {place(view.tokens[seat])}

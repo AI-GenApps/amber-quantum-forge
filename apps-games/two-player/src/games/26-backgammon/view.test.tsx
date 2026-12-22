@@ -280,7 +280,7 @@ describe("26 Backgammon view: vs Friend", () => {
     expect(enabled("p1")).toBe(true);
     expect(enabled("p2")).toBe(false);
     expect(q("bg-say-p1")?.textContent).toContain("Your roll");
-    expect(q("bg-say-p2")?.textContent).toContain("Their turn");
+    expect(q("bg-say-p2")?.textContent).toContain("Red's turn");
   });
 
   it("lets only the seat on turn press ROLL, then shows the dice and the ringed checkers", async () => {
@@ -531,10 +531,10 @@ describe("26 Backgammon view: positions", () => {
     const base = { seat: "p1", phase: "playing", isBot: false, mode: "friend" } as const;
     const say = (view: BackgammonView, extra: Partial<typeof base> = {}) =>
       statusText({ ...base, ...extra, view });
-    expect(say(emptyState({ winner: "p1" }))).toBe("You win!");
-    expect(say(emptyState({ winner: "p2" }))).toBe("They win");
+    expect(say(emptyState({ winner: "p1" }))).toBe("Red wins!");
+    expect(say(emptyState({ winner: "p2" }))).toBe("Blue wins");
     expect(say(emptyState({ winner: "p2" }), { mode: "bot" } as never)).toBe("Bot wins");
-    expect(say(emptyState({ winner: "p1", capped: true }))).toBe("You win on pips!");
+    expect(say(emptyState({ winner: "p1", capped: true }))).toBe("Red wins on pips!");
     expect(say(emptyState({ winner: "draw", capped: true }))).toBe("Draw on pips");
     expect(
       say(
