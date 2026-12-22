@@ -11,6 +11,11 @@ export const BATCH_3: readonly GameEntry[] = [
     hasBot: true,
     batch: 3,
     blurb: "Roll five dice and fill your sheet.",
+    steps: [
+      "Score the higher total over 13 turns.",
+      "Roll up to 3 times and tap dice to hold them.",
+      "Tap a row, then Score. Highest total wins.",
+    ],
     rules:
       "Roll five dice up to three times a turn, keeping the ones you like. Then write the result in one open row of your sheet. After 13 turns each, the higher total wins.",
     load: () => import("../../games/10-dice-sheet"),
@@ -24,6 +29,11 @@ export const BATCH_3: readonly GameEntry[] = [
     hasBot: true,
     batch: 3,
     blurb: "A shorter sheet with shapes and a full house.",
+    steps: [
+      "Score the higher total over 11 turns.",
+      "Roll up to 3 times and tap dice to hold them.",
+      "Tap a row, then Score. Highest total wins.",
+    ],
     rules:
       "Roll five dice up to three times a turn, keeping the ones you like. Then write the result in one open row of the shorter sheet. After 11 turns each, the higher total wins.",
     load: () => import("../../games/89-dice-sheet-2"),
@@ -37,6 +47,11 @@ export const BATCH_3: readonly GameEntry[] = [
     hasBot: true,
     batch: 3,
     blurb: "Roll two dice and shut tiles that add up.",
+    steps: [
+      "Finish with the lowest sum of open tiles.",
+      "Roll, pick tiles that add to the roll, then Shut.",
+      "First to 2 rounds wins.",
+    ],
     rules:
       "Roll two dice, then shut open tiles that add up to the roll. Keep rolling until no move is possible. The lower sum of open tiles wins the round. First to 2 rounds wins.",
     load: () => import("../../games/92-shut-the-box"),
@@ -50,8 +65,13 @@ export const BATCH_3: readonly GameEntry[] = [
     hasBot: true,
     batch: 3,
     blurb: "Race your checkers home and hit blots.",
+    steps: [
+      "Bear off all fifteen checkers first.",
+      "Tap Roll, tap a checker, then a ringed spot.",
+      "Hit lone checkers to send them to the bar.",
+    ],
     rules:
-      "Roll two dice and move your checkers around the board, hitting lone rival checkers and entering from the bar. Bring all fifteen home and bear them off first to win.",
+      "Roll two dice and move your checkers around the board, hitting lone opposing checkers and entering from the bar. Bring all fifteen home and bear them off first to win.",
     load: () => import("../../games/26-backgammon"),
   },
   {
@@ -62,9 +82,14 @@ export const BATCH_3: readonly GameEntry[] = [
     minTouchPoints: 1,
     hasBot: true,
     batch: 3,
-    blurb: "Draw cards, move pawns, bump rivals.",
+    blurb: "Draw cards, move pawns, bump pawns.",
+    steps: [
+      "Get all three pawns into your castle.",
+      "Tap the deck, then a ringed pawn.",
+      "Land on an opposing pawn to send it back.",
+    ],
     rules:
-      "Draw a card on your turn and move one of your three pawns around the track. Landing on a rival pawn sends it back to base. Get all three pawns into your castle first to win.",
+      "Draw a card on your turn and move one of your three pawns around the track. Landing on an opposing pawn sends it back to base. Get all three pawns into your castle first to win.",
     load: () => import("../../games/1-card-chase"),
   },
   {
@@ -76,8 +101,13 @@ export const BATCH_3: readonly GameEntry[] = [
     hasBot: true,
     batch: 3,
     blurb: "Ask questions to find the hidden face.",
+    steps: [
+      "Name the face the other side picked.",
+      "Ask yes or no questions, then make one guess.",
+      "First to 2 rounds wins.",
+    ],
     rules:
-      "Each player secretly picks a face. Take turns asking one yes or no question about the rival face, then guess. A right guess wins the round and a wrong one loses it. First to 2 rounds wins. Pass the device when asked.",
+      "Each player secretly picks a face. Take turns asking one yes or no question about the other face, then guess. A right guess wins the round and a wrong one loses it. First to 2 rounds wins. Pass the device when asked.",
     load: () => import("../../games/2-mystery-faces"),
   },
   {
@@ -89,8 +119,13 @@ export const BATCH_3: readonly GameEntry[] = [
     hasBot: true,
     batch: 3,
     blurb: "Ask questions to find the hidden animal.",
+    steps: [
+      "Name the animal the other side picked.",
+      "Ask yes or no questions, then make one guess.",
+      "First to 2 rounds wins.",
+    ],
     rules:
-      "Each player secretly picks an animal. Take turns asking one yes or no question about the rival animal, then guess. A right guess wins the round and a wrong one loses it. First to 2 rounds wins. Pass the device when asked.",
+      "Each player secretly picks an animal. Take turns asking one yes or no question about the other animal, then guess. A right guess wins the round and a wrong one loses it. First to 2 rounds wins. Pass the device when asked.",
     load: () => import("../../games/97-animal-quiz"),
   },
   {
@@ -102,6 +137,11 @@ export const BATCH_3: readonly GameEntry[] = [
     hasBot: true,
     batch: 3,
     blurb: "Watch the toppings, rebuild the pizza, ring the bell.",
+    steps: [
+      "Rebuild the pizza in the order it was made.",
+      "Tap toppings from your tray, then ring the bell.",
+      "Right beats wrong. First to 3 rounds wins.",
+    ],
     rules:
       "Toppings drop onto the pizza one by one. Rebuild the same order from your tray, then ring your bell. A right pizza beats a wrong one, and the first bell wins a tie. First to 3 rounds wins.",
     load: () => import("../../games/81-topping-memory"),
@@ -115,6 +155,11 @@ export const BATCH_3: readonly GameEntry[] = [
     hasBot: true,
     batch: 3,
     blurb: "Spot three cards that all match or all differ.",
+    steps: [
+      "Find three cards all alike or all different.",
+      "Press Claim, then tap your three cards.",
+      "First to 6 points wins. A wrong trio costs one.",
+    ],
     rules:
       "Press Claim first, then tap three cards where every feature is the same on all three or different on all three. A right trio scores a point and a wrong one costs one. First to 6 points wins.",
     load: () => import("../../games/7-tri-match"),
@@ -128,6 +173,11 @@ export const BATCH_3: readonly GameEntry[] = [
     hasBot: true,
     batch: 3,
     blurb: "Find the one symbol both cards share.",
+    steps: [
+      "Find the one symbol both cards share.",
+      "Tap it on your own card before the other side.",
+      "First to 10 points wins.",
+    ],
     rules:
       "Each card shows eight symbols and the two cards share exactly one. Tap the shared symbol on your card first to score. A wrong tap locks you out for a moment. First to 10 points wins.",
     load: () => import("../../games/13-common-symbol"),

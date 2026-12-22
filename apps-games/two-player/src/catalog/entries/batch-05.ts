@@ -13,6 +13,11 @@ export const BATCH_5: readonly GameEntry[] = [
     blurb: "Chop your tree down, duck the branches.",
     rules:
       "Each of you has your own tree. Tap the left or right side of your half to chop, and the woodcutter jumps to that side. If a branch is on the side you stand on after the chop, you are knocked dizzy for a second. Fell all 25 segments first to win the round. First to 3 rounds wins.",
+    steps: [
+      "Fell your 25-segment tree first.",
+      "Tap the left or right side of your half to chop and stand there.",
+      "Stand clear of branches or get dizzy. First to 3 rounds wins.",
+    ],
     load: () => import("../../games/57-timber-tap"),
   },
   {
@@ -25,7 +30,12 @@ export const BATCH_5: readonly GameEntry[] = [
     batch: 5,
     blurb: "Stop the needle on the centre line.",
     rules:
-      "A needle sweeps across your strength scale. Tap once to strike: the closer to the centre line, the more points, up to 100. You each swing three times, faster each time, and your rival's hit stays hidden until you both have struck. The higher total wins, and a tie goes to a sudden-death swing.",
+      "A needle sweeps across your strength scale. Tap once to strike: the closer to the centre line, the more points, up to 100. You each swing three times, faster each time, and the other hit stays hidden until you both have struck. The higher total wins, and a tie goes to a sudden-death swing.",
+    steps: [
+      "Score the most strength over three swings.",
+      "Tap once to stop the needle; nearer the centre line scores more.",
+      "The higher total wins; a tie goes to a sudden-death swing.",
+    ],
     load: () => import("../../games/59-hammer-strike"),
   },
   {
@@ -39,6 +49,11 @@ export const BATCH_5: readonly GameEntry[] = [
     blurb: "Drop blocks dead centre to stack high.",
     rules:
       "A block slides over your tower. Tap to drop it: dead centre scores 3, a landing that overlaps enough scores 1 and trims the block, and a miss costs 1 point and topples your tower. Most points after 30 seconds wins the round. First to 2 rounds wins.",
+    steps: [
+      "Stack blocks and score more points in 30 seconds.",
+      "Tap to drop the sliding block: dead centre scores 3, overlap 1.",
+      "A miss costs 1 and topples your tower. First to 2 rounds wins.",
+    ],
     load: () => import("../../games/61-block-hop"),
   },
   {
@@ -52,6 +67,11 @@ export const BATCH_5: readonly GameEntry[] = [
     blurb: "Keep the front wheel up the longest.",
     rules:
       "Hold the right pedal to lift the front wheel, and the left pedal to bring the nose back down. Once the wheel is up the bike wants to tip over, so pulse the pedals to hover. Your score is how long the wheel stays up, 20 seconds at most. The longer wheelie wins the run. Best of 3 runs. This game needs a device with 4 touch points.",
+    steps: [
+      "Keep your front wheel up longer than the other rider.",
+      "Hold the right pedal to lift the nose, the left pedal to lower it.",
+      "The longer wheelie takes the run. Best of 3 runs.",
+    ],
     load: () => import("../../games/69-wheelie"),
   },
   {
@@ -65,6 +85,11 @@ export const BATCH_5: readonly GameEntry[] = [
     blurb: "Cast, hook a fish and reel it in first.",
     rules:
       "Your hook swings side to side. Tap to cast it, and if it touches a fish, tap fast to reel it home: 8 taps for a small fish worth 1 point, 16 for a big fish worth 2. A jellyfish zaps your line and locks you out for a moment. First to 25 points wins.",
+    steps: [
+      "Catch 25 points of fish first.",
+      "Tap to cast as the hook swings, then tap fast to reel the fish in.",
+      "Small fish score 1, big fish 2; jellyfish lock you out. First to 25 wins.",
+    ],
     load: () => import("../../games/77-reel-race"),
   },
   {
@@ -77,7 +102,12 @@ export const BATCH_5: readonly GameEntry[] = [
     batch: 5,
     blurb: "Hold to run, let go to turn, grab the cheese.",
     rules:
-      "Both mice share one yard. Your mouse turns clockwise while you let go and runs straight while you hold your half. Touch the cheese before your rival does, and keep clear of the paws that swipe in from the sides: a paw leaves you dazed for 1.5 seconds. First to 5 cheese wins.",
+      "Both mice share one yard. Your mouse turns clockwise while you let go and runs straight while you hold your half. Touch the cheese before the other mouse does, and keep clear of the paws that swipe in from the sides: a paw leaves you dazed for 1.5 seconds. First to 5 cheese wins.",
+    steps: [
+      "Reach the cheese before the other mouse.",
+      "Hold your half to run straight; let go to turn clockwise.",
+      "Dodge the swiping paws. First to 5 cheese wins.",
+    ],
     load: () => import("../../games/80-cheese-dash"),
   },
   {
@@ -88,9 +118,14 @@ export const BATCH_5: readonly GameEntry[] = [
     minTouchPoints: 2,
     hasBot: true,
     batch: 5,
-    blurb: "Flap through the spikes and outlast your rival.",
+    blurb: "Flap through the spikes and outlast the other bird.",
     rules:
       "Tap your half to flap your bird up, or it sinks. Spikes along the ceiling and floor reach in with a short warning. Touch one and your bird is out; the last bird flying wins the round. A round where both are out together is a draw with no point. First to 3 rounds wins, at most 5 rounds.",
+    steps: [
+      "Keep your bird flying longer than the other one.",
+      "Tap your half to flap; without taps the bird sinks.",
+      "Avoid the ceiling and floor spikes. First to 3 rounds wins.",
+    ],
     load: () => import("../../games/82-spike-flap"),
   },
   {
@@ -104,6 +139,11 @@ export const BATCH_5: readonly GameEntry[] = [
     blurb: "Flap the ball down through your hoop.",
     rules:
       "Your ball drifts sideways and falls. Tap to flap it up, then let it drop down through your hoop to score a basket. Passing up through the hoop or missing the opening scores nothing, and the hoop starts to sway after 3 baskets. First to 10 baskets wins.",
+    steps: [
+      "Drop your ball down through your hoop.",
+      "Tap to flap the ball up, then let it fall through from above.",
+      "The hoop sways after 3 baskets. First to 10 baskets wins.",
+    ],
     load: () => import("../../games/87-hoop-flap"),
   },
   {
@@ -117,6 +157,11 @@ export const BATCH_5: readonly GameEntry[] = [
     blurb: "Switch lanes and dodge the barriers.",
     rules:
       "Tap the left half of your road to move your car one lane left, the right half to move one lane right. Rows of barrels and barriers sweep toward you, always leaving a free lane, and the road speeds up. The car that lasts longer wins the round. A round where both are out together is a draw with no point. First to 3 rounds wins, at most 5 rounds.",
+    steps: [
+      "Keep your car going longer than the other one.",
+      "Tap the left or right half of your road to change lane.",
+      "One crash and you are out of the round. First to 3 rounds wins.",
+    ],
     load: () => import("../../games/91-road-dodge"),
   },
   {
@@ -130,6 +175,11 @@ export const BATCH_5: readonly GameEntry[] = [
     blurb: "Jump the boulders and critters rolling in.",
     rules:
       "Rolling boulders and darting critters run at your runner from the left or right, with an arrow warning just before. Tap your half to jump over them: you cannot jump again until you land and recover. Get hit and you are out; the last runner standing wins the round. A round where both are out together is a draw with no point. First to 3 rounds wins, at most 5 rounds.",
+    steps: [
+      "Outlast the other runner.",
+      "Tap your half to jump over boulders and critters; watch the arrows.",
+      "One hit and you are out of the round. First to 3 rounds wins.",
+    ],
     load: () => import("../../games/93-stampede"),
   },
 ];
