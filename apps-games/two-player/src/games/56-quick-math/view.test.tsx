@@ -90,7 +90,7 @@ describe("quick math view: vs Friend", () => {
     expect(points("p1")).toBe(1);
     expect(points("p2")).toBe(0);
     expect(q(`qm-pill-p1-${wrong}`)?.dataset.state).toBe("wrong");
-    expect(q("qm-result-p1")?.textContent).toContain("Rival slipped");
+    expect(q("qm-result-p1")?.textContent).toContain("Blue slipped");
   });
 
   it("closes the question for both seats on the first answer and deals the next one", async () => {

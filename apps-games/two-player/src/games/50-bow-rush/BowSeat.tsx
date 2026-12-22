@@ -8,6 +8,8 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import {
   BOW_Y,
   boxOf,
@@ -121,7 +123,7 @@ export function BowSeat({
     };
   }, [view.discs, view.arrow, view.hits, view.locked, view.tick, view.bowX]);
 
-  const rivalLabel = mode === "bot" && !isBot ? "Bot" : "Rival";
+  const rival = seat === "p1" ? "p2" : "p1";
   const result = view.winner === null ? "none" : view.winner === view.you ? "won" : "lost";
   return (
     <div
@@ -137,7 +139,7 @@ export function BowSeat({
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Your lane: ${view.targets[view.you]} of ${view.goal} targets`}
+        aria-label={`Lane: ${view.targets[view.you]} of ${view.goal} targets`}
       >
         <LaneBackdrop seat={seat} />
         {view.discs.map((disc) => (
@@ -173,17 +175,23 @@ export function BowSeat({
           nocked={view.arrow === null}
           still={reducedMotion}
         />
-        <Hud view={view} rivalLabel={rivalLabel} />
-        <text
-          x={VIEW_W / 2}
-          y={VIEW_H - 6}
-          text-anchor="middle"
-          class="br-status"
-          data-testid={`status-${seat}`}
-        >
-          {statusText(view, playing, isBot)}
-        </text>
+        <Hud view={view} />
       </svg>
+      <GameScore
+        label="Targets"
+        value={view.targets[view.you]}
+        of={view.goal}
+        data-testid={`count-${view.you}`}
+      />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={view.targets[rival]}
+        data-testid={`count-other-${seat}`}
+      />
+      <GameHint data-testid={`status-${seat}`}>
+        {statusText(view, playing, isBot, mode, seat)}
+      </GameHint>
     </div>
   );
 }

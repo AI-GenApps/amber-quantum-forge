@@ -82,7 +82,7 @@ describe("90 Reversi view: vs Friend", () => {
     expect(all("[data-testid='rev-board-p2'] [data-disc]")).toBe(4);
     expect(q("rev-count-p1")?.textContent).toBe("2");
     expect(q("rev-status-p1")?.textContent).toContain("Your move");
-    expect(q("rev-status-p2")?.textContent).toContain("Their turn");
+    expect(q("rev-status-p2")?.textContent).toContain("Red's turn");
   });
 
   it("keeps the shell's seat measure clean: no inner element answers to data-seat", async () => {
@@ -185,9 +185,9 @@ describe("90 Reversi view: text and sizes", () => {
     const start = fresh();
     expect(statusText(props(start))).toBe("Your move");
     expect(statusText(props({ ...start, passed: "p2" }, "p2"))).toBe("No move, passing");
-    expect(statusText(props({ ...start, passed: "p2" }, "p1"))).toBe("They pass, go again");
-    expect(statusText(props({ ...start, winner: "p1" }, "p1"))).toBe("More discs, you win");
-    expect(statusText(props({ ...start, winner: "p1" }, "p2"))).toBe("They win");
+    expect(statusText(props({ ...start, passed: "p2" }, "p1"))).toBe("Blue passes, go again");
+    expect(statusText(props({ ...start, winner: "p1" }, "p1"))).toBe("More discs, Red wins");
+    expect(statusText(props({ ...start, winner: "p1" }, "p2"))).toBe("Red wins");
     expect(statusText(props({ ...start, winner: "draw" }))).toBe("Level on discs");
   });
 

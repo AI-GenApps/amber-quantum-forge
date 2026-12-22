@@ -1,12 +1,6 @@
 /* Cash Grab: each seat draws its own half of the table upright; the shell turns seat 2's copy. */
 .cash { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
 .cash__table { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.cash__hud { position: absolute; left: 0; right: 0; top: 6px; display: flex; align-items: center; justify-content: space-between; padding: 0 14px; pointer-events: none; font-family: var(--wg-font-display); }
-.cash__chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 3px 10px; border: 2px solid var(--wg-color-border); border-radius: 14px; background: color-mix(in srgb, var(--duo-ink) 78%, transparent); color: var(--duo-paper); }
-.cash__chip strong { font-size: 1.15rem; }
-.cash__chip-label { font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wg-color-text-muted); }
-.cash__clock { min-width: 2.2em; text-align: center; font-size: 1.3rem; font-weight: 800; color: var(--duo-butter); text-shadow: 0 1px 0 var(--duo-ink); }
-.cash__hint { position: absolute; left: 12px; right: 12px; bottom: calc(var(--duo-inset-bottom, 0px) + 100px); margin: 0; text-align: center; font-size: 0.8rem; letter-spacing: 0.04em; color: var(--duo-paper); text-shadow: 0 1px 2px var(--duo-ink); pointer-events: none; }
 .cash__gain { position: absolute; left: 0; right: 0; bottom: calc(var(--duo-inset-bottom, 0px) + 72px); margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.6rem; font-weight: 800; color: var(--duo-butter); text-shadow: 0 2px 0 var(--duo-ink); pointer-events: none; animation: cash-rise 700ms ease-out forwards; }
 .cash[data-reduced="true"] .cash__gain { animation: none; }
 .cash__slot--flash { animation: cash-slot 400ms ease-out 2; }
@@ -15,3 +9,5 @@
 @keyframes cash-rise { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-28px); opacity: 0; } }
 @keyframes cash-slot { 0%, 100% { fill: var(--duo-ink); } 50% { fill: var(--duo-butter); } }
 @keyframes cash-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+.cash__clock.duo-hud { color: var(--duo-butter); font-size: 1.2rem; font-variant-numeric: tabular-nums; }
+.cash__hint.duo-hud { bottom: calc(var(--duo-inset-bottom, 0px) + 100px); }

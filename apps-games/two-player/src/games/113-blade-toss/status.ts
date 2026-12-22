@@ -6,10 +6,12 @@ export const statusText = (
   playing: boolean,
   isBot: boolean,
   rival: string,
+  me = "You",
 ): string => {
   if (view.winner !== null || view.draw) {
     if (view.draw) return "A draw";
-    return view.winner === view.you ? "You win" : `${rival} wins`;
+    if (view.winner !== view.you) return `${rival} wins`;
+    return me === "You" ? "You win" : `${me} wins`;
   }
   if (!playing) return "Get ready";
   if (isBot) return view.ready ? "Bot has its blade" : "Bot's blade is away";

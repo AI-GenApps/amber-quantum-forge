@@ -22,14 +22,6 @@
 .hf-wing--r { transform-box: fill-box; transform-origin: 0% 60%; animation: hf-flick-r 200ms ease-out; }
 .hf-burst { transform-box: fill-box; transform-origin: center; animation: hf-pop 600ms ease-out forwards; }
 .hf-burst__ray { fill: #fff6dc; stroke: #f2a93a; stroke-width: 1.5; stroke-linejoin: round; }
-.hf__count { position: absolute; left: 14px; top: 8px; margin: 0; font-family: var(--wg-font-display); font-size: 3rem; font-weight: 800; line-height: 1; pointer-events: none; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.5); }
-.hf__goal { font-size: 1.2rem; color: #7a5a24; text-shadow: none; }
-.hf__rival { position: absolute; right: 14px; top: 10px; margin: 0; font-family: var(--wg-font-display); font-size: 1.5rem; font-weight: 700; color: #7a5a24; pointer-events: none; }
-.hf--p1 .hf__rival::before, .hf--p2 .hf__rival::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }
-.hf--p1 .hf__rival::before { background: var(--duo-blue, #4f9dff); }
-.hf--p2 .hf__rival::before { background: var(--duo-red, #ff6b57); }
-.hf__label { position: absolute; left: 0; right: 0; bottom: 12px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: 0.04em; color: #7a5a24; pointer-events: none; }
-.hf__label--won { color: #b8641a; }
 @keyframes hf-drift { from { transform: translateX(-14px); } to { transform: translateX(14px); } }
 @keyframes hf-flick-l { from { transform: rotate(38deg); } to { transform: rotate(0deg); } }
 @keyframes hf-flick-r { from { transform: rotate(-38deg); } to { transform: rotate(0deg); } }
@@ -38,3 +30,4 @@
 @media (prefers-reduced-motion: reduce) {
   .hf-block, .hf-wing, .hf-burst { transform-box: fill-box; transform-origin: center; animation: none; }
 }
+.hf__label--won { color: #ffd166; }

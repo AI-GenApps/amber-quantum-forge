@@ -9,6 +9,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { TurnPrompt } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import { Cane, Falling, Floor, Flown, Ghost, Star, Stump } from "./Art";
 import {
   boxOf,
@@ -151,9 +153,9 @@ export function BambooSeat({
   const last = view.last;
   const cutRow = last?.byYou ? "rival" : "own";
   const falling = view.stage === "return" && last ? last.cut : [];
-  const rivalLabel = mode === "bot" && !isBot ? "Bot" : "Rival";
+  const rivalLabel = opponentName(mode, seat);
   const rivalSeat = seat === "p1" ? "p2" : "p1";
-  const status = statusText(view, playing, isBot, hint);
+  const status = statusText(view, playing, isBot, hint, mode);
   const result = view.draw
     ? "draw"
     : view.winner === null
@@ -174,9 +176,9 @@ export function BambooSeat({
       data-reduced={reducedMotion ? "true" : "false"}
     >
       <div class="bs-head">
-        <p class="bs-status" data-testid={`status-${seat}`} role="status">
+        <TurnPrompt class="duo-hud--inline" data-testid={`status-${seat}`}>
           {status}
-        </p>
+        </TurnPrompt>
         <div class="bs-counts">
           <span
             class={`bs-count bs-count--${seat}`}
@@ -184,7 +186,7 @@ export function BambooSeat({
             data-left={view.left[seat]}
           >
             <i class="bs-count__dot" />
-            You {view.left[seat]} of {CANE_COUNT}
+            {sideName(mode, seat)} {view.left[seat]} of {CANE_COUNT}
           </span>
           <span data-testid={`throws-${seat}`}>
             Throw{" "}
@@ -219,7 +221,7 @@ export function BambooSeat({
           viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={`Bamboo field: you have ${view.left[seat]} canes, the rival ${view.left[rivalSeat]}`}
+          aria-label={`Bamboo field: ${view.left[seat]} canes here, ${view.left[rivalSeat]} for ${rivalLabel}`}
         >
           <Floor />
           {rows(view).map(({ kind, standing }) =>

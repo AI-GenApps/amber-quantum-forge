@@ -1,16 +1,7 @@
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
-import {
-  frameFor,
-  isGlass,
-  nearestToEnd,
-  pipsOf,
-  slideX,
-  toCourtX,
-  toPixel,
-  trailOf,
-} from "./field";
+import { frameFor, isGlass, nearestToEnd, slideX, toCourtX, toPixel, trailOf } from "./field";
 import { game } from "./index";
 import { BrickShape } from "./RallyArt";
 
@@ -109,7 +100,6 @@ describe("brick rally view: court maths", () => {
     expect(trailOf(ball)).toHaveLength(3);
     expect(trailOf(ball)[0]?.y).toBeLessThan(80);
     expect(trailOf({ ...ball, live: false })).toHaveLength(0);
-    expect(pipsOf(2, 5)).toEqual([true, true, false, false, false]);
     expect(nearestToEnd([ball, { ...ball, y: 150 }])?.y).toBe(150);
     expect(nearestToEnd([])).toBeNull();
   });

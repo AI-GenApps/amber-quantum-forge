@@ -18,6 +18,17 @@ export function TableFloor({ own }: { own: string }) {
     <g data-testid="cash-table">
       <rect x={-400} y={-400} width={WIDTH + 800} height={HEIGHT + 800} fill={CASH.rim} />
       <rect x={0} y={0} width={WIDTH} height={HEIGHT} rx={14} fill={CASH.felt} />
+      {PLANKS.map((y, i) => (
+        <rect
+          key={`shade-${y}`}
+          x={2}
+          y={y - 80}
+          width={WIDTH - 4}
+          height={80}
+          fill={i % 2 ? CASH.grain : CASH.feltDark}
+          opacity={0.28}
+        />
+      ))}
       {PLANKS.map((y) => (
         <line
           key={y}
@@ -30,6 +41,35 @@ export function TableFloor({ own }: { own: string }) {
           opacity={0.7}
         />
       ))}
+      {PLANKS.flatMap((y) =>
+        [14, WIDTH - 14].map((x) => (
+          <circle key={`${x}-${y}`} cx={x} cy={y - 9} r={2.4} fill={CASH.rim} />
+        )),
+      )}
+      {/* The bank's mat in the middle, with its coin seal. */}
+      <g opacity={0.5}>
+        <rect
+          x={WIDTH / 2 - 110}
+          y={HALF - 70}
+          width={220}
+          height={140}
+          rx={22}
+          fill={CASH.noteDark}
+          stroke={CASH.gold}
+          stroke-width={4}
+        />
+        <circle cx={WIDTH / 2} cy={HALF} r={38} fill="none" stroke={CASH.gold} stroke-width={4} />
+        <text
+          x={WIDTH / 2}
+          y={HALF + 15}
+          text-anchor="middle"
+          font-size={44}
+          font-weight={800}
+          fill={CASH.goldLight}
+        >
+          $
+        </text>
+      </g>
       {[70, 190, 290].map((x) => (
         <path
           key={x}
@@ -100,6 +140,16 @@ export function Safe({ colour, bank, flash }: SafeProps) {
         stroke-width={flash ? 3 : 1.6}
         class={flash ? "cash__slot--flash" : undefined}
       />
+      {[MOUTH_LEFT - 14, MOUTH_LEFT + MOUTH_WIDTH + 14].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy={top - 3} r={2.6} fill={PALETTE.mist} />
+          <circle cx={x} cy={top + MOUTH_DEPTH - 2} r={2.6} fill={PALETTE.mist} />
+        </g>
+      ))}
+      <g transform={`translate(${MOUTH_LEFT + MOUTH_WIDTH + 10} ${top + 26})`}>
+        <circle r={8} fill="none" stroke={CASH.gold} stroke-width={2.4} />
+        <path d="M-11 0H11M0 -11V11" stroke={CASH.gold} stroke-width={2.4} stroke-linecap="round" />
+      </g>
       <path
         d={`M${MOUTH_LEFT + 10} ${top + 8}h${MOUTH_WIDTH - 20}`}
         stroke={colour}

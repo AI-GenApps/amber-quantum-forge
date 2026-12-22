@@ -1,11 +1,14 @@
 import type { GestureSink } from "@web-games/two-player-core";
 import type { DartAction, DartView } from "@web-games/two-player-core/games/23-dart-board";
+import { MAX_ROUNDS } from "@web-games/two-player-core/games/23-dart-board";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore, TurnPrompt } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import { Board, Wall } from "./Board";
 import { boxOf, dragOffset, originOf, seatPointOf, toPicture, VIEW_H, VIEW_W } from "./geometry";
-import { Band, Header } from "./Hud";
+import { Band } from "./Hud";
 import { feelOf, statusText } from "./labels";
 import { Popup, Sight, StuckDart } from "./Marks";
 import "./dartBoard.css";
@@ -78,8 +81,8 @@ export function DartSeat({
   const last = view.lastThrow;
   const showLast = last !== null && view.phase !== "aim";
   const voided = view.turnDarts.some((dart) => dart.bust);
-  const rivalLabel = mode === "bot" && !isBot ? "Bot" : "Rival";
-  const status = statusText(view, playing, isBot);
+  const rival = seat === "p1" ? "p2" : "p1";
+  const status = statusText(view, playing, isBot, mode, seat);
   const result = view.winner === null ? "none" : view.winner === view.you ? "won" : "lost";
   return (
     <div
@@ -96,7 +99,7 @@ export function DartSeat({
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Dart board: you ${view.remaining[view.you]} left`}
+        aria-label={`Dart board: ${view.remaining[view.you]} left`}
       >
         <Wall />
         <Board />
@@ -112,9 +115,32 @@ export function DartSeat({
         {view.sight && playing ? <Sight at={view.sight} own /> : null}
         {view.rivalSight && playing ? <Sight at={view.rivalSight} own={false} /> : null}
         {showLast && last ? <Popup dart={last} mine={last.seat === view.you} /> : null}
-        <Header view={view} />
-        <Band view={view} status={status} rivalLabel={rivalLabel} />
+        <Band view={view} />
       </svg>
+      <GameScore
+        label={sideName(mode, seat)}
+        value={view.remaining[view.you]}
+        data-testid={`remaining-${view.you}`}
+        data-value={view.remaining[view.you]}
+      />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={view.remaining[rival]}
+        data-testid={`remaining-${rival}`}
+        data-value={view.remaining[rival]}
+      />
+      <TurnPrompt data-testid="round-label">
+        {view.sudden
+          ? "Sudden death"
+          : `Round ${Math.min(MAX_ROUNDS, view.round)} of ${MAX_ROUNDS}`}
+        {view.turnDarts.length > 0 && !view.sudden ? (
+          <span class="db-turn-total" data-testid="turn-total">
+            {view.turnDarts.some((dart) => dart.bust) ? "Turn lost" : `Turn ${view.turnScore}`}
+          </span>
+        ) : null}
+      </TurnPrompt>
+      <GameHint data-testid={`status-${view.you}`}>{status}</GameHint>
     </div>
   );
 }

@@ -7,6 +7,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import { BallMarker, BallShadow, BeachBall, Court, Crab, SandPuff, SEAT_COLOUR } from "./art";
 import "./crabVolley.css";
 import {
@@ -83,7 +85,7 @@ const useFeedback = (
 
 /** One seat of Crab Volley: its half of the sand court, upright, with a finger-driven crab. */
 export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, submit, feel, mode, isBot, size, reducedMotion } = props;
   const rival = other(seat);
   const frame = useMemo(() => frameFor(size), [size]);
   const [target, setTarget] = useState<Point | null>(null);
@@ -106,7 +108,7 @@ export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
   const live = view.phase === "rally" || view.last === null;
   const showBall = live && ball.y >= NET_Y + 1 && drawY >= WORLD.top + 3;
   const edge = Math.max(WORLD.left + 6, Math.min(WORLD.right - 6, ball.x));
-  const caption = captionFor(view, seat, phase, isBot);
+  const caption = captionFor(view, seat, phase, isBot, mode);
   const landed = view.phase === "pause" && view.last && view.last.y >= NET_Y - 1 ? view.last : null;
   const spin = reducedMotion ? 0 : (view.tick * 3) % 360;
   const pips = (count: number, colour: string, testId: string) => (
@@ -183,22 +185,32 @@ export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
           ) : null}
         </g>
       </svg>
-      <div class="cv__score cv__score--mine" style={{ color: SEAT_COLOUR[seat] }}>
-        <span class="cv__num" data-testid={`cv-points-${seat}`}>
+      <p class="duo-hud duo-hud--score duo-hud--left">
+        <span class="duo-hud__label">{sideName(mode, seat)}</span>
+        <strong
+          class="duo-hud__value"
+          style={{ color: SEAT_COLOUR[seat] }}
+          data-testid={`cv-points-${seat}`}
+        >
           {view.points[seat]}
-        </span>
+        </strong>
         {pips(view.points[seat], SEAT_COLOUR[seat], `cv-pips-${seat}`)}
-      </div>
-      <div class="cv__score cv__score--rival" style={{ color: SEAT_COLOUR[rival] }}>
-        <span class="cv__num cv__num--small" data-testid={`cv-rival-${seat}`}>
+      </p>
+      <p class="duo-hud duo-hud--score duo-hud--right">
+        <span class="duo-hud__label">{opponentName(mode, seat)}</span>
+        <strong
+          class="duo-hud__value"
+          style={{ color: SEAT_COLOUR[rival] }}
+          data-testid={`cv-rival-${seat}`}
+        >
           {view.points[rival]}
-        </span>
+        </strong>
         {pips(view.points[rival], SEAT_COLOUR[rival], `cv-rival-pips-${seat}`)}
-      </div>
-      <p class={`cv__caption cv__caption--${caption.tone}`} data-testid={`cv-caption-${seat}`}>
+      </p>
+      <GameHint class={`cv__caption--${caption.tone}`} data-testid={`cv-caption-${seat}`}>
         {caption.text}
         {caption.why ? <small data-testid={`cv-why-${seat}`}>{caption.why}</small> : null}
-      </p>
+      </GameHint>
     </div>
   );
 }

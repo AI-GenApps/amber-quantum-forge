@@ -1,4 +1,9 @@
-import { type GestureSink, otherSeat, type Point } from "@web-games/two-player-core";
+import {
+  type GestureSink,
+  type MatchMode,
+  otherSeat,
+  type Point,
+} from "@web-games/two-player-core";
 import {
   BALLS_PER_TURN,
   CUPS_PER_SEAT,
@@ -11,7 +16,9 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { BallArt, CupArt, CupPips, LandingMark, SplashBurst, TableArt } from "./art";
+import { GameHint, GameScore, TurnPrompt } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
+import { BallArt, CupArt, LandingMark, SplashBurst, TableArt } from "./art";
 import {
   ARRIVE_TICKS,
   BALL_REST,
@@ -31,14 +38,15 @@ const HINT_TICKS = 100;
 const SPLASH_TICKS = 18;
 
 const label = (props: SeatProps<CupView, CupAction>, hinted: boolean): string => {
-  const { view, phase, isBot, seat } = props;
+  const { view, phase, isBot, seat, mode } = props;
   if (view.winner !== null) {
     if (view.winner === "draw") return "All square";
     return view.winner === seat ? "Table cleared!" : "Out-tossed";
   }
   if (phase === "countdown") return "Get ready";
   if (isBot) return view.yourTurn ? "Bot is throwing" : "Bot waits";
-  if (!view.yourTurn) return view.phase === "flight" ? "Ball in the air" : "Rival is throwing";
+  if (!view.yourTurn)
+    return view.phase === "flight" ? "Ball in the air" : `${opponentName(mode, seat)} is throwing`;
   if (hinted) return "Swipe up, longer and quicker";
   const ball = BALLS_PER_TURN - view.ballsLeft + 1;
   return view.sudden > 0
@@ -47,10 +55,10 @@ const label = (props: SeatProps<CupView, CupAction>, hinted: boolean): string =>
 };
 
 /** What the strip says about the last ball, whoever threw it, once it has landed. */
-const resultNote = (view: CupView, landed: boolean): string => {
+const resultNote = (view: CupView, landed: boolean, mode: MatchMode): string => {
   const toss = view.last;
   if (!toss || !landed) return "";
-  return `${toss.seat === view.you ? "You" : "Rival"}: ${RESULT_TEXT[toss.kind]}`;
+  return `${sideName(mode, toss.seat)}: ${RESULT_TEXT[toss.kind]}`;
 };
 
 /** Balls this seat still holds to throw in its turn, the one in the air not counted. */
@@ -172,7 +180,7 @@ export function CupSeat(props: SeatProps<CupView, CupAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`Your table: ${view.cupsLeft[seat]} cups left. Rival: ${view.cupsLeft[rival]} cups left.`}
+        aria-label={`Table: ${view.cupsLeft[seat]} cups left. ${opponentName(mode, seat)}: ${view.cupsLeft[rival]} cups left.`}
       >
         <TableArt layout={layout} />
         <g data-testid={`cup-rack-${seat}`} data-count={cups.length}>
@@ -226,38 +234,29 @@ export function CupSeat(props: SeatProps<CupView, CupAction>) {
           />
         ) : null}
       </svg>
-      <div class="ct-strip">
-        <svg
-          class="ct-strip__pips"
-          width={CUPS_PER_SEAT * 18}
-          height={16}
-          viewBox={`-8 -8 ${CUPS_PER_SEAT * 18} 16`}
-          aria-hidden="true"
-        >
-          <CupPips standing={view.cupsLeft[rival]} total={CUPS_PER_SEAT} />
-        </svg>
-        <p class="ct-strip__note" data-testid={`cup-result-${seat}`}>
-          {resultNote(view, landed)}
-        </p>
-      </div>
-      <div class="ct-foot">
-        <p class="ct-left" data-testid={`cup-left-${seat}`}>
-          {view.cupsLeft[seat]}
-          <span class="ct-left__of">/{CUPS_PER_SEAT}</span>
-        </p>
-        <p class="ct-label" data-testid={`cup-label-${seat}`}>
-          {label(props, hinted)}
-        </p>
-        <p class="ct-balls" data-testid={`cup-balls-${seat}`} data-count={ballsToShow}>
-          {Array.from({ length: BALLS_PER_TURN }, (_, i) => (
-            <span
-              // Two ball slots, so the slot number is their identity.
-              key={i}
-              class={i < ballsToShow ? "ct-balls__dot ct-balls__dot--ready" : "ct-balls__dot"}
-            />
-          ))}
-        </p>
-      </div>
+      <GameScore
+        label="Cups"
+        value={view.cupsLeft[seat]}
+        of={CUPS_PER_SEAT}
+        data-testid={`cup-left-${seat}`}
+      />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={view.cupsLeft[rival]}
+        of={CUPS_PER_SEAT}
+      />
+      <TurnPrompt data-testid={`cup-result-${seat}`}>{resultNote(view, landed, mode)}</TurnPrompt>
+      <GameHint data-testid={`cup-label-${seat}`}>{label(props, hinted)}</GameHint>
+      <p class="ct-balls" data-testid={`cup-balls-${seat}`} data-count={ballsToShow}>
+        {Array.from({ length: BALLS_PER_TURN }, (_, i) => (
+          <span
+            // Two ball slots, so the slot number is their identity.
+            key={i}
+            class={i < ballsToShow ? "ct-balls__dot ct-balls__dot--ready" : "ct-balls__dot"}
+          />
+        ))}
+      </p>
     </div>
   );
 }

@@ -162,7 +162,7 @@ describe("84 Dots and Boxes view: vs Friend", () => {
     expect(q("dab-p1")?.dataset.enabled).toBe("true");
     expect(q("dab-p2")?.dataset.enabled).toBe("false");
     expect(q("dab-status-p1")?.textContent).toContain("Your move");
-    expect(q("dab-status-p2")?.textContent).toContain("Their turn");
+    expect(q("dab-status-p2")?.textContent).toContain("Red's turn");
     expect(count("[data-testid^='dab-pick-p2-']")).toBe(0);
   });
 
@@ -257,8 +257,8 @@ describe("84 Dots and Boxes view: vs Friend", () => {
     const p2 = Number(q("dab-score-p1-p2")?.textContent);
     expect(p1 + p2).toBe(25);
     const winner = p1 > p2 ? "p1" : "p2";
-    expect(q(`dab-status-${winner}`)?.textContent).toContain("you win");
-    expect(q(`dab-status-${winner === "p1" ? "p2" : "p1"}`)?.textContent).toContain("They win");
+    expect(q(`dab-status-${winner}`)?.textContent).toContain("Blue wins");
+    expect(q(`dab-status-${winner === "p1" ? "p2" : "p1"}`)?.textContent).toContain("Blue wins");
   });
 });
 
@@ -295,7 +295,7 @@ describe("84 Dots and Boxes view: motion and text", () => {
     const view = { turn: "p1", winner: null, completed: [] } as never;
     const base = { seat: "p1", view, phase: "playing", isBot: false, mode: "bot" } as const;
     expect(statusText(base)).toBe("Your move");
-    expect(statusText({ ...base, seat: "p2" })).toBe("Bot's turn");
+    expect(statusText({ ...base, seat: "p2" })).toBe("Your turn");
     expect(statusText({ ...base, phase: "countdown" })).toBe("Get ready");
     expect(statusText({ ...base, view: { ...(view as object), completed: [3] } as never })).toBe(
       "Go again",

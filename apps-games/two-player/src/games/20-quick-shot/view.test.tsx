@@ -66,7 +66,7 @@ const run = async (frames: number): Promise<void> => {
 
 const marker = (seat: Seat): number => Number(q(`shot-${seat}`)?.dataset.marker);
 const score = (seat: Seat): number =>
-  Number(q(`shot-score-${seat}`)?.textContent?.split("/")[0] ?? Number.NaN);
+  Number(q(`shot-score-${seat}`)?.querySelector(".duo-hud__value")?.textContent ?? Number.NaN);
 
 interface Target {
   x: number;
@@ -147,7 +147,9 @@ describe("Quick Shot view: vs Friend", () => {
     expect(q("shot-mark-p1")?.dataset.hit).toBe("hit");
     expect(score("p1")).toBeGreaterThanOrEqual(1);
     expect(score("p2")).toBe(0);
-    expect(q("shot-rival-p2")?.textContent).toBe(String(score("p1")));
+    expect(q("shot-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe(
+      String(score("p1")),
+    );
     expect(app?.audioPlayed).toContain("score");
     expect(q("shot-puff")?.dataset.hit).toBe("true");
   });
@@ -195,7 +197,9 @@ describe("Quick Shot view: vs Bot", () => {
     expect(q("shot-label-p2")?.textContent).toBe("Bot shoots here");
     await run(900);
     expect(q("shot-mark-p2")).not.toBeNull();
-    expect(q("shot-rival-p1")?.textContent).toBe(String(score("p2")));
+    expect(q("shot-rival-p1")?.querySelector(".duo-hud__value")?.textContent).toBe(
+      String(score("p2")),
+    );
   });
 
   it("lets the player lock a line against the bot", async () => {

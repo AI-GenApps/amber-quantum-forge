@@ -7,7 +7,6 @@ import {
   frameFor,
   glowOf,
   litFor,
-  pipsOf,
   stripShare,
   toPixel,
   zoneAt,
@@ -115,7 +114,6 @@ describe("pinball duel view: table maths", () => {
       ({ you, lit: [1, 2, null] }) as unknown as Parameters<typeof litFor>[0];
     expect(litFor(view("p1"))).toEqual([1, 2, null]);
     expect(litFor(view("p2"))).toEqual([1, null, 2]);
-    expect(pipsOf(2)).toEqual([true, true, false, false, false]);
     expect(glowOf(null, 18)).toBe(0);
     expect(glowOf(0, 18)).toBe(1);
     expect(glowOf(30, 18)).toBe(0);
@@ -161,7 +159,7 @@ describe("pinball duel view: vs Friend", () => {
     expect(ballAt("p1").y + ballAt("p2").y).toBeCloseTo(190, 1);
     expect(q("pd-serve-p1")).not.toBeNull();
     expect(q("pd-caption-p1")?.textContent).toBe("Ball coming");
-    expect(q("pd-pips-mine-p1")?.children).toHaveLength(5);
+    expect(q("pd-pips-mine-p1")?.dataset.points).toBe("0");
     expect(lift("pd-flipper-own-left-p1")).toBe(0);
     expect(document.querySelectorAll("[data-testid^='pd-post-p1-']")).toHaveLength(3);
   });
@@ -236,8 +234,8 @@ describe("pinball duel view: vs Friend", () => {
     const theirs = num("pd-p1", "pointsRival");
     expect(mine + theirs).toBeGreaterThan(0);
     expect(num("pd-p2", "pointsMine")).toBe(theirs);
-    expect(q("pd-pips-mine-p1")?.querySelectorAll(".pd__pip--on")).toHaveLength(mine);
-    expect(q("pd-pips-rival-p1")?.querySelectorAll(".pd__pip--on")).toHaveLength(theirs);
+    expect(q("pd-pips-mine-p1")?.dataset.points).toBe(String(mine));
+    expect(q("pd-pips-rival-p1")?.dataset.points).toBe(String(theirs));
     expect(app?.audioPlayed.length).toBeGreaterThan(0);
   });
 });

@@ -23,8 +23,7 @@
 .sb-splash__ring { fill: none; stroke-width: 1.4; }
 .sb__stick-base { fill: rgba(20, 22, 43, 0.12); stroke: rgba(255, 243, 223, 0.7); stroke-width: 3; }
 .sb__stick-knob { stroke: #14162b; stroke-width: 3; opacity: 0.9; }
-.sb__warn { position: absolute; left: 0; right: 0; top: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 800; letter-spacing: 0.06em; color: #ffd166; text-shadow: 0 1px 0 #14162b; pointer-events: none; }
-.sb__label { position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.03em; color: #f4f1fa; text-shadow: 0 1px 0 #14162b; pointer-events: none; }
+.sb__warn { color: #ffd166; }
 .sb__label--won { color: #ffd166; }
 .sb__label--lost { color: #ffb3a8; }
 .duo-reduced .sb-floor { transition: none; }

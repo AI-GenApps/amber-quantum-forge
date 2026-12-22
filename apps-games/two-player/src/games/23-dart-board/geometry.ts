@@ -38,6 +38,8 @@ export const originOf = (svg: SVGSVGElement | null): Origin => {
     y += node.offsetTop ?? 0;
     node = node.offsetParent as HTMLElement | null;
   }
+  // The stylesheet moves the picture down to leave room for the scores.
+  if (svg) y += Number.parseFloat(getComputedStyle(svg).top) || 0;
   return { x, y };
 };
 

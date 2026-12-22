@@ -3,6 +3,7 @@ import { PITCH_HEIGHT, PITCH_WIDTH } from "@web-games/two-player-core/games/108-
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { sideName } from "../../shell/seats";
 import { Ball, Pitch, Player } from "./art";
 import "./soccer.css";
 import {
@@ -56,7 +57,7 @@ const Goals = ({ goals, colour, testId }: { goals: number; colour: string; testI
 
 /** One seat of Mini Soccer: the whole pitch upright, this seat's goal at the bottom. */
 export function SoccerSeat(props: Props) {
-  const { seat, view, phase, isBot, submit, size, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
   const frame = useMemo(() => frameFor(size), [size]);
   const [draw, setDraw] = useState<StickDraw | null>(null);
@@ -81,7 +82,7 @@ export function SoccerSeat(props: Props) {
   const ownHeading = useHeading(view.own.field.vx, view.own.field.vy, -Math.PI / 2);
   const rivalHeading = useHeading(view.rival.field.vx, view.rival.field.vy, Math.PI / 2);
   const motion = !reducedMotion;
-  const caption = captionFor(view, phase, isBot);
+  const caption = captionFor(view, phase, isBot, mode, seat);
   const margin = Math.max(0, (size.width - PITCH_WIDTH * frame.scale) / 2);
   // With grass to spare either side of the pitch the clock, score and caption sit there, clear of the goals.
   const side = margin >= SIDE_MARGIN;
@@ -105,7 +106,7 @@ export function SoccerSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Pitch seen by ${seat === "p1" ? "Red" : "Blue"}: you ${view.goals.own} goals, rival ${view.goals.rival}, ${clockText(view.timeLeft)} left`}
+        aria-label={`Pitch seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.goals.own} goals, ${sideName(mode, rival)} ${view.goals.rival}, ${clockText(view.timeLeft)} left`}
       >
         <Pitch frame={frame} />
         {view.paused ? (
@@ -161,27 +162,26 @@ export function SoccerSeat(props: Props) {
           />
         </svg>
       ) : null}
-      <div class="sc__hud" aria-hidden="true">
-        <p
-          class={view.overtime ? "sc__clock sc__clock--golden" : "sc__clock"}
-          data-testid={`sc-clock-${seat}`}
-        >
-          {view.overtime ? "Golden goal" : clockText(view.timeLeft)}
-        </p>
-        <span class="sc__score">
-          <Goals
-            goals={view.goals.own}
-            colour={SEAT_COLOUR[seat]}
-            testId={`sc-goals-mine-${seat}`}
-          />
-          <Goals
-            goals={view.goals.rival}
-            colour={SEAT_COLOUR[rival]}
-            testId={`sc-goals-rival-${seat}`}
-          />
-        </span>
-      </div>
-      <p class={`sc__caption sc__caption--${caption.tone}`} data-testid={`sc-caption-${seat}`}>
+      <p
+        class={`duo-hud duo-hud--score duo-hud--left sc__clock${view.overtime ? " sc__clock--golden" : ""}`}
+        data-testid={`sc-clock-${seat}`}
+        aria-hidden="true"
+      >
+        {view.overtime ? "Golden goal" : clockText(view.timeLeft)}
+      </p>
+      <p class="duo-hud duo-hud--score duo-hud--right sc__score" aria-hidden="true">
+        <span class="duo-hud__label">Goals</span>
+        <Goals goals={view.goals.own} colour={SEAT_COLOUR[seat]} testId={`sc-goals-mine-${seat}`} />
+        <Goals
+          goals={view.goals.rival}
+          colour={SEAT_COLOUR[rival]}
+          testId={`sc-goals-rival-${seat}`}
+        />
+      </p>
+      <p
+        class={`duo-hud duo-hud--hint sc__caption sc__caption--${caption.tone}`}
+        data-testid={`sc-caption-${seat}`}
+      >
         {caption.text}
       </p>
     </div>

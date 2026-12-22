@@ -1,4 +1,6 @@
+import type { MatchMode, Seat } from "@web-games/two-player-core";
 import type { DartView, Throw } from "@web-games/two-player-core/games/23-dart-board";
+import { opponentName, sideName, sideSays } from "../../shell/seats";
 
 /** What a dart is called on the board: "T20", "D16", "18", "Bull", "25" or "Miss". */
 export const throwLabel = (dart: Throw): string => {
@@ -35,23 +37,32 @@ export const feelOf = (dart: Throw): "win" | "hit" | "score" | "miss" => {
 };
 
 /** One line that tells the seat what is going on. */
-export const statusText = (view: DartView, playing: boolean, isBot: boolean): string => {
+export const statusText = (
+  view: DartView,
+  playing: boolean,
+  isBot: boolean,
+  mode: MatchMode,
+  seat: Seat,
+): string => {
+  const me = sideName(mode, seat);
+  const other = opponentName(mode, seat);
   if (view.winner !== null) {
     if (view.winner === "draw") return "A draw";
-    return view.winner === view.you ? "You win" : "Rival wins";
+    return view.winner === view.you ? sideSays(mode, seat, "win", "wins") : `${other} wins`;
   }
   if (!playing) return "Get ready";
   const last = view.lastThrow;
   if (view.phase === "beat" && last) {
     const mine = last.seat === view.you;
-    if (last.bust) return mine ? "Bust: turn lost" : "Rival busts";
-    if (last.finish) return mine ? "You finish!" : "Rival finishes";
-    if (last.value === 0) return mine ? "Missed the board" : "Rival missed";
-    return mine ? `You scored ${last.value}` : `Rival scored ${last.value}`;
+    if (last.bust) return mine ? "Bust: turn lost" : `${other} busts`;
+    if (last.finish)
+      return mine ? `${sideSays(mode, seat, "finish", "finishes")}!` : `${other} finishes`;
+    if (last.value === 0) return mine ? "Missed the board" : `${other} missed`;
+    return `${mine ? me : other} scored ${last.value}`;
   }
   if (view.yourTurn) {
     if (isBot) return "Bot is aiming";
     return view.press ? "Lift to throw" : "Press and drag to aim";
   }
-  return isBot ? "Wait for the player" : "Rival is aiming";
+  return isBot ? "Wait for the player" : `${other} is aiming`;
 };

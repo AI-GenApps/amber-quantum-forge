@@ -92,7 +92,7 @@ describe("stampede view: maths", () => {
     expect(labelFor(view({ canJump: false }), "p1", false).text).toBe("Wait for the landing");
     expect(labelFor(view({}), "p1", true).text).toBe("Bot runs here");
     expect(labelFor(view({}, "p1"), "p1", false).tone).toBe("won");
-    expect(labelFor(view({ alive: false }, "p2"), "p1", false).text).toBe("You got hit");
+    expect(labelFor(view({ alive: false }, "p2"), "p1", false).text).toBe("Red got hit");
     expect(labelFor(view({}, "draw"), "p1", false).tone).toBe("draw");
   });
 });
@@ -168,7 +168,7 @@ describe("stampede view: vs Bot", () => {
     expect(q("stampede-p2")?.dataset.state).toBe("won");
     expect(q("stampede-label-p2")?.textContent).toBe("Last one standing!");
     expect(q("stampede-rival-p2")?.dataset.alive).toBe("false");
-    expect(q("stampede-rival-p2")?.textContent).toBe("Rival out");
+    expect(q("stampede-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("out");
   });
 });
 

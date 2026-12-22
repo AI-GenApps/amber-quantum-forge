@@ -1,4 +1,4 @@
-import type { Point, Seat, Size } from "@web-games/two-player-core";
+import type { MatchMode, Point, Seat, Seat as SideSeat, Size } from "@web-games/two-player-core";
 import {
   CENTER_X,
   CENTER_Y,
@@ -9,6 +9,7 @@ import {
   POCKET_DEPTH,
   type SoccerView,
 } from "@web-games/two-player-core/games/108-mini-soccer";
+import { sideSays } from "../../shell/seats";
 
 export const SEAT_COLOUR: Readonly<Record<Seat, string>> = { p1: "#ff6b57", p2: "#4f9dff" };
 /** The keeper wears a darker tone of its seat colour. */
@@ -107,13 +108,20 @@ export interface Caption {
 }
 
 /** The line under the pitch for this seat. */
-export const captionFor = (view: SoccerView, phase: string, isBot: boolean): Caption => {
+export const captionFor = (
+  view: SoccerView,
+  phase: string,
+  isBot: boolean,
+  mode: MatchMode = "friend",
+  me: SideSeat = "p1",
+): Caption => {
+  const other: SideSeat = me === "p1" ? "p2" : "p1";
   if (view.ended) {
     if (view.goals.own === view.goals.rival)
       return { text: "Level at the whistle: a draw", tone: "plain" };
     return view.goals.own > view.goals.rival
-      ? { text: "Full time: you win", tone: "go" }
-      : { text: "Full time: the rival wins", tone: "warn" };
+      ? { text: `Full time: ${sideSays(mode, me, "win", "wins")}`, tone: "go" }
+      : { text: `Full time: ${sideSays(mode, other, "win", "wins")}`, tone: "warn" };
   }
   if (phase === "countdown") return { text: "Get ready", tone: "plain" };
   if (view.paused) return { text: "Goal! Kick-off next", tone: "go" };

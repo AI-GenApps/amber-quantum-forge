@@ -31,8 +31,7 @@ const grab = (seat: Seat, id = 1): void => {
   }
 };
 
-const won = (seat: Seat): number =>
-  app?.host.querySelectorAll(`[data-testid='gem-pips-${seat}'] [data-on='true']`).length ?? 0;
+const won = (seat: Seat): number => Number(q(`score-${seat}`)?.dataset.score ?? 0);
 
 /** Runs frames in small chunks, letting the view draw, until the seat's lid is open. */
 const untilOpen = async (): Promise<void> => {
@@ -118,7 +117,6 @@ describe("Gem Snatch view: vs Friend", () => {
     expect(text("gem-label-p1")).toBe("Too slow");
     expect(won("p2")).toBe(1);
     expect(won("p1")).toBe(0);
-    expect(q("gem-rival-p1")?.querySelectorAll("[data-on='true']")).toHaveLength(1);
     expect(app?.audioPlayed).toContain("tap");
   });
 
@@ -131,7 +129,7 @@ describe("Gem Snatch view: vs Friend", () => {
     await settle();
     expect(q("gem-hand-p1")?.dataset.state).toBe("dropped");
     expect(text("gem-label-p1")).toBe("Too early!");
-    expect(text("gem-label-p2")).toBe("Rival jumped!");
+    expect(text("gem-label-p2")).toBe("Red jumped!");
     expect(won("p2")).toBe(1);
     expect(won("p1")).toBe(0);
     expect(app?.audioPlayed).toContain("miss");

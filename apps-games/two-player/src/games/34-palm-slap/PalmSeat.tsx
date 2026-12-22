@@ -3,6 +3,8 @@ import type { PalmAction, PalmView } from "@web-games/two-player-core/games/34-p
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { Burst, Hand, Puff } from "./Hand";
 import "./palmSlap.css";
 import {
@@ -56,7 +58,7 @@ function Aftermath({ view }: { view: PalmView }) {
 
 /** One seat of Palm Slap: both hands facing each other, drawn from this seat's side. */
 export function PalmSeat(props: SeatProps<PalmView, PalmAction>) {
-  const { seat, view, phase, submit, feel, isBot, reducedMotion, size } = props;
+  const { seat, view, phase, mode, submit, feel, isBot, reducedMotion, size } = props;
   const rival = seat === "p1" ? "p2" : "p1";
 
   const sink = useMemo<GestureSink | null>(
@@ -91,7 +93,7 @@ export function PalmSeat(props: SeatProps<PalmView, PalmAction>) {
 
   const mine = handPose(view, "mine");
   const theirs = handPose(view, "rival");
-  const label = labelFor(view, phase, isBot);
+  const label = labelFor(view, phase, isBot, mode);
   const readyBeat = view.phase === "ready" && phase === "playing";
   const state = view.winner === null ? "open" : view.winner === seat ? "won" : "lost";
   const actedAt = view.role === "attacker" ? view.slapAt : view.dodgeAt;
@@ -143,33 +145,22 @@ export function PalmSeat(props: SeatProps<PalmView, PalmAction>) {
           wiggle={readyBeat && view.role === "attacker" && !reducedMotion}
         />
         <Aftermath view={view} />
-        <text
-          class="ps__score ps__score--rival"
-          x="346"
-          y="98"
-          text-anchor="middle"
-          data-testid={`palm-score-rival-${seat}`}
-          style={{ fill: SEAT_COLOUR[rival] }}
-        >
-          {view.scores[rival]}
-        </text>
-        <text
-          class="ps__score ps__score--mine"
-          x="346"
-          y="290"
-          text-anchor="middle"
-          data-testid={`palm-score-mine-${seat}`}
-          style={{ fill: SEAT_COLOUR[seat] }}
-        >
-          {view.scores[seat]}
-        </text>
-        <text class="ps__goal" x="346" y="314" text-anchor="middle">
-          {`of ${GOAL}`}
-        </text>
       </svg>
-      <p class={`ps__label ps__label--${label.tone}`} data-testid={`palm-label-${seat}`}>
+      <GameScore
+        label="Points"
+        value={view.scores[seat]}
+        of={GOAL}
+        data-testid={`palm-score-mine-${seat}`}
+      />
+      <GameScore
+        label={opponentName(mode, seat)}
+        value={view.scores[rival]}
+        corner="right"
+        data-testid={`palm-score-rival-${seat}`}
+      />
+      <GameHint class={`ps__label ps__label--${label.tone}`} data-testid={`palm-label-${seat}`}>
         {label.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

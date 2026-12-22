@@ -30,6 +30,8 @@ type Seat = "p1" | "p2";
 const q = (id: string): HTMLElement | null =>
   app?.host.querySelector<HTMLElement>(`[data-testid='${id}']`) ?? null;
 const text = (id: string): string | null => q(id)?.textContent ?? null;
+const value = (id: string): string | null =>
+  q(id)?.querySelector(".duo-hud__value")?.textContent ?? null;
 
 const send = (seat: Seat, type: "pointerdown" | "pointerup" | "pointercancel", id = 1): void => {
   q(`zone-${seat}`)?.dispatchEvent(
@@ -161,7 +163,7 @@ describe("Castle Smash view: vs Friend", () => {
     for (const seat of ["p1", "p2"] as const) {
       expect(q(`castle-${seat}`)?.querySelector("[data-testid='cannon']")).not.toBeNull();
       expect(text(`castle-label-${seat}`)).toBe("Hold to charge");
-      expect(text(`castle-points-${seat}`)).toBe("0");
+      expect(value(`castle-points-${seat}`)).toBe("0");
       expect(text(`castle-goal-${seat}`)).toBe("First to 15");
       expect(text(`castle-clock-${seat}`)).toBe("2:00");
     }
@@ -268,8 +270,8 @@ describe("Castle Smash view: vs Friend", () => {
     send("p1", "pointerup");
     app?.frames(45);
     await settle();
-    expect(Number(text("castle-points-p1"))).toBeGreaterThanOrEqual(1);
-    expect(text("castle-rival-points-p2")).toBe(text("castle-points-p1"));
+    expect(Number(value("castle-points-p1"))).toBeGreaterThanOrEqual(1);
+    expect(value("castle-rival-points-p2")).toBe(value("castle-points-p1"));
     await heard("score");
     expect(app?.audioPlayed).toContain("score");
   });
@@ -278,7 +280,7 @@ describe("Castle Smash view: vs Friend", () => {
     await play("friend");
     app?.frames(1000);
     await settle();
-    expect(Number(text("castle-rival-points-p1"))).toBeGreaterThan(0);
+    expect(Number(value("castle-rival-points-p1"))).toBeGreaterThan(0);
     await heard("hit");
     expect(app?.audioPlayed).toContain("hit");
     expect(q("castle-p1")?.querySelector(".cs-wall__flash")).not.toBeNull();

@@ -80,7 +80,7 @@ export function SideLayer({ view, place, reduced, reach, mound = false }: SideLa
           return (
             <g key={d}>
               <line x1={x} y1={rulerY - 7} x2={x} y2={rulerY - 1} class="pt-ruler__tick" />
-              <text x={x} y={rulerY + 11} text-anchor="middle" class="pt-ruler__text">
+              <text x={x} y={rulerY + 14} text-anchor="middle" class="pt-ruler__text">
                 {d}
               </text>
             </g>
@@ -88,7 +88,7 @@ export function SideLayer({ view, place, reduced, reach, mound = false }: SideLa
         })}
         <text
           x={cup.x}
-          y={rulerY + 28}
+          y={rulerY + 34}
           text-anchor="middle"
           class="pt-ruler__cup"
           data-testid="cup-distance"

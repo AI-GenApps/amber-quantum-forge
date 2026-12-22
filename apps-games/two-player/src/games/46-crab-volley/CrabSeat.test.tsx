@@ -148,8 +148,8 @@ describe("crab volley view: frame maths and captions", () => {
     );
     const over = baseView({ over: true, points: { p1: 5, p2: 2 } });
     expect(winnerOf(over)).toBe("p1");
-    expect(captionFor(over, "p1", "playing", false).text).toBe("You win!");
-    expect(captionFor(over, "p2", "playing", false).text).toBe("Rival wins");
+    expect(captionFor(over, "p1", "playing", false).text).toBe("Red wins!");
+    expect(captionFor(over, "p2", "playing", false).text).toBe("Red wins!");
     expect(winnerOf(baseView({ over: true }))).toBe("draw");
   });
 });
@@ -261,7 +261,7 @@ describe("crab volley view: vs Bot", () => {
     await live();
     expect(q("zone-p2")?.dataset.disabled).toBe("true");
     expect(q("zone-p1")?.dataset.disabled).toBeUndefined();
-    expect(q("cv-caption-p2")?.textContent).toMatch(/Bot|Get ready|serve|Point|Rival/);
+    expect(q("cv-caption-p2")?.textContent).toMatch(/Bot|Get ready|serve|Point/);
     let touches = 0;
     for (let i = 0; i < 40 && touches === 0; i += 1) {
       app?.frames(30);

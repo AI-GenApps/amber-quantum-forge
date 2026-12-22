@@ -1,7 +1,6 @@
 /* Air Hockey: each seat draws its own half of the rink upright; the shell turns seat 2's copy. */
 .hockey { position: absolute; inset: 0; overflow: hidden; touch-action: none; }
 .hockey__rink { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.hockey__hint { position: absolute; left: 0; right: 0; bottom: calc(var(--duo-inset-bottom, 0px) + 28px); margin: 0; text-align: center; font-size: 0.85rem; letter-spacing: 0.04em; color: var(--wg-color-text-muted); pointer-events: none; }
 .hockey__goal--flash { animation: hockey-goal 700ms ease-out 2; }
 .hockey[data-reduced="true"] .hockey__goal--flash { animation: none; fill: var(--duo-butter); }
 @keyframes hockey-goal { 0%, 100% { fill: var(--duo-ink); } 50% { fill: var(--duo-butter); } }

@@ -116,8 +116,18 @@ export function JellyArt({ jelly, tick, still }: { jelly: Jelly; tick: number; s
 export function RodMount({ colour }: { colour: string }) {
   return (
     <g class="rr-mount">
-      <circle cx={ANCHOR.x} cy={ANCHOR.y + 14} r="26" fill={colour} />
-      <circle class="rr-mount__hub" cx={ANCHOR.x} cy={ANCHOR.y + 8} r="8" />
+      <path
+        class="rr-boat"
+        d={`M${ANCHOR.x - 78} ${ANCHOR.y + 38} h156 q-10 26 -36 26 h-84 q-26 0 -36 -26 Z`}
+      />
+      <ellipse class="rr-angler" cx={ANCHOR.x} cy={ANCHOR.y + 36} rx="30" ry="20" fill={colour} />
+      <circle class="rr-angler__head" cx={ANCHOR.x} cy={ANCHOR.y + 18} r="16" />
+      <path
+        class="rr-angler"
+        fill={colour}
+        d={`M${ANCHOR.x - 22} ${ANCHOR.y + 14} q22 -30 44 0 Z`}
+      />
+      <circle class="rr-mount__hub" cx={ANCHOR.x} cy={ANCHOR.y} r="7" />
     </g>
   );
 }

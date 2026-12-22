@@ -7,6 +7,8 @@ import type { Coord, GridView } from "@web-games/two-player-core/kits/grid";
 import { useEffect, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { type CellHighlight, GridBoard } from "../../kits/grid";
+import { TurnPrompt } from "../../layout";
+import { sideSays, turnText } from "../../shell/seats";
 import { MarkGlyph } from "./MarkGlyph";
 import "./ticTacToe.css";
 
@@ -26,14 +28,16 @@ const statusText = (
   view: TicTacToeView,
   phase: SeatProps["phase"],
   isBot: boolean,
+  mode: SeatProps["mode"],
 ): string => {
   if (view.winner !== null) {
     if (view.winner === "draw") return "Draw round";
-    return view.winner === seat ? "You win the round" : isBot ? "Bot wins" : "They win the round";
+    return `${sideSays(mode, view.winner, "win", "wins")} the round`;
   }
   if (phase !== "playing") return "Get ready";
-  if (view.turn === seat) return isBot ? "Bot is thinking" : "Your turn";
-  return isBot ? "Bot waits" : "Their turn";
+  if (view.turn === seat && isBot) return "Bot is thinking";
+  if (isBot) return "Bot waits";
+  return turnText(mode, seat, view.turn);
 };
 
 /** One seat's copy of the board. The split screen turns the top copy, so both read upright. */
@@ -42,6 +46,7 @@ export function TicTacToeSeat({
   view,
   phase,
   isBot,
+  mode,
   submit,
   size,
   feel,
@@ -79,7 +84,7 @@ export function TicTacToeSeat({
     at: { x: cell % BOARD_SIZE, y: Math.floor(cell / BOARD_SIZE) },
     kind: "win",
   }));
-  const text = statusText(seat, view, phase, isBot);
+  const text = statusText(seat, view, phase, isBot, mode);
 
   return (
     <div
@@ -88,8 +93,8 @@ export function TicTacToeSeat({
       data-turn={view.turn}
       data-mine={mine ? "true" : "false"}
     >
-      <p
-        class="ttt-status"
+      <TurnPrompt
+        class="duo-hud--inline ttt-status"
         data-testid={`ttt-status-${seat}`}
         data-active={mine ? "true" : "false"}
       >
@@ -97,7 +102,7 @@ export function TicTacToeSeat({
           <MarkGlyph seat={seat} />
         </svg>
         {text}
-      </p>
+      </TurnPrompt>
       <div
         class={`ttt-board${mine ? "" : " ttt-board--waiting"}`}
         style={{ width: `${side}px`, height: `${side}px` }}

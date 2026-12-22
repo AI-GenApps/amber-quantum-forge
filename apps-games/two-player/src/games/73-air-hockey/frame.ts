@@ -1,8 +1,8 @@
 import type { Point } from "@web-games/two-player-core";
 import { HALF, HEIGHT, WIDTH } from "@web-games/two-player-core/games/73-air-hockey";
 
-/** Rink units kept in view: the seat's own half plus a strip past the centre line. */
-const VISIBLE_UNITS = HALF + 8;
+/** Rink units kept in view: the seat's own half. The strip between the halves is the centre line. */
+const VISIBLE_UNITS = HALF;
 
 /**
  * The window of the rink one seat sees: its own goal sits on the bottom edge of the region and the

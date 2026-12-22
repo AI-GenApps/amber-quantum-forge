@@ -73,8 +73,16 @@ function Row({
 const liveFrame = (view: BowlView, who: Seat): number =>
   view.turnSeat === who && view.winner === null && view.attempt === 0 ? view.frame - 1 : -1;
 
-/** The scoreboard strip under the lane: your four frames over the rival's, with both totals. */
-export function Strip({ view, rivalLabel }: { view: BowlView; rivalLabel: string }) {
+/** The scoreboard strip under the lane: this seat's four frames over the other side's, with both totals. */
+export function Strip({
+  view,
+  ownLabel,
+  rivalLabel,
+}: {
+  view: BowlView;
+  ownLabel: string;
+  rivalLabel: string;
+}) {
   const rival = view.you === "p1" ? "p2" : "p1";
   return (
     <g data-testid={`strip-${view.you}`}>
@@ -83,7 +91,7 @@ export function Strip({ view, rivalLabel }: { view: BowlView; rivalLabel: string
         view={view}
         who={view.you}
         y={STRIP_Y + 1}
-        label="You"
+        label={ownLabel}
         rolling={liveFrame(view, view.you)}
       />
       <Row
@@ -128,13 +136,21 @@ export function Header({ view, status }: { view: BowlView; status: string }) {
 }
 
 /** The left panel: the two totals, and what the last roll was. */
-export function Totals({ view, rivalLabel }: { view: BowlView; rivalLabel: string }) {
+export function Totals({
+  view,
+  ownLabel,
+  rivalLabel,
+}: {
+  view: BowlView;
+  ownLabel: string;
+  rivalLabel: string;
+}) {
   const rival = view.you === "p1" ? "p2" : "p1";
   const last = view.stage === "beat" && view.last ? view.last : null;
   return (
     <g data-testid="totals">
       <text x="14" y="62" class="bw-label">
-        You
+        {ownLabel}
       </text>
       <text x="14" y="104" class={`bw-total bw-total--${view.you}`}>
         {view.totals[view.you]}

@@ -4,6 +4,8 @@ import { PLAYER_X } from "@web-games/two-player-core/games/24-court-hop";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { seatName, sideSays } from "../../shell/seats";
 import { BallArt, CourtScene, Hopper } from "./CourtArt";
 import { frameFor, pipsOf, seatX, seatY } from "./court";
 import "./courtHop.css";
@@ -54,7 +56,7 @@ const useRallyFeel = (
  * drawn upright. A tap anywhere in the region makes the hopper jump.
  */
 export function CourtSeat(props: SeatProps<CourtView, JumpAction>) {
-  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion } = props;
   const frame = useMemo(() => frameFor(size), [size]);
   const rival = rivalOf(seat);
 
@@ -79,7 +81,7 @@ export function CourtSeat(props: SeatProps<CourtView, JumpAction>) {
       : serving
         ? view.server === seat
           ? "Your serve"
-          : "Rival serves"
+          : sideSays(mode, rival, "serve", "serves")
         : "Tap to jump";
   const mine = pipsOf(view.score[seat], view.target);
   const theirs = pipsOf(view.score[rival], view.target);
@@ -102,7 +104,7 @@ export function CourtSeat(props: SeatProps<CourtView, JumpAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Court seen by ${seat === "p1" ? "Red" : "Blue"}: you ${view.score[seat]}, rival ${view.score[rival]}, first to ${view.target}`}
+        aria-label={`Court seen by ${seatName(seat)}: ${view.score[seat]} points to ${view.score[rival]}, first to ${view.target}`}
       >
         <CourtScene frame={frame} seat={seat} />
         <Hopper
@@ -137,9 +139,7 @@ export function CourtSeat(props: SeatProps<CourtView, JumpAction>) {
           ))}
         </span>
       </div>
-      <p class="court__label" data-testid={`court-label-${seat}`}>
-        {label}
-      </p>
+      <GameHint data-testid={`court-label-${seat}`}>{label}</GameHint>
     </div>
   );
 }

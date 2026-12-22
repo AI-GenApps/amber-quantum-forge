@@ -139,7 +139,9 @@ describe("pool 8 view: contract and maths", () => {
       "p1",
     );
     expect(statusOf(view, "friend", false)).toBe("Pull back from the cue ball");
-    expect(statusOf({ ...view, yourTurn: false }, "friend", false)).toBe("Rival is aiming");
+    expect(statusOf({ ...view, yourTurn: false }, "friend", false)).toBe(
+      `${view.you === "p1" ? "Blue" : "Red"} is aiming`,
+    );
     expect(statusOf({ ...view, yourTurn: false }, "bot", false)).toBe("Bot is aiming");
     expect(statusOf({ ...view, stage: "roll" }, "friend", false)).toBe("Balls rolling");
     expect(statusOf({ ...view, inHand: true, stage: "place" }, "friend", false)).toBe(
@@ -172,7 +174,9 @@ describe("pool 8 view: vs Friend", () => {
     expect(q(`pool-${first}`)?.dataset.live).toBe("true");
     expect(q(`pool-${other(first)}`)?.dataset.live).toBe("false");
     expect(q(`pool-status-${first}`)?.textContent).toBe("Pull back from the cue ball");
-    expect(q(`pool-status-${other(first)}`)?.textContent).toBe("Rival is aiming");
+    expect(q(`pool-status-${other(first)}`)?.textContent).toBe(
+      `${first === "p1" ? "Red" : "Blue"} is aiming`,
+    );
     expect(q(`pool-ball-${first}-${CUE_ID}`)?.querySelector(".pool-ball__ring")).not.toBeNull();
     expect(q(`pool-ball-${other(first)}-${CUE_ID}`)?.querySelector(".pool-ball__ring")).toBeNull();
   });

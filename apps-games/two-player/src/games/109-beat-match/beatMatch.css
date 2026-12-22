@@ -32,9 +32,3 @@
 .bm__word--perfect { fill: #ffd166; }
 .bm__word--good { fill: #b6f2ea; }
 .bm__word--early, .bm__word--late, .bm__word--miss, .bm__word--wrong { fill: #ff8f7d; }
-.bm__hud { position: absolute; left: 14px; right: 14px; top: 2px; display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; column-gap: 10px; color: #f4f1fa; pointer-events: none; }
-.bm__hud p { margin: 0; }
-.bm__points { font-family: var(--wg-font-display); font-size: 1.9rem; font-weight: 800; line-height: 1.1; color: var(--bm-own); text-shadow: 1px 1px 0 #14162b; }
-.bm__rival { font-size: 0.85rem; color: #a9abcb; }
-.bm__label { text-align: right; font-family: var(--wg-font-display); font-size: 0.8rem; font-weight: 700; letter-spacing: 0.03em; }
-.bm[data-over="true"] .bm__label { color: var(--duo-butter, #ffd166); }

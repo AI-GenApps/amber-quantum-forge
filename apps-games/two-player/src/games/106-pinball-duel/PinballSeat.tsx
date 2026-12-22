@@ -1,14 +1,19 @@
-import type { PinballAction, PinballView } from "@web-games/two-player-core/games/106-pinball-duel";
+import {
+  type PinballAction,
+  type PinballView,
+  TARGET_POINTS,
+} from "@web-games/two-player-core/games/106-pinball-duel";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { sideName, sidePossessive } from "../../shell/seats";
 import { Ball, Flipper, Post, Table } from "./art";
 import { makeFlipSink } from "./flip";
 import {
   captionFor,
   frameFor,
   litFor,
-  pipsOf,
   SEAT_COLOUR,
   stripShare,
   type TableFrame,
@@ -42,21 +47,9 @@ const usePinballFeel = ({ seat, view, feel }: Props, frame: TableFrame): void =>
 const touchPointsNow = (): number =>
   typeof navigator === "undefined" ? 0 : (navigator.maxTouchPoints ?? 0);
 
-const Pips = ({ points, colour, testId }: { points: number; colour: string; testId: string }) => (
-  <span class="pd__pips" data-testid={testId} data-points={points}>
-    {pipsOf(points).map((on, i) => (
-      <i
-        key={i}
-        class={on ? "pd__pip pd__pip--on" : "pd__pip"}
-        style={on ? { background: colour } : undefined}
-      />
-    ))}
-  </span>
-);
-
 /** One seat of Pinball Duel: the whole table upright, this seat's flippers and drain at the bottom. */
 export function PinballSeat(props: Props) {
-  const { seat, view, phase, isBot, submit, size, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
   const frame = useMemo(() => frameFor(size), [size]);
   const width = useRef(size.width);
@@ -82,7 +75,7 @@ export function PinballSeat(props: Props) {
 
   const motion = !reducedMotion;
   const lit = litFor(view);
-  const caption = captionFor(view, phase, isBot);
+  const caption = captionFor(view, phase, isBot, mode, seat);
   const own = SEAT_COLOUR[seat];
   const other = SEAT_COLOUR[rival];
 
@@ -104,7 +97,7 @@ export function PinballSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Pinball table seen by ${seat === "p1" ? "Red" : "Blue"}: you ${view.points.own} points, rival ${view.points.rival}`}
+        aria-label={`Pinball table seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.points.own} points, ${sideName(mode, rival)} ${view.points.rival}`}
       >
         <Table frame={frame} own={own} rival={other} />
         {lit.map((age, i) => (
@@ -156,13 +149,26 @@ export function PinballSeat(props: Props) {
           flip
         </span>
       ))}
-      <div class="pd__hud" aria-hidden="true">
-        <Pips points={view.points.own} colour={own} testId={`pd-pips-mine-${seat}`} />
-        <Pips points={view.points.rival} colour={other} testId={`pd-pips-rival-${seat}`} />
-      </div>
-      <p class={`pd__caption pd__caption--${caption.tone}`} data-testid={`pd-caption-${seat}`}>
+      <GameScore
+        label={`${sidePossessive(mode, seat)} points`}
+        value={view.points.own}
+        of={TARGET_POINTS}
+        data-testid={`pd-pips-mine-${seat}`}
+        data-points={view.points.own}
+        style={{ borderBottom: `3px solid ${own}` }}
+      />
+      <GameScore
+        corner="right"
+        label={`${sidePossessive(mode, rival)} points`}
+        value={view.points.rival}
+        of={TARGET_POINTS}
+        data-testid={`pd-pips-rival-${seat}`}
+        data-points={view.points.rival}
+        style={{ borderBottom: `3px solid ${other}` }}
+      />
+      <GameHint class={`pd__caption--${caption.tone}`} data-testid={`pd-caption-${seat}`}>
         {caption.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

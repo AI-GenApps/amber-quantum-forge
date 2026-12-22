@@ -40,13 +40,6 @@
 .tt__pad--left { border-right: 2px dashed rgba(255, 255, 255, 0.55); align-items: flex-end; padding-bottom: 38px; }
 .tt__pad--right { align-items: flex-end; padding-bottom: 38px; }
 .tt__pad--hit { animation: tt-pad 160ms ease-out; }
-.tt__count { position: absolute; left: 14px; top: 8px; margin: 0; font-family: var(--wg-font-display); font-size: 3rem; font-weight: 800; line-height: 1; pointer-events: none; text-shadow: 0 2px 0 rgba(255, 255, 255, 0.6); }
-.tt__goal { font-size: 1.2rem; color: #2f5c78; text-shadow: none; }
-.tt__rival { position: absolute; right: 14px; top: 10px; margin: 0; font-family: var(--wg-font-display); font-size: 1.5rem; font-weight: 700; color: #2f5c78; pointer-events: none; }
-.tt--p1 .tt__rival::before, .tt--p2 .tt__rival::before { content: ""; display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 50%; }
-.tt--p1 .tt__rival::before { background: var(--duo-blue, #4f9dff); }
-.tt--p2 .tt__rival::before { background: var(--duo-red, #ff6b57); }
-.tt__label { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: 0.04em; color: #f4f1fa; text-shadow: 0 1px 2px rgba(20, 22, 43, 0.6); pointer-events: none; }
 .tt__label--won { color: #ffd166; }
 .tt__label--warn { color: #ffb4a8; }
 @keyframes tt-drop { from { transform: translateY(-52px); } to { transform: translateY(0); } }

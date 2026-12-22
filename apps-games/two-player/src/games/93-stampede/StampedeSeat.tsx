@@ -4,8 +4,10 @@ import { HAZARD_KINDS, JUMP_STEPS } from "@web-games/two-player-core/games/93-st
 import { useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { Backdrop, Boulder, Critter, EdgeWarning, Runner } from "./art";
-import { CANVAS, labelFor, SEAT_COLOUR, seatName } from "./frame";
+import { CANVAS, labelFor, seatName } from "./frame";
 import "./stampede.css";
 import { useStampedeFeel } from "./useStampedeFeel";
 
@@ -47,7 +49,7 @@ export function StampedeSeat(props: SeatProps<StampedeView, StampedeAction>) {
 
   const mine = view.runners[seat];
   const theirs = view.runners[rival];
-  const label = labelFor(view, seat, isBot);
+  const label = labelFor(view, seat, isBot, props.mode);
   const state =
     view.winner === null
       ? "open"
@@ -72,7 +74,7 @@ export function StampedeSeat(props: SeatProps<StampedeView, StampedeAction>) {
         viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`${seatName(seat)}'s lane: ${mine.cleared} hazards cleared, rival ${theirs.cleared}`}
+        aria-label={`${seatName(seat)}'s lane: ${mine.cleared} hazards cleared, ${opponentName(props.mode, seat)} ${theirs.cleared}`}
       >
         <Backdrop seat={seat} tick={view.tick} still={reducedMotion} />
         {view.hazards.map((hazard) =>
@@ -86,26 +88,26 @@ export function StampedeSeat(props: SeatProps<StampedeView, StampedeAction>) {
         )}
         <Runner seat={seat} runner={mine} ring={ring} />
       </svg>
-      <p
-        class="stp__cleared"
+      <GameScore
+        label="Jumped"
+        value={mine.cleared}
         data-testid={`stampede-cleared-${seat}`}
         data-count={mine.cleared}
-        style={{ color: SEAT_COLOUR[seat] }}
-      >
-        {mine.cleared}
-      </p>
-      <p
-        class={`stp__rival${theirs.alive ? "" : " stp__rival--out"}`}
+      />
+      <GameScore
+        label={opponentName(props.mode, seat)}
+        value={theirs.alive ? theirs.cleared : "out"}
+        corner="right"
         data-testid={`stampede-rival-${seat}`}
         data-count={theirs.cleared}
         data-alive={theirs.alive ? "true" : "false"}
-        style={{ color: SEAT_COLOUR[rival] }}
+      />
+      <GameHint
+        class={`stp__label stp__label--${label.tone}`}
+        data-testid={`stampede-label-${seat}`}
       >
-        {theirs.alive ? `Rival ${theirs.cleared}` : "Rival out"}
-      </p>
-      <p class={`stp__label stp__label--${label.tone}`} data-testid={`stampede-label-${seat}`}>
         {label.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

@@ -143,8 +143,12 @@ describe("hoop flap view: vs Friend", () => {
     await play("friend");
     await autopilot("p1", () => baskets("p1") > 0);
     expect(baskets("p1")).toBeGreaterThan(0);
-    expect(q("hoop-count-p1")?.textContent).toBe(`${baskets("p1")}/10`);
-    expect(q("hoop-rival-p2")?.textContent).toBe(String(baskets("p1")));
+    expect(q("hoop-count-p1")?.querySelector(".duo-hud__value")?.textContent).toBe(
+      String(baskets("p1")),
+    );
+    expect(q("hoop-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe(
+      String(baskets("p1")),
+    );
     expect(app?.audioPlayed).toContain("score");
     expect(q("hoop-ring-p1")?.dataset.active).toBe("false");
     expect(q("hoop-burst-p1")).not.toBeNull();
@@ -162,7 +166,7 @@ describe("hoop flap view: vs Friend", () => {
     expect(q("hoop-p2")?.dataset.state).toBe("lost");
     expect(baskets("p1")).toBe(10);
     expect(q("hoop-label-p1")?.textContent).toBe("First to 10!");
-    expect(q("hoop-label-p2")?.textContent).toBe("Rival got there first");
+    expect(q("hoop-label-p2")?.textContent).toBe("Red got there first");
     const flaps = num("hoop-ball-p1", "flaps");
     tap("p1");
     app?.frames(6);
@@ -182,7 +186,9 @@ describe("hoop flap view: vs Bot", () => {
     }
     expect(num("hoop-ball-p2", "flaps")).toBeGreaterThan(0);
     expect(baskets("p2")).toBeGreaterThan(0);
-    expect(q("hoop-rival-p1")?.textContent).toBe(String(baskets("p2")));
+    expect(q("hoop-rival-p1")?.querySelector(".duo-hud__value")?.textContent).toBe(
+      String(baskets("p2")),
+    );
   });
 
   it("starts the human seat with a flap pad too", async () => {

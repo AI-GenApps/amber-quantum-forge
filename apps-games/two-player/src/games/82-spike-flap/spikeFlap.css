@@ -17,10 +17,7 @@
 .spk-wing { fill: none; stroke: #14162b; stroke-width: 3; stroke-linecap: round; }
 .spk-bird--out .spk-body { opacity: 0.8; }
 .spk-feathers ellipse { fill: var(--spk-own); stroke: #14162b; stroke-width: 1; }
-.spk__hud { position: absolute; right: 12px; top: 50%; width: 36%; transform: translateY(-50%); text-align: right; color: #14162b; pointer-events: none; }
-.spk__hud p { margin: 0; }
-.spk__score { font-family: var(--wg-font-display); font-size: 2.6rem; font-weight: 800; line-height: 1; color: var(--spk-own); text-shadow: 0 0 0 #14162b, 1px 1px 0 #fff; }
-.spk__rival { font-size: 1.4rem; font-weight: 700; color: #3a3d6b; }
-.spk__time { font-family: var(--wg-font-display); font-size: 1rem; font-weight: 700; margin-top: 2px; }
-.spk__label { font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.03em; margin-top: 6px; }
-.spk--won .spk__label { color: #1c7a55; }
+/* Both sit at mid height on the right, clear of the spikes. */
+.spk__time.duo-hud { top: calc(50% - 30px); }
+.spk__label.duo-hud { left: auto; right: 8px; bottom: auto; top: 50%; transform: none; max-width: 48%; border-radius: 14px; }
+.spk--won .spk__label { color: var(--duo-butter, #ffd166); }

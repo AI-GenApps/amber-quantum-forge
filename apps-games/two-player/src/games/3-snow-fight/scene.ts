@@ -117,7 +117,7 @@ export const snowState = (view: SnowView): SnowSeatState => {
 export const throwLabel = (view: SnowView): string =>
   `Throw ${Math.min(view.throwNo + 1, MAX_THROWS * 2)} of ${MAX_THROWS * 2}`;
 
-/** The one line at the foot of the picture. `rival` names the other side ("Rival" or "Bot"). */
+/** The one line at the foot of the picture. `rival` names the other side ("Red", "Blue", "Bot" or "You"). */
 export const statusText = (
   view: SnowView,
   playing: boolean,
@@ -135,8 +135,8 @@ export const statusText = (
       if (last.end === "hit") return "Direct hit!";
       return last.damage > 0 ? "Splash!" : "Missed";
     }
-    if (last.end === "hit") return `${rival} hit you`;
-    return last.damage > 0 || last.selfDamage > 0 ? `${rival} splashed you` : `${rival} missed`;
+    if (last.end === "hit") return `${rival} scored a hit`;
+    return last.damage > 0 || last.selfDamage > 0 ? `${rival} splashed close` : `${rival} missed`;
   }
   if (view.stage === "flight") return view.yourTurn ? "Snowball away" : "Incoming";
   if (isBot) return view.yourTurn ? "Bot is aiming" : "Bot waits";

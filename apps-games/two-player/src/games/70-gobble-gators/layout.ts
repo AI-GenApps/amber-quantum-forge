@@ -9,15 +9,15 @@ import {
   TABLE_WIDTH,
 } from "@web-games/two-player-core/games/70-gobble-gators";
 
-/** Half the height of the centre strip: the pool's centre line runs through the middle of the strip. */
-const STRIP_HALF = 28;
-/** Room kept under the pool for the gator's body. */
-const GATOR_ROOM = 70;
+/** Room kept under the pool for the gator's body and the hint. */
+const GATOR_ROOM = 100;
 
 export interface PoolLayout {
   /** Pixels per table unit. */
   readonly scale: number;
   readonly left: number;
+  /** Pixel y of the pool's centre line, one ball radius below the score bar. */
+  readonly centre: number;
   /** Pixel y of the pool's far wall, which is above the seat's region (the rival's half). */
   readonly top: number;
   readonly bottom: number;
@@ -26,19 +26,21 @@ export interface PoolLayout {
 
 /**
  * Seat 1's half of the pool is the bottom half of the table. In a seat's own frame the centre line
- * is the middle of the centre strip, half a strip above its region, and the near wall is the bottom.
+ * sits one ball radius below the score bar, so every ball of the own half shows whole.
  */
 export const poolLayout = (size: Size): PoolLayout => {
   const scale = Math.min(
     (size.width - 16) / TABLE_WIDTH,
-    (size.height + STRIP_HALF - GATOR_ROOM) / CENTRE_Y,
+    (size.height - GATOR_ROOM) / (CENTRE_Y + BALL_RADIUS),
   );
   const width = TABLE_WIDTH * scale;
+  const centre = BALL_RADIUS * scale;
   return {
     scale,
     left: (size.width - width) / 2,
-    top: -STRIP_HALF - CENTRE_Y * scale,
-    bottom: -STRIP_HALF + CENTRE_Y * scale,
+    centre,
+    top: centre - CENTRE_Y * scale,
+    bottom: centre + CENTRE_Y * scale,
     width,
   };
 };
@@ -46,7 +48,7 @@ export const poolLayout = (size: Size): PoolLayout => {
 /** A table position in a seat's own frame, as a pixel point in the seat's region. */
 export const toPixel = (layout: PoolLayout, point: Point): Point => ({
   x: layout.left + point.x * layout.scale,
-  y: -STRIP_HALF + (point.y - CENTRE_Y) * layout.scale,
+  y: layout.centre + (point.y - CENTRE_Y) * layout.scale,
 });
 
 /** The ball of the seat's own half nearest to a touch, within the finger radius, else null. */

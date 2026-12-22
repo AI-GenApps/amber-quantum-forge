@@ -102,7 +102,7 @@ describe("beetle ball view: maths", () => {
     expect(alarmOf(view, { x: 8, y: 8 })).toBeGreaterThan(0.5);
     expect(alarmOf(view, { x: 8, y: 152 })).toBe(0);
     expect(wordsFor("p1", "p1", false, "playing", false, false).text).toBe("Goal!");
-    expect(wordsFor("p2", "p1", false, "playing", false, false).text).toBe("Rival scored");
+    expect(wordsFor("p2", "p1", false, "playing", false, false).text).toBe("Blue scored");
     expect(wordsFor("draw", "p1", false, "playing", false, false).tone).toBe("info");
     expect(wordsFor(null, "p2", true, "playing", false, false).text).toBe("Bot pushes here");
     expect(wordsFor(null, "p1", false, "playing", true, true).tone).toBe("warn");

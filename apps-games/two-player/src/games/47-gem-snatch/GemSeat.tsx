@@ -1,17 +1,13 @@
 import type { GestureSink } from "@web-games/two-player-core";
-import {
-  type GemAction,
-  type GemView,
-  core as gemCore,
-} from "@web-games/two-player-core/games/47-gem-snatch";
+import type { GemAction, GemView } from "@web-games/two-player-core/games/47-gem-snatch";
 import { useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, TurnPrompt } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { Hand, LightCone, Vault } from "./GemArt";
 import { GEM_AT, gemLayout, type HandState } from "./geometry";
 import "./gemSnatch.css";
-
-const TO_WIN = gemCore.match?.pointsToWin ?? 5;
 
 /** What this seat's hand is doing: resting, reaching with the gem, or dropped after a false start. */
 const handState = (view: GemView, seat: "p1" | "p2"): HandState => {
@@ -21,8 +17,9 @@ const handState = (view: GemView, seat: "p1" | "p2"): HandState => {
 };
 
 const label = (props: SeatProps<GemView, GemAction>): string => {
-  const { view, phase, isBot, seat } = props;
-  if (view.winner === seat) return view.verdict === "false-start" ? "Rival jumped!" : "Got it!";
+  const { view, phase, mode, isBot, seat } = props;
+  if (view.winner === seat)
+    return view.verdict === "false-start" ? `${opponentName(mode, seat)} jumped!` : "Got it!";
   if (view.winner !== null) return view.verdict === "false-start" ? "Too early!" : "Too slow";
   if (phase === "countdown") return "Get ready";
   if (view.phase === "cued") return isBot ? "Bot grabs" : "Grab!";
@@ -32,7 +29,7 @@ const label = (props: SeatProps<GemView, GemAction>): string => {
 
 /** One seat of Gem Snatch: its own copy of the vault near the centre strip, its hand at the far edge. */
 export function GemSeat(props: SeatProps<GemView, GemAction>) {
-  const { seat, view, submit, feel, isBot, size, scores } = props;
+  const { seat, view, submit, feel, isBot, size } = props;
   const geometry = useMemo(() => gemLayout(size), [size]);
   const latest = useRef(view);
   latest.current = view;
@@ -55,7 +52,6 @@ export function GemSeat(props: SeatProps<GemView, GemAction>) {
   );
   useSeatSink(sink);
 
-  const rival = seat === "p1" ? "p2" : "p1";
   const hand = handState(view, seat);
   const open = view.lid === "open";
   const gemInVault = view.winner === null;
@@ -63,14 +59,10 @@ export function GemSeat(props: SeatProps<GemView, GemAction>) {
   const tipY =
     hand === "lunge" ? geometry.reachY : hand === "dropped" ? geometry.restY + 26 : geometry.restY;
   const colour = seat === "p1" ? "var(--duo-red, #ff6b57)" : "var(--duo-blue, #4f9dff)";
-  const pips = (won: number) =>
-    Array.from({ length: TO_WIN }, (_, i) => (
-      <span key={i} class="gem-pip" data-on={i < won ? "true" : "false"} />
-    ));
   // While the shell shows its result banner the verdict moves up beside the score pips, clear of it.
   const resting = props.phase === "playing" || props.phase === "countdown";
   const labelTop = resting
-    ? Math.max(geometry.restY - 70, geometry.vaultTop + 140 * geometry.scale)
+    ? Math.max(geometry.restY - 84, geometry.vaultTop + 140 * geometry.scale)
     : 8;
 
   return (
@@ -106,24 +98,18 @@ export function GemSeat(props: SeatProps<GemView, GemAction>) {
           <Hand colour={colour} holding={hand === "lunge"} dropped={hand === "dropped"} />
         </g>
       </svg>
-      <div class="gem__head">
-        <div class="gem-pips gem-pips--own" data-testid={`gem-pips-${seat}`}>
-          {pips(scores[seat])}
-        </div>
-        <div class="gem-pips gem-pips--rival" data-testid={`gem-rival-${seat}`}>
-          {pips(scores[rival])}
-        </div>
-      </div>
       <div class="gem__words" style={{ top: `${labelTop}px` }}>
-        <p
-          class={resting ? "gem__label" : "gem__label gem__label--small"}
+        <TurnPrompt
+          class={
+            resting ? "duo-hud--inline gem__label" : "duo-hud--inline gem__label gem__label--small"
+          }
           data-testid={`gem-label-${seat}`}
           data-cue={view.phase}
         >
           {label(props)}
-        </p>
+        </TurnPrompt>
         {resting && view.winner === null && !isBot ? (
-          <p class="gem__hint">Tap anywhere to grab</p>
+          <GameHint class="duo-hud--inline">Tap anywhere to grab</GameHint>
         ) : null}
       </div>
     </div>

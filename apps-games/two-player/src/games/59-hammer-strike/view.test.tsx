@@ -209,8 +209,10 @@ describe("Hammer Strike view: vs Friend", () => {
     const rival = Number(text("hammer-rival-hit-p1"));
     expect(Number(text("hammer-rival-hit-p2"))).toBe(own);
     expect(Number(text("hammer-hit-p2"))).toBe(rival);
-    expect(text("hammer-total-p1")).toBe(String(own));
-    expect(text("hammer-rival-total-p1")).toBe(String(rival));
+    expect(q("hammer-total-p1")?.querySelector(".duo-hud__value")?.textContent).toBe(String(own));
+    expect(q("hammer-rival-total-p1")?.querySelector(".duo-hud__value")?.textContent).toBe(
+      String(rival),
+    );
     expect(q("hammer-p1")?.dataset.phase).toBe("result");
     app?.frames(90);
     await settle();

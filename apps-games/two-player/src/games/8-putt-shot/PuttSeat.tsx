@@ -5,9 +5,11 @@ import {
 } from "@web-games/two-player-core/games/8-putt-shot";
 import { useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { GameHint } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import { Ball, Preview, Trail } from "./Balls";
 import { type FeelNow, usePuttFeel } from "./feel";
-import { BAR_Y, frameOf, HUD_H, type Pt, placeOf, STATUS_Y, VIEW_H, VIEW_W } from "./frame";
+import { BAR_Y, frameOf, HUD_H, type Pt, placeOf, VIEW_H, VIEW_W } from "./frame";
 import { HoleCard } from "./HoleCard";
 import { Hud } from "./Hud";
 import { type InputNow, usePuttInput } from "./input";
@@ -79,8 +81,8 @@ export function PuttSeat({
   usePuttFeel(view, feelNow);
 
   const labels = {
-    own: isBot ? "Bot" : "You",
-    rival: mode === "bot" && !isBot ? "Bot" : isBot ? "Player" : "Rival",
+    own: sideName(mode, seat),
+    rival: isBot ? "Player" : opponentName(mode, seat),
   };
   const rivalSeat = seat === "p1" ? "p2" : "p1";
   const result = view.winner === null ? "none" : view.winner === view.you ? "won" : "lost";
@@ -114,7 +116,6 @@ export function PuttSeat({
         <Ball view={view} place={place} seat={rivalSeat} patches={skin.name === "kick"} />
         <Ball view={view} place={place} seat={seat} patches={skin.name === "kick"} />
         {live ? <Preview view={view} place={place} tone={SEAT_VAR[seat]} /> : null}
-        <rect y={BAR_Y - 6} width={VIEW_W} height={VIEW_H - BAR_Y + 6} class="pt-foot" />
         <Gizmo
           view={view}
           place={place}
@@ -124,19 +125,14 @@ export function PuttSeat({
           perPixel={perPixel}
           live={live}
         />
+        <rect y={BAR_Y - 6} width={VIEW_W} height={VIEW_H - BAR_Y + 6} class="pt-foot" />
         <Hud view={view} skin={skin} labels={labels} />
         <PowerBar y={BAR_Y} power={power} seat={seat} live={live} />
-        <text
-          x={VIEW_W / 2}
-          y={STATUS_Y}
-          text-anchor="middle"
-          class="pt-status"
-          data-testid={`status-${seat}`}
-        >
-          {statusText(view, playing, isBot, skin.words, labels)}
-        </text>
         <HoleCard view={view} skin={skin} labels={labels} />
       </svg>
+      <GameHint data-testid={`status-${seat}`}>
+        {statusText(view, playing, isBot, skin.words, labels)}
+      </GameHint>
     </div>
   );
 }

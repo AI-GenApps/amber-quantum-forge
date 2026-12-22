@@ -190,7 +190,9 @@ describe("Bamboo Slice view: vs Friend", () => {
     const first = thrower() ?? "p1";
     const waiting = other(first);
     expect(inSeat(first, `status-${first}`)?.textContent).toBe("Swipe up from the star");
-    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe("Rival is aiming");
+    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe(
+      `${waiting === "p1" ? "Blue" : "Red"} is aiming`,
+    );
     // the star rests in the thrower's half of its own frame and in the far half for the waiting seat
     expect(Number(inSeat(first, "star")?.dataset.y)).toBeCloseTo(110, 0);
     expect(Number(inSeat(waiting, "star")?.dataset.y)).toBeCloseTo(50, 0);
@@ -398,11 +400,11 @@ describe("Bamboo Slice view: the seat view on its own", () => {
 
   it("shows the result of a finished match", () => {
     const won = mount(props({ stage: "over", winner: "p1" }));
-    expect(won.querySelector("[data-testid='status-p1']")?.textContent).toBe("You win");
+    expect(won.querySelector("[data-testid='status-p1']")?.textContent).toBe("Red wins");
     expect(won.querySelector("[data-testid='bamboo-p1']")?.getAttribute("data-result")).toBe("won");
     expect(won.querySelector("[data-testid='star']")).toBeNull();
     const lost = mount(props({ stage: "over", winner: "p2" }));
-    expect(lost.querySelector("[data-testid='status-p1']")?.textContent).toBe("Rival wins");
+    expect(lost.querySelector("[data-testid='status-p1']")?.textContent).toBe("Blue wins");
     const draw = mount(props({ stage: "over", draw: true }));
     expect(draw.querySelector("[data-testid='status-p1']")?.textContent).toBe("A draw");
   });

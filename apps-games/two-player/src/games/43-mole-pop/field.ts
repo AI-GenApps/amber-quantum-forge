@@ -6,9 +6,9 @@ import {
   type MoleKind,
 } from "@web-games/two-player-core/games/43-mole-pop";
 
-/** Height of the score header above the field. */
-const HEAD = 46;
-const FOOT = 6;
+/** Room for the scores above the field and the hint under it. */
+const HEAD = 40;
+const FOOT = 38;
 const COLS = 3;
 /** Steps a mole takes to come up and to go back down. */
 const RISE_TICKS = 8;

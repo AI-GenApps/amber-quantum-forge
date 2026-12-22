@@ -2,13 +2,16 @@ import type { GestureSink } from "@web-games/two-player-core";
 import {
   type BullseyeAction,
   type BullseyeView,
+  ENDS,
   WIND_MAX,
 } from "@web-games/two-player-core/games/18-bullseye-bow";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore, TurnPrompt } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { boxOf, dragOffset, originOf, seatPointOf, toPicture, VIEW_H, VIEW_W } from "./geometry";
-import { Hud, Rack } from "./Hud";
+import { Rack } from "./Hud";
 import { Popup, Sight, StuckMark } from "./Marks";
 import { Board, Valley, Windsock } from "./Scene";
 import { statusText } from "./status";
@@ -84,8 +87,8 @@ export function BullseyeSeat({
 
   const last = view.arrows[view.arrows.length - 1];
   const showLast = last !== undefined && view.phase !== "aim";
-  const rivalLabel = mode === "bot" && !isBot ? "Bot" : "Rival";
-  const status = statusText(view, playing, isBot);
+  const rival = seat === "p1" ? "p2" : "p1";
+  const status = statusText(view, playing, isBot, mode, seat);
   const result = view.winner === null ? "none" : view.winner === view.you ? "won" : "lost";
   return (
     <div
@@ -102,7 +105,7 @@ export function BullseyeSeat({
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Target: you ${view.totals[view.you]} points`}
+        aria-label={`Target: ${view.totals[view.you]} points`}
       >
         <Valley />
         <Board />
@@ -118,9 +121,25 @@ export function BullseyeSeat({
         {view.rivalSight && playing ? <Sight at={view.rivalSight} own={false} /> : null}
         {showLast && last ? <Popup arrow={last} mine={last.seat === view.you} /> : null}
         <Windsock wind={view.wind} max={WIND_MAX} />
-        <Hud view={view} rivalLabel={rivalLabel} />
-        <Rack view={view} status={status} />
+        <Rack view={view} />
       </svg>
+      <GameScore
+        label="Total"
+        value={view.totals[view.you]}
+        data-testid={`hud-${view.you}`}
+        data-own={view.totals[view.you]}
+        data-rival={view.totals[rival]}
+      />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={view.totals[rival]}
+        data-testid={`hud-other-${seat}`}
+      />
+      <TurnPrompt data-testid="end-label">
+        {view.sudden ? "Sudden death" : `End ${Math.min(ENDS, Math.max(1, view.end))} of ${ENDS}`}
+      </TurnPrompt>
+      <GameHint data-testid={`status-${view.you}`}>{status}</GameHint>
     </div>
   );
 }

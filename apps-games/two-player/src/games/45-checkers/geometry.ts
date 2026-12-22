@@ -21,7 +21,7 @@ export const squareAt = (row: number, column: number): number => {
 
 const EDGE = 16;
 const SIDE = 12;
-const STATUS = 26;
+const STATUS = 32;
 const GAP = 6;
 
 /** Where the board sits inside one seat region, in pixels of the seat's own upright frame. */

@@ -98,7 +98,7 @@ describe("tri-match view: vs Friend", () => {
     await settle();
     expect(q("tm-p1")?.dataset.claim).toBe("p1");
     expect(q("tm-p2")?.dataset.claim).toBe("p1");
-    expect(q("tm-claim-p2")?.textContent).toContain("Their claim");
+    expect(q("tm-claim-p2")?.textContent).toContain("Red's claim");
     expect((card("p2", 0) as HTMLButtonElement).disabled).toBe(true);
     expect(q("tm-status-p1")?.textContent).toContain("Pick three cards");
     for (const index of set) {

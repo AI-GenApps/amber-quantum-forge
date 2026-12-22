@@ -6,7 +6,6 @@ import {
   carTransform,
   jumpLabel,
   layoutFor,
-  pipsOf,
   plankTransform,
   upY,
   wavePath,
@@ -91,7 +90,6 @@ describe("car clash view: arena maths", () => {
     expect(arenaPath()).toMatch(/^M20 0H120A20 20 0 0 1 140 20.*Z$/);
     expect(wheelTurn(10)).toBeGreaterThan(wheelTurn(5));
     expect(wavePath(76, 1.6, 7, 0).startsWith("M")).toBe(true);
-    expect(pipsOf(2)).toEqual([true, true, false, false, false]);
   });
 
   it("labels the jump button for the ground, the air and a flip already used", () => {
@@ -138,7 +136,7 @@ describe("car clash view: vs Friend", () => {
       expect(carY(seat, "own")).toBeCloseTo(5.5, 0);
       expect(num(`cc-plank-${seat}`, "angle")).toBeCloseTo(0, 2);
       expect(q(`cc-controls-${seat}`)?.querySelectorAll("button")).toHaveLength(2);
-      expect(q(`cc-pips-mine-${seat}`)?.children).toHaveLength(5);
+      expect(q(`cc-pips-mine-${seat}`)?.textContent).toContain("/ 5");
     }
     expect(q("cc-caption-p1")?.textContent).toMatch(/^Tap drive on or off/);
     expect(document.querySelector("[data-testid^='cc-flash']")).toBeNull();
@@ -205,8 +203,8 @@ describe("car clash view: vs Friend", () => {
     expect(q("cc-p1")?.dataset.frozen).toBe("true");
     expect(num("cc-p1", "hitsRival")).toBe(1);
     expect(num("cc-p2", "hitsMine")).toBe(1);
-    expect(q("cc-pips-rival-p1")?.querySelectorAll(".cc__pip--on")).toHaveLength(1);
-    expect(q("cc-pips-mine-p2")?.querySelectorAll(".cc__pip--on")).toHaveLength(1);
+    expect(q("cc-pips-rival-p1")?.dataset.hits).toBe("1");
+    expect(q("cc-pips-mine-p2")?.dataset.hits).toBe("1");
     expect(q("cc-flash-p1")).not.toBeNull();
     expect(q("cc-burst-p1-own")).not.toBeNull();
     expect(q("cc-burst-p2-rival")).not.toBeNull();

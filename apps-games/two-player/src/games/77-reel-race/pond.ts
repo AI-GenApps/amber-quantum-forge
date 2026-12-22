@@ -1,9 +1,10 @@
 import type { HookPhase, ReelView } from "@web-games/two-player-core/games/77-reel-race";
 
 /** Logical drawing space of one pond (the view scales it to the region). The core's pond is 390 wide and 480 deep. */
-export const STAGE = { width: 390, height: 490 } as const;
-/** Where the line leaves the rod: the middle of the seat's outer edge. */
-export const ANCHOR = { x: STAGE.width / 2, y: STAGE.height - 12 } as const;
+export const STAGE = { width: 390, height: 540 } as const;
+/** Where the line leaves the rod: the middle of the seat's near edge. */
+// The strip under the anchor holds the angler and their boat.
+export const ANCHOR = { x: STAGE.width / 2, y: STAGE.height - 66 } as const;
 export const WIN_POINTS = 25;
 /** The sweep of the aim, in radians either side of straight ahead. */
 export const SWEEP = (50 * Math.PI) / 180;
@@ -50,10 +51,11 @@ export const labelOf = (
   seat: "p1" | "p2",
   phase: string,
   isBot: boolean,
+  rival = "Blue",
 ): { text: string; tone: "idle" | "won" | "lost" } => {
   if (view.result === seat) return { text: "First to 25!", tone: "won" };
   if (view.result === "draw") return { text: "Dead heat", tone: "idle" };
-  if (view.result !== null) return { text: "Rival got there first", tone: "lost" };
+  if (view.result !== null) return { text: `${rival} got there first`, tone: "lost" };
   if (phase === "countdown") return { text: "Get ready", tone: "idle" };
   if (isBot) return { text: "Bot fishes here", tone: "idle" };
   switch (view.hook.phase) {

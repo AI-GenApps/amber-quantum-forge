@@ -16,9 +16,8 @@ export const VIEW_W = 390;
 export const VIEW_H = 380;
 /** The band at the top of the picture that the hud uses. */
 export const HUD_H = 52;
-/** Where the status line and the power bar sit at the bottom. */
+/** Where the power bar sits at the bottom. */
 export const BAR_Y = 346;
-export const STATUS_Y = 372;
 /** Picture y of the top of a side-on course (80 units high) and of a top-down one (160 high). */
 const SIDE_TOP = 84;
 const TOP_TOP = 56;

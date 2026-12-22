@@ -8,7 +8,8 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/SeatOverlay";
+import { GameHint, GameScore, TurnPrompt } from "../../layout";
+import { sideName } from "../../shell/seats";
 import { barHeight, frameFor, neededTop, toPixel } from "./frame";
 import { SEAT_COLOUR, type StackLook } from "./look";
 import { StackScene } from "./StackScene";
@@ -117,19 +118,19 @@ export function StackSeat(props: StackSeatProps) {
           />
         </div>
       ) : null}
-      <div class="stack__hud">
-        <span class="stack__pill" data-testid={`status-${seat}`} style={`--pill:${turnColour}`}>
-          {label}
-        </span>
-        <span class="stack__count" data-testid={`count-${seat}`}>
-          {view.pieces.length}/{PIECE_CAP}
-        </span>
-      </div>
-      {hint ? (
-        <p class="stack__hint" data-testid={`hint-${seat}`}>
-          {hint}
-        </p>
-      ) : null}
+      <TurnPrompt
+        class="stack__pill"
+        data-testid={`status-${seat}`}
+        style={{ border: `2px solid ${turnColour}` }}
+      >
+        {label}
+      </TurnPrompt>
+      <GameScore
+        label="Pieces"
+        value={`${view.pieces.length}/${PIECE_CAP}`}
+        data-testid={`count-${seat}`}
+      />
+      {hint ? <GameHint data-testid={`hint-${seat}`}>{hint}</GameHint> : null}
       {view.phase !== "done" ? (
         <div class="stack__next" data-testid={`next-${seat}`} data-hull={view.next}>
           <span>Next</span>

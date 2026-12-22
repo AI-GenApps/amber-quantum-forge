@@ -4,6 +4,8 @@ import { CAP_STEPS } from "@web-games/two-player-core/games/69-wheelie";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { BikeArt, Gauge, OWN_BIKE, PedalPad, Scene } from "./art";
 import "./wheelie.css";
 import {
@@ -65,7 +67,7 @@ const makeSink = (
 
 /** One seat of One-Wheel Wonder: its own bike upright, the balance gauge, both times and two pedal pads. */
 export function WheelieSeat(props: SeatProps<WheelieView, WheelieAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const rival: Seat = seat === "p1" ? "p2" : "p1";
   const held = useRef<Held>({ brake: false, throttle: false });
   const sizeRef = useRef(size);
@@ -115,40 +117,17 @@ export function WheelieSeat(props: SeatProps<WheelieView, WheelieAction>) {
         />
         <Gauge angle={mine.a} seat={seat} />
         <g data-testid={`wheelie-rival-${seat}`} data-time={theirs.held} data-phase={theirs.phase}>
-          <rect x={10} y={8} width={134} height={58} rx={12} fill="#14162B" opacity={0.6} />
+          <rect x={10} y={46} width={60} height={46} rx={12} fill="#14162B" opacity={0.6} />
           <BikeArt
             seat={rival}
             angle={theirs.a}
-            x={34}
-            y={56}
+            x={28}
+            y={84}
             scale={0.26}
             testId={`wheelie-mini-${seat}`}
             phase={theirs.phase}
           />
-          <text x={74} y={32} font-size={22} font-weight={800} fill={SEAT_COLOUR[rival]}>
-            {clock(theirs.held)}
-          </text>
-          <rect x={74} y={42} width={60} height={7} rx={3.5} fill="#363A6B" />
-          <rect
-            x={74}
-            y={42}
-            width={60 * capShare(theirs.held)}
-            height={7}
-            rx={3.5}
-            fill={SEAT_COLOUR[rival]}
-          />
         </g>
-        <text
-          class="wh__time"
-          data-testid={`wheelie-time-${seat}`}
-          data-steps={mine.held}
-          x={236}
-          y={78}
-          text-anchor="middle"
-          fill={colour}
-        >
-          {clock(mine.held)}
-        </text>
         <rect x={166} y={90} width={140} height={9} rx={4.5} fill="#363A6B" />
         <rect
           data-testid={`wheelie-bar-${seat}`}
@@ -160,15 +139,6 @@ export function WheelieSeat(props: SeatProps<WheelieView, WheelieAction>) {
           rx={4.5}
           fill={colour}
         />
-        <text
-          class={`wh__label wh__label--${label.tone}`}
-          data-testid={`wheelie-label-${seat}`}
-          x={CANVAS.width / 2}
-          y={240}
-          text-anchor="middle"
-        >
-          {label.text}
-        </text>
         <PedalPad pedal="brake" seat={seat} pressed={mine.brake} testId={`wheelie-brake-${seat}`} />
         <PedalPad
           pedal="throttle"
@@ -182,6 +152,21 @@ export function WheelieSeat(props: SeatProps<WheelieView, WheelieAction>) {
           </text>
         ) : null}
       </svg>
+      <GameScore
+        label={opponentName(mode, seat)}
+        value={clock(theirs.held)}
+        data-testid={`wheelie-rival-time-${seat}`}
+      />
+      <GameScore
+        label="Time"
+        value={clock(mine.held)}
+        corner="right"
+        data-testid={`wheelie-time-${seat}`}
+        data-steps={mine.held}
+      />
+      <GameHint class={`wh__label wh__label--${label.tone}`} data-testid={`wheelie-label-${seat}`}>
+        {label.text}
+      </GameHint>
     </div>
   );
 }

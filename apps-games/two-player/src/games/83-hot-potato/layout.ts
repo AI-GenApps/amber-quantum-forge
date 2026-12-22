@@ -26,10 +26,11 @@ export interface PotatoLayout {
 export const potatoLayout = (size: Size): PotatoLayout => {
   const width = Math.min(300, size.width - 48);
   return {
-    bar: { x: (size.width - width) / 2, y: 40, width, height: 30 },
-    hands: { x: size.width / 2, y: Math.max(150, size.height - 128) },
+    bar: { x: (size.width - width) / 2, y: 52, width, height: 30 },
+    hands: { x: size.width / 2, y: Math.max(150, size.height - 168) },
     far: { x: size.width / 2, y: 112 },
-    catcher: { x: size.width / 2, y: size.height - 52 },
+    // Far enough from the edge that the hint never covers the catcher.
+    catcher: { x: size.width / 2, y: size.height - 92 },
   };
 };
 

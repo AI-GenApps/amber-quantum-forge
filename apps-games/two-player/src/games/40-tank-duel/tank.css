@@ -27,8 +27,7 @@
 .tank-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.55); stroke-width: 3; }
 .tank-stick__base--ghost { stroke-dasharray: 5 6; opacity: 0.45; }
 .tank-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.92; }
-.tank-stick__word { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; fill: rgba(244, 241, 250, 0.6); }
-.tank-seat__hud { position: absolute; left: 12px; right: 12px; top: 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
+.tank-stick__word { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; fill: rgba(244, 241, 250, 0.6); }
 .tank-hp { display: inline-flex; gap: 4px; align-items: center; }
 .tank-hp__pip { display: block; width: 12px; height: 12px; border-radius: 4px; background: rgba(244, 241, 250, 0.25); }
 .tank-hp__pip--full { background: #ff6b57; }
@@ -37,4 +36,6 @@
 .tank-seat--p2 .tank-hp__pip--rival { background: #ff6b57; }
 .tank-reload { display: block; width: 36px; height: 5px; margin-left: 6px; border-radius: 3px; background: rgba(244, 241, 250, 0.2); overflow: hidden; }
 .tank-reload i { display: block; height: 100%; background: #ffd166; }
-.tank-seat__label { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(20, 22, 43, 0.8); pointer-events: none; }
+.tank-seat .duo-hud--score { align-items: center; }
+/* Mid half while no thumb is down: the tanks and pads sit along both ends. */
+.tank-seat .duo-hud--hint { bottom: auto; top: 44%; }

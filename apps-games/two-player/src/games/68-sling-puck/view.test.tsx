@@ -193,7 +193,9 @@ describe("Glacier Flick view: vs Friend", () => {
     expect(all(waiting, ".sp-dim")).toHaveLength(1);
     expect(all(first, ".sp-dim")).toHaveLength(0);
     expect(inSeat(first, `status-${first}`)?.textContent).toBe("Pull a puck back and let go");
-    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe("Rival is aiming");
+    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe(
+      `${waiting === "p1" ? "Blue" : "Red"} is aiming`,
+    );
     expect(inSeat(first, `flicks-${first}`)?.textContent).toContain("1/10");
   });
 
@@ -437,8 +439,8 @@ describe("Glacier Flick view: the seat view on its own", () => {
   });
 
   it("shows the result of a finished match and a skipped turn", () => {
-    expect(status(mount(props({ stage: "over", winner: "p1" })))).toBe("You win");
-    expect(status(mount(props({ stage: "over", winner: "p2" })))).toBe("Rival wins");
+    expect(status(mount(props({ stage: "over", winner: "p1" })))).toBe("Red wins");
+    expect(status(mount(props({ stage: "over", winner: "p2" })))).toBe("Blue wins");
     expect(status(mount(props({ stage: "over", draw: true })))).toBe("A draw");
     expect(status(mount({ ...props(), phase: "countdown" }))).toBe("Get ready");
     const skipped = mount(

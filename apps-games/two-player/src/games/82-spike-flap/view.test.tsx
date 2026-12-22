@@ -158,7 +158,7 @@ describe("Spike Flap view: vs Friend", () => {
     expect(q("spike-p1")?.dataset.state).toBe("won");
     expect(q("spike-label-p2")?.textContent).toBe("Out of the sky");
     expect(app?.audioPlayed).toContain("hit");
-    expect(q("spike-score-p1")?.textContent).toContain("1");
+    expect(q("score-p1")?.dataset.score).toBe("1");
   });
 });
 

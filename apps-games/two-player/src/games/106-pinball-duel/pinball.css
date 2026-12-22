@@ -23,16 +23,15 @@
 .pd-ball__shine { fill: rgba(255, 255, 255, 0.9); }
 .pd-ball__streak { stroke: rgba(223, 228, 245, 0.55); stroke-width: 2.2; stroke-linecap: round; }
 .pd-serve { fill: none; stroke: #ffd166; stroke-width: 0.8; stroke-dasharray: 2 2; animation: pd-pulse 700ms ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
-.pd__pad { position: absolute; bottom: 38px; width: 60px; height: 60px; box-sizing: border-box; border: 3px solid; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--wg-font-display); font-size: 0.7rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #cfd6ee; background: rgba(244, 241, 250, 0.06); opacity: 0.7; pointer-events: none; }
+.pd__pad { position: absolute; bottom: 38px; width: 60px; height: 60px; box-sizing: border-box; border: 3px solid; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: var(--wg-font-display); font-size: 0.8rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #cfd6ee; background: rgba(244, 241, 250, 0.06); opacity: 0.7; pointer-events: none; }
 .pd__pad--left { left: 10px; }
 .pd__pad--right { right: 10px; }
 .pd__pad--down { background: rgba(244, 241, 250, 0.3); opacity: 1; transform: scale(0.94); }
-.pd__hud { position: absolute; left: 12px; right: 12px; top: 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-.pd__pips { display: inline-flex; gap: 4px; }
-.pd__pip { display: block; width: 11px; height: 11px; border-radius: 50%; background: rgba(244, 241, 250, 0.25); box-shadow: inset 0 0 0 2px rgba(20, 22, 43, 0.5); }
-.pd__pip--on { background: #fff3df; }
-.pd__caption { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(5, 6, 26, 0.9), 0 0 6px rgba(5, 6, 26, 0.7); pointer-events: none; }
-.pd__caption--go { color: #ffd166; }
-.pd__caption--warn { color: #ff9c8f; }
+.pd .pd__caption--go { color: #ffd166; }
+.pd .pd__caption--warn { color: #ff9c8f; }
 @keyframes pd-pulse { from { transform: scale(0.8); opacity: 0.4; } to { transform: scale(1.15); opacity: 1; } }
 .duo-reduced .pd-serve, .pd[data-reduced="true"] .pd-serve { animation: none; }
+/* The points sit in the side margins: both ends of the table have flippers. */
+.pd .duo-hud--score { top: 30%; flex-direction: column; align-items: center; gap: 0; max-width: 78px; white-space: normal; border-radius: 12px; padding: 5px 4px; }
+.pd .duo-hud--left { left: 3px; }
+.pd .duo-hud--right { right: 3px; }

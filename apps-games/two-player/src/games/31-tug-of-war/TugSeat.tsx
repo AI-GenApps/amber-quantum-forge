@@ -3,23 +3,33 @@ import type { TugAction, TugView } from "@web-games/two-player-core/games/31-tug
 import { useMemo } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName, sideSays } from "../../shell/seats";
 import { flagY, ropeLayout, strandPath } from "./rope";
 import "./tugOfWar.css";
 
 const label = (props: SeatProps<TugView, TugAction>): string => {
-  const { view, phase, isBot, seat } = props;
+  const { view, phase, isBot, seat, mode } = props;
   if (phase === "countdown") return "Get ready";
-  if (view.winner !== null) return view.winner === seat ? "Pulled it!" : "Dragged over";
+  if (view.winner !== null) {
+    return view.winner === seat ? "Pulled it!" : `${sideSays(mode, view.winner, "win", "wins")}`;
+  }
   return isBot ? "Bot taps here" : "Tap anywhere!";
 };
 
-/** Capstan handle: a round wheel with spokes, drawn at a rope end. */
-function Capstan({ x, y, tone }: { x: number; y: number; tone: "mine" | "rival" }) {
+/** A round-headed puller leaning back on the rope end, heels dug in; `flip` faces the other way. */
+function Puller({ x, y, tone, flip }: { x: number; y: number; tone: "p1" | "p2"; flip: boolean }) {
   return (
-    <g class={`tug-capstan tug-capstan--${tone}`} transform={`translate(${x} ${y})`}>
-      <circle r="17" />
-      <path d="M-17 0H17M0 -17V17M-12 -12L12 12M12 -12L-12 12" />
-      <circle r="5" class="tug-capstan__hub" />
+    <g
+      class={`tug-puller tug-puller--${tone}`}
+      transform={`translate(${x} ${y}) scale(1 ${flip ? -1 : 1})`}
+    >
+      <path class="tug-puller__leg" d="M-9 14L-22 34H-31M9 14L22 34H31" />
+      <path class="tug-puller__body" d="M-17 -2Q0 -12 17 -2L12 20Q0 26 -12 20Z" />
+      <path class="tug-puller__arm" d="M-15 2L-3 -12M15 2L3 -12" />
+      <circle class="tug-puller__hand" cx="0" cy="-13" r="6" />
+      <circle class="tug-puller__head" cx="0" cy="17" r="12" />
+      <path class="tug-puller__face" d="M-6 14L-2 16M6 14L2 16M-4 23Q0 20 4 23" />
     </g>
   );
 }
@@ -104,8 +114,9 @@ export function TugSeat(props: SeatProps<TugView, TugAction>) {
         })}
         <path class="tug__strand tug__strand--under" d={strands[0]} />
         <path class="tug__strand tug__strand--over" d={strands[1]} />
-        <Capstan x={rope.x} y={rope.top - 4} tone="rival" />
-        <Capstan x={rope.x} y={rope.bottom + 4} tone="mine" />
+        <ellipse class="tug__mud" cx={rope.x} cy={rope.mid} rx={46} ry={13} />
+        <Puller x={rope.x} y={rope.top} tone={rival} flip />
+        <Puller x={rope.x} y={rope.bottom} tone={seat} flip={false} />
         <g
           class="tug__flag"
           data-testid={`tug-flag-${seat}`}
@@ -115,15 +126,16 @@ export function TugSeat(props: SeatProps<TugView, TugAction>) {
           <path d="M0 -4V-34L28 -24L0 -14" class="tug__pennant" />
         </g>
       </svg>
-      <p class="tug__count" data-testid={`tug-taps-${seat}`}>
-        {mine}
-      </p>
-      <p class="tug__rival" data-testid={`tug-rival-${seat}`}>
-        {view.taps[rival]}
-      </p>
-      <p class="tug__label" data-testid={`tug-label-${seat}`}>
+      <GameScore label="Taps" value={mine} data-testid={`tug-taps-${seat}`} />
+      <GameScore
+        label={opponentName(props.mode, seat)}
+        value={view.taps[rival]}
+        corner="right"
+        data-testid={`tug-rival-${seat}`}
+      />
+      <GameHint class="tug__label" data-testid={`tug-label-${seat}`}>
         {label(props)}
-      </p>
+      </GameHint>
     </div>
   );
 }

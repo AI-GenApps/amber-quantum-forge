@@ -8,6 +8,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { BranchArt, Chips, Cutter, FelledLog, Stump, Trunk } from "./Art";
 import {
   branchList,
@@ -25,7 +27,7 @@ import "./timberTap.css";
 
 /** One seat of Timber Tap: its own tree upright, two big tap pads (left half, right half). */
 export function TimberSeat(props: SeatProps<TimberView, ChopAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const rival = rivalOf(seat);
   const [flash, setFlash] = useState<{ side: Side; n: number } | null>(null);
   const width = useRef(size.width);
@@ -68,7 +70,7 @@ export function TimberSeat(props: SeatProps<TimberView, ChopAction>) {
   }, [hitCount, feel, seat, size]);
 
   const done = felled(view);
-  const label = labelFor(view, phase, isBot);
+  const label = labelFor(view, phase, isBot, opponentName(mode, seat));
   const state = view.winner === null ? "open" : view.winner === seat ? "won" : "lost";
   const colour = SEAT_COLOUR[seat];
   const swing = reducedMotion ? 0 : mine;
@@ -93,7 +95,7 @@ export function TimberSeat(props: SeatProps<TimberView, ChopAction>) {
         viewBox={`0 0 ${SCENE.width} ${SCENE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Your tree: ${mine} of ${TREE_SEGMENTS} segments chopped, rival ${view.chopped[rival]}`}
+        aria-label={`Your tree: ${mine} of ${TREE_SEGMENTS} segments chopped, ${opponentName(mode, seat)} ${view.chopped[rival]}`}
       >
         <rect class="tt__sky" x="0" y="0" width={SCENE.width} height={SCENE.height} />
         <g class="tt__clouds">
@@ -147,16 +149,21 @@ export function TimberSeat(props: SeatProps<TimberView, ChopAction>) {
           <span>&rsaquo;</span>
         </div>
       </div>
-      <p class="tt__count" data-testid={`timber-count-${seat}`} style={{ color: colour }}>
-        {mine}
-        <span class="tt__goal">/{TREE_SEGMENTS}</span>
-      </p>
-      <p class="tt__rival" data-testid={`timber-rival-${seat}`}>
-        {view.chopped[rival]}
-      </p>
-      <p class={`tt__label tt__label--${label.tone}`} data-testid={`timber-label-${seat}`}>
+      <GameScore
+        label="Chopped"
+        value={mine}
+        of={TREE_SEGMENTS}
+        data-testid={`timber-count-${seat}`}
+      />
+      <GameScore
+        label={opponentName(mode, seat)}
+        value={view.chopped[rival]}
+        corner="right"
+        data-testid={`timber-rival-${seat}`}
+      />
+      <GameHint class={`tt__label tt__label--${label.tone}`} data-testid={`timber-label-${seat}`}>
         {label.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

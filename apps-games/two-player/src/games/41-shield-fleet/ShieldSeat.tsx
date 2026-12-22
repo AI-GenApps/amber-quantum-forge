@@ -10,6 +10,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { Boat, Cannonball, IncomingMarker, SEAT_COLOUR, Sea, Shield, Splash } from "./art";
 import "./fleet.css";
 import {
@@ -118,7 +120,7 @@ const useShotMarks = (
 
 /** One seat of Shield Fleet: its half of the sea, its boat at the bottom, its shield on the finger. */
 export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, submit, feel, mode, isBot, size, reducedMotion } = props;
   const rival = other(seat);
   const layout = useMemo(() => seaLayout(size), [size]);
 
@@ -136,10 +138,9 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
   const edgeY = MIDDLE_Y + 3;
   const incoming = view.balls.filter((b) => b.shooter === rival && b.y < edgeY);
   const result = resultFor(view, seat);
-  const caption = captionFor(view, seat, phase, isBot);
+  const caption = captionFor(view, seat, phase, isBot, mode);
   const hurt = marks.some((m) => m.kind === "hit");
   const warn = theirs ? 0.35 + 0.55 * (1 - theirs.left / TELEGRAPH_TICKS) : 0;
-  const pips = (count: number) => Math.min(count, view.target);
 
   return (
     <div
@@ -214,35 +215,32 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
           ))}
         </g>
       </svg>
-      <div class="sf__score sf__score--mine" style={{ color: SEAT_COLOUR[seat] }}>
-        <span class="sf__tally">
-          <span class="sf__num" data-testid={`sf-hits-${seat}`}>
-            {view.hits[seat]}
-          </span>
-          <span class="sf__goal"> / {view.target}</span>
-        </span>
-        <span class="sf__pips" data-testid={`sf-pips-${seat}`}>
-          {Array.from({ length: view.target }, (_, i) => (
-            <i
-              key={i}
-              class={i < pips(view.hits[seat]) ? "sf__pip sf__pip--on" : "sf__pip"}
-              style={i < pips(view.hits[seat]) ? { background: SEAT_COLOUR[seat] } : undefined}
-            />
-          ))}
-        </span>
-        <small class="sf__blocks" data-testid={`sf-blocks-${seat}`}>
+      <p
+        class="duo-hud duo-hud--score duo-hud--left"
+        style={{ borderBottom: `3px solid ${SEAT_COLOUR[seat]}` }}
+      >
+        <span class="duo-hud__label">Hits</span>
+        <strong class="duo-hud__value" data-testid={`sf-hits-${seat}`}>
+          {view.hits[seat]}
+        </strong>
+        <span class="duo-hud__label">/ {view.target}</span>
+        <small class="duo-hud__label" data-testid={`sf-blocks-${seat}`}>
           Blocks {view.blocks[seat]}
         </small>
-      </div>
-      <div class="sf__score sf__score--rival" style={{ color: SEAT_COLOUR[rival] }}>
-        <span class="sf__num sf__num--small" data-testid={`sf-rival-${seat}`}>
-          {view.hits[rival]}
-        </span>
-        <small class="sf__blocks">Blocks {view.blocks[rival]}</small>
-      </div>
-      <p class={`sf__caption sf__caption--${caption.tone}`} data-testid={`sf-caption-${seat}`}>
-        {caption.text}
       </p>
+      <p
+        class="duo-hud duo-hud--score duo-hud--right"
+        style={{ borderBottom: `3px solid ${SEAT_COLOUR[rival]}` }}
+      >
+        <span class="duo-hud__label">{opponentName(mode, seat)}</span>
+        <strong class="duo-hud__value" data-testid={`sf-rival-${seat}`}>
+          {view.hits[rival]}
+        </strong>
+        <small class="duo-hud__label">Blocks {view.blocks[rival]}</small>
+      </p>
+      <GameHint class={`sf__caption--${caption.tone}`} data-testid={`sf-caption-${seat}`}>
+        {caption.text}
+      </GameHint>
     </div>
   );
 }

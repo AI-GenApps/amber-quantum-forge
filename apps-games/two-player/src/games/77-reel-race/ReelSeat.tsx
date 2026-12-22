@@ -3,6 +3,8 @@ import type { ReelView, TapAction } from "@web-games/two-player-core/games/77-re
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import {
   AIM_LINE,
   ANCHOR,
@@ -29,6 +31,8 @@ import "./reelRace.css";
 
 const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 const SPLASH_TICKS = 40;
+/** Height kept under the pond for the hint. */
+const HINT_ROOM = 36;
 
 type Props = SeatProps<ReelView, TapAction>;
 
@@ -78,7 +82,7 @@ export function ReelSeat(props: Props) {
   box.current = size;
   useEffect(() => {
     const before = seen.current;
-    const home = { seat, x: box.current.width / 2, y: box.current.height - 56 };
+    const home = { seat, x: box.current.width / 2, y: box.current.height - 100 };
     if (points > before.points) {
       setSplash({ at: before.tick, gained: points - before.points });
       feel.emit("score", home);
@@ -95,7 +99,7 @@ export function ReelSeat(props: Props) {
         : view.result === seat
           ? "won"
           : "lost";
-  const label = labelOf(view, seat, phase, isBot);
+  const label = labelOf(view, seat, phase, isBot, opponentName(props.mode, seat));
   const tip = { x: ANCHOR.x + hook.x, y: ANCHOR.y - hook.y };
   const out = hook.phase !== "aim" && hook.phase !== "locked";
   const age = splash === null ? null : view.tick - splash.at;
@@ -119,7 +123,7 @@ export function ReelSeat(props: Props) {
       <svg
         class="rr__stage"
         width={size.width}
-        height={size.height}
+        height={size.height - HINT_ROOM}
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio="xMidYMax meet"
         role="img"
@@ -178,27 +182,21 @@ export function ReelSeat(props: Props) {
           </g>
         ) : null}
       </svg>
-      <div class="rr__head">
-        <p class="rr__points" data-testid={`reel-points-${seat}`} style={{ color: colour }}>
-          {points}
-          <span class="rr__goal">/{WIN_POINTS}</span>
-        </p>
-        <p class="rr__rival" data-testid={`reel-rival-${seat}`}>
-          {view.points[rival]}
-        </p>
-        <svg class="rr__bar" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
-          <rect width="100" height="4" rx="2" class="rr__track" />
-          <rect
-            width={Math.min(100, (points / WIN_POINTS) * 100)}
-            height="4"
-            rx="2"
-            fill={colour}
-          />
-        </svg>
-      </div>
-      <p class={`rr__label rr__label--${label.tone}`} data-testid={`reel-label-${seat}`}>
+      <GameScore
+        label="Points"
+        value={points}
+        of={WIN_POINTS}
+        data-testid={`reel-points-${seat}`}
+      />
+      <GameScore
+        label={opponentName(props.mode, seat)}
+        value={view.points[rival]}
+        corner="right"
+        data-testid={`reel-rival-${seat}`}
+      />
+      <GameHint class={`rr__label rr__label--${label.tone}`} data-testid={`reel-label-${seat}`}>
         {label.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

@@ -1,15 +1,12 @@
 /* Cheese Dash: each seat draws its half of the yard upright; the shell turns seat 2's copy. */
 .cd { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #66783a; }
-.cd__yard { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.cd__pips { position: absolute; margin: 0; display: flex; gap: 3px; }
-.cd__pips[data-testid^="cheese-own"] { left: 12px; bottom: calc(var(--duo-inset-bottom, 0px) + 78px); }
-.cd__pips[data-testid^="cheese-rival"] { right: 12px; top: 10px; opacity: 0.85; }
-.cd__pad { position: absolute; left: 50%; bottom: calc(var(--duo-inset-bottom, 0px) + 14px); transform: translateX(-50%); margin: 0; min-width: 172px; padding: 14px 24px; box-sizing: border-box; border-radius: 999px; text-align: center; font-weight: 800; letter-spacing: 0.06em; font-size: 1.1rem; background: rgb(20 22 43 / 0.55); color: var(--duo-paper); border: 3px solid rgb(244 241 250 / 0.5); pointer-events: none; }
+.cd__yard { position: absolute; left: 0; top: 0; width: 100%; display: block; }
 .cd--p1 .cd__pad--go { background: #ff6b57; color: #14162b; border-color: #f4f1fa; }
 .cd--p2 .cd__pad--go { background: #4f9dff; color: #14162b; border-color: #f4f1fa; }
 .cd__pad--won { background: var(--duo-butter); color: var(--duo-ink); }
 .cd__pad--lost { color: #ffb4a8; }
-.cd__pad--bot { font-size: 0.9rem; opacity: 0.8; }
 .cd-cheese { animation: cd-bob 1100ms ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 @keyframes cd-bob { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
 .cd[data-reduced="true"] .cd-cheese { animation: none; }
+.cd__pad.duo-hud { min-width: 172px; padding: 8px 24px; font-size: 1.1rem; font-weight: 800; letter-spacing: 0.06em; }
+.cd__pad--bot { opacity: 0.85; }

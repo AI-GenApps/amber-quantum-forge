@@ -21,7 +21,9 @@ const botLine = (view: DeductionView): string => {
 export function BotPanel({ seat, view }: { seat: string; view: DeductionView }) {
   return (
     <div class="mf-cover mf-cover--bot" data-testid={`mf-bot-${seat}`}>
-      <p class="mf-cover__big">{botLine(view)}</p>
+      <p class="mf-cover__big" role="status">
+        {botLine(view)}
+      </p>
       <p class="mf-cover__small" data-testid={`mf-bot-count-${seat}`}>
         Questions asked: {view.asked.length}
       </p>

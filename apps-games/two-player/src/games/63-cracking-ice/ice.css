@@ -25,9 +25,7 @@
 .ice-pad__inner { fill: none; stroke-width: 2; opacity: 0.4; stroke-dasharray: 5 4; }
 .ice-stick__base { fill: rgba(255, 255, 255, 0.07); stroke: rgba(255, 255, 255, 0.4); stroke-width: 2; }
 .ice-stick__knob { stroke: #14162b; stroke-width: 2.5; opacity: 0.9; }
-.ice__reach { position: absolute; left: 12px; bottom: 10px; margin: 0; font-family: var(--wg-font-display); font-size: 1rem; font-weight: 800; pointer-events: none; text-shadow: 0 1px 0 #14162b; }
-.ice__reach-sep { font-size: 0.78rem; font-weight: 600; color: var(--wg-color-text-muted, #a9abcb); }
-.ice__caption { position: absolute; left: 0; right: 0; bottom: 38px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 800; letter-spacing: 0.03em; color: var(--duo-paper, #f4f1fa); pointer-events: none; }
+.ice__reach { left: 50%; bottom: calc(var(--duo-safe-edge, 0px) + 40px); transform: translateX(-50%); white-space: nowrap; }
 .ice__caption--good { color: var(--duo-butter, #ffd166); }
 .ice__caption--bad { color: #ffb4a8; }
 @keyframes ice-shake { 0% { transform: translate(0.25px, 0); } 50% { transform: translate(-0.25px, 0.2px); } }

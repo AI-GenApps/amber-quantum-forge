@@ -141,7 +141,7 @@ describe("Table Tennis view: vs Friend", () => {
   it("fades the rival's racket where the view's edge would cut it, so no half racket sits under the centre strip", async () => {
     expect(FAR_RACKET_WHOLE_Y).toBeGreaterThan(VIEW_TOP + 9);
     expect(farRacketOpacity(FAR_RACKET_WHOLE_Y)).toBe(1);
-    expect(farRacketOpacity(75)).toBe(1);
+    expect(farRacketOpacity(FAR_RACKET_WHOLE_Y + 1)).toBe(1);
     expect(farRacketOpacity(FAR_RACKET_GONE_Y)).toBe(0);
     expect(farRacketOpacity(10)).toBe(0);
     const middle = farRacketOpacity((FAR_RACKET_WHOLE_Y + FAR_RACKET_GONE_Y) / 2);

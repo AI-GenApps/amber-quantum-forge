@@ -198,13 +198,13 @@ describe("Flick Soccer view: maths", () => {
     expect(statusText(view({ pull: { disc: 0, dx: 0, dy: 30 } }), true, false, null)).toBe(
       "Let go to flick",
     );
-    expect(statusText(view({ myTurn: false }), true, false, null)).toBe("Rival is aiming");
+    expect(statusText(view({ myTurn: false }), true, false, null)).toBe("Blue is aiming");
     expect(statusText(view({ myTurn: false }), true, true, null)).toBe("Wait for the player");
     expect(statusText(view({}), true, true, null)).toBe("Bot is aiming");
     expect(statusText(view({ phase: "slide" }), true, false, null)).toBe("Everything is sliding");
-    expect(statusText(view({ scored: "p1" }), true, false, null)).toBe("Goal for you");
-    expect(statusText(view({ scored: "p2" }), true, false, null)).toBe("Goal against you");
-    expect(statusText(view({ over: true, winner: "p1" }), true, false, null)).toBe("You win");
+    expect(statusText(view({ scored: "p1" }), true, false, null)).toBe("Goal for Red");
+    expect(statusText(view({ scored: "p2" }), true, false, null)).toBe("Goal for Blue");
+    expect(statusText(view({ over: true, winner: "p1" }), true, false, null)).toBe("Red wins");
     expect(statusText(view({ over: true, winner: "draw" }), true, false, null)).toBe("A draw");
     expect(statusText(view({}), false, false, null)).toBe("Get ready");
   });
@@ -239,7 +239,9 @@ describe("Flick Soccer view: vs Friend", () => {
     expect(count(waiting, ".fs-disc--dim")).toBe(5);
     expect(count(first, ".fs-disc--dim")).toBe(0);
     expect(inSeat(first, `fs-status-${first}`)?.textContent).toBe("Pull a disc back and let go");
-    expect(inSeat(waiting, `fs-status-${waiting}`)?.textContent).toBe("Rival is aiming");
+    expect(inSeat(waiting, `fs-status-${waiting}`)?.textContent).toBe(
+      `${first === "p1" ? "Red" : "Blue"} is aiming`,
+    );
     expect(inSeat(first, `fs-count-${first}`)?.textContent).toBe("Flick 1/12");
     expect(inSeat(first, `fs-pips-mine-${first}`)?.children).toHaveLength(3);
   });

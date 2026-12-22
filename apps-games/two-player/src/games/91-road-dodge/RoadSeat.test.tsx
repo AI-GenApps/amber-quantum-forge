@@ -193,15 +193,15 @@ describe("road dodge view: vs Friend", () => {
     expect(data("p1", "crashed")).toBe("true");
     expect(data("p1", "state")).toBe("lost");
     expect(data("p2", "state")).toBe("won");
-    expect(q("road-label-p1")?.textContent).toBe("You crashed");
+    expect(q("road-label-p1")?.textContent).toBe("Red crashed");
     expect(q("road-label-p2")?.textContent).toBe("Last car running!");
     expect(
       app?.host.querySelector("[data-testid='road-p1'] [data-testid='road-crash']"),
     ).not.toBeNull();
     expect(app?.audioPlayed).toContain("hit");
-    const time = q("road-time-p1")?.textContent;
+    const time = q("road-time-p1")?.querySelector(".duo-hud__value")?.textContent;
     expect(Number(time)).toBeGreaterThan(1.9);
-    expect(q("road-rival-p2")?.textContent).toBe(time);
+    expect(q("road-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe(time);
   });
 });
 

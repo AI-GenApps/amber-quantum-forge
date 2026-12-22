@@ -1,7 +1,6 @@
 /* Carrom (86): a sand board in a wood frame, round pockets, flat pucks, an ivory striker and a slider bar. */
 .cr-seat { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; box-sizing: border-box; padding: 4px 0 0; }
 .cr-head { display: flex; flex-direction: column; gap: 3px; padding: 0 12px 4px; }
-.cr-status { margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.02rem; font-weight: 700; color: var(--duo-paper); min-height: 1.3em; }
 .cr-seat--live .cr-status, .cr-seat--over .cr-status { color: var(--duo-butter); }
 .cr-clock { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--duo-paper) 12%, transparent); overflow: hidden; }
 .cr-clock__fill { display: block; height: 100%; background: var(--duo-butter); }
@@ -51,13 +50,13 @@
 .cr-badge { fill: #23264a; stroke: #363a6b; stroke-width: 0.7; }
 .cr-badge__dot--p1 { fill: var(--duo-red); }
 .cr-badge__dot--p2 { fill: var(--duo-blue); }
-.cr-badge__label { font-size: 4px; fill: #a9abcb; font-family: var(--wg-font-body); }
+.cr-badge__label { font-size: 5.4px; fill: #d7d9ef; font-family: var(--wg-font-body); }
 .cr-badge__value { font-size: 9px; font-weight: 800; fill: #f4f1fa; font-family: var(--wg-font-display); }
-.cr-badge__note { font-size: 3.4px; fill: #a9abcb; font-family: var(--wg-font-body); }
+.cr-badge__note { font-size: 5.3px; fill: #d7d9ef; font-family: var(--wg-font-body); }
 .cr-queen-dot--board { fill: #f2b705; }
 .cr-queen-dot--pending { fill: #f2b705; stroke: var(--duo-butter); stroke-width: 0.9; }
 .cr-queen-dot--covered { fill: #8a6a10; }
 .cr-queen-ring { fill: none; stroke-width: 1; }
 .cr-queen-ring--p1 { stroke: var(--duo-red); }
 .cr-queen-ring--p2 { stroke: var(--duo-blue); }
-.cr-strikes { font-size: 4.4px; fill: #a9abcb; font-family: var(--wg-font-body); }
+.cr-strikes { font-size: 5px; fill: #d7d9ef; font-family: var(--wg-font-body); }

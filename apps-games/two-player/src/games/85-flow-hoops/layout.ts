@@ -139,7 +139,7 @@ export const captionFor = (view: FlowView, phase: string, isBot: boolean): Capti
   if (view.result !== null) {
     if (view.result === "draw") return { text: "Level at the guard: drawn", tone: "plain" };
     return view.result === view.you
-      ? { text: "Your hoop wins", tone: "go" }
+      ? { text: "Hoop goal reached", tone: "go" }
       : { text: "Their hoop wins", tone: "warn" };
   }
   if (isBot) return { text: "Bot taps here", tone: "plain" };

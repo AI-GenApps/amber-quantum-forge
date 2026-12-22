@@ -2,11 +2,11 @@
 .fiar { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
 .fiar-board { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
 .fiar--waiting .fiar-board { opacity: 0.62; }
-.fiar__status { position: absolute; left: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; line-height: 1; }
+.fiar__status { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.fiar-arrow { fill: none; stroke: var(--duo-butter, #ffd166); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .fiar__chip { width: 14px; height: 14px; border-radius: 50%; background: var(--duo-red, #ff6b57); }
 .fiar--p2 .fiar__chip { background: var(--duo-blue, #4f9dff); }
 .fiar__name { font-weight: 700; }
-.fiar__say { color: var(--wg-color-text-muted, #a9abcb); }
 .fiar-back { fill: #0d0f22; }
 .fiar-slab { fill: #3d4678; stroke: #5c68a3; stroke-width: 3; }
 .fiar-lane { fill: rgba(255, 209, 102, 0.14); pointer-events: none; }

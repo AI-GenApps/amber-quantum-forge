@@ -8,7 +8,8 @@ import { TARGET_POINTS } from "@web-games/two-player-core/games/102-table-tennis
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/SeatOverlay";
+import { GameHint, GameScore } from "../../layout";
+import { sideName, sidePossessive } from "../../shell/seats";
 import { SEAT_COLOUR } from "./colours";
 import { farRacketOpacity, frameFor, type TableFrame, toPixel, toTable, viewBoxOf } from "./frame";
 import { Ball, Racket } from "./Pieces";
@@ -91,12 +92,12 @@ const statusText = (
   if (view.lastPoint === null) return "";
   if (view.lastPoint === seat) return "Point!";
   const name = sideName(mode, view.lastPoint);
-  return name === "You" ? "Point to them" : `Point to ${name}`;
+  return `Point to ${name}`;
 };
 
 /** One seat of Table Tennis: its end of the table, the net, both rackets and the ball, drawn upright. */
 export function TennisSeat(props: SeatProps<TennisView, TennisAction>) {
-  const { seat, view, phase, isBot, submit, size, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, reducedMotion } = props;
   const frame = useMemo(() => frameFor(size), [size]);
   const sink = useMemo(() => (isBot ? null : makeSink(frame, submit)), [isBot, frame, submit]);
   useSeatSink(sink);
@@ -142,28 +143,23 @@ export function TennisSeat(props: SeatProps<TennisView, TennisAction>) {
           testId={`racket-own-${seat}`}
         />
       </svg>
-      <div
-        class="tennis__points"
+      <GameScore
+        label={`${sidePossessive(mode, seat)} points`}
+        value={view.points[seat]}
+        of={TARGET_POINTS}
         data-testid={`points-${seat}`}
         data-own={view.points[seat]}
         data-rival={view.points[rival]}
-        role="status"
-        aria-label={`Points ${view.points[seat]} to ${view.points[rival]}, first to ${TARGET_POINTS}`}
-      >
-        <span class="tennis__points-own" style={`background:${SEAT_COLOUR[seat]}`}>
-          {view.points[seat]}
-        </span>
-        <span class="tennis__points-dash">-</span>
-        <span class="tennis__points-rival" style={`background:${SEAT_COLOUR[rival]}`}>
-          {view.points[rival]}
-        </span>
-        <span class="tennis__points-goal">First to {TARGET_POINTS}</span>
-      </div>
-      {status ? (
-        <p class="tennis__status" data-testid={`status-${seat}`}>
-          {status}
-        </p>
-      ) : null}
+        style={{ borderBottom: `3px solid ${SEAT_COLOUR[seat]}` }}
+      />
+      <GameScore
+        corner="right"
+        label={`${sidePossessive(mode, rival)} points`}
+        value={view.points[rival]}
+        of={TARGET_POINTS}
+        style={{ borderBottom: `3px solid ${SEAT_COLOUR[rival]}` }}
+      />
+      {status ? <GameHint data-testid={`status-${seat}`}>{status}</GameHint> : null}
     </div>
   );
 }

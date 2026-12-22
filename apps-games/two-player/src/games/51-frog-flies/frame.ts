@@ -1,4 +1,4 @@
-import type { Seat } from "@web-games/two-player-core";
+import type { MatchMode, Seat } from "@web-games/two-player-core";
 import {
   COOLDOWN_TICKS,
   MEADOW_H,
@@ -7,6 +7,7 @@ import {
   SLIDE_MIN,
   TARGET_POINTS,
 } from "@web-games/two-player-core/games/51-frog-flies";
+import { sideSays } from "../../shell/seats";
 
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 export const SEAT_DARK = { p1: "#B8402F", p2: "#2A63B5" } as const;
@@ -74,13 +75,15 @@ export const wordsFor = (
   phase: string,
   stunned: boolean,
   touched: boolean,
+  mode: MatchMode = "friend",
 ): Words => {
   if (result === "draw") return { text: "A drawn match", tone: "info" };
   if (result !== null) {
     if (isBot) return { text: result === seat ? "Bot wins" : "Bot loses", tone: "info" };
-    return result === seat
-      ? { text: "You win!", tone: "good" }
-      : { text: "Rival wins", tone: "warn" };
+    return {
+      text: `${sideSays(mode, result, "win", "wins")}!`,
+      tone: result === seat ? "good" : "warn",
+    };
   }
   if (isBot) return { text: "Bot hops here", tone: "info" };
   if (phase === "countdown") return { text: "Get ready", tone: "info" };

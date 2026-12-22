@@ -39,12 +39,17 @@ export interface Label {
 }
 
 /** The line under the tree: what to do, a stun warning, or how the round ended. */
-export const labelFor = (view: TimberView, phase: MatchPhase, isBot: boolean): Label => {
+export const labelFor = (
+  view: TimberView,
+  phase: MatchPhase,
+  isBot: boolean,
+  rival = "Blue",
+): Label => {
   if (view.winner === "draw") return { text: "A tie on logs", tone: "plain" };
   if (view.winner !== null) {
     return view.winner === view.you
       ? { text: "Timber! Tree down", tone: "won" }
-      : { text: "Rival felled theirs first", tone: "lost" };
+      : { text: `${rival} felled theirs first`, tone: "lost" };
   }
   if (isBot) return { text: "Bot chops here", tone: "plain" };
   if (view.stun > 0) return { text: "Ouch! Dizzy", tone: "warn" };

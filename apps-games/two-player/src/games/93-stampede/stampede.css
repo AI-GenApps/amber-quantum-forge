@@ -1,10 +1,7 @@
 /* Boulder Leap: each seat draws its own lane upright; the shell turns seat 2's copy half a turn. */
 .stp { position: absolute; inset: 0; overflow: hidden; touch-action: none; background: #dda463; }
 .stp__lane { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.stp__cleared { position: absolute; left: 14px; top: 10px; margin: 0; font-size: 2.6rem; font-weight: 800; line-height: 1; text-shadow: 0 2px 0 rgb(20 22 43 / 0.55); }
-.stp__rival { position: absolute; right: 14px; top: 14px; margin: 0; font-size: 1rem; font-weight: 800; text-shadow: 0 2px 0 rgb(20 22 43 / 0.55); }
-.stp__rival--out { opacity: 0.7; text-decoration: line-through; }
-.stp__label { position: absolute; left: 50%; bottom: calc(var(--duo-inset-bottom, 0px) + 18px); transform: translateX(-50%); margin: 0; min-width: 180px; padding: 12px 22px; box-sizing: border-box; text-align: center; font-weight: 800; letter-spacing: 0.05em; font-size: 1.05rem; border-radius: 999px; background: rgb(20 22 43 / 0.62); color: var(--duo-paper); border: 3px solid rgb(244 241 250 / 0.45); pointer-events: none; white-space: nowrap; }
 .stp__label--go { background: var(--duo-butter); color: var(--duo-ink); border-color: transparent; }
 .stp__label--won { background: #2ec4b6; color: var(--duo-ink); border-color: transparent; }
 .stp__label--lost { color: #ffb4a8; }
+.stp__label.duo-hud { min-width: 180px; padding: 10px 22px; font-size: 1.05rem; font-weight: 800; white-space: nowrap; }

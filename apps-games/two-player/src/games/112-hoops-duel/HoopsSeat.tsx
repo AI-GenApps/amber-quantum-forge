@@ -7,6 +7,7 @@ import {
 import { useMemo, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { sideName } from "../../shell/seats";
 import { Ball, Court, Player } from "./Art";
 import { useHoopsFeel } from "./feel";
 import {
@@ -38,7 +39,7 @@ const Pips = ({ baskets, colour, testId }: { baskets: number; colour: string; te
 
 /** One seat of Hoops Duel: the whole court upright, this seat's half at the bottom and the far hoop to shoot at. */
 export function HoopsSeat(props: Props) {
-  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
   const frame = useMemo(() => frameFor(size), [size]);
   const [draw, setDraw] = useState<StickDraw | null>(null);
@@ -54,7 +55,7 @@ export function HoopsSeat(props: Props) {
   useHoopsFeel({ seat, view, feel, size, frame, reported: seat === "p1" });
 
   const motion = !reducedMotion;
-  const caption = captionFor(view, seat, phase, isBot);
+  const caption = captionFor(view, seat, phase, isBot, mode);
   const margin = `${Math.max(0, frame.margin - 6)}px`;
   const used = clockUsed(view.shotLeft);
   const seconds = secondsLeft(view.tick);
@@ -77,7 +78,7 @@ export function HoopsSeat(props: Props) {
         viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Court seen by ${seat === "p1" ? "Red" : "Blue"}: you ${view.baskets[seat]} baskets, rival ${view.baskets[rival]}, first to 5`}
+        aria-label={`Court seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.baskets[seat]} baskets, ${sideName(mode, rival)} ${view.baskets[rival]}, first to 5`}
       >
         <Court seat={seat} />
         <Player
@@ -112,16 +113,16 @@ export function HoopsSeat(props: Props) {
         </svg>
       ) : null}
       <div class="hd__side hd__side--left" style={{ width: margin }} aria-hidden="true">
-        <div class="hd__badge">
-          <span class="hd__label">Rival</span>
+        <div class="duo-hud duo-hud--inline hd__badge">
+          <span class="duo-hud__label">{sideName(mode, rival)} baskets</span>
           <Pips
             baskets={view.baskets[rival]}
             colour={SEAT_COLOUR[rival]}
             testId={`hd-pips-rival-${seat}`}
           />
         </div>
-        <div class="hd__badge">
-          <span class="hd__label">You</span>
+        <div class="duo-hud duo-hud--inline hd__badge">
+          <span class="duo-hud__label">{sideName(mode, seat)} baskets</span>
           <Pips
             baskets={view.baskets[seat]}
             colour={SEAT_COLOUR[seat]}
@@ -130,11 +131,15 @@ export function HoopsSeat(props: Props) {
         </div>
       </div>
       <div class="hd__side hd__side--right" style={{ width: margin }}>
-        <p class="hd__time" data-testid={`hd-time-${seat}`} aria-hidden="true">
+        <p
+          class="duo-hud duo-hud--inline hd__time"
+          data-testid={`hd-time-${seat}`}
+          aria-hidden="true"
+        >
           {seconds}s
         </p>
         <p
-          class={`hd__caption hd__caption--${caption.tone}`}
+          class={`duo-hud duo-hud--inline hd__caption hd__caption--${caption.tone}`}
           data-testid={`hd-caption-${seat}`}
           role="status"
         >

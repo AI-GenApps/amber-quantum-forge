@@ -6,6 +6,8 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { SEAT_COLOUR } from "./colours";
 import { frameFor, MOUTH_CENTRE, toPixel, viewBoxOf } from "./frame";
 import { LootLayer } from "./LootLayer";
@@ -44,6 +46,7 @@ export function CashSeat({
   seat,
   view,
   phase,
+  mode,
   isBot,
   submit,
   size,
@@ -80,7 +83,7 @@ export function CashSeat({
   const hint = isBot
     ? "Bot"
     : playing && view.tick < HINT_TICKS
-      ? "Drag coins to your safe. Notes need two fingers."
+      ? "Coins: one finger. Notes: two."
       : "";
   const status = view.over ? (own === other ? "tie" : own > other ? "ahead" : "behind") : "open";
 
@@ -108,28 +111,29 @@ export function CashSeat({
           reducedMotion={reducedMotion}
         />
       </svg>
-      <div class="cash__hud" aria-hidden="false">
-        <span class="cash__chip cash__chip--rival" style={{ borderColor: SEAT_COLOUR[rival] }}>
-          <span class="cash__chip-label">Rival</span>
-          <strong data-testid={`cash-rival-${seat}`}>{other}</strong>
-        </span>
-        <span class="cash__clock" data-testid={`cash-clock-${seat}`} data-ticks={view.ticksLeft}>
-          {seconds}
-        </span>
-        <span class="cash__chip" style={{ borderColor: SEAT_COLOUR[seat] }}>
-          <span class="cash__chip-label">You</span>
-          <strong data-testid={`cash-own-${seat}`}>{own}</strong>
-        </span>
-      </div>
+      <GameScore label="Banked" value={own} data-testid={`cash-own-${seat}`} />
+      <GameScore
+        label={opponentName(mode, seat)}
+        value={other}
+        corner="right"
+        data-testid={`cash-rival-${seat}`}
+      />
+      <p
+        class="duo-hud duo-hud--prompt cash__clock"
+        data-testid={`cash-clock-${seat}`}
+        data-ticks={view.ticksLeft}
+      >
+        {seconds}
+      </p>
       {flash ? (
         <p key={gains.count} class="cash__gain" data-testid={`cash-gain-${seat}`}>
           +{gains.gain}
         </p>
       ) : null}
       {hint ? (
-        <p class="cash__hint" data-testid={`hint-${seat}`}>
+        <GameHint class="cash__hint" data-testid={`hint-${seat}`}>
           {hint}
-        </p>
+        </GameHint>
       ) : null}
     </div>
   );

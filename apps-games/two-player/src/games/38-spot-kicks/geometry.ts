@@ -18,14 +18,14 @@ export interface PitchLayout {
 export const pitchLayout = (size: { width: number; height: number }): PitchLayout => {
   const goalW = Math.min(size.width - 48, 300);
   const goalH = Math.max(64, Math.min(110, size.height * 0.27));
-  const goalY = 54;
-  const spotY = Math.min(size.height - 92, goalY + goalH + 118);
+  const goalY = 82;
+  const spotY = Math.min(size.height - 92, goalY + goalH + 110);
   return {
     width: size.width,
     height: size.height,
     goal: { x: (size.width - goalW) / 2, y: goalY, w: goalW, h: goalH },
     spot: { x: size.width / 2, y: spotY },
-    historyY: size.height - 22,
+    historyY: size.height - 56,
   };
 };
 

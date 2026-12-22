@@ -1,4 +1,4 @@
-import type { Point, Size } from "@web-games/two-player-core";
+import type { MatchMode, Point, Size } from "@web-games/two-player-core";
 import {
   type BallView,
   DASH_COOLDOWN_TICKS,
@@ -6,6 +6,7 @@ import {
   POOL_H,
   POOL_W,
 } from "@web-games/two-player-core/games/111-beach-ball";
+import { sideName } from "../../shell/seats";
 
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 /** Pixels of finger drag that mean full speed, as the rules say. */
@@ -13,8 +14,6 @@ export const STICK_RADIUS = 36;
 /** A tap is a touch shorter than this (ms) that travels less than `TAP_TRAVEL` pixels. */
 const TAP_MS = 180;
 const TAP_TRAVEL = 8;
-/** Goals that win the match. */
-const GOALS_TO_WIN = 3;
 
 export interface PoolFrame {
   /** Pixels per pool unit. */
@@ -64,10 +63,6 @@ export const dashLeft = (dash: number): number =>
 /** Seconds left on the round clock, rounded up. */
 export const secondsLeft = (ticks: number): number => Math.ceil(Math.max(0, ticks) / 60);
 
-/** Goal pips: one per goal needed, filled for the goals scored. */
-export const pipsOf = (goals: number): readonly boolean[] =>
-  Array.from({ length: GOALS_TO_WIN }, (_, i) => i < goals);
-
 /** A wavy stripe across the pool as a path: `waves` humps of `amp` units, at height `y`. */
 export const wavePath = (y: number, amp: number, waves: number): string => {
   const step = POOL_W / (waves * 2);
@@ -91,18 +86,19 @@ export interface Caption {
 }
 
 /** The line under the pool for this seat. */
-export const captionFor = (view: BallView, phase: string, isBot: boolean): Caption => {
+export const captionFor = (
+  view: BallView,
+  phase: string,
+  isBot: boolean,
+  mode: MatchMode = "friend",
+): Caption => {
   if (view.result !== null) {
     if (view.result === "draw") return { text: "Level at the whistle: replay", tone: "plain" };
     const mine = view.result === view.you;
-    if (view.clockLeft === 0) {
-      return mine
-        ? { text: "Time! The ball is on their side", tone: "go" }
-        : { text: "Time! The ball is on your side", tone: "warn" };
-    }
-    return mine
-      ? { text: "Goal! Your bump got through", tone: "go" }
-      : { text: "Goal against you", tone: "warn" };
+    const name = sideName(mode, view.result);
+    const tone = mine ? "go" : "warn";
+    if (view.clockLeft === 0) return { text: `Time! The round goes to ${name}`, tone };
+    return { text: `Goal for ${name}`, tone };
   }
   if (isBot) return { text: "Bot swims here", tone: "plain" };
   if (phase === "countdown") return { text: "Get ready", tone: "plain" };

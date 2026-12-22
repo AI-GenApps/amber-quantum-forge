@@ -29,15 +29,12 @@
 .cr-clock--urgent .cr-clock__disc { fill: #b3243c; }
 .cr-stick__base { fill: rgba(244, 241, 250, 0.08); stroke: rgba(244, 241, 250, 0.45); stroke-width: 3; }
 .cr-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.9; }
-.cr__hud { position: absolute; left: 12px; right: 12px; top: 8px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-.cr__purse { display: inline-flex; align-items: center; gap: 5px; font-family: var(--wg-font-display); font-weight: 800; font-size: 1.25rem; color: #f4f1fa; }
-.cr__purse--rival { font-size: 1rem; opacity: 0.9; }
-.cr__chip { display: block; width: 14px; height: 14px; border-radius: 50%; background: #ffd166; box-shadow: inset 0 0 0 3px #f3a93a; }
-.cr__role { margin: 0; padding: 2px 9px; border-radius: 999px; font-family: var(--wg-font-display); font-weight: 800; font-size: 0.8rem; background: rgba(244, 241, 250, 0.14); color: #f4f1fa; }
+.cr__chip { display: block; width: 14px; height: 14px; border-radius: 50%; background: #ffd166; box-shadow: inset 0 0 0 3px #f3a93a; align-self: center; }
 .cr__role--cop { background: rgba(255, 217, 120, 0.25); }
-.cr__caption { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(5, 6, 26, 0.9); pointer-events: none; }
 .cr__caption--warn { color: #ffd166; }
 @keyframes cr-flicker { from { opacity: 0.88; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .cr-beam--flicker { animation: none; }
 }
+.cr .duo-hud--prompt { top: 42px; }
+.cr .duo-hud--score { top: var(--duo-hud-gap); }

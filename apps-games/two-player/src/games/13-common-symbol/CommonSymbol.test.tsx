@@ -91,8 +91,8 @@ describe("13 Common Symbol view", () => {
     expect(text("cs-score-p2")).toBe("1");
     expect(text("cs-rival-p1")).toBe("1");
     expect(text("cs-score-p1")).toBe("0");
-    expect(text("cs-status-p2")).toBe("You found it!");
-    expect(text("cs-status-p1")).toBe("Rival found it");
+    expect(text("cs-status-p2")).toBe("Blue found it");
+    expect(text("cs-status-p1")).toBe("Blue found it");
     for (const seat of ["p1", "p2"] as const) {
       expect(must(`cs-sym-${seat}-${right}`).classList.contains("cs-sym--match")).toBe(true);
       expect(must(`cs-sym-${seat}-${right}`).textContent).toBe("+1");
@@ -160,7 +160,7 @@ describe("13 Common Symbol view", () => {
     await settle();
     expect(text("cs-score-p1")).toBe("1");
     expect(text("cs-status-p1")).toBe("You found it!");
-    expect(text("cs-status-p2")).toBe("Bot found it");
+    expect(text("cs-status-p2")).toBe("You found it!");
   });
 
   it("shows no motion when reduced motion is on", async () => {

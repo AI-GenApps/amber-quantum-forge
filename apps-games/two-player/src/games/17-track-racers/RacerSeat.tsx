@@ -11,6 +11,8 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { CarArt, RACE, TrackBackdrop } from "./art";
 import { carPose, LANE_DRAW, trackLayout } from "./geometry";
 import "./trackRacers.css";
@@ -64,7 +66,7 @@ const makeSink = (
 
 /** One seat of Track Racers: the loop with both cars, and this seat's lap, speed and heat readouts. */
 export function RacerSeat(props: SeatProps<TrackView, TrackAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const layout = useMemo(() => trackLayout(size), [size]);
   const held = useRef(false);
   const sink = useMemo(
@@ -172,18 +174,15 @@ export function RacerSeat(props: SeatProps<TrackView, TrackAction>) {
           </g>
         </g>
       </svg>
-      <div class="racer__head">
-        <p class="racer__lap" data-testid={`lap-${seat}`}>
-          Lap {lapOf(own.laps)}
-          <span class="racer__of">/{LAPS}</span>
-        </p>
-        <p class="racer__label" data-testid={`racer-label-${seat}`}>
-          {label(props)}
-        </p>
-        <p class="racer__rival" data-testid={`rival-lap-${seat}`}>
-          {lapOf(view.cars[rival].laps)}/{LAPS}
-        </p>
-      </div>
+      <GameScore label="Lap" value={lapOf(own.laps)} of={LAPS} data-testid={`lap-${seat}`} />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={lapOf(view.cars[rival].laps)}
+        of={LAPS}
+        data-testid={`rival-lap-${seat}`}
+      />
+      <GameHint data-testid={`racer-label-${seat}`}>{label(props)}</GameHint>
       <p class="racer__time sr-only" aria-live="off">
         {(view.tick / STEPS_PER_SECOND).toFixed(0)} seconds
       </p>

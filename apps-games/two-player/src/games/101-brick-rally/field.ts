@@ -59,10 +59,6 @@ export const trailOf = (ball: BallView): readonly Point[] => {
   return [1, 2, 3].map((k) => ({ x: ball.x - ux * reach * k, y: ball.y - uy * reach * k }));
 };
 
-/** Pips for a score out of `target`, filled from the left. */
-export const pipsOf = (points: number, target: number): readonly boolean[] =>
-  Array.from({ length: target }, (_, i) => i < points);
-
 /** The ball closest to a paddle line, which is the one a paddle or a miss is about. */
 export const nearestToEnd = (balls: readonly BallView[]): BallView | null =>
   balls.reduce<BallView | null>((best, ball) => {

@@ -1,6 +1,6 @@
 /* Rock Paper Scissors view: three round buttons along the seat's own edge, the beat in the middle. */
 .rps-seat { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; height: 100%; box-sizing: border-box; padding: 10px 12px 14px; }
-.rps-status { margin: 0; min-height: 28px; font-family: var(--wg-font-display); font-size: 1.1rem; font-weight: 700; text-align: center; }
+.rps-status { min-height: 28px; }
 .rps-stage { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
 .rps-beat { display: grid; place-items: center; width: 108px; height: 108px; border-radius: 50%; border: 6px solid var(--duo-butter); background: var(--duo-ink-raised); font-family: var(--wg-font-display); font-size: 3.6rem; font-weight: 800; line-height: 1; color: var(--duo-butter); animation: rps-beat 700ms ease-out; }
 .rps-beat--idle { border-color: var(--wg-color-border); color: var(--wg-color-text-muted); animation: none; }

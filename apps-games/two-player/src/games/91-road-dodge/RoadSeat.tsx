@@ -3,6 +3,8 @@ import type { RoadView, SteerAction } from "@web-games/two-player-core/games/91-
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { Car, CrashPuff, PadHints, Row, Scenery, Skid } from "./RoadArt";
 import "./roadDodge.css";
 import {
@@ -76,7 +78,7 @@ export function RoadSeat(props: Props) {
         : view.result === seat
           ? "won"
           : "lost";
-  const label = labelOf(view, seat, phase, isBot);
+  const label = labelOf(view, seat, phase, isBot, props.mode);
   const carX = laneX(view.lane);
   const since = view.crashed ? Math.max(0, view.tick - (crashTick.current ?? view.tick)) : 0;
 
@@ -118,17 +120,20 @@ export function RoadSeat(props: Props) {
         {view.crashed && !reducedMotion ? <CrashPuff x={carX} y={CAR_Y} since={since} /> : null}
         <PadHints />
       </svg>
-      <div class="rd__head">
-        <p class="rd__time" data-testid={`road-time-${seat}`} style={{ color: colour }}>
-          {timeText(view.survival[seat])}
-        </p>
-        <p class="rd__rival" data-testid={`road-rival-${seat}`}>
-          {timeText(view.survival[rival])}
-        </p>
-      </div>
-      <p class={`rd__label rd__label--${label.tone}`} data-testid={`road-label-${seat}`}>
+      <GameScore
+        label="Time"
+        value={timeText(view.survival[seat])}
+        data-testid={`road-time-${seat}`}
+      />
+      <GameScore
+        label={opponentName(props.mode, seat)}
+        value={timeText(view.survival[rival])}
+        corner="right"
+        data-testid={`road-rival-${seat}`}
+      />
+      <GameHint class={`rd__label rd__label--${label.tone}`} data-testid={`road-label-${seat}`}>
         {label.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

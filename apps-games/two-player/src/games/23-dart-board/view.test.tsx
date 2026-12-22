@@ -178,7 +178,9 @@ describe("Dart Board view: vs Friend", () => {
     expect(inSeat(waiting, "sight")).toBeNull();
     expect(inSeat(waiting, "rival-sight")).not.toBeNull();
     expect(inSeat(first, `status-${first}`)?.textContent).toBe("Press and drag to aim");
-    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe("Rival is aiming");
+    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe(
+      `${waiting === "p1" ? "Blue" : "Red"} is aiming`,
+    );
   });
 
   it("drags the sight, throws on lift, and shows the dart to both seats", async () => {
@@ -387,7 +389,7 @@ describe("Dart Board view: the seat view on its own", () => {
     expect(host.querySelectorAll(".db-sudden")).toHaveLength(1);
     expect(host.querySelector("[data-testid='round-label']")?.textContent).toBe("Sudden death");
     const won = mount({ ...props, view: { ...props.view, winner: "p1" } });
-    expect(won.querySelector("[data-testid='status-p1']")?.textContent).toBe("You win");
+    expect(won.querySelector("[data-testid='status-p1']")?.textContent).toBe("Red wins");
     // a dart that lands after mounting gets one sound, from the seat that threw it
     const host2 = mount(props);
     const landed = dart({ index: 0, ring: "treble", value: 60 });

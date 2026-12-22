@@ -8,6 +8,8 @@ import {
 import { useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { fieldLayout, holeAt, holeCentre, molePose } from "./field";
 import { EarthField, HoleBack, HoleLip, MoleBody, Puff, StarRing } from "./MoleArt";
 import "./molePop.css";
@@ -109,22 +111,16 @@ export function MoleSeat(props: SeatProps<MoleView, MoleAction>) {
           );
         })}
       </svg>
-      <div class="mole__head">
-        <p class="mole__score" data-testid={`mole-score-${seat}`}>
-          {own}
-          <span class="mole__goal">/{POINTS_TO_WIN}</span>
-        </p>
-        <p class="mole__label" data-testid={`mole-label-${seat}`}>
-          {label(props)}
-        </p>
-        <p class="mole__rival" data-testid={`mole-rival-${seat}`}>
-          {view.scores[rival]}
-        </p>
-        <svg class="mole__meter" viewBox="0 0 100 4" aria-hidden="true" preserveAspectRatio="none">
-          <rect width="100" height="4" rx="2" class="mole__track" />
-          <rect width={(own / POINTS_TO_WIN) * 100} height="4" rx="2" class="mole__fill" />
-        </svg>
-      </div>
+      <GameScore label="Points" value={own} of={POINTS_TO_WIN} data-testid={`mole-score-${seat}`} />
+      <GameScore
+        label={opponentName(props.mode, seat)}
+        value={view.scores[rival]}
+        corner="right"
+        data-testid={`mole-rival-${seat}`}
+      />
+      <GameHint class="mole__label" data-testid={`mole-label-${seat}`}>
+        {label(props)}
+      </GameHint>
     </div>
   );
 }

@@ -33,6 +33,9 @@ export interface CorridorFrame {
   readonly inner: readonly [number, number];
 }
 
+/** Pixels kept under the corridor for the hint, so it never covers the runner. */
+export const HINT_BAND = 36;
+
 export const corridorFrame = ({ width, height }: Size): CorridorFrame => {
   const h = Math.max(1, height);
   const units = Math.max(CORRIDOR_WIDTH + 2 * WALL_W + 20, (Math.max(1, width) * VIEW_H) / h);

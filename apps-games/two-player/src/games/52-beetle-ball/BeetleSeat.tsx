@@ -3,6 +3,8 @@ import type { BeetleAction, BeetleView } from "@web-games/two-player-core/games/
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameScore, TurnPrompt } from "../../layout";
+import { sideName } from "../../shell/seats";
 import { Arena, Beetle, Mite, MudBall } from "./art";
 import "./beetleBall.css";
 import {
@@ -22,7 +24,7 @@ import { useBeetleFeel } from "./useBeetleFeel";
 
 /** One seat of Beetle Ball: the whole arena upright, your base at the bottom, a floating stick under your thumb. */
 export function BeetleSeat(props: SeatProps<BeetleView, BeetleAction>) {
-  const { seat, view, phase, scores, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, mode, scores, submit, feel, isBot, size, reducedMotion } = props;
   const rivalSeat = seat === "p1" ? "p2" : "p1";
   const [origin, setOrigin] = useState<Point | null>(null);
   const stick = useRef<ReturnType<typeof makeStickSink> | null>(null);
@@ -53,7 +55,7 @@ export function BeetleSeat(props: SeatProps<BeetleView, BeetleAction>) {
       ? headingOf(view.stick.x, -view.stick.y, myHeading.current, 0.05)
       : headingOf(me.vx, me.vy, myHeading.current);
   const theirAngle = headingOf(rival.vx, rival.vy, theirHeading.current);
-  const words = wordsFor(view.result, seat, isBot, phase, me.stun > 0, origin !== null);
+  const words = wordsFor(view.result, seat, isBot, phase, me.stun > 0, origin !== null, mode);
   const dust = Math.hypot(ball.vx, ball.vy) > DUST_SPEED;
 
   return (
@@ -69,7 +71,7 @@ export function BeetleSeat(props: SeatProps<BeetleView, BeetleAction>) {
         height={size.height}
         viewBox={frame.viewBox}
         role="img"
-        aria-label={`Arena seen by ${seatName(seat)}: you ${scores[seat]} goals, rival ${scores[rivalSeat]}, ${secondsLeft(view.left)} seconds left`}
+        aria-label={`Arena seen by ${seatName(seat)}: ${sideName(mode, seat)} ${scores[seat]} goals, ${sideName(mode, rivalSeat)} ${scores[rivalSeat]}, ${secondsLeft(view.left)} seconds left`}
       >
         <Arena frame={frame} seat={seat} />
         {view.mites.map((m, i) => (
@@ -122,20 +124,15 @@ export function BeetleSeat(props: SeatProps<BeetleView, BeetleAction>) {
           />
         </svg>
       ) : null}
-      <div class="bb__hud">
-        <div class="bb__clock" data-testid={`bb-clock-${seat}`} data-left={view.left}>
-          <span class="bb__goals" style={{ color: SEAT_COLOUR[seat] }}>
-            {scores[seat]}
-          </span>
-          <span class="bb__time">{secondsLeft(view.left)}s</span>
-          <span class="bb__goals" style={{ color: SEAT_COLOUR[rivalSeat] }}>
-            {scores[rivalSeat]}
-          </span>
-        </div>
-        <p class={`bb__label bb__label--${words.tone}`} data-testid={`bb-label-${seat}`}>
-          {words.text}
-        </p>
-      </div>
+      <GameScore
+        label="Time"
+        value={`${secondsLeft(view.left)}s`}
+        data-testid={`bb-clock-${seat}`}
+        data-left={view.left}
+      />
+      <TurnPrompt class={`bb__label--${words.tone}`} data-testid={`bb-label-${seat}`}>
+        {words.text}
+      </TurnPrompt>
     </div>
   );
 }

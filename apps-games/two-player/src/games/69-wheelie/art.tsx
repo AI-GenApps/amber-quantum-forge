@@ -238,7 +238,7 @@ export function PedalPad({ pedal, pressed, seat, testId }: PadProps) {
       <text
         y={BUTTON.radius - 12}
         text-anchor="middle"
-        font-size={11}
+        font-size={16}
         font-weight={800}
         letter-spacing={1.2}
         fill={pressed ? "#14162B" : "#A9ABCB"}

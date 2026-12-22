@@ -3,7 +3,7 @@ import type {
   DeductionView,
 } from "@web-games/two-player-core/games/2-mystery-faces";
 import type { SeatProps } from "../../catalog";
-import { sideName } from "../../shell/SeatOverlay";
+import { sideName } from "../../shell/seats";
 import { useOneFinger } from "./oneFinger";
 import { BotPanel, Cover, Reveal } from "./Panels";
 import { Play } from "./Play";
@@ -21,18 +21,30 @@ const faceOf = ({ view, seat, mode, isBot }: Props): Face => {
 };
 
 const overText = (props: Props): string => {
-  const { view, seat } = props;
-  if (view.winner === null || view.guess === null) return "Round over";
-  const guessedRight = view.guess.seat === view.winner;
-  if (view.winner === seat) return guessedRight ? "You found their face!" : "They guessed wrong";
-  return view.guess.seat === seat ? "Wrong guess" : "They found your face";
+  const { view, mode } = props;
+  const { winner, guess } = view;
+  if (winner === null || guess === null) return "Round over";
+  if (guess.seat !== winner) return `${sideName(mode, guess.seat)} guessed wrong`;
+  const name = sideName(mode, winner);
+  if (name === "You") return "You found their face!";
+  if (mode === "bot") return "Bot found your face";
+  return `${name} found ${sideName(mode, winner === "p1" ? "p2" : "p1")}'s face!`;
 };
 
+const SHORT_HEIGHT = 340;
+
 /** The card sizes for a seat's region: the 5 by 6 grid leaves room for the header and the buttons. */
-const cardSize = (width: number, height: number): { w: number; h: number } => ({
-  w: Math.max(40, Math.min(70, Math.floor((width - 24 - 16) / 5))),
-  h: Math.max(30, Math.min(54, Math.floor((height - 40 - 64 - 16 - 20) / 6))),
-});
+const cardSize = (width: number, height: number): { w: number; h: number; short: boolean } => {
+  // A short half puts the buttons in a column beside the grid, so the cards stay large.
+  const short = height < SHORT_HEIGHT;
+  const room = short ? height - 78 : height - 40 - 64 - 16 - 20;
+  const span = short ? width - 130 : width - 24 - 16;
+  return {
+    w: Math.max(40, Math.min(short ? 50 : 70, Math.floor(span / 5))),
+    h: Math.max(30, Math.min(54, Math.floor(room / 6))),
+    short,
+  };
+};
 
 /** One seat of Mystery Faces. In a friend match only the seat to move shows anything private. */
 export function FacesSeat(props: Props) {
@@ -40,7 +52,7 @@ export function FacesSeat(props: Props) {
   const finger = useOneFinger();
   const face = faceOf(props);
   const rival = seat === "p1" ? "p2" : "p1";
-  const { w, h } = cardSize(size.width, size.height);
+  const { w, h, short } = cardSize(size.width, size.height);
   const mine = phase === "playing" && view.turn === seat && !isBot && face === "play";
   return (
     <div
@@ -60,6 +72,7 @@ export function FacesSeat(props: Props) {
           feel={feel}
           cardW={w}
           cardH={h}
+          short={short}
           ignore={finger.ignore}
           rivalName={sideName(mode, rival)}
         />
@@ -68,7 +81,10 @@ export function FacesSeat(props: Props) {
       {face === "bot" ? <BotPanel seat={seat} view={view} /> : null}
       {face === "over" ? (
         <div class="mf-over" data-testid={`mf-over-${seat}`}>
-          <p class="mf-status mf-status--big" data-testid={`mf-status-${seat}`}>
+          <p
+            class="mf-status mf-status--big duo-hud duo-hud--inline"
+            data-testid={`mf-status-${seat}`}
+          >
             {overText(props)}
           </p>
           <Reveal

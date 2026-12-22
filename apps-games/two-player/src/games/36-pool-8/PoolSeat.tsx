@@ -6,17 +6,22 @@ import {
   PLACE_TICKS,
   type PoolAction,
   type PoolView,
+  TABLE_W,
 } from "@web-games/two-player-core/games/36-pool-8";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { sideName } from "../../shell/seats";
 import { Ball } from "./BallArt";
-import { frameFor, rivalOf, SEAT_COLOUR, toPixel } from "./field";
+import { frameFor, RAIL, rivalOf, SEAT_COLOUR, toPixel } from "./field";
 import { Hud } from "./Hud";
 import { makePoolSink } from "./pull";
 import { statusOf } from "./status";
 import { TableArt } from "./TableArt";
 import "./pool.css";
+
+/** The least room beside the table, in pixels, that holds the status line. */
+const SIDE_ROOM = 70;
 
 const colourOf = (ball: BallView, seat: PoolView["you"]): string => {
   if (ball.group === "cue") return "#f7f4ff";
@@ -64,6 +69,8 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
   const cue = view.balls.find((b) => b.id === CUE_ID && !b.potted);
   const live = view.yourTurn && (view.stage === "aim" || view.stage === "place");
   const aim = view.aim;
+  // Grass beside the table holds the status line, clear of the pockets and rail.
+  const side = (size.width - (TABLE_W + RAIL * 2) * frame.scale) / 2;
   const limit = view.stage === "place" ? PLACE_TICKS : AIM_TICKS;
   const timeLeft = live ? Math.max(0, 1 - view.stageAge / limit) : 0;
   const first = new Set(live && view.stage === "aim" ? view.legalFirst : []);
@@ -86,7 +93,7 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Pool table seen by ${seat === "p1" ? "Red" : "Blue"}: ${view.left[seat]} of your balls left`}
+        aria-label={`Pool table seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.left[seat]} balls left`}
       >
         <TableArt seat={seat} />
         {aim && cue ? (
@@ -149,7 +156,15 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
           style={{ width: `${timeLeft * 100}%` }}
         />
       </div>
-      <p class="pool__status" data-testid={`pool-status-${seat}`}>
+      <p
+        class={
+          side >= SIDE_ROOM
+            ? "duo-hud duo-hud--hint pool__status pool__status--side"
+            : "duo-hud duo-hud--hint pool__status"
+        }
+        style={{ "--pool-side": `${Math.floor(side)}px` }}
+        data-testid={`pool-status-${seat}`}
+      >
         {isBot && phase === "playing" && !view.yourTurn
           ? "Bot plays here"
           : statusOf(view, mode, isBot)}

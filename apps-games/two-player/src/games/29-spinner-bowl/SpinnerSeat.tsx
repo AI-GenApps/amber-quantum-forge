@@ -3,9 +3,11 @@ import type { SpinnerAction, SpinnerView } from "@web-games/two-player-core/game
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, TurnPrompt } from "../../layout";
 import {
   fallScale,
   fromCentre,
+  HINT_BAND,
   labelOf,
   PUFF_STEPS,
   rimGap,
@@ -112,7 +114,7 @@ export function SpinnerSeat(props: SeatProps<SpinnerView, SpinnerAction>) {
       <svg
         class="sb__stage"
         width={size.width}
-        height={size.height}
+        height={Math.max(0, size.height - HINT_BAND)}
         viewBox={STAGE_BOX}
         preserveAspectRatio="xMidYMid meet"
         role="img"
@@ -174,13 +176,13 @@ export function SpinnerSeat(props: SeatProps<SpinnerView, SpinnerAction>) {
         </svg>
       ) : null}
       {squeezing(view.radius) && view.winner === null ? (
-        <p class="sb__warn" data-testid={`sb-warn-${seat}`}>
+        <TurnPrompt class="sb__warn" data-testid={`sb-warn-${seat}`}>
           The bowl is closing in
-        </p>
+        </TurnPrompt>
       ) : null}
-      <p class={`sb__label sb__label--${label.tone}`} data-testid={`sb-label-${seat}`}>
+      <GameHint class={`sb__label--${label.tone}`} data-testid={`sb-label-${seat}`}>
         {label.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

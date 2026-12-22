@@ -3,6 +3,8 @@ import type { DropAction, HopView } from "@web-games/two-player-core/games/61-bl
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { Backdrop, Block, CX, Dust, Hero, StarBurst, TowerBase } from "./HopArt";
 import "./blockHop.css";
 import {
@@ -36,10 +38,10 @@ const stateOf = (view: HopView, seat: Props["seat"]): "open" | "won" | "lost" | 
         : "lost";
 
 const labelOf = (props: Props, stunned: boolean): string => {
-  const { view, seat, phase, isBot } = props;
+  const { view, seat, phase, mode, isBot } = props;
   const state = stateOf(view, seat);
   if (state === "won") return "Tallest tower!";
-  if (state === "lost") return "Rival stacked more";
+  if (state === "lost") return `${opponentName(mode, seat)} stacked more`;
   if (state === "draw") return "Dead heat";
   if (phase === "countdown") return "Get ready";
   if (stunned) return "Dizzy!";
@@ -209,28 +211,23 @@ export function HopSeat(props: Props) {
           </text>
         ) : null}
       </svg>
-      <div class="bh__head">
-        <p
-          class="bh__points"
-          data-testid={`hop-points-${seat}`}
-          style={{ color: SEAT_COLOUR[seat] }}
-        >
-          {pad.points}
-        </p>
-        <p class="bh__clock" data-testid={`hop-clock-${seat}`}>
-          {secondsLeft(view.left)}s
-        </p>
-        <p class="bh__rival" data-testid={`hop-rival-${seat}`}>
-          {view.pads[rival].points}
-        </p>
-        <svg class="bh__timer" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
-          <rect width="100" height="4" rx="2" class="bh__track" />
-          <rect width={(view.left / ROUND_TICKS) * 100} height="4" rx="2" class="bh__fill" />
-        </svg>
-      </div>
-      <p class={`bh__label bh__label--${state}`} data-testid={`hop-label-${seat}`}>
-        {labelOf(props, stunned)}
+      <GameScore label="Points" value={pad.points} data-testid={`hop-points-${seat}`} />
+      <GameScore
+        label={opponentName(props.mode, seat)}
+        value={view.pads[rival].points}
+        corner="right"
+        data-testid={`hop-rival-${seat}`}
+      />
+      <p class="duo-hud duo-hud--prompt bh__clock" data-testid={`hop-clock-${seat}`}>
+        {secondsLeft(view.left)}s
       </p>
+      <svg class="bh__timer" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="100" height="4" rx="2" class="bh__track" />
+        <rect width={(view.left / ROUND_TICKS) * 100} height="4" rx="2" class="bh__fill" />
+      </svg>
+      <GameHint class={`bh__label bh__label--${state}`} data-testid={`hop-label-${seat}`}>
+        {labelOf(props, stunned)}
+      </GameHint>
     </div>
   );
 }

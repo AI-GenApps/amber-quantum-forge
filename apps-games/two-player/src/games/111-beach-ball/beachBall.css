@@ -30,10 +30,5 @@
 .bb-otter__eye { fill: #14162b; }
 .bb-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.55); stroke-width: 3; }
 .bb-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.9; }
-.bb__hud { position: absolute; left: 12px; right: 12px; top: 30px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-.bb__pips { display: inline-flex; gap: 4px; }
-.bb__pip { display: block; width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, 0.35); box-shadow: inset 0 0 0 2px rgba(20, 22, 43, 0.35); }
-.bb__pip--on { background: #fff3df; }
-.bb__clock { margin: 0; padding: 1px 9px; border-radius: 999px; font-family: var(--wg-font-display); font-weight: 800; font-size: 0.8rem; background: rgba(20, 22, 43, 0.5); color: #f4f1fa; }
-.bb__caption { position: absolute; left: 0; right: 0; bottom: 30px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; color: #fff; text-shadow: 0 1px 0 rgba(11, 90, 116, 0.9), 0 0 6px rgba(11, 90, 116, 0.7); pointer-events: none; }
-.bb__caption--warn { color: #fff3df; }
+.bb .bb__caption--warn { color: #fff3df; }
+.bb .duo-hud--hint { bottom: calc(var(--duo-safe-edge, 0px) + 30px); }

@@ -3,6 +3,7 @@ import type { HopAction, SpikeView } from "@web-games/two-player-core/games/88-s
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
 import { frameFor, isStruck, SEAT_COLOUR } from "./floor";
 import { Danger, Floor, Hopper, Stone, Strip, Warning } from "./SpikeArt";
 import { makeSwipeSink } from "./swipe";
@@ -43,7 +44,7 @@ const useWaveFeel = (
 
 /** One seat of Spike Grid: the whole floor upright, this seat's hopper at the bottom. */
 export function SpikeSeat(props: SeatProps<SpikeView, HopAction>) {
-  const { seat, view, phase, mode, isBot, submit, size, feel, scores, reducedMotion } = props;
+  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
   const rival = rivalOf(seat);
   const frame = useMemo(() => frameFor(size), [size]);
 
@@ -71,10 +72,6 @@ export function SpikeSeat(props: SeatProps<SpikeView, HopAction>) {
       : ownStruck
         ? "Ouch!"
         : "Swipe to hop";
-  const ownName = isBot ? "Bot" : "You";
-  const rivalName = mode === "bot" ? (isBot ? "You" : "Bot") : "Rival";
-  const leading =
-    scores[seat] === scores[rival] ? null : scores[seat] > scores[rival] ? seat : rival;
 
   return (
     <div
@@ -131,24 +128,11 @@ export function SpikeSeat(props: SeatProps<SpikeView, HopAction>) {
           )),
         )}
       </svg>
-      <div class="spike__hud" aria-hidden="true">
-        <span class="spike__chip" data-testid={`spike-chip-own-${seat}`}>
-          {leading === seat ? <i class="spike__pip" data-testid={`spike-pip-${seat}`} /> : null}
-          {ownName} {scores[seat]}
-        </span>
-        <span class="spike__waves" data-testid={`spike-waves-${seat}`}>
-          Waves {view.survived}
-        </span>
-        <span class="spike__chip" data-testid={`spike-chip-rival-${seat}`}>
-          {rivalName} {scores[rival]}
-          {leading === rival ? (
-            <i class="spike__pip" data-testid={`spike-pip-rival-${seat}`} />
-          ) : null}
-        </span>
-      </div>
-      <p class="spike__label" data-testid={`spike-label-${seat}`}>
-        {label}
+      <p class="duo-hud duo-hud--score duo-hud--left" data-testid={`spike-waves-${seat}`}>
+        <span class="duo-hud__label">Waves</span>{" "}
+        <strong class="duo-hud__value">{view.survived}</strong>
       </p>
+      <GameHint data-testid={`spike-label-${seat}`}>{label}</GameHint>
     </div>
   );
 }

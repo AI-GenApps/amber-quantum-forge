@@ -3,12 +3,11 @@
 .wd-board { position: absolute; left: 0; top: 0; display: block; touch-action: none; transition: opacity 160ms; }
 .wd--waiting .wd-board { opacity: 0.66; }
 .wd--still .wd-board { transition: none; }
-.wd__status { position: absolute; left: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--wg-font-display); font-size: 0.95rem; line-height: 1; }
-.wd__status--notice .wd__say { color: var(--duo-butter, #ffd166); font-weight: 700; }
+.wd__status { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.wd__status--notice .wd__say { color: var(--duo-butter, #ffd166); }
 .wd__chip { width: 12px; height: 12px; border-radius: 50%; background: var(--duo-red, #ff6b57); }
 .wd--p2 .wd__chip { background: var(--duo-blue, #4f9dff); }
 .wd__name { font-weight: 700; }
-.wd__say { color: var(--wg-color-text-muted, #a9abcb); }
 .wd-plate { fill: #0d0f22; stroke: #2a7f86; stroke-width: 2; }
 .wd-cell { fill: #1f2a4d; stroke: #2ec4b6; stroke-opacity: 0.55; stroke-width: 1.5; }
 .wd-goal { fill: rgba(255, 209, 102, 0.18); }

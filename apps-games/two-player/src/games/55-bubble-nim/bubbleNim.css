@@ -2,11 +2,10 @@
 .bn { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
 .bn-sheet { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
 .bn--waiting .bn-sheet { opacity: 0.62; }
-.bn__status { position: absolute; left: 0; right: 0; height: 26px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; line-height: 1; }
+.bn__status { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .bn__chip { width: 14px; height: 14px; border-radius: 50%; background: var(--duo-red, #ff6b57); }
 .bn--p2 .bn__chip { background: var(--duo-blue, #4f9dff); }
 .bn__name { font-weight: 700; }
-.bn__say { color: var(--wg-color-text-muted, #a9abcb); }
 .bn__left { font-variant-numeric: tabular-nums; color: var(--duo-butter, #ffd166); }
 .bn-tray { fill: #0d0f22; stroke: #363a6b; stroke-width: 2; }
 .bn-shade { fill: rgba(8, 10, 24, 0.55); }

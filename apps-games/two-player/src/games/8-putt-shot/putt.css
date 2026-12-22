@@ -2,9 +2,9 @@
 .pt-seat { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
 .pt-seat--p1.pt-seat--live { box-shadow: inset 0 0 0 3px var(--duo-red, #ff6b57); }
 .pt-seat--p2.pt-seat--live { box-shadow: inset 0 0 0 3px var(--duo-blue, #4f9dff); }
-.pt-svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; pointer-events: none; }
+.pt-svg { position: absolute; inset: 0; display: block; width: 100%; height: calc(100% - 38px); pointer-events: none; }
 .pt-hud { fill: rgba(20, 22, 43, 0.86); }
-.pt-label { font-family: var(--wg-font-display); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; fill: var(--wg-color-text-muted, #a9abcb); }
+.pt-label { font-family: var(--wg-font-display); font-size: 16px; font-weight: 700; fill: var(--wg-color-text-muted, #a9abcb); }
 .pt-label--own { fill: var(--duo-paper, #f4f1fa); }
 .pt-hole { font-family: var(--wg-font-display); font-size: 22px; font-weight: 800; fill: var(--duo-butter, #ffd166); }
 .pt-score { font-family: var(--wg-font-display); font-size: 24px; font-weight: 800; fill: var(--duo-paper, #f4f1fa); opacity: 0.8; }
@@ -13,9 +13,6 @@
 .pt-try--spent { opacity: 0.35; }
 .pt-check { fill: none; stroke: var(--duo-butter, #ffd166); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .pt-foot { fill: rgba(20, 22, 43, 0.9); }
-.pt-status { font-family: var(--wg-font-display); font-size: 14px; font-weight: 700; letter-spacing: 0.02em; fill: var(--duo-paper, #f4f1fa); }
-.pt-seat--live .pt-status { fill: var(--duo-butter, #ffd166); }
-.pt-seat[data-result="won"] .pt-status { fill: var(--duo-butter, #ffd166); }
 .pt-bar__track { fill: rgba(244, 241, 250, 0.16); }
 .pt-bar__fill--full { fill: var(--duo-butter, #ffd166); }
 
@@ -37,8 +34,8 @@
 .pt-soil--deep { fill: #754b2e; }
 .pt-pebble { fill: #b88a5e; opacity: 0.7; }
 .pt-ruler__tick { stroke: #f0d9a8; stroke-width: 1.5; opacity: 0.6; }
-.pt-ruler__text { font-family: var(--wg-font-display); font-size: 10px; font-weight: 700; fill: #f0d9a8; opacity: 0.65; }
-.pt-ruler__cup { font-family: var(--wg-font-display); font-size: 12px; font-weight: 800; fill: var(--duo-butter, #ffd166); }
+.pt-ruler__text { font-family: var(--wg-font-display); font-size: 16px; font-weight: 700; fill: #f0d9a8; }
+.pt-ruler__cup { font-family: var(--wg-font-display); font-size: 17px; font-weight: 800; fill: var(--duo-butter, #ffd166); }
 .pt-grass { fill: #58b868; }
 .pt-edge { stroke: #a6e59a; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .pt-tee { fill: #fff0c8; }

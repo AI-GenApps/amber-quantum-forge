@@ -3,6 +3,8 @@ import { otherSeat } from "@web-games/two-player-core";
 import type { ChessAction, ChessView } from "@web-games/two-player-core/games/74-chess";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { TurnPrompt } from "../../layout";
+import { sideSays, turnText } from "../../shell/seats";
 import { ChessBoard, ownerOf, PIECE_NAMES } from "./ChessBoard";
 import {
   chessLayout,
@@ -32,13 +34,12 @@ export const statusText = (
     return status.kind === "draw" ? (DRAW_TEXT[status.reason] ?? "Draw") : "Stalemate, draw";
   }
   if (view.winner !== null) {
-    if (view.winner === seat) return "Checkmate, you win";
-    return mode === "bot" ? "Checkmate, bot wins" : "Checkmate, they win";
+    return `Checkmate, ${sideSays(mode, view.winner, "win", "wins").replace(/^(You|Bot)/, (w) => w.toLowerCase())}`;
   }
   if (phase !== "playing") return "Get ready";
   const check = status.kind === "check" ? "Check! " : "";
   if (view.turn === seat) return isBot ? `${check}Thinking...` : `${check}Your move`;
-  return mode === "bot" ? "Bot's turn" : "Their turn";
+  return turnText(mode, seat, view.turn);
 };
 
 /** Tray order: the most valuable captured piece first. */
@@ -101,15 +102,10 @@ export function ChessSeat(props: SeatProps<ChessView, ChessAction>) {
       data-enabled={enabled ? "true" : "false"}
       data-selected={input.selected === null ? undefined : squareName(input.selected)}
     >
-      <p
-        class="chs__head"
-        data-testid={`chs-status-${seat}`}
-        style={{ top: `${layout.headTop}px`, height: "28px" }}
-        aria-live="polite"
-      >
-        <span class="chs__say" data-active={enabled ? "true" : "false"}>
+      <div class="chs__head" style={{ top: `${layout.headTop}px`, height: "28px" }}>
+        <TurnPrompt class="duo-hud--inline chs__say" data-testid={`chs-status-${seat}`}>
           {statusText(props)}
-        </span>
+        </TurnPrompt>
         <span class="chs__tray" data-testid={`chs-tray-${seat}`} data-count={tray.length}>
           {tray.map((type, i) => (
             <span key={`${type}-${i}`} class="chs__taken" data-kind={PIECE_NAMES[type]}>
@@ -117,7 +113,7 @@ export function ChessSeat(props: SeatProps<ChessView, ChessAction>) {
             </span>
           ))}
         </span>
-      </p>
+      </div>
       <ChessBoard
         view={view}
         layout={layout}

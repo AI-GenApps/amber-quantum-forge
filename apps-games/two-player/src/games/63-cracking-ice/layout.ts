@@ -1,4 +1,4 @@
-import type { Point, Seat, Size } from "@web-games/two-player-core";
+import type { MatchMode, Point, Seat, Size } from "@web-games/two-player-core";
 import {
   BROKEN,
   COLS,
@@ -10,13 +10,14 @@ import {
   TILE,
   WHOLE,
 } from "@web-games/two-player-core/games/63-cracking-ice";
+import { opponentName, sideName } from "../../shell/seats";
 
-/** Half the height of the centre strip: the floor's middle row line runs through the strip's middle. */
-export const STRIP_HALF = 28;
+/** How far the floor's middle sits above the region: none, so no tile hides under the score bar. */
+export const STRIP_HALF = 0;
 /** The picture runs this far above the region, under the strip. */
 export const STRIP_BLEED = 60;
 /** Room kept under the floor for the ring pad. */
-const PAD_ROOM = 96;
+const PAD_ROOM = 112;
 /** Pixels of drag that mean full tilt on the stick. */
 export const STICK_RADIUS = 36;
 
@@ -94,12 +95,18 @@ export interface Caption {
   readonly tone: "plain" | "good" | "bad";
 }
 
-export const captionFor = (view: IceView, seat: Seat, phase: string, isBot: boolean): Caption => {
+export const captionFor = (
+  view: IceView,
+  seat: Seat,
+  phase: string,
+  isBot: boolean,
+  mode: MatchMode = isBot ? "bot" : "friend",
+): Caption => {
   const s = standing(view, seat);
   if (s.over) {
     if (s.mine && s.rival) return { text: "Both fell: no point", tone: "plain" };
-    if (s.mine) return { text: "You fell in!", tone: "bad" };
-    if (s.rival) return { text: "Rival fell in!", tone: "good" };
+    if (s.mine) return { text: `${sideName(mode, seat)} fell in!`, tone: "bad" };
+    if (s.rival) return { text: `${opponentName(mode, seat)} fell in!`, tone: "good" };
     return { text: "Drawn: no point", tone: "plain" };
   }
   if (phase === "countdown") return { text: "Get ready", tone: "plain" };

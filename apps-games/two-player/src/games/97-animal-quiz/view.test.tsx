@@ -295,8 +295,8 @@ describe("97 Animal Quiz view: vs Friend", () => {
     expect(q("aq-reveal-mine-p1")?.dataset.animal).toBe("eagle");
     expect(q("aq-reveal-theirs-p1")?.dataset.animal).toBe("frog");
     expect(q("aq-reveal-mine-p2")?.dataset.animal).toBe("frog");
-    expect(q("aq-status-p1")?.textContent).toContain("You win this round");
-    expect(q("aq-status-p2")?.textContent).toContain("You lose this round");
+    expect(q("aq-status-p1")?.textContent).toContain("Red wins this round");
+    expect(q("aq-status-p2")?.textContent).toContain("Red wins this round");
     expect(q("aq-reveal-p1")?.textContent).toContain("guessed Frog, right");
     expect(app?.audioPlayed).toContain("score");
   });
@@ -312,7 +312,7 @@ describe("97 Animal Quiz view: vs Friend", () => {
     await tapCard("p1", animalId("duck"));
     click(q("aq-confirm-yes-p1"));
     await wait();
-    expect(q("aq-status-p2")?.textContent).toContain("You win this round");
+    expect(q("aq-status-p2")?.textContent).toContain("Blue wins this round");
     expect(q("aq-reveal-p1")?.textContent).toContain("guessed Duck, wrong");
   });
 
@@ -455,8 +455,8 @@ describe("97 Animal Quiz view: states", () => {
         "browse",
         null,
       );
-    expect(say(over("p1"))).toBe("You win this round");
-    expect(say(over("p2"))).toBe("You lose this round");
+    expect(say(over("p1"))).toBe("Red wins this round");
+    expect(say(over("p2"))).toBe("Blue wins this round");
     expect(say(over("p2"), "bot")).toBe("Bot wins this round");
   });
 

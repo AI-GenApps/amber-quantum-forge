@@ -26,17 +26,6 @@
 .sf-splash__burst { fill: #ffd166; stroke: #ff6b57; stroke-width: 0.6; }
 .sf-splash { animation: sf-fade 600ms ease-out forwards; }
 .sf-incoming { fill: #f4f1fa; stroke: #14162b; stroke-width: 0.6; stroke-linejoin: round; }
-.sf__score { position: absolute; bottom: 8px; display: flex; flex-direction: column; font-family: var(--wg-font-display); line-height: 1; text-shadow: 0 1px 0 #14162b; pointer-events: none; }
-.sf__score--mine { left: 12px; align-items: flex-start; gap: 3px; }
-.sf__score--rival { right: 12px; align-items: flex-end; gap: 3px; }
-.sf__num { font-size: 2.4rem; font-weight: 800; }
-.sf__num--small { font-size: 1.5rem; }
-.sf__goal { font-size: 0.9rem; color: var(--wg-color-text-muted, #a9abcb); }
-.sf__tally { display: block; white-space: nowrap; }
-.sf__pips { display: flex; flex-wrap: wrap; gap: 2px; max-width: 64px; }
-.sf__pip { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid #14162b; background: rgba(20, 22, 43, 0.4); }
-.sf__blocks { font-size: 0.7rem; font-weight: 700; color: var(--wg-color-text-muted, #a9abcb); }
-.sf__caption { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1rem; font-weight: 800; letter-spacing: 0.03em; color: var(--duo-paper, #f4f1fa); pointer-events: none; }
 .sf__caption--good { color: var(--duo-butter, #ffd166); }
 .sf__caption--bad { color: #ffb4a8; }
 @keyframes sf-pulse { from { transform: scale(0.8); } to { transform: scale(1.15); } }

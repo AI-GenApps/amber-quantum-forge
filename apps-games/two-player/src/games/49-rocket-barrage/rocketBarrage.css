@@ -30,9 +30,8 @@
 .rb-bit--b { fill: var(--rb-rival); }
 .rb-side { position: absolute; left: 0; top: 0; bottom: 0; width: 72px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 12px 8px 12px 14px; box-sizing: border-box; pointer-events: none; }
 .rb-side p { margin: 0; }
-.rb-rival { font-family: var(--wg-font-display); font-size: 1.4rem; font-weight: 800; color: var(--rb-rival); }
-.rb-goal { font-size: 0.7rem; color: var(--wg-color-text-muted, #a9abcb); }
-.rb-hits { font-family: var(--wg-font-display); font-size: 2.2rem; font-weight: 800; line-height: 1; color: var(--rb-own); }
+.rb-goal { margin-top: 4px; font-size: 0.8rem; font-weight: 600; color: var(--duo-paper, #f4f1fa); }
 .rb-hits--dull { opacity: 0.55; }
-.rb-label { font-family: var(--wg-font-display); font-size: 0.8rem; font-weight: 700; }
-.rb-seat[data-result="won"] .rb-label { color: var(--duo-butter, #ffd166); }
+.rb-side .duo-hud { border-radius: 12px; padding: 4px 8px; text-align: left; }
+.rb-side .duo-hud--hint { margin-top: 6px; }
+.rb-seat[data-result="won"] .duo-hud--hint { color: var(--duo-butter, #ffd166); }

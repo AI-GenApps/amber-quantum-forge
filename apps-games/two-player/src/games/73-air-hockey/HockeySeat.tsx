@@ -3,6 +3,7 @@ import type { HockeyAction, HockeyView } from "@web-games/two-player-core/games/
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
 import { SEAT_COLOUR } from "./colours";
 import { frameFor, toPixel, toRink, viewBoxOf } from "./frame";
 import { Paddle, Puck, RinkFloor } from "./Rink";
@@ -126,11 +127,7 @@ export function HockeySeat({
         />
         <Puck x={view.puck.x} y={view.puck.y} trail={trail} />
       </svg>
-      {hint ? (
-        <p class="hockey__hint" data-testid={`hint-${seat}`}>
-          {hint}
-        </p>
-      ) : null}
+      <GameHint data-testid={`hint-${seat}`}>{hint}</GameHint>
     </div>
   );
 }

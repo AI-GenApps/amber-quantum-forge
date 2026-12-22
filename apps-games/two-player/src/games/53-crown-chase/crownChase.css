@@ -3,15 +3,14 @@
 .crown__yard, .crown__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .crown__bob { animation: crown-bob 900ms ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
 .duo-reduced .crown__bob, .crown[data-reduced="true"] .crown__bob { animation: none; }
-.crown__meter { position: absolute; top: 28px; bottom: 28px; width: 38px; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; font-family: var(--wg-font-display); color: #f4f1fa; }
+.crown__meter { position: absolute; top: 12px; bottom: 12px; width: 40px; display: flex; flex-direction: column; align-items: center; gap: 4px; pointer-events: none; font-family: var(--wg-font-display); color: #f4f1fa; }
 .crown__meter--mine { left: 3px; }
 .crown__meter--rival { right: 3px; }
-.crown__time { font-size: 0.78rem; font-weight: 800; text-shadow: 0 1px 0 rgba(20, 22, 43, 0.6); }
-.crown__who { font-size: 0.66rem; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.85; }
+.crown__time { font-size: 0.85rem; font-weight: 800; text-shadow: 0 1px 0 rgba(20, 22, 43, 0.6); }
+.crown__who { font-size: 0.8rem; font-weight: 700; }
 .crown__track { position: relative; flex: 1; width: 14px; border-radius: 7px; overflow: hidden; background: rgba(20, 22, 43, 0.55); border: 2px solid rgba(244, 241, 250, 0.55); display: flex; align-items: flex-end; }
 .crown__fill { display: block; width: 100%; transition: height 80ms linear; }
 .duo-reduced .crown__fill { transition: none; }
-.crown__label { position: absolute; left: 50%; top: 6px; transform: translateX(-50%); margin: 0; padding: 3px 12px; border-radius: 12px; background: rgba(20, 22, 43, 0.62); font-family: var(--wg-font-display); font-size: 0.9rem; font-weight: 700; color: #f4f1fa; white-space: nowrap; pointer-events: none; }
 .crown__label--good { color: #ffd166; }
 .crown__label--warn { color: #ffb4a8; }
 .crown-stick__base { fill: rgba(20, 22, 43, 0.14); stroke: rgba(244, 241, 250, 0.7); stroke-width: 3; }

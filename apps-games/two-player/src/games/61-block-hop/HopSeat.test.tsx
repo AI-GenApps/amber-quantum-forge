@@ -163,8 +163,8 @@ describe("block hop view: vs Friend", () => {
     expect(data("p1", "last")).toBe("perfect");
     expect(data("p1", "points")).toBe("3");
     expect(data("p1", "height")).toBe("1");
-    expect(q("hop-points-p1")?.textContent).toBe("3");
-    expect(q("hop-rival-p2")?.textContent).toBe("3");
+    expect(q("hop-points-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("3");
+    expect(q("hop-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("3");
     expect(q("hop-flash-p1")?.textContent).toBe("PERFECT +3");
     expect(q("hop-top")).not.toBeNull();
     expect(data("p2", "drops")).toBe("0");

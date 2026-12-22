@@ -64,7 +64,7 @@ function Dish({
           x={at.x}
           y={at.y + (above ? -11.5 : 15)}
           text-anchor="middle"
-          font-size="3.6"
+          font-size="4.8"
           fill="#A9ABCB"
         >
           {label}
@@ -101,11 +101,22 @@ export interface ChaseBoardProps {
   turn: ChaseTurn;
   /** Pixel side of the whole board, to size the tap areas. */
   side: number;
+  /** How this half's own and the opposite pawns are named to screen readers. */
+  mineName: string;
+  opponent: string;
   onDeck(): void;
 }
 
 /** The square board seen from `seat`: its own base, lane and castle nearest, the rival's across. */
-export function ChaseBoard({ seat, view, turn, side, onDeck }: ChaseBoardProps) {
+export function ChaseBoard({
+  seat,
+  view,
+  turn,
+  side,
+  mineName,
+  opponent,
+  onDeck,
+}: ChaseBoardProps) {
   const rival = rivalOf(seat);
   const owner = (s: Side): Seat => (s === "mine" ? seat : rival);
   const hit = Math.max(5, (22 * BOARD) / side);
@@ -194,7 +205,7 @@ export function ChaseBoard({ seat, view, turn, side, onDeck }: ChaseBoardProps) 
           x="12"
           y="39"
           text-anchor="middle"
-          font-size="3.4"
+          font-size="4.8"
           fill="#A9ABCB"
           data-testid={`cc-left-${seat}`}
         >
@@ -267,7 +278,7 @@ export function ChaseBoard({ seat, view, turn, side, onDeck }: ChaseBoardProps) 
               selected={own && sel === index}
               target={isTarget}
               hit={hit}
-              label={`${own ? "Your" : "Rival"} pawn ${index + 1}`}
+              label={`${own ? mineName : `${opponent}'s`} pawn ${index + 1}`}
               {...(interactive
                 ? { onTap: () => (own ? turn.tapMine(index) : turn.tapRival(index)) }
                 : {})}

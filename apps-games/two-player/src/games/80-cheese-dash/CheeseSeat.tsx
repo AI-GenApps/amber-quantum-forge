@@ -7,29 +7,15 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { CheeseWedge, MouseBody, PawArm, PawStrip, YardFloor } from "./art";
 import "./cheeseDash.css";
-import { frameFor, labelFor, SEAT_COLOUR, viewBoxOf } from "./frame";
+import { frameFor, labelFor, viewBoxOf } from "./frame";
 import { useCheeseFeel } from "./useCheeseFeel";
 
-/** Five wedge pips: filled for each cheese a seat has taken. */
-function Pips({ count, colour, testId }: { count: number; colour: string; testId: string }) {
-  return (
-    <p class="cd__pips" data-testid={testId} data-count={count} style={{ color: colour }}>
-      {Array.from({ length: CHEESE_TO_WIN }, (_, index) => (
-        <svg key={index} width="20" height="16" viewBox="0 0 20 16" aria-hidden="true">
-          <path
-            d="M1 14 L1 6 L19 1 L19 14 Z"
-            fill={index < count ? "#FFD166" : "none"}
-            stroke={index < count ? "#D49A1F" : "currentColor"}
-            stroke-width="1.8"
-            stroke-linejoin="round"
-          />
-        </svg>
-      ))}
-    </p>
-  );
-}
+/** Height kept under the yard for the run hint. */
+const HINT_ROOM = 48;
 
 /** The run pad: one finger per seat, press to run and release to turn. */
 const makeSink = (
@@ -56,9 +42,14 @@ const makeSink = (
 
 /** One seat of Cheese Dash: its half of the shared yard, upright, with a big run pad. */
 export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const rival: Seat = seat === "p1" ? "p2" : "p1";
-  const frame = useMemo(() => frameFor(size), [size]);
+  // The yard stops above the run hint.
+  const yardHeight = size.height - HINT_ROOM;
+  const frame = useMemo(
+    () => frameFor({ width: size.width, height: yardHeight }),
+    [size.width, yardHeight],
+  );
   const finger = useRef<number | null>(null);
   const sink = useMemo(() => (isBot ? null : makeSink(finger, submit)), [isBot, submit]);
   useSeatSink(sink);
@@ -70,7 +61,7 @@ export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
   }, [phase, submit]);
 
   const me = view.mice[seat];
-  const label = labelFor(view.winner, seat, isBot, me.pressed, me.dazed > 0);
+  const label = labelFor(view.winner, seat, isBot, me.pressed, me.dazed > 0, props.mode);
   const state = view.winner === null ? "open" : view.winner === seat ? "won" : "lost";
   const turned = seat === "p2" ? "rotate(180 180 320)" : undefined;
 
@@ -85,11 +76,11 @@ export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
       <svg
         class="cd__yard"
         width={size.width}
-        height={size.height}
+        height={yardHeight}
         viewBox={viewBoxOf()}
         preserveAspectRatio="xMidYMin meet"
         role="img"
-        aria-label={`The yard from ${seat === "p1" ? "Red" : "Blue"}'s side: ${view.scores[seat]} cheese for you, ${view.scores[rival]} for the rival`}
+        aria-label={`The yard from ${seat === "p1" ? "Red" : "Blue"}'s side: ${view.scores[seat]} cheese for this side, ${view.scores[rival]} for ${opponentName(mode, seat)}`}
       >
         <g transform={turned}>
           <YardFloor />
@@ -112,18 +103,26 @@ export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
           ))}
         </g>
       </svg>
-      <Pips count={view.scores[seat]} colour={SEAT_COLOUR[seat]} testId={`cheese-own-${seat}`} />
-      <Pips
-        count={view.scores[rival]}
-        colour={SEAT_COLOUR[rival]}
-        testId={`cheese-rival-${seat}`}
+      <GameScore
+        label="Cheese"
+        value={view.scores[seat]}
+        of={CHEESE_TO_WIN}
+        data-testid={`cheese-own-${seat}`}
+        data-count={view.scores[seat]}
       />
-      <p
+      <GameScore
+        label={opponentName(mode, seat)}
+        value={view.scores[rival]}
+        corner="right"
+        data-testid={`cheese-rival-${seat}`}
+        data-count={view.scores[rival]}
+      />
+      <GameHint
         class={`cd__pad cd__pad--${label.tone}${isBot ? " cd__pad--bot" : ""}`}
         data-testid={`cheese-label-${seat}`}
       >
         {label.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

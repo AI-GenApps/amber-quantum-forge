@@ -1,16 +1,15 @@
 /* Tri-Match view: off-white portrait cards on a violet table, one Claim button per seat. */
 .tm { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 100%; box-sizing: border-box; padding: 0 10px; }
 .tm-defs { position: absolute; width: 0; height: 0; }
-.tm-head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 8px; width: 100%; min-height: 24px; }
-.tm-score { font-family: var(--wg-font-display); font-size: 1.05rem; color: var(--duo-paper); white-space: nowrap; }
+.tm-head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; width: 100%; min-height: 28px; }
+.tm-score.duo-hud { gap: 3px; white-space: nowrap; }
 .tm--p1 .tm-score__mine { color: var(--duo-red); }
 .tm--p1 .tm-score__rival { color: var(--duo-blue); }
 .tm--p2 .tm-score__mine { color: var(--duo-blue); }
 .tm--p2 .tm-score__rival { color: var(--duo-red); }
-.tm-status { margin: 0; text-align: center; font-size: 0.9rem; color: var(--wg-color-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tm-status--ok { color: var(--duo-butter); font-weight: 700; }
-.tm-status--bad { color: var(--duo-red); font-weight: 700; }
-.tm-goal { font-size: 0.75rem; color: var(--wg-color-text-muted); white-space: nowrap; }
+.tm-status.duo-hud { justify-self: center; max-width: 100%; }
+.tm-status.tm-status--ok { color: var(--duo-butter); }
+.tm-status.tm-status--bad { color: var(--duo-red); }
 .tm-table { display: grid; gap: 6px; justify-content: center; padding: 8px 0; border-radius: 16px; background: #2a1f5c; width: 100%; box-sizing: border-box; }
 .tm-card { position: relative; padding: 0; border: 0; border-radius: 9px; background: transparent; cursor: pointer; touch-action: manipulation; transition: transform 120ms ease-out, opacity 120ms; animation: tm-in 380ms ease-out; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.4)); }
 .tm-card:disabled { cursor: default; }

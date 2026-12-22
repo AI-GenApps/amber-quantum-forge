@@ -60,7 +60,7 @@ describe("card chase view: whole match surface", () => {
     expect(harness.host.querySelector("[data-seat='p2'] .duo-face--p2 .cc-board")).not.toBeNull();
     expect(harness.host.querySelector("[data-seat='p1'] .duo-face--p1 .cc-board")).not.toBeNull();
     expect(q("cc-status-p1")?.textContent).toContain("Tap the deck");
-    expect(q("cc-status-p2")?.textContent).toContain("Their turn");
+    expect(q("cc-status-p2")?.textContent).toContain("Red's turn");
     expect(q("cc-deck-p1")?.dataset.active).toBe("true");
     expect(q("cc-deck-p2")?.dataset.active).toBe("false");
     // three pawns of each colour in a base, on both copies

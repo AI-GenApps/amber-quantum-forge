@@ -7,6 +7,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { sideName } from "../../shell/seats";
 import { Cart, DeckArt, Water } from "./BumperArt";
 import { frameFor, headingOf, SEAT_COLOUR, STICK_RADIUS, squeezeNote, toPixel } from "./field";
 import { type BumperSink, makeBumperSink, type StickDraw } from "./stick";
@@ -45,7 +47,7 @@ const rivalOf = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 
 /** One seat of Bumper Arena: the whole deck upright, this seat's cart starting at the bottom. */
 export function BumperSeat(props: SeatProps<BumperView, BumperAction>) {
-  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion } = props;
   const rival = rivalOf(seat);
   const frame = useMemo(() => frameFor(size), [size]);
   const [draw, setDraw] = useState<StickDraw | null>(null);
@@ -78,7 +80,7 @@ export function BumperSeat(props: SeatProps<BumperView, BumperAction>) {
       ? "Get ready"
       : draw
         ? ""
-        : "Drag to steer. Shove the rival off the deck";
+        : `Drag to steer. Shove ${sideName(mode, rival)} off the deck`;
 
   return (
     <div
@@ -95,7 +97,7 @@ export function BumperSeat(props: SeatProps<BumperView, BumperAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Bumper deck seen by ${seat === "p1" ? "Red" : "Blue"}${view.own.fallen ? ": you are in the water" : view.rival.fallen ? ": the rival is in the water" : ""}`}
+        aria-label={`Bumper deck seen by ${seat === "p1" ? "Red" : "Blue"}${view.own.fallen ? `: ${sideName(mode, seat)} in the water` : view.rival.fallen ? `: ${sideName(mode, rival)} in the water` : ""}`}
       >
         <Water seat={seat} />
         <DeckArt deck={view.deck} seat={seat} />
@@ -135,12 +137,10 @@ export function BumperSeat(props: SeatProps<BumperView, BumperAction>) {
           </g>
         </svg>
       ) : null}
-      <p class="bumper__note" data-testid={`bumper-note-${seat}`}>
+      <p class="duo-hud duo-hud--prompt" data-testid={`bumper-note-${seat}`}>
         {view.ended ? "" : squeezeNote(view.time)}
       </p>
-      <p class="bumper__label" data-testid={`bumper-label-${seat}`}>
-        {label}
-      </p>
+      <GameHint data-testid={`bumper-label-${seat}`}>{label}</GameHint>
     </div>
   );
 }

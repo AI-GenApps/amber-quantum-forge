@@ -7,6 +7,8 @@ import {
 } from "@web-games/two-player-core/games/37-rock-paper-scissors";
 import { useEffect } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { TurnPrompt } from "../../layout";
+import { sideName, sideSays } from "../../shell/seats";
 import { PICK_NAME, Pictogram } from "./Pictogram";
 import "./rps.css";
 
@@ -18,22 +20,21 @@ const buttonSize = (width: number): number =>
   Math.round(Math.max(BUTTON_MIN, Math.min(BUTTON_MAX, (width - 64) / 3)));
 
 /** The line above a seat's stage. */
-const statusText = (view: RpsView, playing: boolean, isBot: boolean): string => {
+const statusText = (
+  view: RpsView,
+  playing: boolean,
+  isBot: boolean,
+  mode: SeatProps["mode"],
+): string => {
   if (view.phase !== "pick") {
     const result = view.revealed?.result;
-    if (result === "tie") return "Again!";
-    return result === view.you ? "You win the throw" : "They win the throw";
+    if (!result || result === "tie") return "Again!";
+    return `${sideSays(mode, result, "win", "wins")} the throw`;
   }
   if (!playing) return "Get ready";
   if (view.own !== null) return isBot ? "Bot locked in" : "Locked in";
   if (isBot) return "Bot is choosing";
   return view.throwNo > 0 ? "Again! Pick one" : "Pick one";
-};
-
-/** How a seat and its rival are named on screen: "You" and "Rival", or "You" and "Bot". */
-const names = (mode: "friend" | "bot", isBot: boolean): { own: string; rival: string } => {
-  if (mode === "friend") return { own: "You", rival: "Rival" };
-  return isBot ? { own: "Bot", rival: "You" } : { own: "You", rival: "Bot" };
 };
 
 /** One seat of Rock Paper Scissors: the beat, the reveal and three choice buttons on its own edge. */
@@ -51,7 +52,8 @@ export function RpsSeat({
   const playing = phase === "playing";
   const open = playing && view.phase === "pick" && view.own === null && !isBot;
   const diameter = buttonSize(size.width);
-  const label = names(mode, isBot);
+  const other = seat === "p1" ? "p2" : "p1";
+  const label = { own: sideName(mode, seat), rival: sideName(mode, other) };
 
   // One tick per beat, played from the bottom seat only so a friend match does not double it.
   const beatKey = playing && view.phase === "pick" ? `${view.throwNo}-${view.beat}` : null;
@@ -83,9 +85,9 @@ export function RpsSeat({
       data-testid={`rps-seat-${seat}`}
       data-phase={view.phase}
     >
-      <p class="rps-status" data-testid={`rps-status-${seat}`}>
-        {statusText(view, playing, isBot)}
-      </p>
+      <TurnPrompt class="duo-hud--inline rps-status" data-testid={`rps-status-${seat}`}>
+        {statusText(view, playing, isBot, mode)}
+      </TurnPrompt>
       <div class="rps-stage">
         {revealed ? (
           <div

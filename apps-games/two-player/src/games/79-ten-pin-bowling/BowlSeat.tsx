@@ -7,6 +7,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { opponentName, sideName, sidePossessive } from "../../shell/seats";
 import {
   boxOf,
   FOUL_Y,
@@ -121,10 +122,11 @@ export function BowlSeat({
   }, [view.last]);
 
   const rival = seat === "p1" ? "p2" : "p1";
-  const rivalLabel = mode === "bot" && !isBot ? "Bot" : "Rival";
+  const rivalLabel = opponentName(mode, seat);
+  const ownLabel = sideName(mode, seat);
   const mineRolling = view.turnSeat === seat;
   const aiming = view.stage === "aim";
-  const status = statusText(view, playing, isBot, tooSlow);
+  const status = statusText(view, playing, isBot, tooSlow, mode);
   const result = view.winner === null ? "none" : view.winner === view.you ? "won" : "lost";
   const ball = mineRolling && view.stage === "roll" ? view.ball : null;
   const rivalBall = !mineRolling && view.stage === "roll" ? view.ball : null;
@@ -148,7 +150,7 @@ export function BowlSeat({
         viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Bowling lane: you ${view.totals[view.you]} pins`}
+        aria-label={`Bowling lane: ${view.totals[view.you]} pins`}
       >
         <rect width={VIEW_W} height={VIEW_H} class="bw-backdrop" />
         <Lane
@@ -167,7 +169,7 @@ export function BowlSeat({
           detail
         />
         <text x={MINI_CX} y="50" text-anchor="middle" class="bw-label" data-testid="mini-label">
-          {rivalLabel} lane
+          {sidePossessive(mode, rival)} lane
         </text>
         <Lane
           seat={rival}
@@ -205,8 +207,8 @@ export function BowlSeat({
             />
           </g>
         ) : null}
-        <Totals view={view} rivalLabel={rivalLabel} />
-        <Strip view={view} rivalLabel={rivalLabel} />
+        <Totals view={view} ownLabel={ownLabel} rivalLabel={rivalLabel} />
+        <Strip view={view} ownLabel={ownLabel} rivalLabel={rivalLabel} />
         <Header view={view} status={status} />
       </svg>
     </div>

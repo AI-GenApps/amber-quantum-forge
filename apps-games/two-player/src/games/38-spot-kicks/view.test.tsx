@@ -88,7 +88,7 @@ const role = (seat: Seat): string | undefined => q(`spot-${seat}`)?.dataset.role
 const kicker = (): Seat => (role("p1") === "kicker" ? "p1" : "p2");
 const keeper = (): Seat => (kicker() === "p1" ? "p2" : "p1");
 const goals = (seat: Seat): number =>
-  Number(q(`spot-score-${seat}`)?.textContent?.split("/")[0] ?? Number.NaN);
+  Number(q(`spot-score-${seat}`)?.querySelector(".duo-hud__value")?.textContent ?? Number.NaN);
 /** The mirror of a zone, as the keeper sees the kicker's goal. */
 const mirror = (zone: Zone): Zone => (zone === "L" ? "R" : zone === "R" ? "L" : "C");
 
@@ -132,7 +132,7 @@ describe("Spot Kicks view: vs Friend", () => {
     expect(new Set([role("p1"), role("p2")])).toEqual(new Set(["kicker", "keeper"]));
     for (const seat of ["p1", "p2"] as const) {
       expect(all(`[data-testid='spot-${seat}'] [data-testid^='goal-zone-']`)).toHaveLength(3);
-      expect(q(`spot-score-${seat}`)?.textContent).toBe("0/5");
+      expect(q(`spot-score-${seat}`)?.querySelector(".duo-hud__value")?.textContent).toBe("0");
       expect(q(`timer-${seat}`)).not.toBeNull();
     }
     expect(q(`spot-label-${kicker()}`)?.textContent).toBe("Swipe to shoot");
@@ -151,7 +151,7 @@ describe("Spot Kicks view: vs Friend", () => {
     ).toBe("locked");
     const other = keeper();
     expect(q(`spot-${other}`)?.dataset.rivalLocked).toBe("true");
-    expect(q(`spot-status-${other}`)?.textContent).toBe("Rival has locked a pick");
+    expect(q(`spot-status-${other}`)?.textContent).toBe("Red has locked a pick");
     expect(q(`spot-${other}`)?.dataset.locked).toBe("none");
     for (const zone of all(`[data-testid='spot-${other}'] [data-testid^='goal-zone-']`)) {
       expect(zone.getAttribute("data-lit")).toBe("off");
@@ -179,7 +179,7 @@ describe("Spot Kicks view: vs Friend", () => {
     expect(q(`keeper-${g}`)?.dataset.dive).toBe("L");
     expect(goals(k)).toBe(1);
     expect(goals(g)).toBe(0);
-    expect(q(`spot-rival-${g}`)?.textContent).toBe("1");
+    expect(q(`spot-rival-${g}`)?.querySelector(".duo-hud__value")?.textContent).toBe("1");
     expect(q("spot-burst")).not.toBeNull();
     expect(q(`spot-label-${k}`)?.textContent).toBe("GOAL!");
     expect(app?.audioPlayed).toContain("score");

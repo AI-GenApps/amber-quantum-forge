@@ -285,11 +285,11 @@ describe("rag kick view: a goal on its own", () => {
   it("shows confetti at the end that was scored on, and the words for the seat", () => {
     const mine = mount({ ...base(), result: "p1" });
     expect(mine.querySelector("[data-testid='rag-confetti-p1']")).not.toBeNull();
-    expect(mine.querySelector("[data-testid='rag-status-p1']")?.textContent).toBe("Goal!");
+    expect(mine.querySelector("[data-testid='rag-status-p1']")?.textContent).toBe("Goal for Red");
     expect(mine.querySelector(".rag-confetti--pop")).not.toBeNull();
     const theirs = mount({ ...base(), result: "p2" }, true);
     expect(theirs.querySelector("[data-testid='rag-status-p1']")?.textContent).toBe(
-      "Goal for the rival",
+      "Goal for Blue",
     );
     expect(theirs.querySelector(".rag-confetti--pop")).toBeNull();
     expect(

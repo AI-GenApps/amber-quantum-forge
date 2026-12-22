@@ -1,7 +1,7 @@
 import type { Point, Seat, Size } from "@web-games/two-player-core";
 import type { Coord } from "@web-games/two-player-core/kits/grid";
 
-const HEAD = 28;
+const HEAD = 32;
 const GAP = 6;
 const EDGE = 16;
 const SIDE_PAD = 8;

@@ -174,7 +174,7 @@ describe("Bow Rush view: vs Bot", () => {
     const harness = await play("bot", 3);
     expect(q("zone-p2")?.dataset.disabled).toBe("true");
     expect(q("status-p2")?.textContent).toBe("Bot shoots here");
-    expect(q("hud-p1")?.textContent).toContain("Bot");
+    expect(q("bow-rush-p1")?.textContent).toContain("Bot");
     let arrows = 0;
     for (let i = 0; i < 12; i += 1) {
       for (let j = 0; j < 100; j += 1) {

@@ -7,7 +7,8 @@ import {
 } from "@web-games/two-player-core/games/7-tri-match";
 import { useEffect, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
-import { sideName } from "../../shell/SeatOverlay";
+import { TurnPrompt } from "../../layout";
+import { opponentName, sideName, sideSays } from "../../shell/seats";
 import { tableLayout } from "./layout";
 import { StripeDefs } from "./shapes";
 import { TriCard } from "./TriCard";
@@ -27,7 +28,7 @@ const statusText = (
 ): string => {
   if (view.winner !== null) {
     if (view.winner === "draw") return "Level on points";
-    return view.winner === seat ? "You win the race" : `${sideName(mode, view.winner)} wins`;
+    return `${sideSays(mode, view.winner, "win", "wins")} the race`;
   }
   if (phase !== "playing") return "Get ready";
   const claim = view.claim;
@@ -36,14 +37,16 @@ const statusText = (
     return `${sideName(mode, claim.seat)} claimed`;
   }
   if (flash !== null) {
-    const who = flash.seat === seat ? "You" : sideName(mode, flash.seat);
+    const who = sideName(mode, flash.seat);
     return flash.ok ? `${who} found a trio, +1` : `${who} missed, -1`;
   }
   return view.cooldown > 0 ? "Not a trio, wait" : "Press Claim first";
 };
 
-const claimLabel = (view: TriView, seat: Seat): string => {
-  if (view.claim !== null) return view.claim.seat === seat ? "Pick 3" : "Their claim";
+const claimLabel = (view: TriView, seat: Seat, mode: SeatProps["mode"]): string => {
+  if (view.claim !== null) {
+    return view.claim.seat === seat ? "Pick 3" : `${opponentName(mode, seat)}'s claim`;
+  }
   return view.cooldown > 0 ? "Wait" : "Claim";
 };
 
@@ -103,18 +106,24 @@ export function TriSeat({
     >
       <StripeDefs scope={seat} />
       <div class="tm-head">
-        <b class="tm-score" data-testid={`tm-score-${seat}`} data-mine={mine} data-rival={theirs}>
+        <b
+          class="tm-score duo-hud duo-hud--score duo-hud--inline"
+          data-testid={`tm-score-${seat}`}
+          data-mine={mine}
+          data-rival={theirs}
+        >
+          <span class="duo-hud__label">Points</span>
           <span class="tm-score__mine">{mine}</span>
           <span class="tm-score__dash"> : </span>
           <span class="tm-score__rival">{theirs}</span>
+          <span class="tm-goal duo-hud__label">to {POINTS_TO_WIN}</span>
         </b>
-        <p
-          class={`tm-status${flash ? (flash.ok ? " tm-status--ok" : " tm-status--bad") : ""}`}
+        <TurnPrompt
+          class={`duo-hud--inline tm-status${flash ? (flash.ok ? " tm-status--ok" : " tm-status--bad") : ""}`}
           data-testid={`tm-status-${seat}`}
         >
           {statusText(view, seat, phase, mode, flash)}
-        </p>
-        <span class="tm-goal">first to {POINTS_TO_WIN}</span>
+        </TurnPrompt>
       </div>
       <div
         class="tm-table"
@@ -162,7 +171,7 @@ export function TriSeat({
           data-left={claim?.left ?? 0}
           style={{ clipPath: `inset(0 ${Math.round((1 - share) * 100)}% 0 0)` }}
         />
-        <span class="tm-claim__label">{claimLabel(view, seat)}</span>
+        <span class="tm-claim__label">{claimLabel(view, seat, mode)}</span>
       </button>
     </div>
   );

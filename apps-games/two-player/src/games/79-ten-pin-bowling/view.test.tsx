@@ -193,7 +193,9 @@ describe("Ten Pin Bowling view: vs Friend", () => {
       expect(inSeat(seat, `strip-${seat}`)).not.toBeNull();
       expect(inSeat(seat, "frame-label")?.textContent).toBe("Frame 1 of 4  Roll 1");
       expect(inSeat(seat, `frame-${seat}-3`)).not.toBeNull();
-      expect(inSeat(seat, "mini-label")?.textContent).toBe("Rival lane");
+      expect(inSeat(seat, "mini-label")?.textContent).toBe(
+        `${seat === "p1" ? "Blue" : "Red"}'s lane`,
+      );
     }
     const first = roller() ?? "p1";
     const waiting = other(first);
@@ -202,7 +204,9 @@ describe("Ten Pin Bowling view: vs Friend", () => {
     expect(inSeat(first, `lane-${first}`)?.querySelector(".bw-ball--lit")).not.toBeNull();
     expect(inSeat(waiting, `lane-${waiting}`)?.querySelector(".bw-ball--lit")).toBeNull();
     expect(inSeat(first, `status-${first}`)?.textContent).toBe("Press, then swipe up");
-    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe("Rival is aiming");
+    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe(
+      `${waiting === "p1" ? "Blue" : "Red"} is aiming`,
+    );
     expect(inSeat(first, "clock")).not.toBeNull();
   });
 
@@ -225,7 +229,9 @@ describe("Ten Pin Bowling view: vs Friend", () => {
     // the other seat watches the roll on the small lane
     const rest = other(first);
     expect(inSeat(rest, `lane-${first}`)?.querySelector("[data-testid='ball']")).not.toBeNull();
-    expect(inSeat(rest, `status-${rest}`)?.textContent).toBe("Rival is rolling");
+    expect(inSeat(rest, `status-${rest}`)?.textContent).toBe(
+      `${rest === "p1" ? "Blue" : "Red"} is rolling`,
+    );
     expect(inSeat(first, `status-${first}`)?.textContent).toBe("Rolling");
     expect(roller()).toBeNull();
   });
@@ -312,7 +318,7 @@ describe("Ten Pin Bowling view: vs Bot", () => {
   ] as const)("seat 2 is the bot at level %i and rolls by itself", async (level) => {
     const harness = await play("bot", level);
     expect(q("zone-p2")?.dataset.disabled).toBe("true");
-    expect(inSeat("p1", "mini-label")?.textContent).toBe("Bot lane");
+    expect(inSeat("p1", "mini-label")?.textContent).toBe("Bot's lane");
     let botRolled = false;
     for (let i = 0; i < 160 && !botRolled; i += 1) {
       if (roller() === "p1") swipeUp("p1", 195, 120, i + 1);
@@ -467,11 +473,11 @@ describe("Ten Pin Bowling view: the seat view on its own", () => {
     expect(statusText(view, false, false, false)).toBe("Get ready");
     expect(statusText(view, true, true, false)).toBe("Bot is aiming");
     expect(statusText({ ...view, winner: "draw" }, true, false, false)).toBe("A draw");
-    expect(statusText({ ...view, winner: "p2" }, true, false, false)).toBe("Rival wins");
+    expect(statusText({ ...view, winner: "p2" }, true, false, false)).toBe("Blue wins");
     expect(statusText({ ...view, yourTurn: false }, true, true, false)).toBe("Wait for the player");
     const rivalLast = { seat: "p2" as const, pins: 7, strike: false, spare: false, gutter: false };
     expect(
       statusText({ ...view, stage: "beat", yourTurn: false, last: rivalLast }, true, false, false),
-    ).toBe("Rival: 7 pins");
+    ).toBe("Blue: 7 pins");
   });
 });

@@ -19,6 +19,8 @@ export interface PlayProps {
   feel: SeatProps["feel"];
   cardW: number;
   cardH: number;
+  /** A short half: the buttons sit beside the grid. */
+  short: boolean;
   /** Returns true when a second finger made the tap, which is dropped. */
   ignore(): boolean;
   rivalName: string;
@@ -53,6 +55,7 @@ export function Play({
   feel,
   cardW,
   cardH,
+  short,
   ignore,
   rivalName,
 }: PlayProps) {
@@ -88,14 +91,14 @@ export function Play({
 
   return (
     <div
-      class="mf-play"
+      class={`mf-play${short ? " mf-play--short" : ""}`}
       data-testid={`mf-play-${seat}`}
       data-phase={view.phase}
       data-mine={mine ? "true" : "false"}
     >
       <div class="mf-head">
         <div class="mf-head__text">
-          <p class="mf-status" data-testid={`mf-status-${seat}`}>
+          <p class="mf-status duo-hud duo-hud--inline" data-testid={`mf-status-${seat}`}>
             {status}
           </p>
           <p class="mf-detail" data-testid={`mf-detail-${seat}`}>
@@ -110,7 +113,7 @@ export function Play({
               size={30}
               title="Your secret face"
             />
-            <span>Yours</span>
+            <span>Secret</span>
           </div>
         ) : null}
       </div>

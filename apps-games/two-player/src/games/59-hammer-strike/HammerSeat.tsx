@@ -7,6 +7,8 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore, TurnPrompt } from "../../layout";
+import { opponentName, sidePossessive } from "../../shell/seats";
 import {
   fitStage,
   footLabel,
@@ -20,13 +22,16 @@ import {
 import { Bell, Mallet, Needle, PivotBox, Scale } from "./HammerArt";
 import "./hammerStrike.css";
 
+/** Height kept under the stage for the hint. */
+const HINT_ROOM = 36;
+
 /**
  * One seat of Hammer Strike: its own strength scale upright, a needle that sweeps, a mallet and the
  * score. The whole half is the tap pad, so the turned top seat needs no coordinate mapping. A
  * second finger is harmless: the core allows one strike per seat per swing.
  */
 export function HammerSeat(props: SeatProps<HammerView, HammerAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
 
   const sink = useMemo<GestureSink | null>(
@@ -43,7 +48,8 @@ export function HammerSeat(props: SeatProps<HammerView, HammerAction>) {
   );
   useSeatSink(sink);
 
-  const frame = fitStage(size);
+  // The stage stops above the hint.
+  const frame = fitStage({ width: size.width, height: size.height - HINT_ROOM });
   // The strike shows up in the view as a hit score: that is when the thud, buzz and sparks fire,
   // for a tap and for the automatic strike after 4 s alike.
   useEffect(() => {
@@ -78,7 +84,7 @@ export function HammerSeat(props: SeatProps<HammerView, HammerAction>) {
       <svg
         class="ham__stage"
         width={size.width}
-        height={size.height}
+        height={size.height - HINT_ROOM}
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
@@ -89,33 +95,6 @@ export function HammerSeat(props: SeatProps<HammerView, HammerAction>) {
         <Needle angle={view.angle} struck={view.struck} hit={view.ownHit} />
         <PivotBox dim={view.struck || isBot} />
         <Mallet seat={seat} angle={malletAngle(since, reducedMotion)} />
-        <text class="ham-cap-label" x="22" y="26">
-          YOU
-        </text>
-        <text class="ham-total ham-total--own" x="22" y="64" data-testid={`hammer-total-${seat}`}>
-          {view.totals[seat]}
-        </text>
-        <text class="ham-cap-label" x={STAGE.width - 22} y="26" text-anchor="end">
-          RIVAL
-        </text>
-        <text
-          class="ham-total ham-total--rival"
-          x={STAGE.width - 22}
-          y="64"
-          text-anchor="end"
-          data-testid={`hammer-rival-total-${seat}`}
-        >
-          {view.totals[rival]}
-        </text>
-        <text
-          class="ham-swing"
-          x={STAGE.width / 2}
-          y="34"
-          text-anchor="middle"
-          data-testid={`hammer-swing-${seat}`}
-        >
-          {swingLabel(view)}
-        </text>
         {bell ? (
           <text class="ham-bell-call" x={STAGE.width / 2} y="66" text-anchor="middle">
             BELL!
@@ -124,7 +103,7 @@ export function HammerSeat(props: SeatProps<HammerView, HammerAction>) {
         {view.ownHit !== null ? (
           <>
             <text class="ham-cap-label" x="22" y="98">
-              YOUR HIT
+              {`${sidePossessive(mode, seat).toUpperCase()} HIT`}
             </text>
             <text class="ham-hit ham-hit--own" x="22" y="132" data-testid={`hammer-hit-${seat}`}>
               {view.ownHit}
@@ -134,7 +113,7 @@ export function HammerSeat(props: SeatProps<HammerView, HammerAction>) {
         {view.rivalHit !== null ? (
           <>
             <text class="ham-cap-label" x={STAGE.width - 22} y="98" text-anchor="end">
-              THEIR HIT
+              {`${sidePossessive(mode, rival).toUpperCase()} HIT`}
             </text>
             <text
               class="ham-hit ham-hit--rival"
@@ -148,10 +127,18 @@ export function HammerSeat(props: SeatProps<HammerView, HammerAction>) {
           </>
         ) : null}
         <circle class="ham-grip" cx={MALLET_PIVOT.x} cy={MALLET_PIVOT.y} r="6" />
-        <text class="ham-foot" x="22" y={STAGE.height - 8} data-testid={`hammer-label-${seat}`}>
-          {footLabel(view, phase === "countdown", isBot)}
-        </text>
       </svg>
+      <GameScore label="Total" value={view.totals[seat]} data-testid={`hammer-total-${seat}`} />
+      <GameScore
+        label={opponentName(mode, seat)}
+        value={view.totals[rival]}
+        corner="right"
+        data-testid={`hammer-rival-total-${seat}`}
+      />
+      <TurnPrompt data-testid={`hammer-swing-${seat}`}>{swingLabel(view)}</TurnPrompt>
+      <GameHint class="ham-foot" data-testid={`hammer-label-${seat}`}>
+        {footLabel(view, phase === "countdown", isBot)}
+      </GameHint>
     </div>
   );
 }

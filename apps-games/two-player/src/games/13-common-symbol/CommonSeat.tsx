@@ -9,6 +9,8 @@ import {
 import { otherSeat } from "@web-games/two-player-core/match";
 import { useEffect, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { TurnPrompt } from "../../layout";
+import { sideName, sideSays } from "../../shell/seats";
 import { SymbolArt, symbolName } from "./symbols";
 import { useFinger } from "./useFinger";
 import "./commonSymbol.css";
@@ -22,13 +24,20 @@ const cardDiameter = (width: number, height: number): number =>
   Math.round(Math.max(CARD_MIN, Math.min(CARD_MAX, width - 24, height - HEADER - 10)));
 
 /** The line above a seat's card. */
-const statusText = (view: SymbolView, seat: SymbolView["you"], isBot: boolean): string => {
+const statusText = (
+  view: SymbolView,
+  seat: SymbolView["you"],
+  isBot: boolean,
+  mode: SeatProps["mode"],
+): string => {
   const rival = otherSeat(seat);
-  if (view.scores[seat] >= POINTS_TO_WIN) return "You win";
-  if (view.scores[rival] >= POINTS_TO_WIN) return isBot ? "Bot wins" : "Rival wins";
+  if (view.scores[seat] >= POINTS_TO_WIN) return sideSays(mode, seat, "win", "wins");
+  if (view.scores[rival] >= POINTS_TO_WIN) return sideSays(mode, rival, "win", "wins");
   if (view.phase === "result") {
-    if (view.dealWinner === seat) return "You found it!";
-    if (view.dealWinner === rival) return isBot ? "Bot found it" : "Rival found it";
+    if (view.dealWinner !== null) {
+      const who = sideName(mode, view.dealWinner);
+      return `${who} found it${who === "You" ? "!" : ""}`;
+    }
     return "Nobody found it";
   }
   if (view.locked[seat] > 0) return "Locked out";
@@ -45,6 +54,7 @@ export function CommonSeat({
   size,
   feel,
   reducedMotion,
+  mode,
 }: SeatProps<SymbolView, TapAction>) {
   const rival = otherSeat(seat);
   const press = useFinger();
@@ -81,10 +91,11 @@ export function CommonSeat({
       data-locked={locked ? "true" : "false"}
     >
       <header class="cs-top" style={{ height: `${HEADER}px` }}>
-        <p class="cs-status" data-testid={`cs-status-${seat}`}>
-          {statusText(view, seat, isBot)}
-        </p>
-        <p class="cs-score">
+        <TurnPrompt class="duo-hud--inline cs-status" data-testid={`cs-status-${seat}`}>
+          {statusText(view, seat, isBot, mode)}
+        </TurnPrompt>
+        <p class="cs-score duo-hud duo-hud--score duo-hud--inline">
+          <span class="duo-hud__label">Points</span>
           <span class="cs-score__own" data-testid={`cs-score-${seat}`}>
             {view.scores[seat]}
           </span>

@@ -3,6 +3,8 @@ import type { SumoAction, SumoView } from "@web-games/two-player-core/games/72-s
 import { useMemo } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { BODY, labelFor, powerShare, RING, SCENE, TAP_DISC, wrestlerY } from "./ring";
 import "./sumoTap.css";
 import { ShovePuff, Wrestler } from "./Wrestler";
@@ -41,7 +43,7 @@ function PowerBar({
 
 /** One seat of Sumo Tap: the ring from this seat's side, a big tap pad and a pulsing tap target. */
 export function SumoSeat(props: SeatProps<SumoView, SumoAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
 
   const sink = useMemo<GestureSink | null>(
@@ -148,15 +150,16 @@ export function SumoSeat(props: SeatProps<SumoView, SumoAction>) {
           </text>
         </g>
       </svg>
-      <p class="sm__count" data-testid={`sumo-taps-${seat}`} style={{ color: SEAT_COLOUR[seat] }}>
-        {mine}
-      </p>
-      <p class="sm__rival" data-testid={`sumo-rival-${seat}`}>
-        {view.taps[rival]}
-      </p>
-      <p class={`sm__label sm__label--${label.tone}`} data-testid={`sumo-label-${seat}`}>
+      <GameScore label="Taps" value={mine} data-testid={`sumo-taps-${seat}`} />
+      <GameScore
+        label={`${opponentName(mode, seat)} taps`}
+        value={view.taps[rival]}
+        corner="right"
+        data-testid={`sumo-rival-${seat}`}
+      />
+      <GameHint class={`sm__label sm__label--${label.tone}`} data-testid={`sumo-label-${seat}`}>
         {label.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

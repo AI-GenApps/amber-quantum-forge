@@ -1,4 +1,4 @@
-import type { Size } from "@web-games/two-player-core";
+import type { MatchMode, Size } from "@web-games/two-player-core";
 import {
   BASE_SPIKE,
   SKY_HEIGHT,
@@ -7,6 +7,8 @@ import {
   type WaveSide,
   waveDepth,
 } from "@web-games/two-player-core/games/82-spike-flap";
+
+import { sideSays } from "../../shell/seats";
 
 /** Steps a wave telegraphs before its spikes move: read off the core's own depth curve, not copied. */
 export const TELEGRAPH_TICKS: number = (() => {
@@ -89,12 +91,17 @@ export const skyState = (view: SpikeView): SkyState => {
 };
 
 /** Words under the score: what this seat is doing right now. */
-export const skyLabel = (view: SpikeView, countdown: boolean, isBot: boolean): string => {
+export const skyLabel = (
+  view: SpikeView,
+  countdown: boolean,
+  isBot: boolean,
+  mode: MatchMode = "friend",
+): string => {
   const state = skyState(view);
-  if (state === "won") return "You outlast them";
+  if (state === "won") return `${sideSays(mode, view.you, "outlast", "outlasts")} them`;
   if (state === "lost") return "Out of the sky";
   if (state === "draw") return "Both out";
-  if (!view.alive) return "You are out";
+  if (!view.alive) return `${sideSays(mode, view.you, "are", "is")} out`;
   if (isBot) return "Bot flies here";
   return countdown ? "Tap to flap" : "Tap anywhere";
 };

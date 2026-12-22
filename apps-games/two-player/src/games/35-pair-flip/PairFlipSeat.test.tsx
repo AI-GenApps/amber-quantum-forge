@@ -125,7 +125,7 @@ describe("Pair Flip view, vs Friend", () => {
     expect(state("p1", pairA)).toBe("claimed");
     expect(state("p2", pairB)).toBe("claimed");
     expect(turnOf(first)).toBe("yours");
-    expect(q(`pf-pairs-${first}`)?.textContent).toBe("1 pairs");
+    expect(q(`pf-pairs-${first}`)?.textContent).toBe("Pairs1");
     expect(button(first, pairA).disabled).toBe(true);
   });
 });

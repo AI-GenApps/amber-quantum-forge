@@ -119,7 +119,7 @@ export interface HealthBarProps {
   testId: string;
 }
 
-const BAR = { own: { x: 8, width: 33 }, rival: { x: 59, width: 33 } } as const;
+const BAR = { own: { x: 8, width: 25 }, rival: { x: 67, width: 25 } } as const;
 
 /** A rounded capsule that drains toward its face badge. */
 export function HealthBar({ health, side, testId }: HealthBarProps) {

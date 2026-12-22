@@ -20,7 +20,18 @@ import {
 } from "./frame";
 
 const THICK = 13;
+/** The wrestlers are drawn this much larger than their base art; positions are unchanged. */
+const BUILD = 1.25;
 const TILES = Array.from({ length: 11 }, (_, i) => (i + 1) * 10);
+/** The crowd: rows of small heads on three tiers, the far rows smaller and dimmer. */
+const CROWD = [0, 1, 2].flatMap((row) =>
+  Array.from({ length: 13 - row }, (_, i) => ({
+    x: -4 + row * 5 + i * 11,
+    y: -76 + row * 10,
+    tone: (i * 3 + row) % 5,
+  })),
+);
+const CROWD_TONES = ["#8a6fb0", "#5f8fb8", "#b56f7d", "#6d9a82", "#b79a62"];
 const STREAKS = [-52, -40, -61, -33, -47, -26].map((y, i) => ({
   y,
   x: i * 23,
@@ -45,6 +56,37 @@ export function Stage({ frame, mat }: { frame: Frame; mat: FlipView["mat"] }) {
         height={frame.high + 2}
         class="fw-wall"
       />
+      <g>
+        <path d="M14 -110 L-8 2 L58 2 Z" class="fw-spot" />
+        <path d="M106 -110 L62 2 L128 2 Z" class="fw-spot" />
+        {CROWD.map((head) => (
+          <g key={`${head.x}-${head.y}`} transform={`translate(${head.x} ${head.y})`}>
+            <path d="M-4.6 9 Q-4.6 3 0 3 Q4.6 3 4.6 9 Z" fill={CROWD_TONES[head.tone]} />
+            <circle r="3" fill="#d9b48f" />
+            <path d="M-3 -0.4 A3 3 0 0 1 3 -0.4 Z" fill="#3a2a52" />
+          </g>
+        ))}
+        {[-47, -37, -27].map((y) => (
+          <rect
+            key={y}
+            x={-SIDE}
+            y={y - 20}
+            width={MAT_W + SIDE * 2}
+            height="1.6"
+            class="fw-tier"
+          />
+        ))}
+        <path d="M-10 -88 Q60 -70 130 -88" class="fw-string" />
+        {[6, 26, 46, 74, 94, 114].map((x, i) => (
+          <circle
+            key={x}
+            cx={x}
+            cy={-81 + Math.abs(x - 60) * -0.11 + 2}
+            r="2.2"
+            class={i % 2 ? "fw-lamp fw-lamp--b" : "fw-lamp"}
+          />
+        ))}
+      </g>
       <rect x={-SIDE - 1} y="4" width={MAT_W + SIDE * 2 + 2} height={bottom - 3} class="fw-abyss" />
       {[18, 34, 50].map((dy) => (
         <line
@@ -92,6 +134,14 @@ export function Stage({ frame, mat }: { frame: Frame; mat: FlipView["mat"] }) {
         height="60"
         class="fw-pillar"
       />
+      <rect
+        x={left}
+        y={THICK - 4}
+        width={Math.max(0, right - left)}
+        height="4"
+        class="fw-mat__skirt"
+      />
+      <ellipse cx={(left + right) / 2} cy="1.6" rx="13" ry="1.5" class="fw-mat__ring" />
       <rect x={left} y="-1.4" width="5" height="1.4" class="fw-edge" />
       <rect x={right - 5} y="-1.4" width="5" height="1.4" class="fw-edge" />
     </g>
@@ -178,11 +228,11 @@ export function Figure({
       <ellipse cx="0" cy={lift + 0.4} rx="9" ry="1.8" class="fw-shadow" />
       {landed !== null && motion ? <Puff age={landed} /> : null}
       {tooTilted(w.lean) && w.down === null ? (
-        <text x="0" y="-45" text-anchor="middle" class="fw-warn" data-testid={`${testId}-warn`}>
+        <text x="0" y="-54" text-anchor="middle" class="fw-warn" data-testid={`${testId}-warn`}>
           !
         </text>
       ) : null}
-      <g transform={`scale(${facing} 1) rotate(${pose.toFixed(2)})`}>
+      <g transform={`scale(${facing * BUILD} ${BUILD}) rotate(${pose.toFixed(2)})`}>
         <g transform={tumble ? `rotate(${tumble.toFixed(1)} 0 -15)` : undefined}>
           <line x1="-2.2" y1="0" x2="-1.6" y2="-10" class="fw-limb" style={{ stroke: dark }} />
           <line x1="2.4" y1="0" x2="1.8" y2="-10" class="fw-limb" style={{ stroke: dark }} />
@@ -194,6 +244,9 @@ export function Figure({
             class="fw-limb fw-limb--arm"
             style={{ stroke: colour }}
           />
+          <ellipse cx="-2.8" cy="-0.6" rx="3.4" ry="1.9" class="fw-boot" />
+          <ellipse cx="3.4" cy="-0.6" rx="3.4" ry="1.9" class="fw-boot" />
+          <circle cx="-7.8" cy="-13.6" r="2.3" class="fw-hand" />
           <rect
             x="-5.4"
             y="-26"
@@ -221,9 +274,15 @@ export function Figure({
             class="fw-limb fw-limb--arm"
             style={{ stroke: colour }}
           />
+          <rect x="-5.4" y="-15.6" width="10.8" height="2" class="fw-belt" />
+          <circle cx="1.4" cy="-19.8" r="2.1" class="fw-badge" />
+          <circle cx="10.4" cy="-18.3" r="2.5" class="fw-hand" />
           <circle cx="1" cy="-31" r="5.4" class="fw-head" />
           <path d="M-4.4 -32.6 A5.4 5.4 0 0 1 6.4 -32.6 Z" class="fw-band" style={{ fill: dark }} />
           <circle cx="3.4" cy="-30.6" r="0.9" class="fw-eye" />
+          <path d="M2 -33 L5.4 -32.2" class="fw-brow" />
+          <path d="M2.6 -27.8 Q4.2 -27 5.4 -28.2" class="fw-brow" />
+          <circle cx="-1.8" cy="-30.4" r="1.7" class="fw-guard" style={{ fill: colour }} />
         </g>
       </g>
     </g>

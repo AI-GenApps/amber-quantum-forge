@@ -50,12 +50,13 @@ export const labelFor = (
   view: Pick<HoopView, "winner" | "you">,
   phase: MatchPhase,
   isBot: boolean,
+  rival = "Blue",
 ): Label => {
   if (view.winner === "draw") return { text: "Dead heat", tone: "plain" };
   if (view.winner !== null) {
     return view.winner === view.you
       ? { text: `First to ${BASKETS_TO_WIN}!`, tone: "won" }
-      : { text: "Rival got there first", tone: "lost" };
+      : { text: `${rival} got there first`, tone: "lost" };
   }
   if (isBot) return { text: "Bot flaps here", tone: "plain" };
   if (phase === "countdown") return { text: "Get ready", tone: "plain" };

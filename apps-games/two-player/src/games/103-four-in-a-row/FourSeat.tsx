@@ -4,7 +4,8 @@ import { cellAt } from "@web-games/two-player-core/kits/grid";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/SeatOverlay";
+import { TurnPrompt } from "../../layout";
+import { seatName, sideSays, turnText } from "../../shell/seats";
 import { FourBoard } from "./FourBoard";
 import { cellCentre, columnAt, fourLayout } from "./layout";
 import "./fourInARow.css";
@@ -13,10 +14,14 @@ const statusText = (props: SeatProps<FourView, FourAction>, mine: boolean): stri
   const { view, phase, isBot, mode, seat } = props;
   if (phase === "countdown") return "Get ready";
   if (view.winner === "draw") return "Board full";
-  if (view.winner !== null) return view.winner === seat ? "Four in a row!" : "Round over";
+  if (view.winner !== null) {
+    return view.winner === seat
+      ? "Four in a row!"
+      : `${sideSays(mode, view.winner, "win", "wins")}`;
+  }
   if (isBot) return mine ? "Thinking..." : "Waiting";
-  if (mine) return "Your move";
-  return mode === "bot" ? "Bot's turn" : "Their turn";
+  if (mine) return "Slide, lift to drop";
+  return turnText(mode, seat, view.turn);
 };
 
 /** One seat of Four in a Row: the whole grid upright, with the press, slide and release drop. */
@@ -74,7 +79,6 @@ export function FourSeat(props: SeatProps<FourView, FourAction>) {
     feel.emit("tap", { seat: mover, x: at.x, y: at.y });
   }, [seat, view, layout, feel]);
 
-  const label = sideName(mode, seat);
   return (
     <div
       class={`fiar fiar--${seat}${enabled || phase !== "playing" ? "" : " fiar--waiting"}`}
@@ -83,20 +87,21 @@ export function FourSeat(props: SeatProps<FourView, FourAction>) {
       data-moves={view.moves}
       data-enabled={enabled ? "true" : "false"}
     >
-      <p
+      <TurnPrompt
         class="fiar__status"
         data-testid={`fiar-status-${seat}`}
-        style={{ top: `${layout.statusTop}px`, height: "26px" }}
+        style={{ top: `${layout.statusTop}px` }}
       >
         <span class="fiar__chip" aria-hidden="true" />
-        <span class="fiar__name">{label}</span>
+        {mode === "friend" ? <span class="fiar__name">{seatName(seat)}</span> : null}
         <span class="fiar__say">{statusText(props, mine)}</span>
-      </p>
+      </TurnPrompt>
       <FourBoard
         view={view}
         layout={layout}
         seat={seat}
         ghost={ghost}
+        arrows={enabled && ghost === null}
         animate={!reducedMotion}
         testId={`fiar-board-${seat}`}
       />

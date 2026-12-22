@@ -165,7 +165,7 @@ describe("hot potato view: vs Friend", () => {
     tap("p1");
     await settle();
     expect(q("hp-p1")?.dataset.throws).toBe("1");
-    expect(q("hp-rival-p2")?.textContent).toBe("1");
+    expect(q("hp-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
     expect(q("hp-label-p2")?.textContent).toBe("Catch it!");
     expect(q("hp-label-p1")?.textContent).toBe("In the air");
     app?.frames(32);

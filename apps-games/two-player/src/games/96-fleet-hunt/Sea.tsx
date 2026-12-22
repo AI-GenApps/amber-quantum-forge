@@ -114,7 +114,7 @@ export function Sea({
       height={size}
       viewBox={`0 0 ${size} ${size}`}
       role="img"
-      aria-label={kind === "target" ? "Rival waters" : "My fleet"}
+      aria-label={kind === "target" ? "Enemy waters" : "My fleet"}
       data-testid={testId}
     >
       <rect class="fh-sea__water" width={size} height={size} rx={Math.max(4, cell * 0.2)} />

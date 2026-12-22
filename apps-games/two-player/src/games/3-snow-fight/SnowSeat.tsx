@@ -2,6 +2,8 @@ import type { SnowAction, SnowView } from "@web-games/two-player-core/games/3-sn
 import { OWN_X } from "@web-games/two-player-core/games/3-snow-fight";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { Backdrop, Flurry, HealthBar, LandingMark, PullRing, Snow, Thrower } from "./SnowArt";
 import {
   ARENA_Y,
@@ -30,7 +32,7 @@ export function SnowSeat(props: SeatProps<SnowView, SnowAction>) {
   const playing = phase === "playing";
   const aiming = playing && view.yourTurn && view.stage === "aim";
   const live = aiming && !isBot;
-  const rivalName = mode === "bot" && seat === "p1" ? "Bot" : "Rival";
+  const rivalName = opponentName(mode, seat);
 
   const fit = fitStage(size);
   const sink = usePullGesture({ live, isBot, fit, height: size.height, submit });
@@ -68,7 +70,7 @@ export function SnowSeat(props: SeatProps<SnowView, SnowAction>) {
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Snow arena, you have ${view.health[seat]} health and the rival has ${view.health[rivalSeat]}`}
+        aria-label={`Snow arena, ${view.health[seat]} health here and ${view.health[rivalSeat]} for ${rivalName}`}
       >
         <Backdrop id={seat} still={reducedMotion} />
         <Snow view={view} />
@@ -188,10 +190,10 @@ export function SnowSeat(props: SeatProps<SnowView, SnowAction>) {
             />
           </g>
         ) : null}
-        <text class="sf-foot" x="50" y="90" text-anchor="middle" data-testid={`snow-label-${seat}`}>
-          {statusText(view, playing, isBot, rivalName)}
-        </text>
       </svg>
+      <GameHint data-testid={`snow-label-${seat}`}>
+        {statusText(view, playing, isBot, rivalName)}
+      </GameHint>
     </div>
   );
 }

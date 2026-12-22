@@ -19,9 +19,6 @@
 .cars-racer__driver { fill: #f4f1fa; stroke: #14162b; stroke-width: 0.3; }
 .cars-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.75); stroke-width: 3; }
 .cars-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.92; }
-.cars__strip { position: absolute; left: 0; right: 0; top: 8px; display: flex; justify-content: center; gap: 8px; pointer-events: none; }
-.cars-pill { padding: 3px 10px; border-radius: 999px; background: rgba(20, 22, 43, 0.78); border: 2px solid transparent; color: #f4f1fa; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; }
-.cars-pill--place { background: #ffd166; color: #14162b; }
-.cars-pill--p2 { background: #a9abcb; }
-.cars-pill--rival { font-weight: 600; }
-.cars__label { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(14, 42, 23, 0.9); pointer-events: none; }
+.cars-pill--place.duo-hud { background: #ffd166; color: #14162b; }
+.cars-pill--p2.duo-hud { background: #d7d9ef; }
+.cars .duo-hud--score ~ .duo-hud--prompt, .cars .duo-hud--prompt { top: var(--duo-hud-gap); }

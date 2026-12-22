@@ -3,7 +3,8 @@ import type { GridView } from "@web-games/two-player-core/kits/grid";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/SeatOverlay";
+import { TurnPrompt } from "../../layout";
+import { seatName, sideName, sideSays, turnText } from "../../shell/seats";
 import { bubbleCentre, COLUMNS, nimLayout } from "./geometry";
 import { Sheet } from "./Sheet";
 import { useNimInput } from "./useNimInput";
@@ -15,13 +16,13 @@ const statusText = (props: SeatProps<NimSeatView, NimAction>): string => {
   const { view, phase, isBot, mode, seat } = props;
   if (phase === "countdown") return "Get ready";
   if (view.winner !== null) {
-    if (view.winner === seat) return "You win!";
-    return mode === "bot" && seat === "p2" ? "Bot pressed the last" : "You pressed the last";
+    if (view.winner === seat) return `${sideSays(mode, seat, "win", "wins")}!`;
+    return `${sideName(mode, seat)} pressed the last`;
   }
   const mine = view.turn === seat;
   if (isBot) return mine ? "Thinking..." : "Waiting";
   if (mine) return "Your move";
-  return mode === "bot" ? "Bot's turn" : "Their turn";
+  return turnText(mode, seat, view.turn);
 };
 
 /** One seat of Bubble Nim: the whole sheet upright; press, slide along a row, lift to press the run. */
@@ -48,7 +49,6 @@ export function BubbleNimSeat(props: SeatProps<NimSeatView, NimAction>) {
     });
   }, [seat, view, layout, feel]);
 
-  const label = sideName(mode, seat);
   return (
     <div
       class={`bn bn--${seat}${enabled || phase !== "playing" ? "" : " bn--waiting"}`}
@@ -57,18 +57,18 @@ export function BubbleNimSeat(props: SeatProps<NimSeatView, NimAction>) {
       data-left={view.left}
       data-enabled={enabled ? "true" : "false"}
     >
-      <p
+      <TurnPrompt
         class="bn__status"
         data-testid={`bn-status-${seat}`}
         style={{ top: `${layout.statusTop}px` }}
       >
         <span class="bn__chip" aria-hidden="true" />
-        <span class="bn__name">{label}</span>
+        {mode === "friend" ? <span class="bn__name">{seatName(seat)}</span> : null}
         <span class="bn__say">{statusText(props)}</span>
         <span class="bn__left" data-testid={`bn-left-${seat}`}>
           {view.left} left
         </span>
-      </p>
+      </TurnPrompt>
       <Sheet
         state={view}
         layout={layout}

@@ -25,14 +25,22 @@
 .fw-ring { fill: none; stroke: rgba(244, 241, 250, 0.35); stroke-width: 1.4; }
 .fw-ring--fill { fill: none; stroke: #ffd166; stroke-width: 1.8; stroke-linecap: round; }
 .fw-ring--ready { stroke: #7be0a3; }
-.fw__hud { position: absolute; left: 10px; right: 10px; top: 28px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-.fw-pips { display: inline-flex; gap: 4px; }
-.fw-pip { display: block; width: 12px; height: 12px; border-radius: 50%; background: rgba(244, 241, 250, 0.2); box-shadow: inset 0 0 0 2px rgba(244, 241, 250, 0.3); }
-.fw-wind { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 999px; background: rgba(35, 38, 74, 0.85); border: 1px solid #363a6b; }
-.fw-wind__label { font-family: var(--wg-font-body); font-size: 0.7rem; color: #a9abcb; }
 .fw-wind__arrow { display: block; width: 44px; height: 14px; }
 .fw-wind__arrow path { fill: none; stroke: #ffd166; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .fw-wind__arrow .fw-wind__dash { stroke: #a9abcb; }
-.fw__caption { position: absolute; left: 0; right: 0; bottom: 26px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; color: #f4f1fa; pointer-events: none; }
-.fw__caption--go { color: #ffd166; }
-.fw__caption--warn { color: #ffb3a6; }
+.fw .fw__caption--go { color: #ffd166; }
+.fw .fw__caption--warn { color: #ffb3a6; }
+.fw-wind.duo-hud { align-items: center; }
+.fw-spot { fill: #fff3df; opacity: 0.07; }
+.fw-tier { fill: #3a4178; }
+.fw-string { fill: none; stroke: #6b6f9c; stroke-width: 0.7; }
+.fw-lamp { fill: #ffd166; }
+.fw-lamp--b { fill: #ff8f7d; }
+.fw-mat__skirt { fill: #c9705f; }
+.fw-mat__ring { fill: none; stroke: #c9705f; stroke-width: 0.6; }
+.fw-boot { fill: #2b2f55; stroke: #14162b; stroke-width: 0.6; }
+.fw-hand { fill: #f2c9a0; stroke: #14162b; stroke-width: 0.6; }
+.fw-belt { fill: #ffd166; }
+.fw-badge { fill: #fff6e4; opacity: 0.9; }
+.fw-brow { fill: none; stroke: #14162b; stroke-width: 0.7; stroke-linecap: round; }
+.fw-guard { stroke: #14162b; stroke-width: 0.6; }

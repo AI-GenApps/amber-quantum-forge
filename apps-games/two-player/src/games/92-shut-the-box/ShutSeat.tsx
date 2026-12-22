@@ -6,7 +6,8 @@ import {
 } from "@web-games/two-player-core/games/92-shut-the-box";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
-import { sideName } from "../../shell/SeatOverlay";
+import { TurnPrompt } from "../../layout";
+import { sideName, sideSays, turnText } from "../../shell/seats";
 import { Die } from "./Dice";
 import { useOneFinger } from "./oneFinger";
 import { MiniRail, Rail } from "./Rails";
@@ -24,9 +25,7 @@ const statusText = (props: Props, held: boolean): string => {
   const rival = sideName(mode, seat === "p1" ? "p2" : "p1");
   if (view.winner !== null) {
     if (view.winner === "draw") return "Level: a draw round";
-    return view.winner === seat
-      ? "You win the round"
-      : `${sideName(mode, view.winner)} wins the round`;
+    return `${sideSays(mode, view.winner, "win", "wins")} the round`;
   }
   if (phase !== "playing") return "Get ready";
   if (view.stuck && held) {
@@ -34,7 +33,9 @@ const statusText = (props: Props, held: boolean): string => {
   }
   const verb = view.phase === "roll" ? "rolling" : "shutting";
   if (isBot) return `Bot is ${verb}`;
-  if (view.turn !== seat) return mode === "bot" ? `Bot is ${verb}` : "Their turn";
+  if (view.turn !== seat) {
+    return mode === "bot" ? `Bot is ${verb}` : turnText(mode, seat, view.turn);
+  }
   if (view.phase === "roll") return "Your turn: roll the dice";
   return `Shut tiles that add up to ${rollOf(view)}`;
 };
@@ -97,7 +98,9 @@ export function ShutSeat(props: Props) {
     submit({ type: "shut", tiles: picked });
   };
 
-  const tileW = Math.max(36, Math.min(52, Math.floor((size.width - 40) / 6) - 6));
+  // A short half gets smaller tiles and buttons so Roll and Shut stay on screen.
+  const short = size.height < 340;
+  const tileW = Math.max(36, Math.min(short ? 40 : 52, Math.floor((size.width - 40) / 6) - 6));
   const note =
     view.stuck && view.dice !== null
       ? `${rollOf(view)} cannot be made`
@@ -107,7 +110,7 @@ export function ShutSeat(props: Props) {
   const text = statusText(props, held);
   return (
     <div
-      class={`sb${reducedMotion ? " sb--still" : ""}${mine ? "" : " sb--waiting"}`}
+      class={`sb${short ? " sb--short" : ""}${reducedMotion ? " sb--still" : ""}${mine ? "" : " sb--waiting"}`}
       data-testid={`sb-${seat}`}
       data-turn={view.turn}
       data-mine={mine ? "true" : "false"}
@@ -115,9 +118,13 @@ export function ShutSeat(props: Props) {
       style={{ "--sb-tile-w": `${tileW}px` }}
       onPointerDown={finger.onPointerDown}
     >
-      <p class="sb__status" data-testid={`sb-status-${seat}`} data-active={mine ? "true" : "false"}>
+      <TurnPrompt
+        class="duo-hud--inline sb__status"
+        data-testid={`sb-status-${seat}`}
+        data-active={mine ? "true" : "false"}
+      >
         {text}
-      </p>
+      </TurnPrompt>
       <MiniRail
         seat={rival}
         name={sideName(mode, rival)}
@@ -132,7 +139,11 @@ export function ShutSeat(props: Props) {
         active={shutting}
         onTile={onTile}
       />
-      <p class="sb__sum" data-testid={`sb-sum-${seat}`} data-note={note ? "true" : "false"}>
+      <p
+        class="sb__sum duo-hud duo-hud--inline"
+        data-testid={`sb-sum-${seat}`}
+        data-note={note ? "true" : "false"}
+      >
         {shutting ? `${total} / ${target}` : note || `Open: ${sumOf(open)}`}
       </p>
       <div class="sb__controls">

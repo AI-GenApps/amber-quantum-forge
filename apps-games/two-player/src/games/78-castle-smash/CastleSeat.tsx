@@ -3,6 +3,8 @@ import type { CastleAction, CastleView } from "@web-games/two-player-core/games/
 import { useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore, TurnPrompt } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import {
   CannonArt,
   Courtyard,
@@ -14,12 +16,12 @@ import {
 } from "./CastleArt";
 import {
   ballPose,
-  CANNON_Y,
   castleState,
   clockText,
   fitStage,
   footLabel,
   goalLabel,
+  HINT_BAND,
   LANE_X,
   reloadShare,
   STAGE,
@@ -37,7 +39,7 @@ const CHARGE_OFF: CastleAction = { type: "charge", on: false };
  * a second finger is ignored, so the cannon is never fired twice.
  */
 export function CastleSeat(props: SeatProps<CastleView, CastleAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const playing = phase === "playing";
   const rival = seat === "p1" ? "p2" : "p1";
 
@@ -66,7 +68,7 @@ export function CastleSeat(props: SeatProps<CastleView, CastleAction>) {
   // A finger still down when the round ends has nothing to release.
   if (!playing) finger.current = null;
 
-  const frame = fitStage(size);
+  const frame = fitStage({ width: size.width, height: size.height - HINT_BAND });
   useCastleFeel({ view, feel, seat, quiet: isBot, frame });
 
   const state = castleState(view);
@@ -88,7 +90,7 @@ export function CastleSeat(props: SeatProps<CastleView, CastleAction>) {
       <svg
         class="cs__stage"
         width={size.width}
-        height={size.height}
+        height={Math.max(0, size.height - HINT_BAND)}
         viewBox={`0 0 ${STAGE.width} ${STAGE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
@@ -144,52 +146,28 @@ export function CastleSeat(props: SeatProps<CastleView, CastleAction>) {
           shots={cannon.shots}
           still={reducedMotion}
         />
-        <text class="cs-own" x="14" y="16" data-testid={`castle-points-${seat}`}>
-          {view.points[seat]}
-        </text>
-        <text class="cs-cap" x="14" y="27">
-          YOU
-        </text>
-        <text
-          class="cs-foe"
-          x={STAGE.width - 14}
-          y="16"
-          text-anchor="end"
-          data-testid={`castle-rival-points-${seat}`}
-        >
-          {view.points[rival]}
-        </text>
-        <text class="cs-cap" x={STAGE.width - 14} y="27" text-anchor="end">
-          RIVAL
-        </text>
-        <text
-          class="cs-goal"
-          x={LANE_X}
-          y="14"
-          text-anchor="middle"
-          data-testid={`castle-goal-${seat}`}
-        >
-          {goalLabel(view)}
-        </text>
-        <text
-          class="cs-clock"
-          x={LANE_X}
-          y="27"
-          text-anchor="middle"
-          data-testid={`castle-clock-${seat}`}
-        >
-          {clockText(view.timeLeft)}
-        </text>
-        <text
-          class="cs-foot"
-          x={LANE_X}
-          y={CANNON_Y + 42}
-          text-anchor="middle"
-          data-testid={`castle-label-${seat}`}
-        >
-          {footLabel(view, phase === "countdown", isBot)}
-        </text>
       </svg>
+      <GameScore
+        label="Points"
+        value={view.points[seat]}
+        of={view.goal}
+        data-testid={`castle-points-${seat}`}
+      />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={view.points[rival]}
+        data-testid={`castle-rival-points-${seat}`}
+      />
+      <TurnPrompt role="timer">
+        <span class={view.suddenDeath ? "cs-goal" : "sr-only"} data-testid={`castle-goal-${seat}`}>
+          {goalLabel(view)}
+        </span>
+        <span data-testid={`castle-clock-${seat}`}>{clockText(view.timeLeft)}</span>
+      </TurnPrompt>
+      <GameHint data-testid={`castle-label-${seat}`}>
+        {footLabel(view, phase === "countdown", isBot)}
+      </GameHint>
     </div>
   );
 }

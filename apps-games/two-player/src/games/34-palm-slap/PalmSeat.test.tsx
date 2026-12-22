@@ -62,7 +62,7 @@ const seatWithRole = (role: "attacker" | "defender"): "p1" | "p2" =>
   q("palm-p1")?.dataset.role === role ? "p1" : "p2";
 
 const score = (seat: "p1" | "p2"): number =>
-  Number(q(`palm-score-mine-${seat}`)?.textContent ?? "NaN");
+  Number(q(`palm-score-mine-${seat}`)?.querySelector(".duo-hud__value")?.textContent ?? "NaN");
 
 describe("palm slap view: scene maths", () => {
   const view = {
@@ -111,7 +111,7 @@ describe("palm slap view: scene maths", () => {
     expect(labelFor({ ...view, role: "defender" }, "playing", true).text).toBe("Bot dodges");
     const hit = { ...view, phase: "result", verdict: "hit", scorer: "p1" } as const;
     expect(labelFor(hit, "playing", false).text).toBe("Smack! +1");
-    expect(labelFor({ ...hit, scorer: "p2" }, "playing", false).text).toBe("Slapped! Rival +1");
+    expect(labelFor({ ...hit, scorer: "p2" }, "playing", false).text).toBe("Slapped! Blue +1");
   });
 });
 

@@ -159,7 +159,7 @@ describe("74 Chess view: vs Friend", () => {
     expect(q("chs-p1")?.dataset.enabled).toBe("true");
     expect(q("chs-p2")?.dataset.enabled).toBe("false");
     expect(q("chs-status-p1")?.textContent).toContain("Your move");
-    expect(q("chs-status-p2")?.textContent).toContain("Their turn");
+    expect(q("chs-status-p2")?.textContent).toContain("Red's turn");
   });
 
   it("shows dots and rings for a tapped piece and plays a tapped destination", async () => {
@@ -265,8 +265,8 @@ describe("74 Chess view: vs Friend", () => {
     await keyMove("p1", "g2", "g4");
     await keyMove("p2", "d8", "h4");
     expect(q("match")?.dataset.phase).not.toBe("playing");
-    expect(q("chs-status-p2")?.textContent).toContain("Checkmate, you win");
-    expect(q("chs-status-p1")?.textContent).toContain("Checkmate, they win");
+    expect(q("chs-status-p2")?.textContent).toContain("Checkmate, Blue wins");
+    expect(q("chs-status-p1")?.textContent).toContain("Checkmate, Blue wins");
     expect(q("chs-p1")?.dataset.enabled).toBe("false");
     expect(q("chs-p2")?.dataset.enabled).toBe("false");
   });
@@ -346,7 +346,7 @@ describe("74 Chess view: motion and text", () => {
     const view = (patch: object) =>
       ({ turn: "p1", winner: null, status: { kind: "playing" }, ...patch }) as never;
     expect(statusText({ ...base, view: view({}) })).toBe("Your move");
-    expect(statusText({ ...base, seat: "p2", view: view({}) })).toBe("Bot's turn");
+    expect(statusText({ ...base, seat: "p2", view: view({}) })).toBe("Your turn");
     expect(statusText({ ...base, view: view({ status: { kind: "check" } }) })).toBe(
       "Check! Your move",
     );

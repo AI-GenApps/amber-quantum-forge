@@ -71,7 +71,9 @@ describe("Mini Golf view: vs Friend", () => {
     expect(rig.inSeat(first, "pull-ring")?.dataset.live).toBe("true");
     expect(rig.inSeat(waiting, "pull-ring")?.dataset.live).toBe("false");
     expect(rig.inSeat(first, `status-${first}`)?.textContent).toBe("Press the ball, pull back");
-    expect(rig.inSeat(waiting, `status-${waiting}`)?.textContent).toBe("Rival is aiming");
+    expect(rig.inSeat(waiting, `status-${waiting}`)?.textContent).toBe(
+      `${waiting === "p1" ? "Blue" : "Red"} is aiming`,
+    );
   });
 
   it("shows the aim dots and the power bar while pulling, and a tap leaves the ball nearby", async () => {
@@ -105,8 +107,12 @@ describe("Mini Golf view: vs Friend", () => {
     await settle();
     expect(rig.inSeat(first, `holed-${first}`)).not.toBeNull();
     expect(rig.inSeat(other(first), `ball-${first}`)).toBeNull();
-    expect(rig.inSeat(first, `status-${first}`)?.textContent).toBe("You holed it!");
-    expect(rig.inSeat(other(first), `status-${other(first)}`)?.textContent).toBe("Rival holed it");
+    expect(rig.inSeat(first, `status-${first}`)?.textContent).toBe(
+      `${first === "p1" ? "Red" : "Blue"} holed it`,
+    );
+    expect(rig.inSeat(other(first), `status-${other(first)}`)?.textContent).toBe(
+      `${first === "p1" ? "Red" : "Blue"} holed it`,
+    );
     expect(harness.audioPlayed.slice(before)).toContain("score");
   });
 

@@ -1,8 +1,8 @@
 import type { Size } from "@web-games/two-player-core";
 
 /** Notches from the centre mark to either end line (the core's `TARGET_LEAD`, read from the view). */
-const MARGIN_TOP = 40;
-const MARGIN_BOTTOM = 62;
+const MARGIN_TOP = 52;
+const MARGIN_BOTTOM = 82;
 
 export interface RopeLayout {
   readonly width: number;

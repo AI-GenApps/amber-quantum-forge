@@ -8,6 +8,8 @@ import {
 } from "@web-games/two-player-core/games/4-shape-snap";
 import { useEffect, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { TurnPrompt } from "../../layout";
+import { sideName, sideSays } from "../../shell/seats";
 import { ShapeGlyph } from "./ShapeGlyph";
 import "./snap.css";
 
@@ -43,11 +45,16 @@ const pips = (won: number) =>
   ));
 
 /** The line shown above a seat's card. */
-const statusText = (view: SnapView, seat: SnapView["you"], isBot: boolean): string => {
-  if (view.winner !== null) return view.winner === seat ? "You take the round" : "Round lost";
+const statusText = (
+  view: SnapView,
+  seat: SnapView["you"],
+  isBot: boolean,
+  mode: SeatProps["mode"],
+): string => {
+  if (view.winner !== null) return `${sideSays(mode, view.winner, "take", "takes")} the round`;
   if (view.phase === "won" && view.flash) {
     if (view.flash.seat === seat) return "Got it!";
-    return isBot ? "Bot got it" : "Rival got it";
+    return `${sideName(mode, view.flash.seat)} got it`;
   }
   if (view.locks[seat] > 0) return "Locked out";
   if (isBot) return "Bot is looking";
@@ -61,6 +68,7 @@ export function SnapSeat({
   view,
   phase,
   isBot,
+  mode,
   submit,
   size,
   feel,
@@ -100,10 +108,11 @@ export function SnapSeat({
       data-phase={view.phase}
     >
       <div class="snap-top">
-        <p class="snap-status" data-testid={`snap-status-${seat}`}>
-          {statusText(view, seat, isBot)}
-        </p>
-        <div class="snap-pips" data-testid={`snap-pips-${seat}`}>
+        <TurnPrompt class="duo-hud--inline snap-status" data-testid={`snap-status-${seat}`}>
+          {statusText(view, seat, isBot, mode)}
+        </TurnPrompt>
+        <div class="duo-hud duo-hud--inline snap-pips" data-testid={`snap-pips-${seat}`}>
+          <span class="duo-hud__label">Cards</span>
           <span class="snap-pips__group snap-pips__group--own">{pips(view.cards[seat])}</span>
           <span class="snap-pips__gap" />
           <span class="snap-pips__group snap-pips__group--rival">{pips(view.cards[rival])}</span>

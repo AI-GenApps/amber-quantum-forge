@@ -3,6 +3,8 @@ import type { TankAction, TankSeatView } from "@web-games/two-player-core/games/
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { sideName, sidePossessive } from "../../shell/seats";
 import {
   frameFor,
   ghostAt,
@@ -42,7 +44,7 @@ const useTankFeel = (
 
 /** One seat of Tank Duel: the whole arena upright, this seat's tank starting at the bottom. */
 export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
-  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion } = props;
   const rival = rivalOf(seat);
   const frame = useMemo(() => frameFor(size), [size]);
   const [draws, setDraws] = useState<Draws>({ move: null, aim: null });
@@ -100,7 +102,7 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Tank arena seen by ${seat === "p1" ? "Red" : "Blue"}: you have ${view.own.hp} hit points, rival ${view.rival.hp}`}
+        aria-label={`Tank arena seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.own.hp} hit points, ${sideName(mode, rival)} ${view.rival.hp}`}
       >
         <rect
           class="tank-seat__outside"
@@ -160,7 +162,8 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
           );
         })}
       </svg>
-      <div class="tank-seat__hud" aria-hidden="true">
+      <p class="duo-hud duo-hud--score duo-hud--left" aria-hidden="true">
+        <span class="duo-hud__label">{sidePossessive(mode, seat)} HP</span>
         <span class="tank-hp tank-hp--mine" data-testid={`tank-hp-mine-${seat}`}>
           {pipsOf(view.own.hp).map((full, i) => (
             <i key={i} class={full ? "tank-hp__pip tank-hp__pip--full" : "tank-hp__pip"} />
@@ -169,15 +172,16 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
             <i style={{ width: `${Math.round(reloadShare(view.own.reload) * 100)}%` }} />
           </b>
         </span>
+      </p>
+      <p class="duo-hud duo-hud--score duo-hud--right" aria-hidden="true">
+        <span class="duo-hud__label">{sidePossessive(mode, rival)} HP</span>
         <span class="tank-hp" data-testid={`tank-hp-rival-${seat}`}>
           {pipsOf(view.rival.hp).map((full, i) => (
             <i key={i} class={full ? "tank-hp__pip tank-hp__pip--rival" : "tank-hp__pip"} />
           ))}
         </span>
-      </div>
-      <p class="tank-seat__label" data-testid={`tank-label-${seat}`}>
-        {label}
       </p>
+      <GameHint data-testid={`tank-label-${seat}`}>{label}</GameHint>
     </div>
   );
 }

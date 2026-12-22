@@ -8,6 +8,7 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
 import { Bird, Clouds, SpikeStrip } from "./SpikeArt";
 import { seconds, skyFrame, skyLabel, skyState, telegraphOn } from "./sky";
 import "./spikeFlap.css";
@@ -18,9 +19,8 @@ import "./spikeFlap.css";
  * second finger that lands while the first is down is ignored.
  */
 export function SpikeSeat(props: SeatProps<SpikeView, FlapAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, scores, reducedMotion } = props;
+  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
   const frame = skyFrame(size);
-  const rival = seat === "p1" ? "p2" : "p1";
 
   const sink = useMemo<GestureSink | null>(() => {
     if (isBot) return null;
@@ -105,21 +105,16 @@ export function SpikeSeat(props: SeatProps<SpikeView, FlapAction>) {
           still={reducedMotion}
         />
       </svg>
-      <div class="spk__hud">
-        <p class="spk__score" data-testid={`spike-score-${seat}`}>
-          {scores[seat]}
-          <span class="spk__rival" data-testid={`spike-rival-${seat}`}>
-            {" "}
-            : {scores[rival]}
-          </span>
-        </p>
-        <p class="spk__time" data-testid={`spike-time-${seat}`}>
-          {seconds(view.survival[seat])} s
-        </p>
-        <p class="spk__label" data-testid={`spike-label-${seat}`}>
-          {skyLabel(view, phase === "countdown", isBot)}
-        </p>
-      </div>
+      <GameScore
+        class="spk__time"
+        label="Time"
+        value={`${seconds(view.survival[seat])} s`}
+        corner="right"
+        data-testid={`spike-time-${seat}`}
+      />
+      <GameHint class="spk__label" data-testid={`spike-label-${seat}`}>
+        {skyLabel(view, phase === "countdown", isBot, props.mode)}
+      </GameHint>
     </div>
   );
 }

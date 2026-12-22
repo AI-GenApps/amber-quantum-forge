@@ -7,7 +7,6 @@ import {
   frameFor,
   isTap,
   panelPath,
-  pipsOf,
   secondsLeft,
   stickToSteer,
   toPixel,
@@ -117,7 +116,6 @@ describe("beach ball view: pool maths", () => {
     expect(dashLeft(0)).toBe(0);
     expect(secondsLeft(2400)).toBe(40);
     expect(secondsLeft(1)).toBe(1);
-    expect(pipsOf(2)).toEqual([true, true, false]);
   });
 
   it("draws a wavy stripe across the pool and ball panels as wedges", () => {
@@ -131,12 +129,10 @@ describe("beach ball view: pool maths", () => {
   it("words the line under the pool for goals, the clock and a bot seat", () => {
     const view = (patch: object) =>
       ({ you: "p1", result: null, clockLeft: 900, ...patch }) as Parameters<typeof captionFor>[0];
-    expect(captionFor(view({ result: "p1" }), "round-end", false).text).toBe(
-      "Goal! Your bump got through",
-    );
-    expect(captionFor(view({ result: "p2" }), "round-end", false).text).toBe("Goal against you");
+    expect(captionFor(view({ result: "p1" }), "round-end", false).text).toBe("Goal for Red");
+    expect(captionFor(view({ result: "p2" }), "round-end", false).text).toBe("Goal for Blue");
     expect(captionFor(view({ result: "p1", clockLeft: 0 }), "round-end", false).text).toBe(
-      "Time! The ball is on their side",
+      "Time! The round goes to Red",
     );
     expect(captionFor(view({ result: "p2", clockLeft: 0 }), "round-end", false).tone).toBe("warn");
     expect(captionFor(view({ result: "draw", clockLeft: 0 }), "round-end", false).text).toMatch(
@@ -167,8 +163,7 @@ describe("beach ball view: vs Friend", () => {
     expect(at("bb-ball-p1").x + at("bb-ball-p2").x).toBeCloseTo(100, 1);
     expect(at("bb-ball-p1").y + at("bb-ball-p2").y).toBeCloseTo(160, 1);
     expect(q("bb-caption-p1")?.textContent).toBe("Drag to swim, tap to dash");
-    expect(q("bb-pips-mine-p1")?.children).toHaveLength(3);
-    expect(q("bb-clock-p1")?.textContent).toMatch(/^\d+s$/);
+    expect(q("bb-clock-p1")?.textContent).toMatch(/^Time\d+s$/);
   });
 
   it("swims seat 1 up its half and the rival's copy mirrors it", async () => {
@@ -257,7 +252,6 @@ describe("beach ball view: vs Friend", () => {
     expect(mine + theirs).toBeLessThanOrEqual(1);
     expect(Number(q("bb-p2")?.dataset.goalsMine)).toBe(theirs);
     expect(q("bb-caption-p1")?.textContent).toMatch(/^(Time!|Goal|Level)/);
-    expect(q("bb-pips-mine-p1")?.querySelectorAll(".bb__pip--on")).toHaveLength(mine);
   });
 });
 

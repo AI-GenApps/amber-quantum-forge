@@ -1,9 +1,11 @@
+import type { MatchMode } from "@web-games/two-player-core";
 import type { PalmView, Verdict } from "@web-games/two-player-core/games/34-palm-slap";
 import {
   DODGE_HOLD,
   LIVE_STEPS,
   TARGET_POINTS,
 } from "@web-games/two-player-core/games/34-palm-slap";
+import { opponentName, sideSays } from "../../shell/seats";
 
 /** The scene is drawn on a 390 by 380 board that scales to the seat, so hands keep their shape. */
 export const SCENE = { width: 390, height: 380 } as const;
@@ -71,35 +73,41 @@ export interface Label {
   readonly tone: LabelTone;
 }
 
-const verdictLabel = (verdict: Verdict, view: PalmView): Label => {
+const verdictLabel = (verdict: Verdict, view: PalmView, rival: string): Label => {
   const attacker = view.role === "attacker";
   const scoredByMe = view.scorer === view.you;
   switch (verdict) {
     case "hit":
-      return { text: scoredByMe ? "Smack! +1" : "Slapped! Rival +1", tone: "result" };
+      return { text: scoredByMe ? "Smack! +1" : `Slapped! ${rival} +1`, tone: "result" };
     case "miss":
       return { text: attacker ? "Dodged, no point" : "Safe! No point", tone: "result" };
     case "flinch":
       return {
-        text: scoredByMe ? "They flinched! +1" : "Flinched, rival +1",
+        text: scoredByMe ? "They flinched! +1" : `Flinched, ${rival} +1`,
         tone: "result",
       };
     default:
-      return { text: scoredByMe ? "They froze! +1" : "Froze, rival +1", tone: "result" };
+      return { text: scoredByMe ? "They froze! +1" : `Froze, ${rival} +1`, tone: "result" };
   }
 };
 
 /** The banner under the hands: the seat's role while live, then what happened. */
-export const labelFor = (view: PalmView, phase: string, isBot: boolean): Label => {
+export const labelFor = (
+  view: PalmView,
+  phase: string,
+  isBot: boolean,
+  mode: MatchMode = "friend",
+): Label => {
+  const rival = opponentName(mode, view.you);
   if (phase === "countdown") return { text: "Get ready", tone: "plain" };
   if (view.winner !== null) {
     if (view.winner === "draw") return { text: "A draw", tone: "plain" };
-    return view.winner === view.you
-      ? { text: "You win!", tone: "won" }
-      : { text: "Rival wins", tone: "plain" };
+    const text = `${sideSays(mode, view.winner, "win", "wins")}${view.winner === view.you ? "!" : ""}`;
+    return { text, tone: view.winner === view.you ? "won" : "plain" };
   }
   if (view.phase === "ready") return { text: "Get ready", tone: "plain" };
-  if (view.phase === "result" && view.verdict !== null) return verdictLabel(view.verdict, view);
+  if (view.phase === "result" && view.verdict !== null)
+    return verdictLabel(view.verdict, view, rival);
   const attacker = view.role === "attacker";
   if (isBot) return { text: attacker ? "Bot slaps" : "Bot dodges", tone: "plain" };
   if (attacker) {

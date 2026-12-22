@@ -26,11 +26,5 @@
 .sushi-flash { font-family: var(--wg-font-display); font-size: 30px; font-weight: 800; stroke: #14162b; stroke-width: 4px; paint-order: stroke; fill: #ffd166; pointer-events: none; }
 .sushi-flash--rival { opacity: 0.8; font-size: 22px; }
 .sushi-flash--bad { fill: #ff7b8b; }
-.sushi__score { position: absolute; left: 18px; bottom: 14px; margin: 0; font-family: var(--wg-font-display); line-height: 1; }
-.sushi__score-mine { font-size: 3.4rem; font-weight: 800; }
-.sushi--p1 .sushi__score-mine { color: var(--duo-red, #ff6b57); }
-.sushi--p2 .sushi__score-mine { color: var(--duo-blue, #4f9dff); }
-.sushi__score-goal { font-size: 1.1rem; color: var(--wg-color-text-muted, #a9abcb); }
-.sushi__rival { position: absolute; right: 18px; bottom: 56px; margin: 0; font-family: var(--wg-font-display); font-size: 1.6rem; color: var(--wg-color-text-muted, #a9abcb); }
-.sushi__label { position: absolute; right: 18px; bottom: 16px; margin: 0; font-family: var(--wg-font-display); font-size: 1rem; font-weight: 700; letter-spacing: 0.04em; }
-.sushi--locked .sushi__label { color: #ff7b8b; }
+/* Scores sit in the bottom corners: the turntable fills the top of the half. */
+.sushi .duo-hud--score { top: auto; bottom: calc(var(--duo-safe-edge, 0px) + 44px); }

@@ -9,6 +9,8 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { Ball, HoopBack, HoopFront, Scenery, StarBurst } from "./Art";
 import { courtToRegion, flapped, labelFor, rivalOf, SCENE, SEAT_COLOUR } from "./court";
 import "./hoopFlap.css";
@@ -71,7 +73,7 @@ export function HoopSeat(props: SeatProps<HoopView, FlapAction>) {
     before.current = mine;
   }, [mine, feel, seat, size, view.ball]);
 
-  const label = labelFor(view, phase, isBot);
+  const label = labelFor(view, phase, isBot, opponentName(props.mode, seat));
   const state = view.winner === null ? "open" : view.winner === seat ? "won" : "lost";
   const colour = SEAT_COLOUR[seat];
   const { ring, ball } = view;
@@ -92,7 +94,7 @@ export function HoopSeat(props: SeatProps<HoopView, FlapAction>) {
         viewBox={`0 0 ${SCENE.width} ${SCENE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Your court: ${mine} baskets of ${BASKETS_TO_WIN}, rival ${view.baskets[rival]}`}
+        aria-label={`Your court: ${mine} baskets of ${BASKETS_TO_WIN}, ${opponentName(props.mode, seat)} ${view.baskets[rival]}`}
       >
         <rect class="hf__court" x="0" y="0" width={COURT_W} height={COURT_H} />
         <rect class="hf__floor" x="0" y={COURT_H} width={COURT_W} height={SCENE.height - COURT_H} />
@@ -116,16 +118,21 @@ export function HoopSeat(props: SeatProps<HoopView, FlapAction>) {
         />
         <HoopFront x={ring.x} y={ring.y} colour={colour} />
       </svg>
-      <p class="hf__count" data-testid={`hoop-count-${seat}`} style={{ color: colour }}>
-        {mine}
-        <span class="hf__goal">/{BASKETS_TO_WIN}</span>
-      </p>
-      <p class="hf__rival" data-testid={`hoop-rival-${seat}`}>
-        {view.baskets[rival]}
-      </p>
-      <p class={`hf__label hf__label--${label.tone}`} data-testid={`hoop-label-${seat}`}>
+      <GameScore
+        label="Baskets"
+        value={mine}
+        of={BASKETS_TO_WIN}
+        data-testid={`hoop-count-${seat}`}
+      />
+      <GameScore
+        label={opponentName(props.mode, seat)}
+        value={view.baskets[rival]}
+        corner="right"
+        data-testid={`hoop-rival-${seat}`}
+      />
+      <GameHint class={`hf__label hf__label--${label.tone}`} data-testid={`hoop-label-${seat}`}>
         {label.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

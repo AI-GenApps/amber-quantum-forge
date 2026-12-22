@@ -9,6 +9,8 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import type { Feel } from "../../feel";
 import { useSeatSink } from "../../input";
+import { GameScore, TurnPrompt } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { Backdrop, Dancer, Note, Pad } from "./BeatArt";
 import {
   beatLabel,
@@ -68,7 +70,7 @@ const useJudgementFeel = (
  * arriving from the far edge to two big pads at the thumb edge, the seat's own dancer and points.
  */
 export function BeatSeat(props: SeatProps<BeatView, TapAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const stage = useMemo(() => stageFrame(size), [size]);
   const rival = seat === "p1" ? "p2" : "p1";
 
@@ -81,7 +83,7 @@ export function BeatSeat(props: SeatProps<BeatView, TapAction>) {
   useJudgementFeel(view, stage, feel, seat, isBot);
 
   const word = latestWord(view);
-  const label = beatLabel(view, phase === "countdown", isBot);
+  const label = beatLabel(view, phase === "countdown", isBot, mode, seat);
   const own = view.points[seat];
   return (
     <div
@@ -99,11 +101,11 @@ export function BeatSeat(props: SeatProps<BeatView, TapAction>) {
         aria-label={`Beat Match, ${own} points to ${view.points[rival]}`}
       >
         <Backdrop seat={seat} stage={stage} points={own} tick={view.tick} still={reducedMotion} />
-        <rect class="bm__song" x="14" y="38" width={stage.width - 28} height="4" rx="2" />
+        <rect class="bm__song" x="14" y="42" width={stage.width - 28} height="4" rx="2" />
         <rect
           class="bm__song-fill"
           x="14"
-          y="38"
+          y="42"
           width={Math.max(0, (stage.width - 28) * songProgress(view))}
           height="4"
           rx="2"
@@ -163,17 +165,14 @@ export function BeatSeat(props: SeatProps<BeatView, TapAction>) {
           </text>
         ) : null}
       </svg>
-      <div class="bm__hud">
-        <p class="bm__points" data-testid={`beat-points-${seat}`}>
-          {own}
-        </p>
-        <p class="bm__rival" data-testid={`beat-rival-${seat}`}>
-          Rival {view.points[rival]}
-        </p>
-        <p class="bm__label" data-testid={`beat-label-${seat}`}>
-          {label}
-        </p>
-      </div>
+      <GameScore label="Points" value={own} data-testid={`beat-points-${seat}`} />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={view.points[rival]}
+        data-testid={`beat-rival-${seat}`}
+      />
+      <TurnPrompt data-testid={`beat-label-${seat}`}>{label}</TurnPrompt>
     </div>
   );
 }

@@ -91,8 +91,8 @@ describe("frog flies view: maths", () => {
   });
 
   it("words the match", () => {
-    expect(wordsFor("p1", "p1", false, "playing", false, false).text).toBe("You win!");
-    expect(wordsFor("p1", "p2", false, "playing", false, false).text).toBe("Rival wins");
+    expect(wordsFor("p1", "p1", false, "playing", false, false).text).toBe("Red wins!");
+    expect(wordsFor("p1", "p2", false, "playing", false, false).text).toBe("Red wins!");
     expect(wordsFor("draw", "p1", false, "playing", false, false).text).toBe("A drawn match");
     expect(wordsFor(null, "p2", true, "playing", false, false).text).toBe("Bot hops here");
     expect(wordsFor(null, "p1", false, "countdown", false, false).text).toBe("Get ready");

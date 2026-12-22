@@ -1,12 +1,11 @@
 /* Mancala: a wooden tray in butter and ink, teal dishes, cream pebbles, coral and blue stores. */
 .mancala { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
-.mancala--waiting .mancala-board { opacity: 0.62; }
-.mancala__status { position: absolute; left: 0; right: 0; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; line-height: 1; }
+.mancala--waiting .mancala-board { opacity: 0.8; }
+.mancala__status { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .mancala__chip { width: 14px; height: 14px; border-radius: 50%; background: var(--duo-red, #ff6b57); }
 .mancala--p2 .mancala__chip { background: var(--duo-blue, #4f9dff); }
 .mancala__name { font-weight: 700; }
-.mancala__say { color: var(--wg-color-text-muted, #a9abcb); }
-.mancala[data-enabled="true"] .mancala__say { color: var(--duo-butter, #ffd166); font-weight: 700; }
+.mancala[data-enabled="true"] .mancala__say { color: var(--duo-butter, #ffd166); }
 .mancala-board { position: absolute; display: block; touch-action: none; transition: opacity 160ms; }
 .mancala-tray { fill: #6a4b2a; stroke: #ffd166; stroke-opacity: 0.55; stroke-width: 2; }
 .mancala-grain { fill: #5a3f23; }

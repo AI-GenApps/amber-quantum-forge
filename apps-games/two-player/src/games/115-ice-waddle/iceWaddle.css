@@ -27,11 +27,7 @@
 .iw-flurry__puff { fill: #ffffff; opacity: 0.85; }
 .iw__stick-base { fill: rgba(20, 22, 43, 0.1); stroke: rgba(20, 22, 43, 0.45); stroke-width: 3; }
 .iw__stick-knob { stroke: #14162b; stroke-width: 3; opacity: 0.9; }
-.iw__hud { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; justify-content: space-between; gap: 8px; pointer-events: none; }
-.iw__count { margin: 0; min-width: 0; padding: 2px 8px; border: 2px solid #14162b; border-radius: 14px; background: #fff3df; font-family: var(--wg-font-display); font-size: 1.25rem; font-weight: 800; line-height: 1.1; color: #14162b; }
-.iw__count small { font-size: 0.8rem; font-weight: 700; opacity: 0.6; }
 .iw__count--own { border-color: #14162b; box-shadow: 0 3px 0 var(--iw-seat, #ff6b57); }
 .iw__count--rival { text-align: right; box-shadow: 0 3px 0 var(--iw-rival, #4f9dff); }
-.iw__label { position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; letter-spacing: 0.03em; color: #f4f1fa; text-shadow: 0 1px 0 #14162b; pointer-events: none; }
 .iw__label--won { color: #ffd166; }
 .iw__label--lost { color: #ffb3a8; }

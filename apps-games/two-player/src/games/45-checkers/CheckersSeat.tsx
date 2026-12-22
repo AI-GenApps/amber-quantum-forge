@@ -6,7 +6,8 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/SeatOverlay";
+import { TurnPrompt } from "../../layout";
+import { seatName, sideSays, turnText } from "../../shell/seats";
 import { Board } from "./Board";
 import { checkersLayout, columnIn, rowIn, rowOf, squareCentre, squareOrigin } from "./geometry";
 import { useCheckersInput } from "./useCheckersInput";
@@ -22,13 +23,12 @@ const statusText = (props: SeatProps<CheckersView, CheckersAction>, forced: bool
   if (phase === "countdown") return "Get ready";
   if (view.winner === "draw") return "Draw";
   if (view.winner !== null) {
-    if (view.winner === seat) return "You win!";
-    return mode === "bot" && seat === "p1" ? "Bot wins" : "They win";
+    return `${sideSays(mode, view.winner, "win", "wins")}!`;
   }
   const mine = view.turn === seat;
   if (isBot) return mine ? "Thinking..." : "Waiting";
   if (mine) return view.chain !== null ? "Keep jumping" : forced ? "You must capture" : "Your move";
-  return mode === "bot" ? "Bot's turn" : "Their turn";
+  return turnText(mode, seat, view.turn);
 };
 
 /** One seat of Checkers: the whole board upright, select a piece then a dot, or slide a piece onto a dot. */
@@ -62,7 +62,6 @@ export function CheckersSeat(props: SeatProps<CheckersView, CheckersAction>) {
 
   const forced = hops.length > 0 && hops.every(isJumpHop);
   const keys = new Set([...picker.movable, ...picker.targets]);
-  const label = sideName(mode, seat);
   return (
     <div
       class={`ck ck--${seat}${enabled || phase !== "playing" ? "" : " ck--waiting"}`}
@@ -71,18 +70,18 @@ export function CheckersSeat(props: SeatProps<CheckersView, CheckersAction>) {
       data-plies={view.plies}
       data-enabled={enabled ? "true" : "false"}
     >
-      <p
+      <TurnPrompt
         class="ck__status"
         data-testid={`ck-status-${seat}`}
         style={{ top: `${layout.statusTop}px` }}
       >
         <span class="ck__chip" aria-hidden="true" />
-        <span class="ck__name">{label}</span>
+        {mode === "friend" ? <span class="ck__name">{seatName(seat)}</span> : null}
         <span class="ck__say">{statusText(props, forced)}</span>
         <span class="ck__count" data-testid={`ck-count-${seat}`}>
-          {count(view, seat)} v {count(view, seat === "p1" ? "p2" : "p1")}
+          Pieces {count(view, seat)} v {count(view, seat === "p1" ? "p2" : "p1")}
         </span>
-      </p>
+      </TurnPrompt>
       <Board
         view={view}
         layout={layout}

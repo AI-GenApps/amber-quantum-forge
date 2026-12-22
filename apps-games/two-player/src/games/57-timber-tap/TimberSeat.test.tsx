@@ -155,7 +155,7 @@ describe("timber tap view: vs Friend", () => {
     await settle();
     expect(chopped("p1")).toBe(1);
     expect(chopped("p2")).toBe(0);
-    expect(q("timber-rival-p2")?.textContent).toBe("1");
+    expect(q("timber-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
     expect(branches("p1")).toEqual(before.slice(1).concat(branches("p1").slice(-1)));
     expect(app?.audioPlayed).toContain("tap");
     expect(q("timber-chips")).not.toBeNull();
@@ -223,7 +223,7 @@ describe("timber tap view: vs Friend", () => {
     expect(q("timber-p2")?.dataset.state).toBe("lost");
     expect(q("timber-felled")).not.toBeNull();
     expect(q("timber-label-p1")?.textContent).toBe("Timber! Tree down");
-    expect(q("timber-label-p2")?.textContent).toBe("Rival felled theirs first");
+    expect(q("timber-label-p2")?.textContent).toBe("Red felled theirs first");
     tapPad("p2", "left");
     await settle();
     expect(chopped("p2")).toBe(0);
@@ -240,7 +240,9 @@ describe("timber tap view: vs Bot", () => {
       await settle();
     }
     expect(chopped("p2")).toBeGreaterThan(3);
-    expect(q("timber-rival-p1")?.textContent).toBe(String(chopped("p2")));
+    expect(q("timber-rival-p1")?.querySelector(".duo-hud__value")?.textContent).toBe(
+      String(chopped("p2")),
+    );
   });
 
   it("lets the bot fell its tree when the human does not chop", async () => {

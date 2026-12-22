@@ -49,15 +49,6 @@
 .cs-dust { fill: rgba(122, 108, 80, 0.2); stroke: #8a7d5e; stroke-width: 3; transform-box: fill-box; transform-origin: center; animation: cs-dust 900ms ease-out forwards; }
 .cs-dust--still { animation: none; opacity: 0.35; }
 .cs-wall__flash { fill: var(--cs-foe); opacity: 0; animation: cs-flash 420ms ease-out; pointer-events: none; }
-.cs-own, .cs-foe { font-family: var(--wg-font-display); font-size: 22px; font-weight: 800; paint-order: stroke; stroke: #14162b; stroke-width: 5; stroke-linejoin: round; }
-.cs-own { fill: var(--cs-own); }
-.cs-foe { fill: var(--cs-foe); }
-.cs-cap { font-family: var(--wg-font-display); font-size: 9px; font-weight: 700; letter-spacing: 0.12em; fill: #f4f1fa; paint-order: stroke; stroke: #14162b; stroke-width: 3; }
-.cs-goal, .cs-clock { font-family: var(--wg-font-display); font-weight: 700; fill: #ffd166; paint-order: stroke; stroke: #14162b; stroke-width: 4; letter-spacing: 0.04em; }
-.cs-goal { font-size: 11px; }
-.cs-clock { font-size: 13px; fill: #f4f1fa; }
-.cs-foot { font-family: var(--wg-font-display); font-size: 15px; font-weight: 700; letter-spacing: 0.04em; fill: #f4f1fa; paint-order: stroke; stroke: #14162b; stroke-width: 4; }
-.cs--won .cs-foot { fill: #ffd166; }
 .duo-reduced .cs-soldier__bob, .duo-reduced .cs-recoil, .duo-reduced .cs-dust, .duo-reduced .cs-wall__flash { animation: none; }
 @keyframes cs-march { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
 @keyframes cs-kick { 0% { transform: translateY(0); } 30% { transform: translateY(7px); } 100% { transform: translateY(0); } }
@@ -66,3 +57,6 @@
 @media (prefers-reduced-motion: reduce) {
   .cs-soldier__bob, .cs-recoil, .cs-dust, .cs-wall__flash { animation: none; }
 }
+/* The clock is short, so it sits between the two scores. */
+.cs .duo-hud--prompt { top: 48px; left: calc(var(--duo-hud-gap) + var(--duo-safe-side)); transform: none; }
+.cs-goal { margin-right: 6px; }

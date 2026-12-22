@@ -1,9 +1,7 @@
 /* Bamboo Slice (44): a warm earth floor, two rows of green canes with seat-coloured nodes, a slate star. */
 .bs-seat { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; box-sizing: border-box; padding: 4px 0 0; }
 .bs-head { display: flex; flex-direction: column; gap: 3px; padding: 0 12px 4px; }
-.bs-status { margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.02rem; font-weight: 700; color: var(--duo-paper); min-height: 1.3em; }
-.bs-seat--live .bs-status { color: var(--duo-butter); }
-.bs-counts { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--wg-color-text-muted); }
+.bs-counts { display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 600; color: var(--duo-paper); }
 .bs-count { display: inline-flex; align-items: center; gap: 5px; }
 .bs-count__dot { width: 10px; height: 10px; border-radius: 50%; }
 .bs-count--p1 .bs-count__dot { background: var(--duo-red); }
@@ -34,5 +32,4 @@
 @keyframes bs-pulse { 50% { transform: scale(1.12); opacity: 0.6; } }
 .bs-ghost { fill: none; stroke: var(--duo-butter); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.7; }
 .bs-flown { fill: none; stroke: #7a4a26; stroke-width: 0.8; stroke-dasharray: 1.5 2.5; stroke-linecap: round; opacity: 0.7; }
-.bs-seat--over .bs-status { color: var(--duo-butter); }
 .duo-reduced .bs-star--idle, .duo-reduced .bs-grab { animation: none; }

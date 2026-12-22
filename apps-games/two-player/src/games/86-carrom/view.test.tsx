@@ -197,7 +197,9 @@ describe("Carrom view: vs Friend", () => {
     expect(inSeat(first, `status-${first}`)?.textContent).toBe(
       "Slide the striker, then pull it back",
     );
-    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe("Rival is aiming");
+    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe(
+      `${first === "p1" ? "Red" : "Blue"} is aiming`,
+    );
     expect(inSeat(first, `strikes-${first}`)?.textContent).toBe("1/30");
   });
 
@@ -482,26 +484,26 @@ describe("Carrom view: the seat view on its own", () => {
   });
 
   it("reads the result of the last strike, a foul, a skipped turn and the end of the match", () => {
-    expect(status(mount(props({ stage: "over", winner: "p1" })))).toBe("You win");
-    expect(status(mount(props({ stage: "over", winner: "p2" })))).toBe("Rival wins");
+    expect(status(mount(props({ stage: "over", winner: "p1" })))).toBe("Red wins");
+    expect(status(mount(props({ stage: "over", winner: "p2" })))).toBe("Blue wins");
     expect(status(mount(props({ stage: "over", draw: true })))).toBe("A draw");
     expect(status(mount({ ...props(), phase: "countdown" }))).toBe("Get ready");
     expect(status(mount(props({ stage: "beat", last: last({ skipped: true }) })))).toBe(
-      "Out of time",
+      "Red ran out of time",
     );
     expect(status(mount(props({ stage: "beat", last: last({ foul: true }) })))).toBe(
-      "You: foul, a puck goes back",
+      "Red: foul, a puck goes back",
     );
-    expect(status(mount(props({ stage: "beat", last: last({ own: 2 }) })))).toBe("You potted 2");
+    expect(status(mount(props({ stage: "beat", last: last({ own: 2 }) })))).toBe("Red potted 2");
     expect(status(mount(props({ stage: "beat", last: last({ rival: 1 }) })))).toBe(
-      "You potted a rival puck",
+      "Red potted a puck of Blue",
     );
     expect(status(mount(props({ stage: "beat", last: last({ queen: "returned" }) })))).toBe(
       "The queen goes back to the centre",
     );
     expect(
       status(mount(props({ stage: "beat", last: last({ seat: "p2", queen: "covered" }) }))),
-    ).toBe("Rival covered the queen");
+    ).toBe("Blue covered the queen");
     expect(status(mount(props({ stage: "beat", last: last({}) })))).toBe("No pot");
   });
 

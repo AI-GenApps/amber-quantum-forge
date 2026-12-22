@@ -180,13 +180,13 @@ describe("Hoops Duel view: the seat view on its own", () => {
         last: { scorer: "p1", x: 50, y: 14 },
       }),
     );
-    expect(text(scored, "hd-caption-p1")).toBe("Basket for you");
+    expect(text(scored, "hd-caption-p1")).toBe("Basket for Red");
     expect(scored.querySelectorAll("[data-testid='hd-pips-mine-p1'] .hd-pip--on")).toHaveLength(2);
     expect(scored.querySelectorAll("[data-testid='hd-pips-rival-p1'] .hd-pip--on")).toHaveLength(1);
     const conceded = props({ phase: "pause", last: { scorer: "p2", x: 50, y: 176 } });
-    expect(captionFor(conceded.view, "p1", "playing", false).text).toBe("Basket against you");
-    expect(text(mount(props({ over: true, winner: "p1" })), "hd-caption-p1")).toBe("You win");
-    expect(text(mount(props({ over: true, winner: "p2" })), "hd-caption-p1")).toBe("Rival wins");
+    expect(captionFor(conceded.view, "p1", "playing", false).text).toBe("Basket for Blue");
+    expect(text(mount(props({ over: true, winner: "p1" })), "hd-caption-p1")).toBe("Red wins");
+    expect(text(mount(props({ over: true, winner: "p2" })), "hd-caption-p1")).toBe("Blue wins");
     expect(text(mount(props({ over: true, winner: "draw" })), "hd-caption-p1")).toBe("A draw");
     expect(text(mount({ ...base, phase: "countdown" }), "hd-caption-p1")).toBe("Get ready");
   });
@@ -201,7 +201,7 @@ describe("Hoops Duel view: the seat view on its own", () => {
       me: { ...view.me, carrying: false },
       rival: { ...view.rival, carrying: true },
     };
-    expect(captionFor(theirs, "p1", "playing", false).text).toBe("Rival has the ball");
+    expect(captionFor(theirs, "p1", "playing", false).text).toBe("Blue has the ball");
     const loose = {
       ...view,
       me: { ...view.me, carrying: false },
@@ -278,7 +278,9 @@ describe("Hoops Duel view: vs Friend", () => {
     expect(spot("p1", "ball").y + spot("p2", "ball").y).toBeCloseTo(190, 1);
     expect(carrier()).not.toBeNull();
     expect(caption(carrier() as Seat)).toBe("Lift your thumb to shoot");
-    expect(caption(other(carrier() as Seat))).toBe("Rival has the ball");
+    expect(caption(other(carrier() as Seat))).toBe(
+      `${carrier() === "p1" ? "Red" : "Blue"} has the ball`,
+    );
     expect(inSeat("p1", "hd-pips-mine-p1")?.children).toHaveLength(5);
     expect(inSeat("p1", "hd-time-p1")?.textContent).toMatch(/^\d+s$/);
   });

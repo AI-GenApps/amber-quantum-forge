@@ -39,11 +39,11 @@
 .fs__side--left { left: 3px; }
 .fs__side--right { right: 3px; }
 .fs__badge { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 8px; border-radius: 12px; background: rgba(35, 38, 74, 0.82); border: 1px solid #363a6b; }
-.fs__label { font-family: var(--wg-font-body); font-size: 0.7rem; color: #a9abcb; }
 .fs-pips { display: inline-flex; gap: 4px; }
 .fs-pip { display: block; width: 12px; height: 12px; border-radius: 50%; background: rgba(244, 241, 250, 0.2); box-shadow: inset 0 0 0 2px rgba(244, 241, 250, 0.3); }
-.fs__count { margin: 0; padding: 2px 8px; border-radius: 999px; background: rgba(35, 38, 74, 0.82); font-family: var(--wg-font-display); font-weight: 800; font-size: 0.78rem; color: #f4f1fa; }
-.fs__status { margin: 0; padding: 0 4px; text-align: center; font-family: var(--wg-font-display); font-weight: 700; font-size: 0.92rem; line-height: 1.2; color: #f4f1fa; }
 .fs--live .fs__status { color: #ffd166; }
 .fs__clock { width: 80%; height: 5px; border-radius: 3px; background: rgba(244, 241, 250, 0.14); overflow: hidden; }
 .fs__clock-fill { display: block; height: 100%; background: #ffd166; }
+.fs__side .duo-hud { width: auto; max-width: 100%; border-radius: 12px; white-space: normal; }
+.fs__badge.duo-hud { padding: 6px 4px; }
+.fs__status.duo-hud { padding: 6px 4px; }

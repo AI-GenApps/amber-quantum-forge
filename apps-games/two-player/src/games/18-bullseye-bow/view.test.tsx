@@ -135,7 +135,9 @@ describe("Bullseye Bow view: vs Friend", () => {
     expect(inSeat(waiting, "sight")).toBeNull();
     expect(inSeat(waiting, "rival-sight")).not.toBeNull();
     expect(inSeat(first ?? "p1", `status-${first}`)?.textContent).toBe("Press and drag to aim");
-    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe("Rival is aiming");
+    expect(inSeat(waiting, `status-${waiting}`)?.textContent).toBe(
+      `${waiting === "p1" ? "Blue" : "Red"} is aiming`,
+    );
     // both seats read the same wind
     expect(inSeat("p1", "windsock")?.dataset.wind).toBe(inSeat("p2", "windsock")?.dataset.wind);
   });
@@ -220,7 +222,7 @@ describe("Bullseye Bow view: vs Bot", () => {
   ] as const)("seat 2 is the bot at level %i and shoots by itself", async (level) => {
     const harness = await play("bot", level);
     expect(q("zone-p2")?.dataset.disabled).toBe("true");
-    expect(inSeat("p1", "hud-p1")?.textContent).toContain("Bot");
+    expect(inSeat("p1", "hud-other-p1")?.textContent).toContain("Bot");
     let shots = 0;
     for (let i = 0; i < 40 && shots < 2; i += 1) {
       if (shooter() === "p1" && stuck() === shots) {

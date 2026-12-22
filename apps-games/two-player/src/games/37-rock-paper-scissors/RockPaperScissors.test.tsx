@@ -66,8 +66,8 @@ describe("37 Rock Paper Scissors view", () => {
     expect(q("rps-you-p1")?.dataset.pick).toBe("rock");
     expect(q("rps-rival-p1")?.dataset.pick).toBe("scissors");
     expect(q("rps-you-p2")?.dataset.pick).toBe("scissors");
-    expect(text("rps-status-p1")).toBe("You win the throw");
-    expect(text("rps-status-p2")).toBe("They win the throw");
+    expect(text("rps-status-p1")).toBe("Red wins the throw");
+    expect(text("rps-status-p2")).toBe("Red wins the throw");
 
     harness.frames(75);
     await settle();
@@ -111,7 +111,7 @@ describe("37 Rock Paper Scissors view", () => {
     harness.frames(130);
     await settle();
     expect(q("rps-you-p1")?.dataset.pick).toBe("none");
-    expect(text("rps-status-p1")).toBe("They win the throw");
+    expect(text("rps-status-p1")).toBe("Bot wins the throw");
   });
 
   it("stops the beat animation when reduced motion is on", async () => {

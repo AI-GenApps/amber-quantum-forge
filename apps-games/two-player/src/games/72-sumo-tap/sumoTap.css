@@ -1,6 +1,6 @@
 /* Sumo Tap: a straw ring with a white rim on a butter field, round wrestlers, pulsing tap discs. */
 .sm { position: absolute; inset: 0; overflow: hidden; }
-.sm__scene { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.sm__scene { position: absolute; left: 0; top: 26px; height: calc(100% - 66px); display: block; pointer-events: none; }
 .sm__field { fill: #86692a; stroke: #b8923a; stroke-width: 3; }
 .sm-ring__rim { fill: #f4f1fa; stroke: #14162b; stroke-width: 3; }
 .sm-ring__mat { fill: #ecd49b; stroke: #b8964d; stroke-width: 3; }
@@ -21,9 +21,6 @@
 .sm-disc { transform-box: fill-box; transform-origin: center; animation: sm-hit 150ms ease-out; }
 .sm-disc--bot { opacity: 0.55; }
 .sm-disc--still, .duo-reduced .sm-disc, .duo-reduced .sm-wrestler, .duo-reduced .sm-puff { animation: none; transition: none; }
-.sm__count { position: absolute; left: 6%; top: 12px; width: 26%; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 3.6rem; font-weight: 800; line-height: 1; pointer-events: none; }
-.sm__rival { position: absolute; right: 6%; top: 12px; width: 26%; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.5rem; color: var(--wg-color-text-muted, #a9abcb); pointer-events: none; }
-.sm__label { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.1rem; font-weight: 700; letter-spacing: 0.04em; pointer-events: none; }
 .sm__label--won { color: var(--duo-butter, #ffd166); }
 @keyframes sm-hit { from { transform: scale(1.14); } to { transform: scale(1); } }
 @keyframes sm-fade { from { opacity: 1; } to { opacity: 0.2; } }

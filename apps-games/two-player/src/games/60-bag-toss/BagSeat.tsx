@@ -1,4 +1,9 @@
-import { type GestureSink, otherSeat, type Point } from "@web-games/two-player-core";
+import {
+  type GestureSink,
+  type MatchMode,
+  otherSeat,
+  type Point,
+} from "@web-games/two-player-core";
 import {
   BAGS_PER_SEAT,
   type BagAction,
@@ -10,6 +15,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore, TurnPrompt } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import { createSwipeSink } from "../11-cup-toss/swipe";
 import { BagArt, BagStack, BoardArt, Puff } from "./art";
 import {
@@ -29,7 +36,7 @@ const HINT_TICKS = 100;
 const PUFF_TICKS = 16;
 
 const label = (props: SeatProps<BagView, BagAction>, hinted: boolean): string => {
-  const { view, phase, isBot, seat } = props;
+  const { view, phase, isBot, seat, mode } = props;
   if (view.winner !== null) {
     if (view.winner === "draw") return "All square";
     return view.winner === seat ? "Board master!" : "Out-tossed";
@@ -37,19 +44,23 @@ const label = (props: SeatProps<BagView, BagAction>, hinted: boolean): string =>
   if (phase === "countdown") return "Get ready";
   if (view.phase === "tally") return `Round ${view.round} done`;
   if (isBot) return view.yourTurn ? "Bot is throwing" : "Bot waits";
-  if (!view.yourTurn) return view.phase === "slide" ? "Bag on the move" : "Rival is throwing";
+  if (!view.yourTurn)
+    return view.phase === "slide" ? "Bag on the move" : `${opponentName(mode, seat)} is throwing`;
   return hinted ? "Swipe up, longer and quicker" : "Your throw: swipe up";
 };
 
 /** The round tally in words, from this seat's side. */
-const tallyText = (view: BagView): string => {
+const tallyText = (view: BagView, mode: MatchMode): string => {
   const tally = view.lastRound;
   if (!tally) return "";
   const rival = otherSeat(view.you);
   const mine = tally.net[view.you];
   const theirs = tally.net[rival];
-  const verdict = mine > 0 ? `+${mine} to you` : theirs > 0 ? `+${theirs} to rival` : "no score";
-  return `Round ${tally.round}: you ${tally.gross[view.you]}, rival ${tally.gross[rival]}, ${verdict}`;
+  const me = sideName(mode, view.you);
+  const them = sideName(mode, rival);
+  const verdict =
+    mine > 0 ? `+${mine} to ${me}` : theirs > 0 ? `+${theirs} to ${them}` : "no score";
+  return `Round ${tally.round}: ${me} ${tally.gross[view.you]}, ${them} ${tally.gross[rival]}, ${verdict}`;
 };
 
 interface Flight {
@@ -168,7 +179,7 @@ export function BagSeat(props: SeatProps<BagView, BagAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`Round ${view.round}: you ${view.totals[seat]} points, rival ${view.totals[rival]}, first to ${WIN_TOTAL}`}
+        aria-label={`Round ${view.round}: ${view.totals[seat]} points here, ${view.totals[rival]} for ${opponentName(mode, seat)}, first to ${WIN_TOTAL}`}
       >
         <BoardArt layout={layout} />
         <g data-testid={`bag-bags-${seat}`}>
@@ -210,6 +221,15 @@ export function BagSeat(props: SeatProps<BagView, BagAction>) {
             );
           })}
         </g>
+        {view.phase === "aim" && view.yourTurn && view.bagsLeft[seat] > 0 ? (
+          <BagArt
+            testid={`bag-ready-${seat}`}
+            cx={toPixels(layout, originFor(seat, seat).x, originFor(seat, seat).y).x}
+            cy={toPixels(layout, originFor(seat, seat).x, originFor(seat, seat).y).y}
+            scale={layout.scale * 2.4}
+            own
+          />
+        ) : null}
         {stray && toss ? (
           <BagArt
             testid={`bag-stray-${seat}`}
@@ -237,7 +257,7 @@ export function BagSeat(props: SeatProps<BagView, BagAction>) {
           total={BAGS_PER_SEAT}
           own
           x={size.width - 14 - BAGS_PER_SEAT * 17}
-          y={size.height - 44}
+          y={size.height - 58}
         />
         <BagStack
           testid={`bag-stack-rival-${seat}`}
@@ -245,36 +265,35 @@ export function BagSeat(props: SeatProps<BagView, BagAction>) {
           total={BAGS_PER_SEAT}
           own={false}
           x={14}
-          y={layout.stripHeight + 6}
+          y={layout.stripHeight - 12}
         />
       </svg>
-      <div class="bt-strip">
-        <p class="bt-round" data-testid={`bag-round-${seat}`}>
-          Round {view.round} / first to {WIN_TOTAL}
-        </p>
-        <p class="bt-rival" data-testid={`bag-rival-${seat}`}>
-          {view.totals[rival]}
-        </p>
-      </div>
-      <p class="bt-note" data-testid={`bag-result-${seat}`}>
+      <GameScore
+        label="Points"
+        value={view.totals[seat]}
+        of={WIN_TOTAL}
+        data-testid={`bag-total-${seat}`}
+      />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={view.totals[rival]}
+        data-testid={`bag-rival-${seat}`}
+      />
+      <TurnPrompt data-testid={`bag-result-${seat}`}>
         {toss && landed && view.phase !== "tally" && view.phase !== "over"
-          ? `${toss.seat === seat ? "You" : "Rival"}: ${RESULT_TEXT[toss.result]}`
+          ? `${sideName(mode, toss.seat)}: ${RESULT_TEXT[toss.result]}`
           : ""}
+      </TurnPrompt>
+      <p class="bt-round" data-testid={`bag-round-${seat}`}>
+        Round {view.round}
       </p>
       {view.phase === "tally" && view.lastRound ? (
         <p class="bt-tally" data-testid={`bag-tally-${seat}`}>
-          {tallyText(view)}
+          {tallyText(view, mode)}
         </p>
       ) : null}
-      <div class="bt-foot">
-        <p class="bt-total" data-testid={`bag-total-${seat}`}>
-          {view.totals[seat]}
-        </p>
-        <p class="bt-label" data-testid={`bag-label-${seat}`}>
-          {label(props, hinted)}
-        </p>
-        <span />
-      </div>
+      <GameHint data-testid={`bag-label-${seat}`}>{label(props, hinted)}</GameHint>
     </div>
   );
 }

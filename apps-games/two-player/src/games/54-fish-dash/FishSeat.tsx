@@ -3,6 +3,8 @@ import type { FishView, SteerAction } from "@web-games/two-player-core/games/54-
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { TurnPrompt } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import { ChaserWall, CoralRow, FishArt, Water } from "./art";
 import "./fishDash.css";
 import {
@@ -25,7 +27,7 @@ const GAP_FULL = 60;
 
 /** One seat of Fish Dash: its own lane upright with the swim scrolling down, and the rival's progress above. */
 export function FishSeat(props: SeatProps<FishView, SteerAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, submit, feel, mode, isBot, size, reducedMotion } = props;
   const rivalSeat = seat === "p1" ? "p2" : "p1";
   const [touched, setTouched] = useState(false);
   const frame = useMemo(() => frameFor(size), [size]);
@@ -85,7 +87,7 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
         height={size.height}
         viewBox={frame.viewBox}
         role="img"
-        aria-label={`Lane seen by ${seatName(seat)}: ${metres(view.distance)} swum, chasers ${metres(view.gap)} behind, rival ${metres(view.rival.distance)}`}
+        aria-label={`Lane seen by ${seatName(seat)}: ${metres(view.distance)} swum, chasers ${metres(view.gap)} behind, ${opponentName(mode, seat)} ${metres(view.rival.distance)}`}
       >
         <Water
           vw={frame.vw}
@@ -126,24 +128,28 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
         ) : null}
         <ChaserWall y={wallY} tick={view.tick} still={reducedMotion} bottom={LANE_H + 40} />
       </svg>
-      <div class="fish__hud" aria-hidden="true">
-        <span
-          class="fish__stat"
+      <p class="duo-hud duo-hud--score duo-hud--left" aria-hidden="true">
+        <span class="duo-hud__label">{sideName(mode, seat)}</span>
+        <strong
+          class="duo-hud__value"
           data-testid={`fish-dist-${seat}`}
           style={{ color: SEAT_COLOUR[seat] }}
         >
           {metres(view.distance)}
-        </span>
-        <span
-          class="fish__stat fish__stat--rival"
+        </strong>
+      </p>
+      <p class="duo-hud duo-hud--score duo-hud--right" aria-hidden="true">
+        <span class="duo-hud__label">{opponentName(mode, seat)}</span>
+        <strong
+          class="duo-hud__value"
           data-testid={`fish-rival-${seat}`}
           data-distance={view.rival.distance.toFixed(1)}
           data-alive={view.rival.alive ? "true" : "false"}
           style={{ color: SEAT_COLOUR[rivalSeat] }}
         >
-          {view.rival.alive ? `Rival ${metres(view.rival.distance)}` : "Rival caught"}
-        </span>
-      </div>
+          {view.rival.alive ? metres(view.rival.distance) : "caught"}
+        </strong>
+      </p>
       <div class="fish__gap" aria-hidden="true">
         <span class="fish__gaplabel">Chasers {metres(Math.max(0, view.gap))}</span>
         <span class="fish__gaptrack">
@@ -154,9 +160,9 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
           />
         </span>
       </div>
-      <p class={`fish__label fish__label--${words.tone}`} data-testid={`fish-label-${seat}`}>
+      <TurnPrompt class={`fish__label--${words.tone}`} data-testid={`fish-label-${seat}`}>
         {words.text}
-      </p>
+      </TurnPrompt>
     </div>
   );
 }

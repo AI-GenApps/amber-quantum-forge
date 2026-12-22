@@ -3,36 +3,26 @@ import type { FlipAction, FlipView } from "@web-games/two-player-core/games/66-f
 import { useMemo } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { sideName } from "../../shell/seats";
 import { Figure, HopRing, Stage, WindStreaks } from "./Art";
 import { useFlipFeel } from "./feel";
 import "./flip.css";
-import { captionFor, frameFor, pipsOf, SEAT_COLOUR, windStrength } from "./frame";
+import { captionFor, frameFor, windStrength } from "./frame";
 
 type Props = SeatProps<FlipView, FlipAction>;
-
-const Pips = ({ wins, colour, testId }: { wins: number; colour: string; testId: string }) => (
-  <span class="fw-pips" data-testid={testId} data-wins={wins}>
-    {pipsOf(wins).map((on, i) => (
-      <i
-        key={i}
-        class={on ? "fw-pip fw-pip--on" : "fw-pip"}
-        style={on ? { background: colour } : undefined}
-      />
-    ))}
-  </span>
-);
 
 /** The wind as an arrow in a pill: a dash for none, one head for light, a double head and a thicker line for strong. */
 function WindGauge({ wind, testId }: { wind: FlipView["wind"]; testId: string }) {
   const strength = windStrength(wind.level);
   return (
     <span
-      class="fw-wind"
+      class="duo-hud duo-hud--score duo-hud--left fw-wind"
       data-testid={testId}
       data-level={wind.level}
       data-dir={strength === 0 ? 0 : wind.dir}
     >
-      <span class="fw-wind__label">Wind</span>
+      <span class="duo-hud__label">Wind</span>
       <svg class="fw-wind__arrow" viewBox="0 0 44 14" aria-hidden="true">
         {strength === 0 ? (
           <path class="fw-wind__dash" d="M14 7 H30" />
@@ -55,7 +45,7 @@ function WindGauge({ wind, testId }: { wind: FlipView["wind"]; testId: string })
 
 /** One seat of Flip Wrestle: the mat side on, this seat's wrestler on the left facing right. The whole half is the hop button. */
 export function FlipSeat(props: Props) {
-  const { seat, view, phase, isBot, submit, size, feel, reducedMotion, scores } = props;
+  const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion, scores } = props;
   const rival = seat === "p1" ? "p2" : "p1";
   const frame = useMemo(() => frameFor(size), [size]);
 
@@ -84,7 +74,7 @@ export function FlipSeat(props: Props) {
   });
 
   const motion = !reducedMotion;
-  const caption = captionFor(view, seat, phase, isBot);
+  const caption = captionFor(view, seat, phase, isBot, mode);
 
   return (
     <div
@@ -104,7 +94,7 @@ export function FlipSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Mat seen by ${seat === "p1" ? "Red" : "Blue"}: you ${scores[seat]} rounds, rival ${scores[rival]}, ${view.wind.level} wind`}
+        aria-label={`Mat seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${scores[seat]} rounds, ${sideName(mode, rival)} ${scores[rival]}, ${view.wind.level} wind`}
       >
         <Stage frame={frame} mat={view.mat} />
         <WindStreaks wind={view.wind} tick={view.tick} drift={motion} />
@@ -126,18 +116,14 @@ export function FlipSeat(props: Props) {
           testId={`fw-fig-own-${seat}`}
         />
       </svg>
-      <div class="fw__hud" aria-hidden="true">
-        <Pips wins={scores[seat]} colour={SEAT_COLOUR[seat]} testId={`fw-pips-mine-${seat}`} />
-        <WindGauge wind={view.wind} testId={`fw-wind-${seat}`} />
-        <Pips wins={scores[rival]} colour={SEAT_COLOUR[rival]} testId={`fw-pips-rival-${seat}`} />
-      </div>
-      <p
-        class={`fw__caption fw__caption--${caption.tone}`}
+      <WindGauge wind={view.wind} testId={`fw-wind-${seat}`} />
+      <GameHint
+        class={`fw__caption--${caption.tone}`}
         data-testid={`fw-caption-${seat}`}
         role="status"
       >
         {caption.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

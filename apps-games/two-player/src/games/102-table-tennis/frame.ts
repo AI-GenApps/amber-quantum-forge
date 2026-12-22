@@ -1,15 +1,19 @@
 import type { Point } from "@web-games/two-player-core";
 import {
   BACK_ZONE,
+  NET_Y,
   RACKET_RADIUS,
   TABLE_LENGTH,
   TABLE_WIDTH,
 } from "@web-games/two-player-core/games/102-table-tennis";
 
-/** The part of the table one seat sees: a strip of the rival's half past the net, its own half and back zone. */
+/**
+ * The part of the table one seat sees: the net, its own half and back zone. The rival's half is the
+ * other seat's picture across the score bar, so the two read as one table with one ball.
+ */
 export const VIEW_LEFT = -10;
 export const VIEW_RIGHT = TABLE_WIDTH + 10;
-export const VIEW_TOP = 46;
+export const VIEW_TOP = NET_Y - 3;
 const VIEW_BOTTOM = TABLE_LENGTH + BACK_ZONE + 6;
 
 /** Length of the far racket's handle past its blade, and the gap kept between it and the view's edge. */
@@ -49,7 +53,8 @@ export const frameFor = (size: { readonly width: number; readonly height: number
   return {
     scale,
     x0: (VIEW_LEFT + VIEW_RIGHT) / 2 - width / scale / 2,
-    y0: VIEW_BOTTOM - height / scale,
+    // The net stays at the top edge; spare height shows more floor behind the own end.
+    y0: VIEW_TOP,
     width,
     height,
   };

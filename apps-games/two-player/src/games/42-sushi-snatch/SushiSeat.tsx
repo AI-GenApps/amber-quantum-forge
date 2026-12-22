@@ -4,6 +4,8 @@ import { POINTS_TO_WIN } from "@web-games/two-player-core/games/42-sushi-snatch"
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { DISH_NAMES, DishGlyph, Tray } from "./art";
 import { Chopsticks } from "./Chopsticks";
 import { frameAngle, pickDish, reach, ringLayout, ringPoint } from "./layout";
@@ -11,10 +13,10 @@ import "./sushi.css";
 
 const other = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 
-const caption = ({ view, phase, isBot, seat }: SeatProps<SushiView, SushiAction>): string => {
+const caption = ({ view, phase, mode, isBot, seat }: SeatProps<SushiView, SushiAction>): string => {
   if (phase === "countdown") return "Get ready";
   if (view.scores[seat] >= POINTS_TO_WIN) return "Full plate!";
-  if (view.scores[other(seat)] >= POINTS_TO_WIN) return "Rival ate first";
+  if (view.scores[other(seat)] >= POINTS_TO_WIN) return `${opponentName(mode, seat)} ate first`;
   if (view.locks[seat] > 0) return "Oops, wait";
   return isBot ? "Bot eats here" : "Tap your food";
 };
@@ -137,16 +139,19 @@ export function SushiSeat(props: SeatProps<SushiView, SushiAction>) {
           <circle class="sushi__lock" cx={layout.cx} cy={layout.cy} r={layout.radius} />
         ) : null}
       </svg>
-      <p class="sushi__score" data-testid={`sushi-score-${seat}`}>
-        <span class="sushi__score-mine">{view.scores[seat]}</span>
-        <span class="sushi__score-goal"> / {POINTS_TO_WIN}</span>
-      </p>
-      <p class="sushi__rival" data-testid={`sushi-rival-${seat}`}>
-        {view.scores[rival]}
-      </p>
-      <p class="sushi__label" data-testid={`sushi-label-${seat}`}>
-        {caption(props)}
-      </p>
+      <GameScore
+        label="Points"
+        value={view.scores[seat]}
+        of={POINTS_TO_WIN}
+        data-testid={`sushi-score-${seat}`}
+      />
+      <GameScore
+        label={opponentName(props.mode, seat)}
+        value={view.scores[rival]}
+        corner="right"
+        data-testid={`sushi-rival-${seat}`}
+      />
+      <GameHint data-testid={`sushi-label-${seat}`}>{caption(props)}</GameHint>
     </div>
   );
 }

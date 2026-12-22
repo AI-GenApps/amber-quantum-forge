@@ -103,10 +103,10 @@ describe("tug of war view: vs Friend", () => {
   it("moves the flag toward the seat that taps, in each seat's own frame", async () => {
     await play("friend");
     await mash("p1", 3);
-    expect(q("tug-taps-p1")?.textContent).toBe("3");
+    expect(q("tug-taps-p1")?.textContent).toBe("Taps3");
     expect(q("tug-p1")?.dataset.pull).toBe("3");
     expect(q("tug-p2")?.dataset.pull).toBe("-3");
-    expect(q("tug-rival-p2")?.textContent).toBe("3");
+    expect(q("tug-rival-p2")?.textContent).toBe("Red3");
     await mash("p2", 5);
     expect(q("tug-p2")?.dataset.pull).toBe("2");
     expect(q("tug-p1")?.dataset.pull).toBe("-2");
@@ -119,8 +119,8 @@ describe("tug of war view: vs Friend", () => {
     app?.frames(3);
     tap("p1", 3);
     await settle();
-    expect(q("tug-taps-p1")?.textContent).toBe("2");
-    expect(q("tug-taps-p2")?.textContent).toBe("1");
+    expect(q("tug-taps-p1")?.textContent).toBe("Taps2");
+    expect(q("tug-taps-p2")?.textContent).toBe("Taps1");
   });
 
   it("drops taps that come faster than the cap", async () => {
@@ -128,7 +128,7 @@ describe("tug of war view: vs Friend", () => {
     tap("p1", 1);
     tap("p1", 2);
     await settle();
-    expect(q("tug-taps-p1")?.textContent).toBe("1");
+    expect(q("tug-taps-p1")?.textContent).toBe("Taps1");
   });
 
   it("ends the pull at a lead of 12 and shows the winner", async () => {
@@ -140,7 +140,7 @@ describe("tug of war view: vs Friend", () => {
     expect(q("tug-label-p1")?.textContent).toBe("Pulled it!");
     tap("p1", 4);
     await settle();
-    expect(q("tug-taps-p1")?.textContent).toBe("12");
+    expect(q("tug-taps-p1")?.textContent).toBe("Taps12");
   });
 
   it("plays the tap sound for accepted taps only", async () => {
@@ -159,7 +159,7 @@ describe("tug of war view: vs Bot", () => {
     expect(q("tug-label-p2")?.textContent).toBe("Bot taps here");
     app?.frames(30);
     await settle();
-    expect(Number(q("tug-taps-p2")?.textContent)).toBeGreaterThan(0);
+    expect(Number(q("tug-taps-p2")?.textContent?.replace("Taps", ""))).toBeGreaterThan(0);
     expect(Number(q("tug-p1")?.dataset.pull)).toBeLessThan(0);
     expect(Number(q("tug-p2")?.dataset.pull)).toBeGreaterThan(0);
   });
@@ -181,7 +181,7 @@ describe("tug of war view: reduced motion", () => {
     await play("friend", null, { reduced: true });
     tap("p1");
     await settle();
-    expect(q("tug-taps-p1")?.textContent).toBe("1");
+    expect(q("tug-taps-p1")?.textContent).toBe("Taps1");
     expect(app?.host.querySelector("[data-testid='tug-p1'] .tug__pulse--still")).not.toBeNull();
   });
 });

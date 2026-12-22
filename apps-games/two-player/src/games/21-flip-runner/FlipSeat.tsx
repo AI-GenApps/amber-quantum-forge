@@ -3,8 +3,11 @@ import type { FlipAction, FlipView } from "@web-games/two-player-core/games/21-f
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import {
   corridorFrame,
+  HINT_BAND,
   metres,
   RUN_Y,
   runLabel,
@@ -24,9 +27,11 @@ const PIPS = 5;
  * second finger that lands while the first is down is ignored.
  */
 export function FlipSeat(props: SeatProps<FlipView, FlipAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, scores, reducedMotion } = props;
-  const frame = useMemo(() => corridorFrame(size), [size]);
-  const rival = seat === "p1" ? "p2" : "p1";
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
+  const frame = useMemo(
+    () => corridorFrame({ width: size.width, height: size.height - HINT_BAND }),
+    [size],
+  );
   const x = runnerX(frame, view.wall, view.air);
 
   const sink = useMemo<GestureSink | null>(() => {
@@ -100,22 +105,21 @@ export function FlipSeat(props: SeatProps<FlipView, FlipAction>) {
           still={reducedMotion}
         />
       </svg>
-      <div class="fr__hud fr__hud--right">
-        <p class="fr__metres" data-testid={`flip-metres-${seat}`}>
-          {metres(view.distance)}
-          <span class="fr__unit"> m</span>
-        </p>
-        <p class="fr__rival" data-testid={`flip-rival-${seat}`}>
-          Rival {metres(view.rival.distance)} m{view.rival.alive ? "" : " (out)"}
-        </p>
-        <p class="fr__label" data-testid={`flip-label-${seat}`}>
-          {runLabel(view, phase === "countdown", isBot)}
-        </p>
-      </div>
-      <div class="fr__hud fr__hud--left">
-        <p class="fr__rounds" data-testid={`flip-rounds-${seat}`}>
-          Rounds {scores[seat]} : {scores[rival]}
-        </p>
+      <GameScore
+        label="Run"
+        value={`${metres(view.distance)} m`}
+        data-testid={`flip-metres-${seat}`}
+      />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={`${metres(view.rival.distance)} m${view.rival.alive ? "" : " (out)"}`}
+        data-testid={`flip-rival-${seat}`}
+      />
+      <GameHint data-testid={`flip-label-${seat}`}>
+        {runLabel(view, phase === "countdown", isBot)}
+      </GameHint>
+      <div class="fr__hud">
         <p class="fr__speed" data-testid={`flip-speed-${seat}`} data-lit={lit}>
           {Array.from({ length: PIPS }, (_, i) => (
             <span key={i} class={i < lit ? "fr__pip fr__pip--on" : "fr__pip"} />

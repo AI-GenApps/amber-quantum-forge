@@ -9,6 +9,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameScore, TurnPrompt } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { BladeArt, KNIFE, LogArt, Splinters } from "./art";
 import { dotStates, flightProgress, logLayout, seatAngle, stuckPlace } from "./geometry";
 import "./knifeToss.css";
@@ -36,7 +38,7 @@ interface Marks {
 
 /** One seat of Knife Toss: the shared log drawn upright, this seat's blades and a tap pad over the half. */
 export function KnifeSeat(props: SeatProps<KnifeView, KnifeAction>) {
-  const { seat, view, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, mode, submit, feel, isBot, size, reducedMotion } = props;
   const layout = useMemo(() => logLayout(size), [size]);
   const rival = seat === "p1" ? "p2" : "p1";
 
@@ -228,18 +230,19 @@ export function KnifeSeat(props: SeatProps<KnifeView, KnifeAction>) {
           })}
         </g>
       </svg>
-      <div class="knife__head">
-        <p class="knife__score" data-testid={`knife-score-${seat}`}>
-          {view.points[seat]}
-          <span class="knife__goal">/{WIN_POINTS}</span>
-        </p>
-        <p class="knife__label" data-testid={`knife-label-${seat}`}>
-          {label(props)}
-        </p>
-        <p class="knife__rival" data-testid={`knife-rival-${seat}`}>
-          {view.points[rival]}
-        </p>
-      </div>
+      <GameScore
+        label="Points"
+        value={view.points[seat]}
+        of={WIN_POINTS}
+        data-testid={`knife-score-${seat}`}
+      />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={view.points[rival]}
+        data-testid={`knife-rival-${seat}`}
+      />
+      <TurnPrompt data-testid={`knife-label-${seat}`}>{label(props)}</TurnPrompt>
       <p class="knife__spacing sr-only">Blades need {SEPARATION} degrees of free wood.</p>
     </div>
   );

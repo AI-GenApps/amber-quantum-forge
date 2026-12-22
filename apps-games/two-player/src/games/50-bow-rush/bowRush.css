@@ -9,11 +9,6 @@
 .br-bar__track { fill: #44286a; }
 .br-bar__own { fill: var(--br-own); }
 .br-bar__rival { fill: var(--br-rival); stroke: #14162b; stroke-width: 1; stroke-linejoin: round; }
-.br-hud__own { font-family: var(--wg-font-display); font-size: 26px; font-weight: 800; fill: var(--duo-paper, #f4f1fa); }
-.br-hud__goal { font-size: 14px; font-weight: 600; fill: var(--wg-color-text-muted, #a9abcb); }
-.br-hud__rival { font-family: var(--wg-font-display); font-size: 16px; font-weight: 700; fill: var(--br-rival); }
-.br-status { font-family: var(--wg-font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.03em; fill: var(--duo-paper, #f4f1fa); opacity: 0.85; }
-.br-seat[data-result="won"] .br-status { fill: var(--duo-butter, #ffd166); }
 .br-disc__rim { fill: #f6e9d0; stroke: #14162b; stroke-width: 1.5; }
 .br-disc__ring { fill: #ff6b57; }
 .br-disc__ring2 { fill: #2ec4b6; }
@@ -39,3 +34,7 @@
 .br-pop__ring { fill: none; stroke: #ffd166; stroke-width: 3; }
 .br-pop__text { font-family: var(--wg-font-display); font-size: 16px; font-weight: 800; fill: #ffd166; }
 @keyframes br-glow { from { opacity: 0.7; } to { opacity: 1; } }
+/* The race bar runs along the top, so the scores sit under it. */
+.br-seat .duo-hud--score { top: 36px; }
+/* Room under the lane so the hint never covers the bow. */
+.br-seat .br-lane-svg { height: calc(100% - 38px); }

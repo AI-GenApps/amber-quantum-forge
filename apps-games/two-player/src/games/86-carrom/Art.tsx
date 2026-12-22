@@ -258,7 +258,7 @@ export function QueenBadge({
   status: "board" | "pending" | "covered";
   tone: Seat | null;
 }) {
-  const note = status === "board" ? "on board" : status === "pending" ? "cover" : "covered";
+  const note = status === "board" ? "free" : status === "pending" ? "cover" : "done";
   return (
     <g
       transform={`translate(${x} ${y})`}

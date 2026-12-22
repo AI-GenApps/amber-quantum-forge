@@ -21,6 +21,8 @@ afterEach(() => {
 const q = (id: string): HTMLElement | null =>
   app?.host.querySelector<HTMLElement>(`[data-testid='${id}']`) ?? null;
 const text = (id: string): string => q(id)?.textContent ?? "";
+const value = (id: string): string | null =>
+  document.querySelector(`[data-testid="${id}"] .duo-hud__value`)?.textContent ?? null;
 
 type Seat = "p1" | "p2";
 const REGION = { width: 390, height: 380 };
@@ -152,7 +154,7 @@ describe("Cup Toss view: vs Friend", () => {
     expect(cups("p1")).toBe(6);
     expect(cups("p2")).toBe(6);
     expect(text("cup-label-p1")).toBe("Ball 1 of 2: swipe up");
-    expect(text("cup-label-p2")).toBe("Rival is throwing");
+    expect(text("cup-label-p2")).toBe("Red is throwing");
     expect(q("cup-seat-p1")?.dataset.turn).toBe("yours");
     expect(q("cup-balls-p1")?.dataset.count).toBe("2");
   });
@@ -165,9 +167,9 @@ describe("Cup Toss view: vs Friend", () => {
     await run(ARRIVE_TICKS + 4);
     expect(q("cup-splash")).not.toBeNull();
     expect(cups("p1")).toBe(5);
-    expect(text("cup-left-p1")).toBe("5/6");
-    expect(text("cup-result-p1")).toBe("You: Splash!");
-    expect(text("cup-result-p2")).toBe("Rival: Splash!");
+    expect(value("cup-left-p1")).toBe("5");
+    expect(text("cup-result-p1")).toBe("Red: Splash!");
+    expect(text("cup-result-p2")).toBe("Red: Splash!");
     expect(app?.audioPlayed).toContain("score");
     expect(cups("p2")).toBe(6);
     await run(60);
@@ -194,7 +196,7 @@ describe("Cup Toss view: vs Friend", () => {
     await swipe("p2", FRONT_CUP_SPEED);
     await run(ARRIVE_TICKS + 4);
     expect(cups("p2")).toBe(5);
-    expect(text("cup-result-p1")).toBe("Rival: Splash!");
+    expect(text("cup-result-p1")).toBe("Blue: Splash!");
   });
 
   it("ignores a swipe by the seat that is not throwing", async () => {
@@ -243,7 +245,7 @@ describe("Cup Toss view: vs Bot", () => {
     await run(80);
     expect(text("cup-label-p2")).toBe("Bot is throwing");
     await run(400);
-    expect(text("cup-result-p1")).toMatch(/^Rival: /);
+    expect(text("cup-result-p1")).toMatch(/^Bot: /);
     expect(app?.host.querySelectorAll("[data-testid^='cup-ball-p2']").length).toBeGreaterThan(0);
   });
 
@@ -263,6 +265,6 @@ describe("Cup Toss view: reduced motion", () => {
     expect(cups("p1")).toBe(5);
     await run(ARRIVE_TICKS + 2);
     expect(q("cup-splash")).toBeNull();
-    expect(text("cup-result-p1")).toBe("You: Splash!");
+    expect(text("cup-result-p1")).toBe("Red: Splash!");
   });
 });

@@ -7,6 +7,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameScore, TurnPrompt } from "../../layout";
+import { sideName, sidePossessive } from "../../shell/seats";
 import { FlyArt, Frog, LandingRing, Meadow, ReadyRing } from "./art";
 import "./frogFlies.css";
 import {
@@ -26,7 +28,7 @@ const TOP = EDGE_Y.p2;
 
 /** One seat of Frog Flies: the whole meadow upright with your frog at the bottom, a finger to slide and tap. */
 export function FrogSeat(props: SeatProps<FrogFliesView, FrogAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const rivalSeat = seat === "p1" ? "p2" : "p1";
   const frame = useMemo(() => frameFor(size), [size]);
   const [touched, setTouched] = useState(false);
@@ -51,7 +53,7 @@ export function FrogSeat(props: SeatProps<FrogFliesView, FrogAction>) {
 
   useFrogFeel(seat, view, frame, feel, !isBot);
   const { me, rival, fly, points } = view;
-  const words = wordsFor(view.result, seat, isBot, phase, me.stun > 0, touched);
+  const words = wordsFor(view.result, seat, isBot, phase, me.stun > 0, touched, mode);
   const incoming = rival.phase !== "idle";
   const aiming = !isBot && touched && Math.abs(me.targetX - me.x) > 1;
 
@@ -68,7 +70,7 @@ export function FrogSeat(props: SeatProps<FrogFliesView, FrogAction>) {
         height={size.height}
         viewBox={frame.viewBox}
         role="img"
-        aria-label={`Meadow seen by ${seatName(seat)}: you ${points.you} points, rival ${points.rival}, first to ${POINT_GOAL}`}
+        aria-label={`Meadow seen by ${seatName(seat)}: ${sideName(mode, seat)} ${points.you} points, ${sideName(mode, rivalSeat)} ${points.rival}, first to ${POINT_GOAL}`}
       >
         <Meadow frame={frame} />
         {incoming ? <LandingRing x={rival.x} y={BOTTOM} testId={`ff-landing-${seat}`} /> : null}
@@ -120,30 +122,26 @@ export function FrogSeat(props: SeatProps<FrogFliesView, FrogAction>) {
           />
         ) : null}
       </svg>
-      <div class="ff__hud">
-        <div class="ff__score" data-testid={`ff-score-${seat}`}>
-          <span
-            class="ff__pts"
-            style={{ color: SEAT_COLOUR[seat] }}
-            data-testid={`ff-points-you-${seat}`}
-            data-points={points.you}
-          >
-            {points.you}
-          </span>
-          <span class="ff__goal">first to {POINT_GOAL}</span>
-          <span
-            class="ff__pts"
-            style={{ color: SEAT_COLOUR[rivalSeat] }}
-            data-testid={`ff-points-rival-${seat}`}
-            data-points={points.rival}
-          >
-            {points.rival}
-          </span>
-        </div>
-        <p class={`ff__label ff__label--${words.tone}`} data-testid={`ff-label-${seat}`}>
-          {words.text}
-        </p>
-      </div>
+      <GameScore
+        label={`${sidePossessive(mode, seat)} points`}
+        value={points.you}
+        of={POINT_GOAL}
+        data-testid={`ff-points-you-${seat}`}
+        data-points={points.you}
+        style={{ borderBottom: `3px solid ${SEAT_COLOUR[seat]}` }}
+      />
+      <GameScore
+        corner="right"
+        label={`${sidePossessive(mode, rivalSeat)} points`}
+        value={points.rival}
+        of={POINT_GOAL}
+        data-testid={`ff-points-rival-${seat}`}
+        data-points={points.rival}
+        style={{ borderBottom: `3px solid ${SEAT_COLOUR[rivalSeat]}` }}
+      />
+      <TurnPrompt class={`ff__label--${words.tone}`} data-testid={`ff-label-${seat}`}>
+        {words.text}
+      </TurnPrompt>
     </div>
   );
 }

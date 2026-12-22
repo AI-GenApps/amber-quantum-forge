@@ -1,4 +1,4 @@
-import type { Seat, Size } from "@web-games/two-player-core";
+import type { MatchMode, Seat, Size } from "@web-games/two-player-core";
 import {
   ARENA_CORNER,
   ARENA_HEIGHT,
@@ -8,8 +8,8 @@ import {
   PLANK_HALF,
   PLANK_PIVOT_X,
   PLANK_PIVOT_Y,
-  TARGET_HITS,
 } from "@web-games/two-player-core/games/98-car-clash";
+import { sideSays } from "../../shell/seats";
 
 export const SEAT_COLOUR: Readonly<Record<Seat, string>> = { p1: "#ff6b57", p2: "#4f9dff" };
 
@@ -75,10 +75,6 @@ export const PLANK = {
 /** Wheel turn in degrees for the ground a car has covered. */
 export const wheelTurn = (x: number): number => x * 38;
 
-/** Head-hit pips: one per hit needed, filled for the hits landed. */
-export const pipsOf = (hits: number): readonly boolean[] =>
-  Array.from({ length: TARGET_HITS }, (_, i) => i < hits);
-
 /** A wavy strip below the floor as a path: `waves` humps of `amp` units at height `y`, shifted by `shift`. */
 export const wavePath = (y: number, amp: number, waves: number, shift: number): string => {
   const step = (ARENA_LENGTH + 20) / (waves * 2);
@@ -104,13 +100,16 @@ export const captionFor = (
   phase: string,
   isBot: boolean,
   toggle: boolean,
+  mode: MatchMode = "friend",
+  me: Seat = "p1",
 ): Caption => {
+  const other: Seat = me === "p1" ? "p2" : "p1";
   if (view.ended) {
     if (view.hits.own === view.hits.rival)
       return { text: "Level at the bell: a draw", tone: "plain" };
     return view.hits.own > view.hits.rival
-      ? { text: "You win the clash", tone: "go" }
-      : { text: "The rival wins the clash", tone: "warn" };
+      ? { text: `${sideSays(mode, me, "win", "wins")} the clash`, tone: "go" }
+      : { text: `${sideSays(mode, other, "win", "wins")} the clash`, tone: "warn" };
   }
   if (phase === "countdown") return { text: "Get ready", tone: "plain" };
   if (view.frozen) return { text: "Head hit!", tone: "go" };

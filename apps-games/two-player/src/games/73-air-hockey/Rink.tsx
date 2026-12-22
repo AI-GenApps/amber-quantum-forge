@@ -41,7 +41,7 @@ function Goal({ y, colour, flash }: { y: number; colour: string; flash: boolean 
   );
 }
 
-/** The rink floor, rails, centre line and both goals, drawn in rink units. */
+/** The rink floor, rails, centre circle and both goals, drawn in rink units. */
 export function RinkFloor({ view }: { view: HockeyView }) {
   const own = SEAT_COLOUR[view.you];
   const rival = SEAT_COLOUR[view.you === "p1" ? "p2" : "p1"];
@@ -58,15 +58,6 @@ export function RinkFloor({ view }: { view: HockeyView }) {
         opacity={0.12}
       />
       <rect x={0} y={0} width={WIDTH} height={HALF_LINE} rx={12} fill={rival} opacity={0.1} />
-      <line
-        x1={2}
-        x2={WIDTH - 2}
-        y1={HALF_LINE}
-        y2={HALF_LINE}
-        stroke={PALETTE.mist}
-        stroke-width={1.2}
-        opacity={0.7}
-      />
       <circle
         cx={WIDTH / 2}
         cy={HALF_LINE}
@@ -77,7 +68,6 @@ export function RinkFloor({ view }: { view: HockeyView }) {
         stroke-dasharray="3 3"
         opacity={0.6}
       />
-      <circle cx={WIDTH / 2} cy={HALF_LINE} r={2} fill={PALETTE.mist} opacity={0.7} />
       {[28, 72].map((x) => (
         <g key={x} opacity={0.35}>
           <circle cx={x} cy={HEIGHT - 40} r={1.6} fill={own} />

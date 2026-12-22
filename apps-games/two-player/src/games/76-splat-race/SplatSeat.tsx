@@ -4,6 +4,8 @@ import { BOARD_H, BOARD_W } from "@web-games/two-player-core/games/76-splat-race
 import { useMemo, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { opponentName, sideSays } from "../../shell/seats";
 import { FINAL_STEPS, frameFor, paintPaths, percent, secondsOf, toSeatFrame } from "./board";
 import { EdgeMarker, Roller, Splat } from "./Roller";
 import "./splatRace.css";
@@ -11,6 +13,9 @@ import "./splatRace.css";
 const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 /** Pixels of drag for full speed, as the rules say. */
 const STICK_RADIUS = 56;
+
+/** Height kept under the board for the hint. */
+const HINT_ROOM = 40;
 
 /** Steers the roller with a floating stick; one finger per seat, a second finger is ignored. */
 const makeSink = (
@@ -52,7 +57,7 @@ const makeSink = (
 
 /** One seat of Splat Race: its end of the shared board, upright, with a floating stick. */
 export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, mode, submit, feel, isBot, size, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
   const [origin, setOrigin] = useState<Point | null>(null);
 
@@ -68,7 +73,12 @@ export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
   );
   useSeatSink(sink);
 
-  const frame = useMemo(() => frameFor(size), [size]);
+  // The board stops above the hint, so the words never sit on a roller.
+  const boardHeight = size.height - HINT_ROOM;
+  const frame = useMemo(
+    () => frameFor({ width: size.width, height: boardHeight }),
+    [size.width, boardHeight],
+  );
   const paths = paintPaths(view, seat, frame, !reducedMotion);
   const mine = toSeatFrame(seat, view.rollers[seat]);
   const theirs = toSeatFrame(seat, view.rollers[rival]);
@@ -85,9 +95,7 @@ export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
   const label = view.done
     ? winner === null
       ? "A drawn round"
-      : winner === seat
-        ? "You painted more!"
-        : "Rival painted more"
+      : `${sideSays(mode, winner, "painted", "painted")} more${winner === seat ? "!" : ""}`
     : isBot
       ? "Bot paints here"
       : phase === "countdown"
@@ -109,11 +117,11 @@ export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
       <svg
         class="splat__board"
         width={size.width}
-        height={size.height}
+        height={boardHeight}
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMax meet"
         role="img"
-        aria-label={`Paint board seen by ${seat === "p1" ? "Red" : "Blue"}: you ${share.mine} percent, rival ${share.rival} percent`}
+        aria-label={`Paint board seen by ${seat === "p1" ? "Red" : "Blue"}: ${share.mine} percent yours, ${share.rival} percent ${opponentName(mode, seat)}`}
       >
         <rect class="splat__cream" x="0" y="0" width={BOARD_W} height={BOARD_H} rx="1.2" />
         <path
@@ -193,9 +201,9 @@ export function SplatSeat(props: SeatProps<SplatView, SplatAction>) {
           </span>
         </div>
       ) : null}
-      <p class="splat__label" data-testid={`splat-label-${seat}`}>
+      <GameHint class="splat__label" data-testid={`splat-label-${seat}`}>
         {label}
-      </p>
+      </GameHint>
     </div>
   );
 }

@@ -174,7 +174,7 @@ describe("super tic tac toe view: vs Friend", () => {
     expect(q("sttt-p1")?.dataset.enabled).toBe("true");
     expect(q("sttt-p2")?.dataset.enabled).toBe("false");
     expect(q("sttt-status-p1")?.textContent).toContain("Your turn");
-    expect(q("sttt-status-p2")?.textContent).toContain("Their turn");
+    expect(q("sttt-status-p2")?.textContent).toContain("Red's turn");
     // Free choice at the start: every board is framed.
     expect(
       app?.host.querySelectorAll("[data-testid^='sttt-board-p1-board-'] .sttt-frame"),
@@ -316,7 +316,7 @@ describe("super tic tac toe view: vs Bot", () => {
   it("takes no touches in the top seat and lets the bot answer through the core", async () => {
     await play("bot", 2);
     expect(q("zone-p2")?.dataset.disabled).toBe("true");
-    expect(q("sttt-status-p2")?.textContent).toContain("Their turn");
+    expect(q("sttt-status-p2")?.textContent).toContain("Your turn");
     place("p1", [4, 4], [4, 4]);
     await settle();
     expect(q("sttt-p1")?.dataset.moves).toBe("1");

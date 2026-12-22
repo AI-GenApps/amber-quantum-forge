@@ -1,6 +1,12 @@
-import type { CarAction, CarClashView } from "@web-games/two-player-core/games/98-car-clash";
+import {
+  type CarAction,
+  type CarClashView,
+  TARGET_HITS,
+} from "@web-games/two-player-core/games/98-car-clash";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { GameScore } from "../../layout";
+import { sideName, sidePossessive } from "../../shell/seats";
 import { Arena, Burst, Car, Plank } from "./art";
 import { Controls } from "./controls";
 import "./carClash.css";
@@ -10,7 +16,6 @@ import {
   jumpLabel,
   layoutFor,
   MULTI_TOUCH,
-  pipsOf,
   SEAT_COLOUR,
   upY,
   VIEW,
@@ -63,21 +68,9 @@ const useCarFeel = ({ seat, view, feel }: Props, frame: { scale: number }): void
   }, [seat, view, feel, frame]);
 };
 
-const Pips = ({ hits, colour, testId }: { hits: number; colour: string; testId: string }) => (
-  <span class="cc__pips" data-testid={testId} data-hits={hits}>
-    {pipsOf(hits).map((on, i) => (
-      <i
-        key={i}
-        class={on ? "cc__pip cc__pip--on" : "cc__pip"}
-        style={on ? { background: colour } : undefined}
-      />
-    ))}
-  </span>
-);
-
 /** One seat of Car Clash: the whole arena upright, this seat's car on the left, buttons below. */
 export function CarSeat(props: Props) {
-  const { seat, view, phase, isBot, submit, size, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
   const layout = useMemo(() => layoutFor(size), [size]);
   const toggle = useMemo(() => touchPointsNow() < MULTI_TOUCH, []);
@@ -85,7 +78,7 @@ export function CarSeat(props: Props) {
   useCarFeel(props, layout);
 
   const motion = !reducedMotion;
-  const caption = captionFor(view, phase, isBot, toggle);
+  const caption = captionFor(view, phase, isBot, toggle, mode, seat);
 
   return (
     <div
@@ -98,10 +91,24 @@ export function CarSeat(props: Props) {
       data-frozen={view.frozen ? "true" : "false"}
       data-reduced={reducedMotion ? "true" : "false"}
     >
-      <div class="cc__hud" style={{ height: `${HUD_HEIGHT}px` }} aria-hidden="true">
-        <Pips hits={view.hits.own} colour={SEAT_COLOUR[seat]} testId={`cc-pips-mine-${seat}`} />
-        <Pips hits={view.hits.rival} colour={SEAT_COLOUR[rival]} testId={`cc-pips-rival-${seat}`} />
-      </div>
+      <div class="cc__hud" style={{ height: `${HUD_HEIGHT}px` }} aria-hidden="true" />
+      <GameScore
+        label={`${sidePossessive(mode, seat)} head hits`}
+        value={view.hits.own}
+        of={TARGET_HITS}
+        data-testid={`cc-pips-mine-${seat}`}
+        data-hits={view.hits.own}
+        style={{ borderBottom: `3px solid ${SEAT_COLOUR[seat]}` }}
+      />
+      <GameScore
+        corner="right"
+        label={`${sidePossessive(mode, rival)} head hits`}
+        value={view.hits.rival}
+        of={TARGET_HITS}
+        data-testid={`cc-pips-rival-${seat}`}
+        data-hits={view.hits.rival}
+        style={{ borderBottom: `3px solid ${SEAT_COLOUR[rival]}` }}
+      />
       <div class="cc__stage" style={{ height: `${layout.arena}px` }}>
         <svg
           class="cc__arena"
@@ -110,7 +117,7 @@ export function CarSeat(props: Props) {
           viewBox={VIEW_BOX}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={`Car arena seen by ${seat === "p1" ? "Red" : "Blue"}: you ${view.hits.own} head hits, rival ${view.hits.rival}`}
+          aria-label={`Car arena seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.hits.own} head hits, ${sideName(mode, rival)} ${view.hits.rival}`}
         >
           <Arena tick={view.tick} drift={motion} />
           {view.frozen ? (
@@ -148,7 +155,10 @@ export function CarSeat(props: Props) {
             />
           ))}
         </svg>
-        <p class={`cc__caption cc__caption--${caption.tone}`} data-testid={`cc-caption-${seat}`}>
+        <p
+          class={`duo-hud duo-hud--prompt cc__caption cc__caption--${caption.tone}`}
+          data-testid={`cc-caption-${seat}`}
+        >
           {caption.text}
         </p>
       </div>

@@ -206,8 +206,8 @@ describe("splat race view: vs Friend", () => {
     expect(q("splat-p1")?.dataset.done).toBe("true");
     expect(q("splat-bars-p1")).not.toBeNull();
     expect(q("splat-burst")).not.toBeNull();
-    expect(q("splat-label-p1")?.textContent).toBe("You painted more!");
-    expect(q("splat-label-p2")?.textContent).toBe("Rival painted more");
+    expect(q("splat-label-p1")?.textContent).toBe("Red painted more!");
+    expect(q("splat-label-p2")?.textContent).toBe("Red painted more");
   });
 });
 

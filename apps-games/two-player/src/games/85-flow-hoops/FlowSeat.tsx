@@ -8,6 +8,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { sideName, sidePossessive } from "../../shell/seats";
 import { Ball, PushButton, Tank } from "./art";
 import "./flowHoops.css";
 import {
@@ -68,7 +70,7 @@ const useTankFx = ({ seat, view, feel }: Props, layout: Layout): readonly Fx[] =
 
 /** One seat of Flow Hoops: its own tank, the rival's small, and two big push buttons. */
 export function FlowSeat(props: Props) {
-  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
   const layout = useMemo(() => layoutFor(size), [size]);
   const motion = !reducedMotion;
@@ -104,7 +106,7 @@ export function FlowSeat(props: Props) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`Your tank: ${view.me.count} of ${view.target} balls through the hoop, rival ${view.rival.count}. The water drifts ${direction}.`}
+        aria-label={`${sidePossessive(mode, seat)} tank: ${view.me.count} of ${view.target} balls through the hoop, ${sideName(mode, rival)} ${view.rival.count}. The water drifts ${direction}.`}
       >
         <rect class="fh-bed" x="0" y="0" width={size.width} height={size.height} />
         <g transform={`translate(${tank.x} ${tank.y}) scale(${tank.scale})`}>
@@ -161,32 +163,39 @@ export function FlowSeat(props: Props) {
           />
         ))}
       </svg>
-      <div class="fh__hud" aria-hidden="true">
-        <p class="fh__count" data-testid={`fh-count-${seat}`} style={{ color: SEAT_COLOUR[seat] }}>
-          {view.me.count}
-          <small>/ {view.target}</small>
-        </p>
-        <span class="fh__bar" data-testid={`fh-bar-${seat}`}>
-          <i
-            style={{
-              width: `${progressOf(view.me.count, view.target) * 100}%`,
-              background: SEAT_COLOUR[seat],
-            }}
-          />
-        </span>
-      </div>
       <p
-        class="fh__rival"
-        data-testid={`fh-rival-count-${seat}`}
-        style={{ right: `${Math.round(miniWidth + 24)}px`, color: SEAT_COLOUR[rival] }}
+        class="duo-hud duo-hud--score duo-hud--left fh__count"
+        data-testid={`fh-count-${seat}`}
+        data-label={`${sidePossessive(mode, seat)} balls`}
         aria-hidden="true"
       >
-        {view.rival.count}
-        <small>/ {view.target}</small>
+        <strong class="duo-hud__value" style={{ color: SEAT_COLOUR[seat] }}>
+          {view.me.count}
+        </strong>
+        <span class="duo-hud__label">/ {view.target}</span>
       </p>
-      <p class={`fh__caption fh__caption--${caption.tone}`} data-testid={`fh-caption-${seat}`}>
+      <span class="fh__bar" aria-hidden="true" data-testid={`fh-bar-${seat}`}>
+        <i
+          style={{
+            width: `${progressOf(view.me.count, view.target) * 100}%`,
+            background: SEAT_COLOUR[seat],
+          }}
+        />
+      </span>
+      <p
+        class="duo-hud duo-hud--score fh__rival"
+        data-testid={`fh-rival-count-${seat}`}
+        style={{ right: `${Math.round(miniWidth + 24)}px` }}
+        aria-hidden="true"
+      >
+        <strong class="duo-hud__value" style={{ color: SEAT_COLOUR[rival] }}>
+          {view.rival.count}
+        </strong>
+        <span class="duo-hud__label">/ {view.target}</span>
+      </p>
+      <GameHint class={`fh__caption--${caption.tone}`} data-testid={`fh-caption-${seat}`}>
         {caption.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

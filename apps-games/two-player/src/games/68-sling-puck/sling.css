@@ -1,8 +1,6 @@
 /* Glacier Flick (68): a glacier rink, golden barriers with a gap, round pucks and a stretching band. */
 .sp-seat { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; box-sizing: border-box; padding: 4px 0 0; }
 .sp-head { display: flex; flex-direction: column; gap: 3px; padding: 0 12px 4px; }
-.sp-status { margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.02rem; font-weight: 700; color: var(--duo-paper); min-height: 1.3em; }
-.sp-seat--live .sp-status, .sp-seat--over .sp-status { color: var(--duo-butter); }
 .sp-clock { height: 4px; border-radius: 2px; background: color-mix(in srgb, var(--duo-paper) 12%, transparent); overflow: hidden; }
 .sp-clock__fill { display: block; height: 100%; background: var(--duo-butter); }
 .sp-rink-box { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; }
@@ -34,8 +32,8 @@
 .sp-badge { fill: #23264a; stroke: #363a6b; stroke-width: 0.8; }
 .sp-badge__dot--p1 { fill: var(--duo-red); }
 .sp-badge__dot--p2 { fill: var(--duo-blue); }
-.sp-badge__label { font-size: 5px; fill: #a9abcb; font-family: var(--wg-font-body); }
+.sp-badge__label { font-size: 7.5px; fill: #f4f1fa; font-family: var(--wg-font-body); }
 .sp-badge__value { font-size: 11px; font-weight: 800; fill: #f4f1fa; font-family: var(--wg-font-display); }
-.sp-badge__note { font-size: 3.6px; fill: #a9abcb; font-family: var(--wg-font-body); }
-.sp-flick__label { font-size: 5px; fill: #a9abcb; font-family: var(--wg-font-body); }
-.sp-flick__value { font-size: 7px; font-weight: 800; fill: #f4f1fa; font-family: var(--wg-font-display); }
+.sp-badge__note { font-size: 7.2px; fill: #c9cbe6; font-family: var(--wg-font-body); }
+.sp-flick__label { font-size: 7.5px; fill: #c9cbe6; font-family: var(--wg-font-body); }
+.sp-flick__value { font-size: 9px; font-weight: 800; fill: #f4f1fa; font-family: var(--wg-font-display); }

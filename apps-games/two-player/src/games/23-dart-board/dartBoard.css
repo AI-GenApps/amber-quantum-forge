@@ -14,7 +14,7 @@
 .db-w--wire { fill: none; stroke: #c9ccdf; stroke-width: 0.8; opacity: 0.75; }
 .db-outer-bull { fill: #2ec4b6; stroke: #c9ccdf; stroke-width: 0.8; }
 .db-bull { fill: #ffb703; stroke: #14162b; stroke-width: 1; }
-.db-number { font-family: var(--wg-font-display); font-size: 13px; font-weight: 800; fill: #f6e8c8; }
+.db-number { font-family: var(--wg-font-display); font-size: 17px; font-weight: 800; fill: #f6e8c8; }
 .db-dart { transform-box: fill-box; transform-origin: center; }
 .db-dart--land { animation: db-land 240ms ease-out both; }
 @keyframes db-land { from { transform: translate(5px, -14px) scale(1.4); opacity: 0.2; } to { transform: none; opacity: 1; } }
@@ -37,20 +37,14 @@
 .db-popup { font-family: var(--wg-font-display); font-size: 21px; font-weight: 800; stroke: #14162b; stroke-width: 4; paint-order: stroke; }
 .db-popup--p1 { fill: var(--duo-red, #ff6b57); }
 .db-popup--p2 { fill: var(--duo-blue, #4f9dff); }
-.db-round { font-family: var(--wg-font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.05em; fill: #3a2a1f; }
-.db-turn { font-family: var(--wg-font-display); font-size: 13px; font-weight: 800; fill: #3a2a1f; }
 .db-band { fill: rgba(20, 22, 43, 0.9); }
-.db-label { font-family: var(--wg-font-display); font-size: 12px; font-weight: 700; fill: var(--wg-color-text-muted, #a9abcb); }
-.db-remaining { font-family: var(--wg-font-display); font-weight: 800; }
-.db-remaining--own { font-size: 38px; }
-.db-seat--p1 .db-remaining--own { fill: var(--duo-red, #ff6b57); }
-.db-seat--p2 .db-remaining--own { fill: var(--duo-blue, #4f9dff); }
-.db-remaining--rival { font-size: 24px; fill: var(--duo-paper, #f4f1fa); opacity: 0.85; }
-.db-status { font-family: var(--wg-font-display); font-size: 14px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
-.db-seat--live .db-status, .db-seat[data-result="won"] .db-status { fill: var(--duo-butter, #ffd166); }
 .db-pip { stroke-width: 2; }
 .db-pip--p1 { fill: var(--duo-red, #ff6b57); stroke: var(--duo-red, #ff6b57); }
 .db-pip--p2 { fill: var(--duo-blue, #4f9dff); stroke: var(--duo-blue, #4f9dff); }
 .db-pip--spent { fill: none; opacity: 0.55; }
 .db-arm__track { fill: rgba(244, 241, 250, 0.16); }
 .db-arm__fill { fill: var(--duo-butter, #ffd166); }
+.db-turn-total { margin-left: 8px; }
+/* The scores sit above the board and the status below it; the round sits between the scores. */
+.db-seat .db-svg { top: 36px; height: calc(100% - 74px); }
+.db-seat .duo-hud--prompt { top: var(--duo-hud-gap); }

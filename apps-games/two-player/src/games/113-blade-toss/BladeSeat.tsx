@@ -3,12 +3,15 @@ import {
   type BladeAction,
   type BladeMode,
   type BladeTossView,
+  TARGET_POINTS,
   TIME_LIMIT,
 } from "@web-games/two-player-core/games/113-blade-toss";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { Blade, Floor, Held, Pips, Target } from "./Art";
+import { GameScore, TurnPrompt } from "../../layout";
+import { sideName, sidePossessive } from "../../shell/seats";
+import { Blade, Floor, Held, Target } from "./Art";
 import { frameFor, handFraction, toPixel, viewBoxOf } from "./frame";
 import { statusText } from "./status";
 import { createBladeSink } from "./swipe";
@@ -102,8 +105,8 @@ export function BladeSeat({
   }, [view, seat, frame, feel]);
 
   const rival = rivalOf(seat);
-  const rivalLabel = mode === "bot" && !isBot ? "Bot" : "Rival";
-  const status = statusText(view, phase === "playing", isBot, rivalLabel);
+  const rivalLabel = sideName(mode, rival);
+  const status = statusText(view, phase === "playing", isBot, rivalLabel, sideName(mode, seat));
   const myReload = useReload(view.me.blade.mode, view.me.blade.timer);
   const theirReload = useReload(view.rival.blade.mode, view.rival.blade.timer);
   const result = view.draw
@@ -128,7 +131,7 @@ export function BladeSeat({
         viewBox={viewBoxOf(frame)}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Blade Toss field as seen by ${seat === "p1" ? "Red" : "Blue"}: you have ${view.points[seat]} points, ${rivalLabel} has ${view.points[rival]}`}
+        aria-label={`Blade Toss field as seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.points[seat]} points, ${rivalLabel} ${view.points[rival]}`}
       >
         <Floor />
         {view.rival.targets.map((at) => (
@@ -174,13 +177,24 @@ export function BladeSeat({
           />
         ) : null}
       </svg>
-      <div class="bt-hud">
-        <Pips owner={rival} points={view.points[rival]} id={`points-${rival}-${seat}`} />
-        <p class="bt-status" data-testid={`status-${seat}`} role="status">
-          {status}
-        </p>
-        <Pips owner={seat} points={view.points[seat]} id={`points-${seat}-${seat}`} />
-      </div>
+      <GameScore
+        label={`${sidePossessive(mode, seat)} points`}
+        value={view.points[seat]}
+        of={TARGET_POINTS}
+        data-testid={`points-${seat}-${seat}`}
+        data-points={view.points[seat]}
+        style={{ borderBottom: `3px solid var(--duo-${seat === "p1" ? "red" : "blue"})` }}
+      />
+      <GameScore
+        corner="right"
+        label={`${sidePossessive(mode, rival)} points`}
+        value={view.points[rival]}
+        of={TARGET_POINTS}
+        data-testid={`points-${rival}-${seat}`}
+        data-points={view.points[rival]}
+        style={{ borderBottom: `3px solid var(--duo-${rival === "p1" ? "red" : "blue"})` }}
+      />
+      <TurnPrompt data-testid={`status-${seat}`}>{status}</TurnPrompt>
       <div
         class="bt-clock"
         aria-hidden="true"
