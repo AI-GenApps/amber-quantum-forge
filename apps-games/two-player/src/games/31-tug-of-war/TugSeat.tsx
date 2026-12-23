@@ -4,7 +4,7 @@ import { useMemo } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { opponentName, sideSays } from "../../shell/seats";
+import { opponentName, sideName, sideSays } from "../../shell/seats";
 import { flagY, ropeLayout, strandPath } from "./rope";
 import "./tugOfWar.css";
 
@@ -82,7 +82,7 @@ export function TugSeat(props: SeatProps<TugView, TugAction>) {
         height={rope.height}
         viewBox={`0 0 ${rope.width} ${rope.height}`}
         role="img"
-        aria-label={`The flag is ${Math.abs(view.pull)} notches ${view.pull >= 0 ? "toward you" : "toward your rival"}`}
+        aria-label={`The flag is ${Math.abs(view.pull)} notches toward ${view.pull >= 0 ? sideName(props.mode, seat) : opponentName(props.mode, seat)}`}
       >
         <line
           class="tug__line tug__line--rival"

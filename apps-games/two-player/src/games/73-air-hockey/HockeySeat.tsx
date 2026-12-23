@@ -1,5 +1,9 @@
 import type { GestureSink, Point } from "@web-games/two-player-core";
-import type { HockeyAction, HockeyView } from "@web-games/two-player-core/games/73-air-hockey";
+import {
+  type HockeyAction,
+  type HockeyView,
+  MOUTH_LEFT,
+} from "@web-games/two-player-core/games/73-air-hockey";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
@@ -91,11 +95,12 @@ export function HockeySeat({
   const trail = useTrail(view, !reducedMotion);
   const rivalSeat = seat === "p1" ? "p2" : "p1";
   const playing = phase === "playing";
-  const hint = isBot
-    ? "Bot"
-    : !playing || view.own.held
-      ? ""
-      : "Drag in your half to move your paddle";
+  // The hint teaches the first drag only.
+  const dragged = useRef(false);
+  if (view.own.held) dragged.current = true;
+  const hint = isBot ? "Bot" : !playing || dragged.current ? "" : "Drag your paddle";
+  // It sits in the corner beside the goal mouth, never across it.
+  const besideGoal = toPixel(frame, { x: MOUTH_LEFT, y: 0 }).x;
 
   return (
     <div
@@ -127,7 +132,13 @@ export function HockeySeat({
         />
         <Puck x={view.puck.x} y={view.puck.y} trail={trail} />
       </svg>
-      <GameHint data-testid={`hint-${seat}`}>{hint}</GameHint>
+      <GameHint
+        class="hockey__hint"
+        style={{ "--hockey-corner": `${Math.floor(besideGoal)}px` }}
+        data-testid={`hint-${seat}`}
+      >
+        {hint}
+      </GameHint>
     </div>
   );
 }

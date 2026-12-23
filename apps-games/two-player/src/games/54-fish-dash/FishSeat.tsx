@@ -13,6 +13,7 @@ import {
   type Frame,
   frameFor,
   LANE_H,
+  marginOf,
   metres,
   newMemory,
   remember,
@@ -160,7 +161,12 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
           />
         </span>
       </div>
-      <TurnPrompt class={`fish__label--${words.tone}`} data-testid={`fish-label-${seat}`}>
+      {/* In the water margin beside the lane, so it never hides coral. */}
+      <TurnPrompt
+        class={`duo-hud--side fish__label--${words.tone}`}
+        style={{ "--duo-side": `${marginOf(frame, size.width)}px` }}
+        data-testid={`fish-label-${seat}`}
+      >
         {words.text}
       </TurnPrompt>
     </div>

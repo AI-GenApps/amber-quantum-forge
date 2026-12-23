@@ -4,7 +4,7 @@ import { useMemo } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { opponentName } from "../../shell/seats";
+import { opponentName, sideName } from "../../shell/seats";
 import { BODY, labelFor, powerShare, RING, SCENE, TAP_DISC, wrestlerY } from "./ring";
 import "./sumoTap.css";
 import { ShovePuff, Wrestler } from "./Wrestler";
@@ -88,7 +88,7 @@ export function SumoSeat(props: SeatProps<SumoView, SumoAction>) {
         viewBox={`0 0 ${SCENE.width} ${SCENE.height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`The ring is ${Math.abs(Math.round(view.lead))} quarter units ${view.lead >= 0 ? "toward the rival" : "toward you"}`}
+        aria-label={`The ring is ${Math.abs(Math.round(view.lead))} quarter units toward ${view.lead >= 0 ? opponentName(mode, seat) : sideName(mode, seat)}`}
       >
         <rect class="sm__field" x="10" y="12" width="370" height="356" rx="30" />
         <circle class="sm-ring__rim" cx={RING.x} cy={RING.y} r={RING.r + 7} />

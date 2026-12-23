@@ -4,3 +4,4 @@
 .hockey__goal--flash { animation: hockey-goal 700ms ease-out 2; }
 .hockey[data-reduced="true"] .hockey__goal--flash { animation: none; fill: var(--duo-butter); }
 @keyframes hockey-goal { 0%, 100% { fill: var(--duo-ink); } 50% { fill: var(--duo-butter); } }
+.duo-hud.hockey__hint { left: calc(var(--duo-hud-gap) + var(--duo-safe-side)); transform: none; max-width: calc(var(--hockey-corner) - var(--duo-hud-gap) * 2 - var(--duo-safe-side)); padding: 5px 8px; }

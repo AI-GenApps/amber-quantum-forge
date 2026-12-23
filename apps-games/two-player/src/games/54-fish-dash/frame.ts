@@ -40,6 +40,13 @@ export const frameFor = (size: { width: number; height: number }): Frame => {
   };
 };
 
+/** Narrowest box that still holds one word of the prompt. */
+const MIN_MARGIN = 52;
+
+/** Pixels of open water on each side of the lane, never less than the prompt needs. */
+export const marginOf = (frame: Frame, width: number): number =>
+  Math.max(MIN_MARGIN, Math.floor((width - LANE_W * frame.scale) / 2));
+
 /** A pointer x in the seat's own pixel frame as a lane x, 0 to 100. */
 export const laneXAt = (frame: Frame, px: number, width: number): number =>
   Math.min(LANE_W, Math.max(0, (px - width / 2) / frame.scale + LANE_W / 2));
@@ -95,7 +102,7 @@ export interface Words {
   tone: "info" | "good" | "warn";
 }
 
-/** The line shown at the top of the lane. */
+/** The line shown beside the lane. */
 export const wordsFor = (
   isBot: boolean,
   phase: string,
