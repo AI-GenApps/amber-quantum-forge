@@ -139,7 +139,9 @@ export function BullseyeSeat({
       <TurnPrompt data-testid="end-label">
         {view.sudden ? "Sudden death" : `End ${Math.min(ENDS, Math.max(1, view.end))} of ${ENDS}`}
       </TurnPrompt>
-      <GameHint data-testid={`status-${view.you}`}>{status}</GameHint>
+      <GameHint class={view.yourTurn ? "" : "duo-hud--keep"} data-testid={`status-${view.you}`}>
+        {status}
+      </GameHint>
     </div>
   );
 }

@@ -29,3 +29,5 @@
 @media (prefers-reduced-motion: reduce) {
   .star-immune--pulse { animation: none; }
 }
+/* In the narrow side column the star pips wrap. */
+.stars .duo-hud--side .stars__pips { flex-wrap: wrap; justify-content: center; }

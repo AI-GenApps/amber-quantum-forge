@@ -140,7 +140,9 @@ export function DartSeat({
           </span>
         ) : null}
       </TurnPrompt>
-      <GameHint data-testid={`status-${view.you}`}>{status}</GameHint>
+      <GameHint class={view.yourTurn ? "" : "duo-hud--keep"} data-testid={`status-${view.you}`}>
+        {status}
+      </GameHint>
     </div>
   );
 }

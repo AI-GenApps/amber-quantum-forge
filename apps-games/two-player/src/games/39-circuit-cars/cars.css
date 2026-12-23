@@ -22,3 +22,4 @@
 .cars-pill--place.duo-hud { background: #ffd166; color: #14162b; }
 .cars-pill--p2.duo-hud { background: #d7d9ef; }
 .cars .duo-hud--score ~ .duo-hud--prompt, .cars .duo-hud--prompt { top: var(--duo-hud-gap); }
+.cars .cars-pill--place.duo-hud { top: calc(var(--duo-hud-gap) * 2 + 28px); left: calc(var(--duo-hud-gap) + var(--duo-safe-side)); transform: none; }

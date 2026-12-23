@@ -172,7 +172,9 @@ export function BeatSeat(props: SeatProps<BeatView, TapAction>) {
         value={view.points[rival]}
         data-testid={`beat-rival-${seat}`}
       />
-      <TurnPrompt data-testid={`beat-label-${seat}`}>{label}</TurnPrompt>
+      <TurnPrompt class="duo-hud--teach" data-testid={`beat-label-${seat}`}>
+        {label}
+      </TurnPrompt>
     </div>
   );
 }

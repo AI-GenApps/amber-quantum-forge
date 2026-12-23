@@ -293,7 +293,9 @@ export function BagSeat(props: SeatProps<BagView, BagAction>) {
           {tallyText(view, mode)}
         </p>
       ) : null}
-      <GameHint data-testid={`bag-label-${seat}`}>{label(props, hinted)}</GameHint>
+      <GameHint class={view.yourTurn ? "" : "duo-hud--keep"} data-testid={`bag-label-${seat}`}>
+        {label(props, hinted)}
+      </GameHint>
     </div>
   );
 }

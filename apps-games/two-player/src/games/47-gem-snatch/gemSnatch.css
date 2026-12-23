@@ -8,3 +8,6 @@
 .gem__label.duo-hud { font-size: 1.3rem; }
 .gem__label.duo-hud[data-cue="cued"] { color: var(--duo-butter, #ffd166); font-size: 1.8rem; }
 .gem__label--small.duo-hud { font-size: 1rem; }
+/* Slim pills, so the pair fits between the chest and the hand on a short phone. */
+.gem__words { gap: 2px; }
+.gem__words .duo-hud { padding-block: 2px; }

@@ -8,7 +8,7 @@ import type {
   StarAction,
   StarCatcherView,
 } from "@web-games/two-player-core/games/107-star-catcher";
-import { STARTS } from "@web-games/two-player-core/games/107-star-catcher";
+import { STARTS, WIDTH } from "@web-games/two-player-core/games/107-star-catcher";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
@@ -133,6 +133,8 @@ export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
   const mine = pipsOf(own.stars, view.target);
   const theirs = pipsOf(view.rival.stars, view.target);
   const motion = !reducedMotion;
+  // The dark space beside the walls, where the scores sit.
+  const side = { "--duo-side": `${Math.floor((size.width - WIDTH * frame.scale) / 2)}px` };
 
   return (
     <div
@@ -199,7 +201,7 @@ export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
           />
         </svg>
       ) : null}
-      <p class="duo-hud duo-hud--score duo-hud--left" aria-hidden="true">
+      <p class="duo-hud duo-hud--score duo-hud--side" style={side} aria-hidden="true">
         <span class="duo-hud__label">{sideName(mode, seat)}</span>
         <span class="stars__pips" data-testid={`stars-pips-mine-${seat}`}>
           {mine.map((full, i) => (
@@ -207,7 +209,11 @@ export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
           ))}
         </span>
       </p>
-      <p class="duo-hud duo-hud--score duo-hud--right" aria-hidden="true">
+      <p
+        class="duo-hud duo-hud--score duo-hud--side duo-hud--right"
+        style={side}
+        aria-hidden="true"
+      >
         <span class="duo-hud__label">{opponentName(mode, seat)}</span>
         <span class="stars__pips" data-testid={`stars-pips-rival-${seat}`}>
           {theirs.map((full, i) => (

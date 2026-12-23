@@ -130,7 +130,7 @@ export function PuttSeat({
         <PowerBar y={BAR_Y} power={power} seat={seat} live={live} />
         <HoleCard view={view} skin={skin} labels={labels} />
       </svg>
-      <GameHint data-testid={`status-${seat}`}>
+      <GameHint class={view.yourTurn ? "" : "duo-hud--keep"} data-testid={`status-${seat}`}>
         {statusText(view, playing, isBot, skin.words, labels)}
       </GameHint>
     </div>

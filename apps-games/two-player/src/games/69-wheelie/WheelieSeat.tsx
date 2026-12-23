@@ -164,7 +164,10 @@ export function WheelieSeat(props: SeatProps<WheelieView, WheelieAction>) {
         data-testid={`wheelie-time-${seat}`}
         data-steps={mine.held}
       />
-      <GameHint class={`wh__label wh__label--${label.tone}`} data-testid={`wheelie-label-${seat}`}>
+      <GameHint
+        class={`duo-hud--keep wh__label wh__label--${label.tone}`}
+        data-testid={`wheelie-label-${seat}`}
+      >
         {label.text}
       </GameHint>
     </div>

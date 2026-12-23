@@ -18,5 +18,4 @@
 .stack__jelly { transform-box: fill-box; transform-origin: center; }
 .stack[data-reduced="true"] .stack__jelly { animation: none; }
 .stack .duo-hud--hint { bottom: calc(var(--stack-bar) + 4px); white-space: nowrap; }
-.stack .duo-hud--score ~ .duo-hud--prompt, .stack .duo-hud--prompt { top: 12px; }
-.stack .duo-hud--score { top: 12px; }
+.stack .duo-hud--score ~ .duo-hud--prompt, .stack .duo-hud--prompt, .stack .duo-hud--score { top: 6px; padding-block: 3px; }

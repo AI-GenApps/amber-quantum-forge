@@ -137,7 +137,7 @@ export function BumperSeat(props: SeatProps<BumperView, BumperAction>) {
           </g>
         </svg>
       ) : null}
-      <p class="duo-hud duo-hud--prompt" data-testid={`bumper-note-${seat}`}>
+      <p class="duo-hud duo-hud--prompt duo-hud--side" data-testid={`bumper-note-${seat}`}>
         {view.ended ? "" : squeezeNote(view.time)}
       </p>
       <GameHint data-testid={`bumper-label-${seat}`}>{label}</GameHint>

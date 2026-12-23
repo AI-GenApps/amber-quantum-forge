@@ -72,6 +72,8 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
   const danger = view.gap < DANGER_GAP;
   const wag = reducedMotion ? 0 : view.tick;
 
+  // The water beside the lane, where the distances and the prompt sit.
+  const side = { "--duo-side": `${marginOf(frame, size.width)}px` };
   return (
     <div
       class={`fish fish--${seat}${danger && view.alive ? " fish--danger" : ""}`}
@@ -129,7 +131,7 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
         ) : null}
         <ChaserWall y={wallY} tick={view.tick} still={reducedMotion} bottom={LANE_H + 40} />
       </svg>
-      <p class="duo-hud duo-hud--score duo-hud--left" aria-hidden="true">
+      <p class="duo-hud duo-hud--score duo-hud--side" style={side} aria-hidden="true">
         <span class="duo-hud__label">{sideName(mode, seat)}</span>
         <strong
           class="duo-hud__value"
@@ -139,7 +141,11 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
           {metres(view.distance)}
         </strong>
       </p>
-      <p class="duo-hud duo-hud--score duo-hud--right" aria-hidden="true">
+      <p
+        class="duo-hud duo-hud--score duo-hud--side duo-hud--right"
+        style={side}
+        aria-hidden="true"
+      >
         <span class="duo-hud__label">{opponentName(mode, seat)}</span>
         <strong
           class="duo-hud__value"
@@ -164,7 +170,7 @@ export function FishSeat(props: SeatProps<FishView, SteerAction>) {
       {/* In the water margin beside the lane, so it never hides coral. */}
       <TurnPrompt
         class={`duo-hud--side fish__label--${words.tone}`}
-        style={{ "--duo-side": `${marginOf(frame, size.width)}px` }}
+        style={side}
         data-testid={`fish-label-${seat}`}
       >
         {words.text}

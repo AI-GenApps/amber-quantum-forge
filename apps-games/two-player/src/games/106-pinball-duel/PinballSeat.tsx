@@ -166,7 +166,10 @@ export function PinballSeat(props: Props) {
         data-points={view.points.rival}
         style={{ borderBottom: `3px solid ${other}` }}
       />
-      <GameHint class={`pd__caption--${caption.tone}`} data-testid={`pd-caption-${seat}`}>
+      <GameHint
+        class={`duo-hud--side duo-hud--right pd__caption--${caption.tone}`}
+        data-testid={`pd-caption-${seat}`}
+      >
         {caption.text}
       </GameHint>
     </div>

@@ -32,7 +32,7 @@ import "./reelRace.css";
 const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 const SPLASH_TICKS = 40;
 /** Height kept under the pond for the hint. */
-const HINT_ROOM = 36;
+const HINT_ROOM = 44;
 
 type Props = SeatProps<ReelView, TapAction>;
 
@@ -183,12 +183,14 @@ export function ReelSeat(props: Props) {
         ) : null}
       </svg>
       <GameScore
+        class="duo-hud--foot"
         label="Points"
         value={points}
         of={WIN_POINTS}
         data-testid={`reel-points-${seat}`}
       />
       <GameScore
+        class="duo-hud--foot"
         label={opponentName(props.mode, seat)}
         value={view.points[rival]}
         corner="right"

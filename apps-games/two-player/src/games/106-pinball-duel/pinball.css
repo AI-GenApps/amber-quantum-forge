@@ -35,3 +35,5 @@
 .pd .duo-hud--score { top: 30%; flex-direction: column; align-items: center; gap: 0; max-width: 78px; white-space: normal; border-radius: 12px; padding: 5px 4px; }
 .pd .duo-hud--left { left: 3px; }
 .pd .duo-hud--right { right: 3px; }
+/* The caption too: the foot of the table is this player's flippers. */
+.pd .duo-hud--hint.duo-hud--side { top: var(--duo-hud-gap); bottom: auto; }

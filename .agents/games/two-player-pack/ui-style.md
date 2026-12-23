@@ -25,8 +25,13 @@ import { turnText } from "../../shell/seats";
 - Each is a pill with a dark background and light text, at least 12 px, so it reads on any art. Do
   not recolour the text to something faint. They take no touches.
 - A prompt that follows a `GameScore` sibling drops one row below the corner scores.
-- They overlay the half: keep about 44 px at the top and bottom edges free of targets and art that
-  matters, or add `class="duo-hud--inline"` to place one in the flow of a column layout.
+- A `GameHint` fades after 4 seconds of live play in each round and returns for the round result
+  and the next countdown (`data-hints` on the match). `duo-hud--teach` gives a how-to `TurnPrompt` the same
+  behaviour. `duo-hud--keep` leaves a hint up, only where it sits in an empty band
+  (for example "Red is aiming" for the player waiting on a turn).
+- Persistent information never sits on a piece, goal or obstacle: use the margin beside a narrow
+  playfield (`duo-hud--side` with `--duo-side`), a band the game keeps clear along the player's edge
+  (`duo-hud--foot`), or `duo-hud--inline` in a column layout.
 - An empty one is not drawn. Extra props (`data-testid`, `class`, `aria-*`) pass to the `<p>`.
 - Keep existing `data-testid` values when you switch a game over. The classes are also usable on
   plain elements: `duo-hud duo-hud--hint|prompt|score` plus `duo-hud--left|right`.

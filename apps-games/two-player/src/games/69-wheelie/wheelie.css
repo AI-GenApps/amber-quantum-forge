@@ -6,3 +6,5 @@
 .wh__label--go { color: #ffd166; }
 .wh__label--won { color: #2ec4b6; }
 .wh__label--lost { color: #ffb4a8; }
+/* Slim times, so they clear the top of the balance gauge on a short phone. */
+.wh .duo-hud--score { top: 4px; padding-block: 2px; }

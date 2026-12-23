@@ -104,6 +104,7 @@ export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
         </g>
       </svg>
       <GameScore
+        class="duo-hud--foot"
         label="Cheese"
         value={view.scores[seat]}
         of={CHEESE_TO_WIN}
@@ -111,6 +112,7 @@ export function CheeseSeat(props: SeatProps<CheeseView, CheeseAction>) {
         data-count={view.scores[seat]}
       />
       <GameScore
+        class="duo-hud--foot"
         label={opponentName(mode, seat)}
         value={view.scores[rival]}
         corner="right"

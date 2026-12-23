@@ -27,7 +27,7 @@ export const laneSpan = (dist: number): number => dist * LANE_SCALE;
 
 /** Where the stage sits inside a seat region: uniform scale, centred. */
 /** Pixels kept under the courtyard for the hint, so it never covers the own cannon. */
-export const HINT_BAND = 36;
+export const HINT_BAND = 44;
 
 export const fitStage = ({
   width,

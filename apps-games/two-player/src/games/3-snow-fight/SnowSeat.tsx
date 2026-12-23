@@ -191,7 +191,7 @@ export function SnowSeat(props: SeatProps<SnowView, SnowAction>) {
           </g>
         ) : null}
       </svg>
-      <GameHint data-testid={`snow-label-${seat}`}>
+      <GameHint class={view.yourTurn ? "" : "duo-hud--keep"} data-testid={`snow-label-${seat}`}>
         {statusText(view, playing, isBot, rivalName)}
       </GameHint>
     </div>

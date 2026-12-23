@@ -57,6 +57,4 @@
 @media (prefers-reduced-motion: reduce) {
   .cs-soldier__bob, .cs-recoil, .cs-dust, .cs-wall__flash { animation: none; }
 }
-/* The clock is short, so it sits between the two scores. */
-.cs .duo-hud--prompt { top: 48px; left: calc(var(--duo-hud-gap) + var(--duo-safe-side)); transform: none; }
 .cs-goal { margin-right: 6px; }

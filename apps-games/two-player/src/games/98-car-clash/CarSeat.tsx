@@ -156,7 +156,7 @@ export function CarSeat(props: Props) {
           ))}
         </svg>
         <p
-          class={`duo-hud duo-hud--prompt cc__caption cc__caption--${caption.tone}`}
+          class={`duo-hud duo-hud--prompt duo-hud--teach cc__caption cc__caption--${caption.tone}`}
           data-testid={`cc-caption-${seat}`}
         >
           {caption.text}

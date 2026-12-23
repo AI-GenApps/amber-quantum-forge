@@ -12,3 +12,7 @@
 @media (prefers-reduced-motion: reduce) {
   .fish__gapfill { transition: none; }
 }
+/* The prompt sits under the distance in the same margin. */
+.fish .duo-hud--side.duo-hud--score { padding-inline: 1px; }
+.fish .duo-hud--side .duo-hud__value { font-size: 0.85rem; white-space: nowrap; }
+.fish .duo-hud--score ~ .duo-hud--prompt.duo-hud--side { top: 72px; }

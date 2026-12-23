@@ -242,7 +242,13 @@ export function KnifeSeat(props: SeatProps<KnifeView, KnifeAction>) {
         value={view.points[rival]}
         data-testid={`knife-rival-${seat}`}
       />
-      <TurnPrompt data-testid={`knife-label-${seat}`}>{label(props)}</TurnPrompt>
+      {/* "Tap to throw" teaches and leaves; the sudden death warning stays. */}
+      <TurnPrompt
+        class={view.suddenDeath ? "" : "duo-hud--teach"}
+        data-testid={`knife-label-${seat}`}
+      >
+        {label(props)}
+      </TurnPrompt>
       <p class="knife__spacing sr-only">Blades need {SEPARATION} degrees of free wood.</p>
     </div>
   );

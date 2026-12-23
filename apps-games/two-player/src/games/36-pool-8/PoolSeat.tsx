@@ -154,7 +154,10 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
           style={{ width: `${timeLeft * 100}%` }}
         />
       </div>
-      <p class="duo-hud duo-hud--hint pool__status" data-testid={`pool-status-${seat}`}>
+      <p
+        class="duo-hud duo-hud--hint duo-hud--keep pool__status"
+        data-testid={`pool-status-${seat}`}
+      >
         {isBot && phase === "playing" && !view.yourTurn
           ? "Bot plays here"
           : statusOf(view, mode, isBot)}

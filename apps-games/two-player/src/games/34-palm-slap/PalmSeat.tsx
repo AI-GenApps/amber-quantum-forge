@@ -158,7 +158,10 @@ export function PalmSeat(props: SeatProps<PalmView, PalmAction>) {
         corner="right"
         data-testid={`palm-score-rival-${seat}`}
       />
-      <GameHint class={`ps__label ps__label--${label.tone}`} data-testid={`palm-label-${seat}`}>
+      <GameHint
+        class={`duo-hud--keep ps__label ps__label--${label.tone}`}
+        data-testid={`palm-label-${seat}`}
+      >
         {label.text}
       </GameHint>
     </div>

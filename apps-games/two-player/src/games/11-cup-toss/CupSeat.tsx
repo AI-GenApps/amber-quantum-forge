@@ -247,7 +247,10 @@ export function CupSeat(props: SeatProps<CupView, CupAction>) {
         of={CUPS_PER_SEAT}
       />
       <TurnPrompt data-testid={`cup-result-${seat}`}>{resultNote(view, landed, mode)}</TurnPrompt>
-      <GameHint data-testid={`cup-label-${seat}`}>{label(props, hinted)}</GameHint>
+      {/* How-to leaves; "who is throwing" stays, in the empty band past the table. */}
+      <GameHint class={view.yourTurn ? "" : "duo-hud--keep"} data-testid={`cup-label-${seat}`}>
+        {label(props, hinted)}
+      </GameHint>
       <p class="ct-balls" data-testid={`cup-balls-${seat}`} data-count={ballsToShow}>
         {Array.from({ length: BALLS_PER_TURN }, (_, i) => (
           <span

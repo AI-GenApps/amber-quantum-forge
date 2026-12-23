@@ -2,6 +2,7 @@ import {
   type CashAction,
   type CashView,
   STEPS_PER_SECOND,
+  WIDTH,
 } from "@web-games/two-player-core/games/105-cash-grab";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
@@ -119,7 +120,8 @@ export function CashSeat({
         data-testid={`cash-rival-${seat}`}
       />
       <p
-        class="duo-hud duo-hud--prompt cash__clock"
+        class="duo-hud duo-hud--prompt duo-hud--side cash__clock"
+        style={{ "--duo-side": `${Math.floor((width - WIDTH * frame.scale) / 2)}px` }}
         data-testid={`cash-clock-${seat}`}
         data-ticks={view.ticksLeft}
       >

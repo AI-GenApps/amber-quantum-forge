@@ -61,6 +61,8 @@ export function PlayScreen(params: PlayParams) {
 }
 
 const SEAT_FALLBACK = { width: 390, height: 380 };
+/** How long a how-to hint stays over live play in each round: four seconds. */
+const HINT_TICKS = 240;
 
 function Match({ game, params }: { game: GameModule; params: PlayParams }) {
   const services = useServices();
@@ -248,6 +250,7 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
       data-phase={match.phase}
       data-round={match.round}
       data-mode={match.mode}
+      data-hints={match.phase === "playing" && match.playTicks >= HINT_TICKS ? "off" : "on"}
     >
       <SplitScreen
         surfaceRef={surface}

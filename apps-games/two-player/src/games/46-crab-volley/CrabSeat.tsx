@@ -83,11 +83,18 @@ const useFeedback = (
   }, [view, seat, feel, frame]);
 };
 
+/** Height kept under the court for the two scores. */
+const SCORE_BAND = 44;
+
 /** One seat of Crab Volley: its half of the sand court, upright, with a finger-driven crab. */
 export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
   const { seat, view, phase, submit, feel, mode, isBot, size, reducedMotion } = props;
   const rival = other(seat);
-  const frame = useMemo(() => frameFor(size), [size]);
+  // The court stops above the score row.
+  const frame = useMemo(
+    () => frameFor({ width: size.width, height: size.height - SCORE_BAND }),
+    [size],
+  );
   const [target, setTarget] = useState<Point | null>(null);
 
   const sink = useMemo<GestureSink | null>(
@@ -185,7 +192,7 @@ export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
           ) : null}
         </g>
       </svg>
-      <p class="duo-hud duo-hud--score duo-hud--left">
+      <p class="duo-hud duo-hud--score duo-hud--foot duo-hud--left">
         <span class="duo-hud__label">{sideName(mode, seat)}</span>
         <strong
           class="duo-hud__value"
@@ -196,7 +203,7 @@ export function CrabSeat(props: SeatProps<VolleyView, VolleyAction>) {
         </strong>
         {pips(view.points[seat], SEAT_COLOUR[seat], `cv-pips-${seat}`)}
       </p>
-      <p class="duo-hud duo-hud--score duo-hud--right">
+      <p class="duo-hud duo-hud--score duo-hud--foot duo-hud--right">
         <span class="duo-hud__label">{opponentName(mode, seat)}</span>
         <strong
           class="duo-hud__value"

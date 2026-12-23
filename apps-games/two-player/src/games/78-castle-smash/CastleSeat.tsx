@@ -148,18 +148,20 @@ export function CastleSeat(props: SeatProps<CastleView, CastleAction>) {
         />
       </svg>
       <GameScore
+        class="duo-hud--foot"
         label="Points"
         value={view.points[seat]}
         of={view.goal}
         data-testid={`castle-points-${seat}`}
       />
       <GameScore
+        class="duo-hud--foot"
         corner="right"
         label={opponentName(mode, seat)}
         value={view.points[rival]}
         data-testid={`castle-rival-points-${seat}`}
       />
-      <TurnPrompt role="timer">
+      <TurnPrompt class="duo-hud--foot" role="timer">
         <span class={view.suddenDeath ? "cs-goal" : "sr-only"} data-testid={`castle-goal-${seat}`}>
           {goalLabel(view)}
         </span>

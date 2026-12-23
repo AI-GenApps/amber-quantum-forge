@@ -14,8 +14,19 @@
 .duo-hud--score { top: var(--duo-hud-gap); display: flex; align-items: baseline; gap: 5px; }
 .duo-hud--left { left: calc(var(--duo-hud-gap) + var(--duo-safe-side)); }
 .duo-hud--right { right: calc(var(--duo-hud-gap) + var(--duo-safe-side)); }
+/*
+ * A hint pinned over a seat teaches, then leaves: the match turns hints off a few seconds into each
+ * round, so none sits on a piece for long (--teach does the same for a how-to shown as a prompt).
+ * Anything that must stay is clear of play: a --side or --inline block, or --keep where the game
+ * leaves it an empty band.
+ */
+.duo-hud--hint, .duo-hud--teach { transition: opacity 400ms, visibility 400ms; }
+.duo-match[data-hints="off"] :is(.duo-hud--hint, .duo-hud--teach):not(.duo-hud--side, .duo-hud--inline, .duo-hud--keep) { opacity: 0; visibility: hidden; }
 /* A prompt under corner scores drops one row. */
 .duo-hud--score ~ .duo-hud--prompt { top: calc(var(--duo-hud-gap) * 2 + 28px); }
+/* A score or clock along the player's own edge, in a band the game keeps clear; hints sit above it. */
+.duo-hud.duo-hud--foot { top: auto; bottom: calc(var(--duo-safe-edge, 0px) + var(--duo-hud-gap)); }
+.duo-hud--foot ~ .duo-hud--hint { bottom: calc(var(--duo-safe-edge, 0px) + var(--duo-hud-gap) * 2 + 28px); }
 .duo-hud__label { font-size: max(12px, 0.75rem); font-weight: 500; opacity: 0.85; }
 .duo-hud__value { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
 /* In the grass beside a narrow playfield, clear of play. The game sets --duo-side (the margin in px). */

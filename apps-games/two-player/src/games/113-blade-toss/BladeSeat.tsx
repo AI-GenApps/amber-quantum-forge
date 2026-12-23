@@ -194,7 +194,9 @@ export function BladeSeat({
         data-points={view.points[rival]}
         style={{ borderBottom: `3px solid var(--duo-${rival === "p1" ? "red" : "blue"})` }}
       />
-      <TurnPrompt data-testid={`status-${seat}`}>{status}</TurnPrompt>
+      <TurnPrompt class="duo-hud--teach" data-testid={`status-${seat}`}>
+        {status}
+      </TurnPrompt>
       <div
         class="bt-clock"
         aria-hidden="true"
