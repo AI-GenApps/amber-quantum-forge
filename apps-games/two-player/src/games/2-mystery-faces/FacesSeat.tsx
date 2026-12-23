@@ -31,17 +31,20 @@ const overText = (props: Props): string => {
   return `${name} found ${sideName(mode, winner === "p1" ? "p2" : "p1")}'s face!`;
 };
 
-const SHORT_HEIGHT = 340;
+const SHORT_HEIGHT = 440;
 
-/** The card sizes for a seat's region: the 5 by 6 grid leaves room for the header and the buttons. */
+/**
+ * The card sizes for a seat's region. A short half lays the faces out six across and five down,
+ * with the buttons up in the header row, so the cards are as large as the half allows.
+ */
 const cardSize = (width: number, height: number): { w: number; h: number; short: boolean } => {
-  // A short half puts the buttons in a column beside the grid, so the cards stay large.
   const short = height < SHORT_HEIGHT;
-  const room = short ? height - 78 : height - 40 - 64 - 16 - 20;
-  const span = short ? width - 130 : width - 24 - 16;
+  const columns = short ? 6 : 5;
+  const room = short ? height - 76 : height - 40 - 64 - 16 - 20;
+  const span = short ? width - 28 : width - 24 - 16;
   return {
-    w: Math.max(40, Math.min(short ? 50 : 70, Math.floor(span / 5))),
-    h: Math.max(30, Math.min(54, Math.floor(room / 6))),
+    w: Math.max(40, Math.min(short ? 64 : 70, Math.floor(span / columns))),
+    h: Math.max(30, Math.min(short ? 60 : 54, Math.floor(room / (30 / columns)))),
     short,
   };
 };

@@ -14,7 +14,7 @@ const Dots = ({ left, colour, who }: { left: number; colour: string; who: string
   </span>
 );
 
-/** Balls left in each group as a row of dots, this seat's group first; it fills the strip above the table. */
+/** Balls left in each group as a row of dots, this seat's group first; a column beside the table. */
 export function Hud({ view }: { view: PoolView }) {
   const seat = view.you;
   return (

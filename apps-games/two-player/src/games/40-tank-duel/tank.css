@@ -34,8 +34,8 @@
 .tank-hp__pip--rival { background: #4f9dff; }
 .tank-seat--p2 .tank-hp__pip--full { background: #4f9dff; }
 .tank-seat--p2 .tank-hp__pip--rival { background: #ff6b57; }
-.tank-reload { display: block; width: 36px; height: 5px; margin-left: 6px; border-radius: 3px; background: rgba(244, 241, 250, 0.2); overflow: hidden; }
+.tank-reload { display: block; width: 36px; height: 5px; border-radius: 3px; background: rgba(244, 241, 250, 0.2); overflow: hidden; }
 .tank-reload i { display: block; height: 100%; background: #ffd166; }
-.tank-seat .duo-hud--score { align-items: center; }
-/* Mid half while no thumb is down: the tanks and pads sit along both ends. */
-.tank-seat .duo-hud--hint { bottom: auto; top: 44%; }
+/* Below the HP pill, in the margin: off the arena, and above the resting stick rings. */
+.tank-seat .tank-hp { flex-wrap: wrap; justify-content: center; width: 44px; }
+.tank-seat .duo-hud--hint { bottom: auto; top: 88px; }

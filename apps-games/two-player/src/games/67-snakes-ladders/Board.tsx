@@ -50,7 +50,7 @@ function Cells() {
                     : "sl-cell sl-cell--sand"
               }
             />
-            <text x={x + 1} y={y + 3.4} class="sl-num">
+            <text x={x + 0.8} y={y + 4.6} class="sl-num">
               {square}
             </text>
           </g>
@@ -170,7 +170,7 @@ export function Board({ shown, you, animate, svgRef }: BoardProps) {
       <rect x="0.5" y="0.5" width="99" height="99" rx="1" class="sl-frame" />
       <Ladders />
       <Snakes />
-      <text x="2" y="107" class="sl-start">
+      <text x="1" y="105" class="sl-start">
         Start
       </text>
       <Token seat={rival} square={shown[rival]} animate={animate} mine={false} />

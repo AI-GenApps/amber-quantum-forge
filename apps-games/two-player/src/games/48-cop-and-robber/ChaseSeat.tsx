@@ -1,5 +1,9 @@
 import type { GestureSink } from "@web-games/two-player-core";
-import type { ChaseAction, ChaseView } from "@web-games/two-player-core/games/48-cop-and-robber";
+import {
+  type ChaseAction,
+  type ChaseView,
+  ROOM_W,
+} from "@web-games/two-player-core/games/48-cop-and-robber";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
@@ -87,6 +91,7 @@ export function ChaseSeat(props: Props) {
       data-coins-mine={view.totals.you}
       data-coins-rival={view.totals.rival}
       data-reduced={reducedMotion ? "true" : "false"}
+      style={{ "--duo-side": `${Math.floor((size.width - ROOM_W * frame.scale) / 2)}px` }}
     >
       <svg
         class="cr__room"
@@ -139,13 +144,13 @@ export function ChaseSeat(props: Props) {
         </svg>
       ) : null}
       <TurnPrompt
-        class={`cr__role cr__role--${view.role}`}
+        class={`duo-hud--side cr__role cr__role--${view.role}`}
         data-testid={`cr-role-${seat}`}
         aria-hidden="true"
       >
         {view.role === "robber" ? "Robber" : "Cop"}
       </TurnPrompt>
-      <p class="duo-hud duo-hud--score duo-hud--left" aria-hidden="true">
+      <p class="duo-hud duo-hud--score duo-hud--side" aria-hidden="true">
         <i class="cr__chip" />
         <span class="duo-hud__label">{sidePossessive(mode, seat)} coins</span>
         <strong
@@ -156,7 +161,7 @@ export function ChaseSeat(props: Props) {
           {view.totals.you}
         </strong>
       </p>
-      <p class="duo-hud duo-hud--score duo-hud--right" aria-hidden="true">
+      <p class="duo-hud duo-hud--score duo-hud--side duo-hud--right" aria-hidden="true">
         <i class="cr__chip" />
         <span class="duo-hud__label">{sidePossessive(mode, rival)} coins</span>
         <strong
@@ -168,7 +173,7 @@ export function ChaseSeat(props: Props) {
         </strong>
       </p>
       <GameHint
-        class={`cr__caption cr__caption--${caption.tone}`}
+        class={`duo-hud--side duo-hud--right cr__caption cr__caption--${caption.tone}`}
         data-testid={`cr-caption-${seat}`}
       >
         {caption.text}

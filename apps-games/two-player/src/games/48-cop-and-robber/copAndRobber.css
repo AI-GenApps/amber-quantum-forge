@@ -36,5 +36,4 @@
 @media (prefers-reduced-motion: reduce) {
   .cr-beam--flicker { animation: none; }
 }
-.cr .duo-hud--prompt { top: 42px; }
-.cr .duo-hud--score { top: var(--duo-hud-gap); }
+.cr .duo-hud--prompt.duo-hud--side { top: 104px; }

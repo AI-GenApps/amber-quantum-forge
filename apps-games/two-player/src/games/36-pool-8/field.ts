@@ -9,6 +9,9 @@ export const RAIL = 7;
 /** A press this close (pixels) to the cue ball grabs it: a 44 pt target. */
 export const GRAB_PX = 32;
 
+/** The room kept on each side of the table, in pixels, for the ball tray and the status line. */
+export const SIDE_ROOM = 72;
+
 /** The picture of the table for one seat: the 100 by 190 cloth and its rail in the middle of the region. */
 export interface TableFrame {
   /** Pixels per table unit. */
@@ -24,7 +27,7 @@ export interface TableFrame {
 export const frameFor = ({ width, height }: Size): TableFrame => {
   const scale = Math.max(
     0.5,
-    Math.min(width / (TABLE_W + RAIL * 2), height / (TABLE_H + RAIL * 2)),
+    Math.min((width - SIDE_ROOM * 2) / (TABLE_W + RAIL * 2), height / (TABLE_H + RAIL * 2)),
   );
   const wide = width / scale;
   const high = height / scale;

@@ -18,5 +18,9 @@
 .duo-hud--score ~ .duo-hud--prompt { top: calc(var(--duo-hud-gap) * 2 + 28px); }
 .duo-hud__label { font-size: max(12px, 0.75rem); font-weight: 500; opacity: 0.85; }
 .duo-hud__value { font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+/* In the grass beside a narrow playfield, clear of play. The game sets --duo-side (the margin in px). */
+.duo-hud.duo-hud--side { left: 2px; right: auto; transform: none; display: flex; flex-direction: column; align-items: center; gap: 3px; width: calc(var(--duo-side, 70px) - 4px); max-width: none; padding: 6px 3px; border-radius: 12px; font-size: 12px; }
+.duo-hud.duo-hud--side.duo-hud--right { left: auto; right: 2px; }
+.duo-hud.duo-hud--side:empty { display: none; }
 /* In the flow of a column layout instead of pinned: add this class. */
 .duo-hud.duo-hud--inline { position: static; transform: none; align-self: center; flex: 0 0 auto; }

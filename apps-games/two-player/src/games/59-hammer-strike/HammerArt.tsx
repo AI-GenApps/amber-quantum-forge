@@ -15,7 +15,7 @@ import {
 
 const SLICE_INDEXES = Array.from({ length: 20 }, (_, i) => i);
 
-/** The strength tower seen as a fan: butter wedges that warm toward the centre line, numbers every 10. */
+/** The strength tower seen as a fan: butter wedges that warm toward the centre line, a tick every 10 and a number every 20. */
 export function Scale() {
   return (
     <g class="ham-scale">
@@ -39,9 +39,11 @@ export function Scale() {
           return (
             <g key={`${score}${side}`}>
               <line class="ham-tick" x1={inner.x} y1={inner.y} x2={outer.x} y2={outer.y} />
-              <text class="ham-num" x={label.x} y={label.y + 4} text-anchor="middle">
-                {score}
-              </text>
+              {score % 20 === 0 ? (
+                <text class="ham-num" x={label.x} y={label.y + 4} text-anchor="middle">
+                  {score}
+                </text>
+              ) : null}
             </g>
           );
         }),

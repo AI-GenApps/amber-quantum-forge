@@ -2,7 +2,7 @@ import type { Point } from "@web-games/two-player-core";
 import { HEIGHT, PUCK_RADIUS, WIDTH } from "@web-games/two-player-core/games/68-sling-puck";
 
 /** The picture: the 100 by 170 rink plus a margin on each side for the badges. */
-export const VB = { x: -34, y: -4, w: 168, h: 178 } as const;
+export const VB = { x: -38, y: -4, w: 176, h: 178 } as const;
 
 /** A press grabs the nearest own puck within this many rink units (a thumb is wider than a puck). */
 export const GRAB_RADIUS = PUCK_RADIUS * 1.9;

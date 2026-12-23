@@ -117,7 +117,7 @@ export function FlipSeat(props: SeatProps<FlipView, FlipAction>) {
         data-testid={`flip-rival-${seat}`}
       />
       <GameHint data-testid={`flip-label-${seat}`}>
-        {runLabel(view, phase === "countdown", isBot)}
+        {runLabel(view, phase === "countdown", isBot, mode)}
       </GameHint>
       <div class="fr__hud">
         <p class="fr__speed" data-testid={`flip-speed-${seat}`} data-lit={lit}>

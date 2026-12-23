@@ -1,5 +1,9 @@
 import type { GestureSink } from "@web-games/two-player-core";
-import type { BallAction, BallView } from "@web-games/two-player-core/games/111-beach-ball";
+import {
+  type BallAction,
+  type BallView,
+  POOL_W,
+} from "@web-games/two-player-core/games/111-beach-ball";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
@@ -64,6 +68,7 @@ export function BallSeat(props: Props) {
       data-goals-mine={scores[seat]}
       data-goals-rival={scores[rival]}
       data-reduced={reducedMotion ? "true" : "false"}
+      style={{ "--duo-side": `${Math.floor((size.width - POOL_W * frame.scale) / 2)}px` }}
     >
       <svg
         class="bb__pool"
@@ -115,8 +120,16 @@ export function BallSeat(props: Props) {
           />
         </svg>
       ) : null}
-      <GameScore label="Time" value={`${seconds}s`} data-testid={`bb-clock-${seat}`} />
-      <GameHint class={`bb__caption--${caption.tone}`} data-testid={`bb-caption-${seat}`}>
+      <GameScore
+        class="duo-hud--side"
+        label="Time"
+        value={`${seconds}s`}
+        data-testid={`bb-clock-${seat}`}
+      />
+      <GameHint
+        class={`duo-hud--side duo-hud--right bb__caption--${caption.tone}`}
+        data-testid={`bb-caption-${seat}`}
+      >
         {caption.text}
       </GameHint>
     </div>

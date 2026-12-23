@@ -231,15 +231,15 @@ export function Counter({
 }) {
   return (
     <g transform={`translate(${x} ${y})`} data-testid={id} data-value={value}>
-      <rect x="-9" y="-12" width="18" height="26" rx="5" class="cr-badge" />
-      <circle cx="-4.2" cy="-7.4" r="1.8" class={`cr-badge__dot cr-badge__dot--${tone}`} />
-      <text x="-1.4" y="-5.8" class="cr-badge__label">
+      <rect x="-11" y="-14" width="22" height="30" rx="5" class="cr-badge" />
+      <circle cy="-10" r="1.8" class={`cr-badge__dot cr-badge__dot--${tone}`} />
+      <text x="0" y="-2.4" text-anchor="middle" class="cr-badge__label">
         {label}
       </text>
-      <text x="0" y="5" text-anchor="middle" class="cr-badge__value">
+      <text x="0" y="6.4" text-anchor="middle" class="cr-badge__value">
         {value}
       </text>
-      <text x="0" y="11" text-anchor="middle" class="cr-badge__note">
+      <text x="0" y="13.4" text-anchor="middle" class="cr-badge__note">
         {note}
       </text>
     </g>
@@ -266,16 +266,16 @@ export function QueenBadge({
       data-status={status}
       data-by={tone ?? ""}
     >
-      <rect x="-9" y="-12" width="18" height="26" rx="5" class="cr-badge" />
-      <circle cy="-2" r="4.4" class={`cr-queen-dot cr-queen-dot--${status}`} />
-      <path d="M-2.4 -0.6 L-2.6 -3.4 L-1 -2 L0 -4 L1 -2 L2.6 -3.4 L2.4 -0.6 Z" class="cr-crown" />
+      <rect x="-11" y="-14" width="22" height="30" rx="5" class="cr-badge" />
+      <circle cy="-6" r="4.4" class={`cr-queen-dot cr-queen-dot--${status}`} />
+      <path d="M-2.4 -4.6 L-2.6 -7.4 L-1 -6 L0 -8 L1 -6 L2.6 -7.4 L2.4 -4.6 Z" class="cr-crown" />
       {status === "covered" && tone ? (
-        <circle cy="-2" r="5.6" class={`cr-queen-ring cr-queen-ring--${tone}`} />
+        <circle cy="-6" r="5.6" class={`cr-queen-ring cr-queen-ring--${tone}`} />
       ) : null}
-      <text x="0" y="5.6" text-anchor="middle" class="cr-badge__label">
+      <text x="0" y="5" text-anchor="middle" class="cr-badge__label">
         Queen
       </text>
-      <text x="0" y="11" text-anchor="middle" class="cr-badge__note">
+      <text x="0" y="12.6" text-anchor="middle" class="cr-badge__note">
         {note}
       </text>
     </g>

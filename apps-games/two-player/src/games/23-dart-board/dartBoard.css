@@ -14,7 +14,7 @@
 .db-w--wire { fill: none; stroke: #c9ccdf; stroke-width: 0.8; opacity: 0.75; }
 .db-outer-bull { fill: #2ec4b6; stroke: #c9ccdf; stroke-width: 0.8; }
 .db-bull { fill: #ffb703; stroke: #14162b; stroke-width: 1; }
-.db-number { font-family: var(--wg-font-display); font-size: 17px; font-weight: 800; fill: #f6e8c8; }
+.db-number { font-family: var(--wg-font-display); font-size: 23px; font-weight: 800; fill: #f6e8c8; }
 .db-dart { transform-box: fill-box; transform-origin: center; }
 .db-dart--land { animation: db-land 240ms ease-out both; }
 @keyframes db-land { from { transform: translate(5px, -14px) scale(1.4); opacity: 0.2; } to { transform: none; opacity: 1; } }

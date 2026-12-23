@@ -10,7 +10,7 @@
 .ham-slice--5 { fill: #f3b83a; }
 .ham-rim { fill: none; stroke: #7a5a34; stroke-width: 3; stroke-linejoin: round; }
 .ham-tick { stroke: #8a6240; stroke-width: 2; }
-.ham-num { font-family: var(--wg-font-display); font-size: 15px; font-weight: 700; fill: #7a5a34; }
+.ham-num { font-family: var(--wg-font-display); font-size: 17px; font-weight: 700; fill: #7a5a34; }
 .ham-centre { stroke: #fff; stroke-width: 3.5; stroke-linecap: round; }
 .ham-bell__body { fill: #2ec4b6; stroke: #14162b; stroke-width: 2.5; stroke-linejoin: round; }
 .ham-bell__lip { fill: #249e93; stroke: #14162b; stroke-width: 2; }
@@ -22,7 +22,7 @@
 .ham-tip--struck { fill: var(--ham-own); }
 .ham-star { fill: none; stroke: #ffd166; stroke-width: 3; stroke-dasharray: 4 5; }
 .ham-box__body { fill: #2b2540; stroke: #14162b; stroke-width: 3; }
-.ham-box__word { font-family: var(--wg-font-display); font-size: 16px; font-weight: 800; letter-spacing: 0.1em; fill: #fff; }
+.ham-box__word { font-family: var(--wg-font-display); font-size: 17px; font-weight: 800; letter-spacing: 0.1em; fill: #fff; }
 .ham-box--dim .ham-box__word { fill: #8d88a8; }
 .ham-cap { fill: #ffd166; stroke: #14162b; stroke-width: 2; }
 .ham-handle { fill: #b27a45; stroke: #5a3a1e; stroke-width: 2.5; }

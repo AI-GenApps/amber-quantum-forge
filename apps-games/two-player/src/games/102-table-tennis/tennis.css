@@ -1,5 +1,3 @@
 /* Table Tennis: each seat draws its end of the table upright; the shell turns seat 2's copy. */
 .tennis { position: absolute; inset: 0; overflow: hidden; touch-action: none; font-family: var(--wg-font-display); }
 .tennis__table { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* Below the net, which runs along the top of the half. */
-.tennis .duo-hud--score { top: 26px; }

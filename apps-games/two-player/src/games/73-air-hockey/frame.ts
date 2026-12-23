@@ -1,12 +1,12 @@
 import type { Point } from "@web-games/two-player-core";
 import { HALF, HEIGHT, WIDTH } from "@web-games/two-player-core/games/73-air-hockey";
 
-/** Rink units kept in view: the seat's own half. The strip between the halves is the centre line. */
+/** Rink units kept in view: the seat's own half. The centre line sits on the top edge. */
 const VISIBLE_UNITS = HALF;
 
 /**
- * The window of the rink one seat sees: its own goal sits on the bottom edge of the region and the
- * rink is centred sideways. `scale` is pixels per rink unit; `x0`, `y0` the rink point at the
+ * The window of the rink one seat sees: the centre line sits on the top edge of the region, spare
+ * height goes behind the seat's own goal, and the rink is centred sideways. `scale` is pixels per rink unit; `x0`, `y0` the rink point at the
  * region's top-left corner. A pointer in the region maps to the rink with `toRink`.
  */
 export interface RinkFrame {
@@ -24,7 +24,7 @@ export const frameFor = (size: { readonly width: number; readonly height: number
   return {
     scale,
     x0: WIDTH / 2 - width / scale / 2,
-    y0: HEIGHT - height / scale,
+    y0: HEIGHT - VISIBLE_UNITS,
     width,
     height,
   };

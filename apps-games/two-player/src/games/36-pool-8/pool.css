@@ -18,17 +18,17 @@
 .pool-aim__ghost { fill: none; stroke: #f4f1fa; stroke-width: 0.5; opacity: 0.7; }
 .pool-aim__band { stroke-linecap: round; opacity: 0.85; }
 .pool-aim__finger { fill: rgba(244, 241, 250, 0.25); stroke-width: 0.8; }
-.pool__hud { position: absolute; left: 50%; top: 4px; transform: translateX(-50%); display: flex; justify-content: center; align-items: center; gap: 8px; padding: 3px 10px; border-radius: 999px; background: rgba(20, 22, 43, 0.6); pointer-events: none; }
-.pool-dots { display: inline-flex; gap: 3px; }
+.pool__hud { position: absolute; left: 4px; top: 4px; width: calc(var(--pool-side) - 8px); display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 6px 0; border-radius: 12px; background: rgba(20, 22, 43, 0.6); box-sizing: border-box; pointer-events: none; }
+.pool-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px; width: 57px; }
 .pool-dot { width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(244, 241, 250, 0.6); box-sizing: border-box; }
 .pool-dot--gone { opacity: 0.35; }
 .pool-black { width: 14px; height: 14px; border-radius: 50%; background: #1a1b2e; border: 1px solid #f4f1fa; box-sizing: border-box; }
 .pool-black[data-left="0"] { opacity: 0.3; }
-.pool__timer { position: absolute; left: 12%; right: 12%; top: 30px; height: 3px; border-radius: 2px; background: rgba(244, 241, 250, 0.15); pointer-events: none; }
+.pool__timer { position: absolute; left: 8px; width: calc(var(--pool-side) - 16px); top: 106px; height: 4px; border-radius: 2px; background: rgba(244, 241, 250, 0.15); pointer-events: none; }
 .pool__timer i { display: block; height: 100%; border-radius: 2px; background: #ffd166; }
 @keyframes pool-pulse { from { opacity: 0.35; } to { opacity: 1; } }
 .pool[data-reduced="true"] .pool-ball__ring { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   .pool-ball__ring { animation: none !important; }
 }
-.pool__status.pool__status--side { left: 4px; transform: none; width: calc(var(--pool-side) - 8px); box-sizing: border-box; padding: 6px 4px; bottom: calc(var(--duo-safe-edge, 0px) + 40px); }
+.duo-hud.pool__status { left: 4px; transform: none; width: calc(var(--pool-side) - 8px); box-sizing: border-box; padding: 6px 4px; bottom: calc(var(--duo-safe-edge, 0px) + 40px); }

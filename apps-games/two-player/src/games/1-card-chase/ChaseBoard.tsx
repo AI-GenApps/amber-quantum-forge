@@ -64,7 +64,7 @@ function Dish({
           x={at.x}
           y={at.y + (above ? -11.5 : 15)}
           text-anchor="middle"
-          font-size="4.8"
+          font-size="5.4"
           fill="#A9ABCB"
         >
           {label}
@@ -205,7 +205,7 @@ export function ChaseBoard({
           x="12"
           y="39"
           text-anchor="middle"
-          font-size="4.8"
+          font-size="5.4"
           fill="#A9ABCB"
           data-testid={`cc-left-${seat}`}
         >

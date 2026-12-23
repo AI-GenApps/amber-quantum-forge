@@ -168,7 +168,7 @@ export function Badge({
 }) {
   return (
     <g transform={`translate(${x} ${y})`} data-testid={id} data-value={value}>
-      <rect x="-16" y="-12" width="32" height="28" rx="7" class="sp-badge" />
+      <rect x="-18" y="-12" width="36" height="28" rx="7" class="sp-badge" />
       <circle cx="-8" cy="-6" r="2.4" class={`sp-badge__dot sp-badge__dot--${tone}`} />
       <text x="-3" y="-4" class="sp-badge__label">
         {label}

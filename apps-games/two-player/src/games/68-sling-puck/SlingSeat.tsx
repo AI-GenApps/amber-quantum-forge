@@ -199,7 +199,7 @@ export function SlingSeat({
           {dim ? <rect x="0" y="0" width="100" height="170" rx="6" class="sp-dim" /> : null}
           {held && heldPuck ? <Band held={held} puck={heldPuck} /> : null}
           <Badge
-            x={-17}
+            x={-20}
             y={34}
             tone={rival}
             label={rivalLabel}
@@ -208,7 +208,7 @@ export function SlingSeat({
             id={`home-${rival}-${seat}`}
           />
           <Badge
-            x={-17}
+            x={-20}
             y={136}
             tone={seat}
             label={sideName(mode, seat)}
@@ -217,7 +217,7 @@ export function SlingSeat({
             id={`home-${seat}-${seat}`}
           />
           <g
-            transform="translate(117 85)"
+            transform="translate(119 85)"
             data-testid={`flicks-${seat}`}
             data-flick={view.flicks[seat]}
           >

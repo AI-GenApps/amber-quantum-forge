@@ -12,7 +12,7 @@ import {
  * The picture, in board units: the 100 by 100 board, a frame round it, side columns for the
  * counters and the striker slider under the board.
  */
-export const VB = { x: -20, y: -4, w: 140, h: 126 } as const;
+export const VB = { x: -28, y: -4, w: 156, h: 126 } as const;
 
 /** The slider bar under the board: a groove as long as the baseline, plus a margin for the thumb. */
 export const SLIDER = { y: 113, left: BASE_LEFT - 8, right: BASE_LEFT + BASE_LENGTH + 8 } as const;

@@ -33,11 +33,11 @@
 .bw-burst--pop { animation: bw-pop 560ms ease-out both; transform-box: fill-box; transform-origin: center; }
 @keyframes bw-pop { from { transform: scale(0.3); opacity: 0.1; } 60% { opacity: 0.95; } to { transform: scale(1.15); opacity: 0.2; } }
 .bw-head { fill: rgba(20, 22, 43, 0.92); }
-.bw-frame-label { font-family: var(--wg-font-display); font-size: 16px; font-weight: 700; fill: var(--duo-butter, #ffd166); }
-.bw-status { font-family: var(--wg-font-display); font-size: 16px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
+.bw-frame-label { font-family: var(--wg-font-display); font-size: 17.5px; font-weight: 700; fill: var(--duo-butter, #ffd166); }
+.bw-status { font-family: var(--wg-font-display); font-size: 17.5px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
 .bw-seat--live .bw-status, .bw-seat[data-result="won"] .bw-status { fill: var(--duo-butter, #ffd166); }
 .bw-clock { fill: var(--duo-butter, #ffd166); }
-.bw-label { font-family: var(--wg-font-display); font-size: 16px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
+.bw-label { font-family: var(--wg-font-display); font-size: 17.5px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
 .bw-total { font-family: var(--wg-font-display); font-size: 44px; font-weight: 800; }
 .bw-total--p1 { fill: var(--duo-red, #ff6b57); }
 .bw-total--p2 { fill: var(--duo-blue, #4f9dff); }
@@ -49,11 +49,11 @@
 .bw-strip { fill: rgba(20, 22, 43, 0.92); }
 .bw-dot--p1 { fill: var(--duo-red, #ff6b57); }
 .bw-dot--p2 { fill: var(--duo-blue, #4f9dff); }
-.bw-row__label { font-family: var(--wg-font-display); font-size: 14px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
+.bw-row__label { font-family: var(--wg-font-display); font-size: 17.5px; font-weight: 700; fill: var(--duo-paper, #f4f1fa); }
 .bw-frame__box { fill: #2b2e55; stroke: #363a6b; stroke-width: 1; }
 .bw-frame--live .bw-frame__box { stroke: #ffd166; stroke-width: 2; }
-.bw-frame__marks { font-family: var(--wg-font-display); font-size: 13px; font-weight: 700; letter-spacing: 0.08em; fill: var(--wg-color-text-muted, #a9abcb); }
-.bw-frame__total { font-family: var(--wg-font-display); font-size: 14px; font-weight: 800; fill: var(--duo-paper, #f4f1fa); }
+.bw-frame__marks { font-family: var(--wg-font-display); font-size: 17.5px; font-weight: 700; letter-spacing: 0.08em; fill: var(--wg-color-text-muted, #a9abcb); }
+.bw-frame__total { font-family: var(--wg-font-display); font-size: 17.5px; font-weight: 800; fill: var(--duo-paper, #f4f1fa); }
 .bw-grand { font-family: var(--wg-font-display); font-size: 20px; font-weight: 800; }
 .bw-grand--p1 { fill: var(--duo-red, #ff6b57); }
 .bw-grand--p2 { fill: var(--duo-blue, #4f9dff); }

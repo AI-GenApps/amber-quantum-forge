@@ -15,6 +15,9 @@ export const STICK_RADIUS = 36;
 const TAP_MS = 180;
 const TAP_TRAVEL = 8;
 
+/** The room kept on each side of the pool, in pixels, for the clock and the caption. */
+export const SIDE_ROOM = 70;
+
 export interface PoolFrame {
   /** Pixels per pool unit. */
   readonly scale: number;
@@ -28,7 +31,7 @@ export interface PoolFrame {
 
 /** One seat's picture of the whole pool, upright, with lawn running past the side walls. */
 export const frameFor = ({ width, height }: Size): PoolFrame => {
-  const scale = Math.max(0.5, Math.min(width / POOL_W, height / POOL_H));
+  const scale = Math.max(0.5, Math.min((width - SIDE_ROOM * 2) / POOL_W, height / POOL_H));
   const wide = width / scale;
   const high = height / scale;
   const left = -(wide - POOL_W) / 2;

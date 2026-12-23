@@ -20,9 +20,6 @@ import { statusOf } from "./status";
 import { TableArt } from "./TableArt";
 import "./pool.css";
 
-/** The least room beside the table, in pixels, that holds the status line. */
-const SIDE_ROOM = 70;
-
 const colourOf = (ball: BallView, seat: PoolView["you"]): string => {
   if (ball.group === "cue") return "#f7f4ff";
   if (ball.group === "black") return "#1a1b2e";
@@ -69,7 +66,7 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
   const cue = view.balls.find((b) => b.id === CUE_ID && !b.potted);
   const live = view.yourTurn && (view.stage === "aim" || view.stage === "place");
   const aim = view.aim;
-  // Grass beside the table holds the status line, clear of the pockets and rail.
+  // The margin beside the table holds the tray, timer and status, clear of the pockets and rail.
   const side = (size.width - (TABLE_W + RAIL * 2) * frame.scale) / 2;
   const limit = view.stage === "place" ? PLACE_TICKS : AIM_TICKS;
   const timeLeft = live ? Math.max(0, 1 - view.stageAge / limit) : 0;
@@ -85,6 +82,7 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
       data-shots={view.shotNo}
       data-live={live ? "true" : "false"}
       data-reduced={reducedMotion ? "true" : "false"}
+      style={{ "--pool-side": `${Math.floor(side)}px` }}
     >
       <svg
         class="pool__world"
@@ -156,15 +154,7 @@ export function PoolSeat(props: SeatProps<PoolView, PoolAction>) {
           style={{ width: `${timeLeft * 100}%` }}
         />
       </div>
-      <p
-        class={
-          side >= SIDE_ROOM
-            ? "duo-hud duo-hud--hint pool__status pool__status--side"
-            : "duo-hud duo-hud--hint pool__status"
-        }
-        style={{ "--pool-side": `${Math.floor(side)}px` }}
-        data-testid={`pool-status-${seat}`}
-      >
+      <p class="duo-hud duo-hud--hint pool__status" data-testid={`pool-status-${seat}`}>
         {isBot && phase === "playing" && !view.yourTurn
           ? "Bot plays here"
           : statusOf(view, mode, isBot)}

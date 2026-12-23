@@ -1,4 +1,4 @@
-import type { Size } from "@web-games/two-player-core";
+import type { MatchMode, Size } from "@web-games/two-player-core";
 import {
   BASE_SPEED,
   CORRIDOR_WIDTH,
@@ -11,6 +11,7 @@ import {
   type ViewZone,
   type Wall,
 } from "@web-games/two-player-core/games/21-flip-runner";
+import { sideName, sideSays } from "../../shell/seats";
 
 /** The corridor is drawn in these units: 480 tall, the runner's back at y 440 and zones coming in from the top haze. */
 export const VIEW_H = 480;
@@ -89,12 +90,20 @@ export const runState = (view: FlipView): FlipState => {
 };
 
 /** Words under the metres: what this seat is doing right now. */
-export const runLabel = (view: FlipView, countdown: boolean, isBot: boolean): string => {
+export const runLabel = (
+  view: FlipView,
+  countdown: boolean,
+  isBot: boolean,
+  mode: MatchMode,
+): string => {
   const state = runState(view);
-  if (state === "won") return "You outrun them";
+  if (state === "won") {
+    const other = view.you === "p1" ? "p2" : "p1";
+    return sideSays(mode, view.you, "outrun them", `outruns ${sideName(mode, other)}`);
+  }
   if (state === "lost") return "Knocked out";
   if (state === "draw") return "Both out";
-  if (!view.alive) return "You are out";
+  if (!view.alive) return sideSays(mode, view.you, "are out", "is out");
   if (isBot) return "Bot runs here";
   return countdown || view.tick < 90 ? "Tap to flip walls" : "Tap anywhere";
 };

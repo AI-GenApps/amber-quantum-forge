@@ -266,7 +266,7 @@ export function CarromSeat({
           ) : null}
           {view.held && striker ? <Band held={view.held} striker={striker} /> : null}
           <Counter
-            x={-10}
+            x={-16}
             y={22}
             tone={rival}
             label={rivalLabel}
@@ -275,7 +275,7 @@ export function CarromSeat({
             id={`left-${rival}-${seat}`}
           />
           <Counter
-            x={-10}
+            x={-16}
             y={78}
             tone={seat}
             label={myName}
@@ -283,10 +283,10 @@ export function CarromSeat({
             note="to pot"
             id={`left-${seat}-${seat}`}
           />
-          <QueenBadge x={110} y={50} status={queen.status} tone={queen.by} />
+          <QueenBadge x={116} y={50} status={queen.status} tone={queen.by} />
           <text
-            x="110"
-            y="76"
+            x="116"
+            y="78"
             text-anchor="middle"
             class="cr-strikes"
             data-testid={`strikes-${seat}`}

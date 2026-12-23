@@ -21,8 +21,10 @@ const audit = () => {
       r.small.push(`${id(e)} ${Math.round(b.width)}x${Math.round(b.height)}`);
     if (txt) {
       const svg = e instanceof SVGElement;
-      const px = svg ? b.height : parseFloat(s.fontSize);
-      if (px < 12)
+      // SVG text is sized in viewBox units: the on-screen size is the font size times the drawing's scale.
+      const m = svg ? e.getScreenCTM?.() : null;
+      const px = parseFloat(s.fontSize) * (m ? Math.hypot(m.a, m.b) : 1);
+      if (px < 11.95)
         r.tiny.push(`${id(e)} ${px.toFixed(1)}px "${e.textContent.trim().slice(0, 20)}"`);
       if (!svg && s.overflow !== "visible" && e.scrollWidth > e.clientWidth + 1)
         r.clip.push(`${id(e)} "${e.textContent.trim().slice(0, 30)}"`);

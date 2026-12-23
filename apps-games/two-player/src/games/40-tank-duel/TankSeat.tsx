@@ -1,5 +1,9 @@
 import type { Point, Seat } from "@web-games/two-player-core";
-import type { TankAction, TankSeatView } from "@web-games/two-player-core/games/40-tank-duel";
+import {
+  type TankAction,
+  type TankSeatView,
+  WIDTH,
+} from "@web-games/two-player-core/games/40-tank-duel";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
@@ -94,6 +98,7 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
       data-tick={view.tick}
       data-onestick={oneStick ? "true" : "false"}
       data-reduced={reducedMotion ? "true" : "false"}
+      style={{ "--duo-side": `${Math.floor((size.width - WIDTH * frame.scale) / 2)}px` }}
     >
       <svg
         class="tank-seat__field"
@@ -162,7 +167,7 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
           );
         })}
       </svg>
-      <p class="duo-hud duo-hud--score duo-hud--left" aria-hidden="true">
+      <p class="duo-hud duo-hud--score duo-hud--side" aria-hidden="true">
         <span class="duo-hud__label">{sidePossessive(mode, seat)} HP</span>
         <span class="tank-hp tank-hp--mine" data-testid={`tank-hp-mine-${seat}`}>
           {pipsOf(view.own.hp).map((full, i) => (
@@ -173,7 +178,7 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
           </b>
         </span>
       </p>
-      <p class="duo-hud duo-hud--score duo-hud--right" aria-hidden="true">
+      <p class="duo-hud duo-hud--score duo-hud--side duo-hud--right" aria-hidden="true">
         <span class="duo-hud__label">{sidePossessive(mode, rival)} HP</span>
         <span class="tank-hp" data-testid={`tank-hp-rival-${seat}`}>
           {pipsOf(view.rival.hp).map((full, i) => (
@@ -181,7 +186,9 @@ export function TankSeat(props: SeatProps<TankSeatView, TankAction>) {
           ))}
         </span>
       </p>
-      <GameHint data-testid={`tank-label-${seat}`}>{label}</GameHint>
+      <GameHint class="duo-hud--side" data-testid={`tank-label-${seat}`}>
+        {label}
+      </GameHint>
     </div>
   );
 }

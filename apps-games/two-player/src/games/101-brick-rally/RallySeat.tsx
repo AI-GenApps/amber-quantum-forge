@@ -4,6 +4,7 @@ import {
   PADDLE_Y,
   type RallyAction,
   type RallyView,
+  WIDTH,
 } from "@web-games/two-player-core/games/101-brick-rally";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
@@ -111,6 +112,9 @@ export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
       data-points-own={view.points.own}
       data-points-rival={view.points.rival}
       data-reduced={reducedMotion ? "true" : "false"}
+      style={{
+        "--duo-side": `${Math.max(62, Math.floor((size.width - WIDTH * frame.scale) / 2))}px`,
+      }}
     >
       <svg
         class="rally__court"
@@ -172,7 +176,9 @@ export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
         data-testid={`rally-score-rival-${seat}`}
         style={{ borderBottom: `3px solid ${SEAT_COLOUR[rival]}` }}
       />
-      <GameHint data-testid={`rally-label-${seat}`}>{label}</GameHint>
+      <GameHint class="duo-hud--side duo-hud--right" data-testid={`rally-label-${seat}`}>
+        {label}
+      </GameHint>
     </div>
   );
 }

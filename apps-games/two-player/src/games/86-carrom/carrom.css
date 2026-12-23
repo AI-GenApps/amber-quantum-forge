@@ -50,13 +50,13 @@
 .cr-badge { fill: #23264a; stroke: #363a6b; stroke-width: 0.7; }
 .cr-badge__dot--p1 { fill: var(--duo-red); }
 .cr-badge__dot--p2 { fill: var(--duo-blue); }
-.cr-badge__label { font-size: 5.4px; fill: #d7d9ef; font-family: var(--wg-font-body); }
+.cr-badge__label { font-size: 6.3px; fill: #d7d9ef; font-family: var(--wg-font-body); }
 .cr-badge__value { font-size: 9px; font-weight: 800; fill: #f4f1fa; font-family: var(--wg-font-display); }
-.cr-badge__note { font-size: 5.3px; fill: #d7d9ef; font-family: var(--wg-font-body); }
+.cr-badge__note { font-size: 6.3px; fill: #d7d9ef; font-family: var(--wg-font-body); }
 .cr-queen-dot--board { fill: #f2b705; }
 .cr-queen-dot--pending { fill: #f2b705; stroke: var(--duo-butter); stroke-width: 0.9; }
 .cr-queen-dot--covered { fill: #8a6a10; }
 .cr-queen-ring { fill: none; stroke-width: 1; }
 .cr-queen-ring--p1 { stroke: var(--duo-red); }
 .cr-queen-ring--p2 { stroke: var(--duo-blue); }
-.cr-strikes { font-size: 5px; fill: #d7d9ef; font-family: var(--wg-font-body); }
+.cr-strikes { font-size: 6.3px; fill: #d7d9ef; font-family: var(--wg-font-body); }

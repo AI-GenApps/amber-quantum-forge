@@ -31,4 +31,3 @@
 .bb-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.55); stroke-width: 3; }
 .bb-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.9; }
 .bb .bb__caption--warn { color: #fff3df; }
-.bb .duo-hud--hint { bottom: calc(var(--duo-safe-edge, 0px) + 30px); }

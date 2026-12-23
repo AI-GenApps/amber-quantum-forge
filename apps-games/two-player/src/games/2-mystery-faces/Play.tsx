@@ -19,7 +19,7 @@ export interface PlayProps {
   feel: SeatProps["feel"];
   cardW: number;
   cardH: number;
-  /** A short half: the buttons sit beside the grid. */
+  /** A short half: six columns of faces, with the buttons in the header row. */
   short: boolean;
   /** Returns true when a second finger made the tap, which is dropped. */
   ignore(): boolean;
@@ -91,7 +91,7 @@ export function Play({
 
   return (
     <div
-      class={`mf-play${short ? " mf-play--short" : ""}`}
+      class={`mf-play${short ? " mf-play--short" : ""}${guessMode && marked !== null ? " mf-play--confirm" : ""}`}
       data-testid={`mf-play-${seat}`}
       data-phase={view.phase}
       data-mine={mine ? "true" : "false"}
@@ -125,6 +125,7 @@ export function Play({
         tappable={picking || guessMode}
         cardW={cardW}
         cardH={cardH}
+        turned={short}
         onCard={onCard}
       />
       <div class="mf-controls">

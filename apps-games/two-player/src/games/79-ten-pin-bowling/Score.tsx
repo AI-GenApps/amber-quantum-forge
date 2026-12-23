@@ -5,8 +5,8 @@ import { HEADER_H, STRIP_Y, VIEW_H, VIEW_W } from "./geometry";
 import { rollMarks } from "./marks";
 import { frameLabel, resultText } from "./status";
 
-const BOX_W = 62;
-const BOX_X = 54;
+const BOX_W = 60;
+const BOX_X = 66;
 const ROW_H = 24;
 
 /** One seat's row of the scoreboard: the four frames with their marks and running totals. */
@@ -41,12 +41,12 @@ function Row({
             class={live ? "bw-frame bw-frame--live" : "bw-frame"}
           >
             <rect x={x} y={y} width={BOX_W} height={ROW_H} rx="4" class="bw-frame__box" />
-            <text x={x + 4} y={y + 10} class="bw-frame__marks">
+            <text x={x + 4} y={y + 13} class="bw-frame__marks">
               {rollMarks(card.rolls).join(" ")}
             </text>
             <text
               x={x + BOX_W - 4}
-              y={y + 21}
+              y={y + 22}
               text-anchor="end"
               class="bw-frame__total"
               data-total={card.total ?? ""}

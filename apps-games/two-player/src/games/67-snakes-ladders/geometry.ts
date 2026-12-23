@@ -23,7 +23,7 @@ const squareCentre = (square: number): Pt => {
 /** Where a token rests: on its square, nudged so two tokens on one square both show. */
 export const tokenPoint = (seat: "p1" | "p2", square: number): Pt => {
   const side = seat === "p1" ? -1 : 1;
-  if (square <= 0) return { x: 12 + (seat === "p1" ? 0 : 11), y: 103.2 };
+  if (square <= 0) return { x: 19 + (seat === "p1" ? 0 : 9), y: 103.2 };
   const centre = squareCentre(square);
   return { x: centre.x + side * 1.9, y: centre.y + 1.1 };
 };

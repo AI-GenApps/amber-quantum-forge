@@ -17,7 +17,7 @@
 .sm-puff { animation: sm-fade 700ms ease-out; }
 .sm-disc__halo { fill: none; stroke: var(--duo-butter, #ffd166); stroke-width: 3; opacity: 0.5; }
 .sm-disc__face { stroke: #14162b; stroke-width: 3; }
-.sm-disc__text { font-family: var(--wg-font-display); font-size: 19px; font-weight: 800; fill: #14162b; }
+.sm-disc__text { font-family: var(--wg-font-display); font-size: 21px; font-weight: 800; fill: #14162b; }
 .sm-disc { transform-box: fill-box; transform-origin: center; animation: sm-hit 150ms ease-out; }
 .sm-disc--bot { opacity: 0.55; }
 .sm-disc--still, .duo-reduced .sm-disc, .duo-reduced .sm-wrestler, .duo-reduced .sm-puff { animation: none; transition: none; }
