@@ -212,6 +212,12 @@ describe("home screen", () => {
     expect(app.host.querySelector("[data-game='g33'] .catalog__thumb")?.textContent).toBe("TT");
   });
 
+  it("has a lazy thumbnail for every game in the catalog", async () => {
+    app = await mountApp({ games: CATALOG });
+    const images = app.host.querySelectorAll("[data-game] img.catalog__thumb[loading='lazy']");
+    expect(images).toHaveLength(CATALOG.length);
+  });
+
   it("opens settings", async () => {
     app = await mountApp();
     click(app.host.querySelector("[data-testid='open-settings']"));

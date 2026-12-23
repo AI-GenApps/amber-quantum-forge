@@ -1,10 +1,11 @@
 /**
- * Home screen thumbnails. Drop an image at `./thumbs/<slug>.webp` (or .png / .jpg) and the game's
- * card uses it; a game without one shows a placeholder. Images are bundled, so this works offline.
+ * Home screen thumbnails: `assets/thumbs/<slug>.webp`, made by `scripts/make-thumbnails.cjs`. A game
+ * without one shows a placeholder. They ship as separate files, not inlined into the script, so the
+ * grid can load them lazily; the app bundle still carries them, so this works offline.
  */
-const FILES = import.meta.glob<string>("./thumbs/*.{webp,png,jpg}", {
+const FILES = import.meta.glob<string>("../assets/thumbs/*.webp", {
   eager: true,
-  query: "?url",
+  query: "?url&no-inline",
   import: "default",
 });
 

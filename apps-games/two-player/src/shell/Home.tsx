@@ -27,7 +27,15 @@ export const searchGames = (games: readonly GameEntry[], query: string): readonl
 function Thumbnail({ game }: { game: GameEntry }) {
   const source = thumbnailFor(game.slug);
   return source ? (
-    <img class="catalog__thumb" src={source} alt="" loading="lazy" decoding="async" />
+    <img
+      class="catalog__thumb"
+      src={source}
+      alt=""
+      width="192"
+      height="192"
+      loading="lazy"
+      decoding="async"
+    />
   ) : (
     <span class={`catalog__thumb catalog__thumb--${game.archetype}`} aria-hidden="true">
       {game.name
