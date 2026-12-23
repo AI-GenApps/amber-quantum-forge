@@ -10,5 +10,5 @@
 @media (prefers-reduced-motion: reduce) {
   .bb__warn--pulse { animation: none; }
 }
-/* Clear of the base strip and the corner mites. */
-.bb .duo-hud--score ~ .duo-hud--prompt { top: 22%; }
+/* In the margin beside the field, level with the middle, clear of play. */
+.bb .duo-hud.duo-hud--side.duo-hud--prompt { top: 38%; }

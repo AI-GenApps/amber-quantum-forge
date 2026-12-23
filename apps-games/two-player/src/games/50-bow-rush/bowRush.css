@@ -34,7 +34,7 @@
 .br-pop__ring { fill: none; stroke: #ffd166; stroke-width: 3; }
 .br-pop__text { font-family: var(--wg-font-display); font-size: 16px; font-weight: 800; fill: #ffd166; }
 @keyframes br-glow { from { opacity: 0.7; } to { opacity: 1; } }
-/* The race bar runs along the top, so the scores sit under it. */
-.br-seat .duo-hud--score { top: 36px; }
+/* The counts sit in the top corners beside the race bar, above the target rows. */
+.br-seat .duo-hud--score { top: 2px; }
 /* Room under the lane so the hint never covers the bow. */
 .br-seat .br-lane-svg { height: calc(100% - 38px); }

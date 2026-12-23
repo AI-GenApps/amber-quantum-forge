@@ -165,11 +165,13 @@ export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
         label={`${sidePossessive(mode, seat)} points`}
         value={view.points.own}
         of={view.target}
+        class="duo-hud--side"
         data-testid={`rally-score-mine-${seat}`}
         style={{ borderBottom: `3px solid ${SEAT_COLOUR[seat]}` }}
       />
       <GameScore
         corner="right"
+        class="duo-hud--side"
         label={`${sidePossessive(mode, rival)} points`}
         value={view.points.rival}
         of={view.target}

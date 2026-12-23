@@ -37,7 +37,7 @@ export interface Layout {
 }
 
 /** Room kept under the buttons for the line of help. */
-const CAPTION_H = 26;
+const CAPTION_H = 44;
 
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value));
@@ -45,7 +45,7 @@ const clamp = (value: number, low: number, high: number): number =>
 /** Lays one seat's region out: a strip for the scores, the tank, a shelf of balls, two big buttons. */
 export const layoutFor = ({ width, height }: Size): Layout => {
   const strip = clamp(height * 0.16, 56, 76);
-  const controls = clamp(height * 0.3, 84, 140);
+  const controls = clamp(height * 0.3, 84, 140) + 18;
   const shelf = 22;
   const room = Math.max(60, height - strip - controls - shelf);
   const scale = Math.max(0.8, Math.min((width - 16) / TANK_W, room / TANK_H));

@@ -220,7 +220,7 @@ export interface PadProps {
 export function PedalPad({ pedal, pressed, seat, testId }: PadProps) {
   const at = BUTTON[pedal];
   const up = pedal === "throttle";
-  const mark = up ? "M0 -16 L15 10 L-15 10 Z" : "M0 16 L15 -10 L-15 -10 Z";
+  const mark = up ? "M0 -36 L15 -12 L-15 -12 Z" : "M0 -10 L15 -34 L-15 -34 Z";
   return (
     <g
       data-testid={testId}
@@ -236,11 +236,10 @@ export function PedalPad({ pedal, pressed, seat, testId }: PadProps) {
       />
       <path d={mark} fill={pressed ? "#14162B" : "#F4F1FA"} stroke-linejoin="round" />
       <text
-        y={BUTTON.radius - 12}
+        y={14}
         text-anchor="middle"
         font-size={16}
         font-weight={800}
-        letter-spacing={1.2}
         fill={pressed ? "#14162B" : "#A9ABCB"}
       >
         {up ? "THROTTLE" : "BRAKE"}

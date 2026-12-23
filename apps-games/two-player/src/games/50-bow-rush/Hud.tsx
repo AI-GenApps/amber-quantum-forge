@@ -1,7 +1,8 @@
 import type { BowView } from "@web-games/two-player-core/games/50-bow-rush";
 import { VIEW_W } from "./geometry";
 
-const BAR_X = 20;
+// Narrow enough to sit between the two count pills in the corners.
+const BAR_X = 125;
 const BAR_W = VIEW_W - 2 * BAR_X;
 
 /** The top band: a race bar to the goal (the seat's fill and a marker for the other side). */

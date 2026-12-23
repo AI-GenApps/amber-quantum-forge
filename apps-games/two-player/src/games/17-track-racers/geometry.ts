@@ -70,10 +70,18 @@ const HALF_EXTENT_X = HALF_STRAIGHT + BEND_RADIUS + ROAD_WIDTH / 2 + 12;
 const HALF_EXTENT_Y = BEND_RADIUS + ROAD_WIDTH / 2 + 12;
 /** Pixels reserved below the loop for the speed and heat bars. */
 const HUD_HEIGHT = 112;
+/** Pixels reserved above the loop for the lap pills. */
+const LAP_HEIGHT = 34;
 
 /** Fits the loop into the region above the readouts, as large as it goes. */
 export const trackLayout = (size: { width: number; height: number }): TrackLayout => {
-  const room = Math.max(60, size.height - HUD_HEIGHT);
+  const room = Math.max(60, size.height - HUD_HEIGHT - LAP_HEIGHT);
   const scale = Math.min(size.width / (2 * HALF_EXTENT_X), room / (2 * HALF_EXTENT_Y));
-  return { scale, cx: size.width / 2, cy: room / 2 + 6, width: size.width, height: size.height };
+  return {
+    scale,
+    cx: size.width / 2,
+    cy: LAP_HEIGHT + room / 2 + 6,
+    width: size.width,
+    height: size.height,
+  };
 };

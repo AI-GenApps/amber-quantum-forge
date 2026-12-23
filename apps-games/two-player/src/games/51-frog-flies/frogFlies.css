@@ -8,5 +8,5 @@
 @media (prefers-reduced-motion: reduce) {
   .ff__wings { animation: none; }
 }
-/* Clear of the other frog, which sits under the top middle. */
-.ff .duo-hud--score ~ .duo-hud--prompt { top: 24%; }
+/* In the margin beside the field, level with the middle, clear of play. */
+.ff .duo-hud.duo-hud--side.duo-hud--prompt { top: 38%; }

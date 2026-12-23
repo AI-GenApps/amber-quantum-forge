@@ -1,5 +1,9 @@
 import type { GestureSink, Point } from "@web-games/two-player-core";
-import type { BeetleAction, BeetleView } from "@web-games/two-player-core/games/52-beetle-ball";
+import {
+  ARENA_W,
+  type BeetleAction,
+  type BeetleView,
+} from "@web-games/two-player-core/games/52-beetle-ball";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
@@ -64,6 +68,9 @@ export function BeetleSeat(props: SeatProps<BeetleView, BeetleAction>) {
       data-testid={`bb-${seat}`}
       data-reduced={reducedMotion ? "true" : "false"}
       data-result={view.result ?? "none"}
+      style={{
+        "--duo-side": `${Math.max(62, Math.floor((size.width - ARENA_W * frame.scale) / 2))}px`,
+      }}
     >
       <svg
         class="bb__arena"
@@ -130,7 +137,10 @@ export function BeetleSeat(props: SeatProps<BeetleView, BeetleAction>) {
         data-testid={`bb-clock-${seat}`}
         data-left={view.left}
       />
-      <TurnPrompt class={`bb__label--${words.tone}`} data-testid={`bb-label-${seat}`}>
+      <TurnPrompt
+        class={`duo-hud--side duo-hud--right bb__label--${words.tone}`}
+        data-testid={`bb-label-${seat}`}
+      >
         {words.text}
       </TurnPrompt>
     </div>

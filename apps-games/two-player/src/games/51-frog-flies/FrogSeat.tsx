@@ -3,6 +3,7 @@ import {
   EDGE_Y,
   type FrogAction,
   type FrogFliesView,
+  MEADOW_W,
 } from "@web-games/two-player-core/games/51-frog-flies";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
@@ -63,6 +64,9 @@ export function FrogSeat(props: SeatProps<FrogFliesView, FrogAction>) {
       data-testid={`ff-${seat}`}
       data-reduced={reducedMotion ? "true" : "false"}
       data-result={view.result ?? "none"}
+      style={{
+        "--duo-side": `${Math.max(62, Math.floor((size.width - MEADOW_W * frame.scale) / 2))}px`,
+      }}
     >
       <svg
         class="ff__meadow"
@@ -139,7 +143,10 @@ export function FrogSeat(props: SeatProps<FrogFliesView, FrogAction>) {
         data-points={points.rival}
         style={{ borderBottom: `3px solid ${SEAT_COLOUR[rivalSeat]}` }}
       />
-      <TurnPrompt class={`ff__label--${words.tone}`} data-testid={`ff-label-${seat}`}>
+      <TurnPrompt
+        class={`duo-hud--side duo-hud--right ff__label--${words.tone}`}
+        data-testid={`ff-label-${seat}`}
+      >
         {words.text}
       </TurnPrompt>
     </div>

@@ -1,3 +1,7 @@
 /* Table Tennis: each seat draws its end of the table upright; the shell turns seat 2's copy. */
 .tennis { position: absolute; inset: 0; overflow: hidden; touch-action: none; font-family: var(--wg-font-display); }
 .tennis__table { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* The table fills the width, so each count is a narrow tag on the floor beside it, clear of the net. */
+.tennis .duo-hud--score { top: 30%; flex-direction: column; align-items: center; gap: 0; width: 28px; padding: 5px 0; border-radius: 9px; }
+.tennis .duo-hud--left { left: var(--duo-safe-side); }
+.tennis .duo-hud--right { right: var(--duo-safe-side); }

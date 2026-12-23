@@ -9,7 +9,7 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint, GameScore } from "../../layout";
-import { sideName, sidePossessive } from "../../shell/seats";
+import { sideName } from "../../shell/seats";
 import { SEAT_COLOUR } from "./colours";
 import { farRacketOpacity, frameFor, type TableFrame, toPixel, toTable, viewBoxOf } from "./frame";
 import { Ball, Racket } from "./Pieces";
@@ -144,7 +144,7 @@ export function TennisSeat(props: SeatProps<TennisView, TennisAction>) {
         />
       </svg>
       <GameScore
-        label={`${sidePossessive(mode, seat)} points`}
+        label={sideName(mode, seat)}
         value={view.points[seat]}
         of={TARGET_POINTS}
         data-testid={`points-${seat}`}
@@ -154,7 +154,7 @@ export function TennisSeat(props: SeatProps<TennisView, TennisAction>) {
       />
       <GameScore
         corner="right"
-        label={`${sidePossessive(mode, rival)} points`}
+        label={sideName(mode, rival)}
         value={view.points[rival]}
         of={TARGET_POINTS}
         style={{ borderBottom: `3px solid ${SEAT_COLOUR[rival]}` }}
