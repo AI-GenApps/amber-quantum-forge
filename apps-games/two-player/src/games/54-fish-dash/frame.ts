@@ -55,8 +55,11 @@ export const laneXAt = (frame: Frame, px: number, width: number): number =>
 export const pixelXAt = (frame: Frame, laneX: number, width: number): number =>
   (laneX - LANE_W / 2) * frame.scale + width / 2;
 
-/** Metres with one decimal: 123 lane units is "12.3 m". */
-export const metres = (units: number): string => `${(units * METRES_PER_UNIT).toFixed(1)} m`;
+/** Metres with one decimal: 123 lane units is "12.3 m". From 100 m the decimal goes, to fit the side pill. */
+export const metres = (units: number): string => {
+  const m = units * METRES_PER_UNIT;
+  return `${m.toFixed(m < 99.95 ? 1 : 0)} m`;
+};
 
 export const seatName = (seat: Seat): string => (seat === "p1" ? "Coral" : "Blue");
 

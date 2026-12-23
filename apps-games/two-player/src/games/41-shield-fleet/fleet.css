@@ -26,6 +26,10 @@
 .sf-splash__burst { fill: #ffd166; stroke: #ff6b57; stroke-width: 0.6; }
 .sf-splash { animation: sf-fade 600ms ease-out forwards; }
 .sf-incoming { fill: #f4f1fa; stroke: #14162b; stroke-width: 0.6; stroke-linejoin: round; }
+/* Scores are small stacked pills in the bottom corners, beside the boat: balls and the incoming marker own the top. */
+.sf .duo-hud--score { display: grid; grid-template-columns: repeat(3, auto); justify-content: center; align-items: baseline; column-gap: 3px; padding: 4px 8px; border-radius: 12px; }
+.sf .duo-hud--score small { grid-column: 1 / -1; }
+.sf .duo-hud--foot ~ .duo-hud--hint { bottom: calc(var(--duo-safe-edge, 0px) + var(--duo-hud-gap)); }
 .sf__caption--good { color: var(--duo-butter, #ffd166); }
 .sf__caption--bad { color: #ffb4a8; }
 @keyframes sf-pulse { from { transform: scale(0.8); } to { transform: scale(1.15); } }

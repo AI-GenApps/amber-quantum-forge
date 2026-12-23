@@ -98,6 +98,8 @@ describe("fish dash view: maths", () => {
 
   it("words the swim and formats metres", () => {
     expect(metres(123)).toBe("12.3 m");
+    expect(metres(999)).toBe("99.9 m");
+    expect(metres(1234)).toBe("123 m");
     expect(wordsFor(false, "playing", true, true, true).text).toBe("Ouch, coral!");
     expect(wordsFor(false, "playing", false, false, true).text).toBe("Caught!");
     expect(wordsFor(true, "playing", true, false, false).text).toBe("Bot swims here");

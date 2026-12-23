@@ -216,7 +216,7 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
         </g>
       </svg>
       <p
-        class="duo-hud duo-hud--score duo-hud--left"
+        class="duo-hud duo-hud--score duo-hud--foot duo-hud--left"
         style={{ borderBottom: `3px solid ${SEAT_COLOUR[seat]}` }}
       >
         <span class="duo-hud__label">Hits</span>
@@ -229,7 +229,7 @@ export function ShieldSeat(props: SeatProps<ShieldView, ShieldAction>) {
         </small>
       </p>
       <p
-        class="duo-hud duo-hud--score duo-hud--right"
+        class="duo-hud duo-hud--score duo-hud--foot duo-hud--right"
         style={{ borderBottom: `3px solid ${SEAT_COLOUR[rival]}` }}
       >
         <span class="duo-hud__label">{opponentName(mode, seat)}</span>
