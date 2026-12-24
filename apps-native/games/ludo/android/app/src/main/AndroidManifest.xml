@@ -1,8 +1,15 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <!-- Online play, sign-in, ads and billing all need the network. Flutter only
          adds INTERNET to the debug and profile manifests, so a release build
          (and the Play bundle) must declare it here. -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Task 30: facebook-core (Meta App Events) declares the Privacy Sandbox
+         custom-audience permission. Ludo is a 13+ game that never builds custom
+         audiences, so it is removed from the merged manifest. -->
+    <uses-permission
+        android:name="android.permission.ACCESS_ADSERVICES_CUSTOM_AUDIENCE"
+        tools:node="remove"/>
     <application
         android:label="Ludo Vortex"
         android:name="${applicationName}"
@@ -54,6 +61,65 @@
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />
+
+        <!-- Task 30: Firebase Analytics starts OFF and consent defaults are
+             denied. Dart enables collection once Firebase is initialized (a
+             release build, or a debug build built with the dart define
+             LUDO_ANALYTICS_DEBUG=true), and grants the
+             ad-related signals only while Google UMP reports that no consent
+             is required (status notRequired; a completed consent form never
+             grants them; lib/src/telemetry/ludo_consent_gate.dart). analytics_storage
+             (anonymous product analytics) is left at its default (granted). -->
+        <meta-data
+            android:name="firebase_analytics_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_storage"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_user_data"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:value="false" />
+
+        <!-- Task 30: Meta (Facebook) App Events, held back until consent.
+             1. The SDK's FacebookInitProvider would start the SDK at process
+                start, before any consent, so it is removed. Dart starts the
+                SDK (FacebookAppEvents.initializeSdk) only when UMP reports that no
+                consent is required AND both ids below are configured.
+             2. Auto-init, automatic event logging, advertising-ID collection
+                and the inbound-URL metadata (which would carry the
+                w3dev-ludo://room/<code> invite link) are all off by default;
+                Dart switches the first three on after consent.
+             3. The ids come from the Gradle properties LUDO_META_APP_ID and
+                LUDO_META_CLIENT_TOKEN or the same-named environment variables
+                (see build.gradle.kts).
+                Unset they resolve to an empty value, the Dart side never
+                starts the SDK, and the build still works. The app id needs the
+                "fb" prefix: a bare number is rejected by the SDK. -->
+        <provider
+            android:name="com.facebook.internal.FacebookInitProvider"
+            android:authorities="${applicationId}.FacebookInitProvider"
+            tools:node="remove" />
+        <meta-data
+            android:name="com.facebook.sdk.ApplicationId"
+            android:value="fb${metaAppId}" />
+        <meta-data
+            android:name="com.facebook.sdk.ClientToken"
+            android:value="${metaClientToken}" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoInitEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogAppEventsEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled"
+            android:value="false" />
+        <meta-data
+            android:name="com.facebook.sdk.AutoLogMetaDataEnabled"
+            android:value="false" />
     </application>
     <!-- Required to query activities that can process text, see:
          https://developer.android.com/training/package-visibility and

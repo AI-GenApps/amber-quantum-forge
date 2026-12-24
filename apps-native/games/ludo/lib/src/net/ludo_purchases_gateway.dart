@@ -38,6 +38,8 @@ final class LudoStorePackage {
     required this.productId,
     required this.title,
     required this.priceString,
+    this.price,
+    this.currencyCode,
     this.handle,
   });
 
@@ -49,6 +51,13 @@ final class LudoStorePackage {
   /// Localized price from the store, e.g. `Rs 99.00`. Display only: the
   /// server never trusts a client-reported price.
   final String priceString;
+
+  /// The store's numeric price in [currencyCode] units (analytics revenue
+  /// only; never shown, never trusted by the server). `null` when unknown.
+  final double? price;
+
+  /// ISO 4217 currency code of [price], e.g. `INR`. `null` when unknown.
+  final String? currencyCode;
 
   /// Opaque gateway-private reference (the underlying SDK package).
   final Object? handle;
@@ -129,6 +138,8 @@ final class RevenueCatLudoPurchasesGateway implements LudoPurchasesGateway {
             productId: productId,
             title: package.storeProduct.title,
             priceString: package.storeProduct.priceString,
+            price: package.storeProduct.price,
+            currencyCode: package.storeProduct.currencyCode,
             handle: package,
           ),
         );

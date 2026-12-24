@@ -30,6 +30,20 @@ val admobAppId = project.findProperty("LUDO_ADMOB_APP_ID")?.toString()
 if (gameEnvironment == "production" && admobAppId == googleSampleAdMobAppId) {
     logger.warn("LUDO_ADMOB_APP_ID is not set: this production build uses Google's sample AdMob app id and will show no real ads.")
 }
+// Task 30: Meta (Facebook) App Events. Both values are optional build inputs,
+// resolved exactly like LUDO_ADMOB_APP_ID (Gradle property, then environment).
+// Unset they resolve to an empty value: the manifest keeps the SDK off, the Dart
+// side never starts it, and the build still works. They are not credentials of
+// this repo; the client token is passed as a CI secret.
+val metaAppId = (project.findProperty("LUDO_META_APP_ID")?.toString()
+    ?: System.getenv("LUDO_META_APP_ID")
+    ?: "").trim()
+val metaClientToken = (project.findProperty("LUDO_META_CLIENT_TOKEN")?.toString()
+    ?: System.getenv("LUDO_META_CLIENT_TOKEN")
+    ?: "").trim()
+if (gameEnvironment == "production" && (metaAppId.isEmpty() || metaClientToken.isEmpty())) {
+    logger.warn("LUDO_META_APP_ID and/or LUDO_META_CLIENT_TOKEN is not set: this production build will not start the Meta SDK, so Meta install attribution is off.")
+}
 val androidKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
 val androidKeystoreAlias = System.getenv("ANDROID_KEY_ALIAS")
 val androidKeystorePassword = System.getenv("ANDROID_KEY_PASSWORD")
@@ -73,6 +87,8 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         manifestPlaceholders["admobAppId"] = admobAppId
+        manifestPlaceholders["metaAppId"] = metaAppId
+        manifestPlaceholders["metaClientToken"] = metaClientToken
     }
 
     buildTypes {
@@ -93,6 +109,19 @@ android {
             } else {
                 signingConfig = signingConfigs.getByName("gamesRelease")
             }
+        }
+    }
+}
+
+// Task 30: the facebook_app_events plugin asks for facebook-core as the dynamic
+// range [19.0,20.0). Pin the version that was audited (manifest merged, consent
+// switches checked) so a Meta release cannot change the shipped SDK silently.
+// Bump it deliberately, together with a re-check of the merged manifest.
+dependencies {
+    constraints {
+        implementation("com.facebook.android:facebook-core") {
+            version { strictly("19.1.0") }
+            because("pins the audited Meta SDK; the plugin declares [19.0,20.0)")
         }
     }
 }

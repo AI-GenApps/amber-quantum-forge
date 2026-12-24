@@ -9,6 +9,10 @@ final class FakeRewardedAd implements LudoRewardedAdHandle {
 
   final bool earnsReward;
   final bool throwsOnShow;
+
+  /// When set, the SDK's "showed full screen content" callback never fires
+  /// (the ad failed to reach the screen).
+  bool failsToShow = false;
   int showCalls = 0;
   bool disposed = false;
 
@@ -16,8 +20,9 @@ final class FakeRewardedAd implements LudoRewardedAdHandle {
   Completer<void>? hold;
 
   @override
-  Future<bool> show() async {
+  Future<bool> show({void Function()? onShown}) async {
     showCalls += 1;
+    if (!failsToShow) onShown?.call();
     if (throwsOnShow) throw StateError('show failed');
     await hold?.future;
     return earnsReward;
@@ -27,14 +32,18 @@ final class FakeRewardedAd implements LudoRewardedAdHandle {
   void dispose() => disposed = true;
 }
 
-final class FakeRewardedAdSdk implements LudoRewardedAdSdk {
+class FakeRewardedAdSdk implements LudoRewardedAdSdk {
   FakeRewardedAdSdk({
     this.consent = LudoConsentOutcome.canRequestAds,
+    this.ump = LudoUmpStatus.notRequired,
     FakeRewardedAd? ad,
     this.hasAd = true,
   }) : ad = ad ?? FakeRewardedAd();
 
   LudoConsentOutcome consent;
+
+  /// What the raw UMP status read returns (independent of [consent]).
+  LudoUmpStatus ump;
   final FakeRewardedAd ad;
   bool hasAd;
   bool throwsOnLoad = false;
@@ -56,6 +65,9 @@ final class FakeRewardedAdSdk implements LudoRewardedAdSdk {
     calls.add(showFormIfRequired ? 'consent(form)' : 'consent(no form)');
     return consent;
   }
+
+  @override
+  Future<LudoUmpStatus> umpStatus() async => ump;
 
   @override
   Future<void> initialize() async => calls.add('initialize');

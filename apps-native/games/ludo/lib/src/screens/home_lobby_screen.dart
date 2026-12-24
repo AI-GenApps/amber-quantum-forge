@@ -49,6 +49,7 @@ import '../state/ludo_profile_settings.dart';
 import '../state/ludo_sound_settings.dart';
 import '../state/reduced_motion_setting.dart';
 import '../state/ludo_wallet_state.dart';
+import '../telemetry/ludo_analytics_runtime.dart';
 import '../telemetry/ludo_telemetry.dart';
 import '../theme/ludo_text_styles.dart';
 import '../theme/ludo_theme_tokens.dart';
@@ -917,6 +918,9 @@ class _HomeLobbyScreenState extends State<HomeLobbyScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    LudoAnalyticsRuntime.instance.firstSessionStep(
+      LudoFirstSessionSteps.homeReached,
+    );
     if (widget.resumableMatch == null) {
       unawaited(_loadSavedMatch());
     }

@@ -6,6 +6,9 @@ library;
 
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
+import '../telemetry/ludo_analytics.dart';
+import '../telemetry/ludo_consent_gate.dart';
+import '../telemetry/ludo_telemetry.dart';
 import 'ludo_ads_config.dart';
 import 'ludo_ads_service.dart';
 import 'ludo_google_ads_sdk.dart';
@@ -18,6 +21,9 @@ final class _NoAdsSdk implements LudoRewardedAdSdk {
   Future<LudoConsentOutcome> gatherConsent({
     required bool showFormIfRequired,
   }) async => LudoConsentOutcome.unavailable;
+
+  @override
+  Future<LudoUmpStatus> umpStatus() async => LudoUmpStatus.unknown;
 
   @override
   Future<void> initialize() async {}
@@ -50,8 +56,26 @@ LudoAdsService _createProduction() {
     );
   }
   return LudoAdsService(
-    sdk: const GoogleLudoRewardedAdSdk(),
+    sdk: const GoogleLudoRewardedAdSdk(onPaid: _logPaidAd),
     config: LudoAdsConfig.resolve(isAndroid: isAndroidPlatform),
+    // Task 30: the analytics consent gate follows the raw UMP status the ads
+    // flow already reads (never canRequestAds); no consent UX changes.
+    onUmpStatus: LudoAdConsentGate.instance.onUmpStatus,
+    telemetry: LudoTelemetry(),
+  );
+}
+
+/// Forwards one paid rewarded-ad event as the custom `ludo_ad_revenue` event
+/// (revenue per user; never `ad_impression`, which Firebase logs itself). The
+/// hub drops it when analytics is off.
+void _logPaidAd(LudoPaidAdEvent event) {
+  LudoAnalyticsHub.instance.logAdRevenue(
+    value: event.value,
+    currency: event.currency,
+    adPlatform: 'admob',
+    adFormat: 'rewarded',
+    adSource: event.adSource,
+    adUnitName: event.adUnitId,
   );
 }
 
