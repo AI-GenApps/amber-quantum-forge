@@ -32,19 +32,19 @@ const GATE = { type: 'object', required: ['pass', 'blocking', 'notes'], properti
 
 const need = (r, what) => { if (!r) throw new Error(what + ' agent failed; nothing was pushed'); return r }
 
-// Opus review with at most two fix rounds.
-async function gate(label, criteria) {
+// Opus review with a capped number of fix rounds.
+async function gate(label, criteria, max = 2, sweep = '') {
   let verdict
-  for (let round = 0; round <= 2; round++) {
+  for (let round = 0; round <= max; round++) {
     verdict = need(await agent(`${COMMON}
 You are the review gate "${label}". Do not edit anything. Judge the diff against origin/main plus fresh screenshots (port 4310, dir ${SHOTS}/${label}-${round}). Run typecheck and the two-player vitest suite yourself. Acceptance criteria:
 ${criteria}
 pass=true only if every criterion holds. List only real, blocking problems.`, { label: `gate:${label}:${round}`, phase: 'Review', model: 'opus', schema: GATE }), 'gate ' + label)
     if (verdict.pass) return verdict
-    if (round === 2) break
+    if (round === max) break
     need(await agent(`${COMMON}
 Fix these review findings, verify each on screen (port 4320), run the affected tests, and commit:
-- ${verdict.blocking.join('\n- ')}`, { label: `fix:${label}:${round + 1}`, phase: 'Review', model: 'sonnet', schema: REPORT }), 'fix ' + label)
+- ${verdict.blocking.join('\n- ')}${round >= 3 ? sweep : ''}`, { label: `fix:${label}:${round + 1}`, phase: 'Review', model: 'sonnet', schema: REPORT }), 'fix ' + label)
   }
   return verdict
 }
@@ -85,7 +85,9 @@ v = await gate('games', `- Every A item in the audit is visibly fixed at both si
 - In-game score/prompt/hint use the shared style; nothing covered by the score bar or clipped; text at least 12px.
 - The D games no longer look like placeholders and their art is original and code-drawn.
 - All 103 entries have three steps that match the rules; spot-check at least 20.
-- No change to rules, bots or physics in two-player-core (display text only).`)
+- No change to rules, bots or physics in two-player-core (display text only).`, 4, `
+
+The same class of problem keeps returning: opaque hint, clock and score pills sitting on flippers, goals, coral, loot or other pieces. Fix it at the root, not only for the games listed: make GameHint fade out a few seconds into each round (and not come back over live play), keeping persistent information out of the play area. Then check EVERY game at both sizes, a few seconds into a live match, by comparing each pill's rectangle with the game pieces and looking at the images, and fix all remaining overlaps, including clocks and score pills.`)
 if (!v.pass) return stop('games', v, reports)
 
 phase('Thumbnails')
