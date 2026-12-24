@@ -68,3 +68,4 @@
 | 2026-12-19 | The turn countdown shows only in online matches | Nothing enforces the local 30 s clock, so a red timer reaching zero offline was an empty threat |
 | 2026-12-19 | Online results offer Home only, no Rematch | The old button started an unlabelled offline match. A real online rematch needs a server path |
 | 2026-12-19 | The client derives progress within a level from lifetime `xp` (`ludo_level_curve.dart` mirrors `economy-config.ts`) and hides the numbers when the two curves disagree | The server sends lifetime XP with a per-level requirement, so bars were wrong from level 2 and always full from level 4 |
+| 2026-12-25 | Build 10: the Vortex Pass card lists only the +50% daily bonus until the free theme and dice are built; legal pages now cover iPhone and iPad | Listed perks must be delivered; the App Store build links to these pages | Ludo session |

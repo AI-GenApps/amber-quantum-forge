@@ -38,11 +38,8 @@ const _minTapTarget = 48.0;
 /// Side inset shared by the Equipped strip and the card grid.
 const _gridInset = 12.0;
 
-const _passPerks = [
-  '+50% daily reward coins',
-  '1 free theme every month',
-  'Exclusive Vortex dice theme',
-];
+/// Only perks the game delivers today.
+const _passPerks = ['+50% daily reward coins'];
 
 /// "Packs" rather than "Coins": the tab sells diamond packs too, and a
 /// player hunting for diamonds must not have to guess they live under Coins.

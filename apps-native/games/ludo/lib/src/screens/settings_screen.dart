@@ -143,6 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: Column(
                           children: [
                             _settingsContent(context),
+                            const SizedBox(height: LudoThemeTokens.spaceMd),
                             const Spacer(),
                             const _AboutPanel(),
                             const Spacer(),
@@ -168,15 +169,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
       children: [
         if (widget.wallet != null) ...[
           LudoPanel(
-            child: Row(
-              children: [
-                Text('Wallet & Level', style: LudoTextStyles.bodyStrong),
-                const Spacer(),
-                LudoWalletHud(
-                  wallet: widget.wallet!,
-                  reducedMotion: widget.reducedMotion,
-                ),
-              ],
+            // The HUD drops to its own line when a large balance leaves no
+            // room beside the title.
+            child: SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: LudoThemeTokens.spaceMd,
+                runSpacing: LudoThemeTokens.spaceSm,
+                children: [
+                  Text('Wallet & Level', style: LudoTextStyles.bodyStrong),
+                  LudoWalletHud(
+                    wallet: widget.wallet!,
+                    reducedMotion: widget.reducedMotion,
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: LudoThemeTokens.spaceMd),

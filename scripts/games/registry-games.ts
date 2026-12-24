@@ -230,7 +230,7 @@ const CORE_GAME_REGISTRY: readonly GameRegistration[] = [
     namespaces: namespaces("ludo"),
     release: {
       version: "0.1.0",
-      buildNumber: 9,
+      buildNumber: 10,
       storeProductIds: { ios: null, android: null },
       publisher: null,
       domains: [],

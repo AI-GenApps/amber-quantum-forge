@@ -7,10 +7,10 @@ export const metadata = {
 
 export default function LudoPrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="17 December 2026">
+    <LegalPage title="Privacy Policy" updated="25 December 2026">
       <p>
-        {LUDO_APP_NAME} (package <code>app.w3dev.ludo</code>) is a Ludo board game for Android. It
-        is published on Google Play by Akhilesh, an individual developer, under the developer name{" "}
+        {LUDO_APP_NAME} (package <code>app.w3dev.ludo</code>) is a Ludo board game for Android,
+        iPhone and iPad. It is made by Akhilesh, an individual developer, under the developer name{" "}
         {LUDO_DEVELOPER}, in India. You can play against the computer, with friends on one device,
         and online. This policy explains what the app and our servers handle and why. You can
         contact us at <SupportEmail />.
@@ -20,7 +20,7 @@ export default function LudoPrivacyPage() {
       <ul>
         <li>
           The app signs you in as an anonymous guest. Saving your progress with a Google account is
-          optional.
+          optional. On iPhone and iPad you can use an Apple account instead.
         </li>
         <li>
           We keep your game progress and purchases on our servers so the game is fair and your
@@ -67,12 +67,12 @@ export default function LudoPrivacyPage() {
       </p>
       <p>
         <strong>Purchase history.</strong> When you buy coins, diamonds, a starter pack or the
-        Vortex Pass subscription, the purchase is processed by Google Play Billing. We use
-        RevenueCat to manage purchases and subscriptions. RevenueCat and our servers receive your
-        player ID, the product bought, the time, an order or transaction ID, and whether it was
-        refunded or cancelled.{" "}
+        Vortex Pass subscription, the purchase is processed by Google Play Billing on Android, or by
+        Apple on iPhone and iPad. We use RevenueCat to manage purchases and subscriptions.
+        RevenueCat and our servers receive your player ID, the product bought, the time, an order or
+        transaction ID, and whether it was refunded or cancelled.{" "}
         <strong>We do not receive or store your payment card or billing details</strong>; Google
-        Play handles them.
+        Play or Apple handles them.
       </p>
       <p>
         <strong>Advertising ID and ad data.</strong> If you choose to watch an optional rewarded
@@ -127,10 +127,11 @@ export default function LudoPrivacyPage() {
       <h2>Who we share it with</h2>
       <p>
         We use service providers that process data for us: Google (Firebase Authentication,
-        Firestore, Crashlytics, and Google Play Billing), RevenueCat (purchase management), our
-        hosting provider, Vercel, and our database provider, Neon (PostgreSQL hosting). Google AdMob
-        receives advertising data as described above. We do not sell your personal information. We
-        may disclose information if the law requires it or to protect the game and its players.
+        Firestore, Crashlytics, and Google Play Billing), Apple (sign-in and purchases on iPhone and
+        iPad), RevenueCat (purchase management), our hosting provider, Vercel, and our database
+        provider, Neon (PostgreSQL hosting). Google AdMob receives advertising data as described
+        above. We do not sell your personal information. We may disclose information if the law
+        requires it or to protect the game and its players.
       </p>
 
       <h2>Consent for ads</h2>
@@ -138,10 +139,10 @@ export default function LudoPrivacyPage() {
         Where the law requires it (for example in the European Economic Area and the United
         Kingdom), the app shows Google&apos;s consent form before the first rewarded ad, and ads are
         only requested if consent allows it. Ads are optional: you can simply not watch them. You
-        can reset or delete your advertising ID in your Android settings. The app has no screen to
-        reopen the consent form yet; to change your choice, email <SupportEmail /> or clear the
-        app&apos;s data in Android settings (this also removes a guest login from the phone, so save
-        your profile with Google first).
+        can reset or delete your advertising ID in your phone&apos;s settings. The app has no screen
+        to reopen the consent form yet; to change your choice, email <SupportEmail /> or clear the
+        app&apos;s data in Android settings or delete and reinstall the app (this can also remove a
+        guest login from the phone, so save your profile with Google or Apple first).
       </p>
 
       <h2>Security</h2>
@@ -162,8 +163,9 @@ export default function LudoPrivacyPage() {
         <strong>Delete account</strong> and confirm twice. If you cannot open the app, email{" "}
         <SupportEmail />. Exactly what is deleted and what is kept is described on{" "}
         <a href="/ludo/delete-account">the delete account page</a>. Deleting your account does not
-        cancel a Vortex Pass subscription: cancel it in Google Play. Uninstalling the app does not
-        by itself delete server records, so delete your account first if you want it gone.
+        cancel a Vortex Pass subscription: cancel it in Google Play, or in your Apple account&apos;s
+        subscriptions on iPhone and iPad. Uninstalling the app does not by itself delete server
+        records, so delete your account first if you want it gone.
       </p>
 
       <h2>Children</h2>

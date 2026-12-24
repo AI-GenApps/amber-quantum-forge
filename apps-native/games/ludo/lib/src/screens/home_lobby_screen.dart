@@ -1931,11 +1931,17 @@ class _ProfileHeader extends StatelessWidget {
             children: [
               LudoAvatarView(avatarId: profile.avatarId, size: 48),
               const SizedBox(width: LudoThemeTokens.spaceMd),
+              // Three buttons share this row, so the name shrinks to fit
+              // rather than being cut off.
               Expanded(
-                child: Text(
-                  profile.name,
-                  style: LudoTextStyles.displaySmall,
-                  overflow: TextOverflow.ellipsis,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    profile.name,
+                    style: LudoTextStyles.displaySmall,
+                    maxLines: 1,
+                  ),
                 ),
               ),
               const SizedBox(width: LudoThemeTokens.spaceSm),
