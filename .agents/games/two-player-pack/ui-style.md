@@ -72,3 +72,10 @@ Put an image at `shell/thumbs/<slug>.webp` (or `.png`, `.jpg`); the card picks i
 
 The page never scrolls; each `.wg-screen` does. On the pre-game card the rules scroll inside their
 box when space is short, so Back and Start stay on screen.
+
+## Tab screens and the dock
+
+Games, Favourites, Score and Settings share the floating dock (`shell/Dock.tsx`); the pre-game card
+and play do not have it. A tab screen gets its end padding from `.duo-app--docked`. Only `.wg-screen`
+scrolling moves the dock. `data-game` marks grid tiles only (rows use `data-row-game`), and a tile
+opens through `button.catalog__open` because it also holds a heart.

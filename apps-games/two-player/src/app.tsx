@@ -1,8 +1,12 @@
-import { useCurrentScreen } from "@web-games/kit";
+import { type ScreenEntry, useCurrentScreen } from "@web-games/kit";
 import { useEffect } from "preact/hooks";
+import { Dock } from "./shell/Dock";
+import { FavouritesScreen } from "./shell/FavouritesScreen";
 import { Home } from "./shell/Home";
 import { PlayScreen } from "./shell/PlayScreen";
 import { PreGame } from "./shell/PreGame";
+import { type Routes as AppRoutes, TAB_NAMES } from "./shell/routes";
+import { ScoreScreen } from "./shell/ScoreScreen";
 import { SettingsScreen } from "./shell/SettingsScreen";
 import { type AppServices, effectiveReducedMotion, ServicesContext } from "./shell/services";
 import { useStore } from "./shell/store";
@@ -11,8 +15,7 @@ import "./styles/shell.css";
 import "./styles/layout.css";
 import "./styles/hud.css";
 
-function Routes({ services }: { services: AppServices }) {
-  const screen = useCurrentScreen(services.router);
+function Routes({ screen }: { screen: ScreenEntry<AppRoutes> }) {
   switch (screen.name) {
     case "home":
       return <Home />;
@@ -20,6 +23,10 @@ function Routes({ services }: { services: AppServices }) {
       return <PreGame slug={screen.params.slug} />;
     case "play":
       return <PlayScreen {...screen.params} />;
+    case "favourites":
+      return <FavouritesScreen />;
+    case "score":
+      return <ScoreScreen />;
     case "settings":
       return <SettingsScreen />;
   }
@@ -30,10 +37,16 @@ export function App({ services }: { services: AppServices }) {
   const settings = useStore(services.settings);
   useEffect(() => services.lifecycle.onBack(() => services.router.handleBack()), [services]);
   const reduced = effectiveReducedMotion(services, settings);
+  const screen = useCurrentScreen(services.router);
+  const tab = TAB_NAMES.find((name) => name === screen.name);
   return (
     <ServicesContext.Provider value={services}>
-      <div class={`duo-app${reduced ? " duo-reduced" : ""}`} data-reduced-motion={reduced}>
-        <Routes services={services} />
+      <div
+        class={`duo-app${tab ? " duo-app--docked" : ""}${reduced ? " duo-reduced" : ""}`}
+        data-reduced-motion={reduced}
+      >
+        <Routes screen={screen} />
+        {tab ? <Dock active={tab} /> : null}
       </div>
     </ServicesContext.Provider>
   );

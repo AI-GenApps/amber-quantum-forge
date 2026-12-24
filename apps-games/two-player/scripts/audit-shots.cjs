@@ -75,7 +75,7 @@ const audit = () => {
         });
         try {
           await p.goto(URL_);
-          await p.locator(`[data-game='${g}'] button`).click({ timeout: 20000 });
+          await p.locator(`[data-game='${g}'] button.catalog__open`).click({ timeout: 20000 });
           await p.getByTestId("pregame-title").waitFor();
           const card = await p.evaluate(audit);
           await p.screenshot({ path: `${out}/${g}-card.png` });

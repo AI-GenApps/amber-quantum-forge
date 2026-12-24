@@ -8,6 +8,7 @@ import {
 import { useState } from "preact/hooks";
 import { ARCHETYPES, findGame } from "../catalog";
 import { newMatchSeed } from "../loop";
+import { FavouriteButton } from "./GameTiles";
 import { useServices } from "./services";
 
 export interface PreGameProps {
@@ -49,14 +50,19 @@ export function PreGame({ slug, seed }: PreGameProps) {
 
   return (
     <Screen name="pregame" class="pregame">
-      <button
-        type="button"
-        class="duo-button duo-button--quiet pregame__back"
-        data-testid="pregame-back"
-        onClick={() => services.router.pop()}
-      >
-        Back
-      </button>
+      <div class="pregame__top">
+        <button
+          type="button"
+          class="duo-button duo-button--quiet pregame__back"
+          data-testid="pregame-back"
+          onClick={() => services.router.pop()}
+        >
+          Back
+        </button>
+        {findGame(services.games, slug) ? (
+          <FavouriteButton game={entry} class="heart--card" testId="pregame-favourite" />
+        ) : null}
+      </div>
       <header class="pregame__header">
         <p class="pregame__kind">{archetype}</p>
         <h1 class="pregame__title" data-testid="pregame-title">

@@ -11,7 +11,7 @@ src/
   brand.ts      the single source of the display name
   theme.ts      original palette and kit theme tokens
   styles/       base, shell and layout CSS
-  shell/        home, pre-game card, settings, scoreboard, play screen, exit tab, stores, boot
+  shell/        lobby and dock tabs (games, favourites, score, settings), pre-game card, play screen, exit tab, stores, boot
     sandbox/    two built-in test games (development builds only; not part of the catalog)
   layout/       SplitScreen, SeatRegion, PassDeviceOverlay
   input/        SeatZone (per-seat pointer surface) and useSeatSink
@@ -31,11 +31,13 @@ test/           Vitest specs (happy-dom)
 2. Write the view in `src/games/<id>-<slug>/index.ts(x)` and export `game = defineGame({ core, Seat, Table?, options? })`. `Seat` draws one seat's region upright; the shell renders it twice and turns the top copy half a turn. Read touches with `useSeatSink` (gestures arrive in the seat's own frame) and send actions with the `submit` prop.
 3. Append one entry to `src/catalog/entries.ts`: id, slug, name, archetype, `minTouchPoints`, `hasBot`, batch, blurb, rules text and `load: () => import("../games/<id>-<slug>")`. Nothing else in the shell changes.
 
-The home screen, the pre-game card (vs Friend, vs Bot, Easy/Medium/Hard), countdown, round and match results, rematch, the pass-the-device cover, pause on background and the tournament scoreboard come from the shell.
+The lobby (today's pick, category rows, all-games grid), the pre-game card (vs Friend, vs Bot, Easy/Medium/Hard), countdown, round and match results, rematch, the pass-the-device cover, pause on background and the tournament scoreboard come from the shell.
 
 ## Shell behaviour
 
 - Settings (sound, haptics, reduced motion, frame-rate cap) and the local tournament scoreboard (Red and Blue match wins from vs Friend matches) are saved in `localStorage` (Capacitor Preferences on a device) through the kit save store.
+- Hearted games (`duo-arcade.favourites`) are saved the same way and listed on the Favourites tab.
+- The bottom dock hides while a tab screen scrolls down and returns on the way up.
 - Leaving a match needs a long press on the centre exit tab (0.7 s); the Android back button only shows a hint.
 - Backgrounding the app pauses the match; the player resumes from the banner.
 - Reduced motion (the setting, or the system preference) turns off particles, screen shake and countdown animation. Sound and haptics follow their own switches.

@@ -12,5 +12,11 @@ export type Routes = {
   home: undefined;
   card: { slug: string };
   play: PlayParams;
+  favourites: undefined;
+  score: undefined;
   settings: undefined;
 };
+
+/** The screens with a place in the dock. */
+export const TAB_NAMES = ["home", "favourites", "score", "settings"] as const;
+export type TabName = (typeof TAB_NAMES)[number];

@@ -37,7 +37,7 @@ export const startSandbox = async (
   level?: 1 | 2 | 3,
 ): Promise<void> => {
   await page.goto("/");
-  await page.locator(`[data-testid='sandbox'] [data-game='${slug}'] button`).click();
+  await page.locator(`[data-testid='sandbox'] [data-game='${slug}'] button.catalog__open`).click();
   if (mode === "bot") {
     await page.getByTestId("mode-bot").click();
     if (level) await page.getByTestId(`level-${level}`).click();

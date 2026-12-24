@@ -164,7 +164,9 @@ const encode = async ([png, crop, size, max]) => {
         page.setDefaultTimeout(90000);
         try {
           await page.goto(URL_);
-          await page.locator(`[data-game='${slug}'] button`).click({ timeout: 90000 });
+          await page
+            .locator(`[data-game='${slug}'] button.catalog__open`)
+            .click({ timeout: 90000 });
           await page.getByTestId("mode-friend").click();
           await page.getByTestId("start").click();
           await page
