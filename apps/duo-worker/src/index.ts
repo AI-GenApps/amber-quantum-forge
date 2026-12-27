@@ -1,4 +1,5 @@
 import { type Env, fail, random } from "./http";
+import { admit } from "./rollout";
 
 export { Room } from "./room";
 export default {
@@ -21,10 +22,11 @@ export default {
       return fail("invalid", 413);
     const key = req.headers.get("CF-Connecting-IP") ?? "local";
     if (!(await env.BUDGET.limit({ key })).success) return fail("limited", 429);
-    if (!room && Math.random() * 100 >= env.ROLLOUT) return fail("closed", 403);
     const id = room ?? random();
     const headers = new Headers(req.headers);
     headers.set("X-Room", id);
-    return env.ROOMS.get(env.ROOMS.idFromName(id)).fetch(new Request(req, { headers }));
+    const dispatch = () =>
+      env.ROOMS.get(env.ROOMS.idFromName(id)).fetch(new Request(req, { headers }));
+    return room ? dispatch() : admit(req, env.ROLLOUT, dispatch);
   },
 } satisfies ExportedHandler<Env>;

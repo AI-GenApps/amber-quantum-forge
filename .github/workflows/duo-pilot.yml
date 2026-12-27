@@ -1,0 +1,71 @@
+name: Two-phone pilot
+
+on:
+  pull_request:
+    paths:
+      - "apps/duo-worker/**"
+      - "apps-games/two-player/**"
+      - "apps-games/two-player-core/**"
+      - "apps-games/web-kit/**"
+      - "packages/duo-protocol/**"
+      - ".github/workflows/duo-pilot.yml"
+      - "bun.lock"
+  workflow_dispatch:
+    inputs:
+      deploy_staging:
+        description: Publish to the staging Worker after verification
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: duo-pilot-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: '1.4.3'
+      - run: bun install --frozen-lockfile
+      - name: Protocol and pilot rules
+        run: |
+          (cd packages/duo-protocol && bun run typecheck && bun run test)
+          (cd apps-games/two-player-core && bun run typecheck && bun run test src/games/{33-tic-tac-toe,34-palm-slap,73-air-hockey})
+      - name: Build and verify local modes
+        working-directory: apps-games/two-player
+        run: |
+          bun run typecheck
+          bun run test --maxWorkers=2
+          bunx playwright install --with-deps chromium
+          bun run e2e boot.spec.ts shell.spec.ts helpers/helpers.spec.ts
+          bun run build:pilot
+      - name: Verify static assets
+        run: bun -e 'import {checkSite} from "./scripts/games/cloudflare.ts"; await checkSite("apps-games/two-player/dist")'
+      - name: Verify room Worker
+        working-directory: apps/duo-worker
+        run: |
+          bun run typecheck
+          bun run test
+          bunx wrangler deploy --env staging --dry-run
+      - name: Pair independent browser sessions
+        working-directory: apps-games/two-player
+        run: bun run e2e:pilot
+      - name: Deploy staging
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main'
+        working-directory: apps/duo-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.DUO_STAGING_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: bunx wrangler deploy --env staging

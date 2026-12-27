@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import jsQR from "jsqr";
 
 async function pair(host: Page, guest: Page, game: string, switchTo?: string) {
   await host.goto("/");
@@ -7,11 +8,27 @@ async function pair(host: Page, guest: Page, game: string, switchTo?: string) {
   await host.getByText("Create invite").click();
   await expect(host.getByAltText(/Scan this/)).toBeVisible();
   const link = await host.getByLabel("Invitation link").inputValue();
+  const image = await host.getByAltText(/Scan this/).evaluate(async (el) => {
+    if (!(el instanceof HTMLImageElement)) throw new Error("Missing QR");
+    await el.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = el.naturalWidth;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas unavailable");
+    ctx.drawImage(el, 0, 0);
+    return {
+      size: canvas.width,
+      data: Array.from(ctx.getImageData(0, 0, canvas.width, canvas.height).data),
+    };
+  });
+  const code = jsQR(new Uint8ClampedArray(image.data), image.size, image.size);
+  expect(code?.data === link && new URL(link).origin === new URL(host.url()).origin).toBe(true);
   await guest.goto(link);
   await expect(guest.getByRole("button", { name: "Join" })).toBeVisible();
   expect(new URL(guest.url()).hash).toBe("");
   await guest.getByRole("button", { name: "Join" }).click();
   await expect(guest.getByText("Ready", { exact: true })).toBeVisible({ timeout: 15000 });
+  await expect(guest.getByTestId("diagnostics")).toContainText("direct");
   if (switchTo) {
     await host.getByLabel("Choose game").selectOption(switchTo);
     await expect(guest.getByRole("heading", { name: "Palm Slap" })).toBeVisible();
@@ -136,5 +153,37 @@ test("both upright hockey seats accept drag and release", async ({ page, browser
     await p.mouse.up();
     await expect(own).toHaveAttribute("data-held", "false");
   }
+  await guest.close();
+});
+test("an invalid link never claims a room and offers a local escape", async ({ page }) => {
+  const requests: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/api/")) requests.push(r.method());
+  });
+  await page.goto("/#join=malformed");
+  await page.getByText("Join", { exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Invalid invitation");
+  expect(requests).toEqual([]);
+  await page.getByText("Back").click();
+  await expect(page.getByTestId("brand")).toBeVisible();
+});
+test("a signaling reconnect leaves healthy gameplay intact", async ({ page, browser }) => {
+  const guest = await browser.newPage();
+  await guest.addInitScript(() => {
+    const Native = window.WebSocket;
+    window.WebSocket = class extends Native {
+      constructor(url: string | URL, protocols?: string | string[]) {
+        super(url, protocols);
+        window.addEventListener("socket-drop", () => this.close(), { once: true });
+      }
+    };
+  });
+  await pair(page, guest, "tic-tac-toe");
+  const ticket = guest.waitForResponse((r) => r.url().endsWith("/ticket") && r.ok());
+  await guest.evaluate(() => window.dispatchEvent(new Event("socket-drop")));
+  await ticket;
+  await expect(page.getByText("Your turn")).toBeVisible();
+  await page.getByTestId("board-p1-tap-1-1").dispatchEvent("click");
+  await expect(guest.getByText("Your turn")).toBeVisible();
   await guest.close();
 });

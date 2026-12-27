@@ -43,4 +43,10 @@ The home screen, the pre-game card (vs Friend, vs Bot, Easy/Medium/Hard), countd
 
 ## Scripts
 
-`bun run dev` (port 4041), `build`, `test`, `typecheck`, `e2e` (port 4051; set `E2E_SHOT_DIR` to write screenshots). The app is portrait only and makes no network calls. There are no native projects yet.
+`bun run dev` (port 4041), `build`, `test`, `typecheck`, `e2e` (port 4051; set `E2E_SHOT_DIR` to write screenshots). The default app is portrait only and makes no multiplayer network calls. There are no native projects yet.
+
+## Two-phone web pilot
+
+Run `bun run build:pilot` here, then `bun run dev` in `apps/duo-worker`. Open http://127.0.0.1:8791 in two browser profiles. Choose Tic Tac Toe, Palm Slap or Air Hockey, select **Play on two phones**, and create an invite. Open the copied link in the other profile. The local Worker uses direct connections only. Run `bun run e2e:pilot` here against the pilot build to launch the isolated test Worker automatically.
+
+For physical QR scans, managed TURN and release gates, see the [pilot runbook](../../tasks/epics/34-two-player-webrtc/runbook.md). The regular build keeps online play disabled.

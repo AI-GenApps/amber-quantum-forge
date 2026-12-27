@@ -9,6 +9,7 @@ import {
   ticket,
 } from "@repo/duo-protocol";
 import { request, root } from "./client";
+import { Diagnostics } from "./diagnostics";
 
 interface Listener {
   open(): void;
@@ -18,6 +19,7 @@ interface Listener {
   pairing(): void;
 }
 export class Peer {
+  readonly diagnostics = new Diagnostics();
   private socket?: WebSocket;
   private pc?: RTCPeerConnection;
   private reliable?: RTCDataChannel;
@@ -57,7 +59,11 @@ export class Peer {
           .then(() => this.handle(msg))
           .catch((error: unknown) => {
             if (!this.stopped)
-              this.events.fail(error instanceof Error ? error.message : "Connection failed.");
+              this.events.fail(
+                error instanceof Error && error.message === "The connection service is unavailable."
+                  ? error.message
+                  : "Connection failed. Create a new invite.",
+              );
           });
       };
       socket.onclose = ({ reason }) => {
@@ -97,6 +103,7 @@ export class Peer {
         this.motion?.readyState === "open"
       ) {
         this.ready = true;
+        if (this.pc) void this.diagnostics.opened(this.pc);
         this.events.open();
       }
     };
@@ -125,11 +132,13 @@ export class Peer {
   send = (message: Frame, motion = false) => {
     const channel = motion ? this.motion : this.reliable;
     if (channel?.readyState !== "open") return;
+    const raw = JSON.stringify(message);
+    this.diagnostics.send(raw.length, channel.bufferedAmount, channel.bufferedAmount > 65536);
     if (channel.bufferedAmount > 65536) {
       if (!motion) this.restart();
       return;
     }
-    channel.send(JSON.stringify(message));
+    channel.send(raw);
   };
   private async build(epoch: number) {
     this.reset();
@@ -183,6 +192,7 @@ export class Peer {
     const host = this.session.seat === "p1";
     if (msg.type === "paired" || msg.type === "restart") {
       if (msg.type === "paired" && this.ready) return;
+      this.diagnostics.paired();
       this.events.pairing();
       if (!host) {
         if (this.epoch) this.signal({ type: "restart" });

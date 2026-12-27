@@ -62,7 +62,7 @@ export function Online(props: { slug: string } | { invite: string }) {
     document.addEventListener("visibilitychange", background);
     const timer = setInterval(() => {
       lobby.current?.tick();
-      if (lobby.current?.status === "invite") refresh();
+      if (lobby.current?.status === "invite" || lobby.current?.status === "lobby") update(null);
     }, 500);
     return () => {
       active.current = false;
@@ -148,6 +148,9 @@ export function Online(props: { slug: string } | { invite: string }) {
         {current?.status === "lobby" && (
           <>
             <h1>{title(current.game)}</h1>
+            {import.meta.env.MODE === "staging" && (
+              <p data-testid="diagnostics">{current.peer.diagnostics.summary()}</p>
+            )}
             {current.paused && <strong>Game paused</strong>}
             {current.result && <strong>{current.result}</strong>}
             <p>

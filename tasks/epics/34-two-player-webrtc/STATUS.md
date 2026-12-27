@@ -1,6 +1,6 @@
 # Epic 34 — Two phones with WebRTC
 
-[Architecture and pairing contract](README.md) • In progress, production disabled
+[Architecture and pairing contract](README.md) • [Pilot runbook](runbook.md) • In progress, production disabled
 
 | Task | Depends on | Status |
 | --- | --- | --- |
@@ -12,7 +12,7 @@
 | [06 Handle interruptions and restore matches](06-recovery.md) | 05 | [~] in-progress |
 | [07 Measure timing fairness with Palm Slap](07-reaction.md) | 06 | [~] in-progress |
 | [08 Validate fast motion with Air Hockey](08-physics.md) | 06 | [~] in-progress |
-| [09 Stage, measure and roll back the pilot](09-release.md) | 07,08 | [ ] pending |
+| [09 Stage, measure and roll back the pilot](09-release.md) | 07,08 | [~] blocked |
 | [10 Expand by tested game capability](10-catalog.md) | 09 | [ ] pending |
 
 ## Milestones
@@ -50,3 +50,15 @@ Record commit, browser and OS versions, device pair, game, network, selected pat
 - Require zero known private-view leaks, divergent final results, double claims or local-mode regressions. Confirm successful forced relay and recovery on both mobile platforms. Block only affected adapters for game-specific failures.
 - Hold each production cohort for at least 24 hours and 100 valid attempts. Pause expansion below the pairing target or above the approved spend forecast. Disable affected games immediately for privacy or outcome failures.
 - Before enabling production, record the chosen public origin, account owner, spending threshold and alert recipient. No domain purchase or paid deployment is assumed.
+
+## Local pilot evidence
+
+Implemented phases 01–09 through local qualification. The external test gates in earlier phases remain open. Local work uses the Workers runtime and isolated Chromium browser contexts. No Cloudflare resources were published.
+
+- Repository checks and typechecks passed. The root test command passed on rerun after timing failures under load.
+- The full app unit suite passed (1,477 tests). All 5,954 core tests passed before the Air Hockey projection change. All 63 affected hockey tests passed afterward.
+- Eight local Worker tests cover admission, one-time claims, seat replacement, expiry of unauthenticated sockets, TURN filtering and quotas. Two shared protocol tests passed.
+- The staging and disabled production Worker builds passed Wrangler dry runs. The staging bundle passed the static asset checks.
+- Seven pilot browser tests passed. They verified QR decoding, selected direct path, results, game switching, invalid links, background pause, a forced channel close, signaling loss and upright controls. All six friend and bot browser tests for the three affected games passed.
+- The single-worker 230-case offline browser suite was interrupted during its first long game. All 18 targeted offline boot, helper and shell tests passed. Full catalog browser coverage remains open.
+- Wrangler login expired and TURN credentials are unavailable here. Hosted relay, access controls, billing alerts, physical scans, latency qualification, rollover and rollback exercises remain release gates. See [the runbook](runbook.md).

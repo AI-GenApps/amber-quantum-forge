@@ -25,3 +25,11 @@ it("returns only short lived ICE credentials", async () => {
     expect(await error.text()).not.toContain("private");
   }
 });
+it("disables TURN issuance while keeping public STUN available", async () => {
+  const response = await ice({ ICE: "stun" }, async () => {
+    throw new Error("Must not issue credentials");
+  });
+  expect(await response.json()).toEqual({
+    iceServers: [{ urls: ["stun:stun.cloudflare.com:3478"] }],
+  });
+});

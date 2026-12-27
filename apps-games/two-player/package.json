@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:pilot": "VITE_DUO_GAMES=tic-tac-toe,palm-slap,air-hockey vite build --mode staging",
+    "e2e:pilot": "playwright test -c online.config.ts",
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
@@ -35,6 +37,7 @@
     "@types/node": "20.19.43",
     "@types/qrcode": "1.5.6",
     "happy-dom": "21.0.1",
+    "jsqr": "1.4.0",
     "typescript": "5.9.3",
     "vite": "8.3.4",
     "vitest": "5.0.5"

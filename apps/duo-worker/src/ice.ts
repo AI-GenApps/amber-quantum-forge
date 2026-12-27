@@ -25,6 +25,8 @@ export async function ice(
   env: Credentials,
   request: (url: string, init: RequestInit) => Promise<Response> = fetch,
 ) {
+  if (env.ICE === "stun")
+    return json({ iceServers: [{ urls: ["stun:stun.cloudflare.com:3478"] }] });
   if (env.ICE === "local") return json({ iceServers: [] });
   if (env.ICE !== "turn" || !env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN)
     return fail("unavailable", 503);

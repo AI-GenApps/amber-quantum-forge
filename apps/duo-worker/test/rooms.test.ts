@@ -98,3 +98,24 @@ it("burns tickets, replaces stale sockets and rejects gameplay on signaling", as
   b.ws.send(JSON.stringify({ type: "input" }));
   expect(await b.closed).toBe(1008);
 });
+it("limits ICE requests to paired seats and caps retries", async () => {
+  const host = await create(),
+    path = "/" + host.room;
+  const get = () => post(path + "/ice", {}, host.secret);
+  expect((await get()).status).toBe(403);
+  expect((await post(path + "/join", { invite: host.invite, version })).ok).toBe(true);
+  for (let i = 0; i < 4; i++) expect(await (await get()).json()).toEqual({ iceServers: [] });
+  expect((await get()).status).toBe(429);
+});
+it("expires unauthenticated sockets without consuming the seat", async () => {
+  const host = await create(),
+    path = "/" + host.room;
+  const ws = new WebSocket(base.replace("http", "ws") + path + "/signal", {
+    headers: { Origin: origin },
+  });
+  const code = await new Promise<number>((resolve) => {
+    ws.onclose = (e) => resolve(e.code);
+  });
+  expect(code).toBe(1008);
+  expect((await post(path + "/ticket", {}, host.secret)).ok).toBe(true);
+}, 12000);
