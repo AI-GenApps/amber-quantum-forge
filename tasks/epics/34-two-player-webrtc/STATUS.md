@@ -10,7 +10,7 @@
 | [04 Deliver QR pairing and the shared lobby](04-lobby.md) | 03 | [~] in-progress |
 | [05 Ship a private Tic-Tac-Toe vertical slice](05-turns.md) | 04 | [x] completed |
 | [06 Handle interruptions and restore matches](06-recovery.md) | 05 | [~] in-progress |
-| [07 Measure timing fairness with Palm Slap](07-reaction.md) | 06 | [ ] pending |
+| [07 Measure timing fairness with Palm Slap](07-reaction.md) | 06 | [~] in-progress |
 | [08 Validate fast motion with Air Hockey](08-physics.md) | 06 | [ ] pending |
 | [09 Stage, measure and roll back the pilot](09-release.md) | 07,08 | [ ] pending |
 | [10 Expand by tested game capability](10-catalog.md) | 09 | [ ] pending |

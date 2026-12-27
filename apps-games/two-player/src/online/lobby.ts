@@ -2,11 +2,25 @@ import { type Frame, type Game, type Session, version } from "@repo/duo-protocol
 import { enabled } from "./flags";
 import { Match } from "./match";
 import { Peer } from "./peer";
+import { Timing } from "./timing";
 export class Lobby {
   peer: Peer;
   match: Match | null = null;
   result = "";
   paused = false;
+  timing = new Timing();
+  private scheduled = 0;
+  private acknowledged = false;
+  private cancelStart() {
+    this.scheduled = 0;
+    this.acknowledged = false;
+  }
+  private schedule() {
+    if (!this.host || this.scheduled || !this.timing.synced) return;
+    if (this.timing.best.rtt > 180) return this.fail("Connection too slow for reaction play.");
+    this.scheduled = performance.now() + 750;
+    this.peer.send({ type: "start", generation: this.generation, at: this.scheduled });
+  }
   private lastSeen = performance.now();
   private expires = Date.now() + 7200000;
   pause(notify = true) {
@@ -52,6 +66,7 @@ export class Lobby {
     void this.peer.listen();
   }
   private pairing() {
+    this.cancelStart();
     this.pause(false);
     if (this.status === "error") return;
     this.status = "pairing";
@@ -71,6 +86,14 @@ export class Lobby {
       return this.fail("Session ended without a winner.");
     if (this.status === "lobby" || this.status === "playing") {
       const now = performance.now();
+      if (this.game === "palm-slap" && this.status === "playing" && this.timing.best.rtt > 180) {
+        this.pause();
+        return;
+      }
+      if (this.host && this.scheduled && now >= this.scheduled && !this.acknowledged) {
+        this.cancelStart();
+        this.schedule();
+      }
       if (now - this.lastSeen > 5000) {
         this.peer.restart();
         return;
@@ -114,6 +137,27 @@ export class Lobby {
       return;
     }
     if (msg.generation !== this.generation) return;
+    if (msg.type === "pong") {
+      this.timing.record(msg.at, msg.remote, this.lastSeen);
+      if (this.status === "lobby" && this.mine && this.theirs && this.game === "palm-slap")
+        this.schedule();
+      if (this.match && !this.host) this.match.offset = this.timing.best.offset;
+      return;
+    }
+    if (this.status === "lobby" && this.game === "palm-slap" && this.mine && this.theirs) {
+      if (msg.type === "start" && !this.host && this.timing.synced) {
+        const local = msg.at - this.timing.best.offset;
+        if (local > performance.now() + 50 && local < performance.now() + 2000) {
+          this.peer.send({ type: "ackStart", generation: this.generation });
+          this.scheduled = local;
+        }
+      }
+      if (msg.type === "ackStart" && this.host && this.scheduled > performance.now() + 40) {
+        this.peer.send({ type: "resume", generation: this.generation });
+        this.startAtDeadline();
+      }
+      if (msg.type === "resume" && !this.host && this.scheduled) this.startAtDeadline();
+    }
     if (msg.type === "pause") return this.pause(false);
     if (msg.type === "leave") return this.fail("Your friend left.");
     if (this.status === "playing") this.match?.receive(msg, motion);
@@ -125,6 +169,7 @@ export class Lobby {
   select(game: Game) {
     if (this.paused || this.status !== "lobby" || !this.games.includes(game)) return;
     this.generation++;
+    this.cancelStart();
     this.game = game;
     this.result = "";
     this.match = null;
@@ -138,8 +183,25 @@ export class Lobby {
     this.peer.send({ type: "ready", generation: this.generation });
     this.checkReady();
   }
-  private checkReady() {
+  private startAtDeadline() {
+    const at = this.scheduled;
+    this.acknowledged = true;
+    window.setTimeout(
+      () => {
+        if (this.scheduled !== at || this.status !== "lobby") return;
+        this.cancelStart();
+        this.checkReady(true);
+      },
+      Math.max(0, at - performance.now()),
+    );
+  }
+  private checkReady(synced = false) {
     if (this.mine && this.theirs) {
+      if (this.game === "palm-slap" && !synced) {
+        this.schedule();
+        this.change();
+        return;
+      }
       this.status = "playing";
       if (this.paused && this.match) {
         this.paused = false;
@@ -172,11 +234,13 @@ export class Lobby {
             this.change();
           },
         );
+      this.match.offset = this.host ? 0 : this.timing.best.offset;
       this.match.start();
     }
     this.change();
   }
   close() {
+    this.cancelStart();
     this.match?.stop();
     this.peer.send({ type: "leave", generation: this.generation });
     this.peer.close();

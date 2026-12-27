@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
-async function pair(host: Page, guest: Page, game: string) {
+async function pair(host: Page, guest: Page, game: string, switchTo?: string) {
   await host.goto("/");
   await host.locator('[data-game="' + game + '"] button').click();
   await host.getByText("Play on two phones").click();
@@ -12,6 +12,10 @@ async function pair(host: Page, guest: Page, game: string) {
   expect(new URL(guest.url()).hash).toBe("");
   await guest.getByRole("button", { name: "Join" }).click();
   await expect(guest.getByText("Ready", { exact: true })).toBeVisible({ timeout: 15000 });
+  if (switchTo) {
+    await host.getByLabel("Choose game").selectOption(switchTo);
+    await expect(guest.getByRole("heading", { name: "Palm Slap" })).toBeVisible();
+  }
   await host.getByText("Ready", { exact: true }).click();
   await guest.getByText("Ready", { exact: true }).click();
 }
@@ -101,5 +105,15 @@ test("a broken channel renegotiates without losing the match", async ({ page, br
     await p.getByText("Resume").click();
   }
   await expect(page.getByText("Your turn")).toBeVisible();
+  await guest.close();
+});
+test("reaction game reaches a shared live exchange", async ({ page, browser }) => {
+  const guest = await browser.newPage();
+  await pair(page, guest, "tic-tac-toe", "palm-slap");
+  for (const p of [page, guest])
+    await expect(p.locator('[data-phase="live"]')).toBeVisible({ timeout: 12000 });
+  await page.locator(".duo-zone").click();
+  for (const p of [page, guest])
+    await expect(p.locator('[data-phase="result"]')).toBeVisible({ timeout: 2000 });
   await guest.close();
 });

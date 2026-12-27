@@ -14,6 +14,7 @@ import { game as grid } from "../games/33-tic-tac-toe";
 import { game as palm } from "../games/34-palm-slap";
 import { game as hockey } from "../games/73-air-hockey";
 import { makeGameRng, newMatchSeed } from "../loop";
+import { TapQueue } from "./timing";
 
 const modules: Record<Game, GameModule> = {
   "tic-tac-toe": grid,
@@ -25,6 +26,8 @@ export class Match {
   readonly game: GameModule;
   private runner?: MatchRunner<unknown, unknown, unknown>;
   state: Snapshot | null = null;
+  private taps = new TapQueue();
+  offset = 0;
   private revision = 0;
   private outgoing = 0;
   private incoming = 0;
@@ -52,6 +55,7 @@ export class Match {
   }
   suspend() {
     this.stop();
+    this.taps.clear();
     if (this.slug === "air-hockey") {
       this.runner?.submit("p1", { type: "release" });
       this.runner?.submit("p2", { type: "release" });
@@ -78,6 +82,8 @@ export class Match {
     while (this.carry >= 1000 / 60) {
       this.carry -= 1000 / 60;
       const before = this.runner.state().match;
+      const runner = this.runner;
+      this.taps.flush(now - this.carry, (seat) => runner.submit(seat, { type: "tap" }));
       this.runner.tick();
       const { match, tick } = this.runner.state();
       if (
@@ -132,6 +138,11 @@ export class Match {
     )
       return false;
     if (this.slug === "tic-tac-toe" && msg.revision !== this.revision) return false;
+    if (this.slug === "palm-slap") {
+      const view = views["palm-slap"].parse(this.runner.view(seat));
+      if (!view.canAct) return false;
+      return this.taps.enqueue(seat, msg.at, performance.now());
+    }
     if (!this.runner.submit(seat, msg.action)) return false;
     this.revision++;
     if (this.slug === "tic-tac-toe") this.publish();
@@ -154,7 +165,7 @@ export class Match {
       revision: this.state.revision,
       seq: ++this.outgoing,
       generation: this.generation,
-      at: performance.now(),
+      at: performance.now() + this.offset,
     };
     if (this.runner) return this.apply("p1", msg);
     if (this.slug === "tic-tac-toe") this.pending = msg.seq;
