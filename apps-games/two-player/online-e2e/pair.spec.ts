@@ -60,3 +60,46 @@ test("two browsers pair through the local worker", async ({ page, browser }) => 
   for (const p of [page, guest]) await expect(p.getByText("Draw round")).toBeVisible();
   await guest.close();
 });
+test("background and resume retain the host board, leaving ends the session", async ({
+  page,
+  browser,
+}) => {
+  const guest = await browser.newPage();
+  await pair(page, guest, "tic-tac-toe");
+  await expect(page.getByText("Your turn")).toBeVisible();
+  await page.getByTestId("board-p1-tap-0-0").dispatchEvent("click");
+  await expect(guest.getByText("Your turn")).toBeVisible();
+  await guest.evaluate(() => {
+    Object.defineProperty(document, "hidden", { value: true, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+    Object.defineProperty(document, "hidden", { value: false, configurable: true });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  for (const p of [page, guest]) await p.getByText("Resume").click();
+  await expect(guest.getByText("Your turn")).toBeVisible();
+  await expect(guest.locator(".ttt-mark--p1").first()).toBeVisible();
+  await guest.getByText("Leave").click();
+  await expect(page.getByRole("alert")).toBeVisible();
+  await guest.close();
+});
+test("a broken channel renegotiates without losing the match", async ({ page, browser }) => {
+  const guest = await browser.newPage();
+  await guest.addInitScript(() => {
+    const original = RTCPeerConnection.prototype.createDataChannel;
+    RTCPeerConnection.prototype.createDataChannel = function (label, options) {
+      const channel = original.call(this, label, options);
+      if (label === "control")
+        window.addEventListener("break-test", () => channel.close(), { once: true });
+      return channel;
+    };
+  });
+  await pair(page, guest, "tic-tac-toe");
+  await expect(page.getByText("Your turn")).toBeVisible();
+  await guest.evaluate(() => window.dispatchEvent(new Event("break-test")));
+  for (const p of [page, guest]) {
+    await expect(p.getByText("Resume")).toBeVisible({ timeout: 12000 });
+    await p.getByText("Resume").click();
+  }
+  await expect(page.getByText("Your turn")).toBeVisible();
+  await guest.close();
+});

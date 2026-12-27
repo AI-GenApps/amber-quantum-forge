@@ -54,12 +54,20 @@ export function Online(props: { slug: string } | { invite: string }) {
     }
   };
   useEffect(() => {
+    const background = () => {
+      if (document.hidden) lobby.current?.pause();
+      else lobby.current?.tick();
+    };
+    window.addEventListener("pagehide", background);
+    document.addEventListener("visibilitychange", background);
     const timer = setInterval(() => {
       lobby.current?.tick();
       if (lobby.current?.status === "invite") refresh();
     }, 500);
     return () => {
       active.current = false;
+      window.removeEventListener("pagehide", background);
+      document.removeEventListener("visibilitychange", background);
       clearInterval(timer);
       lobby.current?.close();
     };
@@ -140,12 +148,13 @@ export function Online(props: { slug: string } | { invite: string }) {
         {current?.status === "lobby" && (
           <>
             <h1>{title(current.game)}</h1>
+            {current.paused && <strong>Game paused</strong>}
             {current.result && <strong>{current.result}</strong>}
             <p>
               You’re {host ? "Red" : "Blue"} ·{" "}
               {current.theirs ? "Friend ready" : "Friend connected"}
             </p>
-            {host && current.games.length > 1 && (
+            {host && !current.paused && current.games.length > 1 && (
               <select
                 aria-label="Choose game"
                 class="duo-button"
@@ -168,7 +177,13 @@ export function Online(props: { slug: string } | { invite: string }) {
               class="duo-button duo-button--primary"
               onClick={() => current.ready()}
             >
-              {current.mine ? "Waiting for friend…" : current.result ? "Rematch" : "Ready"}
+              {current.mine
+                ? "Waiting for friend…"
+                : current.paused
+                  ? "Resume"
+                  : current.result
+                    ? "Rematch"
+                    : "Ready"}
             </button>
           </>
         )}

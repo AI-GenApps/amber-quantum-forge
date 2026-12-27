@@ -50,6 +50,15 @@ export class Match {
       this.runner.begin();
     }
   }
+  suspend() {
+    this.stop();
+    if (this.slug === "air-hockey") {
+      this.runner?.submit("p1", { type: "release" });
+      this.runner?.submit("p2", { type: "release" });
+    }
+    this.pending = 0;
+    this.carry = 0;
+  }
   rematch(generation: number) {
     this.generation = generation;
     this.state = null;
