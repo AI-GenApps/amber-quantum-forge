@@ -1,0 +1,100 @@
+import { afterAll, beforeAll, expect, it } from "bun:test";
+import { session, version } from "@repo/duo-protocol";
+
+const origin = "http://127.0.0.1:8792";
+const base = origin + "/api/duo/v1/rooms";
+let dev: ReturnType<typeof Bun.spawn>;
+beforeAll(async () => {
+  dev = Bun.spawn(
+    [
+      "bunx",
+      "wrangler",
+      "dev",
+      "--env",
+      "local",
+      "--port",
+      "8792",
+      "--local",
+      "--persist-to",
+      "../../node_modules/.cache/duo-test",
+    ],
+    { stdout: "inherit", stderr: "inherit" },
+  );
+  for (let n = 0; n < 150; n++) {
+    const ready = await fetch(origin).then(
+      (r) => r.ok,
+      () => false,
+    );
+    if (ready) return;
+    await Bun.sleep(200);
+  }
+  throw new Error("Wrangler did not start");
+}, 35000);
+afterAll(() => dev.kill());
+const post = (path: string, data: unknown, secret = "", source = origin) =>
+  fetch(base + path, {
+    method: "POST",
+    headers: {
+      Origin: source,
+      "Content-Type": "application/json",
+      Authorization: "Bearer " + secret,
+    },
+    body: JSON.stringify(data),
+  });
+const create = async () =>
+  session.parse(await (await post("", { version, game: "tic-tac-toe" })).json());
+it("validates before allocating", async () => {
+  expect((await post("", {}, "", "https://invalid.example")).status).toBe(403);
+  expect((await post("", "x".repeat(1500))).status).toBe(413);
+  expect((await post("", { version, game: "poker" })).status).toBe(400);
+  expect((await post("/" + "0".repeat(64) + "/ticket", {})).status).toBe(410);
+  expect((await fetch(origin + "/api/missing")).status).toBe(404);
+});
+it("claims once, checks compatibility before consumption and invalidates on leave", async () => {
+  const host = await create(),
+    path = "/" + host.room;
+  const claim = (v = version as string) =>
+    post(path + "/join", { invite: host.invite, version: v });
+  expect((await claim("old")).status).toBe(400);
+  const results = await Promise.all([claim(), claim()]);
+  expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+  expect((await post(path + "/ticket", {}, host.invite)).status).toBe(403);
+  expect((await post(path + "/ticket", {}, host.secret)).status).toBe(200);
+  expect(
+    (
+      await fetch(base + path, {
+        method: "DELETE",
+        headers: { Origin: origin, Authorization: "Bearer " + host.secret },
+      })
+    ).ok,
+  ).toBe(true);
+  expect((await claim()).status).toBe(410);
+});
+it("burns tickets, replaces stale sockets and rejects gameplay on signaling", async () => {
+  const host = await create(),
+    path = "/" + host.room;
+  const get = async () =>
+    (await (await post(path + "/ticket", {}, host.secret)).json()) as { ticket: string };
+  const open = async (auth: { ticket: string }) => {
+    const ws = new WebSocket(base.replace("http", "ws") + path + "/signal", {
+      headers: { Origin: origin },
+    });
+    const closed = new Promise<number>((resolve) => {
+      ws.onclose = (e) => resolve(e.code);
+    });
+    await new Promise<void>((resolve, reject) => {
+      ws.onopen = () => resolve();
+      ws.onerror = reject;
+    });
+    ws.send(JSON.stringify({ type: "auth", ...auth }));
+    return { ws, closed };
+  };
+  const first = await get();
+  const a = await open(first);
+  const replay = await open(first);
+  expect(await replay.closed).toBe(1008);
+  const b = await open(await get());
+  expect(await a.closed).toBe(1000);
+  b.ws.send(JSON.stringify({ type: "input" }));
+  expect(await b.closed).toBe(1008);
+});

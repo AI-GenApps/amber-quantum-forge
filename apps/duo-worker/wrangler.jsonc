@@ -1,0 +1,108 @@
+{
+  "name": "duo-pilot",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-07-01",
+  "assets": {
+    "directory": "../../apps-games/two-player/dist",
+    "run_worker_first": ["/api/*"],
+    "not_found_handling": "single-page-application"
+  },
+  "env": {
+    "local": {
+      "name": "duo-pilot-local",
+      "vars": {
+        "GAMES": "tic-tac-toe,palm-slap,air-hockey",
+        "ICE": "local",
+        "ROLLOUT": 100
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "ROOMS",
+            "class_name": "Room"
+          }
+        ]
+      },
+      "migrations": [
+        {
+          "tag": "v1",
+          "new_sqlite_classes": ["Room"]
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "BUDGET",
+          "namespace_id": "3400",
+          "simple": {
+            "limit": 60,
+            "period": 60
+          }
+        }
+      ]
+    },
+    "staging": {
+      "name": "duo-pilot-staging",
+      "vars": {
+        "GAMES": "tic-tac-toe,palm-slap,air-hockey",
+        "ICE": "turn",
+        "ROLLOUT": 100
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "ROOMS",
+            "class_name": "Room"
+          }
+        ]
+      },
+      "migrations": [
+        {
+          "tag": "v1",
+          "new_sqlite_classes": ["Room"]
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "BUDGET",
+          "namespace_id": "3401",
+          "simple": {
+            "limit": 60,
+            "period": 60
+          }
+        }
+      ]
+    },
+    "production": {
+      "name": "duo-pilot-production",
+      "vars": {
+        "GAMES": "",
+        "ICE": "turn",
+        "ROLLOUT": 0
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "ROOMS",
+            "class_name": "Room"
+          }
+        ]
+      },
+      "migrations": [
+        {
+          "tag": "v1",
+          "new_sqlite_classes": ["Room"]
+        }
+      ],
+      "ratelimits": [
+        {
+          "name": "BUDGET",
+          "namespace_id": "3402",
+          "simple": {
+            "limit": 60,
+            "period": 60
+          }
+        }
+      ]
+    }
+  }
+}

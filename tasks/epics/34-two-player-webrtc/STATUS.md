@@ -5,7 +5,7 @@
 | Task | Depends on | Status |
 | --- | --- | --- |
 | [01 Define the online boundary and test harness](01-contracts.md) | — | [x] completed |
-| [02 Build the room Worker and signaling service](02-rooms.md) | 01 | [ ] pending |
+| [02 Build the room Worker and signaling service](02-rooms.md) | 01 | [~] in-progress |
 | [03 Connect peers through managed STUN and TURN](03-ice.md) | 02 | [ ] pending |
 | [04 Deliver QR pairing and the shared lobby](04-lobby.md) | 03 | [ ] pending |
 | [05 Ship a private Tic-Tac-Toe vertical slice](05-turns.md) | 04 | [ ] pending |
