@@ -5,3 +5,5 @@
 .duo-online img {width:min(72vw,40vh,320px);border-radius:16px}
 .duo-online input {width:min(78%,340px);font-size:16px;padding:10px;border-radius:8px;user-select:text}
 .duo-online button:disabled {opacity:.65}
+.online-board {position:relative; flex:1; width:100%; min-height:0; overflow:hidden}
+.online-count {position:absolute;inset:0;display:grid;place-items:center;background:#14162baa;font-size:64px;color:var(--duo-butter)}

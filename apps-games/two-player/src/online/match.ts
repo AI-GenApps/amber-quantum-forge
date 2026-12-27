@@ -1,0 +1,175 @@
+import {
+  accepts,
+  action,
+  type Frame,
+  type Game,
+  type Seat,
+  type Send,
+  type Snapshot,
+  views,
+} from "@repo/duo-protocol";
+import { createMatchRunner, type MatchRunner } from "@web-games/two-player-core";
+import type { GameModule } from "../catalog";
+import { game as grid } from "../games/33-tic-tac-toe";
+import { game as palm } from "../games/34-palm-slap";
+import { game as hockey } from "../games/73-air-hockey";
+import { makeGameRng, newMatchSeed } from "../loop";
+
+const modules: Record<Game, GameModule> = {
+  "tic-tac-toe": grid,
+  "palm-slap": palm,
+  "air-hockey": hockey,
+};
+type Input = Extract<Frame, { type: "input" }>;
+export class Match {
+  readonly game: GameModule;
+  private runner?: MatchRunner<unknown, unknown, unknown>;
+  state: Snapshot | null = null;
+  private revision = 0;
+  private outgoing = 0;
+  private incoming = 0;
+  private pending = 0;
+  private previous = 0;
+  private carry = 0;
+  private raf = 0;
+  constructor(
+    readonly slug: Game,
+    readonly seat: Seat,
+    public generation: number,
+    private send: Send,
+    private change: () => void,
+  ) {
+    this.game = modules[slug];
+    if (seat === "p1") {
+      this.runner = createMatchRunner({
+        core: this.game.core,
+        mode: "friend",
+        seed: newMatchSeed(),
+        makeRng: makeGameRng,
+      });
+      this.runner.begin();
+    }
+  }
+  rematch(generation: number) {
+    this.generation = generation;
+    this.state = null;
+    this.pending = this.carry = this.revision = 0;
+    this.runner?.rematch();
+  }
+  start() {
+    if (!this.runner) return;
+    this.publish();
+    this.previous = performance.now();
+    this.raf = requestAnimationFrame(this.animate);
+  }
+  private animate = (now: number) => {
+    if (!this.runner) return;
+    this.carry += Math.min(100, Math.max(0, now - this.previous));
+    this.previous = now;
+    while (this.carry >= 1000 / 60) {
+      this.carry -= 1000 / 60;
+      const before = this.runner.state().match;
+      this.runner.tick();
+      const { match, tick } = this.runner.state();
+      if (
+        match.phase !== before.phase ||
+        Math.ceil(match.countdown / 60) !== Math.ceil(before.countdown / 60)
+      )
+        this.publish();
+      else if (this.slug !== "tic-tac-toe" && match.phase === "playing" && tick % 3 === 0)
+        this.publish(tick % 60 !== 0);
+    }
+    if (this.runner.state().match.phase !== "match-end")
+      this.raf = requestAnimationFrame(this.animate);
+  };
+  stop() {
+    cancelAnimationFrame(this.raf);
+  }
+  private project(seat: Seat): Snapshot {
+    const runner = this.runner;
+    if (!runner) throw new Error("Only the host projects a view");
+    const { match, tick } = runner.state();
+    const { phase, round, countdown, scores, winner } = match;
+    return {
+      phase,
+      round,
+      countdown,
+      scores: { ...scores },
+      winner,
+      tick,
+      revision: this.revision,
+      view: views[this.slug].parse(runner.view(seat)),
+    };
+  }
+  private publish(motion = false) {
+    this.state = this.project("p1");
+    this.send(
+      {
+        type: "state",
+        generation: this.generation,
+        state: this.project("p2"),
+        seq: ++this.outgoing,
+      },
+      motion,
+    );
+    this.change();
+  }
+  private apply(seat: Seat, msg: Input) {
+    if (
+      !this.runner ||
+      !this.state ||
+      msg.round !== this.state.round ||
+      !accepts(this.slug, msg.action)
+    )
+      return false;
+    if (this.slug === "tic-tac-toe" && msg.revision !== this.revision) return false;
+    if (!this.runner.submit(seat, msg.action)) return false;
+    this.revision++;
+    if (this.slug === "tic-tac-toe") this.publish();
+    return true;
+  }
+  submit = (value: unknown) => {
+    const parsed = action.safeParse(value);
+    if (
+      !parsed.success ||
+      !this.state ||
+      this.state.phase !== "playing" ||
+      this.pending ||
+      !accepts(this.slug, parsed.data)
+    )
+      return false;
+    const msg: Input = {
+      type: "input",
+      action: parsed.data,
+      round: this.state.round,
+      revision: this.state.revision,
+      seq: ++this.outgoing,
+      generation: this.generation,
+      at: performance.now(),
+    };
+    if (this.runner) return this.apply("p1", msg);
+    if (this.slug === "tic-tac-toe") this.pending = msg.seq;
+    this.send(msg, "type" in msg.action && msg.action.type === "move");
+    return true;
+  };
+  receive(msg: Frame, motion: boolean) {
+    if (msg.generation !== this.generation) return;
+    if (msg.type === "ack" && !this.runner && msg.seq === this.pending) this.pending = 0;
+    if (msg.type === "input" && this.runner && msg.seq > this.incoming) {
+      const move = "type" in msg.action && msg.action.type === "move";
+      if (move !== motion) return;
+      this.incoming = msg.seq;
+      const ok = this.apply("p2", msg);
+      if (!move) this.send({ type: "ack", ok, seq: msg.seq, generation: this.generation });
+      if (!ok && this.slug === "tic-tac-toe") this.publish();
+    }
+    if (msg.type === "state" && !this.runner && msg.seq > this.incoming) {
+      if (motion && (this.slug === "tic-tac-toe" || msg.state.phase !== "playing")) return;
+      const view = views[this.slug].safeParse(msg.state.view);
+      if (!view.success || view.data.you !== "p2" || this.state?.phase === "match-end") return;
+      this.incoming = msg.seq;
+      this.state = { ...msg.state, view: view.data };
+      this.change();
+    }
+  }
+}

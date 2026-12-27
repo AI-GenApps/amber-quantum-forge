@@ -1,6 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from "preact/hooks";
 import { toDataURL } from "qrcode";
 import { useServices } from "../shell/services";
+import { Board } from "./Board";
 import { connect } from "./client";
 import { enabled } from "./flags";
 import { Lobby } from "./lobby";
@@ -139,6 +140,7 @@ export function Online(props: { slug: string } | { invite: string }) {
         {current?.status === "lobby" && (
           <>
             <h1>{title(current.game)}</h1>
+            {current.result && <strong>{current.result}</strong>}
             <p>
               You’re {host ? "Red" : "Blue"} ·{" "}
               {current.theirs ? "Friend ready" : "Friend connected"}
@@ -166,11 +168,11 @@ export function Online(props: { slug: string } | { invite: string }) {
               class="duo-button duo-button--primary"
               onClick={() => current.ready()}
             >
-              {current.mine ? "Waiting for friend…" : "Ready"}
+              {current.mine ? "Waiting for friend…" : current.result ? "Rematch" : "Ready"}
             </button>
           </>
         )}
-        {current?.status === "playing" && <p>Both ready</p>}
+        {current?.status === "playing" && current.match && <Board match={current.match} />}
       </main>
     </section>
   );

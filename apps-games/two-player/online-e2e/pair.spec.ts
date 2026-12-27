@@ -18,7 +18,45 @@ async function pair(host: Page, guest: Page, game: string) {
 test("two browsers pair through the local worker", async ({ page, browser }) => {
   const guest = await browser.newPage({ viewport: { width: 360, height: 740 } });
   await pair(page, guest, "tic-tac-toe");
-  await expect(page.getByText("Both ready")).toBeVisible();
-  await expect(guest.getByText("Both ready")).toBeVisible();
+  for (let round = 1; round <= 3; round++) {
+    for (const [seat, cell] of (round === 2
+      ? [
+          ["p2", 3],
+          ["p1", 0],
+          ["p2", 4],
+          ["p1", 1],
+          ["p2", 6],
+          ["p1", 2],
+        ]
+      : [
+          ["p1", 0],
+          ["p2", 3],
+          ["p1", 1],
+          ["p2", 4],
+          ["p1", 2],
+        ]) as [string, number][]) {
+      const player = seat === "p1" ? page : guest;
+      await expect(player.getByText("Your turn")).toBeVisible({ timeout: 10000 });
+      await player
+        .getByTestId("board-" + seat + "-tap-" + (cell % 3) + "-" + Math.floor(cell / 3))
+        .dispatchEvent("click");
+    }
+    for (const p of [page, guest])
+      await expect(p.getByTestId("online-score")).toHaveText("Red " + round + " · Blue 0");
+  }
+  for (const p of [page, guest]) {
+    await expect(p.getByText(/Red wins/)).toBeVisible();
+    await p.getByText("Rematch").click();
+  }
+  await expect(guest.getByTestId("online-score")).toHaveText("Red 0 · Blue 0");
+  await expect(guest.getByText("Your turn")).toBeVisible();
+  for (const [index, cell] of [0, 1, 2, 4, 3, 5, 7, 6, 8].entries()) {
+    const [player, seat] = index % 2 ? ([page, "p1"] as const) : ([guest, "p2"] as const);
+    await expect(player.getByText("Your turn")).toBeVisible();
+    await player
+      .getByTestId(`board-${seat}-tap-${cell % 3}-${Math.floor(cell / 3)}`)
+      .dispatchEvent("click");
+  }
+  for (const p of [page, guest]) await expect(p.getByText("Draw round")).toBeVisible();
   await guest.close();
 });

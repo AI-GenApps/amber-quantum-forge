@@ -112,3 +112,46 @@ export function decode<T>(schema: z.ZodType<T>, raw: unknown, max = 16384): T | 
     throw error;
   }
 }
+const point = { x: z.number(), y: z.number() };
+export const views = {
+  "tic-tac-toe": z.strictObject({
+    you: seat,
+    turn: seat,
+    winner,
+    line: z.array(count.max(8)).length(3).nullable(),
+    board: z.strictObject({
+      width: z.literal(3),
+      height: z.literal(3),
+      cells: z.array(seat.nullable()).length(9),
+    }),
+  }),
+  "palm-slap": z.strictObject({
+    you: seat,
+    tick: count,
+    phase: z.enum(["ready", "live", "result"]),
+    role: z.enum(["attacker", "defender"]),
+    t: count,
+    ringLeft: z.number(),
+    slapAt: count.nullable(),
+    dodgeAt: count.nullable(),
+    flight: z.number().nullable(),
+    dodgeActive: z.boolean(),
+    canAct: z.boolean(),
+    scores,
+    exchange: count,
+    verdict: z.enum(["hit", "miss", "flinch", "freeze"]).nullable(),
+    scorer: seat.nullable(),
+    winner,
+  }),
+  "air-hockey": z.strictObject({
+    you: seat,
+    tick: count,
+    puck: z.strictObject({ ...point, vx: z.number(), vy: z.number() }),
+    own: z.strictObject({ ...point, held: z.boolean() }),
+    rival: z.strictObject(point),
+    serve: seat,
+    lastTouch: seat.nullable(),
+    scorer: seat.nullable(),
+    events: z.array(z.enum(["wall", "paddle", "goal", "reserve"])).max(32),
+  }),
+};
