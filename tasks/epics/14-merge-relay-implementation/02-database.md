@@ -40,3 +40,8 @@ The accepted adapter must use one lock row per app/environment and indexed
 artifact rows without replacing an unbounded application-wide scope on every
 operation. The generated migration is checked in but unapplied; no production
 database operation is performed by this task.
+
+## Production follow-up, 2026-12-27
+
+- [x] Create the two missing Merge Relay tables using only the applicable statements from migrations 0000–0004 and 0011. Leave existing tables and historical migration entries untouched.
+- [x] Verify the live schema against snapshot 0020 and gate production deployments on the latest snapshot. The check reads PostgreSQL catalogs and never runs migrations.

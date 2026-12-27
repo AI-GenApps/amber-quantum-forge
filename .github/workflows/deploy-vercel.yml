@@ -34,6 +34,21 @@ jobs:
         with:
           fetch-depth: 0
 
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: '1.4.3'
+
+      - name: Verify production database schema
+        if: github.event_name == 'push' || inputs.environment == 'production'
+        timeout-minutes: 3
+        working-directory: ${{ runner.temp }}
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: |
+          bunx --package vercel@68.9.0 vercel env run --token "$VERCEL_TOKEN" --environment production \
+            --scope w3-dev --project prj_MaMno1fEzSLQoMHGsrGF3fV28ocH -- \
+            bun --no-env-file "$GITHUB_WORKSPACE/packages/db/scripts/verify-schema.mjs"
+
       - name: Deploy to Vercel
         uses: W3Dev/vercel-deploy@main
         with:
