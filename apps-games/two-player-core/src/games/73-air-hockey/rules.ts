@@ -131,12 +131,13 @@ export const outcome = (state: HockeyState): RoundOutcome | null =>
 
 export const view = (state: HockeyState, seat: Seat): HockeyView => {
   const own = fromWorld(seat, state.paddles[seat]);
+  const rival = fromWorld(seat, state.paddles[otherSeat(seat)]);
   return {
     you: seat,
     tick: state.tick,
     puck: moverFromWorld(seat, state.puck),
-    own: { ...own, held: state.paddles[seat].held },
-    rival: fromWorld(seat, state.paddles[otherSeat(seat)]),
+    own: { x: own.x, y: own.y, held: state.paddles[seat].held },
+    rival: { x: rival.x, y: rival.y },
     serve: state.serve,
     lastTouch: state.lastTouch,
     scorer: state.scorer,

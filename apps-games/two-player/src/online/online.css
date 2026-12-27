@@ -7,3 +7,5 @@
 .duo-online button:disabled {opacity:.65}
 .online-board {position:relative; flex:1; width:100%; min-height:0; overflow:hidden}
 .online-count {position:absolute;inset:0;display:grid;place-items:center;background:#14162baa;font-size:64px;color:var(--duo-butter)}
+.duo-online main {container-type:size}
+.online-board[data-game="air-hockey"] {width:min(100%,calc((100cqh - 48px) * 100 / 190));aspect-ratio:100/190;flex:0 0 auto}

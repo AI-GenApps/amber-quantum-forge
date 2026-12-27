@@ -22,7 +22,7 @@ export function Board({ match }: { match: Match }) {
       <strong data-testid="online-score">
         Red {state?.scores.p1 ?? 0} · Blue {state?.scores.p2 ?? 0}
       </strong>
-      <div ref={box} class="online-board" data-phase={state?.phase}>
+      <div ref={box} class="online-board" data-game={match.slug} data-phase={state?.phase}>
         {state && (
           <SeatZone seat="p1" disabled={state.phase !== "playing"}>
             <Seat

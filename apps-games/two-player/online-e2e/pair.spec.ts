@@ -117,3 +117,24 @@ test("reaction game reaches a shared live exchange", async ({ page, browser }) =
     await expect(p.locator('[data-phase="result"]')).toBeVisible({ timeout: 2000 });
   await guest.close();
 });
+test("both upright hockey seats accept drag and release", async ({ page, browser }) => {
+  const guest = await browser.newPage({ viewport: { width: 375, height: 740 } });
+  await pair(page, guest, "air-hockey");
+  for (const [p, seat] of [
+    [guest, "p2"],
+    [page, "p1"],
+  ] as const) {
+    const own = p.getByTestId("paddle-own-" + seat);
+    await expect(p.getByTestId("hockey-" + seat)).toHaveAttribute("data-phase", "playing", {
+      timeout: 9000,
+    });
+    const rect = await p.locator(".duo-zone").boundingBox();
+    if (!rect) throw new Error("Missing rink");
+    await p.mouse.move(rect.x + rect.width * 0.65, rect.y + rect.height * 0.8);
+    await p.mouse.down();
+    await expect(own).toHaveAttribute("data-held", "true");
+    await p.mouse.up();
+    await expect(own).toHaveAttribute("data-held", "false");
+  }
+  await guest.close();
+});

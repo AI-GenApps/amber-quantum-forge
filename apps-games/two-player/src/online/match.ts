@@ -9,11 +9,13 @@ import {
   views,
 } from "@repo/duo-protocol";
 import { createMatchRunner, type MatchRunner } from "@web-games/two-player-core";
+import type { HockeyView } from "@web-games/two-player-core/games/73-air-hockey";
 import type { GameModule } from "../catalog";
 import { game as grid } from "../games/33-tic-tac-toe";
 import { game as palm } from "../games/34-palm-slap";
 import { game as hockey } from "../games/73-air-hockey";
 import { makeGameRng, newMatchSeed } from "../loop";
+import { interpolate, PaddleStream } from "./motion";
 import { TapQueue } from "./timing";
 
 const modules: Record<Game, GameModule> = {
@@ -28,6 +30,19 @@ export class Match {
   state: Snapshot | null = null;
   private taps = new TapQueue();
   offset = 0;
+  private paddle = new PaddleStream();
+  private blend: { a: HockeyView; b: HockeyView; at: number } | null = null;
+  private drawGuest = (now: number) => {
+    const sample = this.paddle.sample(now);
+    if (sample) this.transmit(sample);
+    if (this.blend && this.state) {
+      const { a, b, at } = this.blend;
+      this.state = { ...this.state, view: interpolate(a, b, now - at) };
+      if (now - at >= 50) this.blend = null;
+      this.change();
+    }
+    this.raf = requestAnimationFrame(this.drawGuest);
+  };
   private revision = 0;
   private outgoing = 0;
   private incoming = 0;
@@ -70,6 +85,8 @@ export class Match {
     this.runner?.rematch();
   }
   start() {
+    if (this.slug === "air-hockey" && !this.runner)
+      this.raf = requestAnimationFrame(this.drawGuest);
     if (!this.runner) return;
     this.publish();
     this.previous = performance.now();
@@ -77,6 +94,7 @@ export class Match {
   }
   private animate = (now: number) => {
     if (!this.runner) return;
+    if (this.paddle.expired(now)) this.runner.submit("p2", { type: "release" });
     this.carry += Math.min(100, Math.max(0, now - this.previous));
     this.previous = now;
     while (this.carry >= 1000 / 60) {
@@ -98,6 +116,8 @@ export class Match {
       this.raf = requestAnimationFrame(this.animate);
   };
   stop() {
+    this.paddle.clear();
+    this.blend = null;
     cancelAnimationFrame(this.raf);
   }
   private project(seat: Seat): Snapshot {
@@ -158,9 +178,20 @@ export class Match {
       !accepts(this.slug, parsed.data)
     )
       return false;
+    if (!this.runner && this.slug === "air-hockey" && "type" in parsed.data) {
+      if (parsed.data.type === "move") {
+        this.paddle.hold(parsed.data);
+        return true;
+      }
+      this.paddle.clear();
+    }
+    return this.transmit(parsed.data);
+  };
+  private transmit(value: Input["action"]) {
+    if (this.state?.phase !== "playing") return false;
     const msg: Input = {
       type: "input",
-      action: parsed.data,
+      action: value,
       round: this.state.round,
       revision: this.state.revision,
       seq: ++this.outgoing,
@@ -171,7 +202,7 @@ export class Match {
     if (this.slug === "tic-tac-toe") this.pending = msg.seq;
     this.send(msg, "type" in msg.action && msg.action.type === "move");
     return true;
-  };
+  }
   receive(msg: Frame, motion: boolean) {
     if (msg.generation !== this.generation) return;
     if (msg.type === "ack" && !this.runner && msg.seq === this.pending) this.pending = 0;
@@ -180,6 +211,7 @@ export class Match {
       if (move !== motion) return;
       this.incoming = msg.seq;
       const ok = this.apply("p2", msg);
+      if (ok && this.slug === "air-hockey") this.paddle.received(performance.now(), move);
       if (!move) this.send({ type: "ack", ok, seq: msg.seq, generation: this.generation });
       if (!ok && this.slug === "tic-tac-toe") this.publish();
     }
@@ -188,7 +220,16 @@ export class Match {
       const view = views[this.slug].safeParse(msg.state.view);
       if (!view.success || view.data.you !== "p2" || this.state?.phase === "match-end") return;
       this.incoming = msg.seq;
-      this.state = { ...msg.state, view: view.data };
+      if (this.slug === "air-hockey") {
+        const a = views["air-hockey"].safeParse(this.state?.view);
+        const b = views["air-hockey"].parse(view.data);
+        this.blend =
+          a.success && this.state?.round === msg.state.round && msg.state.phase === "playing"
+            ? { a: a.data, b, at: performance.now() }
+            : null;
+        if (msg.state.phase !== "playing") this.paddle.clear();
+      }
+      this.state = { ...msg.state, view: this.blend?.a ?? view.data };
       this.change();
     }
   }
