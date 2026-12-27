@@ -24,6 +24,10 @@ export function PreGame({ slug, seed }: PreGameProps) {
   const [mode, setMode] = useState<MatchMode>("friend");
   const [level, setLevel] = useState<BotLevel>(2);
 
+  const poker = slug === "poker";
+  const [seats, setSeats] = useState(4);
+  const [tournament, setTournament] = useState(false);
+  const count = mode === "bot" && seats === 2 ? 4 : seats;
   if (!entry) {
     return (
       <Screen name="pregame" class="pregame">
@@ -45,11 +49,12 @@ export function PreGame({ slug, seed }: PreGameProps) {
       slug: entry.slug,
       mode,
       level: mode === "bot" ? level : null,
+      ...(poker ? { options: { seats: count, difficulty: level, tournament } } : {}),
       seed: seed ?? newMatchSeed(),
     });
 
   return (
-    <Screen name="pregame" class="pregame">
+    <Screen name="pregame" class={poker ? "pregame poker-setup" : "pregame"}>
       <div class="pregame__top">
         <button
           type="button"
@@ -64,6 +69,13 @@ export function PreGame({ slug, seed }: PreGameProps) {
         ) : null}
       </div>
       <header class="pregame__header">
+        {poker && (
+          <div aria-hidden="true" class="poker-fan">
+            <i>K♠</i>
+            <i>A♥</i>
+            <i>A♠</i>
+          </div>
+        )}
         <p class="pregame__kind">{archetype}</p>
         <h1 class="pregame__title" data-testid="pregame-title">
           {entry.name}
@@ -101,7 +113,7 @@ export function PreGame({ slug, seed }: PreGameProps) {
             aria-pressed={mode === "friend"}
             onClick={() => setMode("friend")}
           >
-            vs Friend
+            {poker ? "Two players" : "vs Friend"}
           </button>
           <button
             type="button"
@@ -111,11 +123,48 @@ export function PreGame({ slug, seed }: PreGameProps) {
             disabled={!entry.hasBot}
             onClick={() => setMode("bot")}
           >
-            vs Bot
+            {poker ? "Solo" : "vs Bot"}
           </button>
         </fieldset>
         {entry.hasBot ? null : <p class="pregame__note">This game has no bot yet.</p>}
-        {mode === "bot" ? (
+        {poker && (
+          <>
+            <fieldset class="segmented">
+              <legend>Table size</legend>
+              {(mode === "bot" ? [4, 5] : [2, 4, 5]).map((n) => (
+                <button
+                  type="button"
+                  class="segmented__option"
+                  key={n}
+                  aria-pressed={count === n}
+                  onClick={() => setSeats(n)}
+                >
+                  {n} seats
+                </button>
+              ))}
+            </fieldset>
+            <fieldset class="segmented">
+              <legend>Match</legend>
+              {[false, true].map((value) => (
+                <button
+                  type="button"
+                  class="segmented__option"
+                  key={String(value)}
+                  aria-pressed={tournament === value}
+                  onClick={() => setTournament(value)}
+                >
+                  {value ? "Elimination" : "5 hands"}
+                </button>
+              ))}
+            </fieldset>
+            {count > 2 && (
+              <p class="pregame__note">
+                {count - (mode === "bot" ? 1 : 2)} computer players · Difficulty
+              </p>
+            )}
+          </>
+        )}
+        {mode === "bot" || (poker && count > 2) ? (
           <fieldset class="segmented" data-testid="levels">
             <legend class="sr-only">Bot level</legend>
             {BOT_LEVELS.map((value) => (

@@ -103,3 +103,14 @@
 .settings__title { margin: 0; font-family: var(--wg-font-display); }
 .settings__list { background: var(--wg-color-surface); border: 1px solid var(--wg-color-border); border-radius: 14px; padding: 4px 0; }
 .settings__offline { margin: auto 0 0; color: var(--wg-color-text-muted); font-size: 0.85rem; text-align: center; }
+
+.catalog__item[data-game="poker"] .catalog__open {background:linear-gradient(115deg,#075247,#132535);border-color:#b79559}
+.catalog__item[data-game="poker"] .catalog__name:before {content:"♠  ";color:#ffda8b}
+.poker-setup {background:radial-gradient(ellipse at 50% 0%,#155247,transparent 45%),var(--duo-ink)}
+.poker-setup .pregame__title {font:italic 700 2rem Georgia,serif;color:#ffdf98}
+.poker-setup .pregame__header {margin-top:-40px;pointer-events:none}
+.poker-setup legend {padding:8px 0;color:var(--wg-color-text-muted)}
+.poker-fan {display:flex;justify-content:center;padding:8px 0}
+.poker-fan i {background:#fff6e2;color:#18223a;width:42px;height:53px;padding:4px;text-align:left;border-radius:6px;box-shadow:0 2px 6px #0006;font:700 18px Georgia,serif;transform:rotate(-18deg)}
+.poker-fan i:nth-child(2) {color:#b62041;transform:translateY(-8px);margin:0 -16px}
+.poker-fan i:last-child {transform:rotate(18deg)}

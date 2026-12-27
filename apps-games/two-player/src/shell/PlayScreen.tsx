@@ -10,6 +10,7 @@ import { ParticleLayer } from "../feel";
 import { PassDeviceOverlay, SeatRegion, SplitScreen } from "../layout";
 import { makeGameRng, useGameLoop } from "../loop";
 import { ExitTab } from "./ExitTab";
+import { MatchFailure } from "./MatchFailure";
 import type { PlayParams } from "./routes";
 import { ScoreBadge } from "./ScoreBadge";
 import { SeatOverlay } from "./SeatOverlay";
@@ -77,10 +78,10 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
         seed: params.seed,
         mode: params.mode,
         ...(params.level === null ? {} : { level: params.level }),
-        gameOptions: game.options ?? {},
+        gameOptions: params.options ?? game.options ?? {},
         makeRng: makeGameRng,
       }),
-    [game, params.slug, params.mode, params.level, params.seed],
+    [game, params.options, params.slug, params.mode, params.level, params.seed],
   );
   const [snap, setSnap] = useState(() => runner.state());
   const last = useRef(snap);
@@ -118,7 +119,10 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
           break;
         case "match-end":
           feel.emit(event.winner === "draw" ? "miss" : "win");
-          if (params.mode === "friend") {
+          if (
+            params.mode === "friend" &&
+            (!game.countResult || game.countResult(runner.view("p1")))
+          ) {
             services.scoreboard
               .update((tally) => recordMatch(tally, event.winner))
               .catch(() => undefined);
@@ -134,7 +138,7 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
     runner.begin();
     refresh();
     return off;
-  }, [runner, feel, services, params.mode, refresh]);
+  }, [runner, game, feel, services, params.mode, refresh]);
 
   // Backgrounding pauses the match; the player resumes it from the pause banner.
   useEffect(() => {
@@ -190,6 +194,14 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
   const SeatView = game.Seat;
   const TableView = game.Table;
 
+  const resume = () => {
+    runner.resume();
+    refresh();
+  };
+  const rematch = () => {
+    runner.rematch();
+    refresh();
+  };
   const region = (seat: Seat) => (
     <SeatRegion
       seat={seat}
@@ -199,15 +211,9 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
           seat={seat}
           match={match}
           isBot={runner.isBot(seat)}
-          onRematch={() => {
-            runner.rematch();
-            refresh();
-          }}
+          onRematch={rematch}
           onHome={leave}
-          onResume={() => {
-            runner.resume();
-            refresh();
-          }}
+          onResume={resume}
         />
       }
     >
@@ -228,20 +234,23 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
     </SeatRegion>
   );
 
-  if (failure !== null) {
+  if (failure !== null) return <MatchFailure failure={failure} leave={leave} />;
+  if (game.FullTable && views)
     return (
-      <section class="duo-loading" data-screen="play" data-testid="play-status">
-        <p>Something went wrong with this game.</p>
-        <p class="duo-loading__detail" data-testid="play-error">
-          {failure}
-        </p>
-        <button type="button" class="duo-button" onClick={leave}>
-          Back
-        </button>
+      <section class="duo-match" data-screen="play" data-testid="match" data-phase={match.phase}>
+        <game.FullTable
+          views={views}
+          submit={submitters}
+          feel={feel}
+          phase={match.phase}
+          paused={match.paused}
+          onResume={resume}
+          onRematch={rematch}
+          onHome={leave}
+          exit={<ExitTab hint={hint} onExit={leave} onEarlyRelease={() => setHint(true)} />}
+        />
       </section>
     );
-  }
-
   return (
     <section
       class={`duo-match${reduced ? " duo-reduced" : ""}`}

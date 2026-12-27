@@ -1,0 +1,49 @@
+@import "./felt.css";
+@import "./cards.css";
+.mh {
+ --gold:#ffda8b;
+ box-sizing:border-box;
+ max-width:540px;
+ height:100%;
+ margin:auto;
+ padding:max(6px,var(--duo-inset-top),var(--duo-inset-bottom)) 12px;
+ display:grid;
+ grid-template-rows:52px 1fr clamp(125px,22dvh,184px);
+ background:radial-gradient(ellipse at 50% 40%,#314469,#10152b 72%);
+ font:600 14px var(--wg-font-body);
+ color:#fff9ed;
+ font-variant-numeric:tabular-nums;
+ overflow:auto;
+ touch-action:pan-y;
+}
+.mh-turn {transform:rotate(180deg)}
+.mh header,.mh-private,.mh-buttons,.mh-range {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:8px;
+}
+.mh header>div {font:italic 700 clamp(17px,5.2vw,24px) Georgia,serif}
+.mh small {display:block;font:700 11px/1.5 var(--wg-font-body);letter-spacing:.11em;text-transform:uppercase;color:var(--gold)}
+.mh header small {margin-top:3px}
+.mh-dock,.mh-results,.mh-pass,.mh-wait {display:flex;flex-direction:column;justify-content:center;text-align:center;gap:8px}
+.mh-dock {z-index:2;align-self:center;border-radius:20px;background:#12182d;padding:8px;box-shadow:0 6px 18px #0004}
+.mh-private {justify-content:center;text-align:left;gap:22px}
+.mh-dock button {font:inherit;color:inherit;background:linear-gradient(#343f62,#252d4a);min-height:44px;border:1px solid #49577b;box-shadow:0 3px 0 #090e21;border-radius:13px;flex:1;cursor:pointer}
+.mh-dock button:active {transform:translateY(2px)}
+.mh-dock button:last-child {color:#30220e;background:linear-gradient(#ffe69e,#f9bc51);border-color:#ffe495;flex:1.2}
+.mh-buttons button:first-child {color:#ffa798}
+.mh-buttons button:only-child {color:#30220e}
+.mh-dock .mh-peek {flex:none;display:flex;background:none;border:none;box-shadow:none;padding:0;touch-action:none}
+.mh-range input {accent-color:var(--gold);width:65%;height:34px}
+.mh-range button {min-height:36px}
+.mh-wait b {letter-spacing:.5em;color:#ffffff70}
+.mh-results {gap:3px;font-size:13px}
+.mh-results .mh-buttons {margin-top:5px}
+.mh:has(.mh-range) .mh-private {display:none}
+@media(max-height:650px){
+ .mh {grid-template-rows:46px 1fr 114px}
+ .mh-dock {padding:4px;gap:4px}
+ .mh-dock .mh-peek {font-size:10px}
+}
+

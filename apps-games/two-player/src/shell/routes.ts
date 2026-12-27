@@ -6,6 +6,7 @@ export interface PlayParams {
   level: BotLevel | null;
   /** Match seed; a new one per match. */
   seed: number;
+  options?: Readonly<Record<string, unknown>>;
 }
 
 export type Routes = {

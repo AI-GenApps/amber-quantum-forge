@@ -1,0 +1,26 @@
+.mh-row .mh-card {animation:mh-flip .38s backwards}
+.mh-row .mh-card:nth-child(2) {animation-delay:.09s}
+.mh-row .mh-card:nth-child(3) {animation-delay:.18s}
+.mh-mini .mh-back {animation:mh-deal .36s ease-out backwards}
+.spot-1 .mh-mini {--delay:.05s}
+.spot-2 .mh-mini {--delay:.1s}
+.spot-3 .mh-mini {--delay:.15s}
+.spot-4 .mh-mini {--delay:.2s}
+.mh-mini .mh-back:first-child {animation-delay:var(--delay,0s)}
+.mh-mini .mh-back:last-child {animation-delay:calc(.24s + var(--delay,0s))}
+.out .mh-mini {animation:mh-fold .32s forwards}
+.toss {animation:mh-pay .42s ease-in reverse both}
+.payout {animation:mh-pay .75s ease-out both}
+.mh-wait b {animation:mh-pulse .65s infinite alternate}
+.mh-results,.mh-private {animation:mh-rise .22s ease-out}
+@keyframes mh-rise {from{opacity:0;transform:translateY(6px)}}
+@keyframes mh-pulse {to{color:#ffdc91}}
+@keyframes mh-fold {to{opacity:0;transform:translateY(-15px) rotate(25deg)}}
+@keyframes mh-flip {from{opacity:0;transform:perspective(220px) rotateY(100deg) translateY(-12px)}}
+@keyframes mh-deal {from{opacity:0;transform:translate(calc(-1 * var(--x)),calc(-1 * var(--y))) rotate(-100deg)}}
+@keyframes mh-pay {
+ from {transform:translate(calc(-1 * var(--x)),calc(-1 * var(--y)))}
+ 85% {opacity:1}
+ to {transform:translate(0);opacity:0}
+}
+
