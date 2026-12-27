@@ -52,6 +52,10 @@ Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Game
 - [ ] 31 — Cloudflare game deployments
 - [ ] 33 — Shared match service and realtime relay (core package, Ludo + Chess adapters, relay.zyberstudio.com, admin insights) — all nine milestones built as stacked PRs, awaiting merge, owner provisioning (VPS, DNS, secrets, migrations) and device QA; see the epic STATUS
 
+## Two-player online play
+
+- [ ] 34 — [Two phones with Cloudflare and WebRTC](epics/34-two-player-webrtc/STATUS.md) — QR pairing, three pilot games and staged rollout
+
 ## How to read this file
 
 Each epic maps to `tasks/epics/XX-<epic-name>/STATUS.md` which tracks individual tasks.
