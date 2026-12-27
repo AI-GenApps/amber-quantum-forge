@@ -22,6 +22,16 @@ export function Controls({
     };
   }, []);
   if (!o || !p) return null;
+  const potAfterCall = v.players.reduce((pot, player) => pot + player.paid, o.call);
+  const preset = (fraction: number) =>
+    Math.min(o.max, Math.max(o.min, v.price + Math.round(potAfterCall * fraction)));
+  const half = preset(0.5);
+  const pot = preset(1);
+  const presets: [number, string][] = [];
+  if (o.min < o.max) presets.push([o.min, "Min"]);
+  if (half > o.min && half < o.max) presets.push([half, "½ pot"]);
+  if (pot > half && pot < o.max) presets.push([pot, "Pot"]);
+  presets.push([o.max, "All in"]);
   const act = (a: Action) => {
     if (submit(a)) {
       setPeek(false);
@@ -67,6 +77,20 @@ export function Controls({
       </div>
       {amount > 0 ? (
         <>
+          <div class="mh-presets">
+            {presets.map(([value, label]) => {
+              return (
+                <button
+                  type="button"
+                  key={value}
+                  aria-pressed={amount === value}
+                  onClick={() => raise(value)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
           <div class="mh-range">
             <input
               aria-label="Bet amount"
@@ -76,9 +100,7 @@ export function Controls({
               value={amount}
               onInput={(e) => raise(Number(e.currentTarget.value))}
             />
-            <button type="button" onClick={() => raise(o.max)}>
-              All in
-            </button>
+            <output>{p.chips + p.bet - amount} left</output>
           </div>
           <div class="mh-buttons">
             <button type="button" onClick={() => raise(0)}>

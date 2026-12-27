@@ -51,7 +51,11 @@ function Poker({
   const seat = v.turn === 1 ? "p2" : "p1";
   const human = v.turn === 0 || (!v.solo && v.turn === 1);
   const [holder, setHolder] = useState(-1);
-  const flip = !v.solo && v.turn === 1;
+  const [lastHuman, setLastHuman] = useState(0);
+  const flip = !v.solo && (human ? v.turn : lastHuman) === 1;
+  useEffect(() => {
+    if (human) setLastHuman(v.turn);
+  }, [human, v.turn]);
   const next = v.players[v.turn];
   useEffect(() => {
     if (paused || v.settled) setHolder(-1);

@@ -2,6 +2,7 @@ import { type ScreenEntry, useCurrentScreen } from "@web-games/kit";
 import { useEffect } from "preact/hooks";
 import { Dock } from "./shell/Dock";
 import { FavouritesScreen } from "./shell/FavouritesScreen";
+import { bindMatchFullscreen } from "./shell/fullscreen";
 import { Home } from "./shell/Home";
 import { PlayScreen } from "./shell/PlayScreen";
 import { PreGame } from "./shell/PreGame";
@@ -34,6 +35,7 @@ function Routes({ screen }: { screen: ScreenEntry<AppRoutes> }) {
 
 /** The app root: provides the services, follows the router and routes the hardware back button. */
 export function App({ services }: { services: AppServices }) {
+  useEffect(() => bindMatchFullscreen(services.router), [services.router]);
   const settings = useStore(services.settings);
   useEffect(() => services.lifecycle.onBack(() => services.router.handleBack()), [services]);
   const reduced = effectiveReducedMotion(services, settings);

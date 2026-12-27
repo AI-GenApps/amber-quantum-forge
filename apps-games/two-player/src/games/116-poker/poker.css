@@ -36,13 +36,19 @@
 .mh-buttons button:only-child {color:#30220e}
 .mh-dock .mh-peek {flex:none;display:flex;background:none;border:none;box-shadow:none;padding:0;touch-action:none}
 .mh-range input {accent-color:var(--gold);width:65%;height:34px}
-.mh-range button {min-height:36px}
+.mh-presets {display:flex;gap:6px}
+.mh-dock .mh-presets button {min-height:38px;flex:1;background:#202b47;color:#ffe1a3;font-size:13px}
+.mh-dock .mh-presets button[aria-pressed=true] {border-color:var(--gold);background:#493c31}
+.mh-range output {color:var(--gold);white-space:nowrap;font-size:13px}
+.mh:has(.mh-range) {grid-template-rows:52px 1fr max(160px,22dvh)}
+.mh:has(.mh-range) .mh-dock {gap:4px}
 .mh-wait b {letter-spacing:.5em;color:#ffffff70}
 .mh-results {gap:3px;font-size:13px}
 .mh-results .mh-buttons {margin-top:5px}
 .mh:has(.mh-range) .mh-private {display:none}
 @media(max-height:650px){
  .mh {grid-template-rows:46px 1fr 114px}
+ .mh:has(.mh-range) {grid-template-rows:46px 1fr 140px}
  .mh-dock {padding:4px;gap:4px}
  .mh-dock .mh-peek {font-size:10px}
 }
