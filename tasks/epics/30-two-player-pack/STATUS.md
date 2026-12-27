@@ -29,6 +29,7 @@ Build 103 original two-player games in one portrait, offline web app with same-d
 | B08 | Arena physics, simple | 11 | done (evidence in `.agents/resources/2026-12-14/two-player-pack/b08/`) |
 | B09 | Arena physics, medium | 11 | done (evidence in `.agents/resources/2026-12-14/two-player-pack/b09/`) |
 | B10 | Hard physics | 11 | done (evidence in `.agents/resources/2026-12-14/two-player-pack/b10/`) |
+| B11 | Midnight Hold’em | 1 | built, device QA pending |
 
 Per-game status lives in [`.agents/games/two-player-pack/status.md`](../../../.agents/games/two-player-pack/status.md).
 

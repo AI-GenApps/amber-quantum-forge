@@ -40,6 +40,8 @@ export interface TableProps<V = unknown> {
 
 /** A game as the shell sees it: the pure core plus its Preact view. */
 export interface GameModule<S = unknown, A = unknown, V = unknown> {
+  readonly FullTable?: ComponentType<FullTableProps<V, A>>;
+  readonly countResult?: (view: V) => boolean;
   readonly core: GameCore<S, A, V>;
   /** Draws one seat's region upright; the shell turns seat 2's copy half a turn. */
   readonly Seat: ComponentType<SeatProps<V, A>>;
@@ -54,3 +56,15 @@ export interface GameModule<S = unknown, A = unknown, V = unknown> {
  */
 export const defineGame = <S, A, V>(module: GameModule<S, A, V>): GameModule =>
   module as unknown as GameModule;
+
+export interface FullTableProps<V, A> {
+  views: PerSeat<V>;
+  submit: PerSeat<(action: A) => boolean>;
+  feel: Feel;
+  paused: boolean;
+  phase: MatchPhase;
+  onResume(): void;
+  onRematch(): void;
+  onHome(): void;
+  exit: import("preact").ComponentChildren;
+}
