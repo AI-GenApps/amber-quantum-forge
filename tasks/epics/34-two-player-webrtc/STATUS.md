@@ -1,10 +1,10 @@
 # Epic 34 — Two phones with WebRTC
 
-[Architecture and pairing contract](README.md) • Planned, no infrastructure provisioned by this plan
+[Architecture and pairing contract](README.md) • In progress, production disabled
 
 | Task | Depends on | Status |
 | --- | --- | --- |
-| [01 Define the online boundary and test harness](01-contracts.md) | — | [ ] pending |
+| [01 Define the online boundary and test harness](01-contracts.md) | — | [x] completed |
 | [02 Build the room Worker and signaling service](02-rooms.md) | 01 | [ ] pending |
 | [03 Connect peers through managed STUN and TURN](03-ice.md) | 02 | [ ] pending |
 | [04 Deliver QR pairing and the shared lobby](04-lobby.md) | 03 | [ ] pending |

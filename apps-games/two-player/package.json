@@ -25,7 +25,8 @@
     "@web-games/chess-core": "workspace:*",
     "@web-games/kit": "workspace:*",
     "@web-games/two-player-core": "workspace:*",
-    "preact": "11.0.1"
+    "preact": "11.0.1",
+    "@repo/duo-protocol": "workspace:*"
   },
   "devDependencies": {
     "@capacitor/cli": "8.5.3",

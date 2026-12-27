@@ -22,7 +22,7 @@ describe("two-player app config", () => {
     expect(html).toContain("needs JavaScript");
   });
 
-  it("declares every dependency later steps need, exact-pinned, and nothing online", () => {
+  it("declares every dependency later steps need, exact-pinned, with workspace dependencies", () => {
     const pkg = JSON.parse(read("package.json")) as {
       dependencies: Record<string, string>;
       devDependencies: Record<string, string>;
@@ -38,6 +38,7 @@ describe("two-player app config", () => {
       "@capacitor/screen-orientation",
       "@capacitor/share",
       "@capacitor/status-bar",
+      "@repo/duo-protocol",
       "@web-games/chess-core",
       "@web-games/kit",
       "@web-games/two-player-core",
@@ -46,7 +47,8 @@ describe("two-player app config", () => {
     expect(pkg.devDependencies["@playwright/test"]).toBe("1.66.0");
     for (const ranges of [pkg.dependencies, pkg.devDependencies]) {
       for (const [name, range] of Object.entries(ranges)) {
-        if (!name.startsWith("@web-games/")) expect(range).toMatch(/^\d+\.\d+\.\d+$/);
+        if (name === "@repo/duo-protocol") expect(range).toBe("workspace:*");
+        else if (!name.startsWith("@web-games/")) expect(range).toMatch(/^\d+\.\d+\.\d+$/);
       }
     }
     expect(pkg.scripts.dev).toBe("vite");

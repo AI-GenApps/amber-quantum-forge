@@ -1,0 +1,114 @@
+import { z } from "zod";
+export const version = "duo-1.0";
+export const pilots = ["tic-tac-toe", "palm-slap", "air-hockey"] as const;
+export const game = z.enum(pilots);
+export type Game = z.infer<typeof game>;
+export const token = z.string().regex(/^[a-f0-9]{64}$/);
+export const seat = z.enum(["p1", "p2"]);
+export type Seat = z.infer<typeof seat>;
+export const count = z.int().nonnegative();
+export const errors = [
+  "invalid",
+  "forbidden",
+  "closed",
+  "expired",
+  "claimed",
+  "incompatible",
+  "limited",
+  "unavailable",
+] as const;
+export type Problem = (typeof errors)[number];
+export const create = z.strictObject({ version: z.literal(version), game });
+export const join = z.strictObject({ version: z.literal(version), invite: token });
+export const session = z.strictObject({
+  room: token,
+  secret: token,
+  seat,
+  game,
+  invite: token.optional(),
+  games: z.array(game).max(3),
+  expires: count,
+});
+export type Session = z.infer<typeof session>;
+export const ticket = z.strictObject({ ticket: token });
+export const signal = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("auth"), ticket: token }),
+  z.strictObject({
+    type: z.enum(["offer", "answer"]),
+    epoch: count,
+    sdp: z.string().min(1).max(65536),
+  }),
+  z.strictObject({
+    type: z.literal("candidate"),
+    epoch: count,
+    candidate: z.string().max(4096),
+    sdpMid: z.string().max(64).nullable(),
+    sdpMLineIndex: count.nullable(),
+  }),
+  z.strictObject({ type: z.enum(["restart", "paired", "left"]) }),
+]);
+export type Signal = z.infer<typeof signal>;
+export const action = z.union([
+  z.strictObject({ cell: count.max(8) }),
+  z.strictObject({ type: z.enum(["tap", "release"]) }),
+  z.strictObject({
+    type: z.literal("move"),
+    x: z.number().min(-500).max(500),
+    y: z.number().min(-500).max(500),
+  }),
+]);
+export type Action = z.infer<typeof action>;
+export function accepts(slug: Game, input: Action) {
+  if ("cell" in input) return slug === "tic-tac-toe";
+  return input.type === "tap" ? slug === "palm-slap" : slug === "air-hockey";
+}
+export const scores = z.strictObject({ p1: count, p2: count });
+export const winner = z.enum(["p1", "p2", "draw"]).nullable();
+export const snapshot = z.strictObject({
+  phase: z.enum(["setup", "countdown", "playing", "round-end", "match-end"]),
+  round: count,
+  tick: count,
+  revision: count,
+  scores,
+  countdown: count,
+  winner,
+  view: z.unknown(),
+});
+export type Snapshot = z.infer<typeof snapshot>;
+const base = { generation: count };
+export const frame = z.discriminatedUnion("type", [
+  z.strictObject({
+    ...base,
+    type: z.literal("hello"),
+    version: z.literal(version),
+    games: z.array(game).min(1).max(3),
+  }),
+  z.strictObject({ ...base, type: z.literal("select"), game }),
+  z.strictObject({ ...base, type: z.enum(["ready", "pause", "leave", "resume", "ackStart"]) }),
+  z.strictObject({ ...base, type: z.literal("start"), at: z.number() }),
+  z.strictObject({ ...base, type: z.enum(["ping", "pong"]), at: z.number(), remote: z.number() }),
+  z.strictObject({
+    ...base,
+    type: z.literal("input"),
+    seq: count,
+    round: count,
+    revision: count,
+    at: z.number(),
+    action,
+  }),
+  z.strictObject({ ...base, type: z.literal("ack"), seq: count, ok: z.boolean() }),
+  z.strictObject({ ...base, type: z.literal("state"), seq: count, state: snapshot }),
+]);
+export type Frame = z.infer<typeof frame>;
+export type Send = (message: Frame, motion?: boolean) => void;
+export type Clock = () => number;
+export type RoomClient = (path: string, body: unknown, secret?: string) => Promise<unknown>;
+export function decode<T>(schema: z.ZodType<T>, raw: unknown, max = 16384): T | null {
+  if (typeof raw !== "string" || raw.length > max) return null;
+  try {
+    return schema.safeParse(JSON.parse(raw)).data ?? null;
+  } catch (error) {
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
