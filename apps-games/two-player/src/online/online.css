@@ -1,0 +1,7 @@
+.duo-online { height:100%; display:flex; flex-direction:column; background:var(--duo-ink); color:var(--duo-paper); padding:var(--duo-inset-top) 0 var(--duo-inset-bottom); box-sizing:border-box; }
+.duo-online header {display:flex; align-items:center; justify-content:space-between; padding-right:20px; }
+.duo-online main {flex:1; min-height:0; overflow:auto; display:flex; flex-direction:column; align-items:center; justify-content:safe center; text-align:center; gap:16px; }
+.duo-online h1,.duo-online p {margin:0; max-width:min(86%,360px);line-height:1.45}
+.duo-online img {width:min(72vw,40vh,320px);border-radius:16px}
+.duo-online input {width:min(78%,340px);font-size:16px;padding:10px;border-radius:8px;user-select:text}
+.duo-online button:disabled {opacity:.65}

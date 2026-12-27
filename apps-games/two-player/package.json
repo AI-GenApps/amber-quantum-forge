@@ -22,16 +22,18 @@
     "@capacitor/screen-orientation": "8.0.2",
     "@capacitor/share": "8.0.3",
     "@capacitor/status-bar": "8.0.4",
+    "@repo/duo-protocol": "workspace:*",
     "@web-games/chess-core": "workspace:*",
     "@web-games/kit": "workspace:*",
     "@web-games/two-player-core": "workspace:*",
     "preact": "11.0.1",
-    "@repo/duo-protocol": "workspace:*"
+    "qrcode": "1.5.4"
   },
   "devDependencies": {
     "@capacitor/cli": "8.5.3",
     "@playwright/test": "1.66.0",
     "@types/node": "20.19.43",
+    "@types/qrcode": "1.5.6",
     "happy-dom": "21.0.1",
     "typescript": "5.9.3",
     "vite": "8.3.4",

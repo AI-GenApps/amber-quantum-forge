@@ -22,6 +22,8 @@
     "test",
     "scripts",
     "e2e",
+    "online-e2e",
+    "online.config.ts",
     "playwright.config.ts",
     "vite.config.ts",
     "vitest.config.ts",

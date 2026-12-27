@@ -14,6 +14,11 @@ import { installSfx } from "./feel";
 import { bootServices } from "./shell/boot";
 import { installTheme, PALETTE } from "./theme";
 
+const invite =
+  import.meta.env.VITE_DUO_GAMES && location.hash.startsWith("#join=")
+    ? location.hash.slice(6)
+    : null;
+if (invite) history.replaceState(null, "", location.pathname);
 injectKitStyles();
 installTheme();
 
@@ -40,5 +45,6 @@ if (root) {
     sandbox,
     systemReducedMotion: () => systemPrefersReducedMotion(),
   });
+  if (invite) services.router.push("online", { invite });
   render(<App services={services} />, root);
 }

@@ -8,6 +8,7 @@ import {
 import { useState } from "preact/hooks";
 import { ARCHETYPES, findGame } from "../catalog";
 import { newMatchSeed } from "../loop";
+import { enabled } from "../online/flags";
 import { useServices } from "./services";
 
 export interface PreGameProps {
@@ -176,6 +177,15 @@ export function PreGame({ slug, seed }: PreGameProps) {
       >
         Start
       </button>
+      {enabled(slug) && typeof RTCPeerConnection !== "undefined" && (
+        <button
+          type="button"
+          class="duo-button"
+          onClick={() => services.router.push("online", { slug })}
+        >
+          Play on two phones
+        </button>
+      )}
     </Screen>
   );
 }

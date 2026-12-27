@@ -1,4 +1,5 @@
 import { useCurrentScreen } from "@web-games/kit";
+import { lazy, Suspense } from "preact/compat";
 import { useEffect } from "preact/hooks";
 import { Home } from "./shell/Home";
 import { PlayScreen } from "./shell/PlayScreen";
@@ -10,9 +11,16 @@ import "./styles/base.css";
 import "./styles/shell.css";
 import "./styles/layout.css";
 
+const Online = lazy(() => import("./online/Online").then(({ Online }) => ({ default: Online })));
 function Routes({ services }: { services: AppServices }) {
   const screen = useCurrentScreen(services.router);
   switch (screen.name) {
+    case "online":
+      return (
+        <Suspense fallback={<div class="duo-loading">Opening room…</div>}>
+          <Online {...screen.params} />
+        </Suspense>
+      );
     case "home":
       return <Home />;
     case "card":

@@ -43,6 +43,7 @@ describe("two-player app config", () => {
       "@web-games/kit",
       "@web-games/two-player-core",
       "preact",
+      "qrcode",
     ]);
     expect(pkg.devDependencies["@playwright/test"]).toBe("1.66.0");
     for (const ranges of [pkg.dependencies, pkg.devDependencies]) {
