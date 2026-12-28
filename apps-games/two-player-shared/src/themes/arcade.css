@@ -105,3 +105,16 @@
 [data-duo-theme] [data-arena=ice-waddle] .iw-shore {fill:url(#arena-field)}
 [data-duo-theme] [data-arena=ice-waddle] .iw-lip {fill:url(#arena-rail)}
 [data-duo-theme] [data-arena=ice-waddle] .iw-ice {fill:url(#arena-sky)}
+[data-duo-theme=pop] [data-arena] {--print:radial-gradient(circle,#fff3 1.5px,transparent 2px) 0 0/14px 14px}
+[data-duo-theme=rush] [data-arena] {--print:repeating-linear-gradient(115deg,transparent 0 24px,#fff2 24px 28px,transparent 28px 30px,#fff2 30px 31px)}
+[data-duo-theme=club] [data-arena] {--print:repeating-linear-gradient(45deg,transparent 0 16px,#edce921c 16px 17px),repeating-linear-gradient(-45deg,transparent 0 16px,#edce921c 16px 17px)}
+[data-duo-theme=puff] [data-arena] {--print:radial-gradient(circle at 42% 33%,#fff3,transparent 45%,#43146314 58%,transparent 60%) 0 0/44px 44px}
+[data-duo-theme=byte] [data-arena] {--print:conic-gradient(from 90deg at 20% 20%,#fff2 90deg,transparent 0) 0 0/24px 24px}
+[data-duo-theme] [data-arena=shape-snap] .snap-card {--material:paint;background:var(--print),var(--duo-ink-raised)}
+[data-duo-theme] [data-arena=shape-snap] .snap-item {--material:paint;background:var(--print),var(--duo-paper)}
+[data-duo-theme] [data-arena=tri-match] .tm-table {--material:paint;background:var(--print),var(--field)}
+[data-duo-theme] [data-arena=common-symbol] .cs-card {--material:paint;background:var(--print),var(--duo-paper)}
+[data-duo-theme] [data-arena=track-racers] path[fill='#0F2F38'] {fill:url(#arena-field)}
+[data-duo-theme] [data-arena=track-racers] path[fill='#1E5560'] {fill:url(#arena-sky)}
+[data-duo-theme] [data-arena=track-racers] .racer__track {fill:url(#arena-rail)}
+[data-duo-theme] [data-arena=knife-toss] rect[fill='#0F3B44'] {fill:url(#arena-field)}

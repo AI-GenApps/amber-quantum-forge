@@ -137,12 +137,16 @@ async function capture(theme) {
         if (targets.find((row) => row[1] === slug)[11] >= "05") {
           const surface = await page.locator("[data-arena]").evaluate((root) =>
             Array.from(
-              root.querySelectorAll("svg :is(rect,path,circle,ellipse,polygon), [data-material]"),
+              root.querySelectorAll(
+                "svg :is(rect,path,circle,ellipse,polygon), :is(div,section,button)",
+              ),
             ).some((el) => {
               const style = getComputedStyle(el);
               const box = el.getBoundingClientRect();
               return (
-                (style.fill.includes("#arena-") || style.backgroundImage.includes("gradient")) &&
+                (style.fill.includes("#arena-") ||
+                  (style.getPropertyValue("--material") === "paint" &&
+                    style.backgroundImage.includes("gradient"))) &&
                 el.checkVisibility() &&
                 box.width * box.height > 1000 &&
                 box.right > 0 &&
