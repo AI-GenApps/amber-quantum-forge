@@ -9,6 +9,7 @@ import {
 } from "@web-games/kit";
 import { CATALOG } from "@web-games/two-player-shared/catalog";
 import { render } from "preact";
+import { lazy, Suspense } from "preact/compat";
 import { App } from "../two-player-shared/src/app";
 import { installSfx } from "../two-player-shared/src/feel";
 import { bootServices } from "../two-player-shared/src/shell/boot";
@@ -52,6 +53,32 @@ if (root) {
     sandbox,
     systemReducedMotion: () => systemPrefersReducedMotion(),
   });
+  if (import.meta.env.VITE_DUO_GAMES) {
+    let sync: import("./account/sync").Sync | undefined;
+    try {
+      if (document.cookie.includes("__Host-duo-member=1")) {
+        const { restore } = await import("./account/sync");
+        sync = await restore(services);
+      }
+    } catch {
+      console.warn("Player account unavailable");
+    }
+    if (typeof BroadcastChannel !== "undefined") {
+      const channel = new BroadcastChannel("duo-account");
+      channel.onmessage = () => location.reload();
+      window.addEventListener("pagehide", (e) => {
+        if (!e.persisted) channel.close();
+      });
+    }
+    const PlayerSettings = lazy(() =>
+      import("./account/Settings").then((m) => ({ default: m.PlayerSettings })),
+    );
+    services.SettingsExtras = () => (
+      <Suspense fallback={<p>Loading profile…</p>}>
+        <PlayerSettings sync={sync} />
+      </Suspense>
+    );
+  }
   if (import.meta.env.MODE === "staging" && import.meta.env.VITE_DUO_THEMES === "true") {
     const { install } = await import("../two-player-shared/src/themes/provider");
     await install(services, lifecycle);

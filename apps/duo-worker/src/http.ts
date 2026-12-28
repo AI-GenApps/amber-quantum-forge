@@ -1,5 +1,8 @@
 import { type Problem, pairGames } from "@repo/duo-protocol";
+import type { PlayerAccount } from "./account";
 export interface Env {
+  PLAYERS?: DurableObjectNamespace<PlayerAccount>;
+  IDENTITY_ORIGIN?: string;
   ROOMS: DurableObjectNamespace;
   PARTIES?: DurableObjectNamespace;
   PARTY_MAX?: number;

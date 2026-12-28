@@ -19,6 +19,9 @@ export interface LobbyPlace {
 }
 
 export interface AppServices {
+  played?: (slug: string) => void;
+  savePlayer?: (value: import("@repo/duo-protocol").Profile, revision: number) => Promise<boolean>;
+  playerRevision?: () => number;
   Appearance?: import("preact").ComponentType;
   SettingsExtras?: import("preact").ComponentType;
   ResultAction?: import("preact").ComponentType<{ slug: string }>;

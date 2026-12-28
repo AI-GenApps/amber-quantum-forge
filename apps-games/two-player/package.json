@@ -35,6 +35,7 @@
     "@capacitor/share": "8.0.3",
     "@capacitor/status-bar": "8.0.4",
     "@repo/duo-protocol": "workspace:*",
+    "@simplewebauthn/browser": "13.3.0",
     "@web-games/kit": "workspace:*",
     "@web-games/two-player-core": "workspace:*",
     "jsqr": "1.4.0",

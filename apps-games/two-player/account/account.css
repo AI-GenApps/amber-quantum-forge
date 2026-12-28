@@ -1,0 +1,8 @@
+.settings .player-account{display:grid;gap:12px;padding:16px;text-align:left;font-family:var(--wg-font-body);overflow-wrap:anywhere}
+.player-account h2,.player-account p{margin:0}
+.player-account h2,.player-account summary{font-family:var(--wg-font-display)}
+.player-account p{font-size:.95rem;line-height:1.45}
+.player-account a{color:inherit}
+.player-account>div{display:flex;flex-wrap:wrap;gap:8px}
+.player-account summary{cursor:pointer;padding:10px 0}
+.player-account .duo-link{display:block;text-align:left}

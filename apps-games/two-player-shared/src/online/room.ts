@@ -10,7 +10,12 @@ import {
 
 const profileKey = "duo.phone.profile";
 const resumeKey = "duo.phone.guest";
+let accountProfile: Profile | undefined;
+export function setAccountProfile(value: Profile) {
+  accountProfile = value;
+}
 export function loadProfile(): Profile {
+  if (accountProfile) return accountProfile;
   try {
     const saved = profile.safeParse(JSON.parse(localStorage.getItem(profileKey) ?? "null"));
     if (saved.success) return saved.data;

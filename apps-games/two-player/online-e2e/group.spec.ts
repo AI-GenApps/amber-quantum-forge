@@ -30,7 +30,7 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   const late = await browser.newPage();
   const link = await create(host);
   await enter(host, guest, link);
-  await expect(host.getByText("24 games for 2")).toBeVisible();
+  await expect(host.getByText("104 games for 2")).toBeVisible();
   await tile(guest, "tic-tac-toe").click();
   await button(host, "Play this").click();
   for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
@@ -68,14 +68,17 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   host.once("dialog", (d) => d.accept());
   await host.locator('[data-seat="3"] button').click();
   await expect(late.getByRole("alert")).toBeVisible();
-  await expect(host.getByText("24 games for 2")).toBeVisible();
+  await expect(host.getByText("104 games for 2")).toBeVisible();
   await expect(host.getByLabel("Invitation link")).toHaveCount(0);
   await button(host, "New code").click();
   await expect(host.getByLabel("Invitation link")).not.toHaveValue(link);
   await guest.close();
   await late.close();
 });
-test("all nine pair adapters can start inside a shared room", async ({ page: host, browser }) => {
+test("the original nine pair adapters can start inside a shared room", async ({
+  page: host,
+  browser,
+}) => {
   const guest = await browser.newPage();
   await enter(host, guest, await create(host));
   for (const slug of pilots) {
@@ -87,7 +90,7 @@ test("all nine pair adapters can start inside a shared room", async ({ page: hos
       });
     await button(host, "Pause").click();
     await button(host, "Leave match").click();
-    await expect(guest.getByText("24 games for 2")).toBeVisible();
+    await expect(guest.getByText("104 games for 2")).toBeVisible();
   }
   await guest.close();
 });

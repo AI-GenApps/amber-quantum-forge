@@ -22,11 +22,15 @@ it("keeps production aligned with all 104 multiplayer games and the 2–5 player
   for (const target of [env.production, env.staging]) {
     expect(target.vars.PARTY_GAME).toBe("snakes-ladders");
     expect(target.vars.PARTY_MAX).toBe(5);
-    expect(target.migrations.at(-1)).toEqual({ tag: "v2-party", new_sqlite_classes: ["Party"] });
+    expect(target.migrations.at(-1)).toEqual({
+      tag: "v3-players",
+      new_sqlite_classes: ["PlayerAccount"],
+    });
+    expect(target.migrations.at(-2)).toEqual({ tag: "v2-party", new_sqlite_classes: ["Party"] });
   }
   expect(
     env.production.durable_objects.bindings.map((item: { name: string }) => item.name),
-  ).toEqual(["ROOMS", "PARTIES"]);
+  ).toEqual(["ROOMS", "PARTIES", "PLAYERS"]);
   const production = read("package.json").scripts["build:production"];
   expect(production).toContain("env.production.vars.GAMES");
   expect(production).toContain("VITE_DUO_PARTY=true");

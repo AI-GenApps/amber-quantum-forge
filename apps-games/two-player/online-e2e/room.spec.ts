@@ -25,10 +25,10 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
   await guest.getByText("Join room", { exact: true }).click();
   await guest.getByText("Join", { exact: true }).click();
   for (const p of [page, guest]) {
-    await expect(p.getByText("9 games for 2")).toBeVisible({ timeout: 15000 });
+    await expect(p.getByText("89 games for 2")).toBeVisible({ timeout: 15000 });
     await expect(p.getByLabel("Room players")).toContainText("River");
     await expect(p.getByLabel("Room players")).toContainText("Rain");
-    await expect(p.getByTestId("catalog").locator("li")).toHaveCount(9);
+    await expect(p.getByTestId("catalog").locator("li")).toHaveCount(89);
   }
   await page.getByText("Show all games").click();
   await expect(page.locator('[data-game="poker"] button.catalog__open')).toBeDisabled();
@@ -134,7 +134,7 @@ test("scanner accepts the displayed QR and releases the camera", async ({ page, 
   await guest.getByRole("button", { name: /One Phone/ }).click();
   await guest.getByText("Scan QR code").click();
   await guest.getByText("Join", { exact: true }).click({ timeout: 10000 });
-  await expect(guest.getByText("9 games for 2")).toBeVisible({ timeout: 15000 });
+  await expect(guest.getByText("89 games for 2")).toBeVisible({ timeout: 15000 });
   expect(await guest.evaluate(() => Reflect.get(window, "cameraOff"))).toBe(true);
   await guest.getByText("Leave room").click();
   await guest.close();
