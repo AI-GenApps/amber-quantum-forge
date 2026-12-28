@@ -1,13 +1,15 @@
 import { z } from "zod";
+import { pilots } from "./games";
+import { frame as pairFrame, profile } from "./index";
 export const root = "/api/duo/v2/parties";
-export const version = "party-1";
+export const version = "party-2";
 export const manifest = {
   game: "snakes-ladders",
   adapter: 1,
   counts: [2, 3, 4, 5],
   visibility: "public",
   transport: "ordered",
-  rollout: "local",
+  rollout: "hosted",
 } as const;
 export const players = ["☀ Sun", "★ Star", "☾ Moon", "♥ Heart", "◆ Gem"];
 export const colors = ["#ffbc47", "#61d1ff", "#b7a0ff", "#ff8c9b", "#61dfaa"];
@@ -33,6 +35,8 @@ export const auth = z.strictObject({
   secret: id,
   invite: id.optional(),
 });
+export const choice = z.enum([...pilots, manifest.game]);
+export type Choice = z.infer<typeof choice>;
 const pending = z.strictObject({ id, code: z.string().regex(/^\d{4}$/) });
 const member = z.strictObject({
   id,
@@ -51,6 +55,8 @@ export const roster = z
     expires: z.int().nonnegative(),
     inviteUntil: z.int().nonnegative(),
     limit: seat,
+    selected: choice.nullable(),
+    suggestion: choice.nullable(),
     phase: z.enum(["lobby", "starting", "playing", "paused", "result"]),
     pending: z.array(pending).max(8),
     members: z.array(member).min(1).max(5),
@@ -74,6 +80,7 @@ export const signal = z.strictObject({
 export type Signal = z.infer<typeof signal>;
 export const command = z.discriminatedUnion("type", [
   signal,
+  z.strictObject({ type: z.enum(["select", "suggest"]), game: choice, ...rev }),
   z.strictObject({ type: z.enum(["approve", "remove", "deny"]), id }),
   z.strictObject({ type: z.enum(["ready", "start", "ack", "pause", "result"]), ...rev }),
   z.strictObject({ type: z.enum(["leave", "rotate", "lock", "reset"]) }),
@@ -81,7 +88,7 @@ export const command = z.discriminatedUnion("type", [
 export const event = z.union([
   roster,
   signal,
-  z.strictObject({ type: z.literal("pending"), code: pending.shape.code }),
+  z.strictObject({ type: z.literal("pending"), code: pending.shape.code, waiting: z.boolean() }),
   z.strictObject({ type: z.literal("invite"), invite: id }),
 ]);
 export const board = z
@@ -120,3 +127,24 @@ export function parse<T>(schema: z.ZodType<T>, raw: unknown, max = 4096) {
     return null;
   }
 }
+
+const points = z.int().nonnegative();
+const card = z.strictObject({
+  seat,
+  profile,
+  wins: points,
+  losses: points,
+  draws: points,
+  streak: z.int(),
+});
+const summary = z.strictObject({
+  cards: z.array(card).max(5),
+  recent: z.array(z.strictObject({ game: choice, winner: seat.nullable() })).max(5),
+});
+export type Summary = z.infer<typeof summary>;
+export const packet = z.discriminatedUnion("type", [
+  z.strictObject({ type: z.literal("identity"), profile }),
+  z.strictObject({ type: z.literal("scores"), summary }),
+  z.strictObject({ type: z.literal("pair"), revision: points, frame: pairFrame }),
+]);
+export type Packet = z.infer<typeof packet>;

@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { auth, command, createParty, parse, roster } from "@repo/duo-protocol/party";
+import { auth, command, createParty, manifest, parse, roster } from "@repo/duo-protocol/party";
 import { digest, type Env, fail, json, random } from "./http";
 import { ice } from "./ice";
 import { member, prune, reset, rosterFor, type State } from "./party-state";
@@ -71,7 +71,7 @@ export class Party extends DurableObject<Env> {
       );
       const s = this.load();
       const m = s?.members.find((m) => m.hash === hash && !m.until);
-      if (!s || !m) return fail("forbidden", 403);
+      if (!s || !m || s.members.length < 2) return fail("forbidden", 403);
       if (++m.ice > 8) return fail("limited", 429);
       await this.save(s, false);
       return ice(this.env);
@@ -107,7 +107,6 @@ export class Party extends DurableObject<Env> {
         m.epoch++;
         meta.id = m.id;
       } else {
-        if (s.phase !== "lobby") return ws.close(4004);
         if (!s.inviteUntil || invite !== s.invite) return ws.close(4003);
         if (s.members.length >= s.limit || s.pending.length >= 8) return ws.close(4002);
         let p = s.pending.find((p) => p.hash === hash);
@@ -118,11 +117,18 @@ export class Party extends DurableObject<Env> {
             code = random().slice(0, 8);
             code = String((Number.parseInt(code, 16) % 9000) + 1000);
           } while (s.pending.some((p) => p.code === code));
-          p = { id: random(), code, hash, until: Date.now() + 30000 };
+          const waiting = s.phase !== "lobby" || (!!s.selected && s.selected !== manifest.game);
+          p = { id: random(), code, hash, waiting, until: waiting ? s.expires : s.inviteUntil };
           s.pending.push(p);
         }
         meta.id = p.id;
-        ws.send(JSON.stringify({ type: "pending", code: p.code }));
+        ws.send(
+          JSON.stringify({
+            type: "pending",
+            code: p.code,
+            waiting: !!p.waiting,
+          }),
+        );
       }
       ws.serializeAttachment(meta);
       return this.save(s);
@@ -149,7 +155,21 @@ export class Party extends DurableObject<Env> {
       this.peer(target.id)?.send(JSON.stringify({ ...c, peer: m.id }));
       return;
     }
-    if (c.type === "leave") {
+    if (c.type === "select" || c.type === "suggest") {
+      if (
+        s.phase !== "lobby" ||
+        c.revision !== s.revision ||
+        c.generation !== s.generation ||
+        (c.game !== manifest.game && s.members.length !== 2)
+      )
+        return;
+      if (host && c.type === "select" && !s.selected) {
+        s.selected = c.game;
+        reset(s);
+      } else if (!host && c.type === "suggest" && !s.selected && s.suggestion !== c.game)
+        s.suggestion = c.game;
+      else return;
+    } else if (c.type === "leave") {
       if (host) return this.end();
       s.members = s.members.filter((t) => t.id !== m.id);
       reset(s);
@@ -168,21 +188,31 @@ export class Party extends DurableObject<Env> {
       c.revision === s.revision
     )
       reset(s, "result");
-    else if (host && c.type === "reset" && s.phase === "result") reset(s);
-    else if ("revision" in c && c.revision === s.revision && c.generation === s.generation) {
-      if (c.type === "ready" && ["lobby", "paused", "result"].includes(s.phase)) m.ready = true;
+    else if (c.type === "reset" && (host || (s.selected && s.selected !== manifest.game))) {
+      s.selected = null;
+      reset(s);
+    } else if ("revision" in c && c.revision === s.revision && c.generation === s.generation) {
+      if (
+        s.selected === manifest.game &&
+        c.type === "ready" &&
+        ["lobby", "paused", "result"].includes(s.phase)
+      )
+        m.ready = true;
       if (
         c.type === "start" &&
+        s.selected === manifest.game &&
         host &&
         ["lobby", "paused", "result"].includes(s.phase) &&
         s.members.length >= 2 &&
         s.members.every((t) => t.ready && !t.until)
       ) {
         if (s.phase !== "paused") s.generation++;
+        for (const p of s.pending) {
+          p.waiting = true;
+          p.until = s.expires;
+        }
         s.phase = "starting";
         s.deadline = Date.now() + 10000;
-        s.inviteUntil = 0;
-        s.pending = [];
       }
       if (c.type === "ack" && s.phase === "starting") {
         m.ack = true;
@@ -191,7 +221,7 @@ export class Party extends DurableObject<Env> {
           s.deadline = 0;
         }
       }
-    } else if (host && s.phase === "lobby") {
+    } else if (host) {
       if (c.type === "rotate" || c.type === "lock") {
         s.pending = [];
         s.invite = hash;
@@ -199,6 +229,11 @@ export class Party extends DurableObject<Env> {
         if (invite) ws.send(JSON.stringify({ type: "invite", invite }));
       }
       if (c.type === "approve" || c.type === "deny") {
+        if (
+          c.type === "approve" &&
+          (s.phase !== "lobby" || (s.selected && s.selected !== manifest.game))
+        )
+          return;
         const p = s.pending.find((t) => t.id === c.id);
         s.pending = s.pending.filter((t) => t.id !== c.id);
         const seat = [2, 3, 4, 5].find((i) => !s.members.some((t) => t.seat === i));
@@ -212,7 +247,10 @@ export class Party extends DurableObject<Env> {
           if (s.members.length === s.limit) s.pending = [];
         }
       }
-      if (c.type === "remove" && c.id !== m.id) {
+      if (c.type === "remove" && c.id !== m.id && s.members.some((t) => t.id === c.id)) {
+        s.inviteUntil = 0;
+        s.pending = [];
+        s.selected = null;
         s.members = s.members.filter((t) => t.id !== c.id);
         reset(s);
       }
@@ -224,7 +262,11 @@ export class Party extends DurableObject<Env> {
     const id = info(ws).id;
     if (!s || !id) return;
     const m = s.members.find((t) => t.id === id);
-    if (!m || m.until) return;
+    if (!m) {
+      s.pending = s.pending.filter((p) => p.id !== id);
+      return this.save(s);
+    }
+    if (m.until || this.peer(id)) return;
     if (m.seat === 1) return this.end();
     m.until = Date.now() + 30000;
     reset(s, s.phase === "playing" || s.phase === "paused" ? "paused" : "lobby");

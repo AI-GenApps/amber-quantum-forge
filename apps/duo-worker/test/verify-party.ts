@@ -40,6 +40,17 @@ export async function verifyParty(origin: string) {
   try {
     const host = connect(session.secret);
     await until(() => host.state()?.members.length === 1);
+    const credentialsForHost = () =>
+      fetch(base + "/ice", {
+        method: "POST",
+        headers: {
+          Origin: origin,
+          Authorization: "Bearer " + session.secret,
+          "Content-Type": "application/json",
+        },
+        body: "{}",
+      });
+    expect((await credentialsForHost()).status).toBe(403);
     const replay = connect(session.secret);
     await until(() => replay.ws.readyState === 3);
     const guests = Array.from({ length: 6 }, () => connect(random(), session.invite));
@@ -51,6 +62,7 @@ export async function verifyParty(origin: string) {
         guests.filter((g) => g.ws.readyState === 3).length === 2,
     );
     expect(host.state()?.members.map((m) => m.seat)).toEqual([1, 2, 3, 4, 5]);
+    expect((await credentialsForHost()).status).toBe(200);
     const removed = host.state()?.members[2]?.id;
     host.send("remove", removed);
     await until(() => host.state()?.members.length === 4);

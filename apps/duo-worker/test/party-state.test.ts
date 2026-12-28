@@ -55,3 +55,16 @@ it("cancels a stalled start without replacing the match generation", () => {
   expect(s.generation).toBe(2);
   expect(s.revision).toBe(4);
 });
+it("keeps a late request through invite expiry without adding an active seat", () => {
+  const s = party();
+  s.phase = "playing";
+  s.pending[0]!.waiting = true;
+  s.pending[0]!.until = s.expires;
+  expect(prune(s, 160)).toBe(true);
+  expect(s.inviteUntil).toBe(0);
+  expect(s.pending).toHaveLength(1);
+  expect(s.members).toHaveLength(3);
+  expect(s.phase).toBe("playing");
+  expect(rosterFor(s, s.members[1]!.id).pending).toEqual([]);
+  expect(prune(s, s.expires)).toBe(false);
+});

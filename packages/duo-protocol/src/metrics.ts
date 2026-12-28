@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { pilots } from "./games";
 
-const game = z.enum(pilots);
+const game = z.enum([...pilots, "snakes-ladders"]);
 const failure = z.enum([
   "invalid_invite",
   "incompatible",
@@ -54,7 +54,7 @@ export const metric = z
       role: z.enum(["host", "guest"]),
       path: z.enum(["direct", "turn", "unknown"]),
       mode: z.enum(["one_phone", "multiple_phones"]).optional(),
-      player_count: z.int().min(1).max(2).optional(),
+      player_count: z.int().min(1).max(5).optional(),
       matches_started: z.int().nonnegative().optional(),
       matches_completed: z.int().nonnegative().optional(),
       switches: z.int().nonnegative().optional(),
