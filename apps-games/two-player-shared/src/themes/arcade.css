@@ -127,3 +127,16 @@
 [data-duo-theme] [data-arena=mole-pop] .mole-earth>rect:first-of-type {fill:url(#arena-field)}
 [data-duo-theme] [data-arena=gem-snatch] rect[fill='#8a6246'] {fill:url(#arena-rail)}
 [data-duo-theme] [data-arena=gem-snatch] .gem {--material:paint;background:var(--print),var(--field)}
+[data-duo-theme] [data-arena=bow-rush] .br-lane-svg rect[fill^='url'] {fill:url(#arena-field)}
+[data-duo-theme] [data-arena=bow-rush] .br-grip {fill:url(#arena-rail)}
+[data-duo-theme] [data-arena=quick-math] .qm {--material:paint;background:var(--print),var(--duo-ink)}
+[data-duo-theme] [data-arena=timber-tap] .tt__sky {fill:url(#arena-sky)}
+[data-duo-theme] [data-arena=timber-tap] .tt__ground {fill:url(#arena-field)}
+[data-duo-theme] [data-arena=timber-tap] .tt-trunk__stripe {fill:url(#arena-rail)}
+[data-duo-theme] [data-arena=hammer-strike] .ham {--material:paint;background:var(--print),var(--field)}
+[data-duo-theme] [data-arena=hammer-strike] .ham-head {fill:url(#arena-rail)}
+[data-duo-theme] [data-arena=hammer-strike] .ham-box__body {fill:url(#arena-sky)}
+[data-duo-theme] [data-arena=block-hop] .bh-sky {fill:url(#arena-sky)}
+[data-duo-theme] [data-arena=block-hop] .bh-base__body {fill:url(#arena-rail)}
+[data-duo-theme] [data-arena=quick-math] .qm-expr {color:var(--duo-paper)}
+[data-duo-theme] [data-arena=quick-math] .qm-pill:is(.qm-pill--p1,.qm-pill--p2):not(.qm-pill--right,.qm-pill--wrong) {color:var(--duo-ink)}

@@ -11,12 +11,7 @@
 38-spot-kicks
 44-bamboo-slice
 49-rocket-barrage
-50-bow-rush
-56-quick-math
-57-timber-tap
-59-hammer-strike
 60-bag-toss
-61-block-hop
 68-sling-puck
 69-wheelie
 70-gobble-gators
