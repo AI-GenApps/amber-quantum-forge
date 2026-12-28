@@ -82,3 +82,5 @@ Implemented phases 01–09 through local qualification. The external test gates 
 ## Web player identity
 
 [Phase 14](14-web-identity.md) adds optional web passkeys and sync for profiles, favourites and recently played titles. Guest play stays available. A room invitation only grants room access. Physical device verification remains deferred.
+
+The mobile build contract checks 89 Quick pair titles and 103 room titles when connected. The offline build enables neither. Poker stays web-only. Device testing and distribution are deferred.
