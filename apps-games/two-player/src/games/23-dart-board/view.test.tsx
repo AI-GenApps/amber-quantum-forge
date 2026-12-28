@@ -7,6 +7,7 @@ import {
   viewDart,
 } from "@web-games/two-player-core/games/23-dart-board";
 import { render } from "preact";
+import { act } from "preact/test-utils";
 import { afterEach, describe, expect, it } from "vitest";
 import { type Harness, game as makeEntry, mountApp, settle } from "../../../test/helpers";
 import type { SeatProps } from "../../catalog";
@@ -393,15 +394,16 @@ describe("Dart Board view: the seat view on its own", () => {
     // a dart that lands after mounting gets one sound, from the seat that threw it
     const host2 = mount(props);
     const landed = dart({ index: 0, ring: "treble", value: 60 });
-    render(
-      <DartSeat
-        {...props}
-        view={{ ...props.view, phase: "beat", turnDarts: [landed], lastThrow: landed }}
-      />,
-      host2,
-    );
-    await settle();
+    await act(() => {
+      render(
+        <DartSeat
+          {...props}
+          view={{ ...props.view, phase: "beat", turnDarts: [landed], lastThrow: landed }}
+        />,
+        host2,
+      );
+    });
     expect(host2.querySelector("[data-testid='popup']")?.textContent).toBe("T20  +60");
-    expect(played).toContain("hit");
+    expect(played).toEqual(["hit"]);
   });
 });
