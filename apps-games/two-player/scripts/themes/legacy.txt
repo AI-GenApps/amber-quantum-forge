@@ -16,17 +16,12 @@
 36-pool-8
 37-rock-paper-scissors
 38-spot-kicks
-40-tank-duel
-41-shield-fleet
 42-sushi-snatch
 43-mole-pop
 44-bamboo-slice
-46-crab-volley
 47-gem-snatch
-48-cop-and-robber
 49-rocket-barrage
 50-bow-rush
-51-frog-flies
 52-beetle-ball
 53-crown-chase
 54-fish-dash
