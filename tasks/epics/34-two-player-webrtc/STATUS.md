@@ -12,7 +12,7 @@
 | [06 Handle interruptions and restore matches](06-recovery.md) | 05 | [~] in-progress |
 | [07 Measure timing fairness with Palm Slap](07-reaction.md) | 06 | [~] in-progress |
 | [08 Validate fast motion with Air Hockey](08-physics.md) | 06 | [~] in-progress |
-| [09 Stage, measure and roll back the pilot](09-release.md) | 07,08 | [~] blocked |
+| [09 Stage, measure and roll back the pilot](09-release.md) | 07,08 | [~] in-progress |
 | [10 Expand by tested game capability](10-catalog.md) | 09 | [ ] pending |
 
 ## Milestones
@@ -53,7 +53,7 @@ Record commit, browser and OS versions, device pair, game, network, selected pat
 
 ## Local pilot evidence
 
-Implemented phases 01–09 through local qualification. The external test gates in earlier phases remain open. Local work uses the Workers runtime and isolated Chromium browser contexts. No Cloudflare resources were published.
+Implemented phases 01–09 through local qualification. The external test gates in earlier phases remain open. Local work uses the Workers runtime and isolated Chromium browser contexts. The first hosted staging deployment followed on 2026-12-28.
 
 - Repository checks and typechecks passed. The root test command passed on rerun after timing failures under load.
 - The full app unit suite passed (1,477 tests). All 5,954 core tests passed before the Air Hockey projection change. All 63 affected hockey tests passed afterward.
@@ -61,4 +61,8 @@ Implemented phases 01–09 through local qualification. The external test gates 
 - The staging and disabled production Worker builds passed Wrangler dry runs. The staging bundle passed the static asset checks.
 - Seven pilot browser tests passed. They verified QR decoding, selected direct path, results, game switching, invalid links, background pause, a forced channel close, signaling loss and upright controls. All six friend and bot browser tests for the three affected games passed.
 - The single-worker 230-case offline browser suite was interrupted during its first long game. All 18 targeted offline boot, helper and shell tests passed. Full catalog browser coverage remains open.
-- Wrangler login expired and TURN credentials are unavailable here. Hosted relay, access controls, billing alerts, physical scans, latency qualification, rollover and rollback exercises remain release gates. See [the runbook](runbook.md).
+- Staging relay checks passed. Access controls, billing alerts, physical scans, latency qualification, rollover and rollback exercises remain release gates. See [the runbook](runbook.md).
+
+## Hosted staging
+
+[Open the pilot](https://duo-pilot-staging.apis.workers.dev) • [Deployment evidence and remaining gates](09-release.md)

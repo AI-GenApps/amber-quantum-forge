@@ -1,5 +1,5 @@
 ---
-status: blocked
+status: in-progress
 commit_scope: two-player
 depends_on: ["07", "08"]
 ---
@@ -27,6 +27,17 @@ apps/duo-worker, .github/workflows, apps-games/two-player/e2e, docs-internal/set
 
 The path-scoped workflow verifies the pilot and supports a manual staging deploy from main. [Runbook](runbook.md) covers secrets, redacted diagnostics, billing alerts, incident response, cohort controls and rollback. Staging and production have separate Worker names and bindings. Production has an empty allowlist and zero admission. The rollout, game and ICE switches have local tests.
 
-## Blocked Reason
+## Staging deployment on 2026-12-28
 
-Wrangler reported an expired login that could not be refreshed and the workspace supplied no Cloudflare or TURN environment credentials. A live deployment, forced relay test, device trials, account-level alerts, secret rotation, rollback rehearsal and production cohorts remain outstanding. Keep production off.
+Published commit `a17bb28b` with 259 validated assets to [duo-pilot-staging](https://duo-pilot-staging.apis.workers.dev). Initial admission was closed and returned HTTP 403. The active Worker version is `f42e7622-8971-44d3-8d9c-a51f674737eb`. The staging allowlist includes Tic Tac Toe, Palm Slap and Air Hockey. Production was unchanged.
+
+Eight local Worker tests and seven local multiplayer browser tests passed. Two isolated Chromium contexts on the same machine created a room, joined, played a Tic Tac Toe move and left successfully on each path. The browser test restricted candidate choices without changing deployed code.
+
+| Path | Observed connection time |
+| --- | --- |
+| Direct | 224 ms |
+| Forced relay | 334 ms |
+| TURN over UDP only | 372 ms |
+| TURN over TLS on port 443 only | 293–295 ms |
+
+These single samples measure connection time after pairing notification. They do not measure gameplay latency or count as device qualification. Verify physical scans, access controls, billing alerts, rotation, CI credentials, rollback and the device matrix before production.

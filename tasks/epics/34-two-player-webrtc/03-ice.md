@@ -22,4 +22,4 @@ apps/duo-worker/src, apps-games/two-player/src/online, apps-games/two-player/e2e
 - [ ] On staging prove direct and forced TURN paths using selected candidate stats. Exercise UDP and restricted-network TCP/TLS where available. Confirm denied credentials surface an actionable retry and no permanent key appears in assets or logs.
 - [ ] Run the shared checks, record evidence and update this task and the status table.
 
-Local Worker tests exercise TURN response filtering, failure paths and TTL. Wrangler login expired and no TURN credentials were supplied. Hosted relay and UDP restriction tests remain open. Local direct tests can proceed independently.
+Local Worker tests exercise TURN response filtering, failure paths and TTL. On 2026-12-28 a staging key was provisioned via the Cloudflare API. Both Worker bindings were verified as secret_text. Direct, relay-only, UDP-only relay and TLS-only relay on port 443 passed in Chromium. Physical network testing and credential failure UI checks remain open.
