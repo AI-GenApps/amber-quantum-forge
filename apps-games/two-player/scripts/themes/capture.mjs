@@ -143,6 +143,15 @@ async function capture(theme) {
       await page.locator("[data-testid=match][data-phase=playing]").waitFor();
       await page.locator(".duo-banner__digit").first().waitFor({ state: "hidden" });
       await playGrid(page, slug);
+      if (slug === "mystery-faces" || slug === "animal-quiz") {
+        const prefix = slug === "mystery-faces" ? "mf" : "aq";
+        await page.getByTestId(prefix + "-grid-p1").waitFor();
+        const hidden = page.getByTestId(prefix + "-p2");
+        assert.equal(await hidden.getAttribute("data-face"), "cover");
+        assert.equal(await hidden.locator("svg,button,[data-state]").count(), 0);
+        assert.equal(await page.locator(".aq__badge,.mf-card--marked").count(), 0);
+      }
+
       if (slug === "poker") {
         await page.locator(".mh-pass").waitFor();
         assert.equal(await page.locator(".mh-private").count(), 0);
