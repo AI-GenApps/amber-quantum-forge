@@ -20,6 +20,7 @@ export interface LobbyPlace {
 
 export interface AppServices {
   Appearance?: import("preact").ComponentType;
+  prepareArt?: (slug: string) => Promise<void>;
   Showcase?: import("preact").ComponentType;
   cover?: (slug: string) => string | undefined;
   router: Router<Routes>;

@@ -77,6 +77,12 @@ jobs:
       - name: Pair independent browser sessions
         working-directory: apps-games/two-player
         run: bun run e2e:pilot
+      - name: Verify five-theme review build
+        working-directory: apps-games/two-player
+        run: |
+          bun run build:themes
+          GAME=tic-tac-toe bun run themes:capture
+          THEME_ROOMS=1 DUO_PARTY_TEST=1 bun run e2e:pilot group.spec.ts -g 'local themes pop and byte'
       - name: Deploy staging
         if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main'
         working-directory: apps/duo-worker
@@ -109,7 +115,7 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
         run: |
-          (cd apps-games/two-player && bun run build:production && DUO_TEST_ENV=production DUO_PARTY_TEST=1 bun run e2e:pilot metrics.spec.ts group.spec.ts navigation.spec.ts)
+          (cd apps-games/two-player && bun run build:production && bun run themes:isolation && DUO_TEST_ENV=production DUO_PARTY_TEST=1 bun run e2e:pilot metrics.spec.ts group.spec.ts navigation.spec.ts)
           bun -e 'import {checkSite} from "./scripts/games/cloudflare.ts"; await checkSite("apps-games/two-player/dist")'
           (cd apps/duo-worker && bunx wrangler deploy --env production --dry-run)
       - name: Publish two-phone production

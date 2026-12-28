@@ -1,3 +1,11 @@
+import { installSprites } from "./sprites";
+
+const sprites = import.meta.glob<string>("../games/*/artwork/*/p[12].svg", {
+  query: "?url&no-inline",
+  import: "default",
+  eager: true,
+});
+
 import type { AppServices } from "../shell/services";
 import type { manifest } from "./manifest";
 import type { ThemeId } from "./registry";
@@ -18,6 +26,25 @@ export function cover(id: ThemeId, slug: string) {
   return game ? covers[game.entries[id].cover] : undefined;
 }
 export function attach(services: AppServices) {
+  installSprites(
+    (game, seat) =>
+      sprites[
+        "../games/" + game + "/artwork/" + services.settings.get().theme + "/" + seat + ".svg"
+      ],
+  );
+  services.prepareArt = async (slug) => {
+    const game = games.find((item) => item.game.replace(/^\d+-/, "") === slug);
+    if (!game) return;
+    await Promise.all(
+      game.entries[services.settings.get().theme].art.map((path) => {
+        const img = new Image();
+        const src = sprites[path];
+        if (!src) throw Error("Missing artwork");
+        img.src = src;
+        return img.decode();
+      }),
+    );
+  };
   services.cover = (slug) => cover(services.settings.get().theme, slug);
   services.Showcase = function Showcase() {
     return (

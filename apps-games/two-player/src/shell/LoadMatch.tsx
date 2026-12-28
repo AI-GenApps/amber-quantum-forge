@@ -26,6 +26,7 @@ class SafeMatch extends Component<
 }
 export function PlayScreen(params: PlayParams) {
   const s = useServices();
+  const [attempt, retry] = useState(0);
   const [loaded, set] = useState<{ game: GameModule; save?: Save } | string>();
   useEffect(() => {
     const entry = findGame(s.games, params.slug) ?? findGame(s.sandbox, params.slug);
@@ -34,7 +35,7 @@ export function PlayScreen(params: PlayParams) {
       return;
     }
     let live = true;
-    void Promise.all([loadGame(entry), readSave(params)])
+    void Promise.all([loadGame(entry), readSave(params), s.prepareArt?.(params.slug)])
       .then(([game, save]) => {
         if (live) set(save ? { game, save } : { game });
       })
@@ -44,7 +45,7 @@ export function PlayScreen(params: PlayParams) {
     return () => {
       live = false;
     };
-  }, [params.slug]);
+  }, [params.slug, attempt]);
   const back = () => s.router.reset("home");
   if (loaded && typeof loaded !== "string")
     return (
@@ -59,6 +60,18 @@ export function PlayScreen(params: PlayParams) {
   return (
     <section class="duo-loading" data-screen="play" data-testid="play-status">
       <p>{loaded ?? "Loading..."}</p>
+      {loaded && s.prepareArt && (
+        <button
+          class="duo-button"
+          type="button"
+          onClick={() => {
+            set(undefined);
+            retry(attempt + 1);
+          }}
+        >
+          Retry
+        </button>
+      )}
       {loaded && (
         <button type="button" class="duo-button" onClick={back}>
           Back to games
