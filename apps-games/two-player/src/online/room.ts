@@ -1,0 +1,71 @@
+import {
+  type Game,
+  type Profile,
+  profile,
+  type Send,
+  type Session,
+  type Standings,
+  session,
+} from "@repo/duo-protocol";
+
+const profileKey = "duo.phone.profile";
+const resumeKey = "duo.phone.guest";
+export function loadProfile(): Profile {
+  try {
+    const saved = profile.safeParse(JSON.parse(localStorage.getItem(profileKey) ?? "null"));
+    if (saved.success) return saved.data;
+  } catch {
+    console.warn("Player preferences unavailable");
+  }
+  return { name: "Player", avatar: "☀", color: "gold" };
+}
+export function saveProfile(value: Profile) {
+  const safe = profile.safeParse(value);
+  if (!safe.success) return false;
+  try {
+    localStorage.setItem(profileKey, JSON.stringify(safe.data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+export function rememberGuest(value: Session | null) {
+  try {
+    if (value?.seat === "p2") sessionStorage.setItem(resumeKey, JSON.stringify(value));
+    else sessionStorage.removeItem(resumeKey);
+  } catch {
+    console.warn("Room recovery unavailable");
+  }
+}
+export function restoreGuest() {
+  try {
+    const saved = session.safeParse(JSON.parse(sessionStorage.getItem(resumeKey) ?? "null"));
+    if (saved.success && saved.data.seat === "p2" && saved.data.expires > Date.now())
+      return saved.data;
+  } catch {
+    console.warn("Room recovery unavailable");
+  }
+  return null;
+}
+export class Room {
+  me = loadProfile();
+  friend?: Profile;
+  suggested: Game | undefined;
+  standings: Standings = { p1: 0, p2: 0, draws: 0, streak: 0, recent: [] };
+  record(game: Game, winner: "p1" | "p2" | "draw") {
+    const scores = this.standings;
+    scores[winner === "draw" ? "draws" : winner]++;
+    scores.streak =
+      winner === "draw"
+        ? 0
+        : winner === "p1"
+          ? Math.max(0, scores.streak) + 1
+          : Math.min(0, scores.streak) - 1;
+    scores.recent.unshift({ game, winner });
+    scores.recent.length = Math.min(5, scores.recent.length);
+  }
+  update(value: Profile, send: Send, generation: number) {
+    this.me = value;
+    send({ type: "profile", generation, profile: value });
+  }
+}

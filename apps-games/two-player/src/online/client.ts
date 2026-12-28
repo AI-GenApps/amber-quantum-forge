@@ -49,7 +49,7 @@ export async function connect(
   invite: string | undefined,
   client = request,
 ): Promise<Session> {
-  if (slug) return session.parse(await client("", { game: slug, version }));
+  if (slug || invite === undefined) return session.parse(await client("", { game: slug, version }));
   const parts = invite?.match(/^([a-f0-9]{64})\.([a-f0-9]{64})$/);
   if (!parts) throw new RoomError("Invalid invitation. Scan a new code.", "invalid_invite");
   return session.parse(await client("/" + parts[1] + "/join", { version, invite: parts[2] }));

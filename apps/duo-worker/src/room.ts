@@ -10,7 +10,7 @@ interface Player {
   generation: number;
 }
 interface State {
-  game: Game;
+  game: Game | null;
   expires: number;
   emptyUntil?: number;
   invite?: string;
@@ -72,7 +72,8 @@ export class Room extends DurableObject<Env> {
     if (route === "rooms") {
       const data = decode(create, raw);
       if (!data) return fail("incompatible");
-      if (!games(this.env).includes(data.game)) return fail("closed", 403);
+      if (data.game === null ? !games(this.env).length : !games(this.env).includes(data.game))
+        return fail("closed", 403);
       const invite = random(),
         expires = Date.now() + 120000;
       await this.save({ game: data.game, expires, invite: await digest(invite), p1: player(hash) });
@@ -94,7 +95,8 @@ export class Room extends DurableObject<Env> {
       if (!state) return fail("expired", 410);
       if (state.p2) return fail("claimed", 409);
       if (state.invite !== invite) return fail("forbidden", 403);
-      if (!games(this.env).includes(state.game)) return fail("closed", 403);
+      if (state.game === null ? !games(this.env).length : !games(this.env).includes(state.game))
+        return fail("closed", 403);
       delete state.invite;
       state.p2 = player(hash);
       state.expires = Date.now() + 7200000;

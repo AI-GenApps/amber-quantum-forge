@@ -16,6 +16,7 @@
 | [10 Expand by tested game capability](10-catalog.md) | 09 | [~] in-progress |
 | [10B Multiplayer analytics](10B-analytics.md) | 09 | [x] completed |
 | [11 Party rooms for 2–5 players](11-party-multiplayer.md) | 10 | [~] in-progress |
+| [12 Unified multiplayer](12-unified.md) | 10,11 | [~] in-progress |
 
 [Coverage across 104 games](coverage.md) • [First public turn batch](10a-public-turns.md) • [Forced boards and bonus turns](10b-grid-turns.md) • [Privacy audit](10c-private-games.md)
 

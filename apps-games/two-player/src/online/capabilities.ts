@@ -1,0 +1,35 @@
+import type { GameEntry } from "../catalog";
+import { enabled } from "./flags";
+
+const turns = new Set(
+  "card-chase,mystery-faces,wall-dash,super-tic-tac-toe,dice-sheet,backgammon,tic-tac-toe,pair-flip,checkers,bubble-nim,mancala,dot-bloom,snakes-ladders,chess,dots-and-boxes,dice-sheet-2,reversi,shut-the-box,fleet-hunt,animal-quiz,four-in-a-row".split(
+    ",",
+  ),
+);
+const hidden = new Set([
+  "card-chase",
+  "pair-flip",
+  "mystery-faces",
+  "animal-quiz",
+  "fleet-hunt",
+  "poker",
+]);
+export function capabilities(entry: GameEntry, flags?: string) {
+  const privateInformation = hidden.has(entry.slug);
+  const multiple = !privateInformation && enabled(entry.slug, flags);
+  return {
+    local: true,
+    bot: entry.hasBot,
+    privateInformation,
+    multiple,
+    minPlayers: 2,
+    maxPlayers: multiple ? 2 : 0,
+    kind: turns.has(entry.slug) ? "turn" : "realtime",
+  };
+}
+export function compatible(entry: GameEntry, players: number, common: readonly string[]) {
+  const c = capabilities(entry);
+  return (
+    c.multiple && players >= c.minPlayers && players <= c.maxPlayers && common.includes(entry.slug)
+  );
+}

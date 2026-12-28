@@ -70,8 +70,8 @@ export class Metrics {
       this.emit("join_attempted");
     }
   }
-  admitted(game: Game) {
-    this.game = game;
+  admitted(game: Game | null) {
+    this.game = game ?? "unknown";
     if (this.host) this.emit("invite_created");
   }
   pairing() {
@@ -115,6 +115,10 @@ export class Metrics {
     this.ready = false;
     if (this.host && previous !== "unknown")
       this.emit("game_switched", { previous_game: previous });
+  }
+  abandon() {
+    if (this.playing) this.emit("game_abandoned");
+    this.playing = this.ready = false;
   }
   rematch() {
     this.emit("rematch_requested");

@@ -138,7 +138,7 @@ export function Online(props: { slug: string } | { invite: string }) {
             <h1>Scan to play</h1>
             {qr && <img src={qr} alt="Scan this invitation with the other phone’s camera" />}
             <p>
-              {title(current.game)} ·{" "}
+              {current.game ? title(current.game) : "Choose a game"} ·{" "}
               {Math.max(0, Math.ceil((current.deadline - Date.now()) / 1000))}s left
             </p>
             <input
@@ -166,7 +166,7 @@ export function Online(props: { slug: string } | { invite: string }) {
         {current?.status === "pairing" && <p role="status">Connecting phones…</p>}
         {current?.status === "lobby" && (
           <>
-            <h1>{title(current.game)}</h1>
+            <h1>{current.game ? title(current.game) : "Choose a game"}</h1>
             {current.peer.diagnostics && (
               <p data-testid="diagnostics">{current.peer.diagnostics.summary()}</p>
             )}
@@ -180,7 +180,7 @@ export function Online(props: { slug: string } | { invite: string }) {
               <select
                 aria-label="Choose game"
                 class="duo-button"
-                value={current.game}
+                value={current.game ?? ""}
                 onChange={(e) => {
                   const game = current.games.find((g) => g === e.currentTarget.value);
                   if (game) current.select(game);

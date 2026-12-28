@@ -1,11 +1,14 @@
 import { type Frame, type Game, type Session, version } from "@repo/duo-protocol";
 import type { Failure } from "@repo/duo-protocol/metrics";
 import { enabled } from "./flags";
+import { handshake } from "./handshake";
 import { Match } from "./match";
 import type { Metrics } from "./metrics";
 import { Peer } from "./peer";
+import { Room } from "./room";
 import { Timing } from "./timing";
 export class Lobby {
+  readonly room = new Room();
   peer: Peer;
   match: Match | null = null;
   result = "";
@@ -37,7 +40,7 @@ export class Lobby {
     this.change();
   }
   games: Game[] = [];
-  game: Game;
+  game: Game | null;
   generation = 0;
   mine = false;
   theirs = false;
@@ -50,7 +53,7 @@ export class Lobby {
   constructor(
     readonly session: Session,
     readonly change: () => void,
-    private metrics?: Metrics,
+    readonly metrics?: Metrics,
   ) {
     this.game = session.game;
     this.peer = new Peer(
@@ -60,6 +63,10 @@ export class Lobby {
           this.peer.send({
             type: "hello",
             version,
+            profile: this.room.me,
+            room: this.host
+              ? { game: this.game, paused: this.paused, standings: this.room.standings }
+              : undefined,
             generation: this.generation,
             games: session.games.filter((g) => enabled(g)),
           }),
@@ -93,7 +100,7 @@ export class Lobby {
   }
   tick() {
     if (this.status === "error") return;
-    if (Date.now() > this.expires || (this.paused && Date.now() > this.deadline))
+    if (Date.now() > this.expires || (this.status === "pairing" && Date.now() > this.deadline))
       return this.fail("Session ended without a winner.", "timeout");
     if (this.status === "lobby" || this.status === "playing") {
       const now = performance.now();
@@ -126,28 +133,7 @@ export class Lobby {
       });
       return;
     }
-    if (msg.type === "hello") {
-      if (this.status !== "pairing" || msg.generation !== this.generation)
-        return this.fail("Session changed. Start another game.", "incompatible");
-      this.games = this.session.games.filter((g) => enabled(g) && msg.games.includes(g));
-      if (!this.games.includes(this.game))
-        return this.fail("No compatible game. Update both devices.", "incompatible");
-      this.metrics?.connected();
-      this.status = "lobby";
-      this.mine = this.theirs = false;
-      this.change();
-      return;
-    }
-    if (
-      msg.type === "select" &&
-      !this.host &&
-      this.status === "lobby" &&
-      this.games.includes(msg.game) &&
-      msg.generation === this.generation + 1
-    ) {
-      this.select(msg.game);
-      return;
-    }
+    if (handshake(this, msg)) return;
     if (msg.generation !== this.generation) return;
     if (msg.type === "pong") {
       this.metrics?.latency(this.lastSeen - msg.at);
@@ -179,11 +165,27 @@ export class Lobby {
       this.checkReady();
     }
   }
-  select(game: Game) {
-    if (this.paused || this.status !== "lobby" || !this.games.includes(game)) return;
+  browse() {
+    if (!this.host) {
+      this.peer.send({ type: "finishMatch", generation: this.generation });
+      return;
+    }
+    this.select(null);
+  }
+  select(game: Game | null) {
+    if (
+      (this.status !== "lobby" && this.status !== "playing") ||
+      (game && !this.games.includes(game))
+    )
+      return;
+    this.match?.stop();
+    this.paused = false;
+    this.status = "lobby";
+    this.room.suggested = undefined;
+    this.metrics?.abandon();
     this.generation++;
     this.cancelStart();
-    this.metrics?.switch(game);
+    if (game) this.metrics?.switch(game);
     this.game = game;
     this.result = "";
     this.match = null;
@@ -192,7 +194,7 @@ export class Lobby {
     this.change();
   }
   ready() {
-    if (this.mine || this.status !== "lobby") return;
+    if (!this.game || this.mine || this.status !== "lobby") return;
     if (this.result) this.metrics?.rematch();
     this.mine = true;
     this.peer.send({ type: "ready", generation: this.generation });
@@ -211,7 +213,7 @@ export class Lobby {
     );
   }
   private checkReady(synced = false) {
-    if (this.mine && this.theirs) {
+    if (this.game && this.mine && this.theirs) {
       this.metrics?.bothReady();
       if (this.game === "palm-slap" && !synced) {
         this.schedule();
@@ -223,10 +225,11 @@ export class Lobby {
         this.metrics?.start();
       }
       this.status = "playing";
-      if (this.paused && this.match) {
-        this.paused = false;
-        this.match.generation = ++this.generation;
-      } else if (this.match) this.match.rematch(this.generation);
+      const resuming = this.paused;
+      this.paused = false;
+      if (resuming) this.generation++;
+      if (resuming && this.match) this.match.resume(this.generation);
+      else if (this.match) this.match.rematch(this.generation);
       else
         this.match = new Match(
           this.game,
@@ -237,6 +240,7 @@ export class Lobby {
             const state = this.match?.state;
             if (state) this.metrics?.state(state);
             if (state?.phase === "match-end") {
+              if (state.winner && this.game) this.room.record(this.game, state.winner);
               this.result =
                 (state.winner === "draw"
                   ? "Draw"

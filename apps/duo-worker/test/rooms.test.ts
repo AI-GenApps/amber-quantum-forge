@@ -125,3 +125,13 @@ it(
   () => verifyParty(origin),
   15000,
 );
+
+it("admits a room before choosing a game", async () => {
+  const host = session.parse(await (await post("", { version, game: null })).json());
+  const guest = session.parse(
+    await (await post("/" + host.room + "/join", { version, invite: host.invite })).json(),
+  );
+  expect(host.game).toBeNull();
+  expect(guest.game).toBeNull();
+  expect(guest.games).toEqual(host.games);
+});

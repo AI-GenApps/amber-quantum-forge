@@ -2,7 +2,7 @@ import { z } from "zod";
 import { pilots } from "./games";
 
 export { pilots };
-export const version = "duo-1.2";
+export const version = "duo-1.3";
 export const game = z.enum(pilots);
 export type Game = z.infer<typeof game>;
 export const token = z.string().regex(/^[a-f0-9]{64}$/);
@@ -20,13 +20,13 @@ export const errors = [
   "unavailable",
 ] as const;
 export type Problem = (typeof errors)[number];
-export const create = z.strictObject({ version: z.literal(version), game });
+export const create = z.strictObject({ version: z.literal(version), game: game.nullable() });
 export const join = z.strictObject({ version: z.literal(version), invite: token });
 export const session = z.strictObject({
   room: token,
   secret: token,
   seat,
-  game,
+  game: game.nullable(),
   invite: token.optional(),
   games: z.array(game).max(pilots.length),
   expires: count,
@@ -94,15 +94,39 @@ export const snapshot = z.strictObject({
   view: z.unknown(),
 });
 export type Snapshot = z.infer<typeof snapshot>;
+export const profile = z.strictObject({
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(20)
+    .regex(/^[\p{L}\p{N}\p{M} ._’-]+$/u),
+  avatar: z.enum(["☀", "★", "☾", "♥", "◆"]),
+  color: z.enum(["coral", "sky", "gold", "mint", "lilac"]),
+});
+export type Profile = z.infer<typeof profile>;
+export const standings = z.strictObject({
+  p1: count,
+  p2: count,
+  draws: count,
+  streak: z.int(),
+  recent: z.array(z.strictObject({ game, winner: winner.unwrap() })).max(5),
+});
+export type Standings = z.infer<typeof standings>;
 const base = { generation: count };
 export const frame = z.discriminatedUnion("type", [
   z.strictObject({
     ...base,
     type: z.literal("hello"),
     version: z.literal(version),
+    profile,
+    room: z.strictObject({ game: game.nullable(), paused: z.boolean(), standings }).optional(),
     games: z.array(game).min(1).max(pilots.length),
   }),
-  z.strictObject({ ...base, type: z.literal("select"), game }),
+  z.strictObject({ ...base, type: z.literal("select"), game: game.nullable() }),
+  z.strictObject({ ...base, type: z.literal("profile"), profile }),
+  z.strictObject({ ...base, type: z.literal("suggest"), game }),
+  z.strictObject({ ...base, type: z.literal("finishMatch") }),
   z.strictObject({ ...base, type: z.enum(["ready", "pause", "leave", "resume", "ackStart"]) }),
   z.strictObject({ ...base, type: z.literal("start"), at: z.number() }),
   z.strictObject({ ...base, type: z.enum(["ping", "pong"]), at: z.number(), remote: z.number() }),

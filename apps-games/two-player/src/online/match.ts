@@ -90,6 +90,10 @@ export class Match {
     this.pending = 0;
     this.carry = 0;
   }
+  resume(generation: number) {
+    this.generation = generation;
+    this.incoming = this.outgoing = this.pending = 0;
+  }
   rematch(generation: number) {
     this.generation = generation;
     this.state = null;

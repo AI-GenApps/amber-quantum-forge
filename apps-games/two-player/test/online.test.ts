@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { create, frame, pilots, version, views } from "@repo/duo-protocol";
 import { expect, it } from "vitest";
 import { CATALOG, loadGame } from "../src/catalog";
+import { capabilities } from "../src/online/capabilities";
 import { enabled } from "../src/online/flags";
 
 it("keeps production aligned with the nine approved games and excludes parties", () => {
@@ -44,6 +45,10 @@ it("keeps all games local by default, including shared tables", async () => {
       const { id, slug, archetype } = entry;
       expect(enabled(slug, "")).toBe(false);
       const supported = enabled(slug, slug);
+      const capability = capabilities(entry, slug);
+      expect(capability.kind).toBe(core.kind);
+      expect(capability.multiple).toBe(supported);
+      expect(capability.privateInformation).toBe(privateGames.has(slug) || !!core.passDevice);
       if (FullTable || Table || core.passDevice || privateGames.has(slug))
         expect(supported).toBe(false);
       if (!supported) {
