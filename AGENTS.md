@@ -109,3 +109,7 @@ tasks/
   STATUS.md         global epic checklist
   epics/            per-epic task files
 ```
+
+## Two Player Games
+
+For new games or appearance work in apps-games/two-player use [.agents/skills/two-player-game-design/SKILL.md](.agents/skills/two-player-game-design/SKILL.md).

@@ -26,7 +26,7 @@ it("inventories each loaded game and its current renderer", async () => {
     const mod = await loadGame(entry);
     expect(mod.core.id).toBe(key);
     const group = batches.get(key);
-    if (!group && !process.env.THEME_INVENTORY) continue;
+    if (!group) throw Error(key + " requires five tracker entries");
     expect(group?.length, key).toBe(5);
     const text = readdirSync("src/games/" + key, { recursive: true })
       .filter((f) => /\.(tsx?|css)$/.test(String(f)))

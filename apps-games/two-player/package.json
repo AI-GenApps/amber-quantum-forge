@@ -16,6 +16,10 @@
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
     "cap:sync": "vite build && cap sync",
+    "themes:check": "vitest run test/theme-coverage.test.ts test/theme-inventory.test.ts",
+    "themes:capture": "node scripts/themes/capture.mjs",
+    "themes:report": "node scripts/themes/report.mjs",
+    "themes:verify": "bun run themes:check && bun run build:themes && bun run themes:capture && bun run themes:report",
     "themes:inventory": "THEME_INVENTORY=1 vitest run test/theme-inventory.test.ts"
   },
   "dependencies": {
