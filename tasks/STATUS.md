@@ -49,6 +49,10 @@ Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Game
 - [ ] 30-roblox — Roblox games (roblox-ts/Rojo foundation; Parcel Hop, Harbour Lunch, Mossling and Wobblecake slices) — merged, awaiting Studio playtests, monetization IDs and listings
 - [x] 30-youtube-playables — YouTube Playables (SDK integration, validated ZIP bundles and browser smoke checks for three games)
 
+## Mobile distribution
+
+- [ ] [42 · Thumbfoolery for iOS and Android](epics/42-two-player-mobile/STATUS.md) · Independent mobile app, shared games, signed betas and store release.
+
 ## Hosting
 
 - [ ] 31 — Cloudflare game deployments

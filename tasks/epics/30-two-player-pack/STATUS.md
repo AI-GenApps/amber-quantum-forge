@@ -1,5 +1,7 @@
 # Epic 30 — Two-player pack (Thumbfoolery)
 
+[Mobile packaging and store distribution](../42-two-player-mobile/STATUS.md) are tracked in Epic 42.
+
 Status: in progress (base milestones M1, M2 and M3 built; batches B01, B02, B03, B04, B05, B06, B07, B08, B09 and B10 done; no batch is open)
 
 ## Purpose

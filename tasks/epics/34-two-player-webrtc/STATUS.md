@@ -1,5 +1,7 @@
 # Epic 34 — Two phones with WebRTC
 
+[Mobile packaging and store distribution](../42-two-player-mobile/STATUS.md) are tracked in Epic 42.
+
 [Architecture and pairing contract](README.md) • [Pilot runbook](runbook.md) • [Production · 24 shared games and nine Quick pair games](https://w3games-two-player.apis.workers.dev) • [Release evidence](09-release.md#consolidated-production-origin)
 
 | Task | Depends on | Status |
