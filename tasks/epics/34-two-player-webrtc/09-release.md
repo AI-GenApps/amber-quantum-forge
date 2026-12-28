@@ -42,6 +42,10 @@ Eight local Worker tests and seven local multiplayer browser tests passed. Two i
 
 These single samples measure connection time after pairing notification. They do not measure gameplay latency or count as device qualification. Verify physical scans, access controls, billing alerts, rotation, CI credentials, rollback and the device matrix before production.
 
-## Production preparation on 2026-12-28
+## Production on 2026-12-28
 
-The release owner approved all nine two-phone adapters at 100% admission on duo-pilot-production.apis.workers.dev. Parties remain off. Production builds tag opt-in analytics as production and ignore the developer-mode flag. The owner will handle billing alerts directly in the Cloudflare account. The physical-device matrix and rollback drill remain open. Deployment requires Cloudflare access and production TURN credentials.
+The release owner approved all nine two-phone adapters at 100% admission on duo-pilot-production.apis.workers.dev. Parties remain off. Production builds tag opt-in analytics as production and ignore the developer-mode flag. The owner will handle billing alerts directly in the Cloudflare account. The physical-device matrix and rollback drill remain open.
+
+[GitHub Actions](https://github.com/AI-GenApps/amber-quantum-forge/actions/runs/52234095981) published `2e9c957f` to [production](https://duo-pilot-production.apis.workers.dev) as Worker version `a8fab514-89bf-4ca4-8a67-b30a0b6bc9f2`. The first run stopped before publishing on an obsolete empty-allowlist assertion. The corrected test checks the nine games, TURN and party isolation. All 1,517 app tests passed.
+
+Live room creation and cleanup succeeded for all nine games. Party creation returned 404. Two isolated Chromium sessions paired, exchanged a Tic Tac Toe move and left on both direct and forced TURN paths. Diagnostics remained hidden with the developer flag set. Production analytics tags and redaction were verified using intercepted SDK requests. Live PostHog ingestion was not tested.
