@@ -7,6 +7,7 @@ import { click, type Harness, mountApp, settle } from "./helpers";
 
 let app: Harness | null = null;
 afterEach(() => {
+  sessionStorage.removeItem("duo.developerMode");
   app = null;
   document.body.replaceChildren();
 });
@@ -254,7 +255,11 @@ describe("play screen: a game that throws", () => {
     }),
   };
 
-  it("shows an error with a Back button instead of freezing, and Back goes home", async () => {
+  it.each([
+    false,
+    true,
+  ])("keeps error details behind developer mode (%s) and Back goes home", async (developer) => {
+    sessionStorage.setItem("duo.developerMode", String(developer));
     app = await mountApp({ sandbox: [broken] });
     app.services.router.push("play", {
       slug: "sandbox-broken",
@@ -267,7 +272,9 @@ describe("play screen: a game that throws", () => {
     app.frames(300);
     await settle();
     expect(q("match")).toBeNull();
-    expect(q("play-error")?.textContent).toContain("the core blew up");
+    expect(q("play-status")?.textContent).toContain("Something went wrong");
+    if (developer) expect(q("play-error")?.textContent).toContain("the core blew up");
+    else expect(q("play-status")?.textContent).not.toContain("the core blew up");
     click(app.host.querySelector("[data-testid='play-status'] button"));
     await settle();
     expect(app.services.router.current.name).toBe("home");

@@ -74,7 +74,7 @@ export function startBrowser(s: AppServices) {
     const category = ARCHETYPES.find(
       (a) => a.id.toLowerCase() === parts[2] && parts.length === 3 && parts[1] === "category",
     );
-    const search = path === "/search" || (path.startsWith("/games/") && !!saved?.query);
+    const search = path === "/search" || path.startsWith("/games/");
     Object.assign(s.lobby, {
       filter:
         category?.id ??

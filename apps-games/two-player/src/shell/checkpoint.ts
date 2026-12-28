@@ -7,7 +7,23 @@ function open() {
   db ??= new Promise<IDBDatabase>((resolve, reject) => {
     const req = indexedDB.open("duo-matches", 1);
     req.onupgradeneeded = () => req.result.createObjectStore("matches");
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const conn = req.result;
+      conn.onversionchange = () => {
+        conn.close();
+        db = undefined;
+      };
+      const tx = conn.transaction("matches", "readwrite");
+      const cursor = tx.objectStore("matches").openCursor();
+      cursor.onsuccess = () => {
+        const row = cursor.result;
+        if (!row) return;
+        if (!Number.isFinite(row.value?.time) || row.value.time < Date.now() - 86400000)
+          row.delete();
+        row.continue();
+      };
+      resolve(conn);
+    };
     req.onerror = () => reject(req.error);
     req.onblocked = () => reject(Error("Storage busy"));
   });
