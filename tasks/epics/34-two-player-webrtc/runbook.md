@@ -11,7 +11,7 @@ From the repository root, install once with `bun install --frozen-lockfile`. Bui
 (cd apps/duo-worker && bun run dev)
 ```
 
-Open http://127.0.0.1:8791 on the development machine. Create an invitation from one of the six pilot cards. Open the copied link in a second browser profile. A localhost QR points back to the scanning device. Use HTTPS staging for physical phones.
+Open http://127.0.0.1:8791 on the development machine. Create an invitation from one of the nine pilot cards. Open the copied link in a second browser profile. A localhost QR points back to the scanning device. Use HTTPS staging for physical phones.
 
 The default Vite build leaves the pilot off. Rebuild with `bun run build` before local packaging. Keep VITE_DUO_GAMES unset for desktop and Capacitor builds. The dedicated workflow tests the pilot, including QR pixel decoding, separately from the offline suite.
 

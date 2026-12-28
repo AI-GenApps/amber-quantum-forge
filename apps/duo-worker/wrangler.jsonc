@@ -11,7 +11,7 @@
     "local": {
       "name": "duo-pilot-local",
       "vars": {
-        "GAMES": "tic-tac-toe,palm-slap,air-hockey,bubble-nim,reversi,four-in-a-row",
+        "GAMES": "tic-tac-toe,palm-slap,air-hockey,bubble-nim,reversi,four-in-a-row,super-tic-tac-toe,mancala,dots-and-boxes",
         "ICE": "local",
         "ROLLOUT": 100
       },
@@ -43,7 +43,7 @@
     "staging": {
       "name": "duo-pilot-staging",
       "vars": {
-        "GAMES": "tic-tac-toe,palm-slap,air-hockey,bubble-nim,reversi,four-in-a-row",
+        "GAMES": "tic-tac-toe,palm-slap,air-hockey,bubble-nim,reversi,four-in-a-row,super-tic-tac-toe,mancala,dots-and-boxes",
         "ICE": "turn",
         "ROLLOUT": 100
       },

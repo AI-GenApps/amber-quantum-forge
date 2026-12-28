@@ -24,9 +24,9 @@ apps-games/two-player/src/{catalog,online,games}, apps-games/two-player-core/src
 
 ## Progress
 
-[Generated catalog matrix](coverage.md) • [Public turns batch](10a-public-turns.md)
+[Generated catalog matrix](coverage.md) • [Public turns batch](10a-public-turns.md) • [Forced boards and bonus turns](10b-grid-turns.md) • [Privacy audit](10c-private-games.md)
 
-Six games can opt in on the pilot. The remaining 98 are local only. The catalog test compares the client build, Worker environments and protocol list, checks every entry against the default-off rule and regenerates the matrix with `bunx vitest run test/online.test.ts -u` from the web game directory. Review every changed row before accepting an update.
+Nine games can opt in on the pilot build. The remaining 95 are local only. The catalog test compares the client build, Worker environments and protocol list, checks every entry against the default-off rule and regenerates the matrix with `bunx vitest run test/online.test.ts -u` from the web game directory. Review every changed row before accepting an update.
 
 Phase 09 device and cost gates remain open. Keep additional reaction and continuous games local until the relevant pilots pass. Review private handoff games, hidden cards and Poker separately before enabling them.
 

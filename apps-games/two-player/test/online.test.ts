@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { pilots, views } from "@repo/duo-protocol";
+import { create, frame, pilots, version, views } from "@repo/duo-protocol";
 import { expect, it } from "vitest";
 import { CATALOG, loadGame } from "../src/catalog";
 import { enabled } from "../src/online/flags";
@@ -19,6 +19,15 @@ it("keeps the pilot list in sync and production disabled", () => {
   for (const slug of pilots) expect(CATALOG.some((entry) => entry.slug === slug)).toBe(true);
 });
 
+const privateGames = new Map([
+  ["card-chase", "Hidden draw order"],
+  ["pair-flip", "Hidden cards"],
+  ["mystery-faces", "Secret face and handoff"],
+  ["animal-quiz", "Secret animal and handoff"],
+  ["fleet-hunt", "Private fleet and handoff"],
+  ["poker", "FullTable and bot seats"],
+]);
+
 it("keeps all games local by default, including shared tables", async () => {
   const rows = await Promise.all(
     CATALOG.map(async (entry) => {
@@ -26,21 +35,26 @@ it("keeps all games local by default, including shared tables", async () => {
       const { id, slug, archetype } = entry;
       expect(enabled(slug, "")).toBe(false);
       const supported = enabled(slug, slug);
-      if (FullTable || Table || core.passDevice || slug === "pair-flip")
+      if (FullTable || Table || core.passDevice || privateGames.has(slug))
         expect(supported).toBe(false);
-      const reason = FullTable
-        ? "FullTable and bot seats"
-        : Table
+      if (!supported) {
+        expect(create.safeParse({ version, game: slug }).success).toBe(false);
+        expect(frame.safeParse({ type: "select", generation: 1, game: slug }).success).toBe(false);
+        expect(
+          frame.safeParse({ type: "hello", generation: 1, version, games: [slug] }).success,
+        ).toBe(false);
+      }
+      const reason =
+        privateGames.get(slug) ??
+        (FullTable || Table
           ? "Shared table"
           : core.passDevice
             ? "Private handoff"
-            : slug === "pair-flip"
-              ? "Hidden cards"
-              : core.kind === "turn"
-                ? "Move and view review"
-                : archetype === "RT"
-                  ? "Reaction timing review"
-                  : "Input and sync review";
+            : core.kind === "turn"
+              ? "Move and view review"
+              : archetype === "RT"
+                ? "Reaction timing review"
+                : "Input and sync review");
       const adapter = core.kind === "turn" ? "Turn" : slug === "palm-slap" ? "Tap" : "Paddle";
       return (
         "| " +

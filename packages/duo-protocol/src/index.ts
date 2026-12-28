@@ -2,7 +2,7 @@ import { z } from "zod";
 import { pilots } from "./games";
 
 export { pilots };
-export const version = "duo-1.1";
+export const version = "duo-1.2";
 export const game = z.enum(pilots);
 export type Game = z.infer<typeof game>;
 export const token = z.string().regex(/^[a-f0-9]{64}$/);
@@ -53,7 +53,14 @@ export type Signal = z.infer<typeof signal>;
 const run = { row: count.max(5), from: count.max(5), to: count.max(5) };
 const ordered = ({ from, to }: { from: number; to: number }) => from <= to;
 const square = count.max(63);
+const small = count.max(8);
+const mark = z.strictObject({ board: small, cell: small });
+const pit = count.max(5);
+const edge = count.max(59);
 export const action = z.union([
+  mark,
+  z.strictObject({ pit }),
+  z.strictObject({ line: edge }),
   z.strictObject({ cell: square }),
   z.strictObject({ column: count.max(6) }),
   z.strictObject(run).refine(ordered),
@@ -66,6 +73,9 @@ export const action = z.union([
 ]);
 export type Action = z.infer<typeof action>;
 export function accepts(slug: Game, input: Action) {
+  if ("board" in input) return slug === "super-tic-tac-toe";
+  if ("pit" in input) return slug === "mancala";
+  if ("line" in input) return slug === "dots-and-boxes";
   if ("cell" in input) return slug === "reversi" || (slug === "tic-tac-toe" && input.cell <= 8);
   if ("column" in input) return slug === "four-in-a-row";
   if ("row" in input) return slug === "bubble-nim";
@@ -129,7 +139,49 @@ const grid = (width: number, height: number) =>
     height: z.literal(height),
     cells: z.array(seat.nullable()).length(width * height),
   });
+const stones = count.max(48);
+const rowOfPits = z.array(stones).length(6);
 export const views = {
+  "super-tic-tac-toe": z.strictObject({
+    you: seat,
+    turn: seat,
+    winner,
+    cells: z.array(seat.nullable()).length(81),
+    owners: z.array(z.union([seat, z.literal("none")]).nullable()).length(9),
+    forced: small.nullable(),
+    line: z.array(small).length(3).nullable(),
+    last: mark.nullable(),
+    moves: count.max(81),
+  }),
+  mancala: z.strictObject({
+    you: seat,
+    turn: seat,
+    winner,
+    pits: z.strictObject({ p1: rowOfPits, p2: rowOfPits }),
+    stores: z.strictObject({ p1: stones, p2: stones }),
+    last: z
+      .strictObject({
+        seat,
+        pit,
+        stones,
+        path: z.array(count.max(12)).max(48),
+        captured: stones,
+        extraTurn: z.boolean(),
+      })
+      .nullable(),
+  }),
+  "dots-and-boxes": z.strictObject({
+    you: seat,
+    turn: seat,
+    winner: seat.nullable(),
+    lines: z.array(seat.nullable()).length(60),
+    owners: z.array(seat.nullable()).length(25),
+    sides: z.array(count.max(4)).length(25),
+    score: scores,
+    drawn: count.max(60),
+    last: edge.nullable(),
+    completed: z.array(count.max(24)).max(2),
+  }),
   "bubble-nim": z.strictObject({
     you: seat,
     turn: seat,

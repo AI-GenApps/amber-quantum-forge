@@ -5,4 +5,7 @@ export const pilots = [
   "bubble-nim",
   "reversi",
   "four-in-a-row",
+  "super-tic-tac-toe",
+  "mancala",
+  "dots-and-boxes",
 ] as const;

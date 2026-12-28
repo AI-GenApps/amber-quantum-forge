@@ -49,6 +49,6 @@ The lobby (today's pick, category rows, all-games grid), the pre-game card (vs F
 
 ## Two-phone web pilot
 
-Run `bun run build:pilot` here, then `bun run dev` in `apps/duo-worker`. Open http://127.0.0.1:8791 in two browser profiles. Choose Tic Tac Toe, Palm Slap, Air Hockey, Bubble Nim, Reversi or Four in a Row, select **Play on two phones**, and create an invite. Open the copied link in the other profile. The local Worker uses direct connections only. Run `bun run e2e:pilot` here against the pilot build to launch the isolated test Worker automatically.
+Run `bun run build:pilot` here, then `bun run dev` in `apps/duo-worker`. Open http://127.0.0.1:8791 in two browser profiles. Choose Tic Tac Toe, Palm Slap, Air Hockey, Bubble Nim, Reversi, Four in a Row, Super Tic Tac Toe, Mancala or Dots and Boxes, select **Play on two phones**, and create an invite. Open the copied link in the other profile. The local Worker uses direct connections only. Run `bun run e2e:pilot` here against the pilot build to launch the isolated test Worker automatically.
 
 For physical QR scans, managed TURN and release gates, see the [pilot runbook](../../tasks/epics/34-two-player-webrtc/runbook.md). The regular build keeps online play disabled.

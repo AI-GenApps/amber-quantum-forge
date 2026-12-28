@@ -11,10 +11,13 @@ import {
 import { createMatchRunner, type MatchRunner } from "@web-games/two-player-core";
 import type { HockeyView } from "@web-games/two-player-core/games/73-air-hockey";
 import type { GameModule } from "../catalog";
+import { game as superGrid } from "../games/9-super-tic-tac-toe";
 import { game as grid } from "../games/33-tic-tac-toe";
 import { game as palm } from "../games/34-palm-slap";
 import { game as nim } from "../games/55-bubble-nim";
+import { game as mancala } from "../games/58-mancala";
 import { game as hockey } from "../games/73-air-hockey";
+import { game as dots } from "../games/84-dots-and-boxes";
 import { game as reversi } from "../games/90-reversi";
 import { game as four } from "../games/103-four-in-a-row";
 import { makeGameRng, newMatchSeed } from "../loop";
@@ -23,6 +26,9 @@ import { TapQueue } from "./timing";
 
 const modules: Record<Game, GameModule> = {
   "tic-tac-toe": grid,
+  "super-tic-tac-toe": superGrid,
+  mancala,
+  "dots-and-boxes": dots,
   "bubble-nim": nim,
   "four-in-a-row": four,
   reversi,

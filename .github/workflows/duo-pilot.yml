@@ -42,7 +42,7 @@ jobs:
       - name: Protocol and pilot rules
         run: |
           (cd packages/duo-protocol && bun run typecheck && bun run test)
-          (cd apps-games/two-player-core && bun run typecheck && bun run test src/games/{33-tic-tac-toe,34-palm-slap,73-air-hockey,55-bubble-nim,90-reversi,103-four-in-a-row})
+          (cd apps-games/two-player-core && bun run typecheck && bun run test src/games/{33-tic-tac-toe,34-palm-slap,73-air-hockey,55-bubble-nim,90-reversi,103-four-in-a-row,9-super-tic-tac-toe,58-mancala,84-dots-and-boxes})
       - name: Build and verify local modes
         working-directory: apps-games/two-player
         run: |

@@ -4,6 +4,9 @@ import { Match } from "../src/online/match";
 
 for (const [slug, invalid, foreign] of [
   ["bubble-nim", { row: 0, from: 3, to: 2 }, { column: 0 }],
+  ["super-tic-tac-toe", { board: 9, cell: 0 }, { cell: 1 }],
+  ["mancala", { pit: 6 }, { line: 0 }],
+  ["dots-and-boxes", { line: 60 }, { pit: 0 }],
   ["reversi", { cell: 64 }, { row: 1, from: 0, to: 2 }],
   ["four-in-a-row", { column: 7 }, { cell: 2 }],
 ] as const) {
@@ -47,8 +50,13 @@ for (const [slug, invalid, foreign] of [
         }
         const view = check();
         const player = view.turn === "p1" ? host : guest;
-        const move = host.game.core.legalActions?.(view, view.turn)[0];
         const revision = host.state.revision;
+        const move =
+          slug === "mancala" && revision === 0
+            ? { pit: 2 }
+            : slug === "dots-and-boxes" && revision < 4
+              ? { line: [0, 5, 30, 31][revision] }
+              : host.game.core.legalActions?.(view, view.turn)[0];
         if (!revision) {
           expect(guest.submit(foreign)).toBe(false);
           expect(guest.submit(move)).toBe(true);
@@ -57,7 +65,16 @@ for (const [slug, invalid, foreign] of [
         expect(player.submit(invalid)).toBe(false);
         expect(player.submit(move)).toBe(true);
         expect(host.state.revision).toBe(revision + 1);
-        check();
+        const after = check();
+        if (slug === "mancala" && revision === 0)
+          expect(after).toMatchObject({ turn: "p1", last: { extraTurn: true } });
+        if (slug === "dots-and-boxes" && revision === 3)
+          expect(after).toMatchObject({ turn: "p2", completed: [0] });
+        if (slug === "super-tic-tac-toe" && revision === 0) {
+          expect(after).toMatchObject({ forced: 0 });
+          expect(guest.submit({ board: 1, cell: 1 })).toBe(true);
+          expect(host.state.revision).toBe(1);
+        }
         if (revision === 0) {
           host.suspend();
           guest.suspend();

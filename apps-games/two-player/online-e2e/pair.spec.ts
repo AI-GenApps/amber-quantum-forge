@@ -200,6 +200,9 @@ test("a signaling reconnect leaves healthy gameplay intact", async ({ page, brow
 });
 
 for (const [slug, selector] of [
+  ["super-tic-tac-toe", '[data-testid^="sttt-cell-"]'],
+  ["mancala", '[data-testid^="mancala-tap-"]:enabled'],
+  ["dots-and-boxes", '[data-testid^="dab-pick-"]'],
   ["bubble-nim", ".bn__btn"],
   ["four-in-a-row", ".fiar__col:enabled"],
   ["reversi", '[aria-label$="playable"]'],
@@ -208,7 +211,12 @@ for (const [slug, selector] of [
     const guest = await browser.newPage({ viewport: { width: 360, height: 740 } });
     await prepareDisconnect(guest);
     await pair(page, guest, slug);
-    const prompt = slug === "four-in-a-row" ? "Slide, lift to drop" : "Your move";
+    const prompt =
+      slug === "four-in-a-row"
+        ? "Slide, lift to drop"
+        : slug === "super-tic-tac-toe" || slug === "mancala"
+          ? /^Your turn/
+          : "Your move";
     for (const player of [page, guest]) {
       await expect(player.getByText(prompt)).toBeVisible({ timeout: 10000 });
       if (player === guest) {
