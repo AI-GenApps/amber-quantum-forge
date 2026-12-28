@@ -1,3 +1,4 @@
+import type { TableGame } from "@repo/duo-protocol/games";
 import type { BotLevel, MatchMode } from "@web-games/two-player-core";
 
 export interface PlayParams {
@@ -13,7 +14,7 @@ export interface PlayParams {
 export type Routes = {
   home: undefined;
   multiplayer: { join?: boolean; expired?: boolean };
-  party: { invite?: string; snakes?: boolean; resume?: boolean };
+  party: { invite?: string; snakes?: boolean; table?: TableGame; resume?: boolean };
   online: { slug: string | null } | { invite: string } | { resume: true };
   card: { slug: string; how?: boolean };
   play: PlayParams;

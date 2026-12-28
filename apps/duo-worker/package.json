@@ -9,9 +9,10 @@
     "dev": "wrangler dev --env local --port 8791"
   },
   "dependencies": {
-    "@web-games/two-player-core": "workspace:*",
+    "@repo/duo-protocol": "workspace:*",
+    "@simplewebauthn/server": "13.3.3",
     "@web-games/kit": "workspace:*",
-    "@repo/duo-protocol": "workspace:*"
+    "@web-games/two-player-core": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261110.1",

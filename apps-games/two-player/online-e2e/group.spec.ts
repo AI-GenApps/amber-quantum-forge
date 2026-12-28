@@ -195,3 +195,64 @@ if (process.env.THEME_ROOMS === "1") {
         await guest.close();
       });
 }
+
+for (const [slug, title] of [
+  ["chess", "Chess"],
+  ["poker", "Midnight Hold’em"],
+] as const) {
+  test("create a room directly from " + slug, async ({ page: host, browser }) => {
+    const guest = await browser.newPage();
+    await host.goto("/");
+    await tile(host, slug).click();
+    await button(host, "Play with friends").click();
+    await expect(host.locator(".duo-online h1")).toContainText(new RegExp(title, "i"));
+    await button(host, "Create invite").click();
+    const input = host.getByLabel("Invitation link");
+    await expect(input).toHaveCSS(
+      "font-family",
+      await host.locator(".duo-online").evaluate((el) => getComputedStyle(el).fontFamily),
+    );
+    await enter(host, guest, await input.inputValue());
+    await host
+      .getByRole("button", { name: new RegExp("Play .*" + title + ".*2 players", "i") })
+      .click();
+    await startTable(host, guest);
+    await expect(button(guest, "Pause")).toBeVisible();
+    await guest.close();
+  });
+}
+
+if (process.env.THEME_ROOMS === "1") {
+  test("room creation follows the selected theme on every phone", async ({ page }) => {
+    for (const theme of ["pop", "rush", "club", "puff", "byte"]) {
+      await page.goto("/settings");
+      await page
+        .locator(".samples button")
+        .filter({ hasText: new RegExp(theme, "i") })
+        .click();
+      await button(page, "Apply").click();
+      await expect(button(page, "Apply")).toBeEnabled();
+      await page.goto("/games/chess");
+      await button(page, "Play with friends").click();
+      await expect(page.locator("html")).toHaveAttribute("data-duo-theme", theme);
+      for (const [selector, token] of [
+        ["h1", "display"],
+        ["p", "body"],
+        ["input", "body"],
+      ] as const) {
+        const element = page.locator(".duo-online " + selector).first();
+        const expected = await element.evaluate(
+          (el, key) =>
+            getComputedStyle(el)
+              .getPropertyValue("--wg-font-" + key)
+              .split(",")[0]
+              ?.replaceAll('"', "")
+              .trim(),
+          token,
+        );
+        expect(expected).toBeTruthy();
+        expect(await element.evaluate((el) => getComputedStyle(el).fontFamily)).toContain(expected);
+      }
+    }
+  });
+}

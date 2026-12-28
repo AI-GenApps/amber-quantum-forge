@@ -44,3 +44,10 @@ The host owns the board. The Worker checks seat, phase, revision and game eligib
 Tests cover single-code play, winner agreement, scores and rematches with two through five Chromium contexts, guest recovery during Snakes and Ladders and Tic Tac Toe, all nine pair adapters, switching, waiting and removal. Local forced TURN covered the four group sizes. Physical iOS and Android scans, mobile handoffs, live analytics ingestion and sustained relay capacity remain field checks.
 
 Production and staging use separate Party namespaces with the additive v2-party migration. Pushes to main publish production through GitHub Actions. Staging remains manual. To turn off group creation, disable VITE_DUO_PARTY in the build and unset PARTY_GAME in the affected environment. Preserve the migration and binding. Quick pair continues to use the original Room service.
+
+## Web room follow-up
+
+- Keep the paired board or roster available during recovery. Stop input while the board is stale. Use a floating status with reduced motion support. Preserve exit and scores, offer a fresh host invitation after timeout and keep initial invite errors separate.
+- Use the selected theme's body and display fonts in the room creator, including profile and invitation inputs.
+- Offer Play with friends from all 14 server-managed game cards. Keep the requested game within reach after approval. Allow extra Poker players to join before the host chooses the game. Keep Quick pair and Snakes and Ladders on their existing paths.
+- Regression checks live in the pair and group browser suites. Run the five-theme room check with THEME_ROOMS=1 and DUO_PARTY_TEST=1 against the themes build. Physical checks are deferred to the [attached-iPhone task](../42-two-player-mobile/iphone-device-qa.md).

@@ -68,6 +68,7 @@ jobs:
           bunx playwright install --with-deps chromium
           bun run e2e boot.spec.ts shell.spec.ts helpers/helpers.spec.ts
           bun run build:pilot
+          bun run themes:isolation
       - name: Verify static assets
         run: bun -e 'import {checkSite} from "./scripts/games/cloudflare.ts"; await checkSite("apps-games/two-player/dist")'
       - name: Verify room Worker
@@ -120,7 +121,7 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
         run: |
-          (cd apps-games/two-player && bun run build:production && bun run themes:isolation && DUO_TEST_ENV=production DUO_PARTY_TEST=1 bun run e2e:pilot metrics.spec.ts group.spec.ts navigation.spec.ts)
+          (cd apps-games/two-player && bun run build:production && THEME_ROOMS=1 DUO_PARTY_TEST=1 bun run e2e:pilot group.spec.ts -g "room creation follows the selected theme" && DUO_TEST_ENV=production DUO_PARTY_TEST=1 bun run e2e:pilot metrics.spec.ts group.spec.ts navigation.spec.ts)
           bun -e 'import {checkSite} from "./scripts/games/cloudflare.ts"; await checkSite("apps-games/two-player/dist")'
           (cd apps/duo-worker && bunx wrangler deploy --env production --dry-run)
       - name: Publish two-phone production

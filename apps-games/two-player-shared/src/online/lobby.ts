@@ -143,7 +143,12 @@ export class Lobby {
       this.peer.restart();
     }
     if ((this.status === "invite" || this.status === "pairing") && Date.now() > this.deadline)
-      this.fail("Connection timed out. Ask for a new code.", "timeout");
+      this.fail(
+        this.room.friend
+          ? "Your friend disconnected."
+          : "Connection timed out. Ask for a new code.",
+        "timeout",
+      );
   }
   private receive(msg: Frame, motion: boolean) {
     if (this.status === "error") return;

@@ -4,7 +4,9 @@ import { effectiveReducedMotion, useServices } from "../shell/services";
 import type { Match } from "./match";
 export function Board({
   match,
+  frozen = false,
 }: {
+  frozen?: boolean;
   match: Pick<Match, "game" | "seat" | "submit"> & {
     slug: string;
     state: Pick<NonNullable<Match["state"]>, "phase" | "scores" | "countdown" | "view"> | null;
@@ -29,16 +31,22 @@ export function Board({
       <strong data-testid="online-score">
         Red {state?.scores.p1 ?? 0} · Blue {state?.scores.p2 ?? 0}
       </strong>
-      <div ref={box} class="online-board" data-game={match.slug} data-phase={state?.phase}>
+      <div
+        ref={box}
+        inert={frozen}
+        class="online-board"
+        data-game={match.slug}
+        data-phase={state?.phase}
+      >
         {state && (
-          <SeatZone seat="p1" disabled={state.phase !== "playing"}>
+          <SeatZone seat="p1" disabled={frozen || state.phase !== "playing"}>
             <Seat
               seat={seat}
               phase={state.phase}
               mode="friend"
               scores={state.scores}
               view={state.view}
-              submit={match.submit}
+              submit={frozen ? () => false : match.submit}
               size={size}
               isBot={false}
               feel={services.feel}

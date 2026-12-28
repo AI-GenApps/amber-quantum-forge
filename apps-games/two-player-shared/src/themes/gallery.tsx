@@ -1,21 +1,27 @@
-import { Arena } from "./Arena";
-import { installSprites } from "./sprites";
-
-const sprites = import.meta.glob<string>("../games/*/artwork/*/p[12].svg", {
-  query: "?url&no-inline",
-  import: "default",
-  eager: true,
-});
-
 import type { AppServices } from "../shell/services";
+import { Arena } from "./Arena";
 import type { manifest } from "./manifest";
 import type { ThemeId } from "./registry";
+import { installSprites } from "./sprites";
 
-const covers = import.meta.glob<string>("../games/*/artwork/*/cover.svg", {
-  query: "?url&no-inline",
-  import: "default",
-  eager: true,
-});
+const files: Record<string, string> = import.meta.glob<string>(
+  "../games/{33-tic-tac-toe,73-air-hockey}/artwork/*/cover.svg",
+  {
+    query: "?url&no-inline",
+    import: "default",
+    eager: true,
+  },
+);
+const loaders = {
+  pop: () => import("./popAssets"),
+  rush: () => import("./rushAssets"),
+  club: () => import("./clubAssets"),
+  puff: () => import("./puffAssets"),
+  byte: () => import("./byteAssets"),
+};
+export async function loadTheme(id: ThemeId) {
+  Object.assign(files, (await loaders[id]()).assets);
+}
 const games = Object.values(
   import.meta.glob<ReturnType<typeof manifest>>("../games/*/theme-manifest.ts", {
     eager: true,
@@ -25,20 +31,18 @@ const games = Object.values(
 const bySlug = new Map(games.map((game) => [game.game.replace(/^\d+-/, ""), game]));
 export function cover(id: ThemeId, slug: string) {
   const game = bySlug.get(slug);
-  return game ? covers[game.entries[id].cover] : undefined;
+  return game ? files[game.entries[id].cover] : undefined;
 }
 export function arenaCover(id: ThemeId, slug: string) {
   const entry = bySlug.get(slug)?.entries[id];
   return entry?.slots.includes("field") && entry.slots.includes("score")
-    ? covers[entry.cover]
+    ? files[entry.cover]
     : undefined;
 }
 export function attach(services: AppServices) {
   installSprites(
     (game, seat) =>
-      sprites[
-        "../games/" + game + "/artwork/" + services.settings.get().theme + "/" + seat + ".svg"
-      ],
+      files["../games/" + game + "/artwork/" + services.settings.get().theme + "/" + seat + ".svg"],
   );
   services.prepareArt = async (slug) => {
     const game = bySlug.get(slug);
@@ -46,7 +50,7 @@ export function attach(services: AppServices) {
     await Promise.all(
       game.entries[services.settings.get().theme].art.map((path) => {
         const img = new Image();
-        const src = sprites[path];
+        const src = files[path];
         if (!src) throw Error("Missing artwork");
         img.src = src;
         return img.decode();

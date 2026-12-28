@@ -5,6 +5,7 @@ import type { Routes } from "../shell/routes";
 import { useServices } from "../shell/services";
 import { useAddress } from "./address";
 import { Board } from "./Board";
+import { Interrupted } from "./Connection";
 import { connect, RoomError } from "./client";
 import { enabled } from "./flags";
 import { Lobby, type Recovery } from "./lobby";
@@ -30,7 +31,8 @@ export function Online(props: Routes["online"]) {
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
   const active = useRef(true);
-  const host = "slug" in props || ("resume" in props && restoreGuest()?.seat === "p1");
+  const host =
+    current?.host ?? ("slug" in props || ("resume" in props && restoreGuest()?.seat === "p1"));
   const slug = "slug" in props && props.slug && enabled(props.slug) ? props.slug : null;
   const track = () => observe(host, slug ?? "unknown", "resume" in props);
   const stats = useRef<ReturnType<typeof observe>>(undefined);
@@ -51,7 +53,7 @@ export function Online(props: Routes["online"]) {
     owner.close();
     router.reset("home");
   };
-  const begin = async () => {
+  const begin = async (fresh = false) => {
     if (busy) return;
     setBusy(true);
     setError("");
@@ -66,13 +68,13 @@ export function Online(props: Routes["online"]) {
         throw new RoomError("Try opening the game in a different browser.", "unsupported");
       if ("slug" in props && props.slug && !slug) throw new RoomError("This game is unavailable.");
       const session =
-        "resume" in props
+        "resume" in props && !fresh
           ? restoreGuest()
           : await connect(slug, "invite" in props ? props.invite : undefined);
       if (!session) throw new RoomError("This room has ended. Ask for a new code.", "expired");
       metrics?.admitted(session.game);
       const saved: Recovery | undefined =
-        "resume" in props && host
+        "resume" in props && !fresh && host
           ? JSON.parse(sessionStorage.getItem("host." + session.room) ?? "null")
           : undefined;
       const next = new Lobby(
@@ -149,6 +151,8 @@ export function Online(props: Routes["online"]) {
   useLayoutEffect(() => {
     if (message) rememberGuest(null);
   }, [message]);
+  const interrupted =
+    current?.room.friend && (current.status === "pairing" || current.status === "error");
   const title = (key: string | null) => games.find((g) => g.slug === key)?.name;
   if (current?.status === "lobby" && !current.game) {
     const suggested = current.room.suggested;
@@ -204,7 +208,7 @@ export function Online(props: Routes["online"]) {
               type="button"
               disabled={busy}
               class="duo-button duo-button--primary"
-              onClick={begin}
+              onClick={() => void begin()}
             >
               {busy ? "Connecting…" : host ? "Create invite" : "Join"}
             </button>
@@ -212,9 +216,9 @@ export function Online(props: Routes["online"]) {
         )}
         {message && (
           <>
-            <p role="alert">{message}</p>
+            {!interrupted && <p role="alert">{message}</p>}
             {host && (
-              <button type="button" class="duo-button" onClick={begin}>
+              <button type="button" class="duo-button" onClick={() => void begin(true)}>
                 New invite
               </button>
             )}
@@ -271,8 +275,10 @@ export function Online(props: Routes["online"]) {
             </div>
           </>
         )}
-        {current?.status === "pairing" && (
-          <p role="status">{current.room.friend ? "Reconnecting…" : "Connecting phones…"}</p>
+        {interrupted ? (
+          <Interrupted room={current} />
+        ) : (
+          current?.status === "pairing" && <p role="status">Connecting phones…</p>
         )}
         {current?.status === "lobby" && <RoomControls room={current} />}
         {current?.status === "playing" && current.match && <Board match={current.match} />}

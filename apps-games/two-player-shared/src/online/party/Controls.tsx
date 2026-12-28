@@ -1,5 +1,5 @@
 import { pilots, tables } from "@repo/duo-protocol/games";
-import { choice, manifest } from "@repo/duo-protocol/party";
+import { choice, colors, manifest, players } from "@repo/duo-protocol/party";
 import { useState } from "preact/hooks";
 import { ARCHETYPES, type CatalogFilter, filterCatalog } from "../../catalog";
 import { roomPath } from "../../shell/browser";
@@ -8,6 +8,7 @@ import { searchGames } from "../../shell/Home";
 import { useServices } from "../../shell/services";
 import { useStore } from "../../shell/store";
 import { Board } from "../Board";
+import { Interrupted } from "../Connection";
 import { compatible } from "../capabilities";
 import { Identity } from "../Options";
 import { RoomControls } from "../RoomControls";
@@ -164,6 +165,15 @@ export function Pair({ session: s }: Props) {
           </button>
           <Board match={l.match} />
         </>
+      ) : l?.room.friend && (l.status === "pairing" || l.status === "error") ? (
+        <>
+          {s.host && (
+            <button class="duo-button" type="button" onClick={back}>
+              Choose game
+            </button>
+          )}
+          <Interrupted room={l} />
+        </>
       ) : l?.status === "lobby" ? (
         <>
           <Scores session={s} />
@@ -178,5 +188,45 @@ export function Pair({ session: s }: Props) {
         </>
       )}
     </>
+  );
+}
+
+export function Seats({ session: s }: Props) {
+  const r = s.roster;
+  if (!r) return null;
+  const name = (seat: number) => players[seat - 1];
+  const playing = r.phase === "playing" || r.phase === "result";
+  return (
+    <div class="party-seats">
+      {r.members.map((m) => (
+        <div
+          key={m.id}
+          data-seat={m.seat}
+          data-active={playing && s.board?.turn === m.seat}
+          style={{ color: colors[m.seat - 1] }}
+        >
+          {s.group.summary.cards.find((c) => c.seat === m.seat)?.profile.name} · {name(m.seat)}{" "}
+          {m.seat === 1 ? "· Host" : ""}
+          {!m.online
+            ? " · Rejoining " + Math.max(0, Math.ceil((m.until - Date.now()) / 1000)) + "s"
+            : playing
+              ? " · " + (s.board?.positions[r.members.indexOf(m)] ?? 0)
+              : m.ready
+                ? " ✓"
+                : ""}
+          {s.host && m.seat !== 1 && (r.phase === "lobby" || r.phase === "paused") && (
+            <button
+              type="button"
+              aria-label={"Remove " + name(m.seat)}
+              onClick={() => {
+                if (confirm("Remove this player and lock the invitation?")) s.act("remove", m.id);
+              }}
+            >
+              ×
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
   );
 }

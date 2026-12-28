@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:production": "VITE_DUO_PARTY=true VITE_DUO_GAMES=$(bun -p '(await Bun.file(\"../../apps/duo-worker/wrangler.jsonc\").json()).env.production.vars.GAMES') vite build --mode production",
+    "build:production": "VITE_DUO_THEMES=true VITE_DUO_PARTY=true VITE_DUO_GAMES=$(bun -p '(await Bun.file(\"../../apps/duo-worker/wrangler.jsonc\").json()).env.production.vars.GAMES') vite build --mode production",
     "themes:isolation": "node scripts/themes/isolation.mjs",
     "build:themes": "VITE_DUO_THEMES=true bun run build:pilot",
     "build:party": "VITE_DUO_PARTY=true bun run build:pilot",
@@ -35,6 +35,7 @@
     "@capacitor/share": "8.0.3",
     "@capacitor/status-bar": "8.0.4",
     "@repo/duo-protocol": "workspace:*",
+    "@simplewebauthn/browser": "13.3.0",
     "@web-games/kit": "workspace:*",
     "@web-games/two-player-core": "workspace:*",
     "jsqr": "1.4.0",

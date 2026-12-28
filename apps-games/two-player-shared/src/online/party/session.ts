@@ -236,6 +236,7 @@ export class Session extends Race {
   move(action: unknown) {
     const t = this.roster?.table;
     if (
+      this.retrying ||
       !t ||
       this.roster?.phase !== "playing" ||
       t.turn !== this.me?.seat ||

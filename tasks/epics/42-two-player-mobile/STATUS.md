@@ -2,7 +2,7 @@
 
 Plan approved for tracking. Implementation in progress. Native proof and owner approval remain separate. Ship one offline-capable Capacitor app for iOS and Android alongside the existing web game. Store submission and public release require separate approval.
 
-[Build and sign on a Mac](mac-release.md) · [Android, testing, disclosures and release gates](beta.md)
+[Deferred attached-iPhone agent task](iphone-device-qa.md) · [Build and sign on a Mac](mac-release.md) · [Android, testing, disclosures and release gates](beta.md)
 
 Web production is verified at [33157555](https://github.com/AI-GenApps/amber-quantum-forge/actions/runs/52287230402). The [Android staging APK and unsigned production iPhone build](09.md) passed artifact checks. Signed installation, physical testing, verified links and store distribution remain open.
 

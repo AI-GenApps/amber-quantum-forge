@@ -20,6 +20,9 @@ export function Identity({ player }: { player: Profile }) {
   );
 }
 export function Editor({ room }: { room: Lobby | undefined }) {
+  const { savePlayer, playerRevision } = useServices();
+  const [revision, setRevision] = useState(() => playerRevision?.() ?? 0);
+  const [saving, setSaving] = useState(false);
   const [value, set] = useState(() => room?.room.me ?? loadProfile());
   const [hint, say] = useState("");
   const edit = (patch: Partial<Profile>) => {
@@ -67,10 +70,18 @@ export function Editor({ room }: { room: Lobby | undefined }) {
       <button
         type="button"
         class="duo-button"
-        onClick={() => {
+        disabled={saving}
+        onClick={async () => {
           const safe = profile.safeParse(value);
           if (!safe.success) return say("Use a short name with letters or numbers.");
-          if (!saveProfile(safe.data)) return say("Couldn’t save. Check your storage settings.");
+          if (savePlayer) {
+            setSaving(true);
+            const ok = await savePlayer(safe.data, revision);
+            setSaving(false);
+            if (!ok) return say("Couldn’t sync. Refresh your profile in Settings and try again.");
+            setRevision(playerRevision?.() ?? 0);
+          } else if (!saveProfile(safe.data))
+            return say("Couldn’t save. Check your storage settings.");
           room?.room.update(safe.data, room.peer.send, room.generation);
           room?.change();
           say("Saved");

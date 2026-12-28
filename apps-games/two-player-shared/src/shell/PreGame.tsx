@@ -1,3 +1,4 @@
+import { isTable } from "@repo/duo-protocol/games";
 import { Screen } from "@web-games/kit";
 import {
   BOT_LEVEL_NAMES,
@@ -211,12 +212,14 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
             Start
           </button>
           {import.meta.env.VITE_DUO_PARTY === "true" &&
-            slug === "snakes-ladders" &&
+            (slug === "snakes-ladders" || isTable(slug)) &&
             typeof RTCPeerConnection !== "undefined" && (
               <button
                 type="button"
                 class="duo-button"
-                onClick={() => services.router.push("party", { snakes: true })}
+                onClick={() =>
+                  services.router.push("party", isTable(slug) ? { table: slug } : { snakes: true })
+                }
               >
                 Play with friends
               </button>

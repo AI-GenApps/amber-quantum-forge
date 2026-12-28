@@ -40,3 +40,7 @@ Epic 40 shipped the public turn games. Shared rooms now include 24 games. Keep t
 - [08 · Complete the catalog in reviewable batches](08.md) · in progress
 - [09 · Testing and production gates](09.md) · in progress
 - [10 · Deployment and rollback](10.md) · in progress
+
+## Web rollout
+
+The owner requested production deployment of the complete catalog. Enable Pop by default and all five choices in Settings. Load artwork indexes one theme at a time to preserve the cold game launch budget. Keep the unthemed pilot isolation check and verify all five settings choices against the actual production build. Physical device and individual artwork reviews remain unrecorded.

@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { CATALOG } from "../../two-player-shared/src/catalog";
-import { arenaCover, cover } from "../../two-player-shared/src/themes/gallery";
+import { arenaCover, cover, loadTheme } from "../../two-player-shared/src/themes/gallery";
 import type { manifest } from "../../two-player-shared/src/themes/manifest";
 import { themes } from "../../two-player-shared/src/themes/registry";
 
@@ -135,7 +135,8 @@ it("rejects new games without art, missing Byte, copied covers, a missing sprite
   }
 });
 
-it("resolves every cover and confines arcade surfaces to the four arcade waves", () => {
+it("resolves every cover and confines arcade surfaces to the four arcade waves", async () => {
+  await Promise.all(themes.map(loadTheme));
   const rows = readFileSync("../../tasks/epics/41-five-themes/inventory.csv", "utf8")
     .trim()
     .split("\n")

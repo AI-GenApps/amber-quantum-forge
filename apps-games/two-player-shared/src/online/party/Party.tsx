@@ -1,22 +1,24 @@
 import { isTable } from "@repo/duo-protocol/games";
-import { colors, manifest, players } from "@repo/duo-protocol/party";
+import { manifest, players } from "@repo/duo-protocol/party";
 import { useContext, useEffect, useReducer, useState } from "preact/hooks";
 import { toDataURL } from "qrcode";
 import type { Routes } from "../../shell/routes";
 import { useServices } from "../../shell/services";
 import { useAddress } from "../address";
-import { Editor } from "../Options";
+import { ConnectionNotice } from "../Connection";
 import { Owner } from "../Owner";
 import { saved } from "./access";
 import { Race } from "./Board";
-import { Catalog, Pair, Requests, Scores } from "./Controls";
+import { Catalog, Pair, Requests, Scores, Seats } from "./Controls";
+import { CreateRoom } from "./CreateRoom";
 import { Session } from "./session";
 import { TableScreen } from "./TableScreen";
 import "../online.css";
 import "./party.css";
 
 const name = (seat: number) => players[seat - 1];
-export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
+export function Party(props: Routes["party"]) {
+  const { invite, snakes, table, resume: restoring } = props;
   const owner = useContext(Owner);
   const { router, games } = useServices();
   const [, redraw] = useReducer((n) => n + 1, 0);
@@ -84,6 +86,12 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
       s.close();
     };
   }, [s]);
+  const offline = r?.members.find((m) => !m.online);
+  const pair = s.group.pair;
+  const [preferred, setPreferred] = useState(table);
+  useEffect(() => {
+    if (r?.selected) setPreferred(undefined);
+  }, [r?.selected]);
   const playing = r?.phase === "playing" || r?.phase === "result";
   return (
     <section class="duo-online party">
@@ -91,7 +99,7 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
         <button type="button" class="duo-button duo-button--quiet" onClick={leave}>
           {s.roster && !s.error ? (s.host ? "Close room" : "Leave room") : "Back"}
         </button>
-        {r?.phase === "playing" && (
+        {!s.error && !s.retrying && r?.phase === "playing" && (
           <button type="button" class="duo-button" onClick={() => s.act("pause")}>
             Pause
           </button>
@@ -102,28 +110,30 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
             : "Multiple Phones"}
         </strong>
       </header>
+      {r &&
+        !s.error &&
+        !(pair?.room.friend && (pair.status === "pairing" || pair.status === "error")) &&
+        (s.retrying || offline) && (
+          <ConnectionNotice
+            text={
+              s.retrying
+                ? "Reconnecting to the room…"
+                : name(offline?.seat ?? 1) + " is reconnecting…"
+            }
+          />
+        )}
       <main>
         {s.error ? (
-          <p role="alert">{s.error}</p>
+          r ? (
+            <>
+              <Scores session={s} />
+              <ConnectionNotice text={s.error} ended />
+            </>
+          ) : (
+            <p role="alert">{s.error}</p>
+          )
         ) : !s.busy ? (
-          <>
-            <h1>{snakes ? "Snakes & Ladders" : s.host ? "Create a room" : "Join a room"}</h1>
-            <Editor room={undefined} />
-            <p>2–5 players · One phone each</p>
-            <p>
-              Play with people you trust. Private games run on our server. Your phones may share
-              network addresses.
-            </p>
-            <button
-              type="button"
-              class="duo-button duo-button--primary"
-              onClick={() => void s.begin(invite)}
-            >
-              {s.host ? "Create invite" : "Ask to join"}
-            </button>
-          </>
-        ) : s.retrying ? (
-          <p>Reconnecting…</p>
+          <CreateRoom session={s} {...props} />
         ) : !r ? (
           <p role="status">
             {s.code
@@ -144,39 +154,19 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
             {r.phase === "paused" && <strong>Game paused</strong>}
             {r.phase === "starting" && <strong>Get ready…</strong>}
             <Requests session={s} />
-            <div class="party-seats">
-              {r.members.map((m) => (
-                <div
-                  key={m.id}
-                  data-seat={m.seat}
-                  data-active={playing && s.board?.turn === m.seat}
-                  style={{ color: colors[m.seat - 1] }}
-                >
-                  {s.group.summary.cards.find((c) => c.seat === m.seat)?.profile.name} ·{" "}
-                  {name(m.seat)} {m.seat === 1 ? "· Host" : ""}
-                  {!m.online
-                    ? " · Rejoining " + Math.max(0, Math.ceil((m.until - Date.now()) / 1000)) + "s"
-                    : playing
-                      ? " · " + (s.board?.positions[r.members.indexOf(m)] ?? 0)
-                      : m.ready
-                        ? " ✓"
-                        : ""}
-                  {s.host && m.seat !== 1 && (r.phase === "lobby" || r.phase === "paused") && (
-                    <button
-                      type="button"
-                      aria-label={"Remove " + name(m.seat)}
-                      onClick={() => {
-                        if (confirm("Remove this player and lock the invitation?"))
-                          s.act("remove", m.id);
-                      }}
-                    >
-                      ×
-                    </button>
-                  )}
-                </div>
-              ))}
-            </div>
+            <Seats session={s} />
             {r.phase !== "playing" && <Scores session={s} />}
+            {!r.selected && preferred && (preferred === "poker" || r.members.length <= 2) && (
+              <button
+                type="button"
+                class="duo-button duo-button--primary"
+                disabled={r.members.length < 2 || s.retrying}
+                onClick={() => s.choose(preferred)}
+              >
+                Play {games.find((g) => g.slug === preferred)?.name} ·{" "}
+                {r.members.length < 2 ? "Waiting for friends" : r.members.length + " players"}
+              </button>
+            )}
             {!r.selected && r.members.length >= 2 && <Catalog session={s} />}
             {r.selected && <strong>{games.find((g) => g.slug === r.selected)?.name}</strong>}
             {r.selected === manifest.game && !playing && (
