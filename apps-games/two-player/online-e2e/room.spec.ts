@@ -88,7 +88,9 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
   }
   await expect(guest.getByText("Your turn")).toBeVisible();
   expect(offers).toBe(1);
-  await guest.getByTestId("board-p2-tap-1-0").dispatchEvent("click");
+  for (const p of [page, guest])
+    await expect(p.locator(".online-board")).toHaveJSProperty("inert", false);
+  await guest.getByTestId("board-p2-tap-1-0").click();
   await expect(page.getByText("Your turn")).toBeVisible();
   await page.getByText("Pause", { exact: true }).click();
   await page.getByText("Leave match").click();

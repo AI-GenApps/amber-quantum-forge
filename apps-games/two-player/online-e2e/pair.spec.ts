@@ -251,7 +251,9 @@ test("unreadable room responses show a friendly recovery message", async ({ page
   );
 });
 
-test("the board stays visible and safe through a reconnect timeout", async ({ page, browser }) => {
+test("the board stays visible and safe through a reconnect timeout", {
+  tag: "@fresh-worker",
+}, async ({ page, browser }) => {
   const guest = await browser.newPage();
   await prepareDisconnect(guest);
   await pair(page, guest, "tic-tac-toe");

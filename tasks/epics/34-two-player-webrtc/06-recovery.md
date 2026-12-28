@@ -23,3 +23,5 @@ apps-games/two-player/src/{online,shell,loop}, apps/duo-worker/src, apps-games/t
 - [ ] Run the shared checks, record evidence and update this task and the status table.
 
 Local Chromium verified background pause, mutual resume with the previous board, explicit leave and recovery after forcing the reliable channel closed. Recovery rebuilds the peer connection for fresh ICE. Physical handoff and real host loss remain open.
+
+On 28 December 2026 the full pairing job failed while requesting a replacement invite. The case passed alone. Run it with the reload and QR checks in a fresh local Worker so earlier matches do not consume its request budget. After reload, wait for both boards to accept input before clicking the guest's square. All three recovery checks passed locally together.
