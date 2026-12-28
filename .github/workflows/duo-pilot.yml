@@ -81,9 +81,24 @@ jobs:
         if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main'
         working-directory: apps/duo-worker
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.DUO_STAGING_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.DUO_STAGING_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: bunx wrangler deploy --env staging
+        run: |
+          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing staging deployment credentials"; exit 1; }
+          bunx wrangler deploy --env staging --message "$GITHUB_SHA"
+      - name: Verify staging origin
+        if: github.event_name == 'workflow_dispatch' && inputs.deploy_staging && github.ref == 'refs/heads/main'
+        run: |
+          origin=https://duo-pilot-staging.apis.workers.dev
+          for attempt in {1..12}; do
+            if curl -fsS "$origin/" | cmp -s - apps-games/two-player/dist/index.html &&
+              [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$origin/api/duo/v1/rooms")" = 403 ]; then
+              echo "Verified $origin"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
 
       - name: Verify production bundle
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
