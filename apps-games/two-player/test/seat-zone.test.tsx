@@ -1,8 +1,8 @@
 import type { GestureSink } from "@web-games/two-player-core";
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
-import { SeatZone, seatPointFromClient, useSeatSink } from "../src/input";
-import { SeatRegion, SplitScreen } from "../src/layout";
+import { SeatZone, seatPointFromClient, useSeatSink } from "../../two-player-shared/src/input";
+import { SeatRegion, SplitScreen } from "../../two-player-shared/src/layout";
 
 const BOX = { left: 10, top: 100, width: 300, height: 400, right: 310, bottom: 500, x: 10, y: 100 };
 

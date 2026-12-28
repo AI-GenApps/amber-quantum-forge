@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
+import { GAME_TITLE } from "../../two-player-shared/src/brand";
 import config from "../capacitor.config";
-import { GAME_TITLE } from "../src/brand";
 
 const APP_DIR = join(import.meta.dirname, "..");
 const read = (file: string): string => readFileSync(join(APP_DIR, file), "utf8");
@@ -65,6 +65,6 @@ describe("two-player app config", () => {
   });
 
   it("is portrait only", () => {
-    expect(read("src/main.tsx")).toContain("lockPortrait: true");
+    expect(read("main.tsx")).toContain("lockPortrait: true");
   });
 });

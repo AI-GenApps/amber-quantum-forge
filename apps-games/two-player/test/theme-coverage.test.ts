@@ -1,16 +1,16 @@
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
-import { CATALOG } from "../src/catalog";
-import type { manifest } from "../src/themes/manifest";
-import { themes } from "../src/themes/registry";
+import { CATALOG } from "../../two-player-shared/src/catalog";
+import type { manifest } from "../../two-player-shared/src/themes/manifest";
+import { themes } from "../../two-player-shared/src/themes/registry";
 
 type Art = ReturnType<typeof manifest>;
-const manifests = import.meta.glob<Art>("../src/games/*/theme-manifest.ts", {
+const manifests = import.meta.glob<Art>("../../two-player-shared/src/games/*/theme-manifest.ts", {
   eager: true,
   import: "art",
 });
-const files = import.meta.glob<string>("../src/games/*/artwork/**/*", {
+const files = import.meta.glob<string>("../../two-player-shared/src/games/*/artwork/**/*", {
   query: "?raw",
   eager: true,
   import: "default",
@@ -47,7 +47,7 @@ function validate(key: string, art: Art | undefined, assets = files, seen = new 
     const hash = createHash("sha256");
     for (const path of [e.cover, ...e.art]) {
       if (!path.startsWith(base) || path.includes("..", 3)) throw Error("invalid reference");
-      const file = path.replace("../games/", "../src/games/");
+      const file = path.replace("../games/", "../../two-player-shared/src/games/");
       declared.add(file);
       const source = assets[file];
       if (!source || source.length > 32768) throw Error("missing or oversized " + file);
@@ -86,13 +86,15 @@ it("requires complete theme sets for all games outside the frozen backlog", () =
   const ids = CATALOG.map((g) => g.id + "-" + g.slug);
   for (const key of legacy) {
     expect(historical.has(key) && ids.includes(key), key).toBe(true);
-    expect(manifests["../src/games/" + key + "/theme-manifest.ts"]).toBeUndefined();
+    expect(
+      manifests["../../two-player-shared/src/games/" + key + "/theme-manifest.ts"],
+    ).toBeUndefined();
   }
   for (const key of ids) {
     if (legacy.includes(key)) continue;
     for (const file of validate(
       key,
-      manifests["../src/games/" + key + "/theme-manifest.ts"],
+      manifests["../../two-player-shared/src/games/" + key + "/theme-manifest.ts"],
       files,
       seen,
     ))
@@ -104,12 +106,12 @@ it("requires complete theme sets for all games outside the frozen backlog", () =
 it("rejects new games without art, missing Byte, copied covers, a missing sprite, wrong paths, stale reviews and missing states", () => {
   expect(() => validate("999-new", undefined)).toThrow("missing artwork");
   const key = "33-tic-tac-toe";
-  const original = manifests["../src/games/" + key + "/theme-manifest.ts"];
+  const original = manifests["../../two-player-shared/src/games/" + key + "/theme-manifest.ts"];
   if (!original) throw Error("fixture missing");
   const broken = structuredClone(original);
   Reflect.deleteProperty(broken.entries, "byte");
   expect(() => validate(key, broken)).toThrow("missing byte");
-  const path = (id: string) => "../src/games/" + key + "/artwork/" + id + "/";
+  const path = (id: string) => "../../two-player-shared/src/games/" + key + "/artwork/" + id + "/";
   const pop = files[path("pop") + "cover.svg"] ?? "";
   for (const [name, value, error] of [
     ["cover.svg", pop, "copied"],

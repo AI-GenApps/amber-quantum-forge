@@ -2,9 +2,9 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { create, frame, pilots, version, views } from "@repo/duo-protocol";
 import { expect, it } from "vitest";
-import { CATALOG, loadGame } from "../src/catalog";
-import { capabilities } from "../src/online/capabilities";
-import { enabled } from "../src/online/flags";
+import { CATALOG, loadGame } from "../../two-player-shared/src/catalog";
+import { capabilities } from "../../two-player-shared/src/online/capabilities";
+import { enabled } from "../../two-player-shared/src/online/flags";
 
 it("keeps production aligned with the nine approved games and the 2–5 player room", () => {
   const read = (file: string) =>

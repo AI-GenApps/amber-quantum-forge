@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { ENTRIES } from "../src/catalog/entries";
+import { ENTRIES } from "../../two-player-shared/src/catalog/entries";
 import { centre, shot, startSandbox, touchDown, touchUp, VIEWPORT } from "./helpers";
 
 test.use({ viewport: VIEWPORT, hasTouch: true, isMobile: true });

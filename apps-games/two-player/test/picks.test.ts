@@ -1,7 +1,7 @@
 import { createRng } from "@web-games/kit";
 import { describe, expect, it } from "vitest";
-import { CATALOG } from "../src/catalog";
-import { createSurprise, dailyPick } from "../src/shell/picks";
+import { CATALOG } from "../../two-player-shared/src/catalog";
+import { createSurprise, dailyPick } from "../../two-player-shared/src/shell/picks";
 import { game } from "./helpers";
 
 describe("today's pick", () => {

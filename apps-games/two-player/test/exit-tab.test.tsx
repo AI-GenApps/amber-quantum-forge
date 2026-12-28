@@ -1,6 +1,6 @@
 import { render } from "preact";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { ExitTab } from "../src/shell/ExitTab";
+import { ExitTab } from "../../two-player-shared/src/shell/ExitTab";
 
 const pointer = (el: Element, type: string): void => {
   el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1 }));

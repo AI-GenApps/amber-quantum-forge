@@ -1,5 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { DOCK_THRESHOLD, type DockScroll, dockScroll } from "../src/shell/dockScroll";
+import {
+  DOCK_THRESHOLD,
+  type DockScroll,
+  dockScroll,
+} from "../../two-player-shared/src/shell/dockScroll";
 import { click, game, type Harness, mountApp, settle } from "./helpers";
 
 const MAX = 2000;

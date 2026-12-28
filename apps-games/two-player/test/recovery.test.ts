@@ -1,8 +1,8 @@
 import { createRngFromState } from "@web-games/kit";
 import { createMatchRunner } from "@web-games/two-player-core";
 import { expect, it } from "vitest";
-import { CATALOG, loadGame } from "../src/catalog";
-import { makeGameRng } from "../src/loop/rng";
+import { CATALOG, loadGame } from "../../two-player-shared/src/catalog";
+import { makeGameRng } from "../../two-player-shared/src/loop/rng";
 
 it.each(
   CATALOG,

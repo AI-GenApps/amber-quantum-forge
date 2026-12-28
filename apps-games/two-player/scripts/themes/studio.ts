@@ -1,4 +1,4 @@
-import type { ThemeId } from "../../src/themes/registry";
+import type { ThemeId } from "../../../two-player-shared/src/themes/registry";
 
 const repeat = (n: number, paint: (i: number) => string) =>
   Array.from({ length: n }, (_, i) => paint(i)).join("");

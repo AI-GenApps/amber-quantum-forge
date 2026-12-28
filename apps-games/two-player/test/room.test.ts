@@ -1,7 +1,7 @@
 import { frame, profile, version } from "@repo/duo-protocol";
 import { expect, it } from "vitest";
-import { Room } from "../src/online/room";
-import { invitation } from "../src/online/Scanner";
+import { Room } from "../../two-player-shared/src/online/room";
+import { invitation } from "../../two-player-shared/src/online/Scanner";
 
 it("keeps standings per room and counts streaks and draws across games", () => {
   const room = new Room();

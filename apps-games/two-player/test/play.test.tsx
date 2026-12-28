@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { defineGame, type GameEntry } from "../src/catalog";
-import { SANDBOX_ENTRIES } from "../src/shell/sandbox";
-import { TapSeat } from "../src/shell/sandbox/TapView";
-import { tapCore } from "../src/shell/sandbox/tap";
+import { defineGame, type GameEntry } from "../../two-player-shared/src/catalog";
+import { SANDBOX_ENTRIES } from "../../two-player-shared/src/shell/sandbox";
+import { TapSeat } from "../../two-player-shared/src/shell/sandbox/TapView";
+import { tapCore } from "../../two-player-shared/src/shell/sandbox/tap";
 import { click, type Harness, mountApp, settle } from "./helpers";
 
 let app: Harness | null = null;

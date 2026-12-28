@@ -1,6 +1,6 @@
 import { action, type Frame, frame, views } from "@repo/duo-protocol";
 import { expect, it, vi } from "vitest";
-import { Match } from "../src/online/match";
+import { Match } from "../../two-player-shared/src/online/match";
 
 for (const [slug, invalid, foreign] of [
   ["bubble-nim", { row: 0, from: 3, to: 2 }, { column: 0 }],

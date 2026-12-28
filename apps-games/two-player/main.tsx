@@ -8,12 +8,12 @@ import {
   systemPrefersReducedMotion,
 } from "@web-games/kit";
 import { render } from "preact";
-import { App } from "./app";
-import { CATALOG } from "./catalog";
-import { installSfx } from "./feel";
-import { bootServices } from "./shell/boot";
-import { startBrowser } from "./shell/browser";
-import { installTheme, PALETTE } from "./theme";
+import { App } from "../two-player-shared/src/app";
+import { CATALOG } from "../two-player-shared/src/catalog";
+import { installSfx } from "../two-player-shared/src/feel";
+import { bootServices } from "../two-player-shared/src/shell/boot";
+import { startBrowser } from "../two-player-shared/src/shell/browser";
+import { installTheme, PALETTE } from "../two-player-shared/src/theme";
 
 const invite =
   import.meta.env.VITE_DUO_GAMES && location.hash.startsWith("#join=")
@@ -39,7 +39,9 @@ lifecycle.onResume(() => void audio.resume());
 
 const root = document.getElementById("app");
 if (root) {
-  const sandbox = import.meta.env.DEV ? (await import("./shell/sandbox")).SANDBOX_ENTRIES : [];
+  const sandbox = import.meta.env.DEV
+    ? (await import("../two-player-shared/src/shell/sandbox")).SANDBOX_ENTRIES
+    : [];
   const services = await bootServices({
     adapter: createDefaultAdapter(),
     audio,
@@ -51,7 +53,7 @@ if (root) {
     systemReducedMotion: () => systemPrefersReducedMotion(),
   });
   if (import.meta.env.MODE === "staging" && import.meta.env.VITE_DUO_THEMES === "true") {
-    const { install } = await import("./themes/provider");
+    const { install } = await import("../two-player-shared/src/themes/provider");
     await install(services, lifecycle);
   }
   if (party !== null) services.router.push("party", { invite: party });
@@ -63,10 +65,10 @@ if (root) {
     import.meta.env.VITE_DUO_GAMES &&
     performance.getEntriesByType("navigation").some((e) => "type" in e && e.type === "reload")
   ) {
-    const { restoreGuest } = await import("./online/room");
+    const { restoreGuest } = await import("../two-player-shared/src/online/room");
     if (restoreGuest()) services.router.push("online", { resume: true });
     else if (import.meta.env.VITE_DUO_PARTY === "true") {
-      const { saved } = await import("./online/party/access");
+      const { saved } = await import("../two-player-shared/src/online/party/access");
       if (saved()) services.router.push("party", { resume: true });
     }
   }

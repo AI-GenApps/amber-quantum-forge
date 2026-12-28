@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { PaddleStream } from "../src/online/motion";
+import { PaddleStream } from "../../two-player-shared/src/online/motion";
 
 it.each([0, 2, 5])("coalesces and refreshes held inputs at %i percent loss", (loss) => {
   const stream = new PaddleStream();

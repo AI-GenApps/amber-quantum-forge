@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { TapQueue, Timing } from "../src/online/timing";
+import { TapQueue, Timing } from "../../two-player-shared/src/online/timing";
 
 it.each([20, 80, 150])("queues both roles against the same deadline at %i ms RTT", (rtt) => {
   for (const asymmetry of [-0.2, 0, 0.2]) {

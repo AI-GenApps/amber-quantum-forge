@@ -12,7 +12,7 @@ import {
   renderNotes,
   SFX_IDS,
   SFX_NOTES,
-} from "../src/feel";
+} from "../../two-player-shared/src/feel";
 
 const rig = (settings = { sound: true, haptics: true, reducedMotion: false }) => {
   const played: string[] = [];

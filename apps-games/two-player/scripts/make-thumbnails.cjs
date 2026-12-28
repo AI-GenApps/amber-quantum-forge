@@ -6,7 +6,7 @@ const path = require("path");
 const { chromium } = require("@playwright/test");
 
 const URL_ = "http://127.0.0.1:" + (process.env.PORT || 4370);
-const OUT = path.join(__dirname, "../src/assets/thumbs");
+const OUT = path.join(__dirname, "../../two-player-shared/src/assets/thumbs");
 const SIZE = 192;
 const MAX_BYTES = 8000;
 /** Milliseconds of play before the capture. */

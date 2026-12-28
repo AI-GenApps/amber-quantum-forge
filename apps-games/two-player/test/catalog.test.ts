@@ -112,8 +112,8 @@ import {
   filterCatalog,
   findGame,
   loadGame,
-} from "../src/catalog";
-import { SANDBOX_ENTRIES } from "../src/shell/sandbox";
+} from "../../two-player-shared/src/catalog";
+import { SANDBOX_ENTRIES } from "../../two-player-shared/src/shell/sandbox";
 import { game } from "./helpers";
 
 afterEach(() => clearGameCache());

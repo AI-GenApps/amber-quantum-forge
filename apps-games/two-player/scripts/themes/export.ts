@@ -1,12 +1,12 @@
 import { mkdirSync, writeFileSync } from "node:fs";
-import { themes } from "../../src/themes/registry";
+import { themes } from "../../../two-player-shared/src/themes/registry";
 import { studio } from "./studio";
 import { table } from "./table";
 
 for (const theme of themes) {
   const kit = studio(theme);
   const draw = (name: string, cover: string, p1: string, p2: string) => {
-    const dir = "src/games/" + name + "/artwork/" + theme + "/";
+    const dir = "../two-player-shared/src/games/" + name + "/artwork/" + theme + "/";
     mkdirSync(dir, { recursive: true });
     for (const [key, data] of Object.entries({ cover, p1: kit.tile(p1), p2: kit.tile(p2) }))
       writeFileSync(
@@ -33,7 +33,7 @@ for (const theme of themes) {
     ["74-chess", chess],
     ["10-dice-sheet", dice],
   ] as const) {
-    const dir = "src/games/" + game + "/artwork/" + theme + "/";
+    const dir = "../two-player-shared/src/games/" + game + "/artwork/" + theme + "/";
     mkdirSync(dir, { recursive: true });
     writeFileSync(
       dir + "cover.svg",

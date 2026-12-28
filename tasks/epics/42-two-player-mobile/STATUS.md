@@ -7,7 +7,7 @@ Plan approved for tracking. Implementation in progress. Native proof and owner a
 | Task | Depends on | Status |
 | --- | --- | --- |
 | [01 Confirm identity and release scope](01.md) | — | owner review |
-| [02 Isolate the mobile target and produce installable offline builds](02.md) | 01 | pending |
+| [02 Isolate the mobile target and produce installable offline builds](02.md) | 01 | in progress |
 | [03 First launch and onboarding](03.md) | 02 | pending |
 | [04 Connect installed apps to hosted rooms](04.md) | 02 | pending |
 | [05 Make invitations work across installs](05.md) | 03, 04 | pending |

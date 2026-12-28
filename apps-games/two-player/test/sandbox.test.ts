@@ -6,14 +6,14 @@ import {
   tallyBotMatches,
 } from "@web-games/two-player-core";
 import { describe, expect, it } from "vitest";
-import { makeGameRng } from "../src/loop";
+import { makeGameRng } from "../../two-player-shared/src/loop";
 import {
   type PileAction,
   type PileState,
   type PileView,
   pileCore,
-} from "../src/shell/sandbox/pile";
-import { tapCore } from "../src/shell/sandbox/tap";
+} from "../../two-player-shared/src/shell/sandbox/pile";
+import { tapCore } from "../../two-player-shared/src/shell/sandbox/tap";
 
 describe("sandbox pile game: minimax bot through the shared harness", () => {
   const rules: MatchRules<PileView, PileAction> = {

@@ -14,7 +14,7 @@ const targets = readFileSync("../../tasks/epics/41-five-themes/inventory.csv", "
   .map((row) => row.split(","))
   .filter(
     ([id, slug]) =>
-      existsSync("src/games/" + id + "-" + slug + "/theme-manifest.ts") &&
+      existsSync("../two-player-shared/src/games/" + id + "-" + slug + "/theme-manifest.ts") &&
       (!process.env.GAME || process.env.GAME === slug),
   );
 assert(targets.length);

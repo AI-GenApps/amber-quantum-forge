@@ -6,7 +6,7 @@ import {
   type PalmView,
 } from "@web-games/two-player-core/games/34-palm-slap";
 import { describe, expect, it } from "vitest";
-import { makeGameRng } from "../src/loop";
+import { makeGameRng } from "../../two-player-shared/src/loop";
 
 type PalmRunner = MatchRunner<PalmState, PalmAction, PalmView>;
 

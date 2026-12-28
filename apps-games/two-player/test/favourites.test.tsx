@@ -1,6 +1,6 @@
 import { createMemoryAdapter } from "@web-games/kit";
 import { afterEach, describe, expect, it } from "vitest";
-import { FAVOURITES_KEY, favouritesSchema } from "../src/shell/favourites";
+import { FAVOURITES_KEY, favouritesSchema } from "../../two-player-shared/src/shell/favourites";
 import { click, game, type Harness, mountApp, settle } from "./helpers";
 
 const games = [game(1, "RT"), game(2, "AS")];

@@ -7,6 +7,6 @@
   "staging": "https://duo-pilot-staging.apis.workers.dev",
   "reviewedCatalog": 104,
   "excluded": ["poker"],
-  "ios": { "storeApproved": false, "teamId": null },
+  "ios": { "teamName": "W3 Dev Private Limited", "storeApproved": false, "teamId": null },
   "android": { "storeApproved": false, "playFingerprint": null }
 }

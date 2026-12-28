@@ -1,7 +1,7 @@
 import { join } from "node:path";
 import { expect, test } from "@playwright/test";
-import { ENTRIES } from "../src/catalog/entries";
-import { ARCHETYPES } from "../src/catalog/types";
+import { ENTRIES } from "../../two-player-shared/src/catalog/entries";
+import { ARCHETYPES } from "../../two-player-shared/src/catalog/types";
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 

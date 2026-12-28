@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { GAME_TITLE } from "../src/brand";
-import { ARCHETYPES, CATALOG } from "../src/catalog";
-import { ROW_LIMIT } from "../src/shell/Home";
-import { dailyPick } from "../src/shell/picks";
-import { SANDBOX_ENTRIES } from "../src/shell/sandbox";
+import { GAME_TITLE } from "../../two-player-shared/src/brand";
+import { ARCHETYPES, CATALOG } from "../../two-player-shared/src/catalog";
+import { ROW_LIMIT } from "../../two-player-shared/src/shell/Home";
+import { dailyPick } from "../../two-player-shared/src/shell/picks";
+import { SANDBOX_ENTRIES } from "../../two-player-shared/src/shell/sandbox";
 import { click, game, type Harness, mountApp, settle } from "./helpers";
 
 const sample = [

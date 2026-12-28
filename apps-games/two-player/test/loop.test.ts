@@ -1,6 +1,11 @@
 import { createFixedLoop, createManualClock, FIXED_STEP_MS } from "@web-games/two-player-core";
 import { describe, expect, it } from "vitest";
-import { type FrameScheduler, makeGameRng, newMatchSeed, runFrames } from "../src/loop";
+import {
+  type FrameScheduler,
+  makeGameRng,
+  newMatchSeed,
+  runFrames,
+} from "../../two-player-shared/src/loop";
 
 describe("frame runner", () => {
   const manual = () => {

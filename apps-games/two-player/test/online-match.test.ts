@@ -1,6 +1,6 @@
 import { type Frame, views } from "@repo/duo-protocol";
 import { expect, it, vi } from "vitest";
-import { Match } from "../src/online/match";
+import { Match } from "../../two-player-shared/src/online/match";
 
 it("rejects stale, illegal and duplicate inputs without leaking runner state", () => {
   const sent: Frame[] = [];

@@ -1,6 +1,6 @@
 import { type Metric, metric } from "@repo/duo-protocol/metrics";
 import { expect, it, vi } from "vitest";
-import { Metrics } from "../src/online/metrics";
+import { Metrics } from "../../two-player-shared/src/online/metrics";
 
 function recorder(host = true) {
   const log: Metric[] = [];
@@ -113,10 +113,10 @@ it("never sends without consent and stops immediately on revocation", async () =
   vi.stubEnv("VITE_DUO_GAMES", "reversi");
 
   const send = vi.fn();
-  vi.doMock("../src/online/posthog", () => ({ capture: send }));
+  vi.doMock("../../two-player-shared/src/online/posthog", () => ({ capture: send }));
   try {
-    const { choose } = await import("../src/online/consent");
-    const { observe } = await import("../src/online/metrics");
+    const { choose } = await import("../../two-player-shared/src/online/consent");
+    const { observe } = await import("../../two-player-shared/src/online/metrics");
     choose(false);
     expect(observe(true, "reversi")).toBeUndefined();
     expect(send).not.toHaveBeenCalled();
@@ -135,7 +135,7 @@ it("never sends without consent and stops immediately on revocation", async () =
     expect(send).toHaveBeenCalledTimes(6);
   } finally {
     vi.unstubAllEnvs();
-    vi.doUnmock("../src/online/posthog");
+    vi.doUnmock("../../two-player-shared/src/online/posthog");
     vi.resetModules();
   }
 });
@@ -144,9 +144,9 @@ it("rebuilds SDK events from allowed data and rejects unexpected fields", async 
   vi.resetModules();
   vi.stubEnv("MODE", "production");
   vi.stubEnv("VITE_DUO_GAMES", "reversi");
-  const { choose } = await import("../src/online/consent");
+  const { choose } = await import("../../two-player-shared/src/online/consent");
   try {
-    const { sanitize } = await import("../src/online/posthog");
+    const { sanitize } = await import("../../two-player-shared/src/online/posthog");
     choose(true);
     const duo = {
       event: "invite_opened",

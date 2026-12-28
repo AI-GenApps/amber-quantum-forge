@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { pilots, tables } from "@repo/duo-protocol/games";
 import { expect, it } from "vitest";
-import { CATALOG, loadGame } from "../src/catalog";
+import { CATALOG, loadGame } from "../../two-player-shared/src/catalog";
 
 it("inventories each loaded game and its current renderer", async () => {
   const folder = "../../tasks/epics/41-five-themes/";
@@ -28,9 +28,9 @@ it("inventories each loaded game and its current renderer", async () => {
     const group = batches.get(key);
     if (!group) throw Error(key + " requires five tracker entries");
     expect(group?.length, key).toBe(5);
-    const text = readdirSync("src/games/" + key, { recursive: true })
+    const text = readdirSync("../two-player-shared/src/games/" + key, { recursive: true })
       .filter((f) => /\.(tsx?|css)$/.test(String(f)))
-      .map((f) => "src/games/" + key + "/" + f)
+      .map((f) => "../two-player-shared/src/games/" + key + "/" + f)
       .filter((f) => !f.includes("test"))
       .map((f) => readFileSync(f, "utf8"))
       .join("\n");

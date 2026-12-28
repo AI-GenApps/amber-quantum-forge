@@ -29,7 +29,8 @@ const rows = inventory
     const [id, slug, family, , , , , , , , , batch] = row.split(",");
     const cells = ids
       .map((theme) => {
-        const base = "src/games/" + id + "-" + slug + "/artwork/" + theme + "/";
+        const base =
+          "../two-player-shared/src/games/" + id + "-" + slug + "/artwork/" + theme + "/";
         const key = theme + "-" + slug;
         const cover = base + "cover.svg";
         const frames = ["ready", "360", "390", "pause", "result"].filter((state) =>
@@ -44,7 +45,7 @@ const rows = inventory
         if (existsSync(cover)) {
           for (const file of readdirSync(base).sort()) hash.update(readFileSync(base + file));
           for (const file of ["table.css", "games.css", "shell.css", "tokens.ts"])
-            hash.update(readFileSync("src/themes/" + file));
+            hash.update(readFileSync("../two-player-shared/src/themes/" + file));
           copyFileSync(cover, out + "/" + key + ".svg");
         }
         const revision = existsSync(cover) ? hash.digest("hex") : "";

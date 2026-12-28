@@ -6,6 +6,7 @@ on:
     paths:
       - "apps/duo-worker/**"
       - "apps-games/two-player/**"
+      - "apps-games/two-player-shared/**"
       - "apps-games/two-player-core/**"
       - "apps-games/web-kit/**"
       - "packages/duo-protocol/**"
@@ -15,6 +16,7 @@ on:
     paths:
       - "apps/duo-worker/**"
       - "apps-games/two-player/**"
+      - "apps-games/two-player-shared/**"
       - "apps-games/two-player-core/**"
       - "apps-games/web-kit/**"
       - "packages/duo-protocol/**"

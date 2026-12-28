@@ -1,6 +1,10 @@
 import { createMemoryAdapter } from "@web-games/kit";
 import { afterEach, describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, SETTINGS_KEY, sanitizeSettings } from "../src/shell/settings";
+import {
+  DEFAULT_SETTINGS,
+  SETTINGS_KEY,
+  sanitizeSettings,
+} from "../../two-player-shared/src/shell/settings";
 import { click, type Harness, mountApp, settle } from "./helpers";
 
 let app: Harness | null = null;

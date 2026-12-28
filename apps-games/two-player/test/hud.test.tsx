@@ -1,7 +1,13 @@
 import { render } from "preact";
 import { afterEach, describe, expect, it } from "vitest";
-import { GameHint, GameScore, TurnPrompt } from "../src/layout";
-import { opponentName, sideName, sidePossessive, sideSays, turnText } from "../src/shell/seats";
+import { GameHint, GameScore, TurnPrompt } from "../../two-player-shared/src/layout";
+import {
+  opponentName,
+  sideName,
+  sidePossessive,
+  sideSays,
+  turnText,
+} from "../../two-player-shared/src/shell/seats";
 
 afterEach(() => document.body.replaceChildren());
 

@@ -18,7 +18,7 @@
     "noEmit": true
   },
   "include": [
-    "src",
+    "main.tsx",
     "test",
     "scripts",
     "e2e",
