@@ -9,7 +9,25 @@ export const pilots = [
   "mancala",
   "dots-and-boxes",
 ] as const;
-export const alternating = [] as const;
+export const alternating = [
+  "snow-fight",
+  "putt-shot",
+  "cup-toss",
+  "bullseye-bow",
+  "critter-stack",
+  "dart-board",
+  "cannon-duel",
+  "flick-soccer",
+  "pool-8",
+  "bamboo-slice",
+  "bag-toss",
+  "sling-puck",
+  "mini-golf",
+  "ten-pin-bowling",
+  "carrom",
+  "wobble-stack",
+  "power-kick-golf",
+] as const;
 export const concealed = [] as const;
 export const parallel = [] as const;
 export const timing = [] as const;
