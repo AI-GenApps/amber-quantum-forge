@@ -36,3 +36,8 @@
 [data-duo-theme] .ds:not(.ds--cocoa) .die-face{filter:var(--lift)}
 [data-duo-theme=club] .ds .die-face circle{fill:#642918;stroke:#ad7844;stroke-width:2}
 [data-duo-theme=byte] .ds .die-face circle{shape-rendering:crispEdges;r:10px}
+[data-duo-theme] .cc-board text[fill="#A9ABCB"]{fill:var(--duo-paper)}
+[data-duo-theme] .party-grid>div{background:var(--wg-color-surface);border-radius:min(var(--round),6px);color:var(--duo-paper);outline:1px solid var(--wg-color-border)}
+[data-duo-theme] .party-grid [data-jump=ladder]{background:color-mix(in srgb,var(--duo-blue) 17%,var(--wg-color-surface))}
+[data-duo-theme] .party-grid [data-jump=snake]{background:color-mix(in srgb,var(--duo-red) 17%,var(--wg-color-surface))}
+[data-duo-theme] .party-grid span:not(:empty){border-radius:min(var(--round),6px);outline:2px solid var(--duo-butter)}

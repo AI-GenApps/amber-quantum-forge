@@ -25,3 +25,7 @@
 .samples span{font-size:18px}
 .sample{padding:20px;display:grid;gap:8px;text-align:center;border-radius:var(--radius);box-shadow:var(--depth)}
 .sample strong{font-size:26px}
+[data-duo-theme] :is(.phone-mode,.phone-option,.party-seats>div,.duo-online input){border-radius:var(--radius);background:var(--wg-color-surface);border:1px solid var(--wg-color-border);color:var(--duo-paper)}
+[data-duo-theme] :is(.phone-sheet h2,.duo-online h1,.phone-mode,.online-count){font-family:var(--wg-font-display)}
+[data-duo-theme] .online-count{background:color-mix(in srgb,var(--duo-ink) 88%,transparent)}
+[data-duo-theme] .duo-online main>img{border-radius:0;background:white}

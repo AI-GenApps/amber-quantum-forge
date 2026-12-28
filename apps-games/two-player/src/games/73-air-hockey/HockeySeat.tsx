@@ -8,6 +8,7 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { GameHint } from "../../layout";
+import { seatName } from "../../shell/seats";
 import { SEAT_COLOUR } from "./colours";
 import { frameFor, toPixel, toRink, viewBoxOf } from "./frame";
 import { Paddle, Puck, RinkFloor } from "./Rink";
@@ -114,7 +115,7 @@ export function HockeySeat({
         viewBox={viewBoxOf(frame)}
         preserveAspectRatio="none"
         role="img"
-        aria-label={`Air hockey rink as seen by ${seat === "p1" ? "Red" : "Blue"}`}
+        aria-label={`Air hockey rink as seen by ${seatName(seat)}`}
       >
         <RinkFloor view={view} />
         <Paddle

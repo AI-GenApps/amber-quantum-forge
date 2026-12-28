@@ -7,6 +7,7 @@ import {
   squareOf,
   targetOf,
 } from "@web-games/two-player-core/games/1-card-chase";
+import { seatName } from "../../shell/seats";
 import { CardArt, cardName } from "./cardArt";
 import {
   BOARD,
@@ -146,7 +147,7 @@ export function ChaseBoard({
       width={side}
       height={side}
       role="group"
-      aria-label={`Card Chase board, ${seat === "p1" ? "Red" : "Blue"} seat`}
+      aria-label={`Card Chase board, ${seatName(seat)} seat`}
     >
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a tap outside a pawn cancels the selection */}
       <rect
@@ -187,13 +188,8 @@ export function ChaseBoard({
       {decorCentres.map((at) => (
         <Dish key={`${at.x}-${at.y}`} at={at} owner={null} label="" />
       ))}
-      <Dish at={baseCentre("mine")} owner={seat} label={seat === "p1" ? "Red base" : "Blue base"} />
-      <Dish
-        at={baseCentre("rival")}
-        owner={rival}
-        label={rival === "p1" ? "Red base" : "Blue base"}
-        above
-      />
+      <Dish at={baseCentre("mine")} owner={seat} label={seatName(seat) + " base"} />
+      <Dish at={baseCentre("rival")} owner={rival} label={seatName(rival) + " base"} above />
       <Tower side="mine" owner={seat} />
       <Tower side="rival" owner={rival} />
 

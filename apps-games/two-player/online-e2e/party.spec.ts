@@ -3,6 +3,18 @@ import jsQR from "jsqr";
 
 test.skip(process.env.DUO_PARTY_TEST !== "1", "Requires the opt-in party build");
 const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
+async function appearance(p: Page, index: number) {
+  if (process.env.THEME_ROOMS !== "1") return;
+  const id = ["pop", "byte", "club", "puff", "rush"][index];
+  await p.goto("/settings");
+  await p
+    .locator(".samples button")
+    .filter({ hasText: new RegExp(String(id), "i") })
+    .click();
+  await button(p, "Apply").click();
+  await expect(p.locator("html")).toHaveAttribute("data-duo-theme", String(id));
+  await expect(button(p, "Apply")).toBeEnabled();
+}
 async function relay(p: Page) {
   const credential = process.env.RELAY_SECRET;
   if (!credential && process.env.DUO_FORCE_RELAY !== "1") return;
@@ -41,6 +53,7 @@ for (const size of [5, 2, 3, 4]) {
       test.setTimeout(120000);
       host.setDefaultTimeout(7500);
       await relay(host);
+      await appearance(host, 0);
       await open(host);
       await button(host, "Create invite").click();
       const link = await host.getByLabel("Invitation link").inputValue({ timeout: 7000 });
@@ -66,6 +79,7 @@ for (const size of [5, 2, 3, 4]) {
         pages.push(guest);
         guest.setDefaultTimeout(7500);
         await relay(guest);
+        await appearance(guest, i);
         await guest.goto(link);
         await button(guest, "Ask to join").click();
         expect(new URL(guest.url()).hash).toBe("");

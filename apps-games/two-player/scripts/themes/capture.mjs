@@ -1,0 +1,148 @@
+import { strict as assert } from "node:assert";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { chromium } from "@playwright/test";
+
+const out = process.env.THEME_OUT || "test-results/themes";
+mkdirSync(out, { recursive: true });
+const origin = process.env.THEME_ORIGIN || "https://review.test";
+const browser = await chromium.launch();
+const targets = readFileSync("../../tasks/epics/41-five-themes/inventory.csv", "utf8")
+  .trim()
+  .split("\n")
+  .slice(1)
+  .map((row) => row.split(","))
+  .filter(
+    ([id, slug]) =>
+      existsSync("src/games/" + id + "-" + slug + "/theme-manifest.ts") &&
+      (!process.env.GAME || process.env.GAME === slug),
+  );
+assert(targets.length);
+async function capture(theme) {
+  const page = await browser.newPage({
+    viewport: { width: 360, height: 740 },
+    reducedMotion: "reduce",
+    hasTouch: true,
+  });
+  page.setDefaultTimeout(13000);
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.on("response", (response) => {
+    if (response.status() >= 400 && response.url().includes("/assets/"))
+      errors.push(response.url());
+  });
+  if (!process.env.THEME_ORIGIN)
+    await page.route("**/*", (route) => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin) return route.abort();
+      return route.fulfill({
+        path: url.pathname.startsWith("/assets/")
+          ? resolve("dist" + url.pathname)
+          : "dist/index.html",
+      });
+    });
+  await page.addInitScript(() => {
+    let seed = 197;
+    Math.random = () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    };
+  });
+  const shot = async (label) => {
+    await page.evaluate(() => document.fonts.ready);
+    assert.deepEqual(errors, []);
+    assert(await page.evaluate(() => document.body.scrollWidth <= innerWidth));
+    await page.screenshot({
+      path: out + "/" + theme + "-" + label + ".png",
+      animations: "disabled",
+    });
+  };
+  try {
+    await page.goto(origin + "/settings");
+    const before = await page.locator("html").getAttribute("data-duo-theme");
+    assert.equal(before, "pop");
+    const button = page.locator(".samples button").filter({ hasText: new RegExp(theme, "i") });
+    await button.click();
+    assert.equal(await page.locator("html").getAttribute("data-duo-theme"), before);
+    await page.getByText("Cancel", { exact: true }).click();
+    assert.equal(
+      await page.locator(".samples button").first().getAttribute("aria-pressed"),
+      "true",
+    );
+    await button.click();
+    await page.getByText("Apply", { exact: true }).click();
+    await page
+      .locator("html[data-duo-theme=" + theme + "] .choices button:enabled")
+      .first()
+      .waitFor();
+    await shot("settings");
+    await page.goto(origin + "/");
+    await page.locator("html[data-duo-theme=" + theme + "] .showcase").waitFor();
+    await page.evaluate(() =>
+      Promise.all(Array.from(document.querySelectorAll(".showcase img"), (img) => img.decode())),
+    );
+    await shot("home");
+    for (const [, slug] of targets) {
+      await page.goto(origin + "/games/" + slug + "/play/local");
+      await page.getByTestId("match").waitFor();
+      await shot(slug + "-ready");
+      await page.locator("[data-testid=match][data-phase=playing]").waitFor();
+      await page.locator(".duo-banner__digit").first().waitFor({ state: "hidden" });
+      if (slug === "tic-tac-toe") {
+        for (const move of ["p1-0-0", "p2-0-1"])
+          await page.getByTestId("board-" + move.replace("-", "-tap-")).click();
+        await page.locator(".ttt-board .ttt-mark--p2 image").first().waitFor();
+      }
+      await page.evaluate(() =>
+        Promise.all(
+          [
+            ...new Set(Array.from(document.querySelectorAll("svg image"), (el) => el.href.baseVal)),
+          ].map((src) => {
+            const img = new Image();
+            img.src = src;
+            return img.decode();
+          }),
+        ),
+      );
+      for (const width of [360, 390]) {
+        await page.setViewportSize({ width, height: width === 360 ? 740 : 844 });
+        await page.evaluate(
+          () =>
+            new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
+        );
+        await shot(slug + "-" + width);
+      }
+      await page.setViewportSize({ width: 360, height: 740 });
+      if (slug === "tic-tac-toe") {
+        for (const move of ["p1-1-0", "p2-1-1", "p1-2-0"])
+          await page.getByTestId("board-" + move.replace("-", "-tap-")).click();
+        await page.locator("[data-phase=round-end]").waitFor();
+        await shot(slug + "-result");
+      } else {
+        await page.evaluate(() => {
+          Object.defineProperty(document, "hidden", { value: true, configurable: true });
+          Object.defineProperty(document, "visibilityState", {
+            value: "hidden",
+            configurable: true,
+          });
+          document.dispatchEvent(new Event("visibilitychange"));
+        });
+        await page.locator("[data-kind=paused]").first().waitFor();
+        await shot(slug + "-pause");
+      }
+      console.log(theme, slug);
+    }
+  } finally {
+    await page.close();
+  }
+}
+try {
+  const ids = ["pop", "rush", "club", "puff", "byte"].filter(
+    (id) => !process.env.THEME || process.env.THEME === id,
+  );
+  assert(ids.length);
+  const results = await Promise.allSettled(ids.map(capture));
+  for (const res of results) if (res.status === "rejected") throw res.reason;
+} finally {
+  await browser.close();
+}

@@ -8,7 +8,7 @@ import { useEffect, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { type CellHighlight, GridBoard } from "../../kits/grid";
 import { TurnPrompt } from "../../layout";
-import { sideSays, turnText } from "../../shell/seats";
+import { seatName, sideSays, turnText } from "../../shell/seats";
 import { MarkGlyph } from "./MarkGlyph";
 import "./ticTacToe.css";
 
@@ -110,7 +110,7 @@ export function TicTacToeSeat({
         <GridBoard
           board={view.board}
           testId={`board-${seat}`}
-          label={`Tic Tac Toe board, ${seat === "p1" ? "Red" : "Blue"} seat`}
+          label={`Tic Tac Toe board, ${seatName(seat)} seat`}
           checker={false}
           disabled={!mine}
           tappable="all"

@@ -1,6 +1,7 @@
 import { pieceColor, pieceType, WHITE } from "@web-games/chess-core";
 import { otherSeat, type Point, type Seat } from "@web-games/two-player-core";
 import type { ChessView } from "@web-games/two-player-core/games/74-chess";
+import { seatName } from "../../shell/seats";
 import { type ChessLayout, cellOf, displayOf, squareName, tileOrigin } from "./geometry";
 import { PieceGlyph } from "./PieceGlyph";
 
@@ -59,7 +60,7 @@ export function ChessBoard({
       height={layout.height}
       viewBox={`0 0 ${layout.width} ${layout.height}`}
       role="img"
-      aria-label={`Chess board, ${seat === "p1" ? "Red" : "Blue"} seat, ${bottomWhite ? "White" : "Black"} at the bottom`}
+      aria-label={`Chess board, ${seatName(seat)} seat, ${bottomWhite ? "White" : "Black"} at the bottom`}
     >
       <rect
         class="chs-frame"

@@ -165,3 +165,33 @@ test("public turn boards share a room and Chess resumes with the same position",
   }
   await guest.close();
 });
+
+if (process.env.THEME_ROOMS === "1") {
+  const looks = ["pop", "rush", "club", "puff", "byte"];
+  async function choose(page: Page, theme: string) {
+    await page.goto("/settings");
+    await page
+      .locator(".samples button")
+      .filter({ hasText: new RegExp(theme, "i") })
+      .click();
+    await button(page, "Apply").click();
+    await expect(button(page, "Apply")).toBeEnabled();
+    await expect(page.locator("html")).toHaveAttribute("data-duo-theme", theme);
+  }
+  for (const first of looks)
+    for (const second of looks)
+      test("local themes " + first + " and " + second, async ({ page: host, browser }) => {
+        const guest = await browser.newPage();
+        await Promise.all([choose(host, first), choose(guest, second)]);
+        const link = await create(host);
+        await enter(host, guest, link);
+        await tile(host, "tic-tac-toe").click();
+        for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
+        await host.getByTestId("board-p1-tap-0-0").dispatchEvent("click", { timeout: 15000 });
+        await expect(guest.getByText("Your turn")).toBeVisible();
+        await expect(host.locator("html")).toHaveAttribute("data-duo-theme", first);
+        await expect(guest.locator("html")).toHaveAttribute("data-duo-theme", second);
+        await expect(guest.locator(".ttt-board .ttt-mark--p1 image")).toHaveCount(1);
+        await guest.close();
+      });
+}
