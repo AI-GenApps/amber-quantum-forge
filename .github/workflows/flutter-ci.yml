@@ -10,7 +10,6 @@ on:
     paths:
       - 'apps-native/flutter-app/**'
       - 'plugins/flutter/**'
-      - '.github/workflows/flutter-ci.yml'
 
 concurrency:
   group: flutter-ci-${{ github.head_ref || github.ref }}
