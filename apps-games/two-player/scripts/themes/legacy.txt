@@ -14,14 +14,9 @@
 60-bag-toss
 68-sling-puck
 75-mini-golf
-78-castle-smash
 79-ten-pin-bowling
-80-cheese-dash
 81-topping-memory
-82-spike-flap
-83-hot-potato
 86-carrom
-87-hoop-flap
 91-road-dodge
 93-stampede
 97-animal-quiz
