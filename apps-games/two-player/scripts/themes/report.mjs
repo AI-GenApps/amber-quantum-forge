@@ -48,6 +48,9 @@ const rows = inventory
             hash.update(readFileSync("../two-player-shared/src/themes/" + file));
           copyFileSync(cover, out + "/" + key + ".svg");
         }
+        if (batch >= "05" && existsSync(cover))
+          for (const file of ["arcade.css", "Arena.tsx"])
+            hash.update(readFileSync("../two-player-shared/src/themes/" + file));
         const revision = existsSync(cover) ? hash.digest("hex") : "";
         evidence.push({
           id,

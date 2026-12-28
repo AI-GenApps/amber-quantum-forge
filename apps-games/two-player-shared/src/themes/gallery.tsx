@@ -1,3 +1,4 @@
+import { Arena } from "./Arena";
 import { installSprites } from "./sprites";
 
 const sprites = import.meta.glob<string>("../games/*/artwork/*/p[12].svg", {
@@ -46,6 +47,13 @@ export function attach(services: AppServices) {
     );
   };
   services.cover = (slug) => cover(services.settings.get().theme, slug);
+  services.Arena = Arena;
+  const arenas = new Set(
+    games
+      .filter((g) => g.entries.pop.slots.includes("field") && g.entries.pop.slots.includes("score"))
+      .map((g) => g.game.replace(/^\d+-/, "")),
+  );
+  services.arenaCover = (slug) => (arenas.has(slug) ? services.cover?.(slug) : undefined);
   services.Showcase = function Showcase() {
     return (
       <section class="showcase" aria-label="Featured games">
@@ -62,7 +70,13 @@ export function attach(services: AppServices) {
               type="button"
               onClick={() => services.router.push("card", { slug: game.slug })}
             >
-              <img width="128" height="128" src={services.cover?.(game.slug)} alt="" />
+              <img
+                loading="lazy"
+                width="128"
+                height="128"
+                src={services.cover?.(game.slug)}
+                alt=""
+              />
               <span>{game.name}</span>
             </button>
           ))}

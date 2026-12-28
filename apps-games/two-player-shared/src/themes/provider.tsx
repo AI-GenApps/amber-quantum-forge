@@ -1,3 +1,4 @@
+import "./arcade.css";
 import "./table.css";
 import { attach, cover } from "./gallery";
 import "./games.css";

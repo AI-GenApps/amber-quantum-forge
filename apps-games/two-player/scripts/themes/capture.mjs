@@ -81,7 +81,12 @@ async function capture(theme) {
     await page.goto(origin + "/");
     await page.locator("html[data-duo-theme=" + theme + "] .showcase").waitFor();
     await page.evaluate(() =>
-      Promise.all(Array.from(document.querySelectorAll(".showcase img"), (img) => img.decode())),
+      Promise.all(
+        Array.from(document.querySelectorAll(".showcase img"), (img) => {
+          img.loading = "eager";
+          return img.decode();
+        }),
+      ),
     );
     await shot("home");
     for (const [, slug] of targets) {
@@ -128,6 +133,26 @@ async function capture(theme) {
             assert.equal(await board.locator("[data-seat] image").count(), 6);
             assert((await board.locator(".fiar-back").boundingBox()).width > width * 0.6);
           }
+        }
+        if (targets.find((row) => row[1] === slug)[11] >= "05") {
+          const surface = await page.locator("[data-arena]").evaluate((root) =>
+            Array.from(
+              root.querySelectorAll("svg :is(rect,path,circle,ellipse,polygon), [data-material]"),
+            ).some((el) => {
+              const style = getComputedStyle(el);
+              const box = el.getBoundingClientRect();
+              return (
+                (style.fill.includes("#arena-") || style.backgroundImage.includes("gradient")) &&
+                el.checkVisibility() &&
+                box.width * box.height > 1000 &&
+                box.right > 0 &&
+                box.bottom > 0 &&
+                box.left < innerWidth &&
+                box.top < innerHeight
+              );
+            }),
+          );
+          assert(surface, theme + " missing playfield material on " + slug);
         }
         await shot(slug + "-" + width);
       }

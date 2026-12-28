@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { themes } from "../../../two-player-shared/src/themes/registry";
+import { arcade } from "./arcade";
 import { grid } from "./grid";
 import { parlour } from "./parlour";
 import { strategy } from "./strategy";
@@ -53,6 +54,7 @@ for (const theme of themes) {
   draw("1-card-chase", chase, pawn(kit.a), pawn(kit.b));
   draw("34-palm-slap", slap, badge(kit.a), badge(kit.b));
   for (const [game, source] of [
+    ...arcade(kit),
     ["74-chess", chess],
     ["35-pair-flip", p.flip],
     ["89-dice-sheet-2", p.sheet],

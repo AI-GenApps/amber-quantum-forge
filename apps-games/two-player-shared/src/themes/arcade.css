@@ -1,0 +1,31 @@
+[data-duo-theme=pop] [data-arena] {--field:#493960;--sky:#ffdf92;--rail:#fa8658;--edge:solid}
+[data-duo-theme=rush] [data-arena] {--field:#202935;--sky:#a5c9d8;--rail:#b5ed3b;--edge:dashed}
+[data-duo-theme=club] [data-arena] {--field:#154a40;--sky:#ead8ae;--rail:#c18c50;--edge:double}
+[data-duo-theme=puff] [data-arena] {--field:#524870;--sky:#eadfff;--rail:#ffafcf;--edge:solid}
+[data-duo-theme=byte] [data-arena] {--field:#26184c;--sky:#b7a4ff;--rail:#67e7e2;--edge:dotted}
+[data-duo-theme] [data-arena] .duo-badge::after {content:"";width:clamp(20px,7vw,32px);aspect-ratio:1;background:var(--arena-art) center/cover;border-radius:min(8px,var(--round));outline:1px solid var(--wg-color-border)}
+[data-duo-theme] [data-arena] .duo-strip {border-block-style:var(--edge)}
+@media(max-width:374px){[data-duo-theme] [data-arena] .duo-badge {gap:3px}}
+@media(max-width:339px){[data-duo-theme] [data-arena] .duo-badge::after {display:none}}
+[data-duo-theme] [data-arena=critter-stack] .stack__bar {background:var(--field)}
+[data-duo-theme] [data-arena=critter-stack] [data-testid=backdrop] > rect:first-of-type {fill:url(#arena-sky)}
+[data-duo-theme] [data-arena=flip-runner] .fr-wall {fill:url(#arena-rail)}
+[data-duo-theme] [data-arena=flip-runner] .fr-wall-edge {fill:var(--trim)}
+[data-duo-theme] [data-arena=flip-runner] .fr-void {fill:url(#arena-field)}
+[data-duo-theme] [data-arena=flip-runner] .fr-rivet {fill:var(--tile)}
+[data-duo-theme] [data-arena=court-hop] .court-sky {fill:url(#arena-sky)}
+[data-duo-theme] [data-arena=court-hop] .court-grass {fill:url(#arena-field)}
+[data-duo-theme] [data-arena=court-hop] .court-net--b {fill:url(#arena-rail)}
+[data-duo-theme] [data-arena=spinner-bowl] .sb-table {fill:url(#arena-field)}
+[data-duo-theme] [data-arena=spinner-bowl] .sb-lip {fill:url(#arena-rail)}
+[data-duo-theme] [data-arena=spinner-bowl] .sb-floor {fill:var(--shade)}
+[data-duo-theme] [data-arena=spinner-bowl] .sb-dish {fill:url(#arena-sky)}
+[data-duo-theme] [data-arena=circuit-cars] .cars-grass {fill:url(#arena-field)}
+[data-duo-theme] [data-arena=circuit-cars] .cars-grass--alt {fill:var(--trim)}
+[data-duo-theme] [data-arena=circuit-cars] .cars-tyre__hub {fill:url(#arena-rail)}
+[data-duo-theme]:not([data-duo-theme=pop]) [data-arena] .halftone,
+[data-duo-theme]:not([data-duo-theme=rush]) [data-arena] .lanes,
+[data-duo-theme]:not([data-duo-theme=club]) [data-arena] .weave,
+[data-duo-theme]:not([data-duo-theme=puff]) [data-arena] .foam,
+[data-duo-theme]:not([data-duo-theme=byte]) [data-arena] .pixels {display:none}
+[data-duo-theme] [data-arena=flip-runner] rect[fill^="url(#fr-back-"] {fill:url(#arena-field)}
