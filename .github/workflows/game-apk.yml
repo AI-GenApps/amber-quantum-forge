@@ -28,6 +28,7 @@ on:
           - solitaire
           - the-last-window
           - tide-tiles
+          - two-player-mobile
           - ludo
           - meme_court
           - merge_relay
@@ -75,7 +76,7 @@ jobs:
         run: |
           set -euo pipefail
           case "$GAME" in
-            chess|city-drive|cloud-observatory|crowd-cannon|dress-rehearsal|drop-fuse|element-forge|floodplain-dispatch|hex-hive|lantern-loops|lost-parcel-desk|merge-trails|solitaire|the-last-window|tide-tiles) kind=capacitor ;;
+            chess|city-drive|cloud-observatory|crowd-cannon|dress-rehearsal|drop-fuse|element-forge|floodplain-dispatch|hex-hive|lantern-loops|lost-parcel-desk|merge-trails|solitaire|the-last-window|tide-tiles|two-player-mobile) kind=capacitor ;;
             ludo|meme_court|merge_relay|pocket_biome|sixty_second_heist|snapquest) kind=flutter ;;
             *) echo "::error::Unknown game: $GAME" >&2; exit 1 ;;
           esac
@@ -143,7 +144,7 @@ jobs:
       # environment secret GOOGLE_SERVICES_JSON_BASE64 (base64 of the file). Without it the build still
       # succeeds, but Sign in with Google and Apple stay off in that build.
       - name: Write Firebase config
-        if: inputs.variant != 'debug'
+        if: inputs.variant != 'debug' && inputs.game != 'two-player-mobile'
         shell: bash
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
@@ -168,8 +169,16 @@ jobs:
         working-directory: apps-games/${{ inputs.game }}
         run: |
           set -euo pipefail
-          bun run build
-          bunx cap sync android
+          if [[ "$GAME" == two-player-mobile ]]; then
+            mode=production
+            if [[ "$VARIANT" == debug ]]; then mode=staging; fi
+            bun run "build:$mode"
+            bunx cap sync android
+            node scripts/verify.mjs android "$mode"
+          else
+            bun run build
+            bunx cap sync android
+          fi
       - name: Prepare the Android SDK
         shell: bash
         run: |
@@ -189,6 +198,11 @@ jobs:
           if [ "$VARIANT" != "release" ]; then tasks+=(assembleDebug); fi
           if [ "$VARIANT" != "debug" ]; then tasks+=(assembleRelease bundleRelease); fi
           ./gradlew --no-daemon --stacktrace "${tasks[@]}"
+          if [[ "$GAME" == two-player-mobile ]]; then
+            manifest=$(find app/build/intermediates/merged_manifests -name AndroidManifest.xml -print -quit)
+            test -f "$manifest"
+            if grep -q SCHEDULE_EXACT_ALARM "$manifest"; then exit 1; fi
+          fi
       - name: Collect the debug APK
         if: inputs.variant != 'release'
         shell: bash

@@ -1,0 +1,60 @@
+import { useCallback, useEffect, useState } from "preact/hooks";
+import { App } from "../../two-player-shared/src/app";
+import { TabTransition } from "../../two-player-shared/src/motion/TabTransition";
+import type { AppServices } from "../../two-player-shared/src/shell/services";
+import { listen, type Target } from "./launch";
+import { Reminder } from "./notifications/Reminder";
+import { Welcome, welcomeKey } from "./onboarding/Welcome";
+export function Root({ services: s }: { services: AppServices }) {
+  const [welcome, show] = useState(
+    () => s.router.current.name === "home" && localStorage.getItem(welcomeKey) !== "done",
+  );
+  const finish = useCallback(() => {
+    localStorage.setItem(welcomeKey, "done");
+    show(false);
+  }, []);
+  useEffect(() => {
+    let pending: Target | undefined;
+    const open = (target: Target) => {
+      if (["play", "party", "online"].includes(s.router.current.name)) {
+        pending = target;
+        return;
+      }
+      finish();
+      s.router.reset("home");
+      if ("invite" in target) {
+        if (target.invite.startsWith("party="))
+          s.router.push("party", { invite: target.invite.slice(6) });
+        else s.router.push("online", { invite: target.invite });
+      } else if (s.games.some((g) => g.slug === target.slug))
+        s.router.push("card", { slug: target.slug });
+    };
+    listen(open);
+    return s.router.subscribe((screen) => {
+      if (pending && screen.name === "home") {
+        const next = pending;
+        pending = undefined;
+        queueMicrotask(() => open(next));
+      }
+    });
+  }, [s, finish]);
+  s.Motion = TabTransition;
+  s.ResultAction = Reminder;
+  s.SettingsExtras = () => (
+    <>
+      <button
+        type="button"
+        class="duo-button"
+        onClick={() => {
+          s.router.reset("home");
+          localStorage.removeItem(welcomeKey);
+          show(true);
+        }}
+      >
+        Replay welcome
+      </button>
+      <Reminder />
+    </>
+  );
+  return welcome ? <Welcome services={s} finish={finish} /> : <App services={s} />;
+}

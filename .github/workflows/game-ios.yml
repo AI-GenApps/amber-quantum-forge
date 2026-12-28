@@ -27,6 +27,7 @@ on:
           - solitaire
           - the-last-window
           - tide-tiles
+          - two-player-mobile
 
 concurrency:
   group: game-ios-${{ inputs.game }}
@@ -67,14 +68,25 @@ jobs:
         working-directory: apps-games/${{ inputs.game }}
         run: |
           set -euo pipefail
-          bun run build
-          bunx cap sync ios
+          if [[ "$GAME" == two-player-mobile ]]; then
+            mode=production
+            command -v xcodegen || brew install xcodegen
+            (cd ios/App && xcodegen generate)
+            bun run "build:$mode"
+            bunx cap sync ios
+            (cd ios/App && xcodegen generate)
+            node scripts/verify.mjs ios "$mode"
+          else
+            bun run build
+            bunx cap sync ios
+          fi
       # The repository is public, so GoogleService-Info.plist is never committed. Like the Flutter games it
       # lives in the Vercel project's `mobile-ci` custom environment (never deployed) as base64 under
       # <GAME>_IOS_GOOGLE_SERVICE_INFO_PLIST_PRODUCTION, the slug upper-cased with `-` as `_`, e.g.
       # CROWD_CANNON_IOS_GOOGLE_SERVICE_INFO_PLIST_PRODUCTION. Without VERCEL_TOKEN (fork runs) or the
       # variable the archive is built without Firebase config.
       - name: Fetch Firebase iOS config
+        if: inputs.game != 'two-player-mobile'
         shell: bash
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
@@ -118,6 +130,11 @@ jobs:
           mkdir -p "$out"
           app="$(find "$RUNNER_TEMP/App.xcarchive/Products/Applications" -maxdepth 1 -name '*.app' -print -quit)"
           test -n "$app"
+          if [[ "$GAME" == two-player-mobile ]]; then
+            test -f "$app/PrivacyInfo.xcprivacy"
+            cmp "$app/public/mobile.json" apps-games/two-player-mobile/dist/mobile.json
+            ditto -c -k --keepParent "$RUNNER_TEMP/App.xcarchive/dSYMs" "$out/symbols.zip"
+          fi
           find "$app" -name GoogleService-Info.plist -print -delete
           plist="$app/Info.plist"
           {

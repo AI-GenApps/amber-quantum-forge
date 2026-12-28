@@ -1,0 +1,43 @@
+name: Thumbfoolery mobile
+on:
+  push:
+    branches: [main]
+    paths: &inputs
+      - "apps-games/two-player-mobile/**"
+      - "apps-games/two-player-shared/**"
+      - "apps-games/two-player-core/**"
+      - "apps-games/web-kit/**"
+      - "packages/duo-protocol/**"
+      - ".github/workflows/two-player-mobile.yml"
+  pull_request:
+    paths: *inputs
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps-games/two-player-mobile
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: '1.4.3'
+      - run: cd ../.. && bun install --frozen-lockfile
+      - run: bun run typecheck && bun run test
+      - run: bunx playwright install --with-deps chromium
+      - run: |
+          for mode in offline staging production; do
+            if [[ "$mode" == offline ]]; then bun run build; else bun run "build:$mode"; fi
+            node scripts/verify.mjs dist "$mode"
+            node scripts/smoke.mjs
+            bunx cap sync android
+            node scripts/verify.mjs android "$mode"
+          done

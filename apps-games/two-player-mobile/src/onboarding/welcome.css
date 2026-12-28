@@ -1,0 +1,38 @@
+.walk {box-sizing:border-box;height:100%;overflow:auto;display:flex;flex-direction:column;justify-content:space-between;align-items:center;color:#fff9ed;font:600 1rem/1.35 "DM Sans",sans-serif;text-align:center;background:radial-gradient(ellipse at 50% 25%,#303461,#14162b 65%);padding:calc(12px + env(safe-area-inset-top)) 22px calc(10px + env(safe-area-inset-bottom))}
+.walk>*{width:min(100%,400px)}
+.walk header{display:flex;align-items:center;justify-content:space-between;font-size:1.28rem}
+.walk span,.walk .current,.walk .demo b{color:#ffdc76}
+.walk button,.walk input,.remind button,.remind input{font:inherit;color:inherit;border:0;border-radius:16px;min-height:46px;padding:10px 14px;background:transparent;cursor:pointer}
+.walk button:active{transform:scale(.97)}
+.walk h1{font:400 clamp(2.2rem,6.1vh,3.8rem)/1 "Lilita One",sans-serif;letter-spacing:-.02em;margin:.35em 0;outline:none}
+.walk section{padding-block:12px;animation:arrive .34s backwards}
+.walk p,.walk small,.remind p{color:#c4c6de;margin:.4em 0;line-height:1.45}
+.walk .tag{color:#84f1cc;letter-spacing:.07em;text-transform:uppercase;font-size:.81rem}
+.walk .next{display:block;width:100%;background:#ffdc76;color:#191830;box-shadow:0 5px #bf8648;margin:14px auto 8px;padding:16px;font-weight:900;font-size:1.15rem}
+.walk i{display:inline-block;width:8px;height:8px;border-radius:6px;background:#51547a;margin:0 3px}
+.walk .current{width:24px;background:currentColor}
+.walk .pick,.walk input,.remind input{width:100%;display:flex;align-items:center;text-align:left;background:#2c2f52;border:2px solid #44476b;margin:14px auto;padding:16px;box-sizing:border-box}
+.walk .pick b{font-size:2rem;color:#ffdc76;margin-right:18px}
+.walk small{display:block;font-weight:500}
+.walk button[aria-pressed=true]{background:#24404c;box-shadow:inset 0 0 0 2px #84f1cc;animation:arrive .22s}
+.walk .fan{height:clamp(155px,29vh,300px);position:relative;display:grid;place-items:center;margin-bottom:20px}
+.fan img{position:absolute;width:min(36%,16vh);aspect-ratio:3/4;object-fit:cover;border:4px solid #fff4d8;border-radius:18px;transform:translate(-61%,-12%) rotate(-18deg);animation:deal .45s backwards}
+.fan img:nth-child(2){transform:translate(61%,-12%) rotate(18deg);animation-delay:.11s}
+.fan img:nth-child(3){transform:translateY(-21%);animation-delay:.22s}
+.walk .demo{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:#161832;padding:9px;border-radius:20px;width:min(32vw,15vh);margin:auto;box-shadow:0 8px 20px #0005}
+.fan .demo{position:absolute;bottom:0}
+.demo div{aspect-ratio:1;display:grid;place-items:center;background:#333658;border-radius:7px}
+.demo b{font:bold min(8vw,4vh)/1 sans-serif;animation:arrive .22s backwards}
+.walk .demo div:nth-child(n+4) b{color:#ff8997}
+.walk[data-still=true] *{animation:none!important}
+.walk[data-paused=true] *{animation-play-state:paused}
+@keyframes arrive{from{transform:translateY(8px) scale(.93);opacity:0}}
+@keyframes deal{from{transform:translateY(36px) rotate(0deg);opacity:0}}
+.dock__tab{position:relative}
+.tab-marker{position:absolute;bottom:0;width:22px;height:3px;border-radius:6px;background:currentColor}
+.dock__surprise:active svg{transform:rotate(25deg)}
+[data-kind=match-end] .duo-banner__title{animation:arrive .25s}
+.remind{background:#242744;color:#fff9ed;padding:18px;border:1px solid #66698d;border-radius:20px;width:min(82vw,345px);box-sizing:border-box}
+.remind::backdrop{background:#101124ba}
+.remind button{color:#ffdc76}
+@media(prefers-reduced-motion:reduce){.walk *,.duo-app *{animation:none!important;transition:none!important}}
