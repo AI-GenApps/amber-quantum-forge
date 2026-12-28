@@ -27,8 +27,6 @@
 59-hammer-strike
 60-bag-toss
 61-block-hop
-65-cab-dash
-66-flip-wrestle
 68-sling-puck
 69-wheelie
 70-gobble-gators
@@ -42,14 +40,11 @@
 81-topping-memory
 82-spike-flap
 83-hot-potato
-85-flow-hoops
 86-carrom
 87-hoop-flap
-88-spike-grid
 91-road-dodge
 93-stampede
 97-animal-quiz
-98-car-clash
 99-wobble-stack
 100-power-kick-golf
 101-brick-rally
