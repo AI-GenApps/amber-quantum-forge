@@ -42,9 +42,9 @@ The Worker manages membership, signaling and short-lived ICE credentials. Each g
 
 - [x] Define a party protocol namespace, proposed API root `/api/duo/v2/parties` and distinct invite fragment. Reject incompatible clients before reserving a place. Keep v1 URLs, storage and two-phone routes intact.
 - [x] Separate opaque member identity, display seat, host role and reconnect credential. Issue fixed seat numbers 1–5 with accessible names, icons and colours. Never rely on colour alone. Do not widen the existing p1/p2 union across the catalog.
-- [ ] Define a game manifest with explicit allowed player counts, adapter version, visibility rules, transport needs and rollout status. Only offer the intersection supported by the Worker, host and every connected guest at the current count. Unknown games default to unavailable.
+- [x] Define a game manifest with explicit allowed player counts, adapter version, visibility rules, transport needs and rollout status. Only offer the intersection supported by the Worker, host and every connected guest at the current count. Unknown games default to unavailable.
 - [ ] Define strict schemas for roster changes, ready, start, action, acknowledgement, snapshot, pause, recovery, leave and result. Carry roster revision, match generation, connection epoch and sequence where applicable. Keep turn revision separate from message sequence.
-- [ ] Add size, rate and numeric bounds. Reject unknown fields, wrong game, stale sessions and invalid actions. Validate outgoing seat projections and incoming frames.
+- [x] Add size, rate and numeric bounds. Reject unknown fields, wrong game, stale sessions and invalid actions. Validate outgoing seat projections and incoming frames.
 
 **Exit** — Contract tests cover 2, 3, 4 and 5 members, incompatible versions, malformed frames, duplicate input, stale seats and unsupported counts. Existing v1 tests still pass.
 
@@ -53,27 +53,27 @@ The Worker manages membership, signaling and short-lived ICE credentials. Each g
 - [x] Create a party with a reusable, high-entropy invite in the URL fragment. Remove it from the address bar after reading it. Keep long-lived TURN credentials in Worker secrets. Store only digests for invites and member credentials.
 - [x] Use a bounded pending queue. Scanning opens a confirmation screen. Join requests host approval. Show a short matching symbol or number on both devices so the host can identify requests. Give credentials and signaling access only to approved guests.
 - [ ] Serialize approvals, reserve the host seat and admit at most four guests. Retry the same join idempotently. Expire unconfirmed reservations after a proposed 30 seconds. Reject late claims, revoked invites and attempts to take another member's seat.
-- [ ] Let the host lock, rotate or close the invite and remove a lobby guest. Revoke removed credentials, close the corresponding peer and invalidate signaling tickets. Lock membership atomically before countdown. Reopening after a game issues a fresh code.
+- [x] Let the host lock, rotate or close the invite and remove a lobby guest. Revoke removed credentials, close the corresponding peer and invalidate signaling tickets. Lock membership atomically before countdown. Reopening after a game issues a fresh code.
 - [ ] Start with a two-minute invite lifetime, two-hour room cap and bounded reconnect grace. Persist membership, epochs and deadlines across hibernation. Recheck expiry on every request and alarm. Apply room, member and aggregate issuance limits sized for four simultaneous joins.
-- [ ] Provide clear outcomes such as “Party full”, “Game already started” and “Ask for a new code”. Give every error screen a path back home.
+- [x] Provide clear outcomes such as “Party full”, “Game already started” and “Ask for a new code”. Give every error screen a path back home.
 
 **Exit** — Race more than four approvals, replay a join, rotate the QR during admission, wake a hibernated room and attempt a sixth join. No duplicate seats or credentials issued to rejected guests.
 
 ## 11.3 — Peer transport and lobby
 
 - [ ] Replace the single peer assumption inside the new party path with a host registry keyed by member ID. Each entry owns its channels, timers, ICE state, clock samples and bounded outgoing queues. Guests keep only the host connection.
-- [ ] Bind signaling to authenticated sender and recipient. Permit only host-to-member and member-to-host traffic. Isolate negotiation epochs and candidate queues. A reconnect replaces one connection without renegotiating the others.
+- [x] Bind signaling to authenticated sender and recipient. Permit only host-to-member and member-to-host traffic. Isolate negotiation epochs and candidate queues. A reconnect replaces one connection without renegotiating the others.
 - [ ] Use reliable ordered control for turn actions, results and snapshots. Add lossy motion only for games that need it. Coalesce replaceable updates per recipient. Never drop authoritative results or let one slow peer block another.
 - [ ] Render a responsive lobby with QR, share link, occupied seats, ready states, reconnect status and compatible game picker. Keep tap targets usable on small phones and support reduced motion. Display diagnostics only in explicit developer mode on the opted-in device.
-- [ ] Reset readiness on membership or game changes. Start only with 2–5 approved, connected, compatible and ready members. Freeze the roster, collect acknowledgements for the same generation and schedule countdown. Return to the lobby if anyone fails to acknowledge.
+- [x] Reset readiness on membership or game changes. Start only with 2–5 approved, connected, compatible and ready members. Freeze the roster, collect acknowledgements for the same generation and schedule countdown. Return to the lobby if anyone fails to acknowledge.
 
 **Exit** — Five isolated browsers join from one decoded QR. Each sees the same roster. A mixed direct and relay room starts correctly. Removing a guest, changing a game or racing Ready with a join cannot launch an inconsistent match.
 
 ## 11.4 — Party runner and first playable match
 
 - [ ] Define a small pure rules interface for initialization, active players, legal actions, applying a move, optional ticking, public outcomes and per-player projections. Use ordered active seats and keyed scores. Model ties, extra turns, elimination and rematches explicitly.
-- [ ] Host validates sender, turn, phase, generation and revision before applying an action exactly once. Route host actions through the same checks. Send acknowledgements and per-seat snapshots after accepted moves. Recover a stale client with a fresh view.
-- [ ] Adapt Snakes and Ladders first. Reuse board and jump rules, replace alternating two-seat turns with a roster cursor, and let the host roll. A guest submits only a roll request. Support overlapping tokens, a clear active-player marker and the existing finish rule. Never send future rolls or the random seed.
+- [x] Host validates sender, turn, phase, generation and revision before applying an action exactly once. Route host actions through the same checks. Send acknowledgements and per-seat snapshots after accepted moves. Recover a stale client with a fresh view.
+- [x] Adapt Snakes and Ladders first. Reuse board and jump rules, replace alternating two-seat turns with a roster cursor, and let the host roll. A guest submits only a roll request. Support overlapping tokens, a clear active-player marker and the existing finish rule. Never send future rolls or the random seed.
 - [ ] Rotate the starting player on rematch. Show one agreed winner, standings and play-again votes. Keep party scores separate from the local Red/Blue tournament. Game switching resets match state and requires fresh readiness.
 
 **Exit** — At every supported count, play a seeded match to completion, reject a forged die value and out-of-turn roll, replay a duplicate input, rematch and return to the lobby without rescanning. Compare public outcomes across clients.
@@ -91,7 +91,7 @@ The Worker manages membership, signaling and short-lived ICE credentials. Each g
 | Room closes or expires | Return home | Enforce expiry locally as well as on the Worker and release channels, timers and reservations |
 
 - [ ] Make disconnect, leave and expiry idempotent. Exercise disconnects during countdown, turn submission, results and rematch. Reject delayed packets from previous connections and generations.
-- [ ] For page reload recovery, keep the short-lived guest resume credential tab-scoped. If unavailable, explain the limitation and fall back safely. Never place resume credentials in the share link.
+- [x] For page reload recovery, keep the short-lived guest resume credential tab-scoped. If unavailable, explain the limitation and fall back safely. Never place resume credentials in the share link.
 
 **Exit** — Recover one guest while the other three stay connected. Simulate simultaneous drops, host loss and a stale tab. No duplicate turn, inconsistent winner or reassigned live seat.
 
@@ -162,3 +162,13 @@ Nine Worker tests passed, including six pending guests racing for four seats, ac
 ### 11.4 — Board rules
 
 39 Snakes and Ladders tests passed including seeded 2–5 player matches, duplicate and out-of-turn rejection, finish, rematch rotation and non-contiguous seats. One race decides the party winner. Ties, elimination and bonus turns do not apply to this adapter.
+
+### 11.3–11.5 — Local web pilot
+
+The host maintains one ordered channel per approved guest. The Worker authenticates the socket, restricts signaling to host–guest pairs, and closes admission before the one-second start barrier. The sole compatible game is fixed by the party protocol. The host checks move revision and active seat, sends individual snapshots and rotates the starter on rematch. No party diagnostics are displayed.
+
+Four browser runs decoded a real QR, matched approval codes, completed a race, agreed on the winner, started a rematch and handled host departure. A five-player run also reloaded one guest, paused the room and restored the seat and move. Initial runs exposed an unread request body and a traffic limit that treated rapid host broadcasts like guest input. The Worker now consumes the body. The channel bounds roll requests separately from snapshots. Stored-state tests cover deadlines and abandoned starts.
+
+Remaining recovery work includes preserving healthy play across a signaling outage, simultaneous drops and additional browser lifecycle tests. For now a guest signaling interruption pauses play and a host signaling interruption ends the party. A guest with tab storage can reopen Snakes and Ladders, choose Play with friends and rejoin during the 30-second grace period. A host reload ends the party. The host is trusted and the results are casual.
+
+No second party game, switching UI, cross-network relay qualification, live telemetry, staged rollout or production rollout is included. Additional game and deployment gates remain open.

@@ -17,9 +17,20 @@ import "./styles/shell.css";
 import "./styles/layout.css";
 import "./styles/hud.css";
 
+const Party =
+  import.meta.env.VITE_DUO_PARTY === "true"
+    ? lazy(() => import("./online/party/Party").then(({ Party }) => ({ default: Party })))
+    : null;
 const Online = lazy(() => import("./online/Online").then(({ Online }) => ({ default: Online })));
 function Routes({ screen }: { screen: ScreenEntry<AppRoutes> }) {
   switch (screen.name) {
+    case "party":
+      if (!Party) return <Home />;
+      return (
+        <Suspense fallback={<div class="duo-loading">Opening party…</div>}>
+          <Party {...screen.params} />
+        </Suspense>
+      );
     case "online":
       return (
         <Suspense fallback={<div class="duo-loading">Opening room…</div>}>

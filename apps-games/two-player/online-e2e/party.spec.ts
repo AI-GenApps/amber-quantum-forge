@@ -1,0 +1,95 @@
+import { expect, type Page, test } from "@playwright/test";
+import jsQR from "jsqr";
+
+test.skip(process.env.DUO_PARTY_TEST !== "1", "Requires the opt-in party build");
+const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
+async function open(p: Page) {
+  await p.goto("/");
+  await p.locator('[data-game="snakes-ladders"] button.catalog__open').click();
+  await button(p, "Play with friends").click();
+}
+async function start(pages: Page[], vote: string) {
+  await Promise.all(pages.map((p) => button(p, vote).click({ timeout: 15000 })));
+  await button(pages[0]!, "Start game").click({ timeout: 5000 });
+  await Promise.all(pages.map((p) => expect(p.locator(".party-grid")).toBeVisible()));
+}
+for (const size of [5, 2, 3, 4]) {
+  test(
+    "party of " + size + " pairs through one QR, plays and rematches",
+    async ({ page: host, browser }) => {
+      test.setTimeout(120000);
+      host.setDefaultTimeout(7500);
+      await open(host);
+      await button(host, "Create party").click();
+      const link = await host.getByLabel("Party link").inputValue({ timeout: 7000 });
+      const image = await host.getByAltText(/Scan to join/).evaluate(async (el) => {
+        if (!(el instanceof HTMLImageElement)) throw new Error("Missing QR");
+        await el.decode();
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = el.naturalWidth;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) throw new Error("Canvas unavailable");
+        ctx.drawImage(el, 0, 0);
+        return {
+          size: canvas.width,
+          data: Array.from(ctx.getImageData(0, 0, canvas.width, canvas.height).data),
+        };
+      });
+      const code = jsQR(new Uint8ClampedArray(image.data), image.size, image.size);
+      expect(code?.data === link && new URL(link).origin === new URL(host.url()).origin).toBe(true);
+
+      const pages = [host];
+      for (let i = 1; i < size; i++) {
+        const guest = await browser.newPage({ viewport: { width: 360, height: 740 } });
+        pages.push(guest);
+        guest.setDefaultTimeout(7500);
+        await guest.goto(link);
+        await button(guest, "Ask to join").click();
+        expect(new URL(guest.url()).hash).toBe("");
+        const message = await guest
+          .getByRole("status")
+          .filter({ hasText: "Tell the host" })
+          .innerText({ timeout: 6000 });
+        await expect(host.getByText(message.slice(-4), { exact: true })).toBeVisible();
+        await button(host, "Approve").click();
+        await expect(guest.locator("[data-seat]")).toHaveCount(i + 1);
+      }
+      for (const p of pages) {
+        await expect(p.locator("[data-seat]")).toHaveCount(size);
+        await expect(p.getByTestId("diagnostics")).toHaveCount(0);
+      }
+      await start(pages, "Ready");
+      if (size === 5) {
+        await button(host, "Roll").click();
+        const guest = pages[1]!;
+        await expect(guest.locator(".party-grid")).toHaveAttribute("data-move", "1");
+        await guest.reload();
+        await expect(host.getByText("Game paused")).toBeVisible();
+        await open(guest);
+        await button(guest, "Rejoin party").click();
+        await start(pages, "Resume");
+        await expect(guest.locator(".party-grid")).toHaveAttribute("data-move", "1");
+      }
+      for (let i = size === 5 ? 1 : 0; i < 2000; i++) {
+        const player = pages[i % size]!;
+        await player.waitForFunction(
+          (move) =>
+            document.querySelector(".party-grid")?.getAttribute("data-move") === String(move),
+          i,
+          { timeout: 5000 },
+        );
+        if (await player.getByText(/wins!/).count()) break;
+        await button(player, "Roll").click({ timeout: 3000 });
+      }
+      const result = await host.getByText(/wins!/).innerText({ timeout: 5000 });
+      for (const p of pages) await expect(p.getByText(result, { exact: true })).toBeVisible();
+      await start(pages, "Play again");
+      await expect(button(pages[1]!, "Roll")).toBeEnabled();
+      await button(host, "Home").click();
+      for (const p of pages.slice(1)) {
+        await expect(p.getByRole("alert")).toContainText("Host left");
+        await p.close();
+      }
+    },
+  );
+}

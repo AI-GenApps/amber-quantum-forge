@@ -65,6 +65,7 @@ export class Party extends DurableObject<Env> {
       return json({ room: req.headers.get("X-Room"), secret, invite });
     }
     if (path.endsWith("/ice")) {
+      await req.text();
       const hash = await digest(
         req.headers.get("Authorization")?.match(/^Bearer ([a-f0-9]{64})$/)?.[1] ?? "",
       );

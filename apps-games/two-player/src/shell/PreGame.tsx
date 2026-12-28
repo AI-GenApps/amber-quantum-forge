@@ -191,6 +191,17 @@ export function PreGame({ slug, seed }: PreGameProps) {
       >
         Start
       </button>
+      {import.meta.env.VITE_DUO_PARTY === "true" &&
+        slug === "snakes-ladders" &&
+        typeof RTCPeerConnection !== "undefined" && (
+          <button
+            type="button"
+            class="duo-button"
+            onClick={() => services.router.push("party", {})}
+          >
+            Play with friends
+          </button>
+        )}
       {enabled(slug) && typeof RTCPeerConnection !== "undefined" && (
         <button
           type="button"

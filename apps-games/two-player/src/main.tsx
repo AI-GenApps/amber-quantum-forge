@@ -18,7 +18,11 @@ const invite =
   import.meta.env.VITE_DUO_GAMES && location.hash.startsWith("#join=")
     ? location.hash.slice(6)
     : null;
-if (invite) history.replaceState(null, "", location.pathname);
+const party =
+  import.meta.env.VITE_DUO_PARTY === "true" && location.hash.startsWith("#party=")
+    ? location.hash.slice(7)
+    : null;
+if (invite || party !== null) history.replaceState(null, "", location.pathname);
 injectKitStyles();
 installTheme();
 
@@ -45,6 +49,7 @@ if (root) {
     sandbox,
     systemReducedMotion: () => systemPrefersReducedMotion(),
   });
+  if (party !== null) services.router.push("party", { invite: party });
   if (invite) services.router.push("online", { invite });
   render(<App services={services} />, root);
 }

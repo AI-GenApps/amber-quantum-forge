@@ -1,0 +1,14 @@
+.party main {gap:10px;padding:12px 0}
+.party-row,.party-seats {display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;max-width:96%}
+.party-seats>div {background:#171933;border-radius:12px;padding:6px 9px;font-weight:700}
+.party-seats button {height:44px;width:44px;color:inherit;background:none;border:0;font-size:22px}
+.party-grid {display:grid;grid-template:repeat(10,1fr)/repeat(10,1fr);gap:2px;width:min(96vw,56cqh,500px);aspect-ratio:1;flex:none}
+.party-grid>div {border-radius:5px;background:#303453;position:relative;font-size:clamp(10px,2.7vw,15px);display:flex;flex-direction:column;justify-content:center}
+.party-grid [data-jump=ladder] {background:#186454}
+.party-grid [data-jump=snake] {background:#92344b}
+.party-grid span {position:absolute;inset:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;font-size:16px;line-height:1;text-shadow:0 1px 3px #000}
+.party-grid span:not(:empty) {background:#171933;border-radius:6px;outline:2px solid white}
+.party-seats [data-active=true] {outline:2px solid currentColor}
+.party-grid span:has(b:nth-child(3)) {font-size:10px}
+.party-grid>div {min-height:0;min-width:0}
+.party-grid small {font-size:10px;line-height:1}

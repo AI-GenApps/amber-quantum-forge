@@ -52,3 +52,9 @@ The lobby (today's pick, category rows, all-games grid), the pre-game card (vs F
 Run `bun run build:pilot` here, then `bun run dev` in `apps/duo-worker`. Open http://127.0.0.1:8791 in two browser profiles. Choose Tic Tac Toe, Palm Slap, Air Hockey, Bubble Nim, Reversi, Four in a Row, Super Tic Tac Toe, Mancala or Dots and Boxes, select **Play on two phones**, and create an invite. Open the copied link in the other profile. The local Worker uses direct connections only. Run `bun run e2e:pilot` here against the pilot build to launch the isolated test Worker automatically.
 
 For physical QR scans, managed TURN and release gates, see the [pilot runbook](../../tasks/epics/34-two-player-webrtc/runbook.md). The regular build keeps online play disabled.
+
+## Local party pilot
+
+Use `bun run build:party` here and `bun run dev` in the duo-worker app. In separate browser profiles open http://127.0.0.1:8791, choose Snakes & Ladders, then **Play with friends**. Open the party link in up to four other profiles. Compare each number before approving. Once everyone is ready, the host can start the race. A localhost QR only works on that machine.
+
+Run `DUO_PARTY_TEST=1 bun run e2e:pilot party.spec.ts` against the party build. The standard pilot and default builds omit the party UI. Only the local Worker binds party rooms. See the [party plan](../../tasks/epics/34-two-player-webrtc/11-party-multiplayer.md) for recovery limits and release gates.
