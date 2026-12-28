@@ -19,6 +19,38 @@ const targets = readFileSync("../../tasks/epics/41-five-themes/inventory.csv", "
       (!process.env.GAME || process.env.GAME.split(",").includes(slug)),
   );
 assert(targets.length);
+async function advancePlayfield(page, slug) {
+  const phase = () => page.getByTestId("match").getAttribute("data-phase");
+  const advance = async () => {
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          window.advanceReviewFrame(50);
+          requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+        }),
+    );
+  };
+  for (let frame = 0; frame < 100 && (await phase()) === "countdown"; frame++) await advance();
+  assert.equal(await phase(), "playing", slug);
+  if (slug === "cracking-ice") {
+    const touch = await page.context().newCDPSession(page);
+    const points = [180, 560].map((y, id) => ({ x: 180, y, id }));
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: points });
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      touchPoints: points.map((p) => ({ ...p, x: p.id ? 235 : 125 })),
+    });
+  }
+  for (let frame = 0; frame < 20 && (await page.locator("[data-kind=go]").count()); frame++) {
+    if (slug === "spike-flap" && frame === 5) {
+      await page.touchscreen.tap(180, 180);
+      await page.touchscreen.tap(180, 560);
+    }
+    await advance();
+  }
+  assert.equal(await phase(), "playing", slug);
+}
+
 async function capture(theme) {
   const page = await browser.newPage({
     viewport: { width: 360, height: 740 },
@@ -42,13 +74,27 @@ async function capture(theme) {
           : "dist/index.html",
       });
     });
-  await page.addInitScript(() => {
-    let seed = 197;
-    Math.random = () => {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
-    };
-  });
+  await page.addInitScript(
+    (games) => {
+      if (
+        location.pathname.endsWith("/play/local") &&
+        games.includes(location.pathname.split("/")[2])
+      ) {
+        let time = 0;
+        performance.now = () => time;
+        window.advanceReviewFrame = (delta) => {
+          time += delta;
+        };
+      }
+
+      let seed = 197;
+      Math.random = () => {
+        seed = (seed * 16807) % 2147483647;
+        return seed / 2147483647;
+      };
+    },
+    targets.filter((row) => row[11] >= "05").map((row) => row[1]),
+  );
   const shot = async (label) => {
     await page.evaluate(() => document.fonts.ready);
     assert.deepEqual(errors, []);
@@ -81,16 +127,31 @@ async function capture(theme) {
     await page.goto(origin + "/");
     await page.locator("html[data-duo-theme=" + theme + "] .showcase").waitFor();
     await page.evaluate(() =>
-      Promise.all(Array.from(document.querySelectorAll(".showcase img"), (img) => img.decode())),
+      Promise.all(
+        Array.from(document.querySelectorAll(".showcase img"), (img) => {
+          img.loading = "eager";
+          return img.decode();
+        }),
+      ),
     );
     await shot("home");
-    for (const [, slug] of targets) {
+    for (const [, slug, , , , , , , , , , batch] of targets) {
       await page.goto(origin + "/games/" + slug + "/play/local");
       await page.getByTestId("match").waitFor();
       await shot(slug + "-ready");
+      if (batch >= "05") await advancePlayfield(page, slug);
       await page.locator("[data-testid=match][data-phase=playing]").waitFor();
       await page.locator(".duo-banner__digit").first().waitFor({ state: "hidden" });
       await playGrid(page, slug);
+      if (slug === "mystery-faces" || slug === "animal-quiz") {
+        const prefix = slug === "mystery-faces" ? "mf" : "aq";
+        await page.getByTestId(prefix + "-grid-p1").waitFor();
+        const hidden = page.getByTestId(prefix + "-p2");
+        assert.equal(await hidden.getAttribute("data-face"), "cover");
+        assert.equal(await hidden.locator("svg,button,[data-state]").count(), 0);
+        assert.equal(await page.locator(".aq__badge,.mf-card--marked").count(), 0);
+      }
+
       if (slug === "poker") {
         await page.locator(".mh-pass").waitFor();
         assert.equal(await page.locator(".mh-private").count(), 0);
@@ -128,6 +189,30 @@ async function capture(theme) {
             assert.equal(await board.locator("[data-seat] image").count(), 6);
             assert((await board.locator(".fiar-back").boundingBox()).width > width * 0.6);
           }
+        }
+        if (batch >= "05") {
+          const surface = await page.locator("[data-arena]").evaluate((root) =>
+            Array.from(
+              root.querySelectorAll(
+                "svg :is(rect,path,circle,ellipse,polygon), :is(div,section,button)",
+              ),
+            ).some((el) => {
+              const style = getComputedStyle(el);
+              const box = el.getBoundingClientRect();
+              return (
+                (style.fill.includes("#arena-") ||
+                  (style.getPropertyValue("--material") === "paint" &&
+                    style.backgroundImage.includes("gradient"))) &&
+                el.checkVisibility() &&
+                box.width * box.height > 1000 &&
+                box.right > 0 &&
+                box.bottom > 0 &&
+                box.left < innerWidth &&
+                box.top < innerHeight
+              );
+            }),
+          );
+          assert(surface, theme + " missing playfield material on " + slug);
         }
         await shot(slug + "-" + width);
       }

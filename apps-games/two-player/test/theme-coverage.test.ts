@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 import { CATALOG } from "../../two-player-shared/src/catalog";
+import { arenaCover, cover, loadTheme } from "../../two-player-shared/src/themes/gallery";
 import type { manifest } from "../../two-player-shared/src/themes/manifest";
 import { themes } from "../../two-player-shared/src/themes/registry";
 
@@ -132,4 +133,26 @@ it("rejects new games without art, missing Byte, copied covers, a missing sprite
     Reflect.set(copy.entries.rush, name, value);
     expect(() => validate(key, copy)).toThrow(error);
   }
+});
+
+it("resolves every cover and confines arcade surfaces to the four arcade waves", async () => {
+  await Promise.all(themes.map(loadTheme));
+  const rows = readFileSync("../../tasks/epics/41-five-themes/inventory.csv", "utf8")
+    .trim()
+    .split("\n")
+    .slice(1);
+  const urls = new Set<string>();
+  for (const row of rows) {
+    const fields = row.split(",");
+    const slug = fields[1];
+    const batch = fields[11];
+    if (!slug || !batch) throw new Error(row);
+    for (const theme of themes) {
+      const url = cover(theme, slug);
+      if (!url) throw new Error(`Missing ${theme} cover for ${slug}`);
+      urls.add(url);
+      expect(arenaCover(theme, slug)).toBe(/^0[5-8]-/.test(batch) ? url : undefined);
+    }
+  }
+  expect(urls.size).toBe(CATALOG.length * themes.length);
 });

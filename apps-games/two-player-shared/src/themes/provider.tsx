@@ -1,5 +1,6 @@
+import "./arcade.css";
 import "./table.css";
-import { attach, cover } from "./gallery";
+import { attach, cover, loadTheme } from "./gallery";
 import "./games.css";
 import "@fontsource/lilita-one/latin-400.css";
 import "@fontsource/chakra-petch/latin-700.css";
@@ -20,6 +21,7 @@ export async function install(services: AppServices, lifecycle: Lifecycle) {
   let undo: (() => void) | undefined;
   const prepare = async (id: ThemeId) => {
     await Promise.all([
+      loadTheme(id),
       ...["tic-tac-toe", "air-hockey"].map((slug) => {
         const img = new Image();
         img.src = cover(id, slug) ?? "";

@@ -37,6 +37,8 @@ export function Match({
   const services = useServices();
   useEffect(() => services.played?.(params.slug), [services, params.slug]);
   const settings = useStore(services.settings);
+  const { Arena } = services;
+  const arenaArt = services.arenaCover?.(params.slug);
   const reduced = effectiveReducedMotion(services, settings);
   const { feel } = services;
 
@@ -236,12 +238,15 @@ export function Match({
     <section
       class={`duo-match${reduced ? " duo-reduced" : ""}`}
       data-screen="play"
+      data-arena={arenaArt ? params.slug : undefined}
+      style={arenaArt ? { "--arena-art": `url("${arenaArt}")` } : undefined}
       data-testid="match"
       data-phase={match.phase}
       data-round={match.round}
       data-mode={match.mode}
       data-hints={match.phase === "playing" && match.playTicks >= HINT_TICKS ? "off" : "on"}
     >
+      {arenaArt && Arena && <Arena />}
       <SplitScreen
         surfaceRef={surface}
         onLayout={onLayout}

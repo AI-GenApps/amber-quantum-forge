@@ -28,6 +28,8 @@ export interface AppServices {
   Motion?: import("preact").ComponentType<{ screen: keyof Routes; reduced: boolean }>;
   prepareArt?: (slug: string) => Promise<void>;
   Showcase?: import("preact").ComponentType;
+  Arena?: import("preact").ComponentType;
+  arenaCover?: (slug: string) => string | undefined;
   cover?: (slug: string) => string | undefined;
   router: Router<Routes>;
   guard?: () => void;

@@ -79,7 +79,7 @@ if (root) {
       </Suspense>
     );
   }
-  if (import.meta.env.MODE === "staging" && import.meta.env.VITE_DUO_THEMES === "true") {
+  if (import.meta.env.VITE_DUO_THEMES === "true") {
     const { install } = await import("../two-player-shared/src/themes/provider");
     await install(services, lifecycle);
   }
