@@ -50,6 +50,10 @@ if (root) {
     sandbox,
     systemReducedMotion: () => systemPrefersReducedMotion(),
   });
+  if (import.meta.env.MODE === "staging" && import.meta.env.VITE_DUO_THEMES === "true") {
+    const { install } = await import("./themes/provider");
+    await install(services, lifecycle);
+  }
   if (party !== null) services.router.push("party", { invite: party });
   if (invite) services.router.push("online", { invite });
   if (

@@ -11,6 +11,7 @@ export function SettingsScreen() {
   const [allowed, setAllowed] = useState(permitted);
   const [failed, setFailed] = useState(false);
   const services = useServices();
+  const Appearance = services.Appearance;
   const settings = useStore(services.settings);
   const set = (patch: Partial<typeof settings>): void =>
     void services.settings.update((current) => ({ ...current, ...patch }));
@@ -25,6 +26,7 @@ export function SettingsScreen() {
         Back
       </button>
       <h1 class="settings__title">Settings</h1>
+      {Appearance && <Appearance />}
       <Mode />
       <div class="settings__list">
         <Toggle label="Sound" checked={settings.sound} onChange={(sound) => set({ sound })} />

@@ -31,8 +31,8 @@ Use the Two Player Games app in the existing Bun workspace. Keep game rules in t
 Epic 40 shipped the public turn games. Shared rooms now include 24 games. Keep the original art batches for traceability and verify each against current online eligibility. Human review is required before bulk production.
 
 - [01 · Inventory the real catalog](01.md) · in progress
-- [02 · Approve five design guides](02.md) · pending
-- [03 · Implement theme selection and persistence](03.md) · pending
+- [02 · Approve five design guides](02.md) · in progress
+- [03 · Implement theme selection and persistence](03.md) · in progress
 - [04 · Define game artwork contracts](04.md) · pending
 - [05 · Build the skill, validator and coverage report early](05.md) · pending
 - [06 · Redesign the entire shared experience](06.md) · pending

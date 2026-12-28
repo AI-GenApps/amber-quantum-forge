@@ -704,6 +704,12 @@
         "@capacitor/screen-orientation": "8.0.2",
         "@capacitor/share": "8.0.3",
         "@capacitor/status-bar": "8.0.4",
+        "@fontsource/bungee": "^6.0.1",
+        "@fontsource/chakra-petch": "^6.0.1",
+        "@fontsource/dm-sans": "^6.0.0",
+        "@fontsource/fredoka": "^6.0.0",
+        "@fontsource/lilita-one": "^6.0.0",
+        "@fontsource/young-serif": "^6.0.1",
         "@repo/duo-protocol": "workspace:*",
         "@web-games/chess-core": "workspace:*",
         "@web-games/kit": "workspace:*",
@@ -1737,6 +1743,18 @@
     "@fluentui/react-virtualizer": ["@fluentui/react-virtualizer@9.0.0-alpha.116", "", { "dependencies": { "@fluentui/react-jsx-runtime": "^9.4.6", "@fluentui/react-shared-contexts": "^9.26.4", "@fluentui/react-utilities": "^9.26.7", "@griffel/react": "^1.5.32", "@swc/helpers": "^0.5.1" }, "peerDependencies": { "@types/react": ">=16.14.0 <20.0.0", "react": ">=16.14.0 <20.0.0", "react-dom": ">=16.14.0 <20.0.0" }, "optionalPeers": ["@types/react"] }, "sha512-cANu8ImQh99D0Pdl33ZIhiAki9grvO6e1x4grCVjDYM3/1WLKmKAVfXHwEeGv7u0XUydCX98bfEUS8wTVE5Mfw=="],
 
     "@fluentui/tokens": ["@fluentui/tokens@1.0.0-alpha.24", "", { "dependencies": { "@swc/helpers": "^0.5.1" } }, "sha512-YrjGQfnxBR+9o8wXyTflON3Ohsv7OrZWYLVRU+7RaiFO1gcu36iDm3WjudlVmYuWRLDO0Gmxotm6RQNhbZuEQQ=="],
+
+    "@fontsource/bungee": ["@fontsource/bungee@6.0.1", "", {}, "sha512-zjZJaYovW8vx+uT7Xh+dJtTh4bpoldOFKQsvsTFJGnY6TWZ5BV9F2U0VHCll1HtoJxtIcExFft/kLFUucKd5uA=="],
+
+    "@fontsource/chakra-petch": ["@fontsource/chakra-petch@6.0.1", "", {}, "sha512-d4Krnj4F4/M61a5+GzKh6HjOEmWXk0nsSBTrbv11YaT7YQ3PDy3wqcwTdieuebUcJ5FabipGKSmAvrrhahh1zw=="],
+
+    "@fontsource/dm-sans": ["@fontsource/dm-sans@6.0.0", "", {}, "sha512-tJpDmJmDdjs0IE7RGnELmZOhITiBtoemL6HOvcaD6Li3+itQkPRpCdyTbaQhIY/T+tKg4uyr7TvY1Eo0A+YWAg=="],
+
+    "@fontsource/fredoka": ["@fontsource/fredoka@6.0.0", "", {}, "sha512-OYOtrtNoKMv6pao70YRNjdgwv5Ad4Da8/5sEtrJaaWjmwCd54K88TDGnSx1ilsEYcmA74tqh/ho5+mf4+G8Zeg=="],
+
+    "@fontsource/lilita-one": ["@fontsource/lilita-one@6.0.0", "", {}, "sha512-L7qmkmDPrnTnUnUywuVdlF8emNbTy4zqe6W6uSCwz9SS5VHQ60hvq8ZA0eQIHxOTx+Ed+QbMslcdlc5w6qQfXA=="],
+
+    "@fontsource/young-serif": ["@fontsource/young-serif@6.0.1", "", {}, "sha512-qXIyQNozu4UGLH3PFzmWZT5lAw4fht20oQdB9GiL/djrKXWa2I9rObjNjJwKBThzRcL/j8FHQBmm0m+7yVK54w=="],
 
     "@gltf-transform/cli": ["@gltf-transform/cli@4.5.1", "", { "dependencies": { "@donmccurdy/caporal": "~0.0.10", "@gltf-transform/core": "^4.5.1", "@gltf-transform/extensions": "^4.5.1", "@gltf-transform/functions": "^4.5.1", "@types/micromatch": "~4.0.10", "@types/prompts": "^2.4.9", "@types/tmp": "~0.2.6", "cli-table3": "~0.6.5", "csv-stringify": "~6.8.3", "draco3dgltf": "~1.5.7", "gltf-validator": "~2.0.0-dev.3.10", "keyframe-resample": "~0.1.0", "ktx-parse": "^1.1.0", "listr2": "~8.3.3", "meshoptimizer": "~1.2.0", "micromatch": "~4.0.8", "mikktspace": "~1.1.1", "prompts": "^2.4.2", "sharp": "~0.35.3", "tmp": "~0.2.7", "watlas": "^1.0.1" }, "bin": { "gltf-transform": "./bin/cli.js" } }, "sha512-TNPU20U7caqUpyXdbqobQueUjWmrdEhsZeno77MGJJCyiV1EyrC5yOE+aFrpxPli45VSk6aNT0FHAed8LE7ecg=="],
 

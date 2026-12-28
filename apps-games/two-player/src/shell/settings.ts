@@ -1,9 +1,11 @@
 import type { SaveSchema } from "@web-games/kit";
+import { type ThemeId, themeId } from "../themes/registry";
 
 export const FPS_CAPS = [30, 60] as const;
 export type FpsCap = (typeof FPS_CAPS)[number];
 
 export interface AppSettings {
+  theme: ThemeId;
   sound: boolean;
   haptics: boolean;
   /** Player override; the effective value is also true when the system asks for less motion. */
@@ -13,6 +15,7 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: Readonly<AppSettings> = Object.freeze({
+  theme: "pop",
   sound: true,
   haptics: true,
   reducedMotion: false,
@@ -28,6 +31,7 @@ export const sanitizeSettings = (data: unknown): AppSettings | null => {
   const flag = (key: "sound" | "haptics" | "reducedMotion"): boolean =>
     typeof input[key] === "boolean" ? (input[key] as boolean) : DEFAULT_SETTINGS[key];
   return {
+    theme: themeId(input.theme),
     sound: flag("sound"),
     haptics: flag("haptics"),
     reducedMotion: flag("reducedMotion"),

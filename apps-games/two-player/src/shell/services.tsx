@@ -19,6 +19,9 @@ export interface LobbyPlace {
 }
 
 export interface AppServices {
+  Appearance?: import("preact").ComponentType;
+  Showcase?: import("preact").ComponentType;
+  cover?: (slug: string) => string | undefined;
   router: Router<Routes>;
   guard?: () => void;
   activePath?: () => string;

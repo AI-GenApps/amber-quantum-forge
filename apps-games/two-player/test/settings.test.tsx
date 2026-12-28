@@ -46,6 +46,7 @@ describe("settings", () => {
     click(first.host.querySelector("[data-testid='fps-30']"));
     await settle();
     expect(JSON.parse((await adapter.get(SETTINGS_KEY)) ?? "{}").data).toEqual({
+      theme: "pop",
       sound: false,
       haptics: true,
       reducedMotion: true,
@@ -61,6 +62,19 @@ describe("settings", () => {
     expect(second.host.querySelector(".duo-app")?.classList.contains("duo-reduced")).toBe(true);
   });
 
+  it("preserves old settings and validates appearance", () => {
+    for (const theme of [undefined, null, 42, "classic", {}])
+      expect(sanitizeSettings({ theme, sound: false })).toEqual({
+        ...DEFAULT_SETTINGS,
+        theme: "pop",
+        sound: false,
+      });
+    for (const theme of ["pop", "rush", "club", "puff", "byte"])
+      expect(sanitizeSettings({ ...DEFAULT_SETTINGS, theme })).toEqual({
+        ...DEFAULT_SETTINGS,
+        theme,
+      });
+  });
   it("repairs damaged stored settings instead of crashing", () => {
     expect(sanitizeSettings(null)).toBeNull();
     expect(sanitizeSettings([])).toBeNull();

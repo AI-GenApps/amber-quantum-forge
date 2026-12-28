@@ -1,0 +1,27 @@
+[data-duo-theme] body {background:var(--duo-ink);color:var(--duo-paper)}
+[data-duo-theme] :is(.home__title,.settings__title,.row__title,.pick__name,.catalog__name,.row__name,.appearance h2,.duo-button){font-family:var(--wg-font-display);font-weight:400}
+[data-duo-theme] .home__header{flex-wrap:wrap}
+[data-duo-theme] .home__title{font-size:clamp(22px,6vw,36px);line-height:1.15}
+[data-duo-theme] :is(.pick,.settings__list,.duo-button:not(.duo-button--quiet),.catalog__thumb,.score-pill,.home__search,.segmented__option,.duo-banner:not(.duo-banner--clear),.duo-banner__button,.duo-exit) {box-sizing:border-box;border:2px solid var(--wg-color-border);border-radius:var(--radius);box-shadow:var(--depth)}
+[data-duo-theme] :is(.catalog__open,.row__tile) {padding:4px 5px 6px}
+[data-duo-theme] .row__title{font-size:1.24rem}
+[data-duo-theme] .row__name{font-size:1rem}
+[data-duo-theme=pop] :is(.duo-button--primary,.duo-banner__button,.segmented__option[aria-pressed=true]){background:#ffcf35;color:#221c2e}
+[data-duo-theme=pop] .home{background:radial-gradient(#ddb77760 1px,transparent 1.4px) 0 0/14px 14px}
+[data-duo-theme=rush] :is(.home__title,.row__title,.pick__name,.duo-button,.appearance h2){text-transform:uppercase;transform:skewX(-9deg);font-weight:700}
+[data-duo-theme=rush] .home{background:repeating-linear-gradient(118deg,transparent 0 70px,#ffffff08 70px 72px)}
+[data-duo-theme=club] .home{background:repeating-radial-gradient(ellipse at 30% 0%,#0001 0 1px,transparent 1px 3px)}
+[data-duo-theme=club] :is(.home__title,.row__title){color:#ffe19e}
+[data-duo-theme=puff] .home{background:linear-gradient(155deg,#fff1f6,#e2e8ff 55%,#dcf8f6) fixed}
+[data-duo-theme=byte] .home{background:radial-gradient(#b893ff50 1px,transparent 1px) 0 0/33px 31px,radial-gradient(#ffce9140 1px,transparent 1px) 7px 8px/49px 55px}
+[data-duo-theme=byte] :is(.home__title,.row__title){text-shadow:2px 3px #8c317b}
+[data-duo-theme=byte] :is(.row__name,.catalog__name){font:700 .88rem var(--wg-font-body)}
+.appearance{display:grid;gap:14px;min-width:0}
+.appearance h2{margin:0;font-size:1.3rem}
+.samples,.choices{display:flex;gap:8px}
+.samples button,.choices button{flex:1;min-width:0}
+.samples button{font:700 14px var(--wg-font-body);padding:10px 0;border-radius:10px;border:1px solid var(--wg-color-border)}
+.samples button[aria-pressed=true]{outline:3px solid var(--wg-color-focus);outline-offset:2px}
+.samples span{font-size:18px}
+.sample{padding:20px;display:grid;gap:8px;text-align:center;border-radius:var(--radius);box-shadow:var(--depth)}
+.sample strong{font-size:26px}
