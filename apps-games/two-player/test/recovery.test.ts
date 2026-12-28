@@ -1,3 +1,4 @@
+import { createRngFromState } from "@web-games/kit";
 import { createMatchRunner } from "@web-games/two-player-core";
 import { expect, it } from "vitest";
 import { CATALOG, loadGame } from "../src/catalog";
@@ -30,7 +31,7 @@ it.each(
     const after = fresh();
     const events: string[] = [];
     after.subscribe((e) => events.push(e.type));
-    after.restore(save);
+    after.restore(save, createRngFromState);
     after.tick();
     expect(after.checkpoint()).toEqual({ ...save, match: { ...save.match, paused: true } });
     expect(events).toEqual([]);

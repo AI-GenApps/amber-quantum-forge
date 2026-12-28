@@ -1,4 +1,4 @@
-import { createRngFromState, type Rng } from "@web-games/kit";
+import type { Rng } from "@web-games/kit";
 import { BOT_LEVELS, type BotLevel } from "../bot/types";
 import { createMatch, reduceMatch } from "./controller";
 import { BOT_SEAT, type MatchMode, type Seat } from "./seats";
@@ -74,7 +74,7 @@ export interface MatchRunner<S, A, V> {
   readonly core: GameCore<S, A, V>;
   state(): RunnerState<S>;
   checkpoint(): Checkpoint<S>;
-  restore(value: Checkpoint<S>): void;
+  restore(value: Checkpoint<S>, restoreRng: (state: Checkpoint<S>["rng"]) => Rng): void;
   /** The seat's own view of the round, or null before a round exists. */
   view(seat: Seat): V | null;
   /** True for the seat the bot plays (seat 2 in a bot match). */
@@ -234,12 +234,12 @@ export const createMatchRunner = <S, A, V>(
       botReadyAt,
       lastDigit,
     }),
-    restore(value) {
+    restore(value, restoreRng) {
       validate(value, core.id, mode, level);
       core.view(value.game, "p1");
       core.view(value.game, "p2");
-      const next = createRngFromState(value.rng),
-        bot = createRngFromState(value.botRng);
+      const next = restoreRng(value.rng),
+        bot = restoreRng(value.botRng);
       core.bot?.reset?.();
       rng = next;
       botRng = bot;

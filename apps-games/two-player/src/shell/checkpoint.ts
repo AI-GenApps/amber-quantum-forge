@@ -1,3 +1,4 @@
+import { createRngFromState } from "@web-games/kit";
 import type { Checkpoint, MatchRunner } from "@web-games/two-player-core";
 import { useLayoutEffect, useMemo } from "preact/hooks";
 import type { PlayParams } from "./routes";
@@ -62,7 +63,7 @@ export function useCheckpoint(
   saved?: Save,
 ) {
   const handle = useMemo(() => {
-    if (saved) runner.restore(saved.state);
+    if (saved) runner.restore(saved.state, createRngFromState);
     let ended = false,
       disabled = typeof indexedDB === "undefined";
     let lastTick = -100,

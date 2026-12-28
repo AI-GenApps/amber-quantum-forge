@@ -1,6 +1,7 @@
-import { createRng } from "@web-games/kit";
 import { expect, it } from "vitest";
 import { partyRoll, startParty } from "./party";
+
+const { createRng } = await import("@web-games/kit");
 
 for (const count of [2, 3, 4, 5]) {
   it("runs a complete party with " + count + " people", () => {

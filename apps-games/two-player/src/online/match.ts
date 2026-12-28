@@ -8,6 +8,7 @@ import {
   type Snapshot,
   views,
 } from "@repo/duo-protocol";
+import { createRngFromState } from "@web-games/kit";
 import { createMatchRunner, type MatchRunner } from "@web-games/two-player-core";
 import type { HockeyView } from "@web-games/two-player-core/games/73-air-hockey";
 import type { GameModule } from "../catalog";
@@ -85,7 +86,7 @@ export class Match {
         makeRng: makeGameRng,
       });
       if (saved) {
-        this.runner.restore(saved.checkpoint);
+        this.runner.restore(saved.checkpoint, createRngFromState);
         this.runner.resume();
       } else this.runner.begin();
     }
