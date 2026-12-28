@@ -17,10 +17,5 @@
 79-ten-pin-bowling
 81-topping-memory
 86-carrom
-91-road-dodge
-93-stampede
 97-animal-quiz
 100-power-kick-golf
-105-cash-grab
-109-beat-match
-110-fruit-slash
