@@ -2,6 +2,7 @@ import { pilots } from "@repo/duo-protocol/games";
 import { choice, manifest } from "@repo/duo-protocol/party";
 import { useState } from "preact/hooks";
 import { ARCHETYPES, type CatalogFilter, filterCatalog } from "../../catalog";
+import { roomPath } from "../../shell/browser";
 import { GameGrid } from "../../shell/GameTiles";
 import { searchGames } from "../../shell/Home";
 import { useServices } from "../../shell/services";
@@ -35,6 +36,15 @@ export function Catalog({ session: s }: Props) {
       <strong>
         {available.length === 1 ? "1 game" : available.length + " games"} for {r.members.length}
       </strong>
+      {s.host && r.members.length < r.limit && (
+        <button
+          type="button"
+          class="duo-button"
+          onClick={() => document.getElementById("room-invite")?.scrollIntoView({ block: "start" })}
+        >
+          Invite more players
+        </button>
+      )}
       {!s.host && <p>Suggest a game for the host to choose.</p>}
       {r.suggestion && (
         <div class="party-row">
@@ -118,7 +128,11 @@ export function Scores({ session: s }: Props) {
   const { games } = useServices();
   const { cards, recent } = s.group.summary;
   return (
-    <details>
+    <details
+      data-standings=""
+      open={location.pathname === "/multiplayer/standings"}
+      onToggle={(e) => roomPath(e.currentTarget.open ? "/standings" : "/lobby")}
+    >
       <summary>Room scores</summary>
       {cards.map((c) => (
         <p key={c.seat}>

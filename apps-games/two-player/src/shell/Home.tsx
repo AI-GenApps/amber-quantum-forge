@@ -173,6 +173,7 @@ export function Home({ games, room, leave, children }: HomeProps) {
 
   services.lobby.filter = filter;
   services.lobby.query = query;
+  useEffect(() => services.updatePlace?.(), [filter, query, services]);
 
   useLayoutEffect(() => {
     const screen = header.current?.closest<HTMLElement>(".wg-screen");
@@ -180,6 +181,7 @@ export function Home({ games, room, leave, children }: HomeProps) {
     screen.scrollTop = services.lobby.scrollTop;
     const remember = (): void => {
       services.lobby.scrollTop = screen.scrollTop;
+      services.updatePlace?.();
     };
     screen.addEventListener("scroll", remember, { passive: true });
     return () => screen.removeEventListener("scroll", remember);

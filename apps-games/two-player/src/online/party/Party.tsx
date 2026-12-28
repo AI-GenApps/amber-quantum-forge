@@ -3,6 +3,7 @@ import { useContext, useEffect, useReducer, useState } from "preact/hooks";
 import { toDataURL } from "qrcode";
 import type { Routes } from "../../shell/routes";
 import { useServices } from "../../shell/services";
+import { useAddress } from "../address";
 import { Editor } from "../Options";
 import { Owner } from "../Owner";
 import { saved } from "./access";
@@ -41,6 +42,10 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
     };
   }, [s]);
   const r = s.roster;
+  useAddress(
+    !!r,
+    r?.phase === "playing" || s.group.pair?.status === "playing" ? r?.selected : null,
+  );
   const link = r?.inviteUntil && s.host ? s.link : "";
   useEffect(() => {
     let live = true;
@@ -164,17 +169,6 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
               ))}
             </div>
             {r.phase !== "playing" && <Scores session={s} />}
-            {s.host && !r.selected && r.members.length >= 2 && r.members.length < r.limit && (
-              <button
-                type="button"
-                class="duo-button"
-                onClick={() =>
-                  document.getElementById("room-invite")?.scrollIntoView({ block: "start" })
-                }
-              >
-                Invite more players
-              </button>
-            )}
             {!r.selected && r.members.length >= 2 && <Catalog session={s} />}
             {r.selected === manifest.game && <strong>Snakes &amp; Ladders</strong>}
             {r.selected === manifest.game && !playing && (

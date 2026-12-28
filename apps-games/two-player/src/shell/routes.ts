@@ -6,14 +6,16 @@ export interface PlayParams {
   level: BotLevel | null;
   /** Match seed; a new one per match. */
   seed: number;
+  recover?: boolean;
   options?: Readonly<Record<string, unknown>>;
 }
 
 export type Routes = {
   home: undefined;
+  multiplayer: { join?: boolean; expired?: boolean };
   party: { invite?: string; snakes?: boolean; resume?: boolean };
   online: { slug: string | null } | { invite: string } | { resume: true };
-  card: { slug: string };
+  card: { slug: string; how?: boolean };
   play: PlayParams;
   favourites: undefined;
   score: undefined;

@@ -1,0 +1,12 @@
+# Phase 13 · Browser navigation and recovery
+
+Phase 13 follows Release B. The private-game authority and catalog expansion releases are tracked separately.
+
+- [x] 13.01 · Browser paths, native Back, history, catalog position, room paths and safe invitation handling.
+- [x] 13.02 · Versioned local checkpoints, pause on restore, exact Chess, realtime and bot coverage, result idempotence.
+- [x] 13.03 · Isolate cold loads, measure production assets, add browser regression checks.
+- [ ] 13.04 · Restore host seats and guest reconnects, run hosted checks and document limitations.
+
+Never put credentials, search text, player information, hidden hands or saved state into history. Support the original origin and offline builds. Publish verified milestones via main.
+
+Local production build measured 86,722 compressed JavaScript bytes on a cold Chess match. Seven browser checks and 59 shell tests passed, including a paused Chess reload after e2–e4. Saves expire after 24 hours and require the same tab. Bot decision caches reset on restore. Game and bot random generator states persist.

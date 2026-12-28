@@ -35,6 +35,14 @@ export const mountApp = async (
     adapter?: StorageAdapter;
   } = {},
 ): Promise<Harness> => {
+  await Promise.all([
+    import("../src/shell/Home"),
+    import("../src/shell/PlayScreen"),
+    import("../src/shell/PreGame"),
+    import("../src/shell/SettingsScreen"),
+    import("../src/shell/ScoreScreen"),
+    import("../src/shell/FavouritesScreen"),
+  ]);
   const adapter = options.adapter ?? createMemoryAdapter();
   const audioPlayed: string[] = [];
   const buzzed: string[] = [];

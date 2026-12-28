@@ -1,4 +1,4 @@
-import type { Rng } from "@web-games/kit";
+import { createRngFromState, type Rng } from "@web-games/kit";
 import { BOT_LEVELS, type BotLevel } from "../bot/types";
 import { createMatch, reduceMatch } from "./controller";
 import { BOT_SEAT, type MatchMode, type Seat } from "./seats";
@@ -10,6 +10,7 @@ import type {
   RoundOutcome,
   StepContext,
 } from "./types";
+import { validate } from "./validate";
 
 /** Seed for one round: a stable mix of the match seed, the round and the rematch number. */
 export const roundSeed = (seed: number, round: number, matches = 0): number => {
@@ -50,6 +51,13 @@ export interface RunnerState<S> {
   readonly tick: number;
 }
 
+export interface Checkpoint<S> extends RunnerState<S> {
+  id: string;
+  rng: ReturnType<Rng["state"]>;
+  botRng: ReturnType<Rng["state"]>;
+  botReadyAt: number;
+  lastDigit: number;
+}
 export interface MatchRunnerOptions<S, A, V> {
   readonly core: GameCore<S, A, V>;
   readonly seed: number;
@@ -65,6 +73,8 @@ export interface MatchRunnerOptions<S, A, V> {
 export interface MatchRunner<S, A, V> {
   readonly core: GameCore<S, A, V>;
   state(): RunnerState<S>;
+  checkpoint(): Checkpoint<S>;
+  restore(value: Checkpoint<S>): void;
   /** The seat's own view of the round, or null before a round exists. */
   view(seat: Seat): V | null;
   /** True for the seat the bot plays (seat 2 in a bot match). */
@@ -213,6 +223,34 @@ export const createMatchRunner = <S, A, V>(
   const runner: MatchRunner<S, A, V> = {
     core,
     state: () => ({ match, game, holdFor, tick }),
+    checkpoint: () => ({
+      id: core.id,
+      match,
+      game,
+      holdFor,
+      tick,
+      rng: rng.state(),
+      botRng: botRng.state(),
+      botReadyAt,
+      lastDigit,
+    }),
+    restore(value) {
+      validate(value, core.id, mode, level);
+      core.view(value.game, "p1");
+      core.view(value.game, "p2");
+      const next = createRngFromState(value.rng),
+        bot = createRngFromState(value.botRng);
+      core.bot?.reset?.();
+      rng = next;
+      botRng = bot;
+      game = value.game;
+      match = { ...value.match, paused: value.match.phase !== "match-end" };
+      holdFor = value.holdFor;
+      tick = value.tick;
+      botReadyAt = value.botReadyAt;
+      lastDigit = value.lastDigit;
+      entries.length = 0;
+    },
     view: (seat) => (game === null ? null : core.view(game, seat)),
     isBot,
     begin() {

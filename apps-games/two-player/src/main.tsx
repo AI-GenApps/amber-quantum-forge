@@ -12,6 +12,7 @@ import { App } from "./app";
 import { CATALOG } from "./catalog";
 import { installSfx } from "./feel";
 import { bootServices } from "./shell/boot";
+import { startBrowser } from "./shell/browser";
 import { installTheme, PALETTE } from "./theme";
 
 const invite =
@@ -22,7 +23,7 @@ const party =
   import.meta.env.VITE_DUO_PARTY === "true" && location.hash.startsWith("#party=")
     ? location.hash.slice(7)
     : null;
-if (invite || party !== null) history.replaceState(null, "", location.pathname);
+if (location.hash || location.search) history.replaceState(null, "", location.pathname);
 injectKitStyles();
 installTheme();
 
@@ -54,6 +55,7 @@ if (root) {
   if (
     !invite &&
     party === null &&
+    location.pathname.startsWith("/multiplayer/") &&
     import.meta.env.VITE_DUO_GAMES &&
     performance.getEntriesByType("navigation").some((e) => "type" in e && e.type === "reload")
   ) {
@@ -64,5 +66,6 @@ if (root) {
       if (saved()) services.router.push("party", { resume: true });
     }
   }
+  startBrowser(services);
   render(<App services={services} />, root);
 }

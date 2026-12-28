@@ -20,6 +20,9 @@ export interface LobbyPlace {
 
 export interface AppServices {
   router: Router<Routes>;
+  guard?: () => void;
+  activePath?: () => string;
+  updatePlace?: () => void;
   settings: Store<AppSettings>;
   scoreboard: Store<Tally>;
   favourites: Store<Favourites>;

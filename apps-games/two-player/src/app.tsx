@@ -3,14 +3,8 @@ import { lazy, Suspense } from "preact/compat";
 import { useEffect, useState } from "preact/hooks";
 import { Owner, RoomOwner } from "./online/Owner";
 import { Dock } from "./shell/Dock";
-import { FavouritesScreen } from "./shell/FavouritesScreen";
 import { bindMatchFullscreen } from "./shell/fullscreen";
-import { Home } from "./shell/Home";
-import { PlayScreen } from "./shell/PlayScreen";
-import { PreGame } from "./shell/PreGame";
 import { type Routes as AppRoutes, TAB_NAMES } from "./shell/routes";
-import { ScoreScreen } from "./shell/ScoreScreen";
-import { SettingsScreen } from "./shell/SettingsScreen";
 import { type AppServices, effectiveReducedMotion, ServicesContext } from "./shell/services";
 import { useStore } from "./shell/store";
 import "./styles/base.css";
@@ -18,6 +12,23 @@ import "./styles/shell.css";
 import "./styles/layout.css";
 import "./styles/hud.css";
 
+const PlayScreen = lazy(() =>
+  import("./shell/PlayScreen").then((m) => ({ default: m.PlayScreen })),
+);
+const SettingsScreen = lazy(() =>
+  import("./shell/SettingsScreen").then((m) => ({ default: m.SettingsScreen })),
+);
+const FavouritesScreen = lazy(() =>
+  import("./shell/FavouritesScreen").then((m) => ({ default: m.FavouritesScreen })),
+);
+const ScoreScreen = lazy(() =>
+  import("./shell/ScoreScreen").then((m) => ({ default: m.ScoreScreen })),
+);
+const Multiplayer = lazy(() =>
+  import("./shell/Multiplayer").then((m) => ({ default: m.Multiplayer })),
+);
+const Home = lazy(() => import("./shell/Home").then((m) => ({ default: m.Home })));
+const PreGame = lazy(() => import("./shell/PreGame").then((m) => ({ default: m.PreGame })));
 const Party =
   import.meta.env.VITE_DUO_PARTY === "true"
     ? lazy(() => import("./online/party/Party").then(({ Party }) => ({ default: Party })))
@@ -38,10 +49,12 @@ function Routes({ screen }: { screen: ScreenEntry<AppRoutes> }) {
           <Online {...screen.params} />
         </Suspense>
       );
+    case "multiplayer":
+      return <Multiplayer {...screen.params} />;
     case "home":
       return <Home />;
     case "card":
-      return <PreGame slug={screen.params.slug} />;
+      return <PreGame {...screen.params} />;
     case "play":
       return <PlayScreen {...screen.params} />;
     case "favourites":
@@ -58,6 +71,10 @@ export function App({ services }: { services: AppServices }) {
   useEffect(() => bindMatchFullscreen(services.router), [services.router]);
   const [owner] = useState(() => new RoomOwner());
   useEffect(() => () => owner.close(), [owner]);
+  services.guard = () => {
+    if (owner.back) owner.back();
+    else services.router.handleBack();
+  };
   const settings = useStore(services.settings);
   useEffect(
     () =>
@@ -76,7 +93,9 @@ export function App({ services }: { services: AppServices }) {
         data-reduced-motion={reduced}
       >
         <Owner.Provider value={owner}>
-          <Routes screen={screen} />
+          <Suspense fallback={<div class="duo-loading">Opening…</div>}>
+            <Routes screen={screen} />
+          </Suspense>
         </Owner.Provider>
         {tab ? <Dock active={tab} /> : null}
       </div>

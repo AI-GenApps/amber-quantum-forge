@@ -14,12 +14,13 @@ import { useServices } from "./services";
 
 export interface PreGameProps {
   slug: string;
+  how?: boolean;
   /** Seed for the match; a new one each time unless a test fixes it. */
   seed?: number;
 }
 
 /** The card shown before a match: the rules, who plays (a friend or the bot), and the bot's level. */
-export function PreGame({ slug, seed }: PreGameProps) {
+export function PreGame({ slug, seed, how }: PreGameProps) {
   const services = useServices();
   const entry = findGame(services.games, slug) ?? findGame(services.sandbox, slug);
   const [mode, setMode] = useState<MatchMode>("friend");
@@ -83,7 +84,19 @@ export function PreGame({ slug, seed }: PreGameProps) {
         </h1>
       </header>
       <section class="pregame__rules" aria-label="Rules">
-        <h2 class="pregame__heading">How to play</h2>
+        <h2 class="pregame__heading">
+          {how ? (
+            "How to play"
+          ) : (
+            <button
+              type="button"
+              class="duo-link"
+              onClick={() => services.router.push("card", { slug, how: true })}
+            >
+              How to play
+            </button>
+          )}
+        </h2>
         {entry.steps ? (
           <ol class="pregame__steps" data-testid="pregame-rules">
             {entry.steps.map((step) => (
@@ -103,113 +116,121 @@ export function PreGame({ slug, seed }: PreGameProps) {
           </p>
         ) : null}
       </section>
-      <section aria-label="Opponent">
-        <h2 class="pregame__heading">Play</h2>
-        <fieldset class="segmented">
-          <legend class="sr-only">Opponent</legend>
-          <button
-            type="button"
-            class="segmented__option"
-            data-testid="mode-friend"
-            aria-pressed={mode === "friend"}
-            onClick={() => setMode("friend")}
-          >
-            {poker ? "Two players" : "vs Friend"}
-          </button>
-          <button
-            type="button"
-            class="segmented__option"
-            data-testid="mode-bot"
-            aria-pressed={mode === "bot"}
-            disabled={!entry.hasBot}
-            onClick={() => setMode("bot")}
-          >
-            {poker ? "Solo" : "vs Bot"}
-          </button>
-        </fieldset>
-        {entry.hasBot ? null : <p class="pregame__note">This game has no bot yet.</p>}
-        {poker && (
-          <>
+      {how ? (
+        <button class="duo-button" type="button" onClick={() => services.router.pop()}>
+          Got it
+        </button>
+      ) : (
+        <>
+          <section aria-label="Opponent">
+            <h2 class="pregame__heading">Play</h2>
             <fieldset class="segmented">
-              <legend>Table size</legend>
-              {(mode === "bot" ? [4, 5] : [2, 4, 5]).map((n) => (
-                <button
-                  type="button"
-                  class="segmented__option"
-                  key={n}
-                  aria-pressed={count === n}
-                  onClick={() => setSeats(n)}
-                >
-                  {n} seats
-                </button>
-              ))}
-            </fieldset>
-            <fieldset class="segmented">
-              <legend>Match</legend>
-              {[false, true].map((value) => (
-                <button
-                  type="button"
-                  class="segmented__option"
-                  key={String(value)}
-                  aria-pressed={tournament === value}
-                  onClick={() => setTournament(value)}
-                >
-                  {value ? "Elimination" : "5 hands"}
-                </button>
-              ))}
-            </fieldset>
-            {count > 2 && (
-              <p class="pregame__note">
-                {count - (mode === "bot" ? 1 : 2)} computer players · Difficulty
-              </p>
-            )}
-          </>
-        )}
-        {mode === "bot" || (poker && count > 2) ? (
-          <fieldset class="segmented" data-testid="levels">
-            <legend class="sr-only">Bot level</legend>
-            {BOT_LEVELS.map((value) => (
+              <legend class="sr-only">Opponent</legend>
               <button
-                key={value}
                 type="button"
                 class="segmented__option"
-                data-testid={`level-${value}`}
-                aria-pressed={level === value}
-                onClick={() => setLevel(value)}
+                data-testid="mode-friend"
+                aria-pressed={mode === "friend"}
+                onClick={() => setMode("friend")}
               >
-                {BOT_LEVEL_NAMES[value]}
+                {poker ? "Two players" : "vs Friend"}
               </button>
-            ))}
-          </fieldset>
-        ) : null}
-      </section>
-      <button
-        type="button"
-        class="duo-button duo-button--primary"
-        data-testid="start"
-        onClick={start}
-      >
-        Start
-      </button>
-      {import.meta.env.VITE_DUO_PARTY === "true" &&
-        slug === "snakes-ladders" &&
-        typeof RTCPeerConnection !== "undefined" && (
+              <button
+                type="button"
+                class="segmented__option"
+                data-testid="mode-bot"
+                aria-pressed={mode === "bot"}
+                disabled={!entry.hasBot}
+                onClick={() => setMode("bot")}
+              >
+                {poker ? "Solo" : "vs Bot"}
+              </button>
+            </fieldset>
+            {entry.hasBot ? null : <p class="pregame__note">This game has no bot yet.</p>}
+            {poker && (
+              <>
+                <fieldset class="segmented">
+                  <legend>Table size</legend>
+                  {(mode === "bot" ? [4, 5] : [2, 4, 5]).map((n) => (
+                    <button
+                      type="button"
+                      class="segmented__option"
+                      key={n}
+                      aria-pressed={count === n}
+                      onClick={() => setSeats(n)}
+                    >
+                      {n} seats
+                    </button>
+                  ))}
+                </fieldset>
+                <fieldset class="segmented">
+                  <legend>Match</legend>
+                  {[false, true].map((value) => (
+                    <button
+                      type="button"
+                      class="segmented__option"
+                      key={String(value)}
+                      aria-pressed={tournament === value}
+                      onClick={() => setTournament(value)}
+                    >
+                      {value ? "Elimination" : "5 hands"}
+                    </button>
+                  ))}
+                </fieldset>
+                {count > 2 && (
+                  <p class="pregame__note">
+                    {count - (mode === "bot" ? 1 : 2)} computer players · Difficulty
+                  </p>
+                )}
+              </>
+            )}
+            {mode === "bot" || (poker && count > 2) ? (
+              <fieldset class="segmented" data-testid="levels">
+                <legend class="sr-only">Bot level</legend>
+                {BOT_LEVELS.map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    class="segmented__option"
+                    data-testid={`level-${value}`}
+                    aria-pressed={level === value}
+                    onClick={() => setLevel(value)}
+                  >
+                    {BOT_LEVEL_NAMES[value]}
+                  </button>
+                ))}
+              </fieldset>
+            ) : null}
+          </section>
           <button
             type="button"
-            class="duo-button"
-            onClick={() => services.router.push("party", { snakes: true })}
+            class="duo-button duo-button--primary"
+            data-testid="start"
+            onClick={start}
           >
-            Play with friends
+            Start
           </button>
-        )}
-      {enabled(slug) && typeof RTCPeerConnection !== "undefined" && (
-        <button
-          type="button"
-          class="duo-button"
-          onClick={() => services.router.push("online", { slug })}
-        >
-          Play on two phones
-        </button>
+          {import.meta.env.VITE_DUO_PARTY === "true" &&
+            slug === "snakes-ladders" &&
+            typeof RTCPeerConnection !== "undefined" && (
+              <button
+                type="button"
+                class="duo-button"
+                onClick={() => services.router.push("party", { snakes: true })}
+              >
+                Play with friends
+              </button>
+            )}
+          {enabled(slug) && typeof RTCPeerConnection !== "undefined" && (
+            <button
+              type="button"
+              class="duo-button"
+              onClick={() => services.router.push("online", { slug })}
+            >
+              Play on two phones
+            </button>
+          )}
+        </>
       )}
     </Screen>
   );

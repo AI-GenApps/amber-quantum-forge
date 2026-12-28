@@ -5,10 +5,11 @@ import {
   type SplitZones,
 } from "@web-games/two-player-core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { findGame, type GameModule, loadGame } from "../catalog";
+import type { GameModule } from "../catalog";
 import { ParticleLayer } from "../feel";
 import { PassDeviceOverlay, SeatRegion, SplitScreen } from "../layout";
 import { makeGameRng, useGameLoop } from "../loop";
+import { useCheckpoint } from "./checkpoint";
 import { ExitTab } from "./ExitTab";
 import { MatchFailure } from "./MatchFailure";
 import type { PlayParams } from "./routes";
@@ -18,54 +19,21 @@ import { effectiveReducedMotion, useServices } from "./services";
 import { useStore } from "./store";
 import { recordMatch } from "./tally";
 
-type Loaded =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; game: GameModule };
-
-/** Loads the game named by the route, then runs a match of it. */
-export function PlayScreen(params: PlayParams) {
-  const services = useServices();
-  const [loaded, setLoaded] = useState<Loaded>({ status: "loading" });
-  useEffect(() => {
-    const entry = findGame(services.games, params.slug) ?? findGame(services.sandbox, params.slug);
-    if (!entry) {
-      setLoaded({ status: "error", message: `No game called "${params.slug}".` });
-      return;
-    }
-    let live = true;
-    loadGame(entry).then(
-      (game) => live && setLoaded({ status: "ready", game }),
-      (error: unknown) =>
-        live &&
-        setLoaded({
-          status: "error",
-          message: error instanceof Error ? error.message : String(error),
-        }),
-    );
-    return () => {
-      live = false;
-    };
-  }, [services, params.slug]);
-
-  if (loaded.status === "ready") return <Match game={loaded.game} params={params} />;
-  return (
-    <section class="duo-loading" data-screen="play" data-testid="play-status">
-      <p>{loaded.status === "error" ? loaded.message : "Loading..."}</p>
-      {loaded.status === "error" ? (
-        <button type="button" class="duo-button" onClick={() => services.router.reset("home")}>
-          Back to games
-        </button>
-      ) : null}
-    </section>
-  );
-}
+export { PlayScreen } from "./LoadMatch";
 
 const SEAT_FALLBACK = { width: 390, height: 380 };
 /** How long a how-to hint stays over live play in each round: four seconds. */
 const HINT_TICKS = 240;
 
-function Match({ game, params }: { game: GameModule; params: PlayParams }) {
+export function Match({
+  game,
+  params,
+  saved,
+}: {
+  game: GameModule;
+  params: PlayParams;
+  saved?: import("./checkpoint").Save;
+}) {
   const services = useServices();
   const settings = useStore(services.settings);
   const reduced = effectiveReducedMotion(services, settings);
@@ -83,6 +51,7 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
       }),
     [game, params.options, params.slug, params.mode, params.level, params.seed],
   );
+  const checkpoint = useCheckpoint(runner, params, saved);
   const [snap, setSnap] = useState(() => runner.state());
   const last = useRef(snap);
   const refresh = useCallback(() => {
@@ -90,6 +59,7 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
     const prev = last.current;
     if (next.match === prev.match && next.game === prev.game && next.holdFor === prev.holdFor)
       return;
+    checkpoint.write();
     last.current = next;
     setSnap(next);
   }, [runner]);
@@ -100,6 +70,7 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
   const surface = useRef<HTMLDivElement>(null);
 
   const leave = useCallback(() => {
+    checkpoint.remove();
     runner.quit();
     services.router.reset("home");
   }, [runner, services]);
@@ -135,7 +106,7 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
           break;
       }
     });
-    runner.begin();
+    if (!checkpoint.restored) runner.begin();
     refresh();
     return off;
   }, [runner, game, feel, services, params.mode, refresh]);
@@ -147,6 +118,10 @@ function Match({ game, params }: { game: GameModule; params: PlayParams }) {
       refresh();
     });
     const offBack = services.router.pushBackInterceptor(() => {
+      if (services.updatePlace) {
+        runner.pause();
+        refresh();
+      }
       setHint(true);
       return true;
     });

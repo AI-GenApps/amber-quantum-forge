@@ -3,6 +3,7 @@ import { toDataURL } from "qrcode";
 import { Home } from "../shell/Home";
 import type { Routes } from "../shell/routes";
 import { useServices } from "../shell/services";
+import { useAddress } from "./address";
 import { Board } from "./Board";
 import { connect, RoomError } from "./client";
 import { enabled } from "./flags";
@@ -21,6 +22,7 @@ export function Online(props: Routes["online"]) {
   if (!owner) throw Error("Missing room owner");
   const [, update] = useReducer((n) => n + 1, 0);
   const current = owner.current;
+  useAddress(!!current, current?.status === "playing" ? current.game : null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [qr, setQR] = useState("");

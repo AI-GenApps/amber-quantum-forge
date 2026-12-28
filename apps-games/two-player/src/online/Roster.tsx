@@ -1,3 +1,4 @@
+import { roomPath } from "../shell/browser";
 import { useServices } from "../shell/services";
 import type { Lobby } from "./lobby";
 import { Identity } from "./Options";
@@ -15,7 +16,11 @@ export function Roster({ room: l }: { room: Lobby }) {
       <small>
         <Identity player={guest} /> · Blue {l.host ? "" : "(you)"}
       </small>
-      <details>
+      <details
+        data-standings=""
+        open={location.pathname === "/multiplayer/standings"}
+        onToggle={(e) => roomPath(e.currentTarget.open ? "/standings" : "/lobby")}
+      >
         <summary>
           Room scores · {s.p1} – {s.p2}
         </summary>
