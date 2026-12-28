@@ -25,7 +25,7 @@ test("play through a local TURN relay", async ({ page, browser }) => {
   }
   await page.goto("/");
   await page.getByRole("button", { name: /One Phone/ }).click();
-  await page.getByText("Create room", { exact: true }).click();
+  await page.getByText("Quick pair · 2 players", { exact: true }).click();
   await page.getByText("Create invite").click();
   await guest.goto(await page.getByLabel("Invitation link").inputValue());
   await guest.getByText("Join", { exact: true }).click();

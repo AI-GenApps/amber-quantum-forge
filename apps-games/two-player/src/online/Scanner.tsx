@@ -8,9 +8,13 @@ export function invitation(text: string) {
       !url.search &&
       !url.username &&
       !url.password &&
-      /^#join=[a-f0-9]{64}\.[a-f0-9]{64}$/.test(url.hash)
+      /^#(join|party)=[a-f0-9]{64}\.[a-f0-9]{64}$/.test(url.hash)
     )
-      return url.hash.slice(6);
+      return url.hash.startsWith("#party=")
+        ? import.meta.env.VITE_DUO_PARTY === "true"
+          ? url.hash.slice(1)
+          : null
+        : url.hash.slice(6);
   } catch {
     return null;
   }

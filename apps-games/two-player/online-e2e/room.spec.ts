@@ -12,7 +12,7 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
     await p.getByLabel("Player name").fill(p === page ? "River" : "Rain");
     await p.getByText("Save profile").click();
   }
-  await page.getByText("Create room", { exact: true }).click();
+  await page.getByText("Quick pair · 2 players", { exact: true }).click();
   await page.getByText("Create invite").click();
   const link = await page.getByLabel("Invitation link").inputValue();
   await guest.getByLabel("Paste invitation link").fill(link);
@@ -76,7 +76,7 @@ test("scanner accepts the displayed QR and releases the camera", async ({ page, 
   const guest = await browser.newPage();
   await page.goto("/");
   await page.getByRole("button", { name: /One Phone/ }).click();
-  await page.getByText("Create room", { exact: true }).click();
+  await page.getByText("Quick pair · 2 players", { exact: true }).click();
   await page.getByText("Create invite").click();
   const image = await page.getByAltText(/Scan this/).getAttribute("src");
   if (!image) throw Error("QR unavailable");

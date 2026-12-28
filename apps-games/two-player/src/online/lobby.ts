@@ -4,12 +4,13 @@ import { enabled } from "./flags";
 import { handshake } from "./handshake";
 import { Match } from "./match";
 import type { Metrics } from "./metrics";
-import { Peer } from "./peer";
+import { type Listener, Peer } from "./peer";
 import { Room } from "./room";
 import { Timing } from "./timing";
+export type Transport = Pick<Peer, "send" | "close" | "listen" | "restart" | "diagnostics">;
 export class Lobby {
   readonly room = new Room();
-  peer: Peer;
+  peer: Transport;
   match: Match | null = null;
   result = "";
   paused = false;
@@ -50,35 +51,34 @@ export class Lobby {
   get host() {
     return this.session.seat === "p1";
   }
+  readonly listener: Listener;
   constructor(
     readonly session: Session,
     readonly change: () => void,
     readonly metrics?: Metrics,
+    transport?: (listener: Listener) => Transport,
   ) {
     this.game = session.game;
-    this.peer = new Peer(
-      session,
-      {
-        open: () =>
-          this.peer.send({
-            type: "hello",
-            version,
-            profile: this.room.me,
-            room: this.host
-              ? { game: this.game, paused: this.paused, standings: this.room.standings }
-              : undefined,
-            generation: this.generation,
-            games: session.games.filter((g) => enabled(g)),
-          }),
-        receive: (msg, motion) => this.receive(msg, motion),
-        interrupted: () => this.pairing(),
-        pairing: () => this.pairing(),
-        fail: (reason, category) => this.fail(reason, category),
-      },
-      undefined,
-      metrics,
-    );
-    if (!this.host) this.pairing();
+    const listener: Listener = {
+      open: () =>
+        this.peer.send({
+          type: "hello",
+          version,
+          profile: this.room.me,
+          room: this.host
+            ? { game: this.game, paused: this.paused, standings: this.room.standings }
+            : undefined,
+          generation: this.generation,
+          games: session.games.filter((g) => enabled(g)),
+        }),
+      receive: (msg, motion) => this.receive(msg, motion),
+      interrupted: () => this.pairing(),
+      pairing: () => this.pairing(),
+      fail: (reason, category) => this.fail(reason, category),
+    };
+    this.listener = listener;
+    this.peer = transport ? transport(listener) : new Peer(session, listener, undefined, metrics);
+    if (transport || !this.host) this.pairing();
     void this.peer.listen();
   }
   private retryAt = 0;
@@ -247,7 +247,7 @@ export class Lobby {
           this.game,
           this.session.seat,
           this.generation,
-          this.peer.send,
+          (message, motion) => this.peer.send(message, motion),
           () => {
             const state = this.match?.state;
             if (state) this.metrics?.state(state);

@@ -40,6 +40,7 @@ concurrency:
 
 jobs:
   verify:
+    needs: party
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -93,7 +94,7 @@ jobs:
           VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
           VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
         run: |
-          (cd apps-games/two-player && bun run build:production && DUO_TEST_ENV=production bun run e2e:pilot metrics.spec.ts)
+          (cd apps-games/two-player && bun run build:production && DUO_TEST_ENV=production DUO_PARTY_TEST=1 bun run e2e:pilot metrics.spec.ts group.spec.ts)
           bun -e 'import {checkSite} from "./scripts/games/cloudflare.ts"; await checkSite("apps-games/two-player/dist")'
           (cd apps/duo-worker && bunx wrangler deploy --env production --dry-run)
       - name: Publish two-phone production
@@ -151,4 +152,4 @@ jobs:
         working-directory: apps-games/two-player
         run: |
           bunx playwright install --with-deps chromium
-          DUO_PARTY_TEST=1 bun run e2e:pilot party.spec.ts
+          DUO_PARTY_TEST=1 bun run e2e:pilot party.spec.ts group.spec.ts

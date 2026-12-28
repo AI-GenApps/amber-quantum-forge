@@ -1,7 +1,7 @@
 import { useServices } from "../shell/services";
 import type { Lobby } from "./lobby";
 import { Roster } from "./Roster";
-export function RoomControls({ room: l }: { room: Lobby }) {
+export function RoomControls({ room: l, back }: { room: Lobby; back?: () => void }) {
   const { games } = useServices();
   const game = games.find((g) => g.slug === l.game);
   return (
@@ -10,7 +10,7 @@ export function RoomControls({ room: l }: { room: Lobby }) {
       {l.peer.diagnostics && <p data-testid="diagnostics">{l.peer.diagnostics.summary()}</p>}
       {l.paused && <strong>Game paused</strong>}
       {l.result && <strong>{l.result}</strong>}
-      <Roster room={l} />
+      {!back && <Roster room={l} />}
       <p>
         You’re {l.host ? "Red" : "Blue"} · {l.theirs ? "Friend ready" : "Friend connected"}
       </p>
@@ -32,7 +32,7 @@ export function RoomControls({ room: l }: { room: Lobby }) {
             Restart
           </button>
         )}
-        <button type="button" class="duo-button" onClick={() => l.browse()}>
+        <button type="button" class="duo-button" onClick={back ?? (() => l.browse())}>
           {l.paused ? "Leave match" : "Choose another game"}
         </button>
       </div>

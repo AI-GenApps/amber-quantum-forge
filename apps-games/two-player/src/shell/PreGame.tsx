@@ -197,7 +197,7 @@ export function PreGame({ slug, seed }: PreGameProps) {
           <button
             type="button"
             class="duo-button"
-            onClick={() => services.router.push("party", {})}
+            onClick={() => services.router.push("party", { snakes: true })}
           >
             Play with friends
           </button>

@@ -19,7 +19,10 @@
       },
       "durable_objects": {
         "bindings": [
-          { "name": "PARTIES", "class_name": "Party" },
+          {
+            "name": "PARTIES",
+            "class_name": "Party"
+          },
           {
             "name": "ROOMS",
             "class_name": "Room"
@@ -52,13 +55,19 @@
       "vars": {
         "GAMES": "tic-tac-toe,palm-slap,air-hockey,bubble-nim,reversi,four-in-a-row,super-tic-tac-toe,mancala,dots-and-boxes",
         "ICE": "turn",
-        "ROLLOUT": 100
+        "ROLLOUT": 100,
+        "PARTY_MAX": 5,
+        "PARTY_GAME": "snakes-ladders"
       },
       "durable_objects": {
         "bindings": [
           {
             "name": "ROOMS",
             "class_name": "Room"
+          },
+          {
+            "name": "PARTIES",
+            "class_name": "Party"
           }
         ]
       },
@@ -66,6 +75,10 @@
         {
           "tag": "v1",
           "new_sqlite_classes": ["Room"]
+        },
+        {
+          "tag": "v2-party",
+          "new_sqlite_classes": ["Party"]
         }
       ],
       "ratelimits": [
@@ -86,13 +99,19 @@
       "vars": {
         "GAMES": "tic-tac-toe,palm-slap,air-hockey,bubble-nim,reversi,four-in-a-row,super-tic-tac-toe,mancala,dots-and-boxes",
         "ICE": "turn",
-        "ROLLOUT": 100
+        "ROLLOUT": 100,
+        "PARTY_MAX": 5,
+        "PARTY_GAME": "snakes-ladders"
       },
       "durable_objects": {
         "bindings": [
           {
             "name": "ROOMS",
             "class_name": "Room"
+          },
+          {
+            "name": "PARTIES",
+            "class_name": "Party"
           }
         ]
       },
@@ -100,6 +119,10 @@
         {
           "tag": "v1",
           "new_sqlite_classes": ["Room"]
+        },
+        {
+          "tag": "v2-party",
+          "new_sqlite_classes": ["Party"]
         }
       ],
       "ratelimits": [

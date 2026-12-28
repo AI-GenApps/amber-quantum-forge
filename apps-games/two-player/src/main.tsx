@@ -59,6 +59,10 @@ if (root) {
   ) {
     const { restoreGuest } = await import("./online/room");
     if (restoreGuest()) services.router.push("online", { resume: true });
+    else if (import.meta.env.VITE_DUO_PARTY === "true") {
+      const { saved } = await import("./online/party/access");
+      if (saved()) services.router.push("party", { resume: true });
+    }
   }
   render(<App services={services} />, root);
 }

@@ -95,7 +95,13 @@ export function Options({
   const [scan, setScan] = useState(false);
   const [link, setLink] = useState("");
   const [error, setError] = useState(false);
-  const join = useCallback((invite: string) => router.push("online", { invite }), [router]);
+  const join = useCallback(
+    (invite: string) =>
+      invite.startsWith("party=")
+        ? router.push("party", { invite: invite.slice(6) })
+        : router.push("online", { invite }),
+    [router],
+  );
   return (
     <div class="phone-stack">
       <div class="phone-row">
@@ -119,12 +125,21 @@ export function Options({
         </button>
       ) : (
         <>
+          {import.meta.env.VITE_DUO_PARTY === "true" && (
+            <button
+              type="button"
+              class="duo-button duo-button--primary"
+              onClick={() => router.push("party", {})}
+            >
+              Create room · 2–5 players
+            </button>
+          )}
           <button
             type="button"
-            class="duo-button duo-button--primary"
+            class="duo-button"
             onClick={() => router.push("online", { slug: null })}
           >
-            Create room
+            Quick pair · 2 players
           </button>
           <button class="duo-button" type="button" onClick={() => setScan(!scan)}>
             {scan ? "Stop camera" : "Scan QR code"}

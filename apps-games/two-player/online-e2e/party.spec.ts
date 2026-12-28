@@ -3,6 +3,27 @@ import jsQR from "jsqr";
 
 test.skip(process.env.DUO_PARTY_TEST !== "1", "Requires the opt-in party build");
 const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
+async function relay(p: Page) {
+  const credential = process.env.RELAY_SECRET;
+  if (!credential && process.env.DUO_FORCE_RELAY !== "1") return;
+  await p.addInitScript(() => {
+    window.RTCPeerConnection = class extends RTCPeerConnection {
+      constructor(options?: RTCConfiguration) {
+        super({ ...options, iceTransportPolicy: "relay" });
+      }
+    };
+  });
+  if (credential)
+    await p.route("http://127.0.0.1:8793/api/duo/v2/parties/*/ice", (route) =>
+      route.fulfill({
+        json: {
+          iceServers: [
+            { urls: ["turn:127.0.0.1:13478?transport=udp"], username: "duo", credential },
+          ],
+        },
+      }),
+    );
+}
 async function open(p: Page) {
   await p.goto("/");
   await p.locator('[data-game="snakes-ladders"] button.catalog__open').click();
@@ -19,9 +40,10 @@ for (const size of [5, 2, 3, 4]) {
     async ({ page: host, browser }) => {
       test.setTimeout(120000);
       host.setDefaultTimeout(7500);
+      await relay(host);
       await open(host);
-      await button(host, "Create party").click();
-      const link = await host.getByLabel("Party link").inputValue({ timeout: 7000 });
+      await button(host, "Create invite").click();
+      const link = await host.getByLabel("Invitation link").inputValue({ timeout: 7000 });
       const image = await host.getByAltText(/Scan to join/).evaluate(async (el) => {
         if (!(el instanceof HTMLImageElement)) throw new Error("Missing QR");
         await el.decode();
@@ -43,6 +65,7 @@ for (const size of [5, 2, 3, 4]) {
         const guest = await browser.newPage({ viewport: { width: 360, height: 740 } });
         pages.push(guest);
         guest.setDefaultTimeout(7500);
+        await relay(guest);
         await guest.goto(link);
         await button(guest, "Ask to join").click();
         expect(new URL(guest.url()).hash).toBe("");
@@ -65,8 +88,6 @@ for (const size of [5, 2, 3, 4]) {
         await expect(guest.locator(".party-grid")).toHaveAttribute("data-move", "1");
         await guest.reload();
         await expect(host.getByText("Game paused")).toBeVisible();
-        await open(guest);
-        await button(guest, "Rejoin party").click();
         await start(pages, "Resume");
         await expect(guest.locator(".party-grid")).toHaveAttribute("data-move", "1");
       }
@@ -83,9 +104,14 @@ for (const size of [5, 2, 3, 4]) {
       }
       const result = await host.getByText(/wins!/).innerText({ timeout: 5000 });
       for (const p of pages) await expect(p.getByText(result, { exact: true })).toBeVisible();
+      for (const p of pages) {
+        await p.getByText("Room scores", { exact: true }).click();
+        await expect(p.getByText(/1 wins/)).toHaveCount(1);
+      }
       await start(pages, "Play again");
       await expect(button(pages[1]!, "Roll")).toBeEnabled();
-      await button(host, "Home").click();
+      host.once("dialog", (dialog) => dialog.accept());
+      await button(host, "Close room").click();
       for (const p of pages.slice(1)) {
         await expect(p.getByRole("alert")).toContainText("Host left");
         await p.close();

@@ -14,7 +14,7 @@ import { Diagnostics, developerMode } from "./diagnostics";
 
 import type { Metrics } from "./metrics";
 
-interface Listener {
+export interface Listener {
   open(): void;
   receive(message: Frame, motion: boolean): void;
   interrupted(): void;

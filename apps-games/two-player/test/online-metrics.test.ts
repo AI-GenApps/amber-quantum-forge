@@ -228,3 +228,20 @@ it("keeps room events anonymous, counts a shared room once and ignores repeated 
     ).toBe(false);
   }
 });
+it("counts a five-player game once and keeps the room limit", () => {
+  const { log, stats } = recorder();
+  stats.connected(5);
+  stats.connected(5);
+  stats.switch("snakes-ladders");
+  stats.start();
+  stats.start();
+  stats.state({ phase: "match-end", round: 1 });
+  stats.end();
+  expect(log.filter((e) => e.properties.player_count === 5)).toHaveLength(1);
+  expect(
+    log.filter((e) => e.event === "game_completed" && e.properties.game === "snakes-ladders"),
+  ).toHaveLength(1);
+  expect(
+    metric.safeParse({ ...log[0], properties: { ...log[0]?.properties, player_count: 6 } }).success,
+  ).toBe(false);
+});

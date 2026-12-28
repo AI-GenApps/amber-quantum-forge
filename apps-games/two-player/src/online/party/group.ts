@@ -1,0 +1,151 @@
+import { type Choice, manifest, type Roster, type Summary } from "@repo/duo-protocol/party";
+import { Lobby } from "../lobby";
+import { loadProfile } from "../room";
+import type { Link } from "./link";
+import type { Session } from "./session";
+
+export class Group {
+  summary: Summary = { cards: [], recent: [] };
+  pair: Lobby | undefined;
+  private previous = new Map<number, string>();
+  private links = new Map<string, Link>();
+  private selected: Choice | null = null;
+  private current: Link | undefined;
+  private recorded = 0;
+  private result = 0;
+  constructor(private session: Session) {}
+  private publish() {
+    if (this.session.host)
+      for (const link of this.links.values())
+        link.channels.send({ type: "scores", summary: this.summary });
+    this.session.refresh();
+  }
+  attach(id: string, link: Link, ready: () => void) {
+    const s = this.session;
+    link.channels.opened = () => {
+      if (!s.host) link.channels.send({ type: "identity", profile: loadProfile() });
+      ready();
+    };
+    link.channels.social = (msg) => {
+      if (s.host && msg.type === "identity") {
+        const seat = s.roster?.members.find((m) => m.id === id)?.seat;
+        const card = this.summary.cards.find((c) => c.seat === seat);
+        if (card) {
+          card.profile = msg.profile;
+          this.publish();
+        }
+      } else if (!s.host && msg.type === "scores") {
+        this.summary = msg.summary;
+        s.refresh();
+      }
+    };
+  }
+  private score(game: Choice, winner: number | null) {
+    if (!this.session.host) return;
+    for (const c of this.summary.cards) {
+      if (winner === null) {
+        c.draws++;
+        c.streak = 0;
+      } else if (c.seat === winner) {
+        c.wins++;
+        c.streak++;
+      } else {
+        c.losses++;
+        c.streak = 0;
+      }
+    }
+    this.summary.recent.unshift({ game, winner });
+    this.summary.recent.length = Math.min(5, this.summary.recent.length);
+    this.publish();
+  }
+  sync(r: Roster, links: Map<string, Link>, room: string, secret: string) {
+    const s = this.session;
+    this.links = links;
+    if (s.host) {
+      const cards = this.summary.cards;
+      this.summary.cards = r.members.map((m) => {
+        const prior = cards.find((c) => c.seat === m.seat && this.previous.get(m.seat) === m.id);
+        return (
+          prior ?? {
+            seat: m.seat,
+            profile:
+              m.seat === 1
+                ? loadProfile()
+                : { name: "Player", avatar: "☀" as const, color: "gold" as const },
+            wins: 0,
+            losses: 0,
+            draws: 0,
+            streak: 0,
+          }
+        );
+      });
+      this.summary.recent = this.summary.recent.filter(
+        (x) =>
+          x.winner === null ||
+          r.members.some((m) => m.seat === x.winner && this.previous.get(m.seat) === m.id),
+      );
+      this.previous = new Map(r.members.map((m) => [m.seat, m.id]));
+      this.publish();
+    }
+    const count = r.members.filter((m) => m.online).length;
+    if (count > 1 && s.connected) s.metrics?.connected(count);
+    else s.metrics?.players(count);
+    if (this.selected !== r.selected) {
+      this.stop();
+      this.selected = r.selected;
+      s.metrics?.abandon();
+      if (r.selected) s.metrics?.switch(r.selected);
+    }
+    const game = r.selected;
+    if (!game) return;
+    if (game === manifest.game) {
+      if (r.phase === "playing") s.metrics?.start();
+      if (r.phase === "result" && this.recorded !== r.generation && s.board?.winner) {
+        this.recorded = r.generation;
+        this.score(game, s.board.winner);
+        s.metrics?.state({ phase: "match-end", round: 1 });
+      }
+      return;
+    }
+    const link = links.values().next().value;
+    if (!s.connected || !link) {
+      this.pair?.listener.interrupted();
+      return;
+    }
+    if (this.pair) {
+      if (this.current !== link) {
+        this.current = link;
+        this.pair.listener.interrupted();
+        this.pair.peer.close();
+        this.pair.peer = link.channels.transport(this.pair.listener, r.revision);
+        void this.pair.peer.listen();
+      }
+      return;
+    }
+    this.current = link;
+    this.result = 0;
+    this.pair = new Lobby(
+      { room, secret, seat: s.host ? "p1" : "p2", game, games: [game], expires: r.expires },
+      () => {
+        const pair = this.pair;
+        if (pair?.result && pair.generation !== this.result) {
+          this.result = pair.generation;
+          const winner = pair.room.standings.recent[0]?.winner;
+          this.score(
+            game,
+            winner === "p1" ? 1 : winner === "p2" ? (r.members[1]?.seat ?? null) : null,
+          );
+        }
+        s.refresh();
+      },
+      s.metrics,
+      (listener) => link.channels.transport(listener, r.revision),
+    );
+  }
+  stop() {
+    this.pair?.match?.stop();
+    this.pair?.peer.close();
+    this.current = undefined;
+    this.pair = undefined;
+  }
+}

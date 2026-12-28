@@ -12,3 +12,12 @@
 .party-grid span:has(b:nth-child(3)) {font-size:10px}
 .party-grid>div {min-height:0;min-width:0}
 .party-grid small {font-size:10px;line-height:1}
+.party-games {width:min(94vw,640px);display:grid;gap:12px;justify-items:center}
+.party-games .catalog{width:100%;margin:0;padding:0}
+.party-games .party-row{max-width:100%}
+.party-games .party-row input{box-sizing:border-box}
+.party-games button[aria-pressed=true]{color:var(--duo-ink);background:var(--duo-butter)}
+.party main>*{flex-shrink:0}
+.party .online-board{flex-shrink:1}
+.party details summary{cursor:pointer;padding:8px}
+.party details p{margin:auto}

@@ -28,7 +28,7 @@ function Routes({ screen }: { screen: ScreenEntry<AppRoutes> }) {
     case "party":
       if (!Party) return <Home />;
       return (
-        <Suspense fallback={<div class="duo-loading">Opening party…</div>}>
+        <Suspense fallback={<div class="duo-loading">Opening room…</div>}>
           <Party {...screen.params} />
         </Suspense>
       );

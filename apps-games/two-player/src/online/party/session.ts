@@ -1,20 +1,22 @@
 import {
-  type Board,
+  type Choice,
   event,
-  type Frame,
   manifest,
   parse,
   type Roster,
   root,
   support,
 } from "@repo/duo-protocol/party";
-import { partyRoll, startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
-import { makeGameRng, newMatchSeed } from "../../loop";
+import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
+import { observe } from "../metrics";
 import { ice, provision, saved, storageKey } from "./access";
+import { Group } from "./group";
 import { Link } from "./link";
-export class Session {
-  roster?: Roster;
-  board: Board | undefined;
+import { Race } from "./race";
+export class Session extends Race {
+  readonly group = new Group(this);
+  metrics: ReturnType<typeof observe>;
+  waiting = false;
   code = "";
   link = "";
   error = "";
@@ -24,38 +26,26 @@ export class Session {
   private secret = "";
   private room = "";
   private ws?: WebSocket;
-  private links = new Map<string, Link>();
-  private rng = makeGameRng(newMatchSeed());
   private servers?: Promise<RTCIceServer[]>;
-  private seq = 0;
-  private future: Frame | null = null;
   private ack = "";
   private generation = 0;
   private reconnectUntil = 0;
-  private refresh: () => void;
+  refresh: () => void;
   constructor(
     readonly host: boolean,
     refresh: () => void,
+    private shortcut = false,
   ) {
+    super();
     this.refresh = refresh;
-  }
-  get me() {
-    return this.roster?.members.find((m) => m.id === this.roster?.you);
-  }
-  get connected() {
-    const r = this.roster;
-    return (
-      r &&
-      r.members.every((m) => m.online) &&
-      this.links.size === (this.host ? r.members.length - 1 : 1) &&
-      [...this.links.values()].every((l) => l.ready)
-    );
   }
   private share(invite: string) {
     this.link = location.origin + "/#party=" + this.room + "." + invite;
   }
   async begin(invite?: string, resume = false) {
     this.busy = true;
+    this.metrics = observe(this.host, "unknown", resume);
+    this.metrics?.attempt();
     this.refresh();
     try {
       const data = await provision(this.host, invite, resume);
@@ -64,7 +54,7 @@ export class Session {
       if (this.host && data.invite) this.share(data.invite);
       this.connect(this.host ? undefined : data.invite);
     } catch {
-      this.fail("Couldn’t open the party. Try a new code.");
+      this.fail("Couldn’t open the room. Try a new code.");
     }
   }
   private connect(invite?: string) {
@@ -78,11 +68,14 @@ export class Session {
     let tail = Promise.resolve();
     ws.onmessage = (e) => {
       const msg = parse(event, e.data, 50000);
-      if (!msg) return this.fail("The party changed. Try a new code.");
+      if (!msg) return this.fail("The room changed. Try a new code.");
       tail = tail
         .then(async () => {
           if (ws !== this.ws || this.stopped) return;
-          if (msg.type === "pending") this.code = msg.code;
+          if (msg.type === "pending") {
+            this.code = msg.code;
+            this.waiting = msg.waiting;
+          }
           if (msg.type === "invite") this.share(msg.invite);
           if (msg.type === "roster") await this.sync(msg, ws);
           if (msg.type === "signal") {
@@ -91,15 +84,16 @@ export class Session {
           }
           this.refresh();
         })
-        .catch(() => this.fail("Couldn’t connect the phones. Start a new party."));
+        .catch(() => this.fail("Couldn’t connect the phones. Start a new room."));
     };
     ws.onclose = (e) => {
       if (this.stopped || ws !== this.ws) return;
-      if (e.code === 4001) return this.fail("Host left. Start a new party.");
-      if (e.code === 4002) return this.fail("Party full.");
+      if (e.code === 4001) return this.fail("Host left. Start a new room.");
+      if (e.code === 4002) return this.fail("Room full.");
       if (e.code === 4004) return this.fail("Game already started.");
       if (this.host || !this.roster || e.code === 4003)
-        return this.fail("Party unavailable. Ask for a new code.");
+        return this.fail("Room unavailable. Ask for a new code.");
+      this.group.pair?.listener.interrupted();
       this.retrying = true;
       this.clear();
       this.future = null;
@@ -110,10 +104,15 @@ export class Session {
     };
   }
   private async sync(r: Roster, ws: WebSocket) {
-    this.servers ??= ice(this.room, this.secret);
-    const servers = await this.servers;
+    if (r.members.length > 1) this.servers ??= ice(this.room, this.secret);
+    const servers = (await this.servers) ?? [];
     if (this.stopped || ws !== this.ws) return;
+    if (!this.roster) this.metrics?.admitted(null);
     this.roster = r;
+    if (this.shortcut && this.host) {
+      this.shortcut = false;
+      this.choose(manifest.game);
+    }
     this.code = "";
     this.retrying = false;
     this.reconnectUntil = 0;
@@ -146,6 +145,7 @@ export class Session {
         (f) => this.receive(p.id, f),
         () => {
           if (this.host) {
+            this.group.pair?.listener.interrupted();
             this.send({ type: "pause", ...this.stamp() });
             this.refresh();
           } else
@@ -155,6 +155,7 @@ export class Session {
         },
       );
       this.links.set(p.id, link);
+      this.group.attach(p.id, link, () => this.ready());
       if (this.host) void link.negotiate();
     }
     if (r.phase === "lobby") this.board = undefined;
@@ -183,6 +184,7 @@ export class Session {
   private ready() {
     const r = this.roster;
     if (!r) return;
+    this.group.sync(r, this.links, this.room, this.secret);
     if (this.host) this.publish();
     const key = r.generation + "." + r.revision;
     if (r.phase === "starting" && this.connected && this.ack !== key) {
@@ -197,6 +199,10 @@ export class Session {
   private send(value: unknown) {
     if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(value));
   }
+  choose(game: Choice) {
+    if (!this.host) this.metrics?.suggest(game);
+    this.send({ type: this.host ? "select" : "suggest", game, ...this.stamp() });
+  }
   act(type: string, id?: string) {
     this.send(
       ["ready", "start", "ack", "pause", "result"].includes(type)
@@ -204,90 +210,31 @@ export class Session {
         : { type, id },
     );
   }
-  private publish(only?: string) {
-    const r = this.roster;
-    if (!r || !this.board) return;
-    for (const m of r.members) {
-      if (only && only !== m.id) continue;
-      const l = this.links.get(m.id);
-      if (l?.ready)
-        l.send({
-          type: this.board.winner ? "result" : "snapshot",
-          game: manifest.game,
-          revision: r.revision,
-          generation: r.generation,
-          epoch: l.epoch,
-          seq: ++l.outgoing,
-          board: this.board,
-          you: m.seat,
-          ack: l.incoming,
-        });
-    }
-  }
-  private receive(id: string, f: Frame) {
-    const r = this.roster;
-    const player = r?.members.find((m) => m.id === id);
-    if (
-      !this.host &&
-      r &&
-      player &&
-      f.type !== "roll" &&
-      (f.generation > r.generation || f.revision > r.revision)
-    ) {
-      this.future = f;
-      return;
-    }
-    if (!r || !player || f.generation !== r.generation || f.revision !== r.revision) return;
-    if (!this.host) {
-      if (
-        f.type === "roll" ||
-        f.you !== this.me?.seat ||
-        f.board.seats.join() !== r.members.map((m) => m.seat).join() ||
-        f.board.move < (this.board?.move ?? 0)
-      )
-        return;
-      this.board = f.board;
-    } else if (f.type === "roll" && this.board && r.phase === "playing" && this.connected) {
-      const previous = this.board;
-      this.board = partyRoll(previous, player.seat, f.move, this.rng);
-      this.publish(this.board === previous ? id : undefined);
-      if (this.board !== previous && this.board.winner) this.act("result");
-    }
-    this.refresh();
-  }
-  roll() {
-    const r = this.roster,
-      m = this.me;
-    if (!r || !m || !this.board || r.phase !== "playing" || !this.connected) return;
-    const f: Frame = {
-      type: "roll",
-      game: manifest.game,
-      revision: r.revision,
-      generation: r.generation,
-      epoch: m.epoch,
-      seq: ++this.seq,
-      move: this.board.move,
-    };
-    if (this.host) this.receive(m.id, f);
-    else this.links.get(r.members[0]?.id ?? "")?.send(f);
-  }
   private clear() {
     for (const l of this.links.values()) l.close();
     this.links.clear();
   }
   fail(message: string) {
     this.error = message;
+    this.forget();
+    this.metrics?.end("network");
     this.close();
     this.refresh();
   }
   close() {
     if (this.stopped) return;
     this.stopped = true;
+    this.group.stop();
+    this.metrics?.end();
     this.clear();
     this.ws?.close();
   }
   leave() {
     this.act("leave");
+    this.forget();
+    this.close();
+  }
+  private forget() {
     if (!this.host && saved() === this.room + "." + this.secret) {
       try {
         sessionStorage.removeItem(storageKey);
@@ -295,6 +242,5 @@ export class Session {
         this.canResume = false;
       }
     }
-    this.close();
   }
 }

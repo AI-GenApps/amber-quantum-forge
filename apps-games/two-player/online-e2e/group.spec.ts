@@ -1,0 +1,89 @@
+import { expect, type Page, test } from "@playwright/test";
+import { pilots } from "@repo/duo-protocol/games";
+
+test.skip(process.env.DUO_PARTY_TEST !== "1", "Requires multi-phone rooms");
+const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
+const tile = (p: Page, slug: string) =>
+  p.locator('[data-game="' + slug + '"] button.catalog__open');
+async function enter(host: Page, guest: Page, link: string) {
+  guest.setDefaultTimeout(9000);
+  await guest.goto("/");
+  await guest.getByRole("button", { name: /One Phone/ }).click();
+  await guest.getByLabel("Paste invitation link").fill(link);
+  await button(guest, "Join room").click();
+  await button(guest, "Ask to join").click();
+  await button(host, "Approve").click({ timeout: 15000 });
+}
+async function create(host: Page) {
+  host.setDefaultTimeout(9000);
+  await host.goto("/");
+  await host.getByRole("button", { name: /One Phone/ }).click();
+  await button(host, "Create room · 2–5 players").click();
+  await button(host, "Create invite").click();
+  return host.getByLabel("Invitation link").inputValue();
+}
+test("suggest, switch, wait for a seat and remove a player without reusing the code", async ({
+  page: host,
+  browser,
+}) => {
+  const guest = await browser.newPage();
+  const late = await browser.newPage();
+  const link = await create(host);
+  await enter(host, guest, link);
+  await expect(host.getByText("10 games for 2")).toBeVisible();
+  await tile(guest, "tic-tac-toe").click();
+  await button(host, "Play this").click();
+  for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
+  await expect(host.getByText("Your turn")).toBeVisible({ timeout: 10000 });
+  await host.getByTestId("board-p1-tap-0-0").dispatchEvent("click");
+  await expect(guest.getByText("Your turn")).toBeVisible();
+  await guest.reload();
+  for (const p of [host, guest]) await button(p, "Resume").click({ timeout: 18000 });
+  await expect(guest.getByText("Your turn")).toBeVisible();
+  await button(host, "Pause").click();
+  await button(host, "Leave match").click();
+  await tile(host, "snakes-ladders").click();
+  for (const p of [host, guest]) await button(p, "Ready").click();
+  await button(host, "Start game").click();
+  await button(host, "Roll").click();
+  await late.goto(link);
+  await button(late, "Ask to join").click();
+  await expect(late.getByText(/Waiting for the next game/)).toBeVisible();
+  await expect(late.locator(".party-grid")).toHaveCount(0);
+  await expect(host.getByText("1 waiting for the next game")).toBeVisible();
+  await expect(host.locator(".party-grid")).toHaveAttribute("data-move", "1");
+  await expect(button(host, "Approve")).toHaveCount(0);
+  await button(host, "Pause").click();
+  await button(host, "Choose game").click();
+  await button(host, "Approve").click();
+  for (const p of [host, guest, late]) {
+    await expect(p.getByText("1 game for 3")).toBeVisible();
+    await expect(p.getByTestId("catalog").locator("li")).toHaveCount(1);
+    await expect(tile(p, "snakes-ladders")).toBeVisible();
+  }
+  host.once("dialog", (d) => d.accept());
+  await host.locator('[data-seat="3"] button').click();
+  await expect(late.getByRole("alert")).toBeVisible();
+  await expect(host.getByText("10 games for 2")).toBeVisible();
+  await expect(host.getByLabel("Invitation link")).toHaveCount(0);
+  await button(host, "New code").click();
+  await expect(host.getByLabel("Invitation link")).not.toHaveValue(link);
+  await guest.close();
+  await late.close();
+});
+test("all nine pair adapters can start inside a shared room", async ({ page: host, browser }) => {
+  const guest = await browser.newPage();
+  await enter(host, guest, await create(host));
+  for (const slug of pilots) {
+    await tile(host, slug).click();
+    for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
+    for (const p of [host, guest])
+      await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
+        timeout: 12000,
+      });
+    await button(host, "Pause").click();
+    await button(host, "Leave match").click();
+    await expect(guest.getByText("10 games for 2")).toBeVisible();
+  }
+  await guest.close();
+});

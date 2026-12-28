@@ -16,7 +16,7 @@
 | [10 Expand by tested game capability](10-catalog.md) | 09 | [~] in-progress |
 | [10B Multiplayer analytics](10B-analytics.md) | 09 | [x] completed |
 | [11 Party rooms for 2–5 players](11-party-multiplayer.md) | 10 | [~] in-progress |
-| [12 Unified multiplayer](12-unified.md) | 10,11 | [~] in-progress |
+| [12 Unified multiplayer](12-unified.md) | 10,11 | [x] completed |
 
 [Coverage across 104 games](coverage.md) • [First public turn batch](10a-public-turns.md) • [Forced boards and bonus turns](10b-grid-turns.md) • [Privacy audit](10c-private-games.md)
 
@@ -72,8 +72,6 @@ Implemented phases 01–09 through local qualification. The external test gates 
 
 [Open the pilot](https://duo-pilot-staging.apis.workers.dev) • [Deployment evidence and remaining gates](09-release.md)
 
-## Party pilot
+## Multiple Phones
 
-[Phase 11 evidence and remaining gates](11-party-multiplayer.md#117--verification) • Local only
-
-Snakes and Ladders passed QR pairing, play, common results and rematches for 2–5 people in separate Chromium contexts. The five-player case also restored a guest after a reload. The party build is separate from the nine-game two-phone pilot. Staging and production have no party binding. Poker, Shape Snap, physical devices, hosted recovery and relay capacity remain unqualified.
+[Phase 12](12-unified.md) supersedes the [local pilot](11-party-multiplayer.md). Rooms support ten games with two players and Snakes and Ladders with three through five. The existing production URL serves both room sizes. Physical device and network qualification remains open.

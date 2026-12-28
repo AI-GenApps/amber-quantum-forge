@@ -1,9 +1,10 @@
-import type { Game, Snapshot } from "@repo/duo-protocol";
+import type { Snapshot } from "@repo/duo-protocol";
 import { type Failure, type Metric, metric } from "@repo/duo-protocol/metrics";
 import { permitted } from "./consent";
 import { selectedPath } from "./diagnostics";
 
 type Props = Metric["properties"];
+type Game = Exclude<Props["game"], "unknown">;
 type Event = Metric["event"];
 type Details = Partial<Omit<Props, "game" | "role" | "path">>;
 const ms = (value: number) => Math.max(0, Math.min(7200000, Math.round(value)));
@@ -89,7 +90,7 @@ export class Metrics {
       if (game) this.emit("game_selected");
     } else this.emit("room_joined", { player_count: 2 });
   }
-  private players(n: number) {
+  players(n: number) {
     if (!this.host || this.count === n) return;
     this.count = n;
     this.emit("room_player_count_changed", { player_count: n });
@@ -114,8 +115,8 @@ export class Metrics {
     const path = await selectedPath(pc);
     if (epoch === this.epoch) this.path = path === "relay" ? "turn" : path;
   }
-  connected() {
-    this.players(2);
+  connected(count = 2) {
+    this.players(count);
     if (!this.established) {
       this.established = true;
       if (this.restored) return;

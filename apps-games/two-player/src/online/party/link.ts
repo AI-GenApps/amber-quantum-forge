@@ -1,5 +1,7 @@
 import { type Frame, frame, parse, type Signal } from "@repo/duo-protocol/party";
+import { Channels } from "./channels";
 export class Link {
+  readonly channels: Channels;
   private pc: RTCPeerConnection;
   private channel?: RTCDataChannel;
   private stopped = false;
@@ -19,6 +21,7 @@ export class Link {
   ) {
     const pc = new RTCPeerConnection({ iceServers: servers });
     this.pc = pc;
+    this.channels = new Channels(pc, () => this.fail());
     this.timer = window.setTimeout(() => this.fail(), 20000);
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === "failed") this.fail();
@@ -82,6 +85,7 @@ export class Link {
     this.stopped = true;
     clearTimeout(this.timer);
     this.channel?.close();
+    this.channels.close();
     this.pc.close();
   }
 }

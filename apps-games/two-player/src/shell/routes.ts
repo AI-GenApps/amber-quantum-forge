@@ -11,7 +11,7 @@ export interface PlayParams {
 
 export type Routes = {
   home: undefined;
-  party: { invite?: string };
+  party: { invite?: string; snakes?: boolean; resume?: boolean };
   online: { slug: string | null } | { invite: string } | { resume: true };
   card: { slug: string };
   play: PlayParams;

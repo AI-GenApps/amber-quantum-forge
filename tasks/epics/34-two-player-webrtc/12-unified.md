@@ -33,3 +33,14 @@ Local verification passed 1,521 app tests, 13 Worker tests, four protocol tests,
 An intermittent refresh left the host waiting for a guest. During recovery the host now retries negotiation every eight seconds within the original 30-second limit. The browser test drops initial offers on refresh and verifies that the board resumes and the room can switch games. A repeated simulated scanner run also timed out once awaiting the catalog. The normal suite passed on rerun. Check this flow on real devices before rollout.
 
 The production build passed four local room and analytics checks with PostHog requests intercepted. The isolated party build passed four tests for two through five seats. Production keeps that pilot disabled.
+
+## Release B · Multiple Phones
+
+- [x] 12.12 · Add a shared room with up to five seats. Offer all ten games to two people and only Snakes and Ladders to three through five. Use one reusable invitation, host approval, a waiting list, lock, rotation and removal. Preserve the two-seat Quick pair shortcut.
+- [x] 12.13 · Reuse the two-player adapters over the same peer links. Add suggestions, host selection, profile and score sharing, rematches, guest reload, opt-in counts and CI deployment on the existing origin.
+
+The host owns the board. The Worker checks seat, phase, revision and game eligibility. Each guest talks only to the host. A guest waiting for the next game has no board or relay access. New requests require a valid two-minute code. Requests already waiting can outlast the code until the host decides, locks or rotates it, the room fills, or the two-hour room ends. Removing someone locks the invitation. A guest can restore a reserved seat for 30 seconds. A host reload or loss of the host signaling connection ends the room. Scores stay in memory and profiles travel over WebRTC.
+
+Tests cover single-code play, winner agreement, scores and rematches with two through five Chromium contexts, guest recovery during Snakes and Ladders and Tic Tac Toe, all nine pair adapters, switching, waiting and removal. Local forced TURN covered the four group sizes. Physical iOS and Android scans, mobile handoffs, live analytics ingestion and sustained relay capacity remain field checks.
+
+Production and staging use separate Party namespaces with the additive v2-party migration. Pushes to main publish production through GitHub Actions. Staging remains manual. To turn off group creation, disable VITE_DUO_PARTY in the build and unset PARTY_GAME in the affected environment. Preserve the migration and binding. Quick pair continues to use the original Room service.
