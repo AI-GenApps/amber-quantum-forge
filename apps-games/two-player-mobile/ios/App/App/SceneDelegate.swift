@@ -33,7 +33,7 @@ final class GameBridge: CAPBridgeViewController {
 final class PhoneSettings: CAPPlugin, CAPBridgedPlugin {
     let identifier = "PhoneSettings"
     let jsName = "PhoneSettings"
-    let pluginMethods = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
+    let pluginMethods: [CAPPluginMethod] = [CAPPluginMethod(name: "open", returnType: CAPPluginReturnPromise)]
 
     @objc func open(_ call: CAPPluginCall) {
         DispatchQueue.main.async {

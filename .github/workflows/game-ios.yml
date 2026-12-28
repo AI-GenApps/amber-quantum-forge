@@ -72,7 +72,7 @@ jobs:
             mode=production
             command -v xcodegen || brew install xcodegen
             (cd ios/App && xcodegen generate)
-            bun run "build:$mode"
+            bun run build:production
             bunx cap sync ios
             (cd ios/App && xcodegen generate)
             node scripts/verify.mjs ios "$mode"

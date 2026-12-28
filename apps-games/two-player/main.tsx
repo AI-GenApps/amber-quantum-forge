@@ -7,9 +7,9 @@ import {
   injectKitStyles,
   systemPrefersReducedMotion,
 } from "@web-games/kit";
+import { CATALOG } from "@web-games/two-player-shared/catalog";
 import { render } from "preact";
 import { App } from "../two-player-shared/src/app";
-import { CATALOG } from "../two-player-shared/src/catalog";
 import { installSfx } from "../two-player-shared/src/feel";
 import { bootServices } from "../two-player-shared/src/shell/boot";
 import { startBrowser } from "../two-player-shared/src/shell/browser";

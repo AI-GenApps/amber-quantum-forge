@@ -38,20 +38,12 @@ describe("two-player app config", () => {
       "@capacitor/screen-orientation",
       "@capacitor/share",
       "@capacitor/status-bar",
-      "@fontsource/bungee",
-      "@fontsource/chakra-petch",
-      "@fontsource/dm-sans",
-      "@fontsource/fredoka",
-      "@fontsource/lilita-one",
-      "@fontsource/young-serif",
       "@repo/duo-protocol",
-      "@web-games/chess-core",
       "@web-games/kit",
       "@web-games/two-player-core",
+      "@web-games/two-player-shared",
       "jsqr",
-      "posthog-js",
       "preact",
-      "qrcode",
     ]);
     expect(pkg.devDependencies["@playwright/test"]).toBe("1.66.0");
     for (const ranges of [pkg.dependencies, pkg.devDependencies]) {

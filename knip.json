@@ -2,6 +2,7 @@
   "$schema": "./node_modules/knip/schema.json",
   "workspaces": {
     ".": {
+      "ignoreDependencies": ["vercel"],
       "entry": [
         "scripts/**/*.test.ts",
         "scripts/portals/package.ts",
@@ -307,35 +308,25 @@
       "project": ["src/**", "test/**", "scripts/**"]
     },
     "apps-games/two-player": {
-      "entry": [
-        "src/main.tsx",
-        "vite.config.ts",
-        "vitest.config.ts",
-        "capacitor.config.ts",
-        "playwright.config.ts",
-        "src/*/index.ts",
-        "src/kits/*/index.ts",
-        "src/games/*/index.{ts,tsx}",
-        "e2e/**",
-        "scripts/**",
-        "test/**"
-      ],
-      "project": ["src/**", "e2e/**", "scripts/**", "test/**"],
-      "ignoreDependencies": [
-        "@capacitor/android",
-        "@capacitor/app",
-        "@capacitor/cli",
-        "@capacitor/core",
-        "@capacitor/haptics",
-        "@capacitor/ios",
-        "@capacitor/preferences",
-        "@capacitor/screen-orientation",
-        "@capacitor/share",
-        "@capacitor/status-bar",
-        "@playwright/test",
-        "@web-games/chess-core",
-        "@web-games/two-player-core"
-      ]
+      "entry": ["main.tsx", "online.config.ts", "online-e2e/**", "vite.config.ts", "vitest.config.ts", "capacitor.config.ts", "playwright.config.ts", "e2e/**", "scripts/**", "test/**"],
+      "project": ["main.tsx", "online-e2e/**", "e2e/**", "scripts/**", "test/**"],
+      "ignoreDependencies": ["@capacitor/android", "@capacitor/app", "@capacitor/cli", "@capacitor/core", "@capacitor/haptics", "@capacitor/ios", "@capacitor/preferences", "@capacitor/screen-orientation", "@capacitor/share", "@capacitor/status-bar"]
+    },
+    "apps-games/two-player-mobile": {
+      "entry": ["src/main.tsx", "src/**/*.test.{ts,tsx}", "vite.config.ts", "capacitor.config.ts", "scripts/*.mjs"],
+      "project": ["src/**", "scripts/**"],
+      "ignoreDependencies": ["@capacitor/android", "@capacitor/ios", "@capacitor/cli", "@capacitor/haptics", "@capacitor/preferences", "@capacitor/screen-orientation", "@capacitor/status-bar"]
+    },
+    "apps-games/two-player-shared": {
+      "entry": ["src/app.tsx", "src/*/index.ts", "src/kits/*/index.ts", "src/games/*/index.{ts,tsx}", "src/**/*.test.{ts,tsx}", "test/**"],
+      "project": ["src/**", "test/**"]
+    },
+    "apps/duo-worker": {
+      "entry": ["src/index.ts", "test/**"],
+      "ignoreDependencies": ["cloudflare"]
+    },
+    "packages/db": {
+      "entry": ["scripts/*.test.mjs"]
     },
     "apps-games/two-player-core": {
       "entry": [

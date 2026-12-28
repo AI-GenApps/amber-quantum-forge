@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
       release.staging === release.production)
   )
     throw Error("Invalid room origin");
-  const games = readdirSync("../two-player-shared/src/games")
+  const games = readdirSync(new URL("../two-player-shared/src/games/", import.meta.url))
     .filter((f) => /^\d+-/.test(f))
     .map((f) => f.replace(/^\d+-/, ""))
     .filter((g) => !release.excluded.includes(g))

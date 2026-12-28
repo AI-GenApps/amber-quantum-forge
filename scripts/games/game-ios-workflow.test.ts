@@ -41,6 +41,11 @@ test("it is manual only, read-only and every action is pinned by SHA", () => {
 });
 
 test("it syncs iOS after the web build, archives without signing and uploads nothing to Apple", () => {
+  expect(text).toContain("bun run build:production");
+  expect(text).toContain('node scripts/verify.mjs ios "$mode"');
+  expect(steps.find((step) => step.name === "Fetch Firebase iOS config")?.if).toBe(
+    "inputs.game != 'two-player-mobile'",
+  );
   expect(text.indexOf("bun run build")).toBeLessThan(text.indexOf("cap sync ios"));
   expect(text.indexOf("cap sync ios")).toBeLessThan(text.indexOf("xcodebuild"));
   expect(text).toContain("CODE_SIGNING_ALLOWED=NO");

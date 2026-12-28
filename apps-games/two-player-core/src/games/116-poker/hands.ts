@@ -1,4 +1,4 @@
-export const ranks = [
+const ranks = [
   "High card",
   "One pair",
   "Two pair",

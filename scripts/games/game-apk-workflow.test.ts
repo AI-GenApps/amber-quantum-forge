@@ -164,7 +164,7 @@ test("the Firebase config comes from an environment secret, is checked and never
   const step = workflow.jobs.capacitor?.steps.find(
     (entry) => entry.name === "Write Firebase config",
   );
-  expect(step?.if).toBe("inputs.variant != 'debug'");
+  expect(step?.if).toBe("inputs.variant != 'debug' && inputs.game != 'two-player-mobile'");
   expect(step?.run).toContain("google-services.json");
   expect(step?.run).toContain("base64 --decode");
   expect(step?.run).toContain("::warning");

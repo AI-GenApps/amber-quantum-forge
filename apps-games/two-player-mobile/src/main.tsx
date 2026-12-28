@@ -7,8 +7,8 @@ import {
   injectKitStyles,
   systemPrefersReducedMotion,
 } from "@web-games/kit";
+import { CATALOG } from "@web-games/two-player-shared/catalog";
 import { render } from "preact";
-import { CATALOG } from "../../two-player-shared/src/catalog";
 import { installSfx } from "../../two-player-shared/src/feel";
 import { newMatchSeed } from "../../two-player-shared/src/loop/rng";
 import { hidden } from "../../two-player-shared/src/online/capabilities";
