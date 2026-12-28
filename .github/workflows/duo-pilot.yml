@@ -76,7 +76,10 @@ jobs:
           bunx wrangler deploy --env staging --dry-run
       - name: Pair independent browser sessions
         working-directory: apps-games/two-player
-        run: bun run e2e:pilot
+        run: bun run e2e:pilot --grep-invert 'room\.spec\.ts'
+      - name: Verify reload recovery with a fresh local Worker budget
+        working-directory: apps-games/two-player
+        run: bun run e2e:pilot room.spec.ts
       - name: Verify five-theme review build
         working-directory: apps-games/two-player
         run: |
