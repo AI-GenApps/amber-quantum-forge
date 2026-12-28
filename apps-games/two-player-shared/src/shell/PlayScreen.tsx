@@ -183,6 +183,11 @@ export function Match({
       disabled={runner.isBot(seat)}
       overlay={
         <SeatOverlay
+          action={
+            seat === "p1" && services.ResultAction ? (
+              <services.ResultAction slug={params.slug} />
+            ) : null
+          }
           seat={seat}
           match={match}
           isBot={runner.isBot(seat)}

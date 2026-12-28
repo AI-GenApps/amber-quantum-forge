@@ -135,3 +135,39 @@ it("admits a room before choosing a game", async () => {
   expect(guest.game).toBeNull();
   expect(guest.games).toEqual(host.games);
 });
+it("limits native preflight and API responses to the two installed origins", async () => {
+  for (const path of [base, origin + "/api/duo/v2/parties"]) {
+    for (const source of [
+      "https://thumbfoolery.localhost",
+      "capacitor://thumbfoolery.localhost",
+      "null",
+      "https://thumbfoolery.localhost.example",
+    ]) {
+      const allowed = source.endsWith(".localhost");
+      const headers = {
+        Origin: source,
+        "Access-Control-Request-Method": "POST",
+        "Access-Control-Request-Headers": "Content-Type, Authorization",
+      };
+      const pre = await fetch(path, { method: "OPTIONS", headers });
+      expect(pre.status).toBe(allowed ? 204 : 403);
+      expect(pre.headers.get("Access-Control-Allow-Origin")).toBe(allowed ? source : null);
+      expect(pre.headers.has("Access-Control-Allow-Credentials")).toBe(false);
+      expect(
+        (
+          await fetch(path, {
+            method: "OPTIONS",
+            headers: { ...headers, "Access-Control-Request-Headers": "X-Room" },
+          })
+        ).status,
+      ).toBe(403);
+      const res = await fetch(path, {
+        method: "POST",
+        headers: { Origin: source, "Content-Type": "application/json" },
+        body: "{}",
+      });
+      expect(res.status).toBe(allowed ? 400 : 403);
+      expect(res.headers.get("Access-Control-Allow-Origin")).toBe(allowed ? source : null);
+    }
+  }
+});

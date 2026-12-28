@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { publicOrigin } from "./origin";
 export function invitation(text: string) {
   try {
     const url = new URL(text.trim());
     if (
-      url.origin === location.origin &&
-      url.pathname === "/" &&
+      url.origin === publicOrigin() &&
+      (url.pathname === "/" || url.pathname === "/join") &&
       !url.search &&
       !url.username &&
       !url.password &&

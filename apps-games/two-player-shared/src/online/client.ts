@@ -1,5 +1,6 @@
 import { type Game, type RoomClient, type Session, session, version } from "@repo/duo-protocol";
 import type { Failure } from "@repo/duo-protocol/metrics";
+import { serviceOrigin } from "./origin";
 export class RoomError extends Error {
   constructor(
     message: string,
@@ -16,7 +17,7 @@ const category: Record<number, Failure> = {
   429: "limited",
   503: "unavailable",
 };
-export const root = "/api/duo/v1/rooms";
+export const root = serviceOrigin + "/api/duo/v1/rooms";
 export const request: RoomClient = async (path, body, secret) => {
   const res = await fetch(root + path, {
     method: body === null ? "DELETE" : "POST",
@@ -30,7 +31,7 @@ export const request: RoomClient = async (path, body, secret) => {
   });
   if (!res.ok) {
     const reasons: Record<number, string> = {
-      400: "Refresh the game on both phones and try again.",
+      400: "Update or refresh the game on both phones and try again.",
       403: "This invite or mode is unavailable.",
       409: "Someone already joined.",
       410: "This room has closed.",

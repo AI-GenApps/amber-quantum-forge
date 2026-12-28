@@ -11,7 +11,6 @@ export async function partyRoute(req: Request, env: Env, url: URL) {
     env.PARTY_MAX > 5
   )
     return fail("closed", 404);
-  if (req.headers.get("Origin") !== url.origin) return fail("forbidden", 403);
   if (
     route[2] === "signal"
       ? req.method !== "GET" || req.headers.get("Upgrade") !== "websocket"

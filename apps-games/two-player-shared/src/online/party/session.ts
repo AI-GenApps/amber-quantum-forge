@@ -10,6 +10,7 @@ import {
 import { createRngFromState } from "@web-games/kit";
 import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { observe } from "../metrics";
+import { inviteLink, publicOrigin } from "../origin";
 import { ice, provision, saved, storageKey } from "./access";
 import { Group } from "./group";
 import { Link } from "./link";
@@ -64,7 +65,7 @@ export class Session extends Race {
     }
   }
   private share(invite: string) {
-    this.link = location.origin + "/#party=" + this.room + "." + invite;
+    this.link = inviteLink("party", this.room, invite);
   }
   async begin(invite?: string, resume = false) {
     this.busy = true;
@@ -95,7 +96,7 @@ export class Session extends Race {
   private connect(invite?: string) {
     if (this.stopped) return;
     const ws = new WebSocket(
-      location.origin.replace(/^http/, "ws") + root + "/" + this.room + "/signal",
+      publicOrigin().replace(/^http/, "ws") + root + "/" + this.room + "/signal",
     );
     this.ws = ws;
     ws.onopen = () =>

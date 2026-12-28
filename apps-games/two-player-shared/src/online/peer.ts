@@ -54,7 +54,7 @@ export class Peer {
       const auth = ticket.parse(await this.api("ticket"));
       if (this.stopped) return;
       const url = new URL(root + "/" + this.session.room + "/signal", location.href);
-      url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+      url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
       const socket = new WebSocket(url);
       this.socket = socket;
       socket.onopen = () => this.signal({ type: "auth", ...auth });

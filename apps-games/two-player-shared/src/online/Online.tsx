@@ -12,6 +12,7 @@ import { Mode } from "./Mode";
 import { observe } from "./metrics";
 import { Editor } from "./Options";
 import { Owner } from "./Owner";
+import { inviteLink } from "./origin";
 import { RoomControls } from "./RoomControls";
 import { Roster } from "./Roster";
 import { rememberGuest, restoreGuest, saveLobby } from "./room";
@@ -91,7 +92,8 @@ export function Online(props: Routes["online"]) {
       rememberGuest(session);
       update(null);
       if (host) {
-        const url = location.origin + "/#join=" + session.room + "." + session.invite;
+        if (!session.invite) throw Error("No invitation available");
+        const url = inviteLink("join", session.room, session.invite);
         setLink(url);
         setQR(await toDataURL(url, { width: 480, margin: 4 }));
       }

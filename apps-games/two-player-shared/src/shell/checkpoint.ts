@@ -1,6 +1,7 @@
 import { createRngFromState } from "@web-games/kit";
 import type { Checkpoint, MatchRunner } from "@web-games/two-player-core";
 import { useLayoutEffect, useMemo } from "preact/hooks";
+import { hidden } from "../online/capabilities";
 import type { PlayParams } from "./routes";
 export type Save = { version: 1; params: PlayParams; state: Checkpoint<unknown>; time: number };
 let db: Promise<IDBDatabase> | undefined;
@@ -31,6 +32,7 @@ function open() {
   return db;
 }
 function key(p: PlayParams) {
+  if (import.meta.env.VITE_DUO_MOBILE === "true") return "mobile/" + p.slug + "/" + p.mode;
   let id = sessionStorage.getItem("duo.tab");
   if (!id) {
     id = crypto.randomUUID();
@@ -39,6 +41,7 @@ function key(p: PlayParams) {
   return id + "/" + p.slug + "/" + p.mode;
 }
 export async function readSave(params: PlayParams): Promise<Save | undefined> {
+  if (import.meta.env.VITE_DUO_MOBILE === "true" && hidden.has(params.slug)) return;
   if (!params.recover || typeof indexedDB === "undefined") return;
   const store = (await open()).transaction("matches").objectStore("matches");
   const req = store.get(key(params));
@@ -65,7 +68,9 @@ export function useCheckpoint(
   const handle = useMemo(() => {
     if (saved) runner.restore(saved.state, createRngFromState);
     let ended = false,
-      disabled = typeof indexedDB === "undefined";
+      disabled =
+        typeof indexedDB === "undefined" ||
+        (import.meta.env.VITE_DUO_MOBILE === "true" && hidden.has(params.slug));
     let lastTick = -100,
       phase = "",
       game: unknown,

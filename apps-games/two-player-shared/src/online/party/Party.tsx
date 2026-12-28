@@ -131,6 +131,10 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
                 s.code
               : "Connecting…"}
           </p>
+        ) : r.selected && !games.some((g) => g.slug === r.selected) ? (
+          <p role="status">
+            This game is unavailable in this app. Ask the host to choose another game.
+          </p>
         ) : r.selected && !isTable(r.selected) && r.selected !== manifest.game ? (
           <Pair session={s} />
         ) : (

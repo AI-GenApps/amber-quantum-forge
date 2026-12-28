@@ -76,6 +76,7 @@ export function Dock({ active }: { active: TabName }) {
       aria-current={name === active ? "page" : undefined}
       onClick={() => open(name)}
     >
+      {services.Motion && name === active && <span class="tab-marker" />}
       <Icon name={icon} />
       <span>{label}</span>
     </button>

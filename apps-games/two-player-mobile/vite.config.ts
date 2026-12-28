@@ -1,2 +1,94 @@
+import { readdirSync } from "node:fs";
+import { pilots, tables } from "@repo/duo-protocol/games";
 import { defineConfig } from "vite";
-export default defineConfig({ build: { target: "es2022" }, resolve: { dedupe: ["preact"] } });
+import * as release from "./release.json";
+
+export default defineConfig(({ mode }) => {
+  if (
+    mode !== "offline" &&
+    mode !== "staging" &&
+    mode !== "production" &&
+    mode !== "test" &&
+    mode !== "development"
+  )
+    throw Error("Unknown mobile environment");
+  const origin = mode === "staging" || mode === "production" ? release[mode] : "";
+  if (
+    origin &&
+    (!origin.startsWith("https://") ||
+      new URL(origin).origin !== origin ||
+      release.staging === release.production)
+  )
+    throw Error("Invalid room origin");
+  const games = readdirSync("../two-player-shared/src/games")
+    .filter((f) => /^\d+-/.test(f))
+    .map((f) => f.replace(/^\d+-/, ""))
+    .filter((g) => !release.excluded.includes(g))
+    .sort();
+  const quick = origin ? [...pilots] : [];
+  const group = origin
+    ? [...quick, ...tables, "snakes-ladders"].filter((g) => games.includes(g))
+    : [];
+  if (
+    games.length !== 103 ||
+    new Set(games).size !== 103 ||
+    release.excluded.join() !== "poker" ||
+    quick.some((g) => !games.includes(g))
+  )
+    throw Error("Review mobile catalog");
+  return {
+    build: { target: "es2022" },
+    resolve: { dedupe: ["preact"] },
+    define: {
+      "import.meta.env.VITE_DUO_ORIGIN": JSON.stringify(origin),
+      "import.meta.env.VITE_DUO_MOBILE": JSON.stringify(String(mode !== "test")),
+      "import.meta.env.VITE_DUO_GAMES": JSON.stringify(quick.join(",")),
+      "import.meta.env.VITE_DUO_THEMES": '"false"',
+      "import.meta.env.VITE_DUO_PARTY": JSON.stringify(String(!!origin)),
+    },
+    plugins: [
+      {
+        name: "mobile-release",
+        enforce: "pre",
+        transform(code, id) {
+          if (mode === "test") return;
+          if (id.endsWith("/shell/thumbnails.ts"))
+            return code.replace(
+              '"../assets/thumbs/*.webp"',
+              '["../assets/thumbs/*.webp","!../assets/thumbs/poker.webp"]',
+            );
+          if (id.endsWith("/online/posthog.ts")) return "export function capture(){}";
+        },
+        generateBundle(_, bundle) {
+          const modules = Object.values(bundle).flatMap((f) =>
+            f.type === "chunk" ? Object.keys(f.modules) : [],
+          );
+          const gameModules = new Set(
+            modules.flatMap(
+              (id) => id.match(/\/games\/\d+-([\w-]+)\/index\.tsx?$/)?.slice(1) ?? [],
+            ),
+          );
+          const missing = games.filter((g) => !gameModules.has(g));
+          if (
+            missing.length ||
+            modules.some((id) => id.includes("/116-poker/") || id.includes("posthog-js"))
+          )
+            throw Error("Check mobile modules " + missing.join());
+          this.emitFile({
+            type: "asset",
+            fileName: "mobile.json",
+            source: JSON.stringify({
+              version: release.version,
+              build: release.build,
+              mode,
+              origin,
+              games,
+              quick,
+              group,
+            }),
+          });
+        },
+      },
+    ],
+  };
+});

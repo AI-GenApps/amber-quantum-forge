@@ -5,6 +5,7 @@ const config: CapacitorConfig = {
   appName: "Thumbfoolery",
   webDir: "dist",
   backgroundColor: "#14162B",
+  server: { hostname: "thumbfoolery.localhost", iosScheme: "capacitor", androidScheme: "https" },
   android: { webContentsDebuggingEnabled: false },
   ios: { contentInset: "never" },
   plugins: {

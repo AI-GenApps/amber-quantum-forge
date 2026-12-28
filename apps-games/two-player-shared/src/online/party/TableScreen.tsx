@@ -57,7 +57,7 @@ export function TableScreen({ session: s, table: t }: { session: Session; table:
             ? "Your turn"
             : name(t.turn) + " to play"}
       </strong>
-      {"board" in v && "pot" in v ? (
+      {import.meta.env.VITE_DUO_MOBILE !== "true" && "board" in v && "pot" in v ? (
         <div class="holdem">
           <strong>Pot · {v.pot}</strong>
           <div>{v.board.length ? <Cards cards={v.board} /> : "Before the flop"}</div>

@@ -19,6 +19,8 @@ it("only accepts invitations for this game origin", () => {
   const invite = "a".repeat(64) + "." + "b".repeat(64);
   const valid = location.origin + "/#join=" + invite;
   expect(invitation(valid)).toBe(invite);
+  expect(invitation(valid.replace("/#", "/join#"))).toBe(invite);
+  expect(invitation(valid.replace("/#", "/other#"))).toBeNull();
   for (const bad of [
     "https://example.org/#join=" + invite,
     valid + "x",

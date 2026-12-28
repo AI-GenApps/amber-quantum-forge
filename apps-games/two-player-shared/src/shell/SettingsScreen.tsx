@@ -27,6 +27,7 @@ export function SettingsScreen() {
       </button>
       <h1 class="settings__title">Settings</h1>
       {Appearance && <Appearance />}
+      {services.SettingsExtras && <services.SettingsExtras />}
       <Mode />
       <div class="settings__list">
         <Toggle label="Sound" checked={settings.sound} onChange={(sound) => set({ sound })} />

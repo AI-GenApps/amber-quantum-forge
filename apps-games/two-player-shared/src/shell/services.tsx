@@ -20,6 +20,9 @@ export interface LobbyPlace {
 
 export interface AppServices {
   Appearance?: import("preact").ComponentType;
+  SettingsExtras?: import("preact").ComponentType;
+  ResultAction?: import("preact").ComponentType<{ slug: string }>;
+  Motion?: import("preact").ComponentType<{ screen: keyof Routes; reduced: boolean }>;
   prepareArt?: (slug: string) => Promise<void>;
   Showcase?: import("preact").ComponentType;
   cover?: (slug: string) => string | undefined;

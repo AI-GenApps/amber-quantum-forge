@@ -7,7 +7,7 @@ const turns = new Set(
     ",",
   ),
 );
-const hidden = new Set([
+export const hidden = new Set([
   "card-chase",
   "pair-flip",
   "mystery-faces",

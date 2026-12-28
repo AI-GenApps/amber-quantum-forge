@@ -17,6 +17,7 @@ const resultLabel = (mode: MatchMode, winner: Seat | "draw"): string => {
 const GO_FLASH_TICKS = 40;
 
 export interface SeatOverlayProps {
+  action?: import("preact").ComponentChildren;
   seat: Seat;
   match: MatchState;
   /** True for the bot's seat: it shows results but no buttons. */
@@ -27,7 +28,15 @@ export interface SeatOverlayProps {
 }
 
 /** What one seat reads on top of the game: countdown, go, round and match results, pause. */
-export function SeatOverlay({ seat, match, isBot, onRematch, onHome, onResume }: SeatOverlayProps) {
+export function SeatOverlay({
+  action,
+  seat,
+  match,
+  isBot,
+  onRematch,
+  onHome,
+  onResume,
+}: SeatOverlayProps) {
   const { phase, mode } = match;
   if (match.paused) {
     return (
@@ -80,6 +89,7 @@ export function SeatOverlay({ seat, match, isBot, onRematch, onHome, onResume }:
   if (phase === "match-end" && match.winner) {
     return (
       <div class="duo-banner" data-testid={`overlay-${seat}`} data-kind="match-end">
+        {action}
         <p class="duo-banner__small">Match over</p>
         <p class="duo-banner__title">{resultLabel(mode, match.winner)}</p>
         <p class="duo-banner__score">

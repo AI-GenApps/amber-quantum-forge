@@ -9,9 +9,9 @@ Plan approved for tracking. Implementation in progress. Native proof and owner a
 | [01 Confirm identity and release scope](01.md) | — | owner review |
 | [02 Isolate the mobile target and produce installable offline builds](02.md) | 01 | in progress |
 | [03 First launch and onboarding](03.md) | 02 | pending |
-| [04 Connect installed apps to hosted rooms](04.md) | 02 | pending |
-| [05 Make invitations work across installs](05.md) | 03, 04 | pending |
-| [06 Navigation, native experience and recovery](06.md) | 03, 04 | pending |
+| [04 Connect installed apps to hosted rooms](04.md) | 02 | in progress |
+| [05 Make invitations work across installs](05.md) | 03, 04 | in progress |
+| [06 Navigation, native experience and recovery](06.md) | 03, 04 | in progress |
 | [07 Opt-in reminders](07.md) | 03, 06 | pending |
 | [08 Privacy, content and store materials](08.md) | 01, 05, 07 | pending |
 | [09 Signed beta distribution and physical QA](09.md) | 05, 06, 07, 08 | pending |

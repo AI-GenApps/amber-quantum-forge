@@ -93,6 +93,7 @@ export function App({ services }: { services: AppServices }) {
         data-reduced-motion={reduced}
       >
         <Owner.Provider value={owner}>
+          {services.Motion && <services.Motion screen={screen.name} reduced={reduced} />}
           <Suspense fallback={<div class="duo-loading">Opening…</div>}>
             <Routes screen={screen} />
           </Suspense>

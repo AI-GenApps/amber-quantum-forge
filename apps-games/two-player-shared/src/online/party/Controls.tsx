@@ -46,7 +46,7 @@ export function Catalog({ session: s }: Props) {
         </button>
       )}
       {!s.host && <p>Suggest a game for the host to choose.</p>}
-      {r.suggestion && (
+      {r.suggestion && available.some((g) => g.slug === r.suggestion) && (
         <div class="party-row">
           <strong>Suggested · {games.find((g) => g.slug === r.suggestion)?.name}</strong>
           {s.host && (

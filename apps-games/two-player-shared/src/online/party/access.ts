@@ -1,4 +1,5 @@
 import { credentials, root, support } from "@repo/duo-protocol/party";
+import { serviceOrigin } from "../origin";
 export const random = () =>
   crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "");
 export const storageKey = "duo.party.resume";
@@ -10,7 +11,7 @@ export function saved() {
   }
 }
 export async function ice(room: string, secret: string) {
-  const res = await fetch(root + "/" + room + "/ice", {
+  const res = await fetch(serviceOrigin + root + "/" + room + "/ice", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: "Bearer " + secret },
     body: "{}",
@@ -24,7 +25,7 @@ export async function ice(room: string, secret: string) {
 
 export async function provision(host: boolean, invite?: string, resume = false) {
   if (host && !resume) {
-    const res = await fetch(root, {
+    const res = await fetch(serviceOrigin + root, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(support),
