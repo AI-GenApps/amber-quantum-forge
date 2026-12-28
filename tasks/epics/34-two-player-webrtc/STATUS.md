@@ -1,6 +1,6 @@
 # Epic 34 — Two phones with WebRTC
 
-[Architecture and pairing contract](README.md) • [Pilot runbook](runbook.md) • [Production live for nine games](https://duo-pilot-production.apis.workers.dev) • [Release evidence](09-release.md#production-on-2026-12-28)
+[Architecture and pairing contract](README.md) • [Pilot runbook](runbook.md) • [Production live for nine games](https://w3games-two-player.apis.workers.dev) • [Release evidence](09-release.md#consolidated-production-origin)
 
 | Task | Depends on | Status |
 | --- | --- | --- |
