@@ -77,4 +77,8 @@ Implemented phases 01–09 through local qualification. The external test gates 
 
 ## Multiple Phones
 
-[Phase 12](12-unified.md) supersedes the [local pilot](11-party-multiplayer.md). Rooms support ten games with two players and Snakes and Ladders with three through five. The existing production URL serves both room sizes. Physical device and network qualification remains open.
+[Phase 12](12-unified.md) supersedes the [local pilot](11-party-multiplayer.md). Web rooms support 24 games with two players. Poker and Snakes and Ladders also support three through five. Quick pair supports nine of the 24. The existing production URL serves both room sizes. Physical device and network qualification remains open.
+
+## Web identity follow-up · pending
+
+Profiles currently live in browser storage. Room invitations and temporary seat recovery do not link devices. Track optional passkey sign-in separately from room access. Before implementation, agree on the long-term web origin, which profile data to sync and how to reconcile existing local profiles. Preserve guest play. Verify linking a second device, cancellation, recovery, sign-out and deletion. Keep private game state and room credentials out of the synced profile.

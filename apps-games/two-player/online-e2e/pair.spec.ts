@@ -250,3 +250,28 @@ test("unreadable room responses show a friendly recovery message", async ({ page
     "Couldn’t connect. Check your internet and try again.",
   );
 });
+
+test("the board stays visible and safe through a reconnect timeout", async ({ page, browser }) => {
+  const guest = await browser.newPage();
+  await prepareDisconnect(guest);
+  await pair(page, guest, "tic-tac-toe");
+  await expect(page.getByText("Your turn")).toBeVisible();
+  await page.evaluate(() => {
+    RTCPeerConnection.prototype.setLocalDescription = () => new Promise<void>(() => undefined);
+  });
+  await guest.evaluate(() => window.dispatchEvent(new Event("break-test")));
+  const notice = page.locator(".connection-notice");
+  await expect(notice).toContainText("Reconnecting");
+  await expect(notice).toHaveCSS("pointer-events", "none");
+  await expect(page.locator(".online-board")).toHaveJSProperty("inert", true);
+  await expect(page.getByRole("button", { name: "Leave" })).toBeEnabled();
+  await page.evaluate(() => {
+    const now = Date.now;
+    Date.now = () => now() + 31000;
+  });
+  await expect(notice).toContainText("disconnected");
+  await expect(page.locator(".online-board")).toBeVisible();
+  await page.getByText("New invite").click();
+  await expect(page.getByLabel("Invitation link")).toBeVisible();
+  await guest.close();
+});

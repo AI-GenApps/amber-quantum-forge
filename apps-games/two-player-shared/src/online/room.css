@@ -23,3 +23,4 @@
 .duo-online main:not(:has(.online-board)){padding:10px 16px 24px}
 .phone-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
 .phone-tools [aria-pressed=true]{color:var(--duo-butter)}
+.phone-stack,.phone-sheet,.phone-profile{font-family:var(--wg-font-body)}

@@ -72,7 +72,7 @@ export function TableScreen({ session: s, table: t }: { session: Session; table:
               {p.cards.length ? <Cards cards={p.cards} /> : <span title="Hidden cards">◆ ◆</span>}
             </div>
           ))}
-          {bet && (
+          {bet && !s.retrying && (
             <>
               <div class="party-row">
                 <button type="button" class="duo-button" onClick={() => s.move("fold")}>
@@ -108,6 +108,7 @@ export function TableScreen({ session: s, table: t }: { session: Session; table:
         <p role="alert">Couldn’t load the board. Reload to reconnect.</p>
       ) : module ? (
         <Board
+          frozen={s.retrying}
           match={{
             game: module,
             seat: seat === 1 ? "p1" : "p2",
