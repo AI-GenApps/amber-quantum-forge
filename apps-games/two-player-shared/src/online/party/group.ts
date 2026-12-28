@@ -133,7 +133,7 @@ export class Group {
         this.current = link;
         this.pair.listener.interrupted();
         this.pair.peer.close();
-        this.pair.peer = link.channels.transport(this.pair.listener, r.revision);
+        this.pair.peer = link.channels.transport(this.pair.listener, r.revision, s.metrics);
         void this.pair.peer.listen();
       }
       return;
@@ -155,7 +155,7 @@ export class Group {
         s.refresh();
       },
       s.metrics,
-      (listener) => link.channels.transport(listener, r.revision),
+      (listener) => link.channels.transport(listener, r.revision, s.metrics),
       this.restored?.game === game ? this.restored : undefined,
     );
     this.restored = undefined;

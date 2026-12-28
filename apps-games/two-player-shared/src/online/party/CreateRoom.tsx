@@ -7,14 +7,14 @@ export function CreateRoom({
   session: s,
   invite,
   snakes,
-  table,
+  game,
 }: Routes["party"] & { session: Session }) {
   const { games } = useServices();
   return (
     <>
       <h1>
-        {table
-          ? games.find((g) => g.slug === table)?.name
+        {game
+          ? games.find((g) => g.slug === game)?.name
           : snakes
             ? "Snakes & Ladders"
             : s.host
@@ -22,7 +22,10 @@ export function CreateRoom({
               : "Join a room"}
       </h1>
       <Editor room={undefined} />
-      <p>{table && table !== "poker" ? "2" : "2–5"} players · One phone each</p>
+      <p>
+        {game && game !== "poker" && game !== "snakes-ladders" ? "2" : "2–5"} players · One phone
+        each
+      </p>
       <p>
         Play with people you trust. Private games run on our server. Your phones may share network
         addresses.

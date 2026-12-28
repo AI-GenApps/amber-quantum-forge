@@ -60,11 +60,13 @@ test("consenting phones count one game start and one abandonment without diagnos
   await toggle(guest);
   await page.goto("/");
   await page.locator('[data-game="tic-tac-toe"] button.catalog__open').click();
-  await page.getByText("Play on two phones").click();
+  await page.getByText("Play with friends").click();
   await page.getByText("Create invite").click();
   const link = await page.getByLabel("Invitation link").inputValue();
   await guest.goto(link);
-  await guest.getByRole("button", { name: "Join" }).click();
+  await guest.getByRole("button", { name: "Ask to join" }).click();
+  await page.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 15000 });
+  await page.getByRole("button", { name: /^Play Tic Tac Toe · 2 players$/ }).click();
   for (const p of [page, guest]) {
     await expect(p.getByText("Ready", { exact: true })).toBeVisible({ timeout: 15000 });
     await expect(p.getByTestId("diagnostics")).toHaveCount(0);
@@ -72,7 +74,7 @@ test("consenting phones count one game start and one abandonment without diagnos
   }
   await expect(page.getByText("Your turn")).toBeVisible();
   page.once("dialog", (dialog) => dialog.accept());
-  await page.getByText("Leave").click();
+  await page.getByText("Close room").click();
   await expect
     .poll(() => hostLog.filter((m) => m.event === "multiplayer_session_ended").length)
     .toBe(1);

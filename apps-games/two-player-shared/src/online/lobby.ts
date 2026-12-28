@@ -91,12 +91,12 @@ export class Lobby {
     this.peer = transport
       ? transport(listener)
       : new Peer(session, listener, undefined, metrics, saved?.epoch);
-    if (transport || !this.host || saved?.epoch) this.pairing();
+    if (transport || !this.host || saved?.epoch) this.pairing(!transport);
     void this.peer.listen();
   }
   private retryAt = 0;
-  private pairing() {
-    this.metrics?.pairing();
+  private pairing(notify = true) {
+    if (notify) this.metrics?.pairing();
     this.cancelStart();
     this.pause(false);
     if (this.status === "error") return;

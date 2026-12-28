@@ -1,9 +1,12 @@
 import type { Send } from "@repo/duo-protocol";
 import { type Packet, packet, parse } from "@repo/duo-protocol/party";
+import { Diagnostics, developerMode } from "../diagnostics";
 import type { Transport } from "../lobby";
+import type { Metrics } from "../metrics";
 import type { Listener } from "../peer";
 
 export class Channels {
+  readonly diagnostics = developerMode() ? new Diagnostics() : null;
   private control: RTCDataChannel;
   private motion: RTCDataChannel;
   private count = 0;
@@ -13,7 +16,7 @@ export class Channels {
   social?: (value: Exclude<Packet, { type: "pair" }>) => void;
   opened?: () => void;
   constructor(
-    pc: RTCPeerConnection,
+    private pc: RTCPeerConnection,
     private lost: () => void,
   ) {
     this.control = pc.createDataChannel("room", { negotiated: true, id: 10 });
@@ -25,7 +28,10 @@ export class Channels {
     });
     for (const channel of [this.control, this.motion]) {
       channel.onopen = () => {
-        if (this.ready) this.opened?.();
+        if (this.ready) {
+          void this.diagnostics?.opened(this.pc).then(() => this.opened?.());
+          this.opened?.();
+        }
       };
       channel.onclose = lost;
       channel.onmessage = ({ data }) => {
@@ -60,12 +66,12 @@ export class Channels {
       this.lost();
     }
   }
-  transport(listener: Listener, revision: number): Transport {
+  transport(listener: Listener, revision: number, metrics?: Metrics): Transport {
     const send: Send = (message, motion) =>
       this.send({ type: "pair", frame: message, revision }, motion);
     return {
       send,
-      diagnostics: null,
+      diagnostics: this.diagnostics,
       close: () => {
         delete this.receiver;
       },
@@ -78,6 +84,8 @@ export class Channels {
           )
             listener.receive(msg.frame, motion);
         };
+        void this.diagnostics?.opened(this.pc);
+        void metrics?.opened(this.pc);
         listener.open();
         if (this.pending) this.receiver(this.pending, false);
         delete this.pending;

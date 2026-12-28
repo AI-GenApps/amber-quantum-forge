@@ -120,7 +120,7 @@
         "ROLLOUT": 100,
         "PARTY_MAX": 5,
         "PARTY_GAME": "snakes-ladders",
-        "IDENTITY_ORIGIN": "https://w3games-two-player.apis.workers.dev"
+        "IDENTITY_ORIGIN": "https://games.w3dev.app,https://w3games-two-player.apis.workers.dev"
       },
       "durable_objects": {
         "bindings": [

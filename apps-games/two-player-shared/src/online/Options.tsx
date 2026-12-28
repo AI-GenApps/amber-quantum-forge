@@ -145,13 +145,6 @@ export function Options({
               Create room · 2–5 players
             </button>
           )}
-          <button
-            type="button"
-            class="duo-button"
-            onClick={() => router.push("online", { slug: null })}
-          >
-            Quick pair · 2 players
-          </button>
           <button class="duo-button" type="button" onClick={() => setScan(!scan)}>
             {scan ? "Stop camera" : "Scan QR code"}
           </button>

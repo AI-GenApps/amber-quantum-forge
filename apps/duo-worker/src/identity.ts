@@ -45,7 +45,11 @@ function handle(value: string | undefined) {
 }
 export async function identity(req: Request, env: Env, url: URL) {
   const ns = env.PLAYERS;
-  if (!ns || url.origin !== env.IDENTITY_ORIGIN || req.headers.get("Origin") !== url.origin)
+  const allowed = (env.IDENTITY_ORIGIN ?? "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean);
+  if (!ns || !allowed.includes(url.origin) || req.headers.get("Origin") !== url.origin)
     return fail("forbidden", 403);
   if (
     req.method !== "POST" ||

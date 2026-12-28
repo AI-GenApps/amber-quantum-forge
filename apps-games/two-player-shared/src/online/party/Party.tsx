@@ -18,7 +18,7 @@ import "./party.css";
 
 const name = (seat: number) => players[seat - 1];
 export function Party(props: Routes["party"]) {
-  const { invite, snakes, table, resume: restoring } = props;
+  const { invite, snakes, game, resume: restoring } = props;
   const owner = useContext(Owner);
   const { router, games } = useServices();
   const [, redraw] = useReducer((n) => n + 1, 0);
@@ -88,7 +88,7 @@ export function Party(props: Routes["party"]) {
   }, [s]);
   const offline = r?.members.find((m) => !m.online);
   const pair = s.group.pair;
-  const [preferred, setPreferred] = useState(table);
+  const [preferred, setPreferred] = useState(game);
   useEffect(() => {
     if (r?.selected) setPreferred(undefined);
   }, [r?.selected]);
@@ -156,17 +156,21 @@ export function Party(props: Routes["party"]) {
             <Requests session={s} />
             <Seats session={s} />
             {r.phase !== "playing" && <Scores session={s} />}
-            {!r.selected && preferred && (preferred === "poker" || r.members.length <= 2) && (
-              <button
-                type="button"
-                class="duo-button duo-button--primary"
-                disabled={r.members.length < 2 || s.retrying}
-                onClick={() => s.choose(preferred)}
-              >
-                Play {games.find((g) => g.slug === preferred)?.name} ·{" "}
-                {r.members.length < 2 ? "Waiting for friends" : r.members.length + " players"}
-              </button>
-            )}
+            {!r.selected &&
+              preferred &&
+              (preferred === "poker" ||
+                preferred === "snakes-ladders" ||
+                r.members.length <= 2) && (
+                <button
+                  type="button"
+                  class="duo-button duo-button--primary"
+                  disabled={r.members.length < 2 || s.retrying}
+                  onClick={() => s.choose(preferred)}
+                >
+                  Play {games.find((g) => g.slug === preferred)?.name} ·{" "}
+                  {r.members.length < 2 ? "Waiting for friends" : r.members.length + " players"}
+                </button>
+              )}
             {!r.selected && r.members.length >= 2 && <Catalog session={s} />}
             {r.selected && <strong>{games.find((g) => g.slug === r.selected)?.name}</strong>}
             {r.selected === manifest.game && !playing && (

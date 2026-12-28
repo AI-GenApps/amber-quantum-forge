@@ -212,27 +212,25 @@ export function PreGame({ slug, seed, how }: PreGameProps) {
             Start
           </button>
           {import.meta.env.VITE_DUO_PARTY === "true" &&
-            (slug === "snakes-ladders" || isTable(slug)) &&
+            (slug === "snakes-ladders" || isTable(slug) || enabled(slug)) &&
             typeof RTCPeerConnection !== "undefined" && (
               <button
                 type="button"
                 class="duo-button"
                 onClick={() =>
-                  services.router.push("party", isTable(slug) ? { table: slug } : { snakes: true })
+                  services.router.push(
+                    "party",
+                    slug === "snakes-ladders"
+                      ? { snakes: true }
+                      : isTable(slug) || enabled(slug)
+                        ? { game: slug }
+                        : {},
+                  )
                 }
               >
                 Play with friends
               </button>
             )}
-          {enabled(slug) && typeof RTCPeerConnection !== "undefined" && (
-            <button
-              type="button"
-              class="duo-button"
-              onClick={() => services.router.push("online", { slug })}
-            >
-              Play on two phones
-            </button>
-          )}
         </>
       )}
     </Screen>

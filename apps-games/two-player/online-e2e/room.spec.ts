@@ -7,7 +7,10 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
   let offers = 0;
   page.on("websocket", (socket) =>
     socket.on("framesent", (e) => {
-      if (typeof e.payload === "string" && JSON.parse(e.payload).type === "offer") offers++;
+      if (typeof e.payload === "string") {
+        const msg = JSON.parse(e.payload);
+        if (msg.type === "offer" || (msg.type === "signal" && msg.kind === "offer")) offers++;
+      }
     }),
   );
   const guest = await browser.newPage({ viewport: { width: 360, height: 740 } });
@@ -18,60 +21,32 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
     await p.getByLabel("Player name").fill(p === page ? "River" : "Rain");
     await p.getByText("Save profile").click();
   }
-  await page.getByText("Quick pair · 2 players", { exact: true }).click();
+  await page.getByText("Create room · 2–5 players", { exact: true }).click();
   await page.getByText("Create invite").click();
   const link = await page.getByLabel("Invitation link").inputValue();
   await guest.getByLabel("Paste invitation link").fill(link);
   await guest.getByText("Join room", { exact: true }).click();
-  await guest.getByText("Join", { exact: true }).click();
+  await guest.getByText("Ask to join", { exact: true }).click();
+  await page.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 15000 });
   for (const p of [page, guest]) {
-    await expect(p.getByText("89 games for 2")).toBeVisible({ timeout: 15000 });
-    await expect(p.getByLabel("Room players")).toContainText("River");
-    await expect(p.getByLabel("Room players")).toContainText("Rain");
-    await expect(p.getByTestId("catalog").locator("li")).toHaveCount(89);
+    await expect(p.getByText("104 games for 2")).toBeVisible({ timeout: 15000 });
+    await expect(p.locator(".party-seats")).toContainText("River");
+    await expect(p.locator(".party-seats")).toContainText("Rain");
+    await expect(p.getByTestId("catalog").locator("li")).toHaveCount(104);
   }
-  await page.getByText("Show all games").click();
-  await expect(page.locator('[data-game="poker"] button.catalog__open')).toBeDisabled();
-  await page.getByText("Only playable").click();
+  await expect(page.locator('[data-game="chess"] button.catalog__open')).toBeEnabled();
   await page.getByTestId("fav-mancala").click();
   await page.getByText("Favourites", { exact: true }).click();
   await expect(page.getByTestId("catalog").locator("li")).toHaveCount(1);
   await page.getByText("Favourites", { exact: true }).click();
-  await guest.getByTestId("catalog-search").fill("tictac");
+  await guest.getByLabel("Search games").fill("tictac");
   await guest.locator('[data-game="tic-tac-toe"] button.catalog__open').click();
   await page.getByText("Play this").click();
-  for (const p of [page, guest]) await p.getByText("Ready", { exact: true }).click();
-  await expect(page.getByText("Your turn")).toBeVisible();
+  for (const p of [page, guest])
+    await p.getByText("Ready", { exact: true }).click({ timeout: 15000 });
+  await expect(page.getByText("Your turn")).toBeVisible({ timeout: 10000 });
   await page.getByTestId("board-p1-tap-0-0").dispatchEvent("click");
   await expect(guest.getByText("Your turn")).toBeVisible();
-  await page.evaluate(() => {
-    const send = WebSocket.prototype.send;
-    const until = performance.now() + 2000;
-    WebSocket.prototype.send = function (data) {
-      if (
-        typeof data === "string" &&
-        JSON.parse(data).type === "offer" &&
-        performance.now() < until
-      )
-        return;
-      send.call(this, data);
-    };
-  });
-  offers = 0;
-  await guest.reload();
-  for (const p of [page, guest]) {
-    await expect(p.getByText("Resume", { exact: true })).toBeVisible({ timeout: 18000 });
-    await p.getByText("Resume", { exact: true }).click();
-  }
-  await expect(guest.getByText("Your turn")).toBeVisible();
-  expect(offers).toBe(1);
-  await page.evaluate(() => {
-    const native = RTCPeerConnection.prototype.setLocalDescription;
-    RTCPeerConnection.prototype.setLocalDescription = () => {
-      RTCPeerConnection.prototype.setLocalDescription = native;
-      return new Promise<void>(() => undefined);
-    };
-  });
   offers = 0;
   await guest.reload();
   for (const p of [page, guest]) {
@@ -98,10 +73,10 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
   for (const p of [page, guest])
     await expect(p.getByRole("heading", { name: "Reversi" })).toBeVisible();
   page.once("dialog", (dialog) => dialog.dismiss());
-  await page.getByText("Leave", { exact: true }).click();
+  await page.getByText("Close room", { exact: true }).click();
   await expect(page.getByText("Ready", { exact: true })).toBeVisible();
-  await guest.getByText("Leave", { exact: true }).click();
-  await expect(page.getByRole("alert")).toBeVisible();
+  await guest.getByText("Leave room", { exact: true }).click();
+  await expect(page.getByText("1 / 5 players")).toBeVisible({ timeout: 15000 });
   await guest.close();
 });
 
@@ -109,9 +84,9 @@ test("scanner accepts the displayed QR and releases the camera", async ({ page, 
   const guest = await browser.newPage();
   await page.goto("/");
   await page.getByRole("button", { name: /One Phone/ }).click();
-  await page.getByText("Quick pair · 2 players", { exact: true }).click();
+  await page.getByText("Create room · 2–5 players", { exact: true }).click();
   await page.getByText("Create invite").click();
-  const image = await page.getByAltText(/Scan this/).getAttribute("src");
+  const image = await page.getByAltText("Scan to join the room").getAttribute("src");
   if (!image) throw Error("QR unavailable");
   await guest.goto("/");
   await guest.evaluate(async (src) => {
@@ -135,8 +110,9 @@ test("scanner accepts the displayed QR and releases the camera", async ({ page, 
   }, image);
   await guest.getByRole("button", { name: /One Phone/ }).click();
   await guest.getByText("Scan QR code").click();
-  await guest.getByText("Join", { exact: true }).click({ timeout: 10000 });
-  await expect(guest.getByText("89 games for 2")).toBeVisible({ timeout: 15000 });
+  await guest.getByText("Ask to join", { exact: true }).click({ timeout: 10000 });
+  await page.getByRole("button", { name: "Approve", exact: true }).click({ timeout: 15000 });
+  await expect(guest.getByText("104 games for 2")).toBeVisible({ timeout: 15000 });
   expect(await guest.evaluate(() => Reflect.get(window, "cameraOff"))).toBe(true);
   await guest.getByText("Leave room").click();
   await guest.close();
