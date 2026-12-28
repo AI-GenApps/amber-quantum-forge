@@ -102,3 +102,6 @@
 [data-duo-theme] [data-arena=blade-toss] .bt-void {fill:var(--trim)}
 [data-duo-theme] [data-arena=blade-toss] .bt-floor {fill:url(#arena-field)}
 [data-duo-theme] [data-arena=blade-toss] .bt-rim {fill:url(#arena-rail)}
+[data-duo-theme] [data-arena=ice-waddle] .iw-shore {fill:url(#arena-field)}
+[data-duo-theme] [data-arena=ice-waddle] .iw-lip {fill:url(#arena-rail)}
+[data-duo-theme] [data-arena=ice-waddle] .iw-ice {fill:url(#arena-sky)}
