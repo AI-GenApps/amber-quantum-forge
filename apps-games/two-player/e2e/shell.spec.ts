@@ -217,6 +217,8 @@ test("a hearted game is listed under Favourites after a reload", async ({ page }
   await page.getByTestId("tab-games").click();
   await page.getByTestId("fav-chess").click();
   await page.reload();
+  await page.locator(".wg-screen").evaluate((screen) => screen.scrollTo(0, 0));
+  await expect(page.getByTestId("dock")).toHaveAttribute("data-hidden", "false");
   await page.getByTestId("tab-favourites").click();
   await expect(page.locator("[data-testid='favourites'] [data-game]")).toHaveCount(1);
   await page.locator("[data-game='chess'] button.catalog__open").click();
@@ -240,6 +242,7 @@ test("settings persist across a reload", async ({ page }) => {
     haptics: true,
     reducedMotion: true,
     fpsCap: 30,
+    theme: "pop",
   });
 
   await page.reload();
