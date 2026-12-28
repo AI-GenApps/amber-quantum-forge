@@ -46,6 +46,7 @@ describe("two-player app config", () => {
       "preact",
     ]);
     expect(pkg.devDependencies["@playwright/test"]).toBe("1.66.0");
+    expect(pkg.devDependencies["@web-games/chess-core"]).toBe("workspace:*");
     for (const ranges of [pkg.dependencies, pkg.devDependencies]) {
       for (const [name, range] of Object.entries(ranges)) {
         if (name === "@repo/duo-protocol") expect(range).toBe("workspace:*");

@@ -41,6 +41,7 @@
     "@web-games/two-player-shared": "workspace:*"
   },
   "devDependencies": {
+    "@web-games/chess-core": "workspace:*",
     "@capacitor/cli": "8.5.3",
     "@playwright/test": "1.66.0",
     "@types/node": "20.19.43",
