@@ -1,5 +1,21 @@
 import { type Game, type RoomClient, type Session, session, version } from "@repo/duo-protocol";
-export class RoomError extends Error {}
+import type { Failure } from "@repo/duo-protocol/metrics";
+export class RoomError extends Error {
+  constructor(
+    message: string,
+    readonly category: Failure = "unavailable",
+  ) {
+    super(message);
+  }
+}
+const category: Record<number, Failure> = {
+  400: "incompatible",
+  403: "unavailable",
+  409: "claimed",
+  410: "expired",
+  429: "limited",
+  503: "unavailable",
+};
 export const root = "/api/duo/v1/rooms";
 export const request: RoomClient = async (path, body, secret) => {
   const res = await fetch(root + path, {
@@ -21,7 +37,10 @@ export const request: RoomClient = async (path, body, secret) => {
       429: "Too many attempts. Try again in a minute.",
       503: "The connection service is unavailable.",
     };
-    throw new RoomError(reasons[res.status] ?? "Could not reach the room.");
+    throw new RoomError(
+      reasons[res.status] ?? "Could not reach the room.",
+      category[res.status] ?? "network",
+    );
   }
   return await res.json();
 };
@@ -32,6 +51,6 @@ export async function connect(
 ): Promise<Session> {
   if (slug) return session.parse(await client("", { game: slug, version }));
   const parts = invite?.match(/^([a-f0-9]{64})\.([a-f0-9]{64})$/);
-  if (!parts) throw new RoomError("Invalid invitation. Scan a new code.");
+  if (!parts) throw new RoomError("Invalid invitation. Scan a new code.", "invalid_invite");
   return session.parse(await client("/" + parts[1] + "/join", { version, invite: parts[2] }));
 }

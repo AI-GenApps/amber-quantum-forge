@@ -1,10 +1,14 @@
 import { Screen, Toggle } from "@web-games/kit";
+import { useState } from "preact/hooks";
+import { available, choose, permitted } from "../online/consent";
 import { useServices } from "./services";
 import { FPS_CAPS, type FpsCap } from "./settings";
 import { useStore } from "./store";
 
 /** Sound, haptics, reduced motion and the frame-rate cap. Every change is saved at once. */
 export function SettingsScreen() {
+  const [allowed, setAllowed] = useState(permitted);
+  const [failed, setFailed] = useState(false);
   const services = useServices();
   const settings = useStore(services.settings);
   const set = (patch: Partial<typeof settings>): void =>
@@ -54,8 +58,28 @@ export function SettingsScreen() {
           30 fps saves battery. Game logic always runs at 60 steps a second.
         </p>
       </section>
+      {available && (
+        <section aria-label="Two-phone statistics">
+          <Toggle
+            label="Share two-phone statistics"
+            checked={allowed}
+            onChange={(next) => {
+              setFailed(!choose(next));
+              setAllowed(permitted());
+            }}
+          />
+          <p class="pregame__note">
+            Optional. Share game progress and connection quality with PostHog to improve play. Each
+            attempt uses a new random identifier. Invites and moves stay private. Turn this off
+            anytime.
+          </p>
+          {failed && <p role="alert">Couldn’t save your choice. Check browser storage.</p>}
+        </section>
+      )}
       <p class="settings__offline">
-        Everything stays on this device. The app makes no network calls.
+        {import.meta.env.VITE_DUO_GAMES
+          ? "Local games stay on this device. Playing on separate phones uses the internet."
+          : "Everything stays on this device. The app makes no network calls."}
       </p>
     </Screen>
   );

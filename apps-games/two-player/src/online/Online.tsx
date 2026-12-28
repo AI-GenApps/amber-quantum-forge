@@ -1,10 +1,11 @@
-import { useEffect, useReducer, useRef, useState } from "preact/hooks";
+import { useLayoutEffect, useReducer, useRef, useState } from "preact/hooks";
 import { toDataURL } from "qrcode";
 import { useServices } from "../shell/services";
 import { Board } from "./Board";
 import { connect, RoomError } from "./client";
 import { enabled } from "./flags";
 import { Lobby } from "./lobby";
+import { observe } from "./metrics";
 import "./online.css";
 export function Online(props: { slug: string } | { invite: string }) {
   const { router, games } = useServices();
@@ -19,6 +20,8 @@ export function Online(props: { slug: string } | { invite: string }) {
   const [copied, setCopied] = useState(false);
   const active = useRef(true);
   const host = "slug" in props;
+  const track = () => observe(host, host && enabled(props.slug) ? props.slug : "unknown");
+  const stats = useRef<ReturnType<typeof observe>>(undefined);
   const begin = async () => {
     if (busy) return;
     setBusy(true);
@@ -27,15 +30,19 @@ export function Online(props: { slug: string } | { invite: string }) {
     setQR("");
     lobby.current?.close();
     lobby.current = null;
+    if (error || current) stats.current = track();
+    const metrics = stats.current;
+    metrics?.attempt();
     try {
       if (typeof RTCPeerConnection === "undefined")
-        throw new RoomError("Try opening the game in a different browser.");
+        throw new RoomError("Try opening the game in a different browser.", "unsupported");
       if (host && !enabled(props.slug)) throw new RoomError("This game is unavailable.");
       const session = await connect(
         host && enabled(props.slug) ? props.slug : null,
         host ? undefined : props.invite,
       );
-      const next = new Lobby(session, refresh);
+      metrics?.admitted(session.game);
+      const next = new Lobby(session, refresh, metrics);
       if (!active.current) {
         next.close();
         return;
@@ -47,6 +54,7 @@ export function Online(props: { slug: string } | { invite: string }) {
         setQR(await toDataURL(url, { width: 480, margin: 4 }));
       }
     } catch (err) {
+      metrics?.end(err instanceof RoomError ? err.category : "network");
       lobby.current?.close();
       setError(
         err instanceof RoomError
@@ -57,7 +65,12 @@ export function Online(props: { slug: string } | { invite: string }) {
       setBusy(false);
     }
   };
-  useEffect(() => {
+  useLayoutEffect(() => {
+    stats.current = track();
+    const exit = (e: PageTransitionEvent) => {
+      if (!e.persisted) stats.current?.end();
+    };
+    window.addEventListener("pagehide", exit);
     const background = () => {
       if (document.hidden) lobby.current?.pause();
       else lobby.current?.tick();
@@ -70,6 +83,8 @@ export function Online(props: { slug: string } | { invite: string }) {
     }, 500);
     return () => {
       active.current = false;
+      window.removeEventListener("pagehide", exit);
+      stats.current?.end();
       window.removeEventListener("pagehide", background);
       document.removeEventListener("visibilitychange", background);
       clearInterval(timer);

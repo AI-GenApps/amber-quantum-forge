@@ -8,14 +8,17 @@ import {
   signal,
   ticket,
 } from "@repo/duo-protocol";
-import { request, root } from "./client";
+import type { Failure } from "@repo/duo-protocol/metrics";
+import { RoomError, request, root } from "./client";
 import { Diagnostics, developerMode } from "./diagnostics";
+
+import type { Metrics } from "./metrics";
 
 interface Listener {
   open(): void;
   receive(message: Frame, motion: boolean): void;
   interrupted(): void;
-  fail(reason: string): void;
+  fail(reason: string, category?: Failure): void;
   pairing(): void;
 }
 export class Peer {
@@ -38,6 +41,7 @@ export class Peer {
     private session: Session,
     private events: Listener,
     private client: RoomClient = request,
+    private metrics?: Metrics,
   ) {}
   private api(action: string) {
     return this.client("/" + this.session.room + "/" + action, {}, this.session.secret);
@@ -63,13 +67,14 @@ export class Peer {
                 error instanceof Error && error.message === "The connection service is unavailable."
                   ? error.message
                   : "Connection failed. Create a new invite.",
+                error instanceof RoomError ? error.category : "network",
               );
           });
       };
       socket.onclose = ({ reason }) => {
         if (this.stopped || this.socket !== socket) return;
         if (reason === "left") {
-          this.events.fail("Your friend left.");
+          this.events.fail("Your friend left.", "left");
           return;
         }
         this.retryLater();
@@ -104,6 +109,7 @@ export class Peer {
       ) {
         this.ready = true;
         if (this.pc) void this.diagnostics?.opened(this.pc);
+        if (this.pc) void this.metrics?.opened(this.pc);
         this.events.open();
       }
     };
@@ -126,6 +132,7 @@ export class Peer {
         this.events.fail("Connection interrupted. Try a new invite.");
         return;
       }
+      if (this.metrics) this.metrics.received += data.length;
       this.events.receive(msg, motion);
     };
   }
@@ -139,6 +146,7 @@ export class Peer {
       return;
     }
     channel.send(raw);
+    if (this.metrics) this.metrics.sent += raw.length;
   };
   private async build(epoch: number) {
     this.reset();

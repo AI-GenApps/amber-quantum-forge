@@ -1,3 +1,5 @@
+import { endpoint } from "@repo/duo-protocol/metrics";
+import { collect, deliver } from "./metrics";
 import { partyRoute } from "./party-route";
 
 export { Party } from "./party";
@@ -7,8 +9,10 @@ import { admit } from "./rollout";
 
 export { Room } from "./room";
 export default {
+  queue: deliver,
   async fetch(req: Request, env: Env) {
     const url = new URL(req.url);
+    if (url.pathname === endpoint) return collect(req, env);
     if (url.pathname.startsWith("/api/duo/v2/")) return partyRoute(req, env, url);
     const match =
       /^\/api\/duo\/v1\/rooms(?:\/([a-f0-9]{64})(?:\/(join|ticket|ice|signal))?)?$/.exec(

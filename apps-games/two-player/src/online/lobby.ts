@@ -1,6 +1,8 @@
 import { type Frame, type Game, type Session, version } from "@repo/duo-protocol";
+import type { Failure } from "@repo/duo-protocol/metrics";
 import { enabled } from "./flags";
 import { Match } from "./match";
+import type { Metrics } from "./metrics";
 import { Peer } from "./peer";
 import { Timing } from "./timing";
 export class Lobby {
@@ -17,7 +19,8 @@ export class Lobby {
   }
   private schedule() {
     if (!this.host || this.scheduled || !this.timing.synced) return;
-    if (this.timing.best.rtt > 180) return this.fail("Connection too slow for reaction play.");
+    if (this.timing.best.rtt > 180)
+      return this.fail("Connection too slow for reaction play.", "latency");
     this.scheduled = performance.now() + 750;
     this.peer.send({ type: "start", generation: this.generation, at: this.scheduled });
   }
@@ -47,25 +50,32 @@ export class Lobby {
   constructor(
     readonly session: Session,
     readonly change: () => void,
+    private metrics?: Metrics,
   ) {
     this.game = session.game;
-    this.peer = new Peer(session, {
-      open: () =>
-        this.peer.send({
-          type: "hello",
-          version,
-          generation: this.generation,
-          games: session.games.filter((g) => enabled(g)),
-        }),
-      receive: (msg, motion) => this.receive(msg, motion),
-      interrupted: () => this.pairing(),
-      pairing: () => this.pairing(),
-      fail: (reason) => this.fail(reason),
-    });
+    this.peer = new Peer(
+      session,
+      {
+        open: () =>
+          this.peer.send({
+            type: "hello",
+            version,
+            generation: this.generation,
+            games: session.games.filter((g) => enabled(g)),
+          }),
+        receive: (msg, motion) => this.receive(msg, motion),
+        interrupted: () => this.pairing(),
+        pairing: () => this.pairing(),
+        fail: (reason, category) => this.fail(reason, category),
+      },
+      undefined,
+      metrics,
+    );
     if (!this.host) this.pairing();
     void this.peer.listen();
   }
   private pairing() {
+    this.metrics?.pairing();
     this.cancelStart();
     this.pause(false);
     if (this.status === "error") return;
@@ -73,7 +83,8 @@ export class Lobby {
     if (!this.paused) this.deadline = Date.now() + 30000;
     this.change();
   }
-  fail(reason: string) {
+  fail(reason: string, category: Failure = "network") {
+    this.metrics?.end(category);
     this.match?.stop();
     this.error = reason;
     this.status = "error";
@@ -83,7 +94,7 @@ export class Lobby {
   tick() {
     if (this.status === "error") return;
     if (Date.now() > this.expires || (this.paused && Date.now() > this.deadline))
-      return this.fail("Session ended without a winner.");
+      return this.fail("Session ended without a winner.", "timeout");
     if (this.status === "lobby" || this.status === "playing") {
       const now = performance.now();
       if (this.game === "palm-slap" && this.status === "playing" && this.timing.best.rtt > 180) {
@@ -101,7 +112,7 @@ export class Lobby {
       this.peer.send({ type: "ping", generation: this.generation, at: now, remote: 0 });
     }
     if ((this.status === "invite" || this.status === "pairing") && Date.now() > this.deadline)
-      this.fail("Connection timed out. Ask for a new code.");
+      this.fail("Connection timed out. Ask for a new code.", "timeout");
   }
   private receive(msg: Frame, motion: boolean) {
     if (this.status === "error") return;
@@ -117,10 +128,11 @@ export class Lobby {
     }
     if (msg.type === "hello") {
       if (this.status !== "pairing" || msg.generation !== this.generation)
-        return this.fail("Session changed. Start another game.");
+        return this.fail("Session changed. Start another game.", "incompatible");
       this.games = this.session.games.filter((g) => enabled(g) && msg.games.includes(g));
       if (!this.games.includes(this.game))
-        return this.fail("No compatible game. Update both devices.");
+        return this.fail("No compatible game. Update both devices.", "incompatible");
+      this.metrics?.connected();
       this.status = "lobby";
       this.mine = this.theirs = false;
       this.change();
@@ -138,6 +150,7 @@ export class Lobby {
     }
     if (msg.generation !== this.generation) return;
     if (msg.type === "pong") {
+      this.metrics?.latency(this.lastSeen - msg.at);
       this.timing.record(msg.at, msg.remote, this.lastSeen);
       if (this.status === "lobby" && this.mine && this.theirs && this.game === "palm-slap")
         this.schedule();
@@ -159,7 +172,7 @@ export class Lobby {
       if (msg.type === "resume" && !this.host && this.scheduled) this.startAtDeadline();
     }
     if (msg.type === "pause") return this.pause(false);
-    if (msg.type === "leave") return this.fail("Your friend left.");
+    if (msg.type === "leave") return this.fail("Your friend left.", "left");
     if (this.status === "playing") this.match?.receive(msg, motion);
     if (msg.type === "ready" && this.status === "lobby") {
       this.theirs = true;
@@ -170,6 +183,7 @@ export class Lobby {
     if (this.paused || this.status !== "lobby" || !this.games.includes(game)) return;
     this.generation++;
     this.cancelStart();
+    this.metrics?.switch(game);
     this.game = game;
     this.result = "";
     this.match = null;
@@ -179,6 +193,7 @@ export class Lobby {
   }
   ready() {
     if (this.mine || this.status !== "lobby") return;
+    if (this.result) this.metrics?.rematch();
     this.mine = true;
     this.peer.send({ type: "ready", generation: this.generation });
     this.checkReady();
@@ -197,10 +212,15 @@ export class Lobby {
   }
   private checkReady(synced = false) {
     if (this.mine && this.theirs) {
+      this.metrics?.bothReady();
       if (this.game === "palm-slap" && !synced) {
         this.schedule();
         this.change();
         return;
+      }
+      if (!this.paused) {
+        this.result = "";
+        this.metrics?.start();
       }
       this.status = "playing";
       if (this.paused && this.match) {
@@ -215,6 +235,7 @@ export class Lobby {
           this.peer.send,
           () => {
             const state = this.match?.state;
+            if (state) this.metrics?.state(state);
             if (state?.phase === "match-end") {
               this.result =
                 (state.winner === "draw"
@@ -240,6 +261,7 @@ export class Lobby {
     this.change();
   }
   close() {
+    this.metrics?.end();
     this.cancelStart();
     this.match?.stop();
     this.peer.send({ type: "leave", generation: this.generation });
