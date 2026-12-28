@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { chromium } from "@playwright/test";
+import { playGrid } from "./grid-moves.mjs";
 
 const out = process.env.THEME_OUT || "test-results/themes";
 mkdirSync(out, { recursive: true });
@@ -15,7 +16,7 @@ const targets = readFileSync("../../tasks/epics/41-five-themes/inventory.csv", "
   .filter(
     ([id, slug]) =>
       existsSync("../two-player-shared/src/games/" + id + "-" + slug + "/theme-manifest.ts") &&
-      (!process.env.GAME || process.env.GAME === slug),
+      (!process.env.GAME || process.env.GAME.split(",").includes(slug)),
   );
 assert(targets.length);
 async function capture(theme) {
@@ -89,6 +90,7 @@ async function capture(theme) {
       await shot(slug + "-ready");
       await page.locator("[data-testid=match][data-phase=playing]").waitFor();
       await page.locator(".duo-banner__digit").first().waitFor({ state: "hidden" });
+      await playGrid(page, slug);
       if (slug === "tic-tac-toe") {
         for (const move of ["p1-0-0", "p2-0-1"])
           await page.getByTestId("board-" + move.replace("-", "-tap-")).click();
@@ -111,6 +113,14 @@ async function capture(theme) {
           () =>
             new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done()))),
         );
+        if (slug === "four-in-a-row") {
+          for (const seat of ["p1", "p2"]) {
+            const board = page.getByTestId("fiar-board-" + seat);
+            await board.locator(".fiar-back").waitFor();
+            assert.equal(await board.locator("[data-seat] image").count(), 6);
+            assert((await board.locator(".fiar-back").boundingBox()).width > width * 0.6);
+          }
+        }
         await shot(slug + "-" + width);
       }
       await page.setViewportSize({ width: 360, height: 740 });

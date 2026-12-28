@@ -73,9 +73,9 @@ export function SplitScreen({
       const origin = element.getBoundingClientRect();
       const part = (selector: string): DOMRect | null =>
         element.querySelector(selector)?.getBoundingClientRect() ?? null;
-      const top = part("[data-seat='p2']");
+      const top = part(".duo-seat[data-seat='p2']");
       const mid = part(".duo-strip");
-      const bottom = part("[data-seat='p1']");
+      const bottom = part(".duo-seat[data-seat='p1']");
       if (!top || !mid || !bottom || origin.width === 0) return;
       report.current?.({
         p2: toRect(top, origin),

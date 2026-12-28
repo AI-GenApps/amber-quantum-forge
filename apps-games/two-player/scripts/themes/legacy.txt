@@ -4,7 +4,6 @@
 6-wall-dash
 7-tri-match
 8-putt-shot
-9-super-tic-tac-toe
 11-cup-toss
 13-common-symbol
 17-track-racers
@@ -40,10 +39,8 @@
 52-beetle-ball
 53-crown-chase
 54-fish-dash
-55-bubble-nim
 56-quick-math
 57-timber-tap
-58-mancala
 59-hammer-strike
 60-bag-toss
 61-block-hop
@@ -65,13 +62,11 @@
 81-topping-memory
 82-spike-flap
 83-hot-potato
-84-dots-and-boxes
 85-flow-hoops
 86-carrom
 87-hoop-flap
 88-spike-grid
 89-dice-sheet-2
-90-reversi
 91-road-dodge
 92-shut-the-box
 93-stampede
@@ -82,7 +77,6 @@
 100-power-kick-golf
 101-brick-rally
 102-table-tennis
-103-four-in-a-row
 104-bumper-arena
 105-cash-grab
 106-pinball-duel

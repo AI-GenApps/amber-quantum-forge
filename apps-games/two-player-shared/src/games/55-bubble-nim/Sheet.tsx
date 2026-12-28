@@ -1,4 +1,5 @@
 import type { NimState } from "@web-games/two-player-core/games/55-bubble-nim";
+import { sprite } from "../../themes/sprites";
 import { bubbleCentre, COLUMNS, type NimLayout, ROWS } from "./geometry";
 
 /** Muted tints, one per row; shape and shading carry the meaning, not the colour. */
@@ -14,6 +15,9 @@ export interface SheetProps {
 }
 
 function Dome({ tint, r }: { tint: string; r: number }) {
+  const href = sprite("55-bubble-nim", ROW_TINTS.slice(0, 3).some((c) => c === tint) ? "p1" : "p2");
+  if (href)
+    return <image href={href} x={-r * 1.17} y={-r * 1.17} width={r * 2.34} height={r * 2.34} />;
   return (
     <>
       <circle class="bn-shade" cy={r * 0.1} r={r} />

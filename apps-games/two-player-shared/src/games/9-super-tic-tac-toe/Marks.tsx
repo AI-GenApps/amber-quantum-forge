@@ -1,4 +1,5 @@
 import type { Seat } from "@web-games/two-player-core";
+import { sprite } from "../../themes/sprites";
 
 /** Red plays the rounded cross, Blue plays the thick ring: two shapes as well as two colours. */
 export const MARK_COLOUR: Readonly<Record<Seat, string>> = { p1: "#ff6b57", p2: "#4f9dff" };
@@ -15,6 +16,13 @@ export interface MarkProps {
 
 /** One mark centred on (cx, cy): a cross for Red, a ring for Blue. Drawn in code, no assets. */
 export function Mark({ seat, cx, cy, size, class: klass = "", opacity = 1 }: MarkProps) {
+  const href = sprite("9-super-tic-tac-toe", seat);
+  if (href)
+    return (
+      <g class={`sttt-mark sttt-mark--${seat} ${klass}`.trim()} opacity={opacity}>
+        <image href={href} x={cx - size / 2} y={cy - size / 2} width={size} height={size} />
+      </g>
+    );
   const colour = MARK_COLOUR[seat];
   const arm = size * 0.27;
   const weight = Math.max(2, size * 0.15);

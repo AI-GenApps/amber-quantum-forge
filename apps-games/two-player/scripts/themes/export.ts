@@ -1,5 +1,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { themes } from "../../../two-player-shared/src/themes/registry";
+import { grid } from "./grid";
 import { studio } from "./studio";
 import { table } from "./table";
 
@@ -25,6 +26,19 @@ for (const theme of themes) {
   };
   draw("33-tic-tac-toe", kit.tic, kit.mark(true), kit.mark(false));
   draw("73-air-hockey", kit.hockey, kit.paddle(kit.a), kit.paddle(kit.b));
+  const g = grid(kit);
+  for (const [name, art] of [
+    ["9-super-tic-tac-toe", g.superGrid],
+    ["84-dots-and-boxes", g.boxes],
+  ] as const)
+    draw(name, art, kit.mark(true), kit.mark(false));
+  for (const [name, art, kind] of [
+    ["55-bubble-nim", g.bubbles, "bubble"],
+    ["58-mancala", g.mancala, "stone"],
+    ["90-reversi", g.reversi, "coin"],
+    ["103-four-in-a-row", g.four, "drop"],
+  ] as const)
+    draw(name, art, g.piece(kit.a, kind), g.piece(kit.b, kind));
   const { dice, chase, snake, chess, slap, pawn, badge, token } = table(kit);
   draw("67-snakes-ladders", snake, token(kit.a), token(kit.b));
   draw("1-card-chase", chase, pawn(kit.a), pawn(kit.b));

@@ -19,3 +19,30 @@
 [data-duo-theme=puff] [data-testid=rink-floor]>rect:last-of-type{stroke:white;stroke-width:5}
 [data-duo-theme] [data-testid=puck] circle:nth-last-child(2){fill:var(--duo-butter);stroke:var(--duo-paper)}
 [data-duo-theme] [data-testid=puck] circle:last-child{stroke:var(--duo-ink)}
+[data-duo-theme] :is(.bn-tray,.mancala-tray,.fiar-slab,.sttt-tile,.dab-slab) {fill:var(--tile);stroke:var(--trim);stroke-width:2;rx:var(--round)}
+[data-duo-theme] .sttt-rule,[data-duo-theme] .dab-track {stroke:var(--trim)}
+[data-duo-theme] .sttt-frame__outer {stroke:var(--duo-butter)}
+[data-duo-theme] .dab-dot {fill:var(--shade);stroke:var(--trim)}
+[data-duo-theme] .dab-line--p1 {stroke:var(--duo-red)}
+[data-duo-theme] .dab-line--p2 {stroke:var(--duo-blue)}
+[data-duo-theme] .bn-dish {fill:var(--trim)}
+[data-duo-theme] .bn-dish-core {fill:var(--shade)}
+[data-duo-theme] .bn-halo {stroke:var(--trim)}
+[data-duo-theme] .mancala-pit__dish {fill:var(--trim);stroke:var(--shade)}
+[data-duo-theme] .mancala-pit--open .mancala-pit__dish {stroke:var(--duo-red)}
+[data-duo-theme] :is(.mancala-pit--hot,.mancala-pit--land) .mancala-pit__dish {fill:color-mix(in srgb,var(--trim) 65%,var(--duo-blue));stroke:var(--duo-butter)}
+[data-duo-theme] .mancala-store--p1 rect {fill:var(--duo-red);stroke:var(--trim)}
+[data-duo-theme] .mancala-store--p2 rect {fill:var(--duo-blue);stroke:var(--trim)}
+[data-duo-theme] .rev-board .grid-cell {fill:var(--wg-color-surface);stroke:var(--wg-color-border);rx:calc(var(--round) / 2)}
+[data-duo-theme] .rev-hint {stroke:var(--duo-paper)}
+[data-duo-theme] .rev-hint-core {fill:var(--duo-paper)}
+[data-duo-theme] .fiar-back {fill:var(--trim)}
+[data-duo-theme=byte] :is(.dab-line,.dab-track,.sttt-rule){stroke-linecap:square}
+[data-duo-theme=rush] .dab-track {stroke-dasharray:6 4}
+[data-duo-theme=club] .rev-board .grid-cell {stroke:#b08a54;stroke-width:1}
+[data-duo-theme] .mancala-pit__count {fill:var(--trim)}
+[data-duo-theme] .sttt-bar {fill:var(--trim)}
+[data-duo-theme=rush] :is(.sttt-tile,.dab-slab) {fill:#353e49}
+[data-duo-theme=rush] :is(.sttt-rule,.dab-track) {stroke:var(--tile)}
+[data-duo-theme=rush] .dab-dot {fill:var(--tile)}
+[data-duo-theme] .mancala-grain {fill:var(--tile);stroke:var(--shade);rx:var(--round)}

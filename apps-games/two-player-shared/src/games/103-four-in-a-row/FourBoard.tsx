@@ -2,6 +2,7 @@ import type { FourView } from "@web-games/two-player-core/games/103-four-in-a-ro
 import type { Coord } from "@web-games/two-player-core/kits/grid";
 import { cellAt } from "@web-games/two-player-core/kits/grid";
 import { useMemo } from "preact/hooks";
+import { sprite } from "../../themes/sprites";
 import { cellCentre, type FourLayout, ghostCentre } from "./layout";
 
 const circlePath = (cx: number, cy: number, r: number): string =>
@@ -40,6 +41,9 @@ export interface FourBoardProps {
 
 /** A disc: coral with a dot for Red, blue with a ring for Blue, so shape differs as well as colour. */
 function Disc({ seat, r }: { seat: "p1" | "p2"; r: number }) {
+  const href = sprite("103-four-in-a-row", seat);
+  if (href)
+    return <image href={href} x={-r * 1.17} y={-r * 1.17} width={r * 2.34} height={r * 2.34} />;
   return (
     <>
       <circle class={`fiar-disc fiar-disc--${seat}`} r={r} />

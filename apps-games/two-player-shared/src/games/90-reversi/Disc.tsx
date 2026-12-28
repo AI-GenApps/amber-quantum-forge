@@ -1,4 +1,5 @@
 import type { Seat } from "@web-games/two-player-core";
+import { sprite } from "../../themes/sprites";
 
 /** Face colours of the two seats; the rim is the same hue, darker. */
 const DISC_FACE: Readonly<Record<Seat, { face: string; rim: string; mark: string }>> = {
@@ -14,6 +15,13 @@ export interface DiscProps {
 
 /** One face of a disc in a 100 by 100 cell box: a rimmed coin, with a dot (Red) or a ring (Blue). */
 export function DiscFace({ seat, placed = false }: DiscProps) {
+  const href = sprite("90-reversi", seat);
+  if (href)
+    return (
+      <g class={`rev-face rev-face--${seat}${placed ? " rev-placed" : ""}`} data-owner={seat}>
+        <image href={href} width={100} height={100} />
+      </g>
+    );
   const paint = DISC_FACE[seat];
   return (
     <g class={`rev-face rev-face--${seat}${placed ? " rev-placed" : ""}`} data-owner={seat}>

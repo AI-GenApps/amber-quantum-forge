@@ -24,7 +24,7 @@ id,slug,family,bot,renderer,orientation,private,multiplayer,art,hardcodedPaint,t
 30,knife-toss,RT,true,seat,opposed,false,local,dom+svg,15,5,06-01,unassigned,ready+active+pause+result
 31,tug-of-war,RT,true,seat,opposed,false,local,dom+svg+font,22,10,06-02,unassigned,ready+active+pause+result
 33,tic-tac-toe,GT,true,seat,opposed,false,pair+room,dom+svg,7,2,01-01,unassigned,ready+active+pause+result
-34,palm-slap,RT,true,seat,opposed,false,pair+room,dom+svg+font,20,7,01-01,unassigned,ready+active+pause+result
+34,palm-slap,RT,true,seat,opposed,false,pair+room,dom+svg+font,21,7,01-01,unassigned,ready+active+pause+result
 35,pair-flip,CD,true,seat,opposed,false,room,dom+svg,20,9,04-01,unassigned,ready+active+pause+result
 36,pool-8,AS,true,seat,opposed,false,local,dom+svg,29,1,07-02,unassigned,ready+active+pause+result
 37,rock-paper-scissors,RT,true,seat,opposed,false,local,dom+svg+font,0,24,06-02,unassigned,ready+active+pause+result

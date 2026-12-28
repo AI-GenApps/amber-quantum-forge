@@ -37,6 +37,6 @@ Epic 40 shipped the public turn games. Shared rooms now include 24 games. Keep t
 - [05 · Build the skill, validator and coverage report early](05.md) · in progress
 - [06 · Redesign the entire shared experience](06.md) · in progress
 - [07 · Pilot seven games across five themes](07.md) · in progress
-- [08 · Complete the catalog in reviewable batches](08.md) · pending
+- [08 · Complete the catalog in reviewable batches](08.md) · in progress
 - [09 · Testing and production gates](09.md) · in progress
 - [10 · Deployment and rollback](10.md) · in progress

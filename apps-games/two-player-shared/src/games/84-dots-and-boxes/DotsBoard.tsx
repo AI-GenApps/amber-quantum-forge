@@ -1,5 +1,6 @@
 import type { Point, Seat } from "@web-games/two-player-core";
 import type { DotsView } from "@web-games/two-player-core/games/84-dots-and-boxes";
+import { sprite } from "../../themes/sprites";
 import {
   BOX_COUNT,
   BOXES,
@@ -19,6 +20,17 @@ const SEAT_COLOUR: Readonly<Record<Seat, { line: string; tint: string; edge: str
 
 /** The owner's mark in a completed box: a cross for Red, a ring for Blue, so it reads without colour. */
 function BoxGlyph({ seat, cx, cy, size }: { seat: Seat; cx: number; cy: number; size: number }) {
+  const href = sprite("84-dots-and-boxes", seat);
+  if (href)
+    return (
+      <image
+        href={href}
+        x={cx - size * 0.35}
+        y={cy - size * 0.35}
+        width={size * 0.7}
+        height={size * 0.7}
+      />
+    );
   const colour = SEAT_COLOUR[seat].line;
   const r = size * 0.22;
   if (seat === "p1") {

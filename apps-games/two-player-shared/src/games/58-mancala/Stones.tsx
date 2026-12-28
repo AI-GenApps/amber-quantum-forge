@@ -1,3 +1,5 @@
+import { sprite } from "../../themes/sprites";
+
 /** Pebbles are drawn in code: cream discs with a dark rim and a pale highlight. */
 const TONES = ["#fff3d6", "#f6e2b8", "#ecd7a8"] as const;
 const GOLDEN = 2.399963;
@@ -24,6 +26,15 @@ export function Stones({ count, cx, cy, radius }: StonesProps) {
   const pebbles = [];
   for (let i = 0; i < shown; i += 1) {
     const { x, y, r } = pebbleAt(i, radius);
+    const href = sprite("58-mancala", i % 2 ? "p1" : "p2");
+    if (href) {
+      pebbles.push(
+        <g key={i} class="mancala-pebble" transform={`translate(${cx + x} ${cy + y})`}>
+          <image href={href} x={-r * 1.2} y={-r * 1.2} width={r * 2.4} height={r * 2.4} />
+        </g>,
+      );
+      continue;
+    }
     pebbles.push(
       <g key={i} class="mancala-pebble" transform={`translate(${cx + x} ${cy + y})`}>
         <circle r={r} fill={TONES[i % TONES.length]} stroke="#3b2f1c" stroke-width="1" />
