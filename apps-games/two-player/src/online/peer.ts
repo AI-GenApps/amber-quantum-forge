@@ -11,8 +11,8 @@ import {
 import type { Failure } from "@repo/duo-protocol/metrics";
 import { RoomError, request, root } from "./client";
 import { Diagnostics, developerMode } from "./diagnostics";
-
 import type { Metrics } from "./metrics";
+import { completes } from "./negotiation";
 
 export interface Listener {
   open(): void;
@@ -35,6 +35,8 @@ export class Peer {
   private queue = Promise.resolve();
   private servers?: RTCIceServer[];
   private ready = false;
+  private offerWait = 0;
+  private offeredAt = -Infinity;
   private messages = 0;
   private windowStart = 0;
   constructor(
@@ -196,19 +198,41 @@ export class Peer {
     );
     return pc;
   }
+  private async negotiate(pc: RTCPeerConnection, operation: Promise<void>) {
+    const completed = await completes(operation);
+    if (this.stopped || this.pc !== pc) return false;
+    if (!completed) {
+      this.reset();
+      this.restart();
+    }
+    return completed;
+  }
   private async handle(msg: Signal) {
     if (this.stopped) return;
     const host = this.session.seat === "p1";
     if (msg.type === "paired" || msg.type === "restart") {
       if (msg.type === "paired" && this.ready) return;
+      if (
+        host &&
+        !this.ready &&
+        this.pc?.signalingState === "have-local-offer" &&
+        performance.now() - this.offeredAt < 2000
+      )
+        return;
       this.diagnostics?.paired();
       this.events.pairing();
       if (!host) {
-        if (this.epoch) this.signal({ type: "restart" });
+        clearTimeout(this.offerWait);
+        const epoch = this.epoch;
+        this.offerWait = window.setTimeout(() => {
+          if (!this.stopped && !this.ready && this.epoch === epoch)
+            this.signal({ type: "restart" });
+        }, 3500);
         return;
       }
       const pc = await this.build(this.epoch + 1);
-      await pc.setLocalDescription(await pc.createOffer());
+      if (!(await this.negotiate(pc, pc.setLocalDescription()))) return;
+      this.offeredAt = performance.now();
       this.signal({ type: "offer", epoch: this.epoch, sdp: pc.localDescription?.sdp ?? "" });
       return;
     }
@@ -216,21 +240,29 @@ export class Peer {
     if (msg.type === "offer" && !host && msg.epoch > this.epoch) {
       if (this.ready) this.events.interrupted();
       const pc = await this.build(msg.epoch);
-      await pc.setRemoteDescription({ type: "offer", sdp: msg.sdp });
-      await pc.setLocalDescription(await pc.createAnswer());
+      if (!(await this.negotiate(pc, pc.setRemoteDescription({ type: "offer", sdp: msg.sdp }))))
+        return;
+      if (!(await this.negotiate(pc, pc.setLocalDescription()))) return;
       this.signal({ type: "answer", epoch: this.epoch, sdp: pc.localDescription?.sdp ?? "" });
     } else if (this.pc && msg.epoch === this.epoch) {
       if (msg.type === "answer" && host && this.pc.signalingState === "have-local-offer")
-        await this.pc.setRemoteDescription({ type: "answer", sdp: msg.sdp });
+        if (
+          !(await this.negotiate(
+            this.pc,
+            this.pc.setRemoteDescription({ type: "answer", sdp: msg.sdp }),
+          ))
+        )
+          return;
       if (msg.type === "candidate") this.pending.push(msg);
     }
     if (this.pc?.remoteDescription)
-      for (const candidate of this.pending.splice(0)) await this.pc.addIceCandidate(candidate);
+      for (const candidate of this.pending.splice(0))
+        if (!(await this.negotiate(this.pc, this.pc.addIceCandidate(candidate)))) return;
   }
   restart() {
     if (this.stopped) return;
     this.events.interrupted();
-    this.reset();
+    this.ready = false;
     if (this.socket?.readyState !== WebSocket.OPEN) {
       this.retries = 0;
       clearTimeout(this.retry);
@@ -241,7 +273,10 @@ export class Peer {
       this.queue = this.queue
         .then(() => this.handle({ type: "restart" }))
         .catch(() => this.events.fail("Reconnect failed."));
-    else this.signal({ type: "restart" });
+    else {
+      this.reset();
+      this.signal({ type: "restart" });
+    }
   }
   private reset() {
     this.ready = false;
@@ -251,6 +286,7 @@ export class Peer {
   close() {
     if (this.stopped) return;
     this.stopped = true;
+    clearTimeout(this.offerWait);
     clearTimeout(this.retry);
     this.reset();
     this.socket?.close();

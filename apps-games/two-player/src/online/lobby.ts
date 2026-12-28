@@ -98,10 +98,10 @@ export class Lobby {
     this.cancelStart();
     this.pause(false);
     if (this.status === "error") return;
+    this.retryAt = Date.now() + 8000;
     if (this.status === "pairing") return;
     this.status = "pairing";
     this.deadline = Date.now() + 30000;
-    this.retryAt = Date.now() + 8000;
     this.change();
   }
   fail(reason: string, category: Failure = "network") {
@@ -133,7 +133,8 @@ export class Lobby {
     }
     if (
       this.status === "pairing" &&
-      (this.host ? this.room.friend || this.restored : !this.room.friend) &&
+      this.host &&
+      this.peer instanceof Peer &&
       Date.now() >= this.retryAt &&
       Date.now() < this.deadline
     ) {

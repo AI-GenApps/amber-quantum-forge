@@ -4,6 +4,12 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
   page,
   browser,
 }) => {
+  let offers = 0;
+  page.on("websocket", (socket) =>
+    socket.on("framesent", (e) => {
+      if (typeof e.payload === "string" && JSON.parse(e.payload).type === "offer") offers++;
+    }),
+  );
   const guest = await browser.newPage({ viewport: { width: 360, height: 740 } });
   for (const p of [page, guest]) {
     await p.goto("/");
@@ -51,18 +57,37 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
       send.call(this, data);
     };
   });
+  offers = 0;
   await guest.reload();
   for (const p of [page, guest]) {
     await expect(p.getByText("Resume", { exact: true })).toBeVisible({ timeout: 18000 });
     await p.getByText("Resume", { exact: true }).click();
   }
   await expect(guest.getByText("Your turn")).toBeVisible();
+  expect(offers).toBe(1);
+  await page.evaluate(() => {
+    const native = RTCPeerConnection.prototype.setLocalDescription;
+    RTCPeerConnection.prototype.setLocalDescription = () => {
+      RTCPeerConnection.prototype.setLocalDescription = native;
+      return new Promise<void>(() => undefined);
+    };
+  });
+  offers = 0;
+  await guest.reload();
+  for (const p of [page, guest]) {
+    await expect(p.getByText("Resume", { exact: true })).toBeVisible({ timeout: 18000 });
+    await p.getByText("Resume", { exact: true }).click();
+  }
+  await expect(guest.getByText("Your turn")).toBeVisible();
+  expect(offers).toBe(1);
+  offers = 0;
   await page.reload();
   for (const p of [page, guest]) {
     await expect(p.getByText("Resume", { exact: true })).toBeVisible({ timeout: 18000 });
     await p.getByText("Resume", { exact: true }).click();
   }
   await expect(guest.getByText("Your turn")).toBeVisible();
+  expect(offers).toBe(1);
   await guest.getByTestId("board-p2-tap-1-0").dispatchEvent("click");
   await expect(page.getByText("Your turn")).toBeVisible();
   await page.getByText("Pause", { exact: true }).click();
