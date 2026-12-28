@@ -47,11 +47,6 @@
 97-animal-quiz
 100-power-kick-golf
 105-cash-grab
-107-star-catcher
-108-mini-soccer
 109-beat-match
 110-fruit-slash
-111-beach-ball
-112-hoops-duel
-113-blade-toss
 115-ice-waddle
