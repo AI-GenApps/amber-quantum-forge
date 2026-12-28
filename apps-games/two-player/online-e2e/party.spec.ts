@@ -90,6 +90,10 @@ for (const size of [5, 2, 3, 4]) {
         await expect(host.getByText("Game paused")).toBeVisible();
         await start(pages, "Resume");
         await expect(guest.locator(".party-grid")).toHaveAttribute("data-move", "1");
+        await host.reload();
+        await expect(guest.getByText("Game paused")).toBeVisible();
+        await start(pages, "Resume");
+        await expect(guest.locator(".party-grid")).toHaveAttribute("data-move", "1");
       }
       for (let i = size === 5 ? 1 : 0; i < 2000; i++) {
         const player = pages[i % size]!;

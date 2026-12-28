@@ -6,7 +6,7 @@ export abstract class Race {
   roster?: Roster;
   board: Board | undefined;
   protected links = new Map<string, Link>();
-  private rng = makeGameRng(newMatchSeed());
+  protected rng = makeGameRng(newMatchSeed());
   private seq = 0;
   protected future: Frame | null = null;
   abstract readonly host: boolean;

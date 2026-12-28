@@ -31,7 +31,7 @@ export function saveProfile(value: Profile) {
 }
 export function rememberGuest(value: Session | null) {
   try {
-    if (value?.seat === "p2") sessionStorage.setItem(resumeKey, JSON.stringify(value));
+    if (value) sessionStorage.setItem(resumeKey, JSON.stringify(value));
     else sessionStorage.removeItem(resumeKey);
   } catch {
     console.warn("Room recovery unavailable");
@@ -40,8 +40,7 @@ export function rememberGuest(value: Session | null) {
 export function restoreGuest() {
   try {
     const saved = session.safeParse(JSON.parse(sessionStorage.getItem(resumeKey) ?? "null"));
-    if (saved.success && saved.data.seat === "p2" && saved.data.expires > Date.now())
-      return saved.data;
+    if (saved.success && saved.data.expires > Date.now()) return saved.data;
   } catch {
     console.warn("Room recovery unavailable");
   }
@@ -68,4 +67,16 @@ export class Room {
     this.me = value;
     send({ type: "profile", generation, profile: value });
   }
+}
+
+import type { Lobby } from "./lobby";
+import type { SavedMatch } from "./match";
+export function saveLobby(l: Lobby, restored: SavedMatch | undefined) {
+  return {
+    game: l.game,
+    generation: l.generation,
+    standings: l.room.standings,
+    epoch: "epoch" in l.peer && typeof l.peer.epoch === "number" ? l.peer.epoch : 0,
+    match: l.paused || l.status === "playing" ? (l.match?.save() ?? restored) : undefined,
+  };
 }

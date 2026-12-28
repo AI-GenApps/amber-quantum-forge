@@ -2,13 +2,15 @@ import { type Frame, type Game, type Session, version } from "@repo/duo-protocol
 import type { Failure } from "@repo/duo-protocol/metrics";
 import { enabled } from "./flags";
 import { handshake } from "./handshake";
-import { Match } from "./match";
+import { Match, type SavedMatch } from "./match";
 import type { Metrics } from "./metrics";
 import { type Listener, Peer } from "./peer";
-import { Room } from "./room";
+import { Room, type saveLobby } from "./room";
 import { Timing } from "./timing";
 export type Transport = Pick<Peer, "send" | "close" | "listen" | "restart" | "diagnostics">;
+export type Recovery = ReturnType<typeof saveLobby>;
 export class Lobby {
+  restored: SavedMatch | undefined;
   readonly room = new Room();
   peer: Transport;
   match: Match | null = null;
@@ -57,8 +59,15 @@ export class Lobby {
     readonly change: () => void,
     readonly metrics?: Metrics,
     transport?: (listener: Listener) => Transport,
+    saved?: Recovery,
   ) {
-    this.game = session.game;
+    this.game = saved ? saved.game : session.game;
+    if (saved && this.host) {
+      this.generation = saved.generation;
+      this.room.standings = saved.standings;
+      this.restored = saved.match;
+      this.paused = !!saved.match;
+    }
     const listener: Listener = {
       open: () =>
         this.peer.send({
@@ -77,8 +86,10 @@ export class Lobby {
       fail: (reason, category) => this.fail(reason, category),
     };
     this.listener = listener;
-    this.peer = transport ? transport(listener) : new Peer(session, listener, undefined, metrics);
-    if (transport || !this.host) this.pairing();
+    this.peer = transport
+      ? transport(listener)
+      : new Peer(session, listener, undefined, metrics, saved?.epoch);
+    if (transport || !this.host || saved?.epoch) this.pairing();
     void this.peer.listen();
   }
   private retryAt = 0;
@@ -122,8 +133,7 @@ export class Lobby {
     }
     if (
       this.status === "pairing" &&
-      this.host &&
-      this.room.friend &&
+      (this.host ? this.room.friend || this.restored : !this.room.friend) &&
       Date.now() >= this.retryAt &&
       Date.now() < this.deadline
     ) {
@@ -201,6 +211,7 @@ export class Lobby {
     this.game = game;
     this.result = "";
     this.match = null;
+    this.restored = undefined;
     this.mine = this.theirs = false;
     if (this.host) this.peer.send({ type: "select", game, generation: this.generation });
     this.change();
@@ -270,7 +281,9 @@ export class Lobby {
             }
             this.change();
           },
+          this.restored,
         );
+      this.restored = undefined;
       this.match.offset = this.host ? 0 : this.timing.best.offset;
       this.match.start();
     }

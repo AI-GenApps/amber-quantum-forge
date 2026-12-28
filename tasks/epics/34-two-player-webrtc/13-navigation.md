@@ -10,3 +10,5 @@ Phase 13 follows Release B. The private-game authority and catalog expansion rel
 Never put credentials, search text, player information, hidden hands or saved state into history. Support the original origin and offline builds. Publish verified milestones via main.
 
 Local production build measured 86,722 compressed JavaScript bytes on a cold Chess match. Seven browser checks and 59 shell tests passed, including a paused Chess reload after e2–e4. Saves expire after 24 hours and require the same tab. Bot decision caches reset on restore. Game and bot random generator states persist.
+
+13.04 locally verified host and guest reloads in Quick pair and shared rooms, with a deliberately dropped offer, a played position, five independent browsers, rematch and standings. Unexpected host disconnect reserves the seat for 30 seconds. Explicit leave still ends the room. Recovery uses same-tab session storage on pagehide, so a process kill without that event can lose the host checkpoint. Hosted verification follows deployment.

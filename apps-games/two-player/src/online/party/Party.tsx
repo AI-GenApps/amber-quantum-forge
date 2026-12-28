@@ -19,7 +19,12 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
   const { router } = useServices();
   const [, redraw] = useReducer((n) => n + 1, 0);
   const [s] = useState(
-    () => new Session(!restoring && invite === undefined, () => redraw(null), snakes),
+    () =>
+      new Session(
+        restoring ? !!saved()?.startsWith("host:") : invite === undefined,
+        () => redraw(null),
+        snakes,
+      ),
   );
   const [copied, setCopied] = useState(false);
   const [qr, setQR] = useState("");
@@ -35,9 +40,12 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
     router.reset("home");
   };
   useEffect(() => {
-    if (restoring) void s.begin(saved() ?? "", true);
-    if (owner) owner.back = leave;
+    if (restoring) void s.begin(saved()?.replace(/^host:/, "") ?? "", true);
+    const save = () => s.save();
+    window.addEventListener("pagehide", save);
+    if (owner) owner.back = () => s.back(leave);
     return () => {
+      window.removeEventListener("pagehide", save);
       if (owner) owner.back = null;
     };
   }, [s]);

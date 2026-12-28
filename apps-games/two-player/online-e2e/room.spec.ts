@@ -57,6 +57,12 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
     await p.getByText("Resume", { exact: true }).click();
   }
   await expect(guest.getByText("Your turn")).toBeVisible();
+  await page.reload();
+  for (const p of [page, guest]) {
+    await expect(p.getByText("Resume", { exact: true })).toBeVisible({ timeout: 18000 });
+    await p.getByText("Resume", { exact: true }).click();
+  }
+  await expect(guest.getByText("Your turn")).toBeVisible();
   await guest.getByTestId("board-p2-tap-1-0").dispatchEvent("click");
   await expect(page.getByText("Your turn")).toBeVisible();
   await page.getByText("Pause", { exact: true }).click();

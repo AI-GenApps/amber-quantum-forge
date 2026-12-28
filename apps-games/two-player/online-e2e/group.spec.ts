@@ -40,6 +40,9 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   await guest.reload();
   for (const p of [host, guest]) await button(p, "Resume").click({ timeout: 18000 });
   await expect(guest.getByText("Your turn")).toBeVisible();
+  await host.reload();
+  for (const p of [host, guest]) await button(p, "Resume").click({ timeout: 18000 });
+  await expect(guest.getByText("Your turn")).toBeVisible();
   await button(host, "Pause").click();
   await button(host, "Leave match").click();
   await tile(host, "snakes-ladders").click();

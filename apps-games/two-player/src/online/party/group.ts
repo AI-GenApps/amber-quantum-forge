@@ -1,12 +1,27 @@
 import { type Choice, manifest, type Roster, type Summary } from "@repo/duo-protocol/party";
 import { Lobby } from "../lobby";
-import { loadProfile } from "../room";
+import { loadProfile, saveLobby } from "../room";
 import type { Link } from "./link";
 import type { Session } from "./session";
 
 export class Group {
   summary: Summary = { cards: [], recent: [] };
   pair: Lobby | undefined;
+  save() {
+    return {
+      previous: Array.from(this.previous),
+      summary: this.summary,
+      pair: this.pair ? saveLobby(this.pair, this.pair.restored) : undefined,
+      recorded: this.recorded,
+    };
+  }
+  private restored: ReturnType<typeof saveLobby> | undefined;
+  restore(data: ReturnType<Group["save"]>) {
+    this.previous = new Map(data.previous);
+    this.summary = data.summary;
+    this.restored = data.pair;
+    this.recorded = data.recorded;
+  }
   private previous = new Map<number, string>();
   private links = new Map<string, Link>();
   private selected: Choice | null = null;
@@ -140,7 +155,9 @@ export class Group {
       },
       s.metrics,
       (listener) => link.channels.transport(listener, r.revision),
+      this.restored?.game === game ? this.restored : undefined,
     );
+    this.restored = undefined;
   }
   stop() {
     this.pair?.match?.stop();

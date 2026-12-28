@@ -27,7 +27,7 @@ export class Peer {
   private pc?: RTCPeerConnection;
   private reliable?: RTCDataChannel;
   private motion?: RTCDataChannel;
-  private epoch = 0;
+
   private pending: RTCIceCandidateInit[] = [];
   private stopped = false;
   private retries = 0;
@@ -42,6 +42,7 @@ export class Peer {
     private events: Listener,
     private client: RoomClient = request,
     private metrics?: Metrics,
+    public epoch = 0,
   ) {}
   private api(action: string) {
     return this.client("/" + this.session.room + "/" + action, {}, this.session.secret);

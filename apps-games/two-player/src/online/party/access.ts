@@ -23,7 +23,7 @@ export async function ice(room: string, secret: string) {
 }
 
 export async function provision(host: boolean, invite?: string, resume = false) {
-  if (host) {
+  if (host && !resume) {
     const res = await fetch(root, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

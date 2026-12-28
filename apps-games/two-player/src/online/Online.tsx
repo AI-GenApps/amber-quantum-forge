@@ -7,14 +7,14 @@ import { useAddress } from "./address";
 import { Board } from "./Board";
 import { connect, RoomError } from "./client";
 import { enabled } from "./flags";
-import { Lobby } from "./lobby";
+import { Lobby, type Recovery } from "./lobby";
 import { Mode } from "./Mode";
 import { observe } from "./metrics";
 import { Editor } from "./Options";
 import { Owner } from "./Owner";
 import { RoomControls } from "./RoomControls";
 import { Roster } from "./Roster";
-import { rememberGuest, restoreGuest } from "./room";
+import { rememberGuest, restoreGuest, saveLobby } from "./room";
 import "./online.css";
 export function Online(props: Routes["online"]) {
   const { router, games } = useServices();
@@ -29,8 +29,8 @@ export function Online(props: Routes["online"]) {
   const [link, setLink] = useState("");
   const [copied, setCopied] = useState(false);
   const active = useRef(true);
-  const host = "slug" in props;
-  const slug = host && props.slug && enabled(props.slug) ? props.slug : null;
+  const host = "slug" in props || ("resume" in props && restoreGuest()?.seat === "p1");
+  const slug = "slug" in props && props.slug && enabled(props.slug) ? props.slug : null;
   const track = () => observe(host, slug ?? "unknown", "resume" in props);
   const stats = useRef<ReturnType<typeof observe>>(undefined);
   const leave = () => {
@@ -40,6 +40,12 @@ export function Online(props: Routes["online"]) {
       !window.confirm("Close the room for both players? Room scores will be cleared.")
     )
       return;
+    if (owner.current?.host)
+      try {
+        sessionStorage.removeItem("host." + owner.current.session.room);
+      } catch {
+        console.warn("Storage unavailable");
+      }
     rememberGuest(null);
     owner.close();
     router.reset("home");
@@ -57,19 +63,25 @@ export function Online(props: Routes["online"]) {
     try {
       if (typeof RTCPeerConnection === "undefined")
         throw new RoomError("Try opening the game in a different browser.", "unsupported");
-      if (host && props.slug && !slug) throw new RoomError("This game is unavailable.");
+      if ("slug" in props && props.slug && !slug) throw new RoomError("This game is unavailable.");
       const session =
         "resume" in props
           ? restoreGuest()
           : await connect(slug, "invite" in props ? props.invite : undefined);
       if (!session) throw new RoomError("This room has ended. Ask for a new code.", "expired");
       metrics?.admitted(session.game);
+      const saved: Recovery | undefined =
+        "resume" in props && host
+          ? JSON.parse(sessionStorage.getItem("host." + session.room) ?? "null")
+          : undefined;
       const next = new Lobby(
         session,
         () => {
           if (active.current) update(null);
         },
         metrics,
+        undefined,
+        saved,
       );
       if (!active.current) {
         next.close();
@@ -104,7 +116,23 @@ export function Online(props: Routes["online"]) {
     };
     if ("resume" in props) void begin();
     const exit = (e: PageTransitionEvent) => {
-      if (!e.persisted) stats.current?.end();
+      if (!e.persisted) {
+        stats.current?.end();
+        const l = owner.current;
+        if (l?.host && l.status !== "error")
+          try {
+            sessionStorage.setItem(
+              "host." + l.session.room,
+              JSON.stringify(saveLobby(l, l.restored)),
+            );
+            rememberGuest({
+              ...l.session,
+              expires: l.room.friend ? Date.now() + 30000 : l.session.expires,
+            });
+          } catch {
+            rememberGuest(null);
+          }
+      }
     };
     window.addEventListener("pagehide", exit);
     return () => {

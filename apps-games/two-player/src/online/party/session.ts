@@ -7,6 +7,7 @@ import {
   root,
   support,
 } from "@repo/duo-protocol/party";
+import { createRngFromState } from "@web-games/kit";
 import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { observe } from "../metrics";
 import { ice, provision, saved, storageKey } from "./access";
@@ -39,6 +40,29 @@ export class Session extends Race {
     super();
     this.refresh = refresh;
   }
+  private get key() {
+    return (this.host ? "host:" : "") + this.room + "." + this.secret;
+  }
+  private snapshot() {
+    return {
+      link: this.link,
+      board: this.board,
+      generation: this.generation,
+      rng: this.rng.state(),
+      group: this.group.save(),
+    };
+  }
+  save() {
+    if (!this.host || this.stopped || !this.roster) return;
+    try {
+      sessionStorage.setItem(
+        storageKey + ".state",
+        JSON.stringify({ room: this.room, ...this.snapshot() }),
+      );
+    } catch {
+      this.forget();
+    }
+  }
   private share(invite: string) {
     this.link = location.origin + "/#party=" + this.room + "." + invite;
   }
@@ -51,6 +75,17 @@ export class Session extends Race {
       const data = await provision(this.host, invite, resume);
       this.room = data.room;
       this.secret = data.secret;
+      if (resume && this.host) {
+        const d: ReturnType<Session["snapshot"]> & { room: string } = JSON.parse(
+          sessionStorage.getItem(storageKey + ".state") ?? "null",
+        );
+        if (d.room !== this.room) throw Error("Expired");
+        this.link = d.link;
+        this.board = d.board;
+        this.generation = d.generation;
+        this.rng = createRngFromState(d.rng);
+        this.group.restore(d.group);
+      }
       if (this.host && data.invite) this.share(data.invite);
       this.connect(this.host ? undefined : data.invite);
     } catch {
@@ -91,7 +126,7 @@ export class Session extends Race {
       if (e.code === 4001) return this.fail("Host left. Start a new room.");
       if (e.code === 4002) return this.fail("Room full.");
       if (e.code === 4004) return this.fail("Game already started.");
-      if (this.host || !this.roster || e.code === 4003)
+      if (!this.roster || e.code === 4003)
         return this.fail("Room unavailable. Ask for a new code.");
       this.group.pair?.listener.interrupted();
       this.retrying = true;
@@ -118,12 +153,10 @@ export class Session extends Race {
     this.reconnectUntil = 0;
     const me = this.me;
     if (!me) return this.fail("Your seat is unavailable.");
-    if (!this.host) {
-      try {
-        sessionStorage.setItem(storageKey, this.room + "." + this.secret);
-      } catch {
-        this.canResume = false;
-      }
+    try {
+      sessionStorage.setItem(storageKey, this.key);
+    } catch {
+      this.canResume = false;
     }
     const peers = r.members.filter(
       (m) => m.online && m.id !== r.you && (this.host || m.seat === 1),
@@ -229,15 +262,21 @@ export class Session extends Race {
     this.clear();
     this.ws?.close();
   }
+  back(leave: () => void) {
+    if (this.group.pair?.status === "playing") this.group.pair.pause();
+    else if (this.roster?.phase === "playing") this.act("pause");
+    else leave();
+  }
   leave() {
     this.act("leave");
     this.forget();
     this.close();
   }
   private forget() {
-    if (!this.host && saved() === this.room + "." + this.secret) {
+    if (saved() === this.key) {
       try {
         sessionStorage.removeItem(storageKey);
+        sessionStorage.removeItem(storageKey + ".state");
       } catch {
         this.canResume = false;
       }

@@ -36,7 +36,12 @@ const modules: Record<Game, GameModule> = {
   "air-hockey": hockey,
 };
 type Input = Extract<Frame, { type: "input" }>;
+export type SavedMatch = NonNullable<ReturnType<Match["save"]>>;
 export class Match {
+  private seed = newMatchSeed();
+  save() {
+    if (this.runner) return { seed: this.seed, checkpoint: this.runner.checkpoint() };
+  }
   readonly game: GameModule;
   private runner?: MatchRunner<unknown, unknown, unknown>;
   state: Snapshot | null = null;
@@ -68,16 +73,21 @@ export class Match {
     public generation: number,
     private send: Send,
     private change: () => void,
+    saved?: SavedMatch,
   ) {
     this.game = modules[slug];
     if (seat === "p1") {
+      this.seed = saved?.seed ?? this.seed;
       this.runner = createMatchRunner({
         core: this.game.core,
         mode: "friend",
-        seed: newMatchSeed(),
+        seed: this.seed,
         makeRng: makeGameRng,
       });
-      this.runner.begin();
+      if (saved) {
+        this.runner.restore(saved.checkpoint);
+        this.runner.resume();
+      } else this.runner.begin();
     }
   }
   suspend() {

@@ -105,6 +105,7 @@ export class Party extends DurableObject<Env> {
         if (!m.until || this.peer(m.id)) return ws.close(4003);
         m.until = 0;
         m.epoch++;
+        if (m.seat === 1) for (const guest of s.members.slice(1)) guest.epoch++;
         meta.id = m.id;
       } else {
         if (!s.inviteUntil || invite !== s.invite) return ws.close(4003);
@@ -267,7 +268,6 @@ export class Party extends DurableObject<Env> {
       return this.save(s);
     }
     if (m.until || this.peer(id)) return;
-    if (m.seat === 1) return this.end();
     m.until = Date.now() + 30000;
     reset(s, s.phase === "playing" || s.phase === "paused" ? "paused" : "lobby");
     await this.save(s);
