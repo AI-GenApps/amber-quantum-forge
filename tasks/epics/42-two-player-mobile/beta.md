@@ -32,7 +32,7 @@ Run the following inside the mobile workspace against an approved live environme
 
 ```bash
 bun run build:staging
-node scripts/crossplay.mjs https://duo-pilot-staging.apis.workers.dev
+DUO_FORCE_RELAY=1 DUO_SEATS=5 node scripts/crossplay.mjs https://duo-pilot-staging.apis.workers.dev
 bun run build:production
 node scripts/crossplay.mjs https://w3games-two-player.apis.workers.dev
 ```

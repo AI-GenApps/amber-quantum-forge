@@ -27,6 +27,13 @@ try {
         path: resolve("dist/" + (url.pathname === "/" ? "index.html" : url.pathname.slice(1))),
       });
     });
+    await page.addInitScript(() => {
+      window.cameraRequests = 0;
+      navigator.mediaDevices.getUserMedia = async () => {
+        window.cameraRequests++;
+        throw new DOMException("Access denied", "NotAllowedError");
+      };
+    });
     await page.goto("https://thumbfoolery.localhost/");
     const button = (name) => page.getByRole("button", { name }).first().click();
     await page.getByText("103 games", { exact: false }).waitFor();
@@ -54,6 +61,20 @@ try {
     await button("Replay welcome");
     await button("Skip");
     await page.getByTestId("dock").waitFor();
+    assert.equal(await page.evaluate(() => window.cameraRequests), 0);
+    if (manifest.origin) {
+      await button(/One Phone/);
+      await button("Scan QR code");
+      await page.getByText(/Camera unavailable/).waitFor();
+      assert.equal(await page.evaluate(() => window.cameraRequests), 1);
+      const paste = page.getByLabel("Paste invitation link");
+      await paste.fill("https://wrong.example/join#join=invalid");
+      await button("Join room");
+      await page.getByText(/Paste a game invitation from this site/).waitFor();
+      await paste.fill(manifest.origin + "/join#join=" + "a".repeat(64) + "." + "b".repeat(64));
+      await button("Join room");
+      await page.getByRole("button", { name: "Join", exact: true }).waitFor();
+    }
     assert.deepEqual(errors, []);
     await page.close();
   }
@@ -65,3 +86,6 @@ try {
 } finally {
   await browser.close();
 }
+
+await import("./recovery.mjs");
+await import("./launch.mjs");
