@@ -45,13 +45,8 @@
 91-road-dodge
 93-stampede
 97-animal-quiz
-99-wobble-stack
 100-power-kick-golf
-101-brick-rally
-102-table-tennis
-104-bumper-arena
 105-cash-grab
-106-pinball-duel
 107-star-catcher
 108-mini-soccer
 109-beat-match
