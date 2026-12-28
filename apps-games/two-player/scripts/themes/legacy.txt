@@ -22,16 +22,11 @@
 47-gem-snatch
 49-rocket-barrage
 50-bow-rush
-52-beetle-ball
-53-crown-chase
-54-fish-dash
 56-quick-math
 57-timber-tap
 59-hammer-strike
 60-bag-toss
 61-block-hop
-62-rag-kick
-63-cracking-ice
 65-cab-dash
 66-flip-wrestle
 68-sling-puck
