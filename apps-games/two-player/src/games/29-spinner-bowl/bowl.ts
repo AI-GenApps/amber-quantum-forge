@@ -8,6 +8,8 @@ const STAGE = { x: -84, y: -96, width: 168, height: 192 } as const;
 export const STAGE_BOX = `${STAGE.x} ${STAGE.y} ${STAGE.width} ${STAGE.height}`;
 /** Pixels of drag for a full stick, as the rules say. */
 export const STICK_RADIUS = 36;
+/** Pixels kept under the drawing for the hint, so it never covers the near ring pad. */
+export const HINT_BAND = 36;
 /** Where the ring pads outside the bowl sit (centre, bowl units). */
 export const PAD_AT = 86;
 /** Steps a bump puff and a fall splash stay on screen. */

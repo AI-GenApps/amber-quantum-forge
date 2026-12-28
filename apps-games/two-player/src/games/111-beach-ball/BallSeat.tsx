@@ -1,15 +1,20 @@
 import type { GestureSink } from "@web-games/two-player-core";
-import type { BallAction, BallView } from "@web-games/two-player-core/games/111-beach-ball";
+import {
+  type BallAction,
+  type BallView,
+  POOL_W,
+} from "@web-games/two-player-core/games/111-beach-ball";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { sideName } from "../../shell/seats";
 import { Ball, Lagoon, Swimmer } from "./art";
 import "./beachBall.css";
 import {
   captionFor,
   frameFor,
   type PoolFrame,
-  pipsOf,
   SEAT_COLOUR,
   STICK_RADIUS,
   secondsLeft,
@@ -33,21 +38,9 @@ const useBumpFeel = ({ seat, view, feel }: Props, frame: PoolFrame, reported: bo
   }, [seat, view, feel, frame, reported]);
 };
 
-const Pips = ({ goals, colour, testId }: { goals: number; colour: string; testId: string }) => (
-  <span class="bb__pips" data-testid={testId} data-goals={goals}>
-    {pipsOf(goals).map((on, i) => (
-      <i
-        key={i}
-        class={on ? "bb__pip bb__pip--on" : "bb__pip"}
-        style={on ? { background: colour } : undefined}
-      />
-    ))}
-  </span>
-);
-
-/** One seat of Beach Ball: the whole pool upright, this seat's end at the bottom. */
+/** One seat of Otter Splash: the whole pool upright, this seat's end at the bottom. */
 export function BallSeat(props: Props) {
-  const { seat, view, phase, isBot, submit, size, feel, reducedMotion, scores } = props;
+  const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion, scores } = props;
   const rival = seat === "p1" ? "p2" : "p1";
   const frame = useMemo(() => frameFor(size), [size]);
   const [draw, setDraw] = useState<StickDraw | null>(null);
@@ -63,7 +56,7 @@ export function BallSeat(props: Props) {
   useBumpFeel(props, frame, seat === "p1");
 
   const motion = !reducedMotion;
-  const caption = captionFor(view, phase, isBot);
+  const caption = captionFor(view, phase, isBot, mode);
   const seconds = secondsLeft(view.clockLeft);
 
   return (
@@ -75,6 +68,7 @@ export function BallSeat(props: Props) {
       data-goals-mine={scores[seat]}
       data-goals-rival={scores[rival]}
       data-reduced={reducedMotion ? "true" : "false"}
+      style={{ "--duo-side": `${Math.floor((size.width - POOL_W * frame.scale) / 2)}px` }}
     >
       <svg
         class="bb__pool"
@@ -83,7 +77,7 @@ export function BallSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Lagoon seen by ${seat === "p1" ? "Red" : "Blue"}: you ${scores[seat]} goals, rival ${scores[rival]}, ${seconds} seconds left in the round`}
+        aria-label={`Lagoon seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${scores[seat]} goals, ${sideName(mode, rival)} ${scores[rival]}, ${seconds} seconds left in the round`}
       >
         <Lagoon
           frame={frame}
@@ -126,16 +120,18 @@ export function BallSeat(props: Props) {
           />
         </svg>
       ) : null}
-      <div class="bb__hud" aria-hidden="true">
-        <Pips goals={scores[seat]} colour={SEAT_COLOUR[seat]} testId={`bb-pips-mine-${seat}`} />
-        <p class="bb__clock" data-testid={`bb-clock-${seat}`}>
-          {seconds}s
-        </p>
-        <Pips goals={scores[rival]} colour={SEAT_COLOUR[rival]} testId={`bb-pips-rival-${seat}`} />
-      </div>
-      <p class={`bb__caption bb__caption--${caption.tone}`} data-testid={`bb-caption-${seat}`}>
+      <GameScore
+        class="duo-hud--side"
+        label="Time"
+        value={`${seconds}s`}
+        data-testid={`bb-clock-${seat}`}
+      />
+      <GameHint
+        class={`duo-hud--side duo-hud--right bb__caption--${caption.tone}`}
+        data-testid={`bb-caption-${seat}`}
+      >
         {caption.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

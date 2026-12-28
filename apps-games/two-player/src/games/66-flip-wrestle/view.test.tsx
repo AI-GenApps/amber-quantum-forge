@@ -13,7 +13,6 @@ import {
   hopLift,
   hopProgress,
   hopTumble,
-  pipsOf,
   recoveredBy,
   sinceLanding,
   tooTilted,
@@ -136,7 +135,6 @@ describe("Flip Wrestle view: maths", () => {
     expect(tooTilted(60)).toBe(true);
     expect(tooTilted(-61)).toBe(true);
     expect(tooTilted(59)).toBe(false);
-    expect(pipsOf(2)).toEqual([true, true, false]);
     expect([windStrength("none"), windStrength("light"), windStrength("strong")]).toEqual([
       0, 1, 2,
     ]);
@@ -158,9 +156,9 @@ describe("Flip Wrestle view: maths", () => {
       }) as FlipView;
     const rivalDown = (down: "fall" | "head" | "drop") =>
       view({ result: "p1", rival: { ...wrestler, down, free: false } });
-    expect(captionFor(rivalDown("fall"), "p1", "round-end", false).text).toBe("They tipped over");
+    expect(captionFor(rivalDown("fall"), "p1", "round-end", false).text).toBe("Blue tipped over");
     expect(captionFor(rivalDown("head"), "p1", "round-end", false).text).toBe(
-      "They landed on their head",
+      "Blue landed on their head",
     );
     expect(captionFor(rivalDown("drop"), "p1", "round-end", false)).toEqual({
       text: "Pushed off the mat",
@@ -168,9 +166,9 @@ describe("Flip Wrestle view: maths", () => {
     });
     const meDown = (down: "fall" | "head" | "drop") =>
       view({ result: "p2", me: { ...wrestler, down, free: false } });
-    expect(captionFor(meDown("fall"), "p1", "round-end", false).text).toBe("You tipped over");
+    expect(captionFor(meDown("fall"), "p1", "round-end", false).text).toBe("Red tipped over");
     expect(captionFor(meDown("head"), "p1", "round-end", false).text).toBe(
-      "You landed on your head",
+      "Red landed on their head",
     );
     expect(captionFor(meDown("drop"), "p1", "round-end", false).tone).toBe("warn");
     expect(captionFor(view({ result: "draw" }), "p1", "round-end", false).text).toBe(
@@ -206,7 +204,6 @@ describe("Flip Wrestle view: vs Friend", () => {
       expect(inSeat(seat, "mat")?.dataset.right).toBe("120.0");
       expect(inSeat(seat, "hop-ring")?.dataset.ready).toBe("true");
       expect(caption(seat)).toBe("Tap anywhere to hop");
-      expect(inSeat(seat, `fw-pips-mine-${seat}`)?.children).toHaveLength(3);
     }
     // the wind blows along the mat: each seat sees it in its own frame, so the arrows oppose
     const a = inSeat("p1", "fw-wind-p1");
@@ -271,8 +268,8 @@ describe("Flip Wrestle view: vs Friend", () => {
     expect(q("fw-p1")?.dataset.result).toBe("p1");
     expect(q("fw-p2")?.dataset.result).toBe("p1");
     expect(rounds).toBeGreaterThan(1);
-    expect(caption("p1")).toMatch(/^(They|Pushed)/);
-    expect(caption("p2")).toMatch(/^You/);
+    expect(caption("p1")).toMatch(/^Blue/);
+    expect(caption("p2")).toMatch(/^Blue/);
     expect(inSeat("p1", "fw-fig-rival-p1")?.dataset.down).not.toBe("");
   });
 });

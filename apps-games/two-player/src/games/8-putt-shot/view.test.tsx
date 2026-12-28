@@ -105,7 +105,9 @@ describe("Putt Shot view: vs Friend", () => {
     expect(rig.inSeat(first, "pull-ring")?.dataset.live).toBe("true");
     expect(rig.inSeat(waiting, "pull-ring")?.dataset.live).toBe("false");
     expect(rig.inSeat(first, `status-${first}`)?.textContent).toBe("Press the ball, pull back");
-    expect(rig.inSeat(waiting, `status-${waiting}`)?.textContent).toBe("Rival is aiming");
+    expect(rig.inSeat(waiting, `status-${waiting}`)?.textContent).toBe(
+      `${waiting === "p1" ? "Blue" : "Red"} is aiming`,
+    );
     // the rival's ball is drawn faint, your own at full strength
     expect(rig.inSeat(first, `ball-${waiting}`)?.getAttribute("opacity")).toBe("0.5");
     expect(rig.inSeat(first, `ball-${first}`)?.getAttribute("opacity")).toBe("1");
@@ -134,7 +136,9 @@ describe("Putt Shot view: vs Friend", () => {
     expect(rig.used(first)).toBe(1);
     expect(rig.stage()).toBe("flight");
     expect(rig.inSeat(rest, "trail")).not.toBeNull();
-    expect(rig.inSeat(rest, `status-${rest}`)?.textContent).toBe("Rival's shot");
+    expect(rig.inSeat(rest, `status-${rest}`)?.textContent).toBe(
+      `${rest === "p1" ? "Blue" : "Red"}'s shot`,
+    );
     // the ball leaves the tee and the shot ends; then it is the other seat's turn
     expect(await rig.until(() => rig.mover() === rest)).toBe(true);
     expect(rig.inSeat(first, `ball-${first}`)?.dataset.x).not.toBe(

@@ -7,6 +7,7 @@ import {
   flightProgress,
   metres,
   RUN_Y,
+  runLabel,
   runnerX,
   speedShare,
   VIEW_H,
@@ -251,5 +252,17 @@ describe("Flip Runner view: reduced motion", () => {
     app?.frames(30);
     await settle();
     expect(stars()).not.toEqual(before);
+  });
+});
+
+describe("Flip Runner hint names", () => {
+  const view = (result: "p1" | null, alive: boolean) =>
+    ({ you: "p1", result, alive, tick: 200 }) as Parameters<typeof runLabel>[0];
+
+  it("says Red and Blue between friends and You against the bot", () => {
+    expect(runLabel(view("p1", true), false, false, "friend")).toBe("Red outruns Blue");
+    expect(runLabel(view("p1", true), false, false, "bot")).toBe("You outrun them");
+    expect(runLabel(view(null, false), false, false, "friend")).toBe("Red is out");
+    expect(runLabel(view(null, false), false, false, "bot")).toBe("You are out");
   });
 });

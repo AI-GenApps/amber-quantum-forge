@@ -1,4 +1,4 @@
-import type { Point, Seat, Size } from "@web-games/two-player-core";
+import type { MatchMode, Point, Seat, Size } from "@web-games/two-player-core";
 import {
   type DownReason,
   type FlipView,
@@ -7,11 +7,10 @@ import {
   MAT_W,
   RECOVER_TICKS,
 } from "@web-games/two-player-core/games/66-flip-wrestle";
+import { sideName, sidePossessive } from "../../shell/seats";
 
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 export const SEAT_DARK = { p1: "#c9432f", p2: "#2f6fcf" } as const;
-/** Round wins that take the match. */
-const ROUNDS_TO_WIN = 3;
 /** The picture is the 120 unit mat plus this much on each side. */
 export const SIDE = 10;
 const VIEW_W = MAT_W + SIDE * 2;
@@ -72,10 +71,6 @@ export const drawnLean = (lean: number): number => Math.max(-100, Math.min(100, 
 /** True when a wrestler leans too far to hop cleanly. */
 export const tooTilted = (lean: number): boolean => Math.abs(lean) >= HEAD_LEAN;
 
-/** Round pips: one per round needed, filled for the rounds won. */
-export const pipsOf = (wins: number): readonly boolean[] =>
-  Array.from({ length: ROUNDS_TO_WIN }, (_, i) => i < wins);
-
 /** 0 none, 1 light, 2 strong. */
 export const windStrength = (level: FlipView["wind"]["level"]): 0 | 1 | 2 =>
   level === "strong" ? 2 : level === "light" ? 1 : 0;
@@ -85,24 +80,36 @@ export interface Caption {
   readonly tone: "plain" | "go" | "warn";
 }
 
-const WHY_RIVAL: Record<DownReason, string> = {
-  fall: "They tipped over",
-  head: "They landed on their head",
-  drop: "Pushed off the mat",
-};
-const WHY_ME: Record<DownReason, string> = {
-  fall: "You tipped over",
-  head: "You landed on your head",
-  drop: "You went off the mat",
+/** Why a wrestler went down, naming the side. */
+const why = (mode: MatchMode, seat: Seat, reason: DownReason): string => {
+  const name = sideName(mode, seat);
+  if (reason === "fall") return `${name} tipped over`;
+  if (reason === "drop") {
+    return name === "You" ? "You went off the mat" : `${name} went off the mat`;
+  }
+  return `${name} landed on ${sidePossessive(mode, seat) === "Your" ? "your" : "their"} head`;
 };
 
 /** The line under the mat for this seat. */
-export const captionFor = (view: FlipView, seat: Seat, phase: string, isBot: boolean): Caption => {
+export const captionFor = (
+  view: FlipView,
+  seat: Seat,
+  phase: string,
+  isBot: boolean,
+  mode: MatchMode = "friend",
+): Caption => {
+  const other: Seat = seat === "p1" ? "p2" : "p1";
   if (view.result !== null) {
     if (view.result === "draw") return { text: "Both fell: no point", tone: "plain" };
     return view.result === seat
-      ? { text: WHY_RIVAL[view.rival.down ?? "fall"], tone: "go" }
-      : { text: WHY_ME[view.me.down ?? "fall"], tone: "warn" };
+      ? {
+          text:
+            view.rival.down === "drop"
+              ? "Pushed off the mat"
+              : why(mode, other, view.rival.down ?? "fall"),
+          tone: "go",
+        }
+      : { text: why(mode, seat, view.me.down ?? "fall"), tone: "warn" };
   }
   if (phase !== "playing") return { text: "Get ready", tone: "plain" };
   if (isBot) return { text: "Bot hops here", tone: "plain" };

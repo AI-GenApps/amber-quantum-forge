@@ -38,6 +38,14 @@ import '../state/ludo_store_test_support.dart';
 Widget _wrap(Widget child) =>
     MaterialApp(theme: ThemeData(useMaterial3: true), home: child);
 
+/// Taps a lobby mode tile. The lobby scrolls when the viewport is too short
+/// for the tiles (this suite's default 800x600), so bring it into view first.
+Future<void> _tapTile(WidgetTester tester, String title) async {
+  await tester.ensureVisible(find.text(title));
+  await tester.pump();
+  await tester.tap(find.text(title));
+}
+
 /// Pumps past a continuously-animating widget (a live `FlameGame`, an
 /// indeterminate `CircularProgressIndicator`) without ever calling
 /// `pumpAndSettle`, which would hang on either — mirrors
@@ -326,12 +334,12 @@ void main() {
 
       // Tapping either disabled tile does nothing: no navigation, no
       // exception, no pending timers/animations left running.
-      await tester.tap(find.text('Online'));
+      await _tapTile(tester, 'Online');
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.byType(HomeLobbyScreen), findsOneWidget);
 
-      await tester.tap(find.text('Play with Friends'));
+      await _tapTile(tester, 'Play with Friends');
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.byType(HomeLobbyScreen), findsOneWidget);
@@ -379,7 +387,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Play with Friends'));
+    await _tapTile(tester, 'Play with Friends');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Join Room'));
     await tester.pumpAndSettle();
@@ -413,7 +421,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Play with Friends'));
+    await _tapTile(tester, 'Play with Friends');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Join Room'));
     await tester.pumpAndSettle();
@@ -467,7 +475,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Play with Friends'));
+    await _tapTile(tester, 'Play with Friends');
     await tester.pumpAndSettle();
     await tester.tap(find.text('Join Room'));
     await tester.pumpAndSettle();
@@ -526,7 +534,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Play with Friends'));
+    await _tapTile(tester, 'Play with Friends');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('friends-setup-create-button')));
     // Not `pumpAndSettle` from here on: the room-fill wait shows a
@@ -575,7 +583,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Online'));
+      await _tapTile(tester, 'Online');
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('online-setup-find-match-button')));
       // Not `pumpAndSettle`: the search screen's `CircularProgressIndicator`
@@ -616,7 +624,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Play with Friends'));
+      await _tapTile(tester, 'Play with Friends');
       await tester.pumpAndSettle();
     }
 
@@ -787,7 +795,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Online'));
+    await _tapTile(tester, 'Online');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('online-setup-coin-tier-mid')));
     await tester.pumpAndSettle();
@@ -830,7 +838,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Online'));
+    await _tapTile(tester, 'Online');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('online-setup-coin-tier-mid')));
     await tester.pumpAndSettle();
@@ -884,7 +892,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Online'));
+    await _tapTile(tester, 'Online');
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('online-setup-find-match-button')));
     await _pumpTicks(tester, times: 20);
@@ -909,7 +917,7 @@ void main() {
     await tester.pumpAndSettle();
     final before = store.transport.requestsFor('GET wallet').length;
 
-    await tester.tap(find.text('Online'));
+    await _tapTile(tester, 'Online');
     await tester.pumpAndSettle();
     // Dismiss the sheet without choosing: the flow ends, the lobby is back.
     await tester.tapAt(const Offset(10, 10));

@@ -47,7 +47,7 @@ describe("33 Tic Tac Toe view", () => {
     expect(harness.host.querySelector("[data-seat='p2'] .duo-face--p2 .ttt-board")).not.toBeNull();
     expect(harness.host.querySelector("[data-seat='p1'] .duo-face--p1 .ttt-board")).not.toBeNull();
     expect(q("ttt-status-p1")?.textContent).toContain("Your turn");
-    expect(q("ttt-status-p2")?.textContent).toContain("Their turn");
+    expect(q("ttt-status-p2")?.textContent).toContain("Red's turn");
     expect(q("board-p2-tap-0-0")).toBeNull();
 
     tapCell("p1", 1, 1);
@@ -89,7 +89,7 @@ describe("33 Tic Tac Toe view", () => {
     tapCell("p1", 2, 0);
     await settle();
     expect(app?.host.querySelectorAll("[data-testid='board-p1'] .grid-hl--win")).toHaveLength(3);
-    expect(q("ttt-status-p1")?.textContent).toContain("You win the round");
+    expect(q("ttt-status-p1")?.textContent).toContain("Red wins the round");
     expect(q("match")?.getAttribute("data-phase")).toBe("round-end");
     expect(q("score-p1")?.textContent).toContain("1");
   });

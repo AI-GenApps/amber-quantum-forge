@@ -28,7 +28,8 @@ const tap = (seat: Seat, lane: 0 | 1, id = 1): void => {
   press(seat, id, seat === "p1" ? x : -x);
 };
 
-const points = (seat: Seat): number => Number(q(`beat-points-${seat}`)?.textContent);
+const points = (seat: Seat): number =>
+  Number(q(`beat-points-${seat}`)?.querySelector(".duo-hud__value")?.textContent);
 const tickOf = (seat: Seat): number => Number(q(`beat-${seat}`)?.dataset.tick);
 const notes = (seat: Seat): HTMLElement[] => all(`[data-testid^='beat-note-${seat}-']`);
 

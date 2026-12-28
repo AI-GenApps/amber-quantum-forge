@@ -9,6 +9,7 @@ import { useState } from "preact/hooks";
 import { ARCHETYPES, findGame } from "../catalog";
 import { newMatchSeed } from "../loop";
 import { enabled } from "../online/flags";
+import { FavouriteButton } from "./GameTiles";
 import { useServices } from "./services";
 
 export interface PreGameProps {
@@ -55,14 +56,19 @@ export function PreGame({ slug, seed }: PreGameProps) {
 
   return (
     <Screen name="pregame" class={poker ? "pregame poker-setup" : "pregame"}>
-      <button
-        type="button"
-        class="duo-button duo-button--quiet pregame__back"
-        data-testid="pregame-back"
-        onClick={() => services.router.pop()}
-      >
-        Back
-      </button>
+      <div class="pregame__top">
+        <button
+          type="button"
+          class="duo-button duo-button--quiet pregame__back"
+          data-testid="pregame-back"
+          onClick={() => services.router.pop()}
+        >
+          Back
+        </button>
+        {findGame(services.games, slug) ? (
+          <FavouriteButton game={entry} class="heart--card" testId="pregame-favourite" />
+        ) : null}
+      </div>
       <header class="pregame__header">
         {poker && (
           <div aria-hidden="true" class="poker-fan">
@@ -78,7 +84,15 @@ export function PreGame({ slug, seed }: PreGameProps) {
       </header>
       <section class="pregame__rules" aria-label="Rules">
         <h2 class="pregame__heading">How to play</h2>
-        <p data-testid="pregame-rules">{entry.rules}</p>
+        {entry.steps ? (
+          <ol class="pregame__steps" data-testid="pregame-rules">
+            {entry.steps.map((step) => (
+              <li key={step}>{step}</li>
+            ))}
+          </ol>
+        ) : (
+          <p data-testid="pregame-rules">{entry.rules}</p>
+        )}
         {entry.minTouchPoints > 1 ? (
           <p class="pregame__note">Uses {entry.minTouchPoints} fingers at once.</p>
         ) : null}

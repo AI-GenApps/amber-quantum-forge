@@ -47,6 +47,7 @@ export interface AppMetadata {
   match_relay?: MatchRelayConfig;
 }
 
+/** Public: `GET /config/app-metadata` returns these rows to anyone. Never register a secret here. */
 export const CONFIG_KEYS = [
   "version_config",
   "feature_flags",

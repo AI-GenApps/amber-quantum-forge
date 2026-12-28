@@ -1,35 +1,11 @@
 import type { MathAction, MathView } from "@web-games/two-player-core/games/56-quick-math";
 import { useEffect, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
-import { sideName } from "../../shell/SeatOverlay";
+import { GameScore, TurnPrompt } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import { Expression } from "./Expression";
 import { Pill, type PillState } from "./Pill";
 import "./quickMath.css";
-
-const PIPS = Array.from({ length: 10 }, (_, i) => i);
-
-function Lane({
-  points,
-  target,
-  tone,
-  testId,
-}: {
-  points: number;
-  target: number;
-  tone: "mine" | "rival";
-  testId: string;
-}) {
-  return (
-    <div class={`qm-lane qm-lane--${tone}`} data-testid={testId} data-points={points}>
-      <b class="qm-lane__points">{points}</b>
-      <span class="qm-pips" aria-hidden="true">
-        {PIPS.slice(0, target).map((i) => (
-          <i key={i} class={i < points ? "qm-pip qm-pip--on" : "qm-pip"} />
-        ))}
-      </span>
-    </div>
-  );
-}
 
 const pillState = (view: MathView, index: number): PillState => {
   const { reveal } = view;
@@ -45,8 +21,9 @@ const resultLine = (view: MathView, seat: "p1" | "p2", mode: SeatProps["mode"]):
   if (reveal.seat === null) return "Too slow";
   const first = sideName(mode, reveal.seat);
   const right = reveal.award === reveal.seat;
-  if (reveal.seat === seat) return right ? "Correct! +1" : "Wrong, rival +1";
-  return right ? `${first} got it` : "Rival slipped, +1";
+  const other = opponentName(mode, seat);
+  if (reveal.seat === seat) return right ? "Correct! +1" : `Wrong, ${other} +1`;
+  return right ? `${first} got it` : `${first} slipped, +1`;
 };
 
 /** One seat of Quick Math: the sum upright, three answer pills along this seat's own edge. */
@@ -89,17 +66,21 @@ export function QuickSeat(props: SeatProps<MathView, MathAction>) {
       data-phase={view.reveal === null ? "open" : "reveal"}
     >
       <div class="qm-race">
-        <Lane
-          points={view.scores[seat]}
-          target={view.target}
-          tone="mine"
-          testId={`qm-score-${seat}`}
+        <GameScore
+          class="duo-hud--inline qm-score--mine"
+          label="Points"
+          value={view.scores[seat]}
+          of={view.target}
+          data-testid={`qm-score-${seat}`}
+          data-points={view.scores[seat]}
         />
-        <Lane
-          points={view.scores[rival]}
-          target={view.target}
-          tone="rival"
-          testId={`qm-rival-${seat}`}
+        <GameScore
+          class="duo-hud--inline qm-score--rival"
+          label={opponentName(mode, seat)}
+          value={view.scores[rival]}
+          of={view.target}
+          data-testid={`qm-rival-${seat}`}
+          data-points={view.scores[rival]}
         />
         {view.reveal?.award ? (
           <span
@@ -127,9 +108,11 @@ export function QuickSeat(props: SeatProps<MathView, MathAction>) {
             style={{ width: `${Math.round(share * 100)}%` }}
           />
         </div>
-        <p class="qm-result" data-testid={`qm-result-${seat}`}>
-          {resultLine(view, seat, mode)}
-        </p>
+        <div class="qm-result">
+          <TurnPrompt class="duo-hud--inline" data-testid={`qm-result-${seat}`}>
+            {resultLine(view, seat, mode)}
+          </TurnPrompt>
+        </div>
       </div>
       <div class="qm-pills">
         {view.options.map((value, index) => (

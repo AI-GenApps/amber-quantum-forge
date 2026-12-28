@@ -104,7 +104,7 @@ describe("Track Racers view: vs Friend", () => {
     for (const seat of ["p1", "p2"] as const) {
       expect(app?.host.querySelectorAll(`[data-testid^='car-${seat}-']`)).toHaveLength(2);
       expect(q(`racer-label-${seat}`)?.textContent).toBe("Hold to race");
-      expect(q(`lap-${seat}`)?.textContent).toBe("Lap 1/3");
+      expect(q(`lap-${seat}`)?.querySelector(".duo-hud__value")?.textContent).toBe("1");
     }
     expect(app?.host.querySelector("[data-testid='track-loop']")).not.toBeNull();
   });
@@ -223,7 +223,7 @@ describe("Track Racers view: vs Bot", () => {
     touch("p1", "pointerdown");
     await run(90);
     expect(carS("p1")).toBeGreaterThan(30);
-    expect(q("lap-p1")?.textContent).toBe("Lap 1/3");
+    expect(q("lap-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
   });
 });
 

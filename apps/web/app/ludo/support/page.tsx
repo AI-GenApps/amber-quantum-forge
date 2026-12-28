@@ -7,12 +7,12 @@ export const metadata = {
 
 export default function LudoSupportPage() {
   return (
-    <LegalPage title="Support" updated="14 December 2026">
+    <LegalPage title="Support" updated="25 December 2026">
       <p>
         Need help with {LUDO_APP_NAME} (by {LUDO_DEVELOPER})? Email <SupportEmail /> and tell us
-        your phone model, your Android version, the app version and what happened. For a purchase
-        problem, include the Google Play order number from your receipt email. We aim to reply as
-        soon as we can.
+        your phone model, your Android or iOS version, the app version and what happened. For a
+        purchase problem, include the order number from your Google Play or Apple receipt email. We
+        aim to reply as soon as we can.
       </p>
 
       <h2>Common questions</h2>
@@ -36,18 +36,19 @@ export default function LudoSupportPage() {
         </li>
         <li>
           <strong>How do I restore my purchases?</strong> Open the Store and tap{" "}
-          <strong>Restore purchases</strong>. It uses the Google account you bought with, so sign in
-          to the same Google account on the phone first.
+          <strong>Restore purchases</strong>. Purchases belong to the store account you bought with,
+          so sign in to the same Google Play or Apple account on the phone first.
         </li>
         <li>
           <strong>How do I keep my coins and progress on a new phone?</strong> Open Settings and
-          save your progress with Google sign-in. On the new phone, choose &quot;Already have a
-          profile? Sign in&quot;. A guest profile cannot be moved.
+          save your progress with Google sign-in (or Apple on iPhone and iPad). On the new phone,
+          choose &quot;Already have a profile? Sign in&quot;. A guest profile cannot be moved.
         </li>
         <li>
-          <strong>How do I cancel the Vortex Pass subscription?</strong> In the Google Play app,
-          open Payments and subscriptions, then Subscriptions, choose Ludo Vortex and cancel.
-          Deleting your account does not cancel it.
+          <strong>How do I cancel the Vortex Pass subscription?</strong> On Android, open Payments
+          and subscriptions in the Google Play app, then Subscriptions. On iPhone or iPad, open
+          Settings, tap your name, then Subscriptions. Choose Ludo Vortex and cancel. Deleting your
+          account does not cancel it.
         </li>
         <li>
           <strong>How do I delete my account?</strong> See{" "}

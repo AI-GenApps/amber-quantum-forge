@@ -29,3 +29,9 @@ apps-games/two-player/src/{catalog,online,games}, apps-games/two-player-core/src
 Six games can opt in on the pilot. The remaining 98 are local only. The catalog test compares the client build, Worker environments and protocol list, checks every entry against the default-off rule and regenerates the matrix with `bunx vitest run test/online.test.ts -u` from the web game directory. Review every changed row before accepting an update.
 
 Phase 09 device and cost gates remain open. Keep additional reaction and continuous games local until the relevant pilots pass. Review private handoff games, hidden cards and Poker separately before enabling them.
+
+## Main branch integration
+
+Merged origin/main at `d393d534` before expanding beyond six pilot games. The pilot uses the Thumbfoolery home, favourites, game thumbnails, dock and updated poker controls. Its main stylesheet matches the production asset byte for byte. The QR flow uses the game tile’s open button so the new favourite button cannot intercept selection. Verify the hosted home and play a normal and forced relay match before resuming the catalog rollout.
+
+Staging version `0403d719-ff8a-40f7-866e-58d18a3f5660` passed the hosted home and Four in a Row checks on both normal and forced TURN connections. The guest opted into diagnostics for the relay check. Player tabs showed none. Local checks passed for all 1,510 app tests, 20 offline browser cases and 11 multiplayer cases, including three rerun with the updated turn prompts. Physical phone qualification remains open.

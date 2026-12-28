@@ -29,13 +29,13 @@
 .rag-confetti circle { opacity: 0.95; }
 .rag-confetti--pop { animation: rag-pop 900ms ease-out both; }
 .rag__zones { position: absolute; inset: 0; display: flex; flex-direction: column; pointer-events: none; }
-.rag-zone { display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.04em; color: rgba(20, 22, 43, 0.5); }
-.rag-zone--fwd { align-items: flex-start; padding-top: 28px; }
-.rag-zone--back { align-items: flex-end; padding-bottom: 30px; border-top: 1px dashed rgba(20, 22, 43, 0.25); }
-.rag-zone__arrow { width: 18px; height: 18px; fill: none; stroke: rgba(20, 22, 43, 0.5); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rag-zone { display: flex; align-items: center; justify-content: center; gap: 6px; box-sizing: border-box; font-size: 0.9rem; font-weight: 800; letter-spacing: 0.02em; color: #14162b; }
+.rag-zone--fwd { align-items: flex-start; padding-top: 44px; }
+.rag-zone--back { align-items: flex-end; padding-bottom: 30px; border-top: 2px dashed rgba(20, 22, 43, 0.4); }
+.rag-zone__arrow { width: 22px; height: 22px; fill: none; stroke: #14162b; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.rag-zone span { padding: 4px 12px; border: 2px solid #14162b; border-radius: 999px; background: #fff; }
 .rag__clock { position: absolute; right: 6px; top: 10%; bottom: 10%; width: 3px; border-radius: 2px; background: rgba(20, 22, 43, 0.15); pointer-events: none; display: flex; align-items: flex-end; }
 .rag__clock i { display: block; width: 100%; border-radius: 2px; background: #14162b; opacity: 0.5; }
-.rag__status { position: absolute; left: 0; right: 0; top: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #14162b; pointer-events: none; }
 @keyframes rag-drift { from { transform: translateX(-6px); } to { transform: translateX(6px); } }
 @keyframes rag-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .rag-confetti--pop { transform-box: fill-box; transform-origin: center; }

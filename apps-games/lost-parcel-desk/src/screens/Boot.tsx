@@ -12,22 +12,25 @@ export function Boot() {
   const manifest = useArtManifest();
   const [fraction, setFraction] = useState(0);
   const [loaded, setLoaded] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   useEffect(() => {
     let alive = true;
     const run = async (): Promise<void> => {
       try {
-        await app.preload?.((value) => {
-          if (alive) setFraction(value);
-        });
+        app.playables?.firstFrameReady();
+        await app.ready?.();
       } catch {
-        // a missing font or image never blocks the game; the code-drawn fallbacks cover it
-      } finally {
-        if (alive) {
-          setFraction(1);
-          setLoaded(true);
-        }
+        if (alive && app.playables) setSaveError(true);
+        return;
       }
+      const preloading = app.preload?.((value) => {
+        if (alive) setFraction(value);
+      });
+      if (preloading) await preloading.catch(() => undefined);
+      if (!alive) return;
+      setFraction(1);
+      setLoaded(true);
     };
     void run();
     return () => {
@@ -38,6 +41,14 @@ export function Boot() {
   useEffect(() => {
     if (loaded && game.ready) app.router.reset("home");
   }, [app, loaded, game.ready]);
+
+  if (saveError) {
+    return (
+      <Screen name="boot" class="lp-boot">
+        <p role="alert">{t("bootSaveError")}</p>
+      </Screen>
+    );
+  }
 
   return (
     <Screen name="boot" class="lp-boot">

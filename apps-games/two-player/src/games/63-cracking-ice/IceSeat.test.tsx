@@ -121,7 +121,7 @@ describe("cracking ice view: layout and wording", () => {
   const layout = iceLayout(BOX);
 
   it("runs the middle of the floor through the middle of the strip and fits the width", () => {
-    expect(toPixel(layout, { x: 0, y: 72 }).y).toBe(-STRIP_HALF);
+    expect(toPixel(layout, { x: 0, y: 72 }).y).toBeCloseTo(-STRIP_HALF);
     expect(toPixel(layout, { x: 96, y: 144 }).y).toBe(layout.bottom);
     expect(toPixel(layout, { x: 0, y: 0 }).x).toBeGreaterThanOrEqual(0);
     expect(toPixel(layout, { x: 96, y: 0 }).x).toBeLessThanOrEqual(BOX.width);
@@ -160,7 +160,7 @@ describe("cracking ice view: layout and wording", () => {
     expect(captionFor(mineFell, "p1", "round-end", false).tone).toBe("bad");
     expect(captionFor(mineFell, "p2", "round-end", false).tone).toBe("good");
     expect(captionFor(baseView({ over: true }), "p1", "round-end", false).text).toBe(
-      "Drawn: replay",
+      "Drawn: no point",
     );
   });
 });
@@ -226,8 +226,8 @@ describe("cracking ice view: vs Friend", () => {
     expect(q("ice-p2")?.dataset.result).toBe("lost");
     expect(q("ice-seal-me-p2")?.dataset.fallen).toBe("true");
     expect(q("ice-seal-rival-p1")?.dataset.fallen).toBe("true");
-    expect(q("ice-caption-p1")?.textContent).toBe("Rival fell in!");
-    expect(q("ice-caption-p2")?.textContent).toBe("You fell in!");
+    expect(q("ice-caption-p1")?.textContent).toBe("Blue fell in!");
+    expect(q("ice-caption-p2")?.textContent).toBe("Blue fell in!");
     expect(app?.audioPlayed).toContain("lose");
   });
 

@@ -3,6 +3,8 @@ import type { DotsAction, DotsView } from "@web-games/two-player-core/games/84-d
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { TurnPrompt } from "../../layout";
+import { sideSays, turnText } from "../../shell/seats";
 import { DotsBoard } from "./DotsBoard";
 import {
   boxCentre,
@@ -21,15 +23,16 @@ export const statusText = (
 ): string => {
   const { seat, view, phase, isBot, mode } = props;
   if (view.winner !== null) {
-    if (view.winner === seat) return "Most boxes, you win";
-    return mode === "bot" ? "Bot wins" : "They win";
+    const says = sideSays(mode, view.winner, "win", "wins");
+    if (view.winner !== seat) return says;
+    return `Most boxes, ${says === "You win" ? "you win" : says}`;
   }
   if (phase !== "playing") return "Get ready";
   if (view.turn === seat) {
     if (isBot) return "Thinking...";
     return view.completed.length > 0 ? "Go again" : "Your move";
   }
-  return mode === "bot" ? "Bot's turn" : "Their turn";
+  return turnText(mode, seat, view.turn);
 };
 
 const SEATS: readonly Seat[] = ["p1", "p2"];
@@ -102,16 +105,12 @@ export function DotsSeat(props: SeatProps<DotsView, DotsAction>) {
       data-drawn={view.drawn}
       data-enabled={enabled ? "true" : "false"}
     >
-      <p
-        class="dab__status"
-        data-testid={`dab-status-${seat}`}
-        style={{ top: `${layout.statusTop}px`, height: "28px" }}
-        aria-live="polite"
-      >
-        <span class="dab__say" data-active={enabled ? "true" : "false"}>
+      <div class="dab__status" style={{ top: `${layout.statusTop}px`, height: "28px" }}>
+        <TurnPrompt class="duo-hud--inline dab__say" data-testid={`dab-status-${seat}`}>
           {statusText(props)}
-        </span>
-        <span class="dab__score">
+        </TurnPrompt>
+        <span class="duo-hud duo-hud--inline dab__score">
+          <span class="duo-hud__label">Boxes</span>
           {[seat, ...SEATS.filter((s) => s !== seat)].map((s) => (
             <span
               key={s}
@@ -123,7 +122,7 @@ export function DotsSeat(props: SeatProps<DotsView, DotsAction>) {
             </span>
           ))}
         </span>
-      </p>
+      </div>
       <DotsBoard
         view={view}
         layout={layout}

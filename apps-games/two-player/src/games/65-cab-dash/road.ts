@@ -1,9 +1,11 @@
+import type { MatchMode } from "@web-games/two-player-core";
 import type { CabView } from "@web-games/two-player-core/games/65-cab-dash";
 import {
   CAB_LENGTH,
   JUMP_TICKS,
   STUMBLE_TICKS,
 } from "@web-games/two-player-core/games/65-cab-dash";
+import { opponentName } from "../../shell/seats";
 
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 
@@ -124,10 +126,12 @@ export const labelOf = (
   seat: "p1" | "p2",
   phase: string,
   isBot: boolean,
+  mode: MatchMode = isBot ? "bot" : "friend",
 ): { text: string; tone: Tone } => {
   if (view.winner === seat) return { text: "First across!", tone: "won" };
   if (view.winner === "draw") return { text: "Photo finish", tone: "idle" };
-  if (view.winner !== null) return { text: "Rival crossed first", tone: "lost" };
+  if (view.winner !== null)
+    return { text: `${opponentName(mode, seat)} crossed first`, tone: "lost" };
   if (phase === "countdown") return { text: "Get ready", tone: "idle" };
   if (view.own.stumble > 0) return { text: "Crash!", tone: "lost" };
   return { text: isBot ? "Bot drives here" : "Swipe left, right or up", tone: "idle" };

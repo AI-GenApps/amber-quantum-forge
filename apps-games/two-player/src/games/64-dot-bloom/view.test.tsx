@@ -181,7 +181,7 @@ describe("dot bloom view: vs Friend", () => {
     ).not.toBeNull();
     expect(q("bd-p1")?.dataset.enabled).toBe("true");
     expect(q("bd-p2")?.dataset.enabled).toBe("false");
-    expect(q("bd-count-p1")?.textContent).toBe("1 v 1");
+    expect(q("bd-count-p1")?.textContent).toBe("Cells 1 v 1");
     expect(cell("p1", 17)).toEqual({ owner: "p1", dots: "3" });
     expect(cell("p2", 7)).toEqual({ owner: "p2", dots: "3" });
   });
@@ -194,7 +194,7 @@ describe("dot bloom view: vs Friend", () => {
     expect(cell("p1", 17)).toEqual({ owner: "none", dots: "0" });
     for (const index of [12, 16, 18, 22])
       expect(cell("p2", index)).toEqual({ owner: "p1", dots: "1" });
-    expect(q("bd-count-p1")?.textContent).toBe("4 v 1");
+    expect(q("bd-count-p1")?.textContent).toBe("Cells 4 v 1");
     expect(q("bd-p2")?.dataset.enabled).toBe("true");
     expect(q("bd-p1")?.dataset.enabled).toBe("false");
   });

@@ -71,7 +71,7 @@ describe("Snakes & Ladders: vs Friend", () => {
     expect(first).not.toBeNull();
     const other = first === "p1" ? "p2" : "p1";
     expect(q(`roll-${other}`)?.hasAttribute("disabled")).toBe(true);
-    expect(text(`status-${first}`)).toBe("Your roll");
+    expect(text(`status-${first}`)).toBe("Red's roll");
   });
 
   it("a roll moves the token, shows the die and hands the turn to the other seat", async () => {
@@ -186,7 +186,7 @@ describe("Snakes & Ladders: the seat view on its own", () => {
       host.querySelector("[data-testid='token-p1']")?.getAttribute("data-square");
     expect(square()).toBe("0");
     expect(host.querySelector("[data-testid='status-p1']")?.textContent).toBe(
-      "You rolled 3: ladder up to 24",
+      "Red rolled 3: ladder up to 24",
     );
     await wait(520);
     expect(square()).toBe("3");

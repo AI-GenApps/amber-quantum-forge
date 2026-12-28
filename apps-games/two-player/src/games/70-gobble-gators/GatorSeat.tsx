@@ -7,6 +7,8 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { BallGlyph, Gator } from "./art";
 import { ballRadiusPx, pickBall, poolLayout, stretch, toPixel } from "./layout";
 import "./gators.css";
@@ -16,10 +18,10 @@ const FADING_AGE = 420;
 
 const other = (seat: Seat): Seat => (seat === "p1" ? "p2" : "p1");
 
-const caption = ({ view, phase, isBot, seat }: SeatProps<GatorView, GatorAction>): string => {
+const caption = ({ view, phase, mode, isBot, seat }: SeatProps<GatorView, GatorAction>): string => {
   if (phase === "countdown") return "Get ready";
   if (view.scores[seat] >= POINTS_TO_WIN) return "Full tummy!";
-  if (view.scores[other(seat)] >= POINTS_TO_WIN) return "Rival is full";
+  if (view.scores[other(seat)] >= POINTS_TO_WIN) return `${opponentName(mode, seat)} is full`;
   return isBot ? "Bot gobbles here" : "Tap your colour";
 };
 
@@ -157,16 +159,19 @@ export function GatorSeat(props: SeatProps<GatorView, GatorAction>) {
           </text>
         ) : null}
       </svg>
-      <p class="gators__score" data-testid={`gators-score-${seat}`}>
-        <span class="gators__score-mine">{view.scores[seat]}</span>
-        <span class="gators__score-goal"> / {POINTS_TO_WIN}</span>
-      </p>
-      <p class="gators__rival" data-testid={`gators-rival-${seat}`}>
-        {view.scores[rival]}
-      </p>
-      <p class="gators__label" data-testid={`gators-label-${seat}`}>
-        {caption(props)}
-      </p>
+      <GameScore
+        label="Points"
+        value={view.scores[seat]}
+        of={POINTS_TO_WIN}
+        data-testid={`gators-score-${seat}`}
+      />
+      <GameScore
+        label={opponentName(props.mode, seat)}
+        value={view.scores[rival]}
+        corner="right"
+        data-testid={`gators-rival-${seat}`}
+      />
+      <GameHint data-testid={`gators-label-${seat}`}>{caption(props)}</GameHint>
     </div>
   );
 }

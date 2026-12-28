@@ -36,12 +36,7 @@ export const PROBES: Readonly<Record<number, Probe>> = {
   34: (page) => numbers(page, ["palm-score-mine-p1", "palm-score-rival-p1"]),
   42: (page) => numbers(page, ["sushi-score-p1", "sushi-rival-p1"]),
   43: (page) => numbers(page, ["mole-score-p1", "mole-rival-p1"]),
-  47: (page) =>
-    page
-      .locator(
-        "[data-testid='gem-pips-p1'] [data-on='true'], [data-testid='gem-rival-p1'] [data-on='true']",
-      )
-      .count(),
+  47: (page) => dataSum(page, ["score-p1", "score-p2"], "data-score"),
   70: (page) => numbers(page, ["gators-score-p1", "gators-rival-p1"]),
   72: (page) => numbers(page, ["sumo-taps-p1", "sumo-rival-p1"]),
   76: (page) => dataSum(page, ["splat-p1"], "data-cells-mine"),

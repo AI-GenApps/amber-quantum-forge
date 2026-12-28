@@ -1,14 +1,8 @@
 /* Car Clash: pale dusk pill arena with soft towers, a wooden seesaw, chunky coral and blue toy cars, a wave strip under the floor. */
 .cc { position: absolute; inset: 0; overflow: hidden; display: flex; flex-direction: column; background: #14162b; touch-action: none; }
 .cc__hud { flex: none; display: flex; justify-content: space-between; align-items: center; box-sizing: border-box; padding: 0 14px; pointer-events: none; }
-.cc__pips { display: inline-flex; gap: 5px; }
-.cc__pip { display: block; width: 13px; height: 13px; border-radius: 50%; background: rgba(244, 241, 250, 0.22); box-shadow: inset 0 0 0 2px rgba(20, 22, 43, 0.55); }
-.cc__pip--on { background: #fff3df; }
 .cc__stage { position: relative; flex: none; }
 .cc__arena { display: block; pointer-events: none; }
-.cc__caption { position: absolute; left: 0; right: 0; top: 9%; margin: 0 14px; text-align: center; font-family: var(--wg-font-display); font-size: 0.8rem; font-weight: 700; color: #3a2f63; pointer-events: none; }
-.cc__caption--go { color: #8a3b00; }
-.cc__caption--warn { color: #9a2a3a; }
 .cc-backdrop { fill: #14162b; }
 .cc-sky { fill: #f4d9d2; }
 .cc-moon { fill: #fff3df; opacity: 0.9; }
@@ -46,8 +40,11 @@
 .cc__btn:disabled { opacity: 0.55; cursor: default; }
 .cc__btn--on, .cc__btn:active:not(:disabled) { background: rgba(244, 241, 250, 0.3); transform: scale(0.95); }
 .cc__btn--wait { opacity: 0.6; }
-.cc__btn-label { font-family: var(--wg-font-display); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.cc__btn-label { font-family: var(--wg-font-display); font-size: 0.82rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .cc-icon { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .duo-reduced .cc__btn, .cc[data-reduced="true"] .cc__btn { transition: none; }
 @keyframes cc-pop { from { opacity: 0; } to { opacity: 1; } }
 .duo-reduced .cc-burst, .cc[data-reduced="true"] .cc-burst { animation: none; }
+.cc__caption.duo-hud { top: 9%; border-radius: 14px; }
+.cc__caption--go.duo-hud { color: #ffd166; }
+.cc__caption--warn.duo-hud { color: #ffb4a8; }

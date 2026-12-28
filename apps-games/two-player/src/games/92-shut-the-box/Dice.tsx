@@ -57,6 +57,11 @@ export function Die({ value, size, tumbling, testId }: DieProps) {
     >
       <rect x="3" y="3" width="42" height="42" rx="11" class="sb-die__body" />
       <rect x="3" y="3" width="42" height="42" rx="11" class="sb-die__rim" />
+      {value === null ? (
+        <text x="24" y="33" class="sb-die__blank">
+          ?
+        </text>
+      ) : null}
       {pips.map(([column, row]) => (
         <circle key={`${column}${row}`} cx={12 + column * 12} cy={12 + row * 12} r="4" />
       ))}

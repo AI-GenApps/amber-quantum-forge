@@ -10,7 +10,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/SeatOverlay";
+import { TurnPrompt } from "../../layout";
+import { opponentName, seatName, sideSays, turnText } from "../../shell/seats";
 import {
   anchorAt,
   cellBox,
@@ -34,11 +35,13 @@ const statusText = (props: SeatProps<WallDashView, WallDashAction>, mine: boolea
   if (view.winner === "draw") return "Equal routes";
   if (view.winner !== null) {
     if (view.winner === seat) return "Goal reached!";
-    return view.endedBy === "stall" ? "Their route is shorter" : "Round over";
+    return view.endedBy === "stall"
+      ? `${opponentName(mode, seat)} had the shorter route`
+      : sideSays(mode, view.winner, "win", "wins");
   }
   if (isBot) return mine ? "Thinking..." : "Waiting";
   if (mine) return "Your move";
-  return mode === "bot" ? "Bot's turn" : "Their turn";
+  return turnText(mode, seat, view.turn);
 };
 
 /** Why a wall may not go there, in a few words; null when it may. */
@@ -144,7 +147,6 @@ export function WallSeat(props: SeatProps<WallDashView, WallDashAction>) {
     feel.emit("tap", { seat: "p1", x: where.x, y: where.y });
   }, [seat, turns, view, layout, feel]);
 
-  const label = sideName(props.mode, seat);
   const say = notice ?? statusText(props, mine);
   return (
     <div
@@ -155,15 +157,15 @@ export function WallSeat(props: SeatProps<WallDashView, WallDashAction>) {
       data-enabled={enabled ? "true" : "false"}
       data-mode={mode}
     >
-      <p
+      <TurnPrompt
         class={`wd__status${notice ? " wd__status--notice" : ""}`}
         data-testid={`wd-status-${seat}`}
-        style={{ top: `${layout.statusTop}px`, height: "20px" }}
+        style={{ top: `${layout.statusTop}px` }}
       >
         <span class="wd__chip" aria-hidden="true" />
-        <span class="wd__name">{label}</span>
+        {props.mode === "friend" ? <span class="wd__name">{seatName(seat)}</span> : null}
         <span class="wd__say">{say}</span>
-      </p>
+      </TurnPrompt>
       <WallBoard
         view={view}
         seat={seat}

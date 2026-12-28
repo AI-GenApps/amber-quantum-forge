@@ -1,0 +1,8 @@
+{
+  "name": "Thumbfoolery",
+  "short_name": "Thumbfoolery",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#14162b",
+  "theme_color": "#14162b"
+}

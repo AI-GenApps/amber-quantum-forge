@@ -65,8 +65,8 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 65 | cab-dash | Cab Dash | 8 | RP | smoke passed |
 | 66 | flip-wrestle | Flip Wrestle | 10 | RP | smoke passed |
 | 67 | snakes-ladders | Snakes & Ladders | 1 | CD | smoke passed |
-| 68 | sling-puck | Sling Puck | 7 | AS | smoke passed |
-| 69 | wheelie | Wheelie | 5 | RT | smoke passed |
+| 68 | sling-puck | Glacier Flick | 7 | AS | smoke passed |
+| 69 | wheelie | One-Wheel Wonder | 5 | RT | smoke passed |
 | 70 | gobble-gators | Gobble Gators | 4 | RT | smoke passed |
 | 72 | sumo-tap | Sumo Tap | 4 | RT | smoke passed |
 | 73 | air-hockey | Air Hockey | 1 | RP | smoke passed |
@@ -87,9 +87,9 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 88 | spike-grid | Spike Grid | 8 | RP | smoke passed |
 | 89 | dice-sheet-2 | Dice Sheet 2 | 3 | CD | smoke passed |
 | 90 | reversi | Reversi | 2 | GT | smoke passed |
-| 91 | road-dodge | Road Dodge | 5 | RT | smoke passed |
+| 91 | road-dodge | Lane Swerve | 5 | RT | smoke passed |
 | 92 | shut-the-box | Shut the Box | 3 | CD | smoke passed |
-| 93 | stampede | Stampede | 5 | RT | smoke passed |
+| 93 | stampede | Boulder Leap | 5 | RT | smoke passed |
 | 96 | fleet-hunt | Fleet Hunt | 2 | GT | smoke passed |
 | 97 | animal-quiz | Animal Quiz | 3 | OT | smoke passed |
 | 98 | car-clash | Car Clash | 10 | RP | smoke passed |
@@ -101,11 +101,11 @@ Archetypes: GT grid-turn, CD card/dice, RP real-time physics, RT reaction/tap, A
 | 104 | bumper-arena | Bumper Arena | 9 | RP | smoke passed |
 | 105 | cash-grab | Cash Grab | 4 | RT | smoke passed |
 | 106 | pinball-duel | Pinball Duel | 10 | RP | smoke passed |
-| 107 | star-catcher | Star Catcher | 8 | RP | smoke passed |
+| 107 | star-catcher | Comet Swoop | 8 | RP | smoke passed |
 | 108 | mini-soccer | Mini Soccer | 10 | RP | smoke passed |
 | 109 | beat-match | Beat Match | 6 | RT | smoke passed |
 | 110 | fruit-slash | Fruit Slash | 4 | RT | smoke passed |
-| 111 | beach-ball | Beach Ball | 9 | RP | smoke passed |
+| 111 | beach-ball | Otter Splash | 9 | RP | smoke passed |
 | 112 | hoops-duel | Hoops Duel | 10 | RP | smoke passed |
 | 113 | blade-toss | Blade Toss (rules unclear, B10-4) | 10 | RP | smoke passed |
 | 115 | ice-waddle | Ice Waddle | 8 | RP | smoke passed |
@@ -203,13 +203,13 @@ Same columns and terms as the batch 1 table. Smoke = `e2e/batch-05.spec.ts` (dri
 | 57 | Timber Tap | RT | yes | yes | yes | yes | pass (result) | pass (result) |
 | 59 | Hammer Strike | RT | yes | yes | yes | yes | pass (result) | pass (result) |
 | 61 | Block Hop | RT | yes | yes | yes | yes | pass (60 s, round 2 under way; console fix B05-22) | pass (60 s, round 2 under way; console fix B05-22) |
-| 69 | Wheelie (rules unclear, B05-3) | RT | yes | yes | yes | yes | pass (result) | pass (60 s, round 1 not decided: both bikes at the cap) |
+| 69 | One-Wheel Wonder (rules unclear, B05-3) | RT | yes | yes | yes | yes | pass (result) | pass (60 s, round 1 not decided: both bikes at the cap) |
 | 77 | Reel Race (rules unclear, B05-5) | RT | yes | yes | yes | yes | pass (60 s, first to 25 not reached) | pass (result) |
 | 80 | Cheese Dash | RT | yes | yes | yes | yes | pass (60 s) | pass (result) |
 | 82 | Spike Flap | RT | yes | yes | yes | yes | pass (result) | pass (60 s, 2 to 1 after three rounds) |
 | 87 | Hoop Flap | RT | yes | yes | yes | yes | pass (result) | pass (result) |
-| 91 | Road Dodge | RT | yes | yes | yes | yes | pass (result) | pass (60 s, 2 to 0 up, round 3 under way) |
-| 93 | Stampede | RT | yes | yes | yes | yes | pass (result) | pass (60 s, round 1 drawn at the 60 s cap, round 2 starting) |
+| 91 | Lane Swerve | RT | yes | yes | yes | yes | pass (result) | pass (60 s, 2 to 0 up, round 3 under way) |
+| 93 | Boulder Leap | RT | yes | yes | yes | yes | pass (result) | pass (60 s, round 1 drawn at the 60 s cap, round 2 starting) |
 
 Smoke run: 20 of 20 passed in 14.9 minutes (`B4/batch-05-playwright.txt`). The "60 s" rows ran to the time limit with the game healthy and scoring (the `states=` and `best-score=` figures are in the log): Block Hop rounds are 30 s and a match is best of 3, Reel Race vs Friend needs 25 points from scripted casts, Cheese Dash vs Friend needs 5 cheese for one seat while the other holds blindly, and the three survival games vs Bot (82, 91, 93) are decided round by round against a level 2 bot that rarely fails (in #93 both runners lived to the 60 s cap, a drawn round). The unit and render tests of each game cover its full result paths.
 
@@ -250,7 +250,7 @@ Same columns and terms as the batch 1 table. Smoke = `e2e/batch-07.spec.ts` (dri
 | 11 | Cup Toss | AS | yes | yes | yes | yes | pass (60 s, no cups cleared yet) | pass (result) |
 | 23 | Dart Board | AS | yes | yes | yes | yes | pass (60 s) | pass (result) |
 | 44 | Bamboo Slice | AS | yes | yes | yes | yes | pass (result) | pass (result) |
-| 68 | Sling Puck | AS | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
+| 68 | Glacier Flick | AS | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
 | 75 | Mini Golf | AS | yes | yes | yes | yes | pass (result) | pass (60 s) |
 | 79 | Ten Pin Bowling | AS | yes | yes | yes | yes | pass (result) | pass (result) |
 | 100 | Power Kick Golf | AS | yes | yes | yes | yes | pass (60 s) | pass (60 s) |
@@ -278,7 +278,7 @@ Same columns and terms as the batch 1 table. Smoke = `e2e/batch-08.spec.ts` (dri
 | 63 | Cracking Ice | RP | yes | yes | yes | yes | pass (result) | pass (result) |
 | 65 | Cab Dash | RP | yes | yes | yes | yes | pass (60 s, 1 to 0 in races, race 2 under way) | pass (60 s, bot 1 to 0 up, race 2 under way) |
 | 88 | Spike Grid | RP | yes | yes | yes | yes | pass (result) | pass (result) |
-| 107 | Star Catcher (rules unclear, B08-5) | RP | yes | yes | yes | yes | pass (result) | pass (result) |
+| 107 | Comet Swoop (rules unclear, B08-5) | RP | yes | yes | yes | yes | pass (result) | pass (result) |
 | 115 | Ice Waddle | RP | yes | yes | yes | yes | pass (result) | pass (60 s, bot ahead at the round-end banner) |
 
 Smoke run: 22 of 22 passed in 15.6 minutes (`B4/batch-08-playwright.txt`; a second full run passed 22 of 22 in 15.3 minutes, `B4/batch-08-playwright-run2.txt`; `batch-08-playwright-run1.txt` is a copy of the first). Sixteen runs reached a result screen; six ran to the 60 s limit with the game healthy and the seats taking input (`states=` 48 to 96): Spinner Bowl and Cab Dash in both modes (rounds and races are longer than the scripted pace needs), Crown Chase vs Friend (15 s of hold time per round) and Ice Waddle vs Bot (first to 30 fish). The unit and render tests of each game cover its full result paths. The bots win most scripted runs because the scripted seat only steers or sways.
@@ -303,7 +303,7 @@ Same columns and terms as the batch 1 table. Smoke = `e2e/batch-09.spec.ts` (dri
 | 101 | Brick Rally | RP | yes | yes | yes | yes | pass (result) | pass (result) |
 | 102 | Table Tennis | RP | yes | yes | yes | yes | pass (result) | pass (result) |
 | 104 | Bumper Arena | RP | yes | yes | yes | yes | pass (result) | pass (60 s, seat 1 1 to 0 up in rounds) |
-| 111 | Beach Ball | RP | yes | yes | yes | yes | pass (result) | pass (result) |
+| 111 | Otter Splash | RP | yes | yes | yes | yes | pass (result) | pass (result) |
 
 Smoke run: 24 of 24 passed (22 cases for the eleven games, plus 2 for the two-stick Tank Duel). Twenty-one runs reached a result screen; three ran to the 60 s limit with the game healthy and the seats taking input (52 vs Friend, 99 vs Bot and 104 vs Bot; `states=` 9 to 133 over all runs). The unit and render tests of each game cover the full result paths. The bots win most scripted runs because the scripted seat only steers, sways or taps simply.
 

@@ -32,7 +32,8 @@ const slash = (seat: Seat, id = 1): void => {
   }
 };
 
-const points = (seat: Seat): number => Number(text(`fruit-score-${seat}`).split("/")[0]);
+const points = (seat: Seat): number =>
+  Number(q(`fruit-score-${seat}`)?.querySelector(".duo-hud__value")?.textContent);
 
 /** Runs frames in small chunks, letting the view draw, until the medallion shows the wanted kind. */
 const untilIcon = async (kind: "fruit" | "decoy" | "none"): Promise<void> => {
@@ -111,11 +112,13 @@ describe("Fruit Slash view: vs Friend", () => {
     await play("friend");
     await untilIcon("fruit");
     slash("p2");
+    // A tap on a fruit is settled on the next step.
+    app?.frames(2);
     await settle();
     expect(points("p2")).toBe(1);
     expect(points("p1")).toBe(0);
     expect(q("fruit-icon-p1")?.dataset.phase).toBe("sliced");
-    expect(text("fruit-rival-p1")).toBe("1");
+    expect(q("fruit-rival-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
     expect(q("fruit-blade-p2")?.dataset.swings).toBe("1");
     expect(app?.audioPlayed).toContain("score");
     slash("p1");
@@ -143,6 +146,7 @@ describe("Fruit Slash view: vs Friend", () => {
     await play("friend");
     await untilIcon("fruit");
     slash("p1");
+    app?.frames(2);
     await settle();
     expect(points("p1")).toBe(1);
     await untilIcon("decoy");
@@ -168,13 +172,16 @@ describe("Fruit Slash view: vs Bot", () => {
       await settle();
     }
     expect(points("p2")).toBeGreaterThan(0);
-    expect(text("fruit-rival-p1")).toBe(String(points("p2")));
+    expect(q("fruit-rival-p1")?.querySelector(".duo-hud__value")?.textContent).toBe(
+      String(points("p2")),
+    );
   });
 
   it("lets the player slash a fruit before the easy bot", async () => {
     await play("bot", 1);
     await untilIcon("fruit");
     slash("p1");
+    app?.frames(2);
     await settle();
     expect(points("p1")).toBe(1);
   });
@@ -185,6 +192,7 @@ describe("Fruit Slash view: reduced motion", () => {
     await play("friend", null, true);
     await untilIcon("fruit");
     slash("p1");
+    app?.frames(2);
     await settle();
     expect(points("p1")).toBe(1);
     expect(app?.host.querySelector(".fruit__blade--swing")).toBeNull();

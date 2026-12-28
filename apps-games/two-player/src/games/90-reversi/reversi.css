@@ -1,11 +1,11 @@
 /* Reversi: deep teal felt, ink grid, four studs, coral and blue rimmed discs, butter hint rings. */
 .rev-seat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; color: var(--duo-paper, #f4f1fa); }
-.rev-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; box-sizing: border-box; margin: 0; width: 100%; padding: 0 16px; min-height: 28px; font-family: var(--wg-font-display); font-size: 1rem; line-height: 1.1; }
-.rev-say { flex: 1 1 auto; min-width: 0; color: var(--wg-color-text-muted, #a9abcb); }
-.rev-head[data-active="true"] .rev-say { color: var(--duo-paper, #f4f1fa); font-weight: 700; }
-.rev-counts { display: flex; align-items: center; gap: 12px; flex: none; font-variant-numeric: tabular-nums; }
+.rev-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; box-sizing: border-box; width: 100%; padding: 0 12px; min-height: 28px; }
+.rev-say { min-width: 0; }
+.rev-seat[data-mine="true"] .rev-say { color: var(--duo-butter, #ffd166); }
+.rev-counts { display: flex; align-items: center; gap: 8px; flex: none; margin: 0; font-variant-numeric: tabular-nums; }
 .rev-count { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
-.rev-count svg { width: 20px; height: 20px; }
+.rev-count svg { width: 16px; height: 16px; }
 .rev-count--me { color: var(--duo-paper, #f4f1fa); }
 .rev-board { display: block; touch-action: none; }
 .rev-board--waiting { opacity: 0.74; }

@@ -290,11 +290,19 @@ describe("81 topping memory: scoring a round", () => {
     expect(core.outcome(play("pattern", "pattern", ["p2", "p1"]))).toEqual({ winner: "p2" });
   });
 
-  it("breaks a same-step tie for the bell that was accepted first", () => {
-    let state = placeAll(placeAll(building(1), "p1", fresh(1).pattern), "p2", fresh(1).pattern);
-    state = act(act(state, "p2", bell), "p1", bell);
-    expect(state.bells.p1).toBe(state.bells.p2);
-    expect(core.outcome(state)).toEqual({ winner: "p2" });
+  it("breaks a same-step tie with a coin drawn at the start, whatever order the bells were read in", () => {
+    const winners = new Set<string>();
+    for (let seed = 1; seed <= 30; seed += 1) {
+      const start = building(1, seed);
+      const ready = placeAll(placeAll(start, "p1", start.pattern), "p2", start.pattern);
+      const a = act(act(ready, "p2", bell), "p1", bell);
+      const b = act(act(ready, "p1", bell), "p2", bell);
+      expect(a.bells.p1).toBe(a.bells.p2);
+      expect(core.outcome(a)).toEqual({ winner: start.tieBreak });
+      expect(core.outcome(b)).toEqual({ winner: start.tieBreak });
+      winners.add(start.tieBreak);
+    }
+    expect([...winners].sort()).toEqual(["p1", "p2"]);
   });
 
   it("ends the round the moment both bells have rung", () => {

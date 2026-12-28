@@ -234,7 +234,7 @@ describe("Cliff Cannons: the seat view on its own", () => {
     expect(still.querySelector("[data-testid='burst']")?.getAttribute("class")).toContain(
       "cd-burst--still",
     );
-    expect(still.textContent).toContain("You were hit");
+    expect(still.textContent).toContain("Blue was hit");
   });
 
   it("shows the crater from an earlier miss and the wind in the seat's own direction", () => {

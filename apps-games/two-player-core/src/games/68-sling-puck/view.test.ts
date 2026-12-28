@@ -3,7 +3,7 @@ import { HEIGHT, WIDTH } from "./constants";
 import { place, pullBack, run, send, startState } from "./fixtures";
 import { core } from "./index";
 
-describe("68 Sling Puck view", () => {
+describe("68 Glacier Flick view", () => {
   it("shows every puck in each seat's own frame, own pucks flagged", () => {
     const state = startState(3);
     const v1 = core.view(state, "p1");

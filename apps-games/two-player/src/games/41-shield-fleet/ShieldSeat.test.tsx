@@ -112,8 +112,8 @@ const baseView = (patch: Partial<ShieldView> = {}): ShieldView => ({
 
 describe("shield fleet view: layout and wording", () => {
   it("runs the middle of the sea through the middle of the strip and keeps the boat in the region", () => {
-    expect(toPixel(layout, { x: 0, y: MIDDLE_Y }).y).toBe(-STRIP_HALF);
-    expect(originY(layout) + MIDDLE_Y * layout.scale).toBe(-STRIP_HALF);
+    expect(toPixel(layout, { x: 0, y: MIDDLE_Y }).y).toBeCloseTo(-STRIP_HALF);
+    expect(originY(layout) + MIDDLE_Y * layout.scale).toBeCloseTo(-STRIP_HALF);
     expect(toPixel(layout, { x: 0, y: 174 }).y).toBeLessThan(BOX.height);
     expect(toPixel(layout, { x: 0, y: 0 }).x).toBeGreaterThanOrEqual(0);
     expect(toPixel(layout, { x: 100, y: 0 }).x).toBeLessThanOrEqual(BOX.width);

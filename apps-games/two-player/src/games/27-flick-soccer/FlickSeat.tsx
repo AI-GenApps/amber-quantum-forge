@@ -9,6 +9,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { sideName } from "../../shell/seats";
 import { Ball, Band, Disc, Pitch, PitchDefs } from "./Art";
 import "./flick.css";
 import { useFlickFeel } from "./feel";
@@ -126,7 +127,7 @@ export function FlickSeat(props: Props) {
   const aiming = view.phase === "aim" && !view.over;
   const held = view.pull ? view.me[view.pull.disc] : undefined;
   const clock = aiming && view.myTurn && playing ? view.aimLeft / AIM_TICKS : 0;
-  const status = statusText(view, playing, isBot, hint);
+  const status = statusText(view, playing, isBot, hint, mode);
   const margin = `${Math.max(0, frame.margin - 6)}px`;
   const motion = !reducedMotion;
 
@@ -149,7 +150,7 @@ export function FlickSeat(props: Props) {
         viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Pitch seen by ${seat === "p1" ? "Red" : "Blue"}: you ${view.goals[seat]} goals, rival ${view.goals[rival]}, first to ${TARGET_GOALS}`}
+        aria-label={`Pitch seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.goals[seat]} goals, ${sideName(mode, rival)} ${view.goals[rival]}, first to ${TARGET_GOALS}`}
       >
         <PitchDefs />
         <Pitch seat={seat} />
@@ -183,16 +184,16 @@ export function FlickSeat(props: Props) {
         {view.pull && held ? <Band disc={held} pull={view.pull} /> : null}
       </svg>
       <div class="fs__side fs__side--left" style={{ width: margin }} aria-hidden="true">
-        <div class="fs__badge" data-testid={`fs-rival-${seat}`}>
-          <span class="fs__label">Rival</span>
+        <div class="duo-hud duo-hud--inline fs__badge" data-testid={`fs-rival-${seat}`}>
+          <span class="duo-hud__label">{sideName(mode, rival)} goals</span>
           <Pips
             goals={view.goals[rival]}
             colour={SEAT_COLOUR[rival]}
             testId={`fs-pips-rival-${seat}`}
           />
         </div>
-        <div class="fs__badge" data-testid={`fs-mine-${seat}`}>
-          <span class="fs__label">You</span>
+        <div class="duo-hud duo-hud--inline fs__badge" data-testid={`fs-mine-${seat}`}>
+          <span class="duo-hud__label">{sideName(mode, seat)} goals</span>
           <Pips
             goals={view.goals[seat]}
             colour={SEAT_COLOUR[seat]}
@@ -201,10 +202,18 @@ export function FlickSeat(props: Props) {
         </div>
       </div>
       <div class="fs__side fs__side--right" style={{ width: margin }}>
-        <p class="fs__count" data-testid={`fs-count-${seat}`} aria-hidden="true">
+        <p
+          class="duo-hud duo-hud--inline fs__count"
+          data-testid={`fs-count-${seat}`}
+          aria-hidden="true"
+        >
           {flickLabel(view, seat)}
         </p>
-        <p class="fs__status" data-testid={`fs-status-${seat}`} role="status">
+        <p
+          class="duo-hud duo-hud--inline fs__status"
+          data-testid={`fs-status-${seat}`}
+          role="status"
+        >
           {status}
         </p>
         <div

@@ -1,5 +1,6 @@
-import type { Seat } from "@web-games/two-player-core";
+import type { MatchMode, Seat } from "@web-games/two-player-core";
 import { LANE_HALF, type StampedeView } from "@web-games/two-player-core/games/93-stampede";
+import { sideName } from "../../shell/seats";
 
 /** The virtual canvas of one lane: 360 pt wide with the runner in the middle, feet on the ground line. */
 export const CANVAS = { width: 360, height: 380 } as const;
@@ -40,11 +41,16 @@ export interface Label {
 }
 
 /** The line at the bottom of the lane. */
-export const labelFor = (view: StampedeView, seat: Seat, isBot: boolean): Label => {
+export const labelFor = (
+  view: StampedeView,
+  seat: Seat,
+  isBot: boolean,
+  mode: MatchMode = "friend",
+): Label => {
   const rival: Seat = seat === "p1" ? "p2" : "p1";
   if (view.winner === "draw") return { text: "Both hit. Run it again", tone: "draw" };
   if (view.winner === seat) return { text: "Last one standing!", tone: "won" };
-  if (view.winner === rival) return { text: "You got hit", tone: "lost" };
+  if (view.winner === rival) return { text: `${sideName(mode, seat)} got hit`, tone: "lost" };
   if (isBot) return { text: "Bot runs here", tone: "idle" };
   return view.runners[seat].canJump
     ? { text: "Tap to jump", tone: "go" }

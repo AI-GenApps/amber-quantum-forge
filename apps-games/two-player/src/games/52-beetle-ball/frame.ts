@@ -1,10 +1,11 @@
-import type { Seat } from "@web-games/two-player-core";
+import type { MatchMode, Seat } from "@web-games/two-player-core";
 import {
   ARENA_H,
   ARENA_W,
   type BeetleView,
   WARN_R,
 } from "@web-games/two-player-core/games/52-beetle-ball";
+import { sideName } from "../../shell/seats";
 
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 export const SEAT_DARK = { p1: "#B8402F", p2: "#2A63B5" } as const;
@@ -84,13 +85,14 @@ export const wordsFor = (
   phase: string,
   stunned: boolean,
   touched: boolean,
+  mode: MatchMode = "friend",
 ): Words => {
   if (result === "draw") return { text: "A tie, replay!", tone: "info" };
   if (result !== null) {
     if (isBot) return { text: result === seat ? "Bot scored" : "You scored", tone: "info" };
     return result === seat
       ? { text: "Goal!", tone: "good" }
-      : { text: "Rival scored", tone: "warn" };
+      : { text: `${sideName(mode, result)} scored`, tone: "warn" };
   }
   if (isBot) return { text: "Bot pushes here", tone: "info" };
   if (phase === "countdown") return { text: "Get ready", tone: "info" };

@@ -149,3 +149,11 @@ no external payment links; coins not redeemable for money.
 - Build 0.1.0 (7) uploaded by hand to Internal testing as a draft (not rolled out). No testers yet; the owner will add them.
 - Form factors: Google Play Games on PC opted out. Android XR has no opt-out and follows the phone track.
 - Play lists a "previous app signing key" first used 2026-09-26 (0% install base), origin unknown.
+
+### Update 2026-12-18 (build 8)
+
+- Internal testing draft is now 0.1.0 (8), built from main `391e336e` (match relay client). Build 7 was removed from the draft. Not rolled out; no testers configured.
+- Store description updated to the 1741-character text with the AI-opponents sentence.
+- Data safety: Name now also has the App functionality purpose. Content rating kept as submitted ("users interact": No, owner decision).
+- API uploads send pending changes for review automatically, so drafts are uploaded in Play Console.
+- Evidence: `.agents/resources/2026-12-18/ludo-play-update/`.

@@ -280,8 +280,6 @@ describe("spike grid view: vs Bot", () => {
     await play("bot", 3);
     expect(q("zone-p2")?.dataset.disabled).toBe("true");
     expect(q("spike-label-p2")?.textContent).toBe("Bot dodges here");
-    expect(q("spike-chip-own-p2")?.textContent).toContain("Bot");
-    expect(q("spike-chip-rival-p1")?.textContent).toContain("Bot");
     const start = tileOf("spike-hopper-own-p2");
     let moved = false;
     for (let i = 0; i < 120 && !moved; i += 1) {

@@ -1,4 +1,4 @@
-/** All tuning for Wheelie in one table. Angles are degrees, times are fixed steps (60 a second). */
+/** All tuning for One-Wheel Wonder in one table. Angles are degrees, times are fixed steps (60 a second). */
 export const STEPS_PER_SECOND = 60;
 export const DT = 1 / STEPS_PER_SECOND;
 

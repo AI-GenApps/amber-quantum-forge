@@ -1,4 +1,4 @@
-import type { Point, Size } from "@web-games/two-player-core";
+import type { MatchMode, Point, Seat as SideSeat, Size } from "@web-games/two-player-core";
 import {
   FLIPPER_PIVOT_X,
   FLIPPER_PIVOT_Y,
@@ -7,8 +7,8 @@ import {
   type PinballView,
   TABLE_HEIGHT,
   TABLE_WIDTH,
-  TARGET_POINTS,
 } from "@web-games/two-player-core/games/106-pinball-duel";
+import { sideSays } from "../../shell/seats";
 
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 
@@ -66,10 +66,6 @@ export const litFor = (view: PinballView): readonly (number | null)[] => {
   return [centre, b, a];
 };
 
-/** Point pips: one per point to win, filled for the points scored. */
-export const pipsOf = (points: number): readonly boolean[] =>
-  Array.from({ length: TARGET_POINTS }, (_, i) => i < points);
-
 /** The post's ring light, 1 just hit down to 0 dark; `age` is the steps since the hit or null. */
 export const glowOf = (age: number | null, lightTicks: number): number =>
   age === null ? 0 : Math.max(0, 1 - age / lightTicks);
@@ -106,12 +102,19 @@ export interface Caption {
 }
 
 /** The line under the table for this seat. */
-export const captionFor = (view: PinballView, phase: string, isBot: boolean): Caption => {
+export const captionFor = (
+  view: PinballView,
+  phase: string,
+  isBot: boolean,
+  mode: MatchMode = "friend",
+  me: SideSeat = "p1",
+): Caption => {
+  const other: SideSeat = me === "p1" ? "p2" : "p1";
   if (view.ended) {
     return view.points.own > view.points.rival
-      ? { text: "You win the table", tone: "go" }
+      ? { text: `${sideSays(mode, me, "win", "wins")} the table`, tone: "go" }
       : view.points.own < view.points.rival
-        ? { text: "Rival wins the table", tone: "warn" }
+        ? { text: `${sideSays(mode, other, "win", "wins")} the table`, tone: "warn" }
         : { text: "Level at the bell: a draw", tone: "plain" };
   }
   if (phase === "countdown") return { text: "Get ready", tone: "plain" };

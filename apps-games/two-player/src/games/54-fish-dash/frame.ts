@@ -40,6 +40,13 @@ export const frameFor = (size: { width: number; height: number }): Frame => {
   };
 };
 
+/** Narrowest box that still holds one word of the prompt. */
+const MIN_MARGIN = 52;
+
+/** Pixels of open water on each side of the lane, never less than the prompt needs. */
+export const marginOf = (frame: Frame, width: number): number =>
+  Math.max(MIN_MARGIN, Math.floor((width - LANE_W * frame.scale) / 2));
+
 /** A pointer x in the seat's own pixel frame as a lane x, 0 to 100. */
 export const laneXAt = (frame: Frame, px: number, width: number): number =>
   Math.min(LANE_W, Math.max(0, (px - width / 2) / frame.scale + LANE_W / 2));
@@ -48,8 +55,11 @@ export const laneXAt = (frame: Frame, px: number, width: number): number =>
 export const pixelXAt = (frame: Frame, laneX: number, width: number): number =>
   (laneX - LANE_W / 2) * frame.scale + width / 2;
 
-/** Metres with one decimal: 123 lane units is "12.3 m". */
-export const metres = (units: number): string => `${(units * METRES_PER_UNIT).toFixed(1)} m`;
+/** Metres with one decimal: 123 lane units is "12.3 m". From 100 m the decimal goes, to fit the side pill. */
+export const metres = (units: number): string => {
+  const m = units * METRES_PER_UNIT;
+  return `${m.toFixed(m < 99.95 ? 1 : 0)} m`;
+};
 
 export const seatName = (seat: Seat): string => (seat === "p1" ? "Coral" : "Blue");
 
@@ -95,7 +105,7 @@ export interface Words {
   tone: "info" | "good" | "warn";
 }
 
-/** The line shown at the top of the lane. */
+/** The line shown beside the lane. */
 export const wordsFor = (
   isBot: boolean,
   phase: string,

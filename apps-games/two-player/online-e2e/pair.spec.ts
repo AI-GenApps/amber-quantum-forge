@@ -3,7 +3,7 @@ import jsQR from "jsqr";
 
 async function pair(host: Page, guest: Page, game: string, switchTo?: string, developer = false) {
   await host.goto("/");
-  await host.locator('[data-game="' + game + '"] button').click();
+  await host.locator('[data-game="' + game + '"] button.catalog__open').click();
   await host.getByText("Play on two phones").click();
   await host.getByText("Create invite").click();
   await expect(host.getByAltText(/Scan this/)).toBeVisible();
@@ -208,16 +208,17 @@ for (const [slug, selector] of [
     const guest = await browser.newPage({ viewport: { width: 360, height: 740 } });
     await prepareDisconnect(guest);
     await pair(page, guest, slug);
+    const prompt = slug === "four-in-a-row" ? "Slide, lift to drop" : "Your move";
     for (const player of [page, guest]) {
-      await expect(player.getByText("Your move")).toBeVisible({ timeout: 10000 });
+      await expect(player.getByText(prompt)).toBeVisible({ timeout: 10000 });
       if (player === guest) {
         await reconnect(page, guest);
-        await expect(guest.getByText("Your move")).toBeVisible();
+        await expect(guest.getByText(prompt)).toBeVisible();
       }
       await player.locator(selector).first().dispatchEvent("click");
-      await expect(player.getByText("Their turn")).toBeVisible();
+      await expect(player.getByText(player === page ? "Blue's turn" : "Red's turn")).toBeVisible();
     }
-    await expect(page.getByText("Your move")).toBeVisible();
+    await expect(page.getByText(prompt)).toBeVisible();
     await guest.close();
   });
 }
@@ -227,7 +228,7 @@ test("unreadable room responses show a friendly recovery message", async ({ page
     route.fulfill({ json: { unexpected: "internal" } }),
   );
   await page.goto("/");
-  await page.locator('[data-game="tic-tac-toe"] button').click();
+  await page.locator('[data-game="tic-tac-toe"] button.catalog__open').click();
   await page.getByText("Play on two phones").click();
   await page.getByText("Create invite").click();
   await expect(page.getByRole("alert")).toHaveText(

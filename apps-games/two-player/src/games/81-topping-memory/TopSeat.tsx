@@ -5,7 +5,8 @@ import type {
 } from "@web-games/two-player-core/games/81-topping-memory";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
-import { sideName } from "../../shell/SeatOverlay";
+import { TurnPrompt } from "../../layout";
+import { opponentName, sideName, sideSays } from "../../shell/seats";
 import { Bell } from "./Bell";
 import { useOneFinger } from "./oneFinger";
 import { Pizza, SPOTS } from "./Pizza";
@@ -21,7 +22,7 @@ const stageOf = (view: ToppingView, live: boolean): Stage =>
 
 /** The line above the pizza. */
 const statusText = (props: Props, stage: Stage): string => {
-  const { seat, view } = props;
+  const { seat, view, mode } = props;
   const mine = view.bells[seat];
   switch (stage) {
     case "ready":
@@ -32,13 +33,16 @@ const statusText = (props: Props, stage: Stage): string => {
       return "Your turn to build!";
     case "build": {
       if (mine) return "Locked in. Waiting";
-      if (view.bells[seat === "p1" ? "p2" : "p1"]) return "They rang! Finish and ring";
+      if (view.bells[seat === "p1" ? "p2" : "p1"])
+        return `${opponentName(mode, seat)} rang! Finish and ring`;
       return `Build it: ${view.pizza.length} of ${view.k}`;
     }
     default: {
       if (view.winner === "draw") return "Nobody scores";
-      if (view.winner === seat) return "Right! You take the round";
-      return view.result?.correct[seat] ? "Right, but they rang first" : "Not quite";
+      if (view.winner === seat) return `Right! ${sideSays(mode, seat, "take", "takes")} the round`;
+      return view.result?.correct[seat]
+        ? `Right, but ${opponentName(mode, seat)} rang first`
+        : "Not quite";
     }
   }
 };
@@ -112,13 +116,13 @@ export function TopSeat(props: Props) {
       onPointerDown={finger.onPointerDown}
     >
       <div class="tm__head">
-        <p
-          class="tm__status"
+        <TurnPrompt
+          class="duo-hud--inline tm__status"
           data-testid={`tm-status-${seat}`}
           data-active={building ? "true" : "false"}
         >
           {statusText(props, stage)}
-        </p>
+        </TurnPrompt>
         <p class="tm__rival" data-testid={`tm-rival-${seat}`}>
           <span class="sr-only">{`${sideName(mode, rival)} has placed ${view.rivalPlaced} of ${view.k}`}</span>
           {Array.from({ length: view.k }, (_, i) => (

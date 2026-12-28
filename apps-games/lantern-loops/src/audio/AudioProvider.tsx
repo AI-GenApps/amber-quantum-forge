@@ -34,7 +34,7 @@ export function AudioProvider({ children }: { children?: ComponentChildren }) {
   );
 
   useEffect(() => {
-    const stopPause = lifecycle.onPause(() => void audio.suspend());
+    const stopPause = lifecycle.onPause(async () => audio.suspend());
     const stopResume = lifecycle.onResume(() => void audio.resume());
     return () => {
       stopPause();

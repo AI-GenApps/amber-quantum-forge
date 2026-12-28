@@ -24,18 +24,13 @@
 .sc-flash { fill: #ffd166; opacity: 0.22; }
 .sc-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.7); stroke-width: 3; }
 .sc-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.92; }
-.sc__hud { position: absolute; left: 12px; right: 12px; top: 6px; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
 .sc__score { display: inline-flex; gap: 10px; }
-.sc__goals { display: inline-flex; align-items: center; gap: 6px; font-family: var(--wg-font-display); font-weight: 800; font-size: 1.25rem; color: #f6fff4; text-shadow: 0 1px 0 rgba(11, 61, 32, 0.9); }
+.sc__goals { display: inline-flex; align-items: center; gap: 4px; font-weight: 800; font-size: 1.05rem; }
 .sc__dot { display: block; width: 12px; height: 12px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(20, 22, 43, 0.55); }
-.sc__clock { margin: 0; padding: 1px 10px; border-radius: 999px; font-family: var(--wg-font-display); font-weight: 800; font-size: 0.85rem; background: rgba(20, 22, 43, 0.55); color: #f4f1fa; }
-.sc__clock--golden { background: #ffd166; color: #14162b; }
-.sc__caption { position: absolute; left: 0; right: 0; bottom: 6px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f6fff4; text-shadow: 0 1px 0 rgba(11, 61, 32, 0.95), 0 0 6px rgba(11, 61, 32, 0.8); pointer-events: none; }
-.sc__caption--go { color: #ffe9a8; }
-.sc__caption--warn { color: #ffd0c9; }
+.sc__clock--golden.duo-hud { background: #ffd166; color: #14162b; }
+.sc .sc__caption--go { color: #ffe9a8; }
+.sc .sc__caption--warn { color: #ffd0c9; }
 /* Grass to spare either side: clock top left, score top right, caption bottom left, all clear of the goals. */
-.sc--side .sc__hud { top: 8px; left: 6px; right: 6px; }
-.sc--side .sc__clock { max-width: calc(var(--sc-margin) - 10px); box-sizing: border-box; text-align: center; font-size: 0.78rem; padding: 1px 6px; }
-.sc--side .sc__score { flex-direction: column; gap: 0; align-items: flex-end; }
-.sc--side .sc__goals { font-size: 1.05rem; }
-.sc--side .sc__caption { left: 6px; right: auto; width: calc(var(--sc-margin) - 12px); text-align: left; font-size: 0.74rem; line-height: 1.15; bottom: 8px; }
+.sc--side .duo-hud--score { max-width: calc(var(--sc-margin) - 8px); padding: 4px 6px; border-radius: 12px; left: 4px; }
+.sc--side .duo-hud--right { left: auto; right: 4px; flex-direction: column; align-items: center; gap: 0; }
+.sc--side .duo-hud--hint { left: 4px; transform: none; width: calc(var(--sc-margin) - 8px); padding: 6px 4px; }

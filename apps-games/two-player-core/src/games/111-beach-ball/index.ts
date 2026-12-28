@@ -11,7 +11,7 @@ export * from "./types";
 export const metadata = {
   id: 111,
   slug: "beach-ball",
-  name: "Beach Ball",
+  name: "Otter Splash",
   arch: "RP",
   minTouchPoints: 2,
   hasBot: true,

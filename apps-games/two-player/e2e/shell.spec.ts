@@ -9,9 +9,11 @@ test("home lists the developer sandbox and the pre-game card shows rules, modes 
 }) => {
   await page.goto("/");
   await expect(page.locator("[data-testid='catalog'] [data-game]")).toHaveCount(ENTRIES.length);
-  await expect(page.getByTestId("scoreboard")).toContainText("Red");
+  await expect(page.getByTestId("score-pill")).toContainText("Red");
   await shot(page, "home.png");
-  await page.locator("[data-testid='sandbox'] [data-game='sandbox-tap'] button").click();
+  await page
+    .locator("[data-testid='sandbox'] [data-game='sandbox-tap'] button.catalog__open")
+    .click();
   await expect(page.getByTestId("pregame-title")).toHaveText("Sandbox: Tap Race");
   await expect(page.getByTestId("pregame-rules")).toContainText("first to ten taps");
   await expect(page.getByTestId("mode-friend")).toHaveAttribute("aria-pressed", "true");
@@ -166,6 +168,59 @@ test("the exit tab also works from a held touch", async ({ page }) => {
   // lift lands on the catalog row under the exit tab, so it is checked before the lift.
   await expect(page.getByTestId("brand")).toBeVisible();
   await touchUp(cdp);
+});
+
+test("the dock hides while scrolling down, returns on the way up and leaves cards alone", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const dock = page.getByTestId("dock");
+  const screen = page.locator(".wg-screen");
+  const scrollTo = (top: number) => screen.evaluate((el, y) => el.scrollTo(0, y), top);
+  await expect(dock).toBeInViewport();
+
+  // Swiping a row sideways is not scrolling the screen.
+  await page
+    .locator("[data-testid='row-RT'] ul")
+    .evaluate((el) => el.scrollTo({ left: 300, behavior: "instant" }));
+  await page.waitForTimeout(200);
+  await expect(dock).toHaveAttribute("data-hidden", "false");
+
+  await scrollTo(600);
+  await expect(dock).toHaveAttribute("data-hidden", "true");
+  await expect(dock).not.toBeInViewport();
+  await scrollTo(500);
+  await expect(dock).toHaveAttribute("data-hidden", "false");
+  await expect(dock).toBeInViewport();
+
+  // At the very end the last tile sits above the dock.
+  await scrollTo(100_000);
+  await expect(dock).toHaveAttribute("data-hidden", "true");
+  await page.getByTestId("tab-games").focus();
+  await page.keyboard.press("Tab");
+  await expect(dock).toBeInViewport();
+  const lastTile = await page.locator("[data-testid='sandbox'] [data-game]").last().boundingBox();
+  const bar = await dock.boundingBox();
+  if (!lastTile || !bar) throw new Error("layout boxes missing");
+  expect(lastTile.y + lastTile.height).toBeLessThan(bar.y - 20);
+
+  await page.getByTestId("surprise").click();
+  await expect(page.getByTestId("pregame-title")).toBeVisible();
+  await expect(dock).toHaveCount(0);
+});
+
+test("a hearted game is listed under Favourites after a reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByTestId("tab-favourites").click();
+  await expect(page.getByTestId("favourites-empty")).toBeVisible();
+  await expect(page.getByTestId("tab-favourites")).toHaveAttribute("aria-current", "page");
+  await page.getByTestId("tab-games").click();
+  await page.getByTestId("fav-chess").click();
+  await page.reload();
+  await page.getByTestId("tab-favourites").click();
+  await expect(page.locator("[data-testid='favourites'] [data-game]")).toHaveCount(1);
+  await page.locator("[data-game='chess'] button.catalog__open").click();
+  await expect(page.getByTestId("pregame-favourite")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("settings persist across a reload", async ({ page }) => {

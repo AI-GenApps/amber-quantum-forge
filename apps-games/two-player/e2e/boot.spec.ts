@@ -12,7 +12,7 @@ test("the app boots to a home that lists every registered game under its archety
   page,
 }) => {
   await page.goto("/");
-  await expect(page.getByTestId("brand")).toHaveText("Duo Arcade (working title)");
+  await expect(page.getByTestId("brand")).toHaveText("Thumbfoolery");
   await expect(page.getByRole("tab")).toHaveCount(ARCHETYPES.length + 1);
   await expect(page.getByRole("tab", { name: "All", exact: true })).toHaveAttribute(
     "aria-selected",

@@ -6,7 +6,7 @@ import type {
 } from "@web-games/two-player-core/games/96-fleet-hunt";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
-import { sideName } from "../../shell/SeatOverlay";
+import { opponentName, sideName, sidePossessive } from "../../shell/seats";
 import { Banner } from "./Banner";
 import { BotPanel, Cover, Waiting } from "./Faces";
 import { cellName, fleetLayout } from "./layout";
@@ -40,7 +40,8 @@ const faceOf = ({ view, seat, mode, isBot }: Props): Face => {
 const statusOf = (props: Props, face: Face): string => {
   const { view, seat, phase, mode } = props;
   if (phase === "countdown") return "Get ready";
-  if (view.winner !== null) return view.winner === seat ? "All ships sunk!" : "Your fleet is sunk";
+  if (view.winner !== null)
+    return view.winner === seat ? "All ships sunk!" : `${sidePossessive(mode, seat)} fleet is sunk`;
   if (face === "bot") {
     if (view.turn !== seat) return "Waiting";
     return view.phase === "placement" ? "Bot is placing" : "Bot is firing";
@@ -49,7 +50,7 @@ const statusOf = (props: Props, face: Face): string => {
   if (face === "place") return "Place your fleet";
   if (face === "wait") return mode === "bot" ? "Bot is placing" : "Waiting";
   if (view.turn === seat) return "Your shot";
-  return mode === "bot" ? "Bot is firing" : "Their shot";
+  return mode === "bot" ? "Bot is firing" : `${opponentName(mode, seat)}'s shot`;
 };
 
 /** One seat of Fleet Hunt. Nothing of a hidden fleet is drawn unless this seat is the one to move. */
@@ -117,6 +118,7 @@ export function FleetSeat(props: Props) {
           seat={seat}
           view={view}
           layout={layout}
+          opponent={opponentName(mode, seat)}
           enabled={enabled && view.phase === "shooting"}
           animate={!reducedMotion}
           submit={submit}

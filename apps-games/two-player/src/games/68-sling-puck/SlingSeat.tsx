@@ -10,6 +10,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { TurnPrompt } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import { Badge, Band, IceDefs, Puck, Rink } from "./Art";
 import { boxOf, originOf, puckAt, pullBetween, rinkToSeat, seatToRink, VB } from "./geometry";
 import { statusText } from "./status";
@@ -30,7 +32,7 @@ const snapshot = (view: SlingView) => ({
 });
 
 /**
- * One seat of Sling Puck: the whole rink upright in this seat's frame, its own pucks nearest. The
+ * One seat of Glacier Flick: the whole rink upright in this seat's frame, its own pucks nearest. The
  * seat to move presses on one of its pucks, pulls back (a band stretches from the puck) and lifts
  * to flick it. One finger per seat; the shell turns the top copy and mirrors the touches.
  */
@@ -137,8 +139,8 @@ export function SlingSeat({
   }, [view]);
 
   const rival = rivalOf(seat);
-  const rivalLabel = mode === "bot" && !isBot ? "Bot" : "Rival";
-  const status = statusText(view, playing, isBot, hint);
+  const rivalLabel = opponentName(mode, seat);
+  const status = statusText(view, playing, isBot, hint, mode);
   const held = view.held;
   const heldPuck = held ? view.pucks.find((p) => p.id === held.puck) : undefined;
   const dim = view.stage === "aim" && !view.yourTurn;
@@ -162,9 +164,9 @@ export function SlingSeat({
       data-reduced={reducedMotion ? "true" : "false"}
     >
       <div class="sp-head">
-        <p class="sp-status" data-testid={`status-${seat}`} role="status">
+        <TurnPrompt class="duo-hud--inline" data-testid={`status-${seat}`}>
           {status}
-        </p>
+        </TurnPrompt>
         <div
           class="sp-clock"
           aria-hidden="true"
@@ -180,7 +182,7 @@ export function SlingSeat({
           viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={`Rink: ${view.across[seat]} of your ${PUCKS_PER_SEAT} pucks are across`}
+          aria-label={`Rink: ${view.across[seat]} of ${PUCKS_PER_SEAT} pucks are across`}
         >
           <IceDefs />
           <Rink seat={seat} />
@@ -197,7 +199,7 @@ export function SlingSeat({
           {dim ? <rect x="0" y="0" width="100" height="170" rx="6" class="sp-dim" /> : null}
           {held && heldPuck ? <Band held={held} puck={heldPuck} /> : null}
           <Badge
-            x={-17}
+            x={-20}
             y={34}
             tone={rival}
             label={rivalLabel}
@@ -206,16 +208,16 @@ export function SlingSeat({
             id={`home-${rival}-${seat}`}
           />
           <Badge
-            x={-17}
+            x={-20}
             y={136}
             tone={seat}
-            label="You"
+            label={sideName(mode, seat)}
             value={view.home[seat]}
             note="at home"
             id={`home-${seat}-${seat}`}
           />
           <g
-            transform="translate(117 85)"
+            transform="translate(119 85)"
             data-testid={`flicks-${seat}`}
             data-flick={view.flicks[seat]}
           >

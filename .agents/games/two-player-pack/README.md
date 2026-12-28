@@ -1,6 +1,6 @@
 # Two-player pack (epic 30)
 
-Working title: Duo Arcade (working title). 103 original two-player games in one portrait, offline web app: same-device split screen (seat 1 at the bottom, seat 2 at the top, rotated 180 degrees) and against a bot with three levels. Delivered as a base shell PR plus ten stacked batch PRs.
+Name: Thumbfoolery. 103 original two-player games in one portrait, offline web app: same-device split screen (seat 1 at the bottom, seat 2 at the top, rotated 180 degrees) and against a bot with three levels. Delivered as a base shell PR plus ten stacked batch PRs.
 
 | File | Content |
 | --- | --- |

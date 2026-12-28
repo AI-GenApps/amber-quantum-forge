@@ -1,4 +1,4 @@
-import type { Point, Seat, Size } from "@web-games/two-player-core";
+import type { MatchMode, Point, Seat, Size } from "@web-games/two-player-core";
 import {
   COURT_L,
   COURT_W,
@@ -9,6 +9,7 @@ import {
   STEPS_PER_SECOND,
   TARGET_BASKETS,
 } from "@web-games/two-player-core/games/112-hoops-duel";
+import { sideName, sideSays } from "../../shell/seats";
 
 export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 /** Pixels of finger drag that mean full speed, as the rules say. */
@@ -69,22 +70,29 @@ export interface Caption {
 }
 
 /** The line for this seat under the score. */
-export const captionFor = (view: HoopsView, seat: Seat, phase: string, isBot: boolean): Caption => {
+export const captionFor = (
+  view: HoopsView,
+  seat: Seat,
+  phase: string,
+  isBot: boolean,
+  mode: MatchMode = "friend",
+): Caption => {
+  const other: Seat = seat === "p1" ? "p2" : "p1";
   if (view.over) {
     if (view.winner === "draw") return { text: "A draw", tone: "plain" };
     return view.winner === seat
-      ? { text: "You win", tone: "go" }
-      : { text: "Rival wins", tone: "warn" };
+      ? { text: sideSays(mode, seat, "win", "wins"), tone: "go" }
+      : { text: sideSays(mode, other, "win", "wins"), tone: "warn" };
   }
   if (phase !== "playing") return { text: "Get ready", tone: "plain" };
   if (view.phase === "pause" && view.last) {
     return view.last.scorer === seat
-      ? { text: "Basket for you", tone: "go" }
-      : { text: "Basket against you", tone: "warn" };
+      ? { text: `Basket for ${sideName(mode, seat)}`, tone: "go" }
+      : { text: `Basket for ${sideName(mode, other)}`, tone: "warn" };
   }
   if (isBot) return { text: "Bot plays here", tone: "plain" };
   if (view.me.carrying) return { text: "Lift your thumb to shoot", tone: "go" };
-  if (view.rival.carrying) return { text: "Rival has the ball", tone: "plain" };
+  if (view.rival.carrying) return { text: `${sideName(mode, other)} has the ball`, tone: "plain" };
   if (view.ball.inFlight) return { text: "Shot in the air", tone: "plain" };
   return halfOf(view.ball.y) === "mine"
     ? { text: "Get the loose ball", tone: "go" }

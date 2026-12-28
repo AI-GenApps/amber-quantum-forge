@@ -56,6 +56,7 @@ const arm = (state: GemState, rng: Rng): GemState => {
     round: armRound(state.tick, wait),
     flickers: planFlickers(rng, state.tick, wait),
     early: NOBODY,
+    grabbed: NOBODY,
     arms: state.arms + 1,
   };
 };
@@ -65,6 +66,7 @@ const emptyState = (): GemState => ({
   round: armRound(0, 0),
   flickers: [],
   early: NOBODY,
+  grabbed: NOBODY,
   arms: 0,
   verdict: null,
   grabs: { p1: 0, p2: 0 },
@@ -78,12 +80,14 @@ export const isLegal = (state: GemState, seat: Seat, action: GemAction): boolean
   SEATS.includes(seat) &&
   action?.type === "grab" &&
   !state.early[seat] &&
+  !state.grabbed[seat] &&
   state.round.phase !== "decided";
 
 /**
- * A grab. After the lid opens the first one wins the round. Before it opens it is a false start,
- * written down here and settled in the next `step`: if both seats jumped the gun in the same step
- * the wait is void, otherwise the other seat wins.
+ * A grab. Grabs are written down here and settled in the next `step`. Before the lid opens a grab
+ * is a false start: if both seats jumped the gun in the same step the wait is void, otherwise the
+ * other seat wins. After it opens the first grab wins; two grabs in the same step are a tie that a
+ * seeded coin breaks, so neither seat gains from having its input read first.
  */
 export const apply = (state: GemState, seat: Seat, action: GemAction): GemState => {
   if (!isLegal(state, seat, action)) {
@@ -93,11 +97,20 @@ export const apply = (state: GemState, seat: Seat, action: GemAction): GemState 
   if (current.phase === "waiting") {
     return { ...state, round: current, early: { ...state.early, [seat]: true } };
   }
-  const result = pressRound(current, seat, state.tick, CONFIG);
-  if (result.kind !== "hit") return { ...state, round: result.round };
+  if (current.phase !== "cued") return { ...state, round: current };
+  return { ...state, round: current, grabbed: { ...state.grabbed, [seat]: true } };
+};
+
+/** Settles the grabs made after the lid opened since the last step. */
+const settleGrabs = (state: GemState, rng: Rng): GemState => {
+  const { p1, p2 } = state.grabbed;
+  if (!p1 && !p2) return state;
+  const seat: Seat = p1 && p2 ? (rng.chance(0.5) ? "p1" : "p2") : p1 ? "p1" : "p2";
+  const result = pressRound(state.round, seat, state.tick, CONFIG);
   return {
     ...state,
     round: result.round,
+    grabbed: NOBODY,
     verdict: "grab",
     grabs: { ...state.grabs, [seat]: 1 },
     winner: seat,
@@ -125,9 +138,11 @@ const settleEarly = (state: GemState): GemState => {
   };
 };
 
-/** One step: time passes, the lid opens when due, early grabs are settled and a void wait is re-armed. */
+/** One step: grabs after the open are settled, time passes, the lid opens when due, early grabs are settled and a void wait is re-armed. */
 export const step = (state: GemState, rng: Rng): GemState => {
   if (state.winner !== null) return state;
+  const grabbed = settleGrabs(state, rng);
+  if (grabbed.winner !== null) return { ...grabbed, tick: state.tick + 1 };
   const ticked: GemState = { ...state, tick: state.tick + 1 };
   const settled = settleEarly({
     ...ticked,

@@ -3,7 +3,9 @@ import type { PotatoView, ThrowAction } from "@web-games/two-player-core/games/8
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { Catcher, HEAT_NAMES, Potato, Smoke } from "./art";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
+import { Catcher, HEAT_NAMES, Kitchen, Potato, Smoke } from "./art";
 import { loserOf, potatoLayout, potatoPoint } from "./layout";
 import { ThrowBar } from "./ThrowBar";
 import "./potato.css";
@@ -87,6 +89,7 @@ export function PotatoSeat(props: SeatProps<PotatoView, ThrowAction>) {
         role="img"
         aria-label={HEAT_NAMES[view.heat]}
       >
+        <Kitchen width={size.width} top={layout.catcher.y + 26} height={size.height} />
         <ThrowBar bar={layout.bar} meter={view.meter} own={holding} locked={locked} />
         <Catcher
           x={layout.catcher.x}
@@ -106,16 +109,16 @@ export function PotatoSeat(props: SeatProps<PotatoView, ThrowAction>) {
         ) : null}
         {loser === seat ? <Smoke x={point.x} y={point.y - 8} /> : null}
       </svg>
-      <p class="hp__throws" data-testid={`hp-throws-${seat}`}>
-        {view.throws[seat]}
-        <span> passes</span>
-      </p>
-      <p class="hp__rival" data-testid={`hp-rival-${seat}`}>
-        {view.throws[rival]}
-      </p>
-      <p class="hp__label" data-testid={`hp-label-${seat}`}>
+      <GameScore label="Passes" value={view.throws[seat]} data-testid={`hp-throws-${seat}`} />
+      <GameScore
+        label={`${opponentName(props.mode, seat)} passes`}
+        value={view.throws[rival]}
+        corner="right"
+        data-testid={`hp-rival-${seat}`}
+      />
+      <GameHint class="hp__label" data-testid={`hp-label-${seat}`}>
         {caption(props, loser)}
-      </p>
+      </GameHint>
     </div>
   );
 }

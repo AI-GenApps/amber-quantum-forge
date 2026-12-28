@@ -4,6 +4,8 @@ import type { Coord } from "@web-games/two-player-core/kits/grid";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { type CellHighlight, GridBoard } from "../../kits/grid";
+import { TurnPrompt } from "../../layout";
+import { opponentName, sideSays, turnText } from "../../shell/seats";
 import { DiscFace, FlipDisc } from "./Disc";
 import "./reversi.css";
 
@@ -36,15 +38,19 @@ export const statusText = (
   const { seat, view, phase, isBot, mode } = props;
   if (view.winner === "draw") return "Level on discs";
   if (view.winner !== null) {
-    if (view.winner === seat) return "More discs, you win";
-    return isBot ? "Bot wins" : mode === "bot" ? "Bot wins" : "They win";
+    if (view.winner === seat) {
+      return `More discs, ${mode === "bot" ? "you win" : sideSays(mode, seat, "win", "wins")}`;
+    }
+    return sideSays(mode, view.winner, "win", "wins");
   }
   if (phase !== "playing") return "Get ready";
   if (view.passed !== null) {
-    return view.passed === seat ? "No move, passing" : "They pass, go again";
+    return view.passed === seat
+      ? "No move, passing"
+      : `${opponentName(mode, seat)} passes, go again`;
   }
   if (view.turn === seat) return isBot ? "Thinking..." : "Your move";
-  return mode === "bot" ? "Bot's turn" : "Their turn";
+  return turnText(mode, seat, view.turn);
 };
 
 function CountChip({ seat, count, mine }: { seat: Seat; count: number; mine: boolean }) {
@@ -118,18 +124,16 @@ export function ReversiSeat(props: SeatProps<ReversiView, ReversiAction>) {
       data-moves={view.moves}
       data-mine={mine ? "true" : "false"}
     >
-      <p
-        class="rev-head"
-        data-testid={`rev-status-${seat}`}
-        data-active={mine ? "true" : "false"}
-        aria-live="polite"
-      >
-        <span class="rev-say">{statusText(props)}</span>
-        <span class="rev-counts">
+      <div class="rev-head">
+        <TurnPrompt class="duo-hud--inline rev-say" data-testid={`rev-status-${seat}`}>
+          {statusText(props)}
+        </TurnPrompt>
+        <span class="duo-hud duo-hud--inline rev-counts">
+          <span class="duo-hud__label">Discs</span>
           <CountChip seat={seat} count={view.counts[seat]} mine />
           <CountChip seat={otherSeat(seat)} count={view.counts[otherSeat(seat)]} mine={false} />
         </span>
-      </p>
+      </div>
       <div
         class={`rev-board${mine ? "" : " rev-board--waiting"}`}
         style={{ width: `${side}px`, height: `${side}px` }}

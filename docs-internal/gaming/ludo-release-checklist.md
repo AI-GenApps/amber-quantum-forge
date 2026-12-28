@@ -382,7 +382,7 @@ secret set LUDO_GOOGLE_SERVICES_JSON --env games-ludo-release`.
 |---|---|---|
 | `app` | `ludo` | The game |
 | `build_number` | integer, optional | Android version code (`--build-number`). Empty uses the pubspec value (`0.1.0+6`). Must be above every earlier Play upload; required when uploading |
-| `upload_track` | `none` (default), `internal`, `alpha` | After the build, upload to this Play track. Needs `PLAY_SERVICE_ACCOUNT_JSON` |
+| `upload_track` | `none` (default), `internal`, `alpha` | After the build, upload to this Play track. Needs `PLAY_SERVICE_ACCOUNT_JSON`. **Committing through the API sends pending Play changes for review automatically**, even for a draft release: Google rejected `changesNotSentForReview=true` on 2026-12-18. Use `none` and upload in Play Console unless the owner has approved sending for review |
 | `release_status` | `draft` (default), `completed` | Play release status for the upload. Keep `draft` until the app has a first release rolled out |
 
 The build runs `flutter analyze` and `flutter test`, builds the signed AAB with

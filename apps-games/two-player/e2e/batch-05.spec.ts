@@ -38,13 +38,13 @@ const GAMES: readonly GameCase[] = [
   { id: 57, slug: "timber-tap", name: "Timber Tap", drive: timberTap },
   { id: 59, slug: "hammer-strike", name: "Hammer Strike", drive: hammerStrike },
   { id: 61, slug: "block-hop", name: "Block Hop", drive: blockHop },
-  { id: 69, slug: "wheelie", name: "Wheelie", drive: wheelie },
+  { id: 69, slug: "wheelie", name: "One-Wheel Wonder", drive: wheelie },
   { id: 77, slug: "reel-race", name: "Reel Race", drive: reelRace },
   { id: 80, slug: "cheese-dash", name: "Cheese Dash", drive: cheeseDash },
   { id: 82, slug: "spike-flap", name: "Spike Flap", drive: spikeFlap },
   { id: 87, slug: "hoop-flap", name: "Hoop Flap", drive: hoopFlap },
-  { id: 91, slug: "road-dodge", name: "Road Dodge", drive: roadDodge },
-  { id: 93, slug: "stampede", name: "Stampede", drive: stampede },
+  { id: 91, slug: "road-dodge", name: "Lane Swerve", drive: roadDodge },
+  { id: 93, slug: "stampede", name: "Boulder Leap", drive: stampede },
 ];
 
 const MODES: readonly PlayMode[] = ["friend", "bot"];

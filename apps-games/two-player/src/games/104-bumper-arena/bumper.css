@@ -26,8 +26,6 @@
 .bumper-splash__ring--late { animation-delay: 220ms; }
 .bumper-stick__base { fill: rgba(244, 241, 250, 0.1); stroke: rgba(244, 241, 250, 0.7); stroke-width: 3; }
 .bumper-stick__knob { stroke: #f4f1fa; stroke-width: 3; opacity: 0.92; }
-.bumper__note { position: absolute; left: 0; right: 0; top: 8px; margin: 0; text-align: center; font-size: 0.8rem; letter-spacing: 0.06em; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(14, 63, 82, 0.9); pointer-events: none; }
-.bumper__label { position: absolute; left: 0; right: 0; bottom: 8px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 0.95rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(14, 63, 82, 0.9); pointer-events: none; }
 .bumper-cart__inner, .bumper-dizzy, .bumper-splash__ring { transform-box: fill-box; transform-origin: center; }
 @keyframes bumper-drift { from { transform: translateX(-1.5px); } to { transform: translateX(1.5px); } }
 @keyframes bumper-warn { from { opacity: 0.3; } to { opacity: 1; } }

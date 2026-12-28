@@ -31,6 +31,8 @@ export interface FourBoardProps {
   seat: "p1" | "p2";
   /** Column the ghost hovers over, or null. */
   ghost: number | null;
+  /** Shows a down arrow over every open column: where a disc can be dropped. */
+  arrows?: boolean;
   /** True when the dropped disc should fall and squash; false for reduced motion. */
   animate: boolean;
   testId: string;
@@ -51,7 +53,15 @@ function Disc({ seat, r }: { seat: "p1" | "p2"; r: number }) {
 }
 
 /** The whole board of one seat: backing, discs, the front slab with holes, win pulse and the ghost. */
-export function FourBoard({ view, layout, seat, ghost, animate, testId }: FourBoardProps) {
+export function FourBoard({
+  view,
+  layout,
+  seat,
+  ghost,
+  arrows = false,
+  animate,
+  testId,
+}: FourBoardProps) {
   const { board } = view;
   const slab = useMemo(() => slabPath(layout, board.width, board.height), [layout, board]);
   const r = layout.cell * 0.4;
@@ -113,6 +123,17 @@ export function FourBoard({ view, layout, seat, ghost, animate, testId }: FourBo
         );
       })}
       <path class="fiar-slab" d={slab} fill-rule="evenodd" />
+      {arrows &&
+        Array.from({ length: board.width }, (_, x) =>
+          cellAt(board, { x, y: 0 }) === null ? (
+            <path
+              key={x}
+              class="fiar-arrow"
+              transform={`translate(${ghostCentre(layout, x).x} ${ghostCentre(layout, x).y})`}
+              d={`M${-r * 0.45} ${-r * 0.2}L0 ${r * 0.3}L${r * 0.45} ${-r * 0.2}`}
+            />
+          ) : null,
+        )}
       {ghost !== null && (
         <g
           class={`fiar-ghost${ghostFull ? " fiar-ghost--blocked" : ""}`}

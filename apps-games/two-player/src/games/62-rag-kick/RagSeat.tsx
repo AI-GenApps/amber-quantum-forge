@@ -8,6 +8,8 @@ import {
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { TurnPrompt } from "../../layout";
+import { sideName } from "../../shell/seats";
 import { Arena, Clouds } from "./Arena";
 import { dirOf, frameFor, rivalOf, SEAT_COLOUR, SEAT_PALE, toPixel } from "./field";
 import { Player } from "./Player";
@@ -35,15 +37,15 @@ const useRagFeel = ({
   }, [seat, view, feel, size]);
 };
 
-const statusOf = (view: RagView, isBot: boolean): string => {
+const statusOf = (view: RagView, isBot: boolean, mode: SeatProps<RagView>["mode"]): string => {
   if (view.result === "draw") return "No goal: round drawn";
-  if (view.result) return view.result === view.you ? "Goal!" : "Goal for the rival";
+  if (view.result) return `Goal for ${sideName(mode, view.result)}`;
   return isBot ? "Bot hops here" : "";
 };
 
 /** One seat of Rag Kick: the whole pitch quarter-turned, this seat's own end at the bottom. */
 export function RagSeat(props: SeatProps<RagView, RagAction>) {
-  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion } = props;
   const rival = rivalOf(seat);
   const frame = useMemo(() => frameFor(size), [size]);
   const now = useRef({ height: size.height, frame });
@@ -170,9 +172,7 @@ export function RagSeat(props: SeatProps<RagView, RagAction>) {
           style={{ height: `${clock * 100}%` }}
         />
       </div>
-      <p class="rag__status" data-testid={`rag-status-${seat}`}>
-        {statusOf(view, isBot)}
-      </p>
+      <TurnPrompt data-testid={`rag-status-${seat}`}>{statusOf(view, isBot, mode)}</TurnPrompt>
     </div>
   );
 }

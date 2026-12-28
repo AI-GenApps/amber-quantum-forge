@@ -1,18 +1,17 @@
 /* Dot Bloom: ink board of rounded tiles, rosettes of petals (round for Red, pointed for Blue). */
 .bd { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
 .bd-board { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
-.bd--waiting .bd-board { opacity: 0.62; }
-.bd__status { position: absolute; left: 0; right: 0; height: 26px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; line-height: 1; }
+.bd--waiting .bd-board { opacity: 0.92; }
+.bd__status { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .bd__chip { width: 14px; height: 14px; border-radius: 50%; background: var(--duo-red, #ff6b57); }
 .bd--p2 .bd__chip { background: var(--duo-blue, #4f9dff); }
 .bd__name { font-weight: 700; }
-.bd__say { color: var(--wg-color-text-muted, #a9abcb); }
 .bd__count { font-variant-numeric: tabular-nums; color: var(--duo-butter, #ffd166); }
 .bd-frame { fill: #0d0f22; stroke: #363a6b; stroke-width: 2; }
 .bd-tile { transform-box: fill-box; transform-origin: 50% 50%; }
-.bd-tile rect { fill: #1d2142; stroke: #2c3160; stroke-width: 2; }
-.bd-tile--p1 rect { fill: #3a2536; stroke: #6b3a45; }
-.bd-tile--p2 rect { fill: #1d2c52; stroke: #2f4a86; }
+.bd-tile rect { fill: #2c3162; stroke: #5a62a8; stroke-width: 2; }
+.bd-tile--p1 rect { fill: #5a2f40; stroke: #c9606a; }
+.bd-tile--p2 rect { fill: #27457f; stroke: #5c8fe0; }
 .bd-tile--mine rect { stroke: var(--duo-butter, #ffd166); stroke-width: 3; filter: drop-shadow(0 0 6px rgba(255, 209, 102, 0.45)); }
 .bd-tile--ripe { animation: bd-ripe 700ms ease-in-out infinite alternate; }
 .bd-tile--refused { animation: bd-refuse 320ms ease-in-out; }

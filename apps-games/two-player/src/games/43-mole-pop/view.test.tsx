@@ -121,9 +121,9 @@ describe("Mole Pop view: vs Friend", () => {
     const hole = await untilMole("p1", "mine");
     tapHole("p1", hole);
     await settle();
-    expect(q("mole-score-p1")?.textContent).toBe("1/30");
-    expect(q("mole-score-p2")?.textContent).toBe("0/30");
-    expect(q("mole-rival-p2")?.textContent).toBe("1");
+    expect(q("mole-score-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
+    expect(q("mole-score-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("0");
+    expect(q("mole-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
     expect(q(`mole-hole-p1-${hole}`)?.dataset.hit).toBe("true");
     expect(app?.audioPlayed).toContain("score");
   });
@@ -133,7 +133,7 @@ describe("Mole Pop view: vs Friend", () => {
     const hole = await untilMole("p2", "rival");
     tapHole("p2", hole);
     await settle();
-    expect(q("mole-score-p2")?.textContent).toBe("0/30");
+    expect(q("mole-score-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("0");
     expect(app?.audioPlayed).toContain("miss");
   });
 
@@ -146,7 +146,9 @@ describe("Mole Pop view: vs Friend", () => {
     const other = holeWith("p1", "mine");
     if (other !== null) tapHole("p1", other, 3);
     await settle();
-    expect(Number(q("mole-score-p1")?.textContent?.split("/")[0])).toBeGreaterThanOrEqual(1);
+    expect(
+      Number(q("mole-score-p1")?.querySelector(".duo-hud__value")?.textContent?.split("/")[0]),
+    ).toBeGreaterThanOrEqual(1);
     expect(q("zone-p1")?.dataset.pointers).toBe("0");
   });
 
@@ -155,7 +157,7 @@ describe("Mole Pop view: vs Friend", () => {
     app?.frames(2);
     tapHole("p1", 4);
     await settle();
-    expect(q("mole-score-p1")?.textContent).toBe("0/30");
+    expect(q("mole-score-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("0");
   });
 });
 
@@ -166,8 +168,12 @@ describe("Mole Pop view: vs Bot", () => {
     expect(q("mole-label-p2")?.textContent).toBe("Bot plays here");
     app?.frames(600);
     await settle();
-    expect(Number(q("mole-score-p2")?.textContent?.split("/")[0])).toBeGreaterThan(0);
-    expect(q("mole-rival-p1")?.textContent).toBe(q("mole-score-p2")?.textContent?.split("/")[0]);
+    expect(
+      Number(q("mole-score-p2")?.querySelector(".duo-hud__value")?.textContent?.split("/")[0]),
+    ).toBeGreaterThan(0);
+    expect(q("mole-rival-p1")?.querySelector(".duo-hud__value")?.textContent).toBe(
+      q("mole-score-p2")?.querySelector(".duo-hud__value")?.textContent?.split("/")[0],
+    );
   });
 
   it("lets the player score against the bot", async () => {
@@ -175,7 +181,7 @@ describe("Mole Pop view: vs Bot", () => {
     const hole = await untilMole("p1", "mine");
     tapHole("p1", hole);
     await settle();
-    expect(q("mole-score-p1")?.textContent).toBe("1/30");
+    expect(q("mole-score-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
   });
 });
 
@@ -186,6 +192,6 @@ describe("Mole Pop view: reduced motion", () => {
     expect(app?.host.querySelector(".mole-puff")).toBeNull();
     tapHole("p1", hole);
     await settle();
-    expect(q("mole-score-p1")?.textContent).toBe("1/30");
+    expect(q("mole-score-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
   });
 });

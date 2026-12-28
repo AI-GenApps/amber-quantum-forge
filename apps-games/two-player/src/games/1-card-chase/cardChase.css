@@ -1,7 +1,6 @@
 /* Card Chase view: white and pale teal squares on a deep violet field, coral and blue pawns. */
 .cc { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; height: 100%; }
-.cc-status { margin: 0; min-height: 26px; display: flex; align-items: center; font-family: var(--wg-font-display); font-size: 1rem; color: var(--wg-color-text-muted); text-align: center; }
-.cc-status[data-active="true"] { color: var(--duo-paper); font-weight: 700; }
+.cc-status { min-height: 28px; }
 .cc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
 .cc-board { display: block; touch-action: none; }
 .cc--wait .cc-board { opacity: 0.82; }

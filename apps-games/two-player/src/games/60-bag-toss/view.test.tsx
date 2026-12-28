@@ -22,6 +22,8 @@ afterEach(() => {
 const q = (id: string): HTMLElement | null =>
   app?.host.querySelector<HTMLElement>(`[data-testid='${id}']`) ?? null;
 const text = (id: string): string => q(id)?.textContent ?? "";
+const value = (id: string): string | null =>
+  document.querySelector(`[data-testid="${id}"] .duo-hud__value`)?.textContent ?? null;
 const all = (selector: string): HTMLElement[] => [
   ...(app?.host.querySelectorAll<HTMLElement>(selector) ?? []),
 ];
@@ -137,8 +139,8 @@ describe("Bag Toss view: vs Friend", () => {
     expect(q("bag-stack-p1")?.dataset.count).toBe("4");
     expect(q("bag-stack-rival-p1")?.dataset.count).toBe("4");
     expect(text("bag-label-p1")).toBe("Your throw: swipe up");
-    expect(text("bag-label-p2")).toBe("Rival is throwing");
-    expect(text("bag-round-p1")).toBe("Round 1 / first to 11");
+    expect(text("bag-label-p2")).toBe("Red is throwing");
+    expect(text("bag-round-p1")).toBe("Round 1");
   });
 
   it("drops a bag in the hole on a good swipe, and each seat sees it in its own colour", async () => {
@@ -148,8 +150,8 @@ describe("Bag Toss view: vs Friend", () => {
     expect(text("bag-label-p1")).toBe("Bag on the move");
     await run(ARRIVE_TICKS + 4);
     expect(q("bag-puff")).not.toBeNull();
-    expect(text("bag-result-p1")).toBe("You: In the hole!");
-    expect(text("bag-result-p2")).toBe("Rival: In the hole!");
+    expect(text("bag-result-p1")).toBe("Red: In the hole!");
+    expect(text("bag-result-p2")).toBe("Red: In the hole!");
     expect(app?.audioPlayed).toContain("score");
     expect(bags("p1")).toHaveLength(1);
     expect(bags("p1")[0]?.dataset.hole).toBe("true");
@@ -169,7 +171,7 @@ describe("Bag Toss view: vs Friend", () => {
     await run(ARRIVE_TICKS + 4);
     expect(bags("p2")).toHaveLength(2);
     expect(bags("p1").filter((bag) => bag.dataset.hole === "true")).toHaveLength(1);
-    expect(text("bag-result-p1")).toBe("Rival: In the hole!");
+    expect(text("bag-result-p1")).toBe("Blue: In the hole!");
   });
 
   it("flies a bag over the rail off the board and tells both seats", async () => {
@@ -178,7 +180,7 @@ describe("Bag Toss view: vs Friend", () => {
     await run(4);
     expect(q("bag-stray-p1")).not.toBeNull();
     await run(ARRIVE_TICKS);
-    expect(text("bag-result-p1")).toBe("You: Off the rail");
+    expect(text("bag-result-p1")).toBe("Red: Off the rail");
     expect(bags("p1")).toHaveLength(0);
     expect(app?.audioPlayed).toContain("miss");
   });
@@ -222,10 +224,10 @@ describe("Bag Toss view: vs Friend", () => {
       await run(2);
       seen = q("bag-tally-p1") !== null;
     }
-    expect(text("bag-tally-p1")).toBe("Round 1: you 12, rival 0, +12 to you");
-    expect(text("bag-tally-p2")).toBe("Round 1: you 0, rival 12, +12 to rival");
-    expect(text("bag-total-p1")).toBe("12");
-    expect(text("bag-rival-p2")).toBe("12");
+    expect(text("bag-tally-p1")).toBe("Round 1: Red 12, Blue 0, +12 to Red");
+    expect(text("bag-tally-p2")).toBe("Round 1: Blue 0, Red 12, +12 to Red");
+    expect(value("bag-total-p1")).toBe("12");
+    expect(value("bag-rival-p2")).toBe("12");
     expect(text("bag-label-p1")).toBe("Round 1 done");
   });
 });
@@ -238,7 +240,7 @@ describe("Bag Toss view: vs Bot", () => {
     await run(110);
     expect(text("bag-label-p2")).toBe("Bot is throwing");
     await run(300);
-    expect(text("bag-result-p1")).toMatch(/^Rival: /);
+    expect(text("bag-result-p1")).toMatch(/^Bot: /);
     expect(q("bag-stack-rival-p1")?.dataset.count).toBe("3");
   });
 
@@ -256,7 +258,7 @@ describe("Bag Toss view: reduced motion", () => {
     await swipe("p1", HOLE_SPEED);
     await run(ARRIVE_TICKS + 4);
     expect(q("bag-puff")).toBeNull();
-    expect(text("bag-result-p1")).toBe("You: In the hole!");
+    expect(text("bag-result-p1")).toBe("Red: In the hole!");
     expect(bags("p1")[0]?.dataset.hole).toBe("true");
   });
 });

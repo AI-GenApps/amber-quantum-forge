@@ -193,7 +193,7 @@ void main() {
       expect(find.byKey(const Key('astral-seconds-pill')), findsOneWidget);
       expect(find.text('20s'), findsOneWidget);
       expect(find.byKey(const Key('astral-callout-timer')), findsOneWidget);
-      expect(find.text('YOUR TURN'), findsOneWidget);
+      expect(find.text('Your turn'), findsOneWidget);
     });
 
     testWidgets('the "Rolled a X" callout takes the active seat\'s colour, '

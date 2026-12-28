@@ -30,7 +30,7 @@ export const PROBES_07: Readonly<Record<number, Probe>> = {
   11: async (page) => {
     const left = num(await textAt(page, "[data-testid='cup-left-p2']"));
     const note = await textAt(page, "[data-testid='cup-result-p1']");
-    return Math.max(left > 0 ? 6 - left : 0, note.startsWith("You") ? 1 : 0);
+    return Math.max(left > 0 ? 6 - left : 0, /^(You|Red):/.test(note) ? 1 : 0);
   },
   // Dart Board: darts of seat 1 on the board.
   23: (page) =>

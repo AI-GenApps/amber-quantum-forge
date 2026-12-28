@@ -74,7 +74,7 @@ export function describeDiceSheetView({ title, entry, rowCount, bonus }: SuiteOp
       }
       const mover = turnSeat();
       expect(q(`ds-p${mover === "p1" ? 2 : 1}`)?.dataset.turn).toBe("theirs");
-      expect(text(`ds-status-${other(mover)}`)).toBe("Their turn");
+      expect(text(`ds-status-${other(mover)}`)).toBe("Red's turn");
     });
 
     it("vs Friend: a roll shows the same dice in both seats and the waiting seat takes no input", async () => {

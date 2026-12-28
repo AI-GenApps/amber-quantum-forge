@@ -14,6 +14,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import { IceTile, RingPad, SEAT_COLOUR, Seal } from "./art";
 import "./ice.css";
 import {
@@ -111,7 +113,7 @@ const useFallFeedback = (
 
 /** One seat of Cracking Ice: its half of the floor, upright, with a floating thumb stick. */
 export function IceSeat(props: SeatProps<IceView, IceAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, submit, feel, mode, isBot, size, reducedMotion } = props;
   const rival = other(seat);
   const layout = useMemo(() => iceLayout(size), [size]);
   const [stick, setStick] = useState<StickDraw | null>(null);
@@ -129,7 +131,7 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
   const rows = visibleRows(layout);
   const mine = view.skaters[seat];
   const theirs = view.skaters[rival];
-  const caption = captionFor(view, seat, phase, isBot);
+  const caption = captionFor(view, seat, phase, isBot, mode);
   const now = standing(view, seat);
   const result = !now.over
     ? "open"
@@ -232,14 +234,19 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
           </g>
         ) : null}
       </svg>
-      <p class="ice__reach" data-testid={`ice-reach-${seat}`}>
-        <span style={{ color: SEAT_COLOUR[seat] }}>{view.reach[seat]}</span>
-        <span class="ice__reach-sep"> tiles to you / </span>
-        <span style={{ color: SEAT_COLOUR[rival] }}>{view.reach[rival]}</span>
+      <p class="duo-hud ice__reach" data-testid={`ice-reach-${seat}`}>
+        <span class="duo-hud__label">Reachable tiles: </span>
+        <span style={{ color: SEAT_COLOUR[seat] }}>
+          {sideName(mode, seat)} {view.reach[seat]}
+        </span>
+        <span class="duo-hud__label"> / </span>
+        <span style={{ color: SEAT_COLOUR[rival] }}>
+          {opponentName(mode, seat)} {view.reach[rival]}
+        </span>
       </p>
-      <p class={`ice__caption ice__caption--${caption.tone}`} data-testid={`ice-caption-${seat}`}>
+      <GameHint class={`ice__caption--${caption.tone}`} data-testid={`ice-caption-${seat}`}>
         {caption.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

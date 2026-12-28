@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
+import type { Seat } from "../../match/seats";
 import { DECOY, FRUIT, fresh, makeRng, showing, slash, toIcon, wait } from "./helpers.testkit";
-import { core, DECOYS, FRUITS, metadata } from "./index";
+import { core, DECOYS, FRUITS, metadata, type SlashState } from "./index";
 import {
   apply,
   GAP_MAX_SECONDS,
@@ -85,10 +86,16 @@ describe("110 fruit slash: the icon stream", () => {
   });
 });
 
+/** A tap, then the step that settles it. */
+const cut = (state: SlashState, seat: Seat): SlashState => wait(slash(state, seat), 1);
+
 describe("110 fruit slash: slicing", () => {
   it("scores one for the first tap on a fruit and ends the icon", () => {
     const state = showing(FRUIT);
-    const sliced = slash(state, "p2");
+    const pending = slash(state, "p2");
+    expect(pending.scores).toEqual({ p1: 0, p2: 0 });
+    expect(pending.phase).toBe("icon");
+    const sliced = wait(pending, 1);
     expect(sliced.scores).toEqual({ p1: 0, p2: 1 });
     expect(sliced.phase).toBe("sliced");
     expect(sliced.slicedBy).toBe("p2");
@@ -97,23 +104,34 @@ describe("110 fruit slash: slicing", () => {
   });
 
   it("ignores taps in the beat after a slice, then starts a new gap", () => {
-    const sliced = slash(showing(FRUIT), "p1");
+    // The settling step is the first step of the beat.
+    const sliced = cut(showing(FRUIT), "p1");
     expect(slash(sliced, "p2")).toBe(sliced);
     expect(sliced.locks.p2).toBe(0);
-    const after = wait(sliced, SLICED_TICKS - 1);
+    const after = wait(sliced, SLICED_TICKS - 2);
     expect(after.phase).toBe("sliced");
-    const gap = wait(sliced, SLICED_TICKS);
+    const gap = wait(sliced, SLICED_TICKS - 1);
     expect(gap.phase).toBe("gap");
     expect(gap.slicedBy).toBeNull();
     expect(gap.icon).toBeNull();
     expect(gap.gapLength).toBeGreaterThanOrEqual(30);
   });
 
-  it("goes to the seat accepted first when both tap on the same step", () => {
+  it("breaks a same-step tap with a seeded coin, whatever order the taps were read in", () => {
     const state = showing(FRUIT);
     const one = slash(state, "p2");
-    expect(one.scores).toEqual({ p1: 0, p2: 1 });
-    expect(slash(one, "p1").scores).toEqual({ p1: 0, p2: 1 });
+    expect(core.isLegal(one, "p2", { type: "slash" })).toBe(false);
+    expect(core.isLegal(one, "p1", { type: "slash" })).toBe(true);
+    const winners = new Set<string | null>();
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const a = wait(slash(slash(state, "p1"), "p2"), 1, seed);
+      const b = wait(slash(slash(state, "p2"), "p1"), 1, seed);
+      expect(a.slicedBy).not.toBeNull();
+      expect(b.slicedBy).toBe(a.slicedBy);
+      expect(a.scores.p1 + a.scores.p2).toBe(1);
+      winners.add(a.slicedBy);
+    }
+    expect([...winners].sort()).toEqual(["p1", "p2"]);
   });
 });
 
@@ -146,14 +164,14 @@ describe("110 fruit slash: false taps", () => {
     const state = showing(FRUIT);
     const locked = { ...state, locks: { p1: 10, p2: 0 } };
     expect(core.isLegal(locked, "p1", { type: "slash" })).toBe(false);
-    expect(slash(locked, "p2").scores.p2).toBe(1);
+    expect(cut(locked, "p2").scores.p2).toBe(1);
   });
 });
 
 describe("110 fruit slash: win", () => {
   it("is won by the first seat to 10, then nothing moves", () => {
     const state = { ...showing(FRUIT), scores: { p1: POINTS_TO_WIN - 1, p2: POINTS_TO_WIN - 1 } };
-    const won = slash(state, "p2");
+    const won = cut(state, "p2");
     expect(won.winner).toBe("p2");
     expect(core.outcome(won)).toEqual({ winner: "p2" });
     expect(core.actor(won)).toBeNull();

@@ -7,11 +7,11 @@ export const metadata = {
 
 export default function LudoDeleteAccountPage() {
   return (
-    <LegalPage title="Delete your account and data" updated="14 December 2026">
+    <LegalPage title="Delete your account and data" updated="25 December 2026">
       <p>
         <strong>App:</strong> {LUDO_APP_NAME} (package <code>app.w3dev.ludo</code>)
         <br />
-        <strong>Developer:</strong> {LUDO_DEVELOPER} (Google Play developer name)
+        <strong>Developer:</strong> {LUDO_DEVELOPER}
       </p>
       <p>
         This page explains how to ask for your {LUDO_APP_NAME} account and its data to be deleted.
@@ -49,8 +49,8 @@ export default function LudoDeleteAccountPage() {
         </li>
         <li>
           By email we can only find accounts that are linked to a Google or Apple sign-in, so write
-          from, or name, that email address. If you bought something, the Google Play order number
-          from your receipt can also help us locate your purchase records.
+          from, or name, that email address. If you bought something, the Google Play or Apple order
+          number from your receipt can also help us locate your purchase records.
         </li>
         <li>
           The app does not show a player ID. A guest account has no identifying name or email on our
@@ -107,8 +107,8 @@ export default function LudoDeleteAccountPage() {
           RevenueCat (product, time, order or transaction ID, refund or cancellation state) are
           kept, but they are no longer linked to you; their player ID is replaced with the same
           random deleted-player ID. We keep them for as long as accounting, tax and refund-fraud
-          rules require, and so a purchase is never granted twice. Google Play and RevenueCat also
-          keep their own purchase records under their own policies and the law.
+          rules require, and so a purchase is never granted twice. Google Play, Apple and RevenueCat
+          also keep their own purchase records under their own policies and the law.
         </li>
         <li>
           <strong>Apple or Google sign-in.</strong> If you saved your profile with Apple or Google,
@@ -132,8 +132,9 @@ export default function LudoDeleteAccountPage() {
         </li>
         <li>
           <strong>A Vortex Pass subscription is not cancelled</strong> when you delete the account.
-          Cancel it in the Google Play app (Payments and subscriptions, then Subscriptions), or you
-          will keep being charged.
+          Cancel it in the Google Play app (Payments and subscriptions, then Subscriptions), or on
+          iPhone or iPad in Settings (your name, then Subscriptions), or you will keep being
+          charged.
         </li>
         <li>
           Uninstalling the app does not delete the account on our server. Delete the account first,

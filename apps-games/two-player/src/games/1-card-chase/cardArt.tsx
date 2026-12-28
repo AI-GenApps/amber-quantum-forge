@@ -25,7 +25,7 @@ export const cardHint = (card: Card): string => {
     case "back":
       return "Send a pawn back 3 squares";
     case "swap":
-      return "Swap one of your pawns with a rival pawn";
+      return "Swap one of your pawns with an opposing pawn";
     case "launch":
       return "Launch a pawn from your dish";
   }

@@ -1,6 +1,6 @@
 /// Shared building blocks of the Astral Diamond seat widgets: text and panel
-/// styles, the avatar with its countdown ring, home dots, last-roll die slot
-/// and the dashed "Empty seat" placeholder.
+/// styles, the avatar with its countdown ring and level badge, last-roll die
+/// slot and the dashed "Empty seat" placeholder.
 library;
 
 import 'package:flutter/material.dart';
@@ -10,7 +10,9 @@ import '../../theme/ludo_text_styles.dart';
 import '../../theme/ludo_theme_tokens.dart';
 import '../../widgets/ludo_avatar_art.dart';
 import '../../widgets/ludo_rolling_die.dart';
+import '../../widgets/ludo_turn_countdown.dart';
 import 'board_layout_chrome.dart';
+import 'pod_parts.dart';
 
 const astralInk = Color(0xFF050E2A);
 const _panelTop = Color(0xF20F2454);
@@ -35,35 +37,45 @@ TextStyle astralText(
 String astralStatusOf(LudoSeatPodData data) {
   if (data.isEmpty) return '2P MODE';
   if (data.isActive) {
-    if (data.isBot) return 'THINKING';
-    return data.isLocal ? 'YOUR TURN' : 'PLAYING';
+    if (data.isBot) return 'Thinking';
+    return data.isLocal ? 'Your turn' : 'Playing';
   }
-  return data.isBot ? 'COMPUTER' : 'WAITING';
+  return data.isBot ? 'Computer' : 'Waiting';
 }
 
-String astralSemanticLabel(LudoSeatPodData data) {
-  if (data.isEmpty) return 'Empty seat';
-  final base = data.isActive
-      ? (data.isLocal ? '${data.name}, your move' : '${data.name}, playing')
-      : data.name;
-  final extras = [
-    if (data.hasCaptured) 'has captured',
-    if (data.tokensHome > 0) '${data.tokensHome} home',
-  ];
-  return extras.isEmpty ? base : '$base, ${extras.join(', ')}';
-}
+/// A status line at 13 sp that shrinks to fit a narrow pod instead of
+/// ellipsizing.
+class AstralStatus extends StatelessWidget {
+  const AstralStatus({
+    super.key,
+    required this.data,
+    this.alignment = Alignment.centerLeft,
+    this.size = 13,
+  });
 
-/// Whole seconds left on [data]'s turn clock (`null` when not counting).
-int? astralSecondsLeft(LudoSeatPodData data) {
-  if (!data.isActive || data.deadline == null) return null;
-  return (data.turnDuration.inMilliseconds * data.remainingFraction / 1000)
-      .ceil();
+  final LudoSeatPodData data;
+  final AlignmentGeometry alignment;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      alignment: alignment,
+      child: Text(
+        astralStatusOf(data),
+        maxLines: 1,
+        style: astralText(size, data.isActive ? podActiveInk : podMutedInk),
+      ),
+    );
+  }
 }
 
 BoxDecoration astralPanel({
   required Color accent,
   required bool active,
   required BorderRadius radius,
+  bool local = false,
 }) => BoxDecoration(
   borderRadius: radius,
   gradient: const LinearGradient(
@@ -71,9 +83,11 @@ BoxDecoration astralPanel({
     end: Alignment.bottomCenter,
     colors: [_panelTop, _panelBottom],
   ),
+  // Active: a thick gold frame and glow. Inactive: a thin frame, brighter in
+  // the seat colour on the local player's own card.
   border: Border.all(
-    color: active ? astralGold : accent.withValues(alpha: 0.7),
-    width: 1.5,
+    color: active ? astralGold : accent.withValues(alpha: local ? 0.95 : 0.55),
+    width: active ? 2.5 : 1.5,
   ),
   boxShadow: [
     const BoxShadow(
@@ -83,16 +97,17 @@ BoxDecoration astralPanel({
     ),
     BoxShadow(
       color: (active ? astralGold : accent).withValues(
-        alpha: active ? 0.4 : 0.16,
+        alpha: active ? 0.55 : 0.14,
       ),
-      blurRadius: active ? 14 : 12,
-      spreadRadius: active ? 1 : 0,
+      blurRadius: active ? 16 : 12,
+      spreadRadius: active ? 2 : 0,
     ),
   ],
 );
 
-/// A circular avatar; while its turn is running a gold countdown ring
-/// (key `astral-countdown-ring`) circles it, otherwise a seat-colour ring.
+/// A circular avatar; while its turn is running a countdown ring (key
+/// `astral-countdown-ring`: gold, amber, red) circles it, otherwise a
+/// seat-colour ring. The local player's level badge sits on its corner.
 class AstralAvatar extends StatelessWidget {
   const AstralAvatar({
     super.key,
@@ -109,116 +124,67 @@ class AstralAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final outer = size + 8;
     final timer = data.isActive && data.deadline != null;
-    return SizedBox(
-      width: outer,
-      height: outer,
-      child: Stack(
-        clipBehavior: Clip.none,
-        alignment: Alignment.center,
-        children: [
-          if (timer)
-            SizedBox(
-              width: outer,
-              height: outer,
-              child: CircularProgressIndicator(
+    return PodAvatarBadge(
+      level: data.level,
+      levelSize: size < 30 ? 13 : 16,
+      levelRim: astralInk,
+      child: SizedBox(
+        width: outer,
+        height: outer,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            if (timer)
+              LudoCountdownRing(
                 key: const Key('astral-countdown-ring'),
-                value: data.remainingFraction,
+                size: outer,
                 strokeWidth: 3,
-                strokeCap: StrokeCap.round,
-                color: astralGold,
-                backgroundColor: const Color(0x24FFFFFF),
-              ),
-            )
-          else
-            Container(
-              width: outer - 2,
-              height: outer - 2,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                border: Border.all(
-                  color: data.isActive ? astralGold : style.lightShade(),
-                  width: 2,
-                ),
-              ),
-            ),
-          Container(
-            width: size - 2,
-            height: size - 2,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: RadialGradient(
-                center: const Alignment(-0.3, -0.4),
-                colors: [style.lightShade(), style.darkShade()],
-              ),
-            ),
-            child: ClipOval(child: LudoAvatarArt(avatarId: data.avatarId)),
-          ),
-          if (data.hasCaptured)
-            Positioned(
-              right: -1,
-              bottom: -1,
-              child: Container(
-                key: const Key('astral-capture-badge'),
-                width: 14,
-                height: 14,
+                trackColor: const Color(0x24FFFFFF),
+              )
+            else
+              Container(
+                width: outer - 2,
+                height: outer - 2,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: LudoThemeTokens.seatGreen,
-                  border: Border.all(color: astralInk, width: 1.5),
+                  border: Border.all(
+                    color: data.isActive ? astralGold : style.lightShade(),
+                    width: 2,
+                  ),
                 ),
-                child: const Icon(Icons.check, size: 9, color: Colors.white),
               ),
+            Container(
+              width: size - 2,
+              height: size - 2,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  center: const Alignment(-0.3, -0.4),
+                  colors: [style.lightShade(), style.darkShade()],
+                ),
+              ),
+              child: ClipOval(child: LudoAvatarArt(avatarId: data.avatarId)),
             ),
-        ],
+            if (data.hasCaptured)
+              Positioned(
+                right: -1,
+                bottom: -1,
+                child: Container(
+                  key: const Key('astral-capture-badge'),
+                  width: 14,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: LudoThemeTokens.seatGreen,
+                    border: Border.all(color: astralInk, width: 1.5),
+                  ),
+                  child: const Icon(Icons.check, size: 9, color: Colors.white),
+                ),
+              ),
+          ],
+        ),
       ),
-    );
-  }
-}
-
-/// Four glowing dots, [count] of them lit in [color] (tokens home).
-class AstralHomeDots extends StatelessWidget {
-  const AstralHomeDots({
-    super.key,
-    required this.count,
-    required this.color,
-    this.dot = 7,
-  });
-
-  final int count;
-  final Color color;
-  final double dot;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      key: const Key('astral-home-dots'),
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (var i = 0; i < 4; i++)
-          Container(
-            width: dot,
-            height: dot,
-            margin: EdgeInsets.only(right: i == 3 ? 0 : 3),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: i < count ? color : const Color(0xFF09183B),
-              border: Border.all(
-                color: i < count
-                    ? Colors.white.withValues(alpha: 0.8)
-                    : const Color(0xFF2A4B8D),
-                width: 1.1,
-              ),
-              boxShadow: i < count
-                  ? [
-                      BoxShadow(
-                        color: color.withValues(alpha: 0.8),
-                        blurRadius: 5,
-                      ),
-                    ]
-                  : null,
-            ),
-          ),
-      ],
     );
   }
 }

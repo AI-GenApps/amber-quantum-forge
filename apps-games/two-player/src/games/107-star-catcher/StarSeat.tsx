@@ -8,10 +8,12 @@ import type {
   StarAction,
   StarCatcherView,
 } from "@web-games/two-player-core/games/107-star-catcher";
-import { STARTS } from "@web-games/two-player-core/games/107-star-catcher";
+import { STARTS, WIDTH } from "@web-games/two-player-core/games/107-star-catcher";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import {
   backIn,
   frameFor,
@@ -101,9 +103,9 @@ const useCatchFeel = (
   }, [seat, view, feel, frame, reported]);
 };
 
-/** One seat of Star Catcher: the whole field upright, this seat's comet starting at the bottom. */
+/** One seat of Comet Swoop: the whole field upright, this seat's comet starting at the bottom. */
 export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
-  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion } = props;
   const rival = rivalOf(seat);
   const frame = useMemo(() => frameFor(size), [size]);
   const [draw, setDraw] = useState<StickDraw | null>(null);
@@ -131,6 +133,8 @@ export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
   const mine = pipsOf(own.stars, view.target);
   const theirs = pipsOf(view.rival.stars, view.target);
   const motion = !reducedMotion;
+  // The dark space beside the walls, where the scores sit.
+  const side = { "--duo-side": `${Math.floor((size.width - WIDTH * frame.scale) / 2)}px` };
 
   return (
     <div
@@ -149,7 +153,7 @@ export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Star field seen by ${seat === "p1" ? "Red" : "Blue"}: you ${own.stars} stars, rival ${view.rival.stars}, first to ${view.target}`}
+        aria-label={`Star field seen by ${seat === "p1" ? "Red" : "Blue"}: you ${own.stars} stars, ${opponentName(mode, seat)} ${view.rival.stars}, first to ${view.target}`}
       >
         <Space frame={frame} tick={view.tick} still={!motion} />
         {view.holes.map((hole, index) => (
@@ -197,21 +201,27 @@ export function StarSeat(props: SeatProps<StarCatcherView, StarAction>) {
           />
         </svg>
       ) : null}
-      <div class="stars__hud" aria-hidden="true">
-        <span class="stars__pips stars__pips--mine" data-testid={`stars-pips-mine-${seat}`}>
+      <p class="duo-hud duo-hud--score duo-hud--side" style={side} aria-hidden="true">
+        <span class="duo-hud__label">{sideName(mode, seat)}</span>
+        <span class="stars__pips" data-testid={`stars-pips-mine-${seat}`}>
           {mine.map((full, i) => (
             <i key={i} class={full ? "stars__pip stars__pip--full" : "stars__pip"} />
           ))}
         </span>
+      </p>
+      <p
+        class="duo-hud duo-hud--score duo-hud--side duo-hud--right"
+        style={side}
+        aria-hidden="true"
+      >
+        <span class="duo-hud__label">{opponentName(mode, seat)}</span>
         <span class="stars__pips" data-testid={`stars-pips-rival-${seat}`}>
           {theirs.map((full, i) => (
             <i key={i} class={full ? "stars__pip stars__pip--full" : "stars__pip"} />
           ))}
         </span>
-      </div>
-      <p class="stars__label" data-testid={`stars-label-${seat}`}>
-        {label}
       </p>
+      <GameHint data-testid={`stars-label-${seat}`}>{label}</GameHint>
     </div>
   );
 }

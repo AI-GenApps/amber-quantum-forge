@@ -29,7 +29,7 @@ const tap = (seat: "p1" | "p2", id = 1): void => {
 const play = async (
   mode: "friend" | "bot",
   level: 1 | 2 | 3 | null = null,
-  options: { reduced?: boolean } = {},
+  options: { reduced?: boolean; seed?: number } = {},
 ): Promise<Harness> => {
   const entry = makeEntry(34, "RT", {
     slug: "palm-slap",
@@ -41,7 +41,7 @@ const play = async (
     games: [entry],
     ...(options.reduced ? { systemReducedMotion: () => true } : {}),
   });
-  app.services.router.push("play", { slug: "palm-slap", mode, level, seed: 7 });
+  app.services.router.push("play", { slug: "palm-slap", mode, level, seed: options.seed ?? 7 });
   await settle();
   await settle();
   app.frames(200);
@@ -62,7 +62,7 @@ const seatWithRole = (role: "attacker" | "defender"): "p1" | "p2" =>
   q("palm-p1")?.dataset.role === role ? "p1" : "p2";
 
 const score = (seat: "p1" | "p2"): number =>
-  Number(q(`palm-score-mine-${seat}`)?.textContent ?? "NaN");
+  Number(q(`palm-score-mine-${seat}`)?.querySelector(".duo-hud__value")?.textContent ?? "NaN");
 
 describe("palm slap view: scene maths", () => {
   const view = {
@@ -111,7 +111,7 @@ describe("palm slap view: scene maths", () => {
     expect(labelFor({ ...view, role: "defender" }, "playing", true).text).toBe("Bot dodges");
     const hit = { ...view, phase: "result", verdict: "hit", scorer: "p1" } as const;
     expect(labelFor(hit, "playing", false).text).toBe("Smack! +1");
-    expect(labelFor({ ...hit, scorer: "p2" }, "playing", false).text).toBe("Slapped! Rival +1");
+    expect(labelFor({ ...hit, scorer: "p2" }, "playing", false).text).toBe("Slapped! Blue +1");
   });
 });
 
@@ -216,7 +216,8 @@ describe("palm slap view: vs Friend", () => {
 
 describe("palm slap view: vs Bot", () => {
   it("leaves the top seat to the bot and still plays the exchange through the core", async () => {
-    await play("bot", 1);
+    // a seeded coin picks the first attacker; seed 3 gives the first slap to the player
+    await play("bot", 1, { seed: 3 });
     expect(q("zone-p2")?.dataset.disabled).toBe("true");
     await untilLive();
     expect(seatWithRole("attacker")).toBe("p1");

@@ -86,7 +86,7 @@ const GAMES: readonly GameCase[] = [
   {
     id: 111,
     slug: "beach-ball",
-    name: "Beach Ball",
+    name: "Otter Splash",
     drive: withDash(
       stick(
         push(

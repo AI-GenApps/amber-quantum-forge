@@ -3,6 +3,7 @@ import type { ComponentChild } from "preact";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
 import { Backdrop, Cab, Car, CrashPuff, Finish, Flag, RoadBed, Skid, Tree } from "./CabArt";
 import {
   CAB_DEPTH,
@@ -80,7 +81,7 @@ const BEHIND_CAB = 4;
 
 /** One seat of Cab Dash: its own road in perspective, upright; swipe left, right or up. */
 export function CabSeat(props: SeatProps<CabView, CabAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, submit, feel, mode, isBot, size, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
   const colour = SEAT_COLOUR[seat];
 
@@ -115,7 +116,7 @@ export function CabSeat(props: SeatProps<CabView, CabAction>) {
         : view.winner === seat
           ? "won"
           : "lost";
-  const label = labelOf(view, seat, phase, isBot);
+  const label = labelOf(view, seat, phase, isBot, mode);
   const crashed = view.own.stumble > 0;
   const airborne = view.own.air > 0;
   const cabX = laneAt(view.own.lanePos, CAB_DEPTH);
@@ -185,22 +186,22 @@ export function CabSeat(props: SeatProps<CabView, CabAction>) {
         />
         <span class="cd__goal" />
       </div>
-      <div class="cd__head">
-        <p class="cd__remain" data-testid={`cd-remain-${seat}`}>
+      <p class="duo-hud duo-hud--score duo-hud--left">
+        <strong class="duo-hud__value" data-testid={`cd-remain-${seat}`}>
           {remaining}
-          <small> m to go</small>
-        </p>
-        <p class="cd__speed" data-testid={`cd-speed-${seat}`}>
-          {kmh(view.own.speed)} km/h
-        </p>
-      </div>
-      <p
-        class={`cd__label cd__label--${label.tone}`}
+          <small class="duo-hud__label"> m to go</small>
+        </strong>
+      </p>
+      <p class="duo-hud duo-hud--score duo-hud--right" data-testid={`cd-speed-${seat}`}>
+        {kmh(view.own.speed)} km/h
+      </p>
+      <GameHint
+        class={`cd__label--${label.tone}`}
         data-testid={`cd-label-${seat}`}
         data-airborne={airborne ? "true" : "false"}
       >
         {label.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

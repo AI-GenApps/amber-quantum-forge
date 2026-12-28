@@ -26,7 +26,11 @@ const heldBy = (seat: Seat, player: Player): Ball => ({
   holder: seat,
 });
 
-export const initHoops = (context: InitContext): HoopsState => {
+/**
+ * A fresh game with `server` holding the ball. Without `server`, a seeded coin (a jump ball) gives
+ * the first possession, so the match start seat gets no edge.
+ */
+export const startHoops = (rng: Rng, server: Seat = rng.chance(0.5) ? "p1" : "p2"): HoopsState => {
   const players = { p1: standing("p1"), p2: standing("p2") };
   return {
     tick: 0,
@@ -34,12 +38,14 @@ export const initHoops = (context: InitContext): HoopsState => {
     pauseLeft: 0,
     baskets: { p1: 0, p2: 0 },
     players,
-    ball: heldBy(context.firstSeat, players[context.firstSeat]),
-    server: context.firstSeat,
+    ball: heldBy(server, players[server]),
+    server,
     last: null,
     winner: null,
   };
 };
+
+export const initHoops = (context: InitContext): HoopsState => startHoops(context.rng);
 
 const isFiniteNumber = (value: unknown): value is number =>
   typeof value === "number" && Number.isFinite(value);

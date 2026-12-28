@@ -115,7 +115,7 @@ describe("Cash Grab view: vs Friend", () => {
     ).not.toBeNull();
     expect(q("match")?.dataset.phase).toBe("playing");
     expect(app?.host.querySelectorAll("[data-testid='cash-safe']")).toHaveLength(2);
-    expect(q("cash-own-p1")?.textContent).toBe("0");
+    expect(q("cash-own-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("0");
     expect(q("cash-clock-p1")?.textContent).toBe("30");
   });
 
@@ -132,8 +132,8 @@ describe("Cash Grab view: vs Friend", () => {
     touch("p1", "pointermove", 1, mouth.x, mouth.y);
     harness.frames(60);
     await settle();
-    expect(q("cash-own-p1")?.textContent).toBe("1");
-    expect(q("cash-rival-p2")?.textContent).toBe("1");
+    expect(q("cash-own-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
+    expect(q("cash-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
     expect(pieces("p1").some((p) => p.id === coin.id)).toBe(false);
     expect(q("cash-gain-p1")?.textContent).toBe("+1");
     expect(harness.audioPlayed).toContain("score");
@@ -156,7 +156,7 @@ describe("Cash Grab view: vs Friend", () => {
     touch("p1", "pointermove", 2, mouth.x + 4, mouth.y);
     harness.frames(90);
     await settle();
-    expect(q("cash-own-p1")?.textContent).toBe("3");
+    expect(q("cash-own-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("3");
   });
 
   it("works for the top seat in its own frame", async () => {
@@ -171,8 +171,8 @@ describe("Cash Grab view: vs Friend", () => {
     touch("p2", "pointermove", 7, mouth.x, mouth.y);
     harness.frames(60);
     await settle();
-    expect(q("cash-own-p2")?.textContent).toBe("1");
-    expect(q("cash-own-p1")?.textContent).toBe("0");
+    expect(q("cash-own-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
+    expect(q("cash-own-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("0");
   });
 
   it("drops a piece where it is when the finger lifts", async () => {
@@ -237,8 +237,12 @@ describe("Cash Grab view: vs Bot", () => {
     expect(q("hint-p2")?.textContent).toBe("Bot");
     harness.frames(900);
     await settle();
-    expect(Number(q("cash-own-p2")?.textContent)).toBeGreaterThan(0);
-    expect(Number(q("cash-rival-p1")?.textContent)).toBeGreaterThan(0);
+    expect(Number(q("cash-own-p2")?.querySelector(".duo-hud__value")?.textContent)).toBeGreaterThan(
+      0,
+    );
+    expect(
+      Number(q("cash-rival-p1")?.querySelector(".duo-hud__value")?.textContent),
+    ).toBeGreaterThan(0);
   });
 
   it("lets the human play beside the bot", async () => {
@@ -251,7 +255,9 @@ describe("Cash Grab view: vs Bot", () => {
     touch("p1", "pointermove", 1, mouth.x, mouth.y);
     harness.frames(60);
     await settle();
-    expect(Number(q("cash-own-p1")?.textContent)).toBeGreaterThanOrEqual(1);
+    expect(
+      Number(q("cash-own-p1")?.querySelector(".duo-hud__value")?.textContent),
+    ).toBeGreaterThanOrEqual(1);
   });
 });
 
@@ -275,7 +281,7 @@ describe("Cash Grab view: reduced motion", () => {
     touch("p1", "pointermove", 1, mouth.x, mouth.y);
     app.frames(60);
     await settle();
-    expect(q("cash-own-p1")?.textContent).toBe("1");
+    expect(q("cash-own-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
     expect(app.host.querySelector("[data-testid^='loot-ring-']")).toBeNull();
     expect(app.host.querySelector(".cash__pulse")).toBeNull();
   });

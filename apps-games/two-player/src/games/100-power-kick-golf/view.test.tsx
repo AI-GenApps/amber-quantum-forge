@@ -67,7 +67,9 @@ describe("Power Kick Golf view: vs Friend", () => {
     expect(rig.inSeat(first, `status-${first}`)?.textContent).toBe(
       "Press and hold, point at the cup",
     );
-    expect(rig.inSeat(waiting, `status-${waiting}`)?.textContent).toBe("Rival is aiming");
+    expect(rig.inSeat(waiting, `status-${waiting}`)?.textContent).toBe(
+      `${waiting === "p1" ? "Blue" : "Red"} is aiming`,
+    );
     // the ball wears a ring of colour patches
     expect(rig.inSeat(first, `ball-${first}`)?.querySelectorAll("circle").length).toBeGreaterThan(
       5,

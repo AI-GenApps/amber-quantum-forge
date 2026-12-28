@@ -2,18 +2,30 @@ import type { Lifecycle, Router, StorageAdapter } from "@web-games/kit";
 import type { Clock } from "@web-games/two-player-core";
 import { createContext } from "preact";
 import { useContext } from "preact/hooks";
-import type { GameEntry } from "../catalog";
+import type { CatalogFilter, GameEntry } from "../catalog";
 import type { Feel } from "../feel";
 import type { FrameScheduler } from "../loop";
+import { type Favourites, favouritesSchema } from "./favourites";
 import type { Routes } from "./routes";
 import { type AppSettings, settingsSchema } from "./settings";
 import { createStore, type Store } from "./store";
 import { scoreboardSchema, type Tally } from "./tally";
 
+/** Where the players left the Games tab, so coming back from a game does not lose their place. */
+export interface LobbyPlace {
+  filter: CatalogFilter;
+  query: string;
+  scrollTop: number;
+}
+
 export interface AppServices {
   router: Router<Routes>;
   settings: Store<AppSettings>;
   scoreboard: Store<Tally>;
+  favourites: Store<Favourites>;
+  lobby: LobbyPlace;
+  /** The next "Surprise us" game. */
+  surprise: (games: readonly GameEntry[]) => GameEntry | null;
   feel: Feel;
   lifecycle: Pick<Lifecycle, "onPause" | "onResume" | "onBack">;
   /** The real games, as listed on the home screen. */
@@ -29,6 +41,7 @@ export interface AppServices {
 export const createStores = (adapter: StorageAdapter) => ({
   settings: createStore(adapter, settingsSchema),
   scoreboard: createStore(adapter, scoreboardSchema),
+  favourites: createStore(adapter, favouritesSchema),
 });
 
 export const ServicesContext = createContext<AppServices | null>(null);

@@ -41,6 +41,7 @@ export const initSlash = (rng: Rng): SlashState => ({
   shown: 0,
   scores: { p1: 0, p2: 0 },
   locks: { p1: 0, p2: 0 },
+  claims: { p1: false, p2: false },
   slicedBy: null,
   faults: { p1: 0, p2: 0 },
   winner: null,
@@ -50,10 +51,12 @@ export const isLegal = (state: SlashState, seat: Seat, action: SlashAction): boo
   state.winner === null &&
   SEATS.includes(seat) &&
   action?.type === "slash" &&
-  state.locks[seat] === 0;
+  state.locks[seat] === 0 &&
+  !state.claims[seat];
 
 /**
- * A tap. On a fruit it slices it and scores. On a decoy or a blank gap it is a false tap: one point
+ * A tap. On a fruit it claims the slice, settled in the next `step`: the seat that tapped scores,
+ * and if both seats tapped on the same step a seeded coin picks who. On a decoy or a blank gap it is a false tap: one point
  * lost (never below zero) and a lockout of 0.5 s. In the beat right after a slice taps are ignored,
  * so a player who was a moment too slow is not punished.
  */
@@ -63,15 +66,7 @@ export const apply = (state: SlashState, seat: Seat, action: SlashAction): Slash
   }
   if (state.phase === "sliced") return state;
   if (state.phase === "icon" && state.icon?.kind === "fruit") {
-    const points = state.scores[seat] + 1;
-    return {
-      ...state,
-      phase: "sliced",
-      age: 0,
-      slicedBy: seat,
-      scores: { ...state.scores, [seat]: points },
-      winner: points >= POINTS_TO_WIN ? seat : null,
-    };
+    return { ...state, claims: { ...state.claims, [seat]: true } };
   }
   return {
     ...state,
@@ -90,9 +85,28 @@ const nextGap = (state: SlashState, rng: Rng): SlashState => ({
   slicedBy: null,
 });
 
-/** One fixed step: lockouts count down, then the gap, the icon and the slice beat run their course. */
-export const step = (state: SlashState, rng: Rng): SlashState => {
-  if (state.winner !== null) return state;
+/** Gives the fruit to the seat that claimed it this step; a seeded coin breaks a same-step tie. */
+const settleClaims = (state: SlashState, rng: Rng): SlashState => {
+  const { p1, p2 } = state.claims;
+  if (!p1 && !p2) return state;
+  const seat: Seat = p1 && p2 ? (rng.chance(0.5) ? "p1" : "p2") : p1 ? "p1" : "p2";
+  const points = state.scores[seat] + 1;
+  return {
+    ...state,
+    phase: "sliced",
+    age: 0,
+    claims: { p1: false, p2: false },
+    slicedBy: seat,
+    scores: { ...state.scores, [seat]: points },
+    winner: points >= POINTS_TO_WIN ? seat : null,
+  };
+};
+
+/** One fixed step: fruit claims are settled, lockouts count down, then the gap, the icon and the slice beat run their course. */
+export const step = (current: SlashState, rng: Rng): SlashState => {
+  if (current.winner !== null) return current;
+  const state = settleClaims(current, rng);
+  if (state.winner !== null) return { ...state, tick: state.tick + 1 };
   const aged: SlashState = {
     ...state,
     tick: state.tick + 1,

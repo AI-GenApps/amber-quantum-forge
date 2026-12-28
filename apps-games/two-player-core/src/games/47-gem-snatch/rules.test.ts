@@ -118,7 +118,9 @@ describe("47 gem snatch: the grab", () => {
     expect(view(last, "p1").lid).toBe("closed");
     const cued = toCue(state);
     expect(view(cued, "p1")).toMatchObject({ phase: "cued", lid: "open", cueAge: 0 });
-    const won = grab(cued, "p2");
+    const pending = grab(cued, "p2");
+    expect(pending.winner).toBeNull();
+    const won = wait(pending, 1);
     expect(won.winner).toBe("p2");
     expect(core.outcome(won)).toEqual({ winner: "p2" });
     expect(core.actor(won)).toBeNull();
@@ -126,27 +128,36 @@ describe("47 gem snatch: the grab", () => {
     expect(view(won, "p1")).toMatchObject({ verdict: "grab", lid: "open", winner: "p2" });
   });
 
-  it("goes to the seat that is accepted first when both grab on the same step", () => {
+  it("breaks a same-step grab with a seeded coin, whatever order the grabs were read in", () => {
     const cued = toCue(fresh(2));
     const first = grab(cued, "p1");
-    expect(core.isLegal(first, "p2", { type: "grab" })).toBe(false);
-    expect(first.winner).toBe("p1");
+    expect(core.isLegal(first, "p1", { type: "grab" })).toBe(false);
+    expect(core.isLegal(first, "p2", { type: "grab" })).toBe(true);
+    const winners = new Set<string | null>();
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const a = wait(grab(grab(cued, "p1"), "p2"), 1, seed);
+      const b = wait(grab(grab(cued, "p2"), "p1"), 1, seed);
+      expect(a.winner).not.toBeNull();
+      expect(b.winner).toBe(a.winner);
+      winners.add(a.winner);
+    }
+    expect([...winners].sort()).toEqual(["p1", "p2"]);
   });
 
   it("lets a seat win a step after the cue shows", () => {
     const cued = wait(toCue(fresh(4)), 20);
     expect(view(cued, "p1").cueAge).toBe(20);
-    expect(grab(cued, "p1").winner).toBe("p1");
+    expect(wait(grab(cued, "p1"), 1).winner).toBe("p1");
   });
 
   it("treats a grab on the very step the lid is due as a hit", () => {
     const state = fresh(6);
     const due = { ...state, tick: state.round.cueAt };
-    expect(grab(due, "p1").winner).toBe("p1");
+    expect(wait(grab(due, "p1"), 1).winner).toBe("p1");
   });
 
   it("freezes once the round is decided", () => {
-    const won = grab(toCue(fresh(2)), "p1");
+    const won = wait(grab(toCue(fresh(2)), "p1"), 1);
     expect(step(won, makeRng(1))).toBe(won);
   });
 });
@@ -226,7 +237,7 @@ describe("47 gem snatch: illegal inputs", () => {
 
   it("refuses an unknown seat and any grab after the round is decided", () => {
     expect(isLegal(state, "p3" as never, { type: "grab" })).toBe(false);
-    const won = grab(toCue(fresh(2)), "p1");
+    const won = wait(grab(toCue(fresh(2)), "p1"), 1);
     expect(isLegal(won, "p2", { type: "grab" })).toBe(false);
     expect(() => apply(won, "p2", { type: "grab" })).toThrow(/cannot grab/);
   });

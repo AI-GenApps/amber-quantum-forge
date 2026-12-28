@@ -59,9 +59,11 @@ LudoWalletState _fixtureWallet() {
   wallet.applyXpClaimResult(
     const LudoXpClaimResult(
       idempotent: false,
-      xp: 150,
+      // Lifetime XP: level 5 starts at 1900 and spans 1310, so 2555 is
+      // exactly half way (the bar stays at 50%, as the golden expects).
+      xp: 2555,
       level: 5,
-      xpRequiredForNextLevel: 300,
+      xpRequiredForNextLevel: 1310,
       levelsGained: 0,
     ),
   );

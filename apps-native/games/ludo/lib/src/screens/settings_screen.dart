@@ -28,6 +28,7 @@ import '../theme/ludo_theme_tokens.dart';
 import '../widgets/ludo_account_panel.dart';
 import '../widgets/ludo_board_layout_picker.dart';
 import '../widgets/ludo_dice_position_picker.dart';
+import '../widgets/ludo_legal_links_panel.dart';
 import '../widgets/ludo_panel.dart';
 import '../widgets/ludo_wallet_hud.dart';
 import 'how_to_play_screen.dart';
@@ -142,6 +143,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         child: Column(
                           children: [
                             _settingsContent(context),
+                            const SizedBox(height: LudoThemeTokens.spaceMd),
                             const Spacer(),
                             const _AboutPanel(),
                             const Spacer(),
@@ -167,15 +169,23 @@ class _SettingsScreenState extends State<SettingsScreen> {
       children: [
         if (widget.wallet != null) ...[
           LudoPanel(
-            child: Row(
-              children: [
-                Text('Wallet & Level', style: LudoTextStyles.bodyStrong),
-                const Spacer(),
-                LudoWalletHud(
-                  wallet: widget.wallet!,
-                  reducedMotion: widget.reducedMotion,
-                ),
-              ],
+            // The HUD drops to its own line when a large balance leaves no
+            // room beside the title.
+            child: SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: LudoThemeTokens.spaceMd,
+                runSpacing: LudoThemeTokens.spaceSm,
+                children: [
+                  Text('Wallet & Level', style: LudoTextStyles.bodyStrong),
+                  LudoWalletHud(
+                    wallet: widget.wallet!,
+                    reducedMotion: widget.reducedMotion,
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: LudoThemeTokens.spaceMd),
@@ -271,6 +281,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
           const SizedBox(height: LudoThemeTokens.spaceMd),
           LudoAccountPanel(controller: widget.authController!),
         ],
+        const SizedBox(height: LudoThemeTokens.spaceMd),
+        const LudoLegalLinksPanel(),
         // Debug-only online preview toggle (task 26x): compiled out of a
         // release build entirely by this `kDebugMode` guard, mirroring
         // task 12a's "Debug: All Bots Demo" button

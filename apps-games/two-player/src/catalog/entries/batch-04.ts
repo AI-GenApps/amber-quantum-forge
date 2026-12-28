@@ -10,9 +10,14 @@ export const BATCH_4: readonly GameEntry[] = [
     minTouchPoints: 2,
     hasBot: true,
     batch: 4,
-    blurb: "Slap or dodge: read your rival's nerve.",
+    blurb: "Slap or dodge: read their nerve.",
     rules:
       "One of you attacks and one defends, and the roles swap every exchange. The attacker taps to slap within 3 seconds. The defender taps once to dodge: a dodge that matches the slap is safe, a dodge with no slap scores for the attacker, and a frozen attacker gives the point to the defender. First to 5 points wins.",
+    steps: [
+      "Take turns attacking and defending; first to 5 points wins.",
+      "Attacker: tap to slap within 3 seconds. Defender: tap once to dodge.",
+      "A matched dodge is safe. A wasted dodge or a frozen slap gives the other player a point.",
+    ],
     load: () => import("../../games/34-palm-slap"),
   },
   {
@@ -25,7 +30,12 @@ export const BATCH_4: readonly GameEntry[] = [
     batch: 4,
     blurb: "Grab food from the turntable, skip the chilli.",
     rules:
-      "A turntable of dishes spins past. Tap a dish in your half to grab it: a slice is worth 1, a rice ball 3 and a chilli pot costs 1. Tapping empty ring locks you out for a moment. Dishes you miss drift into your rival's half. First to 15 points wins.",
+      "A turntable of dishes spins past. Tap a dish in your half to grab it: a slice is worth 1, a rice ball 3 and a chilli pot costs 1. Tapping empty ring locks you out for a moment. Dishes you miss drift into the other player's half. First to 15 points wins.",
+    steps: [
+      "Grab food from the spinning turntable before it leaves your half.",
+      "Tap a dish: a slice is 1, a rice ball 3, a chilli pot costs 1.",
+      "First to 15 points wins. Tapping empty ring locks you out briefly.",
+    ],
     load: () => import("../../games/42-sushi-snatch"),
   },
   {
@@ -39,6 +49,11 @@ export const BATCH_4: readonly GameEntry[] = [
     blurb: "Pop the moles that wear your colour.",
     rules:
       "Moles pop up in the holes of your own field. Tap the ones wearing your colour for 1 point; tapping the other colour costs 1. Both fields get the same waves and they get faster as the leader climbs. First to 30 points wins.",
+    steps: [
+      "Pop the moles that wear your colour.",
+      "Tap a mole in your field: your colour scores 1, the other costs 1.",
+      "First to 30 points wins.",
+    ],
     load: () => import("../../games/43-mole-pop"),
   },
   {
@@ -51,7 +66,12 @@ export const BATCH_4: readonly GameEntry[] = [
     batch: 4,
     blurb: "Wait for the lid, then grab the gem first.",
     rules:
-      "A gem sits under a lid that snaps open after a random wait, and the lid may flicker to fool you. Tap to grab only when it is fully open. Grabbing early gives the round to your rival. First to 5 grabs wins.",
+      "A gem sits under a lid that snaps open after a random wait, and the lid may flicker to fool you. Tap to grab only when it is fully open. Grabbing early gives the round to the other player. First to 5 grabs wins.",
+    steps: [
+      "Be first to grab the gem when its lid opens.",
+      "Tap only once the lid is fully open; it may flicker to fool you.",
+      "Grab too early and the other player takes the round. First to 5 wins.",
+    ],
     load: () => import("../../games/47-gem-snatch"),
   },
   {
@@ -64,7 +84,12 @@ export const BATCH_4: readonly GameEntry[] = [
     batch: 4,
     blurb: "Shoot your gator's neck at the right-coloured balls.",
     rules:
-      "Balls roll across the pool. Tap a ball in your half and your gator's neck shoots out to eat it: +2 for your own colour, -1 for the rival's colour. The neck needs a moment to pull back, so mashing does not help. First to 50 points wins.",
+      "Balls roll across the pool. Tap a ball in your half and your gator's neck shoots out to eat it: +2 for your own colour, -1 for the other colour. The neck needs a moment to pull back, so mashing does not help. First to 50 points wins.",
+    steps: [
+      "Eat the balls of your colour with your gator.",
+      "Tap a ball in your half: your colour is +2, the other colour is -1.",
+      "First to 50 points wins.",
+    ],
     load: () => import("../../games/70-gobble-gators"),
   },
   {
@@ -77,7 +102,12 @@ export const BATCH_4: readonly GameEntry[] = [
     batch: 4,
     blurb: "Mash your pad to shove your wrestler.",
     rules:
-      "Tap your half as fast as you can. The recent taps are your push, and the stronger push moves the wrestlers toward the rival's edge. Shove your rival out of the ring to win the bout. First to 3 bouts wins.",
+      "Tap your half as fast as you can. The recent taps are your push, and the stronger push moves the wrestlers toward the other edge. Shove the other wrestler out of the ring to win the bout. First to 3 bouts wins.",
+    steps: [
+      "Shove the other wrestler out of the ring.",
+      "Tap your half as fast as you can; recent taps are your push.",
+      "The stronger push moves the pair. First to 3 bouts wins.",
+    ],
     load: () => import("../../games/72-sumo-tap"),
   },
   {
@@ -88,9 +118,14 @@ export const BATCH_4: readonly GameEntry[] = [
     minTouchPoints: 2,
     hasBot: true,
     batch: 4,
-    blurb: "Paint more of the board than your rival.",
+    blurb: "Paint more of the board than they do.",
     rules:
-      "Press in your half and drag to steer your paint roller across the board. Cells you roll over take your colour, and a rival can paint over yours. When 45 seconds are up, the colour covering more cells wins the round. First to 2 rounds wins.",
+      "Press in your half and drag to steer your paint roller across the board. Cells you roll over take your colour, and the other player can paint over yours. When 45 seconds are up, the colour covering more cells wins the round. First to 2 rounds wins.",
+    steps: [
+      "Cover more of the board with your colour.",
+      "Press in your half and drag to steer your paint roller.",
+      "Most cells after 45 seconds wins the round. First to 2 rounds wins.",
+    ],
     load: () => import("../../games/76-splat-race"),
   },
   {
@@ -104,6 +139,11 @@ export const BATCH_4: readonly GameEntry[] = [
     blurb: "Time your throw before the fuse runs out.",
     rules:
       "The hot potato glows hotter as its hidden fuse burns down. When you hold it, tap while the sweeping marker is inside the green zone to throw it across. A bad tap is a fumble and holds you for a moment. Whoever holds the potato when it blows loses the round. First to 3 rounds wins.",
+    steps: [
+      "Do not be holding the potato when it blows.",
+      "When you hold it, tap while the marker is in the green zone to throw.",
+      "A bad tap stalls you for a moment. First to 3 rounds wins.",
+    ],
     load: () => import("../../games/83-hot-potato"),
   },
   {
@@ -116,7 +156,12 @@ export const BATCH_4: readonly GameEntry[] = [
     batch: 4,
     blurb: "Drag loot to your safe and steal what drops.",
     rules:
-      "Drag coins into your own safe with one finger: a coin is worth 1. A banknote is worth 3 and needs two fingers on it at once. Press in your own half only, and you can steal pieces your rival drops in your half. This game needs a device with 4 touch points for the banknotes. Most banked value after 30 seconds wins the round. First to 2 rounds wins.",
+      "Drag coins into your own safe with one finger: a coin is worth 1. A banknote is worth 3 and needs two fingers on it at once. Press in your own half only, and you can steal pieces the other player drops in your half. This game needs a device with 4 touch points for the banknotes. Most banked value after 30 seconds wins the round. First to 2 rounds wins.",
+    steps: [
+      "Bank more loot than the other player in 30 seconds.",
+      "Drag coins (1) to your safe; a banknote (3) needs two fingers.",
+      "You can take pieces dropped in your half. First to 2 rounds wins.",
+    ],
     load: () => import("../../games/105-cash-grab"),
   },
   {
@@ -130,6 +175,11 @@ export const BATCH_4: readonly GameEntry[] = [
     blurb: "Slash when a fruit shows, never at a decoy.",
     rules:
       "Icons flash on the medallion in the middle. Tap when a fruit shows. A tap at a decoy or an empty gap costs 1 point and locks you out for a moment. First to 10 points wins.",
+    steps: [
+      "Slash the fruit before the other player does.",
+      "Tap when a fruit shows in the middle, never at a decoy or a gap.",
+      "A false tap costs 1 point. First to 10 points wins.",
+    ],
     load: () => import("../../games/110-fruit-slash"),
   },
 ];

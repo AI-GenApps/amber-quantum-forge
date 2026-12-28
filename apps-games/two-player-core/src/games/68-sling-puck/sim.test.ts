@@ -8,7 +8,7 @@ import { core } from "./index";
 /** Physics sims are heavy under coverage on a busy machine, so the long runs get a long timeout. */
 const SLOW = 600_000;
 
-describe("68 Sling Puck: bot vs bot", () => {
+describe("68 Glacier Flick: bot vs bot", () => {
   for (const [p1, p2] of [
     [1, 1],
     [2, 2],

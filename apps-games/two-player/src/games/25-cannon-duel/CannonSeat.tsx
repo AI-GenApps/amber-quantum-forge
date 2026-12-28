@@ -8,6 +8,8 @@ import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
 import { WindGauge } from "../../kits/aim";
+import { TurnPrompt } from "../../layout";
+import { opponentName, sideSays } from "../../shell/seats";
 import { Arena } from "./Arena";
 import { ARENA_VIEW } from "./geometry";
 import { ShotBars } from "./ShotBars";
@@ -17,19 +19,26 @@ import "./cannon.css";
 const STOP: CannonAction = { type: "stop" };
 
 /** One line that tells the seat what is going on. */
-const statusText = (view: CannonView, playing: boolean, isBot: boolean): string => {
+const statusText = (
+  view: CannonView,
+  playing: boolean,
+  isBot: boolean,
+  mode: SeatProps["mode"],
+): string => {
   if (!playing && view.stage !== "over") return "Get ready";
   if (view.stage === "over") {
     if (view.winner === null) return "Out of shells: a draw";
-    return view.winner === view.you ? "Direct hit!" : "You were hit";
+    return view.winner === view.you
+      ? "Direct hit!"
+      : `${sideSays(mode, view.you, "were", "was")} hit`;
   }
   if (view.stage === "beat" && view.last) {
-    if (!view.last.byYou) return "Rival missed";
+    if (!view.last.byYou) return `${opponentName(mode, view.you)} missed`;
     if (view.last.end === "out") return "Out of the arena";
     return view.last.landing.x < view.rival.x ? "Too short" : "Too long";
   }
   if (view.stage === "flight") return view.yourTurn ? "Shell away" : "Incoming";
-  if (!view.yourTurn) return isBot ? "Bot is aiming" : "Rival is aiming";
+  if (!view.yourTurn) return isBot ? "Bot is aiming" : `${opponentName(mode, view.you)} is aiming`;
   if (isBot) return "Bot is aiming";
   return view.stage === "angle" ? "Stop the angle" : "Stop the power";
 };
@@ -41,6 +50,7 @@ export function CannonSeat({
   submit,
   feel,
   isBot,
+  mode,
   phase,
   size,
   reducedMotion,
@@ -117,9 +127,9 @@ export function CannonSeat({
       data-phase={phase}
     >
       <header class="cd-head">
-        <p class="cd-status" data-testid={`status-${seat}`}>
-          {statusText(view, playing, isBot)}
-        </p>
+        <TurnPrompt class="duo-hud--inline cd-status" data-testid={`status-${seat}`}>
+          {statusText(view, playing, isBot, mode)}
+        </TurnPrompt>
         <div class="cd-wind">
           <WindGauge wind={{ accel: view.wind }} maxStrength={WIND_CONFIG.maxStrength} />
         </div>

@@ -1,12 +1,12 @@
 /// The Vortex Tabletop seat pod: a midnight glass plate with the seat's
-/// avatar (a gold countdown ring plus a seconds chip while it is the active
-/// seat), name, home-progress diamonds, the last roll as a mini die, and a
+/// avatar (a countdown ring that goes gold, amber, red, plus a seconds chip,
+/// while it is the active seat; the local player's level badge on its
+/// corner), name, status line (13 sp), the labelled home count ("1/4"), the
+/// last roll as a mini die with a "You" chip or the seconds chip above it, and a
 /// glowing seat-colour tether on the edge facing the board with a short stem
 /// into the slab, so the pod reads as bolted to its own yard. An unused seat
 /// is a dashed "Empty seat" plate with a dimmed tether.
 library;
-
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
@@ -15,7 +15,9 @@ import '../../game/ludo_board_view.dart' show LudoScreenCorner;
 import '../../theme/ludo_text_styles.dart';
 import '../../widgets/ludo_avatar_art.dart';
 import '../../widgets/ludo_rolling_die.dart';
+import '../../widgets/ludo_turn_countdown.dart';
 import 'board_layout_chrome.dart';
+import 'pod_parts.dart';
 
 /// Pod height (dp).
 const vortexPodHeight = 60.0;
@@ -25,7 +27,6 @@ const vortexPodHeight = 60.0;
 const vortexPodStemGap = 10.0;
 
 const _gold = Color(0xFFFDE047);
-const _amber = Color(0xFFF59E0B);
 const _avatarOuter = 40.0;
 
 /// One seat pod.
@@ -60,139 +61,165 @@ class VortexTabletopPod extends StatelessWidget {
         stemOnTop: !_tetherOnBottom,
       ),
     );
+    final plate = SizedBox(
+      height: vortexPodHeight,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          tether,
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                gradient: empty
+                    ? const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Color(0x910A1636), Color(0xAD060E26)],
+                      )
+                    : LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Color.alphaBlend(
+                            seat.withValues(alpha: active ? 0.3 : 0.1),
+                            const Color(0xF0102658),
+                          ),
+                          const Color(0xF7081434),
+                        ],
+                      ),
+                border: empty
+                    ? null
+                    : Border.all(
+                        color: active
+                            ? _gold
+                            : seat.withValues(alpha: data.isYou ? 0.95 : 0.5),
+                        width: active ? 2.5 : 1.5,
+                      ),
+                boxShadow: empty
+                    ? null
+                    : [
+                        const BoxShadow(
+                          color: Color(0x8C03081A),
+                          blurRadius: 14,
+                          offset: Offset(0, 6),
+                        ),
+                        BoxShadow(
+                          color: active
+                              ? _gold.withValues(alpha: 0.5)
+                              : seat.withValues(alpha: 0.16),
+                          blurRadius: active ? 20 : 14,
+                          spreadRadius: active ? 1 : 0,
+                        ),
+                      ],
+              ),
+              child: empty ? _emptyBody() : _body(seat),
+            ),
+          ),
+          if (empty)
+            const Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(painter: _DashedRRectPainter()),
+              ),
+            )
+          else
+            Positioned(
+              right: 8,
+              top: 3,
+              child: PodPop(
+                serial: data.popSerial,
+                kind: data.popKind,
+                reducedMotion: data.reducedMotion,
+              ),
+            ),
+        ],
+      ),
+    );
     return Semantics(
       container: true,
-      label: _semanticLabel(),
+      label: podSemanticLabel(data),
       child: ExcludeSemantics(
-        child: SizedBox(
-          height: vortexPodHeight,
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              tether,
-              Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(16),
-                    gradient: empty
-                        ? const LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [Color(0x910A1636), Color(0xAD060E26)],
-                          )
-                        : LinearGradient(
-                            begin: Alignment.topCenter,
-                            end: Alignment.bottomCenter,
-                            colors: [
-                              Color.alphaBlend(
-                                seat.withValues(alpha: active ? 0.3 : 0.1),
-                                const Color(0xF0102658),
-                              ),
-                              const Color(0xF7081434),
-                            ],
-                          ),
-                    border: empty
-                        ? null
-                        : Border.all(
-                            color: active
-                                ? _gold
-                                : seat.withValues(alpha: 0.62),
-                            width: active ? 2 : 1.5,
-                          ),
-                    boxShadow: empty
-                        ? null
-                        : [
-                            const BoxShadow(
-                              color: Color(0x8C03081A),
-                              blurRadius: 14,
-                              offset: Offset(0, 6),
-                            ),
-                            BoxShadow(
-                              color: seat.withValues(
-                                alpha: active ? 0.5 : 0.16,
-                              ),
-                              blurRadius: active ? 20 : 14,
-                            ),
-                          ],
-                  ),
-                  child: empty ? _emptyBody() : _body(seat),
-                ),
-              ),
-              if (empty)
-                const Positioned.fill(
-                  child: IgnorePointer(
-                    child: CustomPaint(painter: _DashedRRectPainter()),
-                  ),
-                ),
-            ],
-          ),
-        ),
+        child: empty ? plate : data.countdown(announce: true, child: plate),
       ),
     );
   }
 
-  String _semanticLabel() {
-    if (data.isEmpty) return 'Empty seat';
-    final base = data.isActive
-        ? (data.isLocal ? '${data.name}, your move' : '${data.name}, playing')
-        : data.name;
-    final extras = [
-      if (data.hasCaptured) 'has captured',
-      if (data.tokensHome > 0) '${data.tokensHome} home',
-    ];
-    return extras.isEmpty ? base : '$base, ${extras.join(', ')}';
+  String get _statusLine {
+    if (data.isActive) {
+      if (data.isBot) return 'Thinking';
+      return data.isLocal ? 'Your turn' : 'Playing';
+    }
+    return data.isBot ? 'Computer' : 'Waiting';
+  }
+
+  /// The slot above the die: the seconds chip while the turn is timed,
+  /// otherwise the "You" chip on the one local human's pod.
+  Widget? _chipSlot() {
+    if (data.isActive && data.deadline != null) {
+      return const LudoSecondsChip(
+        key: Key('pod-seconds-chip'),
+        fontSize: 11,
+        showIcon: false,
+        padding: EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+      );
+    }
+    if (data.showYouChip) return const PodYouChip(letterSpacing: 0.4);
+    return null;
   }
 
   Widget _body(Color seat) {
-    final secondsLeft = data.isActive && data.deadline != null
-        ? (data.remainingFraction * data.turnDuration.inMilliseconds / 1000)
-              .ceil()
-        : null;
+    final chip = _chipSlot();
     return Padding(
       padding: const EdgeInsets.fromLTRB(6, 0, 7, 0),
       child: Row(
         children: [
-          _Avatar(data: data, seat: seat),
+          PodAvatarBadge(
+            level: data.level,
+            child: _Avatar(data: data, seat: seat),
+          ),
           const SizedBox(width: 6),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        data.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: LudoTextStyles.bodyStrong.copyWith(
-                          fontSize: 13,
-                          height: 1.1,
-                          color: const Color(0xFFF8FAFC),
-                        ),
-                      ),
-                    ),
-                    if (secondsLeft != null) ...[
-                      const SizedBox(width: 4),
-                      _SecondsChip(seconds: secondsLeft),
-                    ] else if (data.isLocal) ...[
-                      const SizedBox(width: 4),
-                      const _YouChip(),
-                    ],
-                  ],
+                Text(
+                  data.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: LudoTextStyles.bodyStrong.copyWith(
+                    fontSize: 13,
+                    height: 1.1,
+                    color: const Color(0xFFF8FAFC),
+                  ),
                 ),
-                const SizedBox(height: 4),
-                _HomePips(count: data.tokensHome, color: seat),
+                PodStatusText(text: _statusLine, active: data.isActive),
+                const SizedBox(height: 1),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: PodHomeCount(
+                    count: data.tokensHome,
+                    accent: _gold,
+                    fontSize: 11.5,
+                  ),
+                ),
               ],
             ),
           ),
           const SizedBox(width: 4),
-          _LastRoll(
-            face: data.lastRoll,
-            rollSerial: data.rollSerial,
-            seat: seat,
-            hot: data.isActive,
+          Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              ?chip,
+              if (chip != null) const SizedBox(height: 3),
+              _LastRoll(
+                face: data.lastRoll,
+                rollSerial: data.rollSerial,
+                seat: seat,
+                hot: data.isActive,
+              ),
+            ],
           ),
         ],
       ),
@@ -326,17 +353,11 @@ class _Avatar extends StatelessWidget {
         alignment: Alignment.center,
         children: [
           if (showTimer)
-            SizedBox(
-              width: _avatarOuter,
-              height: _avatarOuter,
-              child: CircularProgressIndicator(
-                key: const Key('pod-countdown-ring'),
-                value: data.remainingFraction,
-                strokeWidth: 3,
-                strokeCap: StrokeCap.round,
-                color: _gold,
-                backgroundColor: const Color(0x2EFFFFFF),
-              ),
+            const LudoCountdownRing(
+              key: Key('pod-countdown-ring'),
+              size: _avatarOuter,
+              strokeWidth: 3,
+              trackColor: Color(0x2EFFFFFF),
             )
           else
             Container(
@@ -374,120 +395,6 @@ class _Avatar extends StatelessWidget {
                 child: const Icon(Icons.check, size: 10, color: Colors.white),
               ),
             ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SecondsChip extends StatelessWidget {
-  const _SecondsChip({required this.seconds});
-
-  final int seconds;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      key: const Key('pod-seconds-chip'),
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
-      decoration: BoxDecoration(
-        color: _amber,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: _gold),
-      ),
-      child: Text(
-        '${seconds}s',
-        style: LudoTextStyles.caption.copyWith(
-          fontSize: 9.5,
-          height: 1.1,
-          fontWeight: FontWeight.w900,
-          color: const Color(0xFF1E1102),
-        ),
-      ),
-    );
-  }
-}
-
-class _YouChip extends StatelessWidget {
-  const _YouChip();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-      decoration: BoxDecoration(
-        color: const Color(0x2EFACC15),
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: const Color(0x73FACC15)),
-      ),
-      child: Text(
-        'YOU',
-        style: LudoTextStyles.caption.copyWith(
-          fontSize: 8.5,
-          height: 1.15,
-          fontWeight: FontWeight.w900,
-          color: const Color(0xFFFEF08A),
-        ),
-      ),
-    );
-  }
-}
-
-/// Four diamonds, [count] of them lit in the seat colour, plus "n/4".
-class _HomePips extends StatelessWidget {
-  const _HomePips({required this.count, required this.color});
-
-  final int count;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.centerLeft,
-      child: Row(
-        key: const Key('pod-home-pips'),
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var i = 0; i < 4; i++)
-            Padding(
-              padding: const EdgeInsets.only(right: 4),
-              child: Transform.rotate(
-                angle: math.pi / 4,
-                child: Container(
-                  width: 7,
-                  height: 7,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(2),
-                    color: i < count ? color : const Color(0xFF0F204A),
-                    border: Border.all(
-                      color: i < count
-                          ? Colors.white.withValues(alpha: 0.85)
-                          : const Color(0xFF2A4684),
-                    ),
-                    boxShadow: i < count
-                        ? [
-                            BoxShadow(
-                              color: color.withValues(alpha: 0.8),
-                              blurRadius: 5,
-                            ),
-                          ]
-                        : null,
-                  ),
-                ),
-              ),
-            ),
-          Text(
-            '$count/4',
-            style: LudoTextStyles.caption.copyWith(
-              fontSize: 9.5,
-              height: 1,
-              fontWeight: FontWeight.w800,
-              color: count > 0
-                  ? const Color(0xFFFEF08A)
-                  : const Color(0xFF94A3B8),
-            ),
-          ),
         ],
       ),
     );

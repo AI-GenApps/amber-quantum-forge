@@ -430,3 +430,18 @@ describe("112 hoops duel: view and determinism", () => {
     expect(play()).toEqual(play());
   });
 });
+
+describe("112 hoops duel: a fair start", () => {
+  const init = (seed: number, firstSeat: "p1" | "p2") =>
+    core.init({ seed, options: {}, rng: makeRng(seed), firstSeat, mode: "friend", level: null });
+
+  it("tosses a seeded coin for the starting edge, whichever seat the round names first", () => {
+    const edges = new Set<string>();
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const s = init(seed, "p1");
+      expect(init(seed, "p2")).toEqual(s);
+      edges.add(s.server);
+    }
+    expect(edges).toEqual(new Set(["p1", "p2"]));
+  });
+});

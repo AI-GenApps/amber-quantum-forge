@@ -11,6 +11,11 @@ export const BATCH_1: readonly GameEntry[] = [
     hasBot: true,
     batch: 1,
     blurb: "Three in a row wins.",
+    steps: [
+      "Get three of your marks in a line.",
+      "Tap an empty square on your turn.",
+      "A line wins the round. First to 3 rounds wins.",
+    ],
     rules:
       "Take turns marking a square. The first to line up three marks across, down or diagonally wins the round. First to 3 rounds wins.",
     load: () => import("../../games/33-tic-tac-toe"),
@@ -24,6 +29,11 @@ export const BATCH_1: readonly GameEntry[] = [
     hasBot: true,
     batch: 1,
     blurb: "Drop discs and line up four.",
+    steps: [
+      "Line up four discs in any direction.",
+      "Press a column, slide if needed, lift to drop.",
+      "First to 2 rounds wins.",
+    ],
     rules:
       "Take turns dropping a disc into a column. Press, slide and lift to choose the column. Line up four in a row, column or diagonal to win the round. First to 2 rounds wins.",
     load: () => import("../../games/103-four-in-a-row"),
@@ -37,6 +47,11 @@ export const BATCH_1: readonly GameEntry[] = [
     hasBot: true,
     batch: 1,
     blurb: "Roll, climb and slide to the top.",
+    steps: [
+      "Race your token to square 100.",
+      "Tap Roll. Ladders lift you, snakes drop you.",
+      "First to reach the last square wins.",
+    ],
     rules:
       "Take turns rolling the die and moving your token. Ladders lift you up, snakes drop you down. The first to reach the last square wins.",
     load: () => import("../../games/67-snakes-ladders"),
@@ -50,6 +65,11 @@ export const BATCH_1: readonly GameEntry[] = [
     hasBot: true,
     batch: 1,
     blurb: "Flip cards and find the pairs.",
+    steps: [
+      "Find more pairs than the other side.",
+      "Flip two cards. A pair is yours and you go again.",
+      "Most pairs wins the round. First to 2 rounds wins.",
+    ],
     rules:
       "Flip two cards on your turn. A matching pair is yours and you go again. Otherwise the cards turn back and the turn passes. Most pairs wins the round.",
     load: () => import("../../games/35-pair-flip"),
@@ -63,6 +83,11 @@ export const BATCH_1: readonly GameEntry[] = [
     hasBot: true,
     batch: 1,
     blurb: "Tap fast to haul the flag your way.",
+    steps: [
+      "Haul the flag over to your side.",
+      "Tap your half as fast as you can.",
+      "Get 12 notches ahead to win a pull. First to 3 wins.",
+    ],
     rules:
       "Both players tap their half as fast as they can. Every tap moves the flag one notch toward you. Get the flag 12 notches ahead to win the pull. First to 3 pulls wins.",
     load: () => import("../../games/31-tug-of-war"),
@@ -76,6 +101,11 @@ export const BATCH_1: readonly GameEntry[] = [
     hasBot: true,
     batch: 1,
     blurb: "Lock in your throw before the count ends.",
+    steps: [
+      "Beat the other side's throw.",
+      "Tap rock, paper or scissors before the third beat.",
+      "First to 3 winning throws wins.",
+    ],
     rules:
       "Pick rock, paper or scissors before the third beat. Rock beats scissors, scissors beat paper, paper beats rock. A tie throws again. First to 3 wins.",
     load: () => import("../../games/37-rock-paper-scissors"),
@@ -89,6 +119,11 @@ export const BATCH_1: readonly GameEntry[] = [
     hasBot: true,
     batch: 1,
     blurb: "Spot the match on the tray, fast.",
+    steps: [
+      "Grab the right tray item first.",
+      "Tap the match, or the odd one out if none matches.",
+      "5 cards wins a round. First to 2 rounds wins.",
+    ],
     rules:
       "A card shows two shapes. Tap the tray item that matches one of them, or the odd one out when nothing matches. A wrong tap locks you out for a second. First to 5 cards wins the round.",
     load: () => import("../../games/4-shape-snap"),
@@ -101,9 +136,14 @@ export const BATCH_1: readonly GameEntry[] = [
     minTouchPoints: 2,
     hasBot: true,
     batch: 1,
-    blurb: "Answer the sum before your rival.",
+    blurb: "Answer the sum before the other side.",
+    steps: [
+      "Solve each sum before the other side.",
+      "Tap the right answer. A wrong one gives away a point.",
+      "First to 10 points wins.",
+    ],
     rules:
-      "Tap the right answer to the sum first to score. A wrong answer gives your rival the point. First to 10 points wins.",
+      "Tap the right answer to the sum first to score. A wrong answer gives the point away. First to 10 points wins.",
     load: () => import("../../games/56-quick-math"),
   },
   {
@@ -115,8 +155,13 @@ export const BATCH_1: readonly GameEntry[] = [
     hasBot: true,
     batch: 1,
     blurb: "Drag your paddle and blast the puck.",
+    steps: [
+      "Knock the puck into the far goal.",
+      "Drag your paddle inside your own half.",
+      "First to 3 goals wins.",
+    ],
     rules:
-      "Drag your paddle inside your half to hit the puck into the rival goal. Lift your finger and the paddle stays put. First to 3 goals wins.",
+      "Drag your paddle inside your half to hit the puck into the far goal. Lift your finger and the paddle stays put. First to 3 goals wins.",
     load: () => import("../../games/73-air-hockey"),
   },
   {
@@ -128,8 +173,13 @@ export const BATCH_1: readonly GameEntry[] = [
     hasBot: true,
     batch: 1,
     blurb: "Time the bars, fire, beat the wind.",
+    steps: [
+      "Hit the cannon on the far cliff.",
+      "Tap to stop the angle bar, then the power bar.",
+      "First to 3 hits wins. Watch the wind.",
+    ],
     rules:
-      "Take turns firing. Tap to stop the angle bar, then tap again to stop the power bar and fire. Watch the wind. Hit the rival cannon to win the round. First to 3 rounds wins.",
+      "Take turns firing. Tap to stop the angle bar, then tap again to stop the power bar and fire. Watch the wind. Hit the other cannon to win the round. First to 3 rounds wins.",
     load: () => import("../../games/25-cannon-duel"),
   },
 ];

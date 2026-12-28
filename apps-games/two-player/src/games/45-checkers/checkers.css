@@ -1,12 +1,11 @@
 /* Checkers: ink frame, teal and off-white squares, coral dot men for Red, blue ring men for Blue. */
 .ck { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
 .ck-board { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
-.ck--waiting .ck-board { opacity: 0.62; }
-.ck__status { position: absolute; left: 0; right: 0; height: 26px; margin: 0; display: flex; align-items: center; justify-content: center; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; line-height: 1; }
+.ck--waiting .ck-board { opacity: 0.8; }
+.ck__status { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .ck__chip { width: 14px; height: 14px; border-radius: 50%; background: var(--duo-red, #ff6b57); }
 .ck--p2 .ck__chip { background: var(--duo-blue, #4f9dff); }
 .ck__name { font-weight: 700; }
-.ck__say { color: var(--wg-color-text-muted, #a9abcb); }
 .ck__count { font-variant-numeric: tabular-nums; color: var(--duo-butter, #ffd166); }
 .ck-frame { fill: #0d0f22; stroke: #363a6b; stroke-width: 2; }
 .ck-light { fill: #e6e1f2; }

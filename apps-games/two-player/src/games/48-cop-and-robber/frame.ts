@@ -10,6 +10,9 @@ export const SEAT_COLOUR = { p1: "#ff6b57", p2: "#4f9dff" } as const;
 /** Pixels of finger drag that mean full stick, as the rules say. */
 export const STICK_RADIUS = 36;
 
+/** The room kept on each side of the floor, in pixels, for the coins and the caption. */
+export const SIDE_ROOM = 70;
+
 export interface RoomFrame {
   /** Pixels per room unit. */
   readonly scale: number;
@@ -23,7 +26,7 @@ export interface RoomFrame {
 
 /** One seat's picture of the whole room, upright, with the dark ground running past the walls. */
 export const frameFor = ({ width, height }: Size): RoomFrame => {
-  const scale = Math.max(0.5, Math.min(width / ROOM_W, height / ROOM_H));
+  const scale = Math.max(0.5, Math.min((width - SIDE_ROOM * 2) / ROOM_W, height / ROOM_H));
   const wide = width / scale;
   const high = height / scale;
   const left = -(wide - ROOM_W) / 2;

@@ -1,0 +1,70 @@
+name: Roblox games CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps-roblox/**"
+      - ".github/workflows/roblox-ci.yml"
+  pull_request:
+    paths:
+      - "apps-roblox/**"
+      - ".github/workflows/roblox-ci.yml"
+
+permissions:
+  contents: read
+
+env:
+  BUN_VERSION: "1.4.3"
+
+jobs:
+  discover:
+    runs-on: ubuntu-latest
+    outputs:
+      projects: ${{ steps.projects.outputs.projects }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - id: projects
+        run: |
+          bun -e '
+            import { appendFileSync, existsSync, readdirSync } from "node:fs";
+            import { join } from "node:path";
+            const root = "apps-roblox";
+            const projects = readdirSync(root, { withFileTypes: true })
+              .filter((entry) => entry.isDirectory())
+              .map((entry) => join(root, entry.name))
+              .filter((path) => ["package.json", "bun.lock", "rokit.toml", "default.project.json"]
+                .every((file) => existsSync(join(path, file))))
+              .sort();
+            const output = process.env.GITHUB_OUTPUT;
+            if (output === undefined) throw new Error("GITHUB_OUTPUT is missing");
+            appendFileSync(output, "projects=" + JSON.stringify(projects) + "\n");
+          '
+
+  quality:
+    needs: discover
+    if: needs.discover.outputs.projects != '[]'
+    name: roblox-ts tests and Rojo build (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project: ${{ fromJSON(needs.discover.outputs.projects) }}
+    defaults:
+      run:
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: ${{ env.BUN_VERSION }}
+      - uses: paradoxum-games/setup-rokit@29e6ee09651a3711e3a287a1037671d7b74db6d0
+        with:
+          version: 1.2.0
+          path: ${{ matrix.project }}
+          cache: true
+      - run: bun install --frozen-lockfile
+      - run: bun run check

@@ -2,7 +2,8 @@ import type { BloomAction, BloomView } from "@web-games/two-player-core/games/64
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/SeatOverlay";
+import { TurnPrompt } from "../../layout";
+import { seatName, sideSays, turnText } from "../../shell/seats";
 import { Board } from "./Board";
 import { bloomLayout, cellCentre, SIZE } from "./geometry";
 import { useBloomInput } from "./useBloomInput";
@@ -15,13 +16,12 @@ const statusText = (props: SeatProps<BloomView, BloomAction>, busy: boolean): st
   if (busy) return "Blooming...";
   if (view.winner === "draw") return "Draw";
   if (view.winner !== null) {
-    if (view.winner === seat) return "You win!";
-    return mode === "bot" && seat === "p1" ? "Bot wins" : "They win";
+    return `${sideSays(mode, view.winner, "win", "wins")}!`;
   }
   const mine = view.turn === seat;
   if (isBot) return mine ? "Thinking..." : "Waiting";
   if (mine) return "Tap a cell of yours";
-  return mode === "bot" ? "Bot's turn" : "Their turn";
+  return turnText(mode, seat, view.turn);
 };
 
 /** One seat of Dot Bloom: the whole board upright; tap your own cell to add a petal. */
@@ -71,7 +71,6 @@ export function DotBloomSeat(props: SeatProps<BloomView, BloomAction>) {
   const cells = (who: "p1" | "p2"): number =>
     replay.picture.owner.filter((owner) => owner === who).length;
   const mover = view.turn === "p1" ? "p2" : "p1";
-  const label = sideName(mode, seat);
   return (
     <div
       class={`bd bd--${seat}${enabled || phase !== "playing" || replay.busy ? "" : " bd--waiting"}`}
@@ -81,18 +80,18 @@ export function DotBloomSeat(props: SeatProps<BloomView, BloomAction>) {
       data-busy={replay.busy ? "true" : "false"}
       data-enabled={enabled ? "true" : "false"}
     >
-      <p
+      <TurnPrompt
         class="bd__status"
         data-testid={`bd-status-${seat}`}
         style={{ top: `${layout.statusTop}px` }}
       >
         <span class="bd__chip" aria-hidden="true" />
-        <span class="bd__name">{label}</span>
+        {mode === "friend" ? <span class="bd__name">{seatName(seat)}</span> : null}
         <span class="bd__say">{statusText(props, replay.busy)}</span>
         <span class="bd__count" data-testid={`bd-count-${seat}`}>
-          {cells(seat)} v {cells(seat === "p1" ? "p2" : "p1")}
+          Cells {cells(seat)} v {cells(seat === "p1" ? "p2" : "p1")}
         </span>
-      </p>
+      </TurnPrompt>
       <Board
         picture={replay.picture}
         layout={layout}

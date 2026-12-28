@@ -55,7 +55,8 @@ export const PROBES: Readonly<Record<number, Probe>> = {
     page.evaluate(
       () =>
         Number.parseFloat(
-          document.querySelector("[data-testid='spike-time-p1']")?.textContent ?? "0",
+          document.querySelector("[data-testid='spike-time-p1'] .duo-hud__value")?.textContent ??
+            "0",
         ) || 0,
     ),
   87: (page) => numbers(page, ["hoop-count-p1", "hoop-rival-p1"]),

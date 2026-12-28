@@ -15,7 +15,7 @@ import { type CaseTarget, isDailyTarget, leaveCaseTo } from "../nav";
 import { useCoachStep } from "../onboarding/TutorialProvider";
 import { AccuseConfirm } from "../sheets/AccuseConfirm";
 import { WrongNote } from "../sheets/WrongNote";
-import { useApp, useFeedback } from "../state/app";
+import { useApp, useFeedback, usePlayablesPaused } from "../state/app";
 import type { ActiveCase } from "../state/game";
 import { useCase } from "../state/useCase";
 import { t } from "../strings";
@@ -47,6 +47,7 @@ export function BoardScreen({ target }: { target: CaseTarget }) {
 
 function BoardBody({ target, active }: { target: CaseTarget; active: ActiveCase }) {
   const app = useApp();
+  const playablesPaused = usePlayablesPaused();
   const { router, game } = app;
   const feedback = useFeedback();
   const coach = useCoachStep();
@@ -99,7 +100,7 @@ function BoardBody({ target, active }: { target: CaseTarget; active: ActiveCase 
     setConfirming(true);
   }
 
-  useHotkeys({ a: ask, l: openMenu });
+  useHotkeys({ a: ask, l: openMenu }, !playablesPaused);
 
   const choose = (kind: LinkKind | null): void => {
     if (clueId === null || cardId === null) return;

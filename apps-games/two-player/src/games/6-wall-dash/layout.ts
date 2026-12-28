@@ -7,7 +7,7 @@ export const ANCHORS = SIZE - 1;
 
 const EDGE = 14;
 const SIDE = 12;
-const STATUS = 20;
+const STATUS = 32;
 const GAP = 5;
 const TRAY = 48;
 /** How far above the finger the ghost wall floats, so the finger never hides it. */

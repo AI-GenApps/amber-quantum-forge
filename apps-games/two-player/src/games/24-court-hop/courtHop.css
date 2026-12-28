@@ -33,4 +33,13 @@
 .court--p2 .court__pips--mine .court__pip--full { background: var(--duo-blue, #4f9dff); }
 .court__pips--rival .court__pip--full { background: var(--duo-blue, #4f9dff); }
 .court--p2 .court__pips--rival .court__pip--full { background: var(--duo-red, #ff6b57); }
-.court__label { position: absolute; left: 0; right: 0; bottom: 10px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; color: #f4f1fa; text-shadow: 0 1px 0 rgba(20, 22, 43, 0.6); pointer-events: none; }
+.court-sun { fill: #ffe29a; }
+.court-hill { fill: #a9d9b4; }
+.court-stand { fill: #5b6390; stroke: #14162b; stroke-width: 0.6; }
+.court-face { fill: #ffe0c2; }
+.court-fence { fill: #2f5d46; }
+.court-rail { stroke: #f4f1fa; stroke-width: 0.9; }
+.court-clay { fill: #e58b5c; }
+.court-shoe { fill: #fdf8ec; stroke: #14162b; stroke-width: 0.5; }
+.court-band { fill: none; stroke: #fdf8ec; stroke-width: 1.3; stroke-linecap: round; }
+.court-mouth { fill: none; stroke: #14162b; stroke-width: 0.6; stroke-linecap: round; }

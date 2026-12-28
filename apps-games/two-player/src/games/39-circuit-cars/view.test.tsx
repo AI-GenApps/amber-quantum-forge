@@ -352,8 +352,8 @@ describe("circuit cars view: the finish on its own", () => {
   });
 
   it("says who won the race", () => {
-    expect(label({ ...base(), result: "p1" })).toBe("You win the race");
-    expect(label({ ...base(), result: "p2" })).toBe("Rival wins the race");
+    expect(label({ ...base(), result: "p1" })).toBe("Red wins the race");
+    expect(label({ ...base(), result: "p2" })).toBe("Blue wins the race");
     expect(label({ ...base(), result: "draw" })).toBe("Dead heat");
   });
 });

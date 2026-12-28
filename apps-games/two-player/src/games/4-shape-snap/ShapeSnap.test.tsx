@@ -81,7 +81,7 @@ describe("4 Shape Snap view", () => {
     expect(pips("p1", "rival")).toBe(1);
     expect(pips("p1", "own")).toBe(0);
     expect(text("snap-status-p2")).toBe("Got it!");
-    expect(text("snap-status-p1")).toBe("Rival got it");
+    expect(text("snap-status-p1")).toBe("Blue got it");
     expect(q(`snap-item-p1-${answer("p1")}`)?.dataset.flash).toBe("true");
     harness.frames(40);
     await settle();

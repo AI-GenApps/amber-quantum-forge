@@ -1,9 +1,11 @@
+import type { MatchMode } from "@web-games/two-player-core";
 import type { BirdView, IceView, Vec } from "@web-games/two-player-core/games/115-ice-waddle";
 import {
   OUT_TICKS,
   RINK_HEIGHT,
   RINK_WIDTH,
 } from "@web-games/two-player-core/games/115-ice-waddle";
+import { opponentName } from "../../shell/seats";
 
 export const SEAT_COLOUR = { p1: "#FF6B57", p2: "#4F9DFF" } as const;
 export const SEAT_DARK = { p1: "#c8402f", p2: "#2f74cc" } as const;
@@ -56,6 +58,9 @@ export const sinkProgress = (bird: BirdView): number =>
 export const fishColour = (fish: Vec): string =>
   FISH_COLOURS[Math.abs(Math.round(fish.x * 7 + fish.y * 3)) % FISH_COLOURS.length] ?? "#9b6bff";
 
+/** Pixels kept under the rink for the hint, so it never covers the ice. */
+export const HINT_BAND = 36;
+
 export type Tone = "idle" | "won" | "lost";
 
 export const labelOf = (
@@ -63,10 +68,12 @@ export const labelOf = (
   seat: "p1" | "p2",
   phase: string,
   isBot: boolean,
+  mode: MatchMode = isBot ? "bot" : "friend",
 ): { text: string; tone: Tone } => {
   if (view.winner === seat) return { text: "Fish feast!", tone: "won" };
   if (view.winner === "draw") return { text: "Even catch", tone: "idle" };
-  if (view.winner !== null) return { text: "Rival got there first", tone: "lost" };
+  if (view.winner !== null)
+    return { text: `${opponentName(mode, seat)} got there first`, tone: "lost" };
   if (phase === "countdown") return { text: "Get ready", tone: "idle" };
   if (view.own.out > 0) return { text: "In the hole!", tone: "lost" };
   return { text: isBot ? "Bot waddles here" : "Hold to walk, let go to slide", tone: "idle" };

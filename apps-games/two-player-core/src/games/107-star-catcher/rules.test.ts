@@ -24,7 +24,7 @@ describe("107 star catcher: set-up", () => {
     expect(metadata).toEqual({
       id: 107,
       slug: "star-catcher",
-      name: "Star Catcher",
+      name: "Comet Swoop",
       arch: "RP",
       minTouchPoints: 2,
       hasBot: true,

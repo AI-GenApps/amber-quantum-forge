@@ -1,5 +1,5 @@
 /* Splat Race: a warm cream board, soft flat coral and blue paint, bar rollers with bent handles. */
-.splat { position: absolute; inset: 0; overflow: hidden; }
+.splat { position: absolute; inset: 0; overflow: hidden; background: #f6ecd2; }
 .splat__board, .splat__stick { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
 .splat__cream { fill: #f6ecd2; }
 .splat__edge { fill: none; stroke: #b99a5a; stroke-width: 0.25; }
@@ -24,7 +24,6 @@
 .splat__bar { box-sizing: border-box; min-width: 54px; max-width: 98%; padding: 3px 8px; border-radius: 10px; border: 2px solid #14162b; font-family: var(--wg-font-display); font-size: 0.85rem; font-weight: 800; color: #14162b; transition: width 120ms linear; }
 .splat__bar--rival { text-align: right; }
 .duo-reduced .splat__bar { transition: none; }
-.splat__label { position: absolute; left: 0; right: 0; bottom: 10px; margin: 0; text-align: center; font-family: var(--wg-font-display); font-size: 1.05rem; font-weight: 700; color: #5a4616; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); pointer-events: none; }
 @keyframes splat-pop { from { transform: scale(0.4); } to { transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) {
   .splat-burst { animation: none; }

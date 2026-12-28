@@ -28,6 +28,15 @@ describe("pre-game card", () => {
     );
   });
 
+  it("shows the three steps in place of the rules when a game has them", async () => {
+    const { host } = await open({ steps: ["Mark a square.", "Take turns.", "Line up three."] });
+    const steps = [...host.querySelectorAll("[data-testid='pregame-rules'] li")].map(
+      (li) => li.textContent,
+    );
+    expect(steps).toEqual(["Mark a square.", "Take turns.", "Line up three."]);
+    expect(host.textContent).not.toContain("Three in a row wins.");
+  });
+
   it("defaults to vs Friend and shows the three bot levels only for vs Bot", async () => {
     const { host } = await open();
     expect(pressed(host, "mode-friend")).toBe("true");

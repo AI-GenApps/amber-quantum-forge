@@ -206,7 +206,7 @@ describe("Snow Fight view: scene maths", () => {
     const theirs = snowFightCore.view(state, "p2");
     expect(statusText(mine, false, false, "Rival")).toBe("Get ready");
     expect(statusText(mine, true, false, "Rival")).toBe("Direct hit!");
-    expect(statusText(theirs, true, false, "Bot")).toBe("Bot hit you");
+    expect(statusText(theirs, true, false, "Bot")).toBe("Bot scored a hit");
     expect(throwLabel(mine)).toBe("Throw 2 of 28");
     expect(snowState(mine)).toBe("open");
     expect(aimReadout(mine)).toBeNull();
@@ -243,7 +243,9 @@ describe("Snow Fight view: drawn from a real state", () => {
     expect(
       other.querySelector("[data-testid='thrower-own'] .sf-thrower__body--hit"),
     ).not.toBeNull();
-    expect(other.querySelector("[data-testid='snow-label-p2']")?.textContent).toBe("Rival hit you");
+    expect(other.querySelector("[data-testid='snow-label-p2']")?.textContent).toBe(
+      "Red scored a hit",
+    );
   });
 
   it("lays a knocked-out thrower down, and keeps a still flurry when motion is reduced", () => {
@@ -285,7 +287,7 @@ describe("Snow Fight view: vs Friend", () => {
     expect(q("snow-p1")?.dataset.yourTurn).toBe("true");
     expect(q("snow-p2")?.dataset.yourTurn).toBe("false");
     expect(text("snow-label-p1")).toBe("Pull back, release to throw");
-    expect(text("snow-label-p2")).toBe("Rival is aiming");
+    expect(text("snow-label-p2")).toBe("Red is aiming");
     expect(q("aim-timer")).not.toBeNull();
   });
 
@@ -333,7 +335,7 @@ describe("Snow Fight view: vs Friend", () => {
     expect(q("snow-p1")?.dataset.turn).toBe("p2");
     expect(q("snow-p2")?.dataset.yourTurn).toBe("true");
     expect(text("snow-throw-p1")).toBe("Throw 2 of 28");
-    expect(text("snow-label-p1")).toBe("Rival is aiming");
+    expect(text("snow-label-p1")).toBe("Blue is aiming");
   });
 
   it("takes no pull from the seat that is waiting, nor from a finger that started in the health strip", async () => {

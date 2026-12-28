@@ -21,13 +21,15 @@ const ludoThemePreviewRollDuration = Duration(milliseconds: 700);
 const _rollFaces = [3, 5, 1, 4, 2, 6];
 
 /// Opens the preview for [item] as a modal bottom sheet. [onBuy] and
-/// [onEquip] run the same flows as the card's own buttons.
+/// [onEquip] run the same flows as the card's own buttons; [onNeedMore] runs
+/// (after the sheet closes) when the player taps a price they cannot afford.
 Future<void> showLudoThemePreviewSheet(
   BuildContext context, {
   required LudoCatalogItem item,
   required LudoInventoryState inventory,
   required void Function(LudoCurrency currency) onBuy,
   required Future<void> Function() onEquip,
+  void Function(LudoCurrency currency)? onNeedMore,
   ReducedMotionSetting? reducedMotion,
 }) {
   return showModalBottomSheet<void>(
@@ -45,6 +47,12 @@ Future<void> showLudoThemePreviewSheet(
         await onEquip();
         if (context.mounted) Navigator.of(context).pop();
       },
+      onNeedMore: onNeedMore == null
+          ? null
+          : (currency) {
+              Navigator.of(context).pop();
+              onNeedMore(currency);
+            },
       reducedMotion: reducedMotion,
     ),
   );
@@ -57,6 +65,7 @@ class LudoThemePreviewSheet extends StatelessWidget {
     required this.inventory,
     required this.onBuy,
     required this.onEquip,
+    this.onNeedMore,
     this.reducedMotion,
   });
 
@@ -64,6 +73,7 @@ class LudoThemePreviewSheet extends StatelessWidget {
   final LudoInventoryState inventory;
   final void Function(LudoCurrency currency) onBuy;
   final VoidCallback onEquip;
+  final void Function(LudoCurrency currency)? onNeedMore;
   final ReducedMotionSetting? reducedMotion;
 
   @override
@@ -110,14 +120,12 @@ class LudoThemePreviewSheet extends StatelessWidget {
                   },
                 ),
                 const SizedBox(height: LudoThemeTokens.spaceMd),
-                AnimatedBuilder(
-                  animation: inventory,
-                  builder: (context, _) => LudoThemeActions(
-                    item: item,
-                    inventory: inventory,
-                    onBuy: onBuy,
-                    onEquip: onEquip,
-                  ),
+                LudoThemeActions(
+                  item: item,
+                  inventory: inventory,
+                  onBuy: onBuy,
+                  onEquip: onEquip,
+                  onNeedMore: onNeedMore,
                 ),
               ],
             ),

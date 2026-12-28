@@ -3,9 +3,12 @@ import type { BirdView, IceAction, IceView } from "@web-games/two-player-core/ga
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import { Bird, Fish, Flurry, Hole, Rink } from "./IceArt";
 import {
   fishColour,
+  HINT_BAND,
   headingOf,
   labelOf,
   modeOf,
@@ -56,7 +59,7 @@ function BirdAt({ bird, seat, heading, step, own, testId }: BirdArt) {
 
 /** One seat of Ice Waddle: the whole rink upright from this seat's end, with a floating stick. */
 export function IceSeat(props: SeatProps<IceView, IceAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, submit, feel, mode, isBot, size, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
   const [origin, setOrigin] = useState<Point | null>(null);
 
@@ -108,7 +111,7 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
         : view.winner === seat
           ? "won"
           : "lost";
-  const label = labelOf(view, seat, phase, isBot);
+  const label = labelOf(view, seat, phase, isBot, mode);
   const step = reducedMotion ? -1 : view.tick;
   const ownMode = modeOf(view.own);
 
@@ -125,11 +128,11 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
       <svg
         class="iw__stage"
         width={size.width}
-        height={size.height}
+        height={Math.max(0, size.height - HINT_BAND)}
         viewBox={STAGE_BOX}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Rink seen by ${seat === "p1" ? "Red" : "Blue"}: you have ${view.count.own} of ${view.target} fish, the rival ${view.count.rival}`}
+        aria-label={`Rink seen by ${seat === "p1" ? "Red" : "Blue"}: you have ${view.count.own} of ${view.target} fish, ${opponentName(mode, seat)} ${view.count.rival}`}
       >
         <Rink id={rinkId(seat)} />
         <Hole x={view.hole.x} y={view.hole.y} r={view.hole.r} />
@@ -166,23 +169,27 @@ export function IceSeat(props: SeatProps<IceView, IceAction>) {
           />
         </svg>
       ) : null}
-      <div class="iw__hud" aria-hidden="true">
-        <p class="iw__count iw__count--own" data-testid={`iw-count-own-${seat}`}>
+      <p class="duo-hud duo-hud--score duo-hud--left" aria-hidden="true">
+        <span class="duo-hud__label">{sideName(mode, seat)}</span>
+        <strong class="duo-hud__value" data-testid={`iw-count-own-${seat}`}>
           {view.count.own}
           <small>/{view.target}</small>
-        </p>
-        <p class="iw__count iw__count--rival" data-testid={`iw-count-rival-${seat}`}>
+        </strong>
+      </p>
+      <p class="duo-hud duo-hud--score duo-hud--right" aria-hidden="true">
+        <span class="duo-hud__label">{opponentName(mode, seat)}</span>
+        <strong class="duo-hud__value" data-testid={`iw-count-rival-${seat}`}>
           {view.count.rival}
           <small>/{view.target}</small>
-        </p>
-      </div>
-      <p
-        class={`iw__label iw__label--${label.tone}`}
+        </strong>
+      </p>
+      <GameHint
+        class={`iw__label--${label.tone}`}
         data-testid={`iw-label-${seat}`}
         data-mode={ownMode}
       >
         {label.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

@@ -19,7 +19,7 @@ export { view } from "./view";
 export const meta = {
   id: 68,
   slug: "sling-puck",
-  name: "Sling Puck",
+  name: "Glacier Flick",
   arch: "AS",
   minTouchPoints: 1,
   hasBot: true,

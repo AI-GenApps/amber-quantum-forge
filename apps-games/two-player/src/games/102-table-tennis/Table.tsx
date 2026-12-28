@@ -6,7 +6,7 @@ import {
   TABLE_WIDTH,
 } from "@web-games/two-player-core/games/102-table-tennis";
 import { SEAT_COLOUR } from "./colours";
-import { type TableFrame, VIEW_LEFT, VIEW_RIGHT } from "./frame";
+import { type TableFrame, VIEW_LEFT, VIEW_RIGHT, VIEW_TOP } from "./frame";
 
 const FLOOR = "#EADDB9";
 const FLOOR_BACK = "#DCCB9D";
@@ -14,30 +14,15 @@ const FELT = "#2F9C6E";
 const FELT_LIGHT = "#3BAE7E";
 const EDGE = "#F1F8EA";
 
-const NET_STRIPES = 26;
-
-/** The net: a low striped band across the table with a post at each end. */
+/**
+ * The net is the score bar between the two halves: a striped band in each half would read as two
+ * nets. Each half draws only its half of the two posts, cut off where the bar begins.
+ */
 function Net() {
-  const left = -4;
-  const width = TABLE_WIDTH + 8;
-  const stripe = width / NET_STRIPES;
   return (
     <g data-testid="net">
-      <rect x={left} y={NET_Y - 0.4} width={width} height={4} rx={1} fill="#000" opacity={0.18} />
-      <rect x={left} y={NET_Y - 1.8} width={width} height={3.2} rx={0.8} fill="#fff" />
-      {Array.from({ length: NET_STRIPES / 2 }, (_, i) => (
-        <rect
-          key={i}
-          x={left + stripe * (2 * i + 1)}
-          y={NET_Y - 1.8}
-          width={stripe}
-          height={3.2}
-          fill="#8A93B5"
-          opacity={0.55}
-        />
-      ))}
-      <circle cx={left} cy={NET_Y} r={1.8} fill="#4C547A" />
-      <circle cx={left + width} cy={NET_Y} r={1.8} fill="#4C547A" />
+      <circle cx={-4} cy={VIEW_TOP} r={3.2} fill="#4C547A" />
+      <circle cx={TABLE_WIDTH + 4} cy={VIEW_TOP} r={3.2} fill="#4C547A" />
     </g>
   );
 }

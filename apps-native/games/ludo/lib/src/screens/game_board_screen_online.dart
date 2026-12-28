@@ -128,7 +128,6 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
       _turnDeadline = _parseDeadline(view.matchState.deadlineAt);
       _commandOffline = false;
       _boardBusy = true;
-      _syncRingTicker();
     });
     try {
       if (snap) {

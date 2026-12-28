@@ -1,5 +1,6 @@
 import {
   type Lifecycle,
+  type PlayablesRuntime,
   type Settings,
   type SettingsStore,
   type ShareContent,
@@ -33,17 +34,24 @@ export interface AppContextValue {
   prefersReducedMotion?: () => boolean;
   /** Boot waits for this before leaving the loading screen (fonts and art). */
   preload?: (onProgress: (fraction: number) => void) => Promise<void>;
+  ready?: () => Promise<void>;
   outcome: OutcomeBox;
   /** Sound and haptics; absent in tests that do not need them. */
   feedback?: Feedback;
+  playables?: PlayablesRuntime;
 }
 
 export const AppContext = createContext<AppContextValue | null>(null);
+export const PlayablesPauseContext = createContext(false);
 
 export function useApp(): AppContextValue {
   const value = useContext(AppContext);
   if (!value) throw new Error("useApp needs an AppContext provider");
   return value;
+}
+
+export function usePlayablesPaused(): boolean {
+  return useContext(PlayablesPauseContext);
 }
 
 export function useSettings(): Readonly<Settings> {

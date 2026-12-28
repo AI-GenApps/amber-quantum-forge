@@ -1,8 +1,8 @@
 /* Animal Quiz: ink night, a coral table under butter-framed habitat cards, flat code-drawn animals. */
 .aq { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); font-family: var(--wg-font-body); }
 .aq__head { position: absolute; left: 0; right: 0; top: 0; margin: 0; padding: 0 12px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; line-height: 1; }
-.aq__say { min-width: 0; color: var(--duo-paper, #f4f1fa); font-weight: 700; }
-.aq[data-face="over"] .aq__say { color: var(--duo-butter, #ffd166); }
+.aq__say.duo-hud { flex: 0 1 auto; min-width: 0; align-self: center; line-height: 1.15; }
+.aq[data-face="over"] .aq__say.duo-hud { color: var(--duo-butter, #ffd166); }
 .aq__badge { flex: none; display: inline-flex; align-items: center; gap: 6px; padding: 2px 8px 2px 2px; border-radius: 12px; background: #23264a; border: 2px solid #3dd68c; font-size: 0.8rem; }
 .aq__badge .aq-art { display: block; border-radius: 8px; }
 .aq-grid { position: absolute; inset: 0; }
@@ -10,7 +10,7 @@
 .aq-card { position: absolute; box-sizing: border-box; overflow: hidden; border-radius: 8px; border: 2px solid #ffd166; transition: opacity 160ms, filter 160ms; }
 .aq-card__art { position: absolute; left: 0; right: 0; top: 1px; display: flex; justify-content: center; }
 .aq-card__art .aq-art { display: block; }
-.aq-card__name { position: absolute; left: 0; right: 0; bottom: 0; height: 13px; margin: 0; background: rgba(20, 22, 43, 0.86); color: #f4f1fa; font: 700 10px/13px var(--wg-font-display, system-ui); text-align: center; letter-spacing: 0.02em; white-space: nowrap; }
+.aq-card__name { position: absolute; left: 0; right: 0; bottom: 0; height: 13px; margin: 0; background: rgba(20, 22, 43, 0.86); color: #f4f1fa; font: 700 12px/13px var(--wg-font-display, system-ui); text-align: center; letter-spacing: 0.02em; white-space: nowrap; }
 .aq-card--out { opacity: 0.3; filter: grayscale(0.7); }
 .aq-card--chosen { border-color: #3dd68c; box-shadow: 0 0 0 2px #3dd68c; }
 .aq-grid[data-mode="pick"] .aq-card--chosen, .aq-grid[data-mode="guess"] .aq-card--chosen { transform: translateY(-1px); }
@@ -29,7 +29,7 @@
 .aq-q:focus-visible { outline: 3px solid var(--wg-color-focus, #ffd166); outline-offset: 2px; }
 .aq-q--used { opacity: 0.55; border-style: dashed; cursor: default; }
 .aq-q--used .aq-q__text { text-decoration: line-through; }
-.aq-q__answer { position: absolute; right: 4px; top: 3px; padding: 1px 6px; border-radius: 8px; background: #3dd68c; color: #14162b; font: 800 10px/1.3 var(--wg-font-display, system-ui); text-decoration: none; }
+.aq-q__answer { position: absolute; right: 4px; top: 3px; padding: 1px 6px; border-radius: 8px; background: #3dd68c; color: #14162b; font: 800 12px/1.3 var(--wg-font-display, system-ui); text-decoration: none; }
 .aq-q[data-answer="no"] .aq-q__answer { background: #ff6b57; }
 .aq-answer { position: absolute; box-sizing: border-box; height: 96px; display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 16px; background: #23264a; border: 3px solid #3dd68c; }
 .aq-answer--no { border-color: #ff6b57; }

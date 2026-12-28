@@ -1,7 +1,7 @@
 import { Button, daysBetween, localDateKey, Screen } from "@web-games/kit";
 import { dailyTier, liveStreak, weekdayOf } from "@web-games/lantern-loops-core";
 import { useEffect, useRef } from "preact/hooks";
-import { useApp } from "../app/AppContext";
+import { useApp, usePlayablesPaused } from "../app/AppContext";
 import { dayName } from "../app/format";
 import { Backdrop } from "../components/Backdrop";
 import { EmberIcon, FlameIcon, SnowIcon, TickIcon } from "../components/icons";
@@ -11,7 +11,8 @@ import { useProfile } from "../state/hooks";
 import { t } from "../strings";
 
 export function HomeScreen() {
-  const { router, services, motion } = useApp();
+  const { router, services, motion, playables } = useApp();
+  const playablesPaused = usePlayablesPaused();
   const profile = useProfile(services.progression);
   const flame = useRef<HTMLSpanElement>(null);
   const today = localDateKey(services.now());
@@ -23,12 +24,12 @@ export function HomeScreen() {
   const lit = streak > 0;
   useEffect(() => {
     const el = flame.current;
-    if (!el || !lit) return undefined;
+    if (!el || !lit || playablesPaused) return undefined;
     void flameFlicker(motion, el);
     if (motion.reduced) return undefined;
     const timer = setInterval(() => void flameFlicker(motion, el), FLICKER_PERIOD_MS);
     return () => clearInterval(timer);
-  }, [motion, lit]);
+  }, [motion, lit, playablesPaused]);
 
   return (
     <Screen name="home" class="ll-screen ll-home">
@@ -93,9 +94,11 @@ export function HomeScreen() {
           <EmberIcon />
           {t("common.tokens", { count: profile.tokens })}
         </span>
-        <Button variant="ghost" size="small" onClick={() => router.push("about")}>
-          {t("home.about")}
-        </Button>
+        {playables ? null : (
+          <Button variant="ghost" size="small" onClick={() => router.push("about")}>
+            {t("home.about")}
+          </Button>
+        )}
       </footer>
     </Screen>
   );

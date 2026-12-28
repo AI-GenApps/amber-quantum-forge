@@ -33,6 +33,11 @@ export interface SlashState {
   readonly scores: PerSeat<number>;
   /** Steps of lockout left per seat after a false tap. */
   readonly locks: PerSeat<number>;
+  /**
+   * Seats that tapped the fruit showing since the last step. Settled in the next `step`, so two taps
+   * on the same step are a tie broken by a seeded coin, not by which input was read first.
+   */
+  readonly claims: PerSeat<boolean>;
   /** Who sliced the last fruit, while the beat lasts. */
   readonly slicedBy: Seat | null;
   /** False taps per seat so far (for the red cross). */

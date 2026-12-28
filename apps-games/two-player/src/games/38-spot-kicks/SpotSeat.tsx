@@ -10,6 +10,8 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore, TurnPrompt } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { Ball, Figure, Goal, GoalBurst, Pitch, SaveCross, SPOT } from "./art";
 import { flightOf, pitchLayout, revealFor, sinceLanding, zonePoint } from "./geometry";
 import { zoneOfSwipe } from "./swipe";
@@ -40,7 +42,7 @@ const label = (props: SeatProps<SpotView, SpotAction>): string => {
 
 /** One seat of Spot Kicks: the goal upright, this seat's role, a swipe to pick a zone, and the kick history. */
 export function SpotSeat(props: SeatProps<SpotView, SpotAction>) {
-  const { seat, view, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, mode, submit, feel, isBot, size, reducedMotion } = props;
   const layout = useMemo(() => pitchLayout(size), [size]);
   const rival = seat === "p1" ? "p2" : "p1";
   const [preview, setPreview] = useState<Zone | null>(null);
@@ -188,10 +190,17 @@ export function SpotSeat(props: SeatProps<SpotView, SpotAction>) {
         ) : null}
         {commit ? (
           <g data-testid={`timer-${seat}`} data-left={timeLeft}>
-            <rect x={24} y={40} width={size.width - 48} height={5} rx={2.5} fill="#23264A" />
             <rect
               x={24}
-              y={40}
+              y={layout.goal.y - 9}
+              width={size.width - 48}
+              height={5}
+              rx={2.5}
+              fill="#23264A"
+            />
+            <rect
+              x={24}
+              y={layout.goal.y - 9}
               width={((size.width - 48) * timeLeft) / COMMIT_TICKS}
               height={5}
               rx={2.5}
@@ -221,25 +230,26 @@ export function SpotSeat(props: SeatProps<SpotView, SpotAction>) {
           ))}
         </g>
       </svg>
-      <div class="spot__head">
-        <p class="spot__score" data-testid={`spot-score-${seat}`}>
-          {view.goals[seat]}
-          <span class="spot__goal">/{GOALS_TO_WIN}</span>
-        </p>
-        <p class="spot__label" data-testid={`spot-label-${seat}`}>
-          {label(props)}
-        </p>
-        <p class="spot__rival" data-testid={`spot-rival-${seat}`}>
-          {view.goals[rival]}
-        </p>
-      </div>
-      <p class="spot__status" data-testid={`spot-status-${seat}`}>
+      <GameScore
+        label="Goals"
+        value={view.goals[seat]}
+        of={GOALS_TO_WIN}
+        data-testid={`spot-score-${seat}`}
+      />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={view.goals[rival]}
+        data-testid={`spot-rival-${seat}`}
+      />
+      <TurnPrompt data-testid={`spot-label-${seat}`}>{label(props)}</TurnPrompt>
+      <GameHint data-testid={`spot-status-${seat}`}>
         {commit
           ? view.locked[rival]
-            ? "Rival has locked a pick"
-            : "Rival is choosing"
+            ? `${opponentName(mode, seat)} has locked a pick`
+            : `${opponentName(mode, seat)} is choosing`
           : `Kick ${view.kickIndex + 1}: ${view.role}`}
-      </p>
+      </GameHint>
       {isBot || !commit || view.mine !== null ? null : (
         <div class="sr-only">
           {ZONES.map((zone) => (

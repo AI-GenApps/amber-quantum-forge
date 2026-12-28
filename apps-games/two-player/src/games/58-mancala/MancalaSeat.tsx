@@ -2,7 +2,8 @@ import type { MancalaAction, MancalaView } from "@web-games/two-player-core/game
 import { PITS } from "@web-games/two-player-core/games/58-mancala";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
-import { sideName } from "../../shell/SeatOverlay";
+import { TurnPrompt } from "../../layout";
+import { seatName, sideSays, turnText } from "../../shell/seats";
 import { mancalaLayout, pitCentre, ringCentre } from "./layout";
 import { MancalaBoard } from "./MancalaBoard";
 import { useSowing } from "./useSowing";
@@ -19,7 +20,7 @@ const statusText = (
 ): string => {
   if (view.winner !== null && !busy) {
     if (view.winner === "draw") return "Draw";
-    return view.winner === seat ? "You win" : mode === "bot" ? "Bot wins" : "They win";
+    return sideSays(mode, view.winner, "win", "wins");
   }
   if (phase !== "playing") return "Get ready";
   if (busy) return "Sowing";
@@ -28,7 +29,7 @@ const statusText = (
     if (isBot) return "Bot is thinking";
     return again ? "Go again" : "Your turn";
   }
-  return "Their turn";
+  return turnText(mode, seat, view.turn);
 };
 
 /** One seat of Mancala: the whole tray upright, own row nearest, own store on the right. */
@@ -58,7 +59,6 @@ export function MancalaSeat(props: SeatProps<MancalaView, MancalaAction>) {
     submit({ pit });
   };
 
-  const name = sideName(mode, seat);
   return (
     <div
       class={`mancala mancala--${seat}${enabled || phase !== "playing" ? "" : " mancala--waiting"}${
@@ -69,15 +69,15 @@ export function MancalaSeat(props: SeatProps<MancalaView, MancalaAction>) {
       data-enabled={enabled ? "true" : "false"}
       data-busy={busy ? "true" : "false"}
     >
-      <p
+      <TurnPrompt
         class="mancala__status"
         data-testid={`mancala-status-${seat}`}
-        style={{ top: `${layout.statusTop}px`, height: "26px" }}
+        style={{ top: `${layout.statusTop}px` }}
       >
         <span class="mancala__chip" aria-hidden="true" />
-        <span class="mancala__name">{name}</span>
+        {mode === "friend" ? <span class="mancala__name">{seatName(seat)}</span> : null}
         <span class="mancala__say">{statusText(seat, view, phase, isBot, mode, busy)}</span>
-      </p>
+      </TurnPrompt>
       <MancalaBoard
         layout={layout}
         seat={seat}

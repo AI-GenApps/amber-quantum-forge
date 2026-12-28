@@ -15,10 +15,10 @@ import 'package:flutter/material.dart';
 
 import '../../game/ludo_board_skin.dart';
 import '../../widgets/dice_zone.dart';
+import '../../widgets/ludo_turn_countdown.dart';
 import 'astral_diamond_background.dart';
 import 'astral_diamond_compass.dart';
 import 'astral_diamond_pockets.dart';
-import 'astral_diamond_parts.dart';
 import 'astral_diamond_pods.dart';
 import 'board_layout_chrome.dart';
 
@@ -290,15 +290,14 @@ class _Callout extends StatelessWidget {
             : (active.isLocal
                   ? 'Your turn: roll the dice'
                   : "${active.name}'s turn"));
-    final seconds = active == null ? null : astralSecondsLeft(active);
-    final fraction = active?.remainingFraction ?? 1.0;
+    final timed = active != null && active.deadline != null;
     // The callout takes the active seat's colours (border, glow, icon,
     // timer and countdown bar); amber only once the match is over.
     final seat = active == null ? null : data.boardSkin.seat(active.color);
     final accent = seat?.darkShade() ?? const Color(0xFFB45309);
     final bright = seat?.lightShade() ?? const Color(0xFFFDE047);
     final deep = Color.lerp(accent, const Color(0xFF0B1020), 0.55)!;
-    return Container(
+    final callout = Container(
       key: const Key('board-feed'),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
@@ -347,26 +346,34 @@ class _Callout extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (seconds != null)
-                      Container(
-                        key: const Key('astral-callout-timer'),
-                        margin: const EdgeInsets.only(left: 8),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Color.lerp(deep, Colors.black, 0.4),
-                          borderRadius: BorderRadius.circular(99),
-                          border: Border.all(color: bright),
-                        ),
-                        child: Text(
-                          '0:${seconds.toString().padLeft(2, '0')}',
-                          style: TextStyle(
-                            fontFamily: 'Nunito',
-                            fontSize: 11,
-                            fontWeight: FontWeight.w900,
-                            color: bright,
+                    if (timed)
+                      LudoCountdownBuilder(
+                        builder: (context, snapshot) => Container(
+                          key: const Key('astral-callout-timer'),
+                          margin: const EdgeInsets.only(left: 8),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Color.lerp(deep, Colors.black, 0.4),
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(
+                              color: snapshot.level == LudoCountdownLevel.calm
+                                  ? bright
+                                  : snapshot.color,
+                            ),
+                          ),
+                          child: Text(
+                            '0:${snapshot.secondsLeft.toString().padLeft(2, '0')}',
+                            style: TextStyle(
+                              fontFamily: 'Nunito',
+                              fontSize: 11,
+                              fontWeight: FontWeight.w900,
+                              color: snapshot.level == LudoCountdownLevel.calm
+                                  ? bright
+                                  : snapshot.color,
+                            ),
                           ),
                         ),
                       ),
@@ -381,15 +388,25 @@ class _Callout extends StatelessWidget {
               right: 0,
               child: Align(
                 alignment: Alignment.centerLeft,
-                child: FractionallySizedBox(
-                  widthFactor: fraction.clamp(0.0, 1.0),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [bright, Colors.white]),
-                      boxShadow: [BoxShadow(color: bright, blurRadius: 8)],
-                    ),
-                    child: const SizedBox.expand(),
-                  ),
+                child: LudoCountdownBuilder(
+                  builder: (context, snapshot) {
+                    final urgent = snapshot.level != LudoCountdownLevel.calm;
+                    final tint = urgent ? snapshot.color : bright;
+                    return FractionallySizedBox(
+                      widthFactor: snapshot.active
+                          ? snapshot.fraction.clamp(0.0, 1.0)
+                          : 1,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [tint, urgent ? tint : Colors.white],
+                          ),
+                          boxShadow: [BoxShadow(color: tint, blurRadius: 8)],
+                        ),
+                        child: const SizedBox.expand(),
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
@@ -397,6 +414,9 @@ class _Callout extends StatelessWidget {
         ),
       ),
     );
+    return active == null || !timed
+        ? callout
+        : active.countdown(child: callout);
   }
 }
 

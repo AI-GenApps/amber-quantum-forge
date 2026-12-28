@@ -109,8 +109,8 @@ describe("sumo tap view: vs Friend", () => {
   it("pushes the rival back in each seat's own frame", async () => {
     await play("friend");
     await mash("p1", 6);
-    expect(q("sumo-taps-p1")?.textContent).toBe("6");
-    expect(q("sumo-rival-p2")?.textContent).toBe("6");
+    expect(q("sumo-taps-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("6");
+    expect(q("sumo-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("6");
     expect(lead("p1")).toBeGreaterThan(0);
     expect(lead("p2")).toBe(-lead("p1"));
     expect(Number(q("sumo-power-mine-p1")?.dataset.power)).toBeGreaterThan(0);
@@ -126,11 +126,11 @@ describe("sumo tap view: vs Friend", () => {
     tap("p1", 1);
     tap("p1", 2);
     await settle();
-    expect(q("sumo-taps-p1")?.textContent).toBe("1");
+    expect(q("sumo-taps-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
     app?.frames(2);
     tap("p1", 3);
     await settle();
-    expect(q("sumo-taps-p1")?.textContent).toBe("2");
+    expect(q("sumo-taps-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("2");
   });
 
   it("ends the bout when a wrestler is pushed out and shows the result", async () => {
@@ -147,10 +147,10 @@ describe("sumo tap view: vs Friend", () => {
     expect(q("sumo-wrestler-me-p2")?.dataset.out).toBe("true");
     expect(q("sumo-label-p1")?.textContent).toBe("Shoved them out!");
     expect(q("sumo-puff")).not.toBeNull();
-    const before = q("sumo-taps-p1")?.textContent;
+    const before = q("sumo-taps-p1")?.querySelector(".duo-hud__value")?.textContent;
     tap("p1", 5);
     await settle();
-    expect(q("sumo-taps-p1")?.textContent).toBe(before);
+    expect(q("sumo-taps-p1")?.querySelector(".duo-hud__value")?.textContent).toBe(before);
   });
 
   it("plays the tap sound for accepted taps only", async () => {
@@ -171,7 +171,9 @@ describe("sumo tap view: vs Bot", () => {
       app?.frames(6);
       await settle();
     }
-    expect(Number(q("sumo-taps-p2")?.textContent)).toBeGreaterThan(0);
+    expect(
+      Number(q("sumo-taps-p2")?.querySelector(".duo-hud__value")?.textContent),
+    ).toBeGreaterThan(0);
     expect(lead("p2")).toBeGreaterThan(0);
     expect(lead("p1")).toBeLessThan(0);
   });
@@ -192,7 +194,7 @@ describe("sumo tap view: reduced motion", () => {
     await play("friend", null, { reduced: true });
     tap("p1");
     await settle();
-    expect(q("sumo-taps-p1")?.textContent).toBe("1");
+    expect(q("sumo-taps-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("1");
     expect(q("sumo-p1")?.dataset.reduced).toBe("true");
     expect(app?.host.querySelector("[data-testid='sumo-disc-p1'].sm-disc--still")).not.toBeNull();
   });

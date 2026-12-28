@@ -12,6 +12,9 @@ export const SEAT_COLOUR: Readonly<Record<Seat, string>> = { p1: "#ff6b57", p2: 
 /** Pixels of finger drag that mean full stick, as the rules say. */
 export const STICK_RADIUS = 36;
 
+/** The room kept on each side of the arena, in pixels, for the HP pills and the hint. */
+export const SIDE_ROOM = 70;
+
 /** The picture of the arena for one seat: the 100 by 160 arena in the middle of its region. */
 export interface ArenaFrame {
   /** Pixels per arena unit. */
@@ -25,7 +28,7 @@ export interface ArenaFrame {
 }
 
 export const frameFor = ({ width, height }: Size): ArenaFrame => {
-  const scale = Math.max(0.5, Math.min(width / WIDTH, height / HEIGHT));
+  const scale = Math.max(0.5, Math.min((width - SIDE_ROOM * 2) / WIDTH, height / HEIGHT));
   const wide = width / scale;
   const high = height / scale;
   const left = -(wide - WIDTH) / 2;

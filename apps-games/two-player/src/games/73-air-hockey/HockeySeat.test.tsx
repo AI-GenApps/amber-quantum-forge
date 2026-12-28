@@ -83,6 +83,7 @@ describe("Air Hockey view", () => {
     const harness = await play("friend");
     const homeP1 = paddleAt("paddle-own-p1");
     const homeP2 = paddleAt("paddle-own-p2");
+    expect(q("hint-p1")?.textContent).toBe("Drag your paddle");
     touch("p1", "pointerdown", 1, 80, 300);
     touch("p2", "pointerdown", 2, 90, 300);
     harness.frames(40);
@@ -97,6 +98,8 @@ describe("Air Hockey view", () => {
     touch("p1", "pointerup", 1, 80, 300);
     await settle();
     expect(q("paddle-own-p1")?.getAttribute("data-held")).toBe("false");
+    // The hint does not come back over the live rink once the player has dragged.
+    expect(q("hint-p1")?.textContent).toBe("");
   });
 
   it("ignores a second finger in the same half", async () => {

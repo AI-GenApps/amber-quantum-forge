@@ -104,8 +104,8 @@ const waitForDish = async (seat: "p1" | "p2", kinds: string[]) => {
 
 describe("sushi snatch view: layout", () => {
   const layout = ringLayout({ width: 390, height: 380 });
-  it("puts the ring centre half a strip above the seat region", () => {
-    expect(layout.cy).toBe(-28);
+  it("puts the ring centre below the score bar", () => {
+    expect(layout.cy).toBe(26);
     expect(layout.cx).toBe(195);
     expect(layout.radius).toBeLessThanOrEqual(390 * 0.4);
   });
@@ -163,9 +163,9 @@ describe("sushi snatch view: vs Friend", () => {
     touch("p1", target);
     await settle();
     const gained = target.kind === "rice" ? 3 : 1;
-    expect(q("sushi-score-p1")?.textContent).toContain(`${gained} / 15`);
-    expect(q("sushi-score-p2")?.textContent).toContain("0 / 15");
-    expect(q("sushi-rival-p2")?.textContent).toBe(String(gained));
+    expect(q("sushi-score-p1")?.querySelector(".duo-hud__value")?.textContent).toBe(String(gained));
+    expect(q("sushi-score-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("0");
+    expect(q("sushi-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe(String(gained));
     expect(app?.audioPlayed).toContain("score");
   });
 

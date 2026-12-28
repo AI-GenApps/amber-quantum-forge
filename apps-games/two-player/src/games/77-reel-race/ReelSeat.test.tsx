@@ -243,8 +243,12 @@ describe("reel race view: vs Friend", () => {
     }
     expect(landed).toBe(true);
     expect(Number(data("p1", "points"))).toBeGreaterThan(0);
-    expect(q("reel-points-p1")?.textContent).toContain(String(data("p1", "points")));
-    expect(q("reel-rival-p2")?.textContent).toBe(String(data("p1", "points")));
+    expect(q("reel-points-p1")?.querySelector(".duo-hud__value")?.textContent).toContain(
+      String(data("p1", "points")),
+    );
+    expect(q("reel-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe(
+      String(data("p1", "points")),
+    );
     expect(q("reel-gain-p1")?.textContent).toMatch(/^\+[12]$/);
     expect(data("p2", "points")).toBe("0");
   });

@@ -1,12 +1,11 @@
 /* Topping Memory: a warm table, butter crust, coral sauce, pale cheese, a slate tray with white tiles and a brass bell. */
 .tm { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; height: 100%; padding: 4px 12px; box-sizing: border-box; font-family: var(--wg-font-display); background: radial-gradient(ellipse at 50% 45%, rgba(122, 78, 44, 0.45), transparent 75%); }
 .tm__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; max-width: 366px; min-height: 28px; }
-.tm__status { margin: 0; font-size: 1rem; color: var(--wg-color-text-muted); }
-.tm__status[data-active="true"] { color: var(--duo-paper); font-weight: 700; }
+.tm__status { min-width: 0; }
 .tm__rival { display: flex; align-items: center; gap: 4px; margin: 0; }
 .tm__pip { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--wg-color-border); box-sizing: border-box; }
 .tm__pip--on { background: var(--duo-butter); border-color: var(--duo-butter); }
-.tm__rang { margin-left: 4px; font-size: 0.7rem; color: var(--duo-butter); text-transform: uppercase; letter-spacing: 0.06em; }
+.tm__rang { margin-left: 4px; font-size: 12px; color: var(--duo-butter); text-transform: uppercase; letter-spacing: 0.06em; }
 .tm__pattern { display: flex; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .tm__table { position: relative; flex: none; }
 .tm-pizza { display: block; touch-action: manipulation; }

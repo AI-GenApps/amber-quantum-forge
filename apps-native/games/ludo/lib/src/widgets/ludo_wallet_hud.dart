@@ -11,6 +11,7 @@ import '../state/ludo_wallet_state.dart';
 import '../state/reduced_motion_setting.dart';
 import '../theme/ludo_text_styles.dart';
 import '../theme/ludo_theme_tokens.dart';
+import 'ludo_store_cards.dart' show groupedNumber;
 
 /// How long the XP-progress sliver animates a width change, when motion
 /// is not reduced.
@@ -23,15 +24,20 @@ class LudoCurrencyChip extends StatelessWidget {
     required this.icon,
     required this.iconColor,
     required this.amount,
+    this.semanticLabel,
   });
 
   final IconData icon;
   final Color iconColor;
   final int amount;
 
+  /// Spoken name for the balance, e.g. `coins`; `null` leaves the bare
+  /// number (the pre-existing behaviour).
+  final String? semanticLabel;
+
   @override
   Widget build(BuildContext context) {
-    return DecoratedBox(
+    final chip = DecoratedBox(
       decoration: BoxDecoration(
         color: LudoThemeTokens.backgroundMidBlue,
         borderRadius: BorderRadius.circular(LudoThemeTokens.radiusPill),
@@ -48,12 +54,19 @@ class LudoCurrencyChip extends StatelessWidget {
             Icon(icon, size: 18, color: iconColor),
             const SizedBox(width: 4),
             Text(
-              amount.toString(),
+              groupedNumber(amount),
               style: LudoTextStyles.bodyStrong.copyWith(fontSize: 14),
             ),
           ],
         ),
       ),
+    );
+    final label = semanticLabel;
+    if (label == null) return chip;
+    return Semantics(
+      label: '${groupedNumber(amount)} $label',
+      excludeSemantics: true,
+      child: chip,
     );
   }
 }
@@ -139,14 +152,23 @@ class LudoLevelBadge extends StatelessWidget {
   }
 }
 
-/// The full HUD row: coins, diamonds, and the level badge, reading from
-/// [wallet]. Rebuilds automatically as [wallet] notifies (an
+/// The full HUD row: coins, diamonds, and (unless [showLevel] is `false`)
+/// the level badge, reading from [wallet]. Rebuilds automatically as [wallet] notifies (an
 /// [AnimatedBuilder] around the [ChangeNotifier], so a `refresh()` or an
 /// `applyXpClaimResult` call animates the visible numbers/bar in place).
 class LudoWalletHud extends StatelessWidget {
-  const LudoWalletHud({super.key, required this.wallet, this.reducedMotion});
+  const LudoWalletHud({
+    super.key,
+    required this.wallet,
+    this.reducedMotion,
+    this.showLevel = true,
+  });
 
   final LudoWalletState wallet;
+
+  /// `false` drops the level badge, leaving just the two currency chips
+  /// (the store's app bar, where the level is not the point).
+  final bool showLevel;
 
   /// `null` (the default) leaves the XP-fill animation enabled.
   final ReducedMotionSetting? reducedMotion;
@@ -163,19 +185,23 @@ class LudoWalletHud extends StatelessWidget {
               icon: Icons.monetization_on,
               iconColor: LudoThemeTokens.gold,
               amount: wallet.coins,
+              semanticLabel: 'coins',
             ),
             const SizedBox(width: LudoThemeTokens.spaceSm),
             LudoCurrencyChip(
               icon: Icons.diamond,
               iconColor: LudoThemeTokens.seatBlue,
               amount: wallet.diamonds,
+              semanticLabel: 'diamonds',
             ),
-            const SizedBox(width: LudoThemeTokens.spaceSm),
-            LudoLevelBadge(
-              level: wallet.level,
-              xpProgress: wallet.xpProgress,
-              reducedMotion: reducedMotion?.value ?? false,
-            ),
+            if (showLevel) ...[
+              const SizedBox(width: LudoThemeTokens.spaceSm),
+              LudoLevelBadge(
+                level: wallet.level,
+                xpProgress: wallet.xpProgress,
+                reducedMotion: reducedMotion?.value ?? false,
+              ),
+            ],
           ],
         );
       },

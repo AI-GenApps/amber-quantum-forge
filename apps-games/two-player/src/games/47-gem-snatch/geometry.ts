@@ -26,7 +26,7 @@ export const gemLayout = ({ width, height }: Size): GemLayout => {
   const vaultTop = HEAD + 6;
   const gemX = width / 2;
   const gemY = vaultTop + GEM_AT.y * scale;
-  const restY = Math.max(vaultTop + VAULT_H * scale + 56, height - 96);
+  const restY = Math.max(vaultTop + VAULT_H * scale + 56, height - 60);
   return { width, height, scale, vaultTop, gemX, gemY, restY, reachY: gemY + 8 };
 };
 

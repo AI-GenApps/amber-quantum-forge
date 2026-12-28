@@ -30,15 +30,6 @@ import 'package:ludo/src/widgets/dice_zone.dart';
 /// the turn to the other seat.
 const _seedRollingFour = 1;
 
-const _config = LudoLocalMatchConfig(
-  ruleset: LudoRuleset.quick,
-  isComputerMatch: true,
-  seats: [
-    LudoSeatConfig(color: LudoColor.red, isBot: false),
-    LudoSeatConfig(color: LudoColor.green, isBot: true, botDifficulty: 'easy'),
-  ],
-);
-
 const _identities = [
   LudoSeatIdentity(name: 'You', avatarId: 'red-face'),
   LudoSeatIdentity(name: 'Bot', avatarId: 'green-face'),
@@ -102,62 +93,62 @@ Future<void> _restartTo(WidgetTester tester, Widget next) async {
 }
 
 void main() {
-  testWidgets(
-    'restart mid-match: home lobby offers Resume and resuming lands back '
-    'on the board at the saved state',
-    (tester) async {
-      final save = _newSave();
+  testWidgets('restart mid-match: home lobby offers Continue match and continuing lands back '
+      'on the board at the saved state', (tester) async {
+    final save = _newSave();
 
-      await tester.pumpWidget(
-        _wrap(
-          GameBoardScreen(
-            config: _passAndPlayConfig,
-            seatIdentities: _identities,
-            soundSettings: LudoSoundSettings(),
-            diceSeed: _seedRollingFour,
-            reducedMotion: ReducedMotionSetting(enabled: true),
-            localSave: save,
-          ),
+    await tester.pumpWidget(
+      _wrap(
+        GameBoardScreen(
+          config: _passAndPlayConfig,
+          seatIdentities: _identities,
+          soundSettings: LudoSoundSettings(),
+          diceSeed: _seedRollingFour,
+          reducedMotion: ReducedMotionSetting(enabled: true),
+          localSave: save,
         ),
-      );
-      await _pumpGame(tester);
+      ),
+    );
+    await _pumpGame(tester);
 
-      // Apply one move: roll, then tap the first legal token.
-      await tester.tap(find.byType(DiceZone));
-      await _pumpGame(tester);
-      final gameBeforeRestart = _gameOf(tester);
-      final stateBeforeRestart = gameBeforeRestart.matchState!;
-      final legal = legalMoves(stateBeforeRestart);
-      expect(legal, isNotEmpty);
-      final localColor = stateBeforeRestart.players[0].color;
-      final token = gameBeforeRestart.tokens.firstWhere(
-        (t) => t.color == localColor && t.tokenId == legal.first,
-      );
-      token.onTap?.call(localColor, legal.first);
-      await _pumpGame(tester);
+    // Apply one move: roll, then tap the first legal token.
+    await tester.tap(find.byType(DiceZone));
+    await _pumpGame(tester);
+    final gameBeforeRestart = _gameOf(tester);
+    final stateBeforeRestart = gameBeforeRestart.matchState!;
+    final legal = legalMoves(stateBeforeRestart);
+    expect(legal, isNotEmpty);
+    final localColor = stateBeforeRestart.players[0].color;
+    final token = gameBeforeRestart.tokens.firstWhere(
+      (t) => t.color == localColor && t.tokenId == legal.first,
+    );
+    token.onTap?.call(localColor, legal.first);
+    await _pumpGame(tester);
 
-      final savedState = _gameOf(tester).matchState!;
-      expect(savedState.phase, isNot(LudoMatchPhase.finished));
+    final savedState = _gameOf(tester).matchState!;
+    expect(savedState.phase, isNot(LudoMatchPhase.finished));
 
-      // "Restart": tear down this tree and build a fresh home lobby, using
-      // the very same (durable, in this test's stand-in) `save`.
-      await _restartTo(tester, HomeLobbyScreen(localSave: save));
+    // "Restart": tear down this tree and build a fresh home lobby, using
+    // the very same (durable, in this test's stand-in) `save`.
+    await _restartTo(tester, HomeLobbyScreen(localSave: save));
 
-      expect(find.textContaining('Resume'), findsOneWidget);
-      expect(
-        find.textContaining(_config.ruleset.id),
-        findsOneWidget,
-        reason: 'the resume summary should describe the saved ruleset',
-      );
+    // The hero turns into "Continue match" and never offers "Play now"
+    // over the unfinished match.
+    expect(find.text('Continue match'), findsOneWidget);
+    expect(find.text('Play now'), findsNothing);
+    expect(
+      find.text('Pass N Play - Quick - 2 players'),
+      findsOneWidget,
+      reason: 'the resume summary should describe the saved mode and ruleset',
+    );
 
-      await tester.tap(find.textContaining('Resume'));
-      await _pumpGame(tester);
+    await tester.tap(find.text('Continue match'));
+    await _pumpGame(tester);
 
-      expect(find.byType(GameBoardScreen), findsOneWidget);
-      final resumedState = _gameOf(tester).matchState!;
-      expect(resumedState.toJson(), savedState.toJson());
-    },
-  );
+    expect(find.byType(GameBoardScreen), findsOneWidget);
+    final resumedState = _gameOf(tester).matchState!;
+    expect(resumedState.toJson(), savedState.toJson());
+  });
 
   testWidgets('loading with no saved state shows no resume affordance', (
     tester,
@@ -169,6 +160,7 @@ void main() {
     await tester.pump();
 
     expect(find.textContaining('Resume'), findsNothing);
+    expect(find.text('Continue match'), findsNothing);
   });
 
   testWidgets('a finished match leaves no stale resumable save behind', (
@@ -181,7 +173,7 @@ void main() {
     // finished branch rather than asserting on `LudoLocalSave` in
     // isolation (already covered in `ludo_local_save_test.dart`).
     //
-    // Classic (not `_config`'s Quick), since task 12g: Quick's
+    // Classic (not Quick), since task 12g: Quick's
     // `oneHomeAndOneCapture` win condition wouldn't end the match on a
     // 4th-token finish alone without also having captured — Classic's
     // `allTokensHome` condition is what this scenario (3 tokens already

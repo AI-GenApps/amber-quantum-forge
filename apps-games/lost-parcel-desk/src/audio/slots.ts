@@ -56,10 +56,8 @@ export type SoundId = (typeof AUDIO_SLOTS)[number]["id"];
 
 export const SOUND_IDS: readonly SoundId[] = AUDIO_SLOTS.map((slot) => slot.id);
 
-const AUDIO_DIR = "/audio" as const;
-
 export function audioUrl(file: string): string {
-  return `${AUDIO_DIR}/${file}`;
+  return `${import.meta.env.BASE_URL}audio/${file}`;
 }
 
 export function slotById(id: SoundId): AudioSlot {

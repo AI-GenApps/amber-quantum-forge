@@ -77,7 +77,7 @@ const GAMES: readonly GameCase[] = [
   {
     id: 107,
     slug: "star-catcher",
-    name: "Star Catcher",
+    name: "Comet Swoop",
     drive: stickGame(
       seek(
         (s) => `[data-testid='star-comet-own-${s}']`,

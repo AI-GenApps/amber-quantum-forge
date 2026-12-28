@@ -190,8 +190,8 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('18s'), findsOneWidget);
-    expect(find.text('YOUR TURN'), findsOneWidget);
-    expect(find.text('1/4 home'), findsNWidgets(2));
+    expect(find.text('Your turn'), findsOneWidget);
+    expect(find.text('1/4'), findsNWidgets(2));
   });
 
   testWidgets('the dock shows the feed message, with fallbacks', (

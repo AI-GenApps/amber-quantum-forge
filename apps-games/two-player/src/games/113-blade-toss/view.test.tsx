@@ -260,7 +260,7 @@ describe("Blade Toss view: vs Friend", () => {
       expect(theirs.every((t) => Number(t.dataset.y) < LENGTH / 2)).toBe(true);
       const guard = inSeat(seat, `hand-own-${seat}-guard`);
       expect(Number(guard?.dataset.x2) - Number(guard?.dataset.x1)).toBeCloseTo(2 * GUARD_HALF, 1);
-      expect(inSeat(seat, `points-${seat}-${seat}`)?.querySelectorAll(".bt-pip")).toHaveLength(5);
+      expect(inSeat(seat, `points-${seat}-${seat}`)?.textContent).toContain("/ 5");
       expect(points(seat)).toBe(0);
       expect(ready(seat)).toBe(true);
       expect(inSeat(seat, `status-${seat}`)?.textContent).toBe("Slide to guard, swipe up to throw");
@@ -326,7 +326,7 @@ describe("Blade Toss view: vs Friend", () => {
     expect(mode("p1")).toBe("stuck");
     expect(points("p1")).toBe(2);
     expect(Number(inSeat("p2", "points-p1-p2")?.dataset.points)).toBe(2);
-    expect(inSeat("p1", "points-p1-p1")?.querySelectorAll(".bt-pip--on")).toHaveLength(2);
+    expect(inSeat("p1", "points-p1-p1")?.dataset.points).toBe("2");
     expect(inSeat("p1", "status-p1")?.textContent).toBe("Reloading");
     expect(harness.audioPlayed).toContain("score");
     expect(all("p1", ".bt-blade--wobble")).toHaveLength(1);
@@ -371,8 +371,8 @@ describe("Blade Toss view: vs Friend", () => {
     await run(harness, 4);
     expect(q("blade-p1")?.dataset.result).toBe("won");
     expect(q("blade-p2")?.dataset.result).toBe("lost");
-    expect(inSeat("p1", "status-p1")?.textContent).toBe("You win");
-    expect(inSeat("p2", "status-p2")?.textContent).toBe("Rival wins");
+    expect(inSeat("p1", "status-p1")?.textContent).toBe("Red wins");
+    expect(inSeat("p2", "status-p2")?.textContent).toBe("Red wins");
     expect(points("p1")).toBeGreaterThanOrEqual(5);
   }, 30000);
 
@@ -493,8 +493,8 @@ describe("Blade Toss view: the seat view on its own", () => {
   });
 
   it("reads the result of a finished match and the wait before the match starts", () => {
-    expect(status(mount(props({ winner: "p1" })))).toBe("You win");
-    expect(status(mount(props({ winner: "p2" })))).toBe("Rival wins");
+    expect(status(mount(props({ winner: "p1" })))).toBe("Red wins");
+    expect(status(mount(props({ winner: "p2" })))).toBe("Blue wins");
     expect(status(mount(props({ draw: true })))).toBe("A draw");
     expect(status(mount({ ...props(), phase: "countdown" }))).toBe("Get ready");
     expect(status(mount({ ...props(), isBot: true }))).toBe("Bot has its blade");
@@ -548,6 +548,8 @@ describe("Blade Toss view: the seat view on its own", () => {
     render(<BladeSeat {...base} view={{ ...scored, points: { p1: 2, p2: 0 } }} />, host);
     await settle();
     expect(played).toContain("score");
-    expect(host.querySelectorAll(".bt-pip--on")).toHaveLength(2);
+    expect(host.querySelector<HTMLElement>("[data-testid='points-p1-p1']")?.dataset.points).toBe(
+      "2",
+    );
   });
 });

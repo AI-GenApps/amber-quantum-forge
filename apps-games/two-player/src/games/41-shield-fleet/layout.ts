@@ -1,4 +1,4 @@
-import type { Point, Seat, Size } from "@web-games/two-player-core";
+import type { MatchMode, Point, Seat, Size } from "@web-games/two-player-core";
 import {
   CENTRE_X,
   hullY,
@@ -6,15 +6,19 @@ import {
   SEA_W,
   type ShieldView,
 } from "@web-games/two-player-core/games/41-shield-fleet";
+import { sidePossessive } from "../../shell/seats";
 
-/** Half the height of the centre strip: the middle of the sea runs through the strip's middle. */
-export const STRIP_HALF = 28;
+/** How far the middle of the sea sits above the region: none, so no ball is lost under the score bar. */
+export const STRIP_HALF = 0;
 /** The picture runs this far above the region, under the strip. */
 export const STRIP_BLEED = 60;
 /** World y of the middle of the sea, where the two seats' pictures meet. */
 export const MIDDLE_Y = SEA_H / 2;
 /** How far below the hull front line the boat is drawn. */
 export const BOAT_DEPTH = 18;
+
+/** Pixels kept under the boat for the hint. */
+const HINT_BAND = 40;
 
 export interface SeaLayout {
   /** Pixels per sea unit. */
@@ -29,7 +33,7 @@ export const seaLayout = (size: Size): SeaLayout => {
     1,
     Math.min(
       (size.width - 8) / SEA_W,
-      (size.height + STRIP_HALF - 8) / (hull + BOAT_DEPTH - MIDDLE_Y),
+      (size.height + STRIP_HALF - HINT_BAND) / (hull + BOAT_DEPTH - MIDDLE_Y),
     ),
   );
   return { scale, left: (size.width - SEA_W * scale) / 2 };
@@ -80,10 +84,12 @@ export const captionFor = (
   seat: Seat,
   phase: string,
   isBot: boolean,
+  mode: MatchMode = isBot ? "bot" : "friend",
 ): Caption => {
   const result = resultFor(view, seat);
-  if (result === "won") return { text: "Your fleet wins!", tone: "good" };
-  if (result === "lost") return { text: "Rival fleet wins", tone: "bad" };
+  if (result === "won") return { text: `${sidePossessive(mode, seat)} fleet wins!`, tone: "good" };
+  if (result === "lost")
+    return { text: `${sidePossessive(mode, other(seat))} fleet wins`, tone: "bad" };
   if (result === "draw") return { text: "A drawn battle", tone: "plain" };
   if (phase === "countdown") return { text: "Get ready", tone: "plain" };
   return { text: isBot ? "Bot defends here" : "Slide to block", tone: "plain" };

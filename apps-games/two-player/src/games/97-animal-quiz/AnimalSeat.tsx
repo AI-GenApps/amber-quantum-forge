@@ -7,6 +7,7 @@ import { QUESTION_LABELS, ROSTER } from "@web-games/two-player-core/games/97-ani
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { sideName } from "../../shell/SeatOverlay";
+import { opponentName, sideSays } from "../../shell/seats";
 import { AnimalArt } from "./AnimalArt";
 import { Grid, titleCase } from "./AnimalCard";
 import { aqLayout } from "./layout";
@@ -45,8 +46,8 @@ export const statusText = (
 ): string => {
   const { view, seat, phase, mode } = props;
   if (face === "over") {
-    if (view.winner === seat) return "You win this round";
-    return mode === "bot" ? "Bot wins this round" : "You lose this round";
+    const winner = view.winner === "p1" || view.winner === "p2" ? view.winner : null;
+    return winner === null ? "Round over" : `${sideSays(mode, winner, "win", "wins")} this round`;
   }
   if (phase !== "playing") return "Get ready";
   switch (face) {
@@ -66,7 +67,7 @@ export const statusText = (
       return `Ask or guess, ${view.candidates.length} left`;
     case "answered": {
       const last = view.asked[view.asked.length - 1];
-      return last ? `They said ${last.answer ? "yes" : "no"}` : "Answer";
+      return last ? `${opponentName(mode, seat)} said ${last.answer ? "yes" : "no"}` : "Answer";
     }
     default:
       return view.phase === "pick" ? "Bot is choosing" : "Bot is thinking";
@@ -149,7 +150,7 @@ export function AnimalSeat(props: Props) {
           style={{ height: `${layout.headH}px` }}
           aria-live="polite"
         >
-          <span class="aq__say">{status}</span>
+          <span class="aq__say duo-hud duo-hud--inline">{status}</span>
           {showSecret && view.secret !== null ? (
             <span
               class="aq__badge"
@@ -171,7 +172,7 @@ export function AnimalSeat(props: Props) {
           mine={view.reveal?.[seat] ?? null}
           theirs={view.reveal?.[rival] ?? null}
           guessLine={guessLine}
-          bot={props.isBot}
+          mode={mode}
         />
       ) : null}
 

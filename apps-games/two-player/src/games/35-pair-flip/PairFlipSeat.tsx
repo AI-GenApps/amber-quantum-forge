@@ -6,6 +6,8 @@ import {
 } from "@web-games/two-player-core/games/35-pair-flip";
 import { useEffect, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { GameScore, TurnPrompt } from "../../layout";
+import { turnText } from "../../shell/seats";
 import { CardArt, cardLabel } from "./Card";
 import { useMismatchHold } from "./useMismatchHold";
 import "./pairflip.css";
@@ -21,10 +23,17 @@ const shownCard = (
   return card.state === "down" && symbol !== undefined ? { state: "up", symbol } : card;
 };
 
-const statusText = (view: PairFlipView, mine: boolean, isBot: boolean, seat: string): string => {
+const statusText = (
+  view: PairFlipView,
+  mine: boolean,
+  isBot: boolean,
+  seat: SeatProps["seat"],
+  mode: SeatProps["mode"],
+): string => {
   if (view.pairsLeft === 0) return "Table cleared";
   if (mine) return view.first === null ? "Your turn: flip a card" : "Now flip a second card";
-  return isBot && seat === "p2" ? "Bot is thinking" : "Waiting";
+  if (isBot) return "Bot is thinking";
+  return turnText(mode, seat, view.turn);
 };
 
 /** One seat of Pair Flip: the whole table, upright, with this seat's pair count. */
@@ -33,6 +42,7 @@ export function PairFlipSeat({
   view,
   phase,
   isBot,
+  mode,
   submit,
   feel,
   reducedMotion,
@@ -66,12 +76,17 @@ export function PairFlipSeat({
       data-turn={mine ? "yours" : "rival"}
       data-attempts={view.attempts}
     >
-      <p class="pf__status" data-testid={`pf-status-${seat}`}>
-        {statusText(view, mine, isBot, seat)}
-        <span class="pf__pairs" data-testid={`pf-pairs-${seat}`}>
-          {view.pairs[seat]} pairs
-        </span>
-      </p>
+      <div class="pf__top">
+        <TurnPrompt class="duo-hud--inline" data-testid={`pf-status-${seat}`}>
+          {statusText(view, mine, isBot, seat, mode)}
+        </TurnPrompt>
+        <GameScore
+          class="duo-hud--inline pf__pairs"
+          label="Pairs"
+          value={view.pairs[seat]}
+          data-testid={`pf-pairs-${seat}`}
+        />
+      </div>
       <div
         class="pf__grid"
         onPointerDown={(event) => {

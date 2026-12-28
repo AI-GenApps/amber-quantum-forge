@@ -41,6 +41,17 @@ describe("GET /app-metadata", () => {
     expect(await res.json()).toEqual({ feature_flags: { chess: true } });
   });
 
+  it("leaves out rows that are not registered public keys", async () => {
+    for (const key of Object.keys(RELAY_ENV)) vi.stubEnv(key, "");
+    rows = [
+      { key: "unregistered_object", value: { a: 1 } },
+      { key: "unregistered_list", value: ["b"] },
+      { key: "version_config", value: { minVersion: "1.0.0" } },
+    ];
+    const res = await configRoutes.request("/app-metadata");
+    expect(await res.json()).toEqual({ version_config: { minVersion: "1.0.0" } });
+  });
+
   it("tells clients where the relay is once it is fully configured", async () => {
     stubRelayEnv();
     rows = [{ key: "feature_flags", value: { chess: true } }];

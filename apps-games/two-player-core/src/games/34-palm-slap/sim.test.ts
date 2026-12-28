@@ -38,8 +38,9 @@ describe("34 palm slap: bot against bot", () => {
   });
 
   it("has the medium and hard bots beat the easy bot more often than not", () => {
-    expect(run(2, 1, 50, 300).wins.p1).toBeGreaterThan(25);
-    expect(run(3, 1, 50, 400).wins.p1).toBeGreaterThan(25);
+    // a coin picks the first attacker, so a weaker bot still wins the games it starts: use 100
+    expect(run(2, 1, 100, 300).wins.p1).toBeGreaterThan(50);
+    expect(run(3, 1, 100, 400).wins.p1).toBeGreaterThan(50);
   });
 
   it("replays the same match from the same seed", () => {
@@ -50,7 +51,7 @@ describe("34 palm slap: bot against bot", () => {
 });
 
 describe("34 palm slap: a full match through the runner", () => {
-  it("is one game to 5 points, ignores taps in the countdown and swaps the attacker on rematch", () => {
+  it("is one game to 5 points, ignores taps in the countdown and swaps the start seat on rematch", () => {
     const runner = createMatchRunner({ core, seed: 3, mode: "friend", makeRng });
     runner.begin();
     expect(runner.submit("p1", { type: "tap" })).toBe(false);
@@ -75,7 +76,6 @@ describe("34 palm slap: a full match through the runner", () => {
     const firstGame = runner.state().match.firstSeat;
     runner.rematch();
     expect(runner.state().match.firstSeat).not.toBe(firstGame);
-    expect(runner.state().game?.attacker).not.toBe(firstGame);
   });
 
   it("ends a game of endless misses in a draw at 40 exchanges", () => {

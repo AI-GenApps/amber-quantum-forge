@@ -24,7 +24,7 @@ export function Banner({ layout, seat, name, say, detail, notice = false }: Bann
         right: `${layout.gridLeft}px`,
       }}
     >
-      <p class="fh__say" data-testid={`fh-status-${seat}`}>
+      <p class="duo-hud duo-hud--inline fh__say" data-testid={`fh-status-${seat}`} role="status">
         <span class="fh__chip" aria-hidden="true" />
         <span class="fh__name">{name}</span>
         <span class="fh__text">{say}</span>

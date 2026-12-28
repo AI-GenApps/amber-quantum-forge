@@ -9,6 +9,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { Crosshair, Puff, RangeBackdrop, SHOT, Tile } from "./art";
 import { heightOfBoard, rangeLayout, yOf } from "./geometry";
 import "./quickShot.css";
@@ -29,7 +31,7 @@ const label = (props: SeatProps<QuickView, QuickAction>, recovering: boolean): s
 
 /** One seat of Quick Shot: its own range upright, a sweeping line in the seat colour and a tap pad. */
 export function QuickSeat(props: SeatProps<QuickView, QuickAction>) {
-  const { seat, view, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, mode, submit, feel, isBot, size, reducedMotion } = props;
   const layout = useMemo(() => rangeLayout(size), [size]);
   const rival = seat === "p1" ? "p2" : "p1";
   const range = view.range;
@@ -133,21 +135,21 @@ export function QuickSeat(props: SeatProps<QuickView, QuickAction>) {
           />
         ) : null}
       </svg>
-      <div class="shot__head">
-        <p class="shot__score" data-testid={`shot-score-${seat}`}>
-          {view.points[seat]}
-          <span class="shot__goal">/{WIN_POINTS}</span>
-        </p>
-        <p class="shot__label" data-testid={`shot-label-${seat}`}>
-          {label(props, recovering)}
-        </p>
-        <p class="shot__rival" data-testid={`shot-rival-${seat}`}>
-          {view.points[rival]}
-        </p>
-      </div>
-      <p class={dull ? "shot__hint shot__hint--dull" : "shot__hint"}>
-        Small tiles score 2. Two taps per shot.
-      </p>
+      <GameScore
+        label="Points"
+        value={view.points[seat]}
+        of={WIN_POINTS}
+        data-testid={`shot-score-${seat}`}
+      />
+      <GameScore
+        corner="right"
+        label={opponentName(mode, seat)}
+        value={view.points[rival]}
+        data-testid={`shot-rival-${seat}`}
+      />
+      <GameHint class={dull ? "shot__hint--dull" : ""} data-testid={`shot-label-${seat}`}>
+        {label(props, recovering)}
+      </GameHint>
     </div>
   );
 }

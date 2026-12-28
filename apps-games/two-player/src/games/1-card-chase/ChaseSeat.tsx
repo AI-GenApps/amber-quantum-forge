@@ -1,13 +1,15 @@
 import type { ChaseAction, ChaseView } from "@web-games/two-player-core/games/1-card-chase";
 import { useEffect, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { TurnPrompt } from "../../layout";
+import { opponentName, sidePossessive, sideSays, turnText } from "../../shell/seats";
 import { ChaseBoard } from "./ChaseBoard";
 import { cardHint, cardName } from "./cardArt";
 import { BOARD } from "./geometry";
 import { useChaseTurn } from "./useChaseTurn";
 import "./cardChase.css";
 
-const STATUS_HEIGHT = 26;
+const STATUS_HEIGHT = 32;
 
 /** The side of the square board: the seat's width, unless its height is the tighter limit. */
 const boardSide = (width: number, height: number): number =>
@@ -19,13 +21,14 @@ const statusLine = (
   seat: SeatProps["seat"],
   phase: SeatProps["phase"],
   isBot: boolean,
+  mode: SeatProps["mode"],
 ): string => {
   if (view.winner !== null) {
     if (view.winner === "draw") return "Drawn race";
-    return view.winner === seat ? "Your pawns are home" : isBot ? "Bot wins" : "They win the race";
+    return `${sideSays(mode, view.winner, "win", "wins")} the race`;
   }
   if (phase !== "playing") return "Get ready";
-  if (view.turn !== seat) return isBot ? "Bot is thinking" : "Their turn";
+  if (view.turn !== seat) return isBot ? "Bot is thinking" : turnText(mode, seat, view.turn);
   if (view.phase === "draw") return view.extra ? "Draw again" : "Tap the deck";
   return view.shown ? cardHint(view.shown) : "Tap the deck";
 };
@@ -40,6 +43,7 @@ export function ChaseSeat({
   size,
   feel,
   reducedMotion,
+  mode,
 }: SeatProps<ChaseView, ChaseAction>) {
   const active = phase === "playing" && !isBot;
   const turn = useChaseTurn(seat, view, active, submit);
@@ -60,7 +64,7 @@ export function ChaseSeat({
     else feel.emit("tap", at);
   }, [seat, view.last, feel, side, size.width]);
 
-  const text = statusLine(view, seat, phase, isBot);
+  const text = statusLine(view, seat, phase, isBot, mode);
   return (
     <div
       class={`cc${reducedMotion ? " cc--still" : ""}${view.turn === seat ? "" : " cc--wait"}`}
@@ -70,18 +74,20 @@ export function ChaseSeat({
       data-draws={`${view.draws.p1}:${view.draws.p2}`}
       data-mine={turn.mine ? "true" : "false"}
     >
-      <p
-        class="cc-status"
+      <TurnPrompt
+        class="duo-hud--inline cc-status"
         data-testid={`cc-status-${seat}`}
         data-active={turn.mine ? "true" : "false"}
       >
         {text}
-      </p>
+      </TurnPrompt>
       <ChaseBoard
         seat={seat}
         view={view}
         turn={turn}
         side={side}
+        mineName={sidePossessive(mode, seat)}
+        opponent={opponentName(mode, seat)}
         onDeck={() => {
           if (turn.tapDeck()) feel.emit("tap");
         }}

@@ -7,7 +7,7 @@ import { FLIP_MS } from "../motion/timing";
 import { useMotion } from "../motion/useMotion";
 import type { ViewerTarget } from "../nav";
 import { useCoachStep } from "../onboarding/TutorialProvider";
-import { useApp, useFeedback, useReducedMotion } from "../state/app";
+import { useApp, useFeedback, usePlayablesPaused, useReducedMotion } from "../state/app";
 import { useCase } from "../state/useCase";
 import { t } from "../strings";
 import { EvidenceArt } from "../ui/EvidenceArt";
@@ -27,6 +27,7 @@ interface BodyProps {
 
 function ViewerBody({ target, def, state, object }: BodyProps) {
   const { router, game } = useApp();
+  const playablesPaused = usePlayablesPaused();
   const reduced = useReducedMotion();
   const motion = useMotion();
   const feedback = useFeedback();
@@ -52,10 +53,10 @@ function ViewerBody({ target, def, state, object }: BodyProps) {
   }, [motion]);
 
   useEffect(() => {
-    if (!flipping) return undefined;
+    if (!flipping || playablesPaused) return undefined;
     const timer = setTimeout(() => setFlipping(false), FLIP_MS);
     return () => clearTimeout(timer);
-  }, [flipping]);
+  }, [flipping, playablesPaused]);
 
   const flip = (): void => {
     const next = face === "front" ? "back" : "front";
@@ -87,13 +88,16 @@ function ViewerBody({ target, def, state, object }: BodyProps) {
       found.find((item) => !state.pinnedClueIds.includes(item.id)) ?? found[found.length - 1];
     if (clue) togglePin(clue);
   };
-  useHotkeys({
-    f: flip,
-    m: toggleMagnifier,
-    p: pinNext,
-    ArrowLeft: () => go(-1),
-    ArrowRight: () => go(1),
-  });
+  useHotkeys(
+    {
+      f: flip,
+      m: toggleMagnifier,
+      p: pinNext,
+      ArrowLeft: () => go(-1),
+      ArrowRight: () => go(1),
+    },
+    !playablesPaused,
+  );
 
   const faceText =
     face === "front"

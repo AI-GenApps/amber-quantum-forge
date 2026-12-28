@@ -1,7 +1,7 @@
 /* Flip Runner: a dusk-teal corridor between slate walls, plum voids, coral spikes, capsule runners with a visor in the seat colour. */
 .fr { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; background: #14162b; --fr-own: var(--duo-red, #ff6b57); --fr-side: 72px; touch-action: none; }
 .fr--p2 { --fr-own: var(--duo-blue, #4f9dff); }
-.fr__world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.fr__world { position: absolute; top: 0; left: 0; width: 100%; height: calc(100% - 36px); display: block; pointer-events: none; }
 .fr-stars circle { fill: #bfeeea; opacity: 0.35; }
 .fr-wall { fill: #4a5273; }
 .fr-wall-edge { fill: #2c3252; }
@@ -20,16 +20,9 @@
 .fr-cross { fill: none; stroke: #14162b; stroke-width: 2.4; stroke-linecap: round; }
 .fr-runner--out { opacity: 0.85; animation: fr-drop 700ms ease-in forwards; }
 @keyframes fr-drop { from { transform-box: fill-box; transform: translateY(0); opacity: 0.95; } to { transform-box: fill-box; transform: translateY(26px); opacity: 0.35; } }
-.fr__hud { position: absolute; top: 10px; width: calc(var(--fr-side) - 8px); min-width: 64px; color: #f4f1fa; pointer-events: none; }
-.fr__hud p { margin: 0; }
-.fr__hud--right { right: 6px; text-align: right; }
-.fr__hud--left { left: 6px; text-align: left; }
-.fr__metres { font-family: var(--wg-font-display); font-size: 2rem; font-weight: 800; line-height: 1; color: var(--fr-own); text-shadow: 1px 1px 0 #14162b; }
-.fr__unit { font-size: 0.9rem; }
-.fr__rival, .fr__rounds, .fr__caption { font-size: 0.75rem; color: #a9abcb; margin-top: 4px; }
-.fr__label { font-family: var(--wg-font-display); font-size: 0.8rem; font-weight: 700; margin-top: 8px; letter-spacing: 0.02em; }
-.fr--won .fr__label { color: #7fe3cb; }
-.fr--lost .fr__label { color: #ff8f7d; }
 .fr__speed { display: flex; flex-direction: column-reverse; gap: 3px; margin-top: 8px; width: 18px; }
 .fr__pip { display: block; height: 7px; border-radius: 3px; background: #2c3252; }
 .fr__pip--on { background: var(--duo-butter, #ffd166); }
+.fr__hud { position: absolute; top: 48px; left: 8px; color: #f4f1fa; pointer-events: none; }
+.fr__hud p { margin: 0; }
+.fr__caption { font-size: 0.75rem; color: #f4f1fa; margin-top: 4px; }

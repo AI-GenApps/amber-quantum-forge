@@ -1,5 +1,6 @@
 export const commonCopy = {
   "app.loading": "Lighting the sparks",
+  "app.saveLoadFailed": "Unable to load your saved game. Close and reopen this game to try again.",
   "common.back": "Back",
   "common.close": "Close",
   "common.continue": "Continue",

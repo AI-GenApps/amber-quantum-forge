@@ -276,6 +276,12 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   final Map<int, int> _rollSerialBySeat = {};
   int _rollSerial = 0;
 
+  /// How many pops (a token home, a capture) each seat has earned and the
+  /// kind of the latest, so its pod can play a short "+1" (see
+  /// `_noteEvents`).
+  final Map<int, int> _popSerialBySeat = {};
+  final Map<int, LudoPodPopKind> _popKindBySeat = {};
+
   /// The dice-position setting this screen listens to, the latest roll the
   /// centre die shows, and where its throws start from.
   LudoDicePositionSetting? _dicePositionSetting;
@@ -292,13 +298,6 @@ class _GameBoardScreenState extends State<GameBoardScreen>
   StreamSubscription<LudoMatchView>? _onlineStatesSubscription;
   StreamSubscription<bool>? _onlineConnectedSubscription;
   StreamSubscription<LudoApiException>? _onlineUnavailableSubscription;
-
-  /// Re-renders the turn ring and countdown text once a second while a turn
-  /// deadline is set and a human seat is up (local and online alike): the
-  /// remaining time is only recomputed on build, and a match with no moving
-  /// pieces produces no frames of its own between state updates. `null`
-  /// while nothing is counting down; see [_syncRingTicker].
-  Timer? _ringTicker;
 
   /// `true` from the moment the local seat's roll/move is accepted for
   /// sending until its response (and the follow-up resync) settles. Set
@@ -520,7 +519,6 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     _layoutSetting?.removeListener(_onLayoutSettingChanged);
     _dicePositionSetting?.removeListener(_onDicePositionChanged);
     _turnTimeoutTimer?.cancel();
-    _ringTicker?.cancel();
     _noticeTimer?.cancel();
     _autoMoveTimer?.cancel();
     _queuedView = null;
@@ -585,36 +583,18 @@ class _GameBoardScreenState extends State<GameBoardScreen>
         () => _telemetry.turnTimedOut(seatIndex: seatIndex),
       );
     }
-    _syncRingTicker();
   }
 
   bool get _isOnline => widget.onlineMatch != null;
 
-  /// Whether the turn countdown is live: a deadline is set, the match is
-  /// still running and the seat up is a human (any seat online, a non-bot
-  /// seat locally).
-  bool get _countdownActive =>
+  /// Whether the seat that is up has a deadline worth counting down on its
+  /// pod. Only the server enforces one; a local turn's 30 s clock just feeds
+  /// the `turnTimedOut` telemetry, so showing it would threaten a timeout
+  /// that never comes.
+  bool get _deadlineTracked =>
+      _isOnline &&
       _turnDeadline != null &&
-      _state.phase != LudoMatchPhase.finished &&
-      (_isOnline || !widget.config.seats[_state.currentPlayerIndex].isBot);
-
-  /// Starts the 1-second repaint ticker while [_countdownActive] and stops it
-  /// otherwise. Call after every change to [_state] or [_turnDeadline].
-  void _syncRingTicker() {
-    if (!_countdownActive) {
-      _ringTicker?.cancel();
-      _ringTicker = null;
-      return;
-    }
-    _ringTicker ??= Timer.periodic(const Duration(seconds: 1), (_) {
-      if (!mounted) return;
-      if (!_countdownActive) {
-        _syncRingTicker();
-        return;
-      }
-      setState(() {});
-    });
-  }
+      _state.phase != LudoMatchPhase.finished;
 
   /// Whether it's a local human seat's turn to roll right now. Any seat
   /// that isn't a bot may act when it's their turn — seat 0 in a

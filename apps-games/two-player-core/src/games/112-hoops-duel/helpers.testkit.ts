@@ -1,14 +1,16 @@
 import type { Seat } from "../../match/seats";
 import { restingBall } from "./ball";
 import { core } from "./index";
+import { startHoops } from "./rules";
 import type { Ball, HoopsAction, HoopsState, Player } from "./types";
 
 const { createRng } = await import("@web-games/kit");
 
 export const makeRng = createRng;
 
+/** A fresh game with `firstSeat` holding the ball (the real start tosses a coin for it). */
 export const fresh = (seed = 1, firstSeat: Seat = "p1"): HoopsState =>
-  core.init({ seed, options: {}, rng: createRng(seed), firstSeat, mode: "friend", level: null });
+  startHoops(createRng(seed), firstSeat);
 
 export const act = (state: HoopsState, seat: Seat, action: HoopsAction, seed = 0): HoopsState =>
   core.apply(state, seat, action, { rng: createRng(seed) });

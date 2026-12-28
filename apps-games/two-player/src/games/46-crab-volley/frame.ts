@@ -1,4 +1,4 @@
-import type { Point, Seat, Size } from "@web-games/two-player-core";
+import type { MatchMode, Point, Seat, Size } from "@web-games/two-player-core";
 import {
   COURT_L,
   COURT_W,
@@ -6,6 +6,7 @@ import {
   TARGET_POINTS,
   type VolleyView,
 } from "@web-games/two-player-core/games/46-crab-volley";
+import { sideName, sideSays } from "../../shell/seats";
 
 /** The part of the world a seat draws: its own half of the court plus a margin and the net band. */
 export const WORLD = {
@@ -86,21 +87,24 @@ export const captionFor = (
   seat: Seat,
   phase: string,
   isBot: boolean,
+  mode: MatchMode = isBot ? "bot" : "friend",
 ): Caption => {
   const winner = winnerOf(view);
   if (winner === "draw") return { text: "A drawn match", why: "", tone: "plain" };
   if (winner !== null) {
-    return winner === seat
-      ? { text: "You win!", why: "", tone: "good" }
-      : { text: "Rival wins", why: "", tone: "bad" };
+    const text = `${sideSays(mode, winner, "win", "wins")}!`;
+    return { text, why: "", tone: winner === seat ? "good" : "bad" };
   }
   if (phase === "countdown") return { text: "Get ready", why: "", tone: "plain" };
   if (view.phase === "pause") {
-    const serve = view.server === seat ? "Your serve" : isBot ? "Bot serves" : "Rival serves";
+    const serve =
+      view.server === seat && !isBot
+        ? "Your serve"
+        : sideSays(mode, view.server, "serve", "serves");
     if (view.last === null) return { text: serve, why: "", tone: "plain" };
     const mine = view.last.winner === seat;
     return {
-      text: `${mine ? "Point!" : "Rival point"} ${serve}`,
+      text: `${mine ? "Point!" : `Point to ${sideName(mode, view.last.winner)}.`} ${serve}`,
       why: REASON[view.last.reason] ?? "",
       tone: mine ? "good" : "bad",
     };

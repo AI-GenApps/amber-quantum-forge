@@ -149,7 +149,7 @@ const freeLane = (read: RoadRead): number | null => {
 };
 
 /**
- * #91 Road Dodge: steer toward the nearest free lane of the next row. The second seat of a friend
+ * #91 Lane Swerve: steer toward the nearest free lane of the next row. The second seat of a friend
  * match changes lane on a fixed beat without looking, so its car crashes and the round ends.
  */
 export const roadDodge = (): Drive => {

@@ -3,7 +3,6 @@ import {
   type BladeView,
   BULL_RADIUS,
   LENGTH,
-  TARGET_POINTS,
   TARGET_RADIUS,
   WIDTH,
 } from "@web-games/two-player-core/games/113-blade-toss";
@@ -196,16 +195,5 @@ export function Held({
         stroke-dasharray={`${(guard ? ring : reload) * circumference} ${circumference}`}
       />
     </g>
-  );
-}
-
-/** Five pips for a seat's points toward the target score. */
-export function Pips({ owner, points, id }: { owner: Seat; points: number; id: string }) {
-  return (
-    <span class={`bt-pips bt-pips--${owner}`} data-testid={id} data-points={points}>
-      {Array.from({ length: TARGET_POINTS }, (_, i) => (
-        <i key={i} class={i < points ? "bt-pip bt-pip--on" : "bt-pip"} />
-      ))}
-    </span>
   );
 }

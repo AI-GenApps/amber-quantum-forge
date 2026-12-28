@@ -268,8 +268,8 @@ describe("bubble nim view: vs Friend", () => {
       await slide(row % 2 === 0 ? "p1" : "p2", row, 0, 5);
     }
     expect(q("match")?.dataset.phase).toBe("round-end");
-    expect(q("bn-status-p1")?.textContent).toContain("You win!");
-    expect(q("bn-status-p2")?.textContent).toContain("You pressed the last");
+    expect(q("bn-status-p1")?.textContent).toContain("Red wins!");
+    expect(q("bn-status-p2")?.textContent).toContain("Blue pressed the last");
     expect(q("bn-left-p1")?.textContent).toBe("0 left");
     expect(q("bn-p1")?.dataset.enabled).toBe("false");
   });

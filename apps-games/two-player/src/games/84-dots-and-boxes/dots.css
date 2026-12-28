@@ -1,11 +1,11 @@
 /* Dots and Boxes: deep ink slab, round teal dots, coral and blue strokes, owner tint and glyph. */
 .dab { position: absolute; inset: 0; color: var(--duo-paper, #f4f1fa); }
-.dab--waiting .dab-board { opacity: 0.66; }
+.dab--waiting .dab-board { opacity: 0.8; }
 .dab-board { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
-.dab__status { position: absolute; left: 0; right: 0; margin: 0; padding: 0 14px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; font-family: var(--wg-font-display); font-size: 1rem; line-height: 1; }
-.dab__say { color: var(--wg-color-text-muted, #a9abcb); }
-.dab__say[data-active="true"] { color: var(--duo-paper, #f4f1fa); font-weight: 700; }
-.dab__score { display: flex; gap: 12px; font-variant-numeric: tabular-nums; }
+.dab__status { position: absolute; left: 0; right: 0; padding: 0 12px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.dab__say { white-space: nowrap; }
+.dab[data-enabled="true"] .dab__say { color: var(--duo-butter, #ffd166); }
+.dab__score { display: flex; gap: 8px; margin: 0; font-variant-numeric: tabular-nums; }
 .dab__tally { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
 .dab__chip { width: 13px; height: 13px; border-radius: 50%; background: var(--duo-red, #ff6b57); }
 .dab__tally--p2 .dab__chip { background: var(--duo-blue, #4f9dff); }

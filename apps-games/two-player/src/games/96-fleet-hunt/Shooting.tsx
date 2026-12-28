@@ -21,6 +21,8 @@ export interface ShootingProps {
   seat: Seat;
   view: FleetHuntView;
   layout: FleetLayout;
+  /** Who owns the sea being fired at: "Red", "Blue" or "Bot". */
+  opponent: string;
   /** True when this seat may aim and fire now. */
   enabled: boolean;
   animate: boolean;
@@ -35,7 +37,15 @@ const px = (b: Box) => ({
 });
 
 /** Shooting: aim a crosshair on the rival's sea, press Fire; a small map of your fleet sits beside it. */
-export function Shooting({ seat, view, layout, enabled, animate, submit }: ShootingProps) {
+export function Shooting({
+  seat,
+  view,
+  layout,
+  opponent,
+  enabled,
+  animate,
+  submit,
+}: ShootingProps) {
   const [aim, setAim] = useState<number | null>(null);
   const [swapped, setSwapped] = useState(false);
   const [loupe, setLoupe] = useState<Point | null>(null);
@@ -183,12 +193,12 @@ export function Shooting({ seat, view, layout, enabled, animate, submit }: Shoot
         type="button"
         class="fh-mini"
         style={px(miniBox)}
-        aria-label={swapped ? "Back to rival waters" : "Open my fleet"}
+        aria-label={swapped ? `Back to ${opponent} waters` : "Open my fleet"}
         data-testid={`fh-swap-${seat}`}
         onClick={() => setSwapped(!swapped)}
       >
         {mini}
-        <span class="fh-mini__tag">{swapped ? "Rival" : "My fleet"}</span>
+        <span class="fh-mini__tag">{swapped ? opponent : "My fleet"}</span>
       </button>
       <p
         class="fh-aimline"

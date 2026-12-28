@@ -6,6 +6,8 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, GameScore } from "../../layout";
+import { opponentName, sideName, sideSays } from "../../shell/seats";
 import { frameFor, placeWord, rivalOf, SEAT_COLOUR, STICK_RADIUS, toPixel } from "./field";
 import { Racer } from "./Racer";
 import { type CarSink, makeCarSink, type StickDraw } from "./stick";
@@ -33,21 +35,25 @@ const useCarFeel = ({
   }, [seat, view, feel, size]);
 };
 
-const labelOf = (view: RaceView, phase: string, isBot: boolean, drawing: boolean): string => {
+const labelOf = (
+  view: RaceView,
+  phase: string,
+  isBot: boolean,
+  drawing: boolean,
+  mode: SeatProps<RaceView>["mode"],
+): string => {
   if (isBot) return "Bot drives here";
   if (view.result !== null)
-    return view.result === view.you
-      ? "You win the race"
-      : view.result === "draw"
-        ? "Dead heat"
-        : "Rival wins the race";
+    return view.result === "draw"
+      ? "Dead heat"
+      : `${sideSays(mode, view.result, "win", "wins")} the race`;
   if (phase === "countdown") return "Get ready";
   return drawing ? "" : "Drag to steer, lift to brake";
 };
 
 /** One seat of Circuit Cars: the whole circuit upright, this seat's car drawn with its own colour. */
 export function CarSeat(props: SeatProps<RaceView, CarAction>) {
-  const { seat, view, phase, isBot, submit, size, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, reducedMotion } = props;
   const rival = rivalOf(seat);
   const frame = useMemo(() => frameFor(size), [size]);
   const [draw, setDraw] = useState<StickDraw | null>(null);
@@ -86,7 +92,7 @@ export function CarSeat(props: SeatProps<RaceView, CarAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid slice"
         role="img"
-        aria-label={`Circuit seen by ${seat === "p1" ? "Red" : "Blue"}: lap ${view.me.lap} of ${LAPS}, ${placeWord(view.place)}`}
+        aria-label={`Circuit seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} on lap ${view.me.lap} of ${LAPS}, ${placeWord(view.place)}`}
       >
         <TrackArt seat={seat} />
         <Racer
@@ -121,27 +127,31 @@ export function CarSeat(props: SeatProps<RaceView, CarAction>) {
           </g>
         </svg>
       ) : null}
-      <div class="cars__strip">
-        <span class="cars-pill" data-testid={`cars-lap-${seat}`} data-lap={view.me.lap}>
-          Lap {view.me.lap}/{LAPS}
-        </span>
-        <span
-          class={`cars-pill cars-pill--place cars-pill--p${view.place}`}
-          data-testid={`cars-place-${seat}`}
-        >
-          {placeWord(view.place)}
-        </span>
-        <span
-          class="cars-pill cars-pill--rival"
-          data-testid={`cars-rival-lap-${seat}`}
-          style={{ borderColor: SEAT_COLOUR[rival] }}
-        >
-          Rival {view.rival.lap}/{LAPS}
-        </span>
-      </div>
-      <p class="cars__label" data-testid={`cars-label-${seat}`}>
-        {labelOf(view, phase, isBot, draw !== null)}
+      <p
+        class={`duo-hud duo-hud--prompt cars-pill cars-pill--place cars-pill--p${view.place}`}
+        data-testid={`cars-place-${seat}`}
+      >
+        {placeWord(view.place)}
       </p>
+      <p
+        class="duo-hud duo-hud--score duo-hud--left"
+        data-testid={`cars-lap-${seat}`}
+        data-lap={view.me.lap}
+      >
+        Lap {view.me.lap}/{LAPS}
+      </p>
+      <GameScore
+        corner="right"
+        class="cars-pill--rival"
+        label={`${opponentName(mode, seat)} lap`}
+        value={view.rival.lap}
+        of={LAPS}
+        data-testid={`cars-rival-lap-${seat}`}
+        style={{ border: `2px solid ${SEAT_COLOUR[rival]}` }}
+      />
+      <GameHint data-testid={`cars-label-${seat}`}>
+        {labelOf(view, phase, isBot, draw !== null, mode)}
+      </GameHint>
     </div>
   );
 }

@@ -7,6 +7,8 @@ import {
 import { useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameScore } from "../../layout";
+import { opponentName } from "../../shell/seats";
 import { slashLayout } from "./geometry";
 import { Medallion } from "./Medallion";
 import "./fruitSlash.css";
@@ -121,18 +123,21 @@ export function FruitSeat(props: SeatProps<SlashView, SlashAction>) {
           <Medallion view={view} slicer={slicer} radius={layout.radius} />
         </g>
       </svg>
-      <div class="fruit__head">
-        <p class="fruit__score" data-testid={`fruit-score-${seat}`}>
-          {own}
-          <span class="fruit__goal">/{POINTS_TO_WIN}</span>
-        </p>
-        <p class="fruit__rival" data-testid={`fruit-rival-${seat}`}>
-          {view.scores[rival]}
-        </p>
-      </div>
+      <GameScore
+        label="Points"
+        value={own}
+        of={POINTS_TO_WIN}
+        data-testid={`fruit-score-${seat}`}
+      />
+      <GameScore
+        label={opponentName(props.mode, seat)}
+        value={view.scores[rival]}
+        corner="right"
+        data-testid={`fruit-rival-${seat}`}
+      />
       {view.winner === null ? (
         <p
-          class="fruit__label"
+          class="duo-hud duo-hud--hint fruit__label"
           data-testid={`fruit-label-${seat}`}
           style={{ top: `${layout.labelTop}px` }}
         >

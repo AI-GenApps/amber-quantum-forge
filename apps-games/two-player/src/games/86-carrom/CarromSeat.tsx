@@ -11,6 +11,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { sideName } from "../../shell/seats";
 import { Band, Board, Counter, Piece, QueenBadge, Slider, Striker } from "./Art";
 import {
   boardToSeat,
@@ -196,8 +197,9 @@ export function CarromSeat({
   }, [view]);
 
   const rival = rivalOf(seat);
-  const rivalLabel = mode === "bot" && !isBot ? "Bot" : "Rival";
-  const status = statusText(view, playing, isBot, rivalLabel, hint);
+  const rivalLabel = sideName(mode, rival);
+  const myName = sideName(mode, seat);
+  const status = statusText(view, playing, isBot, rivalLabel, hint, myName);
   const striker = view.striker;
   const dim = aiming && !view.yourTurn;
   const total = view.stage === "slide" ? SLIDE_TICKS : AIM_TICKS;
@@ -221,7 +223,7 @@ export function CarromSeat({
       data-reduced={reducedMotion ? "true" : "false"}
     >
       <div class="cr-head">
-        <p class="cr-status" data-testid={`status-${seat}`} role="status">
+        <p class="duo-hud duo-hud--inline cr-status" data-testid={`status-${seat}`} role="status">
           {status}
         </p>
         <div
@@ -239,7 +241,7 @@ export function CarromSeat({
           viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
           preserveAspectRatio="xMidYMid meet"
           role="img"
-          aria-label={`Carrom board: you have ${view.left[seat]} of your ${PUCKS_PER_SEAT} pucks left to pot`}
+          aria-label={`Carrom board: ${myName} has ${view.left[seat]} of ${PUCKS_PER_SEAT} pucks left to pot`}
         >
           <Board seat={seat} />
           {onBoard(view.pieces).map((piece) => (
@@ -264,7 +266,7 @@ export function CarromSeat({
           ) : null}
           {view.held && striker ? <Band held={view.held} striker={striker} /> : null}
           <Counter
-            x={-10}
+            x={-16}
             y={22}
             tone={rival}
             label={rivalLabel}
@@ -273,18 +275,18 @@ export function CarromSeat({
             id={`left-${rival}-${seat}`}
           />
           <Counter
-            x={-10}
+            x={-16}
             y={78}
             tone={seat}
-            label="You"
+            label={myName}
             value={view.left[seat]}
             note="to pot"
             id={`left-${seat}-${seat}`}
           />
-          <QueenBadge x={110} y={50} status={queen.status} tone={queen.by} />
+          <QueenBadge x={116} y={50} status={queen.status} tone={queen.by} />
           <text
-            x="110"
-            y="76"
+            x="116"
+            y="78"
             text-anchor="middle"
             class="cr-strikes"
             data-testid={`strikes-${seat}`}

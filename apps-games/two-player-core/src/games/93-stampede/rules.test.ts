@@ -22,7 +22,7 @@ describe("93 stampede: metadata and setup", () => {
     expect(metadata).toEqual({
       id: 93,
       slug: "stampede",
-      name: "Stampede",
+      name: "Boulder Leap",
       arch: "RT",
       minTouchPoints: 2,
       hasBot: true,

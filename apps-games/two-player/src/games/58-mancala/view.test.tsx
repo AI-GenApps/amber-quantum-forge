@@ -141,7 +141,7 @@ describe("mancala view: vs Friend", () => {
       }
     }
     expect(q("mancala-status-p1")?.textContent).toContain("Your turn");
-    expect(q("mancala-status-p2")?.textContent).toContain("Their turn");
+    expect(q("mancala-status-p2")?.textContent).toContain("Red's turn");
     expect(q("mancala-p1")?.dataset.enabled).toBe("true");
     expect(q("mancala-p2")?.dataset.enabled).toBe("false");
     expect((q("mancala-tap-p2-0") as HTMLButtonElement).disabled).toBe(true);
@@ -224,7 +224,7 @@ describe("mancala view: vs Bot", () => {
     await play("bot", 1);
     expect(q("zone-p2")?.getAttribute("data-disabled")).toBe("true");
     expect((q("mancala-tap-p2-0") as HTMLButtonElement).disabled).toBe(true);
-    expect(q("mancala-status-p2")?.textContent).toContain("Bot");
+    expect(q("mancala-status-p2")?.textContent).toContain("Your turn");
     tap("p1", 0);
     await settle();
     await wait(800);

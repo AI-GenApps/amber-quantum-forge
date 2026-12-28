@@ -8,10 +8,10 @@ import {
 
 const EDGE = 12;
 const SIDE = 10;
-const BANNER = 36;
+const BANNER = 48;
 const GAP = 6;
 /** The side column never gets narrower than this; the grid gives way. */
-const SIDE_MIN = 92;
+const SIDE_MIN = 116;
 /** Distance the dragged ship floats above the finger. */
 export const LIFT = 26;
 export const BUTTON = 52;
@@ -54,7 +54,15 @@ export const fleetLayout = ({ width, height }: Size): FleetLayout => {
     sideLeft,
     sideWidth,
     mini: Math.max(4, Math.floor(sideWidth / GRID)),
-    dockCell: Math.max(8, Math.min(18, Math.floor((sideWidth - 3 * 4) / FLEET_LENGTHS.length))),
+    // As large as the side column and the two buttons under the dock allow.
+    dockCell: Math.max(
+      8,
+      Math.min(
+        26,
+        Math.floor((sideWidth - 3 * 4) / FLEET_LENGTHS.length),
+        Math.floor((gridSize - 118) / (FLEET_LENGTHS[0] ?? 4)),
+      ),
+    ),
   };
 };
 

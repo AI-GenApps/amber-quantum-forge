@@ -71,7 +71,7 @@ export function DiceStrip({
       >
         Roll
       </button>
-      <p class="bg-say" data-testid={`bg-say-${seat}`} aria-live="polite">
+      <p class="bg-say duo-hud duo-hud--inline" data-testid={`bg-say-${seat}`} aria-live="polite">
         {say}
       </p>
     </div>

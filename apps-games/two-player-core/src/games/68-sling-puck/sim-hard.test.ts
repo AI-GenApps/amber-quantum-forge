@@ -10,7 +10,7 @@ import { core } from "./index";
  */
 const SLOW = 900_000;
 
-describe("68 Sling Puck: hard bots", () => {
+describe("68 Glacier Flick: hard bots", () => {
   it(
     "20 matches at level 3 v 3 end with no errors",
     () => {

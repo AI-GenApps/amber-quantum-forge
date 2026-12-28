@@ -1,6 +1,7 @@
 import type { Rng } from "@web-games/kit";
 import type { Seat } from "../../match/seats";
 import { type Car, type CarAction, type CarState, core } from "./index";
+import { startRace } from "./rules";
 
 /**
  * Test helpers, next to the tests; the runtime core does not import them. The kit is loaded
@@ -10,8 +11,9 @@ const { createRng } = await import("@web-games/kit");
 
 export const makeRng = (seed: number): Rng => createRng(seed);
 
+/** A fresh race with `firstSeat` in the better lane (the real start tosses a coin for it). */
 export const fresh = (seed = 1, firstSeat: Seat = "p1"): CarState =>
-  core.init({ seed, options: {}, rng: makeRng(seed), firstSeat, mode: "friend", level: null });
+  startRace(makeRng(seed), firstSeat);
 
 export const send = (state: CarState, seat: Seat, action: CarAction): CarState =>
   core.apply(state, seat, action, { rng: makeRng(0) });

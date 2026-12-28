@@ -79,7 +79,7 @@ export function Board() {
           <text
             key={sector}
             x={BOARD_X + NUMBER_RADIUS * SCALE * Math.sin(angle)}
-            y={BOARD_Y - NUMBER_RADIUS * SCALE * Math.cos(angle) + 5}
+            y={BOARD_Y - NUMBER_RADIUS * SCALE * Math.cos(angle) + 8}
             text-anchor="middle"
             class="db-number"
           >

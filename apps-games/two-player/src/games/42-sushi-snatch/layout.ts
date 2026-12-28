@@ -1,8 +1,8 @@
 import type { Point, Seat, Size } from "@web-games/two-player-core";
 import type { SushiView } from "@web-games/two-player-core/games/42-sushi-snatch";
 
-/** Half the height of the centre strip: the ring's centre sits in the middle of the strip. */
-const STRIP_HALF = 28;
+/** The ring's centre, below the score bar so no dish of the seat's own half hides under it. */
+const CENTRE_DROP = 26;
 /** Finger hit radius around a dish centre, in points. */
 const HIT_RADIUS = 48;
 /** Drawn dish radius, in points. */
@@ -16,13 +16,10 @@ export interface RingLayout {
   readonly orbit: number;
 }
 
-/**
- * The turntable in one seat's own frame. Its centre is the middle of the centre strip, which is
- * half a strip above the seat's region, so each seat sees the half of the ring on its side.
- */
+/** The turntable in one seat's own frame: each seat sees the half of the ring on its side. */
 export const ringLayout = (size: Size): RingLayout => {
-  const radius = Math.min(size.width * 0.4, size.height + STRIP_HALF - 16);
-  return { cx: size.width / 2, cy: -STRIP_HALF, radius, orbit: radius * 0.8 };
+  const radius = Math.min(size.width * 0.4, size.height - CENTRE_DROP - 48);
+  return { cx: size.width / 2, cy: CENTRE_DROP, radius, orbit: radius * 0.8 };
 };
 
 /** A world angle (0 to 180 is seat 1's half) as the angle in a seat's own frame. */

@@ -43,7 +43,7 @@ const tap = (seat: Seat, id = 1): void => {
 const dots = (seat: Seat, state: string): number =>
   all(`[data-testid^='ammo-${seat}-'][data-dot='${state}']`).length;
 const score = (seat: Seat): number =>
-  Number(q(`knife-score-${seat}`)?.textContent?.split("/")[0] ?? Number.NaN);
+  Number(q(`knife-score-${seat}`)?.querySelector(".duo-hud__value")?.textContent ?? Number.NaN);
 
 const play = async (mode: "friend" | "bot", level: 1 | 2 | 3 | null = null, reduced = false) => {
   const entry = makeEntry(30, "RT", {
@@ -197,7 +197,9 @@ describe("Knife Toss view: vs Bot", () => {
     expect(q("knife-label-p2")?.textContent).toBe("Bot throws here");
     await run(400);
     expect(dots("p2", "hand")).toBeLessThan(7);
-    expect(q("knife-rival-p1")?.textContent).toBe(String(score("p2")));
+    expect(q("knife-rival-p1")?.querySelector(".duo-hud__value")?.textContent).toBe(
+      String(score("p2")),
+    );
   });
 
   it("lets the player throw against the bot", async () => {

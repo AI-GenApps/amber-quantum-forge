@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { GAME_TITLE } from "../src/brand";
-import { CATALOG } from "../src/catalog";
+import { ARCHETYPES, CATALOG } from "../src/catalog";
+import { ROW_LIMIT } from "../src/shell/Home";
+import { dailyPick } from "../src/shell/picks";
 import { SANDBOX_ENTRIES } from "../src/shell/sandbox";
 import { click, game, type Harness, mountApp, settle } from "./helpers";
 
@@ -175,7 +177,7 @@ describe("home screen", () => {
 
   it("opens the pre-game card for a tapped game, and goes back", async () => {
     app = await mountApp({ games: sample });
-    click(app.host.querySelector("[data-game='g33'] button"));
+    click(app.host.querySelector("[data-game='g33'] button.catalog__open"));
     await settle();
     expect(app.host.querySelector("[data-screen='pregame']")).not.toBeNull();
     expect(app.host.querySelector("[data-testid='pregame-title']")?.textContent).toBe(
@@ -184,6 +186,78 @@ describe("home screen", () => {
     click(app.host.querySelector("[data-testid='pregame-back']"));
     await settle();
     expect(app.host.querySelector("[data-screen='home']")).not.toBeNull();
+  });
+
+  it("searches by name within the chosen tab", async () => {
+    app = await mountApp({ games: sample });
+    const { host } = app;
+    const search = async (value: string) => {
+      const input = host.querySelector<HTMLInputElement>("[data-testid='catalog-search']");
+      if (!input) throw new Error("no search box");
+      input.value = value;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await settle();
+    };
+    const listed = () =>
+      [...host.querySelectorAll("[data-game]")].map((li) => li.getAttribute("data-game"));
+    await search("tictac");
+    expect(listed()).toEqual(["g33"]);
+    click(tab(host, "Reaction"));
+    await settle();
+    expect(listed()).toEqual([]);
+    expect(host.querySelector("[data-testid='catalog-empty']")?.textContent).toContain("tictac");
+    await search("");
+    expect(listed()).toEqual(["g4"]);
+  });
+
+  it("shows a placeholder on a card without a thumbnail", async () => {
+    app = await mountApp({ games: sample });
+    expect(app.host.querySelector("[data-game='g33'] .catalog__thumb")?.textContent).toBe("TT");
+  });
+
+  it("has a lazy thumbnail for every game in the catalog", async () => {
+    app = await mountApp({ games: CATALOG });
+    const images = app.host.querySelectorAll("[data-game] img.catalog__thumb[loading='lazy']");
+    expect(images).toHaveLength(CATALOG.length);
+  });
+
+  it("shows today's pick and opens its card from Play", async () => {
+    app = await mountApp({ games: CATALOG });
+    const pick = dailyPick(CATALOG, new Date());
+    const hero = app.host.querySelector("[data-testid='daily-pick']");
+    expect(hero?.getAttribute("data-pick")).toBe(pick?.slug);
+    click(app.host.querySelector("[data-testid='daily-play']"));
+    await settle();
+    expect(app.host.querySelector("[data-testid='pregame-title']")?.textContent).toBe(pick?.name);
+  });
+
+  it("has a row for each category, apart from the grid, and See all picks its chip", async () => {
+    app = await mountApp({ games: CATALOG });
+    const { host } = app;
+    for (const { id } of ARCHETYPES) {
+      const inCategory = CATALOG.filter((entry) => entry.archetype === id).length;
+      expect(host.querySelectorAll(`[data-testid='row-${id}'] [data-row-game]`)).toHaveLength(
+        Math.min(inCategory, ROW_LIMIT),
+      );
+    }
+    expect(host.querySelectorAll("[data-game='chess']")).toHaveLength(1);
+    click(host.querySelector("[data-testid='see-all-AS']"));
+    await settle();
+    expect(host.querySelector("[aria-selected='true']")?.textContent).toBe("Aim");
+    expect(host.querySelectorAll("[data-testid='catalog'] [data-game]")).toHaveLength(
+      CATALOG.filter((entry) => entry.archetype === "AS").length,
+    );
+  });
+
+  it("keeps the chip and search when coming back from a card", async () => {
+    app = await mountApp({ games: sample });
+    click(tab(app.host, "Reaction"));
+    await settle();
+    click(app.host.querySelector("[data-game='g4'] button.catalog__open"));
+    await settle();
+    app.back();
+    await settle();
+    expect(app.host.querySelector("[aria-selected='true']")?.textContent).toBe("Reaction");
   });
 
   it("opens settings", async () => {
@@ -201,14 +275,18 @@ describe("home screen", () => {
 });
 
 describe("tournament scoreboard", () => {
-  it("shows wins for Red and Blue from storage and resets them", async () => {
+  it("shows wins for Red and Blue on the pill and the Score tab, and resets them", async () => {
     app = await mountApp();
     await app.services.scoreboard.update(() => ({ p1: 3, p2: 1, draws: 1 }));
     await settle();
     const text = (id: string) => app?.host.querySelector(`[data-testid='${id}']`)?.textContent;
     expect(text("wins-p1")).toBe("3");
     expect(text("wins-p2")).toBe("1");
-    expect(app.host.querySelector("[data-testid='scoreboard']")?.textContent).toContain("5 played");
+    click(app.host.querySelector("[data-testid='score-pill']"));
+    await settle();
+    expect(app.host.querySelector("[data-screen='score']")).not.toBeNull();
+    expect(text("wins-p1")).toBe("3");
+    expect(text("scoreboard")).toContain("5 played, 1 drawn");
     click(app.host.querySelector("[data-testid='scoreboard-reset']"));
     await settle();
     expect(text("wins-p1")).toBe("0");

@@ -69,6 +69,26 @@ describe("play screen: split screen and countdown", () => {
   });
 });
 
+describe("play screen: how-to hints", () => {
+  it("keeps hints on for the countdown and the first seconds of each round only", async () => {
+    const harness = await play("sandbox-tap", "friend");
+    const hints = () => q("match")?.getAttribute("data-hints");
+    expect(hints()).toBe("on");
+    harness.frames(95);
+    await settle();
+    expect(hints()).toBe("on");
+    harness.frames(300);
+    await settle();
+    expect(phase()).toBe("playing");
+    expect(hints()).toBe("off");
+    // A round result is not live play, so its caption shows again.
+    for (let i = 0; i < 10; i += 1) tap("p1", i + 1);
+    await settle();
+    expect(phase()).toBe("round-end");
+    expect(hints()).toBe("on");
+  });
+});
+
 describe("play screen: two players tapping", () => {
   it("counts each seat's taps separately", async () => {
     const harness = await play("sandbox-tap", "friend");

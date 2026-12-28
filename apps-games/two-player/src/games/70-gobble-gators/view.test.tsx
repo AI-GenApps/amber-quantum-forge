@@ -106,8 +106,8 @@ const eatSteps = async (): Promise<void> => {
 
 describe("gobble gators view: layout", () => {
   const layout = poolLayout({ width: 390, height: 380 });
-  it("runs the centre line through the middle of the strip", () => {
-    expect(toPixel(layout, { x: 180, y: 320 }).y).toBe(-28);
+  it("runs the centre line just below the score bar", () => {
+    expect(toPixel(layout, { x: 180, y: 320 }).y).toBe(layout.centre);
     expect(toPixel(layout, { x: 0, y: 640 }).y).toBe(layout.bottom);
     expect(layout.bottom).toBeLessThan(380);
     expect(layout.left).toBeGreaterThanOrEqual(0);
@@ -156,9 +156,9 @@ describe("gobble gators view: vs Friend", () => {
     await settle();
     expect(q("gators-p1")?.dataset.neck).toBe("out");
     await eatSteps();
-    expect(q("gators-score-p1")?.textContent).toContain("2 / 50");
-    expect(q("gators-score-p2")?.textContent).toContain("0 / 50");
-    expect(q("gators-rival-p2")?.textContent).toBe("2");
+    expect(q("gators-score-p1")?.querySelector(".duo-hud__value")?.textContent).toBe("2");
+    expect(q("gators-score-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("0");
+    expect(q("gators-rival-p2")?.querySelector(".duo-hud__value")?.textContent).toBe("2");
     expect(app?.audioPlayed).toContain("score");
   });
 

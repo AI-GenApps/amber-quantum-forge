@@ -171,7 +171,8 @@ export function WallBoard({
       {steps.map((cell) => {
         const at = shownCell(seat, cell);
         const b = cellBox(l, at);
-        const pad = l.gap / 2;
+        // A 44 px target even when the cells are small; step targets never sit side by side.
+        const hit = Math.max(b.w + l.gap, 44);
         return (
           <g key={`step-${cell}`} class="wd-step" data-testid={`${testId}-ring-${cell}`}>
             <circle class="wd-step__ring" cx={b.x + b.w / 2} cy={b.y + b.h / 2} r={b.w * 0.3} />
@@ -183,10 +184,10 @@ export function WallBoard({
               tabIndex={0}
               aria-label={`Step to row ${at.y + 1}, column ${at.x + 1}`}
               data-testid={`${testId}-step-${cell}`}
-              x={b.x - pad}
-              y={b.y - pad}
-              width={b.w + 2 * pad}
-              height={b.h + 2 * pad}
+              x={b.x + b.w / 2 - hit / 2}
+              y={b.y + b.h / 2 - hit / 2}
+              width={hit}
+              height={hit}
               onClick={() => onStep(cell)}
               onKeyDown={(event: KeyboardEvent) => {
                 if (event.key === "Enter" || event.key === " ") {

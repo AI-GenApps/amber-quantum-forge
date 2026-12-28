@@ -203,8 +203,8 @@ describe("checkers view: vs Friend", () => {
     ).not.toBeNull();
     expect(q("ck-p1")?.dataset.enabled).toBe("true");
     expect(q("ck-p2")?.dataset.enabled).toBe("false");
-    expect(q("ck-count-p1")?.textContent).toBe("12 v 12");
-    expect(q("ck-status-p2")?.textContent).toContain("Their turn");
+    expect(q("ck-count-p1")?.textContent).toBe("Pieces 12 v 12");
+    expect(q("ck-status-p2")?.textContent).toContain("Red's turn");
   });
 
   it("selects a piece, lights its landings, and moves on the tap of a dot", async () => {
@@ -284,7 +284,7 @@ describe("checkers view: vs Friend", () => {
     await tap("p1", 10);
     expect(q("ck-board-p1-piece-14")).toBeNull();
     expect(q("ck-board-p1-piece-10")?.dataset.owner).toBe("p1");
-    expect(q("ck-count-p1")?.textContent).toBe("12 v 11");
+    expect(q("ck-count-p1")?.textContent).toBe("Pieces 12 v 11");
     expect(app?.audioPlayed).toContain("hit");
   });
 
@@ -438,10 +438,10 @@ describe("checkers view: crafted positions", () => {
     const text = () => el.querySelector("[data-testid='ck-status-p1']")?.textContent ?? "";
     render(<CheckersSeat {...seatProps({ ...base, winner: "p1", you: "p1" })} />, el);
     await settle();
-    expect(text()).toContain("You win!");
+    expect(text()).toContain("Red wins!");
     render(<CheckersSeat {...seatProps({ ...base, winner: "p2", you: "p1" })} />, el);
     await settle();
-    expect(text()).toContain("They win");
+    expect(text()).toContain("Blue wins");
     render(<CheckersSeat {...seatProps({ ...base, winner: "draw", you: "p1" })} />, el);
     await settle();
     expect(text()).toContain("Draw");

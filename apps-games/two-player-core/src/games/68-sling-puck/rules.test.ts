@@ -8,12 +8,12 @@ import type { SlingAction, SlingState } from "./types";
 const seatPucks = (state: SlingState, seat: "p1" | "p2") =>
   state.pucks.filter((p) => p.owner === seat);
 
-describe("68 Sling Puck metadata and setup", () => {
+describe("68 Glacier Flick metadata and setup", () => {
   it("describes the game", () => {
     expect(meta).toEqual({
       id: 68,
       slug: "sling-puck",
-      name: "Sling Puck",
+      name: "Glacier Flick",
       arch: "AS",
       minTouchPoints: 1,
       hasBot: true,
@@ -64,7 +64,7 @@ describe("68 Sling Puck metadata and setup", () => {
   });
 });
 
-describe("68 Sling Puck sides", () => {
+describe("68 Glacier Flick sides", () => {
   it("a puck is across when its centre is more than 1.5 past the midline", () => {
     expect(isAcross({ owner: "p1", y: MID - 1.6 })).toBe(true);
     expect(isAcross({ owner: "p1", y: MID - 1.5 })).toBe(false);
@@ -86,7 +86,7 @@ describe("68 Sling Puck sides", () => {
   });
 });
 
-describe("68 Sling Puck pull and launch", () => {
+describe("68 Glacier Flick pull and launch", () => {
   it("launches opposite to the pull at 220 times the power", () => {
     const launch = launchFromPull(0, 25);
     expect(launch?.power).toBeCloseTo(0.5);
@@ -158,7 +158,7 @@ describe("68 Sling Puck pull and launch", () => {
   });
 });
 
-describe("68 Sling Puck illegal input", () => {
+describe("68 Glacier Flick illegal input", () => {
   const state = startState();
   const bad: [string, "p1" | "p2", SlingAction][] = [
     ["a puck of the rival", "p1", pullBack(4, 20)],
@@ -192,7 +192,7 @@ describe("68 Sling Puck illegal input", () => {
   });
 });
 
-describe("68 Sling Puck sliding", () => {
+describe("68 Glacier Flick sliding", () => {
   it("a flicked puck slows and stops, then the beat passes the turn", () => {
     let state = parked(startState());
     state = send(send(state, "p1", pullBack(0, 20)), "p1", { type: "release" });
@@ -274,7 +274,7 @@ describe("68 Sling Puck sliding", () => {
   });
 });
 
-describe("68 Sling Puck turns", () => {
+describe("68 Glacier Flick turns", () => {
   it("an 8 s wait with no pull skips the turn and it counts as a flick", () => {
     const state = run(startState(), AIM_TICKS);
     expect(state.stage).toBe("beat");
@@ -297,7 +297,7 @@ describe("68 Sling Puck turns", () => {
   });
 });
 
-describe("68 Sling Puck winning, drawing and the cap", () => {
+describe("68 Glacier Flick winning, drawing and the cap", () => {
   /** A state where three of each seat's pucks are across and the fourth waits in the middle. */
   const nearlyThere = (turn: "p1" | "p2"): SlingState => ({
     ...place(startState(), {

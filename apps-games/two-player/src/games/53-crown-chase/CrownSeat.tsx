@@ -3,6 +3,8 @@ import type { CrownAction, CrownView } from "@web-games/two-player-core/games/53
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint } from "../../layout";
+import { opponentName, sideName } from "../../shell/seats";
 import { Block, CrownArt, Lawn, Runner } from "./art";
 import "./crownChase.css";
 import {
@@ -24,10 +26,11 @@ interface MeterProps {
   steps: number;
   colour: string;
   seat: string;
+  who: string;
 }
 
 /** A vertical hold-time meter in the margin: the fill is the share of the 15 s goal. */
-function Meter({ side, steps, colour, seat }: MeterProps) {
+function Meter({ side, steps, colour, seat, who }: MeterProps) {
   return (
     <div
       class={`crown__meter crown__meter--${side}`}
@@ -41,14 +44,14 @@ function Meter({ side, steps, colour, seat }: MeterProps) {
           style={{ height: `${Math.round(goalShare(steps) * 100)}%`, background: colour }}
         />
       </span>
-      <span class="crown__who">{side === "mine" ? "You" : "Rival"}</span>
+      <span class="crown__who">{who}</span>
     </div>
   );
 }
 
 /** One seat of Crown Chase: the whole yard upright with you at the bottom, a floating stick under your thumb. */
 export function CrownSeat(props: SeatProps<CrownView, CrownAction>) {
-  const { seat, view, phase, submit, feel, isBot, size, reducedMotion } = props;
+  const { seat, view, phase, submit, feel, mode, isBot, size, reducedMotion } = props;
   const rivalSeat = seat === "p1" ? "p2" : "p1";
   const [origin, setOrigin] = useState<Point | null>(null);
   const stick = useRef<ReturnType<typeof makeStickSink> | null>(null);
@@ -97,7 +100,7 @@ export function CrownSeat(props: SeatProps<CrownView, CrownAction>) {
         height={size.height}
         viewBox={frame.viewBox}
         role="img"
-        aria-label={`Yard seen by ${seatName(seat)}: you hold ${seconds(view.banked.you)}, rival ${seconds(view.banked.rival)} of 15 seconds`}
+        aria-label={`Yard seen by ${seatName(seat)}: you hold ${seconds(view.banked.you)}, ${opponentName(mode, seat)} ${seconds(view.banked.rival)} of 15 seconds`}
       >
         <Lawn vw={frame.vw} vh={frame.vh} />
         {view.obstacles.map((o) => (
@@ -131,8 +134,20 @@ export function CrownSeat(props: SeatProps<CrownView, CrownAction>) {
           <CrownArt bob={bob && crown.holder === null} testId={`crown-gold-${seat}`} />
         </g>
       </svg>
-      <Meter side="mine" steps={view.banked.you} colour={SEAT_COLOUR[seat]} seat={seat} />
-      <Meter side="rival" steps={view.banked.rival} colour={SEAT_COLOUR[rivalSeat]} seat={seat} />
+      <Meter
+        side="mine"
+        who={sideName(mode, seat)}
+        steps={view.banked.you}
+        colour={SEAT_COLOUR[seat]}
+        seat={seat}
+      />
+      <Meter
+        side="rival"
+        who={opponentName(mode, seat)}
+        steps={view.banked.rival}
+        colour={SEAT_COLOUR[rivalSeat]}
+        seat={seat}
+      />
       {origin ? (
         <svg class="crown__stick" width={size.width} height={size.height} aria-hidden="true">
           <circle class="crown-stick__base" cx={origin.x} cy={origin.y} r={STICK_RADIUS} />
@@ -146,9 +161,9 @@ export function CrownSeat(props: SeatProps<CrownView, CrownAction>) {
           />
         </svg>
       ) : null}
-      <p class={`crown__label crown__label--${words.tone}`} data-testid={`crown-label-${seat}`}>
+      <GameHint class={`crown__label--${words.tone}`} data-testid={`crown-label-${seat}`}>
         {words.text}
-      </p>
+      </GameHint>
     </div>
   );
 }

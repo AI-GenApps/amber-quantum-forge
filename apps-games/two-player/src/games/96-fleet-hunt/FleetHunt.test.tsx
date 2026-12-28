@@ -444,7 +444,7 @@ describe("fleet hunt view: results", () => {
     expect(host.querySelectorAll(".fh-mark--miss")).toHaveLength(1);
     expect(host.textContent).toContain("All ships sunk!");
     render(<FleetSeat {...props(done, "p2")} />, host);
-    expect(host.textContent).toContain("Your fleet is sunk");
+    expect(host.textContent).toContain("Blue's fleet is sunk");
     render(null, host);
   });
 });

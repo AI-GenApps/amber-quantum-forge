@@ -1,8 +1,14 @@
 import type { GestureSink } from "@web-games/two-player-core";
-import type { ChaseAction, ChaseView } from "@web-games/two-player-core/games/48-cop-and-robber";
+import {
+  type ChaseAction,
+  type ChaseView,
+  ROOM_W,
+} from "@web-games/two-player-core/games/48-cop-and-robber";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { GameHint, TurnPrompt } from "../../layout";
+import { sideName, sidePossessive } from "../../shell/seats";
 import { Beam, ClockDisc, Coin, Cop, Plant, Robber, Room } from "./art";
 import "./copAndRobber.css";
 import {
@@ -51,7 +57,7 @@ const useChaseFeel = ({ seat, view, feel }: Props, frame: RoomFrame, reported: b
 
 /** One seat of Cop and Robber: the whole room upright, a floating thumb stick, the lamp beam. */
 export function ChaseSeat(props: Props) {
-  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion } = props;
   const frame = useMemo(() => frameFor(size), [size]);
   const [draw, setDraw] = useState<StickDraw | null>(null);
 
@@ -85,6 +91,7 @@ export function ChaseSeat(props: Props) {
       data-coins-mine={view.totals.you}
       data-coins-rival={view.totals.rival}
       data-reduced={reducedMotion ? "true" : "false"}
+      style={{ "--duo-side": `${Math.floor((size.width - ROOM_W * frame.scale) / 2)}px` }}
     >
       <svg
         class="cr__room"
@@ -93,7 +100,7 @@ export function ChaseSeat(props: Props) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Night room seen by ${seat === "p1" ? "Red" : "Blue"}: you are the ${view.role}, ${view.totals.you} coins to ${view.totals.rival}, ${seconds} seconds left`}
+        aria-label={`Night room seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} as ${view.role}, ${view.totals.you} coins to ${view.totals.rival}, ${seconds} seconds left`}
       >
         <Room frame={frame} />
         {view.plants.map((plant, i) => (
@@ -136,30 +143,41 @@ export function ChaseSeat(props: Props) {
           />
         </svg>
       ) : null}
-      <div class="cr__hud" aria-hidden="true">
-        <span
-          class="cr__purse"
+      <TurnPrompt
+        class={`duo-hud--side cr__role cr__role--${view.role}`}
+        data-testid={`cr-role-${seat}`}
+        aria-hidden="true"
+      >
+        {view.role === "robber" ? "Robber" : "Cop"}
+      </TurnPrompt>
+      <p class="duo-hud duo-hud--score duo-hud--side" aria-hidden="true">
+        <i class="cr__chip" />
+        <span class="duo-hud__label">{sidePossessive(mode, seat)} coins</span>
+        <strong
+          class="duo-hud__value"
           data-testid={`cr-purse-${seat}`}
           style={{ color: SEAT_COLOUR[seat] }}
         >
-          <i class="cr__chip" />
           {view.totals.you}
-        </span>
-        <p class={`cr__role cr__role--${view.role}`} data-testid={`cr-role-${seat}`}>
-          {view.role === "robber" ? "Robber" : "Cop"}
-        </p>
-        <span
-          class="cr__purse cr__purse--rival"
+        </strong>
+      </p>
+      <p class="duo-hud duo-hud--score duo-hud--side duo-hud--right" aria-hidden="true">
+        <i class="cr__chip" />
+        <span class="duo-hud__label">{sidePossessive(mode, rival)} coins</span>
+        <strong
+          class="duo-hud__value"
           data-testid={`cr-rival-${seat}`}
           style={{ color: SEAT_COLOUR[rival] }}
         >
-          <i class="cr__chip" />
           {view.totals.rival}
-        </span>
-      </div>
-      <p class={`cr__caption cr__caption--${caption.tone}`} data-testid={`cr-caption-${seat}`}>
-        {caption.text}
+        </strong>
       </p>
+      <GameHint
+        class={`duo-hud--side duo-hud--right cr__caption cr__caption--${caption.tone}`}
+        data-testid={`cr-caption-${seat}`}
+      >
+        {caption.text}
+      </GameHint>
     </div>
   );
 }

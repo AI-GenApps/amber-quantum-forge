@@ -3,13 +3,15 @@
 .snap-seat--p1 { --snap-own: var(--duo-red); --snap-rival: var(--duo-blue); }
 .snap-seat--p2 { --snap-own: var(--duo-blue); --snap-rival: var(--duo-red); }
 .snap-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; max-width: 360px; min-height: 22px; }
-.snap-status { margin: 0; font-family: var(--wg-font-display); font-size: 1rem; font-weight: 700; }
-.snap-pips { display: flex; align-items: center; gap: 4px; }
+.snap-status { min-width: 0; }
+.snap-pips { display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 6px; row-gap: 2px; margin: 0; padding-block: 3px; border-radius: 12px; }
+.snap-pips .duo-hud__label { grid-row: span 2; }
+.snap-status { white-space: nowrap; }
 .snap-pips__group { display: flex; gap: 3px; }
 .snap-pip { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--wg-color-border); box-sizing: border-box; }
 .snap-pips__group--own .snap-pip[data-on="true"] { background: var(--snap-own); border-color: var(--snap-own); }
 .snap-pips__group--rival .snap-pip[data-on="true"] { background: var(--snap-rival); border-color: var(--snap-rival); }
-.snap-pips__gap { width: 8px; }
+.snap-pips__gap { display: none; }
 .snap-card { display: flex; align-items: center; justify-content: center; gap: 18px; box-sizing: border-box; padding: 0 28px; border: 5px solid var(--duo-butter); border-radius: 999px; background: var(--duo-ink-raised); }
 .snap-tray { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .snap-tray__row { display: flex; justify-content: center; gap: 8px; }

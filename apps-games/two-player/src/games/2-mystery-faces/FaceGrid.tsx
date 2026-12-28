@@ -13,10 +13,12 @@ export interface FaceGridProps {
   tappable: boolean;
   cardW: number;
   cardH: number;
+  /** Six across and five down: the numbers run along the top, the letters down the side. */
+  turned?: boolean;
   onCard(face: number): void;
 }
 
-/** The 5 by 6 table of faces, upright, each card labelled A1 to E6 for its place. */
+/** The table of 30 faces, upright, each card labelled A1 to E6 for its place. */
 export function FaceGrid({
   seat,
   layout,
@@ -25,13 +27,17 @@ export function FaceGrid({
   tappable,
   cardW,
   cardH,
+  turned = false,
   onCard,
 }: FaceGridProps) {
   return (
     <div
       class="mf-grid"
       data-testid={`mf-grid-${seat}`}
-      style={{ gridTemplateColumns: `repeat(5, ${cardW}px)`, gridAutoRows: `${cardH}px` }}
+      style={{
+        gridTemplateColumns: `repeat(${turned ? 6 : 5}, ${cardW}px)`,
+        gridAutoRows: `${cardH}px`,
+      }}
     >
       {layout.map((id, position) => {
         const face = FACES[id];
@@ -49,9 +55,14 @@ export function FaceGrid({
             aria-label={`Card ${positionLabel(position)}${out ? ", ruled out" : ""}${marked === id ? ", chosen" : ""}`}
             aria-pressed={marked === id}
             disabled={!tappable}
+            style={
+              turned
+                ? { gridColumn: Math.floor(position / 5) + 1, gridRow: (position % 5) + 1 }
+                : {}
+            }
             onClick={() => onCard(id)}
           >
-            <FaceArt face={face} index={id} size={Math.max(24, cardH - 4)} />
+            <FaceArt face={face} index={id} size={Math.max(24, Math.min(cardH - 4, cardW - 12))} />
             <span class="mf-card__tag">{positionLabel(position)}</span>
             {out ? <span class="mf-card__cross" aria-hidden="true" /> : null}
           </button>

@@ -131,8 +131,8 @@ describe("Mystery Faces view, vs Friend", () => {
     expect(q("mf-guess-bar-p2")).not.toBeNull();
     await press("mf-guess-yes-p2");
     expect(faceOf("p1")).toBe("over");
-    expect(q("mf-status-p2")?.textContent).toBe("You found their face!");
-    expect(q("mf-status-p1")?.textContent).toBe("They found your face");
+    expect(q("mf-status-p2")?.textContent).toBe("Blue found Red's face!");
+    expect(q("mf-status-p1")?.textContent).toBe("Blue found Red's face!");
     expect(q("mf-reveal-p1-rival")?.getAttribute("data-face")).toBe(String(grid[theirs]));
   });
 

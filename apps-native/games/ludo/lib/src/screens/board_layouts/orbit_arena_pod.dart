@@ -1,8 +1,11 @@
 /// The Orbit Arena seat pod (`.cx-pod` in the codex.html mockup): a midnight
 /// panel with a jewel-coloured spine, a rounded-square avatar, name and
-/// status, the seat's last roll as a mini die, and a footer with tokens home
-/// plus (while active) a gold countdown and a thin timer bar. An unused seat
-/// renders as a dashed "Empty seat" outline in the same place.
+/// status (13 sp), the seat's last roll as a mini die, a "You" chip on the
+/// one local human's pod, the local player's level badge on their avatar, and
+/// a footer with the labelled home count ("1/4") plus (while active) a
+/// seconds chip and a thin timer bar that go gold, amber and red as the turn
+/// runs out. An unused seat renders as a dashed "Empty seat" outline in the
+/// same place.
 library;
 
 import 'package:flutter/material.dart';
@@ -11,7 +14,9 @@ import '../../game/ludo_board_skin.dart';
 import '../../theme/ludo_text_styles.dart';
 import '../../widgets/ludo_avatar_art.dart';
 import '../../widgets/ludo_rolling_die.dart';
+import '../../widgets/ludo_turn_countdown.dart';
 import 'board_layout_chrome.dart';
+import 'pod_parts.dart';
 
 /// Panel, line, ink, muted and gold colours of the Orbit Arena palette.
 const orbitBg = Color(0xFF101D35);
@@ -45,47 +50,31 @@ class OrbitSeatPod extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final seat = skin.baseOf(data.color);
-    final label = _semanticLabel();
     return Semantics(
       container: true,
-      label: label,
+      label: podSemanticLabel(data),
       child: ExcludeSemantics(
         child: SizedBox(
           height: _height,
-          child: data.isEmpty ? _empty(seat) : _filled(seat),
+          child: data.isEmpty
+              ? _empty(seat)
+              : data.countdown(announce: true, child: _filled(seat)),
         ),
       ),
     );
   }
 
-  String _semanticLabel() {
-    if (data.isEmpty) return 'Empty seat';
-    final base = data.isActive
-        ? (data.isLocal ? '${data.name}, your move' : '${data.name}, playing')
-        : data.name;
-    final extras = [
-      if (data.hasCaptured) 'has captured',
-      if (data.tokensHome > 0) '${data.tokensHome} home',
-    ];
-    return extras.isEmpty ? base : '$base, ${extras.join(', ')}';
-  }
-
   String get _statusLine {
     if (data.isActive) {
-      if (data.isBot) return 'THINKING';
-      return data.isLocal ? 'YOUR TURN' : 'PLAYING';
+      if (data.isBot) return 'Thinking';
+      return data.isLocal ? 'Your turn' : 'Playing';
     }
-    return data.isBot ? 'COMPUTER' : data.color.name.toUpperCase();
-  }
-
-  int? get _secondsLeft {
-    if (!data.isActive || data.deadline == null) return null;
-    return (data.remainingFraction * data.turnDuration.inSeconds).ceil();
+    return data.isBot ? 'Computer' : 'Waiting';
   }
 
   Widget _filled(Color seat) {
     final active = data.isActive;
-    final seconds = _secondsLeft;
+    final timed = active && data.deadline != null;
     final pad = compact ? 6.0 : 8.0;
     final avatar = compact ? 28.0 : 30.0;
     return DecoratedBox(
@@ -99,13 +88,22 @@ class OrbitSeatPod extends StatelessWidget {
               )
             : null,
         color: active ? null : orbitPanel,
-        border: Border.all(color: active ? orbitGold : orbitLine),
+        // Active: thick gold frame and a wide glow. Inactive: a thin frame,
+        // in the seat colour on the local player's own pod.
+        border: Border.all(
+          color: active
+              ? orbitGold
+              : data.isYou
+              ? seat.withValues(alpha: 0.9)
+              : orbitLine,
+          width: active ? 2 : 1,
+        ),
         boxShadow: active
             ? [
                 BoxShadow(
-                  color: orbitGold.withValues(alpha: 0.28),
-                  blurRadius: 14,
-                  spreadRadius: 1,
+                  color: orbitGold.withValues(alpha: 0.42),
+                  blurRadius: 16,
+                  spreadRadius: 2,
                 ),
               ]
             : null,
@@ -127,125 +125,144 @@ class OrbitSeatPod extends StatelessWidget {
             ),
             Padding(
               padding: EdgeInsets.fromLTRB(11, pad, 9, pad - 1),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      _Avatar(
-                        data: data,
-                        seat: seat,
-                        size: avatar,
-                        badgeKey: const Key('capture-indicator-badge'),
-                      ),
-                      const SizedBox(width: 7),
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              data.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: LudoTextStyles.bodyStrong.copyWith(
-                                fontSize: 13,
-                                height: 1.1,
-                                color: orbitInk,
-                              ),
-                            ),
-                            Text(
-                              _statusLine,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: LudoTextStyles.caption.copyWith(
-                                fontSize: 9,
-                                height: 1.2,
-                                letterSpacing: 1,
-                                fontWeight: FontWeight.w800,
-                                color: active ? orbitGold : seat,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (data.lastRoll != null) ...[
-                        const SizedBox(width: 6),
-                        _MiniDie(
-                          face: data.lastRoll!,
-                          rollSerial: data.rollSerial,
-                          skin: skin,
-                        ),
-                      ],
-                    ],
-                  ),
-                  const Spacer(),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          '${data.tokensHome}/4 home',
-                          key: const Key('pod-home-count'),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: _footStyle(orbitMuted),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      if (seconds != null)
-                        Row(
-                          key: const Key('orbit-pod-countdown'),
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(
-                              Icons.schedule_rounded,
-                              size: 11,
-                              color: orbitGold,
-                            ),
-                            const SizedBox(width: 2),
-                            Text(
-                              '${seconds}s',
-                              style: _footStyle(orbitGold).copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ],
-                        )
-                      else if (data.lastRoll != null)
-                        Flexible(
-                          child: Text(
-                            'LAST ROLL',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: _footStyle(orbitMuted)
-                                .copyWith(letterSpacing: 0.6),
+              // Shrinks rather than overflows on a short pod or big text.
+              child: LudoScaleDownToFit(
+                alignment: Alignment.center,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        PodAvatarBadge(
+                          level: data.level,
+                          levelSize: 15,
+                          levelRim: orbitPanel,
+                          child: _Avatar(
+                            data: data,
+                            seat: seat,
+                            size: avatar,
+                            badgeKey: const Key('capture-indicator-badge'),
                           ),
                         ),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: 7),
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Flexible(
+                                    child: Text(
+                                      data.name,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: LudoTextStyles.bodyStrong.copyWith(
+                                        fontSize: 13,
+                                        height: 1.1,
+                                        color: orbitInk,
+                                      ),
+                                    ),
+                                  ),
+                                  if (data.showYouChip) ...[
+                                    const SizedBox(width: 4),
+                                    const PodYouChip(fontSize: 9.5),
+                                  ],
+                                ],
+                              ),
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  _statusLine,
+                                  maxLines: 1,
+                                  style: LudoTextStyles.caption.copyWith(
+                                    fontSize: 13,
+                                    height: 1.15,
+                                    fontWeight: FontWeight.w800,
+                                    color: active ? orbitGold : podMutedInk,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (data.lastRoll != null) ...[
+                          const SizedBox(width: 6),
+                          _MiniDie(
+                            face: data.lastRoll!,
+                            rollSerial: data.rollSerial,
+                            skin: skin,
+                          ),
+                        ],
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        PodHomeCount(
+                          count: data.tokensHome,
+                          accent: orbitGold,
+                          fontSize: 11,
+                          mutedInk: orbitMuted,
+                        ),
+                        const SizedBox(width: 4),
+                        if (timed)
+                          const LudoSecondsChip(
+                            key: Key('orbit-pod-countdown'),
+                            fontSize: 10.5,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 1,
+                            ),
+                          )
+                        else if (data.lastRoll != null)
+                          Flexible(
+                            child: Text(
+                              'LAST ROLL',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: _footStyle(orbitMuted)
+                                  .copyWith(letterSpacing: 0.6),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-            if (seconds != null)
+            if (timed)
               Positioned(
                 left: 10,
                 right: 10,
                 bottom: 0,
-                height: 2,
+                height: 3,
                 child: DecoratedBox(
-                  decoration: const BoxDecoration(color: Color(0x15FFFFFF)),
+                  decoration: const BoxDecoration(color: Color(0x1FFFFFFF)),
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: FractionallySizedBox(
-                      key: const Key('orbit-pod-timer'),
-                      widthFactor: data.remainingFraction,
-                      heightFactor: 1,
-                      child: const ColoredBox(color: orbitGold),
+                    child: LudoCountdownBuilder(
+                      builder: (context, snapshot) => FractionallySizedBox(
+                        key: const Key('orbit-pod-timer'),
+                        widthFactor: snapshot.active ? snapshot.fraction : 1,
+                        heightFactor: 1,
+                        child: ColoredBox(color: snapshot.color),
+                      ),
                     ),
                   ),
                 ),
               ),
+            Positioned(
+              right: 8,
+              top: 3,
+              child: PodPop(
+                serial: data.popSerial,
+                kind: data.popKind,
+                reducedMotion: data.reducedMotion,
+              ),
+            ),
           ],
         ),
       ),
@@ -253,7 +270,7 @@ class OrbitSeatPod extends StatelessWidget {
   }
 
   TextStyle _footStyle(Color color) => LudoTextStyles.caption.copyWith(
-    fontSize: 9,
+    fontSize: 10,
     height: 1.1,
     fontWeight: FontWeight.w700,
     color: color,

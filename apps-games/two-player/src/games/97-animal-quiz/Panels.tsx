@@ -1,6 +1,7 @@
-import type { Seat } from "@web-games/two-player-core";
+import type { MatchMode, Seat } from "@web-games/two-player-core";
 import type { Exchange } from "@web-games/two-player-core/games/2-mystery-faces";
 import { QUESTION_LABELS, ROSTER } from "@web-games/two-player-core/games/97-animal-quiz";
+import { otherSeat, sidePossessive } from "../../shell/seats";
 import { AnimalArt, tileColor } from "./AnimalArt";
 import { titleCase } from "./AnimalCard";
 import { type AqLayout, CARDS } from "./layout";
@@ -185,14 +186,13 @@ export function Reveal({
   mine,
   theirs,
   guessLine,
-  bot,
+  mode,
 }: {
   seat: Seat;
   mine: number | null;
   theirs: number | null;
   guessLine: string;
-  /** The bot's copy: it names the animals from the player's side. */
-  bot: boolean;
+  mode: MatchMode;
 }) {
   const card = (label: string, animal: number | null, id: string) => (
     <div
@@ -212,8 +212,8 @@ export function Reveal({
   return (
     <div class="aq-reveal" data-testid={`aq-reveal-${seat}`}>
       <div class="aq-reveal__row">
-        {card(bot ? "Bot's animal" : "Your animal", mine, "mine")}
-        {card(bot ? "Your animal" : "Their animal", theirs, "theirs")}
+        {card(`${sidePossessive(mode, seat)} animal`, mine, "mine")}
+        {card(`${sidePossessive(mode, otherSeat(seat))} animal`, theirs, "theirs")}
       </div>
       <p class="aq-reveal__guess">{guessLine}</p>
     </div>

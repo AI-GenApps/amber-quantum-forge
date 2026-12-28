@@ -1,20 +1,7 @@
 /* Quick Math: off-white numerals on a deep berry stage, coral and blue pills, a teal timer. */
 .qm { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px 16px; background: radial-gradient(ellipse at 50% 35%, rgba(112, 28, 82, 0.55), rgba(40, 12, 44, 0.25) 70%); }
 .qm-race { position: relative; display: flex; justify-content: space-between; gap: 12px; }
-.qm-lane { display: flex; align-items: center; gap: 8px; }
-.qm-lane--rival { flex-direction: row-reverse; opacity: 0.85; }
-.qm-lane__points { min-width: 1.2em; text-align: center; font-family: var(--wg-font-display); font-size: 1.5rem; }
-.qm-lane--mine .qm-lane__points { color: var(--duo-red, #ff6b57); }
-.qm-lane--rival .qm-lane__points { color: var(--duo-blue, #4f9dff); }
-.qm--p2 .qm-lane--mine .qm-lane__points { color: var(--duo-blue, #4f9dff); }
-.qm--p2 .qm-lane--rival .qm-lane__points { color: var(--duo-red, #ff6b57); }
-.qm-pips { display: inline-grid; grid-template-columns: repeat(10, 7px); gap: 2px; }
-.qm-pip { height: 7px; border-radius: 50%; background: rgba(244, 241, 250, 0.18); }
-.qm-pip--on { background: var(--duo-red, #ff6b57); }
-.qm-lane--rival .qm-pip--on { background: var(--duo-blue, #4f9dff); }
-.qm--p2 .qm-lane--mine .qm-pip--on { background: var(--duo-blue, #4f9dff); }
-.qm--p2 .qm-lane--rival .qm-pip--on { background: var(--duo-red, #ff6b57); }
-.qm-plus { position: absolute; top: -2px; font-family: var(--wg-font-display); font-weight: 800; color: var(--duo-butter, #ffd166); animation: qm-float 800ms ease-out forwards; pointer-events: none; }
+.qm-plus { position: absolute; top: 24px; font-family: var(--wg-font-display); font-weight: 800; color: var(--duo-butter, #ffd166); animation: qm-float 800ms ease-out forwards; pointer-events: none; }
 .qm-plus--mine { left: 30px; }
 .qm-plus--rival { right: 30px; }
 .qm-stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
@@ -24,7 +11,7 @@
 .qm-wait { margin: 0; font-family: var(--wg-font-display); font-size: 2rem; font-weight: 700; color: var(--wg-color-text-muted, #a9abcb); }
 .qm-timer { width: 70%; height: 8px; border-radius: 4px; background: rgba(244, 241, 250, 0.14); overflow: hidden; }
 .qm-timer__fill { height: 100%; border-radius: 4px; background: var(--duo-teal, #2ec4b6); }
-.qm-result { min-height: 1.4em; margin: 0; font-family: var(--wg-font-display); font-size: 1rem; color: var(--duo-paper, #f4f1fa); }
+.qm-result { display: flex; justify-content: center; min-height: 30px; }
 .qm-pills { display: flex; gap: 10px; }
 .qm-pill { position: relative; flex: 1; min-width: 100px; min-height: 68px; border: 0; border-radius: 22px; font-family: var(--wg-font-display); font-size: 2rem; font-weight: 800; color: #fff; cursor: pointer; touch-action: manipulation; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.28), 0 10px 18px rgba(0, 0, 0, 0.25); transition: transform 80ms; }
 .qm-pill--p1 { background: var(--duo-red, #ff6b57); }

@@ -114,8 +114,8 @@ void main() {
       'GET wallet': jsonResponse({'coins': 500, 'diamonds': 10}),
       'GET profile': jsonResponse({
         'level': 3,
-        'xp': 240,
-        'xpRequiredForNextLevel': 300,
+        'xp': 640,
+        'xpRequiredForNextLevel': 580,
       }),
     });
 
@@ -124,8 +124,9 @@ void main() {
     expect(state.coins, 500);
     expect(state.diamonds, 10);
     expect(state.level, 3);
-    expect(state.xp, 240);
-    expect(state.xpRequiredForNextLevel, 300);
+    expect(state.xp, 640);
+    expect(state.xpRequiredForNextLevel, 580);
+    expect(state.xpIntoLevel, 240);
     expect(state.hasSynced, isTrue);
     expect(state.isOffline, isFalse);
   });
@@ -137,8 +138,8 @@ void main() {
         'GET wallet': jsonResponse({'coins': 500, 'diamonds': 10}),
         'GET profile': jsonResponse({
           'level': 3,
-          'xp': 240,
-          'xpRequiredForNextLevel': 300,
+          'xp': 640,
+          'xpRequiredForNextLevel': 580,
         }),
       });
       await state.refresh();
@@ -194,16 +195,54 @@ void main() {
     expect(state.xpRequiredForNextLevel, 300);
   });
 
-  test('xpProgress is the clamped fraction toward the next level', () async {
+  Future<LudoWalletState> synced(int level, int xp, int required) async {
     final (state, _) = _harness({
       'GET wallet': jsonResponse({'coins': 0, 'diamonds': 0}),
       'GET profile': jsonResponse({
-        'level': 2,
-        'xp': 150,
-        'xpRequiredForNextLevel': 300,
+        'level': level,
+        'xp': xp,
+        'xpRequiredForNextLevel': required,
       }),
     });
     await state.refresh();
-    expect(state.xpProgress, closeTo(0.5, 0.001));
+    return state;
+  }
+
+  group('xp bar uses XP inside the level, not lifetime XP', () {
+    test('level 2 with 150 lifetime XP is 50 XP into a 300 XP level', () async {
+      final state = await synced(2, 150, 300);
+      expect(state.xpIntoLevel, 50);
+      expect(state.xpProgress, closeTo(50 / 300, 0.0001));
+      expect(state.xpProgressKnown, isTrue);
+    });
+
+    test('just reached level 2 (100 lifetime XP) is empty', () async {
+      final state = await synced(2, 100, 300);
+      expect(state.xpIntoLevel, 0);
+      expect(state.xpProgress, 0);
+    });
+
+    test(
+      'level 4 is not always full: 1020 lifetime XP is 40 into 920',
+      () async {
+        final state = await synced(4, 1020, 920);
+        expect(state.xpIntoLevel, 40);
+        expect(state.xpProgress, closeTo(40 / 920, 0.0001));
+      },
+    );
+
+    test('a fresh wallet reads 0 into level 1', () {
+      final (state, _) = _harness({});
+      expect(state.xpIntoLevel, 0);
+      expect(state.xpProgress, 0);
+    });
+
+    test('shows no invented fraction when the server curve differs', () async {
+      // Server says level 4 spans 1000 XP; our copy of the curve says 920.
+      final state = await synced(4, 1020, 1000);
+      expect(state.xpIntoLevel, isNull);
+      expect(state.xpProgressKnown, isFalse);
+      expect(state.xpProgress, 0);
+    });
   });
 }

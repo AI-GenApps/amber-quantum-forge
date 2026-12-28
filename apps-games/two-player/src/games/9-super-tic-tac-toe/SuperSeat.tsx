@@ -4,7 +4,8 @@ import { core } from "@web-games/two-player-core/games/9-super-tic-tac-toe";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import { sideName } from "../../shell/SeatOverlay";
+import { TurnPrompt } from "../../layout";
+import { seatName, sideSays, turnText } from "../../shell/seats";
 import { Callout } from "./Callout";
 import {
   type CellRef,
@@ -32,11 +33,11 @@ export const statusText = (
 ): string => {
   if (view.winner !== null) {
     if (view.winner === "draw") return "Draw";
-    if (view.winner === seat) return view.line ? "Three boards in a row!" : "You win";
-    return mode === "bot" ? "Bot wins" : "They win";
+    if (view.winner === seat && view.line) return "Three boards in a row!";
+    return sideSays(mode, view.winner, "win", "wins");
   }
   if (phase !== "playing") return "Get ready";
-  if (view.turn !== seat) return "Their turn";
+  if (view.turn !== seat) return turnText(mode, seat, view.turn);
   if (isBot) return "Bot is thinking";
   return view.forced === null
     ? "Your turn, any board"
@@ -109,7 +110,6 @@ export function SuperSeat(props: SeatProps<SuperView, SuperAction>) {
     if (owned.current > ownedBefore) feel.emit("score", { seat: "p1", x: at.x, y: at.y });
   }, [seat, view, layout, feel]);
 
-  const name = sideName(mode, seat);
   const keys = enabled ? [...legal] : [];
   return (
     <div
@@ -122,15 +122,15 @@ export function SuperSeat(props: SeatProps<SuperView, SuperAction>) {
       data-enabled={enabled ? "true" : "false"}
       data-forced={view.forced === null ? "free" : String(view.forced)}
     >
-      <p
+      <TurnPrompt
         class="sttt__status"
         data-testid={`sttt-status-${seat}`}
-        style={{ top: `${layout.statusTop}px`, height: "26px" }}
+        style={{ top: `${layout.statusTop}px` }}
       >
         <span class="sttt__chip" aria-hidden="true" />
-        <span class="sttt__name">{name}</span>
+        {mode === "friend" ? <span class="sttt__name">{seatName(seat)}</span> : null}
         <span class="sttt__say">{statusText(seat, view, phase, isBot, mode)}</span>
-      </p>
+      </TurnPrompt>
       <SuperBoard layout={layout} view={view} seat={seat} aim={aim} testId={`sttt-board-${seat}`} />
       {aim?.at ? (
         <Callout

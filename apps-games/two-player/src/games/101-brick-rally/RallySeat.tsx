@@ -4,19 +4,14 @@ import {
   PADDLE_Y,
   type RallyAction,
   type RallyView,
+  WIDTH,
 } from "@web-games/two-player-core/games/101-brick-rally";
 import { useEffect, useMemo, useRef } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
-import {
-  type CourtFrame,
-  frameFor,
-  nearestToEnd,
-  pipsOf,
-  SEAT_COLOUR,
-  toCourtX,
-  toPixel,
-} from "./field";
+import { GameHint, GameScore } from "../../layout";
+import { sideName, sidePossessive } from "../../shell/seats";
+import { type CourtFrame, frameFor, nearestToEnd, SEAT_COLOUR, toCourtX, toPixel } from "./field";
 import { Ball, BrickShape, Court, Paddle } from "./RallyArt";
 import "./rally.css";
 
@@ -80,7 +75,7 @@ const useRallyFeel = (
 
 /** One seat of Brick Rally: the whole court upright, this seat's paddle along the bottom. */
 export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
-  const { seat, view, phase, isBot, submit, size, feel, reducedMotion } = props;
+  const { seat, view, phase, mode, isBot, submit, size, feel, reducedMotion } = props;
   const rival = seat === "p1" ? "p2" : "p1";
   const frame = useMemo(() => frameFor(size), [size]);
   const latest = useRef(frame);
@@ -117,6 +112,9 @@ export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
       data-points-own={view.points.own}
       data-points-rival={view.points.rival}
       data-reduced={reducedMotion ? "true" : "false"}
+      style={{
+        "--duo-side": `${Math.max(62, Math.floor((size.width - WIDTH * frame.scale) / 2))}px`,
+      }}
     >
       <svg
         class="rally__court"
@@ -125,7 +123,7 @@ export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
         viewBox={frame.viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={`Court seen by ${seat === "p1" ? "Red" : "Blue"}: you ${view.points.own}, rival ${view.points.rival}, first to ${view.target}`}
+        aria-label={`Court seen by ${seat === "p1" ? "Red" : "Blue"}: ${sideName(mode, seat)} ${view.points.own}, ${sideName(mode, rival)} ${view.points.rival}, first to ${view.target}`}
       >
         <rect
           class="rally__outside"
@@ -163,23 +161,26 @@ export function RallySeat(props: SeatProps<RallyView, RallyAction>) {
           <Ball key={index} ball={ball} trail={motion} testId={`rally-ball-${index}-${seat}`} />
         ))}
       </svg>
-      <div class="rally__hud" aria-hidden="true">
-        <span class="rally__score rally__score--mine" data-testid={`rally-score-mine-${seat}`}>
-          <b>{view.points.own}</b>
-          {pipsOf(view.points.own, view.target).map((full, i) => (
-            <i key={i} class={full ? "rally__pip rally__pip--full" : "rally__pip"} />
-          ))}
-        </span>
-        <span class="rally__score" data-testid={`rally-score-rival-${seat}`}>
-          {pipsOf(view.points.rival, view.target).map((full, i) => (
-            <i key={i} class={full ? "rally__pip rally__pip--rival" : "rally__pip"} />
-          ))}
-          <b>{view.points.rival}</b>
-        </span>
-      </div>
-      <p class="rally__label" data-testid={`rally-label-${seat}`}>
+      <GameScore
+        label={`${sidePossessive(mode, seat)} points`}
+        value={view.points.own}
+        of={view.target}
+        class="duo-hud--side"
+        data-testid={`rally-score-mine-${seat}`}
+        style={{ borderBottom: `3px solid ${SEAT_COLOUR[seat]}` }}
+      />
+      <GameScore
+        corner="right"
+        class="duo-hud--side"
+        label={`${sidePossessive(mode, rival)} points`}
+        value={view.points.rival}
+        of={view.target}
+        data-testid={`rally-score-rival-${seat}`}
+        style={{ borderBottom: `3px solid ${SEAT_COLOUR[rival]}` }}
+      />
+      <GameHint class="duo-hud--side duo-hud--right" data-testid={`rally-label-${seat}`}>
         {label}
-      </p>
+      </GameHint>
     </div>
   );
 }

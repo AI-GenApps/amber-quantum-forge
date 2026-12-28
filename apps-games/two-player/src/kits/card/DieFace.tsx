@@ -76,6 +76,19 @@ export function DieFace({ value, held = false, size }: DieFaceProps) {
           fill={PALETTE.ink}
         />
       ))}
+      {value === 0 ? (
+        <text
+          x={50}
+          y={52}
+          text-anchor="middle"
+          dominant-baseline="central"
+          font-size={58}
+          font-weight={800}
+          fill={PALETTE.ink}
+        >
+          ?
+        </text>
+      ) : null}
     </svg>
   );
 }

@@ -2,6 +2,8 @@ import type { DiceAction, DiceView } from "@web-games/two-player-core/games/10-d
 import { otherSeat } from "@web-games/two-player-core/match";
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
+import { TurnPrompt } from "../../layout";
+import { turnText } from "../../shell/seats";
 import { DiceRow } from "./DiceRow";
 import { SheetBlock } from "./SheetBlock";
 import type { SheetSpec } from "./spec";
@@ -13,23 +15,35 @@ const TUMBLE_STEPS = 8;
 const TUMBLE_MS = 75;
 const DIE_MAX = 48;
 const ROLLS = 3;
+const SHORT_HEIGHT = 340;
 
 export interface SeatLayout {
   die: number;
   row: number;
+  short: boolean;
 }
 
 /** Row and die sizes for a seat region: the sheet gets what the dice and the button leave. */
 const seatLayout = (width: number, height: number, rows: number): SeatLayout => {
+  // A short half puts the dice and the button side by side.
+  if (height < SHORT_HEIGHT) {
+    const spare = height - 30 - 22 - 46 - 16;
+    return { die: 34, row: Math.max(23, Math.min(36, Math.floor(spare / rows))), short: true };
+  }
   const die = Math.max(40, Math.min(DIE_MAX, Math.floor((width - 16 - 4 * 8) / 5)));
-  const spare = height - 24 - 18 - (die + 8) - 52 - 24;
-  return { die, row: Math.max(26, Math.min(36, Math.floor(spare / rows))) };
+  const spare = height - 30 - 18 - (die + 8) - 52 - 24;
+  return { die, row: Math.max(26, Math.min(36, Math.floor(spare / rows))), short: false };
 };
 
 /** The line above the sheet. */
-const statusText = (view: DiceView, seat: DiceView["you"], isBot: boolean): string => {
+const statusText = (
+  view: DiceView,
+  seat: DiceView["you"],
+  isBot: boolean,
+  mode: SeatProps["mode"],
+): string => {
   if (view.turn === null) return "Sheets full";
-  if (view.turn !== seat) return isBot ? "Your turn" : "Their turn";
+  if (view.turn !== seat) return turnText(mode, seat, view.turn);
   if (isBot) return "Bot is playing";
   if (!view.rolled) return "Your turn: roll";
   return view.rollsLeft > 0 ? "Hold, roll or write" : "Write a row";
@@ -58,10 +72,11 @@ export function createDiceSheetSeat(spec: SheetSpec) {
     size,
     feel,
     reducedMotion,
+    mode,
   }: SeatProps<DiceView, DiceAction>) {
     const rival = otherSeat(seat);
     const press = useFinger();
-    const { die, row } = seatLayout(size.width, size.height, rowCount);
+    const { die, row, short } = seatLayout(size.width, size.height, rowCount);
     const live = phase === "playing" && view.turn === seat && !isBot;
     const [tumble, setTumble] = useState(0);
     const [chosen, setChosen] = useState<number | null>(null);
@@ -130,16 +145,20 @@ export function createDiceSheetSeat(spec: SheetSpec) {
     const used = ROLLS - view.rollsLeft;
     return (
       <div
-        class={`ds ds--${seat} ds--${spec.theme}${view.turn === seat ? "" : " ds--wait"}${reducedMotion ? " ds--still" : ""}`}
+        class={`ds ds--${seat} ds--${spec.theme}${view.turn === seat ? "" : " ds--wait"}${reducedMotion ? " ds--still" : ""}${short ? " ds--short" : ""}`}
         data-testid={`ds-${seat}`}
         data-turn={view.turn === seat ? "yours" : "theirs"}
         data-rolls-left={view.rollsLeft}
       >
         <header class="ds-top">
-          <p class="ds-status" data-testid={`ds-status-${seat}`}>
-            {statusText(view, seat, isBot)}
-          </p>
-          <p class="ds-totals" data-testid={`ds-totals-${seat}`}>
+          <TurnPrompt class="duo-hud--inline ds-status" data-testid={`ds-status-${seat}`}>
+            {statusText(view, seat, isBot, mode)}
+          </TurnPrompt>
+          <p
+            class="ds-totals duo-hud duo-hud--score duo-hud--inline"
+            data-testid={`ds-totals-${seat}`}
+          >
+            <span class="duo-hud__label">Total</span>
             <span class="ds-totals__own" data-testid={`ds-total-${seat}`}>
               {view.totals[seat]}
             </span>
@@ -166,31 +185,33 @@ export function createDiceSheetSeat(spec: SheetSpec) {
             />
           ))}
         </div>
-        <DiceRow
-          seat={seat}
-          dice={view.dice}
-          held={view.held}
-          canHold={canHold}
-          tumble={tumble}
-          size={die}
-          press={press}
-          onHold={hold}
-        />
-        <button
-          type="button"
-          class={`ds-roll${picked !== null ? " ds-roll--score" : ""}`}
-          disabled={!actionOn}
-          data-testid={`ds-roll-${seat}`}
-          data-mode={picked !== null ? "score" : "roll"}
-          {...press(action)}
-        >
-          <span class="ds-roll__label">{buttonText(view, picked, seat)}</span>
-          <span class="ds-roll__pips" aria-hidden="true">
-            {Array.from({ length: ROLLS }, (_, i) => (
-              <span key={i} class="ds-pip" data-on={i < used ? "true" : "false"} />
-            ))}
-          </span>
-        </button>
+        <div class="ds-foot">
+          <DiceRow
+            seat={seat}
+            dice={view.dice}
+            held={view.held}
+            canHold={canHold}
+            tumble={tumble}
+            size={die}
+            press={press}
+            onHold={hold}
+          />
+          <button
+            type="button"
+            class={`ds-roll${picked !== null ? " ds-roll--score" : ""}`}
+            disabled={!actionOn}
+            data-testid={`ds-roll-${seat}`}
+            data-mode={picked !== null ? "score" : "roll"}
+            {...press(action)}
+          >
+            <span class="ds-roll__label">{buttonText(view, picked, seat)}</span>
+            <span class="ds-roll__pips" aria-hidden="true">
+              {Array.from({ length: ROLLS }, (_, i) => (
+                <span key={i} class="ds-pip" data-on={i < used ? "true" : "false"} />
+              ))}
+            </span>
+          </button>
+        </div>
       </div>
     );
   };

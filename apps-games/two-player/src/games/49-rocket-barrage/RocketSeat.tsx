@@ -9,6 +9,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { SeatProps } from "../../catalog";
 import { useSeatSink } from "../../input";
+import { opponentName } from "../../shell/seats";
 import { Burst, CoinArt, ReloadRing, RocketArt, SkyArt, WheelArt } from "./art";
 import {
   aimOnScreen,
@@ -153,7 +154,7 @@ export function RocketSeat(props: SeatProps<BarrageView, FireAction>) {
         height={size.height}
         viewBox={`0 0 ${size.width} ${size.height}`}
         role="img"
-        aria-label={`You ${view.hits[seat]} hits, rival ${view.hits[rival]}, first to ${view.target}`}
+        aria-label={`${view.hits[seat]} hits, ${opponentName(mode, seat)} ${view.hits[rival]}, first to ${view.target}`}
       >
         <SkyArt layout={layout} />
         {live ? (
@@ -250,16 +251,25 @@ export function RocketSeat(props: SeatProps<BarrageView, FireAction>) {
       </svg>
       <div class="rb-side">
         <div>
-          <p class="rb-rival" data-testid={`rocket-rival-${seat}`}>
-            {view.hits[rival]}
+          <p class="duo-hud duo-hud--score duo-hud--inline">
+            <span class="duo-hud__label">{opponentName(mode, seat)}</span>
+            <strong class="duo-hud__value" data-testid={`rocket-rival-${seat}`}>
+              {view.hits[rival]}
+            </strong>
           </p>
           <p class="rb-goal">First to {view.target}</p>
         </div>
         <div>
-          <p class={dull ? "rb-hits rb-hits--dull" : "rb-hits"} data-testid={`rocket-hits-${seat}`}>
-            {view.hits[seat]}
+          <p class="duo-hud duo-hud--score duo-hud--inline">
+            <span class="duo-hud__label">Hits</span>
+            <strong
+              class={dull ? "duo-hud__value rb-hits rb-hits--dull" : "duo-hud__value rb-hits"}
+              data-testid={`rocket-hits-${seat}`}
+            >
+              {view.hits[seat]}
+            </strong>
           </p>
-          <p class="rb-label" data-testid={`rocket-label-${seat}`}>
+          <p class="duo-hud duo-hud--hint duo-hud--inline" data-testid={`rocket-label-${seat}`}>
             {label(props)}
           </p>
         </div>

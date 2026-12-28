@@ -1,4 +1,6 @@
+import type { MatchMode } from "@web-games/two-player-core";
 import { type BowlView, FRAMES } from "@web-games/two-player-core/games/79-ten-pin-bowling";
+import { opponentName, sideSays } from "../../shell/seats";
 
 /** Which frame and roll the lane is on, or the roll-off. */
 export const frameLabel = (view: BowlView): string =>
@@ -21,19 +23,26 @@ export const statusText = (
   playing: boolean,
   isBot: boolean,
   hint: boolean,
+  mode: MatchMode = "friend",
 ): string => {
+  // The bot half calls the person "Player" so the sentences still read.
+  const them = isBot ? "Player" : opponentName(mode, view.you);
   if (view.winner !== null) {
     if (view.winner === "draw") return "A draw";
-    return view.winner === view.you ? "You win" : "Rival wins";
+    return view.winner === view.you
+      ? sideSays(mode, view.you, "win", "wins")
+      : `${opponentName(mode, view.you)} wins`;
   }
   if (!playing) return "Get ready";
-  if (view.stage === "roll") return view.turnSeat === view.you ? "Rolling" : "Rival is rolling";
+  if (view.stage === "roll") return view.turnSeat === view.you ? "Rolling" : `${them} is rolling`;
   if (view.stage === "beat" && view.last) {
-    return view.last.seat === view.you ? resultText(view.last) : `Rival: ${resultText(view.last)}`;
+    return view.last.seat === view.you
+      ? resultText(view.last)
+      : `${them}: ${resultText(view.last)}`;
   }
   if (view.yourTurn) {
     if (isBot) return "Bot is aiming";
     return hint ? "Swipe up, a bit faster" : "Press, then swipe up";
   }
-  return isBot ? "Wait for the player" : "Rival is aiming";
+  return isBot ? "Wait for the player" : `${them} is aiming`;
 };

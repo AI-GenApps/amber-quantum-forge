@@ -1,4 +1,4 @@
-import type { Size } from "@web-games/two-player-core";
+import type { Seat as BeatSide, MatchMode, Size } from "@web-games/two-player-core";
 import {
   type BeatView,
   type Flash,
@@ -6,6 +6,7 @@ import {
   type Lane,
   SCROLL_TICKS,
 } from "@web-games/two-player-core/games/109-beat-match";
+import { opponentName, sideSays } from "../../shell/seats";
 
 /** Height of the band at the top of the seat that holds the score and the song bar. */
 const HUD_HEIGHT = 46;
@@ -111,10 +112,18 @@ export const songProgress = (view: BeatView): number =>
   view.endTick <= 0 ? 0 : Math.max(0, Math.min(1, view.tick / view.endTick));
 
 /** Words under the points: what this seat is doing right now. */
-export const beatLabel = (view: BeatView, countdown: boolean, isBot: boolean): string => {
+export const beatLabel = (
+  view: BeatView,
+  countdown: boolean,
+  isBot: boolean,
+  mode: MatchMode,
+  seat: BeatSide,
+): string => {
   if (view.result !== null) {
     if (view.result === "draw") return "Dead heat";
-    return view.result === view.you ? "You have the beat" : "Rival has the beat";
+    return view.result === view.you
+      ? sideSays(mode, seat, "have the beat", "has the beat")
+      : `${opponentName(mode, seat)} has the beat`;
   }
   if (isBot) return "Bot plays here";
   if (countdown || view.tick < 60) return "Tap the pads on the beat";

@@ -1,4 +1,4 @@
-# Epic 30 — Two-player pack (Duo Arcade, working title)
+# Epic 30 — Two-player pack (Thumbfoolery)
 
 Status: in progress (base milestones M1, M2 and M3 built; batches B01, B02, B03, B04, B05, B06, B07, B08, B09 and B10 done; no batch is open)
 
@@ -30,6 +30,7 @@ Build 103 original two-player games in one portrait, offline web app with same-d
 | B09 | Arena physics, medium | 11 | done (evidence in `.agents/resources/2026-12-14/two-player-pack/b09/`) |
 | B10 | Hard physics | 11 | done (evidence in `.agents/resources/2026-12-14/two-player-pack/b10/`) |
 | B11 | Midnight Hold’em | 1 | built, device QA pending |
+| B12 | Immersive play | All | built, device QA pending |
 
 Per-game status lives in [`.agents/games/two-player-pack/status.md`](../../../.agents/games/two-player-pack/status.md).
 

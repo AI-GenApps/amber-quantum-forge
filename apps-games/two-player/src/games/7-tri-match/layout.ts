@@ -1,7 +1,7 @@
 import { FACE_H, FACE_W } from "./shapes";
 
 const GAP = 6;
-export const STATUS_H = 24;
+export const STATUS_H = 30;
 export const CLAIM_H = 56;
 const SIDE_PAD = 10;
 /** Gaps between head, table and button, the table's own padding, and a little air. */

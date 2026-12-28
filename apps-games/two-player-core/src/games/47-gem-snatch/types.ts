@@ -16,6 +16,11 @@ export interface GemState {
   readonly flickers: readonly number[];
   /** Seats that pressed before the cue since the last step. Settled in the next `step`. */
   readonly early: PerSeat<boolean>;
+  /**
+   * Seats that grabbed after the lid opened since the last step. Settled in the next `step`, so two
+   * grabs on the same step are a tie broken by a seeded coin, not by which input was read first.
+   */
+  readonly grabbed: PerSeat<boolean>;
   /** How many waits were armed so far this round (1 at the start, one more per void). */
   readonly arms: number;
   /** How the last wait ended: a grab, a false start, or a void that re-armed. */

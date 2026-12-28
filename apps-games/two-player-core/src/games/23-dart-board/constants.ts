@@ -28,11 +28,10 @@ export const SUDDEN_ATTEMPTS = 3;
 export const MAX_THROWS = MAX_ROUNDS * 2 * DARTS_PER_TURN + SUDDEN_ATTEMPTS * 2;
 
 /**
- * Sight units per unit of finger movement. The shell draws the crosshair `SIGHT_FLOAT` points above
- * the finger so the hand does not hide it; that is a view offset, the core works in sight units.
+ * Sight units per unit of finger movement. The aim is a relative drag from wherever the press began,
+ * so the view draws the crosshair at the sight itself, not under the finger.
  */
 export const SIGHT_GAIN = 0.6;
-export const SIGHT_FLOAT = 18;
 export const SIGHT_MAX = 50;
 /** A drag shorter than this (finger units) is a cancelled throw. */
 export const MIN_DRAG = 6;
