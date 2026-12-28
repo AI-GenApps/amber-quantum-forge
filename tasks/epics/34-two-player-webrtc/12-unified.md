@@ -16,7 +16,7 @@ Phase 12 extends Epic 34 after its party pilot. It does not renumber the separat
 
 Release B (12.12–13) qualifies Snakes and Ladders for 2–5 people. One QR admits multiple guests with capacity, expiry, waiting seats, suggestions and host removal. Keep unqualified modes hidden.
 
-Release C belongs to a separate private-games epic with trusted server authority and private projections before Poker. Release D expands the catalog adapter by adapter after privacy and device checks.
+[Release C](../39-private-games/STATUS.md) adds six private games with server authority. [Release D](../40-catalog-expansion/STATUS.md) adds eight public turn games. See the [hosted checks](13-navigation.md#hosted-checks) for current deployment evidence.
 
 ## Release A behavior and verification
 

@@ -58,7 +58,7 @@ Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Game
 
 | Index | Plan | Evidence and rollout state |
 | --- | --- | --- |
-| [ ] 34 | [Two phones with Cloudflare and WebRTC](epics/34-two-player-webrtc/STATUS.md) · [remaining plan](epics/34-two-player-webrtc/remaining-plan.md) | Worker, WebRTC, protocol and local pilot evidence exist. Remaining work is proposed; physical qualification and production rollout are not complete. |
+| [ ] 34 | [Two phones with Cloudflare and WebRTC](epics/34-two-player-webrtc/STATUS.md) · [remaining plan](epics/34-two-player-webrtc/remaining-plan.md) | Live on staging and production. Physical device qualification remains open. See [Phase 13](epics/34-two-player-webrtc/13-navigation.md). |
 | 35 | [Shared multiplayer capabilities](epics/35-shared-multiplayer/STATUS.md) | Contracts and handoffs only; proposed, with no credential issuer or multiplayer backend in this epic. |
 | 36 | [QR friend invites for Chess and Ludo](epics/36-qr-friend-invites/STATUS.md) | Proposed. Epic 33 APIs own rooms and claims; relay and device rollout evidence stay separate. |
 | 37 | [Private asynchronous competitive challenges](epics/37-competitive-challenges/STATUS.md) | Proposed. Arcade replay primitives exist; replay-versioned challenge and live verification work is not implemented. |
