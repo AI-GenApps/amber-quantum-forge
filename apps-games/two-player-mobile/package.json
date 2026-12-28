@@ -8,7 +8,7 @@
     "build": "vite build --mode offline",
     "build:staging": "vite build --mode staging",
     "build:production": "vite build --mode production",
-    "test": "vitest run"
+    "test": "vitest run --environment happy-dom"
   },
   "dependencies": {
     "@capacitor/android": "8.5.3",

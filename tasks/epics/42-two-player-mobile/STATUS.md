@@ -2,6 +2,8 @@
 
 Plan approved for tracking. Implementation in progress. Native proof and owner approval remain separate. Ship one offline-capable Capacitor app for iOS and Android alongside the existing web game. Store submission and public release require separate approval.
 
+[Build and sign on a Mac](mac-release.md) · [Android, testing, disclosures and release gates](beta.md)
+
 ## Milestones
 
 | Task | Depends on | Status |
