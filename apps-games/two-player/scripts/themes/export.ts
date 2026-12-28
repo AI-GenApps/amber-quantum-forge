@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { themes } from "../../../two-player-shared/src/themes/registry";
 import { grid } from "./grid";
+import { strategy } from "./strategy";
 import { studio } from "./studio";
 import { table } from "./table";
 
@@ -40,6 +41,11 @@ for (const theme of themes) {
   ] as const)
     draw(name, art, g.piece(kit.a, kind), g.piece(kit.b, kind));
   const { dice, chase, snake, chess, slap, pawn, badge, token } = table(kit);
+  const s = strategy(kit, g, pawn);
+  draw("6-wall-dash", s.wall, pawn(kit.a), pawn(kit.b));
+  draw("45-checkers", s.checkers, g.piece(kit.a, "coin"), g.piece(kit.b, "coin"));
+  draw("64-dot-bloom", s.bloom, s.petal(kit.a), s.petal(kit.b));
+  draw("96-fleet-hunt", s.fleet, s.prow(kit.a), s.prow(kit.b));
   draw("67-snakes-ladders", snake, token(kit.a), token(kit.b));
   draw("1-card-chase", chase, pawn(kit.a), pawn(kit.b));
   draw("34-palm-slap", slap, badge(kit.a), badge(kit.b));

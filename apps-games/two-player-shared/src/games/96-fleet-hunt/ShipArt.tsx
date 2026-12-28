@@ -1,5 +1,6 @@
 import type { Seat } from "@web-games/two-player-core";
 import type { Ship } from "@web-games/two-player-core/games/96-fleet-hunt";
+import { sprite } from "../../themes/sprites";
 
 type HullState = "afloat" | "sunk" | "ghost" | "bad";
 
@@ -30,6 +31,7 @@ const hullPath = (length: number, t: number): string => {
  */
 export function ShipArt({ ship, left, top, cell, owner, state = "afloat", testId }: ShipArtProps) {
   const t = cell;
+  const href = state === "afloat" ? sprite("96-fleet-hunt", owner) : undefined;
   const l = ship.length * t;
   const x = left + ship.col * cell;
   const y = top + ship.row * cell;
@@ -65,6 +67,7 @@ export function ShipArt({ ship, left, top, cell, owner, state = "afloat", testId
           rx={t * 0.06}
         />
       ))}
+      {href && <image href={href} x={l - t * 0.9} y={t * 0.1} width={t * 0.8} height={t * 0.8} />}
       <path class="fh-ship__keel" d={`M${t * 0.18} ${t * 0.84} L${l - t * 0.55} ${t * 0.84}`} />
     </g>
   );

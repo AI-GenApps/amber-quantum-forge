@@ -1,3 +1,5 @@
+import { sprite } from "../../themes/sprites";
+
 /** Angles of the petals for 1 to 4 dots, in degrees clockwise from the top. */
 const ANGLES: readonly (readonly number[])[] = [
   [],
@@ -15,6 +17,8 @@ export interface RosetteProps {
 
 /** Red petals are round, Blue petals are pointed, so the owner shows in shape as well as colour. */
 function Petal({ seat, r }: { seat: "p1" | "p2"; r: number }) {
+  const href = sprite("64-dot-bloom", seat);
+  if (href) return <image href={href} x={-r * 0.5} y={-r * 1.02} width={r} height={r} />;
   return seat === "p1" ? (
     <ellipse class="bd-petal bd-petal--p1" cx={0} cy={-r * 0.52} rx={r * 0.27} ry={r * 0.4} />
   ) : (

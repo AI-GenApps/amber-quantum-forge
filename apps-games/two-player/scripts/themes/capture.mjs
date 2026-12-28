@@ -124,6 +124,11 @@ async function capture(theme) {
         await shot(slug + "-" + width);
       }
       await page.setViewportSize({ width: 360, height: 740 });
+      if (slug === "fleet-hunt") {
+        await page.getByTestId("fh-ready-p1").click();
+        await page.getByTestId("fh-cover-p1").waitFor();
+        assert.equal(await page.getByTestId("fh-p1").locator(".fh-ship").count(), 0);
+      }
       if (slug === "tic-tac-toe") {
         for (const move of ["p1-1-0", "p2-1-1", "p1-2-0"])
           await page.getByTestId("board-" + move.replace("-", "-tap-")).click();

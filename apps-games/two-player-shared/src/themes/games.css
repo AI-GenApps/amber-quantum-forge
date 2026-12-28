@@ -46,3 +46,30 @@
 [data-duo-theme=rush] :is(.sttt-rule,.dab-track) {stroke:var(--tile)}
 [data-duo-theme=rush] .dab-dot {fill:var(--tile)}
 [data-duo-theme] .mancala-grain {fill:var(--tile);stroke:var(--shade);rx:var(--round)}
+[data-duo-theme] :is(.wd-plate,.ck-frame,.bd-frame) {fill:var(--trim);stroke:var(--shade);rx:var(--round)}
+[data-duo-theme] .wd-cell {fill:var(--tile);stroke:var(--shade);rx:calc(var(--round) / 3)}
+[data-duo-theme] .wd-step__ring {stroke:var(--trim);fill:var(--shade);fill-opacity:.6}
+[data-duo-theme] .wd-wall--p1 .wd-wall__body {fill:var(--duo-red);stroke:var(--tile)}
+[data-duo-theme] .wd-wall--p2 .wd-wall__body {fill:var(--duo-blue);stroke:var(--tile)}
+[data-duo-theme] .ck-dark {fill:var(--trim)}
+[data-duo-theme] .ck-light {fill:var(--tile)}
+[data-duo-theme] .ck-eligible {fill:none;stroke:none;pointer-events:none}
+[data-duo-theme] .ck-can .ck-eligible {stroke:var(--tile);stroke-width:2}
+[data-duo-theme] .ck-crown {fill:var(--tile);stroke:none}
+[data-duo-theme] .ck-select {stroke:var(--shade)}
+[data-duo-theme] .bd-tile rect {fill:var(--wg-color-surface);stroke:var(--wg-color-border);rx:calc(var(--round) / 2)}
+[data-duo-theme] .bd-tile--p1 rect {fill:color-mix(in srgb,var(--duo-red) 20%,var(--wg-color-surface))}
+[data-duo-theme] .bd-tile--p2 rect {fill:color-mix(in srgb,var(--duo-blue) 20%,var(--wg-color-surface))}
+[data-duo-theme] .bd-tile--mine rect {stroke:var(--duo-butter)}
+[data-duo-theme] .bd-heart {stroke:var(--trim);fill:var(--tile);stroke-width:1}
+[data-duo-theme] .fh-sea__water {fill:var(--trim);stroke:var(--shade)}
+[data-duo-theme] .fh-sea__waves {stroke:var(--shade)}
+[data-duo-theme] .fh-sea__lines path {stroke:var(--tile);stroke-opacity:.42}
+[data-duo-theme] .fh-ship--afloat .fh-ship__hull {fill:var(--tile);stroke:var(--shade)}
+[data-duo-theme] .fh-ship--afloat .fh-ship__cabin {fill:var(--trim);stroke:none}
+[data-duo-theme=byte] .fh-ship__cabin {rx:0}
+[data-duo-theme] :is(.fh-cover,.fh-bot) {background:repeating-linear-gradient(135deg,var(--wg-color-surface) 0 14px,color-mix(in srgb,var(--wg-color-surface) 92%,var(--duo-paper)) 14px 28px);border-radius:var(--round)}
+[data-duo-theme] .fh-mark__ring {stroke:var(--tile)}
+[data-duo-theme] .fh-mark__burst {stroke:var(--tile)}
+[data-duo-theme] .wd-goal__stripe {fill:var(--tile);fill-opacity:.6}
+[data-duo-theme] .bd-tile--mine rect {stroke-width:3.5}

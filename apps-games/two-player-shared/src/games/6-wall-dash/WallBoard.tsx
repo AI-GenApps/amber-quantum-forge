@@ -4,6 +4,7 @@ import type {
   WallDashView,
   WallPlacement,
 } from "@web-games/two-player-core/games/6-wall-dash";
+import { sprite } from "../../themes/sprites";
 import {
   type Anchor,
   type Box,
@@ -77,6 +78,17 @@ function WallBar({
 /** A chunky round peg with a flat top, drawn from the seat's colour. */
 function Pawn({ box, owner, testId }: { box: Box; owner: Seat; testId: string }) {
   const c = box.w;
+  const href = sprite("6-wall-dash", owner);
+  if (href)
+    return (
+      <g
+        class={`wd-pawn wd-pawn--${owner}`}
+        data-testid={testId}
+        style={{ transform: `translate(${box.x}px, ${box.y}px)` }}
+      >
+        <image href={href} width={c} height={c} />
+      </g>
+    );
   return (
     <g
       class={`wd-pawn wd-pawn--${owner}`}

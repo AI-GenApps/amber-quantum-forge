@@ -1,7 +1,6 @@
 2-mystery-faces
 3-snow-fight
 4-shape-snap
-6-wall-dash
 7-tri-match
 8-putt-shot
 11-cup-toss
@@ -29,7 +28,6 @@
 42-sushi-snatch
 43-mole-pop
 44-bamboo-slice
-45-checkers
 46-crab-volley
 47-gem-snatch
 48-cop-and-robber
@@ -46,7 +44,6 @@
 61-block-hop
 62-rag-kick
 63-cracking-ice
-64-dot-bloom
 65-cab-dash
 66-flip-wrestle
 68-sling-puck
@@ -70,7 +67,6 @@
 91-road-dodge
 92-shut-the-box
 93-stampede
-96-fleet-hunt
 97-animal-quiz
 98-car-clash
 99-wobble-stack

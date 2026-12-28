@@ -3,6 +3,18 @@ export async function playGrid(page, slug) {
     await target.waitFor({ state: "attached" });
     await target.evaluate((button) => button.click());
   };
+  if (slug === "dot-bloom") {
+    for (const seat of ["p1", "p2"])
+      await click(page.locator(`[data-testid^="bd-btn-${seat}-"]`).first());
+    await page.locator(".bd-board image").first().waitFor();
+  }
+  if (slug === "fleet-hunt") {
+    await page.getByTestId("fh-cover-p2").waitFor();
+    await click(page.getByTestId("fh-random-p1"));
+    await page.locator(".fh-sea .fh-ship image").first().waitFor();
+    if (await page.getByTestId("fh-p2").locator(".fh-ship").count())
+      throw Error("Concealed seat contains a ship");
+  }
   if (slug === "super-tic-tac-toe") {
     for (const move of ["p1-4-0", "p2-0-4", "p1-4-4", "p2-4-8"])
       await click(page.getByTestId("sttt-cell-" + move));
