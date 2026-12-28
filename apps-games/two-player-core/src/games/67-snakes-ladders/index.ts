@@ -34,3 +34,4 @@ const snakesLaddersCore: GameCore<SnakesState, SnakesAction, SnakesView> = {
 };
 
 export const core = snakesLaddersCore;
+export * from "./party";

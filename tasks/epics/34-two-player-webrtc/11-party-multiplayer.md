@@ -158,3 +158,7 @@ The separate party export bounds frames, seats and the public board. Protocol te
 The local Worker has its own Party binding and migration. Staging and production lack the binding and reject v2. Approval promotes a guest-generated random request key to a seat credential. The Worker stores its digest and admits only one live socket per member. No separate signaling tickets are issued. The pending socket can only wait for approval. Approval expires after 30 seconds.
 
 Nine Worker tests passed, including six pending guests racing for four seats, active credential replay, removal, invite lock and version skew. The first run exposed a timestamp bound that rejected millisecond deadlines. The schema now distinguishes deadlines from sequence counters. Hibernation and extended capacity drills remain open.
+
+### 11.4 — Board rules
+
+39 Snakes and Ladders tests passed including seeded 2–5 player matches, duplicate and out-of-turn rejection, finish, rematch rotation and non-contiguous seats. One race decides the party winner. Ties, elimination and bonus turns do not apply to this adapter.
