@@ -10,6 +10,13 @@ on:
     paths:
       - 'apps-native/flutter-app/**'
       - 'plugins/flutter/**'
+
+concurrency:
+  group: flutter-ci-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 jobs:
   android:
     runs-on: ubuntu-latest

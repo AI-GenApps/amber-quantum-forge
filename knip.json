@@ -5,6 +5,7 @@
       "ignoreDependencies": ["vercel"],
       "entry": [
         "scripts/**/*.test.ts",
+        "scripts/ci-affected.ts",
         "scripts/portals/package.ts",
         "scripts/games/playables-server.ts",
         "apps-roblox/*/src/**/*.client.ts",

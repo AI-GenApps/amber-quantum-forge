@@ -11,6 +11,8 @@ interface Workflow {
     string,
     {
       name?: string;
+      needs?: string | string[];
+      if?: string;
       "timeout-minutes"?: number;
       permissions?: Record<string, string>;
       strategy?: { "fail-fast"?: boolean; matrix?: { shard?: number[] } };
@@ -52,6 +54,7 @@ test("path filters cover the kit, every game app and core, the chess engine, the
   const expected = [
     "apps-games/web-kit/**",
     ...SLUGS.flatMap((slug) => [`apps-games/${slug}/**`, `apps-games/${slug}-core/**`]),
+    "apps-games/two-player-shared/**",
     "apps-games/arcade-contract/**",
     "apps-games/arcade-online/**",
     "apps-games/chess-engine/**",
@@ -72,6 +75,8 @@ test("path filters cover the kit, every game app and core, the chess engine, the
     "packages/db/migrations/**",
     "apps/web/app/api/chess/**",
     "apps/web/app/arcade/**",
+    "scripts/ci-affected.ts",
+    "scripts/ci-graph.ts",
     "bun.lock",
     "package.json",
     ".github/workflows/web-games-ci.yml",
@@ -89,19 +94,15 @@ test("the Bun version is derived from the packageManager field, not hard-coded",
   expect(raw).not.toMatch(/BUN_VERSION/);
 });
 
-test("install, typecheck, test and build run in that order through the root scripts", () => {
+test("install, typecheck, test and build run in that order and preserve root fallback scripts", () => {
   const rootScripts = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8"))
     .scripts as Record<string, string>;
-  expect(commands.slice(-4)).toEqual([
-    "bun install --frozen-lockfile",
-    "bun run web-games:typecheck",
-    "bun run web-games:test",
-    "bun run web-games:build",
-  ]);
+  const tail = commands.slice(-4);
+  expect(tail[0]).toBe("bun install --frozen-lockfile");
+  expect(tail[1]).toContain("bun run web-games:typecheck");
+  expect(tail[2]).toContain("bun run web-games:test");
+  expect(tail[3]).toContain("bun run web-games:build");
   for (const name of ["typecheck", "test", "build"]) {
-    // Tests run one package at a time: in parallel they compete for CPU and trip
-    // timeouts and performance budgets. A failing package still fails the run.
-    // web-games:test also leaves out two-player-core, which the sharded two_player_core job runs.
     const flags = name === "test" ? "--sequential --no-exit-on-error " : "";
     const exclude = name === "test" ? "--filter '!@web-games/two-player-core' " : "";
     expect(rootScripts[`web-games:${name}`]).toBe(
@@ -110,12 +111,27 @@ test("install, typecheck, test and build run in that order through the root scri
   }
 });
 
+test("dependency-aware changes job gates every heavy job and feeds an aggregate gate", () => {
+  expect(workflow.jobs.changes).toBeDefined();
+  for (const jobName of [
+    "quality",
+    "two_player_core",
+    "chess_api",
+    "arcade_api",
+    "solitaire_api",
+  ]) {
+    expect(workflow.jobs[jobName]?.needs).toBe("changes");
+    expect(workflow.jobs[jobName]?.if).toContain(`needs.changes.outputs.${jobName}`);
+  }
+  expect(workflow.jobs.gate?.if).toBe("always()");
+});
+
 test("the job that typechecks, tests and builds keeps its name", () => {
   expect(workflow.jobs.quality?.name).toBe("Typecheck, test, build");
 });
 
 test("the quality job skips chess-core's slow self-play cases and chess_api still runs them", () => {
-  const testStep = steps.find((step) => step.run === "bun run web-games:test");
+  const testStep = steps.find((step) => step.run?.includes("bun run web-games:test"));
   expect(testStep?.env?.CHESS_FAST).toBe("1");
   const chessApi = workflow.jobs.chess_api?.steps ?? [];
   const full = chessApi.find((step) => step.run === "bun run --filter @web-games/chess-core test");

@@ -219,6 +219,9 @@ function sharedChange(path: string): boolean {
     "turbo.json",
     "scripts/codegen-dart.ts",
     "scripts/codegen-swift.ts",
+    ".github/workflows/games-ci.yml",
+    ".github/workflows/games-build.yml",
+    ".github/workflows/games-android-release.yml",
   ]);
   if (exact.has(path)) return true;
   return [
@@ -226,7 +229,6 @@ function sharedChange(path: string): boolean {
     "packages/db/",
     "scripts/games/",
     "scripts/codegen/",
-    ".github/workflows/",
     ".eas/workflows/",
   ].some((prefix) => path.startsWith(prefix));
 }
