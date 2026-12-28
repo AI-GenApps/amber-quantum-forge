@@ -13,12 +13,7 @@
 49-rocket-barrage
 60-bag-toss
 68-sling-puck
-69-wheelie
-70-gobble-gators
-72-sumo-tap
 75-mini-golf
-76-splat-race
-77-reel-race
 78-castle-smash
 79-ten-pin-bowling
 80-cheese-dash
