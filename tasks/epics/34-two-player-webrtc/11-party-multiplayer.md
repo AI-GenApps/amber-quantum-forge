@@ -50,8 +50,8 @@ The Worker manages membership, signaling and short-lived ICE credentials. Each g
 
 ## 11.2 — One QR code and safe admission
 
-- [ ] Create a party with a reusable, high-entropy invite in the URL fragment. Remove it from the address bar after reading it. Keep long-lived TURN credentials in Worker secrets. Store only digests for invites and member credentials.
-- [ ] Use a bounded pending queue. Scanning opens a confirmation screen. Join requests host approval. Show a short matching symbol or number on both devices so the host can identify requests. Give credentials and signaling access only to approved guests.
+- [x] Create a party with a reusable, high-entropy invite in the URL fragment. Remove it from the address bar after reading it. Keep long-lived TURN credentials in Worker secrets. Store only digests for invites and member credentials.
+- [x] Use a bounded pending queue. Scanning opens a confirmation screen. Join requests host approval. Show a short matching symbol or number on both devices so the host can identify requests. Give credentials and signaling access only to approved guests.
 - [ ] Serialize approvals, reserve the host seat and admit at most four guests. Retry the same join idempotently. Expire unconfirmed reservations after a proposed 30 seconds. Reject late claims, revoked invites and attempts to take another member's seat.
 - [ ] Let the host lock, rotate or close the invite and remove a lobby guest. Revoke removed credentials, close the corresponding peer and invalidate signaling tickets. Lock membership atomically before countdown. Reopening after a game issues a fresh code.
 - [ ] Start with a two-minute invite lifetime, two-hour room cap and bounded reconnect grace. Persist membership, epochs and deadlines across hibernation. Recheck expiry on every request and alarm. Apply room, member and aggregate issuance limits sized for four simultaneous joins.
@@ -152,3 +152,9 @@ Use a separate opt-in local build for Snakes and Ladders. The host controls roll
 ### 11.1 — Contracts
 
 The separate party export bounds frames, seats and the public board. Protocol tests pass for counts 2–5 and reject other counts, malformed actions and unsupported adapters. Runtime sequencing and roster checks follow in the service and runner.
+
+### 11.2 — Local admission
+
+The local Worker has its own Party binding and migration. Staging and production lack the binding and reject v2. Approval promotes a guest-generated random request key to a seat credential. The Worker stores its digest and admits only one live socket per member. No separate signaling tickets are issued. The pending socket can only wait for approval. Approval expires after 30 seconds.
+
+Nine Worker tests passed, including six pending guests racing for four seats, active credential replay, removal, invite lock and version skew. The first run exposed a timestamp bound that rejected millisecond deadlines. The schema now distinguishes deadlines from sequence counters. Hibernation and extended capacity drills remain open.

@@ -40,7 +40,7 @@ const member = z.strictObject({
   epoch: n,
   online: z.boolean(),
   ready: z.boolean(),
-  until: n,
+  until: z.int().nonnegative(),
 });
 const rev = { revision: n, generation: n };
 export const roster = z
@@ -48,8 +48,8 @@ export const roster = z
     type: z.literal("roster"),
     ...rev,
     you: id,
-    expires: n,
-    inviteUntil: n,
+    expires: z.int().nonnegative(),
+    inviteUntil: z.int().nonnegative(),
     limit: seat,
     phase: z.enum(["lobby", "starting", "playing", "paused", "result"]),
     pending: z.array(pending).max(8),

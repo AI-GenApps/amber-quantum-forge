@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, expect, it } from "bun:test";
 import { session, version } from "@repo/duo-protocol";
+import { verifyParty } from "./verify-party";
 
 const origin = "http://127.0.0.1:8792";
 const base = origin + "/api/duo/v1/rooms";
@@ -119,3 +120,8 @@ it("expires unauthenticated sockets without consuming the seat", async () => {
   expect(code).toBe(1008);
   expect((await post(path + "/ticket", {}, host.secret)).ok).toBe(true);
 }, 12000);
+it(
+  "serializes party approvals, rejects stale invites and protects seats",
+  () => verifyParty(origin),
+  15000,
+);

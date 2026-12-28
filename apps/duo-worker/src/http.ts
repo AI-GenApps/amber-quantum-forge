@@ -1,6 +1,9 @@
 import { type Problem, pilots } from "@repo/duo-protocol";
 export interface Env {
   ROOMS: DurableObjectNamespace;
+  PARTIES?: DurableObjectNamespace;
+  PARTY_MAX?: number;
+  PARTY_GAME?: string;
   BUDGET: RateLimit;
   GAMES: string;
   ROLLOUT: number;
