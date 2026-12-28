@@ -9,7 +9,7 @@ import {
   ticket,
 } from "@repo/duo-protocol";
 import { request, root } from "./client";
-import { Diagnostics } from "./diagnostics";
+import { Diagnostics, developerMode } from "./diagnostics";
 
 interface Listener {
   open(): void;
@@ -19,7 +19,7 @@ interface Listener {
   pairing(): void;
 }
 export class Peer {
-  readonly diagnostics = new Diagnostics();
+  readonly diagnostics = developerMode() ? new Diagnostics() : null;
   private socket?: WebSocket;
   private pc?: RTCPeerConnection;
   private reliable?: RTCDataChannel;
@@ -103,7 +103,7 @@ export class Peer {
         this.motion?.readyState === "open"
       ) {
         this.ready = true;
-        if (this.pc) void this.diagnostics.opened(this.pc);
+        if (this.pc) void this.diagnostics?.opened(this.pc);
         this.events.open();
       }
     };
@@ -123,7 +123,7 @@ export class Peer {
         ++this.messages > 360 ||
         (motion && msg.type !== "input" && msg.type !== "state")
       ) {
-        this.events.fail("Invalid peer message.");
+        this.events.fail("Connection interrupted. Try a new invite.");
         return;
       }
       this.events.receive(msg, motion);
@@ -133,7 +133,7 @@ export class Peer {
     const channel = motion ? this.motion : this.reliable;
     if (channel?.readyState !== "open") return;
     const raw = JSON.stringify(message);
-    this.diagnostics.send(raw.length, channel.bufferedAmount, channel.bufferedAmount > 65536);
+    this.diagnostics?.send(raw.length, channel.bufferedAmount, channel.bufferedAmount > 65536);
     if (channel.bufferedAmount > 65536) {
       if (!motion) this.restart();
       return;
@@ -192,7 +192,7 @@ export class Peer {
     const host = this.session.seat === "p1";
     if (msg.type === "paired" || msg.type === "restart") {
       if (msg.type === "paired" && this.ready) return;
-      this.diagnostics.paired();
+      this.diagnostics?.paired();
       this.events.pairing();
       if (!host) {
         if (this.epoch) this.signal({ type: "restart" });

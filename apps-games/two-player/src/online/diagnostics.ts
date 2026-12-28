@@ -15,6 +15,14 @@ export async function selectedPath(pc: RTCPeerConnection): Promise<Path> {
     return "unknown";
   }
 }
+export function developerMode() {
+  if (!import.meta.env.DEV && import.meta.env.MODE !== "staging") return false;
+  try {
+    return sessionStorage.getItem("duo.developerMode") === "true";
+  } catch {
+    return false;
+  }
+}
 export class Diagnostics {
   private start = performance.now();
   private first = true;

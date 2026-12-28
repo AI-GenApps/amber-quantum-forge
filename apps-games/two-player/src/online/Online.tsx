@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef, useState } from "preact/hooks";
 import { toDataURL } from "qrcode";
 import { useServices } from "../shell/services";
 import { Board } from "./Board";
-import { connect } from "./client";
+import { connect, RoomError } from "./client";
 import { enabled } from "./flags";
 import { Lobby } from "./lobby";
 import "./online.css";
@@ -29,8 +29,8 @@ export function Online(props: { slug: string } | { invite: string }) {
     lobby.current = null;
     try {
       if (typeof RTCPeerConnection === "undefined")
-        throw new Error("Open in a WebRTC-capable browser.");
-      if (host && !enabled(props.slug)) throw new Error("This game is unavailable.");
+        throw new RoomError("Try opening the game in a different browser.");
+      if (host && !enabled(props.slug)) throw new RoomError("This game is unavailable.");
       const session = await connect(
         host && enabled(props.slug) ? props.slug : null,
         host ? undefined : props.invite,
@@ -48,7 +48,11 @@ export function Online(props: { slug: string } | { invite: string }) {
       }
     } catch (err) {
       lobby.current?.close();
-      setError(err instanceof Error ? err.message : "Connection failed.");
+      setError(
+        err instanceof RoomError
+          ? err.message
+          : "Couldn’t connect. Check your internet and try again.",
+      );
     } finally {
       setBusy(false);
     }
@@ -148,7 +152,7 @@ export function Online(props: { slug: string } | { invite: string }) {
         {current?.status === "lobby" && (
           <>
             <h1>{title(current.game)}</h1>
-            {import.meta.env.MODE === "staging" && (
+            {current.peer.diagnostics && (
               <p data-testid="diagnostics">{current.peer.diagnostics.summary()}</p>
             )}
             {current.paused && <strong>Game paused</strong>}

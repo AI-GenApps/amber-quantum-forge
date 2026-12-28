@@ -11,16 +11,20 @@ From the repository root, install once with `bun install --frozen-lockfile`. Bui
 (cd apps/duo-worker && bun run dev)
 ```
 
-Open http://127.0.0.1:8791 on the development machine. Create an invitation from one of the three pilot cards. Open the copied link in a second browser profile. A localhost QR points back to the scanning device. Use HTTPS staging for physical phones.
+Open http://127.0.0.1:8791 on the development machine. Create an invitation from one of the six pilot cards. Open the copied link in a second browser profile. A localhost QR points back to the scanning device. Use HTTPS staging for physical phones.
 
 The default Vite build leaves the pilot off. Rebuild with `bun run build` before local packaging. Keep VITE_DUO_GAMES unset for desktop and Capacitor builds. The dedicated workflow tests the pilot, including QR pixel decoding, separately from the offline suite.
+
+## Developer mode
+
+Players see no network statistics by default. To enable them in a development or staging tab, run `sessionStorage.setItem("duo.developerMode", "true")` in its browser console before creating or joining a room. To switch off, run `sessionStorage.removeItem("duo.developerMode")` and leave the room. A new connection reads the setting again. It stays out of invites and is ignored in production.
 
 ## Staging setup
 
 1. Confirm the Cloudflare account, staging access policy, public HTTPS origin, spending limit and alert recipient. Use separate staging and production TURN keys. Keep API deployment permission scoped to the intended account.
 2. In Cloudflare Realtime, create the staging TURN key. In apps/duo-worker use `bunx wrangler secret put TURN_KEY_ID --env staging` and `bunx wrangler secret put TURN_KEY_API_TOKEN --env staging`. Use the interactive prompts. Never put either value into a Vite variable, issue or log.
 3. Set the repository variable CLOUDFLARE_ACCOUNT_ID and secret DUO_STAGING_API_TOKEN. Run Two-phone pilot manually from main with deploy_staging selected. The workflow never publishes production. Record the deployment version, asset build commit and namespace. Verify the intended origin serves the app and that the room route rejects wrong-origin writes.
-4. Verify the device matrix and cohort thresholds in [STATUS.md](STATUS.md). Record every valid attempt, including failures. On staging the lobby reports coarse path, pairing time from the pairing notification, sent application bytes, peak queue, drops and reconnects. Measure tap-to-ready separately. Record only aggregates. Never attach raw SDP, ICE stats, invite links, room IDs, browser traces or player actions.
+4. Verify the device matrix and cohort thresholds in [STATUS.md](STATUS.md). Record every valid attempt, including failures. With developer mode enabled the lobby reports coarse path, pairing time from the pairing notification, sent application bytes, peak queue, drops and reconnects. Measure tap-to-ready separately. Record only aggregates. Never attach raw SDP, ICE stats, invite links, room IDs, browser traces or player actions.
 5. For a controlled relay drill, build with `VITE_DUO_RELAY=true bun run build:pilot`, then deploy that build to staging from apps/duo-worker with `bunx wrangler deploy --env staging`. Check relay on both clients. Repeat with UDP restricted. Restore the normal pilot build and confirm direct connections still work. Do not mix forced-path results into ordinary pairing rates.
 
 ## Costs and incident response

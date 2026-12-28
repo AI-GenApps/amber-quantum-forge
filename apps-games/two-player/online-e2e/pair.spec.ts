@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 import jsQR from "jsqr";
 
-async function pair(host: Page, guest: Page, game: string, switchTo?: string) {
+async function pair(host: Page, guest: Page, game: string, switchTo?: string, developer = false) {
   await host.goto("/");
   await host.locator('[data-game="' + game + '"] button').click();
   await host.getByText("Play on two phones").click();
@@ -23,12 +23,17 @@ async function pair(host: Page, guest: Page, game: string, switchTo?: string) {
   });
   const code = jsQR(new Uint8ClampedArray(image.data), image.size, image.size);
   expect(code?.data === link && new URL(link).origin === new URL(host.url()).origin).toBe(true);
+  if (developer)
+    await guest.addInitScript(() => sessionStorage.setItem("duo.developerMode", "true"));
   await guest.goto(link);
   await expect(guest.getByRole("button", { name: "Join" })).toBeVisible();
   expect(new URL(guest.url()).hash).toBe("");
   await guest.getByRole("button", { name: "Join" }).click();
   await expect(guest.getByText("Ready", { exact: true })).toBeVisible({ timeout: 15000 });
-  await expect(guest.getByTestId("diagnostics")).toContainText("direct");
+  await expect(host.getByText("Ready", { exact: true })).toBeVisible();
+  await expect(host.getByTestId("diagnostics")).toHaveCount(0);
+  if (developer) await expect(guest.getByTestId("diagnostics")).toContainText("direct");
+  else await expect(guest.getByTestId("diagnostics")).toHaveCount(0);
   if (switchTo) {
     await host.getByLabel("Choose game").selectOption(switchTo);
     await expect(guest.getByRole("heading", { name: "Palm Slap" })).toBeVisible();
@@ -103,8 +108,7 @@ test("background and resume retain the host board, leaving ends the session", as
   await expect(page.getByRole("alert")).toBeVisible();
   await guest.close();
 });
-test("a broken channel renegotiates without losing the match", async ({ page, browser }) => {
-  const guest = await browser.newPage();
+async function prepareDisconnect(guest: Page) {
   await guest.addInitScript(() => {
     const original = RTCPeerConnection.prototype.createDataChannel;
     RTCPeerConnection.prototype.createDataChannel = function (label, options) {
@@ -114,19 +118,26 @@ test("a broken channel renegotiates without losing the match", async ({ page, br
       return channel;
     };
   });
-  await pair(page, guest, "tic-tac-toe");
-  await expect(page.getByText("Your turn")).toBeVisible();
+}
+async function reconnect(page: Page, guest: Page) {
   await guest.evaluate(() => window.dispatchEvent(new Event("break-test")));
   for (const p of [page, guest]) {
     await expect(p.getByText("Resume")).toBeVisible({ timeout: 12000 });
     await p.getByText("Resume").click();
   }
+}
+test("a broken channel renegotiates without losing the match", async ({ page, browser }) => {
+  const guest = await browser.newPage();
+  await prepareDisconnect(guest);
+  await pair(page, guest, "tic-tac-toe");
+  await expect(page.getByText("Your turn")).toBeVisible();
+  await reconnect(page, guest);
   await expect(page.getByText("Your turn")).toBeVisible();
   await guest.close();
 });
 test("reaction game reaches a shared live exchange", async ({ page, browser }) => {
   const guest = await browser.newPage();
-  await pair(page, guest, "tic-tac-toe", "palm-slap");
+  await pair(page, guest, "tic-tac-toe", "palm-slap", true);
   for (const p of [page, guest])
     await expect(p.locator('[data-phase="live"]')).toBeVisible({ timeout: 12000 });
   await page.locator(".duo-zone").click();
@@ -186,4 +197,40 @@ test("a signaling reconnect leaves healthy gameplay intact", async ({ page, brow
   await page.getByTestId("board-p1-tap-1-1").dispatchEvent("click");
   await expect(guest.getByText("Your turn")).toBeVisible();
   await guest.close();
+});
+
+for (const [slug, selector] of [
+  ["bubble-nim", ".bn__btn"],
+  ["four-in-a-row", ".fiar__col:enabled"],
+  ["reversi", '[aria-label$="playable"]'],
+] as const) {
+  test(slug + " alternates moves on two phones", async ({ page, browser }) => {
+    const guest = await browser.newPage({ viewport: { width: 360, height: 740 } });
+    await prepareDisconnect(guest);
+    await pair(page, guest, slug);
+    for (const player of [page, guest]) {
+      await expect(player.getByText("Your move")).toBeVisible({ timeout: 10000 });
+      if (player === guest) {
+        await reconnect(page, guest);
+        await expect(guest.getByText("Your move")).toBeVisible();
+      }
+      await player.locator(selector).first().dispatchEvent("click");
+      await expect(player.getByText("Their turn")).toBeVisible();
+    }
+    await expect(page.getByText("Your move")).toBeVisible();
+    await guest.close();
+  });
+}
+
+test("unreadable room responses show a friendly recovery message", async ({ page }) => {
+  await page.route("**/api/duo/v1/rooms", (route) =>
+    route.fulfill({ json: { unexpected: "internal" } }),
+  );
+  await page.goto("/");
+  await page.locator('[data-game="tic-tac-toe"] button').click();
+  await page.getByText("Play on two phones").click();
+  await page.getByText("Create invite").click();
+  await expect(page.getByRole("alert")).toHaveText(
+    "Couldn’t connect. Check your internet and try again.",
+  );
 });

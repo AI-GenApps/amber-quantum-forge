@@ -44,3 +44,9 @@ it("models skew, delay, loss and reordering", () => {
   expect(h.guest() - h.host()).toBe(-30);
   expect(h.advance(60)).toEqual([{ generation: 1, type: "ready" }]);
 });
+
+it("keeps the shared cell action bounded by game", () => {
+  expect(accepts("tic-tac-toe", { cell: 9 })).toBe(false);
+  expect(accepts("reversi", { cell: 63 })).toBe(true);
+  expect(accepts("four-in-a-row", { cell: 1 })).toBe(false);
+});

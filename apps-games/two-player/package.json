@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:pilot": "VITE_DUO_GAMES=tic-tac-toe,palm-slap,air-hockey vite build --mode staging",
+    "build:pilot": "VITE_DUO_GAMES=tic-tac-toe,palm-slap,air-hockey,bubble-nim,reversi,four-in-a-row vite build --mode staging",
     "e2e:pilot": "playwright test -c online.config.ts",
     "preview": "vite preview",
     "test": "vitest run",

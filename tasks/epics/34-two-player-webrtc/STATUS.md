@@ -13,7 +13,9 @@
 | [07 Measure timing fairness with Palm Slap](07-reaction.md) | 06 | [~] in-progress |
 | [08 Validate fast motion with Air Hockey](08-physics.md) | 06 | [~] in-progress |
 | [09 Stage, measure and roll back the pilot](09-release.md) | 07,08 | [~] in-progress |
-| [10 Expand by tested game capability](10-catalog.md) | 09 | [ ] pending |
+| [10 Expand by tested game capability](10-catalog.md) | 09 | [~] in-progress |
+
+[Coverage across 104 games](coverage.md) • [First public turn batch](10a-public-turns.md)
 
 ## Milestones
 

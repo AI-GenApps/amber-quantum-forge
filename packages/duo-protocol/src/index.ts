@@ -1,6 +1,8 @@
 import { z } from "zod";
-export const version = "duo-1.0";
-export const pilots = ["tic-tac-toe", "palm-slap", "air-hockey"] as const;
+import { pilots } from "./games";
+
+export { pilots };
+export const version = "duo-1.1";
 export const game = z.enum(pilots);
 export type Game = z.infer<typeof game>;
 export const token = z.string().regex(/^[a-f0-9]{64}$/);
@@ -26,7 +28,7 @@ export const session = z.strictObject({
   seat,
   game,
   invite: token.optional(),
-  games: z.array(game).max(3),
+  games: z.array(game).max(pilots.length),
   expires: count,
 });
 export type Session = z.infer<typeof session>;
@@ -48,8 +50,13 @@ export const signal = z.discriminatedUnion("type", [
   z.strictObject({ type: z.enum(["restart", "paired", "left"]) }),
 ]);
 export type Signal = z.infer<typeof signal>;
+const run = { row: count.max(5), from: count.max(5), to: count.max(5) };
+const ordered = ({ from, to }: { from: number; to: number }) => from <= to;
+const square = count.max(63);
 export const action = z.union([
-  z.strictObject({ cell: count.max(8) }),
+  z.strictObject({ cell: square }),
+  z.strictObject({ column: count.max(6) }),
+  z.strictObject(run).refine(ordered),
   z.strictObject({ type: z.enum(["tap", "release"]) }),
   z.strictObject({
     type: z.literal("move"),
@@ -59,7 +66,9 @@ export const action = z.union([
 ]);
 export type Action = z.infer<typeof action>;
 export function accepts(slug: Game, input: Action) {
-  if ("cell" in input) return slug === "tic-tac-toe";
+  if ("cell" in input) return slug === "reversi" || (slug === "tic-tac-toe" && input.cell <= 8);
+  if ("column" in input) return slug === "four-in-a-row";
+  if ("row" in input) return slug === "bubble-nim";
   return input.type === "tap" ? slug === "palm-slap" : slug === "air-hockey";
 }
 export const scores = z.strictObject({ p1: count, p2: count });
@@ -81,7 +90,7 @@ export const frame = z.discriminatedUnion("type", [
     ...base,
     type: z.literal("hello"),
     version: z.literal(version),
-    games: z.array(game).min(1).max(3),
+    games: z.array(game).min(1).max(pilots.length),
   }),
   z.strictObject({ ...base, type: z.literal("select"), game }),
   z.strictObject({ ...base, type: z.enum(["ready", "pause", "leave", "resume", "ackStart"]) }),
@@ -113,17 +122,52 @@ export function decode<T>(schema: z.ZodType<T>, raw: unknown, max = 16384): T | 
   }
 }
 const point = { x: z.number(), y: z.number() };
+const disc = z.strictObject({ x: count.max(6), y: count.max(5) });
+const grid = (width: number, height: number) =>
+  z.strictObject({
+    width: z.literal(width),
+    height: z.literal(height),
+    cells: z.array(seat.nullable()).length(width * height),
+  });
 export const views = {
+  "bubble-nim": z.strictObject({
+    you: seat,
+    turn: seat,
+    winner: seat.nullable(),
+    pressed: z.array(z.boolean()).length(36),
+    last: z
+      .strictObject({ ...run, seat })
+      .refine(ordered)
+      .nullable(),
+    left: count.max(36),
+  }),
+  "four-in-a-row": z.strictObject({
+    you: seat,
+    turn: seat,
+    winner,
+    board: grid(7, 6),
+    moves: count.max(42),
+    last: disc.nullable(),
+    line: z.array(disc).min(4).max(7).nullable(),
+  }),
+  reversi: z.strictObject({
+    you: seat,
+    turn: seat,
+    winner,
+    board: grid(8, 8),
+    moves: count.max(60),
+    last: square.nullable(),
+    legal: z.array(square).max(64),
+    flipped: z.array(square).max(64),
+    passed: seat.nullable(),
+    counts: scores,
+  }),
   "tic-tac-toe": z.strictObject({
     you: seat,
     turn: seat,
     winner,
     line: z.array(count.max(8)).length(3).nullable(),
-    board: z.strictObject({
-      width: z.literal(3),
-      height: z.literal(3),
-      cells: z.array(seat.nullable()).length(9),
-    }),
+    board: grid(3, 3),
   }),
   "palm-slap": z.strictObject({
     you: seat,

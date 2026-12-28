@@ -13,13 +13,19 @@ import type { HockeyView } from "@web-games/two-player-core/games/73-air-hockey"
 import type { GameModule } from "../catalog";
 import { game as grid } from "../games/33-tic-tac-toe";
 import { game as palm } from "../games/34-palm-slap";
+import { game as nim } from "../games/55-bubble-nim";
 import { game as hockey } from "../games/73-air-hockey";
+import { game as reversi } from "../games/90-reversi";
+import { game as four } from "../games/103-four-in-a-row";
 import { makeGameRng, newMatchSeed } from "../loop";
 import { interpolate, PaddleStream } from "./motion";
 import { TapQueue } from "./timing";
 
 const modules: Record<Game, GameModule> = {
   "tic-tac-toe": grid,
+  "bubble-nim": nim,
+  "four-in-a-row": four,
+  reversi,
   "palm-slap": palm,
   "air-hockey": hockey,
 };
@@ -109,7 +115,7 @@ export class Match {
         Math.ceil(match.countdown / 60) !== Math.ceil(before.countdown / 60)
       )
         this.publish();
-      else if (this.slug !== "tic-tac-toe" && match.phase === "playing" && tick % 3 === 0)
+      else if (this.game.core.kind === "realtime" && match.phase === "playing" && tick % 3 === 0)
         this.publish(tick % 60 !== 0);
     }
     if (this.runner.state().match.phase !== "match-end")
@@ -157,7 +163,7 @@ export class Match {
       !accepts(this.slug, msg.action)
     )
       return false;
-    if (this.slug === "tic-tac-toe" && msg.revision !== this.revision) return false;
+    if (this.game.core.kind === "turn" && msg.revision !== this.revision) return false;
     if (this.slug === "palm-slap") {
       const view = views["palm-slap"].parse(this.runner.view(seat));
       if (!view.canAct) return false;
@@ -165,7 +171,7 @@ export class Match {
     }
     if (!this.runner.submit(seat, msg.action)) return false;
     this.revision++;
-    if (this.slug === "tic-tac-toe") this.publish();
+    if (this.game.core.kind === "turn") this.publish();
     return true;
   }
   submit = (value: unknown) => {
@@ -199,7 +205,7 @@ export class Match {
       at: performance.now() + this.offset,
     };
     if (this.runner) return this.apply("p1", msg);
-    if (this.slug === "tic-tac-toe") this.pending = msg.seq;
+    if (this.game.core.kind === "turn") this.pending = msg.seq;
     this.send(msg, "type" in msg.action && msg.action.type === "move");
     return true;
   }
@@ -213,10 +219,10 @@ export class Match {
       const ok = this.apply("p2", msg);
       if (ok && this.slug === "air-hockey") this.paddle.received(performance.now(), move);
       if (!move) this.send({ type: "ack", ok, seq: msg.seq, generation: this.generation });
-      if (!ok && this.slug === "tic-tac-toe") this.publish();
+      if (!ok && this.game.core.kind === "turn") this.publish();
     }
     if (msg.type === "state" && !this.runner && msg.seq > this.incoming) {
-      if (motion && (this.slug === "tic-tac-toe" || msg.state.phase !== "playing")) return;
+      if (motion && (this.game.core.kind === "turn" || msg.state.phase !== "playing")) return;
       const view = views[this.slug].safeParse(msg.state.view);
       if (!view.success || view.data.you !== "p2" || this.state?.phase === "match-end") return;
       this.incoming = msg.seq;

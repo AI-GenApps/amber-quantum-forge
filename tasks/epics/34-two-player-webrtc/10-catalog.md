@@ -1,5 +1,5 @@
 ---
-status: pending
+status: in-progress
 commit_scope: two-player
 depends_on: ["09"]
 ---
@@ -16,8 +16,16 @@ apps-games/two-player/src/{catalog,online,games}, apps-games/two-player-core/src
 
 ## Implementation checklist
 
-- [ ] Generate a reviewed coverage matrix from current entries. Track adapter, action validator, projection, device evidence and exclusion reason. Create a separate follow-up task for each small batch.
+- [x] Generate a reviewed coverage matrix from current entries. Track adapter, action validator, projection, device evidence and exclusion reason. Create a separate follow-up task for each small batch.
 - [ ] Prioritize public turn games, then discrete reaction and continuous movement where a pilot passed. Require per-game legal and invalid action tests, perspective checks, reconnect and rematch.
 - [ ] Audit hidden games separately. Handle holdFor without a shared-device overlay. Test every guest frame including recovery and results for forbidden data. Keep 116-poker disabled until its FullTable and extra bot seats have a safe design.
-- [ ] Verify every catalog entry is either independently enabled with evidence or explicitly local-only. Preserve the default-off behavior for new entries.
+- [x] Verify every catalog entry is either independently enabled with evidence or explicitly local-only. Preserve the default-off behavior for new entries.
 - [ ] Run the shared checks, record evidence and update this task and the status table.
+
+## Progress
+
+[Generated catalog matrix](coverage.md) • [Public turns batch](10a-public-turns.md)
+
+Six games can opt in on the pilot. The remaining 98 are local only. The catalog test compares the client build, Worker environments and protocol list, checks every entry against the default-off rule and regenerates the matrix with `bunx vitest run test/online.test.ts -u` from the web game directory. Review every changed row before accepting an update.
+
+Phase 09 device and cost gates remain open. Keep additional reaction and continuous games local until the relevant pilots pass. Review private handoff games, hidden cards and Poker separately before enabling them.
