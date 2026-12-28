@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { boardActions, boards } from "./boards";
 import { tables } from "./games";
 
 const n = z.int().nonnegative(),
@@ -113,7 +114,7 @@ export const tableView = z.strictObject({
   seq: n,
   turn: player.nullable(),
   winner: player.nullable(),
-  view: z.union([poker, flip, deduction, fleet, chase]),
+  view: z.union([poker, flip, deduction, fleet, chase, ...boards]),
 });
 export const move = z.strictObject({
   type: z.literal("move"),
@@ -121,6 +122,7 @@ export const move = z.strictObject({
   generation: n,
   seq: n,
   action: z.union([
+    ...boardActions,
     z.enum(["fold", "call"]),
     n.max(5000),
     z.strictObject({ flip: n.max(19) }),

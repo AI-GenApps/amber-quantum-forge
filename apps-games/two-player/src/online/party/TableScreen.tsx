@@ -120,7 +120,20 @@ export function TableScreen({ session: s, table: t }: { session: Session; table:
                   ? v.pairs
                   : { p1: Number(t.winner === 1), p2: Number(!!t.winner && t.winner !== 1) },
               countdown: 0,
-              view: v,
+              view:
+                "position" in v
+                  ? {
+                      ...v,
+                      keys: Array(v.plies).fill(""),
+                      hashes: [],
+                      position: {
+                        ...v.position,
+                        board: Uint8Array.from(v.position.board),
+                        kings: Int8Array.from(v.position.kings),
+                        rooks: Int8Array.from(v.position.rooks),
+                      },
+                    }
+                  : v,
             },
           }}
         />

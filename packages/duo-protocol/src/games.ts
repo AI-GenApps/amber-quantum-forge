@@ -9,7 +9,18 @@ export const pilots = [
   "mancala",
   "dots-and-boxes",
 ] as const;
+export const boards = [
+  "wall-dash",
+  "dice-sheet",
+  "backgammon",
+  "checkers",
+  "dot-bloom",
+  "chess",
+  "dice-sheet-2",
+  "shut-the-box",
+] as const;
 export const tables = [
+  ...boards,
   "poker",
   "pair-flip",
   "fleet-hunt",

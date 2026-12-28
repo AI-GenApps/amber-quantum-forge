@@ -30,7 +30,7 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   const late = await browser.newPage();
   const link = await create(host);
   await enter(host, guest, link);
-  await expect(host.getByText("16 games for 2")).toBeVisible();
+  await expect(host.getByText("24 games for 2")).toBeVisible();
   await tile(guest, "tic-tac-toe").click();
   await button(host, "Play this").click();
   for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
@@ -68,7 +68,7 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   host.once("dialog", (d) => d.accept());
   await host.locator('[data-seat="3"] button').click();
   await expect(late.getByRole("alert")).toBeVisible();
-  await expect(host.getByText("16 games for 2")).toBeVisible();
+  await expect(host.getByText("24 games for 2")).toBeVisible();
   await expect(host.getByLabel("Invitation link")).toHaveCount(0);
   await button(host, "New code").click();
   await expect(host.getByLabel("Invitation link")).not.toHaveValue(link);
@@ -87,7 +87,7 @@ test("all nine pair adapters can start inside a shared room", async ({ page: hos
       });
     await button(host, "Pause").click();
     await button(host, "Leave match").click();
-    await expect(guest.getByText("16 games for 2")).toBeVisible();
+    await expect(guest.getByText("24 games for 2")).toBeVisible();
   }
   await guest.close();
 });
@@ -124,6 +124,42 @@ test("private tables isolate hands, survive reload and rotate the deal", async (
     await startTable(host, guest);
     for (const p of [host, guest])
       await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible();
+    await button(host, "Pause").click();
+    await button(host, "Choose game").click();
+  }
+  await guest.close();
+});
+test("public turn boards share a room and Chess resumes with the same position", async ({
+  page: host,
+  browser,
+}) => {
+  const guest = await browser.newPage();
+  await enter(host, guest, await create(host));
+  for (const slug of [
+    "chess",
+    "checkers",
+    "wall-dash",
+    "dot-bloom",
+    "backgammon",
+    "dice-sheet",
+    "dice-sheet-2",
+    "shut-the-box",
+  ]) {
+    await tile(host, slug).click();
+    await startTable(host, guest);
+    for (const p of [host, guest])
+      await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible();
+    if (slug === "chess") {
+      await host.getByTestId("chs-key-p1-e2").dispatchEvent("click");
+      await host.getByTestId("chs-key-p1-e4").dispatchEvent("click");
+      await expect(guest.getByTestId("chs-p2")).toHaveAttribute("data-plies", "2");
+      await host.reload();
+      await startTable(host, guest, "Resume");
+      await expect(host.getByTestId("chs-p1")).toHaveAttribute("data-turn", "p2");
+      await guest.getByTestId("chs-key-p2-e7").dispatchEvent("click");
+      await guest.getByTestId("chs-key-p2-e5").dispatchEvent("click");
+      await expect(host.getByTestId("chs-p1")).toHaveAttribute("data-plies", "3");
+    }
     await button(host, "Pause").click();
     await button(host, "Choose game").click();
   }

@@ -3,13 +3,29 @@ import { type Move, tableView } from "@repo/duo-protocol/table";
 import { createRng } from "@web-games/kit/rng";
 import { core as chase } from "@web-games/two-player-core/games/1-card-chase";
 import { core as faces } from "@web-games/two-player-core/games/2-mystery-faces";
+import { core as g6 } from "@web-games/two-player-core/games/6-wall-dash";
+import { core as g10 } from "@web-games/two-player-core/games/10-dice-sheet";
+import { core as g26 } from "@web-games/two-player-core/games/26-backgammon";
 import { core as flip } from "@web-games/two-player-core/games/35-pair-flip";
+import { core as g45 } from "@web-games/two-player-core/games/45-checkers";
+import { core as g64 } from "@web-games/two-player-core/games/64-dot-bloom";
+import { core as g74 } from "@web-games/two-player-core/games/74-chess";
+import { core as g89 } from "@web-games/two-player-core/games/89-dice-sheet-2";
+import { core as g92 } from "@web-games/two-player-core/games/92-shut-the-box";
 import { core as fleet } from "@web-games/two-player-core/games/96-fleet-hunt";
 import { core as animals } from "@web-games/two-player-core/games/97-animal-quiz";
 import { deal, limits, play, street, type Table } from "@web-games/two-player-core/games/116-poker";
 import type { GameCore } from "@web-games/two-player-core/match";
 
-const cores: Record<Exclude<TableGame, "poker">, GameCore<unknown, unknown, unknown>> = {
+export const cores: Record<Exclude<TableGame, "poker">, GameCore<unknown, unknown, unknown>> = {
+  "wall-dash": g6,
+  "dice-sheet": g10,
+  backgammon: g26,
+  checkers: g45,
+  "dot-bloom": g64,
+  chess: g74,
+  "dice-sheet-2": g89,
+  "shut-the-box": g92,
   "pair-flip": flip,
   "mystery-faces": faces,
   "animal-quiz": animals,
@@ -62,6 +78,7 @@ export function advance(t: Round, seat: number, c: Move) {
   if (t.turn !== seat || c.seq !== t.seq) return false;
   const rng = generator();
   const a = c.action;
+  if (typeof a === "object" && "type" in a && a.type === "shut") a.tiles.sort((a, b) => a - b);
   if (t.game === "poker") {
     if (typeof a === "number") {
       const bet = limits(t.state);
@@ -81,6 +98,12 @@ export function advance(t: Round, seat: number, c: Move) {
     if (core.actor(t.state) !== who || typeof a !== "object") return false;
     if (t.game === "fleet-hunt") {
       if (!("kind" in a) || !(a.kind === "fleet" || a.kind === "fire")) return false;
+    } else if (t.game === "card-chase") {
+      if (
+        !("type" in a) ||
+        !(a.type === "draw" || a.type === "swap" || (a.type === "move" && "pawn" in a))
+      )
+        return false;
     } else if (
       !core.legalActions?.(t.state, who).some((x) => JSON.stringify(x) === JSON.stringify(a))
     )
@@ -100,6 +123,25 @@ export function project(t: Round, seat: number) {
   const { game, turn, winner, seq } = t;
   const base = { game, turn, winner, seq };
   if (t.game !== "poker") {
+    if (t.game === "chess") {
+      const { position, keys, hashes, ...rest } = g74.view(
+        t.state as ReturnType<typeof g74.init>,
+        seat === t.seats[0] ? "p1" : "p2",
+      );
+      return tableView.parse({
+        ...base,
+        view: {
+          ...rest,
+          plies: keys.length,
+          position: {
+            ...position,
+            board: Array.from(position.board),
+            kings: Array.from(position.kings),
+            rooks: Array.from(position.rooks),
+          },
+        },
+      });
+    }
     const view = cores[t.game].view(t.state, seat === t.seats[0] ? "p1" : "p2");
     return tableView.parse({ ...base, view });
   }

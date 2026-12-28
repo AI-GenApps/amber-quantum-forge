@@ -64,6 +64,7 @@ Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Game
 | 37 | [Private asynchronous competitive challenges](epics/37-competitive-challenges/STATUS.md) | Proposed. Arcade replay primitives exist; replay-versioned challenge and live verification work is not implemented. |
 | 38 | [Co-op and realtime game pilots](epics/38-coop-realtime/STATUS.md) | Proposed. Game source evidence exists, but per-pilot integration, staging and rollout are unverified. |
 | 39 | [Private games](epics/39-private-games/STATUS.md) | Release C · Six server-owned games in shared rooms. |
+| 40 | [Catalog expansion](epics/40-catalog-expansion/STATUS.md) | Release D · Public turn games in shared rooms. |
 
 ### Dependency order and parallel work
 
