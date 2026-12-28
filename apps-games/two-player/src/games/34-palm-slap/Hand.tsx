@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import { sprite } from "../../themes/sprites";
 
 /** One finger as [x, top, height]; the hand points up with the palm centre at the origin. */
 const FINGERS: ReadonlyArray<readonly [number, number, number]> = [
@@ -49,6 +50,7 @@ export interface HandProps {
  * in the seat colour. The group's CSS transform glides it when motion is allowed.
  */
 export function Hand({ colour, flipped, testId, x, y, dodged, slap, wiggle, children }: HandProps) {
+  const picture = sprite("34-palm-slap", colour === "#FF6B57" ? "p1" : "p2");
   const tilt =
     (flipped ? 180 : 0) + (dodged ? (flipped ? -14 : 14) : 0) + slap * (flipped ? 6 : -6);
   return (
@@ -67,6 +69,9 @@ export function Hand({ colour, flipped, testId, x, y, dodged, slap, wiggle, chil
           <Shapes />
         </g>
         <path class="ps-hand__crease" d="M-14 10Q0 20 16 8" />
+        {picture && (
+          <image href={picture} x={-28} y={-16} width={56} height={56} pointer-events="none" />
+        )}
         <rect
           class="ps-hand__cuff"
           x="-32"

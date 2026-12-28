@@ -39,6 +39,7 @@ export function PieceGlyph({
   return (
     <g
       class="chs-piece"
+      data-owner={seat}
       transform={`translate(${x} ${y}) scale(${square / 100})`}
       opacity={opacity}
       pointer-events="none"

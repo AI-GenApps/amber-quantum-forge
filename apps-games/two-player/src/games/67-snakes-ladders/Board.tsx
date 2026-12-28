@@ -6,6 +6,7 @@ import {
 } from "@web-games/two-player-core/games/67-snakes-ladders";
 import type { Ref } from "preact";
 import { useMemo } from "preact/hooks";
+import { sprite } from "../../themes/sprites";
 import {
   BOARD_VIEW,
   CELL,
@@ -138,6 +139,7 @@ function Token({
   animate: boolean;
   mine: boolean;
 }) {
+  const picture = sprite("67-snakes-ladders", seat);
   const p = tokenPoint(seat, square);
   return (
     <g
@@ -149,6 +151,9 @@ function Token({
       <circle r="3.1" class="sl-token__rim" />
       <circle r="2.1" class="sl-token__core" />
       <circle cx="-0.7" cy="-0.8" r="0.6" class="sl-token__shine" />
+      {picture && (
+        <image href={picture} x={-3.6} y={-3.6} width={7.2} height={7.2} pointer-events="none" />
+      )}
     </g>
   );
 }

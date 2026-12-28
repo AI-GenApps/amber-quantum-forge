@@ -1,3 +1,4 @@
+import "./table.css";
 import { attach, cover } from "./gallery";
 import "./games.css";
 import "@fontsource/lilita-one/latin-400.css";
