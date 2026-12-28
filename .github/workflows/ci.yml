@@ -11,6 +11,8 @@ on:
       - 'tsconfig*.json'
       - 'biome.json'
       - 'turbo.json'
+      - 'scripts/ci-affected.ts'
+      - 'scripts/ci-graph.ts'
       - '.github/workflows/ci.yml'
   pull_request:
     branches: [main]
@@ -22,6 +24,8 @@ on:
       - 'tsconfig*.json'
       - 'biome.json'
       - 'turbo.json'
+      - 'scripts/ci-affected.ts'
+      - 'scripts/ci-graph.ts'
       - '.github/workflows/ci.yml'
 
 concurrency:
@@ -32,6 +36,42 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Determine affected workspaces
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      fallback: ${{ steps.detect.outputs.fallback }}
+      run_typecheck: ${{ steps.detect.outputs.run_typecheck }}
+      packages: ${{ steps.detect.outputs.packages }}
+      run_test: ${{ steps.detect.outputs.run_test }}
+      test_api: ${{ steps.detect.outputs.test_api }}
+      test_match_core: ${{ steps.detect.outputs.test_match_core }}
+      test_relay: ${{ steps.detect.outputs.test_relay }}
+      run_build: ${{ steps.detect.outputs.run_build }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.3
+      - id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=""
+          case "${{ github.event_name }}" in
+            pull_request) base="${{ github.event.pull_request.base.sha }}" ;;
+            push) base="${{ github.event.before }}" ;;
+          esac
+          result="$(bun scripts/ci-affected.ts --workflow ci --base "$base")"
+          echo "$result"
+          for key in fallback run_typecheck run_test test_api test_match_core test_relay run_build; do
+            echo "$key=$(jq -r ".$key" <<< "$result")" >> "$GITHUB_OUTPUT"
+          done
+          echo "packages=$(jq -c '.packages' <<< "$result")" >> "$GITHUB_OUTPUT"
+
   lint:
     name: Lint (Biome)
     runs-on: ubuntu-latest
@@ -53,6 +93,8 @@ jobs:
 
   typecheck:
     name: Typecheck (tsc)
+    needs: changes
+    if: needs.changes.outputs.run_typecheck == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,11 +109,32 @@ jobs:
           key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
           restore-keys: |
             ${{ runner.os }}-bun-
+      - uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-typecheck-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-typecheck-
       - run: bun install --ignore-scripts
-      - run: bun run typecheck
+      - name: Typecheck affected workspaces
+        env:
+          FALLBACK: ${{ needs.changes.outputs.fallback }}
+          PACKAGES_JSON: ${{ needs.changes.outputs.packages }}
+        run: |
+          set -euo pipefail
+          if [ "$FALLBACK" = "true" ]; then
+            bun run typecheck
+          else
+            mapfile -t pkgs < <(jq -r '.[]' <<< "$PACKAGES_JSON")
+            args=()
+            for p in "${pkgs[@]}"; do args+=(--filter "$p"); done
+            bunx turbo run typecheck "${args[@]}"
+          fi
 
   test:
     name: Test (@repo/api, @repo/match-core, @repo/relay)
+    needs: changes
+    if: needs.changes.outputs.run_test == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -87,13 +150,18 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-bun-
       - run: bun install --ignore-scripts
-      - run: bun run --filter @repo/api test
-      - run: bun run --filter @repo/match-core test
+      - if: needs.changes.outputs.test_api == 'true'
+        run: bun run --filter @repo/api test
+      - if: needs.changes.outputs.test_match_core == 'true'
+        run: bun run --filter @repo/match-core test
       # The relay's Postgres adapter tests skip here; web-games-ci.yml runs them on a database.
-      - run: bun run --filter @repo/relay test
+      - if: needs.changes.outputs.test_relay == 'true'
+        run: bun run --filter @repo/relay test
 
   build:
     name: Build
+    needs: changes
+    if: needs.changes.outputs.run_build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -108,8 +176,44 @@ jobs:
           key: ${{ runner.os }}-bun-${{ hashFiles('**/bun.lock') }}
           restore-keys: |
             ${{ runner.os }}-bun-
+      - uses: actions/cache@v4
+        with:
+          path: .turbo
+          key: ${{ runner.os }}-turbo-build-${{ github.sha }}
+          restore-keys: |
+            ${{ runner.os }}-turbo-build-
       - run: bun install --ignore-scripts
-      - run: bun run build
+      - name: Build affected workspaces
         env:
           # @repo/api throws at import without it; page-data collection never signs anything.
           API_JWT_SECRET: ci-build-only-placeholder
+          FALLBACK: ${{ needs.changes.outputs.fallback }}
+          PACKAGES_JSON: ${{ needs.changes.outputs.packages }}
+        run: |
+          set -euo pipefail
+          if [ "$FALLBACK" = "true" ]; then
+            bun run build
+          else
+            mapfile -t pkgs < <(jq -r '.[]' <<< "$PACKAGES_JSON")
+            args=()
+            for p in "${pkgs[@]}"; do args+=(--filter "$p"); done
+            bunx turbo run build "${args[@]}"
+          fi
+
+  gate:
+    name: CI Gate
+    needs: [changes, lint, typecheck, test, build]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all required CI jobs passed or were skipped
+        env:
+          RESULTS_JSON: ${{ toJSON(needs.*.result) }}
+        run: |
+          set -euo pipefail
+          echo "$RESULTS_JSON"
+          if jq -e 'any(.[]; . != "success" and . != "skipped")' <<< "$RESULTS_JSON" >/dev/null; then
+            echo "One or more CI jobs failed or were cancelled." >&2
+            exit 1
+          fi

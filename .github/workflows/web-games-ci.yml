@@ -44,6 +44,7 @@ on:
       - "apps-games/solitaire-core/**"
       - "apps-games/two-player/**"
       - "apps-games/two-player-core/**"
+      - "apps-games/two-player-shared/**"
       - "packages/api/src/games/solitaire/**"
       - "packages/db/src/schema-solitaire.ts"
       - "packages/db/migrations/**"
@@ -54,6 +55,8 @@ on:
       - "apps/relay/**"
       - "apps/web/app/api/chess/**"
       - "apps/web/app/arcade/**"
+      - "scripts/ci-affected.ts"
+      - "scripts/ci-graph.ts"
       - "bun.lock"
       - "package.json"
       - ".github/workflows/web-games-ci.yml"
@@ -102,6 +105,7 @@ on:
       - "apps-games/solitaire-core/**"
       - "apps-games/two-player/**"
       - "apps-games/two-player-core/**"
+      - "apps-games/two-player-shared/**"
       - "packages/api/src/games/solitaire/**"
       - "packages/db/src/schema-solitaire.ts"
       - "packages/db/migrations/**"
@@ -112,6 +116,8 @@ on:
       - "apps/relay/**"
       - "apps/web/app/api/chess/**"
       - "apps/web/app/arcade/**"
+      - "scripts/ci-affected.ts"
+      - "scripts/ci-graph.ts"
       - "bun.lock"
       - "package.json"
       - ".github/workflows/web-games-ci.yml"
@@ -127,8 +133,53 @@ env:
   NODE_VERSION: "24"
 
 jobs:
+  changes:
+    name: Determine affected web games
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      fallback: ${{ steps.detect.outputs.fallback }}
+      quality: ${{ steps.detect.outputs.quality }}
+      quality_packages: ${{ steps.detect.outputs.quality_packages }}
+      quality_test_packages: ${{ steps.detect.outputs.quality_test_packages }}
+      two_player_core: ${{ steps.detect.outputs.two_player_core }}
+      chess_api: ${{ steps.detect.outputs.chess_api }}
+      arcade_api: ${{ steps.detect.outputs.arcade_api }}
+      solitaire_api: ${{ steps.detect.outputs.solitaire_api }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+      - name: Read the Bun version from package.json
+        id: bun
+        run: echo "version=$(node -p "require('./package.json').packageManager.replace(/^bun@/, '')")" >> "$GITHUB_OUTPUT"
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: ${{ steps.bun.outputs.version }}
+      - id: detect
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=""
+          case "${{ github.event_name }}" in
+            pull_request) base="${{ github.event.pull_request.base.sha }}" ;;
+            push) base="${{ github.event.before }}" ;;
+          esac
+          result="$(bun scripts/ci-affected.ts --workflow web-games --base "$base")"
+          echo "$result"
+          for key in fallback quality two_player_core chess_api arcade_api solitaire_api; do
+            echo "$key=$(jq -r ".$key" <<< "$result")" >> "$GITHUB_OUTPUT"
+          done
+          echo "quality_packages=$(jq -c '.quality_packages' <<< "$result")" >> "$GITHUB_OUTPUT"
+          echo "quality_test_packages=$(jq -c '.quality_test_packages' <<< "$result")" >> "$GITHUB_OUTPUT"
+
   quality:
     name: Typecheck, test, build
+    needs: changes
+    if: needs.changes.outputs.quality == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -143,23 +194,65 @@ jobs:
         with:
           bun-version: ${{ steps.bun.outputs.version }}
       - run: bun install --frozen-lockfile
-      - run: bun run web-games:typecheck
+      - name: Typecheck affected web games
+        env:
+          FALLBACK: ${{ needs.changes.outputs.fallback }}
+          PACKAGES_JSON: ${{ needs.changes.outputs.quality_packages }}
+        run: |
+          set -euo pipefail
+          if [ "$FALLBACK" = "true" ]; then
+            bun run web-games:typecheck
+          else
+            mapfile -t pkgs < <(jq -r '.[]' <<< "$PACKAGES_JSON")
+            args=()
+            for p in "${pkgs[@]}"; do args+=(--filter "$p"); done
+            bun run "${args[@]}" typecheck
+          fi
       # CHESS_FAST=1 skips the self-play ladder, deep-search and perft cases in chess-core (about
       # eight minutes). The chess_api job below runs the full chess-core suite without it, so
       # nothing goes unchecked; this job stays well inside its time limit.
       # web-games:test leaves out @web-games/two-player-core (about 6,000 tests, the slowest
       # package by far): the two_player_core job below runs it in parallel shards.
-      - run: bun run web-games:test
+      - name: Test affected web games
         env:
           CHESS_FAST: "1"
-      - run: bun run web-games:build
+          FALLBACK: ${{ needs.changes.outputs.fallback }}
+          PACKAGES_JSON: ${{ needs.changes.outputs.quality_test_packages }}
+        run: |
+          set -euo pipefail
+          if [ "$FALLBACK" = "true" ]; then
+            bun run web-games:test
+          else
+            mapfile -t pkgs < <(jq -r '.[]' <<< "$PACKAGES_JSON")
+            if [ "${#pkgs[@]}" -gt 0 ]; then
+              args=()
+              for p in "${pkgs[@]}"; do args+=(--filter "$p"); done
+              bun run --sequential --no-exit-on-error "${args[@]}" test
+            fi
+          fi
+      - name: Build affected web games
+        env:
+          FALLBACK: ${{ needs.changes.outputs.fallback }}
+          PACKAGES_JSON: ${{ needs.changes.outputs.quality_packages }}
+        run: |
+          set -euo pipefail
+          if [ "$FALLBACK" = "true" ]; then
+            bun run web-games:build
+          else
+            mapfile -t pkgs < <(jq -r '.[]' <<< "$PACKAGES_JSON")
+            args=()
+            for p in "${pkgs[@]}"; do args+=(--filter "$p"); done
+            bun run "${args[@]}" build
+          fi
 
   # The two-player pack's core suite (399 files, about 6,000 tests) is the slowest package by far.
   # Run inside "quality" it pushed that job past its 30 minute limit, so it runs here instead, split
-  # into parallel vitest shards. "quality" still typechecks and builds every package, this one
-  # (with its siblings) only tests. Same path filters as the rest of the workflow.
+  # into parallel vitest shards. "quality" still typechecks and builds every affected package; this
+  # job runs only when two-player-core or its dependencies change.
   two_player_core:
     name: Two-player core tests (shard ${{ matrix.shard }}/3)
+    needs: changes
+    if: needs.changes.outputs.two_player_core == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
@@ -187,6 +280,8 @@ jobs:
   # protocol and Redis bus on an in-process fake) plus the Drizzle adapter on a real PostgreSQL.
   chess_api:
     name: Chess API tests (PostgreSQL)
+    needs: changes
+    if: needs.changes.outputs.chess_api == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -259,6 +354,8 @@ jobs:
   # daily replay with the five game cores, and the Drizzle adapter on a real PostgreSQL.
   arcade_api:
     name: Arcade API tests (PostgreSQL)
+    needs: changes
+    if: needs.changes.outputs.arcade_api == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -316,6 +413,8 @@ jobs:
   # Postgres suite refuses any host other than localhost and only empties the three solitaire tables.
   solitaire_api:
     name: Solitaire API tests (PostgreSQL)
+    needs: changes
+    if: needs.changes.outputs.solitaire_api == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     services:
@@ -358,3 +457,21 @@ jobs:
         run: bun run --filter @web-games/solitaire-core test
       - name: Solitaire API tests (routes, daily replay, deletion, Drizzle on PostgreSQL)
         run: bun run --filter @repo/api test src/games/solitaire
+
+  gate:
+    name: Web Games Gate
+    needs: [changes, quality, two_player_core, chess_api, arcade_api, solitaire_api]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all required web games jobs passed or were skipped
+        env:
+          RESULTS_JSON: ${{ toJSON(needs.*.result) }}
+        run: |
+          set -euo pipefail
+          echo "$RESULTS_JSON"
+          if jq -e 'any(.[]; . != "success" and . != "skipped")' <<< "$RESULTS_JSON" >/dev/null; then
+            echo "One or more Web Games CI jobs failed or were cancelled." >&2
+            exit 1
+          fi

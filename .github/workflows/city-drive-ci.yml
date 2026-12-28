@@ -4,7 +4,8 @@ on:
   push:
     branches: [main]
     paths:
-      - "apps-games/**"
+      - "apps-games/city-drive/**"
+      - "apps-games/city-drive-core/**"
       - "package.json"
       - "bun.lock"
       - "knip.json"
@@ -14,7 +15,8 @@ on:
   pull_request:
     branches: [main]
     paths:
-      - "apps-games/**"
+      - "apps-games/city-drive/**"
+      - "apps-games/city-drive-core/**"
       - "package.json"
       - "bun.lock"
       - "knip.json"

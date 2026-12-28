@@ -15,7 +15,10 @@ on:
       - "knip.json"
       - "packages/api/**"
       - "packages/db/**"
-      - ".github/workflows/**"
+      - "scripts/ci-affected.ts"
+      - "scripts/ci-graph.ts"
+      - ".github/workflows/games-ci.yml"
+      - ".github/workflows/games-build.yml"
   pull_request:
     # The epic 33 PRs are stacked: each targets the previous branch, not main, so they need the
     # second pattern or the Postgres, rules and Flutter suites never run on them.
@@ -32,7 +35,10 @@ on:
       - "knip.json"
       - "packages/api/**"
       - "packages/db/**"
-      - ".github/workflows/**"
+      - "scripts/ci-affected.ts"
+      - "scripts/ci-graph.ts"
+      - ".github/workflows/games-ci.yml"
+      - ".github/workflows/games-build.yml"
   workflow_dispatch:
 
 concurrency:
@@ -57,6 +63,13 @@ jobs:
       apps: ${{ steps.detect.outputs.apps }}
       web_apps: ${{ steps.detect.outputs.web_apps }}
       fallback: ${{ steps.detect.outputs.fallback }}
+      dart: ${{ steps.detect.outputs.dart }}
+      quality: ${{ steps.detect.outputs.quality }}
+      merge_relay_backend: ${{ steps.detect.outputs.merge_relay_backend }}
+      ludo_firestore_rules: ${{ steps.detect.outputs.ludo_firestore_rules }}
+      ludo_google_services: ${{ steps.detect.outputs.ludo_google_services }}
+      generator: ${{ steps.detect.outputs.generator }}
+      knip: ${{ steps.detect.outputs.knip }}
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -83,10 +96,16 @@ jobs:
           echo "apps=$(echo "$result" | jq -c '.apps')" >> "$GITHUB_OUTPUT"
           echo "web_apps=$(echo "$result" | jq -c '.web_apps')" >> "$GITHUB_OUTPUT"
           echo "fallback=$(echo "$result" | jq -r '.fallback')" >> "$GITHUB_OUTPUT"
+          plan="$(bun scripts/ci-affected.ts --workflow games --base "$base")"
+          echo "$plan"
+          for key in dart quality merge_relay_backend ludo_firestore_rules ludo_google_services generator knip; do
+            echo "$key=$(jq -r ".$key" <<< "$plan")" >> "$GITHUB_OUTPUT"
+          done
 
   dart:
     name: Pure Dart packages
     needs: affected
+    if: needs.affected.outputs.dart == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -112,6 +131,7 @@ jobs:
   quality:
     name: Gaming configuration and tooling gates
     needs: affected
+    if: needs.affected.outputs.quality == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -136,7 +156,8 @@ jobs:
 
   merge_relay_backend:
     name: Merge Relay API and Next smoke
-    needs: quality
+    needs: [affected, quality]
+    if: always() && needs.affected.outputs.merge_relay_backend == 'true' && (needs.quality.result == 'success' || needs.quality.result == 'skipped')
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -275,6 +296,8 @@ jobs:
 
   ludo_firestore_rules:
     name: Ludo Firestore rules (emulator)
+    needs: affected
+    if: needs.affected.outputs.ludo_firestore_rules == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -301,6 +324,8 @@ jobs:
   # goldens, stay gating in the "Android ludo" job. Nothing is uploaded.
   ludo_google_services:
     name: Ludo Android google-services build
+    needs: affected
+    if: needs.affected.outputs.ludo_google_services == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -376,6 +401,7 @@ jobs:
   generator:
     name: Generic sixth-app generator
     needs: affected
+    if: needs.affected.outputs.generator == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -401,6 +427,7 @@ jobs:
   knip:
     name: Knip stale-code gate
     needs: affected
+    if: needs.affected.outputs.knip == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
@@ -409,3 +436,31 @@ jobs:
           bun-version: ${{ env.BUN_VERSION }}
       - run: bun install --frozen-lockfile
       - run: bun run knip:ci
+
+  gate:
+    name: Gaming Portfolio Gate
+    needs:
+      - affected
+      - dart
+      - quality
+      - merge_relay_backend
+      - android
+      - ios_unsigned
+      - ludo_firestore_rules
+      - ludo_google_services
+      - generator
+      - knip
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify all required gaming portfolio jobs passed or were skipped
+        env:
+          RESULTS_JSON: ${{ toJSON(needs.*.result) }}
+        run: |
+          set -euo pipefail
+          echo "$RESULTS_JSON"
+          if jq -e 'any(.[]; . != "success" and . != "skipped")' <<< "$RESULTS_JSON" >/dev/null; then
+            echo "One or more Gaming Portfolio CI jobs failed or were cancelled." >&2
+            exit 1
+          fi

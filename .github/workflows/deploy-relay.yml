@@ -28,7 +28,7 @@ permissions:
 
 concurrency:
   group: deploy-relay-${{ github.head_ref || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   IMAGE: ghcr.io/ai-genapps/match-relay

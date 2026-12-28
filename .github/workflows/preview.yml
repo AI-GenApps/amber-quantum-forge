@@ -1,6 +1,19 @@
 name: preview
 
-on: pull_request
+on:
+  pull_request:
+    paths:
+      - 'apps/native/**'
+      - 'plugins/expo/**'
+      - 'packages/ui/**'
+      - 'packages/analytics/**'
+      - 'package.json'
+      - 'bun.lock'
+      - '.github/workflows/preview.yml'
+
+concurrency:
+  group: eas-preview-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   update:
