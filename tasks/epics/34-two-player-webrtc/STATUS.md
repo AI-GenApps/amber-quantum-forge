@@ -14,6 +14,7 @@
 | [08 Validate fast motion with Air Hockey](08-physics.md) | 06 | [~] in-progress |
 | [09 Stage, measure and roll back the pilot](09-release.md) | 07,08 | [~] in-progress |
 | [10 Expand by tested game capability](10-catalog.md) | 09 | [~] in-progress |
+| [11 Party rooms for 2–5 players](11-party-multiplayer.md) | 10 | [~] in-progress |
 
 [Coverage across 104 games](coverage.md) • [First public turn batch](10a-public-turns.md) • [Forced boards and bonus turns](10b-grid-turns.md) • [Privacy audit](10c-private-games.md)
 

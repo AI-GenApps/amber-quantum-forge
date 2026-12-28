@@ -1,12 +1,12 @@
 ---
-status: pending
+status: in-progress
 commit_scope: two-player
 depends_on: ["10"]
 ---
 
 # Phase 11 — Thumbfoolery party rooms for 2–5 players
 
-**Proposal only.** No implementation or rollout is authorized by this document. The player limit includes the host. A five-player room has one host and four guests, each on their own screen.
+Implementation authorized for the private pilot. Public rollout remains gated. The player limit includes the host. A five-player room has one host and four guests, each on their own screen.
 
 ## Outcome and boundaries
 
@@ -18,9 +18,9 @@ Exclude public matchmaking, spectators, chat, bot replacements, money, ranked sc
 
 ## 11.0 — Baseline and decisions
 
-- [ ] Record the merged Phase 10 commit and staging version, current [coverage](coverage.md), open [release gates](STATUS.md) and [private-game review](10c-private-games.md). Capture two-phone pairing time, relay usage and match results for comparison.
-- [ ] Confirm pilot scope. Proposed first game is Snakes and Ladders, followed by separate Poker and Shape Snap pilots. A five-phone public-board match is the first milestone. Additional games can ship independently.
-- [ ] Review the trust model. The host can inspect authoritative state and influence results. Direct connections may reveal network addresses to the host and guest. Tell players before they join. If hidden cards must be protected from the host, require server authority for Poker or defer it.
+- [x] Record the merged Phase 10 commit and staging version, current [coverage](coverage.md), open [release gates](STATUS.md) and [private-game review](10c-private-games.md). Capture two-phone pairing time, relay usage and match results for comparison.
+- [x] Confirm pilot scope. Proposed first game is Snakes and Ladders, followed by separate Poker and Shape Snap pilots. A five-phone public-board match is the first milestone. Additional games can ship independently.
+- [x] Review the trust model. The host can inspect authoritative state and influence results. Direct connections may reveal network addresses to the host and guest. Tell players before they join. If hidden cards must be protected from the host, require server authority for Poker or defer it.
 - [ ] Agree on the staging budget, abort threshold and alert owner before sustained relay testing. Treat timings, quotas and launch targets below as proposals to validate.
 
 **Exit** — Document decisions, remaining Phase 10 dependencies and rollback baseline. No party UI is visible yet.
@@ -40,8 +40,8 @@ The Worker manages membership, signaling and short-lived ICE credentials. Each g
 
 ## 11.1 — Contracts and compatibility
 
-- [ ] Define a party protocol namespace, proposed API root `/api/duo/v2/parties` and distinct invite fragment. Reject incompatible clients before reserving a place. Keep v1 URLs, storage and two-phone routes intact.
-- [ ] Separate opaque member identity, display seat, host role and reconnect credential. Issue fixed seat numbers 1–5 with accessible names, icons and colours. Never rely on colour alone. Do not widen the existing p1/p2 union across the catalog.
+- [x] Define a party protocol namespace, proposed API root `/api/duo/v2/parties` and distinct invite fragment. Reject incompatible clients before reserving a place. Keep v1 URLs, storage and two-phone routes intact.
+- [x] Separate opaque member identity, display seat, host role and reconnect credential. Issue fixed seat numbers 1–5 with accessible names, icons and colours. Never rely on colour alone. Do not widen the existing p1/p2 union across the catalog.
 - [ ] Define a game manifest with explicit allowed player counts, adapter version, visibility rules, transport needs and rollout status. Only offer the intersection supported by the Worker, host and every connected guest at the current count. Unknown games default to unavailable.
 - [ ] Define strict schemas for roster changes, ready, start, action, acknowledgement, snapshot, pause, recovery, leave and result. Carry roster revision, match generation, connection epoch and sequence where applicable. Keep turn revision separate from message sequence.
 - [ ] Add size, rate and numeric bounds. Reject unknown fields, wrong game, stale sessions and invalid actions. Validate outgoing seat projections and incoming frames.
@@ -140,3 +140,15 @@ Animal Quiz uses private deduction and a handoff. Define a group deduction varia
 4. **Release decision** — 11.7 for each enabled game. Record evidence, known limitations, staging version and rollback target. Keep unqualified games disabled.
 
 When implementation is authorized, convert each numbered work item into a tracked task with its own tests and commit. Update the [epic status](STATUS.md) and coverage matrix only as work is verified.
+
+## Implementation log
+
+### 11.0 — Decisions
+
+Phase 10 baseline is `7c91304c` with nine local pilot games. The last verified hosted version `0403d719-ff8a-40f7-866e-58d18a3f5660` covers six games after the redesign. Both ordinary and forced TURN matches passed. The earlier opt-in Four in a Row relay sample took 343 ms after pairing notification. No representative relay ratio or five-device benchmark is available.
+
+Use a separate opt-in local build for Snakes and Ladders. The host controls rolls and results. Explain host trust and peer address visibility before joining. Keep Poker and Shape Snap disabled. Phase 10 physical qualification, private-game review and spending controls remain open. No sustained relay tests or live party rollout until an owner, limit and abort threshold are agreed. Roll back by disabling party admission and restoring the matching assets and Worker.
+
+### 11.1 — Contracts
+
+The separate party export bounds frames, seats and the public board. Protocol tests pass for counts 2–5 and reject other counts, malformed actions and unsupported adapters. Runtime sequencing and roster checks follow in the service and runner.
