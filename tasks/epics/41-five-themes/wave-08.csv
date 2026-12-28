@@ -1,16 +1,16 @@
 Wave,Batch,ID,Game,Slug,Family,Bot supported,Theme,Art brief,Thumbnail,In-game art,Visual QA,Gameplay QA,Approval,Focus,Owner,Evidence link,Notes
-08 Other,08-01,2,Mystery Faces,mystery-faces,Other,True,Pop,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,2,Mystery Faces,mystery-faces,Other,True,Rush,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,2,Mystery Faces,mystery-faces,Other,True,Club,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,2,Mystery Faces,mystery-faces,Other,True,Puff,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,2,Mystery Faces,mystery-faces,Other,True,Byte,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,81,Topping Memory,topping-memory,Other,True,Pop,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,81,Topping Memory,topping-memory,Other,True,Rush,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,81,Topping Memory,topping-memory,Other,True,Club,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,81,Topping Memory,topping-memory,Other,True,Puff,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,81,Topping Memory,topping-memory,Other,True,Byte,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,97,Animal Quiz,animal-quiz,Other,True,Pop,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,97,Animal Quiz,animal-quiz,Other,True,Rush,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,97,Animal Quiz,animal-quiz,Other,True,Club,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,97,Animal Quiz,animal-quiz,Other,True,Puff,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
-08 Other,08-01,97,Animal Quiz,animal-quiz,Other,True,Byte,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md,
+08 Other,08-01,2,Mystery Faces,mystery-faces,Other,True,Pop,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"1f560361d3f8 · pop-mystery-faces-{360,390}.png"
+08 Other,08-01,2,Mystery Faces,mystery-faces,Other,True,Rush,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"76b67ff116c6 · rush-mystery-faces-{360,390}.png"
+08 Other,08-01,2,Mystery Faces,mystery-faces,Other,True,Club,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"00abad239d73 · club-mystery-faces-{360,390}.png"
+08 Other,08-01,2,Mystery Faces,mystery-faces,Other,True,Puff,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"54b26b20e265 · puff-mystery-faces-{360,390}.png"
+08 Other,08-01,2,Mystery Faces,mystery-faces,Other,True,Byte,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"937e761c0157 · byte-mystery-faces-{360,390}.png"
+08 Other,08-01,81,Topping Memory,topping-memory,Other,True,Pop,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"07e3ae80ac9a · pop-topping-memory-{360,390}.png"
+08 Other,08-01,81,Topping Memory,topping-memory,Other,True,Rush,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"c1bd84e365d0 · rush-topping-memory-{360,390}.png"
+08 Other,08-01,81,Topping Memory,topping-memory,Other,True,Club,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"2eefaf0f831b · club-topping-memory-{360,390}.png"
+08 Other,08-01,81,Topping Memory,topping-memory,Other,True,Puff,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"88b950e4ee46 · puff-topping-memory-{360,390}.png"
+08 Other,08-01,81,Topping Memory,topping-memory,Other,True,Byte,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"620e98584ee2 · byte-topping-memory-{360,390}.png"
+08 Other,08-01,97,Animal Quiz,animal-quiz,Other,True,Pop,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"9990e95bd49a · pop-animal-quiz-{360,390}.png"
+08 Other,08-01,97,Animal Quiz,animal-quiz,Other,True,Rush,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"c3181ca0154a · rush-animal-quiz-{360,390}.png"
+08 Other,08-01,97,Animal Quiz,animal-quiz,Other,True,Club,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"7e8bcbcbcb6b · club-animal-quiz-{360,390}.png"
+08 Other,08-01,97,Animal Quiz,animal-quiz,Other,True,Puff,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"a50e80eef7d5 · puff-animal-quiz-{360,390}.png"
+08 Other,08-01,97,Animal Quiz,animal-quiz,Other,True,Byte,Review,Review,Review,Review,In progress,Pending,Game-specific feedback and alternate states,,08.md#review-evidence,"ce44749ee99f · byte-animal-quiz-{360,390}.png"
