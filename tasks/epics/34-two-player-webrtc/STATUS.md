@@ -77,7 +77,7 @@ Implemented phases 01–09 through local qualification. The external test gates 
 
 ## Multiple Phones
 
-[Phase 12](12-unified.md) supersedes the [local pilot](11-party-multiplayer.md). Web rooms support 24 games with two players. Poker and Snakes and Ladders also support three through five. Quick pair supports nine of the 24. The existing production URL serves both room sizes. Physical device and network qualification remains open.
+[Phase 12](12-unified.md) supersedes the [local pilot](11-party-multiplayer.md). Web rooms support 104 games with two players. Poker and Snakes and Ladders also support three through five. Quick pair supports 89 of the 104. The existing production URL serves both room sizes. Physical device and network qualification remains open.
 
 ## Web player identity
 

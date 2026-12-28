@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
-import { accepts, decode, type Frame, frame, signal } from "./index";
+import { tables } from "./games";
+import { accepts, decode, type Frame, frame, isMotionAction, pairGames, signal } from "./index";
 
 it("rejects malformed, oversized and cross-channel data", () => {
   const valid = { type: "ready", generation: 1 };
@@ -9,7 +10,7 @@ it("rejects malformed, oversized and cross-channel data", () => {
     null,
     JSON.stringify({ ...valid, generation: -1 }),
     JSON.stringify({ ...valid, seat: "p2" }),
-    " ".repeat(17000),
+    " ".repeat(33000),
   ])
     expect(decode(frame, value)).toBeNull();
   expect(signal.safeParse(valid).success).toBe(false);
@@ -49,4 +50,20 @@ it("keeps the shared cell action bounded by game", () => {
   expect(accepts("tic-tac-toe", { cell: 9 })).toBe(false);
   expect(accepts("reversi", { cell: 63 })).toBe(true);
   expect(accepts("four-in-a-row", { cell: 1 })).toBe(false);
+});
+
+it("covers all 104 games and distinguishes motion from discrete realtime actions", () => {
+  expect(pairGames).toHaveLength(89);
+  expect(tables).toHaveLength(14);
+  expect(new Set([...pairGames, ...tables, "snakes-ladders"]).size).toBe(104);
+  expect(isMotionAction({ type: "move", x: 10, y: 20 })).toBe(true);
+  expect(isMotionAction({ type: "steer", x: 0.5, y: -0.5 })).toBe(true);
+  expect(isMotionAction({ type: "aim", dx: 12, dy: -8 })).toBe(true);
+  expect(isMotionAction({ type: "steer", dir: -1 })).toBe(false);
+  expect(isMotionAction({ type: "release" })).toBe(false);
+  expect(isMotionAction({ type: "tap" })).toBe(false);
+  expect(accepts("snow-fight", { type: "aim", dx: 10, dy: -5 })).toBe(true);
+  expect(accepts("rock-paper-scissors", { pick: "rock" })).toBe(true);
+  expect(accepts("quick-math", { answer: 42 })).toBe(true);
+  expect(accepts("shape-snap", { tap: 2 })).toBe(true);
 });

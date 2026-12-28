@@ -1,19 +1,23 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { create, frame, pilots, version, views } from "@repo/duo-protocol";
+import { create, frame, isPilot, pairGames, pilots, version, views } from "@repo/duo-protocol";
+import { isTable, tables } from "@repo/duo-protocol/games";
 import { expect, it } from "vitest";
 import { CATALOG, loadGame } from "../../two-player-shared/src/catalog";
 import { capabilities } from "../../two-player-shared/src/online/capabilities";
 import { enabled } from "../../two-player-shared/src/online/flags";
 
-it("keeps production aligned with the nine approved games and the 2–5 player room", () => {
+it("keeps production aligned with all 104 multiplayer games and the 2–5 player room", () => {
   const read = (file: string) =>
     JSON.parse(readFileSync(join(import.meta.dirname, "..", file), "utf8"));
   const { env } = read("../../apps/duo-worker/wrangler.jsonc");
-  expect(env.local.vars.GAMES).toBe(pilots.join(","));
-  expect(env.staging.vars.GAMES).toBe(pilots.join(","));
+  expect(env.local.vars.GAMES).toBe("*");
+  expect(env.staging.vars.GAMES).toBe("*");
   expect(pilots).toHaveLength(9);
-  expect(env.production.vars.GAMES).toBe(pilots.join(","));
+  expect(pairGames).toHaveLength(89);
+  expect(tables).toHaveLength(14);
+  expect(new Set([...pairGames, ...tables, "snakes-ladders"]).size).toBe(CATALOG.length);
+  expect(env.production.vars.GAMES).toBe("*");
   expect(env.production.vars.ICE).toBe("turn");
   for (const target of [env.production, env.staging]) {
     expect(target.vars.PARTY_GAME).toBe("snakes-ladders");
@@ -30,11 +34,9 @@ it("keeps production aligned with the nine approved games and the 2–5 player r
   const production = read("package.json").scripts["build:production"];
   expect(production).toContain("env.production.vars.GAMES");
   expect(production).toContain("VITE_DUO_PARTY=true");
-  expect(read("package.json").scripts["build:pilot"]).toContain(
-    "VITE_DUO_GAMES=" + pilots.join(",") + " ",
-  );
+  expect(read("package.json").scripts["build:pilot"]).toContain("VITE_DUO_GAMES='*'");
   expect(Object.keys(views).sort()).toEqual([...pilots].sort());
-  for (const slug of pilots) expect(CATALOG.some((entry) => entry.slug === slug)).toBe(true);
+  for (const slug of pairGames) expect(CATALOG.some((entry) => entry.slug === slug)).toBe(true);
 });
 
 const privateGames = new Map([
@@ -46,14 +48,14 @@ const privateGames = new Map([
   ["poker", "FullTable and bot seats"],
 ]);
 
-it("keeps all games local by default, including shared tables", async () => {
+it("keeps all games local by default and covers all 104 games online", async () => {
   const rows = await Promise.all(
     CATALOG.map(async (entry) => {
       const { core, Table, FullTable } = await loadGame(entry);
       const { id, slug, archetype } = entry;
       expect(enabled(slug, "")).toBe(false);
-      const supported = enabled(slug, slug);
-      const capability = capabilities(entry, slug);
+      const supported = enabled(slug, "*");
+      const capability = capabilities(entry, "*");
       expect(capability.kind).toBe(core.kind);
       expect(capability.multiple).toBe(supported);
       expect(capability.maxPlayers).toBeGreaterThanOrEqual(capability.minPlayers);
@@ -70,17 +72,17 @@ it("keeps all games local by default, including shared tables", async () => {
       const reason =
         slug === "snakes-ladders"
           ? "Multiple Phones · 2–5 players"
-          : (privateGames.get(slug) ??
-            (FullTable || Table
-              ? "Shared table"
-              : core.passDevice
-                ? "Private handoff"
-                : core.kind === "turn"
-                  ? "Move and view review"
-                  : archetype === "RT"
-                    ? "Reaction timing review"
-                    : "Input and sync review"));
-      const adapter = core.kind === "turn" ? "Turn" : slug === "palm-slap" ? "Tap" : "Paddle";
+          : isTable(slug)
+            ? `Server table · ${privateGames.get(slug) ?? "2 players"}`
+            : "WebRTC 2-phone";
+      const adapter =
+        core.kind === "turn"
+          ? "Turn"
+          : slug === "palm-slap"
+            ? "Tap"
+            : slug === "air-hockey"
+              ? "Paddle"
+              : "Realtime";
       return (
         "| " +
         [
@@ -90,8 +92,14 @@ it("keeps all games local by default, including shared tables", async () => {
           archetype,
           entry.minTouchPoints,
           ...(supported
-            ? [adapter, slug, "Seat schema", "Chromium pair", "Pilot only"]
-            : ["—", "—", "—", "Pending", reason]),
+            ? [
+                adapter,
+                isPilot(slug) ? slug : "realtimeAction",
+                isPilot(slug) ? "Seat schema" : "Seat view",
+                isPilot(slug) ? "Chromium pair" : "Wire sync test",
+                "WebRTC pair + room",
+              ]
+            : ["—", "—", "—", "Server / Party", reason]),
         ].join(" | ") +
         " |"
       );
@@ -100,7 +108,7 @@ it("keeps all games local by default, including shared tables", async () => {
   const header = [
     "# Two-phone coverage",
     "",
-    "Generated by the online catalog test. This table tracks the nine-game two-phone protocol. Multiple Phones also supports Snakes and Ladders for 2–5 players. Chromium pairs use separate browser contexts. Physical device qualification is pending for every entry.",
+    "Generated by the online catalog test. Covers all 104 catalog games: 89 WebRTC pair/room games, 14 server-authoritative tables, and Snakes and Ladders for 2–5 players. Physical device qualification is pending for every entry.",
     "",
     "| ID | Game | Kind | Kit | Touches | Adapter | Action check | Projection | Evidence | Scope or exclusion |",
     "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |",

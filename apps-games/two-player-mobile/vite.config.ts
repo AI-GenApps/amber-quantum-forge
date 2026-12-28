@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync } from "node:fs";
-import { pilots, tables } from "@repo/duo-protocol/games";
+import { pairGames, tables } from "@repo/duo-protocol/games";
 import { defineConfig } from "vite";
 
 const release: typeof import("./release.json") = JSON.parse(
@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
     .map((f) => f.replace(/^\d+-/, ""))
     .filter((g) => !release.excluded.includes(g))
     .sort();
-  const quick = origin ? [...pilots] : [];
+  const quick = origin ? [...pairGames] : [];
   const group = origin
     ? [...quick, ...tables, "snakes-ladders"].filter((g) => games.includes(g))
     : [];

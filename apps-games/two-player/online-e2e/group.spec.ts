@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { pilots } from "@repo/duo-protocol/games";
+import { pairGames, pilots } from "@repo/duo-protocol/games";
 
 test.skip(process.env.DUO_PARTY_TEST !== "1", "Requires multi-phone rooms");
 const button = (p: Page, name: string) => p.getByRole("button", { name, exact: true });
@@ -30,7 +30,7 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   const late = await browser.newPage();
   const link = await create(host);
   await enter(host, guest, link);
-  await expect(host.getByText("24 games for 2")).toBeVisible();
+  await expect(host.getByText("104 games for 2")).toBeVisible();
   await tile(guest, "tic-tac-toe").click();
   await button(host, "Play this").click();
   for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
@@ -68,29 +68,36 @@ test("suggest, switch, wait for a seat and remove a player without reusing the c
   host.once("dialog", (d) => d.accept());
   await host.locator('[data-seat="3"] button').click();
   await expect(late.getByRole("alert")).toBeVisible();
-  await expect(host.getByText("24 games for 2")).toBeVisible();
+  await expect(host.getByText("104 games for 2")).toBeVisible();
   await expect(host.getByLabel("Invitation link")).toHaveCount(0);
   await button(host, "New code").click();
   await expect(host.getByLabel("Invitation link")).not.toHaveValue(link);
   await guest.close();
   await late.close();
 });
-test("all nine pair adapters can start inside a shared room", async ({ page: host, browser }) => {
-  const guest = await browser.newPage();
-  await enter(host, guest, await create(host));
-  for (const slug of pilots) {
-    await tile(host, slug).click();
-    for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
-    for (const p of [host, guest])
-      await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
-        timeout: 12000,
-      });
-    await button(host, "Pause").click();
-    await button(host, "Leave match").click();
-    await expect(guest.getByText("24 games for 2")).toBeVisible();
-  }
-  await guest.close();
-});
+const pairs = process.env.DUO_ALL_PAIRS === "1" ? pairGames : pilots;
+for (let offset = 0; offset < pairs.length; offset += 18) {
+  const batch = pairs.slice(offset, offset + 18);
+  test(
+    "shared room starts pair games " + (offset + 1) + " to " + (offset + batch.length),
+    async ({ page: host, browser }) => {
+      const guest = await browser.newPage();
+      await enter(host, guest, await create(host));
+      for (const slug of batch) {
+        await tile(host, slug).click();
+        for (const p of [host, guest]) await button(p, "Ready").click({ timeout: 15000 });
+        for (const p of [host, guest])
+          await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
+            timeout: 12000,
+          });
+        await button(host, "Pause").click();
+        await button(host, "Leave match").click();
+        await expect(guest.getByText("104 games for 2")).toBeVisible();
+      }
+      await guest.close();
+    },
+  );
+}
 async function startTable(host: Page, guest: Page, vote = "Ready") {
   for (const p of [host, guest]) await button(p, vote).click({ timeout: 15000 });
   await button(host, "Start game").click();
@@ -123,7 +130,9 @@ test("private tables isolate hands, survive reload and rotate the deal", async (
     await tile(host, slug).click();
     await startTable(host, guest);
     for (const p of [host, guest])
-      await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible();
+      await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
+        timeout: 12000,
+      });
     await button(host, "Pause").click();
     await button(host, "Choose game").click();
   }
@@ -148,7 +157,9 @@ test("public turn boards share a room and Chess resumes with the same position",
     await tile(host, slug).click();
     await startTable(host, guest);
     for (const p of [host, guest])
-      await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible();
+      await expect(p.locator('.online-board[data-game="' + slug + '"]')).toBeVisible({
+        timeout: 12000,
+      });
     if (slug === "chess") {
       await host.getByTestId("chs-key-p1-e2").dispatchEvent("click");
       await host.getByTestId("chs-key-p1-e4").dispatchEvent("click");

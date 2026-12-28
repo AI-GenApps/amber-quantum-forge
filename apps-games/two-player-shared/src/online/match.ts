@@ -3,41 +3,39 @@ import {
   action,
   type Frame,
   type Game,
+  isMotionAction,
   type Seat,
   type Send,
   type Snapshot,
+  validateView,
   views,
 } from "@repo/duo-protocol";
 import { createRngFromState } from "@web-games/kit";
 import { createMatchRunner, type MatchRunner } from "@web-games/two-player-core";
 import type { HockeyView } from "@web-games/two-player-core/games/73-air-hockey";
 import type { GameModule } from "../catalog";
-import { game as superGrid } from "../games/9-super-tic-tac-toe";
-import { game as grid } from "../games/33-tic-tac-toe";
-import { game as palm } from "../games/34-palm-slap";
-import { game as nim } from "../games/55-bubble-nim";
-import { game as mancala } from "../games/58-mancala";
-import { game as hockey } from "../games/73-air-hockey";
-import { game as dots } from "../games/84-dots-and-boxes";
-import { game as reversi } from "../games/90-reversi";
-import { game as four } from "../games/103-four-in-a-row";
 import { makeGameRng, newMatchSeed } from "../loop";
 import { interpolate, PaddleStream } from "./motion";
 import { TapQueue } from "./timing";
 
-const modules: Record<Game, GameModule> = {
-  "tic-tac-toe": grid,
-  "super-tic-tac-toe": superGrid,
-  mancala,
-  "dots-and-boxes": dots,
-  "bubble-nim": nim,
-  "four-in-a-row": four,
-  reversi,
-  "palm-slap": palm,
-  "air-hockey": hockey,
-};
 type Input = Extract<Frame, { type: "input" }>;
 export type SavedMatch = NonNullable<ReturnType<Match["save"]>>;
+
+function releaseHeld(runner: MatchRunner<unknown, unknown, unknown>, seat: Seat) {
+  const releases: unknown[] = [
+    { type: "release" },
+    { type: "release", seat },
+    { type: "release", stick: "move" },
+    { type: "release", stick: "aim" },
+    { type: "press", down: false },
+    { type: "charge", on: false },
+    { type: "throttle", on: false },
+    { type: "hold", throttle: false, brake: false },
+    { type: "drive", seat, on: false },
+  ];
+  for (const item of releases) runner.submit(seat, item);
+}
+
 export class Match {
   private seed = newMatchSeed();
   save() {
@@ -74,9 +72,10 @@ export class Match {
     public generation: number,
     private send: Send,
     private change: () => void,
+    game: GameModule,
     saved?: SavedMatch,
   ) {
-    this.game = modules[slug];
+    this.game = game;
     if (seat === "p1") {
       this.seed = saved?.seed ?? this.seed;
       this.runner = createMatchRunner({
@@ -94,9 +93,9 @@ export class Match {
   suspend() {
     this.stop();
     this.taps.clear();
-    if (this.slug === "air-hockey") {
-      this.runner?.submit("p1", { type: "release" });
-      this.runner?.submit("p2", { type: "release" });
+    if (this.runner && this.game.core.kind === "realtime") {
+      releaseHeld(this.runner, "p1");
+      releaseHeld(this.runner, "p2");
     }
     this.pending = 0;
     this.carry = 0;
@@ -112,7 +111,7 @@ export class Match {
     this.runner?.rematch();
   }
   start() {
-    if (this.slug === "air-hockey" && !this.runner)
+    if (this.game.core.kind === "realtime" && !this.runner)
       this.raf = requestAnimationFrame(this.drawGuest);
     if (!this.runner) return;
     this.publish();
@@ -121,7 +120,7 @@ export class Match {
   }
   private animate = (now: number) => {
     if (!this.runner) return;
-    if (this.paddle.expired(now)) this.runner.submit("p2", { type: "release" });
+    if (this.paddle.expired(now)) releaseHeld(this.runner, "p2");
     this.carry += Math.min(100, Math.max(0, now - this.previous));
     this.previous = now;
     while (this.carry >= 1000 / 60) {
@@ -152,6 +151,8 @@ export class Match {
     if (!runner) throw new Error("Only the host projects a view");
     const { match, tick } = runner.state();
     const { phase, round, countdown, scores, winner } = match;
+    const parsed = validateView(this.slug, runner.view(seat), views);
+    if (!parsed.success) throw new Error("Invalid seat view for " + this.slug);
     return {
       phase,
       round,
@@ -160,7 +161,7 @@ export class Match {
       winner,
       tick,
       revision: this.revision,
-      view: views[this.slug].parse(runner.view(seat)),
+      view: parsed.data,
     };
   }
   private publish(motion = false) {
@@ -205,8 +206,8 @@ export class Match {
       !accepts(this.slug, parsed.data)
     )
       return false;
-    if (!this.runner && this.slug === "air-hockey" && "type" in parsed.data) {
-      if (parsed.data.type === "move") {
+    if (!this.runner && this.game.core.kind === "realtime") {
+      if (isMotionAction(parsed.data)) {
         this.paddle.hold(parsed.data);
         return true;
       }
@@ -227,24 +228,24 @@ export class Match {
     };
     if (this.runner) return this.apply("p1", msg);
     if (this.game.core.kind === "turn") this.pending = msg.seq;
-    this.send(msg, "type" in msg.action && msg.action.type === "move");
+    this.send(msg, isMotionAction(msg.action));
     return true;
   }
   receive(msg: Frame, motion: boolean) {
     if (msg.generation !== this.generation) return;
     if (msg.type === "ack" && !this.runner && msg.seq === this.pending) this.pending = 0;
     if (msg.type === "input" && this.runner && msg.seq > this.incoming) {
-      const move = "type" in msg.action && msg.action.type === "move";
+      const move = isMotionAction(msg.action);
       if (move !== motion) return;
       this.incoming = msg.seq;
       const ok = this.apply("p2", msg);
-      if (ok && this.slug === "air-hockey") this.paddle.received(performance.now(), move);
+      if (ok && this.game.core.kind === "realtime") this.paddle.received(performance.now(), move);
       if (!move) this.send({ type: "ack", ok, seq: msg.seq, generation: this.generation });
       if (!ok && this.game.core.kind === "turn") this.publish();
     }
     if (msg.type === "state" && !this.runner && msg.seq > this.incoming) {
       if (motion && (this.game.core.kind === "turn" || msg.state.phase !== "playing")) return;
-      const view = views[this.slug].safeParse(msg.state.view);
+      const view = validateView(this.slug, msg.state.view, views);
       if (!view.success || view.data.you !== "p2" || this.state?.phase === "match-end") return;
       this.incoming = msg.seq;
       if (this.slug === "air-hockey") {
@@ -255,6 +256,8 @@ export class Match {
             ? { a: a.data, b, at: performance.now() }
             : null;
         if (msg.state.phase !== "playing") this.paddle.clear();
+      } else if (msg.state.phase !== "playing") {
+        this.paddle.clear();
       }
       this.state = { ...msg.state, view: this.blend?.a ?? view.data };
       this.change();
