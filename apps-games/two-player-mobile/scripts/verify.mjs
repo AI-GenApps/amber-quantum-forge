@@ -34,8 +34,8 @@ assert.equal(
 );
 assert.equal(new Set(meta.games).size, 103);
 assert.equal(meta.games.length, 103);
-assert.equal(meta.quick.length, meta.origin ? 9 : 0);
-assert.equal(meta.group.length, meta.origin ? 23 : 0);
+assert.equal(meta.quick.length, meta.origin ? 89 : 0);
+assert.equal(meta.group.length, meta.origin ? 103 : 0);
 assert(meta.group.every((g) => meta.games.includes(g)));
 assert(meta.quick.every((g) => meta.group.includes(g)));
 assert(!meta.games.includes("poker"));
