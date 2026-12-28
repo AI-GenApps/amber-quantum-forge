@@ -22,9 +22,16 @@ const games = Object.values(
     import: "art",
   }),
 );
+const bySlug = new Map(games.map((game) => [game.game.replace(/^\d+-/, ""), game]));
 export function cover(id: ThemeId, slug: string) {
-  const game = games.find((item) => item.game.replace(/^\d+-/, "") === slug);
+  const game = bySlug.get(slug);
   return game ? covers[game.entries[id].cover] : undefined;
+}
+export function arenaCover(id: ThemeId, slug: string) {
+  const entry = bySlug.get(slug)?.entries[id];
+  return entry?.slots.includes("field") && entry.slots.includes("score")
+    ? covers[entry.cover]
+    : undefined;
 }
 export function attach(services: AppServices) {
   installSprites(
@@ -34,7 +41,7 @@ export function attach(services: AppServices) {
       ],
   );
   services.prepareArt = async (slug) => {
-    const game = games.find((item) => item.game.replace(/^\d+-/, "") === slug);
+    const game = bySlug.get(slug);
     if (!game) return;
     await Promise.all(
       game.entries[services.settings.get().theme].art.map((path) => {
@@ -48,12 +55,7 @@ export function attach(services: AppServices) {
   };
   services.cover = (slug) => cover(services.settings.get().theme, slug);
   services.Arena = Arena;
-  const arenas = new Set(
-    games
-      .filter((g) => g.entries.pop.slots.includes("field") && g.entries.pop.slots.includes("score"))
-      .map((g) => g.game.replace(/^\d+-/, "")),
-  );
-  services.arenaCover = (slug) => (arenas.has(slug) ? services.cover?.(slug) : undefined);
+  services.arenaCover = (slug) => arenaCover(services.settings.get().theme, slug);
   services.Showcase = function Showcase() {
     return (
       <section class="showcase" aria-label="Featured games">
