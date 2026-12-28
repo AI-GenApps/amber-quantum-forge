@@ -20,7 +20,6 @@ export const realtimeAction = z.union([
   z.strictObject({ pick: z.enum(["rock", "paper", "scissors"]) }),
   z.strictObject({ tap: z.int().min(0).max(15) }),
 ]);
-export type RealtimeAction = z.infer<typeof realtimeAction>;
 
 const motionTypes = new Set(["move", "steer", "slide", "aim", "draw", "stick"]);
 export function isMotionAction(input: unknown): boolean {
