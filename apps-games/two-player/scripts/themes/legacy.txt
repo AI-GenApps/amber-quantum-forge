@@ -1,6 +1,3 @@
 2-mystery-faces
-79-ten-pin-bowling
 81-topping-memory
-86-carrom
 97-animal-quiz
-100-power-kick-golf
