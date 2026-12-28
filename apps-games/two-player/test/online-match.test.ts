@@ -1,5 +1,6 @@
 import { type Frame, views } from "@repo/duo-protocol";
 import { expect, it, vi } from "vitest";
+import { game as ticTacToe } from "../../two-player-shared/src/games/33-tic-tac-toe";
 import { Match } from "../../two-player-shared/src/online/match";
 
 it("rejects stale, illegal and duplicate inputs without leaking runner state", () => {
@@ -15,6 +16,7 @@ it("rejects stale, illegal and duplicate inputs without leaking runner state", (
     3,
     (m) => sent.push(m),
     () => {},
+    ticTacToe,
   );
   try {
     host.start();

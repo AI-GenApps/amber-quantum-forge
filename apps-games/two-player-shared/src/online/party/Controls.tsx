@@ -1,4 +1,4 @@
-import { pilots, tables } from "@repo/duo-protocol/games";
+import { pairGames, tables } from "@repo/duo-protocol/games";
 import { choice, colors, manifest, players } from "@repo/duo-protocol/party";
 import { useState } from "preact/hooks";
 import { ARCHETYPES, type CatalogFilter, filterCatalog } from "../../catalog";
@@ -23,7 +23,7 @@ export function Catalog({ session: s }: Props) {
   const [filter, setFilter] = useState<CatalogFilter>("all");
   const r = s.roster;
   if (!r) return null;
-  const common = [...pilots, manifest.game, ...tables];
+  const common = [...pairGames, manifest.game, ...tables];
   const available = games.filter((g) => compatible(g, r.members.length, common));
   const list = searchGames(
     filterCatalog(

@@ -1,8 +1,8 @@
 import { type Frame, type Game, type Session, version } from "@repo/duo-protocol";
 import type { Failure } from "@repo/duo-protocol/metrics";
-import { seatName } from "../shell/seats";
 import { enabled } from "./flags";
 import { handshake } from "./handshake";
+import { cachedGame, formatResult, preloadGame } from "./loader";
 import { Match, type SavedMatch } from "./match";
 import type { Metrics } from "./metrics";
 import { type Listener, Peer } from "./peer";
@@ -63,6 +63,7 @@ export class Lobby {
     saved?: Recovery,
   ) {
     this.game = saved ? saved.game : session.game;
+    if (this.game) void preloadGame(this.game);
     if (saved && this.host) {
       this.generation = saved.generation;
       this.room.standings = saved.standings;
@@ -153,15 +154,13 @@ export class Lobby {
   private receive(msg: Frame, motion: boolean) {
     if (this.status === "error") return;
     this.lastSeen = performance.now();
-    if (msg.type === "ping") {
-      this.peer.send({
+    if (msg.type === "ping")
+      return this.peer.send({
         type: "pong",
         generation: this.generation,
         at: msg.at,
         remote: this.lastSeen,
       });
-      return;
-    }
     if (handshake(this, msg)) return;
     if (msg.generation !== this.generation) return;
     if (msg.type === "pong") {
@@ -179,12 +178,10 @@ export class Lobby {
           this.peer.send({ type: "ackStart", generation: this.generation });
           this.scheduled = local;
         }
-      }
-      if (msg.type === "ackStart" && this.host && this.scheduled > performance.now() + 40) {
+      } else if (msg.type === "ackStart" && this.host && this.scheduled > performance.now() + 40) {
         this.peer.send({ type: "resume", generation: this.generation });
         this.startAtDeadline();
-      }
-      if (msg.type === "resume" && !this.host && this.scheduled) this.startAtDeadline();
+      } else if (msg.type === "resume" && !this.host && this.scheduled) this.startAtDeadline();
     }
     if (msg.type === "pause") return this.pause(false);
     if (msg.type === "leave") return this.fail("Your friend left.", "left");
@@ -195,10 +192,7 @@ export class Lobby {
     }
   }
   browse() {
-    if (!this.host) {
-      this.peer.send({ type: "finishMatch", generation: this.generation });
-      return;
-    }
+    if (!this.host) return this.peer.send({ type: "finishMatch", generation: this.generation });
     this.select(null);
   }
   select(game: Game | null) {
@@ -214,7 +208,10 @@ export class Lobby {
     this.metrics?.abandon();
     this.generation++;
     this.cancelStart();
-    if (game) this.metrics?.switch(game);
+    if (game) {
+      this.metrics?.switch(game);
+      void preloadGame(game);
+    }
     this.game = game;
     this.result = "";
     this.match = null;
@@ -243,56 +240,55 @@ export class Lobby {
     );
   }
   private checkReady(synced = false) {
-    if (this.game && this.mine && this.theirs) {
-      this.metrics?.bothReady();
-      if (this.game === "palm-slap" && !synced) {
-        this.schedule();
-        this.change();
-        return;
-      }
-      if (!this.paused) {
-        this.result = "";
-        this.metrics?.start();
-      }
-      this.status = "playing";
-      const resuming = this.paused;
-      this.paused = false;
-      if (resuming) this.generation++;
-      if (resuming && this.match) this.match.resume(this.generation);
-      else if (this.match) this.match.rematch(this.generation);
-      else
-        this.match = new Match(
-          this.game,
-          this.session.seat,
-          this.generation,
-          (message, motion) => this.peer.send(message, motion),
-          () => {
-            const state = this.match?.state;
-            if (state) this.metrics?.state(state);
-            if (state?.phase === "match-end") {
-              if (state.winner && this.game) this.room.record(this.game, state.winner);
-              this.result =
-                (state.winner === "draw"
-                  ? "Draw"
-                  : state.winner === "p1"
-                    ? seatName("p1") + " wins"
-                    : seatName("p2") + " wins") +
-                " · " +
-                state.scores.p1 +
-                "–" +
-                state.scores.p2;
-              this.status = "lobby";
-              this.mine = this.theirs = false;
-              this.generation++;
-              this.match?.stop();
-            }
-            this.change();
-          },
-          this.restored,
-        );
-      this.restored = undefined;
-      this.match.offset = this.host ? 0 : this.timing.best.offset;
-      this.match.start();
+    if (!this.game || !this.mine || !this.theirs) return this.change();
+    const slug = this.game;
+    const mod = cachedGame(slug);
+    if (!mod) {
+      void preloadGame(slug).then((loaded) => {
+        if (loaded && this.game === slug && this.status === "lobby") this.checkReady(synced);
+      });
+      return;
+    }
+    this.metrics?.bothReady();
+    if (slug === "palm-slap" && !synced) {
+      this.schedule();
+      return this.change();
+    }
+    if (!this.paused) {
+      this.result = "";
+      this.metrics?.start();
+    }
+    this.status = "playing";
+    const resuming = this.paused;
+    this.paused = false;
+    if (resuming) this.generation++;
+    if (resuming && this.match) this.match.resume(this.generation);
+    else if (this.match) this.match.rematch(this.generation);
+    else
+      this.match = new Match(
+        slug,
+        this.session.seat,
+        this.generation,
+        (message, motion) => this.peer.send(message, motion),
+        () => this.onMatchChange(),
+        mod,
+        this.restored,
+      );
+    this.restored = undefined;
+    this.match.offset = this.host ? 0 : this.timing.best.offset;
+    this.match.start();
+    this.change();
+  }
+  private onMatchChange() {
+    const state = this.match?.state;
+    if (state) this.metrics?.state(state);
+    if (state?.phase === "match-end") {
+      if (state.winner && this.game) this.room.record(this.game, state.winner);
+      this.result = formatResult(state);
+      this.status = "lobby";
+      this.mine = this.theirs = false;
+      this.generation++;
+      this.match?.stop();
     }
     this.change();
   }

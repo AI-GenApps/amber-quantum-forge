@@ -33,7 +33,7 @@ export class Channels {
           this.since = performance.now();
           this.count = 0;
         }
-        const msg = parse(packet, data, 18000);
+        const msg = parse(packet, data, 36000);
         if (!msg || ++this.count > 360) return lost();
         const motion = channel === this.motion;
         if (motion && (msg.type !== "pair" || !["input", "state"].includes(msg.frame.type)))

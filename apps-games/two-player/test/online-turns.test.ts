@@ -1,5 +1,6 @@
 import { action, type Frame, frame, views } from "@repo/duo-protocol";
 import { expect, it, vi } from "vitest";
+import { CATALOG, findGame, loadGame } from "../../two-player-shared/src/catalog";
 import { Match } from "../../two-player-shared/src/online/match";
 
 for (const [slug, invalid, foreign] of [
@@ -10,7 +11,10 @@ for (const [slug, invalid, foreign] of [
   ["reversi", { cell: 64 }, { row: 1, from: 0, to: 2 }],
   ["four-in-a-row", { column: 7 }, { cell: 2 }],
 ] as const) {
-  it(slug + " validates turns, restores both views and completes a match and rematch", () => {
+  it(slug + " validates turns, restores both views and completes a match and rematch", async () => {
+    const entry = findGame(CATALOG, slug);
+    if (!entry) throw new Error("Missing catalog entry: " + slug);
+    const mod = await loadGame(entry);
     let step: FrameRequestCallback = () => {};
     const raf = vi.spyOn(window, "requestAnimationFrame").mockImplementation((fn) => {
       step = fn;
@@ -24,6 +28,7 @@ for (const [slug, invalid, foreign] of [
       1,
       (msg) => guest.receive(wire(msg), false),
       () => {},
+      mod,
     );
     const guest: Match = new Match(
       slug,
@@ -31,6 +36,7 @@ for (const [slug, invalid, foreign] of [
       1,
       (msg) => host.receive(wire(msg), false),
       () => {},
+      mod,
     );
     const check = () => {
       const first = views[slug].parse(host.state?.view);

@@ -1,9 +1,10 @@
 import { z } from "zod";
-import { pilots } from "./games";
+import { isPilot, pairGames, pilots } from "./games";
+import { acceptsAction, isMotionAction, realtimeAction, seatView, validateView } from "./realtime";
 
-export { pilots };
+export { isMotionAction, isPilot, pairGames, pilots, seatView, validateView };
 export const version = "duo-1.3";
-export const game = z.enum(pilots);
+export const game = z.enum(pairGames);
 export type Game = z.infer<typeof game>;
 export const token = z.string().regex(/^[a-f0-9]{64}$/);
 export const seat = z.enum(["p1", "p2"]);
@@ -28,7 +29,7 @@ export const session = z.strictObject({
   seat,
   game: game.nullable(),
   invite: token.optional(),
-  games: z.array(game).max(pilots.length),
+  games: z.array(game).max(pairGames.length),
   expires: count,
 });
 export type Session = z.infer<typeof session>;
@@ -70,16 +71,11 @@ export const action = z.union([
     x: z.number().min(-500).max(500),
     y: z.number().min(-500).max(500),
   }),
+  realtimeAction,
 ]);
 export type Action = z.infer<typeof action>;
 export function accepts(slug: Game, input: Action) {
-  if ("board" in input) return slug === "super-tic-tac-toe";
-  if ("pit" in input) return slug === "mancala";
-  if ("line" in input) return slug === "dots-and-boxes";
-  if ("cell" in input) return slug === "reversi" || (slug === "tic-tac-toe" && input.cell <= 8);
-  if ("column" in input) return slug === "four-in-a-row";
-  if ("row" in input) return slug === "bubble-nim";
-  return input.type === "tap" ? slug === "palm-slap" : slug === "air-hockey";
+  return acceptsAction(slug, input);
 }
 export const scores = z.strictObject({ p1: count, p2: count });
 export const winner = z.enum(["p1", "p2", "draw"]).nullable();
@@ -121,7 +117,7 @@ export const frame = z.discriminatedUnion("type", [
     version: z.literal(version),
     profile,
     room: z.strictObject({ game: game.nullable(), paused: z.boolean(), standings }).optional(),
-    games: z.array(game).min(1).max(pilots.length),
+    games: z.array(game).min(1).max(pairGames.length),
   }),
   z.strictObject({ ...base, type: z.literal("select"), game: game.nullable() }),
   z.strictObject({ ...base, type: z.literal("profile"), profile }),
@@ -146,7 +142,7 @@ export type Frame = z.infer<typeof frame>;
 export type Send = (message: Frame, motion?: boolean) => void;
 export type Clock = () => number;
 export type RoomClient = (path: string, body: unknown, secret?: string) => Promise<unknown>;
-export function decode<T>(schema: z.ZodType<T>, raw: unknown, max = 16384): T | null {
+export function decode<T>(schema: z.ZodType<T>, raw: unknown, max = 32768): T | null {
   if (typeof raw !== "string" || raw.length > max) return null;
   try {
     return schema.safeParse(JSON.parse(raw)).data ?? null;

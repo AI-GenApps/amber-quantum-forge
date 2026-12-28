@@ -19,3 +19,5 @@ Use the same hostname for the life of the web account. A domain change needs an 
 From apps-games/two-player run `bun run build:production` and `bun run e2e:pilot identity.spec.ts navigation.spec.ts`. The identity suite uses localhost on port 8793 with synthetic WebAuthn credentials in isolated Chromium contexts. Verify cancellation, cross-device sign-in, guest isolation, stale revisions, recent games, favourites, sign-out, deletion and rejection of unauthorised requests. Run Worker tests and dry runs for staging and production before deploying.
 
 Local evidence on 28 December 2026 covered 70 workspace typecheck tasks, 42 Worker tests, the production build and theme isolation, and eight Chromium cases across identity, navigation and rooms. Both Worker deployment dry runs passed. The combined browser run used an alternate local port because another checkout was serving 8793.
+
+The web dependency contract includes the pinned SimpleWebAuthn browser client used in Settings. Keep the exact-version checks for external packages.

@@ -39,6 +39,7 @@ describe("two-player app config", () => {
       "@capacitor/share",
       "@capacitor/status-bar",
       "@repo/duo-protocol",
+      "@simplewebauthn/browser",
       "@web-games/kit",
       "@web-games/two-player-core",
       "@web-games/two-player-shared",

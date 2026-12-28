@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:production": "VITE_DUO_PARTY=true VITE_DUO_GAMES=$(bun -p '(await Bun.file(\"../../apps/duo-worker/wrangler.jsonc\").json()).env.production.vars.GAMES') vite build --mode production",
+    "build:production": "VITE_DUO_PARTY=true VITE_DUO_GAMES=\"$(bun -p '(await Bun.file(\"../../apps/duo-worker/wrangler.jsonc\").json()).env.production.vars.GAMES')\" vite build --mode production",
     "themes:isolation": "node scripts/themes/isolation.mjs",
     "build:themes": "VITE_DUO_THEMES=true bun run build:pilot",
     "build:party": "VITE_DUO_PARTY=true bun run build:pilot",
-    "build:pilot": "VITE_DUO_PARTY=true VITE_DUO_GAMES=tic-tac-toe,palm-slap,air-hockey,bubble-nim,reversi,four-in-a-row,super-tic-tac-toe,mancala,dots-and-boxes vite build --mode staging",
+    "build:pilot": "VITE_DUO_PARTY=true VITE_DUO_GAMES='*' vite build --mode staging",
     "e2e:pilot": "playwright test -c online.config.ts",
     "preview": "vite preview",
     "test": "vitest run",

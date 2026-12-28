@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { pilots, tables } from "@repo/duo-protocol/games";
+import { pairGames, tables } from "@repo/duo-protocol/games";
 import { expect, it } from "vitest";
 import { CATALOG, loadGame } from "../../two-player-shared/src/catalog";
 
@@ -40,7 +40,7 @@ it("inventories each loaded game and its current renderer", async () => {
       ["image", /\.webp|\.png|<img/],
       ["font", /font/],
     ] as const;
-    const room = pilots.some((g) => g === slug)
+    const room = pairGames.some((g) => g === slug)
       ? "pair+room"
       : tables.some((g) => g === slug) || slug === "snakes-ladders"
         ? "room"
