@@ -52,7 +52,23 @@ export const parallel = [
   "stampede",
   "beat-match",
 ] as const;
-export const timing = [] as const;
+export const timing = [
+  "shape-snap",
+  "tri-match",
+  "common-symbol",
+  "quick-shot",
+  "knife-toss",
+  "tug-of-war",
+  "sushi-snatch",
+  "gem-snatch",
+  "bow-rush",
+  "quick-math",
+  "gobble-gators",
+  "sumo-tap",
+  "hot-potato",
+  "cash-grab",
+  "fruit-slash",
+] as const;
 export const shared = [] as const;
 export const pairGames = [
   ...pilots,
