@@ -38,6 +38,19 @@ test("pair first, suggest, play, restore a guest and switch without rescanning",
   await expect(page.getByText("Your turn")).toBeVisible();
   await page.getByTestId("board-p1-tap-0-0").dispatchEvent("click");
   await expect(guest.getByText("Your turn")).toBeVisible();
+  await page.evaluate(() => {
+    const send = WebSocket.prototype.send;
+    const until = performance.now() + 2000;
+    WebSocket.prototype.send = function (data) {
+      if (
+        typeof data === "string" &&
+        JSON.parse(data).type === "offer" &&
+        performance.now() < until
+      )
+        return;
+      send.call(this, data);
+    };
+  });
   await guest.reload();
   for (const p of [page, guest]) {
     await expect(p.getByText("Resume", { exact: true })).toBeVisible({ timeout: 18000 });

@@ -48,6 +48,7 @@ it("keeps all games local by default, including shared tables", async () => {
       const capability = capabilities(entry, slug);
       expect(capability.kind).toBe(core.kind);
       expect(capability.multiple).toBe(supported);
+      expect(capability.maxPlayers).toBeGreaterThanOrEqual(capability.minPlayers);
       expect(capability.privateInformation).toBe(privateGames.has(slug) || !!core.passDevice);
       if (FullTable || Table || core.passDevice || privateGames.has(slug))
         expect(supported).toBe(false);

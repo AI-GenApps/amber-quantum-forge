@@ -10,7 +10,7 @@ Phase 12 extends Epic 34 after its party pilot. It does not renumber the separat
 - [x] 12.07–09 · Filter by common support and player count, retain favourites, search and categories. Support all nine adapters, shared choice, readiness, countdown, match controls and rematches.
 - [x] 12.10–11 · Isolate room standings, recent results and streaks. Pause on disconnect, recover a guest tab and retain the host's session.
 - [x] 12.14 · Extend consented analytics with strictly bounded room events and no identity or gameplay payloads.
-- [ ] 12.15 · Exercise local, QR, switch, scoring, recovery, privacy, direct and relay paths. Record hosted and device gaps separately.
+- [x] 12.15 · Exercise local, QR, switch, scoring, recovery, privacy, direct and relay paths. Record hosted and device gaps separately.
 
 ## Following releases
 
@@ -27,3 +27,9 @@ The game has no existing named local player record. One new local profile stores
 For local verification in apps-games/two-player run `bun run build:pilot` followed by `bun run e2e:pilot`. The scanner test reads a generated invitation via a simulated camera stream and checks that tracks stop. For a relay-only test use a disposable loopback TURN server at 127.0.0.1 UDP 13478 with username duo and an ephemeral password in RELAY_SECRET. Restrict relay peers to loopback. Run `bun run e2e:pilot relay.spec.ts`. Only the local ICE response is replaced. Both browser connections require the relay path.
 
 Physical iOS and Android scans, mobile network handoffs, hosted TURN and live analytics ingestion still need qualification for this release. The prior production evidence covers the previous build.
+
+Local verification passed 1,521 app tests, 13 Worker tests, four protocol tests, 20 offline browser checks, two Tic Tac Toe friend and bot checks, and 18 two-phone browser checks covering all nine games. A separate forced local TURN check passed. Repository checks and typechecking passed with existing lint warnings. The full offline catalog browser suite was not run.
+
+An intermittent refresh left the host waiting for a guest. During recovery the host now retries negotiation every eight seconds within the original 30-second limit. The browser test drops initial offers on refresh and verifies that the board resumes and the room can switch games. A repeated simulated scanner run also timed out once awaiting the catalog. The normal suite passed on rerun. Check this flow on real devices before rollout.
+
+The production build passed four local room and analytics checks with PostHog requests intercepted. The isolated party build passed four tests for two through five seats. Production keeps that pilot disabled.

@@ -81,13 +81,16 @@ export class Lobby {
     if (!this.host) this.pairing();
     void this.peer.listen();
   }
+  private retryAt = 0;
   private pairing() {
     this.metrics?.pairing();
     this.cancelStart();
     this.pause(false);
     if (this.status === "error") return;
+    if (this.status === "pairing") return;
     this.status = "pairing";
     this.deadline = Date.now() + 30000;
+    this.retryAt = Date.now() + 8000;
     this.change();
   }
   fail(reason: string, category: Failure = "network") {
@@ -116,6 +119,16 @@ export class Lobby {
         return;
       }
       this.peer.send({ type: "ping", generation: this.generation, at: now, remote: 0 });
+    }
+    if (
+      this.status === "pairing" &&
+      this.host &&
+      this.room.friend &&
+      Date.now() >= this.retryAt &&
+      Date.now() < this.deadline
+    ) {
+      this.retryAt = Date.now() + 8000;
+      this.peer.restart();
     }
     if ((this.status === "invite" || this.status === "pairing") && Date.now() > this.deadline)
       this.fail("Connection timed out. Ask for a new code.", "timeout");

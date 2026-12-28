@@ -23,7 +23,7 @@ export function capabilities(entry: GameEntry, flags?: string) {
     privateInformation,
     multiple,
     minPlayers: 2,
-    maxPlayers: multiple ? 2 : 0,
+    maxPlayers: 2,
     kind: turns.has(entry.slug) ? "turn" : "realtime",
   };
 }
