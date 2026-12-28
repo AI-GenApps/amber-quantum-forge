@@ -1,12 +1,12 @@
 # Epic 42 · Thumbfoolery mobile distribution
 
-Plan approved for tracking. All implementation tasks are pending. Ship one offline-capable Capacitor app for iOS and Android alongside the existing web game. Store submission and public release require separate approval.
+Plan approved for tracking. Implementation in progress. Native proof and owner approval remain separate. Ship one offline-capable Capacitor app for iOS and Android alongside the existing web game. Store submission and public release require separate approval.
 
 ## Milestones
 
 | Task | Depends on | Status |
 | --- | --- | --- |
-| [01 Confirm identity and release scope](01.md) | — | pending |
+| [01 Confirm identity and release scope](01.md) | — | owner review |
 | [02 Isolate the mobile target and produce installable offline builds](02.md) | 01 | pending |
 | [03 First launch and onboarding](03.md) | 02 | pending |
 | [04 Connect installed apps to hosted rooms](04.md) | 02 | pending |

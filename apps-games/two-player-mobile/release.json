@@ -1,0 +1,12 @@
+{
+  "title": "Thumbfoolery",
+  "appId": "app.w3dev.twoplayer",
+  "version": "1.0.0",
+  "build": 1,
+  "production": "https://w3games-two-player.apis.workers.dev",
+  "staging": "https://duo-pilot-staging.apis.workers.dev",
+  "reviewedCatalog": 104,
+  "excluded": ["poker"],
+  "ios": { "storeApproved": false, "teamId": null },
+  "android": { "storeApproved": false, "playFingerprint": null }
+}

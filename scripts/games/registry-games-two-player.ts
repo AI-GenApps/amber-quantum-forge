@@ -13,7 +13,7 @@ export const TWO_PLAYER_REGISTRATION: GameRegistration = {
   id: "two_player",
   canonicalName: "Thumbfoolery",
   publicTitle: "Thumbfoolery",
-  subtitle: "103 two-player games, split screen or against a bot",
+  subtitle: "104 two-player games, split screen or against a bot",
   engine: "web",
   lifecycle: "concept",
   paths: {
