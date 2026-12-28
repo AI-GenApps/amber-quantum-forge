@@ -1,10 +1,14 @@
+import { registerPlugin } from "@capacitor/core";
 import { LocalNotifications as notifications } from "@capacitor/local-notifications";
 import { useRef, useState } from "preact/hooks";
 import { id, tomorrow } from "./time";
+
+const phone = registerPlugin<{ open(): Promise<void> }>("PhoneSettings");
 export function Reminder({ slug }: { slug?: string }) {
   const modal = useRef<HTMLDialogElement>(null);
   const [time, pick] = useState("18:00");
   const [message, say] = useState("");
+  const [denied, setDenied] = useState(false);
   const [busy, lock] = useState(false);
   const [pending, mark] = useState(false);
   const at = tomorrow(time);
@@ -14,6 +18,7 @@ export function Reminder({ slug }: { slug?: string }) {
       const current = (await notifications.getPending()).notifications.find((n) => n.id === id);
       mark(!!current);
       if (action === "check") {
+        setDenied((await notifications.checkPermissions()).display === "denied");
         const date = current?.schedule?.at;
         say(
           date
@@ -35,9 +40,11 @@ export function Reminder({ slug }: { slug?: string }) {
         return;
       }
       if ((await notifications.requestPermissions()).display !== "granted") {
+        setDenied(true);
         say("Notifications are off. You can enable them in your phone’s notification settings.");
         return;
       }
+      setDenied(false);
       await notifications.schedule({
         notifications: [
           {
@@ -45,6 +52,7 @@ export function Reminder({ slug }: { slug?: string }) {
             title: "Thumbfoolery",
             body: "Time for another game?",
             schedule: { at },
+            isExactNotification: false,
             extra: slug ? { slug } : {},
           },
         ],
@@ -80,6 +88,18 @@ export function Reminder({ slug }: { slug?: string }) {
         />
         <strong>{at?.toLocaleString() ?? "Choose another time."}</strong>
         <p role="status">{message}</p>
+        {denied && (
+          <button
+            type="button"
+            onClick={() =>
+              void phone
+                .open()
+                .catch(() => say("Open Settings and choose Thumbfoolery to enable notifications."))
+            }
+          >
+            Open phone settings
+          </button>
+        )}
         <button type="button" disabled={busy || !at} onClick={() => void update("save")}>
           {pending ? "Replace reminder" : "Set reminder"}
         </button>

@@ -80,10 +80,18 @@ async function draw(path, kind = "icon", w, h) {
         }
         c.fill();
       }
+      if (w === 1024) {
+        document.body.style.margin = "0";
+        document.body.replaceChildren(canvas);
+      }
       return canvas.toDataURL();
     },
     { kind, w, h },
   );
+  if (w === 1024) {
+    await page.locator("canvas").screenshot({ path });
+    return;
+  }
   writeFileSync(path, Buffer.from(url.split(",")[1], "base64"));
 }
 try {

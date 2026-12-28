@@ -3,6 +3,12 @@ name: Deploy Cloudflare games
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "apps-games/two-player-mobile/**"
+      - "tasks/epics/42-two-player-mobile/**"
+      - ".github/workflows/two-player-mobile.yml"
+      - ".github/workflows/game-apk.yml"
+      - ".github/workflows/game-ios.yml"
   pull_request:
     branches: [main]
     paths:

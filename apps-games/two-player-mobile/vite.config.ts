@@ -1,7 +1,10 @@
-import { readdirSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { pilots, tables } from "@repo/duo-protocol/games";
 import { defineConfig } from "vite";
-import * as release from "./release.json";
+
+const release: typeof import("./release.json") = JSON.parse(
+  readFileSync(new URL("./release.json", import.meta.url), "utf8"),
+);
 
 export default defineConfig(({ mode }) => {
   if (

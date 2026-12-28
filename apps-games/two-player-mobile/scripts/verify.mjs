@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 
+const ios = readFileSync("ios/App/project.yml", "utf8");
+const android = readFileSync("android/app/build.gradle", "utf8");
 const [target, mode] = process.argv.slice(2);
 const roots = {
   android: "android/app/src/main/assets/public",
@@ -16,6 +18,20 @@ assert.equal(meta.mode, mode);
 assert.equal(meta.origin, mode === "offline" ? "" : release[mode]);
 assert.equal(meta.version, release.version);
 assert.equal(meta.build, release.build);
+assert(
+  ios.includes("CURRENT_PROJECT_VERSION: " + JSON.stringify(String(meta.build))) &&
+    ios.includes("MARKETING_VERSION: " + JSON.stringify(meta.version)) &&
+    ios.includes("PRODUCT_BUNDLE_IDENTIFIER: " + release.appId),
+);
+assert(
+  android.includes("versionCode " + meta.build + "\n") &&
+    android.includes("versionName " + JSON.stringify(meta.version)) &&
+    android.includes("applicationId " + JSON.stringify(release.appId)),
+);
+assert.equal(
+  readFileSync("ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png")[25],
+  2,
+);
 assert.equal(new Set(meta.games).size, 103);
 assert.equal(meta.games.length, 103);
 assert.equal(meta.quick.length, meta.origin ? 9 : 0);
