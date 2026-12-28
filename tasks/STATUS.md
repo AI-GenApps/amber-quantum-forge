@@ -66,6 +66,10 @@ Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Game
 | 39 | [Private games](epics/39-private-games/STATUS.md) | Release C · Six server-owned games in shared rooms. |
 | 40 | [Catalog expansion](epics/40-catalog-expansion/STATUS.md) | Release D · Public turn games in shared rooms. |
 
+## Two Player Games design
+
+- [ ] [41 · Five themes](epics/41-five-themes/STATUS.md) · Review on staging before public cutover.
+
 ### Dependency order and parallel work
 
 - Epic 33 source is in origin/main, while staging and production readiness remain unverified. Epic 34 has local implementation evidence; its [remaining plan](epics/34-two-player-webrtc/remaining-plan.md) is proposed. Epic 35.01 audit can proceed alongside remaining Epic 34 baseline work (01–09); after that baseline, 34-R01 is followed by parallel 34-R02 and 34-R03.

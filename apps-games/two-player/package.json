@@ -14,7 +14,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "e2e": "playwright test",
-    "cap:sync": "vite build && cap sync"
+    "cap:sync": "vite build && cap sync",
+    "themes:inventory": "THEME_INVENTORY=1 vitest run test/theme-inventory.test.ts"
   },
   "dependencies": {
     "@capacitor/android": "8.5.3",
