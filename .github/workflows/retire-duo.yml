@@ -1,0 +1,22 @@
+name: Retire superseded two-phone Worker
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  retire:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Confirm replacement and retire only the original pilot version
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          origin=https://w3games-two-player.apis.workers.dev
+          curl -fsS "$origin/" >/dev/null
+          test "$(curl -sS -o /dev/null -w '%{http_code}' -X POST "$origin/api/duo/v1/rooms")" = 403
+          old="https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/duo-pilot-production"
+          auth="Authorization: Bearer $CLOUDFLARE_API_TOKEN"
+          curl -fsS -H "$auth" "$old/deployments" | jq -e '.result.deployments[0].versions | length == 1 and .[0].version_id == "a8fab514-89bf-4ca4-8a67-b30a0b6bc9f2"'
+          curl --fail-with-body -sS -X DELETE -H "$auth" "$old"

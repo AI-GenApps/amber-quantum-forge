@@ -10,6 +10,7 @@ on:
       - "apps-games/web-kit/**"
       - "packages/duo-protocol/**"
       - ".github/workflows/duo-pilot.yml"
+      - "bun.lock"
   pull_request:
     paths:
       - "apps/duo-worker/**"
@@ -85,6 +86,12 @@ jobs:
 
       - name: Verify production bundle
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
+          VITE_FIREBASE_API_KEY: ${{ vars.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ vars.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ vars.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_APP_ID: ${{ vars.VITE_FIREBASE_APP_ID }}
         run: |
           (cd apps-games/two-player && bun run build:production && DUO_TEST_ENV=production bun run e2e:pilot metrics.spec.ts)
           bun -e 'import {checkSite} from "./scripts/games/cloudflare.ts"; await checkSite("apps-games/two-player/dist")'
@@ -109,7 +116,7 @@ jobs:
       - name: Verify production origin
         if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
         run: |
-          origin=https://duo-pilot-production.apis.workers.dev
+          origin=https://w3games-two-player.apis.workers.dev
           for attempt in {1..18}; do
             if curl -fsS "$origin/" | cmp -s - apps-games/two-player/dist/index.html &&
               [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$origin/api/duo/v1/rooms")" = 403 ]; then

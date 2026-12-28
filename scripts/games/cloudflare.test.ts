@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { checkSite, games, workerConfig } from "./cloudflare";
 
-test("sixteen distinct Workers with only static assets and workers.dev enabled", () => {
-  expect(new Set(games.map((game) => game.name)).size).toBe(16);
+test("fifteen distinct Workers with only static assets and workers.dev enabled", () => {
+  expect(new Set(games.map((game) => game.name)).size).toBe(15);
   for (const game of games) {
     const config = workerConfig(game.name);
     expect(config.name).toMatch(/^w3games-[a-z-]+$/);
@@ -33,4 +33,11 @@ test("validate static Vite entry and reject incomplete, private and YouTube outp
   } finally {
     await rm(site, { recursive: true, force: true });
   }
+});
+
+test("only the multiplayer workflow publishes the two-player origin", async () => {
+  const { env } = await Bun.file("apps/duo-worker/wrangler.jsonc").json();
+  expect(env.production.name).toBe("w3games-two-player");
+  expect(games.map((game) => game.name)).not.toContain(env.production.name);
+  expect(env.staging.name).toBe("duo-pilot-staging");
 });

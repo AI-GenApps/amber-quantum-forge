@@ -36,7 +36,7 @@ Players see no network statistics by default. To enable them in a development or
 
 ## Rollout and rollback
 
-The Two-phone pilot workflow publishes production after verification on relevant pushes to main or manual dispatch with deploy_production. It uses CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, DUO_PRODUCTION_TURN_KEY_ID and DUO_PRODUCTION_TURN_KEY_API_TOKEN. Missing credentials or failed TURN issuance stop publication. The static games workflow publishes a separate offline build.
+The Two-phone pilot workflow publishes production after verification on relevant pushes to main or manual dispatch with deploy_production. It uses CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, DUO_PRODUCTION_TURN_KEY_ID and DUO_PRODUCTION_TURN_KEY_API_TOKEN. Missing credentials or failed TURN issuance stop publication. Only this workflow publishes w3games-two-player.apis.workers.dev. Keep two-player out of the static publisher to protect signaling and TURN.
 
 Run `bun run build:production` from apps-games/two-player. This reads the nine approved games from the production Worker configuration and leaves parties off. Verify the assets and use `bunx wrangler deploy --env production --dry-run` from apps/duo-worker. Check that the production TURN pair is present and the namespace is independent before deploying. Never deploy a staging or offline bundle to this Worker.
 

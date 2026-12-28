@@ -80,7 +80,9 @@
       ]
     },
     "production": {
-      "name": "duo-pilot-production",
+      "name": "w3games-two-player",
+      "workers_dev": true,
+      "preview_urls": false,
       "vars": {
         "GAMES": "tic-tac-toe,palm-slap,air-hockey,bubble-nim,reversi,four-in-a-row,super-tic-tac-toe,mancala,dots-and-boxes",
         "ICE": "turn",
