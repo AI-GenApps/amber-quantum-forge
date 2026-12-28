@@ -28,8 +28,30 @@ export const alternating = [
   "wobble-stack",
   "power-kick-golf",
 ] as const;
-export const concealed = [] as const;
-export const parallel = [] as const;
+export const concealed = [
+  "rock-paper-scissors",
+  "spot-kicks",
+  "hammer-strike",
+  "topping-memory",
+] as const;
+export const parallel = [
+  "track-racers",
+  "flip-runner",
+  "mole-pop",
+  "fish-dash",
+  "timber-tap",
+  "block-hop",
+  "cab-dash",
+  "wheelie",
+  "reel-race",
+  "castle-smash",
+  "spike-flap",
+  "flow-hoops",
+  "hoop-flap",
+  "road-dodge",
+  "stampede",
+  "beat-match",
+] as const;
 export const timing = [] as const;
 export const shared = [] as const;
 export const pairGames = [
