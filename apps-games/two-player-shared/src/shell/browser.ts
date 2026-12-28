@@ -59,7 +59,10 @@ export function savePlace(place: LobbyPlace) {
 export function startBrowser(s: AppServices) {
   if (
     !/^https?:$/.test(location.protocol) ||
-    (location.hostname === "localhost" && "Capacitor" in window)
+    (location.hostname === "localhost" &&
+      (
+        window as Window & { Capacitor?: { isNativePlatform?: () => boolean } }
+      ).Capacitor?.isNativePlatform?.())
   )
     return;
   const router = s.router;

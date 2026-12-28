@@ -26,6 +26,7 @@ export async function partyRoute(req: Request, env: Env, url: URL) {
     return fail("limited", 429);
   const room = route[1] ?? random();
   const headers = new Headers(req.headers);
+  headers.delete("Cookie");
   headers.set("X-Room", room);
   return env.PARTIES.get(env.PARTIES.idFromName(room)).fetch(new Request(req, { headers }));
 }

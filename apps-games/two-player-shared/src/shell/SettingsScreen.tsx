@@ -83,7 +83,7 @@ export function SettingsScreen() {
       )}
       <p class="settings__offline">
         {import.meta.env.VITE_DUO_GAMES
-          ? "Local games stay on this device. Playing on separate phones uses the internet."
+          ? "One-phone matches run locally. Online features require the internet."
           : "Everything stays on this device. The app makes no network calls."}
       </p>
     </Screen>

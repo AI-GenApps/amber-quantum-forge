@@ -1,3 +1,7 @@
+import { identity } from "./identity";
+
+export { PlayerAccount } from "./account";
+
 import { withOrigin } from "./native";
 import { partyRoute } from "./party-route";
 
@@ -12,6 +16,7 @@ export default {
     if (!new URL(req.url).pathname.startsWith("/api/duo/")) return fail("closed", 404);
     return withOrigin(req, async () => {
       const url = new URL(req.url);
+      if (url.pathname.startsWith("/api/duo/account/")) return identity(req, env, url);
       if (url.pathname.startsWith("/api/duo/v2/")) return partyRoute(req, env, url);
       const match =
         /^\/api\/duo\/v1\/rooms(?:\/([a-f0-9]{64})(?:\/(join|ticket|ice|signal))?)?$/.exec(
@@ -31,6 +36,7 @@ export default {
       if (!(await env.BUDGET.limit({ key })).success) return fail("limited", 429);
       const id = room ?? random();
       const headers = new Headers(req.headers);
+      headers.delete("Cookie");
       headers.set("X-Room", id);
       const dispatch = () =>
         env.ROOMS.get(env.ROOMS.idFromName(id)).fetch(new Request(req, { headers }));

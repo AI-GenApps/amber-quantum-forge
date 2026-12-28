@@ -35,6 +35,7 @@ export function Match({
   saved?: import("./checkpoint").Save;
 }) {
   const services = useServices();
+  useEffect(() => services.played?.(params.slug), [services, params.slug]);
   const settings = useStore(services.settings);
   const reduced = effectiveReducedMotion(services, settings);
   const { feel } = services;
