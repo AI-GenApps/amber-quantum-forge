@@ -61,3 +61,11 @@ xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Debug \
 2. Use Organizer → Distribute App → App Store Connect → Upload. Check the signing summary and provisioning profile before confirming. Wait for [build processing](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds/) and resolve export compliance. Upload alone does not publish to the store.
 3. When authorized, select the processed build in TestFlight, add test information and assign an [internal test group](https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/). External testing may require beta review. Install through TestFlight and verify update behavior before seeking production approval.
 4. After separate production approval, select the tested build, complete the review notes and choose manual release. Submit for review, resolve findings, then release only after explicit sign-off. Verify a fresh store install, existing save data and cross-platform play before adding the store URL to the download page.
+
+## Unsigned CI fallback
+
+If the manual iOS job cannot acquire an Apple silicon runner, enable the Intel Mac option. Both jobs archive for generic iOS with signing disabled. This changes only the build host. The owner still signs locally.
+
+```bash
+gh workflow run game-ios.yml --ref main -f game=two-player-mobile -f intel_runner=true
+```

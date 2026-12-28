@@ -28,6 +28,10 @@ on:
           - the-last-window
           - tide-tiles
           - two-player-mobile
+      intel_runner:
+        description: Use an Intel Mac when Apple silicon runners are at capacity
+        type: boolean
+        default: false
 
 concurrency:
   group: game-ios-${{ inputs.game }}
@@ -45,7 +49,7 @@ env:
 jobs:
   unsigned:
     name: Unsigned iOS archive ${{ inputs.game }}
-    runs-on: macos-26
+    runs-on: ${{ inputs.intel_runner && 'macos-26-intel' || 'macos-26' }}
     timeout-minutes: 45
     env:
       # Public Firebase web config and API origin, from repository variables (not secrets).
