@@ -1,6 +1,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { themes } from "../../../two-player-shared/src/themes/registry";
 import { grid } from "./grid";
+import { parlour } from "./parlour";
 import { strategy } from "./strategy";
 import { studio } from "./studio";
 import { table } from "./table";
@@ -28,6 +29,8 @@ for (const theme of themes) {
   draw("33-tic-tac-toe", kit.tic, kit.mark(true), kit.mark(false));
   draw("73-air-hockey", kit.hockey, kit.paddle(kit.a), kit.paddle(kit.b));
   const g = grid(kit);
+  const p = parlour(kit, table(kit), g);
+  draw("26-backgammon", p.backgammon, g.piece(kit.a, "coin"), g.piece(kit.b, "coin"));
   for (const [name, art] of [
     ["9-super-tic-tac-toe", g.superGrid],
     ["84-dots-and-boxes", g.boxes],
@@ -51,6 +54,10 @@ for (const theme of themes) {
   draw("34-palm-slap", slap, badge(kit.a), badge(kit.b));
   for (const [game, source] of [
     ["74-chess", chess],
+    ["35-pair-flip", p.flip],
+    ["89-dice-sheet-2", p.sheet],
+    ["92-shut-the-box", p.box],
+    ["116-poker", p.poker],
     ["10-dice-sheet", dice],
   ] as const) {
     const dir = "../two-player-shared/src/games/" + game + "/artwork/" + theme + "/";

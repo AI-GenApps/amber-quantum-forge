@@ -1,4 +1,5 @@
 import type { Seat } from "@web-games/two-player-core";
+import { sprite } from "../../themes/sprites";
 import type { Box, Side } from "./geometry";
 
 /** Checkers shown at full size on a point before the stack squeezes together. */
@@ -47,17 +48,24 @@ export interface CheckerProps {
  * differ in shape as well as colour (Red a solid dot, Blue an open ring).
  */
 export function Checker({ owner, x, y, r, lifted = false, label }: CheckerProps) {
+  const href = sprite("26-backgammon", owner);
   return (
     <g
       class={`bg-checker bg-checker--${owner}${lifted ? " bg-checker--lifted" : ""}`}
       transform={`translate(${x} ${y})`}
     >
-      <circle r={r} class="bg-checker__disc" />
-      <circle r={r * 0.78} class="bg-checker__face" />
-      {owner === "p1" ? (
-        <circle r={r * 0.3} class="bg-checker__dot" />
+      {href ? (
+        <image href={href} x={-r * 1.2} y={-r * 1.2} width={r * 2.4} height={r * 2.4} />
       ) : (
-        <circle r={r * 0.46} class="bg-checker__ring" />
+        <>
+          <circle r={r} class="bg-checker__disc" />
+          <circle r={r * 0.78} class="bg-checker__face" />
+          {owner === "p1" ? (
+            <circle r={r * 0.3} class="bg-checker__dot" />
+          ) : (
+            <circle r={r * 0.46} class="bg-checker__ring" />
+          )}
+        </>
       )}
       {label === undefined ? null : (
         <text class="bg-checker__count" y={r * 0.36} text-anchor="middle">

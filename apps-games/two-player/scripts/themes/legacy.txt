@@ -13,12 +13,10 @@
 23-dart-board
 24-court-hop
 25-cannon-duel
-26-backgammon
 27-flick-soccer
 29-spinner-bowl
 30-knife-toss
 31-tug-of-war
-35-pair-flip
 36-pool-8
 37-rock-paper-scissors
 38-spot-kicks
@@ -63,9 +61,7 @@
 86-carrom
 87-hoop-flap
 88-spike-grid
-89-dice-sheet-2
 91-road-dodge
-92-shut-the-box
 93-stampede
 97-animal-quiz
 98-car-clash
@@ -84,4 +80,3 @@
 112-hoops-duel
 113-blade-toss
 115-ice-waddle
-116-poker

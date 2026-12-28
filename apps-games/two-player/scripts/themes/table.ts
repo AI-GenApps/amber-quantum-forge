@@ -134,5 +134,5 @@ export function table(kit: ReturnType<typeof studio>) {
   const dice = cover(
     place(66, 69, 1.15, -16, die(a, true)) + place(135, 130, 1.07, 13, die(b, false)),
   );
-  return { dice, chase, snake, chess, slap, pawn, badge, token };
+  return { die, card, dice, chase, snake, chess, slap, pawn, badge, token };
 }

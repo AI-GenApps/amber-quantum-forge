@@ -91,6 +91,14 @@ async function capture(theme) {
       await page.locator("[data-testid=match][data-phase=playing]").waitFor();
       await page.locator(".duo-banner__digit").first().waitFor({ state: "hidden" });
       await playGrid(page, slug);
+      if (slug === "poker") {
+        await page.locator(".mh-pass").waitFor();
+        assert.equal(await page.locator(".mh-private").count(), 0);
+        assert.equal(await page.locator(".mh-mini .mh-card:not(.mh-back)").count(), 0);
+      }
+      if (slug === "pair-flip") await page.getByTestId("card-p1-0").click();
+      if (slug === "shut-the-box") await page.getByTestId("roll-p1").click();
+      if (slug === "dice-sheet-2") await page.getByTestId("ds-roll-p1").click();
       if (slug === "tic-tac-toe") {
         for (const move of ["p1-0-0", "p2-0-1"])
           await page.getByTestId("board-" + move.replace("-", "-tap-")).click();
@@ -143,7 +151,8 @@ async function capture(theme) {
           });
           document.dispatchEvent(new Event("visibilitychange"));
         });
-        await page.locator("[data-kind=paused]").first().waitFor();
+        if (slug === "poker") await page.getByRole("button", { name: "Resume" }).waitFor();
+        else await page.locator("[data-kind=paused]").first().waitFor();
         await shot(slug + "-pause");
       }
       console.log(theme, slug);
