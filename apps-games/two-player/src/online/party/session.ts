@@ -183,7 +183,7 @@ export class Session extends Race {
             this.refresh();
           } else
             window.setTimeout(() => {
-              if (this.ws === ws && !this.stopped) this.ws.close();
+              if (this.ws === ws && !this.stopped && this.links.get(p.id) === link) this.ws.close();
             }, 350);
         },
       );
@@ -195,7 +195,7 @@ export class Session extends Race {
     if (r.generation !== this.generation) {
       this.generation = r.generation;
       this.board =
-        this.host && r.phase !== "lobby"
+        this.host && r.selected === manifest.game && r.phase !== "lobby"
           ? startParty(
               r.members.map((m) => m.seat),
               r.generation,
@@ -231,6 +231,18 @@ export class Session extends Race {
   }
   private send(value: unknown) {
     if (this.ws?.readyState === 1) this.ws.send(JSON.stringify(value));
+  }
+  move(action: unknown) {
+    const t = this.roster?.table;
+    if (
+      !t ||
+      this.roster?.phase !== "playing" ||
+      t.turn !== this.me?.seat ||
+      this.ws?.readyState !== 1
+    )
+      return false;
+    this.send({ type: "move", ...this.stamp(), seq: t.seq, action });
+    return true;
   }
   choose(game: Choice) {
     if (!this.host) this.metrics?.suggest(game);

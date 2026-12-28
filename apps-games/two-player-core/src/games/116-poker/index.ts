@@ -127,3 +127,4 @@ export const core: GameCore<Table, Action, View> = {
   },
   view: (t, s) => view(t, index(s)),
 };
+export { deal, limits, play, street, type Table } from "./table";

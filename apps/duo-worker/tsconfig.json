@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "module": "ESNext",
+    "paths": { "@web-games/kit": ["../../apps-games/web-kit/src/rng/rng.ts"] },
     "moduleResolution": "Bundler",
     "target": "ES2022",
     "lib": ["ES2022"],

@@ -5,6 +5,7 @@ depends_on: ["06"]
 ---
 
 # 10c — Private information audit
+Release C implements these games through the [server-owned shared room](../39-private-games/STATUS.md). The restrictions below still apply to peer-to-peer Quick pair.
 
 - [x] Review the existing seat projections and identify private fields.
 - [x] Reject every local-only game at room creation, game selection and peer negotiation, even if a browser tries to opt in.

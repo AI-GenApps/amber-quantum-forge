@@ -2,7 +2,14 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { SeatZone } from "../input";
 import { effectiveReducedMotion, useServices } from "../shell/services";
 import type { Match } from "./match";
-export function Board({ match }: { match: Match }) {
+export function Board({
+  match,
+}: {
+  match: Pick<Match, "game" | "seat" | "submit"> & {
+    slug: string;
+    state: Pick<NonNullable<Match["state"]>, "phase" | "scores" | "countdown" | "view"> | null;
+  };
+}) {
   const services = useServices();
   const box = useRef<HTMLDivElement>(null);
   const [size, resize] = useState({ width: 320, height: 480 });

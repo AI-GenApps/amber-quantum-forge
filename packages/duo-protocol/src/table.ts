@@ -1,0 +1,138 @@
+import { z } from "zod";
+import { tables } from "./games";
+
+const n = z.int().nonnegative(),
+  seat = z.enum(["p1", "p2"]),
+  no = z.null(),
+  bool = z.boolean(),
+  player = z.int().min(1).max(5);
+const both = <T extends z.ZodType>(value: T) => z.strictObject({ p1: value, p2: value });
+const ship = z.strictObject({
+  row: n.max(7),
+  col: n.max(7),
+  length: n.min(2).max(4),
+  horizontal: bool,
+});
+const shot = z.strictObject({ cell: n.max(63), result: z.enum(["hit", "miss", "sunk"]) });
+const pair = { you: seat, turn: seat };
+const fleet = z.strictObject({
+  ...pair,
+  phase: z.enum(["placement", "shooting"]),
+  winner: seat.nullable(),
+  placed: both(bool),
+  fleet: z.array(ship).length(4).nullable(),
+  incoming: z.array(shot).max(64),
+  shots: z.array(shot).max(64),
+  sunk: z.array(ship).max(4),
+  last: z.strictObject({ seat, shot }).nullable(),
+});
+const exchange = z.strictObject({ question: n, answer: bool });
+const deduction = z
+  .strictObject({
+    ...pair,
+    firstSeat: seat,
+    phase: z.enum(["pick", "ask", "answered", "over"]),
+    layout: z.array(n),
+    secret: n.nullable(),
+    rivalPicked: bool,
+    asked: z.array(exchange),
+    askedOfMe: z.array(exchange),
+    candidates: z.array(n),
+    guess: z.strictObject({ seat, face: n }).nullable(),
+    winner: seat.nullable(),
+    reveal: both(n).nullable(),
+  })
+  .refine((v) => v.phase === "over" || !v.reveal);
+const symbol = n.max(9);
+const flip = z.strictObject({
+  ...pair,
+  cards: z
+    .array(
+      z.discriminatedUnion("state", [
+        z.strictObject({ state: z.literal("down") }),
+        z.strictObject({ state: z.literal("up"), symbol }),
+        z.strictObject({ state: z.literal("claimed"), symbol, owner: seat }),
+      ]),
+    )
+    .length(20),
+  first: n.nullable(),
+  mismatch: z.tuple([n, n]).nullable(),
+  pairs: both(n),
+  pairsLeft: n,
+  attempts: n,
+  history: z.array(z.strictObject({ pos: n, symbol, attempt: n })),
+});
+const card = z.union([
+  z.strictObject({ kind: z.enum(["back", "swap", "launch"]) }),
+  z.strictObject({ kind: z.literal("step"), steps: n }),
+]);
+const chase = z.strictObject({
+  ...pair,
+  phase: z.enum(["draw", "move"]),
+  pawns: both(z.array(n)),
+  shown: card.nullable(),
+  shownBy: seat.nullable(),
+  deckLeft: n,
+  discard: z.array(card),
+  extra: bool,
+  draws: both(n),
+  last: z
+    .strictObject({
+      seat,
+      card,
+      kind: z.enum(["move", "swap", "pass"]),
+      pawn: n.nullable(),
+      from: n,
+      to: n,
+      bumped: n.nullable(),
+    })
+    .nullable(),
+  winner: z.union([seat, z.literal("draw"), no]),
+});
+const cards = z.array(n.max(51));
+export const poker = z.strictObject({
+  board: cards.max(5),
+  pot: n,
+  players: z
+    .array(
+      z.strictObject({
+        seat: player,
+        chips: n,
+        paid: n,
+        folded: bool,
+        cards: cards.max(2),
+        won: n,
+      }),
+    )
+    .min(2)
+    .max(5),
+  bet: z.strictObject({ call: n, canRaise: bool, min: n, max: n }).nullable(),
+});
+export const tableView = z.strictObject({
+  game: z.enum(tables),
+  seq: n,
+  turn: player.nullable(),
+  winner: player.nullable(),
+  view: z.union([poker, flip, deduction, fleet, chase]),
+});
+export const move = z.strictObject({
+  type: z.literal("move"),
+  revision: n,
+  generation: n,
+  seq: n,
+  action: z.union([
+    z.enum(["fold", "call"]),
+    n.max(5000),
+    z.strictObject({ flip: n.max(19) }),
+    z.strictObject({ kind: z.literal("fleet"), ships: z.array(ship).length(4) }),
+    z.strictObject({ kind: z.literal("fire"), cell: n.max(63) }),
+    z.strictObject({ kind: z.enum(["guess", "pick"]), face: n }),
+    z.strictObject({ kind: z.literal("ask"), question: n }),
+    z.strictObject({ kind: z.literal("done") }),
+    z.strictObject({ type: z.literal("draw") }),
+    z.strictObject({ type: z.literal("move"), pawn: n }),
+    z.strictObject({ type: z.literal("swap"), pawn: n, rival: n }),
+  ]),
+});
+export type Move = z.infer<typeof move>;
+export type TableView = z.infer<typeof tableView>;

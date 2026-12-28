@@ -1,0 +1,8 @@
+.holdem{display:grid;gap:10px;width:min(94vw,480px);padding:14px;box-sizing:border-box;background:#113f38;border-radius:22px;border:2px solid #477769}
+.holdem .bet-row{display:flex;align-items:center;justify-content:space-between;background:#102e31;padding:6px 12px;border-radius:12px;text-align:left;overflow-wrap:anywhere}
+.bet-row[data-turn=true]{outline:2px solid var(--duo-butter)}
+.bet-row small{display:block;color:#b5eddb}
+.hand{display:inline-flex;gap:4px}
+.hand b{display:grid;place-items:center;width:clamp(34px,10vw,50px);aspect-ratio:3/4;background:#fff9eb;border-radius:6px;color:#161731;font-size:clamp(16px,4vw,20px)}
+.hand b[data-red=true]{color:#ac2144}
+.party main:has([data-table]) .online-board{min-height: min(60dvh,520px)}

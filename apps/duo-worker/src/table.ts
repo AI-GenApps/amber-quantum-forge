@@ -1,0 +1,124 @@
+import type { TableGame } from "@repo/duo-protocol/games";
+import { type Move, tableView } from "@repo/duo-protocol/table";
+import { createRng } from "@web-games/kit/rng";
+import { core as chase } from "@web-games/two-player-core/games/1-card-chase";
+import { core as faces } from "@web-games/two-player-core/games/2-mystery-faces";
+import { core as flip } from "@web-games/two-player-core/games/35-pair-flip";
+import { core as fleet } from "@web-games/two-player-core/games/96-fleet-hunt";
+import { core as animals } from "@web-games/two-player-core/games/97-animal-quiz";
+import { deal, limits, play, street, type Table } from "@web-games/two-player-core/games/116-poker";
+import type { GameCore } from "@web-games/two-player-core/match";
+
+const cores: Record<Exclude<TableGame, "poker">, GameCore<unknown, unknown, unknown>> = {
+  "pair-flip": flip,
+  "mystery-faces": faces,
+  "animal-quiz": animals,
+  "fleet-hunt": fleet,
+  "card-chase": chase,
+};
+function random(max: number) {
+  const bound = 2 ** 32 - (2 ** 32 % max);
+  const word = new Uint32Array(1);
+  do {
+    crypto.getRandomValues(word);
+  } while (word[0]! >= bound);
+  return word[0]! % max;
+}
+function shuffle<T>(input: readonly T[]) {
+  const result = [...input];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = random(i + 1);
+    [result[i], result[j]] = [result[j]!, result[i]!];
+  }
+  return result;
+}
+function generator() {
+  return { ...createRng(random(2 ** 32)), shuffle };
+}
+export type Round = { seq: number; seats: number[]; winner: number | null; turn: number | null } & (
+  | { game: "poker"; state: Table }
+  | { game: Exclude<TableGame, "poker">; state: unknown }
+);
+export function start(game: TableGame, seats: number[], generation: number): Round {
+  const rng = generator();
+  const first = (generation - 1) % seats.length;
+  const base = { seq: 0, seats, winner: null, turn: seats[first]! };
+  if (game === "poker") {
+    const order = seats.slice(first).concat(seats.slice(0, first));
+    const state = deal(order.map(String), rng, false, 0, 1);
+    return { ...base, game, state, seats: order, turn: order[state.turn]! };
+  }
+  const state = cores[game].init({
+    rng,
+    seed: random(2 ** 32),
+    mode: "friend",
+    level: null,
+    options: {},
+    firstSeat: first ? "p2" : "p1",
+  });
+  return { ...base, game, state };
+}
+export function advance(t: Round, seat: number, c: Move) {
+  if (t.turn !== seat || c.seq !== t.seq) return false;
+  const rng = generator();
+  const a = c.action;
+  if (t.game === "poker") {
+    if (typeof a === "number") {
+      const bet = limits(t.state);
+      if (!bet.canRaise || a < bet.min || a > bet.max) return false;
+    } else if (a !== "fold" && a !== "call") return false;
+    t.state = play(t.state, a, rng);
+    while (!t.state.settled && t.state.turn < 0) t.state = street(t.state);
+    t.turn = t.seats[t.state.turn] ?? null;
+    if (t.state.settled) {
+      const best = Math.max(...t.state.players.map((p) => p.chips));
+      const leaders = t.state.players.filter((p) => p.chips === best);
+      t.winner = leaders.length === 1 ? Number(leaders[0]?.name) : null;
+    }
+  } else {
+    const core = cores[t.game],
+      who = seat === t.seats[0] ? "p1" : "p2";
+    if (core.actor(t.state) !== who || typeof a !== "object") return false;
+    if (t.game === "fleet-hunt") {
+      if (!("kind" in a) || !(a.kind === "fleet" || a.kind === "fire")) return false;
+    } else if (
+      !core.legalActions?.(t.state, who).some((x) => JSON.stringify(x) === JSON.stringify(a))
+    )
+      return false;
+    if (!core.isLegal(t.state, who, a)) return false;
+    t.state = core.apply(t.state, who, a, { rng });
+    const result = core.outcome(t.state),
+      next = core.actor(t.state);
+    t.turn = result ? null : t.seats[next === "p1" ? 0 : 1]!;
+    if (result && result.winner !== "draw") t.winner = t.seats[result.winner === "p1" ? 0 : 1]!;
+  }
+  t.seq++;
+  return true;
+}
+export function project(t: Round, seat: number) {
+  if (!t.seats.includes(seat)) throw Error("Not seated");
+  const { game, turn, winner, seq } = t;
+  const base = { game, turn, winner, seq };
+  if (t.game !== "poker") {
+    const view = cores[t.game].view(t.state, seat === t.seats[0] ? "p1" : "p2");
+    return tableView.parse({ ...base, view });
+  }
+  const { board, settled, players } = t.state;
+  const show = settled && players.filter((p) => !p.folded).length > 1;
+  return tableView.parse({
+    ...base,
+    view: {
+      board,
+      pot: players.reduce((sum, p) => sum + p.paid, 0),
+      bet: turn === seat ? limits(t.state) : null,
+      players: players.map(({ chips, folded, cards, paid, won }, i) => ({
+        seat: t.seats[i],
+        chips,
+        folded,
+        paid,
+        won,
+        cards: t.seats[i] === seat || (show && !folded) ? cards : [],
+      })),
+    },
+  });
+}

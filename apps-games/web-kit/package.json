@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./rng": "./src/rng/rng.ts",
     ".": "./src/index.ts"
   },
   "types": "./src/index.ts",

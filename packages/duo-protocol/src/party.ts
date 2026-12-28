@@ -1,6 +1,7 @@
 import { z } from "zod";
-import { pilots } from "./games";
+import { pilots, tables } from "./games";
 import { frame as pairFrame, profile } from "./index";
+import { move, tableView } from "./table";
 export const root = "/api/duo/v2/parties";
 export const version = "party-2";
 export const manifest = {
@@ -35,7 +36,7 @@ export const auth = z.strictObject({
   secret: id,
   invite: id.optional(),
 });
-export const choice = z.enum([...pilots, manifest.game]);
+export const choice = z.enum([...pilots, ...tables, manifest.game]);
 export type Choice = z.infer<typeof choice>;
 const pending = z.strictObject({ id, code: z.string().regex(/^\d{4}$/) });
 const member = z.strictObject({
@@ -50,6 +51,7 @@ const rev = { revision: n, generation: n };
 export const roster = z
   .strictObject({
     type: z.literal("roster"),
+    table: tableView.optional(),
     ...rev,
     you: id,
     expires: z.int().nonnegative(),
@@ -79,6 +81,7 @@ export const signal = z.strictObject({
 });
 export type Signal = z.infer<typeof signal>;
 export const command = z.discriminatedUnion("type", [
+  move,
   signal,
   z.strictObject({ type: z.enum(["select", "suggest"]), game: choice, ...rev }),
   z.strictObject({ type: z.enum(["approve", "remove", "deny"]), id }),

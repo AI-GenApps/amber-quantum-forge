@@ -1,3 +1,4 @@
+import { isTable } from "@repo/duo-protocol/games";
 import { colors, manifest, players } from "@repo/duo-protocol/party";
 import { useContext, useEffect, useReducer, useState } from "preact/hooks";
 import { toDataURL } from "qrcode";
@@ -10,22 +11,17 @@ import { saved } from "./access";
 import { Race } from "./Board";
 import { Catalog, Pair, Requests, Scores } from "./Controls";
 import { Session } from "./session";
+import { TableScreen } from "./TableScreen";
 import "../online.css";
 import "./party.css";
 
 const name = (seat: number) => players[seat - 1];
 export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
   const owner = useContext(Owner);
-  const { router } = useServices();
+  const { router, games } = useServices();
   const [, redraw] = useReducer((n) => n + 1, 0);
-  const [s] = useState(
-    () =>
-      new Session(
-        restoring ? !!saved()?.startsWith("host:") : invite === undefined,
-        () => redraw(null),
-        snakes,
-      ),
-  );
+  const host = restoring ? !!saved()?.startsWith("host:") : invite === undefined;
+  const [s] = useState(() => new Session(host, () => redraw(null), snakes));
   const [copied, setCopied] = useState(false);
   const [qr, setQR] = useState("");
   const leave = () => {
@@ -115,8 +111,8 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
             <Editor room={undefined} />
             <p>2–5 players · One phone each</p>
             <p>
-              Play with people you trust. The host runs the game. Your phones may share network
-              addresses.
+              Play with people you trust. Private games run on our server. Your phones may share
+              network addresses.
             </p>
             <button
               type="button"
@@ -135,7 +131,7 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
                 s.code
               : "Connecting…"}
           </p>
-        ) : r.selected && r.selected !== manifest.game ? (
+        ) : r.selected && !isTable(r.selected) && r.selected !== manifest.game ? (
           <Pair session={s} />
         ) : (
           <>
@@ -178,7 +174,7 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
             </div>
             {r.phase !== "playing" && <Scores session={s} />}
             {!r.selected && r.members.length >= 2 && <Catalog session={s} />}
-            {r.selected === manifest.game && <strong>Snakes &amp; Ladders</strong>}
+            {r.selected && <strong>{games.find((g) => g.slug === r.selected)?.name}</strong>}
             {r.selected === manifest.game && !playing && (
               <details>
                 <summary>How to play</summary>
@@ -187,8 +183,9 @@ export function Party({ invite, snakes, resume: restoring }: Routes["party"]) {
                 </p>
               </details>
             )}
-            {playing && <Race session={s} />}
-            {r.selected === manifest.game &&
+            {playing &&
+              (r.table ? <TableScreen session={s} table={r.table} /> : <Race session={s} />)}
+            {r.selected &&
               r.phase !== "playing" &&
               r.phase !== "starting" &&
               r.members.length > 1 && (

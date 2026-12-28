@@ -9,6 +9,8 @@
     "dev": "wrangler dev --env local --port 8791"
   },
   "dependencies": {
+    "@web-games/two-player-core": "workspace:*",
+    "@web-games/kit": "workspace:*",
     "@repo/duo-protocol": "workspace:*"
   },
   "devDependencies": {

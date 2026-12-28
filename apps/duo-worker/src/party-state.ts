@@ -1,11 +1,13 @@
 import type { Roster } from "@repo/duo-protocol/party";
 import { random } from "./http";
+import { project, type Round } from "./table";
 
 type Pending = { id: string; hash: string; code: string; waiting?: boolean; until: number };
 export function member(hash: string, seat: number, id = random()) {
   return { id, seat, hash, epoch: 0, ready: false, ack: false, until: Date.now() + 30000, ice: 0 };
 }
 export interface State {
+  table?: Round;
   members: ReturnType<typeof member>[];
   pending: Pending[];
   selected?: Roster["selected"];
@@ -20,9 +22,11 @@ export interface State {
   limit: number;
 }
 export function reset(s: State, phase: State["phase"] = "lobby") {
+  if (phase === "lobby") delete s.table;
   s.phase = phase;
   s.suggestion = null;
-  if (s.members.length !== 2 && s.selected !== "snakes-ladders") s.selected = null;
+  if (s.members.length !== 2 && s.selected !== "snakes-ladders" && s.selected !== "poker")
+    s.selected = null;
   s.revision++;
   s.deadline = 0;
   for (const m of s.members) {
@@ -45,7 +49,11 @@ export function prune(s: State, now: number) {
 }
 export function rosterFor(s: State, you: string): Roster {
   const { phase, expires, inviteUntil, revision, generation, limit } = s;
+  const m = s.members.find((p) => p.id === you);
   return {
+    ...(m && s.table && ["playing", "result"].includes(phase)
+      ? { table: project(s.table, m.seat) }
+      : {}),
     type: "roster",
     you,
     selected: s.selected ?? null,

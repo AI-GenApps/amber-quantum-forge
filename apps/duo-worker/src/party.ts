@@ -1,8 +1,11 @@
 import { DurableObject } from "cloudflare:workers";
+import { isTable } from "@repo/duo-protocol/games";
 import { auth, command, createParty, manifest, parse, roster } from "@repo/duo-protocol/party";
+import { barrier } from "./barrier";
 import { digest, type Env, fail, json, random } from "./http";
 import { ice } from "./ice";
 import { member, prune, reset, rosterFor, type State } from "./party-state";
+import { advance } from "./table";
 
 type Info = { id?: string; until: number; start: number; count: number };
 const info = (ws: WebSocket): Info => ws.deserializeAttachment();
@@ -156,12 +159,24 @@ export class Party extends DurableObject<Env> {
       this.peer(target.id)?.send(JSON.stringify({ ...c, peer: m.id }));
       return;
     }
+    if (c.type === "move") {
+      if (
+        s.phase !== "playing" ||
+        !s.table ||
+        s.revision !== c.revision ||
+        s.generation !== c.generation ||
+        !advance(s.table, m.seat, c)
+      )
+        return;
+      if (s.table.turn === null) reset(s, "result");
+      return this.save(s);
+    }
     if (c.type === "select" || c.type === "suggest") {
       if (
         s.phase !== "lobby" ||
         c.revision !== s.revision ||
         c.generation !== s.generation ||
-        (c.game !== manifest.game && s.members.length !== 2)
+        (c.game !== manifest.game && c.game !== "poker" && s.members.length !== 2)
       )
         return;
       if (host && c.type === "select" && !s.selected) {
@@ -184,44 +199,20 @@ export class Party extends DurableObject<Env> {
     else if (
       host &&
       c.type === "result" &&
+      s.selected === manifest.game &&
       s.phase === "playing" &&
       c.generation === s.generation &&
       c.revision === s.revision
     )
       reset(s, "result");
-    else if (c.type === "reset" && (host || (s.selected && s.selected !== manifest.game))) {
+    else if (
+      c.type === "reset" &&
+      (host || (s.selected && !isTable(s.selected) && s.selected !== manifest.game))
+    ) {
       s.selected = null;
       reset(s);
     } else if ("revision" in c && c.revision === s.revision && c.generation === s.generation) {
-      if (
-        s.selected === manifest.game &&
-        c.type === "ready" &&
-        ["lobby", "paused", "result"].includes(s.phase)
-      )
-        m.ready = true;
-      if (
-        c.type === "start" &&
-        s.selected === manifest.game &&
-        host &&
-        ["lobby", "paused", "result"].includes(s.phase) &&
-        s.members.length >= 2 &&
-        s.members.every((t) => t.ready && !t.until)
-      ) {
-        if (s.phase !== "paused") s.generation++;
-        for (const p of s.pending) {
-          p.waiting = true;
-          p.until = s.expires;
-        }
-        s.phase = "starting";
-        s.deadline = Date.now() + 10000;
-      }
-      if (c.type === "ack" && s.phase === "starting") {
-        m.ack = true;
-        if (s.members.every((t) => t.ack && !t.until)) {
-          s.phase = "playing";
-          s.deadline = 0;
-        }
-      }
+      barrier(s, m, c);
     } else if (host) {
       if (c.type === "rotate" || c.type === "lock") {
         s.pending = [];
@@ -269,7 +260,14 @@ export class Party extends DurableObject<Env> {
     }
     if (m.until || this.peer(id)) return;
     m.until = Date.now() + 30000;
-    reset(s, s.phase === "playing" || s.phase === "paused" ? "paused" : "lobby");
+    reset(
+      s,
+      s.phase === "result" && s.table
+        ? "result"
+        : s.phase === "playing" || s.phase === "paused" || s.table
+          ? "paused"
+          : "lobby",
+    );
     await this.save(s);
   }
 }

@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./metrics": "./src/metrics.ts",
     "./party": "./src/party.ts",
+    "./table": "./src/table.ts",
     "./games": "./src/games.ts"
   },
   "scripts": {

@@ -1,3 +1,4 @@
+import { isTable } from "@repo/duo-protocol/games";
 import type { GameEntry } from "../catalog";
 import { enabled } from "./flags";
 
@@ -16,8 +17,12 @@ const hidden = new Set([
 ]);
 export function capabilities(entry: GameEntry, flags?: string) {
   const privateInformation = hidden.has(entry.slug);
-  const group = entry.slug === "snakes-ladders" && import.meta.env.VITE_DUO_PARTY === "true";
-  const multiple = !privateInformation && (group || enabled(entry.slug, flags));
+  const group =
+    (entry.slug === "snakes-ladders" || entry.slug === "poker") &&
+    import.meta.env.VITE_DUO_PARTY === "true";
+  const multiple =
+    (isTable(entry.slug) && import.meta.env.VITE_DUO_PARTY === "true") ||
+    (!privateInformation && (group || enabled(entry.slug, flags)));
   return {
     local: true,
     bot: entry.hasBot,

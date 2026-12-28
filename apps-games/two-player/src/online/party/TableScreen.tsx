@@ -1,0 +1,132 @@
+import { players } from "@repo/duo-protocol/party";
+import type { TableView } from "@repo/duo-protocol/table";
+import { useEffect, useState } from "preact/hooks";
+import type { GameModule } from "../../catalog";
+import { useServices } from "../../shell/services";
+import { Board } from "../Board";
+import type { Session } from "./session";
+import "./table.css";
+
+function Cards({ cards }: { cards: number[] }) {
+  return (
+    <span class="hand">
+      {cards.map((c) => (
+        <b key={c} data-red={c >= 13 && c < 39}>
+          {["2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K", "A"][c % 13]}
+          {"♠♥♦♣"[Math.floor(c / 13)]}
+        </b>
+      ))}
+    </span>
+  );
+}
+export function TableScreen({ session: s, table: t }: { session: Session; table: TableView }) {
+  const { games } = useServices();
+  const [module, set] = useState<GameModule>();
+  const [failed, fail] = useState(false);
+  const [amount, raise] = useState(0);
+  useEffect(() => {
+    let live = true;
+    if (t.game !== "poker")
+      void games
+        .find((g) => g.slug === t.game)
+        ?.load()
+        .then((m) => {
+          if (live) set(m.game);
+        })
+        .catch(() => {
+          if (live) fail(true);
+        });
+    return () => {
+      live = false;
+    };
+  }, [games, t.game]);
+  const seat = s.me?.seat;
+  const name = (n: number) =>
+    s.group.summary.cards.find((c) => c.seat === n)?.profile.name + " · " + players[n - 1];
+  const v = t.view;
+  const bet = "bet" in v ? v.bet : null;
+  const chips = bet ? Math.min(bet.max, Math.max(bet.min, amount)) : 0;
+  return (
+    <>
+      <strong role="status" data-table={t.game} data-move={t.seq}>
+        {t.turn === null
+          ? t.winner
+            ? name(t.winner) + " wins!"
+            : "Draw"
+          : t.turn === seat
+            ? "Your turn"
+            : name(t.turn) + " to play"}
+      </strong>
+      {"board" in v && "pot" in v ? (
+        <div class="holdem">
+          <strong>Pot · {v.pot}</strong>
+          <div>{v.board.length ? <Cards cards={v.board} /> : "Before the flop"}</div>
+          {v.players.map((p) => (
+            <div key={p.seat} class="bet-row" data-turn={p.seat === t.turn}>
+              <span>
+                {p.seat === seat ? "You" : name(p.seat)}
+                <small>
+                  {p.chips} chips · {p.folded ? "Folded" : p.won ? "Won " + p.won : "In " + p.paid}
+                </small>
+              </span>
+              {p.cards.length ? <Cards cards={p.cards} /> : <span title="Hidden cards">◆ ◆</span>}
+            </div>
+          ))}
+          {bet && (
+            <>
+              <div class="party-row">
+                <button type="button" class="duo-button" onClick={() => s.move("fold")}>
+                  Fold
+                </button>
+                <button
+                  type="button"
+                  class="duo-button duo-button--primary"
+                  onClick={() => s.move("call")}
+                >
+                  {bet.call ? "Call " + bet.call : "Check"}
+                </button>
+              </div>
+              {bet.canRaise && (
+                <div class="party-row">
+                  <input
+                    type="range"
+                    aria-label="Raise amount"
+                    min={bet.min}
+                    max={bet.max}
+                    value={chips}
+                    onInput={(e) => raise(e.currentTarget.valueAsNumber)}
+                  />
+                  <button type="button" class="duo-button" onClick={() => s.move(chips)}>
+                    Raise to {chips}
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+      ) : failed ? (
+        <p role="alert">Couldn’t load the board. Reload to reconnect.</p>
+      ) : module ? (
+        <Board
+          match={{
+            game: module,
+            seat: seat === 1 ? "p1" : "p2",
+            slug: t.game,
+            submit: (a) => s.move(a),
+            state: {
+              phase: t.turn === null ? "match-end" : "playing",
+              scores:
+                "pairs" in v
+                  ? v.pairs
+                  : { p1: Number(t.winner === 1), p2: Number(!!t.winner && t.winner !== 1) },
+              countdown: 0,
+              view: v,
+            },
+          }}
+        />
+      ) : (
+        <p>Loading board…</p>
+      )}
+    </>
+  );
+}

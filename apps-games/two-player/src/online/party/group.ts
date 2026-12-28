@@ -1,3 +1,4 @@
+import { isTable } from "@repo/duo-protocol/games";
 import { type Choice, manifest, type Roster, type Summary } from "@repo/duo-protocol/party";
 import { Lobby } from "../lobby";
 import { loadProfile, saveLobby } from "../room";
@@ -113,11 +114,11 @@ export class Group {
     }
     const game = r.selected;
     if (!game) return;
-    if (game === manifest.game) {
+    if (game === manifest.game || isTable(game)) {
       if (r.phase === "playing") s.metrics?.start();
-      if (r.phase === "result" && this.recorded !== r.generation && s.board?.winner) {
+      if (r.phase === "result" && this.recorded !== r.generation && (s.board?.winner || r.table)) {
         this.recorded = r.generation;
-        this.score(game, s.board.winner);
+        this.score(game, r.table?.winner ?? s.board?.winner ?? null);
         s.metrics?.state({ phase: "match-end", round: 1 });
       }
       return;
