@@ -1,6 +1,6 @@
 # Global Task Status
 
-Last updated: 2026-12-15.
+Last updated: 2026-12-28.
 
 ## Next up (set 2026-12-17)
 
@@ -52,11 +52,24 @@ Done since 2026-12-16: CI baseline (#58), two-player stack (#27–#51), Web Game
 ## Hosting
 
 - [ ] 31 — Cloudflare game deployments
-- [ ] 33 — Shared match service and realtime relay (core package, Ludo + Chess adapters, relay.zyberstudio.com, admin insights) — all nine milestones built as stacked PRs, awaiting merge, owner provisioning (VPS, DNS, secrets, migrations) and device QA; see the epic STATUS
+- [ ] 33 — Shared match service and realtime relay (core package, Ludo + Chess adapters, relay.zyberstudio.com, admin insights) — implementation is present in origin/main; owner provisioning (VPS, DNS, secrets, migrations), staging readiness and device QA remain unverified; see the epic STATUS
 
-## Two-player online play
+## Multiplayer roadmap
 
-- [ ] 34 — [Two phones with Cloudflare and WebRTC](epics/34-two-player-webrtc/STATUS.md) — QR pairing, three pilot games and staged rollout
+| Index | Plan | Evidence and rollout state |
+| --- | --- | --- |
+| [ ] 34 | [Two phones with Cloudflare and WebRTC](epics/34-two-player-webrtc/STATUS.md) · [remaining plan](epics/34-two-player-webrtc/remaining-plan.md) | Worker, WebRTC, protocol and local pilot evidence exist. Remaining work is proposed; physical qualification and production rollout are not complete. |
+| 35 | [Shared multiplayer capabilities](epics/35-shared-multiplayer/STATUS.md) | Contracts and handoffs only; proposed, with no credential issuer or multiplayer backend in this epic. |
+| 36 | [QR friend invites for Chess and Ludo](epics/36-qr-friend-invites/STATUS.md) | Proposed. Epic 33 APIs own rooms and claims; relay and device rollout evidence stay separate. |
+| 37 | [Private asynchronous competitive challenges](epics/37-competitive-challenges/STATUS.md) | Proposed. Arcade replay primitives exist; replay-versioned challenge and live verification work is not implemented. |
+| 38 | [Co-op and realtime game pilots](epics/38-coop-realtime/STATUS.md) | Proposed. Game source evidence exists, but per-pilot integration, staging and rollout are unverified. |
+
+### Dependency order and parallel work
+
+- Epic 33 source is in origin/main, while staging and production readiness remain unverified. Epic 34 has local implementation evidence; its [remaining plan](epics/34-two-player-webrtc/remaining-plan.md) is proposed. Epic 35.01 audit can proceed alongside remaining Epic 34 baseline work (01–09); after that baseline, 34-R01 is followed by parallel 34-R02 and 34-R03.
+- Epic 35 orders 35.01 → 35.02, then 35.03 and 35.04 can proceed in parallel, followed by 35.05–35.08. Epic 36 and Epic 37 can proceed independently after their shared Epic 35 contract prerequisites; Epic 36 does not depend on Epic 37.
+- Epic 38 depends on the Epic 35 authority/resolver handoff and per-game evidence. Its Element Forge server-authoritative path uses Epic 33; its optional host-authoritative peer paths use Epic 34. Arcade live replay verification consumes Epic 37’s versioned replay primitives, not its asynchronous challenge lifecycle. Eligible Epic 38 pilots can proceed in parallel by authority; Epic 38 arcade titles stay one at a time.
+- Code in the repository is implementation evidence, not deployment evidence. Epic 33 provisioning and physical QA, Epic 34’s remaining device/release gates, and all proposed Epics 35–38 rollout gates must be reported separately.
 
 ## How to read this file
 
