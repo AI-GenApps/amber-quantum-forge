@@ -11,7 +11,8 @@ export class RoomOwner {
     const background = () => (document.hidden ? lobby.pause() : lobby.tick());
     const timer = setInterval(() => {
       lobby.tick();
-      if (lobby.status === "invite") lobby.change();
+      if (lobby.status === "invite" || (lobby.status === "lobby" && lobby.peer.diagnostics))
+        lobby.change();
     }, 500);
     document.addEventListener("visibilitychange", background);
     this.release = () => {

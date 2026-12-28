@@ -20,11 +20,16 @@ export function transmit(payload: Metric) {
       if (import.meta.env.DEV) console.warn("Statistics unavailable");
     });
 }
-export function observe(host: boolean, game: Props["game"]) {
+export function observe(host: boolean, game: Props["game"], restored = false) {
   if (!permitted() || !crypto.randomUUID) return;
-  return new Metrics(host, game, crypto.randomUUID(), transmit);
+  return new Metrics(host, game, crypto.randomUUID(), transmit, restored);
 }
 export class Metrics {
+  private admittedAt: number | null = null;
+  private startedGames = 0;
+  private completedGames = 0;
+  private switches = 0;
+  private count = 0;
   private ended = false;
   private joined = false;
   private established = false;
@@ -46,8 +51,9 @@ export class Metrics {
     private game: Props["game"],
     private id: string,
     private send: (payload: Metric) => void,
+    private restored = false,
   ) {
-    this.emit(host ? "multiplayer_selected" : "invite_opened");
+    if (!restored) this.emit(host ? "multiplayer_selected" : "invite_opened");
   }
   private emit(event: Event, details: Details = {}) {
     if (this.ended) return;
@@ -65,14 +71,31 @@ export class Metrics {
   attempt() {
     if (this.joined) return;
     this.joined = true;
-    if (!this.host) {
+    if (!this.host && !this.restored) {
       this.setup = performance.now();
       this.emit("join_attempted");
     }
   }
   admitted(game: Game | null) {
+    if (this.admittedAt !== null) return;
+    this.admittedAt = performance.now();
     this.game = game ?? "unknown";
-    if (this.host) this.emit("invite_created");
+    if (this.restored) return;
+    this.emit("mode_changed", { mode: "multiple_phones" });
+    if (this.host) {
+      this.emit("invite_created");
+      this.emit("room_created", { player_count: 1 });
+      this.count = 1;
+      if (game) this.emit("game_selected");
+    } else this.emit("room_joined", { player_count: 2 });
+  }
+  private players(n: number) {
+    if (!this.host || this.count === n) return;
+    this.count = n;
+    this.emit("room_player_count_changed", { player_count: n });
+  }
+  suggest(game: Game) {
+    if (!this.host) this.emit("game_suggested", { suggested_game: game });
   }
   pairing() {
     if (this.ended) return;
@@ -82,6 +105,7 @@ export class Metrics {
     }
     if (this.interruption !== null) return;
     this.interruption = performance.now();
+    this.players(1);
     this.emit("connection_interrupted");
   }
   async opened(pc: RTCPeerConnection) {
@@ -91,8 +115,10 @@ export class Metrics {
     if (epoch === this.epoch) this.path = path === "relay" ? "turn" : path;
   }
   connected() {
+    this.players(2);
     if (!this.established) {
       this.established = true;
+      if (this.restored) return;
       this.emit("connection_established", {
         setup_ms: ms(performance.now() - (this.setup ?? this.started)),
       });
@@ -113,8 +139,11 @@ export class Metrics {
     const previous = this.game;
     this.game = game;
     this.ready = false;
-    if (this.host && previous !== "unknown")
+    if (this.host) this.emit("game_selected");
+    if (this.host && previous !== "unknown") {
+      this.switches++;
       this.emit("game_switched", { previous_game: previous });
+    }
   }
   abandon() {
     if (this.playing) this.emit("game_abandoned");
@@ -132,6 +161,7 @@ export class Metrics {
   start() {
     if (!this.host || this.playing) return;
     this.playing = true;
+    this.startedGames++;
     this.lastRound = 0;
     this.emit("game_started");
   }
@@ -144,6 +174,7 @@ export class Metrics {
     if (phase === "match-end") {
       this.playing = false;
       this.ready = false;
+      this.completedGames++;
       this.emit("game_completed");
     }
   }
@@ -159,6 +190,19 @@ export class Metrics {
         setup_ms: ms(now - (this.setup ?? this.started)),
       });
     if (this.host && this.playing) this.emit("game_abandoned", { failure: reason });
+    if (this.admittedAt === null && this.joined && !this.restored)
+      this.emit(this.host ? "room_create_failed" : "room_join_failed", { failure: reason });
+    if (this.admittedAt !== null) {
+      if (this.host)
+        this.emit("room_session_ended", {
+          duration_ms: ms(now - this.admittedAt),
+          matches_started: this.startedGames,
+          matches_completed: this.completedGames,
+          switches: this.switches,
+          reconnects: this.reconnects,
+        });
+      if (!this.restored || this.established) this.emit("mode_changed", { mode: "one_phone" });
+    }
     this.emit("multiplayer_session_ended", {
       duration_ms: ms(now - this.started),
       reconnects: this.reconnects,

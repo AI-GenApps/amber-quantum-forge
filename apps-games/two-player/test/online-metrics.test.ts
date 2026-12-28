@@ -31,7 +31,11 @@ it("counts each round and shared result once across both phones and repeated sna
       host
         ? [
             "multiplayer_selected",
+            "mode_changed",
             "invite_created",
+            "room_created",
+            "game_selected",
+            "room_player_count_changed",
             "connection_established",
             "both_players_ready",
             "game_started",
@@ -42,13 +46,18 @@ it("counts each round and shared result once across both phones and repeated sna
             "both_players_ready",
             "game_started",
             "game_abandoned",
+            "room_session_ended",
+            "mode_changed",
             "multiplayer_session_ended",
           ]
         : [
             "invite_opened",
             "join_attempted",
+            "mode_changed",
+            "room_joined",
             "connection_established",
             "rematch_requested",
+            "mode_changed",
             "multiplayer_session_ended",
           ],
     );
@@ -74,12 +83,18 @@ it("summarizes quality and deduplicates interruptions, recovery and failures", a
   stats.pairing();
   stats.end("timeout");
   stats.end();
-  expect(names().slice(3)).toEqual([
+  expect(names().slice(7)).toEqual([
+    "game_selected",
     "game_switched",
+    "room_player_count_changed",
     "connection_interrupted",
+    "room_player_count_changed",
     "reconnect_succeeded",
+    "room_player_count_changed",
     "connection_interrupted",
     "reconnect_failed",
+    "room_session_ended",
+    "mode_changed",
     "multiplayer_session_ended",
   ]);
   expect(log.at(-1)?.properties).toMatchObject({
@@ -110,14 +125,14 @@ it("never sends without consent and stops immediately on revocation", async () =
     stats?.attempt();
     stats?.end("invalid_invite");
     await vi.dynamicImportSettled();
-    expect(send).toHaveBeenCalledTimes(4);
+    expect(send).toHaveBeenCalledTimes(5);
     const another = observe(true, "reversi");
     await vi.dynamicImportSettled();
     choose(false);
     another?.attempt();
     another?.end();
     await vi.dynamicImportSettled();
-    expect(send).toHaveBeenCalledTimes(5);
+    expect(send).toHaveBeenCalledTimes(6);
   } finally {
     vi.unstubAllEnvs();
     vi.doUnmock("../src/online/posthog");
@@ -165,5 +180,51 @@ it("rebuilds SDK events from allowed data and rejects unexpected fields", async 
     choose(false);
     vi.unstubAllEnvs();
     vi.resetModules();
+  }
+});
+
+it("keeps room events anonymous, counts a shared room once and ignores repeated notifications", () => {
+  const host = recorder();
+  const guest = recorder(false);
+  for (const side of [host, guest]) {
+    side.stats.admitted(null);
+    side.stats.connected();
+    side.stats.suggest("mancala");
+    side.stats.switch("mancala");
+    side.stats.switch("mancala");
+    side.stats.start();
+    side.stats.state({ phase: "match-end", round: 1 });
+    side.stats.end();
+    side.stats.end();
+  }
+  const log = [...host.log, ...guest.log];
+  for (const event of [
+    "room_created",
+    "room_joined",
+    "game_suggested",
+    "room_player_count_changed",
+    "game_switched",
+    "room_session_ended",
+  ])
+    expect(log.filter((m) => m.event === event)).toHaveLength(1);
+  expect(log.find((m) => m.event === "room_session_ended")?.properties).toMatchObject({
+    matches_completed: 1,
+    matches_started: 1,
+    switches: 1,
+  });
+  for (const key of [
+    "name",
+    "profile",
+    "avatar",
+    "color",
+    "room",
+    "invite",
+    "moves",
+    "$current_url",
+  ]) {
+    expect(
+      metric.safeParse({ ...log[0], properties: { ...log[0]?.properties, [key]: "private" } })
+        .success,
+    ).toBe(false);
   }
 });

@@ -29,7 +29,7 @@ export function Online(props: Routes["online"]) {
   const active = useRef(true);
   const host = "slug" in props;
   const slug = host && props.slug && enabled(props.slug) ? props.slug : null;
-  const track = () => observe(host, slug ?? "unknown");
+  const track = () => observe(host, slug ?? "unknown", "resume" in props);
   const stats = useRef<ReturnType<typeof observe>>(undefined);
   const leave = () => {
     if (

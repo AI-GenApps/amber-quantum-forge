@@ -83,6 +83,11 @@ test("consenting phones count one game start and one abandonment without diagnos
   for (const event of [
     "multiplayer_selected",
     "invite_created",
+    "room_created",
+    "room_joined",
+    "room_player_count_changed",
+    "game_selected",
+    "room_session_ended",
     "invite_opened",
     "join_attempted",
     "both_players_ready",
@@ -112,12 +117,12 @@ test("default off, redacted failure and opt-out", async ({ page }) => {
   expect(events).toHaveLength(0);
   await toggle(page);
   await invalid();
-  await expect.poll(() => events.length).toBe(4);
+  await expect.poll(() => events.length).toBe(5);
   expect(events.find((m) => m.event === "connection_failed")?.properties.failure).toBe(
     "invalid_invite",
   );
   expect(JSON.stringify(events)).not.toContain("untrusted-content");
   await toggle(page);
   await invalid();
-  expect(events).toHaveLength(4);
+  expect(events).toHaveLength(5);
 });

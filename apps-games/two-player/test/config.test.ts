@@ -42,6 +42,7 @@ describe("two-player app config", () => {
       "@web-games/chess-core",
       "@web-games/kit",
       "@web-games/two-player-core",
+      "jsqr",
       "posthog-js",
       "preact",
       "qrcode",

@@ -56,3 +56,9 @@ The byte estimate counts serialized ASCII game messages, including control traff
 From the two-player app run `bun run test online-metrics`, then `bun run build:pilot` and `bun run e2e:pilot metrics.spec.ts`. For production verification run `VITE_DUO_GAMES=tic-tac-toe bun run build` then `DUO_TEST_ENV=production bun run e2e:pilot metrics.spec.ts`. Restore the pilot with `bun run build:pilot`.
 
 The browser tests emulate phone user agents because the SDK excludes bots. They intercept PostHog requests locally and validate the final envelope, headers, consent and host-only counts. Repeat these checks on SDK upgrades. Live ingestion and dashboard creation are separate release steps.
+
+## Phase 12 room insights
+
+Keep the existing environment filter. Chart mode_changed by mode. Compare room_created → room_player_count_changed with player_count = 2 → game_selected → game_started for hosts who created without choosing a game. Shortcut hosts can select a game before pairing. Chart room_joined and room_join_failed for guests and room_create_failed for hosts by failure category. Admission measures room access, while connection_established measures the peer connection.
+
+Count game_suggested on the requesting guest and game_selected and game_switched on the host. For room_session_ended, use host totals for matches_started, matches_completed and switches, and the median duration_ms. Restoration does not record another guest invitation or admission. Device-level multiplayer_session_ended remains separate. No player profile, seat credential, invitation, move or recent result enters the event schema.

@@ -163,6 +163,7 @@ export function Home({ games, room, leave, children }: HomeProps) {
     if (room.host) room.select(slug);
     else if (room.room.suggested !== slug) {
       room.room.suggested = slug;
+      room.metrics?.suggest(slug);
       room.peer.send({ type: "suggest", game: slug, generation: room.generation });
       room.change();
     }

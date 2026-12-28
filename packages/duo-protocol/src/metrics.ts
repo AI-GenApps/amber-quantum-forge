@@ -18,6 +18,15 @@ const failure = z.enum([
 ]);
 const duration = z.int().min(0).max(7200000);
 const event = z.enum([
+  "mode_changed",
+  "room_created",
+  "room_joined",
+  "room_join_failed",
+  "room_create_failed",
+  "room_player_count_changed",
+  "game_suggested",
+  "game_selected",
+  "room_session_ended",
   "multiplayer_selected",
   "invite_created",
   "invite_opened",
@@ -44,6 +53,12 @@ export const metric = z
       game: z.union([game, z.literal("unknown")]),
       role: z.enum(["host", "guest"]),
       path: z.enum(["direct", "turn", "unknown"]),
+      mode: z.enum(["one_phone", "multiple_phones"]).optional(),
+      player_count: z.int().min(1).max(2).optional(),
+      matches_started: z.int().nonnegative().optional(),
+      matches_completed: z.int().nonnegative().optional(),
+      switches: z.int().nonnegative().optional(),
+      suggested_game: game.optional(),
       previous_game: game.optional(),
       failure: failure.optional(),
       setup_ms: duration.optional(),
@@ -58,8 +73,19 @@ export const metric = z
   })
   .refine((m) =>
     m.properties.role === "host"
-      ? !["invite_opened", "join_attempted"].includes(m.event)
+      ? ![
+          "invite_opened",
+          "join_attempted",
+          "room_joined",
+          "room_join_failed",
+          "game_suggested",
+        ].includes(m.event)
       : ![
+          "room_created",
+          "room_create_failed",
+          "room_player_count_changed",
+          "game_selected",
+          "room_session_ended",
           "multiplayer_selected",
           "invite_created",
           "both_players_ready",
