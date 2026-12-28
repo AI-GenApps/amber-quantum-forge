@@ -59,6 +59,7 @@ async function capture(theme) {
   };
   try {
     await page.goto(origin + "/settings");
+    await page.locator(".samples button[aria-pressed=true]").waitFor();
     const before = await page.locator("html").getAttribute("data-duo-theme");
     assert.equal(before, "pop");
     const button = page.locator(".samples button").filter({ hasText: new RegExp(theme, "i") });
