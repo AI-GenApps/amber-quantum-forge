@@ -9,6 +9,26 @@ export const pilots = [
   "mancala",
   "dots-and-boxes",
 ] as const;
+export const alternating = [] as const;
+export const concealed = [] as const;
+export const parallel = [] as const;
+export const timing = [] as const;
+export const shared = [] as const;
+export const pairGames = [
+  ...pilots,
+  ...alternating,
+  ...concealed,
+  ...parallel,
+  ...timing,
+  ...shared,
+] as const;
+export type PairGame = (typeof pairGames)[number];
+export function isPilot(value: unknown): value is (typeof pilots)[number] {
+  return pilots.some((g) => g === value);
+}
+export function isPairGame(value: unknown): value is PairGame {
+  return pairGames.some((g) => g === value);
+}
 export const boards = [
   "wall-dash",
   "dice-sheet",

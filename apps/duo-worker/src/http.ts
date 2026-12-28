@@ -1,4 +1,4 @@
-import { type Problem, pilots } from "@repo/duo-protocol";
+import { type Problem, pairGames } from "@repo/duo-protocol";
 export interface Env {
   ROOMS: DurableObjectNamespace;
   PARTIES?: DurableObjectNamespace;
@@ -11,8 +11,11 @@ export interface Env {
   TURN_KEY_ID?: string;
   TURN_KEY_API_TOKEN?: string;
 }
-export const games = (env: Pick<Env, "GAMES">) =>
-  pilots.filter((g) => env.GAMES.split(",").includes(g));
+export const games = (env: Pick<Env, "GAMES">) => {
+  if (env.GAMES.trim() === "*") return [...pairGames];
+  const allowed = env.GAMES.split(",");
+  return pairGames.filter((g) => allowed.includes(g));
+};
 export const json = (data: unknown, status = 200) =>
   Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
 export const fail = (error: Problem, status = 400) => json({ error }, status);

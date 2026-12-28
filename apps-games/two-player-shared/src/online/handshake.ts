@@ -1,5 +1,6 @@
 import type { Frame } from "@repo/duo-protocol";
 import { enabled } from "./flags";
+import { preloadGame } from "./loader";
 import type { Lobby } from "./lobby";
 export function handshake(l: Lobby, msg: Frame) {
   if (msg.type === "hello") {
@@ -12,6 +13,7 @@ export function handshake(l: Lobby, msg: Frame) {
       l.generation = msg.generation;
       if (l.game !== msg.room.game || !msg.room.paused) l.match = null;
       l.game = msg.room.game;
+      if (l.game) void preloadGame(l.game);
       l.paused = msg.room.paused;
       l.room.standings = msg.room.standings;
     }
