@@ -1,9 +1,4 @@
 2-mystery-faces
-3-snow-fight
-8-putt-shot
-11-cup-toss
-18-bullseye-bow
-20-quick-shot
 23-dart-board
 25-cannon-duel
 27-flick-soccer
