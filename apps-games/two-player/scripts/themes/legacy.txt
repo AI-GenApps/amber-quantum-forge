@@ -7,14 +7,9 @@
 23-dart-board
 25-cannon-duel
 27-flick-soccer
-31-tug-of-war
 36-pool-8
-37-rock-paper-scissors
 38-spot-kicks
-42-sushi-snatch
-43-mole-pop
 44-bamboo-slice
-47-gem-snatch
 49-rocket-barrage
 50-bow-rush
 56-quick-math
