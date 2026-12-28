@@ -1,3 +1,4 @@
+import { seatName } from "../shell/seats";
 import { useServices } from "../shell/services";
 import type { Lobby } from "./lobby";
 import { Roster } from "./Roster";
@@ -12,7 +13,7 @@ export function RoomControls({ room: l, back }: { room: Lobby; back?: () => void
       {l.result && <strong>{l.result}</strong>}
       {!back && <Roster room={l} />}
       <p>
-        You’re {l.host ? "Red" : "Blue"} · {l.theirs ? "Friend ready" : "Friend connected"}
+        You’re {seatName(l.host ? "p1" : "p2")} · {l.theirs ? "Friend ready" : "Friend connected"}
       </p>
       <button
         type="button"

@@ -1,0 +1,21 @@
+.showcase {display:grid;grid-auto-flow:column;grid-auto-columns:min(calc(50vw - 28px),185px);gap:14px;overflow-x:auto;scroll-snap-type:x proximity;padding:4px 8px 10px 0;flex:none;scrollbar-width:none}
+.showcase button {scroll-snap-align:start;display:grid;gap:8px;align-content:start;min-width:0;background:var(--wg-color-surface);border:2px solid var(--wg-color-border);border-radius:var(--radius);box-shadow:var(--depth);font:1rem/1.1 var(--wg-font-display);color:inherit;padding:7px 7px 13px;cursor:pointer}
+.showcase img,.sample img {border-radius:calc(var(--radius) * .65)}
+.showcase img {width:100%;height:auto}
+.sample img {margin:0 6px}
+[data-duo-theme] .ttt-board .grid-cell {fill:var(--wg-color-surface);stroke:var(--duo-ink);rx:var(--radius);ry:var(--radius)}
+[data-duo-theme=pop] .ttt-board .grid-cell {stroke:#261f36;stroke-width:3}
+[data-duo-theme=club] .ttt-board .grid-cell {stroke:#c59852;stroke-width:2}
+[data-duo-theme=byte] .ttt-board .grid-cell {stroke:#170c35;stroke-width:6}
+[data-duo-theme=rush] .ttt-board .grid-cell {stroke:#57626b;stroke-width:1}
+[data-duo-theme=puff] .ttt-board .grid-cell {filter:drop-shadow(0 3px 1px #b4bfd9)}
+[data-duo-theme] .ttt-board .grid-hl--win rect {stroke:var(--duo-butter);fill:color-mix(in srgb,var(--duo-butter) 22%,transparent)}
+[data-duo-theme] [data-testid=rink-floor]>rect:first-child{fill:var(--wg-color-surface)}
+[data-duo-theme] [data-testid=rink-floor]>rect:last-of-type{stroke:var(--wg-color-border)}
+[data-duo-theme] [data-testid=rink-floor]>circle{stroke:var(--duo-paper)}
+[data-duo-theme=byte] [data-testid=rink-floor] rect {rx:0}
+[data-duo-theme=rush] [data-testid=rink-floor]>rect:last-of-type{stroke-dasharray:12 2}
+[data-duo-theme=club] [data-testid=rink-floor]>circle{stroke:#ffe09f;stroke-dasharray:none}
+[data-duo-theme=puff] [data-testid=rink-floor]>rect:last-of-type{stroke:white;stroke-width:5}
+[data-duo-theme] [data-testid=puck] circle:nth-last-child(2){fill:var(--duo-butter);stroke:var(--duo-paper)}
+[data-duo-theme] [data-testid=puck] circle:last-child{stroke:var(--duo-ink)}

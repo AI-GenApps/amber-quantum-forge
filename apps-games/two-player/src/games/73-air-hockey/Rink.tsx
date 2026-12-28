@@ -8,6 +8,7 @@ import {
   WIDTH,
 } from "@web-games/two-player-core/games/73-air-hockey";
 import { PALETTE } from "../../theme";
+import { sprite } from "../../themes/sprites";
 import { SEAT_COLOUR } from "./colours";
 
 const HALF_LINE = HEIGHT / 2;
@@ -100,6 +101,7 @@ export interface PaddleProps {
 
 /** A round paddle: a soft shadow, a body in the seat colour, a ring and a knob. */
 export function Paddle({ x, y, colour, held = false, testId }: PaddleProps) {
+  const picture = sprite("73-air-hockey", colour === SEAT_COLOUR.p1 ? "p1" : "p2");
   return (
     <g transform={`translate(${x} ${y})`} data-testid={testId} data-held={held ? "true" : "false"}>
       <circle r={PADDLE_RADIUS + 2.2} cy={1.2} fill="#000" opacity={0.28} />
@@ -112,6 +114,16 @@ export function Paddle({ x, y, colour, held = false, testId }: PaddleProps) {
         opacity={0.85}
       />
       <circle r={2.6} fill={PALETTE.paper} />
+      {picture && (
+        <image
+          href={picture}
+          x={-9.375}
+          y={-9.375}
+          width={18.75}
+          height={18.75}
+          pointer-events="none"
+        />
+      )}
       {held ? (
         <circle
           r={PADDLE_RADIUS + 2.6}

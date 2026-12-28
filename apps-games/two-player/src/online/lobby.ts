@@ -1,5 +1,6 @@
 import { type Frame, type Game, type Session, version } from "@repo/duo-protocol";
 import type { Failure } from "@repo/duo-protocol/metrics";
+import { seatName } from "../shell/seats";
 import { enabled } from "./flags";
 import { handshake } from "./handshake";
 import { Match, type SavedMatch } from "./match";
@@ -269,8 +270,8 @@ export class Lobby {
                 (state.winner === "draw"
                   ? "Draw"
                   : state.winner === "p1"
-                    ? "Red wins"
-                    : "Blue wins") +
+                    ? seatName("p1") + " wins"
+                    : seatName("p2") + " wins") +
                 " · " +
                 state.scores.p1 +
                 "–" +

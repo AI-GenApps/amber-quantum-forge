@@ -1,3 +1,5 @@
+import { attach, cover } from "./gallery";
+import "./games.css";
 import "@fontsource/lilita-one/latin-400.css";
 import "@fontsource/chakra-petch/latin-700.css";
 import "@fontsource/young-serif/latin-400.css";
@@ -12,10 +14,16 @@ import { type ThemeId, themes } from "./registry";
 import { palettes } from "./tokens";
 
 export async function install(services: AppServices, lifecycle: Lifecycle) {
+  attach(services);
   const root = document.documentElement;
   let undo: (() => void) | undefined;
   const prepare = async (id: ThemeId) => {
     await Promise.all([
+      ...["tic-tac-toe", "air-hockey"].map((slug) => {
+        const img = new Image();
+        img.src = cover(id, slug) ?? "";
+        return img.decode();
+      }),
       document.fonts.load('700 24px "' + palettes[id].font + '"'),
       document.fonts.load('16px "DM Sans"'),
     ]);
@@ -99,6 +107,11 @@ export async function install(services: AppServices, lifecycle: Lifecycle) {
             fontFamily: preview.font,
           }}
         >
+          <div>
+            {["tic-tac-toe", "air-hockey"].map((slug) => (
+              <img key={slug} alt="" src={cover(draft, slug)} width="82" height="82" />
+            ))}
+          </div>
           <strong>{preview.name}</strong>
           <span>Player 1　×　Player 2</span>
         </div>

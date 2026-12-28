@@ -1,4 +1,5 @@
 import { roomPath } from "../shell/browser";
+import { seatName } from "../shell/seats";
 import { useServices } from "../shell/services";
 import type { Lobby } from "./lobby";
 import { Identity } from "./Options";
@@ -11,10 +12,10 @@ export function Roster({ room: l }: { room: Lobby }) {
   return (
     <section class="phone-roster" aria-label="Room players">
       <small>
-        <Identity player={host} /> · Host · Red {l.host ? "(you)" : ""}
+        <Identity player={host} /> · Host · {seatName("p1")} {l.host ? "(you)" : ""}
       </small>
       <small>
-        <Identity player={guest} /> · Blue {l.host ? "" : "(you)"}
+        <Identity player={guest} /> · {seatName("p2")} {l.host ? "" : "(you)"}
       </small>
       <details
         data-standings=""
@@ -25,15 +26,15 @@ export function Roster({ room: l }: { room: Lobby }) {
           Room scores · {s.p1} – {s.p2}
         </summary>
         <p>
-          Red · {s.p1} wins · {s.p2} losses
+          {seatName("p1")} · {s.p1} wins · {s.p2} losses
         </p>
         <p>
-          Blue · {s.p2} wins · {s.p1} losses
+          {seatName("p2")} · {s.p2} wins · {s.p1} losses
         </p>
         <p>
           {s.draws} draws ·{" "}
           {s.streak
-            ? (s.streak > 0 ? "Red" : "Blue") + " streak " + Math.abs(s.streak)
+            ? seatName(s.streak > 0 ? "p1" : "p2") + " streak " + Math.abs(s.streak)
             : "No streak"}
         </p>
         <h3>Recent results</h3>
@@ -41,7 +42,7 @@ export function Roster({ room: l }: { room: Lobby }) {
         {s.recent.map((r, i) => (
           <p key={s.p1 + s.p2 + s.draws - i}>
             {games.find((g) => g.slug === r.game)?.name} ·{" "}
-            {r.winner === "draw" ? "Draw" : r.winner === "p1" ? "Red won" : "Blue won"}
+            {r.winner === "draw" ? "Draw" : seatName(r.winner) + " won"}
           </p>
         ))}
       </details>

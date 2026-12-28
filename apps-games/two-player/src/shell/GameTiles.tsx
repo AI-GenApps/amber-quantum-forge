@@ -6,7 +6,7 @@ import { useStore } from "./store";
 import { thumbnailFor } from "./thumbnails";
 
 export function Thumbnail({ game, eager = false }: { game: GameEntry; eager?: boolean }) {
-  const source = thumbnailFor(game.slug);
+  const source = useServices().cover?.(game.slug) ?? thumbnailFor(game.slug);
   return source ? (
     <img
       class="catalog__thumb"

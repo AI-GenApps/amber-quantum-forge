@@ -1,4 +1,5 @@
 import type { Seat } from "@web-games/two-player-core";
+import { sprite } from "../../themes/sprites";
 
 /** Red plays the cross, Blue plays the ring: two shapes as well as two colours. */
 const MARK_COLOUR: Readonly<Record<Seat, string>> = { p1: "#ff6b57", p2: "#4f9dff" };
@@ -13,6 +14,13 @@ export interface MarkGlyphProps {
 export function MarkGlyph({ seat, className = "" }: MarkGlyphProps) {
   const colour = MARK_COLOUR[seat];
   const klass = `ttt-mark ttt-mark--${seat} ${className}`.trim();
+  const picture = sprite("33-tic-tac-toe", seat);
+  if (picture)
+    return (
+      <g class={klass}>
+        <image href={picture} x={4} y={4} width={92} height={92} pointer-events="none" />
+      </g>
+    );
   if (seat === "p1") {
     return (
       <g class={klass}>

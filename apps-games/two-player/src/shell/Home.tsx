@@ -59,15 +59,15 @@ function ScorePill() {
       type="button"
       class="score-pill"
       data-testid="score-pill"
-      aria-label={`Score: Red ${tally.p1}, Blue ${tally.p2}`}
+      aria-label={`Score: ${services.Appearance ? "Player 1" : "Red"} ${tally.p1}, ${services.Appearance ? "Player 2" : "Blue"} ${tally.p2}`}
       onClick={() => goTab(services.router, "score")}
     >
       <span class="score-pill__p1">
-        Red <span data-testid="wins-p1">{tally.p1}</span>
+        {services.Appearance ? "P1" : "Red"} <span data-testid="wins-p1">{tally.p1}</span>
       </span>
       <span class="score-pill__sep">:</span>
       <span class="score-pill__p2">
-        <span data-testid="wins-p2">{tally.p2}</span> Blue
+        <span data-testid="wins-p2">{tally.p2}</span> {services.Appearance ? "P2" : "Blue"}
       </span>
     </button>
   );
@@ -143,6 +143,7 @@ function Row({
 
 export function Home({ games, room, leave, children }: HomeProps) {
   const services = useServices();
+  const Showcase = services.Showcase;
   const [filter, setFilter] = useState<CatalogFilter>(services.lobby.filter);
   const [query, setQuery] = useState(services.lobby.query);
   /** Counts "See all" taps, so each one scrolls to the grid after the filter has applied. */
@@ -227,6 +228,7 @@ export function Home({ games, room, leave, children }: HomeProps) {
           </button>
         </div>
       )}
+      {!room && Showcase && <Showcase />}
       {pick ? <DailyPick game={pick} /> : null}
       {!room &&
         ROWS.map(({ id, title }) => {
