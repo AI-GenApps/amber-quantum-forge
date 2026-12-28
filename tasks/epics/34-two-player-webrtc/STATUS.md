@@ -69,3 +69,9 @@ Implemented phases 01–09 through local qualification. The external test gates 
 ## Hosted staging
 
 [Open the pilot](https://duo-pilot-staging.apis.workers.dev) • [Deployment evidence and remaining gates](09-release.md)
+
+## Party pilot
+
+[Phase 11 evidence and remaining gates](11-party-multiplayer.md#117--verification) • Local only
+
+Snakes and Ladders passed QR pairing, play, common results and rematches for 2–5 people in separate Chromium contexts. The five-player case also restored a guest after a reload. The party build is separate from the nine-game two-phone pilot. Staging and production have no party binding. Poker, Shape Snap, physical devices, hosted recovery and relay capacity remain unqualified.

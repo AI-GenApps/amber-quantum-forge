@@ -125,7 +125,7 @@ Animal Quiz uses private deduction and a handoff. Define a group deduction varia
 | Regression | Existing two-phone pilot, offline games, bots, favourites, home, accessibility, fullscreen and disabled production build |
 | Capacity | Four concurrent host connections for 30 minutes, all-direct, mixed and forced relay. Record upload, relay bytes, queue peaks, frame time, battery drain and disconnects |
 
-- [ ] Run repository checks, typechecks and tests, affected core and app suites, protocol and Worker tests, staging dry run and browser suites. Add party cases to CI in separate jobs. Keep live TURN checks outside ordinary CI.
+- [x] Run repository checks, typechecks and tests, affected core and app suites, protocol and Worker tests, staging dry run and browser suites. Add party cases to CI in separate jobs. Keep live TURN checks outside ordinary CI.
 - [ ] Collect only aggregate, consented metrics. Track party size, join-to-channel time excluding human approval, time from last approval to all connected, completion, reconnects and relay usage. Never log invite URLs, credentials, addresses, SDP, hands or raw actions.
 - [ ] Proposed staging gate: at least 100 valid party attempts including 30 five-player attempts. Report all counts separately. Target at least 95% of rooms fully connected within 15 seconds of final approval, including timeouts as failures. Measure whole rooms as well as individual connections.
 - [ ] Require zero known seat takeovers, private data leaks, divergent results and regressions in local or two-phone modes. Require physical recovery on both platforms, an agreed relay cost ceiling and a rollback drill. Block individual games with unresolved fairness or privacy risks.
@@ -172,3 +172,9 @@ Four browser runs decoded a real QR, matched approval codes, completed a race, a
 Remaining recovery work includes preserving healthy play across a signaling outage, simultaneous drops and additional browser lifecycle tests. For now a guest signaling interruption pauses play and a host signaling interruption ends the party. A guest with tab storage can reopen Snakes and Ladders, choose Play with friends and rejoin during the 30-second grace period. A host reload ends the party. The host is trusted and the results are casual.
 
 No second party game, switching UI, cross-network relay qualification, live telemetry, staged rollout or production rollout is included. Additional game and deployment gates remain open.
+
+### 11.7 — Verification
+
+Local checks passed on 2026-12-28. The opt-in party build passed four independent browser cases for two through five members and all 14 existing two-phone cases. The offline boot, helper and shell selection passed 20 cases. The app suite passed 1,513 tests, the affected Snakes and Ladders suite passed 39, the protocol passed four and the Worker passed 12. The repository checks, all 68 typechecking tasks and root tests passed. The default and standard pilot builds excluded the party API and entry point. The standard pilot passed the asset check and both hosted Worker environments passed dry runs.
+
+The CI workflow now has a separate local party job. No remote workflow or deployment ran. The earlier hosted baseline is unchanged. Before staging, confirm the authority and cost decisions, enable an isolated staging binding and run the physical, recovery, capacity and rollback matrix above.

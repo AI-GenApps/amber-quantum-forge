@@ -69,3 +69,29 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.DUO_STAGING_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: bunx wrangler deploy --env staging
+
+  party:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '24'
+      - uses: oven-sh/setup-bun@3d267786b128fe76c2f16a390aa2448b815359f3
+        with:
+          bun-version: '1.4.3'
+      - run: bun install --frozen-lockfile
+      - name: Check party rules and admission
+        run: |
+          (cd packages/duo-protocol && bun run test)
+          (cd apps-games/two-player-core && bun run test src/games/67-snakes-ladders)
+          (cd apps-games/two-player && bun run build:party)
+          (cd apps/duo-worker && bun run test)
+      - name: Pair independent party browsers
+        working-directory: apps-games/two-player
+        run: |
+          bunx playwright install --with-deps chromium
+          DUO_PARTY_TEST=1 bun run e2e:pilot party.spec.ts
