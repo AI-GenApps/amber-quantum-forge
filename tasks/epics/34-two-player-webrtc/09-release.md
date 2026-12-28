@@ -25,7 +25,7 @@ apps/duo-worker, .github/workflows, apps-games/two-player/e2e, docs-internal/set
 
 ## Local delivery
 
-The path-scoped workflow verifies the pilot and supports a manual staging deploy from main. [Runbook](runbook.md) covers secrets, redacted diagnostics, billing alerts, incident response, cohort controls and rollback. Staging and production have separate Worker names and bindings. Production has an empty allowlist and zero admission. The rollout, game and ICE switches have local tests.
+The path-scoped workflow verifies the pilot and supports a manual staging deploy from main. [Runbook](runbook.md) covers secrets, redacted diagnostics, billing alerts, incident response, cohort controls and rollback. Staging and production have separate Worker names and bindings. The initial production configuration had an empty allowlist and zero admission. The rollout, game and ICE switches have local tests.
 
 ## Staging deployment on 2026-12-28
 
@@ -41,3 +41,7 @@ Eight local Worker tests and seven local multiplayer browser tests passed. Two i
 | TURN over TLS on port 443 only | 293–295 ms |
 
 These single samples measure connection time after pairing notification. They do not measure gameplay latency or count as device qualification. Verify physical scans, access controls, billing alerts, rotation, CI credentials, rollback and the device matrix before production.
+
+## Production preparation on 2026-12-28
+
+The release owner approved all nine two-phone adapters at 100% admission on duo-pilot-production.apis.workers.dev. Parties remain off. Production builds tag opt-in analytics as production and ignore the developer-mode flag. The owner will handle billing alerts directly in the Cloudflare account. The physical-device matrix and rollback drill remain open. Deployment requires Cloudflare access and production TURN credentials.

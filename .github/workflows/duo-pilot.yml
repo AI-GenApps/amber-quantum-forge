@@ -1,6 +1,15 @@
 name: Two-phone pilot
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/duo-worker/**"
+      - "apps-games/two-player/**"
+      - "apps-games/two-player-core/**"
+      - "apps-games/web-kit/**"
+      - "packages/duo-protocol/**"
+      - ".github/workflows/duo-pilot.yml"
   pull_request:
     paths:
       - "apps/duo-worker/**"
@@ -12,6 +21,10 @@ on:
       - "bun.lock"
   workflow_dispatch:
     inputs:
+      deploy_production:
+        description: Publish to the production Worker after verification
+        type: boolean
+        default: false
       deploy_staging:
         description: Publish to the staging Worker after verification
         type: boolean
@@ -69,6 +82,43 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.DUO_STAGING_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: bunx wrangler deploy --env staging
+
+      - name: Verify production bundle
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
+        run: |
+          (cd apps-games/two-player && bun run build:production && DUO_TEST_ENV=production bun run e2e:pilot metrics.spec.ts)
+          bun -e 'import {checkSite} from "./scripts/games/cloudflare.ts"; await checkSite("apps-games/two-player/dist")'
+          (cd apps/duo-worker && bunx wrangler deploy --env production --dry-run)
+      - name: Publish two-phone production
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
+        working-directory: apps/duo-worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          TURN_KEY_ID: ${{ secrets.DUO_PRODUCTION_TURN_KEY_ID }}
+          TURN_KEY_API_TOKEN: ${{ secrets.DUO_PRODUCTION_TURN_KEY_API_TOKEN }}
+        run: |
+          test -n "$CLOUDFLARE_ACCOUNT_ID" && test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing deployment credentials"; exit 1; }
+          test -n "$TURN_KEY_ID" && test -n "$TURN_KEY_API_TOKEN" || { echo "::error::Missing production TURN credentials"; exit 1; }
+          bun -e 'import {ice} from "./src/ice.ts"; const result = await ice({ICE:"turn", ...process.env}); if (!result.ok || !(await result.json()).iceServers.some(s => s.urls.some(u => u.startsWith("turn:")))) throw Error("Production TURN check failed")'
+          secrets_file=$(mktemp --suffix=.json)
+          trap 'rm -f "$secrets_file"' EXIT
+          jq -n '{TURN_KEY_ID: env.TURN_KEY_ID, TURN_KEY_API_TOKEN: env.TURN_KEY_API_TOKEN}' > "$secrets_file"
+          unset TURN_KEY_ID TURN_KEY_API_TOKEN
+          bunx wrangler deploy --env production --secrets-file "$secrets_file" --message "$GITHUB_SHA"
+      - name: Verify production origin
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || inputs.deploy_production)
+        run: |
+          origin=https://duo-pilot-production.apis.workers.dev
+          for attempt in {1..18}; do
+            if curl -fsS "$origin/" | cmp -s - apps-games/two-player/dist/index.html &&
+              [ "$(curl -s -o /dev/null -w '%{http_code}' -X POST "$origin/api/duo/v1/rooms")" = 403 ]; then
+              echo "Verified $origin"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
 
   party:
     runs-on: ubuntu-latest

@@ -82,9 +82,9 @@
     "production": {
       "name": "duo-pilot-production",
       "vars": {
-        "GAMES": "",
+        "GAMES": "tic-tac-toe,palm-slap,air-hockey,bubble-nim,reversi,four-in-a-row,super-tic-tac-toe,mancala,dots-and-boxes",
         "ICE": "turn",
-        "ROLLOUT": 0
+        "ROLLOUT": 100
       },
       "durable_objects": {
         "bindings": [
