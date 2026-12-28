@@ -1,17 +1,44 @@
 import { expect, type Page, test } from "@playwright/test";
-import { endpoint, type Metric, metric } from "@repo/duo-protocol/metrics";
+import { type Metric, metric } from "@repo/duo-protocol/metrics";
 
-test.skip(process.env.DUO_METRICS_TEST !== "1", "Requires the opt-in analytics build");
-
+const userAgent =
+  "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36";
+test.use({ userAgent });
 async function listen(page: Page) {
   const events: Metric[] = [];
-  await page.route("**" + endpoint, async (route) => {
+  await page.addInitScript(() =>
+    Object.defineProperties(navigator, {
+      webdriver: { value: false },
+      userAgentData: { value: undefined },
+    }),
+  );
+
+  await page.route(/https:\/\/.*posthog\.com\//, async (route) => {
     const req = route.request();
+
+    await route.fulfill({
+      status: 200,
+      body: "1",
+      headers: { "Access-Control-Allow-Origin": "*" },
+    });
     expect(req.headers().referer).toBeUndefined();
     expect(req.headers().cookie).toBeUndefined();
-    expect(req.headers()["x-duo-environment"]).toBe("staging");
-    events.push(metric.parse(req.postDataJSON()));
-    await route.fulfill({ status: 202 });
+    expect(req.url()).toBe("https://us.i.posthog.com/e/");
+    const body = req.postDataJSON();
+    expect(Object.keys(body).sort()).toEqual(["api_key", "batch", "sent_at"]);
+    expect(body.api_key).toMatch(/^phc_[a-zA-Z0-9]+$/);
+    expect(new Date(body.sent_at).toISOString()).toBe(body.sent_at);
+    expect(body.batch).toHaveLength(1);
+    expect(Object.keys(body.batch[0]).sort()).toEqual(["event", "properties", "uuid"]);
+    const { event, properties, uuid } = body.batch[0];
+    expect(uuid).toMatch(/^[a-f0-9-]{36}$/);
+    const { token, distinct_id, environment, $geoip_disable, $process_person_profile, ...rest } =
+      properties;
+    expect(token).toBe(body.api_key);
+    expect(environment).toBe(process.env.DUO_TEST_ENV ?? "staging");
+    expect($geoip_disable).toBe(true);
+    expect($process_person_profile).toBe(false);
+    events.push(metric.parse({ event, distinct_id, properties: rest }));
   });
   return events;
 }
@@ -26,7 +53,7 @@ test("consenting phones count one game start and one abandonment without diagnos
   page,
   browser,
 }) => {
-  const guest = await browser.newPage();
+  const guest = await browser.newPage({ userAgent });
   const hostLog = await listen(page);
   const guestLog = await listen(guest);
   await toggle(page);

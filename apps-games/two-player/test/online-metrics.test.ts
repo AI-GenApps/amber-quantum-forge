@@ -96,9 +96,9 @@ it("never sends without consent and stops immediately on revocation", async () =
   vi.resetModules();
   vi.stubEnv("MODE", "staging");
   vi.stubEnv("VITE_DUO_GAMES", "reversi");
-  vi.stubEnv("VITE_DUO_ANALYTICS", "staging");
-  const send = vi.fn().mockResolvedValue(new Response());
-  vi.stubGlobal("fetch", send);
+
+  const send = vi.fn();
+  vi.doMock("../src/online/posthog", () => ({ capture: send }));
   try {
     const { choose } = await import("../src/online/consent");
     const { observe } = await import("../src/online/metrics");
@@ -109,20 +109,61 @@ it("never sends without consent and stops immediately on revocation", async () =
     const stats = observe(false, "unknown");
     stats?.attempt();
     stats?.end("invalid_invite");
+    await vi.dynamicImportSettled();
     expect(send).toHaveBeenCalledTimes(4);
-    expect(send.mock.calls[0]?.[1]).toMatchObject({
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      redirect: "error",
-    });
     const another = observe(true, "reversi");
+    await vi.dynamicImportSettled();
     choose(false);
     another?.attempt();
     another?.end();
+    await vi.dynamicImportSettled();
     expect(send).toHaveBeenCalledTimes(5);
   } finally {
     vi.unstubAllEnvs();
-    vi.unstubAllGlobals();
+    vi.doUnmock("../src/online/posthog");
+    vi.resetModules();
+  }
+});
+
+it("rebuilds SDK events from allowed data and rejects unexpected fields", async () => {
+  vi.resetModules();
+  vi.stubEnv("MODE", "production");
+  vi.stubEnv("VITE_DUO_GAMES", "reversi");
+  const { choose } = await import("../src/online/consent");
+  try {
+    const { sanitize } = await import("../src/online/posthog");
+    choose(true);
+    const duo = {
+      event: "invite_opened",
+      distinct_id: crypto.randomUUID(),
+      properties: { role: "guest", game: "unknown", path: "unknown" },
+    };
+    const input = {
+      event: duo.event,
+      uuid: crypto.randomUUID(),
+      properties: {
+        duo,
+        $current_url: "private",
+        $referrer: "private",
+        $device_id: "private",
+        $session_id: "private",
+        $set_once: { invite: "private" },
+        environment: "staging",
+      },
+    };
+    const safe = sanitize(input);
+    expect(safe?.properties).toMatchObject({
+      environment: "production",
+      distinct_id: duo.distinct_id,
+    });
+    expect(JSON.stringify(safe)).not.toContain("private");
+    expect(sanitize({ ...input, event: "$pageview" })).toBeNull();
+    expect(sanitize({ ...input, properties: { duo: { ...duo, room: "private" } } })).toBeNull();
+    choose(false);
+    expect(sanitize(input)).toBeNull();
+  } finally {
+    choose(false);
+    vi.unstubAllEnvs();
     vi.resetModules();
   }
 });

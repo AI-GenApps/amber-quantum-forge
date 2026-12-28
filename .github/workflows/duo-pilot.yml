@@ -26,8 +26,6 @@ concurrency:
 
 jobs:
   verify:
-    env:
-      DUO_POSTHOG_REGION: ${{ vars.DUO_POSTHOG_STAGING_REGION }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -52,9 +50,7 @@ jobs:
           bun run test --maxWorkers=2
           bunx playwright install --with-deps chromium
           bun run e2e boot.spec.ts shell.spec.ts helpers/helpers.spec.ts
-          VITE_DUO_ANALYTICS=staging bun run build:pilot
-          DUO_METRICS_TEST=1 bun run e2e:pilot metrics.spec.ts
-          if [ -z "$DUO_POSTHOG_REGION" ]; then bun run build:pilot; fi
+          bun run build:pilot
       - name: Verify static assets
         run: bun -e 'import {checkSite} from "./scripts/games/cloudflare.ts"; await checkSite("apps-games/two-player/dist")'
       - name: Verify room Worker
@@ -63,8 +59,6 @@ jobs:
           bun run typecheck
           bun run test
           bunx wrangler deploy --env staging --dry-run
-          bun run scripts/metrics.ts "${DUO_POSTHOG_REGION:-us}"
-          bunx wrangler deploy --config wrangler.metrics.json --env staging --dry-run
       - name: Pair independent browser sessions
         working-directory: apps-games/two-player
         run: bun run e2e:pilot
@@ -74,12 +68,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.DUO_STAGING_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          if [ -n "$DUO_POSTHOG_REGION" ]; then
-            bunx wrangler deploy --config wrangler.metrics.json --env staging
-          else
-            bunx wrangler deploy --env staging
-          fi
+        run: bunx wrangler deploy --env staging
 
   party:
     runs-on: ubuntu-latest

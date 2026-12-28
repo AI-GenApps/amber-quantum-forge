@@ -8,11 +8,11 @@ depends_on: ["09"]
 
 This work is separate from task 10b (grid turns). Scope is the two-phone v1 flow. Party rooms, offline games and bots are excluded.
 
-- [x] Add strict event schemas, environment separation and an isolated PostHog relay.
+- [x] Add strict event schemas, build environment tags and direct PostHog browser capture.
 - [x] Gate collection on explicit consent and keep it independent of developer mode.
 - [x] Record pairing, recovery, match lifecycle and aggregate quality.
-- [x] Test privacy, host-only counting, retries and opt-out.
-- [x] Document configuration and reproducible dashboards. Keep production off.
+- [x] Test privacy, host-only counting, SDK-added fields and opt-out.
+- [x] Document configuration and reproducible dashboards. Leave deployment to a separate release.
 
 ## Data boundary
 
@@ -20,22 +20,21 @@ Only the two-phone v1 build can offer **Settings → Share two-phone statistics*
 
 A fresh random UUID identifies one device's invitation attempt. It is never saved or shared with the peer. Retrying creates a new attempt. Host and guest funnels must be separate. An invite opening and a failed join may have an unknown game because the guest learns it only after admission. The host alone records shared game outcomes. A rematch request is counted on each requesting device.
 
-The browser sends strict JSON to a fixed same-origin route with credentials and referrers omitted. There is no PostHog browser SDK, page view, replay, autocapture, cookie, persistent analytics ID or general-purpose event API. The edge sees ordinary network metadata for request handling and rate limiting. Only validated fields, environment and a fresh event UUID enter the Cloudflare Queue. A detached consumer validates again and sends the [anonymous capture request](https://posthog.com/docs/api/capture) to the region's fixed ingestion endpoint. Retries reuse the event UUID and queue timestamp. Person processing and geolocation are disabled. Keep request-body logging off.
+The game loads the pinned slim PostHog browser SDK only after consent and the first allowed event. Sharing is off by default. Settings stores the decision separately for each environment. Consent from the previous relay design does not carry over. Developer mode has no effect on sharing.
 
-The fields are limited by the shared metrics schema. No invite fragments, room identifiers, URLs, credentials, addresses, SDP, raw candidate descriptions, error strings or move contents are sent. Route classification reads the selected candidate types once on opening each connection. Unknown covers unsupported or late browser reports. Existing ping replies and data channel message lengths update local counters. No periodic analytics requests are made.
+The app validates events before loading the SDK. Its before_send hook checks consent and validates the original nested event again, then constructs a new envelope. It discards SDK defaults including URLs, referrers, device and session IDs, attribution and person updates. Only schema fields, an attempt ID, a fresh event UUID, the public project token, environment, send time and privacy flags are transmitted. No QR contents, room IDs, moves, credentials, raw errors, SDP or ICE candidates are included. Autocapture, page views, recording, remote flags, persistence, person processing and geolocation enrichment are disabled.
 
-## Staging setup
+Requests go directly to the US PostHog ingestion host with credentials omitted and no referrer. PostHog can see the network source IP, browser headers and site origin. An IP address is never added as an event field. Ad blockers, failed requests and closing a tab may lose events. Treat results as estimates from consenting players. Opt-out stops new collection and does not erase previously sent data.
 
-1. Use a dedicated staging PostHog project. Confirm the region and retention settings. Use its project token for ingestion. No personal API key is needed.
-2. In the staging Cloudflare account create the [Queue](https://developers.cloudflare.com/queues/get-started/) named `duo-metrics-staging`. Grant the staging deploy identity permission to configure that queue and consumer. Review costs and set alerts.
-3. Store `POSTHOG_PROJECT_TOKEN` on the staging Worker using a secure prompt. Never use a Vite variable for the token. Set the GitHub repository variable `DUO_POSTHOG_STAGING_REGION` to `eu` or `us` only when ready.
-4. The manual staging workflow builds with `VITE_DUO_ANALYTICS=staging` and generates a staging-only configuration with `bun run scripts/metrics.ts eu` or its US equivalent from the Worker directory. It preserves room and TURN settings. With the repository variable unset the normal deployment omits analytics. Production has no queue binding or enabled build. Require a separate project, queue and release decision before production.
-5. After an authorized staging deployment, opt in on two browsers. Inspect the event allowlist and separate attempt IDs, then opt out and confirm silence. Review queue backlog and retry rates. Browser delivery is best effort. A closed browser can lose final events. Edge clients can fabricate events, so avoid using them for billing or authentication.
-6. To stop collection, remove the region variable and redeploy the normal staging build and Worker. Existing queue entries require separate retention handling. Removing the Worker token blocks ingestion and causes queued messages to be discarded.
+Route classification reads candidate types once per connection. Existing ping replies and message lengths update local counters. No periodic analytics requests are made.
+
+## Configuration
+
+Both builds use one US project with the public ingestion token in the app's posthog.ts module. No personal API key, Worker secret, queue or analytics endpoint is required. Cloudflare continues to handle pairing and TURN credentials. The pilot build selects staging. Production builds with VITE_DUO_GAMES enabled select production. Other modes and offline builds cannot opt in. Never infer the environment from a URL or player input.
 
 ## Reproduce the PostHog dashboard
 
-Create **Thumbfoolery · Two phones** in the staging project. Filter all cards by `environment = staging`, use the last seven complete days and group by day. Use total events for trends and ratios. Use unique attempts for funnels with a two-hour conversion window. Never join host and guest identifiers. Skip zero denominators. Review counts beside rates to spot sparse samples.
+Create **Thumbfoolery · Two phones** in the shared project. Create separate views filtered by `environment = staging` and `environment = production`. For each view, use the last seven complete days and group by day. Use total events for trends and ratios. Use unique attempts for funnels with a two-hour conversion window. Never join host and guest identifiers. Skip zero denominators. Review counts beside rates to spot sparse samples.
 
 | Card | Insight and filters |
 | --- | --- |
@@ -54,6 +53,6 @@ The byte estimate counts serialized ASCII game messages, including control traff
 
 ## Local verification
 
-From the two-player web app run `VITE_DUO_ANALYTICS=staging bun run build:pilot` followed by `DUO_METRICS_TEST=1 bun run e2e:pilot metrics.spec.ts`. The browser tests intercept analytics locally. Worker tests use fake queues and ingestion responses. Restore the standard build with `bun run build:pilot`.
+From the two-player app run `bun run test online-metrics`, then `bun run build:pilot` and `bun run e2e:pilot metrics.spec.ts`. For production verification run `VITE_DUO_GAMES=tic-tac-toe bun run build` then `DUO_TEST_ENV=production bun run e2e:pilot metrics.spec.ts`. Restore the pilot with `bun run build:pilot`.
 
-Verified locally with 1,516 app tests, 16 Worker tests, 4 protocol tests, 16 two-phone browser cases, 4 party cases and 20 offline browser cases. Repository checks, typechecks and tests passed. Standard staging, analytics-enabled staging and production Worker dry runs passed. Live delivery remains unverified pending staging setup. No deployment was made.
+The browser tests emulate phone user agents because the SDK excludes bots. They intercept PostHog requests locally and validate the final envelope, headers, consent and host-only counts. Repeat these checks on SDK upgrades. Live ingestion and dashboard creation are separate release steps.

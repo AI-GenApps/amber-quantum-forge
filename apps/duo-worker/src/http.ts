@@ -4,10 +4,6 @@ export interface Env {
   PARTIES?: DurableObjectNamespace;
   PARTY_MAX?: number;
   PARTY_GAME?: string;
-  DUO_METRICS?: Queue;
-  METRICS_ENV?: "staging" | "production";
-  POSTHOG_REGION?: "us" | "eu";
-  POSTHOG_PROJECT_TOKEN?: string;
   BUDGET: RateLimit;
   GAMES: string;
   ROLLOUT: number;

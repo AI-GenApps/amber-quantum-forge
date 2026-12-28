@@ -69,9 +69,9 @@ export function SettingsScreen() {
             }}
           />
           <p class="pregame__note">
-            Optional. Share game progress and connection quality with PostHog to improve play. Each
-            attempt uses a new random identifier. Invites and moves stay private. Turn this off
-            anytime.
+            Optional. Send game progress and connection quality directly to PostHog. Each attempt
+            uses a new random identifier. PostHog can see your IP address. Invites and moves stay
+            private. Turn this off anytime.
           </p>
           {failed && <p role="alert">Couldn’t save your choice. Check browser storage.</p>}
         </section>

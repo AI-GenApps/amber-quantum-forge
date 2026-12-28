@@ -1,30 +1,24 @@
 import type { Game, Snapshot } from "@repo/duo-protocol";
-import { endpoint, type Failure, type Metric, metric } from "@repo/duo-protocol/metrics";
-import { environment, permitted } from "./consent";
+import { type Failure, type Metric, metric } from "@repo/duo-protocol/metrics";
+import { permitted } from "./consent";
 import { selectedPath } from "./diagnostics";
 
 type Props = Metric["properties"];
 type Event = Metric["event"];
 type Details = Partial<Omit<Props, "game" | "role" | "path">>;
 const ms = (value: number) => Math.max(0, Math.min(7200000, Math.round(value)));
+let analytics: Promise<typeof import("./posthog")> | undefined;
 export function transmit(payload: Metric) {
   if (!permitted()) return;
   const safe = metric.safeParse(payload);
   if (!safe.success) return;
-  void fetch(endpoint, {
-    method: "POST",
-    credentials: "omit",
-    mode: "same-origin",
-    redirect: "error",
-    referrerPolicy: "no-referrer",
-    keepalive: true,
-    headers: {
-      "Content-Type": "application/json",
-      "X-Duo-Consent": "allow",
-      "X-Duo-Environment": environment,
-    },
-    body: JSON.stringify(safe.data),
-  }).catch(() => undefined);
+  analytics ??= import("./posthog");
+  void analytics
+    .then(({ capture }) => capture(safe.data))
+    .catch(() => {
+      analytics = undefined;
+      if (import.meta.env.DEV) console.warn("Statistics unavailable");
+    });
 }
 export function observe(host: boolean, game: Props["game"]) {
   if (!permitted() || !crypto.randomUUID) return;

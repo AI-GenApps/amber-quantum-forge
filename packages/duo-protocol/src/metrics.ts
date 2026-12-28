@@ -1,7 +1,6 @@
 import { z } from "zod";
 import { pilots } from "./games";
 
-export const endpoint = "/api/duo/v1/metrics";
 const game = z.enum(pilots);
 const failure = z.enum([
   "invalid_invite",
@@ -73,8 +72,3 @@ export const metric = z
   );
 export type Metric = z.infer<typeof metric>;
 export type Failure = z.infer<typeof failure>;
-export const queuedMetric = z.strictObject({
-  environment: z.enum(["staging", "production"]),
-  uuid: z.uuidv4(),
-  data: metric,
-});

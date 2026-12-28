@@ -29,6 +29,7 @@
     "@web-games/chess-core": "workspace:*",
     "@web-games/kit": "workspace:*",
     "@web-games/two-player-core": "workspace:*",
+    "posthog-js": "1.467.13",
     "preact": "11.0.1",
     "qrcode": "1.5.4"
   },

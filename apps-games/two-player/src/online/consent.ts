@@ -1,9 +1,8 @@
 export const environment = import.meta.env.MODE;
 export const available =
   Boolean(import.meta.env.VITE_DUO_GAMES) &&
-  (environment === "staging" || environment === "production") &&
-  import.meta.env.VITE_DUO_ANALYTICS === environment;
-const key = "duo.multiplayer.stats.v1." + environment;
+  (environment === "staging" || environment === "production");
+const key = "duo.multiplayer.stats.v2." + environment;
 let revoked = false;
 export function permitted() {
   try {
