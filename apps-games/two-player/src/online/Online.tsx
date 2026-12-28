@@ -1,18 +1,26 @@
-import { useLayoutEffect, useReducer, useRef, useState } from "preact/hooks";
+import { useContext, useLayoutEffect, useReducer, useRef, useState } from "preact/hooks";
 import { toDataURL } from "qrcode";
+import { Home } from "../shell/Home";
+import type { Routes } from "../shell/routes";
 import { useServices } from "../shell/services";
 import { Board } from "./Board";
 import { connect, RoomError } from "./client";
 import { enabled } from "./flags";
 import { Lobby } from "./lobby";
+import { Mode } from "./Mode";
 import { observe } from "./metrics";
+import { Editor } from "./Options";
+import { Owner } from "./Owner";
+import { RoomControls } from "./RoomControls";
+import { Roster } from "./Roster";
+import { rememberGuest, restoreGuest } from "./room";
 import "./online.css";
-export function Online(props: { slug: string } | { invite: string }) {
+export function Online(props: Routes["online"]) {
   const { router, games } = useServices();
+  const owner = useContext(Owner);
+  if (!owner) throw Error("Missing room owner");
   const [, update] = useReducer((n) => n + 1, 0);
-  const refresh = () => update(null);
-  const lobby = useRef<Lobby | null>(null);
-  const current = lobby.current;
+  const current = owner.current;
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [qr, setQR] = useState("");
@@ -20,34 +28,54 @@ export function Online(props: { slug: string } | { invite: string }) {
   const [copied, setCopied] = useState(false);
   const active = useRef(true);
   const host = "slug" in props;
-  const track = () => observe(host, host && enabled(props.slug) ? props.slug : "unknown");
+  const slug = host && props.slug && enabled(props.slug) ? props.slug : null;
+  const track = () => observe(host, slug ?? "unknown");
   const stats = useRef<ReturnType<typeof observe>>(undefined);
+  const leave = () => {
+    if (
+      owner.current?.host &&
+      owner.current.status !== "error" &&
+      !window.confirm("Close the room for both players? Room scores will be cleared.")
+    )
+      return;
+    rememberGuest(null);
+    owner.close();
+    router.reset("home");
+  };
   const begin = async () => {
     if (busy) return;
     setBusy(true);
     setError("");
     setCopied(false);
     setQR("");
-    lobby.current?.close();
-    lobby.current = null;
+    owner.close();
     if (error || current) stats.current = track();
     const metrics = stats.current;
     metrics?.attempt();
     try {
       if (typeof RTCPeerConnection === "undefined")
         throw new RoomError("Try opening the game in a different browser.", "unsupported");
-      if (host && !enabled(props.slug)) throw new RoomError("This game is unavailable.");
-      const session = await connect(
-        host && enabled(props.slug) ? props.slug : null,
-        host ? undefined : props.invite,
-      );
+      if (host && props.slug && !slug) throw new RoomError("This game is unavailable.");
+      const session =
+        "resume" in props
+          ? restoreGuest()
+          : await connect(slug, "invite" in props ? props.invite : undefined);
+      if (!session) throw new RoomError("This room has ended. Ask for a new code.", "expired");
       metrics?.admitted(session.game);
-      const next = new Lobby(session, refresh, metrics);
+      const next = new Lobby(
+        session,
+        () => {
+          if (active.current) update(null);
+        },
+        metrics,
+      );
       if (!active.current) {
         next.close();
         return;
       }
-      lobby.current = next;
+      owner.attach(next);
+      rememberGuest(session);
+      update(null);
       if (host) {
         const url = location.origin + "/#join=" + session.room + "." + session.invite;
         setLink(url);
@@ -55,7 +83,8 @@ export function Online(props: { slug: string } | { invite: string }) {
       }
     } catch (err) {
       metrics?.end(err instanceof RoomError ? err.category : "network");
-      lobby.current?.close();
+      owner.close();
+      rememberGuest(null);
       setError(
         err instanceof RoomError
           ? err.message
@@ -67,56 +96,82 @@ export function Online(props: { slug: string } | { invite: string }) {
   };
   useLayoutEffect(() => {
     stats.current = track();
+    owner.back = () => {
+      if (owner.current?.status === "playing") owner.current.pause();
+      else leave();
+    };
+    if ("resume" in props) void begin();
     const exit = (e: PageTransitionEvent) => {
       if (!e.persisted) stats.current?.end();
     };
     window.addEventListener("pagehide", exit);
-    const background = () => {
-      if (document.hidden) lobby.current?.pause();
-      else lobby.current?.tick();
-    };
-    window.addEventListener("pagehide", background);
-    document.addEventListener("visibilitychange", background);
-    const timer = setInterval(() => {
-      lobby.current?.tick();
-      if (lobby.current?.status === "invite" || lobby.current?.status === "lobby") update(null);
-    }, 500);
     return () => {
       active.current = false;
       window.removeEventListener("pagehide", exit);
       stats.current?.end();
-      window.removeEventListener("pagehide", background);
-      document.removeEventListener("visibilitychange", background);
-      clearInterval(timer);
-      lobby.current?.close();
+      owner.back = null;
+      owner.close();
     };
   }, []);
   const message = error || current?.error;
-  const title = (slug: string) => games.find((g) => g.slug === slug)?.name;
+  useLayoutEffect(() => {
+    if (message) rememberGuest(null);
+  }, [message]);
+  const title = (key: string | null) => games.find((g) => g.slug === key)?.name;
+  if (current?.status === "lobby" && !current.game) {
+    const suggested = current.room.suggested;
+    return (
+      <Home room={current} leave={leave}>
+        <Roster room={current} />
+        {suggested && (
+          <div class="phone-tools">
+            <strong>
+              {host ? "Friend suggests" : "You suggested"} {title(suggested)}
+            </strong>
+            {host && (
+              <button type="button" class="duo-button" onClick={() => current.select(suggested)}>
+                Play this
+              </button>
+            )}
+          </div>
+        )}
+        {!host && <p>Your friend will choose the game.</p>}
+        <button type="button" class="duo-link" onClick={leave}>
+          {host ? "Close room" : "Leave room"}
+        </button>
+      </Home>
+    );
+  }
   return (
     <section class="duo-online">
       <header>
-        <button
-          type="button"
-          class="duo-button duo-button--quiet"
-          onClick={() => router.reset("home")}
-        >
+        <button type="button" class="duo-button duo-button--quiet" onClick={leave}>
           {current ? "Leave" : "Back"}
         </button>
-        <strong>Two phones</strong>
+        {current?.status === "playing" && (
+          <button class="duo-button" type="button" onClick={() => current.pause()}>
+            Pause
+          </button>
+        )}
+        {current?.status === "lobby" ? (
+          <Mode room={current} leave={leave} />
+        ) : (
+          <strong>{current?.status === "playing" ? "2 players" : "Multiple Phones"}</strong>
+        )}
       </header>
       <main>
         {!current && !message && (
           <>
-            <h1>{host ? title(props.slug) : "Join a friend"}</h1>
+            <h1>{host ? (title(slug) ?? "Create a room") : "Join a friend"}</h1>
             <p>
-              Play with someone you trust. Your devices connect directly when possible and may share
-              network addresses. Internet required.
+              Play with someone you trust. The host runs the game. Your phones may share network
+              addresses. Internet required.
             </p>
+            <Editor room={undefined} />
             <button
               type="button"
-              class="duo-button duo-button--primary"
               disabled={busy}
+              class="duo-button duo-button--primary"
               onClick={begin}
             >
               {busy ? "Connecting…" : host ? "Create invite" : "Join"}
@@ -133,12 +188,12 @@ export function Online(props: { slug: string } | { invite: string }) {
             )}
           </>
         )}
-        {!message && current?.status === "invite" && (
+        {current?.status === "invite" && (
           <>
             <h1>Scan to play</h1>
             {qr && <img src={qr} alt="Scan this invitation with the other phone’s camera" />}
             <p>
-              {current.game ? title(current.game) : "Choose a game"} ·{" "}
+              {title(current.game) ?? "Pick a game together"} ·{" "}
               {Math.max(0, Math.ceil((current.deadline - Date.now()) / 1000))}s left
             </p>
             <input
@@ -147,68 +202,47 @@ export function Online(props: { slug: string } | { invite: string }) {
               value={link}
               onFocus={(e) => e.currentTarget.select()}
             />
-            <button
-              type="button"
-              class="duo-button"
-              onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(link);
-                  setCopied(true);
-                } catch {
-                  document.querySelector("input")?.select();
-                }
-              }}
-            >
-              {copied ? "Copied" : "Copy link"}
-            </button>
-          </>
-        )}
-        {current?.status === "pairing" && <p role="status">Connecting phones…</p>}
-        {current?.status === "lobby" && (
-          <>
-            <h1>{current.game ? title(current.game) : "Choose a game"}</h1>
-            {current.peer.diagnostics && (
-              <p data-testid="diagnostics">{current.peer.diagnostics.summary()}</p>
-            )}
-            {current.paused && <strong>Game paused</strong>}
-            {current.result && <strong>{current.result}</strong>}
-            <p>
-              You’re {host ? "Red" : "Blue"} ·{" "}
-              {current.theirs ? "Friend ready" : "Friend connected"}
-            </p>
-            {host && !current.paused && current.games.length > 1 && (
-              <select
-                aria-label="Choose game"
+            <div class="phone-tools">
+              <button
+                type="button"
                 class="duo-button"
-                value={current.game ?? ""}
-                onChange={(e) => {
-                  const game = current.games.find((g) => g === e.currentTarget.value);
-                  if (game) current.select(game);
+                onClick={async () => {
+                  try {
+                    await navigator.clipboard.writeText(link);
+                    setCopied(true);
+                  } catch {
+                    document
+                      .querySelector<HTMLInputElement>("[aria-label='Invitation link']")
+                      ?.select();
+                  }
                 }}
               >
-                {current.games.map((g) => (
-                  <option key={g} value={g}>
-                    {title(g)}
-                  </option>
-                ))}
-              </select>
-            )}
-            <button
-              type="button"
-              disabled={current.mine}
-              class="duo-button duo-button--primary"
-              onClick={() => current.ready()}
-            >
-              {current.mine
-                ? "Waiting for friend…"
-                : current.paused
-                  ? "Resume"
-                  : current.result
-                    ? "Rematch"
-                    : "Ready"}
-            </button>
+                {copied ? "Copied" : "Copy link"}
+              </button>
+              {typeof navigator.share === "function" && (
+                <button
+                  class="duo-button"
+                  type="button"
+                  onClick={() =>
+                    void navigator
+                      .share({ url: link })
+                      .catch(() =>
+                        document
+                          .querySelector<HTMLInputElement>("[aria-label='Invitation link']")
+                          ?.select(),
+                      )
+                  }
+                >
+                  Share
+                </button>
+              )}
+            </div>
           </>
         )}
+        {current?.status === "pairing" && (
+          <p role="status">{current.room.friend ? "Reconnecting…" : "Connecting phones…"}</p>
+        )}
+        {current?.status === "lobby" && <RoomControls room={current} />}
         {current?.status === "playing" && current.match && <Board match={current.match} />}
       </main>
     </section>

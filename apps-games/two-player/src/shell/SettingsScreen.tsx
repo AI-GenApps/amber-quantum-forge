@@ -1,6 +1,7 @@
 import { Screen, Toggle } from "@web-games/kit";
 import { useState } from "preact/hooks";
 import { available, choose, permitted } from "../online/consent";
+import { Mode } from "../online/Mode";
 import { useServices } from "./services";
 import { FPS_CAPS, type FpsCap } from "./settings";
 import { useStore } from "./store";
@@ -24,6 +25,7 @@ export function SettingsScreen() {
         Back
       </button>
       <h1 class="settings__title">Settings</h1>
+      <Mode />
       <div class="settings__list">
         <Toggle label="Sound" checked={settings.sound} onChange={(sound) => set({ sound })} />
         <Toggle

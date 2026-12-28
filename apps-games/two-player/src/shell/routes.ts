@@ -12,7 +12,7 @@ export interface PlayParams {
 export type Routes = {
   home: undefined;
   party: { invite?: string };
-  online: { slug: string } | { invite: string };
+  online: { slug: string | null } | { invite: string } | { resume: true };
   card: { slug: string };
   play: PlayParams;
   favourites: undefined;

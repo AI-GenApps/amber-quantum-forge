@@ -1,0 +1,159 @@
+import { type Profile, profile } from "@repo/duo-protocol";
+import { useCallback, useState } from "preact/hooks";
+import { useServices } from "../shell/services";
+import type { Lobby } from "./lobby";
+import { loadProfile, saveProfile } from "./room";
+import { invitation, Scanner } from "./Scanner";
+
+export const palette = {
+  coral: "#ff8c9b",
+  sky: "#61d1ff",
+  gold: "#ffbc47",
+  mint: "#61dfaa",
+  lilac: "#b7a0ff",
+};
+export function Identity({ player }: { player: Profile }) {
+  return (
+    <strong style={{ color: palette[player.color] }}>
+      {player.avatar} {player.name}
+    </strong>
+  );
+}
+export function Editor({ room }: { room: Lobby | undefined }) {
+  const [value, set] = useState(() => room?.room.me ?? loadProfile());
+  const [hint, say] = useState("");
+  const edit = (patch: Partial<Profile>) => {
+    set({ ...value, ...patch });
+    say("");
+  };
+  return (
+    <details class="phone-profile">
+      <summary>
+        <Identity player={value} /> · Edit profile
+      </summary>
+      <p>Your friend sees this name, icon and colour.</p>
+      <input
+        aria-label="Player name"
+        maxLength={20}
+        value={value.name}
+        onInput={(e) => edit({ name: e.currentTarget.value })}
+      />
+      <div class="phone-row">
+        {profile.shape.avatar.options.map((avatar) => (
+          <button
+            type="button"
+            key={avatar}
+            aria-pressed={value.avatar === avatar}
+            onClick={() => edit({ avatar })}
+          >
+            {avatar}
+          </button>
+        ))}
+      </div>
+      <div class="phone-row">
+        {profile.shape.color.options.map((color) => (
+          <button
+            type="button"
+            key={color}
+            aria-label={color}
+            style={{ color: palette[color] }}
+            aria-pressed={value.color === color}
+            onClick={() => edit({ color })}
+          >
+            ●
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        class="duo-button"
+        onClick={() => {
+          const safe = profile.safeParse(value);
+          if (!safe.success) return say("Use a short name with letters or numbers.");
+          if (!saveProfile(safe.data)) return say("Couldn’t save. Check your storage settings.");
+          room?.room.update(safe.data, room.peer.send, room.generation);
+          room?.change();
+          say("Saved");
+        }}
+      >
+        Save profile
+      </button>
+      <span role="status">{hint}</span>
+    </details>
+  );
+}
+export function Options({
+  room,
+  leave,
+  close,
+}: {
+  room: Lobby | undefined;
+  leave: (() => void) | undefined;
+  close: () => void;
+}) {
+  const { router } = useServices();
+  const [scan, setScan] = useState(false);
+  const [link, setLink] = useState("");
+  const [error, setError] = useState(false);
+  const join = useCallback((invite: string) => router.push("online", { invite }), [router]);
+  return (
+    <div class="phone-stack">
+      <div class="phone-row">
+        <h2>Play together</h2>
+        <button class="duo-link" type="button" onClick={close}>
+          Done
+        </button>
+      </div>
+      <button class="phone-option" type="button" onClick={room ? leave : close}>
+        <strong>One Phone</strong>
+        <small>{room ? "Leave this room · " : ""}Share a screen or play a bot</small>
+      </button>
+      <div>
+        <strong>Multiple Phones</strong>
+        <p>Everyone plays on their own phone.</p>
+      </div>
+      <Editor room={room} />
+      {room ? (
+        <button type="button" class="duo-button duo-button--primary" onClick={close}>
+          Back to room
+        </button>
+      ) : (
+        <>
+          <button
+            type="button"
+            class="duo-button duo-button--primary"
+            onClick={() => router.push("online", { slug: null })}
+          >
+            Create room
+          </button>
+          <button class="duo-button" type="button" onClick={() => setScan(!scan)}>
+            {scan ? "Stop camera" : "Scan QR code"}
+          </button>
+          {scan && <Scanner join={join} />}
+          <input
+            aria-label="Paste invitation link"
+            placeholder="Paste invitation link"
+            type="url"
+            value={link}
+            onInput={(e) => {
+              setLink(e.currentTarget.value);
+              setError(false);
+            }}
+          />
+          {error && <p role="alert">Paste a game invitation from this site.</p>}
+          <button
+            type="button"
+            class="duo-button"
+            onClick={() => {
+              const invite = invitation(link);
+              if (invite) join(invite);
+              else setError(true);
+            }}
+          >
+            Join room
+          </button>
+        </>
+      )}
+    </div>
+  );
+}

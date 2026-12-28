@@ -71,6 +71,7 @@ test("consenting phones count one game start and one abandonment without diagnos
     await p.getByText("Ready", { exact: true }).click();
   }
   await expect(page.getByText("Your turn")).toBeVisible();
+  page.once("dialog", (dialog) => dialog.accept());
   await page.getByText("Leave").click();
   await expect
     .poll(() => hostLog.filter((m) => m.event === "multiplayer_session_ended").length)

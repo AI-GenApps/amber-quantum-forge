@@ -51,5 +51,14 @@ if (root) {
   });
   if (party !== null) services.router.push("party", { invite: party });
   if (invite) services.router.push("online", { invite });
+  if (
+    !invite &&
+    party === null &&
+    import.meta.env.VITE_DUO_GAMES &&
+    performance.getEntriesByType("navigation").some((e) => "type" in e && e.type === "reload")
+  ) {
+    const { restoreGuest } = await import("./online/room");
+    if (restoreGuest()) services.router.push("online", { resume: true });
+  }
   render(<App services={services} />, root);
 }

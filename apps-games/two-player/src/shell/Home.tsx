@@ -1,4 +1,5 @@
 import { Screen, Tabs } from "@web-games/kit";
+import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { GAME_TITLE } from "../brand";
 import {
@@ -8,6 +9,10 @@ import {
   filterCatalog,
   type GameEntry,
 } from "../catalog";
+import { compatible } from "../online/capabilities";
+import { enabled } from "../online/flags";
+import type { Lobby } from "../online/lobby";
+import { Mode } from "../online/Mode";
 import { GameGrid, Thumbnail } from "./GameTiles";
 import { dailyPick } from "./picks";
 import { effectiveReducedMotion, useServices } from "./services";
@@ -33,6 +38,9 @@ const isFilter = (id: string): id is CatalogFilter => TABS.some((tab) => tab.id 
 export interface HomeProps {
   /** The games to list; the real catalog unless a test supplies its own. */
   games?: readonly GameEntry[];
+  room?: Lobby;
+  leave?: () => void;
+  children?: ComponentChildren;
 }
 
 /** Lower case with spaces and punctuation dropped, so "tictac" finds "Tic Tac Toe". */
@@ -133,7 +141,7 @@ function Row({
   );
 }
 
-export function Home({ games }: HomeProps) {
+export function Home({ games, room, leave, children }: HomeProps) {
   const services = useServices();
   const [filter, setFilter] = useState<CatalogFilter>(services.lobby.filter);
   const [query, setQuery] = useState(services.lobby.query);
@@ -141,9 +149,26 @@ export function Home({ games }: HomeProps) {
   const [seeAll, setSeeAll] = useState(0);
   const header = useRef<HTMLElement>(null);
   const all = useRef<HTMLElement>(null);
-  const list = games ?? services.games;
+  const [showAll, setShowAll] = useState(false);
+  const [stars, setStars] = useState(false);
+  const saved = useStore(services.favourites);
+  const available = (g: GameEntry) => !room || compatible(g, room.room.friend ? 2 : 1, room.games);
+  const list = room
+    ? services.games.filter(
+        (g) => (showAll || available(g)) && (!stars || saved.slugs.includes(g.slug)),
+      )
+    : (games ?? services.games);
+  const choose = (slug: string) => {
+    if (!room || !enabled(slug)) return;
+    if (room.host) room.select(slug);
+    else if (room.room.suggested !== slug) {
+      room.room.suggested = slug;
+      room.peer.send({ type: "suggest", game: slug, generation: room.generation });
+      room.change();
+    }
+  };
   const visible = searchGames(filterCatalog(list, filter), query);
-  const pick = dailyPick(list, new Date());
+  const pick = room ? null : dailyPick(list, new Date());
 
   services.lobby.filter = filter;
   services.lobby.query = query;
@@ -174,27 +199,53 @@ export function Home({ games }: HomeProps) {
         <h1 class="home__title" data-testid="brand">
           {GAME_TITLE}
         </h1>
-        <ScorePill />
+        {!room && <ScorePill />}
+        {room && leave ? <Mode room={room} leave={leave} /> : <Mode />}
       </header>
+      {children}
+      {room && (
+        <div class="phone-tools">
+          <strong>{visible.filter(available).length} games for 2</strong>
+          <button
+            class="duo-button"
+            type="button"
+            aria-pressed={stars}
+            onClick={() => setStars(!stars)}
+          >
+            Favourites
+          </button>
+          <button
+            type="button"
+            class="duo-link"
+            aria-pressed={showAll}
+            onClick={() => setShowAll(!showAll)}
+          >
+            {showAll ? "Only playable" : "Show all games"}
+          </button>
+        </div>
+      )}
       {pick ? <DailyPick game={pick} /> : null}
-      {ROWS.map(({ id, title }) => {
-        const inRow = filterCatalog(list, id);
-        return inRow.length === 0 ? null : (
-          <Row
-            key={id}
-            id={id}
-            title={title}
-            games={inRow}
-            onSeeAll={() => {
-              setFilter(id);
-              setQuery("");
-              setSeeAll((count) => count + 1);
-            }}
-          />
-        );
-      })}
+      {!room &&
+        ROWS.map(({ id, title }) => {
+          const inRow = filterCatalog(list, id);
+          return inRow.length === 0 ? null : (
+            <Row
+              key={id}
+              id={id}
+              title={title}
+              games={inRow}
+              onSeeAll={() => {
+                setFilter(id);
+                setQuery("");
+                setSeeAll((count) => count + 1);
+              }}
+            />
+          );
+        })}
       <section class="all-games" ref={all} data-testid="all-games" aria-label="All games">
-        <h2 class="row__title">All games</h2>
+        <h2 class="row__title">
+          {room ? (room.host ? "Choose a game" : "Suggest a game") : "All games"}
+        </h2>
         <input
           type="search"
           class="home__search"
@@ -221,11 +272,16 @@ export function Home({ games }: HomeProps) {
                 : `No games match "${query.trim()}".`}
             </p>
           ) : (
-            <GameGrid games={visible} testId="catalog" />
+            <GameGrid
+              games={visible}
+              testId="catalog"
+              choose={room ? choose : undefined}
+              available={available}
+            />
           )}
         </Tabs>
       </section>
-      {services.sandbox.length > 0 ? (
+      {!room && services.sandbox.length > 0 ? (
         <section class="home__sandbox" aria-label="Developer sandbox">
           <h2 class="home__sandbox-title">Developer sandbox</h2>
           <GameGrid games={services.sandbox} testId="sandbox" hearts={false} />

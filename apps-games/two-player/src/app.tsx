@@ -1,6 +1,7 @@
 import { type ScreenEntry, useCurrentScreen } from "@web-games/kit";
 import { lazy, Suspense } from "preact/compat";
-import { useEffect } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
+import { Owner, RoomOwner } from "./online/Owner";
 import { Dock } from "./shell/Dock";
 import { FavouritesScreen } from "./shell/FavouritesScreen";
 import { bindMatchFullscreen } from "./shell/fullscreen";
@@ -55,8 +56,16 @@ function Routes({ screen }: { screen: ScreenEntry<AppRoutes> }) {
 /** The app root: provides the services, follows the router and routes the hardware back button. */
 export function App({ services }: { services: AppServices }) {
   useEffect(() => bindMatchFullscreen(services.router), [services.router]);
+  const [owner] = useState(() => new RoomOwner());
+  useEffect(() => () => owner.close(), [owner]);
   const settings = useStore(services.settings);
-  useEffect(() => services.lifecycle.onBack(() => services.router.handleBack()), [services]);
+  useEffect(
+    () =>
+      services.lifecycle.onBack(() =>
+        owner.back ? (owner.back(), true) : services.router.handleBack(),
+      ),
+    [services, owner],
+  );
   const reduced = effectiveReducedMotion(services, settings);
   const screen = useCurrentScreen(services.router);
   const tab = TAB_NAMES.find((name) => name === screen.name);
@@ -66,7 +75,9 @@ export function App({ services }: { services: AppServices }) {
         class={`duo-app${tab ? " duo-app--docked" : ""}${reduced ? " duo-reduced" : ""}`}
         data-reduced-motion={reduced}
       >
-        <Routes screen={screen} />
+        <Owner.Provider value={owner}>
+          <Routes screen={screen} />
+        </Owner.Provider>
         {tab ? <Dock active={tab} /> : null}
       </div>
     </ServicesContext.Provider>

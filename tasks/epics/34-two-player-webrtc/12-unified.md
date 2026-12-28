@@ -5,10 +5,10 @@ Phase 12 extends Epic 34 after its party pilot. It does not renumber the separat
 ## Release A
 
 - [x] 12.01–02 · Define catalog capabilities, optional initial game and validated room messages.
-- [ ] 12.03 · Move room lifetime to the app. Keep one connection across games.
-- [ ] 12.04–06 · Add the phone selector, editable local identity, invitation sharing, camera and link joining and roster. No login.
-- [ ] 12.07–09 · Filter by common support and player count, retain favourites, search and categories. Support all nine adapters, shared choice, readiness, countdown, match controls and rematches.
-- [ ] 12.10–11 · Isolate room standings, recent results and streaks. Pause on disconnect, recover a guest tab and retain the host's session.
+- [x] 12.03 · Move room lifetime to the app. Keep one connection across games.
+- [x] 12.04–06 · Add the phone selector, editable local identity, invitation sharing, camera and link joining and roster. No login.
+- [x] 12.07–09 · Filter by common support and player count, retain favourites, search and categories. Support all nine adapters, shared choice, readiness, countdown, match controls and rematches.
+- [x] 12.10–11 · Isolate room standings, recent results and streaks. Pause on disconnect, recover a guest tab and retain the host's session.
 - [ ] 12.14 · Extend consented analytics with strictly bounded room events and no identity or gameplay payloads.
 - [ ] 12.15 · Exercise local, QR, switch, scoring, recovery, privacy, direct and relay paths. Record hosted and device gaps separately.
 

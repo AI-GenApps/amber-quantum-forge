@@ -1,0 +1,44 @@
+import { frame, profile, version } from "@repo/duo-protocol";
+import { expect, it } from "vitest";
+import { Room } from "../src/online/room";
+import { invitation } from "../src/online/Scanner";
+
+it("keeps standings per room and counts streaks and draws across games", () => {
+  const room = new Room();
+  room.record("reversi", "p1");
+  room.record("mancala", "p1");
+  expect(room.standings.streak).toBe(2);
+  room.record("tic-tac-toe", "draw");
+  expect(room.standings.streak).toBe(0);
+  for (let i = 0; i < 4; i++) room.record("palm-slap", "p2");
+  expect(room.standings).toMatchObject({ p1: 2, p2: 4, draws: 1, streak: -4 });
+  expect(room.standings.recent).toHaveLength(5);
+  expect(new Room().standings.recent).toEqual([]);
+});
+it("only accepts invitations for this game origin", () => {
+  const invite = "a".repeat(64) + "." + "b".repeat(64);
+  const valid = location.origin + "/#join=" + invite;
+  expect(invitation(valid)).toBe(invite);
+  for (const bad of [
+    "https://example.org/#join=" + invite,
+    valid + "x",
+    valid.replace("/#", "/?a=b#"),
+    invite,
+  ])
+    expect(invitation(bad)).toBeNull();
+});
+it("validates peer profiles and room snapshots before use", () => {
+  const me = { name: "Player", avatar: "★", color: "gold" };
+  const hello = {
+    type: "hello",
+    version,
+    generation: 0,
+    games: ["mancala"],
+    profile: me,
+    room: { game: null, paused: false, standings: new Room().standings },
+  };
+  expect(frame.safeParse(hello).success).toBe(true);
+  expect(frame.safeParse({ ...hello, room: { ...hello.room, game: "poker" } }).success).toBe(false);
+  for (const name of ["", "a".repeat(21), "<img>", "https://bad"])
+    expect(profile.safeParse({ ...me, name }).success).toBe(false);
+});

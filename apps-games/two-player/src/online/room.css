@@ -1,0 +1,25 @@
+.home__header:has(.phone-mode){flex-wrap:wrap}
+.home__header:has(.phone-mode) .home__title{flex:1 0 100%}
+.phone-mode,.phone-row button:not(.duo-link),.phone-option{font:inherit;font-weight:700;background:var(--duo-ink-raised);color:var(--duo-paper);border:1px solid var(--wg-color-border);border-radius:24px;padding:0 12px;min-height:44px;cursor:pointer}
+.phone-mode{color:var(--duo-butter);margin-left:auto;white-space:nowrap}
+.phone-sheet{margin:auto auto 0;width:min(100%,480px);max-width:100%;max-height:90dvh;box-sizing:border-box;background:var(--duo-ink);color:var(--duo-paper);border:1px solid var(--wg-color-border);border-radius:26px 26px 0 0;padding:16px 20px calc(22px + var(--duo-inset-bottom));overflow:auto;overscroll-behavior:contain}
+.phone-sheet::backdrop{background:#06091dbd}
+.phone-stack{display:grid;gap:14px}
+.phone-stack :is(h2,p){margin:0}
+.phone-stack p,.phone-option small{font-size:.92rem;color:var(--wg-color-text-muted);line-height:1.55}
+.phone-option{text-align:left;border-radius:16px;padding:14px;display:grid;gap:4px}
+.phone-stack input,.phone-profile input{width:100%;min-height:46px;border-radius:12px;padding:10px;box-sizing:border-box;font:inherit;font-size:16px;background:var(--duo-paper);color:var(--duo-ink);user-select:text}
+.phone-profile summary{cursor:pointer;padding:12px 0}
+.phone-row{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:6px 0}
+.phone-row button[aria-pressed=true]{outline:2px solid var(--duo-butter)}
+.phone-stack video{width:100%;max-height:30vh;border-radius:14px}
+.phone-roster{display:grid;gap:8px;width:min(100%,440px);padding:12px 16px;box-sizing:border-box;border-radius:18px;background:var(--duo-ink-raised);text-align:left}
+.phone-roster summary{cursor:pointer;font-weight:700;color:var(--duo-butter);padding:6px 0}
+.phone-roster small{overflow-wrap:anywhere}
+.phone-roster strong{overflow-wrap:anywhere}
+.duo-online main>*:not(.online-board){flex-shrink:0}
+.duo-online header{gap:4px;padding-right:8px}
+.duo-online header .duo-button{padding:0 10px}
+.duo-online main:not(:has(.online-board)){padding:10px 16px 24px}
+.phone-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+.phone-tools [aria-pressed=true]{color:var(--duo-butter)}

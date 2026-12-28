@@ -1,4 +1,5 @@
 import { Screen } from "@web-games/kit";
+import { Mode } from "../online/Mode";
 import { GameGrid } from "./GameTiles";
 import { Icon } from "./icons";
 import { useServices } from "./services";
@@ -12,6 +13,7 @@ export function FavouritesScreen() {
   return (
     <Screen name="favourites" class="favourites">
       <h1 class="tab-title">Favourites</h1>
+      <Mode />
       {games.length === 0 ? (
         <div class="favourites__empty" data-testid="favourites-empty">
           <Icon name="heart" />

@@ -87,7 +87,7 @@ export class Lobby {
     this.pause(false);
     if (this.status === "error") return;
     this.status = "pairing";
-    if (!this.paused) this.deadline = Date.now() + 30000;
+    this.deadline = Date.now() + 30000;
     this.change();
   }
   fail(reason: string, category: Failure = "network") {
@@ -100,8 +100,7 @@ export class Lobby {
   }
   tick() {
     if (this.status === "error") return;
-    if (Date.now() > this.expires || (this.status === "pairing" && Date.now() > this.deadline))
-      return this.fail("Session ended without a winner.", "timeout");
+    if (Date.now() > this.expires) return this.fail("Session ended without a winner.", "timeout");
     if (this.status === "lobby" || this.status === "playing") {
       const now = performance.now();
       if (this.game === "palm-slap" && this.status === "playing" && this.timing.best.rtt > 180) {

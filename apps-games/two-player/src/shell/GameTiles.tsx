@@ -60,9 +60,11 @@ export interface GameGridProps {
   testId: string;
   /** Whether each tile has its heart. */
   hearts?: boolean;
+  available?: (entry: GameEntry) => boolean;
+  choose?: ((slug: string) => void) | undefined;
 }
 
-export function GameGrid({ games, testId, hearts = true }: GameGridProps) {
+export function GameGrid({ games, testId, choose, available, hearts = true }: GameGridProps) {
   const { router } = useServices();
   return (
     <ul class="catalog" data-testid={testId}>
@@ -71,10 +73,14 @@ export function GameGrid({ games, testId, hearts = true }: GameGridProps) {
           <button
             type="button"
             class="catalog__open"
-            onClick={() => router.push("card", { slug: game.slug })}
+            disabled={available && !available(game)}
+            onClick={() => (choose ? choose(game.slug) : router.push("card", { slug: game.slug }))}
           >
             <Thumbnail game={game} />
-            <span class="catalog__name">{game.name}</span>
+            <span class="catalog__name">
+              {game.name}
+              {available && !available(game) && <small> · One phone only</small>}
+            </span>
           </button>
           {hearts ? (
             <FavouriteButton game={game} class="heart--tile" testId={`fav-${game.slug}`} />

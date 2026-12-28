@@ -72,6 +72,7 @@ test("two browsers pair through the local worker", async ({ page, browser }) => 
   }
   for (const p of [page, guest]) {
     await expect(p.getByText(/Red wins/)).toBeVisible();
+    await expect(p.getByText("Room scores · 1 – 0")).toBeVisible();
     await p.getByText("Rematch").click();
   }
   await expect(guest.getByTestId("online-score")).toHaveText("Red 0 · Blue 0");
@@ -84,6 +85,12 @@ test("two browsers pair through the local worker", async ({ page, browser }) => 
       .dispatchEvent("click");
   }
   for (const p of [page, guest]) await expect(p.getByText("Draw round")).toBeVisible();
+  await page.getByText("Pause", { exact: true }).click();
+  await page.getByText("Leave match").click();
+  await page.locator('[data-game="mancala"] button.catalog__open').click();
+  await expect(guest.getByRole("heading", { name: "Mancala" })).toBeVisible();
+  await guest.reload();
+  await expect(guest.getByText("Room scores · 1 – 0")).toBeVisible({ timeout: 18000 });
   await guest.close();
 });
 test("background and resume retain the host board, leaving ends the session", async ({
