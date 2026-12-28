@@ -5,13 +5,22 @@ import { expect, it } from "vitest";
 import { CATALOG, loadGame } from "../src/catalog";
 import { enabled } from "../src/online/flags";
 
-it("keeps the pilot list in sync and production disabled", () => {
+it("keeps production aligned with the nine approved games and excludes parties", () => {
   const read = (file: string) =>
     JSON.parse(readFileSync(join(import.meta.dirname, "..", file), "utf8"));
   const { env } = read("../../apps/duo-worker/wrangler.jsonc");
   expect(env.local.vars.GAMES).toBe(pilots.join(","));
   expect(env.staging.vars.GAMES).toBe(pilots.join(","));
-  expect(env.production.vars.GAMES).toBe("");
+  expect(pilots).toHaveLength(9);
+  expect(env.production.vars.GAMES).toBe(pilots.join(","));
+  expect(env.production.vars.ICE).toBe("turn");
+  expect(env.production.vars.PARTY_GAME).toBeUndefined();
+  expect(
+    env.production.durable_objects.bindings.map((item: { name: string }) => item.name),
+  ).toEqual(["ROOMS"]);
+  const production = read("package.json").scripts["build:production"];
+  expect(production).toContain("env.production.vars.GAMES");
+  expect(production).toContain("VITE_DUO_PARTY=false");
   expect(read("package.json").scripts["build:pilot"]).toContain(
     "VITE_DUO_GAMES=" + pilots.join(",") + " ",
   );
