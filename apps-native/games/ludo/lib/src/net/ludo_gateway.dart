@@ -13,6 +13,7 @@ library;
 
 import 'dart:io' show HttpDate;
 
+import 'friends_table.dart';
 import 'ludo_active_match_models.dart';
 import 'ludo_command_models.dart';
 import 'ludo_http.dart';
@@ -481,7 +482,25 @@ final class LudoGateway {
       uri: config.gameEndpoint('matches/active'),
       bearerToken: gameToken,
     );
+    friendsTableEnabled = data['friends_table'] == true;
     return LudoActiveMatchSummary.listFromWire(data);
+  }
+
+  bool? friendsTableEnabled;
+  Future<List<FriendsTable>> friendsTables(
+    String token,
+    LudoJson command,
+  ) async {
+    final data = await _request(
+      method: 'POST',
+      uri: config.gameEndpoint('friends-tables'),
+      body: command,
+      bearerToken: token,
+    );
+    return [
+      for (final entry in asJsonList(data['tables'], 'tables'))
+        FriendsTable.fromWire(asJsonObject(entry, 'table')),
+    ];
   }
 
   Future<LudoJson> _request({

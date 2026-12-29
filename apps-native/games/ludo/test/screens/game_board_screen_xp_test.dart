@@ -9,6 +9,9 @@
 // asserts the celebration actually shows exactly once.
 import 'dart:async';
 
+import 'package:ludo/src/net/friends_table.dart';
+import 'package:ludo/src/screens/friends_table_widgets.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ludo_rules/ludo_rules.dart';
@@ -264,6 +267,149 @@ final class _FailingStore implements SaveStore {
 }
 
 void main() {
+  for (final size in [
+    const Size(320, 568),
+    const Size(390, 844),
+    const Size(844, 390),
+  ]) {
+    for (final scale in [1.0, 2.0]) {
+      for (final seat in [0, 1, 2, 3]) {
+        testWidgets(
+          'resumed table seat $seat at $size x$scale never queues or sends XP',
+          (tester) async {
+            tester.view.devicePixelRatio = 1;
+            tester.view.physicalSize = size;
+            addTearDown(tester.view.reset);
+            final colors = ludoSeatColors(4);
+            final config = LudoLocalMatchConfig(
+              ruleset: LudoRuleset.classic,
+              isComputerMatch: false,
+              seats: [
+                for (final color in colors)
+                  LudoSeatConfig(color: color, isBot: false),
+              ],
+            );
+            final identities = [
+              for (final (i, color) in colors.indexed)
+                LudoSeatIdentity(
+                  name: i == seat ? 'You' : 'Player $i',
+                  avatarId: '${color.name}-face',
+                ),
+            ];
+            final transport = QueueLudoTransport({});
+            final gateway = LudoGateway(
+              config: _config(),
+              transport: transport,
+            );
+            final auth = LudoAuthController(
+              gateway: gateway,
+              firebaseAuth: _FakeFirebaseAuth(),
+              googleSignIn: _FakeGoogleSignIn(),
+            );
+            final wallet = LudoWalletState(
+              gateway: gateway,
+              authController: auth,
+            );
+            final queue = LudoOfflineXpQueue(
+              saveStore: MemorySaveStore(),
+              appContext: runtimeAppContext(
+                identity: ludoOfflineXpQueueIdentity,
+              ),
+            );
+            final source = _FakeMatchStateSource();
+            final wire = _finishedMatchViewWire();
+            final state = wire['match_state'] as Map<String, Object?>;
+            state['friend_table_id'] = 'table';
+            state['mode'] = 'classic';
+            final players = state['players'] as List<Object?>;
+            state['players'] = [
+              for (final (i, color) in colors.indexed)
+                {
+                  ...(players[i == 0 ? 0 : 1] as Map<String, Object?>),
+                  'seat': i,
+                  'color': color.name,
+                  'subject': 'local-$i',
+                },
+            ];
+            state['winner_order'] = [0, 1, 2, 3];
+            final view = LudoMatchView.fromWire(wire);
+            final session = LudoOnlineMatchSession(
+              friendTableId: view.matchState.friendTableId,
+              gateway: gateway,
+              matchId: 'match-1',
+              gameToken: 'game-token-1',
+              localSeat: seat,
+              stateSource: source,
+            );
+            await tester.pumpWidget(
+              MaterialApp(
+                builder: (context, child) => MediaQuery(
+                  data: MediaQueryData(
+                    size: size,
+                    textScaler: TextScaler.linear(scale),
+                  ),
+                  child: child!,
+                ),
+                home: GameBoardScreen(
+                  tableScore: FriendsScore(
+                    call: (_) async => [
+                      FriendsTable.fromWire({
+                        'id': 'id',
+                        'games': 1,
+                        'members': [
+                          for (final (i, identity) in identities.indexed)
+                            {
+                              'name': identity.name,
+                              'wins': i == 0 ? 1 : 0,
+                              'ready': false,
+                              'me': seat == i,
+                            },
+                        ],
+                      }),
+                    ],
+                    id: 'id',
+                  ),
+                  tableRematch: () {},
+                  config: config,
+                  seatIdentities: identities,
+                  soundSettings: LudoSoundSettings(),
+                  initialState: LudoMatchState.initial(
+                    ruleset: config.ruleset,
+                    subjects: const [
+                      'local-0',
+                      'local-1',
+                      'local-2',
+                      'local-3',
+                    ],
+                  ),
+                  onlineMatch: session,
+                  onlineVariant: LudoMatchVariant.room,
+                  walletState: wallet,
+                  gateway: gateway,
+                  authController: auth,
+                  offlineXpQueue: queue,
+                ),
+              ),
+            );
+            await tester.pump();
+            expect(
+              find.textContaining('Fair dice, rolled by the server'),
+              findsOneWidget,
+            );
+            source.emit(view);
+            await _pumpUntilSettled(tester);
+            expect(find.text('Just for fun, no XP'), findsOneWidget);
+            expect(
+              tester.widget<ResultsScreen>(find.byType(ResultsScreen)).xpClaim,
+              isNull,
+            );
+            expect(await queue.load(), isNull);
+            expect(transport.requests, isEmpty);
+          },
+        );
+      }
+    }
+  }
   for (final failed in [false, true]) {
     testWidgets('first match fully offline, failed save=$failed', (
       tester,

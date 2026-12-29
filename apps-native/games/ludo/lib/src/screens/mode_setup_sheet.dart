@@ -958,7 +958,13 @@ enum _FriendsTab { create, join }
 /// minimal form (ruleset/player-count for create, a room-code field for
 /// join).
 class FriendsSetupSheet extends StatefulWidget {
-  const FriendsSetupSheet({super.key, this.initialJoinCode, this.wallet});
+  const FriendsSetupSheet({
+    super.key,
+    this.initialJoinCode,
+    this.wallet,
+    this.allowTableCode = false,
+  });
+  final bool allowTableCode;
 
   /// As [OnlineModeSetupSheet.wallet]: the balance the Create tab's
   /// coin-tier selector checks entry fees against.
@@ -973,14 +979,18 @@ class FriendsSetupSheet extends StatefulWidget {
   static Future<LudoFriendsChoice?> show(
     BuildContext context, {
     String? initialJoinCode,
+    bool allowTableCode = false,
     LudoWalletState? wallet,
   }) {
     return showModalBottomSheet<LudoFriendsChoice>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
-      builder: (_) =>
-          FriendsSetupSheet(initialJoinCode: initialJoinCode, wallet: wallet),
+      builder: (_) => FriendsSetupSheet(
+        initialJoinCode: initialJoinCode,
+        wallet: wallet,
+        allowTableCode: allowTableCode,
+      ),
     );
   }
 
@@ -1016,7 +1026,10 @@ class _FriendsSetupSheetState extends State<FriendsSetupSheet> {
   }
 
   void _submitJoin() {
-    final code = normalizeLudoRoomCode(_codeController.text);
+    final raw = _codeController.text.toUpperCase();
+    final code = widget.allowTableCode && RegExp(r'^[A-Z0-9]{8}$').hasMatch(raw)
+        ? raw
+        : normalizeLudoRoomCode(raw);
     if (code.isEmpty) return;
     Navigator.of(context).pop(LudoFriendsJoinChoice(roomCode: code));
   }
@@ -1142,7 +1155,9 @@ class _FriendsSetupSheetState extends State<FriendsSetupSheet> {
           inputFormatters: [
             _UpperCaseFormatter(),
             FilteringTextInputFormatter.allow(RegExp('[A-Z0-9]')),
-            LengthLimitingTextInputFormatter(ludoRoomCodeLength),
+            LengthLimitingTextInputFormatter(
+              widget.allowTableCode ? 8 : ludoRoomCodeLength,
+            ),
           ],
           textAlign: TextAlign.center,
           style: LudoTextStyles.displaySmall.copyWith(

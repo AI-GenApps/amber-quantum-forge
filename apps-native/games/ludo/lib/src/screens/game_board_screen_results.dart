@@ -37,6 +37,7 @@ extension _MatchResultsLogic on _GameBoardScreenState {
     // failed/offline claim is silently queued by `_submitMatchXp` itself
     // rather than surfaced as an error here.
     final xpEnabled =
+        !_isTable &&
         widget.walletState != null &&
         widget.gateway != null &&
         widget.authController != null;
@@ -54,6 +55,14 @@ extension _MatchResultsLogic on _GameBoardScreenState {
       MaterialPageRoute<void>(
         builder: (_) => ResultsScreen(
           key: resultsKey,
+          tableScore: _isTable
+              ? widget.tableScore ??
+                    const Text(
+                      'Just for fun, no XP',
+                      textAlign: TextAlign.center,
+                    )
+              : null,
+          onRematch: widget.tableRematch,
           state: _state,
           config: widget.config,
           seatIdentities: widget.seatIdentities,

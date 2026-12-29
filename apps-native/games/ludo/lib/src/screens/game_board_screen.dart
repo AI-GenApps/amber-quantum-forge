@@ -118,6 +118,8 @@ class GameBoardScreen extends StatefulWidget {
     this.botTurnDelay = const Duration(milliseconds: 700),
     this.autoMove = true,
     this.onlineMatch,
+    this.tableScore,
+    this.tableRematch,
     this.onlineVariant,
     this.walletState,
     this.offlineXpQueue,
@@ -210,6 +212,8 @@ class GameBoardScreen extends StatefulWidget {
   /// just popping the screen. `null` (the default) preserves every local
   /// (Computer/Pass N Play) behavior unchanged.
   final LudoOnlineMatchSession? onlineMatch;
+  final Widget? tableScore;
+  final VoidCallback? tableRematch;
 
   /// Task 26: which telemetry variant an online match's `ludo_match_finished`
   /// event uses — `online` for a matchmaking-search match, `room` for a
@@ -447,6 +451,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
       dimmedColors: _emptySeatColors(),
     )..onTokenTap = _handleTokenTap;
     if (widget.onlineMatch != null) {
+      _isTable = widget.onlineMatch!.friendTableId != null;
       _canReclaimSeat = widget.onlineMatch!.initialCanReclaimSeat;
       WidgetsBinding.instance.addObserver(this);
       // No deadline is known yet until the state source delivers its
@@ -589,6 +594,7 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     }
   }
 
+  bool _isTable = false;
   bool get _isOnline => widget.onlineMatch != null;
 
   /// Whether the seat that is up has a deadline worth counting down on its
@@ -754,7 +760,24 @@ class _GameBoardScreenState extends State<GameBoardScreen>
     final size = MediaQuery.sizeOf(context);
     final landscape =
         _isOnline && size.width > size.height && size.height < 500;
-    final bar = _canReclaimSeat && !_matchUnavailable && !_quitting
+    final bar = _isTable
+        ? const SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 6, horizontal: 10),
+              child: Text(
+                'Just for fun, no XP\nFair dice, rolled by the server',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontFamily: 'Nunito',
+                  color: Color(0xff9fe5bb),
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          )
+        : _canReclaimSeat && !_matchUnavailable && !_quitting
         ? _SeatReturnBar(onPressed: _commandInFlight ? null : _reclaimSeat)
         : null;
     final board = buildBoardLayout(_layout, _chromeData());

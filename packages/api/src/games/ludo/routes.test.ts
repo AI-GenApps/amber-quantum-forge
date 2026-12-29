@@ -1223,3 +1223,33 @@ describe("Ludo private-room routes (task 21)", () => {
     }
   });
 });
+
+it("hides Friends Table by default and rejects unapproved and staked requests", async () => {
+  const saved = saveEnv();
+  const previous = process.env.LUDO_FRIENDS_TABLE;
+  try {
+    delete process.env.LUDO_FRIENDS_TABLE;
+    const { app, gameToken } = await testHarness();
+    const headers = { Authorization: `Bearer ${gameToken}`, "Content-Type": "application/json" };
+    const call = (body: unknown) =>
+      app.request("/games/ludo/debug/friends-tables", {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+      });
+    const create = { action: "create", idempotency_key: "table" };
+    expect((await call(create)).status).toBe(404);
+    process.env.LUDO_FRIENDS_TABLE = "true";
+    expect((await call({ ...create, coin_tier: "low" })).status).toBe(400);
+    const one = await (await call(create)).json();
+    expect(one).toEqual(await (await call(create)).json());
+    expect(JSON.stringify(one)).not.toContain("seat-owner");
+    expect((await call({ action: "request", code: "AAAAAAAA" })).status).toBe(404);
+    for (let i = 0; i < 9; i++) expect((await call(create)).status).toBe(200);
+    expect((await call(create)).status).toBe(429);
+  } finally {
+    restoreEnv(saved);
+    if (previous === undefined) delete process.env.LUDO_FRIENDS_TABLE;
+    else process.env.LUDO_FRIENDS_TABLE = previous;
+  }
+});

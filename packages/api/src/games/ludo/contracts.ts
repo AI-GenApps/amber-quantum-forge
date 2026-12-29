@@ -59,6 +59,7 @@ export interface LudoMatchState {
   phase: LudoMatchPhase;
   currentRoll: number | null;
   consecutiveSixes: number;
+  friendTableId?: string;
   winnerOrder: number[];
   deadlineAt: string | null;
   updatedAt: string;

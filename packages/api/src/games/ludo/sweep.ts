@@ -55,7 +55,7 @@ export function applyLazyTimeout(
   playerRows: readonly LudoPlayerRow[],
   nowIso: string,
 ): boolean {
-  if (row.status !== "active") return false;
+  if (row.friendTableId || row.status !== "active") return false;
   const sortedPlayerRows = [...playerRows].sort((a, b) => a.seat - b.seat);
   const matchState = reconstructEngineState(row, sortedPlayerRows, state.events);
   const missCounts: number[] = [];

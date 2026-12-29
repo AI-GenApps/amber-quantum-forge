@@ -39,6 +39,8 @@ import {
   syncRooms,
   syncTickets,
 } from "./drizzle-store-sync";
+import { takeTableAttempt } from "./friends-table-limits";
+import { loadTables, syncTables } from "./friends-table-store";
 import { deriveSideEffects } from "./side-effects";
 import {
   LUDO_STATE_SCHEMA_VERSION,
@@ -69,6 +71,9 @@ export class DrizzleLudoStore implements LudoStore {
     private readonly sideEffects: LudoSideEffectPorts = defaultSideEffectPorts(),
   ) {}
 
+  takeTableAttempt(environment: LudoEnvironment, subject: string) {
+    return takeTableAttempt(this.database, environment, subject);
+  }
   async read<T>(
     environment: LudoEnvironment,
     operation: (state: LudoState) => Promise<T>,
@@ -92,9 +97,10 @@ export class DrizzleLudoStore implements LudoStore {
     scope?: LudoStateScope,
   ): Promise<T> {
     return this.database.transaction(async (transaction) => {
-      const before = await selectState(transaction, environment, scope);
+      const before = await selectState(transaction, environment, scope, true);
       const working = cloneState(before);
       const result = await operation(working);
+      await syncTables(transaction, environment, before, working);
       await syncMatches(transaction, environment, before.matches, working.matches);
       await syncPlayers(transaction, environment, before.players, working.players);
       await syncEvents(transaction, environment, before.events, working.events);
@@ -161,7 +167,11 @@ async function selectState(
   transaction: LudoDrizzleTransaction,
   environment: LudoEnvironment,
   scope?: LudoStateScope,
+  lock = false,
 ): Promise<LudoState> {
+  const friendTables = scope?.friends
+    ? await loadTables(transaction, environment, scope.friends, lock)
+    : undefined;
   const matchIds = scope ? Array.from(new Set(scope.matchIds)) : null;
   const commandKeys = scope ? Array.from(new Set(scope.commandKeys ?? [])) : [];
   const noMatchRows = matchIds !== null && matchIds.length === 0;
@@ -263,6 +273,7 @@ async function selectState(
       ? []
       : await selectDebugDice(transaction, environment, matchIds);
   return {
+    ...(friendTables ? { friendTables } : {}),
     schemaVersion: LUDO_STATE_SCHEMA_VERSION,
     matches: matches.map(rowToMatch),
     players: players.map(rowToPlayer),

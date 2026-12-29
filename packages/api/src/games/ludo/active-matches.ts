@@ -15,6 +15,7 @@ import type { LudoEnvironment, LudoMode, LudoSession } from "./contracts";
 import type { LudoCoinTableTier } from "./economy-config";
 import type { LudoEconomyStore } from "./economy-store";
 import { asLudoError, LudoError } from "./errors";
+import { tablesEnabled } from "./friends-table-routes";
 import type { LudoRouteDependencies } from "./routes-types";
 import { rosterPersonas, seatPublicId } from "./seat-identity";
 import { type LudoMatchRow, type LudoStore, ludoSeatedMatchesScope } from "./store";
@@ -37,6 +38,7 @@ export interface LudoActiveMatchSummary {
   matchId: string;
   mode: LudoMode;
   /** How the match was formed (`room` or `matchmaking` picks the client's flow). */
+  friendTableId?: string;
   origin: LudoMatchRow["matchOrigin"];
   status: (typeof LUDO_RESUMABLE_STATUSES)[number];
   seatCount: number;
@@ -73,6 +75,7 @@ export async function listActiveMatches(
         result.push({
           matchId: row.matchId,
           mode: row.mode,
+          ...(row.friendTableId ? { friendTableId: row.friendTableId } : {}),
           origin: row.matchOrigin,
           status: row.status as LudoActiveMatchSummary["status"],
           seatCount: row.seatCount,
@@ -97,6 +100,7 @@ export async function listActiveMatches(
   if (economyStore) {
     await Promise.all(
       summaries.map(async (summary) => {
+        if (summary.friendTableId) return;
         const escrow = await economyStore.getEscrow(environment, summary.matchId);
         summary.coinTier = escrow?.tier ?? null;
       }),
@@ -110,6 +114,7 @@ function activeMatchToWire(summary: LudoActiveMatchSummary) {
   return {
     match_id: summary.matchId,
     mode: summary.mode,
+    ...(summary.friendTableId ? { friend_table_id: summary.friendTableId } : {}),
     origin: summary.origin,
     status: summary.status,
     seat_count: summary.seatCount,
@@ -166,7 +171,13 @@ export function registerLudoActiveMatchRoutes(
         auth.session.subject,
         economyStore,
       );
-      return c.json({ matches: matches.map(activeMatchToWire) }, 200);
+      return c.json(
+        {
+          matches: matches.map(activeMatchToWire),
+          ...(tablesEnabled() ? { friends_table: true } : {}),
+        },
+        200,
+      );
     } catch (cause) {
       const error = asLudoError(cause);
       return c.json(error.response(), error.status);

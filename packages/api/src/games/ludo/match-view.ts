@@ -220,6 +220,7 @@ export function publicStateFor(
     phase: ENGINE_PHASE_TO_WIRE[engineState.phase],
     currentRoll: engineState.currentRoll,
     consecutiveSixes: engineState.consecutiveSixes,
+    ...(row.friendTableId ? { friendTableId: row.friendTableId } : {}),
     winnerOrder: [...engineState.winnerOrder],
     deadlineAt: row.turnDeadlineAt,
     updatedAt: row.updatedAt,

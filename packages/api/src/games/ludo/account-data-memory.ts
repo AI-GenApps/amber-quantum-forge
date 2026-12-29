@@ -22,6 +22,8 @@ export class InMemoryLudoAccountData implements LudoAccountData {
         const seated = new Set(
           state.players.filter((p) => p.subject === subject).map((p) => p.matchId),
         );
+        for (const t of state.friendTables ?? [])
+          if (t.owner === subject && t.matchId) seated.add(t.matchId);
         return state.matches
           .filter((match) => seated.has(match.matchId))
           .map((match) => ({
@@ -41,9 +43,24 @@ export class InMemoryLudoAccountData implements LudoAccountData {
       await this.store.transact(environment, async (state) => {
         const seats = state.players.filter((player) => player.subject === subject);
         const seatedIn = new Set(seats.map((player) => player.matchId));
+        for (const t of state.friendTables ?? [])
+          if (t.owner === subject && t.matchId) seatedIn.add(t.matchId);
+        state.friendTables = state.friendTables?.filter((t) => t.owner !== subject);
+        for (const table of state.friendTables ?? []) {
+          if (table.members.some((m) => m.subject === subject)) {
+            table.members = table.members.filter((m) => m.subject !== subject);
+            table.revision++;
+          }
+        }
         const live = new Set<string>();
         for (const match of state.matches) {
           if (!seatedIn.has(match.matchId) || !isLiveLudoMatchStatus(match.status)) continue;
+          if (match.friendTableId) {
+            match.status = "abandoned";
+            match.updatedAt = new Date().toISOString();
+            match.turnDeadlineAt = null;
+            match.friendPause = null;
+          }
           live.add(match.matchId);
           match.revision += 1;
         }

@@ -19,6 +19,7 @@ import 'dart:async';
 import 'package:platform_core/platform_core.dart' show Clock, SystemClock;
 
 import '../telemetry/ludo_telemetry.dart';
+import 'friends_table.dart';
 import 'ludo_active_match_models.dart';
 import 'ludo_auth_controller.dart';
 import 'ludo_gateway.dart';
@@ -169,6 +170,24 @@ final class LudoOnlineController {
   }) : clock = clock ?? const SystemClock();
 
   final LudoGateway gateway;
+  Future<List<FriendsTable>> friendsTables(Map<String, Object?> command) async {
+    final payload = {
+      ...command,
+      if (command['action'] == 'create')
+        'idempotency_key': _newIdempotencyKey('friends'),
+    };
+    Future<List<FriendsTable>> send() async =>
+        gateway.friendsTables(await _gameToken(), payload);
+    try {
+      return await send();
+    } on Object catch (error) {
+      if (command['action'] != 'create' || !ludoIsTransientWaitError(error)) {
+        rethrow;
+      }
+      return send();
+    }
+  }
+
   final LudoAuthController authController;
   final LudoTelemetry telemetry;
 

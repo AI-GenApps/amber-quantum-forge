@@ -45,6 +45,9 @@ export function rowToMatch(row: Record<string, unknown>): LudoMatchRow {
     sixStreak: row.sixStreak as number,
     turnDeadlineAt: isoOrNull(row.turnDeadlineAt),
     revision: row.revision as number,
+    ...(typeof row.friendTableId === "string"
+      ? { friendTableId: row.friendTableId, friendPause: row.friendPause }
+      : {}),
     matchOrigin: row.matchOrigin as LudoMatchRow["matchOrigin"],
     createdAt: iso(row.createdAt),
     updatedAt: iso(row.updatedAt),

@@ -14,6 +14,7 @@ import {
   timestamp,
   unique,
   uniqueIndex,
+  uuid,
 } from "drizzle-orm/pg-core";
 
 export const users = pgTable("users", {
@@ -254,6 +255,8 @@ export const ludoMatches = pgTable(
     turnDeadlineAt: timestamp("turn_deadline_at"),
     revision: integer("revision").notNull().default(0),
     matchOrigin: text("match_origin").notNull(),
+    friendTableId: uuid("friend_table_id"),
+    friendPause: jsonb("friend_pause"),
     // Pins the economy config version (packages/api/src/games/ludo/economy-config.ts)
     // this match started under, so a config bump mid-flight cannot change
     // the stakes/payouts of an in-progress match. Null for matches created
@@ -264,6 +267,7 @@ export const ludoMatches = pgTable(
   },
   (table) => [
     primaryKey({ columns: [table.appId, table.environment, table.matchId] }),
+    index("ludo_matches_friend_table").on(table.appId, table.environment, table.friendTableId),
     check("ludo_matches_origin_check", sql`"match_origin" IN ('matchmaking', 'room', 'direct')`),
     check("ludo_matches_mode_check", sql`"mode" IN ('classic', 'quick')`),
   ],
@@ -727,5 +731,6 @@ export const ludoCoinTableEscrow = pgTable(
 
 export * from "./schema-arcade";
 export * from "./schema-chess";
+export * from "./schema-ludo-friends";
 export * from "./schema-match";
 export * from "./schema-solitaire";

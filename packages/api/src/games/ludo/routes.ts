@@ -20,6 +20,7 @@ import { DrizzleLudoEconomyStore } from "./economy-drizzle-store";
 import type { LudoEconomyStore } from "./economy-store";
 import { InMemoryLudoEconomyStore } from "./economy-store";
 import { asLudoError, LudoError } from "./errors";
+import { registerFriendsTables } from "./friends-table-routes";
 import { NullMatchViewPublisher } from "./match-view-publisher";
 import {
   cancelTicket,
@@ -205,6 +206,7 @@ export function createLudoRoutes(dependencies: LudoRouteDependencies): Hono {
   });
 
   // Before `/matches/:matchId`, which would otherwise read `active` as an id.
+  registerFriendsTables(routes, dependencies, authenticateGameToken);
   registerLudoActiveMatchRoutes(routes, dependencies, economyStore, authenticateGameToken);
 
   routes.get("/:environment/matches/:matchId", async (c) => {

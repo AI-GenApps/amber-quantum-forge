@@ -12,6 +12,7 @@ import {
   ludoBalances,
   ludoDailyRewardState,
   ludoFreePlayWinClaims,
+  ludoFriendTables,
   ludoInventory,
   ludoMatches,
   ludoMatchmakingTickets,
@@ -22,6 +23,7 @@ import {
   ludoSubscriptions,
   ludoWalletTransactions,
   ludoXpClaims,
+  mergeRelayRecords,
   ne,
   sql,
 } from "@repo/db";
@@ -34,6 +36,8 @@ import {
 } from "./account-data";
 import type { LudoEnvironment } from "./contracts";
 import { lockSubjectWallet } from "./economy-drizzle-store-purchase";
+import { attemptRecordFor } from "./friends-table-limits";
+import { loadTables, saveTables } from "./friends-table-store";
 import { LUDO_STORE_APP_ID } from "./store";
 import { LUDO_FORFEIT_MISS_THRESHOLD } from "./timeout";
 
@@ -80,6 +84,22 @@ export class DrizzleLudoAccountData implements LudoAccountData {
           eq(ludoPlayers.subject, subject),
         ),
       );
+    const owned = await this.database
+      .select()
+      .from(ludoFriendTables)
+      .where(
+        and(
+          eq(ludoFriendTables.appId, LUDO_STORE_APP_ID),
+          eq(ludoFriendTables.owner, subject),
+          inArray(ludoFriendTables.environment, environments),
+        ),
+      );
+    for (const t of owned)
+      if (
+        t.matchId &&
+        !rows.some((r) => r.environment === t.environment && r.matchId === t.matchId)
+      )
+        rows.push({ environment: t.environment, matchId: t.matchId, status: "active" });
     return rows.map((row) => ({
       environment: row.environment as LudoEnvironment,
       matchId: row.matchId,
@@ -94,6 +114,44 @@ export class DrizzleLudoAccountData implements LudoAccountData {
         await lockSubjectWallet(tx, environment, subject);
       }
 
+      await tx.delete(mergeRelayRecords).where(attemptRecordFor(subject));
+      for (const env of LUDO_ENVIRONMENTS) {
+        const rows = await loadTables(tx, env, { subject }, true);
+        for (const t of rows)
+          if (t.owner === subject && t.matchId)
+            await tx
+              .update(ludoMatches)
+              .set({
+                status: "abandoned",
+                friendPause: null,
+                turnDeadlineAt: null,
+                updatedAt: new Date(),
+                revision: sql`${ludoMatches.revision}+1`,
+              })
+              .where(
+                and(
+                  eq(ludoMatches.appId, LUDO_STORE_APP_ID),
+                  eq(ludoMatches.environment, env),
+                  eq(ludoMatches.matchId, t.matchId),
+                  eq(ludoMatches.friendTableId, t.id),
+                ),
+              );
+        const kept = structuredClone(rows).filter((t) => t.owner !== subject);
+        for (const t of kept) {
+          if (
+            t.matchId &&
+            t.members.some(
+              (m) => m.subject === subject && m.readyRound === t.round && m.status === "approved",
+            )
+          ) {
+            t.round++;
+            t.matchId = null;
+          }
+          t.members = t.members.filter((m) => m.subject !== subject);
+          t.revision++;
+        }
+        await saveTables(tx, rows, kept);
+      }
       const seatedInMatch = exists(
         tx
           .select({ seat: ludoPlayers.seat })
@@ -112,7 +170,13 @@ export class DrizzleLudoAccountData implements LudoAccountData {
       // it cannot write the old uid back over the seat.
       const live = await tx
         .update(ludoMatches)
-        .set({ revision: sql`${ludoMatches.revision} + 1` })
+        .set({
+          revision: sql`${ludoMatches.revision} + 1`,
+          status: sql`case when friend_table_id is null then status else 'abandoned' end`,
+          friendPause: null,
+          updatedAt: sql`case when friend_table_id is null then updated_at else now() end`,
+          turnDeadlineAt: sql`case when friend_table_id is null then turn_deadline_at else null end`,
+        })
         .where(
           and(
             eq(ludoMatches.appId, LUDO_STORE_APP_ID),

@@ -79,6 +79,8 @@ export async function syncMatches(
       turnDeadlineAt: toDateOrNull(row.turnDeadlineAt),
       revision: row.revision,
       matchOrigin: row.matchOrigin,
+      friendTableId: existing?.friendTableId ?? row.friendTableId,
+      friendPause: row.friendPause,
       createdAt: toDate(row.createdAt),
       updatedAt: toDate(row.updatedAt),
     };

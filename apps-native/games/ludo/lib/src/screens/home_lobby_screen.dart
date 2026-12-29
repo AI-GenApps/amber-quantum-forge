@@ -23,6 +23,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart' show SliverConstraints;
 import 'package:ludo_rules/ludo_rules.dart' show LudoColor, LudoRuleset;
 
+import 'friends_table_screen.dart';
+import 'friends_table_widgets.dart';
 import '../app.dart' show ludoIdentity;
 import '../assets/ludo_art_manifest.dart' show LudoArtManifest, LudoArtSlot;
 import '../automation/ludo_automation.dart' show ludoAutomationIdentifier;
@@ -298,6 +300,7 @@ Future<void> _launchOnlineMatch(
       onlineClient.relay?.wrap(firestoreAndPolling, matchId: ready.matchId) ??
       firestoreAndPolling;
   final onlineMatch = LudoOnlineMatchSession(
+    friendTableId: ready.wireMatchState.friendTableId,
     initialCanReclaimSeat: ready.wireMatchState.canReclaimSeat,
     gateway: onlineClient.gateway,
     matchId: ready.matchId,
@@ -323,6 +326,29 @@ Future<void> _launchOnlineMatch(
         initialState: ludoEngineStateFromWire(ready.wireMatchState),
         telemetry: effectiveTelemetry,
         onlineMatch: onlineMatch,
+        tableScore: onlineMatch.friendTableId == null
+            ? null
+            : FriendsScore(
+                call: onlineClient.onlineController.friendsTables,
+                id: onlineMatch.friendTableId!,
+              ),
+        tableRematch:
+            onlineMatch.friendTableId == null ||
+                onlineClient.gateway.friendsTableEnabled != true
+            ? null
+            : () {
+                if (!context.mounted) return;
+                Navigator.pop(context);
+                unawaited(
+                  startLudoOnlineFriendsFlow(
+                    context,
+                    onlineClient: onlineClient,
+                    tableId: onlineMatch.friendTableId,
+                    telemetry: telemetry,
+                    walletState: walletState,
+                  ),
+                );
+              },
         onlineVariant: variant,
         walletState: walletState,
         gateway: onlineClient.gateway,
@@ -388,17 +414,70 @@ Future<void> startLudoOnlineFriendsFlow(
   /// set by a routed invite link (task 26x's `ludo_deep_link_router.dart`).
   /// `null` (the default) opens on the Create tab as before.
   String? initialJoinCode,
+  String? tableId,
 
   /// The player's own profile name. Sent with a create or join so the friend
   /// in the private room sees it (the server never shows it in public
   /// matches, which use generated personas).
   String? profileName,
 }) async {
+  final tableLink = initialJoinCode?.length == 8;
+  if (tableLink && onlineClient.gateway.friendsTableEnabled == null) {
+    try {
+      await onlineClient.onlineController.activeMatches();
+    } on Object catch (e) {
+      ludoNetLog('Table invite unavailable: ${e.runtimeType}');
+    }
+  }
+  if (!context.mounted) return;
+  if (onlineClient.gateway.friendsTableEnabled == true &&
+      (initialJoinCode == null || tableLink)) {
+    final result = await Navigator.push<String>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FriendsTableScreen(
+          call: onlineClient.onlineController.friendsTables,
+          name: profileName,
+          code: initialJoinCode,
+          id: tableId,
+          share: shareInviteLink,
+        ),
+      ),
+    );
+    if (result == null || !context.mounted) return;
+    if (result.startsWith('match:')) {
+      try {
+        final ready = await onlineClient.onlineController.resumeMatch(
+          matchId: result.substring(6),
+        );
+        if (context.mounted) {
+          await _launchOnlineMatch(
+            context,
+            onlineClient: onlineClient,
+            ready: ready,
+            variant: LudoMatchVariant.room,
+            telemetry: telemetry,
+            walletState: walletState,
+          );
+        }
+      } on Object catch (e) {
+        if (context.mounted) await _showRoomJoinError(context, e);
+      }
+      return;
+    }
+    initialJoinCode = result == 'room:' ? null : result.substring(5);
+  } else if (tableLink) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Friends Table is unavailable.')),
+    );
+    return;
+  }
   // Refresh first (not awaited) so the coin-tier selector, which listens
   // to the wallet, reflects the server balance rather than a stale cache.
   unawaited(walletState?.refresh());
   final choice = await FriendsSetupSheet.show(
     context,
+    allowTableCode: onlineClient.gateway.friendsTableEnabled == true,
     initialJoinCode: initialJoinCode,
     wallet: walletState,
   );
@@ -469,6 +548,17 @@ Future<void> startLudoOnlineFriendsFlow(
         walletState: walletState,
       );
     case LudoFriendsJoinChoice(:final roomCode):
+      if (roomCode.length == 8) {
+        return startLudoOnlineFriendsFlow(
+          context,
+          onlineClient: onlineClient,
+          telemetry: telemetry,
+          walletState: walletState,
+          shareInviteLink: shareInviteLink,
+          initialJoinCode: roomCode,
+          profileName: profileName,
+        );
+      }
       final LudoOnlineMatchReadyResult ready;
       // The join sheet has already closed by now, so show a lightweight
       // "Joining..." overlay while the request is in flight (it can take a

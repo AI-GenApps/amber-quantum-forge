@@ -96,6 +96,7 @@ extension _OnlineBoardLogic on _GameBoardScreenState {
     _lastViewKey = key;
     if (updatedAt != null) _lastViewUpdatedAt = updatedAt;
 
+    _isTable = _isTable || view.matchState.friendTableId != null;
     final engineState = _toEngineState(view.matchState);
     final watermark = _eventWatermark;
     final newestSequence = _newestSequence(view);

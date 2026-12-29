@@ -234,6 +234,51 @@ void main() {
   });
 
   group('LudoOnlineController', () {
+    test('a fresh client restores table mode and uses the signed-in player for saved tables', () async {
+      final transport = _transport([]);
+      transport.responses['GET matches/active'] = [
+        jsonResponse({
+          'friends_table': true,
+          'matches': [
+            {..._activeMatch(coinTier: null), 'friend_table_id': 'table'},
+          ],
+        }),
+      ];
+      transport.responses['GET matches/match-1'] = [
+        jsonResponse({
+          'match_state': {..._matchStateWire(), 'friend_table_id': 'table'},
+        }),
+      ];
+      transport.responses['POST friends-tables'] = [
+        jsonResponse({
+          'tables': [
+            {
+              'id': 'table',
+              'members': [
+                {'name': 'Rae', 'me': true, 'wins': 2, 'ready': false},
+              ],
+            },
+          ],
+        }),
+      ];
+      final client = _client(transport);
+      final controller = client.onlineController;
+      final active = (await controller.activeMatches()).single;
+      expect(client.gateway.friendsTableEnabled, isTrue);
+      expect(active.friendTableId, 'table');
+      final ready = await controller.resumeMatch(matchId: active.matchId);
+      expect(ready.wireMatchState.friendTableId, 'table');
+      expect(
+        (await controller.friendsTables({'action': 'list'}))
+            .single
+            .members
+            .single
+            .wins,
+        2,
+      );
+      expect(transport.requests.last.$3, 'Bearer game-token-1');
+    });
+
     test('activeMatches reads GET matches/active with a game token', () async {
       final transport = _transport([
         [_activeMatch()],

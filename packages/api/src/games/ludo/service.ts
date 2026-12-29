@@ -62,6 +62,7 @@ import {
 import { canReclaim, reclaimSeat, restoreHuman } from "./reclaim";
 import { claimTimeout, surrenderMatch } from "./seat-commands";
 import { seatPersonaFor } from "./seat-identity";
+import { humanSeat } from "./seating";
 import type { LudoCommandResult, LudoServiceDependencies } from "./service-types";
 import {
   type LudoMatchRow,
@@ -233,12 +234,6 @@ export async function createMatch(
         if (raced) return { racedMatchId: raced.matchId };
 
         const now = new Date().toISOString();
-        const seatZeroPersona = seatPersonaFor(
-          matchId,
-          0,
-          [],
-          matchOrigin === "room" ? input.profileName : null,
-        );
         const row: LudoMatchRow = {
           matchId,
           environment,
@@ -256,19 +251,7 @@ export async function createMatch(
           updatedAt: now,
         };
         state.matches.push(row);
-        state.players.push({
-          matchId,
-          environment,
-          seat: 0,
-          subject: input.subject,
-          isBot: false,
-          botDifficulty: null,
-          // Every seat gets a persona, so a client cannot tell a human seat from a bot seat.
-          displayNameCache: seatZeroPersona.name,
-          persona: seatZeroPersona,
-          connectedAt: now,
-          missCount: 0,
-        });
+        state.players.push(humanSeat(row, [], input.subject, input.profileName, now));
         state.commands.push({
           matchId,
           environment,
@@ -430,7 +413,7 @@ export async function joinMatch(
             };
           }
 
-          if (row.status !== "waiting") {
+          if (row.friendTableId || row.status !== "waiting") {
             throw new LudoMatchNotJoinableError("Match is not accepting new players");
           }
           const playersBefore = state.players.filter((p) => p.matchId === row.matchId);
@@ -758,7 +741,7 @@ async function applyGameplayCommand(
           row.status = "finished";
           row.turnDeadlineAt = null;
         } else {
-          row.turnDeadlineAt = computeTurnDeadline(now);
+          row.turnDeadlineAt = row.friendTableId ? null : computeTurnDeadline(now);
         }
         row.revision += 1;
         row.updatedAt = now;

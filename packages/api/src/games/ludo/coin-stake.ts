@@ -256,7 +256,7 @@ export async function settleCoinStakeMatch(
   matchState: LudoMatchView["matchState"],
   dependencies: LudoServiceDependencies,
 ): Promise<void> {
-  if (!dependencies.economyStore) return;
+  if (matchState.friendTableId || !dependencies.economyStore) return;
   if (matchState.status !== "finished" && matchState.status !== "abandoned") return;
   await timeSpan("settle", () => settleEndedMatch(store, environment, matchState, dependencies));
 }

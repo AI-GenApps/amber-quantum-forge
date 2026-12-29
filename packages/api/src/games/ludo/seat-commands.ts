@@ -216,7 +216,7 @@ function forfeitSeat(
   row.sixStreak = next.consecutiveSixes;
   if (onlyBotsLeft) row.status = "abandoned";
   else if (next.phase === "finished") row.status = "finished";
-  if (row.status !== "active") row.turnDeadlineAt = null;
+  if (row.friendTableId || row.status !== "active") row.turnDeadlineAt = null;
   else if (turnChanged) row.turnDeadlineAt = computeTurnDeadline(nowIso);
   row.revision += 1;
   row.updatedAt = nowIso;

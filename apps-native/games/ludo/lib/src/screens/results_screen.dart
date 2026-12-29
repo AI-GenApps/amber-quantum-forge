@@ -74,6 +74,7 @@ class ResultsScreen extends StatefulWidget {
     this.gateway,
     this.authController,
     this.xpDelta,
+    this.tableScore,
     this.xpClaim,
     this.xpBefore,
     this.localSeat,
@@ -84,6 +85,7 @@ class ResultsScreen extends StatefulWidget {
   /// XP this match is worth to the local player (win/loss table). With
   /// [xpClaim], drives the rewards card; `null` hides it (no wallet wired).
   final int? xpDelta;
+  final Widget? tableScore;
 
   /// The in-flight (or already settled) `xp/claim` for this match, started
   /// by `GameBoardScreen`. Resolves with the server's result, or `null`
@@ -256,8 +258,11 @@ class _ResultsScreenState extends State<ResultsScreen>
     final winner = entries.first;
     final xpDelta = widget.xpDelta;
     final xpClaim = widget.xpClaim;
-    final showRewards = xpDelta != null && xpClaim != null;
-    final showPlayAgain = !widget.isOnline;
+    final showRewards =
+        widget.tableScore == null && xpDelta != null && xpClaim != null;
+    final showPlayAgain =
+        !widget.isOnline ||
+        widget.tableScore != null && widget.onRematch != null;
     return Scaffold(
       body: LudoBackground(
         child: SafeArea(
@@ -337,12 +342,15 @@ class _ResultsScreenState extends State<ResultsScreen>
                                     height: LudoThemeTokens.spaceSm,
                                   ),
                                 ],
-                                _StatsRow(
-                                  stats: _stats(
-                                    localEntry: localEntry,
-                                    winner: winner,
+                                if (widget.tableScore != null)
+                                  widget.tableScore!
+                                else
+                                  _StatsRow(
+                                    stats: _stats(
+                                      localEntry: localEntry,
+                                      winner: winner,
+                                    ),
                                   ),
-                                ),
                                 const SizedBox(height: LudoThemeTokens.spaceSm),
                               ],
                             ),

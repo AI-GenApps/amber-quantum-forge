@@ -484,6 +484,7 @@ final class LudoOnlineMatchSession {
     required this.matchId,
     required this.gameToken,
     required this.localSeat,
+    this.friendTableId,
     this.initialCanReclaimSeat = false,
     required this.stateSource,
     this.gameTokenProvider,
@@ -500,6 +501,7 @@ final class LudoOnlineMatchSession {
   /// This device's own seat index (`players[seat]` on either the wire or
   /// engine match state).
   final int localSeat;
+  final String? friendTableId;
   final bool initialCanReclaimSeat;
 
   final LudoMatchStateSource stateSource;

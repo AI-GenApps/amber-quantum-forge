@@ -19,9 +19,11 @@ final class LudoActiveMatchSummary {
     required this.yourSeat,
     required this.yourTurn,
     this.coinTier,
+    this.friendTableId,
   });
 
   final String matchId;
+  final String? friendTableId;
   final LudoMode mode;
 
   /// `room`, `matchmaking` or `direct`: which flow formed the match.
@@ -57,6 +59,7 @@ final class LudoActiveMatchSummary {
     );
     final tier = readOptionalText(value, 'coin_tier', 16);
     return LudoActiveMatchSummary(
+      friendTableId: readOptionalText(value, "friend_table_id", 36),
       matchId: readText(value, 'match_id', 128),
       mode: LudoMode.fromWire(readText(value, 'mode', 16)),
       origin: readText(value, 'origin', 32),

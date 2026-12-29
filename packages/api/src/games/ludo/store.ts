@@ -1,6 +1,7 @@
 import type { DeadlineKey, DeadlineRef, MatchTelemetryEvent } from "@repo/match-core";
 import type { LudoEnvironment, LudoMode } from "./contracts";
 import type { LudoCoinTableTier } from "./economy-config";
+import type { Lookup, Table } from "./friends-table-store";
 
 export const LUDO_STORE_APP_ID = "ludo" as const;
 export const LUDO_STATE_SCHEMA_VERSION = 1 as const;
@@ -18,6 +19,8 @@ export interface LudoMatchRow {
   sixStreak: number;
   turnDeadlineAt: string | null;
   revision: number;
+  friendTableId?: string;
+  friendPause?: unknown;
   matchOrigin: "matchmaking" | "room" | "direct";
   createdAt: string;
   updatedAt: string;
@@ -127,6 +130,7 @@ export interface LudoState {
   commands: LudoCommandRow[];
   matchmakingTickets: LudoMatchmakingTicketRow[];
   rooms: LudoRoomRow[];
+  friendTables?: Table[];
   /** Optional so states built before the debug tooling existed stay valid;
    * readers use `state.debugDice ?? []`. Always absent/empty in production. */
   debugDice?: LudoDebugDiceRow[];
@@ -165,6 +169,7 @@ export type LudoLockResult<T> = { acquired: true; value: T } | { acquired: false
  * ticket or room.
  */
 export interface LudoStateScope {
+  readonly friends?: Lookup;
   readonly matchIds: readonly string[];
   /** Commands to load by idempotency key, from any match. */
   readonly commandKeys?: readonly string[];
@@ -353,6 +358,7 @@ export function isCommandInScope(
 }
 
 export interface LudoStore {
+  takeTableAttempt?(environment: LudoEnvironment, subject: string): Promise<boolean>;
   read<T>(
     environment: LudoEnvironment,
     operation: (state: LudoState) => Promise<T>,

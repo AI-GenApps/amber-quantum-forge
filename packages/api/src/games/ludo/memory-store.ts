@@ -1,6 +1,9 @@
 import { MemoryMatchScheduler } from "../match/memory-scheduler";
 import { MemoryMatchTelemetry } from "../match/memory-telemetry";
+import { createKeyedWindowLimiter } from "../match/rate-limit";
 import type { LudoEnvironment } from "./contracts";
+import { tableAttemptLimit } from "./friends-table-limits";
+import { endsOfRounds, finishRound } from "./friends-table-store";
 import { deriveSideEffects } from "./side-effects";
 import {
   cloneLudoState,
@@ -27,6 +30,21 @@ function resolveScope(
   return { ...scope, seatedMatchIds: seatedMatchIdsIn(state, scope.seatedIn) };
 }
 
+function tableInScope(t: NonNullable<LudoState["friendTables"]>[number], scope: LudoStateScope) {
+  const lookup = scope.friends;
+  if (t.matchId && scope.matchIds.includes(t.matchId)) return true;
+  if (!lookup) return false;
+  if (
+    lookup.admit &&
+    t.members.some(
+      (m) => m.subject === lookup.admit && (t.owner === lookup.admit || m.status === "pending"),
+    )
+  )
+    return true;
+  if ("id" in lookup) return t.id === lookup.id;
+  if ("code" in lookup) return t.code === lookup.code;
+  return t.members.some((m) => m.subject === lookup.subject);
+}
 /** The view of `state` a scoped operation sees, exactly like
  * `DrizzleLudoStore`: only the scoped matches' events, commands (plus
  * commands named by `commandKeys`) and debug-dice rows, and with
@@ -37,6 +55,9 @@ function scopedView(state: LudoState, scope: LudoStateScope | undefined): LudoSt
   const inScope = new Set(scope.matchIds);
   return {
     ...clone,
+    ...(clone.friendTables
+      ? { friendTables: clone.friendTables.filter((t) => tableInScope(t, scope)) }
+      : {}),
     matches: clone.matches.filter((m) => isMatchRowInScope(scope, m.matchId)),
     players: clone.players.filter((p) => isMatchRowInScope(scope, p.matchId)),
     matchmakingTickets: clone.matchmakingTickets.filter((t) => isTicketInScope(scope, t)),
@@ -76,6 +97,16 @@ function mergeScoped(original: LudoState, working: LudoState, scope: LudoStateSc
   const workingDiceIds = new Set(workingDice.map((d) => d.matchId));
   return {
     ...working,
+    ...(working.friendTables
+      ? {
+          friendTables: keepUnseen(
+            original.friendTables ?? [],
+            working.friendTables,
+            (t) => tableInScope(t, scope),
+            (t) => t.id,
+          ),
+        }
+      : {}),
     matches: keepUnseen(
       original.matches,
       working.matches,
@@ -117,6 +148,10 @@ function mergeScoped(original: LudoState, working: LudoState, scope: LudoStateSc
  * `transact` calls against the same scope while `read` never blocks on it.
  */
 export class InMemoryLudoStore implements LudoStore {
+  private readonly attempts = createKeyedWindowLimiter(tableAttemptLimit, 60000);
+  async takeTableAttempt(env: LudoEnvironment, subject: string) {
+    return this.attempts.take(env + ":" + subject, Date.now());
+  }
   private readonly states = new Map<LudoEnvironment, LudoState>();
   private readonly tails = new Map<LudoEnvironment, Promise<void>>();
   private readonly heldLocks = new Set<string>();
@@ -159,6 +194,10 @@ export class InMemoryLudoStore implements LudoStore {
         const working = scopedView(original, resolved);
         const before = cloneLudoState(working);
         result = await operation(working);
+        for (const m of endsOfRounds(before, working)) {
+          const table = working.friendTables?.find((t) => t.id === m.friendTableId);
+          if (table) finishRound(table, working);
+        }
         const effects = deriveSideEffects(environment, before, working);
         delete working.outbox;
         for (const op of effects.deadlines) {
