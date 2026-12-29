@@ -1,38 +1,27 @@
 import { afterAll, beforeAll, expect, it } from "bun:test";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { session, version } from "@repo/duo-protocol";
 import { verifyParty } from "./verify-party";
 import { verifySaved } from "./verify-saved";
+import { keepWranglerActive, startWrangler } from "./wrangler";
 
-const origin = "http://127.0.0.1:8792";
-const base = origin + "/api/duo/v1/rooms";
-let dev: ReturnType<typeof Bun.spawn>;
+let origin: string;
+let base: string;
+let dir: string;
+let dev: Awaited<ReturnType<typeof startWrangler>>;
 beforeAll(async () => {
-  dev = Bun.spawn(
-    [
-      "bunx",
-      "wrangler",
-      "dev",
-      "--env",
-      "local",
-      "--port",
-      "8792",
-      "--local",
-      "--persist-to",
-      "../../node_modules/.cache/duo-test",
-    ],
-    { stdout: "inherit", stderr: "inherit" },
-  );
-  for (let n = 0; n < 150; n++) {
-    const ready = await fetch(origin).then(
-      (r) => r.ok,
-      () => false,
-    );
-    if (ready) return;
-    await Bun.sleep(200);
-  }
-  throw new Error("Wrangler did not start");
+  dir = await mkdtemp(join(tmpdir(), "duo-test-"));
+  dev = await startWrangler(["--env", "local", "--persist-to", dir]);
+  origin = dev.origin;
+  base = `${origin}/api/duo/v1/rooms`;
+  expect((await fetch(origin)).ok).toBeTrue();
 }, 35000);
-afterAll(() => dev.kill());
+afterAll(async () => {
+  await dev?.stop();
+  if (dir) await rm(dir, { recursive: true, force: true });
+});
 const post = (path: string, data: unknown, secret = "", source = origin) =>
   fetch(base + path, {
     method: "POST",
@@ -115,10 +104,10 @@ it("expires unauthenticated sockets without consuming the seat", async () => {
   const ws = new WebSocket(base.replace("http", "ws") + path + "/signal", {
     headers: { Origin: origin },
   });
-  const code = await new Promise<number>((resolve) => {
+  const closed = new Promise<number>((resolve) => {
     ws.onclose = (e) => resolve(e.code);
   });
-  expect(code).toBe(1008);
+  expect(await keepWranglerActive(origin, closed)).toBe(1008);
   expect((await post(path + "/ticket", {}, host.secret)).ok).toBe(true);
 }, 12000);
 it(

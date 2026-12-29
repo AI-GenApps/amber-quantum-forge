@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { credentials, root, support } from "@repo/duo-protocol/party";
 import { savedEvent, savedSupport } from "@repo/duo-protocol/saved-party";
 import { random } from "../src/http";
+import { startWrangler } from "./wrangler";
 
 const entry = `
 import {partyRoute} from "../../src/party-route";
@@ -81,17 +82,11 @@ export default {async fetch(req,env){
 test("Wrangler creation-off rollback, alarm, reconnect, confirmation, upgrade and damaged-room cleanup", async () => {
   await mkdir(join(import.meta.dir, "../.wrangler"), { recursive: true });
   const dir = await mkdtemp(join(import.meta.dir, "../.wrangler/rehearse-"));
-  const origin = "http://127.0.0.1:18881";
-  let dev: ReturnType<typeof Bun.spawn> | undefined;
-  async function stop() {
-    if (dev) {
-      dev.kill();
-      await dev.exited;
-      dev = undefined;
-    }
-  }
+  let origin: string;
+  let dev: Awaited<ReturnType<typeof startWrangler>> | undefined;
   async function start(enabled: boolean) {
-    await stop();
+    await dev?.stop();
+    dev = undefined;
     const file = join(dir, "wrangler.json");
     await Bun.write(
       file,
@@ -105,32 +100,12 @@ test("Wrangler creation-off rollback, alarm, reconnect, confirmation, upgrade an
         ratelimits: [{ name: "BUDGET", namespace_id: "3401", simple: { limit: 60, period: 60 } }],
       }),
     );
-    dev = Bun.spawn(
-      [
-        "bunx",
-        "wrangler",
-        "dev",
-        "--local",
-        "--port",
-        "18881",
-        "--config",
-        file,
-        "--persist-to",
-        join(dir, "state"),
-      ],
-      { stdout: "inherit", stderr: "inherit" },
-    );
-    for (let i = 0; i < 100; i++) {
-      if (
-        await fetch(origin).then(
-          async (r) => r.ok && (await r.json()) === enabled,
-          () => false,
-        )
-      )
-        return;
-      await Bun.sleep(200);
-    }
-    throw Error("Wrangler failed to restart");
+    dev = await startWrangler(["--config", file, "--persist-to", join(dir, "state")]);
+    const { origin } = dev;
+    const ready = await fetch(origin);
+    expect(ready.ok).toBeTrue();
+    expect(await ready.json()).toBe(enabled);
+    return origin;
   }
   const post = (path: string, body = "") => fetch(origin + path, { method: "POST", body });
   const inspect = async () => await (await fetch(`${origin}/inspect`)).json();
@@ -170,10 +145,10 @@ test("Wrangler creation-off rollback, alarm, reconnect, confirmation, upgrade an
   let ws: WebSocket | undefined;
   try {
     await Bun.write(join(dir, "index.ts"), entry);
-    await start(true);
+    origin = await start(true);
     await creation(true);
     const finish = await (await post("/seed", key)).json();
-    await start(false);
+    origin = await start(false);
     await creation(false);
     expect((await post("/parties", JSON.stringify(savedSupport))).status).toBe(400);
     expect(await alarm("/wake")).toMatchObject({ score: [0, 0] });
@@ -198,14 +173,14 @@ test("Wrangler creation-off rollback, alarm, reconnect, confirmation, upgrade an
       socket.onclose = () => reject(Error("Reconnect failed"));
     });
     socket.close();
-    await start(true);
+    origin = await start(true);
     expect((await post("/parties", JSON.stringify(savedSupport))).status).toBe(200);
     expect(await inspect()).toMatchObject({ score: [1, 0] });
     expect(await alarm("/damage")).toMatchObject({ score: [1, 0], phase: "lobby", isolated: true });
     expect(await alarm("/expire")).toBeNull();
   } finally {
     ws?.close();
-    await stop();
+    await dev?.stop();
     await rm(dir, { recursive: true, force: true });
   }
 }, 90000);

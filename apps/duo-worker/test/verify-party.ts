@@ -1,6 +1,7 @@
 import { expect } from "bun:test";
 import { credentials, event, parse, type Roster, root, support } from "@repo/duo-protocol/party";
 import { random } from "../src/http";
+import { keepWranglerActive } from "./wrangler";
 
 async function until(test: () => boolean) {
   for (let i = 0; i < 200; i++) {
@@ -80,7 +81,7 @@ export async function verifyParty(origin: string) {
     const old = connect(random(), session.invite);
     await until(() => old.ws.readyState === 3);
     expect(host.state()?.pending).toHaveLength(0);
-    expect(await timeout).toBe(4008);
+    expect(await keepWranglerActive(origin, timeout)).toBe(4008);
   } finally {
     for (const ws of sockets) ws.close();
   }

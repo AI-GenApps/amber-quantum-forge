@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { credentials, event, root, support } from "@repo/duo-protocol/party";
 import { random } from "../src/http";
+import { keepWranglerActive, startWrangler } from "./wrangler";
 
 const harness = `
 import {Party as Live} from "./live";
@@ -59,9 +60,8 @@ export default {fetch(req,env){
 test("Wrangler rolls back KV with SQL and upgrades live party sockets and their alarm", async () => {
   await mkdir(join(import.meta.dir, "../.wrangler"), { recursive: true });
   const dir = await mkdtemp(join(import.meta.dir, "../.wrangler/upgrade-"));
-  const origin = "http://127.0.0.1:8796";
   const sockets: WebSocket[] = [];
-  let proc: ReturnType<typeof Bun.spawn> | undefined;
+  let dev: Awaited<ReturnType<typeof startWrangler>> | undefined;
   try {
     const live = await Bun.file(join(import.meta.dir, "fixtures/party-33d3e360.ts.txt")).text();
     await Bun.write(join(dir, "live.ts"), live.replaceAll('from "./', 'from "../../src/'));
@@ -76,31 +76,14 @@ test("Wrangler rolls back KV with SQL and upgrades live party sockets and their 
         migrations: [{ tag: "v1", new_sqlite_classes: ["Party"] }],
       }),
     );
-    proc = Bun.spawn(
-      [
-        "bunx",
-        "wrangler",
-        "dev",
-        "--local",
-        "--port",
-        "8796",
-        "--config",
-        join(dir, "wrangler.json"),
-        "--persist-to",
-        join(dir, "state"),
-      ],
-      { stdout: "inherit", stderr: "inherit" },
-    );
-    for (let i = 0; i < 100; i++) {
-      if (
-        await fetch(origin).then(
-          (r) => r.ok,
-          () => false,
-        )
-      )
-        break;
-      await Bun.sleep(200);
-    }
+    dev = await startWrangler([
+      "--config",
+      join(dir, "wrangler.json"),
+      "--persist-to",
+      join(dir, "state"),
+    ]);
+    const { origin } = dev;
+    expect((await fetch(origin)).ok).toBeTrue();
     expect(await (await fetch(`${origin}/rollback`)).json()).toEqual([1, 0, 0]);
     expect(
       (await fetch(`${origin + root}/${random()}/ice`, { method: "POST", body: "{}" })).status,
@@ -153,14 +136,13 @@ test("Wrangler rolls back KV with SQL and upgrades live party sockets and their 
       coordinated: true,
       expires: before.expires,
     });
-    expect(await closed).toBe(4008);
+    expect(await keepWranglerActive(origin, closed)).toBe(4008);
     const after = await inspect();
     expect(after.alarm).toBeGreaterThan(before.alarm);
     expect(after.attachments).toMatchObject([{ id, lifecycle: true }]);
   } finally {
     for (const ws of sockets) ws.close();
-    proc?.kill();
-    if (proc) await proc.exited;
+    await dev?.stop();
     await rm(dir, { recursive: true, force: true });
   }
 }, 60000);

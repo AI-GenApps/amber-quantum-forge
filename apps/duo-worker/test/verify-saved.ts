@@ -8,6 +8,7 @@ import {
   savedSupport,
 } from "@repo/duo-protocol/saved-party";
 import { random } from "../src/http";
+import { keepWranglerActive } from "./wrangler";
 
 async function until(check: () => boolean) {
   for (let i = 0; i < 350; i++) {
@@ -168,7 +169,10 @@ export async function verifySaved(origin: string) {
     const removed = connect(session.secret, session.invite);
     await until(() => removed.ws.readyState === 3);
     expect(removed.events).toEqual([]);
-    await until(() => closed === 4008);
+    await keepWranglerActive(
+      origin,
+      until(() => closed === 4008),
+    );
     back.send({ type: "deleteRoom", revision: back.roster.revision, requestId: random() });
     await until(() => back.events.some((e) => e.type === "deleted") && back.ws.readyState === 3);
     expect((await summary(key)).status).toBe(410);
