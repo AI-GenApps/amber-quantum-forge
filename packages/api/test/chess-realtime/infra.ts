@@ -6,7 +6,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /// Throwaway local infrastructure for the realtime integration test: a Redis
-/// server, a PostgreSQL cluster with the chess migration, and server processes.
+/// server, a PostgreSQL cluster with the current schema, and server processes.
 /// Everything binds 127.0.0.1 on random ports and is removed afterwards.
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -140,34 +140,32 @@ export async function startPostgres(): Promise<Service & { version: string }> {
     ],
     { stdio: "ignore", env },
   );
-  const conn = ["-h", "127.0.0.1", "-p", String(port), "-U", "chess"];
-  execFileSync(createdb, [...conn, "chess_realtime"], { stdio: "ignore" });
-  const migration = join(REPO_ROOT, "packages/db/migrations/0013_sturdy_eternity.sql");
-  execFileSync(
-    psql,
-    [...conn, "-d", "chess_realtime", "-v", "ON_ERROR_STOP=1", "-q", "-f", migration],
-    {
-      stdio: "ignore",
-    },
-  );
-  const version = execFileSync(
-    psql,
-    [...conn, "-d", "chess_realtime", "-Atc", "show server_version"],
-    {
-      encoding: "utf8",
-    },
-  ).trim();
-  return {
-    url: `postgres://chess@127.0.0.1:${port}/chess_realtime`,
-    version: `PostgreSQL ${version}`,
-    async stop() {
-      try {
-        execFileSync(pgCtl, ["-D", data, "-m", "immediate", "-w", "stop"], { stdio: "ignore" });
-      } finally {
-        rmSync(dir, { recursive: true, force: true });
-      }
-    },
+  const url = `postgres://chess@127.0.0.1:${port}/chess_realtime`;
+  const stop = async () => {
+    try {
+      execFileSync(pgCtl, ["-D", data, "-m", "immediate", "-w", "stop"], { stdio: "ignore" });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   };
+  try {
+    const conn = ["-h", "127.0.0.1", "-p", String(port), "-U", "chess"];
+    execFileSync(createdb, [...conn, "chess_realtime"]);
+    const bun = process.env.BUN_BIN ?? findBinary("bun");
+    execFileSync(bun, ["run", "db:migrate"], {
+      cwd: join(REPO_ROOT, "packages/db"),
+      env: { ...env, DATABASE_URL: url },
+    });
+    const version = execFileSync(
+      psql,
+      [...conn, "-d", "chess_realtime", "-Atc", "show server_version"],
+      { encoding: "utf8" },
+    ).trim();
+    return { url, version: `PostgreSQL ${version}`, stop };
+  } catch (error) {
+    await stop();
+    throw error;
+  }
 }
 
 export interface ServerProcess {
