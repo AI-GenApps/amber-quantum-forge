@@ -4,6 +4,7 @@ import type { CellPickModel } from "@web-games/two-player-core/kits/grid";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { useSeatSink } from "../../input";
 import { useGridTurn } from "../../kits/grid";
+import { castleHint, castleViaRook } from "./castling";
 import { type ChessLayout, cellOf, squareAtPoint, squareOf } from "./geometry";
 
 const QUEEN = 5;
@@ -30,6 +31,7 @@ export interface ChessInputOptions {
 }
 
 export interface ChessInput {
+  readonly hint: string | null;
   readonly selected: number | null;
   readonly targets: readonly number[];
   /** Squares of this seat's pieces that can move now. */
@@ -53,6 +55,7 @@ export const useChessInput = ({
   enabled,
   submit,
 }: ChessInputOptions): ChessInput => {
+  const [hint, setHint] = useState<string | null>(null);
   const [promotion, setPromotion] = useState<PendingPromotion | null>(null);
   const [drag, setDrag] = useState<{ square: number; point: Point } | null>(null);
 
@@ -91,14 +94,26 @@ export const useChessInput = ({
   );
   const movable = useMemo(() => [...new Set(actions.map((a) => a.from))], [actions]);
 
-  const latest = useRef({ turn, layout, whiteAtBottom, movable, targets, promotion, selected });
-  latest.current = { turn, layout, whiteAtBottom, movable, targets, promotion, selected };
+  const current = {
+    view,
+    submit,
+    turn,
+    layout,
+    whiteAtBottom,
+    movable,
+    targets,
+    promotion,
+    selected,
+  };
+  const latest = useRef(current);
+  latest.current = current;
 
   const sink = useMemo<GestureSink | null>(() => {
     if (!enabled) return null;
     let finger: number | null = null;
     let from: number | null = null;
     let holding = false;
+    let selectionAtDown: number | null = null;
     const now = () => latest.current;
     const squareOfPoint = (point: Point): number | null =>
       squareAtPoint(now().layout, point, now().whiteAtBottom);
@@ -106,6 +121,7 @@ export const useChessInput = ({
     return {
       down(id, point) {
         if (finger !== null) return;
+        setHint(null);
         if (now().promotion !== null) {
           // A touch outside the chooser puts the pawn back.
           setPromotion(null);
@@ -116,6 +132,7 @@ export const useChessInput = ({
         finger = id;
         from = square;
         holding = false;
+        selectionAtDown = now().selected;
         // Picking up a movable piece selects it at once, so its hints show while it is dragged.
         if (now().movable.includes(square) && now().selected !== square) {
           tap(square);
@@ -136,12 +153,28 @@ export const useChessInput = ({
         setDrag(null);
         const square = squareOfPoint(point);
         if (square === null || start === null) return;
+        const { view, targets, submit } = now();
+        const origin = start === square ? selectionAtDown : start;
+        if (origin !== null) {
+          const castle = castleViaRook(view, origin, square);
+          if (castle) {
+            submit(castle);
+            return;
+          }
+          if (!targets.includes(square) && (start !== square || !view.position.board[square])) {
+            const reason = castleHint(view, origin, square);
+            if (reason) {
+              setHint(reason);
+              return;
+            }
+          }
+        }
         if (!wasHolding) {
           tap(square);
           return;
         }
         // Dropped on its own square: it stays picked up. Dropped on a destination: play it.
-        if (square !== start && now().targets.includes(square)) tap(square);
+        if (square !== start && targets.includes(square)) tap(square);
       },
       cancel(id) {
         if (id !== finger) return;
@@ -156,12 +189,14 @@ export const useChessInput = ({
 
   useEffect(() => {
     if (!enabled) {
+      setHint(null);
       setPromotion(null);
       setDrag(null);
     }
   }, [enabled]);
 
   return {
+    hint,
     selected,
     targets,
     movable,

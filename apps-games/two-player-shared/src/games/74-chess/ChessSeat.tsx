@@ -104,7 +104,7 @@ export function ChessSeat(props: SeatProps<ChessView, ChessAction>) {
     >
       <div class="chs__head" style={{ top: `${layout.headTop}px`, height: "28px" }}>
         <TurnPrompt class="duo-hud--inline chs__say" data-testid={`chs-status-${seat}`}>
-          {statusText(props)}
+          {enabled && input.hint ? input.hint : statusText(props)}
         </TurnPrompt>
         <span class="chs__tray" data-testid={`chs-tray-${seat}`} data-count={tray.length}>
           {tray.map((type, i) => (
