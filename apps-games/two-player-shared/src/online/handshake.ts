@@ -1,6 +1,6 @@
 import { type Frame, version } from "@repo/duo-protocol";
 import { enabled } from "./flags";
-import { preloadGame } from "./loader";
+import { cachedGame, formatResult, preloadGame } from "./loader";
 import type { Lobby, Recovery } from "./lobby";
 import type { Listener } from "./peer";
 export function handshake(l: Lobby, msg: Frame) {
@@ -11,11 +11,22 @@ export function handshake(l: Lobby, msg: Frame) {
     }
     l.games = l.session.games.filter((g) => enabled(g) && msg.games.includes(g));
     if (!l.host && msg.room) {
+      if (
+        l.party &&
+        l.match?.state &&
+        l.game === msg.room.game &&
+        (msg.generation < l.generation ||
+          (msg.generation === l.generation && !msg.room.paused && !l.result))
+      ) {
+        l.stale?.();
+        return true;
+      }
       l.generation = msg.generation;
-      if (l.game !== msg.room.game || (!msg.room.paused && !l.result)) l.match = null;
+      if (l.game !== msg.room.game) l.match = null;
       l.game = msg.room.game;
       if (l.game) void preloadGame(l.game);
       l.paused = msg.room.paused;
+      if (l.paused) l.result = "";
       l.room.standings = msg.room.standings;
     }
     if (!l.games.length || (l.game && !l.games.includes(l.game))) {
@@ -26,6 +37,7 @@ export function handshake(l: Lobby, msg: Frame) {
     l.metrics?.connected();
     l.status = "lobby";
     l.mine = l.theirs = false;
+    if (l.host && (l.result || (l.party && l.paused))) l.match?.replay(l.generation);
     if (l.party && l.host && l.paused && !l.pausedBy) l.ready();
     l.change();
     return true;
@@ -35,6 +47,34 @@ export function handshake(l: Lobby, msg: Frame) {
     return true;
   }
   if (msg.generation !== l.generation) return true;
+  if (!l.host && l.status === "lobby" && msg.type === "state" && l.game) {
+    const prior = l.match?.state;
+    if (
+      prior &&
+      (msg.state.tick < prior.tick ||
+        (msg.state.round === prior.round &&
+          msg.state.revision < prior.revision &&
+          prior.phase !== "match-end"))
+    ) {
+      l.stale?.();
+      return true;
+    }
+    if (!l.paused && msg.state.phase === "match-end") {
+      const game = l.game;
+      const restore = (mod: ReturnType<typeof cachedGame>) => {
+        if (!mod || l.game !== game || l.status !== "lobby" || l.generation !== msg.generation)
+          return;
+        l.match ??= l.createMatch(game, mod);
+        l.match.restoreResult(msg.state);
+        if (l.match.state?.phase === "match-end") l.result = formatResult(l.match.state);
+        l.change();
+      };
+      const loaded = cachedGame(game);
+      if (loaded) restore(loaded);
+      else void preloadGame(game).then(restore);
+    }
+    return true;
+  }
   if (msg.type === "profile") {
     l.room.friend = msg.profile;
     l.change();
@@ -76,6 +116,7 @@ export function lobbyListener(
 
 export function restoreLobby(l: Lobby, saved: Recovery) {
   if (l.party) {
+    l.generation = saved.generation;
     l.result = saved.result ?? "";
     l.pausedBy = saved.pausedBy;
   }
@@ -88,15 +129,19 @@ export function restoreLobby(l: Lobby, saved: Recovery) {
 
   if (saved.state && l.game && l.party) {
     const game = l.game;
-    void preloadGame(game).then((mod) => {
+    const restore = (mod: ReturnType<typeof cachedGame>) => {
       if (!mod || l.match || l.game !== game) return;
       try {
         l.match = l.createMatch(game, mod);
         l.match.state = saved.state ?? null;
+        if (l.host && l.status === "lobby") l.match.replay(l.generation);
         l.change();
       } catch {
         l.fail("Couldn’t restore this match.");
       }
-    });
+    };
+    const loaded = cachedGame(game);
+    if (loaded) restore(loaded);
+    else void preloadGame(game).then(restore);
   }
 }

@@ -170,6 +170,10 @@ export class Group {
       (listener) => link.channels.transport(listener, r.revision, s.metrics),
       this.restored?.game === game ? this.restored : undefined,
       !!r.coordinated,
+      () => {
+        if (s.roster?.coordinated !== undefined && (s.roster.members[0]?.epoch ?? 0) > 1)
+          s.act("abort");
+      },
     );
   }
   stop(preserve = false) {

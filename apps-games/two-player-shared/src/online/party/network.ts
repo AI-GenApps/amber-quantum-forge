@@ -12,6 +12,11 @@ export abstract class Network extends Race {
   protected abstract send(value: unknown): void;
   private ack = "";
   countUntil = 0;
+  get raceCountdown() {
+    return this.roster?.selected === manifest.game && this.roster.phase === "starting"
+      ? Math.max(0, Math.ceil((this.countUntil - Date.now()) / 1000))
+      : 0;
+  }
   protected countdown(r: Roster) {
     const key = r.generation + "." + r.revision;
     if (
@@ -107,10 +112,7 @@ export abstract class Network extends Race {
       epoch,
       servers,
       (msg) => this.send(msg),
-      () => {
-        if (this.connected) this.recovery.healthy();
-        this.ready();
-      },
+      () => this.ready(),
       (f) => this.receive(id, f),
       () => {
         if (!this.roster?.selected || this.roster.ended || isTable(this.roster.selected)) return;
@@ -133,10 +135,7 @@ export abstract class Network extends Race {
       },
     );
     this.links.set(id, link);
-    this.group.attach(id, link, () => {
-      if (this.connected) this.recovery.healthy();
-      this.ready();
-    });
+    this.group.attach(id, link, () => this.ready());
     if (this.host) void link.negotiate();
   }
 }

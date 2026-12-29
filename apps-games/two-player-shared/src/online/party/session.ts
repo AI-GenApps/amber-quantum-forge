@@ -103,6 +103,17 @@ export class Session extends RoomSocket {
   }
   protected sync(r: Roster, ws: WebSocket) {
     if (!this.roster) this.metrics?.admitted(null);
+    const last = this.roster;
+    if (
+      r.coordinated === undefined &&
+      !r.table &&
+      (r.phase === "paused" || r.phase === "starting") &&
+      last?.table &&
+      last.table.game === r.selected &&
+      last.generation === r.generation &&
+      last.you === r.you
+    )
+      r = { ...r, table: last.table };
     this.roster = r;
     if (this.shortcut && this.host) {
       this.shortcut = false;
@@ -169,6 +180,7 @@ export class Session extends RoomSocket {
   protected ready() {
     const r = this.roster;
     if (!r || this.suspended) return;
+    this.recovery.healthy(!!this.connected);
     this.group.sync(r, this.links, this.room, this.secret);
     if (this.host && !r.ended) this.publish();
     this.countdown(r);

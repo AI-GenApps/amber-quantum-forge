@@ -1,4 +1,5 @@
-import type { Action } from "@repo/duo-protocol";
+import type { Action, Seat } from "@repo/duo-protocol";
+import type { MatchRunner } from "@web-games/two-player-core";
 import type { HockeyView, Point } from "@web-games/two-player-core/games/73-air-hockey";
 
 export class PaddleStream {
@@ -43,4 +44,19 @@ export function interpolate(a: HockeyView, b: HockeyView, elapsed: number): Hock
     own: { ...b.own, ...blend(a.own, b.own) },
     rival: blend(a.rival, b.rival),
   };
+}
+
+export function releaseHeld(runner: MatchRunner<unknown, unknown, unknown>, seat: Seat) {
+  const releases: unknown[] = [
+    { type: "release" },
+    { type: "release", seat },
+    { type: "release", stick: "move" },
+    { type: "release", stick: "aim" },
+    { type: "press", down: false },
+    { type: "charge", on: false },
+    { type: "throttle", on: false },
+    { type: "hold", throttle: false, brake: false },
+    { type: "drive", seat, on: false },
+  ];
+  for (const item of releases) runner.submit(seat, item);
 }

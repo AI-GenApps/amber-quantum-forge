@@ -12,7 +12,7 @@ import { stageInfo } from "../stage";
 import { UprightHint } from "../UprightHint";
 import { Bars, playerName } from "./Bars";
 import { Race } from "./Board";
-import { PeerWait, Requests, RetryConnection, Scores, Waiting } from "./Controls";
+import { MatchVote, PeerWait, Requests, RetryConnection, Scores, Waiting } from "./Controls";
 import { InvitePanel } from "./InvitePanel";
 import { hasMatch } from "./matchExists";
 import { Sheet, useMenuBack } from "./Sheet";
@@ -29,11 +29,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
     offline ??
     (l?.status === "pairing" && !s.retrying ? r?.members.find((m) => m.id !== r.you) : undefined);
   const { offer, dismiss } = useWaiting(absent?.id);
-  const count =
-    l?.countdown ||
-    (r?.selected === manifest.game && r.phase === "starting"
-      ? Math.max(0, Math.ceil((s.countUntil - Date.now()) / 1000))
-      : 0);
+  const count = l?.countdown || s.raceCountdown;
   useLayoutEffect(() => {
     if (count > 0) show(false);
   }, [count]);
@@ -50,8 +46,10 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
     l?.status === "pairing" ||
     (!r.table && !s.connected)
   );
+  const legacy = r.table && r.coordinated === undefined && r.phase === "paused";
   const paused =
     r.pausedBy ||
+    (legacy ? -1 : undefined) ||
     (l?.paused && !l.coordinated && !l.pausedBy ? -1 : undefined) ||
     (l?.pausedBy === "p1" ? 1 : l?.pausedBy === "p2" ? r.members[1]?.seat : undefined);
   const result = r.phase === "result" || !!l?.result;
@@ -148,26 +146,8 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
       {s.error ? "Back" : s.host ? "Close room" : "Leave room"}
     </button>
   );
-  const ready = peer ? l?.mine : s.me?.ready;
-  const canStart =
-    !peer &&
-    s.host &&
-    s.connected &&
-    r.members.every((m) => m.ready) &&
-    (race || r.selected === "poker");
-  const vote = canStart ? (
-    <button type="button" class="duo-button duo-button--primary" onClick={() => s.act("start")}>
-      Start game
-    </button>
-  ) : (
-    <button
-      class="duo-button duo-button--primary"
-      type="button"
-      disabled={ready || reconnect || (peer && l?.status !== "lobby")}
-      onClick={resume}
-    >
-      {ready ? "Waiting for friends…" : result ? (peer ? "Rematch" : "Play again") : "Ready"}
-    </button>
+  const vote = (
+    <MatchVote session={s} peer={peer} reconnect={reconnect} result={result} resume={resume} />
   );
   const requests = r.pending.length > 0;
   return (
@@ -193,7 +173,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             <Race session={s} />
           ) : match ? (
             <Board match={match} frozen={!live || reconnect} />
-          ) : !ended ? (
+          ) : !ended && !active ? (
             <div class="ready-panel">
               {game && <Thumbnail game={game} eager />}
               <h1>{game?.name}</h1>
@@ -248,14 +228,18 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
                   ? (pauser.mine ? "You" : playerName(pauser)) + " paused the game"
                   : "Game paused"}
               </strong>
-              <button
-                class="duo-button duo-button--primary"
-                type="button"
-                onClick={resume}
-                disabled={l?.mine}
-              >
-                Resume
-              </button>
+              {legacy ? (
+                vote
+              ) : (
+                <button
+                  class="duo-button duo-button--primary"
+                  type="button"
+                  onClick={resume}
+                  disabled={l?.mine}
+                >
+                  Resume
+                </button>
+              )}
             </>
           )}
         </div>

@@ -76,6 +76,7 @@ export class Lobby {
     transport?: (listener: Listener) => Transport,
     saved?: Recovery,
     public coordinated = false,
+    readonly stale?: () => void,
   ) {
     this.party = !!transport;
     this.game = saved ? saved.game : session.game;
@@ -167,6 +168,7 @@ export class Lobby {
       this.firstState = msg;
       return;
     }
+    if (motion && this.status !== "playing") return;
     if (handshake(this, msg)) return;
     if (msg.generation !== this.generation) return;
     if (msg.type === "pong") {

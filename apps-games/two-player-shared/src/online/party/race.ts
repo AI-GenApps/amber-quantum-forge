@@ -68,10 +68,15 @@ export abstract class Race {
       if (
         f.type === "roll" ||
         f.you !== this.me?.seat ||
-        f.board.seats.join() !== r.members.map((m) => m.seat).join() ||
-        f.board.move < (this.board?.move ?? 0)
+        f.epoch !== this.me.epoch ||
+        player.seat !== 1 ||
+        f.board.seats.join() !== r.members.map((m) => m.seat).join()
       )
         return;
+      if (this.board && f.board.move < this.board.move) {
+        if (player.epoch > 1 && r.coordinated !== undefined && !r.ended) this.act("abort");
+        return;
+      }
       this.board = f.board;
     } else if (f.type === "roll" && this.board && r.phase === "playing" && this.connected) {
       const previous = this.board;

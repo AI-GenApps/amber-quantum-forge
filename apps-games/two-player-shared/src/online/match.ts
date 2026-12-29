@@ -16,26 +16,11 @@ import type { HockeyView } from "@web-games/two-player-core/games/73-air-hockey"
 import type { GameModule } from "../catalog";
 import { makeGameRng, newMatchSeed } from "../loop";
 import { pendingChoice, privateInputs } from "./choices";
-import { interpolate, PaddleStream } from "./motion";
+import { interpolate, PaddleStream, releaseHeld } from "./motion";
 import { TapQueue } from "./timing";
 
 type Input = Extract<Frame, { type: "input" }>;
 export type SavedMatch = NonNullable<ReturnType<Match["save"]>>;
-
-function releaseHeld(runner: MatchRunner<unknown, unknown, unknown>, seat: Seat) {
-  const releases: unknown[] = [
-    { type: "release" },
-    { type: "release", seat },
-    { type: "release", stick: "move" },
-    { type: "release", stick: "aim" },
-    { type: "press", down: false },
-    { type: "charge", on: false },
-    { type: "throttle", on: false },
-    { type: "hold", throttle: false, brake: false },
-    { type: "drive", seat, on: false },
-  ];
-  for (const item of releases) runner.submit(seat, item);
-}
 
 export class Match {
   private seed = newMatchSeed();
@@ -123,12 +108,13 @@ export class Match {
   }
   resume(generation: number) {
     this.generation = generation;
+    this.revision = this.state?.revision ?? 0;
     this.incoming = this.outgoing = this.pending = 0;
   }
   rematch(generation: number) {
-    this.generation = generation;
-    this.state = null;
-    this.pending = this.carry = this.revision = 0;
+    this.resume(generation);
+    if (this.runner) this.state = null;
+    this.carry = this.revision = 0;
     this.beforePick = undefined;
     this.runner?.rematch();
   }
@@ -187,17 +173,25 @@ export class Match {
       view: parsed.data,
     };
   }
+  restoreResult(state: Snapshot) {
+    const view = validateView(this.slug, state.view, views);
+    if (view.success && state.phase === "match-end" && view.data.you === "p2")
+      this.state = { ...state, view: view.data };
+  }
+  replay(generation: number) {
+    if (!this.runner || !this.state) return;
+    const state = this.project("p2");
+    this.send({
+      type: "state",
+      generation,
+      seq: ++this.outgoing,
+      state: { ...state, tick: this.state.tick, revision: this.state.revision },
+    });
+  }
   private publish(motion = false) {
     this.state = this.project("p1");
-    this.send(
-      {
-        type: "state",
-        generation: this.generation,
-        state: this.project("p2"),
-        seq: ++this.outgoing,
-      },
-      motion,
-    );
+    const state = this.project("p2");
+    this.send({ type: "state", generation: this.generation, state, seq: ++this.outgoing }, motion);
     this.change();
   }
   private apply(seat: Seat, msg: Input) {
@@ -275,7 +269,12 @@ export class Match {
     if (msg.type === "state" && !this.runner && msg.seq > this.incoming) {
       if (motion && (this.game.core.kind === "turn" || msg.state.phase !== "playing")) return;
       const view = validateView(this.slug, msg.state.view, views);
-      if (!view.success || view.data.you !== "p2" || this.state?.phase === "match-end") return;
+      if (
+        !view.success ||
+        view.data.you !== "p2" ||
+        (this.incoming > 0 && this.state?.phase === "match-end")
+      )
+        return;
       this.incoming = msg.seq;
       if (this.slug === "air-hockey") {
         const a = views["air-hockey"].safeParse(this.state?.view);

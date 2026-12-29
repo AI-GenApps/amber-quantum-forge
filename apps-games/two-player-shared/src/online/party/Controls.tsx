@@ -233,3 +233,46 @@ export function RetryConnection({ session: s }: Props) {
     </button>
   );
 }
+
+export function MatchVote({
+  session: s,
+  peer,
+  reconnect,
+  result,
+  resume,
+}: Props & { peer: boolean; reconnect: boolean; result: boolean; resume: () => void }) {
+  const r = s.roster,
+    l = s.group.pair;
+  if (!r) return null;
+  const race = r.selected === manifest.game;
+  const legacy = r.phase === "paused" && r.coordinated === undefined;
+  const ready = peer ? l?.mine : s.me?.ready;
+  const canStart =
+    !peer &&
+    s.host &&
+    s.connected &&
+    r.members.every((m) => m.ready) &&
+    (race || r.selected === "poker");
+  return canStart ? (
+    <button type="button" class="duo-button duo-button--primary" onClick={() => s.act("start")}>
+      Start game
+    </button>
+  ) : (
+    <button
+      class="duo-button duo-button--primary"
+      type="button"
+      disabled={ready || reconnect || (peer && l?.status !== "lobby")}
+      onClick={resume}
+    >
+      {ready
+        ? "Waiting for friends…"
+        : result
+          ? peer
+            ? "Rematch"
+            : "Play again"
+          : legacy
+            ? "Resume"
+            : "Ready"}
+    </button>
+  );
+}

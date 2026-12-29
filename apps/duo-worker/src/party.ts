@@ -237,7 +237,15 @@ export class Party extends DurableObject<Env> {
       s.selected = null;
       reset(s);
     } else if ("revision" in c && c.revision === s.revision && c.generation === s.generation) {
-      if (c.type === "abort" && host && s.selected && !isTable(s.selected) && !s.ended) endMatch(s);
+      const recovered = meta.lifecycle && (s.members[0]?.epoch ?? 0) > 1;
+      if (
+        c.type === "abort" &&
+        (host || recovered) &&
+        s.selected &&
+        !isTable(s.selected) &&
+        !s.ended
+      )
+        endMatch(s);
       else barrier(s, m, c);
     } else if (host) {
       if (c.type === "rotate" || c.type === "lock") {
