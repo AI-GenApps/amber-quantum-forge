@@ -97,7 +97,12 @@
 .room-picker .heart--tile[aria-pressed=false]{color:white}
 .room-picker .heart--tile[aria-pressed=true]{color:#ff8795;background:transparent}
 .room-picker .heart--tile:before{background:#1b172ddd}
-.room-picker .catalog__item[data-game=poker] .catalog__name{color:white}
+.room-picker .catalog__item[data-game=poker] .catalog__open{background:transparent;border-color:transparent}
+.room-picker .catalog__item[data-game=poker] .catalog__name:before{content:none}
+.room-ranking bdi,.room-person bdi,.duo-online .room-head h1,.duo-online .room-head h1[data-long=true]{min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;white-space:normal;overflow:hidden;overflow-wrap:anywhere}
+.room-ranking bdi{flex:1}
+.lobby-sheet .room-filters{grid-template-columns:auto minmax(0,1fr)}
+.lobby-sheet .room-filters select:last-child:first-child{grid-column:1/-1}
 .room-lobby .room-picker .catalog__name{font:700 .82rem/1.2 var(--wg-font-body)}
 .room-lobby .room-picker .catalog__open{gap:4px;padding:2px}
 .room-card [data-color]{color:var(--duo-ink)}

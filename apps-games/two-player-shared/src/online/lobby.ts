@@ -99,8 +99,7 @@ export class Lobby {
     if (notify) this.metrics?.pairing();
     this.cancelStart();
     this.pause(false);
-    if (this.status === "error") return;
-    if (this.status === "pairing") return;
+    if (this.status === "error" || this.status === "pairing") return;
     this.timing = new Timing();
     this.retryAt = performance.now() + 8000;
     this.status = "pairing";
@@ -211,8 +210,10 @@ export class Lobby {
   select(game: Game | null) {
     selectGame(this, game);
   }
+  authorize?: () => boolean;
+  finished?: (winner: "p1" | "p2" | "draw") => void;
   ready() {
-    if (!this.game || this.mine || this.status !== "lobby") return;
+    if (!this.game || this.mine || this.status !== "lobby" || this.authorize?.() === false) return;
     if (this.result) this.metrics?.rematch();
     this.mine = true;
     this.peer.send({ type: "ready", generation: this.generation });
@@ -279,7 +280,8 @@ export class Lobby {
     const state = this.match?.state;
     if (state) this.metrics?.state(state);
     if (state?.phase === "match-end") {
-      if (state.winner && this.game) this.room.record(this.game, state.winner);
+      if (state.winner && this.finished) this.finished(state.winner);
+      else if (state.winner && this.game) this.room.record(this.game, state.winner);
       this.result = formatResult(state);
       this.status = "lobby";
       this.mine = this.theirs = false;

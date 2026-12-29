@@ -1,13 +1,15 @@
 import { isTable } from "@repo/duo-protocol/games";
-import { type Choice, manifest, type Roster } from "@repo/duo-protocol/party";
+import { type Choice, manifest, type Roster, type SavedRoster } from "@repo/duo-protocol/party";
 import { createRngFromState } from "@web-games/kit";
 import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { observe } from "../metrics";
 import { inviteLink } from "../origin";
+import { rememberGuest } from "../room";
 import { ice, provision, saved, storageKey } from "./access";
 import { decodeCheckpoint, encodeCheckpoint } from "./checkpoint";
 import { Group } from "./group";
 import { RoomSocket } from "./roomSocket";
+import { SavedRoom } from "./savedRoom";
 
 export class Session extends RoomSocket {
   readonly group = new Group(this);
@@ -15,12 +17,13 @@ export class Session extends RoomSocket {
   link = "";
   error = "";
   busy = false;
+  browsing = false;
 
   private loaded = false;
   private generation = 0;
   refresh: () => void;
   constructor(
-    readonly host: boolean,
+    public host: boolean,
     refresh: () => void,
     private shortcut = false,
   ) {
@@ -71,6 +74,7 @@ export class Session extends RoomSocket {
     this.refresh();
     try {
       const data = await provision(this.host, invite, resume);
+      if (data.modern) this.savedRoom = new SavedRoom((value) => this.send(value));
       this.room = data.room;
       this.secret = data.secret;
       if (resume) {
@@ -82,7 +86,7 @@ export class Session extends RoomSocket {
             decodeCheckpoint,
           );
           if (d?.room === this.room && (d.key ? d.key === this.key : this.host)) {
-            if (d.roster) this.roster = d.roster;
+            if (d.roster && !this.savedRoom) this.roster = d.roster;
             this.link = d.link;
             this.board = d.board;
             this.generation = d.generation;
@@ -98,7 +102,8 @@ export class Session extends RoomSocket {
       if (this.host && data.invite) this.share(data.invite);
       this.connect(this.host ? undefined : data.invite);
     } catch {
-      this.fail("Couldn’t open the room. Try a new code.");
+      const retry = this.host && !resume ? "Try a new code." : "Try again.";
+      this.fail("Couldn’t open the room. " + retry);
     }
   }
   protected sync(r: Roster, ws: WebSocket) {
@@ -114,6 +119,20 @@ export class Session extends RoomSocket {
       last.you === r.you
     )
       r = { ...r, table: last.table };
+    if (this.savedRoom && "sequence" in r) {
+      const current = r as SavedRoster;
+      const host = current.hostId === current.you;
+      if (host !== this.host) {
+        this.host = host;
+        this.clear();
+        this.group.stop();
+        this.group.restored = undefined;
+        this.link = "";
+      }
+      this.savedRoom.admit(this.room, this.secret, current, this.retrying);
+    }
+    if (last?.selected !== r.selected)
+      this.browsing = !!this.savedRoom && !last && r.phase === "result";
     this.roster = r;
     if (this.shortcut && this.host) {
       this.shortcut = false;
@@ -125,6 +144,8 @@ export class Session extends RoomSocket {
     if (!me) return this.fail("Your seat is unavailable.");
     try {
       sessionStorage.setItem(storageKey, this.key);
+      if (!last) rememberGuest(null);
+      sessionStorage.setItem(storageKey + ".version", this.savedRoom ? "party-3" : "party-2");
     } catch {
       this.canResume = false;
     }
@@ -136,6 +157,7 @@ export class Session extends RoomSocket {
     const missing =
       this.host &&
       this.retryingResume &&
+      (!this.savedRoom || !!this.savedRoom.roster?.matchId) &&
       game &&
       !isTable(game) &&
       !r.ended &&
@@ -199,15 +221,38 @@ export class Session extends RoomSocket {
       this.ws?.readyState !== 1
     )
       return false;
-    this.send({ type: "move", ...this.stamp(), seq: t.seq, action });
+    this.send({
+      type: "move",
+      matchId: this.savedRoom?.roster?.matchId,
+      ...this.stamp(),
+      seq: t.seq,
+      action,
+    });
     return true;
   }
   choose(game: Choice) {
+    if (this.savedRoom?.defer(() => this.choose(game))) return;
     if (!this.host) this.metrics?.suggest(game);
     this.send({ type: this.host ? "select" : "suggest", game, ...this.stamp() });
   }
   act(type: string, id?: string) {
+    if (this.savedRoom?.defer(() => this.act(type, id), type)) return;
     if (this.suspended && ["ready", "start", "ack"].includes(type)) return;
+    if (
+      type === "ready" &&
+      this.savedRoom &&
+      this.roster?.phase === "paused" &&
+      this.roster.selected === manifest.game
+    )
+      type = "start";
+    if (type === "reset" && this.savedRoom) {
+      const matchId = this.savedRoom.roster?.matchId;
+      return this.send(
+        matchId && this.roster?.table
+          ? { type: "abandon", matchId, ...this.stamp() }
+          : { type, ...this.stamp() },
+      );
+    }
     this.send(
       ["ready", "start", "ack", "pause", "result", "abort"].includes(type)
         ? { type, ...this.stamp() }
@@ -216,7 +261,7 @@ export class Session extends RoomSocket {
   }
   fail(message: string) {
     this.error = message;
-    this.forget();
+    if (!this.savedRoom) this.forget();
     this.metrics?.end("network");
     this.close();
     this.refresh();
@@ -235,14 +280,15 @@ export class Session extends RoomSocket {
     else leave();
   }
   leave() {
-    this.act("leave");
-    this.forget();
+    if (!this.savedRoom) this.act("leave");
+    if (!this.savedRoom || this.savedRoom.departed) this.forget();
     this.close();
   }
   private forget() {
     if (saved() === this.key) {
       try {
         sessionStorage.removeItem(storageKey);
+        sessionStorage.removeItem(storageKey + ".version");
         sessionStorage.removeItem(storageKey + ".state");
       } catch {
         this.canResume = false;

@@ -29,7 +29,7 @@ export abstract class Network extends Race {
       this.ack !== key
     ) {
       this.ack = key;
-      this.act("ready");
+      this.act(this.savedRoom ? "start" : "ready");
     }
     if (r.phase === "starting" && this.connected && this.ack !== "start" + key) {
       this.ack = "start" + key;

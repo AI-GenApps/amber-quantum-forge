@@ -27,7 +27,6 @@ export class Peer {
   private pc?: RTCPeerConnection;
   private reliable?: RTCDataChannel;
   private motion?: RTCDataChannel;
-
   private pending: RTCIceCandidateInit[] = [];
   private stopped = false;
   private retries = 0;
@@ -76,6 +75,10 @@ export class Peer {
       };
       socket.onclose = ({ reason }) => {
         if (this.stopped || this.socket !== socket) return;
+        if (reason === "replaced") {
+          this.close(false);
+          return this.events.fail("This room is open in another tab.", "left");
+        }
         if (reason === "left") {
           this.events.fail("Your friend left.", "left");
           return;
@@ -283,15 +286,15 @@ export class Peer {
     this.pending = [];
     this.pc?.close();
   }
-  close() {
+  close(leave = true) {
     if (this.stopped) return;
     this.stopped = true;
     clearTimeout(this.offerWait);
     clearTimeout(this.retry);
     this.reset();
     this.socket?.close();
-    void this.client("/" + this.session.room, null, this.session.secret).catch(() =>
-      console.warn("Room cleanup deferred to expiry"),
-    );
+    if (!leave) return;
+    const cleanup = this.client("/" + this.session.room, null, this.session.secret);
+    void cleanup.catch(() => console.warn("Room cleanup deferred to expiry"));
   }
 }

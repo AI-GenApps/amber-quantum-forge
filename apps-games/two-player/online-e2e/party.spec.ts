@@ -27,7 +27,7 @@ async function relay(p: Page) {
     };
   });
   if (credential)
-    await p.route("http://127.0.0.1:8793/api/duo/v2/parties/*/ice", (route) =>
+    await p.route("**/api/duo/v2/parties/*/ice", (route) =>
       route.fulfill({
         json: {
           iceServers: [
@@ -140,9 +140,12 @@ for (const size of [5, 2, 3, 4]) {
       await expect(button(pages[1]!, "Roll")).toBeEnabled();
       host.once("dialog", (dialog) => dialog.accept());
       await button(host, "Game menu").click();
-      await button(host, "Close room").click();
+      const saved = test.info().project.name === "party-3";
+      await button(host, saved ? "Delete room" : "Close room").click();
       for (const p of pages.slice(1)) {
-        await expect(p.getByRole("alert")).toContainText("Host left");
+        await expect(p.getByRole("alert")).toContainText(
+          saved ? "expired or been deleted" : "Host left",
+        );
         await p.close();
       }
     },

@@ -16,6 +16,8 @@ import { MatchVote, PeerWait, RetryConnection, Scores, Waiting } from "./Control
 import { InvitePanel } from "./InvitePanel";
 import { hasMatch } from "./matchExists";
 import { Requests } from "./Requests";
+import { RoomNotice } from "./roomNotices";
+import { SavedActions } from "./SavedActions";
 import { Sheet, useMenuBack } from "./Sheet";
 import type { Session } from "./session";
 import { TableScreen } from "./TableScreen";
@@ -39,21 +41,16 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
   const game = games.find((g) => g.slug === r.selected);
   const race = r.selected === manifest.game,
     peer = !race && !isTable(r.selected);
-  const active = !!hasMatch(s);
   const ended = s.error || l?.error || (r.ended ? "This match is no longer available." : "");
-  const reconnect = !!(
-    s.retrying ||
-    offline ||
-    l?.status === "pairing" ||
-    (!r.table && !s.connected)
-  );
+  const pairing = l?.status === "pairing";
+  const reconnect = !!(s.retrying || offline || pairing || (!r.table && !s.connected));
   const legacy = r.table && r.coordinated === undefined && r.phase === "paused";
   const paused =
     r.pausedBy ||
     (legacy ? -1 : undefined) ||
     (l?.paused && !l.coordinated && !l.pausedBy ? -1 : undefined) ||
     (l?.pausedBy === "p1" ? 1 : l?.pausedBy === "p2" ? r.members[1]?.seat : undefined);
-  const result = r.phase === "result" || !!l?.result;
+  const result = peer && l?.match ? !!l.result : r.phase === "result" || !!l?.result;
   const restored = s.group.restored;
   const mod = cachedGame(restored?.game ?? null);
   const match =
@@ -67,7 +64,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
           submit: () => false,
         }
       : null);
-  const live = !ended && (r.phase === "playing" || l?.status === "playing");
+  const live = !ended && (peer ? l?.status === "playing" : r.phase === "playing");
   const playable =
     live && !menu && !result && !count && !reconnect && match?.state?.phase === "playing";
   const info = stageInfo(r.selected, r.table?.view ?? match?.state?.view);
@@ -86,14 +83,14 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
     const ready = peer ? (mine ? l?.mine : l?.theirs) : m.ready;
     const away = !ended && (mine ? s.retrying : !m.online || absent?.id === m.id);
     const status = away
-      ? r.members.length > 2
+      ? r.members.length > 2 || (s.savedRoom && !m.until)
         ? "Away"
         : offer
           ? "Away · See menu"
           : "Reconnecting…"
       : !count && paused === m.seat
         ? "Paused"
-        : (!active || result) && ready
+        : (!hasMatch(s) || result) && ready
           ? "Ready ✓"
           : race && r.members.length === 2 && s.board
             ? "Square " + (s.board.positions[s.board.seats.indexOf(m.seat)] ?? 0)
@@ -104,7 +101,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
       away,
       turn: m.seat === turn,
       profile: s.group.summary.cards.find((c) => c.seat === m.seat)?.profile,
-      score: active && !race ? info.scores?.[side] : undefined,
+      score: hasMatch(s) && !race ? info.scores?.[side] : undefined,
       status,
     };
   });
@@ -117,15 +114,15 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
   const winnerName = people.find((p) => p.seat === winner);
   const reset = () => {
     if (
-      !active ||
+      !hasMatch(s) ||
       result ||
       ended ||
-      s.exhausted ||
+      (s.exhausted && !s.savedRoom) ||
       confirm("End this match for everyone and choose another game?")
     )
       s.act("reset");
   };
-  const resume = () => (l ? l.ready() : s.act("ready"));
+  const resume = () => (l ? s.savedRoom?.defer(() => l.ready()) || l.ready() : s.act("ready"));
   const open = () => {
     if (live && !r.table && !reconnect) {
       if (l) l.pause();
@@ -142,15 +139,17 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
       Choose another game
     </button>
   );
-  const exit = (
-    <button class="duo-button exit-room" type="button" onClick={leave}>
-      {s.error ? "Back" : s.host ? "Close room" : "Leave room"}
-    </button>
-  );
+  const exit =
+    s.savedRoom && !s.error ? (
+      <SavedActions session={s} back={leave} />
+    ) : (
+      <button class="duo-button exit-room" type="button" onClick={leave}>
+        {s.error ? "Back" : s.host ? "Close room" : "Leave room"}
+      </button>
+    );
   const vote = (
     <MatchVote session={s} peer={peer} reconnect={reconnect} result={result} resume={resume} />
   );
-  const requests = r.pending.length > 0;
   return (
     <section
       class="duo-online party room-stage"
@@ -160,11 +159,12 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
       data-game-id={r.selected}
       data-paint={paint(r.selected)}
     >
+      {(!result || menu) && <RoomNotice room={s.savedRoom} />}
       <Bars
         people={compact ? people : friend}
         snakes={race}
         open={open}
-        attention={offer || requests}
+        attention={offer || r.pending.length > 0}
       />
       <main class="room-field" data-table={r.table?.game} data-move={r.table?.seq}>
         <FriendName.Provider value={rival}>
@@ -174,7 +174,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             <Race session={s} />
           ) : match ? (
             <Board match={match} frozen={!live || reconnect} />
-          ) : !ended && !active ? (
+          ) : !ended && !hasMatch(s) ? (
             <div class="ready-panel">
               {game && <Thumbnail game={game} eager />}
               <h1>{game?.name}</h1>
@@ -182,7 +182,6 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
                 <p data-testid="diagnostics">{l.peer.diagnostics.summary()}</p>
               )}
               {peer && !l?.room.friend ? <PeerWait session={s} /> : vote}
-
               {!menu && race && s.host && r.members.length < r.limit && (
                 <details>
                   <summary>Invite players</summary>
@@ -218,6 +217,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
                   ? matchResult(match?.state, s.host ? "p1" : "p2", rival)
                   : outcome(winnerName && { mine: winnerName.mine, name: playerName(winnerName) })}
               </strong>
+              <RoomNotice room={s.savedRoom} />
               {vote}
               {choose}
               <Scores session={s} />
@@ -264,10 +264,22 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
             <p>{game?.steps?.join(" ") ?? game?.rules}</p>
           </details>
           <Scores session={s} />
+          {s.savedRoom && (
+            <button
+              type="button"
+              class="duo-button"
+              onClick={() => {
+                s.browsing = true;
+                s.refresh();
+              }}
+            >
+              Room lobby
+            </button>
+          )}
           {choose}
           {s.host && (
             <>
-              {requests && <p>{r.pending.length} waiting for the next game</p>}
+              {r.pending.length > 0 && <p>{r.pending.length} waiting for the next game</p>}
               {r.members.length < r.limit && (
                 <details>
                   <summary>Invite players</summary>
@@ -279,7 +291,7 @@ export function Stage({ session: s, leave }: { session: Session; leave: () => vo
           {exit}
         </Sheet>
       )}
-      {requests && <Requests session={s} menu={menu} />}
+      {r.pending.length > 0 && <Requests session={s} menu={menu} />}
     </section>
   );
 }

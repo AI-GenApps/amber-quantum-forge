@@ -1,4 +1,12 @@
-import { event, parse, root, support } from "@repo/duo-protocol/party";
+import {
+  event,
+  parse,
+  root,
+  type SavedEvent,
+  savedEvent,
+  savedSupport,
+  support,
+} from "@repo/duo-protocol/party";
 import { publicOrigin } from "../origin";
 import { loadProfile } from "../room";
 
@@ -6,11 +14,17 @@ export function openRoom(
   room: string,
   secret: string,
   invite: string | undefined,
-  receive: (ws: WebSocket, msg: NonNullable<ReturnType<typeof event.parse>>) => void,
+  receive: (ws: WebSocket, msg: NonNullable<ReturnType<typeof event.parse>> | SavedEvent) => void,
   closed: (ws: WebSocket, code: number) => void,
+  modern = false,
 ) {
   const ws = new WebSocket(
-    publicOrigin().replace(/^http/, "ws") + root + "/" + room + "/signal?lifecycle=1&profiles=1",
+    publicOrigin().replace(/^http/, "ws") +
+      root +
+      "/" +
+      room +
+      "/signal?lifecycle=1&profiles=1" +
+      (modern ? "&version=party-3" : ""),
   );
   let done = false;
   const finish = (code: number) => {
@@ -24,11 +38,19 @@ export function openRoom(
     ws.close();
   }, 10000);
   ws.onopen = () => {
-    if (!done) ws.send(JSON.stringify({ type: "auth", ...support, secret, invite }));
+    if (!done)
+      ws.send(
+        JSON.stringify({
+          type: "auth",
+          ...(modern ? { ...savedSupport, profile: loadProfile() } : support),
+          secret,
+          invite,
+        }),
+      );
   };
   ws.onmessage = (e) => {
     if (done) return;
-    const msg = parse(event, e.data, 50000);
+    const msg = modern ? parse(savedEvent, e.data, 50000) : parse(event, e.data, 50000);
     if (!msg) {
       finish(4003);
       ws.close();

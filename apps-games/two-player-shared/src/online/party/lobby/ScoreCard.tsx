@@ -25,7 +25,7 @@ export function ScoreCard({ data, you, history }: Props & { history: () => void 
   const person = (p: RoomPlayer) => (
     <div class="room-person" data-seat={p.seat}>
       <Avatar player={p} />
-      <bdi>{p.id === you ? "You" : displayName(p)}</bdi>
+      <bdi title={displayName(p)}>{p.id === you ? "You" : displayName(p)}</bdi>
       {p.id === you && <span class="sr-only">{displayName(p)}</span>}
     </div>
   );
@@ -55,7 +55,7 @@ export function ScoreCard({ data, you, history }: Props & { history: () => void 
           {ranked(data).map((p) => (
             <li key={p.id} data-seat={p.seat}>
               <Avatar player={p} />
-              <bdi>{p.id === you ? "You" : displayName(p)}</bdi>
+              <bdi title={displayName(p)}>{p.id === you ? "You" : displayName(p)}</bdi>
               {p.id === you && <span class="sr-only">{displayName(p)}</span>}
               {last && (
                 <strong>
@@ -91,7 +91,9 @@ export function ScoreCard({ data, you, history }: Props & { history: () => void 
           </div>
         </>
       ) : (
-        <div class="room-empty">Your first game starts here</div>
+        <div class="room-empty">
+          {data.lastPlayedAt ? "No confirmed games yet" : "Your first game starts here"}
+        </div>
       )}
     </section>
   );

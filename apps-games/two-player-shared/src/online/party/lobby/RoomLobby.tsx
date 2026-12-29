@@ -6,10 +6,12 @@ import { compatible } from "../../capabilities";
 import { RetryConnection } from "../Controls";
 import { InvitePanel } from "../InvitePanel";
 import { Requests } from "../Requests";
+import { RoomNotice, roomDate } from "../roomNotices";
 import type { Session } from "../session";
-import { peerLobby, roomStatus, roomTitle } from "./data";
+import { displayName, peerLobby, roomStatus, roomTitle } from "./data";
 import { Picker } from "./Picker";
 import { Actions, RoomSheet } from "./RoomSheet";
+import { SavedHistory } from "./SavedHistory";
 import { History, ScoreCard } from "./ScoreCard";
 import "./lobby.css";
 
@@ -22,7 +24,8 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
     location.pathname === "/multiplayer/standings" ? "history" : null,
   );
   const [selected, select] = useState(preferred);
-  const data = peerLobby(r, s.group.summary);
+  const saved = s.savedRoom?.current;
+  const data = saved ?? peerLobby(r, s.group.summary);
   const count = data.players.length;
   const solo = count === 1;
   const available = useMemo(
@@ -31,11 +34,17 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
   );
   const main = available.find((g) => g.slug === (r.selected ?? selected ?? data.lastGame));
   const title = roomTitle(data, r.you);
-  const status = roomStatus(data, r, s.retrying);
+  const missing = saved?.players
+    .filter((p) => r.members.some((m) => m.id === p.id && !m.online))
+    .map(displayName);
+  const status =
+    missing?.length && !s.retrying
+      ? missing.join(", ") + (missing.length === 1 ? " is away" : " are away")
+      : roomStatus(data, r, s.retrying);
   const close = () => show(null);
   const previous = useRef(count);
   const canInvite = s.host && count < r.limit && !s.error;
-  const blocked = s.error || s.retrying || s.exhausted;
+  const blocked = s.error || s.retrying || s.exhausted || !!missing?.length;
   const choose = useCallback(
     (game: Choice) => {
       if (solo) {
@@ -103,7 +112,10 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
             ) : status ? (
               <div role="status">{status}</div>
             ) : null}
-            {!s.canResume && !s.error && <small>Keep this tab open to stay in the game.</small>}
+            <RoomNotice room={s.savedRoom} />
+            {!s.canResume && !s.savedRoom && !s.error && (
+              <small>Keep this tab open to stay in the game.</small>
+            )}
             {solo ? (
               <>
                 {canInvite && invite}
@@ -116,17 +128,52 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
             ) : (
               <>
                 <ScoreCard data={data} you={r.you} history={() => show("history")} />
-                {main && !s.error && (
-                  <button
-                    type="button"
-                    class="duo-button duo-button--primary room-replay"
-                    disabled={!!blocked}
-                    onClick={() => choose(choice.parse(main.slug))}
-                  >
-                    {s.host ? "Play" : "Suggest"} {main.name}
-                    {main.slug === data.lastGame ? " again" : " · " + count + " players"}
+                {s.browsing && r.selected ? (
+                  <>
+                    <button
+                      class="duo-button duo-button--primary"
+                      type="button"
+                      onClick={() => {
+                        s.browsing = false;
+                        s.refresh();
+                      }}
+                    >
+                      {r.phase === "result"
+                        ? "Back to result"
+                        : r.table
+                          ? "Resume " + main?.name
+                          : "Back to game"}
+                    </button>
+                    {s.host && r.phase === "result" && (
+                      <button type="button" class="duo-button" onClick={() => s.act("reset")}>
+                        Choose another game
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  main &&
+                  !s.error && (
+                    <button
+                      type="button"
+                      class="duo-button duo-button--primary room-replay"
+                      disabled={!!blocked}
+                      onClick={() => choose(choice.parse(main.slug))}
+                    >
+                      {s.host ? "Play" : "Suggest"} {main.name}
+                      {main.slug === data.lastGame ? " again" : " · " + count + " players"}
+                    </button>
+                  )
+                )}
+              </>
+            )}
+            {saved && (
+              <>
+                {saved.lastPlayedAt !== null && (solo || !data.recent.length) && (
+                  <button type="button" class="duo-link" onClick={() => show("history")}>
+                    See history
                   </button>
                 )}
+                <small>Kept until {roomDate(saved.expiresAt)} · 90 days without play</small>
               </>
             )}
             {s.error && (
@@ -135,7 +182,7 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
               </button>
             )}
           </div>
-          {!solo && !s.error && (
+          {!solo && !s.error && !s.browsing && (
             <div class="room-library" inert={!!blocked}>
               {picker}
             </div>
@@ -165,7 +212,11 @@ export function RoomLobby({ session: s, roster: r, preferred, leave }: Props) {
           close={close}
         >
           {panel === "history" ? (
-            <History data={data} you={r.you} />
+            saved && s.savedRoom ? (
+              <SavedHistory room={s.savedRoom} data={saved} you={r.you} />
+            ) : (
+              <History data={data} you={r.you} />
+            )
           ) : panel === "actions" ? (
             <Actions data={data} session={s} close={close} leave={leave} />
           ) : panel === "invite" ? (

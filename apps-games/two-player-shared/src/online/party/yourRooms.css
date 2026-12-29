@@ -1,0 +1,12 @@
+.your-rooms{min-width:0;text-align:left}
+.your-rooms h3{margin:0 0 8px;font-size:1.04rem}
+.your-rooms ul{margin:0;padding:0;list-style:none;border:1px solid var(--wg-color-border);border-radius:var(--radius,16px);background:var(--wg-color-surface);color:var(--wg-color-text);overflow:hidden}
+.your-rooms li+li{border-top:1px solid var(--wg-color-border)}
+.your-open,.your-missing{display:flex;align-items:center;text-align:left;justify-content:space-between;font:inherit;width:100%;border:0;background:none;color:inherit;gap:10px;padding:12px;box-sizing:border-box}
+.your-open{cursor:pointer}
+.your-open .phone-avatar{flex:none;color:#181627}
+.your-room-name{display:grid;min-width:0;gap:3px;flex:1}
+.your-room-name bdi{font-weight:bold;overflow:hidden;white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
+.your-room-name small{color:var(--wg-color-text-muted);line-height:1.3}
+.your-room-name .your-turn{font-weight:700;color:var(--wg-color-text)}
+.your-missing .duo-link{min-height:44px;color:inherit}

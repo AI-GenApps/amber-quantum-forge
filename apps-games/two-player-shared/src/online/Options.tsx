@@ -1,4 +1,5 @@
 import { type Profile, profile } from "@repo/duo-protocol";
+import { lazy, Suspense } from "preact/compat";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { notify } from "../shell/notifications";
 import { useServices } from "../shell/services";
@@ -6,6 +7,7 @@ import type { Lobby } from "./lobby";
 import { loadProfile, saveProfile } from "./room";
 import { invitation, Scanner } from "./Scanner";
 
+const YourRooms = lazy(() => import("./party/YourRooms").then((m) => ({ default: m.YourRooms })));
 export const palette = {
   coral: "#ff8c9b",
   sky: "#61d1ff",
@@ -36,7 +38,7 @@ export function Editor({ room }: { room: Lobby | undefined }) {
   return (
     <details class="phone-profile">
       <summary>
-        <Identity player={value} /> · Edit profile
+        <Identity player={value} /> · <span style={{ whiteSpace: "nowrap" }}>Edit profile</span>
       </summary>
       <p>Your friend sees this name, icon and colour.</p>
       <input
@@ -144,6 +146,11 @@ export function Options({
         </button>
       ) : (
         <>
+          {import.meta.env.VITE_DUO_PARTY === "true" && (
+            <Suspense fallback={null}>
+              <YourRooms />
+            </Suspense>
+          )}
           {import.meta.env.VITE_DUO_PARTY === "true" && (
             <button
               type="button"

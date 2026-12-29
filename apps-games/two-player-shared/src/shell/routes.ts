@@ -14,7 +14,15 @@ export interface PlayParams {
 export type Routes = {
   home: undefined;
   multiplayer: { join?: boolean; expired?: boolean };
-  party: { invite?: string; scanned?: boolean; snakes?: boolean; game?: Choice; resume?: boolean };
+  party: {
+    roomId?: string;
+    memberId?: string;
+    invite?: string;
+    scanned?: boolean;
+    snakes?: boolean;
+    game?: Choice;
+    resume?: boolean;
+  };
   online: { slug: string | null } | { invite: string; scanned?: boolean } | { resume: true };
   card: { slug: string; how?: boolean };
   play: PlayParams;

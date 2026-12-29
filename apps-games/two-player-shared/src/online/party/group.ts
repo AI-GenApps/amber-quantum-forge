@@ -44,9 +44,10 @@ export class Group {
   attach(id: string, link: Link, ready: () => void) {
     const s = this.session;
     link.channels.opened = () => {
-      if (!s.host) link.channels.send({ type: "identity", profile: loadProfile() });
+      if (!s.host && !s.savedRoom) link.channels.send({ type: "identity", profile: loadProfile() });
       ready();
     };
+    if (s.savedRoom) return;
     link.channels.social = (msg) => {
       if (s.host && msg.type === "identity") {
         const seat = s.roster?.members.find((m) => m.id === id)?.seat;
@@ -62,7 +63,7 @@ export class Group {
     };
   }
   private score(game: Choice, winner: number | null) {
-    if (!this.session.host) return;
+    if (!this.session.host || this.session.savedRoom) return;
     for (const c of this.summary.cards) {
       if (winner === null) {
         c.draws++;
@@ -82,7 +83,7 @@ export class Group {
   sync(r: Roster, links: Map<string, Link>, room: string, secret: string) {
     const s = this.session;
     this.links = links;
-    if (s.host) {
+    if (s.host && !s.savedRoom) {
       const cards = this.summary.cards;
       this.summary.cards = r.members.map((m) => {
         const prior = cards.find((c) => c.seat === m.seat && this.previous.get(m.seat) === m.id);
@@ -140,6 +141,8 @@ export class Group {
     }
     if (this.pair) {
       this.pair.coordinated = !!r.coordinated;
+      if (s.savedRoom && r.phase === "paused" && !s.me?.ready) s.savedRoom.authorize();
+      if (s.savedRoom?.awaiting && r.phase === "playing") this.pair.ready();
       if (this.current !== link) {
         this.current = link;
         this.pair.listener.interrupted();
@@ -156,7 +159,7 @@ export class Group {
       () => {
         const pair = this.pair;
         if (pair?.match) this.restored = undefined;
-        if (pair?.result && pair.generation !== this.result) {
+        if (!s.savedRoom && pair?.result && pair.generation !== this.result) {
           this.result = pair.generation;
           const winner = pair.room.standings.recent[0]?.winner;
           this.score(
@@ -175,6 +178,25 @@ export class Group {
           s.act("abort");
       },
     );
+    if (s.savedRoom) {
+      const saved = s.savedRoom;
+      let matchId = saved.roster?.matchId;
+      this.pair.authorize = () => {
+        if (!saved.authorize()) return false;
+        matchId = saved.roster?.matchId;
+        return true;
+      };
+      this.pair.finished = (winner) => {
+        const id = matchId ?? saved.roster?.afterMatchId;
+        if (id)
+          saved.finish(
+            id,
+            game,
+            winner === "p1" ? 1 : winner === "p2" ? (r.members[1]?.seat ?? null) : null,
+          );
+      };
+      if (r.phase === "paused" && !s.me?.ready) s.savedRoom.authorize();
+    }
   }
   stop(preserve = false) {
     this.pair?.cancelStart();

@@ -9,8 +9,8 @@ import { Owner } from "../Owner";
 import { saved } from "./access";
 import { RetryConnection } from "./Controls";
 import { CreateRoom } from "./CreateRoom";
-
 import { hasMatch } from "./matchExists";
+import { recall } from "./remembered";
 
 import { Stage } from "./Stage";
 import { Session } from "./session";
@@ -29,22 +29,57 @@ export function Party(props: Routes["party"]) {
 
   const leave = () => {
     if (
+      !s.savedRoom &&
       s.host &&
       s.roster &&
       !s.error &&
       !confirm("Close the room for everyone? Room scores will be cleared.")
     )
       return;
+    if (s.savedRoom && !s.savedRoom.departed) {
+      if (
+        s.savedRoom.unsaved &&
+        !confirm("Result not saved yet. Going back may lose this result. Go back?")
+      )
+        return;
+      if (
+        !s.savedRoom.remembered &&
+        s.savedRoom.roster &&
+        !recall(s.savedRoom.roomId, s.savedRoom.roster.you) &&
+        !confirm("This device can’t keep your only room key. Going back will lose access. Go back?")
+      )
+        return;
+    }
     s.leave();
     router.reset("home");
   };
   useEffect(() => {
     if (props.scanned && invite) void s.begin(invite);
-    if (restoring) void s.begin(saved()?.replace(/^host:/, "") ?? "", true);
+    if (restoring) {
+      const key = props.roomId ? recall(props.roomId, props.memberId) : null;
+      if (props.roomId && !key) s.fail("This room is no longer saved here.");
+      else
+        void s.begin(
+          key ? key.room + "." + key.secret : (saved()?.replace(/^host:/, "") ?? ""),
+          true,
+        );
+    }
     const save = () => s.save();
+    const warn = (event: BeforeUnloadEvent) => {
+      if (
+        s.savedRoom &&
+        !s.savedRoom.departed &&
+        (!s.savedRoom.remembered || s.savedRoom.unsaved)
+      ) {
+        event.preventDefault();
+        event.returnValue = true;
+      }
+    };
+    window.addEventListener("beforeunload", warn);
     window.addEventListener("pagehide", save);
     if (owner) owner.back = () => s.back(leave);
     return () => {
+      window.removeEventListener("beforeunload", warn);
       window.removeEventListener("pagehide", save);
       if (owner) owner.back = null;
     };
@@ -61,6 +96,7 @@ export function Party(props: Routes["party"]) {
   usePartyAlerts(s, games);
   useEffect(() => {
     const timer = setInterval(() => {
+      if (s.signalled) s.savedRoom?.retry();
       if (!s.roster?.ended && !s.exhausted) s.group.pair?.tick();
       redraw(null);
     }, 500);
@@ -78,11 +114,14 @@ export function Party(props: Routes["party"]) {
     if (r?.selected) setPreferred(undefined);
   }, [r?.selected]);
   if (
+    !s.browsing &&
     r?.selected &&
     games.some((g) => g.slug === r.selected) &&
     (r.members.length > 1 || hasMatch(s) || r.ended)
   )
     return <Stage key={r.selected} session={s} leave={leave} />;
+  if (r && s.savedRoom && !s.savedRoom.current && !s.error)
+    return <StatusView full label="Opening room…" />;
   if (r && (!r.selected || games.some((g) => g.slug === r.selected)))
     return (
       <Suspense fallback={<StatusView full label="Opening room…" />}>

@@ -2,6 +2,8 @@ import type { ComponentChildren } from "preact";
 import { useEffect } from "preact/hooks";
 import { roomPath } from "../../../shell/browser";
 import { notify } from "../../../shell/notifications";
+import { departure } from "../roomNotices";
+import { SavedActions } from "../SavedActions";
 import { useMenuBack, useModal } from "../Sheet";
 import type { Session } from "../session";
 import { displayName, type LobbyData } from "./data";
@@ -74,7 +76,14 @@ export function Actions({
                 class="duo-button"
                 data-remove={p.seat}
                 onClick={() => {
-                  if (!confirm("Remove " + displayName(p) + " and lock the invitation?")) return;
+                  if (
+                    !confirm(
+                      s.savedRoom
+                        ? departure(s.savedRoom, displayName(p))
+                        : "Remove " + displayName(p) + " and lock the invitation?",
+                    )
+                  )
+                    return;
                   s.act("remove", p.id);
                   close();
                 }}
@@ -97,9 +106,13 @@ export function Actions({
           )}
         </>
       )}
-      <button type="button" class="duo-button" onClick={leave}>
-        {s.error ? "Back to games" : s.host ? "Close room" : "Leave room"}
-      </button>
+      {s.savedRoom ? (
+        <SavedActions session={s} back={leave} />
+      ) : (
+        <button type="button" class="duo-button" onClick={leave}>
+          {s.error ? "Back to games" : s.host ? "Close room" : "Leave room"}
+        </button>
+      )}
     </>
   );
 }

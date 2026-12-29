@@ -2,8 +2,10 @@ import { type Board, type Frame, manifest, type Roster } from "@repo/duo-protoco
 import { partyRoll } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { makeGameRng, newMatchSeed } from "../../loop";
 import type { Link } from "./link";
+import type { SavedRoom } from "./savedRoom";
 export abstract class Race {
   roster?: Roster;
+  savedRoom?: SavedRoom;
   board: Board | undefined;
   protected links = new Map<string, Link>();
   protected rng = makeGameRng(newMatchSeed());
@@ -29,7 +31,8 @@ export abstract class Race {
     const r = this.roster;
     if (!r || !this.board) return;
     const key = r.generation + "." + r.revision;
-    if (this.host && this.board.winner && r.phase === "playing" && this.submitted !== key) {
+    if (this.savedRoom) this.savedRoom.race(this.board.move, this.board.winner);
+    else if (this.host && this.board.winner && r.phase === "playing" && this.submitted !== key) {
       this.submitted = key;
       this.act("result");
     }
@@ -63,7 +66,13 @@ export abstract class Race {
       this.future = f;
       return;
     }
-    if (!r || !player || f.generation !== r.generation || f.revision !== r.revision) return;
+    const final =
+      this.savedRoom &&
+      r?.phase === "result" &&
+      f.type === "result" &&
+      f.revision + 1 === r.revision;
+    if (!r || !player || f.generation !== r.generation || (!final && f.revision !== r.revision))
+      return;
     if (!this.host) {
       if (
         f.type === "roll" ||
@@ -78,6 +87,7 @@ export abstract class Race {
         return;
       }
       this.board = f.board;
+      this.savedRoom?.race(f.board.move, f.board.winner);
     } else if (f.type === "roll" && this.board && r.phase === "playing" && this.connected) {
       const previous = this.board;
       this.board = partyRoll(previous, player.seat, f.move, this.rng);

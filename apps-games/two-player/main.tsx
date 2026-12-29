@@ -89,16 +89,12 @@ if (root) {
   if (
     !invite &&
     party === null &&
-    location.pathname.startsWith("/multiplayer/") &&
-    import.meta.env.VITE_DUO_GAMES &&
-    performance.getEntriesByType("navigation").some((e) => "type" in e && e.type === "reload")
+    /^\/multiplayer\/(?:lobby|standings|play\/[^/]+)\/*$/.test(location.pathname) &&
+    import.meta.env.VITE_DUO_GAMES
   ) {
-    const { restoreGuest } = await import("../two-player-shared/src/online/room");
-    if (restoreGuest()) services.router.push("online", { resume: true });
-    else if (import.meta.env.VITE_DUO_PARTY === "true") {
-      const { saved } = await import("../two-player-shared/src/online/party/access");
-      if (saved()) services.router.push("party", { resume: true });
-    }
+    const { resumeRoom } = await import("./resumeRoom");
+    const route = await resumeRoom();
+    if (route) services.router.push(route, { resume: true });
   }
   startBrowser(services);
   render(<App services={services} />, root);

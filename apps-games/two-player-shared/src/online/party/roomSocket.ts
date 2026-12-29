@@ -1,5 +1,5 @@
 import { isTable } from "@repo/duo-protocol/games";
-import type { Roster } from "@repo/duo-protocol/party";
+import type { Roster, SavedRoster } from "@repo/duo-protocol/party";
 import { Network } from "./network";
 import { openRoom } from "./socket";
 export abstract class RoomSocket extends Network {
@@ -19,18 +19,41 @@ export abstract class RoomSocket extends Network {
     if (this.stopped) return;
     this.invitation = invite;
     if (this.exhausted || this.suspended) return;
+    let roster: SavedRoster | undefined;
     this.ws = openRoom(
       this.room,
       this.secret,
       invite,
       (ws, msg) => {
         if (ws !== this.ws || this.stopped) return;
+        if (
+          msg.type === "standings" ||
+          msg.type === "historyPage" ||
+          msg.type === "receipt" ||
+          msg.type === "left" ||
+          msg.type === "deleted"
+        ) {
+          this.savedRoom?.receive(msg);
+          if (msg.type === "standings" && this.savedRoom && roster?.sequence === msg.sequence) {
+            this.group.summary = this.savedRoom.summary(msg);
+            this.sync(roster, ws);
+            roster = undefined;
+          }
+        }
+        if (msg.type === "capacity")
+          return this.fail("This room is full of results. Start a new room to keep playing.");
         if (msg.type === "pending") {
           this.code = msg.code;
           this.waiting = msg.waiting;
         }
         if (msg.type === "invite") this.share(msg.invite);
-        if (msg.type === "roster") this.sync(msg, ws);
+        if (msg.type === "roster") {
+          if ("sequence" in msg) {
+            roster = msg;
+            return;
+          }
+          this.sync(msg, ws);
+        }
         if (msg.type === "signal") {
           const link = this.links.get(msg.peer);
           if (link?.epoch === msg.epoch) void link.negotiate(msg);
@@ -39,6 +62,10 @@ export abstract class RoomSocket extends Network {
       },
       (ws, code) => {
         if (this.stopped || ws !== this.ws) return;
+        if (this.savedRoom && code === 4001)
+          return this.fail("This room has expired or been deleted.");
+        if (this.savedRoom && code === 4003)
+          return this.fail("This room is unavailable here. It may be open on another screen.");
         if (code === 4001) return this.fail("Host left. Start a new room.");
         if (code === 4002) return this.fail("Room full.");
         if (code === 4004) return this.fail("Game already started.");
@@ -56,6 +83,7 @@ export abstract class RoomSocket extends Network {
           }, delay);
         this.refresh();
       },
+      !!this.savedRoom,
     );
   }
   get signalled() {

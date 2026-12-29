@@ -3,14 +3,17 @@ import { useEffect, useState } from "preact/hooks";
 import { roomPath } from "../../shell/browser";
 import { StatusView } from "../../shell/StatusView";
 import { useServices } from "../../shell/services";
-
 import { playerName } from "./Bars";
+
+import { outcome } from "./lobby/data";
+import { departure } from "./roomNotices";
 import type { Session } from "./session";
 
 type Props = { session: Session };
 export function Scores({ session: s }: Props) {
   const { games } = useServices();
   const { cards, recent } = s.group.summary;
+  const data = s.savedRoom?.current;
   const name = (seat: number) =>
     seat === s.me?.seat
       ? "You"
@@ -30,7 +33,11 @@ export function Scores({ session: s }: Props) {
       {recent.map((result, i) => (
         <p key={i}>
           {games.find((g) => g.slug === result.game)?.name} ·{" "}
-          {result.winner ? name(result.winner) + " won" : "Draw"}
+          {data?.recent[i]
+            ? outcome(data.recent[i], data, s.roster?.you ?? "")
+            : result.winner
+              ? name(result.winner) + " won"
+              : "Draw"}
         </p>
       ))}
     </details>
@@ -65,7 +72,13 @@ export function Waiting({
           class="duo-button"
           type="button"
           onClick={() => {
-            if (confirm("Remove this player and end the match?")) {
+            if (
+              confirm(
+                s.savedRoom
+                  ? departure(s.savedRoom, players[absent.seat - 1] ?? "this player")
+                  : "Remove this player and end the match?",
+              )
+            ) {
               s.act("remove", absent.id);
               close();
             }
@@ -98,7 +111,7 @@ export function MatchVote({
   if (!r) return null;
   const race = r.selected === manifest.game;
   const legacy = r.phase === "paused" && r.coordinated === undefined;
-  const ready = peer ? l?.mine : s.me?.ready;
+  const ready = peer ? l?.mine || s.savedRoom?.awaiting : s.me?.ready;
   const canStart =
     !peer &&
     s.host &&

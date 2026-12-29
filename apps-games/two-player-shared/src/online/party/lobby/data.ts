@@ -1,23 +1,15 @@
-import type { Profile } from "@repo/duo-protocol";
-import { type Choice, players, type Roster, type Summary } from "@repo/duo-protocol/party";
+import {
+  players,
+  type Roster,
+  type LobbyData as ServerLobby,
+  type Summary,
+} from "@repo/duo-protocol/party";
 
-export type RoomPlayer = {
-  id: string;
-  seat: number;
-  profile: Profile;
-  totals: Pick<Summary["cards"][number], "wins" | "losses" | "draws" | "streak">;
+export type RoomPlayer = ServerLobby["players"][number];
+export type LobbyData = Pick<ServerLobby, "players" | "headToHead" | "lastGame"> & {
+  lastPlayedAt?: number | null;
+  recent: Pick<ServerLobby["recent"][number], "game" | "winnerId" | "source">[];
 };
-export type LobbyData = {
-  players: RoomPlayer[];
-  headToHead: { playerIds: [string, string]; wins: [number, number]; draws: number } | null;
-  lastGame: Choice | null;
-  recent: {
-    game: Choice;
-    winnerId: string | null;
-    source: "table" | "confirmed" | "unconfirmed" | "disputed";
-  }[];
-};
-
 export function peerLobby(roster: Pick<Roster, "members">, summary: Summary): LobbyData {
   const members = roster.members.map(({ id, seat }): RoomPlayer => {
     const card = summary.cards.find((c) => c.seat === seat);

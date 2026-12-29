@@ -26,6 +26,7 @@ for (const opens of [false, true]) {
         }
       }
       vi.stubGlobal("WebSocket", Socket);
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(null, { status: 409 })));
       const session = new Session(false, () => {});
       await session.begin("a".repeat(64) + "." + "b".repeat(64));
       const first = requests[0];

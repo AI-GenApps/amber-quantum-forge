@@ -8,7 +8,8 @@
 .phone-stack :is(h2,p){margin:0}
 .phone-stack p,.phone-option small{font-size:.92rem;color:var(--wg-color-text-muted);line-height:1.55}
 .phone-option{text-align:left;border-radius:16px;padding:14px;display:grid;gap:4px}
-.phone-stack input,.phone-profile input{width:100%;min-height:46px;border-radius:12px;padding:10px;box-sizing:border-box;font:inherit;font-size:16px;background:var(--duo-paper);color:var(--duo-ink);user-select:text}
+.phone-stack input,.phone-profile input{width:100%;min-height:46px;border-radius:12px;padding:10px;box-sizing:border-box;font:inherit;font-size:16px;background:var(--duo-ink-raised);color:var(--duo-paper);border:1px solid var(--wg-color-border);user-select:text}
+.phone-stack input::placeholder,.phone-profile input::placeholder{color:inherit;opacity:1}
 .phone-profile summary{cursor:pointer;padding:12px 0}
 .phone-row{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:6px 0}
 .phone-row button[aria-pressed=true]{outline:2px solid var(--duo-butter)}
