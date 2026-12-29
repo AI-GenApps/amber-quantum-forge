@@ -22,6 +22,8 @@ dependencies:
   google_sign_in: ^6.2.1
   ludo_rules:
     path: ../packages/ludo_rules
+  mobile_scanner: ^7.5.1
+  qr_flutter: ^4.1.0
   path_provider: ^2.1.5
   purchases_flutter: ^8.2.1
   share_plus: ^10.1.4

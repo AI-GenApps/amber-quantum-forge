@@ -89,7 +89,12 @@ Merged release manifest and resolved dependencies checked on 2026-10-16:
   [`ludo-store-listing.md`](ludo-store-listing.md). `AD_ID` and the
   `ACCESS_ADSERVICES_*` permissions are present (Google Mobile Ads), so the
   advertising ID declaration is **Yes, used for Advertising**. Nothing in the
-  manifest requests location, contacts, camera, microphone or storage.
+  October manifest requests location, contacts, camera, microphone or storage.
+- Friends Table adds optional camera access for Scan QR. Frames stay on the
+  device and are never saved. Only the invite code enters the normal join
+  request. [ML Kit](https://developers.google.com/ml-kit/android-data-disclosure)
+  reports device, app, usage and performance data on Android. Include these
+  diagnostics in the release review separately from on-device camera frames.
 - Firebase components in the manifest: Auth, Firestore, Crashlytics,
   Installations and Sessions (`com.google.firebase.sessions`, pulled in by
   Crashlytics). They all act as service providers for this app.

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../net/friends_table.dart';
 import '../widgets/ludo_avatar.dart';
 import 'friends_table_widgets.dart';
+import 'friends_table_scanner.dart';
 
 List<Widget> tableChoices(
   BuildContext context,
@@ -61,6 +62,16 @@ List<Widget> tableChoices(
       onSubmitted: (_) => join(),
     ),
     tableButton('Join', join, primary: fromLink),
+    tableButton('Scan QR', () async {
+      FocusScope.of(context).unfocus();
+      final scanned = await Navigator.push<String>(
+        context,
+        MaterialPageRoute(builder: (_) => const TableScanner()),
+      );
+      if (!context.mounted || scanned == null) return;
+      code.text = scanned;
+      join();
+    }, icon: Icons.qr_code_scanner_rounded),
   ]),
 ];
 

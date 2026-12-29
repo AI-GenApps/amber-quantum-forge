@@ -33,6 +33,7 @@ class _FriendsTableScreenState extends State<FriendsTableScreen>
   String? error;
   bool busy = false;
   Timer? timer;
+  final invite = TableInvite();
   bool current = true, foreground = true, queued = false, confirming = false;
   bool get visible => current && foreground && !confirming;
   @override
@@ -46,6 +47,9 @@ class _FriendsTableScreenState extends State<FriendsTableScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     final before = visible;
+    if (foreground && state != AppLifecycleState.resumed) {
+      setState(invite.invalidate);
+    }
     foreground = state == AppLifecycleState.resumed;
     syncVisibility(before);
   }
@@ -83,6 +87,7 @@ class _FriendsTableScreenState extends State<FriendsTableScreen>
 
   @override
   void dispose() {
+    invite.dispose();
     timer?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     code.dispose();
@@ -92,11 +97,13 @@ class _FriendsTableScreenState extends State<FriendsTableScreen>
   Future<void> run(String action, {String? key, String? id}) async {
     if (busy || !mounted) return;
     timer?.cancel();
+    final generation = invite.generation;
     final previous = table;
     final poll = action == 'read' && previous != null;
     busy = true;
     if (!poll) setState(() => error = null);
     try {
+      final elapsed = Stopwatch()..start();
       final result = await widget.call({
         ...?previous?.command(action),
         'action': action,
@@ -118,6 +125,11 @@ class _FriendsTableScreenState extends State<FriendsTableScreen>
         return;
       }
       table = result.first;
+      if (foreground && generation == invite.generation) {
+        invite.update(table!, elapsed.elapsed, () => setState(() {}));
+      } else {
+        queued = true;
+      }
       error = null;
       if (canPop &&
           foreground &&
@@ -187,33 +199,23 @@ class _FriendsTableScreenState extends State<FriendsTableScreen>
   }
 
   List<Widget> gather(FriendsTable t) {
-    if (t.pending) {
-      return [
-        tableCard([
-          tableTitle('Request sent'),
-          const Text(
-            'If the host doesn’t reply, your request expires 24 hours after the code was made.',
-          ),
-          tableButton('Cancel request', () => run('cancel', key: t.key)),
-        ]),
-      ];
-    }
+    if (t.pending) return [pendingRequest(() => run('cancel', key: t.key))];
     final me = t.members.firstWhere((m) => m.me);
     final count = t.members.where((m) => m.ready).length;
-    final invite = t.code;
     return [
       const Center(child: Text(noXp)),
       if (t.matchId == null) ...[
         if (t.requests.isNotEmpty) approvalCard(t, run),
-        if (invite != null)
-          inviteCard(
-            context,
-            invite,
-            widget.share,
-            () => setState(() => error = 'Can’t share. Copy the code instead.'),
-          )
-        else if (t.owner)
-          tableButton('New invite', () => run('refresh')),
+        ...invite.controls(
+          context,
+          owner: t.owner,
+          failed: error != null && !busy,
+          retry: refresh,
+          refresh: () => run('refresh'),
+          share: widget.share,
+          onError: () =>
+              setState(() => error = 'Can’t share. Copy the code instead.'),
+        ),
       ],
       tableSeats(
         t,

@@ -168,10 +168,14 @@ Crashlytics included (evidence:
 
 `VIBRATE` is **not** in the merged manifest (an earlier draft of this file
 expected it): haptics go through Flutter's `HapticFeedback`, which needs no
-manifest permission. No location, camera, microphone, contacts or storage
+manifest permission. No location, microphone, contacts or storage
 permission is requested. Re-run this check on the final production build in
 task 29, because the production applicationId and any ads/consent SDK bump
 can change the list.
+
+Friends Table adds optional `CAMERA` access after this manifest snapshot.
+Only tapping Scan QR asks for access. Manual code entry works without a camera.
+The bundled scanner reads frames locally without saving or uploading them.
 
 ## App review and support notes
 

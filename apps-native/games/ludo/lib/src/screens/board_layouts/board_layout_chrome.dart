@@ -73,27 +73,29 @@ class LudoSeatPodData {
 
   /// An unused seat (2-player match): a dashed "Empty seat" placeholder
   /// whose yard is dimmed on the board.
-  const LudoSeatPodData.empty({required this.corner, required this.color})
-    : tableStatus = null,
-      name = 'Empty seat',
-      avatarId = '',
-      isActive = false,
-      isEmpty = true,
-      isLocal = false,
-      isBot = false,
-      deadline = null,
-      turnDuration = const Duration(seconds: 30),
-      now = null,
-      lastRoll = null,
-      rollSerial = 0,
-      tokensHome = 0,
-      hasCaptured = false,
-      isYou = false,
-      level = null,
-      clock = null,
-      reducedMotion = false,
-      popSerial = 0,
-      popKind = null;
+  const LudoSeatPodData.empty({
+    required this.corner,
+    required this.color,
+    this.tableStatus,
+  }) : name = 'Empty seat',
+       avatarId = '',
+       isActive = false,
+       isEmpty = true,
+       isLocal = false,
+       isBot = false,
+       deadline = null,
+       turnDuration = const Duration(seconds: 30),
+       now = null,
+       lastRoll = null,
+       rollSerial = 0,
+       tokensHome = 0,
+       hasCaptured = false,
+       isYou = false,
+       level = null,
+       clock = null,
+       reducedMotion = false,
+       popSerial = 0,
+       popKind = null;
 
   /// The screen corner this seat's yard sits in (after board rotation).
   final LudoScreenCorner corner;

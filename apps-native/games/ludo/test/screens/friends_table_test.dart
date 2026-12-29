@@ -12,6 +12,7 @@ FriendsTable fixture({
   'id': 'table',
   'owner': owner,
   'code': 'BK7M4WT9',
+  'inviteMs': 86400000,
   'games': 6,
   'round': 7,
   'revision': 12,

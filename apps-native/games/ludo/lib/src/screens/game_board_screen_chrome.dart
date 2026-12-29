@@ -220,10 +220,10 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
   String? _feedMessage() {
     if (_state.phase == LudoMatchPhase.finished) return null;
     final seat = _state.currentPlayerIndex;
-    if (_tablePaused) return 'Game paused';
     if (_isTable && MediaQuery.textScalerOf(context).scale(12) > 18) {
       return null;
     }
+    if (_tablePaused) return 'Game paused';
     if (_tableState?.controls?.bots.contains(seat) ?? false) {
       return 'Bot playing';
     }
@@ -312,7 +312,11 @@ extension _BoardChromeBuilder on _GameBoardScreenState {
     }
     for (final color in _emptySeatColors()) {
       final corner = view.screenCornerOf(color);
-      pods[corner] = LudoSeatPodData.empty(corner: corner, color: color);
+      pods[corner] = LudoSeatPodData.empty(
+        corner: corner,
+        color: color,
+        tableStatus: _isTable ? '${_state.players.length}-player game' : null,
+      );
     }
     return LudoBoardChromeData(
       tableDockHeight: inDock

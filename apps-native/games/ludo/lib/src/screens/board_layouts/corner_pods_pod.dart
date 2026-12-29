@@ -46,7 +46,14 @@ class SeatPod extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = ludoColorPalette[data.color]!;
     final active = data.isActive;
-    final pod = data.isEmpty ? _emptyBody() : _body(accent);
+    final pod = !data.isEmpty
+        ? _body(accent)
+        : data.tableStatus == null
+        ? _emptyBody()
+        : MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1,
+            child: _emptyBody(),
+          );
     final notch = Positioned(
       left: _notchOnLeft ? 9 : null,
       right: _notchOnLeft ? null : 9,
@@ -240,14 +247,16 @@ class SeatPod extends StatelessWidget {
               shape: BoxShape.circle,
               border: Border.all(color: const Color(0xFF46579F), width: 1.5),
             ),
-            child: const Text(
-              '+',
-              style: TextStyle(
-                color: Color(0xFF5B6BB0),
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            child: data.tableStatus != null
+                ? const Icon(Icons.add, size: 18, color: Color(0xFF95A2D8))
+                : const Text(
+                    '+',
+                    style: TextStyle(
+                      color: Color(0xFF5B6BB0),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
           ),
           const SizedBox(width: 8),
           Expanded(
@@ -267,7 +276,7 @@ class SeatPod extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '2-player game',
+                    data.tableStatus ?? '2-player game',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: LudoTextStyles.caption.copyWith(

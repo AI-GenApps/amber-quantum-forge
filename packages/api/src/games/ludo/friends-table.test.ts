@@ -156,8 +156,15 @@ it("denies, expires, reopens and requires approval again after departure", async
   await expect(
     call("host", "approve", { ...current, key: current.requests?.[0].key }),
   ).rejects.toThrow();
+  const expired = await call("host", "read");
+  expect(expired.inviteMs).toBeUndefined();
+  expect(expired.code).toBeUndefined();
   const refreshed = await call("host", "refresh", current);
   expect(refreshed.requests).toEqual([]);
+  expect(refreshed.inviteMs).toBeGreaterThan(86390000);
+  expect(refreshed.inviteMs).toBeLessThanOrEqual(86400000);
+  expect(refreshed.code).not.toBe(created.code);
+  await expect(call("host", "refresh", current)).rejects.toThrow();
   await expect(call("guest", "request", { code: created.code })).rejects.toThrow();
 });
 

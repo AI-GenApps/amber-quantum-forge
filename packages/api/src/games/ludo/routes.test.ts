@@ -1242,8 +1242,16 @@ it("hides Friends Table by default and rejects unapproved and staked requests", 
     expect((await call(create)).status).toBe(404);
     process.env.LUDO_FRIENDS_TABLE = "true";
     expect((await call({ ...create, coin_tier: "low" })).status).toBe(400);
-    const one = await (await call(create)).json();
-    expect(one).toEqual(await (await call(create)).json());
+    const one = (await (await call(create)).json()).tables[0];
+    const two = (await (await call(create)).json()).tables[0];
+    const { inviteMs: oneInviteMs, ...oneTable } = one;
+    const { inviteMs: twoInviteMs, ...twoTable } = two;
+    expect(twoTable).toEqual(oneTable);
+    expect(oneInviteMs).toBeTypeOf("number");
+    expect(twoInviteMs).toBeTypeOf("number");
+    expect(oneInviteMs).toBeGreaterThan(0);
+    expect(twoInviteMs).toBeGreaterThan(0);
+    expect(oneInviteMs).toBeGreaterThanOrEqual(twoInviteMs);
     expect(JSON.stringify(one)).not.toContain("seat-owner");
     expect((await call({ action: "request", code: "AAAAAAAA" })).status).toBe(404);
     for (let i = 0; i < 9; i++) expect((await call(create)).status).toBe(200);

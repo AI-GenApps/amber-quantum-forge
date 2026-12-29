@@ -50,6 +50,23 @@ void main() {
     ludoNetLogSinkForTest = null;
   });
 
+  test(
+    'routes cold and warm table invites without replaying the launch',
+    () async {
+      final received = <String>[];
+      LudoDeepLinkRouter.instance.register(received.add);
+      final live = StreamController<Uri>();
+      final initial = Uri.parse('w3dev-ludo://room/BK7M4WT9');
+      await wireLudoDeepLinks(
+        gateway: _FakeDeepLinkGateway(initial: initial, live: live.stream),
+      );
+      live.add(initial);
+      live.add(Uri.parse('w3dev-ludo://room/BK7M4WT8'));
+      await live.close();
+      expect(received, ['BK7M4WT9', 'BK7M4WT8']);
+    },
+  );
+
   test('the no-op gateway never routes any code', () async {
     final received = <String>[];
     LudoDeepLinkRouter.instance.register(received.add);

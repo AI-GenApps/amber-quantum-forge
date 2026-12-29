@@ -44,7 +44,8 @@ function approved(t: Table) {
 function view(t: Table, subject: string) {
   const me = t.members.find((m) => m.subject === subject);
   if (!me) return missing();
-  const valid = Date.parse(t.expiresAt) > Date.now();
+  const inviteMs = Date.parse(t.expiresAt) - Date.now();
+  const valid = inviteMs > 0;
   if (me.status === "pending") {
     if (!valid) return missing();
     return { id: t.id, pending: true, key: me.key, suffix: t.code.slice(-4) };
@@ -65,6 +66,7 @@ function view(t: Table, subject: string) {
     id: t.id,
     owner,
     code: valid ? t.code : undefined,
+    inviteMs: valid ? inviteMs : undefined,
     revision: t.revision,
     round: t.round,
     matchId: t.matchId,

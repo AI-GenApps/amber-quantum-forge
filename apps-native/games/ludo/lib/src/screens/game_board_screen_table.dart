@@ -16,6 +16,7 @@ extension _TableBoard on _GameBoardScreenState {
       VoidCallback onTap, {
       bool danger = false,
       bool outline = false,
+      int? seatKey,
     }) {
       final child = Text(label, textAlign: TextAlign.center);
       final font = TextStyle(
@@ -46,6 +47,7 @@ extension _TableBoard on _GameBoardScreenState {
             : LudoThemeTokens.textOutline,
       );
       return Semantics(
+        key: ValueKey((danger, outline, label, seatKey)),
         button: true,
         label: label,
         enabled: !busy,
@@ -139,6 +141,7 @@ extension _TableBoard on _GameBoardScreenState {
                           : 'Bot for ${name(seat)}',
                       () => _tableAction('bot', seat),
                       outline: expired,
+                      seatKey: seat,
                     ),
                   );
                 }

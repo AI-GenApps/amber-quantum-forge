@@ -18,6 +18,7 @@ class FriendsTable {
       suffix = readOptionalText(data, 'suffix', 4),
       pending = data['pending'] == true,
       code = readOptionalText(data, 'code', 8),
+      inviteMs = readOptionalInteger(data, 'inviteMs'),
       matchId = readOptionalText(data, 'matchId', 128),
       round = readOptionalInteger(data, 'round') ?? 0,
       revision = readOptionalInteger(data, 'revision') ?? 0,
@@ -52,6 +53,7 @@ class FriendsTable {
   final String id;
   final bool owner, pending;
   final String? key, suffix, code, matchId;
+  final int? inviteMs;
   final int round, revision, games;
   final List<FriendSeat> members;
   final List<FriendRequest> requests;

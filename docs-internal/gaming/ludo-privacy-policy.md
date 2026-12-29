@@ -51,7 +51,13 @@ Ludo Vortex (package name `app.w3dev.ludo`) is a Ludo board game for Android. It
 
 **Standard server data.** Like any web service, our hosting provider keeps ordinary request logs (such as IP address, time and route) to run and protect the service. We do not use them to identify you.
 
-We do not collect your precise location, contacts, photos, files, microphone, camera or messages.
+We do not collect your precise location, contacts, photos, files, microphone recordings, camera images or messages.
+
+If you tap Scan QR in Friends Table, we ask to use your camera. The scanner
+reads the invite on your phone without saving or sending images. We send the
+code to request a seat, just as when you type it. You can always type it instead.
+On Android, Google ML Kit receives technical information about the app,
+device and scanner performance for diagnostics and usage analytics.
 
 ## Coins and diamonds
 

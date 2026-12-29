@@ -470,15 +470,22 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
-  for (final width in [320, 390]) {
+  for (final width in [320, 390, 640]) {
     testWidgets(
       'paused table blocks auto-moves and offers choices at zero, $width',
       (tester) async {
         await tester.binding.setSurfaceSize(
-          Size(width.toDouble(), width == 320 ? 568 : 844),
+          Size(
+            width.toDouble(),
+            width == 640
+                ? 320
+                : width == 320
+                ? 568
+                : 844,
+          ),
         );
         addTearDown(() => tester.binding.setSurfaceSize(null));
-        tester.platformDispatcher.textScaleFactorTestValue = width == 320
+        tester.platformDispatcher.textScaleFactorTestValue = width != 390
             ? 2
             : 1;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
@@ -505,15 +512,34 @@ void main() {
           now: () => now,
         );
         expect(find.text('Bring in a bot'), findsOneWidget);
+        const gold = Color(0xffffc93c);
+        Material surface(String label) => tester.widget<Material>(
+          find
+              .ancestor(of: find.text(label), matching: find.byType(Material))
+              .first,
+        );
+        expect(surface('Bring in a bot').color, gold);
         expect(find.text('Wait 5 more minutes'), findsNothing);
         now = now.add(const Duration(seconds: 3));
         await tester.pump(const Duration(seconds: 3));
         await tester.pump();
         expect(find.text('Wait 5 more minutes'), findsOneWidget);
         expect(find.text('End game'), findsOneWidget);
+        expect(
+          (surface('Bring in a bot').shape! as OutlinedBorder).side.color,
+          gold,
+        );
+        expect(
+          (surface('End game').shape! as OutlinedBorder).side.color,
+          const Color(0xffff9494),
+        );
         expect(h.transport.commandCount, 0);
         h.transport.handler = (_) async => _apiError('ludo_wrong_phase', 409);
+        await tester.ensureVisible(find.text('End game'));
+        await tester.pump();
+        expect(find.text('End game').hitTestable(), findsOneWidget);
         await tester.ensureVisible(find.text('Bring in a bot'));
+        await tester.pump();
         await tester.tap(find.text('Bring in a bot'));
         await _pump(tester);
         expect(h.transport.requests.last.body, {
