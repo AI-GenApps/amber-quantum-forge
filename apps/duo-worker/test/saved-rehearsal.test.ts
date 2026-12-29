@@ -131,15 +131,17 @@ test("Wrangler creation-off rollback, alarm, reconnect, confirmation, upgrade an
     const offer = {
       game: support.game,
       adapter: support.adapter,
-      versions: ["party-3", "party-2"],
+      versions: ["party-4", "party-2"],
     };
+    const old = await request({ ...offer, versions: ["party-3", "party-2"] });
+    expect(await old.json()).toMatchObject({ version: "party-2" });
     const result = await request(offer);
     expect(result.status).toBe(200);
     const { version, ...rest } = (await result.json()) as { version: string };
-    expect(version).toBe(enabled ? "party-3" : "party-2");
+    expect(version).toBe(enabled ? "party-4" : "party-2");
     expect(credentials.parse(rest).invite).toBeDefined();
     expect(credentials.parse(await (await request(support)).json()).invite).toBeDefined();
-    expect((await request({ ...offer, versions: ["party-3"] })).status).toBe(enabled ? 200 : 400);
+    expect((await request({ ...offer, versions: ["party-4"] })).status).toBe(enabled ? 200 : 400);
   }
   const key = random();
   let ws: WebSocket | undefined;
@@ -152,7 +154,7 @@ test("Wrangler creation-off rollback, alarm, reconnect, confirmation, upgrade an
     await creation(false);
     expect((await post("/parties", JSON.stringify(savedSupport))).status).toBe(400);
     expect(await alarm("/wake")).toMatchObject({ score: [0, 0] });
-    const socket = new WebSocket(`${origin.replace("http", "ws")}/signal?version=party-3`);
+    const socket = new WebSocket(`${origin.replace("http", "ws")}/signal?version=party-4`);
     ws = socket;
     await new Promise<void>((resolve, reject) => {
       socket.onopen = () =>

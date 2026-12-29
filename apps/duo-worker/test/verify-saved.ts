@@ -27,7 +27,7 @@ export async function verifySaved(origin: string) {
       })
     ).json(),
   );
-  const base = `${origin.replace("http", "ws")}${root}/${session.room}/signal?version=party-3`;
+  const base = `${origin.replace("http", "ws")}${root}/${session.room}/signal?version=party-4`;
   const summary = (key: string) =>
     fetch(`${origin}${root}/${session.room}/summary`, {
       method: "POST",
@@ -92,11 +92,11 @@ export async function verifySaved(origin: string) {
     await until(() => collision.ws.readyState === 3);
     expect(host.roster.pending).toEqual([]);
     const key = random(),
-      guest = connect(key, session.invite);
+      firstGuest = connect(key, session.invite);
     await until(() => host.roster.pending.length === 1);
     expect(host.roster.pending[0]?.profile).toEqual({ name: "Player", avatar: "★", color: "gold" });
     host.send({ type: "approve", id: host.roster.pending[0]?.id });
-    await until(() => !!guest.lobby && host.roster.members.length === 2);
+    await until(() => !!firstGuest.lobby && host.roster.members.length === 2);
     host.send({ type: "lock" });
     await until(() => host.roster.inviteUntil === 0);
     expect((await summary(session.invite)).status).toBe(403);
@@ -105,13 +105,20 @@ export async function verifySaved(origin: string) {
     const rotated = host.events.find((e) => e.type === "invite");
     if (!rotated) throw Error("Missing rotation");
     const recycled = connect(session.invite, rotated.invite);
-    const duplicate = connect(key, rotated.invite);
+    const guest = connect(key, rotated.invite);
     const invalid = connect(session.invite);
-    await until(() => [recycled, duplicate, invalid].every((p) => p.ws.readyState === 3));
+    await until(() => [recycled, firstGuest, invalid].every((p) => p.ws.readyState === 3));
     expect(host.roster.pending).toEqual([]);
+    await until(() => !!guest.lobby);
+    expect(guest.roster.you).toBe(firstGuest.roster.you);
     expect(guest.ws.readyState).toBe(1);
     expect((await summary(session.invite)).status).toBe(403);
-    guest.send({ type: "deleteRoom", revision: guest.roster.revision, requestId: random() });
+    guest.send({
+      type: "deleteRoom",
+      revision: guest.roster.revision,
+      requestId: random(),
+      permit: random(),
+    });
     guest.send({ type: "resync" });
     const game = "tic-tac-toe";
     host.command("select", { game });
@@ -159,7 +166,16 @@ export async function verifySaved(origin: string) {
     const back = connect(key);
     await until(() => !!back.roster?.table);
     expect(back.roster.table).toEqual(before);
-    host.send({ type: "leaveRoom", revision: host.roster.revision, requestId: random() });
+    async function exit(w: typeof host, type: "leaveRoom" | "deleteRoom") {
+      const requestId = random(),
+        { revision, successorId } = w.roster;
+      w.send({ type: "prepareExit", action: type, revision, successorId, requestId });
+      await until(() => w.events.some((e) => e.type === "exitPermit" && e.requestId === requestId));
+      const event = w.events.find((e) => e.type === "exitPermit" && e.requestId === requestId);
+      if (event?.type !== "exitPermit") throw Error("missing permit");
+      w.send({ type, revision, requestId, permit: event.permit });
+    }
+    await exit(host, "leaveRoom");
     await until(
       () => back.roster.ownerId === back.roster.you && host.events.some((e) => e.type === "left"),
     );
@@ -173,7 +189,7 @@ export async function verifySaved(origin: string) {
       origin,
       until(() => closed === 4008),
     );
-    back.send({ type: "deleteRoom", revision: back.roster.revision, requestId: random() });
+    await exit(back, "deleteRoom");
     await until(() => back.events.some((e) => e.type === "deleted") && back.ws.readyState === 3);
     expect((await summary(key)).status).toBe(410);
     const deleted = connect(key);

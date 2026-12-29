@@ -16,6 +16,8 @@ export async function summary(req: Request, storage: DurableObjectStorage, db: R
   const now = Date.now();
   if (s.expires <= now) return fail("expired", 410);
   const m = s.members.find((t) => t.hash === hash);
+  if (!m && s.pending.some((p) => p.hash === hash && p.until > now))
+    return new Response(null, { status: 202 });
   if (!m)
     return s.inviteUntil > now && s.invite === hash ? json(savedSupport) : fail("forbidden", 403);
   const table = s.active ? s.table : null;

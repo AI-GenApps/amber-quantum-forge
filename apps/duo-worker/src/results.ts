@@ -8,20 +8,10 @@ import type {
 } from "@repo/duo-protocol/saved-party";
 import { gameScores, pairKey as pair } from "./game-scores";
 import { reset } from "./party-state";
+import { type Row, score } from "./result-score";
 import { currentSchema, schema } from "./saved-sql";
-import { type Active, day, played, type Saved } from "./saved-state";
+import { type Active, day, type Saved } from "./saved-state";
 
-type Row = {
-  ordinal: number;
-  match_id: string;
-  game: Choice;
-  finished_at: number;
-  players: string;
-  winner: string | null;
-  source: Result["source"];
-  votes: string | null;
-  until: number | null;
-};
 type History = Extract<SavedCommand, { type: "history" }>;
 
 const ids = (s: Saved) => s.members.map((m) => m.id);
@@ -62,18 +52,35 @@ export class Results {
   supported(s: Saved) {
     return currentSchema(this.sql, s);
   }
-  cleanup(now: number) {
-    const expired = this.sql
-      .exec<Row>("UPDATE results SET until=NULL,votes=NULL WHERE until<=? RETURNING *", now)
+  private pending() {
+    return this.sql
+      .exec<Row>("SELECT * FROM results WHERE until IS NOT NULL ORDER BY until,ordinal")
       .toArray();
-    return expired.map(receipt);
+  }
+  private settle(s: Saved, r: Row) {
+    const votes = Object.values(
+      JSON.parse(r.votes ?? "{}") as Record<string, string | null | false>,
+    ).filter((v) => v !== false);
+    const winner = votes[0];
+    if (winner === undefined || !votes.every((v) => v === winner))
+      throw Error("Invalid pending votes");
+    const row = this.sql
+      .exec<Row>(
+        "UPDATE results SET source='confirmed',winner=?,until=NULL,votes=NULL WHERE ordinal=? AND until IS NOT NULL RETURNING *",
+        winner,
+        r.ordinal,
+      )
+      .one();
+    score(this.sql, s, row, Math.max(s.lastPlayedAt ?? 0, row.finished_at));
+    return receipt(row);
+  }
+  cleanup(s: Saved, now: number) {
+    return this.pending()
+      .filter((r) => r.until! <= now)
+      .map((r) => this.settle(s, r));
   }
   next() {
-    return (
-      this.sql
-        .exec<{ at: number | null }>("SELECT MIN(until) at FROM results WHERE until IS NOT NULL")
-        .one().at ?? 0
-    );
+    return this.pending()[0]?.until ?? 0;
   }
   full() {
     return (
@@ -158,47 +165,6 @@ export class Results {
       ).results,
     };
   }
-  private score(s: Saved, r: Row, now: number) {
-    const players = result(r).playerIds;
-    for (const scope of ["room", pair(players)]) {
-      if (!scope) continue;
-      for (const game of ["*", r.game])
-        for (const id of players) {
-          const won = Number(r.winner === id);
-          const draw = Number(!r.winner);
-          const late = !won && r.ordinal < s.nextOrdinal - 1;
-          const streak = late
-            ? this.sql
-                .exec<{ n: number }>(
-                  `SELECT COUNT(*) n FROM results WHERE ordinal>? AND winner=? AND (?='room' OR pair_key=?) AND (?='*' OR game=?)`,
-                  r.ordinal,
-                  id,
-                  scope,
-                  scope,
-                  game,
-                  game,
-                )
-                .one().n
-            : won;
-          this.sql.exec(
-            `INSERT INTO totals VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(scope,id,game) DO UPDATE SET
-wins=wins+excluded.wins,losses=losses+excluded.losses,draws=draws+excluded.draws,
-streak=CASE WHEN last_break>=? THEN streak WHEN excluded.wins=1 THEN streak+1 ELSE excluded.streak END,
-last_break=MAX(last_break,excluded.last_break)`,
-            scope,
-            id,
-            game,
-            won,
-            1 - draw - won,
-            draw,
-            streak,
-            won ? 0 : r.ordinal,
-            r.ordinal,
-          );
-        }
-    }
-    played(s, now);
-  }
   private insert(s: Saved, a: Active, now: number, winner: string | null, votes: string | null) {
     const row = this.sql
       .exec<Row>(
@@ -220,7 +186,7 @@ last_break=MAX(last_break,excluded.last_break)`,
       s.afterMatchId = a.matchId;
       s.active = null;
       reset(s, "result");
-      if (!votes) this.score(s, row, now);
+      if (!votes) score(this.sql, s, row, now);
     }
     return row;
   }
@@ -232,32 +198,47 @@ last_break=MAX(last_break,excluded.last_break)`,
     if (winner === undefined) throw Error("Invalid terminal seat");
     this.insert(s, a, now, winner, null);
   }
-  report(s: Saved, id: string, c: Extract<SavedCommand, { type: "finish" }>, now: number) {
+  obsolete(s: Saved, matchId: string) {
+    return (
+      s.active?.matchId !== matchId &&
+      s.quarantine?.active?.matchId !== matchId &&
+      !this.sql.exec("SELECT 1 FROM results WHERE match_id=?", matchId).toArray().length
+    );
+  }
+  report(
+    s: Saved,
+    id: string,
+    c: Extract<SavedCommand, { type: "finish" | "noReport" }>,
+    now: number,
+    arrival = now,
+  ) {
     const r = this.sql.exec<Row>("SELECT * FROM results WHERE match_id=?", c.matchId).toArray()[0];
     const a = s.active;
     if (!r && (!a?.started || s.table || a.matchId !== c.matchId)) return;
     const players = r ? result(r).playerIds : a?.playerIds;
     if (
-      c.game !== (r?.game ?? a?.game) ||
       !players?.includes(id) ||
-      (c.winnerId !== null && !players.includes(c.winnerId))
+      (c.type === "finish" &&
+        (c.game !== (r?.game ?? a?.game) || (c.winnerId !== null && !players.includes(c.winnerId))))
     )
       return;
     if (!r) {
-      if (!a) return;
+      if (!a || c.type === "noReport") return;
       const first = this.insert(s, a, now, null, JSON.stringify({ [id]: c.winnerId }));
       if (first) return receipt(first);
       return;
     }
-    if (!r.votes || !r.until || r.until <= now) return receipt({ ...r, until: null });
-    const votes: Record<string, string | null> = JSON.parse(r.votes);
-    if (id in votes) return receipt(r);
-    votes[id] = c.winnerId;
-    const all = Object.values(votes);
+    if (!r.votes || !r.until) return c.type === "finish" ? receipt(r) : undefined;
+    if (r.until <= arrival) return this.settle(s, r);
+    const votes: Record<string, string | null | false> = JSON.parse(r.votes);
+    if (id in votes && (votes[id] !== false || c.type === "noReport"))
+      return c.type === "finish" ? receipt(r) : undefined;
+    votes[id] = c.type === "finish" ? c.winnerId : false;
+    const all = Object.values(votes).filter((v) => v !== false);
     const source =
       new Set(all).size > 1
         ? "disputed"
-        : all.length === players.length
+        : Object.keys(votes).length === players.length
           ? "confirmed"
           : "unconfirmed";
     const pending = source === "unconfirmed";
@@ -265,13 +246,13 @@ last_break=MAX(last_break,excluded.last_break)`,
       .exec<Row>(
         "UPDATE results SET source=?, winner=?,votes=?,until=? WHERE ordinal=? RETURNING *",
         source,
-        source === "confirmed" ? c.winnerId : null,
+        source === "confirmed" ? (all[0] ?? null) : null,
         pending ? JSON.stringify(votes) : null,
         pending ? r.until : null,
         r.ordinal,
       )
       .one();
-    if (source === "confirmed") this.score(s, updated, now);
-    return receipt(updated);
+    if (source === "confirmed") score(this.sql, s, updated, now);
+    return pending && c.type === "noReport" ? undefined : receipt(updated);
   }
 }

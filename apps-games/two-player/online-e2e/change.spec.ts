@@ -14,7 +14,7 @@ for (const slug of ["chess", "animal-quiz", "snakes-ladders"])
         await expect(p.locator("[data-live=true]")).toBeVisible({ timeout: 15000 });
     }
     await start(slug);
-    const modern = test.info().project.name === "party-3";
+    const modern = test.info().project.name === "party-4";
     const capture = async (p: typeof host, name: string) => {
       if (process.env.CHANGE_CAPTURES && modern && slug === "chess")
         await p.screenshot({ path: process.env.CHANGE_CAPTURES + "/" + name + ".png" });

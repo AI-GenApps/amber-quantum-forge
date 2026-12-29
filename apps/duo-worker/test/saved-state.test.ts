@@ -177,7 +177,8 @@ test("game-specific private state and start deadlines must match the current cod
 test("invitation and member hashes are never interchangeable", () => {
   const { s, a } = fixture();
   expect(authenticate(s, "new", a.profile, s.invite, s.invite, now)).toBe(4003);
-  expect(authenticate(s, "new", a.profile, a.hash, s.invite, now)).toBe(4003);
+  expect(authenticate(s, "new", a.profile, a.hash, a.hash, now)).toBe(4003);
+  expect(authenticate(s, "new", a.profile, a.hash, s.invite, now)).toBe(a);
   a.hash = s.invite;
   expect(supported(s)).toBeFalse();
 });
@@ -198,4 +199,32 @@ test("the roster names the same successor that receives ownership", () => {
   depart(s, a.id);
   expect(s.ownerId).toBe(b.id);
   expect(projection(s, b.id).successorId).toBeNull();
+});
+test("approval survives a lost first roster and invitation invalidation", () => {
+  const { s, a, b } = fixture();
+  s.selected = null;
+  const request = authenticate(s, "new", a.profile, "guest", s.invite, now);
+  if (typeof request === "number") throw Error("Request rejected");
+  const invite = s.invite;
+  expect(manage(s, { type: "approve", id: request.id }, "", now)).toBeTrue();
+  const guest = s.members.find((m) => m.id === request.id)!;
+  disconnect(s, guest, now);
+  depart(s, b.id);
+  expect(projection(s, a.id).successorId).toBeNull();
+  expect(authenticate(s, "again", a.profile, "guest", invite, now)).toBe(guest);
+  depart(s, a.id);
+  expect(s.ownerId).toBe(guest.id);
+  expect(authenticate(s, "wrong", a.profile, "wrong", invite, now)).toBe(4003);
+  expect(authenticate(s, "removed", a.profile, b.hash, invite, now)).toBe(4003);
+});
+test("an established member succeeds ahead of an earlier unacknowledged approval", () => {
+  const { s, a, b } = fixture();
+  s.selected = null;
+  const request = authenticate(s, "new", a.profile, "guest", s.invite, now);
+  if (typeof request === "number") throw Error("Request rejected");
+  expect(manage(s, { type: "approve", id: request.id }, "", now)).toBeTrue();
+  b.joinedAt = now + 1;
+  expect(projection(s, a.id).successorId).toBe(b.id);
+  depart(s, a.id);
+  expect(s.ownerId).toBe(b.id);
 });

@@ -87,7 +87,7 @@ export function Party(props: Routes["party"]) {
     };
   }, [s]);
   const r = s.roster;
-  useAddress(!!r, hasMatch(s) ? r?.selected : null);
+  useAddress(!!r || (!!s.savedRoom && !!s.code), hasMatch(s) ? r?.selected : null);
   useEffect(() => {
     if (!r?.selected || r.selected === "poker" || r.selected === manifest.game) return;
     void games

@@ -37,22 +37,22 @@ test("only frozen participants agree, even after rematch, and the original ordin
   expect(s.nextOrdinal).toBe(3);
   expect(s.lastPlayedAt).toBe(now + 3);
 });
-test("disagreement, missing confirmations and aborted games never award points", () => {
+test("uncontested reports score once at expiry while disputed and aborted games never score", () => {
   const { s, a, b, db, begin, cmd } = fixture();
   const conflict = begin();
   db.report(s, a.id, finish(conflict, a.id), now);
   expect(db.report(s, b.id, finish(conflict, b.id), now)?.status).toBe("disputed");
   const missing = begin();
   db.report(s, a.id, finish(missing, a.id), now);
-  expect(db.cleanup(now + day - 1)).toEqual([]);
-  expect(db.cleanup(now + day)[0]?.status).toBe("unconfirmed");
-  expect(db.cleanup(now + day)).toEqual([]);
-  expect(db.report(s, b.id, finish(missing, a.id), now + day)?.status).toBe("unconfirmed");
+  expect(db.cleanup(s, now + day - 1)).toEqual([]);
+  expect(db.cleanup(s, now + day)[0]?.status).toBe("saved");
+  expect(db.cleanup(s, now + day)).toEqual([]);
+  expect(db.report(s, b.id, finish(missing, a.id), now + day)?.status).toBe("saved");
   const aborted = begin();
   cmd(0, "abort");
   expect(db.report(s, a.id, finish(aborted, null), now)).toBeUndefined();
-  expect(db.standings(s).headToHead?.wins).toEqual([0, 0]);
-  expect(db.history(s, history).results.map((r) => r.source)).toEqual(["unconfirmed", "disputed"]);
+  expect(db.standings(s).headToHead?.wins).toEqual([1, 0]);
+  expect(db.history(s, history).results.map((r) => r.source)).toEqual(["confirmed", "disputed"]);
 });
 test("rollback between finalization and totals preserves retry", () => {
   const { s, db, a, b, sql, begin } = fixture();
@@ -99,7 +99,7 @@ test("bounded pending queue releases capacity without losing history", () => {
   expect(cmd(1, "pairReady")).toBe("capacity");
   expect(s.active).toBeNull();
   expect(db.outstanding(b.id)).toHaveLength(16);
-  expect(db.cleanup(now + day)).toHaveLength(16);
+  expect(db.cleanup(s, now + day)).toHaveLength(16);
   expect(db.full()).toBeFalse();
   expect(db.history(s, history).results).toHaveLength(16);
 });
@@ -137,20 +137,15 @@ test("scored recents survive pending and expired reports with durable match iden
     matchId: missing.at(-1),
     status: "pending",
   });
-  db.cleanup(now + day);
-  expect(db.standings(s).recent).toEqual(scored);
-  expect(db.outstanding(b.id)).toContainEqual({
-    type: "receipt",
-    ordinal: 11,
-    status: "unconfirmed",
-    matchId: missing.at(-1) ?? "",
-  });
-  expect(db.history(s, history).results[0]?.status).toBe("unconfirmed");
+  db.cleanup(s, now + day);
+  expect(db.standings(s).recent.map((r) => r.matchId)).toEqual(missing.slice(-5).reverse());
+  expect(db.outstanding(b.id)).toEqual([]);
+  expect(db.history(s, history).results[0]?.status).toBe("saved");
   expect(
     sql
       .query("SELECT wins FROM totals WHERE game='tic-tac-toe' AND scope='room' AND id=?")
       .get(a.id),
-  ).toEqual({ wins: 5 });
+  ).toEqual({ wins: 11 });
 });
 test("paused Snakes can resume by host and preserve result identity", () => {
   const { s, a, b, cmd, db, begin } = fixture("snakes-ladders");

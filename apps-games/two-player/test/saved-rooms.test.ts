@@ -51,7 +51,11 @@ for (const status of [400, 429, 503])
     vi.stubGlobal("fetch", fetch);
     await expect(provision(true)).rejects.toThrow();
     expect(fetch).toHaveBeenCalledOnce();
-    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual(partyOffer);
+    expect(fetch.mock.calls[0]![0]).toContain("?offer=party-4");
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({
+      ...partyOffer,
+      versions: ["party-2"],
+    });
   });
 for (const status of [200, 404, 409, 410, 429])
   it("detects invitation response " + status, async () => {

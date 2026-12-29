@@ -1,6 +1,8 @@
 import { isTable } from "@repo/duo-protocol/games";
 import type { Roster, SavedRoster } from "@repo/duo-protocol/party";
 import { Network } from "./network";
+import { seats } from "./remembered";
+import { invalidate, lookup } from "./roomList";
 import { openRoom } from "./socket";
 export abstract class RoomSocket extends Network {
   protected stopped = false;
@@ -31,6 +33,9 @@ export abstract class RoomSocket extends Network {
           msg.type === "roomTools" ||
           msg.type === "readLimited" ||
           msg.type === "gameScores" ||
+          msg.type === "exitRejected" ||
+          msg.type === "exitPermit" ||
+          msg.type === "retryFinish" ||
           msg.type === "standings" ||
           msg.type === "historyPage" ||
           msg.type === "receipt" ||
@@ -66,10 +71,16 @@ export abstract class RoomSocket extends Network {
       },
       (ws, code) => {
         if (this.stopped || ws !== this.ws) return;
-        if (this.savedRoom?.exiting && (code === 4001 || code === 4003)) {
-          void this.savedRoom.verifyExit(this.secret).then(() => this.refresh());
+        if (this.savedRoom?.exiting && (code === 4001 || code === 4003 || this.savedRoom.staying)) {
+          void this.savedRoom.verifyExit(this.secret).then(() => {
+            if (this.savedRoom?.departed && !this.stopped)
+              this.fail("This room is no longer available.");
+            this.refresh();
+          });
           return;
         }
+        if (this.savedRoom && !this.roster && [4001, 4002, 4003].includes(code))
+          this.checkRequest();
         if (this.savedRoom && code === 4001)
           return this.fail("This room has expired or been deleted.");
         if (this.savedRoom && code === 4003)
@@ -87,11 +98,14 @@ export abstract class RoomSocket extends Network {
         if (delay === null) this.unavailable = true;
         else
           window.setTimeout(() => {
-            if (this.ws === ws) this.connect(this.roster ? undefined : invite);
+            if (this.ws === ws)
+              this.connect(this.roster || (this.savedRoom && this.code) ? undefined : invite);
           }, delay);
         this.refresh();
       },
       !!this.savedRoom,
+      this.savedRoom?.exits.resumePermit,
+      this.savedRoom?.remembered,
     );
   }
   get signalled() {
@@ -100,10 +114,11 @@ export abstract class RoomSocket extends Network {
   retry() {
     this.clear();
     this.ws?.close();
+    delete this.ws;
     this.recovery.reset();
     this.retrying = true;
     this.unavailable = typeof RTCPeerConnection === "undefined";
-    this.connect(this.roster ? undefined : this.invitation);
+    this.connect(this.roster || (this.savedRoom && this.code) ? undefined : this.invitation);
     this.refresh();
   }
   protected retryingResume = false;
@@ -134,6 +149,15 @@ export abstract class RoomSocket extends Network {
   }
   override get connected() {
     return this.available && (isTable(this.roster?.selected) || super.connected);
+  }
+  protected checkRequest() {
+    const key = seats(this.room).find((k) => k.secret === this.secret && k.joining !== undefined);
+    if (key) {
+      invalidate(key.room, key.member);
+      void lookup(key).then((entry) => {
+        if (entry.status === "offline") window.setTimeout(() => void lookup(key), 1500);
+      });
+    }
   }
   protected clear() {
     for (const l of this.links.values()) l.close();

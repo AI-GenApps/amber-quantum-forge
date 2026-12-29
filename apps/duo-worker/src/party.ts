@@ -24,7 +24,13 @@ export class Party extends DurableObject<Env> {
       if (partyKind(this.ctx.storage.kv) !== "empty") return fail("incompatible", 409);
       const offer = parse(createOffer, raw, 1024);
       if (offer) {
-        if (this.env.SAVED_ROOMS === true && offer.versions.includes(savedSupport.version))
+        if (
+          this.env.SAVED_ROOMS === true &&
+          (offer.versions.includes(savedSupport.version) ||
+            (offer.versions.length === 1 &&
+              offer.versions[0] === version &&
+              url.searchParams.get("offer") === savedSupport.version))
+        )
           return this.saved.create(req, savedSupport.version);
         if (offer.versions.includes(version)) return this.legacy.create(req, version);
         return fail("incompatible");

@@ -33,9 +33,10 @@ for (const game of ["chess", "tic-tac-toe", "snakes-ladders"] as const) {
     expect(db.standings(s).recent).toEqual([]);
   });
 }
-test("a previous saved client only receives its original roster and standings", () => {
+test("a previous saved client is disconnected before receiving any event", () => {
   const { s, a, b, begin, db } = fixture();
   begin();
+  const closed: number[] = [];
   const frames: string[][] = [[], []];
   const sockets = new Map(
     [a, b].map((m, i) => [
@@ -46,8 +47,9 @@ test("a previous saved client only receives its original roster and standings", 
         deserializeAttachment: () => ({
           connection: m.connection,
           until: 0,
-          ...(i ? { tools: true } : {}),
+          modern: !!i,
         }),
+        close: (code: number) => closed.push(code),
         send: (raw: string) => {
           const event = savedEvent.parse(JSON.parse(raw));
           frames[i]?.push(event.type);
@@ -57,10 +59,8 @@ test("a previous saved client only receives its original roster and standings", 
     ]),
   );
   publish(sockets, [], db, now, { s, publish: true, expired: [], deleted: false });
-  expect(frames).toEqual([
-    ["roster", "standings"],
-    ["roster", "standings", "roomTools"],
-  ]);
+  expect(closed).toEqual([4003]);
+  expect(frames).toEqual([[], ["roster", "standings", "roomTools"]]);
 });
 test("game totals exclude unconfirmed results and separate pairs from room players", () => {
   const { s, a, b, begin, db, cmd } = fixture();

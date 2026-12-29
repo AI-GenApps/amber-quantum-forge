@@ -70,7 +70,13 @@ for (const type of ["leaveRoom", "deleteRoom"]) {
         await expect(p.locator(".room-lobby")).toBeVisible();
         expect(await hasKey(p)).toBe(true);
         await confirmExit(p, label);
-      } else await button(p, "Retry").click();
+      } else {
+        const dialog = p.waitForEvent("dialog");
+        await button(p, "Retry").click();
+        const again = await dialog;
+        expect(again.message()).toContain("Delete this room");
+        await again.accept();
+      }
       await expect.poll(() => hasKey(p)).toBe(false);
       await guest.close();
     },

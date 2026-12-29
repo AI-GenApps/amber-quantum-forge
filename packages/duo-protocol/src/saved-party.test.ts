@@ -58,7 +58,7 @@ it("requires match identity, consistent status, and scored recent results", () =
 });
 it("negotiates creation separately from single-version requests", () => {
   expect(createOffer.parse(partyOffer)).toEqual(partyOffer);
-  for (const versions of [[], ["party-2", "party-2"], ["party-4"]])
+  for (const versions of [[], ["party-2", "party-2"], ["party-5"]])
     expect(createOffer.safeParse({ ...partyOffer, versions }).success).toBe(false);
   const id = "a".repeat(64);
   const credentials = { room: id, secret: id, invite: id };

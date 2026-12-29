@@ -39,7 +39,11 @@ for (const version of [support.version, savedSupport.version])
       modern: version === savedSupport.version,
     });
     expect(fetch).toHaveBeenCalledOnce();
-    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual(partyOffer);
+    expect(fetch.mock.calls[0]![0]).toContain("?offer=party-4");
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({
+      ...partyOffer,
+      versions: ["party-2"],
+    });
   });
 for (const status of [429, 503, 404])
   it("retains a member credential on summary " + status, async () => {

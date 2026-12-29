@@ -12,7 +12,7 @@ export default defineConfig({
   projects: [
     { name: "party-2", testIgnore: "**/saved*.spec.ts" },
     {
-      name: "party-3",
+      name: "party-4",
       testMatch: [
         "**/saved*.spec.ts",
         "**/party.spec.ts",

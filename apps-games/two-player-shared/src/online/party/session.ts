@@ -5,7 +5,7 @@ import { startParty } from "@web-games/two-player-core/games/67-snakes-ladders";
 import { observe } from "../metrics";
 import { inviteLink } from "../origin";
 import { rememberGuest } from "../room";
-import { ice, provision, saved, storageKey } from "./access";
+import { clearResume, ice, provision, storageKey } from "./access";
 import { decodeCheckpoint, encodeCheckpoint } from "./checkpoint";
 import { Group } from "./group";
 import { RoomSocket } from "./roomSocket";
@@ -74,7 +74,10 @@ export class Session extends RoomSocket {
     this.refresh();
     try {
       const data = await provision(this.host, invite, resume);
-      if (data.modern) this.savedRoom = new SavedRoom((value) => this.send(value));
+      if (data.modern) {
+        this.savedRoom = new SavedRoom((value) => this.send(value));
+        this.savedRoom.prepare(data.room, data.secret, this.host, data.invite);
+      }
       this.room = data.room;
       this.secret = data.secret;
       if (resume) {
@@ -130,6 +133,7 @@ export class Session extends RoomSocket {
         this.link = "";
       }
       this.savedRoom.admit(this.room, this.secret, current, this.retrying);
+      if (!last && !host) this.send({ type: "resync" });
     }
     if (last?.selected !== r.selected)
       this.browsing = !!this.savedRoom && !last && r.phase === "result";
@@ -145,7 +149,7 @@ export class Session extends RoomSocket {
     try {
       sessionStorage.setItem(storageKey, this.key);
       if (!last) rememberGuest(null);
-      sessionStorage.setItem(storageKey + ".version", this.savedRoom ? "party-3" : "party-2");
+      sessionStorage.setItem(storageKey + ".version", this.savedRoom ? "party-4" : "party-2");
     } catch {
       this.canResume = false;
     }
@@ -273,6 +277,7 @@ export class Session extends RoomSocket {
     this.metrics?.end();
     this.clear();
     this.ws?.close();
+    if (this.savedRoom && !this.roster) this.checkRequest();
   }
   back(leave: () => void) {
     if (this.group.pair?.status === "playing") this.group.pair.pause();
@@ -285,14 +290,10 @@ export class Session extends RoomSocket {
     this.close();
   }
   private forget() {
-    if (saved() === this.key) {
-      try {
-        sessionStorage.removeItem(storageKey);
-        sessionStorage.removeItem(storageKey + ".version");
-        sessionStorage.removeItem(storageKey + ".state");
-      } catch {
-        this.canResume = false;
-      }
+    try {
+      clearResume(this.room, this.secret);
+    } catch {
+      this.canResume = false;
     }
   }
 }

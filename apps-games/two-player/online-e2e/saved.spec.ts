@@ -291,6 +291,8 @@ test("leaving transfers the room menu to the remaining owner", async ({ page: ho
   const guest = await browser.newPage();
   await enter(host, guest, await create(host));
   await expect(guest.locator(".room-pair")).toBeVisible();
+  await guest.reload();
+  await expect(guest.locator(".room-pair")).toBeVisible();
   await exit(host, "Leave room");
   await expect(button(guest, "New code")).toBeVisible();
   await exit(guest, "Delete room");

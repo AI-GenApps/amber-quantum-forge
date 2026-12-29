@@ -4,12 +4,17 @@ export function SavedActions({ session: s, back }: { session: Session; back: () 
   const exit = async (deleting: boolean) => {
     if (!deleting) await s.savedRoom?.prepareLeave();
 
-    if (
-      !s.savedRoom ||
-      !confirm(deleting ? "Delete this room and its history for everyone?" : departure(s.savedRoom))
-    )
-      return;
-    s.savedRoom.exit(deleting ? "deleteRoom" : "leaveRoom", back);
+    const room = s.savedRoom;
+    if (!room) return;
+    room.exit(deleting ? "deleteRoom" : "leaveRoom", back, (closes) =>
+      confirm(
+        closes && !deleting
+          ? "Leave this room? Nobody else has finished joining with a saved key. Leaving will close the room for good and delete its history for everyone."
+          : deleting
+            ? "Delete this room and its history for everyone?"
+            : departure(room),
+      ),
+    );
     s.refresh();
   };
   return (
@@ -54,34 +59,46 @@ export function ExitStatus({ session: s }: { session: Session }) {
         {failed ? (
           <>
             <p role="alert">
-              {deleting ? "Couldn’t confirm deletion." : "Couldn’t confirm leaving the room."} Your
-              room key has not been removed.
+              {room.staying
+                ? "Couldn’t confirm you’re still in the room."
+                : deleting
+                  ? "Couldn’t confirm deletion."
+                  : "Couldn’t confirm leaving the room."}{" "}
+              Your room key has not been removed.
             </p>
             <button
               type="button"
               class="duo-button"
               onClick={() => {
                 room.retryExit();
-                if (!s.signalled) s.retry();
+                if (room.staying || !s.signalled) s.retry();
                 s.refresh();
               }}
             >
               Retry
             </button>
-            <button
-              type="button"
-              class="duo-button"
-              onClick={() => {
-                room.stay();
-                if (!s.signalled) s.retry();
-                s.refresh();
-              }}
-            >
-              Stay
-            </button>
+            {!room.staying && (
+              <button
+                type="button"
+                class="duo-button"
+                onClick={() => {
+                  room.stay();
+                  s.retry();
+                  s.refresh();
+                }}
+              >
+                Stay
+              </button>
+            )}
           </>
         ) : (
-          <p role="status">{deleting ? "Deleting room…" : "Leaving room…"}</p>
+          <p role="status">
+            {room.staying
+              ? "Checking room membership…"
+              : deleting
+                ? "Deleting room…"
+                : "Leaving room…"}
+          </p>
         )}
       </main>
     </section>

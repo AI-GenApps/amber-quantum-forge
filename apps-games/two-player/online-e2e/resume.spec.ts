@@ -114,9 +114,12 @@ test("a closed room is reported as expired even with its former key", async ({ p
   page.once("dialog", (d) => d.accept());
   await button(
     page,
-    storage["duo.party.resume.version"] === "party-3" ? "Delete room" : "Close room",
+    storage["duo.party.resume.version"] === "party-4" ? "Delete room" : "Close room",
   ).click();
   await expect(page.locator(".room-lobby")).toHaveCount(0);
+  await expect
+    .poll(() => page.evaluate(() => sessionStorage.getItem("duo.party.resume")))
+    .toBeNull();
   await page.evaluate((values) => {
     for (const [k, v] of Object.entries(values)) sessionStorage.setItem(k, v);
   }, storage);

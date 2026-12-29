@@ -136,20 +136,6 @@ export function queue() {
     return pending;
   };
 }
-export function finishBarrier() {
-  let previous = Promise.resolve(true);
-  return (permit?: Promise<boolean>) => {
-    if (permit)
-      previous = Promise.all([previous, permit]).then(
-        ([, ok]) => ok,
-        () => {
-          console.error("Saved finish budget failed");
-          return false;
-        },
-      );
-    return previous;
-  };
-}
 export async function issueIce(req: Request, env: Env, party: SavedParty) {
   await req.text();
   const hash = await digest(

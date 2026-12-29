@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { button, create, enter, tile } from "./group-helpers";
 
 test.use({ viewport: { width: 320, height: 568 }, reducedMotion: "reduce" });
-test("a saved room without negotiated tools still plays and resets", async ({
+test("a saved room without delivered tools still plays and resets", async ({
   page: host,
   browser,
 }) => {
@@ -13,16 +13,18 @@ test("a saved room without negotiated tools still plays and resets", async ({
       window.WebSocket = class extends WebSocket {
         constructor(url: string | URL, protocols?: string | string[]) {
           const target = new URL(url);
-          target.searchParams.delete("tools");
+          if (target.searchParams.has("tools")) throw Error("Unexpected capability flag");
           super(target, protocols);
+          this.addEventListener("message", (e) => {
+            if (JSON.parse(e.data).type === "roomTools") e.stopImmediatePropagation();
+          });
         }
       };
     });
     p.on("websocket", (socket) => {
       const inspect = ({ payload }: { payload: string | Buffer }) => {
         const type = JSON.parse(payload.toString()).type;
-        if (["roomTools", "askChange", "keepPlaying", "gameScores"].includes(type))
-          unexpected.push(type);
+        if (["askChange", "keepPlaying", "gameScores"].includes(type)) unexpected.push(type);
       };
       socket.on("framereceived", inspect);
       socket.on("framesent", inspect);
@@ -113,6 +115,9 @@ test("whole room shows both former players after the original pair leaves", asyn
   await button(host, "Fold").click();
   await button(host, "Choose another game").click();
   await enter(host, third, link);
+  await expect(third.locator(".room-lobby")).toBeVisible();
+  await third.reload();
+  await expect(third.locator(".room-lobby")).toBeVisible();
   for (const p of [guest, host]) {
     await button(p, "Room menu").click();
     p.once("dialog", (d) => d.accept());

@@ -4,7 +4,7 @@ import type { Results } from "./results";
 import { projection, type Saved } from "./saved-state";
 
 type Meta = {
-  tools?: boolean;
+  modern?: boolean;
   lastTools?: string;
   connection: string;
   until: number;
@@ -41,7 +41,7 @@ export function hostReady(s: Saved, sockets: WebSocket[]) {
   return (
     !!host?.online &&
     sockets.some(
-      (ws) => ws.readyState === 1 && info(ws).connection === host.connection && info(ws).tools,
+      (ws) => ws.readyState === 1 && info(ws).connection === host.connection && info(ws).modern,
     )
   );
 }
@@ -61,6 +61,7 @@ export function publish(
   for (const [connection, ws] of sockets) {
     if (ws.readyState !== 1) continue;
     deliver(() => {
+      if (!info(ws).modern) return ws.close(4003);
       if (state.deleted) return ws.close(4001);
       const { s, expired } = state;
       const meta = info(ws);
@@ -75,18 +76,17 @@ export function publish(
         if (standings) {
           send(ws, projection(s, m.id));
           send(ws, standings);
-          if (meta.tools) {
-            const tools = {
-              type: "roomTools" as const,
-              hostReady: hostReady(s, [...sockets.values()]),
-              matchId: s.active?.matchId ?? null,
-              change: s.active?.change ?? null,
-            };
-            const serialized = JSON.stringify(tools);
-            if (meta.lastTools !== serialized) {
-              ws.send(serialized);
-              ws.serializeAttachment({ ...meta, lastTools: serialized });
-            }
+
+          const tools = {
+            type: "roomTools" as const,
+            hostReady: hostReady(s, [...sockets.values()]),
+            matchId: s.active?.matchId ?? null,
+            change: s.active?.change ?? null,
+          };
+          const serialized = JSON.stringify(tools);
+          if (meta.lastTools !== serialized) {
+            ws.send(serialized);
+            ws.serializeAttachment({ ...meta, lastTools: serialized });
           }
         }
         for (const r of expired) send(ws, r);
@@ -96,11 +96,11 @@ export function publish(
   return auth;
 }
 
-export function accept(ctx: DurableObjectState, tools = false) {
+export function accept(ctx: DurableObjectState) {
   const pair = new WebSocketPair();
   ctx.acceptWebSocket(pair[1]);
   pair[1].serializeAttachment({
-    tools,
+    modern: true,
     connection: random(),
     until: Date.now() + 5000,
     start: Date.now(),

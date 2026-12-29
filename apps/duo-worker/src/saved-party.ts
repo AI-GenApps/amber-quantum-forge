@@ -5,27 +5,13 @@ import { digest, type Env, fail, json, random } from "./http";
 import { partyKind } from "./party-storage";
 import { Results } from "./results";
 import { accept, charge, hostReady, info, publish, send } from "./saved-delivery";
+import { exitCommand } from "./saved-exit";
 import { gameCommand } from "./saved-game";
-import {
-  admission,
-  finishBarrier,
-  issueIce,
-  queue,
-  recover,
-  retryAlarm,
-  trustedClock,
-} from "./saved-maintenance";
+import { admission, issueIce, queue, recover, retryAlarm, trustedClock } from "./saved-maintenance";
 import { authenticate, manage } from "./saved-members";
 import { invitation } from "./saved-sql";
-import {
-  createState,
-  depart,
-  projection,
-  pruneSaved,
-  type Saved,
-  schedule,
-  supported,
-} from "./saved-state";
+import type { Saved } from "./saved-state";
+import { createState, projection, pruneSaved, schedule, supported } from "./saved-state";
 import { summary } from "./saved-summary";
 
 type Action = (
@@ -43,7 +29,8 @@ export class SavedParty {
   ) {
     this.db = new Results(ctx.storage.sql);
   }
-  async create(req: Request, version?: "party-3") {
+  async create(req: Request, version?: "party-4") {
+    // Once live rooms exist, disable creation with SAVED_ROOMS only. Never deploy an older Worker.
     if (this.env.SAVED_ROOMS !== true) return fail("incompatible");
     const secret = random(),
       invite = random();
@@ -71,18 +58,19 @@ export class SavedParty {
     return json({ room: req.headers.get("X-Room"), secret, invite, version });
   }
   run(action?: Action, closing?: WebSocket) {
-    return this.ordered(() => this.apply(action, closing));
+    const arrival = Date.now();
+    return this.ordered(() => this.apply(action, closing, arrival));
   }
-  private async apply(action?: Action, closing?: WebSocket) {
+  private async apply(action?: Action, closing?: WebSocket, arrival?: number) {
     try {
-      return await this.commit(action, closing);
+      return await this.commit(action, closing, arrival);
     } catch (error) {
       await retryAlarm(this.ctx.storage);
       if (!action && !closing) return false;
       throw error;
     }
   }
-  private async commit(action?: Action, closing?: WebSocket) {
+  private async commit(action?: Action, closing?: WebSocket, arrival?: number) {
     const storage = this.ctx.storage;
     const now = Date.now();
     const sockets = new Map(
@@ -100,8 +88,7 @@ export class SavedParty {
       const alive = s.expires > now;
       const changed =
         alive && (pruneSaved(s, now, (id) => sockets.has(id)) || previous !== s.revision);
-      const cleanup = this.db.next();
-      const expired = cleanup && cleanup <= now ? this.db.cleanup(now) : [];
+      const expired = alive ? this.db.cleanup(s, arrival ?? now) : [];
       const op = alive ? action?.(s, now, (f) => effects.push(f)) : "delete";
       if (op === "delete") {
         storage.sql.exec(
@@ -110,7 +97,7 @@ export class SavedParty {
         storage.kv.delete(key);
         return { deleted: true as const };
       }
-      const publish = changed || op === "write";
+      const publish = changed || op === "write" || expired.length > 0;
       if (publish) s.sequence++;
       if (publish || op === "silent") {
         if (!supported(s)) throw Error("Invalid saved room transition");
@@ -147,22 +134,32 @@ export class SavedParty {
   }
   async fetch(req: Request) {
     const url = new URL(req.url);
-    if (url.pathname.endsWith("/summary")) return summary(req, this.ctx.storage, this.db);
+    const arrival = Date.now();
+    if (url.pathname.endsWith("/summary")) {
+      await this.ordered(async () => {
+        const s = this.ctx.storage.kv.get<Saved>(key);
+        if (!s || !trustedClock(this.ctx.storage.sql, s, arrival)) return;
+        const due = this.db.next();
+        if (due && due <= arrival) await this.apply(undefined, undefined, arrival);
+      });
+      return summary(req, this.ctx.storage, this.db);
+    }
     if (url.pathname.endsWith("/ice")) return issueIce(req, this.env, this);
     if (url.searchParams.get("version") !== savedSupport.version) return fail("incompatible", 409);
     return this.ordered(async () => {
       if (this.ctx.getWebSockets().length >= 16) return fail("limited", 429);
-      const pair = accept(this.ctx, url.searchParams.get("tools") === "1");
-      if (!(await this.apply())) {
+      const pair = accept(this.ctx);
+      if (!(await this.apply(undefined, undefined, arrival))) {
         if (pair[1].readyState === 1) pair[1].close(4001);
         return fail("expired", 410);
       }
       return new Response(null, { status: 101, webSocket: pair[0] });
     });
   }
-  private finishes = finishBarrier();
   async message(ws: WebSocket, raw: string | ArrayBuffer) {
+    const arrival = Date.now();
     const meta = info(ws);
+    if (!meta.modern && !meta.until) return ws.close(4003);
     if (meta.until) {
       const a = parse(savedAuth, raw);
       if (!a) return ws.close(4003);
@@ -178,13 +175,14 @@ export class SavedParty {
           after(() => ws.close(4003));
           return;
         }
-        const p = authenticate(s, meta.connection, a.profile, hash, invite, now);
+        const p = authenticate(s, meta.connection, a.profile, hash, invite, now, a.durable);
         if (typeof p === "number") {
           after(() => ws.close(p));
           return;
         }
+        if (!("code" in p) && p.exit?.permit !== a.resumePermit) delete p.exit;
         after(() => {
-          ws.serializeAttachment({ ...info(ws), until: 0 });
+          ws.serializeAttachment({ ...info(ws), modern: true, until: 0 });
           if ("code" in p) send(ws, { type: "pending", code: p.code, waiting: p.waiting });
           else for (const r of this.db.outstanding(p.id)) send(ws, r);
         });
@@ -192,38 +190,31 @@ export class SavedParty {
       });
     }
     const c = parse(savedCommand, raw, 50000);
-    if (!c || !charge(ws, meta, c.type === "progress")) return ws.close(4003);
-    if (!meta.tools && ["askChange", "keepPlaying", "gameScores"].includes(c.type)) return;
-    if (c.type === "history" || c.type === "finish" || c.type === "gameScores") {
-      const permit = admission(
-        this.ctx,
-        this.env,
-        this.db,
-        ws,
-        meta.connection,
-        c.type === "finish" ? "finish" : "history",
-      );
-      if (!(await (c.type === "finish" ? this.finishes(permit) : permit))) {
-        if (meta.tools && c.type !== "finish")
-          return send(ws, {
-            type: "readLimited",
-            requestId: c.requestId,
-            retryMs: 61000 - (Date.now() % 60000),
-          });
-        return ws.close(4013);
-      }
-    } else await this.finishes();
+    if (!c || (c.type !== "finish" && !charge(ws, meta, c.type === "progress")))
+      return ws.close(4003);
+    if (c.type === "history" || c.type === "gameScores") {
+      if (!(await admission(this.ctx, this.env, this.db, ws, meta.connection, "history")))
+        return send(ws, {
+          type: "readLimited",
+          requestId: c.requestId,
+          retryMs: 61000 - (Date.now() % 60000),
+        });
+    }
+    const permit =
+      c.type === "finish"
+        ? admission(this.ctx, this.env, this.db, ws, meta.connection, "finish")
+        : undefined;
     return this.ordered(async () => {
+      if (c.type === "finish" && !(await permit))
+        return send(ws, { type: "retryFinish", matchId: c.matchId });
       const invite = c.type === "rotate" ? random() : "";
       const hash = invite ? await digest(invite) : "";
-      return this.apply((s, now, after) => {
+      const action: Action = (s, now, after) => {
         const m = s.members.find(
           (t) => t.connection === meta.connection && (t.online || c.type === "finish"),
         );
         if (!m || (c.type !== "finish" && ws.readyState !== 1)) {
-          after(() => {
-            if (ws.readyState === 1) ws.close(4003);
-          });
+          if (ws.readyState === 1) after(() => ws.close(4003));
           return;
         }
         const host = m.id === s.hostId;
@@ -237,6 +228,10 @@ export class SavedParty {
           return;
         }
         if (c.type === "resync") {
+          if (m.awaitingRoster && !m.temporary && !m.establishAt) {
+            m.establishAt = now + 15000;
+            return "silent";
+          }
           after(() => {
             send(ws, projection(s, m.id));
             send(ws, this.db.standings(s));
@@ -262,21 +257,15 @@ export class SavedParty {
           if (peer) after(() => send(peer, { ...c, peer: m.id }));
           return;
         }
-        if (c.type === "deleteRoom" || c.type === "leaveRoom") {
-          if (c.revision !== s.revision || (!host && c.type === "deleteRoom")) return;
-          after(() =>
-            send(ws, {
-              type: c.type === "deleteRoom" ? "deleted" : "left",
-              requestId: c.requestId,
-            }),
-          );
-          if (c.type === "deleteRoom") return "delete";
-          depart(s, m.id);
-          return "write";
-        }
-        if (c.type === "finish") {
-          const r = this.db.report(s, m.id, c, now);
-          if (!r) return;
+        if (c.type === "prepareExit" || c.type === "leaveRoom" || c.type === "deleteRoom")
+          return exitCommand(s, m, c, now, (e) => after(() => send(ws, e)));
+        if (c.type === "finish" || c.type === "noReport") {
+          const r = this.db.report(s, m.id, c, now, arrival);
+          if (!r) {
+            if (c.type === "finish" && this.db.obsolete(s, c.matchId))
+              after(() => send(ws, { type: "receipt", matchId: c.matchId, status: "unconfirmed" }));
+            return;
+          }
           after(() => {
             for (const peer of this.ctx.getWebSockets())
               if (s.members.some((t) => t.connection === info(peer).connection)) send(peer, r);
@@ -284,15 +273,18 @@ export class SavedParty {
           return "write";
         }
         if (host && manage(s, c, hash, now)) {
-          if (invite) this.ctx.storage.sql.exec("INSERT INTO invitations VALUES(?)", hash);
-          if (invite) after(() => send(ws, { type: "invite", invite }));
+          if (invite) {
+            this.ctx.storage.sql.exec("INSERT INTO invitations VALUES(?)", hash);
+            after(() => send(ws, { type: "invite", invite }));
+          }
           return "write";
         }
         const change = gameCommand(s, m, c, this.db, now);
         if (change === "capacity") after(() => send(ws, { type: "capacity" }));
         else if (change) return c.type === "progress" ? "silent" : "write";
         else if (c.type === "pairReady") after(() => send(ws, projection(s, m.id)));
-      });
+      };
+      return this.apply(action, undefined, arrival);
     });
   }
 }

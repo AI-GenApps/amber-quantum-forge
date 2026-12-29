@@ -22,7 +22,7 @@ const rev = { revision: count, generation: count };
 export function nextChangeId(last?: string) {
   return (BigInt("0x" + (last ?? "0")) + 1n).toString(16).padStart(64, "0");
 }
-export const savedSupport = { ...support, version: "party-3" } as const;
+export const savedSupport = { ...support, version: "party-4" } as const;
 export const createSaved = z.strictObject({
   version: z.literal(savedSupport.version),
   game: z.literal(support.game),
@@ -36,7 +36,7 @@ export const partyOffer = {
 } as const;
 export const createOffer = createSaved.omit({ version: true }).extend({
   versions: z
-    .array(offeredVersion)
+    .array(z.enum([savedSupport.version, version, "party-3"]))
     .min(1)
     .max(2)
     .refine((v) => new Set(v).size === v.length),
@@ -46,6 +46,8 @@ export const savedAuth = createSaved.extend({
   type: z.literal("auth"),
   secret: id,
   invite: id.optional(),
+  durable: z.boolean().optional(),
+  resumePermit: id.optional(),
   profile,
 });
 const totals = z.strictObject({ wins: count, losses: count, draws: count, streak: count });
@@ -140,6 +142,7 @@ export const savedCommand = z.discriminatedUnion("type", [
     revision: count,
     afterMatchId: id.nullable(),
   }),
+  z.strictObject({ type: z.literal("noReport"), matchId: id }),
   z.strictObject({ type: z.literal("finish"), matchId: id, game: choice, winnerId: id.nullable() }),
   z.strictObject({ type: z.literal("progress"), matchId: id, move: count.positive() }),
   z.strictObject({ type: z.enum(["select", "suggest"]), game: choice, ...rev }),
@@ -147,7 +150,19 @@ export const savedCommand = z.discriminatedUnion("type", [
   z.strictObject({ type: z.enum(["rotate", "lock", "resync"]) }),
   z.strictObject({ type: z.enum(["ready", "start", "ack", "pause", "abort", "reset"]), ...rev }),
   z.strictObject({ type: z.literal("abandon"), matchId: id, ...rev }),
-  z.strictObject({ type: z.enum(["leaveRoom", "deleteRoom"]), revision: count, requestId }),
+  z.strictObject({
+    type: z.literal("prepareExit"),
+    action: z.enum(["leaveRoom", "deleteRoom"]),
+    revision: count,
+    successorId: id.nullable(),
+    requestId,
+  }),
+  z.strictObject({
+    type: z.enum(["leaveRoom", "deleteRoom"]),
+    revision: count,
+    requestId,
+    permit: id,
+  }),
 ]);
 export type SavedCommand = z.infer<typeof savedCommand>;
 export const savedEvent = z.union([
@@ -181,6 +196,9 @@ export const savedEvent = z.union([
   pendingEvent,
   z.strictObject({ type: z.literal("invite"), invite: id }),
   z.strictObject({ type: z.enum(["left", "deleted"]), requestId }),
+  z.strictObject({ type: z.literal("exitPermit"), requestId, permit: id, closes: z.boolean() }),
+  z.strictObject({ type: z.literal("exitRejected"), requestId }),
+  z.strictObject({ type: z.literal("retryFinish"), matchId: id }),
   z.strictObject({ type: z.literal("capacity") }),
 ]);
 export type SavedEvent = z.infer<typeof savedEvent>;

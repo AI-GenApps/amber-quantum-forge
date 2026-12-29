@@ -11,15 +11,27 @@ export function authenticate(
   hash: string,
   invite: string,
   now: number,
+  durable = true,
 ) {
   if (hash === invite || hash === s.invite) return 4003;
   const m = s.members.find((p) => p.hash === hash);
   if (m) {
-    if (invite) return 4003;
+    if (durable && connection !== m.connection) {
+      delete m.awaitingRoster;
+      delete m.temporary;
+      delete m.establishAt;
+    }
+    if (!durable) m.temporary = true;
     admit(s, m, connection, profile, now);
     return m;
   }
-  if (!s.inviteUntil || invite !== s.invite || s.pending.some((p) => p.hash === hash)) return 4003;
+  const previous = s.pending.find((p) => p.hash === hash);
+  if (previous && previous.until > now && (!invite || invite === s.invite)) {
+    previous.connection = connection;
+    previous.temporary = !durable;
+    return { ...previous, waiting: !!previous.waiting };
+  }
+  if (!s.inviteUntil || invite !== s.invite || previous) return 4003;
   if (s.members.length >= s.limit || s.pending.length >= 8) return 4002;
   let code: string;
   do {
@@ -34,6 +46,7 @@ export function authenticate(
     code,
     waiting: deferred,
     requestedAt: now,
+    temporary: !durable,
     until: deferred ? now + 900000 : s.inviteUntil,
   };
   s.pending.push(p);
@@ -57,7 +70,11 @@ export function manage(s: Saved, c: SavedCommand, hash: string, now: number) {
   if (c.type === "approve") {
     const seat = [2, 3, 4, 5].find((i) => !s.members.some((t) => t.seat === i));
     if (!seat || waiting(s) || s.members.length >= s.limit || p.until <= now) return false;
-    s.members.push(participant(p.hash, seat, p.profile, now, p.connection, p.id));
+    s.members.push({
+      ...participant(p.hash, seat, p.profile, now, p.connection, p.id),
+      awaitingRoster: true,
+      temporary: !!p.temporary,
+    });
     s.members.sort((a, b) => a.seat - b.seat);
     reset(s);
     if (s.members.length === s.limit) s.pending = [];

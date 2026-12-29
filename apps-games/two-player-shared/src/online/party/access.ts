@@ -6,7 +6,7 @@ import {
   savedSupport,
 } from "@repo/duo-protocol/party";
 import { mobileRooms, serviceOrigin } from "../origin";
-import { seats } from "./remembered";
+import { remember, seats } from "./remembered";
 export const random = () =>
   crypto.randomUUID().replaceAll("-", "") + crypto.randomUUID().replaceAll("-", "");
 export const storageKey =
@@ -19,6 +19,32 @@ export function saved() {
   } catch {
     return null;
   }
+}
+export function prepareKey(room: string, secret: string, host: boolean, invite?: string) {
+  const previous = seats(room).find((k) => k.secret === secret);
+  const key = previous ?? {
+    room,
+    secret,
+    member: random(),
+    joining: host ? "" : "pending",
+    ...(invite && !host ? { requested: Date.now() } : {}),
+  };
+  const durable = remember(key);
+  if (!durable && !seats(room).some((k) => k.secret === secret))
+    throw Error("Room key storage unavailable");
+  try {
+    sessionStorage.setItem(storageKey, (host ? "host:" : "") + room + "." + secret);
+    sessionStorage.setItem(storageKey + ".version", savedSupport.version);
+  } catch {
+    if (!durable) throw Error("Unable to resume");
+  }
+  return { durable, previous };
+}
+export function clearResume(room: string, secret: string) {
+  if (saved()?.replace(/^host:/, "") !== room + "." + secret) return;
+  sessionStorage.removeItem(storageKey);
+  sessionStorage.removeItem(storageKey + ".version");
+  sessionStorage.removeItem(storageKey + ".state");
 }
 export async function ice(room: string, secret: string) {
   const res = await fetch(serviceOrigin + root + "/" + room + "/ice", {
@@ -43,10 +69,10 @@ export function summary(room: string, secret: string, signal?: AbortSignal) {
   });
 }
 function create() {
-  return fetch(serviceOrigin + root, {
+  return fetch(serviceOrigin + root + "?offer=" + savedSupport.version, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(partyOffer),
+    body: JSON.stringify({ ...partyOffer, versions: ["party-2"] }),
     signal: AbortSignal.timeout(9000),
   });
 }
@@ -75,6 +101,8 @@ export async function provision(host: boolean, invite?: string, resume = false) 
   const data = credentials.parse({ room, secret });
   const checked = new Set<string>();
   for (const remembered of seats(data.room)) {
+    if (resume && remembered.secret === data.secret)
+      return { ...data, modern: true, invite: undefined };
     checked.add(remembered.member);
     const status = resume
       ? undefined
@@ -82,7 +110,10 @@ export async function provision(host: boolean, invite?: string, resume = false) 
           (r) => (check ? check(r).then(() => r.status) : r.status),
           () => 0,
         );
-    if (resume ? remembered.secret === data.secret : status !== 403 && status !== 410)
+    if (
+      !resume &&
+      (remembered.joining !== undefined ? status === 200 : status !== 403 && status !== 410)
+    )
       return { ...data, secret: remembered.secret, modern: true, invite: undefined };
   }
   let modern = resume && tabSaved();
@@ -91,7 +122,9 @@ export async function provision(host: boolean, invite?: string, resume = false) 
     if (check && response) await check(response);
     if (response?.status === 403 || response?.status === 410) throw Error("Invalid invitation");
     modern = !!response?.ok;
-    const concurrent = seats(data.room).find((k) => !checked.has(k.member));
+    const concurrent = seats(data.room).find(
+      (k) => k.joining === undefined && !checked.has(k.member),
+    );
     if (concurrent) return { ...data, secret: concurrent.secret, modern: true, invite: undefined };
   }
   return {

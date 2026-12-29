@@ -7,6 +7,11 @@ import { member, reset, rosterFor, type State } from "./party-state";
 export const day = 86400000;
 type Member = State["members"][number] & {
   joinedAt: number;
+  awaitingRoster?: boolean;
+  establishAt?: number;
+  onlineSince?: number;
+  temporary?: boolean;
+  exit?: import("./saved-exit").Permit;
   profile: Profile;
   online: boolean;
   awaySince: number | null;
@@ -46,6 +51,7 @@ export interface Saved extends State {
     profile: Profile;
     connection: string;
     requestedAt: number;
+    temporary?: boolean;
   })[];
 }
 
@@ -62,6 +68,7 @@ export function participant(
     joinedAt: now,
     profile,
     online: !!connection,
+    onlineSince: now,
     connection,
     epoch: connection ? 1 : 0,
     until: 0,
@@ -107,9 +114,19 @@ export function clearGame(s: Saved) {
   s.selected = null;
   reset(s);
 }
+function qualified(m: Member, now: number) {
+  return (
+    m.online &&
+    !m.temporary &&
+    m.establishAt &&
+    now >= Math.max(m.establishAt, (m.onlineSince ?? m.joinedAt) + 15000)
+  );
+}
 export function disconnect(s: Saved, m: Member, now: number) {
   if (!m.online) return;
+  if (qualified(m, now)) delete m.awaitingRoster;
   m.online = false;
+  delete m.establishAt;
   m.awaySince = now;
   m.waitUntil = now + grace;
   m.ready = false;
@@ -119,15 +136,19 @@ export function disconnect(s: Saved, m: Member, now: number) {
 export function admit(s: Saved, m: Member, connection: string, profile: Profile, now: number) {
   if (m.online) disconnect(s, m, now);
   m.online = true;
+  m.onlineSince = now;
   m.connection = connection;
   m.profile = profile;
   m.awaySince = m.waitUntil = null;
   m.epoch++;
   if (m.id === s.hostId) for (const guest of s.members.slice(1)) guest.epoch++;
 }
-function successor(s: Saved) {
+export function successor(s: Saved, leaving = s.ownerId) {
+  if (leaving !== s.ownerId) return;
   return s.members
-    .filter((m) => m.id !== s.ownerId)
+    .filter(
+      (m) => m.id !== s.ownerId && !m.temporary && (!m.awaitingRoster || qualified(m, Date.now())),
+    )
     .sort((a, b) => a.joinedAt - b.joinedAt || a.id.localeCompare(b.id))[0];
 }
 export function depart(s: Saved, id: string) {
@@ -150,6 +171,11 @@ export function pruneSaved(s: Saved, now: number, connected: (connection: string
   for (const m of s.members) {
     if (m.online && !connected(m.connection)) {
       disconnect(s, m, now);
+      changed = true;
+    }
+    if (qualified(m, now)) {
+      delete m.awaitingRoster;
+      delete m.establishAt;
       changed = true;
     }
     if (m.waitUntil !== null && m.waitUntil <= now) {
@@ -183,6 +209,7 @@ export function schedule(s: Saved, auth: number[], cleanup: number) {
       cleanup,
       ...auth,
       ...s.pending.map((p) => p.until),
+      ...s.members.map((m) => m.establishAt ?? 0),
       ...s.members.map((m) => m.waitUntil ?? 0),
     ].filter(Boolean),
   );
@@ -194,7 +221,7 @@ export function projection(s: Saved, you: string) {
     coordinated: true,
     sequence: s.sequence,
     ownerId: s.ownerId,
-    successorId: successor(s)?.id ?? null,
+    successorId: successor(s, you)?.id ?? null,
     hostId: s.hostId,
     authorityEpoch: s.authorityEpoch,
     matchId: s.active?.matchId ?? null,

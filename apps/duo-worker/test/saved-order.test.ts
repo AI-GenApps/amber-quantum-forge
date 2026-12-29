@@ -1,92 +1,9 @@
 import { expect, test } from "bun:test";
 import { savedSupport } from "@repo/duo-protocol/saved-party";
-import type { Env } from "../src/http";
 import { digest, random } from "../src/http";
 import { info } from "../src/saved-delivery";
-import { SavedParty } from "../src/saved-party";
-import type { Saved } from "../src/saved-state";
-import { fixture } from "./saved-fixture";
+import { setup } from "./saved-runtime";
 
-function setup(snakes = false) {
-  const { s, begin, storage, sql, db, a, b } = fixture(snakes ? "snakes-ladders" : "tic-tac-toe");
-  const matchId = begin();
-  sql.run("UPDATE saved_meta SET played=?", [s.lastPlayedAt]);
-  let value = s,
-    alarm = 0;
-  const keys: string[] = [];
-  const sockets: WebSocket[] = [];
-  const socket = (connection: string) => {
-    let meta = { connection, until: 0, start: Date.now(), count: 0 };
-    const ws = {
-      readyState: 1,
-      deserializeAttachment: () => meta,
-      serializeAttachment: (next: typeof meta) => {
-        meta = next;
-      },
-      send: () => {},
-      close: () => {},
-    } as unknown as WebSocket;
-    sockets.push(ws);
-    return ws;
-  };
-  const host = socket(a.connection),
-    guest = socket(b.connection);
-  const ctx = {
-    id: "room",
-    getWebSockets: () => sockets,
-    storage: {
-      sql: storage,
-      kv: {
-        get: () => structuredClone(value),
-        put: (_: string, v: Saved) => {
-          value = structuredClone(v);
-        },
-        delete: () => {},
-        list: () => [["savedParty", value]],
-      },
-      transactionSync: (f: () => unknown) => sql.transaction(f)(),
-      getAlarm: async () => alarm,
-      setAlarm: async (at: number) => {
-        alarm = at;
-      },
-      deleteAlarm: async () => {
-        alarm = 0;
-      },
-    },
-  } as unknown as DurableObjectState;
-  const gate = Promise.withResolvers<void>();
-  const entered = Promise.withResolvers<void>();
-  const env = {
-    BUDGET: {
-      limit: async ({ key }: { key: string }) => {
-        keys.push(key);
-        entered.resolve();
-        await gate.promise;
-        return { success: true };
-      },
-    },
-  } as unknown as Env;
-  const party = new SavedParty(ctx, env);
-  const send = (ws: WebSocket, c: unknown) => party.message(ws, JSON.stringify(c));
-  const finish = { type: "finish", game: s.selected, matchId, winnerId: a.id };
-  return {
-    a,
-    s,
-    db,
-    ctx,
-    host,
-    guest,
-    socket,
-    send,
-    gate,
-    entered,
-    keys,
-    finish,
-    party,
-    alarm: () => alarm,
-    state: () => value,
-  };
-}
 test("a later reset cannot overtake two reports blocked on budgets", async () => {
   const { host, guest, send, gate, entered, s, finish, db, state } = setup();
   const first = send(host, finish);
@@ -134,7 +51,7 @@ test("failed delivery cannot strand schedules or prevent other members receiving
   };
   await party.run(() => "write");
   expect(alarm()).toBe(s.inviteUntil);
-  expect(delivered).toBe(2);
+  expect(delivered).toBe(3);
 });
 test("transient alarm failures back off and repair the schedule", async () => {
   const { party, ctx, alarm, s } = setup();
@@ -230,7 +147,6 @@ test("two busy members cannot consume a third phone's authentication window", as
 test("a thirteenth score read is refused without interrupting an opted-in match", async () => {
   const { host, send, gate, state } = setup();
   gate.resolve();
-  host.serializeAttachment({ ...info(host), tools: true });
   const closed: number[] = [];
   const messages: string[] = [];
   host.close = (code) => closed.push(code ?? 0);
@@ -247,15 +163,68 @@ test("a thirteenth score read is refused without interrupting an opted-in match"
   await send(host, { type: "pause", revision, generation });
   expect(state().phase).toBe("paused");
 });
-test("older clients retain their original read limit and opted-in floods still close", async () => {
-  for (const tools of [false, true]) {
+test("pre-release sockets are rejected immediately and command floods still close", async () => {
+  for (const modern of [false, true]) {
     const { host, send, gate } = setup();
     gate.resolve();
-    host.serializeAttachment({ ...info(host), tools });
+    host.serializeAttachment({ ...info(host), modern });
     const closes: number[] = [];
     host.close = (code) => closes.push(code ?? 0);
-    for (let i = 0; i < (tools ? 61 : 13); i++)
+    for (let i = 0; i < (modern ? 61 : 1); i++)
       await send(host, { type: "history", scope: "room", requestId: random() });
-    expect(closes).toEqual([tools ? 4003 : 4013]);
+    expect(closes).toEqual([4003]);
   }
 });
+test("an aborted match gets a private terminal answer after reload", async () => {
+  const { host, guest, send, gate, finish, s } = setup();
+  gate.resolve();
+  await send(host, { type: "abort", revision: s.revision, generation: s.generation });
+  const replies: unknown[] = [];
+  host.send = (raw) => {
+    replies.push(JSON.parse(String(raw)));
+  };
+  const broadcasts: unknown[] = [];
+  guest.send = (raw) => {
+    broadcasts.push(raw);
+  };
+  await send(host, finish);
+  expect(broadcasts).toEqual([]);
+  expect(replies).toEqual([{ type: "receipt", matchId: finish.matchId, status: "unconfirmed" }]);
+});
+test("a missed pending receipt can be confirmed after ordinary reset", async () => {
+  const { host, guest, send, gate, finish, state, db } = setup();
+  gate.resolve();
+  await send(host, finish);
+  await send(host, { type: "reset", revision: state().revision, generation: state().generation });
+  expect(state().selected).toBeNull();
+  await send(guest, finish);
+  expect(db.standings(state()).headToHead?.wins).toEqual([1, 0]);
+});
+for (const type of ["deleteRoom", "leaveRoom"])
+  test("new admission fences queued " + type, async () => {
+    const { a, host, send, socket, state, db, gate, finish, guest } = setup();
+    gate.resolve();
+    const secret = random();
+    a.hash = await digest(secret);
+    await send(host, finish);
+    await send(guest, finish);
+    const requestId = random(),
+      revision = state().revision;
+    await send(host, {
+      type: "prepareExit",
+      action: type,
+      revision,
+      requestId,
+      successorId: state().members[1]?.id,
+    });
+    const permit = state().members[0]?.exit?.permit;
+    expect(permit).toBeTruthy();
+    const stale = { type, revision, requestId, permit };
+    const replacement = socket(random());
+    replacement.serializeAttachment({ ...info(replacement), until: Date.now() + 5000 });
+    await send(replacement, { type: "auth", ...savedSupport, profile: a.profile, secret });
+    expect(state().members[0]?.connection).toBe(info(replacement).connection);
+    await send(host, stale);
+    expect(state().members).toHaveLength(2);
+    expect(db.standings(state()).headToHead?.wins).toEqual([1, 0]);
+  });

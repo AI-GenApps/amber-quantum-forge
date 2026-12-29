@@ -7,8 +7,9 @@ import type {
   Summary,
 } from "@repo/duo-protocol/party";
 import { nextChangeId } from "@repo/duo-protocol/party";
-import { random, summary } from "./access";
-import { forgetRoom, Outbox, remember } from "./remembered";
+import { prepareKey, random } from "./access";
+import { ExitFlow } from "./exitFlow";
+import { Outbox, type RoomKey, storeSeat } from "./remembered";
 import { invalidate } from "./roomList";
 
 type Limit = Extract<SavedEvent, { type: "readLimited" }>;
@@ -38,7 +39,34 @@ export class SavedRoom {
     this.scores = { requestId, receive };
     this.send({ type: "gameScores", scope, requestId });
   }
-  departed = false;
+  readonly exits = new ExitFlow(
+    (v) => this.send(v),
+    () => this.roster,
+  );
+  get departed() {
+    return this.exits.departed;
+  }
+  get exiting() {
+    return this.exits.pending?.type;
+  }
+  get staying() {
+    return this.exits.staying;
+  }
+  get exitFailed() {
+    return this.exits.failed;
+  }
+  stay() {
+    this.exits.stay();
+  }
+  retryExit() {
+    this.exits.retry();
+  }
+  verifyExit(secret: string) {
+    return this.exits.verifyExit(secret);
+  }
+  exit(type: "leaveRoom" | "deleteRoom", done: () => void, ask: (closes: boolean) => boolean) {
+    if (this.key) this.exits.start(this.key, type, done, ask);
+  }
   historyVersion = 0;
   private receipts = new Map<string, string>();
   get unsaved() {
@@ -48,16 +76,23 @@ export class SavedRoom {
   data?: LobbyData;
   remembered = true;
   private outbox = new Outbox();
-  private room = "";
   get roomId() {
-    return this.room;
+    return this.key?.room ?? "";
   }
-  private member = "";
   private requested = false;
   private raceMove = "";
   private lastFinish = "";
   private waitingSince = 0;
-  private skipping = false;
+  private key?: RoomKey;
+
+  prepare(room: string, secret: string, host: boolean, invite?: string) {
+    const { durable, previous } = prepareKey(room, secret, host, invite);
+    this.remembered = durable;
+    if (previous?.exiting) {
+      this.key = previous;
+      this.exits.restore(previous, previous.exiting);
+    }
+  }
   private next: (() => void) | undefined;
   get saving() {
     return (
@@ -82,7 +117,7 @@ export class SavedRoom {
     if (this.saving && r) {
       if (!this.canSkip) return;
       this.next = undefined;
-      this.skipping = true;
+      this.outbox.ack(this.lastFinish);
       this.send({ type: "abort", revision: r.revision, generation: r.generation });
       return;
     }
@@ -96,45 +131,6 @@ export class SavedRoom {
     this.outbox.flush(this.send, true);
     await new Promise((resolve) => setTimeout(resolve, 750));
   }
-  private pending:
-    | undefined
-    | { type: "leaveRoom" | "deleteRoom"; requestId: string; done: () => void; until: number };
-  get exiting() {
-    return this.pending?.type;
-  }
-  get exitFailed() {
-    return !!this.pending && this.pending.until <= Date.now();
-  }
-  stay() {
-    this.pending = undefined;
-  }
-  retryExit() {
-    if (!this.pending) return;
-    this.pending.until = Date.now() + 8000;
-    this.sendExit();
-  }
-  private sendExit() {
-    if (!this.pending || this.exitFailed) return;
-    const { type, requestId } = this.pending;
-    this.send({ type, requestId, revision: this.roster?.revision });
-  }
-  private completeExit() {
-    if (!this.pending) return;
-    this.departed = true;
-    forgetRoom(this.room, this.member);
-    const { done } = this.pending;
-    this.pending = undefined;
-    done();
-  }
-  async verifyExit(secret: string) {
-    const pending = this.pending;
-    if (!pending) return;
-    const response = await summary(this.room, secret, AbortSignal.timeout(3000)).catch(() => null);
-    if (this.pending !== pending) return;
-    if (response?.status === 410 || (response?.status === 403 && pending.type === "leaveRoom"))
-      this.completeExit();
-    else pending.until = 0;
-  }
   private page:
     | undefined
     | {
@@ -144,27 +140,42 @@ export class SavedRoom {
   constructor(private send: (value: unknown) => void) {}
   admit(room: string, secret: string, r: SavedRoster, reconnecting: boolean) {
     if (r.selected !== this.roster?.selected) this.requested = false;
-    if (this.lastFinish && !r.selected && !r.matchId) {
-      if (this.skipping || !this.receipts.has(this.lastFinish)) this.outbox.ack(this.lastFinish);
-      this.skipping = false;
+    if (
+      this.lastFinish &&
+      ((!r.selected && !r.matchId) || (r.matchId && r.matchId !== this.lastFinish))
+    ) {
       this.lastFinish = "";
       this.next = undefined;
     }
+    const initial = !this.roster;
     this.roster = r;
-    if (this.room !== room || this.member !== r.you) {
+    if (initial || this.key?.room !== room || this.key.member !== r.you) {
       invalidate(room, r.you);
-      this.room = room;
-      this.member = r.you;
-      this.remembered = remember({ room, secret, member: r.you });
-      this.outbox.open(room, r.you);
-      if (r.matchId && r.matchId === this.outbox.latest) {
+      this.key = { room, secret, member: r.you };
+      this.remembered = storeSeat(this.key) === true;
+      this.outbox.open(room, r.you, true);
+      if (r.matchId && this.outbox.has(r.matchId)) {
         this.lastFinish = r.matchId;
         this.waitingSince = Date.now();
       }
       reconnecting = true;
     }
-    if (reconnecting && this.pending) this.sendExit();
-    else if (reconnecting) this.outbox.flush(this.send);
+    if (reconnecting && !this.exits.connected(this.key))
+      this.outbox.flush(this.send, false, this.roster?.matchId);
+    this.answer(initial);
+  }
+  private pending = new Set<string>();
+  private answer(initial = false) {
+    for (const matchId of this.pending) {
+      if (
+        !this.roster ||
+        this.roster.matchId === matchId ||
+        (!initial && this.roster.afterMatchId === matchId)
+      )
+        continue;
+      this.pending.delete(matchId);
+      if (this.outbox.absent(matchId)) this.send({ type: "noReport", matchId });
+    }
   }
   get current() {
     return this.roster?.sequence === this.data?.sequence ? this.data : undefined;
@@ -179,6 +190,7 @@ export class SavedRoom {
       this.scores = undefined;
       receive(e);
     }
+    if (e.type === "retryFinish") this.outbox.defer(e.matchId);
     if (e.type === "standings") this.data = e;
     if (e.type === "receipt") {
       if (this.receipts.get(e.matchId) !== e.status) {
@@ -186,7 +198,13 @@ export class SavedRoom {
         this.receipts.set(e.matchId, e.status);
         if (this.receipts.size > 40) this.receipts.delete(this.receipts.keys().next().value!);
       }
-      if (e.status !== "pending") this.outbox.ack(e.matchId);
+      if (e.status === "pending") {
+        this.pending.add(e.matchId);
+        this.answer();
+      } else {
+        this.pending.delete(e.matchId);
+        this.outbox.ack(e.matchId);
+      }
     }
     if (
       (e.type === "historyPage" || e.type === "readLimited") &&
@@ -196,12 +214,7 @@ export class SavedRoom {
       this.page = undefined;
       page.receive(e);
     }
-    if (
-      (e.type === "deleted" || e.type === "left") &&
-      this.pending?.requestId === e.requestId &&
-      e.type === (this.pending.type === "deleteRoom" ? "deleted" : "left")
-    )
-      this.completeExit();
+    this.exits.receive(e);
   }
   history(
     scope: "pair" | "room",
@@ -212,11 +225,6 @@ export class SavedRoom {
     const requestId = random();
     this.page = { requestId, receive };
     this.send({ type: "history", scope, game, before, requestId });
-  }
-  exit(type: "leaveRoom" | "deleteRoom", done: () => void) {
-    const requestId = random();
-    this.pending = { type, requestId, done, until: 0 };
-    this.retryExit();
   }
   authorize() {
     const r = this.roster;
@@ -262,12 +270,12 @@ export class SavedRoom {
     this.lastFinish = matchId;
     this.waitingSince = Date.now();
     this.outbox.queue(matchId, game, winner);
-    this.outbox.flush(this.send, true);
+    this.outbox.flush(this.send, true, matchId);
   }
   retry() {
-    if (this.pending) return;
+    if (this.exiting) return;
     if (this.next && !this.saving) this.proceed();
-    this.outbox.flush(this.send);
+    this.outbox.flush(this.send, false, this.roster?.matchId);
   }
   summary(data: LobbyData): Summary {
     return {

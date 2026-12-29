@@ -18,12 +18,12 @@ function lastPlayed(at: number | null) {
 }
 export function YourRooms() {
   const { router, games } = useServices();
-  const [keys] = useState(rooms);
+  const [keys] = useState(() => rooms(true));
   const [count, more] = useState(pageSize);
   const [list, update] = useState<Entry[]>(() => keys.map((key) => ({ key, status: "loading" })));
   const [controller] = useState(() => new AbortController());
   async function refresh(key: RoomKey) {
-    const entry = await lookup(key);
+    const entry = await lookup(key, true);
     if (!controller.signal.aborted)
       update((old) =>
         old
@@ -32,7 +32,8 @@ export function YourRooms() {
       );
   }
   useEffect(() => {
-    const queue = keys.slice(count - pageSize, count);
+    const queue = keys.filter((k) => k.joining === undefined).slice(count - pageSize, count);
+    if (count === pageSize) queue.push(...keys.filter((k) => k.joining !== undefined));
     async function load() {
       while (queue.length && !controller.signal.aborted) {
         const key = queue.shift();
@@ -42,14 +43,15 @@ export function YourRooms() {
     for (let i = 0; i < 3; i++) void load();
   }, [controller, count]);
   useEffect(() => () => controller.abort(), [controller]);
-  if (!list.length) return null;
+  if (!list.some((e) => e.key.joining === undefined)) return null;
   return (
     <section class="your-rooms" aria-label="Your rooms">
       <h3>Your rooms</h3>
       <ul>
         {list
-          .filter((e) => keys.indexOf(e.key) < count)
-          .map(({ key, data, status, unfinished, turn }) => {
+          .filter((e) => e.key.joining === undefined)
+          .slice(0, count)
+          .map(({ key, data, status, unfinished, turn, openAs }) => {
             const others = data?.players.filter((p) => p.id !== key.member) ?? [];
             const name = others.map(displayName).join(", ") || "New room";
             const me = data?.players.find((p) => p.id === key.member);
@@ -67,7 +69,11 @@ export function YourRooms() {
                     type="button"
                     class="your-open"
                     onClick={() =>
-                      router.push("party", { resume: true, roomId: key.room, memberId: key.member })
+                      router.push("party", {
+                        resume: true,
+                        roomId: key.room,
+                        memberId: openAs ?? key.member,
+                      })
                     }
                   >
                     <span
@@ -123,7 +129,7 @@ export function YourRooms() {
             );
           })}
       </ul>
-      {keys.length > count && (
+      {keys.filter((k) => k.joining === undefined).length > count && (
         <button type="button" class="duo-link" onClick={() => more(count + pageSize)}>
           Show more
         </button>

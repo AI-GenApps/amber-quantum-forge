@@ -35,6 +35,15 @@ export function gameScores(
     score.decisive += row.wins;
     games.set(row.game, score);
   }
+  if (scope === "room")
+    for (const row of sql
+      .exec<{ game: Choice; draws: number }>(
+        "SELECT game,COUNT(*) AS draws FROM results WHERE source IN ('confirmed','table') AND winner IS NULL GROUP BY game",
+      )
+      .toArray()) {
+      const score = games.get(row.game);
+      if (score) score.draws = row.draws;
+    }
   return {
     type: "gameScores" as const,
     requestId: c.requestId,
