@@ -109,3 +109,21 @@ for (const action of ["Leave room", "Delete room"]) {
     },
   );
 }
+for (const action of ["Leave room", "Delete room"]) {
+  test(`${action} still works when the question stays open`, async ({ page: host, browser }) => {
+    const guest = await browser.newPage();
+    const p = action === "Leave room" ? guest : host;
+    let questions = 0;
+    await enter(host, guest, await create(host));
+    p.on("dialog", async (d) => {
+      questions++;
+      await new Promise((resolve) => setTimeout(resolve, 9000));
+      await d.accept();
+    });
+    await button(p, "Room menu").click();
+    await button(p, action).click({ timeout: 60000 });
+    await expect.poll(() => hasKey(p), { timeout: 12000 }).toBe(false);
+    expect(questions).toBe(1);
+    await guest.close();
+  });
+}

@@ -105,7 +105,17 @@ export class ExitFlow {
         remember(p.key);
         return;
       }
-      if (this.failed) return;
+      if (this.failed) {
+        // The permit expired while the question was open: get a new one and keep the same answer.
+        this.start(
+          p.key,
+          p.type,
+          p.done,
+          (closes) =>
+            (closes === e.closes && this.pending?.successorId === p.successorId) || p.ask(closes),
+        );
+        return;
+      }
       remember({ ...p.key, exiting: p.type });
       this.confirm(p);
     }
